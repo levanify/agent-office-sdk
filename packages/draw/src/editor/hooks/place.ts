@@ -8,6 +8,10 @@ export function frameIn(root: Element, element: Element): Frame {
   const outer = root.getBoundingClientRect(), box = element.getBoundingClientRect()
   return { x: box.left - outer.left, y: box.top - outer.top, width: box.width, height: box.height }
 }
+export function onPage(element: Element, { x, y }: { readonly x: number; readonly y: number }): { readonly x: number; readonly y: number } {
+  const box = element.getBoundingClientRect()
+  return { x: box.left + x, y: box.top + y }
+}
 export interface Scrolled { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 export const scrolledTo = (element: Element): Scrolled => ({ x: element.scrollLeft, y: element.scrollTop, width: element.clientWidth, height: element.clientHeight })
 export function scrollTo(element: Element, x: number, y: number): void {

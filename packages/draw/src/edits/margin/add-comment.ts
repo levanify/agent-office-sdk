@@ -9,7 +9,7 @@ export const addComment = defineEdit<HasMargin, WritesMargin>()({
   name: 'addComment', version: 1, role: 'commenter', says: 'Write a comment beside a place. Others can reply to it',
   input: z.strictObject({ at: At, text: Words, notify: z.array(z.string()).max(50).optional().describe('The IDs of people to tell') }),
   stored: record({ id: CommentId, at: UserText, by: PersonId, byName: UserText, when: Moment, text: UserText, notify: listOf(PersonId) }),
-  refuses: ['deleted'],
+  refuses: ['deleted', 'in_the_way'],
   resolve: (file, { at, text, notify = [] }, context) => {
     const anchor = file.anchorFor(at), who = signed(context), told = notify.map((id) => PersonId.safeParse(id))
     if (anchor === undefined) return noPlace(at)
@@ -17,7 +17,10 @@ export const addComment = defineEdit<HasMargin, WritesMargin>()({
     if (told.some((t) => !t.success)) return refuse('invalid', 'One of the people to tell is not an ID of a person')
     return { id: newComment(context.ids), at: anchor, ...who, text: UserText.parse(text), notify: told.flatMap((t) => (t.success ? [t.data] : [])) }
   },
-  check: (file, { at }) => (file.addressOf(at) === undefined ? refuse('deleted', 'That place is not there any more. Read the file again') : undefined),
+  check: (file, { at }) => {
+    const why = file.whyNoComment?.(at)
+    return file.addressOf(at) === undefined ? refuse('deleted', 'That place is not there any more. Read the file again') : why === undefined ? undefined : refuse('in_the_way', why)
+  },
   touches: (_file, { id, at }) => [{ writes: commentPlace(id), what: 'content' }, { uses: placeFrom(at), what: 'existence' }],
   apply: (file, { notify: _notify, ...comment }) => marginUndo(file, { comments: [{ id: comment.id, to: { ...comment, open: true, replies: [] } }] }),
   example: { at: 'Revenue!C12', text: 'Does this include the new region?' },

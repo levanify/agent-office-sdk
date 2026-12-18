@@ -26,13 +26,16 @@ export const places = [
   place('packages/draw/src/charts/*', 'the one model of a chart, the one writer and the one painter', 'anywhere', ['model', 'locale', 'fonts', 'text', 'layout'], { parts: true }),
   place('packages/draw/src/fonts/*', 'measuring and shaping text with one set of fonts', 'anywhere', ['model']),
   place('packages/draw/src/text/*', 'lines and paragraphs, the same for cells, shapes and documents', 'anywhere', ['model', 'fonts', 'locale']),
-  place('packages/draw/src/paint/*', 'putting drawing instructions on a canvas', 'anywhere', ['model', 'fonts']),
+  place('packages/draw/src/pictures/*', 'the pixels of a picture: its kind, its size, old formats and recolouring', 'anywhere', ['model']),
+  place('packages/draw/src/metafiles/*', 'reading EMF and WMF pictures into drawing instructions', 'anywhere', ['model', 'fonts', 'layout', 'pictures']),
+  place('packages/draw/src/paint/*', 'putting drawing instructions and pictures on a canvas', 'anywhere', ['model', 'fonts', 'pictures', 'metafiles']),
   place('packages/draw/src/locale/*', 'sorting, upper case and number formats that do not depend on the computer', 'anywhere', []),
   place('packages/{type}/src/layout/*', 'turning the model into drawing instructions', 'anywhere', ['model', 'charts', 'locale', 'fonts', 'text', 'values', 'calculator', 'file']),
   place('packages/{type}/src/read/*', 'what an agent sees of a file: outline, content, search entries, traces', 'anywhere', ['model', 'calculator', 'layout', 'file', 'charts', 'locale']),
-  place('packages/{type}/src/editor/*', 'one React component of the editor', 'browser', ['model', 'edits', 'layout', 'calculator', 'read', 'editor/states', 'editor/hooks', 'fonts', 'paint', 'text', 'locale']),
+  place('packages/{type}/src/editor/*', 'one React component of the editor', 'browser', ['model', 'edits', 'layout', 'calculator', 'read', 'editor/states', 'editor/hooks', 'editor/writing', 'fonts', 'paint', 'text', 'locale']),
   place('packages/{type}/src/editor/states/*', 'everything an editor can be doing, and what each event does to it', 'anywhere', ['model', 'calculator', 'layout', 'edits'], { one: ['defineStates'] }),
-  place('packages/draw/src/editor/hooks/*', 'the only code that touches the page itself', 'browser', ['model', 'layout'], { page: true }),
+  place('packages/draw/src/editor/hooks/*', 'the only code that touches the page itself', 'browser', ['model', 'layout', 'fonts', 'pictures', 'paint'], { page: true }),
+  place('packages/draw/src/editor/writing/*', 'typing on a canvas, the same for every file type: the hidden field, keys, mouse, caret and selection', 'browser', ['model', 'text', 'editor/hooks', 'editor/states'], { page: true }),
   place('packages/react/src/hooks/*', 'the only code that touches the page itself', 'browser', ['connection'], { page: true }),
   place('packages/react/src/connection/*', 'the only code in the browser that talks to the server', 'browser', [], { network: true }),
   place('packages/react/src/workspace/*', 'the panel beside the chat', 'browser', ['hooks', 'connection', 'controls', 'files', 'review']),
@@ -62,7 +65,7 @@ export const places = [
 export const find = (file) => places.find((p) => p.pattern.test(file))
 export const isTest = (file) => /\.(cases|test)\.tsx?$/.test(file)
 export const isEditor = (file) => /\/src\/editor\/public\.ts$/.test(file)
-const notes = /^((README|AGENTS|CLAUDE)\.md|(packages\/\w+|app|plugin)\/README\.md|docs\/[\w/-]+\.md|plugin\/skills\/[\w/-]+\.md)$/
+const notes = /^((README|AGENTS|CLAUDE)\.md|(packages\/\w+|app|plugin)\/README\.md|packages\/draw\/src\/editor\/writing\/README\.md|docs\/[\w/-]+\.md|plugin\/skills\/[\w/-]+\.md)$/
 const vague = /(^|\/)(utils?|helpers?|common|misc|shared|types|constants|base|manager|services?|lib|index|temp|new|old)(\/|\.|$)/
 /** Judged by its path alone, before anyone opens it. */
 export function judgePath(file) {

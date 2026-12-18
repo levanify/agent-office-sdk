@@ -1,0 +1,6 @@
+import type { Instruction, Matrix } from '../model/drawing.ts'
+import { patternFill } from '../layout/fills.ts'
+import { cosine, sine } from '../layout/turning.ts'
+import { readDib } from '../pictures/read-dib.ts'
+import type { Pixels } from '../pictures/pixels.ts'
+import { acrossOf, angleOn, arcPoints, boxPath, curvesPath, downOf, frameOf, linesPath, shifted_, sizeOf, then, tidy } from './affine.ts'

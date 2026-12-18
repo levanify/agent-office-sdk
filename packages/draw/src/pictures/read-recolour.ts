@@ -1,0 +1,37 @@
+import { child, elementsOf, numberAt, type Element } from '@office/ooxml'
+import type { Recolouring } from '../model/drawing.ts'
+
+export interface PictureLook { readonly recolour: readonly Recolouring[]; readonly opacity: number; readonly notes: readonly string[] }
+type InkOf = (holder: Element) => { readonly colour: string; readonly opacity: number } | undefined
+const share = (e: Element, name: string, otherwise: number): number => (numberAt(e, name) ?? otherwise) / 100_000
+const holding = (colour: Element): Element => ({ name: 'a:ink', attributes: {}, children: [colour] })
+
+export function pictureLook(blip: Element | undefined, inkOf: InkOf): PictureLook {
+  const recolour: Recolouring[] = [], notes: string[] = []
+  let opacity = 1
+  for (const e of blip === undefined ? [] : elementsOf(blip)) {
+    switch (e.name) {
+      case 'a:duotone': {
+        const [first, second] = elementsOf(e), dark = first === undefined ? undefined : inkOf(holding(first)), light = second === undefined ? undefined : inkOf(holding(second))
+        if (dark !== undefined && light !== undefined) recolour.push({ kind: 'two_tones', dark: dark.colour, light: light.colour })
+        break
+      }
+      case 'a:grayscl': recolour.push({ kind: 'grey' }); break
+      case 'a:biLevel': recolour.push({ kind: 'black_and_white', from: share(e, 'thresh', 50_000) }); break
+      case 'a:lum': recolour.push({ kind: 'light', bright: share(e, 'bright', 0), contrast: share(e, 'contrast', 0) }); break
+      case 'a:clrChange': {
+        const from = child(e, 'a:clrFrom'), to = child(e, 'a:clrTo'), was = from === undefined ? undefined : inkOf(from), now = to === undefined ? undefined : inkOf(to)
+        if (was !== undefined && now !== undefined) recolour.push({ kind: 'replaced', colour: was.colour, to: now.colour, opacity: e.attributes['useA'] === '0' ? 1 : now.opacity })
+        break
+      }
+      case 'a:clrRepl': { const ink = inkOf(e); if (ink !== undefined) { recolour.push({ kind: 'one_colour', colour: ink.colour }); opacity *= ink.opacity } break }
+      case 'a:tint': recolour.push({ kind: 'tinted', hue: (numberAt(e, 'hue') ?? 0) / 60_000, share: share(e, 'amt', 0) }); notes.push('A tinted picture is drawn close to it'); break
+      case 'a:hsl': recolour.push({ kind: 'shifted', hue: (numberAt(e, 'hue') ?? 0) / 60_000, full: share(e, 'sat', 0), light: share(e, 'lum', 0) }); break
+      case 'a:alphaModFix': opacity *= share(e, 'amt', 100_000); break
+      case 'a:extLst': case 'a:alphaMod': case 'a:fillOverlay': if (e.name !== 'a:extLst') notes.push('A picture with another picture or colour laid over it is drawn without that'); break
+      case 'a:blur': notes.push('A blurred picture is drawn sharp'); break
+      default: notes.push('A picture whose transparency follows a rule is drawn without that rule')
+    }
+  }
+  return { recolour, opacity: Math.min(1, Math.max(0, opacity)), notes }
+}

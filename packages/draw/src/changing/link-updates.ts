@@ -15,7 +15,10 @@ export const updateReasons = ['deleted', 'missing_number', 'unconfirmed'] as con
 export function updatedLinks(file: HasMargin, { links, oldIsFine }: z.infer<typeof UpdateInput>, context: Pick<Context, 'linked' | 'author'>): UpdatedLinks | Refusal<'deleted' | 'missing_number' | 'unconfirmed' | 'invalid'> {
   const named = links === 'all' ? file.margin.links : links.flatMap((at) => linksAt(file, at)), lost = links === 'all' ? undefined : links.find((at) => linksAt(file, at).length === 0), next: Link[] = []
   if (lost !== undefined) return refuse('deleted', `There is no linked number at ${lost}`)
+  const charted = links === 'all' ? undefined : named.find((l) => l.kind === 'embeds')
+  if (charted !== undefined) return refuse('missing_number', `${charted.address} feeds a chart. Use setChartData to read its numbers again`)
   for (const link of new Set(named)) {
+    if (link.kind === 'embeds') continue
     if (links === 'all' && context.linked(link.artifact, sourceOfLink(link)) === undefined) continue
     const { format, ...old } = link, made = linkFrom(context, { ...old, address: sourceOfLink(link), oldIsFine, ...(format === undefined ? {} : { format }) })
     if (isRefusal(made)) return made

@@ -38,6 +38,7 @@ export { chartFiles, openChart, overlayId, saveChart, storedChart, workbookId, t
 export type { OpenedChart } from './charts/read-chart.ts'
 export type { Chart } from './charts/chart.ts'
 export type { Value as ChartValue } from './charts/chart-spec.ts'
+export { ChartColour } from './charts/looks.ts'
 export { withCells } from './charts/placed-cells.ts'
 export { faultsIn } from './charts/chart-faults.ts'
 export { ChartSeat, type CellBlock, type ChartReader, type ChartWriter, type HasCharts, type WantedSeat, type WritesCharts } from './charts/has-charts.ts'
