@@ -1,6 +1,6 @@
 import type { Desk } from '../values/desk.ts'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, type Value } from '../values/value.ts'
-import { callOf, fitsCount, type Frame, type Run, type Words } from './call.ts'
+import { callOf, takesOne, fitsCount, type Frame, type Run, type Words } from './call.ts'
 import type { SheetWords } from './formula-tokens.ts'
 import type { Operator, Tree } from './formula-tree.ts'
 import { functionNamed } from './function-list.ts'
@@ -18,6 +18,14 @@ export interface Workplace extends Desk, Habits {
 interface Scope { readonly arrays: boolean; readonly words: readonly string[]; readonly last: boolean }
 
 export const compile = (tree: Tree, arrays: boolean, place: Workplace): Run => new Compiler(place).run(tree, { arrays, words: [], last: true })
+
+function holdsList(tree: Tree): boolean {
+  if (tree.kind === 'array') return true
+  if (tree.kind === 'group' || tree.kind === 'minus' || tree.kind === 'plus' || tree.kind === 'percent') return holdsList(tree.of)
+  if (tree.kind === 'operation') return holdsList(tree.left) || holdsList(tree.right)
+  const f = tree.kind === 'call' ? functionNamed(tree.name) : undefined
+  return tree.kind === 'call' && f !== undefined && tree.inputs.length <= f.most && f.takes.length + f.again.length > 0 && tree.inputs.some((input, i) => takesOne(f, i) && holdsList(input))
+}
 
 class Compiler {
   readonly #place: Workplace
@@ -48,13 +56,15 @@ class Compiler {
   }
   #signed(of: Tree, scope: Scope, change: (n: number) => number): Run {
     const run = this.run(of, scope), place = this.#place, work = signWork(place, change)
-    return (frame) => { const v = run(frame); return scope.arrays && isMany(v) ? spread(place, [place.block(v)], ([x]) => work(x ?? null)) : work(place.one(v)) }
+    const lists = holdsList(of)
+    return (frame) => { const v = run(frame); return scope.arrays && isMany(v) || lists && v instanceof Block ? spread(place, [place.block(v)], ([x]) => work(x ?? null)) : work(place.one(v)) }
   }
   #operation(by: Operator, leftTree: Tree, rightTree: Tree, scope: Scope): Run {
     const inner = { ...scope, last: false }, left = this.run(leftTree, inner), right = this.run(rightTree, inner), place = this.#place, work = workFor(by, scope.last, place)
-    if (!scope.arrays) return (frame) => work(place.one(left(frame)), place.one(right(frame)))
+    if (!scope.arrays && !holdsList(leftTree) && !holdsList(rightTree)) return (frame) => work(place.one(left(frame)), place.one(right(frame)))
+    const taken = (value: Value): Value => scope.arrays || value instanceof Block ? value : place.one(value)
     return (frame) => {
-      const a = left(frame), b = right(frame)
+      const a = taken(left(frame)), b = taken(right(frame))
       return isMany(a) || isMany(b) ? spread(place, [blockOf(place, a), blockOf(place, b)], ([x, y]) => work(x ?? null, y ?? null)) : work(place.one(a), place.one(b))
     }
   }
@@ -78,7 +88,7 @@ class Compiler {
     if (f !== undefined) {
       if (!fitsCount(f, trees.length)) return () => failures.value
       const fixed = f.takes.length
-      return callOf(f, trees.map((t, i) => this.run(t, (f.takes[Math.min(i, fixed - 1)] ?? '').startsWith('array') ? { ...scope, arrays: true } : scope)), scope.arrays, place)
+      return callOf(f, trees.map((t, i) => this.run(t, (f.takes[Math.min(i, fixed - 1)] ?? '').startsWith('array') ? { ...scope, arrays: true } : scope)), scope.arrays ? 'every' : trees.some(holdsList) ? 'lists' : 'none', place)
     }
     const inputs = trees.map((t) => this.run(t, scope)), word = scope.words.includes(lower)
     return (frame) => {

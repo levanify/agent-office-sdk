@@ -9,7 +9,7 @@ export const xlookup = defineFunction({
     const from = searched(desk, among)
     if ('error' in from) return from
     if (failed(results)) return results
-    const into = results instanceof Range || results instanceof Block ? results : desk.block(results), across = from.rows === 1 && from.columns > 1 || from.rows === 1 && into.rows !== 1
+    const into = results instanceof Range || results instanceof Block ? results : desk.block(results), across = from.rows === 1 && (from.columns > 1 || into.rows !== 1)
     if (across ? into.columns !== from.columns : into.rows !== from.rows) return failures.value
     const found = search(desk, from, wanted, matching, searching)
     if (typeof found === 'number') return across ? part(into, 0, found, into.rows, 1) : part(into, found, 0, 1, into.columns)

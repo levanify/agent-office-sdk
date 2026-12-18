@@ -35,7 +35,7 @@ function isClear(line: Line, direction: number, found: number): boolean {
   for (let i = 0; i < line.length; i++) {
     const value = line.at(i)
     if (value === null || isFailure(value)) return false
-    if (last !== null && (kindOrder(value) === kindOrder(last) ? compare(value, last) : kindOrder(value) - kindOrder(last)) * direction < 0) return false
+    if (last !== null && (kindOrder(value) !== kindOrder(last) || compare(value, last) * direction < 0)) return false
     if (chosen !== null && !isFailure(chosen) && gapTo(value, chosen) === 0) same++
     last = value
   }

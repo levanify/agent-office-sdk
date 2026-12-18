@@ -3,8 +3,9 @@ import { defineFunction } from '../../values/define-function.ts'
 import { Block, Range, failures, isFailure } from '../../values/value.ts'
 
 export const switch_ = defineFunction({
-  name: 'SWITCH', takes: ['value', 'later*'], least: 3, gives: 'range', errors: 'passed',
-  calculate: (desk, wanted, choices) => {
+  name: 'SWITCH', takes: ['value', 'later', 'later', 'later*'], gives: 'range', errors: 'passed',
+  calculate: (desk, wanted, first, result, more) => {
+    const choices = [first, result, ...more]
     if (isFailure(wanted)) return wanted
     for (let i = 0; i + 1 < choices.length; i += 2) {
       const given = choices[i]?.() ?? null

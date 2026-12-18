@@ -26,7 +26,9 @@ export const fitsCount = (f: SheetFunction, count: number): boolean => count >= 
 const converted = (kind: Slot['kind'], value: Scalar, date1904: boolean): Scalar => kind === 'strict' && typeof value === 'boolean' ? failures.value : kind === 'number' || kind === 'strict' ? toNumber(value, date1904) : kind === 'truth' ? toTruth(value) : kind === 'text' && !isFailure(value) ? toText(value) : value
 const blockFor = (desk: Desk, value: Value): Block => isMany(value) ? desk.block(value) : new Block(1, 1, [desk.one(value)])
 const firstOf = (desk: Desk, value: Value): Scalar => value instanceof Range ? desk.read(value, 0, 0) : value instanceof Block ? value.at(0, 0) : desk.one(value)
-export function callOf(f: SheetFunction, inputs: readonly Run[], arrays: boolean, desk: Desk): Run {
+export const takesOne = (f: SheetFunction, at: number): boolean => isOne(slot(takeAt(f, at)).kind)
+export type Spreads = 'every' | 'lists' | 'none'
+export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spreads, desk: Desk): Run {
   const slots = inputs.map((_, i) => slot(takeAt(f, i))), starred = f.takes.at(-1)?.endsWith('*') === true, fixed = starred ? f.takes.length - 1 : f.takes.length, group = f.again.length
   const arranged = (taken: readonly unknown[]): readonly unknown[] => {
     if (starred) return [...taken.slice(0, fixed), taken.slice(fixed)]
@@ -45,7 +47,7 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], arrays: boolean
       if (skipped && value instanceof LeftOut) taken.push(undefined)
       else if (kind === 'strict' && (value instanceof Range && !value.single || value instanceof Several)) return failures.value
       else if (isOne(kind)) {
-        if (arrays && isMany(value)) { many.push({ at: i, value }); taken.push(undefined); continue }
+        if (spreads === 'every' && isMany(value) || spreads === 'lists' && value instanceof Block) { many.push({ at: i, value }); taken.push(undefined); continue }
         const read = converted(kind, desk.one(value), desk.date1904)
         if (kind === 'value' || !isFailure(read)) { taken.push(read); continue }
         if (many.length === 0) return read

@@ -16,7 +16,7 @@ import { drawn } from './random.ts'
 import { isFree, roomFor } from './room.ts'
 import { roundedAsShown } from './shown-digits.ts'
 import { tableBox } from './table-box.ts'
-import type { TableWords } from './table-words.ts'
+import { tableIn, type TableWords } from './table-words.ts'
 import type { Moment } from './today.ts'
 
 const deepestLambda = 160, mostCells = 4_000_000
@@ -26,6 +26,7 @@ export class Desktop implements Workplace {
   readonly #patterns = new Patterns()
   readonly #daily = new Set<CellNode>()
   readonly #drawing = new Set<CellNode>()
+  readonly #minding = new Set<CellNode>()
   #cells: Cells
   #programs: Programs
   #names: Names
@@ -46,11 +47,13 @@ export class Desktop implements Workplace {
     this.#names = new Names(this.#book, cells, this.#programs)
     this.#daily.clear()
     this.#drawing.clear()
+    this.#minding.clear()
     return this.#programs
   }
   get programs(): Programs { return this.#programs }
   get daily(): ReadonlySet<CellNode> { return this.#daily }
   get drawing(): ReadonlySet<CellNode> { return this.#drawing }
+  get mindingRows(): ReadonlySet<CellNode> { return this.#minding }
   get moment(): Moment | undefined { return this.#moment }
   set moment(next: Moment | undefined) { this.#moment = next }
   #here(): CellNode {
@@ -77,7 +80,7 @@ export class Desktop implements Workplace {
     if (this.#drawer !== here) { this.#drawer = here; this.#draws = 0 }
     return drawn(this.#book.calculation.random, here.name, this.#draws++)
   }
-  readonly forgetCell = (node: CellNode): void => { this.#daily.delete(node); this.#drawing.delete(node) }
+  readonly forgetCell = (node: CellNode): void => { this.#daily.delete(node); this.#drawing.delete(node); this.#minding.delete(node) }
   readonly startCell = (): void => { this.#drawer = undefined }
   readonly read = (range: Range, down: number, right: number): Scalar => {
     const node = range.cell > 0 ? this.#cells.node(range.cell) : this.#cells.at(range.sheet, range.fromRow + down, range.fromColumn + right)
@@ -168,6 +171,9 @@ export class Desktop implements Workplace {
   readonly rangeNamed = (address: string, style: 'A1' | 'R1C1'): Value => {
     const { at } = this.#here(), text = address.trim()
     if (text.includes('[') && text.includes(']') && text.includes('!')) return this.onlyExcelKnows()
+    if (style === 'A1' && text.length > 1 && text.endsWith('#')) return this.spilledFrom(this.rangeNamed(text.slice(0, -1), style))
+    const table = style === 'A1' ? tableIn(text) : undefined
+    if (table !== undefined && this.#names.table(table.name, at) !== undefined) return table.words.rows.includes('this row') ? this.onlyExcelKnows() : this.tableNamed(table.name, table.words)
     const spot = readSpot(style === 'R1C1' ? this.#fromNumbers(text, at) ?? '' : text), on = spot?.sheet === undefined ? at.sheet : this.#cells.numberNamed(spot.sheet)
     if (spot?.box !== undefined) return on === undefined ? failures.reference : this.range(on, spot.box.fromRow, spot.box.fromColumn, spot.box.toRow, spot.box.toColumn)
     const cut = text.lastIndexOf('!'), sheet = cut < 0 ? undefined : text.slice(0, cut).replace(/^'|'$/g, '').replaceAll("''", "'")
@@ -175,12 +181,12 @@ export class Desktop implements Workplace {
     return value instanceof Range || value instanceof Several || value !== undefined && failed(value) ? value : failures.reference
   }
   #fromNumbers(text: string, at: CellNode['at']): string | undefined {
-    const cut = text.lastIndexOf('!'), parts = text.slice(cut + 1).split(':').map((part) => /^R(\[(-?\d+)\]|\d+)?C(\[(-?\d+)\]|\d+)?$/i.exec(part))
-    const place = (all: string | undefined, move: string | undefined, own: number): number => all === undefined ? own : move === undefined ? Number(all) : own + Number(move)
-    const written = parts.map((m) => m === null ? undefined : { row: place(m[1], m[2], at.row), column: place(m[3], m[4], at.column) })
-    if (written.some((w) => w === undefined || w.row < 1 || w.column < 1 || w.column > mostColumns)) return undefined
-    const letters = written.flatMap((w) => w === undefined ? [] : [`${columnLetters(w.column)}${w.row}`])
-    return text.slice(0, cut + 1) + letters.join(':')
+    const cut = text.lastIndexOf('!'), parts = text.slice(cut + 1).split(':').map((part) => /^(?=[RC])(R(?:\[(-?\d+)\]|(\d+))?)?(C(?:\[(-?\d+)\]|(\d+))?)?$/i.exec(part))
+    const place = (said: string | undefined, move: string | undefined, fixed: string | undefined, own: number): number | undefined => said === undefined ? undefined : fixed !== undefined ? Number(fixed) : own + Number(move ?? 0)
+    const written = parts.map((m) => m === null ? undefined : { row: place(m[1], m[2], m[3], at.row), column: place(m[4], m[5], m[6], at.column) }), [first] = written
+    if (first === undefined || written.some((w) => w === undefined || (w.row ?? 1) < 1 || (w.column ?? 1) < 1 || (w.column ?? 1) > mostColumns || (w.row === undefined) !== (first.row === undefined) || (w.column === undefined) !== (first.column === undefined))) return undefined
+    const spots = written.map((w) => `${w?.column === undefined ? '' : columnLetters(w.column)}${w?.row ?? ''}`), whole = first.row === undefined || first.column === undefined
+    return text.slice(0, cut + 1) + (whole && spots.length === 1 ? [...spots, ...spots] : spots).join(':')
   }
   readonly spilledFrom = (value: Value): Value => {
     if (!(value instanceof Range)) return failed(value) ? value : failures.reference
@@ -190,7 +196,10 @@ export class Desktop implements Workplace {
     if (block === undefined) return typeof first === 'object' && first !== null && first.error === '#SPILL!' ? failures.reference : value
     return this.range(value.sheet, value.fromRow, value.fromColumn, value.fromRow + block.rows - 1, value.fromColumn + block.columns - 1)
   }
-  readonly about = (range: Range, down: number, right: number): CellFacts => factsOf(this.#book, this.#sheetAt(range.sheet), range.fromRow + down, range.fromColumn + right)
+  readonly about = (range: Range, down: number, right: number): CellFacts => {
+    this.#minding.add(this.#here())
+    return factsOf(this.#book, this.#sheetAt(range.sheet), range.fromRow + down, range.fromColumn + right)
+  }
   readonly sheetName = (sheet: number): string => this.#sheetAt(sheet).name
   #sheetAt(number: number): SheetReader {
     const sheet = this.#cells.sheet(number)

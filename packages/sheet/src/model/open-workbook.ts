@@ -3,6 +3,7 @@ import type { Margin, WritesMargin } from '@office/draw'
 import { readSpot, writeBox, quotedSheet, type Box, type Spot } from './address.ts'
 import { Axis, type Run } from './axis.ts'
 import type { Area, Cell, Result } from './cell.ts'
+import { addressOfDrawing } from './drawing-place.ts'
 import { layoutOf, type SheetLayout } from './meaning.ts'
 import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from './ids.ts'
 import { PlaceIndex, areaName, readAreaName } from './place.ts'
@@ -29,6 +30,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly #places = new PlaceIndex((id) => this.#sheets.find((s) => s.id === id))
   #cells: { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[] = []
   #everything = true
+  #hiding = false
   #changedHere: boolean
   #calculator: object | undefined
   readonly #layouts = new Map<SheetId, SheetLayout>()
@@ -58,6 +60,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   get keptPaths(): readonly string[] { return [...this.#kept.keys()] }
   get changedHere(): boolean { return this.#changedHere }
   get calculator(): object | undefined { return this.#calculator }
+  get settled(): boolean { return this.#cells.length === 0 && !this.#everything && !this.#hiding }
   readonly askFresh = (what: 'day' | 'random'): void => { this.#asked = what }
   readonly takeAsked = (): 'day' | 'random' | undefined => { const asked = this.#asked; this.#asked = undefined; return asked }
   readonly calculateWith = (calculator: object): void => { this.#calculator = calculator }
@@ -92,7 +95,8 @@ export class Workbook implements WorkbookReader, WritesMargin {
   }
   readonly addressOf = (anchor: UserText): string | undefined => {
     const named = readAreaName(anchor), sheet = this.#sheets.find((s) => s.id === named?.sheet)
-    if (named === undefined || sheet === undefined) return undefined
+    if (named === undefined) return addressOfDrawing(this, anchor)
+    if (sheet === undefined) return undefined
     if (named.whole === 'sheet') return quotedSheet(sheet.name)
     const firstRow = sheet.rows.keyAt(1), lastRow = sheet.rows.keyAt(sheet.rows.length), firstColumn = sheet.columns.keyAt(1), lastColumn = sheet.columns.keyAt(sheet.columns.length)
     if (firstRow === undefined || lastRow === undefined || firstColumn === undefined || lastColumn === undefined) return undefined
@@ -108,12 +112,13 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly putCell = (sheet: SheetId, row: RowKey, column: ColumnKey, next: Cell | undefined): Cell | undefined => {
     const here = this.#must(sheet), before = here.putCell(row, column, next)
     this.#cells.push({ sheet, row, column })
+    if (fillsBlock(before) || fillsBlock(next)) this.#everything = true
     this.#changedHere = true
     return before
   }
   readonly putResult = (sheet: SheetId, row: RowKey, column: ColumnKey, result: Result | undefined): Result | undefined => {
     const here = this.#must(sheet), before = here.cell(row, column)
-    if (before !== undefined) here.putCell(row, column, { ...before, result })
+    if (before !== undefined) here.putCell(row, column, { ...before, result: before.formula === undefined && before.spilledFrom === undefined ? undefined : result })
     return before?.result
   }
   readonly putSpill = (sheet: SheetId, row: RowKey, column: ColumnKey, from: Cell['spilledFrom'], result: Result | undefined): void => {
@@ -125,10 +130,17 @@ export class Workbook implements WorkbookReader, WritesMargin {
     if (before?.formula?.kind === 'dynamic') here.putCell(row, column, { ...before, formula: { ...before.formula, area } })
   }
   readonly putPart = <Name extends SheetPartName>(sheet: SheetId, name: Name, next: SheetParts[Name]): SheetParts[Name] => {
+    if (name === 'tables') this.#everything = true
     this.#changedHere = true
+    if (name === 'filter' || name === 'tables') this.#hiding = true
     return this.#must(sheet).putPart(name, next)
   }
-  readonly putRowSize = (sheet: SheetId, row: RowKey, next: LineSize | undefined): LineSize | undefined => { this.#changedHere = true; return this.#must(sheet).putRowSize(row, next) }
+  readonly putRowSize = (sheet: SheetId, row: RowKey, next: LineSize | undefined): LineSize | undefined => {
+    const before = this.#must(sheet).putRowSize(row, next)
+    this.#changedHere = true
+    if ((before?.hidden ?? false) !== (next?.hidden ?? false)) this.#hiding = true
+    return before
+  }
   readonly putColumnSize = (sheet: SheetId, column: ColumnKey, next: LineSize | undefined): LineSize | undefined => { this.#changedHere = true; return this.#must(sheet).putColumnSize(column, next) }
   readonly insertRows = (id: SheetId, before: RowKey, runs: readonly Run<'RowKey'>[]): readonly Run<'RowKey'>[] => this.#lines(id).rows.insert(before, runs)
   readonly insertColumns = (id: SheetId, before: ColumnKey, runs: readonly Run<'ColumnKey'>[]): readonly Run<'ColumnKey'>[] => this.#lines(id).columns.insert(before, runs)
@@ -147,9 +159,10 @@ export class Workbook implements WorkbookReader, WritesMargin {
   }
   readonly moved = (): void => { this.#layouts.clear(); this.#everything = true; this.#changedHere = true; this.#places.clear() }
   readonly takeTouched = (): Touched => {
-    const touched = { cells: this.#cells, everything: this.#everything }
+    const touched = { cells: this.#cells, everything: this.#everything, hiding: this.#hiding }
     this.#cells = []
     this.#everything = false
+    this.#hiding = false
     return touched
   }
   #lines(id: SheetId): Sheet {
@@ -165,6 +178,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
     return sheet
   }
 }
+const fillsBlock = (cell: Cell | undefined): boolean => { const area = cell?.formula?.kind === 'array' || cell?.formula?.kind === 'data_table' ? cell.formula.area : undefined; return area !== undefined && (area.fromRow !== area.toRow || area.fromColumn !== area.toColumn) }
 function withoutMadeNames(address: string, seen: Seen | undefined, nameOf: (sheet: SheetId) => string | undefined): { readonly text: string; readonly rows: RowKey | undefined; readonly columns: ColumnKey | undefined } {
   let rows: RowKey | undefined, columns: ColumnKey | undefined
   const text = address.replace(/\{([A-Za-z_][\w.-]*)\}/g, (all, name: string) => {

@@ -2,7 +2,62 @@ import type { SheetFunction } from '../values/define-function.ts'
 import { month } from '../formulas/dates/month.ts'
 import { today } from '../formulas/dates/today.ts'
 import { year } from '../formulas/dates/year.ts'
+import { date } from '../formulas/dates/date.ts'
+import { datedif } from '../formulas/dates/datedif.ts'
+import { datevalue } from '../formulas/dates/datevalue.ts'
+import { day } from '../formulas/dates/day.ts'
+import { days } from '../formulas/dates/days.ts'
+import { days360 } from '../formulas/dates/days360.ts'
+import { edate } from '../formulas/dates/edate.ts'
+import { eomonth } from '../formulas/dates/eomonth.ts'
+import { hour } from '../formulas/dates/hour.ts'
+import { isoweeknum } from '../formulas/dates/isoweeknum.ts'
+import { minute } from '../formulas/dates/minute.ts'
+import { networkdaysIntl } from '../formulas/dates/networkdays-intl.ts'
+import { networkdays } from '../formulas/dates/networkdays.ts'
+import { now } from '../formulas/dates/now.ts'
+import { second } from '../formulas/dates/second.ts'
+import { time } from '../formulas/dates/time.ts'
+import { weekday } from '../formulas/dates/weekday.ts'
+import { weeknum } from '../formulas/dates/weeknum.ts'
+import { workdayIntl } from '../formulas/dates/workday-intl.ts'
+import { workday } from '../formulas/dates/workday.ts'
+import { yearfrac } from '../formulas/dates/yearfrac.ts'
 import { rate } from '../formulas/finance/rate.ts'
+import { accrint } from '../formulas/finance/accrint.ts'
+import { coupdaybs } from '../formulas/finance/coupdaybs.ts'
+import { coupdays } from '../formulas/finance/coupdays.ts'
+import { coupncd } from '../formulas/finance/coupncd.ts'
+import { coupnum } from '../formulas/finance/coupnum.ts'
+import { couppcd } from '../formulas/finance/couppcd.ts'
+import { cumipmt } from '../formulas/finance/cumipmt.ts'
+import { cumprinc } from '../formulas/finance/cumprinc.ts'
+import { db } from '../formulas/finance/db.ts'
+import { ddb } from '../formulas/finance/ddb.ts'
+import { disc } from '../formulas/finance/disc.ts'
+import { duration } from '../formulas/finance/duration.ts'
+import { effect } from '../formulas/finance/effect.ts'
+import { fv } from '../formulas/finance/fv.ts'
+import { ipmt } from '../formulas/finance/ipmt.ts'
+import { irr } from '../formulas/finance/irr.ts'
+import { mduration } from '../formulas/finance/mduration.ts'
+import { mirr } from '../formulas/finance/mirr.ts'
+import { nominal } from '../formulas/finance/nominal.ts'
+import { nper } from '../formulas/finance/nper.ts'
+import { npv } from '../formulas/finance/npv.ts'
+import { pmt } from '../formulas/finance/pmt.ts'
+import { ppmt } from '../formulas/finance/ppmt.ts'
+import { price } from '../formulas/finance/price.ts'
+import { pv } from '../formulas/finance/pv.ts'
+import { rri } from '../formulas/finance/rri.ts'
+import { sln } from '../formulas/finance/sln.ts'
+import { syd } from '../formulas/finance/syd.ts'
+import { tbillprice } from '../formulas/finance/tbillprice.ts'
+import { tbillyield } from '../formulas/finance/tbillyield.ts'
+import { vdb } from '../formulas/finance/vdb.ts'
+import { xirr } from '../formulas/finance/xirr.ts'
+import { xnpv } from '../formulas/finance/xnpv.ts'
+import { yield_ } from '../formulas/finance/yield.ts'
 import { cell } from '../formulas/information/cell.ts'
 import { iserror } from '../formulas/information/iserror.ts'
 import { isnumber } from '../formulas/information/isnumber.ts'
@@ -36,16 +91,210 @@ import { averageifs } from '../formulas/statistics/averageifs.ts'
 import { count } from '../formulas/statistics/count.ts'
 import { counta } from '../formulas/statistics/counta.ts'
 import { max } from '../formulas/statistics/max.ts'
+import { averagea } from '../formulas/statistics/averagea.ts'
+import { correl } from '../formulas/statistics/correl.ts'
+import { countblank } from '../formulas/statistics/countblank.ts'
+import { countif } from '../formulas/statistics/countif.ts'
+import { countifs } from '../formulas/statistics/countifs.ts'
+import { covarianceP } from '../formulas/statistics/covariance-p.ts'
+import { covarianceS } from '../formulas/statistics/covariance-s.ts'
+import { forecastLinear } from '../formulas/statistics/forecast-linear.ts'
+import { forecast } from '../formulas/statistics/forecast.ts'
+import { geomean } from '../formulas/statistics/geomean.ts'
+import { growth } from '../formulas/statistics/growth.ts'
+import { harmean } from '../formulas/statistics/harmean.ts'
+import { intercept } from '../formulas/statistics/intercept.ts'
+import { large } from '../formulas/statistics/large.ts'
+import { linest } from '../formulas/statistics/linest.ts'
+import { maxa } from '../formulas/statistics/maxa.ts'
+import { maxifs } from '../formulas/statistics/maxifs.ts'
+import { median } from '../formulas/statistics/median.ts'
+import { min } from '../formulas/statistics/min.ts'
+import { mina } from '../formulas/statistics/mina.ts'
+import { minifs } from '../formulas/statistics/minifs.ts'
+import { mode } from '../formulas/statistics/mode.ts'
+import { normDist } from '../formulas/statistics/norm-dist.ts'
+import { normInv } from '../formulas/statistics/norm-inv.ts'
+import { normSDist } from '../formulas/statistics/norm-s-dist.ts'
+import { normSInv } from '../formulas/statistics/norm-s-inv.ts'
+import { normsdist } from '../formulas/statistics/normsdist.ts'
+import { percentileInc } from '../formulas/statistics/percentile-inc.ts'
+import { percentile } from '../formulas/statistics/percentile.ts'
+import { percentrank } from '../formulas/statistics/percentrank.ts'
+import { quartileInc } from '../formulas/statistics/quartile-inc.ts'
+import { quartile } from '../formulas/statistics/quartile.ts'
+import { rankEq } from '../formulas/statistics/rank-eq.ts'
+import { rank } from '../formulas/statistics/rank.ts'
+import { rsq } from '../formulas/statistics/rsq.ts'
+import { slope } from '../formulas/statistics/slope.ts'
+import { small } from '../formulas/statistics/small.ts'
+import { stdevP } from '../formulas/statistics/stdev-p.ts'
+import { stdevS } from '../formulas/statistics/stdev-s.ts'
+import { stdev } from '../formulas/statistics/stdev.ts'
+import { stdevp } from '../formulas/statistics/stdevp.ts'
+import { trend } from '../formulas/statistics/trend.ts'
+import { varP } from '../formulas/statistics/var-p.ts'
+import { varS } from '../formulas/statistics/var-s.ts'
+import { var_ } from '../formulas/statistics/var.ts'
+import { varp } from '../formulas/statistics/varp.ts'
 import { concatenate } from '../formulas/text/concatenate.ts'
 import { exact } from '../formulas/text/exact.ts'
 import { left } from '../formulas/text/left.ts'
 import { right } from '../formulas/text/right.ts'
+import { and } from '../formulas/logic/and.ts'
+import { or } from '../formulas/logic/or.ts'
+import { xor } from '../formulas/logic/xor.ts'
+import { ifs } from '../formulas/logic/ifs.ts'
+import { switch_ } from '../formulas/logic/switch.ts'
+import { ifna } from '../formulas/logic/ifna.ts'
+import { true_ } from '../formulas/logic/true.ts'
+import { false_ } from '../formulas/logic/false.ts'
+import { choose } from '../formulas/lookup/choose.ts'
+import { hlookup } from '../formulas/lookup/hlookup.ts'
+import { lookup } from '../formulas/lookup/lookup.ts'
+import { xlookup } from '../formulas/lookup/xlookup.ts'
+import { xmatch } from '../formulas/lookup/xmatch.ts'
+import { indirect } from '../formulas/lookup/indirect.ts'
+import { address } from '../formulas/lookup/address.ts'
+import { rows } from '../formulas/lookup/rows.ts'
+import { columns } from '../formulas/lookup/columns.ts'
+import { hyperlink } from '../formulas/lookup/hyperlink.ts'
+import { filter } from '../formulas/lookup/filter.ts'
+import { sort } from '../formulas/lookup/sort.ts'
+import { sortby } from '../formulas/lookup/sortby.ts'
+import { unique } from '../formulas/lookup/unique.ts'
+import { sequence } from '../formulas/lookup/sequence.ts'
+import { vstack } from '../formulas/lookup/vstack.ts'
+import { hstack } from '../formulas/lookup/hstack.ts'
+import { take } from '../formulas/lookup/take.ts'
+import { drop } from '../formulas/lookup/drop.ts'
+import { tocol } from '../formulas/lookup/tocol.ts'
+import { torow } from '../formulas/lookup/torow.ts'
+import { mmult } from '../formulas/lookup/mmult.ts'
+import { minverse } from '../formulas/lookup/minverse.ts'
+import { subtotal } from '../formulas/lookup/subtotal.ts'
+import { aggregate } from '../formulas/lookup/aggregate.ts'
+import { product } from '../formulas/maths/product.ts'
+import { sumsq } from '../formulas/maths/sumsq.ts'
+import { roundup } from '../formulas/maths/roundup.ts'
+import { ceiling } from '../formulas/maths/ceiling.ts'
+import { ceilingMath } from '../formulas/maths/ceiling-math.ts'
+import { floor } from '../formulas/maths/floor.ts'
+import { floorMath } from '../formulas/maths/floor-math.ts'
+import { int } from '../formulas/maths/int.ts'
+import { trunc } from '../formulas/maths/trunc.ts'
+import { mod } from '../formulas/maths/mod.ts'
+import { quotient } from '../formulas/maths/quotient.ts'
+import { sign } from '../formulas/maths/sign.ts'
+import { sqrt } from '../formulas/maths/sqrt.ts'
+import { power } from '../formulas/maths/power.ts'
+import { exp } from '../formulas/maths/exp.ts'
+import { ln } from '../formulas/maths/ln.ts'
+import { log } from '../formulas/maths/log.ts'
+import { log10 } from '../formulas/maths/log10.ts'
+import { pi } from '../formulas/maths/pi.ts'
+import { rand } from '../formulas/maths/rand.ts'
+import { randbetween } from '../formulas/maths/randbetween.ts'
+import { text } from '../formulas/text/text.ts'
+import { value } from '../formulas/text/value.ts'
+import { concat } from '../formulas/text/concat.ts'
+import { textjoin } from '../formulas/text/textjoin.ts'
+import { len } from '../formulas/text/len.ts'
+import { mid } from '../formulas/text/mid.ts'
+import { find } from '../formulas/text/find.ts'
+import { search } from '../formulas/text/search.ts'
+import { substitute } from '../formulas/text/substitute.ts'
+import { replace } from '../formulas/text/replace.ts'
+import { trim } from '../formulas/text/trim.ts'
+import { clean } from '../formulas/text/clean.ts'
+import { upper } from '../formulas/text/upper.ts'
+import { lower } from '../formulas/text/lower.ts'
+import { proper } from '../formulas/text/proper.ts'
+import { rept } from '../formulas/text/rept.ts'
+import { char } from '../formulas/text/char.ts'
+import { code } from '../formulas/text/code.ts'
+import { fixed } from '../formulas/text/fixed.ts'
+import { dollar } from '../formulas/text/dollar.ts'
+import { numbervalue } from '../formulas/text/numbervalue.ts'
+import { textbefore } from '../formulas/text/textbefore.ts'
+import { textafter } from '../formulas/text/textafter.ts'
+import { textsplit } from '../formulas/text/textsplit.ts'
+import { isblank } from '../formulas/information/isblank.ts'
+import { iserr } from '../formulas/information/iserr.ts'
+import { isna } from '../formulas/information/isna.ts'
+import { istext } from '../formulas/information/istext.ts'
+import { isnontext } from '../formulas/information/isnontext.ts'
+import { islogical } from '../formulas/information/islogical.ts'
+import { isref } from '../formulas/information/isref.ts'
+import { iseven } from '../formulas/information/iseven.ts'
+import { isodd } from '../formulas/information/isodd.ts'
+import { isformula } from '../formulas/information/isformula.ts'
+import { na } from '../formulas/information/na.ts'
+import { n } from '../formulas/information/n.ts'
+import { t } from '../formulas/information/t.ts'
+import { type } from '../formulas/information/type.ts'
+import { errorType } from '../formulas/information/error-type.ts'
 
 const functions: readonly SheetFunction[] = [
   month,
   today,
   year,
+  date,
+  datedif,
+  datevalue,
+  day,
+  days,
+  days360,
+  edate,
+  eomonth,
+  hour,
+  isoweeknum,
+  minute,
+  networkdaysIntl,
+  networkdays,
+  now,
+  second,
+  time,
+  weekday,
+  weeknum,
+  workdayIntl,
+  workday,
+  yearfrac,
   rate,
+  accrint,
+  coupdaybs,
+  coupdays,
+  coupncd,
+  coupnum,
+  couppcd,
+  cumipmt,
+  cumprinc,
+  db,
+  ddb,
+  disc,
+  duration,
+  effect,
+  fv,
+  ipmt,
+  irr,
+  mduration,
+  mirr,
+  nominal,
+  nper,
+  npv,
+  pmt,
+  ppmt,
+  price,
+  pv,
+  rri,
+  sln,
+  syd,
+  tbillprice,
+  tbillyield,
+  vdb,
+  xirr,
+  xnpv,
+  yield_,
   cell,
   iserror,
   isnumber,
@@ -79,10 +328,61 @@ const functions: readonly SheetFunction[] = [
   count,
   counta,
   max,
+  averagea,
+  correl,
+  countblank,
+  countif,
+  countifs,
+  covarianceP,
+  covarianceS,
+  forecastLinear,
+  forecast,
+  geomean,
+  growth,
+  harmean,
+  intercept,
+  large,
+  linest,
+  maxa,
+  maxifs,
+  median,
+  min,
+  mina,
+  minifs,
+  mode,
+  normDist,
+  normInv,
+  normSDist,
+  normSInv,
+  normsdist,
+  percentileInc,
+  percentile,
+  percentrank,
+  quartileInc,
+  quartile,
+  rankEq,
+  rank,
+  rsq,
+  slope,
+  small,
+  stdevP,
+  stdevS,
+  stdev,
+  stdevp,
+  trend,
+  varP,
+  varS,
+  var_,
+  varp,
   concatenate,
   exact,
   left,
   right,
+  and, or, xor, ifs, switch_, ifna, true_, false_,
+  choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, sort, sortby, unique, sequence, vstack, hstack, take, drop, tocol, torow, mmult, minverse, subtotal, aggregate,
+  product, sumsq, roundup, ceiling, ceilingMath, floor, floorMath, int, trunc, mod, quotient, sign, sqrt, power, exp, ln, log, log10, pi, rand, randbetween,
+  text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
+  isblank, iserr, isna, istext, isnontext, islogical, isref, iseven, isodd, isformula, na, n, t, type, errorType,
 ]
 export const functionNamed = (name: string): SheetFunction | undefined => functions.find((f) => f.name === name)
 export const functionNames = (): readonly string[] => [...functions.map((f) => f.name), 'LET', 'LAMBDA']

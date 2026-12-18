@@ -1,0 +1,72 @@
+import { power } from '@office/core'
+import type { ErrorValue } from '../model/cell.ts'
+import { lastSerial } from './dates.ts'
+import type { Desk } from './desk.ts'
+import { toNumber } from './reading.ts'
+import { closeEnough, rootNear } from './root-search.ts'
+import { firstSerial } from './typed-number.ts'
+import { failures, type Block } from './value.ts'
+import type { Numbers } from './samples.ts'
+
+export const hasBothSigns = (amounts: Numbers): boolean => amounts.some((n) => n > 0) && amounts.some((n) => n < 0)
+const sizeOf = (amounts: Numbers): number => amounts.reduce((sum, n) => sum + Math.abs(n), 0)
+export function worthNow(amounts: Numbers, rate: number): number {
+  let growth = 1, sum = 0
+  for (const amount of amounts) { sum += amount / growth; growth *= 1 + rate }
+  return sum
+}
+const otherGuesses: readonly number[] = [0.1, -1 / 11, 2]
+export function rateOfReturn(given: Numbers, guess: number): number | undefined {
+  if (!hasBothSigns(given)) return undefined
+  const amounts = given.slice(given.findIndex((n) => n !== 0)), size = sizeOf(amounts), gap = (rate: number): number => worthNow(amounts, rate)
+  for (const start of [guess, ...otherGuesses]) {
+    const found = rootNear(start, gap(start) < 0 ? 'down' : 'up', gap, size)
+    if (found !== undefined && found > closeEnough - 1) return found
+  }
+  return undefined
+}
+
+export interface DatedFlows { readonly amounts: Numbers; readonly days: Numbers }
+export function datedFlows(desk: Desk, values: Block, dates: Block, blanks: 'count as zero' | 'are refused'): DatedFlows | ErrorValue {
+  const read = (block: Block): Numbers | ErrorValue => {
+    const found: number[] = []
+    for (const value of block.values) {
+      if (typeof value === 'boolean' || value === null && blanks === 'are refused') return failures.value
+      const n = toNumber(value, desk.date1904)
+      if (typeof n !== 'number') return n
+      found.push(n)
+    }
+    return found
+  }
+  const amounts = read(values), given = read(dates)
+  if ('error' in amounts) return amounts
+  if ('error' in given) return given
+  const days = given.map(Math.floor), [first = 0] = days, least = blanks === 'are refused' ? 1 : 0
+  return amounts.length !== days.length || days.some((day) => day < first || day < least || day > lastSerial - firstSerial(desk.date1904)) ? failures.number : { amounts, days }
+}
+export function worthOnFirstDay({ amounts, days }: DatedFlows, rate: number): number {
+  const [first = 0] = days
+  let sum = 0
+  for (const [i, amount] of amounts.entries()) sum += amount / power(1 + rate, ((days[i] ?? first) - first) / 365)
+  return sum
+}
+const mostHalvings = 100, narrow = 1e-8
+export function datedRateOfReturn(given: DatedFlows, guess: number): number | undefined {
+  const start = Math.max(0, given.amounts.findIndex((n) => n !== 0)), flows = { amounts: given.amounts.slice(start), days: given.days.slice(start) }
+  const { amounts } = flows, [first = 0] = amounts, rest = amounts.reduce((sum, n) => sum + n, 0) - first
+  if (!hasBothSigns(amounts) || guess <= -1) return undefined
+  let rate = guess === 0 ? 1e-5 : guess
+  if (Math.abs(first) > Math.abs(rest) && rate > 0) rate = -rate
+  const below = rate < 0, gap = (r: number): number => worthOnFirstDay(flows, r) * Math.sign(first), size = sizeOf(amounts)
+  let low = below ? -1 : 0, high = 0, enclosed = below
+  for (let i = 0; i <= mostHalvings; i++) {
+    const now = gap(rate)
+    if (enclosed && high - low < (1 + Math.abs(high + low)) * narrow && (below ? Math.abs(now) < size * narrow : gap(low) <= 0 && gap(high) >= 0)) return rate
+    if (now < 0) {
+      if (!enclosed) { rate *= 2; continue }
+      low = rate
+    } else { high = rate; enclosed = true }
+    rate = low + (high - low) / 2
+  }
+  return undefined
+}

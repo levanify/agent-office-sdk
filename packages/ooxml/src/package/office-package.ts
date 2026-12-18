@@ -38,12 +38,17 @@ export class OfficePackage {
   static open(bytes: Uint8Array): OfficePackage {
     if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new NotAnOfficeFile(bytes[0] === 0xd0 ? 'This is an old or a locked Office file. Save it as a current one without a password' : 'This is not an Office file')
     let size = 0, count = 0
-    const files = unzipSync(bytes, { filter: (file) => {
-      size += file.originalSize
-      count++
-      if (size > limits.unpacked || count > limits.files) throw new NotAnOfficeFile('This file is too large when it is unpacked')
-      return !file.name.endsWith('/')
-    } })
+    const unpacked = (): ReturnType<typeof unzipSync> => {
+      try {
+        return unzipSync(bytes, { filter: (file) => {
+          size += file.originalSize
+          count++
+          if (size > limits.unpacked || count > limits.files) throw new NotAnOfficeFile('This file is too large when it is unpacked')
+          return !file.name.endsWith('/')
+        } })
+      } catch (error) { throw error instanceof NotAnOfficeFile ? error : new NotAnOfficeFile('This file is damaged and cannot be unpacked', { cause: error }) }
+    }
+    const files = unpacked()
     const parts = new Map(Object.entries(files).map(([name, data]) => [name.replaceAll('\\', '/').replace(/^\//, ''), data]))
     if (!parts.has('[Content_Types].xml')) throw new NotAnOfficeFile('This is not an Office file')
     return new OfficePackage(parts)

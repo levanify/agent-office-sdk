@@ -57,8 +57,8 @@ describe('results that only Excel can work out', () => {
     const made = worked({ A1: 1, B1: price('=_xll.PRICE(A1)', ''), C1: price('=B1&"x"', 'x') })
     expect([made.state('B1'), made.value('C1'), made.state('C1')]).toEqual(['saved', 'x', 'calculated'])
   })
-  it('N13 keeps what Excel made of another workbook, and of a data table', () => {
-    const made = worked({ A1: 1, B1: price("=[1]Other!A1+A1", 11), D1: price('=A1*2', 2), D2: { formula: '=TABLE(,A1)', saved: 2, kind: 'data_table', area: 'D2:D3' } })
+  it('N13 keeps what Excel made of another workbook, and of a data table whose headings move with its input', () => {
+    const made = worked({ A1: 1, B1: price("=[1]Other!A1+A1", 11), C2: '=A1', D1: price('=A1*2', 2), D2: { formula: '=TABLE(,A1)', saved: 2, kind: 'data_table', area: 'D2:D3' } })
     expect(made.states('B1', 'D2')).toEqual(['saved', 'saved'])
     made.type({ A1: 2 })
     expect(made.states('B1', 'D2')).toEqual(['out_of_date', 'out_of_date'])

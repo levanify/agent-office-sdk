@@ -21,8 +21,10 @@ export class Evaluation {
   readonly #blocks = new Map<CellNode, Block>()
   readonly #cramped = new Map<CellNode, Block>()
   readonly #answers = new Map<string, Answer>()
+  readonly #drawn = new Map<string, Answer>()
   readonly #onlyExcelCells = new Set<CellNode>()
   readonly #loops = new Set<CellNode>()
+  #given: ReadonlyMap<CellNode, Scalar> = new Map()
   #desk: Desktop | undefined
   #settings: Calculation
   #path: CellNode[] = []
@@ -46,12 +48,15 @@ export class Evaluation {
   get round(): number { return this.#round }
   readonly sitAt = (desk: Desktop, reads: Reads): void => { this.#desk = desk; this.#reads = reads }
   readonly begin = (mood: Mood, settings: Calculation, quietLoops: boolean, draws = false): void => { this.#mood = mood; this.#draws = draws; this.#settings = settings; this.#quietLoops = quietLoops; this.#was = new Map(); this.#round++ }
+  get given(): ReadonlyMap<CellNode, Scalar> { return this.#given }
+  set given(next: ReadonlyMap<CellNode, Scalar>) { this.#given = next }
+  readonly recall = (was: ReadonlyMap<CellNode, Before>): void => { this.#was = new Map(was) }
   readonly forgetAnswer = (node: CellNode): void => { this.#answers.delete(node.name) }
   readonly finish = (node: CellNode): void => { if (node.step === steps.waiting) this.#compute(node) }
   readonly attempt = (look: () => Value): Value | undefined => {
     try { return look() } catch (problem) { if (problem === this.onlyExcel || problem === this.#unanswered || problem === this.noDay || problem === this.noDraw) return undefined; throw problem }
   }
-  readonly forget = (): void => { this.#blocks.clear(); this.#cramped.clear(); this.#onlyExcelCells.clear(); this.#loops.clear(); this.#path = []; this.#stack = [] }
+  readonly forget = (): void => { this.#blocks.clear(); this.#cramped.clear(); this.#onlyExcelCells.clear(); this.#loops.clear(); this.#given = new Map(); this.#path = []; this.#stack = [] }
   get before(): ReadonlyMap<CellNode, Before> { return this.#was }
 
   readonly run = (nodes: readonly CellNode[]): void => {
@@ -123,6 +128,8 @@ export class Evaluation {
       const r = block.rows === 1 ? 0 : down, c = block.columns === 1 ? 0 : right
       return r < block.rows && c < block.columns ? block.at(r, c) ?? 0 : failures.missing
     }
+    const given = node.kind === 'data table' ? this.#given.get(node) : undefined
+    if (given !== undefined) { node.relies = true; return given }
     if (program?.pattern === undefined) throw this.onlyExcel
     const value = program.pattern.run({ references: program.references, words: undefined })
     if (node.kind === 'plain') return desk.precise(node, desk.one(value) ?? 0)
@@ -143,7 +150,7 @@ export class Evaluation {
     this.#onlyExcelCells.add(node)
     if (this.#mood === 'opening') {
       if (was.state === 'none') this.#put(node, 'missing', null)
-      else this.#put(node, was.state === 'calculated' ? 'saved' : was.state, was.value)
+      else this.#put(node, was.state === 'calculated' && node.kind !== 'data table' ? 'saved' : was.state, was.value)
     } else this.#put(node, ...(this.#answered(node) ?? old(was)))
     node.relies = true
   }
@@ -161,12 +168,13 @@ export class Evaluation {
     else this.#put(node, ...old(was))
   }
   #keepForNow(node: CellNode): void {
-    const { state, value } = this.#before(node)
-    this.#put(node, ...(state === 'none' ? ['missing', null] as const : [state === 'calculated' ? 'saved' : state, value] as const))
+    const { state, value } = this.#before(node), drew = this.#mood === 'rebuilding' ? this.#drew(node) : undefined
+    if (drew !== undefined) this.#put(node, drew.state, drew.value)
+    else this.#put(node, ...(state === 'none' ? ['missing', null] as const : [state === 'calculated' ? 'saved' : state, value] as const))
   }
   readonly keepsDraw = (node: CellNode): boolean => {
     const { state } = this.#before(node), usable = state === 'saved' || state === 'calculated'
-    return usable && (this.#mood === 'opening' || this.#mood === 'rebuilding' && !this.#draws && this.#answered(node) !== undefined)
+    return usable && (this.#mood === 'opening' || this.#mood === 'rebuilding' && !this.#draws && this.#drew(node) !== undefined)
   }
   readonly movedHere = (node: CellNode): boolean => { const was = this.#was.get(node); return was !== undefined && node.step === steps.done && (was.state !== node.state || !sameScalar(was.value, node.value)) }
   #finish(node: CellNode): void {
@@ -223,11 +231,15 @@ export class Evaluation {
   readonly remember = (nodes: Iterable<CellNode>): void => {
     for (const node of nodes) if ((this.#onlyExcelCells.has(node) || node.relies) && (node.state === 'saved' || node.state === 'may_be_old')) this.#keepAnswer(node)
   }
-  readonly rememberDraws = (nodes: Iterable<CellNode>): void => { for (const node of nodes) if (node.usable && node.step === steps.done) this.#keepAnswer(node) }
-  #keepAnswer(node: CellNode): void {
+  readonly rememberDraws = (nodes: Iterable<CellNode>): void => { for (const node of nodes) if (node.usable && node.step === steps.done) this.#drawn.set(this.#drawName(node), this.#answerOf(node)) }
+  #drawName(node: CellNode): string { return `${node.name}@${this.#settings.random}` }
+  #drew(node: CellNode): Answer | undefined { const drew = this.#drawn.get(this.#drawName(node)); return drew === undefined || this.#reads?.fingerprint(node) !== drew.reads ? undefined : drew }
+  #keepAnswer(node: CellNode): void { this.#answers.set(node.name, this.#answerOf(node)) }
+  #answerOf(node: CellNode): Answer {
     this.#current = node
-    this.#answers.set(node.name, { reads: this.#reads?.fingerprint(node) ?? '', state: node.state, value: node.value })
+    const reads = this.#reads?.fingerprint(node) ?? ''
     this.#current = undefined
+    return { reads, state: node.state, value: node.value }
   }
 }
 function old(was: Before): readonly [State, Scalar] {

@@ -48,6 +48,7 @@ function attributesIn(text: string, from: number): { readonly attributes: Attrib
   }
 }
 
+const deepest = 1_000
 export function readXml(text: string): Element {
   const stack: Open[] = []
   let root: Open | undefined
@@ -86,6 +87,7 @@ export function readXml(text: string): Element {
       root = open
     } else add(open)
     if (!read.closed) stack.push(open)
+    if (stack.length > deepest) throw new BrokenXml('This file is nested deeper than any program writes')
     i = read.end
   }
   if (root === undefined || stack.length > 0) throw new BrokenXml('The file ends too early')

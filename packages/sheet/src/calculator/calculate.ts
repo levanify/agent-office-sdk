@@ -62,6 +62,7 @@ export class Calculator {
     for (const node of this.#changedMeanwhile(touched.cells)) for (const near of [node, ...this.#workings.spills.needing(node)]) seeds.add(near)
     const quiet = this.#quietly()
     for (const node of this.#differing) if (node.kind === 'spilling') seeds.add(node)
+    if (touched.hiding) for (const node of this.#workings.desk.mindingRows) seeds.add(node)
     if (dayMoved) for (const node of this.#workings.desk.daily) seeds.add(node)
     if (seeds.size === 0 && quiet.size === 0 && this.#differing.size === 0) return []
     return this.#incrementally(seeds, quiet)

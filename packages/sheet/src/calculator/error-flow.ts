@@ -28,7 +28,7 @@ export function passesErrorsOn(formula: Formula, book: WorkbookReader): boolean 
 }
 export function notCalculated(formula: Formula, book: WorkbookReader): AboutCalls {
   const unsupported = new Set<string>(), unknownNames = new Set<string>()
-  if (formula.kind === 'data_table') return { unsupported: ['TABLE'], unknownNames: [] }
+  if (formula.kind === 'data_table') return { unsupported: [], unknownNames: [] }
   callsIn(formula, book, (name, called) => { if (!called) unknownNames.add(name); else if (functionNamed(name) === undefined && name !== 'LET' && name !== 'LAMBDA') unsupported.add(name) })
   return { unsupported: [...unsupported], unknownNames: [...unknownNames] }
 }

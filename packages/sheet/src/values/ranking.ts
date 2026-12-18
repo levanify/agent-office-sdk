@@ -1,9 +1,10 @@
 import type { ErrorValue } from '../model/cell.ts'
 import type { Desk } from './desk.ts'
 import { ascending, numbersIn, percentile } from './samples.ts'
-import { failures, type Range, type Value } from './value.ts'
+import { Range, Several, failed, failures, type Value } from './value.ts'
 
-export function rankOf(desk: Desk, number: number, among: Range, first: 'largest' | 'smallest'): number | ErrorValue {
+export function rankOf(desk: Desk, number: number, among: Value, first: 'largest' | 'smallest'): number | ErrorValue {
+  if (!(among instanceof Range || among instanceof Several || failed(among))) return failures.value
   const found = numbersIn(desk, [among])
   if ('error' in found) return found
   return found.includes(number) ? 1 + found.filter((n) => first === 'largest' ? n > number : n < number).length : failures.missing

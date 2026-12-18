@@ -47,6 +47,8 @@ export function numberIn(text: string, options: { readonly date1904?: boolean; r
     if (!Number.isFinite(size)) return undefined
     return (minus ? -size : size) / (m[6] === undefined ? 1 : 100)
   }
+  const parts = /^([+-])?\s*(\d+) (\d+)\/(\d+)$/.exec(trimmed), below = Number(parts?.[4] ?? 0)
+  if (parts !== null) return below === 0 ? undefined : (parts[1] === '-' ? -1 : 1) * (Number(parts[2]) + Number(parts[3]) / below)
   return momentIn(trimmed, options)
 }
 export function momentIn(trimmed: string, options: { readonly date1904?: boolean; readonly year?: number | undefined } = {}): number | undefined {

@@ -41,18 +41,19 @@ export function deviation(numbers: Numbers | ErrorValue, of: 'sample' | 'populat
   const found = variance(numbers, of)
   return typeof found === 'number' ? Math.sqrt(found) : found
 }
+export const firstFailure = (...blocks: readonly Block[]): ErrorValue | undefined => { for (const block of blocks) { const found = block.filled.values.find(isFailure); if (found !== undefined && isFailure(found)) return found } return undefined }
 export interface Pairs { readonly xs: Numbers; readonly ys: Numbers }
 export function pairsIn(xs: Block, ys: Block): Pairs | ErrorValue {
+  const problem = firstFailure(xs, ys)
+  if (problem !== undefined) return problem
   if (xs.rows * xs.columns !== ys.rows * ys.columns) return failures.missing
-  const found: { readonly xs: number[]; readonly ys: number[] } = { xs: [], ys: [] }, alike = xs.columns === ys.columns
+  const left: number[] = [], right: number[] = [], alike = xs.columns === ys.columns
   const rows = alike ? Math.max(xs.filled.rows, ys.filled.rows) : xs.rows, columns = alike ? Math.max(xs.filled.columns, ys.filled.columns) : xs.columns
   for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) {
     const x = xs.at(r, c), at = r * xs.columns + c, y = ys.at(Math.floor(at / ys.columns), at % ys.columns)
-    if (isFailure(x)) return x
-    if (isFailure(y)) return y
-    if (typeof x === 'number' && typeof y === 'number') { found.xs.push(x); found.ys.push(y) }
+    if (typeof x === 'number' && typeof y === 'number') { left.push(x); right.push(y) }
   }
-  return found
+  return { xs: left, ys: right }
 }
 export interface Spread { readonly count: number; readonly meanX: number; readonly meanY: number; readonly xx: number; readonly yy: number; readonly xy: number }
 export function spreadOf(xs: Block, ys: Block): Spread | ErrorValue {

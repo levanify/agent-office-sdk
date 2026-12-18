@@ -40,7 +40,7 @@ class Shape {
     if (f === undefined) return name === 'LAMBDA' || around.words.has(name.toLowerCase()) || this.#isName(name)
     if (inputs.length > f.most || f.takes.length === 0) return f.gives === 'block'
     const shapes = inputs.map((input, i) => { const take = takeAt(f, i); return { take, many: this.many(input, take.startsWith('array') ? { ...around, arrays: true } : around) } }), first = shapes[0]?.many === true
-    if (shapes.some(({ take, many }) => /^(number|text|truth|value\b)/.test(take) && this.#lift(many, around)) || shapes.some(({ take, many }) => take.startsWith('later') && many)) return true
+    if (shapes.some(({ take, many }) => /^(number|strict|text|truth|value\b)/.test(take) && this.#lift(many, around)) || shapes.some(({ take, many }) => take.startsWith('later') && many)) return true
     if (f.gives === 'one') return false
     if (f.gives === 'block') return f.takes[0] === 'range??' ? first : true
     if (name === 'INDEX') return first && (inputs.length === 1 || inputs.slice(1).some((t) => !isWhole(t)))

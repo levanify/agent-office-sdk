@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
+import { datesCases } from './dates-cases.data.ts'
+import { datesPublishedCases } from './dates-published-cases.data.ts'
+import { financeCases } from './finance-cases.data.ts'
+import { informationCases } from './information-cases.data.ts'
+import { logicCases } from './logic-cases.data.ts'
+import { lookupCases } from './lookup-cases.data.ts'
+import { mathsCases } from './maths-cases.data.ts'
+import { statisticsCases } from './statistics-cases.data.ts'
+import { textCases } from './text-cases.data.ts'
 import { functionNames, functionNamed } from './function-list.ts'
+import { publishedCases } from './published-cases.data.ts'
 import { resultOfFormula } from './worked-workbook.ts'
 
 const cells = { A1: 1, A2: 2, A3: 3, A4: 'x', A5: true, B1: 10, B2: 20, B3: 30, B4: '4', C1: 'ann', C2: 'Bob', C3: 'Cy' }
@@ -47,14 +57,16 @@ const cases: { readonly [name: string]: readonly Case[] } = {
   VLOOKUP: [['VLOOKUP(2,A1:C3,3,FALSE)', 'Bob'], ['VLOOKUP("b*",C1:C3,1,FALSE)', 'Bob'], ['VLOOKUP(0,A1:C3,3)', '#N/A'], ['VLOOKUP(1,A1:C3,0)', '#VALUE!']],
   YEAR: [['YEAR(60)', 1900], ['YEAR("2024-02-29")', 2024], ['YEAR(2958466)', '#NUM!']],
 }
-const inputs = { number: '1', strict: '1', text: '"a"', truth: 'TRUE', value: '1', values: 'A1:A3', array: '{1,2}', range: 'A1:A3', lambda: 'LAMBDA(x,x)', later: '1' } as const
+const inputs = { number: '1', strict: '1', text: '"a"', truth: 'TRUE', value: '1', values: 'A1:A3', array: '{1,2}', arrays: '{1,2}', range: 'A1:A3', lambda: 'LAMBDA(x,x)', later: '1' } as const
+
+const proven = new Set([cases, informationCases, logicCases, lookupCases, mathsCases, textCases, publishedCases, datesCases, datesPublishedCases, statisticsCases, financeCases].flatMap((table) => Object.keys(table)))
 
 describe('functions', () => {
   for (const [name, list] of Object.entries(cases)) it(`N05 works out ${name} as Excel does`, () => {
     expect(list.map(([formula]) => [formula, resultOfFormula(formula, cells)])).toEqual(list)
   })
   it('N05 has cases for every function in the list', () => {
-    expect(functionNames().filter((name) => cases[name] === undefined && name !== 'LET' && name !== 'LAMBDA')).toEqual([])
+    expect(functionNames().filter((name) => !proven.has(name) && name !== 'LET' && name !== 'LAMBDA')).toEqual([])
   })
   it('N09 passes an error on from every input, where a function says that it does', () => {
     const kept: string[] = []
@@ -62,7 +74,7 @@ describe('functions', () => {
       const made = functionNamed(name)
       if (made?.errors !== 'passed') continue
       made.takes.forEach((take, i) => {
-        const kind = take.replace(/[?*]+$/, '') as const
+        const kind = take.replace(/[?*]+$/, '')
         if (kind === 'later' || kind === 'range') return
         const given = made.takes.slice(0, Math.max(made.least, i + 1)).map((t, at) => (at === i ? '#NUM!' : Object.entries(inputs).find(([k]) => k === t.replace(/[?*]+$/, ''))?.[1] ?? '1'))
         const formula = `${name}(${given.join(',')})`, result = resultOfFormula(formula, cells)

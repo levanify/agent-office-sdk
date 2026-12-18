@@ -46,6 +46,7 @@ export function findNearest(line: Line, wanted: Scalar, sorted: 'up' | 'down'): 
     while (at < high && gap === undefined) gap = order(line.at(++at), target)
     if (gap === undefined || gap > 0) { high = middle - 1; continue }
     best = at
+    if (gap === 0) { while (best < high && order(line.at(best + 1), target) === 0) best++; return best }
     low = at + 1
   }
   return best < 0 ? failures.missing : best

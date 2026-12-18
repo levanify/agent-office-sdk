@@ -28,7 +28,7 @@ export function readTableWords(text: string): TableWords {
     return { ...rest, rows: ['this row'] }
   }
   if (!inside.startsWith('[')) {
-    const rows = isRows(inside), name = rows === undefined ? plain(inside) : undefined
+    const rows = isRows(inside), name = rows === undefined ? plain(text) : undefined
     return { rows: rows === undefined ? [] : [rows], from: name, to: name }
   }
   const rows: TableRows[] = [], columns: string[] = []
@@ -41,6 +41,14 @@ export function readTableWords(text: string): TableWords {
   }
   if (columns.length > 2 || (columns.length === 2) !== ranged) throw new Unreadable('A reference to a table takes one column, or two with : between them')
   return { rows, from: columns[0], to: columns[1] ?? columns[0] }
+}
+export function tableIn(text: string): { readonly name: string; readonly words: TableWords } | undefined {
+  const m = /^([\p{L}_\\][\p{L}\p{N}_.\\]*)(?:\[(.*)\])?$/su.exec(text)
+  if (m === null) return undefined
+  try { return { name: m[1] ?? '', words: readTableWords(m[2] ?? '') } } catch (problem) {
+    if (problem instanceof Unreadable) return undefined
+    throw problem
+  }
 }
 const simple = /^[\p{L}\p{N}_.]+$/u
 export function writeTableWords({ rows, from, to }: TableWords, as: 'shown' | 'file'): string {

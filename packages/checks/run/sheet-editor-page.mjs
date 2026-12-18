@@ -14,11 +14,16 @@ const alias = [
   { find: /^@office\/draw\/look\.css$/, replacement: `${root}packages/draw/src/editor/look.css` }, { find: /^@office\/(\w+)\/editor\.css$/, replacement: `${root}packages/$1/src/editor/editor.css` },
   { find: /^@office\/(\w+)\/editor$/, replacement: `${root}packages/$1/src/editor/public.ts` }, { find: /^@office\/(\w+)$/, replacement: `${root}packages/$1/src/public.ts` },
 ]
-export async function servePage() {
+const planted = ({ file, from: right, to: wrong }) => ({ name: 'planted', enforce: 'pre', transform(code, id) {
+  if (!id.endsWith(`/editor/${file}`)) return null
+  if (!code.includes(right)) throw new Error(`Nothing to change in ${file}: ${right}`)
+  return { code: code.replace(right, wrong), map: null }
+} })
+export async function servePage(mistake) {
   const folder = await mkdtemp(join(tmpdir(), 'sheet-editor-')), out = join(folder, 'out')
   await writeFile(join(folder, 'index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><title>Sheet</title><style>html,body,#root{height:100%;margin:0}</style><div id="root"></div><script type="module" src="./begin.js"></script></html>`)
   await writeFile(join(folder, 'begin.js'), `import '@office/draw/look.css'\nimport '@office/sheet/editor.css'\nimport ${JSON.stringify(`${root}packages/checks/src/sheet-editor/page.tsx`)}\n`)
-  await build({ root: folder, configFile: false, logLevel: 'error', define: { 'process.env.NODE_ENV': '"production"' }, resolve: { dedupe: ['react', 'react-dom'], alias }, plugins: [react(), babel({ presets: [reactCompilerPreset({ panicThreshold: 'all_errors' })] })], build: { outDir: out, target: 'esnext', chunkSizeWarningLimit: 9_000 } })
+  await build({ root: folder, configFile: false, logLevel: 'error', define: { 'process.env.NODE_ENV': '"production"' }, resolve: { dedupe: ['react', 'react-dom'], alias }, plugins: [...(mistake === undefined ? [] : [planted(mistake)]), react(), babel({ presets: [reactCompilerPreset({ panicThreshold: 'all_errors' })] })], build: { outDir: out, target: 'esnext', chunkSizeWarningLimit: 9_000 } })
   const server = createServer((request, response) => {
     const path = decodeURIComponent(new URL(request.url, 'http://page').pathname), file = path.startsWith('/fonts/') ? join(root, 'packages/draw/fonts', basename(path)) : path.startsWith('/file/') ? join(root, 'test-files', path.slice(6)) : join(out, path === '/' ? 'index.html' : path)
     if (file.includes('..')) { response.writeHead(400).end(); return }
@@ -33,7 +38,7 @@ export async function servePage() {
       page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
       await page.goto(`http://127.0.0.1:${server.address().port}/`)
       await page.waitForFunction(() => globalThis.ready === true, undefined, { timeout: 50_000 })
-      if (what !== undefined) { await page.evaluate((name) => globalThis.open(name).then(() => undefined), what); await page.waitForTimeout(400) }
+      if (what !== undefined) { await page.evaluate((name) => globalThis.open(name), what); await page.waitForTimeout(400) }
       return { page, errors, close: () => context.close() }
     },
     async close() { await browser.close(); server.close(); await rm(folder, { recursive: true, force: true }) },

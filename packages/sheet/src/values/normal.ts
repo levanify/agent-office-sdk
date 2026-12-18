@@ -4,7 +4,7 @@ import { errorFunction, nearOne, percentagePoints } from './normal.data.ts'
 interface Fraction { readonly top: readonly number[]; readonly bottom: readonly number[] }
 const sum = (parts: readonly number[], x: number): number => parts.reduceRight((all, part) => all * x + part, 0)
 const ratio = ({ top, bottom }: Fraction, x: number): number => sum(top, x) / sum(bottom, x)
-const rootOfTwo = 1.4142135623730951, rootOfTwoPi = 2.5066282746310005024
+const rootOfTwo = 1.4142135623730951, rootOfTwoPi = 2.5066282746310007
 
 export function errorBeyond(x: number): number {
   const size = Math.abs(x)

@@ -34,6 +34,11 @@ export function writeCell(book: Workbook, sheet: string, address: string, cell: 
   else if (typeof cell === 'object' && cell !== null && 'formula' in cell) {
     const formula = formulaFrom(cell.formula, book, sheet, found.box.fromRow, found.box.fromColumn), area = cell.area === undefined ? undefined : book.find(`'${sheet}'!${cell.area}`)?.area
     write({ formula: { ...formula, kind: cell.kind ?? formula.kind, area }, ...(cell.saved === undefined ? {} : { result: { state: 'saved', value: cell.saved } }) })
+    const inside = formula.kind === 'data_table' || cell.kind === 'data_table' || cell.kind === 'array' ? book.find(`'${sheet}'!${cell.area ?? address}`)?.box : undefined
+    if (inside !== undefined && area !== undefined) for (let r = inside.fromRow; r <= inside.toRow; r++) for (let c = inside.fromColumn; c <= inside.toColumn; c++) {
+      const down = found.sheet.rows.keyAt(r), right = found.sheet.columns.keyAt(c)
+      if (down !== undefined && right !== undefined && (down !== row || right !== column)) book.putCell(found.sheet.id, down, right, { ...empty, ...(cell.saved === undefined ? {} : { result: { state: 'saved', value: cell.saved } }), spilledFrom: { row, column } })
+    }
   } else if (typeof cell === 'string' && cell.startsWith('=')) write({ formula: formulaFrom(cell, book, sheet, found.box.fromRow, found.box.fromColumn) })
   else write({ typed: cell })
 }

@@ -1,6 +1,6 @@
 import type { ErrorValue } from '../model/cell.ts'
 import { Block, failures, isFailure } from './value.ts'
-import { mean, total, type Numbers } from './samples.ts'
+import { firstFailure, mean, total, type Numbers } from './samples.ts'
 
 export type Layout = 'down' | 'across' | 'one'
 export interface Points { readonly layout: Layout; readonly ys: Numbers; readonly variables: readonly Numbers[] }
@@ -23,7 +23,8 @@ export function variablesOf(block: Block, layout: Layout): readonly Numbers[] | 
   return layout === 'down' ? Array.from({ length: columns }, (_, c) => Array.from({ length: rows }, (_, r) => all[r * columns + c] ?? 0)) : Array.from({ length: rows }, (_, r) => all.slice(r * columns, (r + 1) * columns))
 }
 export function pointsOf(known: Block, given: Block | undefined): Points | ErrorValue {
-  const ys = numbersOf(known)
+  const problem = firstFailure(known, ...(given === undefined ? [] : [given])), ys = numbersOf(known)
+  if (problem !== undefined) return problem
   if ('error' in ys) return ys
   if (given === undefined) return { layout: 'one', ys, variables: [ys.map((_, i) => i + 1)] }
   const layout = given.rows === known.rows && given.columns === known.columns ? 'one' : known.columns === 1 && given.rows === known.rows ? 'down' : known.rows === 1 && given.columns === known.columns ? 'across' : undefined
@@ -38,17 +39,17 @@ export function fitLine(ys: Numbers, variables: readonly Numbers[], through: 'an
   const centre = (list: Numbers): number => through === 'zero' ? 0 : mean(list), middleY = centre(ys), middles = variables.map(centre)
   const target = ys.map((y) => y - middleY), columns = variables.map((x, i) => x.map((v) => v - (middles[i] ?? 0)))
   const directions: { readonly at: number; readonly unit: Numbers; readonly share: ReadonlyMap<number, number>; readonly amount: number }[] = []
-  let rest: Numbers = target
-  for (const [at, column] of columns.entries()) {
-    const size = Math.sqrt(dot(column, column)), share = new Map<number, number>()
-    let left = column
-    for (let pass = 0; pass < 2; pass++) for (const d of directions) { const part = dot(left, d.unit); share.set(d.at, (share.get(d.at) ?? 0) + part); left = without(left, d.unit, part) }
-    const length = Math.sqrt(dot(left, left))
-    if (length <= size * negligible * Math.sqrt(ys.length) || length === 0) continue
-    const unit = left.map((v) => v / length), amount = dot(rest, unit)
+  let rest: Numbers = target, open: readonly { readonly at: number; readonly left: Numbers; readonly size: number; readonly share: ReadonlyMap<number, number> }[] = columns.map((column, at) => ({ at, left: column, size: Math.sqrt(dot(column, column)), share: new Map<number, number>() }))
+  while (open.length > 0) {
+    const longest = open.reduce((best, c) => (dot(c.left, c.left) > dot(best.left, best.left) ? c : best)), length = Math.sqrt(dot(longest.left, longest.left))
+    if (length <= longest.size * negligible * Math.sqrt(ys.length) || length === 0) break
+    const unit = longest.left.map((v) => v / length), amount = dot(rest, unit)
     rest = without(rest, unit, amount)
-    share.set(at, length)
-    directions.push({ at, unit, share, amount })
+    directions.push({ at: longest.at, unit, share: new Map([...longest.share, [longest.at, length]]), amount })
+    open = open.filter((c) => c !== longest).map((c) => {
+      const part = dot(c.left, unit), once = without(c.left, unit, part), more = dot(once, unit)
+      return { ...c, left: without(once, unit, more), share: new Map([...c.share, [longest.at, part + more]]) }
+    })
   }
   const solve = (amounts: readonly number[]): Numbers => {
     const found = variables.map(() => 0)

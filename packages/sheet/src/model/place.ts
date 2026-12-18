@@ -16,6 +16,9 @@ export const placeOfNote = (sheet: SheetId, row: RowKey, column: ColumnKey): Pla
 export const placeOfRows = (sheet: SheetId, from: RowKey, to: RowKey = from): Place => placeFrom(`${sheet}/${rowName(from)}:${rowName(to)}/*`)
 export const placeOfColumns = (sheet: SheetId, from: ColumnKey, to: ColumnKey = from): Place => placeFrom(`${sheet}/*/${columnName(from)}:${columnName(to)}`)
 
+const numbers = '/numbers'
+export const placeOfNumbers = (sheet: SheetId, area: Area): Place => placeFrom(`${placeOfArea(sheet, area)}${numbers}`)
+
 export interface Lines<Key> { readonly from: Key; readonly to: Key }
 export interface NamedArea { readonly sheet: string; readonly rows: Lines<RowKey> | undefined; readonly columns: Lines<ColumnKey> | undefined; readonly whole: Whole }
 function lines<Key>(text: string | undefined, named: (text: string) => Key | undefined): Lines<Key> | undefined {
@@ -32,7 +35,7 @@ export function readAreaName(text: string): NamedArea | undefined {
 }
 
 interface Spread { readonly from: number; readonly to: number }
-interface Placed { readonly sheet: string; readonly rows: Spread; readonly columns: Spread }
+interface Placed { readonly sheet: string; readonly layer: 'cells' | 'numbers'; readonly rows: Spread; readonly columns: Spread }
 const everywhere = { from: -Infinity, to: Infinity } as const
 
 export class PlaceIndex {
@@ -45,7 +48,7 @@ export class PlaceIndex {
     if (a === b) return true
     const one = this.#placed(a), two = this.#placed(b)
     if (one === 'other' || two === 'other') return a.startsWith(`${b}/`) || b.startsWith(`${a}/`)
-    return one.sheet === two.sheet && one.rows.from <= two.rows.to && two.rows.from <= one.rows.to && one.columns.from <= two.columns.to && two.columns.from <= one.columns.to
+    return one.sheet === two.sheet && one.layer === two.layer && one.rows.from <= two.rows.to && two.rows.from <= one.rows.to && one.columns.from <= two.columns.to && two.columns.from <= one.columns.to
   }
   #inside([above, below]: Gap, place: Place): boolean {
     const range = this.#placed(place), before = above === 'start' ? undefined : this.#placed(above), after = below === 'end' ? undefined : this.#placed(below)
@@ -59,8 +62,8 @@ export class PlaceIndex {
   #placed(place: string): Placed | 'other' {
     const known = this.#known.get(place)
     if (known !== undefined) return known
-    const named = readAreaName(place), sheet = named === undefined ? undefined : this.#sheet(named.sheet)
-    const made = named === undefined ? 'other' : { sheet: named.sheet, rows: spread(named.rows, sheet?.rows.orderOf), columns: spread(named.columns, sheet?.columns.orderOf) }
+    const layer = place.endsWith(numbers) ? 'numbers' as const : 'cells' as const, named = readAreaName(layer === 'cells' ? place : place.slice(0, -numbers.length)), sheet = named === undefined ? undefined : this.#sheet(named.sheet)
+    const made = named === undefined ? 'other' : { sheet: named.sheet, layer, rows: spread(named.rows, sheet?.rows.orderOf), columns: spread(named.columns, sheet?.columns.orderOf) }
     this.#known.set(place, made)
     return made
   }

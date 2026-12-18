@@ -1,0 +1,131 @@
+import { readXml, withAttributes, writeXml, type Element } from '@office/ooxml'
+import { columnLetters } from '../model/address.ts'
+import type { Cell } from '../model/cell.ts'
+import { rowKey, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
+import type { LineSize } from '../model/sheet-parts.ts'
+import { sameSize } from './column-sizes.ts'
+import { OldCells, type OldRow } from './old-cells.ts'
+import type { View } from './places.ts'
+import { sameCell } from './same-cells.ts'
+import type { SharedTexts } from './shared-texts.ts'
+import { FormulaWriter } from './write-formula.ts'
+import { valueOf } from './write-value.ts'
+
+export interface CellWriting {
+  readonly texts: SharedTexts
+  readonly styleNumber: (n: number) => number
+  readonly spillMark: () => number
+  readonly leaving: (sheet: SheetId, row: number, column: number, cell: Cell) => Cell
+}
+class Pieces {
+  readonly #text: string
+  readonly #done: string[] = []
+  #from = 0
+  #to = 0
+  constructor(text: string) { this.#text = text }
+  keep(from: number, to: number): void {
+    if (from === this.#to) { this.#to = to; return }
+    this.#flush()
+    this.#from = from
+    this.#to = to
+  }
+  write(text: string): void {
+    this.#flush()
+    this.#done.push(text)
+  }
+  #flush(): void {
+    if (this.#to > this.#from) this.#done.push(this.#text.slice(this.#from, this.#to))
+    this.#from = 0
+    this.#to = 0
+  }
+  joined(): string { this.#flush(); return this.#done.join('') }
+}
+
+const placed = (tag: string, ref: string | number): string => (/\sr="[^"]*"/.test(tag) ? tag.replace(/\sr="[^"]*"/, ` r="${ref}"`) : tag.replace(/^<(row|c)/, `<$1 r="${ref}"`))
+function withSize(row: Element, size: LineSize | undefined, style: (n: number) => number): Element {
+  const own = size?.style === undefined ? undefined : style(size.style)
+  return withAttributes(row, { ht: size?.size, customHeight: size?.size === undefined ? undefined : true, hidden: size?.hidden === true ? true : undefined, outlineLevel: size === undefined || size.level === 0 ? undefined : size.level, collapsed: size?.folded === true ? true : undefined, s: own, customFormat: own === undefined ? undefined : true })
+}
+function rowTag(position: number, size: LineSize | undefined, old: string | undefined, sameSizes: boolean, style: (n: number) => number): string {
+  const base = old === undefined ? { name: 'row', attributes: { r: String(position) }, children: [] } : readXml(`${old.replace(/\s*\/?>$/, '').replace(/\sspans="[^"]*"/, '')}/>`)
+  return placed(writeXml(sameSizes ? base : withSize(base, size, style), false), position)
+}
+
+interface PlacedCell { readonly at: number; readonly column: ColumnKey; readonly cell: Cell; readonly index: number }
+interface PlacedRow { readonly position: number; readonly key: RowKey; readonly old: OldRow | undefined; readonly size: LineSize | undefined; readonly cells: readonly PlacedCell[]; readonly same: boolean; readonly formulasMoved: boolean }
+export interface WrittenCells { readonly text: string; readonly from: number; readonly to: number; readonly dimension: string; readonly formulasMoved: boolean }
+
+export function writeCells(now: View, before: View, text: string, writing: CellWriting): WrittenCells | undefined {
+  const old = new OldCells(text), out = new Pieces(text), formulas = new FormulaWriter(now, writing.spillMark), { rows, formulasMoved, same } = placedRows(now, before, old, writing)
+  if (same) return undefined
+  for (const row of rows) writeRow(row, text, old, out, (cell, at) => writeOne(`${columnLetters(at)}${row.position}`, row.position, at, cell, writing, formulas), before, writing.styleNumber)
+  return { text: out.joined(), from: old.start, to: old.end, dimension: dimensionOf(rows), formulasMoved }
+}
+
+function placedRows(now: View, before: View, old: OldCells, writing: CellWriting): { readonly rows: readonly PlacedRow[]; readonly formulasMoved: boolean; readonly same: boolean } {
+  const { sheet } = now, positions = new Map<number, RowKey>(), kept = new Set<number>(), columnAt = new Map<ColumnKey, number>()
+  for (const key of new Set([...sheet.filledRows.keys(), ...sheet.rowSizes.keys(), ...[...old.rows.keys()].map(rowKey)])) { const at = sheet.rows.positionOf(key); if (at !== undefined) positions.set(at, key) }
+  const positionOf = (key: ColumnKey): number => {
+    if (sheet.columns.untouched) return key
+    const known = columnAt.get(key) ?? sheet.columns.positionOf(key) ?? 0
+    columnAt.set(key, known)
+    return known
+  }
+  const groupKept = (index: number, still: boolean): boolean => { const master = old.master(index); return !old.shared(index) || (still && master !== undefined && (master === index || kept.has(master))) }
+  const rows = [...positions].sort(([a], [b]) => a - b).flatMap(([position, key]): readonly PlacedRow[] => {
+    const here = old.rows.get(key), was = here === undefined ? undefined : before.sheet.cellsIn(key), size = sheet.rowSizes.get(key), cells: PlacedCell[] = []
+    let formulasHere = 0, formulasMoved = false
+    for (const [column, stands] of sheet.cellsIn(key) ?? []) {
+      const at = positionOf(column)
+      if (at === 0) continue
+      const cell = writing.leaving(sheet.id, position, at, stands), index = here === undefined ? -1 : old.find(here, column), then = index < 0 ? undefined : was?.get(column), still = position === key && at === column
+      const equal = then !== undefined && sameCell(cell, then, now, before)
+      if (cell.formula !== undefined) { formulasHere++; if (!still || then?.formula === undefined) formulasMoved = true }
+      const stays = equal && groupKept(index, still)
+      if (stays && still) kept.add(index)
+      cells.push({ at, column, cell, index: stays ? index : -1 })
+    }
+    if (cells.some((c, i) => i > 0 && c.at < (cells[i - 1]?.at ?? 0))) cells.sort((a, b) => a.at - b.at)
+    if (here === undefined && cells.length === 0 && size === undefined) return []
+    let formulasThen = 0
+    for (const cell of was?.values() ?? []) if (cell.formula !== undefined) formulasThen++
+    if (formulasThen !== formulasHere) formulasMoved = true
+    const whole = here !== undefined && position === key && sameSize(size, before.sheet.rowSizes.get(key)) && cells.length === here.last - here.first && cells.every((c, n) => c.index === here.first + n && c.at === old.column(c.index))
+    return [{ position, key, old: here, size, cells, same: whole, formulasMoved }]
+  })
+  const dropped = [...old.rows.keys()].some((n) => sheet.rows.positionOf(rowKey(n)) === undefined && [...before.sheet.cellsIn(rowKey(n))?.values() ?? []].some((c) => c.formula !== undefined))
+  return { rows, formulasMoved: dropped || rows.some((r) => r.formulasMoved), same: rows.length === old.rows.size && rows.every((r) => r.same) }
+}
+
+function writeRow({ position, key, old: here, size, cells, same }: PlacedRow, text: string, old: OldCells, out: Pieces, fresh: (cell: Cell, at: number) => string, before: View, style: (n: number) => number): void {
+  if (same && here !== undefined && /\sr="/.test(text.slice(here.from, here.tagTo))) { out.keep(here.from, old.rowEnd(here)); return }
+  const tag = rowTag(position, size, here === undefined ? undefined : text.slice(here.from, here.tagTo), here !== undefined && sameSize(size, before.sheet.rowSizes.get(key)), style)
+  if (cells.length === 0) { out.write(tag); return }
+  out.write(`${tag.slice(0, -2)}>`)
+  for (const { at, column, cell, index } of cells) {
+    const start = old.from(index)
+    if (index < 0) out.write(fresh(cell, at))
+    else if (position === key && at === column && text.startsWith(' r=', start + 2)) out.keep(start, old.to(index))
+    else { const tagEnd = text.indexOf('>', start) + 1; out.write(placed(text.slice(start, tagEnd), `${columnLetters(at)}${position}`) + text.slice(tagEnd, old.to(index))) }
+  }
+  out.write('</row>')
+}
+function dimensionOf(rows: readonly PlacedRow[]): string {
+  let top = 0, bottom = 0, left = Infinity, right = 0
+  for (const { position, cells } of rows) {
+    const first = cells[0], last = cells.at(-1)
+    if (first === undefined || last === undefined) continue
+    if (top === 0) top = position
+    bottom = position
+    left = Math.min(left, first.at)
+    right = Math.max(right, last.at)
+  }
+  if (bottom === 0) return 'A1'
+  return top === bottom && left === right ? `${columnLetters(left)}${top}` : `${columnLetters(left)}${top}:${columnLetters(right)}${bottom}`
+}
+function writeOne(ref: string, row: number, column: number, cell: Cell, writing: CellWriting, formulas: FormulaWriter): string {
+  const formula = cell.formula === undefined ? undefined : formulas.written(cell.formula, row, column), { type, value } = valueOf(cell, writing.texts), style = writing.styleNumber(cell.style)
+  const head = `<c r="${ref}"${style === 0 ? '' : ` s="${style}"`}${type === undefined ? '' : ` t="${type}"`}${formula?.mark === undefined ? '' : ` cm="${formula.mark}"`}`
+  const inside = `${formula === undefined ? '' : formula.text}${value === undefined ? '' : `<v>${value}</v>`}`
+  return inside === '' ? `${head}/>` : `${head}>${inside}</c>`
+}

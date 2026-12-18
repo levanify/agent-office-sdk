@@ -1,0 +1,32 @@
+import { attribute, child, element, elementsOf, flagAt, localName, textOf, type Element } from '@office/ooxml'
+import { InputRule } from '../model/sheet-parts.ts'
+import { readEscaped, writeEscaped } from './escaped-text.ts'
+import { areasIn, refsOf, type View } from './places.ts'
+import { writtenFormula } from './read-formulas.ts'
+import { extensions, given, type SheetSource } from './sheet-source.ts'
+
+export function readInputRules(source: SheetSource): readonly InputRule[] {
+  const rules = [source.one('dataValidations'), source.extension(extensions.inputRules)].flatMap((list) => (list === undefined ? [] : elementsOf(list).filter((e) => localName(e.name) === 'dataValidation')))
+  return rules.flatMap((e, i) => {
+    const newer = e.name.startsWith('x14:'), areas = areasIn(newer ? textOf(child(e, 'xm:sqref')) : attribute(e, 'sqref')), first = areas[0]
+    if (first === undefined) return []
+    const formula = (which: string): unknown => { const f = child(e, newer ? `x14:${which}` : which); return f === undefined ? undefined : source.formulas.stored(textOf(f), source.sheet, first) }
+    const said = (name: string): string | undefined => { const text = attribute(e, name); return text === undefined || text === '' ? undefined : readEscaped(text) }
+    return [InputRule.parse({
+      id: `e_${source.number}v${i}`, areas, kind: attribute(e, 'type') ?? 'none', compare: attribute(e, 'operator') ?? 'between', ...given('first', formula('formula1')), ...given('second', formula('formula2')),
+      blankAllowed: flagAt(e, 'allowBlank') ?? false, dropdown: !(flagAt(e, 'showDropDown') ?? false), strict: attribute(e, 'errorStyle') ?? 'stop', ...((flagAt(e, 'showErrorMessage') ?? false) ? {} : { silent: true }), ...((flagAt(e, 'showInputMessage') ?? false) ? {} : { promptHidden: true }),
+      ...given('errorTitle', said('errorTitle')), ...given('errorText', said('error')), ...given('promptTitle', said('promptTitle')), ...given('promptText', said('prompt')),
+    })]
+  })
+}
+export const inputRulesMeaning = (view: View): unknown => view.sheet.parts.inputRules.map((r) => ({ ...r, id: undefined, areas: refsOf(view.sheet, r.areas), first: writtenFormula(r.first, view), second: writtenFormula(r.second, view) }))
+export function writeInputRules(view: View): readonly Element[] {
+  const rules = view.sheet.parts.inputRules.flatMap((r) => {
+    const sqref = refsOf(view.sheet, r.areas), formula = (name: string, text: string | undefined): Element | undefined => (text === undefined ? undefined : element(name, {}, [text])), said = (text: string | undefined): string | undefined => (text === undefined ? undefined : writeEscaped(text))
+    return sqref === undefined ? [] : [element('dataValidation', {
+      type: r.kind === 'none' ? undefined : r.kind, errorStyle: r.strict === 'stop' ? undefined : r.strict, operator: r.compare === 'between' ? undefined : r.compare, allowBlank: r.blankAllowed ? true : undefined, showDropDown: r.dropdown ? undefined : true,
+      showInputMessage: r.promptHidden === true ? undefined : true, showErrorMessage: r.silent === true ? undefined : true, errorTitle: said(r.errorTitle), error: said(r.errorText), promptTitle: said(r.promptTitle), prompt: said(r.promptText), sqref,
+    }, [formula('formula1', writtenFormula(r.first, view)), formula('formula2', writtenFormula(r.second, view))])]
+  })
+  return rules.length === 0 ? [] : [element('dataValidations', { count: rules.length }, rules)]
+}
