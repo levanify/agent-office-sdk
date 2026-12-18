@@ -48,8 +48,8 @@ export class Papers {
     const reply = await this.#wire.calls.act('download', { id, format, ...more })
     return { url: reply.url, ...outcomeOf(reply.approvalUrl), copy: reply.copy, notCurrent: reply.notCurrent }
   }
-  readonly decide = async (id: string, item: string, choice: string): Promise<string> => (await this.#wire.calls.act('decide', { id, item, choice })).status
-  readonly letAgentDecide = (draft: string, isOn: boolean): Promise<string> => this.decide(draft, draft, isOn ? 'agent' : 'person')
+  readonly decide = async (id: string, decisions: readonly { readonly item: string; readonly choice: string }[]): Promise<void> => { await this.#wire.calls.act('decide', { id, decisions: [...decisions] }) }
+  readonly letAgentDecide = (draft: string, isOn: boolean): Promise<void> => this.decide(draft, [{ item: draft, choice: isOn ? 'agent' : 'person' }])
   readonly followAgent = (): Promise<void> => this.draft.refresh((key) => { const now = this.draft.of(key).view(); return now.state === 'ready' && now.value.handedOver !== undefined })
   readonly merge = async (id: string, draft: string, baseRevision: number, close: boolean): Promise<Merged> => {
     const reply = await this.#wire.calls.act('merge', { id, draft, baseRevision, close })

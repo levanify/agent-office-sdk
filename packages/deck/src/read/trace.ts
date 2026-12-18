@@ -1,21 +1,19 @@
-import { isRefusal, type Refusal } from '@office/core'
-import { asTheyStand, type Source } from '@office/draw'
+import { isRefusal, namesInShort, type Refusal } from '@office/core'
+import { asTheyStand, fromLink, fromNowhere, isAskedFor, sourceInWords, type SourceKind, type TraceStep } from '@office/draw'
 import type { DeckReader } from '../model/deck.ts'
 import { orderInDeck } from '../model/file-order.ts'
 import { linkShown } from './links-in.ts'
 import { nearTo } from './places.ts'
-import { withoutSource } from './unsourced.ts'
+import { isOn, numbersOn, withoutSource } from './unsourced.ts'
 
-export interface TraceStep { readonly place: string; readonly from: string; readonly value?: string; readonly link?: string }
-const sourceInWords = (s: Source): string => ['A source', s.web, s.upload, s.page === undefined ? undefined : `page ${s.page}`, s.quote === undefined ? undefined : `"${s.quote}"`, s.note].filter((x) => x !== undefined).join(', ')
-
-export function traceOf(deck: DeckReader, place: string | undefined): readonly TraceStep[] | Refusal<'invalid'> {
+export function traceOf(deck: DeckReader, place: string | undefined, only: SourceKind | undefined): readonly TraceStep[] | Refusal<'invalid'> {
   const near = nearTo(deck, place)
   if (isRefusal(near)) return near
-  const { links, sources } = deck.margin, steps = [
-    ...links.map((l) => { const value = linkShown(deck, l); return { at: l.at, from: 'Linked from another file', link: l.id, ...(value === '' ? {} : { value }) } }),
-    ...sources.map((s) => ({ at: s.at, from: sourceInWords(s) })),
-    ...withoutSource(deck, deck.slides.filter((s) => near(s.id))).map(({ at, numbers }) => ({ at, from: 'Typed here or in the uploaded file, without a source', value: numbers.join(', ') })),
-  ].filter((s) => near(s.at))
-  return asTheyStand(steps, (s) => orderInDeck(deck, s.at)).map(({ at, ...step }) => ({ place: deck.addressOf(at) ?? at, ...step }))
+  const { links, sources } = deck.margin, slides = deck.slides.filter((s) => near(s.id)), valueAt = (at: string): string => namesInShort(numbersOn(deck, slides.filter((s) => at.startsWith(s.id))).filter(isOn(at)).flatMap((n) => n.numbers))
+  const steps = [
+    ...links.map((l) => ({ at: l.at, from: fromLink, kind: 'linked' as const, link: l.id, value: linkShown(deck, l) })),
+    ...sources.map((s) => ({ at: s.at, from: sourceInWords(s), kind: 'cited' as const, value: valueAt(s.at) })),
+    ...withoutSource(deck, slides).map(({ at, numbers }) => ({ at, from: fromNowhere, kind: 'no_source' as const, value: numbers.join(', ') })),
+  ].filter(isAskedFor(only)).filter((s) => near(s.at))
+  return asTheyStand(steps, (s) => orderInDeck(deck, s.at)).map(({ at, value, ...step }) => ({ place: deck.addressOf(at) ?? at, ...step, ...(value === '' ? {} : { value }) }))
 }

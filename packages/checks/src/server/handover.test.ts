@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { chooses, clashesOf, inReview, lineIn, openReviewing, type InReview, type Reviewing } from './in-review.ts'
+import { chooses, choosesAll, clashesOf, inReview, lineIn, openReviewing, type InReview, type Reviewing } from './in-review.ts'
 import { overMcp } from './over-mcp.ts'
 import { agentOf, emailOf, good, idIn, joins, listIn, saying, type Caller } from './test-office.ts'
 import { overHttp } from './over-http.ts'
@@ -154,6 +154,64 @@ describe('letting an agent decide one merge', () => {
     good(await handsOver(mia, its))
     expect(await call()).toMatchObject({ status: 'done' })
     expect(await call()).toMatchObject({ status: 'done' })
+  })
+  it('T16 takes forty places in one call, each with its own reason, and none of them if one is wrong', async () => {
+    for (const who of [agent, await here.agent(boss)]) {
+      const its = await inReview(here, 'Forty', 40), both = its.items.filter((i) => i.choices.length === 2), open = async () => (await clashesOf(mia, its.id, its.draft)).filter((i) => i.choice === undefined && i.suggests === undefined).length
+      const all = its.items.map(({ item }, at) => ({ item, choice: at === 3 ? 'cannot_tell' : 'draft', why: `Reason ${at}` })), [one = { item: '', choice: '' }, two = one] = all
+      expect(both.length).toBe(40)
+      good(await handsOver(mia, its))
+      const wrong = [{ ...one, choice: '15' }, { ...one, item: 'i_gone' }, { ...one, why: ' ' }, two, { item: its.draft, choice: 'agent', why: 'All of it' }]
+      for (const [at, bad] of wrong.entries()) expect(await choosesAll(who, its.draft, [...all.slice(1), bad])).toMatchObject({ refused: ['invalid', 'changed_since', 'invalid', 'invalid', 'not_allowed'][at] })
+      for (const list of [[], Array.from({ length: 501 }, () => one)]) expect(await choosesAll(who, its.draft, list)).toMatchObject({ refused: 'invalid' })
+      expect(await open()).toBe(all.length)
+      const changeId = who.changeId(), told = await choosesAll(who, its.draft, all, changeId)
+      expect(told).toMatchObject({ status: 'suggested', decided: all.length - 1, reviewUrl: saying(`/review/${its.id}`) })
+      expect(await choosesAll(who, its.draft, all, changeId)).toMatchObject({ status: 'suggested', decided: all.length - 1 })
+      const now = await clashesOf(mia, its.id, its.draft)
+      expect(now.map((i) => i.decidedWhy ?? i.suggestsWhy)).toEqual(now.map(({ item }) => all.find((d) => d.item === item)?.why))
+      expect(await choosesAll(mia, its.draft, now.filter((i) => i.choice === undefined).map(({ item }) => ({ item, choice: 'draft' })))).toMatchObject({ status: 'done', decided: 1 })
+      expect(await its.merge(who)).toMatchObject({ status: 'merged' })
+      expect(await boss.lines(its.id)).toEqual([...both.map(() => '11'), '20'])
+    }
+  })
+  it('T16 lets a person take back or hand over only in a call of its own, and answer one approval at a time', async () => {
+    const its = await inReview(here, 'One at a time'), approval = idIn(await agent.do('delete', { id: its.id }), 'approvalUrl').split('/').at(-1) ?? ''
+    expect(await choosesAll(mia, its.draft, [{ item: its.draft, choice: 'agent' }, { item: its.line, choice: 'draft' }])).toMatchObject({ refused: 'invalid' })
+    expect(await review(agent, its)).toMatchObject({ youMay: 'suggest' })
+    for (const list of [[{ item: approval, choice: 'approve' }, { item: its.line, choice: 'draft' }], [{ item: its.line, choice: 'approve' }], [{ item: approval, choice: 'approve' }, { item: approval, choice: 'decline' }]]) expect(await choosesAll(boss, approval, list)).toMatchObject({ refused: 'invalid' })
+    expect(await boss.do('fetch', { id: approval, what: 'approval' })).toMatchObject({ approval: 'waiting' })
+  })
+  it('T16 gives each place to one of two agents that send all of them at once', async () => {
+    const its = await inReview(here, 'Both at once', 6), others = [agent, await here.agent(mia)]
+    good(await handsOver(mia, its))
+    const told = await Promise.all(others.map((who, at) => choosesAll(who, its.draft, its.items.map(({ item }) => ({ item, choice: 'draft', why: `I am ${at}` }))))), first = told.findIndex((t) => 'status' in t)
+    expect(told.map((t) => ('status' in t ? t['status'] : t.refused)).toSorted((a, b) => (String(a) < String(b) ? -1 : 1))).toEqual(['done', 'invalid'])
+    expect((await clashesOf(mia, its.id, its.draft)).map((i) => i.decidedWhy)).toEqual(its.items.map(() => `I am ${first}`))
+  })
+  it('T16 shows in the history who decided, also when every choice keeps the file as it is', async () => {
+    const its = await inReview(here, 'Kept as it was'), other = await inReview(here, 'Took one'), request = async (id: string) => (await merges(boss, id))[0]
+    good(await handsOver(mia, its))
+    for (const { item, choices } of its.items) good(await chooses(agent, its.draft, item, choices.includes('main') ? 'main' : 'draft', 'Checked against the invoice'))
+    const closed = await its.merge(agent)
+    expect(closed).toMatchObject({ status: 'closed', change: saying('h_'), revision: 3 })
+    expect(await its.merge(agent)).toMatchObject({ refused: 'invalid' })
+    expect(await boss.lines(its.id)).toEqual(['12', '20'])
+    const kept = await request(its.id)
+    expect(kept?.id).toBe(idIn(good(closed), 'change'))
+    expect(kept?.decisions?.find((d) => d.choices.length === 2)).toMatchObject({ choice: 'main', by: 'Claude, for boss', why: 'Checked against the invoice', handedOverBy: 'mia' })
+    expect(await boss.send('undo', { of: [kept?.id], changeId: boss.changeId() })).toMatchObject({ refused: 'invalid' })
+    good(await mia.tryEdit(its.id, [{ edit: 'setLine', at: 'L1', to: { number: 14 } }], { baseRevision: 3 }))
+    const second = await boss.note('Beside it', [1, 2], here.acme.shared)
+    good(await boss.tryEdit(second, [{ edit: 'setLine', at: 'L1', to: { number: 5 } }], { draft: other.draft, baseRevision: 0 }))
+    good(await other.merge())
+    for (const { item, choices } of await clashesOf(mia, other.id, other.draft)) good(await chooses(mia, other.draft, item, choices.includes('main') ? 'main' : 'draft'))
+    expect(await other.merge()).toMatchObject({ status: 'merged' })
+    expect([await boss.lines(other.id), await boss.lines(second)]).toEqual([['12', '20'], ['5', '2']])
+    const whole = await request(other.id)
+    expect(whole?.decisions?.some((d) => d.choice === 'main' && d.by === 'mia')).toBe(true)
+    expect(await boss.do('undo', { of: [whole?.['request']] })).toMatchObject({ status: 'done' })
+    expect([await boss.lines(other.id), await boss.lines(second)]).toEqual([['12', '20'], ['1', '2']])
   })
   it('T16 reads the open places with one call from the address of the review', async () => {
     const its = await inReview(here, 'From the chat'), told = await its.merge(), address = idIn(good(told), 'reviewUrl')

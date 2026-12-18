@@ -1,9 +1,8 @@
 import type { Address, ArtifactId, ArtifactType, CameBack, CellReply, ChangesAsked, FileKind, LinkedRange, Place, Recorded, Refusal, Returning, Role, StoredEdit, WhatChanged } from '@office/core'
-import type { Pages, PictureCutter } from '@office/draw'
+import type { Pages, PictureCutter, SourceKind, TraceStep } from '@office/draw'
 
 export type ReadKind = 'outline' | 'content' | 'comments' | 'trace'
-export interface ReadAsk { readonly what: ReadKind; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role }
-export interface Trace { readonly place: string; readonly from: string; readonly depth?: number; readonly value?: string; readonly link?: string }
+export interface ReadAsk { readonly what: ReadKind; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
 export interface Comment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
 export interface ReadPart {
   readonly outline?: readonly { readonly place: string; readonly title: string; readonly id?: string }[]
@@ -11,7 +10,7 @@ export interface ReadPart {
   readonly range?: string
   readonly text?: readonly { readonly place: string; readonly text: string; readonly id?: string; readonly kind?: string }[]
   readonly comments?: readonly Comment[]
-  readonly sources?: readonly Trace[]
+  readonly sources?: readonly TraceStep[]
   readonly marks: ReadonlyMap<Place, string>
   readonly next?: string
 }

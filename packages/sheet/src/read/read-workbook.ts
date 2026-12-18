@@ -1,12 +1,13 @@
 import { isRefusal, type CellReply, type Place, type Refusal, type Role } from '@office/core'
+import type { SourceKind, TraceStep } from '@office/draw'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { contentOf } from './content.ts'
 import { Marks } from './marks.ts'
 import { outlineOf, type OutlineEntry } from './outline.ts'
 import { placeAt, spotAt, spotIn } from './places.ts'
-import { traceOf, type TraceStep } from './trace.ts'
+import { traceOf } from './trace.ts'
 
-export interface ReadAsk { readonly what: 'outline' | 'content' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role }
+export interface ReadAsk { readonly what: 'outline' | 'content' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
 export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
 export interface SheetPart {
   readonly outline?: readonly OutlineEntry[]

@@ -1,5 +1,5 @@
 import { placeFrom, type Change, type ChangedPlace, type Place } from '@office/core'
-import { dependentsOf, withDependents } from '../artifacts/linked-numbers.ts'
+import { dependents } from '../artifacts/linked-numbers.ts'
 import { fileOf } from '../artifacts/marks.ts'
 import type { HeldFile } from '../artifacts/held.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
@@ -21,7 +21,7 @@ export async function editAnswer(work: Work, { row, held, draft }: Opened, chang
   const marks: Marks = [{ file: fileOf(held.key.artifact, held.key.branch), revision: held.revision, marks: { ...marksAt(held, places.map((c) => c.place)), ...Object.fromEntries(again) }, own: again.map(([place]) => place).filter((p) => !notWritten.has(p)) }]
   const body = {
     status: 'done', change: change.id, revision: change.revision, ...(draft === undefined ? {} : { draft: draft.draft_id }), ...(moved === undefined ? {} : { moved }), changes: places.map(entry), errors, alsoChanged,
-    ...(draft === undefined ? withDependents(await dependentsOf(work, held)) : {}), ...(notes.length === 0 ? {} : { notes }),
+    ...(draft === undefined ? await dependents(work, [held]) : {}), ...(notes.length === 0 ? {} : { notes }),
   }
   return { body, marks, did: { file: row.id, branch: held.key.branch, body, marks } }
 }

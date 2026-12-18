@@ -43,70 +43,69 @@ async function approve(work: Work, call: Call, input: Input, find: (action: stri
 }
 interface Chosen { readonly item: ReviewItem; readonly choice: string; readonly why: string }
 interface InReview { readonly its: DraftRow; readonly chosen: readonly Chosen[] }
-type Check = (chosen: Chosen) => Refusal | undefined
-async function inReview(work: Work, { id, decisions }: Input, more: readonly string[], checkFor: (its: DraftRow) => Promise<Check>): Promise<InReview | Refusal> {
-  const found = await underReview(work, id)
-  if (isRefusal(found)) return found
-  const { its, open } = found, items = new Map((await work.tx.all(reviewItem.of, { draft: its.id })).map((i) => [i.id, i])), check = await checkFor(its), chosen: Chosen[] = []
-  if (its.state !== 'review') return refuse('invalid', 'This draft is not under review')
-  if (new Set(decisions.map((d) => d.item)).size < decisions.length) return refuse('invalid', 'Name every item only once')
-  const read = ({ item: which, choice, why = '' }: Decision): Chosen | Refusal => {
-    const item = items.get(which)
-    if (item === undefined) return refuse('changed_since', 'This clash has changed since it was shown, or it is gone. Look at the draft again')
-    if (!open.includes(item.artifact_id)) return notThere()
-    const choices = [...item.shown.choices, ...more], its2 = { item, choice, why: why.trim() }
-    return choices.includes(choice) ? check(its2) ?? its2 : refuse('invalid', `The choice is ${choices.map((c) => `"${c}"`).join(' or ')}. To do something else, change or close the draft`)
-  }
+function allOrNone<T, U>(decisions: readonly T[], read: (one: T) => U | Refusal): readonly U[] | Refusal {
+  const all: U[] = []
   for (const [at, decision] of decisions.entries()) {
     const one = read(decision)
     if (isRefusal(one)) return decisions.length === 1 ? one : refuse(one.refused, `Decision ${at + 1}, so none of them counts: ${one.message}`)
-    chosen.push(one)
+    all.push(one)
   }
-  return { its, chosen }
+  return all
 }
+async function inReview(work: Work, { id, decisions }: Input, more: readonly string[] = []): Promise<InReview | Refusal> {
+  const found = await underReview(work, id)
+  if (isRefusal(found)) return found
+  const { its, open } = found, items = new Map((await work.tx.all(reviewItem.of, { draft: its.id })).map((i) => [i.id, i]))
+  if (its.state !== 'review') return refuse('invalid', 'This draft is not under review')
+  if (new Set(decisions.map((d) => d.item)).size < decisions.length) return refuse('invalid', 'Name every item only once')
+  const chosen = allOrNone<Decision, Chosen>(decisions, ({ item: which, choice, why = '' }) => {
+    const item = items.get(which)
+    if (item === undefined) return refuse('changed_since', 'This clash has changed since it was shown, or it is gone. Look at the draft again')
+    if (!open.includes(item.artifact_id)) return notThere()
+    const choices = [...item.shown.choices, ...more]
+    return choices.includes(choice) ? { item, choice, why: why.trim() } : refuse('invalid', `The choice is ${choices.map((c) => `"${c}"`).join(' or ')}. To do something else, change or close the draft`)
+  })
+  return isRefusal(chosen) ? chosen : { its, chosen }
+}
+const decided = (draft: string, count: number): Answer => ({ body: { status: 'done', change: draft, decided: count }, did: { change: draft, decided: count } })
+const suggested = (call: Call, file: string, draft: string, count: number): Answer => ({ body: { status: 'suggested', reviewUrl: addressToReview(call.desk.origin, file, draft), decided: count }, did: { file, draft, decided: count } })
 const wholeOf = ({ id, decisions }: Input): Decision | undefined => decisions.find((d) => d.item === id)
 async function choose(work: Work, input: Input): Promise<Answer | Refusal> {
   const whole = wholeOf(input)
   if (whole !== undefined) return input.decisions.length > 1 ? refuse('invalid', 'Hand a whole review over, or take it back, in a call of its own') : await whoDecides(work, input.id, whole.choice) ?? finished(input.id)
-  const found = await inReview(work, input, [], () => Promise.resolve(() => undefined))
+  const found = await inReview(work, input)
   if (isRefusal(found)) return found
   for (const { item, choice } of found.chosen) await work.tx.tell(reviewItem.choose, { id: item.id, draft: found.its.id, choice })
   return decided(found.its.id, found.chosen.length)
 }
-const decided = (draft: string, count: number): Answer => ({ body: { status: 'done', change: draft, decided: count }, did: { change: draft, decided: count } })
-const suggested = (call: Call, file: string, draft: string, count: number): Answer => ({ body: { status: 'suggested', reviewUrl: addressToReview(call.desk.origin, file, draft), decided: count }, did: { file, draft, decided: count } })
+const mayNotChoose = ({ item, why }: Chosen, isHanded: boolean): Refusal | undefined => {
+  if (item.choice !== null) return refuse('invalid', 'This is decided already. Only a person can change it')
+  if (isHanded && item.suggestion?.choice === cannotTell) return refuse('not_allowed', 'An agent could not tell which is right, so a person decides this one')
+  return isHanded && why === '' ? refuse('invalid', 'Say in "why" how you know. The person reads it') : undefined
+}
 async function fromAgent(work: Work, call: Call, input: Input): Promise<Answer | Refusal> {
   if (input.id.startsWith('p_')) return refuse('not_allowed', 'Only a person can approve or decline, on our own page')
   if (wholeOf(input) !== undefined) return refuse('not_allowed', 'Only a person can hand a review over or take it back, on our own page')
-  const { app_name: app, person } = call.who
-  let handed: Handover | undefined
-  const found = await inReview(work, input, [cannotTell], async (its) => {
-    handed = await handoverOf(work, its)
-    return ({ item, why }) => {
-      if (item.choice !== null) return refuse('invalid', 'This is decided already. Only a person can change it')
-      if (handed === undefined) return undefined
-      if (item.suggestion?.choice === cannotTell) return refuse('not_allowed', 'An agent could not tell which is right, so a person decides this one')
-      return why === '' ? refuse('invalid', 'Say in "why" how you know. The person reads it') : undefined
-    }
-  })
+  const found = await inReview(work, input, [cannotTell])
   if (isRefusal(found)) return found
-  const { its, chosen } = found, left: ReviewItem[] = []
+  const { its } = found, handed = await handoverOf(work, its), { app_name: app, person } = call.who, chosen = allOrNone(found.chosen, (one) => mayNotChoose(one, handed !== undefined) ?? one)
+  if (isRefusal(chosen)) return chosen
+  const left: ReviewItem[] = []
   for (const { item, choice, why } of chosen) {
-    const at = { id: item.id, draft: its.id }
     if (handed !== undefined && choice !== cannotTell) {
       const agent: ByAgent = { app, why, handedBy: handed.person }
-      await work.tx.tell(reviewItem.letAgent, { ...at, choice, agent: JSON.stringify(agent) })
-      continue
+      await work.tx.tell(reviewItem.letAgent, { id: item.id, draft: its.id, choice, agent: JSON.stringify(agent) })
+    } else {
+      const suggestion: Suggestion = { choice, by: agentFor(app, person), ...(why === '' ? {} : { why }) }
+      await work.tx.tell(reviewItem.suggest, { id: item.id, draft: its.id, suggestion: JSON.stringify(suggestion) })
+      left.push(item)
     }
-    const suggestion: Suggestion = { choice, why: why === '' ? undefined : why, by: agentFor(app, person) }
-    await work.tx.tell(reviewItem.suggest, { ...at, suggestion: JSON.stringify(suggestion) })
-    left.push(item)
   }
-  const [first] = left
-  return first === undefined ? decided(its.id, chosen.length) : suggested(call, first.artifact_id, its.id, chosen.length - left.length)
+  const [first] = left, count = chosen.length - left.length
+  return first === undefined ? decided(its.id, count) : suggested(call, first.artifact_id, its.id, count)
 }
 export const decideWith = (find: (action: string) => Carried | undefined): Carried => carry(actions.decide, {
   run: (work: Work, call: Call, input: Input) => (input.id.startsWith('p_') ? approve(work, { ...call, changeId: call.changeId === '' ? freshId('x') : call.changeId }, input, find) : choose(work, input)),
   byAgent: fromAgent,
-  again: (_work, call, _input, did) => Promise.resolve(typeof did['draft'] === 'string' && typeof did['file'] === 'string' ? suggested(call, did['file'], did['draft']) : finished(String(did['change']))),
+  again: (_work, call, _input, did) => Promise.resolve(typeof did['draft'] === 'string' && typeof did['file'] === 'string' ? suggested(call, did['file'], did['draft'], Number(did['decided'])) : { body: { status: 'done', ...did } }),
 })

@@ -2,6 +2,7 @@ import { actions, atLeast, frozen, isRefusal, refuse, standing, type Change, typ
 import { movingThings } from '../access/location.ts'
 import { needs, notThere } from '../access/roles.ts'
 import { NeedsDraft, type Opened, type Work } from '../artifacts/keeper.ts'
+import { dependents } from '../artifacts/linked-numbers.ts'
 import { guardFor, save, someoneElse, someoneHolds } from '../artifacts/save.ts'
 import { approval } from '../store/approval.ts'
 import { change as changes } from '../store/change.ts'
@@ -80,7 +81,7 @@ async function roleFor(work: Work, opened: Opened, change: Change): Promise<Role
 }
 const exactly = (change: Change): Recorded => frozen({ edits: change.recorded.undo, undo: change.recorded.edits, touched: change.recorded.touched, results: change.recorded.resultsBefore, resultsBefore: change.recorded.results, moved: change.recorded.moved })
 
-async function takeBack(work: Work, call: Call, asked: InFile, with_: ReadonlySet<string>, inRequest: string): Promise<Change | Refusal> {
+async function takeBack(work: Work, call: Call, asked: InFile, with_: ReadonlySet<string>, inRequest: string): Promise<Change | Refusal | undefined> {
   const opened = work.file(asked.file, 'main', 'save')
   if (isRefusal(opened)) return opened
   const { held, role, row } = opened
@@ -89,6 +90,7 @@ async function takeBack(work: Work, call: Call, asked: InFile, with_: ReadonlySe
   await work.reach(held, asked.revision - 1)
   const change = held.changeAt(asked.revision)
   if (change === undefined) return notThere()
+  if (change.recorded.edits.length === 0) return undefined
   const its = await roleFor(work, opened, change), needs: Role = its === 'commenter' && change.by !== call.who.person_id ? 'editor' : its
   const guard = guardFor(opened, role, (touches) => someoneHolds(held, touches, call.connection) ?? someoneElse(held, touches, asked.revision, (c) => with_.has(c.id)), needs)
   return save(work, opened, {
@@ -102,6 +104,7 @@ async function takeBack(work: Work, call: Call, asked: InFile, with_: ReadonlySe
     },
   })
 }
+const nothingToTakeBack = (): Refusal => refuse('invalid', 'There is nothing to take back. It was taken back already, or it changed nothing')
 const becomesDraft: ReadonlySet<string> = new Set(['changed_since', 'deleted', 'invalid', 'unsupported'])
 async function reviewed(work: Work, call: Call, input: Input, why: Refusal): Promise<Answer | Refusal> {
   const all = await gather(work, call, input.of), id = freshId('d')
@@ -134,7 +137,7 @@ export const undo = (): Carried => carry(actions.undo, {
     if (input.of.every((id) => id === nothingChanged)) return refuse('invalid', 'Nothing was changed, so there is nothing to take back')
     const all = await gather(work, call, input.of)
     if (isRefusal(all)) return all
-    if (all.files.length + all.folders.length === 0) return refuse('invalid', 'There is nothing to take back. It was taken back already, or it changed nothing')
+    if (all.files.length + all.folders.length === 0) return nothingToTakeBack()
     const made = all.folders.flatMap((f) => f.made), byFile = Map.groupBy([...all.files].sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : b.revision - a.revision)), (f) => f.file), titles: string[] = []
     work.needed([...byFile.keys(), ...made].map((artifact) => ({ artifact, branch: 'main', how: 'save' })))
     for (const id of made) { const its = work.file(id, 'main', 'save'); if (isRefusal(its)) return its; titles.push(its.row.title) }
@@ -145,6 +148,7 @@ export const undo = (): Carried => carry(actions.undo, {
       const before = await placedLinks(work, file)
       for (const f of its) {
         const change = await takeBack(work, call, f, with_, inRequest)
+        if (change === undefined) continue
         if (isRefusal(change)) { if (all.folders.length === 0 && becomesDraft.has(change.refused)) throw new NeedsDraft(change); return change }
         done.push(change.id)
       }
@@ -157,9 +161,10 @@ export const undo = (): Carried => carry(actions.undo, {
       done.push(change)
       work.later(() => { call.desk.folderChanged(call.who.organisation_id, workspace) })
     }
-    return finished(done.length === 1 ? done[0] ?? inRequest : inRequest)
+    if (done.length === 0) return nothingToTakeBack()
+    return finished(done.length === 1 ? done[0] ?? inRequest : inRequest, await dependents(work, [...byFile.keys()].flatMap((file) => work.opened(file, 'main')?.held ?? [])))
   },
   asDraft: reviewed,
   again: (_work, call, _input, did) => Promise.resolve(typeof did['draft'] === 'string' && typeof did['file'] === 'string' ? toReview(call, did['file'], did['draft']) : finished(String(did['change']))),
 })
-const finished = (change: string): Answer => ({ body: { status: 'done', change }, did: { change } })
+const finished = (change: string, others: object = {}): Answer => ({ body: { status: 'done', change, ...others }, did: { change } })

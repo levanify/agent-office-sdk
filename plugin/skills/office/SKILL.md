@@ -30,7 +30,8 @@ People work in these files at the same time as you. Every change you make has yo
 ## When others are working too
 
 - A refusal says who changed what. Read that place again and decide again. Do not force your old value.
-- For a large change, send `draft: "new"` with the first edit. The reply names the draft. Finish it there, and then `merge`. If two people changed the same number, a person chooses. You may suggest one and say why.
+- For a large change, send `draft: "new"` with the first edit. The reply names the draft. Finish it there, and then `merge`. If others changed the same number, `merge` gives you a `reviewUrl`, and nothing goes in until every place is decided.
+- Read the open places with `fetch` and the address of the review. If `youMay` says that you suggest, send one `decide` with all of them: for each the `item`, one of its choices as `choice`, and `why`. They are kept as your suggestions, and a person decides. If it says `decide`, a person has handed this one review to you, and your choice counts. Give a reason that the person can check. Choose `cannot_tell` where you cannot tell which is right, and never guess. Then call `merge` again.
 - `share` and `delete` wait for a person. Give them the `approvalUrl` that you get back.
 
 ## Before you say that you are done

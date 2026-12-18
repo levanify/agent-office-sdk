@@ -14,7 +14,7 @@ describe('what the plugin tells Claude', () => {
   it('T01 names only actions, edits, inputs and replies that exist', async () => {
     const shapes = Object.values(actions).flatMap((a) => [z.toJSONSchema(a.input, { unrepresentable: 'any' }), z.toJSONSchema(a.reply, { unrepresentable: 'any' })]).map((s) => Field.parse(s))
     const fields = new Set(shapes.flatMap((s) => Object.keys(s.properties ?? {}))), edits = new Set([sheet, deck, doc].flatMap((t) => t.edits.map((e) => e.name)))
-    const choices = new Set((actions.decide.input.shape.choice.description ?? '').split(/\W+/)), states = new Set(['calculated', 'may_be_old', 'out_of_date', 'missing']), known = (word: string): boolean => word in actions || fields.has(word) || edits.has(word) || states.has(word) || choices.has(word) || word.startsWith('g1-')
+    const { shape } = actions.decide.input.shape.decisions.element, choices = new Set([...Object.keys(shape), ...(shape.choice.description ?? '').split(/\W+/)]), states = new Set(['calculated', 'may_be_old', 'out_of_date', 'missing']), known = (word: string): boolean => word in actions || fields.has(word) || edits.has(word) || states.has(word) || choices.has(word) || word.startsWith('g1-')
     const unknown = codeIn(await skill()).filter((said) => { const name = /^([a-zA-Z0-9_-]+)(?:: "([a-z]+)")?$/.exec(said); return name === null || !known(name[1] ?? '') })
     expect(unknown).toEqual([])
   })

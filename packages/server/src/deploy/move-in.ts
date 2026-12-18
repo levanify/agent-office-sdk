@@ -1,0 +1,102 @@
+import { createPrivateKey } from 'node:crypto'
+import { open, readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { z } from 'zod'
+import { ownMigrations } from '../store/db/migrate.ts'
+import { forgetArrived, isHere, linksFor, loadRows, openArrived, type Arriving, type Batch, type Coming, type Link } from '../store/db/moving-in.ts'
+import { CannotMove } from '../store/db/moving-out.ts'
+import { outsideListIn } from '../store/db/outside-list.ts'
+import { filesOnDisk } from '../store/db/stored-file.ts'
+import { ifThere } from './backup.ts'
+import { archiveFile, Begin, End, KeysInside, KeysOutside, keysFile, People, peopleFile, Rows, StoredFile } from './move-files.ts'
+import { openedWith, piecesIn, type Piece } from './sealed-archive.ts'
+
+export interface MoveInOptions { readonly owner: string; readonly files: string; readonly from: string; readonly privateKey: string }
+export type MovedIn = { readonly waitsFor: 'people'; readonly list: string } | { readonly waitsFor: 'opening'; readonly organisation: string; readonly receipt: string; readonly restricted: number; readonly stay: readonly string[] }
+const json = <T>(schema: z.ZodType<T>, bytes: Uint8Array): T => schema.parse(JSON.parse(Buffer.from(bytes).toString('utf8')))
+const Member = z.object({ person_id: z.string(), administrator: z.boolean(), left_at: z.string().nullable() }), Person = z.object({ id: z.string(), name: z.string(), email: z.string() })
+
+async function readKeys(from: string, privateKey: string) {
+  const text = await ifThere(readFile(join(from, keysFile), 'utf8'))
+  if (text === undefined) throw new CannotMove(`There is no ${keysFile} in ${from}. It comes apart from the archive. Put both into one folder`)
+  const { archive, organisation, sealed } = KeysOutside.parse(JSON.parse(text)), inside = KeysInside.parse(JSON.parse(openedWith(createPrivateKey(privateKey), archive, sealed)))
+  return { archive, organisation, ...inside, locks: inside.locks.map((l) => Buffer.from(l, 'base64')) }
+}
+type Keys = Awaited<ReturnType<typeof readKeys>>
+async function eachPiece(from: string, { archive, locks }: Keys, go: (piece: Piece) => Promise<void>): Promise<void> {
+  const file = await ifThere(open(join(from, archiveFile), 'r'))
+  if (file === undefined) throw new CannotMove(`There is no ${archiveFile} in ${from}`)
+  try { for await (const piece of piecesIn(file, archive, locks)) await go(piece) } finally { await file.close() }
+}
+async function lookInside(from: string, keys: Keys): Promise<{ readonly begin: Begin; readonly people: People['people'] }> {
+  const begins: Begin[] = [], members: z.infer<typeof Member>[] = [], persons = new Map<string, z.infer<typeof Person>>()
+  await eachPiece(from, keys, ({ kind, bytes }) => {
+    if (kind === 'begin') begins.push(json(Begin, bytes))
+    if (kind === 'rows') { const { table, rows } = json(Rows, bytes); for (const row of rows) { if (table === 'member') members.push(Member.parse(JSON.parse(row))); if (table === 'person') { const its = Person.parse(JSON.parse(row)); persons.set(its.id, its) } } }
+    return Promise.resolve()
+  })
+  const [begin] = begins
+  if (begin?.organisation.id !== keys.organisation) throw new CannotMove('The keys and the archive do not belong together. Nothing was changed')
+  return { begin, people: members.filter((m) => m.left_at === null).map((m) => ({ person: m.person_id, name: persons.get(m.person_id)?.name ?? '', emailBefore: persons.get(m.person_id)?.email ?? '', administrator: m.administrator, signsInAs: null })).sort((a, b) => (a.name < b.name ? -1 : 1)) }
+}
+function coming(list: People, there: People['people']): readonly Coming[] {
+  const known = new Map(there.map((p) => [p.person, p])), seen = new Set<string>(), come: Coming[] = []
+  if (list.approvedBy.trim() === '') throw new CannotMove(`Nobody has approved the list of people. An administrator writes their name at "approvedBy" in ${peopleFile}`)
+  if (list.people.length !== there.length || list.people.some((p) => !known.has(p.person)) || new Set(list.people.map((p) => p.person)).size !== there.length) throw new CannotMove(`Everybody in ${peopleFile} has to stay in the list. Whoever does not come along gets null at "signsInAs"`)
+  for (const { person, signsInAs, administrator } of list.people) {
+    if (signsInAs === null) continue
+    const email = signsInAs.toLowerCase()
+    if (seen.has(email)) throw new CannotMove(`Two people in ${peopleFile} have the address ${email}`)
+    seen.add(email)
+    come.push({ person, email, administrator })
+  }
+  if (!come.some((c) => c.administrator)) throw new CannotMove(`Nobody who comes along is an administrator. Give at least one of them an address and "administrator": true in ${peopleFile}`)
+  return come
+}
+export async function moveIn({ owner, files, from, privateKey }: MoveInOptions): Promise<MovedIn> {
+  const keys = await readKeys(from, privateKey), { begin, people: there } = await lookInside(from, keys), list = join(from, peopleFile), ours = await ownMigrations(), { organisation } = begin
+  if (JSON.stringify(begin.migrations) !== JSON.stringify(ours)) throw new CannotMove('The two servers do not have the same version. Bring both up to the same one, then make the archive again')
+  const arriving: Arriving = { archive: keys.archive, organisation, openingPrint: keys.openingPrint, receipt: keys.receipt }, before = await isHere(owner, arriving), given = await ifThere(readFile(list, 'utf8'))
+  const restricted = keys.locks.length - 1
+  if (given === undefined) {
+    await writeFile(list, `${JSON.stringify({ organisation: organisation.name, approvedBy: '', people: there } satisfies People, undefined, 2)}\n`, { mode: 0o600, flag: 'wx' })
+    return { waitsFor: 'people', list }
+  }
+  const asked = People.safeParse(JSON.parse(given))
+  if (!asked.success) throw new CannotMove(`${peopleFile} cannot be read: ${z.prettifyError(asked.error)}`)
+  const come = coming(asked.data, there), comes = new Set(come.map((c) => c.person)), answer: MovedIn = { waitsFor: 'opening', organisation: organisation.id, receipt: keys.receipt, restricted, stay: there.filter((p) => !comes.has(p.person)).map((p) => p.name) }
+  if (before !== undefined) return answer
+  const store = filesOnDisk(files), counts = new Map<string, number>(), all: { end: End | undefined; files: number } = { end: undefined, files: 0 }
+  await loadRows(owner, arriving, come, (async function* (): AsyncIterable<Batch> {
+    const file = await open(join(from, archiveFile), 'r'), half: { its: StoredFile | undefined; parts: readonly Uint8Array[] } = { its: undefined, parts: [] }
+    const store_ = async (): Promise<void> => {
+      if (half.its === undefined || half.parts.length < half.its.parts) return
+      const bytes = Buffer.concat(half.parts)
+      if (bytes.length !== half.its.size) throw new CannotMove('A stored file in the archive is not whole. Nothing was changed')
+      await store.putAt(organisation.id, half.its.path, bytes)
+      half.its = undefined
+      half.parts = []
+      all.files++
+    }
+    try {
+      for await (const { kind, bytes } of piecesIn(file, keys.archive, keys.locks)) {
+        if (kind === 'rows') { const { table, rows } = json(Rows, bytes); counts.set(table, (counts.get(table) ?? 0) + rows.length); yield { table, rows } }
+        if (kind === 'file') { half.its = json(StoredFile, bytes); await store_() }
+        if (kind === 'part') { half.parts = [...half.parts, bytes]; await store_() }
+        if (kind === 'end') all.end = json(End, bytes)
+      }
+    } finally { await file.close() }
+    if (all.end === undefined || all.end.files !== all.files || Object.entries(all.end.rows).some(([table, n]) => counts.get(table) !== n)) throw new CannotMove('The archive does not hold what it says. Nothing was changed')
+  })())
+  return answer
+}
+const emailsIn = async (from: string): Promise<ReadonlyMap<string, string>> => new Map(People.parse(JSON.parse(await readFile(join(from, peopleFile), 'utf8'))).people.flatMap((p) => (p.signsInAs === null ? [] : [[p.person, p.signsInAs]])))
+export async function openMovedIn({ owner, from, organisation, opening, outsideList }: { readonly owner: string; readonly from: string; readonly organisation: string; readonly opening: string; readonly outsideList: string }): Promise<readonly Link[]> {
+  const outside = outsideListIn(outsideList), wasHere = (await outside.lastOfEach()).some((e) => e.organisation === organisation && e.what !== 'back')
+  await openArrived(owner, organisation, opening, async (at) => { if (wasHere) await outside.write('back', organisation, at) })
+  return linksFor(owner, organisation, await emailsIn(from))
+}
+export async function forgetMovedIn({ owner, files, organisation }: { readonly owner: string; readonly files: string; readonly organisation: string }): Promise<void> {
+  await forgetArrived(owner, organisation)
+  await filesOnDisk(files).removeAll(organisation)
+}

@@ -73,7 +73,7 @@ export class SignIn {
   invitation(invite: string): Promise<{ readonly organisation: string; readonly email: string } | undefined> { return this.#database.atTheDoor((tx) => tx.one(door.invitation, { invite })) }
   acceptInvite(arrival: string, invite: string): Promise<string | Refusal> {
     return orRefuse(async () => firstOf(await this.#database.atTheDoor((tx) => tx.one(door.acceptInvite, { arrival, invite }))).id,
-      { not_found: 'This invitation is for another email address, was used already, or has ended', no_session: 'This page is too old. Sign in again' })
+      { not_found: 'This invitation is for another email address, was used already, or has ended', belongs_elsewhere: 'You belong to another organisation on this server already. Ask for an invitation to another email address', no_session: 'This page is too old. Sign in again' })
   }
   askFor(web: string, wants: { readonly app: string; readonly appName: string; readonly kind: 'agent' | 'application'; readonly onlyReads: boolean; readonly resource: string; readonly days: number }): Promise<{ readonly arrival: string; readonly says: Arrived } | Refusal> {
     return orRefuse(() => this.#database.atTheDoor(async (tx) => {

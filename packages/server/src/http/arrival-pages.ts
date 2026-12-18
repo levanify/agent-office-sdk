@@ -6,7 +6,7 @@ import { untilGone } from '../access/settings.ts'
 import { formOf } from './answers.ts'
 import { foundOne, intoOrganisation, withInvite, withPassword } from './arriving.ts'
 import type { Doors } from './doors.ts'
-import { hidden, html, page, type Html } from './pages.ts'
+import { hidden, html, inWords, page, type Html } from './pages.ts'
 
 const going = 'office-going'
 export const nextFrom = (asked: string | undefined): string => (asked !== undefined && /^\/(?![/\\])[^\s\\]*$/.test(asked) ? asked : '/')
@@ -18,7 +18,6 @@ export function signInPage(c: Context, doors: Doors, next: string, no?: Refusal,
     <label>Email address<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="main">Sign in</button></form>`, { status: no === undefined ? 200 : 403 })
 }
 type Closed = Awaited<ReturnType<Doors['signIn']['closed']>>
-const inWords = (at: Date): string => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(at)
 function closedOne(arrival: string, next: string, { id, name, closed_for: why, closed_at: at, administrator }: Closed[number]): Html {
   if (why === 'copying') return html`<p class="soft">${name} is being copied to another server. Try again in a few minutes.</p>`
   if (why === 'moved') return html`<p class="soft">${name} has moved to a server of its own. Sign in there.</p>`

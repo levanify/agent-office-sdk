@@ -3,6 +3,7 @@ import { Hono, type Context, type Next } from 'hono'
 import { actionRoutes } from './action-routes.ts'
 import { refused } from './answers.ts'
 import { arrivalPages } from './arrival-pages.ts'
+import { closingPages } from './closing-pages.ts'
 import { asksTooMuch, comesFromElsewhere, isKnownOrigin } from './caller.ts'
 import type { Doors } from './doors.ts'
 import { fileRoutes } from './file-routes.ts'
@@ -42,7 +43,7 @@ export function httpDoor(doors: Doors, more: (app: Hono) => void): Hono {
     return doors.mayTryAgain(error) ? refused(c, refuse('again', 'We could not finish this just now. Send the same again, with the same changeId')) : refused(c, refuse('server', 'Something went wrong on our side, and we have noted it. Look at the file before you go on. Sending the same again with the same changeId never does it twice'))
   })
   app.get('/health', async (c) => { await doors.signIn.invitation(''); return c.json({ status: 'done', version: doors.version }) })
-  for (const routes of [signInRoutes(doors), arrivalPages(doors), oauthRoutes(doors), fileRoutes(doors), actionRoutes(doors)]) app.route('/', routes)
+  for (const routes of [signInRoutes(doors), arrivalPages(doors), closingPages(doors), oauthRoutes(doors), fileRoutes(doors), actionRoutes(doors)]) app.route('/', routes)
   more(app)
   app.route('/', peopleRoutes(doors))
   app.notFound((c) => refused(c, refuse('not_found', 'There is nothing at this address')))

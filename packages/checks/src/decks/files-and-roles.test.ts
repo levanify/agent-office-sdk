@@ -113,9 +113,10 @@ describe('what each person may see', () => {
 describe('what changed', () => {
   it('T06 names the places of a change and their text now', () => {
     const file = new TryDeck(start), change = file.does({ edit: 'setText', at: 'Slide 2/Table 2/B2', text: '121' }, { edit: 'setNotes', slide: 'Slide 3', text: 'New' }, { edit: 'addSlide', layout: 'Title Only', where: 'start', title: 'First' })
-    expect(changed(file.deck, change).map((c) => [c.shownAt, c.text])).toEqual([['Slide 1', 'First'], ['Slide 3/Table 2/B2', '121'], ['Slide 4/Notes', 'New']])
+    const asked = { read: new Set<string>(), most: 40 }
+    expect(changed(file.deck, change, asked).places.map((c) => [c.shownAt, c.text])).toEqual([['Slide 1', 'First'], ['Slide 3/Table 2/B2', '121'], ['Slide 4/Notes', 'New']])
     const gone = file.does({ edit: 'deleteShapes', shapes: ['Slide 3/Table 2'] })
-    expect(changed(file.deck, gone).map((c) => c.shownAt).filter((at) => at.includes('Table'))).toEqual([])
+    expect(changed(file.deck, gone, asked).places.map((c) => c.shownAt).filter((at) => at.includes('Table'))).toEqual([])
   })
   it('T07 compares two versions slide by slide, shape by shape and cell by cell', () => {
     const before = openSnapshot(start), file = new TryDeck(start)

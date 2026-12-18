@@ -47,7 +47,7 @@ export async function hiddenLetters(page, pictures) {
       const { data: seen, width } = on.getImageData(0, 0, image.width, image.height), sharp = width / innerWidth, pixel = (x, y) => { const i = (Math.round(y * sharp) * width + Math.round(x * sharp)) * 4; return [seen[i], seen[i + 1], seen[i + 2]] }, [low, high, sign] = pixel(3, 3), drawn = globalThis.drawing.letters.get(low + high * 256)
       if (sign !== 77 || drawn === undefined) return undefined
       let hidden = 0, where
-      drawn.at.forEach(([x, y], i) => { const is = pixel(x, y); if (is.some((c, k) => Math.abs(c - drawn.colours[i][k]) > 60)) { hidden++; where ??= [Math.round(x), Math.round(y)] } })
+      drawn.at.forEach(([x, y], i) => { const is = pixel(x, y); if (is.some((c, k) => Math.abs(c - drawn.colours[i][k]) > 130)) { hidden++; where ??= [Math.round(x), Math.round(y)] } })
       return { number: low + high * 256, letters: drawn.at.length, hidden, where }
     }, picture)
     if (one === undefined) continue

@@ -1,4 +1,4 @@
-import { OpenArtifact, type ArtifactType, type Attempt, type CameBack, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Returning, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch } from '@office/core'
+import { OpenArtifact, type ArtifactType, type Attempt, type CameBack, type ChangesAsked, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Returning, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch, type WhatChanged } from '@office/core'
 import type { Pages, PictureCutter } from '@office/draw'
 import type { CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, Written, Copy } from './served-type.ts'
 

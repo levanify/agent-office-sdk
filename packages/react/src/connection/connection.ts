@@ -111,7 +111,7 @@ export class Connection {
     await again()
   }
   readonly decide = async (ids: readonly string[], yes: boolean): Promise<void> => {
-    try { for (const id of ids) await this.papers.decide(id, id, yes ? 'approve' : 'decline') }
+    try { for (const id of ids) await this.papers.decide(id, [{ item: id, choice: yes ? 'approve' : 'decline' }]) }
     finally { await Promise.all([this.library.refresh(), this.access.refresh(), this.approvals.refresh()]) }
   }
   readonly file = (id: string): Store<FileState> => {

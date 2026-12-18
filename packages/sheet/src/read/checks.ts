@@ -55,16 +55,17 @@ export function checksOf(book: WorkbookReader, only?: SheetId): readonly Check[]
   }
   return [...errors, ...sheets.flatMap(({ sheet, grid }) => differing(book, sheet, grid)), ...numbers]
 }
-export function withoutSource(book: WorkbookReader, only?: SheetId): readonly Check[] {
-  const cited = new CitedCells(book, [...book.margin.links, ...book.margin.sources].map(({ at, id }) => [at, id])), found: Check[] = []
+interface Unsourced extends Check { readonly sheet: SheetId; readonly row: number; readonly column: number }
+export function withoutSource(book: WorkbookReader, only?: SheetId): readonly Unsourced[] {
+  const cited = new CitedCells(book, [...book.margin.links, ...book.margin.sources].map(({ at, id }) => [at, id])), found: Unsourced[] = []
   for (const sheet of book.sheets) {
     if (only !== undefined && sheet.id !== only) continue
     const { kinds } = layoutIn(book, sheet)
     for (const [row, line] of sortedLines(sheet)) for (const [column, cell] of line) {
       const place = cellName(sheet, row, column), inside = cell.formula === undefined ? [] : numbersIn(cell.formula)
       if (cited.at(sheet, row, column).length > 0) continue
-      if (cell.formula === undefined && typeof cell.typed === 'number' && !(kinds.get(row) === 'heading' && headingLike(book, cell) !== 'number')) found.push({ place, kind: 'no_source', says: 'A typed number without a source', value: String(cell.typed) })
-      for (const value of inside) found.push({ place, kind: 'number_in_formula', says: 'A number typed inside a formula', value })
+      if (cell.formula === undefined && typeof cell.typed === 'number' && !(kinds.get(row) === 'heading' && headingLike(book, cell) !== 'number')) found.push({ sheet: sheet.id, row, column, place, kind: 'no_source', says: 'A typed number without a source', value: String(cell.typed) })
+      for (const value of inside) found.push({ sheet: sheet.id, row, column, place, kind: 'number_in_formula', says: 'A number typed inside a formula', value })
     }
   }
   return found

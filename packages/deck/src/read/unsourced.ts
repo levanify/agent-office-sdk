@@ -23,7 +23,9 @@ function numbersOf(deck: DeckReader, slide: SlideEntry, shape: ShapeView): reado
   if (table === undefined) { const numbers = typedIn(textBodyOf(shape.shown)); return numbers.length === 0 ? [] : [{ at, numbers }] }
   return rowIds(table).flatMap((row) => columnIds(table).flatMap((column) => { const numbers = typedIn(bodyIn(shape, { row, column })); return numbers.length === 0 ? [] : [{ at: anchorOf({ slide, shape, cell: { row, column } }), numbers }] }))
 }
+export const isOn = (place: string) => ({ at }: Numbered): boolean => at === place || at.startsWith(`${place}/`)
+export const numbersOn = (deck: DeckReader, slides: readonly SlideEntry[]): readonly Numbered[] => slides.flatMap((slide) => shapesOn(deck.tree(slide.path)).flatMap((shape) => numbersOf(deck, slide, shape)))
 export function withoutSource(deck: DeckReader, slides: readonly SlideEntry[] = deck.slides): readonly Numbered[] {
-  const cited = deck.margin.sources.map((s) => s.at), covered = (at: string): boolean => cited.some((c) => at === c || at.startsWith(`${c}/`))
-  return slides.flatMap((slide) => shapesOn(deck.tree(slide.path)).flatMap((shape) => numbersOf(deck, slide, shape))).filter((n) => !covered(n.at))
+  const cited = deck.margin.sources.map((s) => isOn(s.at))
+  return numbersOn(deck, slides).filter((n) => !cited.some((covers) => covers(n)))
 }

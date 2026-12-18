@@ -20,15 +20,14 @@ function Review({ file, shown, onChanged }: { readonly file: string; readonly sh
   const { places, state, handedOver } = shown, isOver = state === 'merged' || state === 'closed', title = shown.title ?? 'this file', left = places.filter((one) => !one.decided), chosen = places.filter((one) => picked.has(one.place)), suggested = left.filter((one) => one.suggests !== undefined)
   const choose = (which: readonly ReviewPlace[], sideOf: (one: ReviewPlace) => Side | undefined): void => {
     work.run(async () => {
-      for (const one of which) { const side = sideOf(one); if (side !== undefined) for (const { item, choices } of one.items) await papers.decide(shown.id, item, choices.includes(side) ? side : choices[0] ?? side) }
-      setPicked(new Set())
-      await onChanged()
+      const decisions = which.flatMap((one) => { const side = sideOf(one); return side === undefined ? [] : one.items.map(({ item, choices }) => ({ item, choice: choices.includes(side) ? side : choices[0] ?? side })) })
+      try { await papers.decide(shown.id, decisions); setPicked(new Set()) } finally { await onChanged() }
     })
   }
   const merge = (): void => {
     work.run(async () => {
       const done = await papers.merge(file, shown.id, shown.revision, false)
-      if (done.status !== 'needs_review') follow(done, () => { say('The draft is in the file now'); office.open(file) }); else { say('There is more to look at before the draft can go in'); await onChanged() }
+      if (done.status !== 'needs_review') follow(done, () => { say(done.status === 'closed' ? 'The file stays as it is, and its history says who decided that' : 'The draft is in the file now'); office.open(file) }); else { say('There is more to look at before the draft can go in'); await onChanged() }
     })
   }
   const hand = (isOn: boolean): void => { work.run(async () => { await papers.letAgentDecide(shown.id, isOn); await onChanged() }) }

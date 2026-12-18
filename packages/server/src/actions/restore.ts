@@ -3,6 +3,7 @@ import { movingThings } from '../access/location.ts'
 import { needs, notThere } from '../access/roles.ts'
 import { guardFor, save, someoneHolds } from '../artifacts/save.ts'
 import type { HeldFile } from '../artifacts/held.ts'
+import { dependents } from '../artifacts/linked-numbers.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { wayBack } from '../artifacts/way-back.ts'
 import { change as changes } from '../store/change.ts'
@@ -18,9 +19,9 @@ async function outOfBin(work: Work, call: Call, workspace: string, id: string) {
   const change = freshId('h'), done = await movingThings(() => work.tx.one(folders.restore, { workspace, id, change, request: call.request }))
   if (isRefusal(done)) return done
   work.later(() => { call.desk.folderChanged(call.who.organisation_id, workspace) })
-  return finished(change, undefined)
+  return finished(change)
 }
-const finished = (change: string, revision: number | undefined): Answer => ({ body: { status: 'done', change, ...(revision === undefined ? {} : { revision }) }, did: { change, ...(revision === undefined ? {} : { revision }) } })
+const finished = (change: string, revision?: number, others: object = {}): Answer => ({ body: { status: 'done', change, ...(revision === undefined ? {} : { revision }), ...others }, did: { change, ...(revision === undefined ? {} : { revision }) } })
 const mostBack = 5_000
 async function reachedAll(work: Work, held: HeldFile, to: number): Promise<number> {
   for (let from = to; ;) {
@@ -55,7 +56,7 @@ export const restore = (): Carried => carry(actions.restore, {
       make: (its, _context, settle) => its.file.accept(back, settle, guard, 'undo', since.toReversed().map((c) => c.recorded.resultsBefore)),
     })
     if (isRefusal(change)) return change
-    return (await confirmNumbers(work, call, opened, before)) ?? finished(change.id, change.revision)
+    return (await confirmNumbers(work, call, opened, before)) ?? finished(change.id, change.revision, await dependents(work, [held]))
   },
   again: (_work, _call, _input, did) => Promise.resolve(finished(String(did['change']), typeof did['revision'] === 'number' ? did['revision'] : undefined)),
 })

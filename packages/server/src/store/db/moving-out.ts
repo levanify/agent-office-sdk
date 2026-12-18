@@ -1,0 +1,84 @@
+import type { PoolClient } from 'pg'
+import { z } from 'zod'
+import { onceConnected } from './connected.ts'
+import { changedOnTheWay, type Travels } from './travelling.data.ts'
+
+export class CannotMove extends Error {}
+const Standing = z.object({ name: z.string(), made_at: z.string(), closed_for: z.string().nullable(), code: z.string().nullable(), goes_from: z.date().nullable(), waits: z.boolean().nullable(), archive: z.string().nullable(), opening: z.string().nullable(), receipt: z.string().nullable() }).readonly()
+export type Standing = z.infer<typeof Standing>
+async function standing(client: PoolClient, organisation: string): Promise<Standing> {
+  const { rows } = await client.query({ text: 'select o.name, o.made_at::text, o.closed_for, m.code, m.goes_from, m.goes_from > now() as waits, m.archive, m.opening, m.receipt from organisation o left join move_out m on m.organisation_id = o.id where o.id = $1 for update of o', values: [organisation] })
+  if (rows.length === 0) throw new CannotMove(`There is no organisation ${organisation} here`)
+  return Standing.parse(rows[0])
+}
+const inWords = (at: Date): string => at.toISOString().slice(0, 16).replace('T', ' ')
+export const beginCopying = (owner: string, organisation: string): Promise<{ readonly code: string }> => onceConnected(owner, async (client) => {
+  await client.query({ text: "select pg_advisory_xact_lock(hashtextextended('open ' || $1, 0))", values: [organisation] })
+  const its = await standing(client, organisation)
+  if (its.code === null || its.goes_from === null) throw new CannotMove(`No administrator of ${its.name} has asked for a move. They do that on the page /organisation/move`)
+  if (its.waits === true) throw new CannotMove(`${its.name} can move from ${inWords(its.goes_from)} UTC on. Until then the owners of restricted files can decide what happens to them`)
+  if (its.closed_for !== null && its.closed_for !== 'copying') throw new CannotMove(`${its.name} is closed here already. Nothing was changed`)
+  await client.query({ text: "update organisation set closed_at = coalesce(closed_at, now()), closed_for = 'copying' where id = $1", values: [organisation] })
+  return { code: its.code }
+})
+export const keepSecrets = (owner: string, organisation: string, { archive, opening, receipt }: { readonly archive: string; readonly opening: string; readonly receipt: string }): Promise<unknown> => onceConnected(owner, (client) =>
+  client.query({ text: 'update move_out set archive = $2, opening = $3, receipt = $4 where organisation_id = $1', values: [organisation, archive, opening, receipt] }))
+export const openAgain = (owner: string, organisation: string): Promise<void> => onceConnected(owner, async (client) => {
+  const its = await standing(client, organisation)
+  if (its.closed_for === 'moved') throw new CannotMove(`${its.name} has moved, and its new server may be open. It cannot be opened here again`)
+  if (its.closed_for !== 'copying') throw new CannotMove(`${its.name} is not being moved. Nothing was changed`)
+  await client.query({ text: 'update move_out set archive = null, opening = null, receipt = null where organisation_id = $1', values: [organisation] })
+  await client.query({ text: 'select door.reopen($1, now())', values: [organisation] })
+})
+export const closeForGood = (owner: string, organisation: string, receipt: string, writeOutside: (at: Date) => Promise<void>): Promise<string> => onceConnected(owner, async (client) => {
+  const its = await standing(client, organisation)
+  if (its.opening === null || its.receipt === null || (its.closed_for !== 'copying' && its.closed_for !== 'moved')) throw new CannotMove(`There is no finished archive of ${its.name}. Make it first`)
+  if (its.receipt !== receipt.trim()) throw new CannotMove('This is not the receipt of the last archive. The new server shows it after it has read that archive completely. Nothing was changed')
+  if (its.closed_for !== 'moved') await writeOutside(new Date())
+  for (const text of ['update session set ended_at = now() where organisation_id = $1 and ended_at is null', 'update signing_key set ended_at = now() where organisation_id = $1 and ended_at is null', 'update upload set ends_at = now() where organisation_id = $1 and ends_at > now()',
+    'update export set ends_at = now() where organisation_id = $1 and ends_at > now()', 'update invite set ends_at = now() where organisation_id = $1 and used_at is null and ends_at > now()', "update organisation set closed_at = case when closed_for = 'moved' then closed_at else now() end, closed_for = 'moved' where id = $1"]) await client.query({ text, values: [organisation] })
+  return its.opening
+})
+
+const Named = z.object({ name: z.string() }), Row = z.object({ row: z.string(), artifact: z.string().nullable() }).readonly()
+const Artifact = z.object({ id: z.string(), gone: z.boolean() }), Use = z.object({ source: z.string(), artifact: z.string() })
+export type MovingRow = z.infer<typeof Row>
+export interface Source {
+  readonly migrations: readonly string[]
+  readonly organisation: { readonly id: string; readonly name: string; readonly made_at: string }
+  readonly restricted: readonly string[]
+  readonly leftOut: readonly string[]
+  readonly onlyFor: ReadonlyMap<string, string>
+  readonly rows: (table: Travels | 'person') => AsyncIterable<readonly MovingRow[]>
+}
+const atOnce = 500
+const columnsOf = async (client: PoolClient, table: string, which: 'plain' | 'generated'): Promise<readonly string[]> =>
+  (await client.query({ text: `select attname as name from pg_attribute where attrelid = $1::regclass and attnum > 0 and not attisdropped and attgenerated ${which === 'plain' ? '=' : '<>'} '' order by attnum`, values: [`public."${table}"`] })).rows.map((r) => Named.parse(r).name)
+export async function rowText(client: PoolClient, table: Travels): Promise<string> {
+  const generated = await columnsOf(client, table, 'generated')
+  return `(to_jsonb(t)${generated.map((name) => ` - '${name}'`).join('')})`
+}
+export const plainColumns = (client: PoolClient, table: string): Promise<readonly string[]> => columnsOf(client, table, 'plain')
+export const readingOut = <T>(owner: string, organisation: string, use: (source: Source) => Promise<T>): Promise<T> => onceConnected(owner, async (client) => {
+  await client.query("set local timezone = 'UTC'")
+  const asked = async <R>(schema: z.ZodType<R>, text: string, values: readonly string[] = [organisation]): Promise<readonly R[]> => (await client.query({ text, values: [...values] })).rows.map((r) => schema.parse(r))
+  const [its] = await asked(z.object({ id: z.string(), name: z.string(), made_at: z.string() }), 'select id, name, made_at::text from organisation where id = $1')
+  if (its === undefined) throw new CannotMove(`There is no organisation ${organisation} here`)
+  const restricted = await asked(Artifact, 'select id, gone from artifact where organisation_id = $1 and restricted order by id')
+  const uses = await asked(Use, 'select u.source_id as source, (array_agg(u.artifact_id order by a.gone, a.id))[1] as artifact from source_use u join artifact a on a.organisation_id = u.organisation_id and a.id = u.artifact_id where u.organisation_id = $1 group by u.source_id having bool_and(a.restricted)')
+  async function* rows(table: Travels | 'person'): AsyncIterable<readonly MovingRow[]> {
+    const ownFile = table === 'artifact' ? 't.id' : table !== 'person' && (await plainColumns(client, table)).includes('artifact_id') ? 't.artifact_id' : 'null'
+    const text = table === 'person' ? 'select to_jsonb(t)::text as row, null as artifact from person t where exists (select from member m where m.organisation_id = $1 and m.person_id = t.id)' : `select (${[await rowText(client, table), changedOnTheWay[table]].filter((part) => part !== undefined).join(' || ')})::text as row, ${ownFile} as artifact from "${table}" t where t.organisation_id = $1`
+    await client.query({ text: `declare going cursor for ${text}`, values: [organisation] })
+    for (;;) {
+      const some = (await client.query(`fetch ${atOnce} from going`)).rows.map((r) => Row.parse(r))
+      if (some.length === 0) break
+      yield some
+    }
+    await client.query('close going')
+  }
+  return use({
+    organisation: its, migrations: (await asked(Named, 'select name from migration order by name', [])).map((m) => m.name), restricted: restricted.filter((a) => !a.gone).map((a) => a.id), leftOut: restricted.filter((a) => a.gone).map((a) => a.id),
+    onlyFor: new Map(uses.map((u) => [u.source, u.artifact])), rows,
+  })
+}, 'repeatable read')

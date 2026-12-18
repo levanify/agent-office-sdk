@@ -22,12 +22,15 @@ export async function openReviewing(): Promise<Reviewing> {
 export interface InReview { readonly id: string; readonly draft: string; readonly line: string; readonly merge: (who?: Caller) => Promise<Reply | Refusal>; readonly items: readonly Clash[] }
 export const clashesOf = async (who: Caller, id: string, draft: string): Promise<readonly Clash[]> => listIn(await who.do('fetch', { id, what: 'draft', draft }), 'clashes', Clash)
 export const lineIn = (items: readonly Clash[]): Clash => { const its = items.find((i) => i.choices.length === 2); if (its === undefined) throw new Error('No place has two sides'); return its }
-export async function inReview({ boss, mia, acme }: Reviewing, title: string): Promise<InReview> {
-  const id = await boss.note(title, [10, 20], acme.shared), draft = idIn(await boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { number: 11 } }], { draft: 'new' }), 'draft')
+export async function inReview({ boss, mia, acme }: Reviewing, title: string, clashing = 1): Promise<InReview> {
+  const lines = Array.from({ length: clashing }, (_, i) => `L${i + 1}`), set = (number: number) => lines.map((at) => ({ edit: 'setLine', at, to: { number } }))
+  const id = await boss.note(title, [...lines.map(() => 10), 20], acme.shared), draft = idIn(await boss.edit(id, set(11), { draft: 'new' }), 'draft')
   const merge = (who = boss): Promise<Reply | Refusal> => who.send('merge', { id, draft, baseRevision: 1, changeId: who.changeId() })
-  await mia.edit(id, [{ edit: 'setLine', at: 'L1', to: { number: 12 } }])
+  await mia.edit(id, set(12))
   expect(await merge()).toMatchObject({ status: 'needs_review' })
   const items = await clashesOf(mia, id, draft)
   return { id, draft, line: lineIn(items).item, merge, items }
 }
-export const chooses = (who: Caller, draft: string, item: string, choice: string, why?: string): Promise<Reply | Refusal> => who.send('decide', { id: draft, decisions: [{ item, choice }], changeId: who.changeId(), ...(why === undefined ? {} : { why }) })
+export interface Decision { readonly item: string; readonly choice: string; readonly why?: string }
+export const choosesAll = (who: Caller, draft: string, decisions: readonly Decision[], changeId = who.changeId()): Promise<Reply | Refusal> => who.send('decide', { id: draft, decisions, changeId })
+export const chooses = (who: Caller, draft: string, item: string, choice: string, why?: string): Promise<Reply | Refusal> => choosesAll(who, draft, [{ item, choice, ...(why === undefined ? {} : { why }) }])

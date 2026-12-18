@@ -40,6 +40,7 @@ export const cell = giving({
 export type CellReply = z.infer<typeof cell>
 
 export const linkState = ['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet'] as const
+export const traceState = [...linkState, 'cited', 'no_source', 'calculated'] as const
 export const staleNumbers = {
   notCurrent: z.array(giving({
     place: z.string(), state: word([...linkState, 'may_be_old', 'out_of_date', 'missing']).describe('changed: its source says something else now, which updateLinks brings in. gone: its source is not there any more. The others are results that could not be calculated'),
@@ -48,8 +49,9 @@ export const staleNumbers = {
   notCheckable: z.int().optional().describe('How many numbers here come from files that you may not open, so we cannot say whether they are current'),
 }
 
-export const dependents = z.array(giving({ id, title: z.string(), type, revision: z.int(), numbers: z.int().describe('How many of its linked numbers are not current') })).optional()
-  .describe('Files that show numbers of this one which are different now. Bring each up to date with edit: its id, its revision as baseRevision, and [{"edit":"updateLinks","links":"all"}]')
+export const dependents = giving({
+  files: z.array(giving({ id, title: z.string(), type, revision: z.int(), numbers: z.int().describe('How many of its linked numbers are not current') })), todo: z.string(),
+}).optional().describe('Other files that show numbers which are different now, and how to bring them up to date')
 
 export const at = z.string().min(1).max(2_000).describe('Such as Revenue!C12, or an ID')
 export const rawEdit = z.looseObject({ edit: z.string().max(60) })

@@ -40,7 +40,7 @@ test.each([false, true])('F11 a shape that moved, changed its words and went to 
     return oval === undefined ? t : { ...t, children: [...rest.slice(0, 2), within('a:off', (e) => withAttributes(e, { x: '1800000', y: '900000' }))(said('Round', 'Round and round')(oval)), ...rest.slice(2)] }
   })), upload, renumbers)
   expect([...taken.kinds].sort()).toEqual(['arrangeShapes', 'setPosition', 'setText'])
-  expect(taken.after.deck.addressOf(taken.after.deck.margin.comments[0]?.at ?? '')).toBe('Slide 3/Oval 2')
+  expect(taken.after.deck.margin.comments.map((c) => taken.after.deck.addressOf(c.at))).toEqual(['Slide 3/Oval 2'])
 })
 test('F11 the same text twice: the second of two equal paragraphs changes, and only that one', () => {
   const upload = givenFrom(liveDeck().does({ edit: 'setText', at: 'Slide 1/Content Placeholder 2', text: 'Same line\nSame line\nLast line' }))

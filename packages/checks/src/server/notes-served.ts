@@ -31,7 +31,7 @@ const notesType: ServedType<NotesReader, Notes> = {
     const rank = ranks[ask.role], marks = new Map<Place, string>()
     const shown = (place: Place): void => { const mark = markAt(file, place); if (mark !== undefined) marks.set(place, mark) }
     if (ask.what === 'comments') return { comments: remarksFor(file, rank).map((r) => ({ id: r.id, place: nameOfPlace(file, placeOf(r.line)) ?? '', by: r.by, text: r.text, open: true })), marks }
-    if (ask.what === 'trace') return { sources: file.order.flatMap((id, i) => { const c = file.lines.get(id); return c === undefined ? [] : [{ place: `L${i + 1}`, from: c.kind === 'linked' ? 'another file' : 'typed here' }] }), marks }
+    if (ask.what === 'trace') return { sources: file.order.flatMap((id, i) => { const c = file.lines.get(id); return c === undefined ? [] : [{ place: `L${i + 1}`, ...(c.kind === 'linked' ? { from: 'another file', kind: 'linked' as const, link: id } : { from: 'typed here', ...(c.kind === 'number' ? { kind: 'no_source' as const } : {}) }) }] }), marks }
     if (ask.what === 'outline') { shown(totalPlace); return { outline: [{ place: 'L1', title: `${file.order.length} lines` }, { place: 'total', title: String(file.results.total) }], marks } }
     if (ask.place === 'total') { shown(totalPlace); return { cells: [[{ state: 'calculated', value: file.results.total }]], range: 'total', marks } }
     const one = ask.place === undefined ? undefined : placeAt(file, ask.place)
@@ -55,9 +55,10 @@ const notesType: ServedType<NotesReader, Notes> = {
   links: (file) => file.order.flatMap((id, i) => { const c = file.lines.get(id); return c?.kind === 'linked' ? [{ id, shownAt: `L${i + 1}`, artifact: c.source.artifact, address: Address.parse(c.source.address), sourcePlace: placeFrom(c.source.place), revision: c.source.at, mark: c.source.mark, shown: String(c.number) }] : [] }),
   linksShown: (file) => notesType.links(file),
   cites: () => [],
-  changed: (file, recorded) => {
-    const places = new Set(recorded.touched.flatMap((t) => ('writes' in t ? [t.writes] : []))), out = [...places].flatMap((place) => { const at = nameOfPlace(file, place), id = file.order.find((x) => placeOf(x) === place), c = id === undefined ? undefined : file.lines.get(id); return at === undefined || c === undefined ? [] : [{ place, shownAt: at, now: cellOf(c) }] })
-    return recorded.moved > 0 ? [...out, { place: totalPlace, shownAt: 'total', now: { state: 'calculated', value: file.results.total } }] : out
+  changed: (file, recorded, { most }) => {
+    const written = new Set(recorded.touched.flatMap((t) => ('writes' in t ? [t.writes] : []))), out = [...written].flatMap((place) => { const at = nameOfPlace(file, place), id = file.order.find((x) => placeOf(x) === place), c = id === undefined ? undefined : file.lines.get(id); return at === undefined || c === undefined ? [] : [{ place, shownAt: at, now: cellOf(c), wrote: true as const }] })
+    const places = recorded.moved > 0 ? [{ place: totalPlace, shownAt: 'total', now: { state: 'calculated', value: file.results.total } }, ...out] : out
+    return { places: places.slice(0, most), errors: [], moved: recorded.moved, notWritten: new Set(recorded.moved > 0 ? [totalPlace] : []), notes: places.length > most ? [`${places.length - most} more places changed`] : [] }
   },
   differences: (before, after) => [...new Set([...before.order, ...after.order])].flatMap((id) => {
     const a = before.lines.get(id), b = after.lines.get(id), place = nameOfPlace(after, placeOf(id)) ?? nameOfPlace(before, placeOf(id)) ?? ''

@@ -1,6 +1,7 @@
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import { mayOpenDraft, notThere } from '../access/roles.ts'
 import type { Work } from '../artifacts/keeper.ts'
+import { dependents } from '../artifacts/linked-numbers.ts'
 import { save, someoneHolds } from '../artifacts/save.ts'
 import { draft, type DraftRow } from '../store/draft.ts'
 import { draftFile } from '../store/draft-file.ts'
@@ -36,23 +37,23 @@ export const merge = (): Carried => carry(actions.merge, {
 async function mergeAll(work: Work, call: Call, its: DraftRow, parts: readonly Part[], input: Input): Promise<Answer | Refusal> {
   const { open, going, decided, toReview } = await compared(work, call, its, parts)
   if (open > 0) return await toReview() ?? { body: { status: 'needs_review', reviewUrl: addressToReview(call.desk.origin, input.id, its.id) }, did: { status: 'needs_review' } }
-  const several = parts.length > 1, together = several ? freshId('q') : call.request, done: { readonly id: string; readonly file: string; readonly revision: number }[] = []
+  const several = parts.length > 1, together = several ? freshId('q') : call.request, done: { readonly id: string; readonly file: string; readonly revision: number; readonly goesIn: boolean }[] = []
   if (several) await work.tx.tell(request.addClosed, { id: together })
   for (const part of parts) {
-    const before = await placedLinks(work, part.main.row.id), edits = going.get(part.main.row.id) ?? []
-    if (edits.length === 0) continue
+    const before = await placedLinks(work, part.main.row.id), edits = going.get(part.main.row.id) ?? [], chosen = decided.get(part.main.row.id) ?? [], goesIn = edits.length > 0
+    if (!goesIn && chosen.length === 0) continue
     const change = await save(work, part.main, {
-      author: { ...authorOf(call), via: 'merge', request: together, changeId: `${call.changeId}/${part.main.row.id}` }, says: its.why === '' ? 'Merged a draft' : its.why, decided: decided.get(part.main.row.id) ?? [],
+      author: { ...authorOf(call), via: 'merge', request: together, changeId: `${call.changeId}/${part.main.row.id}` }, says: !goesIn ? `Kept the file, and took nothing from a draft${its.why === '' ? '' : `: ${its.why}`}` : its.why === '' ? 'Merged a draft' : its.why, decided: chosen,
       make: (held, _context, settle) => held.file.accept(edits, settle, { allow: (touches) => someoneHolds(held, touches, call.connection) }, 'undo'),
     })
     if (isRefusal(change)) return change
-    done.push({ id: change.id, file: part.main.row.id, revision: change.revision })
+    done.push({ id: change.id, file: part.main.row.id, revision: change.revision, goesIn })
     const no = await confirmNumbers(work, call, part.main, before)
     if (no !== undefined) return no
   }
-  await work.tx.tell(draft.put, { id: its.id, state: 'merged' })
-  const [first] = done
-  if (first === undefined) { await work.tx.tell(draft.put, { id: its.id, state: 'closed' }); return finished({ status: 'closed' }) }
-  return finished({ status: 'merged', change: several ? together : first.id, revision: done.find((d) => d.file === input.id)?.revision ?? input.baseRevision })
+  const status = done.some((d) => d.goesIn) ? 'merged' : 'closed', [first] = done
+  await work.tx.tell(draft.put, { id: its.id, state: status })
+  if (first === undefined) return finished({ status })
+  return finished({ status, change: several ? together : first.id, revision: done.find((d) => d.file === input.id)?.revision ?? input.baseRevision }, await dependents(work, parts.map((p) => p.main.held)))
 }
-const finished = (body: { readonly [field: string]: unknown }): Answer => ({ body, did: body })
+const finished = (body: { readonly [field: string]: unknown }, others: object = {}): Answer => ({ body: { ...body, ...others }, did: body })

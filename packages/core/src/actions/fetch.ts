@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { forms, giving, reads, taking, word } from '../define/action.ts'
-import { answer, basis, cell, id, lately, linkState, next, page, staleNumbers, type, version } from '../define/fields.ts'
+import { answer, basis, cell, id, lately, next, page, staleNumbers, traceState, type, version } from '../define/fields.ts'
 
 const parts = ['outline', 'content', 'picture', 'comments', 'history', 'comparison', 'trace', 'edits', 'items', 'draft', 'approval'] as const
 
@@ -12,6 +12,7 @@ export const fetch = reads({
   roles: { olderVersion: 'editor', outline: 'viewer', content: 'viewer', picture: 'viewer', comments: 'commenter', history: 'editor', comparison: 'editor', trace: 'viewer', edits: 'viewer', items: 'viewer', draft: 'editor', approval: 'viewer' },
   input: taking({
     id: id.describe('An ID we gave you, or the address of a file, a review or an approval in Agent Office'), what: z.enum(parts).default('outline'), place: z.string().max(2_000).optional().describe('Such as Revenue!A1:F20, or an ID from the outline. For edits, the names of the edits you want in full'),
+    only: z.enum(['linked', 'cited', 'no_source']).optional().describe('For trace. no_source lists only the numbers that nobody can check. Look at them before a file goes out'),
     draft: id.optional(), revision: version.optional(), since: version.optional().describe('Everything after this revision'), ...page, ...basis,
   }),
   reply: giving({
@@ -26,7 +27,7 @@ export const fetch = reads({
     comments: z.array(giving({ id, place: z.string(), by: z.string(), text: z.string(), open: z.boolean(), at: z.string().optional(), replyTo: z.string().optional() })).optional(),
     changes: z.array(giving({ id, revision: z.int(), by: z.string(), at: z.string(), says: z.string().optional(), via: z.string().optional(), request: z.string().optional(), decisions: z.array(decision).optional().describe('For a merge: who chose what where two changes clashed') })).optional(),
     differences: z.array(giving({ place: z.string(), before: cell.optional(), after: cell.optional(), textBefore: z.string().optional(), textAfter: z.string().optional() })).optional(),
-    sources: z.array(giving({ place: z.string(), id: id.optional(), from: z.string(), state: word(linkState), depth: z.int().optional(), value: z.string().optional(), now: z.string().optional().describe('What the source says now, when that has changed') })).optional(),
+    sources: z.array(giving({ place: z.string(), id: id.optional(), from: z.string(), state: word(traceState).optional().describe('cited: a source is named. no_source: typed, and nothing says where it is from. calculated: from what stands below it, one step deeper. The others are about a linked number, as in notCurrent'), depth: z.int().optional(), value: z.string().optional(), now: z.string().optional().describe('What the source says now, when that has changed') })).optional(),
     notCurrent: staleNumbers.notCurrent.optional().describe('Linked numbers here that are not what their source says now'), notCheckable: staleNumbers.notCheckable,
     notes: z.array(z.string()).optional(),
     edits: z.array(giving({ name: z.string(), does: z.string(), takes: z.unknown().optional().describe('What it takes, as JSON Schema'), example: z.unknown().optional() })).optional(),

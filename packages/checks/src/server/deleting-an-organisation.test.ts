@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import type { Office } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillEveryKind } from '../access/both-filled.ts'
+import { Browser } from './browser.ts'
 import { goesLive } from './live-person.ts'
 import { foundAnywhere, rowsOf } from './searched-everywhere.ts'
 import { agentOf, comesBack, company, good, idIn, joins, makePlace, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
@@ -116,5 +117,27 @@ describe('deleting an organisation', () => {
     expect(await its.boss.on(office).send('search', { query: 'Zirkonium' })).toMatchObject(shut)
     await office.plans.run()
     expect(await foundAnywhere(place, [its.id, ...words])).toEqual([])
+  }, 60_000)
+})
+
+describe('the pages around deleting an organisation', () => {
+  it('V09 is asked for on a page, and undone with a button where people sign in', async () => {
+    const place = await makePlace(), first = openOffice(place), { port } = await first.listen({ port: 0 }), origin = `http://127.0.0.1:${port}`
+    await first.close()
+    const office = openOffice(place, { origin }), web = new Browser(origin), email = 'olga@acme.test', password = 'long enough to type'
+    await office.listen({ port })
+    const { arrival } = good(await office.signIn.newPassword(await office.signIn.firstKey() ?? '', email, 'Olga', password))
+    expect((await web.get('/organisation/delete')).headers.get('location')).toBe('/sign-in?next=%2Forganisation%2Fdelete')
+    await web.post('/arrive/found', new URLSearchParams({ arrival, name: 'Acme & Co' }))
+    const asks = await web.get('/organisation/delete'), wrong = await web.submit(asks, 'Delete', { name: 'Acme' })
+    expect([wrong.status, wrong.text]).toEqual([403, saying('type the name of the organisation')])
+    expect((await web.submit(asks, 'Delete', { name: 'Acme & Co' })).text).toContain('is closed')
+    expect((await web.get('/v1/me')).status).toBe(401)
+    const back = await web.post('/arrive', new URLSearchParams({ email, password }))
+    expect(back.text).toContain('because an administrator asked to delete it')
+    expect((await web.submit(back, 'Bring')).status).toBe(303)
+    expect((await web.get('/v1/me')).json).toMatchObject({ organisation: { name: 'Acme & Co' } })
+    await office.close()
+    await place.drop()
   }, 60_000)
 })

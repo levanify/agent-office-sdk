@@ -778,7 +778,7 @@ We played [every order of events](../experiments/core-types/publish.mjs) around 
 - If main changes, the numbers are compared again. The handover stays, and every conflict that changed is decided anew. If somebody changes the draft, the handover ends, because an agent could otherwise write its own value into the draft and then choose it. It also ends when the draft is merged or closed.
 - What one agent or person has decided, another agent cannot change. A person can, until the merge.
 - It never covers approvals: sharing, deleting and showing numbers to more people still wait for a yes.
-- The change that the merge makes holds who decided each place. For an agent it also holds the reason and who handed it over. It is undone like any other change.
+- The change that the merge makes holds who decided each place. For an agent it also holds the reason and who handed it over. It is undone like any other change. If every choice keeps what is in the file, the merge still writes an entry into the history, without any edit, so that the decisions can be found again.
 
 ## 10. One list of actions: MCP server and API
 
@@ -808,7 +808,7 @@ The editors have no private route to the server. So anything a person can do to 
 | `merge(id, draft, baseRevision, changeId, close?)` | Merges a draft, or returns its conflicts and merges nothing. Can also close a draft without merging | Writes |
 | `share(id, change, changeId)` | Gives, changes or removes access, or moves a file to another workspace | Needs a person |
 | `delete(id, changeId)` | Moves an artifact, or a folder with everything in it, to the bin, where it stays for 30 days | Needs a person |
-| `decide(id, item, choice, changeId)` | Approves a request, picks a number in a review, or hands a whole review to an agent | **Person only.** From an agent it is kept as a suggestion, and counts only in a review that a person has handed over |
+| `decide(id, decisions, changeId)` | Approves a request, picks numbers in a review, or hands a whole review to an agent. One call takes several places of one review, each with its own choice and reason. All of them count, or none | **Person only.** From an agent it is kept as a suggestion, and counts only in a review that a person has handed over |
 
 Every call also takes `request` and `seen`, and every reply gives them back. Both are required for `edit`, as [explained above](#the-one-conflict-rule).
 

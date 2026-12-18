@@ -1,5 +1,6 @@
 export * from './model/margin.ts'
 export { asTheyStand } from './model/file-order.ts'
+export { fromLink, fromNowhere, isAskedFor, sourceInWords, type SourceKind, type TraceStep } from './model/trace-step.ts'
 export * from './model/drawing.ts'
 export { NumberFormats, calendarOf, formatNumber, isDateFormat, readFormat, type FormatOptions, type Formattable, type Shown } from './locale/number-format.ts'
 export { numberColumns } from './locale/number-columns.ts'

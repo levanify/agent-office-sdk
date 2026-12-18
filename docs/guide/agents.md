@@ -64,8 +64,21 @@ A refusal has a short reason that does not change, such as `not_found`, and a se
 
 1. Read the open places with `fetch`. Give it the address of the review as `id`, or the ID of the file with `"what": "draft"` and the `draft`. A place without a `choice` is open.
 2. `youMay` in the reply says what your `decide` does. `suggest`: your choice is kept beside the place, and a person decides. `decide`: a person has pressed "Let the agent decide" on the page of the review, and your choice counts.
-3. Send `decide` with the ID of the draft as `id`, the `item`, one of its `choices`, and `why`. If you cannot tell, send `cannot_tell` as the choice. A person then decides that place.
-4. Call `merge` again when nothing is open.
+3. Send `decide` with the ID of the draft as `id`, and with `decisions`: for each place the `item`, one of its `choices` as `choice`, and `why`. One call takes up to 500 places. If one of them is refused, none of them counts, and the refusal says which one it was. If you cannot tell, send `cannot_tell` as the choice. A person then decides that place.
+
+   ```json
+   {
+     "id": "d_…",
+     "decisions": [
+       { "item": "i_…", "choice": "draft", "why": "It matches the signed contract" },
+       { "item": "i_…", "choice": "cannot_tell", "why": "Neither side names a source" }
+     ],
+     "changeId": "g1-decide-1"
+   }
+   ```
+
+   The reply is `done` when all of them are decided. It is `suggested` when a person still has to decide at least one, and `decided` says how many are decided already.
+4. Call `merge` again when nothing is open. It answers `merged`, or `closed` if every place kept what is in the file. Then the file stays as it is, and its history still shows who decided that.
 
 The handover holds for this one merge. It ends when somebody changes the draft, takes it back, or the draft is merged or closed. If the numbers in the file change, read the places again: they have new items. Nobody but a person on our page can hand a review over, and it never covers approvals. The history shows who decided each place, the agent's reason, and who handed it over.
 

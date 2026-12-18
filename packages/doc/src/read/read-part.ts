@@ -1,4 +1,5 @@
 import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
+import type { SourceKind, TraceStep } from '@office/draw'
 import { readSpot } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
 import { contentOf, type Content, type TextEntry } from './content.ts'
@@ -7,9 +8,9 @@ import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry, type PageNumbers } from './outline.ts'
 import { placeAt, placeOf } from './places.ts'
 import { partOf, reachOf } from './reach.ts'
-import { traceOf, type TraceStep } from './trace.ts'
+import { traceOf } from './trace.ts'
 
-export interface ReadAsk { readonly what: 'outline' | 'content' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role }
+export interface ReadAsk { readonly what: 'outline' | 'content' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
 export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
 export interface DocumentPart extends Partial<Omit<Content, 'text'>> {
   readonly text?: readonly TextEntry[]
@@ -51,7 +52,7 @@ export function read(full: DocReader, asked: ReadAsk, pages?: PageNumbers): Docu
       return { comments: items, marks: new Map(), ...next }
     }
     case 'trace': {
-      const all = traceOf(doc, ask.place)
+      const all = traceOf(doc, ask.place, ask.only)
       if (isRefusal(all)) return all
       const { items, next } = cut(all, ask)
       return { sources: items, marks: marksOf(doc, items.map((s) => placeOf(doc, s.place))), ...next }

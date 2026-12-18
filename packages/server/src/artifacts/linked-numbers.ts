@@ -40,12 +40,18 @@ export async function notCurrentLinks(work: Work, id: string, links: readonly Pl
   }
 }
 export interface Dependent { readonly id: string; readonly title: string; readonly type: string; readonly revision: number; readonly numbers: number }
-export async function dependentsOf(work: Work, held: HeldFile): Promise<readonly Dependent[]> {
+async function dependentsOn(work: Work, held: HeldFile): Promise<readonly Dependent[]> {
   const rows = await work.tx.all(link.from, { source: held.key.artifact }), marks = new Map([...new Set(rows.map((r) => r.source_place))].map((p) => [p, held.file.markOf(placeFrom(p))])), found: Dependent[] = []
   for (const [id, its] of Map.groupBy(rows.filter((r) => marks.get(r.source_place) !== r.mark), (r) => r.artifact_id)) {
     const row = await work.tx.one(artifact.one, { id })
     if (row !== undefined && row.role !== null && !row.gone) found.push({ id, title: row.title, type: row.type, revision: row.revision, numbers: its.length })
   }
-  return found.toSorted((a, b) => b.numbers - a.numbers).slice(0, mostDependents)
+  return found
 }
-export const withDependents = (all: readonly Dependent[]): { readonly dependents?: readonly Dependent[] } => (all.length === 0 ? {} : { dependents: all })
+const todo = 'Bring each up to date with edit: its id, its revision as "baseRevision", and "edits":[{"edit":"updateLinks","links":"all"}]'
+export async function dependents(work: Work, changed: readonly HeldFile[]): Promise<{ readonly dependents?: { readonly files: readonly Dependent[]; readonly todo: string } }> {
+  const found = new Map<string, Dependent>()
+  for (const held of changed) for (const its of await dependentsOn(work, held)) found.set(its.id, { ...its, numbers: its.numbers + (found.get(its.id)?.numbers ?? 0) })
+  const files = [...found.values()].sort((a, b) => b.numbers - a.numbers).slice(0, mostDependents)
+  return files.length === 0 ? {} : { dependents: { files, todo } }
+}

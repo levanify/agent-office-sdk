@@ -19,6 +19,7 @@ export const artifact = defineTable('artifact', {
   began: { run: sql`update artifact set settled_on = ${given('on')}::date, original = ${given('original')}, original_name = ${given('name')} where id = ${given('id')}` },
   searched: { run: sql`update artifact set searched_to = ${given('revision')} where id = ${given('id')} and searched_to <= ${given('revision')}` },
   notSearched: { run: sql`update artifact set searched_to = -1 where id = ${given('id')}` },
+  anyRestricted: { gives: z.object({ any: z.boolean() }), run: sql`select exists (select from artifact where restricted and not gone) as any` },
   restrict: { run: sql`update artifact set restricted = ${given('on')} where id = ${given('id')}` },
   toWorkspace: { run: sql`update artifact set workspace_id = ${given('workspace')}, folder_id = null, moved_in = 0 where id = ${given('id')}` },
   madeIn: { gives: z.object({ id: z.string(), title: z.string(), revision: count, role: count.nullable() }), run: sql`select id, title, revision, role_on(id) as role from artifact where made_in = ${given('request')} and not gone` },

@@ -42,7 +42,7 @@ export function swapsFor<T extends object>({ mine, gave, came }: Three<T>, { kin
   const said = (item: T, { crossing, sheet }: Side<T>): string => JSON.stringify(crossing.canonical(sheet, without(counted(item), own))), over = (item: T, { crossing, sheet }: Side<T>): T => kind.read(crossing.value(sheet, item))
   const gaveAs = new Map(gave.list.map((g) => [g, over(g, gave)])), cameAs = new Map(came.list.map((c) => [c, over(c, came)])), near_ = (as: ReadonlyMap<T, T>) => (item: T): string => near(as.get(item) ?? item)
   const gaveOf = paired(gave.list, came.list, [(i, isOld) => said(i, isOld ? gave : came), (i, isOld) => near_(isOld ? gaveAs : cameAs)(i)])
-  const plain = (i: T): string => JSON.stringify(without(i, own)), mineOf = paired(mine, gave.list, [(i, isOld) => plain(isOld ? i : gaveAs.get(i) ?? i), (i, isOld) => near(isOld ? i : gaveAs.get(i) ?? i)]), stays = new Set(gaveOf.values()), swaps: Swap<T>[] = [], now: T[] = []
+  const plain = (i: object): string => JSON.stringify(without(i, own)), mineOf = paired(mine, gave.list, [(i, isOld) => plain(isOld ? i : gaveAs.get(i) ?? i), (i, isOld) => plain(counted(isOld ? i : gaveAs.get(i) ?? i)), (i, isOld) => near(isOld ? i : gaveAs.get(i) ?? i)]), stays = new Set(gaveOf.values()), swaps: Swap<T>[] = [], now: T[] = []
   for (const g of gave.list) { const here = mineOf.get(g); if (!stays.has(g) && here !== undefined) swaps.push({ from: here }) }
   for (const c of came.list) {
     const was = gaveOf.get(c), here = was === undefined ? undefined : mineOf.get(was), from = was === undefined ? undefined : gaveAs.get(was), to = cameAs.get(c)

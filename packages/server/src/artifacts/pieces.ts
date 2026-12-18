@@ -45,8 +45,8 @@ export function inSmallerPieces({ file }: HeldFile, pieces: readonly Piece[], { 
   const next = pieces.flatMap((piece, i) => (wanted.has(i) ? file.halvesOf(piece.edit)?.map((edit) => ({ ...piece, edit })) ?? [piece] : [piece]))
   return next.length === pieces.length ? undefined : next
 }
-export function placesWritten({ file }: HeldFile, edit: StoredEdit): readonly Place[] {
+export function placesWritten({ file }: HeldFile, edit: StoredEdit, now: string): readonly Place[] {
   let all: readonly Place[] = []
-  file.accept([edit], undefined, { allow: (touches) => { all = [...written(touches)]; return refuse('again', 'That is all we wanted to know') } }, 'undo')
+  file.accept([edit], { now, fresh: 'no' }, { allow: (touches) => { all = [...written(touches)]; return refuse('again', 'That is all we wanted to know') } }, 'undo')
   return all
 }

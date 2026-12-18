@@ -72,7 +72,7 @@ export class LinkStates {
     const steps: Step[] = []
     let after: string | undefined
     do {
-      const { sources = [], next } = await this.#host.ask('fetch', { id, what: 'trace', limit: 500, ...(after === undefined ? {} : { after }) }, Traced)
+      const { sources = [], next } = await this.#host.ask('fetch', { id, what: 'trace', only: 'linked', limit: 500, ...(after === undefined ? {} : { after }) }, Traced)
       steps.push(...sources)
       after = next
     } while (after !== undefined)

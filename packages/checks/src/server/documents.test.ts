@@ -118,7 +118,7 @@ describe('a document on the real server', () => {
   })
   it('P04 asks about every number from a closed file in one paragraph, not only about one of them', async () => {
     await joins(office, acme, 'reader', 'viewer')
-    const { boss } = acme, id = await report(boss, 'Two secrets'), home = good(await office.settings.addWorkspace(boss.key, 'Closed to others', 'UTC')).id
+    const { boss } = acme, id = await report(boss, 'Asked about twice'), home = good(await office.settings.addWorkspace(boss.key, 'Closed to others', 'UTC')).id
     const made = async (title: string): Promise<string> => { const source = idIn(await boss.do('create', { type: 'spreadsheet', title, in: home })); await boss.edit(source, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[title.length]] }]); return source }
     const run = async (title: string): Promise<unknown> => ({ linked: { artifact: await made(title), address: 'Sheet1!A1' } }), asked = await send(boss, id, await boss.read(id), [{ edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: [await run('Secret A'), { text: ' and ' }, await run('Secret Bee')] }] }])
     expect(asked).toMatchObject({ status: 'waiting_for_approval' })
@@ -144,7 +144,7 @@ describe('a document on the real server', () => {
     const id = await report(acme.boss, 'Open')
     expect((await acme.boss.do('fetch', { id, what: 'trace' }))['sources']).toEqual([expect.objectContaining({ place: 'paragraph 2', value: '12%' }), expect.objectContaining({ place: 'table 1 B2', value: '48.2' })])
     await acme.boss.edit(id, [{ edit: 'citeSource', at: 'paragraph 2 "12%"', web: 'https://example.com/report' }])
-    expect((await acme.boss.do('fetch', { id, what: 'trace' }))['sources']).toEqual([expect.objectContaining({ place: 'table 1 B2' })])
+    expect((await acme.boss.do('fetch', { id, what: 'trace' }))['sources']).toEqual([expect.objectContaining({ place: 'paragraph 2 "12%"', value: '12%', state: 'cited', from: saying('https://example.com/report') }), expect.objectContaining({ place: 'table 1 B2', value: '48.2', state: 'no_source', from: saying('without a source') })])
   })
   it('P05 keeps hidden text, deleted words and comments from a viewer, in readings, searches and downloads', async () => {
     const id = await opened('Shown', `<w:p>${run('Open words.')}${run(' secretplan', '<w:rPr><w:vanish/></w:rPr>')}</w:p>${trackedBody}`), vic = await joins(office, acme, 'vic', 'viewer'), com = await joins(office, acme, 'com', 'commenter')

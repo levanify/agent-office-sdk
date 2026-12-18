@@ -7,5 +7,5 @@ export const merge = writes({
   does: 'Merge a draft, or list its conflicts',
   input: taking({ id, draft: id, baseRevision: version, close: z.boolean().default(false), changeId: callId, ...basis }),
   reply: giving({ ...taken, status: word(['merged', 'needs_review', 'closed', 'waiting_for_approval']), approvalUrl: z.string().optional(), revision: z.int().optional(), reviewUrl: z.string().optional(), dependents, ...answer })
-    .meta(forms('status', { merged: ['change', 'revision'], needs_review: ['reviewUrl'], closed: [], waiting_for_approval: ['approvalUrl'] }, ['dependents?'])),
+    .meta(forms('status', { merged: ['change', 'revision'], needs_review: ['reviewUrl'], closed: ['change?', 'revision?'], waiting_for_approval: ['approvalUrl'] }, ['dependents?'])),
 })

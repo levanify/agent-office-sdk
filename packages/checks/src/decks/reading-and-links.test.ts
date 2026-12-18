@@ -29,7 +29,7 @@ describe('reading a deck', () => {
   it('L06 lists numbers without a source, and passes over years, page numbers, words with digits, and what has a source', () => {
     const file = new TryDeck(start)
     file.does({ edit: 'setText', at: 'Slide 1/Content Placeholder 2', text: 'In 2026 Q3 the H2O unit of FY24 made $1,200.5m, 14% and (30)' }, { edit: 'setFooter', number: true })
-    const found = new Map((part(file.deck, { what: 'trace' }).sources ?? []).map((s) => [s.place, s.value]))
+    const found = new Map((part(file.deck, { what: 'trace', only: 'no_source' }).sources ?? []).map((s) => [s.place, s.value]))
     expect(found.get('Slide 1/Content Placeholder 2')).toBe('$1,200.5m, 14%, 30')
     expect([...found.keys()]).toEqual([title, 'Slide 1/Content Placeholder 2', 'Slide 3/TextBox 4', 'Slide 3/Chart 6'])
   })
@@ -83,8 +83,8 @@ describe('linked numbers', () => {
   it('L05 traces a slide to its links and sources', () => {
     const file = new TryDeck(start, { linked: one })
     file.does({ edit: 'linkTo', at: title, part: { find: '12%' }, artifact: 'a_1', address: 'Model!C12' })
-    expect(part(file.deck, { what: 'trace', place: 'Slide 1' }).sources).toEqual([{ place: `${title}/link 1`, from: 'Linked from another file', link: file.deck.margin.links[0]?.id, value: '$48.2m' }])
-    expect(part(file.deck, { what: 'trace', place: 'Slide 2' }).sources).toEqual([{ place: 'Slide 2/Table 2', from: 'A source, https://example.com/report, "120"' }])
+    expect(part(file.deck, { what: 'trace', place: 'Slide 1' }).sources).toEqual([{ place: `${title}/link 1`, from: 'Linked from another file', kind: 'linked', link: file.deck.margin.links[0]?.id, value: '$48.2m' }])
+    expect(part(file.deck, { what: 'trace', place: 'Slide 2' }).sources).toEqual([{ place: 'Slide 2/Table 2', from: 'A source, https://example.com/report, "120"', kind: 'cited', value: expect.any(String) as unknown }])
   })
   it('L02 gives other files the value of a cell or a text of a slide, as a number only when it is one', () => {
     const { deck } = new TryDeck(start)

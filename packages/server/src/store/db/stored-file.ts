@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 
 export interface FileStore {
   readonly put: (organisation: string, name: string, bytes: Uint8Array) => Promise<string>
+  readonly putAt: (organisation: string, path: string, bytes: Uint8Array) => Promise<void>
   readonly get: (organisation: string, path: string) => Promise<Uint8Array>
   readonly writtenBefore: (organisation: string, moment: Date) => AsyncIterable<string>
   readonly remove: (organisation: string, path: string) => Promise<void>
@@ -17,14 +18,19 @@ export function filesOnDisk(root: string): FileStore {
     if (!part.test(organisation) || !at.startsWith(home + sep)) throw new Error('This file belongs to another organisation')
     return at
   }
+  const putAt = async (organisation: string, path: string, bytes: Uint8Array): Promise<void> => {
+    const at = within(organisation, path), half = `${at}.part`
+    await mkdir(dirname(at), { recursive: true })
+    await writeFile(half, bytes, { flush: true })
+    await rename(half, at)
+  }
   return {
     put: async (organisation, name, bytes) => {
-      const path = join(organisation, name, randomUUID()), at = within(organisation, path), half = `${at}.part`
-      await mkdir(dirname(at), { recursive: true })
-      await writeFile(half, bytes, { flush: true })
-      await rename(half, at)
+      const path = join(organisation, name, randomUUID())
+      await putAt(organisation, path, bytes)
       return path
     },
+    putAt,
     get: async (organisation, path) => new Uint8Array(await readFile(within(organisation, path))),
     writtenBefore: async function* (organisation, moment) {
       const home = dirname(within(organisation, join(organisation, 'any')))

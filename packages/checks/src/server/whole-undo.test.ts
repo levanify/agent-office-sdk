@@ -59,6 +59,19 @@ describe('an undo is one whole', () => {
     good(await undoes(mia, [two]))
     expect(await namesIn(boss, from)).toEqual(['Third file'])
   })
+  it('K33 moves nothing back when one of the files was restricted, and brings a hidden file back with its folder', async () => {
+    const { boss } = acme, noa = await joins(office, acme, 'noa', 'editor'), from = await folderIn(boss, 'Before'), to = await folderIn(boss, 'After')
+    const open = await noa.note('Everybody', [1], from), secret = await boss.note('Only some', [2], from), moved = await noa.edit(acme.shared, [{ edit: 'moveItems', ids: [open, secret], in: to }])
+    good(await boss.approve(await boss.send('share', { id: secret, change: { kind: 'restrict', on: true }, changeId: boss.changeId() })))
+    expect(await namesIn(noa, to)).toEqual(['Everybody'])
+    const unknown = await undoes(noa, ['h_missing'])
+    for (const of of [idIn(moved, 'change'), idIn(moved, 'request')]) expect(await undoes(noa, [of])).toEqual(unknown)
+    expect([await namesIn(boss, from), await namesIn(boss, to)]).toEqual([[], ['Everybody', 'Only some']])
+    good(await noa.approve(await noa.send('delete', { id: to, changeId: noa.changeId() })))
+    expect(await boss.tryEdit(secret, [{ edit: 'rename', title: 'Other' }])).toMatchObject({ refused: 'deleted' })
+    await noa.do('restore', { id: to, baseRevision: 0 })
+    expect([await namesIn(noa, to), await namesIn(boss, to)]).toEqual([['Everybody'], ['Everybody', 'Only some']])
+  })
   it('E08 takes back 45 changes in 45 files together, and merges a draft over all of them', async () => {
     const { boss } = acme, ids: string[] = [], changes: string[] = []
     for (let n = 0; n < 45; n++) {

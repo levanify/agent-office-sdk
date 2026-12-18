@@ -3,6 +3,7 @@ import { accessChange } from '../store/access-change.ts'
 import { grant } from '../store/grant.ts'
 import { invite } from '../store/invite.ts'
 import { member } from '../store/member.ts'
+import { moveOut } from '../store/move-out.ts'
 import { person } from '../store/person.ts'
 import { session } from '../store/session.ts'
 import { signingKey } from '../store/signing-key.ts'
@@ -14,6 +15,7 @@ import { ending } from '../store/together/ending.ts'
 import { approvalShown } from '../store/together/approval-shown.ts'
 import { sharing } from '../store/together/sharing.ts'
 import { DoorShut, freshId, freshKey, printOf, type Database, type Entered, type Transaction } from '../store/together/transaction.ts'
+import { keyInCode } from './move-code.ts'
 import { myFiles } from './location.ts'
 import { needs, notThere, roleFrom } from './roles.ts'
 import { freshPair, readPublicKey, type GivenKey } from './signing-key.ts'
@@ -23,7 +25,7 @@ type Run<T> = (tx: Transaction, who: Entered) => Promise<T | Refusal>
 class Undone extends Error { readonly refusal: Refusal; constructor(refusal: Refusal) { super(refusal.message); this.refusal = refusal } }
 const onlyWeb = (who: Entered): Refusal | undefined => (who.kind === 'web' ? undefined : refuse('not_allowed', 'Only a person can do this, on our own page'))
 const onlyAdministrator = (who: Entered): Refusal | undefined => onlyWeb(who) ?? (who.administrator ? undefined : refuse('not_allowed', 'Only an administrator can do this'))
-const mostSigningKeys = 20, daysLocked = 30
+const mostSigningKeys = 20, daysLocked = 30, daysForOwners = 7
 export const untilGone = (closedAt: Date): Date => new Date(closedAt.getTime() + daysLocked * 86_400_000)
 
 export class Settings {
@@ -52,7 +54,7 @@ export class Settings {
   }
   me(key: string) { return this.#sees(key, () => undefined, async (tx, who) => {
     const [its] = await tx.all(person.some, { ids: [who.person_id] })
-    return { person: { id: who.person_id, name: who.person, email: its?.email ?? '', colour: who.colour }, organisation: { id: who.organisation_id, name: who.organisation }, administrator: who.administrator, generation: who.generation, myFiles: await myFiles(tx, who), planEndsAt: who.plan_ends_at }
+    return { person: { id: who.person_id, name: who.person, email: its?.email ?? '', colour: who.colour }, organisation: { id: who.organisation_id, name: who.organisation }, administrator: who.administrator, generation: who.generation, myFiles: await myFiles(tx, who), planEndsAt: who.plan_ends_at, movesFrom: (await tx.one(moveOut.one, {}))?.goes_from }
   }) }
   deleteOrganisation(key: string, name: string, at: Date): Promise<{ readonly until: Date } | Refusal> {
     return this.#as(key, onlyAdministrator, async (tx, who) => {
@@ -61,6 +63,20 @@ export class Settings {
       return { until: untilGone(at) }
     })
   }
+  move(key: string): Promise<{ readonly organisation: string; readonly restricted: boolean; readonly from: Date | undefined } | Refusal> {
+    return this.#sees(key, onlyAdministrator, async (tx, who) => ({ organisation: who.organisation, restricted: (await tx.one(artifact.anyRestricted, {}))?.any === true, from: (await tx.one(moveOut.one, {}))?.goes_from }))
+  }
+  askToMove(key: string, code: string, at: Date): Promise<{ readonly from: Date } | Refusal> {
+    return this.#as(key, onlyAdministrator, async (tx) => {
+      const its = keyInCode(code)
+      if (isRefusal(its)) return its
+      if (await tx.one(moveOut.one, {}) !== undefined) return refuse('invalid', 'A move has been asked for already. Take that back first')
+      const from = (await tx.one(artifact.anyRestricted, {}))?.any === true ? new Date(at.getTime() + daysForOwners * 86_400_000) : at
+      await tx.tell(moveOut.ask, { code, from })
+      return { from }
+    })
+  }
+  cancelMove(key: string): Promise<true | Refusal> { return this.#as(key, onlyAdministrator, async (tx) => (await tx.tell(moveOut.cancel, {}) === 1 ? true : refuse('not_found', 'No move has been asked for'))) }
   addWorkspace(key: string, name: string, zone: string): Promise<{ readonly id: string } | Refusal> {
     return this.#as(key, onlyWeb, async (tx, who) => {
       if (name.trim() === '' || name.length > 100 || name.includes('/')) return refuse('invalid', 'A workspace name has 1 to 100 characters, and no slash')

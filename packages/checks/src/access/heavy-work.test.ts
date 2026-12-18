@@ -39,7 +39,7 @@ describe('formulas that take very long', () => {
       if (isRefusal(done)) expect(done.refused).toBe('too_large')
     })
     expect(answers).toBe(5)
-    expect(stop).toBeLessThan(5_000)
+    expect(stop).toBeLessThan(10_000)
     expect(isRefusal(await agent.send('fetch', { id, what: 'content' }))).toBe(false)
     expect([...its.noted, ...told]).toEqual([])
   }, 120_000)

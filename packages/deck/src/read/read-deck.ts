@@ -1,14 +1,15 @@
 import { isRefusal, placeFrom, type Place, type Refusal, type Role } from '@office/core'
+import type { SourceKind, TraceStep } from '@office/draw'
 import { hidesNothing, shownDeck } from '../file/shown-deck.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { contentOf, seesNotes, type Content } from './content.ts'
 import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry } from './outline.ts'
 import { found, partOf, placeOf } from './places.ts'
-import { traceOf, type TraceStep } from './trace.ts'
+import { traceOf } from './trace.ts'
 import { anchorOf } from '../model/address.ts'
 
-export interface ReadAsk { readonly what: 'outline' | 'content' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role }
+export interface ReadAsk { readonly what: 'outline' | 'content' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
 export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
 export interface DeckPart extends Partial<Content> {
   readonly outline?: readonly OutlineEntry[]
@@ -48,7 +49,7 @@ export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
       return { comments: items, marks: new Map(), ...next }
     }
     case 'trace': {
-      const all = traceOf(deck, ask.place)
+      const all = traceOf(deck, ask.place, ask.only)
       if (isRefusal(all)) return all
       const { items, next } = cut(all, ask)
       return { sources: items, marks: marksOf(deck, items.map((s) => placeOf(deck, s.place))), ...next }

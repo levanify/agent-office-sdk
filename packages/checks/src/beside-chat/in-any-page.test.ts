@@ -10,7 +10,7 @@ const hostile = `
   * { box-sizing: content-box; text-indent: 12px; } button, input, select, textarea { padding: 20px; border: 5px solid lime; border-radius: 20px; background: red; color: yellow; font: 30px serif; text-transform: uppercase; box-shadow: 0 0 9px red; min-height: 60px; }
   h1, h2, h3, p, ul, li, form, label { margin: 40px; padding: 30px; list-style: square; } svg, canvas, img { border: 3px solid red; opacity: .4; } a { color: red; } header, nav, main, section, aside { display: block; padding: 50px; background: purple; } button:hover { background: orange; }`
 const looks = ['display', 'width', 'height', 'color', 'background-color', 'font', 'letter-spacing', 'word-spacing', 'text-transform', 'text-align', 'text-indent', 'padding', 'margin', 'border', 'border-radius', 'box-shadow', 'opacity', 'list-style'] as const
-const looksOf = (page: Page): Promise<readonly string[]> => page.locator('.ao-office *').evaluateAll((all, names) => all.filter((one) => one.closest('svg') === null || one.tagName === 'svg').map((one) => { const its = getComputedStyle(one); return `${one.tagName} ${one.getAttribute('class') ?? ''} ${names.map((name) => its.getPropertyValue(name)).join(' | ')}` }), looks)
+const looksOf = (page: Page): Promise<readonly string[]> => page.locator('.ao-office *:not(.ao-unseen *)').evaluateAll((all, names) => all.filter((one) => one.closest('svg') === null || one.tagName === 'svg').map((one) => { const its = getComputedStyle(one); return `${one.tagName} ${one.getAttribute('class') ?? ''} ${names.map((name) => its.getPropertyValue(name)).join(' | ')}` }), looks)
 
 describe('the workspace in a page of somebody else', () => {
   let site: Site, address: string, nia: Caller, sheet: string
