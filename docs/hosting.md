@@ -16,13 +16,13 @@ Draft for review, 18 December 2026. Nothing has been set up online, and no accou
 
 The service is one container. It needs three things around it, and all three are common standards:
 
-| It needs | On this Mac, from today | Hosted by us | Run by a customer |
+| It needs | On this Mac, as built | Hosted by us | Run by a customer |
 | --- | --- | --- | --- |
-| Postgres | Supabase's local version, in Docker | Supabase, in Singapore | Any Postgres with the `pgvector` extension |
-| File storage with the S3 interface | The same local version | [Supabase Storage](https://supabase.com/docs/guides/storage/s3/compatibility), in Singapore | Their own, such as Amazon S3 |
-| Someone who signs people in | The same. Sign-in emails are caught locally, and nothing is sent | Supabase: Google, Microsoft, email, company sign-on | Their own sign-in |
+| Postgres | Postgres 16, in Docker | Supabase, in Singapore | Any Postgres with the `pgvector` extension |
+| File storage | A folder. The S3 interface is not built yet | [Supabase Storage](https://supabase.com/docs/guides/storage/s3/compatibility), in Singapore | Their own, such as Amazon S3 |
+| Someone who signs people in | The server itself, with email address and password | Supabase: Google, Microsoft, email, company sign-on | Their own sign-in |
 | Something to run the container | Docker | Cloudflare Containers | Docker, Kubernetes or any container service |
-| An AI model | The OpenAI key in `.env` | Our key, with a limit for each organisation | Their own key and provider |
+| An AI model | None. Agents connect from outside, and search works by words. The key in `.env` is not used yet | Our key, with a limit for each organisation | Their own key and provider |
 
 **The code never mentions Cloudflare or Supabase by name** outside two small files: one for sign-in, one for deployment. A lint rule keeps it that way. It is what makes the third column possible, and it means that we can leave either company.
 
