@@ -32,7 +32,7 @@ export interface PagesInSteps extends DocumentPages {
   readonly isCurrent: (index: number) => boolean
   readonly go: (enough?: () => boolean) => boolean
 }
-const newMemory = (fonts: FontBook): LayoutMemory => ({ cache: new ParagraphCache(fonts), paragraphs: new WeakMap(), looks: new WeakMap(), drawn: new Kept(), blocks: new WeakMap(), fills: new WeakMap(), edges: new WeakMap(), blocksIn: new WeakMap(), rules: new WeakMap() })
+const newMemory = (fonts: FontBook): LayoutMemory => ({ cache: new ParagraphCache(fonts), paragraphs: new WeakMap(), looks: new WeakMap(), drawn: new Kept(), blocks: new WeakMap(), fills: new WeakMap(), edges: new WeakMap(), blocksIn: new WeakMap(), rules: new WeakMap(), tables: new WeakMap(), splits: new WeakMap() })
 const mostPasses = 4
 
 class Steps implements PagesInSteps {

@@ -1,5 +1,7 @@
 import { canDraw, drawChart, oldPictureLook, openChart, type Frame, type Instruction } from '@office/draw'
 import { child, elementsOf, everyElement, textOf, type Element } from '@office/ooxml'
+import { turnedBy } from '../model/drawing-place.ts'
+import { standing } from '../model/picture-drawing.ts'
 import { emuPerPoint, firstElement, lengthOf, wholeOf } from '../model/tree.ts'
 import { fontsOf, type LayoutWork } from './layout-work.ts'
 import { limitsOfFloat } from './float-place.ts'
@@ -7,7 +9,8 @@ import { emptyFrame, pictureIn, themeOf } from './picture.ts'
 import { drawShape } from './shape.ts'
 import type { DrawingName, Floating } from './strips.ts'
 
-export interface InlineObject { readonly width: number; readonly height: number; readonly draw: (x: number, y: number) => readonly Instruction[]; readonly notExact: readonly string[]; readonly text?: string; readonly name?: DrawingName | undefined }
+export interface InlineObject { readonly width: number; readonly height: number; readonly draw: (x: number, y: number) => readonly Instruction[]; readonly notExact: readonly string[]; readonly text?: string; readonly name?: DrawingName | undefined; readonly spill?: Spill }
+export interface Spill { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
 const frameAt = (inside: (frame: Frame) => readonly Instruction[], width: number, height: number) => (x: number, y: number): readonly Instruction[] => inside({ x, y, width, height })
 const nothing: Readonly<InlineObject> = { width: 0, height: 0, draw: () => [], notExact: [] }
 
@@ -20,7 +23,12 @@ export function inlineObject(node: Element, work: LayoutWork): InlineObject {
     return { ...nothing, text: text === '' ? ' ' : text, notExact: ['An equation is drawn as a line of plain text'] }
   }
   const drawing = drawingOf(node)
-  return drawing === undefined ? oldDrawing(node, work) : { ...drawn(elementsOf(drawing)[0], work), name: nameOf(drawing) }
+  return drawing === undefined ? oldDrawing(node, work) : spilling(drawing, { ...drawn(elementsOf(drawing)[0], work), name: nameOf(drawing) })
+}
+function spilling(drawing: Element, object: InlineObject): InlineObject {
+  const e = child(elementsOf(drawing)[0], 'wp:effectExtent'), side = (name: string): number => Math.max(0, (wholeOf(e?.attributes[name]) ?? 0) / emuPerPoint), { width, height } = object, [wide, tall] = standing(width, height, turnedBy(drawing, {}).rotation), across = (wide - width) / 2, down = (tall - height) / 2
+  const spill: Spill = { left: side('l') + across, top: side('t') + down, right: side('r') + across, bottom: side('b') + down }, { left, top, right, bottom } = spill
+  return left === 0 && top === 0 && right === 0 && bottom === 0 ? object : { ...object, spill, width: width + left + right, height: height + top + bottom, draw: (x, y) => object.draw(x + left, y + top) }
 }
 function nameOf(drawing: Element): DrawingName | undefined { const number = firstElement(drawing, 'wp:docPr')?.attributes['id']; return number === undefined ? undefined : { number, chart: firstElement(drawing, 'c:chart') !== undefined } }
 export function drawn(frame: Element | undefined, work: LayoutWork): InlineObject {

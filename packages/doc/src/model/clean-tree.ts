@@ -42,6 +42,11 @@ export function cleanTree(doc: DocReader, root: Element, known: ReadonlySet<stri
   return next === undefined || typeof next === 'string' ? root : next
 }
 export function nothingToHide(doc: DocReader, e: Element, known: ReadonlySet<string>): boolean {
+  if (e.name !== 'w:tbl') return isOpen(doc, e, known)
+  const ids = [...known].join(), rows = elementsOf(e).filter((c) => c.name === 'w:tr')
+  return isOpen(doc, withChildren(e, e.children.filter((c) => typeof c === 'string' || c.name !== 'w:tr')), known) && rows.every((row) => doc.rowIsOpen(row, ids, () => isOpen(doc, row, known)))
+}
+function isOpen(doc: DocReader, e: Element, known: ReadonlySet<string>): boolean {
   const [accepted] = settled(e, acceptAll)
   return accepted === e && !leftOut.has(e.name) && cleanTree(doc, e, known, 'screen') === e
 }

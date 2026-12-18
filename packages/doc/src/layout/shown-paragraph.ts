@@ -22,6 +22,7 @@ export interface ShownParagraph {
   readonly objects: readonly { readonly at: number; readonly object: InlineObject }[]
   readonly floats: readonly Floating[]
   readonly notExact: readonly string[]
+  readonly unseen: boolean
 }
 const leaders: ReadonlyMap<string, string> = new Map([['dot', '.'], ['hyphen', '-'], ['underscore', '_'], ['heavy', '_'], ['middleDot', '·']])
 const alignments = { left: 'left', center: 'center', right: 'right', both: 'justify', distribute: 'distributed' } as const
@@ -98,7 +99,7 @@ function build(p: Element, label: ListLabel | undefined, work: LayoutWork): Show
   const last = breaks.at(-1)
   if (last !== undefined && last.at === at - 1 && (work.rules.version >= 15 || runs.length === 1)) { runs.pop(); at-- }
   if (format.framed) notExact.add('A paragraph in a frame is drawn in the text')
-  return { paragraph: paragraphFor(format, runs, mark, first, work), format, style: formatting.styleOf(p), segments, notes, breaks, objects, floats, notExact: [...notExact] }
+  return { paragraph: paragraphFor(format, runs, mark, first, work), format, style: formatting.styleOf(p), segments, notes, breaks, objects, floats, notExact: [...notExact], unseen: mark.hidden && runs.length === 0 && floats.length === 0 }
 }
 function storedFrom(pieces: readonly Piece[], from: number): string {
   let text = ''

@@ -1,7 +1,8 @@
 import type { Element } from '@office/ooxml'
 import type { LayoutWork } from './layout-work.ts'
 import { asTyped, blockStrips, freshStart } from './stack.ts'
-import type { Strip } from './strips.ts'
+import type { RowStrip, Strip } from './strips.ts'
+import { splitRow } from './table-strips.ts'
 
 export class StripSource {
   readonly #blocks: readonly Element[]
@@ -15,6 +16,13 @@ export class StripSource {
   get(index: number): Strip | undefined {
     while (this.#made.length <= index && this.#at <= this.#blocks.length) this.#more()
     return this.#made[index]
+  }
+  split(strip: RowStrip, room: number): readonly [RowStrip, RowStrip] | undefined {
+    const { splits } = this.#work.memory, known = splits.get(strip)
+    if (known?.room === room) return known.halves
+    const halves = splitRow(strip, room)
+    splits.set(strip, { room, halves })
+    return halves
   }
   #block(at: number): Element | undefined { const e = this.#blocks[at]; return e === undefined ? undefined : asTyped(e, this.#work) }
   #more(): void {

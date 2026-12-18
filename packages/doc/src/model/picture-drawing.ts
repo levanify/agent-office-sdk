@@ -5,9 +5,10 @@ import { emuPerPoint } from './tree.ts'
 
 export interface PictureLook { readonly relation: string; readonly number: string; readonly name: string; readonly description: string; readonly width: number; readonly height: number; readonly turned: number }
 export const emu = (points: number): number => Math.round(points * emuPerPoint)
+export const standing = (width: number, height: number, turned: number): readonly [number, number] => { const aside = ((turned % 180) + 180) % 180; return aside >= 45 && aside < 135 ? [height, width] : [width, height] }
 export const spill = (width: number, height: number, turned: number): Readonly<Record<'l' | 't' | 'r' | 'b', number>> => {
-  const [cosine, sine] = matrixOf(turned, 0, 0), c = Math.abs(cosine), s = Math.abs(sine), across = Math.max(0, (width * c + height * s - width) / 2), down = Math.max(0, (width * s + height * c - height) / 2)
-  return { l: emu(across), t: emu(down), r: emu(across), b: emu(down) }
+  const [cosine, sine] = matrixOf(turned, 0, 0), c = Math.abs(cosine), s = Math.abs(sine), [wide, tall] = standing(width, height, turned), across = emu(Math.max(0, (width * c + height * s - wide) / 2)), down = emu(Math.max(0, (width * s + height * c - tall) / 2))
+  return { l: across, t: down, r: across, b: down }
 }
 export function inlinePicture(look: PictureLook): Element {
   const size = { cx: emu(look.width), cy: emu(look.height) }

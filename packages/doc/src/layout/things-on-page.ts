@@ -23,7 +23,8 @@ export function drawingsIn(page: LaidPage, parts: PageParts): readonly PageDrawn
     const say = ({ name }: { readonly name?: DrawingName | undefined }, frame: Frame, floating: boolean): readonly PageDrawn[] => (name === undefined ? [] : [{ address: `${block}/d${name.number}`, block, number: name.number, frame, floating, chart: name.chart }])
     const inline = strip.text.objects.filter((o) => o.at >= line.from && o.at < line.to).flatMap(({ at, object }) => {
       const seat = caretAt(textLayout(strip, x, y), { paragraph: 0, at })
-      return seat === undefined ? [] : say(object, { x: seat.x, y: y + strip.lead + line.baseline - object.height, width: object.width, height: object.height }, false)
+      const { left, top, right, bottom } = object.spill ?? { left: 0, top: 0, right: 0, bottom: 0 }
+      return seat === undefined ? [] : say(object, { x: seat.x + left, y: y + strip.lead + line.baseline - object.height + top, width: object.width - left - right, height: object.height - top - bottom }, false)
     })
     return [...inline, ...strip.floats.flatMap((f) => say(f, frameOfFloat(page, seated, f), true))]
   })

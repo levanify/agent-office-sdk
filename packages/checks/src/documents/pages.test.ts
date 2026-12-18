@@ -48,6 +48,13 @@ describe('a document in pages', () => {
     const [only = ''] = drawn(table(`<w:tr>${cell('Tall', '<w:vMerge w:val="restart"/>')}${cell('One')}</w:tr><w:tr>${cell('', '<w:vMerge/>')}${cell('Two')}</w:tr>`) + p('After'))
     expect([only.split('Tall').length, only.includes('One'), only.includes('Two')]).toEqual([2, true, true])
   })
+  it('W04 gives no height to an empty paragraph whose end is hidden, as between two tables, and keeps the last one', () => {
+    const hidden = '<w:p><w:pPr><w:spacing w:before="200" w:after="200"/><w:rPr><w:vanish/></w:rPr></w:pPr></w:p>', row = (name: string): string => table(`<w:tr>${cell(name)}</w:tr>`)
+    const between = (body: string): number => { const drawnText = flat(documentPages(read(body), fonts).page(0)?.instructions ?? []), y = (name: string): number => drawnText.flatMap((x) => (x.kind === 'glyphs' && x.text.includes(name) ? [x.glyphs[0]?.y ?? 0] : []))[0] ?? 0; return y('Below') - y('Over') }
+    expect(between(`${row('Over')}${hidden}${row('Below')}`)).toBeCloseTo(between(`${row('Over')}${row('Below')}`), 3)
+    expect(between(`${p('Over', line)}${hidden}${p('Below', line)}`)).toBeCloseTo(24, 3)
+    expect(drawn(`${p('Over', line)}${hidden}`)).toHaveLength(1)
+  })
   it('W05 numbers the pages, and gives the first page its own footer', () => {
     const file = edited({ edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: 'First' }, { paragraph: 'Second' }, { paragraph: 'Third' }] }, { edit: 'insertBreak', where: { before: 'paragraph 2' }, kind: 'page' }, { edit: 'setHeaderFooter', kind: 'footer', content: [{ paragraph: [{ text: 'Page ' }, { field: 'page' }, { text: ' of ' }, { field: 'pages' }] }] }, { edit: 'setHeaderFooter', kind: 'footer', pages: 'first', content: [{ paragraph: 'Cover' }] })
     const all = lines(documentPages(file.reader, fonts)).map((t) => t.replace(/\s+/g, ' '))

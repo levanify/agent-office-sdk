@@ -20,6 +20,15 @@ export function idsIn(e: Element): readonly BlockId[] {
   walk(e)
   return found
 }
+interface IdChanges { readonly gone: readonly BlockId[]; readonly made: readonly BlockId[] }
+const noChanges: Readonly<IdChanges> = { gone: [], made: [] }
+function idChanges(was: Element, now: Element): IdChanges {
+  if (was === now) return noChanges
+  const a = idOf(was), b = idOf(now), old = elementsOf(was), next = elementsOf(now)
+  if (was.name !== now.name || !through.has(was.name) || old.length !== next.length) return { gone: idsIn(was), made: idsIn(now) }
+  const inside = old.flatMap((c, i) => { const other = next[i]; return other === undefined || other === c ? [] : [idChanges(c, other)] })
+  return { gone: [...(a === undefined || a === b ? [] : [a]), ...inside.flatMap((c) => c.gone)], made: [...(b === undefined || a === b ? [] : [b]), ...inside.flatMap((c) => c.made)] }
+}
 export function reseated(e: Element, next: () => BlockId): Element {
   const own = idOf(e) === undefined ? e : withId(e, next())
   return through.has(e.name) ? withChildren(own, own.children.map((c) => (typeof c === 'string' ? c : reseated(c, next)))) : own
@@ -94,12 +103,20 @@ export class Story {
     this.#put(at, at + 1, 'name' in next ? [next] : next)
   }
   #put(from: number, to: number, next: readonly Node[]): void {
-    const before = this.#children.slice(from, to)
-    for (const c of before) if (typeof c !== 'string') for (const id of [...idsIn(c), ...this.#keyOf(c)]) this.#owner.delete(id)
+    const before = this.#children.slice(from, to), [only] = next, [old] = before
     this.#children = [...this.#children.slice(0, from), ...next, ...this.#children.slice(to)]
+    if (next.length === 1 && before.length === 1 && only !== undefined && old !== undefined && typeof only !== 'string' && typeof old !== 'string') {
+      const [key] = this.#keyOf(only)
+      if (key !== undefined && key === this.#keyOf(old)[0]) {
+        const { gone, made } = idChanges(old, only)
+        for (const id of gone) this.#owner.delete(id)
+        for (const id of [key, ...made]) this.#owner.set(id, key)
+        return
+      }
+    }
+    for (const c of before) if (typeof c !== 'string') for (const id of [...idsIn(c), ...this.#keyOf(c)]) this.#owner.delete(id)
     for (const c of next) if (typeof c !== 'string') this.#own(c)
-    const [only] = next, [old] = before
-    if (next.length !== 1 || before.length !== 1 || only === undefined || old === undefined || typeof only === 'string' || typeof old === 'string' || this.#keyOf(only)[0] !== this.#keyOf(old)[0]) this.#places = undefined
+    this.#places = undefined
   }
   #keyOf(c: Element): readonly BlockId[] { const own = idOf(c) ?? idsIn(c)[0]; return own === undefined ? [] : [own] }
   #own(c: Element): void { const [key] = this.#keyOf(c); if (key !== undefined) for (const id of idsIn(c)) this.#owner.set(id, key) }

@@ -3,7 +3,7 @@ import { Margin, type HasMargin, type Link, type LinkId, type Media, type Source
 import { canonicalXml, elementsOf, everyElement, readXml, textOfBytes, type Element, type Relation } from '@office/ooxml'
 import { addressOf, anchorFor, readFootnotes } from './address.ts'
 import { base64 } from './base64.ts'
-import { blocksOf, paragraphsIn, sectionsOf, type Block, type Section } from './flow.ts'
+import { blocksOf, cellsOf, paragraphsIn, rowsOf, sectionsOf, type Block, type Section } from './flow.ts'
 import { Formatting } from './formatting.ts'
 import { PartPath, SlotKey, type BlockId } from './ids.ts'
 import { readInline, type Inline } from './inline.ts'
@@ -41,6 +41,7 @@ export interface DocReader extends HasMargin {
   readonly label: (id: BlockId) => ListLabel | undefined
   readonly labels: ReadonlyMap<BlockId, ListLabel>
   readonly resources: number
+  readonly rowIsOpen: (row: Element, known: string, look: () => boolean) => boolean
   readonly part: (path: string) => Part | undefined
   readonly tree: (path: string) => Element | undefined
   readonly related: (kind: keyof typeof relationTypes) => string | undefined
@@ -49,6 +50,7 @@ export interface DocReader extends HasMargin {
   readonly media: (path: string) => Media | undefined
   readonly chart: (path: string) => Element | undefined
 }
+interface OpenRow { readonly formatting: Formatting; readonly known: string }
 export interface Holds { readonly fields: boolean; readonly bookmarks: boolean; readonly notes: boolean; readonly objects: boolean }
 export interface DocStart {
   readonly title: string
@@ -79,8 +81,9 @@ export class Doc implements DocReader, WritesMargin {
   readonly #charts = new WeakMap<Part, Element>()
   #recording: Step[] | undefined
   #numbers: Numbers | undefined
-  #formatting: { readonly from: readonly (Element | undefined)[]; readonly value: Formatting } | undefined
+  #formatting: { readonly version: number; readonly from: readonly (Element | undefined)[]; readonly value: Formatting } | undefined
   readonly #inside = new WeakMap<Element, readonly Element[]>()
+  readonly #openRows = new WeakMap<Element, OpenRow>()
   #resources = 0
   #blocks: { readonly version: number; readonly value: readonly Block[] } | undefined
   #paragraphs: { readonly version: number; readonly value: readonly Element[] } | undefined
@@ -105,8 +108,10 @@ export class Doc implements DocReader, WritesMargin {
   get stories(): readonly Story[] { return [...this.#stories.values()].sort((a, b) => (a.path === b.path ? 0 : a.path === this.main || (b.path !== this.main && a.path < b.path) ? -1 : 1)) }
   get body(): Story { return this.#must(this.#stories.get(this.main)) }
   get formatting(): Formatting {
+    if (this.#formatting?.version === this.#version) return this.#formatting.value
     const from = [this.#relatedTree('styles'), this.#relatedTree('numbering'), this.#relatedTree('theme')]
-    if (this.#formatting === undefined || from.some((e, i) => e !== this.#formatting?.from[i])) this.#formatting = { from, value: new Formatting(from[0], from[1], from[2]) }
+    if (this.#formatting === undefined || from.some((e, i) => e !== this.#formatting?.from[i])) this.#formatting = { version: this.#version, from, value: new Formatting(from[0], from[1], from[2]) }
+    else this.#formatting = { ...this.#formatting, version: this.#version }
     return this.#formatting.value
   }
   get blocks(): readonly Block[] {
@@ -149,15 +154,23 @@ export class Doc implements DocReader, WritesMargin {
     const known = this.#holds.get(block)
     if (known !== undefined) return known
     let { fields, bookmarks, notes, objects: drawn } = nothing
-    for (const e of everyElement(block)) if (e.name === 'w:fldChar' || e.name === 'w:fldSimple') fields = true; else if (e.name === 'w:bookmarkStart') bookmarks = true; else if (e.name.endsWith('noteReference')) notes = true; else if (objects.has(e.name)) drawn = true
+    if (block.name === 'w:tbl') for (const part of elementsOf(block)) { const own = this.holds(part); fields ||= own.fields; bookmarks ||= own.bookmarks; notes ||= own.notes; drawn ||= own.objects }
+    else for (const e of everyElement(block)) if (e.name === 'w:fldChar' || e.name === 'w:fldSimple') fields = true; else if (e.name === 'w:bookmarkStart') bookmarks = true; else if (e.name.endsWith('noteReference')) notes = true; else if (objects.has(e.name)) drawn = true
     const made = fields || bookmarks || notes || drawn ? { fields, bookmarks, notes, objects: drawn } : nothing
     this.#holds.set(block, made)
     return made
   }
+  readonly rowIsOpen = (row: Element, known: string, look: () => boolean): boolean => {
+    const { formatting } = this, seen = this.#openRows.get(row)
+    if (seen?.formatting === formatting && seen.known === known) return true
+    const open = look()
+    if (open) this.#openRows.set(row, { formatting, known })
+    return open
+  }
   readonly paragraphsOf = (block: Element): readonly Element[] => {
     const known = this.#inside.get(block)
     if (known !== undefined) return known
-    const made = block.name === 'w:p' ? [block] : [...paragraphsIn([block])]
+    const made = block.name === 'w:p' ? [block] : block.name === 'w:tbl' ? rowsOf(block).flatMap(this.paragraphsOf) : block.name === 'w:tr' ? cellsOf(block).flatMap((c) => [...paragraphsIn(elementsOf(c))]) : [...paragraphsIn([block])]
     this.#inside.set(block, made)
     return made
   }

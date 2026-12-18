@@ -1,11 +1,13 @@
+import { readFile } from 'node:fs/promises'
 import { OpenArtifact, type RawEdit } from '@office/core'
-import { doc, readDocument, saveSnapshot, writeDocument, type Doc, type DocReader } from '@office/doc'
+import { doc, documentPages, readDocument, saveSnapshot, writeDocument, type Doc, type DocReader } from '@office/doc'
+import { loadFonts } from '@office/draw'
 import { OfficePackage, textOfBytes } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
 import { contextFrom, did, sampleDocument, settling } from './sample-document.ts'
 import { documentWith } from './tracked-document.ts'
 
-const a = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"', wps = 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape', wp = 'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"'
+const fontFolder = new URL('../../../draw/fonts/', import.meta.url), a = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"', wps = 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape', wp = 'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"'
 const floating = (across: string, extra = ''): string => `<w:p><w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="wps" xmlns:wps="${wps}"><w:drawing><wp:anchor ${wp} distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="1" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/>${across}<wp:positionV relativeFrom="paragraph"><wp:posOffset>127000</wp:posOffset></wp:positionV><wp:extent cx="1270000" cy="635000"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="9" name="Box"/><wp:cNvGraphicFramePr>${extra}</wp:cNvGraphicFramePr><a:graphic ${a}><a:graphicData uri="${wps}"><wps:wsp><wps:cNvSpPr/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1270000" cy="635000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></wps:spPr><wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice><mc:Fallback><w:pict/></mc:Fallback></mc:AlternateContent></w:r></w:p>`
 const offset = '<wp:positionH relativeFrom="column"><wp:posOffset>254000</wp:posOffset></wp:positionH>', aligned = '<wp:positionH relativeFrom="margin"><wp:align>center</wp:align></wp:positionH>'
 const open = (start: Uint8Array): OpenArtifact<DocReader, Doc> => new OpenArtifact<DocReader, Doc>(doc, start), made = (body: string): OpenArtifact<DocReader, Doc> => open(saveSnapshot(readDocument(documentWith(body), 'x').doc))
@@ -19,10 +21,15 @@ describe('the place and the size of pictures and shapes', () => {
     did(file, [{ edit: 'setPosition', shapes: ['picture 1'], description: 'Two & three' }], contextFrom('r'))
     expect([...xml(file).matchAll(/descr="([^"]*)"/g)].map(([, text]) => text)).toEqual(['Two &amp; three', 'Two &amp; three'])
   })
-  it('W01 turns a picture, and leaves room for its corners', () => {
-    const file = open(sampleDocument())
-    did(file, [{ edit: 'setPosition', shapes: ['picture 1'], width: 100, height: 50, rotation: -270 }], contextFrom('q'))
-    expect([/rot="5400000"/.test(xml(file)), /<wp:effectExtent l="0" t="317500" r="0" b="317500"\/>/.test(xml(file))]).toEqual([true, true])
+  it('W01 turns a picture, and leaves room for it in the text', async () => {
+    const fonts = await loadFonts((path) => readFile(new URL(path, fontFolder))), file = open(sampleDocument())
+    const room = (edit: RawEdit, start: string): number => {
+      did(file, [edit], contextFrom(start))
+      const all = documentPages(file.reader, fonts), page = Array.from({ length: all.count }, (_, i) => i).find((i) => all.drawingsOn(i).length > 0) ?? 0, block = all.drawingsOn(page)[0]?.block
+      return all.linesOn(page).find((l) => l.block === block)?.height ?? 0
+    }
+    const flat = room({ edit: 'setPosition', shapes: ['picture 1'], width: 100, height: 50 }, 'q'), upright = room({ edit: 'setPosition', shapes: ['picture 1'], rotation: -270 }, 'r'), slanted = room({ edit: 'setPosition', shapes: ['picture 1'], rotation: 30 }, 's')
+    expect([Math.round(upright - flat), Math.round(slanted - flat), /rot="1800000"/.test(xml(file))]).toEqual([50, 43, true])
   })
   it('W01 moves a floating shape, by a distance or to a place on the page, and drops the old copy that shows the earlier size', () => {
     const file = made(floating(offset))

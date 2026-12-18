@@ -1,6 +1,5 @@
 import type { PlacedStrip, RowStrip, Strip } from './strips.ts'
 import type { StripSource } from './strip-source.ts'
-import { splitRow } from './table-strips.ts'
 
 export interface Queue { readonly strips: StripSource; readonly at: number; readonly rest: Strip | undefined }
 export interface NoteRoom { readonly heightOf: (notes: readonly string[]) => number }
@@ -32,7 +31,7 @@ export function fillColumn(start: Queue, room: number, notesThere: NoteRoom, top
       if (strip.ends !== undefined) { ({ ends: ended } = strip); return result() }
       continue
     }
-    const split = strip.kind === 'row' && strip.index >= strip.table.headers.length ? splitRow(strip, room - y - gap - taken) : undefined
+    const split = strip.kind === 'row' && strip.index >= strip.table.headers.length ? queue.strips.split(strip, room - y - gap - taken) : undefined
     if (split !== undefined) {
       held.push({ strip: split[0], y: y + gap, at: queue.at, notes: split[0].notes, repeated: false, height: gap + split[0].height })
       y += gap + split[0].height

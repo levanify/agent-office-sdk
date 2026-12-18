@@ -7,7 +7,8 @@ import type { StyleLayers } from '../model/style-sheet.ts'
 import type { ListLabel } from '../model/numbering.ts'
 import type { ShownParagraph } from './shown-paragraph.ts'
 import type { Filled, Queue } from './fill-column.ts'
-import type { BlockStrips, Carry, PlacedStrip, Stack, Strip } from './strips.ts'
+import type { KnownTable } from './kept-rows.ts'
+import type { BlockStrips, Carry, PlacedStrip, RowStrip, Stack, Strip } from './strips.ts'
 import type { Typed } from './typing.ts'
 
 export interface PagePlaced extends PlacedStrip { readonly flow: number }
@@ -22,7 +23,8 @@ export class Kept<K, V> {
   readonly keep = (key: K, value: V): void => { this.#all.set(key, value) }
 }
 export interface LayoutMemory { readonly cache: ParagraphCache; readonly paragraphs: WeakMap<Element, KnownParagraph>; readonly looks: WeakMap<Formatting, ReadonlyMap<string, StyleLayers>>; readonly drawn: Kept<number, DrawnPage>
-  readonly blocks: WeakMap<Element, readonly KnownBlock[]>; readonly fills: WeakMap<Strip, readonly KnownFill[]>; readonly edges: WeakMap<readonly Node[], Kept<string, KnownEdge>>; readonly blocksIn: WeakMap<Filled, ReadonlySet<BlockId>>; readonly rules: WeakMap<Element, LayoutRules> }
+  readonly blocks: WeakMap<Element, readonly KnownBlock[]>; readonly fills: WeakMap<Strip, readonly KnownFill[]>; readonly edges: WeakMap<readonly Node[], Kept<string, KnownEdge>>; readonly blocksIn: WeakMap<Filled, ReadonlySet<BlockId>>; readonly rules: WeakMap<Element, LayoutRules>; readonly tables: WeakMap<Element, KnownTable>; readonly splits: WeakMap<RowStrip, KnownSplit> }
+export interface KnownSplit { readonly room: number; readonly halves: readonly [RowStrip, RowStrip] | undefined }
 export interface KnownBlock {
   readonly previous: Element | undefined
   readonly next: Element | undefined

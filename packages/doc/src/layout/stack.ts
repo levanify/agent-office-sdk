@@ -28,7 +28,7 @@ const tallness = (strips: readonly Strip[]): number => strips.reduce((sum, s) =>
 function madeStrips(e: Element, { previous, next, carry, width }: Around, work: LayoutWork): BlockStrips {
   const { after, floats } = carry
   if (e.name === 'w:tbl') {
-    const rows = tableStrips(e, width, work).map((row, n) => (n === 0 ? { ...row, before: after } : row))
+    const rows = tableStrips(e, width, work).map((row, n) => (n === 0 && after !== 0 ? { ...row, before: after } : row))
     return { strips: rows, carry: { after: 0, floats: movedOn(floats, tallness(rows)) } }
   }
   const formatOf = (x: Element | undefined): ParagraphFormat | undefined => (x?.name === 'w:p' ? work.doc.formatting.paragraph(x, work.inside) : undefined), styleOf = (x: Element | undefined): string | undefined => (x?.name === 'w:p' ? work.doc.formatting.styleOf(x) : undefined)
@@ -49,6 +49,7 @@ function madeStrips(e: Element, { previous, next, carry, width }: Around, work: 
   }
   if (until <= gap + 0.5) { left = 0; right = 0; until = 0 }
   const laid = work.memory.cache.lay(text.paragraph, Math.max(6, width - left - right)), { lines } = laid, count = lines.length
+  if (text.unseen && next !== undefined && !sectionBreakIn(e)) return { strips: [{ kind: 'text', block: idOf(e), text, laid, line: 0, left, height: 0, before: 0, lead: 0, glued: true, dress: undefined, opens: false, closes: false, notes: [], starts: false, ends: undefined, floats: [] }], carry }
   if (floats.barrierTo > gap && floats.barrierFrom < gap + push + laid.height) push = Math.max(push, floats.barrierTo - gap)
   const ends = text.breaks.map((b) => ({ kind: b.kind, line: Math.max(0, lines.findLastIndex((l) => l.from <= b.at)) }))
   const strips = lines.map((line, n): TextStrip => {
