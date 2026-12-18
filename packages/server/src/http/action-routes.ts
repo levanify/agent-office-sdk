@@ -20,7 +20,7 @@ export function actionRoutes(doors: Doors): Hono {
     const raw = await jsonOf(c), spoken = isRefusal(raw) ? raw : await unlessShut(async () => doors.versions.spoken(await doors.whoUses.versionOf(key, c.req.header(versionHeader))))
     if (isRefusal(spoken)) { c.header(versionHeader, contractVersion); return refused(c, spoken) }
     const answer = await perform(doors.desk, { key, connection: c.req.header(connectionHeader) }, name, spoken.request(name, raw))
-    if (!isRefusal(answer) || answer.refused !== 'no_session') await doors.whoUses.called(key, name, 'http', spoken.version).catch(doors.report)
+    if (!isRefusal(answer) || (answer.refused !== 'no_session' && answer.refused !== 'closed')) await doors.whoUses.called(key, name, 'http', spoken.version).catch(doors.report)
     for (const [header, value] of spoken.headers) c.header(header, value)
     const said = spoken.answer(name, answer)
     return isRefusal(said) && isRefusal(answer) ? refused(c, said, statusOf(answer.refused)) : answered(c, said)

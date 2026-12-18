@@ -153,7 +153,7 @@ export class Connection {
     const answer = await this.#rooms.work(here.key, here.artifact, here.branch, 'save', (work) => saveLive(work, { artifact: here.artifact, branch: here.branch, connection: here.id }, message, arrival))
     if (isRefusal(answer)) {
       this.#turns.delete(message.changeId)
-      if (['no_session', 'not_found', 'again'].includes(answer.refused)) { this.#shut(answer); return }
+      if (['no_session', 'closed', 'not_found', 'again'].includes(answer.refused)) { this.#shut(answer); return }
       this.say({ kind: 'refused', turn: message.turn, refused: answer.refused, message: answer.message })
     } else if (answer.before) {
       this.#turns.delete(message.changeId)

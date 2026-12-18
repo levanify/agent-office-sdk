@@ -6,7 +6,7 @@ import { limits } from '../access/limits.data.ts'
 
 type Status = 200 | 201 | 400 | 401 | 403 | 404 | 409 | 410 | 413 | 422 | 429 | 500 | 503
 const statuses: ReadonlyMap<string, Status> = new Map([
-  ['no_session', 401], ['not_allowed', 403], ['not_found', 404], ['invalid', 400], ['unsupported', 422], ['deleted', 410], ['too_many', 429], ['too_large', 413], ['server', 500], ['again', 503],
+  ['no_session', 401], ['closed', 401], ['not_allowed', 403], ['not_found', 404], ['invalid', 400], ['unsupported', 422], ['deleted', 410], ['too_many', 429], ['too_large', 413], ['server', 500], ['again', 503],
   ['changed_since', 409], ['locked', 409], ['request_closed', 409], ['went_back', 409], ['moved', 409],
 ])
 export const statusOf = (refused: string): Status => statuses.get(refused) ?? 400

@@ -7,7 +7,7 @@ import { boxOfReference } from '../calculator/formula-reference.ts'
 import { blockAt, headingsAbove, labelOf, layoutIn, unitsBeside, unitsOver } from '../model/meaning.ts'
 import { placeOfCell } from '../model/place.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import { withoutNoise } from '../values/rounding.ts'
+import { withoutNoise } from '../model/digits.ts'
 import { CellCounts, eachFilled } from './cell-counts.ts'
 import { spotIn } from './places.ts'
 

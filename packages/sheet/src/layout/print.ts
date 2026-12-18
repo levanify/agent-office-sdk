@@ -1,5 +1,5 @@
 import { addAll } from '../model/extremes.ts'
-import { drawText, layoutText, plainParagraph, rectangle, type FontBook, type Instruction, type PageDrawing, type Pages, type Paragraph } from '@office/draw'
+import { drawText, layoutText, mayOpen, plainParagraph, rectangle, type FontBook, type Instruction, type PageDrawing, type Pages, type Paragraph } from '@office/draw'
 import { columnLetters, type Box } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -85,7 +85,7 @@ function drawPage(book: WorkbookReader, { metrics, shown, scale, repeated, width
 }
 function linksOn({ sheet, frameOf }: SheetMetrics, rows: Span, columns: Span): readonly Instruction[] {
   return sheet.parts.links.flatMap((link): readonly Instruction[] => {
-    const box = link.inside ? undefined : boxIn(sheet, link.area)
+    const box = link.inside || !mayOpen(link.to) ? undefined : boxIn(sheet, link.area)
     if (box === undefined) return []
     const shown = { fromRow: Math.max(box.fromRow, rows.from), toRow: Math.min(box.toRow, rows.to), fromColumn: Math.max(box.fromColumn, columns.from), toColumn: Math.min(box.toColumn, columns.to) }
     return shown.fromRow > shown.toRow || shown.fromColumn > shown.toColumn ? [] : [{ kind: 'link', frame: frameOf(shown), to: link.to }]

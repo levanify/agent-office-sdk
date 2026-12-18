@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Lifetime } from '@office/draw/editor'
 import { SmallOffice } from './small-office-cases.ts'
-import { pause, until } from './small-server-cases.ts'
+import { SmallServer, pause, until } from './small-server-cases.ts'
 
 const idle = (): void => undefined
 afterEach(() => { vi.unstubAllGlobals() })
@@ -39,6 +39,24 @@ describe('the workspace behind its screens', () => {
     await until(() => it.connection.leaving.view().length === 1, 'it asks again')
     it.connection.leaveAnyway('a_1')
     expect([it.office.view().tabs, it.connection.leaving.view()]).toEqual([[], []])
+    it.office.rest()
+  })
+  it('R02 keeps a file open that the person decided to keep, also when its answer comes after that', async () => {
+    let wait = 1
+    const it = new SmallOffice(new SmallServer(() => wait))
+    it.office.wake()
+    const view = await it.opened('a_1')
+    wait = 150
+    it.type('a_1', 'a', 7)
+    it.office.close('a_1')
+    it.office.close('a_1')
+    expect(it.connection.leaving.view()[0]?.why).toContain('still being saved')
+    it.connection.stay('a_1')
+    await until(() => view().waiting === 0, 'it is saved')
+    await pause(20)
+    expect(it.office.view().tabs).toEqual(['a_1'])
+    it.office.close('a_1')
+    expect(it.office.view().tabs).toEqual([])
     it.office.rest()
   })
   it('R02 finishes the work after the workspace has left the page, and R06 then leaves nothing behind', async () => {

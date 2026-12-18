@@ -14,9 +14,9 @@ const local = 'local'
 const firstOf = <T>(row: T | undefined): T => { if (row === undefined) throw new Error('The database gave nothing back'); return row }
 async function orRefuse<T>(go: () => Promise<T>, reasons: Readonly<Record<string, string>>): Promise<T | Refusal> {
   try { return await go() } catch (error) {
-    const message = error instanceof DoorShut ? reasons[error.reason] : undefined
+    const message = error instanceof DoorShut ? reasons[error.reason] : undefined, shut = whyShut(error, new Date())
+    if (shut?.refused === 'closed') return shut
     if (message !== undefined) return refuse('not_allowed', message)
-    const shut = whyShut(error, new Date())
     if (shut === undefined) throw error
     return shut
   }

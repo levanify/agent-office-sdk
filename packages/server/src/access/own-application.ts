@@ -33,7 +33,7 @@ export class OwnApplications {
       if (made === undefined) throw new Error('The database gave nothing back')
       return { key: made.key, endsAt: made.ends_at }
     } catch (error) {
-      const no = (error instanceof DoorShut ? whyNot(error.reason) : undefined) ?? whyShut(error, this.#now())
+      const shut = whyShut(error, this.#now()), no = shut?.refused === 'closed' ? shut : (error instanceof DoorShut ? whyNot(error.reason) : undefined) ?? shut
       if (no === undefined) throw error
       return no
     }

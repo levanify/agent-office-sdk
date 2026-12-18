@@ -78,6 +78,7 @@ export class SpacePlanner {
     const line = this.#line(style), tight = line * 0.95, text = (v: number): string => shown(v / (axis.unit?.size ?? 1), format, this.#spec.from1904)
     if (!horizontal) return () => Math.max(1, length / tight)
     if ((style.turned ?? 0) !== 0) return () => Math.max(1, length / (line * 1.5))
+    if (axis.hidden || axis.labels === 'none') return () => Math.max(1, length / (style.size * 3.6))
     return ({ least, most, every }) => Math.max(1, length / Math.max(style.size * 3.6, ...[least, least + every, most - every, most].map((v) => this.#words.write(text(v), style).width + style.size)))
   }
   #stands(axis: Axis, other: Scale): number {

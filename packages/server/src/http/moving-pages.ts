@@ -1,13 +1,14 @@
 import { isRefusal, type Refusal } from '@office/core'
 import { Hono, type Context } from 'hono'
+import { inWords } from '../store/day-in-words.ts'
 import { formOf } from './answers.ts'
 import { cookieKey } from './caller.ts'
 import type { Doors } from './doors.ts'
-import { html, inWords, page } from './pages.ts'
+import { html, page } from './pages.ts'
 
 const at = '/organisation/move'
 const aboutFiles = 'Files that only some people can open come along too, each locked for itself. But whoever runs the new server can reach everything that is on it. A file that should not go has to be in the bin before then: such a file stays behind and is deleted here with the rest'
-export const movesText = (name: string, from: Date): string => `${name} moves to another server, from ${inWords(from)} on. ${aboutFiles}`
+export const movesText = (name: string, administrator: boolean, { from, by }: { readonly from: Date; readonly by: string }): string => `${by} has asked to move ${name} to another server, from ${inWords(from)} on. ${aboutFiles}. ${administrator ? 'You can take this back in the settings' : 'An administrator can take this back in the settings'}`
 
 export function movingPages(doors: Doors): Hono {
   const app = new Hono(), { settings } = doors

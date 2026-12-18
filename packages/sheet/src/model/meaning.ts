@@ -1,4 +1,4 @@
-import { largest } from './extremes.ts'
+import { addAll, largest } from './extremes.ts'
 import { shownValue, type Cell, type Result } from './cell.ts'
 import type { ColumnKey, RowKey } from './ids.ts'
 import type { SheetReader, WorkbookReader } from './workbook.ts'
@@ -137,7 +137,7 @@ export function unitsOver(layout: SheetLayout, { fromRow, toRow }: Rows): readon
     if (at > last) break
     if (table.length === 0 || (layout.kinds.get(at) ?? 'blank') === 'blank') continue
     const cover = coveredBy(layout, at), from = Math.max(fromRow, cover.from), to = Math.min(toRow, cover.to)
-    if (from <= to && at <= lastFor(to)) found.push(...table)
+    if (from <= to && at <= lastFor(to)) addAll(found, table)
   }
   return found
 }

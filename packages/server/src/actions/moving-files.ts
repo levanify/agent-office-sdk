@@ -14,7 +14,7 @@ import { openerFor, unlessShut } from './perform.ts'
 export interface SnapshotSent { readonly bytes: Uint8Array; readonly revision: number; readonly title: string; readonly role: Role; readonly generation: string }
 export interface FileSent { readonly bytes: Uint8Array; readonly name: string; readonly type: string }
 const ended = (): Refusal => refuse('not_found', 'This address was used already, or it has ended. Ask for a new one')
-const orEnded = <T>(answer: T | Refusal): T | Refusal => (isRefusal(answer) && answer.refused === 'no_session' ? ended() : answer)
+const orEnded = <T>(answer: T | Refusal): T | Refusal => (isRefusal(answer) && (answer.refused === 'no_session' || answer.refused === 'closed') ? ended() : answer)
 
 export function snapshotOf(desk: Desk, key: string, id: string): Promise<SnapshotSent | Refusal> {
   return unlessShut(() => desk.keeper.work(openerFor(desk, key), [], async (work): Promise<SnapshotSent | Refusal> => {

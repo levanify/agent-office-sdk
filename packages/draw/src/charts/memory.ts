@@ -1,6 +1,6 @@
 import { attribute, child, element, elementsOf, type Element } from '@office/ooxml'
 import { uris } from './chart-rules.data.ts'
-import type { ChartSpec, Data, Finance, Straight } from './chart-spec.ts'
+import { groupKinds, type ChartSpec, type Data, type Finance, type LookBefore, type Straight } from './chart-spec.ts'
 import { largest } from './largest.ts'
 import { numberData } from './write-data.ts'
 
@@ -43,7 +43,8 @@ export function memoryElement(spec: ChartSpec): Element | undefined {
   const usualSeries = usualNext(spec).series, usualRow = usualNext(spec).row
   const counts = spec.nextSeries === usualSeries && spec.nextRow === usualRow ? [] : [element('ao:next', { series: spec.nextSeries, row: spec.nextRow })]
   const straights = spec.straights.map((s) => element('ao:straight', { series: s.series, averageOf: s.averageOf }))
-  const all = [...counts, ...keyed, ...straights, ...(spec.finance === undefined ? [] : [financeElement(spec.finance)])]
+  const { plot } = spec, looks = (plot.kind === 'pie' ? [plot.shown, ...plot.notShown] : plot.kind === 'rings' ? plot.series : []).flatMap(({ number, before }) => (before === undefined ? [] : [element('ao:look', { series: number, kind: before.drawn, smooth: before.smooth }, [before.look, before.marker])]))
+  const all = [...counts, ...keyed, ...looks, ...straights, ...(spec.finance === undefined ? [] : [financeElement(spec.finance)])]
   return all.length === 0 ? undefined : element('c:ext', { uri: uris.ours }, [element('ao:memory', {}, all)])
 }
 export function usualNext(spec: Pick<ChartSpec, 'plot'>): { readonly series: number; readonly row: number } {
@@ -57,6 +58,7 @@ export interface Memory {
   readonly next: { readonly series: number; readonly row: number } | undefined
   readonly rows: (count: number) => readonly number[]
   readonly points: (series: number, count: number) => readonly number[]
+  readonly looks: ReadonlyMap<number, LookBefore>
   readonly straights: readonly Straight[]
   readonly finance: ((data: (parent: Element | undefined) => Data | undefined, count: number) => Finance | undefined) | undefined
 }
@@ -67,6 +69,7 @@ export function readMemory(ext: Element | undefined): Memory {
     next: next !== undefined && Number.isInteger(series) && Number.isInteger(row) ? { series, row } : undefined,
     rows: (count) => keysFor(pointed.find((e) => e.attributes['series'] === undefined)?.attributes['keys'], count),
     points: (number, count) => keysFor(pointed.find((e) => Number(e.attributes['series'] ?? -1) === number)?.attributes['keys'], count),
+    looks: new Map(all.flatMap((e): readonly (readonly [number, LookBefore])[] => { const drawn = e.name === 'ao:look' ? groupKinds.find((k) => k === e.attributes['kind']) : undefined; return drawn === undefined ? [] : [[Number(e.attributes['series']), { drawn, look: child(e, 'c:spPr'), marker: child(e, 'c:marker'), smooth: e.attributes['smooth'] === '1' }]] })),
     straights: all.filter((e) => e.name === 'ao:straight').map((e) => ({ series: Number(e.attributes['series']), averageOf: e.attributes['averageOf'] === undefined ? undefined : Number(e.attributes['averageOf']) })),
     finance: kept === undefined ? undefined : (data, count) => readFinance(kept, data, count),
   }

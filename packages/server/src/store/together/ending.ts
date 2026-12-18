@@ -1,15 +1,17 @@
 import { z } from 'zod'
 import { defineTogether, given, sql } from '../db/table.ts'
 
-const Why = z.enum(['asked', 'ended', 'copying', 'moved', 'arriving', 'deleting'])
+export const Why = z.enum(['asked', 'ended', 'copying', 'moved', 'arriving', 'deleting'])
 const Held = z.object({
   name: z.string(), closed_at: z.date().nullable(), closed_for: Why.nullable(), plan: z.string().nullable(), waits: z.boolean().nullable(), ends_at: z.date().nullable(), first_letter_at: z.date().nullable(), last_letter_at: z.date().nullable(),
 }).readonly()
 export type Held = z.infer<typeof Held>
-const ClosedOne = z.object({ id: z.string(), name: z.string(), closed_for: Why, closed_at: z.date(), administrator: z.boolean() }).readonly()
+const PlanAndUse = z.object({ plan: z.string().nullable(), most_files: z.number().nullable(), most_people: z.number().nullable(), most_agent_work: z.number().nullable(), ends_at: z.date().nullable(), files: z.number(), people: z.number(), agent_work: z.number() }).readonly()
+const ClosedOne = z.object({ id: z.string(), name: z.string(), closed_for: Why, closed_at: z.date(), closed_by: z.string().nullable(), administrator: z.boolean() }).readonly()
 export type ClosedOne = z.infer<typeof ClosedOne>
 export const ending = defineTogether(['organisation', 'plan'], {
   hold: { gives: Held, run: sql`select * from door.hold_organisation()` },
+  planAndUse: { gives: PlanAndUse, run: sql`select * from door.plan_and_use()` },
   administrators: { gives: z.object({ email: z.string() }), run: sql`select p.email from member m join person p on p.id = m.person_id where m.administrator and m.left_at is null and p.email <> '' order by p.email` },
   askToLook: { run: sql`select door.ask_to_look(${given('organisation')})` },
   endPlan: { run: sql`select door.end_plan(${given('at')})` },

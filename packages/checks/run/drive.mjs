@@ -28,6 +28,7 @@ Steps, each one argument. Without any, they are read from the keyboard or a pipe
   slow <ms>            answers everything this person asks that much later, slow 0 ends it
   move <x y x y ...>   presses the mouse at the first place, goes to the others and lets go at the last one
   saved                prints what the open file says about saving, such as Saved
+  focus                prints what has the keyboard
 
 The invented company has the files $folder, $model, $deck and $report. Use these words in place of their IDs.`
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { files: { type: 'string' }, size: { type: 'string', default: '1440x900' }, show: { type: 'boolean', default: false }, help: { type: 'boolean', default: false } } })
@@ -129,13 +130,14 @@ const steps = {
     await page().mouse.up()
   },
   saved: async () => say((await page().locator('.ao-saved:visible').allInnerTexts()).join(', ') || 'No file is open'),
+  focus: async () => say(await page().evaluate(() => { const on = document.activeElement; return on === null ? 'nothing' : `${on.tagName.toLowerCase()} ${on.getAttribute('aria-label') ?? on.textContent.slice(0, 60)}` })),
   people: async (n) => { now = Number(n) - 1; pages[now] ??= await second() },
 }
 async function take(line) {
-  const [, name, rest] = /^(\S+)\s*(.*)$/s.exec(line.trim()) ?? [], step = steps[name]
+  const [, name, rest = ''] = /^\s*(\S+) ?(.*)$/s.exec(line) ?? [], step = steps[name]
   if (name === undefined) return
   if (step === undefined) throw new Error(`There is no step called ${name}. See pnpm drive --help`)
-  await step(rest)
+  await step(name === 'type' ? rest : rest.trim())
 }
 try {
   const first = await newPerson(firstLink, people[0])

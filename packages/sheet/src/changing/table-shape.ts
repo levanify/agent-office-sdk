@@ -29,7 +29,8 @@ export interface TableHere { readonly sheet: SheetReader; readonly table: Table 
 export function tableNamed(book: WorkbookReader, name: string): TableHere | undefined {
   const wanted = name.toLowerCase()
   for (const sheet of book.sheets) { const table = sheet.parts.tables.find((t) => t.name.toLowerCase() === wanted || t.id === name); if (table !== undefined) return { sheet, table } }
-  return undefined
+  const before = book.seen?.tables.find((t) => t.name.toLowerCase() === wanted)?.id
+  return before === undefined ? undefined : book.sheets.flatMap((sheet) => sheet.parts.tables.flatMap((table) => (table.id === before ? [{ sheet, table }] : [])))[0]
 }
 export const tableById = (book: WorkbookReader, sheet: SheetId, id: TableId): TableHere | undefined => { const on = book.sheet(sheet), table = on?.parts.tables.find((t) => t.id === id); return on === undefined || table === undefined ? undefined : { sheet: on, table } }
 export const nextTableName = (book: WorkbookReader): string => { const taken = new Set(allNames(book).map((n) => n.toLowerCase())); for (let n = 1; ; n++) if (!taken.has(`table${n}`)) return `Table${n}` }

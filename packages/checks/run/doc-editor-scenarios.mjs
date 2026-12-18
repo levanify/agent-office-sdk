@@ -8,7 +8,7 @@ export const scenarios = [
     test(await hand.text(1) === 'Revenue grew in the second quarter' && await hand.text(2) === 'Contents', 'undo brings everything back'); await hand.press('Mod+Shift+z'); test(await hand.text(1) !== 'Revenue grew in the second quarter', 'and redo does it again')
   } },
   { name: 'W01 emoji, accents and typing over a choice', async go(hand, test) {
-    await hand.click(1, 0); await hand.page.keyboard.insertText('e\u0301\u{1F469}\u200D\u{1F680}'); await hand.saved(); test((await hand.text(1)).startsWith('e\u0301\u{1F469}\u200D\u{1F680}Revenue'), 'they come in'); await hand.press('Backspace'); test((await hand.text(1)).startsWith('e\u0301Revenue'), 'one Backspace takes a whole sign'); await hand.press('Backspace')
+    await hand.click(1, 0); await hand.page.keyboard.insertText('e\u0301\u{1F469}\u200D\u{1F680}'); await hand.saved(); test((await hand.text(1)).startsWith('e\u0301\u{1F469}\u200D\u{1F680}Revenue'), 'they come in'); await hand.press('Backspace'); test((await hand.text(1)).startsWith('e\u0301Revenue'), 'one Backspace takes a whole sign'); await hand.press('Backspace'); test((await hand.text(1)).startsWith('eRevenue'), 'an accent of its own goes first, as in Chrome'); await hand.press('Backspace')
     await hand.choose(1, 8, 12); await hand.type('rose'); test(await hand.text(1) === 'Revenue rose in the second quarter', 'typing takes the place of chosen words'); const [x, y] = await hand.at(1, 2); await hand.page.mouse.dblclick(x, y); await hand.calm(); await hand.type('Profit'); test(await hand.text(1) === 'Profit rose in the second quarter', 'a double-click chooses a word')
   } },
   { name: 'W01 looks of text', async go(hand, test, picture) {

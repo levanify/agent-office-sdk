@@ -9,17 +9,15 @@ const together = (later: PastChange, earlier: PastChange): boolean => {
   if (later.via !== undefined && later.via !== 'web') return later.request !== undefined && later.request === earlier.request
   return new Date(later.at).getTime() - new Date(earlier.at).getTime() < soon
 }
-const editName = /^[a-z]+(?:[A-Z][a-z]*)+$/
+const editName = /^[a-z]+(?:[A-Z][a-z]*)*(?= |$)/
+const tookBack = 'Took back: '
 export function wordsOf(says: string | undefined): string {
   if (says === undefined || says === '') return 'Changed this file'
-  const twice = 'Took back: Took back: '
-  if (says.startsWith(twice)) return `Put back: ${wordsOf(says.slice(twice.length))}`
-  const names = says.split(', ')
-  if (!names.every((name) => editName.test(name))) return says
-  return [...new Set(names)].map((name, at) => {
-    const times = names.filter((other) => other === name).length, words = name.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`)
-    return `${at === 0 ? `${words.slice(0, 1).toUpperCase()}${words.slice(1)}` : words}${times === 1 ? '' : `, ${times} times`}`
-  }).join(', ')
+  if (says.startsWith(`${tookBack}${tookBack}`)) return `Put back: ${wordsOf(says.slice(2 * tookBack.length))}`
+  if (says.startsWith(tookBack)) return `${tookBack}${wordsOf(says.slice(tookBack.length))}`
+  if (!editName.test(says)) return says
+  const words = says.split('; ').map((part) => part.replace(editName, (name) => name.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`))).join('; ')
+  return `${words.slice(0, 1).toUpperCase()}${words.slice(1)}`
 }
 type Decision = NonNullable<PastChange['decisions']>[number]
 const handedOver = ({ handedOverBy }: Decision): string => handedOverBy === undefined ? '' : `. Handed over by ${handedOverBy}`

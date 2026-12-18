@@ -10,6 +10,7 @@ import type { Token } from '../calculator/formula-tokens.ts'
 import type { Formula, FormulaPart } from '../model/cell.ts'
 import { joinedText } from './follow.ts'
 import { everyFormula, withWords, type Home } from './every-formula.ts'
+import type { WorkbookReader } from '../model/workbook.ts'
 import type { Recording } from './recording.ts'
 
 const written = (token: Token): FormulaPart => {
@@ -29,6 +30,13 @@ export function tableCalled(token: Token, known: ReadonlySet<string>, name: stri
   if (!isTable(token, name)) return token
   if (token.kind === 'table') return { ...token, table: next }
   return known.has(next.toLowerCase()) ? { kind: 'table', table: next, text: '#Data' } : token.kind === 'word' ? { ...token, text: next } : token
+}
+export function withTablesNow(book: WorkbookReader, formula: Formula): Formula {
+  const now = book.sheets.flatMap((s) => s.parts.tables), taken = new Set([...now, ...book.names].map((t) => t.name.toLowerCase()))
+  return (book.seen?.tables ?? []).reduce((read, { id, name }) => {
+    const next = now.find((t) => t.id === id)?.name, before = name.toLowerCase()
+    return next === undefined || next === name || taken.has(before) ? read : withTokens(read, (t, known) => tableCalled(t, known, before, next))
+  }, formula)
 }
 const named = (name: string, names: ReadonlyMap<string, string>): string => names.get(name.toLowerCase()) ?? name
 export function renameHeadings(to: Recording, table: string, names: ReadonlyMap<string, string>): void {

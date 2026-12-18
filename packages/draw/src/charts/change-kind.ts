@@ -3,7 +3,7 @@ import { element } from '@office/ooxml'
 import { drawnAs, linesOf, type Chart, type Wrong } from './chart.ts'
 import type { Drawn } from './chart-rules.data.ts'
 import type { Axes, Axis, ChartSpec, Data, Dots, Group, GroupKind, Line, Plot, RowLabels, Rows, Source, Stack } from './chart-spec.ts'
-import { asColourElement, dotMarker, fillColour, lostPieces, mainColour, styledFor } from './convert-series.ts'
+import { asColourElement, asItWas, dotMarker, fillColour, lostPieces, mainColour, styledFor } from './convert-series.ts'
 import { dotAxes, legendAt, plainLabels, secondAxes, seriesColour, usualAxes, withFormat, type House } from './defaults.ts'
 import { derivedNumbers, movedData, readsPosition, settled } from './derived.ts'
 import { seated, stackFor } from './change-series.ts'
@@ -72,8 +72,8 @@ function asDots(spec: ChartSpec, change: KindChange, source: Source): Chart | Re
   const old = plot.kind === 'dots' ? plot.series : linesOf(spec).filter((l) => spec.finance?.kind !== 'growth' || l.number !== spec.finance.arrow), wasDrawn = (number: number): Drawn => (plot.kind === 'dots' ? (plot.sized ? 'bubble' : 'dots') : plot.kind === 'axes' ? drawnAs(plot.groups.find((g) => g.series.some((s) => s.number === number)) ?? plot.groups[0]) : plot.kind)
   const lost = wouldLose(old.flatMap((s) => lostPieces(s, drawn)), change.mayLose)
   if (lost !== undefined) return lost
-  const dressed = (s: Line | Dots, x: Data, y: Data, size: Data | undefined, keys: readonly number[]): Dots => {
-    const { number, name, look, marker, smooth, points, labels, kept } = s, styled = styledFor({ number, name, look, marker, smooth, points, labels, kept }, wasDrawn(number), drawn), colour = mainColour(look, marker, wasDrawn(number)) ?? fillColour(look) ?? asColourElement(seriesColour(number))
+  const dressed = (said: Line | Dots, x: Data, y: Data, size: Data | undefined, keys: readonly number[]): Dots => {
+    const { s, drawn: from } = asItWas<Line | Dots>(said, wasDrawn(said.number)), { number, name, look, marker, smooth, points, labels, kept } = s, styled = styledFor({ number, name, look, marker, smooth, points, labels, kept }, from, drawn), colour = mainColour(look, marker, from) ?? fillColour(look) ?? asColourElement(seriesColour(number))
     const { values: _values, ownLabels: _own, ...plain } = { values: undefined, ownLabels: undefined, ...styled }
     return { ...plain, look: styled.look, marker: sized ? undefined : marker !== undefined && plot.kind === 'dots' ? marker : dotMarker(colour), keys, x: withFormat(x), y: withFormat(y), size: size === undefined ? undefined : withFormat(size), points: plot.kind === 'dots' ? styled.points : [] }
   }

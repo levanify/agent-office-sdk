@@ -23,16 +23,16 @@ function read(text: string, folder: string): Results {
   }
   return results
 }
-const atOnce = 20, ownTests = 'packages/checks/src/factory/'
+const forEachWorker = 5, ownTests = 'packages/checks/src/factory/'
 async function allTests(place: Place, allowed: Allowed): Promise<readonly string[]> {
   const { code, out } = await runClosed(place, ['node', 'node_modules/vitest/vitest.mjs', 'list', '--filesOnly'], allowed), files = out.split('\n').filter((line) => /^\S+\.(test|cases)\.tsx?$/.test(line) && ![ownTests, testsThatDriveChrome].some((folder) => line.startsWith(folder)))
   if (code !== 0 || files.length === 0) throw new Error(`The list of tests could not be made: ${out.slice(-1_500)}`)
   return files.sort()
 }
 export async function runTests(place: Place, wanted: Wanted): Promise<Results> {
-  const { files, related = false } = wanted
-  if (files !== 'all') return files.length === 0 ? new Map() : runSome(place, files, related, wanted)
-  const all = (await allTests(place, wanted.allowed)).filter((file) => wanted.leaveOut?.has(file) !== true), results: [string, Result][] = []
+  const { files, related = false, workers = 3 } = wanted, atOnce = workers * forEachWorker
+  if (files !== 'all' && (related || files.length === 0)) return files.length === 0 ? new Map() : runSome(place, files, related, wanted)
+  const all = files !== 'all' ? files : (await allTests(place, wanted.allowed)).filter((file) => wanted.leaveOut?.has(file) !== true), results: [string, Result][] = []
   for (let at = 0; at < all.length; at += atOnce) results.push(...await runSome(place, all.slice(at, at + atOnce), false, wanted))
   return new Map(results)
 }

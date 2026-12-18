@@ -39,7 +39,10 @@ function spread(list: readonly Placed[], frame: Frame): readonly Placed[] {
     const tops = side.map(({ top, height }) => { const t = Math.max(top, floor); floor = t + height * squeezed; return t })
     let ceiling = frame.y + frame.height
     for (let i = side.length - 1; i >= 0; i--) { const height = side[i]?.height ?? 0; tops[i] = Math.min(tops[i] ?? 0, ceiling - height); ceiling = (tops[i] ?? 0) + height * (1 - squeezed) }
-    side.forEach(({ p, height }, i) => { out.push({ ...p, label: { ...p.label, at: { ...p.label.at, y: (tops[i] ?? 0) + height / 2, down: 'middle' } } }) })
+    side.forEach(({ p, height, top }, i) => {
+      const { slice, label } = p, y = (tops[i] ?? 0) + height / 2, beside = Math.sqrt(Math.max(0, (slice.outer + 4) * (slice.outer + 4) - (y - slice.y) * (y - slice.y))), isMoved = Math.abs((tops[i] ?? 0) - top) > height / 4
+      out.push({ ...p, label: { ...label, at: isMoved ? { x: slice.x + (right ? 1 : -1) * Math.max(Math.abs(label.at.x - slice.x), beside), y, across: right ? 'start' : 'end', down: 'middle' } : { ...label.at, y, down: 'middle' } } })
+    })
   }
   return [...out, ...list.filter((p) => !p.outside || p.label.moved)]
 }

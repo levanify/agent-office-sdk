@@ -37,7 +37,7 @@ export function chartPicture(drawing: Drawing, frame: Frame, metrics: SheetMetri
   const { instructions, notExact } = drawChart(opened.chart, { x: 0, y: 0, width, height }, looks.fonts, chartTheme(book)), old = oldCells(book, files)
   return { instructions, notExact: [...notExact.map((n) => `${name}: ${n}`), ...(broken === undefined ? [] : [`${name} has cells that it cannot show. ${broken}`]), ...(old === 0 ? [] : [`${name} shows ${old} numbers that are missing or may be out of date`])] }
 }
-const isLeftOut = ({ kept = '' }: Drawing): boolean => /\shidden="(?:1|true)"/.test(/<xdr:cNvPr [^>]*>/.exec(kept)?.[0] ?? '') && !kept.includes('a14:compatExt')
+const isLeftOut = ({ kept }: Drawing): boolean => kept !== undefined && /\shidden="(?:1|true)"/.test(/<xdr:cNvPr [^>]*>/.exec(kept)?.[0] ?? '') && !kept.includes('a14:compatExt')
 export function drawDrawings(metrics: SheetMetrics, seen: Frame): DrawnDrawings {
   const instructions: Instruction[] = [], notExact: string[] = []
   for (const drawing of metrics.sheet.parts.drawings) {

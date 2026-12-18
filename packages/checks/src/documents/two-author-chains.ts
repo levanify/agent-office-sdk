@@ -57,6 +57,9 @@ export function runTwoAuthors(seed: number, length: number, start: Uint8Array): 
   return { both, clashed, undone, kept, wrong: undefined }
 }
 
+const usesOf = ({ touched }: Recorded, what: string): readonly string[] => touched.flatMap((t) => ('uses' in t && t.what === what ? [t.uses] : []))
+const standsOn = (later: Recorded, earlier: Recorded): boolean => { const brought = new Set(usesOf(earlier, 'content')); return usesOf(later, 'existence').some((place) => brought.has(place)) }
+
 export interface EarlierRan { readonly undone: number; readonly kept: number; readonly compared: number; readonly wrong: string | undefined }
 export function runEarlierUndone(seed: number, length: number, start: Uint8Array): EarlierRan {
   const random = new RandomEdits(seededNumbers(seed)), context = contextFrom(`e${seed}x`), file = opened(start), done: { readonly edit: RawEdit; readonly recorded: Recorded; readonly before: Uint8Array }[] = []
@@ -70,9 +73,9 @@ export function runEarlierUndone(seed: number, length: number, start: Uint8Array
     const later = done.slice(i + 1), wrong = (why: string): EarlierRan => ({ undone, kept, compared, wrong: `${why}\n${done.slice(i).map((d) => JSON.stringify(d.edit)).join('\n')}` }), changed = opened(end)
     if (later.some((l) => changed.clashes(recorded.touched, l.recorded.touched)) || 'refusal' in changed.accept(recorded.undo, settling, {}, 'undo')) { kept++; continue }
     undone++
-    const faults = faultsIn(changed), without = opened(before), differs = later.every((l) => !('refusal' in without.accept(l.recorded.edits, settling))) ? whereTheyDiffer(changed, without, true) : undefined
+    const faults = faultsIn(changed), without = opened(before), compares = !later.some((l) => standsOn(l.recorded, recorded)) && later.every((l) => !('refusal' in without.accept(l.recorded.edits, settling))), differs = compares ? whereTheyDiffer(changed, without, true) : undefined
     if (faults !== undefined) return wrong(`Taking back an earlier change leaves faults: ${faults}`)
-    compared++
+    if (compares) compared++
     if (differs !== undefined) return wrong(`Taking back an earlier change leaves something else than the later ones alone. ${differs}`)
   }
   return { undone, kept, compared, wrong: undefined }

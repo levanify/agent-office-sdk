@@ -72,7 +72,20 @@ export function tried(type: Served, { before, ours, theirs }: Pair, random: Rand
     const isNew = [b, m, d].every((side) => side !== undefined && !isNear(side.value, r?.value)) && ![m, d].some((side) => isNear(side?.value, b?.value))
     if (r?.isFormula === true && isNew && over.length === 0) faults.push(`nobody saw what both come to, ${told}, with the results ${[b, m, d, r].map((s) => String(s?.value)).join(', ')}`)
   }
+  faults.push(...otherWayRound(type, { before, ours, theirs }, outcome, now, random))
   return { faults, outcome }
+}
+const isQuiet = ({ answers }: Merged): boolean => answers.every((a) => a.found.sides.choices.join() === 'draft')
+function otherWayRound(type: Served, { before, ours, theirs }: Pair, outcome: Merged, now: ReadonlyMap<Place, Seen>, random: Random): readonly string[] {
+  if (!isQuiet(outcome)) return []
+  const main = new Copy(type, before, 'ben'), branch = new Copy(type, before, 'mia')
+  for (const edit of theirs) main.edits(edit)
+  for (const edit of ours) branch.edits(edit)
+  const turned = merged(main, branch, ({ sides: { choices } }) => choices[random(choices.length)] ?? 'draft')
+  if (!isQuiet(turned)) return [`asks only the other way round: ${turned.answers.map(({ found }) => `${found.shownAt} ${found.why}`).join('; ')}`]
+  if (turned.pieces.length > 0) main.takes(turned.pieces.map((p) => p.edit))
+  const then = seen(main), contents = (all: ReadonlyMap<Place, Seen>): string => JSON.stringify([...all].map(([place, { content, value }]) => [place, content, value]))
+  return contents(then) === contents(now) ? [] : [`it ends otherwise the other way round: ${JSON.stringify([...now].filter(([p, s]) => then.get(p)?.content !== s.content || then.get(p)?.value !== s.value).map(([, s]) => [s.at, s.content, s.value]))}`]
 }
 interface Four { readonly b: Seen | undefined; readonly m: Seen | undefined; readonly d: Seen | undefined; readonly r: Seen | undefined }
 function wantedAt(over: readonly Answered[], { b, m, d, r }: Four): readonly (string | undefined)[] {

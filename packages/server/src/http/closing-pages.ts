@@ -1,9 +1,10 @@
 import { isRefusal, type Refusal } from '@office/core'
 import { Hono, type Context } from 'hono'
+import { inWords } from '../store/day-in-words.ts'
 import { formOf } from './answers.ts'
 import { cookieKey } from './caller.ts'
 import type { Doors } from './doors.ts'
-import { html, inWords, page } from './pages.ts'
+import { html, page } from './pages.ts'
 
 const at = '/organisation/delete'
 export function closingPages(doors: Doors): Hono {

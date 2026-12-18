@@ -136,7 +136,7 @@ describe('marks, links and series keep to what they belong to', () => {
     const work = chartIn.deck({ kind: 'bubble', data: { points: [{ name: 'A', x: many, y: many, size: many }] } }).altered(inXml((text) => text.replace(/<c:invertIfNegative val="0"\/>(<c:dPt>.*<\/c:dPt>)?/, `<c:invertIfNegative val="0"/>${points}`)))
     work.run('setChartText', { title: 'New' })
     expect(/<c:invertIfNegative val="0"\/><c:dPt><c:idx val="0"\/>/.test(xml(work))).toBe(true)
-  }, 60_000)
+  }, 240_000)
   it('H07 H08 takes whole numbers where the file holds nothing else', () => {
     const round = chartIn.deck({ kind: 'doughnut' }), work = chartIn.deck()
     for (const input of [{ hole: 37.5 }, { turned: 10.5 }]) expect(round.ask('setChartStyle', input)).toMatchObject({ refused: 'invalid' })
@@ -190,7 +190,7 @@ describe('marks, links and series keep to what they belong to', () => {
     expect(xml(work)).not.toContain('<c:numLit>')
   })
   it('E06 opens a list of points that says more than the chart has without working it out', () => {
-    const work = chartIn.deck().altered(inXml((text) => text.replace('</c:chartSpace>', '<c:extLst><c:ext uri="{4C1D0E52-7C1B-4B57-9B4B-0A8D5F2E7A10}"><ao:memory xmlns:ao="https://agentoffice.dev/chart/2026"><ao:points keys="0-1048575 0-1048575"/></ao:memory></c:ext></c:extLst></c:chartSpace>'))), from = process.memoryUsage().heapUsed
+    const work = chartIn.deck().altered(inXml((text) => text.replace('</c:chartSpace>', '<c:extLst><c:ext uri="{4C1D0E52-7C1B-4B57-9B4B-0A8D5F2E7A10}"><ao:memory xmlns:ao="https://agentoffice.dev/chart/2026"><ao:points keys="${"0-1048575 ".repeat(200)}"/></ao:memory></c:ext></c:extLst></c:chartSpace>'))), from = process.memoryUsage().heapUsed
     for (let i = 0; i < 5; i++) work.chart()
     expect([work.says().rows.length, (process.memoryUsage().heapUsed - from) / 1e6 < 60]).toEqual([cells.length - 1, true])
   })

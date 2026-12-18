@@ -1,0 +1,60 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import type { RawEdit } from '@office/core'
+import { cellAt, type Choice, type Found } from '../artifacts/merged-parts.ts'
+import type { Served } from '../artifacts/open-file.ts'
+import { Copy, merged } from '../artifacts/two-sides.ts'
+import { joinedTypes } from './joined-types.ts'
+import { answers, startOfEach } from './merge-answers.data.ts'
+import { baseSheet, faultIn } from './random-pairs.ts'
+
+const typed = (text: string): string | number => (text.startsWith('=') || text === '' || Number.isNaN(Number(text)) ? text : Number(text))
+function editOf(said: string): RawEdit {
+  const [, gone] = /^-([\d:]+)$/.exec(said) ?? [], [, left] = /^-([A-Z])$/.exec(said) ?? [], [, above, row] = /^\+(\d+)(?::(.*))?$/.exec(said) ?? [], [, before] = /^\+([A-Z])$/.exec(said) ?? [], [, how, from, to] = /^([>=])(.+)@(.+)$/.exec(said) ?? []
+  if (gone !== undefined) return { edit: 'deleteRows', rows: `Plan!${gone.includes(':') ? gone : `${gone}:${gone}`}` }
+  if (left !== undefined) return { edit: 'deleteColumns', columns: `Plan!${left}:${left}` }
+  if (above !== undefined) return { edit: 'insertRows', before: `Plan!${above}`, ...(row === undefined ? { count: 1 } : { values: [row.split(',').map(typed)] }) }
+  if (before !== undefined) return { edit: 'insertColumns', before: `Plan!${before}`, count: 1 }
+  if (from !== undefined && to !== undefined) return { edit: how === '>' ? 'moveCells' : 'copyCells', from: `Plan!${from}`, to: `Plan!${to}` }
+  if (said.endsWith('~')) return { edit: 'clearCells', range: `Plan!${said.slice(0, -1)}`, what: 'content' }
+  if (said.endsWith('%')) return { edit: 'setStyle', range: `Plan!${said.slice(0, -1)}`, numberFormat: '0.0%' }
+  const at = said.indexOf('=')
+  return { edit: 'setCells', at: `Plan!${said.slice(0, at)}`, values: [[typed(said.slice(at + 1))]] }
+}
+const words = (text = ''): readonly string[] => text.split(' ').filter((w) => w !== '')
+
+describe('a merge of two sides', () => {
+  let type: Served, start: Uint8Array
+  beforeAll(async () => {
+    const found = (await joinedTypes(new URL('../../../draw/fonts/', import.meta.url))).find((t) => t.name === 'spreadsheet')
+    if (found === undefined) throw new Error('There are no spreadsheets here')
+    type = found
+    const first = new Copy(type, type.empty('Book'), 'ann')
+    if (!first.edits({ edit: 'renameSheet', sheet: 'Sheet1', name: 'Plan' }) || !first.edits({ edit: 'setCells', at: 'Plan!A1', values: startOfEach })) throw new Error('The first file cannot be made')
+    start = first.held.file.save()
+  })
+  const both = (mine: string, its: string, side: Choice): { readonly main: Copy; readonly seen: readonly Found[] } => {
+    const main = new Copy(type, start, 'mia'), branch = new Copy(type, start, 'ben')
+    for (const [copy, said] of [[main, mine], [branch, its]] as const) for (const one of said.split(', ').filter((w) => w !== '')) if (!copy.edits(editOf(one))) throw new Error(`This cannot be done: ${one}`)
+    const { pieces, answers: given } = merged(main, branch, ({ sides: { choices } }) => (choices.includes(side) ? side : choices[0] ?? side))
+    if (pieces.length > 0) main.takes(pieces.map((p) => p.edit))
+    return { main, seen: given.map((a) => a.found) }
+  }
+  const valueAt = ({ held }: Copy, at: string): string => { const cell = cellAt(held, held.file.placeOf(`Plan!${at}`)); return String(cell?.error ?? cell?.value ?? '') }
+  const shown = (seen: readonly Found[], sides: number): readonly string[] => seen.filter((f) => f.sides.choices.length === sides).flatMap((f) => f.shownAt.split(', ')).map((at) => at.replace('Plan!', ''))
+
+  for (const [group, { turned: side, pairs }] of Object.entries(answers)) it.each(pairs)(`${group}: %s`, (line) => {
+    const [mine = '', its = '', marks, gives = ''] = line.split('|').map((part) => part.trim()), asked = words(marks).filter((m) => m.startsWith('?')).map((m) => m.slice(1)), told = words(marks).filter((m) => m.startsWith('!')).map((m) => m.slice(1))
+    const wanted = [...gives.matchAll(/([A-Z]+\d+)=(.*?)(?= [A-Z]+\d+=|$)/g)].map(([, at = '', value = '']) => [at, value]), there = both(mine, its, 'draft')
+    expect(shown(there.seen, 2).toSorted()).toEqual(asked.toSorted())
+    expect(shown(there.seen, 1)).toEqual(expect.arrayContaining(told))
+    expect(wanted.map(([at = '']) => [at, valueAt(there.main, at)])).toEqual(wanted)
+    if (side === 'not compared') return
+    const turned = both(its, mine, side), isAsked = asked.length + told.length > 0
+    expect(wanted.map(([at = '']) => [at, valueAt(turned.main, at)])).toEqual(wanted)
+    expect(isAsked ? turned.seen.length > 0 : shown(turned.seen, 2).length === 0).toBe(true)
+  })
+  it('E09 E14 changes nothing that nobody was told, in any order, and gives what a full calculation gives', () => {
+    const before = baseSheet(type)
+    expect(Array.from({ length: 150 }, (_, i) => faultIn(type, before, 20_000 + i)).filter((f) => f !== undefined)).toEqual([])
+  }, 120_000)
+})

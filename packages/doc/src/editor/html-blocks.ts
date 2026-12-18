@@ -1,4 +1,5 @@
 import { refuse } from '@office/core'
+import { mayOpen } from '@office/draw'
 import { z } from 'zod'
 import type { BlockInput, ParagraphInput, RunInput } from '../model/content-input.ts'
 import { ParagraphStyleInput, TextStyleInput } from '../model/style-input.ts'
@@ -22,7 +23,7 @@ function styleIn(e: HTMLElement, { style, own }: Around): TextStyleInput {
   }
 }
 const aligned = (e: HTMLElement): ParagraphStyleInput => (e.style.textAlign === 'center' ? { align: 'centre' } : e.style.textAlign === 'right' ? { align: 'right' } : e.style.textAlign === 'justify' ? { align: 'justified' } : {})
-const linkOf = (e: HTMLElement): string | undefined => { const to = e.tagName === 'A' ? e.getAttribute('href') : null; return to !== null && /^(?:https?|mailto|tel):/i.test(to) ? to : undefined }
+const linkOf = (e: HTMLElement): string | undefined => { const to = e.tagName === 'A' ? e.getAttribute('href') : null; return to !== null && mayOpen(to) ? to : undefined }
 
 class Reading {
   readonly #blocks: BlockInput[] = []

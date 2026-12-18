@@ -6,6 +6,7 @@ import type { Area, Formula } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Made, SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { boxIn } from '../model/boxes.ts'
+import { withTablesNow } from './table-words.ts'
 import { asSeen } from './view.ts'
 import { whyNoCells } from './writing.ts'
 
@@ -69,7 +70,9 @@ export function formulaFrom(book: WorkbookReader, text: string, at: FormulaPlace
   const formula = readFormula(plain, { book: seen, sheet, ...(row === undefined ? {} : { row }), ...(column === undefined ? {} : { column }) })
   const unknown = isRefusal(formula) ? undefined : unknownSheet(formula, seen)
   if (unknown !== undefined) return refuse('invalid', `The formula ${text} names the sheet "${unknown}", which is not there. The sheets are: ${seen.sheets.map((s) => s.name).join(', ')}`)
-  return isRefusal(formula) || seen === book ? formula : standing(book, formula, at.sheet, text)
+  if (isRefusal(formula)) return formula
+  const read = withTablesNow(book, formula)
+  return seen === book ? read : standing(book, read, at.sheet, text)
 }
 function unknownSheet({ parts }: Formula, book: WorkbookReader): string | undefined {
   const words = parts.filter((p) => typeof p === 'string').join(' ').replaceAll(/"(?:[^"]|"")*"/g, '""'), named = [...words.matchAll(/(?<![#\]'\p{L}\p{N}_.])(?:'((?:[^']|'')+)'|([\p{L}\p{N}_.]+))!/gu)].map(([, quoted, plain]) => quoted?.replaceAll("''", "'") ?? plain ?? '')

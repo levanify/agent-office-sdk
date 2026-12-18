@@ -73,7 +73,7 @@ function plotIn(plotArea: Element, memory: Memory, doubts: Doubts): Plot | undef
     if (x?.name !== 'c:valAx' || y?.name !== 'c:valAx') return doubts.add('A series uses an axis that is not there')
     return { kind: 'dots', sized: group.name === kindRules.bubble.element, style: valueOf(group, 'c:scatterStyle') ?? 'lineMarker', series, first: { x: readAxis(x), y: readAxis(y) }, scale: numberIn(group, 'c:bubbleScale'), varied, kept }
   }
-  const rows = rowsFrom([group], memory, doubts), series: NonEmpty<Line> | undefined = some(rawSeries(group, doubts).map((s) => readLine(s, rows.keys, rows.labels, shared, doubts))), turned = numberIn(group, 'c:firstSliceAng') ?? 0
+  const rows = rowsFrom([group], memory, doubts), series: NonEmpty<Line> | undefined = some(rawSeries(group, doubts).map((s) => ({ ...readLine(s, rows.keys, rows.labels, shared, doubts), before: memory.looks.get(s.number) }))), turned = numberIn(group, 'c:firstSliceAng') ?? 0
   if (series === undefined) return doubts.add('It has no series')
   const [shown, ...notShown] = series
   return group.name === kindRules.pie.element ? { kind: 'pie', rows, shown, notShown, turned, varied, kept } : { kind: 'rings', rows, series, hole: numberIn(group, 'c:holeSize') ?? 10, turned, varied, kept }

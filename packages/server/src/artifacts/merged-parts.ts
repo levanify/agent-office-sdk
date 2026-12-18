@@ -38,24 +38,22 @@ const namesOf = ({ main, branch }: Clashing, places: readonly Place[]): string =
 const rank: Readonly<Record<Kind, number>> = { asked: 0, content: 1, total: 2, meaning: 3, rests: 4, look: 5 }
 const wordingIn = ({ main, branch, context }: Clashing, { hits: [only, ...others], writes }: Meeting): ProposedWording | undefined => (only?.kind === 'content' && others.length === 0 && writes.length === 1 && writes[0] === only.place ? proposedWording(main, branch, only.place, context) : undefined)
 const movers: ReadonlySet<string> = new Set(['moveCells', 'sort'])
-function alsoIn(sides: Clashing, { hits, writes, opens }: Meeting, edit: string | undefined): string {
-  const beside = writes.filter((p) => !hits.some((h) => h.place === p)), goes = [...(beside.length === 0 ? [] : [`wrote ${namesOf(sides, beside)}`]), ...(opens.length === 0 ? [] : [`puts something new after ${opens.map((p) => (p === 'start' ? 'the start' : namesOf(sides, [p]))).join(', ')}`])]
+function alsoIn(sides: Clashing, { writes, opens }: Meeting, shown: readonly Place[], edit: string | undefined): string {
+  const beside = writes.filter((p) => !shown.includes(p)), goes = [...(beside.length === 0 ? [] : [`wrote ${namesOf(sides, beside)}`]), ...(opens.length === 0 ? [] : [`puts something new after ${opens.map((p) => (p === 'start' ? 'the start' : namesOf(sides, [p]))).join(', ')}`])]
   return `${goes.length === 0 ? '' : `. The same change of the draft also ${goes.join(' and ')}, which goes the same way`}${edit !== undefined && movers.has(edit) ? '. What is in the file now moves along if you take the draft' : ''}`
 }
 function clashOf(sides: Clashing, meeting: Meeting, wording: ProposedWording | undefined, edit: string | undefined): Found | undefined {
-  const { hits } = meeting
+  const { hits, writes } = meeting
   const worst = Math.min(...hits.map((h) => rank[h.kind])), its = hits.filter((h) => rank[h.kind] === worst), [first] = its
   if (first === undefined) return undefined
-  const { main, branch } = sides, { place, kind, other } = first
+  const { main, branch } = sides, { place, kind, other } = first, words = kind === 'meaning' && writes.length > 0 && !its.some((h) => writes.includes(h.place)) ? writes : its.map((h) => h.place), [at = place] = words
   return {
-    place: `${kind === 'content' || kind === 'asked' ? '' : `${kind} `}${place}${its.length === 1 ? '' : ` and ${printOfContent(its.map((h) => h.place))}`}`, at: place, shownAt: namesOf(sides, its.map((h) => h.place)), why: `${whyOf(first)}${alsoIn(sides, meeting, edit)}`,
-    sides: { choices: ['main', 'draft', ...(wording === undefined ? [] : ['both'] as const)], main: cellAt(main, place), draft: cellAt(branch, place), ...(wording === undefined ? {} : { merged: { state: 'typed', value: wording.text } }), ...changedBy(other) }, marks: [kind, ...its.map((h) => [main.file.markOf(h.place) ?? null, branch.file.markOf(h.place) ?? null])],
+    place: `${kind === 'content' || kind === 'asked' ? '' : `${kind} `}${place}${its.length === 1 ? '' : ` and ${printOfContent(its.map((h) => h.place))}`}`, at, shownAt: namesOf(sides, words), why: `${whyOf(first)}${alsoIn(sides, meeting, words, edit)}`,
+    sides: { choices: ['main', 'draft', ...(wording === undefined ? [] : ['both'] as const)], main: cellAt(main, at), draft: cellAt(branch, at), ...(wording === undefined ? {} : { merged: { state: 'typed', value: wording.text } }), ...changedBy(other) }, marks: [kind, ...its.map((h) => [main.file.markOf(h.place) ?? null, branch.file.markOf(h.place) ?? null])],
   }
 }
-const isSameOnBoth = ({ main, branch }: Clashing, { hits, writes: [writesOnly, ...more] }: Meeting): boolean => {
-  const mark = writesOnly === undefined || more.length > 0 || hits.some((h) => h.kind !== 'content' && h.kind !== 'look') ? undefined : main.file.markOf(writesOnly)
-  return writesOnly !== undefined && mark !== undefined && mark === branch.file.markOf(writesOnly)
-}
+const isSameOnBoth = ({ main, branch }: Clashing, { hits, writes }: Meeting): boolean =>
+  writes.length > 0 && !hits.some((h) => h.kind === 'asked' || h.kind === 'total') && writes.every((place) => { const mark = main.file.markOf(place); return mark !== undefined && mark === branch.file.markOf(place) })
 function lostOf(sides: Clashing, { edit, theirs, own }: Piece, { refusal }: Stopped, now: string): Found | undefined {
   const still = placesWritten(sides.branch, edit, now), places = still.length === 0 ? [...written(own)] : still, [place] = places
   if (refusal.refused === 'deleted' && edit.edit.startsWith('delete') && places.every((p) => sides.main.file.shownAt(p) === undefined)) return undefined
@@ -125,7 +123,8 @@ export function movedByBoth({ main, branch, context }: Clashing, { pieces: edits
   const odd = apart.filter(({ place, says }) => !agreed.has(place) && says !== saidAt(main, place))
   const shownApart = new Set<Place>([...odd.map((o) => o.place), ...agreed])
   const had = new Set(branch.after(0).flatMap((c) => branch.file.changed(c.recorded, everything()).errors.map((e) => branch.file.placeOf(e.place))))
-  const both = [...new Map(places.filter((c) => c.now !== undefined && movers.has(c.place) && (c.wrote === undefined || (!shownApart.has(c.place) && cellAt(branch, c.place)?.value !== c.now.value))).map((c) => [c.place, c])).values()], wrong = failing.filter((e) => !had.has(e.at) && cellAt(main, e.at)?.error !== e.error)
+  const isNewResult = ({ place, now: merged }: ChangedPlace): boolean => { const drafted = cellAt(branch, place); return !shownApart.has(place) && drafted?.formula !== undefined && drafted.value !== merged?.value }
+  const both = [...new Map(places.filter((c) => c.now !== undefined && (c.wrote === undefined ? movers.has(c.place) : isNewResult(c))).map((c) => [c.place, c])).values()], wrong = failing.filter((e) => !had.has(e.at) && cellAt(main, e.at)?.error !== e.error)
   const sidesOf = (place: Place | undefined, merged: CellReply | undefined): Sides => ({ choices: ['draft'], main: cellAt(main, place), draft: cellAt(branch, place), merged, ...changedBy(place === undefined ? undefined : movers.get(place)) })
   return [...withRest('labels', labels.map(({ place, at, shownAt, now: merged, other }) => ({ place: `label ${place}`, at, shownAt, why: `${other.byName} has put numbers under these words, in version ${other.revision}, and the merge changes what the words say`, sides: { ...sidesOf(at, merged), ...changedBy(other) }, marks: other.id }))),
     ...withRest('both', both.map((c) => ({ place: c.place, at: c.place, shownAt: c.shownAt, why: 'Both sides changed what this comes to', sides: sidesOf(c.place, c.now) }))),

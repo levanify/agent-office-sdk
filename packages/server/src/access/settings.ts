@@ -19,14 +19,14 @@ import { keyInCode } from './move-code.ts'
 import { myFiles } from './location.ts'
 import { needs, notThere, roleFrom } from './roles.ts'
 import { freshPair, readPublicKey, type GivenKey } from './signing-key.ts'
+import { untilGone } from './why-closed.ts'
 import { whyShut } from './why-shut.ts'
 
 type Run<T> = (tx: Transaction, who: Entered) => Promise<T | Refusal>
 class Undone extends Error { readonly refusal: Refusal; constructor(refusal: Refusal) { super(refusal.message); this.refusal = refusal } }
 const onlyWeb = (who: Entered): Refusal | undefined => (who.kind === 'web' ? undefined : refuse('not_allowed', 'Only a person can do this, on our own page'))
 const onlyAdministrator = (who: Entered): Refusal | undefined => onlyWeb(who) ?? (who.administrator ? undefined : refuse('not_allowed', 'Only an administrator can do this'))
-const mostSigningKeys = 20, daysLocked = 30, daysForOwners = 7
-export const untilGone = (closedAt: Date): Date => new Date(closedAt.getTime() + daysLocked * 86_400_000)
+const mostSigningKeys = 20, daysForOwners = 7
 
 export class Settings {
   readonly #database: Database
@@ -53,8 +53,8 @@ export class Settings {
     }
   }
   me(key: string) { return this.#sees(key, () => undefined, async (tx, who) => {
-    const [its] = await tx.all(person.some, { ids: [who.person_id] })
-    return { person: { id: who.person_id, name: who.person, email: its?.email ?? '', colour: who.colour }, organisation: { id: who.organisation_id, name: who.organisation }, administrator: who.administrator, generation: who.generation, myFiles: await myFiles(tx, who), planEndsAt: who.plan_ends_at, movesFrom: (await tx.one(moveOut.one, {}))?.goes_from }
+    const move = await tx.one(moveOut.one, {}), [its, asked] = await Promise.all([who.person_id, move?.asked_by].map(async (id) => (id === undefined ? undefined : (await tx.all(person.some, { ids: [id] }))[0])))
+    return { person: { id: who.person_id, name: who.person, email: its?.email ?? '', colour: who.colour }, organisation: { id: who.organisation_id, name: who.organisation }, administrator: who.administrator, generation: who.generation, myFiles: await myFiles(tx, who), administrators: (await tx.all(person.administrators, {})).map(({ name }) => name), planEndsAt: who.plan_ends_at, move: move === undefined ? undefined : { from: move.goes_from, by: asked?.name ?? 'An administrator' } }
   }) }
   deleteOrganisation(key: string, name: string, at: Date): Promise<{ readonly until: Date } | Refusal> {
     return this.#as(key, onlyAdministrator, async (tx, who) => {
@@ -63,6 +63,7 @@ export class Settings {
       return { until: untilGone(at) }
     })
   }
+  planAndUse(key: string) { return this.#sees(key, onlyAdministrator, async (tx) => await tx.one(ending.planAndUse, {}) ?? notThere()) }
   movesFrom(key: string): Promise<{ readonly from: Date | undefined } | Refusal> { return this.#sees(key, onlyAdministrator, async (tx) => ({ from: (await tx.one(moveOut.one, {}))?.goes_from })) }
   askToMove(key: string, code: string, at: Date): Promise<{ readonly from: Date } | Refusal> {
     return this.#as(key, onlyAdministrator, async (tx) => {

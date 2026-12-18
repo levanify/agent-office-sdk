@@ -60,22 +60,37 @@ function piecesBetween(before: Element, after: Element): readonly Piece[] {
 
 const rankIn = (parent: string, group: string | undefined): readonly string[] => orderOf(parent === 'c:ser' ? seriesOrder(group ?? '') ?? 'bar series' : parent)
 const numberOf = (e: Element): number => Number(attribute(child(e, 'c:idx'), 'val') ?? 0)
-function placed(parent: Element, next: Element, group: string | undefined): Element {
-  const order = parent.name === 'c:plotArea' ? ['c:layout', 'c:dTable', 'c:spPr', 'c:extLst'] : rankIn(parent.name, group), rank = (e: Element): number => order.indexOf(e.name), all = elementsOf(parent)
-  const before = all.findIndex((e) => rank(e) > rank(next) || (e.name === next.name && numberOf(e) > numberOf(next))), at = before < 0 ? all.length : before
-  return withChildren(parent, parent.name === 'c:plotArea' && next.name === 'c:layout' ? [next, ...all] : [...all.slice(0, at), next, ...all.slice(at)])
+function placed(parent: Element, added: readonly Element[], group: string | undefined): Element {
+  if (added.length === 0) return parent
+  const order = parent.name === 'c:plotArea' ? ['c:dTable', 'c:spPr', 'c:extLst'] : rankIn(parent.name, group), ranks = new Map(order.map((name, i) => [name, i])), rank = (e: Element): number => ranks.get(e.name) ?? -1
+  const waiting = added.toSorted((a, b) => rank(a) - rank(b) || (a.name === b.name ? numberOf(a) - numberOf(b) : 0)), list: Element[] = []
+  let at = 0
+  const isFirst = (e: Element): boolean => parent.name === 'c:plotArea' && e.name === 'c:layout'
+  for (const e of elementsOf(parent)) {
+    for (let next = waiting[at]; next !== undefined && (isFirst(next) || rank(e) > rank(next) || (e.name === next.name && numberOf(e) > numberOf(next))); next = waiting[++at]) list.push(next)
+    list.push(e)
+  }
+  return withChildren(parent, [...list, ...waiting.slice(at)])
 }
-function withPiece(tree: Element, path: readonly string[], next: Element | undefined, group?: string): Element {
-  const [key = '', ...rest] = path, found = keyed(tree).find((k) => k.key === key)?.e
-  if (found === undefined) return rest.length > 0 || next === undefined ? tree : placed(tree, next, group)
-  const changed = rest.length > 0 ? withPiece(found, rest, next, seriesOrder(tree.name) !== undefined ? tree.name : undefined) : next
-  return withChildren(tree, elementsOf(tree).flatMap((e) => (e === found ? (changed === undefined ? [] : [changed]) : [e])))
+interface Put { readonly path: readonly string[]; readonly next: Element | undefined }
+function withPuts(tree: Element, puts: readonly Put[], group?: string): Element {
+  const inside = new Map<string, Put[]>()
+  for (const { path: [key = '', ...path], next } of puts) { const all = inside.get(key) ?? []; inside.set(key, all); all.push({ path, next }) }
+  const there = new Set<string>(), below = seriesOrder(tree.name) === undefined ? undefined : tree.name
+  const kept = keyed(tree).flatMap(({ key, e }): readonly Element[] => {
+    const own = inside.get(key)
+    if (own === undefined) return [e]
+    there.add(key)
+    const last = own.findLast((p) => p.path.length === 0)
+    return last === undefined ? [withPuts(e, own, below)] : last.next === undefined ? [] : [last.next]
+  })
+  const added = [...inside].flatMap(([key, own]) => (there.has(key) ? [] : own.flatMap((p) => (p.path.length > 0 || p.next === undefined ? [] : [p.next]))))
+  return placed(withChildren(tree, kept), added, group)
 }
 function withPieces(tree: Element, pieces: readonly Piece[]): Element {
-  return pieces.reduce((e, piece) => {
-    const next = piece.xml === undefined ? undefined : readXml(piece.xml)
-    return piece.at === whole ? next ?? e : withPiece(e, piece.at.split('/'), next)
-  }, tree)
+  const instead = pieces.findLastIndex((p) => p.at === whole), base = instead < 0 ? undefined : pieces[instead]?.xml, rest = pieces.slice(instead + 1)
+  const from = base === undefined ? tree : readXml(base)
+  return rest.length === 0 ? from : withPuts(from, rest.map((p) => ({ path: p.at.split('/'), next: p.xml === undefined ? undefined : readXml(p.xml) })))
 }
 
 const sameBytes = (a: Uint8Array | undefined, b: Uint8Array | undefined): boolean => a === b || (a !== undefined && b !== undefined && a.length === b.length && a.every((n, i) => n === b[i]))

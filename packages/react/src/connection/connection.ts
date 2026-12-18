@@ -65,7 +65,7 @@ export class Connection {
   readonly #attempts = new Map<Store<FileState>, object>()
   readonly #carried = new Map<string, readonly Kept[]>()
   readonly #files = new Map<string, Store<FileState>>()
-  readonly #finishing = new Set<string>()
+  readonly #finishing = new Map<string, object>()
   #said = 0
   #whose: string | undefined
   #renewing: 'no' | 'now' | 'just' = 'no'
@@ -158,14 +158,19 @@ export class Connection {
     if (this.#finishing.has(id)) { ask('Your last changes are still being saved'); return }
     const finished = host?.finish()
     if (host === undefined || finished === undefined || isSaved(host.view())) { this.leaveAnyway(id); return }
-    this.#finishing.add(id)
+    const leaving = {}
+    this.#finishing.set(id, leaving)
     void finished.then((end) => {
+      if (this.#finishing.get(id) !== leaving) return
       this.#finishing.delete(id)
       if (this.#hostOf(id) !== host) return
       if (end.done) this.leaveAnyway(id); else ask(end.why)
     })
   }
-  readonly stay = (id: string): void => { this.leaving.put(this.leaving.view().filter((one) => one.id !== id)) }
+  readonly stay = (id: string): void => {
+    this.#finishing.delete(id)
+    this.leaving.put(this.leaving.view().filter((one) => one.id !== id))
+  }
   readonly leaveAnyway = (id: string): void => {
     this.stay(id)
     this.#hostOf(id)?.close()

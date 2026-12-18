@@ -1,4 +1,5 @@
 import type { LastingNumberOf } from '@office/core'
+import { sheetMeant } from '../calculator/named-in.ts'
 import { Axis } from '../model/axis.ts'
 import { columnKey, rowKey, type SheetId } from '../model/ids.ts'
 import type { Made, SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -10,11 +11,11 @@ export function sheetWith(sheet: SheetReader, { rows, columns }: Axes, name = sh
     cell: sheet.cell, cellsIn: sheet.cellsIn, get filledRows() { return sheet.filledRows }, get used() { return sheet.used },
   }
 }
-export function bookWith(book: WorkbookReader, sheets: readonly SheetReader[], named: (name: string) => SheetReader | undefined = book.sheetNamed): WorkbookReader {
+export function bookWith(book: WorkbookReader, sheets: readonly SheetReader[], named: (name: string) => SheetReader | undefined = book.sheetNamed, sheetsBefore = book.sheetsBefore): WorkbookReader {
   const byId = new Map(sheets.map((s) => [s.id, s]))
   return {
     kind: 'sheet', title: book.title, sheets, sheet: (id) => byId.get(id), sheetNamed: named, styles: book.styles, style: book.style, names: book.names, calculation: book.calculation, outside: book.outside, theme: book.theme,
-    unknownParts: book.unknownParts, keptPart: book.keptPart, keptPaths: book.keptPaths, changedHere: book.changedHere, originalDoubt: book.originalDoubt, seen: book.seen, overlaps: book.overlaps,
+    unknownParts: book.unknownParts, keptPart: book.keptPart, keptPaths: book.keptPaths, changedHere: book.changedHere, originalDoubt: book.originalDoubt, seen: book.seen, sheetsBefore, overlaps: book.overlaps,
     margin: book.margin, calculator: book.calculator, anchorFor: book.anchorFor, addressOf: book.addressOf,
   }
 }
@@ -30,11 +31,11 @@ const changed = (book: WorkbookReader): boolean => book.seen !== undefined && (b
 export function asSeen(book: WorkbookReader, own: readonly Made[] = []): WorkbookReader {
   const { seen } = book
   if (own.length === 0 && (seen === undefined || !changed(book))) return book
-  const names = new Map(seen?.sheets.map((s) => [s.id, s.name])), everything = [...(seen?.made ?? []), ...own]
+  const everything = [...(seen?.made ?? []), ...own]
   const made = (id: SheetId): readonly Made[] => everything.filter((m) => m.sheet === id)
   const sheets = book.sheets.map((sheet) => {
     const rows = new Axis(rowKey, (seen?.rows(sheet.id) ?? sheet.rows).runs), columns = new Axis(columnKey, (seen?.columns(sheet.id) ?? sheet.columns).runs), here = made(sheet.id)
-    return sheetWith(sheet, { rows: madeLines(rows, here.map((m) => m.row), rowKey), columns: madeLines(columns, here.map((m) => m.column), columnKey) }, names.get(sheet.id) ?? sheet.name)
+    return sheetWith(sheet, { rows: madeLines(rows, here.map((m) => m.row), rowKey), columns: madeLines(columns, here.map((m) => m.column), columnKey) })
   })
-  return bookWith(book, sheets, (name) => { const wanted = name.toLowerCase(), now = book.sheetNamed(name); return sheets.find((s) => s.name.toLowerCase() === wanted) ?? sheets.find((s) => s.id === now?.id) })
+  return bookWith(book, sheets, (name) => sheetMeant({ sheets, sheetsBefore: seen?.sheets }, name), seen?.sheets)
 }

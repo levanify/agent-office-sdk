@@ -23,7 +23,7 @@ export class Hand {
     await this.calm()
   }
   async press(list) { for (const key of list.split(' ')) await this.page.keyboard.press(key.replace('Mod', mod)); await this.calm() }
-  async type(text) { await this.page.keyboard.type(text); await this.page.waitForFunction(() => document.querySelector('.ao-status-word').textContent !== 'Saving', undefined, { timeout: 4000 }).catch(() => undefined); await this.calm() }
+  async type(text) { await this.page.keyboard.type(text); await this.page.waitForFunction(() => !['Saving', 'Not saved yet'].includes(document.querySelector('.ao-status-word').textContent), undefined, { timeout: 4000 }).catch(() => undefined); await this.calm() }
   async button(name) { await this.page.getByRole('button', { name, exact: true }).first().click(); await this.calm() }
   async item(menu, name) { await this.button(menu); await this.page.getByRole('menuitem', { name }).or(this.page.getByRole('menuitemcheckbox', { name })).locator('visible=true').first().click(); await this.calm() }
   async field(label, value) { const box = this.page.getByRole('textbox', { name: label, exact: true }).first(); await box.fill(value); await box.press('Enter'); await this.calm() }

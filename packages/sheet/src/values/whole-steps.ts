@@ -1,5 +1,5 @@
 import type { Desk } from './desk.ts'
-import { digits15 } from './rounding.ts'
+import { digits15 } from '../model/digits.ts'
 
 export const wholeBelow = (x: number): number => Math.floor(digits15(x))
 export function surelyCut(desk: Desk, x: number): number {

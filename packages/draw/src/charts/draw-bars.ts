@@ -11,7 +11,7 @@ import { themeShade } from './theme-colours.ts'
 
 export interface Mark { readonly series: number; readonly row: number; readonly place: (place: string) => Asked; readonly usual: string }
 export interface Drawn { readonly instructions: readonly Instruction[]; readonly marks: readonly Mark[] }
-const space = 3
+const space = 3, unseen = 1e-6
 function barLabel({ x, y, width, height }: Frame, flat: boolean, forward: boolean, place: string): Asked {
   const middleX = x + width / 2, middleY = y + height / 2
   if (place === 'ctr') return { x: middleX, y: middleY, across: 'middle', down: 'middle' }
@@ -37,7 +37,7 @@ export function drawBars(group: Group, keys: readonly number[], plot: PlotSpace,
       if (joins !== undefined && stacked && before !== undefined) { const p = at(plot, before.along, before.up), q = at(plot, start, to), stroke = strokeOf(joins.children.find((c) => typeof c !== 'string'), looks.theme, { line: themeShade('tx1', looks.theme) }); if (stroke !== undefined) instructions.push({ kind: 'path', path: `M${p.x} ${p.y}L${q.x} ${q.y}`, stroke }) }
       before = { along: start + flipped * wide, up: to }
       if (frame.width > 0 && frame.height > 0) instructions.push(...looks.shape(rectangle(frame.x, frame.y, frame.width, frame.height), frame, inverted && bar.to < bar.from ? undefined : look, inverted && bar.to < bar.from ? { fill: themeShade('bg1', looks.theme), line: usual } : { fill: usual }))
-      if (centre >= 0 && centre <= 1 && (to !== from || shows(bar.to))) marks.push({ series: s.number, row, usual: stacked ? 'ctr' : 'outEnd', place: (place) => barLabel(frame, plot.flat, forward, place) })
+      if (centre >= 0 && centre <= 1 && (Math.abs(to - from) > unseen || shows(bar.to))) marks.push({ series: s.number, row, usual: stacked ? 'ctr' : 'outEnd', place: (place) => barLabel(frame, plot.flat, forward, place) })
     }
   }
   return { instructions, marks }

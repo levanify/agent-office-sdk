@@ -92,7 +92,7 @@ function walk(step: Step, longest: number, mostTexts: number): { readonly states
 it('S01 keeps every promise in every state of a small version of the editor', () => {
   const wide = walk(sheetEditor.step, 1, 2), long = walk(sheetEditor.step, 4, 1)
   expect([wide.wrong, long.wrong]).toEqual([undefined, undefined])
-  expect(wide.states).toBe(1)
+  expect(wide.states).toBeGreaterThan(20_000)
 }, 120_000)
 
 const mistakes: readonly (readonly [string, Step])[] = [

@@ -1,4 +1,5 @@
 import type { MouseEvent, PointerEvent } from 'react'
+import { mayOpen } from '@office/draw'
 import { openLink } from '@office/draw/editor'
 import type { Point } from '@office/draw/editor'
 import { gripAt } from './grips.ts'
@@ -59,7 +60,7 @@ export class DeskPointer {
     }
     if (view.state.picture !== undefined) view.send({ kind: 'choosePicture', picture: undefined })
     const spot = at === undefined ? undefined : view.writing.text().spotAt(at), link = spot === undefined ? undefined : linkAt(view.doc, spot)
-    if (link !== undefined && (event.metaKey || event.ctrlKey || !view.canEdit)) { event.preventDefault(); if (/^(?:https?|mailto|tel):/i.test(link.target)) openLink(link.target); else view.goToBookmark(link.target); return }
+    if (link !== undefined && (event.metaKey || event.ctrlKey || !view.canEdit)) { event.preventDefault(); if (mayOpen(link.target)) openLink(link.target); else view.goToBookmark(link.target); return }
     view.writing.down(event)
   }
   #let(drag: Dragging): void {

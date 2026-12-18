@@ -11,7 +11,7 @@ import { makeExampleFiles } from './example-files.mjs'
 const [pictures, only] = process.argv.slice(2), root = fileURLToPath(new URL('../../../', import.meta.url)), folder = await mkdtemp(join(tmpdir(), 'deck-served-')), appFolder = join(folder, 'app'), mod = process.platform === 'darwin' ? 'Meta' : 'Control'
 const build = () => spawnSync(process.execPath, [join(root, 'app/node_modules/vite/bin/vite.js'), 'build', '--outDir', appFolder, '--emptyOutDir', '--logLevel', 'error'], { cwd: join(root, 'app'), encoding: 'utf8' })
 let built = build()
-for (let i = 0; i < 12 && built.stderr.includes('Found another Vite build'); i++) { await new Promise((go) => setTimeout(go, 5_000)); built = build() }
+for (let i = 0; i < 120 && built.stderr.includes('Found another Vite build'); i++) { await new Promise((go) => setTimeout(go, 5_000)); built = build() }
 if (built.status !== 0) { process.stderr.write(built.stderr); await rm(folder, { recursive: true, force: true }); process.exit(1) }
 const local = await startLocalDatabase(), database = await scratchDatabase(local.owner, local.password, () => undefined)
 const port = await new Promise((done) => { const probe = createServer(); probe.listen(0, () => { const { port: free } = probe.address(); probe.close(() => done(free)) }) })

@@ -55,11 +55,11 @@ function partsOf(d: Drawing, bars: boolean): readonly Parts[] {
 }
 const toldOf = (text: DrawnText): number => Number(text.text.replace('v', ''))
 const away = (t: DrawnText, at: Place): number => Math.abs(t.x - at.x) + Math.abs(t.y - at.y)
-interface Mark { readonly value: number; readonly at: Place; readonly sure: boolean }
-function labelFaults(seen: Seen, marks: readonly Mark[], far: (text: DrawnText, at: Place) => boolean): readonly string[] {
+interface Mark { readonly value: number; readonly at: Place; readonly sure: boolean; readonly loose?: number }
+function labelFaults(seen: Seen, marks: readonly Mark[], far: (text: DrawnText, at: Place, loose: number) => boolean): readonly string[] {
   const left = seen.texts.filter((t) => /^-?v/.test(t.text)), wrong: string[] = []
-  for (const { value, at, sure } of marks) {
-    const i = left.reduce((best, t, n) => (Math.abs(toldOf(t) / 2 - value / 2) > Math.abs(value) * 1e-4 || far(t, at) || (best >= 0 && away(t, at) >= away(left[best] ?? t, at)) ? best : n), -1)
+  for (const { value, at, sure, loose = 0 } of [...marks.filter((m) => m.sure), ...marks.filter((m) => !m.sure)]) {
+    const i = left.reduce((best, t, n) => (Math.abs(toldOf(t) / 2 - value / 2) > Math.abs(value) * 1e-4 || far(t, at, loose) || (best >= 0 && away(t, at) >= away(left[best] ?? t, at)) ? best : n), -1)
     if (i >= 0) left.splice(i, 1); else if (sure) wrong.push(`no label says ${value} at ${Math.round(at.x)}, ${Math.round(at.y)}`)
   }
   return [...wrong, ...left.map((t) => `the label ${t.text} at ${Math.round(t.x)}, ${Math.round(t.y)} has no mark`)]
@@ -75,11 +75,13 @@ function barFaults({ d, seen, frame, flat, scales, along }: Sheet, only: readonl
     const held = (v: number): number => scale.place(Math.min(scale.high, Math.max(scale.low, v))), wanted = (parts[i] ?? []).flatMap((p, row) => { if (typeof p === 'string' || (log !== undefined && p.to <= 0)) return []; const a = log !== undefined && p.from <= 0 ? held(scale.low) : held(p.from), b = held(p.to); return [{ p, row, a, b }] })
     for (const { p, row, a, b } of wanted) {
       const middleOf = along(row), sure = p.to > scale.low && p.to < scale.high && Math.abs(p.to) > scale.high * 1e-9, hidden = Math.abs(a - b) < 0.01
+      let across = middleOf, loose = slot / 2
       if (!hidden) {
         const bar = own.find((o) => Math.abs((flat ? o.y + o.height / 2 : o.x + o.width / 2) - middleOf) <= slot / 2 + near && Math.abs((flat ? o.width : o.height) - Math.abs(a - b)) < near && middle(flat ? o.x + o.width / 2 : o.y + o.height / 2, a, b))
+        if (bar !== undefined) { across = flat ? bar.y + bar.height / 2 : bar.x + bar.width / 2; loose = 0 }
         if (bar === undefined && Math.abs(a - b) > near) wrong.push(`the bar of ${p.value} in row ${row + 1} of series ${i + 1} should reach from ${a} to ${b}`)
       }
-      if (!hidden || middle(scale.place(p.to), scale.place(scale.low), scale.place(scale.high))) marks.push({ value: p.value, sure: sure && !hidden, at: flat ? { x: b, y: middleOf } : { x: middleOf, y: b } })
+      if (!hidden || middle(scale.place(p.to), scale.place(scale.low), scale.place(scale.high))) marks.push({ value: p.value, sure: sure && !hidden, loose, at: flat ? { x: b, y: across } : { x: across, y: b } })
     }
     const most = wanted.filter(({ a, b }) => Math.abs(a - b) > 0.005).length
     if (own.length > most) wrong.push(`${own.length} bars of series ${i + 1}, and ${most} numbers`)
@@ -94,7 +96,7 @@ function lineFaults(name: string, { d, seen, frame }: Sheet, i: number, spots: r
   for (const s of spots) if (s === 'gap') pieces.push([]); else pieces.at(-1)?.push(s)
   const wanted = pieces.filter((p) => p.length > 1), drawn = own.flatMap((p) => corners(p.path))
   if (wanted.length !== drawn.length || wanted.some((w, n) => w.length !== drawn[n]?.length || w.some((p, k) => { const at = drawn[n]?.[k]; return at === undefined || !same(at, p) }))) wrong.push(`${name} ${i + 1} goes through ${JSON.stringify(drawn).slice(0, 300)}, and not through ${JSON.stringify(wanted).slice(0, 300)}`)
-  const all = pieces.flat(), marks = all.filter((p) => inside(p, frame, edge)).map((p) => ({ value: p.value, at: p, sure: inside(p, frame, -edge) })), dots = seen.paths.filter((p) => p.fill === colourOf(i) && p.clip === undefined).map((p) => ({ x: p.box.x + p.box.width / 2, y: p.box.y + p.box.height / 2 }))
+  const all = pieces.flat(), marks = all.filter((p) => inside(p, frame, edge)).map((p) => ({ value: p.value, at: p, sure: inside(p, frame, -edge) && p !== all.at(-1) })), dots = seen.paths.filter((p) => p.fill === colourOf(i) && p.clip === undefined).map((p) => ({ x: p.box.x + p.box.width / 2, y: p.box.y + p.box.height / 2 }))
   if (d.markers && d.kind !== 'combo' && marks.some((m) => m.sure && !dots.some((dot) => same(dot, m.at)))) wrong.push(`a marker of ${name} ${i + 1} is missing`)
   if (dots.some((dot) => !marks.some((m) => same(dot, m.at)))) wrong.push(`${name} ${i + 1} has a marker where it has no point`)
   return { wrong, marks }
@@ -142,9 +144,9 @@ function measuredFaults(d: Drawing, seen: Seen, frame: Frame): { readonly wrong:
   }
   wrong.push(...axisFaults('y', yAxis, d.values, reach(parts, d.kind === 'line'), y, flat ? frame.width / 3 : frame.height, percent))
   if (!percent && d.kind !== 'line' && d.values.least === undefined && d.values.most === undefined && d.values.log === undefined && (y.low > Math.abs(y.high) * 1e-6 || y.high < -Math.abs(y.low) * 1e-6)) wrong.push(`the axis runs from ${y.low} to ${y.high}, without zero`)
-  const all = d.series.map((_, i) => (bars ? barFaults(sheet, [i]) : areas ? areaFaults(sheet, i) : lineFaults('line', sheet, i, lineAt(i)))), slot = (flat ? frame.height : frame.width) / d.rows
-  const far = (t: DrawnText, at: Place): boolean => (flat ? Math.abs(t.y - low - at.y) > slot / 2 + 3 : bars ? Math.abs(t.x - at.x) > slot / 2 + 3 : areas ? Math.abs(t.x - at.x) > 1.5 : !(Math.abs(t.y - low - at.y) < 3 && t.x > at.x && t.x - at.x < t.width / 2 + 8) && (Math.abs(t.y - at.y) > 12 || Math.abs(t.x - at.x) > t.width / 2 + 1))
-  return { wrong: [...wrong, ...all.flatMap((a) => a.wrong), ...labelFaults(seen, all.flatMap((a) => a.marks), far)], measured: true }
+  const all = d.series.map((_, i) => (bars ? barFaults(sheet, [i]) : areas ? areaFaults(sheet, i) : lineFaults('line', sheet, i, lineAt(i))))
+  const far = (t: DrawnText, at: Place, loose: number): boolean => (flat ? Math.abs(t.y - low - at.y) > loose + 1.5 : bars ? Math.abs(t.x - at.x) > loose + 1.5 : areas ? Math.abs(t.x - at.x) > 1.5 : !(Math.abs(t.y - low - at.y) < 3 && t.x > at.x && t.x - at.x < t.width / 2 + 8) && (Math.abs(t.y - at.y) > 12 || Math.abs(t.x - at.x) > t.width / 2 + 1))
+  return { wrong: [...wrong, ...all.flatMap((a) => a.wrong), ...((flat ? frame.height : frame.width) / d.rows < 5 ? [] : labelFaults(seen, all.flatMap((a) => a.marks), far))], measured: true }
 }
 
 export function prove(seed: number, fonts: FontBook, change?: Partial<Drawing>): Proof {

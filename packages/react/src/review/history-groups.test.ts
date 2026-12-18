@@ -13,7 +13,7 @@ describe('the history as a person reads it', () => {
     expect(grouped([change(9, 'Ana', 'web', 2, 'q_1'), change(7, 'Ana', 'web', 1, 'q_1')]).map((g) => [g.from, g.to])).toEqual([[8, 9], [6, 7]])
   })
   it('H01 says in words what an edit did, and calls an undo that was undone "put back"', () => {
-    expect(['insertRows, insertRows, setCells', 'Type in C4', 'Took back: Took back: Type in C4', ''].map(wordsOf)).toEqual(['Insert rows, 2 times, set cells', 'Type in C4', 'Put back: Type in C4', 'Changed this file'])
+    expect(['setCells Sheet1!A1, Sheet1!B2; insertRows 2 times; setName Growth', 'rename Plan', 'Type in C4', 'Took back: setCells Sheet1!A1', 'Took back: Took back: Type in C4', ''].map(wordsOf)).toEqual(['Set cells Sheet1!A1, Sheet1!B2; insert rows 2 times; set name Growth', 'Rename Plan', 'Type in C4', 'Took back: Set cells Sheet1!A1', 'Put back: Type in C4', 'Changed this file'])
   })
   it('T16 says who chose what in a merge, why and who handed it over, and counts what was only looked at', () => {
     const agent = { by: 'Claude, for Ben', via: 'agent', why: 'It is signed', handedOverBy: 'Ada' }, ben = { by: 'Ben', via: 'web' }, both = ['main', 'draft'], one = ['draft']

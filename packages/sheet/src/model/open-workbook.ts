@@ -92,8 +92,8 @@ export class Workbook implements WorkbookReader, WritesMargin {
     return fromRow === undefined || toRow === undefined || fromColumn === undefined || toColumn === undefined ? undefined : { fromRow, fromColumn, toRow, toColumn }
   }
   readonly anchorFor = (address: string): UserText | undefined => {
-    const seen = this.#seen, { text, rows: madeRow, columns: madeColumn } = withoutMadeNames(address, seen, (sheet) => this.sheet(sheet)?.name), spot = readSpot(text), name = spot?.sheet?.toLowerCase(), id = name === undefined ? this.#sheets[0]?.id : seen?.sheets.find((s) => s.name.toLowerCase() === name)?.id
-    const sheet = (id === undefined ? undefined : this.sheet(id)) ?? (name === undefined ? undefined : this.sheetNamed(name))
+    const seen = this.#seen, { text, rows: madeRow, columns: madeColumn } = withoutMadeNames(address, seen, (sheet) => this.sheet(sheet)?.name), spot = readSpot(text), name = spot?.sheet?.toLowerCase()
+    const before = seen?.sheets.find((s) => s.name.toLowerCase() === name), sheet = name === undefined ? this.#sheets[0] : this.sheetNamed(name) ?? (before === undefined ? undefined : this.sheet(before.id))
     if (sheet === undefined || spot === undefined) return undefined
     const rows = seen?.rows(sheet.id) ?? sheet.rows, columns = seen?.columns(sheet.id) ?? sheet.columns, { used } = sheet, box = spot.box ?? { fromRow: 1, fromColumn: 1, toRow: Math.max(1, used.rows), toColumn: Math.max(1, used.columns) }
     const fromRow = madeRow ?? rows.keyAt(box.fromRow), toRow = madeRow ?? rows.keyAt(box.toRow), fromColumn = madeColumn ?? columns.keyAt(box.fromColumn), toColumn = madeColumn ?? columns.keyAt(box.toColumn)
@@ -167,7 +167,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly removeRows = (id: SheetId, runs: readonly Run<'RowKey'>[], fill: readonly Run<'RowKey'>[], forget: boolean): void => this.#lines(id).rows.remove(runs, fill, forget)
   readonly removeColumns = (id: SheetId, runs: readonly Run<'ColumnKey'>[], fill: readonly Run<'ColumnKey'>[], forget: boolean): void => this.#lines(id).columns.remove(runs, fill, forget)
   readonly putOutside = (next: readonly OutsideBook[]): readonly OutsideBook[] => { const before = this.#outside; this.#outside = next; this.moved(); return before }
-  readonly beginBatch = (): void => { this.#seen = new SeenHere(this.#sheets.map(({ id, name }) => ({ id, name }))) }
+  readonly beginBatch = (): void => { this.#seen = new SeenHere(this.#sheets.map(({ id, name }) => ({ id, name })), this.#sheets.flatMap((s) => s.parts.tables.map(({ id, name }) => ({ id, name })))) }
   readonly name = (made: Made): void => { this.#seen?.name(made) }
   readonly putSheets = (next: readonly Sheet[]): readonly Sheet[] => { const before = this.#sheets; this.#sheets = next; this.moved(); return before }
   readonly putNames = (next: readonly DefinedName[]): readonly DefinedName[] => { const before = this.#names; this.#names = next; this.renamed(); return before }
@@ -218,16 +218,17 @@ function withoutMadeNames(address: string, seen: Seen | undefined, nameOf: (shee
     const made = seen?.made.find((m) => m.as === name)
     if (made?.row !== undefined) { rows = made.row; return '1' }
     if (made?.column !== undefined) { columns = made.column; return 'A' }
-    return made?.kind !== 'sheet' || made.sheet === undefined ? all : quotedSheet(seen?.sheets.find((s) => s.id === made.sheet)?.name ?? nameOf(made.sheet) ?? made.id)
+    return made?.kind !== 'sheet' || made.sheet === undefined ? all : quotedSheet(nameOf(made.sheet) ?? made.id)
   })
   return { text, rows, columns }
 }
 class SeenHere implements Seen {
-  readonly sheets: readonly { readonly id: SheetId; readonly name: string }[]
+  readonly sheets: Seen['sheets']
+  readonly tables: Seen['tables']
   readonly #rows = new Map<SheetId, Axis<'RowKey'>>()
   readonly #columns = new Map<SheetId, Axis<'ColumnKey'>>()
   #made: readonly Made[] = []
-  constructor(sheets: readonly { readonly id: SheetId; readonly name: string }[]) { this.sheets = sheets }
+  constructor(sheets: Seen['sheets'], tables: Seen['tables']) { this.sheets = sheets; this.tables = tables }
   get made(): readonly Made[] { return this.#made }
   readonly rows = (sheet: SheetId): Axis<'RowKey'> | undefined => this.#rows.get(sheet)
   readonly columns = (sheet: SheetId): Axis<'ColumnKey'> | undefined => this.#columns.get(sheet)

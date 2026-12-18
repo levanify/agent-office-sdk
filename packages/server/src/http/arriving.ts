@@ -1,6 +1,7 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import type { Context } from 'hono'
 import type { Arriving } from '../access/sign-in.ts'
+import { whyClosed } from '../access/why-closed.ts'
 import { addressOf, keepKey } from './caller.ts'
 import type { Doors } from './doors.ts'
 
@@ -8,6 +9,14 @@ export async function withPassword(c: Context, doors: Doors, email: string, pass
   const from = addressOf(c, doors), account = email.toLowerCase(), { pace } = doors
   if (!pace.isWithin('signInsToOneAccountFromOneAddress', `${account} ${from}`) || !pace.isWithin('signInsFromOneAddress', from) || !pace.isWithin('signInsToOneAccount', account)) return refuse('too_many', 'Too many tries. Wait a minute')
   return doors.signIn.withPassword(email, password)
+}
+export interface ClosedHere { readonly id: string; readonly name: string; readonly says: string; readonly mayBringBack: boolean }
+export async function closedHere({ signIn }: Doors, arrival: string): Promise<readonly ClosedHere[]> {
+  return (await signIn.closed(arrival)).map(({ id, name, closed_for: why, closed_at: at, closed_by: by, administrator }) => ({ id, name, says: whyClosed({ name, why, at, by }), mayBringBack: administrator && why === 'asked' }))
+}
+export async function broughtBack(c: Context, doors: Doors, arrival: string, organisation: string): Promise<true | Refusal> {
+  const back = await doors.signIn.bringBack(arrival, organisation, doors.now())
+  return isRefusal(back) ? back : intoOrganisation(c, doors, arrival, organisation)
 }
 export async function withInvite(doors: Doors, arriving: Arriving, invite: string): Promise<Arriving | Refusal> {
   const joined = await doors.signIn.acceptInvite(arriving.arrival, invite)

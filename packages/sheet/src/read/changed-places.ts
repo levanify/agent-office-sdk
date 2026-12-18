@@ -6,7 +6,7 @@ import { cellsIn, compact, contains } from '../model/boxes.ts'
 import { isError, shownValue, type Cell, type Result, type Scalar } from '../model/cell.ts'
 import { placeOfCell } from '../model/place.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import { withoutNoise } from '../values/rounding.ts'
+import { withoutNoise } from '../model/digits.ts'
 import { cellAt, cellReply, textOf } from './cell-reply.ts'
 import { boxName, cellName, placeOfSpot, shownAt, spotIn, type Spotted } from './places.ts'
 
@@ -42,7 +42,7 @@ export function changedPlaces(book: WorkbookReader, recorded: Recorded, { read, 
     const isRead = (readOn.get(sheet) ?? []).some((s) => contains(s.box, boxAt(row, column)))
     moved.push({ sheet, row, column, place: placeOfCell(sheet.id, rowKey, columnKey), cell, was, rank: isError(now) && !isError(valueOf(was)) ? 0 : isRead ? 1 : 2, size: sizeOfMove(valueOf(was), now), isWritten: its })
   }
-  const inOrder = moved.toSorted((a, b) => a.rank - b.rank || b.size - a.size), shown = inOrder.slice(0, most), rest = inOrder.slice(most)
+  const inOrder = moved.toSorted((a, b) => (a.rank === b.rank ? b.size - a.size : a.rank - b.rank)), shown = inOrder.slice(0, most), rest = inOrder.slice(most)
   const { places, left } = writtenBy(book, areas, most - shown.length)
   const found = [...shown.map((m): ChangedPlace => { const old = valueOf(m.was); return { place: m.place, shownAt: cellName(m.sheet, m.row, m.column), ...(old === null ? {} : { was: textOf(book, old, m.cell) }), now: withoutFormula(cellReply(book, m, m.cell)), ...(m.isWritten ? { wrote: true as const } : {}) } }), ...places, ...other.slice(0, mostRanges)]
   const more = rest.length + left.length + Math.max(0, other.length - mostRanges), where = rangesOf([...rest, ...left])

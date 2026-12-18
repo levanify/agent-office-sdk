@@ -4,7 +4,7 @@ import { Amount, KeptXml, UserText, listOf, record, type Gap, type Moment, type 
 import { Margin, type HasMargin, type MarginReader, type WritesMargin } from '@office/draw'
 import { Axis, type AxisReader } from './axis.ts'
 import { StoredFormula, type Cell, type Scalar } from './cell.ts'
-import { SheetId, columnKey, mostColumns, mostRows, rowKey, type ColumnKey, type RowKey } from './ids.ts'
+import { SheetId, type TableId, columnKey, mostColumns, mostRows, rowKey, type ColumnKey, type RowKey } from './ids.ts'
 import type { FreshCharts } from './fresh-charts.ts'
 import type { SheetLayout } from './meaning.ts'
 import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
@@ -44,6 +44,7 @@ export interface SheetReader {
 export interface Made { readonly as: string; readonly kind: 'rows' | 'columns' | 'sheet' | 'other'; readonly sheet: SheetId | undefined; readonly id: string; readonly row?: RowKey; readonly column?: ColumnKey }
 export interface Seen {
   readonly sheets: readonly { readonly id: SheetId; readonly name: string }[]
+  readonly tables: readonly { readonly id: TableId; readonly name: string }[]
   readonly rows: (sheet: SheetId) => AxisReader<'RowKey'> | undefined
   readonly columns: (sheet: SheetId) => AxisReader<'ColumnKey'> | undefined
   readonly made: readonly Made[]
@@ -67,6 +68,7 @@ export interface WorkbookReader extends HasMargin {
   readonly calculator: object | undefined
   readonly originalDoubt: string | undefined
   readonly seen: Seen | undefined
+  readonly sheetsBefore?: Seen['sheets'] | undefined
   readonly overlaps: (a: Place | Gap, b: Place) => boolean
   readonly layoutOf?: (sheet: SheetReader) => SheetLayout
   readonly freshCharts?: FreshCharts

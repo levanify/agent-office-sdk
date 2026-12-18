@@ -71,7 +71,7 @@ describe('what a viewer of a spreadsheet can reach', () => {
     const { reader } = openSheet(calculated())
     for (const what of ['content', 'trace'] as const) for (const { name } of reader.sheets) {
       const asked = (role: Role): unknown => { const part = readSheet(reader, { what, place: `'${name}'!A1:H20`, after: undefined, limit: 1_000, role }); return isRefusal(part) ? part : { ...part, marks: [...part.marks.keys()] } }
-      expect(asked('viewer')).toEqual(JSON.parse(JSON.stringify(asked('editor')).replaceAll('[1]Plan!', '[1]Other!').replaceAll('not here: Budget.xlsx', 'not here')))
+      expect(JSON.stringify(asked('viewer'))).toBe(JSON.stringify(asked('editor')).replaceAll('[1]Plan!', '[1]Other!').replaceAll('not here: Budget.xlsx', 'not here'))
     }
   })
   it('P11 tells nobody in a live change what a note or a comment says', () => {
@@ -84,6 +84,15 @@ describe('what a viewer of a spreadsheet can reach', () => {
       const back = file.accept(result.undo, atNine, {}, 'undo')
       for (const change of 'refusal' in back ? [result] : [result, back]) expect(JSON.stringify(changeFor(change, 'viewer', file.reader)), edit).not.toContain(secret)
     }
+  })
+  it('P11 P05 shows a viewer a number format that was unused when they opened the file and is used now', () => {
+    const file = fromFile(plain), percent = { edit: 'setStyle', range: 'A1', numberFormat: '0.0%' }
+    does(file, percent, { edit: 'setStyle', range: 'A1', numberFormat: '0' })
+    const theirs = openSheet(snapshotFor(file.reader, 'viewer')), sent = changeFor(does(file, percent), 'viewer', file.reader), formatOf = ({ reader }: OpenSheet): unknown => [...reader.sheets[0]?.filledRows.values() ?? []].flatMap((line) => [...line.values()].map((c) => reader.style(c.style).numberFormat))
+    if (sent === opensAgain) throw new Error('A new look does not need a new copy')
+    done(theirs.accept(sent.edits, atNine))
+    expect(formatOf(theirs)).toEqual(formatOf(file))
+    expect(formatOf(theirs)).toContain('0.0%')
   })
   it('P11 asks for a new copy when a change names something that a viewer does not have', () => {
     const file = fromFile({ ...plain, workbook: { after: quiet } })

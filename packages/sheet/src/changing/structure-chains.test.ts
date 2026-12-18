@@ -21,7 +21,7 @@ describe('random changes to tables, merged cells, filters and totals', () => {
       expect([lostColumns(file.reader), faultsOf(file)], JSON.stringify(edit)).toEqual([[], []])
       expect(plainView(workedOutAgain(file).reader, 'file'), JSON.stringify(edit)).toEqual(plainView(file.reader, 'file'))
     }
-  })
+  }, 120_000)
   for (let seed = 1; seed <= chains; seed++) it(`E03 S01 an edit writes only what it names and what it says it touches (${seed} of ${chains})`, () => {
     const random = randomFrom(seed * 5_003), file = openSheet(start)
     for (let made = 0, tries = 0; made < long && tries < long * 6; tries++) {

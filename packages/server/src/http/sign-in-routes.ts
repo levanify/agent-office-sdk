@@ -1,8 +1,9 @@
-import { isRefusal, refuse } from '@office/core'
-import { Hono } from 'hono'
+import { isRefusal, refuse, type Refusal } from '@office/core'
+import { Hono, type Context } from 'hono'
 import { z } from 'zod'
+import type { Arriving } from '../access/sign-in.ts'
 import { answered, readAs } from './answers.ts'
-import { foundOne, intoOrganisation, withInvite, withPassword } from './arriving.ts'
+import { broughtBack, closedHere, foundOne, intoOrganisation, withInvite, withPassword } from './arriving.ts'
 import { addressOf, cookieKey, forgetKey } from './caller.ts'
 import type { Doors } from './doors.ts'
 
@@ -12,16 +13,18 @@ const Chosen = z.strictObject({ arrival: word, organisation: word }), Founded = 
 
 export function signInRoutes(doors: Doors): Hono {
   const app = new Hono(), { signIn } = doors
-  app.post('/sign-in', async (c) => { const asked = await readAs(c, Known); return answered(c, isRefusal(asked) ? asked : await withPassword(c, doors, asked.email, asked.password)) })
+  const arrived = async (c: Context, arriving: Arriving | Refusal): Promise<Response> => answered(c, isRefusal(arriving) ? arriving : { ...arriving, closed: await closedHere(doors, arriving.arrival) })
+  app.post('/sign-in', async (c) => { const asked = await readAs(c, Known); return arrived(c, isRefusal(asked) ? asked : await withPassword(c, doors, asked.email, asked.password)) })
   app.post('/sign-in/new', async (c) => {
     const asked = await readAs(c, New)
     if (isRefusal(asked)) return answered(c, asked)
     if (!doors.pace.isWithin('newAccountsFromOneAddress', addressOf(c, doors))) return answered(c, refuse('too_many', 'Too many tries. Wait a minute'))
     const { key, email, name, password } = asked, isInvite = await signIn.invitation(key) !== undefined, made = await signIn.newPassword(key, email, name, password)
     const arriving = isRefusal(made) && isInvite ? await withPassword(c, doors, email, password) : made
-    return answered(c, isRefusal(arriving) ? made : isInvite ? await withInvite(doors, arriving, key) : arriving)
+    return arrived(c, isRefusal(arriving) ? made : isInvite ? await withInvite(doors, arriving, key) : arriving)
   })
   app.post('/sign-in/organisation', async (c) => { const asked = await readAs(c, Chosen); return answered(c, isRefusal(asked) ? asked : await intoOrganisation(c, doors, asked.arrival, asked.organisation)) })
+  app.post('/sign-in/back', async (c) => { const asked = await readAs(c, Chosen); return answered(c, isRefusal(asked) ? asked : await broughtBack(c, doors, asked.arrival, asked.organisation)) })
   app.post('/sign-in/found', async (c) => { const asked = await readAs(c, Founded); return answered(c, isRefusal(asked) ? asked : await foundOne(c, doors, asked.arrival, asked.name)) })
   app.get('/v1/sign-in', (c) => c.json({ with: doors.openIds.map(({ provider: { name, title } }) => ({ name, title, address: `${doors.origin}/sign-in/with/${name}` })) }))
   app.post('/v1/sign-in', async (c) => {

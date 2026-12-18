@@ -2,7 +2,7 @@ import { child, element, elementsOf, withChildren, type Element } from '@office/
 import { orderOf, standsOnce, valueOf } from './assembled.ts'
 import type { Drawn, KindRule } from './chart-rules.data.ts'
 import { kindRules } from './chart-rules.data.ts'
-import type { Dots, Labels, Line, PointStyle } from './chart-spec.ts'
+import { groupKinds, type Dots, type GroupKind, type Labels, type Line, type PointStyle } from './chart-spec.ts'
 import { noMarker, seriesKept, seriesLook } from './defaults.ts'
 import { pulled, put } from './assembled.ts'
 import { solid, type Colour } from './looks.ts'
@@ -49,11 +49,21 @@ function pointsFor(points: readonly PointStyle[], from: Drawn, to: Drawn): reado
   })
 }
 type Styled = Omit<Line, 'values' | 'ownLabels'>
-export function styledFor<S extends Styled>(s: S, from: Drawn, to: Drawn): S {
+const isRound = (drawn: Drawn): boolean => drawn === 'pie' || drawn === 'rings'
+const plainKind = (drawn: Drawn): GroupKind | undefined => groupKinds.find((kind) => kind === drawn || (kind === 'column' && kindRules[drawn].series === kindRules.column.series))
+export function asItWas<S extends Styled>(s: S, drawn: Drawn): { readonly s: S; readonly drawn: Drawn } {
+  const { before } = s, plain = seriesLook(drawn, s.number)
+  return before === undefined || !isRound(drawn) || JSON.stringify(s.look) !== JSON.stringify(plain) ? { s, drawn } : { drawn: before.drawn, s: { ...s, look: before.look, marker: before.marker, smooth: before.smooth, before: undefined } }
+}
+export function styledFor<S extends Styled>(said: S, drawn: Drawn, to: Drawn): S {
+  const { s, drawn: from } = isRound(to) ? { s: said, drawn } : asItWas(said, drawn), kind = isRound(to) && !isRound(from) ? plainKind(from) : undefined
+  return { ...dressedFor(s, from, to), before: kind === undefined ? isRound(to) ? s.before : undefined : { drawn: kind, look: s.look, marker: s.marker, smooth: s.smooth } }
+}
+function dressedFor<S extends Styled>(s: S, from: Drawn, to: Drawn): S {
   const before = kindRules[from], rule = kindRules[to]
   if (before.series === rule.series) return { ...s, labels: labelsFor(s.labels, rule) }
   const colour = mainColour(s.look, s.marker, from), plain = seriesLook(to, s.number)
-  const round = to === 'pie' || to === 'rings', look = colour === undefined || round || to === 'dots' ? plain : paintedWith(plain, colour, to)
+  const look = colour === undefined || isRound(to) || to === 'dots' ? plain : paintedWith(plain, colour, to)
   const marker = !rule.marker ? undefined : s.marker ?? (to === 'line' ? noMarker() : withColour(colour, s.number))
   const kept = keptFor(s.kept, to).filter((k) => k.name !== 'c:invertIfNegative')
   return { ...s, look, marker, smooth: rule.smooth && s.smooth, points: pointsFor(s.points, from, to), labels: labelsFor(s.labels, rule), kept: [...seriesKept(to).filter((k) => !kept.some((x) => x.name === k.name)), ...kept] }

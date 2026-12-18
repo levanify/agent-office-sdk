@@ -28,7 +28,7 @@ describe('edits that read results', () => {
       expect({ seed, edits, refused: 'refusal' in made ? made.refusal.refused : undefined }).toEqual({ seed, edits, refused: apart?.refused })
       if ('refusal' in made) continue
       together++
-      expect({ seed, edits, same: stateText(one.reader) === stateText(each.reader) }).toEqual({ seed, edits, same: true })
+      expect({ seed, edits, same: stateText(one.reader, 'trusted') === stateText(each.reader, 'trusted') }).toEqual({ seed, edits, same: true })
     }
     expect(together).toBeGreaterThan(4)
   }, 120_000)

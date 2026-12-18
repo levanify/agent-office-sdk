@@ -11,9 +11,12 @@ const NewKey = z.strictObject({ name: word.min(1), onlyReads: z.boolean() }), Ne
 const NewSigningKey = z.strictObject({ name: word, publicKey: z.union([z.string().max(10_000), z.record(z.string(), z.unknown())]).optional() })
 const NewWorkspace = z.strictObject({ name: word, zone: word.default('UTC') }), Named = z.strictObject({ name: word }), TeamMember = z.strictObject({ person: word, on: z.boolean() }), NewOwner = z.strictObject({ person: word })
 
-function noticeFor({ desk: { keeper } }: Doors, organisation: string, administrator: boolean, planEndsAt: Date | null, movesFrom: Date | undefined): { readonly notice?: string } {
-  const all = [keeper.world.right.notice({ organisation, administrator, plan_ends_at: planEndsAt }), movesFrom === undefined ? undefined : movesText(organisation, movesFrom)].filter((one) => one !== undefined)
-  return all.length === 0 ? {} : { notice: all.join('. ') }
+const used = (now: number, most: number | null): { readonly used: number; readonly most?: number } => ({ used: now, ...(most === null ? {} : { most }) })
+type Known = Exclude<Awaited<ReturnType<Doors['settings']['me']>>, Refusal>
+function shownMe({ desk: { keeper: { world: { right } } }, origin }: Doors, { administrators, planEndsAt, move, ...me }: Known): unknown {
+  const { organisation: { name }, administrator } = me, its = { organisation: name, administrator, plan_ends_at: planEndsAt }
+  const all = [right.notice(its, administrators), move === undefined ? undefined : movesText(name, administrator, move)].filter((one) => one !== undefined)
+  return { ...me, mcp: `${origin}/mcp`, onlyReads: right.refusal(right.arrival(), its) !== undefined, ...(all.length === 0 ? {} : { notice: all.join('. ') }) }
 }
 export function peopleRoutes(doors: Doors): Hono {
   const app = new Hono(), { settings, signIn, origin } = doors
@@ -24,7 +27,11 @@ export function peopleRoutes(doors: Doors): Hono {
   const taking = async <A, T>(c: Context, schema: z.ZodType<A>, run: (key: string, asked: A) => Promise<T | Refusal>, show?: (value: T) => unknown): Promise<Response> =>
     as(c, async (key) => { const asked = await readAs(c, schema); return isRefusal(asked) ? asked : run(key, asked) }, show)
 
-  app.get('/v1/me', (c) => as(c, settings.me.bind(settings), ({ planEndsAt, movesFrom, ...me }) => ({ ...me, mcp: `${origin}/mcp`, ...noticeFor(doors, me.organisation.name, me.administrator, planEndsAt, movesFrom) })))
+  app.get('/v1/me', (c) => as(c, settings.me.bind(settings), (me) => shownMe(doors, me)))
+  app.get('/v1/organisation', (c) => as(c, settings.planAndUse.bind(settings), (its) => ({
+    ...(its.plan === null ? {} : { plan: its.plan }), ...(its.ends_at === null ? {} : { endsAt: its.ends_at.toISOString() }),
+    files: used(its.files, its.most_files), people: used(its.people, its.most_people), agentWork: used(its.agent_work, its.most_agent_work),
+  })))
   app.post('/v1/organisation/delete', (c) => taking(c, Named, (key, { name }) => settings.deleteOrganisation(key, name, doors.now()), ({ until }) => ({ status: 'done', until: until.toISOString(), bringBack: `${origin}/sign-in` })))
   app.get('/v1/people', (c) => as(c, async (key) => {
     const people = await settings.people(key), teams = await settings.teams(key)

@@ -18,7 +18,6 @@ button, .press { display: block; width: 100%; margin: 0 0 10px; padding: 11px 14
 .main { color: var(--sheet); background: var(--main); border-color: var(--main) } ul { margin: 0 0 14px; padding-left: 20px } :focus-visible { outline: 3px solid var(--main); outline-offset: 2px }`
 const styleHash = (): string => createHash('sha256').update(style).digest('base64')
 
-export const inWords = (at: Date): string => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(at)
 export const hidden = (values: Readonly<Record<string, string>>): readonly Html[] => Object.entries(values).map(([name, value]) => html`<input type="hidden" name="${name}" value="${value}">`)
 export function page(c: Context, title: string, body: Html, options: { readonly status?: 200 | 400 | 403 | 404 | 429; readonly goesTo?: string } = {}): Response {
   c.header('content-security-policy', `default-src 'none'; style-src 'sha256-${styleHash()}'; form-action 'self'${options.goesTo === undefined ? '' : ` ${options.goesTo}`}; frame-ancestors 'none'; base-uri 'none'`)

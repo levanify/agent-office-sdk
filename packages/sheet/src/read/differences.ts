@@ -3,7 +3,7 @@ import { storeFormula } from '../calculator/formula-text.ts'
 import { quotedSheet } from '../model/address.ts'
 import { shownValue, type Cell } from '../model/cell.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import { withoutNoise } from '../values/rounding.ts'
+import { withoutNoise } from '../model/digits.ts'
 import { cellReply } from './cell-reply.ts'
 import { cellName } from './places.ts'
 
