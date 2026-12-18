@@ -1,4 +1,5 @@
 export const icons = {
+  menu: 'M2.500 4.500h11M2.500 8h11M2.500 11.500h11',
   bold: 'M5 3h4a2.5 2.5 0 0 1 0 5H5zM5 8h4.6a2.5 2.5 0 0 1 0 5H5z',
   italic: 'M7 3h5M4 13h5M9.5 3l-3 10',
   underline: 'M4.5 3v4.5a3.5 3.5 0 0 0 7 0V3M4 13.5h8',

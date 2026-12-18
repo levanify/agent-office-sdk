@@ -2,12 +2,12 @@ import { useId, type MouseEvent, type ReactNode } from 'react'
 import { Icon, type IconName } from './icon.tsx'
 
 export interface MenuItem { readonly says: string; readonly onPress: () => void; readonly icon?: IconName; readonly keys?: string; readonly off?: boolean; readonly danger?: boolean; readonly on?: boolean; readonly lineAbove?: boolean }
-interface Opened { readonly says: string; readonly icon?: IconName; readonly shown?: ReactNode; readonly off?: boolean; readonly children: ReactNode; readonly look?: 'quiet' | 'plain' }
+interface Opened { readonly says: string; readonly icon?: IconName; readonly shown?: ReactNode; readonly off?: boolean | undefined; readonly children: ReactNode; readonly look?: 'quiet' | 'plain' | 'main' }
 
-export function Over({ says, icon, shown, off = false, children, look = 'quiet' }: Opened): ReactNode {
+export function Over({ says, icon, shown, off, children, look }: Opened): ReactNode {
   const id = useId()
   return <>
-    <button type="button" className="ao-press" data-look={look} title={says} aria-label={says} aria-haspopup="true" popoverTarget={id} disabled={off}>{icon === undefined ? null : <Icon name={icon} />}{shown}<Icon name="down" /></button>
+    <button type="button" className="ao-press" data-look={look ?? 'quiet'} title={says} aria-label={says} aria-haspopup="true" popoverTarget={id} disabled={off}>{icon === undefined ? null : <Icon name={icon} />}{shown}<Icon name="down" /></button>
     <div id={id} popover="auto" className="ao-over">{children}</div>
   </>
 }
@@ -20,10 +20,10 @@ export function MenuItems({ items }: { readonly items: readonly MenuItem[] }): R
     </button>
   </div>)
 }
-export function Menu({ says, icon, shown, off = false, items, look = 'quiet' }: Omit<Opened, 'children'> & { readonly items: readonly MenuItem[] }): ReactNode {
+export function Menu({ says, icon, shown, off, items, look }: Omit<Opened, 'children'> & { readonly items: readonly MenuItem[] }): ReactNode {
   const id = useId()
   return <>
-    <button type="button" className="ao-press" data-look={look} title={says} aria-label={says} aria-haspopup="menu" popoverTarget={id} disabled={off}>{icon === undefined ? null : <Icon name={icon} />}{shown}{shown === undefined ? null : <Icon name="down" />}</button>
+    <button type="button" className="ao-press" data-look={look ?? 'quiet'} title={says} aria-label={says} aria-haspopup="menu" popoverTarget={id} disabled={off}>{icon === undefined ? null : <Icon name={icon} />}{shown}{shown === undefined ? null : <Icon name="down" />}</button>
     <div id={id} popover="auto" role="menu" aria-label={says} className="ao-over ao-menu"><MenuItems items={items} /></div>
   </>
 }

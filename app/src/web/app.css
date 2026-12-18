@@ -1,0 +1,3 @@
+@import "@office/react/look.css";
+html, body, #app { height: 100%; margin: 0; }
+body { background: #f3f4f7; overscroll-behavior: none; }

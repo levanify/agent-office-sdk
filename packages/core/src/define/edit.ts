@@ -2,6 +2,7 @@ import type { z } from 'zod'
 import type { MustBeReadonly, MustBeRecordable } from './recordable.ts'
 import type { Touch } from './place.ts'
 import type { Address, Amount, ArtifactId, NonEmpty, UserText } from './ids.ts'
+import { problemWith } from './input-problem.ts'
 import { frozen, isRefusal, refuse, type Refusal } from './refusal.ts'
 
 export type EditRole = 'commenter' | 'editor'
@@ -150,7 +151,7 @@ type Judged<Reader, Writer extends Reader, Name extends string, Stored, Reason e
 function parts<Reader, Writer extends Reader, Name extends string, Stored, Reason extends string>(d: Judged<Reader, Writer, Name, Stored, Reason>): StepParts<Reader, Writer> {
   const confirm = (state: Reader, recorded: unknown): Prepared<Writer> | Refusal => {
     const stored = d.stored.safeParse(recorded)
-    if (!stored.success) return refuse('invalid', stored.error.message)
+    if (!stored.success) return refuse('invalid', problemWith(stored.error))
     const said = frozen(stored.data)
     return d.check(state, said) ?? new PreparedEdit<Writer>(d.name, d.version, said, d.touches(state, said), (file) => d.check(file, said) ?? d.apply(file, said))
   }
@@ -162,7 +163,7 @@ export function defineEdit<Reader, Writer extends Reader>() {
     const step = parts<Reader, Writer, Name, Stored, Reason>(d)
     return new FinishedEdit(step, d, (state, raw, context) => {
       const input = d.input.safeParse(raw)
-      if (!input.success) return refuse('invalid', input.error.message)
+      if (!input.success) return refuse('invalid', problemWith(input.error))
       const resolved = d.resolve(state, input.data, context)
       return isRefusal(resolved) ? resolved : step.confirm(state, resolved)
     })
@@ -172,6 +173,25 @@ export function defineInverse<Reader, Writer extends Reader>() {
   return <const Name extends string, Stored, const Reason extends string = never>(d: Judged<Reader, Writer, Name, Stored, Reason>): Inverse<Reader, Writer, Name, Stored> =>
     new FinishedInverse(parts<Reader, Writer, Name, Stored, Reason>(d))
 }
+export interface Through<Reader, Writer, OwnReader, OwnWriter> { readonly read: (state: Reader) => OwnReader; readonly write: (file: Writer) => OwnWriter }
+function partsThrough<Reader, Writer extends Reader, OwnReader, OwnWriter>(step: Step<OwnReader, OwnWriter>, through: Through<Reader, Writer, OwnReader, OwnWriter>): StepParts<Reader, Writer> {
+  const same = (undo: Undo<OwnWriter>): Undo<Writer> => new UndoStep<Writer>(undo.edit, undo.version, undo.recorded)
+  return {
+    name: step.name, version: step.version, own: (recorded) => Step.own(step, recorded), again: (file, recorded) => same(replay(step, through.write(file), recorded)),
+    confirm: (state, recorded) => {
+      const ready = step.confirm(through.read(state), recorded)
+      return isRefusal(ready) ? ready : new PreparedEdit<Writer>(ready.edit, ready.version, ready.recorded, ready.touches, (file) => { const undo = ready.run(through.write(file)); return isRefusal(undo) ? undo : same(undo) })
+    },
+  }
+}
+export function editThrough<Reader, Writer extends Reader, OwnReader, OwnWriter extends OwnReader, Name extends string, Input, Stored>(edit: Edit<OwnReader, OwnWriter, Name, Input, Stored>, through: Through<Reader, Writer, OwnReader, OwnWriter>, example: NoInfer<Input>): Edit<Reader, Writer, Name, Input, Stored> {
+  const step = partsThrough(edit, through)
+  return new FinishedEdit(step, { role: edit.role, says: edit.says, refuses: edit.refuses, input: edit.input, example }, (state, raw, context) => {
+    const ready = edit.prepare(through.read(state), raw, context)
+    return isRefusal(ready) ? ready : step.confirm(state, ready.recorded)
+  })
+}
+export const inverseThrough = <Reader, Writer extends Reader, OwnReader, OwnWriter extends OwnReader, Name extends string, Stored>(inverse: Inverse<OwnReader, OwnWriter, Name, Stored>, through: Through<Reader, Writer, OwnReader, OwnWriter>): Inverse<Reader, Writer, Name, Stored> => new FinishedInverse(partsThrough(inverse, through))
 export const undoWith = <Writer, Stored>(
   edit: Step<never, Writer> & { readonly [types]: { readonly stored: (value: Stored) => Stored } },
   recorded: 0 extends 1 & Stored ? never : NoInfer<Stored>,

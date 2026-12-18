@@ -1,0 +1,38 @@
+import type { PastChange } from '../connection/papers.ts'
+
+export interface HistoryGroup { readonly key: string; readonly request: string | undefined; readonly changes: readonly PastChange[]; readonly by: string; readonly via: string | undefined; readonly at: string; readonly from: number; readonly to: number; readonly says: string }
+
+export const isByAgent = (via: string | undefined): boolean => via === 'agent' || via === 'application'
+const soon = 10 * 60_000
+const together = (later: PastChange, earlier: PastChange): boolean => {
+  if (later.by !== earlier.by || later.via !== earlier.via) return false
+  if (later.via !== undefined && later.via !== 'web') return later.request !== undefined && later.request === earlier.request
+  return new Date(later.at).getTime() - new Date(earlier.at).getTime() < soon
+}
+const editName = /^[a-z]+(?:[A-Z][a-z]*)+$/
+export function wordsOf(says: string | undefined): string {
+  if (says === undefined || says === '') return 'Changed this file'
+  const twice = 'Took back: Took back: '
+  if (says.startsWith(twice)) return `Put back: ${wordsOf(says.slice(twice.length))}`
+  const names = says.split(', ')
+  if (!names.every((name) => editName.test(name))) return says
+  return [...new Set(names)].map((name, at) => {
+    const times = names.filter((other) => other === name).length, words = name.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`)
+    return `${at === 0 ? `${words.slice(0, 1).toUpperCase()}${words.slice(1)}` : words}${times === 1 ? '' : `, ${times} times`}`
+  }).join(', ')
+}
+function groupOf(changes: readonly PastChange[]): HistoryGroup | undefined {
+  const newest = changes[0], oldest = changes.at(-1)
+  if (newest === undefined || oldest === undefined) return undefined
+  const said = [...new Set(changes.map((change) => wordsOf(change.says)))], [first = '', ...rest] = said
+  const whole = isByAgent(newest.via) ? newest.request : undefined
+  return { key: newest.id, request: whole, changes, by: newest.by, via: newest.via, at: newest.at, from: oldest.revision - 1, to: newest.revision, says: rest.length === 0 ? first : `${first}, and ${rest.length} more` }
+}
+export function grouped(changes: readonly PastChange[]): readonly HistoryGroup[] {
+  let groups: readonly (readonly PastChange[])[] = []
+  for (const change of changes) {
+    const open = groups.at(-1), last = open?.at(-1)
+    groups = open !== undefined && last !== undefined && last.revision === change.revision + 1 && together(last, change) ? [...groups.slice(0, -1), [...open, change]] : [...groups, [change]]
+  }
+  return groups.map(groupOf).filter((group) => group !== undefined)
+}

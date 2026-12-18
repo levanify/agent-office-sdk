@@ -1,0 +1,10 @@
+import type { FontBook } from '@office/draw'
+import {
+  changed, changeFor, common, copy, deck, differences, endings, guarded, links, markOf, pages, placeOf, read, readOffice, searchEntries, shownAt, signedBy, snapshotFor, textFits, valueAt, writeOffice, type Deck, type DeckReader,
+} from '@office/deck'
+import { serve, type Served } from '../artifacts/open-file.ts'
+
+export const decks = (fonts: FontBook): Served => serve<DeckReader, Deck>({
+  name: 'deck', core: deck, common, endings, readOffice, writeOffice: (file, ask) => writeOffice(file, { ...ask, fits: textFits(file, fonts) }), read, searchEntries, pages: (file, place) => pages(file, place, fonts),
+  placeOf, shownAt, valueAt, markOf, links, changed, differences, guarded, copy, snapshotFor, signedBy, changeFor,
+})

@@ -1,0 +1,6 @@
+export { OfficeProvider, type OfficeProviderProps } from './workspace/provider.tsx'
+export { OfficeWorkspace } from './workspace/office-workspace.tsx'
+export { ArtifactCard } from './workspace/artifact-card.tsx'
+export { useOfficeNow, type OfficeNow } from './hooks/use-office-now.ts'
+export { useOffice } from './hooks/use-office.ts'
+export type { Office, OfficeView, Screen, Selection } from './connection/office.ts'

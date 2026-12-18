@@ -1,0 +1,15 @@
+import type { DragEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
+import { Menu, type MenuItem } from '@office/draw/editor'
+import type { Entry } from '../connection/library.ts'
+import { KindIcon, kindNames } from '../controls/kind-icon.tsx'
+
+interface Row { readonly entry: Entry; readonly chosen: boolean; readonly items: readonly MenuItem[]; readonly onOpen: () => void; readonly onNear?: () => void; readonly onChoose: (how: 'only' | 'also' | 'upTo') => void; readonly onKey: (event: KeyboardEvent<HTMLElement>) => void; readonly onCarry: (event: DragEvent) => void; readonly onDrop: ((event: DragEvent) => void) | undefined; readonly onDragOver: ((event: DragEvent) => void) | undefined }
+export function EntryRow({ entry, chosen, items, onOpen, onNear, onChoose, onKey, onCarry, onDrop, onDragOver }: Row): ReactNode {
+  const click = (event: MouseEvent): void => { if (event.shiftKey) onChoose('upTo'); else if (event.metaKey || event.ctrlKey) onChoose('also'); else onOpen() }
+  return <li className="ao-entry" data-chosen={chosen ? 'yes' : undefined} draggable onDragStart={onCarry} onDragOver={onDragOver} onDrop={onDrop}>
+    <input type="checkbox" checked={chosen} aria-label={`Choose ${entry.title}`} onChange={() => { onChoose('also') }} />
+    <button type="button" className="ao-row-name" data-row={entry.id} onClick={click} onKeyDown={onKey} onPointerEnter={onNear} onFocus={onNear}><KindIcon kind={entry.kind} /><span>{entry.title}</span></button>
+    <span className="ao-row-kind">{kindNames[entry.kind]}</span>
+    <Menu says={`More for ${entry.title}`} icon="more" items={items} />
+  </li>
+}

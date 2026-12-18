@@ -1,0 +1,81 @@
+import { useState, type ReactNode } from 'react'
+import { atLeast, type PersonHere } from '@office/core'
+import type { HasMargin } from '@office/draw'
+import { IconPress, Press } from '@office/draw/editor'
+import type { Opened } from '../connection/connection.ts'
+import type { Ended, WorkHost } from '../connection/file-connection.ts'
+import { AskName } from '../controls/ask-name.tsx'
+import { Face } from '../controls/face.tsx'
+import { KindIcon } from '../controls/kind-icon.tsx'
+import { Nothing, Trouble, Waiting } from '../controls/loads.tsx'
+import { useConnection, useOffice } from '../hooks/use-office.ts'
+import { usePart, useStore } from '../hooks/use-store.ts'
+import { useTitle } from '../hooks/use-title.ts'
+import { CommentsPanel } from '../review/comments-panel.tsx'
+import { Downloads } from '../review/downloads.tsx'
+import { HistoryPanel } from '../review/history-panel.tsx'
+import { LostQuestion } from '../review/lost-question.tsx'
+import { Sharing } from '../controls/sharing.tsx'
+import { FileStatus } from './file-status.tsx'
+
+type AddressOf = (anchor: string) => string | undefined
+type Beside = 'comments' | 'history'
+const endings: Readonly<Record<Ended, { readonly title: string; readonly text: string }>> = {
+  no_access: { title: 'You cannot open this file any more', text: 'Its owner changed who has access. Ask them if you need it' },
+  deleted: { title: 'This file is in the bin', text: 'Somebody moved it there. Its owner can bring it back for 30 days' },
+  unreadable: { title: 'This page is out of date', text: 'Reload it to get the current version' },
+}
+const facesShown = 4
+
+export function FileScreen({ id }: { readonly id: string }): ReactNode {
+  const connection = useConnection(), office = useOffice(), now = useStore(connection.file(id))
+  switch (now.state) {
+    case 'opening': return <div className="ao-file"><Waiting says="Opening the file" lines={10} /></div>
+    case 'failed': return <div className="ao-file"><Nothing title="This file cannot be opened"><Trouble failure={now.failure} onAgain={() => { connection.again(id) }} /><Press says="Close it" onPress={() => { office.close(id) }} /></Nothing></div>
+    case 'open': return <OpenFile id={id} opened={now.opened} />
+  }
+}
+function OpenFile({ id, opened }: { readonly id: string; readonly opened: Opened }): ReactNode {
+  const { host, editor } = opened, office = useOffice(), place = usePart(office.places, (places) => places[id]), [beside, setBeside] = useState<Beside | undefined>(undefined), { ended, notices } = useStore(host)
+  const toggle = (which: Beside) => (): void => { setBeside(beside === which ? undefined : which) }, leave = (): void => { setBeside(undefined) }
+  return <div className="ao-file">
+    <FileHead id={id} host={host} place={place} beside={beside} onComments={toggle('comments')} onHistory={toggle('history')} />
+    {notices.length === 0 ? null : <ul className="ao-notices">{notices.map((notice) => <li key={notice.id} role="alert"><span>{notice.message}</span><IconPress says="Close this message" icon="close" onPress={() => { host.forget(notice.id) }} /></li>)}</ul>}
+    <div className="ao-file-body">
+      <div className="ao-editor">{ended === undefined ? editor() : <Nothing title={endings[ended].title}><p>{endings[ended].text}</p><Press says="Close it" look="plain" onPress={() => { office.close(id) }} /></Nothing>}</div>
+      {beside === 'comments' ? <CommentsPanel host={host} place={place} onClose={leave} /> : null}
+      {beside === 'history' ? <FileHistory host={host} onClose={leave} /> : null}
+    </div>
+    <LostQuestion host={host} />
+  </div>
+}
+function FileHistory({ host, onClose }: { readonly host: WorkHost<HasMargin>; readonly onClose: () => void }): ReactNode {
+  const { id, revision, role } = useStore(host)
+  return <HistoryPanel id={id} revision={revision} mayChange={atLeast(role, 'editor')} onGoTo={host.goTo} onClose={onClose} />
+}
+function atPlace({ name, place }: PersonHere, addressOf: AddressOf): string {
+  const address = place === undefined ? undefined : addressOf(place)
+  return address === undefined ? name : `${name}, at ${address}. Go there`
+}
+interface Head { readonly id: string; readonly host: WorkHost<HasMargin>; readonly place: string | undefined; readonly beside: Beside | undefined; readonly onComments: () => void; readonly onHistory: () => void }
+function FileHead({ id, host, place, beside, onComments, onHistory }: Head): ReactNode {
+  const { library, follow } = useConnection(), { role, people, kind, comments, addressOf } = useStore(host), { title } = useTitle(id), [asking, setAsking] = useState<'name' | 'share' | undefined>(undefined), entry = { id, kind, title }
+  const open = comments.filter((comment) => comment.open).length, leave = (): void => { setAsking(undefined) }
+  return <header className="ao-file-head">
+    <KindIcon kind={kind} />
+    {atLeast(role, 'editor') ? <button type="button" className="ao-title" title="Rename" onClick={() => { setAsking('name') }}>{title}</button> : <span className="ao-title">{title}</span>}
+    <FileStatus host={host} />
+    <span className="ao-spread" />
+    <Here people={people} addressOf={addressOf} onGo={(person) => { if (person.place !== undefined) host.goTo(person.place) }} />
+    {atLeast(role, 'commenter') ? <span className="ao-counted"><IconPress says={open === 0 ? 'Comments' : `Comments, ${open} open`} icon="comment" on={beside === 'comments'} onPress={onComments} />{open === 0 ? null : <small aria-hidden="true">{open}</small>}</span> : null}
+    {atLeast(role, 'editor') ? <IconPress says="History" icon="history" on={beside === 'history'} onPress={onHistory} /> : null}
+    <Downloads id={id} kind={kind} full={atLeast(role, 'editor')} place={place} />
+    {role === 'owner' ? <Press says="Share" icon="share" look="plain" onPress={() => { setAsking('share') }} /> : null}
+    {asking === 'name' ? <AskName title="Rename" label="Name" initialName={title} go="Rename" onName={async (name) => { follow(await library.rename(entry, name, ''), () => undefined) }} onLeave={leave} /> : null}
+    {asking === 'share' ? <Sharing entry={entry} onLeave={leave} /> : null}
+  </header>
+}
+function Here({ people, addressOf, onGo }: { readonly people: readonly PersonHere[]; readonly addressOf: AddressOf; readonly onGo: (person: PersonHere) => void }): ReactNode {
+  if (people.length === 0) return null
+  return <ul className="ao-here" aria-label="Who else is here">{people.slice(0, facesShown).map((person) => <li key={person.connection}><button type="button" onClick={() => { onGo(person) }}><Face name={person.name} colour={person.colour} says={atPlace(person, addressOf)} /></button></li>)}{people.length > facesShown ? <li>{people.length - facesShown} more</li> : null}</ul>
+}

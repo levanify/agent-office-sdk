@@ -1,0 +1,45 @@
+import { failureFrom, type Failure } from './failure.ts'
+import { Store } from './store.ts'
+
+export type Loaded<T> = { readonly state: 'loading' } | { readonly state: 'ready'; readonly value: T } | { readonly state: 'failed'; readonly failure: Failure }
+
+export class Resource<T> {
+  readonly #load: () => Promise<T>
+  readonly #store: Store<Loaded<T>>
+  #round = 0
+  #used = false
+  constructor(load: () => Promise<T>) {
+    this.#load = load
+    this.#store = new Store<Loaded<T>>({ state: 'loading' }, () => { this.#used = true; void this.refresh(); return () => { this.#round++ } })
+  }
+  get watched(): boolean { return this.#store.watched }
+  get finished(): boolean { return this.#used && !this.#store.watched }
+  readonly view = (): Loaded<T> => this.#store.view()
+  get subscribe(): Store<Loaded<T>>['subscribe'] { return this.#store.subscribe }
+  readonly refresh = async (): Promise<void> => {
+    const round = ++this.#round
+    const next = await this.#load().then((value): Loaded<T> => ({ state: 'ready', value }), (error: unknown): Loaded<T> => report(error))
+    const now = this.#store.view()
+    if (round !== this.#round || (next.state === 'failed' && next.failure.reason === 'offline' && now.state === 'ready')) return
+    this.#store.put(next)
+  }
+}
+const report = <T>(error: unknown): Loaded<T> => ({ state: 'failed', failure: failureFrom(error) })
+
+export class Shelf<T> {
+  readonly #all = new Map<string, Resource<T>>()
+  readonly #load: (key: string) => Promise<T>
+  constructor(load: (key: string) => Promise<T>) { this.#load = load }
+  readonly of = (key: string): Resource<T> => {
+    const there = this.#all.get(key)
+    if (there !== undefined) return there
+    const made = new Resource(() => this.#load(key))
+    this.#all.set(key, made)
+    return made
+  }
+  readonly clear = (): void => { this.#all.clear() }
+  readonly refresh = async (): Promise<void> => {
+    for (const [key, resource] of this.#all) if (resource.finished) this.#all.delete(key)
+    await Promise.all([...this.#all.values()].filter((resource) => resource.watched).map((resource) => resource.refresh()))
+  }
+}

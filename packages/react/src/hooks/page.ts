@@ -1,0 +1,50 @@
+import { Lifetime } from '@office/draw/editor'
+
+export const copyText = (text: string): Promise<void> => navigator.clipboard.writeText(text)
+export const goTo = (address: string): void => { window.location.assign(address) }
+export function startDownload(address: string): void {
+  const link = document.createElement('a')
+  link.href = address
+  link.download = ''
+  document.body.append(link)
+  link.click()
+  link.remove()
+}
+export interface ArrivalWords { readonly key: string | undefined; readonly invite: string | undefined; readonly email: string | undefined }
+export function arrivalWords(): ArrivalWords {
+  const words = new URLSearchParams(window.location.hash.slice(1))
+  return { key: words.get('key') ?? undefined, invite: words.get('invite') ?? undefined, email: words.get('email') ?? undefined }
+}
+export const forgetArrivalWords = (): void => { if (window.location.hash !== '') window.history.replaceState(null, '', window.location.pathname + window.location.search) }
+export const originOf = (server: string): string => new URL(server, window.location.href).origin
+export const chooseAll = (field: HTMLInputElement | null): void => { field?.focus(); field?.select() }
+
+export function filesChosen(endings: string, then: (files: readonly File[]) => void): void {
+  const field = document.createElement('input'), life = new Lifetime()
+  field.type = 'file'
+  field.multiple = true
+  field.accept = endings
+  life.listen<HTMLElementEventMap, 'change'>(field, 'change', () => { life.close(); then([...field.files ?? []]) })
+  life.listen<HTMLElementEventMap, 'cancel'>(field, 'cancel', life.close)
+  field.click()
+}
+
+export interface Dropping { readonly over: (on: boolean) => void; readonly files: (files: readonly File[]) => void }
+export const takesFiles = (dropping: Dropping) => (element: HTMLElement | null): (() => void) | undefined => {
+  if (element === null) return undefined
+  const life = new Lifetime(), hasFiles = (event: DragEvent): boolean => event.dataTransfer?.types.includes('Files') === true
+  life.listen<HTMLElementEventMap, 'dragenter'>(element, 'dragenter', (event) => { if (!hasFiles(event)) return; event.preventDefault(); dropping.over(true) })
+  life.listen<HTMLElementEventMap, 'dragover'>(element, 'dragover', (event) => { if (hasFiles(event)) event.preventDefault() })
+  life.listen<HTMLElementEventMap, 'dragleave'>(element, 'dragleave', (event) => { if (hasFiles(event) && !(event.relatedTarget instanceof Node && element.contains(event.relatedTarget))) dropping.over(false) })
+  life.listen<HTMLElementEventMap, 'drop'>(element, 'drop', (event) => {
+    if (!hasFiles(event)) return
+    event.preventDefault()
+    dropping.over(false)
+    dropping.files([...event.dataTransfer?.files ?? []])
+  })
+  return life.close
+}
+export function moveToRow(from: HTMLElement, by: number): void {
+  const rows = [...from.closest('ul')?.querySelectorAll<HTMLElement>('[data-row]') ?? []]
+  rows[rows.indexOf(from) + by]?.focus()
+}

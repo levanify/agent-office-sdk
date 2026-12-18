@@ -30,6 +30,7 @@ export class Lifetime {
     to.addEventListener(name, go, how)
     return this.until(() => { to.removeEventListener(name, go) })
   }
+  readonly follow = (subscribe: (go: () => void) => Stop, go: () => void): Stop => (this.#open ? this.until(subscribe(go)) : () => undefined)
   readonly close = (): void => {
     this.#open = false
     for (const stop of this.#stops) stop()

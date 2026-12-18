@@ -35,6 +35,9 @@ importers:
       '@office/core':
         specifier: workspace:*
         version: link:../packages/core
+      '@office/draw':
+        specifier: workspace:*
+        version: link:../packages/draw
       '@office/react':
         specifier: workspace:*
         version: link:../packages/react

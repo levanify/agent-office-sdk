@@ -3,14 +3,16 @@ import type { ActionName, Refusal } from '@office/core'
 import type { Hono } from 'hono'
 import { ConnectedApps } from '../access/connected-apps.ts'
 import { OpenId, type Provider } from '../access/openid.ts'
+import { OwnApplications } from '../access/own-application.ts'
 import { Settings } from '../access/settings.ts'
 import { SignIn } from '../access/sign-in.ts'
 import { allHandlers } from '../actions/handlers.ts'
-import type { Desk, Painter } from '../actions/handler.ts'
+import type { Desk } from '../actions/handler.ts'
 import { perform, type Reply } from '../actions/perform.ts'
 import { Keeper } from '../artifacts/keeper.ts'
 import { Looks } from '../artifacts/marks.ts'
 import { registryOf, type Served } from '../artifacts/open-file.ts'
+import { onTheSpot, Workbench, type Painter, type Workshop } from '../artifacts/workbench.ts'
 import { Contract } from '../contract/published.ts'
 import { isKnownOrigin } from '../http/caller.ts'
 import type { Doors } from '../http/doors.ts'
@@ -36,6 +38,7 @@ export interface ServerOptions {
   readonly version?: string
   readonly now?: () => Date
   readonly painter?: Painter
+  readonly workshop?: Workshop
   readonly signInWith?: readonly Provider[]
   readonly morePages?: (app: Hono) => void
 }
@@ -54,13 +57,13 @@ const idle = 10 * 60_000
 
 export function createServer(options: ServerOptions): Office {
   const { report, origin, alsoFrom = [], now = () => new Date() } = options, database = new Database(addressesOf(options.database.owner, options.database.password), report, options.database.connections)
-  const types = registryOf(options.types), keeper = new Keeper({ types, files: filesOnDisk(options.files), server: options.server ?? randomBytes(8).toString('hex'), now, report })
+  const types = registryOf(options.types), workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)), keeper = new Keeper({ types, workshop, files: filesOnDisk(options.files), server: options.server ?? randomBytes(8).toString('hex'), now, report })
   const contract = new Contract(), care = new Care(database, keeper), signIn = new SignIn(database), rooms = new Rooms(keeper, database), listening = new Set<Listening>()
   const quietly = (go: () => Promise<unknown>) => (): void => { go().catch(report) }, wake = quietly(() => care.run())
   const accessChanged = (organisation: string): void => { rooms.accessChanged(organisation) }, settings = new Settings(database, accessChanged)
-  const desk: Desk = { handlers: allHandlers(), problems: (name, reply) => contract.check(name, reply), database, keeper, looks: new Looks(), origin, painter: options.painter, accessChanged, folderChanged: accessChanged, wake }
+  const desk: Desk = { handlers: allHandlers(), problems: (name, reply) => contract.check(name, reply), database, keeper, looks: new Looks(), origin, accessChanged, folderChanged: accessChanged, wake }
   const doors: Doors = {
-    desk, signIn, settings, contract, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now)), tickets: rooms.tickets, pace: new Pace(now), version: options.version ?? '0.1.0',
+    desk, signIn, settings, contract, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database), ownApplications: new OwnApplications(database, origin, now), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now)), tickets: rooms.tickets, pace: new Pace(now), version: options.version ?? '0.1.0',
     mayTryAgain: (error) => error instanceof CommitUnknown,
   }
   const http = httpDoor(doors, (app) => { mcpRoutes(doors)(app); options.morePages?.(app) })
@@ -76,6 +79,8 @@ export function createServer(options: ServerOptions): Office {
       rooms.close()
       await Promise.all([...listening].map((its) => its.close()))
       await care.run().catch((error: unknown) => { report(error); return 0 })
+      await keeper.close()
+      await workshop.close()
       await database.close()
     },
   }

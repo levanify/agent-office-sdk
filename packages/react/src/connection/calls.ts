@@ -1,0 +1,81 @@
+import { z } from 'zod'
+import { actions, refuse, type ActionName } from '@office/core'
+import type { Lifetime } from '@office/draw/editor'
+import type { Answered, Asked, Door } from './door.ts'
+import { Failure, failureFrom, unreadable } from './failure.ts'
+
+type Definition<Name extends ActionName> = (typeof actions)[Name]
+export type InputOf<Name extends ActionName> = Omit<z.input<Definition<Name>['input']>, 'changeId' | 'request' | 'seen'> & { readonly changeId?: string; readonly request?: string; readonly seen?: readonly string[] }
+type Replies = { readonly [Name in ActionName]: z.output<Definition<Name>['reply']> }
+export type ReplyOf<Name extends ActionName> = Replies[Name]
+const replies: Readonly<{ [Name in ActionName]: z.ZodType<Replies[Name]> }> = {
+  search: actions.search.reply, fetch: actions.fetch.reply, download: actions.download.reply, open: actions.open.reply, upload: actions.upload.reply, create: actions.create.reply, edit: actions.edit.reply,
+  undo: actions.undo.reply, restore: actions.restore.reply, merge: actions.merge.reply, share: actions.share.reply, delete: actions.delete.reply, decide: actions.decide.reply,
+}
+
+const Refused = z.looseObject({ refused: z.string().optional(), reason: z.string().optional(), code: z.string().optional(), message: z.string().optional() })
+const Wrong = z.union([z.looseObject({ error: Refused }).transform((x) => x.error), Refused])
+const pauses: readonly number[] = [400, 1_200, 3_000]
+const letters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+const worthAnotherTry: readonly number[] = [502, 503, 504]
+const reasonOf = (status: number): string => status === 401 ? 'signed_out' : status === 403 || status === 404 ? 'not_allowed' : status === 503 ? 'maintenance' : status >= 500 ? 'server' : 'invalid'
+const messageOf = (status: number): string => status === 401 ? 'Sign in again to go on' : status === 403 || status === 404 ? 'You have no access to this, or it does not exist' : status === 503 ? 'The server is being looked after. Try again in a moment' : status >= 500 ? 'The server had a problem with this. Nothing was changed that you were not told about' : 'The server refused this'
+
+export function readJson(text: string): unknown {
+  try { return z.unknown().parse(JSON.parse(text)) } catch { return refuse('invalid', 'This is not JSON') }
+}
+
+export function freshId(length = 20): string {
+  return [...crypto.getRandomValues(new Uint8Array(length))].map((n) => letters[n % letters.length]).join('')
+}
+
+export class Calls {
+  readonly #door: Door
+  readonly #life: Lifetime
+  readonly #signedOut: () => void
+  #generation: string | undefined
+  constructor(door: Door, life: Lifetime, signedOut: () => void) {
+    this.#door = door
+    this.#life = life
+    this.#signedOut = signedOut
+  }
+  get generation(): string | undefined { return this.#generation }
+  heardGeneration(generation: string): void { this.#generation = generation }
+  readonly freshChangeId = (): string => `${this.#generation ?? 'g1'}-${freshId()}`
+
+  async act<Name extends ActionName>(name: Name, input: InputOf<Name>): Promise<ReplyOf<Name>> {
+    const action = actions[name], writes = action.kind !== 'reads'
+    const body = JSON.stringify(writes && input.changeId === undefined ? { ...input, changeId: this.freshChangeId() } : input)
+    const answer = await this.send({ method: 'POST', path: `/v1/${name}`, body })
+    return this.read(answer, replies[name])
+  }
+  readonly ask = async <Reply>(action: string, input: Readonly<Record<string, unknown>>, reply: z.ZodType<Reply>): Promise<Reply> => {
+    if (!(action in actions)) throw new Failure('invalid', `There is no action called ${action}`)
+    return this.read(await this.send({ method: 'POST', path: `/v1/${action}`, body: JSON.stringify(input) }), reply)
+  }
+  async send(asked: Asked): Promise<Answered> {
+    for (const pause of pauses) {
+      const answer = await this.#door.ask(asked).catch((error: unknown) => {
+        const failure = failureFrom(error)
+        if (failure.reason !== 'offline') throw failure
+        return undefined
+      })
+      if (answer !== undefined && !worthAnotherTry.includes(answer.status)) return this.#checked(answer)
+      await new Promise<void>((go) => { this.#life.after(pause, go) })
+    }
+    return this.#checked(await this.#door.ask(asked))
+  }
+  async read<Schema extends z.ZodType>(answer: Answered, schema: Schema): Promise<z.output<Schema>> {
+    const reply = schema.safeParse(readJson(await answer.text()))
+    if (!reply.success) throw unreadable()
+    return reply.data
+  }
+
+  async #checked(answer: Answered): Promise<Answered> {
+    if (answer.status >= 200 && answer.status < 300) return answer
+    const said = Wrong.safeParse(readJson(await answer.text()))
+    const reason = said.data?.reason ?? said.data?.refused ?? said.data?.code ?? reasonOf(answer.status)
+    if (answer.status === 401) this.#signedOut()
+    throw new Failure(reason === 'no_session' ? 'signed_out' : reason, said.data?.message ?? messageOf(answer.status))
+  }
+}
