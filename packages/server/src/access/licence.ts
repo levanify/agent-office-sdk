@@ -1,0 +1,54 @@
+import { createPublicKey, type KeyObject } from 'node:crypto'
+import { isRefusal, refuse, type Refusal } from '@office/core'
+import { compactVerify, errors } from 'jose'
+import { z } from 'zod'
+import { licenceTime, type LicenceTime } from '../store/licence-time.ts'
+import type { Database } from '../store/together/transaction.ts'
+import { judge, keptFor, look, noticeText, refusalText, type Kept, type Licence, type Standing } from './licence-rule.ts'
+
+export type { Licence, Standing }
+export const licenceKind = 'office-licence'
+const Signed = z.object({
+  id: z.string().min(1), customer: z.string().min(1), issued: z.string().refine((text) => !Number.isNaN(Date.parse(text))), lastDay: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((text) => !Number.isNaN(Date.parse(text))),
+}).readonly()
+
+function keyFrom(text: string): KeyObject | Refusal {
+  try { return createPublicKey(text) } catch { return refuse('unsupported', 'The public key for licences cannot be read. It is text that begins with "-----BEGIN PUBLIC KEY-----"') }
+}
+export async function readLicence(file: string, publicKey: string): Promise<Licence | Refusal> {
+  const key = keyFrom(publicKey), notOurs = (): Refusal => refuse('invalid', 'This licence file is not from us, or it was changed on the way. Use the file exactly as you received it, or ask for it again')
+  if (isRefusal(key)) return key
+  try {
+    const { payload, protectedHeader } = await compactVerify(file.replace(/\s/g, ''), key, { algorithms: ['EdDSA'] }), read = Signed.safeParse(JSON.parse(new TextDecoder().decode(payload)))
+    return protectedHeader.typ === licenceKind && read.success ? read.data : notOurs()
+  } catch (error) {
+    if (error instanceof errors.JOSEError || error instanceof SyntaxError) return notOurs()
+    throw error
+  }
+}
+
+const keptIn = (row: LicenceTime): Kept => ({ issued: row.issued.getTime(), latest: row.latest.getTime(), ahead: row.ahead_last === null || row.ahead_seconds === null ? undefined : { last: row.ahead_last.getTime(), held: row.ahead_seconds * 1000 } })
+export class LicenceWatch {
+  readonly licence: Licence
+  readonly #database: Database
+  readonly #now: () => Date
+  #kept: Kept
+  constructor(licence: Licence, database: Database, now: () => Date) { this.licence = licence; this.#database = database; this.#now = now; this.#kept = keptFor(licence, undefined) }
+
+  readonly keepTime = async (): Promise<void> => {
+    const { licence } = this, clock = this.#now().getTime()
+    this.#kept = await this.#database.atTheDoor(async (tx) => {
+      const row = await tx.one(licenceTime.hold, { issued: new Date(licence.issued) })
+      if (row === undefined) throw new Error('The database gave nothing back')
+      const { issued, latest, ahead } = look(keptFor(licence, keptIn(row)), clock)
+      await tx.tell(licenceTime.keep, { issued: new Date(issued), latest: new Date(latest), aheadLast: ahead === undefined ? null : new Date(ahead.last), aheadSeconds: ahead === undefined ? null : ahead.held / 1000 })
+      return { issued, latest, ahead }
+    })
+  }
+  standing(): Standing { return judge(this.licence, this.#kept, this.#now().getTime()) }
+  refusal(): Refusal | undefined { return this.standing().state === 'ended' ? refuse('not_allowed', refusalText(this.licence)) : undefined }
+  notice(isAdministrator: boolean): string | undefined {
+    const its = this.standing()
+    return isAdministrator ? noticeText(this.licence, its, this.#now().getTime()) : its.state === 'ended' ? refusalText(this.licence) : undefined
+  }
+}

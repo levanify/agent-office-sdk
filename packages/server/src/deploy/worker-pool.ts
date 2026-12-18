@@ -21,7 +21,7 @@ class Hand {
   readonly #worker: Worker
   readonly #limits: Limits
   #end: ((ended: Ended<never>) => void) | undefined
-  readonly #ready: Promise<Ended<never> | undefined>
+  readonly #ready: Promise<Ended<never> | Ready>
   #isGone = false
   #lastPaper = ''
   constructor({ entry, gives }: PoolOptions, limits: Limits) {
@@ -30,8 +30,8 @@ class Hand {
     this.#worker.unref()
     this.#worker.on('error', (error: Error & { readonly code?: string }) => { this.#over(error.code === 'ERR_WORKER_OUT_OF_MEMORY' ? { kind: 'stopped', by: 'memory' } : { kind: 'died', error }) })
     this.#worker.on('exit', (code) => { this.#over({ kind: 'died', error: new Error(`A worker ended by itself with ${code}`) }) })
-    const { promise, resolve } = Promise.withResolvers<Ended<never> | undefined>()
-    this.#worker.once('message', (_: Ready) => { resolve(undefined) })
+    const { promise, resolve } = Promise.withResolvers<Ended<never> | Ready>()
+    this.#worker.once('message', (its: Ready) => { resolve(its) })
     this.#end = resolve
     this.#ready = promise
   }
@@ -44,8 +44,9 @@ class Hand {
     const { promise, resolve } = Promise.withResolvers<Ended<Tasks[K]['gives']>>(), worker = this.#worker, { seconds, megabytes } = this.#limits
     this.#lastPaper = paperIn(takes)
     worker.ref()
-    const ended = await this.#within(starting, this.#ready) ?? (this.isGone ? { kind: 'died', error: new Error('This worker had ended before') } : undefined)
-    if (ended !== undefined) return ended
+    const began = await this.#within(starting, this.#ready)
+    if (began.kind !== 'ready') return began
+    if (this.isGone) return { kind: 'died', error: new Error('This worker had ended before') }
     const stopLooking = every(lookEvery, () => { void this.#weigh(megabytes) })
     this.#end = resolve
     worker.once('message', resolve)

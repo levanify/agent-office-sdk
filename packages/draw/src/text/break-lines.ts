@@ -17,7 +17,7 @@ const blank = (code: number): boolean => code === 32 || code === 9 || code === 1
 const noTabs: ReadonlyMap<number, Tab> = new Map<number, Tab>()
 
 export function breakLines(shaped: ShapedText, paragraph: Paragraph, width: number, firstStart: number): readonly LineRange[] {
-  const { text, widths } = shaped, limit = width - paragraph.right, hasTabs = text.includes('\t'), several = /[\n\v\r]/.test(text)
+  const { text, widths } = shaped, limit = width - paragraph.right, narrowest = paragraph.align === 'justify' ? paragraph.justify?.narrowestSpace ?? 1 : 1, hasTabs = text.includes('\t'), several = /[\n\v\r]/.test(text)
   const lines: LineRange[] = []
   let from = 0, start = firstStart
   const measure = (to: number): LineRange => {
@@ -29,14 +29,21 @@ export function breakLines(shaped: ShapedText, paragraph: Paragraph, width: numb
     for (const tab of tabs.values()) sum += tab.width
     return { from, to, shownTo, start, width: sum, tabs, ended: false }
   }
+  const fits = (line: LineRange): boolean => {
+    const over = line.start + line.width - limit - 0.001
+    if (over <= 0 || narrowest >= 1 || line.tabs.size > 0) return over <= 0
+    let spaces = 0
+    for (let i = line.from; i < line.shownTo; i++) if (text.charCodeAt(i) === 32) spaces += widths[i] ?? 0
+    return over <= spaces * (1 - narrowest)
+  }
   const put = (line: LineRange, ended: boolean): void => { lines.push(ended ? { ...line, ended } : line); from = line.to; start = paragraph.left }
   const whole = several ? undefined : measure(text.length)
-  if (whole !== undefined && (whole.start + whole.width <= limit + 0.001 || text === '')) return [{ ...whole, ended: true }]
+  if (whole !== undefined && (fits(whole) || text === '')) return [{ ...whole, ended: true }]
   let last: LineRange | undefined
   for (const at of openings(text)) {
     for (;;) {
       const line = measure(at.position)
-      if (line.start + line.width <= limit + 0.001) { last = line; break }
+      if (fits(line)) { last = line; break }
       if (last !== undefined) { put(last, false); last = undefined; continue }
       const part = longest(shaped, from, at.position, limit - start)
       if (part >= at.position) { last = line; break }
@@ -51,8 +58,11 @@ export function breakLines(shaped: ShapedText, paragraph: Paragraph, width: numb
 }
 function* openings(text: string): Generator<{ readonly position: number; readonly required: boolean }> {
   const breaker = new LineBreaker(text)
+  let from = 0
   for (let next = breaker.nextBreak(); next !== null; next = breaker.nextBreak()) {
     const { position } = next, required = next.required && /[\n\v\r]/.test(text.charAt(position - 1))
+    for (const found of text.slice(from, position).matchAll(/[\p{L}\p{N}]-(?=\d)/gu)) yield { position: from + found.index + found[0].length, required: false }
+    from = position
     if (!required && position < text.length && text.charAt(position - 1) === '/') continue
     yield { position, required }
   }

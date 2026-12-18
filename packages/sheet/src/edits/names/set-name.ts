@@ -1,0 +1,52 @@
+import { defineEdit, isRefusal, placeFrom, record, refuse, UserText } from '@office/core'
+import { z } from 'zod'
+import { storeFormula } from '../../calculator/formula-text.ts'
+import { SheetName } from '../../changing/inputs.ts'
+import { words } from '../../changing/lasting.ts'
+import { findName, tableNames, whyBadName } from '../../changing/name-rules.ts'
+import { missing, saysNo } from '../../changing/refusing.ts'
+import { sheetSaid } from '../../changing/sheet-inputs.ts'
+import { Touches } from '../../changing/touching.ts'
+import { formulaFrom } from '../../changing/where.ts'
+import { cannotCalculate } from '../../changing/writes.ts'
+import { loadFormula } from '../../calculator/formula-text.ts'
+import { readSpot } from '../../model/address.ts'
+import { StoredFormula } from '../../model/cell.ts'
+import { SheetId } from '../../model/ids.ts'
+import type { Workbook } from '../../model/open-workbook.ts'
+import type { WorkbookReader } from '../../model/workbook.ts'
+import { undoable } from '../undo/put-back.ts'
+
+export const setName = defineEdit<WorkbookReader, Workbook>()({
+  name: 'setName', version: 1, role: 'editor', says: 'Give cells, a number or a formula a name, or change what a name means',
+  input: z.strictObject({ name: z.string().min(1).max(300), means: z.string().min(1).max(8_000).describe('Cells such as Revenue!B3:B6, or a formula such as =0.05'), sheet: SheetName.optional().describe('Only for this sheet. Left out, the name works everywhere'), note: z.string().max(255).optional() }),
+  stored: record({ name: UserText, sheet: SheetId.optional(), means: StoredFormula, note: UserText.optional() }),
+  refuses: ['deleted', 'bad_name', 'name_taken', 'unsupported'],
+  resolve: (book, { name, means, sheet, note }) => {
+    const id = sheet === undefined ? undefined : sheetSaid(book, sheet), address = !means.startsWith('='), home = isRefusal(id) ? undefined : id ?? book.sheets[0]?.id
+    if (isRefusal(id)) return id
+    if (home === undefined) return refuse('invalid', 'This workbook has no sheet')
+    if (address && sheet === undefined && readSpot(means)?.sheet === undefined && readSpot(means) !== undefined && book.sheets.length > 1) return refuse('invalid', `Name the sheet as well, such as Revenue!${means}`)
+    const formula = formulaFrom(book, address ? `=${means}` : means, { sheet: home }), wrong = isRefusal(formula) ? formula : cannotCalculate(book, formula)
+    if (isRefusal(formula)) return formula
+    if (wrong !== undefined) return wrong
+    const parts = formula.parts.map((p) => (typeof p === 'string' ? p : { ...p, sheet: p.sheet ?? home, ...(address ? { fixed: { fromRow: true, toRow: true, fromColumn: true, toColumn: true } } : {}) }))
+    return { name: words(name), means: storeFormula({ ...formula, parts }), ...(id === undefined ? {} : { sheet: id }), ...(note === undefined ? {} : { note: words(note) }) }
+  },
+  check: (book, { name, sheet }) => {
+    if (sheet !== undefined && book.sheet(sheet) === undefined) return missing('That sheet')
+    const bad = whyBadName(name)
+    return bad !== undefined ? saysNo(bad) : tableNames(book).some((t) => t.toLowerCase() === name.toLowerCase()) ? refuse('name_taken', `There is a table called ${name} already. Choose another name`) : undefined
+  },
+  touches: (book, { name, sheet, means }) => {
+    const touches = new Touches(book), home = sheet ?? book.sheets[0]?.id
+    touches.writes(placeFrom(`names/${name.toLowerCase()}`), 'content')
+    if (home !== undefined) touches.formulas(home, [loadFormula(means)])
+    return touches.done({ writes: placeFrom('names'), what: 'content' })
+  },
+  apply: (book, { name, sheet, means, note }) => undoable(book, (to) => {
+    const old = findName(book, name, sheet), next = { name: old?.name ?? name, means, hidden: false, ...(sheet === undefined ? {} : { sheet }), ...(note === undefined ? (old?.note === undefined ? {} : { note: old.note }) : { note }) }
+    to.names(old === undefined ? [...book.names, next] : book.names.map((n) => (n === old ? next : n)))
+  }),
+  example: { name: 'Growth', means: 'Revenue!D3:D7' },
+})

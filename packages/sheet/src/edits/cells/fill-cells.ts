@@ -1,0 +1,31 @@
+import { defineEdit, isRefusal, record } from '@office/core'
+import { z } from 'zod'
+import { filledWith } from '../../changing/filled.ts'
+import { LinksMayGo, RangeAddress } from '../../changing/inputs.ts'
+import { paste, Pasted } from '../../changing/paste.ts'
+import { pasteCheck, pasteTouches } from '../../changing/pasting.ts'
+import { locate } from '../../changing/where.ts'
+import { writeReasons } from '../../changing/writing.ts'
+import type { Workbook } from '../../model/open-workbook.ts'
+import type { WorkbookReader } from '../../model/workbook.ts'
+import { undoable } from '../undo/put-back.ts'
+
+export const fillCells = defineEdit<WorkbookReader, Workbook>()({
+  name: 'fillCells', version: 1, role: 'editor', says: 'Fill a range from its first row or column. Formulas shift, and a series goes on',
+  input: z.strictObject({
+    range: RangeAddress.describe('The cells to fill from together with the cells to fill, such as Revenue!C3:C20'), direction: z.enum(['down', 'right', 'up', 'left']),
+    mode: z.enum(['copy', 'series']).optional().describe('copy repeats what is there, and is the default. series goes on counting: numbers, dates, months, Q1'), from: z.int().min(1).optional().describe('How many rows or columns to fill from, when it is not clear'), linksMayGo: LinksMayGo,
+  }),
+  stored: record({ pasted: Pasted }),
+  refuses: writeReasons,
+  resolve: (book, { range, direction, mode = 'copy', from, linksMayGo }) => {
+    const found = locate(book, range)
+    if (isRefusal(found)) return found
+    const pasted = filledWith(book, found.sheet, found.box, direction, mode, from)
+    return isRefusal(pasted) ? pasted : { pasted: { ...pasted, ...(linksMayGo === true ? { linksMayGo } : {}) } }
+  },
+  check: (book, { pasted }) => pasteCheck(book, pasted),
+  touches: (book, { pasted }) => pasteTouches(book, pasted),
+  apply: (book, { pasted }) => undoable(book, (to) => { paste(to, pasted) }),
+  example: { range: 'Revenue!B12:D12', direction: 'right' },
+})

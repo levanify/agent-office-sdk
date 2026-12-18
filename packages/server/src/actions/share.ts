@@ -19,7 +19,8 @@ async function whom(work: Work, called: string): Promise<Whom | Refusal> {
   if (called === 'everyone') return { person: null, team: null, everyone: true, name: 'Everyone in the organisation', key: 'everyone' }
   const team = await work.tx.one(sharing.teamCalled, { called })
   if (team !== undefined) return { person: null, team: team.id, everyone: false, name: `The team ${team.name}`, key: team.id }
-  const person = await work.tx.one(sharing.personCalled, { called })
+  const [person, another] = await work.tx.all(sharing.personCalled, { called })
+  if (another !== undefined) return refuse('invalid', 'More than one person here has this address, because they sign in in different ways. Share with the ID of the one you mean')
   return person === undefined ? refuse('not_found', 'Nobody in this organisation has this address or ID. An administrator can invite them') : { person: person.id, team: null, everyone: false, name: person.name, key: person.id }
 }
 const owners = (all: readonly GrantRow[], without: string): boolean => all.some((g) => g.role === 4 && (g.person_id ?? g.team_id ?? 'everyone') !== without)

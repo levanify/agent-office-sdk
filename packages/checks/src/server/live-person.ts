@@ -54,5 +54,5 @@ export function goesLive(office: Office, who: Caller, artifact: string, revision
 const stored = (edit: string, recorded: unknown): StoredEdit => StoredEdit.parse({ edit, version: 1, recorded })
 export const puts = (line: string, text: string): StoredEdit => stored('setLine', { id: line, content: { kind: 'text', text } })
 export const remarks = (line: string, text: string, by: string): StoredEdit => stored('remark', { remark: { id: `r_${randomUUID().replaceAll('-', '')}`, line, text, secret: false, by, from: null } })
-export const links = (line: string, source: string): StoredEdit => stored('setLine', { id: line, content: { kind: 'linked', number: 1, source: { artifact: source, address: 'total', place: 'total', at: 1, mark: 'total|1' } } })
+export const links = (line: string, source: string, said: { readonly number?: number; readonly total?: number } = {}): StoredEdit => stored('setLine', { id: line, content: { kind: 'linked', number: said.number ?? 1, source: { artifact: source, address: 'total', place: 'total', at: 1, mark: `total|${said.total ?? 1}` } } })
 export const changing = (turn: number, base: number, edits: readonly StoredEdit[], changeId = `g1-${randomUUID()}`): FromBrowser => ({ kind: 'change', turn, base, changeId, edits })

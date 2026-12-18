@@ -43,9 +43,9 @@ export interface Shadow { readonly blur: number; readonly distance: number; read
 const layers = 8
 export const shadowNote = 'A soft shadow is drawn in steps, and its edge can look different'
 export function shadowBehind(paths: readonly { readonly path: string; readonly filled: boolean; readonly line: number }[], { blur, distance, angle, colour, opacity }: Shadow): readonly Instruction[] {
-  const soft = blur > 0.5, count = soft ? layers : 1, each = soft ? 1 - Math.sqrt(Math.sqrt(Math.sqrt(1 - Math.min(0.99, opacity)))) : opacity
+  const soft = blur > 0.5, count = soft ? layers : 1, strength = (i: number): number => (soft ? 1 - (1 - opacity * (i + 1) / count) / (1 - opacity * i / count) : opacity)
   const inside = Array.from({ length: count }, (_, i): readonly Instruction[] => {
-    const wide = soft ? blur * (1 - i / count) : 0
+    const wide = soft ? blur * (1 - i / count) : 0, each = strength(i)
     return paths.map(({ path, filled, line }): Instruction => ({ kind: 'path', path, ...(filled ? { fill: { kind: 'solid', colour, opacity: each } } : {}), ...(wide + line > 0 && !(filled && wide === 0) ? { stroke: { colour, width: wide + line, join: 'round', opacity: each } } : {}) }))
   }).flat()
   return [{ kind: 'group', matrix: [1, 0, 0, 1, distance * cosine(angle), distance * sine(angle)], inside }]

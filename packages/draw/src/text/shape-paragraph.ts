@@ -26,6 +26,12 @@ export function shapeParagraph(paragraph: Paragraph, fonts: FontBook, scale: num
   let start = 0
   for (const run of paragraph.runs) {
     const note = fonts.note(run.font.family), full = run.size * scale * (run.raise === undefined || run.raise === 0 ? 1 : raisedSize)
+    if (run.box !== undefined) {
+      items.push({ from: start, to: start + run.text.length, run, face: fonts.face(run.font), size: full, level: levels?.[start] ?? 0, glyphs: [] })
+      widths[start] = run.box.width
+      start += run.text.length
+      continue
+    }
     if (note !== undefined) notExact.add(note)
     for (const part of partsOf(run, start, levels)) {
       const shown = text.slice(part.from, part.to), size = part.small ? full * smallCapital : full

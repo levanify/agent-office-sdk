@@ -1,7 +1,7 @@
 import { useId, type MouseEvent, type ReactNode } from 'react'
 import { Icon, type IconName } from './icon.tsx'
 
-export interface MenuItem { readonly says: string; readonly onPress: () => void; readonly icon?: IconName; readonly keys?: string; readonly off?: boolean; readonly danger?: boolean; readonly on?: boolean; readonly lineAbove?: boolean }
+export interface MenuItem { readonly says: string; readonly onPress: () => void; readonly icon?: IconName; readonly keys?: string; readonly off?: boolean; readonly danger?: boolean; readonly on?: boolean; readonly lineAbove?: boolean; readonly until?: number }
 interface Opened { readonly says: string; readonly icon?: IconName; readonly shown?: ReactNode; readonly off?: boolean | undefined; readonly children: ReactNode; readonly look?: 'quiet' | 'plain' | 'main' }
 
 export function Over({ says, icon, shown, off, children, look }: Opened): ReactNode {
@@ -13,7 +13,7 @@ export function Over({ says, icon, shown, off, children, look }: Opened): ReactN
 }
 const closeAround = (event: MouseEvent<HTMLElement>): void => { event.currentTarget.closest<HTMLElement>('[popover]')?.hidePopover() }
 export function MenuItems({ items }: { readonly items: readonly MenuItem[] }): ReactNode {
-  return items.map((item) => <div key={item.says} role="none">
+  return items.map((item) => <div key={item.says} role="none" data-until={item.until}>
     {item.lineAbove === true ? <div className="ao-line" role="separator" /> : null}
     <button type="button" role={item.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={item.on} className="ao-item" data-danger={item.danger === true ? 'yes' : undefined} disabled={item.off} onClick={(event) => { closeAround(event); item.onPress() }}>
       {item.on === true ? <Icon name="check" /> : item.icon === undefined ? null : <Icon name={item.icon} />}{item.says}{item.keys === undefined ? null : <kbd>{item.keys}</kbd>}

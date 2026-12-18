@@ -20,7 +20,7 @@ function Review({ file, shown, onChanged }: { readonly file: string; readonly sh
   const { places } = shown, title = shown.title ?? 'this file', left = places.filter((one) => !one.decided), chosen = places.filter((one) => picked.has(one.place)), suggested = left.filter((one) => one.suggests !== undefined)
   const choose = (which: readonly ReviewPlace[], sideOf: (one: ReviewPlace) => Side | undefined): void => {
     work.run(async () => {
-      for (const one of which) { const side = sideOf(one); if (side !== undefined) for (const { item, both } of one.items) await papers.decide(shown.id, item, both ? side : 'draft') }
+      for (const one of which) { const side = sideOf(one); if (side !== undefined) for (const { item, choices } of one.items) await papers.decide(shown.id, item, choices.includes(side) ? side : choices[0] ?? side) }
       setPicked(new Set())
       await onChanged()
     })
@@ -47,12 +47,12 @@ function Review({ file, shown, onChanged }: { readonly file: string; readonly sh
 }
 interface Row { readonly one: ReviewPlace; readonly picked: boolean; readonly off: boolean; readonly onPick: () => void; readonly onChoose: (side: Side) => void; readonly onOpen: () => void }
 function PlaceRow({ one, picked, off, onPick, onChoose, onOpen }: Row): ReactNode {
-  const now = useNow(), { place, why, both, before, main, draft, merged, changedBy, changedAt, decided } = one
+  const now = useNow(), { place, why, both, before, main, draft, merged, changedBy, changedAt, decided, items } = one, leavesOut = items.every(({ choices }) => !choices.includes('draft'))
   const side = (which: Side): ReactNode => <button type="button" className="ao-side" aria-pressed={one.choice === which} disabled={off} onClick={() => { onChoose(which) }}><small>{sides[which]}{one.suggests === which ? <Said kind="good">The agent suggests this</Said> : null}</small><ValueOf cell={one[which]?.cell} text={one[which]?.text} /></button>
   return <li data-decided={decided ? 'yes' : undefined}>
     <header><input type="checkbox" checked={picked} aria-label={`Choose ${place}`} onChange={onPick} /><button type="button" className="ao-place" onClick={onOpen}>{place}</button><span>{why.join('. ')}</span>{changedBy === undefined ? null : <small>Changed in the file by {changedBy}{changedAt === undefined ? '' : `, ${agoFrom(changedAt, now)}`}</small>}</header>
     <div className="ao-three">{before === undefined ? null : <Fixed says="When the draft began" shown={before} />}{both ? <>{side('main')}{side('draft')}</>
-      : <>{main === undefined ? null : <Fixed says="In the file now" shown={main} />}{draft === undefined ? null : <Fixed says="In the draft" shown={draft} />}{merged === undefined ? null : <Fixed says="After the merge" shown={merged} />}<Press says={decided ? 'You have looked at this' : 'I have looked, go on with the draft'} look="plain" on={decided} off={off} onPress={() => { onChoose('draft') }} /></>}</div>
+      : <>{main === undefined ? null : <Fixed says="In the file now" shown={main} />}{draft === undefined ? null : <Fixed says="In the draft" shown={draft} />}{merged === undefined ? null : <Fixed says="After the merge" shown={merged} />}<Press says={decided ? 'You have looked at this' : leavesOut ? 'I have looked, go on without this change' : 'I have looked, go on with the draft'} look="plain" on={decided} off={off} onPress={() => { onChoose('draft') }} /></>}</div>
   </li>
 }
 function Fixed({ says, shown }: { readonly says: string; readonly shown: Shown }): ReactNode { return <div className="ao-side" data-fixed="yes"><small>{says}</small><ValueOf cell={shown.cell} text={shown.text} /></div> }

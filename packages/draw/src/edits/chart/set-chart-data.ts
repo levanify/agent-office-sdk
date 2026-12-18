@@ -1,0 +1,23 @@
+import { z } from 'zod'
+import { defineEdit, isRefusal } from '@office/core'
+import { withData } from '../../charts/change-data.ts'
+import { chartReasons } from '../../charts/chart.ts'
+import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
+import { ChartSource, gather } from '../../changing/chart-source.ts'
+import { chartAt, chartStep, dataOf, newLinks, oldLinks } from '../../changing/chart-step.ts'
+import { ChartAt } from '../../changing/chart-words.ts'
+import { asStep } from './put-chart-back.ts'
+
+export const setChartData = defineEdit<HasCharts, WritesCharts>()({
+  ...asStep, name: 'setChartData', refuses: chartReasons, says: 'Gives a chart other numbers or another source. Colours, labels and marks stay with the series and the rows that have the same names',
+  input: z.strictObject({ chart: ChartAt, data: ChartSource }),
+  resolve: (file, input, context) => {
+    const found = chartAt(file, input.chart)
+    if (isRefusal(found)) return found
+    const gathered = gather(file.charts, context, input.data, found.at)
+    if (isRefusal(gathered)) return gathered
+    const next = withData(dataOf(found), gathered.data, found.house, found.source)
+    return isRefusal(next) ? next : chartStep(found, next, [...oldLinks(file, found.at), ...newLinks(gathered.links)])
+  },
+  example: { chart: 'Slide 1/Chart 1', data: { labels: ['2024', '2025'], series: [{ name: 'Revenue', values: [112, 131] }] } },
+})

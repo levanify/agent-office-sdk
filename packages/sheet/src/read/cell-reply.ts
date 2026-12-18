@@ -1,0 +1,30 @@
+import type { CellReply } from '@office/core'
+import { formatNumber } from '@office/draw'
+import { writeFormula } from '../calculator/formula-text.ts'
+import { shownValue, type Cell, type Result, type Scalar } from '../model/cell.ts'
+import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+
+export interface Spot { readonly sheet: SheetReader; readonly row: number; readonly column: number }
+export function cellAt({ sheet, row, column }: Spot): Cell | undefined {
+  const r = sheet.rows.keyAt(row), c = sheet.columns.keyAt(column)
+  return r === undefined || c === undefined ? undefined : sheet.cell(r, c)
+}
+export function shownText(book: WorkbookReader, cell: Cell | undefined): string {
+  const value = shownValue(cell)
+  return cell === undefined || value === null ? '' : typeof value === 'object' ? value.error : formatNumber(value, book.style(cell.style).numberFormat, { date1904: book.calculation.date1904 }).text
+}
+export const formulaText = (book: WorkbookReader, { sheet, row, column }: Spot, cell: Cell): string | undefined => (cell.formula === undefined ? undefined : `=${writeFormula(cell.formula, { book, sheet, row, column })}`)
+const said = (value: Scalar): Pick<CellReply, 'value' | 'error'> => (value !== null && typeof value === 'object' ? { error: value.error } : { value })
+const last = (value: Scalar): Pick<CellReply, 'lastKnown'> => ({ lastKnown: value !== null && typeof value === 'object' ? value.error : value })
+function resultReply(result: Result | undefined): CellReply {
+  switch (result?.state) {
+    case undefined: case 'missing': return { state: 'missing' }
+    case 'calculated': case 'saved': return { state: result.state, ...said(result.value) }
+    case 'may_be_old': case 'out_of_date': return { state: result.state, ...last(result.lastKnown) }
+  }
+}
+export function cellReply(book: WorkbookReader, spot: Spot, cell = cellAt(spot)): CellReply {
+  if (cell === undefined) return { state: 'typed', value: null }
+  const formula = formulaText(book, spot, cell), reply: CellReply = formula === undefined && cell.spilledFrom === undefined ? { state: 'typed', ...said(cell.typed) } : resultReply(cell.result), value = shownValue(cell), shown = typeof value === 'number' ? shownText(book, cell) : undefined, plain = typeof value === 'number' ? String(value) : undefined
+  return { ...reply, ...(shown === undefined || shown === plain || reply.state === 'missing' ? {} : { shown }), ...(formula === undefined ? {} : { formula }) }
+}

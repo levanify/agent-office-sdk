@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { agentOf, company, emailOf, good, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, anyText, company, emailOf, good, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 import { z } from 'zod'
 import type { Office, Reply } from '@office/server'
 
@@ -9,7 +9,7 @@ describe('drafts and merging', () => {
   afterAll(async () => { await office.close(); await place.drop() })
   const start = async (who: Caller, id: string, edits: readonly Readonly<Record<string, unknown>>[]): Promise<string> => idIn(await who.edit(id, edits, { draft: 'new' }), 'draft')
   const merge = (who: Caller, id: string, draft: string, more: Readonly<Record<string, unknown>> = {}) => who.send('merge', { id, draft, baseRevision: 1, changeId: who.changeId(), ...more })
-  const clashes = (reply: Reply) => listIn(reply, 'clashes', z.object({ item: z.string(), why: z.string(), place: z.string() }))
+  const clashes = (reply: Reply) => listIn(reply, 'clashes', z.looseObject({ item: z.string(), why: z.string(), place: z.string(), choices: z.array(z.string()) }))
 
   it('G01 keeps a draft private to its author until it is sent for review', async () => {
     const lea = await joins(office, acme, 'lea', 'editor'), id = await acme.boss.note('Draft', ['a', 'b'], acme.shared), agent = await agentOf(acme.boss), draft = await start(agent, id, [{ edit: 'setLine', at: 'L1', to: { text: 'A' } }])
@@ -36,9 +36,12 @@ describe('drafts and merging', () => {
     await mia.edit(id, [{ edit: 'setLine', at: 'L1', to: { number: 12 } }])
     expect(await merge(agent, id, draft)).toMatchObject({ status: 'needs_review' })
     expect(await acme.boss.lines(id)).toEqual(['12', '20'])
-    const items = clashes(await mia.do('fetch', { id, what: 'draft', draft })), line = items.find((i) => i.place === 'L1'), total = items.find((i) => i.place === 'total')
-    expect(line?.why).toContain('mia')
-    expect(total).toBeDefined()
+    const items = clashes(await mia.do('fetch', { id, what: 'draft', draft })), line = items.find((i) => i.place === 'L1'), total = items.find((i) => i.place === 'total' && 'merged' in i)
+    const typed = (value: string) => ({ state: 'typed', value }), came = (value: number) => ({ state: 'calculated', value })
+    expect(line).toMatchObject({ before: typed('10'), main: typed('12'), draft: typed('11'), changedBy: 'mia', changedAt: anyText(), choices: ['main', 'draft'] })
+    expect(total).toMatchObject({ before: came(30), main: came(32), draft: came(31), merged: came(31), changedBy: 'mia', choices: ['draft'] })
+    expect((await mia.do('fetch', { id, what: 'draft', draft }))['title']).toBe('Numbers')
+    expect(await mia.send('decide', { id: draft, item: total?.item ?? '', choice: 'main', changeId: mia.changeId() })).toMatchObject({ refused: 'invalid' })
     expect(await agent.send('decide', { id: draft, item: line?.item ?? '', choice: 'draft', changeId: agent.changeId() })).toMatchObject({ refused: 'not_allowed' })
     await mia.do('decide', { id: draft, item: line?.item ?? '', choice: 'draft' })
     expect(await merge(agent, id, draft)).toMatchObject({ status: 'needs_review' })

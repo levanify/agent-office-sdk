@@ -126,12 +126,10 @@ describe('live editing', () => {
     expect(await late.next('welcome')).toMatchObject({ reload: true })
     expect(JSON.stringify([...live.heard, ...late.heard])).not.toContain('do not say')
   })
-  it('E06 takes over the live line neither a false signature, nor a number from another file, nor a key that may only read', async () => {
+  it('E06 takes over the live line neither a false signature, nor an old changeId, nor a key that may only read', async () => {
     const { a, one, w1, w2 } = await both('False', ['a']), source = await acme.boss.note('Source', [1], acme.shared), mine = w1.people[0]?.id ?? '', his = w2.people.find((p) => p.name === 'ben')?.id ?? ''
     one.say(changing(1, 1, [remarks(a, 'signed by ben', his)]))
     expect(await one.next('refused')).toMatchObject({ turn: 1, reason: 'not_allowed' })
-    one.say(changing(2, 1, [links(a, source)]))
-    expect(await one.next('refused')).toMatchObject({ turn: 2, reason: 'unsupported' })
     one.say(changing(3, 1, [remarks(a, 'signed by me', mine)]))
     expect(await one.next('changed')).toMatchObject({ yours: 3 })
     one.say(changing(4, 2, [puts(a, 'x')], 'g0-old'))
@@ -140,6 +138,26 @@ describe('live editing', () => {
     await reads.next('welcome')
     reads.say(changing(1, 1, [puts(a, 'x')]))
     expect(await reads.next('refused')).toMatchObject({ reason: 'not_allowed' })
+  })
+  it('L01 takes a linked number over the live line when it is what the other file says now and the person may open that file', async () => {
+    const { boss } = acme, source = await boss.note('Model', [1], acme.shared), hidden = await boss.note('Secret', [1]), { id, a, b, one, two } = await both('Report', ['a', 'b'])
+    for (const [turn, edit, reason] of [[1, links(a, source, { number: 7 }), 'unsupported'], [2, links(a, source, { total: 5, number: 5 }), 'changed_since'], [3, links(a, 'a_nothere'), 'not_allowed']] as const) {
+      one.say(changing(turn, 1, [edit]))
+      expect(await one.next('refused')).toMatchObject({ turn, reason })
+    }
+    two.say(changing(1, 1, [links(b, hidden)]))
+    const shut = await two.next('refused')
+    expect([shut.turn, shut.reason, shut.message.includes('Secret')]).toEqual([1, 'not_allowed', false])
+    one.say(changing(4, 1, [links(a, hidden)]))
+    expect(await one.next('refused')).toMatchObject({ turn: 4, reason: 'not_allowed', message: saying('ben') })
+    expect(await boss.lines(id)).toEqual(['a', 'b'])
+    two.say(changing(2, 1, [links(a, source)]))
+    expect(await two.next('changed')).toMatchObject({ yours: 2, change: { revision: 2 } })
+    await boss.edit(source, [{ edit: 'setLine', at: 'L1', to: { number: 9 } }])
+    one.say(changing(5, 2, [links(b, source)]))
+    const heard = [await one.next('changed'), await one.next('changed')]
+    expect(heard[1]).toMatchObject({ yours: 5, change: { revision: 3 } })
+    expect(await boss.lines(id)).toEqual(['1', '1'])
   })
   it('E05 closes the line of a deleted file, and works over a real connection with a ticket that works once', async () => {
     const id = await acme.boss.note('Wire', ['a'], acme.shared), [a = ''] = await linesOf(id)

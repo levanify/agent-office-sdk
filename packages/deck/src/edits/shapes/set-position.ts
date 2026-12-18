@@ -1,0 +1,44 @@
+import { z } from 'zod'
+import { defineEdit, isRefusal, refuse } from '@office/core'
+import type { DeckChange } from '../../model/changes.ts'
+import type { Deck, DeckReader } from '../../model/deck.ts'
+import type { ShapeId } from '../../model/ids.ts'
+import { surroundings } from '../../model/inherit.ts'
+import { isLocked } from '../../model/locks.ts'
+import { movedShapes, ownPosition } from '../../model/moving.ts'
+import { onSlide, type ShapePosition } from '../../model/position.ts'
+import { resizedTable } from '../../model/table-size.ts'
+import { pieceChange } from '../../model/shape-changes.ts'
+import { tableIn } from '../../model/table-ids.ts'
+import { At, changes, shapesAt } from '../../model/targets.ts'
+import { asChanges } from '../undo/put-back.ts'
+
+const point = z.number().min(-100_000).max(100_000).optional(), size = z.number().min(0).max(100_000).optional()
+export const setPosition = defineEdit<DeckReader, Deck>()({
+  ...asChanges, name: 'setPosition', role: 'editor', refuses: ['deleted', 'not_allowed', 'unsupported'],
+  says: 'Moves, resizes, turns or flips shapes. Lines that are connected to them follow. A picture keeps its proportions when only one size is given',
+  input: z.strictObject({ shapes: z.array(At).min(1).max(1_000), x: point, y: point, moveX: point, moveY: point, width: size, height: size, rotation: z.number().min(-3600).max(3600).optional(), flipH: z.boolean().optional(), flipV: z.boolean().optional() }),
+  resolve: (deck, input) => {
+    const shapes = shapesAt(deck, input.shapes)
+    if (isRefusal(shapes)) return shapes
+    const bySlide = new Map<(typeof shapes)[number]['slide'], Map<ShapeId, ShapePosition>>(), tables: DeckChange[] = []
+    for (const { slide, shape } of shapes) {
+      const around = surroundings(deck, slide.path), own = around === undefined ? undefined : ownPosition(around, shape.element)
+      if (shape.element.name === 'mc:AlternateContent' || shape.element.name === 'p:contentPart') return refuse('unsupported', `"${shape.name}" is kept as it is and cannot be moved`)
+      if (own === undefined) return refuse('invalid', `"${shape.name}" has no position of its own, and its layout gives none`)
+      const resizes = input.width !== undefined || input.height !== undefined, moves = input.x !== undefined || input.y !== undefined || input.moveX !== undefined || input.moveY !== undefined
+      if ((moves && isLocked(shape.element, 'noMove')) || (resizes && isLocked(shape.element, 'noResize')) || (input.rotation !== undefined && isLocked(shape.element, 'noRot'))) return refuse('not_allowed', `"${shape.name}" is locked in this deck`)
+      const turnable = shape.kind !== 'table' && shape.kind !== 'chart'
+      if (!turnable && (input.rotation !== undefined || input.flipH !== undefined || input.flipV !== undefined)) return refuse('invalid', `A ${shape.kind} cannot be turned or flipped`)
+      const now = onSlide(own, shape.groups), keeps = isLocked(shape.element, 'noChangeAspect') && now.width > 0 && now.height > 0
+      const width = input.width ?? (keeps && input.height !== undefined ? (now.width * input.height) / now.height : now.width), height = input.height ?? (keeps && input.width !== undefined ? (now.height * input.width) / now.width : now.height)
+      const next = { x: (input.x ?? now.x) + (input.moveX ?? 0), y: (input.y ?? now.y) + (input.moveY ?? 0), width, height, rotation: input.rotation ?? now.rotation, flipH: input.flipH ?? now.flipH, flipV: input.flipV ?? now.flipV }
+      bySlide.set(slide, (bySlide.get(slide) ?? new Map<ShapeId, ShapePosition>()).set(shape.id, next))
+      const table = tableIn(shape.element)
+      if (table !== undefined && resizes) tables.push(pieceChange(slide.id, shape.id, 'table', resizedTable(table, now.width === 0 ? 1 : width / now.width, now.height === 0 ? 1 : height / now.height)))
+    }
+    const moved = [...bySlide].flatMap(([slide, next]) => { const around = surroundings(deck, slide.path); return around === undefined ? [] : movedShapes(slide.id, around, next) })
+    return changes([...moved, ...tables])
+  },
+  example: { shapes: ['Slide 1/Title 1'], x: 60, y: 40, width: 600 },
+})

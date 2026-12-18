@@ -1,0 +1,70 @@
+import { access, constants, mkdir, readdir } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { isRefusal } from '@office/core'
+import { readLicence, type Licence } from '../access/licence.ts'
+import { migrate } from '../store/db/migrate.ts'
+import { appPages, fontPages } from './app-pages.ts'
+import { createServer, type Office, type ServerOptions } from './create-server.ts'
+import { joinedTypes } from './joined-types.ts'
+import { every } from './lifetime.ts'
+import { WorkerPool } from './worker-pool.ts'
+
+export interface LicenceFile { readonly file: string; readonly publicKey: string }
+export interface StartOptions extends Pick<ServerOptions, 'database' | 'files' | 'signInWith' | 'alsoFrom' | 'server'> {
+  readonly address: string
+  readonly port: number
+  readonly host?: string
+  readonly appFolder?: string
+  readonly licence?: LicenceFile
+  readonly report?: (error: unknown) => void
+  readonly tell?: (line: string) => void
+}
+export interface Started { readonly office: Office; readonly address: string; readonly firstLink: string | undefined }
+
+const toTheLog = (error: unknown): void => { process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`) }
+export const fileWorkers = (fontFolder: URL, report: (error: unknown) => void, limits: { readonly workers?: number; readonly seconds?: number; readonly megabytes?: number } = {}): WorkerPool =>
+  new WorkerPool({ ...limits, entry: new URL('./file-worker.ts', import.meta.url), gives: { fontFolder: fontFolder.href }, report })
+
+export class CannotStart extends Error {}
+const reasons: ReadonlyMap<string, string> = new Map([
+  ['ECONNREFUSED', 'The database does not answer. Check its address, and that it is running'], ['ENOTFOUND', 'There is no computer with the name in the address of the database'], ['ETIMEDOUT', 'The database does not answer. Check its address, and the firewall in between'],
+  ['28P01', 'The database does not accept this password'], ['28000', 'The database does not let this user in'], ['3D000', 'This database does not exist yet. Make it first, and give it to the user in the address'], ['42501', 'The user of the database has too few rights. It has to own the database, and may make other users'],
+  ['EADDRINUSE', 'Another program uses this port already. Choose another one, or stop that program'],
+])
+async function orSay<T>(what: Promise<T>): Promise<T> {
+  return what.catch((error: unknown) => {
+    const why = typeof error === 'object' && error !== null && 'code' in error ? reasons.get(String(error.code)) : undefined
+    throw why === undefined ? error : new CannotStart(why, { cause: error })
+  })
+}
+async function mayWrite(files: string): Promise<void> {
+  await mkdir(files, { recursive: true }).then(() => access(files, constants.W_OK)).catch((error: unknown) => { throw new CannotStart(`The server cannot write in the folder ${files}. Give it to the user who runs the server`, { cause: error }) })
+}
+async function licenceIn({ file, publicKey }: LicenceFile): Promise<Licence> {
+  const licence = await readLicence(file, publicKey)
+  if (isRefusal(licence)) throw new CannotStart(licence.message)
+  return licence
+}
+function orNothing(error: unknown): readonly string[] {
+  if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') return []
+  throw error
+}
+async function ourApp(): Promise<string | undefined> {
+  const folder = fileURLToPath(new URL('../../app/', import.meta.url))
+  return (await readdir(folder).catch(orNothing)).includes('index.html') ? folder : undefined
+}
+export async function startServer({ address, port, host, appFolder, licence: given, report = toTheLog, tell = toTheLog, ...options }: StartOptions): Promise<Started> {
+  const origin = new URL(address).origin, fontFolder = new URL('../../../draw/fonts/', import.meta.url), licence = given === undefined ? undefined : await licenceIn(given), app = appFolder ?? await ourApp()
+  await mayWrite(options.files)
+  await orSay(migrate(options.database.owner, options.database.password))
+  const office = createServer({
+    ...options, report, origin, types: await joinedTypes(fontFolder), workshop: fileWorkers(fontFolder, report), ...(licence === undefined ? {} : { licence }),
+    morePages: (http) => { fontPages(fontFolder)(http); if (app !== undefined) appPages(app)(http) },
+  })
+  await orSay(office.listen({ port, ...(host === undefined ? {} : { host }) }))
+  const remind = (): void => { const notice = office.licence?.notice(true); if (notice !== undefined) tell(notice) }
+  remind()
+  every(86_400_000, remind)
+  const key = await office.signIn.firstKey()
+  return { office, address: origin, firstLink: key === undefined ? undefined : `${origin}/#key=${key}` }
+}

@@ -196,6 +196,25 @@ export const rules = [
       if (ts.isObjectLiteralExpression(n) || ts.isArrayLiteralExpression(n) || ts.isNewExpression(n) || ts.isArrowFunction(n) || ts.isFunctionExpression(n) || ts.isTemplateExpression(n) || ts.isSpreadElement(n)
         || ts.isCallExpression(n) && /\.(map|filter|flatMap|slice|concat|split|entries|keys|values|from|bind)$/.test(n.expression.getText())) return 'This file runs for every cell or frame, so it creates nothing. Write into memory that the caller made, or move this out of the .hot.ts file' },
     at: 'packages/sheet/src/layout/cells.hot.ts', wrong: ['export function f(x: number) { return { x } }', 'export function f(x: number[]) { return x.map((y) => y) }', 'export function f(a: number) { return `${a}px` }'], right: ['const none = { x: 0 } as const\nexport function f(into: Float64Array, n: number) { for (let i = 0; i < n; i++) into[i] = (into[i] ?? none.x) * 2 }', ['packages/sheet/src/layout/lines.ts', 'export const f = (x: number) => ({ x })']] },
+  { id: 'living-objects', stops: 'A component that goes on showing what a file used to say',
+    // A file changes in place, so it stays the same object. React Compiler then keeps what a component worked out from it, for ever. Data that is asked for anew with each change is safe, and so is what runs at the moment of an event.
+    visit: (n, { file }) => {
+      if (!/\.tsx$/.test(file) || isTest(file) || !isPage({ file })) return
+      const part = ts.isPropertyAccessExpression(n) ? n.name : ts.isBindingElement(n) ? n.propertyName ?? n.name : undefined
+      if (part === undefined || !ts.isIdentifier(part)) return
+      const from = ts.isPropertyAccessExpression(n) ? n.expression.getText() : ts.isVariableDeclaration(n.parent.parent) ? n.parent.parent.initializer?.getText() ?? '' : '', ofView = /^(view|props\.view)$/.test(from) && /^(book|sheet|ground|measured|names|sheetOf)$/.test(part.text)
+      if (part.text !== 'reader' && !ofView) return
+      for (let up = n.parent; up; up = up.parent) {
+        if (!ts.isFunctionLike(up)) continue
+        if (up.type?.kind === K.VoidKeyword) return
+        let to = up.parent; while (ts.isParenthesizedExpression(to)) to = to.parent
+        if (ts.isCallExpression(to) && /^(usePartOfFile|useRead|usePart|useState)$/.test(to.expression.getText()) && to.arguments.includes(up)) return
+        if (ts.isJsxExpression(to) && ts.isJsxAttribute(to.parent) && /^on[A-Z]/.test(to.parent.name.getText()) || ts.isPropertyAssignment(to) && /^on[A-Z]/.test(to.name.getText())) return
+      }
+      return 'This object changes in place, and a compiled component keeps what it worked out from it. Ask for the plain values that you show: usePartOfFile(host, (view) => view.reader...), or useRead for a list that is made anew. A function for an event says : void' },
+    at: 'packages/sheet/src/editor/formula-bar.tsx',
+    wrong: ['export function Bar({ host }: Open): ReactNode { const { reader } = useFile(host); return <p>{reader.title}</p> }', 'export function Bar({ host }: Open): ReactNode { return <p>{host.view().reader.title}</p> }', 'export function Bar({ view }: Open): ReactNode { const { sheet } = view; return <p>{sheet.name}</p> }', 'export function Bar({ view }: Open): ReactNode { return <p>{words(view.book)}</p> }', 'export function Bar({ view }: Open): ReactNode { const says = (): string => view.sheet.name; return <p>{says()}</p> }'],
+    right: ['export function Bar({ host }: Open): ReactNode { const title = usePartOfFile(host, (view) => view.reader.title); return <p>{title}</p> }', 'export function Bar({ host }: Open): ReactNode { const names = useRead(host, ({ reader }) => reader.names.map((n) => n.name)); return <p>{names.join()}</p> }', 'export function Bar({ host }: Open): ReactNode { return <button onClick={() => { tell(host.view().reader) }} /> }', 'export function Bar({ view }: Open): ReactNode { const add = (): void => { view.edit(view.sheet.name) }; return <Press onPress={add} /> }', ['packages/sheet/src/editor/cell-words.ts', 'export const title = (view: View): string => view.reader.title']] },
   { id: 'one-door', stops: 'Reaching the database, the network or a hosting company from anywhere',
     visit: (n, { file }) => { const at = find(file); if (!at || at.loose || isTest(file)) return
       const what = importedFrom(n), doors = [[/^(pg|postgres|kysely|drizzle-orm)(\/|$)/, at.database, 'Only server/store/db reaches the database. A table or a change across tables lists its queries, and store/db runs them'], [/^(@supabase\/|@cloudflare\/|cloudflare:|wrangler)/, at.host, 'Only server/access and server/deploy name a hosting company, so we can leave it'], [/^stripe(\/|$)/, at.payment, 'Only server/plans talks about payment'], [/^react(-dom)?(\/|$)/, at.runs === 'browser' || isEditor(file) || owner(file) === 'react', 'Only editor/ and the react package use React'], [/^node:/, at.runs === 'server', 'An engine uses no files and no network. Pass in what it needs']]

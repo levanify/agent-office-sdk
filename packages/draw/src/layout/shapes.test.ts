@@ -11,7 +11,7 @@ describe('preset shapes', () => {
       const shape = shapePath(name, width, height)
       expect(shape?.paths.every((p) => p.path.startsWith('M') && numbersIn(p.path).every(Number.isFinite)), `${name} ${width} x ${height}`).toBe(true)
     }
-    expect([shapes.size, shapePath('notAShape', 1, 1)]).toEqual([186, undefined])
+    expect([shapes.size, shapePath('notAShape', 1, 1)]).toEqual([187, undefined])
   })
   it('D04 moves a corner with its adjustment, and keeps it within the shape', () => {
     const path = (adj: number): string | undefined => shapePath('round1Rect', 100, 50, { adj })?.paths[0]?.path

@@ -15,6 +15,7 @@ export interface TextRun {
   readonly link?: string | undefined
   readonly kerning?: boolean | undefined
   readonly of?: string | undefined
+  readonly box?: { readonly width: number; readonly height: number } | undefined
 }
 export type LineSpacing = { readonly kind: 'percent' | 'exactly' | 'at_least'; readonly value: number }
 export interface TabStop { readonly at: number; readonly align: 'left' | 'center' | 'right' | 'decimal'; readonly leader?: string | undefined }
@@ -33,6 +34,7 @@ export interface Paragraph {
   readonly tabs: readonly TabStop[]
   readonly tabEvery: number
   readonly rightToLeft: boolean
+  readonly justify?: { readonly alsoBeforeBreaks: boolean; readonly narrowestSpace: number } | undefined
 }
 export const raisedSize = 2 / 3
 export const smallCapital = 0.8

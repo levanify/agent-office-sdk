@@ -1,0 +1,41 @@
+import { z } from 'zod'
+import { defineEdit, isRefusal, type Refusal } from '@office/core'
+import { withFinanceParts } from '../../charts/change-finance.ts'
+import { chartReasons } from '../../charts/chart.ts'
+import { pointNamed, seriesNamed, shownSeries } from '../../charts/find-in-chart.ts'
+import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
+import type { Data } from '../../charts/chart-spec.ts'
+import { Values, Gathering } from '../../changing/chart-source.ts'
+import { chartAt, chartStep, dataOf, newLinks, type ChartReason } from '../../changing/chart-step.ts'
+import { ChartAt, PointRef, SeriesRef } from '../../changing/chart-words.ts'
+import { asStep } from './put-chart-back.ts'
+
+export const setFinanceParts = defineEdit<HasCharts, WritesCharts>()({
+  ...asStep, name: 'setFinanceParts', refuses: chartReasons, says: 'Says which bars of a bridge are totals, where the markers of a football field are, and where a growth arrow starts and ends',
+  input: z.strictObject({
+    chart: ChartAt, totals: z.array(PointRef).max(1_000).optional(), low: Values.optional(), high: Values.optional(), middle: Values.nullable().optional().describe('null removes the middle marker'), file: z.string().max(200).optional(), oldIsFine: z.boolean().optional(),
+    growth: z.strictObject({ series: SeriesRef.optional(), from: PointRef.optional(), to: PointRef.optional(), periods: z.number().positive().max(1_000).nullable().optional().describe('How many years lie between them, if not one for each point') }).optional(),
+  }),
+  resolve: (file, input, context) => {
+    const found = chartAt(file, input.chart)
+    if (isRefusal(found)) return found
+    const chart = dataOf(found), to = new Gathering(file.charts, context, input, found.at), totals: number[] = [], [first] = shownSeries(chart.spec)
+    const read = (given: typeof input.low | null): Data | undefined | Refusal<ChartReason> => (given === undefined || given === null ? undefined : to.values(given)), low = read(input.low), high = read(input.high), middle = read(input.middle)
+    if (isRefusal(low)) return low
+    if (isRefusal(high)) return high
+    if (isRefusal(middle)) return middle
+    const series = input.growth?.series === undefined ? first : seriesNamed(chart, input.growth.series)
+    if (isRefusal(series)) return series
+    if (series === undefined) return chartStep(found, chart)
+    for (const wanted of input.totals ?? []) { const key = pointNamed(chart, series, wanted); if (isRefusal(key)) return key; totals.push(key) }
+    const from = input.growth?.from === undefined ? undefined : pointNamed(chart, series, input.growth.from), until = input.growth?.to === undefined ? undefined : pointNamed(chart, series, input.growth.to)
+    if (isRefusal(from)) return from
+    if (isRefusal(until)) return until
+    const next = withFinanceParts(chart, {
+      totals: input.totals === undefined ? undefined : [...new Set(totals)], low, high, middle: input.middle === null ? null : middle,
+      growth: input.growth === undefined ? undefined : { series: input.growth.series === undefined ? undefined : series.number, from, to: until, periods: input.growth.periods },
+    }, found.house)
+    return isRefusal(next) ? next : chartStep(found, next, newLinks(to.links))
+  },
+  example: { chart: 'Slide 1/Bridge', totals: ['2024', '2025'] },
+})

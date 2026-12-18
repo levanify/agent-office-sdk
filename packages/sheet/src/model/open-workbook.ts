@@ -4,6 +4,7 @@ import { readSpot, writeBox, quotedSheet, type Box, type Spot } from './address.
 import { Axis, type Run } from './axis.ts'
 import type { Area, Cell, Result } from './cell.ts'
 import { addressOfDrawing } from './drawing-place.ts'
+import { inheritedStyle } from './inherited-style.ts'
 import { layoutOf, type SheetLayout } from './meaning.ts'
 import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from './ids.ts'
 import { PlaceIndex, areaName, readAreaName } from './place.ts'
@@ -122,8 +123,8 @@ export class Workbook implements WorkbookReader, WritesMargin {
     return before?.result
   }
   readonly putSpill = (sheet: SheetId, row: RowKey, column: ColumnKey, from: Cell['spilledFrom'], result: Result | undefined): void => {
-    const here = this.#must(sheet), before = here.cell(row, column), bare = before === undefined || before.style === 0
-    here.putCell(row, column, from === undefined && result === undefined && bare ? undefined : { rich: undefined, formula: undefined, style: 0, ...before, typed: null, result, spilledFrom: from })
+    const here = this.#must(sheet), before = here.cell(row, column), inherited = inheritedStyle(here, row, column), bare = before === undefined || before.style === inherited
+    here.putCell(row, column, from === undefined && result === undefined && bare ? undefined : { rich: undefined, formula: undefined, style: inherited, ...before, typed: null, result, spilledFrom: from })
   }
   readonly putSpillArea = (sheet: SheetId, row: RowKey, column: ColumnKey, area: Area | undefined): void => {
     const here = this.#must(sheet), before = here.cell(row, column)

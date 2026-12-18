@@ -1,0 +1,103 @@
+import { isRefusal, record, refuse, UserText, type Refusal } from '@office/core'
+import { z } from 'zod'
+import { readFormula } from '../calculator/formula-text.ts'
+import type { Box } from '../model/address.ts'
+import { boxIn, crosses, sizeOf } from '../model/boxes.ts'
+import type { Area } from '../model/cell.ts'
+import type { ColumnKey, SheetId, TableId } from '../model/ids.ts'
+import { Table } from '../model/sheet-parts.ts'
+import { freeHeading, tableBox, tableBoxes, uniqueName } from '../model/table-area.ts'
+import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import { filledIn, type Here } from './edit-parts.ts'
+import { words } from './lasting.ts'
+import { allNames, whyBadName } from './name-rules.ts'
+import { headingText } from './put-writes.ts'
+import type { Recording } from './recording.ts'
+import { blocksOf } from './splitting.ts'
+import { renameHeadings, renameTable } from './table-words.ts'
+import { nameOf, whyNotWrite, whyProtected, type WhyNot } from './writing.ts'
+
+export const tableReasons = ['deleted', 'not_allowed', 'in_the_way', 'heading', 'bad_name', 'name_taken', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'unsupported', 'unconfirmed', 'missing_number'] as const
+export type TableReason = (typeof tableReasons)[number]
+export const totalKinds = ['sum', 'average', 'count', 'countNums', 'min', 'max', 'stdDev', 'var', 'none'] as const
+const codes: Readonly<Record<Exclude<(typeof totalKinds)[number], 'none'>, number>> = { sum: 109, average: 101, count: 103, countNums: 102, min: 105, max: 104, stdDev: 107, var: 110 }
+export const TableLook = record({ look: UserText.optional(), firstColumn: z.boolean().optional(), lastColumn: z.boolean().optional(), rowStripes: z.boolean().optional(), columnStripes: z.boolean().optional() })
+export interface TableHere { readonly sheet: SheetReader; readonly table: Table }
+export function tableNamed(book: WorkbookReader, name: string): TableHere | undefined {
+  const wanted = name.toLowerCase()
+  for (const sheet of book.sheets) { const table = sheet.parts.tables.find((t) => t.name.toLowerCase() === wanted || t.id === name); if (table !== undefined) return { sheet, table } }
+  return undefined
+}
+export const tableById = (book: WorkbookReader, sheet: SheetId, id: TableId): TableHere | undefined => { const on = book.sheet(sheet), table = on?.parts.tables.find((t) => t.id === id); return on === undefined || table === undefined ? undefined : { sheet: on, table } }
+export const nextTableName = (book: WorkbookReader): string => { const taken = new Set(allNames(book).map((n) => n.toLowerCase())); for (let n = 1; ; n++) if (!taken.has(`table${n}`)) return `Table${n}` }
+
+export interface TablePlan { readonly headings: boolean; readonly name: string; readonly headingsMayBecomeText?: boolean | undefined; readonly own?: TableId | undefined }
+export function whyNotTable(book: WorkbookReader, { sheet, box }: Here, { headings, name, headingsMayBecomeText = false, own }: TablePlan): WhyNot<TableReason> | undefined {
+  const mine = sheet.parts.tables.find((t) => t.id === own)?.name.toLowerCase()
+  const wrong = (what: string): WhyNot<'in_the_way'> => ({ reason: 'in_the_way', message: `${what} is in the way. A table cannot overlap it` }), taken = allNames(book).find((n) => n.toLowerCase() === name.toLowerCase() && mine !== n.toLowerCase())
+  const bad = whyBadName(name) ?? (sheet.parts.protection === null ? undefined : whyProtected({ ...sheet, parts: { ...sheet.parts, protection: { allowed: [] } } }, 'formatCells', 'making a table'))
+  if (bad !== undefined) return bad
+  if (taken !== undefined) return { reason: 'name_taken', message: `The name ${taken} is taken. Choose another one` }
+  if (sizeOf(box).rows < (headings ? 2 : 1)) return { reason: 'in_the_way', message: 'A table needs one row of headings and at least one row under it' }
+  const other = tableBoxes(sheet).find((t) => t.table.id !== own && crosses(t.box, box)), block = blocksOf(sheet).find((b) => crosses(b.box, box)), merge = sheet.parts.merges.flatMap((m) => boxIn(sheet, m) ?? []).find((m) => crosses(m, box)), filter = sheet.parts.filter === null ? undefined : boxIn(sheet, sheet.parts.filter.area)
+  if (other !== undefined) return wrong(`The table ${other.table.name}`)
+  if (block !== undefined) return wrong(`${block.kind === 'array' ? 'The array formula' : 'The sensitivity table'} in ${nameOf(sheet, block.box)}`)
+  if (merge !== undefined) return wrong(`The merged cell ${nameOf(sheet, merge)}`)
+  if (filter !== undefined && crosses(filter, box)) return wrong(`The filter in ${nameOf(sheet, filter)}`)
+  for (const { row, column, at } of filledIn(sheet, box)) {
+    const cell = sheet.cell(row, column)
+    if (cell?.spilledFrom !== undefined || cell?.formula?.kind === 'dynamic') return wrong(`A formula that fills several cells, in ${nameOf(sheet, { fromRow: at.row, toRow: at.row, fromColumn: at.column, toColumn: at.column })},`)
+    if (headings && at.row === box.fromRow && cell?.formula !== undefined && !headingsMayBecomeText) return { reason: 'heading', message: `The heading in ${nameOf(sheet, { fromRow: at.row, toRow: at.row, fromColumn: at.column, toColumn: at.column })} is a formula, and a heading is text. Ask a person, and then add "headingsMayBecomeText": true` }
+  }
+  return undefined
+}
+export function whyNoTotals(book: WorkbookReader, sheet: SheetReader, box: Box): WhyNot<TableReason> | undefined {
+  const under = { ...box, fromRow: box.toRow + 1, toRow: box.toRow + 1 }, filled = [...filledIn(sheet, under)].filter((s) => { const cell = sheet.cell(s.row, s.column); return cell !== undefined && (cell.typed !== null || cell.formula !== undefined || cell.spilledFrom !== undefined) })
+  return filled.length === 0 ? whyNotWrite(book, sheet.id, []) : { reason: 'in_the_way', message: `The total row goes to row ${under.fromRow}, which is not empty. Insert a row there first` }
+}
+
+export interface NextTable { readonly id: TableId; readonly name: string; readonly area: Area; readonly headings: boolean; readonly filter: boolean; readonly look: z.infer<typeof TableLook> }
+export function putTable(to: Recording, sheetId: SheetId, { id, name, area, headings, filter, look }: NextTable): void {
+  const sheet = to.sheet(sheetId), box = boxIn(sheet, area), old = sheet.parts.tables.find((t) => t.id === id)
+  if (box === undefined) return
+  if (old !== undefined && old.name !== name) renameTable(to, old.name, name)
+  const columns: { readonly column: ColumnKey; readonly name: string }[] = [], renamed = new Map<string, string>()
+  for (let c = box.fromColumn; c <= box.toColumn; c++) {
+    const column = sheet.columns.keyAt(c), was = old?.columns.find((x) => x.column === column), taken = columns.map((x) => x.name)
+    if (column === undefined) continue
+    const shown = headings ? headingText(sheet.cell(area.fromRow, column)) : was?.name ?? '', next = shown === '' ? was !== undefined && !taken.includes(was.name) ? was.name : freeHeading(taken) : uniqueName(shown, taken)
+    if (was !== undefined && was.name !== next) renamed.set(was.name, next)
+    columns.push({ ...was, column, name: next })
+    if (headings) { const cell = sheet.cell(area.fromRow, column); if (cell?.typed !== next || cell.formula !== undefined) to.content(sheetId, area.fromRow, column, { typed: next }) }
+  }
+  const made = Table.parse({ firstColumn: false, lastColumn: false, rowStripes: true, columnStripes: false, look: 'TableStyleMedium2', ...old, ...look, id, name: words(name), area, headings, totals: old?.totals ?? false, columns, filter: filter && headings ? { columns: [], ...old?.filter, area: { ...area, ...(old?.totals === true ? { toRow: sheet.rows.keyAt(box.toRow - 1) } : {}) } } : undefined })
+  const { tables } = to.sheet(sheetId).parts
+  to.part(sheetId, 'tables', old === undefined ? [...tables, made] : tables.map((t) => (t.id === id ? made : t)))
+  if (renamed.size > 0) renameHeadings(to, name, renamed)
+}
+export type Totals = ReadonlyMap<ColumnKey, (typeof totalKinds)[number]>
+export function putTotals(to: Recording, sheetId: SheetId, id: TableId, totals: Totals | undefined): void {
+  const sheet = to.sheet(sheetId), table = sheet.parts.tables.find((t) => t.id === id), here = table === undefined ? undefined : tableBox(sheet, table)
+  if (table === undefined || here === undefined) return
+  const { box } = here, dataEnd = sheet.rows.keyAt(here.lastData), totalRow = sheet.rows.keyAt(table.totals ? box.toRow : box.toRow + 1)
+  if (dataEnd === undefined || totalRow === undefined) return
+  if (totals === undefined) {
+    for (const { column } of table.columns) to.content(sheetId, totalRow, column, undefined)
+    to.part(sheetId, 'tables', sheet.parts.tables.map((t) => (t.id === id ? { ...t, totals: false, area: { ...t.area, toRow: dataEnd }, columns: t.columns.map(({ total: _total, totalFormula: _formula, ...c }) => c) } : t)))
+    return
+  }
+  const columns = table.columns.map(({ totalFormula: _old, ...c }, i) => { const kind = totals.get(c.column), total = kind === undefined || kind === 'none' ? (i === 0 ? 'Total' : undefined) : kind; return { ...c, total: total === undefined ? undefined : words(total) } })
+  to.part(sheetId, 'tables', sheet.parts.tables.map((t) => (t.id === id ? { ...t, totals: true, area: { ...t.area, toRow: totalRow }, columns } : t)))
+  for (const [i, { column, name }] of table.columns.entries()) {
+    const kind = totals.get(column)
+    if (kind === undefined || kind === 'none') { to.content(sheetId, totalRow, column, i === 0 ? { typed: 'Total' } : undefined); continue }
+    const formula = readFormula(`=SUBTOTAL(${codes[kind]},${table.name}[${name.replace(/['[\]#@]/g, "'$&")}])`, { book: to.book, sheet: to.sheet(sheetId) })
+    if (!isRefusal(formula)) to.content(sheetId, totalRow, column, { typed: null, formula, result: { state: 'missing' } })
+  }
+}
+export const shownHeading = (sheet: SheetReader, table: Table, said: string): ColumnKey | Refusal<'invalid'> => table.columns.find((c) => c.name.toLowerCase() === said.toLowerCase())?.column ?? refuse('invalid', `The table ${table.name} on ${sheet.name} has no column "${said}". Its columns are: ${table.columns.map((c) => c.name).join(', ')}`)
+export function columnHeaded(sheet: SheetReader, box: Box | undefined, said: string): ColumnKey | Refusal<'invalid'> {
+  const row = box === undefined ? undefined : sheet.rows.keyAt(box.fromRow)
+  if (box !== undefined && row !== undefined) for (let c = box.fromColumn; c <= box.toColumn; c++) { const column = sheet.columns.keyAt(c); if (column !== undefined && headingText(sheet.cell(row, column)).toLowerCase() === said.toLowerCase()) return column }
+  return refuse('invalid', `The first row of the range has no heading "${said}"`)
+}

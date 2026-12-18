@@ -22,7 +22,6 @@ export class HeldFile {
   #revision: number
   #number = -1
   #usedAt = 0
-  #prints: ReadonlyMap<string, string> | undefined
   constructor(key: FileKey, file: OpenFile, revision: number) {
     this.key = key
     this.file = file
@@ -32,14 +31,12 @@ export class HeldFile {
   get oldest(): number { return this.#revision - this.#changes.length }
   get number(): number { return this.#number }
   get usedAt(): number { return this.#usedAt }
-  get prints(): ReadonlyMap<string, string> | undefined { return this.#prints }
   get holds(): ReadonlyMap<string, Hold> { return this.#holds }
   after(revision: number): readonly Change[] { return this.#changes.slice(Math.max(0, this.#changes.length - (this.#revision - revision))) }
   changeAt(revision: number): Change | undefined { return this.#changes[revision - this.oldest - 1] }
 
   use(now: number): void { this.#usedAt = now }
   owned(number: number): void { if (number !== this.#number) this.#holds.clear(); this.#number = number }
-  printed(prints: ReadonlyMap<string, string> | undefined): void { this.#prints = prints }
   hold(id: string, hold: Hold): void { this.#holds.set(id, hold) }
   letGo(id: string): Hold | undefined { const hold = this.#holds.get(id); this.#holds.delete(id); return hold }
 

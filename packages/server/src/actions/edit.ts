@@ -1,7 +1,7 @@
 import { actions, atLeast, isRefusal, refuse, type Change, type RawEdit, type Refusal } from '@office/core'
 import { needs, notThere } from '../access/roles.ts'
 import { movingThings } from '../access/location.ts'
-import type { Opened, Work } from '../artifacts/keeper.ts'
+import type { About, Opened, Work } from '../artifacts/keeper.ts'
 import { partsOfFile, type ReliedOn } from '../artifacts/marks.ts'
 import { guardFor, resolvedAt, save, someoneElse, someoneHolds, type Author } from '../artifacts/save.ts'
 import { draft } from '../store/draft.ts'
@@ -17,7 +17,7 @@ import { editAnswer } from './showing.ts'
 interface Input { readonly id: string; readonly draft?: string | undefined; readonly baseRevision: number; readonly edits: readonly { readonly edit: string; readonly [field: string]: unknown }[]; readonly changeId: string; readonly request: string; readonly seen: readonly string[]; readonly reliedOn?: readonly string[] | undefined }
 
 export const authorOf = (call: Call): Author => ({ via: call.via, connection: call.connection, request: call.request, changeId: call.changeId })
-export function mayOpenDraft(its: { readonly mine: boolean; readonly state: string } | undefined, opened: Opened): Refusal | undefined {
+export function mayOpenDraft(its: { readonly mine: boolean; readonly state: string } | undefined, opened: About): Refusal | undefined {
   if (its === undefined || (!its.mine && (its.state === 'private' || its.state === 'closed')) || opened.role === undefined || !atLeast(opened.role, 'editor')) return notThere()
   return undefined
 }

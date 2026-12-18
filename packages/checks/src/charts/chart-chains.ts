@@ -1,21 +1,24 @@
 import { addChart, addSeries, type ChartKind, chartKinds, copyChart, moveSeries, nameOf, openChart, plainChartKinds, removeSeries, setAxis, setChartData, setChartStyle, setChartText, setFinanceParts, setSeries, shownSeries, type WritesCharts } from '@office/draw'
+import { ChartColour } from '../../../draw/src/charts/looks.ts'
+import type { z } from 'zod'
 import type { InputOf } from '@office/core'
 
 type Data = InputOf<typeof addChart>['data']
-export type CellsOf = (values: readonly (string | number | null)[]) => string
+type Cell = string | number | null
+export type CellsOf = (rows: readonly (readonly Cell[])[]) => string
 export class Choices {
   readonly #next: () => number
   constructor(next: () => number) { this.#next = next }
   chance(p: number): boolean { return this.#next() < p }
   whole(least: number, most: number): number { return least + Math.floor(this.#next() * (most - least + 1)) }
-  one<T>(list: readonly [T, ...(readonly T[])]): T { return list[this.whole(0, list.length - 1)] ?? list[0] }
+  one<const T extends readonly [unknown, ...(readonly unknown[])]>(list: T): T[number] { return list[this.whole(0, list.length - 1)] ?? list[0] }
   maybe<T>(make: () => T, p = 0.4): T | undefined { return this.chance(p) ? make() : undefined }
   number(): number | null { return this.chance(0.06) ? null : this.chance(0.15) ? -this.whole(1, 400) : this.whole(0, 4_000) / this.one([1, 10, 8]) }
   numbers(count: number): (number | null)[] { const list = Array.from({ length: count }, () => this.number()); list[0] ??= 5; return list }
 }
 const words = ['Cloud', 'Devices', 'Services', 'Other & more', 'Ünits <b>', '2024', 'Net "new"'] as const
 const labels = (c: Choices, count: number): string[] => Array.from({ length: count }, (_, i) => (c.chance(0.9) ? `${c.one(words)} ${i + 1}` : ''))
-const colour = (c: Choices) => c.one([{ theme: c.one(['accent1', 'accent3', 'tx2']), lighter: c.maybe(() => c.one([0.2, 0.6])) }, { fixed: c.one(['1F3864', 'C00000']) }])
+const colour = (c: Choices): z.infer<typeof ChartColour> => ChartColour.parse(c.one([{ theme: c.one(['accent1', 'accent3', 'tx2']), ...(c.chance(0.4) ? { lighter: c.one([0.2, 0.6]) } : {}) }, { fixed: c.one(['1F3864', 'C00000']) }]))
 export function dataFor(c: Choices, kind: ChartKind | undefined, count = c.whole(2, 7)): Data {
   if (kind === 'scatter' || kind === 'bubble') return { points: Array.from({ length: c.whole(1, 3) }, (_, i) => ({ name: `${c.one(words)} ${i}`, x: c.numbers(count), y: c.numbers(count), size: kind === 'bubble' ? Array.from({ length: count }, () => c.whole(1, 50)) : undefined, texts: c.maybe(() => labels(c, count)) })) }
   if (kind === 'football_field') return { labels: labels(c, count), series: [{ name: 'Low', values: Array.from({ length: count }, () => c.whole(1, 30)) }, ...(c.chance(0.5) ? [{ name: 'Middle', values: Array.from({ length: count }, () => c.whole(31, 40)) }] : []), { name: 'High', values: Array.from({ length: count }, () => c.whole(41, 90)) }] }
@@ -34,7 +37,12 @@ export interface Step { readonly edit: { readonly name: string; readonly prepare
 type Given = NonNullable<Data['labels']>
 export function inCells(c: Choices, data: Data, cells: CellsOf | undefined): Data {
   if (cells === undefined) return data
-  const placed = (given: Given): Given => (typeof given === 'string' || c.chance(0.1) ? given : cells(given)), some = (given: Given | undefined): Given | undefined => (given === undefined ? undefined : placed(given)), named = (name: string | undefined): string | undefined => (name === undefined || c.chance(0.2) ? name : `=${cells([name]).split(':')[0] ?? ''}`)
+  const placed = (given: Given): Given => (typeof given === 'string' || c.chance(0.1) ? given : cells(given.map((v) => [v]))), some = (given: Given | undefined): Given | undefined => (given === undefined ? undefined : placed(given)), named = (name: string | undefined): string | undefined => (name === undefined || c.chance(0.2) ? name : `=${cells([[name]]).split(':')[0] ?? ''}`)
+  const { series, labels: inner } = data, outer = data.outerLabels ?? []
+  if (series !== undefined && Array.isArray(inner) && (outer.length > 0 || c.chance(0.4))) {
+    const levels = [...outer, inner], column = (given: Given, r: number): Cell => (typeof given === 'string' ? null : given[r] ?? null)
+    return { range: cells([[...levels.map(() => null), ...series.map((s, i) => s.name ?? `Series ${i + 1}`)], ...inner.map((_, r) => [...levels.map((l) => column(l, r)), ...series.map((s) => column(s.values, r))])]) }
+  }
   return { ...data, labels: some(data.labels), outerLabels: data.outerLabels?.map(placed), series: data.series?.map((s) => ({ ...s, name: named(s.name), values: placed(s.values) })), points: data.points?.map((p) => ({ ...p, name: named(p.name), x: placed(p.x), y: placed(p.y), size: some(p.size), texts: some(p.texts) })) }
 }
 export const firstStep = (c: Choices, kind: ChartKind, on: string, cells: CellsOf | undefined): Step => ({ edit: addChart, input: { on, kind, data: inCells(c, dataFor(c, kind), cells), title: c.maybe(() => text(c), 0.7) } satisfies InputOf<typeof addChart> })

@@ -1,0 +1,113 @@
+import { isRefusal, placeFrom, refuse, type ArtifactId, type Refusal, type Role } from '@office/core'
+import type { Pages } from '@office/draw'
+import { printOfContent } from '../store/together/transaction.ts'
+import { unpacked } from './held.ts'
+import type { OpenFile, Registry } from './open-file.ts'
+import type { Copy, Difference, PlacedLink, ReadAsk, ReadPart, SearchEntry, Written } from './served-type.ts'
+
+export interface Paper { readonly name: string; readonly type: string; readonly from: number; readonly revision: number; readonly snapshot: Uint8Array; readonly changes: readonly Uint8Array[] }
+export interface PrintedEntry extends SearchEntry { readonly print: string }
+export interface Begun { readonly snapshot: Uint8Array; readonly notes: readonly string[]; readonly entries: readonly PrintedEntry[]; readonly links: readonly PlacedLink[] }
+export type Beginning =
+  | { readonly kind: 'empty'; readonly title: string }
+  | { readonly kind: 'office'; readonly bytes: Uint8Array; readonly name: string }
+  | { readonly kind: 'copy'; readonly of: Paper; readonly role: Role; readonly from: ArtifactId }
+export interface Picture { readonly bytes: Uint8Array; readonly notExact: readonly string[]; readonly pages: number; readonly marks: Readonly<Record<string, string>> }
+export interface PartRead { readonly part: ReadPart; readonly links: readonly PlacedLink[] }
+interface Task<Takes, Gives> { readonly takes: Takes; readonly gives: Gives }
+export interface Tasks {
+  readonly begin: Task<{ readonly type: string; readonly from: Beginning; readonly now: string }, Begun>
+  readonly save: Task<{ readonly of: Paper }, Uint8Array>
+  readonly send: Task<{ readonly of: Paper; readonly role: Role }, Uint8Array>
+  readonly read: Task<{ readonly of: Paper; readonly ask: ReadAsk }, PartRead>
+  readonly compare: Task<{ readonly before: Paper; readonly after: Paper }, readonly Difference[]>
+  readonly entries: Task<{ readonly of: Paper }, readonly PrintedEntry[]>
+  readonly marks: Task<{ readonly of: Paper; readonly places: readonly string[] }, Readonly<Record<string, string>>>
+  readonly write: Task<{ readonly of: Paper; readonly how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined } }, Written>
+  readonly pdf: Task<{ readonly of: Paper; readonly place: string | undefined; readonly title: string }, Uint8Array>
+  readonly picture: Task<{ readonly of: Paper; readonly place: string | undefined; readonly index: number; readonly role: Role }, Picture>
+}
+export type TaskName = keyof Tasks
+export type Asked<K extends TaskName = TaskName> = { readonly [P in K]: { readonly name: P; readonly takes: Tasks[P]['takes'] } }[K]
+export interface Workshop {
+  readonly run: <K extends TaskName>(name: K, takes: Tasks[K]['takes']) => Promise<Tasks[K]['gives'] | Refusal>
+  readonly close: () => Promise<void>
+}
+export interface Painter {
+  readonly picture: (pages: Pages, index: number) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
+  readonly pdf: (pages: Pages, title: string) => Promise<{ readonly bytes: Uint8Array } | Refusal>
+}
+
+type Done<T> = T | Refusal | Promise<T | Refusal>
+type Hands = { readonly [K in TaskName]: (takes: Tasks[K]['takes']) => Done<Tasks[K]['gives']> }
+const keptOpen = 2, shownAtMost = 500
+export const printed = (entries: readonly SearchEntry[]): readonly PrintedEntry[] => entries.map((e) => ({ ...e, print: printOfContent(e) }))
+const noPictures = (): Refusal => refuse('unsupported', 'This server cannot make pictures or PDFs. Read the content instead')
+
+export class Workbench {
+  readonly #types: Registry
+  readonly #painter: Painter | undefined
+  readonly #report: (error: unknown) => void
+  readonly #open = new Map<string, { readonly at: number; readonly file: OpenFile }>()
+  readonly #hands: Hands = {
+    begin: ({ type, from, now }) => this.#begin(type, from, now),
+    save: ({ of }) => this.#opened(of).save(),
+    send: ({ of, role }) => this.#opened(of).snapshotFor(role),
+    read: ({ of, ask }) => { const file = this.#opened(of), part = file.read(ask); return isRefusal(part) ? part : { part, links: ask.what === 'trace' ? file.links() : [] } },
+    compare: ({ before, after }) => { const { save } = this.#opened(after), bytes = save(); return this.#opened(before).differences(bytes) },
+    entries: ({ of }) => printed(this.#opened(of).searchEntries()),
+    marks: ({ of, places }) => marksIn(this.#opened(of), places),
+    write: ({ of, how }) => this.#opened(of).writeOffice(how),
+    pdf: async ({ of, place, title }) => {
+      const pages = this.#opened(of).pages(place)
+      if (isRefusal(pages)) return pages
+      const made = await this.#painter?.pdf(pages, title) ?? noPictures()
+      return isRefusal(made) ? made : made.bytes
+    },
+    picture: async ({ of, place, index, role }) => {
+      const file = this.#opened(of), pages = file.pages(place)
+      if (isRefusal(pages)) return pages
+      const made = await this.#painter?.picture(pages, index) ?? noPictures()
+      if (isRefusal(made)) return made
+      const read = file.read({ what: 'content', place, after: undefined, limit: shownAtMost, role })
+      return { bytes: made.bytes, notExact: made.notExact, pages: pages.count, marks: isRefusal(read) ? {} : marksIn(file, read.marks.keys()) }
+    },
+  }
+  constructor(types: Registry, painter: Painter | undefined, report: (error: unknown) => void) { this.#types = types; this.#painter = painter; this.#report = report }
+
+  async carryOut<K extends TaskName>({ name, takes }: { readonly name: K; readonly takes: Tasks[K]['takes'] }): Promise<Tasks[K]['gives'] | Refusal> { return this.#hands[name](takes) }
+
+  #type(name: string) {
+    const type = this.#types.get(name)
+    if (type === undefined) throw new Error(`Nobody has joined the type ${name} to this server`)
+    return type
+  }
+  #opened({ name, type, from, snapshot, changes }: Paper): OpenFile {
+    const had = this.#open.get(name), wanted = from + changes.length, its = had !== undefined && had.at >= from && had.at <= wanted ? had : { at: from, file: this.#type(type).open(snapshot) }
+    this.#open.delete(name)
+    for (const change of changes.slice(its.at - from)) its.file.replay(unpacked(change))
+    this.#open.set(name, { at: wanted, file: its.file })
+    for (const oldest of this.#open.keys()) { if (this.#open.size <= keptOpen) break; this.#open.delete(oldest) }
+    return its.file
+  }
+  #begin(name: string, from: Beginning, now: string): Begun | Refusal {
+    const type = this.#type(name), content = from.kind === 'empty' ? { snapshot: type.empty(from.title), notes: [] } : from.kind === 'copy' ? { snapshot: this.#opened(from.of).copy({ role: from.role, from: from.from }), notes: [] } : this.#read(name, from)
+    if (isRefusal(content)) return content
+    const file = type.open(content.snapshot)
+    file.settle({ now, fresh: 'day' })
+    return { snapshot: file.save(), notes: content.notes, entries: printed(file.searchEntries()), links: file.links() }
+  }
+  #read(type: string, { bytes, name }: Extract<Beginning, { readonly kind: 'office' }>): { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal {
+    try { return this.#type(type).readOffice(bytes, name) } catch (error) {
+      const report = this.#report
+      report(error)
+      return refuse('invalid', 'We could not read this file. It may be damaged. Open it in the program that made it, save it again, and send that')
+    }
+  }
+}
+function marksIn(file: OpenFile, places: Iterable<string>): Readonly<Record<string, string>> {
+  const marks: Record<string, string> = {}
+  for (const place of places) { const mark = file.markOf(placeFrom(place)); if (mark !== undefined) marks[place] = mark }
+  return marks
+}
+export const onTheSpot = (bench: Workbench): Workshop => ({ run: (name, takes) => bench.carryOut({ name, takes }), close: () => Promise.resolve() })

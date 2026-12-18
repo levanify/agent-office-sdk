@@ -25,6 +25,7 @@ export interface OpenFile {
   readonly guarded: () => readonly GuardedPart[]
   readonly copy: (of: CopyOf) => Uint8Array
   readonly snapshotFor: (role: Role) => Uint8Array
+  readonly shownTo: (role: Role) => unknown
   readonly changeFor: (recorded: Recorded, role: Role) => Recorded | 'open it again'
   readonly signedBy: (edits: readonly StoredEdit[]) => readonly string[]
 }
@@ -66,6 +67,7 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       guarded: () => type.guarded(file.reader),
       copy: (of) => type.copy(file.reader, of),
       snapshotFor: (role) => type.snapshotFor(file.reader, role),
+      shownTo: (role) => (role === 'editor' || role === 'owner' ? file.reader : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role)).reader),
       changeFor: (recorded, role) => type.changeFor(recorded, role),
       signedBy: (edits) => type.signedBy?.(edits) ?? [],
     }

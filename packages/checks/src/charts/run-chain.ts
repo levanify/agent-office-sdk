@@ -1,5 +1,5 @@
 import { faultsIn, openChart, putChartBack, restoreChart, saveChart, seededNumbers, type ChartFiles, type WritesCharts } from '@office/draw'
-import { hosts } from './chart-hosts.ts'
+import { hosts, type ChartHost } from './chart-hosts.ts'
 import { writeXml } from '@office/ooxml'
 import { isRefusal, replay, type AnyStep } from '@office/core'
 import { Choices, firstStep, kindsInTurn, nextStep } from './chart-chains.ts'
@@ -9,10 +9,17 @@ const difference = (a: string, b: string): string => { let i = 0; while (i < a.l
 const computerWords = /Zod|expected|"code"|undefined|\bnull\b|NaN/
 export interface Ran { readonly steps: number; readonly refused: readonly string[]; readonly wrong: string | undefined }
 
-export function runChain(seed: number, length: number, seen: (files: ChartFiles, edit: string) => void = () => undefined, where: keyof typeof hosts = 'shelf'): Ran {
+export function runChain(seed: number, length: number, seen: (files: ChartFiles, edit: string, host: ChartHost) => void = () => undefined, where: keyof typeof hosts = 'shelf'): Ran {
   const c = new Choices(seededNumbers(seed)), host = hosts[where](), { file, context, snapshot, latest } = host, undo: (() => string | undefined)[] = [], said: string[] = [], refused: string[] = []
   const wrong = (why: string): Ran => ({ steps: undo.length, refused, wrong: `${why}\n${said.slice(-3).join('\n')}` })
   for (let i = 0; i < length; i++) {
+    const still = i > 0 && where === 'workbook' && c.chance(0.4) ? snapshot() : undefined, stirred = still === undefined ? undefined : host.stir(c)
+    if (stirred !== undefined) {
+      said.push(stirred.said)
+      undo.push(() => { stirred.back(); const now = snapshot(); return now === still ? undefined : `Undo of ${stirred.said} gave something else: ${difference(still ?? '', now)}` })
+      const files = file.charts.files(latest()), faults = files === undefined ? ['There is no chart'] : faultsIn(files, false), lost = faults[0] ?? host.lost()
+      if (lost !== undefined) return wrong(lost)
+    }
     const step = i === 0 ? firstStep(c, kindsInTurn(seed), host.on, host.cells) : nextStep(c, file, latest(), host.on, host.cells), before = snapshot(), prepared = step.edit.prepare(file, step.input, context)
     said.push(`${step.edit.name} ${JSON.stringify(step.input)}`)
     if (snapshot() !== before) return wrong('Looking at an edit changed the file')
@@ -40,7 +47,9 @@ export function runChain(seed: number, length: number, seen: (files: ChartFiles,
     if (read.kind === 'kept') return wrong(`The chart cannot be read back: ${read.why}`)
     const once = writeXml(files.xml, false), again = writeXml(saveChart(read.chart, { files, chart: read.chart }).xml, false)
     if (once !== again) return wrong(`It reads back as something else: ${difference(once, again)}`)
-    seen(files, step.edit.name)
+    const lost = host.lost()
+    if (lost !== undefined) return wrong(lost)
+    seen(files, step.edit.name, host)
   }
   const steps = undo.length
   for (const back of undo.toReversed()) { const why = back(); if (why !== undefined) return wrong(why) }

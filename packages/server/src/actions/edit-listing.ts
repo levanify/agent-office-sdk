@@ -13,6 +13,6 @@ const listing = (all: readonly Listed[], names: string | undefined): Answer['bod
   return found.length < wanted.length ? refuse('invalid', `There is no edit called ${wanted.filter((w) => !found.some((f) => f.name === w)).join(', ')}. There are: ${all.map((e) => e.name).join(', ')}`) : { edits: found.map(inFull) }
 }
 const fromType = (e: EditListing): Listed => ({ name: e.name, does: `${e.says}${e.role === 'commenter' ? '. Commenters may do this' : ''}`, takes: e.input, example: e.example })
-export const editListing = (type: Served, names: string | undefined): Answer['body'] | Refusal => listing([...type.edits.map(fromType), renaming], names)
+export const editListing = (type: Served, names: string | undefined): Answer['body'] | Refusal => listing([...type.edits.filter((e) => e.name !== renaming.name).map(fromType), renaming], names)
 export const commonEdits = (type: Served): readonly ReturnType<typeof inFull>[] => type.edits.filter((e) => type.common.includes(e.name)).map(fromType).map(inFull)
 export const folderListing = (names: string | undefined): Answer['body'] | Refusal => listing(Object.entries(folderEdits).map(([name, e]) => ({ name, ...e })), names)

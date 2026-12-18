@@ -1,0 +1,18 @@
+import { CommentId, defineEdit, isRefusal, record } from '@office/core'
+import { z } from 'zod'
+import { CommentSaid, commentSaid, commentThere } from '../../changing/margin-asks.ts'
+import { commentPlace } from '../../changing/margin-changes.ts'
+import type { HasMargin, WritesMargin } from '../../model/margin.ts'
+import { marginUndo } from './put-margin-back.ts'
+
+export const resolveComment = defineEdit<HasMargin, WritesMargin>()({
+  name: 'resolveComment', version: 1, role: 'commenter', says: 'Close a discussion, or open it again',
+  input: z.strictObject({ comment: CommentSaid, open: z.boolean().optional().describe('true opens it again. Leave it out to close it') }),
+  stored: record({ comment: CommentId, open: z.boolean() }),
+  refuses: ['deleted'],
+  resolve: (file, { comment, open = false }) => { const on = commentSaid(file, comment); return isRefusal(on) ? on : { comment: on.id, open } },
+  check: (file, { comment }) => commentThere(file, comment),
+  touches: (_file, { comment }) => [{ writes: commentPlace(comment), what: 'format' }, { uses: commentPlace(comment), what: 'existence' }],
+  apply: (file, { comment, open }) => { const on = file.margin.comments.find((c) => c.id === comment); return marginUndo(file, on === undefined ? {} : { comments: [{ id: comment, to: { ...on, open } }] }) },
+  example: { comment: 'm_1' },
+})

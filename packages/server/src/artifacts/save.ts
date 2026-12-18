@@ -6,7 +6,7 @@ import { job } from '../store/job.ts'
 import { workspace } from '../store/workspace.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { packed, type HeldFile } from './held.ts'
-import { NeedMore, type Opened, type Wanted, type Work } from './keeper.ts'
+import { NeedMore, type About, type Opened, type Wanted, type Work } from './keeper.ts'
 import { keepLinks } from './links.ts'
 import { keepSearch } from './entries.ts'
 
@@ -40,7 +40,7 @@ const firstPlace = (held: HeldFile, touches: readonly Touch[]): string => {
 export function someoneElse(held: HeldFile, touches: readonly Touch[], after: number, leaveOut: (change: Change) => boolean): Refusal | undefined {
   for (const other of [...standing(held.after(after))].reverse()) {
     if (other.recorded.touched.length === 0 || leaveOut(other) || !held.file.clashes(touches, other.recorded.touched)) continue
-    return refuse('changed_since', `${other.byName} has changed ${firstPlace(held, touches)} since, in version ${other.revision}${other.says === '' ? '' : `: ${other.says}`}`)
+    return refuse('changed_since', `${other.byName} has changed ${firstPlace(held, touches.filter((t) => held.file.clashes([t], other.recorded.touched)))} since, in version ${other.revision}${other.says === '' ? '' : `: ${other.says}`}`)
   }
   return undefined
 }
@@ -49,16 +49,20 @@ export function someoneHolds(held: HeldFile, touches: readonly Touch[], connecti
   return undefined
 }
 
-function contextFor(work: Work, now: string, isMissing: (wanted: Wanted) => void): Context {
+function contextFor(work: Work, role: Role | undefined, now: string, isMissing: (wanted: Wanted) => void): Context {
   const { who } = work.asking
+  const opened = (id: string): Opened | undefined => {
+    const source = work.opened(id)
+    if (source === undefined && !work.asked(id)) isMissing({ artifact: id, branch: 'main', how: 'source' })
+    return source?.role === undefined || source.row.gone ? undefined : source
+  }
   return {
-    ids: { next: () => freshId('x').slice(2) }, author: who?.person_id ?? 'Agent Office', now, upload: () => undefined,
+    ids: { next: () => freshId('x').slice(2) }, author: who?.person_id ?? 'Agent Office', authorName: who?.person ?? 'Agent Office', isOwner: role === 'owner', now, upload: () => undefined,
     linked: (id, address): LinkedRange | undefined => {
-      const source = work.opened(id)
-      if (source === undefined) { if (!work.asked(id)) isMissing({ artifact: id, branch: 'main', how: 'source' }); return undefined }
-      const value = source.role === undefined || source.row.gone ? undefined : source.held.file.valueAt(address)
-      return value === undefined ? undefined : { ...value, artifact: ArtifactId.parse(id), address: Address.parse(address), revision: source.held.revision }
+      const source = opened(id), value = source?.held.file.valueAt(address)
+      return source === undefined || value === undefined ? undefined : { ...value, artifact: ArtifactId.parse(id), address: Address.parse(address), revision: source.held.revision }
     },
+    source: (id, revision) => { const its = opened(id); return its?.role === undefined || its.held.revision !== revision ? undefined : its.held.file.shownTo(its.role) },
   }
 }
 
@@ -96,27 +100,33 @@ async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<
   return change
 }
 
-const isOld = ({ row, held }: Opened, today: string): boolean => (row.settled_on === null || row.settled_on < today) && held.revision === row.revision
+const isDue = ({ settled_on: on }: Opened['row'], today: string): boolean => on === null || on < today
+const isOld = ({ row, held }: Opened, today: string): boolean => isDue(row, today) && held.revision === row.revision
 async function settleDay(work: Work, opened: Opened, author: Author, now: string): Promise<void> {
   const settled = opened.held.file.settle({ now, fresh: 'day' }), today = now.slice(0, 10)
   if (settled.count === 0) { await work.tx.tell(artifact.settled, { id: opened.row.id, on: today }); return }
   const recorded: Recorded = { edits: [], undo: [], touched: [], results: settled.after, resultsBefore: settled.before, moved: settled.count }
   await write(work, opened, recorded, { author: { ...author, via: 'system' }, says: `Calculated for ${today}` }, today)
 }
-export async function freshen(work: Work, opened: Opened, author: Author): Promise<void> {
-  const now = await zonedNow(work, opened.row.workspace_id)
-  if (opened.draft !== undefined || opened.row.gone || !isOld(opened, now.slice(0, 10))) return
-  const held = work.file(opened.row.id, 'main', 'save')
-  if (isRefusal(held) || await claim(work, held) !== undefined) return
+export async function freshen(work: Work, { row, draft }: About, author: Author): Promise<boolean> {
+  const now = await zonedNow(work, row.workspace_id)
+  if (draft !== undefined || row.gone || !isDue(row, now.slice(0, 10))) return false
+  const held = work.file(row.id, 'main', 'save')
+  if (isRefusal(held) || !isOld(held, now.slice(0, 10)) || await claim(work, held) !== undefined) return false
   await settleDay(work, held, author, now)
   await keepLinks(work, held)
   await keepSearch(work, held)
+  return true
+}
+export async function asOfToday(work: Work, id: string, branch: string, author: Author): Promise<About | Refusal> {
+  const about = await work.about(id, branch)
+  return isRefusal(about) || !await freshen(work, about, author) ? about : work.about(id, branch)
 }
 export async function save(work: Work, opened: Opened, plan: Plan): Promise<Change | Refusal> {
   const { held, row, draft } = opened, now = await zonedNow(work, opened.row.workspace_id), today = now.slice(0, 10)
   if (draft === undefined) { const no = await claim(work, opened); if (no !== undefined) return no }
   if (draft === undefined && isOld(opened, today)) await settleDay(work, opened, plan.author, now)
-  const missing: Wanted[] = [], made = plan.make(held, contextFor(work, now, (w) => { missing.push(w) }), { now, fresh: 'no' })
+  const missing: Wanted[] = [], made = plan.make(held, contextFor(work, opened.role, now, (w) => { missing.push(w) }), { now, fresh: 'no' })
   const failed = isRefusal(made) ? made : 'refusal' in made ? made.refusal : undefined
   if (missing.length > 0) {
     if (!isRefusal(made) && !('refusal' in made)) held.file.takeBack(made)

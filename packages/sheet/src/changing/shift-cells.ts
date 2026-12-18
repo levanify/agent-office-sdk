@@ -1,0 +1,106 @@
+import { shifted, areaIn, boxIn, contains, crosses, joined, meet, minus } from '../model/boxes.ts'
+import type { Box } from '../model/address.ts'
+import type { Area, Cell, Reference } from '../model/cell.ts'
+import { mostColumns, mostRows, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
+import type { SheetReader } from '../model/workbook.ts'
+import { whenCellsMove } from './follow.ts'
+import { followMargin } from './follow-margin.ts'
+import { followFormulas, followPlaces, followStoredFormulas, type FollowParts, type Regions } from './follow-parts.ts'
+import type { Recording } from './recording.ts'
+
+type Shape = Reference['shape']
+export interface Way {
+  readonly reach: Box
+  readonly cell: (row: number, column: number) => { readonly row: number; readonly column: number } | 'gone' | 'same'
+  readonly range: (box: Box, shape: Shape) => Box | 'gone' | undefined
+  readonly pieces: (box: Box) => readonly Box[]
+}
+export type Side = 'down' | 'right' | 'up' | 'left'
+
+const turned = (box: Box): Box => ({ fromRow: box.fromColumn, toRow: box.toColumn, fromColumn: box.fromRow, toColumn: box.toRow })
+function across(way: Way): Way {
+  const back = (box: Box | 'gone' | undefined): Box | 'gone' | undefined => (box === undefined || box === 'gone' ? box : turned(box))
+  return {
+    reach: turned(way.reach), range: (box, shape) => back(way.range(turned(box), shape)), pieces: (box) => way.pieces(turned(box)).map(turned),
+    cell: (row, column) => { const at = way.cell(column, row); return typeof at === 'string' ? at : { row: at.column, column: at.row } },
+  }
+}
+function opening(hole: Box, last: number): Way {
+  const count = hole.toRow - hole.fromRow + 1, reach = { ...hole, toRow: last }, within = (box: Box): boolean => box.fromColumn >= hole.fromColumn && box.toColumn <= hole.toColumn
+  const moved = (box: Box): Box => ({ ...box, fromRow: box.fromRow >= hole.fromRow ? box.fromRow + count : box.fromRow, toRow: Math.min(last, box.toRow + count) })
+  return {
+    reach, cell: (row, column) => (row < hole.fromRow || column < hole.fromColumn || column > hole.toColumn ? 'same' : { row: row + count, column }),
+    range: (box) => (within(box) && box.toRow >= hole.fromRow ? moved(box) : undefined),
+    pieces: (box) => { if (within(box)) return box.toRow < hole.fromRow ? [box] : [moved(box)]; const part = meet(box, reach); return part === undefined ? [box] : joined([...minus(box, reach), moved(part)]) },
+  }
+}
+function closingUp(hole: Box, last: number): Way {
+  const count = hole.toRow - hole.fromRow + 1, reach = { ...hole, toRow: last }, within = (box: Box): boolean => box.fromColumn >= hole.fromColumn && box.toColumn <= hole.toColumn
+  const moved = (box: Box): Box | 'gone' => {
+    const next = { ...box, fromRow: box.fromRow > hole.toRow ? box.fromRow - count : Math.min(box.fromRow, hole.fromRow), toRow: box.toRow > hole.toRow ? box.toRow - count : Math.min(box.toRow, hole.fromRow - 1) }
+    return next.fromRow > next.toRow ? 'gone' : next
+  }
+  return {
+    reach, cell: (row, column) => (row < hole.fromRow || column < hole.fromColumn || column > hole.toColumn ? 'same' : row <= hole.toRow ? 'gone' : { row: row - count, column }),
+    range: (box) => (within(box) && box.toRow >= hole.fromRow ? moved(box) : undefined),
+    pieces: (box) => { const part = within(box) ? box : meet(box, reach), next = part === undefined || part.toRow < hole.fromRow ? part : moved(part); return part === undefined ? [box] : joined([...(within(box) ? [] : minus(box, reach)), ...(next === undefined || next === 'gone' ? [] : [next])]) },
+  }
+}
+export function shiftWay(hole: Box, side: Side): Way {
+  switch (side) {
+    case 'down': return opening(hole, mostRows)
+    case 'right': return across(opening(turned(hole), mostColumns))
+    case 'up': return closingUp(hole, mostRows)
+    case 'left': return across(closingUp(turned(hole), mostColumns))
+  }
+}
+export function moveWay(source: Box, rows: number, columns: number, elsewhere: boolean): Way {
+  const target = shifted(source, rows, columns)
+  const edge = (box: Box): Box | undefined => {
+    const wide = source.fromColumn <= box.fromColumn && source.toColumn >= box.toColumn, tall = source.fromRow <= box.fromRow && source.toRow >= box.toRow
+    if (wide && columns === 0 && !tall) return source.toRow >= box.toRow && source.fromRow > box.fromRow && source.fromRow <= box.toRow ? grown(box, { toRow: box.toRow + rows }) : source.fromRow <= box.fromRow && source.toRow < box.toRow && source.toRow >= box.fromRow ? grown(box, { fromRow: box.fromRow + rows }) : undefined
+    if (tall && rows === 0 && !wide) return source.toColumn >= box.toColumn && source.fromColumn > box.fromColumn && source.fromColumn <= box.toColumn ? grown(box, { toColumn: box.toColumn + columns }) : source.fromColumn <= box.fromColumn && source.toColumn < box.toColumn && source.toColumn >= box.fromColumn ? grown(box, { fromColumn: box.fromColumn + columns }) : undefined
+    return undefined
+  }
+  return {
+    reach: elsewhere ? source : { fromRow: Math.min(source.fromRow, target.fromRow), toRow: Math.max(source.toRow, target.toRow), fromColumn: Math.min(source.fromColumn, target.fromColumn), toColumn: Math.max(source.toColumn, target.toColumn) },
+    cell: (row, column) => {
+      const at = { fromRow: row, toRow: row, fromColumn: column, toColumn: column }
+      return contains(source, at) ? { row: row + rows, column: column + columns } : !elsewhere && contains(target, at) ? 'gone' : 'same'
+    },
+    range: (box) => (contains(source, box) ? shifted(box, rows, columns) : !elsewhere && contains(target, box) ? 'gone' : elsewhere ? undefined : edge(box)),
+    pieces: (box) => { const part = meet(box, source), rest = minus(box, source), left = elsewhere ? rest : rest.flatMap((piece) => minus(piece, target)); return joined([...left, ...(part === undefined || elsewhere ? [] : [shifted(part, rows, columns)])]) },
+  }
+}
+const grown = (box: Box, change: Partial<Box>): Box | undefined => { const next = { ...box, ...change }; return next.fromRow > next.toRow || next.fromColumn > next.toColumn || next.fromRow < 1 || next.fromColumn < 1 ? undefined : next }
+
+export interface Shifting { readonly from: SheetId; readonly to: SheetId; readonly way: Way }
+interface Spot { readonly row: RowKey; readonly column: ColumnKey }
+export function shiftCells(to: Recording, { from, to: onto, way }: Shifting): void {
+  const sheet = to.sheet(from), target = to.sheet(onto), moves: { readonly was: Spot; readonly cell: Cell; readonly next: Spot | undefined }[] = [], covered: Spot[] = []
+  const spot = (on: SheetReader, at: { readonly row: number; readonly column: number }): Spot | undefined => { const row = on.rows.keyAt(at.row), column = on.columns.keyAt(at.column); return row === undefined || column === undefined ? undefined : { row, column } }
+  const landing = (row: RowKey, column: ColumnKey): Spot | 'gone' | 'same' => {
+    const at = sheet.rows.positionOf(row), across = sheet.columns.positionOf(column), next = at === undefined || across === undefined ? 'same' : way.cell(at, across)
+    return typeof next === 'string' ? next : spot(target, next) ?? 'gone'
+  }
+  for (const [row, line] of sheet.filledRows) for (const [column, cell] of line) {
+    const next = landing(row, column)
+    if (next === 'gone') covered.push({ row, column }); else if (next !== 'same') moves.push({ was: { row, column }, cell, next })
+  }
+  for (const { row, column } of [...covered, ...moves.map((m) => m.was)]) to.cell(from, row, column, undefined)
+  for (const { cell, next } of moves) {
+    if (next === undefined) continue
+    const master = cell.spilledFrom === undefined ? undefined : landing(cell.spilledFrom.row, cell.spilledFrom.column)
+    to.cell(onto, next.row, next.column, master === undefined || typeof master === 'string' ? cell : { ...cell, spilledFrom: master })
+  }
+  const landed = new Set(moves.flatMap((m) => (m.next === undefined ? [] : [`${m.next.row}/${m.next.column}`]))), follow = whenCellsMove(sheet, target, way.range, way.reach)
+  const regions = (areas: readonly Area[]): Regions => {
+    const boxes = areas.flatMap((area) => boxIn(sheet, area) ?? []), next = boxes.flatMap((box) => (crosses(box, way.reach) ? way.pieces(box) : [box])), [old] = boxes, [top] = next
+    return { areas: next.flatMap((box) => areaIn(sheet, box) ?? []), moved: old === undefined || top === undefined ? { rows: 0, columns: 0 } : { rows: top.fromRow - old.fromRow, columns: top.fromColumn - old.fromColumn } }
+  }
+  const parts: FollowParts = { ...follow, before: sheet, regions, here: (row, column) => { const next = landing(row, column); return next === 'gone' ? 'gone' : next === 'same' ? { sheet: from, row, column } : { sheet: onto, ...next } } }
+  followFormulas(to, parts, from === onto ? undefined : { sheet: onto, moved: (row, column) => landed.has(`${row}/${column}`) })
+  followStoredFormulas(to, parts)
+  followPlaces(to, parts)
+  followMargin(to, parts)
+}

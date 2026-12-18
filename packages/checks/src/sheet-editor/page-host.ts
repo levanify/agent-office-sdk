@@ -20,6 +20,7 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
   #revision = 0
   #count = 0
   #lost: readonly Lost[] = []
+  #last: Change | undefined
   #unsent: readonly (() => void)[] = []
   #undo: readonly Change[] = []
   #redo: readonly Change[] = []
@@ -43,6 +44,7 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
   readonly subscribe = (listener: () => void): (() => void) => { this.#listeners.add(listener); return () => { this.#listeners.delete(listener) } }
   readonly view = (): FileView<Reader> => this.#view
   readonly server = (): Reader => this.#server.reader
+  readonly saved = (): Uint8Array => this.#server.save()
   readonly canDo = (edit: string): boolean => this.#type.listed(edit) !== undefined
   readonly edit = (edits: readonly RawEdit[], says: string): ReturnType<FileHost<Reader>['edit']> => {
     const changeId = `c${++this.#count}`, made = this.#local.edit(edits, this.#context(), changeId, says)
@@ -66,11 +68,22 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
     this.changed()
     return change
   }
+  readonly #theirs = (recorded: Change['recorded'], says: string): Change => {
+    const change = this.#change(recorded, `o${++this.#count}`, says, 'u_ben')
+    this.#lost = [...this.#lost, ...this.#local.take(change)]
+    this.changed()
+    return change
+  }
   readonly other = (edits: readonly RawEdit[]): void => {
     const done = this.#server.request(edits, this.#context('u_ben', 'Ben'), { now: new Date().toISOString(), fresh: 'no' })
     if ('refusal' in done) throw new Error(isRefusal(done.refusal) ? done.refusal.message : 'Refused')
-    this.#lost = [...this.#lost, ...this.#local.take(this.#change(done, `o${++this.#count}`, 'Someone else', 'u_ben'))]
-    this.changed()
+    this.#last = this.#theirs(done, 'Someone else')
+  }
+  readonly otherUndoes = (): void => {
+    if (this.#last === undefined) throw new Error('There is nothing to undo')
+    const done = this.#server.accept(this.#last.recorded.undo, { now: new Date().toISOString(), fresh: 'no' }, {}, 'undo')
+    if ('refusal' in done) throw new Error(done.refusal.message)
+    this.#theirs(done, 'Undo')
   }
   readonly online = (on: boolean): void => {
     this.#connected = on

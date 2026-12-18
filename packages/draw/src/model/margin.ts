@@ -7,7 +7,7 @@ export const SourceId: LastingIdSchema<'SourceId', 'o_'> = lastingId('SourceId',
 export type SourceId = z.infer<typeof SourceId>
 
 const Reply = record({ id: CommentId, by: PersonId, byName: UserText, when: Moment, text: UserText })
-export const Comment = record({ id: CommentId, at: UserText, by: PersonId, byName: UserText, when: Moment, text: UserText, open: z.boolean(), replies: listOf(Reply) })
+export const Comment = record({ id: CommentId, at: UserText, by: PersonId, byName: UserText, when: Moment, text: UserText, open: z.boolean(), replies: listOf(Reply), from: ArtifactId.optional() })
 export type Comment = z.infer<typeof Comment>
 
 export const LinkedAmount = z.union([Amount, UserText, z.null()])

@@ -1,5 +1,4 @@
 import { refuse, type Action, type ActionName, type ActionKind, type ActionParts, type Refusal } from '@office/core'
-import type { Pages } from '@office/draw'
 import { z } from 'zod'
 import type { Looks } from '../artifacts/marks.ts'
 import type { Keeper, Wanted, Work } from '../artifacts/keeper.ts'
@@ -7,10 +6,6 @@ import type { Marks } from '../store/look.ts'
 import type { Database, Entered } from '../store/together/transaction.ts'
 import { closest } from './closest.ts'
 
-export interface Painter {
-  readonly picture: (pages: Pages, index: number) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
-  readonly pdf: (pages: Pages, title: string) => Promise<{ readonly bytes: Uint8Array } | Refusal>
-}
 export type Handlers = Readonly<Record<ActionName, Carried>>
 export interface Desk {
   readonly handlers: Handlers
@@ -19,7 +14,6 @@ export interface Desk {
   readonly keeper: Keeper
   readonly looks: Looks
   readonly origin: string
-  readonly painter: Painter | undefined
   readonly accessChanged: (organisation: string) => void
   readonly folderChanged: (organisation: string, workspace: string) => void
   readonly wake: () => void
@@ -37,9 +31,11 @@ export interface Call {
 }
 export type Did = { readonly [name: string]: unknown }
 export interface Answer { readonly body: { readonly [field: string]: unknown }; readonly marks?: Marks; readonly did?: Did }
+export type IsOpen = (artifact: string, branch: string) => boolean
 export interface Handler<Input> {
-  readonly wants?: (input: Input) => readonly Wanted[]
+  readonly wants?: (input: Input, isOpen: IsOpen) => readonly Wanted[]
   readonly run: (work: Work, call: Call, input: Input) => Promise<Answer | Refusal>
+  readonly asDraft?: (work: Work, call: Call, input: Input, why: Refusal) => Promise<Answer | Refusal>
   readonly again?: (work: Work, call: Call, input: Input, did: Did) => Promise<Answer | Refusal>
 }
 export interface Envelope { readonly changeId: string | undefined; readonly request: string | undefined; readonly seen: readonly string[] | undefined }
@@ -50,8 +46,9 @@ export interface Carried {
 export interface Ready {
   readonly envelope: Envelope
   readonly input: unknown
-  readonly wants: readonly Wanted[]
+  readonly wants: (isOpen: IsOpen) => readonly Wanted[]
   readonly run: (work: Work, call: Call) => Promise<Answer | Refusal>
+  readonly asDraft: (work: Work, call: Call, why: Refusal) => Promise<Answer | Refusal>
   readonly again: (work: Work, call: Call, did: Did) => Promise<Answer | Refusal>
 }
 
@@ -71,8 +68,9 @@ export function carry<K extends ActionKind, I extends z.ZodObject, O extends z.Z
       if (!read.success) return refuse('invalid', explain(read.error, Object.keys(action.input.shape)))
       const input = read.data, { changeId, request, seen } = Enveloped.parse(input)
       return {
-        envelope: { changeId, request, seen }, input, wants: handler.wants?.(input) ?? [],
+        envelope: { changeId, request, seen }, input, wants: (isOpen) => handler.wants?.(input, isOpen) ?? [],
         run: (work, call) => handler.run(work, call, input),
+        asDraft: (work, call, why) => handler.asDraft?.(work, call, input, why) ?? Promise.resolve(why),
         again: (work, call, did) => handler.again?.(work, call, input, did) ?? Promise.resolve(refuse('invalid', 'This was done already')),
       }
     },

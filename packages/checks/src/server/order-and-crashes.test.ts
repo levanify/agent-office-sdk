@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { isRefusal, refuse } from '@office/core'
+import { breakingWire } from './breaking-wire.ts'
 import { agentOf, company, idIn, joins, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 import type { Office } from '@office/server'
 
@@ -27,25 +28,21 @@ describe('order, crashes and several servers', () => {
     expect(new Set(all.map((a) => (isRefusal(a) ? a.message : a['change']))).size).toBe(1)
     expect([await acme.boss.lines(id), await revisions(id)]).toEqual([['once'], [1]])
   })
-  it('E09 loses nothing that was confirmed when the database drops connections at any moment', async () => {
-    const id = await acme.boss.note('Cut off', [], acme.shared), confirmed: string[] = [], stop = { now: false }
-    const cutting = (async () => { while (!stop.now) { await place.database.ask("select pg_terminate_backend(pid) from pg_stat_activity where datname = current_database() and usename = 'office_app' and random() < 0.5"); await place.database.ask('select pg_sleep(0.007)') } })()
-    for (const n of numbers(60)) {
-      const changeId = acme.boss.changeId()
-      for (let turn = 0; turn < 60; turn++) {
-        const said = await add(acme.boss, id, `line ${n}`, changeId).catch((error: unknown) => refuse('moved', String(error)))
-        if (!isRefusal(said)) { confirmed.push(`line ${n}`); break }
-      }
+  it.each([1, 2, 3])('E09 loses nothing that was confirmed when the database drops connections at any moment (seed %i)', async (seed) => {
+    const id = await acme.boss.note(`Cut off ${seed}`, [], acme.shared), wire = await breakingWire(place.database.owner, seed, 60), cutOff = openOffice({ ...place, database: { ...place.database, owner: wire.owner } }, { ...quiet, server: `cut off ${seed}` }), boss = acme.boss.on(cutOff)
+    await place.database.ask('update artifact set server_until = null where id = $1', [id])
+    const confirmed: string[] = []
+    while (confirmed.length < 30 || wire.breaks() < 30) {
+      const changeId = boss.changeId(), text = `line ${confirmed.length}`
+      while (isRefusal(await add(boss, id, text, changeId).catch((error: unknown) => refuse('again', String(error)))));
+      confirmed.push(text)
     }
-    stop.now = true
-    await cutting
-    const fresh = openOffice(place, { ...quiet, server: 'fresh' })
-    expect(confirmed.length).toBeGreaterThan(50)
-    const inMemory = await acme.boss.lines(id), fromDisk = await acme.boss.on(fresh).lines(id)
-    await fresh.close()
+    wire.mend()
+    const inMemory = await boss.lines(id), fresh = openOffice(place, { ...quiet, server: 'fresh' }), fromDisk = await acme.boss.on(fresh).lines(id)
+    await Promise.all([fresh.close(), cutOff.close()])
+    await wire.close()
+    expect(inMemory).toEqual([...confirmed].reverse())
     expect(fromDisk).toEqual(inMemory)
-    expect(new Set(inMemory).size).toBe(inMemory.length)
-    expect(confirmed.filter((c) => !inMemory.includes(c))).toEqual([])
     expect(await revisions(id)).toEqual(numbers(inMemory.length).map((n) => n + 1))
   }, 60_000)
   it('E10 never lets two servers save the same version, and hands a file over when one is gone', async () => {

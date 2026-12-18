@@ -1,6 +1,8 @@
+import { isRefusal, type Refusal } from '@office/core'
 import { renewEntries } from '../artifacts/entries.ts'
 import type { Keeper, Opener, Work } from '../artifacts/keeper.ts'
 import { checkLinks } from '../artifacts/links.ts'
+import { paperOf } from '../artifacts/paper.ts'
 import { artifact } from '../store/artifact.ts'
 import { change } from '../store/change.ts'
 import { draft } from '../store/draft.ts'
@@ -28,15 +30,24 @@ async function emptyBin(work: Work): Promise<readonly string[]> {
   if (next !== undefined) await work.tx.tell(job.care, { id: freshId('j'), what: 'empty the bin', about: '', seconds: Math.max(60, next.seconds) })
   return paths
 }
-async function carryOut(work: Work, taken: Taken): Promise<true> {
-  const { tx, world, asking } = work, opened = taken.about === '' ? undefined : work.opened(taken.about)
-  switch (taken.what) {
-    case 'refresh links': await checkLinks(work, opened, taken.about); break
-    case 'refresh search': if (opened !== undefined) await renewEntries(work, opened); break
+async function carryOut(work: Work, taken: Taken): Promise<true | Refusal> {
+  const { tx, world, asking } = work, { what, about: id } = taken
+  switch (what) {
+    case 'refresh links': { const no = await checkLinks(work, id); if (no !== undefined) return no; break }
+    case 'refresh search': {
+      const about = await work.about(id)
+      if (isRefusal(about)) break
+      const found = await work.apart('entries', id, async () => { const of = await paperOf(work, about); return { takes: { of }, revision: of.revision } })
+      if (isRefusal(found)) return found
+      await renewEntries(work, id, found.revision, found.made)
+      break
+    }
     case 'save a snapshot': {
-      if (opened === undefined) break
-      const { revision, file } = opened.held, bytes = file.save()
-      await tx.tell(snapshot.add, { artifact: taken.about, revision, path: await world.files.put(asking.organisation, taken.about, bytes), size: bytes.length })
+      const about = await work.about(id)
+      if (isRefusal(about)) break
+      const saved = await work.apart('save', id, async () => { const of = await paperOf(work, about); return { takes: { of }, revision: of.revision } })
+      if (isRefusal(saved)) return saved
+      await tx.tell(snapshot.add, { artifact: id, revision: saved.revision, path: await world.files.put(asking.organisation, id, saved.made), size: saved.made.length })
       break
     }
     case 'empty the bin': {
@@ -48,7 +59,7 @@ async function carryOut(work: Work, taken: Taken): Promise<true> {
       await tx.tell(draft.closeOld, {})
       if (await tx.one(draft.stillOpen, {}) !== undefined) await tx.tell(job.care, { id: freshId('j'), what: 'close old drafts', about: '', seconds: 86_400 })
       break
-    default: throw new Error(`There is no work called ${taken.what}`)
+    default: throw new Error(`There is no work called ${what}`)
   }
   return true
 }
@@ -76,7 +87,8 @@ export class Care {
   async #one(taken: Taken): Promise<void> {
     const open: Opener = (run) => this.#database.onWith(taken, (tx) => run(tx, { organisation: taken.organisation_id, who: undefined })), { report } = this.#keeper.world
     try {
-      await this.#keeper.work(open, taken.about === '' ? [] : [{ artifact: taken.about, branch: 'main', how: 'source' }], (work) => carryOut(work, taken))
+      const done = await this.#keeper.work(open, [], (work) => carryOut(work, taken))
+      if (isRefusal(done)) throw new Error(`The work "${taken.what}" was refused: ${done.message}`)
       await this.#database.finish(taken)
     } catch (error) { report(error) }
   }

@@ -7,8 +7,13 @@ import type { Doors } from './doors.ts'
 
 const keyLasts = 90, word = z.string().max(300)
 const NewKey = z.strictObject({ name: word.min(1), onlyReads: z.boolean() }), NewInvite = z.strictObject({ email: word, administrator: z.boolean() }), Administrator = z.strictObject({ administrator: z.boolean() })
+const NewSigningKey = z.strictObject({ name: word, publicKey: z.union([z.string().max(10_000), z.record(z.string(), z.unknown())]).optional() })
 const NewWorkspace = z.strictObject({ name: word, zone: word.default('UTC') }), Named = z.strictObject({ name: word }), TeamMember = z.strictObject({ person: word, on: z.boolean() }), NewOwner = z.strictObject({ person: word })
 
+function noticeFor({ desk: { keeper } }: Doors, isAdministrator: boolean): { readonly notice?: string } {
+  const notice = keeper.world.licence?.notice(isAdministrator)
+  return notice === undefined ? {} : { notice }
+}
 export function peopleRoutes(doors: Doors): Hono {
   const app = new Hono(), { settings, signIn, origin } = doors
   const as = async <T>(c: Context, run: (key: string) => Promise<T | Refusal>, show: (value: T) => unknown = (value) => value): Promise<Response> => {
@@ -18,13 +23,14 @@ export function peopleRoutes(doors: Doors): Hono {
   const taking = async <A, T>(c: Context, schema: z.ZodType<A>, run: (key: string, asked: A) => Promise<T | Refusal>, show?: (value: T) => unknown): Promise<Response> =>
     as(c, async (key) => { const asked = await readAs(c, schema); return isRefusal(asked) ? asked : run(key, asked) }, show)
 
-  app.get('/v1/me', (c) => as(c, settings.me.bind(settings), (me) => ({ ...me, mcp: `${origin}/mcp` })))
+  app.get('/v1/me', (c) => as(c, settings.me.bind(settings), (me) => ({ ...me, mcp: `${origin}/mcp`, ...noticeFor(doors, me.administrator) })))
   app.get('/v1/people', (c) => as(c, async (key) => {
     const people = await settings.people(key), teams = await settings.teams(key)
     return isRefusal(people) ? people : isRefusal(teams) ? teams : { people, teams }
-  }, ({ people, teams }) => ({ people: people.filter((p) => p.left_at === null).map(({ id, name, email, colour, administrator }) => ({ id, name, email, colour, administrator })), teams: teams.teams, members: teams.members })))
+  }, ({ people, teams }) => ({ people: people.filter((p) => p.left_at === null).map(({ id, name, email, colour, administrator }) => ({ id, name, email, colour, administrator })), left: people.filter((p) => p.left_at !== null).map(({ id, name, email }) => ({ id, name, email })), teams: teams.teams, members: teams.members })))
   app.post('/v1/people/:id', (c) => taking(c, Administrator, (key, { administrator }) => settings.setAdministrator(key, c.req.param('id'), administrator)))
   app.delete('/v1/people/:id', (c) => as(c, (key) => settings.removePerson(key, c.req.param('id'))))
+  app.post('/v1/people/:id/back', (c) => as(c, (key) => settings.letBack(key, c.req.param('id'))))
   app.get('/v1/access/:id', (c) => as(c, (key) => settings.access(key, c.req.param('id'))))
   app.get('/v1/approvals/:id', (c) => as(c, (key) => settings.approval(key, c.req.param('id')), ({ state, shows, asked_by: askedBy, app_name: name, kind, ends_at: ends }) => ({ state, ...shows, askedBy, ...(kind === 'web' ? {} : { app: name }), endsAt: ends.toISOString() })))
 
@@ -34,6 +40,10 @@ export function peopleRoutes(doors: Doors): Hono {
     return isRefusal(asked) ? asked : signIn.start(asked.arrival, asked.says.print)
   }, ({ key, endsAt }) => ({ key, endsAt: endsAt.toISOString() })))
   app.delete('/v1/keys/:id', (c) => as(c, (key) => settings.endSession(key, c.req.param('id'))))
+
+  app.get('/v1/signing-keys', (c) => as(c, settings.signingKeys.bind(settings), (all) => ({ keys: all.map((k) => ({ id: k.id, name: k.name, algorithm: k.algorithm, madeBy: k.made_by, madeAt: k.made_at.toISOString() })) })))
+  app.post('/v1/signing-keys', (c) => taking(c, NewSigningKey, (key, { name, publicKey }) => settings.addSigningKey(key, name, publicKey), ({ id, algorithm, organisation, secret }) => ({ id, algorithm, issuer: organisation, audience: origin, ...(secret === undefined ? {} : { privateKey: secret }) })))
+  app.delete('/v1/signing-keys/:id', (c) => as(c, (key) => settings.endSigningKey(key, c.req.param('id'))))
 
   app.get('/v1/invites', (c) => as(c, settings.invites.bind(settings), (all) => ({ invites: all.map((i) => ({ id: i.id, email: i.email, administrator: i.administrator, endsAt: i.ends_at.toISOString(), ...(i.used_at === null ? {} : { usedAt: i.used_at.toISOString(), usedWith: i.used_issuer ?? '' }) })) })))
   app.post('/v1/invites', (c) => taking(c, NewInvite, async (key, { email, administrator }) => { const made = await settings.invite(key, email.trim(), administrator); return isRefusal(made) ? made : { ...made, email: email.trim() } },

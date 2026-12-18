@@ -1,0 +1,41 @@
+import { child, type Element } from '@office/ooxml'
+import type { Frame, Instruction } from '../model/drawing.ts'
+import { rectangle } from '../text/draw-line.ts'
+import { valueOf } from './assembled.ts'
+import { contentWords, placeWords } from './chart-rules.data.ts'
+import type { Data, Dots, Labels, Line } from './chart-spec.ts'
+import { formatOf, shown } from './chart-scales.ts'
+import type { ChartWords, Side, Written } from './chart-words.ts'
+import type { LookPainter } from './paint-looks.ts'
+import { manual } from './plot-space.ts'
+
+export interface Asked { readonly x: number; readonly y: number; readonly across: Side; readonly down: Side }
+export interface Labelled { readonly series: Line | Dots; readonly name: string; readonly key: number; readonly row: number; readonly category: string; readonly value: Data; readonly size?: Data | undefined; readonly share?: number | undefined; readonly place: (place: string) => Asked; readonly usual: string; readonly colour?: string | undefined }
+export interface ReadyLabel { readonly written: Written; readonly at: Asked; readonly look: Element | undefined; readonly turn: number; readonly moved: boolean; readonly place: string }
+
+export class LabelPainter {
+  readonly #words: ChartWords
+  readonly #looks: LookPainter
+  readonly #whole: Frame
+  readonly #from1904: boolean
+  constructor(words: ChartWords, looks: LookPainter, whole: Frame, from1904: boolean) { this.#words = words; this.#looks = looks; this.#whole = whole; this.#from1904 = from1904 }
+  ready(p: Labelled, all: Labels | undefined): ReadyLabel | undefined {
+    if (all === undefined) return undefined
+    const own = all.points.find((x) => x.key === p.key), parts = own === undefined || own.gone === true ? undefined : own.parts, part = (name: string): Element | undefined => parts?.find((e) => e.name === name)
+    if (own?.gone === true || (parts === undefined && all.gone)) return undefined
+    const shows = parts === undefined ? new Set<string>(all.shows) : new Set([...contentWords].filter(([, name]) => part(name)?.attributes['val'] === '1').map(([content]) => content)), format = part('c:numFmt'), look = part('c:spPr') ?? all.look, separator = part('c:separator')
+    const code = format === undefined ? all.format : { code: format.attributes['formatCode'] ?? 'General', linked: format.attributes['sourceLinked'] === '1' }, linked = p.value.formats?.find(([row]) => row === p.row)?.[1] ?? p.value.format, value = shown(p.value.values[p.row] ?? null, formatOf(code, linked), this.#from1904), percentCode = code === undefined || code.linked || !code.code.includes('%') ? '0%' : code.code
+    const said: Readonly<Record<string, string>> = { series: p.name, category: p.category, value, percent: p.share === undefined ? '' : shown(p.share, percentCode, this.#from1904), size: shown(p.size?.values[p.row] ?? null, formatOf(code, p.size?.format), this.#from1904) }, cell = all.cells?.texts[p.row] ?? ''
+    const texts = [...(all.cells === undefined || parts !== undefined ? [] : [cell]), ...['series', 'category', 'value', 'percent', 'size'].filter((c) => shows.has(c)).map((c) => said[c] ?? '')].filter((t) => t !== '')
+    const rich = child(part('c:tx'), 'c:rich'), base = p.colour === undefined ? this.#words.base : { ...this.#words.base, colour: p.colour }, style = this.#words.style(part('c:txPr') ?? all.words, base)
+    if (rich === undefined && texts.length === 0) return undefined
+    const field = (type: string, before: string): string => (type === 'CELLRANGE' ? cell : type === 'VALUE' || type === 'YVALUE' ? value : type === 'CATEGORYNAME' || type === 'XVALUE' ? p.category : type === 'SERIESNAME' ? p.name : type === 'PERCENTAGE' ? said['percent'] ?? '' : before)
+    const written = rich === undefined ? this.#words.write(texts.join(separator === undefined ? all.separator ?? ', ' : separator.children.filter((c) => typeof c === 'string').join('')), style, this.#whole.width / 4) : this.#words.rich(rich, style, this.#whole.width / 3, field)
+    const placed = valueOf(parts === undefined ? undefined : { name: 'c:dLbl', attributes: {}, children: parts }, 'c:dLblPos') ?? (all.place === undefined ? undefined : placeWords.get(all.place)) ?? p.usual, usual = p.place(placed), layout = part('c:layout'), dx = manual(layout, 'c:x'), dy = manual(layout, 'c:y')
+    return { written, look, turn: style.turned ?? 0, at: { ...usual, x: usual.x + (dx ?? 0) * this.#whole.width, y: usual.y + (dy ?? 0) * this.#whole.height }, moved: dx !== undefined || dy !== undefined, place: placed }
+  }
+  draw({ written, at, look, turn }: ReadyLabel): readonly Instruction[] {
+    const left = at.across === 'start' ? at.x : at.across === 'middle' ? at.x - written.width / 2 : at.x - written.width, top = at.down === 'start' ? at.y : at.down === 'middle' ? at.y - written.height / 2 : at.y - written.height, frame = { x: left - 3, y: top - 1, width: written.width + 6, height: written.height + 2 }
+    return [...(look === undefined || turn !== 0 ? [] : this.#looks.shape(rectangle(frame.x, frame.y, frame.width, frame.height), frame, look, {})), ...this.#words.put(written, at.x, at.y, at.across, at.down, turn)]
+  }
+}

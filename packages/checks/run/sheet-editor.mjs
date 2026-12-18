@@ -1,4 +1,5 @@
-import { writeFileSync } from 'node:fs'
+import { readdir } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { at, letter, Ledger, random } from './sheet-editor-ledger.mjs'
 import { servePage } from './sheet-editor-page.mjs'
 
@@ -17,7 +18,7 @@ async function walk(served, steps, seed) {
   const { page, errors, close } = await served.open('empty'), l = new Ledger(), { below, pick } = random(seed), did = []
   let copied, pictures = 0
   await page.evaluate(() => { globalThis.host.answerAfter(5) })
-  const press = (key) => page.keyboard.press(key), fail = (what) => ({ what, did: did.slice(-Number(process.env.STEPS ?? 3)).join(', then ') })
+  const press = (key) => page.keyboard.press(key), fail = (what) => ({ what, did: did.slice(-3).join(', then ') })
   const formula = () => { if (l.row < 3) return String(below(99)); return `=${at(1 + below(8), 1 + below(l.row - 1))}+${at(1 + below(8), 1 + below(l.row - 1))}` }
   const typedText = () => pick([() => String(below(900) - 200), () => `${pick(['Plum', 'Pear', 'Fig'])} ${below(50)}`, formula, formula])()
   try {
@@ -55,7 +56,6 @@ async function walk(served, steps, seed) {
         await page.evaluate(() => { globalThis.openAgain(); globalThis.host.answerAfter(5) }); await page.waitForTimeout(250); await page.mouse.click(...await placeOf(page, 1, 24)); await page.mouse.move(5, 5); await quiet(page); await page.waitForTimeout(120)
         pictures++
         const anew = await picture(page)
-        if (process.env.PICTURES !== undefined) { writeFileSync(`${process.env.PICTURES}/now.png`, now); writeFileSync(`${process.env.PICTURES}/anew.png`, anew) }
         if (!now.equals(anew)) return fail('the picture is not the one of the same file opened anew')
         l.pick(1, 24); l.back = []; l.forth = []; copied = undefined
       }
@@ -88,7 +88,7 @@ async function shortcuts(page) {
   await at('D6', 'Mod+b', [{ edit: 'setStyle', range: 'Model!D6', font: { bold: true } }])
   await at('D6', 'Mod+i', [{ edit: 'setStyle', range: 'Model!D6', font: { italic: true } }])
   await at('D6', 'Mod+u', [{ edit: 'setStyle', range: 'Model!D6', font: { underline: 'single' } }])
-  await at('D6', 'Control+Shift+Digit5', [{ edit: 'setStyle', range: 'Model!D6', numberFormat: '0%' }])
+  await at('D6', 'Control+Shift+Digit5', [{ edit: 'setStyle', range: 'Model!D6', numberFormat: '0.0"x"' }])
   await at('E6', 'Mod+d', [{ edit: 'fillCells', range: 'Model!E5:E6', direction: 'down', mode: 'copy', from: 1 }])
   await at('E7', 'Mod+r', [{ edit: 'fillCells', range: 'Model!D7:E7', direction: 'right', mode: 'copy', from: 1 }])
   await at('D6', 'Delete', [{ edit: 'clearCells', range: 'Model!D6', what: 'content' }])
@@ -168,13 +168,18 @@ async function changedByOthers(page) {
   await goTo(page, 'C20'); await follows('The name box', () => nameBox(page), [{ edit: 'setName', name: 'Share_of_costs', means: '=Model!$C$20' }])
   await follows('The tabs after another name', tabs, [{ edit: 'renameSheet', sheet: 'Deals', name: 'Buyers' }]); await follows('The tabs after another order', tabs, [{ edit: 'moveSheet', sheet: 'Notes', position: 1 }]); await follows('The tabs after a new sheet', tabs, [{ edit: 'addSheet', name: 'Fresh' }])
   await follows('The colour of a tab', async () => page.getByRole('tab', { name: 'Deals' }).getAttribute('style').then((x) => (x ?? '') === '' ? 'none' : x), [{ edit: 'setSheetView', sheet: 'Deals', tabColour: '#C00000' }])
-  await goTo(page, 'D6'); await follows('The bold button', () => page.getByRole('button', { name: /^Bold/ }).getAttribute('aria-pressed'), [{ edit: 'setStyle', range: 'Model!D6', font: { bold: true } }]); await follows('The number format in the toolbar', () => page.getByLabel('Number format').inputValue(), [{ edit: 'setStyle', range: 'Model!D6', numberFormat: '0%' }])
+  await goTo(page, 'D6'); await follows('The bold button', () => page.getByRole('button', { name: /^Bold/ }).getAttribute('aria-pressed'), [{ edit: 'setStyle', range: 'Model!D6', font: { bold: true } }]); await follows('The number format in the toolbar', () => page.getByLabel('Number format').inputValue(), [{ edit: 'setStyle', range: 'Model!D6', numberFormat: '0.0"x"' }])
   await follows('The copy for screen readers', async () => JSON.stringify(await seenCells(page)), [set('D6', 3.5)])
   await keys(page, 'Mod+1'); await follows('The sample in the format panel', () => page.getByLabel('How the cell looks').textContent(), [set('D6', 7.25)]); await follows('The code in the format panel', () => page.getByLabel('Format code').inputValue(), [{ edit: 'setStyle', range: 'Model!D6', numberFormat: '0.000' }]); await follows('The size in the format panel', () => page.getByLabel('Size', { exact: true }).inputValue(), [{ edit: 'setStyle', range: 'Model!D6', font: { size: 18 } }])
   await open('Formulas', 'Names'); await follows('The list of names', panel, [{ edit: 'setName', name: 'Rate', means: '=Model!$E$18' }]); await other({ edit: 'setName', name: 'Rate', means: '=Model!$E$18' }); await follows('What a name means after rows went in above', panel, [{ edit: 'insertRows', before: 'Model!3', count: 2 }])
   await open('View', 'Page setup'); await other({ edit: 'setPageSetup', sheet: 'Model', printArea: 'Model!A1:H20' }); await follows('The print area after rows went in above', panel, [{ edit: 'insertRows', before: 'Model!3', count: 2 }]); await follows('The paper direction', () => page.getByLabel('Direction').inputValue(), [{ edit: 'setPageSetup', sheet: 'Model', landscape: true }])
   await goTo(page, 'C11'); await open('Insert and delete', 'Comment'); await follows('A note in the comments panel', () => page.getByLabel('Write a note').inputValue(), [{ edit: 'setNote', cell: 'Model!C11', text: 'Checked by Ben' }]); await follows('The comments', panel, [{ edit: 'addComment', at: 'Model!D7', text: 'Is this right?' }]); await other({ edit: 'addComment', at: 'Model!D7', text: 'Is this right?' }); await follows('Where a comment sits after rows went in above', panel, [{ edit: 'insertRows', before: 'Model!3', count: 2 }])
-  await page.getByRole('tab', { name: 'Deals' }).click(); await goTo(page, 'A1'); await other({ edit: 'setFilter', range: 'Deals!A1:C6', columns: [] }); const menu = async () => { await goTo(page, 'B1'); await keys(page, 'Alt+ArrowDown'); await quiet(page); const says = await page.getByRole('dialog', { name: 'Filter' }).textContent(); if (process.env.DEBUG) console.log(says.slice(-50), JSON.stringify(await seenCells(page)), await page.getByRole('dialog', { name: 'Filter' }).count()); await keys(page, 'Escape'); return says }
+  await follows('The list of names beside the name box', () => page.getByRole('menu', { name: 'Names in this file', includeHidden: true }).textContent(), [{ edit: 'setName', name: 'Second_rate', means: '=Model!$E$18' }])
+  await open('Formulas', 'Trace'); await goTo(page, 'E7'); await page.getByRole('button', { name: 'Trace the chosen cell' }).click(); await page.waitForTimeout(200)
+  await follows('A result in the trace panel', panel, [set('D6', 3.5)]); await follows('The formula in the trace panel', panel, [{ edit: 'setCells', at: 'Model!E7', values: [['=E5*E6*2']] }]); await follows('The place of a traced cell after rows went in above', panel, [{ edit: 'insertRows', before: 'Model!3', count: 2 }])
+  await open('Formulas', 'Check the sheet'); await page.getByRole('button', { name: /^Check / }).first().click(); await page.waitForTimeout(300); const before = await panel(); await other(set('D6', 3.5)); test(before !== await panel() && (await panel()).includes('The file has changed since'), 'The checks panel says that the file has changed since'); await undone()
+  await keys(page, 'Mod+f'); test(await page.getByLabel('Find', { exact: true }).first().isVisible(), 'The find keys work while the keys are in a panel'); await page.getByLabel('Find', { exact: true }).first().fill('2.5'); await keys(page, 'Enter'); await page.waitForTimeout(300); await other(set('D6', 3.5)); test((await panel()).includes('The file has changed since'), 'The find panel says that the file has changed since'); await keys(page, 'Enter'); await page.waitForTimeout(300); test((await panel()).includes('Not found'), 'and finds again when asked'); await undone()
+  await page.getByRole('tab', { name: 'Deals' }).click(); await goTo(page, 'A1'); await other({ edit: 'setFilter', range: 'Deals!A1:C6', columns: [] }); const menu = async () => { await goTo(page, 'B1'); await keys(page, 'Alt+ArrowDown'); await quiet(page); const says = await page.getByRole('dialog', { name: 'Filter' }).textContent(); await keys(page, 'Escape'); return says }
   await follows('The values in the filter menu', menu, [{ edit: 'setCells', at: 'Deals!B3', values: [['East']] }])
 }
 async function widths() {
@@ -187,6 +192,38 @@ async function widths() {
   }, { width })
   test(wrong.length === 0, wrong.length === 0 ? 'The toolbar fits at eight widths, and what does not fit is in the menu at its end' : wrong.join('; '))
 }
+async function speed(page) {
+  const scroll = await page.evaluate(async () => { const el = document.querySelector('.ao-grid-scroll'), took = [], frame = () => new Promise((go) => requestAnimationFrame(go)); await frame(); await frame(); let last = performance.now(); for (let i = 0; i < 300; i++) { el.scrollTop += 137; await frame(); const now = performance.now(); took.push(now - last); last = now } return took })
+  const sorted = [...scroll].sort((a, b) => a - b), rate = 1000 * scroll.length / scroll.reduce((a, b) => a + b), late = scroll.filter((ms) => ms > 25).length
+  test(rate > 58 && late <= 3, `Scrolling 100,000 cells with formats: ${rate.toFixed(0)} pictures a second, 95 of 100 within ${sorted[285].toFixed(1)} ms, ${late} of 300 late`)
+  await page.evaluate(() => { document.querySelector('.ao-grid-scroll').scrollTop = 0; globalThis.times = []; document.querySelector('textarea.ao-sheet-field').addEventListener('keydown', () => { const from = performance.now(); requestAnimationFrame(() => { const port = new MessageChannel(); port.port1.onmessage = () => { globalThis.times.push(performance.now() - from) }; port.port2.postMessage('') }) }, true) })
+  await page.waitForTimeout(400); await goTo(page, 'B2'); await page.evaluate(() => { globalThis.times = [] })
+  const took = async (go) => { await page.evaluate(() => { globalThis.times = [] }); await go(); await page.waitForTimeout(100); const list = (await page.evaluate(() => globalThis.times)).sort((a, b) => a - b); return { middle: list[list.length >> 1], most: list.at(-1), count: list.length } }
+  const says = ({ middle, most, count }) => `${middle.toFixed(0)} ms in the middle, ${most.toFixed(0)} at most, ${count} keys`
+  const arrows = await took(async () => { for (let i = 0; i < 30; i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(35) } }); test(arrows.count === 30 && arrows.most < 50, `An arrow key until the picture is there: ${says(arrows)}`)
+  const letters = await took(async () => { for (let i = 0; i < 10; i++) { await page.keyboard.type('12'); await page.waitForTimeout(20); await page.keyboard.press('Enter'); await page.waitForTimeout(60) } }); test(letters.count === 30 && letters.most < 100, `Typing and Enter until the picture is there: ${says(letters)}`)
+}
+async function growth() {
+  const { page, close } = await served.open('small')
+  try {
+    const cdp = await page.context().newCDPSession(page), look = async () => { for (let i = 0; i < 3; i++) await cdp.send('HeapProfiler.collectGarbage'); const { nodes, jsEventListeners } = await cdp.send('Memory.getDOMCounters'); const { usedSize } = await cdp.send('Runtime.getHeapUsage'); return { nodes, listeners: jsEventListeners, kb: Math.round(usedSize / 1024) } }
+    const again = async (times) => { for (let i = 0; i < times; i++) { await page.evaluate(async () => { globalThis.close(); await new Promise((go) => setTimeout(go, 20)); await globalThis.open('small'); globalThis.hosts = [...(globalThis.hosts ?? []), new WeakRef(globalThis.host)]; await new Promise((go) => setTimeout(go, 120)) }); await page.mouse.click(400, 300); await page.keyboard.type('=SU'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape') } await page.evaluate(() => { globalThis.close() }); await page.waitForTimeout(300); const now = await look(), kept = await page.evaluate(() => globalThis.hosts.filter((host) => host.deref() !== undefined).length); await page.evaluate(() => globalThis.open('small')); await page.waitForTimeout(200); return { ...now, kept } }
+    const a = await again(30), b = await again(30), grew = { nodes: b.nodes - a.nodes, listeners: b.listeners - a.listeners, kb: b.kb - a.kb }
+    test(grew.nodes <= 5 && grew.listeners <= 0 && b.kept <= 1 && grew.kb < 600, `After opening and closing 60 times: ${b.kept} of 60 workbooks still in memory; the last 30 times added ${grew.nodes} elements, ${grew.listeners} listeners and ${grew.kb} KB (nearly all of it code that Chrome made faster)`)
+    await page.waitForTimeout(500); const before = await page.evaluate(() => { globalThis.drawn = 0; const pen = CanvasRenderingContext2D.prototype, { fillRect } = pen; pen.fillRect = function (...box) { globalThis.drawn++; return fillRect.apply(this, box) }; return 0 }); await page.waitForTimeout(1_000); test(await page.evaluate(() => globalThis.drawn) === before, 'Nothing is drawn while nobody touches anything')
+  } finally { await close() }
+}
+async function files() {
+  const names = (await readdir(fileURLToPath(new URL('../../../test-files/', import.meta.url)))).filter((name) => name.endsWith('.xlsx')), counts = { opened: 0, sheets: 0, errors: 0, slowest: 0 }
+  for (const name of names) {
+    const { page, errors, close } = await served.open()
+    try {
+      const from = Date.now(); await page.evaluate((what) => globalThis.open(what), name); await page.waitForTimeout(200); counts.slowest = Math.max(counts.slowest, Date.now() - from); counts.opened++
+      for (const tab of (await page.getByRole('tab').all()).slice(0, 12)) { await tab.click(); counts.sheets++; await page.evaluate(async () => { const el = document.querySelector('.ao-grid-scroll'), frame = () => new Promise((go) => requestAnimationFrame(go)); for (let i = 0; i < 12; i++) { el.scrollTop += 300; el.scrollLeft += 120; await frame() } }) }
+    } finally { counts.errors += errors.length; await close() }
+  }
+  test(counts.opened === names.length && counts.errors === 0, `${counts.opened} of ${names.length} real workbooks open, ${counts.sheets} sheets scrolled, ${counts.errors} errors, the slowest took ${(counts.slowest / 1000).toFixed(1)} s`)
+}
 const groups = {
   ledger: async () => {
     console.log('Real keys and clicks, compared after every step with a ledger that shares no code with the editor')
@@ -196,6 +233,8 @@ const groups = {
   clipboard: async () => { console.log('Copying and pasting'); await open('small', clipboard) },
   menus: async () => { console.log('Toolbar, menus, tabs and filters'); await open('small', menus) },
   living: async () => { console.log('Every place that shows something from the workbook, with the compiled editor, while another person changes it and takes it back'); await open('small', changedByOthers) },
+  speed: async () => { console.log('Speed'); await open('large', speed, { width: 1440, height: 900 }); await growth() },
+  files: async () => { console.log('Real workbooks, only counted'); await files() },
   widths: async () => { console.log('Widths'); await widths() },
   together: async () => { console.log('Other people, waiting and no connection'); await open('small', together) },
 }

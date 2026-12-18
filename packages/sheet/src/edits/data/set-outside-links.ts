@@ -1,0 +1,58 @@
+import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, some, type Touch } from '@office/core'
+import { Link } from '@office/draw'
+import { z } from 'zod'
+import { OldIsFine, LinksMayGo } from '../../changing/inputs.ts'
+import { linkedTouches, putLinks, whyNotLinked } from '../../changing/linked-cells.ts'
+import { cellsOfReader, linksInstead, outsideNamed, readersOf, stillUsed } from '../../changing/outside-books.ts'
+import { frozenContent, whyNotFrozen } from '../../changing/paste.ts'
+import { putWrites } from '../../changing/put-writes.ts'
+import { saysNo } from '../../changing/refusing.ts'
+import { coming, Touches } from '../../changing/touching.ts'
+import { Writes } from '../../changing/writes.ts'
+import { whyNotWrite } from '../../changing/writing.ts'
+import { SheetId } from '../../model/ids.ts'
+import type { Workbook } from '../../model/open-workbook.ts'
+import { OutsideBook, type WorkbookReader } from '../../model/workbook.ts'
+import { undoable } from '../undo/put-back.ts'
+
+export const setOutsideLinks = defineEdit<WorkbookReader, Workbook>()({
+  name: 'setOutsideLinks', version: 1, role: 'editor', says: 'Decide about another workbook that formulas here use. Left alone, its numbers stay as they were saved. Point the cells to a file here instead, or turn the formulas into values',
+  input: z.strictObject({
+    workbook: z.string().min(1).max(300).describe('Its name, such as Budget.xlsx, or its number in formulas, such as 1 for [1]'),
+    become: z.union([z.literal('values'), z.strictObject({ artifact: z.string().min(1).max(200).describe('The ID of the file here that takes its place') })]),
+    oldIsFine: OldIsFine, linksMayGo: LinksMayGo,
+  }),
+  stored: record({ outside: OutsideBook, values: listOf(record({ sheet: SheetId, writes: Writes })), links: listOf(Link), oldIsFine: z.boolean(), linksMayGo: z.boolean() }),
+  refuses: ['deleted', 'not_allowed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'unsupported', 'unconfirmed', 'missing_number', 'mixed', 'nothing_to_change'],
+  resolve: (book, { workbook, become, oldIsFine = false, linksMayGo = false }, context) => {
+    const outside = outsideNamed(book, workbook)
+    if (isRefusal(outside)) return outside
+    const readers = readersOf(book, outside), links = become === 'values' ? [] : linksInstead(context, readers, become.artifact, oldIsFine)
+    if (isRefusal(links)) return links
+    if (readers.length === 0) return refuse('nothing_to_change', `No cell uses ${outside.name} any more`)
+    const values = become === 'values' ? book.sheets.flatMap((sheet) => {
+      const writes = readers.filter((r) => r.sheet.id === sheet.id).flatMap((r) => cellsOfReader(r).map((s) => { const cell = sheet.cell(s.row, s.column); return { ...s, content: cell === undefined ? {} : frozenContent(cell) ?? {} } }))
+      return writes.length === 0 ? [] : [{ sheet: sheet.id, writes }]
+    }) : []
+    return { outside, values, links, oldIsFine, linksMayGo }
+  },
+  check: (book, { values, links, oldIsFine, linksMayGo }) => {
+    for (const { sheet, writes } of values) {
+      const on = book.sheet(sheet), why = saysNo(whyNotWrite(book, sheet, writes, { linksMayGo }) ?? (on === undefined ? undefined : whyNotFrozen(on, writes, oldIsFine)))
+      if (why !== undefined) return why
+    }
+    return whyNotLinked(book, links, linksMayGo)
+  },
+  touches: (book, { values, links }) => {
+    const touches = new Touches(book), about: Touch = { writes: placeFrom('outside'), what: 'content' }
+    for (const { sheet, writes } of values) touches.contents(sheet, writes.map((w) => coming(w.row, w.column, w.content)))
+    const all: readonly Touch[] = [about, ...touches.done(about), ...(links.length === 0 ? [] : linkedTouches(book, links))]
+    return some(all) ?? [about]
+  },
+  apply: (book, { outside, values, links }) => undoable(book, (to) => {
+    for (const { sheet, writes } of values) putWrites(to, sheet, writes)
+    putLinks(to, links)
+    if (!stillUsed(book, outside)) to.outside(book.outside.filter((o) => o.number !== outside.number))
+  }),
+  example: { workbook: 'Budget.xlsx', become: 'values' },
+})

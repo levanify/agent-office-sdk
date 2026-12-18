@@ -1,0 +1,65 @@
+import { KeptXml, UserText, isRefusal, listOf, placeFrom, record, refuse, some, type NonEmpty, type Refusal, type Touch } from '@office/core'
+import type { z } from 'zod'
+import { ChartChange, changeBetween, reachOf, withChange } from '../charts/chart-changes.ts'
+import { StoredChart, chartFiles, openChart, saveChart, type ChartFiles } from '../charts/chart-files.ts'
+import { chartReasons, type Chart } from '../charts/chart.ts'
+import type { Source } from '../charts/chart-spec.ts'
+import type { House } from '../charts/defaults.ts'
+import { ChartSeat, type HasCharts, type WritesCharts } from '../charts/has-charts.ts'
+import { ownData } from '../charts/own-data.ts'
+import { Link, LinkId } from '../model/margin.ts'
+
+const LinkChange = record({ id: LinkId, link: Link.optional() })
+export const ChartStep = record({ at: UserText, change: ChartChange, links: listOf(LinkChange) })
+export type ChartStep = z.infer<typeof ChartStep>
+export const ChartHere = record({ seat: ChartSeat, chart: StoredChart, links: listOf(LinkChange) })
+export type ChartHere = z.infer<typeof ChartHere>
+export const ChartGone = record({ at: UserText, links: listOf(LinkChange), was: KeptXml.optional() })
+export type ChartGone = z.infer<typeof ChartGone>
+export type ChartReason = 'invalid' | (typeof chartReasons)[number]
+
+export interface FoundChart { readonly at: UserText; readonly files: ChartFiles; readonly chart: Chart; readonly house: House; readonly onSheet: boolean; readonly source: Source; readonly fresh: (files: ChartFiles) => ChartFiles }
+export function chartAt(file: HasCharts, address: string): FoundChart | Refusal<ChartReason> {
+  const at = file.charts.find(address)
+  if (isRefusal(at)) return at
+  const files = file.charts.files(at)
+  if (files === undefined) return refuse('deleted', 'That chart is no longer there')
+  const opened = openChart(files), onSheet = file.kind === 'sheet'
+  if (opened.kind === 'kept') return refuse('not_editable', `This chart cannot be edited. ${opened.why}. It can be moved, copied and deleted`)
+  return { at, files, chart: opened.chart, house: file.charts.house(at), onSheet, source: onSheet ? { kind: 'placed' } : ownData(opened.chart).spec.source, fresh: file.charts.fresh }
+}
+export const dataOf = (found: FoundChart): Chart => (found.onSheet ? found.chart : ownData(found.chart))
+export function chartStep(found: FoundChart, next: Chart, links: ChartStep['links'] = []): ChartStep {
+  return { at: found.at, change: changeBetween(found.files, found.fresh(saveChart(next, { files: found.files, chart: found.chart }))), links }
+}
+export const linksOf = (file: HasCharts, at: string): readonly Link[] => file.margin.links.filter((l) => l.at === at && l.kind === 'embeds')
+export const newLinks = (links: readonly Link[]): ChartStep['links'] => links.map((link) => ({ id: link.id, link }))
+export const oldLinks = (file: HasCharts, at: string): ChartStep['links'] => linksOf(file, at).map((l) => ({ id: l.id }))
+
+const below = (at: string, rest: string) => placeFrom(rest === '' ? `${at}/chart` : `${at}/chart/${rest}`)
+const linkTouches = (links: ChartStep['links']): readonly Touch[] => links.map((l) => ({ writes: placeFrom(l.id), what: 'content' }))
+export function stepTouches(_file: HasCharts, step: ChartStep): NonEmpty<Touch> {
+  return [{ uses: placeFrom(step.at), what: 'existence' }, ...reachOf(step.change).map(({ at, what }): Touch => ({ writes: below(step.at, at), what })), ...linkTouches(step.links)]
+}
+export function checkStep(file: HasCharts, step: ChartStep): Refusal<'deleted' | 'not_editable'> | undefined {
+  const files = file.charts.files(step.at)
+  if (files === undefined) return refuse('deleted', 'That chart is no longer there')
+  const opened = openChart(withChange(files, step.change))
+  return opened.kind === 'kept' ? refuse('not_editable', `Together with a change that somebody else made, this would no longer be a whole chart. ${opened.why}`) : undefined
+}
+export function putLinks(file: WritesCharts, links: ChartStep['links']): ChartStep['links'] {
+  return links.map(({ id, link }) => ({ id, link: file.margin.putLink(id, link) })).reverse()
+}
+export function applyStep(file: WritesCharts, step: ChartStep): ChartStep {
+  const before = file.charts.files(step.at), held = file.charts.held(step.at)
+  if (before === undefined || held === undefined) return { ...step, change: { xml: [], gone: [] }, links: [] }
+  file.charts.put(step.at, withChange(before, step.change))
+  return { at: step.at, change: changeBetween(file.charts.files(step.at) ?? before, held), links: putLinks(file, step.links) }
+}
+export function addHere(file: WritesCharts, { seat, chart, links }: ChartHere): ChartGone {
+  const was = file.charts.add(seat, chartFiles(chart))
+  return { at: seat.at, links: putLinks(file, links), ...(was === undefined ? {} : { was }) }
+}
+export const hereTouches = (_file: HasCharts, { seat, links }: ChartHere): NonEmpty<Touch> => [{ uses: placeFrom(seat.within), what: 'existence' }, { writes: placeFrom(seat.at), what: 'existence' }, ...linkTouches(links)]
+export const roomFor = (file: HasCharts, { seat }: ChartHere): Refusal<'deleted'> | undefined => (file.charts.isRoom(seat) ? undefined : refuse('deleted', 'The place for this chart is no longer there'))
+export const goneTouches = (_file: HasCharts, { at, links }: ChartGone): NonEmpty<Touch> => some<Touch>([{ writes: placeFrom(at), what: 'existence' }, ...linkTouches(links)]) ?? [{ writes: placeFrom(at), what: 'existence' }]

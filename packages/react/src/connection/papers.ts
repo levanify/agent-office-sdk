@@ -37,9 +37,9 @@ export class Papers {
     this.comparison = new Shelf((key) => { const [file = '', from = '0', to] = key.split(' '); return this.#compare(file, Number(from), to === undefined ? undefined : Number(to)) })
   }
   readonly restore = async (id: string, revision: number, baseRevision: number): Promise<Outcome> => outcomeOf((await this.#wire.calls.act('restore', { id, revision, baseRevision })).approvalUrl)
-  readonly undo = async (of: readonly string[]): Promise<Outcome & { readonly toReview: boolean }> => {
+  readonly undo = async (of: readonly string[]): Promise<Outcome & { readonly review: string | undefined }> => {
     const reply = await this.#wire.calls.act('undo', { of: [...of] })
-    return { ...outcomeOf(reply.approvalUrl), toReview: reply.status === 'to_review' }
+    return { ...outcomeOf(reply.approvalUrl), review: reply.reviewUrl }
   }
   readonly download = async (id: string, format: DownloadFormat, more: { readonly numbersOnly?: boolean; readonly revision?: number; readonly place?: string }): Promise<DownloadReady> => {
     const reply = await this.#wire.calls.act('download', { id, format, ...more })
@@ -70,9 +70,8 @@ export class Papers {
     return { differences: reply.differences ?? [], more: reply.next !== undefined }
   }
   async #draft(file: string, draft: string): Promise<Draft> {
-    const [reply, about] = await Promise.all([this.#wire.calls.act('fetch', { id: file, what: 'draft', draft, limit: 500 }), this.#wire.calls.act('fetch', { id: file, what: 'outline', limit: 1 })])
-    const clashes = reply.clashes ?? []
-    return { id: draft, title: about.title, revision: reply.revision, places: clashPlaces(clashes).length === 0 ? reviewed(clashes, [], new Map()) : await this.#sides(file, draft, clashes) }
+    const reply = await this.#wire.calls.act('fetch', { id: file, what: 'draft', draft, limit: 500 }), { clashes = [] } = reply
+    return { id: draft, title: reply.title, revision: reply.revision, places: clashPlaces(clashes).length === 0 ? reviewed(clashes, [], new Map()) : await this.#sides(file, draft, clashes) }
   }
   async #sides(file: string, draft: string, clashes: readonly Clash[]): Promise<readonly ReviewPlace[]> {
     const { differences } = await this.#compare(file, 0, undefined, draft), changed = new Set(differences.map((d) => d.place)), wanted = clashPlaces(clashes).filter((place) => changed.has(place)).slice(0, mostPlaces)

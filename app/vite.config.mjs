@@ -18,7 +18,7 @@ const withFonts = () => ({
     })
   },
 })
-const editors = /\/packages\/(?:sheet|deck|doc)\//
+const editors = /\/packages\/(?:deck|doc)\//
 const server = process.env['OFFICE_SERVER'] ?? 'http://localhost:4100'
 
 export default defineConfig(({ mode }) => ({

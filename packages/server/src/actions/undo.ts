@@ -1,17 +1,21 @@
 import { actions, atLeast, frozen, isRefusal, refuse, roles, standing, type Change, type Recorded, type Refusal, type Role } from '@office/core'
 import { movingThings } from '../access/location.ts'
-import { notThere } from '../access/roles.ts'
-import type { Opened, Work } from '../artifacts/keeper.ts'
+import { needs, notThere } from '../access/roles.ts'
+import { NeedsDraft, type Opened, type Work } from '../artifacts/keeper.ts'
 import { guardFor, save, someoneElse, someoneHolds } from '../artifacts/save.ts'
 import { change as changes } from '../store/change.ts'
 import { folderChange } from '../store/folder-change.ts'
+import { draft } from '../store/draft.ts'
+import { draftFile } from '../store/draft-file.ts'
 import { request } from '../store/request.ts'
 import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
+import { addressToReview } from './address.ts'
 import { askPerson, confirmNumbers, placedLinks } from './confirm.ts'
 import { nothingChanged } from './create.ts'
 import { authorOf } from './edit.ts'
 import { carry, type Answer, type Call, type Carried } from './handler.ts'
+import { compared, partsOf } from './reviewing.ts'
 
 interface Input { readonly of: readonly string[]; readonly changeId: string }
 interface InFile { readonly id: string; readonly file: string; readonly revision: number }
@@ -87,6 +91,32 @@ async function takeBack(work: Work, call: Call, asked: InFile, with_: ReadonlySe
     },
   })
 }
+const becomesDraft: ReadonlySet<string> = new Set(['changed_since', 'deleted', 'invalid', 'unsupported'])
+async function reviewed(work: Work, call: Call, input: Input, why: Refusal): Promise<Answer | Refusal> {
+  const all = await gather(work, input.of), id = freshId('d')
+  if (isRefusal(all)) return all
+  const byFile = Map.groupBy(all.files, (f) => f.file)
+  for (const file of byFile.keys()) { const its = work.file(file, 'main', 'save'); if (isRefusal(its) || needs(its.role, 'editor') !== undefined) return why }
+  await work.tx.tell(draft.add, { id, request: call.request, why: 'Took back what others have changed since' })
+  for (const [file, undone] of byFile) {
+    const main = work.file(file, 'main', 'save'), latest = [...undone].sort((a, b) => b.revision - a.revision)
+    if (isRefusal(main)) return main
+    await work.reach(main.held, Math.min(...undone.map((u) => u.revision)) - 1)
+    await work.tx.tell(draftFile.add, { draft: id, artifact: file, began: latest[0]?.revision ?? main.held.revision })
+    const branch = await work.openNew(file, id)
+    if (isRefusal(branch)) return branch
+    for (const { id: which, revision } of latest) {
+      const change = main.held.changeAt(revision)
+      if (change === undefined) return notThere()
+      const made = await save(work, branch, { author: { ...authorOf(call), changeId: `${call.changeId}/${which}` }, says: `Took back: ${change.says}`, undoes: [change.id], make: (held, _context, settle) => held.file.accept(change.recorded.undo, settle, {}, 'undo') })
+      if (isRefusal(made)) return why
+    }
+  }
+  const its = await work.tx.one(draft.one, { id }), parts = its === undefined ? notThere() : await partsOf(work, its), [first] = byFile.keys()
+  if (its === undefined || isRefusal(parts) || first === undefined) return why
+  return await (await compared(work, call, its, parts)).toReview() ?? toReview(call, first, id)
+}
+const toReview = (call: Call, file: string, id: string): Answer => ({ body: { status: 'to_review', reviewUrl: addressToReview(call.desk.origin, file, id) }, did: { file, draft: id } })
 export const undo = (): Carried => carry(actions.undo, {
   run: async (work, call, input: Input) => {
     if (input.of.every((id) => id === nothingChanged)) return refuse('invalid', 'Nothing was changed, so there is nothing to take back')
@@ -100,7 +130,7 @@ export const undo = (): Carried => carry(actions.undo, {
     await work.tx.tell(request.addClosed, { id: inRequest })
     for (const f of [...all.files].sort((a, b) => (a.file === b.file ? b.revision - a.revision : a.file < b.file ? -1 : 1))) {
       const before = await placedLinks(work, f.file), change = await takeBack(work, call, f, with_, inRequest)
-      if (isRefusal(change)) return change
+      if (isRefusal(change)) { if (all.folders.length === 0 && becomesDraft.has(change.refused)) throw new NeedsDraft(change); return change }
       done.push(change.id)
       const opened = work.file(f.file, 'main', 'save'), shut = isRefusal(opened) ? opened : await confirmNumbers(work, call, opened, before)
       if (shut !== undefined) return shut
@@ -113,6 +143,7 @@ export const undo = (): Carried => carry(actions.undo, {
     }
     return finished(done.length === 1 ? done[0] ?? inRequest : inRequest)
   },
-  again: (_work, _call, _input, did) => Promise.resolve(finished(String(did['change']))),
+  asDraft: reviewed,
+  again: (_work, call, _input, did) => Promise.resolve(typeof did['draft'] === 'string' && typeof did['file'] === 'string' ? toReview(call, did['file'], did['draft']) : finished(String(did['change']))),
 })
 const finished = (change: string): Answer => ({ body: { status: 'done', change }, did: { change } })

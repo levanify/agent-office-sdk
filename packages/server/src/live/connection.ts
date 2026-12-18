@@ -32,8 +32,8 @@ export class Connection {
   said(text: string): void {
     if (this.#closed) return
     if (++this.#waiting > 300) { this.end(); return }
-    const { report } = this.#rooms.world
-    this.#queue = this.#queue.then(() => this.#hear(text)).catch((error: unknown) => { report(error); this.end() }).finally(() => { this.#waiting-- })
+    const { report, licence } = this.#rooms.world, ended = licence?.refusal()
+    this.#queue = this.#queue.then(() => this.#hear(text, ended)).catch((error: unknown) => { report(error); this.end() }).finally(() => { this.#waiting-- })
   }
   settled(): Promise<void> { return this.#queue }
   say(message: FromServer): void { if (!this.#closed) this.#line.send(JSON.stringify(message)) }
@@ -45,7 +45,7 @@ export class Connection {
     this.#rooms.left(this, this.#here)
   }
 
-  async #hear(text: string): Promise<void> {
+  async #hear(text: string, ended: Refusal | undefined): Promise<void> {
     if (this.#closed) return
     const read = FromBrowser.safeParse(readText(text))
     if (!read.success) { this.end(); return }
@@ -54,7 +54,7 @@ export class Connection {
     const here = this.#here
     if (here === undefined) { this.end(); return }
     switch (message.kind) {
-      case 'change': await this.#change(here, message); break
+      case 'change': await this.#change(here, message, ended); break
       case 'hold': await this.#hold(here, message.turn, message.place); break
       case 'release': this.#rooms.letGo(here, `${here.id}/${message.turn}`); break
       case 'here': this.#place = message.place.slice(0, 500); this.#rooms.tellPeople(here); break
@@ -87,7 +87,7 @@ export class Connection {
     }, this.#revision)
     if (isRefusal(no)) this.#shut(no)
   }
-  #shut(no: Refusal): void { this.close(no.refused === 'moved' ? 'maintenance' : no.refused === 'deleted' ? 'deleted' : 'no_access') }
+  #shut(no: Refusal): void { this.close(no.refused === 'moved' || no.refused === 'again' ? 'maintenance' : no.refused === 'deleted' ? 'deleted' : 'no_access') }
   #welcome(opened: Opened, missed: readonly Change[] | undefined): void {
     const { here } = this, { role, row, held } = opened
     if (here === undefined || role === undefined) return
@@ -109,9 +109,9 @@ export class Connection {
     this.#revision = change.revision
     this.say({ kind: 'changed', change: { ...change, recorded }, ...(turn === undefined ? {} : { yours: turn }) })
   }
-  async #change(here: Here, message: Extract<FromBrowser, { readonly kind: 'change' }>): Promise<void> {
+  async #change(here: Here, message: Extract<FromBrowser, { readonly kind: 'change' }>, ended: Refusal | undefined): Promise<void> {
     this.#turns.set(message.changeId, message.turn)
-    const answer = await this.#rooms.work(here.key, here.artifact, here.branch, 'save', (work) => saveLive(work, { artifact: here.artifact, branch: here.branch, connection: here.id }, message))
+    const answer = await this.#rooms.work(here.key, here.artifact, here.branch, 'save', (work) => saveLive(work, { artifact: here.artifact, branch: here.branch, connection: here.id }, message, ended))
     if (isRefusal(answer)) {
       this.#turns.delete(message.changeId)
       if (answer.refused === 'no_session' || answer.refused === 'not_found') { this.close('no_access'); return }

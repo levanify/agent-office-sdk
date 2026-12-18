@@ -1,0 +1,57 @@
+import { defineEdit, isRefusal, placeFrom, record } from '@office/core'
+import { z } from 'zod'
+import { hereOf } from '../../changing/edit-parts.ts'
+import { filterPlace, spansOf, whyNotFilter } from '../../changing/filter-place.ts'
+import { columnsFrom, FilterAsk, hiddenBy } from '../../changing/filtering.ts'
+import { keepDrawings } from '../../changing/geometry.ts'
+import { RangeAddress } from '../../changing/inputs.ts'
+import { plainSize } from '../../changing/line-sizes.ts'
+import { rowRuns, rowsIn } from '../../changing/new-keys.ts'
+import { missing, saysNo } from '../../changing/refusing.ts'
+import { RowRuns } from '../../changing/runs.ts'
+import { boxIn } from '../../model/boxes.ts'
+import { Area } from '../../model/cell.ts'
+import { SheetId, TableId, type RowKey } from '../../model/ids.ts'
+import type { Workbook } from '../../model/open-workbook.ts'
+import { placeOfArea, placeOfRows } from '../../model/place.ts'
+import { Filter, type LineSize } from '../../model/sheet-parts.ts'
+import type { WorkbookReader } from '../../model/workbook.ts'
+import { undoable } from '../undo/put-back.ts'
+
+export const setFilter = defineEdit<WorkbookReader, Workbook>()({
+  name: 'setFilter', version: 1, role: 'editor', says: 'Show only the rows that fit, or take a filter away. Each table has its own filter, and the rest of a sheet has one',
+  input: z.strictObject({
+    range: RangeAddress.describe('The name of a table, or a range with its headings, such as Deals!A1:D20'), columns: z.array(FilterAsk).max(100).nullable().describe('[] shows all rows and keeps the buttons. null takes the filter away'),
+    replace: z.boolean().optional().describe('Say true when the filter of the sheet may move here from somewhere else'),
+  }),
+  stored: record({ sheet: SheetId, table: TableId.optional(), area: Area, filter: Filter.nullable(), hide: RowRuns, show: RowRuns, replace: z.boolean().optional() }),
+  refuses: ['deleted', 'not_allowed', 'elsewhere', 'in_the_way'],
+  resolve: (book, { range, columns, replace }) => {
+    const found = filterPlace(book, range)
+    if (isRefusal(found)) return found
+    const { sheet, box, table, area, data } = found, asked = columns === null ? [] : columnsFrom(sheet, box, columns)
+    if (isRefusal(asked)) return asked
+    const filter = columns === null ? null : Filter.parse({ area, columns: asked }), hidden = new Set(filter === null ? [] : hiddenBy(book, sheet, data, filter.columns)), rows = Array.from({ length: data.toRow - data.fromRow + 1 }, (_, i) => data.fromRow + i)
+    const other = sheet.parts.filter === null || table !== undefined ? undefined : boxIn(sheet, sheet.parts.filter.area), freed = other === undefined ? [] : Array.from({ length: other.toRow - other.fromRow }, (_, i) => other.fromRow + 1 + i).filter((r) => r < data.fromRow || r > data.toRow)
+    const isHidden = (row: number): boolean => { const key = sheet.rows.keyAt(row); return key !== undefined && sheet.rowSizes.get(key)?.hidden === true }
+    return {
+      sheet: sheet.id, ...(table === undefined ? {} : { table: table.id }), area, filter, hide: rowRuns(sheet.rows, spansOf(rows.filter((r) => hidden.has(r) && !isHidden(r)))), show: rowRuns(sheet.rows, spansOf([...rows.filter((r) => !hidden.has(r)), ...freed].filter(isHidden).sort((a, b) => a - b))),
+      ...(replace === true ? { replace } : {}),
+    }
+  },
+  check: (book, { sheet: id, table, area, replace }) => { const here = hereOf(book, id, area); return here === undefined || table !== undefined && !here.sheet.parts.tables.some((t) => t.id === table) ? missing('That range') : saysNo(whyNotFilter(here, table, replace === true)) },
+  touches: (_book, { sheet, table, area, hide, show }) => [
+    { writes: placeFrom(`${sheet}/filter/${table ?? 'sheet'}`), what: 'content' }, { uses: placeOfArea(sheet, area), what: 'existence' },
+    ...[...hide, ...show].map((run) => ({ writes: placeOfRows(sheet, run.first, rowsIn([run]).at(-1) ?? run.first), what: 'format' as const })),
+  ],
+  apply: (book, { sheet: id, table, filter, hide, show }) => undoable(book, (to) => {
+    const sheet = to.sheet(id), sized = (hidden: boolean) => (key: RowKey): readonly [RowKey, LineSize | undefined] => {
+      const next = { ...(sheet.rowSizes.get(key) ?? plainSize()), hidden }
+      return [key, !hidden && next.size === undefined && next.level === 0 && !next.folded && next.style === undefined ? undefined : next]
+    }
+    if (table === undefined) to.part(id, 'filter', filter)
+    else to.part(id, 'tables', sheet.parts.tables.map((t) => { const { filter: _old, ...rest } = t; return t.id !== table ? t : filter === null ? rest : { ...rest, filter } }))
+    keepDrawings(to, id, () => { to.rowSizes(id, new Map([...rowsIn(hide).map(sized(true)), ...rowsIn(show).map(sized(false))])) })
+  }),
+  example: { range: 'Deals', columns: [{ column: 'Price', conditions: [{ is: 'greaterThan', value: 4 }] }] },
+})

@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import type { ActionName, Refusal } from '@office/core'
 import type { Hono } from 'hono'
 import { ConnectedApps } from '../access/connected-apps.ts'
+import { LicenceWatch, type Licence } from '../access/licence.ts'
 import { OpenId, type Provider } from '../access/openid.ts'
 import { OwnApplications } from '../access/own-application.ts'
 import { Settings } from '../access/settings.ts'
@@ -41,6 +42,7 @@ export interface ServerOptions {
   readonly workshop?: Workshop
   readonly signInWith?: readonly Provider[]
   readonly morePages?: (app: Hono) => void
+  readonly licence?: Licence
 }
 export interface Office {
   readonly signIn: SignIn
@@ -49,6 +51,7 @@ export interface Office {
   readonly rooms: Rooms
   readonly care: Care
   readonly http: Hono
+  readonly licence: LicenceWatch | undefined
   readonly act: (key: string, name: ActionName, input: unknown) => Promise<Reply | Refusal>
   readonly listen: (where: Where) => Promise<Listening>
   readonly close: () => Promise<void>
@@ -57,7 +60,7 @@ const idle = 10 * 60_000
 
 export function createServer(options: ServerOptions): Office {
   const { report, origin, alsoFrom = [], now = () => new Date() } = options, database = new Database(addressesOf(options.database.owner, options.database.password), report, options.database.connections)
-  const types = registryOf(options.types), workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)), keeper = new Keeper({ types, workshop, files: filesOnDisk(options.files), server: options.server ?? randomBytes(8).toString('hex'), now, report })
+  const types = registryOf(options.types), licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now), workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)), keeper = new Keeper({ types, workshop, licence, files: filesOnDisk(options.files), server: options.server ?? randomBytes(8).toString('hex'), now, report })
   const contract = new Contract(), care = new Care(database, keeper), signIn = new SignIn(database), rooms = new Rooms(keeper, database), listening = new Set<Listening>()
   const quietly = (go: () => Promise<unknown>) => (): void => { go().catch(report) }, wake = quietly(() => care.run())
   const accessChanged = (organisation: string): void => { rooms.accessChanged(organisation) }, settings = new Settings(database, accessChanged)
@@ -67,13 +70,15 @@ export function createServer(options: ServerOptions): Office {
     mayTryAgain: (error) => error instanceof CommitUnknown,
   }
   const http = httpDoor(doors, (app) => { mcpRoutes(doors)(app); options.morePages?.(app) })
+  const keepTime = quietly(async () => licence?.keepTime())
   const stops = [
-    keeper.follow((saved) => { rooms.saved(saved); wake() }), every(2_000, wake), every(1_000, () => { rooms.tick() }), every(10_000, quietly(() => rooms.checkAll())),
+    keeper.follow((saved) => { rooms.saved(saved); wake() }), every(2_000, wake), every(10 * 60_000, keepTime), every(1_000, () => { rooms.tick() }), every(10_000, quietly(() => rooms.checkAll())),
     every(60_000, () => { keeper.tidy(Date.now() - idle, (name) => rooms.isOpen(name)) }),
   ]
+  keepTime()
   return {
-    signIn, settings, keeper, rooms, care, http, act: (key, name, input) => perform(desk, { key }, name, input),
-    listen: async (where) => { const its = await listenOn(http, rooms, (from) => isKnownOrigin(doors, from), where); listening.add(its); return its },
+    signIn, settings, keeper, rooms, care, http, licence, act: (key, name, input) => perform(desk, { key }, name, input),
+    listen: async (where) => { await licence?.keepTime(); const its = await listenOn(http, rooms, (from) => isKnownOrigin(doors, from), where); listening.add(its); return its },
     close: async () => {
       for (const stop of stops) stop()
       rooms.close()

@@ -170,7 +170,7 @@ export class Evaluation {
   #keepForNow(node: CellNode): void {
     const { state, value } = this.#before(node), drew = this.#mood === 'rebuilding' ? this.#drew(node) : undefined
     if (drew !== undefined) this.#put(node, drew.state, drew.value)
-    else this.#put(node, ...(state === 'none' ? ['missing', null] as const : [state === 'calculated' ? 'saved' : state, value] as const))
+    else this.#put(node, ...(state === 'none' ? ['missing', null] as const : [state, value] as const))
   }
   readonly keepsDraw = (node: CellNode): boolean => {
     const { state } = this.#before(node), usable = state === 'saved' || state === 'calculated'
@@ -247,6 +247,6 @@ function old(was: Before): readonly [State, Scalar] {
     case 'none': case 'missing': return ['missing', null]
     case 'may_be_old': case 'out_of_date': return ['out_of_date', was.value]
     case 'saved': return ['out_of_date', was.value]
-    case 'calculated': return was.relies ? ['out_of_date', was.value] : ['missing', null]
+    case 'calculated': return was.relies && (typeof was.value !== 'object' || was.value === null) ? ['out_of_date', was.value] : ['missing', null]
   }
 }

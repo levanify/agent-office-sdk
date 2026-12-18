@@ -1,6 +1,6 @@
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import { needs, notThere } from '../access/roles.ts'
-import { NeedsPerson, type Work } from '../artifacts/keeper.ts'
+import { NeedsDraft, NeedsPerson, type Work } from '../artifacts/keeper.ts'
 import { approval } from '../store/approval.ts'
 import { draft } from '../store/draft.ts'
 import { draftFile } from '../store/draft-file.ts'
@@ -31,7 +31,7 @@ async function approve(work: Work, call: Call, input: Input, find: (action: stri
     const change = answer.body['change']
     return finished(typeof change === 'string' ? change : its.id)
   } catch (error) {
-    if (error instanceof NeedsPerson) return refuse('changed_since', 'What this would do has changed since it was asked for, so nothing was done. Ask again')
+    if (error instanceof NeedsPerson || error instanceof NeedsDraft) return refuse('changed_since', 'What this would do has changed since it was asked for, so nothing was done. Ask again')
     throw error
   }
 }
@@ -43,8 +43,8 @@ async function choose(work: Work, input: Input): Promise<Answer | Refusal> {
     if (no !== undefined && part.artifact_id === item.artifact_id) return no
   }
   if (its.state !== 'review') return refuse('invalid', 'This draft is not under review')
-  const only = /^(relied|error|edit) /.test(item.place) || item.why.startsWith('Both sides changed what'), may = only ? ['draft'] : ['main', 'draft']
-  if (!may.includes(input.choice)) return refuse('invalid', only ? 'The choice is "draft", to go on with it. To leave it out, change or close the draft' : 'The choice is "main" or "draft"')
+  const { choices } = item.shown
+  if (!choices.includes(input.choice)) return refuse('invalid', `The choice is ${choices.map((c) => `"${c}"`).join(' or ')}. To do something else, change or close the draft`)
   await work.tx.tell(reviewItem.choose, { id: item.id, draft: its.id, choice: input.choice })
   return finished(item.id)
 }

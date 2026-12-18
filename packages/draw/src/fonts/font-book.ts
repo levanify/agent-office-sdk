@@ -42,7 +42,7 @@ export class FontBook {
   }
   readonly note = (family: string): string | undefined => {
     const { family: used, match } = this.standIn(family)
-    return match === 'similar' ? `${family} is drawn with ${used}, because we do not have it. Widths and line breaks can differ` : undefined
+    return match === 'similar' && !symbolLetters.has(family.trim().toLowerCase()) ? `${family} is drawn with ${used}, because we do not have it. Widths and line breaks can differ` : undefined
   }
   readonly face = (key: FontKey): FontFace => {
     const name = `${key.family}|${key.bold ? 'b' : ''}${key.italic ? 'i' : ''}`, known = this.#asked.get(name)

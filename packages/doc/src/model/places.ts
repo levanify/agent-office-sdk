@@ -1,0 +1,24 @@
+import { placeFrom, placesIn, type Gap, type Place } from '@office/core'
+import type { BlockId } from './ids.ts'
+import type { DocReader } from './doc.ts'
+import { idOf } from './tree.ts'
+import { readBlockId } from './ids.ts'
+
+export function placeOfBlock(doc: DocReader, id: BlockId): Place {
+  const story = doc.storyOf(id), above = (story?.pathTo(id) ?? []).flatMap((e) => idOf(e) ?? [])
+  return placeFrom([...(story === undefined || story.path === doc.main || id === story.id ? [] : [story.id]), ...(above.length === 0 ? [id] : above)].join('/'))
+}
+export const stylePlace = (id: string): Place => placeFrom(`style/${id}`)
+export const titlePlace = (): Place => placeFrom('title')
+export const sectionPlace = (id: BlockId): Place => placeFrom(`section/${id}`)
+export const linkPlace = (doc: DocReader, block: BlockId, id: string): Place => placeFrom(`${doc.placeOf(block)}/${id}`)
+
+const within = (outer: readonly string[], inner: readonly string[]): boolean => outer.length <= inner.length && outer.every((p, i) => p === inner[i])
+export function overlapping(doc: DocReader, a: Place | Gap, b: Place): boolean {
+  const there = placesIn(b)
+  if (typeof a === 'string') { const here = placesIn(a); return within(here, there) || within(there, here) }
+  const [from, to] = a, top = readBlockId(there[0]), at = top === undefined ? undefined : doc.blockAt(top)
+  const edge = (p: string, otherwise: number): number | undefined => { const id = readBlockId(placesIn(placeFrom(p))[0]); return id === undefined ? otherwise : doc.blockAt(id) }
+  const first = from === 'start' ? -1 : edge(from, -1), last = to === 'end' ? doc.blocks.length : edge(to, doc.blocks.length)
+  return at !== undefined && first !== undefined && last !== undefined && at > first && at < last
+}

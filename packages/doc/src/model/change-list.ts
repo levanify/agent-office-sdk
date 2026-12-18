@@ -1,0 +1,29 @@
+import { isRefusal, refuse } from '@office/core'
+import { elementsOf, type Element } from '@office/ooxml'
+import type { DocReader } from './doc.ts'
+import type { BlockId } from './ids.ts'
+import { found, type Invalid } from './targets.ts'
+import { changesIn, kindOfChange, textOfChange, type ChangeKind } from './tracked.ts'
+import { idOf } from './tree.ts'
+
+export interface ChangeThere { readonly number: number; readonly element: Element; readonly kind: ChangeKind; readonly by: string; readonly when: string; readonly block: BlockId; readonly text: string }
+export function trackedChanges(doc: DocReader): readonly ChangeThere[] {
+  const out: ChangeThere[] = []
+  const inside = (e: Element, block: BlockId): void => {
+    for (const c of elementsOf(e)) {
+      const own = idOf(c) ?? block, kind = kindOfChange(c)
+      if (kind !== undefined) out.push({ number: out.length + 1, element: c, kind, by: c.attributes['w:author'] ?? '', when: c.attributes['w:date'] ?? '', block: own, text: textOfChange(c) })
+      if (kind !== 'format') inside(c, own)
+    }
+  }
+  for (const story of doc.stories) inside(story.container, story.id)
+  return out
+}
+export function changeSaid(doc: DocReader, all: readonly ChangeThere[], said: string): readonly ChangeThere[] | Invalid {
+  const counted = /^change\s+(\d+)$/i.exec(said.trim())
+  if (counted !== null) { const one = all[Number(counted[1]) - 1]; return one === undefined ? refuse('invalid', `There is no ${said}. There are ${all.length}`) : [one] }
+  const at = found(doc, said)
+  if (isRefusal(at)) return at
+  const inside = new Set(changesIn(at.element))
+  return all.filter((c) => inside.has(c.element) || c.element === at.element)
+}

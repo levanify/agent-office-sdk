@@ -1,0 +1,37 @@
+import { defineEdit, isRefusal, placeFrom, record } from '@office/core'
+import { z } from 'zod'
+import { clearCellsIn, clearing } from '../../changing/clearing.ts'
+import { hereOf, within } from '../../changing/edit-parts.ts'
+import { LinksMayGo, RangeAddress } from '../../changing/inputs.ts'
+import { saysNo } from '../../changing/refusing.ts'
+import { coming, Touches } from '../../changing/touching.ts'
+import { locate } from '../../changing/where.ts'
+import { whyLocked, whyNotWrite, writeReasons } from '../../changing/writing.ts'
+import { Area } from '../../model/cell.ts'
+import { SheetId } from '../../model/ids.ts'
+import type { Workbook } from '../../model/open-workbook.ts'
+import type { WorkbookReader } from '../../model/workbook.ts'
+import { undoable } from '../undo/put-back.ts'
+
+export const clearCells = defineEdit<WorkbookReader, Workbook>()({
+  name: 'clearCells', version: 1, role: 'editor', says: 'Empty cells. The cells stay where they are',
+  input: z.strictObject({ range: RangeAddress, what: z.enum(['content', 'formats', 'notes', 'hyperlinks', 'everything']).optional().describe('content is the default, and keeps the look'), linksMayGo: LinksMayGo }),
+  stored: record({ sheet: SheetId, area: Area, what: z.enum(['content', 'formats', 'notes', 'hyperlinks', 'everything']), linksMayGo: z.boolean().optional() }),
+  refuses: writeReasons,
+  resolve: (book, { range, what = 'content', linksMayGo }) => { const found = locate(book, range); return isRefusal(found) ? found : { sheet: found.sheet.id, area: found.area, what, ...(linksMayGo === true ? { linksMayGo } : {}) } },
+  check: (book, { sheet, area, what, linksMayGo }) => within(hereOf(book, sheet, area), 'That range', (here) => {
+    const spots = clearing(here)
+    return saysNo(what === 'content' || what === 'everything' ? whyNotWrite(book, sheet, spots, { linksMayGo }) : whyLocked(book, here.sheet, spots, what === 'formats' ? 'formatCells' : undefined))
+  }),
+  touches: (book, { sheet, area, what }) => {
+    const here = hereOf(book, sheet, area), touches = new Touches(book)
+    if (here !== undefined) {
+      if (what === 'content' || what === 'everything') { touches.contents(sheet, clearing(here).map((s) => coming(s.row, s.column, undefined))); touches.boxes(here.sheet, [here.box], 'writes', 'content') }
+      if (what === 'formats' || what === 'everything') { touches.boxes(here.sheet, [here.box], 'writes', 'format'); touches.boxes(here.sheet, [here.box], 'writes', 'meaning') }
+      if (what === 'notes' || what === 'hyperlinks') touches.boxes(here.sheet, [here.box], 'writes', 'format')
+    }
+    return touches.done({ uses: placeFrom(sheet), what: 'existence' })
+  },
+  apply: (book, { sheet, area, what }) => undoable(book, (to) => { const here = hereOf(book, sheet, area); if (here !== undefined) clearCellsIn(to, sheet, here.box, what) }),
+  example: { range: 'Revenue!B5:C6' },
+})

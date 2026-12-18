@@ -1,0 +1,51 @@
+import { defineEdit, isRefusal, refuse } from '@office/core'
+import { child, element, withAttributes, type Element } from '@office/ooxml'
+import { z } from 'zod'
+import type { Doc, DocReader } from '../../model/doc.ts'
+import { Making } from '../../model/making.ts'
+import { pageShape } from '../../model/measures.ts'
+import { sectionAt, sectionStep } from '../../model/section-changes.ts'
+import { At } from '../../model/targets.ts'
+import { put, setOrDrop, setting, twips } from '../../model/tree.ts'
+import { asSteps } from '../undo/put-back.ts'
+
+const papers: ReadonlyMap<string, readonly [number, number]> = new Map<string, readonly [number, number]>([['A3', [16_838, 23_811]], ['A4', [11_906, 16_838]], ['A5', [8_391, 11_906]], ['Letter', [12_240, 15_840]], ['Legal', [12_240, 20_160]]])
+const points = z.number().min(0).max(1_584), starts = { 'next page': 'nextPage', 'same page': 'continuous', 'even page': 'evenPage', 'odd page': 'oddPage' } as const
+export const setSection = defineEdit<DocReader, Doc>()({
+  ...asSteps, name: 'setSection',
+  says: 'Changes the paper, the direction, the margins and the columns of one section, or of all',
+  input: z.strictObject({
+    section: z.union([z.literal('all'), At]).default('all').describe('"all", "section 2" or a place in it'),
+    paper: z.union([z.enum(['A3', 'A4', 'A5', 'Letter', 'Legal']), z.strictObject({ width: z.number().min(72).max(1_584), height: z.number().min(72).max(1_584) }).describe('Points')]).optional(), direction: z.enum(['portrait', 'landscape']).optional(),
+    margins: z.strictObject({ top: points.optional(), bottom: points.optional(), left: points.optional(), right: points.optional(), header: points.optional(), footer: points.optional() }).optional().describe('Points'),
+    columns: z.int().min(1).max(8).optional(), between: points.optional().describe('Space between columns, in points'), line: z.boolean().optional().describe('A line between columns'), starts: z.enum(['next page', 'same page', 'even page', 'odd page']).optional(),
+  }),
+  resolve: (doc, input, context) => {
+    const one = input.section === 'all' ? undefined : sectionAt(doc, input.section), making = new Making(doc, context)
+    if (isRefusal(one)) return one
+    const change = (properties: Element): Element => {
+      const old = child(properties, 'w:pgSz') ?? element('w:pgSz', { 'w:w': 12_240, 'w:h': 15_840 }), paper: readonly [number, number] | undefined = typeof input.paper === 'string' ? papers.get(input.paper) ?? [11_906, 16_838] : input.paper === undefined ? undefined : [twips(input.paper.width), twips(input.paper.height)]
+      let next = properties
+      if (paper !== undefined || input.direction !== undefined) {
+        const now = pageShape(properties), [a, b] = paper ?? [twips(now.width), twips(now.height)], lying = input.direction === undefined ? paper === undefined || typeof input.paper === 'string' ? now.width > now.height : a > b : input.direction === 'landscape', short = Math.min(a, b), long = Math.max(a, b)
+        next = put(next, withAttributes(old, { 'w:w': lying ? long : short, 'w:h': lying ? short : long, 'w:orient': lying ? 'landscape' : undefined, 'w:code': undefined }))
+      }
+      if (input.margins !== undefined) {
+        const { top, bottom, left, right, header, footer } = input.margins, full = { 'w:top': 1_440, 'w:right': 1_440, 'w:bottom': 1_440, 'w:left': 1_440, 'w:header': 720, 'w:footer': 720, 'w:gutter': 0 }, given = Object.entries({ 'w:top': top, 'w:right': right, 'w:bottom': bottom, 'w:left': left, 'w:header': header, 'w:footer': footer }).flatMap(([name, value]) => (value === undefined ? [] : [[name, twips(value)] as const]))
+        next = put(next, withAttributes(child(next, 'w:pgMar') ?? element('w:pgMar', full), Object.fromEntries(given)))
+      }
+      if (input.columns !== undefined || input.between !== undefined || input.line !== undefined) {
+        const cols = child(next, 'w:cols') ?? element('w:cols', { 'w:space': 720 }), even = input.columns !== undefined || input.between !== undefined
+        next = put(next, { ...withAttributes(cols, { ...(input.columns === undefined ? {} : { 'w:num': input.columns === 1 ? undefined : input.columns }), ...(input.between === undefined ? {} : { 'w:space': twips(input.between) }), ...(input.line === undefined ? {} : { 'w:sep': input.line ? '1' : undefined }), ...(even ? { 'w:equalWidth': undefined } : {}) }), children: even ? [] : cols.children })
+      }
+      return input.starts === undefined ? next : input.starts === 'next page' ? setOrDrop(next, 'w:type', null) : put(next, setting('w:type', starts[input.starts]))
+    }
+    const all = one === undefined ? doc.sections : [one]
+    for (const s of all) {
+      const shape = pageShape(change(s.properties)), wide = shape.width - shape.left - shape.right, tall = shape.height - Math.abs(shape.top) - Math.abs(shape.bottom)
+      if (wide < 36 || tall < 36 || shape.columns.some((c) => c.width < 24)) return refuse('invalid', `The margins and columns leave no room for text in section ${s.number}: ${Math.round(wide)} by ${Math.round(tall)} points`)
+    }
+    return making.steps(all.flatMap((s) => sectionStep(doc, making, s, change)))
+  },
+  example: { section: 'all', paper: 'A4', direction: 'landscape', margins: { left: 54, right: 54 } },
+})

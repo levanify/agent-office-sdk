@@ -1,0 +1,69 @@
+import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
+import { hidesNothing, shownDoc } from '../file/shown-doc.ts'
+import { readSpot } from '../model/address.ts'
+import type { DocReader } from '../model/doc.ts'
+import { contentOf, type Content } from './content.ts'
+import { changes } from './for-role.ts'
+import { markOf } from './marks.ts'
+import { outlineOf, type OutlineEntry, type PageNumbers } from './outline.ts'
+import { placeAt, placeOf } from './places.ts'
+import { reachOf } from './reach.ts'
+import { traceOf, type TraceStep } from './trace.ts'
+
+export interface ReadAsk { readonly what: 'outline' | 'content' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role }
+export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
+export interface DocumentPart extends Partial<Content> {
+  readonly outline?: readonly OutlineEntry[]
+  readonly comments?: readonly ReadComment[]
+  readonly sources?: readonly TraceStep[]
+  readonly marks: ReadonlyMap<Place, string>
+  readonly next?: string
+}
+interface Cut<T> { readonly items: readonly T[]; readonly next: { readonly next?: string } }
+function cut<T>(all: readonly T[], { after, limit }: ReadAsk): Cut<T> {
+  const from = after === undefined ? 0 : Number(after), end = from + limit
+  return { items: all.slice(from, end), next: end < all.length ? { next: String(end) } : {} }
+}
+const marksOf = (doc: DocReader, places: readonly (Place | undefined)[]): ReadonlyMap<Place, string> => new Map(places.flatMap((place) => { const mark = place === undefined ? undefined : markOf(doc, place); return place === undefined || mark === undefined ? [] : [[place, mark] as const] }))
+const blockOf = (doc: DocReader, id: string | undefined): Place | undefined => placeAt(doc, id?.split('/')[0])
+
+export function read(full: DocReader, ask: ReadAsk, pages?: PageNumbers): DocumentPart | Refusal {
+  const doc = changes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDoc(full, [])
+  switch (ask.what) {
+    case 'outline': {
+      const all = outlineOf(doc, ask.place, pages)
+      if (isRefusal(all)) return all
+      const { items, next } = cut(all, ask)
+      return { outline: items, marks: marksOf(doc, items.map((o) => blockOf(doc, o.id))), ...next }
+    }
+    case 'content': {
+      const all = contentOf(doc, ask.place)
+      if (isRefusal(all)) return all
+      const { items, next } = cut(all.text, ask), here = ask.place === undefined ? undefined : placeOf(doc, ask.place)
+      return { ...all, text: items, marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]), ...next }
+    }
+    case 'comments': {
+      const all = commentsOf(doc, ask)
+      if (isRefusal(all)) return all
+      const { items, next } = cut(all, ask)
+      return { comments: items, marks: new Map(), ...next }
+    }
+    case 'trace': {
+      const all = traceOf(doc, ask.place)
+      if (isRefusal(all)) return all
+      const { items, next } = cut(all, ask)
+      return { sources: items, marks: marksOf(doc, items.map((s) => placeOf(doc, s.place))), ...next }
+    }
+  }
+}
+function commentsOf(doc: DocReader, { role, place }: ReadAsk): readonly ReadComment[] | Refusal {
+  const only = place === undefined ? undefined : reachOf(doc, place)
+  if (isRefusal(only)) return only
+  if (role === 'viewer') return []
+  const inside = only === undefined ? undefined : new Set<string>(only.kind === 'blocks' ? only.blocks.map((b) => b.id) : [only.id])
+  const near = (at: string): boolean => { const block = readSpot(at)?.block; return inside === undefined || (block !== undefined && doc.placeOf(block).split('/').some((id) => inside.has(id))) }
+  return doc.margin.comments.filter((c) => near(c.at)).flatMap((c) => {
+    const at = doc.addressOf(c.at) ?? 'A place that was deleted'
+    return [{ id: c.id, place: at, by: c.byName, text: c.text, open: c.open, at: c.when }, ...c.replies.map((r) => ({ id: r.id, place: at, by: r.byName, text: r.text, open: c.open, at: r.when, replyTo: c.id }))]
+  })
+}

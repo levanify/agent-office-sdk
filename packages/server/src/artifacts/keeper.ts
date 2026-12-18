@@ -1,4 +1,5 @@
-import { isRefusal, type Change, type Refusal, type Role } from '@office/core'
+import { isRefusal, refuse, type Change, type Refusal, type Role } from '@office/core'
+import type { LicenceWatch } from '../access/licence.ts'
 import { notThere, roleFrom } from '../access/roles.ts'
 import { artifact, type Artifact } from '../store/artifact.ts'
 import { change as changes } from '../store/change.ts'
@@ -8,17 +9,23 @@ import { snapshot } from '../store/snapshot.ts'
 import { isClash, type Entered, type FileStore, type Transaction } from '../store/together/transaction.ts'
 import { changeFrom, HeldFile, nameOfFile, type FileKey } from './held.ts'
 import type { Registry, Served } from './open-file.ts'
+import type { TaskName, Tasks, Workshop } from './workbench.ts'
 
 export interface World {
   readonly types: Registry
   readonly files: FileStore
+  readonly workshop: Workshop
   readonly server: string
   readonly now: () => Date
   readonly report: (error: unknown) => void
+  readonly licence?: LicenceWatch | undefined
 }
 export type How = 'save' | 'source' | 'look'
 export interface Wanted { readonly artifact: string; readonly branch: string; readonly how: How }
-export interface Opened { readonly row: Artifact; readonly role: Role | undefined; readonly held: HeldFile; readonly type: Served; readonly draft: DraftFile | undefined }
+export interface About { readonly row: Artifact; readonly role: Role | undefined; readonly type: Served; readonly draft: DraftFile | undefined }
+export interface Opened extends About { readonly held: HeldFile }
+export interface Gathered<K extends TaskName> { readonly takes: Tasks[K]['takes']; readonly revision: number }
+export interface Apart<K extends TaskName> { readonly made: Tasks[K]['gives']; readonly revision: number }
 export interface Asking { readonly organisation: string; readonly who: Entered | undefined }
 export type Opener = <T>(run: (tx: Transaction, asking: Asking) => Promise<T>) => Promise<T>
 export interface Saved { readonly key: FileKey; readonly change: Change; readonly held: HeldFile }
@@ -27,6 +34,9 @@ export interface Work {
   readonly asking: Asking
   readonly world: World
   readonly file: (id: string, branch?: string, how?: How) => Opened | Refusal
+  readonly about: (id: string, branch?: string) => Promise<About | Refusal>
+  readonly apart: <K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>) => Promise<Apart<K> | Refusal>
+  readonly isOpen: (id: string, branch: string) => boolean
   readonly opened: (id: string, branch?: string) => Opened | undefined
   readonly asked: (id: string) => boolean
   readonly openNew: (id: string, branch: string) => Promise<Opened | Refusal>
@@ -39,11 +49,19 @@ export class NeedMore extends Error {
   readonly wanted: readonly Wanted[]
   constructor(wanted: readonly Wanted[]) { super('More files are needed'); this.wanted = wanted }
 }
+class NeedsWorker extends Error {
+  readonly go: () => Promise<void>
+  constructor(go: () => Promise<void>) { super('This is worked out apart from the open files'); this.go = go }
+}
 export interface Shows { readonly says: string; readonly items: readonly { readonly name: string; readonly detail: string }[] }
 export class NeedsPerson extends Error {
   readonly shows: Shows
   readonly based: string
   constructor(shows: Shows, based: string) { super('A person has to say yes first'); this.shows = shows; this.based = based }
+}
+export class NeedsDraft extends Error {
+  readonly refusal: Refusal
+  constructor(refusal: Refusal) { super(refusal.message); this.refusal = refusal }
 }
 class Stopped extends Error {
   readonly refusal: Refusal
@@ -57,31 +75,46 @@ export class Keeper {
   readonly #open = new Map<string, HeldFile>()
   readonly #queues = new Map<string, Promise<void>>()
   readonly #saved = new Set<(saved: Saved) => void>()
+  readonly #running = new Set<Promise<unknown>>()
+  #isClosing = false
   constructor(world: World) { this.world = world }
 
   follow(listen: (saved: Saved) => void): () => void { this.#saved.add(listen); return () => { this.#saved.delete(listen) } }
   tidy(olderThan: number, stays: (name: string) => boolean): void {
     for (const [name, held] of this.#open) if (held.usedAt < olderThan && !this.#queues.has(name) && !stays(name)) this.#open.delete(name)
   }
+  readonly isOpen = (artifact: string, branch: string): boolean => { for (const { key } of this.#open.values()) if (key.artifact === artifact && key.branch === branch) return true; return false }
   heldAt(name: string): HeldFile | undefined { return this.#open.get(name) }
   get openFiles(): number { return this.#open.size }
 
   async work<T>(open: Opener, first: readonly Wanted[], run: (work: Work) => Promise<T | Refusal>): Promise<T | Refusal> {
+    if (this.#isClosing) return refuse('again', 'This server is stopping. Try again in a moment')
+    const its = this.#finish(open, first, run)
+    this.#running.add(its)
+    try { return await its } finally { this.#running.delete(its) }
+  }
+  async close(): Promise<void> { this.#isClosing = true; await Promise.allSettled(this.#running) }
+  async #finish<T>(open: Opener, first: readonly Wanted[], run: (work: Work) => Promise<T | Refusal>): Promise<T | Refusal> {
+    const apart = new WorkedOut(this.world.workshop)
     let wanted = first
     for (let turn = 0; ; turn++) {
-      const result = await this.#turn(open, wanted, run)
-      if (!(result instanceof NeedMore) && !(result instanceof Again)) return result
+      const result = await this.#turn(open, wanted, apart, run)
+      if (!(result instanceof NeedMore) && !(result instanceof Again) && !(result instanceof NeedsWorker)) return result
       if (turn > 40) throw new Error('This could not be finished, as too much else was going on', { cause: result })
       if (result instanceof NeedMore) wanted = [...wanted, ...result.wanted]
+      if (result instanceof NeedsWorker) await result.go()
     }
   }
 
-  async #turn<T>(open: Opener, wanted: readonly Wanted[], run: (work: Work) => Promise<T | Refusal>): Promise<T | Refusal | NeedMore | Again> {
+  async #turn<T>(open: Opener, wanted: readonly Wanted[], apart: WorkedOut, run: (work: Work) => Promise<T | Refusal>): Promise<T | Refusal | NeedMore | NeedsWorker | Again> {
     const names = [...new Set(wanted.map((w) => `${w.artifact}/${w.branch}`))].sort(), release = await this.#queue(names)
     const done: Saved[] = [], afterwards: (() => void)[] = []
     try {
       const result = await open(async (tx, asking) => {
-        const answer = await run(await this.#prepare(tx, asking, wanted, { did: (saved) => { done.push(saved) }, later: (go) => { afterwards.push(go) } }))
+        const answer = await run(await this.#prepare(tx, asking, wanted, apart, { did: (saved) => { done.push(saved) }, later: (go) => { afterwards.push(go) } })).catch((error: unknown) => {
+          if (error instanceof NeedsWorker && done.length > 0 && done.every((s) => s.change.recorded.edits.length === 0)) return error
+          throw error
+        })
         if (isRefusal(answer)) throw new Stopped(answer)
         return answer
       })
@@ -89,10 +122,10 @@ export class Keeper {
       for (const go of afterwards) go()
       return result
     } catch (error) {
-      if (error instanceof Stopped || error instanceof NeedMore || error instanceof NeedsPerson || isClash(error)) {
+      if (error instanceof Stopped || error instanceof NeedMore || error instanceof NeedsWorker || error instanceof NeedsPerson || error instanceof NeedsDraft || isClash(error)) {
         for (const { held } of [...done].reverse()) held.undone()
-        if (error instanceof NeedsPerson) throw error
-        return error instanceof Stopped ? error.refusal : error instanceof NeedMore ? error : new Again('Somebody else was first', { cause: error })
+        if (error instanceof NeedsPerson || error instanceof NeedsDraft) throw error
+        return error instanceof Stopped ? error.refusal : error instanceof NeedMore || error instanceof NeedsWorker ? error : new Again('Somebody else was first', { cause: error })
       }
       for (const name of this.#open.keys()) if (names.some((n) => name.endsWith(`/${n}`))) this.#open.delete(name)
       throw error
@@ -111,7 +144,7 @@ export class Keeper {
     return () => { for (const release of releases) release() }
   }
 
-  async #prepare(tx: Transaction, asking: Asking, wanted: readonly Wanted[], keep: { readonly did: (saved: Saved) => void; readonly later: (go: () => void) => void }): Promise<Work> {
+  async #prepare(tx: Transaction, asking: Asking, wanted: readonly Wanted[], apart: WorkedOut, keep: { readonly did: (saved: Saved) => void; readonly later: (go: () => void) => void }): Promise<Work> {
     const files = new Map<string, Opened>(), hows = new Map<string, How>(), asked = new Set<string>()
     for (const w of wanted) { hows.set(w.artifact, strongest(hows.get(w.artifact) ?? 'look', w.branch === 'main' || w.how === 'look' ? w.how : 'source')); asked.add(`${w.artifact}/${w.branch}`) }
     for (const [id, how] of [...hows].sort(([a], [b]) => (a < b ? -1 : 1))) if (how !== 'look') await tx.tell(how === 'save' ? artifact.hold : artifact.keepStill, { id })
@@ -124,12 +157,20 @@ export class Keeper {
     }
     const at = (id: string, branch = 'main'): Opened | undefined => files.get(`${id}/${branch}`)
     return {
-      tx, asking, world: this.world, opened: at, asked: (id) => asked.has(`${id}/main`),
+      tx, asking, world: this.world, isOpen: this.isOpen, opened: at, asked: (id) => asked.has(`${id}/main`),
       file: (id, branch = 'main', how = 'look') => {
         if (!asked.has(`${id}/${branch}`) || (branch === 'main' && strongest(hows.get(id) ?? 'look', how) !== (hows.get(id) ?? 'look'))) throw new NeedMore([{ artifact: id, branch, how }])
         const found = at(id, branch)
         return found === undefined || found.role === undefined ? notThere() : found
       },
+      about: async (id, branch = 'main') => {
+        const open = at(id, branch)
+        if (open !== undefined && open.held.revision === (open.draft?.revision ?? open.row.revision)) return asking.who !== undefined && open.role === undefined ? notThere() : open
+        const row = await tx.one(artifact.one, { id }), draft = branch === 'main' ? undefined : await tx.one(draftFile.one, { draft: branch, artifact: id })
+        if (row === undefined || (asking.who !== undefined && row.role === null) || (branch !== 'main' && draft === undefined)) return notThere()
+        return { row, role: roleFrom(row.role), type: this.#type(row), draft }
+      },
+      apart: (name, which, gather) => apart.of(name, which, gather),
       openNew: async (id, branch) => {
         const row = await tx.one(artifact.one, { id }), opened = row === undefined ? undefined : await this.#sync(tx, asking.organisation, row, branch)
         if (opened === undefined) return notThere()
@@ -145,9 +186,13 @@ export class Keeper {
     }
   }
 
-  async #sync(tx: Transaction, organisation: string, row: Artifact, branch: string): Promise<Opened | undefined> {
-    const key: FileKey = { organisation, artifact: row.id, branch }, name = nameOfFile(key), type = this.world.types.get(row.type)
+  #type(row: Artifact): Served {
+    const type = this.world.types.get(row.type)
     if (type === undefined) throw new Error(`This server does not know the type ${row.type}`)
+    return type
+  }
+  async #sync(tx: Transaction, organisation: string, row: Artifact, branch: string): Promise<Opened | undefined> {
+    const key: FileKey = { organisation, artifact: row.id, branch }, name = nameOfFile(key), type = this.#type(row)
     const draft = branch === 'main' ? undefined : await tx.one(draftFile.one, { draft: branch, artifact: row.id })
     if (branch !== 'main' && draft === undefined) return undefined
     const target = draft?.revision ?? row.revision
@@ -188,3 +233,17 @@ export class Keeper {
   }
 }
 class Again extends Error {}
+type Results = { readonly [K in TaskName]: Map<string, Apart<K> | Refusal> }
+class WorkedOut {
+  readonly #workshop: Workshop
+  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map() }
+  constructor(workshop: Workshop) { this.#workshop = workshop }
+  async of<K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>): Promise<Apart<K> | Refusal> {
+    const results = this.#results[name], there = results.get(which)
+    if (there !== undefined) return there
+    const gathered = await gather()
+    if (isRefusal(gathered)) return gathered
+    const { takes, revision } = gathered
+    throw new NeedsWorker(async () => { const made = await this.#workshop.run(name, takes); results.set(which, isRefusal(made) ? made : { made, revision }) })
+  }
+}

@@ -1,0 +1,49 @@
+import type { NonEmpty } from '@office/core'
+import type { Area } from '../model/cell.ts'
+import type { ColumnKey, RowKey } from '../model/ids.ts'
+import { areaName, readAreaName } from '../model/place.ts'
+import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import type { Choice, Pick, Spot } from './states/choosing.ts'
+
+export interface SpotKeys { readonly row: RowKey | undefined; readonly column: ColumnKey | undefined }
+export interface ChoiceKeys { readonly active: SpotKeys; readonly picks: NonEmpty<{ readonly from: SpotKeys; readonly to: SpotKeys; readonly pick: Pick }>; readonly current: number }
+export const keysOfSpot = (sheet: SheetReader, { row, column }: Spot): SpotKeys => ({ row: sheet.rows.keyAt(row), column: sheet.columns.keyAt(column) })
+export function keysOfChoice(sheet: SheetReader, { active, picks: [first, ...rest], current }: Choice): ChoiceKeys {
+  const keys = (pick: Pick): ChoiceKeys['picks'][0] => ({ from: keysOfSpot(sheet, pick.from), to: keysOfSpot(sheet, pick.to), pick })
+  return { active: keysOfSpot(sheet, active), picks: [keys(first), ...rest.map(keys)], current }
+}
+export function spotOfKeys(sheet: SheetReader, { row, column }: SpotKeys): Spot | undefined {
+  const r = row === undefined ? undefined : sheet.rows.positionOf(row), c = column === undefined ? undefined : sheet.columns.positionOf(column)
+  return r === undefined || c === undefined ? undefined : { row: r, column: c }
+}
+function near(sheet: SheetReader, { row, column }: SpotKeys, way: 'down' | 'up'): Spot {
+  const r = row === undefined ? undefined : sheet.rows.nearest(row, way) ?? sheet.rows.nearest(row, way === 'down' ? 'up' : 'down'), c = column === undefined ? undefined : sheet.columns.nearest(column, way) ?? sheet.columns.nearest(column, way === 'down' ? 'up' : 'down')
+  return { row: r === undefined ? 1 : sheet.rows.positionOf(r) ?? 1, column: c === undefined ? 1 : sheet.columns.positionOf(c) ?? 1 }
+}
+export function choiceOfKeys(sheet: SheetReader, { active, picks: [first, ...rest], current }: ChoiceKeys): Choice {
+  const moved = ({ from, to, pick }: ChoiceKeys['picks'][0]): Pick => {
+    const down = pick.from.row <= pick.to.row, right = pick.from.column <= pick.to.column, a = near(sheet, from, down ? 'down' : 'up'), b = near(sheet, to, down ? 'up' : 'down')
+    const row = down ? Math.max(a.row, b.row) : Math.min(a.row, b.row), column = right ? Math.max(a.column, b.column) : Math.min(a.column, b.column)
+    const whole = { from: { row: pick.whole === 'columns' || pick.whole === 'sheet' ? pick.from.row : a.row, column: pick.whole === 'rows' || pick.whole === 'sheet' ? pick.from.column : a.column }, to: { row: pick.whole === 'columns' || pick.whole === 'sheet' ? pick.to.row : row, column: pick.whole === 'rows' || pick.whole === 'sheet' ? pick.to.column : column } }
+    return { ...whole, whole: pick.whole }
+  }
+  const at = near(sheet, active, 'down'), one = moved(first)
+  return { active: at, picks: [one, ...rest.map(moved)], current }
+}
+export function placeOfPick(sheet: SheetReader, pick: Pick): string | undefined {
+  const a = keysOfSpot(sheet, pick.from), b = keysOfSpot(sheet, pick.to)
+  if (a.row === undefined || a.column === undefined || b.row === undefined || b.column === undefined) return undefined
+  const down = pick.from.row <= pick.to.row, right = pick.from.column <= pick.to.column
+  const area: Area = { fromRow: down ? a.row : b.row, toRow: down ? b.row : a.row, fromColumn: right ? a.column : b.column, toColumn: right ? b.column : a.column }
+  return areaName(sheet.id, area, pick.whole)
+}
+export function pickOfPlace(book: WorkbookReader, place: string): { readonly sheet: SheetReader; readonly pick: Pick } | undefined {
+  const named = readAreaName(place.split('/').slice(0, 3).join('/')), sheet = named === undefined ? undefined : book.sheets.find((s) => s.id === named.sheet)
+  if (named === undefined || sheet === undefined) return undefined
+  const { rows, columns, whole } = named, one = (key: number | undefined, other: number): number => key ?? other
+  const fromRow = one(rows === undefined ? undefined : sheet.rows.positionOf(rows.from), 1), fromColumn = one(columns === undefined ? undefined : sheet.columns.positionOf(columns.from), 1)
+  if (whole === 'sheet') return { sheet, pick: { from: { row: 1, column: 1 }, to: { row: 1, column: 1 }, whole: 'cells' } }
+  if (rows !== undefined && sheet.rows.positionOf(rows.from) === undefined || columns !== undefined && sheet.columns.positionOf(columns.from) === undefined) return undefined
+  const toRow = rows === undefined ? sheet.rows.length : one(sheet.rows.positionOf(rows.to), fromRow), toColumn = columns === undefined ? sheet.columns.length : one(sheet.columns.positionOf(columns.to), fromColumn)
+  return { sheet, pick: { from: { row: fromRow, column: fromColumn }, to: { row: toRow, column: toColumn }, whole } }
+}

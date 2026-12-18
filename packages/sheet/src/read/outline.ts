@@ -1,0 +1,44 @@
+import type { Refusal } from '@office/core'
+import { quotedSheet } from '../model/address.ts'
+import { shownValue } from '../model/cell.ts'
+import { headingsAbove, layoutIn } from '../model/meaning.ts'
+import { tableBoxes } from '../model/table-area.ts'
+import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import { writeFormula, loadFormula } from '../calculator/formula-text.ts'
+import { checksOf } from './checks.ts'
+import { boxName, cellName, notThere, spotAt } from './places.ts'
+
+export interface OutlineEntry { readonly place: string; readonly title: string; readonly id?: string }
+export interface OutlineAsk { readonly place: string | undefined; readonly after: string | undefined; readonly limit: number }
+const shorter = (text: string, most = 200): string => (text.length > most ? `${text.slice(0, most)}...` : text)
+
+export function outlineOf(book: WorkbookReader, { place, after, limit }: OutlineAsk): { readonly outline: readonly OutlineEntry[]; readonly next?: string } | Refusal {
+  const spot = place === undefined ? undefined : spotAt(book, place)
+  if (place !== undefined && spot === undefined) return notThere(book, place)
+  const all = spot === undefined ? [...book.sheets.flatMap((sheet) => ofSheet(book, sheet)), ...namesOf(book)] : [...ofSheet(book, spot.sheet), ...checksOf(book, spot.sheet.id).map((c) => ({ place: c.place, title: `${c.says}${c.value === undefined ? '' : ` (${c.value})`}` }))]
+  const from = after === undefined ? 0 : Number(after), end = from + limit
+  return { outline: all.slice(from, end), ...(end < all.length ? { next: String(end) } : {}) }
+}
+function ofSheet(book: WorkbookReader, sheet: SheetReader): readonly OutlineEntry[] {
+  const { rows, columns } = sheet.used, layout = layoutIn(book, sheet), { parts } = sheet, hidden = sheet.visibility === 'visible' ? '' : ', hidden', frozen = parts.protection === null ? '' : ', protected'
+  const whole = { place: quotedSheet(sheet.name), id: sheet.id, title: rows === 0 ? `An empty sheet${hidden}` : `Sheet with ${rows} rows and ${columns} columns${hidden}${frozen}` }
+  const blocks = layout.blocks.filter((b) => !tableBoxes(sheet).some((t) => t.box.fromRow <= b.top && t.box.toRow >= b.bottom)).slice(0, 200).map((block): OutlineEntry => {
+    const label = layout.labels.filter((l) => l < block.top).at(-1), headings = Array.from({ length: Math.min(columns, 40) }, (_, i) => headingsAbove(sheet, layout, block.headings + 1, i + 1).join(' ')).filter((t) => t !== '')
+    const above = label === undefined || layout.blocks.some((b) => b.top > label && b.bottom < block.top) ? '' : firstText(sheet, label)
+    return { place: boxName({ sheet, whole: 'cells', box: { fromRow: block.top, toRow: block.bottom, fromColumn: 1, toColumn: Math.max(1, columns) } }), title: above === '' && headings.length === 0 ? 'Cells without headings' : shorter([above, headings.join(', ')].filter((t) => t !== '').join(': ')) }
+  })
+  const tables = tableBoxes(sheet).map(({ table, box }): OutlineEntry => ({ place: boxName({ sheet, box, whole: 'cells' }), id: table.id, title: shorter(`Table ${table.name}: ${table.columns.map((c) => c.name).join(', ')}`) }))
+  const drawings = parts.drawings.map((d): OutlineEntry => { const row = sheet.rows.positionOf(d.anchor.from.row) ?? 1, column = sheet.columns.positionOf(d.anchor.from.column) ?? 1; return { place: cellName(sheet, row, column), id: d.id, title: `${d.kind === 'chart' ? 'Chart' : d.kind === 'picture' ? 'Picture' : 'Drawing'} ${d.name}` } })
+  return [whole, ...blocks, ...tables, ...drawings]
+}
+function firstText(sheet: SheetReader, row: number): string {
+  const key = sheet.rows.keyAt(row)
+  for (const cell of (key === undefined ? undefined : sheet.cellsIn(key))?.values() ?? []) { const value = shownValue(cell); if (typeof value === 'string') return value }
+  return ''
+}
+function namesOf(book: WorkbookReader): readonly OutlineEntry[] {
+  return book.names.filter((n) => !n.hidden).flatMap((n) => {
+    const sheet = n.sheet === undefined ? book.sheets[0] : book.sheet(n.sheet)
+    return sheet === undefined ? [] : [{ place: n.name, title: shorter(`Name${n.sheet === undefined ? '' : ` in ${sheet.name}`}: ${writeFormula(loadFormula(n.means), { book, sheet })}`) }]
+  })
+}

@@ -1,0 +1,34 @@
+import { useId, useState, type ReactNode } from 'react'
+import type { FileHost } from '@office/core'
+import type { FontBook } from '@office/draw'
+import type { WorkbookReader } from '../model/workbook.ts'
+import { ContextMenus } from './context-menus.tsx'
+import { FormulaBar } from './formula-bar.tsx'
+import { GridArea } from './grid-area.tsx'
+import { GridPaint } from './grid-paint.ts'
+import { Dialogs } from './dialogs.tsx'
+import { Panels } from './panels.tsx'
+import { Questions } from './questions-shown.tsx'
+import { SheetPictures } from './sheet-pictures.ts'
+import { SheetTabs } from './sheet-tabs.tsx'
+import { SheetView } from './sheet-view.ts'
+import { StatusLine } from './status-line.tsx'
+import { Toolbar } from './toolbar.tsx'
+import { Field, Help } from './typing-field.tsx'
+
+export interface SpreadsheetEditorInput { readonly host: FileHost<WorkbookReader>; readonly fonts: FontBook; readonly place?: string }
+function openView({ host, fonts, place }: SpreadsheetEditorInput): SheetView {
+  const pictures = new SheetPictures()
+  return new SheetView(host, fonts, new GridPaint(pictures).draw, pictures, place)
+}
+function Opened(input: SpreadsheetEditorInput): ReactNode {
+  const [view] = useState(() => openView(input)), id = useId(), { root } = view
+  return <div ref={root} className="ao ao-sheet">
+    <Toolbar view={view} /><FormulaBar view={view} />
+    <div className="ao-sheet-middle"><GridArea view={view} id={id} /><Panels view={view} /></div>
+    <div className="ao-sheet-foot"><SheetTabs view={view} /><StatusLine view={view} /></div>
+    <Field view={view} id={id} /><Help view={view} id={id} />
+    <ContextMenus view={view} /><Dialogs view={view} /><Questions view={view} />
+  </div>
+}
+export function SpreadsheetEditor({ host, fonts, place }: SpreadsheetEditorInput): ReactNode { return <Opened key={host.view().id} host={host} fonts={fonts} {...(place === undefined ? {} : { place })} /> }

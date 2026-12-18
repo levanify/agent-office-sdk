@@ -6,7 +6,7 @@ import { foundOne, intoOrganisation, withInvite, withPassword } from './arriving
 import { addressOf, cookieKey, forgetKey } from './caller.ts'
 import type { Doors } from './doors.ts'
 
-const word = z.string().max(300), newAccounts = 20
+const word = z.string().max(300), newAccounts = 20, fromOneApplication = 1_200, Signed = z.strictObject({ message: z.string().max(8_000) })
 const Known = z.strictObject({ email: word, password: word }), New = z.strictObject({ key: word, email: word, name: word.min(1), password: word })
 const Chosen = z.strictObject({ arrival: word, organisation: word }), Founded = z.strictObject({ arrival: word, name: word })
 
@@ -23,6 +23,13 @@ export function signInRoutes(doors: Doors): Hono {
   })
   app.post('/sign-in/organisation', async (c) => { const asked = await readAs(c, Chosen); return answered(c, isRefusal(asked) ? asked : await intoOrganisation(c, doors, asked.arrival, asked.organisation)) })
   app.post('/sign-in/found', async (c) => { const asked = await readAs(c, Founded); return answered(c, isRefusal(asked) ? asked : await foundOne(c, doors, asked.arrival, asked.name)) })
+  app.post('/v1/sign-in', async (c) => {
+    const asked = await readAs(c, Signed)
+    if (isRefusal(asked)) return answered(c, asked)
+    if (!doors.pace.isWithin(`signed ${addressOf(c)}`, fromOneApplication)) return answered(c, refuse('too_many', 'Too many people at once. Wait a minute'))
+    const started = await doors.ownApplications.enter(asked.message)
+    return answered(c, isRefusal(started) ? started : { token: started.key, endsAt: started.endsAt.toISOString() })
+  })
   app.post('/sign-out', async (c) => {
     const key = cookieKey(c, doors)
     if (key !== undefined) await doors.settings.signOut(key)

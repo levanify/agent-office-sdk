@@ -1,0 +1,83 @@
+import { attribute, child, element, elementsOf, type Element } from '@office/ooxml'
+import { uris } from './chart-rules.data.ts'
+import type { ChartSpec, Data, Finance, Straight } from './chart-spec.ts'
+import { numberData } from './write-data.ts'
+
+const listText = (keys: readonly number[]): string => {
+  const parts: string[] = []
+  for (let i = 0; i < keys.length;) {
+    let j = i
+    while (j + 1 < keys.length && keys[j + 1] === (keys[j] ?? 0) + 1) j++
+    parts.push(j > i ? `${keys[i] ?? 0}-${keys[j] ?? 0}` : String(keys[i] ?? 0))
+    i = j + 1
+  }
+  return parts.join(' ')
+}
+export function readList(text: string | undefined): readonly number[] {
+  return (text ?? '').split(' ').filter((p) => p !== '').flatMap((part) => {
+    const [from = NaN, to = from] = part.split('-').map(Number)
+    return Number.isInteger(from) && Number.isInteger(to) && to >= from && to - from < 1_048_576 ? Array.from({ length: to - from + 1 }, (_, i) => from + i) : []
+  })
+}
+const plain = (keys: readonly number[]): boolean => keys.every((k, i) => k === i)
+const named = (parts: Readonly<Record<string, number>>): string => Object.entries(parts).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, n]) => `${name}=${n}`).join(' ')
+const numbers = (name: string, data: Data | undefined): Element | undefined => (data === undefined ? undefined : numberData(`ao:${name}`, data, data.from))
+
+function financeElement(f: Finance): Element {
+  switch (f.kind) {
+    case 'bridge': return element('ao:finance', { kind: f.kind, totals: listText(f.totals), parts: named(f.parts) }, [numbers('steps', f.steps)])
+    case 'football_field': return element('ao:finance', { kind: f.kind, parts: named(f.parts) }, [numbers('low', f.low), numbers('high', f.high), numbers('middle', f.middle)])
+    case 'stacked_totals': return element('ao:finance', { kind: f.kind, parts: named({ total: f.total }) })
+    case 'growth': return element('ao:finance', { kind: f.kind, parts: named({ series: f.series, from: f.fromRow, to: f.toRow, ...(f.periods === undefined ? {} : { periods: f.periods }) }) })
+  }
+}
+export function memoryElement(spec: ChartSpec): Element | undefined {
+  const keyed = spec.plot.kind === 'dots' ? spec.plot.series.filter((s) => !plain(s.keys)).map((s) => element('ao:points', { series: s.number, keys: listText(s.keys) })) : plain(spec.plot.rows.keys) ? [] : [element('ao:points', { keys: listText(spec.plot.rows.keys) })]
+  const usualSeries = usualNext(spec).series, usualRow = usualNext(spec).row
+  const counts = spec.nextSeries === usualSeries && spec.nextRow === usualRow ? [] : [element('ao:next', { series: spec.nextSeries, row: spec.nextRow })]
+  const straights = spec.straights.map((s) => element('ao:straight', { series: s.series, averageOf: s.averageOf }))
+  const all = [...counts, ...keyed, ...straights, ...(spec.finance === undefined ? [] : [financeElement(spec.finance)])]
+  return all.length === 0 ? undefined : element('c:ext', { uri: uris.ours }, [element('ao:memory', {}, all)])
+}
+export function usualNext(spec: Pick<ChartSpec, 'plot'>): { readonly series: number; readonly row: number } {
+  const { plot } = spec
+  const numbersHere = plot.kind === 'axes' ? plot.groups.flatMap((g) => g.series.map((s) => s.number)) : plot.kind === 'pie' ? [plot.shown, ...plot.notShown].map((s) => s.number) : plot.series.map((s) => s.number)
+  const highest = (keys: readonly number[]): number => keys.reduce((most, k) => Math.max(most, k + 1), 0)
+  return { series: highest(numbersHere), row: plot.kind === 'dots' ? plot.series.reduce((most, s) => Math.max(most, highest(s.keys)), 0) : highest(plot.rows.keys) }
+}
+
+export interface Memory {
+  readonly next: { readonly series: number; readonly row: number } | undefined
+  readonly rows: readonly number[] | undefined
+  readonly points: ReadonlyMap<number, readonly number[]>
+  readonly straights: readonly Straight[]
+  readonly finance: ((data: (parent: Element | undefined) => Data | undefined) => Finance | undefined) | undefined
+}
+export function readMemory(ext: Element | undefined): Memory {
+  const held = child(ext, 'ao:memory'), all = held === undefined ? [] : elementsOf(held), next = child(held, 'ao:next'), series = Number(attribute(next, 'series')), row = Number(attribute(next, 'row'))
+  const pointed = all.filter((e) => e.name === 'ao:points'), kept = child(held, 'ao:finance')
+  return {
+    next: next !== undefined && Number.isInteger(series) && Number.isInteger(row) ? { series, row } : undefined,
+    rows: pointed.filter((e) => e.attributes['series'] === undefined).map((e) => readList(e.attributes['keys']))[0],
+    points: new Map(pointed.filter((e) => e.attributes['series'] !== undefined).map((e) => [Number(e.attributes['series']), readList(e.attributes['keys'])])),
+    straights: all.filter((e) => e.name === 'ao:straight').map((e) => ({ series: Number(e.attributes['series']), averageOf: e.attributes['averageOf'] === undefined ? undefined : Number(e.attributes['averageOf']) })),
+    finance: kept === undefined ? undefined : (data) => readFinance(kept, data),
+  }
+}
+function readFinance(e: Element, data: (parent: Element | undefined) => Data | undefined): Finance | undefined {
+  const parts = new Map((e.attributes['parts'] ?? '').split(' ').map((p): readonly [string, number] => { const [name = '', n] = p.split('='); return [name, Number(n)] }))
+  const part = (name: string): number => parts.get(name) ?? -1
+  switch (e.attributes['kind']) {
+    case 'bridge': {
+      const steps = data(child(e, 'ao:steps'))
+      return steps === undefined ? undefined : { kind: 'bridge', steps, totals: readList(e.attributes['totals']), parts: { base: part('base'), up: part('up'), down: part('down'), total: part('total'), upBelow: part('upBelow'), downBelow: part('downBelow'), joinA: part('joinA'), joinB: part('joinB'), joinC: part('joinC'), top: part('top') } }
+    }
+    case 'football_field': {
+      const low = data(child(e, 'ao:low')), high = data(child(e, 'ao:high')), middle = data(child(e, 'ao:middle'))
+      return low === undefined || high === undefined ? undefined : { kind: 'football_field', low, high, middle, parts: { base: part('base'), lower: part('lower'), upper: part('upper'), tail: part('tail') } }
+    }
+    case 'stacked_totals': return { kind: 'stacked_totals', total: part('total') }
+    case 'growth': return { kind: 'growth', series: part('series'), fromRow: part('from'), toRow: part('to'), periods: parts.get('periods') }
+    case undefined: default: return undefined
+  }
+}

@@ -1,0 +1,77 @@
+import { UserText, type Context } from '@office/core'
+import { at, child, element, withChild, withChildren, isElement, type Element } from '@office/ooxml'
+import { addingPart, type DeckChange } from './changes.ts'
+import type { DeckReader } from './deck.ts'
+import { defaultTheme } from './default-theme.ts'
+import { toUnits } from './ids.ts'
+import { placeholderType } from './inherit.ts'
+import { namespaces } from './names.ts'
+import { emptyGroup } from './new-slide.ts'
+import { order } from './order.data.ts'
+import { keptXml, treePart } from './parts.ts'
+import { replaced } from './pieces.ts'
+import { referenceTo, relationTypes, targetIn } from './relations.ts'
+import { placeholderOf } from './shapes.ts'
+import { mapTree, shapeElements, treeRoot } from './shape-tree.ts'
+import { newName } from './targets.ts'
+import { bodyText, emptyBody, plainText, replaceWhole } from './text-body.ts'
+
+const kinds = 'application/vnd.openxmlformats-officedocument.'
+const isBody = (shape: Element): boolean => { const ph = placeholderOf(shape); return ph !== undefined && placeholderType(ph) === 'body' }
+export const notesShape = (tree: Element | undefined): Element | undefined => shapeElements(treeRoot(tree)).find(isBody)
+export function notesOf(deck: Pick<DeckReader, 'related' | 'tree'>, slidePath: string): string {
+  const path = deck.related(slidePath, 'notesSlide')
+  return path === undefined ? '' : bodyText(child(notesShape(deck.tree(path)), 'p:txBody'))
+}
+const relation = (id: string, type: string, target: string) => ({ id, type, target, external: false, referenced: false }) as const
+const box = (number: number, name: string, type: string, idx: number | undefined, place: readonly [number, number, number, number] | undefined, text: readonly Element[] | undefined): Element => element('p:sp', {}, [
+  element('p:nvSpPr', {}, [element('p:cNvPr', { id: number, name }), element('p:cNvSpPr', {}, [element('a:spLocks', { noGrp: '1', ...(type === 'sldImg' ? { noRot: '1', noChangeAspect: '1' } : {}) })]), element('p:nvPr', {}, [element('p:ph', { type, idx })])]),
+  element('p:spPr', {}, place === undefined ? [] : [element('a:xfrm', {}, [element('a:off', { x: toUnits(place[0]), y: toUnits(place[1]) }), element('a:ext', { cx: toUnits(place[2]), cy: toUnits(place[3]) })]), element('a:prstGeom', { prst: 'rect' }, [element('a:avLst')])]),
+  text === undefined ? undefined : element('p:txBody', {}, [element('a:bodyPr'), element('a:lstStyle'), ...text]),
+])
+const roots = { 'xmlns:a': namespaces.a, 'xmlns:r': namespaces.r, 'xmlns:p': namespaces.p } as const
+
+function newMaster(deck: DeckReader, context: Pick<Context, 'ids'>): { readonly path: string; readonly changes: readonly DeckChange[] } {
+  const id = newName(context), path = `ppt/notesMasters/notes-${id}.xml`, themePath = `ppt/theme/theme-${id}.xml`
+  const main = deck.tree(deck.main)
+  if (main === undefined) throw new Error('This deck has no main part')
+  const level = (n: number): Element => element(`a:lvl${n}pPr`, { marL: (n - 1) * 457_200, algn: 'l', defTabSz: 914_400, rtl: '0', eaLnBrk: '1', latinLnBrk: '0', hangingPunct: '1' }, [element('a:defRPr', { sz: 1200, kern: 1200 }, [element('a:solidFill', {}, [element('a:schemeClr', { val: 'tx1' })]), element('a:latin', { typeface: '+mn-lt' }), element('a:ea', { typeface: '+mn-ea' }), element('a:cs', { typeface: '+mn-cs' })])])
+  const tree = element('p:notesMaster', roots, [
+    element('p:cSld', {}, [element('p:bg', {}, [element('p:bgRef', { idx: 1001 }, [element('a:schemeClr', { val: 'bg1' })])]), element('p:spTree', {}, [...emptyGroup(),
+      box(2, 'Slide Image Placeholder 1', 'sldImg', 2, [27, 90, 486, 273], undefined), box(3, 'Notes Placeholder 2', 'body', 3, [54, 390, 432, 300], [element('a:p', {}, [element('a:r', {}, [element('a:rPr', { lang: 'en-US' }), element('a:t', {}, ['Click to edit Master text styles'])])])])])]),
+    element('p:clrMap', { bg1: 'lt1', tx1: 'dk1', bg2: 'lt2', tx2: 'dk2', accent1: 'accent1', accent2: 'accent2', accent3: 'accent3', accent4: 'accent4', accent5: 'accent5', accent6: 'accent6', hlink: 'hlink', folHlink: 'folHlink' }),
+    element('p:notesStyle', {}, [1, 2, 3, 4, 5, 6, 7, 8, 9].map(level)),
+  ])
+  return { path, changes: [
+    addingPart(themePath, treePart(`${kinds}theme+xml`, defaultTheme())),
+    addingPart(path, treePart(`${kinds}presentationml.notesMaster+xml`, tree, [relation('rId1', relationTypes.theme, themePath)])),
+    { kind: 'partXml', path: UserText.parse(deck.main), xml: keptXml(withChild(main, element('p:notesMasterIdLst', {}, [element('p:notesMasterId', { 'r:id': referenceTo(relationTypes.notesMaster, path) })]), order.presentation)) },
+  ] }
+}
+export const withNotesText = (tree: Element, text: string): Element => mapTree(tree, (root) => withChildren(root, root.children.map((c) => (isElement(c) && isBody(c) ? replaced(c, ['p:txBody'], [replaceWhole(child(c, 'p:txBody') ?? emptyBody('p:txBody'), plainText(text))], order.shape) : c))))
+
+export function notesChanges(deck: DeckReader, slidePath: string, text: string, context: Pick<Context, 'ids'>): readonly DeckChange[] {
+  const path = deck.related(slidePath, 'notesSlide'), tree = path === undefined ? undefined : deck.tree(path)
+  if (path !== undefined && tree !== undefined && notesShape(tree) !== undefined) return [{ kind: 'partXml', path: UserText.parse(path), xml: keptXml(withNotesText(tree, text)) }]
+  if (path !== undefined && tree !== undefined) {
+    const number = 1 + Math.max(1, ...shapeElements(treeRoot(tree)).map((s) => Number(at(s, 'p:nvSpPr', 'p:cNvPr')?.attributes['id'] ?? 1)))
+    const added = mapTree(tree, (root) => withChildren(root, [...root.children.filter((c) => !isElement(c) || c.name !== 'p:extLst'), box(number, `Notes Placeholder ${number - 1}`, 'body', 1, [54, 390, 432, 300], [element('a:p')]), ...root.children.filter((c) => isElement(c) && c.name === 'p:extLst')]))
+    return [{ kind: 'partXml', path: UserText.parse(path), xml: keptXml(withNotesText(added, text)) }]
+  }
+  return newNotes(deck, slidePath, freeRelation(deck, slidePath), text, context)
+}
+export function newNotes(deck: DeckReader, slidePath: string, relationId: string, text: string, context: Pick<Context, 'ids'>): readonly DeckChange[] {
+  const known = deck.related(deck.main, 'notesMaster') ?? targetIn(at(deck.tree(deck.main), 'p:notesMasterIdLst', 'p:notesMasterId'))
+  const master = known === undefined ? newMaster(deck, context) : { path: known, changes: [] }, next = `ppt/notesSlides/notes-${newName(context)}.xml`
+  const imageIdx = known === undefined ? 2 : phIndex(deck.tree(known), 'sldImg'), bodyIdx = known === undefined ? 3 : phIndex(deck.tree(known), 'body')
+  const sheet = element('p:notes', roots, [element('p:cSld', {}, [element('p:spTree', {}, [...emptyGroup(), box(2, 'Slide Image Placeholder 1', 'sldImg', imageIdx, undefined, undefined), box(3, 'Notes Placeholder 2', 'body', bodyIdx, undefined, [element('a:p')])])]), element('p:clrMapOvr', {}, [element('a:masterClrMapping')])])
+  return [...master.changes, addingPart(next, treePart(`${kinds}presentationml.notesSlide+xml`, withNotesText(sheet, text), [relation('rId1', relationTypes.notesMaster, master.path), relation('rId2', relationTypes.slide, slidePath)])), { kind: 'relate', path: UserText.parse(slidePath), relation: UserText.parse(relationId), type: UserText.parse(relationTypes.notes), target: UserText.parse(next) }]
+}
+function phIndex(tree: Element | undefined, type: string): number | undefined {
+  const ph = shapeElements(treeRoot(tree)).map(placeholderOf).find((p) => p !== undefined && placeholderType(p) === type), index = Number(ph?.attributes['idx'])
+  return Number.isFinite(index) ? index : undefined
+}
+export function freeRelation(deck: Pick<DeckReader, 'part'>, path: string): string {
+  const used = new Set(deck.part(path)?.relations.map((r) => r.id) ?? [])
+  for (let n = 1; ; n++) if (!used.has(`rIdNotes${n}`)) return `rIdNotes${n}`
+}

@@ -4,8 +4,8 @@ import { reviewed, type Clash, type Shown } from './review-places.ts'
 const typed = (value: number): NonNullable<Clash['main']> => ({ state: 'typed', value })
 const shown = (value: number): Shown => ({ cell: typed(value), text: undefined })
 const difference = { place: 'Model!C2', before: typed(10), after: typed(30) }
-const relied: Clash = { item: 'i_1', place: 'Model!C2', why: 'The draft was made from this, and it has changed since' }
-const both: Clash = { item: 'i_2', place: 'Model!C2', why: 'Ben changed this too, in version 5' }
+const relied: Clash = { item: 'i_1', place: 'Model!C2', why: 'The draft was made from this, and it has changed since', choices: ['draft'] }
+const both: Clash = { item: 'i_2', place: 'Model!C2', why: 'Ben changed this too, in version 5', choices: ['main', 'draft'], changedBy: 'Ben', changedAt: '2026-12-19T01:00:00.000Z' }
 
 describe('the places of a draft that need a decision', () => {
   it('M01 shows one place once, with what it was, what it is and what the draft says', () => {
@@ -14,24 +14,23 @@ describe('the places of a draft that need a decision', () => {
     expect([place?.before, place?.main, place?.draft].map((side) => side?.cell)).toEqual([typed(10), typed(20), typed(30)])
     expect(place?.why).toEqual(['Ben changed this too, in version 5'])
   })
-  it('M01 offers the number of the file only for the question that can take it', () => {
+  it('M01 keeps what each question can take, and says who changed the file', () => {
     const [place] = reviewed([relied, both], [difference], new Map())
-    expect(place?.items).toEqual([{ item: 'i_1', both: false }, { item: 'i_2', both: true }])
+    expect(place?.items).toEqual([{ item: 'i_1', choices: ['draft'] }, { item: 'i_2', choices: ['main', 'draft'] }])
+    expect([place?.both, place?.changedBy, place?.changedAt]).toEqual([true, 'Ben', '2026-12-19T01:00:00.000Z'])
   })
-  it('M01 follows the choices that the server lists, whatever its words are', () => {
-    const [place] = reviewed([{ ...relied, choices: ['main', 'draft'] }, { ...both, choices: ['draft'] }], [difference], new Map())
-    expect(place?.items.map((item) => item.both)).toEqual([true, false])
+  it('M01 takes the three values from the clash itself', () => {
+    const [place] = reviewed([{ ...both, before: typed(1), main: typed(2), draft: typed(3) }], [], new Map())
+    expect([place?.before, place?.main, place?.draft].map((side) => side?.cell)).toEqual([typed(1), typed(2), typed(3)])
   })
   it('M01 is decided only when every question about the place is', () => {
     expect(reviewed([{ ...relied, choice: 'draft' }, both], [], new Map()).map((place) => place.decided)).toEqual([false])
     expect(reviewed([{ ...relied, choice: 'draft' }, { ...both, choice: 'main' }], [], new Map()).map((place) => place.decided)).toEqual([true])
   })
-  it('M01 never shows the number of the draft as the number after the merge', () => {
-    const total: Clash = { item: 'i_3', place: 'Model!C2', why: 'Both sides changed what this comes to. This is what it would be after the merge' }
-    const [unknown] = reviewed([total], [difference], new Map()), [known] = reviewed([{ ...total, draft: typed(40) }], [difference], new Map())
+  it('M01 shows what it comes to after the merge apart from the number of the draft', () => {
+    const total: Clash = { item: 'i_3', place: 'Model!C2', why: 'Both sides changed what this comes to', choices: ['draft'], main: typed(20), draft: typed(30) }
+    const [unknown] = reviewed([total], [difference], new Map()), [known] = reviewed([{ ...total, merged: typed(40) }], [difference], new Map())
     expect(unknown?.merged).toBeUndefined()
-    expect(unknown?.why.join(' ')).not.toContain('This is what it would be')
-    expect(known?.merged?.cell).toEqual(typed(40))
-    expect(known?.draft?.cell).toEqual(typed(30))
+    expect([known?.both, known?.main?.cell, known?.draft?.cell, known?.merged?.cell]).toEqual([false, typed(20), typed(30), typed(40)])
   })
 })

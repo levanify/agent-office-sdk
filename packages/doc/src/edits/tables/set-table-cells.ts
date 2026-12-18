@@ -1,0 +1,28 @@
+import { defineEdit, isRefusal, refuse } from '@office/core'
+import { z } from 'zod'
+import { writtenInto } from '../../model/cell-writing.ts'
+import { CellInput, CellLook } from '../../model/content-input.ts'
+import type { Doc, DocReader } from '../../model/doc.ts'
+import { Making } from '../../model/making.ts'
+import { areaNamed, tableAt } from '../../model/table-changes.ts'
+import { allSeats } from '../../model/table-grid.ts'
+import { At, insteadOf, keepsLinks, lostLinks } from '../../model/targets.ts'
+import { asSteps } from '../undo/put-back.ts'
+
+export const setTableCells = defineEdit<DocReader, Doc>()({
+  ...asSteps, name: 'setTableCells',
+  says: 'Writes into cells of a table, or changes how they look: text, fill, borders and alignment',
+  input: z.strictObject({ table: At, cells: z.string().min(1).max(50).describe('B2, A1:C3 or all'), content: z.array(z.array(CellInput).max(63)).min(1).max(5_000).optional(), style: CellLook.optional(), linkMayGo: z.boolean().optional() }),
+  resolve: (doc, input, context) => {
+    const at = tableAt(doc, input.table)
+    if (isRefusal(at)) return at
+    const area = areaNamed(at.element, input.cells), making = new Making(doc, context, doc.storyOf(at.id)?.path)
+    if (isRefusal(area)) return area
+    if (input.content === undefined && input.style === undefined) return refuse('invalid', 'Say what should change: content or style')
+    const next = writtenInto(making, at.element, area, input.content, input.style)
+    if (isRefusal(next)) return next
+    const before = allSeats(at.element).flat().map((s) => s.cell), after = allSeats(next).flat().map((s) => s.cell), lost = lostLinks(doc, [at.element], [next])
+    return keepsLinks(lost, input.linkMayGo) ?? making.steps([...insteadOf(doc, after.filter((cell, i) => cell !== before[i])), ...lost])
+  },
+  example: { table: 'table 1', cells: 'A1:B1', content: [['Year', 'EBITDA']], style: { style: { bold: true }, fill: { theme: 'light2' } } },
+})

@@ -1,5 +1,6 @@
 import { isRefusal, refuse, type ActionName, type Refusal } from '@office/core'
-import { NeedsPerson, type Opener, type Work } from '../artifacts/keeper.ts'
+import { NeedsDraft, NeedsPerson, type Opener, type Work } from '../artifacts/keeper.ts'
+import { changesFiles } from '../access/licence-rule.ts'
 import { tokenOf } from '../artifacts/marks.ts'
 import { approval } from '../store/approval.ts'
 import { job } from '../store/job.ts'
@@ -45,8 +46,9 @@ function mayCall(ready: Ready, kind: string, who: Entered, door: string): Refusa
 export async function perform(desk: Desk, caller: Caller, name: ActionName, raw: unknown): Promise<Reply | Refusal> {
   const { kind, read } = desk.handlers[name], ready = read(raw)
   if (isRefusal(ready)) return ready
+  const ended = changesFiles(name, ready.input) ? desk.keeper.world.licence?.refusal() : undefined
   const open = openerFor(desk, caller.key), print = printOfContent({ name, input: ready.input })
-  const within = (carryOut: (work: Work, call: Call) => Promise<Answer | Refusal>) => desk.keeper.work(open, ready.wants, async (work): Promise<Reply | Refusal> => {
+  const within = (carryOut: (work: Work, call: Call) => Promise<Answer | Refusal>) => desk.keeper.work(open, ready.wants(desk.keeper.isOpen), async (work): Promise<Reply | Refusal> => {
     const { who } = work.asking
     if (who === undefined) return noSession()
     const no = mayCall(ready, kind, who, caller.door ?? '')
@@ -58,6 +60,7 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
     if (isRefusal(numbers)) return numbers
     const call: Call = { desk, who, request: its.id, number: its.number, seen, changeId, connection: caller.connection ?? who.session_id, via: who.kind === 'web' ? 'web' : 'agent', approved: undefined }
     if (before !== undefined && before.print !== print) return refuse('invalid', 'This changeId was used for something else already')
+    if (before === undefined && ended !== undefined) return ended
     const answer = before === undefined ? await carryOut(work, call) : await repeat(work, call, ready, before.did)
     if (isRefusal(answer)) return answer
     if (kind !== 'reads' && before === undefined) await work.tx.tell(sent.add, { app: who.app, changeId, print, did: JSON.stringify(answer.did ?? {}) })
@@ -68,6 +71,7 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
   })
   return unlessShut(async () => {
     try { return await within((work, call) => ready.run(work, call)) } catch (error) {
+      if (error instanceof NeedsDraft) return within((work, call) => ready.asDraft(work, call, error.refusal))
       if (!(error instanceof NeedsPerson)) throw error
       return within((work, call) => ask(work, call, name, ready.input, print, error))
     }

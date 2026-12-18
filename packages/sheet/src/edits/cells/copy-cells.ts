@@ -1,0 +1,58 @@
+import { defineEdit, isRefusal, listOf, placeFrom, record, UserText } from '@office/core'
+import { z } from 'zod'
+import { hereOf, within } from '../../changing/edit-parts.ts'
+import { CellAddress, LinksMayGo, OldIsFine, RangeAddress } from '../../changing/inputs.ts'
+import { words } from '../../changing/lasting.ts'
+import { seedFrom } from '../../changing/new-keys.ts'
+import { partsArrive } from '../../changing/parts-arrive.ts'
+import { copied, copiedSpots } from '../../changing/copied.ts'
+import { paste, Pasted, whyNotFrozen } from '../../changing/paste.ts'
+import { saysNo } from '../../changing/refusing.ts'
+import { coming, Touches } from '../../changing/touching.ts'
+import { locate } from '../../changing/where.ts'
+import { whyNotWrite, writeReasons } from '../../changing/writing.ts'
+import { boxIn } from '../../model/boxes.ts'
+import { Area } from '../../model/cell.ts'
+import { SheetId } from '../../model/ids.ts'
+import type { Workbook } from '../../model/open-workbook.ts'
+import type { WorkbookReader } from '../../model/workbook.ts'
+import { undoable } from '../undo/put-back.ts'
+
+export const copyCells = defineEdit<WorkbookReader, Workbook>()({
+  name: 'copyCells', version: 1, role: 'editor', says: 'Copy cells to another place. Formulas shift, as in Excel. Copy values onto themselves to turn formulas into numbers',
+  input: z.strictObject({
+    from: RangeAddress, to: z.union([CellAddress, RangeAddress]).describe('The first cell of the copy. A range of several times the size is filled with copies'), what: z.enum(['everything', 'values', 'formulas', 'formats']).optional(),
+    swap: z.boolean().optional().describe('Rows become columns'), skipBlanks: z.boolean().optional(), visibleOnly: z.boolean().optional(), combine: z.enum(['add', 'subtract', 'multiply', 'divide']).optional().describe('Work the copied numbers into the ones that are there'), linksMayGo: LinksMayGo, oldIsFine: OldIsFine,
+  }),
+  stored: record({ from: SheetId, area: Area, pasted: Pasted, frozen: z.boolean(), oldIsFine: z.boolean().optional(), bring: record({ seed: UserText, rules: z.boolean(), notes: z.boolean(), blocks: listOf(Area) }).optional() }),
+  refuses: writeReasons,
+  resolve: (book, input, { ids }) => {
+    const source = locate(book, input.from), target = locate(book, input.to), { what = 'everything' } = input
+    if (isRefusal(source)) return source
+    if (isRefusal(target)) return target
+    const made = copied(book, source, target, { ...input, what })
+    if (isRefusal(made)) return made
+    const whole = what === 'everything' || what === 'formats', plain = input.swap !== true && input.combine === undefined && input.skipBlanks !== true && input.visibleOnly !== true
+    return {
+      from: source.sheet.id, area: source.area, frozen: what === 'values' || input.combine !== undefined, pasted: { ...made.pasted, ...(input.linksMayGo === true ? { linksMayGo: true } : {}) }, ...(input.oldIsFine === true ? { oldIsFine: true } : {}),
+      ...(whole && plain && !made.onItself ? { bring: { seed: words(seedFrom(ids)), rules: true, notes: what === 'everything', blocks: made.blocks } } : {}),
+    }
+  },
+  check: (book, { from, area, pasted, frozen, oldIsFine }) => within(hereOf(book, from, area), 'The cells to copy', (here) => saysNo((frozen ? whyNotFrozen(here.sheet, copiedSpots(here), oldIsFine === true) : undefined) ?? whyNotWrite(book, pasted.sheet, [...pasted.writes, ...(pasted.looks?.cells ?? [])], { linksMayGo: pasted.linksMayGo === true || pasted.writes.length === 0 }))),
+  touches: (book, { from, area, pasted }) => {
+    const touches = new Touches(book), here = hereOf(book, from, area), sheet = book.sheet(pasted.sheet)
+    if (here !== undefined) { touches.boxes(here.sheet, [here.box], 'uses', 'content'); touches.boxes(here.sheet, [here.box], 'uses', 'meaning') }
+    touches.contents(pasted.sheet, pasted.writes.map((w) => coming(w.row, w.column, w.content)))
+    if (sheet !== undefined) touches.looks(sheet, pasted.looks)
+    return touches.done({ uses: placeFrom(from), what: 'existence' })
+  },
+  apply: (book, { from, area, pasted, bring }) => undoable(book, (to) => {
+    const here = hereOf(book, from, area), there = book.sheet(pasted.sheet)
+    for (const [n, block] of (bring?.blocks ?? []).entries()) {
+      const box = there === undefined ? undefined : boxIn(there, block)
+      if (here !== undefined && box !== undefined && bring !== undefined) partsArrive(to, { from, to: pasted.sheet, source: here.box, rows: box.fromRow - here.box.fromRow, columns: box.fromColumn - here.box.fromColumn, seed: `${bring.seed}x${n}x` }, bring)
+    }
+    paste(to, pasted)
+  }),
+  example: { from: 'Revenue!C3:C12', to: 'Revenue!D3' },
+})

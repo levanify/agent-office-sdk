@@ -1,0 +1,62 @@
+import { Address, Amount, ArtifactId, isRefusal, OpenArtifact, type Context, type Recorded, type Refusal } from '@office/core'
+import { OfficePackage, bytesOfText, textOfBytes, unpackFiles } from '@office/ooxml'
+import { deck as deckType, emptyDeck, readDeck, saveSnapshot, shapesOn, writeDeck, type Deck, type DeckReader, type ShapeView } from '@office/deck'
+
+const picture = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEUlEQVR42mP4z8AARwzIHAA30QP93lYYrgAAAABJRU5ErkJggg==', 'base64'))
+export interface Asked { readonly edit: string; readonly [field: string]: unknown }
+export type LinkedNumber = { readonly number: number; readonly shown: string; readonly mark: string }
+
+export class TryDeck {
+  readonly #file: OpenArtifact<DeckReader, Deck>
+  readonly #linked: LinkedNumber | undefined
+  readonly #others: ReadonlyMap<string, DeckReader>
+  readonly #names: string
+  #made = 0
+  constructor(snapshot: Uint8Array = saveSnapshot(emptyDeck('Tried')), { linked, others = new Map(), names = 't' }: { readonly names?: string; readonly linked?: LinkedNumber; readonly others?: ReadonlyMap<string, DeckReader> } = {}) {
+    this.#file = new OpenArtifact(deckType, snapshot)
+    this.#linked = linked
+    this.#others = others
+    this.#names = names
+  }
+  get deck(): DeckReader { return this.#file.reader }
+  get shared(): OpenArtifact<DeckReader, Deck> { return this.#file }
+  readonly context = (): Context => ({
+    ids: { next: () => `${this.#names}${++this.#made}n` }, author: 'u_1', authorName: 'Ann', now: '2026-12-19T09:00:00.000Z', upload: (id) => (id === 'u_gone' ? undefined : { bytes: picture, type: 'image/png', name: `${id}.png` }),
+    linked: (id, address) => (this.#linked === undefined ? undefined : { artifact: ArtifactId.parse(id), address: Address.parse(address), rows: [[{ kind: 'number', number: Amount.parse(this.#linked.number) }]], shown: [[this.#linked.shown]], format: undefined, revision: 2, mark: this.#linked.mark, old: false }), source: (id) => this.#others.get(id),
+  })
+  save(): Uint8Array { return this.#file.save() }
+  tries(...edits: readonly Asked[]): Recorded | Refusal {
+    const done = this.#file.request(edits, this.context(), { now: '2026-12-19T09:00:00', fresh: 'no' })
+    return 'refusal' in done ? done.refusal : done
+  }
+  does(...edits: readonly Asked[]): Recorded {
+    const done = this.tries(...edits)
+    if (isRefusal(done)) throw new Error(`${edits.map((e) => e.edit).join(', ')} was refused. ${done.message}`)
+    return done
+  }
+  shapes(slide: number): readonly ShapeView[] { const entry = this.deck.slides[slide - 1]; return entry === undefined ? [] : shapesOn(this.deck.tree(entry.path)) }
+  names(slide: number): readonly string[] { return this.shapes(slide).map((s) => s.name) }
+}
+export function filled(names = 'f'): TryDeck {
+  const file = new TryDeck(undefined, { names, linked: { number: 48.2, shown: '48.2', mark: 'q/r_1/c_1|one' } })
+  file.does({ edit: 'addSlide', layout: 'Title and Content', position: 'end', title: 'Revenue grew 12%', texts: ['First point\nSecond point'], notes: 'Say this slowly' })
+  file.does({ edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'What we own' }, { edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'Next' })
+  file.does({ edit: 'addTable', slide: 'Slide 2', position: { x: 60, y: 140, width: 600 }, content: [['Year', 'Revenue', 'Cost'], ['2026', '120', '80'], ['2027', '140', '90']] }, { edit: 'addPicture', at: 'Slide 2', picture: 'u_logo', description: 'Logo' })
+  file.does({ edit: 'addShape', slide: 'Slide 3', kind: 'ellipse', position: { x: 60, y: 300, width: 100, height: 60 }, text: 'Round' }, { edit: 'addShape', slide: 'Slide 3', kind: 'rect', position: { x: 260, y: 300, width: 100, height: 60 } }, { edit: 'addShape', slide: 'Slide 3', kind: 'text', position: { x: 60, y: 100, width: 200, height: 40 }, text: 'A note of 60' })
+  file.does({ edit: 'groupShapes', shapes: ['Slide 3/Oval 2', 'Slide 3/Rectangle 3'], group: true }, { edit: 'addChart', on: 'Slide 3', kind: 'column', title: 'Growth', data: { labels: ['2024', '2025', '2026'], series: [{ name: 'Services', values: [100, 112, 131] }, { name: 'Devices', values: [40, 41, 39] }] } })
+  file.does({ edit: 'addComment', at: 'Slide 1/Title 1', text: 'Really?' }, { edit: 'citeSource', at: 'Slide 2/Table 2', web: 'https://example.com/report', quote: '120' })
+  return file
+}
+
+export function changedFile(bytes: Uint8Array, change: (path: string, text: string) => string, added: ReadonlyMap<string, string> = new Map()): Uint8Array {
+  const before = OfficePackage.open(bytes), files = new Map<string, Uint8Array>()
+  for (const path of before.paths) { const part = before.bytes(path) ?? new Uint8Array(), isText = /\.(xml|rels)$/.test(path); files.set(path, isText ? bytesOfText(change(path, textOfBytes(part))) : part) }
+  for (const [path, text] of added) files.set(path, bytesOfText(text))
+  return new OfficePackage(files).save()
+}
+export const asFile = (deck: DeckReader): Uint8Array => writeDeck(deck).bytes
+export const reopened = (deck: DeckReader): Deck => readDeck(asFile(deck), 'again').deck
+export function partsWith(bytes: Uint8Array, text: string): readonly string[] {
+  return [...unpackFiles(bytes)].filter(([, part]) => textOfBytes(part).includes(text)).map(([path]) => path)
+}
+export const idsAndNames = (deck: DeckReader): string => JSON.stringify(deck.slides.map((s) => [s.id, shapesOn(deck.tree(s.path)).map((x) => [x.id, x.name])]))

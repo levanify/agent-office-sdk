@@ -1,0 +1,40 @@
+import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, some } from '@office/core'
+import { z } from 'zod'
+import { drawingAt } from '../../changing/placing-drawings.ts'
+import { saysNo } from '../../changing/refusing.ts'
+import { whyProtected } from '../../changing/writing.ts'
+import type { Workbook } from '../../model/open-workbook.ts'
+import { drawingWithId } from '../../model/drawing-place.ts'
+import { DrawingId } from '../../model/sheet-parts.ts'
+import type { WorkbookReader } from '../../model/workbook.ts'
+import { undoable } from '../undo/put-back.ts'
+
+export const deleteShapes = defineEdit<WorkbookReader, Workbook>()({
+  name: 'deleteShapes', version: 1, role: 'editor', says: 'Deletes charts, pictures and shapes from a sheet',
+  input: z.strictObject({ shapes: z.array(z.string().min(1).max(2_000)).min(1).max(1_000).describe('Names such as "Revenue!Chart 1", or IDs'), sheet: z.string().min(1).optional().describe('The sheet, when the names do not say it') }),
+  stored: record({ shapes: listOf(DrawingId) }),
+  refuses: ['deleted', 'not_allowed'],
+  resolve: (book, { shapes, sheet }) => {
+    const found: z.infer<typeof DrawingId>[] = []
+    for (const name of shapes) {
+      const own = drawingAt(book, name, () => true, 'drawing'), on = isRefusal(own) && sheet !== undefined ? drawingAt(book, `'${sheet.replaceAll("'", "''")}'!${name}`, () => true, 'drawing') : own
+      if (isRefusal(on)) return on
+      found.push(on.drawing.id)
+    }
+    return { shapes: [...new Set(found)] }
+  },
+  check: (book, { shapes }) => {
+    for (const id of shapes) {
+      const found = drawingWithId(book, id), no = found === undefined ? refuse('deleted', 'A drawing is not there any more') : saysNo(whyProtected(found.sheet, 'objects', 'deleting drawings'))
+      if (no !== undefined) return no
+    }
+    return undefined
+  },
+  touches: (_book, { shapes }) => some(shapes.map((id) => ({ writes: placeFrom(id), what: 'existence' } as const))) ?? [{ uses: placeFrom('drawings'), what: 'existence' }],
+  apply: (book, { shapes }) => undoable(book, (to) => {
+    const gone = new Set<string>(shapes)
+    for (const { id, parts } of book.sheets) if (parts.drawings.some((d) => gone.has(d.id))) to.part(id, 'drawings', parts.drawings.filter((d) => !gone.has(d.id)))
+    to.citedLinks(book.margin.links.filter((l) => gone.has(l.at)).map((l) => [l.id, undefined]))
+  }),
+  example: { shapes: ['Revenue!Logo'] },
+})

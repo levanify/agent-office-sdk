@@ -1,0 +1,109 @@
+import { readFile } from 'node:fs/promises'
+import { isRefusal, type Refusal } from '@office/core'
+import { loadFonts } from '@office/draw'
+import { picturePainter, spreadsheets, type Office, type Reply } from '@office/server'
+import { readWorkbook } from '@office/sheet'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
+import { agentOf, company, good, holding, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from '../server/test-office.ts'
+
+const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Any = z.record(z.string(), z.unknown())
+describe('a spreadsheet on the real server', () => {
+  let place: Place, office: Office, acme: Company
+  beforeAll(async () => {
+    place = await makePlace()
+    const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder))), first = openOffice(place), { port } = await first.listen({ port: 0 })
+    await first.close()
+    office = openOffice(place, { types: [spreadsheets(fonts)], painter: await picturePainter(fontFolder), origin: `http://127.0.0.1:${port}` })
+    await office.listen({ port })
+    acme = await company(office, 'acme')
+  }, 60_000)
+  afterAll(async () => { await office.close(); await place.drop() })
+
+  const budget = async (who: Caller, title: string): Promise<string> => {
+    const id = idIn(await who.do('create', { type: 'spreadsheet', title, in: acme.shared }))
+    await who.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Region', 'FY26'], ['EMEA', 100], ['AMER', 250], ['Total', '=SUM(B2:B3)']] }])
+    return id
+  }
+  const bytesAt = async (reply: Reply): Promise<Uint8Array> => {
+    const path = idIn(reply, 'url'), answer = await fetch(path)
+    expect(answer.status).toBe(200)
+    return new Uint8Array(await answer.arrayBuffer())
+  }
+  const send = (who: Caller, id: string, look: Reply, edits: readonly object[], base = numberIn(look)): Promise<Reply | Refusal> =>
+    who.send('edit', { id, changeId: who.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], reliedOn: [idIn(look, 'seen')], baseRevision: base, edits })
+
+  it('S01 makes a spreadsheet, edits it and reads each value with its state', async () => {
+    const id = await budget(acme.boss, 'Budget'), read = await acme.boss.read(id, { place: 'Sheet1!A1:B4' })
+    expect(read['range']).toBe('Sheet1!A1:B4')
+    expect(listIn(read, 'cells', z.array(Any)).map((row) => row[1])).toEqual([{ state: 'typed', value: 'FY26' }, { state: 'typed', value: 100 }, { state: 'typed', value: 250 }, { state: 'calculated', value: 350, formula: '=SUM(B2:B3)' }])
+  })
+  it('S06 says after an edit which other numbers moved', async () => {
+    const id = await budget(acme.boss, 'Moves'), done = await acme.boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!B2', values: [[150]] }])
+    expect(done).toMatchObject({ status: 'done', moved: 1, errors: [] })
+    expect(done['changes']).toEqual(holding({ place: 'Sheet1!B4', now: { state: 'calculated', value: 400, formula: '=SUM(B2:B3)' } }))
+  })
+  it('E03 joins a new row and a new number from one base, and refuses two numbers for one cell', async () => {
+    const id = await budget(acme.boss, 'Both'), ben = await joins(office, acme, 'ben', 'editor'), mine = await acme.boss.read(id), his = await ben.read(id, { place: 'Sheet1!B3' }), also = await ben.read(id, { place: 'Sheet1!B2' })
+    expect(await send(acme.boss, id, mine, [{ edit: 'insertRows', before: 'Sheet1!2', values: [['APAC', 10]] }, { edit: 'setCells', at: 'Sheet1!B2', values: [[101]] }])).toMatchObject({ status: 'done' })
+    expect(await send(ben, id, his, [{ edit: 'setCells', at: 'Sheet1!B3', values: [[300]] }])).toMatchObject({ status: 'done' })
+    expect(await send(ben, id, also, [{ edit: 'setCells', at: 'Sheet1!B2', values: [[7]] }])).toMatchObject({ refused: 'changed_since' })
+    expect(listIn(await ben.read(id, { place: 'Sheet1!B2:B5' }), 'cells', z.array(Any)).map(([cell]) => cell?.['value'])).toEqual([10, 101, 300, 401])
+  })
+  it('E08 undoes a change and leaves what others did after it', async () => {
+    const id = await budget(acme.boss, 'Undone'), first = await acme.boss.edit(id, [{ edit: 'deleteRows', rows: 'Sheet1!2' }])
+    await acme.boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!E20', values: [['kept']] }])
+    const look = await acme.boss.read(id)
+    expect(await acme.boss.send('undo', { of: [idIn(first, 'change')], changeId: acme.boss.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')] })).toMatchObject({ status: 'done' })
+    expect(listIn(await acme.boss.read(id, { place: 'Sheet1!A2:D4' }), 'cells', z.array(Any)).map((row) => row[1]?.['value'])).toEqual([100, 250, 350])
+    expect(listIn(await acme.boss.read(id, { place: 'Sheet1!E21' }), 'cells', z.array(Any))[0]?.[0]).toMatchObject({ value: 'kept' })
+  })
+  it('T14 downloads an Excel file that holds the edits, and reads the same file back from an upload', async () => {
+    const id = await budget(acme.boss, 'Out and in'), bytes = await bytesAt(await acme.boss.do('download', { id, format: 'office' })), { book } = readWorkbook(bytes, { title: 'x', zone: 'UTC' })
+    expect(book.sheets.map((s) => s.used)).toEqual([{ rows: 4, columns: 2 }])
+    const sent = await acme.boss.do('upload', { name: 'Arrived.xlsx', size: bytes.length }), arrived = await fetch(idIn(sent, 'url'), { method: 'PUT', body: new Uint8Array(bytes), headers: { 'content-type': 'application/octet-stream' } })
+    expect(arrived.status).toBe(200)
+    const again = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Arrived', from: idIn(sent, 'uploadId'), in: acme.shared }))
+    expect(listIn(await acme.boss.read(again, { place: 'Sheet1!B4' }), 'cells', z.array(Any))).toEqual([[{ state: 'calculated', value: 350, formula: '=SUM(B2:B3)' }]])
+  })
+  it('F04 refuses a damaged Excel file with words that a person understands', async () => {
+    const bytes = new TextEncoder().encode('not a workbook'), sent = await acme.boss.do('upload', { name: 'Broken.xlsx', size: bytes.length })
+    await fetch(idIn(sent, 'url'), { method: 'PUT', body: bytes, headers: { 'content-type': 'application/octet-stream' } })
+    expect(await acme.boss.send('create', { type: 'spreadsheet', title: 'Broken', from: idIn(sent, 'uploadId'), in: acme.shared, changeId: acme.boss.changeId() })).toMatchObject({ refused: 'invalid' })
+  })
+  it('T14 gives a sheet as a csv file, and a picture of it', async () => {
+    const id = await budget(acme.boss, 'As text'), csv = new TextDecoder().decode(await bytesAt(await acme.boss.do('download', { id, format: 'csv' })))
+    expect(csv).toBe('Region,FY26\r\nEMEA,100\r\nAMER,250\r\nTotal,350\r\n')
+    expect((await bytesAt(await acme.boss.do('download', { id, format: 'png', place: 'Sheet1!A1:B2' }))).slice(1, 4)).toEqual(new TextEncoder().encode('PNG'))
+    expect((await bytesAt(await acme.boss.do('download', { id, format: 'pdf' }))).slice(0, 4)).toEqual(new TextEncoder().encode('%PDF'))
+    const seen = await acme.boss.do('fetch', { id, what: 'picture', place: 'Sheet1' })
+    expect(idIn(seen, 'picture').length).toBeGreaterThan(1_000)
+  })
+  it('L01 links a number from another file, says when it is old, and takes the new one', async () => {
+    const source = await budget(acme.boss, 'Source'), to = await budget(acme.boss, 'Report'), look = await acme.boss.read(to)
+    good(await send(acme.boss, to, look, [{ edit: 'linkTo', at: 'Sheet1!D2', artifact: source, address: 'Sheet1!B4' }]))
+    expect(listIn(await acme.boss.read(to, { place: 'Sheet1!D2' }), 'cells', z.array(Any))).toEqual([[expect.objectContaining({ state: 'typed', value: 350 })]])
+    await acme.boss.edit(source, [{ edit: 'insertRows', before: 'Sheet1!3', values: [['APAC', 50]] }])
+    const trace = async (): Promise<unknown> => (await acme.boss.do('fetch', { id: to, what: 'trace', place: 'Sheet1!D2' }))['sources']
+    await expect.poll(trace, { timeout: 10_000 }).toEqual([{ place: 'Sheet1!D2', depth: 0, id: source, value: '350', state: 'changed', from: saying('in "Source"') }])
+    await acme.boss.edit(to, [{ edit: 'updateLinks', links: ['Sheet1!D2'] }])
+    expect(listIn(await acme.boss.read(to, { place: 'Sheet1!D2' }), 'cells', z.array(Any))[0]?.[0]).toMatchObject({ value: 400 })
+    expect(await trace()).toEqual(holding({ id: source, state: 'current', from: saying('Sheet1!B5') }))
+  })
+  it('T10 finds a word in a cell, and names the place', async () => {
+    const id = await budget(acme.boss, 'Searched')
+    await acme.boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A9', values: [['Wintergreen forecast']] }])
+    expect((await acme.boss.do('search', { query: 'Wintergreen' }))['results']).toEqual(holding({ id, place: 'Sheet1!A9' }))
+  })
+  it('P05 keeps comments and notes from a viewer, and shows comments to a commenter', async () => {
+    const id = await budget(acme.boss, 'Shown'), vic = await joins(office, acme, 'vic', 'viewer'), com = await joins(office, acme, 'com', 'commenter')
+    await acme.boss.edit(id, [{ edit: 'setNote', cell: 'Sheet1!B2', text: 'secret note' }])
+    await com.edit(id, [{ edit: 'addComment', at: 'Sheet1!B2', text: 'Why?' }])
+    expect((await com.do('fetch', { id, what: 'comments' }))['comments']).toEqual(holding({ text: 'Why?', by: 'com', place: 'Sheet1!B2' }))
+    expect(await vic.send('fetch', { id, what: 'comments' })).toMatchObject({ refused: 'not_allowed' })
+    expect(await com.tryEdit(id, [{ edit: 'setCells', at: 'Sheet1!B2', values: [[1]] }])).toMatchObject({ refused: 'not_allowed' })
+    const agent = await agentOf(vic, true)
+    expect(JSON.stringify(await agent.read(id))).not.toContain('secret')
+    expect(isRefusal(await vic.send('search', { query: 'secret' })) ? [] : (await vic.do('search', { query: 'secret' }))['results']).toEqual([])
+  })
+})

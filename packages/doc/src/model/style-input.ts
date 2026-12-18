@@ -1,0 +1,112 @@
+import { element, withAttributes, type Element } from '@office/ooxml'
+import { z } from 'zod'
+import { colourIn, highlightColour, highlightNames, type Theme } from './theme.ts'
+import { child } from '@office/ooxml'
+import { drop, put, setOrDrop, setting, twips } from './tree.ts'
+
+export const themeColours = ['dark1', 'light1', 'dark2', 'light2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hyperlink', 'followedHyperlink'] as const
+const inFile: ReadonlyMap<string, string> = new Map([['dark1', 'text1'], ['light1', 'background1'], ['dark2', 'text2'], ['light2', 'background2']])
+const share = z.number().min(0).max(1), fixed = z.string().regex(/^#[0-9a-fA-F]{6}$/)
+export const ColourInput = z.union([fixed.describe('A fixed colour, such as #1F3A5F'), z.strictObject({ theme: z.enum(themeColours), lighter: share.optional(), darker: share.optional() })])
+  .describe('Prefer one of the theme, such as { "theme": "accent1", "lighter": 0.4 }, so that the document stays on its template')
+export type ColourInput = z.infer<typeof ColourInput>
+const wholePart = (value: number): number => Math.round((1 - value) * 255)
+const part = (value: number): string => wholePart(value).toString(16).padStart(2, '0').toUpperCase()
+export type ColourSlot = 'text' | 'fill' | 'border'
+export function colourAttributes(theme: Theme, colour: ColourInput, slot: ColourSlot): Readonly<Record<string, string | undefined>> {
+  const names = slot === 'fill' ? { value: 'w:fill', theme: 'w:themeFill', tint: 'w:themeFillTint', shade: 'w:themeFillShade' } : { value: slot === 'text' ? 'w:val' : 'w:color', theme: 'w:themeColor', tint: 'w:themeTint', shade: 'w:themeShade' }
+  if (typeof colour === 'string') return { [names.value]: colour.slice(1).toUpperCase(), [names.theme]: undefined, [names.tint]: undefined, [names.shade]: undefined }
+  const named = { [names.theme]: inFile.get(colour.theme) ?? colour.theme, [names.tint]: colour.lighter === undefined || colour.lighter === 0 ? undefined : part(colour.lighter), [names.shade]: colour.darker === undefined || colour.darker === 0 ? undefined : part(colour.darker) }
+  return { [names.value]: (colourIn(theme, element(slot === 'text' ? 'w:color' : 'x', named), slot) ?? '#000000').slice(1), ...named }
+}
+export const shading = (theme: Theme, colour: ColourInput): Element => element('w:shd', { 'w:val': 'clear', 'w:color': 'auto', ...colourAttributes(theme, colour, 'fill') })
+
+export const TextStyleInput = z.strictObject({
+  font: z.string().min(1).max(100).nullable().optional().describe('A font name, or "heading" or "body" for the theme\'s'),
+  size: z.number().min(1).max(1638).nullable().optional(), colour: ColourInput.nullable().optional(), bold: z.boolean().nullable().optional(), italic: z.boolean().nullable().optional(),
+  underline: z.boolean().nullable().optional(), strike: z.boolean().nullable().optional(), raised: z.enum(['super', 'sub']).nullable().optional(),
+  highlight: fixed.nullable().optional(), spacing: z.number().min(-100).max(100).nullable().optional(), capitals: z.enum(['all', 'small', 'none']).nullable().optional(),
+}).describe('null takes a setting away, so that the style decides again')
+export type TextStyleInput = z.infer<typeof TextStyleInput>
+export const plainText: Readonly<TextStyleInput> = { font: null, size: null, colour: null, bold: null, italic: null, underline: null, strike: null, raised: null, highlight: null, spacing: null, capitals: null }
+
+const fontsFor = (font: string): Element => {
+  const theme = font === 'heading' ? 'major' : font === 'body' ? 'minor' : undefined
+  return theme === undefined ? element('w:rFonts', { 'w:ascii': font, 'w:hAnsi': font, 'w:eastAsia': font, 'w:cs': font }) : element('w:rFonts', { 'w:asciiTheme': `${theme}HAnsi`, 'w:hAnsiTheme': `${theme}HAnsi`, 'w:eastAsiaTheme': `${theme}EastAsia`, 'w:cstheme': `${theme}Bidi` })
+}
+export function withTextStyle(settings: Element, style: TextStyleInput, theme: Theme, of: 'words' | 'named style' = 'words'): Element {
+  let next = settings
+  const both = (names: readonly string[], value: string | number | boolean | null | undefined): void => { for (const name of names) next = setOrDrop(next, name, value) }
+  if (style.font !== undefined) next = style.font === null ? drop(next, 'w:rFonts') : put(next, fontsFor(style.font))
+  both(['w:b', 'w:bCs'], style.bold)
+  both(['w:i', 'w:iCs'], style.italic)
+  both(['w:sz', 'w:szCs'], typeof style.size === 'number' ? Math.round(style.size * 2) : style.size)
+  both(['w:strike'], style.strike)
+  if (style.strike !== undefined) next = drop(next, 'w:dstrike')
+  both(['w:u'], typeof style.underline === 'boolean' ? (style.underline ? 'single' : 'none') : style.underline)
+  both(['w:vertAlign'], style.raised === 'super' ? 'superscript' : style.raised === 'sub' ? 'subscript' : style.raised)
+  both(['w:spacing'], typeof style.spacing === 'number' ? twips(style.spacing) : style.spacing)
+  if (style.capitals !== undefined) {
+    next = drop(next, 'w:caps', 'w:smallCaps')
+    if (style.capitals === 'none') next = put(put(next, setting('w:caps', false)), setting('w:smallCaps', false))
+    else if (style.capitals !== null) next = put(next, setting(style.capitals === 'all' ? 'w:caps' : 'w:smallCaps', true))
+  }
+  if (style.colour !== undefined) next = style.colour === null ? drop(next, 'w:color') : put(next, element('w:color', colourAttributes(theme, style.colour, 'text')))
+  if (style.highlight !== undefined) {
+    const wanted = style.highlight?.toUpperCase(), named = highlightNames.find((n) => highlightColour(n) === wanted)
+    next = drop(next, 'w:highlight', 'w:shd')
+    if (named !== undefined && of === 'words') next = put(next, setting('w:highlight', named))
+    else if (wanted !== undefined) next = put(next, shading(theme, wanted))
+  }
+  return next
+}
+
+const points = z.number().min(0).max(1584), alignments = { left: 'left', centre: 'center', right: 'right', justified: 'both', distributed: 'distribute' } as const
+export const numberings = ['1.', '1)', 'a.', 'A.', 'a)', 'i.', 'I.', '1.1.1'] as const
+export const BulletInput = z.union([
+  z.literal('none'), z.literal('bullet').describe('The usual bullet'), z.strictObject({ sign: z.string().min(1).max(4), font: z.string().max(100).optional(), colour: ColourInput.optional() }),
+  z.strictObject({ numbers: z.enum(numberings), from: z.int().min(0).max(32_767).optional(), colour: ColourInput.optional() }),
+])
+export type BulletInput = z.infer<typeof BulletInput>
+export const LineInput = z.union([z.literal('none'), z.strictObject({ colour: ColourInput.optional(), width: z.number().min(0.25).max(12).optional(), dash: z.enum(['solid', 'double', 'dotted', 'dashed']).optional() })])
+export type LineInput = z.infer<typeof LineInput>
+export const ParagraphStyleInput = z.strictObject({
+  align: z.enum(['left', 'centre', 'right', 'justified', 'distributed']).nullable().optional(), level: z.int().min(1).max(9).optional().describe('How deep in its list, from 1'),
+  spaceBefore: points.nullable().optional(), spaceAfter: points.nullable().optional(),
+  lineSpacing: z.union([z.number().min(0.1).max(10), z.strictObject({ points: z.number().min(1).max(1584) })]).nullable().optional().describe('1.5 for one and a half lines, or a fixed height in points'),
+  bullet: BulletInput.nullable().optional(), indent: points.nullable().optional().describe('Where the text begins, in points'), hanging: points.nullable().optional().describe('How far the first line stands before that'),
+  firstLine: points.nullable().optional().describe('How far the first line stands after that'), rightToLeft: z.boolean().nullable().optional(),
+  keepWithNext: z.boolean().nullable().optional(), keepLinesTogether: z.boolean().nullable().optional(), startOnNewPage: z.boolean().nullable().optional(),
+  fill: ColourInput.nullable().optional(), lineBelow: LineInput.nullable().optional(), lineAbove: LineInput.nullable().optional(),
+})
+export type ParagraphStyleInput = z.infer<typeof ParagraphStyleInput>
+
+const merged = (settings: Element, name: string, changes: Readonly<Record<string, string | number | undefined>>): Element => {
+  const next = withAttributes(child(settings, name) ?? element(name), changes)
+  return Object.keys(next.attributes).length === 0 ? drop(settings, name) : put(settings, next)
+}
+const wide = (value: number | null): number | undefined => (value === null ? undefined : twips(value))
+const dashes = { solid: 'single', double: 'double', dotted: 'dotted', dashed: 'dashed' } as const
+export const lineElement = (name: string, line: LineInput, theme: Theme, space?: number): Element =>
+  line === 'none' ? element(name, { 'w:val': 'nil' }) : element(name, { 'w:val': dashes[line.dash ?? 'solid'], 'w:sz': Math.round((line.width ?? 0.5) * 8), 'w:space': space ?? 0, ...(line.colour === undefined ? { 'w:color': 'auto' } : colourAttributes(theme, line.colour, 'border')) })
+
+export function withParagraphStyle(settings: Element, style: ParagraphStyleInput, theme: Theme): Element {
+  let next = setOrDrop(settings, 'w:jc', typeof style.align === 'string' ? alignments[style.align] : style.align)
+  next = setOrDrop(setOrDrop(setOrDrop(setOrDrop(next, 'w:bidi', style.rightToLeft), 'w:keepNext', style.keepWithNext), 'w:keepLines', style.keepLinesTogether), 'w:pageBreakBefore', style.startOnNewPage)
+  if (style.spaceBefore !== undefined) next = merged(next, 'w:spacing', { 'w:before': wide(style.spaceBefore), 'w:beforeLines': undefined, 'w:beforeAutospacing': undefined })
+  if (style.spaceAfter !== undefined) next = merged(next, 'w:spacing', { 'w:after': wide(style.spaceAfter), 'w:afterLines': undefined, 'w:afterAutospacing': undefined })
+  if (style.lineSpacing !== undefined) {
+    const { lineSpacing } = style
+    next = merged(next, 'w:spacing', lineSpacing === null ? { 'w:line': undefined, 'w:lineRule': undefined } : typeof lineSpacing === 'number' ? { 'w:line': Math.round(lineSpacing * 240), 'w:lineRule': 'auto' } : { 'w:line': twips(lineSpacing.points), 'w:lineRule': 'exact' })
+  }
+  if (style.indent !== undefined) next = merged(next, 'w:ind', { 'w:left': wide(style.indent), 'w:leftChars': undefined, 'w:start': undefined, 'w:startChars': undefined })
+  if (style.hanging !== undefined) next = merged(next, 'w:ind', { 'w:hanging': wide(style.hanging), 'w:hangingChars': undefined, 'w:firstLine': undefined, 'w:firstLineChars': undefined })
+  if (style.firstLine !== undefined) next = merged(next, 'w:ind', { 'w:firstLine': wide(style.firstLine), 'w:firstLineChars': undefined, 'w:hanging': undefined, 'w:hangingChars': undefined })
+  if (style.fill !== undefined) next = style.fill === null ? drop(next, 'w:shd') : put(next, shading(theme, style.fill))
+  for (const [name, line] of [['w:top', style.lineAbove], ['w:bottom', style.lineBelow]] as const) {
+    if (line === undefined) continue
+    const before = child(next, 'w:pBdr') ?? element('w:pBdr'), borders = line === null ? drop(before, name) : put(before, lineElement(name, line, theme, 4))
+    next = borders.children.length === 0 ? drop(next, 'w:pBdr') : put(next, borders)
+  }
+  return next
+}

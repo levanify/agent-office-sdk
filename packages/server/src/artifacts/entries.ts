@@ -2,22 +2,25 @@ import { roles } from '@office/core'
 import { artifact } from '../store/artifact.ts'
 import { job } from '../store/job.ts'
 import { searchEntry } from '../store/search-entry.ts'
-import { freshId, printOfContent } from '../store/together/transaction.ts'
+import { freshId } from '../store/together/transaction.ts'
 import type { Opened, Work } from './keeper.ts'
+import { printed, type PrintedEntry } from './workbench.ts'
 
 const atOnce = 300
-export async function keepSearch(work: Work, opened: Opened): Promise<void> {
-  if (opened.held.prints !== undefined && opened.held.prints.size <= atOnce || opened.held.revision === 0) await renewEntries(work, opened)
-  else await work.tx.tell(job.care, { id: freshId('j'), what: 'refresh search', about: opened.row.id, seconds: 1 })
+const soon = (work: Work, id: string): Promise<number> => work.tx.tell(job.care, { id: freshId('j'), what: 'refresh search', about: id, seconds: 1 })
+export async function keepSearch(work: Work, { held, row }: Opened): Promise<void> {
+  const there = await work.tx.one(searchEntry.count, { artifact: row.id, most: atOnce + 1 })
+  if ((there?.n ?? 0) <= atOnce && row.searched_to >= 0) await firstEntries(work, row.id, held.revision, printed(held.file.searchEntries())); else await soon(work, row.id)
 }
-export async function renewEntries(work: Work, opened: Opened): Promise<void> {
-  const { held, row } = opened, now = new Map(held.file.searchEntries().map((e) => [e.place, { ...e, print: printOfContent(e) }]))
-  const before = new Map((await work.tx.all(searchEntry.prints, { artifact: row.id })).map((e) => [e.place, e.print]))
+export async function firstEntries(work: Work, id: string, revision: number, entries: readonly PrintedEntry[]): Promise<void> {
+  if (entries.length <= atOnce) await renewEntries(work, id, revision, entries); else { await work.tx.tell(artifact.notSearched, { id }); await soon(work, id) }
+}
+export async function renewEntries(work: Work, id: string, revision: number, entries: readonly PrintedEntry[]): Promise<void> {
+  const now = new Map(entries.map((e) => [e.place, e])), before = new Map((await work.tx.all(searchEntry.prints, { artifact: id })).map((e) => [e.place, e.print]))
   const changed = [...now.values()].filter((e) => before.get(e.place) !== e.print), gone = [...before.keys()].filter((p) => !now.has(p))
-  if (gone.length > 0) await work.tx.tell(searchEntry.remove, { artifact: row.id, places: gone })
+  if (await work.tx.tell(artifact.searched, { id, revision }) === 0) return
+  if (gone.length > 0) await work.tx.tell(searchEntry.remove, { artifact: id, places: gone })
   if (changed.length > 0) await work.tx.tell(searchEntry.put, {
-    artifact: row.id, places: changed.map((e) => e.place), shown: changed.map((e) => e.shownAt), titles: changed.map((e) => e.title), texts: changed.map((e) => e.text), roles: changed.map((e) => roles.indexOf(e.role) + 1), prints: changed.map((e) => e.print),
+    artifact: id, places: changed.map((e) => e.place), shown: changed.map((e) => e.shownAt), titles: changed.map((e) => e.title), texts: changed.map((e) => e.text), roles: changed.map((e) => roles.indexOf(e.role) + 1), prints: changed.map((e) => e.print),
   })
-  await work.tx.tell(artifact.searched, { id: row.id, revision: held.revision })
-  work.later(() => { held.printed(new Map([...now].map(([place, e]) => [place, e.print]))) })
 }

@@ -1,0 +1,30 @@
+import { defineEdit, isRefusal, refuse } from '@office/core'
+import { z } from 'zod'
+import { writtenInto } from '../../model/cell-writing.ts'
+import { CellInput } from '../../model/content-input.ts'
+import type { Doc, DocReader } from '../../model/doc.ts'
+import { rowsOf } from '../../model/flow.ts'
+import { Making } from '../../model/making.ts'
+import { newRows, tableAt } from '../../model/table-changes.ts'
+import { columnCount } from '../../model/table-grid.ts'
+import { onlyRows, rowsPut } from '../../model/table-steps.ts'
+import { At } from '../../model/targets.ts'
+import { asSteps } from '../undo/put-back.ts'
+
+export const insertTableRows = defineEdit<DocReader, Doc>()({
+  ...asSteps, name: 'insertTableRows',
+  says: 'Inserts rows into a table. They look like the row above. A merged cell that they cross grows',
+  input: z.strictObject({ table: At, before: z.int().min(1).describe('The number of the row that comes after them. One more than the last row adds at the end'), count: z.int().min(1).max(5_000).optional(), content: z.array(z.array(CellInput).max(63)).min(1).max(5_000).optional() }),
+  resolve: (doc, input, context) => {
+    const at = tableAt(doc, input.table)
+    if (isRefusal(at)) return at
+    const now = rowsOf(at.element).length, count = Math.max(input.count ?? 1, input.content?.length ?? 0), making = new Making(doc, context, doc.storyOf(at.id)?.path)
+    if (input.before > now + 1) return refuse('invalid', `That table has ${now} rows`)
+    if (now + count > 32_767) return refuse('invalid', 'Word allows at most 32,767 rows in a table')
+    const rows = newRows(at.element, input.before - 1, count, making.block)
+    if (input.content === undefined) return making.steps(rowsPut(doc, at, input.before - 1, rows))
+    const written = writtenInto(making, onlyRows(at.element, rows), { top: 0, bottom: count - 1, left: 0, right: columnCount(at.element) - 1 }, input.content, undefined)
+    return isRefusal(written) ? written : making.steps(rowsPut(doc, at, input.before - 1, rowsOf(written)))
+  },
+  example: { table: 'table 1', before: 2, content: [['2024', '98']] },
+})

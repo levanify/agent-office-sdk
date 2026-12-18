@@ -1,0 +1,141 @@
+import { Amount, isRefusal, refuse, UserText, type Context, type Refusal } from '@office/core'
+import { LinkId, linkFrom } from '@office/draw'
+import { element, elementsOf, type Element } from '@office/ooxml'
+import { writeSpot } from './address.ts'
+import { base64 } from './base64.ts'
+import type { LinkedInput } from './content-input.ts'
+import type { DocReader } from './doc.ts'
+import { hashOf, PartPath, SlotKey, type BlockId } from './ids.ts'
+import { linkedLevel, listDefinition, listUse, type ListKind } from './list-definitions.ts'
+import { contentTypes, declared, relationTypes } from './parts.ts'
+import type { NewPicture } from './picture-size.ts'
+import { neededStyle } from './standard-styles.ts'
+import { standardStyles } from './standard-styles.data.ts'
+import { shownToAll } from './shown-to-all.ts'
+import { KeptBytes, keptXml, keyOf, type Step, type Steps } from './steps.ts'
+import type { StyleKind } from './style-sheet.ts'
+import { fresh, insteadOf, linkTag, newBlockId, type Invalid } from './targets.ts'
+import { setting, valueOf } from './tree.ts'
+import { runOf } from './text-changes.ts'
+
+type PartKind = 'styles' | 'numbering' | 'settings' | 'footnotes' | 'header' | 'footer'
+const safe = /^(https?:\/\/|mailto:|tel:)/i
+const plainName = (name: string): string => name.trim().toLowerCase().replaceAll(/\s+/g, ' ')
+
+export class Making {
+  readonly doc: DocReader
+  readonly context: Context
+  #path: string
+  readonly #before: Step[] = []
+  readonly #after: Step[] = []
+  readonly #changed = new Map<BlockId, Element>()
+  readonly #parts = new Map<string, string>()
+  readonly #styles = new Map<string, string>()
+  readonly #numbered = new Map<string, string>()
+  readonly #slots = new Set<string>()
+  readonly #relations = new Map<string, string>()
+  constructor(doc: DocReader, context: Context, path: string = doc.main) { this.doc = doc; this.context = context; this.#path = path }
+  get path(): string { return this.#path }
+  readonly enter = (path: string): void => { this.#path = path }
+  get theme() { return this.doc.formatting.sheet.theme }
+
+  readonly steps = (main: readonly Step[], count?: number): Steps => {
+    const steps = [...this.#before, ...insteadOf(this.doc, [...this.#changed.values()]), ...main, ...this.#after]
+    return { steps, ...(count === undefined ? {} : { count: Amount.parse(count) }), ...(shownToAll(this.doc, steps) ? { shown: 'to all' } : {}) }
+  }
+  readonly block = (): BlockId => newBlockId(this.context)
+  readonly number = (): string => `x${fresh(this.context)}`
+  readonly later = (step: Step): void => { this.#after.push(step) }
+  readonly before = (step: Step): void => { this.#before.push(step) }
+  readonly slot = (kind: 'styles' | 'numbering' | 'settings', e: Element): void => {
+    const path = this.part(kind, () => element(kind === 'styles' ? 'w:styles' : kind === 'numbering' ? 'w:numbering' : 'w:settings', declared('w'))), key = keyOf(e)
+    if (this.#slots.has(`${path} ${key}`)) return
+    this.#slots.add(`${path} ${key}`)
+    this.#before.push({ kind: 'slot', path: PartPath.parse(path), key, xml: keptXml(e) })
+  }
+  readonly part = (kind: PartKind, make: () => Element): string => {
+    const there = kind === 'header' || kind === 'footer' ? undefined : this.#parts.get(kind) ?? this.doc.related(kind)
+    if (there !== undefined) return there
+    const path = this.#free(kind), type = UserText.parse(relationTypes[kind])
+    this.#before.push({ kind: 'part', path: PartPath.parse(path), part: { type: UserText.parse(contentTypes[kind]), relations: [], xml: keptXml(make()) } })
+    this.#before.push({ kind: 'relation', path: this.doc.main, id: this.#relation(`${kind} ${path}`), to: { id: this.#relation(`${kind} ${path}`), type, target: UserText.parse(path), external: false } })
+    this.#parts.set(kind, path)
+    return path
+  }
+  readonly relationTo = (kind: PartKind, path: string): string => this.#relation(`${kind} ${path}`)
+  readonly relate = (type: string, target: string, external: boolean): string => {
+    const there = this.doc.part(this.path)?.relations.find((r) => r.type === type && r.target === target && r.external === external)?.id, key = `${type} ${target}`
+    if (there !== undefined) return there
+    const known = this.#relations.has(key), id = this.#relation(key)
+    if (!known) this.#before.push({ kind: 'relation', path: PartPath.parse(this.path), id, to: { id, type: UserText.parse(type), target: UserText.parse(target), external } })
+    return id
+  }
+  readonly picture = (picture: NewPicture): string => {
+    const path = `${this.#folder()}media/p${fresh(this.context)}.${picture.ending}`
+    for (const there of this.doc.paths) { const part = this.doc.part(there); if (part?.content.kind === 'bytes' && part.type === picture.type && same(part.content.bytes, picture.bytes)) return this.relate(relationTypes.image, there, false) }
+    this.#before.push({ kind: 'part', path: PartPath.parse(path), part: { type: UserText.parse(picture.type), relations: [], base64: KeptBytes.parse(base64(picture.bytes)) } })
+    return this.relate(relationTypes.image, path, false)
+  }
+  readonly standard = (id: string): string => {
+    const known = this.#styles.get(id)
+    if (known !== undefined) return known
+    const needed = neededStyle(this.doc.formatting.sheet, id)
+    if (needed?.made !== undefined) this.slot('styles', needed.made)
+    this.#styles.set(id, needed?.id ?? id)
+    return needed?.id ?? id
+  }
+  readonly named = (name: string, kind: StyleKind): string | Invalid => {
+    const { sheet } = this.doc.formatting, there = sheet.named(name, kind), standard = standardStyles.find((s) => s.kind === kind && (plainName(s.name) === plainName(name) || s.id === name))
+    if (there !== undefined) return there.id
+    if (standard !== undefined) return this.standard(standard.id)
+    return refuse('invalid', `There is no style "${name}". There are: ${sheet.all.filter((s) => s.kind === kind && s.shown).map((s) => s.name).slice(0, 40).join(', ')}`)
+  }
+  readonly list = (kind: ListKind): string => {
+    const bullets = typeof kind === 'string' || 'sign' in kind, definition = `d${hashOf(JSON.stringify(kind)).toString(36)}`, { numbering } = this.doc.formatting
+    const use = bullets ? `u${definition}` : `u${fresh(this.context)}`
+    if (bullets && numbering.has(use)) return use
+    const known = bullets ? undefined : this.#numbered.get(definition)
+    if (known !== undefined) return known
+    if (!bullets) this.#numbered.set(definition, use)
+    if (!this.#hasDefinition(definition)) this.slot('numbering', listDefinition(kind, definition, this.theme))
+    this.slot('numbering', listUse(use, definition, bullets ? new Map() : new Map([[0, typeof kind === 'object' && 'numbers' in kind ? kind.from ?? 1 : 1]])))
+    return use
+  }
+  readonly endLists = (): void => { this.#numbered.clear() }
+  readonly styleList = (kind: ListKind, level: number, style: string): string => {
+    const definition = `h${hashOf(JSON.stringify(kind)).toString(36)}`, use = `u${definition}`, path = this.doc.related('numbering'), tree = path === undefined ? undefined : this.doc.tree(path)
+    const now = (tree === undefined ? [] : elementsOf(tree)).find((e) => e.attributes['w:abstractNumId'] === definition) ?? listDefinition(kind, definition, this.theme)
+    this.slot('numbering', linkedLevel(now, level, style))
+    if (!this.doc.formatting.numbering.has(use)) this.slot('numbering', listUse(use, definition))
+    return use
+  }
+  readonly restarted = (list: string, level: number, from: number): string => {
+    const path = this.doc.related('numbering'), tree = path === undefined ? undefined : this.doc.tree(path), num = (tree === undefined ? [] : elementsOf(tree)).find((e) => e.name === 'w:num' && e.attributes['w:numId'] === list), use = `u${fresh(this.context)}`
+    this.slot('numbering', listUse(use, valueOf(num, 'w:abstractNumId') ?? '0', new Map([[level, from]])))
+    return use
+  }
+  readonly hyperlink = (to: string, runs: readonly Element[]): Element | Invalid => {
+    if (safe.test(to)) return element('w:hyperlink', { 'r:id': this.relate(relationTypes.hyperlink, to, true), 'w:history': '1' }, runs)
+    return refuse('invalid', 'A link leads to a web page (https://), an email address (mailto:), a telephone number (tel:) or a place in this document. Others could run something')
+  }
+  readonly linked = ({ artifact, address, format, oldIsFine }: LinkedInput, look: Element | undefined, block: BlockId): Element | Refusal<'invalid'> => {
+    const id = LinkId.parse(`l_${fresh(this.context)}`), link = linkFrom(this.context, { id, at: writeSpot({ block, inside: id }), artifact, address, format, oldIsFine })
+    if (isRefusal(link)) return refuse('invalid', link.message)
+    this.#after.push({ kind: 'link', id, link })
+    return linkControl(id, this.number(), link.shown, look)
+  }
+  readonly now = (id: BlockId): Element | undefined => this.#changed.get(id) ?? this.doc.find(id)
+  readonly change = (id: BlockId, change: (e: Element) => Element): void => { const now = this.now(id); if (now !== undefined) this.#changed.set(id, change(now)) }
+  #relation(key: string): SlotKey { const known = this.#relations.get(key) ?? `r${fresh(this.context)}`; this.#relations.set(key, known); return SlotKey.parse(known) }
+  #folder(): string { return this.doc.main.slice(0, this.doc.main.lastIndexOf('/') + 1) }
+  #free(kind: PartKind): string {
+    const taken = new Set([...this.doc.paths, ...this.#parts.values()]), numbered = kind === 'header' || kind === 'footer' ? kind + fresh(this.context) : kind
+    let path = `${this.#folder()}${numbered}.xml`
+    for (let n = 2; taken.has(path); n++) path = `${this.#folder()}${numbered}${n}.xml`
+    return path
+  }
+  #hasDefinition(id: string): boolean { const path = this.doc.related('numbering'), tree = path === undefined ? undefined : this.doc.tree(path); return tree !== undefined && elementsOf(tree).some((e) => e.attributes['w:abstractNumId'] === id) }
+}
+export const linkControl = (id: string, number: string, shown: string, look: Element | undefined): Element =>
+  element('w:sdt', {}, [element('w:sdtPr', {}, [setting('w:alias', 'Linked number'), setting('w:tag', linkTag(id)), setting('w:id', number)]), element('w:sdtContent', {}, [runOf(shown, look)])])
+const same = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((x, i) => x === b[i])

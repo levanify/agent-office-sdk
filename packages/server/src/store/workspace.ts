@@ -5,7 +5,7 @@ export const Workspace = z.object({ id: z.string(), name: z.string(), personal: 
 export type Workspace = z.infer<typeof Workspace>
 export const workspace = defineTable('workspace', {
   one: { gives: Workspace, run: sql`select id, name, personal_to is not null as personal, coalesce(personal_to = me(), false) as mine, revision, zone, role_in(id) as role from workspace where id = ${given('id')}` },
-  hold: { run: sql`select from workspace where id = any (${given('ids')}) order by id for update` },
+  hold: { run: sql`select from workspace where id = any (${given('ids')}) order by id for no key update` },
   all: { gives: Workspace, run: sql`select id, name, personal_to is not null as personal, coalesce(personal_to = me(), false) as mine, revision, zone, role_in(id) as role from workspace where role_in(id) is not null order by personal_to is null, name, id` },
   mine: { gives: z.object({ id: z.string() }), run: sql`select id from workspace where personal_to = me()` },
   add: { run: sql`insert into workspace (id, name, personal_to, zone) values (${given('id')}, ${given('name')}, case when ${given('personal')} then me() end, ${given('zone')}) on conflict do nothing` },

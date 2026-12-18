@@ -1,0 +1,96 @@
+import { bytesOfText, canonicalXml, child, element, OfficePackage, readXml, textOfBytes, withChildren, writeXml, type Element, type Node } from '@office/ooxml'
+import type { DocReader } from '../model/doc.ts'
+import { withMarks, type Mark } from '../model/marks.ts'
+import { contentTypes, relationTypes, treeIn, type Part } from '../model/parts.ts'
+import { isThrough } from '../model/story.ts'
+import { sameTree, withoutIds } from '../model/tree.ts'
+import { cleanParts, coreProperties } from './clean-copy.ts'
+import { withNamespaces } from './namespaces.ts'
+import { withOwnNumbers } from './own-numbers.ts'
+import { writeOwnPart } from './own-part.ts'
+import { pageNumbers, type PageOf } from './page-numbers.ts'
+import { pruned } from './pruned-parts.ts'
+import { withWholeNumbers } from './whole-numbers.ts'
+import { withoutLooseNotes } from './loose-notes.ts'
+import { WrittenParts } from './written-parts.ts'
+import { commentKinds, withoutComments, writeComments } from './write-comments.ts'
+
+export type { PageOf }
+export interface WriteChoice { readonly copy: 'full' | 'clean'; readonly pageOf?: PageOf }
+export interface WrittenDocument { readonly bytes: Uint8Array; readonly macros: boolean }
+const coreRelation = 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties'
+const extensions: ReadonlyMap<string, string> = new Map([['rels', 'application/vnd.openxmlformats-package.relationships+xml'], ['xml', 'application/xml'], ['png', 'image/png'], ['jpeg', 'image/jpeg'], ['jpg', 'image/jpeg'], ['gif', 'image/gif'], ['emf', 'image/x-emf'], ['wmf', 'image/x-wmf'], ['svg', 'image/svg+xml'], ['bin', 'application/vnd.openxmlformats-officedocument.oleObject']])
+const extensionOf = (path: string): string => path.slice(path.lastIndexOf('.') + 1).toLowerCase()
+
+export function writeDocument(doc: DocReader, { copy, pageOf }: WriteChoice = { copy: 'full' }): WrittenDocument {
+  const written = new WrittenParts(new Map(doc.paths.flatMap((path): readonly (readonly [string, Part])[] => { const part = doc.part(path); return part === undefined ? [] : [[path, part]] })))
+  const marks: Mark[] = []
+  let gone: ReadonlySet<string> = new Set()
+  if (copy === 'full') {
+    const comments = writeComments(doc, doc.margin.comments), own = writeOwnPart(doc, doc.margin)
+    marks.push(...(own?.marks ?? []), ...comments.marks)
+    ;({ gone } = comments)
+    if (comments.kind !== 'same') {
+      for (const kind of commentKinds) { const path = doc.related(kind); if (path !== undefined) written.remove(doc.main, path) }
+      if (comments.comments !== undefined && comments.extended !== undefined) { written.attach(doc.main, 'word/comments.xml', relationTypes.comments, comments.comments); written.attach(doc.main, 'word/commentsExtended.xml', relationTypes.commentsExtended, comments.extended) }
+    }
+    if (own !== undefined) {
+      const path = written.free('customXml/item#.xml'), about = path.replace('item', 'itemProps')
+      written.attach(doc.main, path, relationTypes.customXml, { ...own.part, relations: [{ id: 'rId1', type: `${relationTypes.customXml}Props`, target: about, external: false }] })
+      written.set(about, own.properties)
+    }
+    if (doc.title !== doc.savedTitle) titled(written, doc.title)
+  }
+  const parts = written.all, numbers = pageOf === undefined ? undefined : pageNumbers(doc, pageOf)
+  const trees = new Map([...parts].flatMap(([path]) => { const tree = doc.tree(path); return tree === undefined ? [] : [[path, marked(tree, marks, gone, path === doc.main ? numbers : undefined)] as const] }))
+  const ready = copy === 'clean' ? cleanParts(doc, trees) : new Map([...parts].map(([path, part]): readonly [string, Part] => { const tree = trees.get(path); return [path, tree === undefined ? part : { ...part, content: { kind: 'tree', tree } }] }))
+  const numbered = withWholeNumbers(withoutLooseNotes(doc, new Map([...ready].flatMap(([path, part]) => { const tree = treeIn(part); return tree === undefined ? [] : [[path, withoutIds(tree)] as const] }))))
+  const changed = new Set<string>(), done = new Map<string, Part>()
+  for (const [path, part] of ready) {
+    const tree = numbered.get(path), original = doc.original(path)
+    if (tree === undefined) { done.set(path, part); continue }
+    if (original !== undefined && sameTree(tree, readXml(canonicalXml(textOfBytes(original))))) { done.set(path, { ...part, content: { kind: 'bytes', bytes: original } }); continue }
+    changed.add(path)
+    done.set(path, { ...part, content: { kind: 'tree', tree: withNamespaces(withOwnNumbers(tree)) } })
+  }
+  const kept = changed.size === 0 && copy === 'full' ? done : withoutSignature(pruned(done, changed))
+  return { bytes: packed(kept, doc.main), macros: [...kept.keys()].some((p) => p.endsWith('vbaProject.bin')) }
+}
+function marked(tree: Element, marks: readonly Mark[], gone: ReadonlySet<string>, numbers: ((p: Element) => Element) | undefined): Element {
+  const walk = (e: Element): Element => {
+    if (e.name === 'w:p') { const next = withMarks(e, marks); return numbers === undefined ? next : numbers(next) }
+    if (!isThrough(e.name)) return e
+    const children = e.children.map((c) => (typeof c === 'string' ? c : walk(c)))
+    return children.every((c, i) => c === e.children[i]) ? e : withChildren(e, children)
+  }
+  const next = marks.length === 0 && numbers === undefined ? tree : walk(tree)
+  return gone.size === 0 ? next : withoutComments(next, gone)
+}
+function titled(parts: WrittenParts, title: string): void {
+  const path = parts.all.get('')?.relations.find((r) => r.type === coreRelation)?.target
+  if (path === undefined || !parts.all.has(path)) { parts.attach('', 'docProps/core.xml', coreRelation, { type: contentTypes.core, relations: [], content: { kind: 'bytes', bytes: bytesOfText(writeXml(coreProperties(title))) } }); return }
+  const next = element('dc:title', {}, [title])
+  parts.rewrite(path, (root) => {
+    const old = child(root, 'dc:title')
+    return old === undefined ? { ...root, attributes: { ...root.attributes, 'xmlns:dc': 'http://purl.org/dc/elements/1.1/' }, children: [next, ...root.children] } : withChildren(root, root.children.map((c): Node => (c === old ? next : c)))
+  })
+}
+function withoutSignature(parts: ReadonlyMap<string, Part>): ReadonlyMap<string, Part> {
+  if (![...parts.keys()].some((p) => p.startsWith('_xmlsignatures/'))) return parts
+  return new Map([...parts].filter(([path]) => !path.startsWith('_xmlsignatures/')).map(([path, part]) => [path, path === '' ? { ...part, relations: part.relations.filter((r) => !r.target.startsWith('_xmlsignatures/')) } : part]))
+}
+function packed(parts: ReadonlyMap<string, Part>, main: string): Uint8Array {
+  const used = new Set([...parts.keys()].map(extensionOf)), defaults = [...extensions].filter(([ending]) => ending === 'rels' || ending === 'xml' || used.has(ending))
+  const overrides = [...parts].sort(([a], [b]) => (a < b ? -1 : 1)).filter(([path, part]) => path !== '' && extensions.get(extensionOf(path)) !== part.type && part.type !== '')
+  const types = element('Types', { xmlns: 'http://schemas.openxmlformats.org/package/2006/content-types' }, [
+    ...defaults.map(([ending, type]) => element('Default', { Extension: ending, ContentType: type })), ...overrides.map(([path, part]) => element('Override', { PartName: `/${path}`, ContentType: part.type })),
+  ])
+  const pack = new OfficePackage(new Map([['[Content_Types].xml', bytesOfText(writeXml(types))]])), order = ['', main, ...[...parts.keys()].filter((p) => p !== '' && p !== main).sort()]
+  for (const path of order) {
+    const part = parts.get(path)
+    if (part === undefined) continue
+    if (path !== '') pack.setBytes(path, part.content.kind === 'bytes' ? part.content.bytes : bytesOfText(writeXml(part.content.tree)))
+    pack.setRelations(path, [...part.relations].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)))
+  }
+  return pack.save()
+}

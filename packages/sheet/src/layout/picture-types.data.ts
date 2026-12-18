@@ -1,0 +1,1 @@
+export const pictureTypes: ReadonlyMap<string, string> = new Map([['png', 'image/png'], ['jpg', 'image/jpeg'], ['jpeg', 'image/jpeg'], ['gif', 'image/gif'], ['bmp', 'image/bmp'], ['svg', 'image/svg+xml'], ['webp', 'image/webp'], ['tif', 'image/tiff'], ['tiff', 'image/tiff'], ['emf', 'image/x-emf'], ['wmf', 'image/x-wmf']])

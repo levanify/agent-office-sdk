@@ -1,0 +1,75 @@
+import { child, type Element } from '@office/ooxml'
+import type { Frame, Instruction, Stroke } from '../model/drawing.ts'
+import type { TickMark } from './chart-spec.ts'
+import { reach, type ChartWords } from './chart-words.ts'
+import { strokeOf, type LookPainter } from './paint-looks.ts'
+import { at, manual, tickLength, type DrawnAxis, type PlotSpace } from './plot-space.ts'
+import { themeShade } from './theme-colours.ts'
+
+const paths = (path: string, stroke: Stroke | undefined): readonly Instruction[] => (path === '' || stroke === undefined ? [] : [{ kind: 'path', path, stroke }])
+export function drawGrid(axis: DrawnAxis, { frame }: PlotSpace, looks: LookPainter): readonly Instruction[] {
+  const usual = { line: { ...themeShade('tx1', looks.theme), opacity: 0.5 } }, across = (list: readonly number[]): string => list.filter((t) => t >= -1e-9 && t <= 1 + 1e-9).map((t) => (axis.horizontal ? `M${frame.x + t * frame.width} ${frame.y}V${frame.y + frame.height}` : `M${frame.x} ${frame.y + frame.height - t * frame.height}H${frame.x + frame.width}`)).join('')
+  const { grid, minorGrid } = axis.axis
+  return [...(minorGrid === undefined ? [] : paths(across(axis.minor), strokeOf(minorGrid.look, looks.theme, usual))), ...(grid === undefined ? [] : paths(across(axis.ticks), strokeOf(grid.look, looks.theme, usual)))]
+}
+function marks(axis: DrawnAxis, frame: Frame, list: readonly number[], kind: TickMark, long: number): string {
+  const inward = kind === 'in' || kind === 'cross' ? long : 0, outward = kind === 'out' || kind === 'cross' ? long : 0, sign = axis.end === 'low' ? 1 : -1
+  if (kind === 'none') return ''
+  return list.filter((t) => t >= -1e-9 && t <= 1 + 1e-9).map((t) => {
+    if (axis.horizontal) { const x = frame.x + t * frame.width, y = frame.y + frame.height - axis.stands * frame.height; return `M${x} ${y - sign * inward}V${y + sign * outward}` }
+    const y = frame.y + frame.height - t * frame.height, x = frame.x + axis.stands * frame.width
+    return `M${x + sign * inward} ${y}H${x - sign * outward}`
+  }).join('')
+}
+export function drawAxis(axis: DrawnAxis, { frame }: PlotSpace, whole: Frame, words: ChartWords, looks: LookPainter): readonly Instruction[] {
+  const out: Instruction[] = [], { band, horizontal } = axis, own = axis.axis, stroke = strokeOf(own.look, looks.theme, { line: { ...themeShade('tx1', looks.theme), opacity: 0.5 } }), away = axis.end === 'low' ? 1 : -1
+  if (!own.hidden) {
+    const line = horizontal ? `M${frame.x} ${frame.y + frame.height - axis.stands * frame.height}H${frame.x + frame.width}` : `M${frame.x + axis.stands * frame.width} ${frame.y}V${frame.y + frame.height}`
+    out.push(...paths(`${line}${marks(axis, frame, axis.minor, own.minorMarks, tickLength / 2)}${marks(axis, frame, axis.ticks, own.marks, tickLength)}`, stroke))
+  }
+  const start = 4 + (own.marks === 'out' || own.marks === 'cross' ? tickLength : 0), outer = band.rowHeight === 0 ? 0 : band.rowHeight + 4, middle = band.depth - outer
+  const base = horizontal ? frame.y + frame.height - axis.labelsAt * frame.height : frame.x + axis.labelsAt * frame.width
+  for (const { at: t, written } of band.labels) {
+    if (t < -1e-9 || t > 1 + 1e-9) continue
+    if (horizontal) {
+      const x = frame.x + t * frame.width, y = base + away * start, side = axis.end === 'low' ? 'start' : 'end'
+      out.push(...(band.turn === 0 ? words.put(written, x, y, 'middle', side) : words.put(written, x, y + away * (Math.abs(band.turn) === 90 ? 0 : 3), (band.turn < 0) === (axis.end === 'low') ? 'end' : 'start', 'middle', band.turn)))
+    } else {
+      const y = frame.y + frame.height - t * frame.height, x = base - away * start
+      out.push(...words.put(written, band.turn === 0 ? x : x - away * reach(written, band.turn).width / 2, y, band.turn === 0 ? (axis.end === 'low' ? 'end' : 'start') : 'middle', 'middle', band.turn))
+    }
+  }
+  for (const { from, to, written } of band.outer) {
+    const a = Math.min(from, to), b = Math.max(from, to)
+    if (horizontal) {
+      const y = base + away * (start + middle + 2), low = base + away * (start + band.depth)
+      out.push(...words.put(written, frame.x + (a + b) / 2 * frame.width, y, 'middle', axis.end === 'low' ? 'start' : 'end'), ...paths(`M${frame.x + a * frame.width} ${base}V${low}M${frame.x + b * frame.width} ${base}V${low}`, stroke))
+    } else {
+      const x = base - away * (start + middle + 2 + written.height / 2), far = base - away * (start + band.depth)
+      out.push(...words.put(written, x, frame.y + frame.height - (a + b) / 2 * frame.height, 'middle', 'middle', -90), ...paths(`M${base} ${frame.y + frame.height - a * frame.height}H${far}M${base} ${frame.y + frame.height - b * frame.height}H${far}`, stroke))
+    }
+  }
+  return [...out, ...drawTitle(axis, frame, whole, words, base, start)]
+}
+function drawTitle(axis: DrawnAxis, frame: Frame, whole: Frame, words: ChartWords, base: number, start: number): readonly Instruction[] {
+  const { title, unit, band, horizontal } = axis, away = axis.end === 'low' ? 1 : -1, edge = horizontal ? (axis.end === 'low' ? Math.max(base + start + band.depth, frame.y + frame.height + 4) : Math.min(base - start - band.depth, frame.y - 4)) : axis.end === 'low' ? Math.min(base - start - band.depth, frame.x - 4) : Math.max(base + start + band.depth, frame.x + frame.width + 4), out: Instruction[] = []
+  let far = 0
+  if (unit !== undefined) {
+    out.push(...(horizontal ? words.put(unit, frame.x + frame.width, edge + away, 'end', axis.end === 'low' ? 'start' : 'end') : words.put(unit, edge - away * (unit.height / 2 + 1), frame.y + unit.width / 2, 'middle', 'middle', -90)))
+    far = unit.height + 2
+  }
+  if (title === undefined) return out
+  const size = reach(title.written, title.turn), x = manual(title.layout, 'c:x'), y = manual(title.layout, 'c:y')
+  if (x !== undefined && y !== undefined) return [...out, ...words.put(title.written, whole.x + x * whole.width + size.width / 2, whole.y + y * whole.height + size.height / 2, 'middle', 'middle', title.turn)]
+  return [...out, ...(horizontal ? words.put(title.written, frame.x + frame.width / 2, edge + away * (far + 4 + size.height / 2), 'middle', 'middle', title.turn) : words.put(title.written, edge - away * (far + 4 + size.width / 2), frame.y + frame.height / 2, 'middle', 'middle', title.turn))]
+}
+export function drawTrends(kept: readonly Element[], spots: readonly { readonly x: number; readonly y: number }[], looks: LookPainter, plot: PlotSpace): readonly Instruction[] {
+  if (kept.some((e) => e.name === 'c:errBars')) looks.note('Error bars are left out')
+  return kept.filter((e) => e.name === 'c:trendline').flatMap((e): readonly Instruction[] => {
+    const n = spots.length, mx = spots.reduce((s, p) => s + p.x, 0) / n, my = spots.reduce((s, p) => s + p.y, 0) / n, sxx = spots.reduce((s, p) => s + (p.x - mx) * (p.x - mx), 0), sxy = spots.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0)
+    if (child(e, 'c:trendlineType')?.attributes['val'] !== 'linear') { looks.note('A trend line that is not straight is left out'); return [] }
+    if (n < 2 || sxx === 0) return []
+    const y = (x: number): number => my + sxy / sxx * (x - mx), xs = spots.map((p) => p.x), from = Math.min(...xs), to = Math.max(...xs), a = at(plot, from, y(from)), b = at(plot, to, y(to))
+    return paths(`M${a.x} ${a.y}L${b.x} ${b.y}`, strokeOf(child(e, 'c:spPr'), looks.theme, { line: themeShade('tx1', looks.theme), width: 1.5 }))
+  })
+}

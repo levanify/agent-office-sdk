@@ -1,0 +1,47 @@
+import type { Box } from '../model/address.ts'
+import { areaIn, boxIn, contains, meet, shifted } from '../model/boxes.ts'
+import type { Area, StoredFormula } from '../model/cell.ts'
+import type { SheetId } from '../model/ids.ts'
+import { RuleId } from '../model/ids.ts'
+import { loadFormula, moveFormula, storeFormula } from '../calculator/formula-text.ts'
+import { each, formatRuleWith, inputRuleWith } from './follow-parts.ts'
+import type { Recording } from './recording.ts'
+import { rulesWithout } from './rules-without.ts'
+
+export interface Arriving { readonly from: SheetId; readonly to: SheetId; readonly source: Box; readonly rows: number; readonly columns: number; readonly seed?: string }
+export function clearParts(to: Recording, id: SheetId, target: Box, what: { readonly rules: boolean; readonly notes: boolean }): void {
+  const sheet = to.sheet(id), { parts } = sheet
+  const out = (area: Area): boolean => { const box = boxIn(sheet, area); return box !== undefined && contains(target, box) }
+  to.part(id, 'merges', each(parts.merges, (area) => (out(area) ? undefined : area)))
+  if (what.rules) to.part(id, 'formatRules', rulesWithout(to, id, parts.formatRules, target, formatRuleWith))
+  if (!what.notes) return
+  to.part(id, 'inputRules', rulesWithout(to, id, parts.inputRules, target, inputRuleWith))
+  to.part(id, 'links', each(parts.links, (link) => (out(link.area) ? undefined : link)))
+  to.part(id, 'notes', each(parts.notes, (note) => (out({ fromRow: note.row, toRow: note.row, fromColumn: note.column, toColumn: note.column }) ? undefined : note)))
+}
+export function partsArrive(to: Recording, { from, to: onto, source, rows, columns, seed = 'm' }: Arriving, what: { readonly rules: boolean; readonly notes: boolean } = { rules: true, notes: true }): void {
+  const here = to.sheet(from), there = to.sheet(onto), { parts } = here, target = shifted(source, rows, columns)
+  let made = 0
+  const landed = (area: Area): Area | undefined => { const box = boxIn(here, area), part = box === undefined ? undefined : meet(box, source); return part === undefined ? undefined : areaIn(there, shifted(part, rows, columns)) }
+  const wholly = (area: Area): Area | undefined => { const box = boxIn(here, area); return box !== undefined && contains(source, box) ? landed(area) : undefined }
+  const arriving = <T extends { readonly id: RuleId; readonly areas: readonly Area[] }>(list: readonly T[], based: (rule: T, kept: (f: StoredFormula | undefined) => StoredFormula | undefined) => T): readonly T[] => list.flatMap((rule) => {
+    const areas = rule.areas.flatMap((a) => landed(a) ?? []), [was] = rule.areas, old = was === undefined ? undefined : boxIn(here, was), [next] = areas, now = next === undefined ? undefined : boxIn(there, next)
+    if (old === undefined || now === undefined) return []
+    const by = { rows: now.fromRow - old.fromRow, columns: now.fromColumn - old.fromColumn }, shift = (f: StoredFormula | undefined): StoredFormula | undefined => (f === undefined ? undefined : storeFormula(moveFormula(loadFormula(f), by, { book: to.book, from: here, to: there })))
+    return [{ ...based(rule, shift), id: newRule(to, seed, () => made++), areas }]
+  })
+  const merges = parts.merges.flatMap((a) => wholly(a) ?? []), formatRules = what.rules ? arriving(parts.formatRules, formatRuleWith) : [], inputRules = what.notes ? arriving(parts.inputRules, inputRuleWith) : []
+  const links = parts.links.flatMap((link) => { const area = what.notes ? wholly(link.area) : undefined; return area === undefined ? [] : [{ ...link, area }] })
+  const notes = parts.notes.flatMap((note) => { const at = what.notes ? wholly({ fromRow: note.row, toRow: note.row, fromColumn: note.column, toColumn: note.column }) : undefined; return at === undefined ? [] : [{ ...note, row: at.fromRow, column: at.fromColumn }] })
+  clearParts(to, onto, target, what)
+  const now = to.sheet(onto).parts
+  if (merges.length > 0) to.part(onto, 'merges', [...now.merges, ...merges])
+  if (formatRules.length > 0) to.part(onto, 'formatRules', [...now.formatRules, ...formatRules])
+  if (inputRules.length > 0) to.part(onto, 'inputRules', [...now.inputRules, ...inputRules])
+  if (links.length > 0) to.part(onto, 'links', [...now.links, ...links])
+  if (notes.length > 0) to.part(onto, 'notes', [...now.notes, ...notes])
+}
+export function newRule(to: Recording, seed: string, next: () => number): RuleId {
+  const used = new Set(to.book.sheets.flatMap((s) => [...s.parts.formatRules, ...s.parts.inputRules]).map((r) => r.id))
+  for (;;) { const id = RuleId.parse(`e_${seed}${next().toString(36)}`); if (!used.has(id)) return id }
+}

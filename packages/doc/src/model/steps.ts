@@ -1,0 +1,38 @@
+import { z } from 'zod'
+import { Amount, KeptXml, UserText, lastingText, listOf, record, type LastingTextSchema } from '@office/core'
+import { Link, LinkId, Source, SourceId } from '@office/draw'
+import { elementsOf, mapElements, readXml, writeXml, type Element } from '@office/ooxml'
+import { fieldSeats, withResults } from './field-results.ts'
+import { BlockId, markOf, PartPath, SlotKey, TextMark } from './ids.ts'
+
+export const KeptBytes: LastingTextSchema<'KeptBytes'> = lastingText('KeptBytes', 70_000_000)
+export type KeptBytes = z.infer<typeof KeptBytes>
+const Relates = record({ id: SlotKey, type: UserText, target: UserText, external: z.boolean() })
+export const Step = z.discriminatedUnion('kind', [
+  record({ kind: z.literal('instead'), of: BlockId, was: TextMark, xml: KeptXml }),
+  record({ kind: z.literal('take'), ids: listOf(BlockId) }),
+  record({ kind: z.literal('put'), inside: BlockId, after: BlockId.nullable(), xml: KeptXml }),
+  record({ kind: z.literal('part'), path: PartPath, part: record({ type: UserText, relations: listOf(Relates), xml: KeptXml.optional(), base64: KeptBytes.optional() }).nullable() }),
+  record({ kind: z.literal('relation'), path: PartPath, id: SlotKey, to: Relates.nullable() }),
+  record({ kind: z.literal('slot'), path: PartPath, key: SlotKey, xml: KeptXml.nullable() }),
+  record({ kind: z.literal('link'), id: LinkId, link: Link.nullable() }),
+  record({ kind: z.literal('source'), id: SourceId, source: Source.nullable() }),
+  record({ kind: z.literal('title'), title: UserText }),
+])
+export type Step = z.infer<typeof Step>
+export const Steps = record({ steps: listOf(Step), count: Amount.optional(), shown: z.literal('to all').optional() })
+export type Steps = z.infer<typeof Steps>
+
+export const keptXml = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
+export function markOfTree(e: Element): TextMark {
+  const text = writeXml(e, false)
+  return markOf(text.includes('<w:fld') ? writeXml(mapElements(e, withoutOwnResults), false) : text)
+}
+const withoutOwnResults = (p: Element): Element => (p.name === 'w:p' ? withResults(p, new Map(fieldSeats(p).filter((f) => /^\s*(SEQ|REF|NOTEREF)\s/i.test(f.code)).map((f) => [f.start, '']))) : p)
+export const readKept = (xml: KeptXml): Element => readXml(xml)
+export const keptBlocks = (blocks: readonly Element[]): KeptXml => keptXml({ name: 'blocks', attributes: {}, children: blocks })
+export const readBlocks = (xml: KeptXml): readonly Element[] => elementsOf(readXml(xml))
+export function keyOf(e: Element): SlotKey {
+  const id = e.attributes['w:styleId'] ?? e.attributes['w:abstractNumId'] ?? e.attributes['w:numId'] ?? e.attributes['w:numPicBulletId']
+  return SlotKey.parse(id === undefined ? e.name : `${e.name}/${id}`)
+}

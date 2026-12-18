@@ -8,16 +8,17 @@ export const Artifact = z.object({
 export type Artifact = z.infer<typeof Artifact>
 
 export const artifact = defineTable('artifact', {
-  hold: { run: sql`select from artifact where id = ${given('id')} for update` },
+  hold: { run: sql`select from artifact where id = ${given('id')} for no key update` },
   keepStill: { run: sql`select from artifact where id = ${given('id')} for share` },
   one: { gives: Artifact, run: sql`select id, workspace_id, type, folder_id, title, revision, restricted, moved_in, gone, made_by, first_from, searched_to, server, server_number, coalesce(server_until > now(), false) as server_live, settled_on::text as settled_on, role_on(id) as role from artifact where id = ${given('id')}` },
   revisions: { gives: z.object({ id: z.string(), revision: count, gone: z.boolean() }), run: sql`select id, revision, gone from artifact where id = any (${given('ids')}) order by id for share` },
   saved: { run: sql`update artifact set revision = ${given('revision')}, changed_at = now(), server = ${given('server')}, server_number = ${given('number')}, server_until = now() + interval '30 seconds', settled_on = coalesce(${given('settled')}::date, settled_on) where id = ${given('id')} and revision = ${given('before')}` },
   renew: { run: sql`update artifact set server = ${given('server')}, server_until = now() + interval '30 seconds', server_number = case when server = ${given('server')} then server_number else server_number + 1 end where id = ${given('id')} and (server is null or server = ${given('server')} or server_until < now())` },
   settled: { run: sql`update artifact set settled_on = ${given('on')}::date where id = ${given('id')}` },
-  original: { gives: z.object({ original: z.string().nullable() }), run: sql`select original from artifact where id = ${given('id')}` },
-  began: { run: sql`update artifact set settled_on = ${given('on')}::date, original = ${given('original')} where id = ${given('id')}` },
+  original: { gives: z.object({ original: z.string().nullable(), original_name: z.string().nullable() }), run: sql`select original, original_name from artifact where id = ${given('id')}` },
+  began: { run: sql`update artifact set settled_on = ${given('on')}::date, original = ${given('original')}, original_name = ${given('name')} where id = ${given('id')}` },
   searched: { run: sql`update artifact set searched_to = ${given('revision')} where id = ${given('id')} and searched_to <= ${given('revision')}` },
+  notSearched: { run: sql`update artifact set searched_to = -1 where id = ${given('id')}` },
   restrict: { run: sql`update artifact set restricted = ${given('on')} where id = ${given('id')}` },
   toWorkspace: { run: sql`update artifact set workspace_id = ${given('workspace')}, folder_id = null, moved_in = 0 where id = ${given('id')}` },
   madeIn: { gives: z.object({ id: z.string(), title: z.string(), revision: count, role: count.nullable() }), run: sql`select id, title, revision, role_on(id) as role from artifact where made_in = ${given('request')} and not gone` },

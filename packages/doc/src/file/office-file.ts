@@ -1,0 +1,29 @@
+import { refuse, type Refusal } from '@office/core'
+import { BrokenXml, NotAnOfficeFile } from '@office/ooxml'
+import type { DocReader } from '../model/doc.ts'
+import { readDocument } from './read-document.ts'
+import { saveSnapshot } from './snapshot.ts'
+import { writeDocument, type PageOf } from './write-document.ts'
+
+export interface Arrived { readonly snapshot: Uint8Array; readonly notes: readonly string[] }
+export interface NotCurrent { readonly place: string; readonly state: 'may_be_old' | 'out_of_date' | 'missing'; readonly lastKnown?: string | number | null }
+export interface Left { readonly bytes: Uint8Array; readonly type: string; readonly ending: string; readonly notCurrent: readonly NotCurrent[] }
+export const endings = ['docx', 'docm', 'dotx', 'dotm'] as const
+
+export function readOffice(bytes: Uint8Array, name: string): Arrived | Refusal {
+  try {
+    const { doc, notes } = readDocument(bytes, name.replace(/\.[^.]+$/, ''))
+    return { snapshot: saveSnapshot(doc), notes }
+  } catch (problem) {
+    if (problem instanceof NotAnOfficeFile) return refuse('invalid', problem.message)
+    if (problem instanceof BrokenXml) return refuse('invalid', `${name} is damaged, so we cannot read it. ${problem.message}`)
+    throw problem
+  }
+}
+const states: ReadonlyMap<string, NotCurrent['state']> = new Map([['changed', 'out_of_date'], ['gone', 'missing'], ['not_checked_yet', 'may_be_old']])
+const notCurrent = (doc: DocReader): readonly NotCurrent[] => doc.margin.links.flatMap((l) => { const state = states.get(l.state), place = doc.addressOf(l.at); return state === undefined || place === undefined ? [] : [{ place, state, lastKnown: l.value ?? l.shown }] })
+export function writeOffice(doc: DocReader, { copy, format, pageOf }: { readonly copy: 'full' | 'clean' | 'numbers'; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly pageOf?: PageOf }): Left | Refusal {
+  if (format === 'csv') return refuse('invalid', 'A document cannot be a csv file. Ask for office, pdf or png')
+  const { bytes, macros } = writeDocument(doc, { copy: copy === 'full' ? 'full' : 'clean', ...(pageOf === undefined ? {} : { pageOf }) })
+  return { bytes, ...(macros ? { type: 'application/vnd.ms-word.document.macroEnabled.12', ending: 'docm' } : { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ending: 'docx' }), notCurrent: notCurrent(doc) }
+}

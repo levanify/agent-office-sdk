@@ -1,0 +1,15 @@
+export const officeTableStyles = [
+  ['No Style, No Grid', 'none', undefined, '{2D5ABB26-0587-4C30-8999-92F81FD0307C}'], ['No Style, Table Grid', 'grid', undefined, '{5940675A-B579-460E-94D1-54222C63F5DA}'],
+  ['Light Style 1', 'light1', 'tx1', '{9D7B26C5-4107-4FEC-AEDC-1716B250A1EF}'], ['Light Style 1 - Accent 1', 'light1', 'accent1', '{3B4B98B0-60AC-42C2-AFA5-B58CD77FA1E5}'],
+  ['Light Style 1 - Accent 2', 'light1', 'accent2', '{0E3FDE45-AF77-4B5C-9715-49D594BDF05E}'], ['Light Style 1 - Accent 3', 'light1', 'accent3', '{C083E6E3-FA7D-4D7B-A595-EF9225AFEA82}'],
+  ['Light Style 1 - Accent 4', 'light1', 'accent4', '{D27102A9-8310-4765-A935-A1911B00CA55}'], ['Light Style 1 - Accent 5', 'light1', 'accent5', '{5FD0F851-EC5A-4D38-B0AD-8093EC10F338}'],
+  ['Light Style 1 - Accent 6', 'light1', 'accent6', '{68D230F3-CF80-4859-8CE7-A43EE81993B5}'],
+  ['Light Style 2', 'light2', 'tx1', '{7E9639D4-E3E2-4D34-9284-5A2195B3D0D7}'], ['Light Style 2 - Accent 1', 'light2', 'accent1', '{69012ECD-51FC-41F1-AA8D-1B2483CD663E}'],
+  ['Light Style 2 - Accent 2', 'light2', 'accent2', '{72833802-FEF1-4C79-8D5D-14CF1EAF98D9}'], ['Light Style 2 - Accent 3', 'light2', 'accent3', '{F2DE63D5-997A-4646-A377-4702673A728D}'],
+  ['Light Style 2 - Accent 4', 'light2', 'accent4', '{17292A2E-F333-43FB-9621-5CBBE7FDCDCB}'], ['Light Style 2 - Accent 5', 'light2', 'accent5', '{5A111915-BE36-4E01-A7E5-04B1672EAD32}'],
+  ['Light Style 2 - Accent 6', 'light2', 'accent6', '{912C8C85-51F0-491E-9774-3900AFEF0FD7}'],
+  ['Medium Style 2', 'medium2', 'dk1', '{073A0DAA-6AF3-43AB-8588-CEC1D06C72B9}'], ['Medium Style 2 - Accent 1', 'medium2', 'accent1', '{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}'],
+  ['Medium Style 2 - Accent 2', 'medium2', 'accent2', '{21E4AEA4-8DFA-4A89-87EB-49C32662AFE0}'], ['Medium Style 2 - Accent 3', 'medium2', 'accent3', '{F5AB1C69-6EDB-4FF4-983F-18BD219EF322}'],
+  ['Medium Style 2 - Accent 4', 'medium2', 'accent4', '{00A15C55-8517-42AA-B614-E9B94910E393}'], ['Medium Style 2 - Accent 5', 'medium2', 'accent5', '{7DF18680-E054-41AD-8BC1-D1AEF772440D}'],
+  ['Medium Style 2 - Accent 6', 'medium2', 'accent6', '{93296810-A885-4BE3-A3E7-6D5BEEA58F35}'],
+] as const

@@ -1,0 +1,27 @@
+import { defineEdit, placeFrom, record, refuse } from '@office/core'
+import { z } from 'zod'
+import { missing } from '../../changing/refusing.ts'
+import { tableById, tableNamed } from '../../changing/table-shape.ts'
+import { tableGone } from '../../changing/table-words.ts'
+import { SheetId, TableId } from '../../model/ids.ts'
+import type { Workbook } from '../../model/open-workbook.ts'
+import { placeOfArea } from '../../model/place.ts'
+import type { WorkbookReader } from '../../model/workbook.ts'
+import { undoable } from '../undo/put-back.ts'
+
+export const removeTable = defineEdit<WorkbookReader, Workbook>()({
+  name: 'removeTable', version: 1, role: 'editor', says: 'Make ordinary cells of a table. The cells stay, and formulas that use its name get addresses',
+  input: z.strictObject({ table: z.string().min(1).max(300).describe('The name of the table') }),
+  stored: record({ sheet: SheetId, table: TableId }),
+  refuses: ['deleted', 'not_allowed'],
+  resolve: (book, { table }) => { const found = tableNamed(book, table); return found === undefined ? refuse('deleted', `There is no table ${table}. The outline shows the tables`) : { sheet: found.sheet.id, table: found.table.id } },
+  check: (book, { sheet, table }) => { const found = tableById(book, sheet, table); return found === undefined ? missing('That table') : found.sheet.parts.protection === null ? undefined : refuse('not_allowed', `The sheet ${found.sheet.name} is protected`) },
+  touches: (book, { sheet, table }) => { const found = tableById(book, sheet, table); return [{ writes: placeFrom(`${sheet}/tables/${table}`), what: 'existence' }, ...(found === undefined ? [] : [{ writes: placeOfArea(sheet, found.table.area), what: 'format' } as const])] },
+  apply: (book, { sheet, table }) => undoable(book, (to) => {
+    const found = tableById(book, sheet, table)
+    if (found === undefined) return
+    tableGone(to, sheet, found.table)
+    to.part(sheet, 'tables', to.sheet(sheet).parts.tables.filter((t) => t.id !== table))
+  }),
+  example: { table: 'Deals' },
+})

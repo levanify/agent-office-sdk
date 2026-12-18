@@ -1,0 +1,38 @@
+import { Amount, KeptXml, UserText, record, type Context, type Refusal } from '@office/core'
+import type { z } from 'zod'
+import type { HasMargin, WritesMargin } from '../model/margin.ts'
+import type { ChartFiles } from './chart-files.ts'
+import type { Value } from './chart-spec.ts'
+import type { House } from './defaults.ts'
+
+export const ChartSeat = record({ at: UserText, within: UserText, name: UserText, x: Amount, y: Amount, width: Amount, height: Amount, kept: KeptXml.optional() })
+export type ChartSeat = z.infer<typeof ChartSeat>
+export interface WantedSeat { readonly on: string; readonly name?: string | undefined; readonly x?: number | undefined; readonly y?: number | undefined; readonly width?: number | undefined; readonly height?: number | undefined }
+
+export interface CellBlock {
+  readonly values: readonly (readonly Value[])[]
+  readonly formats: readonly (readonly (string | undefined)[])[]
+  readonly rowKeys: readonly number[] | undefined
+  readonly columnKeys: readonly number[] | undefined
+  readonly old: number
+  readonly missing: number
+  readonly from: (top: number, left: number, bottom: number, right: number) => string | undefined
+}
+export interface ChartReader {
+  readonly find: (address: string) => UserText | Refusal<'invalid'>
+  readonly files: (at: string) => ChartFiles | undefined
+  readonly held: (at: string) => ChartFiles | undefined
+  readonly house: (at: string) => House
+  readonly fresh: (files: ChartFiles) => ChartFiles
+  readonly cells: (address: string, context: Context) => CellBlock | Refusal<'invalid'> | undefined
+  readonly seat: (wanted: WantedSeat, context: Context) => ChartSeat | Refusal<'invalid'>
+  readonly seatOf: (at: string) => ChartSeat | undefined
+  readonly isRoom: (seat: ChartSeat) => boolean
+}
+export interface ChartWriter extends ChartReader {
+  readonly put: (at: string, files: ChartFiles) => void
+  readonly add: (seat: ChartSeat, files: ChartFiles) => KeptXml | undefined
+  readonly take: (at: string, was: KeptXml | undefined) => void
+}
+export interface HasCharts extends HasMargin { readonly charts: ChartReader; readonly kind: 'deck' | 'sheet' | 'doc' }
+export interface WritesCharts extends WritesMargin { readonly charts: ChartWriter; readonly kind: 'deck' | 'sheet' | 'doc' }

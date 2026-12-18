@@ -1,0 +1,241 @@
+import { UserText, type Place } from '@office/core'
+import { Margin, type HasMargin, type Link, type LinkId, type Media, type Source, type SourceId, type WritesMargin } from '@office/draw'
+import { canonicalXml, elementsOf, everyElement, readXml, textOfBytes, type Element, type Relation } from '@office/ooxml'
+import { addressOf, anchorFor } from './address.ts'
+import { base64 } from './base64.ts'
+import { blocksOf, paragraphsIn, sectionsOf, type Block, type Section } from './flow.ts'
+import { Formatting } from './formatting.ts'
+import { PartPath, SlotKey, type BlockId } from './ids.ts'
+import { readInline, type Inline } from './inline.ts'
+import { ListCounter, type ListLabel } from './numbering.ts'
+import { referenceNumbers, settledNumbers, type Numbers, type SettledBlocks, type SettledNumbers } from './reference-numbers.ts'
+import { relationTypes, treeIn, type Part } from './parts.ts'
+import { placeOfBlock } from './places.ts'
+import { KeptBytes, keptBlocks, keptXml, keyOf, markOfTree, readKept, type Step } from './steps.ts'
+import { Story, type StoryReader } from './story.ts'
+import { add, idOf, sameTree } from './tree.ts'
+
+export interface DocReader extends HasMargin {
+  readonly kind: 'document'
+  readonly title: string
+  readonly savedTitle: string
+  readonly main: PartPath
+  readonly version: number
+  readonly blocks: readonly Block[]
+  readonly sections: readonly Section[]
+  readonly formatting: Formatting
+  readonly paths: readonly string[]
+  readonly body: StoryReader
+  readonly stories: readonly StoryReader[]
+  readonly story: (path: string) => StoryReader | undefined
+  readonly storyOf: (id: BlockId) => StoryReader | undefined
+  readonly find: (id: BlockId) => Element | undefined
+  readonly placeOf: (id: BlockId) => Place
+  readonly blockAt: (id: BlockId) => number | undefined
+  readonly inline: (paragraph: Element) => Inline
+  readonly holds: (paragraph: Element) => Holds
+  readonly label: (id: BlockId) => ListLabel | undefined
+  readonly part: (path: string) => Part | undefined
+  readonly tree: (path: string) => Element | undefined
+  readonly related: (kind: keyof typeof relationTypes) => string | undefined
+  readonly relation: (path: string, id: string | undefined) => Relation | undefined
+  readonly original: (path: string) => Uint8Array | undefined
+  readonly media: (path: string) => Media | undefined
+  readonly chart: (path: string) => Element | undefined
+}
+export interface Holds { readonly fields: boolean; readonly bookmarks: boolean }
+export interface DocStart {
+  readonly title: string
+  readonly savedTitle: string
+  readonly main: PartPath
+  readonly parts: ReadonlyMap<string, Part>
+  readonly originals: ReadonlyMap<string, Uint8Array>
+  readonly margin: Margin
+}
+
+const storyNames: ReadonlySet<string> = new Set(['w:document', 'w:hdr', 'w:ftr', 'w:footnotes', 'w:endnotes'])
+const nothing: Readonly<Holds> = { fields: false, bookmarks: false }
+const lasting = <T,>(version: number, value: T) => ({ version, value })
+
+export class Doc implements DocReader, WritesMargin {
+  readonly kind = 'document'
+  readonly margin: Margin
+  readonly main: PartPath
+  readonly savedTitle: string
+  #title: string
+  #version = 0
+  readonly #parts: Map<string, Part>
+  readonly #originals: ReadonlyMap<string, Uint8Array>
+  readonly #stories = new Map<string, Story>()
+  readonly #inline = new WeakMap<Element, Inline>()
+  readonly #holds = new WeakMap<Element, Holds>()
+  readonly #charts = new WeakMap<Part, Element>()
+  #recording: Step[] | undefined
+  #numbers: Numbers | undefined
+  #formatting: { readonly from: readonly (Element | undefined)[]; readonly value: Formatting } | undefined
+  #blocks: { readonly version: number; readonly value: readonly Block[] } | undefined
+  #sections: { readonly version: number; readonly value: readonly Section[] } | undefined
+  #labels: { readonly version: number; readonly value: ReadonlyMap<BlockId, ListLabel> } | undefined
+  #order: { readonly version: number; readonly value: ReadonlyMap<BlockId, number> } | undefined
+  constructor(start: DocStart) {
+    this.#title = start.title
+    this.savedTitle = start.savedTitle
+    this.main = start.main
+    this.margin = start.margin
+    this.#parts = new Map(start.parts)
+    this.#originals = start.originals
+    for (const [path, part] of start.parts) this.#tell(path, part)
+    if (!this.#stories.has(start.main)) throw new Error('This file has no document in it')
+  }
+  get title(): string { return this.#title }
+  get version(): number { return this.#version }
+  get paths(): readonly string[] { return [...this.#parts.keys()] }
+  get stories(): readonly Story[] { return [...this.#stories.values()] }
+  get body(): Story { return this.#must(this.#stories.get(this.main)) }
+  get formatting(): Formatting {
+    const from = [this.#relatedTree('styles'), this.#relatedTree('numbering'), this.#relatedTree('theme')]
+    if (this.#formatting === undefined || from.some((e, i) => e !== this.#formatting?.from[i])) this.#formatting = { from, value: new Formatting(from[0], from[1], from[2]) }
+    return this.#formatting.value
+  }
+  get blocks(): readonly Block[] {
+    if (this.#blocks?.version !== this.#version) this.#blocks = lasting(this.#version, blocksOf(this.body.blocks))
+    return this.#blocks.value
+  }
+  get sections(): readonly Section[] {
+    if (this.#sections?.version !== this.#version) this.#sections = lasting(this.#version, sectionsOf(this.body.container, this.blocks))
+    return this.#sections.value
+  }
+  readonly story = (path: string): Story | undefined => this.#stories.get(path)
+  readonly storyOf = (id: BlockId): Story | undefined => { for (const s of this.#stories.values()) if (s.has(id)) return s; return undefined }
+  readonly find = (id: BlockId): Element | undefined => this.storyOf(id)?.find(id)
+  readonly placeOf = (id: BlockId): Place => placeOfBlock(this, id)
+  readonly blockAt = (id: BlockId): number | undefined => {
+    if (this.#order?.version !== this.#version) this.#order = lasting(this.#version, new Map(this.blocks.map((b, i) => [b.id, i])))
+    return this.#order.value.get(id)
+  }
+  readonly inline = (paragraph: Element): Inline => {
+    const known = this.#inline.get(paragraph)
+    if (known !== undefined) return known
+    const made = readInline(paragraph)
+    this.#inline.set(paragraph, made)
+    return made
+  }
+  readonly holds = (paragraph: Element): Holds => {
+    const known = this.#holds.get(paragraph)
+    if (known !== undefined) return known
+    let { fields, bookmarks } = nothing
+    for (const e of everyElement(paragraph)) if (e.name === 'w:fldChar' || e.name === 'w:fldSimple') fields = true; else if (e.name === 'w:bookmarkStart') bookmarks = true
+    const made = fields || bookmarks ? { fields, bookmarks } : nothing
+    this.#holds.set(paragraph, made)
+    return made
+  }
+  readonly label = (id: BlockId): ListLabel | undefined => {
+    if (this.#labels?.version !== this.#version) this.#labels = lasting(this.#version, this.#count())
+    return this.#labels.value.get(id)
+  }
+  readonly part = (path: string): Part | undefined => this.#parts.get(path)
+  readonly tree = (path: string): Element | undefined => this.#stories.get(path)?.tree ?? treeIn(this.#parts.get(path))
+  readonly related = (kind: keyof typeof relationTypes): string | undefined => this.#parts.get(this.main)?.relations.find((r) => !r.external && r.type === relationTypes[kind])?.target
+  readonly relation = (path: string, id: string | undefined): Relation | undefined => (id === undefined ? undefined : this.#parts.get(path)?.relations.find((r) => r.id === id))
+  readonly original = (path: string): Uint8Array | undefined => this.#originals.get(path)
+  readonly media = (path: string): Media | undefined => { const part = this.#parts.get(path); return part?.content.kind === 'bytes' ? { bytes: part.content.bytes, type: part.type } : undefined }
+  readonly chart = (path: string): Element | undefined => {
+    const part = this.#parts.get(path), known = part === undefined ? undefined : this.#charts.get(part)
+    if (part?.content.kind !== 'bytes' || known !== undefined || !part.type.endsWith('.chart+xml')) return known
+    const made = readXml(canonicalXml(textOfBytes(part.content.bytes)))
+    this.#charts.set(part, made)
+    return made
+  }
+  readonly anchorFor = (address: string): UserText | undefined => anchorFor(this, address)
+  readonly addressOf = (anchor: UserText): string | undefined => addressOf(this, anchor)
+
+  readonly rename = (title: string): void => { const before = this.#title; this.#title = title; this.#did({ kind: 'title', title: UserText.parse(before) }) }
+  readonly record = (change: () => void): readonly Step[] => {
+    const outer = this.#recording, mine: Step[] = []
+    this.#numbers ??= referenceNumbers(this)
+    this.#recording = mine
+    change()
+    this.#recording = outer
+    return mine
+  }
+  readonly settle = (): SettledNumbers | undefined => {
+    const settled = this.#numbers === undefined ? undefined : settledNumbers(this, this.#numbers, referenceNumbers(this))
+    if (settled === undefined) this.#numbers = undefined; else this.putSettled(settled.after)
+    return settled
+  }
+  readonly putSettled = ({ blocks }: SettledBlocks): void => {
+    for (const { block, xml } of blocks) {
+      const next = readKept(xml), now = this.find(block)
+      if (now !== undefined && markOfTree(now) === markOfTree(next)) this.storyOf(block)?.change(block, () => [next])
+    }
+    this.#numbers = undefined
+    this.#version++
+  }
+  readonly change = (id: BlockId, change: (e: Element) => Element): void => {
+    const story = this.#must(this.storyOf(id)), before = story.find(id)
+    let after: Element | undefined
+    story.change(id, (e) => [after = change(e)])
+    if (before === undefined || after === undefined || sameTree(before, after)) return
+    this.#did({ kind: 'instead', of: idOf(after) ?? id, was: markOfTree(after), xml: keptXml(before) })
+  }
+  readonly take = (ids: readonly BlockId[]): void => {
+    for (const id of ids) {
+      const story = this.#must(this.storyOf(id)), parent = story.pathTo(id).at(-2) ?? story.container, inside = idOf(parent) ?? story.id, all = elementsOf(parent), at = all.findIndex((e) => idOf(e) === id), before = all[at]
+      const after = all.slice(0, Math.max(0, at)).findLast((e) => idOf(e) !== undefined)
+      if (before === undefined) throw new Error('That block is not in this document')
+      story.change(id, () => [])
+      this.#did({ kind: 'put', inside, after: after === undefined ? null : idOf(after) ?? null, xml: keptBlocks([before]) })
+    }
+  }
+  readonly put = (inside: BlockId, after: BlockId | null, blocks: readonly Element[]): void => {
+    if (blocks.length === 0) return
+    const story = this.#must(this.storyOf(inside))
+    if (after !== null && after !== inside) story.change(after, (e) => [e, ...blocks])
+    else story.change(inside, (e) => { const first = e.children.findIndex((c) => typeof c !== 'string' && !/Pr$|^w:tblGrid$/.test(c.name) || (typeof c !== 'string' && c.name === 'w:sectPr')), at = first < 0 ? e.children.length : first; return [{ ...e, children: [...e.children.slice(0, at), ...blocks, ...e.children.slice(at)] }] })
+    this.#did({ kind: 'take', ids: blocks.flatMap((b) => { const id = idOf(b); return id === undefined ? [] : [id] }) })
+  }
+  readonly putPart = (path: string, next: Part | undefined): void => {
+    const before = this.#parts.get(path), tree = this.tree(path)
+    if (next === undefined) this.#parts.delete(path); else this.#parts.set(path, next)
+    this.#stories.delete(path)
+    if (next !== undefined) this.#tell(path, next)
+    this.#did({ kind: 'part', path: PartPath.parse(path), part: before === undefined ? null : {
+      type: UserText.parse(before.type), relations: before.relations.map(storedRelation), ...(before.content.kind === 'bytes' ? { base64: KeptBytes.parse(base64(before.content.bytes)) } : { xml: keptXml(tree ?? before.content.tree) }),
+    } })
+  }
+  readonly relate = (path: string, id: string, to: Omit<Relation, 'id'> | undefined): void => {
+    const part = this.#must(this.#parts.get(path)), before = part.relations.find((r) => r.id === id), next = to === undefined ? undefined : { id, type: to.type, target: to.target, external: to.external }
+    const relations = next === undefined ? part.relations.filter((r) => r !== before) : before === undefined ? [...part.relations, next] : part.relations.map((r) => (r === before ? next : r))
+    this.#parts.set(path, { ...part, relations })
+    this.#did({ kind: 'relation', path: PartPath.parse(path), id: SlotKey.parse(id), to: before === undefined ? null : storedRelation(before) })
+  }
+  readonly putSlot = (path: string, key: string, next: Element | undefined): void => {
+    const part = this.#must(this.#parts.get(path)), tree = this.#must(treeIn(part)), before = elementsOf(tree).find((e) => keyOf(e) === key)
+    const changed = next === undefined ? { ...tree, children: tree.children.filter((c) => c !== before) } : before === undefined ? add(tree, next) : { ...tree, children: tree.children.map((c) => (c === before ? next : c)) }
+    this.#parts.set(path, { ...part, content: { kind: 'tree', tree: changed } })
+    this.#did({ kind: 'slot', path: PartPath.parse(path), key: SlotKey.parse(key), xml: before === undefined ? null : keptXml(before) })
+  }
+  readonly putLink = (id: LinkId, next: Link | undefined): void => { this.#did({ kind: 'link', id, link: this.margin.putLink(id, next) ?? null }) }
+
+  readonly putSource = (id: SourceId, next: Source | undefined): void => { this.#did({ kind: 'source', id, source: this.margin.putSource(id, next) ?? null }) }
+
+  #did(step: Step): void { this.#version++; this.#recording?.unshift(step) }
+  #must<T>(found: T | undefined): T {
+    if (found === undefined) throw new Error('That is not in this document')
+    return found
+  }
+  #tell(path: string, part: Part): void { if (part.content.kind === 'tree' && storyNames.has(part.content.tree.name)) this.#stories.set(path, new Story(PartPath.parse(path), part.content.tree)) }
+  #relatedTree(kind: keyof typeof relationTypes): Element | undefined { const path = this.related(kind); return path === undefined ? undefined : treeIn(this.#parts.get(path)) }
+  #count(): ReadonlyMap<BlockId, ListLabel> {
+    const { formatting } = this, labels = new Map<BlockId, ListLabel>()
+    for (const story of this.#stories.values()) {
+      const counter = new ListCounter(formatting.numbering)
+      for (const p of paragraphsIn(story.path === this.main ? story.blocks : story.blocks.flatMap((b) => (b.name === 'w:footnote' || b.name === 'w:endnote' ? elementsOf(b) : [b])))) {
+        const place = formatting.paragraph(p).list, label = place === undefined ? undefined : counter.next(place), id = idOf(p)
+        if (label !== undefined && id !== undefined) labels.set(id, label)
+      }
+    }
+    return labels
+  }
+}
+const storedRelation = (r: Relation) => ({ id: SlotKey.parse(r.id), type: UserText.parse(r.type), target: UserText.parse(r.target), external: r.external })

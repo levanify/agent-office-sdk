@@ -1,0 +1,120 @@
+import { isRefusal, refuse, some, UserText, type Context, type NonEmpty, type Refusal } from '@office/core'
+import { child, elementsOf, type Element } from '@office/ooxml'
+import { z } from 'zod'
+import { describe, locate, type Spot } from './address.ts'
+import type { DocReader } from './doc.ts'
+import { paragraphsIn } from './flow.ts'
+import { BlockId } from './ids.ts'
+import { keptBlocks, keptXml, markOfTree, type Step } from './steps.ts'
+import { idOf, valueOf } from './tree.ts'
+
+export const At = z.string().min(1).max(2_000).describe('Such as "paragraph 12", "table 2 B3", "Results > Margin, paragraph 2", a heading, "footnote 1", or an ID that a reply gave')
+export const TextPart = z.union([
+  z.strictObject({ find: z.string().min(1).max(10_000), which: z.int().min(1).optional() }).describe('The words themselves, and which time they appear if it is more than once'),
+  z.strictObject({ from: z.int().min(0), to: z.int().min(0) }).describe('Letters counted from 0. A new paragraph counts as one'),
+])
+export type TextPart = z.infer<typeof TextPart>
+export const Where = z.union([z.literal('start'), z.literal('end'), z.strictObject({ after: At }), z.strictObject({ before: At })]).describe('"start", "end", { "after": "paragraph 3" } or { "before": "table 2" }')
+export type Where = z.infer<typeof Where>
+export type Invalid = Refusal<'invalid'>
+
+export interface FoundBlock { readonly id: BlockId; readonly element: Element; readonly spot: Spot }
+export function found(doc: DocReader, address: string): FoundBlock | Invalid {
+  const spot = locate(doc, address), element = spot === undefined ? undefined : doc.find(spot.block)
+  if (spot !== undefined && element !== undefined) return { id: spot.block, element, spot }
+  const last = doc.blocks.at(-1)
+  return refuse('invalid', `There is no "${address}", or there is more than one. This document has ${doc.blocks.findLast((b) => b.kind === 'paragraph')?.number ?? 0} paragraphs and ${doc.blocks.findLast((b) => b.kind === 'table')?.number ?? 0} tables${last === undefined ? '' : `, and ends with ${last.kind} ${last.number}`}`)
+}
+export function paragraphAt(doc: DocReader, address: string): FoundBlock | Invalid {
+  const at = found(doc, address)
+  if (isRefusal(at)) return at
+  if (at.element.name === 'w:p') return at
+  const inside = [...paragraphsIn(elementsOf(at.element))], only = inside.length === 1 ? inside[0] : undefined, id = only === undefined ? undefined : idOf(only)
+  if (only !== undefined && id !== undefined && at.element.name !== 'w:tbl') return { id, element: only, spot: { block: id } }
+  return refuse('invalid', at.element.name === 'w:tbl' ? `${address} is a table. Name a cell, such as "${address} B2"` : `${address} is not a paragraph. Name one inside it`)
+}
+export function blocksAt(doc: DocReader, addresses: readonly string[]): NonEmpty<FoundBlock> | Invalid {
+  const all = new Map<string, FoundBlock>()
+  for (const address of addresses) {
+    const at = found(doc, address)
+    if (isRefusal(at)) return at
+    if (at.element.name !== 'w:p' && at.element.name !== 'w:tbl') return refuse('invalid', `${address} is not a paragraph or a table`)
+    if (all.has(at.id)) return refuse('invalid', `${address} is named twice`)
+    all.set(at.id, at)
+  }
+  const inside = [...all.values()].find((b) => (doc.storyOf(b.id)?.pathTo(b.id) ?? []).some((e) => idOf(e) !== b.id && all.has(idOf(e) ?? '')))
+  return inside === undefined ? some([...all.values()]) ?? refuse('invalid', 'Name at least one block') : refuse('invalid', `${describe(doc, inside.id, inside.element)} is inside a table that is named as well`)
+}
+export interface TextPlace { readonly id: BlockId; readonly holder: Element; readonly paragraphs: NonEmpty<Element>; readonly text: string }
+export function textAt(doc: DocReader, address: string): TextPlace | Invalid {
+  const at = found(doc, address)
+  if (isRefusal(at)) return at
+  const { element } = at, paragraphs = some(element.name === 'w:p' ? [element] : element.name === 'w:tc' || element.name === 'w:footnote' || element.name === 'w:endnote' ? [...paragraphsIn(elementsOf(element))] : [])
+  if (paragraphs === undefined) return refuse('invalid', element.name === 'w:tbl' ? `${address} is a table. Name a cell, such as "${address} B2"` : `${address} holds no text of its own`)
+  if (element.name === 'w:tc' && elementsOf(element).some((c) => c.name === 'w:tbl')) return refuse('invalid', `${address} holds a table. Name a paragraph in it`)
+  return { id: at.id, holder: element, paragraphs, text: paragraphs.map((p) => doc.inline(p).text).join('\n') }
+}
+export interface Stretch { readonly from: number; readonly to: number }
+export function stretchOf(text: string, part: TextPart | undefined, words?: Stretch): Stretch | Invalid {
+  if (part === undefined) return words ?? { from: 0, to: text.length }
+  if ('from' in part) return part.to >= part.from && part.to <= text.length ? { from: part.from, to: part.to } : refuse('invalid', `That text has ${text.length} letters`)
+  const starts: number[] = []
+  for (let at = text.indexOf(part.find); at >= 0; at = text.indexOf(part.find, at + part.find.length)) starts.push(at)
+  if (starts.length === 0) return refuse('invalid', `"${part.find}" is not in that text`)
+  if (starts.length > 1 && part.which === undefined) return refuse('invalid', `"${part.find}" appears ${starts.length} times there. Say which one, from 1`)
+  const from = starts[(part.which ?? 1) - 1]
+  return from === undefined ? refuse('invalid', `"${part.find}" appears only ${starts.length} times there`) : { from, to: from + part.find.length }
+}
+
+const clean = (text: string): string => text.replace(/[^0-9A-Za-z]/g, '')
+export const fresh = (context: Pick<Context, 'ids'>): string => clean(context.ids.next())
+export const newBlockId = (context: Pick<Context, 'ids'>): BlockId => BlockId.parse(`k_${fresh(context)}`)
+export const instead = (doc: DocReader, next: Element): Step | undefined => {
+  const id = idOf(next), before = id === undefined ? undefined : doc.find(id)
+  return id === undefined || before === undefined ? undefined : { kind: 'instead', of: id, was: markOfTree(before), xml: keptXml(next) }
+}
+export const insteadOf = (doc: DocReader, all: readonly Element[]): readonly Step[] => all.flatMap((next) => instead(doc, next) ?? [])
+
+export interface Seat { readonly inside: BlockId; readonly after: BlockId | null }
+export function seatAt(doc: DocReader, where: Where): Seat | Invalid {
+  const { body } = doc, tops = body.blocks, last = tops.findLast((b) => b.name !== 'w:sectPr')
+  if (where === 'start') return { inside: body.id, after: null }
+  if (where === 'end') return { inside: body.id, after: last === undefined ? null : idOf(last) ?? null }
+  const at = found(doc, 'after' in where ? where.after : where.before)
+  if (isRefusal(at)) return at
+  return 'after' in where ? seatAfter(doc, at.id) : seatBefore(doc, at.id)
+}
+const isBlock = (e: Element): boolean => e.name === 'w:p' || e.name === 'w:tbl' || e.name === 'w:sdt' || e.name === 'w:customXml'
+function parentOf(doc: DocReader, id: BlockId): { readonly inside: BlockId; readonly children: readonly Element[]; readonly id: BlockId } | Invalid {
+  const story = doc.storyOf(id), path = story?.pathTo(id) ?? [], at = path.findLastIndex(isBlock), block = path[at], above = path[at - 1], own = block === undefined ? undefined : idOf(block)
+  if (story === undefined || block === undefined || own === undefined) return refuse('invalid', 'Nothing can be put beside that. Name a paragraph or a table')
+  const inside = above === undefined ? story.id : idOf(above)
+  return inside === undefined ? refuse('invalid', 'Nothing can be put beside that') : { inside, children: above === undefined ? story.blocks : elementsOf(above), id: own }
+}
+export function seatAfter(doc: DocReader, id: BlockId): Seat | Invalid {
+  const parent = parentOf(doc, id)
+  return isRefusal(parent) ? parent : { inside: parent.inside, after: parent.id }
+}
+export function seatBefore(doc: DocReader, id: BlockId): Seat | Invalid {
+  const parent = parentOf(doc, id)
+  if (isRefusal(parent)) return parent
+  const at = parent.children.findIndex((c) => idOf(c) === parent.id), before = parent.children.slice(0, at).findLast((c) => idOf(c) !== undefined)
+  return { inside: parent.inside, after: before === undefined ? null : idOf(before) ?? null }
+}
+export const putting = (seat: Seat, blocks: readonly Element[]): Step => ({ kind: 'put', inside: seat.inside, after: seat.after, xml: keptBlocks(blocks) })
+
+export const linkTag = (id: string): string => `office:${id}`
+export function linksIn(elements: readonly Element[]): readonly string[] {
+  const out: string[] = []
+  const walk = (e: Element): void => { if (e.name === 'w:tag') { const value = e.attributes['w:val'] ?? ''; if (value.startsWith('office:l_')) out.push(value.slice(7)) } for (const c of e.children) if (typeof c !== 'string') walk(c) }
+  elements.forEach(walk)
+  return out
+}
+export function lostLinks(doc: DocReader, before: readonly Element[], after: readonly Element[]): readonly Step[] {
+  const still = new Set(linksIn(after)), gone = new Set(linksIn(before).filter((id) => !still.has(id)))
+  return gone.size === 0 ? [] : doc.margin.links.filter((l) => gone.has(l.id)).map((l) => ({ kind: 'link', id: l.id, link: null }))
+}
+export const keepsLinks = (lost: readonly Step[], may: boolean | undefined): Invalid | undefined => (lost.length > 0 && may !== true ? refuse('invalid', 'This would remove a linked number. Send "linkMayGo": true if the link may go') : undefined)
+export const styleNameOf = (p: Element): string | undefined => valueOf(child(p, 'w:pPr'), 'w:pStyle')
+export const addressOfBlock = (doc: DocReader, e: Element): string => { const id = idOf(e); return id === undefined ? '' : describe(doc, id, e) }
+export const told = (text: string): UserText => UserText.parse(text)

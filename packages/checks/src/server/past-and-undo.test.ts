@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { agentOf, company, idIn, joins, makePlace, numberIn, openOffice, saying, type Company, type Place } from './test-office.ts'
-import type { Office } from '@office/server'
+import { z } from 'zod'
+import { agentOf, company, good, idIn, joins, listIn, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+import type { Office, Reply } from '@office/server'
 
 describe('history, undo and restore', () => {
   let place: Place, office: Office, acme: Company
@@ -23,11 +24,32 @@ describe('history, undo and restore', () => {
     await acme.boss.do('undo', { of: [idIn(again, 'change')] })
     expect(await read(id)).toEqual(['a'])
   })
-  it('T10 refuses an undo when somebody has built on the place since', async () => {
-    const ben = await joins(office, acme, 'bob', 'editor'), id = await acme.boss.note('Built on', ['a'], acme.shared), mine = await set(id, 'L1', 'A')
-    await ben.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'B' } }])
-    expect(await acme.boss.send('undo', { of: [idIn(mine, 'change')], changeId: acme.boss.changeId() })).toMatchObject({ refused: 'changed_since', message: saying('bob') })
-    expect(await read(id)).toEqual(['B'])
+  const Clashes = z.looseObject({ item: z.string(), place: z.string() }), typed = (value: string) => ({ state: 'typed', value })
+  const draftIn = (reply: Reply): string => new URL(idIn(reply, 'reviewUrl')).searchParams.get('draft') ?? ''
+  const clashesOf = async (who: Caller, id: string, draft: string) => listIn(await who.do('fetch', { id, what: 'draft', draft }), 'clashes', Clashes)
+  it('T10 gives a draft to decide on when somebody has built on the place since', async () => {
+    const bob = await joins(office, acme, 'bob', 'editor'), id = await acme.boss.note('Built on', ['a', 'b'], acme.shared), mine = await acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'A' } }, { edit: 'setLine', at: 'L2', to: { text: 'B' } }])
+    await bob.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'bob' } }])
+    const changeId = acme.boss.changeId(), ask = { of: [idIn(mine, 'change')], changeId }, undone = good(await acme.boss.send('undo', ask)), draft = draftIn(undone)
+    expect(undone).toMatchObject({ status: 'to_review' })
+    expect(draftIn(good(await acme.boss.send('undo', ask)))).toBe(draft)
+    expect(await read(id)).toEqual(['bob', 'B'])
+    const [clash, ...more] = await clashesOf(acme.boss, id, draft)
+    expect(more).toEqual([])
+    expect(clash).toMatchObject({ place: 'L1', before: typed('A'), main: typed('bob'), draft: typed('a'), changedBy: 'bob', choices: ['main', 'draft'] })
+    await bob.do('decide', { id: draft, item: clash?.item ?? '', choice: 'main' })
+    expect(await acme.boss.do('merge', { id, draft, baseRevision: 3 })).toMatchObject({ status: 'merged' })
+    expect(await read(id)).toEqual(['bob', 'b'])
+  })
+  it('T10 lets the person take it back over the work of others, and take that back too', async () => {
+    const abe = await joins(office, acme, 'abe', 'editor'), id = await acme.boss.note('Over it', ['a'], acme.shared), mine = await set(id, 'L1', 'A')
+    await abe.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'abe' } }])
+    const draft = draftIn(await acme.boss.do('undo', { of: [idIn(mine, 'change')] }))
+    for (const { item } of await clashesOf(acme.boss, id, draft)) await acme.boss.do('decide', { id: draft, item, choice: 'draft' })
+    const merged = await acme.boss.do('merge', { id, draft, baseRevision: 3 })
+    expect(await read(id)).toEqual(['a'])
+    await acme.boss.do('undo', { of: [idIn(merged, 'change')] })
+    expect(await read(id)).toEqual(['abe'])
   })
   it('T11 takes back everything one request did in several files, or nothing at all', async () => {
     const one = await acme.boss.note('One', ['a'], acme.shared), two = await acme.boss.note('Two', ['x'], acme.shared), agent = await agentOf(acme.boss)
@@ -48,8 +70,13 @@ describe('history, undo and restore', () => {
     await set(two, 'L1', 'later')
     const boss2 = await joins(office, acme, 'cleo', 'editor')
     await boss2.edit(two, [{ edit: 'setLine', at: 'L1', to: { text: 'cleo' } }])
-    expect(await acme.boss.send('undo', { of: [next], changeId: acme.boss.changeId() })).toMatchObject({ refused: 'changed_since' })
+    const draft = draftIn(await acme.boss.do('undo', { of: [next] }))
     expect([await read(one), await read(two)]).toEqual([['n'], ['cleo']])
+    expect(await agent.send('edit', { id: one, request: next, seen: [idIn(e1, 'seen')], baseRevision: 5, changeId: agent.changeId(), edits: [{ edit: 'deleteLine', at: 'L1' }] })).toMatchObject({ refused: 'request_closed' })
+    expect(await clashesOf(acme.boss, one, draft)).toEqual([])
+    for (const { item } of await clashesOf(acme.boss, two, draft)) await acme.boss.do('decide', { id: draft, item, choice: 'draft' })
+    expect(await acme.boss.do('merge', { id: one, draft, baseRevision: 5 })).toMatchObject({ status: 'merged' })
+    expect([await read(one), await read(two)]).toEqual([['AA'], ['mine']])
   })
   it('T08 shows who changed what and when, compares two versions, and goes back to one', async () => {
     const id = await acme.boss.note('Past', ['a', 'b'], acme.shared)

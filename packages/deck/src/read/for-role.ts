@@ -1,0 +1,64 @@
+import { frozen, type ArtifactId, type KeptXml, type Recorded, type Role, type StoredEdit } from '@office/core'
+import { Margin } from '@office/draw'
+import { z } from 'zod'
+import { isClean, mayGo } from '../file/clean-copy.ts'
+import { partsInUse, shownDeck } from '../file/shown-deck.ts'
+import { saveSnapshot } from '../file/snapshot.ts'
+import { slideAddress } from '../model/address.ts'
+import { DeckChanges, type DeckChange } from '../model/changes.ts'
+import { Deck, type DeckReader } from '../model/deck.ts'
+import { notesOf } from '../model/notes.ts'
+import { readKept } from '../model/parts.ts'
+import { kindOfRelation, referencesIn } from '../model/relations.ts'
+
+export interface CopyOf { readonly role: Role; readonly from: ArtifactId }
+export interface Guarded { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
+const changes = (role: Role): boolean => role === 'editor' || role === 'owner'
+export const snapshotFor = (deck: DeckReader, role: Role): Uint8Array => saveSnapshot(changes(role) ? deck : shownDeck(deck, role === 'commenter' ? deck.margin.comments : []))
+
+export function copy(deck: DeckReader, { role, from }: CopyOf): Uint8Array {
+  if (!changes(role)) return saveSnapshot(shownDeck(deck, []))
+  const { links, sources, comments } = deck.margin
+  return saveSnapshot(new Deck({
+    title: deck.title, savedTitle: deck.savedTitle, main: deck.main, sections: deck.sections, slides: deck.slides.map((s) => (notesOf(deck, s.path) === '' ? s : { ...s, notesFrom: s.notesFrom ?? from })),
+    parts: partsInUse(deck), margin: new Margin({ links, sources, comments: comments.map((c) => ({ ...c, from: c.from ?? from })) }),
+  }))
+}
+export function guarded(deck: DeckReader): readonly Guarded[] {
+  const notes = deck.slides.flatMap((s): readonly Guarded[] => (notesOf(deck, s.path) === '' ? [] : [{ place: `${slideAddress(deck, s)}/Notes`, what: 'speaker note', role: 'editor', from: s.notesFrom }]))
+  return [...deck.margin.comments.map((c): Guarded => ({ place: deck.addressOf(c.at) ?? '', what: 'comment', role: 'commenter', from: c.from })), ...notes]
+}
+
+const aboutComments: ReadonlySet<string> = new Set(['addComment', 'replyToComment', 'editComment', 'resolveComment', 'deleteComment'])
+const openFolder = /^ppt\/(slides|media)\//
+function isWhole(changes: readonly DeckChange[]): boolean {
+  const added = new Set<string>(changes.flatMap((c) => (c.kind === 'addPart' ? [c.path] : [])))
+  const here = (xml: KeptXml | undefined): boolean => xml === undefined || referencesIn(readKept(xml)).every((r) => r.external || added.has(r.target) || kindOfRelation(r.type).startsWith('slide'))
+  return changes.every((c) => (c.kind === 'addSlide' ? added.has(c.entry.path) : c.kind === 'shapePiece' || c.kind === 'slidePiece' || c.kind === 'addShape' || c.kind === 'addPart' ? here(c.xml) : true))
+}
+function isOpen(change: DeckChange): boolean {
+  switch (change.kind) {
+    case 'shapePiece': case 'slidePiece': case 'addShape': return isClean(readKept(change.xml))
+    case 'addPart': return openFolder.test(change.path) && mayGo(change.type) && change.relations.every((r) => !r.external && kindOfRelation(r.type) === 'slideLayout') && (change.xml === undefined || isClean(readKept(change.xml)))
+    case 'copyPart': case 'dropPart': case 'partXml': case 'relate': return false
+    case 'title': case 'removeShape': case 'moveShape': case 'addSlide': case 'removeSlide': case 'moveSlide': case 'setSections': case 'link': case 'source': return true
+  }
+}
+const withoutOrigin = (change: DeckChange): DeckChange => { if (change.kind !== 'addSlide') return change; const { notesFrom: _from, ...entry } = change.entry; return { ...change, entry } }
+export function changeFor(recorded: Recorded, role: Role): Recorded | 'open it again' {
+  if (changes(role)) return recorded
+  const edits: StoredEdit[] = []
+  for (const edit of recorded.edits) {
+    if (edit.edit === 'setNotes' || role === 'viewer' && aboutComments.has(edit.edit)) continue
+    if (aboutComments.has(edit.edit) || edit.edit === 'citeSource' || edit.edit === 'removeSource') { edits.push(edit); continue }
+    const read = DeckChanges.safeParse(edit.recorded)
+    if (!read.success || !read.data.changes.every(isOpen) || !isWhole(read.data.changes)) return 'open it again'
+    edits.push({ ...edit, recorded: { ...read.data, changes: read.data.changes.map(withoutOrigin) } })
+  }
+  return frozen({ ...recorded, edits, undo: [], resultsBefore: undefined })
+}
+const By = z.looseObject({ by: z.string().regex(/^u_/) }), InSource = z.looseObject({ source: By }), InChanges = z.looseObject({ changes: z.array(z.looseObject({ link: z.looseObject({ confirmedBy: z.string().optional() }).optional(), source: By.optional() })) }), InLinks = z.looseObject({ links: z.array(z.looseObject({ link: z.looseObject({ confirmedBy: z.string().optional() }).optional() })) })
+export const signedBy = (edits: readonly StoredEdit[]): readonly string[] => edits.flatMap(({ recorded }) => {
+  const own = By.safeParse(recorded), source = InSource.safeParse(recorded), inside = InChanges.safeParse(recorded), charts = InLinks.safeParse(recorded)
+  return [...(own.success ? [own.data.by] : []), ...(source.success ? [source.data.source.by] : []), ...[...(inside.success ? inside.data.changes : []), ...(charts.success ? charts.data.links : [])].flatMap((c) => c.link?.confirmedBy ?? [])]
+})

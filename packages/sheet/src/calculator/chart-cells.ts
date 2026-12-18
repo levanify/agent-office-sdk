@@ -10,10 +10,10 @@ import { boxOfReference } from './formula-reference.ts'
 import { fileFormula, loadFormula, readFormula, storeFormula } from './formula-text.ts'
 
 export interface Plotted { readonly sheet: SheetReader; readonly box: Box; readonly rowsWhole: boolean; readonly columnsWhole: boolean }
-const references = /<(c:f|c15:f)>([^<]*)<\//g, mostCells = 100_000, mark = '`'
+const mostCells = 100_000, mark = '`'
 const plainText = (text: string): string => text.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&apos;', "'").replaceAll('&amp;', '&')
 export const withReferences = (text: string, change: (reference: string) => string): string =>
-  text.replace(references, (all, name: string, said: string) => { const before = plainText(said), next = change(before); return next === before ? all : `<${name}>${escapeText(next)}</` })
+  text.replace(/<(c:f|c15:f)>([^<]*)<\//g, (all, name: string, said: string) => { const before = plainText(said), next = change(before); return next === before ? all : `<${name}>${escapeText(next)}</` })
 
 const storedText = (text: string): StoredFormula => ({ kind: 'plain', text: LastingFormula.parse(text) })
 export function storedReferences(text: string, book: WorkbookReader): string {

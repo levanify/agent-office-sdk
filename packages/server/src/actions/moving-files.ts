@@ -1,6 +1,7 @@
 import { isRefusal, refuse, type Refusal, type Role } from '@office/core'
 import { notThere, rankOf } from '../access/roles.ts'
-import { freshen } from '../artifacts/save.ts'
+import { paperOf } from '../artifacts/paper.ts'
+import { asOfToday } from '../artifacts/save.ts'
 import { artifact } from '../store/artifact.ts'
 import { export_ } from '../store/export.ts'
 import { request } from '../store/request.ts'
@@ -15,18 +16,17 @@ const ended = (): Refusal => refuse('not_found', 'This address was used already,
 const orEnded = <T>(answer: T | Refusal): T | Refusal => (isRefusal(answer) && answer.refused === 'no_session' ? ended() : answer)
 
 export function snapshotOf(desk: Desk, key: string, id: string): Promise<SnapshotSent | Refusal> {
-  return unlessShut(() => desk.keeper.work(openerFor(desk, key), [{ artifact: id, branch: 'main', how: 'look' }], async (work): Promise<SnapshotSent | Refusal> => {
-    const opened = work.file(id), { who } = work.asking
-    if (isRefusal(opened)) return opened
-    const { role, row, held } = opened
-    if (role === undefined || who === undefined || who.resource !== '') return notThere()
+  return unlessShut(() => desk.keeper.work(openerFor(desk, key), [], async (work): Promise<SnapshotSent | Refusal> => {
+    const { who } = work.asking, its = freshId('q')
+    if (who === undefined || who.resource !== '') return notThere()
+    if (!who.only_reads) await work.tx.tell(request.add, { id: its })
+    const about = await (who.only_reads ? work.about(id) : asOfToday(work, id, 'main', { via: 'system', connection: who.session_id, request: its, changeId: '' }))
+    if (isRefusal(about)) return about
+    const { role, row } = about
+    if (role === undefined) return notThere()
     if (row.gone) return refuse('deleted', 'This file is in the bin')
-    if (!who.only_reads) {
-      const its = freshId('q')
-      await work.tx.tell(request.add, { id: its })
-      await freshen(work, opened, { via: 'system', connection: who.session_id, request: its, changeId: '' })
-    }
-    return { bytes: held.file.snapshotFor(role), revision: held.revision, title: row.title, role, generation: who.generation }
+    const sent = await work.apart('send', role, async () => { const of = await paperOf(work, about); return { takes: { of, role }, revision: of.revision } })
+    return isRefusal(sent) ? sent : { bytes: sent.made, revision: sent.revision, title: row.title, role, generation: who.generation }
   }))
 }
 export async function sizeToArrive(desk: Desk, id: string, key: string): Promise<number | Refusal> {

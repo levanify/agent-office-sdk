@@ -1,0 +1,18 @@
+import { columnLetters, quotedSheet } from '../model/address.ts'
+import type { SheetId } from '../model/ids.ts'
+import { wordsOfCell } from './cell-words.ts'
+import { keysOfSpot, spotOfKeys, type SpotKeys } from './choice-keys.ts'
+import { saysState } from './explaining.ts'
+import { groundOf } from './ground.ts'
+import type { SheetView } from './sheet-view.ts'
+import type { Spot } from './states/choosing.ts'
+import { inputsOf, tracedUsers, type Traced, type User } from './tracing.ts'
+
+export interface Step { readonly sheet: SheetId; readonly at: SpotKeys; readonly users: readonly User[] | undefined; readonly version: number }
+export interface StepNow { readonly sheet: SheetId; readonly at: Spot; readonly address: string; readonly formula: string; readonly state: string | undefined; readonly inputs: readonly Traced[]; readonly users: readonly Traced[] | undefined }
+export const stepHere = (view: SheetView): Step => ({ sheet: view.sheet.id, at: keysOfSpot(view.sheet, view.state.choice.active), users: undefined, version: view.host.view().version })
+export function stepNow(view: SheetView, step: Step): StepNow | undefined {
+  const { book } = view, sheet = book.sheet(step.sheet), at = sheet === undefined ? undefined : spotOfKeys(sheet, step.at)
+  if (sheet === undefined || at === undefined) return undefined
+  return { sheet: sheet.id, at, address: `${quotedSheet(sheet.name)}!${columnLetters(at.column)}${at.row}`, formula: wordsOfCell(book, sheet, at), state: saysState(groundOf(sheet).cellAt(at.row, at.column)), inputs: inputsOf(book, sheet, at), users: step.users === undefined ? undefined : tracedUsers(book, sheet.id, step.users) }
+}

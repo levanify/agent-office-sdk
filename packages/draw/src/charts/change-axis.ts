@@ -1,0 +1,74 @@
+import { refuse, type Refusal } from '@office/core'
+import { element, type Element } from '@office/ooxml'
+import type { Chart, Wrong } from './chart.ts'
+import { limits } from './chart-rules.data.ts'
+import type { Axes, Axis, Crossing, TickMark, Title } from './chart-spec.ts'
+import { axisTitle, faint, type House } from './defaults.ts'
+import { settled } from './derived.ts'
+import { withLine, withWords, type Colour } from './looks.ts'
+
+export const axisNames = ['labels', 'values', 'second_values', 'second_labels', 'x', 'y'] as const
+export type AxisName = (typeof axisNames)[number]
+export interface AxisChange {
+  readonly least?: number | null | undefined
+  readonly most?: number | null | undefined
+  readonly every?: number | null | undefined
+  readonly minorEvery?: number | null | undefined
+  readonly log?: number | null | undefined
+  readonly format?: string | null | undefined
+  readonly title?: string | null | undefined
+  readonly shown?: boolean | undefined
+  readonly labels?: Axis['labels'] | undefined
+  readonly backwards?: boolean | undefined
+  readonly unit?: number | null | undefined
+  readonly unitShown?: boolean | undefined
+  readonly crosses?: Crossing | undefined
+  readonly gridlines?: Colour | 'none' | 'quiet' | undefined
+  readonly minorGridlines?: Colour | 'none' | 'quiet' | undefined
+  readonly marks?: TickMark | undefined
+  readonly turned?: number | null | undefined
+  readonly size?: number | undefined
+  readonly levels?: 'one' | 'all' | undefined
+  readonly labelEvery?: number | null | undefined
+}
+const given = <T>(next: T | null | undefined, before: T | undefined): T | undefined => (next === undefined ? before : next ?? undefined)
+const gridFor = (next: AxisChange['gridlines'], before: Axis['grid']): Axis['grid'] => (next === undefined ? before : next === 'none' ? undefined : { look: withLine(undefined, { colour: next === 'quiet' ? faint : next, width: 0.5 }) })
+const putKept = (kept: readonly Element[], name: string, val: string | number | boolean | undefined): readonly Element[] => [...kept.filter((e) => e.name !== name), ...(val === undefined ? [] : [element(name, { val })])]
+export function titleWith(before: Title | undefined, text: string | null | undefined, fresh: (text: string) => Title, change: (title: Title, text: string) => Title): Title | undefined {
+  const plain = text?.trim()
+  return text === undefined ? before : plain === undefined || plain === '' ? undefined : before === undefined ? fresh(plain) : change(before, plain)
+}
+
+function changedAxis(axis: Axis, change: AxisChange, upright: boolean, house: House, retitled: (title: Title, text: string) => Title): Axis {
+  const dates = axis.kind === 'dates', log = given(change.log, axis.log), size = change.size ?? house.size - 1
+  const kept = [['c:noMultiLvlLbl', change.levels === undefined || axis.kind !== 'labels' ? undefined : change.levels === 'one'] as const, ['c:tickLblSkip', axis.kind !== 'labels' ? undefined : change.labelEvery] as const]
+    .reduce((list, [name, val]) => (val === undefined ? list : putKept(list, name, val ?? undefined)), axis.kept)
+  const sized = change.size === undefined ? axis.words : withWords(axis.words, { size: change.size }), words = change.turned === undefined ? sized : withWords(sized, { turned: change.turned ?? 0 })
+  const unit = change.unit === undefined ? axis.unit : change.unit === null ? undefined : { size: change.unit, label: axis.unit?.label }
+  return {
+    ...axis, kept: dates && change.every === null ? kept.filter((e) => e.name !== 'c:majorTimeUnit') : kept, words, log, least: given(change.least, axis.least), most: given(change.most, axis.most), every: given(change.every, axis.every), minorEvery: given(change.minorEvery, axis.minorEvery),
+    format: change.format === undefined ? axis.format : change.format === null ? { code: axis.format?.code ?? 'General', linked: true } : { code: change.format, linked: false },
+    title: titleWith(axis.title, change.title, (text) => axisTitle(text, size, upright), retitled), hidden: change.shown === undefined ? axis.hidden : !change.shown, labels: change.labels ?? axis.labels, backwards: change.backwards ?? axis.backwards,
+    unit: unit === undefined || change.unitShown === undefined ? unit : { ...unit, label: change.unitShown ? element('c:dispUnitsLbl') : undefined }, crosses: change.crosses ?? axis.crosses, grid: gridFor(change.gridlines, axis.grid), minorGrid: gridFor(change.minorGridlines, axis.minorGrid), marks: change.marks ?? axis.marks,
+  }
+}
+const numbersOnly: readonly (keyof AxisChange)[] = ['least', 'most', 'every', 'minorEvery', 'log', 'unit', 'unitShown']
+export function withAxis(chart: Chart, which: AxisName, change: AxisChange, house: House, retitled: (title: Title, text: string) => Title): Chart | Refusal<Wrong> {
+  const { spec } = chart, { plot } = spec
+  if (plot.kind === 'pie' || plot.kind === 'rings') return refuse('not_that_kind', 'A pie has no axes')
+  const second = which === 'second_values' || which === 'second_labels', axes = second ? (plot.kind === 'axes' ? plot.second : undefined) : plot.first, name: 'x' | 'y' = which === 'labels' || which === 'x' || which === 'second_labels' ? 'x' : 'y'
+  if (axes === undefined) return refuse('not_that_kind', 'This chart has no second axis. Move a series to it first')
+  const axis = axes[name], wrong = axis.kind === 'labels' ? numbersOnly.find((field) => change[field] !== undefined && change[field] !== null) : undefined
+  if (wrong !== undefined) return refuse('invalid', 'That axis shows labels, so it has no scale. Use the axis "values"')
+  if (change.unit !== undefined && change.unit !== null && change.unit <= 0) return refuse('invalid', 'The unit of an axis has to be above zero')
+  if (change.log !== undefined && change.log !== null && (change.log < limits.log[0] || change.log > limits.log[1])) return refuse('bad_limits', 'The base of a log scale is between 2 and 1,000')
+  const changed = changedAxis(axis, change, axis.side === 'left' || axis.side === 'right', house, retitled), next: Axes = name === 'x' ? { x: changed, y: axes.y } : { x: axes.x, y: changed }
+  return settled({ ...spec, plot: plot.kind === 'dots' ? { ...plot, first: next } : second ? { ...plot, second: next } : { ...plot, first: next } })
+}
+export function leftOutOnLog(chart: Chart): number {
+  const { plot } = chart.spec
+  if (plot.kind === 'pie' || plot.kind === 'rings') return 0
+  const below = (values: readonly (number | string | null)[], log: number | undefined): number => (log === undefined ? 0 : values.filter((v) => typeof v === 'number' && v <= 0).length)
+  return plot.kind === 'dots' ? plot.series.reduce((sum, s) => sum + below(s.x.values, plot.first.x.log) + below(s.y.values, plot.first.y.log), 0)
+    : plot.groups.reduce((sum, g) => sum + g.series.reduce((n, s) => n + below(s.values.values, (g.on === 'second' ? plot.second : plot.first)?.y.log), 0), 0)
+}

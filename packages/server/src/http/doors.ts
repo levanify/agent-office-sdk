@@ -1,5 +1,6 @@
 import type { ConnectedApps } from '../access/connected-apps.ts'
 import type { OpenId } from '../access/openid.ts'
+import type { OwnApplications } from '../access/own-application.ts'
 import type { Settings } from '../access/settings.ts'
 import type { SignIn } from '../access/sign-in.ts'
 import type { Desk } from '../actions/handler.ts'
@@ -13,6 +14,7 @@ export interface Doors {
   readonly signIn: SignIn
   readonly settings: Settings
   readonly apps: ConnectedApps
+  readonly ownApplications: OwnApplications
   readonly openIds: readonly OpenId[]
   readonly contract: Contract
   readonly tickets: Tickets

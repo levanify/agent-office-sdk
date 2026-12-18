@@ -1,0 +1,135 @@
+import { each, isRefusal } from '@office/core'
+import { ends } from './change-data.ts'
+import { financeAgain } from './change-finance.ts'
+import { dotsOf, linesOf, rowsOf, type Chart } from './chart.ts'
+import type { ChartSpec, Data, Dots, Labels, Line, Name, Plot, RowLabels, Title, Value } from './chart-spec.ts'
+import { settled } from './derived.ts'
+import type { CellBlock } from './has-charts.ts'
+import type { House } from './defaults.ts'
+import { cellText, onlyNumbers } from './table-from-cells.ts'
+
+export type CellsAt = (from: string) => CellBlock | undefined
+export interface FromCells { readonly chart: Chart; readonly broken: string | undefined }
+interface Run { readonly values: readonly Value[]; readonly formats: readonly (string | undefined)[]; readonly keys: readonly number[] | undefined; readonly across: boolean }
+
+class Placed {
+  readonly #cells: CellsAt
+  constructor(cells: CellsAt) { this.#cells = cells }
+  block(from: string | undefined): CellBlock | undefined { return from === undefined || from === '' ? undefined : this.#cells(from) }
+  run(from: string | undefined, before: readonly number[]): Run | undefined {
+    const block = this.block(from), height = block?.values.length ?? 0, width = block?.values[0]?.length ?? 0
+    if (block === undefined || height === 0 || width === 0 || (height > 1 && width > 1)) return undefined
+    const across = height === 1 && (width > 1 || (block.columnKeys?.[0] !== undefined && block.columnKeys[0] === before[0]))
+    return { values: block.values.flat(), formats: block.formats.flat(), keys: across ? block.columnKeys : block.rowKeys, across }
+  }
+  text(from: string | undefined): string | undefined {
+    const block = this.block(from)
+    return block === undefined ? undefined : block.values.flatMap((r, i) => r.map((v, j) => cellText(v, block.formats[i]?.[j]) ?? '')).join(' ')
+  }
+  name(name: Name | undefined): Name | undefined { const text = this.text(name?.from); return name === undefined || text === undefined ? name : { ...name, text } }
+  title(title: Title | undefined): Title | undefined { const text = this.text(title?.from); return title === undefined || text === undefined ? title : { ...title, text } }
+}
+class Moved {
+  readonly keys: readonly number[]
+  readonly #next: ReadonlyMap<number, number>
+  readonly #before: readonly number[]
+  constructor(before: readonly number[], now: readonly number[], opening: boolean) {
+    const there = new Set(now), byPlace = opening || before.every((key, i) => key === i) || !before.some((key) => there.has(key))
+    this.keys = now
+    this.#before = before
+    this.#next = new Map(before.flatMap((key, i): readonly (readonly [number, number])[] => { const next = byPlace ? now[i] : key; return next === undefined || !there.has(next) ? [] : [[key, next]] }))
+  }
+  key(key: number): number | undefined { return this.#next.get(key) }
+  held<T extends { readonly key: number }>(points: readonly T[], count = this.keys.length): readonly T[] {
+    const there = new Set(this.keys.slice(0, count))
+    return points.flatMap((p) => { const key = this.key(p.key); return key === undefined || !there.has(key) ? [] : [{ ...p, key }] })
+  }
+  data(data: Data, run: Run | undefined, numbers = true): Data {
+    const place = new Map(this.keys.map((key, i) => [key, i])), values = run === undefined ? this.#spread(data.values) : numbers ? onlyNumbers(run.values) : run.values
+    const formats = data.formats?.flatMap(([i, code]): readonly (readonly [number, string])[] => { const at = place.get(this.#next.get(this.#before[i] ?? -1) ?? -1); return at === undefined || typeof values[at] !== 'number' ? [] : [[at, code]] })
+    const own = data.format !== undefined && data.format !== 'General' ? data.format : run?.formats.find((f, i) => f !== undefined && typeof values[i] === 'number') ?? data.format
+    return { ...data, values, format: own, formats: formats === undefined || formats.length === 0 ? undefined : formats }
+  }
+  #spread(values: readonly Value[]): readonly Value[] {
+    const old = new Map(this.#before.map((key, i) => [this.#next.get(key) ?? -1, values[i] ?? null]))
+    return this.keys.map((key) => old.get(key) ?? null)
+  }
+}
+
+function labelsWith(labels: Labels | undefined, placed: Placed, moved: Moved, count: number): Labels | undefined {
+  if (labels === undefined) return undefined
+  const run = placed.run(labels.cells?.from, moved.keys)
+  return { ...labels, points: moved.held(labels.points, count), cells: labels.cells === undefined ? undefined : run === undefined ? { ...labels.cells, texts: labels.cells.texts.slice(0, count) } : { ...labels.cells, texts: run.values.map((v, i) => cellText(v, run.formats[i])).slice(0, count) } }
+}
+const liesAcross = (block: CellBlock, values: Run | undefined, levels: number): boolean => values?.across ?? (block.values.length === levels && block.values[0]?.length !== levels)
+function rowLabels(labels: RowLabels, placed: Placed, values: Run | undefined, moved: Moved): RowLabels {
+  if (labels.kind === 'none') return labels
+  if (labels.kind === 'levels') {
+    const block = placed.block(labels.from)
+    if (block === undefined) return labels
+    const down = !liesAcross(block, values, labels.levels.length), depth = down ? block.values[0]?.length ?? 1 : block.values.length
+    const at = (row: number, level: number): string | null => (down ? cellText(block.values[row]?.[level] ?? null, block.formats[row]?.[level]) : cellText(block.values[level]?.[row] ?? null, block.formats[level]?.[row]))
+    return { ...labels, levels: Array.from({ length: depth }, (_, level) => moved.keys.map((__, row) => at(row, depth - 1 - level))) }
+  }
+  const run = placed.run(labels.from, moved.keys), level = labels.levels[0] ?? []
+  if (run === undefined) return { ...labels, levels: [moved.data({ values: level }, undefined).values] }
+  const numeric = labels.kind === 'numbers' && run.values.every((v) => v === null || typeof v === 'number'), shown = run.values.slice(0, moved.keys.length)
+  return numeric ? { ...labels, levels: [shown] } : { kind: 'text', levels: [shown.map((v, i) => cellText(v, run.formats[i]))], from: labels.from }
+}
+
+const longest = (runs: readonly (Run | undefined)[]): readonly number[] | undefined => runs.reduce<readonly number[] | undefined>((most, r) => (r?.keys !== undefined && r.keys.length > (most?.length ?? 0) ? r.keys : most), undefined)
+function labelKeys(labels: RowLabels, placed: Placed, before: readonly number[], values: Run | undefined): readonly number[] | undefined {
+  if (labels.kind === 'none') return undefined
+  if (labels.kind !== 'levels') return placed.run(labels.from, before)?.keys
+  const block = placed.block(labels.from)
+  return block === undefined ? undefined : liesAcross(block, values, labels.levels.length) ? block.columnKeys : block.rowKeys
+}
+function rowKeys(values: readonly number[] | undefined, labels: readonly number[] | undefined): readonly number[] | undefined {
+  if (values === undefined || labels === undefined || labels.length <= values.length) return values ?? labels
+  const used = new Set(values), top = Math.max(...values, ...labels) + 1
+  return [...values, ...labels.slice(values.length).map((key, i) => (used.has(key) ? top + i : key))]
+}
+function dotsWith(s: Dots, placed: Placed, opening: boolean): Dots {
+  const x = placed.run(s.x.from, s.keys), y = placed.run(s.y.from, s.keys), size = placed.run(s.size?.from, s.keys), moved = new Moved(s.keys, longest([y, x]) ?? s.keys, opening)
+  const count = y?.values.length ?? moved.keys.length
+  return {
+    ...s, keys: moved.keys, name: placed.name(s.name), x: moved.data(s.x, x), y: moved.data(s.y, y), size: s.size === undefined ? undefined : moved.data(s.size, size), points: moved.held(s.points, count), labels: labelsWith(s.labels, placed, moved, count),
+  }
+}
+function titled(spec: ChartSpec, placed: Placed): ChartSpec {
+  const { plot } = spec, axes = <A extends { readonly x: { readonly title?: Title | undefined }; readonly y: { readonly title?: Title | undefined } }>(a: A): A => ({ ...a, x: { ...a.x, title: placed.title(a.x.title) }, y: { ...a.y, title: placed.title(a.y.title) } })
+  const next: Plot = plot.kind === 'axes' ? { ...plot, first: axes(plot.first), second: plot.second === undefined ? undefined : axes(plot.second) } : plot.kind === 'dots' ? { ...plot, first: axes(plot.first) } : plot
+  return { ...spec, title: placed.title(spec.title), plot: next }
+}
+const emptied = (spec: ChartSpec): ChartSpec => (spec.plot.kind === 'axes' ? { ...spec, finance: undefined, plot: { ...spec.plot, groups: each(spec.plot.groups, (g) => ({ ...g, series: each(g.series, (s) => ({ ...s, values: { ...s.values, values: s.values.values.map(() => null) }, labels: undefined })) })) } } : spec)
+
+export function withCells(chart: Chart, cells: CellsAt, house: House, opening = false): FromCells {
+  const placed = new Placed(cells), spec = titled(chart.spec, placed), rows = rowsOf(spec), { finance } = spec
+  const done = (next: Chart | { readonly message: string }): FromCells => {
+    if (!('message' in next)) return { chart: next, broken: undefined }
+    const bare = settled(emptied(spec))
+    return { chart: isRefusal(bare) ? chart : bare, broken: next.message }
+  }
+  if (rows === undefined) return spec.plot.kind === 'dots' ? done(settled({ ...spec, plot: { ...spec.plot, series: each(spec.plot.series, (s) => dotsWith(s, placed, opening)) }, nextRow: dotsOf(spec).some((s) => placed.run(s.y.from, s.keys)?.keys === undefined) ? spec.nextRow : 0 })) : { chart, broken: undefined }
+  const own = finance?.kind === 'bridge' ? [finance.steps] : finance?.kind === 'football_field' ? [finance.low, ...(finance.middle === undefined ? [] : [finance.middle]), finance.high] : undefined
+  const sources = own ?? linesOf(spec).map((l) => l.values), runs = sources.map((d) => placed.run(d.from, rows.keys)), placing = runs.find((r) => r !== undefined), long = longest(runs), found = own !== undefined && long !== undefined ? long : rowKeys(long, labelKeys(rows.labels, placed, rows.keys, placing)), moved = new Moved(rows.keys, found ?? rows.keys, opening), labels = rowLabels(rows.labels, placed, placing, moved)
+  const line = (s: Line): Line => {
+    const run = own === undefined ? placed.run(s.values.from, rows.keys) : undefined, count = run?.values.length ?? moved.keys.length
+    return { ...s, name: placed.name(s.name), values: own === undefined ? moved.data(s.values, run) : s.values, points: moved.held(s.points, count), labels: labelsWith(s.labels, placed, moved, count) }
+  }
+  const now = { keys: moved.keys, labels }, { plot } = spec, next: ChartSpec = { ...spec, nextRow: found === undefined ? spec.nextRow : 0 }
+  switch (plot.kind) {
+    case 'dots': return { chart, broken: undefined }
+    case 'pie': return done(settled({ ...next, plot: { ...plot, rows: now, shown: line(plot.shown), notShown: plot.notShown.map(line) } }))
+    case 'rings': return done(settled({ ...next, plot: { ...plot, rows: now, series: each(plot.series, line) } }))
+    case 'axes': {
+      const groups = each(plot.groups, (g) => ({ ...g, series: each(g.series, line) }))
+      if (own !== undefined && (finance?.kind === 'bridge' || finance?.kind === 'football_field')) {
+        const totals = finance.kind === 'bridge' ? { ...finance, totals: finance.totals.flatMap((k) => moved.key(k) ?? []) } : finance, kept: ChartSpec = { ...next, finance: totals, plot: { ...plot, rows: { ...rows, keys: rows.keys.map((k) => moved.key(k) ?? -1 - k) }, groups } }
+        return done(financeAgain(kept, totals, { kind: 'table', labels, series: own.map((d, i) => ({ values: moved.data(d, runs[i]) })), keys: moved.keys, nextRow: next.nextRow }, house, spec.source))
+      }
+      const growth = finance?.kind === 'growth' ? ends({ ...finance, fromRow: moved.key(finance.fromRow) ?? -1, toRow: moved.key(finance.toRow) ?? -1 }, { ...rows, keys: rows.keys.map((k) => moved.key(k) ?? -1) }, now) : finance
+      return done(settled({ ...next, finance: growth, plot: { ...plot, rows: now, groups } }))
+    }
+  }
+}

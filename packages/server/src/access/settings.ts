@@ -5,6 +5,7 @@ import { invite } from '../store/invite.ts'
 import { member } from '../store/member.ts'
 import { person } from '../store/person.ts'
 import { session } from '../store/session.ts'
+import { signingKey } from '../store/signing-key.ts'
 import { team } from '../store/team.ts'
 import { teamMember } from '../store/team-member.ts'
 import { artifact } from '../store/artifact.ts'
@@ -14,11 +15,13 @@ import { sharing } from '../store/together/sharing.ts'
 import { DoorShut, freshId, freshKey, printOf, type Database, type Entered, type Transaction } from '../store/together/transaction.ts'
 import { myFiles } from './location.ts'
 import { needs, notThere, roleFrom } from './roles.ts'
+import { freshPair, readPublicKey, type GivenKey } from './signing-key.ts'
 
 type Run<T> = (tx: Transaction, who: Entered) => Promise<T | Refusal>
 class Undone extends Error { readonly refusal: Refusal; constructor(refusal: Refusal) { super(refusal.message); this.refusal = refusal } }
 const onlyWeb = (who: Entered): Refusal | undefined => (who.kind === 'web' ? undefined : refuse('not_allowed', 'Only a person can do this, on our own page'))
 const onlyAdministrator = (who: Entered): Refusal | undefined => onlyWeb(who) ?? (who.administrator ? undefined : refuse('not_allowed', 'Only an administrator can do this'))
+const mostSigningKeys = 20
 
 export class Settings {
   readonly #database: Database
@@ -81,6 +84,33 @@ export class Settings {
       await tx.tell(teamMember.removeFromAll, { person })
       await tx.tell(grant.removeFrom, { person })
       await tx.tell(accessChange.add, { id: freshId('k'), about: person, approval: null, what: JSON.stringify({ kind: 'left' }) })
+      return true
+    })
+  }
+  letBack(key: string, person: string): Promise<true | Refusal> {
+    return this.#as(key, onlyAdministrator, async (tx) => {
+      if (await tx.tell(member.comeBack, { person }) !== 1) return refuse('not_found', 'Nobody with this ID has been removed')
+      await tx.tell(accessChange.add, { id: freshId('k'), about: person, approval: null, what: JSON.stringify({ kind: 'joined' }) })
+      return true
+    })
+  }
+  signingKeys(key: string) { return this.#as(key, onlyAdministrator, (tx) => tx.all(signingKey.live, {})) }
+  addSigningKey(key: string, name: string, given: GivenKey | undefined): Promise<{ readonly id: string; readonly algorithm: string; readonly organisation: string; readonly secret?: string } | Refusal> {
+    return this.#as(key, onlyAdministrator, async (tx, who) => {
+      const pair = given === undefined ? freshPair() : undefined, open = pair?.open ?? readPublicKey(given ?? ''), id = freshId('y')
+      if (isRefusal(open)) return open
+      if (name.trim() === '' || name.length > 100) return refuse('invalid', 'Give the key a name of 1 to 100 characters, such as the application that signs with it')
+      if ((await tx.all(signingKey.live, {})).length >= mostSigningKeys) return refuse('invalid', `There are ${mostSigningKeys} signing keys already. End one first`)
+      await tx.tell(signingKey.add, { id, name: name.trim(), algorithm: open.algorithm, publicKey: open.text })
+      await tx.tell(accessChange.add, { id: freshId('k'), about: id, approval: null, what: JSON.stringify({ kind: 'signing key added', name: name.trim() }) })
+      return { id, algorithm: open.algorithm, organisation: who.organisation_id, ...(pair === undefined ? {} : { secret: pair.secret }) }
+    })
+  }
+  endSigningKey(key: string, id: string): Promise<true | Refusal> {
+    return this.#as(key, onlyAdministrator, async (tx) => {
+      if (await tx.tell(signingKey.end, { id }) !== 1) return refuse('not_found', 'This signing key has ended already')
+      await tx.tell(session.endSigned, { key: id })
+      await tx.tell(accessChange.add, { id: freshId('k'), about: id, approval: null, what: JSON.stringify({ kind: 'signing key ended' }) })
       return true
     })
   }

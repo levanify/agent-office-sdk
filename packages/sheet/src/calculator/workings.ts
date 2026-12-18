@@ -1,5 +1,6 @@
 import { shownValue, type Formula } from '../model/cell.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
+import { boxIn } from '../model/boxes.ts'
 import { agree, sameScalar } from './agreeing.ts'
 import type { CellNode } from './cell-node.ts'
 import { Cells, load } from './cells.ts'
@@ -39,7 +40,7 @@ export class Workings {
       if (cell?.formula !== undefined) this.#link(node, cell.formula)
       if (node.kind !== 'shown') continue
       const from = cell?.spilledFrom, owner = from === undefined ? undefined : this.cells.keyed(node.at.sheetId, from.row, from.column, false)
-      if (owner === undefined || owner.kind !== 'block' && owner.kind !== 'spilling' && owner.kind !== 'data table') { node.kind = 'typed'; node.value = null; node.state = 'none'; orphans.push(node); continue }
+      if (owner === undefined || owner.kind !== 'block' && owner.kind !== 'spilling' && owner.kind !== 'data table' || this.#leftOver(node, owner)) { node.kind = 'typed'; node.value = null; node.state = 'none'; orphans.push(node); continue }
       node.owner = owner
       owner.addUser(node)
       if (owner.kind === 'data table') { node.kind = 'data table'; continue }
@@ -48,6 +49,10 @@ export class Workings {
     }
     for (const [owner, all] of followers) this.spills.adopt(owner, all)
     return orphans
+  }
+  #leftOver(node: CellNode, owner: CellNode): boolean {
+    const area = owner.kind === 'spilling' ? undefined : this.cells.cellOf(owner)?.formula?.area, sheet = this.cells.sheet(node.at.sheet), box = area === undefined || sheet === undefined ? undefined : boxIn(sheet, area)
+    return box !== undefined && (node.at.row < box.fromRow || node.at.row > box.toRow || node.at.column < box.fromColumn || node.at.column > box.toColumn)
   }
   #link(node: CellNode, formula: Formula): void {
     node.program = this.desk.programs.program(formula, node)

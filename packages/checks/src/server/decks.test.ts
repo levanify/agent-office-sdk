@@ -1,0 +1,118 @@
+import { readFile } from 'node:fs/promises'
+import type { Refusal } from '@office/core'
+import { readDeck, shapesOn, writeDeck, emptyDeck, notesOf } from '@office/deck'
+import { loadFonts } from '@office/draw'
+import { decks, picturePainter, spreadsheets, type Office, type Reply } from '@office/server'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
+import { agentOf, company, good, holding, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
+
+const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Text = z.looseObject({ place: z.string(), text: z.string(), kind: z.string() })
+describe('a deck on the real server', () => {
+  let place: Place, office: Office, acme: Company
+  beforeAll(async () => {
+    place = await makePlace()
+    const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder))), first = openOffice(place), { port } = await first.listen({ port: 0 })
+    await first.close()
+    office = openOffice(place, { types: [decks(fonts), spreadsheets(fonts)], painter: await picturePainter(fontFolder), origin: `http://127.0.0.1:${port}` })
+    await office.listen({ port })
+    acme = await company(office, 'acme')
+  }, 60_000)
+  afterAll(async () => { await office.close(); await place.drop() })
+
+  const pitch = async (who: Caller, title: string): Promise<string> => {
+    const id = idIn(await who.do('create', { type: 'deck', title, in: acme.shared }))
+    await who.edit(id, [{ edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'Revenue grew 12%' }, { edit: 'addSlide', layout: 'Title and Content', position: 'end', title: 'What comes next' }])
+    return id
+  }
+  const texts = async (who: Caller, id: string, more: Readonly<Record<string, unknown>> = {}): Promise<readonly string[]> => listIn(await who.read(id, more), 'text', Text).map((t) => t.text)
+  const bytesAt = async (reply: Reply): Promise<Uint8Array> => {
+    const answer = await fetch(idIn(reply, 'url'))
+    expect(answer.status).toBe(200)
+    return new Uint8Array(await answer.arrayBuffer())
+  }
+  const arrive = async (name: string, bytes: Uint8Array): Promise<string> => {
+    const sent = await acme.boss.do('upload', { name, size: bytes.length })
+    await fetch(idIn(sent, 'url'), { method: 'PUT', body: new Uint8Array(bytes), headers: { 'content-type': 'application/octet-stream' } })
+    return idIn(sent, 'uploadId')
+  }
+  const send = (who: Caller, id: string, look: Reply, edits: readonly object[]): Promise<Reply | Refusal> =>
+    who.send('edit', { id, changeId: who.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], reliedOn: [idIn(look, 'seen')], baseRevision: numberIn(look), edits })
+
+  it('D01 makes a deck, edits it and reads the slides back', async () => {
+    const id = await pitch(acme.boss, 'Pitch'), outline = await acme.boss.do('fetch', { id, what: 'outline' })
+    expect(outline['outline']).toEqual(holding({ place: 'Slide 1', title: saying('Revenue grew 12%') }))
+    const done = await acme.boss.edit(id, [{ edit: 'setText', at: 'Slide 1/Title 1', text: 'Revenue grew 14%' }])
+    expect(done['changes']).toEqual(holding({ place: 'Slide 1/Title 1', text: 'Revenue grew 14%' }))
+    expect(await texts(acme.boss, id, { place: 'Slide 1' })).toEqual(['Revenue grew 14%'])
+  })
+  it('E08 undoes a deleted slide, and keeps what others did after it', async () => {
+    const id = await pitch(acme.boss, 'Undone'), first = await acme.boss.edit(id, [{ edit: 'deleteSlides', slides: ['Slide 1'] }])
+    await acme.boss.edit(id, [{ edit: 'setText', at: 'Slide 1/Title 1', text: 'Kept' }])
+    const look = await acme.boss.read(id)
+    expect(await acme.boss.send('undo', { of: [idIn(first, 'change')], changeId: acme.boss.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')] })).toMatchObject({ status: 'done' })
+    expect((await texts(acme.boss, id)).filter((t) => t !== '')).toEqual(['Revenue grew 12%', 'Kept'])
+  })
+  it('E03 joins changes to two shapes from one base, and refuses two texts for one shape', async () => {
+    const id = await pitch(acme.boss, 'Both'), ben = await joins(office, acme, 'ben', 'editor'), mine = await acme.boss.read(id), his = await ben.read(id, { place: 'Slide 2/Title 1' }), also = await ben.read(id, { place: 'Slide 1/Title 1' })
+    expect(await send(acme.boss, id, mine, [{ edit: 'setText', at: 'Slide 1/Title 1', text: 'Mine' }])).toMatchObject({ status: 'done' })
+    expect(await send(ben, id, his, [{ edit: 'setText', at: 'Slide 2/Title 1', text: 'His' }])).toMatchObject({ status: 'done' })
+    expect(await send(ben, id, also, [{ edit: 'setText', at: 'Slide 1/Title 1', text: 'Other' }])).toMatchObject({ refused: 'changed_since' })
+    expect((await texts(ben, id)).filter((t) => t !== '')).toEqual(['Mine', 'His'])
+  })
+  it('F03 takes a pptx file, edits it and gives it back with everything else as it was', async () => {
+    const before = writeDeck(emptyDeck('Made elsewhere')).bytes, id = idIn(await acme.boss.do('create', { type: 'deck', title: 'Arrived', from: await arrive('Arrived.pptx', before), in: acme.shared }))
+    await acme.boss.edit(id, [{ edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'Added here' }, { edit: 'setNotes', slide: 'Slide 1', text: 'Say this' }])
+    const full = readDeck(await bytesAt(await acme.boss.do('download', { id, format: 'office' })), 'x').deck, [slide] = full.slides
+    expect(slide === undefined ? [] : [shapesOn(full.tree(slide.path)).map((s) => s.name), notesOf(full, slide.path)]).toEqual([['Title 1'], 'Say this'])
+  })
+  it('F04 refuses a damaged PowerPoint file with words that a person understands', async () => {
+    expect(await acme.boss.send('create', { type: 'deck', title: 'Broken', from: await arrive('Broken.pptx', new TextEncoder().encode('not a deck')), in: acme.shared, changeId: acme.boss.changeId() })).toMatchObject({ refused: 'invalid' })
+  })
+  it('R01 gives a picture of a slide and the whole deck as a pdf', async () => {
+    const id = await pitch(acme.boss, 'Seen')
+    expect((await bytesAt(await acme.boss.do('download', { id, format: 'png', place: 'Slide 1' }))).slice(1, 4)).toEqual(new TextEncoder().encode('PNG'))
+    expect((await bytesAt(await acme.boss.do('download', { id, format: 'pdf' }))).slice(0, 4)).toEqual(new TextEncoder().encode('%PDF'))
+    expect(idIn(await acme.boss.do('fetch', { id, what: 'picture', place: 'Slide 2' }), 'picture').length).toBeGreaterThan(1_000)
+  })
+  it('L01 shows a number of a spreadsheet on a slide, says when it changed, and takes the new one', async () => {
+    const source = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Model', in: acme.shared })), id = await pitch(acme.boss, 'Linked')
+    await acme.boss.edit(source, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Revenue', 48.2]] }])
+    good(await send(acme.boss, id, await acme.boss.read(id), [{ edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: '12%' }, artifact: source, address: 'Sheet1!B1' }]))
+    expect(await texts(acme.boss, id, { place: 'Slide 1/Title 1' })).toEqual(['Revenue grew 48.2'])
+    await acme.boss.edit(source, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[51]] }])
+    const trace = async (): Promise<unknown> => (await acme.boss.do('fetch', { id, what: 'trace', place: 'Slide 1' }))['sources']
+    await expect.poll(trace, { timeout: 10_000 }).toEqual(holding({ id: source, state: 'changed', value: '48.2' }))
+    await acme.boss.edit(id, [{ edit: 'updateLinks', links: 'all' }])
+    expect(await texts(acme.boss, id, { place: 'Slide 1/Title 1' })).toEqual(['Revenue grew 51'])
+    expect(await trace()).toEqual(holding({ id: source, state: 'current' }))
+  })
+  it('P05 keeps speaker notes and comments from a viewer, in readings, searches and downloads', async () => {
+    const id = await pitch(acme.boss, 'Shown'), vic = await joins(office, acme, 'vic', 'viewer'), com = await joins(office, acme, 'com', 'commenter')
+    await acme.boss.edit(id, [{ edit: 'setNotes', slide: 'Slide 1', text: 'secret plan' }])
+    await com.edit(id, [{ edit: 'addComment', at: 'Slide 1/Title 1', text: 'Why hidden?' }])
+    expect((await com.do('fetch', { id, what: 'comments' }))['comments']).toEqual(holding({ text: 'Why hidden?', by: 'com', place: 'Slide 1/Title 1' }))
+    expect(await texts(acme.boss, id, { place: 'Slide 1' })).toEqual(['Revenue grew 12%', 'secret plan'])
+    const agent = await agentOf(vic, true)
+    expect(JSON.stringify([await agent.read(id), await com.read(id)])).not.toContain('secret')
+    expect((await vic.do('search', { query: 'secret' }))['results']).toEqual([])
+    expect(await com.tryEdit(id, [{ edit: 'setText', at: 'Slide 1/Title 1', text: 'x' }])).toMatchObject({ refused: 'not_allowed' })
+  })
+  it('T10 finds words on a slide, and names the place', async () => {
+    const id = await pitch(acme.boss, 'Searched')
+    await acme.boss.edit(id, [{ edit: 'setText', at: 'Slide 2/Title 1', text: 'Wintergreen forecast' }])
+    expect((await acme.boss.do('search', { query: 'Wintergreen' }))['results']).toEqual(holding({ id, place: 'Slide 2/Title 1' }))
+  })
+  it('P12 brings a slide from another deck that the person may open, without its notes, and nothing from one they may not', async () => {
+    const source = await pitch(acme.boss, 'Source of slides'), ed = await joins(office, acme, 'ed', 'editor'), to = idIn(await ed.do('create', { type: 'deck', title: 'Taking' })), closed = idIn(await acme.boss.do('create', { type: 'deck', title: 'Closed' }))
+    await acme.boss.edit(source, [{ edit: 'setNotes', slide: 'Slide 1', text: 'secret plan' }])
+    await acme.boss.edit(closed, [{ edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'Closed words' }])
+    const taken = numberIn(await ed.read(source))
+    await ed.edit(to, [{ edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: source, revision: taken } }])
+    expect(await texts(ed, to)).toEqual(['Revenue grew 12%'])
+    const words = (from: string, revision: number): Promise<Reply | Refusal> => ed.tryEdit(to, [{ edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: from, revision } }])
+    expect(await words(source, taken - 1)).toMatchObject({ refused: 'invalid' })
+    expect(await words(closed, 2)).toMatchObject({ refused: 'invalid' })
+    expect(JSON.stringify(await words(closed, 2))).not.toContain('Closed words')
+  })
+})

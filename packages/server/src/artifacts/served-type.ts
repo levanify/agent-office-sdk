@@ -3,7 +3,7 @@ import type { Pages } from '@office/draw'
 
 export type ReadKind = 'outline' | 'content' | 'comments' | 'trace'
 export interface ReadAsk { readonly what: ReadKind; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role }
-export interface Trace { readonly place: string; readonly from: string; readonly depth?: number; readonly value?: string }
+export interface Trace { readonly place: string; readonly from: string; readonly depth?: number; readonly value?: string; readonly isLink?: true }
 export interface Comment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
 export interface ReadPart {
   readonly outline?: readonly { readonly place: string; readonly title: string; readonly id?: string }[]
