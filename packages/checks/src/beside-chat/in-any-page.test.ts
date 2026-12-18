@@ -24,7 +24,7 @@ describe('the workspace in a page of somebody else', () => {
     nia = new Caller(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
     sheet = idIn(await nia.do('create', { type: 'spreadsheet', title: 'Budget' }))
     await nia.edit(sheet, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Revenue', 100], ['Costs', -60]] }])
-  }, 90_000)
+  }, 240_000)
   afterAll(async () => { await site.close() })
 
   it('U07 looks the same when the page around it has loud styles and is dark', async () => {

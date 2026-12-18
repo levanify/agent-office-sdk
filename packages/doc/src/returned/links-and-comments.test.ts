@@ -52,6 +52,12 @@ describe.each(Object.entries(ways))('L10 what is connected, when Word %s', (_, w
     expect(row.told.asks.map((a) => a.shownAt)).toEqual(['table 1 C2', 'table 1 B2'])
     expect([linkedWords(paragraph.file), linkedWords(row.file)]).toEqual([[['Model!C13', '48.2']], [['Model!C12', '48.2']]])
   })
+  it('L10 asks which of two rows that are the same was meant when one was added beside a linked one', () => {
+    const alike = madeDocument(doc, [{ edit: 'insertBlocks', where: 'start', blocks: [{ table: { content: [['Name', 'Value'], ['Other', '48.2'], ['Total', '48.2']], headingRows: 1 } }] }, { edit: 'linkTo', at: 'table 1 B2', part: { from: 0, to: 4 }, artifact: 'a_1', address: 'Model!C13' }])
+    const added = taken(doc, alike, inOffice([{ edit: 'insertTableRows', table, before: 2, content: [['Other', '48.2']] }]), way), apart = taken(doc, alike, inOffice([{ edit: 'insertTableRows', table, before: 2, content: [['Another', '48.2']] }]), way)
+    expect([added.told.asks.map((a) => a.shownAt), apart.told.asks]).toEqual([['table 1 row 2'], []])
+    expect(linkedWords(apart.file)).toEqual([['Model!C13', '48.2']])
+  })
   it('E14 moves a comment along with its words, and puts it on the paragraph when its words are gone', () => {
     const along = back(inOffice([{ edit: 'replaceText', find: 'Margins widened', replacement: 'In short, margins did widen' }]), way), gone = back((gave) => editedXml(gave, (xml) => xml.replace('18.4%', 'a new high')), way)
     expect(commentOn(along.file.reader, 'Is this right?')).toBe('18.4%')

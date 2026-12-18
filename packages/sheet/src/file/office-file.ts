@@ -4,7 +4,7 @@ import { BrokenXml, bytesOfText, NotAnOfficeFile } from '@office/ooxml'
 import type { Scalar } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
-import { readCsv, writeCsv } from './csv.ts'
+import { readCsv, TooFarApart, writeCsv } from './csv.ts'
 import { fileKinds, ordinaryFile } from './part-kinds.data.ts'
 import { readWorkbook } from './read-workbook.ts'
 import { saveSnapshot } from './snapshot.ts'
@@ -35,6 +35,11 @@ export function leaveAsOffice(book: WorkbookReader, copy: Copy, now: string, cut
   const { bytes, kind, notCurrent } = writeWorkbook(book, { copy, now, cut })
   return { bytes, ...fileKinds.get(kind ?? '') ?? ordinaryFile, notCurrent: listed(notCurrent) }
 }
-export function leaveAsCsv(book: WorkbookReader, sheet: SheetId): Left {
-  return { bytes: bytesOfText(`\uFEFF${writeCsv(book, sheet)}`), type: 'text/csv; charset=utf-8', ending: 'csv', notCurrent: listed(whatLeaves(book, 'numbers').notCurrent, sheet) }
+export function leaveAsCsv(book: WorkbookReader, sheet: SheetId): Left | Refusal<'too_large'> {
+  try {
+    return { bytes: bytesOfText(`\uFEFF${writeCsv(book, sheet)}`), type: 'text/csv; charset=utf-8', ending: 'csv', notCurrent: listed(whatLeaves(book, 'numbers').notCurrent, sheet) }
+  } catch (problem) {
+    if (problem instanceof TooFarApart) return refuse('too_large', problem.message)
+    throw problem
+  }
 }

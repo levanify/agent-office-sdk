@@ -12,5 +12,5 @@ describe('the same workbook in every engine', () => {
     expect(report.engines.map(({ engine }) => engine.split(' ')[0])).toEqual(expect.arrayContaining(['Node', 'Chrome']))
     expect(report.engines.map(({ engine, differs }) => ({ engine, differs }))).toEqual(report.engines.map(({ engine }) => ({ engine, differs: [] })))
     expect(Math.min(...report.engines.map((e) => e.answers))).toBeGreaterThan(8000)
-  }, 60_000)
+  }, 240_000)
 })

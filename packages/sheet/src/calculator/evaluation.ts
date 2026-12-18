@@ -139,15 +139,15 @@ export class Evaluation {
     if (desk === undefined) throw new Error('Nobody sits at the desk')
     if (node.kind === 'shown') {
       if (owner === undefined) return null
-      const first = this.read(owner), block = this.#blocks.get(owner), down = node.at.row - owner.at.row, right = node.at.column - owner.at.column
+      const first = this.read(owner), block = this.#blocks.get(owner), down = node.at.row - owner.at.row, right = node.at.column - owner.at.column, shown = (value: Scalar): Scalar => desk.precise(node, value ?? 0)
       if (block === undefined && this.#cut.has(owner)) throw this.#tooMuch
       if (block === undefined) return owner.kind === 'block' ? first : null
-      if (owner.kind === 'spilling') return down < block.rows && right < block.columns ? block.at(down, right) ?? 0 : null
+      if (owner.kind === 'spilling') return down < block.rows && right < block.columns ? shown(block.at(down, right)) : null
       const r = block.rows === 1 ? 0 : down, c = block.columns === 1 ? 0 : right
-      return r < block.rows && c < block.columns ? block.at(r, c) ?? 0 : failures.missing
+      return r < block.rows && c < block.columns ? shown(block.at(r, c)) : failures.missing
     }
     const given = node.kind === 'data table' ? this.#given.get(node) : undefined
-    if (given !== undefined) { node.relies = true; return given }
+    if (given !== undefined) { node.relies = true; return desk.precise(node, given) }
     if (program?.pattern === undefined) throw this.onlyExcel
     const value = program.pattern.run({ references: program.references, words: undefined })
     if (node.kind === 'plain') return desk.precise(node, desk.one(value) ?? 0)
@@ -158,7 +158,7 @@ export class Evaluation {
     const block = desk.block(value)
     if (node.kind === 'spilling' && !desk.hasRoom(node, block)) { this.#blocks.delete(node); this.#cramped.set(node, block); return failures.spill }
     this.#blocks.set(node, block)
-    return block.at(0, 0) ?? 0
+    return desk.precise(node, block.at(0, 0) ?? 0)
   }
   #put(node: CellNode, state: State, value: Scalar): void { node.state = state; node.value = value }
   #before(node: CellNode): Before { return this.#was.get(node) ?? { state: node.state, value: node.value, relies: node.relies } }

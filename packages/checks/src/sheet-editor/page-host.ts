@@ -49,13 +49,22 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
   readonly saved = (): Uint8Array => this.#server.save()
   readonly canDo = (edit: string): boolean => this.#type.listed(edit) !== undefined
   readonly edit = (edits: readonly RawEdit[], says: string): ReturnType<FileHost<Reader>['edit']> => {
-    const changeId = `c${++this.#count}`, made = this.#local.edit(edits, this.#context(), changeId, says)
-    if ('refusal' in made) return made
+    const changeId = `c${++this.#count}`, left = { toServer: false }, made = this.#local.edit(edits, { ...this.#context(), leaveToServer: () => { left.toServer = true } }, changeId, says)
+    if ('refusal' in made && !left.toServer) return made
     this.#received = [...this.#received, { edits, says }]
     this.changed()
-    const send = (): void => { this.#serve(made.recorded.edits, changeId, says, made.turn) }
+    const send = (): void => { if ('refusal' in made) this.#throughServer(edits, changeId, says); else this.#serve(made.recorded.edits, changeId, says, made.turn) }
     if (this.#connected) this.#lifetime.after(this.#delay, send); else this.#unsent = [...this.#unsent, send]
     return undefined
+  }
+  #throughServer(edits: readonly RawEdit[], changeId: string, says: string): void {
+    const done = this.#server.request(edits, this.#context(), { now: new Date().toISOString(), fresh: 'no' })
+    if ('refusal' in done) throw new Error(done.refusal.message)
+    const change = this.#change(done, changeId, says, 'u_me')
+    this.#undo = [...this.#undo, change]
+    this.#redo = []
+    this.#lost = [...this.#lost, ...this.#local.take(change)]
+    this.changed()
   }
   #change(recorded: Change['recorded'], changeId: string, says: string, by: string): Change {
     this.#revision++

@@ -59,8 +59,13 @@ function neighbours(all: readonly Unit[], at: number, spare: SpareWords, isFree:
   return out
 }
 
+function timesSaid(all: readonly Unit[]): ReadonlyMap<string, number> {
+  const out = new Map<string, number>()
+  for (const { line } of all) out.set(line.print, (out.get(line.print) ?? 0) + 1)
+  return out
+}
 export function matched(gave: readonly Unit[], came: readonly Unit[]): Matching {
-  const { oldOf, unsure, twins } = pairLines(gave.map((u) => u.line), came.map((u) => u.line)), guessed = new Set(unsure), pairs = new Map<number, number>(), metOf = new Map<number, Met>(), usedOld = new Set<number>(), usedNow = new Set<number>()
+  const { oldOf, unsure, twins } = pairLines(gave.map((u) => u.line), came.map((u) => u.line)), guessed = new Set(unsure), before = timesSaid(gave), after = timesSaid(came), pairs = new Map<number, number>(), metOf = new Map<number, Met>(), usedOld = new Set<number>(), usedNow = new Set<number>()
   for (const [j, i] of oldOf.entries()) if (i !== undefined && kindOf(gave[i]) === kindOf(came[j])) { pairs.set(j, i); usedOld.add(i); usedNow.add(j) }
   const pick = (all: readonly Unit[], these: readonly number[]): readonly Unit[] => these.flatMap((n) => all[n] ?? []), met: Met[] = [], lastOld = new Map<Met, number>()
   for (const [j, i] of pairs) {
@@ -73,7 +78,7 @@ export function matched(gave: readonly Unit[], came: readonly Unit[]): Matching 
     }
     for (const n of olds) usedOld.add(n)
     for (const n of nows) usedNow.add(n)
-    const one: Met = { gave: pick(gave, olds), came: pick(came, nows), sure: !guessed.has(j) || (gave.length === 1 && came.length === 1) || g.line.print === c.line.print }
+    const one: Met = { gave: pick(gave, olds), came: pick(came, nows), sure: g.line.print === c.line.print ? (after.get(c.line.print) ?? 0) <= (before.get(g.line.print) ?? 0) || g.line.words.length === 0 || (g.line.id !== undefined && g.line.id === c.line.id) : !guessed.has(j) || (gave.length === 1 && came.length === 1) }
     met.push(one)
     lastOld.set(one, olds.at(-1) ?? i)
     for (const n of nows) metOf.set(n, one)

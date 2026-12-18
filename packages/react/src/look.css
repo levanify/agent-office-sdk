@@ -81,7 +81,7 @@
 .ao-crumbs { display: flex; flex-wrap: wrap; align-items: center; margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; min-width: 0; }
 .ao-crumbs button { padding: 2px 4px; margin-inline-start: -4px; border: 0; border-radius: 4px; background: none; color: var(--ink-3); font: inherit; }
 .ao-crumbs button:hover { background: var(--hover); color: var(--ink); }
-.ao-crumbs > :not(:last-child)::after { content: "/"; margin-inline-start: 8px; color: var(--line-2); font-weight: 400; }
+.ao-crumbs > :not(:last-child)::after { content: "/" / ""; margin-inline-start: 8px; color: var(--line-2); font-weight: 400; }
 .ao-crumbs > :not(:last-child) { margin-inline-end: 8px; }
 .ao-question .ao-crumbs { font-size: 13px; font-weight: 400; margin-bottom: 8px; }
 .ao-chosen { display: flex; align-items: center; gap: 6px; min-height: 36px; padding-inline-start: 10px; border-bottom: 1px solid var(--line); color: var(--ink-3); }
@@ -126,6 +126,8 @@ button.ao-title:hover { background: var(--hover); }
 .ao-editor { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .ao-file-body > .ao-panel { width: 320px; flex: none; }
 .ao-notices { margin: 0; padding: 0; list-style: none; }
+.ao-lost { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--line); background: var(--warn-soft); }
+.ao-lost p { flex: 1 1 260px; margin: 0; } .ao-lost-buttons { display: flex; gap: 6px; }
 .ao-notices li { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 4px 14px; border-bottom: 1px solid var(--line); background: var(--warn-soft); color: var(--warn); }
 
 .ao-history, .ao-change-parts, .ao-differences, .ao-comments { margin: 0; padding: 0; list-style: none; }

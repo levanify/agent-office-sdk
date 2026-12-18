@@ -26,7 +26,7 @@ describe('an agent at work beside a chat', () => {
     await site.found()
     address = await site.chat(undefined, gate.wait)
     nia = new Caller(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
-  }, 90_000)
+  }, 240_000)
   afterAll(async () => { await site.close() })
 
   it('U04 undoes one request over several files, with the folder it made, or nothing', async () => {

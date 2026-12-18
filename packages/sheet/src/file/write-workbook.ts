@@ -1,5 +1,5 @@
 import type { PictureCutter } from '@office/draw'
-import { attribute, bytesOfText, childrenOf, element, mapElements, numberAt, OfficePackage, orderOf, readXml, withAttributes, withChildren, writeXml, type Element } from '@office/ooxml'
+import { attribute, bytesOfText, canonicalXml, childrenOf, element, mapElements, numberAt, OfficePackage, orderOf, readXml, withAttributes, withChildren, writeXml, type Element } from '@office/ooxml'
 import { chartToWrite, isHidden, plotsOnlyVisible } from '../calculator/chart-cells.ts'
 import { shownValue, type Cell } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -198,7 +198,7 @@ class WorkbookWriter {
     out.keepRelations(part, (r) => used.has(r.id) || /\/(chartStyle|chartColorStyle|themeOverride)$/.test(r.type))
   }
   #freshCaches(part: string): void {
-    const text = this.#out.text(part)
+    const raw = this.#out.text(part), text = raw === undefined ? undefined : canonicalXml(raw)
     if (text === undefined || !text.includes('Cache>')) return
     const tree = readXml(text), onlyVisible = plotsOnlyVisible(tree), next = refreshed(tree, { stale: (at) => this.#stale(at, onlyVisible), values: (at) => this.#cellsIn(this.#now, at, true, onlyVisible).map((c) => (c === undefined ? null : shownValue(c))) })
     if (next !== tree) this.#out.write(part, writeXml(next))
@@ -241,7 +241,7 @@ class WorkbookWriter {
     }
     const defined = slicesNamed(next, 'definedNames')[0], names = writeNames(this.#now, this.#own ? book : this.#blank.book, defined === undefined ? [] : slicesOf(defined.text).children)
     if (names !== undefined) next = replaced(next, ['definedNames'], names.length === 0 ? [] : [{ name: 'definedNames', text: `<definedNames>${names.map((n) => n.text).join('')}</definedNames>` }], order)
-    if (!sameMeaning({ ...this.#now.calculation, day: undefined, random: 0, zone: '' }, { ...book.calculation, day: undefined, random: 0, zone: '' }) || this.#leaving.recalculate) next = replaced(next, ['calcPr'], [sliceOf(writeCalculation(this.#now.calculation, treesNamed(next, 'calcPr')[0], this.#leaving.recalculate))], order)
+    if (!sameMeaning({ ...this.#now.calculation, day: undefined, moment: undefined, random: 0, zone: '' }, { ...book.calculation, day: undefined, moment: undefined, random: 0, zone: '' }) || this.#leaving.recalculate) next = replaced(next, ['calcPr'], [sliceOf(writeCalculation(this.#now.calculation, treesNamed(next, 'calcPr')[0], this.#leaving.recalculate))], order)
     if (this.#now.calculation.date1904 !== book.calculation.date1904) next = replaced(next, ['workbookPr'], [sliceOf(withAttributes(treesNamed(next, 'workbookPr')[0] ?? element('workbookPr'), { date1904: this.#now.calculation.date1904 ? true : undefined }))], order)
     if (this.#own && this.#now.outside.length === 0 && book.outside.length > 0) {
       next = replaced(next, ['externalReferences'], [], order)

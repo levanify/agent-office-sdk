@@ -36,6 +36,7 @@ export interface Work {
   readonly world: World
   readonly file: (id: string, branch?: string, how?: How) => Opened | Refusal
   readonly about: (id: string, branch?: string) => Promise<About | Refusal>
+  readonly workedOut: <K extends TaskName>(name: K, which: string) => Apart<K> | Refusal | undefined
   readonly apart: <K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>) => Promise<Apart<K> | Refusal>
   readonly isOpen: (id: string, branch: string) => boolean
   readonly opened: (id: string, branch?: string) => Opened | undefined
@@ -194,6 +195,7 @@ export class Keeper {
         if (row === undefined || (asking.who !== undefined && row.role === null) || (branch !== 'main' && draft === undefined)) return notThere()
         return { row, role: roleFrom(row.role), type: this.#type(row), draft }
       },
+      workedOut: (name, which) => apart.done(name, which),
       apart: (name, which, gather) => apart.of(name, which, gather, [asking.organisation, asking.who?.person_id ?? '']),
       openNew: async (id, branch) => {
         const row = await tx.one(artifact.one, { id }), opened = row === undefined ? undefined : await this.#sync(tx, asking.organisation, row, branch)
@@ -260,8 +262,9 @@ class Again extends Error {}
 type Results = { readonly [K in TaskName]: Map<string, Apart<K> | Refusal> }
 class WorkedOut {
   readonly #workshop: Workshop
-  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), countPages: new Map() }
+  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), countPages: new Map(), calculate: new Map() }
   constructor(workshop: Workshop) { this.#workshop = workshop }
+  done<K extends TaskName>(name: K, which: string): Apart<K> | Refusal | undefined { return this.#results[name].get(which) }
   async of<K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>, whose: readonly string[]): Promise<Apart<K> | Refusal> {
     const results = this.#results[name], there = results.get(which)
     if (there !== undefined) return there

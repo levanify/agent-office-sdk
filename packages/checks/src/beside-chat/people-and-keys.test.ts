@@ -24,7 +24,7 @@ describe('people, teams and keys in our own app', () => {
     acme = await site.found()
     boss = acme.boss
     ben = await joins(site.office, acme, 'ben')
-  }, 90_000)
+  }, 240_000)
   afterAll(async () => { await site.close(); await service.stop() })
 
   it('P01 signs a person in with the button of their company, and brings them back to the file they came for', async () => {

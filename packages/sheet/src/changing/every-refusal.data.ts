@@ -12,17 +12,18 @@ export const everyRefusal: readonly RefusalCases[] = [
   { edit: 'fillCells', proves: 'S19', cases: {
     invalid: { input: { range: 'Gone!A1:A3', direction: 'down' } }, not_allowed: { input: { range: 'Input!A2:A4', direction: 'down' } }, part_of_array: { input: { range: 'Revenue!H2:H3', direction: 'down' }, first: { edit: 'setCells', at: 'Revenue!H2', values: [[1]] } }, part_of_sensitivity: { input: { range: 'Model!F1:F2', direction: 'down' } },
     covered: { input: { range: 'Revenue!G1:G2', direction: 'down' }, first: { edit: 'setCells', at: 'Revenue!G1', values: [[1]] } }, pivot: { input: { range: "'Q1 Notes'!F2:F4", direction: 'down' }, in: 'pivot' }, linked: { input: { range: 'Revenue!B7:B8', direction: 'down' } },
+    in_the_way: { input: { range: 'Revenue!G2:H4', direction: 'left' }, first: { edit: 'mergeCells', range: 'Revenue!F4:G4', how: 'merge', contentMayGo: open } },
   } },
   { edit: 'copyCells', proves: 'S19', cases: {
     invalid: { input: { from: 'Gone!A1', to: 'Revenue!J1' } }, not_allowed: { input: { from: 'Revenue!B3', to: 'Input!A2' } }, part_of_array: { input: { from: 'Revenue!B3', to: 'Revenue!H4' } }, part_of_sensitivity: { input: { from: 'Revenue!B3', to: 'Model!E3' } }, covered: { input: { from: 'Revenue!B3', to: 'Revenue!G2' } },
-    pivot: { input: { from: 'Revenue!B3', to: "'Q1 Notes'!G4" }, in: 'pivot' }, linked: { input: { from: 'Revenue!B3', to: 'Revenue!B8' } }, unconfirmed: { input: { from: 'Model!A8', to: 'Model!H8', what: 'values' }, first: { edit: 'setCells', at: 'Model!B2', values: [[4]] } },
+    pivot: { input: { from: 'Revenue!B3', to: "'Q1 Notes'!G4" }, in: 'pivot' }, linked: { input: { from: 'Revenue!B3', to: 'Revenue!B8' } }, in_the_way: { input: { from: 'Revenue!F1:G2', to: 'Deals!A2' } }, unconfirmed: { input: { from: 'Model!A8', to: 'Model!H8', what: 'values' }, first: { edit: 'setCells', at: 'Model!B2', values: [[4]] } },
   } },
   { edit: 'clearCells', proves: 'S01', cases: {
     invalid: { input: { range: 'Gone!A1' } }, not_allowed: { input: { range: 'Input!A2' } }, part_of_array: { input: { range: 'Revenue!H3' } }, part_of_sensitivity: { input: { range: 'Model!E2:E3' } }, pivot: { input: { range: "'Q1 Notes'!A1:G3" }, in: 'pivot' }, linked: { input: { range: 'Revenue!A7:D9' } },
   } },
   { edit: 'moveCells', proves: 'S04', cases: {
     invalid: { input: { from: 'Gone!A1', to: 'Revenue!J1' } }, not_allowed: { input: { from: 'Revenue!B3', to: 'Input!B2' } }, unsupported: { input: { from: 'Revenue!B3', to: 'Revenue!J3' }, in: 'unknown' }, would_split: { input: { from: 'Revenue!F2', to: 'Revenue!J3' } },
-    pivot: { input: { from: "'Q1 Notes'!F2", to: "'Q1 Notes'!J2" }, in: 'pivot' }, linked: { input: { from: 'Revenue!B3', to: 'Revenue!B8' } },
+    pivot: { input: { from: "'Q1 Notes'!F2", to: "'Q1 Notes'!J2" }, in: 'pivot' }, linked: { input: { from: 'Revenue!B3', to: 'Revenue!B8' } }, in_the_way: { input: { from: 'Revenue!F1:G2', to: 'Deals!A2' } },
   } },
   { edit: 'insertCells', proves: 'S20', cases: {
     invalid: { input: { range: 'Gone!A1', shift: 'down' } }, not_allowed: { input: { range: 'Input!A2', shift: 'down' } }, unsupported: { input: { range: 'Revenue!B16', shift: 'down' }, in: 'unknown' }, falls_off: { input: { range: 'Revenue!J1:J5', shift: 'down' }, first: { edit: 'setCells', at: 'Revenue!J1048576', values: [[1]] } },
@@ -33,7 +34,7 @@ export const everyRefusal: readonly RefusalCases[] = [
   } },
   { edit: 'mergeCells', proves: 'S29', cases: {
     invalid: { input: { range: 'Gone!A1:B2', how: 'merge' } }, not_allowed: { input: { range: 'Input!A1:B1', how: 'merge' } }, pivot: { input: { range: "'Q1 Notes'!F2:G2", how: 'merge', contentMayGo: open }, in: 'pivot' },
-    linked: { input: { range: 'Revenue!A8:B8', how: 'merge', contentMayGo: open } }, loses_content: { input: { range: 'Revenue!B3:C3', how: 'merge' } }, in_the_way: { input: { range: 'Deals!A2:B2', how: 'merge', contentMayGo: open } },
+    linked: { input: { range: 'Revenue!A8:B8', how: 'merge', contentMayGo: open } }, would_lose: { input: { range: 'Revenue!B3:C3', how: 'merge' } }, in_the_way: { input: { range: 'Deals!A2:B2', how: 'merge', contentMayGo: open } },
   } },
   { edit: 'setReferences', proves: 'S24', cases: { invalid: { input: { range: 'Gone!A1', fixed: 'all' } }, not_allowed: { input: { range: 'Revenue!D3:D4', fixed: 'all' }, first: { edit: 'protectSheet', sheet: 'Revenue', on: true } } } },
   { edit: 'replaceText', proves: 'S01', cases: {
@@ -44,11 +45,11 @@ export const everyRefusal: readonly RefusalCases[] = [
   { edit: 'setNote', proves: 'S26', cases: { invalid: { input: { cell: 'Gone!A1', text: 'x' } }, not_allowed: { input: { cell: 'Input!A2', text: 'x' } }, in_the_way: { input: { cell: 'Revenue!C4', text: 'x' } } } },
   { edit: 'insertRows', proves: 'S02', cases: {
     invalid: { input: { before: 'Gone!1', count: 1 } }, not_allowed: { input: { before: 'Input!2', count: 1 } }, unsupported: { input: { before: 'Revenue!8', count: 1 }, in: 'unknown' }, falls_off: { input: { before: 'Revenue!8', count: 5 }, first: { edit: 'setCells', at: 'Revenue!J1048576', values: [[1]] } },
-    would_split: { input: { before: 'Revenue!4', count: 1 } }, pivot: { input: { before: "'Q1 Notes'!3", count: 1 }, in: 'pivot' },
+    would_split: { input: { before: 'Revenue!4', count: 1 } }, covered: { input: { before: 'Revenue!13', values: [[null, null, null, null, null, 9]] } }, pivot: { input: { before: "'Q1 Notes'!3", count: 1 }, in: 'pivot' },
   } },
   { edit: 'insertColumns', proves: 'S02', cases: {
     invalid: { input: { before: 'Gone!A', count: 1 } }, not_allowed: { input: { before: 'Input!B', count: 1 } }, unsupported: { input: { before: 'Revenue!C', count: 1 }, in: 'unknown' }, falls_off: { input: { before: 'Revenue!C', count: 5 }, first: { edit: 'setCells', at: 'Revenue!XFD1', values: [[1]] } },
-    would_split: { input: { before: 'Model!F', count: 1 } }, pivot: { input: { before: "'Q1 Notes'!G", count: 1 }, in: 'pivot' },
+    would_split: { input: { before: 'Model!F', count: 1 } }, covered: { input: { before: 'Revenue!G', values: [[null], [9]] } }, pivot: { input: { before: "'Q1 Notes'!G", count: 1 }, in: 'pivot' },
   } },
   { edit: 'deleteRows', proves: 'S03', cases: {
     invalid: { input: { rows: 'Gone!1:1' } }, not_allowed: { input: { rows: 'Input!2:2' } }, unsupported: { input: { rows: 'Revenue!8:8' }, in: 'unknown' }, would_split: { input: { rows: 'Revenue!3:3' } }, heading: { input: { rows: 'Deals!1:1' } }, pivot: { input: { rows: "'Q1 Notes'!3:3" }, in: 'pivot' }, everything: { input: { rows: 'Revenue!1:1048576' } },
@@ -90,7 +91,7 @@ export const everyRefusal: readonly RefusalCases[] = [
     missing_number: { input: { workbook: 'Budget.xlsx', become: { artifact: 'a_gone' } } }, mixed: { input: { workbook: 'Budget.xlsx', become: { artifact: 'a_1' }, oldIsFine: open } },
     nothing_to_change: { input: { workbook: 'Budget.xlsx', become: 'values' }, first: { edit: 'clearCells', range: 'Model!A7:A9' } },
   } },
-  { edit: 'setCalculation', proves: 'N10', cases: { nothing_changes: { input: {} } } },
+  { edit: 'setCalculation', proves: 'N10', cases: { nothing_to_change: { input: {} } } },
   { edit: 'rename', proves: 'A01', cases: { empty: { input: { title: ' ' } } } },
   { edit: 'addSheet', proves: 'S09', cases: { name_taken: { input: { name: 'deals' } }, bad_name: { input: { name: 'A/B' } } } },
   { edit: 'renameSheet', proves: 'S09', cases: { invalid: { input: { sheet: 'Gone', name: 'x' } }, name_taken: { input: { sheet: 'Revenue', name: 'Deals' } }, bad_name: { input: { sheet: 'Revenue', name: 'History' } }, pivot: { input: { sheet: 'Deals', name: 'x' }, in: 'pivot' }, unsupported: { input: { sheet: 'Deals', name: 'x' }, in: 'unknown' } } },

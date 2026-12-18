@@ -10,6 +10,7 @@ export const recalculate = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ random: z.boolean().optional() }),
   stored: record({ random: z.boolean() }),
   refuses: [],
+  results: 'not read',
   resolve: (_book, { random = false }) => ({ random }),
   check: () => undefined,
   touches: () => [{ writes: placeFrom('calculation/moment'), what: 'content' }],

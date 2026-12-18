@@ -155,8 +155,7 @@ export class SheetView {
     this.links.begin(lifetime, root.ownerDocument)
     this.totals.begin(lifetime)
     this.#hostChanged()
-    const { doing } = this.#state
-    if (doing.kind === 'typing') this.#hold(doing.attempt, doing.field.sheet, doing.field.at)
+    if (this.#state.doing.kind === 'typing') this.#hold(this.#state.doing)
     this.#ask()
     lifetime.until(this.pageFonts.open())
     this.#wantFonts()
@@ -251,7 +250,7 @@ export class SheetView {
     const field = fieldOf(after), sheetChanged = after.sheet !== before.sheet
     if (sheetChanged) this.#keep(before)
     if (after.choice !== before.choice || sheetChanged) { this.#keys = keysOfChoice(field === undefined ? this.sheet : this.sheetOf(field.sheet), after.choice); this.#notice = undefined }
-    if (after.doing.kind === 'typing' && (before.doing.kind !== 'typing' || before.doing.attempt !== after.doing.attempt)) this.#hold(after.doing.attempt, after.doing.field.sheet, after.doing.field.at)
+    if (after.doing.kind === 'typing' && (before.doing.kind !== 'typing' || before.doing.attempt !== after.doing.attempt)) this.#hold(after.doing)
     else if (after.doing.kind !== 'typing' && before.doing.kind === 'typing') { this.host.release(); this.#fieldKeys = undefined }
     for (const sent of after.sending) if (!before.sending.includes(sent)) this.#deliver(sent)
     if (questionShown(this.#state) !== undefined) this.#menu = undefined
@@ -350,8 +349,8 @@ export class SheetView {
     const choice = choiceOfKeys(home, this.#keys), at = this.#fieldKeys === undefined ? undefined : spotOfKeys(home, this.#fieldKeys)
     this.send({ kind: 'moved', sheet: shown.id, choice, field: at, message: 'Somebody deleted the cell you were typing in' })
   }
-  #hold(attempt: number, id: string, at: Spot): void {
-    const sheet = this.sheetOf(id), keys = keysOfSpot(sheet, at)
+  #hold({ attempt, field }: { readonly attempt: number; readonly field: Begin }): void {
+    const sheet = this.sheetOf(field.sheet), keys = keysOfSpot(sheet, field.at)
     this.#fieldKeys = keys
     if (keys.row === undefined || keys.column === undefined) return
     const taken = (person: PersonHere | undefined): void => { if (person !== undefined) this.send({ kind: 'taken', attempt, message: `${person.name} is typing in this cell` }) }

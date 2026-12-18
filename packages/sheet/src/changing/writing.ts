@@ -12,6 +12,7 @@ import { same } from './same.ts'
 import type { Content } from './step.ts'
 
 export type WriteReason = 'deleted' | 'not_allowed' | 'part_of_array' | 'part_of_sensitivity' | 'covered' | 'pivot' | 'linked'
+export const pasteReasons = ['deleted', 'not_allowed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'unsupported', 'unconfirmed', 'missing_number', 'in_the_way'] as const
 export const writeReasons = ['deleted', 'not_allowed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'unsupported', 'unconfirmed', 'missing_number'] as const
 export interface WhyNot<R extends string = WriteReason> { readonly reason: R; readonly message: string }
 export interface Spot { readonly row: RowKey; readonly column: ColumnKey }

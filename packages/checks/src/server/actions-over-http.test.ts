@@ -33,7 +33,7 @@ describe('the actions over HTTP', () => {
     const number = idIn(await boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { number: 5 } }]), 'change')
     await ben.edit(id, [{ edit: 'setLine', at: 'L1', to: { number: 6 } }])
     const clash = await boss.do('undo', { of: [number] })
-    expect(clash).toMatchObject({ status: 'to_review', reviewUrl: saying('/review/') })
+    expect(clash).toMatchObject({ status: 'needs_review', reviewUrl: saying('/review/') })
     expect(await ben.lines(id)).toEqual(['6'])
     expect(await boss.send('undo', { of: ['h_nothing'], changeId: boss.changeId() })).toMatchObject({ refused: 'invalid' })
     expect(status.boss()).toBe(400)

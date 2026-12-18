@@ -10,7 +10,8 @@ import { decimalMark, guardedText, valueIn } from './csv-values.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { markedValue, shownText } from './what-leaves.ts'
 
-const most = { rows: 1_048_576, columns: 16_384 } as const, newline = '\r\n'
+const most = { rows: 1_048_576, columns: 16_384 } as const, newline = '\r\n', mostFields = 20_000_000
+export class TooFarApart extends Error {}
 export function writeCsv(book: WorkbookReader, sheet: SheetId): string {
   const on = book.sheet(sheet)
   if (on === undefined) throw new Error('This sheet is not in the workbook')
@@ -29,6 +30,7 @@ export function writeCsv(book: WorkbookReader, sheet: SheetId): string {
       lastColumn = Math.max(lastColumn, column)
     }
   }
+  if (lastRow * lastColumn > mostFields) throw new TooFarApart(`The filled cells of this sheet lie too far apart for a CSV. It would have ${lastRow} rows of ${lastColumn} fields. Move the far cells closer, or download the Excel file`)
   const lines: string[] = []
   for (let row = 1; row <= lastRow; row++) { const line = rows.get(row), fields: string[] = []; for (let column = 1; column <= lastColumn; column++) fields.push(line?.get(column) ?? ''); lines.push(fields.join(',') + newline) }
   return lines.join('')

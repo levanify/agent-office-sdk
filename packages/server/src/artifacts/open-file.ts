@@ -1,4 +1,4 @@
-import { OpenArtifact, type ArtifactType, type Attempt, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Role, type Settled, type SettleContext, type StoredEdit, type Touch } from '@office/core'
+import { OpenArtifact, type ArtifactType, type Attempt, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch } from '@office/core'
 import type { Pages, PictureCutter } from '@office/draw'
 import type { ChangedPlace, CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, Written, Copy } from './served-type.ts'
 
@@ -10,6 +10,7 @@ export interface OpenFile {
   readonly takeBack: (recorded: Pick<Recorded, 'undo' | 'resultsBefore'>) => void
   readonly clashes: (mine: readonly Touch[], theirs: readonly Touch[]) => boolean
   readonly settle: (context: SettleContext) => Settled
+  readonly settledWith: (unsettled: Unsettled, context: SettleContext) => Settled
   readonly save: () => Uint8Array
   readonly writeOffice: (how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly cut?: PictureCutter }) => Written | Refusal
   readonly read: (ask: ReadAsk) => ReadPart | Refusal
@@ -53,6 +54,7 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       takeBack: (recorded) => { file.takeBack(recorded) },
       clashes: (mine, theirs) => file.clashes(mine, theirs),
       settle: (context) => file.settle(context),
+      settledWith: (unsettled, context) => file.settledWith(unsettled, context),
       save: () => file.save(),
       writeOffice: (how) => type.writeOffice(file.reader, how),
       read: (ask) => type.read(file.reader, ask),

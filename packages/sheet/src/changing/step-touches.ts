@@ -1,7 +1,7 @@
 import { placeFrom, type NonEmpty, type Touch } from '@office/core'
 import { boxIn } from '../model/boxes.ts'
 import type { Area } from '../model/cell.ts'
-import { placeOfArea, placeOfCell, placeOfColumns, placeOfNote, placeOfRows } from '../model/place.ts'
+import { placeOfArea, placeOfCell, placeOfColumns, placeOfDefined, placeOfNote, placeOfRows } from '../model/place.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { columnKey, rowKey, type SheetId } from '../model/ids.ts'
 import { linesOf } from './runs.ts'
@@ -40,7 +40,7 @@ function touch(book: WorkbookReader, touches: Touches, step: Step): void {
     case 'columnSizes': for (const { column } of step.items) touches.writes(placeOfColumns(step.sheet, column), 'format'); return
     case 'merges': styled(touches, sheet, areasOf(step.items, (area) => [area]), false); for (const area of areasOf(step.items, (a) => [a])) touches.writes(placeOfArea(step.sheet, area), 'existence'); return
     case 'links': styled(touches, sheet, areasOf(step.items, (l) => [l.area]), false); return
-    case 'inputRules': for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? step.sheet), 'content'); return
+    case 'inputRules': styled(touches, sheet, areasOf(step.items, (r) => r.areas), false); for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? step.sheet), 'content'); return
     case 'formatRules': styled(touches, sheet, areasOf(step.items, (r) => r.areas), false); return
     case 'tables': for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? step.sheet), 'content'); return
     case 'notes': for (const { from, to } of step.items) { const note = from ?? to; if (note !== undefined) { touches.writes(placeOfNote(step.sheet, note.row, note.column), 'content'); touches.uses(placeOfCell(step.sheet, note.row, note.column), 'existence') } } return
@@ -54,7 +54,7 @@ function touch(book: WorkbookReader, touches: Touches, step: Step): void {
     case 'sheetIn': touches.writes(placeFrom(step.sheet.id), 'existence'); return
     case 'sheetOut': touches.writes(placeFrom(step.sheet), 'existence'); return
     case 'sheetMoved': touches.writes(placeFrom('sheets'), 'format'); return
-    case 'names': for (const { from, to } of step.items) { const name = from ?? to; if (name !== undefined) touches.writes(placeFrom(`name/${name.name.toLowerCase()}`), 'content') } return
+    case 'names': for (const { from, to } of step.items) { const name = from ?? to; if (name !== undefined) touches.writes(placeOfDefined(name.name), 'content') } return
     case 'calculation': touches.writes(placeFrom('calculation'), 'content'); return
     case 'outside': touches.writes(placeFrom('outside'), 'content'); return
     case 'title': touches.writes(placeFrom('title'), 'content'); return

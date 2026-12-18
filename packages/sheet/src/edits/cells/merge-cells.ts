@@ -17,6 +17,7 @@ export const mergeCells = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ range: RangeAddress, how: z.enum(['merge', 'across', 'split']).describe('across makes one cell of each row'), contentMayGo: z.boolean().optional().describe('Say true only when a person agreed that content is lost or moves'), linksMayGo: LinksMayGo }),
   stored: record({ sheet: SheetId, area: Area, how: z.enum(['merge', 'across', 'split']), contentMayGo: z.boolean().optional(), linksMayGo: z.boolean().optional() }),
   refuses: mergeReasons,
+  results: 'not read',
   resolve: (book, { range, how, contentMayGo, linksMayGo }) => { const found = locate(book, range); return isRefusal(found) ? found : { sheet: found.sheet.id, area: found.area, how, ...(contentMayGo === true ? { contentMayGo } : {}), ...(linksMayGo === true ? { linksMayGo } : {}) } },
   check: (book, { sheet, area, how, contentMayGo, linksMayGo }) => within(hereOf(book, sheet, area), 'That range', (here) => saysNo(whyNotMerge(book, here, how, { contentMayGo, linksMayGo }))),
   touches: (book, { sheet, area, how }) => {

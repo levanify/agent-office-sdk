@@ -18,14 +18,13 @@ const withFonts = () => ({
     })
   },
 })
-const editors = /\/packages\/doc\//
 const server = process.env['OFFICE_SERVER'] ?? 'http://localhost:4100'
 
 const page = process.env['OFFICE_PAGE'] === 'chat' ? { input: fileURLToPath(new URL('./chat.html', import.meta.url)), folder: 'dist-chat' } : { input: fileURLToPath(new URL('./index.html', import.meta.url)), folder: 'dist' }
 
 export default defineConfig(({ mode }) => ({
   root: fileURLToPath(new URL('.', import.meta.url)),
-  plugins: [react(), babel({ exclude: [/node_modules/, editors], presets: [reactCompilerPreset({ panicThreshold: mode === 'check' ? 'all_errors' : 'none' })] }), withFonts()],
+  plugins: [react(), babel({ exclude: [/node_modules/], presets: [reactCompilerPreset({ panicThreshold: mode === 'check' ? 'all_errors' : 'none' })] }), withFonts()],
   build: { outDir: mode === 'check' ? 'dist-check' : page.folder, rolldownOptions: { input: page.input }, emptyOutDir: true, target: 'es2023', write: mode !== 'check', chunkSizeWarningLimit: 2_000 },
   server: { port: 5173, proxy: Object.fromEntries(['/v1', '/live', '/sign-in', '/sign-out', '/mcp'].map((path) => [path, { target: server, ws: path === '/live' }])) },
 }))

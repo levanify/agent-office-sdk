@@ -4,15 +4,11 @@ import { worked, type WorkedWorkbook } from './worked-workbook.ts'
 import type { WrittenCell } from './written-workbook.ts'
 
 const amount = (n: number) => Amount.parse(n), numbers = { A1: 'Sum', A2: 1, A3: 2, A4: 4, A5: 8, A6: 16 }
-function hide(made: WorkedWorkbook, rows: readonly number[], hidden = true): void {
+function hide(made: WorkedWorkbook, rows: readonly number[], why: 'by hand' | 'by a filter' | 'shown again' = 'by hand'): void {
   for (const row of rows) {
     const found = made.book.find(`S!A${row}`)
-    if (found !== undefined) made.book.putRowSize(found.sheet.id, found.area.fromRow, { hidden, level: amount(0), folded: false })
+    if (found !== undefined) made.book.putRowSize(found.sheet.id, found.area.fromRow, { hidden: why !== 'shown again', ...(why === 'by a filter' ? { filtered: true } : {}), level: amount(0), folded: false })
   }
-}
-function filter(made: WorkedWorkbook, area: string | undefined): void {
-  const found = made.book.find(`S!${area ?? 'A1'}`)
-  if (found !== undefined) made.book.putPart(found.sheet.id, 'filter', area === undefined ? null : { area: found.area, columns: [{ column: found.area.fromColumn, blanks: true }] })
 }
 
 describe('totals and hidden rows', () => {
@@ -22,19 +18,28 @@ describe('totals and hidden rows', () => {
     hide(made, [3, 5])
     made.settle()
     expect(made.values('C1', 'C2', 'C3', 'C4', 'C5')).toEqual([31, 21, 5, 3, 31])
-    hide(made, [3], false)
+    hide(made, [3], 'shown again')
     made.settle()
     expect(made.values('C1', 'C2', 'C3', 'C4', 'C5')).toEqual([31, 23, 5, 4, 31])
   })
   it('N05 leaves rows that a filter hides out of every SUBTOTAL, and takes them back', () => {
     const made = worked({ ...numbers, C1: '=SUBTOTAL(9,A2:A6)', C2: '=SUBTOTAL(104,A2:A6)', D1: '=C1*10' })
-    filter(made, 'A1:A6')
-    hide(made, [5, 6])
+    hide(made, [5, 6], 'by a filter')
     made.settle()
     expect(made.values('C1', 'C2', 'D1')).toEqual([7, 4, 70])
-    filter(made, undefined)
+    hide(made, [5, 6], 'shown again')
     made.settle()
-    expect(made.values('C1', 'C2', 'D1')).toEqual([31, 4, 310])
+    expect(made.values('C1', 'C2', 'D1')).toEqual([31, 16, 310])
+  })
+  it('N05 counts a row hidden by hand inside a filtered area in SUBTOTAL 1 to 11', () => {
+    const made = worked({ ...numbers, C1: '=SUBTOTAL(9,A2:A6)', C2: '=SUBTOTAL(109,A2:A6)' })
+    hide(made, [6], 'by a filter')
+    hide(made, [3])
+    made.settle()
+    expect(made.values('C1', 'C2')).toEqual([15, 13])
+    hide(made, [6])
+    made.settle()
+    expect(made.values('C1', 'C2')).toEqual([31, 13])
   })
   it('N05 counts no total twice', () => {
     const made = worked({ A1: 1, A2: 2, A3: '=SUBTOTAL(9,A1:A2)', A4: 5, A5: '=1+SUBTOTAL(9,A4)', A6: '=SUM(A1:A2)', A7: '=SUBTOTAL(9,A1:A6)', A8: '=AGGREGATE(9,3,A1:A7)', A9: '=AGGREGATE(9,4,A1:A2,A7)' })

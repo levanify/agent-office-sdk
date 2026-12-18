@@ -18,6 +18,7 @@ export const clearCells = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ range: RangeAddress, what: z.enum(['content', 'formats', 'notes', 'hyperlinks', 'everything']).optional().describe('content is the default, and keeps the look'), linksMayGo: LinksMayGo }),
   stored: record({ sheet: SheetId, area: Area, what: z.enum(['content', 'formats', 'notes', 'hyperlinks', 'everything']), linksMayGo: z.boolean().optional() }),
   refuses: writeReasons,
+  results: 'not read',
   resolve: (book, { range, what = 'content', linksMayGo }) => { const found = locate(book, range); return isRefusal(found) ? found : { sheet: found.sheet.id, area: found.area, what, ...(linksMayGo === true ? { linksMayGo } : {}) } },
   check: (book, { sheet, area, what, linksMayGo }) => within(hereOf(book, sheet, area), 'That range', (here) => {
     const spots = clearing(here)
@@ -28,7 +29,8 @@ export const clearCells = defineEdit<WorkbookReader, Workbook>()({
     if (here !== undefined) {
       if (what === 'content' || what === 'everything') { touches.contents(sheet, clearing(here).map((s) => coming(s.row, s.column, undefined))); touches.boxes(here.sheet, [here.box], 'writes', 'content') }
       if (what === 'formats' || what === 'everything') { touches.boxes(here.sheet, [here.box], 'writes', 'format'); touches.boxes(here.sheet, [here.box], 'writes', 'meaning') }
-      if (what === 'notes' || what === 'hyperlinks') touches.boxes(here.sheet, [here.box], 'writes', 'format')
+      if (what === 'notes' || what === 'everything') touches.notes(here.sheet, [here.box])
+      if (what === 'hyperlinks') touches.boxes(here.sheet, [here.box], 'writes', 'format')
     }
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },

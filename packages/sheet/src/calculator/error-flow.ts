@@ -16,6 +16,8 @@ function callsIn(formula: Formula, book: WorkbookReader, take: (name: string, ca
     if (bound.has(lower)) continue
     if (token.called && functionNamed(token.text) !== undefined || token.text === 'LET' || token.text === 'LAMBDA') { take(token.text, true); continue }
     const named = token.sheet?.book === undefined ? book.names.find((n) => n.name.toLowerCase() === lower) : undefined
+    const isTable = named === undefined && !token.called && token.sheet === undefined && book.sheets.some((s) => s.parts.tables.some((t) => t.name.toLowerCase() === lower))
+    if (isTable) continue
     if (named === undefined || deep > deepestNames) take(token.text, token.called)
     else callsIn(loadFormula(named.means), book, take, deep + 1)
   }

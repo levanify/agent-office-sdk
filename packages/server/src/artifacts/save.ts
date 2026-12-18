@@ -1,4 +1,4 @@
-import { atLeast, ChangeId, isRefusal, placesIn, refuse, RequestId, Revision, standing, UserText, type Attempt, type Change, type Context, type Guard, type LinkedRange, type RawEdit, type Recorded, type Refusal, type Role, type SettleContext, type StoredEdit, type Touch, Address, ArtifactId } from '@office/core'
+import { atLeast, ChangeId, isRefusal, placesIn, refuse, RequestId, Revision, standing, UserText, type Attempt, type Change, type Context, type Guard, type LinkedRange, type RawEdit, type Recorded, type Refusal, type Role, type SettleContext, type StoredEdit, type Unsettled, type Touch, Address, ArtifactId } from '@office/core'
 import { artifact } from '../store/artifact.ts'
 import { change as changes } from '../store/change.ts'
 import { draftFile } from '../store/draft-file.ts'
@@ -6,9 +6,11 @@ import { job } from '../store/job.ts'
 import { upload } from '../store/upload.ts'
 import { workspace } from '../store/workspace.ts'
 import { freshId } from '../store/together/transaction.ts'
+import { limits } from '../access/limits.data.ts'
 import { packed, type HeldFile } from './held.ts'
 import { NeedMore, type About, type Opened, type Wanted, type Work } from './keeper.ts'
 import { keepLinks } from './links.ts'
+import { paperOf } from './paper.ts'
 import { keepSearch } from './entries.ts'
 import { citedAs, keepSources } from './source-files.ts'
 
@@ -75,12 +77,20 @@ async function bytesOf(work: Work, id: string): Promise<Uint8Array | undefined> 
   return path === null || path === undefined ? undefined : work.world.files.get(work.asking.organisation, path)
 }
 const numbered = ({ refusal, index }: Attempt): Refusal => (index === 0 ? refusal : refuse(refusal.refused, `Edit ${index + 1}: ${refusal.message}`))
+const spot = limits.work.onTheSpot
+async function calculated(work: Work, opened: Opened, unsettled: Unsettled, settle: SettleContext, which: string): Promise<Recorded | Refusal> {
+  const { held } = opened, done = await work.apart('calculate', which, async () => ({ takes: { of: await paperOf(work, opened, held.revision), unsettled, settle: { ...settle, atMost: limits.work.apart } }, revision: held.revision }))
+  if (isRefusal(done)) return done
+  held.file.replay(done.made)
+  return done.made
+}
 async function made(work: Work, opened: Opened, now: string, make: Plan['make']): Promise<Recorded | Refusal> {
-  const brought = new Map<string, Uint8Array | undefined>()
+  const { held, row, role } = opened, which = `${row.id}/${held.key.branch}@${held.revision} ${role ?? ''}`, there = work.workedOut('calculate', which), settle = { now, fresh: 'no' } as const, brought = new Map<string, Uint8Array | undefined>()
+  if (there !== undefined) { if (!isRefusal(there)) held.file.replay(there.made); return isRefusal(there) ? there : there.made }
   for (;;) {
     const files: Wanted[] = [], uploads = new Set<string>(), lacks: Lacks = { file: (id) => { files.push({ artifact: id, branch: 'main', how: 'source' }) }, upload: (id) => { uploads.add(id) } }
-    const tried = make(opened.held, contextFor(work, opened.role, now, brought, lacks), { now, fresh: 'no' })
-    if (files.length === 0 && uploads.size === 0) return isRefusal(tried) || !('refusal' in tried) ? tried : numbered(tried)
+    const tried = make(opened.held, contextFor(work, opened.role, now, brought, lacks), { ...settle, atMost: spot })
+    if (files.length === 0 && uploads.size === 0) return isRefusal(tried) || !('refusal' in tried) ? tried : tried.unsettled === undefined ? numbered(tried) : calculated(work, opened, tried.unsettled, settle, which)
     if (!isRefusal(tried) && !('refusal' in tried)) opened.held.file.takeBack(tried)
     if (files.length > 0) throw new NeedMore(files)
     for (const id of uploads) brought.set(id, await bytesOf(work, id))
@@ -89,7 +99,7 @@ async function made(work: Work, opened: Opened, now: string, make: Plan['make'])
 export function resolvedAt(held: HeldFile, base: number, edits: readonly RawEdit[], context: Context, settle: SettleContext): readonly StoredEdit[] | Attempt {
   return held.asOf(base, () => {
     const tried = held.file.request(edits, context, settle)
-    if ('refusal' in tried) return tried
+    if ('refusal' in tried) return tried.unsettled?.edits ?? tried
     held.file.takeBack(tried)
     return tried.edits
   })
@@ -124,8 +134,12 @@ const isDue = ({ settled_on: on }: Opened['row'], today: string): boolean => on 
 const isOld = ({ row, held }: Opened, today: string): boolean => isDue(row, today) && held.revision === row.revision
 type By = () => Promise<Author>
 async function settleDay(work: Work, opened: Opened, by: By, now: string): Promise<void> {
-  const settled = opened.held.file.settle({ now, fresh: 'day' }), today = now.slice(0, 10)
-  if (settled.count === 0) { await work.tx.tell(artifact.settled, { id: opened.row.id, on: today }); return }
+  const { held } = opened, today = now.slice(0, 10), here = held.file.settle({ now, fresh: 'day', atMost: spot })
+  if (here.unfinished === true) held.file.takeBack({ undo: [], resultsBefore: here.before })
+  const apart = here.unfinished === true ? await calculated(work, opened, { edits: [], undo: [], touched: [], startsFrom: [] }, { now, fresh: 'day' }, `${opened.row.id} ${today}`) : undefined
+  if (isRefusal(apart)) { await work.tx.tell(artifact.settled, { id: opened.row.id, on: today }); return }
+  const settled = apart === undefined ? here : { after: apart.results, before: apart.resultsBefore, count: apart.moved }
+  if (settled.after === undefined) { await work.tx.tell(artifact.settled, { id: opened.row.id, on: today }); return }
   const recorded: Recorded = { edits: [], undo: [], touched: [], results: settled.after, resultsBefore: settled.before, moved: settled.count }
   await write(work, opened, recorded, { author: { ...await by(), via: 'system' }, says: `Calculated for ${today}` }, today)
 }

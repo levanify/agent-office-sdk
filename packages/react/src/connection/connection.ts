@@ -27,7 +27,7 @@ export type FileState =
   | { readonly state: 'failed'; readonly failure: Failure }
 
 export interface ToApprove { readonly ids: string; readonly after: () => void; readonly left: () => void }
-export type TakenBack = 'done' | 'to_review' | 'left'
+export type TakenBack = 'done' | 'needs_review' | 'left'
 export interface Saying { readonly id: number; readonly message: string }
 
 const keyOf = ({ person, organisation }: Me): string => `${person.id} ${organisation.id}`
@@ -99,7 +99,7 @@ export class Connection {
   }
   readonly takeBack = async (of: readonly string[], what: string): Promise<TakenBack> => {
     const done = await this.papers.undo(of)
-    if (done.review !== undefined) { this.toReview(done.review); return 'to_review' }
+    if (done.review !== undefined) { this.toReview(done.review); return 'needs_review' }
     return new Promise((go) => { this.follow(done, () => { this.say(`Took back: ${what}`); go('done') }, () => { go('left') }) })
   }
   readonly toReview = (address: string): void => { this.#office.show(screenAt(address).screen); this.say('Others have changed some of it since. Decide what goes back') }

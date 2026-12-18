@@ -32,7 +32,7 @@ describe('two servers behind one address', () => {
     const person = new LivePerson((hear) => overTheWire(`${(origins[n] ?? '').replace('http', 'ws')}/live`, hear)), ends = Promise.withResolvers<'welcome' | 'closed'>()
     void person.next('welcome').then(() => { ends.resolve('welcome') })
     void person.next('closed').then(() => { ends.resolve('closed') })
-    person.say({ kind: 'hello', artifact, revision: 0, ticket })
+    person.say({ kind: 'hello', id: artifact, revision: 0, ticket })
     const which = await ends.promise
     person.leave()
     return which

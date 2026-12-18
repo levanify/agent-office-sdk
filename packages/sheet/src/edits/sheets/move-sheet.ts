@@ -14,6 +14,7 @@ export const moveSheet = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ sheet: SheetName, position: z.int().min(1).describe('From 1, as the tabs stand') }),
   stored: record({ sheet: SheetId, after: SheetId.nullable() }),
   refuses: ['deleted', 'unsupported'],
+  results: 'not read',
   resolve: (book, { sheet, position }) => { const id = sheetSaid(book, sheet), after = isRefusal(id) ? id : afterPosition(book, position, id); return isRefusal(id) ? id : isRefusal(after) ? after : { sheet: id, after } },
   check: (book, { sheet }) => (book.sheet(sheet) === undefined ? missing('That sheet') : saysNo(whyNotShift(book))),
   touches: () => [{ writes: placeFrom('sheets'), what: 'format' }],

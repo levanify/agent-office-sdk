@@ -8,7 +8,7 @@ import { columnGap, columnsLikeLeft, openingColumns } from '../../changing/new-l
 import { headColumns, putWrites } from '../../changing/put-writes.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
 import { ColumnRuns } from '../../changing/runs.ts'
-import { shiftReasons, whyNotOpen } from '../../changing/splitting.ts'
+import { openReasons, whyCovered, whyNotOpen } from '../../changing/splitting.ts'
 import { locate } from '../../changing/where.ts'
 import { keysDown, widthOf, writesFrom, Writes } from '../../changing/writes.ts'
 import { ColumnKey, SheetId } from '../../model/ids.ts'
@@ -20,7 +20,8 @@ export const insertColumns = defineEdit<WorkbookReader, Workbook>()({
   name: 'insertColumns', version: 1, role: 'editor', says: 'Put new columns to the left of a column. They look like the column on their left',
   input: z.strictObject({ before: RangeAddress, values: Values.optional(), count: z.int().min(1).max(10_000).optional().describe('How many, when there is nothing to write in them'), as: As.optional() }),
   stored: record({ sheet: SheetId, before: ColumnKey, columns: ColumnRuns, writes: Writes, as: UserText.optional() }),
-  refuses: shiftReasons,
+  refuses: openReasons,
+  results: 'not read',
   resolve: (book, { before, values = [], count, as }, { ids }) => {
     const found = locate(book, /![A-Za-z]{1,3}$/.test(before) ? `${before}:${before.slice(before.lastIndexOf('!') + 1)}` : before)
     if (isRefusal(found)) return found
@@ -30,9 +31,9 @@ export const insertColumns = defineEdit<WorkbookReader, Workbook>()({
     const writes = writesFrom(book, values, { sheet: id, rows: keysDown(sheet, 1, values.length), columns: keys, own: made[0], made })
     return isRefusal(writes) ? writes : { sheet: id, before: area.fromColumn, columns, writes, ...(as === undefined ? {} : { as: words(as) }) }
   },
-  check: (book, { sheet: id, before, columns }) => {
+  check: (book, { sheet: id, before, columns, writes }) => {
     const sheet = book.sheet(id), gap = sheet === undefined ? undefined : columnGap(sheet, before)
-    return sheet === undefined || gap === undefined ? missing('The column to insert beside') : saysNo(whyNotOpen(book, sheet, 'columns', gap.at, columns.reduce((n, run) => n + run.count, 0)))
+    return sheet === undefined || gap === undefined ? missing('The column to insert beside') : saysNo(whyNotOpen(book, sheet, 'columns', gap.at, columns.reduce((n, run) => n + run.count, 0)) ?? whyCovered(sheet, 'columns', gap.at, writes))
   },
   touches: (book, { sheet, before, writes }) => openingColumns(book, sheet, before, writes),
   apply: (book, { sheet, before, columns, writes, as }) => undoable(book, (to) => {

@@ -17,10 +17,10 @@ export class Findings {
   readonly #twins = new Set<Place>()
   readonly #seats = new Map<BlockId, BlockId>()
   readonly #notePairs: (readonly [Element, Element])[] = []
-  readonly #edges: Map<string, string>
+  readonly #edges: Map<string, { readonly path: string; readonly by: Making | undefined }>
   readonly #noteSeats = new WeakMap<Making, NotesSeat>()
   readonly #looks = new WeakMap<Element, SeenLook>()
-  constructor(mine: DocReader, edges: ReadonlyMap<string, string>) { this.#mine = mine; this.#edges = new Map(edges) }
+  constructor(mine: DocReader, edges: ReadonlyMap<string, string>) { this.#mine = mine; this.#edges = new Map([...edges].map(([theirs, path]) => [theirs, { path, by: undefined }])) }
   get asks(): readonly Asked[] { return [...this.#asks.values()] }
   get notes(): readonly string[] { return [...this.#notes] }
   get twins(): readonly Place[] { return [...this.#twins] }
@@ -32,8 +32,8 @@ export class Findings {
   readonly seat = (theirs: BlockId, own: BlockId | undefined): void => { if (own === undefined) this.#seats.delete(theirs); else this.#seats.set(theirs, own) }
   readonly seatOf = (theirs: BlockId): BlockId | undefined => this.#seats.get(theirs)
   readonly notesOf = (making: Making): NotesSeat => { const seat = this.#noteSeats.get(making) ?? notesSeat(making); this.#noteSeats.set(making, seat); return seat }
-  readonly edgeMade = (theirs: string, own: string): void => { this.#edges.set(theirs, own) }
-  readonly edgeOf = (theirs: string): string | undefined => this.#edges.get(theirs)
+  readonly edgeMade = (theirs: string, path: string, by: Making): void => { this.#edges.set(theirs, { path, by }) }
+  readonly edgeOf = (theirs: string, making: Making): string | undefined => { const known = this.#edges.get(theirs); return known !== undefined && (known.by === making || making.doc.part(known.path) !== undefined) ? known.path : undefined }
   readonly look = (run: Element | undefined, paragraph: Element, inside: StyleLayers, read: () => RunFormat): RunFormat => {
     const known = run === undefined ? undefined : this.#looks.get(run)
     if (known?.paragraph === paragraph && known.inside === inside) return known.look

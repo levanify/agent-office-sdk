@@ -17,6 +17,7 @@ export const addSheet = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ name: SheetName, position: Position, as: As.optional() }),
   stored: record({ id: SheetId, name: UserText, after: SheetId.nullable(), as: UserText.optional() }),
   refuses: sheetReasons,
+  results: 'not read',
   resolve: (book, { name, position, as }, { ids }) => { const after = afterPosition(book, position); return isRefusal(after) ? after : { id: newSheetId(ids), name: words(name), after, ...(as === undefined ? {} : { as: words(as) }) } },
   check: (book, { name }) => saysNo(whyNotName(book, name)),
   touches: (_book, { name }) => [{ writes: placeOfName(name), what: 'content' }],

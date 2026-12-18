@@ -22,6 +22,7 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
   }),
   stored: record({ shape: DrawingId, anchor: Anchor, name: UserText, about: UserText.optional() }),
   refuses: ['deleted', 'not_allowed'],
+  results: 'not read',
   resolve: (book, input) => {
     const found = drawingAt(book, input.shape, () => true, 'drawing')
     if (isRefusal(found)) return found

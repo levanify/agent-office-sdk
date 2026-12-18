@@ -1,4 +1,4 @@
-import type { Reference } from '../model/cell.ts'
+import type { Formula, Reference } from '../model/cell.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { takeAt } from './call.ts'
 import { readStored } from './formula-stored.ts'
@@ -9,14 +9,15 @@ import { wholeTable, type TableWords } from './table-words.ts'
 
 interface Around { readonly arrays: boolean; readonly words: ReadonlyMap<string, boolean>; readonly names: readonly string[] }
 const deepestNames = 20
-export const givesBlock = (tree: Tree, book: WorkbookReader, sheet: SheetReader, references: readonly Reference[]): boolean => new Shape(book, sheet, references).needsArrays(tree)
+type Naming = Pick<WorkbookReader, 'names' | 'sheets'>
+export const givesBlock = (tree: Tree, book: Naming, sheet: SheetReader, references: readonly Reference[]): boolean => new Shape(book, sheet, references).needsArrays(tree)
 
 class Shape {
-  readonly #book: WorkbookReader
+  readonly #book: Naming
   readonly #sheet: SheetReader
   readonly #references: readonly Reference[]
   #lifted = 0
-  constructor(book: WorkbookReader, sheet: SheetReader, references: readonly Reference[]) { this.#book = book; this.#sheet = sheet; this.#references = references }
+  constructor(book: Naming, sheet: SheetReader, references: readonly Reference[]) { this.#book = book; this.#sheet = sheet; this.#references = references }
   needsArrays(tree: Tree): boolean { return this.many(tree, { arrays: false, words: new Map(), names: [] }) || this.#lifted > 0 }
   many(tree: Tree, around: Around): boolean {
     switch (tree.kind) {
@@ -73,3 +74,6 @@ class Shape {
   }
 }
 const isWhole = (tree: Tree): boolean => tree.kind === 'value' && typeof tree.value === 'number' && tree.value >= 1
+export function spillsIn(formula: Formula, book: Naming, sheet: SheetReader): boolean {
+  try { return givesBlock(treeFrom(tokensOf(formula)), book, sheet, formula.parts.filter((p) => typeof p !== 'string')) } catch (problem) { if (problem instanceof Unreadable) return false; throw problem }
+}

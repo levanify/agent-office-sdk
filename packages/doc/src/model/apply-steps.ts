@@ -31,7 +31,7 @@ export function applySteps(doc: Doc, { steps }: Steps): Steps {
   return { steps: back, ...(shownToAll(doc, back) ? { shown: 'to all' } : {}) }
 }
 
-export type StepRefusal = Refusal<'deleted' | 'changed'>
+export type StepRefusal = Refusal<'deleted' | 'changed_since'>
 export function checkSteps(doc: DocReader, { steps }: Steps): StepRefusal | undefined {
   const made = new Set<string>(), gone = new Set<string>(), parts = new Set<string>()
   const there = (id: BlockId): boolean => made.has(id) || (!gone.has(id) && doc.storyOf(id) !== undefined)
@@ -39,7 +39,7 @@ export function checkSteps(doc: DocReader, { steps }: Steps): StepRefusal | unde
     if (step.kind === 'instead') {
       if (!there(step.of)) return refuse('deleted', 'That part of the document is no longer there')
       const now = made.has(step.of) ? undefined : doc.find(step.of), next = readKept(step.xml)
-      if (now !== undefined && markOfTree(now) !== step.was) return refuse('changed', 'That part of the document has changed since. Read it again')
+      if (now !== undefined && markOfTree(now) !== step.was) return refuse('changed_since', 'That part of the document has changed since. Read it again')
       const stays = new Set<string>(idsIn(next))
       for (const id of now === undefined ? [] : idsIn(now)) if (!stays.has(id)) gone.add(id)
       for (const id of stays) { made.add(id); gone.delete(id) }
@@ -57,7 +57,7 @@ export function checkSteps(doc: DocReader, { steps }: Steps): StepRefusal | unde
       if (step.part?.xml !== undefined) for (const id of idsIn(readKept(step.part.xml))) made.add(id)
     } else if (step.kind === 'chart') {
       const why = whyNotChartStep(chartsRead(doc), step.step)
-      if (why !== undefined) return refuse(why.refused === 'deleted' ? 'deleted' : 'changed', why.message)
+      if (why !== undefined) return refuse(why.refused === 'deleted' ? 'deleted' : 'changed_since', why.message)
     } else if ((step.kind === 'slot' || step.kind === 'relation') && !parts.has(step.path) && doc.part(step.path) === undefined) return refuse('deleted', 'That part of the file is no longer there')
   }
   return undefined

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { worked } from './worked-workbook.ts'
+import { worked, WorkedWorkbook } from './worked-workbook.ts'
+import { writtenWorkbook } from './written-workbook.ts'
 
 describe('what a formula hangs on', () => {
   it('N11 keeps the range a formula names when INDIRECT stops pointing at the same range', () => {
@@ -19,5 +20,18 @@ describe('what a formula hangs on', () => {
     made.book.putPart(found.sheet.id, 'merges', [])
     made.settle()
     expect(made.values('A1', 'A2', 'A3', 'C1')).toEqual([1, 2, 3, 6])
+  })
+  it('N12 fills a spill that the file saved as #SPILL! once the cell or merge in its way is gone', () => {
+    const cells = { A1: { formula: '=SEQUENCE(3)', kind: 'dynamic', saved: { error: '#SPILL!' } }, C1: { formula: '=COUNT(A1:A3)', saved: 0 } } as const
+    const typed = new WorkedWorkbook({ sheets: { S: { ...cells, A2: 'x' } } })
+    typed.type({ A2: undefined })
+    expect(typed.values('A1', 'A2', 'A3', 'C1')).toEqual([1, 2, 3, 3])
+    const merged = writtenWorkbook({ sheets: { S: cells } }), found = merged.find('S!A2:B2')
+    if (found === undefined) throw new Error('A2 is there')
+    merged.putPart(found.sheet.id, 'merges', [found.area])
+    const made = new WorkedWorkbook(merged)
+    made.book.putPart(found.sheet.id, 'merges', [])
+    made.settle()
+    expect(made.values('A1', 'A2', 'A3', 'C1')).toEqual([1, 2, 3, 3])
   })
 })

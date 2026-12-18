@@ -17,6 +17,7 @@ export const setCells = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ at: CellAddress, values: Values, linksMayGo: LinksMayGo }),
   stored: record({ sheet: SheetId, writes: Writes, linksMayGo: z.boolean().optional() }),
   refuses: writeReasons,
+  results: 'not read',
   resolve: (book, { at, values, linksMayGo }) => {
     const found = locateCell(book, at)
     if (isRefusal(found)) return found

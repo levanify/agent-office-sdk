@@ -31,7 +31,7 @@ describe('V03 a server with a licence', () => {
   const acme = (): Company => { const its = people.get('acme'); if (its === undefined) throw new Error('The company comes first'); return its }
   const goesLive = (office: Office, key: string, artifact: string): LivePerson => {
     const person = new LivePerson((hear) => { const connection = office.rooms.connect({ send: hear, close: () => undefined }); return { send: (text) => { connection.said(text) }, leave: () => { connection.end() } } })
-    void office.rooms.tickets.keep(key).then((ticket) => { person.say({ kind: 'hello', artifact, ticket }) })
+    void office.rooms.tickets.keep(key).then((ticket) => { person.say({ kind: 'hello', id: artifact, ticket }) })
     return person
   }
   const passes = async (office: Office, hours: number): Promise<void> => { for (let i = 0; i <= hours; i++) { await office.licence?.keepTime(); if (i < hours) clock.now = new Date(clock.now.getTime() + 3_600_000) } }
@@ -66,7 +66,7 @@ describe('V03 a server with a licence', () => {
     expect(await its.send('undo', { of: [idIn(done, 'change')], changeId: its.changeId() })).toMatchObject(refused)
     expect(await its.send('restore', { id, revision: 1, baseRevision: numberIn(done) + 1, changeId: its.changeId() })).toMatchObject(refused)
     live.say(changing(7, numberIn(done) + 1, [puts('nothing', 'late')]))
-    expect(await live.next('refused')).toMatchObject({ turn: 7, reason: 'not_allowed', message: saying('ended on 30 June 2027') })
+    expect(await live.next('refused')).toMatchObject({ turn: 7, refused: 'not_allowed', message: saying('ended on 30 June 2027') })
     expect(good(await its.send('edit', whole))).toMatchObject({ change: idIn(done, 'change'), revision: numberIn(done) })
     expect(await its.lines(id)).toEqual(['in time', 'just in time'])
     expect(await its.do('download', { id, format: 'office' })).toMatchObject({ status: 'ready', url: anyText() })

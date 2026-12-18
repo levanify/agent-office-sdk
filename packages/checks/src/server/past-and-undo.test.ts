@@ -31,7 +31,7 @@ describe('history, undo and restore', () => {
     const bob = await joins(office, acme, 'bob', 'editor'), id = await acme.boss.note('Built on', ['a', 'b'], acme.shared), mine = await acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'A' } }, { edit: 'setLine', at: 'L2', to: { text: 'B' } }])
     await bob.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'bob' } }])
     const changeId = acme.boss.changeId(), ask = { of: [idIn(mine, 'change')], changeId }, undone = good(await acme.boss.send('undo', ask)), draft = draftIn(undone)
-    expect(undone).toMatchObject({ status: 'to_review' })
+    expect(undone).toMatchObject({ status: 'needs_review' })
     expect(draftIn(good(await acme.boss.send('undo', ask)))).toBe(draft)
     expect(await read(id)).toEqual(['bob', 'B'])
     const [clash, ...more] = await clashesOf(acme.boss, id, draft)

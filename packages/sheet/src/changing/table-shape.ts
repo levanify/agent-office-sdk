@@ -2,19 +2,19 @@ import { isRefusal, record, refuse, UserText, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { readFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
-import { boxIn, crosses, sizeOf } from '../model/boxes.ts'
+import { boxIn, sizeOf } from '../model/boxes.ts'
 import type { Area } from '../model/cell.ts'
 import type { ColumnKey, SheetId, TableId } from '../model/ids.ts'
 import { Table } from '../model/sheet-parts.ts'
-import { freeHeading, tableBox, tableBoxes, uniqueName } from '../model/table-area.ts'
+import { freeHeading, tableBox, uniqueName } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { filledIn, type Here } from './edit-parts.ts'
 import { words } from './lasting.ts'
 import { allNames, whyBadName } from './name-rules.ts'
 import { headingText } from './put-writes.ts'
+import { besideTable, whyTogether } from './kept-apart.ts'
 import type { Recording } from './recording.ts'
 import { releaseRows } from './released-rows.ts'
-import { blocksOf } from './splitting.ts'
 import { renameHeadings, renameTable } from './table-words.ts'
 import { nameOf, whyNotWrite, whyProtected, type WhyNot } from './writing.ts'
 
@@ -35,26 +35,22 @@ export const nextTableName = (book: WorkbookReader): string => { const taken = n
 export interface TablePlan { readonly headings: boolean; readonly name: string; readonly headingsMayBecomeText?: boolean | undefined; readonly own?: TableId | undefined }
 export function whyNotTable(book: WorkbookReader, { sheet, box }: Here, { headings, name, headingsMayBecomeText = false, own }: TablePlan): WhyNot<TableReason> | undefined {
   const mine = sheet.parts.tables.find((t) => t.id === own)?.name.toLowerCase()
-  const wrong = (what: string): WhyNot<'in_the_way'> => ({ reason: 'in_the_way', message: `${what} is in the way. A table cannot overlap it` }), taken = allNames(book).find((n) => n.toLowerCase() === name.toLowerCase() && mine !== n.toLowerCase())
+  const taken = allNames(book).find((n) => n.toLowerCase() === name.toLowerCase() && mine !== n.toLowerCase())
   const bad = whyBadName(name) ?? (sheet.parts.protection === null ? undefined : whyProtected({ ...sheet, parts: { ...sheet.parts, protection: { allowed: [] } } }, 'formatCells', 'making a table'))
   if (bad !== undefined) return bad
   if (taken !== undefined) return { reason: 'name_taken', message: `The name ${taken} is taken. Choose another one` }
   if (sizeOf(box).rows < (headings ? 2 : 1)) return { reason: 'in_the_way', message: 'A table needs one row of headings and at least one row under it' }
-  const other = tableBoxes(sheet).find((t) => t.table.id !== own && crosses(t.box, box)), block = blocksOf(sheet).find((b) => crosses(b.box, box)), merge = sheet.parts.merges.flatMap((m) => boxIn(sheet, m) ?? []).find((m) => crosses(m, box)), filter = sheet.parts.filter === null ? undefined : boxIn(sheet, sheet.parts.filter.area)
-  if (other !== undefined) return wrong(`The table ${other.table.name}`)
-  if (block !== undefined) return wrong(`${block.kind === 'array' ? 'The array formula' : 'The sensitivity table'} in ${nameOf(sheet, block.box)}`)
-  if (merge !== undefined) return wrong(`The merged cell ${nameOf(sheet, merge)}`)
-  if (filter !== undefined && crosses(filter, box)) return wrong(`The filter in ${nameOf(sheet, filter)}`)
+  const apart = whyTogether(sheet, [{ kind: 'table', box }], besideTable(sheet, mine ?? ''))
+  if (apart !== undefined) return apart
   for (const { row, column, at } of filledIn(sheet, box)) {
     const cell = sheet.cell(row, column)
-    if (cell?.spilledFrom !== undefined || cell?.formula?.kind === 'dynamic') return wrong(`A formula that fills several cells, in ${nameOf(sheet, { fromRow: at.row, toRow: at.row, fromColumn: at.column, toColumn: at.column })},`)
     if (headings && at.row === box.fromRow && cell?.formula !== undefined && !headingsMayBecomeText) return { reason: 'heading', message: `The heading in ${nameOf(sheet, { fromRow: at.row, toRow: at.row, fromColumn: at.column, toColumn: at.column })} is a formula, and a heading is text. Ask a person, and then add "headingsMayBecomeText": true` }
   }
   return undefined
 }
-export function whyNoTotals(book: WorkbookReader, sheet: SheetReader, box: Box): WhyNot<TableReason> | undefined {
+export function whyNoTotals(book: WorkbookReader, sheet: SheetReader, box: Box, name: string): WhyNot<TableReason> | undefined {
   const under = { ...box, fromRow: box.toRow + 1, toRow: box.toRow + 1 }, filled = [...filledIn(sheet, under)].filter((s) => { const cell = sheet.cell(s.row, s.column); return cell !== undefined && (cell.typed !== null || cell.formula !== undefined || cell.spilledFrom !== undefined) })
-  return filled.length === 0 ? whyNotWrite(book, sheet.id, []) : { reason: 'in_the_way', message: `The total row goes to row ${under.fromRow}, which is not empty. Insert a row there first` }
+  return filled.length === 0 ? whyTogether(sheet, [{ kind: 'table', box: under }], besideTable(sheet, name)) ?? whyNotWrite(book, sheet.id, []) : { reason: 'in_the_way', message: `The total row goes to row ${under.fromRow}, which is not empty. Insert a row there first` }
 }
 
 export interface NextTable { readonly id: TableId; readonly name: string; readonly area: Area; readonly headings: boolean; readonly filter: boolean; readonly look: z.infer<typeof TableLook> }

@@ -1,0 +1,51 @@
+import { createHash } from 'node:crypto'
+import { access, cp, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, relative } from 'node:path'
+import { must } from './programs.ts'
+
+export interface Place { readonly folder: string; readonly libraries: string }
+interface Wanted { readonly repository: string; readonly commit: string }
+export const keptFromAgents = ['experiments', 'packages/checks/factory/drill', 'packages/checks/src/factory'] as const
+
+const mayNotBeInside = /(^|\/)(\.env(\.(?!example$).*)?|\.local|test-files|reference|\.git)(\/|$)/, isThere = (path: string): Promise<boolean> => access(path).then(() => true, () => false)
+const notForTheCheck = ['node_modules', '/.closed/', '/given/', '/test-files'].join('\n')
+export const placesFolder = async (): Promise<string> => { const folder = process.env['FACTORY_PLACES'] ?? join(tmpdir(), 'agent-office-factory'); await mkdir(folder, { recursive: true }); return realpath(folder) }
+
+async function librariesOf(repository: string): Promise<string> {
+  const lock = join(repository, 'pnpm-lock.yaml'), print = createHash('sha256').update(await readFile(lock)).digest('hex').slice(0, 16), folder = join(await placesFolder(), `libraries-${print}`)
+  if (await isThere(folder)) return folder
+  const making = await mkdtemp(`${folder}-`)
+  await must('cp', ['-c', '-R', `${join(repository, 'node_modules/.pnpm')}/`, making], { minutes: 5 })
+  await rename(making, folder).catch(async (error: unknown) => { await rm(making, { recursive: true, force: true }); if (!await isThere(folder)) throw error })
+  return folder
+}
+const copyLinks = (from: string, to: string, leftOut: RegExp): Promise<void> => cp(from, to, { recursive: true, verbatimSymlinks: true, filter: (path) => !leftOut.test(relative(from, path)) })
+async function linkLibraries(repository: string, folder: string, libraries: string): Promise<void> {
+  await copyLinks(await realpath(join(repository, 'node_modules')), join(folder, 'node_modules'), /^\.(?!bin(\/|$))/)
+  await symlink(libraries, join(folder, 'node_modules/.pnpm'))
+  const inside = await readdir(join(folder, 'packages')).catch((error: unknown) => { if (String(error).includes('ENOENT')) return []; throw error })
+  for (const part of ['app', 'plugin', ...inside.map((name) => `packages/${name}`)]) {
+    const from = join(repository, part, 'node_modules')
+    if (await isThere(join(folder, part)) && await isThere(from)) await copyLinks(from, join(folder, part, 'node_modules'), /^\./)
+  }
+}
+const git = (folder: string, ...args: readonly string[]): Promise<string> => must('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-c', 'user.name=factory', '-c', 'user.email=factory@localhost', '-c', 'commit.gpgsign=false', ...args], { in: folder })
+export async function commitAll(folder: string, words: string): Promise<void> { await git(folder, 'add', '-A'); await git(folder, 'commit', '--quiet', '--allow-empty', '-m', words) }
+
+export async function freshCopy({ repository, commit }: Wanted): Promise<Place> {
+  const tracked = (await must('git', ['ls-tree', '-r', '--name-only', commit], { in: repository })).split('\n'), secret = tracked.find((path) => mayNotBeInside.test(path))
+  if (secret !== undefined) throw new Error(`${secret} is in the repository. It may never reach an agent, so nothing starts before it is removed`)
+  const folder = await mkdtemp(join(await placesFolder(), 'place-')), libraries = await librariesOf(repository), archive = `${folder}.tar`
+  await must('git', ['archive', '--format=tar', `--output=${archive}`, commit], { in: repository })
+  await must('tar', ['-xf', archive, '-C', folder])
+  await rm(archive)
+  for (const path of keptFromAgents) await rm(join(folder, path), { recursive: true, force: true })
+  await git(folder, 'init', '--quiet', '--initial-branch=main')
+  await writeFile(join(folder, '.git/info/exclude'), `${notForTheCheck}\n`)
+  await commitAll(folder, 'The code as it was when the report came')
+  await linkLibraries(repository, folder, libraries)
+  for (const part of ['home', 'tmp', 'doors']) await mkdir(join(folder, '.closed', part), { recursive: true })
+  return { folder, libraries }
+}
+export const removeCopy = ({ folder }: Place): Promise<void> => rm(folder, { recursive: true, force: true })

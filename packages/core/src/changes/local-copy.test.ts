@@ -33,19 +33,26 @@ function change(state: Page, key: UserText, value: number | null): ReturnType<ty
   return undoWith(put, { key, value: before === undefined ? null : Amount.parse(before) })
 }
 const write = defineEdit<Reader, Page>()({
-  name: 'write', version: 1, role: 'editor', says: 'Writes a number', input: z.strictObject({ key: z.string(), value: z.number() }), stored: Put, refuses: ['deleted'],
+  name: 'write', version: 1, role: 'editor', says: 'Writes a number', input: z.strictObject({ key: z.string(), value: z.number() }), stored: Put, refuses: ['deleted'], results: 'not read',
   resolve: (_s, i) => ({ key: UserText.parse(i.key), value: Amount.parse(i.value) }),
   check: (state, e) => (state.values.get('closed') === 1 && e.key !== 'closed' ? refuse('deleted', 'Closed') : undefined),
   touches: (_s, e) => [{ writes: placeFrom(e.key), what: 'content' }], apply: (state, e) => change(state, e.key, e.value), example: { key: 'a', value: 1 },
 })
+const keepTotal = defineEdit<Reader, Page>()({
+  name: 'keepTotal', version: 1, role: 'editor', says: 'Writes the total as a number', input: z.strictObject({ key: z.string() }), stored: Put, refuses: [],
+  resolve: (state, { key }) => ({ key: UserText.parse(key), value: Amount.parse(state.total) }), check: () => undefined,
+  touches: (_s, e) => [{ writes: placeFrom(e.key), what: 'content' }], apply: (state, e) => change(state, e.key, e.value), example: { key: 'a' },
+})
+const sum = ({ values }: Reader): number => [...values.values()].reduce((a, b) => a + b, 0)
 const Total = z.number()
 const page = defineType<Reader, Page>()({
-  name: 'page', edits: [write], inverses: [put], empty: () => new Uint8Array(),
+  name: 'page', edits: [write, keepTotal], inverses: [put], empty: () => new Uint8Array(),
   open: (bytes) => { const [values, total] = z.tuple([z.array(z.tuple([z.string(), z.number()])), z.number()]).parse(JSON.parse(new TextDecoder().decode(bytes))); return new Page(new Map(values), total) },
   save: (state) => new TextEncoder().encode(JSON.stringify([[...state.values].sort(([a], [b]) => a.localeCompare(b)), state.total])),
   overlaps: (_s, a, b) => a === b,
-  settle: (state) => { const after = [...state.values.values()].reduce((a, b) => a + b, 0), before = state.putTotal(after); return { before, after, count: 1 } },
+  settle: (state) => { const after = sum(state), before = state.putTotal(after); return { before, after, count: 1 } },
   putResults: (state, results) => { state.putTotal(Total.parse(results)) },
+  midway: { behind: (state) => state.total !== sum(state), joined: (state, all) => ({ before: all[0]?.before, after: state.total, count: all.length }) },
 })
 const start = new TextEncoder().encode(JSON.stringify([[['a', 1], ['b', 2]], 3]))
 const context: Context = { ids: { next: () => 'x' }, author: 'ana', now: '2026-12-19T00:00:00Z', linked: () => undefined, upload: () => undefined }
@@ -112,5 +119,25 @@ describe('a copy in the browser', () => {
     copy.take(accepted(saved, 1, 'c1'))
     expect(copy.reader.values.get('a')).toBe(9)
     expect(copy.waiting.length).toBe(1)
+  })
+  it('C01 leaves an edit that reads results to the server until the results are there', () => {
+    let left = 0
+    const copy = new LocalCopy(page, start, 0), server = new OpenArtifact(page, start), asks = { ...context, leaveToServer: () => { left++ } }, keep = [{ edit: 'keepTotal', key: 'c' }]
+    const one = copy.edit([{ edit: 'write', key: 'a', value: 7 }], asks, 'c1', '')
+    if ('refusal' in one) throw new Error('refused')
+    expect('refusal' in copy.edit(keep, asks, 'c2', '')).toBe(true)
+    expect([left, copy.waiting.length]).toEqual([1, 1])
+    const saved = server.accept(one.recorded.edits, settle)
+    if ('refusal' in saved) throw new Error('refused')
+    copy.take(accepted(saved, 1, 'c1'))
+    expect('refusal' in copy.edit(keep, asks, 'c3', '')).toBe(false)
+    expect([left, copy.reader.values.get('c')]).toEqual([1, 9])
+  })
+  it('A01 works results out before an edit of the same request that reads them', () => {
+    const file = new OpenArtifact(page, start), made = file.request([{ edit: 'write', key: 'a', value: 7 }, { edit: 'keepTotal', key: 'c' }, { edit: 'write', key: 'b', value: 0 }], context, settle)
+    if ('refusal' in made) throw new Error('refused')
+    expect([file.reader.values.get('c'), file.reader.total]).toEqual([9, 16])
+    file.takeBack(made)
+    expect(text(file)).toBe(new TextDecoder().decode(start))
   })
 })

@@ -1,0 +1,16 @@
+export const kinds: Readonly<Record<string, string>> = {
+  stale: 'Something kept for speed was not worked out again',
+  'unlike-office': 'It differs from Excel, PowerPoint or Word',
+  'wrong-focus': 'A key, a click or the caret went to the wrong place',
+  'missing-permission': 'A check of who may do or see something was missing or wrong',
+  'forgotten-clean-up': 'Something kept running or kept its room after it ended',
+  'mixed-up-values': 'Text, numbers, true or false, and blanks were taken for each other',
+  'broken-undo': 'Undo, redo or a replay gave another file',
+  'left-behind': 'A link, picture, formula or mark did not follow when something moved',
+  'screen-and-server-differ': 'The screen and the server gave two answers',
+  'lost-in-the-file': 'Something was lost or damaged on the way into or out of an Office file',
+  'wrong-order': 'Messages or events that came in another order gave another result',
+  'wrong-limit': 'The first, the last or the empty case was treated like the others',
+  'wrong-calculation': 'The sum itself was wrong, for every input',
+  'awkward-input': 'An unusual but allowed input stopped the work',
+}

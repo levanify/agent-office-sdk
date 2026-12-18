@@ -1,6 +1,6 @@
 import { loadFormula, moveFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
-import { boxIn, crosses } from '../model/boxes.ts'
+import { boxIn } from '../model/boxes.ts'
 import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Table } from '../model/sheet-parts.ts'
@@ -10,6 +10,7 @@ import type { SheetReader } from '../model/workbook.ts'
 import { generalText } from '../values/reading.ts'
 import { words } from './lasting.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
+import { besideTable, fitsApart } from './kept-apart.ts'
 import type { Recording } from './recording.ts'
 import { renameHeadings } from './table-words.ts'
 import { lookFormats } from './values.ts'
@@ -33,7 +34,7 @@ export function putWrites(to: Recording, id: SheetId, writes: readonly Write[], 
     const { row, column, content } = write
     if (heads.has(`${row}/${column}`)) { headings.push(write); continue }
     const { formula } = content, typed = content.typed ?? null
-    to.content(id, row, column, formula === undefined ? { typed, rich: content.rich } : { typed: null, formula: loadFormula(formula), result: content.result ?? { state: 'missing' } }, styleFor(to, id, write))
+    to.content(id, row, column, content.spilledFrom !== undefined ? { typed: null, result: content.result, spilledFrom: content.spilledFrom } : formula === undefined ? { typed, rich: content.rich } : { typed: null, formula: loadFormula(formula), result: content.result ?? { state: 'missing' } }, styleFor(to, id, write))
   }
   putHeadings(to, id, headings)
 }
@@ -69,10 +70,10 @@ export function growTables(to: Recording, id: SheetId, writes: readonly Write[],
     for (;;) {
       const table = sheet.parts.tables.find((t) => t.id === tableId), here = table === undefined ? undefined : tableBox(sheet, table)
       if (table === undefined || here === undefined) break
-      const { box } = here, under = box.toRow + 1, beside = box.toColumn + 1, others = tableBoxes(sheet).filter((t) => t.table.id !== tableId).map((t) => t.box)
-      const down = !table.totals && span(box.fromColumn, box.toColumn).some((c) => filled.has(`${under}/${c}`) && !wasFilled.has(`${under}/${c}`)) && empty(sheet, under, box.fromColumn, box.toColumn, filled) && !others.some((o) => crosses(o, { ...box, toRow: under }))
+      const { box } = here, under = box.toRow + 1, beside = box.toColumn + 1, fits = (next: Box): boolean => fitsApart({ kind: 'table', box: next }, besideTable(sheet, table.name))
+      const down = !table.totals && span(box.fromColumn, box.toColumn).some((c) => filled.has(`${under}/${c}`) && !wasFilled.has(`${under}/${c}`)) && empty(sheet, under, box.fromColumn, box.toColumn, filled) && fits({ ...box, toRow: under })
       if (down) { growDown(to, id, table, under); continue }
-      const right = span(box.fromRow, box.toRow).some((r) => filled.has(`${r}/${beside}`) && !wasFilled.has(`${r}/${beside}`)) && span(box.fromRow, box.toRow).every((r) => empty(sheet, r, beside, beside, filled)) && !others.some((o) => crosses(o, { ...box, toColumn: beside }))
+      const right = span(box.fromRow, box.toRow).some((r) => filled.has(`${r}/${beside}`) && !wasFilled.has(`${r}/${beside}`)) && span(box.fromRow, box.toRow).every((r) => empty(sheet, r, beside, beside, filled)) && fits({ ...box, toColumn: beside })
       if (!right) break
       growRight(to, id, table, beside)
     }

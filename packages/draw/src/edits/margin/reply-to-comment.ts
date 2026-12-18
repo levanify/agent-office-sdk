@@ -10,6 +10,7 @@ export const replyToComment = defineEdit<HasMargin, WritesMargin>()({
   input: z.strictObject({ comment: CommentSaid, text: Words }),
   stored: record({ comment: CommentId, id: CommentId, by: PersonId, byName: UserText, when: Moment, text: UserText }),
   refuses: ['deleted', 'resolved'],
+  results: 'not read',
   resolve: (file, { comment, text }, context) => {
     const on = commentSaid(file, comment), who = signed(context)
     return isRefusal(on) ? on : isRefusal(who) ? who : { comment: on.id, id: newComment(context.ids), ...who, text: UserText.parse(text) }

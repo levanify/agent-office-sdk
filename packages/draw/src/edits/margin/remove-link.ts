@@ -10,6 +10,7 @@ export const removeLink = defineEdit<HasMargin, WritesMargin>()({
   input: z.strictObject({ at: At.describe('The place of the linked number, or the ID of the link') }),
   stored: record({ links: listOf(LinkId) }),
   refuses: ['deleted', 'missing_number'],
+  results: 'not read',
   resolve: (file, { at }) => {
     const found = linksAt(file, at)
     if (found.length === 0) return refuse('deleted', `There is no linked number at ${at}`)

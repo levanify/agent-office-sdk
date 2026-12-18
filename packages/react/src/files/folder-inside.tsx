@@ -77,7 +77,7 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
         <div className="ao-chosen" data-some={picked.length > 0 ? 'yes' : undefined}>{picked.length === 0 ? <span>{sorted.length === 1 ? '1 item' : `${sorted.length} items`}</span> : <><span>{picked.length} chosen</span><Press says="Move" icon="folder" onPress={() => { setAsking({ kind: 'move', entries: picked }) }} /><Press says="Move to the bin" icon="bin" onPress={() => { bin(picked) }} /><Press says="Choose none" onPress={() => { setChosen(new Set()) }} /></>}</div>
         <ul className="ao-rows">{sorted.map((entry) => {
           const { kind } = entry
-          return <EntryRow key={entry.id} entry={entry} chosen={chosen.has(entry.id)} items={itemsFor(entry)} onOpen={() => { open(entry) }} onNear={() => { if (kind !== 'folder' && kind !== 'workspace') prepare(kind) }} onChoose={(how) => { choose(sorted, entry, how) }} onKey={press(sorted, entry)}
+          return <EntryRow key={entry.id} entry={entry} chosen={chosen.has(entry.id)} items={itemsFor(entry)} onOpen={() => { open(entry) }} onNear={() => { if (kind === 'folder' || kind === 'workspace') library.inside.near(entry.id); else prepare(kind) }} onChoose={(how) => { choose(sorted, entry, how) }} onKey={press(sorted, entry)}
             onCarry={(event) => { carryItems(event, pick(sorted, entry).map((e) => e.id)) }} onDrop={kind === 'folder' ? dropOn(sorted, entry) : undefined} onDragOver={kind === 'folder' ? (event) => { if (carriesItems(event)) event.preventDefault() } : undefined} />
         })}</ul>
         {more ? <p className="ao-hint">Only the first {entries.length} are shown. Search finds the rest</p> : null}

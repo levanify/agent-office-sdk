@@ -5,7 +5,7 @@ import { LinksMayGo, RangeAddress } from '../../changing/inputs.ts'
 import { paste, Pasted } from '../../changing/paste.ts'
 import { pasteCheck, pasteTouches } from '../../changing/pasting.ts'
 import { locate } from '../../changing/where.ts'
-import { writeReasons } from '../../changing/writing.ts'
+import { pasteReasons } from '../../changing/writing.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
@@ -17,7 +17,8 @@ export const fillCells = defineEdit<WorkbookReader, Workbook>()({
     mode: z.enum(['copy', 'series']).optional().describe('copy repeats what is there, and is the default. series goes on counting: numbers, dates, months, Q1'), from: z.int().min(1).optional().describe('How many rows or columns to fill from, when it is not clear'), linksMayGo: LinksMayGo,
   }),
   stored: record({ pasted: Pasted }),
-  refuses: writeReasons,
+  refuses: pasteReasons,
+  results: 'not read',
   resolve: (book, { range, direction, mode = 'copy', from, linksMayGo }) => {
     const found = locate(book, range)
     if (isRefusal(found)) return found

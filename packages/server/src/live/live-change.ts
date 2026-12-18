@@ -31,13 +31,13 @@ export async function saveLive(work: Work, at: Place, asked: Asked, ended: Refus
     return change === undefined ? refuse('deleted', 'This change is not there any more') : { change, before: true, file: held.file }
   }
   if (ended !== undefined) return ended
-  if (asked.base > held.revision) return refuse('changed_since', 'We went back to an earlier state since this was begun. Please load the file again')
+  if (asked.baseRevision > held.revision) return refuse('changed_since', 'We went back to an earlier state since this was begun. Please load the file again')
   if (held.file.signedBy(asked.edits).some((by) => by !== who.person_id)) return refuse('not_allowed', 'This would be signed with the name of somebody else')
-  await work.reach(held, asked.base)
+  await work.reach(held, asked.baseRevision)
   const before = held.file.links(), inRequest = freshId('q')
   await work.tx.tell(request.add, { id: inRequest })
   const own = (c: Change): boolean => c.session === at.connection
-  const guard = guardFor(opened, role, (touches) => someoneHolds(held, touches, at.connection) ?? someoneElse(held, touches, asked.base, own))
+  const guard = guardFor(opened, role, (touches) => someoneHolds(held, touches, at.connection) ?? someoneElse(held, touches, asked.baseRevision, own))
   const change = await save(work, opened, { author: { via: 'web', connection: at.connection, request: inRequest, changeId: asked.changeId }, says: (asked.says ?? '').slice(0, 300), make: (its, _context, settle) => its.file.accept(asked.edits, settle, guard) })
   if (isRefusal(change)) return change
   const wrong = await checkNewLinks(work, opened, before)

@@ -1,15 +1,16 @@
 import { z } from 'zod'
-import { Amount, type SettleContext, type Settled } from '@office/core'
+import { Amount, UserText, type SettleContext, type Settled } from '@office/core'
 import { Area, Scalar, type Result } from '../model/cell.ts'
 import { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
-import { calculatorOf, type MovedResult, type PlacedCell, type Spilled, type StartingValue } from './calculate.ts'
+import { calculatorOf, type MovedMoment, type MovedResult, type PlacedCell, type Spilled, type StartingValue } from './calculate.ts'
 
 const Letter = z.enum(['c', 's', 'm', 'o', 'x', '-', '?'])
 const RecordedCell = z.union([z.tuple([RowKey, ColumnKey, Letter]), z.tuple([RowKey, ColumnKey, Letter, Scalar])])
 const RecordedSpill = z.strictObject({ row: RowKey, column: ColumnKey, from: z.strictObject({ row: RowKey, column: ColumnKey }).optional(), area: Area.optional() })
-export const RecordedResults = z.strictObject({ random: Amount.optional(), sheets: z.array(z.strictObject({ sheet: SheetId, cells: z.array(RecordedCell), spills: z.array(RecordedSpill).optional() })) })
+const RecordedMoment = z.strictObject({ to: UserText.nullable(), from: UserText.nullable() })
+export const RecordedResults = z.strictObject({ random: Amount.optional(), moment: RecordedMoment.optional(), sheets: z.array(z.strictObject({ sheet: SheetId, cells: z.array(RecordedCell), spills: z.array(RecordedSpill).optional() })) })
 type RecordedCell = z.infer<typeof RecordedCell>
 type RecordedSpill = z.infer<typeof RecordedSpill>
 interface RecordedSheet { readonly sheet: SheetId; readonly cells: readonly RecordedCell[]; readonly spills?: readonly RecordedSpill[] }
@@ -45,15 +46,17 @@ function recorded(moved: readonly MovedResult[], which: 'before' | 'after', type
 }
 const spilled = (row: RowKey, column: ColumnKey, { from, area }: Spilled): RecordedSpill => ({ row, column, ...(from === undefined ? {} : { from }), ...(area === undefined ? {} : { area }) })
 
+const momentMoved = (moment: MovedMoment): { readonly moment?: MovedMoment } => (moment.to === moment.from ? {} : { moment })
+export const settledNow = (book: WorkbookReader): boolean => calculatorOf(book)?.settled ?? true
 export const catchUp = (book: Workbook): void => { if (!book.settled) calculatorOf(book)?.fallBehind(book.takeTouched(), [], [], false) }
 export function settleWorkbook(book: Workbook, { now, fresh, atMost }: SettleContext): Settled | undefined {
   const calculator = calculatorOf(book)
   if (calculator === undefined) throw new Error('This workbook is not being calculated. Call startCalculating when it opens, before the first edit')
-  const seed = book.calculation.random, touched = book.takeTouched(), typed = new Set(touched.cells.map(keyOf)), moved = calculator.recalculate({ touched, now, fresh, atMost }), drawn = book.calculation.random
+  const { random: seed, moment: from = null } = book.calculation, touched = book.takeTouched(), typed = new Set(touched.cells.map(keyOf)), moved = calculator.recalculate({ touched, now, fresh, atMost }), { random: drawn, moment: to = null } = book.calculation
   const unfinished = calculator.unfinished ? { unfinished: true } : {}
-  if (moved.length === 0 && seed === drawn) return calculator.unfinished ? { after: undefined, before: undefined, count: 0, ...unfinished } : undefined
+  if (moved.length === 0 && seed === drawn && from === to) return calculator.unfinished ? { after: undefined, before: undefined, count: 0, ...unfinished } : undefined
   const random = (n: Amount): { readonly random?: Amount } => seed === drawn ? {} : { random: n }
-  return { after: { ...random(drawn), sheets: recorded(moved, 'after', typed) }, before: { ...random(seed), sheets: recorded(moved, 'before', typed) }, count: moved.length, ...unfinished }
+  return { after: { ...random(drawn), ...momentMoved({ to, from }), sheets: recorded(moved, 'after', typed) }, before: { ...random(seed), ...momentMoved({ to: from, from: to }), sheets: recorded(moved, 'before', typed) }, count: moved.length, ...unfinished }
 }
 export function joinedResults(book: WorkbookReader, all: readonly Settled[]): Settled {
   const told = (which: 'before' | 'after') => all.flatMap((s) => (s[which] === undefined ? [] : [RecordedResults.parse(s[which])])), first = new Map<string, RecordedCell>(), firstSpill = new Map<string, RecordedSpill>(), places = new Map<string, PlacedCell>(), spills = new Set<string>()
@@ -71,20 +74,23 @@ export function joinedResults(book: WorkbookReader, all: readonly Settled[]): Se
     return [...new Set(all.map((a) => a.sheet))].map((sheet) => { const here = all.filter((a) => a.sheet === sheet), areas = here.flatMap((a) => a.spill ?? []); return { sheet, cells: here.map((a) => a.cell), ...(areas.length === 0 ? {} : { spills: areas }) } })
   }
   const seeds = told('before').flatMap((r) => r.random ?? []), random = (n: Amount | undefined): { readonly random?: Amount } => (n === undefined ? {} : { random: n })
-  if (places.size === 0 && seeds.length === 0) return { after: undefined, before: undefined, count: 0 }
+  const moments = told('before').flatMap((r) => r.moment ?? []), [earliest] = moments, to = book.calculation.moment ?? null, moved = earliest === undefined ? { to, from: to } : { to, from: earliest.to }
+  if (places.size === 0 && seeds.length === 0 && moved.to === moved.from) return { after: undefined, before: undefined, count: 0 }
   return {
-    after: { ...random(seeds.length === 0 ? undefined : book.calculation.random), sheets: gathered(now) }, before: { ...random(seeds[0]), sheets: gathered((key) => { const cell = first.get(key); return cell === undefined ? undefined : [cell, firstSpill.get(key)] }) }, count: places.size,
+    after: { ...random(seeds.length === 0 ? undefined : book.calculation.random), ...momentMoved(moved), sheets: gathered(now) }, before: { ...random(seeds[0]), ...momentMoved({ to: moved.from, from: moved.to }), sheets: gathered((key) => { const cell = first.get(key); return cell === undefined ? undefined : [cell, firstSpill.get(key)] }) }, count: places.size,
   }
 }
 export function startFrom(book: Workbook, results: unknown): void {
-  const starts = RecordedResults.parse(results).sheets.flatMap(({ sheet, cells }) => cells.flatMap((cell): readonly StartingValue[] => { const [row, column] = cell, was = readBack(cell); return was?.state === 'calculated' || was?.state === 'saved' ? [{ sheet, row, column, value: was.value }] : [] }))
-  calculatorOf(book)?.startFrom(starts)
+  const { sheets, moment } = RecordedResults.parse(results), starts = sheets.flatMap(({ sheet, cells }) => cells.flatMap((cell): readonly StartingValue[] => { const [row, column] = cell, was = readBack(cell); return was?.state === 'calculated' || was?.state === 'saved' ? [{ sheet, row, column, value: was.value }] : [] }))
+  calculatorOf(book)?.startFrom(starts, moment)
 }
 export function putResults(book: Workbook, results: unknown): void {
-  const { random, sheets } = RecordedResults.parse(results), places: PlacedCell[] = [], unsure: PlacedCell[] = []
+  const { random, moment, sheets } = RecordedResults.parse(results), places: PlacedCell[] = [], unsure: PlacedCell[] = []
   if (random !== undefined) book.putCalculation({ ...book.calculation, random })
+  if (moment !== undefined) book.putMoment(moment.to ?? undefined)
   let anySpills = false
   for (const { sheet, cells, spills } of sheets) {
+    if (book.sheet(sheet) === undefined) continue
     const placed = new Map((spills ?? []).map((s) => [`${s.row}/${s.column}`, s]))
     anySpills ||= placed.size > 0
     for (const cell of cells) {

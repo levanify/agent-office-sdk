@@ -140,13 +140,12 @@ export class Workbook implements WorkbookReader, WritesMargin {
     if (name === 'tables') this.#everything = true
     if (name === 'merges') this.#merging = true
     this.#changedHere = true
-    if (name === 'filter' || name === 'tables') this.#hiding = true
     return this.#must(sheet).putPart(name, next)
   }
   readonly putRowSize = (sheet: SheetId, row: RowKey, next: LineSize | undefined): LineSize | undefined => {
     const before = this.#must(sheet).putRowSize(row, next)
     this.#changedHere = true
-    if ((before?.hidden ?? false) !== (next?.hidden ?? false)) this.#hiding = true
+    if ((before?.hidden ?? false) !== (next?.hidden ?? false) || before?.filtered !== next?.filtered) this.#hiding = true
     return before
   }
   readonly putColumnSize = (sheet: SheetId, column: ColumnKey, next: LineSize | undefined): LineSize | undefined => { this.#changedHere = true; return this.#must(sheet).putColumnSize(column, next) }
@@ -160,6 +159,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly putSheets = (next: readonly Sheet[]): readonly Sheet[] => { const before = this.#sheets; this.#sheets = next; this.moved(); return before }
   readonly putNames = (next: readonly DefinedName[]): readonly DefinedName[] => { const before = this.#names; this.#names = next; this.renamed(); return before }
   readonly putCalculation = (next: Calculation): Calculation => { const before = this.#calculation; this.#calculation = next; this.moved(); return before }
+  readonly putMoment = (moment: UserText | undefined): void => { const { moment: _before, ...rest } = this.#calculation; this.#calculation = moment === undefined ? rest : { ...rest, moment } }
   readonly putKept = (path: string, next: Uint8Array | undefined): Uint8Array | undefined => {
     const before = this.#kept.get(path)
     if (next === undefined) this.#kept.delete(path); else this.#kept.set(path, next)

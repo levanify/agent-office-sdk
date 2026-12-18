@@ -1,4 +1,4 @@
-import { isRefusal, placeFrom, refuse, type ArtifactId, type Refusal, type Role } from '@office/core'
+import { isRefusal, placeFrom, refuse, type ArtifactId, type Refusal, type Role, type Recorded, type SettleContext, type Unsettled } from '@office/core'
 import type { Cut, Pages, PictureCutter } from '@office/draw'
 import { printOfContent } from '../store/together/transaction.ts'
 import { unpacked } from './held.ts'
@@ -27,6 +27,7 @@ export interface Tasks {
   readonly write: Task<{ readonly of: Paper; readonly how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined } }, Written>
   readonly pdf: Task<{ readonly of: Paper; readonly place: string | undefined; readonly title: string }, Uint8Array>
   readonly picture: Task<{ readonly of: Paper; readonly place: string | undefined; readonly index: number; readonly role: Role }, Picture>
+  readonly calculate: Task<{ readonly of: Paper; readonly unsettled: Unsettled; readonly settle: SettleContext }, Recorded>
   readonly countPages: Task<{ readonly bytes: Uint8Array; readonly name: string }, number | null>
 }
 export type TaskName = keyof Tasks
@@ -57,6 +58,10 @@ export class Workbench {
     save: ({ of }) => this.#opened(of).save(),
     send: ({ of, role }) => this.#withCuts((cut) => this.#opened(of).snapshotFor(role, cut)),
     read: ({ of, ask }) => { const file = this.#opened(of), part = file.read(ask); return isRefusal(part) ? part : { part, links: ask.what === 'trace' ? file.links() : [] } },
+    calculate: ({ of, unsettled, settle }) => {
+      const { edits, undo, touched } = unsettled, { after, before, count } = this.#opened(of).settledWith(unsettled, settle)
+      return { edits, undo, touched, results: after, resultsBefore: before, moved: count }
+    },
     compare: ({ before, after }) => { const { save } = this.#opened(after), bytes = save(); return this.#opened(before).differences(bytes) },
     entries: ({ of }) => printed(this.#opened(of).searchEntries()),
     marks: ({ of, places }) => marksIn(this.#opened(of), places),

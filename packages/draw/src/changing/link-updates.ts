@@ -23,7 +23,7 @@ function updatedCharts(file: HasCharts, named: readonly Link[], all: boolean, ol
     if (!canFollow(file, at)) { if (all) continue; return refuse('missing_number', `${first?.address ?? 'That range'} feeds a chart that was linked before its ranges were remembered. Use setChartData once, with the same ranges`) }
     if (all && links.some((l) => context.linked(l.artifact, sourceOfLink(l)) === undefined)) continue
     const step = updatedChart(file, at, context, oldIsFine)
-    if (isRefusal(step)) return refuse(step.refused === 'not_confirmed' ? 'unconfirmed' : step.refused === 'deleted' ? 'deleted' : 'missing_number', `${file.charts.seatOf(at)?.name ?? 'A chart'}: ${step.message}`)
+    if (isRefusal(step)) return refuse(step.refused === 'unconfirmed' ? 'unconfirmed' : step.refused === 'deleted' ? 'deleted' : 'missing_number', `${file.charts.seatOf(at)?.name ?? 'A chart'}: ${step.message}`)
     steps.push(step)
   }
   return steps

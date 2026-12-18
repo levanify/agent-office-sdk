@@ -60,7 +60,7 @@ describe('what an approval covers, and what it answers', () => {
     expect(await boss.approve(asked)).toMatchObject({ status: 'done' })
     expect(await mia.lines(deck)).toEqual(['of mia', 'y'])
     const done = good(await agent.send('undo', wish))
-    expect(done).toMatchObject({ status: 'to_review' })
+    expect(done).toMatchObject({ status: 'needs_review' })
     expect(idIn(done, 'reviewUrl')).toContain(deck)
   })
   it('T16 gives the address to approve a merge at, and merges after the person said yes', async () => {

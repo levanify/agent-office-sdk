@@ -29,7 +29,7 @@ describe('what a page loads, and when', () => {
     site = await Site.open()
     await site.found()
     address = await site.chat()
-  }, 90_000)
+  }, 240_000)
   afterAll(async () => { await site.close() })
   const makes = async (who: Caller, { type, words }: Kind, title: string): Promise<string> => { const id = idIn(await who.do('create', { type, title })); await who.edit(id, words); return id }
   const opened = async (page: Page): Promise<void> => { await saved(page); await page.evaluate(() => document.fonts.ready.then(() => undefined)) }

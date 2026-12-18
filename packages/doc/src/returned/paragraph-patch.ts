@@ -11,7 +11,7 @@ import { beadsOf, threaded, type Bead, type Item } from './beads.ts'
 import { Carried, isOwnControl } from './carried.ts'
 import { lookOf, type Comparison, type Outcome, type Where } from './comparison.ts'
 import { contentIn, isTrack, nameIn, oldOfNow, strung, type KeptBead, type Move, type ParagraphChange, type Placed } from './paragraph-changes.ts'
-import { withChanges, type PropertyChange } from './properties.ts'
+import { signed, withChanges, type PropertyChange } from './properties.ts'
 
 const endings = /^w:(bookmarkEnd|commentRangeEnd|commentReference|proofErr|annotationRef)$/
 const linkOf = (b: Bead): Element | undefined => b.around.find(isOwnControl)
@@ -31,7 +31,7 @@ class Patch {
   readonly #numbers = new Map<Element, number>()
   constructor(it: Patching) { this.#it = it }
   #number(e: Element): number { const known = this.#numbers.get(e) ?? this.#numbers.size; this.#numbers.set(e, known); return known }
-  #lookKey({ bead, paragraph }: Placed): string | undefined { const run = bead.items[0]?.run, p = this.#it.cs[paragraph]; return run === undefined || p === undefined ? undefined : `${paragraph} ${JSON.stringify(lookOf(this.#it.cmp, 'came', { run, paragraph: p }, this.#it.where.cameInside))}` }
+  #lookKey({ bead, paragraph }: Placed): string | undefined { const run = bead.items[0]?.run, p = this.#it.cs[paragraph]; return run === undefined || p === undefined ? undefined : `${paragraph} ${signed(child(child(run, 'w:rPr'), 'w:rPrChange'))} ${JSON.stringify(lookOf(this.#it.cmp, 'came', { run, paragraph: p }, this.#it.where.cameInside))}` }
   readonly learn = (move: KeptBead, mine: Bead): void => {
     const run = mine.items[0]?.run, key = this.#lookKey(move.came)
     for (const theirs of move.came.bead.around) { const own = mine.around.find((e) => e.name === theirs.name && !isTrack(e)); if (own !== undefined && !move.link && !this.#wrappers.has(theirs)) this.#wrappers.set(theirs, own) }

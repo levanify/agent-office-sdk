@@ -17,7 +17,7 @@ describe('the live line of a file that somebody may not open', () => {
   const ticketFor = async (key: string): Promise<string> => { const page = await new Browser(its.origin).post('/v1/ticket', {}, { authorization: `Bearer ${key}` }), got = z.object({ ticket: z.string() }).safeParse(page.json); return got.success ? got.data.ticket : 'none' }
   const dials = async (key: string, artifact: string, draft?: string): Promise<LivePerson> => {
     const live = new LivePerson((hear) => overTheWire(`${its.origin.replace('http', 'ws')}/live`, hear))
-    live.say({ kind: 'hello', artifact, ticket: await ticketFor(key), ...(draft === undefined ? {} : { draft }) })
+    live.say({ kind: 'hello', id: artifact, ticket: await ticketFor(key), ...(draft === undefined ? {} : { draft }) })
     return live
   }
   const first = async (live: LivePerson): Promise<FromServer> => Promise.race([live.next('welcome'), live.next('closed')])
@@ -40,8 +40,8 @@ describe('the live line of a file that somebody may not open', () => {
     for (const who of [vic, com]) expect(await first(await dials(who.key, book, draft))).toEqual({ kind: 'closed', why: 'no_access' })
     expect(await first(await dials(boss.key, book, own))).toMatchObject({ kind: 'welcome' })
     const reads = await dials(edi.key, book, draft), { revision } = await reads.next('welcome')
-    reads.say({ kind: 'change', turn: 1, base: revision, changeId: `g1-${randomUUID()}`, edits: [] })
-    expect(await reads.next('refused')).toMatchObject({ turn: 1, reason: 'not_allowed' })
+    reads.say({ kind: 'change', turn: 1, baseRevision: revision, changeId: `g1-${randomUUID()}`, edits: [] })
+    expect(await reads.next('refused')).toMatchObject({ turn: 1, refused: 'not_allowed' })
   }, 60_000)
   it('P11 sends a viewer and a commenter nothing of what only editors see, also not what a change says about itself', async () => {
     const { files: { book, deck, sheet }, people: { vic, com, edi }, acme: { boss } } = all

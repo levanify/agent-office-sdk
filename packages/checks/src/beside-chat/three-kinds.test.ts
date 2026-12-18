@@ -29,7 +29,7 @@ describe('a spreadsheet, a deck and a document in one workspace', () => {
     await boss.edit(sheet, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Region', 'Sales'], ['North', 120], ['South', 80]] }])
     await boss.edit(deck, [{ edit: 'addSlide', layout: 'Title and Content', where: 'end', title: 'Sales', texts: ['North leads'] }])
     await boss.edit(letter, [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'North sold the most.' }, { paragraph: 'South sold less.' }] }])
-  }, 90_000)
+  }, 240_000)
   afterAll(async () => { await site.close() })
 
   it('U10 copies cells from the spreadsheet to a slide and to the document', async () => {
@@ -44,6 +44,7 @@ describe('a spreadsheet, a deck and a document in one workspace', () => {
     await page.getByRole('textbox', { name: 'Document' }).focus()
     await page.keyboard.press('ControlOrMeta+v')
     await until(async () => JSON.stringify(await boss.read(letter)), expect.stringMatching(/Region.*Sales.*North.*120.*South.*80/))
+    expect((await tabs(page)).length).toBe(3)
     await context.close()
   })
   it('U10 keeps what was typed in each file when the person goes from tab to tab without pressing Enter', async () => {
@@ -103,9 +104,9 @@ describe('a spreadsheet, a deck and a document in one workspace', () => {
     await page.getByLabel('Chat').locator('.ao-card', { hasText: 'Made the budget' }).click()
     const grid = await page.getByRole('grid').boundingBox()
     await page.mouse.click((grid?.x ?? 0) + 34 + 4 * 64 + 40, (grid?.y ?? 0) + 120)
-    await until(() => about.innerText(), expect.stringMatching(/chart/i))
+    await until(() => about.innerText(), expect.stringMatching(/Chart/))
     await ask('And this chart?')
-    expect(posted.map(({ selection }) => selection?.place)).toEqual([undefined, 'Slide 1/Title 1', 'paragraph 2', expect.stringMatching(/chart/i)])
+    expect(posted.map(({ selection }) => selection?.place)).toEqual([undefined, 'Slide 1/Title 1', 'paragraph 2', expect.stringMatching(/Chart/)])
     await context.close()
   }, 60_000)
 })

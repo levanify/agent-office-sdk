@@ -11,6 +11,7 @@ import { tableBox } from '../../model/table-area.ts'
 import { Area } from '../../model/cell.ts'
 import { ColumnKey, SheetId, TableId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
+import { placeOfTable } from '../../model/place.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { seedFrom } from '../../changing/new-keys.ts'
 import { undoable } from '../undo/put-back.ts'
@@ -52,11 +53,12 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
     if (box === undefined) return missing('That range')
     if (known !== undefined && range !== undefined && (range.box.fromRow !== known.box.fromRow || known.table.totals && range.box.toRow !== known.lastData)) return refuse('in_the_way', known.table.totals ? 'Remove the total row first, then change the rows of the table' : 'The headings of a table stay in their row. Change where it ends, or move the cells')
     if (known !== undefined && known.table.headings !== headings) return refuse('heading', 'A table keeps its headings. Remove the table, and make a new one')
-    return saysNo(whyNotTable(book, { sheet, box }, { headings, name, headingsMayBecomeText, ...(fresh ? {} : { own }) }) ?? (totals !== undefined && known?.table.totals !== true ? whyNoTotals(book, sheet, box) : undefined))
+    return saysNo(whyNotTable(book, { sheet, box }, { headings, name, headingsMayBecomeText, ...(fresh ? {} : { own }) }) ?? (totals !== undefined && known?.table.totals !== true ? whyNoTotals(book, sheet, box, known?.table.name ?? '') : undefined))
   },
-  touches: (book, { sheet: id, id: own, area }) => {
+  touches: (book, { sheet: id, id: own, area, name }) => {
     const touches = new Touches(book), old = tableById(book, id, own), range = area === undefined ? undefined : hereOf(book, id, area), known = old === undefined ? undefined : tableBox(old.sheet, old.table)
     for (const box of [range?.box, known?.box]) if (box !== undefined) { const sheet = book.sheet(id); if (sheet !== undefined) { touches.boxes(sheet, [{ ...box, toRow: box.toRow + 1 }], 'writes', 'format'); touches.boxes(sheet, [{ ...box, toRow: box.fromRow }], 'writes', 'meaning') } }
+    if (old !== undefined && old.table.name !== name) touches.writes(placeOfTable(id, own), 'existence')
     return touches.done({ uses: placeFrom(id), what: 'existence' })
   },
   apply: (book, { sheet: id, id: own, name, area, headings, filter, look, noTotals, totals, as }) => undoable(book, (to) => {

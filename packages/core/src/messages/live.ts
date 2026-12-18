@@ -9,9 +9,9 @@ const person = told({ id: z.string(), name: z.string(), colour: z.string(), conn
 export type PersonHere = z.infer<typeof person>
 
 export const FromBrowser = z.discriminatedUnion('kind', [
-  record({ kind: z.literal('hello'), artifact: z.string().max(200), draft: z.string().max(200).optional(), revision: z.int().nonnegative().optional(), connection: z.string().max(200).optional(), ticket: z.string().max(500) }),
+  record({ kind: z.literal('hello'), id: z.string().max(200), draft: z.string().max(200).optional(), revision: z.int().nonnegative().optional(), connection: z.string().max(200).optional(), ticket: z.string().max(500) }),
   record({ kind: z.literal('watch'), ticket: z.string().max(500) }),
-  record({ kind: z.literal('change'), turn, base: z.int().nonnegative(), changeId: z.string().max(100), edits: listOf(SentEdit), says: z.string().max(100_000).optional() }),
+  record({ kind: z.literal('change'), turn, baseRevision: z.int().nonnegative(), changeId: z.string().max(100), edits: listOf(SentEdit), says: z.string().max(100_000).optional() }),
   record({ kind: z.literal('hold'), turn, place: z.string().max(20_000) }),
   record({ kind: z.literal('release'), turn }),
   record({ kind: z.literal('here'), place: z.string().max(20_000) }),
@@ -21,7 +21,7 @@ export type FromBrowser = z.infer<typeof FromBrowser>
 export const FromServer = z.discriminatedUnion('kind', [
   told({ kind: z.literal('welcome'), connection: z.string(), revision: z.int(), role: z.enum(roles), title: z.string(), generation: z.string(), people: listOf(person), missed: listOf(Change).optional(), reload: z.boolean() }),
   told({ kind: z.literal('changed'), change: Change, yours: turn.optional() }),
-  told({ kind: z.literal('refused'), turn, reason: z.string(), message: z.string(), by: z.string().optional(), place: z.string().optional() }),
+  told({ kind: z.literal('refused'), turn, refused: z.string(), message: z.string(), by: z.string().optional(), place: z.string().optional() }),
   told({ kind: z.literal('held'), turn }),
   told({ kind: z.literal('holding'), place: z.string(), by: person.optional() }),
   told({ kind: z.literal('people'), people: listOf(person) }),

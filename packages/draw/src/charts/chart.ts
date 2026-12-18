@@ -4,8 +4,8 @@ import { faultIn } from './assembled.ts'
 import { kindRules, limits, type Drawn, type KindRule } from './chart-rules.data.ts'
 import type { Axes, Axis, ChartSpec, Dots, Group, Labels, Line, PointStyle, Rows } from './chart-spec.ts'
 
-export const chartReasons = ['no_numbers', 'different_lengths', 'kinds_cannot_mix', 'no_first_axis', 'bad_limits', 'unknown_content', 'last_series', 'needs_data', 'would_lose', 'not_that_kind', 'not_editable', 'not_confirmed', 'deleted'] as const
-export type Wrong = 'invalid' | Exclude<(typeof chartReasons)[number], 'not_editable' | 'not_confirmed' | 'deleted'>
+export const chartReasons = ['no_numbers', 'different_lengths', 'kinds_cannot_mix', 'no_first_axis', 'bad_limits', 'unknown_content', 'last_series', 'needs_data', 'would_lose', 'not_that_kind', 'not_editable', 'unconfirmed', 'deleted'] as const
+export type Wrong = 'invalid' | Exclude<(typeof chartReasons)[number], 'not_editable' | 'unconfirmed' | 'deleted'>
 class CheckedChart {
   readonly #spec: ChartSpec
   private constructor(spec: ChartSpec) { this.#spec = spec }

@@ -23,11 +23,15 @@ export class Names {
   readonly #means = new Map<string, DefinedName>()
   readonly #read = new Map<DefinedName, NamedFormula>()
   readonly #tables = new Map<string, PlacedTable>()
+  #everything: string | undefined
   constructor(book: WorkbookReader, cells: Cells, programs: Programs) {
     this.#cells = cells
     this.#programs = programs
     for (const name of book.names) this.#means.set(`${name.sheet === undefined ? '' : cells.numberOf(name.sheet)}|${name.name.toLowerCase()}`, name)
     for (const [sheet, on] of book.sheets.entries()) for (const table of on.parts.tables) this.#tables.set(table.name.toLowerCase(), { table, on, sheet })
+  }
+  get everything(): string {
+    return this.#everything ??= [...[...this.#means].map(([key, { means }]) => `${key} ${means.text}`), ...[...this.#tables].map(([key, { table, on }]) => `${key} ${on.id} ${JSON.stringify([table.area, table.headings, table.totals, table.columns.map((c) => c.name)])}`)].join(';')
   }
   readonly find = (name: string, sheet: number | undefined): NamedFormula | undefined => {
     const lower = name.toLowerCase(), found = this.#means.get(`${sheet}|${lower}`) ?? this.#means.get(`|${lower}`)

@@ -7,6 +7,7 @@ import { placeOfCell } from '../model/place.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { whyNotShift } from './holds-positions.ts'
+import { heldOn, overwritten, whyTogether, type Held } from './kept-apart.ts'
 import { pivotBoxes } from './pivots.ts'
 import { shiftWay, type Side, type Way } from './shift-cells.ts'
 import { blocksOf, type ShiftReason } from './splitting.ts'
@@ -45,14 +46,15 @@ export function whyNotShiftCells(book: WorkbookReader, sheet: SheetReader, hole:
   }
   return undefined
 }
-export function whyNotMoveCells(book: WorkbookReader, from: SheetReader, to: SheetReader, source: Box, way: Way, target: Box): WhyNot<ShiftReason> | undefined {
+export function whyNotMoveCells(book: WorkbookReader, from: SheetReader, to: SheetReader, source: Box, way: Way, target: Box): WhyNot<ShiftReason | 'in_the_way'> | undefined {
   const stopped = whyNotShift(book) ?? whyCut(from, way) ?? (from === to ? undefined : partlyCovered(to, target)), pivot = [...pivotBoxes(book, from).filter((b) => crosses(b, source)), ...pivotBoxes(book, to).filter((b) => crosses(b, target))]
   if (stopped !== undefined) return stopped
   if (pivot.length > 0) return { reason: 'pivot', message: 'A pivot table is in the way, and only Excel can change it' }
   for (const { table, box } of tableBoxes(from)) if (crosses(box, source) && !contains(source, box) && (table.headings && crosses(source, { ...box, toRow: box.fromRow }) || from !== to && contains(source, box))) return reason(`This would split the table ${table.name}. Include all of it`)
   for (const { table, box } of tableBoxes(from)) if (contains(source, box) && from !== to) return reason(`The table ${table.name} cannot move to another sheet here. Copy its cells there, and make a table of them with setTable`)
   for (const { table, box } of tableBoxes(to)) if (crosses(box, target) && !(from === to && contains(source, box)) && (table.headings && crosses(target, { ...box, toRow: box.fromRow }))) return reason(`This would write over the headings of the table ${table.name}`)
-  return undefined
+  const rows = target.fromRow - source.fromRow, columns = target.fromColumn - source.fromColumn, moving = (h: Held): boolean => contains(source, h.box)
+  return whyTogether(to, heldOn(from).filter((h) => moving(h) && (from === to || h.kind !== 'filter')).map((h) => ({ ...h, box: shifted(h.box, rows, columns) })), overwritten(heldOn(to).filter((h) => from !== to || !moving(h)), target))
 }
 function partlyCovered(sheet: SheetReader, target: Box): WhyNot<'would_split'> | undefined {
   const cut = [...blocksOf(sheet).map((b) => b.box), ...sheet.parts.merges.flatMap((m) => boxIn(sheet, m) ?? [])].find((box) => crosses(box, target) && !contains(target, box))

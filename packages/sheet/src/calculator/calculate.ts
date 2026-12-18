@@ -1,4 +1,4 @@
-import { Amount } from '@office/core'
+import { Amount, UserText } from '@office/core'
 import type { Area, Result, Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Workbook } from '../model/open-workbook.ts'
@@ -10,17 +10,19 @@ import { load, type LineReading } from './cells.ts'
 import { Evaluation, type Before, type Mood } from './evaluation.ts'
 import { areaOfBox } from './formula-reference.ts'
 import { roomFor } from './room.ts'
+import { reachedFrom } from './table-plan.ts'
 import { Trials } from './trials.ts'
 import { momentIn, type Moment } from './today.ts'
 import { Workings } from './workings.ts'
 
 export interface PlacedCell { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }
 export interface StartingValue extends PlacedCell { readonly value: Scalar }
+export interface MovedMoment { readonly to: UserText | null; readonly from: UserText | null }
 export interface Spilled { readonly from: { readonly row: RowKey; readonly column: ColumnKey } | undefined; readonly area: Area | undefined }
 export interface MovedResult extends PlacedCell { readonly before: Result | undefined; readonly after: Result | undefined; readonly spill: { readonly before: Spilled; readonly after: Spilled } | undefined }
 export interface Difference extends PlacedCell { readonly saved: Scalar; readonly calculated: Scalar }
 export interface Request { readonly touched: Touched; readonly now: string; readonly fresh: 'no' | 'day' | 'random'; readonly atMost?: number | undefined }
-const mostSpillRounds = 50
+const mostSpillRounds = 50, words = (text: string): UserText => UserText.parse(text)
 
 export class Calculator {
   readonly #book: Workbook
@@ -34,6 +36,8 @@ export class Calculator {
   #unsure: readonly PlacedCell[] = []
   #starts: readonly StartingValue[] = []
   #restart = false
+  #backTo: UserText | undefined
+  readonly #reopened = new Set<CellNode>()
   constructor(book: Workbook, readsLines: LineReading = 'from an index') {
     this.#book = book
     this.#readsLines = readsLines
@@ -53,11 +57,21 @@ export class Calculator {
     this.#behind = [...this.#behind, ...touched.cells, ...cells]
     if (touched.everything || touched.naming || spilled) this.#restart = true
   }
-  readonly startFrom = (values: readonly StartingValue[]): void => { this.#starts = [...this.#starts, ...values] }
+  readonly startFrom = (values: readonly StartingValue[], moment: MovedMoment | undefined): void => {
+    this.#starts = [...this.#starts, ...values]
+    if (moment !== undefined && moment.to !== null && moment.from === (this.#backTo ?? this.#book.calculation.moment ?? null)) this.#backTo = moment.to
+  }
 
-  readonly recalculate = ({ touched, now, fresh, atMost }: Request): readonly MovedResult[] => {
+  readonly recalculate = (request: Request): readonly MovedResult[] => {
+    const { day, moment: known } = this.#book.calculation, moment = request.fresh === 'no' ? this.#backTo ?? known ?? words(request.now) : words(request.now)
+    this.#backTo = undefined
+    const moved = this.#recalculated(request, momentIn(day ?? moment, this.#book.calculation.date1904))
+    this.#book.putMoment(day === undefined && this.#workings.desk.daily.size > 0 ? moment : undefined)
+    return moved
+  }
+  readonly #recalculated = ({ touched, fresh, atMost }: Request, day: Moment | undefined): readonly MovedResult[] => {
     this.#evaluation.workAtMost(atMost)
-    const day = this.#momentFor(now, fresh), dayMoved = day?.serial !== this.#workings.desk.moment?.serial
+    const dayMoved = day?.serial !== this.#workings.desk.moment?.serial
     this.#workings.desk.moment = day
     if (fresh === 'random') {
       this.#book.putCalculation({ ...this.#book.calculation, random: Amount.parse(this.#book.calculation.random + 1) })
@@ -69,10 +83,11 @@ export class Calculator {
     for (const node of this.#changedMeanwhile(touched.cells)) for (const near of [node, ...this.#workings.spills.needing(node)]) seeds.add(near)
     const quiet = this.#quietly()
     for (const node of this.#differing) if (node.kind === 'spilling') seeds.add(node)
-    if (touched.naming) { this.#workings.desk.readNamesAgain(); for (const node of this.#workings.desk.usingNames) seeds.add(node) }
+    if (touched.naming) for (const node of this.#workings.readNamesAgain()) seeds.add(node)
     if (touched.merging) for (const node of this.#workings.spills.owners) seeds.add(node)
     if (touched.hiding) for (const node of this.#workings.desk.mindingRows) seeds.add(node)
     if (dayMoved) for (const node of this.#workings.desk.daily) seeds.add(node)
+    if (seeds.size > 0) for (const node of this.#workings.standing.unsureNow()) seeds.add(node)
     const starts = this.#startingValues()
     for (const [node, value] of starts) if (this.#evaluation.loops.has(node) && isFailure(node.value) && !isFailure(value)) seeds.add(node)
     if (seeds.size === 0 && quiet.size === 0 && this.#differing.size === 0) return []
@@ -83,13 +98,14 @@ export class Calculator {
     this.#starts = []
     return new Map(starts.flatMap(({ sheet, row, column, value }) => { const node = this.#workings.cells.keyed(sheet, row, column, false); return node?.calculates === true ? [[node, value]] : [] }))
   }
-  #momentFor(now: string, fresh: Request['fresh']): Moment | undefined {
-    const { day, date1904 } = this.#book.calculation, { moment } = this.#workings.desk
-    return day !== undefined ? momentIn(day, date1904) : moment === undefined || fresh !== 'no' ? momentIn(now, date1904) ?? moment : moment
-  }
   #catchUp(): void {
+    this.#workings.desk.moment = this.#stated() ?? this.#workings.desk.moment
     if (this.#restart) this.#rebuild(true)
     else if (this.#behind.length > 0) this.#incrementally(new Set(), this.#quietly())
+  }
+  #stated(): Moment | undefined {
+    const { day, moment, date1904 } = this.#book.calculation, said = day ?? moment
+    return said === undefined ? undefined : momentIn(said, date1904)
   }
   #quietly(): Set<CellNode> {
     const behind = this.#behind
@@ -117,7 +133,7 @@ export class Calculator {
   #open(): boolean {
     this.#evaluation.workAtMost()
     const { calculation, originalDoubt } = this.#book, { desk } = this.#workings, all = this.#workings.calculating
-    desk.moment = calculation.day === undefined ? undefined : momentIn(calculation.day, calculation.date1904)
+    desk.moment = this.#stated()
     this.#evaluate('opening', all, true)
     for (const [node, was] of this.#evaluation.before) if (this.#differs(node, was)) {
       this.#differing.add(node)
@@ -195,37 +211,47 @@ export class Calculator {
     if (mood !== 'editing') this.#workings.reads.begin(new Set())
     for (const node of nodes) node.step = steps.waiting
     this.#evaluation.run(wanted)
-    if (mood === 'opening') return
     let owners = [...this.#evaluation.before.keys()].filter((n) => n.kind === 'spilling')
+    if (mood === 'opening') { for (const owner of owners) spills.noteCramped(owner); return }
     for (let round = 0; owners.length > 0; round++) {
       const seeds = owners.flatMap((owner) => spills.settle(owner)), next: CellNode[] = []
       if (seeds.length === 0) return
       ripple.from(seeds, (node) => { if (node.calculates) { node.step = steps.waiting; next.push(node) } })
+      this.#reopenTables(next)
       this.#evaluation.run(next)
       owners = next.filter((n) => n.kind === 'spilling')
       if (round >= mostSpillRounds) { for (const owner of owners) this.#giveUp(owner); return }
     }
   }
   #trials(): Trials {
-    return new Trials(this.#workings, (nodes, wanted, given) => {
+    return new Trials(this.#workings, this.#evaluation, (nodes, wanted, given) => {
       const { given: before } = this.#evaluation
       this.#evaluation.given = given ? before : new Map()
       this.#evaluate('editing', nodes, false, { wanted })
       this.#evaluation.given = before
+      return this.#evaluation.before
     })
   }
   readonly seek = <T>(input: PlacedCell, result: PlacedCell, work: (attempt: (value: Scalar) => Result | undefined) => T): T | 'apart' => {
     const { cells } = this.workings, from = cells.keyed(input.sheet, input.row, input.column, true), to = cells.keyed(result.sheet, result.row, result.column, true), trials = this.#trials()
-    return from === undefined || to === undefined || !trials.reaches(from, to) ? 'apart' : trials.run([from], [to], (attempt) => work((value) => { attempt([value]); return resultOf(to) }))
+    return from === undefined || to === undefined || !trials.reaches(from, to) ? 'apart' : trials.run([from], reachedFrom(this.#workings.ripple, [from]), [to], (attempt) => work((value) => { attempt([value]); return resultOf(to) }))
   }
   #keepTables(nodes: readonly CellNode[], silent: ReadonlySet<CellNode>): void {
     const given = new Map(this.#evaluation.given)
     for (const node of nodes) if (node.kind === 'data table') { if (silent.has(node) && node.state === 'calculated') given.set(node, node.value); else given.delete(node) }
     this.#evaluation.given = given
   }
+  #reopenTables(nodes: readonly CellNode[]): void {
+    const tables = nodes.filter((n) => n.kind === 'data table' && this.#evaluation.given.has(n)), given = new Map(this.#evaluation.given)
+    if (tables.length === 0) return
+    for (const node of tables) { given.delete(node); this.#reopened.add(node.owner ?? node) }
+    this.#evaluation.given = given
+  }
   #workTables(mood: Mood, nodes: readonly CellNode[], unlimited: boolean): void {
-    const owners = new Set(nodes.flatMap((n) => (n.kind === 'data table' && !n.usable ? [n.owner ?? n] : []))), { ripple } = this.#workings
-    let left = owners.size * 3
+    const owners = new Set(nodes.flatMap((n) => (n.kind === 'data table' && !n.usable ? [n.owner ?? n] : []))), { ripple, standing } = this.#workings
+    const takeReopened = (): void => { for (const owner of this.#reopened) owners.add(owner); this.#reopened.clear() }
+    takeReopened()
+    let left = standing.tableCount * 3
     for (const owner of owners) {
       owners.delete(owner)
       if (left-- <= 0) return
@@ -238,6 +264,7 @@ export class Calculator {
       })
       this.#evaluation.given = given
       this.#evaluate(mood, next, false, { was })
+      takeReopened()
     }
   }
   #giveUp(owner: CellNode): void {

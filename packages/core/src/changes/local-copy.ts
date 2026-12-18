@@ -4,7 +4,7 @@ import type { Refusal } from '../define/refusal.ts'
 import { OpenArtifact, type Attempt, type RawEdit } from './open-artifact.ts'
 import type { Change, Recorded, StoredEdit } from './change.ts'
 
-export interface Waiting { readonly turn: number; readonly base: number; readonly changeId: string; readonly recorded: Recorded; readonly says: string }
+export interface Waiting { readonly turn: number; readonly base: number; readonly changeId: string; readonly recorded: Recorded; readonly says: string; readonly results: 'same' | 'behind' }
 export interface Lost { readonly turn: number; readonly edits: readonly StoredEdit[]; readonly says: string; readonly reason: string; readonly message: string }
 
 export class LocalCopy<Reader, Writer extends Reader> {
@@ -25,14 +25,15 @@ export class LocalCopy<Reader, Writer extends Reader> {
   get waiting(): readonly Waiting[] { return this.#waiting }
 
   edit(edits: readonly RawEdit[], context: Context, changeId: string, says: string): Waiting | Attempt {
-    return this.#wait(this.#file.request(edits, context, undefined), changeId, says)
+    return this.#wait(this.#file.request(edits, context, undefined, {}, this.#waiting.some((w) => w.results === 'behind') ? 'behind' : 'up to date'), changeId, says)
   }
   again(edits: readonly StoredEdit[], changeId: string, says: string): Waiting | Attempt {
     return this.#wait(this.#file.accept(edits, undefined), changeId, says)
   }
+  #results(): Waiting['results'] { return this.#file.behind ? 'behind' : 'same' }
   #wait(recorded: Recorded | Attempt, changeId: string, says: string): Waiting | Attempt {
     if ('refusal' in recorded) return recorded
-    const waiting = { turn: ++this.#turn, base: this.#revision, changeId, recorded, says }
+    const waiting = { turn: ++this.#turn, base: this.#revision, changeId, recorded, says, results: this.#results() }
     this.#waiting = [...this.#waiting, waiting]
     this.#version++
     return waiting
@@ -81,7 +82,7 @@ export class LocalCopy<Reader, Writer extends Reader> {
     for (const w of list) {
       const recorded = this.#file.accept(w.recorded.edits, undefined)
       if ('refusal' in recorded) lost.push({ turn: w.turn, edits: w.recorded.edits, says: w.says, reason: recorded.refusal.refused, message: recorded.refusal.message })
-      else this.#waiting = [...this.#waiting, { ...w, recorded }]
+      else this.#waiting = [...this.#waiting, { ...w, recorded, results: this.#results() }]
     }
     return lost
   }

@@ -5,9 +5,11 @@ import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { whyNotShift } from './holds-positions.ts'
 import { pivotBoxes } from './pivots.ts'
+import type { Write } from './writes.ts'
 import { nameOf, whyProtected, type WhyNot } from './writing.ts'
 
 export type ShiftReason = 'deleted' | 'not_allowed' | 'unsupported' | 'falls_off' | 'would_split' | 'heading' | 'pivot' | 'everything'
+export const openReasons = ['deleted', 'not_allowed', 'unsupported', 'falls_off', 'would_split', 'heading', 'pivot', 'everything', 'covered'] as const
 export const shiftReasons = ['deleted', 'not_allowed', 'unsupported', 'falls_off', 'would_split', 'heading', 'pivot', 'everything'] as const
 const kinds: Readonly<Record<'array' | 'data_table', string>> = { array: 'the array formula', data_table: 'the sensitivity table' }
 
@@ -31,6 +33,11 @@ export function whyNotOpen(book: WorkbookReader, sheet: SheetReader, way: 'rows'
   if (pivot !== undefined) return { reason: 'pivot', message: `${nameOf(sheet, pivot)} is a pivot table, which only Excel can change` }
   if ((rows ? used.rows + count > mostRows && used.rows >= position : used.columns + count > mostColumns && used.columns >= position) || count >= (rows ? mostRows : mostColumns) - position + 1) return { reason: 'falls_off', message: `Content would fall off the end of the sheet. A sheet has ${mostRows} rows and ${mostColumns} columns` }
   return undefined
+}
+export function whyCovered(sheet: SheetReader, way: 'rows' | 'columns', position: number, writes: readonly Pick<Write, 'row' | 'column' | 'content'>[]): WhyNot<'covered'> | undefined {
+  const rows = way === 'rows', filled = new Set(writes.filter(({ content }) => content.typed !== undefined || content.formula !== undefined).map((w) => (rows ? sheet.columns.positionOf(w.column) : sheet.rows.positionOf(w.row))))
+  const merge = sheet.parts.merges.flatMap((m) => boxIn(sheet, m) ?? []).find((m) => (rows ? m.fromRow : m.fromColumn) < position && (rows ? m.toRow : m.toColumn) >= position && [...filled].some((at) => at !== undefined && at >= (rows ? m.fromColumn : m.fromRow) && at <= (rows ? m.toColumn : m.toRow)))
+  return merge === undefined ? undefined : { reason: 'covered', message: `The merged cell ${nameOf(sheet, merge)} would cover what you write in the new ${way}. Leave those values out, or split the cell first with mergeCells` }
 }
 export function whyNotRemove(book: WorkbookReader, sheet: SheetReader, way: 'rows' | 'columns', boxes: readonly Box[]): WhyNot<ShiftReason> | undefined {
   const rows = way === 'rows', stopped = whyNotShift(book) ?? whyProtected(sheet, rows ? 'deleteRows' : 'deleteColumns', `deleting ${way}`)

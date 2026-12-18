@@ -18,7 +18,7 @@ async function inBrowser(engine, launch) {
   try { const page = await browser.newPage(); await page.addScriptTag({ path: join(folder, 'answers.js') }); keep(`${engine} ${browser.version()}`, await page.evaluate(() => globalThis.answersHere())) } finally { await browser.close() }
 }
 try {
-  await writeFile(join(folder, 'begin.js'), `import { answers } from ${JSON.stringify(`${root}packages/checks/src/engines/answers.ts`)}\nglobalThis.answersHere = answers\n`)
+  await writeFile(join(folder, 'begin.js'), `import { answers } from ${JSON.stringify(`${root}packages/sheet/src/calculator/every-answer.ts`)}\nglobalThis.answersHere = answers\n`)
   await build({ root: folder, configFile: false, logLevel: 'error', plugins: [noShaper], resolve: { alias: [{ find: /^@office\/(\w+)$/, replacement: `${root}packages/$1/src/public.ts` }] }, build: { outDir: folder, emptyOutDir: false, target: 'esnext', minify: false, chunkSizeWarningLimit: 9_000, lib: { entry: join(folder, 'begin.js'), formats: ['iife'], name: 'bundle', fileName: () => 'answers.js' } } })
   const script = await readFile(join(folder, 'answers.js'), 'utf8'), own = { TextEncoder, TextDecoder, URL, crypto, performance, console, structuredClone, setTimeout, clearTimeout }
   keep(`Node ${process.version}`, JSON.parse(runInNewContext(`${script}; JSON.stringify(answersHere())`, own)))

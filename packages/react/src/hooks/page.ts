@@ -63,10 +63,12 @@ export const takesFiles = (dropping: Dropping) => (element: HTMLElement | null):
   })
   return life.close
 }
-export function moveToRow(from: HTMLElement, by: number): void {
-  const rows = [...from.closest('ul')?.querySelectorAll<HTMLElement>('[data-row]') ?? []]
-  rows[rows.indexOf(from) + by]?.focus()
+const moveIn = (list: Element | null | undefined, which: string, from: HTMLElement, by: number): void => {
+  const all = [...list?.querySelectorAll<HTMLElement>(which) ?? []]
+  all[all.indexOf(from) + by]?.focus()
 }
+export const moveToRow = (from: HTMLElement, by: number): void => { moveIn(from.closest('ul'), '[data-row]', from, by) }
+export const moveToBranch = (from: HTMLElement, by: number): void => { moveIn(from.closest('nav'), '.ao-branch-name', from, by) }
 export const standsBefore = (door: HTMLElement | null): (() => void) | undefined => {
   if (door === null) return undefined
   const was = document.activeElement

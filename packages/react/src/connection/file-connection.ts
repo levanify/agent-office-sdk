@@ -92,7 +92,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     })
     this.#line = new LiveLine({
       door: parts.wire.door, life: this.#life, ticket: parts.wire.ticket,
-      hello: (ticket) => ({ kind: 'hello', artifact: parts.id, revision: this.#copy.revision, ticket, ...(this.#lastConnection === undefined ? {} : { connection: this.#lastConnection }) }),
+      hello: (ticket) => ({ kind: 'hello', id: parts.id, revision: this.#copy.revision, ticket, ...(this.#lastConnection === undefined ? {} : { connection: this.#lastConnection }) }),
       heard: (message) => { this.#hear(message) },
       moved: (state) => { this.#moved(state) },
       failed: (failure) => { this.#failed(failure) },
@@ -172,7 +172,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     return undefined
   }
   #send(waiting: LocalCopy<Reader, Writer>['waiting'][number]): void {
-    this.#line.send({ kind: 'change', turn: waiting.turn, base: waiting.base, changeId: waiting.changeId, edits: waiting.recorded.edits, says: waiting.says })
+    this.#line.send({ kind: 'change', turn: waiting.turn, baseRevision: waiting.base, changeId: waiting.changeId, edits: waiting.recorded.edits, says: waiting.says })
   }
   async #throughServer(edits: readonly RawEdit[]): Promise<void> {
     const { calls } = this.#wire, { id } = this.#parts
@@ -234,7 +234,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #refused(message: Extract<FromServer, { readonly kind: 'refused' }>): void {
     const person = this.#people.find((p) => p.id === message.by || p.connection === message.by || p.name === message.by)
     if (this.#holds.refused(message.turn, person ?? { id: message.by ?? '', name: message.by ?? 'Someone else', colour: '#6b7280', connection: '' }, message.message)) return
-    this.#add(this.#copy.refused(message.turn, { refused: message.reason, message: message.message }))
+    this.#add(this.#copy.refused(message.turn, { refused: message.refused, message: message.message }))
     this.#catchUp.answered(message.turn)
   }
   #reload(snapshot: Snapshot, saved: ReadonlySet<string>, later: readonly Change[]): void {

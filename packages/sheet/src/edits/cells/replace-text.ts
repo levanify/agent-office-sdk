@@ -26,6 +26,7 @@ export const replaceText = defineEdit<WorkbookReader, Workbook>()({
   }),
   stored: record({ sheets: listOf(record({ sheet: SheetId, writes: Writes })), linksMayGo: z.boolean().optional() }),
   refuses: ['deleted', 'not_allowed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'unsupported', 'would_change_formulas'],
+  results: 'not read',
   resolve: (book, { find, replacement, in: places, matchCase, wholeWords, formulas, linksMayGo }) => {
     const where: Here[] = [], sheets = new Map<SheetId, Map<string, Write>>(), inFormulas: string[] = [], finding = { find, matchCase, wholeWords }
     for (const place of places ?? []) { const found = locate(book, place); if (isRefusal(found)) return found; where.push(found) }

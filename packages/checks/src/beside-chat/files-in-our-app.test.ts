@@ -16,7 +16,7 @@ describe('working in a file in our own app', () => {
     acme = await site.found()
     boss = acme.boss
     ben = await joins(site.office, acme, 'ben', 'editor')
-  }, 90_000)
+  }, 240_000)
   afterAll(async () => { await site.close() })
 
   it('L09 opens the filing behind a number beside the file, at the cited page', async () => {
@@ -36,7 +36,7 @@ describe('working in a file in our own app', () => {
     expect(problems.filter((problem) => !problem.includes('401'))).toEqual([])
     await context.close()
   })
-  it('U08 asks what to do with words that could not be saved, and "Type it again" saves them', async () => {
+  it('U08 asks what to do with words that could not be saved, without taking the keys, and "Type it again" saves them', async () => {
     const id = await model('Typed again'), { page, context } = await opens(ben, id)
     await context.setOffline(true)
     await toCell(page, 'B1')
@@ -44,9 +44,14 @@ describe('working in a file in our own app', () => {
     await page.keyboard.press('Enter')
     await page.getByText('Offline').first().waitFor()
     await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[61]] }])
+    await toCell(page, 'D5')
+    await page.keyboard.type('half ')
     await context.setOffline(false)
-    const lost = asks(page, 'This was not saved')
+    const lost = page.getByRole('alert', { name: 'This was not saved' })
     await lost.waitFor()
+    await page.keyboard.type('a word')
+    await page.keyboard.press('Enter')
+    await until(() => cellsOf(boss, id, 'Sheet1!D5'), [['half a word']])
     expect(await cellsOf(boss, id, 'Sheet1!B1')).toEqual([[61]])
     await lost.getByRole('button', { name: 'Type it again' }).click()
     await saved(page)

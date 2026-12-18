@@ -24,7 +24,7 @@ describe('how much one may ask for', () => {
       const from = performance.now()
       live.say({ kind: 'hold', turn, place: `typing/${turn}` })
       await live.next('held')
-      live.say({ kind: 'change', turn, base, changeId: `g1-${randomUUID()}`, edits: [] })
+      live.say({ kind: 'change', turn, baseRevision: base, changeId: `g1-${randomUUID()}`, edits: [] })
       const answer = await Promise.race([live.next('changed'), live.next('refused')])
       base = answer.kind === 'changed' ? answer.change.revision : base
       times.push(performance.now() - from)

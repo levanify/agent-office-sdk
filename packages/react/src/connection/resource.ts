@@ -37,6 +37,7 @@ export class Shelf<T> {
     this.#all.set(key, made)
     return made
   }
+  readonly near = (key: string): void => { const there = this.of(key); if (there.view().state === 'loading') void there.refresh() }
   readonly clear = (): void => { this.#all.clear() }
   readonly isWatched = (key: string): boolean => this.#all.get(key)?.watched === true
   get watched(): readonly string[] { return [...this.#all.keys()].filter(this.isWatched) }

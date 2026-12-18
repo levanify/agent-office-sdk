@@ -41,6 +41,7 @@ export interface EditDefinition<Reader, Writer extends Reader, Name extends stri
   readonly input: z.ZodType<Input>
   readonly stored: z.ZodType<Stored> & MustBeRecordable<Stored> & MustBeReadonly<Stored>
   readonly refuses: readonly Reason[]
+  readonly results?: 'not read'
   readonly resolve: (state: Reader, input: Input, context: Context) => Stored | Refusal<'invalid' | NoInfer<Reason>>
   readonly check: (state: Reader, edit: Stored) => Refusal<NoInfer<Reason>> | undefined
   readonly touches: (state: Reader, edit: Stored) => NonEmpty<Touch>
@@ -122,14 +123,16 @@ class FinishedEdit<Reader, Writer, Name extends string, Input, Stored> extends S
   readonly refuses: readonly string[]
   readonly input: z.ZodType
   readonly example: unknown
+  readonly results: 'read' | 'not read'
   readonly prepare: Prepare<Reader, Writer>
-  constructor(parts: StepParts<Reader, Writer>, about: { readonly role: EditRole; readonly says: string; readonly refuses: readonly string[]; readonly input: z.ZodType; readonly example: unknown }, prepare: Prepare<Reader, Writer>) {
+  constructor(parts: StepParts<Reader, Writer>, about: { readonly role: EditRole; readonly says: string; readonly refuses: readonly string[]; readonly input: z.ZodType; readonly example: unknown; readonly results?: 'read' | 'not read' }, prepare: Prepare<Reader, Writer>) {
     super(parts)
     this.role = about.role
     this.says = about.says
     this.refuses = about.refuses
     this.input = about.input
     this.example = about.example
+    this.results = about.results ?? 'read'
     this.prepare = prepare
     Object.freeze(this)
   }
@@ -146,7 +149,7 @@ class FinishedInverse<Reader, Writer, Name extends string, Stored> extends Step<
 export type Edit<Reader, Writer extends Reader, Name extends string, Input, Stored> = FinishedEdit<Reader, Writer, Name, Input, Stored>
 export type Inverse<Reader, Writer extends Reader, Name extends string, Stored> = FinishedInverse<Reader, Writer, Name, Stored>
 export type AnyStep<Reader, Writer> = Step<Reader, Writer>
-export type ListedEdit<Reader, Writer> = Step<Reader, Writer> & Pick<FinishedEdit<Reader, Writer, string, unknown, unknown>, 'kind' | 'role' | 'says' | 'refuses' | 'prepare' | 'input' | 'example'>
+export type ListedEdit<Reader, Writer> = Step<Reader, Writer> & Pick<FinishedEdit<Reader, Writer, string, unknown, unknown>, 'kind' | 'role' | 'says' | 'refuses' | 'prepare' | 'input' | 'example' | 'results'>
 export type ListedInverse<Reader, Writer> = Step<Reader, Writer> & { readonly kind: 'inverse' }
 export type InputOf<E> = E extends { readonly [types]: { readonly input: infer I } } ? I : never
 
@@ -191,7 +194,7 @@ function partsThrough<Reader, Writer extends Reader, OwnReader, OwnWriter>(step:
   }
 }
 export function editThrough<Reader, Writer extends Reader, OwnReader, OwnWriter extends OwnReader, Name extends string, Input, Stored>(edit: Edit<OwnReader, OwnWriter, Name, Input, Stored>, through: Through<Reader, Writer, OwnReader, OwnWriter>, example: NoInfer<Input>): Edit<Reader, Writer, Name, Input, Stored> {
-  return new FinishedEdit(partsThrough(edit, through), { role: edit.role, says: edit.says, refuses: edit.refuses, input: edit.input, example }, (state, raw, context) => {
+  return new FinishedEdit(partsThrough(edit, through), { role: edit.role, says: edit.says, refuses: edit.refuses, input: edit.input, results: edit.results, example }, (state, raw, context) => {
     const ready = edit.prepare(through.read(state), raw, context)
     return isRefusal(ready) ? ready : preparedThrough(ready, through.write)
   })

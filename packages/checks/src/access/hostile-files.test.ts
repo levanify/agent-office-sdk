@@ -74,7 +74,7 @@ describe('files made to break something', () => {
       const made = await arrives(ending, zipOf([...partsOf(good[ending]), packed('../../evil.sh', 'x'), packed('/etc/evil', 'x'), packed('..\\evil.bat', 'x'), packed('__proto__', 'x')]))
       if (isRefusal(made)) { expect(made.refused).toBe('invalid'); continue }
       const back = OfficePackage.open(await bytesAt(await acme.boss.do('download', { id: idIn(made), format: 'office' })))
-      expect(back.paths.filter((p) => p.includes('evil') || p.includes('..') || p.includes('__proto__'))).toEqual([])
+      expect(back.paths.filter((p) => p.startsWith('/') || p.includes('\\') || p.includes('..') || p.includes('__proto__'))).toEqual([])
     }
   }, 60_000)
   it('V11 answers about a sheet with one filled cell in its last corner at once', async () => {

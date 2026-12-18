@@ -18,6 +18,7 @@ export const setGroup = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ rows: Lines.optional().describe('Such as Revenue!5:7'), columns: Lines.optional().describe('Such as Revenue!B:C'), level: z.int().min(0).optional(), closed: z.boolean().optional().describe('true folds the group, false opens it') }),
   stored: record({ sheet: SheetId, rows: RowRuns.optional(), columns: ColumnRuns.optional(), level: Amount.optional(), closed: z.boolean().optional() }),
   refuses: ['deleted', 'not_allowed', 'too_deep'],
+  results: 'not read',
   resolve: (book, { rows, columns, level, closed }) => {
     if ((rows === undefined) === (columns === undefined)) return refuse('invalid', 'Name either rows or columns')
     if (level === undefined && closed === undefined) return refuse('invalid', 'Say the level, or whether the group is closed')

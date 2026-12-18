@@ -10,6 +10,7 @@ export const removeSource = defineEdit<HasMargin, WritesMargin>()({
   input: z.strictObject({ at: At.describe('The place, or the ID of one source') }),
   stored: record({ sources: listOf(SourceId) }),
   refuses: ['deleted'],
+  results: 'not read',
   resolve: (file, { at }) => { const anchor = file.anchorFor(at), found = file.margin.sources.filter((s) => s.id === at || s.at === anchor); return found.length === 0 ? refuse('deleted', `There is no source at ${at}`) : { sources: found.map((s) => s.id) } },
   check: (file, { sources }) => (sources.every((id) => file.margin.sources.some((s) => s.id === id)) ? undefined : refuse('deleted', 'That source is not there any more. Read the file again')),
   touches: (file, { sources }) => marginTouches(file, { sources: sources.map((id) => ({ id, to: null })) }),

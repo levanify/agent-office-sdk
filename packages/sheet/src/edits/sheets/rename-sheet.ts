@@ -17,6 +17,7 @@ export const renameSheet = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ sheet: SheetName, name: SheetName }),
   stored: record({ sheet: SheetId, name: UserText }),
   refuses: sheetReasons,
+  results: 'not read',
   resolve: (book, { sheet, name }) => { const id = sheetSaid(book, sheet); return isRefusal(id) ? id : { sheet: id, name: words(name) } },
   check: (book, { sheet: id, name }) => { const sheet = book.sheet(id); return sheet === undefined ? missing('That sheet') : saysNo(whyNotName(book, name, sheet) ?? whyPivot(book, sheet) ?? whyNameTooLong(book, sheet, name)) },
   touches: (_book, { sheet, name }) => [{ writes: placeFrom(`${sheet}/name`), what: 'content' }, { writes: placeOfName(name), what: 'content' }],

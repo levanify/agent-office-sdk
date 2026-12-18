@@ -48,7 +48,7 @@ export function overTheWire(address: string, hear: (text: string) => void): Line
 }
 export function goesLive(office: Office, who: Caller, artifact: string, revision?: number, draft?: string, connection?: string): LivePerson {
   const person = new LivePerson((hear) => { const connection = office.rooms.connect({ send: hear, close: () => undefined }); return { send: (text) => { connection.said(text) }, leave: () => { connection.end() } } })
-  void office.rooms.tickets.keep(who.key).then((ticket) => { person.say({ kind: 'hello', artifact, ticket, ...(revision === undefined ? {} : { revision }), ...(draft === undefined ? {} : { draft }), ...(connection === undefined ? {} : { connection }) }) })
+  void office.rooms.tickets.keep(who.key).then((ticket) => { person.say({ kind: 'hello', id: artifact, ticket, ...(revision === undefined ? {} : { revision }), ...(draft === undefined ? {} : { draft }), ...(connection === undefined ? {} : { connection }) }) })
   return person
 }
 export async function watches(office: Office, who: Caller): Promise<LivePerson> {
@@ -61,4 +61,4 @@ const stored = (edit: string, recorded: unknown): StoredEdit => StoredEdit.parse
 export const puts = (line: string, text: string): StoredEdit => stored('setLine', { id: line, content: { kind: 'text', text } })
 export const remarks = (line: string, text: string, by: string): StoredEdit => stored('remark', { remark: { id: `r_${randomUUID().replaceAll('-', '')}`, line, text, secret: false, by, from: null } })
 export const links = (line: string, source: string, said: { readonly number?: number; readonly total?: number } = {}): StoredEdit => stored('setLine', { id: line, content: { kind: 'linked', number: said.number ?? 1, source: { artifact: source, address: 'total', place: 'total', at: 1, mark: `total|${said.total ?? 1}` } } })
-export const changing = (turn: number, base: number, edits: readonly StoredEdit[], changeId = `g1-${randomUUID()}`): FromBrowser => ({ kind: 'change', turn, base, changeId, edits })
+export const changing = (turn: number, base: number, edits: readonly StoredEdit[], changeId = `g1-${randomUUID()}`): FromBrowser => ({ kind: 'change', turn, baseRevision: base, changeId, edits })

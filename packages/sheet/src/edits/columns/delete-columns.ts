@@ -18,6 +18,7 @@ export const deleteColumns = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ columns: z.union([RangeAddress, z.array(RangeAddress).min(1)]).describe('Such as Revenue!B:C, or several on one sheet') }),
   stored: record({ sheet: SheetId, columns: ColumnRuns, fill: ColumnRuns }),
   refuses: shiftReasons,
+  results: 'not read',
   resolve: (book, { columns }, { ids }) => {
     const said = linesSaid(book, columns, 'columns')
     if (isRefusal(said)) return said

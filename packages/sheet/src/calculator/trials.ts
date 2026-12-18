@@ -1,65 +1,67 @@
-import type { Cell, Scalar } from '../model/cell.ts'
-import { Block, Range } from '../values/value.ts'
-import { steps, type CellNode, type State } from './cell-node.ts'
+import type { Scalar } from '../model/cell.ts'
+import { Block, type Range } from '../values/value.ts'
+import { steps, type CellNode } from './cell-node.ts'
+import type { Before } from './evaluation.ts'
+import { roomFor } from './room.ts'
+import { isWorkable, planOf, reachedFrom } from './table-plan.ts'
 import type { Workings } from './workings.ts'
 
-export interface Tried { readonly state: State; readonly value: Scalar }
-interface Kept extends Tried { readonly node: CellNode; readonly kind: CellNode['kind']; readonly relies: boolean }
-const mostWork = 3_000_000
-const tableInputs = /^TABLE\((.?),(.?)\)$/
-
-type Evaluate = (nodes: readonly CellNode[], wanted: readonly CellNode[], withTables: boolean) => void
+interface Kept extends Before { readonly kind: CellNode['kind'] }
+type Evaluate = (nodes: readonly CellNode[], wanted: readonly CellNode[], withTables: boolean) => ReadonlyMap<CellNode, Before>
+interface Looking { readonly blockOf: (node: CellNode) => Block | undefined; readonly crampedOf: (node: CellNode) => Block | undefined }
 export class Trials {
   readonly #workings: Workings
+  readonly #looking: Looking
   readonly #evaluate: Evaluate
-  constructor(workings: Workings, evaluate: Evaluate) { this.#workings = workings; this.#evaluate = evaluate }
+  constructor(workings: Workings, looking: Looking, evaluate: Evaluate) { this.#workings = workings; this.#looking = looking; this.#evaluate = evaluate }
 
-  reaches(input: CellNode, result: CellNode): boolean { return this.#after([input]).includes(result) }
-  run<T>(inputs: readonly CellNode[], results: readonly CellNode[], work: (attempt: (values: readonly Scalar[]) => void) => T): T {
-    const reached = this.#after(inputs), given = new Set(inputs), all = reached.filter((n) => n.calculates), worked = all.filter((n) => !given.has(n)), wanted = results.filter((n) => worked.includes(n))
-    const kept = reached.map((node): Kept => ({ node, state: node.state, value: node.value, kind: node.kind, relies: node.relies }))
-    const back = (): void => { for (const { node, state, value, kind, relies } of kept) { node.state = state; node.value = value; node.kind = kind; node.relies = relies; node.step = steps.done } }
+  reaches(input: CellNode, result: CellNode): boolean { return reachedFrom(this.#workings.ripple, [input]).includes(result) }
+  run<T>(inputs: readonly CellNode[], reached: readonly CellNode[], results: readonly CellNode[], work: (attempt: (values: readonly Scalar[]) => readonly CellNode[]) => T): T {
+    const { reads, spills } = this.#workings, given = new Set(inputs), kept = new Map<CellNode, Kept>(), takeBackSpills = spills.keep()
+    const keep = (node: CellNode, { state, value, relies }: Before): void => { if (!kept.has(node)) kept.set(node, { state, value, relies, kind: node.kind }) }
+    for (const node of reached) keep(node, node)
+    const back = (): void => {
+      takeBackSpills()
+      for (const [node, { state, value, relies, kind }] of kept) { node.state = state; node.value = value; node.relies = relies; if (given.has(node)) node.kind = kind; node.step = steps.done }
+      reads.readTablesAgain()
+    }
+    const working = (): readonly CellNode[] => [...kept.keys()].filter((node) => node.calculates)
     try {
       return work((values) => {
         back()
         for (const [i, node] of inputs.entries()) { node.kind = 'typed'; node.state = 'none'; node.value = values[i] ?? null }
-        this.#evaluate(worked, wanted, false)
+        const worked = working(), reachedHere = new Set(worked)
+        for (const [node, before] of this.#evaluate(worked, [...worked.filter((node) => node.kind === 'spilling'), ...results.filter((node) => reachedHere.has(node))], false)) keep(node, before)
+        return worked
       })
     } finally {
       back()
+      const all = working()
       this.#evaluate(all, all, true)
       back()
     }
   }
   table(owner: CellNode, unlimited: boolean): Block | undefined {
-    const { cells, reads } = this.#workings, formula = cells.cellOf(owner)?.formula, [top, left] = reads.tableEdges(owner), wanted = inputsOf(formula)
-    const [first, second] = (owner.program?.references ?? []).flatMap((r) => (r instanceof Range ? [r] : [])), { sheet, row, column } = owner.at
-    if (top === undefined || left === undefined || wanted === undefined || first === undefined || row < 2 || column < 2) return undefined
-    const inputs = [first, ...(wanted === 'both' && second !== undefined ? [second] : [])].flatMap((r) => cells.filled(r.sheet, r.fromRow, r.fromColumn) ?? [])
-    const rows = left.toRow - row + 1, columns = top.toColumn - column + 1, across = this.#line(columns, (i) => cells.at(sheet, row - 1, column + i)), down = this.#line(rows, (i) => cells.at(sheet, row + i, column - 1))
-    const reached = this.#after(inputs), axes = wanted === 'both' ? [...across, ...down] : wanted === 'row' ? across : down, trials = wanted === 'both' ? rows * columns : wanted === 'row' ? columns : rows
-    if (inputs.length !== (wanted === 'both' ? 2 : 1) || !unlimited && reached.length * trials > mostWork || axes.some((n) => n !== undefined && (!n.usable || reached.includes(n)))) return undefined
-    const values = new Map<number, Scalar>(), at = (r: number, c: number): number => r * columns + c, corner = cells.at(sheet, row - 1, column - 1)
+    const { cells, ripple, standing } = this.#workings, plan = planOf(cells, ripple, owner), tried = new Map<string, Range>()
+    if (plan === undefined || !unlimited && !isWorkable(plan)) { standing.tried(owner, []); return undefined }
+    const { by, rows, columns, across, down, corner } = plan, axes = by === 'both' ? [...across, ...down] : by === 'row' ? across : down
+    if (axes.some((n) => n !== undefined && (!n.usable || plan.reached.includes(n)))) { standing.tried(owner, []); return undefined }
+    const values = new Map<number, Scalar>(), at = (r: number, c: number): number => r * columns + c
     const read = (node: CellNode | undefined, r: number, c: number): boolean => { values.set(at(r, c), node?.value ?? null); return node?.usable !== false }
-    const line = wanted === 'row' ? down : across, results = (wanted === 'both' ? [corner] : line).flatMap((n) => n ?? [])
-    const fine = this.run(inputs, results, (attempt) => {
-      for (let i = 0; i < trials; i++) {
-        const r = wanted === 'both' ? Math.floor(i / columns) : i, c = i % columns
-        attempt(wanted === 'both' ? [across[c]?.value ?? null, down[r]?.value ?? null] : [axes[i]?.value ?? null])
-        if (wanted === 'both' ? !read(corner, r, c) : !line.every((n, k) => (wanted === 'row' ? read(n, k, i) : read(n, i, k)))) return false
+    const line = by === 'row' ? down : across, results = (by === 'both' ? [corner] : line).flatMap((n) => n ?? [])
+    const fine = this.run(plan.inputs, plan.reached, results, (attempt) => {
+      for (let i = 0; i < plan.trials; i++) {
+        const r = by === 'both' ? Math.floor(i / columns) : i, c = i % columns, worked = attempt(by === 'both' ? [across[c]?.value ?? null, down[r]?.value ?? null] : [axes[i]?.value ?? null])
+        for (const node of worked) for (const range of this.#lookedAt(node)) tried.set(`${range.sheet}:${range.fromRow}:${range.fromColumn}:${range.toRow}:${range.toColumn}`, range)
+        if (by === 'both' ? !read(corner, r, c) : !line.every((n, k) => (by === 'row' ? read(n, k, i) : read(n, i, k)))) return false
       }
       return true
     })
+    standing.tried(owner, [...tried.values()])
     return fine ? new Block(rows, columns, Array.from({ length: rows * columns }, (_, i) => values.get(i) ?? null), { rows, columns, rest: null }) : undefined
   }
-  #line(count: number, node: (i: number) => CellNode | undefined): readonly (CellNode | undefined)[] { return Array.from({ length: count }, (_, i) => node(i)) }
-  #after(inputs: readonly CellNode[]): readonly CellNode[] {
-    const found: CellNode[] = []
-    this.#workings.ripple.from(inputs, (node) => { found.push(node) })
-    return found
+  #lookedAt(node: CellNode): readonly Range[] {
+    const block = node.kind === 'spilling' ? this.#looking.blockOf(node) ?? this.#looking.crampedOf(node) : undefined
+    return [...[...(node.watching ?? [])].map((w) => w.range), ...(block === undefined ? [] : [roomFor(node, block)])]
   }
-}
-function inputsOf(formula: Cell['formula']): 'both' | 'row' | 'column' | undefined {
-  const text = formula?.parts.map((p) => (typeof p === 'string' ? p : '$')).join('') ?? '', found = tableInputs.exec(text)
-  return found === null ? undefined : found[1] !== '' && found[2] !== '' ? 'both' : found[1] !== '' ? 'row' : found[2] !== '' ? 'column' : undefined
 }

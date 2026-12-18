@@ -44,7 +44,7 @@ export function cameBack({ mine: snapshot, gave: given, came: returned, name, no
   if (isRefusal(gave)) return gave
   if (isRefusal(came)) return came
   const mine = openSnapshot(snapshot), { cmp, plans, found } = comparisonOf({ mine, gave, came, ids }), scratch = new OpenArtifact<DocReader, Doc>(taking, snapshot), run = new Running(cmp, scratch, { ids, author: PersonId.parse('u_office'), authorName: UserText.parse('Office'), now, linked: () => undefined, upload: () => undefined })
-  for (const plan of plans) run.plan(plan)
+  run.all(plans)
   for (const edit of commentEdits(cmp, scratch.reader)) run.edit(edit)
   return { edits: onlyUsed(run.edits, cmp), asks: found.asks, twins: found.twins, notes: found.notes }
 }
@@ -68,6 +68,8 @@ function batches(parts: readonly Planned[]): readonly (readonly Planned[])[] {
   for (const [i, part] of parts.entries()) if (i === 0 || part.apart === true || parts[i - 1]?.apart === true) out.push([part]); else out.at(-1)?.push(part)
   return out
 }
+const atOnce = 200
+interface PlanMade { readonly stored: Steps; readonly asks: readonly Ask[]; readonly comments: readonly Anchored[] }
 class Running {
   readonly #cmp: Comparison
   readonly #file: OpenArtifact<DocReader, Doc>
@@ -80,11 +82,28 @@ class Running {
     if (did) this.#edits.push(edit)
     return did
   }
-  #try(edits: readonly StoredEdit[]): boolean {
+  #try(edits: readonly StoredEdit[], aloud = true): boolean {
     const done = this.#file.accept(edits, undefined, {}, 'undo')
     if (!('refusal' in done)) return true
+    if (!aloud) return false
     this.#cmp.say(`A change from Office was not taken over. ${done.refusal.message}`)
     return false
+  }
+  readonly all = (plans: readonly Plan[]): void => {
+    let group: { readonly plan: Plan; readonly made: PlanMade }[] = []
+    const flush = (): void => {
+      const these = group, steps = these.flatMap((x) => x.made.stored.steps)
+      group = []
+      if (steps.length === 0) return
+      if (!this.#try([{ edit: 'putBack', version: 1, recorded: Steps.parse({ steps }) }], false)) { for (const { plan } of these) this.plan(plan); return }
+      for (const { made } of these) { this.#edits.push({ edit: 'putBack', version: 1, recorded: made.stored }); for (const ask of made.asks) this.#cmp.ask(ask) }
+      this.#anchor(these.flatMap((x) => x.made.comments))
+    }
+    for (const plan of plans) {
+      const made = 'parts' in plan || plan.ownWords !== true ? undefined : this.#made([plan])
+      if (made?.stored.steps.every((s) => s.kind === 'instead') === true) { group.push({ plan, made }); if (group.length >= atOnce) flush() } else { flush(); this.plan(plan) }
+    }
+    flush()
   }
   readonly plan = (plan: Plan): void => {
     const steps: Step[] = [], comments: Anchored[] = []
@@ -100,7 +119,7 @@ class Running {
     if (steps.length > 0) this.#edits.push({ edit: 'putBack', version: 1, recorded: Steps.parse({ steps, ...(shown ? { shown: 'to all' } : {}) }) })
     this.#anchor(comments)
   }
-  #made(parts: readonly Planned[]): { readonly stored: Steps; readonly asks: readonly Ask[]; readonly comments: readonly Anchored[] } {
+  #made(parts: readonly Planned[]): PlanMade {
     const making = new Making(this.#file.reader, this.#context, this.#file.reader.main), steps: Step[] = [], asks: Ask[] = [], comments: Anchored[] = []
     for (const part of parts) {
       const outcome = part.run(making, this.#file.reader)

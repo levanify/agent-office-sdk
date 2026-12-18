@@ -34,6 +34,7 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
   }),
   stored: record({ sheet: SheetId, area: Area, rules: listOf(FormatRule), keepOthers: z.boolean(), only: record({ id: RuleId, areas: listOf(Area), gone: z.boolean(), place: Amount.optional() }).optional() }),
   refuses: ['deleted', 'not_allowed', 'unsupported'],
+  results: 'not read',
   resolve: (book, { range, rules, keepOthers = false, only, place }, { ids }) => {
     const on = only === undefined ? undefined : locateSheet(book, only.sheet), one = on === undefined || isRefusal(on) ? undefined : inOrder(on.parts.formatRules)[(only?.rule ?? 0) - 1], [kept] = one?.areas ?? []
     if (isRefusal(on)) return on

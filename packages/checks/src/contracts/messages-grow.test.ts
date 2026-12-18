@@ -14,7 +14,7 @@ describe('a page that stayed open while the server was updated', () => {
     expect(FromServer.safeParse({ ...message, later: { more: true } }).error).toBeUndefined()
   })
   it('C07 is told when it sends something that the server does not know', () => {
-    expect(FromBrowser.safeParse({ kind: 'change', turn: 1, base: 1, changeId: 'g1-1', edits: [step] }).success).toBe(false)
+    expect(FromBrowser.safeParse({ kind: 'change', turn: 1, baseRevision: 1, changeId: 'g1-1', edits: [step] }).success).toBe(false)
     expect(FromBrowser.safeParse({ kind: 'release', turn: 1, later: 1 }).success).toBe(false)
   })
 })

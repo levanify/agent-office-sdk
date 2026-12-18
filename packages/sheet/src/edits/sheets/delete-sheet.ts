@@ -15,6 +15,7 @@ export const deleteSheet = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ sheet: SheetName }),
   stored: record({ sheet: SheetId }),
   refuses: sheetReasons,
+  results: 'not read',
   resolve: (book, { sheet }) => { const id = sheetSaid(book, sheet); return isRefusal(id) ? id : { sheet: id } },
   check: (book, { sheet: id }) => {
     const sheet = book.sheet(id)

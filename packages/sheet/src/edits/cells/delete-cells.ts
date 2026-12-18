@@ -18,6 +18,7 @@ export const deleteCells = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ range: RangeAddress, shift: z.enum(['up', 'left']) }),
   stored: record({ sheet: SheetId, area: Area, shift: z.enum(['up', 'left']) }),
   refuses: shiftReasons,
+  results: 'not read',
   resolve: (book, { range, shift }) => { const found = locate(book, range); return isRefusal(found) ? found : { sheet: found.sheet.id, area: found.area, shift } },
   check: (book, { sheet, area, shift }) => within(hereOf(book, sheet, area), 'That range', (here) => saysNo(whyNotShiftCells(book, here.sheet, here.box, shift))),
   touches: (book, { sheet, area, shift }) => { const here = hereOf(book, sheet, area); return here === undefined ? [{ uses: placeFrom(sheet), what: 'existence' }] : shiftTouches(book, sheet, here.box, shift) },

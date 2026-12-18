@@ -16,7 +16,7 @@ import { Connection, type Line } from './connection.ts'
 import { Watcher, type Told } from './watcher.ts'
 
 interface At { readonly artifact: string; readonly branch: string; readonly key: string; readonly id: string; readonly who: Entered }
-export interface NoHold { readonly reason: string; readonly message: string; readonly by?: string }
+export interface NoHold { readonly refused: string; readonly message: string; readonly by?: string }
 type Then = (opened: Opened, who: Entered, missed: readonly Change[] | undefined) => void
 interface Left { readonly at: number; readonly room: string; readonly connection: string; readonly person: string }
 const ticketLasts = 60, afterLeaving = 10_000, mostMissed = 500
@@ -106,7 +106,7 @@ export class Rooms {
       const taken = await claim(work, opened)
       if (taken !== undefined) return taken
       const other = [...held.holds.values()].find((h) => h.connection !== here.id && held.file.clashes([{ writes: place, what: 'content' }], [{ uses: h.place, what: 'content' }]))
-      if (other !== undefined) return { reason: 'locked', message: `${other.name} is typing in ${held.file.shownAt(other.place) ?? placesIn(other.place).at(-1) ?? 'this place'}`, by: other.person }
+      if (other !== undefined) return { refused: 'locked', message: `${other.name} is typing in ${held.file.shownAt(other.place) ?? placesIn(other.place).at(-1) ?? 'this place'}`, by: other.person }
       const hold: Hold = { place, connection: here.id, person: here.who.person_id, name: here.who.person, colour: here.who.colour }
       work.later(() => {
         held.hold(id, hold)
@@ -115,7 +115,7 @@ export class Rooms {
       return true
     })
     if (answer === true) return undefined
-    return isRefusal(answer) ? { reason: answer.refused, message: answer.message } : answer
+    return isRefusal(answer) ? { refused: answer.refused, message: answer.message } : answer
   }
   takesOver(connection: Connection, id: string): void { for (const before of this.#every) if (before !== connection && before.here?.id === id) before.end() }
   letGo(here: At, id: string): void {

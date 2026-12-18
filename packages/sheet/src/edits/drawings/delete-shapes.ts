@@ -14,6 +14,7 @@ export const deleteShapes = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ shapes: z.array(z.string().min(1).max(2_000)).min(1).max(1_000).describe('Names such as "Revenue!Chart 1", or IDs'), sheet: z.string().min(1).optional().describe('The sheet, when the names do not say it') }),
   stored: record({ shapes: listOf(DrawingId) }),
   refuses: ['deleted', 'not_allowed'],
+  results: 'not read',
   resolve: (book, { shapes, sheet }) => {
     const found: z.infer<typeof DrawingId>[] = []
     for (const name of shapes) {

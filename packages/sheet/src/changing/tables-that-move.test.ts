@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import { partIn, written } from '../file/made-file.ts'
+import { again, faultsOf, fromFile, shown, type OpenSheet } from './on-the-rich-workbook.ts'
+import { doing, made, refusedFor, undone } from './trying-edits.ts'
+
+const deals = (more: Readonly<Record<string, string | number>> = {}): OpenSheet => doing(made({ S: { A1: 'Price', B1: 'Qty', C1: 'Value', A2: 10, B2: 3, A3: 20, B3: 4, ...more } }), { edit: 'setTable', name: 'Deals', range: 'S!A1:C3' })
+const holdings = (file: OpenSheet): OpenSheet => doing(file, { edit: 'setCells', at: 'S!E1', values: [['Name', 'P', 'Tax'], ['aa', 50, 1], ['bb', 10, 2], ['cc', 60, 3]] }, { edit: 'setTable', name: 'Holdings', range: 'S!E1:G4' })
+const rowsShown = (file: OpenSheet, last: number): readonly number[] => { const [sheet] = file.reader.sheets; return Array.from({ length: last }, (_, i) => i + 1).filter((row) => { const key = sheet?.rows.keyAt(row); return key !== undefined && sheet?.rowSizes.get(key)?.hidden !== true }) }
+
+describe('a table keeps its columns when it moves', () => {
+  for (const [says, edit] of [['cut and pasted sideways', { edit: 'moveCells', from: 'S!A1:C3', to: 'S!F1' }], ['cut and pasted down and sideways', { edit: 'moveCells', from: 'S!A1:C3', to: 'S!D6' }], ['pushed by new cells', { edit: 'insertCells', range: 'S!A1:B3', shift: 'right' }]] as const) it(`S11 ${says}`, () => {
+    const file = doing(deals(), { edit: 'setCells', at: 'S!J20', values: [['=SUM(Deals[Price])', '=SUM(Deals[Qty])', '=SUM(Deals[#Data])']] }, { edit: 'setFilter', range: 'Deals', columns: [{ column: 'Qty', conditions: [{ is: 'greaterThan', value: 1 }] }] })
+    expect(undone(file, edit)).toBe(true)
+    doing(file, edit)
+    expect(shown(file, 'S!J20 S!K20 S!L20')).toEqual([30, 7, 37])
+    expect(shown(again(file), 'S!J20 S!K20 S!L20')).toEqual([30, 7, 37])
+    const [table] = file.reader.sheets[0]?.parts.tables ?? []
+    expect(table?.filter?.columns.map((c) => c.column)).toEqual(table?.columns.filter((c) => c.name === 'Qty').map((c) => c.column))
+    expect(faultsOf(file)).toEqual([])
+  })
+  it('S11 lands on no part of another table, a merged cell or a filter', () => {
+    const file = holdings(deals())
+    expect(refusedFor(file, { edit: 'moveCells', from: 'S!A1:C3', to: 'S!E2' })).toBe('in_the_way')
+    expect(refusedFor(file, { edit: 'moveCells', from: 'S!A1:C3', to: 'S!C3' })).toBe('in_the_way')
+    doing(file, { edit: 'mergeCells', range: 'S!A10:B10', how: 'merge' }, { edit: 'setCells', at: 'S!J1', values: [['x', 'y'], [1, 2]] }, { edit: 'setFilter', range: 'S!J1:K2', columns: [] })
+    expect([refusedFor(file, { edit: 'moveCells', from: 'S!A1:C3', to: 'S!B9' }), refusedFor(file, { edit: 'moveCells', from: 'S!A10:B10', to: 'S!F3' }), refusedFor(file, { edit: 'moveCells', from: 'S!A1:C3', to: 'S!H2' })]).toEqual(['would_split', 'in_the_way', 'in_the_way'])
+    expect(shown(file, 'S!E2 S!F2 S!G2')).toEqual(['aa', 50, 1])
+  })
+  it('S11 does not grow over a merged cell, with a total row or by typing', () => {
+    const file = doing(deals(), { edit: 'mergeCells', range: 'S!A4:B4', how: 'merge' })
+    expect(refusedFor(file, { edit: 'setTable', table: 'Deals', totals: { Price: 'sum' } })).toBe('in_the_way')
+    doing(file, { edit: 'setCells', at: 'S!A4', values: [[5]] })
+    expect(faultsOf(file)).toEqual([])
+    expect(shown(doing(file, { edit: 'setCells', at: 'S!J1', values: [['=SUM(Deals[Price])']] }), 'S!J1')).toEqual([30])
+  })
+  it('S11 the name of a table alone is followed as well', () => {
+    const file = doing(deals(), { edit: 'setCells', at: 'S!J1', values: [['=SUM(Deals)']] }, { edit: 'setTable', table: 'Deals', name: 'Sales' }, { edit: 'copySheet', sheet: 'S', name: 'T' }, { edit: 'setCells', at: 'T!A2', values: [[1000]] })
+    expect(shown(file, 'S!J1 T!J1')).toEqual([37, 1027])
+    doing(file, { edit: 'removeTable', table: 'Sales' }, { edit: 'setCells', at: 'S!A2', values: [[0]] })
+    expect(shown(file, 'S!J1')).toEqual([27])
+  })
+})
+
+describe('rows that a filter hides', () => {
+  const list = (...hidden: readonly object[]): OpenSheet => doing(made({ S: { A1: 'Price', B1: 'Qty', C1: 'Value', A2: 10, B2: 1, C2: 10, A3: 20, B3: 2, C3: 40, A4: 30, B4: 3, C4: 90, F1: '=SUBTOTAL(9,C2:C4)', F2: '=SUBTOTAL(109,C2:C4)' } }), ...hidden.map((h) => ({ edit: 'setHidden', hidden: true, ...h })), { edit: 'setFilter', range: 'S!A1:C4', columns: [{ column: 'Qty', conditions: [{ is: 'greaterThan', value: 1 }] }] })
+  it('S13 come back when the filtered column is deleted', () => {
+    const file = list()
+    expect(shown(file, 'S!F1 S!F2')).toEqual([130, 130])
+    expect(undone(file, { edit: 'deleteColumns', columns: 'S!B:B' })).toBe(true)
+    doing(file, { edit: 'deleteColumns', columns: 'S!B:B' })
+    expect([rowsShown(file, 4), shown(file, 'S!E1 S!E2'), shown(again(file), 'S!E1 S!E2')]).toEqual([[1, 2, 3, 4], [140, 140], [140, 140]])
+  })
+  it('S13 stay hidden when another column is deleted, or when another filter still hides them', () => {
+    const file = doing(list(), { edit: 'deleteColumns', columns: 'S!A:A' })
+    expect(rowsShown(file, 4)).toEqual([1, 3, 4])
+    const two = doing(list(), { edit: 'setFilter', range: 'S!A1:C4', columns: [{ column: 'Qty', conditions: [{ is: 'greaterThan', value: 1 }] }, { column: 'Value', conditions: [{ is: 'lessThan', value: 50 }] }] }, { edit: 'deleteColumns', columns: 'S!B:B' })
+    expect(rowsShown(two, 4)).toEqual([1, 2, 3])
+  })
+  it('S08 are apart from rows hidden by hand, also in a file that comes back', () => {
+    const file = doing(list(), { edit: 'setHidden', rows: 'S!3:3', hidden: true })
+    expect([shown(file, 'S!F1 S!F2'), shown(again(file), 'S!F1 S!F2')]).toEqual([[130, 90], [130, 90]])
+    expect([...again(file).reader.sheets[0]?.rowSizes.values() ?? []].map((s) => [s.hidden, s.filtered])).toEqual([[true, true], [true, undefined]])
+    doing(file, { edit: 'setHidden', rows: 'S!2:2', hidden: false })
+    expect(shown(file, 'S!F1')).toEqual([140])
+  })
+  it('S11 come back with the table made ordinary cells, and with its filter taken away', () => {
+    const table = (): OpenSheet => doing(deals(), { edit: 'setFilter', range: 'Deals', columns: [{ column: 'Qty', conditions: [{ is: 'greaterThan', value: 3 }] }] })
+    expect(rowsShown(table(), 3)).toEqual([1, 3])
+    expect(rowsShown(doing(table(), { edit: 'removeTable', table: 'Deals' }), 3)).toEqual([1, 2, 3])
+    expect(rowsShown(doing(table(), { edit: 'setTable', table: 'Deals', filter: false }), 3)).toEqual([1, 2, 3])
+    expect(rowsShown(doing(table(), { edit: 'moveCells', from: 'S!A1:C3', to: 'S!F10' }), 12)).toHaveLength(12)
+    expect(undone(table(), { edit: 'removeTable', table: 'Deals' })).toBe(true)
+  })
+  it('S13 stay hidden in a file whose filter only Excel can work out', () => {
+    const rows = '<row r="1"><c r="A1"><v>1</v></c><c r="B1"><v>1</v></c></row><row r="2" hidden="1"><c r="A2"><v>5</v></c><c r="B2"><v>2</v></c></row><row r="3"><c r="A3"><v>6</v></c><c r="B3"><v>3</v></c></row>'
+    const file = fromFile({ sheets: [{ name: 'S', rows, after: '<autoFilter ref="A1:B3"><filterColumn colId="0"><dynamicFilter type="aboveAverage"/></filterColumn></autoFilter>' }] })
+    expect(rowsShown(doing(file, { edit: 'deleteColumns', columns: 'S!B:B' }), 3)).toEqual([1, 3])
+    expect(rowsShown(doing(file, { edit: 'deleteColumns', columns: 'S!A:A' }), 3)).toEqual([1, 2, 3])
+  })
+})
+
+describe('references over several sheets', () => {
+  const months = (): OpenSheet => made({ Jan: { A1: 10, A2: 3 }, Feb: { A1: 20, A2: 6 }, Mar: { A1: 30, A2: 9 }, S: { D1: '=SUM(Jan:Mar!A1)', D2: '=SUM(Jan:Mar!A2)' } })
+  it('S09 keep their rows when their first or last sheet is deleted', () => {
+    const file = doing(months(), { edit: 'insertRows', before: 'Feb!1', values: [[80]] })
+    expect(undone(file, { edit: 'deleteSheet', sheet: 'Jan' })).toBe(true)
+    expect(shown(doing(file, { edit: 'deleteSheet', sheet: 'Jan' }), 'S!D1 S!D2')).toEqual([110, 29])
+    expect(shown(doing(file, { edit: 'deleteSheet', sheet: 'Mar' }), 'S!D1 S!D2')).toEqual([80, 20])
+    expect(shown(again(file), 'S!D1 S!D2')).toEqual([80, 20])
+  })
+  it('S10 keep their rows in names and in rules, as they do in cells', () => {
+    const file = doing(months(), { edit: 'setName', name: 'GroupAmount', means: '=SUM(Jan:Mar!$A$1)' }, { edit: 'setCells', at: 'S!A1', values: [['=GroupAmount', '=SUM(Jan:Mar!A1)']] }, { edit: 'setConditionalFormats', range: 'S!A1', rules: [{ when: 'formula', formula: '=SUM(Jan:Mar!$A$1)>100', look: { bold: true } }] })
+    expect(undone(file, { edit: 'insertRows', before: 'Jan!1', values: [[80]] })).toBe(true)
+    doing(file, { edit: 'insertRows', before: 'Jan!1', values: [[80]] })
+    expect([shown(file, 'S!A1 S!B1'), shown(again(file), 'S!A1 S!B1')]).toEqual([[130, 130], [130, 130]])
+    expect(partIn(written(file.reader).bytes, 'xl/worksheets/sheet5.xml')).toContain('SUM(Jan:Mar!$A$1)&gt;100')
+    doing(file, { edit: 'deleteRows', rows: 'Jan!1:1' })
+    expect(shown(file, 'S!A1 S!B1')).toEqual([60, 60])
+  })
+})

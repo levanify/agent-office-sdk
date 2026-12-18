@@ -39,6 +39,10 @@ export const written = (book: WorkbookReader, copy: Copy = 'full'): Written => w
 export const reopened = (book: WorkbookReader, copy: Copy = 'full'): Workbook => opened(written(book, copy).bytes)
 export const partIn = (bytes: Uint8Array, path: string): string => OfficePackage.open(bytes).text(path) ?? ''
 export const pathsIn = (bytes: Uint8Array): readonly string[] => OfficePackage.open(bytes).paths
+export function rewritten(bytes: Uint8Array, change: (text: string) => string): Uint8Array {
+  const before = OfficePackage.open(bytes)
+  return new OfficePackage(new Map(before.paths.map((path) => [path, /\.(xml|rels)$/.test(path) ? bytesOfText(change(before.text(path) ?? '')) : before.bytes(path) ?? new Uint8Array()]))).save(1)
+}
 export const faultsIn = (bytes: Uint8Array, before?: Uint8Array): readonly string[] => checkPackage(OfficePackage.open(bytes), before === undefined ? undefined : OfficePackage.open(before)).map((f) => `${f.part} ${f.kind} ${f.place}: ${f.message}`)
 export const sameFile = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((n, i) => n === b[i])
 

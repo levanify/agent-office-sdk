@@ -10,7 +10,7 @@ import { asSteps } from '../undo/put-back.ts'
 
 const point = z.number().min(-10_000).max(10_000).optional(), size = z.number().min(1).max(1_584).optional()
 export const setPosition = defineEdit<DocReader, Doc>()({
-  ...asSteps, name: 'setPosition', refuses: ['deleted', 'changed', 'not_allowed', 'unsupported'],
+  ...asSteps, name: 'setPosition', refuses: ['deleted', 'changed_since', 'not_allowed', 'unsupported'],
   says: 'Sets the size, the turn, the place and the description of pictures, charts and shapes. They keep their proportions when only one size is given',
   input: z.strictObject({
     shapes: z.array(At).min(1).max(100).describe('Such as "picture 1"'), width: size.describe('Points'), height: size.describe('Points'), rotation: z.number().min(-3_600).max(3_600).optional().describe('Degrees, to the right'), flipH: z.boolean().optional(), flipV: z.boolean().optional(),

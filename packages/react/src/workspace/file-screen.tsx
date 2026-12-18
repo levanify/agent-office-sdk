@@ -15,7 +15,7 @@ import { useTitle } from '../hooks/use-title.ts'
 import { CommentsPanel } from '../review/comments-panel.tsx'
 import { Downloads } from '../review/downloads.tsx'
 import { HistoryPanel } from '../review/history-panel.tsx'
-import { LostQuestion } from '../review/lost-question.tsx'
+import { LostNotice } from '../review/lost-notice.tsx'
 import { SourcesPanel, SourceShown } from '../review/sources-panel.tsx'
 import { Sharing } from '../controls/sharing.tsx'
 import { FileStatus } from './file-status.tsx'
@@ -43,13 +43,13 @@ function OpenFile({ id, opened }: { readonly id: string; readonly opened: Opened
   return <div className="ao-file">
     <FileHead id={id} host={host} place={place} beside={source === undefined ? beside : undefined} onToggle={toggle} />
     {notices.length === 0 ? null : <ul className="ao-notices">{notices.map((notice) => <li key={notice.id} role="alert"><span>{notice.message}</span><IconPress says="Close this message" icon="close" onPress={() => { host.forget(notice.id) }} /></li>)}</ul>}
+    <LostNotice host={host} />
     <div className="ao-file-body">
       <div className="ao-editor">{ended === undefined ? editor() : <Nothing title={endings[ended].title}><p>{endings[ended].text}</p><Press says="Close it" look="plain" onPress={() => { office.close(id) }} /></Nothing>}</div>
       {source === undefined ? <>{beside === 'comments' ? <CommentsPanel host={host} place={place} onClose={leave} /> : null}
       {beside === 'history' ? <FileHistory host={host} onClose={leave} /> : null}
         {beside === 'sources' ? <SourcesPanel host={host} place={place} onClose={leave} /> : null}</> : <SourceShown source={source} onClose={() => { host.showSource(undefined) }} />}
     </div>
-    <LostQuestion host={host} />
   </div>
 }
 function FileHistory({ host, onClose }: { readonly host: WorkHost<HasMargin>; readonly onClose: () => void }): ReactNode {

@@ -21,7 +21,7 @@ const trackedName: ReadonlyMap<string, string> = new Map([['w:moveFrom', 'w:del'
 const byItself = /^_(GoBack|Toc\d|Hlk|office_)/
 export const isOwnControl = (e: Element): boolean => e.name === 'w:sdt' && (valueOf(child(e, 'w:sdtPr'), 'w:tag') ?? '').startsWith('office:')
 export const nameByPerson = (e: Element): string | undefined => { const name = e.name === 'w:bookmarkStart' ? e.attributes['w:name'] : undefined; return name === undefined || byItself.test(name) ? undefined : name }
-export interface CarriedFrom { readonly came: DocReader; readonly words: Vocabulary; readonly named: ReadonlySet<string>; readonly edgeOf: (theirs: string) => string | undefined; readonly notesOf: (making: Making) => NotesSeat; readonly edgeMade: (theirs: string, own: string) => void; readonly seat: (theirs: BlockId, own: BlockId | undefined) => void; readonly seatOf: (theirs: BlockId) => BlockId | undefined; readonly say: (note: string) => void }
+export interface CarriedFrom { readonly came: DocReader; readonly words: Vocabulary; readonly named: ReadonlySet<string>; readonly edgeOf: (theirs: string, making: Making) => string | undefined; readonly notesOf: (making: Making) => NotesSeat; readonly edgeMade: (theirs: string, own: string, by: Making) => void; readonly seat: (theirs: BlockId, own: BlockId | undefined) => void; readonly seatOf: (theirs: BlockId) => BlockId | undefined; readonly say: (note: string) => void }
 const sameBytes = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((x, i) => x === b[i])
 
 export class Carried {
@@ -69,11 +69,11 @@ export class Carried {
     return id === undefined ? [] : [withAttributes(e, { 'r:id': id })]
   }
   readonly edge = (kind: EdgeKind, theirs: string): string | undefined => {
-    const { came, edgeOf, edgeMade } = this.#from, { making } = this, known = edgeOf(theirs), there = making.doc.part(making.doc.main)?.relations.find((r) => r.target === known)?.id, story = came.story(theirs)
+    const { came, edgeOf, edgeMade } = this.#from, { making } = this, known = edgeOf(theirs, making), there = making.doc.part(making.doc.main)?.relations.find((r) => r.target === known)?.id, story = came.story(theirs)
     if (known !== undefined) return there ?? making.relationTo(kind, known)
     if (story === undefined) return undefined
     const inside = making.block(), path = making.part(kind, () => withId(element(kind === 'header' ? 'w:hdr' : 'w:ftr', declared('w', 'r')), inside)), [before, from] = [making.path, this.#path]
-    edgeMade(theirs, path)
+    edgeMade(theirs, path, making)
     making.enter(path)
     this.#path = theirs
     making.later(putting({ inside, after: null }, this.blocks(story.blocks)))

@@ -1,6 +1,6 @@
 import type { SettleContext } from '@office/core'
 import { shownValue, type Cell, type Result, type Scalar } from '../model/cell.ts'
-import type { Workbook } from '../model/open-workbook.ts'
+import { Workbook } from '../model/open-workbook.ts'
 import { startCalculating, type Calculator, type MovedResult } from './calculate.ts'
 import { writeCell, writtenWorkbook, type WrittenBook, type WrittenCell } from './written-workbook.ts'
 
@@ -9,8 +9,8 @@ export class WorkedWorkbook {
   readonly calculator: Calculator
   readonly #sheet: string
   #now = '2026-12-19T10:30:00'
-  constructor(written: WrittenBook) {
-    this.book = writtenWorkbook(written)
+  constructor(written: WrittenBook | Workbook) {
+    this.book = written instanceof Workbook ? written : writtenWorkbook(written)
     this.#sheet = this.book.sheets[0]?.name ?? ''
     this.calculator = startCalculating(this.book)
   }

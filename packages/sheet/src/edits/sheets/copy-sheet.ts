@@ -20,6 +20,7 @@ export const copySheet = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ sheet: SheetName, name: SheetName.optional(), position: Position, as: As.optional() }),
   stored: record({ from: SheetId, id: SheetId, name: UserText, after: SheetId.nullable(), seed: UserText, as: UserText.optional() }),
   refuses: sheetReasons,
+  results: 'not read',
   resolve: (book, { sheet, name, position, as }, { ids }) => {
     const from = sheetSaid(book, sheet), after = isRefusal(from) ? from : position === undefined ? from : afterPosition(book, position)
     if (isRefusal(from)) return from

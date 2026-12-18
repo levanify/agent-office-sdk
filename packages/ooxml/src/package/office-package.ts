@@ -6,7 +6,8 @@ import { writeXml } from '../xml/write.ts'
 export interface Relation { readonly id: string; readonly type: string; readonly target: string; readonly external: boolean }
 export class NotAnOfficeFile extends Error {}
 
-const limits = { unpacked: 1_500_000_000, files: 60_000 } as const
+const limits = { unpacked: 500_000_000, files: 20_000 } as const
+const leadsOut = (path: string): boolean => path.split('/').includes('..') || path === '__proto__' || path.includes('\u0000')
 const folderOf = (path: string): string => path.slice(0, path.lastIndexOf('/') + 1)
 export const relationsPath = (path: string): string => `${folderOf(path)}_rels/${path.slice(path.lastIndexOf('/') + 1)}.rels`
 export function resolvePath(from: string, target: string): string {
@@ -49,7 +50,7 @@ export class OfficePackage {
       } catch (error) { throw error instanceof NotAnOfficeFile ? error : new NotAnOfficeFile('This file is damaged and cannot be unpacked', { cause: error }) }
     }
     const files = unpacked()
-    const parts = new Map(Object.entries(files).map(([name, data]) => [name.replaceAll('\\', '/').replace(/^\//, ''), data]))
+    const parts = new Map(Object.entries(files).flatMap(([name, data]) => { const path = name.replaceAll('\\', '/').replace(/^\/+/, ''); return leadsOut(path) ? [] : [[path, data]] }))
     if (!parts.has('[Content_Types].xml')) throw new NotAnOfficeFile('This is not an Office file')
     return new OfficePackage(parts)
   }

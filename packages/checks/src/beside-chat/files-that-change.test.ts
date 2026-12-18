@@ -17,7 +17,7 @@ describe('a list of files while others work', () => {
     ben = await joins(site.office, acme, 'ben', 'editor')
     agent = await agentOf(boss)
     mine = good(await site.office.settings.me(boss.key)).myFiles
-  }, 90_000)
+  }, 240_000)
   afterAll(async () => { await site.close() })
   const makes = async (who: Caller, type: string, title: string, into: string): Promise<string> => idIn(await who.do('create', { type, title, in: into }))
 

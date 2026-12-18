@@ -2,8 +2,8 @@ import { listOf, record, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { moveFormula, storeFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
-import { sizeOf } from '../model/boxes.ts'
-import type { Cell } from '../model/cell.ts'
+import { areaIn, boxIn, meet, shifted, sizeOf } from '../model/boxes.ts'
+import type { Area, Cell } from '../model/cell.ts'
 import { ColumnKey, Index, RowKey, SheetId, index } from '../model/ids.ts'
 import { CellStyle } from '../model/style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -11,7 +11,7 @@ import { lastingScalar } from './lasting.ts'
 import type { Recording } from './recording.ts'
 import type { Content } from './step.ts'
 import { cannotCalculate, Write } from './writes.ts'
-import { spotName, type WhyNot } from './writing.ts'
+import { spotName, type Spot, type WhyNot } from './writing.ts'
 import { growTables, putWrites } from './put-writes.ts'
 import { filledNow } from './writes.ts'
 
@@ -32,11 +32,20 @@ export class LookList {
   }
   get looks(): Looks | undefined { return this.#cells.length === 0 ? undefined : { styles: this.#styles, cells: this.#cells } }
 }
-export function shiftedContent(book: WorkbookReader, cell: Cell | undefined, by: { readonly rows: number; readonly columns: number }, from: SheetReader, to: SheetReader): Content | Refusal<'unsupported'> {
+export interface Taken { readonly has: (spot: Spot) => boolean; readonly box: Box | undefined }
+export interface Shift { readonly by: { readonly rows: number; readonly columns: number }; readonly from: SheetReader; readonly to: SheetReader; readonly taken: Taken }
+const movedBox = ({ by, from, to, taken }: Shift, area: Area): Area | undefined => { const box = boxIn(from, area), part = box === undefined || taken.box === undefined ? undefined : meet(box, taken.box); return part === undefined ? undefined : areaIn(to, shifted(part, by.rows, by.columns)) }
+function followerContent(cell: Cell, owner: Spot, shift: Shift): Content {
+  const { formula } = shift.from.cell(owner.row, owner.column) ?? {}, taken = shift.taken.has(owner), area = taken && formula?.kind === 'array' && formula.area !== undefined ? movedBox(shift, formula.area) : undefined
+  return area !== undefined ? { result: { state: 'missing' }, spilledFrom: { row: area.fromRow, column: area.fromColumn } } : taken && formula?.kind === 'dynamic' ? {} : frozenContent(cell) ?? {}
+}
+export function shiftedContent(book: WorkbookReader, cell: Cell | undefined, spot: Spot, shift: Shift): Content | Refusal<'unsupported'> {
   if (cell === undefined) return {}
-  if (cell.spilledFrom !== undefined) return frozenContent(cell) ?? {}
+  if (cell.spilledFrom !== undefined) return followerContent(cell, cell.spilledFrom, shift)
   if (cell.formula === undefined) return { ...(cell.typed === null ? {} : { typed: lastingScalar(cell.typed) }), ...(cell.rich === undefined ? {} : { rich: cell.rich }) }
-  const formula = moveFormula({ ...cell.formula, kind: cell.formula.kind === 'dynamic' ? 'dynamic' : 'plain', area: undefined }, by, { book, from, to }), wrong = cannotCalculate(book, formula)
+  if (cell.formula.kind === 'data_table') return frozenContent(cell) ?? {}
+  const { by, from, to } = shift, one = { fromRow: spot.row, toRow: spot.row, fromColumn: spot.column, toColumn: spot.column }, area = cell.formula.kind === 'array' ? movedBox(shift, cell.formula.area ?? one) ?? movedBox({ ...shift, taken: { ...shift.taken, box: boxIn(from, one) } }, one) : undefined
+  const formula = { ...moveFormula({ ...cell.formula, area: undefined }, by, { book, from, to }), area }, wrong = cannotCalculate(book, formula)
   return wrong ?? { formula: storeFormula(formula) }
 }
 export function frozenContent(cell: Cell): Content | undefined {

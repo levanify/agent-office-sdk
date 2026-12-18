@@ -12,4 +12,5 @@ export const limits = {
   seconds: { untilSomebodySaysHello: 20, forOneRequest: 600, forTheHeaders: 20 },
   json: { values: 500_000, depth: 64 },
   callsInOneMessage: 50,
+  work: { onTheSpot: 2_000_000, apart: 400_000_000 },
 } as const

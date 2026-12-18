@@ -8,7 +8,7 @@ import { openingRows, rowGap, rowsLikeAbove } from '../../changing/new-lines.ts'
 import { putWrites } from '../../changing/put-writes.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
 import { RowRuns } from '../../changing/runs.ts'
-import { shiftReasons, whyNotOpen } from '../../changing/splitting.ts'
+import { openReasons, whyCovered, whyNotOpen } from '../../changing/splitting.ts'
 import { locate } from '../../changing/where.ts'
 import { keysAcross, widthOf, writesFrom, Writes } from '../../changing/writes.ts'
 import { RowKey, SheetId } from '../../model/ids.ts'
@@ -20,7 +20,8 @@ export const insertRows = defineEdit<WorkbookReader, Workbook>()({
   name: 'insertRows', version: 1, role: 'editor', says: 'Put new rows above a row. They look like the row above them',
   input: z.strictObject({ before: RangeAddress, values: Values.optional(), count: z.int().min(1).max(100_000).optional().describe('How many, when there is nothing to write in them'), as: As.optional() }),
   stored: record({ sheet: SheetId, before: RowKey, rows: RowRuns, writes: Writes, as: UserText.optional() }),
-  refuses: shiftReasons,
+  refuses: openReasons,
+  results: 'not read',
   resolve: (book, { before, values = [], count, as }, { ids }) => {
     const found = locate(book, before)
     if (isRefusal(found)) return found
@@ -30,9 +31,9 @@ export const insertRows = defineEdit<WorkbookReader, Workbook>()({
     const writes = writesFrom(book, values, { sheet: id, rows: keys, columns: keysAcross(sheet, 1, widthOf(values)), own: made[0], made })
     return isRefusal(writes) ? writes : { sheet: id, before: area.fromRow, rows, writes, ...(as === undefined ? {} : { as: words(as) }) }
   },
-  check: (book, { sheet: id, before, rows }) => {
+  check: (book, { sheet: id, before, rows, writes }) => {
     const sheet = book.sheet(id), gap = sheet === undefined ? undefined : rowGap(sheet, before)
-    return sheet === undefined || gap === undefined ? missing('The row to insert above') : saysNo(whyNotOpen(book, sheet, 'rows', gap.at, rows.reduce((n, run) => n + run.count, 0)))
+    return sheet === undefined || gap === undefined ? missing('The row to insert above') : saysNo(whyNotOpen(book, sheet, 'rows', gap.at, rows.reduce((n, run) => n + run.count, 0)) ?? whyCovered(sheet, 'rows', gap.at, writes))
   },
   touches: (book, { sheet, before, writes }) => openingRows(book, sheet, before, writes),
   apply: (book, { sheet, before, rows, writes, as }) => undoable(book, (to) => {

@@ -5,6 +5,8 @@ import { Desktop } from '../calculator/desktop.ts'
 import { Evaluation } from '../calculator/evaluation.ts'
 import { referencesIn } from '../calculator/formula-text.ts'
 import { Reads } from '../calculator/reads.ts'
+import { Ripple } from '../calculator/ripple.ts'
+import { Standing } from '../calculator/standing.ts'
 import { momentIn } from '../calculator/today.ts'
 import type { Formula, Scalar } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -35,7 +37,7 @@ export class FormulaAnswers {
   #sitDown(): Seat {
     const live = calculatorOf(this.#book)?.workings, cells = live?.cells ?? new Cells(this.#book), evaluation = new Evaluation(this.#book.calculation), desk = new Desktop(this.#book, evaluation, cells), { day, date1904 } = this.#book.calculation
     desk.moment = live?.desk.moment ?? (day === undefined ? undefined : momentIn(day, date1904))
-    evaluation.sitAt(desk, new Reads(cells, desk, evaluation))
+    evaluation.sitAt(desk, new Reads(cells, desk, evaluation, new Standing(cells, new Ripple(cells))))
     return { cells, desk, evaluation }
   }
 }

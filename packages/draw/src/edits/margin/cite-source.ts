@@ -12,6 +12,7 @@ export const citeSource = defineEdit<HasMargin, WritesMargin>()({
   }),
   stored: record({ source: Source }),
   refuses: ['deleted'],
+  results: 'not read',
   resolve: (file, { at, upload, page, web, note, quote }, context) => {
     const anchor = file.anchorFor(at), who = signed(context)
     if (anchor === undefined) return noPlace(at)

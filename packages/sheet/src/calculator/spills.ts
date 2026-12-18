@@ -36,11 +36,32 @@ export class Spills {
     const block = this.#evaluation.blockOf(owner), all = this.followersOf(owner)
     return (block === undefined ? 1 : block.rows * block.columns) === all.length + 1 && all.every((f) => block !== undefined && f.kind === 'shown' && f.owner === owner && f.at.row - owner.at.row < block.rows && f.at.column - owner.at.column < block.columns)
   }
+  keep(): () => void {
+    const followers = new Map(this.#followers), wanted = new Map(this.#wanted)
+    return () => {
+      const moved = [...this.#followers].filter(([owner, now]) => followers.get(owner) !== now), back = [...followers].filter(([owner, before]) => this.#followers.get(owner) !== before)
+      for (const [owner, now] of moved) for (const follower of now) if (follower.kind === 'shown' && follower.owner === owner) this.#release(follower)
+      for (const [owner, before] of back) for (const follower of before) this.#take(owner, follower)
+      this.#followers.clear()
+      for (const [owner, before] of followers) this.#followers.set(owner, before)
+      this.#wanted.clear()
+      for (const [owner, before] of wanted) this.#wanted.set(owner, before)
+    }
+  }
+  #take(owner: CellNode, follower: CellNode): void {
+    follower.kind = 'shown'
+    follower.owner = owner
+    owner.addUser(follower)
+  }
+  noteCramped(owner: CellNode): boolean {
+    const cramped = this.#evaluation.crampedOf(owner)
+    if (cramped !== undefined) this.#wanted.set(owner, { rows: cramped.rows, columns: cramped.columns })
+    return cramped !== undefined
+  }
   settle(owner: CellNode): readonly CellNode[] {
     if (owner.kind !== 'spilling') return []
-    const block = this.#evaluation.blockOf(owner), cramped = this.#evaluation.crampedOf(owner)
-    if (cramped !== undefined) this.#wanted.set(owner, { rows: cramped.rows, columns: cramped.columns })
-    else if (block === undefined) this.#wanted.delete(owner)
+    const block = this.#evaluation.blockOf(owner)
+    if (!this.noteCramped(owner) && block === undefined) this.#wanted.delete(owner)
     if (this.fits(owner)) return []
     if (block !== undefined && !isFree(this.#cells, owner, roomFor(owner, block))) return [owner]
     const before = this.followersOf(owner), now: CellNode[] = [], moved: CellNode[] = []
@@ -52,9 +73,7 @@ export class Spills {
         if (follower === undefined) continue
         now.push(follower)
         if (follower.owner === owner && follower.kind === 'shown') continue
-        follower.kind = 'shown'
-        follower.owner = owner
-        owner.addUser(follower)
+        this.#take(owner, follower)
         moved.push(follower)
       }
       this.#wanted.set(owner, { rows: block.rows, columns: block.columns })

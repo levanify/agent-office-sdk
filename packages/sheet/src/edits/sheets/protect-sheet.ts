@@ -24,6 +24,7 @@ export const protectSheet = defineEdit<WorkbookReader, Workbook>()({
   }),
   stored: record({ sheet: SheetId, protection: Protection.nullable(), editable: listOf(Area) }),
   refuses: ['deleted', 'not_allowed', 'wrong_password', 'unsupported'],
+  results: 'not read',
   resolve: (book, { sheet, on, password, editable = [], allowed }, { ids }) => {
     const id = sheetSaid(book, sheet), now = isRefusal(id) ? undefined : book.sheet(id), areas: Area[] = [], usual: Protection['allowed'] = ['selectLockedCells', 'selectUnlockedCells'], old = now?.parts.protection ?? null, open = old === null ? 'yes' : opens(old.kept, password)
     if (isRefusal(id)) return id

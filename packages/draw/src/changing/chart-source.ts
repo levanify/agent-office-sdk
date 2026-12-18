@@ -44,18 +44,18 @@ export class Gathering {
   constructor(charts: ChartReader, context: Context, source: Pick<ChartSource, 'artifact' | 'oldIsFine'>, at: UserText) { this.#charts = charts; this.#context = context; this.#source = source; this.#at = at }
   get links(): readonly Link[] { return this.#links }
   get missing(): number { return this.#missing }
-  block(address: string, feeds?: LinkFeeds): CellBlock | Refusal<Wrong | 'not_confirmed'> {
+  block(address: string, feeds?: LinkFeeds): CellBlock | Refusal<Wrong | 'unconfirmed'> {
     const { artifact } = this.#source, linked = artifact === undefined ? undefined : this.#context.linked(artifact, address)
     if (artifact !== undefined && linked === undefined) return refuse('invalid', `"${address}" cannot be read in that file. It is not there, or you cannot open it`)
     const block = linked === undefined ? this.#charts.cells(address, this.#context) : linkedBlock(linked)
     if (block === undefined) return refuse('invalid', `"${address}" is a range of cells, and this file has none. Give the ID of the spreadsheet as "artifact", or give the numbers themselves`)
     if (isRefusal(block)) return block
-    if (block.old > 0 && this.#source.oldIsFine !== true) return refuse('not_confirmed', `A number in "${address}" is out of date or may be old. A person has to confirm that it still holds`)
+    if (block.old > 0 && this.#source.oldIsFine !== true) return refuse('unconfirmed', `A number in "${address}" is out of date or may be old. A person has to confirm that it still holds`)
     this.#missing += block.missing
     if (linked !== undefined) this.#links.push(this.#link(linked, feeds))
     return block
   }
-  values(given: z.infer<typeof Values>, format?: string, feeds?: Fed): Given | Refusal<Wrong | 'not_confirmed'> {
+  values(given: z.infer<typeof Values>, format?: string, feeds?: Fed): Given | Refusal<Wrong | 'unconfirmed'> {
     if (typeof given !== 'string') return { values: given, format, texts: given.map((v) => cellText(v, format)) }
     const block = this.block(given, feeds === undefined ? undefined : fedBy(feeds))
     if (isRefusal(block)) return block
@@ -70,7 +70,7 @@ export class Gathering {
     return Link.parse({ id: LinkId.parse(`l_${this.#context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`), at: this.#at, kind: 'embeds', artifact: range.artifact, address: UserText.parse(range.at ?? range.address), revision: range.revision, mark: range.mark, value: null, shown: '', ...(range.format === undefined ? {} : { format: range.format }), ...(feeds === undefined ? {} : { feeds: withName(feeds, range) }), ...(range.old && by.success ? { confirmedBy: by.data } : {}), state: 'current' })
   }
 }
-type Stopped = Refusal<Wrong | 'not_confirmed'>
+type Stopped = Refusal<Wrong | 'unconfirmed'>
 export function nameFrom(to: Gathering, name: string | undefined, series?: number): NewSeries['name'] | Stopped {
   if (name === undefined || !name.startsWith('=')) return name === undefined ? undefined : { text: name }
   const cell = to.values(name.slice(1), undefined, series === undefined ? undefined : { part: 'name', series })

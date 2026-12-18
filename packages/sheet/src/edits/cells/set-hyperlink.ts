@@ -30,6 +30,7 @@ export const setHyperlink = defineEdit<WorkbookReader, Workbook>()({
   }),
   stored: record({ sheet: SheetId, area: Area, link: record({ to: UserText, inside: z.boolean(), tip: UserText.optional() }).nullable(), shows: UserText.optional() }),
   refuses: writeReasons,
+  results: 'not read',
   resolve: (book, { at, to, place, tip }) => {
     const found = locate(book, at)
     if (isRefusal(found)) return found

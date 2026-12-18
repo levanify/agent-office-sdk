@@ -7,7 +7,7 @@ import { paste, Pasted } from '../../changing/paste.ts'
 import { pasteCheck, pasteTouches } from '../../changing/pasting.ts'
 import { locate } from '../../changing/where.ts'
 import type { Write } from '../../changing/writes.ts'
-import { writeReasons } from '../../changing/writing.ts'
+import { pasteReasons } from '../../changing/writing.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
@@ -16,7 +16,8 @@ export const setReferences = defineEdit<WorkbookReader, Workbook>()({
   name: 'setReferences', version: 1, role: 'editor', says: 'Put or remove the $ signs in formulas, so that copies keep or shift what they use',
   input: z.strictObject({ range: RangeAddress, fixed: z.enum(['all', 'none', 'row', 'column']).describe('all gives $A$1, row gives A$1, column gives $A1, and none gives A1') }),
   stored: record({ pasted: Pasted }),
-  refuses: writeReasons,
+  refuses: pasteReasons,
+  results: 'not read',
   resolve: (book, { range, fixed }) => {
     const found = locate(book, range)
     if (isRefusal(found)) return found

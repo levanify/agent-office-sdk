@@ -8,7 +8,7 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { Here } from './edit-parts.ts'
 import { joinedText } from './follow.ts'
 import { lastingScalar } from './lasting.ts'
-import { fits, frozenContent, LookList, shiftedContent, type Pasted } from './paste.ts'
+import { fits, frozenContent, LookList, shiftedContent, type Pasted, type Shift, type Taken } from './paste.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import type { Content } from './step.ts'
 import type { Located } from './where.ts'
@@ -33,7 +33,8 @@ export function copied(book: WorkbookReader, from: Located, to: Located, asked: 
   const taken = asked.swap === true ? { rows: columns, columns: rows } : { rows, columns }, size: Box = { fromRow: 1, fromColumn: 1, toRow: taken.rows.length, toColumn: taken.columns.length }, { down, across } = fits(size, clipped(to))
   if (rows.length === 0 || columns.length === 0) return refuse('invalid', 'All of those cells are hidden')
   if (rows.length * columns.length * down * across > most) return refuse('invalid', `That is more than ${most} cells. Copy a smaller range`)
-  const writes: Write[] = [], looks = new LookList(), blocks: Area[] = []
+  const writes: Write[] = [], looks = new LookList(), blocks: Area[] = [], takenRows = new Set(rows), takenColumns = new Set(columns)
+  const copying: Taken = { box: asked.visibleOnly === true ? undefined : source, has: (s) => takenRows.has(from.sheet.rows.positionOf(s.row) ?? 0) && takenColumns.has(from.sheet.columns.positionOf(s.column) ?? 0) }
   for (const d of span(0, down - 1)) for (const a of span(0, across - 1)) {
     const top = to.box.fromRow + d * taken.rows.length, left = to.box.fromColumn + a * taken.columns.length, rowKeys = taken.rows.map((_, i) => to.sheet.rows.keyAt(top + i)), columnKeys = taken.columns.map((_, i) => to.sheet.columns.keyAt(left + i))
     const block = areaIn(to.sheet, shifted(size, top - 1, left - 1))
@@ -46,7 +47,7 @@ export function copied(book: WorkbookReader, from: Located, to: Located, asked: 
       if (spot === undefined || asked.skipBlanks === true && isBlank(cell)) continue
       if (asked.what === 'everything' || asked.what === 'formats') { const look = styleAt(from.sheet, spot); if (look !== styleAt(to.sheet, { row, column })) looks.add(book, { row, column }, look) }
       if (asked.what === 'formats') continue
-      const by = { rows: top + i - r, columns: left + j - c }, made = asked.combine !== undefined ? combined(book, cell, target, asked.combine) : asked.what === 'values' ? (cell === undefined ? {} : frozenContent(cell) ?? {}) : asked.swap === true ? turnedContent(book, cell, { r, c, row: top + i, column: left + j }, from.sheet, to.sheet) : shiftedContent(book, cell, by, from.sheet, to.sheet)
+      const by = { rows: top + i - r, columns: left + j - c }, made = asked.combine !== undefined ? combined(book, cell, target, asked.combine) : asked.what === 'values' ? (cell === undefined ? {} : frozenContent(cell) ?? {}) : asked.swap === true ? turnedContent(book, cell, spot, { r, c, row: top + i, column: left + j }, { by, from: from.sheet, to: to.sheet, taken: { ...copying, box: undefined } }) : shiftedContent(book, cell, spot, { by, from: from.sheet, to: to.sheet, taken: copying })
       if (isRefusal(made)) return made
       if (made !== undefined && !(isEmpty(made) && isBlank(target))) writes.push({ row, column, content: made })
     }
@@ -54,7 +55,7 @@ export function copied(book: WorkbookReader, from: Located, to: Located, asked: 
   const found = looks.looks
   return { blocks, onItself: from.sheet === to.sheet && blocks.some((b) => { const box = boxIn(to.sheet, b); return box !== undefined && crosses(box, source) }), pasted: { sheet: to.sheet.id, writes, ...(found === undefined ? {} : { looks: found }) } }
 }
-const isEmpty = (content: Content): boolean => content.typed === undefined && content.formula === undefined && content.rich === undefined
+const isEmpty = (content: Content): boolean => content.typed === undefined && content.formula === undefined && content.rich === undefined && content.spilledFrom === undefined
 const at = (sheet: SheetReader, r: number, c: number): { readonly row: RowKey; readonly column: ColumnKey } | undefined => { const row = sheet.rows.keyAt(r), column = sheet.columns.keyAt(c); return row === undefined || column === undefined ? undefined : { row, column } }
 const hiddenRow = (sheet: SheetReader, r: number): boolean => { const key = sheet.rows.keyAt(r); return key !== undefined && sheet.rowSizes.get(key)?.hidden === true }
 const hiddenColumn = (sheet: SheetReader, c: number): boolean => { const key = sheet.columns.keyAt(c); return key !== undefined && sheet.columnSizes.get(key)?.hidden === true }
@@ -77,8 +78,9 @@ function worked(a: number, b: number, by: Sum): Scalar {
   }
 }
 interface Turn { readonly r: number; readonly c: number; readonly row: number; readonly column: number }
-function turnedContent(book: WorkbookReader, cell: Cell | undefined, turn: Turn, from: SheetReader, to: SheetReader): Content | Refusal<'unsupported'> {
-  if (cell?.formula === undefined) return shiftedContent(book, cell, { rows: 0, columns: 0 }, from, to)
+function turnedContent(book: WorkbookReader, cell: Cell | undefined, spot: Spot, turn: Turn, shift: Shift): Content | Refusal<'unsupported'> {
+  const { from, to } = shift
+  if (cell?.formula === undefined || cell.formula.kind === 'data_table') return shiftedContent(book, cell, spot, shift)
   const parts = cell.formula.parts.map((part): FormulaPart => {
     if (typeof part === 'string') return part
     const on = part.sheet === undefined ? from : book.sheet(part.sheet), land = part.sheet === undefined ? to : on, box = on === undefined ? undefined : boxIn(on, part.area)
@@ -88,7 +90,7 @@ function turnedContent(book: WorkbookReader, cell: Cell | undefined, turn: Turn,
     const next = { fromRow: Math.min(r1, r2), toRow: Math.max(r1, r2), fromColumn: Math.min(c1, c2), toColumn: Math.max(c1, c2) }, area = next.fromRow < 1 || next.fromColumn < 1 ? undefined : areaIn(land, next)
     return area === undefined ? '#REF!' : { ...part, area }
   })
-  const formula: Formula = { ...cell.formula, parts: joinedText(parts), area: undefined, kind: cell.formula.kind === 'dynamic' ? 'dynamic' : 'plain' }
+  const formula: Formula = { ...cell.formula, parts: joinedText(parts), area: cell.formula.kind === 'array' ? areaIn(to, { fromRow: turn.row, toRow: turn.row, fromColumn: turn.column, toColumn: turn.column }) : undefined }
   return cannotCalculate(book, formula) ?? { formula: storeFormula(formula) }
 }
 export function copiedSpots({ sheet, box }: Here): readonly Spot[] {

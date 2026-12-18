@@ -29,7 +29,7 @@ describe('several servers on one database', () => {
   const dials = async ({ origin }: Server, who: Caller, id: string, revision: number): Promise<{ readonly person: LivePerson; readonly revision: number } | undefined> => {
     const { json } = await new Browser(origin).post('/v1/ticket', {}, { authorization: `Bearer ${who.key}` }), { ticket } = z.object({ ticket: z.string() }).parse(json)
     const person = new LivePerson((hear) => overTheWire(`${origin.replace('http', 'ws')}/live`, hear))
-    person.say({ kind: 'hello', artifact: id, ticket, revision })
+    person.say({ kind: 'hello', id, ticket, revision })
     const first = await answer(person, 0, ['welcome', 'closed'])
     return first.kind === 'welcome' ? { person, revision: first.revision } : undefined
   }

@@ -1,24 +1,25 @@
 import type { Scalar } from '../model/cell.ts'
-import { mostColumns } from '../model/ids.ts'
 import { hashed } from '../values/hashing.ts'
-import { Range, Several, type Value } from '../values/value.ts'
-import { boxOfReference } from './formula-reference.ts'
+import { Block, Lambda, Range, rangesIn } from '../values/value.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 import type { Desktop } from './desktop.ts'
 import type { Evaluation } from './evaluation.ts'
+import type { Standing } from './standing.ts'
+import { tableEdges } from './table-plan.ts'
 
 const token = (value: Scalar): string => value === null ? '_' : typeof value === 'object' ? `e${value.error}` : typeof value === 'string' ? `s${value.length}:${value}` : typeof value === 'number' ? `n${value}` : `b${value}`
-export const rangesIn = (values: readonly Value[]): readonly Range[] => values.flatMap((v) => v instanceof Range ? [v] : v instanceof Several ? v.ranges : [])
 
 export class Reads {
   readonly #cells: Cells
   readonly #desk: Desktop
   readonly #evaluation: Evaluation
+  readonly #standing: Standing
   #tables = new Map<CellNode, string>()
   #changed: ReadonlySet<CellNode> = new Set()
-  constructor(cells: Cells, desk: Desktop, evaluation: Evaluation) { this.#cells = cells; this.#desk = desk; this.#evaluation = evaluation }
+  constructor(cells: Cells, desk: Desktop, evaluation: Evaluation, standing: Standing) { this.#cells = cells; this.#desk = desk; this.#evaluation = evaluation; this.#standing = standing }
   readonly begin = (changed: ReadonlySet<CellNode>): void => { this.#tables = new Map(); this.#changed = changed }
+  readonly readTablesAgain = (): void => { this.#tables = new Map() }
 
   readonly fingerprint = (node: CellNode): string => {
     if (node.kind !== 'data table') return this.#printOf(node)
@@ -51,34 +52,38 @@ export class Reads {
     for (const look of program.pattern?.lookups ?? []) {
       const value = this.#evaluation.attempt(() => look({ references: program.references, words: undefined }))
       if (value === undefined) found.push(say('nobody knows'))
+      else if (value instanceof Block) found.push(say(`${value.rows}x${value.columns} ${value.filled.rows}x${value.filled.columns} ${[...value.filled.values, value.filled.rest].map(token).join(' ')}`))
+      else if (value instanceof Lambda) found.push(say(this.#standing.reachOf(node)?.text ?? ''))
       else { const ranges = rangesIn([value]); if (ranges.length > 0) found.push(...ranges); else if (typeof value !== 'object' || value === null || 'error' in value) found.push(say(token(value))) }
     }
     if (program.pattern?.words === true) found.push(say(`round ${this.#evaluation.round}`))
     return found
   }
-  tableEdges(owner: CellNode): readonly Range[] {
-    const sheet = this.#cells.sheet(owner.at.sheet), area = this.#cells.cellOf(owner)?.formula?.area, box = sheet === undefined || area === undefined ? undefined : boxOfReference(sheet, { shape: 'range', area })
-    if (box === undefined) return []
-    const row = Math.max(1, box.fromRow - 1), column = Math.max(1, box.fromColumn - 1)
-    return [new Range(owner.at.sheet, row, column, row, Math.min(box.toColumn, mostColumns)), new Range(owner.at.sheet, row, column, box.toRow, column)]
-  }
   #behindTable(owner: CellNode): string {
-    const seen = new Set<CellNode>([owner]), waiting: Range[] = [...this.tableEdges(owner), ...rangesIn(owner.program?.references ?? [])]
-    let a = hashed(owner.program?.text ?? ''), b = hashed('table')
+    const seen = new Set<CellNode>([owner]), waiting: Range[] = [...this.inputs(owner)]
+    let a = hashed(owner.program?.text ?? ''), b = hashed(this.#standing.mayReadMore(owner) ? `round ${this.#evaluation.round}` : 'table')
+    const add = (text: string): void => { a = a + hashed(text) >>> 0; b = (b ^ hashed(text, 97)) >>> 0 }
     for (let range = waiting.pop(); range !== undefined; range = waiting.pop()) this.#cells.each(range, (n) => {
       if (seen.has(n) || n.kind === 'data table' && (n.owner ?? n) === owner) return
       seen.add(n)
-      if (n.kind === 'typed' || !n.usable) { const text = `${n.name}${n.kind === 'typed' ? '' : n.state}${token(n.value)}`; a = a + hashed(text) >>> 0; b = (b ^ hashed(text, 97)) >>> 0; if (n.kind === 'typed') return }
+      this.#evaluation.finish(n)
+      add(`${n.name}${this.#contentOf(n)}`)
       waiting.push(...this.inputs(n))
     })
     return `${seen.size}:${a}:${b}`
+  }
+  #contentOf(node: CellNode): string {
+    const { kind, state, value, program } = node
+    if (kind === 'typed') return token(value)
+    const reach = this.#standing.reachOf(node), said = `${program?.text ?? ''}${reach?.text ?? ''}${reach?.wanders === true ? this.#desk.names.everything : ''}`
+    return state === 'calculated' && !this.#evaluation.loops.has(node) && !this.#desk.drawing.has(node) ? said : `${said}${state}${token(value)}`
   }
   inputs(node: CellNode): readonly Range[] {
     if (node.kind === 'shown' || node.kind === 'data table') {
       const { owner } = node
       if (owner !== undefined) return [new Range(owner.at.sheet, owner.at.row, owner.at.column, owner.at.row, owner.at.column)]
     }
-    return [...rangesIn(node.program?.references ?? []), ...[...(node.watching ?? [])].map((w) => w.range), ...(node.kind === 'data table' ? this.tableEdges(node) : [])]
+    return [...rangesIn(node.program?.references ?? []), ...(this.#standing.reachOf(node)?.ranges ?? []), ...this.#standing.triedBy(node), ...[...(node.watching ?? [])].map((w) => w.range), ...(node.kind === 'data table' ? tableEdges(this.#cells, node) : [])]
   }
   readonly inputsMoved = (node: CellNode): boolean => {
     let moved = false

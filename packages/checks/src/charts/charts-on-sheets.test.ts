@@ -190,7 +190,7 @@ describe('charts on a sheet', () => {
     expect(file.says().rows[0]).toEqual(['One', '12'])
     expect(file.book.margin.links).toHaveLength(1)
     value = 99
-    expect(file.ask('setChartData', { chart: 'Sheet1!Chart 1', data })).toMatchObject({ refused: 'not_confirmed' })
+    expect(file.ask('setChartData', { chart: 'Sheet1!Chart 1', data })).toMatchObject({ refused: 'unconfirmed' })
   })
   it('S17 draws the charts of a sheet from its cells, and says what it leaves out', () => {
     const file = newBook()

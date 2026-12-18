@@ -1,6 +1,7 @@
-import type { Cell, ErrorValue, Scalar } from '../model/cell.ts'
+import type { ErrorValue, Scalar } from '../model/cell.ts'
 import { columnLetters, readSpot } from '../model/address.ts'
 import { mostColumns, mostRows } from '../model/ids.ts'
+import { inheritedStyle } from '../model/inherited-style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { CellFacts } from '../values/desk.ts'
 import type { LineIndex } from '../values/line-index.ts'
@@ -83,7 +84,7 @@ export class Desktop implements Workplace {
     return drawn(this.#book.calculation.random, here.name, this.#draws++)
   }
   readonly forgetCell = (node: CellNode): void => { this.#daily.delete(node); this.#drawing.delete(node); this.#minding.delete(node) }
-  readonly startCell = (): void => { this.#drawer = undefined }
+  readonly startCell = (): void => { this.#drawer = undefined; this.#daily.delete(this.#here()) }
   readonly read = (range: Range, down: number, right: number): Scalar => {
     const node = range.cell > 0 ? this.#cells.node(range.cell) : this.#cells.at(range.sheet, range.fromRow + down, range.fromColumn + right)
     return node === undefined ? null : this.#evaluation.read(node)
@@ -213,9 +214,9 @@ export class Desktop implements Workplace {
     return sheet
   }
   readonly hasRoom = (node: CellNode, block: Block): boolean => isFree(this.#cells, node, roomFor(node, block))
+  get roundsAsShown(): boolean { return this.#book.calculation.precisionAsShown }
   readonly precise = (node: CellNode, value: Scalar): Scalar => {
-    if (typeof value !== 'number' || !this.#book.calculation.precisionAsShown) return value
-    const cell: Cell | undefined = this.#cells.cellOf(node)
-    return cell === undefined ? value : roundedAsShown(value, this.#book.style(cell.style).numberFormat)
+    const sheet = this.#cells.sheet(node.at.sheet)
+    return typeof value !== 'number' || sheet === undefined || !this.roundsAsShown ? value : roundedAsShown(value, this.#book.style(this.#cells.cellOf(node)?.style ?? inheritedStyle(sheet, node.at.rowKey, node.at.columnKey)).numberFormat)
   }
 }

@@ -128,7 +128,7 @@ async function reviewed(work: Work, call: Call, input: Input, why: Refusal): Pro
   if (its === undefined || isRefusal(parts) || first === undefined) return why
   return await (await compared(work, call, its, parts)).toReview() ?? toReview(call, first, id)
 }
-const toReview = (call: Call, file: string, id: string): Answer => ({ body: { status: 'to_review', reviewUrl: addressToReview(call.desk.origin, file, id) }, did: { file, draft: id } })
+const toReview = (call: Call, file: string, id: string): Answer => ({ body: { status: 'needs_review', reviewUrl: addressToReview(call.desk.origin, file, id) }, did: { file, draft: id } })
 export const undo = (): Carried => carry(actions.undo, {
   run: async (work, call, input: Input) => {
     if (input.of.every((id) => id === nothingChanged)) return refuse('invalid', 'Nothing was changed, so there is nothing to take back')

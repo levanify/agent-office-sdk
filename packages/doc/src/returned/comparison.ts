@@ -16,7 +16,7 @@ import { levelsSaid, type Vocabulary } from './vocabulary.ts'
 
 export interface Anchored { readonly id: string; readonly at: string }
 export interface Outcome { readonly steps: readonly Step[]; readonly asks: readonly Ask[]; readonly comments?: readonly Anchored[] }
-export interface Planned { readonly about: BlockId | string; readonly run: (making: Making, now: DocReader) => Outcome | string; readonly apart?: true; readonly leaves?: Crossing; readonly arrives?: Crossing }
+export interface Planned { readonly about: BlockId | string; readonly run: (making: Making, now: DocReader) => Outcome | string; readonly apart?: true; readonly ownWords?: true; readonly leaves?: Crossing; readonly arrives?: Crossing }
 export interface Crossing { readonly text: string; readonly path: string; readonly gave: readonly Element[]; readonly came: readonly Element[]; readonly seat: (now: DocReader) => Seat | undefined }
 export interface Together { readonly parts: readonly Planned[] }
 export type Plan = Planned | Together

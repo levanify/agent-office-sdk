@@ -1,0 +1,58 @@
+import type { RawEdit } from '@office/core'
+import { writeFormula } from '../calculator/formula-text.ts'
+import { columnLetters, writeBox } from '../model/address.ts'
+import { boxIn } from '../model/boxes.ts'
+import { shownValue } from '../model/cell.ts'
+import { tableBoxes } from '../model/table-area.ts'
+import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import type { OpenSheet } from './on-the-rich-workbook.ts'
+import type { Random } from './random-edits.ts'
+import { doing, made } from './trying-edits.ts'
+
+const months = { A1: 'Item', A2: 10, A3: 20, B2: 1 } as const
+export const structured = (): OpenSheet => doing(made({
+  Data: { A1: 'Price', B1: 'Qty', C1: 'Value', A2: 10, B2: 3, C2: 1, A3: 20, B3: 4, C3: 2, F2: 5, F5: 'x', H1: '=SUM(Deals[Price])', H2: '=SUM(Deals[[Qty]:[Value]])', H3: '=SUM(Deals)', H4: '=SUM(Jan:Mar!A2:A6)', H5: '=SUM(Prices)', H6: '=SUM(A2:A6)', J1: '=SEQUENCE(2)', J5: '=SUM(J1#)' },
+  Jan: months, Feb: months, Mar: months,
+  List: { A1: 'Name', B1: 'Amount', C1: 'Rate', A2: 'a', B2: 1, C2: 5, A3: 'b', B3: 2, C3: 6, A4: 'c', B4: 3, C4: 7, A5: 'd', B5: 4, C5: 8, E1: '=SUBTOTAL(9,B2:B5)', E2: '=SUBTOTAL(109,C2:C5)', E3: '=SUM(Jan:Mar!A2)' },
+}, { Prices: 'Data!$A$2:$A$6' }),
+{ edit: 'setTable', name: 'Deals', range: 'Data!A1:C3' }, { edit: 'mergeCells', range: 'Data!F2:G2', how: 'merge' }, { edit: 'setFilter', range: 'List!A1:C5', columns: [{ column: 'Amount', conditions: [{ is: 'greaterThan', value: 1 }] }] })
+
+export function structureEdit(random: Random, book: WorkbookReader): RawEdit {
+  const pick = <T>(list: readonly T[]): T => { const one = list[random(list.length)]; if (one === undefined) throw new Error('An empty list'); return one }
+  const names = book.sheets.map((s) => s.name), tables = book.sheets.flatMap((sheet) => tableBoxes(sheet).map(({ table, box }) => ({ name: table.name, at: `'${sheet.name}'!${writeBox(box)}`, headings: table.columns.map((c) => c.name) })))
+  const merged = book.sheets.flatMap((sheet) => sheet.parts.merges.flatMap((m) => { const box = boxIn(sheet, m); return box === undefined ? [] : [`'${sheet.name}'!${writeBox(box)}`] }))
+  const sheet = random(2) === 0 ? names[0] ?? pick(names) : pick(names), row = (): number => 1 + random(8), letter = (): string => columnLetters(1 + random(9)), cell = (): string => `'${sheet}'!${letter()}${row()}`
+  const range = (): string => { const r = row(), c = 1 + random(8); return `'${sheet}'!${columnLetters(c)}${r}:${columnLetters(c + random(3))}${r + random(3)}` }
+  const table = tables.length === 0 ? { name: 'Deals', at: range(), headings: ['Price'] } : pick(tables), block = (): string => pick([table.at, merged.length === 0 ? range() : pick(merged), range()]), heading = (): string => pick(table.headings)
+  const value = (): string | number | null => pick<string | number | null>([random(90), random(90), null, `=SUM(${table.name}[${heading()}])`, `=SUM(${table.name})`, '=SUM(Jan:Mar!A3)', `=SEQUENCE(${1 + random(3)})`, '=SUM(Prices)'])
+  const lines = `'${sheet}'!${row()}:${row()}`, values = (): readonly (readonly (string | number | null)[])[] => [Array.from({ length: 1 + random(6) }, () => (random(2) === 0 ? null : random(90)))]
+  const said: readonly (() => RawEdit)[] = [
+    () => ({ edit: 'moveCells', from: block(), to: cell(), linksMayGo: true }), () => ({ edit: 'moveCells', from: table.at, to: cell(), linksMayGo: true }), () => ({ edit: 'copyCells', from: block(), to: cell(), linksMayGo: true }), () => ({ edit: 'copyCells', from: block(), to: cell(), what: pick(['values', 'formulas', 'formats']), oldIsFine: true }),
+    () => ({ edit: 'insertRows', before: `'${sheet}'!${row()}`, values: values() }), () => ({ edit: 'insertColumns', before: `'${sheet}'!${letter()}`, ...(random(2) === 0 ? { count: 1 } : { values: [[null], [random(90)]] }) }), () => ({ edit: 'insertRows', before: `'${sheet}'!${row()}`, count: 1 + random(2) }),
+    () => ({ edit: 'insertCells', range: range(), shift: pick(['down', 'right']) }), () => ({ edit: 'deleteCells', range: range(), shift: pick(['up', 'left']) }), () => ({ edit: 'deleteRows', rows: lines }), () => ({ edit: 'deleteColumns', columns: `'${sheet}'!${letter()}` }),
+    () => ({ edit: 'setCells', at: cell(), values: [[value()]] }), () => ({ edit: 'setCells', at: cell(), values: [[random(90)]] }), () => ({ edit: 'setCells', at: cell(), values: [[value(), value()], [value(), value()]] }), () => ({ edit: 'mergeCells', range: range(), how: pick(['merge', 'split']), contentMayGo: true }),
+    () => ({ edit: 'setTable', table: table.name, totals: pick([null, { [heading()]: 'sum' }]) }), () => ({ edit: 'setTable', range: range(), name: `T${random(50)}ab` }), () => ({ edit: 'setTable', table: table.name, name: `N${random(50)}ab` }), () => ({ edit: 'removeTable', table: table.name }),
+    () => ({ edit: 'setFilter', range: table.name, columns: pick([[], [{ column: heading(), conditions: [{ is: 'greaterThan', value: 5 }] }]]) }), () => ({ edit: 'setHidden', rows: lines, hidden: random(2) === 0 }), () => ({ edit: 'sort', range: table.name, by: [{ column: heading() }], oldIsFine: true }),
+    () => ({ edit: 'clearCells', range: range(), what: pick(['content', 'formats', 'everything']), linksMayGo: true }), () => ({ edit: 'fillCells', range: range(), direction: pick(['down', 'right']) }), () => ({ edit: 'setNote', cell: cell(), text: 'A note' }), () => ({ edit: 'setHyperlink', at: cell(), to: 'https://example.com/' }),
+    () => ({ edit: 'copySheet', sheet, name: `Copy ${random(1_000)}` }), () => ({ edit: 'deleteSheet', sheet: pick(names) }), () => ({ edit: 'moveSheet', sheet, to: 1 + random(names.length) }), () => ({ edit: 'setConditionalFormats', range: range(), rules: [{ when: 'blanks', look: { bold: true } }] }),
+  ]
+  return pick(said)()
+}
+
+const sheetView = (book: WorkbookReader, sheet: SheetReader): unknown => {
+  const { parts } = sheet, spot = (area: Parameters<typeof boxIn>[1]): string => { const box = boxIn(sheet, area); return box === undefined ? 'gone' : writeBox(box) }, spots = (areas: readonly Parameters<typeof boxIn>[1][]): string => areas.map(spot).sort().join(' ')
+  const cells = [...sheet.filledRows].flatMap(([key, line]) => [...line].flatMap(([column, cell]) => {
+    const row = sheet.rows.positionOf(key), at = sheet.columns.positionOf(column), shown = shownValue(cell)
+    return row === undefined || at === undefined || shown === null && cell.formula === undefined ? [] : [`${columnLetters(at)}${String(row).padStart(5, '0')} ${JSON.stringify(shown)} ${cell.formula === undefined ? '' : writeFormula(cell.formula, { book, sheet, row, column: at })}`]
+  })).sort()
+  return {
+    name: sheet.name, cells, merges: spots(parts.merges), links: parts.links.map((l) => `${spot(l.area)} ${l.to}`).sort(), rules: parts.formatRules.map((r) => spots(r.areas)).sort(), notes: parts.notes.map((n) => `${spot({ fromRow: n.row, toRow: n.row, fromColumn: n.column, toColumn: n.column })} ${n.text}`).sort(),
+    tables: parts.tables.map((t) => `${t.name} ${spot(t.area)} ${t.columns.map((c) => `${c.name}:${sheet.columns.positionOf(c.column)}`).join(',')} ${t.filter?.columns.map((c) => sheet.columns.positionOf(c.column)).join(',') ?? ''}`).sort(),
+    filter: parts.filter === null ? '' : `${spot(parts.filter.area)} ${parts.filter.columns.map((c) => sheet.columns.positionOf(c.column)).join(',')}`, hidden: [...sheet.rowSizes].flatMap(([key, size]) => (size.hidden === true ? [`${sheet.rows.positionOf(key)}${size.filtered === true ? ' by a filter' : ''}`] : [])).sort(),
+  }
+}
+export const plainView = (book: WorkbookReader): readonly unknown[] => book.sheets.map((sheet) => sheetView(book, sheet))
+export const lostColumns = (book: WorkbookReader): readonly string[] => book.sheets.flatMap((sheet) => tableBoxes(sheet).flatMap(({ table, box }) => table.columns.flatMap(({ name, column }, i) => {
+  const heading = sheet.rows.keyAt(box.fromRow), cell = heading === undefined ? undefined : sheet.cell(heading, column), right = sheet.columns.positionOf(column) === box.fromColumn + i && (!table.headings || String(cell === undefined ? null : shownValue(cell)) === name)
+  return right ? [] : [`${table.name}[${name}]`]
+})))

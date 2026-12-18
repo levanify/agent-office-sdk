@@ -87,7 +87,7 @@ export class Connection {
   async #hello(message: Extract<FromBrowser, { readonly kind: 'hello' }>): Promise<void> {
     const key = await this.#take(message.ticket)
     if (key === undefined) { this.close('no_access'); return }
-    const no = await this.enter(key, message.artifact, message.draft ?? 'main', message.revision, message.connection)
+    const no = await this.enter(key, message.id, message.draft ?? 'main', message.revision, message.connection)
     if (no !== undefined) this.#shut(no)
   }
   async enter(key: string, artifact: string, branch: string, revision: number | undefined, before?: string): Promise<Refusal | undefined> {
@@ -153,7 +153,7 @@ export class Connection {
     if (isRefusal(answer)) {
       this.#turns.delete(message.changeId)
       if (answer.refused === 'no_session' || answer.refused === 'not_found') { this.close('no_access'); return }
-      this.say({ kind: 'refused', turn: message.turn, reason: answer.refused, message: answer.message })
+      this.say({ kind: 'refused', turn: message.turn, refused: answer.refused, message: answer.message })
     } else if (answer.before) {
       this.#turns.delete(message.changeId)
       const role = this.#role ?? 'viewer', recorded = answer.file.changeFor(answer.change.recorded, role)
@@ -163,6 +163,6 @@ export class Connection {
   async #hold(here: Here, turn: number, text: string): Promise<void> {
     const answer = await this.#rooms.hold(here, `${here.id}/${turn}`, placeFrom(text))
     if (answer === undefined) { this.say({ kind: 'held', turn }); return }
-    this.say({ kind: 'refused', turn, reason: answer.reason, message: answer.message, place: text, ...(answer.by === undefined ? {} : { by: answer.by }) })
+    this.say({ kind: 'refused', turn, refused: answer.refused, message: answer.message, place: text, ...(answer.by === undefined ? {} : { by: answer.by }) })
   }
 }

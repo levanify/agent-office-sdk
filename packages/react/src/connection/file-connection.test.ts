@@ -103,7 +103,7 @@ class SmallServer {
 
   doorFor(id: string, name: string): Door {
     return {
-      ask: async (asked) => { await pause(this.#wait()); if (!this.#up) { if (this.#down === 'away') throw offline(); return answer(503, '{"reason":"maintenance","message":"Back soon"}') } const made = this.#answer(asked, id, name); await pause(this.#wait() * 3); return made },
+      ask: async (asked) => { await pause(this.#wait()); if (!this.#up) { if (this.#down === 'away') throw offline(); return answer(503, '{"refused":"maintenance","message":"Back soon"}') } const made = this.#answer(asked, id, name); await pause(this.#wait() * 3); return made },
       dial: (_path, heard) => {
         const number = ++this.#numbers
         let open = true
@@ -141,16 +141,16 @@ class SmallServer {
         const before = this.#changes.find((c) => c.changeId === message.changeId)
         if (before !== undefined) { this.#say(caller, { kind: 'changed', change: before, yours: message.turn }); return }
         const holder = [...this.#held].find(([place, { by }]) => by.number !== caller.number && message.edits.some((e) => JSON.stringify(e.recorded).includes(`"${place}"`)))
-        if (holder !== undefined) { this.#say(caller, { kind: 'refused', turn: message.turn, reason: 'locked', message: `${holder[1].by.name} is typing here`, by: holder[1].by.id }); return }
-        const since = this.#changes.slice(message.base).filter((c) => c.by !== caller.id)
+        if (holder !== undefined) { this.#say(caller, { kind: 'refused', turn: message.turn, refused: 'locked', message: `${holder[1].by.name} is typing here`, by: holder[1].by.id }); return }
+        const since = this.#changes.slice(message.baseRevision).filter((c) => c.by !== caller.id)
         const made = this.#file.accept(message.edits, settle, { allow: (touches) => since.some((c) => this.#file.clashes(touches, c.recorded.touched)) ? refuse('changed_since', 'Someone changed this') : undefined })
-        if ('refusal' in made) { this.#say(caller, { kind: 'refused', turn: message.turn, reason: made.refusal.refused, message: made.refusal.message }); return }
+        if ('refusal' in made) { this.#say(caller, { kind: 'refused', turn: message.turn, refused: made.refusal.refused, message: made.refusal.message }); return }
         this.#save(made, message.changeId, caller, message.turn)
         break
       }
       case 'hold': {
         const there = this.#held.get(message.place)
-        if (there !== undefined && there.by.number !== caller.number) { this.#say(caller, { kind: 'refused', turn: message.turn, reason: 'locked', message: `${there.by.name} is typing here`, by: there.by.id, place: message.place }); return }
+        if (there !== undefined && there.by.number !== caller.number) { this.#say(caller, { kind: 'refused', turn: message.turn, refused: 'locked', message: `${there.by.name} is typing here`, by: there.by.id, place: message.place }); return }
         this.#held.set(message.place, { by: caller, turn: message.turn })
         this.#say(caller, { kind: 'held', turn: message.turn })
         for (const c of this.#callers) this.#say(c, { kind: 'holding', place: message.place, by: this.#person(caller) })
@@ -181,15 +181,15 @@ class SmallServer {
     if (again !== undefined) return answer(200, JSON.stringify({ status: 'done', change: again.id, revision: again.revision, moved: 0, changes: [], alsoChanged: [], errors: [], ...replied }))
     if (path === '/v1/edit') {
       const made = this.#file.request(asked.edits ?? [], { ids: { next: () => 'x' }, author: id, now: settle.now, upload: () => undefined, linked: () => ({ artifact: z.custom<never>(() => true).parse('a_2'), address: z.custom<never>(() => true).parse('A1'), revision: 1, mark: 'm', format: undefined, rows: [[{ kind: 'number', number: Amount.parse(77) }]], shown: [['77']], old: false }) }, settle)
-      if ('refusal' in made) return answer(409, JSON.stringify({ reason: made.refusal.refused, message: made.refusal.message }))
+      if ('refusal' in made) return answer(409, JSON.stringify({ refused: made.refusal.refused, message: made.refusal.message }))
       const saved = this.#save(made, changeId, { id, name })
       return answer(200, JSON.stringify({ status: 'done', change: saved.id, revision: saved.revision, moved: 0, changes: [], alsoChanged: [], errors: [], ...replied }))
     }
     const target = this.#changes.find((c) => c.id === asked.of?.[0])
-    if (target === undefined) return answer(404, JSON.stringify({ reason: 'not_allowed', message: 'There is nothing to undo' }))
-    if (this.#changes.slice(target.revision).some((c) => c.by !== id && this.#file.clashes(target.recorded.touched, c.recorded.touched))) return answer(200, JSON.stringify({ status: 'to_review', reviewUrl: '/review/d_1', ...replied }))
+    if (target === undefined) return answer(404, JSON.stringify({ refused: 'not_allowed', message: 'There is nothing to undo' }))
+    if (this.#changes.slice(target.revision).some((c) => c.by !== id && this.#file.clashes(target.recorded.touched, c.recorded.touched))) return answer(200, JSON.stringify({ status: 'needs_review', reviewUrl: '/review/d_1', ...replied }))
     const made = this.#file.accept(target.recorded.undo, settle, {}, 'undo')
-    if ('refusal' in made) return answer(409, JSON.stringify({ reason: made.refusal.refused, message: made.refusal.message }))
+    if ('refusal' in made) return answer(409, JSON.stringify({ refused: made.refusal.refused, message: made.refusal.message }))
     return answer(200, JSON.stringify({ status: 'done', change: this.#save(made, changeId, { id, name }, undefined, [target.id]).id, ...replied }))
   }
 }

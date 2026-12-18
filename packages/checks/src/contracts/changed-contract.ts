@@ -12,7 +12,7 @@ function keyIn(node: Node, key: string): string {
   if (at < 0) throw new Error(`Nothing is called ${key}`)
   return String(at)
 }
-const child = (node: Node, key: string): unknown => (Array.isArray(node) ? node[Number(key)] : node[key])
+const child = (node: Node, key: string): unknown => new Map(Object.entries(node)).get(key)
 const withChild = (node: Node, key: string, value: unknown): Node => (Array.isArray(node) ? node.with(Number(key), value) : Object.fromEntries([...Object.entries(node).filter(([k]) => k !== key), ...(value === undefined ? [] : [[key, value] as const])]))
 function changed(node: unknown, path: readonly string[], step: Step): unknown {
   const here = Branch.parse(node), [first = '', ...rest] = path, key = keyIn(here, first)

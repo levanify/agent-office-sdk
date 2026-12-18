@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { NumberFormats } from '@office/draw'
 import { Icon, IconPress, Menu, usePart, usePartOfFile } from '@office/draw/editor'
-import { beyondReach } from './panes.ts'
+import { reachOf } from './reach.ts'
 import type { SheetView } from './sheet-view.ts'
 import { fieldOf } from './states/sheet-editor.ts'
 
@@ -19,7 +19,6 @@ function Mode({ view }: Open): ReactNode {
   if (notice !== undefined) return <span className="ao-status-word ao-notice" role="status">{notice}</span>
   return way === undefined ? <Calculation view={view} /> : <span className="ao-status-word">{way === 'quick' ? 'Typing. The arrow keys move to another cell' : 'Typing. The arrow keys move in the text'}</span>
 }
-const reachOf = (view: SheetView): ReturnType<typeof beyondReach> => beyondReach(view.measured().metrics, view.zoom, Math.max(view.ground.used.rows, view.state.choice.active.row))
 function Reach({ view }: Open): ReactNode {
   const old = usePart(view.followers, 'state', () => view.links.all.filter((l) => l.state === 'changed').length)
   const lastRow = usePart(view.followers, 'state', () => reachOf(view)?.lastRow), fromRight = usePart(view.followers, 'state', () => view.sheet.parts.view.fromRight)

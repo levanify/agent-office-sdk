@@ -16,6 +16,7 @@ export const setHidden = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ rows: Lines.optional().describe('Such as Revenue!5:7'), columns: Lines.optional().describe('Such as Revenue!B:C'), hidden: z.boolean() }),
   stored: record({ sheet: SheetId, rows: RowRuns.optional(), columns: ColumnRuns.optional(), hidden: z.boolean() }),
   refuses: ['deleted', 'not_allowed'],
+  results: 'not read',
   resolve: (book, { rows, columns, hidden }) => {
     if ((rows === undefined) === (columns === undefined)) return refuse('invalid', 'Name either rows or columns')
     const way = rows === undefined ? 'columns' as const : 'rows' as const, said = linesSaid(book, rows ?? columns ?? '', way)

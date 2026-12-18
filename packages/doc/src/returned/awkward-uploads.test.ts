@@ -1,6 +1,6 @@
-import type { RawEdit } from '@office/core'
+import { OpenArtifact, type RawEdit } from '@office/core'
+import { OfficePackage } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
-import { OpenArtifact } from '@office/core'
 import { readDocument } from '../file/read-document.ts'
 import { openSnapshot } from '../file/snapshot.ts'
 import { writeDocument } from '../file/write-document.ts'
@@ -59,8 +59,7 @@ describe('F11 uploads that are awkward', () => {
   })
   it('F11 takes over the colours of the theme, the numbers of a list and the words of a footer', () => {
     const theme = taken(doc, mine, (gave) => editedXml(gave, (xml) => xml.replace(/(<a:accent1>.*?val=")[0-9A-Fa-f]{6}/s, '$1AB12CD'), 'word/theme/theme1.xml')), list = taken(doc, mine, (gave) => editedXml(gave, (xml) => xml.replace('w:val="decimal"', 'w:val="lowerLetter"'), 'word/numbering.xml'))
-    expect(JSON.stringify(writeDocument(theme.file.reader).bytes.length)).not.toBe('0')
-    expect(new Set(theme.told.edits.map((e) => e.edit)).size + theme.told.notes.length).toBeGreaterThan(0)
+    expect([theme.told.notes, theme.told.edits.length, OfficePackage.open(writeDocument(theme.file.reader).bytes).text('word/theme/theme1.xml')]).toEqual([[], 1, expect.stringContaining('AB12CD')])
     sameAsUpload(list)
     sameAsUpload(back(mine, [{ edit: 'setHeaderFooter', kind: 'footer', content: [{ paragraph: 'Public' }] }]))
   })
