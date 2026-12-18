@@ -42,7 +42,7 @@ export function eachWhere(desk: Desk, from: Range, conditions: readonly Conditio
   if ('error' in asked) return asked
   const index = desk.indexed(from)
   let problem: ErrorValue | undefined
-  eachPlace(desk, asked, desk.extent(from), (down, right) => { problem = take(index === undefined ? desk.read(from, down, right) : index.at(from.fromRow + down)); return problem === undefined })
+  eachPlace(desk, asked, desk.extent(from), (down, right) => { problem = take(index === undefined ? desk.read(from, down, right) : index.at(from.start + down + right)); return problem === undefined })
   return problem
 }
 export interface Sum { readonly sum: number; readonly count: number }
@@ -59,7 +59,7 @@ export function countWhere(desk: Desk, conditions: readonly Condition[]): number
   const asked = judged(desk, conditions)
   if ('error' in asked) return asked
   const [{ range, judge }] = asked, { rows, columns } = range, index = asked.length === 1 ? desk.indexed(range) : undefined
-  if (index !== undefined) return index.count(index.choose(judge), range.fromRow, range.toRow)
+  if (index !== undefined) return index.count(index.choose(judge), range.start, range.start + rows * columns - 1)
   let count = 0, seen = 0
   if (asked.length === 1) { desk.visit(range, (value) => { seen++; if (judge.fits(value)) count++; return undefined }); return judge.fits(null) ? count + rows * columns - seen : count }
   const reaches = conditions.map((c) => desk.extent(c.range)), reach = { rows: Math.max(...reaches.map((r) => r.rows)), columns: Math.max(...reaches.map((r) => r.columns)) }

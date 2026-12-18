@@ -1,6 +1,6 @@
 import { Lifetime } from './lifetime.ts'
 
-export const fullScreen = (left: () => void, report: () => void) => (element: HTMLElement): (() => void) => {
+export const fullScreen = (left: () => void, report: () => void) => (element: HTMLDivElement): (() => void) => {
   const lifetime = new Lifetime()
   lifetime.listen<DocumentEventMap, 'fullscreenchange'>(document, 'fullscreenchange', () => { if (document.fullscreenElement === null) left() })
   element.requestFullscreen().catch(report)

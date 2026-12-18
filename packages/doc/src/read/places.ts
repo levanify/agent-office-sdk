@@ -4,6 +4,7 @@ import { controlled, describe, locate, readSpot } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
 import { readBlockId, type BlockId } from '../model/ids.ts'
 import { linkPlace } from '../model/places.ts'
+import { styleSaid } from './block-words.ts'
 
 export interface Home { readonly id: BlockId; readonly element: Element }
 const homeOf = (doc: DocReader, at: string | undefined): Home | undefined => {
@@ -27,7 +28,7 @@ export function shownAt(doc: DocReader, place: Place): string | undefined {
   const [first = '', ...rest] = placesIn(place), at = blockIn(doc, place)
   if (at !== undefined) return at.element.name === 'w:body' ? 'the document' : describe(doc, at.id, at.element)
   if (first === 'title') return 'the title'
-  if (first === 'style') return `the style ${doc.formatting.sheet.style(rest.join('/'))?.name ?? rest.join('/')}`
+  if (first === 'style') return `the style ${styleSaid(doc.formatting.sheet.style(rest.join('/'))?.name ?? rest.join('/'))}`
   return first === 'part' ? 'the settings of the document' : undefined
 }
 export const placeAt = (doc: DocReader, id: string | undefined): Place | undefined => { const block = readBlockId(id); return block === undefined || doc.find(block) === undefined ? undefined : placeFrom(doc.placeOf(block)) }

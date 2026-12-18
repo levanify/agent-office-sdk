@@ -18,6 +18,7 @@ export class Range {
   get cell(): number { return this.#cell }
   get rows(): number { return this.toRow - this.fromRow + 1 }
   get columns(): number { return this.toColumn - this.fromColumn + 1 }
+  get start(): number { return this.columns === 1 ? this.fromRow : this.fromColumn }
   get single(): boolean { return this.fromRow === this.toRow && this.fromColumn === this.toColumn }
   holds(other: Range): boolean { return this.sheet === other.sheet && this.fromRow <= other.fromRow && this.toRow >= other.toRow && this.fromColumn <= other.fromColumn && this.toColumn >= other.toColumn }
 }

@@ -1,6 +1,6 @@
 import type { Matrix, Stroke } from '../model/drawing.ts'
 import { cosine, sine } from '../layout/turning.ts'
-import { acrossOf, downOf, same, sizeOf, then } from './affine.ts'
+import { acrossOf, downOf, same, sizeOf, chained } from './affine.ts'
 import type { Clip } from './collected.ts'
 import { stockObject, type Brush, type FontLook, type Pen } from './gdi-objects.ts'
 
@@ -10,12 +10,12 @@ export interface GdiLook {
   readonly pen: Pen; readonly brush: Brush; readonly font: FontLook; readonly ink: string; readonly paper: string; readonly opaque: boolean
   readonly align: number; readonly evenOdd: boolean; readonly rule: number; readonly x: number; readonly y: number; readonly clip: Clip; readonly clockwise: boolean; readonly turns: boolean
 }
-const penAtStart: Pen = { kind: 'pen', colour: '#000000', width: 0, thin: true, dash: [], cap: 'butt', join: 'round' }
-const fontAtStart: FontLook = { kind: 'font', family: 'Arial', height: -12, width: 0, angle: 0, bold: false, italic: false, underline: false, strike: false, charset: 0 }
+const penAtStart = (): Pen => ({ kind: 'pen', colour: '#000000', width: 0, thin: true, dash: [], cap: 'butt', join: 'round' })
+const fontAtStart = (): FontLook => ({ kind: 'font', family: 'Arial', height: -12, width: 0, angle: 0, bold: false, italic: false, underline: false, strike: false, charset: 0 })
 export function firstLook(): GdiLook {
   const brush = stockObject(0)
   return {
-    world: same, mode: 1, from: [0, 0], size: [1, 1], to: [0, 0], room: [1, 1], pen: penAtStart, brush: brush?.kind === 'brush' ? brush : { kind: 'brush', look: 'none' }, font: fontAtStart, ink: '#000000', paper: '#FFFFFF', opaque: true,
+    world: same, mode: 1, from: [0, 0], size: [1, 1], to: [0, 0], room: [1, 1], pen: penAtStart(), brush: brush?.kind === 'brush' ? brush : { kind: 'brush', look: 'none' }, font: fontAtStart(), ink: '#000000', paper: '#FFFFFF', opaque: true,
     align: 0, evenOdd: true, rule: 13, x: 0, y: 0, clip: [], clockwise: false, turns: false,
   }
 }
@@ -36,7 +36,7 @@ export function strokeOf({ colour, width, thin, dash, cap, join }: Pen, matrix: 
   const wide = thin || width <= 0 ? Math.max(dot, width === 1 ? sizeOf(matrix) : 0) : Math.max(dot * 0.5, width * sizeOf(matrix)), unit = thin ? dot : wide
   return { colour, width: wide, cap, join, ...(dash.length === 0 ? {} : { dash: dash.map((n) => n * unit) }) }
 }
-export function textAxes({ turns, world, font }: GdiLook, window: Matrix, perDot: Matrix): Matrix {
+export function textAxes({ turns, world, font }: GdiLook, mapping: Matrix, perDot: Matrix): Matrix {
   const turn = font.angle / 10, c = cosine(turn), n = sine(turn), linear: Matrix = turns ? [world[0], world[1], world[2], world[3], 0, 0] : [acrossOf(world), 0, 0, downOf(world), 0, 0]
-  return then(then(then([c, -n, n, c, 0, 0], linear), [Math.abs(window[0]), 0, 0, Math.abs(window[3]), 0, 0]), [perDot[0], perDot[1], perDot[2], perDot[3], 0, 0])
+  return chained(chained(chained([c, -n, n, c, 0, 0], linear), [Math.abs(mapping[0]), 0, 0, Math.abs(mapping[3]), 0, 0]), [perDot[0], perDot[1], perDot[2], perDot[3], 0, 0])
 }

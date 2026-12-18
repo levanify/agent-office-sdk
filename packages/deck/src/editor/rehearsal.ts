@@ -11,7 +11,7 @@ import { treePart, type Part } from '../model/parts.ts'
 import { kindOfRelation } from '../model/relations.ts'
 import type { SlideEntry } from '../model/slides.ts'
 
-const steps: ReadonlyMap<string, Pick<typeof setText, 'prepare'>> = new Map([setPosition, setTableLayout, cropPicture, setText, setTextStyle].map((step) => [step.name, step]))
+const steps: ReadonlyMap<string, Pick<typeof setText, 'prepare'>> = new Map<string, Pick<typeof setText, 'prepare'>>([['setPosition', setPosition], ['setTableLayout', setTableLayout], ['cropPicture', cropPicture], ['setText', setText], ['setTextStyle', setTextStyle]])
 const quiet: Readonly<Context> = { ids: { next: () => 'rehearsal' }, author: '', now: '2026-01-01T00:00:00.000Z', linked: () => undefined, upload: () => undefined }
 const drawnFrom: ReadonlySet<string> = new Set(['slideLayout', 'slideMaster', 'theme', 'chart', 'diagramDrawing', 'diagramData', 'tableStyles'])
 

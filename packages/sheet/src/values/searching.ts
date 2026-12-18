@@ -1,6 +1,6 @@
 import type { ErrorValue, Scalar } from '../model/cell.ts'
 import { compare, kindOrder, sameWords, ties, type Plain } from './comparing.ts'
-import type { Chosen } from './column-index.ts'
+import type { Chosen } from './line-index.ts'
 import { hasWildcard, wildcard, type Judge } from './criteria.ts'
 import type { Desk } from './desk.ts'
 import { firstFitting, lineOf, nearby, sameAs, type Line } from './finding.ts'

@@ -69,11 +69,20 @@ export class Story {
   get container(): Element { return { ...(this.inBody ? child(this.#root, 'w:body') ?? this.#root : this.#root), children: this.#children } }
   get tree(): Element { return this.inBody ? withChildren(this.#root, this.#root.children.map((c) => (typeof c !== 'string' && c.name === 'w:body' ? this.container : c))) : this.container }
   get blocks(): readonly Element[] { return this.#children.filter((c) => typeof c !== 'string') }
+  get nodes(): readonly Node[] { return this.#children }
   has(id: BlockId): boolean { return id === this.id || this.#owner.has(id) }
   place(id: BlockId): number | undefined { const top = this.#owner.get(id); return top === undefined ? undefined : this.#index().get(top) }
   find(id: BlockId): Element | undefined {
     const top = this.#top(id)
     return id === this.id ? this.container : top === undefined ? undefined : nested(top, id)
+  }
+  around(id: BlockId): readonly Element[] {
+    const at = this.place(id), isElement = (c: Node): boolean => typeof c !== 'string'
+    if (at === undefined) return []
+    let from = at - 1, to = at + 1
+    while (from > 0 && !isElement(this.#children[from] ?? '')) from--
+    while (to < this.#children.length && !isElement(this.#children[to] ?? '')) to++
+    return this.#children.slice(Math.max(0, from), to + 1).filter((c) => typeof c !== 'string')
   }
   pathTo(id: BlockId): readonly Element[] { const top = this.#top(id); return top === undefined ? [] : above(top, id) ?? [] }
   change(id: BlockId, change: Change): void {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { UserText } from '@office/core'
 import { saveSnapshot, sheet } from '../public.ts'
 import { settleWorkbook } from './settle.ts'
 import { worked, WorkedWorkbook } from './worked-workbook.ts'
@@ -109,7 +110,7 @@ describe('the day and random numbers', () => {
     expect(made.value('A1')).toBe(46_376)
   })
   it('N25 takes the day that the file names before the day it is', () => {
-    const made = worked({ A1: '=TODAY()', B1: '=YEAR(A1)*100+MONTH(A1)' }, { calculation: { day: '2020-02-29T23:59:00' } })
+    const made = worked({ A1: '=TODAY()', B1: '=YEAR(A1)*100+MONTH(A1)' }, { calculation: { day: UserText.parse('2020-02-29T23:59:00') } })
     expect(made.values('A1', 'B1')).toEqual([43_890, 202_002])
   })
 })

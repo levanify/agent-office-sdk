@@ -1,10 +1,10 @@
 import type { Matrix } from '../model/drawing.ts'
 import { cosine, degreesTo, sine, tangent } from '../layout/turning.ts'
 
-export const same: Matrix = [1, 0, 0, 1, 0, 0]
+export const same: Matrix = [1, 0, 0, 1, 0, 0] as const
 const far = 9_000_000
 export const tidy = (n: number): number => (n > far ? far : n < -far ? -far : Math.round(n * 1000) / 1000)
-export const then = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix => [a * g + b * i, a * h + b * j, c * g + d * i, c * h + d * j, e * g + f * i + k, e * h + f * j + l]
+export const chained = ([a, b, c, d, e, f]: Matrix, [g, h, i, j, k, l]: Matrix): Matrix => [a * g + b * i, a * h + b * j, c * g + d * i, c * h + d * j, e * g + f * i + k, e * h + f * j + l]
 export const acrossOf = ([a, b]: Matrix): number => Math.sqrt(a * a + b * b)
 export const downOf = ([, , c, d]: Matrix): number => Math.sqrt(c * c + d * d)
 export const sizeOf = ([a, b, c, d]: Matrix): number => Math.sqrt(Math.abs(a * d - b * c))

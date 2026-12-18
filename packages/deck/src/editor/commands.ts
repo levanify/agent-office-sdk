@@ -9,12 +9,12 @@ import { arrangeShapes, copyShapes, deleteShapes, deleteSlides, duplicateSlide, 
 export type Needs = 'edit' | 'shapes' | 'two' | 'three' | 'group' | 'picture' | 'text' | 'cells' | 'slide' | 'nothing'
 export interface Command { readonly says: string; readonly icon?: IconName; readonly keys?: readonly string[]; readonly on?: (look: Look) => boolean; readonly needs: Needs; readonly uses?: string; readonly run: (view: DeckView) => void }
 
-const turn = (name: 'bold' | 'italic' | 'underline' | 'strike', says: string) => (view: DeckView): void => { const on = view.look.text?.[name] !== true; restyle(view, { [name]: on }, { [name]: on }, says) }
-const raise = (to: 'super' | 'sub', says: string) => (view: DeckView): void => { const next = view.look.text?.raised === to ? 'none' : to; restyle(view, { raised: next === 'none' ? null : next }, { raised: next }, says) }
-const align = (to: 'left' | 'centre' | 'right' | 'justified') => (view: DeckView): void => { reparagraph(view, { align: to }, 'Align text') }
-const size = (by: 1 | -1) => (view: DeckView): void => { const now = view.look.text?.size ?? 18, next = Math.max(1, Math.min(4000, now + by * (now < 12 ? 1 : now < 28 ? 2 : now < 48 ? 4 : 6))); restyle(view, { size: next }, { size: next }, 'Change the font size') }
-const order = (to: 'front' | 'forward' | 'backward' | 'back', says: string) => (view: DeckView): void => { view.edit([arrangeShapes(view.addresses, { order: to })], says) }
-const toEdge = (to: Align) => (view: DeckView): void => { lineUp(view, to) }
+function turn(view: DeckView, name: 'bold' | 'italic' | 'underline' | 'strike', says: string): void { const on = view.look.text?.[name] !== true; restyle(view, { [name]: on }, { [name]: on }, says) }
+function raise(view: DeckView, to: 'super' | 'sub', says: string): void { const next = view.look.text?.raised === to ? 'none' : to; restyle(view, { raised: next === 'none' ? null : next }, { raised: next }, says) }
+function align(view: DeckView, to: 'left' | 'centre' | 'right' | 'justified'): void { reparagraph(view, { align: to }, 'Align text') }
+function size(view: DeckView, by: 1 | -1): void { const now = view.look.text?.size ?? 18, next = Math.max(1, Math.min(4000, now + by * (now < 12 ? 1 : now < 28 ? 2 : now < 48 ? 4 : 6))); restyle(view, { size: next }, { size: next }, 'Change the font size') }
+function order(view: DeckView, to: 'front' | 'forward' | 'backward' | 'back', says: string): void { view.edit([arrangeShapes(view.addresses, { order: to })], says) }
+function toEdge(view: DeckView, to: Align): void { lineUp(view, to) }
 const hidden = (view: DeckView): boolean => view.entry !== undefined && view.deck.tree(view.entry.path)?.attributes['show'] === '0'
 function bullets(view: DeckView, kind: 'sign' | 'numbers'): void {
   const now = view.look.text?.bullet, numbered = now !== undefined && /^[\w(]+[.)]$/.test(now), on = kind === 'sign' ? now !== undefined && !numbered : numbered
@@ -48,36 +48,36 @@ export const commands = {
   paste: { says: 'Paste', needs: 'edit', keys: ['Mod+V'], uses: 'copyShapes', run: (view: DeckView) => { pasteByMenu(view, false) } },
   pasteText: { says: 'Paste as plain text', needs: 'edit', keys: ['Mod+Shift+V'], run: (view: DeckView) => { pasteByMenu(view, true) } },
   duplicate: { says: 'Duplicate', icon: 'duplicate', keys: ['Mod+D'], needs: 'shapes', uses: 'copyShapes', run: (view: DeckView) => { view.editNew([copyShapes(view.addresses, view.choice.slide)], 'Duplicate') } },
-  delete: { says: 'Delete', icon: 'bin', keys: ['Delete'], needs: 'shapes', uses: 'deleteShapes', run: deleteChosen },
-  selectAll: { says: 'Select all', needs: 'nothing', keys: ['Mod+A'], run: selectAll },
-  bold: { says: 'Bold', icon: 'bold', keys: ['Mod+B'], needs: 'text', on: (look: Look) => look.text?.bold === true, run: turn('bold', 'Bold') },
-  italic: { says: 'Italic', icon: 'italic', keys: ['Mod+I'], needs: 'text', on: (look: Look) => look.text?.italic === true, run: turn('italic', 'Italic') },
-  underline: { says: 'Underline', icon: 'underline', keys: ['Mod+U'], needs: 'text', on: (look: Look) => look.text?.underline === true, run: turn('underline', 'Underline') },
-  strike: { says: 'Strike through', icon: 'strike', needs: 'text', on: (look: Look) => look.text?.strike === true, run: turn('strike', 'Strike through') },
-  above: { says: 'Above the line', needs: 'text', on: (look: Look) => look.text?.raised === 'super', run: raise('super', 'Above the line') },
-  below: { says: 'Below the line', needs: 'text', on: (look: Look) => look.text?.raised === 'sub', run: raise('sub', 'Below the line') },
-  larger: { says: 'Larger text', keys: ['Mod+Shift+.'], needs: 'text', run: size(1) },
-  smaller: { says: 'Smaller text', keys: ['Mod+Shift+,'], needs: 'text', run: size(-1) },
-  left: { says: 'Align left', icon: 'alignLeft', keys: ['Mod+L'], needs: 'text', on: (look: Look) => look.text?.align === 'left', run: align('left') },
-  centre: { says: 'Centre', icon: 'alignCentre', keys: ['Mod+E'], needs: 'text', on: (look: Look) => look.text?.align === 'center', run: align('centre') },
-  right: { says: 'Align right', icon: 'alignRight', keys: ['Mod+R'], needs: 'text', on: (look: Look) => look.text?.align === 'right', run: align('right') },
-  justify: { says: 'Justify', icon: 'justify', keys: ['Mod+J'], needs: 'text', on: (look: Look) => look.text?.align === 'justify', run: align('justified') },
+  delete: { says: 'Delete', icon: 'bin', keys: ['Delete'], needs: 'shapes', uses: 'deleteShapes', run: (view: DeckView) => { deleteChosen(view) } },
+  selectAll: { says: 'Select all', needs: 'nothing', keys: ['Mod+A'], run: (view: DeckView) => { selectAll(view) } },
+  bold: { says: 'Bold', icon: 'bold', keys: ['Mod+B'], needs: 'text', on: (look: Look) => look.text?.bold === true, run: (view: DeckView) => { turn(view, 'bold', 'Bold') } },
+  italic: { says: 'Italic', icon: 'italic', keys: ['Mod+I'], needs: 'text', on: (look: Look) => look.text?.italic === true, run: (view: DeckView) => { turn(view, 'italic', 'Italic') } },
+  underline: { says: 'Underline', icon: 'underline', keys: ['Mod+U'], needs: 'text', on: (look: Look) => look.text?.underline === true, run: (view: DeckView) => { turn(view, 'underline', 'Underline') } },
+  strike: { says: 'Strike through', icon: 'strike', needs: 'text', on: (look: Look) => look.text?.strike === true, run: (view: DeckView) => { turn(view, 'strike', 'Strike through') } },
+  above: { says: 'Above the line', needs: 'text', on: (look: Look) => look.text?.raised === 'super', run: (view: DeckView) => { raise(view, 'super', 'Above the line') } },
+  below: { says: 'Below the line', needs: 'text', on: (look: Look) => look.text?.raised === 'sub', run: (view: DeckView) => { raise(view, 'sub', 'Below the line') } },
+  larger: { says: 'Larger text', keys: ['Mod+Shift+.'], needs: 'text', run: (view: DeckView) => { size(view, 1) } },
+  smaller: { says: 'Smaller text', keys: ['Mod+Shift+,'], needs: 'text', run: (view: DeckView) => { size(view, -1) } },
+  left: { says: 'Align left', icon: 'alignLeft', keys: ['Mod+L'], needs: 'text', on: (look: Look) => look.text?.align === 'left', run: (view: DeckView) => { align(view, 'left') } },
+  centre: { says: 'Centre', icon: 'alignCentre', keys: ['Mod+E'], needs: 'text', on: (look: Look) => look.text?.align === 'center', run: (view: DeckView) => { align(view, 'centre') } },
+  right: { says: 'Align right', icon: 'alignRight', keys: ['Mod+R'], needs: 'text', on: (look: Look) => look.text?.align === 'right', run: (view: DeckView) => { align(view, 'right') } },
+  justify: { says: 'Justify', icon: 'justify', keys: ['Mod+J'], needs: 'text', on: (look: Look) => look.text?.align === 'justify', run: (view: DeckView) => { align(view, 'justified') } },
   bullets: { says: 'Bullets', icon: 'bullets', needs: 'text', on: (look: Look) => look.text?.bullet !== undefined && !/^[\w(]+[.)]$/.test(look.text.bullet), run: (view: DeckView) => { bullets(view, 'sign') } },
   numbers: { says: 'Numbers', icon: 'numbers', needs: 'text', on: (look: Look) => look.text?.bullet !== undefined && /^[\w(]+[.)]$/.test(look.text.bullet), run: (view: DeckView) => { bullets(view, 'numbers') } },
   indent: { says: 'Indent', icon: 'indent', needs: 'text', run: (view: DeckView) => { relevel(view, 1) } },
   outdent: { says: 'Less indent', icon: 'outdent', needs: 'text', run: (view: DeckView) => { relevel(view, -1) } },
-  front: { says: 'Bring to the front', icon: 'front', keys: ['Mod+Shift+]'], needs: 'shapes', run: order('front', 'Bring to the front') },
-  forward: { says: 'Bring forward', keys: ['Mod+]'], needs: 'shapes', run: order('forward', 'Bring forward') },
-  backward: { says: 'Send backward', keys: ['Mod+['], needs: 'shapes', run: order('backward', 'Send backward') },
-  back: { says: 'Send to the back', icon: 'back', keys: ['Mod+Shift+['], needs: 'shapes', run: order('back', 'Send to the back') },
+  front: { says: 'Bring to the front', icon: 'front', keys: ['Mod+Shift+]'], needs: 'shapes', run: (view: DeckView) => { order(view, 'front', 'Bring to the front') } },
+  forward: { says: 'Bring forward', keys: ['Mod+]'], needs: 'shapes', run: (view: DeckView) => { order(view, 'forward', 'Bring forward') } },
+  backward: { says: 'Send backward', keys: ['Mod+['], needs: 'shapes', run: (view: DeckView) => { order(view, 'backward', 'Send backward') } },
+  back: { says: 'Send to the back', icon: 'back', keys: ['Mod+Shift+['], needs: 'shapes', run: (view: DeckView) => { order(view, 'back', 'Send to the back') } },
   group: { says: 'Group', icon: 'group', keys: ['Mod+G'], needs: 'two', run: (view: DeckView) => { view.editNew([groupShapes(view.addresses, true)], 'Group') } },
   ungroup: { says: 'Ungroup', keys: ['Mod+Shift+G'], needs: 'group', run: (view: DeckView) => { const inside = view.page?.spots.filter((s) => view.choice.shapes.includes(s.groups.at(-1) ?? '')).map((s) => s.id) ?? []; if (view.edit([groupShapes(view.addresses, false)], 'Ungroup')) view.choose(inside) } },
-  edgeLeft: { says: 'Line up left sides', icon: 'alignLeft', needs: 'shapes', run: toEdge('left') },
-  edgeCentre: { says: 'Line up middles across', icon: 'alignCentre', needs: 'shapes', run: toEdge('centre') },
-  edgeRight: { says: 'Line up right sides', icon: 'alignRight', needs: 'shapes', run: toEdge('right') },
-  edgeTop: { says: 'Line up tops', icon: 'top', needs: 'shapes', run: toEdge('top') },
-  edgeMiddle: { says: 'Line up middles down', icon: 'middle', needs: 'shapes', run: toEdge('middle') },
-  edgeBottom: { says: 'Line up bottoms', icon: 'bottom', needs: 'shapes', run: toEdge('bottom') },
+  edgeLeft: { says: 'Line up left sides', icon: 'alignLeft', needs: 'shapes', run: (view: DeckView) => { toEdge(view, 'left') } },
+  edgeCentre: { says: 'Line up middles across', icon: 'alignCentre', needs: 'shapes', run: (view: DeckView) => { toEdge(view, 'centre') } },
+  edgeRight: { says: 'Line up right sides', icon: 'alignRight', needs: 'shapes', run: (view: DeckView) => { toEdge(view, 'right') } },
+  edgeTop: { says: 'Line up tops', icon: 'top', needs: 'shapes', run: (view: DeckView) => { toEdge(view, 'top') } },
+  edgeMiddle: { says: 'Line up middles down', icon: 'middle', needs: 'shapes', run: (view: DeckView) => { toEdge(view, 'middle') } },
+  edgeBottom: { says: 'Line up bottoms', icon: 'bottom', needs: 'shapes', run: (view: DeckView) => { toEdge(view, 'bottom') } },
   spreadAcross: { says: 'Spread evenly across', needs: 'shapes', run: (view: DeckView) => { spread(view, 'across') } },
   spreadDown: { says: 'Spread evenly down', needs: 'shapes', run: (view: DeckView) => { spread(view, 'down') } },
   crop: { says: 'Crop', needs: 'picture', run: (view: DeckView) => { const [shape] = view.choice.shapes; if (shape !== undefined) view.send({ kind: 'crop', shape }) } },
@@ -87,14 +87,14 @@ export const commands = {
   columnRight: { says: 'Insert columns right', needs: 'cells', run: (view: DeckView) => { lines(view, 'columns', 'after') } },
   deleteRows: { says: 'Delete rows', needs: 'cells', run: (view: DeckView) => { lines(view, 'rows', 'delete') } },
   deleteColumns: { says: 'Delete columns', needs: 'cells', run: (view: DeckView) => { lines(view, 'columns', 'delete') } },
-  merge: { says: 'Merge or split cells', icon: 'merge', needs: 'cells', run: merge },
+  merge: { says: 'Merge or split cells', icon: 'merge', needs: 'cells', run: (view: DeckView) => { merge(view) } },
   chooseTable: { says: 'Choose the whole table', needs: 'cells', run: (view: DeckView) => { const [id] = view.choice.shapes; if (id !== undefined && tableSize(view.elementOf(id)).rows > 0) view.choose([id]) } },
   textBox: { says: 'Text box', icon: 'textBox', needs: 'slide', run: (view: DeckView) => { view.send({ kind: 'place', what: 'text' }) } },
   picture: { says: 'Picture', icon: 'picture', needs: 'slide', run: (view: DeckView) => { view.openDialog('picture') } },
   table: { says: 'Table', icon: 'table', needs: 'slide', run: (view: DeckView) => { view.openDialog('table') } },
   chart: { says: 'Chart', icon: 'chart', needs: 'slide', run: (view: DeckView) => { view.openDialog('chart') } },
   newSlide: { says: 'New slide', icon: 'plus', keys: ['Mod+M'], needs: 'edit', uses: 'addSlide', run: (view: DeckView) => { view.addSlide() } },
-  copySlide: { says: 'Duplicate', icon: 'duplicate', needs: 'slide', uses: 'duplicateSlide', run: copySlides },
+  copySlide: { says: 'Duplicate', icon: 'duplicate', needs: 'slide', uses: 'duplicateSlide', run: (view: DeckView) => { copySlides(view) } },
   deleteSlide: { says: 'Delete', icon: 'bin', needs: 'slide', uses: 'deleteSlides', run: (view: DeckView) => { view.edit([deleteSlides(view.choice.slides)], view.choice.slides.length > 1 ? 'Delete slides' : 'Delete a slide') } },
   hideSlide: { says: 'Leave out when presenting', needs: 'slide', run: (view: DeckView) => { const to = !hidden(view); view.edit(view.choice.slides.map((s) => setSlide(s, { hidden: to })), to ? 'Leave a slide out' : 'Show a slide again') } },
   section: { says: 'Begin a section here', needs: 'slide', run: (view: DeckView) => { view.openDialog('section') } },

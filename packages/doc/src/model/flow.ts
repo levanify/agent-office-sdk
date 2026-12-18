@@ -23,13 +23,14 @@ export function* flowing(children: readonly Element[]): Generator<Element> {
     else if (wraps.has(c.name)) yield* flowing(elementsOf(c))
   }
 }
-export function blocksOf(children: readonly Element[]): readonly Block[] {
-  const out: Block[] = []
-  let paragraphs = 0, tables = 0
-  for (const e of flowing(children)) {
-    const id = idOf(e)
+export function blocksOf(children: readonly Element[], before: readonly Block[] = []): readonly Block[] {
+  const out: Block[] = [], all = [...flowing(children)], fewer = before.length - all.length
+  let paragraphs = 0, tables = 0, shift = 0
+  for (const [i, e] of all.entries()) {
+    const was = before[i + shift]?.element === e ? before[i + shift] : before[i + fewer]?.element === e ? before[i + (shift = fewer)] : undefined, id = was?.id ?? idOf(e)
     if (id === undefined) continue
-    out.push(e.name === 'w:p' ? { id, kind: 'paragraph', element: e, number: ++paragraphs } : { id, kind: 'table', element: e, number: ++tables })
+    const kind = e.name === 'w:p' ? 'paragraph' : 'table', number = kind === 'paragraph' ? ++paragraphs : ++tables
+    out.push(was?.number === number ? was : { id, kind, element: e, number })
   }
   return out
 }

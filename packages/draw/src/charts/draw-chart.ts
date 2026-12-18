@@ -1,7 +1,6 @@
 import { child } from '@office/ooxml'
 import type { FontBook } from '../fonts/font-book.ts'
 import type { Frame, Instruction } from '../model/drawing.ts'
-import { withHeads } from '../layout/arrow-heads.ts'
 import { rectangle } from '../text/draw-line.ts'
 import { valueOf } from './assembled.ts'
 import type { Chart } from './chart.ts'
@@ -16,13 +15,10 @@ import { drawRound } from './draw-pies.ts'
 import { tableFor } from './draw-table.ts'
 import { ChartWords } from './chart-words.ts'
 import { labelTextsOf, nameOf, shownSeries } from './find-in-chart.ts'
-import { growthArrow } from './growth-arrow.ts'
-import { quiet } from './defaults.ts'
-import { solid } from './looks.ts'
 import { LookPainter } from './paint-looks.ts'
 import { manual, manualFrame, SpacePlanner, type PlotSpace, type Side } from './plot-space.ts'
 import { numberAt, shown } from './chart-scales.ts'
-import { shadeOf, themeShade, type ChartTheme } from './theme-colours.ts'
+import type { ChartTheme } from './theme-colours.ts'
 
 export interface DrawnChart { readonly instructions: readonly Instruction[]; readonly notExact: readonly string[] }
 const edge = 6
@@ -57,16 +53,6 @@ function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): 
     return ready === undefined ? [] : labels.draw(ready)
   })
 }
-function arrowOn(chart: Chart, whole: Frame, { words, looks }: Pens): readonly Instruction[] {
-  const arrow = growthArrow(chart), shade = shadeOf(solid(quiet), looks.theme) ?? themeShade('tx1', looks.theme)
-  if (arrow === undefined) return []
-  const point = (p: { readonly x: number; readonly y: number }) => ({ x: whole.x + p.x * whole.width, y: whole.y + p.y * whole.height }), a = point(arrow.from), b = point(arrow.to), drawn = withHeads(`M${a.x} ${a.y}L${b.x} ${b.y}`, 1, undefined, { kind: 'triangle', width: 'med', length: 'med' })
-  const text = words.write(arrow.text, { ...words.base, bold: true, colour: shade.colour })
-  return [
-    { kind: 'path', path: drawn.path, stroke: { colour: shade.colour, width: 1 } }, ...drawn.heads.map((h): Instruction => (h.filled ? { kind: 'path', path: h.path, fill: { kind: 'solid', colour: shade.colour } } : { kind: 'path', path: h.path, stroke: { colour: shade.colour, width: 1 } })),
-    ...words.put(text, (a.x + b.x) / 2, (a.y + b.y) / 2 - Math.abs(b.y - a.y) * text.width / 2 / Math.max(1, Math.abs(b.x - a.x)) - 3, 'middle', 'end'),
-  ]
-}
 function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): readonly Instruction[] {
   const { spec } = chart, { plot, table } = spec, { words, looks, labels } = pens
   if (plot.kind === 'pie' || plot.kind === 'rings') {
@@ -78,7 +64,7 @@ function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): readonly
   const trends = [...linesOf(spec).map((s) => ({ kept: s.kept, spots: plot.kind === 'axes' ? s.values.values.flatMap((v, i) => (typeof v === 'number' ? [{ x: first.categories?.centre(i) ?? 0, y: first.scale.place(v) }] : [])) : [] })), ...(plot.kind === 'dots' ? plot.series.map((s) => ({ kept: s.kept, spots: s.keys.flatMap((_, i) => { const x = numberAt(s.x, i), y = numberAt(s.y, i); return x === undefined || y === undefined ? [] : [{ x: first.across?.place(x) ?? 0, y: first.scale.place(y) }] }) })) : [])].flatMap((t) => drawTrends(t.kept, t.spots, looks, space))
   return [
     ...looks.shape(inside, frame, spec.plotLook, {}), ...axes.flatMap((a) => drawGrid(a, space, looks)), { kind: 'clip', path: rectangle(frame.x - 1, frame.y - 1, frame.width + 2, frame.height + 2), inside: [...list.flatMap((d, i) => (plot.kind === 'dots' || groups[i]?.group.kind === 'line' ? [] : d.instructions)), ...trends] },
-    ...axes.flatMap((a) => drawAxis(a, space, whole, words, looks)), ...list.flatMap((d, i) => (plot.kind === 'dots' || groups[i]?.group.kind === 'line' ? d.instructions : [])), ...(below?.draw(frame, first.categories) ?? []), ...labelsFor(spec, list, pens), ...arrowOn(chart, whole, pens),
+    ...axes.flatMap((a) => drawAxis(a, space, whole, words, looks)), ...list.flatMap((d, i) => (plot.kind === 'dots' || groups[i]?.group.kind === 'line' ? d.instructions : [])), ...(below?.draw(frame, first.categories) ?? []), ...labelsFor(spec, list, pens),
   ]
 }
 export function drawChart(chart: Chart, frame: Frame, fonts: FontBook, theme: ChartTheme): DrawnChart {
@@ -94,6 +80,6 @@ export function drawChart(chart: Chart, frame: Frame, fonts: FontBook, theme: Ch
     if (spec.legend?.overlay !== true) area = side === 'left' ? { ...area, x: area.x + w, width: area.width - w } : side === 'right' || side === 'corner' ? { ...area, width: area.width - w } : side === 'top' ? { ...area, y: area.y + h, height: area.height - h } : { ...area, height: area.height - h }
   }
   out.push(...drawPlot(chart, frame, area, pens), ...after, ...(top?.instructions ?? []))
-  if (spec.keptOutside.some((e) => e.name === 'c:userShapes') && spec.finance?.kind !== 'growth') looks.note('Drawings on top of a chart are left out')
+  if (spec.keptOutside.some((e) => e.name === 'c:userShapes')) looks.note('Drawings on top of a chart are left out')
   return { instructions: out, notExact: [...words.notes, ...looks.notes] }
 }

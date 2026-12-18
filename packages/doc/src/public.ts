@@ -17,6 +17,7 @@ import { setFootnote } from './edits/notes/set-footnote.ts'
 import { addPicture } from './edits/pictures/add-picture.ts'
 import { cropPicture } from './edits/pictures/crop-picture.ts'
 import { replacePicture } from './edits/pictures/replace-picture.ts'
+import { setPosition } from './edits/pictures/set-position.ts'
 import { reviewChanges } from './edits/review/review-changes.ts'
 import { insertBreak } from './edits/sections/insert-break.ts'
 import { setHeaderFooter } from './edits/sections/set-header-footer.ts'
@@ -51,7 +52,7 @@ export const doc = defineType<DocReader, Doc>()({
     rename, setText, setTextStyle, setParagraphStyle, replaceText, setHyperlink, splitParagraph, joinParagraphs,
     insertBlocks, deleteBlocks, moveBlocks, setList, setNamedStyle,
     addTable, setTableCells, insertTableRows, deleteTableRows, insertTableColumns, deleteTableColumns, mergeTableCells, setTableLayout,
-    addPicture, replacePicture, cropPicture, insertBreak, setSection, setHeaderFooter, setPageNumbers,
+    addPicture, replacePicture, cropPicture, setPosition, insertBreak, setSection, setHeaderFooter, setPageNumbers,
     addFootnote, setFootnote, addCaption, addReference, insertContents, updateContents, reviewChanges,
     linkTo, updateLinks, removeLink, addComment, replyToComment, editComment, resolveComment, deleteComment, citeSource, removeSource,
   ],
@@ -62,8 +63,10 @@ export { readDocument, type ReadDocument } from './file/read-document.ts'
 export { writeDocument, type WriteChoice, type WrittenDocument } from './file/write-document.ts'
 export { emptyDocument, openSnapshot, saveSnapshot }
 export { endings, readOffice, writeOffice, type Arrived, type Left, type NotCurrent } from './file/office-file.ts'
-export { documentPages, type DocumentPages } from './layout/document-pages.ts'
-export type { BlockCaret, BlockPlace, PageFrame } from './layout/text-places.ts'
+export { documentPages, layOutInSteps, type DocumentPages, type PagesInSteps, type PageSize } from './layout/document-pages.ts'
+export type { BlockCaret, BlockPlace, PageFrame, PageLine, PagePart, PageRange, UpChoice } from './layout/text-places.ts'
+export type { PageCell, PageDrawn } from './layout/things-on-page.ts'
+export type { Typing } from './layout/typing.ts'
 export { changed, type ChangedPlace } from './read/changed-places.ts'
 export { differences, type Difference } from './read/differences.ts'
 export { changeFor, copy, guarded, signedBy, snapshotFor, type CopyOf, type Guarded } from './read/for-role.ts'

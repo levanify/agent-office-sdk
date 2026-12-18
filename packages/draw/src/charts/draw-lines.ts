@@ -1,6 +1,7 @@
 import type { Element } from '@office/ooxml'
-import { child } from '@office/ooxml'
-import type { Instruction } from '../model/drawing.ts'
+import { attribute, child } from '@office/ooxml'
+import { headKinds, withHeads, type Head, type HeadSize } from '../layout/arrow-heads.ts'
+import type { Instruction, Stroke } from '../model/drawing.ts'
 import type { Dots, Group, Line } from './chart-spec.ts'
 import { numberAt, stackOf } from './chart-scales.ts'
 import type { Asked } from './draw-data-labels.ts'
@@ -25,6 +26,14 @@ export function symbolAt(marker: Element | undefined, symbol: string, p: { reado
   const look = child(marker, 'c:spPr'), stroke = strokeOf(look, looks.theme, { line: usual }), fill = shape.open ? undefined : flatFill(look, looks.theme, usual)
   return fill === undefined && stroke === undefined ? [] : [{ kind: 'path', path: shape.path, ...(fill === undefined ? {} : { fill: solidPaint(fill) }), ...(stroke === undefined ? {} : { stroke }) }]
 }
+const headIn = (pen: Element | undefined, end: 'a:headEnd' | 'a:tailEnd'): Head | undefined => {
+  const e = child(pen, end), size = (name: string): HeadSize => { const said = attribute(e, name); return said === 'sm' || said === 'lg' ? said : 'med' }, kind = headKinds.find((k) => k === attribute(e, 'type'))
+  return kind === undefined ? undefined : { kind, width: size('w'), length: size('len') }
+}
+function pointed(path: string, stroke: Stroke, pen: Element | undefined): readonly Instruction[] {
+  const drawn = withHeads(path, stroke.width, headIn(pen, 'a:headEnd'), headIn(pen, 'a:tailEnd')), thin = { colour: stroke.colour, width: stroke.width }
+  return [{ kind: 'path', path: drawn.path, stroke }, ...drawn.heads.map((h): Instruction => (h.filled ? { kind: 'path', path: h.path, fill: { kind: 'solid', colour: stroke.colour } } : { kind: 'path', path: h.path, stroke: thin }))]
+}
 interface Wanted { readonly series: Line | Dots; readonly spots: readonly (Spot | undefined)[]; readonly lined: boolean; readonly marked: boolean; readonly varied: boolean; readonly joined: boolean; readonly width: number }
 function drawSeries({ series: s, spots, lined, marked, varied, joined, width }: Wanted, looks: LookPainter, inside: (spot: Spot) => boolean): Drawn {
   const painted = looksOf(s, varied, looks.theme), instructions: Instruction[] = [], marks: Mark[] = [], pieces: Spot[][] = [[]], styled = new Set(s.points.filter((p) => p.parts.some((e) => e.name === 'c:spPr')).map((p) => p.key))
@@ -33,7 +42,7 @@ function drawSeries({ series: s, spots, lined, marked, varied, joined, width }: 
     const stroke = strokeOf(s.look, looks.theme, { line: painted.usual, width })
     if (piece.length < 2) continue
     if (styled.size === 0 || s.smooth) { if (stroke !== undefined) instructions.push({ kind: 'path', path: line(piece, s.smooth), stroke: { cap: 'round', join: 'round', ...stroke } }); continue }
-    for (const [i, p] of piece.entries()) { const a = piece[i - 1], own = strokeOf(painted.point(p.key, p.row).look, looks.theme, { line: painted.usual, width }); if (a !== undefined && own !== undefined) instructions.push({ kind: 'path', path: line([a, p], false), stroke: own }) }
+    for (const [i, p] of piece.entries()) { const a = piece[i - 1], { look } = painted.point(p.key, p.row), own = strokeOf(look, looks.theme, { line: painted.usual, width }); if (a !== undefined && own !== undefined) instructions.push(...pointed(line([a, p], false), own, child(look, 'a:ln'))) }
   }
   for (const p of pieces.flat()) {
     const point = painted.point(p.key, p.row), symbol = symbolOf(point.marker, s.number, marked)

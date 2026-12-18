@@ -87,6 +87,13 @@ export class SlideWriting implements WritingHost {
     this.#view.reveal({ x: x - 4, y: y - 4, width: 8, height: caret.height + 8 })
   }
   readonly begins = (): void => undefined
+  readonly layer = (): void => { this.writer.takeKeys() }
+  get transform(): string {
+    const { matrix } = this, stage = this.#view.stage
+    if (matrix === undefined || stage === undefined) return 'none'
+    const [a, b, c, d, e, f] = matrix
+    return `matrix(${a}, ${b}, ${c}, ${d}, ${stage.x + e * stage.scale}, ${stage.y + f * stage.scale})`
+  }
   readonly write = ({ from, to }: Stretch, text: string): Spot | undefined => {
     const { paragraphs } = this, part = { from: offsetOf(paragraphs, from), to: offsetOf(paragraphs, to) }, said = text.replace(/\r\n?/g, '\n'), edits = this.#edits(part, said)
     this.#next = undefined

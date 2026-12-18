@@ -8,7 +8,7 @@ import type { BlockId } from '../model/ids.ts'
 import { pageShape } from '../model/measures.ts'
 import { columnCount } from '../model/table-grid.ts'
 import { idOf } from '../model/tree.ts'
-import { pictureWords, shorter, tableRows } from './block-words.ts'
+import { pictureWords, shorter, styleSaid, tableRows } from './block-words.ts'
 import { reachOf } from './reach.ts'
 
 export interface OutlineEntry { readonly place: string; readonly title: string; readonly id?: string }
@@ -44,6 +44,6 @@ const changes = (doc: DocReader): readonly OutlineEntry[] => trackedChanges(doc)
   return { place: `change ${c.number}`, id: c.block, title: `Tracked: ${change[c.kind]} by ${c.by === '' ? 'somebody' : c.by} in ${where}${words === '' ? '' : `: "${words}"`}` }
 })
 function about(doc: DocReader, pages: PageNumbers | undefined): OutlineEntry {
-  const paragraphs = doc.blocks.filter((b) => b.kind === 'paragraph').length, styles = doc.formatting.sheet.all.filter((s) => s.shown && (s.kind === 'paragraph' || s.kind === 'character')).map((s) => s.name)
+  const paragraphs = doc.blocks.filter((b) => b.kind === 'paragraph').length, styles = doc.formatting.sheet.all.filter((s) => s.shown && (s.kind === 'paragraph' || s.kind === 'character')).map((s) => styleSaid(s.name))
   return { place: 'Document', title: `${pages === undefined ? '' : `${pages.count} pages, `}${paragraphs} paragraphs and ${doc.blocks.length - paragraphs} tables. Styles: ${styles.slice(0, 60).join(', ')}${styles.length > 60 ? ` and ${styles.length - 60} more` : ''}` }
 }

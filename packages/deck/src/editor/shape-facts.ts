@@ -7,7 +7,7 @@ import { cropOf, type Crop } from '../model/picture.ts'
 import { readFill } from '../model/read-fill.ts'
 import { effectsOf, fillOf, lineOf } from '../model/read-look.ts'
 import { aboutShape, shapeElements, treeRoot } from '../model/shape-tree.ts'
-import { placeholderOf } from '../model/shapes.ts'
+import { placeholderOf, textBodyOf } from '../model/shapes.ts'
 import { placeholderType } from '../model/inherit.ts'
 import type { SlideEntry } from '../model/slides.ts'
 import { stylesOf, usedStyle } from '../model/table-styles.ts'
@@ -22,6 +22,7 @@ export interface ShapeFacts {
   readonly line: { readonly colour: string; readonly width: number; readonly dash: Dash; readonly start: ArrowEnd; readonly end: ArrowEnd } | undefined
   readonly shadow: boolean
   readonly description: string
+  readonly words: number
   readonly crop: Crop | undefined
   readonly table: Readonly<Record<TableFlag, boolean>> & { readonly style: string } | undefined
 }
@@ -39,7 +40,7 @@ export function shapeFacts(deck: DeckReader, entry: SlideEntry, id: string): Sha
   const palette = paletteOf(around), chain = chainOf(around, shape.shown), fill = fillOf(chain, around, palette, undefined), line = lineOf(chain, around, palette), table = tableIn(shape.shown), settings = child(table, 'a:tblPr'), style = table === undefined ? undefined : usedStyle(table)
   return {
     fill: fill.kind === 'solid' ? colour(fill.ink.colour) : fill.kind === 'none' ? undefined : 'other', line: line === undefined ? undefined : { colour: colour(line.ink.colour), width: Math.round(line.width * 100) / 100, dash: dashOf(line.dash), start: endOf(line.start?.kind), end: endOf(line.end?.kind) },
-    shadow: effectsOf(chain, around, palette).shadow !== undefined, description: aboutShape(shape.element)?.attributes['descr'] ?? '', crop: shape.kind === 'picture' ? cropOf(child(shape.shown, 'p:blipFill')) : undefined,
+    shadow: effectsOf(chain, around, palette).shadow !== undefined, description: aboutShape(shape.element)?.attributes['descr'] ?? '', words: bodyText(textBodyOf(shape.shown)).length, crop: shape.kind === 'picture' ? cropOf(child(shape.shown, 'p:blipFill')) : undefined,
     table: table === undefined ? undefined : { style: style === undefined ? '' : (stylesOf(deck).find((s) => s.attributes['styleId'] === style) ?? officeStyle(style))?.attributes['styleName'] ?? '', headingRow: on('headingRow'), totalRow: on('totalRow'), firstColumn: on('firstColumn'), lastColumn: on('lastColumn'), bandedRows: on('bandedRows'), bandedColumns: on('bandedColumns') },
   }
   function on(flag: TableFlag): boolean { const value = settings?.attributes[flagNames[flag]]; return value === '1' || value === 'true' }

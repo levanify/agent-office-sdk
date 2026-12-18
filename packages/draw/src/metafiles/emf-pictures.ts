@@ -1,7 +1,7 @@
 import type { Bytes } from '../pictures/bytes.ts'
 import { blankPixels, type Pixels } from '../pictures/pixels.ts'
 import type { Dib } from '../pictures/read-dib.ts'
-import { then } from './affine.ts'
+import { chained } from './affine.ts'
 import { dibAt, fourOf, fromBottom, stretched } from './dib-in-record.ts'
 import type { Gdi } from './gdi.ts'
 
@@ -23,23 +23,23 @@ export function drawEmfPicture(gdi: Gdi, type: number, r: Bytes): void {
   const four = (): readonly [number, number, number, number] => [r.signed32(), r.signed32(), r.signed32(), r.signed32()]
   r.to(24)
   if (type === 80 || type === 81) {
-    const x = r.signed32(), y = r.signed32(), from = four(), places = fourOf(r), usage = r.whole32(), rule = type === 81 ? r.whole32() >>> 16 & 255 : 0xcc, width = type === 81 ? r.signed32() : from[2], height = type === 81 ? r.signed32() : from[3], found = dibAt(r, places, usage)
+    const x = r.signed32(), y = r.signed32(), from = four(), places = fourOf(r), usage = r.whole32(), rule = type === 81 ? r.whole32() >>> 16 & 255 : 0xcc, width = type === 81 ? r.signed32() : from[2], height = type === 81 ? r.signed32() : from[3], found = dibAt(gdi.out.allows, r, places, usage)
     if (found === undefined) { gdi.fillBox([x, y, x + width, y + height], rule); return }
     stretched(gdi, found.dib, [from[0], fromBottom(found, from[1], from[3]), from[2], from[3]], [x, y, width, height], rule)
     return
   }
   if (type === 79) {
-    const corners = [r.signed32(), r.signed32(), r.signed32(), r.signed32(), r.signed32(), r.signed32()], from = four(), usage = r.skip(28).whole32(), found = dibAt(r, fourOf(r), usage), [x1 = 0, y1 = 0, x2 = 0, y2 = 0, x3 = 0, y3 = 0] = corners
+    const corners = [r.signed32(), r.signed32(), r.signed32(), r.signed32(), r.signed32(), r.signed32()], from = four(), usage = r.skip(28).whole32(), found = dibAt(gdi.out.allows, r, fourOf(r), usage), [x1 = 0, y1 = 0, x2 = 0, y2 = 0, x3 = 0, y3 = 0] = corners
     const world = gdi.look.world
     gdi.save()
-    gdi.set({ world: then([x2 - x1, y2 - y1, x3 - x1, y3 - y1, x1, y1], world) })
+    gdi.set({ world: chained([x2 - x1, y2 - y1, x3 - x1, y3 - y1, x1, y1], world) })
     stretched(gdi, found?.dib, from, [0, 0, 1, 1], 0xcc)
     gdi.restore(-1)
     return
   }
-  const [x, y, width, height] = four(), code = r.whole32(), left = r.signed32(), top = r.signed32(), usage = r.skip(28).whole32(), found = dibAt(r, fourOf(r), usage), rule = type === 114 || type === 116 ? 0xcc : code >>> 16 & 255
+  const [x, y, width, height] = four(), code = r.whole32(), left = r.signed32(), top = r.signed32(), usage = r.skip(28).whole32(), found = dibAt(gdi.out.allows, r, fourOf(r), usage), rule = type === 114 || type === 116 ? 0xcc : code >>> 16 & 255
   if (type === 78) {
-    const maskLeft = r.signed32(), maskTop = r.signed32(), maskUsage = r.whole32(), mask = dibAt(r, fourOf(r), maskUsage), { dib, keepsOpacity } = withMask(found?.dib, mask?.dib, maskLeft - left, maskTop - top)
+    const maskLeft = r.signed32(), maskTop = r.signed32(), maskUsage = r.whole32(), mask = dibAt(gdi.out.allows, r, fourOf(r), maskUsage), { dib, keepsOpacity } = withMask(found?.dib, mask?.dib, maskLeft - left, maskTop - top)
     if (found === undefined) gdi.fillBox([x, y, x + width, y + height], rule); else stretched(gdi, dib, [left, top, width, height], [x, y, width, height], rule, { keepsOpacity })
     return
   }

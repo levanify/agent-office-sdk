@@ -12,7 +12,7 @@ import type { Invalid } from './targets.ts'
 import { cleanText, runOf } from './text-changes.ts'
 import { put, setting, setOrDrop, twips, withId } from './tree.ts'
 
-const filled = (e: Element): Element | undefined => (e.children.length === 0 ? undefined : e)
+export const filled = (e: Element): Element | undefined => (e.children.length === 0 ? undefined : e)
 export function runsFor(making: Making, words: Words, look: Element | undefined, block: BlockId): readonly Element[] | Invalid {
   const out: Element[] = [], under = look ?? element('w:rPr')
   for (const run of typeof words === 'string' ? [{ text: words } satisfies RunInput] : words) {

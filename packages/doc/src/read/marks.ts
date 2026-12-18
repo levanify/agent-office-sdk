@@ -4,10 +4,10 @@ import { picturesIn, readSpot } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
 import { paragraphsIn, rowsOf } from '../model/flow.ts'
 import { markOf as markOfText } from '../model/ids.ts'
-import { seatOfCell } from '../model/table-grid.ts'
+import { seatOfCell, seatsOf } from '../model/table-grid.ts'
 import { markOfTree } from '../model/steps.ts'
 import { idOf } from '../model/tree.ts'
-import { chartWords, tableRows } from './block-words.ts'
+import { chartWords, textInside } from './block-words.ts'
 import { blockIn } from './places.ts'
 
 function cited(doc: DocReader, e: Element): string {
@@ -19,8 +19,8 @@ function cited(doc: DocReader, e: Element): string {
 function aroundCell(doc: DocReader, e: Element): string {
   const id = idOf(e), path = id === undefined ? [] : doc.storyOf(id)?.pathTo(id) ?? [], table = path.findLast((x) => x.name === 'w:tbl'), cell = path.findLast((x) => x.name === 'w:tc')
   if (table === undefined || cell === undefined || e === table) return ''
-  const seat = seatOfCell(table, cell), rows = tableRows(doc, table)
-  return seat === undefined ? '' : JSON.stringify([rows[seat.row]?.[0], rows[0]?.[seat.column], rowsOf(table).length])
+  const seat = seatOfCell(table, cell), rows = rowsOf(table), words = (row: number, column: number): string => { const line = rows[row], there = line === undefined ? undefined : seatsOf(line, row).find((s) => column >= s.column && column < s.column + s.wide); return there === undefined ? '' : textInside(doc, there.cell) }
+  return seat === undefined ? '' : JSON.stringify([words(seat.row, 0), words(0, seat.column)])
 }
 const charts = (doc: DocReader, e: Element): string => [...paragraphsIn([e])].flatMap((p) => { const id = idOf(p); return id === undefined ? [] : picturesIn(doc, p, id).filter((x) => x.chart).map((x) => chartWords(doc, x)) }).join('\n')
 export function markOf(doc: DocReader, place: Place): string | undefined {

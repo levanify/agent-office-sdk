@@ -1,3 +1,4 @@
+import { turned as matrixOf } from '@office/draw'
 import { element, type Element } from '@office/ooxml'
 import { namespaces } from './parts.ts'
 import { emuPerPoint } from './tree.ts'
@@ -5,7 +6,7 @@ import { emuPerPoint } from './tree.ts'
 export interface PictureLook { readonly relation: string; readonly number: string; readonly name: string; readonly description: string; readonly width: number; readonly height: number; readonly turned: number }
 export const emu = (points: number): number => Math.round(points * emuPerPoint)
 export const spill = (width: number, height: number, turned: number): Readonly<Record<'l' | 't' | 'r' | 'b', number>> => {
-  const across = turned % 180 === 90 ? Math.max(0, (height - width) / 2) : 0, down = turned % 180 === 90 ? Math.max(0, (width - height) / 2) : 0
+  const [cosine, sine] = matrixOf(turned, 0, 0), c = Math.abs(cosine), s = Math.abs(sine), across = Math.max(0, (width * c + height * s - width) / 2), down = Math.max(0, (width * s + height * c - height) / 2)
   return { l: emu(across), t: emu(down), r: emu(across), b: emu(down) }
 }
 export function inlinePicture(look: PictureLook): Element {

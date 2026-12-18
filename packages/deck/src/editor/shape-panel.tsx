@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Colours, IconPress, Press, usePart } from '@office/draw/editor'
 import { restyle, reparagraph } from './command-edits.ts'
 import { command, mayRun, run, type CommandName } from './commands.ts'
+import type { ChosenShape } from './look.ts'
 import { useLength } from './lengths.ts'
 import { Amount, Chosen, Part, Tick, Writing, type Open, type Pick } from './panel-fields.tsx'
 import { cropPicture, setPosition, setShapeStyle, type Placing } from './raw-edits.ts'
@@ -17,7 +18,7 @@ export function Keys({ view, names }: Open & { readonly names: readonly CommandN
 function Place({ view }: Open): ReactNode {
   const { shapes, canEdit } = usePart(view.followers, 'state', () => view.look), [first] = shapes, { sign, points } = useLength()
   if (first === undefined) return null
-  const off = !canEdit || shapes.some((s) => s.still), noSize = off || shapes.some((s) => !s.sizes), noTurn = off || shapes.some((s) => !s.turns), same = (read: (s: typeof first) => number): number | undefined => (shapes.every((s) => Math.abs(read(s) - read(first)) < 0.005) ? read(first) : undefined)
+  const off = !canEdit || shapes.some((s) => s.still), noSize = off || shapes.some((s) => !s.sizes), noTurn = off || shapes.some((s) => !s.turns), same = (read: (s: ChosenShape) => number): number | undefined => (shapes.every((s) => Math.abs(read(s) - read(first)) < 0.005) ? read(first) : undefined)
   const long = (n: number | undefined): number | undefined => (n === undefined ? undefined : n / points), set = (to: Placing, says: string): void => { view.edit([setPosition(view.addresses, to)], says) }, across = same((s) => s.position.width), down = same((s) => s.position.height)
   return <Part title="Place and size">
     <div className="ao-pair"><Amount says="From the left" unit={sign} value={long(same((s) => s.position.x))} off={off} onDone={(n) => { set({ x: n * points }, 'Move') }} /><Amount says="From the top" unit={sign} value={long(same((s) => s.position.y))} off={off} onDone={(n) => { set({ y: n * points }, 'Move') }} /></div>

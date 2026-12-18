@@ -8,12 +8,12 @@ export interface Stroke { readonly colour: string; readonly width: number; reado
 export interface Glyph { readonly id: number; readonly x: number; readonly y: number; readonly advance: number; readonly from: number }
 export interface FontKey { readonly family: string; readonly bold: boolean; readonly italic: boolean }
 
+export interface Tile { readonly frame: Frame; readonly flip?: 'x' | 'y' | 'xy' }
 export type Recolouring =
   | { readonly kind: 'two_tones'; readonly dark: string; readonly light: string }
   | { readonly kind: 'grey' }
   | { readonly kind: 'black_and_white'; readonly from: number }
   | { readonly kind: 'light'; readonly bright: number; readonly contrast: number }
-  | { readonly kind: 'gain'; readonly times: number; readonly plus: number }
   | { readonly kind: 'replaced'; readonly colour: string; readonly to: string; readonly opacity: number }
   | { readonly kind: 'one_colour'; readonly colour: string }
   | { readonly kind: 'tinted'; readonly hue: number; readonly share: number }
@@ -22,7 +22,7 @@ export type Recolouring =
 export type Instruction =
   | { readonly kind: 'path'; readonly path: string; readonly fill?: Paint; readonly stroke?: Stroke; readonly evenOdd?: boolean; readonly of?: string }
   | { readonly kind: 'glyphs'; readonly font: FontKey; readonly size: number; readonly colour: string; readonly opacity?: number; readonly text: string; readonly glyphs: readonly Glyph[]; readonly of?: string }
-  | { readonly kind: 'picture'; readonly media: string; readonly frame: Frame; readonly crop?: { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }; readonly opacity?: number; readonly recolour?: readonly Recolouring[]; readonly of?: string }
+  | { readonly kind: 'picture'; readonly media: string; readonly frame: Frame; readonly crop?: { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }; readonly opacity?: number; readonly recolour?: readonly Recolouring[]; readonly tile?: Tile; readonly of?: string }
   | { readonly kind: 'clip'; readonly path: string; readonly evenOdd?: boolean; readonly inside: readonly Instruction[] }
   | { readonly kind: 'group'; readonly matrix: Matrix; readonly opacity?: number; readonly inside: readonly Instruction[]; readonly of?: string }
   | { readonly kind: 'link'; readonly frame: Frame; readonly to: string }

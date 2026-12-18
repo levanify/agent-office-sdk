@@ -1,6 +1,7 @@
 import { refuse, type Refusal } from '@office/core'
 import { formatNumber } from '../locale/number-format.ts'
 import { linesOf } from './chart.ts'
+import { arrowValues, growthFrom } from './growth-arrow.ts'
 import type { ChartSpec, Data, Finance, Straight, Value } from './chart-spec.ts'
 
 const at = (data: Data | undefined, i: number): number | undefined => { const v = data?.values[i]; return typeof v === 'number' ? v : undefined }
@@ -11,11 +12,12 @@ export function bridgeValues(steps: Data, totals: ReadonlySet<number>): BridgeVa
   const count = steps.values.length, blank = (): Value[] => Array.from({ length: count }, (): Value => null)
   const parts = { base: blank(), up: blank(), down: blank(), total: blank(), upBelow: blank(), downBelow: blank(), joinA: blank(), joinB: blank(), joinC: blank(), top: blank() }
   const misses: { readonly row: number; readonly says: number; readonly adds: number }[] = [], format = steps.format ?? '#,##0'
-  let level = 0
+  let level: number | undefined = 0
   const texts = steps.values.map((_, i): string | null => {
-    const step = at(steps, i), isTotal = totals.has(i), from = isTotal ? 0 : level, to = isTotal ? step ?? level : level + (step ?? 0)
-    if (isTotal && i > 0 && step !== undefined && Math.abs(step - level) > 1e-6 * Math.max(1, Math.abs(step), Math.abs(level))) misses.push({ row: i, says: step, adds: level })
+    const step = at(steps, i), isTotal = totals.has(i), from = isTotal ? 0 : level, to: number | undefined = typeof steps.values[i] === 'string' ? undefined : isTotal && step !== undefined ? step : level === undefined ? undefined : level + (step ?? 0)
+    if (isTotal && i > 0 && step !== undefined && level !== undefined && Math.abs(step - level) > 1e-6 * Math.max(1, Math.abs(step), Math.abs(level))) misses.push({ row: i, says: step, adds: level })
     level = to
+    if (to === undefined || from === undefined) return null
     parts.top[i] = Math.max(from, to)
     const join = i % 3 === 0 ? parts.joinA : i % 3 === 1 ? parts.joinB : parts.joinC
     if (i + 1 < count) { join[i] = to; join[i + 1] = to }
@@ -31,7 +33,7 @@ export function bridgeValues(steps: Data, totals: ReadonlySet<number>): BridgeVa
   return { parts, texts, misses }
 }
 
-export interface FieldValues { readonly base: readonly Value[]; readonly lower: readonly Value[]; readonly upper: readonly Value[]; readonly tail: readonly Value[]; readonly texts: readonly (string | null)[] }
+export interface FieldValues { readonly base: readonly Value[]; readonly lower: readonly Value[]; readonly upper: readonly Value[]; readonly tail: readonly Value[]; readonly lowTexts: readonly (string | null)[]; readonly texts: readonly (string | null)[] }
 export function fieldValues(low: Data, high: Data, middle: Data | undefined): FieldValues | Refusal<'invalid'> {
   const rows = low.values.map((_, i) => ({ low: at(low, i), high: at(high, i), middle: at(middle, i) })), most = Math.max(0, ...rows.map((r) => r.high ?? 0)), format = high.format ?? low.format ?? '#,##0'
   for (const r of rows) {
@@ -40,7 +42,7 @@ export function fieldValues(low: Data, high: Data, middle: Data | undefined): Fi
     if (r.low > r.high || (r.middle !== undefined && (r.middle < r.low || r.middle > r.high))) return refuse('invalid', 'In each row, the low value comes first, then the middle one, then the high one')
   }
   const of = (read: (r: { readonly low: number; readonly high: number; readonly middle: number | undefined }) => Value): readonly Value[] => rows.map((r) => (r.low === undefined || r.high === undefined ? null : read({ low: r.low, high: r.high, middle: r.middle })))
-  return { base: of((r) => r.low), lower: of((r) => (r.middle ?? r.high) - r.low), upper: of((r) => (r.middle === undefined ? null : r.high - r.middle)), tail: of(() => most * 0.15), texts: rows.map((r) => (r.low === undefined || r.high === undefined ? null : formatNumber(r.high, format).text)) }
+  return { base: of((r) => r.low), lower: of((r) => (r.middle ?? r.high) - r.low), upper: of((r) => (r.middle === undefined ? null : r.high - r.middle)), tail: of(() => most * 0.15), lowTexts: rows.map((r) => (r.low === undefined || r.high === undefined ? null : formatNumber(r.low, low.format ?? format).text)), texts: rows.map((r) => (r.low === undefined || r.high === undefined ? null : formatNumber(r.high, format).text)) }
 }
 export function totalValues(lines: readonly Data[], count: number): readonly Value[] {
   return Array.from({ length: count }, (_, i) => { const all = lines.map((d) => at(d, i)).filter((v) => v !== undefined); return all.length === 0 ? null : Number(all.reduce((sum, v) => sum + v, 0).toPrecision(15)) })
@@ -74,6 +76,9 @@ export function financeHolds(spec: ChartSpec, finance: Finance): boolean {
     case 'stacked_totals': {
       return agrees(finance.total, totalValues(stackedLines(spec), keys.length))
     }
-    case 'growth': return line(finance.series) !== undefined && keys.includes(finance.fromRow) && keys.includes(finance.toRow) && finance.fromRow !== finance.toRow
+    case 'growth': {
+      const derived = new Set([finance.arrow, ...spec.straights.map((s) => s.series)]), given = lines.filter((l) => !derived.has(l.number)).map((l) => l.values)
+      return line(finance.series) !== undefined && keys.includes(finance.fromRow) && keys.includes(finance.toRow) && finance.fromRow !== finance.toRow && agrees(finance.arrow, arrowValues(growthFrom(spec, finance), given, keys.length).values)
+    }
   }
 }

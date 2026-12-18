@@ -4,7 +4,6 @@ import { bookmarkOn, wholeOfParagraph } from './bookmarks.ts'
 import type { DocReader } from './doc.ts'
 import { fieldRuns } from './field-results.ts'
 import { fieldsIn, type ContentsChoice, type LongField } from './fields.ts'
-import { paragraphsIn } from './flow.ts'
 import type { BlockId } from './ids.ts'
 import type { Making } from './making.ts'
 import { roomAt } from './measures.ts'
@@ -38,7 +37,7 @@ export function contentsParagraphs(making: Making, { code, choice, near, first }
 }
 export interface ContentsThere { readonly field: LongField; readonly paragraphs: readonly Element[] }
 export function contentsIn(doc: DocReader): readonly ContentsThere[] {
-  return fieldsIn(paragraphsIn(doc.body.blocks)).filter((f) => f.ended && f.name === 'TOC' && !/\\c\s/i.test(f.code)).map((field) => ({ field, paragraphs: field.paragraphs.flatMap((id) => doc.find(id) ?? []) }))
+  return fieldsIn(doc.paragraphs).filter((f) => f.ended && f.name === 'TOC' && !/\\c\s/i.test(f.code)).map((field) => ({ field, paragraphs: field.paragraphs.flatMap((id) => doc.find(id) ?? []) }))
 }
 export function contentsAt(doc: DocReader, address: string | undefined): ContentsThere | Invalid {
   const all = contentsIn(doc), [only] = all, counted = /^contents\s+(\d+)$/i.exec(address ?? '')

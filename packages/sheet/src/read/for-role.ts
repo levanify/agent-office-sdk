@@ -37,7 +37,7 @@ export function guardedParts(book: WorkbookReader): readonly Guarded[] {
 }
 
 const onlyForEditors: ReadonlySet<string> = new Set(['setNote']), aboutComments: ReadonlySet<string> = new Set(['addComment', 'replyToComment', 'editComment', 'resolveComment', 'deleteComment', 'putMarginBack'])
-const seenByAll: ReadonlySet<string> = new Set(['setCells', 'clearCells', 'copyCells', 'fillCells', 'setStyle', 'setSize', 'setHidden', 'setGroup', 'setReferences', 'mergeCells', 'insertRows', 'deleteRows', 'insertColumns', 'deleteColumns', 'insertCells', 'deleteCells', 'moveCells', 'setFilter', 'sort', 'addSheet', 'renameSheet', 'moveSheet', 'setSheetView', 'setCalculation', 'recalculate', 'goalSeek', 'rename'])
+const seenByAll: ReadonlySet<string> = new Set(['setCells', 'replaceText', 'setHyperlink', 'setConditionalFormats', 'setInputRule', 'setSensitivityTable', 'clearCells', 'copyCells', 'fillCells', 'setStyle', 'setSize', 'setHidden', 'setGroup', 'setReferences', 'mergeCells', 'insertRows', 'deleteRows', 'insertColumns', 'deleteColumns', 'insertCells', 'deleteCells', 'moveCells', 'setFilter', 'sort', 'addSheet', 'renameSheet', 'moveSheet', 'setSheetView', 'setCalculation', 'recalculate', 'goalSeek', 'rename'])
 const namesOtherBook = /\[[^\]"]+\][^\]"]*!/
 export function changeFor(recorded: Recorded, role: Role): Recorded | 'open it again' {
   if (changes(role)) return recorded

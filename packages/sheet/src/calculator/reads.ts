@@ -1,12 +1,12 @@
 import type { Scalar } from '../model/cell.ts'
 import { mostColumns } from '../model/ids.ts'
+import { hashed } from '../values/hashing.ts'
 import { Range, Several, type Value } from '../values/value.ts'
 import { boxOfReference } from './formula-reference.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 import type { Desktop } from './desktop.ts'
 import type { Evaluation } from './evaluation.ts'
-import { hashed } from './random.ts'
 
 const token = (value: Scalar): string => value === null ? '_' : typeof value === 'object' ? `e${value.error}` : typeof value === 'string' ? `s${value.length}:${value}` : typeof value === 'number' ? `n${value}` : `b${value}`
 export const rangesIn = (values: readonly Value[]): readonly Range[] => values.flatMap((v) => v instanceof Range ? [v] : v instanceof Several ? v.ranges : [])

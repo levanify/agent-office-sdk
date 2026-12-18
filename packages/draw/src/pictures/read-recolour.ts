@@ -18,7 +18,7 @@ export function pictureLook(blip: Element | undefined, inkOf: InkOf): PictureLoo
       }
       case 'a:grayscl': recolour.push({ kind: 'grey' }); break
       case 'a:biLevel': recolour.push({ kind: 'black_and_white', from: share(e, 'thresh', 50_000) }); break
-      case 'a:lum': recolour.push({ kind: 'light', bright: share(e, 'bright', 0), contrast: share(e, 'contrast', 0) }); break
+      case 'a:lum': { const bright = share(e, 'bright', 0), contrast = share(e, 'contrast', 0); if (bright !== 0 || contrast !== 0) recolour.push({ kind: 'light', bright, contrast }); break }
       case 'a:clrChange': {
         const from = child(e, 'a:clrFrom'), to = child(e, 'a:clrTo'), was = from === undefined ? undefined : inkOf(from), now = to === undefined ? undefined : inkOf(to)
         if (was !== undefined && now !== undefined) recolour.push({ kind: 'replaced', colour: was.colour, to: now.colour, opacity: e.attributes['useA'] === '0' ? 1 : now.opacity })
@@ -34,4 +34,17 @@ export function pictureLook(blip: Element | undefined, inkOf: InkOf): PictureLoo
     }
   }
   return { recolour, opacity: Math.min(1, Math.max(0, opacity)), notes }
+}
+export interface Cut { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
+export interface OldPictureLook { readonly recolour: readonly Recolouring[]; readonly crop: Cut | undefined }
+export function oldPictureLook({ attributes }: Element): OldPictureLook {
+  const part = (name: string, otherwise = 0): number => { const value = attributes[name] ?? '', n = Number.parseFloat(value); return !Number.isFinite(n) ? otherwise : value.endsWith('f') ? n / 65_536 : value.endsWith('%') ? n / 100 : n }, on = (name: string): boolean => /^(t|true|1)$/.test(attributes[name] ?? '')
+  const crop = { left: part('cropleft'), top: part('croptop'), right: part('cropright'), bottom: part('cropbottom') }, times = part('gain', 1), bright = part('blacklevel') * 2, clear = /#[0-9a-f]{6}/i.exec(attributes['chromakey'] ?? '')?.[0]
+  return {
+    crop: Object.values(crop).some((n) => n !== 0) ? crop : undefined,
+    recolour: [
+      ...(clear === undefined ? [] : [{ kind: 'replaced', colour: clear, to: clear, opacity: 0 } as const]), ...(on('grayscale') ? [{ kind: 'grey' } as const] : []), ...(on('bilevel') ? [{ kind: 'black_and_white', from: 0.5 } as const] : []),
+      ...(times === 1 && bright === 0 ? [] : [{ kind: 'light', bright, contrast: times >= 1 ? 1 - 1 / times : Math.max(0, times) - 1 } as const]),
+    ],
+  }
 }

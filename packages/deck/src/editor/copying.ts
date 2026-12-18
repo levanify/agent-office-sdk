@@ -12,7 +12,7 @@ const refused = 'Your browser does not let this page use the clipboard', mark = 
 const escaped = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 function wordsOf(spot: ShapeSpot, all: readonly ShapeSpot[]): string {
   const { drawn } = spot
-  if (drawn?.cells !== undefined) { const rows = new Map<number, string[]>(); for (const c of drawn.cells) { const row = rows.get(c.row) ?? []; row.push(...Array.from({ length: c.column - row.length }, () => ''), c.text === undefined ? '' : bodyText(c.text.body).replace(/[\n\v\t]/g, ' ')); rows.set(c.row, row) } return [...rows.values()].map((r) => r.join('\t')).join('\n') }
+  if (drawn?.cells !== undefined) { const rows = new Map<number, string[]>(); for (const c of drawn.cells) { const row = rows.get(c.row) ?? []; row.push(...Array.from({ length: c.column - row.length }, () => ''), bodyText(c.text.body).replace(/[\n\v\t]/g, ' ')); rows.set(c.row, row) } return [...rows.values()].map((r) => r.join('\t')).join('\n') }
   if (spot.kind === 'group') return all.filter((s) => s.groups.at(-1) === spot.id).map((s) => wordsOf(s, all)).filter((t) => t !== '').join('\n')
   return drawn?.text === undefined ? '' : bodyText(drawn.text.body).replace(/\v/g, '\n')
 }

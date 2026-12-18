@@ -1,5 +1,5 @@
 import type { Matrix } from '../model/drawing.ts'
-import { Bytes, wideText } from '../pictures/bytes.ts'
+import { Bytes, hexOf, wideText } from '../pictures/bytes.ts'
 import { pixelSize } from '../pictures/natural-size.ts'
 import { blankPixels, fits } from '../pictures/pixels.ts'
 import { undoOpacity, type Dib } from '../pictures/read-dib.ts'
@@ -24,7 +24,7 @@ export type PlusObject = PlusBrush | PlusPen | PlusPath | PlusRegion | PlusImage
 
 const mostPoints = 1_000_000, same: Matrix = [1, 0, 0, 1, 0, 0] as const
 const flag = (flags: number, bit: number): boolean => (flags & bit) !== 0
-export function inkOf(argb: number): PlusInk { return { colour: `#${(argb & 0xffffff).toString(16).padStart(6, '0').toUpperCase()}`, opacity: (argb >>> 24) / 255 } }
+export function inkOf(argb: number): PlusInk { return { colour: hexOf(argb >> 16 & 255, argb >> 8 & 255, argb & 255), opacity: (argb >>> 24) / 255 } }
 export const matrixIn = (r: Bytes): Matrix => [r.real(), r.real(), r.real(), r.real(), r.real(), r.real()]
 const realBox = (r: Bytes): readonly [number, number, number, number] => [r.real(), r.real(), r.real(), r.real()]
 function shortStep(r: Bytes): number {
@@ -52,7 +52,11 @@ function blended(first: PlusInk, last: PlusInk, r: Bytes, flags: number): readon
   if (count === 0) return [{ at: 0, ...first }, { at: 1, ...last }]
   if (flag(flags, 4)) return at.map((n) => ({ at: n, ...inkOf(r.whole32()) }))
   const part = (colour: string, i: number): number => Number.parseInt(colour.slice(i, i + 2), 16)
-  return at.map((n) => { const share = r.real(), mix = (a: number, b: number): number => a + (b - a) * share; return { at: n, opacity: mix(first.opacity, last.opacity), colour: `#${[1, 3, 5].map((i) => Math.min(255, Math.max(0, Math.round(mix(part(first.colour, i), part(last.colour, i))))).toString(16).padStart(2, '0')).join('').toUpperCase()}` } })
+  return at.map((n) => { const share = r.real(), mix = (a: number, b: number): number => a + (b - a) * share, level = (i: number): number => mix(part(first.colour, i), part(last.colour, i)); return { at: n, opacity: mix(first.opacity, last.opacity), colour: hexOf(level(1), level(3), level(5)) } })
+}
+function averageInk(colours: readonly number[]): PlusInk {
+  const part = (by: number): number => colours.reduce((sum, c) => sum + (c >>> by & 255), 0) / Math.max(1, colours.length)
+  return { colour: hexOf(part(16), part(8), part(0)), opacity: part(24) / 255 }
 }
 function readBrush(r: Bytes): PlusBrush {
   const type = r.skip(4).whole32()
@@ -65,7 +69,7 @@ function readBrush(r: Bytes): PlusBrush {
   if (type === 3) {
     const flags = r.whole32(), middle = inkOf(r.skip(4).whole32()), centre = [r.real(), r.real()] as const, count = Math.min(r.whole32(), 10_000), around = Array.from({ length: count }, () => r.whole32()), size = r.whole32(), next = r.at, edge = flag(flags, 1) ? readPath(new Bytes(r.part(next, size))).points : plusPoints(r, size, 0)
     if (flag(flags, 1)) r.to(next + size)
-    const matrix = flag(flags, 2) ? matrixIn(r) : same, outer = inkOf(around.length === 0 ? 0 : (([24, 16, 8, 0].reduce((sum, by) => sum + Math.round(around.reduce((all, c) => all + (c >>> by & 255), 0) / around.length) * 2 ** 0 * (1 << by >>> 0), 0)) >>> 0)), stops = blended(outer, middle, r, flags)
+    const matrix = flag(flags, 2) ? matrixIn(r) : same, outer = averageInk(around), stops = blended(outer, middle, r, flags)
     return { kind: 'brush', look: 'round', centre, edge, matrix, stops: stops.map((s) => ({ ...s, at: 1 - s.at })).reverse() }
   }
   return { kind: 'brush', look: 'solid', ...inkOf(r.whole32()) }
@@ -89,7 +93,7 @@ function readRegionPart(r: Bytes, depth: number): PlusRegionPart {
   const type = r.whole32()
   if (type === 0x10000000) return { how: 'box', box: realBox(r) }
   if (type === 0x10000001) { const size = r.whole32(), next = r.at + size, path = readPath(new Bytes(r.part(r.at, size))); r.to(next); return { how: 'path', path } }
-  if (type === 0x10000002 || depth > 200 || r.left === 0) return { how: 'nothing' }
+  if (type === 0x10000002 || depth > 200) return { how: 'nothing' }
   if (type < 1 || type > 5) return { how: 'all' }
   const first = readRegionPart(r, depth + 1)
   return { how: 'joined', by: type, first, second: readRegionPart(r, depth + 1) }
@@ -102,8 +106,8 @@ export function readImage(r: Bytes): PlusImage {
   if (packed) { const bytes = r.take(r.left), size = pixelSize(bytes); return size === undefined ? broken : { kind: 'image', look: 'picture', ...size, dib: { kind: 'file', bytes, ...size } } }
   const bits = format >> 8 & 255, indexed = flag(format, 0x10000), wide = Math.abs(stride)
   if (!fits(width, height) || wide < width * bits / 8 - 1 || ![1, 4, 8, 16, 24, 32, 48, 64].includes(bits)) return broken
-  const colours = indexed ? Array.from({ length: Math.min(r.skip(4).whole32(), 256) }, () => r.whole32()) : [], data = r.take(Math.min(r.left, wide * height)), pixels = blankPixels(width, height), out = pixels.data, clear = flag(format, 0x40000)
-  if (data.length < Math.min(wide * height, wide) / 2) return broken
+  const colours = indexed ? Array.from({ length: Math.min(r.skip(4).whole32(), 256) }, () => r.whole32()) : [], data = r.take(Math.min(r.left, wide * height)), pixels = data.length * 2 < wide * height ? blankPixels(1, 1) : blankPixels(width, height), out = pixels.data, clear = flag(format, 0x40000)
+  if (pixels.width !== width) return broken
   for (let y = 0; y < height; y++) for (let x = 0, to = y * width * 4; x < width; x++, to += 4) {
     const at = y * wide + (x * bits >> 3), low = (data[at] ?? 0) | (data[at + 1] ?? 0) << 8
     let argb = 0

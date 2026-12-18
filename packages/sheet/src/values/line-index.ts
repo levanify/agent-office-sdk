@@ -1,21 +1,23 @@
 import type { Scalar } from '../model/cell.ts'
-import { howNear, wordKey } from './comparing.ts'
+import { howNear } from './comparing.ts'
 import type { Judge } from './criteria.ts'
 import { NumberOrder, type Span } from './number-order.ts'
 import { RowLists } from './row-lists.ts'
 import { numberIn } from './typed-number.ts'
+import { WordTable } from './word-table.ts'
 
 interface Sorted { readonly order: NumberOrder; readonly lists: RowLists }
 export interface Chosen { readonly spans: readonly Span[]; readonly codes: ReadonlySet<number>; readonly others: boolean; readonly empties: boolean; readonly even: boolean; readonly count: number }
 const empty = 0, aNumber = -1, spareRows = 256, fewest = 8, afterAll = 2_147_483_647
+const roomFor = (last: number): number => Math.ceil(last * 1.25) + spareRows
 
-export class ColumnIndex {
+export class LineIndex {
   readonly #date1904: boolean
   readonly #values: Scalar[] = [null]
-  readonly #alike: number[] = [0]
-  readonly #words = new Map<string, number>()
+  readonly #words = new WordTable()
   readonly #odd: number[] = []
-  #readings: Map<number, readonly number[]> | undefined
+  #readings: NumberOrder | undefined
+  #read = new Float64Array(0)
   #sorted: Sorted | undefined
   #filled = 0
   #codes: Int32Array
@@ -60,7 +62,7 @@ export class ColumnIndex {
     return this.#sorted = { order: new NumberOrder(this.#numbers, numbers.slice(0, n)), lists: new RowLists(this.#codes, others.slice(0, o), this.#values.length) }
   }
   #widen(row: number): void {
-    const room = Math.ceil(row * 1.25) + spareRows, codes = new Int32Array(room), numbers = new Float64Array(room)
+    const room = roomFor(row), codes = new Int32Array(room), numbers = new Float64Array(room)
     codes.set(this.#codes)
     numbers.set(this.#numbers)
     this.#codes = codes
@@ -74,26 +76,31 @@ export class ColumnIndex {
       if (known !== undefined) return known
       this.#odd.push(made)
     } else {
-      const key = wordKey(value), first = this.#words.get(key) ?? empty
-      for (let code = first; code !== empty; code = this.#alike[code] ?? empty) if (this.#values[code] === value) return code
-      this.#words.set(key, made)
-      this.#alike[made] = first
-      this.#read(value, made)
+      const known = this.#words.maybeAlike(value).find((code) => this.#values[code] === value)
+      if (known !== undefined) return known
+      this.#words.add(value, made)
+      this.#addReading(value, made)
     }
     this.#values.push(value)
-    this.#alike[made] ??= empty
     return made
   }
-  #read(text: string, code: number): void {
-    const n = this.#readings === undefined ? undefined : numberIn(text, { date1904: this.#date1904 }), known = n === undefined ? undefined : this.#readings?.get(n)
-    if (n !== undefined) this.#readings?.set(n, [...known ?? [], code])
+  #addReading(text: string, code: number): void {
+    const n = this.#readings === undefined ? undefined : numberIn(text, { date1904: this.#date1904 })
+    if (n === undefined) return
+    if (code >= this.#read.length) { const wider = new Float64Array(roomFor(code)); wider.set(this.#read); this.#read = wider; this.#readings?.widen(wider) }
+    this.#read[code] = n
+    this.#readings?.insert(code, n)
   }
-  #reading(n: number): readonly number[] {
-    if (this.#readings === undefined) {
-      this.#readings = new Map()
-      for (const [code, value] of this.#values.entries()) if (typeof value === 'string') this.#read(value, code)
+  #inReadingOrder(): NumberOrder {
+    if (this.#readings !== undefined) return this.#readings
+    const read = new Float64Array(roomFor(this.#values.length)), codes = new Int32Array(this.#values.length)
+    let count = 0
+    for (const [code, value] of this.#values.entries()) {
+      const n = typeof value === 'string' ? numberIn(value, { date1904: this.#date1904 }) : undefined
+      if (n !== undefined) { read[code] = n; codes[count++] = code }
     }
-    return this.#readings.get(n) ?? []
+    this.#read = read
+    return this.#readings = new NumberOrder(read, codes.slice(0, count))
   }
 
   choose({ fits, numbers, texts, turned }: Judge): Chosen {
@@ -108,8 +115,8 @@ export class ColumnIndex {
     }
     const ask = (code: number): void => { if (wanted(this.#values[code] ?? null)) codes.add(code) }
     if (texts === 'each') { for (const [code, value] of this.#values.entries()) if (typeof value === 'string') ask(code) }
-    else if (texts !== 'none' && 'reading' in texts) for (const code of this.#reading(texts.reading)) ask(code)
-    else if (texts !== 'none') for (let code = this.#words.get(wordKey(texts.words)) ?? empty; code !== empty; code = this.#alike[code] ?? empty) ask(code)
+    else if (texts !== 'none' && 'reading' in texts) { const readings = this.#inReadingOrder(); for (let place = readings.below(texts.reading), end = readings.upTo(texts.reading); place < end; place++) ask(readings.rows.at(place)) }
+    else if (texts !== 'none') for (const code of this.#words.maybeAlike(texts.words)) ask(code)
     for (const code of this.#odd) ask(code)
     let listed = 0
     for (const code of codes) listed += lists.to(code) - lists.from(code)

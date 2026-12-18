@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { Amount } from '@office/core'
 import { openSnapshot, saveSnapshot } from '../file/snapshot.ts'
 import { settleWorkbook, putResults } from './settle.ts'
 import { startCalculating } from './calculate.ts'
@@ -27,7 +28,7 @@ describe('sensitivity tables', () => {
     expect(made.values('D2', 'G1')).toEqual([102, 1208])
   })
   it('S15 depends on a loop', () => {
-    const made = worked({ A1: 100, A2: '=A1+A3*0.5', A3: '=A2*0.2', C1: '=A2', B2: 90, B3: 180, B1: 0, C2: table('=TABLE(,A1)', 'C2:C3', 0) }, { calculation: { loops: true, loopCount: 200, loopChange: 1e-9 } })
+    const made = worked({ A1: 100, A2: '=A1+A3*0.5', A3: '=A2*0.2', C1: '=A2', B2: 90, B3: 180, B1: 0, C2: table('=TABLE(,A1)', 'C2:C3', 0) }, { calculation: { loops: true, loopCount: Amount.parse(200), loopChange: Amount.parse(1e-9) } })
     made.type({ B2: 45 })
     expect(Number(made.value('C2'))).toBeCloseTo(50, 6)
     expect(Number(made.value('C3'))).toBeCloseTo(200, 6)

@@ -34,7 +34,7 @@ interface Kept { readonly choice: Choice; readonly x: number; readonly y: number
 interface Measured { readonly sheet: SheetReader; readonly version: number; readonly ground: Ground; readonly metrics: SheetMetrics; readonly marks: SheetMarks }
 export interface Look { readonly sheet: SheetId; readonly sheetName: string; readonly parts: SheetParts; readonly version: number; readonly choice: Choice; readonly address: string; readonly cell: Cell | undefined; readonly style: CellStyle; readonly canEdit: boolean }
 interface Suggested { readonly start: number; readonly end: number; readonly list: readonly Suggestion[]; readonly index: number }
-interface Pictures { readonly begin: (lifetime: Lifetime, book: () => WorkbookReader, changed: () => void) => void }
+interface Pictures { readonly begin: (lifetime: Lifetime, book: () => WorkbookReader, fonts: FontBook, changed: () => void) => void }
 type Draw = (view: SheetView, canvas: HTMLCanvasElement, panes: Panes) => void
 
 export class SheetView {
@@ -141,7 +141,7 @@ export class SheetView {
     const lifetime = this.#lifetime = new Lifetime()
     this.#ask = oncePerFrame(lifetime, this.#paint)
     lifetime.follow(this.host.subscribe, this.#hostChanged)
-    this.#pictures.begin(lifetime, () => this.book, this.ask)
+    this.#pictures.begin(lifetime, () => this.book, this.fonts, this.ask)
     if (this.#scroller !== undefined) {
       lifetime.until(watchSize(this.#scroller, this.#ask))
       lifetime.listen<HTMLElementEventMap, 'wheel'>(this.#scroller, 'wheel', (event) => { if (event.ctrlKey || event.metaKey) { event.preventDefault(); this.setZoom(this.zoom * Math.exp(-event.deltaY / 300)) } }, { passive: false })

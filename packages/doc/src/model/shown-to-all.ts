@@ -22,8 +22,7 @@ export function shownToAll(doc: DocReader, steps: readonly Step[]): boolean {
   const beside = (id: BlockId): boolean => {
     const story = doc.storyOf(id)
     if (story === undefined) return made.has(id)
-    const tops = story.blocks, at = id === story.id ? 0 : tops.findIndex((b) => idOf(b) === (idOf(story.pathTo(id)[0] ?? b) ?? ''))
-    return tops.slice(Math.max(0, at - 1), at + 2).every((b) => { const key = idOf(b) ?? ''; if (seen.has(key)) return true; seen.add(key); return open(story.path, b) })
+    return (id === story.id ? story.blocks.slice(0, 2) : story.around(id)).every((b) => { const key = idOf(b) ?? ''; if (seen.has(key)) return true; seen.add(key); return open(story.path, b) })
   }
   const pathOf = (id: BlockId): string => doc.storyOf(id)?.path ?? doc.main
   const make = (path: string, blocks: readonly Element[]): boolean => { for (const b of blocks) for (const id of idsIn(b)) made.add(id); return blocks.every((b) => open(path, b)) }

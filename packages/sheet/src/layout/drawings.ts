@@ -1,7 +1,8 @@
-import { drawChart, drawText, layoutText, openChart, plainParagraph, rectangle, type Frame, type Instruction } from '@office/draw'
+import { canDraw, drawChart, drawText, layoutText, openChart, plainParagraph, rectangle, type ChartTheme, type Frame, type Instruction } from '@office/draw'
 import { freshChart, heldChart, oldCells } from '../calculator/chart-cells.ts'
 import { themeColourNames } from '../file/theme.ts'
 import type { Drawing } from '../model/sheet-parts.ts'
+import { drawnPicture } from './picture-looks.ts'
 import type { SheetMetrics } from './sheet-metrics.ts'
 
 const unitsPerPoint = 12_700
@@ -14,6 +15,7 @@ export function frameOfDrawing({ anchor }: Drawing, { sheet, rows, columns }: Sh
   if (from === undefined || (anchor.to !== undefined && to === undefined)) return undefined
   return { ...from, width: to === undefined ? (anchor.width ?? 0) / unitsPerPoint : to.x - from.x, height: to === undefined ? (anchor.height ?? 0) / unitsPerPoint : to.y - from.y }
 }
+const themeOf = ({ theme }: SheetMetrics['book']): ChartTheme => ({ colours: new Map(themeColourNames.flatMap((name, i): readonly (readonly [string, string])[] => { const colour = theme.colours[i]; return colour === undefined ? [] : [[name, colour]] })), heading: theme.major, body: theme.minor })
 export interface DrawnDrawings { readonly instructions: readonly Instruction[]; readonly notExact: readonly string[] }
 export interface ChartPicture { readonly instructions: readonly Instruction[]; readonly notExact: readonly string[] }
 export function chartPicture(drawing: Drawing, { width, height }: Frame, { book, looks }: SheetMetrics): ChartPicture | string {
@@ -21,7 +23,7 @@ export function chartPicture(drawing: Drawing, { width, height }: Frame, { book,
   if (held === undefined) return 'it is of a newer kind'
   const { files, broken } = freshChart(book, held), opened = openChart(files), name = drawing.name === '' ? 'A chart' : drawing.name
   if (opened.kind === 'kept') return opened.why.slice(0, 1).toLowerCase() + opened.why.slice(1)
-  const { instructions, notExact } = drawChart(opened.chart, { x: 0, y: 0, width, height }, looks.fonts, { colours: new Map(themeColourNames.flatMap((name, i): readonly (readonly [string, string])[] => { const colour = book.theme.colours[i]; return colour === undefined ? [] : [[name, colour]] })), heading: book.theme.major, body: book.theme.minor }), old = oldCells(book, files)
+  const { instructions, notExact } = drawChart(opened.chart, { x: 0, y: 0, width, height }, looks.fonts, themeOf(book)), old = oldCells(book, files)
   return { instructions, notExact: [...notExact.map((n) => `${name}: ${n}`), ...(broken === undefined ? [] : [`${name} has cells that it cannot show. ${broken}`]), ...(old === 0 ? [] : [`${name} shows ${old} numbers that are missing or may be out of date`])] }
 }
 export function drawDrawings(metrics: SheetMetrics, seen: Frame): DrawnDrawings {
@@ -29,7 +31,12 @@ export function drawDrawings(metrics: SheetMetrics, seen: Frame): DrawnDrawings 
   for (const drawing of metrics.sheet.parts.drawings) {
     const frame = frameOfDrawing(drawing, metrics)
     if (frame === undefined || frame.width <= 0 || frame.height <= 0 || frame.x > seen.x + seen.width || frame.x + frame.width < seen.x || frame.y > seen.y + seen.height || frame.y + frame.height < seen.y) continue
-    if (drawing.kind === 'picture' && drawing.part !== undefined) { instructions.push({ kind: 'picture', media: drawing.part, frame, of: drawing.id }); continue }
+    if (drawing.kind === 'picture' && drawing.part !== undefined && canDraw(metrics.book.keptPart(drawing.part))) {
+      const look = metrics.pictureLooks.of(drawing, () => themeOf(metrics.book))
+      instructions.push(drawnPicture(drawing.part, frame, look, drawing.id))
+      notExact.push(...look.notes)
+      continue
+    }
     const drawn = drawing.kind === 'chart' ? metrics.charts.of(drawing, frame) : undefined
     if (drawn !== undefined && typeof drawn !== 'string') {
       instructions.push({ kind: 'group', matrix: [1, 0, 0, 1, frame.x, frame.y], inside: drawn.instructions, of: drawing.id })
@@ -37,7 +44,7 @@ export function drawDrawings(metrics: SheetMetrics, seen: Frame): DrawnDrawings 
       continue
     }
     const name = drawing.name === '' ? 'A drawing' : drawing.name
-    notExact.push(drawn === undefined ? `${name} is a drawing that is shown as an empty frame` : `${name} is a chart that is shown as an empty frame, because ${drawn}`)
+    notExact.push(drawn === undefined ? `${name} is a ${drawing.kind === 'picture' ? 'picture of an unknown kind' : 'drawing'} that is shown as an empty frame` : `${name} is a chart that is shown as an empty frame, because ${drawn}`)
     instructions.push({ kind: 'path', path: rectangle(frame.x, frame.y, frame.width, frame.height), fill: { kind: 'solid', colour: '#F5F5F5' }, stroke: { colour: '#BFBFBF', width: 0.75 }, of: drawing.id })
     instructions.push({ kind: 'clip', path: rectangle(frame.x, frame.y, frame.width, frame.height), inside: drawText(layoutText([plainParagraph([{ text: name, font: { family: 'Arial', bold: false, italic: false }, size: 9, colour: '#595959', of: drawing.id }], { align: 'center' })], { frame, wrap: true, anchor: 'middle' }, metrics.looks.fonts)) })
   }

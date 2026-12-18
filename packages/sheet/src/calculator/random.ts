@@ -1,9 +1,5 @@
-const first = 2_166_136_261, step = 16_777_619
-export function hashed(text: string, from = first): number {
-  let hash = from
-  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), step)
-  return hash >>> 0
-}
+import { hashed } from '../values/hashing.ts'
+
 function mixed(seed: number): number {
   let n = Math.imul(seed ^ seed >>> 16, 2_246_822_507)
   n = Math.imul(n ^ n >>> 13, 3_266_489_909)

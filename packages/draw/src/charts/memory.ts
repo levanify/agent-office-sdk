@@ -28,7 +28,7 @@ function financeElement(f: Finance): Element {
     case 'bridge': return element('ao:finance', { kind: f.kind, totals: listText(f.totals), parts: named(f.parts) }, [numbers('steps', f.steps)])
     case 'football_field': return element('ao:finance', { kind: f.kind, parts: named(f.parts) }, [numbers('low', f.low), numbers('high', f.high), numbers('middle', f.middle)])
     case 'stacked_totals': return element('ao:finance', { kind: f.kind, parts: named({ total: f.total }) })
-    case 'growth': return element('ao:finance', { kind: f.kind, parts: named({ series: f.series, from: f.fromRow, to: f.toRow, ...(f.periods === undefined ? {} : { periods: f.periods }) }) })
+    case 'growth': return element('ao:finance', { kind: f.kind, parts: named({ arrow: f.arrow, series: f.series, from: f.fromRow, to: f.toRow, ...(f.periods === undefined ? {} : { periods: f.periods }) }) })
   }
 }
 export function memoryElement(spec: ChartSpec): Element | undefined {
@@ -77,7 +77,7 @@ function readFinance(e: Element, data: (parent: Element | undefined) => Data | u
       return low === undefined || high === undefined ? undefined : { kind: 'football_field', low, high, middle, parts: { base: part('base'), lower: part('lower'), upper: part('upper'), tail: part('tail') } }
     }
     case 'stacked_totals': return { kind: 'stacked_totals', total: part('total') }
-    case 'growth': return { kind: 'growth', series: part('series'), fromRow: part('from'), toRow: part('to'), periods: parts.get('periods') }
+    case 'growth': return { kind: 'growth', arrow: part('arrow'), series: part('series'), fromRow: part('from'), toRow: part('to'), periods: parts.get('periods') }
     case undefined: default: return undefined
   }
 }

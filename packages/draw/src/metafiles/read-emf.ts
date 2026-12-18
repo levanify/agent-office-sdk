@@ -1,18 +1,19 @@
 import type { Matrix } from '../model/drawing.ts'
 import { Bytes, colourOf, wideText } from '../pictures/bytes.ts'
-import { then } from './affine.ts'
+import { chained } from './affine.ts'
 import type { Joining } from './collected.ts'
 import { meshMarks } from './colour-mesh.ts'
 import { dibAt } from './dib-in-record.ts'
 import { drawEmfPicture, pictureRecords } from './emf-pictures.ts'
 import { hatchBrush, penOf, stockObject, type Brush, type FontLook, type GdiObject, type Region } from './gdi-objects.ts'
 import type { Gdi, Painted } from './gdi.ts'
+import { ObjectShelf } from './object-shelf.ts'
 
 type Box = readonly [number, number, number, number]
 export interface PlusRecords { readonly play: (bytes: Uint8Array) => void; readonly lendsGdi: boolean }
 export const plusSign = 0x2b464d45
 const joinings: ReadonlyMap<number, Joining> = new Map([[1, 'both'], [2, 'either'], [3, 'only_one'], [4, 'without'], [5, 'instead']])
-const mostObjects = 20_000, mostParts = 100_000, scaled = (n: number, by: number, from: number): number => (from === 0 ? n : n * by / from)
+const mostParts = 100_000, scaled = (n: number, by: number, from: number): number => (from === 0 ? n : n * by / from)
 const byteOptions = { glyphs: 0x10, behind: 2, cut: 4, pairs: 0x2000, noBox: 0x100, narrow: 0x200 } as const
 
 export function logFont(r: Bytes): Omit<FontLook, 'family' | 'kind'> {
@@ -29,7 +30,7 @@ function regionOf(r: Bytes, size: number): Region | undefined {
 }
 
 export function playEmf(gdi: Gdi, bytes: Uint8Array, plus?: PlusRecords): void {
-  const objects = new Map<number, GdiObject>()
+  const objects = new ObjectShelf()
   let at = 0, ended = false
   while (at + 8 <= bytes.length && !ended && !gdi.out.full) {
     const head = new Bytes(bytes).to(at), type = head.whole32(), size = head.whole32()
@@ -90,20 +91,20 @@ function brushOf(r: Bytes): Brush {
   const style = r.whole32(), colour = colourOf(r.whole32()), hatch = r.whole32()
   return style === 1 ? { kind: 'brush', look: 'none' } : style === 2 ? hatchBrush(hatch, colour) : { kind: 'brush', look: 'solid', colour }
 }
-function makeObject(gdi: Gdi, objects: Map<number, GdiObject>, type: number, r: Bytes): void {
-  const number = r.whole32(), keep = (object: GdiObject): void => { if (objects.size < mostObjects) objects.set(number, object) }
+function makeObject(gdi: Gdi, objects: ObjectShelf, type: number, r: Bytes): void {
+  const number = r.whole32(), keep = (object: GdiObject): void => { objects.put(number, object) }
   if (type === 38) { const style = r.whole32(), width = r.signed32(); r.skip(4); keep(penOf(style, width, colourOf(r.whole32()))) }
   else if (type === 39) keep(brushOf(r))
   else if (type === 82) { const look = logFont(r), family = untilZero(wideText(r.take(64))); keep({ kind: 'font', family, ...look }) }
   else if (type === 93 || type === 94) {
-    const usage = r.whole32(), found = dibAt(r, [r.whole32(), r.whole32(), r.whole32(), r.whole32()], usage)?.dib
+    const usage = r.whole32(), found = dibAt(gdi.out.allows, r, [r.whole32(), r.whole32(), r.whole32(), r.whole32()], usage)?.dib
     if (found?.kind === 'pixels') keep({ kind: 'brush', look: 'tiles', pixels: found.pixels, twoColours: type === 93 }); else { gdi.out.note('A fill of small pictures in a metafile cannot be read'); keep({ kind: 'brush', look: 'solid', colour: '#C0C0C0' }) }
   } else if (type === 95) {
-    const style = r.skip(16).whole32(), width = (style & 0x10000) === 0 ? r.whole32() * 0 : r.whole32(), brush = r.whole32(), colour = colourOf(r.whole32()), count = Math.min(r.skip(4).whole32(), 64), own = Array.from({ length: count }, () => r.whole32())
+    const style = r.skip(16).whole32(), given = r.whole32(), width = (style & 0x10000) === 0 ? 0 : given, brush = r.whole32(), colour = colourOf(r.whole32()), count = Math.min(r.skip(4).whole32(), 64), own = Array.from({ length: count }, () => r.whole32())
     keep(brush === 1 ? penOf(5, width, colour) : penOf(style, width, colour, own))
   } else keep({ kind: 'colours' })
 }
-function record(gdi: Gdi, objects: Map<number, GdiObject>, type: number, size: number, r: Bytes): void {
+function record(gdi: Gdi, objects: ObjectShelf, type: number, size: number, r: Bytes): void {
   const pair = (): readonly [number, number] => [r.signed32(), r.signed32()], box = (): Box => [r.signed32(), r.signed32(), r.signed32(), r.signed32()], matrix = (): Matrix => [r.real(), r.real(), r.real(), r.real(), r.real(), r.real()], { look } = gdi
   if (pictureRecords.has(type)) { drawEmfPicture(gdi, type, r); return }
   if (type >= 2 && type <= 8 || type >= 85 && type <= 92 || type === 56) { if (type === 56 || type === 92) mixedPoints(gdi, r, type === 92); else drawPoints(gdi, type, r); return }
@@ -129,10 +130,10 @@ function record(gdi: Gdi, objects: Map<number, GdiObject>, type: number, size: n
     case 33: gdi.save(); return
     case 34: gdi.restore(r.signed32()); return
     case 35: gdi.set({ world: matrix(), turns: true }); return
-    case 36: { const by = matrix(), how = r.whole32(); gdi.set({ turns: true, world: how === 1 ? [1, 0, 0, 1, 0, 0] : how === 2 ? then(by, look.world) : how === 3 ? then(look.world, by) : by }); return }
+    case 36: { const by = matrix(), how = r.whole32(); gdi.set({ turns: true, world: how === 1 ? [1, 0, 0, 1, 0, 0] : how === 2 ? chained(by, look.world) : how === 3 ? chained(look.world, by) : by }); return }
     case 37: { const number = r.whole32(); gdi.select(number >= 0x80000000 ? stockObject(number & 0xff) : objects.get(number)); return }
     case 38: case 39: case 49: case 82: case 93: case 94: case 95: case 99: case 122: makeObject(gdi, objects, type, r); return
-    case 40: objects.delete(r.whole32()); return
+    case 40: objects.drop(r.whole32()); return
     case 41: { const [x, y] = pair(), radius = r.whole32(), from = r.real(), sweep = r.real(); gdi.arcAt(x, y, radius, radius, -from, -sweep, 'to'); return }
     case 42: gdi.ellipse(box()); return
     case 43: gdi.box(box()); return

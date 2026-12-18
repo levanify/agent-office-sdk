@@ -1,5 +1,5 @@
 import type { ErrorValue, Scalar } from '../model/cell.ts'
-import type { ColumnIndex } from './column-index.ts'
+import type { LineIndex } from './line-index.ts'
 import type { Block, Range, Value } from './value.ts'
 
 export interface Desk {
@@ -12,7 +12,7 @@ export interface Desk {
   readonly random: () => number
   readonly read: (range: Range, down: number, right: number) => Scalar
   readonly visit: (range: Range, take: (value: Scalar, down: number, right: number) => boolean | undefined) => void
-  readonly indexed: (column: Range) => ColumnIndex | undefined
+  readonly indexed: (line: Range) => LineIndex | undefined
   readonly extent: (range: Range) => { readonly rows: number; readonly columns: number }
   readonly range: (sheet: number, fromRow: number, fromColumn: number, toRow: number, toColumn: number) => Range | ErrorValue
   readonly one: (value: Value) => Scalar

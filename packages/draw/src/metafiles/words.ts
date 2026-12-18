@@ -16,8 +16,10 @@ export class Words {
   readonly #decode: Decode
   readonly #out: Collected
   readonly #families = new Set<string>()
+  readonly #missing = new Set<string>()
   constructor(fonts: FontBook, decode: Decode, out: Collected) { this.#fonts = fonts; this.#decode = decode; this.#out = out }
   get families(): readonly string[] { return [...this.#families] }
+  readonly notes = (): readonly string[] => (this.#missing.size === 0 ? [] : [`No font we have can draw: ${[...this.#missing].slice(0, 12).join(' ')}`])
   readonly keyOf = (family: string, bold: boolean, italic: boolean): FontKey => {
     const name = family.replace(/^@/, '').trim(), key = { family: name === '' ? 'Arial' : name, bold, italic }
     this.#families.add(key.family)
@@ -27,6 +29,7 @@ export class Words {
   readonly descentOf = (key: FontKey): number => this.#fonts.face(key).metrics.descent
   readonly usualWidth = (key: FontKey): number => letterShares.reduce((sum, [letter, share]) => sum + this.#fonts.width(letter, key) * share, 0) / letterShares.reduce((sum, [, share]) => sum + share, 0)
   readonly width = (text: string, key: FontKey): number => this.#fonts.width(text, key)
+  readonly nameOf = (bytes: Uint8Array, charset: number): string => { const end = bytes.indexOf(0); return this.#decode(end < 0 ? bytes : bytes.subarray(0, end), encodings.get(charset) ?? 'windows-1252') }
   readonly textOf = (bytes: Uint8Array, charset: number, steps: readonly number[] | undefined): { readonly text: string; readonly steps: readonly number[] | undefined } => {
     if (charset === 2) return { text: Array.from(bytes, (b) => String.fromCharCode(b < 32 ? 32 : 0xf000 + b)).join(''), steps }
     const encoding = encodings.get(charset) ?? 'windows-1252', decode = (part: Uint8Array): string => this.#decode(part, encoding)
@@ -48,7 +51,7 @@ export class Words {
   readonly draw = (text: string, { font, size, underline, strike, colour, opacity }: WordLook, { matrix, across, down, steps }: WordPlace): DrawnWords => {
     if (text === '' || !(size > 0) || size > 1e5) return nothing
     const shown = text.slice(0, 32_000).replace(/[\r\n\t]/g, ' '), pieces = this.#fonts.shape(shown, font), starts: number[] = [], own = pieces.reduce((sum, p) => sum + p.glyphs.reduce((w, g) => w + g.advance, 0), 0) * size, missing = pieces.map((p) => p.missing).join(''), why = this.#fonts.note(font.family)
-    if (missing.trim() !== '') this.#out.note(`No font we have can draw: ${[...new Set(missing)].slice(0, 12).join(' ')}`)
+    for (const letter of missing) if (letter.trim() !== '') this.#missing.add(letter)
     if (why !== undefined) this.#out.note(why)
     let sum = 0
     if (steps !== undefined) for (let i = 0; i < shown.length; i++) { starts.push(sum); sum += steps[i] ?? 0 }

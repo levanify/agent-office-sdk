@@ -1,3 +1,5 @@
+import type { ShownPicture } from './opened-picture.ts'
+
 export interface Gradient { readonly addColorStop: (at: number, colour: string) => void }
 export interface PathMaker {
   readonly moveTo: (x: number, y: number) => void
@@ -29,5 +31,5 @@ export interface Canvas<Path, Picture> {
 }
 export interface Surface<Path, Picture> {
   readonly path: (path?: string) => Path
-  readonly picture: (media: string) => { readonly picture: Picture; readonly width: number; readonly height: number } | undefined
+  readonly picture: (media: string) => ShownPicture<Picture> | undefined
 }

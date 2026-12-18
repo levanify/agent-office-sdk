@@ -37,12 +37,24 @@ export const whyGuarded = (sheet: SheetReader, doing: string): WhyNot<'not_allow
 
 export const whyNoCells = (book: WorkbookReader, sheet: SheetReader): WhyNot<'not_allowed'> | undefined =>
   (holdsCells(book, sheet) ? undefined : { reason: 'not_allowed', message: noCellsText(sheet) })
-const longestText = 32_767, longestFormula = 8_192, surelyShort = 800
+const longestText = 32_767, longestFormula = 8_192, surelyShort = 800, longestReference = 80
 function whyTooLong(book: WorkbookReader, sheet: SheetReader, spot: Spot & { readonly content?: Content | undefined }): WhyNot<'not_allowed'> | undefined {
   const { typed, formula } = spot.content ?? {}
   if (typeof typed === 'string' && typed.length > longestText) return { reason: 'not_allowed', message: `A cell holds at most ${longestText} characters, and the text for ${spotName(sheet, spot)} has ${typed.length}. Split it over several cells` }
   const size = formula === undefined || formula.text.length <= surelyShort ? 0 : writeFormula(loadFormula(formula), { book, sheet }).replace(/^=/, '').length
   return size <= longestFormula ? undefined : { reason: 'not_allowed', message: `Excel allows ${longestFormula} characters in a formula, and the one for ${spotName(sheet, spot)} would have ${size}. Split it over several cells` }
+}
+
+export function whyNameTooLong(book: WorkbookReader, renamed: SheetReader, name: string): WhyNot<'bad_name'> | undefined {
+  const longer = quotedSheet(name).length - quotedSheet(renamed.name).length
+  if (longer <= 0) return undefined
+  for (const sheet of book.sheets) for (const [row, line] of sheet.filledRows) for (const [column, { formula }] of line) {
+    const uses = formula?.parts.filter((p) => typeof p !== 'string' && p.sheet === renamed.id).length ?? 0
+    if (formula === undefined || uses === 0 || formula.parts.reduce((n, p) => n + (typeof p === 'string' ? p.length : longestReference), uses * longer) <= longestFormula) continue
+    const size = writeFormula(formula, { book, sheet }).replace(/^=/, '').length + uses * longer
+    if (size > longestFormula) return { reason: 'bad_name', message: `With this name, the formula in ${spotName(sheet, { row, column })} would have ${size} characters, and Excel allows ${longestFormula}. Choose a shorter name` }
+  }
+  return undefined
 }
 
 export interface WriteRules { readonly linksMayGo?: boolean | undefined }

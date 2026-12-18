@@ -43,4 +43,5 @@ export function pictureWords(doc: DocReader, picture: Picture): string {
   return said === '' ? 'A picture without a description' : said
 }
 export const hasPicture = (doc: DocReader, e: Element): boolean => [...paragraphsIn([e])].some((p) => { const id = idOf(p); return id !== undefined && picturesIn(doc, p, id).length > 0 })
-export const styleOfParagraph = (doc: DocReader, p: Element): string => doc.formatting.sheet.style(doc.formatting.styleOf(p))?.name ?? child(child(p, 'w:pPr'), 'w:pStyle')?.attributes['w:val'] ?? 'Normal'
+export const styleSaid = (name: string): string => `${name.slice(0, 1).toUpperCase()}${name.slice(1)}`
+export const styleOfParagraph = (doc: DocReader, p: Element): string => styleSaid(doc.formatting.sheet.style(doc.formatting.styleOf(p))?.name ?? child(child(p, 'w:pPr'), 'w:pStyle')?.attributes['w:val'] ?? 'Normal')

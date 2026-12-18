@@ -3,7 +3,7 @@ import { attribute, child, type Element } from '@office/ooxml'
 import { linesOf, makeChart, rowsOf, seriesOf, type Chart, type Wrong } from './chart.ts'
 import type { Axes, ChartSpec, Data, Dots, Group, Labels, Line, Plot, Value } from './chart-spec.ts'
 import { stackedLines, straightHolds, straightValue, totalValues } from './finance-data.ts'
-import { withRoomForGrowth } from './growth-room.ts'
+import { arrowAgain } from './growth-arrow.ts'
 import { uris } from './chart-rules.data.ts'
 import { putExtension } from './extensions.ts'
 import { usualNext } from './memory.ts'
@@ -26,7 +26,7 @@ const recomputed = (lines: NonEmpty<Group>, number: number, values: readonly Val
 
 export function settled(spec: ChartSpec): Chart | Refusal<Wrong> {
   const numbers = new Set(seriesOf(spec).map((s) => s.number)), straights = spec.straights.filter((s) => numbers.has(s.series)).map((s) => (s.averageOf === undefined || numbers.has(s.averageOf) ? s : { series: s.series }))
-  const finance = (spec.finance?.kind === 'stacked_totals' && !numbers.has(spec.finance.total)) || (spec.finance?.kind === 'growth' && !numbers.has(spec.finance.series)) ? undefined : spec.finance
+  const finance = (spec.finance?.kind === 'stacked_totals' && !numbers.has(spec.finance.total)) || (spec.finance?.kind === 'growth' && !(numbers.has(spec.finance.series) && numbers.has(spec.finance.arrow))) ? undefined : spec.finance
   let plot = cleanPlot(spec.plot)
   if (plot.kind === 'axes') {
     const count = plot.rows.keys.length
@@ -35,14 +35,15 @@ export function settled(spec: ChartSpec): Chart | Refusal<Wrong> {
       plot = { ...plot, groups: recomputed(plot.groups, s.series, Array.from({ length: count }, () => level ?? null)) }
     }
     if (finance?.kind === 'stacked_totals') plot = { ...plot, groups: recomputed(plot.groups, finance.total, totalValues(stackedLines({ plot }), count)) }
+    if (finance?.kind === 'growth') { const own = plot, given = givenLines({ ...spec, finance, straights, plot }); plot = { ...plot, groups: each(plot.groups, (g) => ({ ...g, series: each(g.series, (s) => (s.number === finance.arrow ? arrowAgain(s, own, finance, given) : s)) })) } }
   }
   const next = usualNext({ plot }), done = { ...spec, plot }
-  return makeChart(withRoomForGrowth({
+  return makeChart({
     ...done, finance, straights: plot.kind === 'axes' ? straights.filter((s) => straightHolds(done, s)) : [], nextSeries: Math.max(spec.nextSeries, next.series), nextRow: Math.max(spec.nextRow, next.row), legend: spec.legend === undefined ? undefined : { ...spec.legend, leftOut: spec.legend.leftOut.filter((n) => numbers.has(n)) },
-  }))
+  })
 }
 export const derivedNumbers = (spec: ChartSpec): ReadonlySet<number> => {
-  const { finance } = spec, parts = finance === undefined ? [] : finance.kind === 'stacked_totals' ? [finance.total] : finance.kind === 'growth' ? [] : Object.values(finance.parts)
+  const { finance } = spec, parts = finance === undefined ? [] : finance.kind === 'stacked_totals' ? [finance.total] : finance.kind === 'growth' ? [finance.arrow] : Object.values(finance.parts)
   return new Set([...parts, ...spec.straights.map((s) => s.series)].filter((n) => n >= 0))
 }
 export const givenLines = (spec: ChartSpec): readonly Line[] => { const derived = derivedNumbers(spec); return linesOf(spec).filter((l) => !derived.has(l.number)) }

@@ -1,6 +1,7 @@
 import type { FontBook } from '../fonts/font-book.ts'
 import type { Instruction, PageDrawing, Paint, Stroke } from '../model/drawing.ts'
 import type { Canvas, PathMaker, Surface } from './canvas.ts'
+import type { ShownPicture } from './opened-picture.ts'
 import { RunPaths } from './run-paths.ts'
 
 type Of<Kind extends Instruction['kind']> = Extract<Instruction, { readonly kind: Kind }>
@@ -9,6 +10,7 @@ export class PagePainter<Path extends PathMaker, Picture> {
   readonly #surface: Surface<Path, Picture>
   readonly #runs: RunPaths<Path>
   #alpha = 1
+  #around: ShownPicture<Picture> | undefined
   constructor(surface: Surface<Path, Picture>, fonts: FontBook) {
     this.#surface = surface
     this.#runs = new RunPaths(surface.path, fonts)
@@ -28,7 +30,7 @@ export class PagePainter<Path extends PathMaker, Picture> {
         case 'picture': this.#picture(context, instruction); break
         case 'clip':
           context.save()
-          context.clip(this.#runs.path(instruction.path))
+          context.clip(this.#runs.path(instruction.path), instruction.evenOdd === true ? 'evenodd' : 'nonzero')
           this.draw(context, instruction.inside)
           context.restore()
           break
@@ -80,16 +82,26 @@ export class PagePainter<Path extends PathMaker, Picture> {
     context.setLineDash([...(stroke.dash ?? [])])
     context.stroke(shape)
   }
-  #picture(context: Canvas<Path, Picture>, { media, frame, crop, opacity }: Of<'picture'>): void {
-    const found = this.#surface.picture(media)
+  #picture(context: Canvas<Path, Picture>, { media, frame, crop, opacity, recolour, tile }: Of<'picture'>): void {
+    const found = (this.#around === undefined ? this.#surface.picture(media) : this.#around.inside(media))?.recoloured(recolour)
     if (found === undefined) return
-    const { picture, width, height } = found, left = (crop?.left ?? 0) * width, top = (crop?.top ?? 0) * height
-    const shownWidth = width - left - (crop?.right ?? 0) * width, shownHeight = height - top - (crop?.bottom ?? 0) * height
+    if (tile !== undefined) { const { picture, mark } = found.tiled(frame, tile); this.#drawing(context, picture, mark, opacity ?? 1); return }
+    const { image, width, height } = found
+    if (image === undefined) { this.#drawing(context, found, found.placed(frame, crop), opacity ?? 1); return }
+    const left = (crop?.left ?? 0) * width, top = (crop?.top ?? 0) * height, shownWidth = width - left - (crop?.right ?? 0) * width, shownHeight = height - top - (crop?.bottom ?? 0) * height
     if (shownWidth <= 0 || shownHeight <= 0) return
     context.globalAlpha = this.#alpha * (opacity ?? 1)
     const inLeft = Math.max(0, left), inTop = Math.max(0, top), inRight = Math.min(width, left + shownWidth), inBottom = Math.min(height, top + shownHeight)
     const across = frame.width / shownWidth, down = frame.height / shownHeight
-    context.drawImage(picture, inLeft, inTop, inRight - inLeft, inBottom - inTop, frame.x + (inLeft - left) * across, frame.y + (inTop - top) * down, (inRight - inLeft) * across, (inBottom - inTop) * down)
+    context.drawImage(image, inLeft, inTop, inRight - inLeft, inBottom - inTop, frame.x + (inLeft - left) * across, frame.y + (inTop - top) * down, (inRight - inLeft) * across, (inBottom - inTop) * down)
+  }
+  #drawing(context: Canvas<Path, Picture>, picture: ShownPicture<Picture>, mark: Instruction, opacity: number): void {
+    const around = this.#around, before = this.#alpha
+    this.#around = picture
+    this.#alpha = before * opacity
+    this.draw(context, [mark])
+    this.#around = around
+    this.#alpha = before
   }
 }
 function boxOf(path: string): readonly [number, number, number, number] | undefined {

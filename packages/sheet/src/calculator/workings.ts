@@ -3,7 +3,7 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import { boxIn } from '../model/boxes.ts'
 import { agree, sameScalar } from './agreeing.ts'
 import type { CellNode } from './cell-node.ts'
-import { Cells, load, type ColumnReading } from './cells.ts'
+import { Cells, load, type LineReading } from './cells.ts'
 import { Desktop } from './desktop.ts'
 import type { Evaluation } from './evaluation.ts'
 import { programText } from './programs.ts'
@@ -19,8 +19,8 @@ export class Workings {
   readonly ripple: Ripple
   readonly #evaluation: Evaluation
   readonly #orphans: readonly CellNode[]
-  constructor(book: WorkbookReader, evaluation: Evaluation, readsColumns?: ColumnReading, desk?: Desktop) {
-    this.cells = new Cells(book, readsColumns)
+  constructor(book: WorkbookReader, evaluation: Evaluation, readsLines?: LineReading, desk?: Desktop) {
+    this.cells = new Cells(book, readsLines)
     this.desk = desk ?? new Desktop(book, evaluation, this.cells)
     if (desk !== undefined) desk.sitWith(this.cells)
     this.reads = new Reads(this.cells, this.desk, evaluation)

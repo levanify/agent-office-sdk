@@ -28,8 +28,8 @@ export const textOfBlock = (doc: DocReader, e: Element): string => (e.name === '
 export interface Picture { readonly block: BlockId; readonly drawing: Element; readonly number: string; readonly chart: boolean }
 export function picturesOf(doc: DocReader): readonly Picture[] {
   const out: Picture[] = []
-  for (const p of paragraphsIn(doc.blocks.map((b) => b.element))) {
-    const block = idOf(p)
+  for (const p of doc.paragraphs) {
+    const block = doc.holds(p).objects ? idOf(p) : undefined
     if (block !== undefined) out.push(...picturesIn(doc, p, block))
   }
   return out
@@ -68,9 +68,10 @@ function inTable(table: Element, rest: string): Spot | undefined {
   const inside = found === undefined || cell?.[3] === undefined ? found : [...paragraphsIn(elementsOf(found))][Number(cell[3]) - 1], id = inside === undefined ? undefined : idOf(inside)
   return id === undefined ? undefined : { block: id }
 }
-export const footnotesIn = (doc: DocReader): readonly BlockId[] => {
+export const footnotesIn = (doc: DocReader): readonly BlockId[] => doc.footnotes
+export const readFootnotes = (doc: DocReader): readonly BlockId[] => {
   const path = doc.related('footnotes'), notes = path === undefined ? [] : doc.story(path)?.blocks ?? []
-  return [...paragraphsIn(doc.blocks.map((b) => b.element))].flatMap((p) => doc.inline(p).pieces).flatMap((piece) => {
+  return [...doc.paragraphs].flatMap((p) => doc.inline(p).pieces).flatMap((piece) => {
     const number = piece.kind === 'note' && piece.node.name === 'w:footnoteReference' ? piece.node.attributes['w:id'] : undefined, note = number === undefined ? undefined : notes.find((x) => x.attributes['w:id'] === number)
     const id = note === undefined ? undefined : idOf(note)
     return id === undefined ? [] : [id]

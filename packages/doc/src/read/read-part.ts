@@ -2,7 +2,7 @@ import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
 import { hidesNothing, shownDoc } from '../file/shown-doc.ts'
 import { readSpot } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
-import { contentOf, type Content } from './content.ts'
+import { contentOf, type Content, type TextEntry } from './content.ts'
 import { changes } from './for-role.ts'
 import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry, type PageNumbers } from './outline.ts'
@@ -12,7 +12,8 @@ import { traceOf, type TraceStep } from './trace.ts'
 
 export interface ReadAsk { readonly what: 'outline' | 'content' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role }
 export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
-export interface DocumentPart extends Partial<Content> {
+export interface DocumentPart extends Partial<Omit<Content, 'text'>> {
+  readonly text?: readonly TextEntry[]
   readonly outline?: readonly OutlineEntry[]
   readonly comments?: readonly ReadComment[]
   readonly sources?: readonly TraceStep[]
@@ -20,9 +21,11 @@ export interface DocumentPart extends Partial<Content> {
   readonly next?: string
 }
 interface Cut<T> { readonly items: readonly T[]; readonly next: { readonly next?: string } }
-function cut<T>(all: readonly T[], { after, limit }: ReadAsk): Cut<T> {
-  const from = after === undefined ? 0 : Number(after), end = from + limit
-  return { items: all.slice(from, end), next: end < all.length ? { next: String(end) } : {} }
+function cut<T>(all: Iterable<T>, { after, limit }: ReadAsk): Cut<T> {
+  const from = after === undefined ? 0 : Number(after), end = from + limit, items: T[] = []
+  let at = 0
+  for (const item of all) { if (at >= end) return { items, next: { next: String(end) } }; if (at >= from) items.push(item); at++ }
+  return { items, next: {} }
 }
 const marksOf = (doc: DocReader, places: readonly (Place | undefined)[]): ReadonlyMap<Place, string> => new Map(places.flatMap((place) => { const mark = place === undefined ? undefined : markOf(doc, place); return place === undefined || mark === undefined ? [] : [[place, mark] as const] }))
 const blockOf = (doc: DocReader, id: string | undefined): Place | undefined => placeAt(doc, id?.split('/')[0])

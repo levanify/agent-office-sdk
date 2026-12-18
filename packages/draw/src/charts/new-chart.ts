@@ -1,12 +1,13 @@
 import { each, isRefusal, refuse, some, type NonEmpty, type Refusal } from '@office/core'
 import { element, type Element } from '@office/ooxml'
-import { drawnAs, makeChart, seriesOf, type Chart, type Wrong } from './chart.ts'
+import { drawnAs, seriesOf, type Chart, type Wrong } from './chart.ts'
 import type { Drawn } from './chart-rules.data.ts'
-import type { Axes, ChartSpec, Dots, Finance, Group, GroupKind, Labels, Line, Plot, Rows, Source, Stack, Value } from './chart-spec.ts'
+import type { Axes, ChartSpec, Dots, Finance, Group, GroupKind, Labels, Line, Plot, Rows, Source, Stack } from './chart-spec.ts'
 import { chartTitle, chartWords, dotAxes, innerLayout, legendAt, noMarker, plainLabels, secondAxes, seriesColour, seriesKept, seriesLook, usualAxes, withFormat, type House } from './defaults.ts'
 import { asColourElement, dotMarker } from './convert-series.ts'
 import { bridge, countFrom, footballField, totalLine, type Counter, type FinanceParts } from './finance-chart.ts'
-import { withRoomForGrowth } from './growth-room.ts'
+import { newArrow } from './growth-arrow.ts'
+import { settled } from './derived.ts'
 import { withFill, withLine, words } from './looks.ts'
 import { checkedData, isNumber, type NewData, type NewDots, type NewSeries, type NewTable } from './new-data.ts'
 
@@ -105,28 +106,29 @@ export function newChart(wanted: NewChart, house: House): Chart | Refusal<Wrong>
   if (isRefusal(data)) return data
   const dotted = wanted.kind === 'scatter' || wanted.kind === 'bubble'
   if (dotted !== (data.kind === 'dots')) return refuse('invalid', dotted ? 'This kind needs x and y for each series' : 'This kind needs labels and values, not x and y')
-  let made: Made | Refusal<Wrong>
+  let made: Made | Refusal<Wrong> | undefined
   if (data.kind === 'dots') {
     const sized = wanted.kind === 'bubble', series = some(data.series.map((s) => newDots(s, counter.take(), sized, house.size - 1)))
     if (series === undefined || series.some((s) => sized !== (s.size !== undefined))) return refuse('invalid', sized ? 'A bubble chart needs a size for each point' : 'A scatter chart has no sizes. Ask for a bubble chart')
     made = { legend: series.length > 1 ? 'bottom' : 'none', plot: { kind: 'dots', sized, style: 'lineMarker', series, first: dotAxes(series[0].x.format, series[0].y.format), varied: false, scale: sized ? 60 : undefined, kept: sized ? [element('c:showNegBubbles', { val: 0 })] : [] } }
   } else made = wanted.kind === 'bridge' || wanted.kind === 'football_field' ? financePlot(wanted.kind, data, wanted.totals, house, counter) : tablePlot(wanted.kind, data, house, counter, title !== undefined)
   if (isRefusal(made)) return made
-  const numbers = seriesOf(made).map((s) => s.number), hidden = new Set(made.hidden ?? []), finance = wanted.kind === 'growth_line' ? growthOf(made.plot) : made.finance
-  if (wanted.kind === 'growth_line' && finance === undefined) return refuse('invalid', 'A growth arrow needs two numbers above zero to start and to end at')
+  if (wanted.kind === 'growth_line') made = withArrow(made, newArrow(counter.take(), house.size - 1))
+  if (made === undefined) return refuse('invalid', 'A growth arrow needs two numbers above zero to start and to end at')
+  const { finance } = made, numbers = seriesOf(made).map((s) => s.number), hidden = new Set(made.hidden ?? [])
   const spec: ChartSpec = {
     plot: made.plot, title: title === undefined || title === '' ? undefined : chartTitle(title, house), titleGone: title === undefined || title === '', layout: made.layout, finance,
     legend: made.legend === 'none' ? undefined : { ...legendAt(made.legend), leftOut: numbers.filter((n) => hidden.has(n)), words: words({ size: house.size - 1 }) },
     look: house.background ? withLine(withFill(undefined, { theme: 'bg1' }), { colour: 'none' }) : withLine(withFill(undefined, 'none'), { colour: 'none' }), words: chartWords(house),
     blanks: 'gap', onlyVisible: true, from1904: house.from1904 ?? false, source: wanted.source, straights: [], nextSeries: counter.next(), nextRow: nextRow(made.plot), keptOutside: wanted.keptOutside ?? [], keptInside: [], keptInPlot: [], prefixes: [],
   }
-  return makeChart(withRoomForGrowth(spec))
+  return settled(spec)
 }
 const nextRow = (plot: Plot): number => (plot.kind === 'dots' ? plot.series.reduce((most, s) => s.keys.reduce((m, k) => Math.max(m, k + 1), most), 0) : plot.rows.keys.reduce((most, k) => Math.max(most, k + 1), 0))
-export function growthOf(plot: Plot, series?: number): Finance | undefined {
+function withArrow(made: Made, arrow: Line): Made | undefined {
+  const { plot } = made
   if (plot.kind !== 'axes') return undefined
-  const line = plot.groups.flatMap((g) => g.series).find((l) => series === undefined || l.number === series), values: readonly Value[] = line?.values.values ?? []
-  const from = values.findIndex(isNumber), to = values.findLastIndex(isNumber), start = values[from], end = values[to], { keys } = plot.rows
-  if (line === undefined || from === to || typeof start !== 'number' || typeof end !== 'number' || start <= 0 || end <= 0) return undefined
-  return { kind: 'growth', series: line.number, fromRow: keys[from] ?? 0, toRow: keys[to] ?? 0 }
+  const [first, ...rest] = plot.groups, [line] = first.series, { values } = line.values, from = values.findIndex(isNumber), to = values.findLastIndex(isNumber), start = values[from], end = values[to], { keys } = plot.rows
+  if (from === to || typeof start !== 'number' || typeof end !== 'number' || start <= 0 || end <= 0) return undefined
+  return { ...made, hidden: [arrow.number], finance: { kind: 'growth', arrow: arrow.number, series: line.number, fromRow: keys[from] ?? 0, toRow: keys[to] ?? 0 }, plot: { ...plot, groups: [{ ...first, series: [...first.series, arrow] }, ...rest] } }
 }

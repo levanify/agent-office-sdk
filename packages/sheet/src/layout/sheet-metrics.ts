@@ -9,6 +9,7 @@ import { CellLooks } from './cell-looks.ts'
 import { ChartPictures } from './chart-pictures.ts'
 import { chartPicture } from './drawings.ts'
 import { CellPictures } from './cell-pictures.ts'
+import { PictureLooks } from './picture-looks.ts'
 import { Dress } from './dress.ts'
 import { FormulaAnswers } from './formula-answers.ts'
 import { Lines, type LineSizes } from './lines.ts'
@@ -25,6 +26,7 @@ export class SheetMetrics {
   readonly dress: Dress
   readonly pictures: CellPictures
   readonly charts = new ChartPictures((drawing, frame) => chartPicture(drawing, frame, this))
+  readonly pictureLooks = new PictureLooks()
   readonly digit: number
   readonly #answers: FormulaAnswers
   #rows: Lines

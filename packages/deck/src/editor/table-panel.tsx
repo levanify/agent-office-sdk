@@ -10,7 +10,6 @@ import { Keys } from './shape-panel.tsx'
 import { inkFor, useTheme } from './theme-ink.ts'
 
 const flags: readonly { readonly flag: TableFlag; readonly says: string }[] = [{ flag: 'headingRow', says: 'Heading row' }, { flag: 'totalRow', says: 'Total row' }, { flag: 'firstColumn', says: 'First column stands out' }, { flag: 'lastColumn', says: 'Last column stands out' }, { flag: 'bandedRows', says: 'Every second row shaded' }, { flag: 'bandedColumns', says: 'Every second column shaded' }]
-const styles: readonly string[] = officeTableStyles.map(([name]) => name)
 const thin = { colour: { theme: 'dark1' }, width: 1 } as const
 export function TablePanel({ view }: Open): ReactNode {
   const table = usePart(view.followers, 'state', () => view.facts.shape?.table), { canEdit, shapes, cells } = usePart(view.followers, 'state', () => view.look), theme = useTheme(view), { sign, points } = useLength(), [only] = shapes, off = !canEdit
@@ -18,7 +17,7 @@ export function TablePanel({ view }: Open): ReactNode {
   if (table === undefined || only === undefined) return null
   const range = box === undefined ? 'all' : addressOfCells(box)
   const style = (to: Readonly<Record<string, unknown>>, says: string): void => { view.edit([setTableCells(view.addressOf(only.id), range, { style: to })], says) }, layout = (to: Readonly<Record<string, unknown>>, says: string): void => { view.edit([setTableLayout(view.addressOf(only.id), to)], says) }
-  const lengths = (count: number, from: number, to: number, n: number): readonly (number | null)[] => Array.from({ length: count }, (_, i) => (i >= from && i <= to ? n * points : null)), names = table.style === '' || styles.includes(table.style) ? styles : [table.style, ...styles]
+  const lengths = (count: number, from: number, to: number, n: number): readonly (number | null)[] => Array.from({ length: count }, (_, i) => (i >= from && i <= to ? n * points : null)), styles: readonly string[] = officeTableStyles.map(([name]) => name), names = table.style === '' || styles.includes(table.style) ? styles : [table.style, ...styles]
   return <>
     <Part title="Table">
       <Chosen says="Style" value={table.style} options={[...(table.style === '' ? [{ value: '', says: 'None' }] : []), ...names.map((name) => ({ value: name, says: name }))]} off={off} onChoose={(name) => { if (name !== '') layout({ style: name }, 'Table style') }} />

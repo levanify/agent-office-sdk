@@ -1,4 +1,4 @@
-import { drawText, layoutText, plainParagraph, rectangle, turned, type ChartTheme, type Frame, type Instruction, type Matrix } from '@office/draw'
+import { canDraw, drawText, layoutText, pictureLook, plainParagraph, rectangle, shadeOf, turned, type ChartTheme, type Frame, type Instruction, type Matrix } from '@office/draw'
 import { child, type Element } from '@office/ooxml'
 import { cropOf } from '../model/picture-tree.ts'
 import { firstElement, wholeOf } from '../model/tree.ts'
@@ -13,12 +13,13 @@ export function emptyFrame(label: string, frame: Frame, work: LayoutWork): reado
   const path = rectangle(frame.x, frame.y, frame.width, frame.height), words = plainParagraph([{ text: label, font: { family: 'Arial', bold: false, italic: false }, size: 9, colour: '#595959' }], { align: 'center' })
   return [{ kind: 'path', path, fill: { kind: 'solid', colour: '#F5F5F5' }, stroke: { colour: '#BFBFBF', width: 0.75 } }, { kind: 'clip', path, inside: drawText(layoutText([words], { frame, wrap: true, anchor: 'middle' }, fontsOf(work))) }]
 }
-export const pictureRunnable = (type: string | undefined): boolean => type !== undefined && /^image\/(png|jpe?g|gif|bmp|webp|svg\+xml)$/.test(type)
 
 export function pictureIn(inside: Element, frame: Frame, work: LayoutWork, note: (text: string) => void): readonly Instruction[] {
   const blip = firstElement(inside, 'a:blip'), relation = work.doc.relation(work.path, blip?.attributes['r:embed']), media = relation === undefined || relation.external ? undefined : work.doc.media(relation.target)
   if (relation === undefined || media === undefined) { note('A picture that is kept outside this file is not drawn'); return emptyFrame('Picture', frame, work) }
-  if (!pictureRunnable(media.type)) { note('A picture of an old kind (EMF, WMF or TIFF) is not drawn, and a frame stands in its place'); return emptyFrame('Picture', frame, work) }
-  return [turnedIn(child(child(inside, 'pic:spPr'), 'a:xfrm'), frame, [{ kind: 'picture', media: relation.target, frame: { x: 0, y: 0, width: frame.width, height: frame.height }, crop: cropOf(inside) }])]
+  if (!canDraw(media.bytes)) { note('A picture of an unknown kind is not drawn, and a frame stands in its place'); return emptyFrame('Picture', frame, work) }
+  const { recolour, opacity, notes } = pictureLook(blip, (holder) => shadeOf(holder, themeOf(work))), look = { ...(recolour.length === 0 ? {} : { recolour }), ...(opacity === 1 ? {} : { opacity }) }
+  notes.forEach(note)
+  return [turnedIn(child(child(inside, 'pic:spPr'), 'a:xfrm'), frame, [{ kind: 'picture', media: relation.target, frame: { x: 0, y: 0, width: frame.width, height: frame.height }, crop: cropOf(inside), ...look }])]
 }
 export const themeOf = ({ doc: { formatting } }: LayoutWork): ChartTheme => { const { theme } = formatting.sheet; return { colours: theme.colours, heading: theme.major.latin === '' ? 'Calibri Light' : theme.major.latin, body: theme.minor.latin === '' ? 'Calibri' : theme.minor.latin } }

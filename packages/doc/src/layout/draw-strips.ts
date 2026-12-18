@@ -41,10 +41,10 @@ export function drawStrips(placed: readonly PlacedStrip[], left: number, top: nu
   return placed.flatMap(({ strip, x, y }, i) => (strip.kind === 'text' ? drawTextStrip(strip, left + x, top + y) : drawRow(strip, left + x, top + y, placed[i + 1]?.strip)))
 }
 export interface SeatedText { readonly strip: TextStrip; readonly x: number; readonly y: number; readonly cell: CellSeat | undefined }
-export interface CellSeat { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+export interface CellSeat { readonly x: number; readonly y: number; readonly width: number; readonly height: number; readonly outer: CellSeat | undefined }
 export function* textsIn(placed: readonly PlacedStrip[], left = 0, top = 0, cell?: CellSeat): Generator<SeatedText> {
   for (const { strip, x, y } of placed) {
     if (strip.kind === 'text') { yield { strip, x: left + x, y: top + y, cell }; continue }
-    for (const c of strip.cells) { const at = left + x + c.x; yield* textsIn(c.inside, at + c.left, top + y, { x: at, y: top + y, width: c.width, height: strip.height }) }
+    for (const c of strip.cells) { const at = left + x + c.x; yield* textsIn(c.inside, at + c.left, top + y, { x: at, y: top + y, width: c.width, height: strip.height, outer: cell }) }
   }
 }

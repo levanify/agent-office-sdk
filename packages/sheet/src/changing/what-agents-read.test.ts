@@ -14,7 +14,7 @@ const rich = calculated()
 let count = 0
 const edit = (file: OpenSheet, name: string, input: Readonly<Record<string, unknown>>): void => { done(file.request([{ edit: name, ...input }], contextOf('u_1', `r${++count}x`), atNine)) }
 function read(book: WorkbookReader, what: ReadAsk['what'], place?: string, more: { readonly after?: string; readonly limit?: number } = {}): SheetPart {
-  const said = readSheet(book, { what, place, after: more.after, limit: more.limit ?? 100 })
+  const said = readSheet(book, { what, place, after: more.after, limit: more.limit ?? 100, role: 'editor' })
   if (isRefusal(said)) throw new Error(said.message)
   return said
 }
@@ -34,8 +34,12 @@ describe('what an agent reads of a spreadsheet', () => {
     expect(whole.cells?.[1]?.[3]).toMatchObject({ state: 'calculated', shown: '10.0%', formula: '=C3/B3-1' })
   })
   it('T01 a place that is not there is refused with what there is', () => {
-    const said = readSheet(openSheet(rich).reader, { what: 'content', place: 'Costs!A1', after: undefined, limit: 10 })
+    const said = readSheet(openSheet(rich).reader, { what: 'content', place: 'Costs!A1', after: undefined, limit: 10, role: 'editor' })
     expect(isRefusal(said) && said.message).toContain('The sheets are: Revenue, Deals')
+  })
+  it('P05 comments are read by commenters and not by viewers', () => {
+    const { reader } = openSheet(rich), comments = (role: ReadAsk['role']): number => { const said = readSheet(reader, { what: 'comments', place: undefined, after: undefined, limit: 10, role }); return isRefusal(said) ? -1 : said.comments?.length ?? 0 }
+    expect([comments('commenter'), comments('viewer')]).toEqual([1, 0])
   })
   it('L08 a trace ends at typed numbers and at their sources', () => {
     const steps = read(openSheet(rich).reader, 'trace', 'Revenue!B12').sources ?? []

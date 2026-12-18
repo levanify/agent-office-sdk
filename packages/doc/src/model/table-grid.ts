@@ -13,7 +13,10 @@ export function seatsOf(row: Element, at: number): readonly Seat[] {
   })
 }
 export const allSeats = (table: Element): readonly (readonly Seat[])[] => rowsOf(table).map(seatsOf)
-export const seatOfCell = (table: Element, cell: Element): Seat | undefined => allSeats(table).flat().find((s) => idOf(s.cell) === idOf(cell))
+export function seatOfCell(table: Element, cell: Element): Seat | undefined {
+  const id = idOf(cell), rows = rowsOf(table), at = rows.findIndex((row) => cellsOf(row).some((c) => c === cell || (id !== undefined && idOf(c) === id))), row = rows[at]
+  return row === undefined ? undefined : seatsOf(row, at).find((s) => s.cell === cell || (id !== undefined && idOf(s.cell) === id))
+}
 export const columnCount = (table: Element): number => allSeats(table).reduce((most, row) => Math.max(most, (row.at(-1)?.column ?? -1) + (row.at(-1)?.wide ?? 0)), gridOf(table).length)
 export function columnIds(table: Element): readonly BlockId[] {
   const known = gridOf(table).map((g) => idOf(g)), own = idOf(table) ?? 'k_0'

@@ -65,4 +65,11 @@ describe('what an Excel file cannot keep', () => {
     expect(refusedFor(file, 'copyCells', { from: 'Deals!J1', to: 'Deals!J200' })).toMatch(/^not_allowed: Excel allows 8192 characters.*Split it/u)
     expect(refusedFor(file, 'fillCells', { range: 'Deals!J1:AZ1', direction: 'right' })).toMatch(/^not_allowed: Excel allows 8192 characters/u)
   })
+  it('S09 a sheet gets no name that makes a formula longer than Excel allows', () => {
+    const file = openSheet(rich), name = 'A much longer name for revenue'
+    done(ask(file, 'setCells', { at: 'Deals!J1', values: [[`=${Array.from({ length: 600 }, () => 'Revenue!B3').join('+')}`]] }))
+    expect(refusedFor(file, 'renameSheet', { sheet: 'Revenue', name })).toMatch(/^bad_name: .*Deals!J1 would have \d+ characters.*shorter name/u)
+    done(ask(file, 'renameSheet', { sheet: 'Revenue', name: 'Sales' }))
+    expect(valueAt(reopened(file.reader), 'Deals!J1')).toBe(60_000)
+  })
 })

@@ -1,6 +1,5 @@
 import { elementsOf, everyElement, textOf, type Element } from '@office/ooxml'
 import type { DocReader } from './doc.ts'
-import { paragraphsIn } from './flow.ts'
 import type { BlockId } from './ids.ts'
 import { fieldName, fieldWords } from './inline.ts'
 import { idOf, wholeOf } from './tree.ts'
@@ -28,7 +27,7 @@ export function fieldsIn(paragraphs: Iterable<Element>): readonly LongField[] {
   }
   return [...out, ...open.map((f) => ({ name: fieldName(f.code), code: f.code.trim(), paragraphs: f.paragraphs, ended: false }))]
 }
-export const longFields = (doc: DocReader): readonly LongField[] => fieldsIn(paragraphsIn(doc.body.blocks)).filter((f) => f.ended && f.paragraphs.length > 1)
+export const longFields = (doc: DocReader): readonly LongField[] => fieldsIn(doc.paragraphs).filter((f) => f.ended && f.paragraphs.length > 1)
 export function cutField(doc: DocReader, gone: ReadonlySet<string>): LongField | undefined {
   return longFields(doc).find((f) => { const first = f.paragraphs[0] ?? '', last = f.paragraphs.at(-1) ?? ''; return gone.has(first) !== gone.has(last) })
 }

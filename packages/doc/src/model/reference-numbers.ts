@@ -3,7 +3,6 @@ import { child, elementsOf, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import type { DocReader } from './doc.ts'
 import { fieldSeats, withResults } from './field-results.ts'
-import { paragraphsIn } from './flow.ts'
 import { BlockId, markOf } from './ids.ts'
 import { fieldName, fieldWords, wrappers } from './inline.ts'
 import { changeRuns } from './inline-tree.ts'
@@ -20,7 +19,7 @@ const known: ReadonlySet<string> = new Set(['\\*', '\\f', '\\h', '\\r', '\\c', '
 
 interface Bookmark { readonly paragraph: Element; readonly from: number; readonly to: number | undefined; readonly number: string }
 export type Numbers = ReadonlyMap<string, string>
-interface Place { readonly id: BlockId; readonly start: Element; readonly code: string; readonly nth: number }
+interface Place { readonly id: BlockId; readonly paragraph: Element; readonly start: Element; readonly code: string; readonly nth: number }
 
 export function bookmarksOf(p: Element): readonly (readonly [kind: 'start' | 'end', id: string, name: string, at: number])[] {
   const out: (readonly ['start' | 'end', string, string, number])[] = []
@@ -39,31 +38,31 @@ export function bookmarksOf(p: Element): readonly (readonly [kind: 'start' | 'en
 const switchAfter = (words: readonly string[], name: string): string | undefined => { const at = words.indexOf(name); return at < 0 ? undefined : words[at + 1] }
 
 export function referenceNumbers(doc: DocReader): Numbers {
-  const places: Place[] = [], paragraphs = [...paragraphsIn(doc.body.blocks)], counts = new Map<string, number>(), starts = new Map<string, readonly [Element, number]>(), names = new Map<string, string>()
+  const places: Place[] = [], { paragraphs } = doc, counts = new Map<string, number>(), starts = new Map<string, readonly [Element, number]>(), names = new Map<string, string>()
   const out = new Map<string, string>(), bookmarks = new Map<string, Bookmark>()
   for (const p of paragraphs) {
-    const id = idOf(p)
+    const holds = doc.holds(p), id = holds.bookmarks || holds.fields ? idOf(p) : undefined
     if (id === undefined) continue
-    if (doc.holds(p).bookmarks) for (const [kind, number, name, at] of bookmarksOf(p)) {
+    if (holds.bookmarks) for (const [kind, number, name, at] of bookmarksOf(p)) {
       if (kind === 'start') { starts.set(number, [p, at]); names.set(number, name); bookmarks.set(name, { paragraph: p, from: at, to: undefined, number: doc.label(id)?.text ?? '' }) } else {
         const start = starts.get(number), name = names.get(number)
         const known = name === undefined ? undefined : bookmarks.get(name)
         if (start?.[0] === p && known !== undefined && name !== undefined) bookmarks.set(name, { ...known, to: at })
       }
     }
-    if (!doc.holds(p).fields) continue
-    fieldSeats(p).forEach((f, nth) => places.push({ id, start: f.start, code: f.code, nth }))
+    if (!holds.fields) continue
+    fieldSeats(p).forEach((f, nth) => places.push({ id, paragraph: p, start: f.start, code: f.code, nth }))
   }
   if (places.length === 0) return out
-  const heading = new Map<string, number>(), level = (id: string): number | undefined => heading.get(id)
-  if (places.some((x) => x.code.includes('\\s'))) for (const p of paragraphs) { const id = idOf(p), at = doc.formatting.paragraph(p).outline; if (id !== undefined && at !== undefined) heading.set(id, at + 1) }
-  const order = new Map(paragraphs.map((p, i) => [idOf(p) ?? '', i])), since = new Map<string, number>()
+  const heading = new Map<Element, number>()
+  if (places.some((x) => x.code.includes('\\s'))) for (const p of paragraphs) { const at = doc.formatting.paragraph(p).outline; if (at !== undefined) heading.set(p, at + 1) }
+  const order = new Map(paragraphs.map((p, i) => [p, i])), since = new Map<string, number>()
   const results = new Map<Element, string>()
   for (const x of places) {
     const words = fieldWords(x.code), name = fieldName(x.code), series = words[1] ?? ''
     if (name !== 'SEQ' || words.some((w) => w.startsWith('\\') && !known.has(w))) continue
-    const at = order.get(x.id) ?? 0, reset = wholeOf(switchAfter(words, '\\s')), from = since.get(series) ?? 0
-    if (reset !== undefined && paragraphs.slice(from, at + 1).some((p) => (level(idOf(p) ?? '') ?? 99) <= reset)) counts.set(series, 0)
+    const at = order.get(x.paragraph) ?? 0, reset = wholeOf(switchAfter(words, '\\s')), from = since.get(series) ?? 0
+    if (reset !== undefined && paragraphs.slice(from, at + 1).some((p) => (heading.get(p) ?? 99) <= reset)) counts.set(series, 0)
     since.set(series, at)
     const fixed = wholeOf(switchAfter(words, '\\r')), now = fixed ?? (words.includes('\\c') ? counts.get(series) ?? 0 : (counts.get(series) ?? 0) + 1)
     counts.set(series, now)
@@ -90,7 +89,7 @@ function noteNumbers(doc: DocReader): ReadonlyMap<Element, string> | undefined {
   const path = doc.related('settings'), own = child(path === undefined ? undefined : doc.tree(path), 'w:footnotePr'), restarts = valueOf(own, 'w:numRestart') ?? 'continuous', format = valueOf(own, 'w:numFmt') ?? 'decimal', start = wholeOf(valueOf(own, 'w:numStart')) ?? 1
   if (restarts !== 'continuous' || doc.sections.some((s) => child(s.properties, 'w:footnotePr') !== undefined)) return undefined
   const out = new Map<Element, string>()
-  for (const p of paragraphsIn(doc.body.blocks)) for (const x of doc.inline(p).pieces) if (x.kind === 'note' && x.node.name === 'w:footnoteReference' && x.node.attributes['w:customMarkFollows'] === undefined) out.set(x.node, numberText(start + out.size, format))
+  for (const p of doc.paragraphs) if (doc.holds(p).notes) for (const x of doc.inline(p).pieces) if (x.kind === 'note' && x.node.name === 'w:footnoteReference' && x.node.attributes['w:customMarkFollows'] === undefined) out.set(x.node, numberText(start + out.size, format))
   return out
 }
 function textBetween(doc: DocReader, { paragraph, from, to }: Bookmark, results: ReadonlyMap<Element, string>): string {

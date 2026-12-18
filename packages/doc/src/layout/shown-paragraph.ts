@@ -40,10 +40,10 @@ function fieldShown(field: Field, stored: string, { values }: LayoutWork, block:
 const live: ReadonlySet<string> = new Set(['PAGE', 'NUMPAGES', 'SECTIONPAGES', 'SECTION', 'PAGEREF'])
 const sameField = (a: Piece | undefined, b: Piece): boolean => a?.field !== undefined && a.field.code === b.field?.code && a.field.simple === b.field.simple
 
-function keyOf(p: Element, label: ListLabel | undefined, work: LayoutWork): string {
+export function keyOf(p: Element, label: ListLabel | undefined, work: LayoutWork): string {
   const inline = work.doc.inline(p), notes = inline.pieces.filter((x) => x.kind === 'note').map((x) => work.noteNumbers.get(noteKey(x.node)) ?? '').join()
   const pages = !work.doc.holds(p).fields ? '' : inline.pieces.flatMap((x) => (x.field !== undefined && live.has(fieldName(x.field.code)) ? [fieldShown(x.field, x.text, work, idOf(p))] : [])).join()
-  return `${label?.text ?? ''}|${label?.depth ?? ''}|${work.on ?? ''}|${work.path}|${notes}|${pages}|${work.noteShown}`
+  return `${label?.text ?? ''}|${label?.depth ?? ''}|${work.on ?? ''}|${work.path}|${notes}|${pages}|${work.noteShown}|${work.doc.holds(p).objects ? work.doc.resources : ''}`
 }
 
 export function shownParagraph(p: Element, work: LayoutWork): ShownParagraph {

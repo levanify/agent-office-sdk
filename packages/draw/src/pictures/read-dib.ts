@@ -57,7 +57,7 @@ function indexed({ width, height, bits, colours, fromTop, packing }: Header, sou
 }
 function direct({ width, height, bits, fromTop, masks }: Header, source: Uint8Array, data: Uint8ClampedArray): boolean {
   const size = bits / 8, stride = ((width * bits + 31) >> 5) * 4, usual = bits === 16 ? [0x7c00, 0x3e0, 0x1f, 0] : [0xff0000, 0xff00, 0xff, 0xff000000], [red = 0, green = 0, blue = 0, clear = 0] = masks.length >= 3 ? masks : usual
-  const r = fieldOf(red), g = fieldOf(green), b = fieldOf(blue), a = fieldOf(clear)
+  const r = fieldOf(red), g = fieldOf(green), b = fieldOf(blue), a = fieldOf(bits === 32 && clear === 0 ? ~(red | green | blue) >>> 0 : clear)
   let seen = false
   for (let y = 0; y < height; y++) {
     let from = (fromTop ? y : height - 1 - y) * stride
@@ -72,14 +72,15 @@ function direct({ width, height, bits, fromTop, masks }: Header, source: Uint8Ar
   if (size !== 3 && !seen) for (let i = 3; i < data.length; i += 4) data[i] = 255
   return seen
 }
-export function readDib(info: Uint8Array, bits?: Uint8Array, usesNumbers = false): Dib | undefined {
+export type Allows = (width: number, height: number) => boolean
+export function readDib(info: Uint8Array, allows: Allows, bits?: Uint8Array, usesNumbers = false): Dib | undefined {
   const header = readHeader(info, usesNumbers)
   if (header === undefined) return undefined
   const { width, height, packing } = header, source = bits ?? info.subarray(Math.min(info.length, header.end))
   if (packing === jpeg || packing === png) return { kind: 'file', bytes: source, width, height }
   if (!fits(width, height) || ![1, 4, 8, 16, 24, 32].includes(header.bits) || source.length === 0) return undefined
   const packed = packing === run8 || packing === run4
-  if (!packed && ((width * header.bits + 31) >> 5) * 4 * height > source.length * 64 + 4_096) return undefined
+  if (!packed && ((width * header.bits + 31) >> 5) * 4 * height > source.length * 2 + 64 || !allows(width, height)) return undefined
   const pixels = blankPixels(width, height)
   const hasOpacity = header.bits <= 8 ? (indexed(header, source, pixels.data), false) : direct(header, source, pixels.data)
   return { kind: 'pixels', pixels, hasOpacity, twoColours: header.bits === 1 }

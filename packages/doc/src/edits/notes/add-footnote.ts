@@ -7,7 +7,7 @@ import type { Doc, DocReader } from '../../model/doc.ts'
 import { insertAt } from '../../model/inline-tree.ts'
 import { Making } from '../../model/making.ts'
 import { noteMark, notesSeat } from '../../model/notes.ts'
-import { At, insteadOf, paragraphAt, putting, stretchOf } from '../../model/targets.ts'
+import { At, insteadOf, paragraphAt, putting, offsetIn, stretchOf } from '../../model/targets.ts'
 import { runOf } from '../../model/text-changes.ts'
 import { withId } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
@@ -22,8 +22,8 @@ export const addFootnote = defineEdit<DocReader, Doc>()({
     if (doc.storyOf(at.id)?.path !== doc.main) return refuse('invalid', 'A footnote cannot stand in another footnote, a header or a footer')
     const { text } = doc.inline(at.element), words = input.behind === undefined ? undefined : stretchOf(text, { find: input.behind })
     if (isRefusal(words)) return words
-    const offset = words?.to ?? input.offset ?? text.length, making = new Making(doc, context), number = making.number()
-    if (offset > text.length) return refuse('invalid', `That paragraph has ${text.length} letters`)
+    const offset = offsetIn(text, words?.to ?? input.offset ?? text.length), making = new Making(doc, context), number = making.number()
+    if (isRefusal(offset)) return offset
     const seat = notesSeat(making)
     making.enter(seat.path)
     const inside = paragraphsFor(making, { paragraph: input.text }, element('w:pPr', {}, [element('w:pStyle', { 'w:val': making.standard('FootnoteText') })]))

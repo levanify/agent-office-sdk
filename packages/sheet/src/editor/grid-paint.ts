@@ -1,4 +1,4 @@
-import { PagePainter, type Frame } from '@office/draw'
+import { PagePainter, type Frame, type ShownPicture } from '@office/draw'
 import { surfaceOf, type Surface } from '@office/draw/editor'
 import { boxIn } from '../model/boxes.ts'
 import type { Box } from '../model/address.ts'
@@ -16,7 +16,7 @@ import { fillBox, movedBox } from './states/dragging.ts'
 import { fieldOf } from './states/sheet-editor.ts'
 
 type Context = CanvasRenderingContext2D
-export interface PictureBook { readonly picture: (media: string) => { readonly picture: CanvasImageSource; readonly width: number; readonly height: number } | undefined }
+export interface PictureBook { readonly picture: (media: string) => ShownPicture<CanvasImageSource> | undefined }
 export interface Outline { readonly box: Box; readonly colour: string; readonly width: number; readonly dash?: readonly number[]; readonly fill?: string; readonly name?: string }
 
 export function outlinesOf(view: SheetView): readonly Outline[] {

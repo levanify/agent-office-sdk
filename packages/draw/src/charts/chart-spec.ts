@@ -120,7 +120,7 @@ export type Finance =
   | { readonly kind: 'bridge'; readonly steps: Data; readonly totals: readonly number[]; readonly parts: Readonly<Record<'base' | 'up' | 'down' | 'total' | 'upBelow' | 'downBelow' | 'joinA' | 'joinB' | 'joinC' | 'top', number>> }
   | { readonly kind: 'football_field'; readonly low: Data; readonly high: Data; readonly middle?: Data | undefined; readonly parts: Readonly<Record<'base' | 'lower' | 'upper' | 'tail', number>> }
   | { readonly kind: 'stacked_totals'; readonly total: number }
-  | { readonly kind: 'growth'; readonly series: number; readonly fromRow: number; readonly toRow: number; readonly periods?: number | undefined }
+  | { readonly kind: 'growth'; readonly arrow: number; readonly series: number; readonly fromRow: number; readonly toRow: number; readonly periods?: number | undefined }
 
 export interface Straight { readonly series: number; readonly averageOf?: number | undefined }
 

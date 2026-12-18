@@ -6,7 +6,7 @@ import type { Touched, WorkbookReader } from '../model/workbook.ts'
 import { failures } from '../values/value.ts'
 import { agree, sameScalar } from './agreeing.ts'
 import { resultOf, steps, type CellNode } from './cell-node.ts'
-import { load, type ColumnReading } from './cells.ts'
+import { load, type LineReading } from './cells.ts'
 import { Evaluation, type Before, type Mood } from './evaluation.ts'
 import { areaOfBox } from './formula-reference.ts'
 import { roomFor } from './room.ts'
@@ -27,16 +27,16 @@ export class Calculator {
   readonly #differences: Difference[] = []
   readonly #differing = new Set<CellNode>()
   readonly #doubted: boolean
-  readonly #readsColumns: ColumnReading
+  readonly #readsLines: LineReading
   #workings: Workings
   #behind: readonly PlacedCell[] = []
   #unsure: readonly PlacedCell[] = []
   #restart = false
-  constructor(book: Workbook, readsColumns: ColumnReading = 'from an index') {
+  constructor(book: Workbook, readsLines: LineReading = 'from an index') {
     this.#book = book
-    this.#readsColumns = readsColumns
+    this.#readsLines = readsLines
     this.#evaluation = new Evaluation(book.calculation)
-    this.#workings = new Workings(book, this.#evaluation, readsColumns)
+    this.#workings = new Workings(book, this.#evaluation, readsLines)
     this.#doubted = this.#open()
   }
   get workings(): Workings { this.#catchUp(); return this.#workings }
@@ -146,7 +146,7 @@ export class Calculator {
     this.#unsure = []
     this.#restart = false
     this.#differing.clear()
-    this.#workings = new Workings(this.#book, this.#evaluation, this.#readsColumns, this.#workings.desk)
+    this.#workings = new Workings(this.#book, this.#evaluation, this.#readsLines, this.#workings.desk)
     const { calculating, orphans } = this.#workings
     for (const node of calculating) if (reliant.has(node.name)) node.relies = true
     this.#evaluate('rebuilding', calculating, onlyMoved, { draws })

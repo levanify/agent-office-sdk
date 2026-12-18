@@ -1,6 +1,7 @@
 import { degreesTo, cosine, sine } from './turning.ts'
 
-export type HeadKind = 'none' | 'triangle' | 'stealth' | 'diamond' | 'oval' | 'arrow'
+export const headKinds = ['none', 'triangle', 'stealth', 'diamond', 'oval', 'arrow'] as const
+export type HeadKind = (typeof headKinds)[number]
 export type HeadSize = 'sm' | 'med' | 'lg'
 export interface Head { readonly kind: HeadKind; readonly width: HeadSize; readonly length: HeadSize }
 export interface DrawnHead { readonly path: string; readonly filled: boolean }

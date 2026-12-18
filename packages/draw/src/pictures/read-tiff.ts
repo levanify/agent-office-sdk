@@ -1,5 +1,5 @@
 import { inflated } from '@office/ooxml'
-import { blankPixels, fits, type Pixels } from './pixels.ts'
+import { blankPixels, fits, turnedPixels, type Pixels } from './pixels.ts'
 
 const mostEntries = 400, mostValues = 200_000
 const sizes: ReadonlyMap<number, number> = new Map([[1, 1], [2, 1], [3, 2], [4, 4], [5, 8], [6, 1], [7, 1], [8, 2], [9, 4], [10, 8]])
@@ -63,7 +63,7 @@ export function tiffSize(bytes: Uint8Array): { readonly across: number; readonly
   const tags = readTags(bytes), one = (tag: number, otherwise: number): number => tags.get(tag)?.[0] ?? otherwise, unit = one(296, 2), dots = one(282, 0)
   return { across: one(256, 0), down: one(257, 0), dotsPerInch: dots === 0 || unit === 1 ? undefined : unit === 3 ? dots * 2.54 : dots, turn: one(274, 1) }
 }
-export type Tiff = { readonly kind: 'pixels'; readonly pixels: Pixels; readonly turn: number } | { readonly kind: 'refused'; readonly why: string }
+export type Tiff = { readonly kind: 'pixels'; readonly pixels: Pixels } | { readonly kind: 'refused'; readonly why: string }
 export function readTiff(bytes: Uint8Array): Tiff {
   const tags = readTags(bytes), one = (tag: number, otherwise: number): number => tags.get(tag)?.[0] ?? otherwise, refused = (why: string): Tiff => ({ kind: 'refused', why })
   const width = one(256, 0), height = one(257, 0), packing = one(259, 1), meaning = one(262, 1), samples = one(277, 1), bits = one(258, 1), guess = one(317, 1), apart = one(284, 1) === 2 && samples > 1
@@ -96,5 +96,5 @@ export function readTiff(bytes: Uint8Array): Tiff {
     else if (meaning === 3) { data[i] = (colours[a] ?? 0) / 257; data[i + 1] = (colours[many + a] ?? 0) / 257; data[i + 2] = (colours[2 * many + a] ?? 0) / 257 }
     else { const level = (meaning === 0 ? most - a : a) / most * 255; data[i] = level; data[i + 1] = level; data[i + 2] = level }
   }
-  return { kind: 'pixels', pixels, turn: one(274, 1) }
+  return { kind: 'pixels', pixels: turnedPixels(pixels, one(274, 1)) }
 }

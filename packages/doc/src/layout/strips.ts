@@ -4,7 +4,8 @@ import type { BlockId } from '../model/ids.ts'
 import type { Borders, Edges, Line } from '../model/lines.ts'
 import type { ShownParagraph } from './shown-paragraph.ts'
 
-export interface Floating { readonly anchor: Element; readonly width: number; readonly height: number; readonly behind: boolean; readonly draw: (x: number, y: number) => readonly Instruction[] }
+export interface DrawingName { readonly number: string; readonly chart: boolean }
+export interface Floating { readonly name: DrawingName | undefined; readonly anchor: Element; readonly width: number; readonly height: number; readonly behind: boolean; readonly draw: (x: number, y: number) => readonly Instruction[] }
 export interface Dress { readonly fill: string | undefined; readonly borders: Borders; readonly from: number; readonly to: number }
 interface Common {
   readonly height: number
@@ -27,9 +28,11 @@ export interface TextStrip extends Common {
   readonly closes: boolean
   readonly floats: readonly Floating[]
 }
-export interface PlacedStrip { readonly strip: Strip; readonly x: number; readonly y: number }
+export interface PlacedStrip { readonly strip: Strip; readonly x: number; readonly y: number; readonly repeated?: true }
 export interface CellPart {
   readonly block: BlockId | undefined
+  readonly column: number
+  readonly columns: number
   readonly x: number
   readonly width: number
   readonly fill: string | undefined
@@ -49,6 +52,9 @@ export interface RowStrip extends Common {
   readonly whole: boolean
 }
 export type Strip = TextStrip | RowStrip
+export interface Floats { readonly left: number; readonly right: number; readonly until: number; readonly barrierFrom: number; readonly barrierTo: number }
+export interface Carry { readonly after: number; readonly floats: Floats }
+export interface BlockStrips { readonly strips: readonly Strip[]; readonly carry: Carry }
 export interface Stack { readonly strips: readonly Strip[]; readonly after: number; readonly height: number }
 
 export function placedDown(strips: readonly Strip[]): { readonly placed: readonly PlacedStrip[]; readonly height: number } {

@@ -1,0 +1,28 @@
+import type { Spot } from '@office/draw/editor'
+import type { DocView } from './doc-view.ts'
+import { addPicture, replacePicture } from './raw-edits.ts'
+import { textIn } from './stretch-edits.ts'
+
+const pictures = /^image\/(png|jpeg|gif|webp|bmp|svg\+xml|tiff|x-emf|x-wmf)$/
+const nameOnly = (name: string): string => { const plain = name.replace(/\.[^.]*$/, '').replace(/[_-]+/g, ' ').trim(); return plain === '' ? 'Picture' : plain }
+async function sent(view: DocView, file: File): Promise<string> { return view.host.sendFile({ name: file.name === '' ? 'picture.png' : file.name, size: file.size, bytes: async () => new Uint8Array(await file.arrayBuffer()) }) }
+export function putFiles(view: DocView, files: readonly File[], spot: Spot = view.writing.writer.state.head): void {
+  const good = files.filter((f) => pictures.test(f.type))
+  if (!view.canEdit) { view.say('You can look at this file, and not change it'); return }
+  if (good.length === 0) { if (files.length > 0) view.say('Only pictures can be put in a document here'); return }
+  const work = async (): Promise<void> => {
+    view.say('Adding the picture')
+    for (const file of good) {
+      const upload = await sent(view, file), inside = textIn(view.doc, spot.block) === ''
+      view.edit([addPicture(inside ? { in: spot.block } : { after: spot.block }, { upload, description: nameOnly(file.name) })], 'Add a picture')
+    }
+    view.say(undefined)
+  }
+  const report = (): void => { view.say('We could not send that picture. Try it again') }
+  work().catch(report)
+}
+export function putInstead(view: DocView, picture: string, file: File): void {
+  const report = (): void => { view.say('We could not send that picture. Try it again') }
+  view.say('Replacing the picture')
+  sent(view, file).then((upload) => { if (view.edit([replacePicture(picture, upload)], 'Replace a picture')) view.say(undefined) }, report)
+}

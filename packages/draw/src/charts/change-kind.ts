@@ -34,6 +34,7 @@ const asPercent = (axes: Axes, percent: boolean, was: boolean, format: string | 
 export function withKind(chart: Chart, change: KindChange, house: House, source: Source): Chart | Refusal<Wrong> {
   const { spec } = chart, { plot } = spec, to = onAxes[change.kind]
   if (change.kind === 'scatter' || change.kind === 'bubble') return asDots(spec, change, source)
+  if (spec.finance?.kind === 'growth' && change.kind === 'line') return chart
   if (plot.kind === 'dots') return fromDots(spec, plot, change, house, source)
   const drawn: Drawn = to === undefined ? (change.kind === 'pie' ? 'pie' : 'rings') : drawnAs({ kind: to[0], stack: to[1] }), derived = new Set([...derivedNumbers(spec)].filter((n) => !spec.straights.some((s) => s.series === n)))
   const lines = some(plainLines(spec, derived)), lost = wouldLose((lines ?? []).flatMap((l) => lostPieces(l, drawn)), change.mayLose)
@@ -53,7 +54,7 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
   const axes = plot.kind === 'axes' ? plot.first : usualAxes(plot.rows.labels, own[0].values.format, false, true), wasFlat = axes.x.side === 'left' || axes.x.side === 'right'
   const turned = (kind === 'bar') === wasFlat ? axes : kind === 'bar' ? flat(axes) : upright(axes), group = plot.kind === 'axes' && plot.groups.length === 1 && plot.groups[0].kind === kind ? { ...plot.groups[0], stack, overlap: newGroup(kind, stack, 'first', own).overlap, series: own } : newGroup(kind, stack, 'first', own)
   const lineBack = plot.kind === 'axes' ? plot.groups.flatMap((g) => g.series).filter((s) => straight.has(s.number)) : [], lineGroup = some(lineBack), legend = plot.kind === 'axes' ? (spec.finance === undefined || spec.finance.kind === 'growth' ? spec.legend : own.length > 1 ? spec.legend ?? legendAt('bottom') : undefined) : own.length > 1 ? spec.legend ?? legendAt('bottom') : undefined
-  return settled({ ...common, legend, finance: spec.finance?.kind === 'growth' && kind === 'line' ? spec.finance : undefined, plot: { kind: 'axes', rows: plot.rows, groups: lineGroup === undefined ? [group] : [group, newGroup('line', 'none', 'first', lineGroup)], first: asPercent(turned, stack === 'percent', percentBefore, own[0].values.format) } })
+  return settled({ ...common, legend, plot: { kind: 'axes', rows: plot.rows, groups: lineGroup === undefined ? [group] : [group, newGroup('line', 'none', 'first', lineGroup)], first: asPercent(turned, stack === 'percent', percentBefore, own[0].values.format) } })
 }
 function plainLines(spec: ChartSpec, derived: ReadonlySet<number>): readonly Line[] {
   const { finance } = spec, like = (data: Data, number: number, name: string): Line => ({ ...newLine({ name: { text: name }, values: data }, number, 'column') })
@@ -67,7 +68,7 @@ function asDots(spec: ChartSpec, change: KindChange, source: Source): Chart | Re
   if (plot.kind !== 'dots' && (spec.finance !== undefined && spec.finance.kind !== 'growth')) return refuse('not_that_kind', 'A finance chart cannot become a scatter chart. Make a new one')
   const held = readsPosition(spec)
   if (held !== undefined) return refuse('unknown_content', `This chart has ${held}. Remove them first`)
-  const old = plot.kind === 'dots' ? plot.series : linesOf(spec), wasDrawn = (number: number): Drawn => (plot.kind === 'dots' ? (plot.sized ? 'bubble' : 'dots') : plot.kind === 'axes' ? drawnAs(plot.groups.find((g) => g.series.some((s) => s.number === number)) ?? plot.groups[0]) : plot.kind)
+  const old = plot.kind === 'dots' ? plot.series : linesOf(spec).filter((l) => spec.finance?.kind !== 'growth' || l.number !== spec.finance.arrow), wasDrawn = (number: number): Drawn => (plot.kind === 'dots' ? (plot.sized ? 'bubble' : 'dots') : plot.kind === 'axes' ? drawnAs(plot.groups.find((g) => g.series.some((s) => s.number === number)) ?? plot.groups[0]) : plot.kind)
   const lost = wouldLose(old.flatMap((s) => lostPieces(s, drawn)), change.mayLose)
   if (lost !== undefined) return lost
   const dressed = (s: Line | Dots, x: Data, y: Data, size: Data | undefined, keys: readonly number[]): Dots => {

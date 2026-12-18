@@ -1,3 +1,4 @@
+import { hexOf } from '../pictures/bytes.ts'
 import type { Instruction, Matrix } from '../model/drawing.ts'
 import { blankPixels, type Pixels } from '../pictures/pixels.ts'
 import { solid, undoOpacity, type Dib } from '../pictures/read-dib.ts'
@@ -28,6 +29,15 @@ const inked = (pixels: Pixels, colour: string, whereDark: boolean): Pixels => {
   const n = Number.parseInt(colour.slice(1), 16)
   return changed(pixels, (out, from, i) => { const light = from[i] ?? 0; put(out, i, n >> 16 & 255, n >> 8 & 255, n & 255, whereDark ? 255 - light : light) })
 }
+function cutOut(ask: RasterAsk): RasterAsk {
+  const { picture, from: [x, y, width, height] } = ask
+  if (picture?.kind !== 'pixels' || ask.rule === copy) return ask
+  const { pixels } = picture
+  if (![x, y, width, height].every(Number.isInteger) || x < 0 || y < 0 || width <= 0 || height <= 0 || x + width > pixels.width || y + height > pixels.height || width === pixels.width && height === pixels.height) return ask
+  const out = blankPixels(width, height)
+  for (let row = 0; row < height; row++) { const at = ((y + row) * pixels.width + x) * 4; out.data.set(pixels.data.subarray(at, at + width * 4), row * width * 4) }
+  return { ...ask, from: [0, 0, width, height], picture: { ...picture, pixels: out } }
+}
 const sameSize = (a: Pixels, b: Pixels): boolean => a.width === b.width && a.height === b.height
 
 export class RasterMarks {
@@ -42,8 +52,8 @@ export class RasterMarks {
       this.#mark({ kind: 'pixels', pixels: ask.rule === and ? darkened(pixels) : lightened(pixels) }, pixels.width, pixels.height, ask)
     }
   }
-  readonly draw = (ask: RasterAsk): void => {
-    const { picture, rule, keepsOpacity, ink } = ask
+  readonly draw = (given: RasterAsk): void => {
+    const ask = cutOut(given), { picture, rule, keepsOpacity, ink } = ask
     if (picture === undefined) { this.#out.note('A picture inside a metafile cannot be read, and is left out'); return }
     if (picture.kind === 'file') { this.settle(); this.#mark(picture, picture.width, picture.height, ask); return }
     const { pixels } = picture
@@ -64,7 +74,7 @@ export class RasterMarks {
   }
   #mark(picture: InsidePicture, width: number, height: number, { from: [left, top, wide, high], box, clip, opacity }: RasterAsk): void {
     const media = this.#out.keep(picture)
-    if (media === undefined || width <= 0 || height <= 0) return
+    if (width <= 0 || height <= 0) return
     const crop = { left: left / width, top: top / height, right: 1 - (left + wide) / width, bottom: 1 - (top + high) / height }, cropped = wide > 0 && high > 0 && Object.values(crop).some((n) => Math.abs(n) > 1e-6), more = { ...(cropped ? { crop } : {}), ...(opacity === undefined || opacity >= 1 ? {} : { opacity }) }
     const [a, b, c, d, e, f] = box, across = acrossOf(box), down = downOf(box)
     if (across <= 0 || down <= 0) return
@@ -74,10 +84,15 @@ export class RasterMarks {
     this.#out.add(clip, [mark])
   }
 }
+function onlyColour({ data }: Pixels): string | undefined {
+  for (let i = 0; i < data.length; i++) if (data[i] !== data[i & 3] || (i & 3) === 3 && data[i] !== 255) return undefined
+  return hexOf(data[0] ?? 0, data[1] ?? 0, data[2] ?? 0)
+}
 export function tiles(out: Collected, clip: Clip, picture: InsidePicture, path: string, frame: { readonly x: number; readonly y: number; readonly width: number; readonly height: number }, each: { readonly width: number; readonly height: number }, matrix: Matrix = same): void {
-  const media = out.keep(picture)
-  if (media === undefined || !(each.width > 0) || !(each.height > 0)) return
-  const enough = 3_000, count = frame.width / each.width * (frame.height / each.height), larger = count > enough ? Math.ceil(Math.sqrt(count / enough)) : 1, width = each.width * larger, height = each.height * larger, inside: Instruction[] = []
+  if (!(each.width > 0) || !(each.height > 0)) return
+  const colour = picture.kind === 'pixels' ? onlyColour(picture.pixels) : undefined
+  if (colour !== undefined) { out.add(clip, [{ kind: 'path', path, fill: { kind: 'solid', colour } }]); return }
+  const enough = 60, most = 3_000, count = frame.width / each.width * (frame.height / each.height), wanted = Math.ceil(Math.sqrt(count / enough)), { media, times } = out.keepRepeated(picture, wanted), left = count / (times * times), larger = left > most ? Math.ceil(Math.sqrt(left / most)) : 1, width = each.width * times * larger, height = each.height * times * larger, inside: Instruction[] = []
   if (larger > 1) out.note('A fill of very many small tiles is drawn with larger tiles')
   for (let y = Math.floor(frame.y / height) * height; y < frame.y + frame.height; y += height) for (let x = Math.floor(frame.x / width) * width; x < frame.x + frame.width; x += width) inside.push({ kind: 'picture', media, frame: { x: tidy(x), y: tidy(y), width, height } })
   out.add(clip, [{ kind: 'clip', path, inside: matrix === same ? inside : [{ kind: 'group', matrix, inside }] }])

@@ -55,7 +55,18 @@ export function textAt(doc: DocReader, address: string): TextPlace | Invalid {
   return { id: at.id, holder: element, paragraphs, text: paragraphs.map((p) => doc.inline(p).text).join('\n') }
 }
 export interface Stretch { readonly from: number; readonly to: number }
+const halves = (text: string, at: number): boolean => /^[\uDC00-\uDFFF]/.test(text.slice(at, at + 1)) && /[\uD800-\uDBFF]$/.test(text.slice(0, at))
+export function offsetIn(text: string, at: number): number | Invalid {
+  if (at > text.length) return refuse('invalid', `That paragraph has ${text.length} letters`)
+  return halves(text, at) ? refuse('invalid', `Offset ${at} is in the middle of one sign, such as an emoji. Take ${at - 1} or ${at + 1}`) : at
+}
 export function stretchOf(text: string, part: TextPart | undefined, words?: Stretch): Stretch | Invalid {
+  const found = stretchSaid(text, part, words)
+  if (isRefusal(found)) return found
+  const from = offsetIn(text, found.from), to = offsetIn(text, found.to)
+  return isRefusal(from) ? from : isRefusal(to) ? to : found
+}
+function stretchSaid(text: string, part: TextPart | undefined, words: Stretch | undefined): Stretch | Invalid {
   if (part === undefined) return words ?? { from: 0, to: text.length }
   if ('from' in part) return part.to >= part.from && part.to <= text.length ? { from: part.from, to: part.to } : refuse('invalid', `That text has ${text.length} letters`)
   const starts: number[] = []

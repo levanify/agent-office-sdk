@@ -94,7 +94,7 @@ export function shiftCells(to: Recording, { from, to: onto, way }: Shifting): vo
   for (const { cell, next } of moves) {
     if (next === undefined) continue
     const master = cell.spilledFrom === undefined ? undefined : landing(cell.spilledFrom.row, cell.spilledFrom.column)
-    to.cell(onto, next.row, next.column, master === undefined || typeof master === 'string' ? cell : { ...cell, spilledFrom: master })
+    to.cell(onto, next.row, next.column, master === undefined ? cell : typeof master === 'string' ? { ...cell, result: undefined, spilledFrom: undefined } : { ...cell, spilledFrom: master })
   }
   const landed = new Set(moves.flatMap((m) => (m.next === undefined ? [] : [`${m.next.row}/${m.next.column}`]))), follow = whenCellsMove(sheet, target, way.range, way.reach)
   const regions = (areas: readonly Area[]): Regions => {

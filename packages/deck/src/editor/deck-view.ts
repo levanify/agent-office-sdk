@@ -65,6 +65,7 @@ export class DeckView {
   #menu: MenuShown | undefined
   #copied: Copied | undefined
   #notice: string | undefined
+  #notesShown = true
   #writing: SlideWriting | undefined
   #rehearsal: { readonly of: Rehearsal; readonly version: number; readonly slide: string } | undefined
   #preview: Preview | undefined
@@ -98,6 +99,7 @@ export class DeckView {
   get dialog(): DialogName | undefined { return this.#dialog }
   get menu(): MenuShown | undefined { return this.#menu }
   get copied(): Copied | undefined { return this.#copied }
+  get notesShown(): boolean { return this.#notesShown }
   get notice(): string | undefined { return this.#notice }
   get writing(): SlideWriting | undefined { return this.#writing }
   get lifetime(): Lifetime { return this.#lifetime }
@@ -126,7 +128,7 @@ export class DeckView {
     const lifetime = this.#lifetime = new Lifetime()
     this.#ask = oncePerFrame(lifetime, this.#paint)
     lifetime.follow(this.host.subscribe, this.#hostChanged)
-    this.pictures.begin(lifetime, () => this.deck, () => { this.strip.changed(); this.ask() })
+    this.pictures.begin(lifetime, () => this.deck, this.fonts, () => { this.strip.changed(); this.ask() })
     this.strip.begin(lifetime)
     if (this.#scroller !== undefined) {
       lifetime.until(watchSize(this.#scroller, this.#ask))
@@ -162,7 +164,7 @@ export class DeckView {
     const { doing } = after
     if (doing.kind !== 'writing' && before.doing.kind === 'writing' || doing.kind === 'writing' && before.doing.kind === 'writing' && doing.attempt !== before.doing.attempt) { this.#writing?.close(); this.#writing = undefined; this.host.release() }
     if (doing.kind === 'writing' && (before.doing.kind !== 'writing' || before.doing.attempt !== doing.attempt)) { this.#writing = new SlideWriting(this, doing.at); this.#hold(doing.attempt, doing.at) }
-    if (after.choice !== before.choice) { this.#notice = undefined; this.#awaited = undefined; this.#index = Math.max(0, this.deck.slides.findIndex((s) => s.id === after.choice.slide)) }
+    if (after.choice !== before.choice) { this.list.tell(); this.#notice = undefined; this.#awaited = undefined; this.#index = Math.max(0, this.deck.slides.findIndex((s) => s.id === after.choice.slide)) }
     if (after.choice.slide !== before.choice.slide) { this.list.reveal(after.choice.slide); this.#wish = { x: 0, y: 0 } }
     if (questionShown(after) !== undefined) this.#menu = undefined
     this.followers.tell('state')
@@ -251,6 +253,7 @@ export class DeckView {
     if (view.version !== this.#version) { this.#version = view.version; this.#follow(); this.strip.changed(); this.#takeNew() }
     for (const { turn, says, message, edits } of view.lost) if (!this.#state.questions.some((q) => q.kind === 'lost' && q.turn === turn)) this.send({ kind: 'ask', question: { kind: 'lost', turn, says, message, at: edits.flatMap((e) => JSON.stringify(e).match(/s_[0-9A-Za-z]+/g) ?? []) } })
     if (view.goTo !== undefined && view.goTo.turn !== this.#went) { this.#went = view.goTo.turn; this.goToPlace(view.goTo.place) }
+    this.list.tell()
     this.followers.tell('state')
     this.ask()
   }
@@ -307,6 +310,7 @@ export class DeckView {
   readonly openMenu = (menu: MenuShown | undefined): void => { this.#menu = menu; this.followers.tell('state'); if (menu === undefined) this.takeKeys() }
   readonly keepCopied = (copied: Copied | undefined): void => { this.#copied = copied; this.followers.tell('state'); this.ask() }
   readonly present = (slide: string | undefined): void => { this.#presenting = slide; this.followers.tell('state'); if (slide === undefined) this.takeKeys() }
+  readonly showNotes = (shown: boolean): void => { this.#notesShown = shown; this.followers.tell('state') }
   readonly hoverOn = (id: string | undefined): void => { if (this.#hover === id) return; this.#hover = id; this.ask() }
   readonly spot = (id: string): ShapeSpot | undefined => spotOf(this.page, id)
 }

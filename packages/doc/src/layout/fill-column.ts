@@ -1,23 +1,26 @@
 import type { PlacedStrip, RowStrip, Strip } from './strips.ts'
+import type { StripSource } from './strip-source.ts'
 import { splitRow } from './table-strips.ts'
 
-export interface Queue { readonly strips: readonly Strip[]; readonly at: number; readonly rest: Strip | undefined }
+export interface Queue { readonly strips: StripSource; readonly at: number; readonly rest: Strip | undefined }
 export interface NoteRoom { readonly heightOf: (notes: readonly string[]) => number }
 export interface Filled { readonly placed: readonly PlacedStrip[]; readonly height: number; readonly notes: readonly string[]; readonly queue: Queue; readonly ended: 'page' | 'column' | undefined }
+export interface Column extends Filled { readonly looked: number }
 interface Held { readonly strip: Strip; readonly y: number; readonly at: number; readonly notes: readonly string[]; readonly repeated: boolean; readonly height: number }
 
-const peek = (queue: Queue): Strip | undefined => queue.rest ?? queue.strips[queue.at]
+const peek = (queue: Queue): Strip | undefined => queue.rest ?? queue.strips.get(queue.at)
 export const isEmpty = (queue: Queue): boolean => peek(queue) === undefined
 const headersBefore = (strip: Strip | undefined): readonly RowStrip[] => (strip?.kind === 'row' && strip.index >= strip.table.headers.length ? strip.table.headers : [])
 
-export function fillColumn(start: Queue, room: number, notesThere: NoteRoom, top: { readonly fresh: boolean; readonly gap: boolean }): Filled {
+export function fillColumn(start: Queue, room: number, notesThere: NoteRoom, top: { readonly fresh: boolean; readonly gap: boolean }): Column {
   const held: Held[] = []
-  let queue = start, y = 0, ended: Filled['ended'], continues = true
+  let queue = start, looked = start.at + 1, y = 0, ended: Filled['ended'], continues = true
   const notes = (): readonly string[] => held.flatMap((h) => h.notes)
   if (top.fresh) for (const header of headersBefore(peek(queue))) { if (header.height * 2 > room) break; held.push({ strip: header, y, at: queue.at, notes: [], repeated: true, height: header.height }); y += header.height }
-  const result = (): Filled => ({ placed: held.map(({ strip, y: at }) => ({ strip, x: 0, y: at })), height: y, notes: notes(), queue, ended })
+  const result = (): Column => ({ placed: held.map(({ strip, y: at, repeated }) => ({ strip, x: 0, y: at, ...(repeated ? { repeated } : {}) })), height: y, notes: notes(), queue, ended, looked })
   while (continues) {
     const strip = peek(queue)
+    looked = Math.max(looked, queue.at + 1)
     if (strip === undefined) return result()
     const own = held.some((h) => !h.repeated), first = !own && top.fresh
     if (strip.starts && (own || !top.fresh) && queue.rest === undefined) { ended = 'page'; return result() }

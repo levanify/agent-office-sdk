@@ -5,7 +5,7 @@ import type { BlockId } from '../model/ids.ts'
 import { keyOf } from '../model/steps.ts'
 import { columnLetters, seatsOf } from '../model/table-grid.ts'
 import { idOf, sameTree } from '../model/tree.ts'
-import { kindOfParagraph, shorter, styleOfParagraph, textInside, textOfBlock } from './block-words.ts'
+import { kindOfParagraph, shorter, styleOfParagraph, styleSaid, textInside, textOfBlock } from './block-words.ts'
 import { edgesIn, notesIn, type TextEntry } from './content.ts'
 import { inPlace } from './in-place.ts'
 import { hunksOf } from './word-changes.ts'
@@ -52,7 +52,7 @@ function ofEntries(before: readonly TextEntry[], after: readonly TextEntry[], na
   return [...before.filter((e) => !here.has(e.id)).map((e) => ({ place: name(e), textBefore: cut(e.text) })), ...after.flatMap((e) => { const was = old.get(e.id); return was === undefined ? [{ place: name(e), textAfter: cut(e.text) }] : was.text === e.text ? [] : worded(name(e), was.text, e.text) })]
 }
 function ofStyles(before: DocReader, after: DocReader): readonly Difference[] {
-  const slots = (doc: DocReader): ReadonlyMap<string, Element> => new Map(doc.formatting.sheet.all.map((s) => [keyOf(s.element), s.element])), old = slots(before), name = (doc: DocReader, e: Element): string => doc.formatting.sheet.all.find((s) => s.element === e)?.name ?? ''
+  const slots = (doc: DocReader): ReadonlyMap<string, Element> => new Map(doc.formatting.sheet.all.map((s) => [keyOf(s.element), s.element])), old = slots(before), name = (doc: DocReader, e: Element): string => styleSaid(doc.formatting.sheet.all.find((s) => s.element === e)?.name ?? '')
   return [...slots(after)].flatMap(([key, e]) => { const was = old.get(key); return was === undefined ? [{ place: `the style ${name(after, e)}`, textAfter: 'A new style' }] : writeXml(was, false) === writeXml(e, false) ? [] : [{ place: `the style ${name(after, e)}`, textAfter: 'Looks different' }] })
 }
 const ofSections = (before: DocReader, after: DocReader): readonly Difference[] => after.sections.flatMap((s) => { const was = before.sections.find((x) => x.id === s.id); return was === undefined || sameTree(was.properties, s.properties) ? [] : [{ place: `section ${s.number}`, textAfter: 'The pages are set up differently' }] })

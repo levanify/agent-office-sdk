@@ -1,13 +1,14 @@
 import { UserText, type Place } from '@office/core'
 import { Margin, type HasMargin, type Link, type LinkId, type Media, type Source, type SourceId, type WritesMargin } from '@office/draw'
 import { canonicalXml, elementsOf, everyElement, readXml, textOfBytes, type Element, type Relation } from '@office/ooxml'
-import { addressOf, anchorFor } from './address.ts'
+import { addressOf, anchorFor, readFootnotes } from './address.ts'
 import { base64 } from './base64.ts'
 import { blocksOf, paragraphsIn, sectionsOf, type Block, type Section } from './flow.ts'
 import { Formatting } from './formatting.ts'
 import { PartPath, SlotKey, type BlockId } from './ids.ts'
 import { readInline, type Inline } from './inline.ts'
-import { ListCounter, type ListLabel } from './numbering.ts'
+import { countedLists, type CountedLists } from './list-labels.ts'
+import type { ListLabel } from './numbering.ts'
 import { referenceNumbers, settledNumbers, type Numbers, type SettledBlocks, type SettledNumbers } from './reference-numbers.ts'
 import { relationTypes, treeIn, type Part } from './parts.ts'
 import { placeOfBlock } from './places.ts'
@@ -22,7 +23,9 @@ export interface DocReader extends HasMargin {
   readonly main: PartPath
   readonly version: number
   readonly blocks: readonly Block[]
+  readonly paragraphs: readonly Element[]
   readonly sections: readonly Section[]
+  readonly footnotes: readonly BlockId[]
   readonly formatting: Formatting
   readonly paths: readonly string[]
   readonly body: StoryReader
@@ -33,8 +36,11 @@ export interface DocReader extends HasMargin {
   readonly placeOf: (id: BlockId) => Place
   readonly blockAt: (id: BlockId) => number | undefined
   readonly inline: (paragraph: Element) => Inline
-  readonly holds: (paragraph: Element) => Holds
+  readonly holds: (block: Element) => Holds
+  readonly paragraphsOf: (block: Element) => readonly Element[]
   readonly label: (id: BlockId) => ListLabel | undefined
+  readonly labels: ReadonlyMap<BlockId, ListLabel>
+  readonly resources: number
   readonly part: (path: string) => Part | undefined
   readonly tree: (path: string) => Element | undefined
   readonly related: (kind: keyof typeof relationTypes) => string | undefined
@@ -43,7 +49,7 @@ export interface DocReader extends HasMargin {
   readonly media: (path: string) => Media | undefined
   readonly chart: (path: string) => Element | undefined
 }
-export interface Holds { readonly fields: boolean; readonly bookmarks: boolean }
+export interface Holds { readonly fields: boolean; readonly bookmarks: boolean; readonly notes: boolean; readonly objects: boolean }
 export interface DocStart {
   readonly title: string
   readonly savedTitle: string
@@ -54,7 +60,8 @@ export interface DocStart {
 }
 
 const storyNames: ReadonlySet<string> = new Set(['w:document', 'w:hdr', 'w:ftr', 'w:footnotes', 'w:endnotes'])
-const nothing: Readonly<Holds> = { fields: false, bookmarks: false }
+const nothing: Readonly<Holds> = { fields: false, bookmarks: false, notes: false, objects: false }
+const objects: ReadonlySet<string> = new Set(['w:drawing', 'w:pict', 'w:object'])
 const lasting = <T,>(version: number, value: T) => ({ version, value })
 
 export class Doc implements DocReader, WritesMargin {
@@ -73,9 +80,14 @@ export class Doc implements DocReader, WritesMargin {
   #recording: Step[] | undefined
   #numbers: Numbers | undefined
   #formatting: { readonly from: readonly (Element | undefined)[]; readonly value: Formatting } | undefined
+  readonly #inside = new WeakMap<Element, readonly Element[]>()
+  #resources = 0
   #blocks: { readonly version: number; readonly value: readonly Block[] } | undefined
+  #paragraphs: { readonly version: number; readonly value: readonly Element[] } | undefined
+  #counted: { readonly version: number; readonly value: Numbers } | undefined
+  #listed: CountedLists | undefined
   #sections: { readonly version: number; readonly value: readonly Section[] } | undefined
-  #labels: { readonly version: number; readonly value: ReadonlyMap<BlockId, ListLabel> } | undefined
+  #footnotes: { readonly version: number; readonly value: readonly BlockId[] } | undefined
   #order: { readonly version: number; readonly value: ReadonlyMap<BlockId, number> } | undefined
   constructor(start: DocStart) {
     this.#title = start.title
@@ -90,7 +102,7 @@ export class Doc implements DocReader, WritesMargin {
   get title(): string { return this.#title }
   get version(): number { return this.#version }
   get paths(): readonly string[] { return [...this.#parts.keys()] }
-  get stories(): readonly Story[] { return [...this.#stories.values()] }
+  get stories(): readonly Story[] { return [...this.#stories.values()].sort((a, b) => (a.path === b.path ? 0 : a.path === this.main || (b.path !== this.main && a.path < b.path) ? -1 : 1)) }
   get body(): Story { return this.#must(this.#stories.get(this.main)) }
   get formatting(): Formatting {
     const from = [this.#relatedTree('styles'), this.#relatedTree('numbering'), this.#relatedTree('theme')]
@@ -98,12 +110,25 @@ export class Doc implements DocReader, WritesMargin {
     return this.#formatting.value
   }
   get blocks(): readonly Block[] {
-    if (this.#blocks?.version !== this.#version) this.#blocks = lasting(this.#version, blocksOf(this.body.blocks))
+    if (this.#blocks?.version !== this.#version) this.#blocks = lasting(this.#version, blocksOf(this.body.blocks, this.#blocks?.value))
     return this.#blocks.value
+  }
+  get paragraphs(): readonly Element[] {
+    if (this.#paragraphs?.version !== this.#version) this.#paragraphs = lasting(this.#version, this.blocks.flatMap((b) => this.paragraphsOf(b.element)))
+    return this.#paragraphs.value
+  }
+  get resources(): number { return this.#resources }
+  get labels(): ReadonlyMap<BlockId, ListLabel> {
+    if (this.#listed?.version !== this.#version) this.#listed = countedLists(this, this.#listed)
+    return this.#listed.labels
   }
   get sections(): readonly Section[] {
     if (this.#sections?.version !== this.#version) this.#sections = lasting(this.#version, sectionsOf(this.body.container, this.blocks))
     return this.#sections.value
+  }
+  get footnotes(): readonly BlockId[] {
+    if (this.#footnotes?.version !== this.#version) this.#footnotes = lasting(this.#version, readFootnotes(this))
+    return this.#footnotes.value
   }
   readonly story = (path: string): Story | undefined => this.#stories.get(path)
   readonly storyOf = (id: BlockId): Story | undefined => { for (const s of this.#stories.values()) if (s.has(id)) return s; return undefined }
@@ -120,19 +145,23 @@ export class Doc implements DocReader, WritesMargin {
     this.#inline.set(paragraph, made)
     return made
   }
-  readonly holds = (paragraph: Element): Holds => {
-    const known = this.#holds.get(paragraph)
+  readonly holds = (block: Element): Holds => {
+    const known = this.#holds.get(block)
     if (known !== undefined) return known
-    let { fields, bookmarks } = nothing
-    for (const e of everyElement(paragraph)) if (e.name === 'w:fldChar' || e.name === 'w:fldSimple') fields = true; else if (e.name === 'w:bookmarkStart') bookmarks = true
-    const made = fields || bookmarks ? { fields, bookmarks } : nothing
-    this.#holds.set(paragraph, made)
+    let { fields, bookmarks, notes, objects: drawn } = nothing
+    for (const e of everyElement(block)) if (e.name === 'w:fldChar' || e.name === 'w:fldSimple') fields = true; else if (e.name === 'w:bookmarkStart') bookmarks = true; else if (e.name.endsWith('noteReference')) notes = true; else if (objects.has(e.name)) drawn = true
+    const made = fields || bookmarks || notes || drawn ? { fields, bookmarks, notes, objects: drawn } : nothing
+    this.#holds.set(block, made)
     return made
   }
-  readonly label = (id: BlockId): ListLabel | undefined => {
-    if (this.#labels?.version !== this.#version) this.#labels = lasting(this.#version, this.#count())
-    return this.#labels.value.get(id)
+  readonly paragraphsOf = (block: Element): readonly Element[] => {
+    const known = this.#inside.get(block)
+    if (known !== undefined) return known
+    const made = block.name === 'w:p' ? [block] : [...paragraphsIn([block])]
+    this.#inside.set(block, made)
+    return made
   }
+  readonly label = (id: BlockId): ListLabel | undefined => this.labels.get(id)
   readonly part = (path: string): Part | undefined => this.#parts.get(path)
   readonly tree = (path: string): Element | undefined => this.#stories.get(path)?.tree ?? treeIn(this.#parts.get(path))
   readonly related = (kind: keyof typeof relationTypes): string | undefined => this.#parts.get(this.main)?.relations.find((r) => !r.external && r.type === relationTypes[kind])?.target
@@ -152,14 +181,14 @@ export class Doc implements DocReader, WritesMargin {
   readonly rename = (title: string): void => { const before = this.#title; this.#title = title; this.#did({ kind: 'title', title: UserText.parse(before) }) }
   readonly record = (change: () => void): readonly Step[] => {
     const outer = this.#recording, mine: Step[] = []
-    this.#numbers ??= referenceNumbers(this)
+    this.#numbers ??= this.#count()
     this.#recording = mine
     change()
     this.#recording = outer
     return mine
   }
   readonly settle = (): SettledNumbers | undefined => {
-    const settled = this.#numbers === undefined ? undefined : settledNumbers(this, this.#numbers, referenceNumbers(this))
+    const settled = this.#numbers === undefined ? undefined : settledNumbers(this, this.#numbers, this.#count())
     if (settled === undefined) this.#numbers = undefined; else this.putSettled(settled.after)
     return settled
   }
@@ -196,6 +225,7 @@ export class Doc implements DocReader, WritesMargin {
   }
   readonly putPart = (path: string, next: Part | undefined): void => {
     const before = this.#parts.get(path), tree = this.tree(path)
+    this.#resources++
     if (next === undefined) this.#parts.delete(path); else this.#parts.set(path, next)
     this.#stories.delete(path)
     if (next !== undefined) this.#tell(path, next)
@@ -207,6 +237,7 @@ export class Doc implements DocReader, WritesMargin {
     const part = this.#must(this.#parts.get(path)), before = part.relations.find((r) => r.id === id), next = to === undefined ? undefined : { id, type: to.type, target: to.target, external: to.external }
     const relations = next === undefined ? part.relations.filter((r) => r !== before) : before === undefined ? [...part.relations, next] : part.relations.map((r) => (r === before ? next : r))
     this.#parts.set(path, { ...part, relations })
+    this.#resources++
     this.#did({ kind: 'relation', path: PartPath.parse(path), id: SlotKey.parse(id), to: before === undefined ? null : storedRelation(before) })
   }
   readonly putSlot = (path: string, key: string, next: Element | undefined): void => {
@@ -226,16 +257,9 @@ export class Doc implements DocReader, WritesMargin {
   }
   #tell(path: string, part: Part): void { if (part.content.kind === 'tree' && storyNames.has(part.content.tree.name)) this.#stories.set(path, new Story(PartPath.parse(path), part.content.tree)) }
   #relatedTree(kind: keyof typeof relationTypes): Element | undefined { const path = this.related(kind); return path === undefined ? undefined : treeIn(this.#parts.get(path)) }
-  #count(): ReadonlyMap<BlockId, ListLabel> {
-    const { formatting } = this, labels = new Map<BlockId, ListLabel>()
-    for (const story of this.#stories.values()) {
-      const counter = new ListCounter(formatting.numbering)
-      for (const p of paragraphsIn(story.path === this.main ? story.blocks : story.blocks.flatMap((b) => (b.name === 'w:footnote' || b.name === 'w:endnote' ? elementsOf(b) : [b])))) {
-        const place = formatting.paragraph(p).list, label = place === undefined ? undefined : counter.next(place), id = idOf(p)
-        if (label !== undefined && id !== undefined) labels.set(id, label)
-      }
-    }
-    return labels
+  #count(): Numbers {
+    if (this.#counted?.version !== this.#version) this.#counted = lasting(this.#version, referenceNumbers(this))
+    return this.#counted.value
   }
 }
 const storedRelation = (r: Relation) => ({ id: SlotKey.parse(r.id), type: UserText.parse(r.type), target: UserText.parse(r.target), external: r.external })

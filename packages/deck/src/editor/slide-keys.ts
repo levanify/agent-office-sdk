@@ -97,7 +97,7 @@ export function pressed(view: DeckView, event: KeyboardEvent): void {
     case 'End': take(event, () => { view.turnSlide(view.deck.slides.length) }); return
     case 'Enter': take(event, () => { if (view.state.doing.kind === 'cropping') view.send({ kind: 'stop' }); else beginWriting(view, true) }); return
     case 'F2': take(event, () => { beginWriting(view, false) }); return
-    default:
+    default: if (!mod && (event.key.length === 1 || event.key === 'Dead' || event.key === 'Process') && (view.choice.cells !== undefined || view.chosen[0]?.kind !== 'table')) beginWriting(view, true)
   }
 }
 const everywhere: readonly CommandName[] = ['find', 'undo', 'redo']

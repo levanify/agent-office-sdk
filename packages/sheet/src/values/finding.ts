@@ -1,11 +1,11 @@
 import type { ErrorValue, Scalar } from '../model/cell.ts'
-import type { ColumnIndex } from './column-index.ts'
+import type { LineIndex } from './line-index.ts'
 import { compare, kindOrder, sameWords, type Plain } from './comparing.ts'
 import { hasWildcard, wildcard, type Judge } from './criteria.ts'
 import type { Desk } from './desk.ts'
 import { Block, Range, failures, isFailure } from './value.ts'
 
-interface Indexed { readonly index: ColumnIndex; readonly from: number; readonly to: number }
+interface Indexed { readonly index: LineIndex; readonly from: number; readonly to: number }
 export interface Line { readonly length: number; readonly whole: number; readonly at: (index: number) => Scalar; readonly indexed?: () => Indexed | undefined }
 export const nearby = 64
 
@@ -13,17 +13,17 @@ export function lineOf(desk: Desk, from: Range | Block): Line {
   if (from instanceof Block) return { length: from.rows * from.columns, whole: from.rows * from.columns, at: (i) => from.at(Math.floor(i / from.columns), i % from.columns) }
   return from.columns > 1 && from.rows === 1 ? rowOf(desk, from, 0) : columnOf(desk, from, 0)
 }
+const within = (desk: Desk, line: Range, length: number) => (): Indexed | undefined => { const index = desk.indexed(line); return index === undefined ? undefined : { index, from: line.start, to: line.start + length - 1 } }
 export function columnOf(desk: Desk, from: Range | Block, column: number): Line {
   if (from instanceof Block) return { length: from.rows, whole: from.rows, at: (i) => from.at(i, column) }
   const { rows } = desk.extent(from), at = from.fromColumn + column
-  return {
-    length: rows, whole: from.rows, at: (i) => desk.read(from, i, column),
-    indexed: () => { const index = desk.indexed(new Range(from.sheet, from.fromRow, at, from.toRow, at)); return index === undefined ? undefined : { index, from: from.fromRow, to: from.fromRow + rows - 1 } },
-  }
+  return { length: rows, whole: from.rows, at: (i) => desk.read(from, i, column), indexed: within(desk, new Range(from.sheet, from.fromRow, at, from.toRow, at), rows) }
 }
-export const rowOf = (desk: Desk, from: Range | Block, row: number): Line => ({
-  length: from instanceof Range ? desk.extent(from).columns : from.columns, whole: from.columns, at: from instanceof Range ? (i) => desk.read(from, row, i) : (i) => from.at(row, i),
-})
+export function rowOf(desk: Desk, from: Range | Block, row: number): Line {
+  if (from instanceof Block) return { length: from.columns, whole: from.columns, at: (i) => from.at(row, i) }
+  const { columns } = desk.extent(from), at = from.fromRow + row
+  return { length: columns, whole: from.columns, at: (i) => desk.read(from, row, i), indexed: within(desk, new Range(from.sheet, at, from.fromColumn, at, from.toColumn), columns) }
+}
 const order = (value: Scalar, target: Plain): number | undefined => value === null || isFailure(value) || kindOrder(value) !== kindOrder(target) ? undefined : compare(value, target)
 
 export function firstFitting(line: Line, judge: Judge, backwards: boolean): number {

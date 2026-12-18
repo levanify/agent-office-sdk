@@ -5,7 +5,7 @@ export { OfficePackage, NotAnOfficeFile, relationsPath, resolvePath, relativePat
 export { withoutChoices } from './xml/choices.ts'
 export { canonicalXml, namespaceOf } from './xml/canonical.ts'
 export { SheetRows, lettersToNumber, type Span } from './check/sheet-rows.ts'
-export { bytesOfText, textOfBytes, packFiles, unpackFiles, type PackedFile } from './xml/encoding.ts'
+export { bytesOfText, inflated, sizeWhenInflated, textOfBytes, packFiles, unpackFiles, type PackedFile } from './xml/encoding.ts'
 export { orderOf } from './check/shape-table.ts'
 export { checkPackage } from './check/check-package.ts'
 export type { Fault, FaultKind } from './check/fault.ts'

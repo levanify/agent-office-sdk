@@ -1,11 +1,10 @@
 import { KeptXml, isRefusal, lastingText, record, type LastingTextSchema } from '@office/core'
-import { attribute, child, element, readXml, writeXml, type Element } from '@office/ooxml'
+import { attribute, element, readXml, writeXml, type Element } from '@office/ooxml'
 import type { z } from 'zod'
 import { base64, fromBase64 } from './base64.ts'
 import { makeChart, type Chart } from './chart.ts'
 import type { ChartSpec } from './chart-spec.ts'
 import { changedWorkbook, freeSheetName, newWorkbook, regionOf, roomFor, type Region } from './embedded-workbook.ts'
-import { overlayFor } from './growth-arrow.ts'
 import { readChart, type OpenedChart } from './read-chart.ts'
 import { layoutOf, type TableSource } from './table-layout.ts'
 import { writeChart } from './write-chart.ts'
@@ -47,7 +46,5 @@ export function saveChart(chart: Chart, before?: { readonly files: ChartFiles; r
       workbook = changedWorkbook(bytes, columns, at, stays ? region : undefined)
     }
   }
-  const overlay = overlayFor(next, before?.files.overlay, Number(next.spec.words === undefined ? 10 : attribute(child(child(child(next.spec.words, 'a:p'), 'a:pPr'), 'a:defRPr'), 'sz') ?? 1_000) / 100)
-  const drawn = overlay === undefined ? (before?.files.overlay === undefined ? next : checked(withPointer(next.spec, 'c:userShapes', undefined))) : checked(withPointer(next.spec, 'c:userShapes', element('c:userShapes', { 'r:id': overlayId })))
-  return { xml: writeChart(drawn), workbook, overlay }
+  return { xml: writeChart(next), workbook, overlay: before?.files.overlay }
 }

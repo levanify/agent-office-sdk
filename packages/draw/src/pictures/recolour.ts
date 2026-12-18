@@ -1,4 +1,5 @@
 import type { Recolouring } from '../model/drawing.ts'
+import { hexOf } from './bytes.ts'
 
 type Data = Uint8ClampedArray
 type Triple = readonly [number, number, number]
@@ -10,7 +11,7 @@ function partsOf(colour: string): Triple {
   const n = Number.parseInt(colour.replace('#', ''), 16)
   return Number.isNaN(n) ? [0, 0, 0] : [n >> 16 & 255, n >> 8 & 255, n & 255]
 }
-const greyOf = (data: Data, i: number): number => (data[i] ?? 0) * 0.2126 + (data[i + 1] ?? 0) * 0.7152 + (data[i + 2] ?? 0) * 0.0722
+const greyOf = (data: Data, i: number): number => (data[i] ?? 0) * 0.299 + (data[i + 1] ?? 0) * 0.587 + (data[i + 2] ?? 0) * 0.114
 function put(data: Data, i: number, [r, g, b]: Triple): void { data[i] = r; data[i + 1] = g; data[i + 2] = b }
 function eachLevel(data: Data, change: (level: number) => number): void {
   const levels = Uint8ClampedArray.from({ length: 256 }, (_, level) => change(level))
@@ -51,7 +52,6 @@ function change(data: Data, by: Recolouring): void {
       eachLevel(data, (level) => ((level / 255 + by.bright / 2 - 0.5) * times + 0.5 + by.bright / 2) * 255)
       return
     }
-    case 'gain': eachLevel(data, (level) => ((level / 255 - 0.5) * by.times + 0.5 + by.plus) * 255); return
     case 'replaced': {
       const [r, g, b] = partsOf(by.colour), to = partsOf(by.to)
       for (let i = 0; i < data.length; i += 4) {
@@ -76,7 +76,7 @@ export function recolouredInk(changes: readonly Recolouring[]): (colour: string,
   const changed = (colour: string): { readonly colour: string; readonly share: number } => {
     const data = new Uint8ClampedArray([...partsOf(colour), 255])
     recolour(data, changes)
-    return { colour: `#${Array.from(data.subarray(0, 3), (n) => n.toString(16).padStart(2, '0')).join('').toUpperCase()}`, share: (data[3] ?? 255) / 255 }
+    return { colour: hexOf(data[0] ?? 0, data[1] ?? 0, data[2] ?? 0), share: (data[3] ?? 255) / 255 }
   }
   return (colour, opacity = 1) => {
     const made = known.get(colour) ?? changed(colour)

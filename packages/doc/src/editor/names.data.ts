@@ -1,0 +1,10 @@
+export const fontNames = ['Arial', 'Calibri', 'Cambria', 'Courier New', 'Georgia', 'Helvetica', 'Tahoma', 'Times New Roman', 'Verdana'] as const
+export const fontSizes = [8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 72] as const
+export const usualStyles = ['Normal', 'Title', 'Subtitle', 'Heading 1', 'Heading 2', 'Heading 3', 'Quote', 'List Paragraph', 'Caption'] as const
+export const highlights = [{ says: 'No highlight', value: null }, { says: 'Yellow', value: '#FFFF00' }, { says: 'Green', value: '#00FF00' }, { says: 'Turquoise', value: '#00FFFF' }, { says: 'Pink', value: '#FF00FF' }, { says: 'Blue', value: '#0000FF' }, { says: 'Red', value: '#FF0000' }, { says: 'Dark yellow', value: '#808000' }, { says: 'Grey', value: '#C0C0C0' }] as const
+export const numberLooks = [{ value: '1.', says: '1.  2.  3.' }, { value: '1)', says: '1)  2)  3)' }, { value: 'a.', says: 'a.  b.  c.' }, { value: 'a)', says: 'a)  b)  c)' }, { value: 'A.', says: 'A.  B.  C.' }, { value: 'i.', says: 'i.  ii.  iii.' }, { value: 'I.', says: 'I.  II.  III.' }, { value: '1.1.1', says: '1  1.1  1.1.1' }] as const
+export const bulletLooks = [{ value: '\u2022', says: '\u2022  Dot' }, { value: '\u2013', says: '\u2013  Dash' }, { value: '\u25AA', says: '\u25AA  Square' }, { value: '\u25E6', says: '\u25E6  Circle' }, { value: '\u2713', says: '\u2713  Check' }] as const
+export const lineSpacings = [1, 1.08, 1.15, 1.5, 2, 2.5, 3] as const
+export const specialSigns = [...'\u20AC\u00A3\u00A5\u00A2\u00A7\u00B6\u00A9\u00AE\u2122\u00B0\u00B1\u00D7\u00F7\u2260\u2248\u2264\u2265\u221E\u2211\u221A\u00B5\u03B1\u03B2\u03B3\u0394\u03A3\u03A9\u2190\u2191\u2192\u2193\u2194\u2022\u2026\u2013\u2014\u00AB\u00BB\u201C\u201D\u2018\u2019\u00BD\u00BC\u00BE\u2713\u2717'] as const
+export const numberFormats = [{ value: '', says: 'As in the spreadsheet' }, { value: '#,##0', says: '1,235' }, { value: '#,##0.0', says: '1,234.6' }, { value: '0.0%', says: '12.3%' }, { value: '0.0"x"', says: '12.3x' }] as const
+export const paperNames = ['A3', 'A4', 'A5', 'Letter', 'Legal'] as const

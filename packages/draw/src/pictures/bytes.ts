@@ -37,7 +37,9 @@ export class Bytes {
     return this.all.subarray(start, start + long)
   }
 }
-export const colourOf = (value: number): string => `#${[value & 255, (value >> 8) & 255, (value >> 16) & 255].map((n) => n.toString(16).padStart(2, '0')).join('').toUpperCase()}`
+const pairOf = (n: number): string => { const level = Math.min(255, Math.max(0, Math.round(n))); return level.toString(16).padStart(2, '0') }
+export const hexOf = (red: number, green: number, blue: number): string => `#${pairOf(red)}${pairOf(green)}${pairOf(blue)}`.toUpperCase()
+export const colourOf = (value: number): string => hexOf(value & 255, value >> 8 & 255, value >> 16 & 255)
 export function wideText(bytes: Uint8Array): string {
   const parts: string[] = []
   for (let i = 0; i + 1 < bytes.length; i += 2) parts.push(String.fromCharCode((bytes[i] ?? 0) | ((bytes[i + 1] ?? 0) << 8)))

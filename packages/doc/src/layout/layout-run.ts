@@ -1,0 +1,160 @@
+import { elementsOf, everyElement, type Element, type Node } from '@office/ooxml'
+import type { DocReader } from '../model/doc.ts'
+import { flowing, type Section } from '../model/flow.ts'
+import { noLayers } from '../model/formatting.ts'
+import type { BlockId } from '../model/ids.ts'
+import { fieldName } from '../model/inline.ts'
+import type { PageShape } from '../model/measures.ts'
+import { edgePath, type EdgeKind } from '../model/section-changes.ts'
+import { idOf, switchOf } from '../model/tree.ts'
+import { BlocksOnPages } from './blocks-on-pages.ts'
+import { textsIn } from './draw-strips.ts'
+import type { NoteRoom } from './fill-column.ts'
+import { bottomOnPage } from './float-place.ts'
+import { gridOf, notesOf, rulesOf, type Notes } from './layout-inputs.ts'
+import { Kept, type KnownEdge, type LayoutMemory, type LayoutRules, type LayoutWork, type PageParts, type PagePlaced, type Whereabouts } from './layout-work.ts'
+import { paginate, type LaidPage } from './paginate.ts'
+import { stackOf } from './stack.ts'
+import { StripSource } from './strip-source.ts'
+import { placedDown, type PlacedStrip, type Stack } from './strips.ts'
+import type { Typed } from './typing.ts'
+
+interface Asked { readonly value: string; readonly now: () => string | undefined }
+interface PageLabel extends Whereabouts { readonly pages: string }
+interface EdgePage { readonly first: boolean; readonly number: number; readonly label: PageLabel }
+export const unknownYet = '…'
+const totals: ReadonlySet<string> = new Set(['NUMPAGES', 'SECTIONPAGES'])
+const moved = (placed: readonly PlacedStrip[], x: number, y: number): readonly PlacedStrip[] => placed.map((p) => ({ ...p, x: p.x + x, y: p.y + y }))
+
+export class LayoutRun {
+  readonly doc: DocReader
+  readonly #memory: LayoutMemory
+  readonly #rules: LayoutRules
+  readonly #notes: Notes
+  readonly #typed: Typed | undefined
+  readonly #stories: ReadonlyMap<string, readonly Node[]>
+  readonly #sections: readonly Section[]
+  readonly #blocks: readonly Element[]
+  readonly #heights = new Map<string, number>()
+  readonly #asked = new Map<string, Asked>()
+  #seen: BlocksOnPages
+  #count = '1'
+  #bookmarks: ReadonlyMap<string, BlockId> | undefined
+  constructor(doc: DocReader, memory: LayoutMemory, typed: Typed | undefined) {
+    this.doc = doc
+    this.#memory = memory
+    this.#typed = typed
+    this.#rules = rulesOf(doc, memory.rules)
+    this.#notes = notesOf(doc)
+    this.#stories = new Map(doc.stories.map((s) => [s.path, s.nodes]))
+    this.#sections = doc.sections
+    this.#blocks = doc.blocks.map((b) => b.element)
+    this.#seen = new BlocksOnPages([], memory)
+  }
+  get asks(): boolean { return this.#asked.size > 0 }
+  #work(path: string, { at, noteShown = '', grid }: { readonly at?: PageLabel; readonly noteShown?: string; readonly grid?: number } = {}): LayoutWork {
+    const ask = (key: string, value: string, now: () => string | undefined): string => { this.#asked.set(key, { value, now }); return value }
+    return {
+      doc: this.doc, memory: this.#memory, noteNumbers: this.#notes.numbers, noteShown, inside: noLayers, on: undefined, cell: false, path, grid, rules: this.#rules, typed: this.#typed, stack: stackOf,
+      values: {
+        at: (block) => {
+          if (at !== undefined) return at
+          const found = this.#whereabouts(block)
+          ask(`@${block ?? ''}`, saying(found), () => (block === undefined || this.#seen.first(block) === undefined ? undefined : saying(this.#whereabouts(block))))
+          return found
+        },
+        pages: () => (at === undefined ? ask('#', this.#count, () => this.#count) : at.pages),
+        pageOf: (name) => { const id = this.#marks().get(name), page = (): string | undefined => (id === undefined ? undefined : this.#seen.where(id)?.page ?? '1'), now = page(); return now === undefined ? undefined : ask(`=${name}`, now, page) },
+      },
+    }
+  }
+  #whereabouts(block: BlockId | undefined): Whereabouts { return (block === undefined ? undefined : this.#seen.where(block)) ?? { page: '1', section: '1', sectionPages: '1' } }
+  #marks(): ReadonlyMap<string, BlockId> {
+    if (this.#bookmarks !== undefined) return this.#bookmarks
+    const out = new Map<string, BlockId>()
+    for (const p of this.doc.paragraphs) { const id = this.doc.holds(p).bookmarks ? idOf(p) : undefined; if (id !== undefined) for (const e of everyElement(p)) if (e.name === 'w:bookmarkStart') out.set(e.attributes['w:name'] ?? '', id) }
+    return this.#bookmarks = out
+  }
+  learn(pages: readonly LaidPage[]): boolean {
+    this.#seen = new BlocksOnPages(pages, this.#memory)
+    this.#count = String(pages.length)
+    const again = [...this.#asked.values()].some(({ value, now }) => { const next = now(); return next !== undefined && next !== value })
+    this.#asked.clear()
+    return again
+  }
+  #note(key: string, width: number): Stack {
+    const e = this.#notes.elements.get(key), path = this.#notes.paths[key.startsWith('e') ? 'e' : 'f']
+    return stackOf(e === undefined ? [] : [...flowing(elementsOf(e))], width, this.#work(path, { noteShown: this.#notes.numbers.get(key) ?? '' }))
+  }
+  #noteHeight(key: string, width: number): number {
+    const name = `${key}/${width}`, height = this.#heights.get(name) ?? this.#note(key, width).height
+    this.#heights.set(name, height)
+    return height
+  }
+  #separator(): number {
+    const e = this.#notes.separator, height = this.#heights.get('-') ?? (e === undefined ? 12 : Math.max(6, stackOf([...flowing(elementsOf(e))], 400, this.#work(this.#notes.paths.f)).height))
+    this.#heights.set('-', height)
+    return height
+  }
+  #noteRoom(width: number): NoteRoom { return { heightOf: (notes) => { const feet = notes.filter((n) => n.startsWith('f')); return feet.length === 0 ? 0 : feet.reduce((sum, key) => sum + this.#noteHeight(key, width), this.#separator()) } } }
+  #below(head: Stack, shape: PageShape): number {
+    const { placed, height } = placedDown(head.strips), end = shape.header + height + head.after
+    return Math.max(end, ...[...textsIn(placed)].flatMap(({ strip, y }) => strip.floats.map((f) => bottomOnPage(f, shape, [shape.header + y, shape.header + y + strip.height]))).filter((y) => y < shape.height / 2))
+  }
+  #edgeAt(section: Section, kind: EdgeKind, { first, number }: Pick<EdgePage, 'first' | 'number'>): { readonly path: string; readonly blocks: readonly Element[]; readonly nodes: readonly Node[] } | undefined {
+    const which = first && switchOf(section.properties, 'w:titlePg') === true ? 'first' : this.#rules.even && number % 2 === 0 ? 'even' : 'default', path = edgePath(this.doc, section, kind, which), nodes = path === undefined ? undefined : this.#stories.get(path)
+    return path === undefined || nodes === undefined ? undefined : { path, nodes, blocks: [...flowing(nodes.filter((c) => typeof c !== 'string'))] }
+  }
+  #edge(section: Section, kind: EdgeKind, shape: PageShape, page: EdgePage): Stack | undefined {
+    const found = this.#edgeAt(section, kind, page), { label } = page
+    if (found === undefined) return undefined
+    const { path, nodes, blocks } = found
+    const { edges } = this.#memory, { formatting, labels, resources } = this.doc, width = shape.width - shape.left - shape.right, rules = this.#rules, make = (): Stack => stackOf(blocks, width, this.#work(path, { at: label }))
+    if (this.#typed !== undefined && blocks.some((b) => this.#typed !== undefined && this.doc.paragraphsOf(b).includes(this.#typed.from))) return make()
+    const known = edges.get(nodes), all = known !== undefined && known.size < 4_000 ? known : new Kept<string, KnownEdge>(), key = `${width}|${blocks.some((b) => this.doc.holds(b).fields) ? `${saying(label)}/${label.pages}` : ''}`, kept = all.get(key)
+    if (all !== known) edges.set(nodes, all)
+    if (kept !== undefined && kept.formatting === formatting && kept.rules === rules && kept.labels === labels && kept.resources === resources) return kept.stack
+    const stack = make()
+    all.keep(key, { formatting, labels, resources, rules, stack })
+    return stack
+  }
+  pages(): Generator<LaidPage, undefined> {
+    const sections = this.#sections
+    return paginate({
+      doc: this.doc, memory: this.#memory,
+      stripsFor: (section, width) => {
+        const { ends } = this.#notes, work = this.#work(this.doc.main, gridOf(section.properties))
+        return new StripSource(this.#blocks.slice(section.from, section.to), width, work, () => (section !== sections.at(-1) ? [] : ends.flatMap((key, i) => this.#note(key, width).strips.map((s, n) => (i === 0 && n === 0 ? { ...s, before: 18 } : s)))))
+      },
+      edges: (section, shape, first, number) => {
+        const page = { first, number, label: { page: String(number), section: String(section.number), sectionPages: this.#count, pages: this.#count } }, head = this.#edge(section, 'header', shape, page), foot = this.#edge(section, 'footer', shape, page)?.height ?? 0
+        return { top: shape.top < 0 ? -shape.top : Math.max(shape.top, head === undefined ? 0 : this.#below(head, shape)), bottom: shape.height - (shape.bottom < 0 ? -shape.bottom : Math.max(shape.bottom, foot === 0 ? 0 : shape.footer + foot)) }
+      },
+      notes: (width) => this.#noteRoom(width),
+    })
+  }
+  showsTotals({ section, first, number }: LaidPage): boolean {
+    return (['header', 'footer'] as const).some((kind) => this.#edgeAt(section, kind, { first, number })?.blocks.some((b) => this.doc.holds(b).fields && this.doc.paragraphsOf(b).some((p) => this.doc.inline(p).pieces.some((x) => x.field !== undefined && totals.has(fieldName(x.field.code))))) === true)
+  }
+  parts(page: LaidPage, guessed?: string): PageParts {
+    const { section, shape, regions, number, label, first, empty } = page, body: PagePlaced[] = [], notes: PlacedStrip[] = [], rules: { readonly x: number; readonly y: number }[] = []
+    let base = page.bottom, flow = 0
+    for (const region of regions) for (const { x, filled } of region.columns) { for (const p of moved(filled.placed, x, region.top)) body.push({ ...p, flow }); flow++ }
+    for (const region of regions.toReversed()) {
+      let used = 0
+      for (const { x, width, filled } of region.columns) {
+        const keys = filled.notes.filter((n) => n.startsWith('f')), height = this.#noteRoom(width).heightOf(keys), separator = keys.length === 0 ? 0 : this.#separator()
+        if (keys.length === 0) continue
+        let y = base - height + separator
+        rules.push({ x, y: base - height + separator / 2 })
+        for (const key of keys) { const stack = this.#note(key, width); notes.push(...moved(placedDown(stack.strips).placed, x, y)); y += stack.height }
+        used = Math.max(used, height)
+      }
+      base -= used
+    }
+    if (empty && regions.length === 0) return { body, notes, header: [], footer: [], rules }
+    const at = { first, number, label: { page: label, section: String(section.number), sectionPages: guessed === undefined ? String(this.#seen.pagesIn(section.number)) : unknownYet, pages: guessed ?? this.#count } }, head = this.#edge(section, 'header', shape, at), foot = this.#edge(section, 'footer', shape, at)
+    return { body, notes, rules, header: head === undefined ? [] : moved(placedDown(head.strips).placed, shape.left, shape.header), footer: foot === undefined ? [] : moved(placedDown(foot.strips).placed, shape.left, shape.height - shape.footer - foot.height) }
+  }
+}
+const saying = ({ page, section, sectionPages }: Whereabouts): string => `${page}/${section}/${sectionPages}`

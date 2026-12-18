@@ -7,7 +7,7 @@ import { fieldRuns } from '../../model/field-results.ts'
 import { insertAt } from '../../model/inline-tree.ts'
 import { Making } from '../../model/making.ts'
 import { noteSeat } from '../../model/notes.ts'
-import { At, found, paragraphAt, stretchOf, type Invalid } from '../../model/targets.ts'
+import { At, found, paragraphAt, offsetIn, stretchOf, type Invalid } from '../../model/targets.ts'
 import { lookAt } from '../../model/text-changes.ts'
 import { asSteps } from '../undo/put-back.ts'
 import type { BlockId } from '../../model/ids.ts'
@@ -40,8 +40,8 @@ export const addReference = defineEdit<DocReader, Doc>()({
     if (isRefusal(aim)) return aim
     const { text } = doc.inline(at.element), words = input.behind === undefined ? undefined : stretchOf(text, { find: input.behind }), making = new Making(doc, context, doc.storyOf(at.id)?.path)
     if (isRefusal(words)) return words
-    const offset = words?.to ?? input.offset ?? text.length
-    if (offset > text.length) return refuse('invalid', `That paragraph has ${text.length} letters`)
+    const offset = offsetIn(text, words?.to ?? input.offset ?? text.length)
+    if (isRefusal(offset)) return offset
     if (aim.id === at.id && aim.code === 'REF' && offset >= aim.from && offset <= aim.to) return refuse('invalid', 'A reference cannot be a part of what it refers to')
     const name = bookmarkOn(making, aim.id, aim, '_Ref'), runs = fieldRuns(`${aim.code} ${name} ${aim.switches}`, aim.shown, lookAt(at.element, offset, false), aim.code === 'PAGEREF')
     making.change(at.id, (p) => insertAt(p, offset, runs))

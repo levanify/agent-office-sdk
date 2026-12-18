@@ -1,4 +1,4 @@
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { gunzipSync, strFromU8, strToU8, unzipSync, unzlibSync, zipSync } from 'fflate'
 
 export const bytesOfText = (text: string): Uint8Array => strToU8(text)
 export function textOfBytes(bytes: Uint8Array): string {
@@ -16,3 +16,10 @@ export function packFiles(files: readonly PackedFile[]): Uint8Array {
   return zipSync(packed, { mtime: '1980-01-01T00:00:00' })
 }
 export const unpackFiles = (bytes: Uint8Array): ReadonlyMap<string, Uint8Array> => new Map(Object.entries(unzipSync(bytes)))
+const mostTimes = 1_040
+export function inflated(bytes: Uint8Array, size: number): Uint8Array | undefined {
+  if (size > bytes.length * mostTimes + 1_000) return undefined
+  const packed = bytes[0] === 0x1f && bytes[1] === 0x8b
+  try { return packed ? gunzipSync(bytes, { out: new Uint8Array(size) }) : unzlibSync(bytes, { out: new Uint8Array(size) }) } catch (error) { if (error instanceof Error) return undefined; throw error }
+}
+export const sizeWhenInflated = (bytes: Uint8Array): number => bytes.subarray(-4).reduceRight((sum, b) => sum * 256 + b, 0)

@@ -1,6 +1,6 @@
 export interface WordChange { readonly kind: 'same' | 'added' | 'removed'; readonly text: string }
 export interface Hunk { readonly before: string; readonly after: string }
-const wordsOf = (text: string): readonly string[] => text.match(/(?:[\p{L}\p{N}]+(?:[.,'\u2019][\p{L}\p{N}]+)*|[^\s\p{L}\p{N}])\s*|\s+/gu) ?? []
+const wordsOf = (text: string): readonly string[] => text.match(/(?:\p{Sc}?[\p{L}\p{N}]+(?:[.,'\u2019][\p{L}\p{N}]+)*%?|[^\s\p{L}\p{N}])\s*|\s+/gu) ?? []
 const alike = (a: string | undefined, b: string | undefined): boolean => a?.trim() === b?.trim()
 const mostSteps = 4_000_000
 

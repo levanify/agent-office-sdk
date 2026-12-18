@@ -1,6 +1,5 @@
 import { element, withChildren, type Element } from '@office/ooxml'
 import type { DocReader } from './doc.ts'
-import { paragraphsIn } from './flow.ts'
 import type { BlockId } from './ids.ts'
 import { changeRuns } from './inline-tree.ts'
 import type { Making } from './making.ts'
@@ -11,7 +10,7 @@ import { idOf, setting, withId } from './tree.ts'
 export interface NoteSeat { readonly id: BlockId; readonly paragraph: Element; readonly from: number; readonly to: number; readonly number: number }
 export function noteSeat(doc: DocReader, note: Element): NoteSeat | undefined {
   let number = 0
-  for (const p of paragraphsIn(doc.body.blocks)) for (const piece of doc.inline(p).pieces) {
+  for (const p of doc.paragraphs) if (doc.holds(p).notes) for (const piece of doc.inline(p).pieces) {
     if (piece.kind !== 'note' || piece.node.name !== 'w:footnoteReference') continue
     number++
     const id = idOf(p)

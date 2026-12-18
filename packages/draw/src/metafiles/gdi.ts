@@ -2,7 +2,7 @@ import type { Instruction, Matrix } from '../model/drawing.ts'
 import { patternFill } from '../layout/fills.ts'
 import { blankPixels, type Pixels } from '../pictures/pixels.ts'
 import type { Dib } from '../pictures/read-dib.ts'
-import { acrossOf, angleOn, arcPoints, boxPath, curvesPath, downOf, frameOf, linesPath, sizeOf, then, tidy } from './affine.ts'
+import { acrossOf, angleOn, arcPoints, boxPath, curvesPath, downOf, frameOf, linesPath, sizeOf, chained, tidy } from './affine.ts'
 import { shifted, type Collected, type Joining } from './collected.ts'
 import { firstLook, strokeOf, textAxes, windowOf, type GdiLook, type Pair } from './gdi-look.ts'
 import type { Brush, GdiObject, Region } from './gdi-objects.ts'
@@ -37,7 +37,7 @@ export class Gdi {
   }
   get look(): GdiLook { return this.#look }
   get toPage(): Matrix { return this.#toPage }
-  get matrix(): Matrix { return this.#matrix ??= then(then(this.#look.world, windowOf(this.#look, this.#perMillimetre)), this.#toPage) }
+  get matrix(): Matrix { return this.#matrix ??= chained(chained(this.#look.world, windowOf(this.#look, this.#perMillimetre)), this.#toPage) }
   readonly quieten = (quiet: boolean): void => { this.#quiet = quiet }
   readonly set = (change: Partial<GdiLook>): void => { this.#look = { ...this.#look, ...change }; this.#matrix = undefined }
   readonly save = (): void => { if (this.#saved.length < mostSaved) this.#saved.push(this.#look) }
@@ -159,7 +159,7 @@ export class Gdi {
   readonly raster = (picture: Dib | undefined, from: RasterAsk['from'], [x, y, width, height]: readonly [number, number, number, number], rule: number, more: Pick<RasterAsk, 'opacity' | 'keepsOpacity'> = {}): void => {
     if (this.#quiet || rule === 0xaa) return
     const { clip, brush } = this.#look
-    this.rasters.draw({ picture, from, box: then([width, 0, 0, height, x, y], this.matrix), clip, rule, ink: brush.look === 'solid' || brush.look === 'hatch' ? brush.colour : '#000000', ...more })
+    this.rasters.draw({ picture, from, box: chained([width, 0, 0, height, x, y], this.matrix), clip, rule, ink: brush.look === 'solid' || brush.look === 'hatch' ? brush.colour : '#000000', ...more })
   }
   readonly text = ({ text, x, y, steps, box, behind = false, cut = false }: TextAsk): void => {
     const { font, align, ink, paper, opaque, x: penX, y: penY, clip } = this.#look, current = (align & withCurrent) !== 0, fromX = current ? penX : x, fromY = current ? penY : y

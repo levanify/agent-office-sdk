@@ -1,6 +1,32 @@
-const kinds: Readonly<Record<string, string>> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp', svg: 'image/svg+xml' }
-export interface OpenPicture { readonly picture: ImageBitmap; readonly width: number; readonly height: number }
-export async function openPicture(name: string, bytes: Uint8Array): Promise<OpenPicture> {
-  const type = kinds[name.slice(name.lastIndexOf('.') + 1).toLowerCase()] ?? 'image/png', picture = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type }))
-  return { picture, width: picture.width, height: picture.height }
+import type { FontBook } from '../../fonts/font-book.ts'
+import { openAnyPicture, type OpenedPicture, type PictureTools } from '../../paint/opened-picture.ts'
+
+type Bitmap = ImageBitmap | OffscreenCanvas
+export type OpenPicture = OpenedPicture<Bitmap>
+const sharpest = 2_000
+function contextOf(canvas: OffscreenCanvas): OffscreenCanvasRenderingContext2D {
+  const context = canvas.getContext('2d')
+  if (context === null) throw new Error('This browser has no room for a canvas')
+  return context
 }
+async function fromLines(blob: Blob): Promise<{ readonly image: Bitmap; readonly width: number; readonly height: number }> {
+  const address = URL.createObjectURL(blob), picture = new Image()
+  picture.src = address
+  await picture.decode().finally(() => { URL.revokeObjectURL(address) })
+  const width = Math.max(1, picture.naturalWidth), height = Math.max(1, picture.naturalHeight), larger = Math.max(1, sharpest / Math.max(width, height)), canvas = new OffscreenCanvas(Math.ceil(width * larger), Math.ceil(height * larger))
+  contextOf(canvas).drawImage(picture, 0, 0, canvas.width, canvas.height)
+  return { image: canvas, width: canvas.width, height: canvas.height }
+}
+const tools = (): PictureTools<Bitmap> => ({
+  decoded: async (bytes, type) => {
+    const blob = new Blob([new Uint8Array(bytes)], { type })
+    if (type === 'image/svg+xml') return fromLines(blob)
+    const image = await createImageBitmap(blob)
+    return { image, width: image.width, height: image.height }
+  },
+  fromPixels: ({ data, width, height }) => { const canvas = new OffscreenCanvas(width, height); contextOf(canvas).putImageData(new ImageData(data, width, height), 0, 0); return canvas },
+  pixelsOf: (image, width, height) => { const context = contextOf(new OffscreenCanvas(width, height)); context.drawImage(image, 0, 0, width, height); return { width, height, data: context.getImageData(0, 0, width, height).data } },
+  close: (image) => { if ('close' in image) image.close() },
+  words: (bytes, encoding) => new TextDecoder(encoding).decode(bytes),
+})
+export const openPicture = (bytes: Uint8Array, fonts: FontBook): Promise<OpenPicture | undefined> => openAnyPicture(bytes, tools(), fonts)
