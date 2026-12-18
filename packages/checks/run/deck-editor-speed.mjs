@@ -18,7 +18,7 @@ export const speedScenarios = [
       for (let i = 0; i < 180; i++) { const from = performance.now(); on.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: fromX + i, clientY: fromY + Math.sin(i / 9) * 60, pointerId: 1, isPrimary: true, buttons: 1 })); await frame(); const now = performance.now(); worked.push(now - from); took.push(now - last); last = now }
       return { took, worked }
     }, [x, y])
-    say('dragging a shape', dragged); await picture('long'); await page.mouse.up(); await hand.calm(); test(await hand.count() === before + 1, 'the drag was one edit')
+    say('dragging a shape', dragged); await picture('long'); await page.mouse.move(x + 90, y + 20); await page.mouse.up(); await hand.calm(); test(await hand.count() === before + 1, 'the drag was one edit')
     say('scrolling the strip', await framesWhile(page, "document.querySelector('.ao-strip').scrollTop += 70"))
     await page.waitForTimeout(300); await picture('long-strip'); await page.locator('.ao-slide-keys').focus(); await hand.press('Escape Home'); await page.evaluate(() => { document.querySelector('.ao-strip').scrollTop = 0 })
     const turned = await page.evaluate(async () => { const took = []; for (let i = 0; i < 40; i++) { const from = performance.now(); document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', code: 'PageDown', bubbles: true, cancelable: true })); await new Promise((next) => requestAnimationFrame(() => { const port = new MessageChannel(); port.port1.onmessage = next; port.port2.postMessage('') })); took.push(performance.now() - from) } return took })

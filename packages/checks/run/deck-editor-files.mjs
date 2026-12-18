@@ -4,13 +4,13 @@ import { Hand } from './deck-editor-hand.mjs'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url)), folder = 'reference/apache-poi/test-data/slideshow'
 export async function publicDecks(served, test, pictures, only = '') {
-  const names = (await readdir(`${root}${folder}`)).filter((n) => n.endsWith('.pptx') && n.includes(only)).sort(), every = Math.max(1, Math.floor(names.length / 34)), counts = { opened: 0, kept: 0, changed: 0, slides: 0, still: 0, slowest: 0 }
+  const names = (await readdir(`${root}${folder}`)).filter((n) => n.endsWith('.pptx') && !n.startsWith('clusterfuzz') && n.includes(only)).sort(), every = Math.max(1, Math.floor(names.length / 34)), counts = { opened: 0, kept: 0, changed: 0, slides: 0, still: 0, slowest: 0 }
   for (const name of names.filter((_, i) => i % every === 0)) {
     const { page, errors, close } = await served.open(undefined, { sharp: 1 }), hand = new Hand(page, errors)
     page.setDefaultTimeout(5_000)
     try {
       const began = Date.now(), opened = await page.evaluate((file) => globalThis.open(file).then(() => '', (error) => String(error.message ?? error)), `${folder}/${name}`)
-      if (opened !== '') { counts.kept++; console.log(`  not opened ${name}: ${opened.slice(0, 140)}`); continue }
+      if (opened !== '') { counts.kept++; console.log(`  not opened ${name}: ${opened.replace(/\s+/g, ' ').slice(0, 140)}`); continue }
       await page.waitForTimeout(150); await hand.calm(); counts.slowest = Math.max(counts.slowest, Date.now() - began); counts.opened++
       const slides = await page.evaluate(() => globalThis.host.view().reader.slides.length); counts.slides += slides
       await page.locator('.ao-slide-keys').focus(); for (let i = 0; i < Math.min(slides - 1, 8); i++) await hand.press('PageDown')

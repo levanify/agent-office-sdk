@@ -7,8 +7,11 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { scratchDatabase, startLocalDatabase, startServer } from '@office/server'
 import { chromium } from 'playwright-core'
+import { makeExampleFiles } from './example-files.mjs'
 
 const help = `Starts the whole product with a database and files of its own, uses it in Chrome, and removes everything at the end.
+
+It begins with the files of an invented company, or with those in a folder.
 
 pnpm drive [--files <folder>] [--size 1440x900] [--show] [step ...]
 
@@ -26,10 +29,10 @@ const say = (text) => process.stdout.write(`${text}\n`), sizeOf = (text) => { co
 const kinds = new Map([['.xlsx', 'spreadsheet'], ['.xlsm', 'spreadsheet'], ['.csv', 'spreadsheet'], ['.pptx', 'deck'], ['.docx', 'document']])
 const password = 'a long password for trying', people = [{ name: 'Ada', email: 'ada@example.test' }, { name: 'Ben', email: 'ben@example.test' }]
 
-const local = await startLocalDatabase(), database = await scratchDatabase(local.owner, local.password, () => undefined), folder = await mkdtemp(join(tmpdir(), 'office-drive-'))
-const root = fileURLToPath(new URL('../../../', import.meta.url)), appFolder = join(folder, 'app')
+const root = fileURLToPath(new URL('../../../', import.meta.url)), folder = await mkdtemp(join(tmpdir(), 'office-drive-')), appFolder = join(folder, 'app')
 const built = spawnSync(process.execPath, [join(root, 'app/node_modules/vite/bin/vite.js'), 'build', '--outDir', appFolder, '--emptyOutDir', '--logLevel', 'error'], { cwd: join(root, 'app'), stdio: 'inherit' })
-if (built.status !== 0) process.exit(1)
+if (built.status !== 0) { await rm(folder, { recursive: true, force: true }); process.exit(1) }
+const local = await startLocalDatabase(), database = await scratchDatabase(local.owner, local.password, () => undefined)
 const port = await new Promise((done, not) => { import('node:net').then(({ createServer }) => { const probe = createServer(); probe.once('error', not); probe.listen(0, () => { const { port: free } = probe.address(); probe.close(() => done(free)) }) }, not) })
 const { office, address, firstLink } = await startServer({ database: { owner: database.owner, password: database.password }, files: join(folder, 'files'), address: `http://localhost:${port}`, port, host: 'localhost', server: 'drive', appFolder })
 const browser = await chromium.launch({ channel: 'chrome', headless: !values.show }), pages = [], reported = []
@@ -86,7 +89,8 @@ try {
   pages.push(first)
   say(`The product runs at ${address}`)
   await first.waitForTimeout(1_500)
-  if (values.files !== undefined) for (const file of (await readdir(values.files)).filter((name) => kinds.has(extname(name).toLowerCase()) && !name.startsWith('~')).sort()) await putIn(first, join(values.files, file))
+  if (values.files === undefined) await makeExampleFiles((name, input) => asPerson(first, name, input))
+  else for (const file of (await readdir(values.files)).filter((name) => kinds.has(extname(name).toLowerCase()) && !name.startsWith('~')).sort()) await putIn(first, join(values.files, file))
   if (positionals.length > 0) for (const line of positionals) await take(line)
   else for await (const line of createInterface({ input: process.stdin })) await take(line).catch((error) => { say(error.message) })
 } finally {
