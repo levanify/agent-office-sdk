@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "agent-office": { "type": "http", "url": "http://localhost:4600/mcp" }
+  }
+}
