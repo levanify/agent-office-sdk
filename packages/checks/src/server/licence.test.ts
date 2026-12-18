@@ -31,7 +31,7 @@ describe('V03 a server with a licence', () => {
   const acme = (): Company => { const its = people.get('acme'); if (its === undefined) throw new Error('The company comes first'); return its }
   const goesLive = (office: Office, key: string, artifact: string): LivePerson => {
     const person = new LivePerson((hear) => { const connection = office.rooms.connect({ send: hear, close: () => undefined }); return { send: (text) => { connection.said(text) }, leave: () => { connection.end() } } })
-    person.say({ kind: 'hello', artifact, ticket: office.rooms.tickets.give(key, clock.now.getTime()) })
+    void office.rooms.tickets.keep(key).then((ticket) => { person.say({ kind: 'hello', artifact, ticket }) })
     return person
   }
   const passes = async (office: Office, hours: number): Promise<void> => { for (let i = 0; i <= hours; i++) { await office.licence?.keepTime(); if (i < hours) clock.now = new Date(clock.now.getTime() + 3_600_000) } }

@@ -1,0 +1,52 @@
+import { OfficePackage } from '@office/ooxml'
+import { describe, expect, it } from 'vitest'
+import { atNine, calculated, contextOf, done, openSheet, type OpenSheet } from '../changing/on-the-rich-workbook.ts'
+import { faultsIn, madeFile, opened, partIn, related, reopened, typed, valueAt, written, type FileText } from './made-file.ts'
+import { leaveAsOffice } from './office-file.ts'
+import { openSnapshot } from './snapshot.ts'
+
+const asked = (file: OpenSheet, edit: Readonly<Record<string, unknown>> & { readonly edit: string }): void => { done(file.request([edit], contextOf(), atNine)) }
+const loaded = (text: FileText): OpenSheet => openSheet(calculated(opened(madeFile(text)))), one = (rows: string, more: object = {}): OpenSheet => loaded({ sheets: [{ name: 'S', rows, ...more }] })
+const shown = (file: OpenSheet, ...addresses: readonly string[]): readonly unknown[] => { const book = openSnapshot(file.save()); return addresses.map((a) => valueAt(book, a)) }
+const sheetXml = (file: OpenSheet): string => partIn(written(file.reader).bytes, 'xl/worksheets/sheet1.xml')
+const spillMarks = '<metadata xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:xda="http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray"><metadataTypes count="1"><metadataType name="XLDAPR" minSupportedVersion="120000" cellMeta="1"/></metadataTypes><cellMetadata count="1"><bk><rc t="1" v="0"/></bk></cellMetadata></metadata>'
+
+describe('files that other programs write in their own way', () => {
+  for (const [says, rows] of [['single quotes', "<row r='1'><c r='B1'><v>42</v></c></row>"], ['spaces around the equals signs', '<row r = "1"><c r ="B1"><v>42</v></c></row>'], ['both quotes in one tag', `<row r="1"><c s="0" r='B1'><v>42</v></c></row>`]] as const) it(`S04 a cell that moved has one address: ${says}`, () => {
+    const file = one(rows)
+    asked(file, { edit: 'insertRows', before: 'S!1', count: 1 })
+    expect(sheetXml(file)).toMatch(/<row r="2"><c(?: s="0")? r="B2"><v>42<\/v>/)
+    expect(sheetXml(file)).not.toContain('B1')
+    expect(faultsIn(written(file.reader).bytes)).toEqual([])
+    expect(valueAt(reopened(file.reader), 'S!B2')).toBe(42)
+  })
+  it('S08 rows keep their height, and hidden rows stay hidden, with either kind of quotes', () => {
+    const file = one(`<row r="1" hidden='1'><c r="A1"><v>42</v></c><c r="B1"><f>SUBTOTAL(109,A1)</f><v>0</v></c></row><row r="2" ht='30' customHeight='1'><c r="A2"><v>1</v></c></row>`)
+    expect([...file.reader.sheets[0]?.rowSizes.values() ?? []]).toMatchObject([{ hidden: true }, { size: 30, hidden: false }])
+    asked(file, { edit: 'setCells', at: 'S!C1', values: [[1]] })
+    expect(shown(file, 'S!B1')).toEqual([0])
+  })
+  it('S15 array formulas, shared formulas and links are read with either kind of quotes', () => {
+    const file = one(`<row r='1'><c r='A1'><v>1</v></c><c r='B1'><f t='array' ref='B1:B2'>A1:A2*10</f><v>10</v></c><c r='C1'><f t='shared' ref='C1:C2' si='0'>A1+1</f><v>2</v></c></row><row r='2'><c r='A2'><v>2</v></c><c r='B2'><v>20</v></c><c r='C2'><f t='shared' si='0'/><v>3</v></c></row>`, {
+      after: `<hyperlinks><hyperlink ref='A1' r:id='rId9'/></hyperlinks>`, relations: related('rId9', 'hyperlink', 'https://example.com/').replace('/>', ' TargetMode="External"/>'),
+    })
+    asked(file, { edit: 'setCells', at: 'S!A2', values: [[5]] })
+    expect(shown(file, 'S!B2', 'S!C2')).toEqual([50, 6])
+    expect(reopened(file.reader).sheets[0]?.parts.links).toMatchObject([{ to: 'https://example.com/' }])
+  })
+  for (const [says, formula, mark] of [['an array formula', '<f t="array" ref="B1:B2">A1:A2*10</f>', ''], ['a spilling formula', '<f t="array" ref="B1:B2">A1:A2*10</f>', ' cm="1"']] as const) it(`S15 ${says} without all its saved results fills its whole area`, () => {
+    const rows = `<row r="1"><c r="A1"><v>1</v></c><c r="B1"${mark}>${formula}<v>10</v></c><c r="C1"><f>SUM(B1:B2)</f><v>30</v></c></row><row r="2"><c r="A2"><v>2</v></c></row>`
+    const file = mark === '' ? one(rows) : loaded({ sheets: [{ name: 'S', rows }], workbook: { relations: related('md', 'metadata', 'metadata.xml') }, types: typed('xl/metadata.xml', 'metadata'), parts: { 'xl/metadata.xml': spillMarks } })
+    expect(shown(file, 'S!B1', 'S!B2', 'S!C1')).toEqual([10, 20, 30])
+    asked(file, { edit: 'setCells', at: 'S!A2', values: [[5]] })
+    expect(shown(file, 'S!B1', 'S!B2', 'S!C1')).toEqual([10, 50, 60])
+    expect(valueAt(reopened(file.reader), 'S!B2')).toBe(50)
+  })
+  for (const [main, full, clean] of [['application/vnd.ms-excel.sheet.macroEnabled.main+xml', 'xlsm', 'xlsx'], ['application/vnd.openxmlformats-officedocument.spreadsheetml.template.main+xml', 'xltx', 'xlsx'], ['application/vnd.ms-excel.template.macroEnabled.main+xml', 'xltm', 'xlsx'], [undefined, 'xlsx', 'xlsx']] as const) it(`F05 a file leaves as the kind that it says it is: ${full}`, () => {
+    const file = loaded({ sheets: [{ name: 'S', rows: '<row r="1"><c r="A1"><v>1</v></c></row>' }], ...(main === undefined ? {} : { workbook: { type: main } }) })
+    asked(file, { edit: 'setCells', at: 'S!A1', values: [[2]] })
+    const left = leaveAsOffice(file.reader, 'full', '2026-12-19T00:00:00Z'), inside = OfficePackage.open(left.bytes).contentType('xl/workbook.xml') ?? ''
+    expect([left.ending, leaveAsOffice(file.reader, 'clean', '2026-12-19T00:00:00Z').ending]).toEqual([full, clean])
+    expect(inside.replace('.main+xml', '')).toBe(left.type.replace('.12', ''))
+  })
+})

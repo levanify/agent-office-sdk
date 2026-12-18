@@ -15,7 +15,7 @@ async function search(view: DeckView, query: string): Promise<readonly FileFound
 }
 function link(view: DeckView, file: string, cells: string, format: string, inRows: boolean): void {
   const [shape] = view.choice.shapes, spot = shape === undefined ? undefined : view.spot(shape), how = { artifact: file, address: cells, ...(format === '' ? {} : { format }) }
-  const from = { file, range: cells, seriesIn: inRows ? 'rows' : 'columns' }
+  const from = { artifact: file, range: cells, seriesIn: inRows ? 'rows' : 'columns' }
   view.openDialog(undefined)
   if (spot?.kind === 'chart') { view.edit([setChartData(view.addressOf(spot.id), from)], 'Take the numbers of a chart from a spreadsheet'); return }
   if (cells.includes(':')) { if (view.editNew([addChart(view.choice.slide, 'column', from, '')], 'Add a chart from a spreadsheet') && view.panel !== 'chart') view.openPanel('chart'); return }

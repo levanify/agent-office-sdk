@@ -51,13 +51,26 @@ export function worthOnFirstDay({ amounts, days }: DatedFlows, rate: number): nu
   return sum
 }
 const mostHalvings = 100, narrow = 1e-8
+const step = 0.02, farthest = 12, exact = 1e-13
+function nearestRate(guess: number, gap: (rate: number) => number): number | undefined {
+  const middle = Math.log1p(guess), at = (place: number): number => gap(Math.expm1(place)), positive = at(middle) > 0
+  for (let away = step; away < farthest + Math.abs(middle); away += step) for (const side of [1, -1]) {
+    let near = middle + side * (away - step), far = middle + side * away
+    if (Math.abs(far) > farthest || at(far) > 0 === positive) continue
+    for (let i = 0; i < mostHalvings; i++) { const half = near + (far - near) / 2; if (at(half) > 0 === positive) near = half; else far = half }
+    return Math.expm1(far)
+  }
+  return undefined
+}
 export function datedRateOfReturn(given: DatedFlows, guess: number): number | undefined {
   const start = Math.max(0, given.amounts.findIndex((n) => n !== 0)), flows = { amounts: given.amounts.slice(start), days: given.days.slice(start) }
   const { amounts } = flows, [first = 0] = amounts, rest = amounts.reduce((sum, n) => sum + n, 0) - first
   if (!hasBothSigns(amounts) || guess <= -1) return undefined
+  const gap = (r: number): number => worthOnFirstDay(flows, r) * Math.sign(first), size = sizeOf(amounts)
+  if (Math.abs(gap(guess)) <= size * exact) return guess
   let rate = guess === 0 ? 1e-5 : guess
   if (Math.abs(first) > Math.abs(rest) && rate > 0) rate = -rate
-  const below = rate < 0, gap = (r: number): number => worthOnFirstDay(flows, r) * Math.sign(first), size = sizeOf(amounts)
+  const below = rate < 0
   let low = below ? -1 : 0, high = 0, enclosed = below
   for (let i = 0; i <= mostHalvings; i++) {
     const now = gap(rate)
@@ -68,5 +81,5 @@ export function datedRateOfReturn(given: DatedFlows, guess: number): number | un
     } else { high = rate; enclosed = true }
     rate = low + (high - low) / 2
   }
-  return undefined
+  return nearestRate(guess, gap)
 }

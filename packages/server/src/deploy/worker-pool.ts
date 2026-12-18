@@ -1,6 +1,8 @@
 import { Worker } from 'node:worker_threads'
 import { refuse, type Refusal } from '@office/core'
 import type { TaskName, Tasks, Workshop } from '../artifacts/workbench.ts'
+import { limits } from '../access/limits.data.ts'
+import { FairLine, sharesOf } from '../store/db/fair-line.ts'
 import { after, every } from './lifetime.ts'
 import type { Ready, Told } from './work-for.ts'
 
@@ -77,25 +79,28 @@ export class WorkerPool implements Workshop {
   readonly #limits: Limits
   readonly #idle: Hand[] = []
   readonly #busy = new Set<Hand>()
-  readonly #waiting: (() => void)[] = []
+  readonly #line: FairLine
   #isClosed = false
   constructor(options: PoolOptions) {
     const { seconds = 60, megabytes = 2048, report } = options
     this.#options = options
+    this.#line = new FairLine(sharesOf(options.workers ?? limits.atOnce.workers, limits.shareOfWorkers))
     this.#limits = { seconds, megabytes, report }
   }
 
-  readonly run = async <K extends TaskName>(name: K, takes: Tasks[K]['takes']): Promise<Tasks[K]['gives'] | Refusal> => {
-    const { workers = 2, mayWait = 40, report } = this.#options, { seconds, megabytes } = this.#limits, paper = paperIn(takes)
-    if (this.#waiting.length >= mayWait) return refuse('again', 'This server is busy with many large files. Try again in a minute')
-    if (this.#busy.size >= workers) await new Promise<void>((go) => { this.#waiting.push(go) })
+  readonly run = async <K extends TaskName>(name: K, takes: Tasks[K]['takes'], whose: readonly string[]): Promise<Tasks[K]['gives'] | Refusal> => {
+    const { mayWait = limits.atOnce.waitingForWorkers, report } = this.#options, { seconds, megabytes } = this.#limits, paper = paperIn(takes)
+    if (this.#line.waiting() >= mayWait || this.#line.waiting(whose[0]) >= limits.atOnce.waitingForWorkersOfOneOrganisation) return refuse('again', 'This server is busy with many large files. Try again in a minute')
+    const done = await this.#line.turn(whose)
+    try { return await this.#carryOut(name, takes, paper, { seconds, megabytes, report }) } finally { done() }
+  }
+  async #carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes'], paper: string, { seconds, megabytes, report }: Limits): Promise<Tasks[K]['gives'] | Refusal> {
     if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
     const hand = this.#pick(paper)
     this.#busy.add(hand)
     const ended = await hand.carryOut(name, takes)
     this.#busy.delete(hand)
     if (!hand.isGone) this.#idle.push(hand)
-    this.#waiting.shift()?.()
     if ('reports' in ended) for (const line of ended.reports) report(new Error(line))
     switch (ended.kind) {
       case 'made': return ended.made
@@ -107,7 +112,7 @@ export class WorkerPool implements Workshop {
   }
   readonly close = async (): Promise<void> => {
     this.#isClosed = true
-    for (const go of this.#waiting.splice(0)) go()
+    this.#line.letAllGo()
     await Promise.all([...this.#idle.splice(0), ...this.#busy].map((hand) => hand.stop('closing')))
   }
   #pick(paper: string): Hand {

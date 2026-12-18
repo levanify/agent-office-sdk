@@ -2,13 +2,14 @@ import { isRefusal, refuse } from '@office/core'
 import { Hono, type Context } from 'hono'
 import { z } from 'zod'
 import { describesItself, goesBackTo, type Tokens } from '../access/connected-apps.ts'
+import { limits } from '../access/limits.data.ts'
 import { formOf, jsonOf } from './answers.ts'
 import { signInPage } from './arrival-pages.ts'
 import { addressOf, cookieKey } from './caller.ts'
 import type { Doors } from './doors.ts'
 import { hidden, html, page } from './pages.ts'
 
-const scopes: readonly string[] = ['read', 'write'], newApps = 20, exchanges = 120, agentDays = 90
+const scopes: readonly string[] = ['read', 'write'], agentDays = 90
 const Registering = z.looseObject({ redirect_uris: z.array(z.string()).min(1), client_name: z.string().optional(), token_endpoint_auth_method: z.string().optional(), grant_types: z.array(z.string()).optional(), response_types: z.array(z.string()).optional() })
 const Wanted = z.object({ client_id: z.string(), redirect_uri: z.string(), response_type: z.string(), code_challenge: z.string().optional(), code_challenge_method: z.string().optional(), state: z.string().max(2_000).optional(), scope: z.string().optional(), resource: z.string().optional() })
 const wrong = (c: Context, error: string, why: string, status: 400 | 401 | 429 = 400): Response => c.json({ error, error_description: why }, status)
@@ -30,8 +31,8 @@ export function oauthRoutes(doors: Doors): Hono {
     scopes_supported: scopes, response_types_supported: ['code'], grant_types_supported: ['authorization_code', 'refresh_token'], token_endpoint_auth_methods_supported: ['none'], code_challenge_methods_supported: ['S256'], authorization_response_iss_parameter_supported: true, client_id_metadata_document_supported: true,
   }))
   app.post('/oauth/register', async (c) => {
-    if (!doors.pace.isWithin(`register ${addressOf(c)}`, newApps)) return wrong(c, 'temporarily_unavailable', 'Too many apps at once. Wait a minute', 429)
-    const raw = await jsonOf(c, 64 * 1024), read = Registering.safeParse(raw)
+    if (!doors.pace.isWithin('newAppsFromOneAddress', addressOf(c, doors))) return wrong(c, 'temporarily_unavailable', 'Too many apps at once. Wait a minute', 429)
+    const raw = await jsonOf(c, limits.bytes.description), read = Registering.safeParse(raw)
     if (isRefusal(raw) || !read.success) return wrong(c, 'invalid_client_metadata', 'Send JSON with redirect_uris')
     const { redirect_uris: redirects, client_name: name = 'An app' } = read.data, id = await apps.register(name, redirects)
     if (typeof id !== 'string') return wrong(c, 'invalid_redirect_uri', id.message)
@@ -44,7 +45,7 @@ export function oauthRoutes(doors: Doors): Hono {
     const asked = read.data, client = asked.client_id, isPage = describesItself(client), from = isPage ? new URL(client).host : undefined
     const key = cookieKey(c, doors), me = key === undefined ? undefined : await doors.settings.me(key), here = `/oauth/authorize?${new URL(c.req.url).searchParams.toString()}`
     if (isPage && (me === undefined || isRefusal(me))) return signInPage(c, doors, here, undefined, `An app of ${from ?? ''} wants to connect to your files. Sign in first.`)
-    if (isPage && !doors.pace.isWithin(`describe ${addressOf(c)}`, newApps)) return noPage(c, 'Too many apps at once. Wait a minute.')
+    if (isPage && !doors.pace.isWithin('newAppsFromOneAddress', addressOf(c, doors))) return noPage(c, 'Too many apps at once. Wait a minute.')
     const its = isPage ? await apps.described(client) : await apps.app(client)
     if (isRefusal(its)) return noPage(c, `${its.message}. Tell the people who make the app.`)
     if (its === undefined || !goesBackTo(its, asked.redirect_uri)) return noPage(c, 'We do not know this app, or it wants to go to an address that it has not told us. Connect it again from the app.')
@@ -80,7 +81,7 @@ export function oauthRoutes(doors: Doors): Hono {
     return c.json({ access_token: tokens.key, token_type: 'Bearer', expires_in: Math.max(0, Math.floor((tokens.key_ends_at.getTime() - Date.now()) / 1000)), refresh_token: tokens.refresh })
   }
   app.post('/oauth/token', async (c) => {
-    if (!doors.pace.isWithin(`token ${addressOf(c)}`, exchanges)) return wrong(c, 'temporarily_unavailable', 'Too much at once. Wait a minute', 429)
+    if (!doors.pace.isWithin('exchangesFromOneAddress', addressOf(c, doors))) return wrong(c, 'temporarily_unavailable', 'Too much at once. Wait a minute', 429)
     const form = await formOf(c), of = (name: string): string => form.get(name) ?? '', client = of('client_id'), resource = form.get('resource')
     if (resource !== undefined && ![mcp, `${mcp}/`, origin, `${origin}/`].includes(resource)) return wrong(c, 'invalid_target', `The resource is ${mcp}`)
     if (of('grant_type') === 'authorization_code') return given(c, await apps.exchange(of('code'), client, of('redirect_uri'), of('code_verifier')))

@@ -44,7 +44,7 @@ describe('pictures that are sent and put into a file', () => {
   }
   const deck = async (): Promise<string> => {
     const id = idIn(await acme.boss.do('create', { type: 'deck', title: 'Pitch', in: acme.shared }))
-    await acme.boss.edit(id, [{ edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'One' }])
+    await acme.boss.edit(id, [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'One' }])
     return id
   }
   const logo = (upload: string, at = 'Slide 1') => ({ edit: 'addPicture', at, upload, description: 'The company logo', position: { x: 60, y: 60, width: 120 } })
@@ -62,7 +62,7 @@ describe('pictures that are sent and put into a file', () => {
   })
   it('D10 puts a picture into a version that somebody else has changed since, and lets an agent do it for its person', async () => {
     const id = await deck(), agent = await agentOf(acme.boss), look = await agent.read(id)
-    await acme.boss.edit(id, [{ edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'Two' }])
+    await acme.boss.edit(id, [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Two' }])
     const reply = await agent.send('edit', { id, changeId: agent.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], reliedOn: [idIn(look, 'seen')], baseRevision: numberIn(look), edits: [logo(await sends(agent, square(90)))] })
     expect(reply).toMatchObject({ status: 'done' })
     expect(await picturesIn(acme.boss, id)).toHaveLength(1)

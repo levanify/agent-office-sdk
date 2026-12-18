@@ -1,22 +1,38 @@
 import { isRefusal, listOf, record, refuse, type Context, type Refusal } from '@office/core'
 import { z } from 'zod'
+import type { HasCharts } from '../charts/has-charts.ts'
 import { Link, type HasMargin } from '../model/margin.ts'
-import { linkFrom } from './linking.ts'
+import { ChartStep } from './chart-step.ts'
+import { canFollow, updatedChart } from './linked-charts.ts'
+import { linkFrom, sourceOfLink } from './linking.ts'
 import { At, linksAt } from './margin-asks.ts'
 
-export const sourceOfLink = (link: Pick<Link, 'mark' | 'address'>): string => { const [place, print] = link.mark.split('|'); return print === undefined || place === undefined || place === '' ? link.address : place }
 export const UpdateInput = z.strictObject({
   links: z.union([z.literal('all'), z.array(At).min(1).max(500)]).describe('Places or IDs of links, or all. With all, those whose source you may not open stay as they are'),
   oldIsFine: z.boolean().optional().describe('Say true only when a person agreed to take numbers that are out of date or may be old'),
 })
-export const UpdatedLinks = record({ links: listOf(Link) })
+export const UpdatedLinks = record({ links: listOf(Link), charts: listOf(ChartStep).optional() })
 export type UpdatedLinks = z.infer<typeof UpdatedLinks>
 export const updateReasons = ['deleted', 'missing_number', 'unconfirmed'] as const
-export function updatedLinks(file: HasMargin, { links, oldIsFine }: z.infer<typeof UpdateInput>, context: Pick<Context, 'linked' | 'author'>): UpdatedLinks | Refusal<'deleted' | 'missing_number' | 'unconfirmed' | 'invalid'> {
+type Stopped = Refusal<(typeof updateReasons)[number] | 'invalid'>
+function updatedCharts(file: HasCharts, named: readonly Link[], all: boolean, oldIsFine: boolean | undefined, context: Context): readonly ChartStep[] | Stopped {
+  const steps: ChartStep[] = []
+  for (const at of new Set(named.filter((l) => l.kind === 'embeds').map((l) => l.at))) {
+    const links = file.margin.links.filter((l) => l.kind === 'embeds' && l.at === at), [first] = links
+    if (all && file.charts.files(at) === undefined) continue
+    if (!canFollow(file, at)) { if (all) continue; return refuse('missing_number', `${first?.address ?? 'That range'} feeds a chart that was linked before its ranges were remembered. Use setChartData once, with the same ranges`) }
+    if (all && links.some((l) => context.linked(l.artifact, sourceOfLink(l)) === undefined)) continue
+    const step = updatedChart(file, at, context, oldIsFine)
+    if (isRefusal(step)) return refuse(step.refused === 'not_confirmed' ? 'unconfirmed' : step.refused === 'deleted' ? 'deleted' : 'missing_number', `${file.charts.seatOf(at)?.name ?? 'A chart'}: ${step.message}`)
+    steps.push(step)
+  }
+  return steps
+}
+export function updatedLinks(file: HasMargin, { links, oldIsFine }: z.infer<typeof UpdateInput>, context: Context, charted?: HasCharts): UpdatedLinks | Stopped {
   const named = links === 'all' ? file.margin.links : links.flatMap((at) => linksAt(file, at)), lost = links === 'all' ? undefined : links.find((at) => linksAt(file, at).length === 0), next: Link[] = []
   if (lost !== undefined) return refuse('deleted', `There is no linked number at ${lost}`)
-  const charted = links === 'all' ? undefined : named.find((l) => l.kind === 'embeds')
-  if (charted !== undefined) return refuse('missing_number', `${charted.address} feeds a chart. Use setChartData to read its numbers again`)
+  const steps = charted === undefined ? [] : updatedCharts(charted, named, links === 'all', oldIsFine, context)
+  if (isRefusal(steps)) return steps
   for (const link of new Set(named)) {
     if (link.kind === 'embeds') continue
     if (links === 'all' && context.linked(link.artifact, sourceOfLink(link)) === undefined) continue
@@ -24,5 +40,5 @@ export function updatedLinks(file: HasMargin, { links, oldIsFine }: z.infer<type
     if (isRefusal(made)) return made
     next.push({ ...made, kind: link.kind })
   }
-  return next.length === 0 ? refuse('missing_number', 'There is no linked number here whose source you can open') : { links: next }
+  return next.length + steps.length === 0 ? refuse('missing_number', 'There is no linked number here whose source you can open') : { links: next, ...(steps.length === 0 ? {} : { charts: steps }) }
 }

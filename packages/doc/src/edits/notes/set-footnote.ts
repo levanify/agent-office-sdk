@@ -13,7 +13,7 @@ import { asSteps } from '../undo/put-back.ts'
 export const setFootnote = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'setFootnote',
   says: 'Changes the text of a footnote, or removes it with its mark in the text',
-  input: z.strictObject({ footnote: At, text: z.string().min(1).max(100_000).nullable().describe('null removes it'), linkMayGo: z.boolean().optional() }),
+  input: z.strictObject({ footnote: At, text: z.string().min(1).max(100_000).nullable().describe('null removes it'), linksMayGo: z.boolean().optional() }),
   resolve: (doc, input, context) => {
     const at = found(doc, input.footnote), making = new Making(doc, context)
     if (isRefusal(at)) return at
@@ -21,10 +21,10 @@ export const setFootnote = defineEdit<DocReader, Doc>()({
     if (inside === undefined) return refuse('invalid', `${input.footnote} is not a footnote`)
     if (input.text === null) {
       const seat = noteSeat(doc, at.element), lost = lostLinks(doc, [at.element], [])
-      return keepsLinks(lost, input.linkMayGo) ?? making.steps([...(seat === undefined ? [] : insteadOf(doc, [withoutNote(seat.paragraph, at.element.attributes['w:id'] ?? '')])), { kind: 'take', ids: [at.id] }, ...lost])
+      return keepsLinks(lost, input.linksMayGo) ?? making.steps([...(seat === undefined ? [] : insteadOf(doc, [withoutNote(seat.paragraph, at.element.attributes['w:id'] ?? '')])), { kind: 'take', ids: [at.id] }, ...lost])
     }
     const whole = inside.map((p) => doc.inline(p).text).join('\n'), from = /^[ \t]*/.exec(whole)?.[0].length ?? 0, after = rewritten(doc, inside, { from, to: whole.length }, cleanText(input.text), making.block), lost = lostLinks(doc, inside, after)
-    return keepsLinks(lost, input.linkMayGo) ?? making.steps([...stepsBetween(doc, inside, after), ...lost])
+    return keepsLinks(lost, input.linksMayGo) ?? making.steps([...stepsBetween(doc, inside, after), ...lost])
   },
   example: { footnote: 'footnote 1', text: 'Audited' },
 })

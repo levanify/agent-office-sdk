@@ -125,7 +125,7 @@ export function lostLinks(doc: DocReader, before: readonly Element[], after: rea
   const still = new Set(linksIn(after)), gone = new Set(linksIn(before).filter((id) => !still.has(id)))
   return gone.size === 0 ? [] : doc.margin.links.filter((l) => gone.has(l.id)).map((l) => ({ kind: 'link', id: l.id, link: null }))
 }
-export const keepsLinks = (lost: readonly Step[], may: boolean | undefined): Invalid | undefined => (lost.length > 0 && may !== true ? refuse('invalid', 'This would remove a linked number. Send "linkMayGo": true if the link may go') : undefined)
+export const keepsLinks = (lost: readonly Step[], may: boolean | undefined): Invalid | undefined => (lost.length > 0 && may !== true ? refuse('invalid', 'This would remove a linked number. Send "linksMayGo": true if the link may go') : undefined)
 export const styleNameOf = (p: Element): string | undefined => valueOf(child(p, 'w:pPr'), 'w:pStyle')
 export const addressOfBlock = (doc: DocReader, e: Element): string => { const id = idOf(e); return id === undefined ? '' : describe(doc, id, e) }
 export const told = (text: string): UserText => UserText.parse(text)

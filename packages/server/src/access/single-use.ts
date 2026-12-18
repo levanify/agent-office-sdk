@@ -1,0 +1,33 @@
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
+import type { z } from 'zod'
+import { door } from '../store/together/door.ts'
+import { freshKey, printOf, type Database } from '../store/together/transaction.ts'
+
+const cipher = 'aes-256-gcm', start = 12, seal = 16
+const keyFrom = (token: string): Buffer => createHash('sha256').update(`sealed with ${token}`).digest()
+function sealed(token: string, kind: string, text: string): string {
+  const begins = randomBytes(start), its = createCipheriv(cipher, keyFrom(token), begins).setAAD(Buffer.from(kind)), body = Buffer.concat([its.update(text, 'utf8'), its.final()])
+  return Buffer.concat([begins, its.getAuthTag(), body]).toString('base64url')
+}
+function opened(token: string, kind: string, text: string): string {
+  const all = Buffer.from(text, 'base64url'), its = createDecipheriv(cipher, keyFrom(token), all.subarray(0, start), { authTagLength: seal }).setAAD(Buffer.from(kind)).setAuthTag(all.subarray(start, start + seal))
+  return Buffer.concat([its.update(all.subarray(start + seal)), its.final()]).toString('utf8')
+}
+
+export class SingleUse<T> {
+  readonly #database: Database
+  readonly #kind: string
+  readonly #seconds: number
+  readonly #holds: z.ZodType<T>
+  constructor(database: Database, kind: string, seconds: number, holds: z.ZodType<T>) { this.#database = database; this.#kind = kind; this.#seconds = seconds; this.#holds = holds }
+
+  readonly keep = async (what: T): Promise<string> => {
+    const token = freshKey('one')
+    await this.#database.atTheDoor((tx) => tx.tell(door.keepOnce, { print: printOf(token), kind: this.#kind, sealed: sealed(token, this.#kind, JSON.stringify(what)), seconds: this.#seconds }))
+    return token
+  }
+  async take(token: string): Promise<T | undefined> {
+    const found = await this.#database.atTheDoor((tx) => tx.one(door.takeOnce, { print: printOf(token), kind: this.#kind }))
+    return found === undefined ? undefined : this.#holds.parse(JSON.parse(opened(token, this.#kind, found.sealed)))
+  }
+}

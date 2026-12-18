@@ -8,7 +8,7 @@ import { grant, type GrantRow } from '../store/grant.ts'
 import { workspace } from '../store/workspace.ts'
 import { sharing } from '../store/together/sharing.ts'
 import { freshId } from '../store/together/transaction.ts'
-import { askPerson, newReadersSee } from './confirm.ts'
+import { newReadersSee } from './confirm.ts'
 import { carry, type Answer, type Call, type Carried } from './handler.ts'
 
 type Moving = { readonly kind: 'give'; readonly to: string; readonly role: Role } | { readonly kind: 'remove'; readonly from: string } | { readonly kind: 'restrict'; readonly on: boolean } | { readonly kind: 'move'; readonly to: string }
@@ -85,7 +85,7 @@ export const share = (): Carried => carry(actions.share, {
     const after = await readers(), items = changed(before, after), had = new Map(before.map((r) => [r.id, r.role])), more = new Set(after.filter((r) => r.role > (had.get(r.id) ?? 0)).map((r) => r.id))
     const seen = more.size === 0 ? [] : opened === undefined ? await crossingIn(work, input.id, more) : await newReadersSee(work, opened, more)
     if (isRefusal(seen)) return seen
-    askPerson(call, `${says}: "${opened?.row.title ?? space?.name ?? ''}"`, [...items, ...seen], [input.id, opened?.held.revision])
+    call.confirmations.ask({ says: `${says}: "${opened?.row.title ?? space?.name ?? ''}"`, items: [...items, ...seen], belongsTo: input.id })
     const id = freshId('k')
     await work.tx.tell(accessChange.add, { id, about: input.id, approval: call.approved?.id ?? null, what: JSON.stringify({ ...input.change, people: items }) })
     work.later(() => { call.desk.accessChanged(call.who.organisation_id) })
@@ -94,8 +94,9 @@ export const share = (): Carried => carry(actions.share, {
   again: (_work, _call, _input, did) => Promise.resolve(finished(String(did['change']))),
 })
 async function crossingIn(work: Work, id: string, people: ReadonlySet<string>): Promise<readonly Crossing[] | Refusal> {
-  const all: Crossing[] = []
-  for (const file of await work.tx.all(sharing.inWorkspace, { workspace: id })) {
+  const all: Crossing[] = [], files = await work.tx.all(sharing.inWorkspace, { workspace: id })
+  work.needed(files.map((file) => ({ artifact: file.id, branch: 'main', how: 'source' })))
+  for (const file of files) {
     const opened = work.file(file.id, 'main', 'source')
     const found = isRefusal(opened) ? opened : await newReadersSee(work, opened, people)
     if (isRefusal(found)) return found

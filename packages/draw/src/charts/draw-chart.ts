@@ -4,7 +4,7 @@ import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import { valueOf } from './assembled.ts'
 import type { Chart } from './chart.ts'
-import { linesOf } from './chart.ts'
+import { linesOf, seriesOf } from './chart.ts'
 import type { ChartSpec, Group, Plot, Title } from './chart-spec.ts'
 import { drawAxis, drawGrid, drawTrends } from './draw-axes.ts'
 import { drawBars, type Drawn } from './draw-bars.ts'
@@ -43,9 +43,9 @@ function drawGroups(spec: ChartSpec, plot: Extract<Plot, { readonly kind: 'axes'
   })
 }
 function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): readonly Instruction[] {
-  const { plot } = spec, list = shownSeries(spec), texts = plot.kind === 'dots' ? [] : plot.rows.keys.map((_, i) => labelTextsOf(plot.rows.labels, i)), numeric = plot.kind === 'dots' ? undefined : plot.rows.labels.kind === 'numbers' ? plot.rows.labels : undefined
+  const { plot } = spec, list = shownSeries(spec), all = seriesOf(spec), texts = plot.kind === 'dots' ? [] : plot.rows.keys.map((_, i) => labelTextsOf(plot.rows.labels, i)), numeric = plot.kind === 'dots' ? undefined : plot.rows.labels.kind === 'numbers' ? plot.rows.labels : undefined
   return drawn.flatMap((d) => d.marks).flatMap((m) => {
-    const series = list.find((s) => s.number === m.series)
+    const series = all.find((s) => s.number === m.series)
     if (series?.labels === undefined) return []
     const dots = 'keys' in series ? series : undefined, key = dots === undefined ? (plot.kind === 'dots' ? undefined : plot.rows.keys[m.row]) : dots.keys[m.row], values = 'keys' in series ? series.y : series.values
     const category = dots !== undefined ? shown(numberAt(dots.x, m.row) ?? null, dots.x.format ?? 'General', spec.from1904) : numeric === undefined ? texts[m.row] ?? '' : shown(numeric.levels[0]?.[m.row] ?? null, numeric.format ?? 'General', spec.from1904)

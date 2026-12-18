@@ -8,9 +8,9 @@ import { idOf } from '../model/tree.ts'
 import { reachOf, type Reach } from './reach.ts'
 import { withoutSource, type Numbered } from './unsourced.ts'
 
-export interface TraceStep { readonly place: string; readonly from: string; readonly value?: string; readonly isLink?: true }
+export interface TraceStep { readonly place: string; readonly from: string; readonly value?: string; readonly link?: string }
 const changed: ReadonlyMap<Link['state'], string> = new Map([['changed', '. The other file has changed since'], ['gone', '. It is not in the other file any more'], ['not_checked_yet', '. Not checked yet']])
-const ofLink = (place: string, link: Link): TraceStep => ({ place, from: `Linked from another file${changed.get(link.state) ?? ''}`, isLink: true, ...(link.shown === '' ? {} : { value: link.shown }) })
+const ofLink = (place: string, link: Link): TraceStep => ({ place, from: `Linked from another file${changed.get(link.state) ?? ''}`, link: link.id, ...(link.shown === '' ? {} : { value: link.shown }) })
 function ofSource(doc: DocReader, place: string, s: Source): TraceStep {
   const words = readSpot(s.at), p = words === undefined ? undefined : doc.find(words.block), isOld = words?.words !== undefined && p?.name === 'w:p' && markOf(doc.inline(p).text) !== words.words.was
   return { place, from: ['A source', s.web, s.upload, s.page === undefined ? undefined : `page ${s.page}`, s.quote === undefined ? undefined : `"${s.quote}"`, s.note, isOld ? 'given before the text of this paragraph was changed' : undefined].filter((x) => x !== undefined).join(', ') }

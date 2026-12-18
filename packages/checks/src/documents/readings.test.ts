@@ -36,6 +36,7 @@ describe('reading a document', () => {
     const { reader } = sample()
     expect(valueAt(reader, 'Summary, paragraph 1 "18.4%"')).toMatchObject({ at: 'paragraph 8 "18.4%"', shown: [['18.4%']] })
     expect(valueAt(reader, 'table 1 B2')).toMatchObject({ at: 'table 1 B2', rows: [[{ kind: 'number', number: 48.2 }]] })
+    expect(valueAt(reader, 'table 1/B2')).toMatchObject({ at: 'table 1 B2' })
     expect(valueAt(reader, 'table 1')?.rows.length).toBe(4)
   })
   it('E07 says which words came and went', () => {
@@ -51,7 +52,7 @@ describe('reading a document', () => {
   })
   it('T02 answers an edit with the places it changed and their new words', () => {
     const file = sample(), recorded = does(file, { edit: 'setText', at: 'Outlook, paragraph 1', text: 'Growth slows.' }, { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Added' }] })
-    expect(changed(file.reader, recorded).map(({ shownAt: at, text }) => [at, text])).toEqual([['paragraph 16', 'Growth slows.'], ['paragraph 18', 'Added']])
+    expect(changed(file.reader, recorded).map(({ shownAt: at, text }) => [at, text])).toEqual([['paragraph 16', 'Growth slows.'], ['paragraph 17', 'Added']])
   })
 })
 describe('what a viewer gets', () => {

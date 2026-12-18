@@ -1,4 +1,5 @@
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
+import { limits } from '../access/limits.data.ts'
 import { locate } from '../access/location.ts'
 import { notThere } from '../access/roles.ts'
 import type { Work } from '../artifacts/keeper.ts'
@@ -7,7 +8,7 @@ import { freshId, freshKey, printOf } from '../store/together/transaction.ts'
 import { carry, type Answer, type Call, type Carried } from './handler.ts'
 
 interface Input { readonly name: string; readonly size: number; readonly in?: string | undefined; readonly changeId: string }
-export const mostBytes = 100 * 1024 * 1024
+const mostBytes = limits.bytes.upload
 const answer = (call: Call, id: string, key: string): Answer => ({
   body: { uploadId: id, url: `${call.desk.origin}/v1/uploads/${id}?key=${key}`, expires: new Date(Date.now() + 10 * 60_000).toISOString(), arrived: false }, did: { upload: id },
 })

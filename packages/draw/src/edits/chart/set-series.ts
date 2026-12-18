@@ -6,10 +6,10 @@ import { chartReasons, linesOf, type Chart } from '../../charts/chart.ts'
 import { groupKinds } from '../../charts/chart-spec.ts'
 import { pointNamed, seriesNamed, shownSeries } from '../../charts/find-in-chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
-import { ChartColour } from '../../charts/looks.ts'
+import { ChartColour, dashNames } from '../../charts/looks.ts'
 import { ChartSource, Gathering, Values, gather, nameFrom } from '../../changing/chart-source.ts'
 import { chartAt, chartStep, dataOf, newLinks, oldLinks, type ChartReason } from '../../changing/chart-step.ts'
-import { ChartAt, LabelLook, PointRef, SeriesRef, wrongColour } from '../../changing/chart-words.ts'
+import { ChartAt, LabelLook, PointRef, SeriesRef } from '../../changing/chart-words.ts'
 import { asStep } from './put-chart-back.ts'
 
 const Point = z.strictObject({ point: PointRef, colour: ChartColour.nullable().optional(), label: z.union([z.string().max(2_000), LabelLook]).nullable().optional().describe('A text of its own, or how its label looks. null removes the label'), apart: z.number().min(0).max(400).optional().describe('How far a slice of a pie stands out') })
@@ -18,14 +18,13 @@ export const setSeries = defineEdit<HasCharts, WritesCharts>()({
   input: z.strictObject({
     chart: ChartAt, series: z.union([z.literal('all'), SeriesRef]).describe('A name, a number, or "all"'), name: z.string().max(2_000).nullable().optional(),
     kind: z.enum(plainChartKinds).optional().describe('For one series: column, line or area. For "all", any of them'), data: ChartSource.optional().describe('Only with a new kind: x and y for a scatter chart, or labels when a scatter chart becomes another kind'), mayLose: z.boolean().optional().describe('Say true if trend lines and error bars may go when the new kind has none'),
-    axis: z.enum(['first', 'second']).optional(), colour: ChartColour.optional(), width: z.number().min(0).max(1_584).optional().describe('Of the line, in points'), dash: z.enum(['solid', 'dash', 'sysDash', 'sysDot', 'dashDot', 'lgDash', 'lgDashDot']).optional(),
+    axis: z.enum(['first', 'second']).optional(), colour: ChartColour.optional(), width: z.number().min(0).max(1_584).optional().describe('Of the line, in points'), dash: z.enum(dashNames).optional(),
     markers: z.enum(['none', 'circle', 'square', 'diamond', 'triangle', 'dash', 'x', 'plus', 'star']).optional(), markerSize: z.int().min(2).max(72).optional(), smooth: z.boolean().optional(),
     labels: LabelLook.nullable().optional(), labelTexts: Values.nullable().optional().describe('A text for each point, or the cells that hold them'), points: z.array(Point).min(1).max(1_000).optional(),
   }),
   resolve: (file, input, context) => {
-    const found = chartAt(file, input.chart), wrong = wrongColour(input)
+    const found = chartAt(file, input.chart)
     if (isRefusal(found)) return found
-    if (wrong !== undefined) return wrong
     const moves = input.name !== undefined || input.labelTexts !== undefined || input.data !== undefined || input.kind !== undefined, all = input.series === 'all', first = moves ? dataOf(found) : found.chart
     const target = all ? undefined : seriesNamed(first, input.series), to = new Gathering(file.charts, context, {}, found.at)
     if (isRefusal(target)) return target

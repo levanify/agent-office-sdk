@@ -39,6 +39,7 @@ export interface FileParts<Reader, Writer extends Reader> {
   readonly me: PersonHere
   readonly serverDoes: ReadonlySet<string> | undefined
   readonly toReview: (address: string) => void
+  readonly toApprove: (address: string | undefined, left: () => void, after?: () => void) => void
   readonly openFile: (id: string, place?: string) => void
   readonly othersChanged: () => void
   readonly placed: (place: string) => void
@@ -65,6 +66,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #role: Role
   #people: readonly PersonHere[] = []
   #connection: string | undefined
+  #lastConnection: string | undefined
   #lost: readonly Lost[] = []
   #notices: readonly { readonly id: string; readonly message: string }[] = []
   #noticed = 0
@@ -86,11 +88,11 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#catchUp = new CatchUp(() => this.#wire.snapshot(parts.id), (failure) => { this.#failed(failure) }, (snapshot, saved, later) => { this.#reload(snapshot, saved, later) })
     this.#steps = new OwnSteps({
       settled: () => this.settled(), undo: (change) => this.#wire.calls.act('undo', { of: [change] }),
-      tell: (message) => { this.#tell(message) }, toReview: parts.toReview, changed: () => { this.#changed() },
+      tell: (message) => { this.#tell(message) }, toReview: parts.toReview, toApprove: parts.toApprove, changed: () => { this.#changed() },
     })
     this.#line = new LiveLine({
       door: parts.wire.door, life: this.#life, ticket: parts.wire.ticket,
-      hello: (ticket) => ({ kind: 'hello', artifact: parts.id, revision: this.#copy.revision, ticket }),
+      hello: (ticket) => ({ kind: 'hello', artifact: parts.id, revision: this.#copy.revision, ticket, ...(this.#lastConnection === undefined ? {} : { connection: this.#lastConnection }) }),
       heard: (message) => { this.#hear(message) },
       moved: (state) => { this.#moved(state) },
       failed: (failure) => { this.#failed(failure) },
@@ -143,8 +145,12 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   }
 
   #addressOf(place: string): string {
-    const { reader } = this.#copy, end = place.lastIndexOf('/')
-    return reader.addressOf(UserText.parse(place)) ?? (end < 0 ? undefined : reader.addressOf(UserText.parse(place.slice(0, end)))) ?? place
+    const parts = place.split('/')
+    for (let of = parts.length; of > 0; of--) {
+      const address = this.#copy.reader.addressOf(UserText.parse(parts.slice(0, of).join('/')))
+      if (address !== undefined) return address
+    }
+    return place
   }
   #pageOf(upload: string): number | undefined {
     const cited = this.#copy.reader.margin.sources.filter((source) => source.upload === upload), here = cited.find((source) => source.at === this.#place)
@@ -174,8 +180,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     const changeId = calls.freshChangeId()
     this.#steps.sent(changeId)
     await calls.act('fetch', { id, what: 'outline', limit: 1 }).then(({ request, seen, revision }) => calls.act('edit', { id, changeId, request, seen: [seen], baseRevision: revision, edits: [...edits] })).then((reply) => {
-      if (reply.status !== 'done') this.#tell('A person has to approve this before it happens')
-      if (reply.change !== undefined) this.#steps.saved(changeId, reply.change); else this.#steps.lost(changeId)
+      if (reply.status === 'done' && reply.change !== undefined) this.#steps.saved(changeId, reply.change); else this.#parts.toApprove(reply.approvalUrl, () => { this.#steps.lost(changeId); this.#changed() })
       this.#changed()
     }).catch((error: unknown) => {
       this.#steps.lost(changeId)
@@ -192,11 +197,13 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
       case 'holding': this.#holds.holding(message.place, message.by?.connection === this.#connection ? undefined : message.by); break
       case 'people': this.#people = message.people; break
       case 'closed': this.#closed(message.why); break
+      case 'watching': case 'files': return
     }
     this.#changed()
   }
   #welcome(message: Extract<FromServer, { readonly kind: 'welcome' }>): void {
     this.#connection = message.connection
+    this.#lastConnection = message.connection
     this.#title = message.title
     this.#parts.titled(message.title)
     this.#role = message.role

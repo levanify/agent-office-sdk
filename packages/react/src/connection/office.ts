@@ -43,7 +43,7 @@ export class Office {
     if (now.screen.id === id) return
     if (place !== undefined) this.#asked.set(id, place)
     this.#store.put({ ...now, tabs: now.tabs.includes(id) ? now.tabs : [...now.tabs, id], marked: new Set([...now.marked, id]) })
-    this.#connection?.arriveLater(id)
+    this.#connection?.offered(id)
   }
   readonly takeBack = async (request: string): Promise<TakenBack> => {
     if (this.#connection === undefined) throw new Failure('not_ready', 'The workspace is not on this page yet')

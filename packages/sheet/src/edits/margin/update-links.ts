@@ -1,5 +1,6 @@
 import { defineEdit } from '@office/core'
-import { linksThere, UpdateInput, UpdatedLinks, updatedLinks } from '@office/draw'
+import { chartStepTouches, linksThere, UpdateInput, UpdatedLinks, updatedLinks } from '@office/draw'
+import { chartsEdited, putChartStep, whyNotFollowed } from '../../changing/book-charts.ts'
 import { linkedTouches, putLinks, whyNotLinked, withPlaces } from '../../changing/linked-cells.ts'
 import { writeReasons } from '../../changing/writing.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
@@ -11,9 +12,9 @@ export const updateLinks = defineEdit<WorkbookReader, Workbook>()({
   input: UpdateInput,
   stored: UpdatedLinks,
   refuses: writeReasons,
-  resolve: updatedLinks,
-  check: (book, { links }) => linksThere(book, links.map((l) => l.id)) ?? whyNotLinked(book, withPlaces(book, links), true),
-  touches: (book, { links }) => linkedTouches(book, withPlaces(book, links)),
-  apply: (book, { links }) => undoable(book, (to) => { putLinks(to, withPlaces(book, links)) }),
+  resolve: (book, input, context) => updatedLinks(book, input, context, chartsEdited(book)),
+  check: (book, { links, charts = [] }) => linksThere(book, links.map((l) => l.id)) ?? whyNotLinked(book, withPlaces(book, links), true) ?? whyNotFollowed(book, charts),
+  touches: (book, { links, charts = [] }) => { const [first, ...rest] = linkedTouches(book, withPlaces(book, links)); return [first, ...rest, ...charts.flatMap((step) => chartStepTouches(chartsEdited(book), step))] },
+  apply: (book, { links, charts = [] }) => undoable(book, (to) => { putLinks(to, withPlaces(book, links)); for (const step of charts) putChartStep(to, step) }),
   example: { links: 'all' },
 })

@@ -46,7 +46,7 @@ const data = { labels: ['2023', '2024', '2025'], series: [{ name: 'Cloud', value
 const one = 'Slide 1/Growth'
 function withChart(kind = 'column', given: object = data): Slides {
   const slides = opened(emptyDeck('Charts'))
-  slides.run('addSlide', { layout: 'Title Only', position: 'end' })
+  slides.run('addSlide', { layout: 'Title Only', where: 'end' })
   slides.run('addChart', { on: 'Slide 1', kind, name: 'Growth', title: 'Growth', data: given })
   return slides
 }
@@ -90,7 +90,7 @@ describe('charts on slides', () => {
   it('H07 changes the title, one label and the legend, and puts each back', () => {
     const slides = withChart(), before = JSON.stringify(slides.files(1).xml)
     const undo = [
-      slides.run('setChartText', { chart: one, title: 'Cloud & devices < 40', legend: 'bottom', legendLeavesOut: ['Margin'] }), slides.run('setSeries', { chart: one, series: 'Cloud', points: [{ point: '2024', label: 'Record year', colour: { fixed: 'C00000' } }] }),
+      slides.run('setChartText', { chart: one, title: 'Cloud & devices < 40', legend: 'bottom', legendLeavesOut: ['Margin'] }), slides.run('setSeries', { chart: one, series: 'Cloud', points: [{ point: '2024', label: 'Record year', colour: '#C00000' }] }),
       slides.run('setChartText', { chart: one, title: null, table: true }),
     ]
     expect(slides.again().says().title).toBe('')
@@ -101,7 +101,7 @@ describe('charts on slides', () => {
   it('H10 leaves the original alone when a copied slide, a copied shape or a copied chart changes', () => {
     const slides = withChart(), before = slides.says()
     slides.run('duplicateSlide', { slide: 'Slide 1' })
-    slides.run('addSlide', { layout: 'Title Only', position: 'end' })
+    slides.run('addSlide', { layout: 'Title Only', where: 'end' })
     slides.run('copyChart', { chart: one, to: 'Slide 3' })
     slides.run('copyShapes', { shapes: [one], to: 'Slide 1' })
     slides.run('setChartData', { chart: 'Slide 2/Growth', data: { labels: ['X'], series: [{ name: 'New', values: [1] }] } })
@@ -112,6 +112,15 @@ describe('charts on slides', () => {
     expect(again.says(2).columns).toEqual(['Label', 'New'])
     expect(again.says(3)).toEqual({ ...before, title: 'Copy' })
     expect(cells(again.files(1))).toContain('Devices')
+  })
+  it('H06 writes labels that can be read on the slices of this template, also into the file', () => {
+    const slides = withChart('pie', { labels: ['A', 'B', 'C'], series: [{ name: 'Cloud', values: [41, 33, 26] }] }), colours = (xml: string): readonly (string | undefined)[] => [...xml.slice(xml.indexOf('"c:dLbls"')).matchAll(/"a:defRPr".{0,200}?"a:schemeClr","attributes":\{"val":"(\w+)"/g)].map((m) => m[1]).slice(0, 2), theme = slides.deck.charts.house(`${slides.deck.slides[0]?.id ?? ''}/x`).theme().colours
+    slides.run('setChartText', { chart: one, labels: { shows: ['value'], place: 'centre' } })
+    expect([theme.get('tx1'), theme.get('accent1')]).not.toContain('#000000')
+    const written = JSON.stringify(slides.again().files(1).xml)
+    expect(colours(written)).toEqual(['tx1', 'bg1'])
+    slides.run('setChartStyle', { chart: one, colours: ['#FFF4C2', '#FFF4C2', '#FFF4C2'] })
+    expect(colours(JSON.stringify(slides.again().files(1).xml))).not.toContain('bg1')
   })
   it('H03 says no in words to text where numbers belong and to a chart that is not there', () => {
     const slides = withChart(), before = slides.says()

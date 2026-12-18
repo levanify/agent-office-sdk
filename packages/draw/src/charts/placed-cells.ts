@@ -89,7 +89,7 @@ function followingFormats(before: ChartSpec, { spec }: Chart): ChartSpec | undef
   if (plot.kind !== 'axes') return undefined
   const axes = (a: Axes, on: 'first' | 'second'): Axes => ({ x: { ...a.x, format: followed(a.x.format, rows?.labels.format, plot.rows.labels.format) }, y: { ...a.y, format: followed(a.y.format, formatOn(before, on), formatOn(spec, on)) } })
   const groups = each(plot.groups, (g) => ({ ...g, series: each(g.series, (s) => (s.labels === undefined ? s : { ...s, labels: { ...s.labels, format: followed(s.labels.format, was.get(s.number), s.values.format) } })) }))
-  const changed = [...plot.groups.flatMap((g) => g.series)].some((s) => was.has(s.number) && was.get(s.number) !== s.values.format) || rows?.labels.format !== plot.rows.labels.format
+  const changed = plot.groups.flatMap((g) => g.series).some((s) => was.has(s.number) && was.get(s.number) !== s.values.format) || rows?.labels.format !== plot.rows.labels.format
   return changed ? { ...spec, plot: { ...plot, groups, first: axes(plot.first, 'first'), second: plot.second === undefined ? undefined : axes(plot.second, 'second') } } : undefined
 }
 

@@ -23,6 +23,7 @@ export class ExamplePeople {
     this.#agents.set(person.id, known)
     return known
   }
+  readonly forgetAgentOf = (person: Person): void => { this.#agents.delete(person.id) }
   async #makeAgent(person: Person): Promise<AgentDoor> {
     const token = await this.tokenFor(person), { key } = MadeKey.parse(await this.#ask('/v1/keys', { name: 'Example agent', onlyReads: false }, token)), { generation } = Me.parse(await this.#ask('/v1/me', undefined, token))
     return { office: this.#office, key, generation }

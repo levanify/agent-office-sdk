@@ -178,21 +178,22 @@ export function defineInverse<Reader, Writer extends Reader>() {
     new FinishedInverse(parts<Reader, Writer, Name, Stored, Reason>(d))
 }
 export interface Through<Reader, Writer, OwnReader, OwnWriter> { readonly read: (state: Reader) => OwnReader; readonly write: (file: Writer) => OwnWriter }
+const sameUndo = <Writer, OwnWriter>(undo: Undo<OwnWriter>): Undo<Writer> => new UndoStep<Writer>(undo.edit, undo.version, undo.recorded)
+const preparedThrough = <Writer, OwnWriter>(ready: Prepared<OwnWriter>, write: (file: Writer) => OwnWriter): Prepared<Writer> =>
+  new PreparedEdit<Writer>(ready.edit, ready.version, ready.recorded, ready.touches, (file) => { const undo = ready.run(write(file)); return isRefusal(undo) ? undo : sameUndo<Writer, OwnWriter>(undo) })
 function partsThrough<Reader, Writer extends Reader, OwnReader, OwnWriter>(step: Step<OwnReader, OwnWriter>, through: Through<Reader, Writer, OwnReader, OwnWriter>): StepParts<Reader, Writer> {
-  const same = (undo: Undo<OwnWriter>): Undo<Writer> => new UndoStep<Writer>(undo.edit, undo.version, undo.recorded)
   return {
-    name: step.name, version: step.version, stored: step.stored, own: (recorded) => Step.own(step, recorded), again: (file, recorded) => same(replay(step, through.write(file), recorded)),
+    name: step.name, version: step.version, stored: step.stored, own: (recorded) => Step.own(step, recorded), again: (file, recorded) => sameUndo<Writer, OwnWriter>(replay(step, through.write(file), recorded)),
     confirm: (state, recorded) => {
       const ready = step.confirm(through.read(state), recorded)
-      return isRefusal(ready) ? ready : new PreparedEdit<Writer>(ready.edit, ready.version, ready.recorded, ready.touches, (file) => { const undo = ready.run(through.write(file)); return isRefusal(undo) ? undo : same(undo) })
+      return isRefusal(ready) ? ready : preparedThrough(ready, through.write)
     },
   }
 }
 export function editThrough<Reader, Writer extends Reader, OwnReader, OwnWriter extends OwnReader, Name extends string, Input, Stored>(edit: Edit<OwnReader, OwnWriter, Name, Input, Stored>, through: Through<Reader, Writer, OwnReader, OwnWriter>, example: NoInfer<Input>): Edit<Reader, Writer, Name, Input, Stored> {
-  const step = partsThrough(edit, through)
-  return new FinishedEdit(step, { role: edit.role, says: edit.says, refuses: edit.refuses, input: edit.input, example }, (state, raw, context) => {
+  return new FinishedEdit(partsThrough(edit, through), { role: edit.role, says: edit.says, refuses: edit.refuses, input: edit.input, example }, (state, raw, context) => {
     const ready = edit.prepare(through.read(state), raw, context)
-    return isRefusal(ready) ? ready : step.confirm(state, ready.recorded)
+    return isRefusal(ready) ? ready : preparedThrough(ready, through.write)
   })
 }
 interface LikeAnother<Reader, Writer extends Reader, Name extends string, Input, Stored> { readonly name: Name; readonly like: Edit<Reader, Writer, Name, Input, Stored>; readonly example: NoInfer<Input> }

@@ -1,11 +1,12 @@
 import { KeptXml, isRefusal } from '@office/core'
-import { chartFiles, openChart, saveChart, withCells, type CellBlock, type ChartFiles, type ChartValue, type House } from '@office/draw'
+import { chartFiles, openChart, saveChart, withCells, type CellBlock, type ChartFiles, type ChartTheme, type ChartValue, type House } from '@office/draw'
 import { attribute, child, escapeText, everyElement, readXml, writeXml, type Element } from '@office/ooxml'
+import type { ChartNow } from '../model/fresh-charts.ts'
 import type { Box } from '../model/address.ts'
 import { LastingFormula, shownValue, type Cell, type FormulaPart, type StoredFormula } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Drawing } from '../model/sheet-parts.ts'
-import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import { themeColourNames, type SheetReader, type WorkbookReader } from '../model/workbook.ts'
 import { boxOfReference } from './formula-reference.ts'
 import { fileFormula, loadFormula, readFormula, storeFormula } from './formula-text.ts'
 
@@ -100,7 +101,8 @@ export function cellsOf(book: WorkbookReader, text: string, reading: Reading): C
     : { ...a, values: [[...a.values.flat(), ...b.values.flat()]], formats: [[...a.formats.flat(), ...b.formats.flat()]], rowKeys: undefined, columnKeys: undefined, old: a.old + b.old, missing: a.missing + b.missing }, first)
 }
 
-export const sheetHouse = (book: Pick<WorkbookReader, 'calculation'>): House => ({ size: 10, background: true, from1904: book.calculation.date1904 })
+export const chartTheme = ({ theme }: Pick<WorkbookReader, 'theme'>): ChartTheme => ({ colours: new Map(themeColourNames.flatMap((name, i): readonly (readonly [string, string])[] => { const colour = theme.colours[i]; return colour === undefined ? [] : [[name, colour]] })), heading: theme.major, body: theme.minor })
+export const sheetHouse = (book: Pick<WorkbookReader, 'calculation' | 'theme'>): House => ({ size: 10, background: true, from1904: book.calculation.date1904, theme: () => chartTheme(book) })
 export function freshChart(book: WorkbookReader, files: ChartFiles, { opening = false, leaving }: { readonly opening?: boolean; readonly leaving?: LeavingCell } = {}): ChartNow {
   const opened = openChart(files)
   if (opened.kind === 'kept') return { files, broken: undefined }
@@ -109,8 +111,8 @@ export function freshChart(book: WorkbookReader, files: ChartFiles, { opening = 
 }
 export const heldChart = ({ chart, overlay }: Drawing): ChartFiles | undefined => (chart === undefined ? undefined : chartFiles({ xml: chart, ...(overlay === undefined ? {} : { overlay }) }))
 export function chartNow(book: WorkbookReader, drawing: Drawing): ChartNow | undefined {
-  const files = heldChart(drawing)
-  return files === undefined ? undefined : freshChart(book, files)
+  const work = (): ChartNow | undefined => { const files = heldChart(drawing); return files === undefined ? undefined : freshChart(book, files) }
+  return book.freshCharts === undefined ? work() : book.freshCharts.of(drawing, work)
 }
 const keptText = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
 export const chartHeld = ({ xml, overlay }: ChartFiles): Pick<Drawing, 'chart' | 'overlay'> => ({ chart: keptText(xml), overlay: overlay === undefined ? undefined : keptText(overlay) })

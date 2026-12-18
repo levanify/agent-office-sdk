@@ -2,13 +2,13 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { scratchDatabase, startLocalDatabase, startServer, type ScratchDatabase, type StartOptions, type Started } from '@office/server'
+import { scratchDatabase, startServer, type ScratchDatabase, type StartOptions, type Started } from '@office/server'
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core'
 import { startExampleChat } from '../../../../app/src/server/example-chat.ts'
 import { OfficeKey } from '../../../../app/src/server/example-people.ts'
 import { Browser as Visitor } from '../server/browser.ts'
-import { company, type Caller, type Company } from '../server/test-office.ts'
-import { builtPage } from './built-pages.ts'
+import { company, testDatabase, type Caller, type Company } from '../server/test-office.ts'
+import { builtPage, type Built } from './built-pages.ts'
 
 export async function freePort(): Promise<number> {
   const server = createServer()
@@ -18,8 +18,8 @@ export async function freePort(): Promise<number> {
   return typeof at === 'object' && at !== null ? at.port : 0
 }
 async function ownDatabase(): Promise<ScratchDatabase> {
-  const owner = process.env['OFFICE_TEST_DATABASE'], there = owner === undefined ? await startLocalDatabase() : { owner, password: decodeURIComponent(new URL(owner).password) }
-  return scratchDatabase(there.owner, there.password, () => undefined)
+  const { owner, password } = await testDatabase()
+  return scratchDatabase(owner, password, () => undefined)
 }
 export interface Window { readonly page: Page; readonly context: BrowserContext; readonly problems: readonly string[] }
 export interface Size { readonly width: number; readonly height: number }
@@ -67,11 +67,11 @@ export class Site {
     return { send: (method, path, body) => visitor.send(method, path, body, { cookie: `office=${who.key}` }) }
   }
   async signingKey(name = 'Example chat'): Promise<OfficeKey> { return OfficeKey.parse((await this.visitor(this.acme.boss).send('POST', '/v1/signing-keys', { name })).json) }
-  async chat(person = { id: 'user-7', name: 'Nia', email: 'nia@customer.test' }, pause?: () => Promise<void>): Promise<string> {
+  async chat(person = { id: 'user-7', name: 'Nia', email: 'nia@customer.test' }, pause?: () => Promise<void>, page: Built = 'chat'): Promise<string> {
     const port = await freePort(), key = await this.signingKey(), address = `http://localhost:${port}`
     await this.stop()
     await this.start({ alsoFrom: [...(this.#options.alsoFrom ?? []), address] })
-    const chat = await startExampleChat({ office: this.address, key, port, folder: await builtPage('chat'), person, ...(pause === undefined ? {} : { pause }), report: () => undefined })
+    const chat = await startExampleChat({ office: this.address, key, port, folder: await builtPage(page), person, ...(pause === undefined ? {} : { pause }), report: () => undefined })
     this.#closing.push(chat.close)
     return chat.address
   }

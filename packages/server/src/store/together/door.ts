@@ -27,5 +27,7 @@ export const door = defineTogether([], {
   refresh: { gives: tokens, run: sql`select key_out as key, refresh, key_ends_at from door.refresh(${given('refresh')}, ${given('client')})` },
   signingKey: { gives: z.object({ organisation: z.string(), algorithm: z.string(), public_key: z.string() }), run: sql`select organisation, algorithm, public_key from door.signing_key(${given('key')})` },
   enterSigned: { gives: z.object({ key: z.string(), ends_at: z.date() }), run: sql`select key, ends_at from door.enter_signed(${given('key')}, ${given('subject')}, ${given('email')}, ${given('name')}, ${given('once')}, ${given('until')})` },
+  keepOnce: { run: sql`select door.keep_once(${given('print')}, ${given('kind')}, ${given('sealed')}, ${given('seconds')})` },
+  takeOnce: { gives: z.object({ sealed: z.string() }), run: sql`select sealed from door.take_once(${given('print')}, ${given('kind')})` },
   endRefresh: { run: sql`select door.end_refresh(${given('key')})` },
 })

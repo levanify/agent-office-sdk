@@ -1,13 +1,14 @@
 import { chartSays, openChart, ChartShelf, shelfContext, storedChart, type WritesCharts } from '@office/draw'
 import { deck as deckType, emptyDeck, shapesOn, readDeck, writeDeck, type Deck } from '@office/deck'
 import { chartsWritten, emptyWorkbook, readWorkbook, sheet as sheetType, writeWorkbook } from '@office/sheet'
+import { chartsRead as chartsInText, chartsWritten as chartsPutInText, doc as docType, emptyDocument, readDocument, saveSnapshot, writeDocument, type DocReader } from '@office/doc'
 import { OfficePackage, textOfBytes, writeXml } from '@office/ooxml'
 import { isRefusal, replay, type Context } from '@office/core'
 import type { CellsOf, Choices } from './chart-chains.ts'
 
 export interface Stirred { readonly said: string; readonly back: () => void }
 export interface ChartHost {
-  readonly file: WritesCharts
+  readonly file: WritesCharts<string>
   readonly on: string
   readonly embedded: boolean
   readonly context: Context
@@ -33,7 +34,7 @@ const chartTexts = (deck: Deck): readonly string[] => deck.slides.flatMap((s) =>
   return files === undefined ? 'missing' : [writeXml(files.xml, false), files.workbook?.length ?? 0, files.overlay === undefined ? '' : writeXml(files.overlay, false)].join('\n')
 }))
 function deck(): ChartHost {
-  const file = emptyDeck('Charts'), context = shelfContext(), made = deckType.listed('addSlide')?.prepare(file, { layout: 'Title Only', position: 'end' }, context)
+  const file = emptyDeck('Charts'), context = shelfContext(), made = deckType.listed('addSlide')?.prepare(file, { layout: 'Title Only', where: 'end' }, context)
   if (made !== undefined && !isRefusal(made)) made.run(file)
   const slide = file.slides[0]
   if (slide === undefined) throw new Error('The slide was not added')
@@ -92,4 +93,30 @@ const said = (files: ReturnType<WritesCharts['charts']['files']>): string => {
   const opened = files === undefined ? undefined : openChart(files)
   return opened === undefined ? 'missing' : opened.kind === 'kept' ? opened.why : JSON.stringify(chartSays(opened.chart))
 }
-export const hosts = { workbook, shelf: (): ChartHost => shelf('deck'), cells: (): ChartHost => shelf('sheet'), deck } as const
+const textCharts = (doc: DocReader): readonly string[] => {
+  const { charts } = chartsInText(doc), out: string[] = []
+  for (let n = 1; ; n++) { const at = charts.find(`chart ${n}`); if (isRefusal(at)) return out; out.push(JSON.stringify([said(charts.files(at)), charts.files(at)?.workbook?.length])) }
+}
+function document(): ChartHost {
+  const file = emptyDocument('Charts'), context = shelfContext(), view = chartsPutInText(file), saved = (): Uint8Array => writeDocument(file).bytes
+  const change = (name: string, input: unknown): Stirred | undefined => {
+    const ready = docType.listed(name)?.prepare(file, input, context), done = ready === undefined || isRefusal(ready) ? undefined : ready.run(file)
+    return done === undefined || isRefusal(done) ? undefined : { said: `${name} ${JSON.stringify(input)}`, back: () => { const step = docType.inverses.find((i) => i.name === done.edit); if (step !== undefined) replay(step, file, done.recorded) } }
+  }
+  return {
+    file: { ...view, charts: { ...view.charts, seat: (wanted, asked) => view.charts.seat({ ...wanted, on: 'end' }, asked) } }, on: 'end', embedded: true, context, cells: undefined, saved,
+    latest: () => { let last = ''; for (let n = 1; ; n++) { const at = view.charts.find(`chart ${n}`); if (isRefusal(at)) return last; last = at } },
+    snapshot: () => textOfBytes(saveSnapshot(file)),
+    lost: () => { const before = textCharts(file), after = textCharts(readDocument(saved(), 'Charts').doc); return JSON.stringify(before) === JSON.stringify(after) ? undefined : 'A chart is not the same after saving and opening' },
+    stir: (c) => {
+      const paragraph = `paragraph ${c.whole(1, Math.max(1, file.paragraphs.length))}`
+      switch (c.whole(0, 3)) {
+        case 0: return change('insertBlocks', { where: { before: paragraph }, blocks: [{ paragraph: 'Words & more', named: 'Heading 1' }] })
+        case 1: return change('addTable', { where: { after: paragraph }, content: [['A', 'B'], ['1', '2']] })
+        case 2: return change('setHeaderFooter', { kind: 'footer', content: [{ paragraph: 'Confidential' }] })
+        default: return change('setSection', { direction: c.one(['landscape', 'portrait']) })
+      }
+    },
+  }
+}
+export const hosts = { workbook, document, shelf: (): ChartHost => shelf('deck'), cells: (): ChartHost => shelf('sheet'), deck } as const

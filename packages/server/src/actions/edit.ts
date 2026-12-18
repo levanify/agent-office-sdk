@@ -1,4 +1,5 @@
 import { actions, isRefusal, refuse, type Change, type RawEdit, type Refusal } from '@office/core'
+import { z } from 'zod'
 import { mayChangeDraft, mayOpenDraft, needs, notThere } from '../access/roles.ts'
 import { movingThings } from '../access/location.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
@@ -6,7 +7,6 @@ import { partsOfFile, type ReliedOn } from '../artifacts/marks.ts'
 import { guardFor, resolvedAt, save, someoneElse, someoneHolds, type Author } from '../artifacts/save.ts'
 import { draft } from '../store/draft.ts'
 import { draftFile } from '../store/draft-file.ts'
-import { job } from '../store/job.ts'
 import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { confirmNumbers, placedLinks } from './confirm.ts'
@@ -17,7 +17,7 @@ import { editAnswer } from './showing.ts'
 interface Input { readonly id: string; readonly draft?: string | undefined; readonly baseRevision: number; readonly edits: readonly { readonly edit: string; readonly [field: string]: unknown }[]; readonly changeId: string; readonly request: string; readonly seen: readonly string[]; readonly reliedOn?: readonly string[] | undefined }
 
 export const authorOf = (call: Call): Author => ({ via: call.via, connection: call.connection, request: call.request, changeId: call.changeId })
-const isOwn = (call: Call, change: Change): boolean => change.by === call.who.person_id && (change.session === call.connection || (call.via === 'web' && change.session.split(':')[0] === call.who.session_id))
+const isOwn = (call: Call, change: Change): boolean => call.via === 'agent' && change.by === call.who.person_id && change.session === call.connection
 async function target(work: Work, call: Call, input: Input): Promise<Opened | Refusal> {
   if (input.draft === undefined) return work.file(input.id, 'main', 'save')
   if (input.draft !== 'new') {
@@ -40,7 +40,6 @@ async function target(work: Work, call: Call, input: Input): Promise<Opened | Re
   if (input.baseRevision > main.held.revision) return refuse('invalid', `The file is at version ${main.held.revision}`)
   const id = freshId('d')
   await work.tx.tell(draft.add, { id, request: call.request, why: '' })
-  await work.tx.tell(job.care, { id: freshId('j'), what: 'close old drafts', about: '', seconds: 30 * 86_400 })
   await work.tx.tell(draftFile.add, { draft: id, artifact: input.id, began: input.baseRevision })
   return work.openNew(input.id, id)
 }
@@ -52,11 +51,13 @@ async function rename(work: Work, call: Call, opened: Opened, raw: RawEdit): Pro
   const done = await movingThings(() => work.tx.one(folders.rename, { workspace: opened.row.workspace_id, id: opened.row.id, name: title, base: opened.row.moved_in, change, request: call.request }))
   if (isRefusal(done)) return done
   work.later(() => { call.desk.folderChanged(call.who.organisation_id, opened.row.workspace_id) })
-  return { body: { status: 'done', change, revision: opened.held.revision, moved: 0, changes: [{ place: 'title', text: title }], alsoChanged: [], errors: [] }, did: { change, file: opened.row.id, branch: 'main', revision: 0 } }
+  const body = { status: 'done', change, revision: opened.held.revision, moved: 0, changes: [{ place: 'title', text: title }], alsoChanged: [], errors: [] }
+  return { body, did: { file: opened.row.id, body } }
 }
+const shownAtMost = 50
 async function alsoChanged(work: Work, call: Call, all: ReliedOn, narrow: ReliedOn): Promise<readonly { readonly id: string; readonly place: string }[]> {
   if (all === narrow) return []
-  return (await call.desk.looks.changed(work, all, 50)).map((m) => ({ id: partsOfFile(m.file).artifact, place: m.shownAt }))
+  return (await call.desk.looks.changed(work, all)).slice(0, shownAtMost).map((m) => ({ id: partsOfFile(m.file).artifact, place: m.shownAt }))
 }
 
 export const edit = (): Carried => carry(actions.edit, {
@@ -68,8 +69,9 @@ export const edit = (): Carried => carry(actions.edit, {
     const { held, role, row } = opened, no = needs(role, 'commenter')
     if (no !== undefined || role === undefined) return no ?? notThere()
     if (row.gone) return refuse('deleted', 'This file is in the bin. Use restore to bring it back')
-    const [only] = input.edits
-    if (input.edits.some((e) => e.edit === 'rename')) return only !== undefined && input.edits.length === 1 ? rename(work, call, opened, only) : refuse('invalid', 'Send rename alone, without other edits')
+    const [only] = input.edits, renames = input.edits.some((e) => e.edit === 'rename')
+    if (renames && opened.draft !== undefined) return refuse('unsupported', 'A draft has no name of its own. Leave "draft" out to rename the file itself')
+    if (renames) return only !== undefined && input.edits.length === 1 ? rename(work, call, opened, only) : refuse('invalid', 'Send rename alone, without other edits')
     const base = input.draft === 'new' ? 0 : input.baseRevision
     if (base > held.revision) return refuse('invalid', `The file is at version ${held.revision}`)
     if (held.revision - base > 5_000) return refuse('changed_since', 'Too much has changed since this version. Read the file again')
@@ -110,9 +112,9 @@ export async function changeAgain(work: Work, did: Did): Promise<{ readonly open
   const change = opened.held.changeAt(revision)
   return change === undefined ? refuse('invalid', 'This was done already') : { opened, change }
 }
+const AlsoChanged = z.array(z.object({ id: z.string(), place: z.string() }).readonly()).readonly()
 async function again(work: Work, did: Did): Promise<Answer | Refusal> {
-  if (did['revision'] === 0 && typeof did['change'] === 'string') { const its = work.file(String(did['file'])); return isRefusal(its) ? its : { body: { status: 'done', change: did['change'], revision: its.held.revision, moved: 0, changes: [], alsoChanged: [], errors: [] } } }
-  if (did['revision'] === undefined) return { body: { status: 'done', change: did['change'], moved: 0, changes: [], alsoChanged: [], errors: [], ...(typeof did['workspaceRevision'] === 'number' ? { revision: did['workspaceRevision'] } : {}) } }
-  const found = await changeAgain(work, did)
-  return isRefusal(found) ? found : editAnswer(work, found.opened, found.change, undefined, [])
+  if (typeof did['body'] === 'object' && did['body'] !== null) { const its = typeof did['file'] === 'string' ? work.file(did['file']) : undefined; return isRefusal(its) ? its : { body: { ...did['body'] } } }
+  const found = await changeAgain(work, did), also = AlsoChanged.safeParse(did['alsoChanged'])
+  return isRefusal(found) ? found : editAnswer(work, found.opened, found.change, undefined, also.success ? also.data : [])
 }

@@ -9,7 +9,7 @@ const both: Clash = { item: 'i_2', place: 'Model!C2', why: 'Ben changed this too
 
 describe('the places of a draft that need a decision', () => {
   it('M01 shows one place once, with what it was, what it is and what the draft says', () => {
-    const [place, another] = reviewed([relied, both], [difference], new Map([['Model!C2', shown(20)]]))
+    const [place, another] = reviewed([relied, both], [difference], new Map([['Model!C2', { main: shown(20), draft: undefined }]]))
     expect(another).toBeUndefined()
     expect([place?.before, place?.main, place?.draft].map((side) => side?.cell)).toEqual([typed(10), typed(20), typed(30)])
     expect(place?.why).toEqual(['Ben changed this too, in version 5'])

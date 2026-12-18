@@ -16,6 +16,6 @@ export const change = defineTable('change', {
   reliedIn: { gives: z.object({ relied: z.unknown() }), run: sql`select relied from change where artifact_id = ${given('artifact')} and branch = ${given('branch')} and relied is not null order by revision` },
   find: { gives: z.object({ id: z.string(), artifact_id: z.string(), branch: z.string(), revision: count, request_id: z.string(), undoes: z.array(z.string()) }), run: sql`select id, artifact_id, branch, revision, request_id, undoes from change where id = any (${given('ids')})` },
   ofRequest: { gives: z.object({ id: z.string(), artifact_id: z.string(), revision: count }), run: sql`select id, artifact_id, revision from change where request_id = ${given('request')} and branch = 'main' and via <> 'system' order by artifact_id, revision` },
-  undoing: { gives: z.object({ id: z.string(), undoes: z.array(z.string()) }), run: sql`select id, undoes from change where undoes && ${given('ids')} and branch = 'main'` },
+  undoing: { gives: z.object({ id: z.string(), revision: count, undoes: z.array(z.string()) }), run: sql`select id, revision, undoes from change where undoes && ${given('ids')} and branch = 'main'` },
   forget: { run: sql`delete from change where artifact_id = ${given('artifact')}` },
 })

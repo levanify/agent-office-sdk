@@ -1,0 +1,83 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import type { Page } from 'playwright-core'
+import { gzipSync } from 'node:zlib'
+import { idIn, type Caller } from '../server/test-office.ts'
+import { saved, until } from './hands.ts'
+import { Site } from './site.ts'
+
+interface Loads { readonly code: number; readonly fonts: readonly string[] }
+type Edit = Readonly<Record<string, unknown>>
+interface Kind { readonly type: 'spreadsheet' | 'deck' | 'document'; readonly words: readonly Edit[]; readonly otherFont: Edit; readonly picture: string }
+const kinds: readonly Kind[] = [
+  { type: 'spreadsheet', words: [{ edit: 'setCells', at: 'Sheet1!B2', values: [['Wide words iii WWW'], ['Second line of it']] }], otherFont: { edit: 'setStyle', range: 'Sheet1!B2:B3', font: { name: 'Courier New' } }, picture: '.ao-grid-picture' },
+  { type: 'deck', words: [{ edit: 'addSlide', layout: 'Title Slide', title: 'Wide words iii WWW' }], otherFont: { edit: 'setTextStyle', at: 'Slide 1/Title 1', style: { font: 'Courier New' } }, picture: '.ao-slide-stage, canvas' },
+  { type: 'document', words: [{ edit: 'setText', at: 'paragraph 1', text: 'Wide words iii WWW, and a second line of it to follow' }], otherFont: { edit: 'setTextStyle', at: 'paragraph 1', style: { font: 'Courier New' } }, picture: 'canvas' },
+]
+async function watched(page: Page): Promise<() => Promise<Loads>> {
+  const code: Promise<number>[] = [], fonts: string[] = []
+  page.on('response', (answer) => {
+    const { pathname } = new URL(answer.url())
+    if (pathname.endsWith('.js') && answer.ok()) code.push(answer.body().then((bytes) => gzipSync(bytes).length))
+    if (pathname.startsWith('/fonts/')) fonts.push(pathname.slice(7))
+  })
+  return async () => ({ code: (await Promise.all(code)).reduce((sum, size) => sum + size, 0), fonts: [...fonts] })
+}
+
+describe('what a page loads, and when', () => {
+  let site: Site, address: string
+  beforeAll(async () => {
+    site = await Site.open()
+    await site.found()
+    address = await site.chat()
+  }, 90_000)
+  afterAll(async () => { await site.close() })
+  const makes = async (who: Caller, { type, words }: Kind, title: string): Promise<string> => { const id = idIn(await who.do('create', { type, title })); await who.edit(id, words); return id }
+  const opened = async (page: Page): Promise<void> => { await saved(page); await page.evaluate(() => document.fonts.ready.then(() => undefined)) }
+
+  it('U09 loads the chat first, a spreadsheet when one opens, and a deck when one opens', async () => {
+    const { page, context, problems } = await site.window(), loads = await watched(page)
+    await page.addInitScript(() => { const name = 'data-moved'; new PerformanceObserver((list) => { for (const entry of list.getEntries()) if ('value' in entry && 'hadRecentInput' in entry && entry.hadRecentInput === false) document.documentElement.setAttribute(name, String(Number(document.documentElement.getAttribute(name)) + Number(entry.value))) }).observe({ type: 'layout-shift', buffered: true }) })
+    await page.goto(address)
+    await page.getByText('Nothing in here yet').waitFor()
+    const chat = await loads()
+    await page.getByRole('button', { name: 'Build the budget' }).click()
+    await page.getByText('are ready').waitFor()
+    await page.getByRole('grid').waitFor()
+    await opened(page)
+    const withSheet = await loads()
+    await page.getByRole('navigation', { name: 'Open files' }).getByText('Budget slides').click()
+    await page.getByRole('textbox', { name: 'Slide 1' }).waitFor()
+    await opened(page)
+    const withDeck = await loads()
+    expect(chat.fonts).toEqual([])
+    expect(chat.code).toBeLessThan(180_000)
+    expect(withSheet.fonts.length).toBeGreaterThan(0)
+    expect(withSheet.fonts.length).toBeLessThanOrEqual(3)
+    expect(withSheet.code).toBeGreaterThan(chat.code)
+    expect(withDeck.code).toBeGreaterThan(withSheet.code)
+    expect(Number(await page.locator('html').getAttribute('data-moved'))).toBeLessThan(0.1)
+    expect(problems.filter((problem) => !problem.includes('401'))).toEqual([])
+    await context.close()
+  })
+  it.each(kinds)('U09 looks right when a font arrives late in a $type, the same as when it is opened again', async (kind) => {
+    const boss = site.acme.boss.on(site.office), id = await makes(boss, kind, `Fonts ${kind.type}`), late = await site.as(boss, '/bin'), { page } = late, waiting = { open: (): void => undefined }
+    const arrives = new Promise<void>((go) => { waiting.open = go }), asked: string[] = []
+    await page.route('**/fonts/LiberationMono*', async (route) => { asked.push(route.request().url()); await arrives; await route.continue() })
+    await page.goto(`${site.address}/files/${id}`)
+    await opened(page)
+    const first = await page.locator(kind.picture).first().screenshot()
+    expect(asked).toEqual([])
+    await boss.edit(id, [kind.otherFont])
+    await until(() => Promise.resolve(asked.length > 0), true)
+    await saved(page)
+    waiting.open()
+    const again = await site.as(boss, '/bin')
+    await again.page.goto(`${site.address}/files/${id}`)
+    await opened(again.page)
+    const right = await again.page.locator(kind.picture).first().screenshot()
+    expect(right.equals(first)).toBe(false)
+    await until(async () => (await page.locator(kind.picture).first().screenshot()).equals(right), true)
+    await late.context.close()
+    await again.context.close()
+  })
+})

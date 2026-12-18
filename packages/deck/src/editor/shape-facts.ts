@@ -57,8 +57,8 @@ export function slideFacts(deck: DeckReader, entry: SlideEntry): SlideFacts {
   return { layout: layout?.name ?? '', layouts: layoutNames(deck, entry), hidden: tree?.attributes['show'] === '0', background: fill?.kind === 'solid' ? colour(fill.ink.colour) : fill === undefined ? undefined : 'other', number: footText(deck, entry.path, 'sldNum') !== undefined, date: footText(deck, entry.path, 'dt'), footer: footText(deck, entry.path, 'ftr'), section: section?.name, begins: section !== undefined && deck.slides.find((s) => s.section === section.id)?.id === entry.id }
 }
 const themeNames = ['dark1', 'light1', 'dark2', 'light2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const, inFile = ['tx1', 'bg1', 'tx2', 'bg2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const
-export interface ThemeColour { readonly name: (typeof themeNames)[number]; readonly inChart: (typeof inFile)[number]; readonly colour: string }
+export interface ThemeColour { readonly name: (typeof themeNames)[number]; readonly colour: string }
 export function themeColoursOf(deck: DeckReader, entry: SlideEntry | undefined): readonly ThemeColour[] {
   const around = entry === undefined ? undefined : surroundings(deck, entry.path), palette: Palette | undefined = around === undefined ? undefined : paletteOf(around)
-  return palette === undefined ? [] : themeNames.flatMap((name, i) => { const inChart = inFile[i], found = palette.colours.get(inChart ?? ''); return found === undefined || inChart === undefined ? [] : [{ name, inChart, colour: colour(found) }] })
+  return palette === undefined ? [] : themeNames.flatMap((name, i) => { const inChart = inFile[i], found = palette.colours.get(inChart ?? ''); return found === undefined || inChart === undefined ? [] : [{ name, colour: colour(found) }] })
 }

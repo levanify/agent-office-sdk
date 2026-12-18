@@ -20,14 +20,14 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({
     table: z.string().min(1).max(300).optional().describe('The name of the table to change. Left out, this makes a new one'), range: RangeAddress.optional().describe('All its cells with the headings, without the total row'), name: z.string().min(1).max(300).optional(),
     headings: z.boolean().optional().describe('Whether the first row holds headings. true is the default'), totals: z.union([z.literal(false), z.record(z.string(), z.enum(totalKinds))]).optional().describe('The total row, such as {"Value":"sum"}. false removes it'), filter: z.boolean().optional(),
-    look: z.string().max(60).optional().describe('A table style of Excel, such as TableStyleMedium2'), firstColumn: z.boolean().optional(), lastColumn: z.boolean().optional(), rowStripes: z.boolean().optional(), columnStripes: z.boolean().optional(), headingsMayBecomeText: z.boolean().optional(), as: As.optional(),
+    style: z.string().max(60).optional().describe('A table style of Excel, such as TableStyleMedium2. An empty text takes the style away'), firstColumn: z.boolean().optional(), lastColumn: z.boolean().optional(), bandedRows: z.boolean().optional(), bandedColumns: z.boolean().optional(), headingsMayBecomeText: z.boolean().optional(), as: As.optional(),
   }),
   stored: record({
     sheet: SheetId, id: TableId, fresh: z.boolean(), name: UserText, area: Area.optional(), headings: z.boolean(), filter: z.boolean(), look: TableLook, noTotals: z.boolean().optional(),
     totals: listOf(record({ column: ColumnKey, kind: z.enum(totalKinds) })).optional(), headingsMayBecomeText: z.boolean().optional(), as: UserText.optional(),
   }),
   refuses: tableReasons,
-  resolve: (book, { table, range, name, headings, totals, filter, headingsMayBecomeText, as, ...look }, { ids }) => {
+  resolve: (book, { table, range, name, headings, totals, filter, headingsMayBecomeText, as, style, bandedRows, bandedColumns, firstColumn, lastColumn }, { ids }) => {
     const old = table === undefined ? undefined : tableNamed(book, table), at = range === undefined ? undefined : locate(book, range)
     if (table !== undefined && old === undefined) return refuse('deleted', `There is no table ${table}. The outline shows the tables`)
     if (isRefusal(at)) return at
@@ -41,7 +41,7 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
       kinds.push({ column, kind })
     }
     return {
-      sheet: on.id, id: known?.id ?? TableId.parse(`b_${seedFrom(ids)}`), fresh: known === undefined, name: words(name ?? known?.name ?? nextTableName(book)), ...(at === undefined ? {} : { area: at.area }), headings: headings ?? known?.headings ?? true, filter: filter ?? (known === undefined || known.filter !== undefined), look: TableLook.parse(without(look)),
+      sheet: on.id, id: known?.id ?? TableId.parse(`b_${seedFrom(ids)}`), fresh: known === undefined, name: words(name ?? known?.name ?? nextTableName(book)), ...(at === undefined ? {} : { area: at.area }), headings: headings ?? known?.headings ?? true, filter: filter ?? (known === undefined || known.filter !== undefined), look: TableLook.parse(without({ look: style, firstColumn, lastColumn, rowStripes: bandedRows, columnStripes: bandedColumns })),
       ...(totals === false ? { noTotals: true } : totals === undefined ? {} : { totals: kinds }), ...(headingsMayBecomeText === true ? { headingsMayBecomeText } : {}), ...(as === undefined ? {} : { as: words(as) }),
     }
   },

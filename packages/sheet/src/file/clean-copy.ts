@@ -1,5 +1,5 @@
-import { KeptXml } from '@office/core'
-import { isHiddenObject, Margin, ShownPictures, type PictureCutter } from '@office/draw'
+import { KeptXml, UserText } from '@office/core'
+import { isHiddenObject, Margin, nameForAll, ShownPictures, type PictureCutter } from '@office/draw'
 import { attribute, child, element, elementsOf, everyElement, mapElements, readXml, textOf, textOfBytes, withAttributes, withChildren, writeXml, type Element, type Node } from '@office/ooxml'
 import type { StoredFormula } from '../model/cell.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
@@ -30,18 +30,21 @@ export function cleanChart(tree: Element): Element {
 const outsideText = (formula: string): boolean => formula.includes('[')
 const asTyped = (ref: Element): Element => { const numbers = ref.name === 'c:numRef', cache = child(ref, numbers ? 'c:numCache' : 'c:strCache'); return withChildren(element(numbers ? 'c:numLit' : 'c:strLit'), cache === undefined ? [element('c:ptCount', { val: 0 })] : elementsOf(cache)) }
 
-function cleanPicture(kept: KeptXml, part: string, read: (path: string) => Uint8Array | undefined, pictures: ShownPictures): KeptXml | undefined {
-  const tree = pictures.shown(withoutHidden(readXml(kept)), (value) => read(value.slice(value.indexOf(':') + 1)), (path) => `image:${path}`)
-  for (const e of everyElement(tree)) if ((attribute(e, 'macro') ?? '') !== '' || e.name.startsWith('mc:') || Object.entries(e.attributes).some(([name, value]) => name.startsWith('r:') && value !== `image:${part}`)) return undefined
-  return keptOf(tree)
+export const isHiddenDrawing = (d: Drawing): boolean => d.kept !== undefined && [...everyElement(readXml(d.kept))].some(isHiddenObject)
+interface CleanPicture { readonly part: UserText; readonly kept?: KeptXml }
+function cleanPicture(kept: KeptXml | undefined, bytes: Uint8Array, read: (path: string) => Uint8Array | undefined, pictures: ShownPictures): CleanPicture {
+  const used: string[] = [], tree = kept === undefined ? undefined : pictures.shown(withoutHidden(readXml(kept)), (value) => read(value.slice(value.indexOf(':') + 1)), (path) => { used.push(path); return `image:${path}` }), [part] = used
+  if (tree === undefined || part === undefined || used.length > 1) return { part: UserText.parse(pictures.of(bytes).path) }
+  const isPlain = [...everyElement(tree)].every((e) => (attribute(e, 'macro') ?? '') === '' && !e.name.startsWith('mc:') && Object.entries(e.attributes).every(([name, value]) => !name.startsWith('r:') || value === `image:${part}`))
+  return { part: UserText.parse(part), ...(isPlain ? { kept: keptOf(tree) } : {}) }
 }
 function cleanDrawing(drawing: Drawing, book: WorkbookReader, pictures: ShownPictures): readonly Drawing[] {
-  const { kept: _kept, chart: _chart, overlay: _overlay, part: _part, about, ...rest } = drawing, said = about === undefined || pathLike.test(about) ? {} : { about }, bytes = drawing.part === undefined ? undefined : book.keptPart(drawing.part)
+  const { kept: _kept, chart: _chart, overlay: _overlay, part: _part, about, ...rest } = drawing, said = about === undefined || pathLike.test(about) || nameForAll(about) !== about ? {} : { about }, bytes = drawing.part === undefined ? undefined : book.keptPart(drawing.part)
   if (drawing.kind === 'chart') {
     const text = drawing.chart ?? (bytes === undefined ? undefined : textOfBytes(bytes))
     return text === undefined ? [] : [{ ...rest, ...said, chart: keptOf(cleanChart(readXml(text))) }]
   }
-  if (drawing.kind === 'picture') return drawing.part === undefined || bytes === undefined ? [] : [{ ...rest, ...said, part: drawing.part }]
+  if (drawing.kind === 'picture') return bytes === undefined ? [] : [{ ...rest, name: UserText.parse(nameForAll(rest.name)), ...said, ...cleanPicture(drawing.kept, bytes, book.keptPart, pictures) }]
   const tree = drawing.kept === undefined ? undefined : withoutHidden(readXml(drawing.kept))
   if (tree === undefined || tree.name === 'mc:AlternateContent') return []
   for (const e of everyElement(tree)) if (Object.keys(e.attributes).some((a) => a.startsWith('r:')) || (attribute(e, 'macro') ?? '') !== '' || (attribute(e, 'textlink') ?? '') !== '' || e.name.startsWith('mc:')) return []
@@ -53,7 +56,7 @@ function cleanParts(sheet: SheetReader, book: WorkbookReader, reads: FormulaRead
   const tables = parts.tables.map((t) => Table.parse({ ...t, part: undefined, filter: t.filter === undefined ? undefined : { ...t.filter, kept: undefined }, columns: t.columns.map((c) => ({ ...c, formula: formulas && !outside(c.formula) ? c.formula : undefined, totalFormula: formulas && !outside(c.totalFormula) ? c.totalFormula : undefined })) }))
   return {
     ...parts, notes: [], tables, filter: parts.filter === null ? null : { area: parts.filter.area, columns: parts.filter.columns }, protection: parts.protection === null ? null : { allowed: parts.protection.allowed },
-    links: parts.links.filter((l) => l.inside || webLink.test(l.to)), drawings: parts.drawings.filter((d) => d.kept === undefined || ![...everyElement(readXml(d.kept))].some(isHiddenObject)).flatMap((d) => cleanDrawing(d, book, pictures)), sparklines: parts.sparklines.filter((s) => !outside(s.source)),
+    links: parts.links.filter((l) => l.inside || webLink.test(l.to)), drawings: parts.drawings.filter((d) => !isHiddenDrawing(d)).flatMap((d) => cleanDrawing(d, book, pictures)), sparklines: parts.sparklines.filter((s) => !outside(s.source)),
     inputRules: parts.inputRules.filter((r) => !outside(r.first) && !outside(r.second)).map((r) => InputRule.parse(r)),
     formatRules: parts.formatRules.filter((r) => !r.formulas.some(outside) && !r.stops.some((s) => outside(s.value))).map((r) => FormatRule.parse({ ...r, kept: undefined })),
   }

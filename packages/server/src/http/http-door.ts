@@ -3,7 +3,7 @@ import { Hono, type Context, type Next } from 'hono'
 import { actionRoutes } from './action-routes.ts'
 import { refused } from './answers.ts'
 import { arrivalPages } from './arrival-pages.ts'
-import { comesFromElsewhere, isKnownOrigin } from './caller.ts'
+import { asksTooMuch, comesFromElsewhere, isKnownOrigin } from './caller.ts'
 import type { Doors } from './doors.ts'
 import { fileRoutes } from './file-routes.ts'
 import { oauthRoutes } from './oauth-routes.ts'
@@ -18,7 +18,7 @@ export function httpDoor(doors: Doors, more: (app: Hono) => void): Hono {
     const origin = c.req.header('origin'), open = forAnybody.test(c.req.path)
     if (c.req.method === 'OPTIONS' && origin !== undefined && (open || isKnownOrigin(doors, origin))) c.res = new Response(null, { status: 204 })
     else {
-      const no = open ? undefined : comesFromElsewhere(c, doors)
+      const no = c.req.url.includes('%00') ? refuse('invalid', 'An address cannot hold the character zero') : asksTooMuch(c, doors) ? refuse('too_many', 'This is too much at once. Wait a minute') : open ? undefined : comesFromElsewhere(c, doors)
       if (no === undefined) await next(); else c.res = refused(c, no)
     }
     const set = (name: string, value: string): void => { if (!c.res.headers.has(name)) c.res.headers.set(name, value) }

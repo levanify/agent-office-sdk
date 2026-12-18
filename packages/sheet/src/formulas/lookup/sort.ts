@@ -1,19 +1,20 @@
 import type { ErrorValue } from '../../model/cell.ts'
 import { columnsOf, rowsOf, spelledOut } from '../../values/block-parts.ts'
 import { defineFunction } from '../../values/define-function.ts'
+import type { Desk } from '../../values/desk.ts'
 import { toNumber } from '../../values/reading.ts'
 import { sortedPlaces, type SortLevel } from '../../values/sorting.ts'
 import { failures, type Block } from '../../values/value.ts'
 
-function wholesIn(given: Block | undefined, date1904: boolean): readonly number[] | ErrorValue {
+function wholesIn(desk: Desk, given: Block | undefined): readonly number[] | ErrorValue {
   const found: number[] = []
-  for (const value of given?.filled.values ?? [1]) { const n = toNumber(value, date1904); if (typeof n !== 'number') return n; found.push(Math.trunc(n)) }
+  for (const value of given === undefined ? [1] : spelledOut(desk, given).filled.values) { const n = toNumber(value, desk.date1904); if (typeof n !== 'number') return n; found.push(Math.trunc(n)) }
   return found
 }
 export const sort = defineFunction({
   name: 'SORT', takes: ['array', 'array??', 'array??', 'truth?'], gives: 'block', errors: 'swallowed',
   calculate: (desk, given, byGiven, ordersGiven, across = false) => {
-    const from = spelledOut(desk, given), by = wholesIn(byGiven, desk.date1904), orders = wholesIn(ordersGiven, desk.date1904), wide = across ? from.rows : from.columns, levels: SortLevel[] = []
+    const from = spelledOut(desk, given), by = wholesIn(desk, byGiven), orders = wholesIn(desk, ordersGiven), wide = across ? from.rows : from.columns, levels: SortLevel[] = []
     if ('error' in by) return by
     if ('error' in orders) return orders
     if (orders.length !== 1 && orders.length !== by.length) return failures.value

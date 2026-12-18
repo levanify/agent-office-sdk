@@ -1,4 +1,4 @@
-import { bytesOfText, elementsOf, isElement, readXml, textOfBytes, withAttributes, withChildren, writeXml, type Element } from '@office/ooxml'
+import { BrokenXml, bytesOfText, elementsOf, isElement, readXml, textOfBytes, withAttributes, withChildren, writeXml, type Element } from '@office/ooxml'
 import { pictureKind } from './picture-kind.ts'
 
 type Part = readonly [from: number, to: number]
@@ -58,7 +58,7 @@ function jpeg(bytes: Uint8Array): Uint8Array | undefined {
 
 const loops: ReadonlySet<string> = new Set(['NETSCAPE2.0', 'ANIMEXTS1.0'])
 function gif(bytes: Uint8Array): Uint8Array | undefined {
-  const table = (flags: number): number => ((flags & 0x80) === 0 ? 0 : 3 * 2 ** ((flags & 7) + 1)), start = 13 + table(bytes[10] ?? 0), parts: Part[] = [[0, start]]
+  const table = (flags: number): number => ((flags & 0x80) === 0 ? 0 : 6 << (flags & 7)), start = 13 + table(bytes[10] ?? 0), parts: Part[] = [[0, start]]
   const blocks = (from: number): number => { let at = from; while (at < bytes.length && bytes[at] !== 0) at += 1 + (bytes[at] ?? 0); return at + 1 }
   for (let at = start; at < bytes.length;) {
     const kind = bytes[at], label = bytes[at + 1]
@@ -102,7 +102,10 @@ function drawnOnly(e: Element): Element {
   return withChildren(withAttributes(e, kept), e.children.filter((c) => !isElement(c) || !notDrawn.test(c.name)).map((c) => (isElement(c) ? drawnOnly(c) : c)))
 }
 function svg(bytes: Uint8Array): Uint8Array | undefined {
-  try { const tree = readXml(textOfBytes(bytes)); return elementsOf(tree).length === 0 ? undefined : bytesOfText(writeXml(drawnOnly(tree), false)) } catch { return undefined }
+  try { const tree = readXml(textOfBytes(bytes)); return elementsOf(tree).length === 0 ? undefined : bytesOfText(writeXml(drawnOnly(tree), false)) } catch (problem) {
+    if (problem instanceof BrokenXml) return undefined
+    throw problem
+  }
 }
 
 export function withoutMetadata(bytes: Uint8Array): Uint8Array | undefined {

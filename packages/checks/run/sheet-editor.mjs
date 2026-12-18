@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { at, letter, Ledger, random } from './sheet-editor-ledger.mjs'
 import { servePage } from './sheet-editor-page.mjs'
+import { panelChecks } from './sheet-editor-panels.mjs'
 
 const only = process.argv[2], apple = process.platform === 'darwin', mod = apple ? 'Meta' : 'Control'
 let problems = 0, planted
@@ -64,7 +65,7 @@ async function walk(served, steps, seed) {
   } finally { await close() }
 }
 
-const open = async (what, go, how) => { const { page, errors, close } = await served.open(what, how); try { await page.evaluate(() => { globalThis.host.answerAfter(5) }); await go(page); if (errors.length > 0) test(false, `the page reported ${errors[0]}`) } finally { await close() } }
+const open = async (what, go, how) => { const { page, errors, close } = await served.open(what, how); try { page.setDefaultTimeout(6_000); await page.evaluate(() => { globalThis.host.answerAfter(5) }); await go(page); if (errors.length > 0) test(false, `the page reported ${errors[0]}`) } finally { await close() } }
 const goTo = async (page, address) => { const box = page.getByLabel('Go to a cell or a name'); await box.fill(address); await box.press('Enter') }
 const keys = async (page, list) => { for (const key of list.split(' ')) await page.keyboard.press(key.replace('Mod', mod)) }
 const received = (page, from = 0) => page.evaluate((n) => globalThis.host.received.slice(n).flatMap((r) => r.edits), from)
@@ -181,7 +182,7 @@ async function changedByOthers(page) {
   await follows('The copy for screen readers', async () => JSON.stringify(await seenCells(page)), [set('D6', 3.5)])
   await keys(page, 'Mod+1'); await follows('The sample in the format panel', () => page.getByLabel('How the cell looks').textContent(), [set('D6', 7.25)]); await follows('The code in the format panel', () => page.getByLabel('Format code').inputValue(), [{ edit: 'setStyle', range: 'Model!D6', numberFormat: '0.000' }]); await follows('The size in the format panel', () => page.getByLabel('Size', { exact: true }).inputValue(), [{ edit: 'setStyle', range: 'Model!D6', font: { size: 18 } }])
   await open('Formulas', 'Names'); await follows('The list of names', panel, [{ edit: 'setName', name: 'Rate', means: '=Model!$E$18' }]); await other({ edit: 'setName', name: 'Rate', means: '=Model!$E$18' }); await follows('What a name means after rows went in above', panel, [{ edit: 'insertRows', before: 'Model!3', count: 2 }])
-  await open('View', 'Page setup'); await other({ edit: 'setPageSetup', sheet: 'Model', printArea: 'Model!A1:H20' }); await follows('The print area after rows went in above', panel, [{ edit: 'insertRows', before: 'Model!3', count: 2 }]); await follows('The paper direction', () => page.getByLabel('Direction').inputValue(), [{ edit: 'setPageSetup', sheet: 'Model', landscape: true }])
+  await open('View', 'Page setup'); await other({ edit: 'setPageSetup', sheet: 'Model', printArea: 'Model!A1:H20' }); await follows('The print area after rows went in above', panel, [{ edit: 'insertRows', before: 'Model!3', count: 2 }]); await follows('The paper direction', () => page.getByLabel('Direction').inputValue(), [{ edit: 'setPageSetup', sheet: 'Model', direction: 'landscape' }])
   await goTo(page, 'C11'); await open('Insert and delete', 'Comment'); await follows('A note in the comments panel', () => page.getByLabel('Write a note').inputValue(), [{ edit: 'setNote', cell: 'Model!C11', text: 'Checked by Ben' }]); await follows('The comments', panel, [{ edit: 'addComment', at: 'Model!D7', text: 'Is this right?' }]); await other({ edit: 'addComment', at: 'Model!D7', text: 'Is this right?' }); await follows('Where a comment sits after rows went in above', panel, [{ edit: 'insertRows', before: 'Model!3', count: 2 }])
   await follows('The list of names beside the name box', () => page.getByRole('menu', { name: 'Names in this file', includeHidden: true }).textContent(), [{ edit: 'setName', name: 'Second_rate', means: '=Model!$E$18' }])
   await open('Formulas', 'Trace'); await goTo(page, 'E7'); await page.getByRole('button', { name: 'Trace the chosen cell' }).click(); await page.waitForTimeout(200); const traced = async () => (await panel()).replace('The file has changed since this list was madeLook again', '')
@@ -240,6 +241,7 @@ const mistakes = [
   { what: 'sums that are not asked for again', file: 'status-line.tsx', from: "usePart(view.followers, 'totals', () => view.totals.now)", to: 'view.totals.now', find: (page) => changedByOthers(page) },
   { what: 'Control and an arrow that go one cell', file: 'grid-keys.ts', from: 'jump ? edgeOfData(ground, from, way) : stepTo(ground, from, way)', to: 'stepTo(ground, from, way)', find: (page) => moving(page) },
   { what: 'a menu that opens over the cell', file: 'sheet-view.ts', from: 'const at = { x, y: y + height }', to: 'const at = { x, y }', find: (page) => menus(page) },
+  { what: 'a text field that has the focus after a dialog and no caret', file: 'draw/src/editor/hooks/text-field.ts', from: 'element.setSelectionRange(element.selectionStart, element.selectionEnd)', to: 'element.blur', find: (page) => keysBack(page) },
 ]
 async function plantedMistakes() {
   for (const { what, find, ...mistake } of mistakes) {
@@ -252,6 +254,7 @@ async function plantedMistakes() {
     test(found.length > 0, found.length > 0 ? `A planted mistake is found, ${what}: ${found[0].slice(0, 120)}` : `Nobody noticed ${what}`)
   }
 }
+const { rules, typingRules, charts, model, living, keysBack, reach, chartPlace } = panelChecks({ test, quiet, goTo, keys, received, keptCells, seenCells })
 const groups = {
   ledger: async () => {
     console.log('Real keys and clicks, compared after every step with a ledger that shares no code with the editor')
@@ -260,7 +263,8 @@ const groups = {
   keys: async () => { console.log('Keys'); await open('small', moving); await open('small', shortcuts); await open('small', typing) },
   clipboard: async () => { console.log('Copying and pasting'); await open('small', clipboard) },
   menus: async () => { console.log('Toolbar, menus, tabs and filters'); await open('small', menus) },
-  living: async () => { console.log('Every place that shows something from the workbook, with the compiled editor, while another person changes it and takes it back'); await open('small', changedByOthers) },
+  panels: async () => { console.log('Rules, charts, tables and the tools of a model'); await open('small', rules); await open('small', typingRules); await open('small', charts, { width: 1880, height: 900 }); await open('small', model); await open('small', keysBack); await open('small', reach); await open('small', chartPlace, { width: 1880, height: 900 }) },
+  living: async () => { console.log('Every place that shows something from the workbook, with the compiled editor, while another person changes it and takes it back'); await open('small', changedByOthers); await open('small', living, { width: 1880, height: 900 }) },
   speed: async () => { console.log('Speed'); await open('large', speed, { width: 1440, height: 900 }); await growth() },
   files: async () => { console.log('Real workbooks, only counted'); await files() },
   mistakes: async () => { console.log('Planted mistakes'); await plantedMistakes() },

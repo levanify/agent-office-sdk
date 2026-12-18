@@ -42,7 +42,7 @@ describe('drafts and merging', () => {
     expect(total).toMatchObject({ before: came(30), main: came(32), draft: came(31), merged: came(31), changedBy: 'mia', choices: ['draft'] })
     expect((await mia.do('fetch', { id, what: 'draft', draft }))['title']).toBe('Numbers')
     expect(await mia.send('decide', { id: draft, item: total?.item ?? '', choice: 'main', changeId: mia.changeId() })).toMatchObject({ refused: 'invalid' })
-    expect(await agent.send('decide', { id: draft, item: line?.item ?? '', choice: 'draft', changeId: agent.changeId() })).toMatchObject({ refused: 'not_allowed' })
+    expect(await agent.send('decide', { id: draft, item: line?.item ?? '', choice: 'draft', changeId: agent.changeId() })).toMatchObject({ status: 'suggested' })
     await mia.do('decide', { id: draft, item: line?.item ?? '', choice: 'draft' })
     expect(await merge(agent, id, draft)).toMatchObject({ status: 'needs_review' })
     for (const i of clashes(await mia.do('fetch', { id, what: 'draft', draft }))) if (i.item !== line?.item) await mia.do('decide', { id: draft, item: i.item, choice: 'draft' })

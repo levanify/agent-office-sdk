@@ -1,4 +1,5 @@
-import { Margin, type Comment, type PictureCutter } from '@office/draw'
+import { isNotForAll, Margin, type Comment, type PictureCutter } from '@office/draw'
+import { everyElement } from '@office/ooxml'
 import { Deck, type DeckReader } from '../model/deck.ts'
 import { bytesPart, withTree, type Part } from '../model/parts.ts'
 import { cleanPart, cleanPictures, cleanRoot } from './clean-copy.ts'
@@ -19,6 +20,7 @@ function reached(deck: DeckReader, start: readonly string[], show: (path: string
 export function partsInUse(deck: DeckReader): ReadonlyMap<string, Part> {
   return reached(deck, [rootPart, ...deck.paths.filter((path) => path === contentTypes || deck.part(path)?.loose === true)], deck.part)
 }
+export const hidesNothing = (deck: DeckReader): boolean => deck.slides.every((s) => { const tree = deck.tree(s.path); return tree === undefined || ![...everyElement(tree)].some(isNotForAll) })
 export function shownDeck(deck: DeckReader, comments: readonly Comment[], cut?: PictureCutter): Deck {
   const pictures = cleanPictures(cut)
   const { root, core, corePath } = cleanRoot(deck), made = new Map<string, Part>([[rootPart, root], [corePath, core]])

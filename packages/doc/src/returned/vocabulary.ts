@@ -27,7 +27,12 @@ function usedIn(doc: DocReader): { readonly styles: ReadonlySet<string>; readonl
 }
 function styleNames(mine: DocReader, came: DocReader, used: ReadonlySet<string>, fresh: () => string): Pick<Vocabulary, 'styles' | 'newStyles'> {
   const own = mine.formatting.sheet, theirs = came.formatting.sheet, styles = new Map<string, string>(), newStyles: Style[] = [], taken = new Set(own.all.map((s) => s.id))
-  for (const s of theirs.all) { const there = s.standard ? own.standard(s.kind) ?? own.named(s.name, s.kind) : own.named(s.name, s.kind); if (there !== undefined) styles.set(s.id, there.id) }
+  const key = (s: Style): string => `${s.kind}:${s.name.trim().toLowerCase().replaceAll(/\s+/g, ' ')}`, waiting = Map.groupBy(own.all, key), names = Map.groupBy(theirs.all, key)
+  for (const [name, all] of names) {
+    const there = [...(waiting.get(name) ?? [])], later: Style[] = []
+    for (const s of all) { const at = there.findIndex((x) => x.id === s.id); if (at < 0) later.push(s); else { styles.set(s.id, s.id); there.splice(at, 1) } }
+    for (const s of later) { const next = there.shift() ?? (s.standard ? own.standard(s.kind) : own.named(s.name, s.kind)); if (next !== undefined) styles.set(s.id, next.id) }
+  }
   const wanted = [...used]
   for (let i = 0; i < wanted.length; i++) {
     const s = theirs.style(wanted[i])
@@ -49,9 +54,10 @@ function listVotes(pairs: ParagraphPairs, gave: DocReader, came: DocReader): Rea
 }
 export function vocabularyOf({ mine, gave, came }: { readonly mine: DocReader; readonly gave: DocReader; readonly came: DocReader }, pairs: ParagraphPairs, fresh: () => string): Vocabulary {
   const used = usedIn(came), { styles, newStyles } = styleNames(mine, came, used.styles, fresh), votes = listVotes(pairs, gave, came), toGave = new Map<string, string>(), taken = new Set<string>()
-  const ranked = [...votes].flatMap(([theirs, its]) => [...its].map(([ours, count]) => ({ theirs, ours, count: count + (theirs === ours ? 1_000_000 : 0) }))).sort((a, b) => b.count - a.count)
+  const gaveLevels = saidLevels(gave), cameLevels = saidLevels(came), stillThere = new Set(cameLevels.values()), isSame = (theirs: string, ours: string): boolean => cameLevels.get(theirs) === gaveLevels.get(ours)
+  const ranked = [...votes].flatMap(([theirs, its]) => [...its].filter(([ours]) => isSame(theirs, ours) || !stillThere.has(gaveLevels.get(ours) ?? '')).map(([ours, count]) => ({ theirs, ours, count: count + (theirs === ours ? 1_000_000 : 0) }))).sort((a, b) => b.count - a.count)
   for (const { theirs, ours } of ranked) if (!toGave.has(theirs) && !taken.has(ours)) { toGave.set(theirs, ours); taken.add(ours) }
-  for (const list of used.lists) if (!toGave.has(list) && !taken.has(list) && gave.formatting.numbering.has(list) && sameLevels(gave, list, came, list)) { toGave.set(list, list); taken.add(list) }
+  for (const list of used.lists) if (!toGave.has(list) && !taken.has(list) && gave.formatting.numbering.has(list) && isSame(list, list)) { toGave.set(list, list); taken.add(list) }
   const given = numbersOf(gave, 'w:num', 'w:numId'), own = numbersOf(mine, 'w:num', 'w:numId'), givenLists = new Map(given.length === own.length ? given.map((id, i) => [id, own[i] ?? id] as const) : given.map((id) => [id, id] as const))
   const lists = new Map([...toGave].map(([theirs, ours]) => [theirs, givenLists.get(ours) ?? ours] as const)), counts = new Map<string, string>(), newLists: string[] = []
   for (const [theirs, ours] of lists) { const a = countingOf(came, theirs), b = countingOf(mine, ours); if (a !== undefined && b !== undefined && !counts.has(a)) counts.set(a, b) }
@@ -59,7 +65,7 @@ export function vocabularyOf({ mine, gave, came }: { readonly mine: DocReader; r
   return { styles, lists, counts, givenLists, newStyles, newLists }
 }
 export const levelsSaid = (doc: DocReader, list: string): readonly string[] => (doc.formatting.numbering.list(list)?.levels ?? []).map((l) => (l === undefined ? '' : JSON.stringify([l.start, l.format, l.text, l.after, l.align, l.paragraph.left ?? 0, l.paragraph.first ?? 0, l.run.bold ?? false, l.run.colour ?? null, l.run.size ?? null])))
-const sameLevels = (a: DocReader, one: string, b: DocReader, other: string): boolean => JSON.stringify(levelsSaid(a, one)) === JSON.stringify(levelsSaid(b, other))
+const saidLevels = (doc: DocReader): ReadonlyMap<string, string> => new Map(numbersOf(doc, 'w:num', 'w:numId').map((list) => [list, JSON.stringify(levelsSaid(doc, list))]))
 
 export function styleInWords(words: Vocabulary, e: Element): Element {
   const inner = (x: Element): Element | undefined => {

@@ -6,11 +6,11 @@ export interface Element {
   readonly children: readonly Node[]
 }
 
-export const element = (name: string, attributes: Readonly<Record<string, string | number | boolean | undefined>> = {}, children: readonly (Node | undefined)[] = []): Element => ({
-  name,
-  attributes: Object.fromEntries(Object.entries(attributes).flatMap(([key, value]) => (value === undefined ? [] : [[key, value === true ? '1' : value === false ? '0' : String(value)]]))),
-  children: children.filter((c) => c !== undefined),
-})
+export const element = (name: string, attributes: Readonly<Record<string, string | number | boolean | undefined>> = {}, children: readonly (Node | undefined)[] = []): Element => {
+  const said: Record<string, string> = {}
+  for (const key in attributes) { const value = attributes[key]; if (value !== undefined) said[key] = value === true ? '1' : value === false ? '0' : String(value) }
+  return { name, attributes: said, children: children.filter((c) => c !== undefined) }
+}
 export const isElement = (node: Node) => typeof node !== 'string'
 export const localName = (name: string): string => name.slice(name.indexOf(':') + 1)
 export const elementsOf = (parent: Element): readonly Element[] => parent.children.filter(isElement)

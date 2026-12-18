@@ -1,12 +1,13 @@
 import { defineEdit, isRefusal } from '@office/core'
 import { z } from 'zod'
+import { placed } from '../../model/block-steps.ts'
 import { blocksFor, pictureFor } from '../../model/content-blocks.ts'
 import { PictureInput } from '../../model/content-input.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { insertAt } from '../../model/inline-tree.ts'
 import { Making } from '../../model/making.ts'
 import { roomAt } from '../../model/measures.ts'
-import { At, insteadOf, paragraphAt, putting, seatAt, stretchOf, Where } from '../../model/targets.ts'
+import { At, insteadOf, paragraphAt, seatAt, stretchOf, Where } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
 export const addPicture = defineEdit<DocReader, Doc>()({
@@ -24,7 +25,7 @@ export const addPicture = defineEdit<DocReader, Doc>()({
     const seat = seatAt(doc, where)
     if (isRefusal(seat)) return seat
     const making = new Making(doc, context, doc.storyOf(seat.inside)?.path), made = blocksFor(making, [{ picture }], roomAt(doc, seat.after ?? (seat.inside === doc.body.id ? null : seat.inside)))
-    return isRefusal(made) ? made : making.steps([putting(seat, made)])
+    return isRefusal(made) ? made : making.steps(placed(doc, seat, made, making.block))
   },
   example: { where: 'end', upload: 'u_logo', description: 'The logo of the company', align: 'centre' },
 })

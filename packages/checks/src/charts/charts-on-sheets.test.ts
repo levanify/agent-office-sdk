@@ -50,7 +50,7 @@ function newBook(context?: Context): Book {
 }
 const whole = { range: 'Sheet1!A1:C4' }
 const colours = (chart: Chart): readonly string[] => { const { plot } = chart.spec; return plot.kind === 'axes' ? plot.groups.flatMap((g) => g.series.flatMap((s) => s.points.map((p) => `${plot.rows.keys.indexOf(p.key)}`))) : [] }
-const red = { points: [{ point: '2022', colour: { fixed: 'C00000' } }] }
+const red = { points: [{ point: '2022', colour: '#C00000' }] }
 let fonts: FontBook
 beforeAll(async () => { fonts = await loadFonts((file) => readFile(new URL(`../../../draw/fonts/${file}`, import.meta.url))) })
 
@@ -175,17 +175,19 @@ describe('charts on a sheet', () => {
     expect(file.ask('setChartText', { chart: 'Sheet1!Chart 1', title: 'x' })).toMatchObject({ refused: 'invalid' })
     expect(file.says().title).toBe('Growth')
   })
-  it('H03 takes numbers from another file with a link, and updating all links leaves that chart to setChartData', () => {
+  it('H03 takes numbers from another file with a link, and takes them again with updateLinks and with setChartData', () => {
     let value = 10
     const linked: Context['linked'] = (artifact, address) => ({ artifact: ArtifactId.parse(artifact), address: Address.parse(address), revision: 1, mark: `${address}|1`, format: '0', rows: [[{ kind: 'number', number: Amount.parse(value) }], [{ kind: 'number', number: Amount.parse(20) }]], shown: [[String(value)], ['20']], old: value === 99 })
-    const file = newBook(shelfContext(linked)), data = { file: 'a_model', labels: ['One', 'Two'], series: [{ name: 'Linked', values: 'Model!B2:B3' }] }
+    const file = newBook(shelfContext(linked)), data = { artifact: 'a_model', labels: ['One', 'Two'], series: [{ name: 'Linked', values: 'Model!B2:B3' }] }
     file.add('column', data)
     expect(file.book.margin.links).toHaveLength(1)
     expect(file.says().rows).toEqual([['One', '10'], ['Two', '20']])
     value = 11
-    expect(file.ask('updateLinks', { links: 'all' })).toMatchObject({ refused: 'missing_number' })
-    file.run('setChartData', { chart: 'Sheet1!Chart 1', data })
+    file.run('updateLinks', { links: 'all' })
     expect(file.says().rows[0]).toEqual(['One', '11'])
+    value = 12
+    file.run('setChartData', { chart: 'Sheet1!Chart 1', data })
+    expect(file.says().rows[0]).toEqual(['One', '12'])
     expect(file.book.margin.links).toHaveLength(1)
     value = 99
     expect(file.ask('setChartData', { chart: 'Sheet1!Chart 1', data })).toMatchObject({ refused: 'not_confirmed' })

@@ -56,6 +56,10 @@ export function followFormula(formula: Formula, home: SheetId, follow: Follow, n
   })
   return parts.some((part, i) => part !== formula.parts[i]) ? { ...formula, parts: joinedText(parts) } : undefined
 }
+export function onOther(reference: Reference, from: SheetReader, to: SheetReader): Reference {
+  const box = boxIn(from, reference.area), area = box === undefined ? undefined : areaIn(to, box), was = reference.area
+  return area === undefined || area.fromRow === was.fromRow && area.toRow === was.toRow && area.fromColumn === was.fromColumn && area.toColumn === was.toColumn ? reference : { ...reference, area }
+}
 export function joinedText(parts: readonly FormulaPart[]): readonly FormulaPart[] {
   const out: FormulaPart[] = []
   for (const part of parts) {

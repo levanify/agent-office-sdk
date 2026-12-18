@@ -89,11 +89,11 @@ describe('agents that connect over MCP', () => {
     await new Browser(origin).post('/oauth/revoke', new URLSearchParams({ token: last.refresh_token }))
     expect((await call(last.access_token, 'tools/list')).status).toBe(401)
   })
-  it('T13 offers twelve tools that say what they do, what they risk, and how the common edits look', async () => {
+  it('T13 offers thirteen tools that say what they do, what they risk, and how the common edits look', async () => {
     const key = Tokens.parse((await (await connect()).tokens()).json).access_token, hello = result(await call(key, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } }))
     expect(hello).toMatchObject({ serverInfo: { name: 'agent-office' }, instructions: saying('g1') })
     const { tools } = z.object({ tools: z.array(z.object({ name: z.string(), description: z.string(), inputSchema: z.object({ type: z.string() }), annotations: z.object({ readOnlyHint: z.boolean(), destructiveHint: z.boolean(), title: z.string() }), _meta: z.record(z.string(), z.unknown()).optional() })) }).parse(result(await call(key, 'tools/list')))
-    expect(tools.map((t) => t.name)).toEqual(['search', 'fetch', 'download', 'open', 'upload', 'create', 'edit', 'undo', 'restore', 'merge', 'share', 'delete'])
+    expect(tools.map((t) => t.name)).toEqual(['search', 'fetch', 'download', 'open', 'upload', 'create', 'edit', 'undo', 'restore', 'merge', 'share', 'delete', 'decide'])
     expect(tools.filter((t) => t.annotations.readOnlyHint).map((t) => t.name)).toEqual(['search', 'fetch', 'download', 'open'])
     expect(tools.find((t) => t.name === 'edit')?.description).toContain('"edit":"setLine"')
     const uri = z.object({ ui: z.object({ resourceUri: z.string() }) }).parse(tools.find((t) => t.name === 'open')?._meta).ui.resourceUri

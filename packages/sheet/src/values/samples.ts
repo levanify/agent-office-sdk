@@ -1,4 +1,5 @@
 import type { ErrorValue } from '../model/cell.ts'
+import { spelledOut } from './block-parts.ts'
 import type { Desk } from './desk.ts'
 import { toNumber } from './reading.ts'
 import { eachNumber, eachValue } from './totals.ts'
@@ -41,10 +42,10 @@ export function deviation(numbers: Numbers | ErrorValue, of: 'sample' | 'populat
   const found = variance(numbers, of)
   return typeof found === 'number' ? Math.sqrt(found) : found
 }
-export const firstFailure = (...blocks: readonly Block[]): ErrorValue | undefined => { for (const block of blocks) { const found = block.filled.values.find(isFailure); if (found !== undefined && isFailure(found)) return found } return undefined }
+export const firstFailure = (...blocks: readonly Block[]): ErrorValue | undefined => { for (const block of blocks) { const { values, rest } = block.filled, found = values.find(isFailure) ?? rest; if (found !== undefined && isFailure(found)) return found } return undefined }
 export interface Pairs { readonly xs: Numbers; readonly ys: Numbers }
-export function pairsIn(xs: Block, ys: Block): Pairs | ErrorValue {
-  const problem = firstFailure(xs, ys)
+export function pairsIn(desk: Desk, givenXs: Block, givenYs: Block): Pairs | ErrorValue {
+  const problem = firstFailure(givenXs, givenYs), repeated = givenXs.filled.rest !== null && givenYs.filled.rest !== null, xs = repeated ? spelledOut(desk, givenXs) : givenXs, ys = repeated ? spelledOut(desk, givenYs) : givenYs
   if (problem !== undefined) return problem
   if (xs.rows * xs.columns !== ys.rows * ys.columns) return failures.missing
   const left: number[] = [], right: number[] = [], alike = xs.columns === ys.columns
@@ -56,8 +57,8 @@ export function pairsIn(xs: Block, ys: Block): Pairs | ErrorValue {
   return { xs: left, ys: right }
 }
 export interface Spread { readonly count: number; readonly meanX: number; readonly meanY: number; readonly xx: number; readonly yy: number; readonly xy: number }
-export function spreadOf(xs: Block, ys: Block): Spread | ErrorValue {
-  const pairs = pairsIn(xs, ys)
+export function spreadOf(desk: Desk, xs: Block, ys: Block): Spread | ErrorValue {
+  const pairs = pairsIn(desk, xs, ys)
   if ('error' in pairs) return pairs
   const count = pairs.xs.length, meanX = mean(pairs.xs), meanY = mean(pairs.ys)
   if (count === 0) return failures.zero
@@ -70,7 +71,7 @@ export function percentile(sorted: Numbers, part: number): number | ErrorValue {
   const at = part * (sorted.length - 1), below = Math.floor(at), low = sorted[below] ?? 0, high = sorted[below + 1] ?? low
   return at === below ? low : low + (high - low) * (at - below)
 }
-export function onTheLine(x: number, ys: Block, xs: Block): number | ErrorValue {
-  const s = spreadOf(xs, ys)
+export function onTheLine(desk: Desk, x: number, ys: Block, xs: Block): number | ErrorValue {
+  const s = spreadOf(desk, xs, ys)
   return 'error' in s ? s : s.xx === 0 ? failures.zero : s.meanY + s.xy / s.xx * (x - s.meanX)
 }

@@ -1,5 +1,5 @@
 import { frozen, type ArtifactId, type Recorded, type Role, type StoredEdit } from '@office/core'
-import { Margin, type PictureCutter } from '@office/draw'
+import { chartSigners, Margin, type PictureCutter } from '@office/draw'
 import { z } from 'zod'
 import { shownDoc } from '../file/shown-doc.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
@@ -38,5 +38,5 @@ const By = z.looseObject({ by: z.string().regex(/^u_/) }), InSource = z.looseObj
 const InSteps = z.looseObject({ steps: z.array(z.looseObject({ link: z.nullish(z.looseObject({ confirmedBy: z.string().optional() })), source: z.nullish(By) })) })
 export const signedBy = (edits: readonly StoredEdit[]): readonly string[] => edits.flatMap(({ recorded }) => {
   const own = By.safeParse(recorded), source = InSource.safeParse(recorded), inside = InSteps.safeParse(recorded)
-  return [...(own.success ? [own.data.by] : []), ...(source.success ? [source.data.source.by] : []), ...(inside.success ? inside.data.steps.flatMap((s) => [...(s.link?.confirmedBy === undefined ? [] : [s.link.confirmedBy]), ...(s.source?.by === undefined ? [] : [s.source.by])]) : [])]
+  return [...(own.success ? [own.data.by] : []), ...(source.success ? [source.data.source.by] : []), ...(inside.success ? inside.data.steps.flatMap((s) => [...(s.link?.confirmedBy === undefined ? [] : [s.link.confirmedBy]), ...(s.source?.by === undefined ? [] : [s.source.by])]) : []), ...chartSigners(recorded)]
 })

@@ -62,7 +62,7 @@ function fill(sheet: Sheet, book: WorkbookReader, charts: readonly Derived[], lo
   for (const { block, top } of charts) for (const [r, row] of block.rows.entries()) for (const [c, cell] of row.entries()) {
     if (cell.formula === undefined && (cell.value ?? null) === null) continue
     const style = looks.for(cell), made = cell.formula === undefined ? undefined : readFormula(cell.formula, { book, sheet, row: top + r, column: c + 1 })
-    if (isRefusal(made)) throw new Error(`A formula for a chart cannot be read. ${made.message}`)
+    if (isRefusal(made)) throw new Error(`A formula for a chart cannot be read: ${made.refused}`)
     const formula: Formula | undefined = made === undefined ? undefined : { ...made, kind: 'plain' }
     sheet.putCell(rowKey(top + r), columnKey(c + 1), { ...bare, style, formula, typed: formula === undefined ? typeof cell.value === 'string' ? UserText.parse(cell.value) : cell.value ?? null : null })
   }
@@ -80,7 +80,7 @@ function calculate(sheet: Sheet, book: WorkbookReader, charts: readonly Derived[
   }
   for (const s of book.sheets) if (s.id !== sheet.id) copyOf(s)
   const trial = new Workbook({ title: '', sheets: [...copies.values(), sheet], styles: new StyleTable([plainStyle()]), names: book.names, calculation: { ...book.calculation, mode: 'auto' }, outside: book.outside, theme: book.theme, unknownParts: [], kept: new Map(), margin: new Margin(), changedHere: false, originalDoubt: undefined })
-  startCalculating(trial).recalculate({ touched: { cells: [], everything: true, naming: false, hiding: false }, now: noMoment, fresh: 'no' })
+  startCalculating(trial).recalculate({ touched: { cells: [], everything: true, naming: false, hiding: false, merging: false }, now: noMoment, fresh: 'no' })
 }
 
 export function withChartData(book: WorkbookReader, leaving: Leaving['cell'], known?: KnownSheet): WorkbookReader {

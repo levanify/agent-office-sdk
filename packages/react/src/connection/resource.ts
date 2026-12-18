@@ -38,8 +38,10 @@ export class Shelf<T> {
     return made
   }
   readonly clear = (): void => { this.#all.clear() }
-  readonly refresh = async (): Promise<void> => {
+  readonly isWatched = (key: string): boolean => this.#all.get(key)?.watched === true
+  get watched(): readonly string[] { return [...this.#all.keys()].filter(this.isWatched) }
+  readonly refresh = async (wanted: (key: string) => boolean = () => true): Promise<void> => {
     for (const [key, resource] of this.#all) if (resource.finished) this.#all.delete(key)
-    await Promise.all([...this.#all.values()].filter((resource) => resource.watched).map((resource) => resource.refresh()))
+    await Promise.all([...this.#all].filter(([key, resource]) => resource.watched && wanted(key)).map(([, resource]) => resource.refresh()))
   }
 }

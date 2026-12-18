@@ -9,16 +9,16 @@ import { asChanges } from '../undo/put-back.ts'
 export const moveSlides = defineEdit<DeckReader, Deck>()({
   ...asChanges, name: 'moveSlides', role: 'editor', refuses: ['deleted'],
   says: 'Moves slides, in the order in which they are named. They join the section they land in',
-  input: z.strictObject({ slides: z.array(At).min(1).max(1_000), position: Where }),
+  input: z.strictObject({ slides: z.array(At).min(1).max(1_000), where: Where }),
   resolve: (deck, input) => {
     const slides = slidesAt(deck, input.slides)
     if (isRefusal(slides)) return slides
-    const after = afterWhat(deck, input.position, new Set(slides.map((s) => s.id)))
+    const after = afterWhat(deck, input.where, new Set(slides.map((s) => s.id)))
     if (isRefusal(after)) return after
     const section = sectionAfter(deck, after)
     let last = after
     const moves = slides.map((slide): DeckChange => { const change = { kind: 'moveSlide', slide: slide.id, after: last } as const; last = slide.id; return change })
     return changes([...moves, ...(slides.every((s) => s.section === section) ? [] : [{ kind: 'setSections' as const, sections: deck.sections, slides: slides.map((s) => ({ slide: s.id, section })) }])])
   },
-  example: { slides: ['Slide 1'], position: 'end' },
+  example: { slides: ['Slide 1'], where: 'end' },
 })

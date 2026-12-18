@@ -1,5 +1,6 @@
 import type { Scalar } from '../model/cell.ts'
 import type { Desk } from '../values/desk.ts'
+import { largest } from '../values/extremes.ts'
 import { Block, Range, Several, failures, type Value } from '../values/value.ts'
 
 const mostCells = 4_000_000
@@ -20,6 +21,7 @@ const restOf = (block: Block): Scalar => block.rows === 1 && block.columns === 1
 export function spread(desk: Desk, a: Block, b: Block | undefined, work: (a: Scalar, b: Scalar) => Scalar): Block {
   const { rows, columns, filledRows, filledColumns } = shapeOf(b === undefined ? [a] : [a, b]), values: Scalar[] = []
   if (filledRows * filledColumns > mostCells) return desk.onlyExcelKnows()
+  desk.spend(filledRows * filledColumns / 8)
   const size = filledRows * filledColumns, flat = (block: Block): boolean => block.rows === rows && block.columns === columns && block.filled.rows === filledRows && block.filled.columns === filledColumns
   if (b !== undefined && flat(a) && flat(b)) { const xs = a.filled.values, ys = b.filled.values; for (let i = 0; i < size; i++) values.push(work(xs[i] ?? null, ys[i] ?? null)) }
   else if (flat(a) && (b === undefined || b.rows === 1 && b.columns === 1)) { const xs = a.filled.values, y = b?.at(0, 0) ?? null; for (let i = 0; i < size; i++) values.push(work(xs[i] ?? null, y)) }
@@ -34,9 +36,9 @@ export function spreadResults(desk: Desk, blocks: readonly Block[], work: (value
   const whole = filledRows === rows && filledColumns === columns, rest = whole ? undefined : desk.block(work(blocks.map(restOf)))
   const all = rest === undefined ? found : [...found, rest], larger = all.some((b) => b.rows > 1 || b.columns > 1)
   if (!larger) return new Block(rows, columns, found.map((b) => b.at(0, 0)), { rows: filledRows, columns: filledColumns, rest: rest?.at(0, 0) ?? null })
-  const outRows = Math.max(rows, ...all.map((b) => b.rows)), outColumns = Math.max(columns, ...all.map((b) => b.columns))
+  const outRows = largest(all.map((b) => b.rows), rows), outColumns = largest(all.map((b) => b.columns), columns)
   const same = all.every((b) => (b.rows === outRows || b.rows === 1 && b.columns === 1) && (b.columns === outColumns || b.rows === 1 && b.columns === 1)) && rows === outRows && columns === outColumns
-  const tall = same ? Math.max(filledRows, ...all.map((b) => b.rows === 1 && b.columns === 1 ? 1 : b.filled.rows)) : outRows, wide = same ? Math.max(filledColumns, ...all.map((b) => b.rows === 1 && b.columns === 1 ? 1 : b.filled.columns)) : outColumns
+  const tall = same ? largest(all.map((b) => b.rows === 1 && b.columns === 1 ? 1 : b.filled.rows), filledRows) : outRows, wide = same ? largest(all.map((b) => b.rows === 1 && b.columns === 1 ? 1 : b.filled.columns), filledColumns) : outColumns
   if (tall * wide > mostCells) return desk.onlyExcelKnows()
   const values: Scalar[] = []
   for (let r = 0; r < tall; r++) for (let c = 0; c < wide; c++) {

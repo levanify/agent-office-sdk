@@ -2,6 +2,7 @@ import type { Result, Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Value } from '../values/value.ts'
 import type { Run } from './call.ts'
+import type { Mention } from './mentions.ts'
 import type { SheetLines } from './sheet-lines.ts'
 import type { WatchedRange } from './watched-ranges.ts'
 
@@ -9,7 +10,7 @@ export type Kind = 'typed' | 'plain' | 'block' | 'spilling' | 'shown' | 'data ta
 export type State = Result['state'] | 'none'
 export const steps = { waiting: 0, working: 1, joined: 2, done: 3 } as const
 export type Step = (typeof steps)[keyof typeof steps]
-export interface Pattern { readonly run: Run; readonly lookups: readonly Run[]; readonly words: boolean }
+export interface Pattern { readonly run: Run; readonly lookups: readonly Run[]; readonly words: boolean; readonly mentions: readonly Mention[]; readonly pointsElsewhere: boolean }
 export interface Program { readonly pattern: Pattern | undefined; readonly references: readonly Value[]; readonly text: string }
 export interface Spot { readonly id: number; readonly sheet: number; readonly row: number; readonly column: number; readonly sheetId: SheetId; readonly rowKey: RowKey; readonly columnKey: ColumnKey }
 

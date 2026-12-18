@@ -1,9 +1,9 @@
 import { child, childrenOf, element, withAttributes, withChildren, type Element } from '@office/ooxml'
 import { assembled, value } from './assembled.ts'
 import { contentWords, placeWords, uris } from './chart-rules.data.ts'
-import { labelContents, type Labels } from './chart-spec.ts'
+import { labelContents, type LabelTint, type Labels } from './chart-spec.ts'
 import { extensionIn, putExtension, withPieces } from './extensions.ts'
-import { richText } from './looks.ts'
+import { richText, withWords } from './looks.ts'
 
 const shownFlags = (labels: Labels): readonly Element[] => [...contentWords].map(([content, name]) => value(name, labels.shows.includes(content)))
 const numberFormat = (labels: Labels): Element | undefined => (labels.format === undefined ? undefined : element('c:numFmt', { formatCode: labels.format.code, sourceLinked: labels.format.linked }))
@@ -25,9 +25,14 @@ export function labelFromCell(labels: Labels, series: number, index: number): El
     element('c:extLst', {}, [element('c:ext', { uri: uris.labels }, [value('c15:showDataLabelsRange', true)])]),
   ])
 }
+export function tintedLabel(labels: Labels, tint: LabelTint, series: number, index: number, linked: boolean): Element {
+  const own = { ...labels, words: withWords(labels.words, { colour: { theme: tint } }) }
+  if (typeof labels.cells?.texts[index] === 'string') return linked ? labelFromCell(own, series, index) : labelFromText(own, index)
+  return assembled('c:dLbl', 'c:dLbl', [value('c:idx', index), numberFormat(own), own.look, own.words, placeOf(own), ...shownFlags(own), own.separator === undefined ? undefined : element('c:separator', {}, [own.separator])])
+}
 export function labelElement(labels: Labels, series: number, indexOf: (key: number) => number, count: number, linked: boolean): Element {
-  const own = labels.points.map((p) => ({ index: indexOf(p.key), p })).filter((x) => x.index >= 0)
-  const written = own.map(({ index, p }) => ({ index, e: p.gone === true ? element('c:dLbl', {}, [value('c:idx', index), value('c:delete', true)]) : assembled('c:dLbl', 'c:dLbl', [value('c:idx', index), ...p.parts]) }))
+  const own = labels.points.map((p) => ({ index: indexOf(p.key), p })).filter((x) => x.index >= 0 && !(labels.gone && x.p.gone !== true && x.p.tint !== undefined))
+  const written = own.map(({ index, p }) => ({ index, e: p.gone === true ? element('c:dLbl', {}, [value('c:idx', index), value('c:delete', true)]) : p.tint !== undefined ? tintedLabel(labels, p.tint, series, index, linked) : assembled('c:dLbl', 'c:dLbl', [value('c:idx', index), ...p.parts]) }))
   const taken = new Set(own.map((x) => x.index))
   const fromCells = labels.cells === undefined || labels.gone ? [] : Array.from({ length: count }, (_, i) => i).filter((i) => !taken.has(i) && typeof labels.cells?.texts[i] === 'string').map((index) => ({ index, e: linked ? labelFromCell(labels, series, index) : labelFromText(labels, index) }))
   const points = [...written, ...fromCells].sort((a, b) => a.index - b.index).map((x) => x.e)

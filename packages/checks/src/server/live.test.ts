@@ -68,7 +68,7 @@ describe('live editing', () => {
     expect(await one.next('held')).toEqual({ kind: 'held', turn: 1_000_000_001 })
     expect(await two.next('holding')).toMatchObject({ place: a, by: { name: 'boss', connection: w1.connection } })
     two.say({ kind: 'hold', turn: 1_000_000_001, place: a })
-    expect(await two.next('refused')).toMatchObject({ turn: 1_000_000_001, reason: 'locked', message: saying('boss is typing'), by: w1.people[0]?.id })
+    expect(await two.next('refused')).toMatchObject({ turn: 1_000_000_001, reason: 'locked', message: saying('boss is typing'), by: w1.people.find((p) => p.name === 'boss')?.id })
     two.say(changing(1, 1, [puts(a, 'over')]))
     expect(await two.next('refused')).toMatchObject({ turn: 1, reason: 'locked' })
     expect(await (await agentOf(ben)).tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'agent' } }])).toMatchObject({ refused: 'locked' })
@@ -127,7 +127,7 @@ describe('live editing', () => {
     expect(JSON.stringify([...live.heard, ...late.heard])).not.toContain('do not say')
   })
   it('E06 takes over the live line neither a false signature, nor an old changeId, nor a key that may only read', async () => {
-    const { a, one, w1, w2 } = await both('False', ['a']), source = await acme.boss.note('Source', [1], acme.shared), mine = w1.people[0]?.id ?? '', his = w2.people.find((p) => p.name === 'ben')?.id ?? ''
+    const { a, one, w1, w2 } = await both('False', ['a']), source = await acme.boss.note('Source', [1], acme.shared), mine = w1.people.find((p) => p.name === 'boss')?.id ?? '', his = w2.people.find((p) => p.name === 'ben')?.id ?? ''
     one.say(changing(1, 1, [remarks(a, 'signed by ben', his)]))
     expect(await one.next('refused')).toMatchObject({ turn: 1, reason: 'not_allowed' })
     one.say(changing(3, 1, [remarks(a, 'signed by me', mine)]))

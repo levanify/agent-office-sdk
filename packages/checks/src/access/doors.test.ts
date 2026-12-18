@@ -38,7 +38,7 @@ describe('every door, tried with the IDs of files that somebody may not open', (
   const ownOf = ({ name }: AtTheDoor): Own => owns.get(name) ?? { file: `a_${'y'.repeat(22)}`, workspace: `w_${'y'.repeat(22)}`, request: `q_${'y'.repeat(22)}`, seen: `q_${'y'.repeat(22)}.1` }
   const headers = ({ who }: AtTheDoor): Readonly<Record<string, string>> => (who === undefined ? {} : { authorization: `Bearer ${who.key}` })
   const asks = async (who: AtTheDoor, { method, path, body, form }: Sent): Promise<Page> => {
-    its.clock.ahead += 300
+    its.clock.passes(1_000)
     return new Browser(its.origin).send(method, path, form === undefined ? typeof body === 'string' ? new TextEncoder().encode(body) : body : new URLSearchParams(form), headers(who))
   }
   const act = (who: AtTheDoor, name: string, input: Input): Promise<Page> => asks(who, { method: 'POST', path: `/v1/${name}`, body: name in reading ? input : { changeId: `g1-${crypto.randomUUID()}`, ...input } })

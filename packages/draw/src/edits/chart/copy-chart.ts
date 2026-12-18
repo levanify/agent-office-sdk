@@ -1,25 +1,15 @@
 import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { storedChart } from '../../charts/chart-files.ts'
+import { defineEdit } from '@office/core'
 import { chartReasons } from '../../charts/chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
-import { Link, LinkId } from '../../model/margin.ts'
-import { linksOf, newLinks } from '../../changing/chart-step.ts'
-import { ChartAt } from '../../changing/chart-words.ts'
+import { ChartAt, ChartPlace } from '../../changing/chart-words.ts'
+import { ChartName, copiedChart } from '../../changing/charts-made.ts'
 import { asNewChart } from './restore-chart.ts'
 
-export const copyChart = defineEdit<HasCharts, WritesCharts>()({
+export const copyChart = defineEdit<HasCharts<string>, WritesCharts<string>>()({
   ...asNewChart, name: 'copyChart', refuses: chartReasons, says: 'Copies a chart with everything in it, also one that cannot be edited. Changing the copy never changes the original',
-  input: z.strictObject({ chart: ChartAt, to: z.string().min(1).max(2_000).describe('Such as "Slide 4", or "Revenue!H20"'), name: z.string().min(1).max(200).optional(), x: z.number().optional(), y: z.number().optional(), width: z.number().min(20).max(5_000).optional(), height: z.number().min(20).max(5_000).optional() }),
-  resolve: (file, input, context) => {
-    const at = file.charts.find(input.chart)
-    if (isRefusal(at)) return at
-    const files = file.charts.files(at), old = file.charts.seatOf(at)
-    if (files === undefined || old === undefined) return refuse('deleted', 'That chart is no longer there')
-    const seat = file.charts.seat({ on: input.to, name: input.name ?? old.name, x: input.x ?? (file.kind === 'sheet' ? undefined : old.x), y: input.y ?? (file.kind === 'sheet' ? undefined : old.y), width: input.width ?? old.width, height: input.height ?? old.height }, context)
-    if (isRefusal(seat)) return seat
-    const links = linksOf(file, at).map((l) => Link.parse({ ...l, id: LinkId.parse(`l_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`), at: seat.at }))
-    return { seat, chart: storedChart(files), links: newLinks(links) }
-  },
+  input: z.strictObject({ chart: ChartAt, to: z.string().min(1).max(2_000).describe('Such as "Slide 4", or "Revenue!H20"'), name: ChartName.optional(), position: ChartPlace.optional() }),
+  resolve: (file, { chart, to, name, position }, context) => copiedChart(file, chart, (old) =>
+    file.charts.seat({ on: to, name: name ?? old.name, ...(file.kind === 'deck' ? { x: old.x, y: old.y } : {}), width: old.width, height: old.height, ...position }, context), context),
   example: { chart: 'Slide 1/Chart 1', to: 'Slide 2' },
 })

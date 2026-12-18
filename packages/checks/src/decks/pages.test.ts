@@ -51,7 +51,7 @@ describe('drawing slides', () => {
   })
   it('D04 draws each kind of shape on the place that it has in the file', () => {
     const file = new TryDeck()
-    file.does({ edit: 'addSlide', layout: 'Blank', position: 'end' }, ...['rect', 'upArrow', 'star5', 'cloud', 'line'].map((kind, i) => ({ edit: 'addShape', slide: 'Slide 1', kind, position: { x: 100 * i, y: 50, width: 80, height: 60 }, ...(kind === 'line' ? {} : { look: { fill: '#FF0000' } }) })))
+    file.does({ edit: 'addSlide', layout: 'Blank', where: 'end' }, ...['rect', 'upArrow', 'star5', 'cloud', 'line'].map((kind, i) => ({ edit: 'addShape', slide: 'Slide 1', kind, position: { x: 100 * i, y: 50, width: 80, height: 60 }, ...(kind === 'line' ? {} : { look: { fill: '#FF0000' } }) })))
     const groups = deckPages(file.deck, fonts).page(0)?.instructions.filter((i) => i.kind === 'group') ?? []
     expect(groups.map((g) => [Math.round(g.matrix[4]), Math.round(g.matrix[5])]).slice(-5)).toEqual([[0, 50], [100, 50], [200, 50], [300, 50], [400, 50]])
     expect(deckPages(file.deck, fonts).page(0)?.notExact).toEqual([])

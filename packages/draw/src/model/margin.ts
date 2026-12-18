@@ -11,11 +11,15 @@ export const Comment = record({ id: CommentId, at: UserText, by: PersonId, byNam
 export type Comment = z.infer<typeof Comment>
 
 export const LinkedAmount = z.union([Amount, UserText, z.null()])
+export const LinkFeeds = record({
+  part: z.enum(['table', 'columns', 'labels', 'outer', 'name', 'values', 'x', 'y', 'size', 'texts']), series: listOf(Amount), across: z.boolean().optional(), level: Amount.optional(), names: listOf(UserText).optional(),
+})
+export type LinkFeeds = z.infer<typeof LinkFeeds>
 export const Link = record({
   id: LinkId, at: UserText, kind: z.enum(['derived_from', 'embeds']),
   artifact: ArtifactId, address: UserText, revision: Amount, mark: UserText,
   value: LinkedAmount, shown: UserText, format: UserText.optional(), state: z.enum(['current', 'changed', 'gone', 'not_checked_yet']),
-  confirmedBy: PersonId.optional(),
+  confirmedBy: PersonId.optional(), feeds: LinkFeeds.optional(),
 })
 export type Link = z.infer<typeof Link>
 export const Source = record({ id: SourceId, at: UserText, upload: UserText.optional(), web: UserText.optional(), page: Amount.optional(), quote: UserText.optional(), note: UserText.optional(), by: PersonId, when: Moment })

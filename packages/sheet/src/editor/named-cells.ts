@@ -31,3 +31,7 @@ export function fixedAddressOf(sheet: SheetReader, pick: Pick): string {
   return `${quotedSheet(sheet.name)}!${pick.whole === 'rows' || pick.whole === 'sheet' ? `$${fromRow}:$${toRow}` : pick.whole === 'columns' ? `$${columnLetters(fromColumn)}:$${columnLetters(toColumn)}` : from === to ? from : `${from}:${to}`}`
 }
 export const scopeOf = (view: { readonly sheetOf: (id: string) => SheetReader }, name: DefinedName): { readonly sheet?: string } => (name.sheet === undefined ? {} : { sheet: view.sheetOf(name.sheet).name })
+export const namesToType = (book: WorkbookReader): readonly string[] => [
+  ...book.names.filter((n) => !n.hidden).map((n) => n.name),
+  ...book.sheets.flatMap((sheet) => sheet.parts.tables.flatMap((t) => [t.name, ...t.columns.map((c) => `${t.name}[${c.name.replaceAll(/['#[\]]/g, "'$&")}]`)])),
+]

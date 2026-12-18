@@ -16,6 +16,8 @@ import { carry, type Answer, type Call, type Carried } from './handler.ts'
 
 interface Input { readonly type: 'spreadsheet' | 'deck' | 'document' | 'folder'; readonly title: string; readonly in?: string | undefined; readonly from?: string | undefined; readonly changeId: string }
 interface Content extends Start { readonly also: readonly string[]; readonly origin: string | null; readonly original: { readonly path: string; readonly name: string } | undefined }
+const mostNotes = 100
+const shortened = (notes: readonly string[]): readonly string[] => (notes.length <= mostNotes ? notes : [...notes.slice(0, mostNotes - 1), `And ${notes.length - mostNotes + 1} more like these`])
 export const nothingChanged = 'h_nothing'
 
 async function contentOf(work: Work, type: Served, input: Input, workspace: string): Promise<Content | Refusal> {
@@ -63,7 +65,7 @@ export const create = (): Carried => carry(actions.create, {
     if (type === undefined) return refuse('unsupported', `This server cannot make a ${input.type} yet`)
     const content = await contentOf(work, type, input, at.workspace)
     if (isRefusal(content)) return content
-    const id = freshId('a'), change = freshId('h'), notes = [...content.notes, ...content.also]
+    const id = freshId('a'), change = freshId('h'), notes = shortened([...content.notes, ...content.also])
     const made = await movingThings(() => work.tx.one(folders.addFile, { workspace: at.workspace, id, type: input.type, title: input.title, in: at.folder, alone: content.origin !== null, origin: content.origin, change, request: call.request }))
     if (isRefusal(made)) return made
     await begin(work, id, content, content.original)

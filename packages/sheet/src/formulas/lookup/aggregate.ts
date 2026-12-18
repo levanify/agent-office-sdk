@@ -1,3 +1,5 @@
+import type { Scalar } from '../../model/cell.ts'
+import { spelledOut } from '../../values/block-parts.ts'
 import { countedIn, rangesOf } from '../../values/counted-cells.ts'
 import { defineFunction } from '../../values/define-function.ts'
 import { toNumber } from '../../values/reading.ts'
@@ -13,8 +15,8 @@ export const aggregate = defineFunction({
     const [among, place] = inputs
     if (among === undefined || place === undefined || inputs.length > 2) return failures.value
     if (failed(among)) return among
-    const values = among instanceof Range || among instanceof Several ? countedIn(desk, among instanceof Range ? [among] : among.ranges, out) : desk.block(among).filled.values.filter((v) => !(out.errors && isFailure(v)))
-    const at = desk.block(place), found = at.filled.values.map((given) => { const k = toNumber(given, desk.date1904); return typeof k === 'number' ? placeOf(which, values, k) : k })
-    return found.length === 1 ? found[0] ?? failures.value : new Block(at.filled.rows, at.filled.columns, found)
+    const values = among instanceof Range || among instanceof Several ? countedIn(desk, among instanceof Range ? [among] : among.ranges, out) : spelledOut(desk, desk.block(among)).filled.values.filter((v) => !(out.errors && isFailure(v)))
+    const at = desk.block(place), { rows, columns, rest } = at.filled, found = (given: Scalar): Scalar => { const k = toNumber(given, desk.date1904); return typeof k === 'number' ? placeOf(which, values, k) : k }
+    return at.rows * at.columns === 1 ? found(at.at(0, 0)) : new Block(at.rows, at.columns, at.filled.values.map(found), { rows, columns, rest: found(rest) })
   },
 })

@@ -29,12 +29,16 @@ export function shownKeys(name: CommandName, apple: boolean): string | undefined
 const ofWriter: ReadonlySet<CommandName> = new Set<CommandName>(['cut', 'copy', 'paste', 'pasteText', 'selectAll', 'undo', 'redo'])
 const isOfWriter = (name: string): boolean => [...ofWriter].some((n) => n === name)
 const pressedCommand = (event: KeyboardEvent): Command | undefined => { const apple = isApple(); return Object.entries<Command>(commands).find(([name, c]) => !isOfWriter(name) && c.keys?.some((keys) => matches(keys, event, apple)) === true)?.[1] }
+function leavePicture(view: DocView, picture: string, by: number): void {
+  const spot = pictureSpot(view.doc, picture)
+  view.send({ kind: 'choosePicture', picture: undefined })
+  if (spot !== undefined) view.writing.writer.choose({ block: spot.block, at: spot.at + by })
+}
 function onPicture(view: DocView, picture: string, event: KeyboardEvent): boolean {
-  const spot = pictureSpot(view.doc, picture), leave = (at: number): void => { view.send({ kind: 'choosePicture', picture: undefined }); if (spot !== undefined) view.writing.writer.choose({ block: spot.block, at: spot.at + at }) }
   switch (event.key) {
     case 'Backspace': case 'Delete': if (view.canEdit) deletePicture(view, picture); return true
-    case 'ArrowLeft': case 'ArrowUp': leave(0); return true
-    case 'ArrowRight': case 'ArrowDown': case 'Enter': leave(1); return true
+    case 'ArrowLeft': case 'ArrowUp': leavePicture(view, picture, 0); return true
+    case 'ArrowRight': case 'ArrowDown': case 'Enter': leavePicture(view, picture, 1); return true
     default: return false
   }
 }
@@ -53,7 +57,8 @@ export function pressed(view: DocView, event: KeyboardEvent): boolean {
   const found = pressedCommand(event)
   if (found !== undefined) { runCommand(view, found); return done() }
   if (picture !== undefined && !event.metaKey && !event.ctrlKey && onPicture(view, picture, event)) return done()
-  if (picture !== undefined && event.key.length === 1 && !event.metaKey && !event.ctrlKey) { const spot = pictureSpot(view.doc, picture); view.send({ kind: 'choosePicture', picture: undefined }); if (spot !== undefined) view.writing.writer.choose({ block: spot.block, at: spot.at + 1 }) }
+  if (picture !== undefined && (event.metaKey || event.ctrlKey) && /^(?:Arrow|Home$|End$|Page)/.test(event.key)) leavePicture(view, picture, 0)
+  if (picture !== undefined && event.key.length === 1 && !event.metaKey && !event.ctrlKey) leavePicture(view, picture, 1)
   if (event.key === 'F3') { view.openPanel(view.panel === 'find' ? undefined : 'find'); return done() }
   return false
 }

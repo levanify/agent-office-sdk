@@ -4,9 +4,9 @@ import type { Arriving } from '../access/sign-in.ts'
 import { addressOf, keepKey } from './caller.ts'
 import type { Doors } from './doors.ts'
 
-const triesOfOne = 10, triesFromOne = 60
 export async function withPassword(c: Context, doors: Doors, email: string, password: string): Promise<Arriving | Refusal> {
-  if (!doors.pace.isWithin(`sign in ${email.toLowerCase()}`, triesOfOne) || !doors.pace.isWithin(`sign in from ${addressOf(c)}`, triesFromOne)) return refuse('too_many', 'Too many tries. Wait a minute')
+  const from = addressOf(c, doors), account = email.toLowerCase(), { pace } = doors
+  if (!pace.isWithin('signInsToOneAccountFromOneAddress', `${account} ${from}`) || !pace.isWithin('signInsFromOneAddress', from) || !pace.isWithin('signInsToOneAccount', account)) return refuse('too_many', 'Too many tries. Wait a minute')
   return doors.signIn.withPassword(email, password)
 }
 export async function withInvite(doors: Doors, arriving: Arriving, invite: string): Promise<Arriving | Refusal> {

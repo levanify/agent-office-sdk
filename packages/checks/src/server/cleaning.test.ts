@@ -78,7 +78,7 @@ describe('cleaning up', () => {
   it('T17 empties the bin after 30 days, with everything that belonged to the file, and leaves the others', async () => {
     const before = await onDisk(), id = await acme.boss.note('Thrown away', ['x'], acme.shared), stays = await acme.boss.note('Stays', ['y'], acme.shared)
     expect(isRefusal(await acme.boss.approve(await acme.boss.send('delete', { id, changeId: acme.boss.changeId() })))).toBe(false)
-    const goes = async (days: number): Promise<Reply | Refusal> => { await ages('artifact', ['gone_at'], days); await ages('job', ['due_at'], days); await office.care.run(); return acme.boss.send('fetch', { id, what: 'content' }) }
+    const goes = async (days: number): Promise<Reply | Refusal> => { await ages('artifact', ['gone_at'], days); await office.care.clean(); return acme.boss.send('fetch', { id, what: 'content' }) }
     expect(await goes(29)).not.toMatchObject({ refused: 'not_found' })
     expect(await goes(1)).toMatchObject({ refused: 'not_found' })
     expect(await acme.boss.lines(stays)).toEqual(['y'])

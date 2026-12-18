@@ -2,6 +2,7 @@ import type { LastingNumberOf } from '@office/core'
 import { z } from 'zod'
 import { runsOf, type Axis, type AxisReader, type Run } from '../model/axis.ts'
 import { ColumnKey, RowKey } from '../model/ids.ts'
+import { largest } from '../values/extremes.ts'
 
 export const RowRuns = z.lazy(() => runsOf(RowKey))
 export const ColumnRuns = z.lazy(() => runsOf(ColumnKey))
@@ -22,7 +23,7 @@ export function doomed<Name extends 'RowKey' | 'ColumnKey'>(runs: readonly Run<N
   }
 }
 export function below<Name extends string>(axis: Axis<Name>, runs: readonly Run<Name>[]): LastingNumberOf<Name> {
-  const ends = runs.map((run) => axis.positionOf(run.first)).map((at, i) => (at ?? 0) + (runs[i]?.count ?? 0)), key = axis.keyAt(Math.max(1, ...ends))
+  const ends = runs.map((run) => axis.positionOf(run.first)).map((at, i) => (at ?? 0) + (runs[i]?.count ?? 0)), key = axis.keyAt(largest(ends, 1))
   if (key === undefined) throw new Error('Nothing is below those lines')
   return key
 }

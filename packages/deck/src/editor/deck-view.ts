@@ -1,6 +1,6 @@
 import type { FileHost, PersonHere, RawEdit } from '@office/core'
 import { ParagraphCache, type FontBook } from '@office/draw'
-import { Followers, Lifetime, nothingHasKeys, oncePerFrame, pointIn, scrollTo, scrolledTo, takeKeys, watchSize } from '@office/draw/editor'
+import { Followers, Lifetime, LinkStates, nothingHasKeys, oncePerFrame, pointIn, scrollTo, scrolledTo, takeKeys, watchSize } from '@office/draw/editor'
 import { child, type Element } from '@office/ooxml'
 import { findPlace } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
@@ -44,6 +44,7 @@ export class DeckView {
   readonly pictures = new DeckPictures()
   readonly strip: StripPictures
   readonly list: StripList
+  readonly links: LinkStates
   readonly #facts = new FactsShown(this)
   readonly #paintOn: PaintOn
   #lifetime = new Lifetime()
@@ -83,6 +84,7 @@ export class DeckView {
     this.pages = new PageDrawings(new ParagraphCache(fonts))
     this.strip = new StripPictures(this)
     this.list = new StripList(this)
+    this.links = new LinkStates(host, () => { this.list.tell(); this.followers.tell('state'); this.ask() })
     const { reader, version } = host.view(), found = place === undefined ? undefined : findPlace(reader, place)
     this.#state = deckEditor.start(found?.slide.id ?? reader.slides[0]?.id ?? '')
     if (found?.shape !== undefined) this.#state = deckEditor.step(this.#state, { kind: 'choose', with: { kind: 'shapes', shapes: [found.shape.id] } })
@@ -131,6 +133,7 @@ export class DeckView {
     lifetime.follow(this.host.subscribe, this.#hostChanged)
     this.pictures.begin(lifetime, () => this.deck, this.fonts, () => { this.strip.changed(); this.ask() })
     this.strip.begin(lifetime)
+    this.links.begin(lifetime, root.ownerDocument)
     if (this.#scroller !== undefined) {
       lifetime.until(watchSize(this.#scroller, this.#ask))
       lifetime.listen<HTMLElementEventMap, 'wheel'>(this.#scroller, 'wheel', (event) => { if (event.ctrlKey || event.metaKey) { event.preventDefault(); this.setZoom(this.zoom * Math.exp(-event.deltaY / 300), this.#scroller === undefined ? undefined : pointIn(this.#scroller, event)) } }, { passive: false })
@@ -310,7 +313,8 @@ export class DeckView {
   readonly putInstead = (file: File): void => { const [at] = this.addresses; if (at !== undefined) putInstead(this, at, file) }
   readonly say = (notice: string | undefined): void => { this.#notice = notice; this.followers.tell('state') }
   readonly openPanel = (panel: PanelName | undefined): void => { this.#panel = panel === this.#panel ? undefined : panel; this.followers.tell('state'); if (this.#panel === undefined) this.takeKeys() }
-  readonly openDialog = (dialog: DialogName | undefined): void => { this.#dialog = dialog; this.followers.tell('state'); if (dialog === undefined) this.takeKeys() }
+  readonly openDialog = (dialog: DialogName | undefined): void => { this.#dialog = dialog; this.followers.tell('state'); if (dialog === undefined) this.keysAfterDialog() }
+  readonly keysAfterDialog = (): void => { this.#lifetime.frame(() => { if (this.#dialog === undefined) this.takeKeys() }) }
   readonly openMenu = (menu: MenuShown | undefined): void => { this.#menu = menu; this.followers.tell('state'); if (menu === undefined) this.takeKeys() }
   readonly keepCopied = (copied: Copied | undefined): void => { this.#copied = copied; this.followers.tell('state'); this.ask() }
   readonly present = (slide: string | undefined): void => { this.#presenting = slide; this.followers.tell('state'); if (slide === undefined) this.takeKeys() }

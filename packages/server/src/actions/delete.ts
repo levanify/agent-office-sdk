@@ -4,10 +4,8 @@ import { needs, notThere, roleFrom } from '../access/roles.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { artifact } from '../store/artifact.ts'
 import { folder } from '../store/folder.ts'
-import { job } from '../store/job.ts'
 import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
-import { askPerson } from './confirm.ts'
 import { carry, type Answer, type Call, type Carried } from './handler.ts'
 
 interface Input { readonly id: string; readonly changeId: string }
@@ -30,10 +28,9 @@ export const delete_ = (): Carried => carry(actions.delete, {
     const its = await going(work, input.id)
     if (isRefusal(its)) return its
     const items = await work.tx.all(folders.named, { ids: its.stamps.map((s) => s.split('@')[0] ?? '') })
-    askPerson(call, 'Move this to the bin, where it stays for 30 days', items.map((i) => ({ name: i.title, detail: i.type })), its.stamps)
+    call.confirmations.ask({ says: 'Move this to the bin, where it stays for 30 days', items: items.map((i) => ({ name: i.title, detail: i.type })), belongsTo: its.stamps })
     const change = freshId('h'), done = await movingThings(() => work.tx.one(folders.bin, { workspace: its.workspace, approved: its.stamps, folder: its.isFolder, change, request: call.request }))
     if (isRefusal(done)) return done
-    await work.tx.tell(job.care, { id: freshId('j'), what: 'empty the bin', about: '', seconds: 30 * 86_400 })
     work.later(() => { call.desk.folderChanged(call.who.organisation_id, its.workspace); call.desk.accessChanged(call.who.organisation_id) })
     return finished(change)
   },

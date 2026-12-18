@@ -58,7 +58,7 @@ export const axesAfter = (plot: Extract<Plot, { readonly kind: 'axes' }>, groups
 
 const names: ReadonlyMap<string, string> = new Map([['c:errBars', 'error bars that read their sizes from cells'], ['c:extLst', 'newer content that reads cells'], ['c:dLbls', 'labels that read cells']])
 export function readsPosition(spec: ChartSpec): string | undefined {
-  const { plot } = spec, kept = [...(plot.kind === 'axes' ? plot.groups.flatMap((g) => g.kept) : plot.kept), ...seriesOf(spec).flatMap((s) => [...putExtension(putExtension(s.kept, uris.labelRange, undefined), uris.ours, undefined), ...(s.labels?.kept ?? []), ...(s.labels?.points ?? []).flatMap((p) => (p.gone === true ? [] : p.parts))]), ...spec.keptInside, ...spec.keptInPlot]
+  const { plot } = spec, kept = [...(plot.kind === 'axes' ? plot.groups.flatMap((g) => g.kept) : plot.kept), ...seriesOf(spec).flatMap((s) => [...putExtension(putExtension(s.kept, uris.labelRange, undefined), uris.ours, undefined), ...(s.labels?.kept ?? []), ...(s.labels?.points ?? []).flatMap((p) => (p.gone === true || p.tint !== undefined ? [] : p.parts))]), ...spec.keptInside, ...spec.keptInPlot]
   const found = kept.find((e) => readsCells([e]))
   return found === undefined ? undefined : names.get(found.name) ?? `a part called ${found.name}, which reads cells`
 }

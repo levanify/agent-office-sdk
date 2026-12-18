@@ -14,7 +14,7 @@ import { asSteps } from '../undo/put-back.ts'
 export const setText = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'setText',
   says: 'Replaces the text of a paragraph, a table cell or a footnote, or a part of it. The new text looks like what it replaces. A new line begins a paragraph. Runs can carry their own look, or a linked number',
-  input: z.strictObject({ at: At, text: z.union([z.string().max(1_000_000), z.array(RunInput).min(1).max(2_000)]), part: TextPart.optional(), linkMayGo: z.boolean().optional() }),
+  input: z.strictObject({ at: At, text: z.union([z.string().max(1_000_000), z.array(RunInput).min(1).max(2_000)]), part: TextPart.optional(), linksMayGo: z.boolean().optional() }),
   resolve: (doc, input, context) => {
     const place = textAt(doc, input.at)
     if (isRefusal(place)) return place
@@ -31,7 +31,7 @@ export const setText = defineEdit<DocReader, Doc>()({
       after = after.map((p) => (idOf(p) === id ? joinedRuns(insertAt(replacedText(p, start.from, start.from, ''), start.from, runs)) : p))
     }
     const lost = lostLinks(doc, place.paragraphs, after)
-    return keepsLinks(lost, input.linkMayGo) ?? making.steps([...stepsBetween(doc, place.paragraphs, after), ...lost])
+    return keepsLinks(lost, input.linksMayGo) ?? making.steps([...stepsBetween(doc, place.paragraphs, after), ...lost])
   },
   example: { at: 'paragraph 1', text: 'Revenue grew 12% in the third quarter' },
 })

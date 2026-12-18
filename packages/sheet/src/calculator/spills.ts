@@ -25,6 +25,7 @@ export class Spills {
     this.#wanted.delete(owner)
     return freed
   }
+  get owners(): Iterable<CellNode> { return this.#wanted.keys() }
   followersOf(owner: CellNode): readonly CellNode[] { return this.#followers.get(owner) ?? [] }
   needing({ at }: CellNode): readonly CellNode[] {
     const found: CellNode[] = []

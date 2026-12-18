@@ -5,13 +5,14 @@ import { headingsOf } from '../model/headings.ts'
 import { trackedChanges } from '../model/change-list.ts'
 import { withoutSource } from '../read/unsourced.ts'
 import type { UserText } from '@office/core'
+import type { SeenLink } from '@office/draw/editor'
 import { pictureFacts } from './pictures-on-page.ts'
 
 export interface CheckPlace { readonly at: string; readonly title: string; readonly says: string }
 export interface CheckList { readonly title: string; readonly says: string; readonly places: readonly CheckPlace[] }
-export function checksOf(doc: DocReader, addressOf: (at: UserText) => string | undefined): readonly CheckList[] {
+export function checksOf(doc: DocReader, linked: readonly SeenLink[], addressOf: (at: UserText) => string | undefined): readonly CheckList[] {
   const name = (at: UserText): string => addressOf(at) ?? 'Its place is gone', headings = headingsOf(doc)
-  const links = doc.margin.links.filter((l) => l.state !== 'current').map((l) => ({ at: l.at, title: name(l.at), says: l.state === 'changed' ? 'The number has changed in its spreadsheet' : l.state === 'gone' ? 'Its spreadsheet is gone' : 'Not checked yet' }))
+  const links = linked.filter((l) => l.state !== 'current').map((l) => ({ at: l.at, title: name(l.at), says: l.state === 'changed' ? 'The number has changed in its spreadsheet' : l.state === 'gone' ? 'Its spreadsheet is gone' : l.state === 'not_visible_to_you' ? 'You cannot open its spreadsheet' : 'Not checked yet' }))
   const jumps = headings.flatMap((h, i) => { const before = headings[i - 1]?.level ?? -1; return h.level > before + 1 ? [{ at: h.block, title: h.text, says: before < 0 ? `The first heading has level ${h.level + 1}` : `From level ${before + 1} to level ${h.level + 1}` }] : [] })
   const pictures = picturesOf(doc).flatMap((p, i) => { const facts = pictureFacts(doc, `${p.block}/d${p.number}`); return facts === undefined || facts.description.trim() !== '' ? [] : [{ at: p.block, title: p.chart ? `Chart ${i + 1}` : `Picture ${i + 1}`, says: 'Say what it shows, for people who cannot see it' }] })
   const captions = doc.blocks.flatMap((b, i) => { const beside = [doc.blocks[i - 1], doc.blocks[i + 1]]; return b.kind !== 'table' || beside.some((x) => x?.kind === 'paragraph' && captionIn(doc, x.id, x.element) !== undefined) ? [] : [{ at: String(b.id), title: `Table ${b.number}`, says: 'It has no caption' }] })

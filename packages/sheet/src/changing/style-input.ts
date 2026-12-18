@@ -1,19 +1,21 @@
 import { record, refuse, UserText, Amount, type Refusal } from '@office/core'
 import { z } from 'zod'
-import { CellStyle, Colour, Fill, FixedColour, Font, Line, lineKinds, patterns, type Borders } from '../model/style.ts'
+import { CellStyle, type Alignment, Colour, Fill, FixedColour, Font, Line, lineKinds, patterns, type Borders } from '../model/style.ts'
 import { amount, without } from './lasting.ts'
 
-export const themeNames = ['background1', 'text1', 'background2', 'text2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'link', 'followedLink'] as const
-const acrossKinds = ['general', 'left', 'center', 'right', 'fill', 'justify', 'centerContinuous', 'distributed'] as const, downKinds = ['top', 'center', 'bottom', 'justify', 'distributed'] as const
-const fixed = z.string().regex(/^#[0-9A-Fa-f]{6}$/)
-export const ColourInput = z.union([z.enum(themeNames), fixed, z.strictObject({ theme: z.enum(themeNames), tint: z.number().min(-1).max(1).optional() })]).describe('A colour of the theme, such as accent1 or {"theme":"accent1","tint":0.4} for a lighter one, or a fixed one such as #1F4E79')
+export const themeNames = ['light1', 'dark1', 'light2', 'dark2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hyperlink', 'followedHyperlink'] as const
+const acrossKinds = ['general', 'left', 'centre', 'right', 'fill', 'justify', 'centreAcross', 'distributed'] as const, downKinds = ['top', 'middle', 'bottom', 'justify', 'distributed'] as const
+const acrossInFile = { general: 'general', left: 'left', centre: 'center', right: 'right', fill: 'fill', justify: 'justify', centreAcross: 'centerContinuous', distributed: 'distributed' } as const, downInFile = { top: 'top', middle: 'center', bottom: 'bottom', justify: 'justify', distributed: 'distributed' } as const
+export const acrossSaid = (inFile: Alignment['across']): (typeof acrossKinds)[number] => acrossKinds.find((k) => acrossInFile[k] === inFile) ?? 'general', downSaid = (inFile: Alignment['down']): (typeof downKinds)[number] => downKinds.find((k) => downInFile[k] === inFile) ?? 'bottom'
+const share = z.number().min(0).max(1), fixed = z.string().regex(/^#[0-9A-Fa-f]{6}$/)
+export const ColourInput = z.union([fixed.describe('A fixed colour, such as #1F4E79'), z.strictObject({ theme: z.enum(themeNames), lighter: share.optional(), darker: share.optional() })]).describe('Prefer one of the theme, such as {"theme":"accent1","lighter":0.4}')
 export type ColourInput = z.infer<typeof ColourInput>
 export function colourOf(asked: ColourInput): Colour {
-  if (typeof asked === 'object') return { theme: amount(themeNames.indexOf(asked.theme)), ...(asked.tint === undefined || asked.tint === 0 ? {} : { tint: amount(asked.tint) }) }
-  const at = themeNames.findIndex((n) => n === asked)
-  return at >= 0 ? { theme: amount(at) } : { rgb: FixedColour.parse(asked.toUpperCase()) }
+  if (typeof asked === 'string') return { rgb: FixedColour.parse(asked.toUpperCase()) }
+  const tint = asked.lighter ?? -(asked.darker ?? 0)
+  return { theme: amount(themeNames.indexOf(asked.theme)), ...(tint === 0 ? {} : { tint: amount(tint) }) }
 }
-export const LineInput = z.union([z.enum(lineKinds), z.strictObject({ kind: z.enum(lineKinds), colour: ColourInput.optional() })]).nullable().describe('A line such as thin, or {"kind":"thin","colour":"accent1"}. null removes it')
+export const LineInput = z.union([z.enum(lineKinds), z.strictObject({ kind: z.enum(lineKinds), colour: ColourInput.optional() })]).nullable().describe('A line such as thin, or {"kind":"thin","colour":{"theme":"accent1"}}. null removes it')
 const lineOf = (line: z.infer<typeof LineInput>): Line => (line === null ? { kind: 'none' } : typeof line === 'string' ? { kind: line, ...(line === 'none' ? {} : { colour: { auto: true } as const }) } : { kind: line.kind, colour: line.colour === undefined ? { auto: true } : colourOf(line.colour) })
 
 export const StyleInput = z.strictObject({
@@ -29,7 +31,7 @@ const Sides = record({ left: Line.optional(), right: Line.optional(), top: Line.
 export const StyleChange = record({
   font: record({ name: UserText.optional(), size: Amount.optional(), bold: z.boolean().optional(), italic: z.boolean().optional(), strike: z.boolean().optional(), underline: z.enum(['none', 'single', 'double', 'singleAccounting', 'doubleAccounting']).optional(), raised: z.enum(['none', 'superscript', 'subscript']).optional(), colour: Colour.nullable().optional() }).optional(),
   fill: Fill.optional(), borders: Sides.optional(), numberFormat: UserText.optional(),
-  alignment: record({ across: z.enum(acrossKinds).optional(), down: z.enum(downKinds).optional(), wrap: z.boolean().optional(), shrink: z.boolean().optional(), indent: Amount.optional(), turn: Amount.optional() }).optional(),
+  alignment: record({ across: z.enum(acrossInFile).optional(), down: z.enum(downInFile).optional(), wrap: z.boolean().optional(), shrink: z.boolean().optional(), indent: Amount.optional(), turn: Amount.optional() }).optional(),
   locked: z.boolean().optional(), hidden: z.boolean().optional(),
 })
 export type StyleChange = z.infer<typeof StyleChange>
@@ -48,7 +50,7 @@ export function changeFrom({ font, fill, borders, numberFormat, alignment, locke
   return StyleChange.parse({
     ...(font === undefined ? {} : { font: { ...font, ...(font.colour === undefined || font.colour === null ? {} : { colour: colourOf(font.colour) }) } }),
     ...(fill === undefined ? {} : { fill: fill === null ? { pattern: 'none' } : typeof fill === 'object' && 'pattern' in fill ? { pattern: fill.pattern, ...(fill.colour === undefined ? {} : { colour: colourOf(fill.colour) }), ...(fill.back === undefined ? {} : { back: colourOf(fill.back) }) } : { pattern: 'solid', colour: colourOf(fill) } }),
-    ...(lines === undefined ? {} : { borders: lines }), ...(numberFormat === undefined ? {} : { numberFormat: numberFormat ?? 'General' }), ...(alignment === undefined ? {} : { alignment }), ...(locked === undefined ? {} : { locked }), ...(hidden === undefined ? {} : { hidden }),
+    ...(lines === undefined ? {} : { borders: lines }), ...(numberFormat === undefined ? {} : { numberFormat: numberFormat ?? 'General' }), ...(alignment === undefined ? {} : { alignment: { ...alignment, ...(alignment.across === undefined ? {} : { across: acrossInFile[alignment.across] }), ...(alignment.down === undefined ? {} : { down: downInFile[alignment.down] }) } }), ...(locked === undefined ? {} : { locked }), ...(hidden === undefined ? {} : { hidden }),
   })
 }
 function sides(lines: NonNullable<StyleInput['borders']>): z.infer<typeof Sides> {

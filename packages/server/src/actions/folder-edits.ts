@@ -24,7 +24,7 @@ export async function editFolders(work: Work, call: Call, id: string, base: numb
   if (only === undefined || edits.length > 1) return refuse('invalid', 'Send one folder edit at a time. moveItems takes up to 500 items')
   if (base > its.revision) return refuse('invalid', `This workspace is at version ${its.revision}`)
   const { edit, ...input } = only, change = freshId('h'), common = { workspace: id, change, request: call.request }
-  const done = await movingThings(async (): Promise<Did | Refusal> => {
+  const done = await movingThings(async (): Promise<Made | Refusal> => {
     const inside = async (text: string | null | undefined): Promise<string | null | Refusal> => {
       if (text === undefined || text === null || text === id) return null
       const at = await locate(work.tx, call.who, text, undefined)
@@ -57,7 +57,8 @@ export async function editFolders(work: Work, call: Call, id: string, base: numb
   })
   if (isRefusal(done)) return done
   work.later(() => { call.desk.folderChanged(call.who.organisation_id, id) })
-  return { body: { status: 'done', change, revision: done.revision, moved: 0, changes: [], alsoChanged: [], errors: [], ...(done.made === undefined ? {} : { made: done.made }) }, did: { change, workspaceRevision: done.revision, ...(done.made === undefined ? {} : { made: done.made }) } }
+  const body = { status: 'done', change, revision: done.revision, moved: 0, changes: [], alsoChanged: [], errors: [], ...(done.made === undefined ? {} : { made: done.made }) }
+  return { body, did: { body } }
 }
-interface Did { readonly revision: number; readonly made?: readonly { readonly as: string; readonly id: string; readonly place: string }[] }
+interface Made { readonly revision: number; readonly made?: readonly { readonly as: string; readonly id: string; readonly place: string }[] }
 const wrong = (edit: keyof typeof folderEdits, error: z.ZodError): Refusal => refuse('invalid', `${explain(error, Object.keys(folderEdits[edit].takes.shape))}. The right form is like ${JSON.stringify({ edit, ...folderEdits[edit].example })}`)

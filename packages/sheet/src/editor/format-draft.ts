@@ -48,7 +48,7 @@ function inkSaid(colour: Colour | undefined): Ink | undefined {
   if (colour === undefined || 'auto' in colour || 'indexed' in colour) return undefined
   if ('rgb' in colour) return colour.rgb
   const theme = themeNames[colour.theme]
-  return theme === undefined ? undefined : { theme, ...(colour.tint === undefined ? {} : { tint: colour.tint }) }
+  return theme === undefined ? undefined : { theme, ...(colour.tint === undefined || colour.tint === 0 ? {} : colour.tint > 0 ? { lighter: colour.tint } : { darker: Math.abs(colour.tint) }) }
 }
 function lookSaid({ style }: FormatRule): { readonly look: RuleLook; readonly whole: boolean } {
   if (style === undefined) return { look: {}, whole: true }

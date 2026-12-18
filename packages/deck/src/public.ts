@@ -80,4 +80,5 @@ export { searchEntries, type Entry } from './read/search-entries.ts'
 export { pages } from './read/shown-pages.ts'
 export { withoutSource, type Numbered } from './read/unsourced.ts'
 export { valueAt, type ValueAt } from './read/values-at.ts'
+export { cameBack } from './returned/came-back.ts'
 export const common = ['setText', 'setTextStyle', 'addSlide', 'setPosition', 'addChart', 'linkTo'] as const

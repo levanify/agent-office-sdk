@@ -5,7 +5,7 @@ import { draftOf, newDraft, ruleSaid, startStops } from './format-draft.ts'
 import { inputDraftOf, inputRuleSaid, newInputDraft } from './input-draft.ts'
 import type { RuleGround } from './rule-limits.ts'
 
-const rich = calculated(), look = { fill: '#FFC7CE', colour: { theme: 'accent2', tint: -0.25 }, bold: true, border: { kind: 'thin', colour: '#FF0000' }, numberFormat: '0.0' } as const
+const rich = calculated(), look = { fill: '#FFC7CE', colour: { theme: 'accent2', darker: 0.25 }, bold: true, border: { kind: 'thin', colour: '#FF0000' }, numberFormat: '0.0' } as const
 const run = (file: OpenSheet, edit: Readonly<Record<string, unknown>> & { readonly edit: string }): void => { done(file.request([edit], contextOf('u_1', 'k'), atNine)) }
 function groundIn(file: OpenSheet): RuleGround { const { reader } = file, sheet = reader.sheetNamed('Deals'); if (sheet === undefined) throw new Error('No sheet'); return { book: reader, sheet, spot: { row: 2, column: 2 }, reading: { format: 'General', date1904: false, dayFirst: true, year: 2026 } } }
 function formatOf(file: OpenSheet): FormatRule { const [first] = groundIn(file).sheet.parts.formatRules.toSorted((a, b) => a.priority - b.priority); if (first === undefined) throw new Error('No rule'); return first }
@@ -14,7 +14,7 @@ const formats = [
   { when: 'formula', formula: '=$B2>AVERAGE($B$2:$B$8)', look, stop: true }, { when: 'value', is: 'between', value: 1, and: '=$C$2', look }, { when: 'value', is: 'equal', value: 'North "A"', look }, { when: 'value', is: 'greaterThan', value: 0.125, look },
   { when: 'text', is: 'contains', text: 'a "b"', look }, { when: 'text', is: 'notContains', text: 'x', look }, { when: 'text', is: 'beginsWith', text: 'x', look }, { when: 'text', is: 'endsWith', text: 'x', look }, { when: 'highest', count: 3, look }, { when: 'lowest', count: 20, percent: true, look },
   { when: 'average', is: 'above', look }, { when: 'average', is: 'below', orEqual: true, look }, { when: 'average', is: 'above', deviations: 2, look }, { when: 'duplicates', look }, { when: 'unique', look }, { when: 'blanks', look }, { when: 'notBlanks', look }, { when: 'errors', look }, { when: 'noErrors', look }, { when: 'date', is: 'lastMonth', look },
-  { when: 'colourScale', stops: [{ at: 'min', colour: '#F8696B' }, { at: { at: 'percentile', value: 40 }, colour: 'accent1' }, { at: { formula: '=$B$2' }, colour: '#63BE7B' }] }, { when: 'bar', colour: '#638EC6', from: { at: 'num', value: -5 }, to: 'max', valueShown: false }, { when: 'icons', icons: '4Arrows', from: [{ at: 'percent', value: 0 }, { at: 'num', value: 3 }, { at: 'percentile', value: 50 }, { formula: '=$B$3' }], reversed: true },
+  { when: 'colourScale', stops: [{ at: 'min', colour: '#F8696B' }, { at: { at: 'percentile', value: 40 }, colour: { theme: 'accent1' } }, { at: { formula: '=$B$2' }, colour: '#63BE7B' }] }, { when: 'bar', colour: '#638EC6', from: { at: 'num', value: -5 }, to: 'max', valueShown: false }, { when: 'icons', icons: '4Arrows', from: [{ at: 'percent', value: 0 }, { at: 'num', value: 3 }, { at: 'percentile', value: 50 }, { formula: '=$B$3' }], reversed: true },
 ] as const
 const inputs = [
   { rule: { allow: 'list', from: ['Yes', 'No', 'May be'] }, help: { title: 'Answer', text: 'One of three' } }, { rule: { allow: 'list', from: 'Deals!C2:C5', dropdown: false }, blankAllowed: false }, { rule: { allow: 'wholeNumber', is: 'between', value: 1, and: 10 }, whenWrong: { do: 'warn', title: 'Odd', text: 'From 1 to 10' } },

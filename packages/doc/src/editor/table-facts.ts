@@ -9,7 +9,7 @@ import { widthsIn, type InTable } from './table-places.ts'
 
 const flags = [['headingRow', 'Heading row', 'w:firstRow', 0x0020, false], ['totalRow', 'Total row', 'w:lastRow', 0x0040, false], ['firstColumn', 'First column stands out', 'w:firstColumn', 0x0080, false], ['lastColumn', 'Last column stands out', 'w:lastColumn', 0x0100, false], ['bandedRows', 'Rows in turns', 'w:noHBand', 0x0200, true], ['bandedColumns', 'Columns in turns', 'w:noVBand', 0x0400, true]] as const
 export interface TableFacts {
-  readonly fill: string | undefined; readonly vertical: 'top' | 'middle' | 'bottom'; readonly width: number | undefined; readonly height: number | undefined; readonly widths: readonly number[]; readonly style: string; readonly align: 'left' | 'centre' | 'right'; readonly headerRows: number; readonly rowsMayBreak: boolean
+  readonly fill: string | undefined; readonly vertical: 'top' | 'middle' | 'bottom'; readonly width: number | undefined; readonly height: number | undefined; readonly widths: readonly number[]; readonly style: string; readonly align: 'left' | 'centre' | 'right'; readonly headingRows: number; readonly rowsMayBreak: boolean
   readonly shows: readonly { readonly name: string; readonly says: string; readonly on: boolean }[]
 }
 export function tableFacts(doc: DocReader, { table, fromRow, fromColumn }: InTable): TableFacts | undefined {
@@ -20,6 +20,6 @@ export function tableFacts(doc: DocReader, { table, fromRow, fromColumn }: InTab
   const isOn = (name: string, bit: number): boolean => { const own = shown?.attributes[name]; return own === undefined ? (bits & bit) !== 0 : own === '1' || own === 'true' }
   return {
     fill: colourIn(sheet.theme, child(cell, 'w:shd'), 'fill'), vertical: upright === 'center' ? 'middle' : upright === 'bottom' ? 'bottom' : 'top', width: widths[fromColumn], height: points(child(row, 'w:trHeight'), 'w:val'), widths, style: sheet.style(valueOf(look, 'w:tblStyle'))?.name ?? '', align: side === 'center' ? 'centre' : side === 'right' || side === 'end' ? 'right' : 'left',
-    headerRows: first < 0 ? rows.length : first, rowsMayBreak: switchOf(row, 'w:cantSplit') !== true, shows: flags.map(([name, says, inFile, bit, not]) => ({ name, says, on: isOn(inFile, bit) !== not })),
+    headingRows: first < 0 ? rows.length : first, rowsMayBreak: switchOf(row, 'w:cantSplit') !== true, shows: flags.map(([name, says, inFile, bit, not]) => ({ name, says, on: isOn(inFile, bit) !== not })),
   }
 }

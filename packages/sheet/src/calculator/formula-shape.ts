@@ -5,7 +5,7 @@ import { readStored } from './formula-stored.ts'
 import { Unreadable } from './formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from './formula-tree.ts'
 import { functionNamed } from './function-list.ts'
-import type { TableWords } from './table-words.ts'
+import { wholeTable, type TableWords } from './table-words.ts'
 
 interface Around { readonly arrays: boolean; readonly words: ReadonlyMap<string, boolean>; readonly names: readonly string[] }
 const deepestNames = 20
@@ -38,13 +38,18 @@ class Shape {
     if (name === 'LET') return this.#let(inputs, around)
     const f = functionNamed(name)
     if (f === undefined) return name === 'LAMBDA' || around.words.has(name.toLowerCase()) || this.#isName(name)
-    if (inputs.length > f.most || f.takes.length === 0) return f.gives === 'block'
+    if (inputs.length > f.most || f.takes.length + f.again.length === 0) return f.gives === 'block'
     const shapes = inputs.map((input, i) => { const take = takeAt(f, i); return { take, many: this.many(input, take.startsWith('array') ? { ...around, arrays: true } : around) } }), first = shapes[0]?.many === true
     if (shapes.some(({ take, many }) => /^(number|strict|text|truth|value\b)/.test(take) && this.#lift(many, around)) || shapes.some(({ take, many }) => take.startsWith('later') && many)) return true
     if (f.gives === 'one') return false
     if (f.gives === 'block') return f.takes[0] === 'range??' ? first : true
     if (name === 'INDEX') return first && (inputs.length === 1 || inputs.slice(1).some((t) => !isWhole(t)))
-    return name === 'OFFSET' && (inputs[3] === undefined && inputs[4] === undefined ? first : inputs.slice(3).some((t) => !(t.kind === 'value' && t.value === 1)))
+    return name === 'OFFSET' && [inputs[3], inputs[4]].some((size, i) => size === undefined || size.kind === 'omitted' ? first && this.#isLong(inputs[0], i === 0 ? 'rows' : 'columns') : !(size.kind === 'value' && size.value === 1))
+  }
+  #isLong(tree: Tree | undefined, side: 'rows' | 'columns'): boolean {
+    if (tree?.kind === 'group') return this.#isLong(tree.of, side)
+    const reference = tree?.kind === 'reference' ? this.#references[tree.at] : undefined
+    return reference === undefined || reference.shape === (side === 'rows' ? 'columns' : 'rows') || (side === 'rows' ? reference.area.fromRow !== reference.area.toRow : reference.area.fromColumn !== reference.area.toColumn)
   }
   #let(trees: readonly Tree[], around: Around): boolean {
     const words = new Map(around.words)
@@ -55,15 +60,16 @@ class Shape {
   #isName(name: string): boolean { const wanted = name.toLowerCase(); return this.#book.names.some((n) => n.name.toLowerCase() === wanted) }
   #named(name: string, around: Around): boolean {
     const wanted = name.toLowerCase(), found = this.#book.names.find((n) => n.name.toLowerCase() === wanted && n.sheet === this.#sheet.id) ?? this.#book.names.find((n) => n.name.toLowerCase() === wanted && n.sheet === undefined)
-    if (found === undefined || around.names.includes(wanted) || around.names.length > deepestNames) return false
+    if (found === undefined) return this.#table(name, wholeTable, false)
+    if (around.names.includes(wanted) || around.names.length > deepestNames) return false
     const parts = readStored(found.means.text)
     try {
       return new Shape(this.#book, this.#sheet, parts.filter((p) => typeof p !== 'string')).many(treeFrom(tokensOf({ kind: 'dynamic', parts, area: undefined })), { arrays: true, words: new Map(), names: [...around.names, wanted] })
     } catch (problem) { if (problem instanceof Unreadable) return false; throw problem }
   }
-  #table(name: string, { rows, from, to }: TableWords): boolean {
+  #table(name: string, { rows, from, to }: TableWords, unknown = true): boolean {
     const wanted = name.toLowerCase(), table = this.#book.sheets.flatMap((s) => s.parts.tables).find((t) => t.name.toLowerCase() === wanted), wide = from === undefined ? (table?.columns.length ?? 2) > 1 : from !== to
-    return wide || rows.length !== 1 || rows[0] === 'all' || rows[0] === 'data'
+    return table === undefined && !unknown ? false : wide || rows.length !== 1 || rows[0] === 'all' || rows[0] === 'data'
   }
 }
 const isWhole = (tree: Tree): boolean => tree.kind === 'value' && typeof tree.value === 'number' && tree.value >= 1

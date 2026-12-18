@@ -29,7 +29,7 @@ export function labelsFor(labels: Labels | undefined, rule: KindRule): Labels | 
   if (labels === undefined) return undefined
   const shows = labels.shows.filter((s) => rule.shows.includes(s)), lost = labels.shows.length > 0 && shows.length === 0
   const place = labels.place === undefined || rule.places.includes(labels.place) ? labels.place : rule.usual
-  const points = labels.points.map((p) => (p.gone === true ? p : { key: p.key, parts: p.parts.filter((e) => e.name !== 'c:dLblPos') }))
+  const points = labels.points.map((p) => (p.gone === true || p.tint !== undefined ? p : { key: p.key, parts: p.parts.filter((e) => e.name !== 'c:dLblPos') }))
   return { ...labels, shows: lost ? ['value'] : shows, place, points }
 }
 const losable: ReadonlySet<string> = new Set(['c:trendline', 'c:errBars'])

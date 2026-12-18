@@ -5,7 +5,8 @@ import { isRefusal, refuse, type Refusal } from '../define/refusal.ts'
 import type { Recorded, StoredEdit } from './change.ts'
 
 export interface RawEdit { readonly edit: string; readonly [field: string]: unknown }
-export interface Attempt { readonly refusal: Refusal; readonly index: number }
+export interface Unsettled extends Pick<Recorded, 'edits' | 'undo' | 'touched'> { readonly startsFrom: readonly unknown[] }
+export interface Attempt { readonly refusal: Refusal; readonly index: number; readonly unsettled?: Unsettled }
 export interface Guard { readonly allow?: (touches: readonly Touch[], edit: string, index: number) => Refusal | undefined }
 
 export class OpenArtifact<Reader, Writer extends Reader> {
@@ -48,12 +49,22 @@ export class OpenArtifact<Reader, Writer extends Reader> {
   }
   settle(context: SettleContext): Settled { return this.#type.settle(this.#state, context) ?? { after: undefined, before: undefined, count: 0 } }
 
+  settledWith({ edits, undo, startsFrom }: Unsettled, context: SettleContext): Settled {
+    this.replay({ edits, results: undefined })
+    for (const results of startsFrom) this.#type.startFrom?.(this.#state, results)
+    const settled = this.settle(context)
+    this.takeBack({ undo, resultsBefore: settled.before })
+    return settled
+  }
+
   #step(name: string): AnyStep<Reader, Writer> {
     const step = this.#type.step(name)
     if (step === undefined) throw new Error(`A ${this.#type.name} has no edit called ${name}`)
     return step
   }
   #together<T extends { readonly edit: string }>(edits: readonly T[], settle: SettleContext | undefined, guard: Guard, prepare: (edit: T) => Prepared<Writer> | Refusal, { startsFrom = [], midway = false }: { readonly startsFrom?: readonly unknown[]; readonly midway?: boolean }): Recorded | Attempt {
+    const tooMuch = refuse('too_large', 'These formulas need more work than we can do here. Use smaller ranges, or fewer of them at a time')
+    const takenBack = (results: unknown): void => { for (const back of undo) replay(this.#step(back.edit), this.#state, back.recorded); if (results !== undefined) this.#type.putResults(this.#state, results) }
     const done: StoredEdit[] = [], undo: StoredEdit[] = [], touched: Touch[] = [], early: Settled[] = [], needs = midway ? this.#type.midway : undefined
     let behind = false
     for (const [index, edit] of edits.entries()) {
@@ -62,9 +73,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
       const refused = isRefusal(prepared) ? prepared : guard.allow?.(prepared.touches, prepared.edit, index)
       const result = isRefusal(prepared) || refused !== undefined ? refused : prepared.run(this.#state)
       if (isRefusal(prepared) || result === undefined || isRefusal(result)) {
-        const results = early.length === 0 ? undefined : needs?.joined(this.#state, early).before
-        for (const back of undo) replay(this.#step(back.edit), this.#state, back.recorded)
-        if (results !== undefined) this.#type.putResults(this.#state, results)
+        takenBack(early.length === 0 ? undefined : needs?.joined(this.#state, early).before)
         return { refusal: isRefusal(result) ? result : refuse('invalid', 'Nothing was done'), index }
       }
       done.push({ edit: prepared.edit, version: prepared.version, recorded: prepared.recorded })
@@ -74,6 +83,10 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     }
     if (settle !== undefined) for (const results of startsFrom) if (results !== undefined) this.#type.startFrom?.(this.#state, results)
     const last = settle === undefined ? { after: undefined, before: undefined, count: 0 } : this.settle(settle), settled = early.length === 0 || needs === undefined ? last : needs.joined(this.#state, [...early, last])
+    if (settle?.atMost !== undefined && (last.unfinished === true || early.some((e) => e.unfinished === true))) {
+      takenBack(settled.before)
+      return { refusal: tooMuch, index: 0, ...(early.length === 0 ? { unsettled: { edits: done, undo, touched, startsFrom: startsFrom.filter((results) => results !== undefined) } } : {}) }
+    }
     return { edits: done, undo, touched, results: settled.after, resultsBefore: settled.before, moved: settled.count }
   }
 }

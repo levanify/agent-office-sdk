@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import { refuse, type Refusal } from '@office/core'
-import { loadFonts, type Pages } from '@office/draw'
+import { loadFonts, type Cut, type Pages } from '@office/draw'
 import { mediaIn, type Drawn } from './drawn-pictures.ts'
 import { pagesToPdf } from './pages-to-pdf.ts'
 
 interface PicturePainter {
+  readonly cut?: (bytes: Uint8Array, cut: Cut) => Promise<Uint8Array | undefined>
   readonly picture: (pages: Pages, index: number) => Promise<Drawn | Refusal>
   readonly pdf: (pages: Pages, title: string) => Promise<Drawn | Refusal>
 }
@@ -20,8 +21,9 @@ function hasPictures(pages: Pages): boolean {
 }
 
 export async function picturePainter(fontFolder: URL): Promise<PicturePainter> {
-  const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder))), drawing = await import('./page-to-png.ts').catch(withoutCanvas)
+  const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder))), drawing = await import('./page-to-png.ts').catch(withoutCanvas), cutting = drawing === undefined ? undefined : await import('./cut-picture.ts')
   return {
+    ...(drawing === undefined || cutting === undefined ? {} : { cut: (bytes: Uint8Array, cut: Cut) => cutting.cutPicture(bytes, cut, fonts) }),
     picture: async (pages, index) => {
       if (drawing === undefined) return noPictures()
       const made = await drawing.pageToPng(pages, index, sharpness, fonts)

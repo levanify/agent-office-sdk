@@ -65,10 +65,10 @@ export function bracketsAt(words: readonly Word[], caret: number): readonly [Wor
 export interface Suggestion { readonly text: string; readonly says: string; readonly kind: 'function' | 'name' }
 export function suggestionsAt(words: readonly Word[], caret: number, names: readonly string[]): { readonly start: number; readonly end: number; readonly list: readonly Suggestion[] } | undefined {
   const word = words.find((w) => w.end === caret && (w.kind === 'name' || w.kind === 'function')), start = word?.text.toUpperCase()
-  if (word === undefined || start === undefined || /[!'[]/.test(start)) return undefined
+  if (word === undefined || start === undefined || /[!']/.test(start)) return undefined
   const rank = (name: string): number => { const at = commonFunctions.findIndex((n) => n === name); return name === start ? -1 : at < 0 ? commonFunctions.length : at }
   const functions = Object.entries(functionHelp).filter(([name]) => name.startsWith(start)).sort(([a], [b]) => rank(a) - rank(b)).map(([text, [, says]]): Suggestion => ({ text, says, kind: 'function' }))
-  const list = [...functions, ...names.filter((name) => name.toUpperCase().startsWith(start)).map((text): Suggestion => ({ text, says: 'A name in this file', kind: 'name' }))].slice(0, 8)
+  const list = [...functions, ...names.filter((name) => name.toUpperCase().startsWith(start) && (start.includes('[') || !name.includes('['))).map((text): Suggestion => ({ text, says: text.includes('[') ? 'A column of this table' : 'A name in this file', kind: 'name' }))].slice(0, 8)
   return list.length === 0 || list.length === 1 && list[0]?.kind === 'name' && list[0].text === word.text ? undefined : { start: word.start, end: word.end, list }
 }
 function turnCell(part: string): string {

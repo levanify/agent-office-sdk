@@ -7,6 +7,7 @@ import type { Data, Dots, Labels, Line } from './chart-spec.ts'
 import { formatOf, shown } from './chart-scales.ts'
 import type { ChartWords, Side, Written } from './chart-words.ts'
 import type { LookPainter } from './paint-looks.ts'
+import { withWords } from './looks.ts'
 import { manual } from './plot-space.ts'
 
 export interface Asked { readonly x: number; readonly y: number; readonly across: Side; readonly down: Side }
@@ -21,13 +22,13 @@ export class LabelPainter {
   constructor(words: ChartWords, looks: LookPainter, whole: Frame, from1904: boolean) { this.#words = words; this.#looks = looks; this.#whole = whole; this.#from1904 = from1904 }
   ready(p: Labelled, all: Labels | undefined): ReadyLabel | undefined {
     if (all === undefined) return undefined
-    const own = all.points.find((x) => x.key === p.key), parts = own === undefined || own.gone === true ? undefined : own.parts, part = (name: string): Element | undefined => parts?.find((e) => e.name === name)
+    const own = all.points.find((x) => x.key === p.key), tint = own?.gone === true ? undefined : own?.tint, parts = own === undefined || own.gone === true || own.tint !== undefined ? undefined : own.parts, part = (name: string): Element | undefined => parts?.find((e) => e.name === name)
     if (own?.gone === true || (parts === undefined && all.gone)) return undefined
     const shows = parts === undefined ? new Set<string>(all.shows) : new Set([...contentWords].filter(([, name]) => part(name)?.attributes['val'] === '1').map(([content]) => content)), format = part('c:numFmt'), look = part('c:spPr') ?? all.look, separator = part('c:separator')
     const code = format === undefined ? all.format : { code: format.attributes['formatCode'] ?? 'General', linked: format.attributes['sourceLinked'] === '1' }, linked = p.value.formats?.find(([row]) => row === p.row)?.[1] ?? p.value.format, value = shown(p.value.values[p.row] ?? null, formatOf(code, linked), this.#from1904), percentCode = code === undefined || code.linked || !code.code.includes('%') ? '0%' : code.code
     const said: Readonly<Record<string, string>> = { series: p.name, category: p.category, value, percent: p.share === undefined ? '' : shown(p.share, percentCode, this.#from1904), size: shown(p.size?.values[p.row] ?? null, formatOf(code, p.size?.format), this.#from1904) }, cell = all.cells?.texts[p.row] ?? ''
     const texts = [...(all.cells === undefined || parts !== undefined ? [] : [cell]), ...['series', 'category', 'value', 'percent', 'size'].filter((c) => shows.has(c)).map((c) => said[c] ?? '')].filter((t) => t !== '')
-    const rich = child(part('c:tx'), 'c:rich'), base = p.colour === undefined ? this.#words.base : { ...this.#words.base, colour: p.colour }, style = this.#words.style(part('c:txPr') ?? all.words, base)
+    const rich = child(part('c:tx'), 'c:rich'), base = p.colour === undefined ? this.#words.base : { ...this.#words.base, colour: p.colour }, style = this.#words.style(part('c:txPr') ?? (tint === undefined ? all.words : withWords(all.words, { colour: { theme: tint } })), base)
     if (rich === undefined && texts.length === 0) return undefined
     const field = (type: string, before: string): string => (type === 'CELLRANGE' ? cell : type === 'VALUE' || type === 'YVALUE' ? value : type === 'CATEGORYNAME' || type === 'XVALUE' ? p.category : type === 'SERIESNAME' ? p.name : type === 'PERCENTAGE' ? said['percent'] ?? '' : before)
     const written = rich === undefined ? this.#words.write(texts.join(separator === undefined ? all.separator ?? ', ' : separator.children.filter((c) => typeof c === 'string').join('')), style, this.#whole.width / 4) : this.#words.rich(rich, style, this.#whole.width / 3, field)

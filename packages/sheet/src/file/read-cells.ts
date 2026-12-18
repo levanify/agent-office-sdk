@@ -1,6 +1,7 @@
 import { attribute, at, childrenOf, numberAt, readXml, SheetRows, type Element } from '@office/ooxml'
 import type { Cell, Formula, Result, Scalar } from '../model/cell.ts'
 import { columnKey, rowKey } from '../model/ids.ts'
+import { inheritedStyle } from '../model/inherited-style.ts'
 import { LineSize } from '../model/sheet-parts.ts'
 import type { Sheet, Theme } from '../model/workbook.ts'
 import { errorIn, numberInDate } from './cell-values.ts'
@@ -82,18 +83,18 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
     const master = masters.get(group)
     if (master !== undefined) put(row, column, { typed: null, rich: undefined, formula: source.formulas.moved(master.formula, sheet, row - master.row, column - master.column), result, spilledFrom: undefined, style })
   }
-  for (const block of blocks) markSpilled(sheet, block)
+  let room = mostFollowers
+  for (const block of blocks) room = markSpilled(sheet, block, room)
 }
-function markSpilled(sheet: Sheet, { formula, row, column }: Master): void {
-  const box = formula.area === undefined ? undefined : boxIn(sheet, formula.area)
-  if (box === undefined || sizeOf(box) > 2_000_000) return
-  for (let r = box.fromRow; r <= box.toRow; r++) {
-    const cells = sheet.cellsIn(rowKey(r))
-    if (cells === undefined) continue
-    for (let c = box.fromColumn; c <= box.toColumn; c++) {
-      const cell = cells.get(columnKey(c))
-      if (cell === undefined || cell.formula !== undefined) continue
-      sheet.putCell(rowKey(r), columnKey(c), { ...cell, typed: null, result: { state: 'saved', value: cell.typed }, spilledFrom: { row: rowKey(row), column: columnKey(column) } })
-    }
+const mostFollowers = 2_000_000
+function markSpilled(sheet: Sheet, { formula, row, column }: Master, room: number): number {
+  const box = formula.area === undefined ? undefined : boxIn(sheet, formula.area), size = box === undefined ? 0 : sizeOf(box), spilledFrom = { row: rowKey(row), column: columnKey(column) }
+  if (box === undefined || size > room) return room
+  for (let r = box.fromRow; r <= box.toRow; r++) for (let c = box.fromColumn; c <= box.toColumn; c++) {
+    const cell = sheet.cell(rowKey(r), columnKey(c))
+    if (cell?.formula !== undefined) continue
+    if (cell !== undefined) sheet.putCell(rowKey(r), columnKey(c), { ...cell, typed: null, result: { state: 'saved', value: cell.typed }, spilledFrom })
+    else if (formula.kind !== 'dynamic') sheet.putCell(rowKey(r), columnKey(c), { typed: null, rich: undefined, formula: undefined, result: { state: 'missing' }, spilledFrom, style: inheritedStyle(sheet, rowKey(r), columnKey(c)) })
   }
+  return room - size
 }

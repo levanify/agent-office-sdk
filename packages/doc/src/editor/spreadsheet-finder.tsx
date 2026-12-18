@@ -1,0 +1,21 @@
+import { useState, type ReactNode } from 'react'
+import { z } from 'zod'
+import { Press } from '@office/draw/editor'
+import type { DocView } from './doc-view.ts'
+import { Chosen, Entry, type Open } from './panel-fields.tsx'
+
+const Found = z.object({ results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })) })
+interface FileFound { readonly id: string; readonly title: string }
+async function search(view: DocView, query: string): Promise<readonly FileFound[]> {
+  const { results } = await view.host.ask('search', { ...(query === '' ? {} : { query }), type: 'spreadsheet' }, Found), titles = new Map(results.filter((r) => r.type === 'spreadsheet').map((r) => [r.id, r.title]))
+  return [...titles].map(([id, title]) => ({ id, title }))
+}
+export function SpreadsheetFinder({ view, file, onFile }: Open & { readonly file: string; readonly onFile: (id: string) => void }): ReactNode {
+  const [query, setQuery] = useState(''), [found, setFound] = useState<readonly FileFound[]>(), [said, setSaid] = useState('')
+  const find = (): void => { setSaid('Looking'); const report = (): void => { setSaid('We could not look for files now. Try again') }; search(view, query.trim()).then((list) => { setFound(list); onFile(list[0]?.id ?? ''); setSaid(list.length === 0 ? 'No spreadsheet fits' : '') }, report) }
+  return <>
+    <div className="ao-row ao-find-file" onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); find() } }}><Entry says="Find a spreadsheet" value={query} hint="Part of its name" onChange={setQuery} /><Press says="Find" look="plain" onPress={find} /></div>
+    {found === undefined || found.length === 0 ? null : <Chosen says="Spreadsheet" value={file} options={found.map((f) => ({ value: f.id, says: f.title }))} onChoose={onFile} />}
+    {said === '' ? null : <p className="ao-quiet" role="status">{said}</p>}
+  </>
+}

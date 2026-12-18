@@ -16,7 +16,7 @@ export const setTableLayout = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'setTableLayout',
   says: 'Changes the widths, the heights, the place and the style of a table, and which rows repeat on each page',
   input: z.strictObject({
-    table: At, columnWidths: sizes.describe('In points. null leaves one as it is'), rowHeights: sizes.describe('In points. A row still grows with its text. null leaves one as it is'), headerRows: z.int().min(0).max(20).optional().describe('How many rows from the top repeat on each page'),
+    table: At, columnWidths: sizes.describe('In points. null leaves one as it is'), rowHeights: sizes.describe('In points. A row still grows with its text. null leaves one as it is'), headingRows: z.int().min(0).max(20).optional().describe('How many rows from the top repeat on each page'),
     style: z.string().min(1).max(200).optional().describe('A table style of this document, such as "Table Grid"'), align: z.enum(['left', 'centre', 'right']).optional(), rowsMayBreak: z.boolean().optional().describe('Whether a row may go on over two pages'),
     headingRow: z.boolean().optional(), totalRow: z.boolean().optional(), firstColumn: z.boolean().optional(), lastColumn: z.boolean().optional(), bandedRows: z.boolean().optional(), bandedColumns: z.boolean().optional(), mayBeWider: z.boolean().optional().describe('Yes if the table may be wider than the text'),
   }),
@@ -25,13 +25,13 @@ export const setTableLayout = defineEdit<DocReader, Doc>()({
     if (isRefusal(at)) return at
     const before = widthsOf(at.element), rows = rowsOf(at.element).length, style = input.style === undefined ? undefined : making.named(input.style, 'table')
     if (isRefusal(style)) return style
-    if ((input.columnWidths?.length ?? 0) > before.length || (input.rowHeights?.length ?? 0) > rows || (input.headerRows ?? 0) > rows) return refuse('invalid', `That table has ${rows} rows and ${before.length} columns`)
+    if ((input.columnWidths?.length ?? 0) > before.length || (input.rowHeights?.length ?? 0) > rows || (input.headingRows ?? 0) > rows) return refuse('invalid', `That table has ${rows} rows and ${before.length} columns`)
     const widths = before.map((w, i) => input.columnWidths?.[i] ?? w), sum = widths.reduce((a, b) => a + b, 0), room = roomAt(doc, at.id).width
     if (input.columnWidths !== undefined && input.mayBeWider !== true && sum > room + 1 && sum > before.reduce((a, b) => a + b, 0) + 0.1) return refuse('invalid', `The table would be ${Math.round(sum)} points wide, and there is room for ${Math.round(room)}. Send "mayBeWider": true if it may`)
     let next = input.columnWidths === undefined ? at.element : withWidths(at.element, widths, making.block)
-    if (input.rowHeights !== undefined || input.headerRows !== undefined || input.rowsMayBreak !== undefined) next = mapRows(next, (row, r) => [withProperties(row, 'w:trPr', (p) => {
+    if (input.rowHeights !== undefined || input.headingRows !== undefined || input.rowsMayBreak !== undefined) next = mapRows(next, (row, r) => [withProperties(row, 'w:trPr', (p) => {
       const height = input.rowHeights?.[r], tall = typeof height === 'number' ? put(p, element('w:trHeight', { 'w:val': twips(height), 'w:hRule': 'atLeast' })) : p, whole = input.rowsMayBreak === undefined ? tall : setOrDrop(tall, 'w:cantSplit', input.rowsMayBreak ? null : true)
-      return input.headerRows === undefined ? whole : r < input.headerRows ? put(whole, setting('w:tblHeader', true)) : drop(whole, 'w:tblHeader')
+      return input.headingRows === undefined ? whole : r < input.headingRows ? put(whole, setting('w:tblHeader', true)) : drop(whole, 'w:tblHeader')
     })])
     next = withProperties(next, 'w:tblPr', (p) => {
       const styled = style === undefined ? p : drop(put(p, setting('w:tblStyle', style)), 'w:tblBorders', 'w:shd'), placed = input.align === undefined ? styled : put(drop(styled, 'w:tblInd'), setting('w:jc', input.align === 'centre' ? 'center' : input.align)), fixed = input.columnWidths === undefined ? placed : put(placed, element('w:tblLayout', { 'w:type': 'fixed' }))
@@ -42,5 +42,5 @@ export const setTableLayout = defineEdit<DocReader, Doc>()({
     })
     return making.steps(insteadOf(doc, [next]))
   },
-  example: { table: 'table 1', columnWidths: [160, 120], bandedRows: true, headerRows: 1 },
+  example: { table: 'table 1', columnWidths: [160, 120], bandedRows: true, headingRows: 1 },
 })

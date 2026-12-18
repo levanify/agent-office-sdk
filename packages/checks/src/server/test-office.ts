@@ -8,8 +8,12 @@ import { createServer, scratchDatabase, startLocalDatabase, type Office, type Re
 import { notes } from './notes-served.ts'
 
 export interface Place { readonly database: ScratchDatabase; readonly folder: string; readonly drop: () => Promise<void> }
+export async function testDatabase(): Promise<{ readonly owner: string; readonly password: string }> {
+  const owner = process.env['OFFICE_TEST_DATABASE']
+  return owner === undefined ? startLocalDatabase() : { owner, password: decodeURIComponent(new URL(owner).password) }
+}
 export async function makePlace(): Promise<Place> {
-  const { owner, password } = await startLocalDatabase(), database = await scratchDatabase(owner, password, () => undefined), folder = await mkdtemp(join(tmpdir(), 'office-'))
+  const { owner, password } = await testDatabase(), database = await scratchDatabase(owner, password, () => undefined), folder = await mkdtemp(join(tmpdir(), 'office-'))
   return { database, folder, drop: async () => { await database.drop(); await rm(folder, { recursive: true, force: true }) } }
 }
 const toldOf = (error: unknown): string => (error instanceof Error ? `${error.stack ?? error.message}\n${error.cause === undefined ? '' : toldOf(error.cause)}` : JSON.stringify(error))

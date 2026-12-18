@@ -1,6 +1,6 @@
 import { placeFrom, type FileHost, type PersonHere, type RawEdit } from '@office/core'
 import type { FontBook } from '@office/draw'
-import { Followers, Lifetime, nothingHasKeys, oncePerFrame, onPage, pointIn, scrollTo, scrolledTo, watchSize, type Spot, type Stretch } from '@office/draw/editor'
+import { Followers, Lifetime, LinkStates, nothingHasKeys, oncePerFrame, onPage, pointIn, scrollTo, scrolledTo, watchSize, type Spot, type Stretch } from '@office/draw/editor'
 import { everyElement, type Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { readBlockId } from '../model/ids.ts'
@@ -27,7 +27,7 @@ import { StyleNames, type StyleFacts } from './style-names.ts'
 import { styleEdits } from './style-edits.ts'
 
 export type PanelName = 'styles' | 'paragraph' | 'outline' | 'find' | 'comments' | 'changes' | 'links' | 'sources' | 'checks' | 'page' | 'edges' | 'table' | 'picture' | 'notes'
-export type DialogName = 'picture' | 'link' | 'numberLink' | 'table' | 'reference' | 'caption' | 'contents' | 'footnote' | 'source' | 'special' | 'section'
+export type DialogName = 'picture' | 'chart' | 'chartCells' | 'link' | 'numberLink' | 'table' | 'reference' | 'caption' | 'contents' | 'footnote' | 'source' | 'special' | 'section'
 export interface MenuShown { readonly of: 'text' | 'picture'; readonly x: number; readonly y: number }
 export interface Found { readonly block: string; readonly from: number; readonly to: number }
 export interface PaintOn { readonly pages: (view: DocView, canvas: HTMLCanvasElement, desk: Desk, laid: LaidPages) => void; readonly marks: (view: DocView, canvas: HTMLCanvasElement, desk: Desk, laid: LaidPages) => void }
@@ -41,6 +41,7 @@ export class DocView {
   readonly pictures = new DocPictures()
   readonly writing: DocWriting
   readonly margin = new MarginMarks()
+  readonly links: LinkStates
   readonly #paint: PaintOn
   readonly #source: PageSource
   readonly #order = new ParagraphOrder()
@@ -80,6 +81,7 @@ export class DocView {
     this.#source = new PageSource(fonts)
     this.#version = host.view().version
     const at = place === undefined ? undefined : this.#stretchOf(place), first = this.#order.body(this.doc).ids[0] ?? ''
+    this.links = new LinkStates(host, () => { this.followers.tell('state'); this.ask() })
     this.writing = new DocWriting(this, at?.from ?? { block: first, at: 0 })
     if (at !== undefined) this.#wish = { kind: 'spot', spot: at.from }
   }
@@ -124,6 +126,7 @@ export class DocView {
     lifetime.follow(this.host.subscribe, this.#hostChanged)
     this.pictures.begin(lifetime, () => this.doc, this.fonts, this.ask)
     this.writing.writer.begin(lifetime)
+    this.links.begin(lifetime, root.ownerDocument)
     if (this.#scroller !== undefined) {
       lifetime.until(watchSize(this.#scroller, this.#ask))
       lifetime.listen<HTMLElementEventMap, 'wheel'>(this.#scroller, 'wheel', (event) => { if (event.ctrlKey || event.metaKey) { event.preventDefault(); this.setZoom(this.zoom * Math.exp(-event.deltaY / 300), this.inScroller(event)) } }, { passive: false })

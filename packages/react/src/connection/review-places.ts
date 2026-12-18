@@ -5,6 +5,7 @@ type Difference = NonNullable<Fetched['differences']>[number]
 export type Clash = NonNullable<Fetched['clashes']>[number]
 export type Side = 'main' | 'draft'
 export interface Shown { readonly cell: Clash['main']; readonly text: string | undefined }
+export interface SidesNow { readonly main: Shown | undefined; readonly draft: Shown | undefined }
 export interface ReviewPlace {
   readonly place: string
   readonly why: readonly string[]
@@ -16,6 +17,8 @@ export interface ReviewPlace {
   readonly changedBy: string | undefined
   readonly changedAt: string | undefined
   readonly suggests: Side | undefined
+  readonly suggestedBy: string | undefined
+  readonly suggestsWhy: string | undefined
   readonly choice: Side | undefined
   readonly decided: boolean
   readonly items: readonly { readonly item: string; readonly choices: readonly Side[] }[]
@@ -27,7 +30,7 @@ const choicesOf = ({ choices = ['main', 'draft'] }: Clash): readonly Side[] => c
 const offersBoth = (clash: Clash): boolean => choicesOf(clash).length > 1
 export const clashPlaces = (clashes: readonly Clash[]): readonly string[] => [...new Set(clashes.filter((clash) => clash.main === undefined && clash.draft === undefined).map((clash) => clash.place))]
 
-export function reviewed(clashes: readonly Clash[], differences: readonly Difference[], now: ReadonlyMap<string, Shown>): readonly ReviewPlace[] {
+export function reviewed(clashes: readonly Clash[], differences: readonly Difference[], now: ReadonlyMap<string, SidesNow>): readonly ReviewPlace[] {
   const changes = new Map(differences.map((d) => [d.place, d]))
   return [...new Set(clashes.map((clash) => clash.place))].flatMap((place) => {
     const here = clashes.filter((clash) => clash.place === place), [first] = here, change = changes.get(place)
@@ -37,10 +40,10 @@ export function reviewed(clashes: readonly Clash[], differences: readonly Differ
     return [{
       place, both, items, why: [...new Set((both ? [from] : here).map(({ why }) => why))],
       before: shown(from.before) ?? (change === undefined ? undefined : shown(change.before, change.textBefore)),
-      main: shown(from.main) ?? (change === undefined ? undefined : now.get(place)),
-      draft: shown(from.draft) ?? (change === undefined ? undefined : shown(change.after, change.textAfter)),
+      main: shown(from.main) ?? now.get(place)?.main,
+      draft: shown(from.draft) ?? (change === undefined ? now.get(place)?.draft : shown(change.after, change.textAfter)),
       merged: shown(here.find((clash) => clash.merged !== undefined)?.merged),
-      changedBy: from.changedBy, changedAt: from.changedAt, suggests: isSide(from.suggests), choice: isSide(from.choice), decided: here.every((clash) => clash.choice !== undefined),
+      changedBy: from.changedBy, changedAt: from.changedAt, suggests: isSide(from.suggests), suggestedBy: from.suggestedBy, suggestsWhy: from.suggestsWhy, choice: isSide(from.choice), decided: here.every((clash) => clash.choice !== undefined),
     }]
   })
 }

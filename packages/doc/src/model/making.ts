@@ -1,9 +1,8 @@
 import { Amount, isRefusal, refuse, UserText, type Context, type Refusal } from '@office/core'
-import { LinkId, linkFrom } from '@office/draw'
+import { LinkId, linkFrom, type LinkedNumber } from '@office/draw'
 import { element, elementsOf, type Element } from '@office/ooxml'
 import { writeSpot } from './address.ts'
 import { base64 } from './base64.ts'
-import type { LinkedInput } from './content-input.ts'
 import type { DocReader } from './doc.ts'
 import { hashOf, PartPath, SlotKey, type BlockId } from './ids.ts'
 import { linkedLevel, listDefinition, listUse, type ListKind } from './list-definitions.ts'
@@ -118,7 +117,7 @@ export class Making {
     if (safe.test(to)) return element('w:hyperlink', { 'r:id': this.relate(relationTypes.hyperlink, to, true), 'w:history': '1' }, runs)
     return refuse('invalid', 'A link leads to a web page (https://), an email address (mailto:), a telephone number (tel:) or a place in this document. Others could run something')
   }
-  readonly linked = ({ artifact, address, format, oldIsFine }: LinkedInput, look: Element | undefined, block: BlockId): Element | Refusal<'invalid'> => {
+  readonly linked = ({ artifact, address, format, oldIsFine }: LinkedNumber, look: Element | undefined, block: BlockId): Element | Refusal<'invalid'> => {
     const id = LinkId.parse(`l_${fresh(this.context)}`), link = linkFrom(this.context, { id, at: writeSpot({ block, inside: id }), artifact, address, format, oldIsFine })
     if (isRefusal(link)) return refuse('invalid', link.message)
     this.#after.push({ kind: 'link', id, link })

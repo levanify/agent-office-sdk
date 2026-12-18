@@ -33,3 +33,4 @@ export const choices = [
   ['a:noFill', 'a:solidFill', 'a:gradFill', 'a:blipFill', 'a:pattFill', 'a:grpFill'], ['a:custGeom', 'a:prstGeom'], ['a:effectLst', 'a:effectDag'], ['a:noAutofit', 'a:normAutofit', 'a:spAutoFit'],
   ['a:buNone', 'a:buAutoNum', 'a:buChar', 'a:buBlip'], ['a:buClrTx', 'a:buClr'], ['a:buSzTx', 'a:buSzPct', 'a:buSzPts'], ['a:buFontTx', 'a:buFont'], ['a:tile', 'a:stretch'],
 ] as const
+export const replacedFonts: Readonly<Record<string, string>> = { Courier: 'Courier New' }

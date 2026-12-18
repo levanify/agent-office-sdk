@@ -2,7 +2,7 @@ import { isRefusal, placeFrom, standing, type CellReply, type Change, type Place
 import { z } from 'zod'
 import { change as changeRows } from '../store/change.ts'
 import type { ReviewItem } from '../store/review-item.ts'
-import { printOfContent } from '../store/together/transaction.ts'
+import { freshId, printOfContent } from '../store/together/transaction.ts'
 import type { HeldFile } from './held.ts'
 import type { Opened, Work } from './keeper.ts'
 import type { Moved, ReliedOn } from './marks.ts'
@@ -11,8 +11,8 @@ import { partsOfFile } from './marks.ts'
 
 export type Choice = 'main' | 'draft'
 export interface Sides { readonly choices: readonly Choice[]; readonly before?: CellReply | undefined; readonly main?: CellReply | undefined; readonly draft?: CellReply | undefined; readonly merged?: CellReply | undefined; readonly changedBy?: string; readonly changedAt?: string }
-export interface Item { readonly place: string; readonly shownAt: string; readonly why: string; readonly sides: Sides; readonly based: string; readonly choice: string | undefined }
-interface Found extends Omit<Item, 'based' | 'choice'> { readonly at?: Place; readonly marks?: unknown }
+export interface Item { readonly id: string; readonly place: string; readonly shownAt: string; readonly why: string; readonly sides: Sides; readonly based: string; readonly choice: string | undefined }
+interface Found extends Omit<Item, 'id' | 'based' | 'choice'> { readonly at?: Place; readonly marks?: unknown }
 interface Drafted { readonly edit: StoredEdit; readonly theirs: readonly Change[] }
 interface Meeting { readonly index: number; readonly place: Place | undefined; readonly other: Change }
 const Relied = z.array(z.tuple([z.string(), z.array(z.tuple([z.string(), z.object({ mark: z.string(), revision: z.number() })]))]))
@@ -47,10 +47,10 @@ function meetings(main: HeldFile, edits: readonly Drafted[], now: string): { rea
 }
 
 export async function tryMerge(work: Work, main: Opened, branch: Opened, kept: ReadonlyMap<string, ReviewItem>, stale: (relied: ReliedOn) => Promise<readonly Moved[]>): Promise<{ readonly items: readonly Item[]; readonly edits: readonly StoredEdit[] }> {
-  const now = await zonedNow(work, main.row.workspace_id), { held } = main, { edits, theirs } = await drafted(work, main, branch), items = new Map<string, { readonly found: Found; readonly based: string; readonly choice: string | undefined }>(), out = new Set<number>(), movers = moversOf(held, theirs)
+  const now = await zonedNow(work, main.row.workspace_id), { held } = main, { edits, theirs } = await drafted(work, main, branch), items = new Map<string, { readonly found: Found; readonly id: string; readonly based: string; readonly choice: string | undefined }>(), out = new Set<number>(), movers = moversOf(held, theirs)
   const put = (found: Found): string | undefined => {
-    const based = printOfContent({ why: found.why, marks: found.marks ?? null, merged: found.sides.merged ?? null }), had = kept.get(found.place), choice = had?.based_on === based ? had.choice ?? undefined : undefined
-    if (!items.has(found.place)) items.set(found.place, { found, based, choice })
+    const { why, marks = null, sides: { main: ours, draft: theirsNow, merged } } = found, based = printOfContent({ why, marks, main: ours, draft: theirsNow, merged }), had = kept.get(found.place), same = had?.based_on === based ? had : undefined, choice = same?.choice ?? undefined
+    if (!items.has(found.place)) items.set(found.place, { found, id: same?.id ?? freshId('i'), based, choice })
     return choice
   }
   const left = (): readonly number[] => edits.map((_, i) => i).filter((i) => !out.has(i)), standingEdits = (): readonly Drafted[] => edits.filter((_, i) => !out.has(i))
@@ -69,13 +69,21 @@ export async function tryMerge(work: Work, main: Opened, branch: Opened, kept: R
     put({ place: `edit ${at}`, shownAt: 'A change that does not fit any more', why: stopped.why, sides: { choices: ['main'], ...changedBy(edits[at]?.theirs.at(-1)) }, marks: edits[at]?.edit.edit })
     out.add(at)
   }
-  for (const moved of await stale(await reliedIn(work, branch))) if (partsOfFile(moved.file).branch === 'main') {
+  const reliedOn = (await stale(await reliedIn(work, branch))).filter((m) => partsOfFile(m.file).branch === 'main').map((moved): Found => {
     const place = placeFrom(moved.place), isHere = moved.file === main.row.id, source = isHere ? held : work.opened(moved.file)?.held, by = isHere ? movers.get(place) : undefined
-    put({ place: `relied ${moved.file} ${moved.place}`, ...(isHere ? { at: place } : {}), shownAt: moved.shownAt, why: 'The draft was made from this, and it has changed since', sides: { choices: ['draft'], ...(source === undefined ? {} : { main: cellAt(source, place) }), ...(isHere ? { draft: cellAt(branch.held, place) } : {}), ...changedBy(by) }, marks: source?.file.markOf(place) })
-  }
+    return { place: `relied ${moved.file} ${moved.place}`, ...(isHere ? { at: place } : {}), shownAt: moved.shownAt, why: 'The draft was made from this, and it has changed since', sides: { choices: ['draft'], ...(source === undefined ? {} : { main: cellAt(source, place) }), ...(isHere ? { draft: cellAt(branch.held, place) } : {}), ...changedBy(by) }, marks: source?.file.markOf(place) }
+  })
+  for (const found of withRest('relied', reliedOn)) put(found)
   for (const found of results(held, branch.held, standingEdits(), now, movers)) put(found)
   const all = [...items.values()], before = held.asOf(branch.draft?.began_at ?? 0, () => all.map(({ found }) => cellAt(held, found.at)))
-  return { items: all.map(({ found: { place, shownAt, why, sides }, based, choice }, i) => ({ place, shownAt, why, based, choice, sides: { ...sides, before: before[i] } })), edits: standingEdits().map((e) => e.edit) }
+  return { items: all.map(({ found: { place, shownAt, why, sides }, id, based, choice }, i) => ({ id, place, shownAt, why, based, choice, sides: { ...sides, before: before[i] } })), edits: standingEdits().map((e) => e.edit) }
+}
+const singly = 20
+function withRest(kind: string, all: readonly Found[]): readonly Found[] {
+  const rest = all.slice(singly), [first] = rest
+  if (first === undefined || rest.length === 1) return all
+  const names = rest.slice(0, 8).map((f) => f.shownAt).join(', ')
+  return [...all.slice(0, singly), { place: `rest ${kind}`, shownAt: `${rest.length} more places: ${names}${rest.length > 8 ? ' and others' : ''}`, why: first.why, sides: { choices: ['draft'] }, marks: rest.map(({ place, marks, sides }) => ({ place, marks, sides })) }]
 }
 function moversOf(main: HeldFile, changes: readonly Change[]): ReadonlyMap<string, Change> {
   const out = new Map<string, Change>()
@@ -91,8 +99,8 @@ function results(main: HeldFile, branch: HeldFile, edits: readonly Drafted[], no
   const had = new Set(branch.after(0).flatMap((c) => branch.file.changed(c.recorded, new Set()).filter((p) => p.error !== undefined).map((p) => p.place)))
   const both = all.filter((c) => c.now !== undefined && !written.has(c.place) && movers.has(c.place)), wrong = all.filter((c) => c.error !== undefined && !had.has(c.place))
   const sidesOf = (place: Place, merged: CellReply | undefined): Sides => ({ choices: ['draft'], main: cellAt(main, place), draft: cellAt(branch, place), merged, ...changedBy(movers.get(place)) })
-  return [...both.slice(0, 20).map((c) => ({ place: c.place, at: c.place, shownAt: c.shownAt, why: 'Both sides changed what this comes to', sides: sidesOf(c.place, c.now) })),
-    ...wrong.slice(0, 20).map((c) => ({ place: `error ${c.place}`, at: c.place, shownAt: c.shownAt, why: 'After the merge, this has an error', sides: sidesOf(c.place, c.now), marks: c.error }))]
+  return [...withRest('both', both.map((c) => ({ place: c.place, at: c.place, shownAt: c.shownAt, why: 'Both sides changed what this comes to', sides: sidesOf(c.place, c.now) }))),
+    ...withRest('errors', wrong.map((c) => ({ place: `error ${c.place}`, at: c.place, shownAt: c.shownAt, why: 'After the merge, this has an error', sides: sidesOf(c.place, c.now), marks: c.error })))]
 }
 async function reliedIn(work: Work, branch: Opened): Promise<ReliedOn> {
   const all = new Map<string, Map<string, { readonly mark: string; readonly revision: number }>>()

@@ -21,7 +21,7 @@ export function did(file: OpenDocument, edits: readonly RawEdit[], context: Cont
 export const sampleSteps: readonly RawEdit[] = [
   { edit: 'insertBlocks', where: 'start', blocks: [
     { paragraph: 'Revenue grew in the second quarter' }, { paragraph: 'Summary', named: 'Heading 1' }, { paragraph: [{ text: 'Margins ' }, { text: 'widened', style: { bold: true } }, { text: ' to 18.4% in the second half, see the ' }, { text: 'annual report', link: 'https://example.com/report' }, { text: '.' }] },
-    { paragraph: 'Results', named: 'Heading 1' }, { paragraph: 'By segment', named: 'Heading 2' }, { table: { rows: [['USD million', '2025', '2026'], ['Retail', '48.2', '56.9'], ['Wholesale', '39.5', '41.1'], ['Total', '87.7', '98.0']], headerRows: 1, totalRow: true } },
+    { paragraph: 'Results', named: 'Heading 1' }, { paragraph: 'By segment', named: 'Heading 2' }, { table: { content: [['USD million', '2025', '2026'], ['Retail', '48.2', '56.9'], ['Wholesale', '39.5', '41.1'], ['Total', '87.7', '98.0']], headingRows: 1, totalRow: true } },
     { paragraph: 'First step', style: { bullet: { numbers: '1.' } } }, { paragraph: 'Second step', style: { bullet: { numbers: '1.' } } }, { picture: { upload: 'u_logo', description: 'Logo', align: 'centre' } }, { paragraph: 'Outlook', named: 'Heading 1' }, { paragraph: 'Nothing changes.' },
   ] },
   { edit: 'addFootnote', at: 'paragraph 3', behind: '18.4%', text: 'Before one-off items' },

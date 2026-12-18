@@ -25,6 +25,13 @@ export const fitsCount = (f: SheetFunction, count: number): boolean => count >= 
 
 const converted = (kind: Slot['kind'], value: Scalar, date1904: boolean): Scalar => kind === 'strict' && typeof value === 'boolean' ? failures.value : kind === 'number' || kind === 'strict' ? toNumber(value, date1904) : kind === 'truth' ? toTruth(value) : kind === 'text' && !isFailure(value) ? toText(value) : value
 const blockFor = (desk: Desk, value: Value): Block => isMany(value) ? desk.block(value) : new Block(1, 1, [desk.one(value)])
+const inRange = (value: Scalar): Scalar => typeof value === 'number' && !Number.isFinite(value) ? failures.number : value
+function finite(value: Value): Value {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : failures.number
+  if (!(value instanceof Block)) return value
+  const { rows, columns, values, rest } = value.filled
+  return values.every((v) => v === inRange(v)) && rest === inRange(rest) ? value : new Block(value.rows, value.columns, values.map(inRange), { rows, columns, rest: inRange(rest) })
+}
 const firstOf = (desk: Desk, value: Value): Scalar => value instanceof Range ? desk.read(value, 0, 0) : value instanceof Block ? value.at(0, 0) : desk.one(value)
 export const takesOne = (f: SheetFunction, at: number): boolean => isOne(slot(takeAt(f, at)).kind)
 export type Spreads = 'every' | 'lists' | 'none'
@@ -38,12 +45,14 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spread
     return [...taken.slice(0, fixed), groups]
   }
   return (frame) => {
+    desk.spend(1)
     const taken: unknown[] = [], many: { readonly at: number; readonly value: Value }[] = []
     for (const [i, { kind, skipped }] of slots.entries()) {
       const run = inputs[i]
       if (run === undefined) break
       if (kind === 'later') { let found: { readonly value: Value } | undefined; taken.push((): Value => (found ??= { value: run(frame) }).value); continue }
       const value = run(frame)
+      if (value instanceof Block) desk.spend(value.filled.rows * value.filled.columns / 8)
       if (skipped && value instanceof LeftOut) taken.push(undefined)
       else if (kind === 'strict' && (value instanceof Range && !value.single || value instanceof Several)) return failures.value
       else if (isOne(kind)) {
@@ -58,15 +67,17 @@ export function callOf(f: SheetFunction, inputs: readonly Run[], spreads: Spread
       else if (kind === 'range' && value instanceof Range || kind === 'lambda' && value instanceof Lambda) taken.push(value)
       else return failed(value) ? value : failures.value
     }
-    if (many.length === 0) return f.calculate(desk, arranged(taken))
+    if (many.length === 0) return finite(f.calculate(desk, arranged(taken)))
+    const eachTime = 1 + taken.reduce((sum: number, t) => sum + (t instanceof Block ? t.filled.rows * t.filled.columns / 8 : 0), 0)
     return spreadResults(desk, many.map((m) => blockFor(desk, m.value)), (values) => {
+      desk.spend(eachTime)
       const all = [...taken]
       for (const [j, { at }] of many.entries()) {
         const kind = slots[at]?.kind ?? 'value', read = converted(kind, values[j] ?? null, desk.date1904)
         if (kind !== 'value' && isFailure(read)) return read
         all[at] = read
       }
-      const result = f.calculate(desk, arranged(all))
+      const result = finite(f.calculate(desk, arranged(all)))
       return f.gives === 'block' ? firstOf(desk, result) : result
     })
   }

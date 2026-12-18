@@ -47,7 +47,7 @@ export function onCells({ spec }: Chart, planned: Planned, refOf: ColumnAt): Cha
 }
 
 export type ColumnNamed = (from: string) => number | undefined
-const fromCell = (p: PointLabel): boolean => p.gone !== true && p.parts.some((e) => writeXml(e, false).includes('type="CELLRANGE"'))
+const fromCell = (p: PointLabel): boolean => p.gone !== true && p.tint === undefined && p.parts.some((e) => writeXml(e, false).includes('type="CELLRANGE"'))
 const withAllFromCells = (s: Line): Line => (s.labels === undefined || s.labels.cells !== undefined || !s.labels.points.some(fromCell) ? s : { ...s, kept: putExtension(s.kept, uris.labelRange, undefined), labels: { ...s.labels, cells: { texts: [] }, points: s.labels.points.filter((p) => !fromCell(p)) } })
 const dataOf = (g: Given | undefined): Data => ({ values: g?.values ?? [], from: g?.run?.all, format: g?.formats.find((f) => f !== undefined) })
 const withRuns = (plan: DataPlan, stored: (from: string) => string): DataPlan => { const move = (g: Given): Given => (g.run === undefined ? g : { ...g, run: { ...g.run, all: stored(g.run.all) } }); return { ...plan, labels: plan.labels.map(move), given: plan.given.map(move) } }

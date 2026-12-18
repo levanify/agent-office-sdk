@@ -33,5 +33,5 @@ export const setPageSetup = defineEdit<WorkbookReader, Workbook>()({
     const wanted = new Set<string>(changes), now = to.sheet(sheet).parts.page
     to.part(sheet, 'page', Page.parse(Object.fromEntries(fields.map((f) => [f, wanted.has(f) ? page[f] : now[f]]))))
   }),
-  example: { sheet: 'Revenue', landscape: true, fitWide: 1, fitTall: 0, footer: { left: 'Confidential', right: 'Page {page} of {pages}' } },
+  example: { sheet: 'Revenue', direction: 'landscape', fitWide: 1, fitTall: 0, footer: { left: 'Confidential', right: 'Page {page} of {pages}' } },
 })

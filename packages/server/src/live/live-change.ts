@@ -36,13 +36,13 @@ export async function saveLive(work: Work, at: Place, asked: Asked, ended: Refus
   await work.reach(held, asked.base)
   const before = held.file.links(), inRequest = freshId('q')
   await work.tx.tell(request.add, { id: inRequest })
-  const own = (c: Change): boolean => c.by === who.person_id && c.session.split(':')[0] === who.session_id
+  const own = (c: Change): boolean => c.session === at.connection
   const guard = guardFor(opened, role, (touches) => someoneHolds(held, touches, at.connection) ?? someoneElse(held, touches, asked.base, own))
   const change = await save(work, opened, { author: { via: 'web', connection: at.connection, request: inRequest, changeId: asked.changeId }, says: (asked.says ?? '').slice(0, 300), make: (its, _context, settle) => its.file.accept(asked.edits, settle, guard) })
   if (isRefusal(change)) return change
   const wrong = await checkNewLinks(work, opened, before)
   if (wrong !== undefined) return wrong
   if (its !== undefined) await work.tx.tell(draft.put, { id: its.id, state: 'private' })
-  await work.tx.tell(sent.add, { app: who.app, changeId: asked.changeId, print, did: JSON.stringify({ change: change.id, file: row.id, branch: at.branch, revision: change.revision }) })
+  await work.tx.tell(sent.add, { app: who.app, changeId: asked.changeId, request: inRequest, print, did: JSON.stringify({ change: change.id, file: row.id, branch: at.branch, revision: change.revision }) })
   return { change, before: false, file: held.file }
 }

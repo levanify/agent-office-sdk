@@ -1,0 +1,10 @@
+export function largest(numbers: Iterable<number>, least: number): number {
+  let found = least
+  for (const n of numbers) if (n > found) found = n
+  return found
+}
+export function smallest(numbers: Iterable<number>, most: number): number {
+  let found = most
+  for (const n of numbers) if (n < found) found = n
+  return found
+}

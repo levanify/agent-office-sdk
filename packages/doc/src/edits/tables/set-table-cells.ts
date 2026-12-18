@@ -12,7 +12,7 @@ import { asSteps } from '../undo/put-back.ts'
 export const setTableCells = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'setTableCells',
   says: 'Writes into cells of a table, or changes how they look: text, fill, borders and alignment',
-  input: z.strictObject({ table: At, cells: z.string().min(1).max(50).describe('B2, A1:C3 or all'), content: z.array(z.array(CellInput).max(63)).min(1).max(5_000).optional(), style: CellLook.optional(), linkMayGo: z.boolean().optional() }),
+  input: z.strictObject({ table: At, cells: z.string().min(1).max(50).describe('B2, A1:C3 or all'), content: z.array(z.array(CellInput).max(63)).min(1).max(5_000).optional(), style: CellLook.optional(), linksMayGo: z.boolean().optional() }),
   resolve: (doc, input, context) => {
     const at = tableAt(doc, input.table)
     if (isRefusal(at)) return at
@@ -22,7 +22,7 @@ export const setTableCells = defineEdit<DocReader, Doc>()({
     const next = writtenInto(making, at.element, area, input.content, input.style)
     if (isRefusal(next)) return next
     const before = allSeats(at.element).flat().map((s) => s.cell), after = allSeats(next).flat().map((s) => s.cell), lost = lostLinks(doc, [at.element], [next])
-    return keepsLinks(lost, input.linkMayGo) ?? making.steps([...insteadOf(doc, after.filter((cell, i) => cell !== before[i])), ...lost])
+    return keepsLinks(lost, input.linksMayGo) ?? making.steps([...insteadOf(doc, after.filter((cell, i) => cell !== before[i])), ...lost])
   },
   example: { table: 'table 1', cells: 'A1:B1', content: [['Year', 'EBITDA']], style: { style: { bold: true }, fill: { theme: 'light2' } } },
 })

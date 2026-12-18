@@ -1,28 +1,35 @@
-import { UserText, Amount, record } from '@office/core'
 import { attribute, child, childrenOf, element, elementsOf, numberAt, textOf, withAttributes, withChildren, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import { pulled, put } from './assembled.ts'
 
-export const themeColours = ['dk1', 'lt1', 'dk2', 'lt2', 'tx1', 'tx2', 'bg1', 'bg2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'] as const
-export const ChartColour = record({ theme: z.enum(themeColours).optional(), fixed: UserText.optional(), lighter: Amount.optional(), darker: Amount.optional() })
-  .describe('One of the theme, such as { "theme": "accent1", "lighter": 0.4 }, or a fixed one, such as { "fixed": "1F3864" }')
-export interface Colour { readonly theme?: (typeof themeColours)[number] | undefined; readonly fixed?: string | undefined; readonly lighter?: number | undefined; readonly darker?: number | undefined }
-export const isColour = (c: Colour): boolean => (c.theme === undefined) !== (c.fixed === undefined) && (c.fixed === undefined || /^#?[0-9a-fA-F]{6}$/.test(c.fixed)) && [c.lighter, c.darker].every((n) => n === undefined || (n >= 0 && n <= 1))
+const themeColours = ['dark1', 'light1', 'dark2', 'light2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hyperlink', 'followedHyperlink'] as const, share = z.number().min(0).max(1)
+const inFile: ReadonlyMap<string, string> = new Map([['dark1', 'tx1'], ['light1', 'bg1'], ['dark2', 'tx2'], ['light2', 'bg2'], ['hyperlink', 'hlink'], ['followedHyperlink', 'folHlink']])
+const ThemeColour = z.strictObject({ theme: z.enum(themeColours), lighter: share.optional(), darker: share.optional() })
+export type ThemeColour = Readonly<z.infer<typeof ThemeColour>>
+export const ChartColour = z.union([z.string().regex(/^#[0-9a-fA-F]{6}$/).describe('A fixed colour, such as #1F3A5F'), ThemeColour]).describe('Prefer one of the theme, such as { "theme": "accent1", "lighter": 0.4 }, so that the file stays on its template')
+export type Colour = string | ThemeColour
+export const dashNames = ['solid', 'dotted', 'dashed', 'dashDot', 'longDash'] as const
+export type DashName = (typeof dashNames)[number]
+const dashesInFile = { solid: 'solid', dotted: 'sysDot', dashed: 'dash', dashDot: 'dashDot', longDash: 'lgDash' } as const
+export const dashNamed = (inFile: string): DashName => (inFile === 'sysDot' || inFile === 'dot' ? 'dotted' : inFile === 'dash' || inFile === 'sysDash' ? 'dashed' : inFile === 'dashDot' || inFile === 'sysDashDot' ? 'dashDot' : inFile.startsWith('lgDash') ? 'longDash' : 'solid')
+const darkAndLight: ReadonlyMap<string, string> = new Map([['dk1', 'dark1'], ['lt1', 'light1'], ['dk2', 'dark2'], ['lt2', 'light2'], ['tx1', 'dark1'], ['bg1', 'light1'], ['tx2', 'dark2'], ['bg2', 'light2'], ['hlink', 'hyperlink'], ['folHlink', 'followedHyperlink']])
+export const themeNamed = (code: string): string => darkAndLight.get(code) ?? code
 
 const thousandths = (n: number): number => Math.round(n * 100_000)
 export function colourElement(c: Colour): Element {
+  if (typeof c === 'string') return element('a:srgbClr', { val: c.slice(1).toUpperCase() })
   const change = c.lighter !== undefined ? [element('a:lumMod', { val: thousandths(1 - c.lighter) }), element('a:lumOff', { val: thousandths(c.lighter) })] : c.darker !== undefined ? [element('a:lumMod', { val: thousandths(1 - c.darker) })] : []
-  return c.theme !== undefined ? element('a:schemeClr', { val: c.theme }, change) : element('a:srgbClr', { val: (c.fixed ?? '000000').replace('#', '').toUpperCase() }, change)
+  return element('a:schemeClr', { val: inFile.get(c.theme) ?? c.theme }, change)
 }
 export const solid = (c: Colour): Element => element('a:solidFill', {}, [colourElement(c)])
 const none = (): Element => element('a:noFill')
 const emptyLook = (): Element => element('c:spPr')
-export const withFill = (look: Element | undefined, c: Colour | 'none'): Element => put('c:spPr', look ?? emptyLook(), c === 'none' ? none() : solid(c))
-export interface LineChange { readonly colour?: Colour | 'none' | undefined; readonly width?: number | undefined; readonly dash?: string | undefined }
+export const withFill = (look: Element | undefined, c: Colour): Element => put('c:spPr', look ?? emptyLook(), c === 'none' ? none() : solid(c))
+export interface LineChange { readonly colour?: Colour | undefined; readonly width?: number | undefined; readonly dash?: DashName | undefined }
 export function withLine(look: Element | undefined, change: LineChange): Element {
   const own = look ?? emptyLook(), before = child(own, 'a:ln') ?? element('a:ln')
   const coloured = change.colour === undefined ? before : change.colour === 'none' ? withChildren(pulled(before, 'a:solidFill', 'a:gradFill', 'a:pattFill', 'a:noFill'), [none(), ...elementsOf(pulled(before, 'a:solidFill', 'a:gradFill', 'a:pattFill', 'a:noFill'))]) : put('a:ln', before, solid(change.colour))
-  const dashed = change.dash === undefined ? coloured : change.dash === 'solid' ? pulled(coloured, 'a:prstDash', 'a:custDash') : put('a:ln', coloured, element('a:prstDash', { val: change.dash }))
+  const dashed = change.dash === undefined ? coloured : change.dash === 'solid' ? pulled(coloured, 'a:prstDash', 'a:custDash') : put('a:ln', coloured, element('a:prstDash', { val: dashesInFile[change.dash] }))
   return put('c:spPr', own, change.width === undefined ? dashed : withAttributes(dashed, { w: Math.round(change.width * 12_700) }))
 }
 export const withoutFill = (look: Element | undefined): Element | undefined => (look === undefined ? undefined : someLook(pulled(look, 'a:noFill', 'a:solidFill', 'a:gradFill', 'a:blipFill', 'a:pattFill', 'a:grpFill')))

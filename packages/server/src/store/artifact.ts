@@ -22,7 +22,6 @@ export const artifact = defineTable('artifact', {
   restrict: { run: sql`update artifact set restricted = ${given('on')} where id = ${given('id')}` },
   toWorkspace: { run: sql`update artifact set workspace_id = ${given('workspace')}, folder_id = null, moved_in = 0 where id = ${given('id')}` },
   madeIn: { gives: z.object({ id: z.string(), title: z.string(), revision: count, role: count.nullable() }), run: sql`select id, title, revision, role_on(id) as role from artifact where made_in = ${given('request')} and not gone` },
-  longGone: { gives: z.object({ id: z.string() }), run: sql`select id from artifact where gone and gone_at < now() - make_interval(days => ${given('days')}) limit 100` },
-  nextGone: { gives: z.object({ seconds: count }), run: sql`select ceil(extract(epoch from min(gone_at) + make_interval(days => ${given('days')}) - now()))::int as seconds from artifact where gone having count(*) > 0` },
+  longGone: { gives: z.object({ id: z.string(), original: z.string().nullable() }), run: sql`select id, original from artifact where gone and gone_at < now() - make_interval(days => ${given('days')}) order by id limit ${given('most')} for update skip locked` },
   forget: { run: sql`delete from artifact where id = ${given('id')} and gone` },
 })

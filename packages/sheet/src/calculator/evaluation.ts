@@ -10,11 +10,12 @@ export interface Before { readonly state: State; readonly value: Scalar; readonl
 interface Answer { readonly reads: string; readonly state: State; readonly value: Scalar }
 export type Mood = 'opening' | 'rebuilding' | 'editing'
 class Signal extends Error { readonly kind = 'signal' }
-const deepest = 200, negligible = 1e-13
+const deepest = 200, negligible = 1e-13, usualWork = 10_000_000, smallWork = 1_000
 
 export class Evaluation {
   readonly onlyExcel = new Signal('Only Excel can work this out')
   readonly #unanswered = new Signal('This uses a cell that has no current answer')
+  readonly #tooMuch = new Signal('This takes more work than there is time for')
   readonly noDay = new Signal('Nobody has said what day it is')
   readonly noDraw = new Signal('This random number stays as it is')
   readonly #tooDeep = new Signal('This has to be taken apart first')
@@ -24,6 +25,7 @@ export class Evaluation {
   readonly #drawn = new Map<string, Answer>()
   readonly #onlyExcelCells = new Set<CellNode>()
   readonly #loops = new Set<CellNode>()
+  readonly #cut = new Set<CellNode>()
   #given: ReadonlyMap<CellNode, Scalar> = new Map()
   #starts: ReadonlyMap<CellNode, Scalar> = new Map()
   #desk: Desktop | undefined
@@ -33,6 +35,8 @@ export class Evaluation {
   #was = new Map<CellNode, Before>()
   #current: CellNode | undefined
   #counter = 0
+  #left = 0
+  #together = usualWork
   #depth = 0
   #mood: Mood = 'opening'
   #quietLoops = true
@@ -53,10 +57,15 @@ export class Evaluation {
   set given(next: ReadonlyMap<CellNode, Scalar>) { this.#given = next }
   set starts(next: ReadonlyMap<CellNode, Scalar>) { this.#starts = next }
   readonly recall = (was: ReadonlyMap<CellNode, Before>): void => { this.#was = new Map(was) }
+  get unfinished(): boolean { return this.#cut.size > 0 }
+  readonly workAtMost = (work = usualWork): void => { this.#together = work; this.#cut.clear() }
+  readonly spend = (work: number): void => { this.#left -= work; if (this.#left < 0) throw this.#tooMuch }
   readonly forgetAnswer = (node: CellNode): void => { this.#answers.delete(node.name) }
   readonly finish = (node: CellNode): void => { if (node.step === steps.waiting) this.#compute(node) }
   readonly attempt = (look: () => Value): Value | undefined => {
-    try { return look() } catch (problem) { if (problem === this.onlyExcel || problem === this.#unanswered || problem === this.noDay || problem === this.noDraw) return undefined; throw problem }
+    const before = this.#left
+    this.#left = Math.max(smallWork, this.#together)
+    try { return look() } catch (problem) { if (problem === this.onlyExcel || problem === this.#tooMuch || problem === this.#unanswered || problem === this.noDay || problem === this.noDraw) return undefined; throw problem } finally { this.#left = before }
   }
   readonly forget = (): void => { this.#blocks.clear(); this.#cramped.clear(); this.#onlyExcelCells.clear(); this.#loops.clear(); this.#given = new Map(); this.#path = []; this.#stack = [] }
   get before(): ReadonlyMap<CellNode, Before> { return this.#was }
@@ -110,6 +119,8 @@ export class Evaluation {
     if (node.kind === 'spilling') this.#cramped.delete(node)
     if (node.watching !== undefined) node.unwatch()
     this.#desk?.startCell()
+    const before = this.#left, may = Math.max(smallWork, this.#together)
+    this.#left = may
     try {
       const value = this.#result(node)
       node.value = value === 0 ? 0 : typeof value === 'number' && !Number.isFinite(value) ? failures.number : value
@@ -117,10 +128,11 @@ export class Evaluation {
       this.#onlyExcelCells.delete(node)
     } catch (problem) {
       if (problem === this.onlyExcel) this.#askExcel(node)
+      else if (problem === this.#tooMuch) this.#leaveOff(node)
       else if (problem === this.#unanswered) this.#cannotTell(node)
       else if (problem === this.noDay || problem === this.noDraw) this.#keepForNow(node)
       else throw problem
-    }
+    } finally { this.#together -= may - Math.max(0, this.#left); this.#left = before }
   }
   #result(node: CellNode): Scalar {
     const desk = this.#desk, { program, owner } = node
@@ -128,6 +140,7 @@ export class Evaluation {
     if (node.kind === 'shown') {
       if (owner === undefined) return null
       const first = this.read(owner), block = this.#blocks.get(owner), down = node.at.row - owner.at.row, right = node.at.column - owner.at.column
+      if (block === undefined && this.#cut.has(owner)) throw this.#tooMuch
       if (block === undefined) return owner.kind === 'block' ? first : null
       if (owner.kind === 'spilling') return down < block.rows && right < block.columns ? block.at(down, right) ?? 0 : null
       const r = block.rows === 1 ? 0 : down, c = block.columns === 1 ? 0 : right
@@ -158,6 +171,13 @@ export class Evaluation {
       else this.#put(node, was.state === 'calculated' && node.kind !== 'data table' ? 'saved' : was.state, was.value)
     } else this.#put(node, ...(this.#answered(node) ?? old(was)))
     node.relies = true
+  }
+  #leaveOff(node: CellNode): void {
+    const was = this.#before(node)
+    this.#cut.add(node)
+    if (this.#mood !== 'opening') { this.#cannotTell(node); return }
+    this.#put(node, was.state === 'none' ? 'missing' : was.state, was.value)
+    node.relies = was.relies
   }
   #answered(node: CellNode): readonly [State, Scalar] | undefined {
     const answer = this.#answers.get(node.name)

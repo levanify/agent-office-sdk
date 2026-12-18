@@ -38,8 +38,8 @@ export function changeOfCss(css: ReadonlyMap<string, string>): Readonly<Record<s
   if (ink !== undefined && ink !== '#000000') font['colour'] = ink
   if (size !== null) font['size'] = Math.round(Number(size[1]) * (size[2] === 'px' ? 0.75 : 1) * 2) / 2
   if (family !== undefined && family !== '') font['name'] = family
-  if (across === 'left' || across === 'center' || across === 'right') alignment['across'] = across
-  if (down === 'top' || down === 'middle') alignment['down'] = down === 'top' ? 'top' : 'center'
+  if (across === 'left' || across === 'center' || across === 'right') alignment['across'] = across === 'center' ? 'centre' : across
+  if (down === 'top' || down === 'middle') alignment['down'] = down
   for (const side of sides) { const found = lineOf(css.get(`border-${side}`)); if (found !== undefined) borders[side] = found }
   if (Object.keys(font).length > 0) change['font'] = font
   if (Object.keys(alignment).length > 0) change['alignment'] = alignment

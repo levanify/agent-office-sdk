@@ -19,7 +19,7 @@ export interface LiveParts {
 const pauses: readonly number[] = [200, 800, 2_000, 4_000, 8_000]
 const patience = 8_000
 const whileLookedAfter = 5_000
-const known: Readonly<Record<FromServer['kind'], true>> = { welcome: true, changed: true, refused: true, held: true, holding: true, people: true, closed: true }
+const known: Readonly<Record<FromServer['kind'], true>> = { welcome: true, changed: true, refused: true, held: true, holding: true, people: true, watching: true, files: true, closed: true }
 
 export class LiveLine {
   readonly #parts: LiveParts

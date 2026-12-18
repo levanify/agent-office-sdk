@@ -9,7 +9,7 @@ const titles: Readonly<Record<FindingKind, string>> = { text: 'Text that does no
 const most = 100
 export function ChecksPanel({ view }: Open): ReactNode {
   const version = usePartOfFile(view.host, (v) => v.version), [done, setDone] = useState<{ readonly list: readonly Finding[]; readonly version: number }>(), [busy, setBusy] = useState(false)
-  const check = (): void => { setBusy(true); slowly(view.lifetime, slideFindings(view.deck, view.pages), (list) => { setBusy(false); setDone({ list, version: view.host.view().version }) }) }
+  const check = (): void => { setBusy(true); slowly(view.lifetime, slideFindings(view.deck, view.pages, view.links.all), (list) => { setBusy(false); setDone({ list, version: view.host.view().version }) }) }
   return <>
     <div className="ao-panel-part"><Press says={busy ? 'Checking' : done === undefined ? 'Check the deck' : 'Check again'} look={done === undefined || done.version !== version ? 'main' : 'plain'} off={busy} onPress={check} />{done !== undefined && done.version !== version ? <p className="ao-quiet">The deck has changed since the last check</p> : null}</div>
     {done === undefined ? <Empty>We look for text that does not fit, old links, numbers without a source and shapes beside the slide</Empty> : done.list.length === 0 ? <Empty>Nothing to fix</Empty> : findingKinds.map((kind) => {

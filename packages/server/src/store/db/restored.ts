@@ -61,7 +61,7 @@ const takenAgain = [
 ] as const
 const handedOut = [
   'update session set ended_at = now() where ended_at is null', "update approval set state = 'expired' where state = 'waiting'", 'update upload set ends_at = now() where ends_at > now()', 'update export set ends_at = now() where ends_at > now()',
-  'update arrival set ends_at = now() where ends_at > now()', 'update code set ends_at = now() where ends_at > now()', 'update invite set ends_at = now() where used_at is null and ends_at > now()', 'delete from first_use where used_at is null',
+  'update arrival set ends_at = now() where ends_at > now()', 'update code set ends_at = now() where ends_at > now()', 'update invite set ends_at = now() where used_at is null and ends_at > now()', 'delete from first_use where used_at is null', 'delete from single_use', 'delete from sent',
   'update job set done_at = now(), dropped = true where done_at is null and session_id is not null', 'update job set taken_until = null, claim = null where done_at is null and not exists (select from job o where o.organisation_id = job.organisation_id and o.what = job.what and o.about = job.about and o.id <> job.id and o.done_at is null)', 'update artifact set server_until = null where server_until is not null',
 ] as const
 export interface Closed { readonly sessions: number; readonly takenAgain: number; readonly withoutAdministrator: readonly string[] }
@@ -70,8 +70,10 @@ export const closeRestored = (owner: string, generation: string, accessSince: un
   await client.query({ text: 'update installation set generation = $1', values: [generation] })
   let sessions = 0, again = 0
   for (const [i, text] of handedOut.entries()) { const { rowCount } = await client.query(text); if (i === 0) sessions = rowCount ?? 0 }
+  await client.query('alter table member disable trigger keep_administrator')
   if (accessSince !== undefined) for (const text of takenAgain) again += (await client.query({ text, values: [JSON.stringify(accessSince)] })).rowCount ?? 0
-  const nobody = (await client.query('select name as text from organisation o where not exists (select from member m where m.organisation_id = o.id and m.administrator and m.left_at is null) order by name')).rows.map((r) => Text.parse(r).text)
+  await client.query('alter table member enable trigger keep_administrator')
+  const nobody = (await client.query('select name as text from organisation o where not door.has_administrator(o.id) order by name')).rows.map((r) => Text.parse(r).text)
   await client.query('commit')
   return { sessions, takenAgain: again, withoutAdministrator: nobody }
 })

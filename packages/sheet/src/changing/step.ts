@@ -13,7 +13,7 @@ export type Content = z.infer<typeof Content>
 export const CellWas = record({ row: RowKey, column: ColumnKey, content: Content.optional(), style: Index.optional(), absent: z.enum(['content', 'style', 'both']).optional() })
 export type CellWas = z.infer<typeof CellWas>
 export const StyledCells = record({ styles: listOf(CellStyle), cells: listOf(CellWas) })
-export const SizeWas = record({ size: Amount.optional(), hidden: z.boolean(), level: Amount, folded: z.boolean(), look: CellStyle.optional() })
+export const SizeWas = record({ size: Amount.optional(), hidden: z.boolean(), filtered: z.boolean().optional(), level: Amount, folded: z.boolean(), look: CellStyle.optional() })
 export type SizeWas = z.infer<typeof SizeWas>
 
 const swapOf = <T extends z.ZodType>(item: T) => record({ from: item.optional(), to: item.optional(), at: Amount.optional() })

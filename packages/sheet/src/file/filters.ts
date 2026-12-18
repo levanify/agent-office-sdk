@@ -1,7 +1,9 @@
 import { KeptXml } from '@office/core'
 import { attribute, childrenOf, element, elementsOf, flagAt, numberAt, readXml, withAttributes, writeXml, type Element } from '@office/ooxml'
+import { filtersOn, hides } from '../calculator/filtered-rows.ts'
 import { columnKey } from '../model/ids.ts'
 import { Filter } from '../model/sheet-parts.ts'
+import type { Sheet, WorkbookReader } from '../model/workbook.ts'
 import { readEscaped, writeEscaped } from './escaped-text.ts'
 import { areaIn, boxIn, refOf, type View } from './places.ts'
 import { given } from './sheet-source.ts'
@@ -34,4 +36,8 @@ export function writeFilter(filter: Filter, { sheet }: View): Element | undefine
   if (box === undefined || ref === undefined) return undefined
   const columns = filter.columns.flatMap((c) => { const at = sheet.columns.positionOf(c.column); return at === undefined || at < box.fromColumn || at > box.toColumn ? [] : [{ at: at - box.fromColumn, column: c }] }).sort((a, b) => a.at - b.at)
   return { ...withAttributes(filter.kept === undefined ? element('autoFilter') : readXml(filter.kept), { ref }), children: columns.map(({ at, column }) => writeColumn(column, at)) }
+}
+export function markFiltered(book: WorkbookReader, sheet: Sheet): void {
+  const hidden = [...sheet.rowSizes].filter(([, size]) => size.hidden), filters = hidden.length === 0 ? [] : filtersOn(sheet).map((filter) => hides(book, sheet, filter))
+  if (filters.length > 0) for (const [row, size] of hidden) { const at = sheet.rows.positionOf(row); if (at !== undefined && filters.some((hidesRow) => hidesRow(at))) sheet.putRowSize(row, { ...size, filtered: true }) }
 }

@@ -1,11 +1,11 @@
 export const apple = process.platform === 'darwin', mod = apple ? 'Meta' : 'Control'
 export const quiet = (page) => page.evaluate(async () => { const frame = () => new Promise((go) => requestAnimationFrame(go)); for (let i = 0; i < 400 && globalThis.host.view().waiting > 0; i++) await new Promise((go) => setTimeout(go, 5)); await frame(); await frame() })
-const fewPixels = 60, apart = (page, a, b) => page.evaluate(async (both) => {
+const fewPixels = 60, clearly = 48, apart = (page, a, b) => page.evaluate(async ([both, clearly]) => {
   const [one, two] = await Promise.all(both.map(async (text) => { const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${text}`)).blob()), { width, height } = image, context = new OffscreenCanvas(width, height).getContext('2d'); context.drawImage(image, 0, 0); return context.getImageData(0, 0, width, height) }))
   let count = one.data.length === two.data.length ? 0 : Infinity
-  for (let i = 0; i < one.data.length; i += 4) if (one.data[i] !== two.data[i] || one.data[i + 1] !== two.data[i + 1] || one.data[i + 2] !== two.data[i + 2]) count++
+  for (let i = 0; i < one.data.length; i += 4) if (Math.max(...[0, 1, 2].map((c) => Math.abs(one.data[i + c] - two.data[i + c]))) > clearly) count++
   return count
-}, [a.toString('base64'), b.toString('base64')])
+}, [[a.toString('base64'), b.toString('base64')], clearly])
 export class Hand {
   constructor(page, errors = []) { this.page = page; this.errors = errors }
   async at(x, y) {

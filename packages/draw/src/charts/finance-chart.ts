@@ -26,10 +26,10 @@ export function bridge(steps: Data, totals: readonly number[], keys: readonly nu
   const rows = new Set(totals.map((key) => keys.indexOf(key))), { parts, texts } = bridgeValues(steps, rows), format = steps.format ?? '#,##0'
   const number = (part: BridgePart): number => { const has = old?.parts[part] ?? -1; return has >= 0 ? has : counter.take() }
   const numbers = { base: number('base'), total: number('total'), up: number('up'), down: number('down'), upBelow: number('upBelow'), downBelow: number('downBelow'), joinA: number('joinA'), joinB: number('joinB'), joinC: number('joinC'), top: number('top') }
-  const colours: Partial<Record<BridgePart, Colour>> = { total: seriesColour(0), up: { fixed: '5B9A68' }, down: { fixed: 'C0504D' }, upBelow: { fixed: '5B9A68' }, downBelow: { fixed: 'C0504D' } }
+  const colours: Partial<Record<BridgePart, Colour>> = { total: seriesColour(0), up: '#5B9A68', down: '#C0504D', upBelow: '#5B9A68', downBelow: '#C0504D' }
   const bar = (part: BridgePart): Line => restyled(column(numbers[part], bridgeNames[part], parts[part], format, colours[part]), before.lines)
-  const join = (part: 'joinA' | 'joinB' | 'joinC'): Line => restyled(line(numbers[part], bridgeNames[part], parts[part], format, { look: drawnLine({ theme: 'tx1', lighter: 0.5 }, 0.75), marker: noMarker() }), before.lines)
-  const top = restyled(line(numbers.top, bridgeNames.top, parts.top, format, { look: withLine(undefined, { colour: 'none' }), marker: noMarker(), labels: plainLabels('above', { shows: [], cells: { texts }, words: words({ size, colour: { theme: 'tx1' } }) }) }), before.lines)
+  const join = (part: 'joinA' | 'joinB' | 'joinC'): Line => restyled(line(numbers[part], bridgeNames[part], parts[part], format, { look: drawnLine({ theme: 'dark1', lighter: 0.5 }, 0.75), marker: noMarker() }), before.lines)
+  const top = restyled(line(numbers.top, bridgeNames.top, parts.top, format, { look: withLine(undefined, { colour: 'none' }), marker: noMarker(), labels: plainLabels('above', { shows: [], cells: { texts }, words: words({ size, colour: { theme: 'dark1' } }) }) }), before.lines)
   const bars: NonEmpty<Line> = [bar('base'), bar('total'), bar('up'), bar('down'), bar('upBelow'), bar('downBelow')]
   return {
     groups: [groupLike(before, 'column', { kind: 'column', stack: 'stacked', on: 'first', gap: 40, overlap: 100, varied: false, kept: [] }, bars), groupLike(before, 'line', { kind: 'line', stack: 'none', on: 'first', varied: false, kept: [element('c:marker', { val: 1 })] }, [join('joinA'), join('joinB'), join('joinC'), top])],
@@ -42,7 +42,7 @@ export function footballField(low: Data, high: Data, middle: Data | undefined, s
   if (isRefusal(derived)) return derived
   const format = high.format ?? low.format ?? '#,##0', number = (part: 'base' | 'lower' | 'upper' | 'tail', needed = true): number => { const has = old?.parts[part] ?? -1; return has >= 0 ? has : needed ? counter.take() : -1 }
   const numbers = { base: number('base'), lower: number('lower'), upper: number('upper', middle !== undefined), tail: number('tail') }, look = words({ size, colour: quiet })
-  const edge = withLine(filled(seriesColour(0)), { colour: { theme: 'bg1' }, width: 1.5 })
+  const edge = withLine(filled(seriesColour(0)), { colour: { theme: 'light1' }, width: 1.5 })
   const bars: NonEmpty<Line> = [
     restyled(column(numbers.base, 'Low', derived.base, format, undefined, plainLabels('inside_end', { shows: [], cells: { texts: derived.lowTexts }, words: look })), before.lines),
     restyled({ ...column(numbers.lower, middle === undefined ? 'Low to high' : 'Low to middle', derived.lower, format, seriesColour(0)), look: middle === undefined ? filled(seriesColour(0)) : edge }, before.lines),
@@ -53,5 +53,5 @@ export function footballField(low: Data, high: Data, middle: Data | undefined, s
 }
 
 export function totalLine(lines: readonly Line[], count: number, number: number, size: number, before: readonly Line[]): Line {
-  return restyled(line(number, 'Total', totalValues(lines.map((l) => l.values), count), lines[0]?.values.format, { look: withLine(undefined, { colour: 'none' }), marker: noMarker(), labels: plainLabels('above', { words: words({ size, bold: true, colour: { theme: 'tx1' } }) }) }), before)
+  return restyled(line(number, 'Total', totalValues(lines.map((l) => l.values), count), lines[0]?.values.format, { look: withLine(undefined, { colour: 'none' }), marker: noMarker(), labels: plainLabels('above', { words: words({ size, bold: true, colour: { theme: 'dark1' } }) }) }), before)
 }

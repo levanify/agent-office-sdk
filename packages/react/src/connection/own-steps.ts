@@ -6,6 +6,7 @@ export interface OwnStepsParts {
   readonly undo: (change: string) => Promise<ReplyOf<'undo'>>
   readonly tell: (message: string) => void
   readonly toReview: (address: string) => void
+  readonly toApprove: (address: string | undefined, left: () => void, after?: () => void) => void
   readonly changed: () => void
 }
 
@@ -54,7 +55,7 @@ export class OwnSteps {
     })
     if (reply instanceof Failure) return reply.reason === 'offline' || reply.reason === 'maintenance' ? 'kept' : undefined
     if (reply.status === 'done' && reply.change !== undefined) return { change: reply.change }
-    if (reply.reviewUrl === undefined) this.#parts.tell('A person has to approve this before it happens'); else this.#parts.toReview(reply.reviewUrl)
-    return undefined
+    if (reply.reviewUrl !== undefined) { this.#parts.toReview(reply.reviewUrl); return undefined }
+    return new Promise((go) => { this.#parts.toApprove(reply.approvalUrl, () => { go('kept') }, () => { go(undefined) }) })
   }
 }

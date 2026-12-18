@@ -335,6 +335,7 @@ We tried this in a real database and as a list of every possible order of events
 | `link` | What each number, chart and quote came from |
 | `search_entry` | Searchable text, its meaning vector, and the revision it was made from |
 | `job` | Background work, and for whom, if somebody asked for it |
+| `single_use` | What every server has to know for a short time and only once: a sign-in that has begun, and the ticket of a live line. Only a fingerprint of its key is kept, and the rest is locked with that key |
 
 Comments have no table. They are part of the Office file, like any other content, and adding one is an ordinary edit.
 

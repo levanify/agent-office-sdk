@@ -34,3 +34,10 @@ it('T15 a damaged file, a file without the mark and a mark that somebody made up
   expect(copyRecordIn(withCopyRecord(workbook(), 'g_0123456789abcdef').subarray(0, 900))).toBeUndefined()
   expect(copyRecordIn(withCopyRecord(workbook(), "g_1' or true --"))).toBeUndefined()
 })
+it('F11 a file with a very long list of its parts keeps the whole list', () => {
+  const many = Array.from({ length: 9_000 }, (_, i) => `<Override PartName="/xl/media/a-part-that-has-a-rather-long-name-${i}.bin" ContentType="application/vnd.openxmlformats-officedocument.oleObject"/>`).join('')
+  const before = workbook({}, '', many), after = OfficePackage.open(withCopyRecord(before, 'g_0123456789abcdef')), was = OfficePackage.open(before)
+  expect(was.text('[Content_Types].xml')?.length).toBeGreaterThan(1_000_000)
+  expect(after.contentType('xl/workbook.xml')).toBe(was.contentType('xl/workbook.xml'))
+  expect(after.text('[Content_Types].xml')).toContain('long-name-8999.bin')
+})

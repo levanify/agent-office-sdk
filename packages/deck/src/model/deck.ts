@@ -9,7 +9,7 @@ import { kindOfRelation } from './relations.ts'
 import { withShapeIds } from './shape-tree.ts'
 import type { Section, SlideEntry } from './slides.ts'
 
-export interface DeckReader extends HasCharts {
+export interface DeckReader extends HasCharts<string> {
   readonly kind: 'deck'
   readonly title: string
   readonly savedTitle: string
@@ -36,10 +36,10 @@ export interface DeckStart {
   readonly margin: Margin
 }
 
-export class Deck implements DeckReader, WritesCharts {
+export class Deck implements DeckReader, WritesCharts<string> {
   readonly kind = 'deck'
   readonly margin: Margin
-  readonly charts: ChartWriter = new DeckCharts(this)
+  readonly charts: ChartWriter<string> = new DeckCharts(this)
   readonly savedTitle: string
   readonly main: string
   #title: string

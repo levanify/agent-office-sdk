@@ -1,7 +1,7 @@
 import { isRefusal, refuse, some } from '@office/core'
 import { child, element, elementsOf, type Element } from '@office/ooxml'
 import { cellSettings, inLines, paragraphSettings, runsFor } from './content-blocks.ts'
-import type { CellInput, CellLook } from './content-input.ts'
+import { cellWords, type CellInput, type CellLook, type CellWords } from './content-input.ts'
 import { paragraphsIn } from './flow.ts'
 import { insertAt, joinedRuns } from './inline-tree.ts'
 import type { Making } from './making.ts'
@@ -13,7 +13,7 @@ import { cleanText, lookAt, replacedText, restyled, restyledMark } from './text-
 import { rewritten } from './text-steps.ts'
 import { idOf, withId, withProperties } from './tree.ts'
 
-function withWords(making: Making, cell: Element, words: Exclude<CellInput, string>['text']): Element | Invalid {
+function withWords(making: Making, cell: Element, words: CellWords['text']): Element | Invalid {
   if (words === undefined) return cell
   const there = some([...paragraphsIn(elementsOf(cell))])
   if (there === undefined || elementsOf(cell).some((c) => c.name === 'w:tbl')) return refuse('invalid', 'That cell holds a table. Change the text of a paragraph in it')
@@ -28,7 +28,7 @@ function withWords(making: Making, cell: Element, words: Exclude<CellInput, stri
   return withContent(cell, out)
 }
 export function writtenCell(making: Making, cell: Element, input: CellInput): Element | Invalid {
-  const look = typeof input === 'string' ? { text: input } : input, worded = withWords(making, cell, look.text)
+  const look = cellWords(input), worded = withWords(making, cell, look.text)
   return isRefusal(worded) ? worded : lookedCell(making, worded, look)
 }
 export function lookedCell(making: Making, cell: Element, look: CellLook): Element | Invalid {

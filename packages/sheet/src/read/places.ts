@@ -2,8 +2,10 @@ import { refuse, UserText, type Place, type Refusal } from '@office/core'
 import { columnLetters, quotedSheet, readSpot, writeBox, type Box, type Spot } from '../model/address.ts'
 import { areaIn, boxIn } from '../model/boxes.ts'
 import { mostColumns, mostRows, type SheetId } from '../model/ids.ts'
+import { isHiddenDrawing } from '../file/clean-copy.ts'
 import { loadFormula, referencesIn } from '../calculator/formula-text.ts'
 import { placeOfArea, readAreaName } from '../model/place.ts'
+import { drawingsCalled } from '../model/drawing-place.ts'
 import { tableBox } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 
@@ -60,5 +62,7 @@ export function sheetAt(book: WorkbookReader, place: string | undefined): SheetI
   return first === undefined ? notThere(book, 'the first sheet') : first.id
 }
 export function notThere(book: WorkbookReader, address: string): Refusal {
+  const [drawn, another] = drawingsCalled(book, address).filter(({ drawing }) => !isHiddenDrawing(drawing))
+  if (drawn !== undefined && another === undefined) return refuse('invalid', `"${address}" is a ${drawn.drawing.kind === 'kept' ? 'drawing' : drawn.drawing.kind}, and holds no cells. Ask for the outline of this place, which says what it shows`)
   return refuse('invalid', `There is nothing at "${address}". Name cells such as ${quotedSheet(book.sheets[0]?.name ?? 'Sheet1')}!A1:D20, a sheet, a table or a name. The sheets are: ${book.sheets.slice(0, 20).map((s) => s.name).join(', ')}`)
 }

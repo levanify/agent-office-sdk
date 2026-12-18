@@ -3,27 +3,28 @@ import { element, type Element } from '@office/ooxml'
 import { value } from './assembled.ts'
 import type { Drawn } from './chart-rules.data.ts'
 import type { Axes, Axis, Data, Labels, Legend, NumberLook, RowLabels, Title, Value } from './chart-spec.ts'
-import { richText, withFill, withLine, withWords, words, type Colour, type WordChange } from './looks.ts'
+import type { ChartTheme } from './theme-colours.ts'
+import { richText, withFill, withLine, withWords, words, type Colour, type DashName, type ThemeColour, type WordChange } from './looks.ts'
 
-export interface House { readonly size: number; readonly background: boolean; readonly from1904?: boolean }
+export interface House { readonly size: number; readonly background: boolean; readonly from1904?: boolean; readonly theme: () => ChartTheme }
 const accents = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const
-export const quiet: Readonly<Colour> = { theme: 'tx1', lighter: 0.35 }
-export const faint: Readonly<Colour> = { theme: 'tx1', lighter: 0.85 }
-const axisGrey: Readonly<Colour> = { theme: 'tx1', lighter: 0.65 }
+export const quiet: Readonly<ThemeColour> = { theme: 'dark1', lighter: 0.35 }
+export const faint: Readonly<ThemeColour> = { theme: 'dark1', lighter: 0.85 }
+const axisGrey: Readonly<ThemeColour> = { theme: 'dark1', lighter: 0.65 }
 
-export function seriesColour(number: number): Colour {
+export function seriesColour(number: number): ThemeColour {
   const theme = accents[number % accents.length] ?? 'accent1', round = Math.floor(number / accents.length) % 4
   return round === 0 ? { theme } : round === 1 ? { theme, darker: 0.4 } : round === 2 ? { theme, lighter: 0.4 } : { theme, darker: 0.2 }
 }
 export const filled = (colour: Colour): Element => withLine(withFill(undefined, colour), { colour: 'none' })
-export const drawnLine = (colour: Colour, width = 2.25, dash?: string): Element => {
+export const drawnLine = (colour: Colour, width = 2.25, dash?: DashName): Element => {
   const look = withLine(undefined, { colour, width, dash }), line = look.children[0]
   return line === undefined || typeof line === 'string' ? look : { ...look, children: [{ ...line, attributes: { ...line.attributes, cap: 'rnd' }, children: [...line.children, element('a:round')] }] }
 }
 export const unseen = (): Element => withLine(withFill(undefined, 'none'), { colour: 'none' })
-export const markerOf = (symbol: string, size: number, colour: Colour): Element => element('c:marker', {}, [value('c:symbol', symbol), value('c:size', size), withLine(withFill(undefined, colour), { colour: { theme: 'bg1' }, width: 0.75 })])
+export const markerOf = (symbol: string, size: number, colour: Colour): Element => element('c:marker', {}, [value('c:symbol', symbol), value('c:size', size), withLine(withFill(undefined, colour), { colour: { theme: 'light1' }, width: 0.75 })])
 export const noMarker = (): Element => element('c:marker', {}, [value('c:symbol', 'none')])
-const sliceLook = (): Element => withLine(undefined, { colour: { theme: 'bg1' }, width: 1 })
+const sliceLook = (): Element => withLine(undefined, { colour: { theme: 'light1' }, width: 1 })
 export const seriesLook = (drawn: Drawn, number: number, colour: Colour = seriesColour(number)): Element =>
   drawn === 'line' ? drawnLine(colour) : drawn === 'dots' ? withLine(undefined, { colour: 'none' }) : drawn === 'pie' || drawn === 'rings' ? sliceLook() : filled(colour)
 export const seriesKept = (drawn: Drawn): readonly Element[] => (drawn === 'column' || drawn === 'bar' || drawn === 'stacked column' || drawn === 'stacked bar' || drawn === 'bubble' ? [value('c:invertIfNegative', false)] : [])
@@ -33,7 +34,7 @@ export const makeTitle = (text: string, change: WordChange, left: boolean): Titl
   text, rich: richText(text, words(change)), overlay: false, words: undefined,
   layout: left ? element('c:layout', {}, [element('c:manualLayout', {}, [value('c:xMode', 'edge'), value('c:yMode', 'edge'), value('c:x', 0.01), value('c:y', 0.015)])]) : undefined,
 })
-export const chartTitle = (text: string, house: House): Title => makeTitle(text, { size: house.size + 2, bold: true, colour: { theme: 'tx1' } }, true)
+export const chartTitle = (text: string, house: House): Title => makeTitle(text, { size: house.size + 2, bold: true, colour: { theme: 'dark1' } }, true)
 export const axisTitle = (text: string, size: number, upright: boolean): Title => makeTitle(text, { size, bold: false, colour: quiet, ...(upright ? { turned: -90 } : {}) }, false)
 export const legendAt = (side: Legend['side']): Legend => ({ side, overlay: false, leftOut: [], kept: [] })
 

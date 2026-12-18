@@ -1,11 +1,12 @@
 import type { Run } from '../model/axis.ts'
-import type { Area, Reference } from '../model/cell.ts'
+import type { Area } from '../model/cell.ts'
 import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
 import type { SheetReader } from '../model/workbook.ts'
-import { areaIn, boxIn } from '../model/boxes.ts'
-import { whenColumnsGo, whenRowsGo, type Follow } from './follow.ts'
+import { boxIn } from '../model/boxes.ts'
+import { everyFormula, withReferences } from './every-formula.ts'
+import { onOther, whenColumnsGo, whenRowsGo, type Follow } from './follow.ts'
 import { followMargin } from './follow-margin.ts'
-import { each, followFormulas, followPlaces, followStoredFormulas, type Regions } from './follow-parts.ts'
+import { followFormulas, followPlaces, followStoredFormulas, type Regions } from './follow-parts.ts'
 import { keepDrawings } from './geometry.ts'
 import { amount } from './lasting.ts'
 import type { Recording } from './recording.ts'
@@ -17,17 +18,13 @@ type Columns = readonly Run<'ColumnKey'>[]
 export function keysIn(runs: Rows): readonly RowKey[] { return runs.flatMap((run) => Array.from({ length: run.count }, (_, i) => rowKey(run.first + i))) }
 export function columnKeysIn(runs: Columns): readonly ColumnKey[] { return runs.flatMap((run) => Array.from({ length: run.count }, (_, i) => columnKey(run.first + i))) }
 
-function acrossSheets(to: Recording, id: SheetId, change: () => void): void {
+function rekeyingGroups(to: Recording, id: SheetId, change: () => void): void {
   const own = to.sheet(id), old = axesNow(own), before = sheetWith(own, old)
   change()
-  const rekeyed = (part: Reference): Reference => {
-    const box = boxIn(before, part.area), area = box === undefined ? undefined : areaIn(own, box)
-    return area === undefined ? part : { ...part, area }
-  }
-  for (const sheet of to.book.sheets) for (const [row, line] of sheet.filledRows) for (const [column, cell] of line) {
-    if (cell.formula?.parts.some((p) => typeof p !== 'string' && p.lastSheet !== undefined && p.sheet === id) !== true) continue
-    to.content(sheet.id, row, column, { ...cell, formula: { ...cell.formula, parts: cell.formula.parts.map((p) => (typeof p === 'string' || p.lastSheet === undefined || p.sheet !== id ? p : rekeyed(p))) } })
-  }
+  everyFormula(to, withReferences((r) => r.lastSheet !== undefined), (formula, home) => {
+    const parts = formula.parts.map((part) => (typeof part !== 'string' && part.lastSheet !== undefined && (part.sheet ?? home.sheet) === id ? onOther(part, before, own) : part))
+    return parts.some((p, i) => p !== formula.parts[i]) ? { ...formula, parts } : formula
+  })
 }
 function regionsOf(follow: Follow, before: SheetReader): (areas: readonly Area[]) => Regions {
   return (areas) => {
@@ -39,13 +36,13 @@ function regionsOf(follow: Follow, before: SheetReader): (areas: readonly Area[]
 
 export function insertRows(to: Recording, id: SheetId, before: RowKey, rows: Rows): void {
   const sheet = to.sheet(id), position = sheet.rows.positionOf(sheet.rows.nearest(before, 'down') ?? before) ?? 1
-  keepDrawings(to, id, () => { acrossSheets(to, id, () => { to.insertRows(id, before, rows, true) }) })
+  keepDrawings(to, id, () => { rekeyingGroups(to, id, () => { to.insertRows(id, before, rows, true) }) })
   const { view } = sheet.parts
   if (position <= view.frozenRows) to.part(id, 'view', { ...view, frozenRows: amount(view.frozenRows + countOf(rows)) })
 }
 export function insertColumns(to: Recording, id: SheetId, before: ColumnKey, columns: Columns): void {
   const sheet = to.sheet(id), position = sheet.columns.positionOf(sheet.columns.nearest(before, 'down') ?? before) ?? 1
-  keepDrawings(to, id, () => { acrossSheets(to, id, () => { to.insertColumns(id, before, columns, true) }) })
+  keepDrawings(to, id, () => { rekeyingGroups(to, id, () => { to.insertColumns(id, before, columns, true) }) })
   const { view } = sheet.parts
   if (position <= view.frozenColumns) to.part(id, 'view', { ...view, frozenColumns: amount(view.frozenColumns + countOf(columns)) })
 }
@@ -55,9 +52,9 @@ export function removeRows(to: Recording, id: SheetId, rows: Rows, fill: Rows): 
   for (const [row, line] of sheet.filledRows) if (gone(row)) for (const column of line.keys()) to.cell(id, row, column, undefined)
   keepDrawings(to, id, () => {
     to.rowSizes(id, new Map([...sheet.rowSizes.keys()].filter(gone).map((row) => [row, undefined])))
-    acrossSheets(to, id, () => { to.removeRows(id, rows, fill, false, below(sheet.rows, rows)) })
+    rekeyingGroups(to, id, () => { to.removeRows(id, rows, fill, false, below(sheet.rows, rows)) })
   })
-  const follow = whenRowsGo(id, sheet.rows, gone), parts = { ...follow, before, regions: regionsOf(follow, before), here: (row: RowKey, column: ColumnKey) => (gone(row) ? 'gone' as const : { sheet: id, row, column }) }
+  const follow = whenRowsGo(id, sheet.rows, gone), parts = { ...follow, before, whole: (area: Area) => (follow.concerns(area) ? follow.lands(area, 'range') : 'same'), regions: regionsOf(follow, before), here: (row: RowKey, column: ColumnKey) => (gone(row) ? 'gone' as const : { sheet: id, row, column }) }
   followFormulas(to, follow)
   followStoredFormulas(to, follow)
   followPlaces(to, parts)
@@ -71,14 +68,13 @@ export function removeColumns(to: Recording, id: SheetId, columns: Columns, fill
   for (const [row, line] of sheet.filledRows) for (const column of line.keys()) if (gone(column)) to.cell(id, row, column, undefined)
   keepDrawings(to, id, () => {
     to.columnSizes(id, new Map([...sheet.columnSizes.keys()].filter(gone).map((column) => [column, undefined])))
-    acrossSheets(to, id, () => { to.removeColumns(id, columns, fill, false, below(sheet.columns, columns)) })
+    rekeyingGroups(to, id, () => { to.removeColumns(id, columns, fill, false, below(sheet.columns, columns)) })
   })
-  const follow = whenColumnsGo(id, sheet.columns, gone), parts = { ...follow, before, regions: regionsOf(follow, before), here: (row: RowKey, column: ColumnKey) => (gone(column) ? 'gone' as const : { sheet: id, row, column }) }
+  const follow = whenColumnsGo(id, sheet.columns, gone), parts = { ...follow, before, whole: (area: Area) => (follow.concerns(area) ? follow.lands(area, 'range') : 'same'), regions: regionsOf(follow, before), here: (row: RowKey, column: ColumnKey) => (gone(column) ? 'gone' as const : { sheet: id, row, column }) }
   followFormulas(to, follow)
   followStoredFormulas(to, follow)
   followPlaces(to, parts)
   followMargin(to, follow)
-  to.part(id, 'tables', each(sheet.parts.tables, (table) => (table.columns.some((c) => gone(c.column)) ? { ...table, columns: table.columns.filter((c) => !gone(c.column)) } : table)))
   const frozen = columnKeysIn(columns).filter((column) => (old.columns.positionOf(column) ?? Infinity) <= view.frozenColumns).length
   if (frozen > 0) to.part(id, 'view', { ...view, frozenColumns: amount(view.frozenColumns - frozen) })
   if (page.columnBreaks.some(gone)) to.part(id, 'page', { ...sheet.parts.page, columnBreaks: page.columnBreaks.filter((column) => !gone(column)) })

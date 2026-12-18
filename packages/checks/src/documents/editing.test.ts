@@ -18,7 +18,24 @@ const bold = (file: Open, at = 0): readonly (readonly [string, boolean])[] => {
 }
 const run = (text: string, look = ''): string => `<w:r>${look === '' ? '' : `<w:rPr>${look}</w:rPr>`}<w:t xml:space="preserve">${text}</w:t></w:r>`
 
+const shapes = ({ reader }: Open): readonly string[] => reader.body.blocks.map((b) => b.name)
+
 describe('editing a document', () => {
+  it.each<readonly [string, RawEdit, readonly string[]]>([
+    ['words', { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Summary', named: 'Heading 1' }] }, ['w:p']], ['words at the start', { edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: 'Summary' }] }, ['w:p']],
+    ['a table, which needs a paragraph behind it', { edit: 'addTable', where: 'end', content: [['a', 'b']] }, ['w:tbl', 'w:p']], ['a picture', { edit: 'addPicture', where: 'end', upload: 'u_logo', description: 'A logo' }, ['w:p']],
+  ])('W01 gives a new document %s without an empty line above', (_what, edit, after) => {
+    const file = opened(doc.empty('New')), before = file.file.save()
+    const back = did(file.file, [edit], file.context)
+    expect(shapes(file)).toEqual([...after, 'w:sectPr'])
+    file.file.takeBack(back)
+    expect(file.file.save()).toEqual(before)
+  })
+  it('W01 keeps an empty line that stands below other words', () => {
+    const file = opened(doc.empty('New'))
+    does(file, { edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: 'One' }, { paragraph: '' }] }, { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Two' }] })
+    expect(shapes(file)).toEqual(['w:p', 'w:p', 'w:p', 'w:sectPr'])
+  })
   it('W01 replaces words that lie over several looks, and keeps the look of what stays', () => {
     const file = made({ paragraph: [{ text: 'Margins ' }, { text: 'widened', style: { bold: true } }, { text: ' again' }] })
     does(file, { edit: 'replaceText', find: 'ns wid', replacement: 'n got wid' })
@@ -43,14 +60,14 @@ describe('editing a document', () => {
   })
   it('W02 goes on counting past a table, starts each new list at 1, and counts levels for themselves', () => {
     const one = { bullet: { numbers: '1.' } } as const, file = made({ paragraph: 'a', style: one }, { paragraph: 'b', style: { bullet: { numbers: '1.' }, level: 2 } }, { paragraph: 'c', style: { bullet: { numbers: '1.' }, level: 2 } }, { paragraph: 'd', style: one }, { paragraph: 'Text' }, { paragraph: 'e' }, { paragraph: 'f' })
-    does(file, { edit: 'addTable', where: { after: 'paragraph 2' }, rows: [['x']] }, { edit: 'setList', paragraphs: ['paragraph 6', 'paragraph 7'], list: { numbers: '1.' } })
+    does(file, { edit: 'addTable', where: { after: 'paragraph 2' }, content: [['x']] }, { edit: 'setList', paragraphs: ['paragraph 6', 'paragraph 7'], list: { numbers: '1.' } })
     const said = kinds(file).filter((k) => k.startsWith('list'))
     expect([said[0], said[3], said[4], said[5], new Set(said.slice(1, 3)).size]).toEqual(['list item 1.', 'list item 2.', 'list item 1.', 'list item 2.', 2])
     does(file, { edit: 'deleteBlocks', blocks: ['paragraph 1'] })
     expect(kinds(file).filter((k) => k.startsWith('list')).at(2)).toBe('list item 1.')
   })
   it('W03 keeps merged cells whole when rows and columns come and go', () => {
-    const file = made({ table: { rows: [['a', 'b', 'c'], ['d', 'e', 'f'], ['g', 'h', 'i']] } })
+    const file = made({ table: { content: [['a', 'b', 'c'], ['d', 'e', 'f'], ['g', 'h', 'i']] } })
     does(file, { edit: 'mergeTableCells', table: 'table 1', cells: 'A1:B2', merge: true }, { edit: 'insertTableRows', table: 'table 1', before: 2, content: [['', '', 'new']] }, { edit: 'insertTableColumns', table: 'table 1', before: 2 })
     expect(texts(file)[0]?.split('\n').length).toBe(4)
     does(file, { edit: 'mergeTableCells', table: 'table 1', cells: 'A1:C3', merge: false }, { edit: 'deleteTableRows', table: 'table 1', rows: [2] }, { edit: 'deleteTableColumns', table: 'table 1', columns: [2] })

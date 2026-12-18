@@ -21,4 +21,13 @@ export function comesFromElsewhere(c: Context, doors: Doors): Refusal | undefine
   if (origin === undefined ? site === undefined && cookieKey(c, doors) === undefined : isKnownOrigin(doors, origin)) return undefined
   return refuse('not_allowed', 'This request came from another website, so nothing was done')
 }
-export const addressOf = (c: Context): string => ('incoming' in c.env ? getConnInfo(c).remote.address ?? '' : '')
+export function addressOf(c: Context, { addressHeader }: Doors): string {
+  const said = addressHeader === undefined ? undefined : c.req.header(addressHeader)?.split(',').at(-1)?.trim()
+  return said !== undefined && said !== '' ? said : 'incoming' in c.env ? getConnInfo(c).remote.address ?? '' : ''
+}
+export function asksTooMuch(c: Context, doors: Doors): boolean {
+  const key = bearerOf(c) ?? cookieKey(c, doors), holder = key === undefined ? undefined : doors.desk.database.holderOf(key), { pace } = doors
+  if (key !== undefined && !pace.isWithin('key', key)) return true
+  if (holder === undefined) return !pace.isWithin('addressWithoutKey', addressOf(c, doors))
+  return ![pace.isWithin('person', `${holder.organisation} ${holder.person}`), pace.isWithin('organisation', holder.organisation)].every((is) => is)
+}

@@ -1,6 +1,8 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import type { Context } from 'hono'
 import { z } from 'zod'
+import { jsonFrom } from '../access/json-from.ts'
+import { limits } from '../access/limits.data.ts'
 
 type Status = 200 | 201 | 400 | 401 | 403 | 404 | 409 | 410 | 413 | 422 | 429 | 500 | 503
 const statuses: ReadonlyMap<string, Status> = new Map([
@@ -8,7 +10,11 @@ const statuses: ReadonlyMap<string, Status> = new Map([
   ['changed_since', 409], ['locked', 409], ['request_closed', 409], ['went_back', 409], ['moved', 409],
 ])
 export const statusOf = (refused: string): Status => statuses.get(refused) ?? 400
-export const refused = (c: Context, no: Refusal): Response => c.json({ error: { refused: no.refused, message: no.message } }, statusOf(no.refused))
+export function refused(c: Context, no: Refusal): Response {
+  if (no.refused === 'too_many') c.header('retry-after', '60')
+  return c.json({ error: { refused: no.refused, message: no.message } }, statusOf(no.refused))
+}
+export const hasZero = (text: string): boolean => text.includes('\0')
 export const answered = (c: Context, value: unknown): Response => (isRefusal(value) ? refused(c, value) : c.json(value === true ? { status: 'done' } : value))
 
 export async function bytesOf(request: Request, most: number): Promise<Uint8Array | Refusal> {
@@ -23,16 +29,11 @@ export async function bytesOf(request: Request, most: number): Promise<Uint8Arra
   }
   return Buffer.concat(parts)
 }
-const Json = z.unknown()
-export const mostJson = 8 * 1024 * 1024
-export async function jsonOf(c: Context, most = mostJson): Promise<unknown> {
+export async function jsonOf(c: Context, most: number = limits.bytes.request): Promise<unknown> {
   if (!(c.req.header('content-type') ?? '').toLowerCase().startsWith('application/json')) return refuse('invalid', 'Send JSON, with the content type application/json')
   const bytes = await bytesOf(c.req.raw, most)
   if (isRefusal(bytes)) return bytes
-  try { return Json.parse(JSON.parse(Buffer.from(bytes).toString('utf8'))) } catch (error) {
-    if (error instanceof SyntaxError) return refuse('invalid', 'This is not JSON')
-    throw error
-  }
+  return jsonFrom(bytes)
 }
 export async function readAs<T>(c: Context, schema: z.ZodType<T>): Promise<T | Refusal> {
   const raw = await jsonOf(c)
@@ -41,6 +42,8 @@ export async function readAs<T>(c: Context, schema: z.ZodType<T>): Promise<T | R
   return read.success ? read.data : refuse('invalid', read.error.issues.slice(0, 5).map((i) => `${i.path.join('.')}: ${i.message}`).join('. '))
 }
 export async function formOf(c: Context): Promise<ReadonlyMap<string, string>> {
-  const bytes = await bytesOf(c.req.raw, 64 * 1024)
-  return isRefusal(bytes) ? new Map() : new Map(new URLSearchParams(Buffer.from(bytes).toString('utf8')))
+  const bytes = await bytesOf(c.req.raw, limits.bytes.form)
+  if (isRefusal(bytes)) return new Map()
+  const fields = new Map(new URLSearchParams(Buffer.from(bytes).toString('utf8')))
+  return [...fields].some((field) => hasZero(field.join(''))) ? new Map() : fields
 }

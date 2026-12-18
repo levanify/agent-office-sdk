@@ -12,7 +12,7 @@ const letter = /[\p{L}\p{N}_]/u
 export const replaceText = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'replaceText',
   says: 'Finds words in the text, tables, headers, footers and footnotes, or in some places only, and replaces them. Their look stays',
-  input: z.strictObject({ find: z.string().min(1).max(10_000), replacement: z.string().max(100_000), in: z.array(At).min(1).max(500).optional().describe('Paragraphs, tables or cells. Left out means the whole document'), matchCase: z.boolean().default(true), wholeWords: z.boolean().default(false), linkMayGo: z.boolean().optional() }),
+  input: z.strictObject({ find: z.string().min(1).max(10_000), replacement: z.string().max(100_000), in: z.array(At).min(1).max(500).optional().describe('Paragraphs, tables or cells. Left out means the whole document'), matchCase: z.boolean().default(true), wholeWords: z.boolean().default(false), linksMayGo: z.boolean().optional() }),
   resolve: (doc, input, context) => {
     if (input.replacement.includes('\n')) return refuse('invalid', 'The replacement stays in one paragraph, so it cannot hold a new line')
     const places: Element[] = []
@@ -31,7 +31,7 @@ export const replaceText = defineEdit<DocReader, Doc>()({
     }
     if (count === 0) return refuse('invalid', `"${input.find}" is nowhere in ${input.in === undefined ? 'this document' : 'those places'}`)
     const lost = lostLinks(doc, before, next)
-    return keepsLinks(lost, input.linkMayGo) ?? new Making(doc, context).steps([...insteadOf(doc, next), ...lost], count)
+    return keepsLinks(lost, input.linksMayGo) ?? new Making(doc, context).steps([...insteadOf(doc, next), ...lost], count)
   },
   example: { find: 'second', replacement: 'third', matchCase: false, wholeWords: true },
 })

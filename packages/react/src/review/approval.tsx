@@ -17,7 +17,7 @@ const isWaiting = (shown: ApprovalShown): boolean => shown.state === 'waiting'
 const titleOf = (all: readonly ApprovalShown[]): string => { const says = new Set(all.filter(isWaiting).map((shown) => shown.says)), [only] = says; return only === undefined ? 'This was answered already' : says.size === 1 ? only : `${all.length} things to confirm` }
 export function ApprovalQuestion(): ReactNode {
   const connection = useConnection(), [asked] = useStore(connection.toApprove)
-  return asked === undefined ? null : <ToAnswer key={asked.ids} ids={asked.ids} onAnswered={(yes) => { connection.answered(asked.ids); if (yes) asked.after() }} />
+  return asked === undefined ? null : <ToAnswer key={asked.ids} ids={asked.ids} onAnswered={(yes) => { connection.answered(asked.ids); if (yes) asked.after(); else asked.left() }} />
 }
 function ToAnswer({ ids, onAnswered }: { readonly ids: string; readonly onAnswered: (yes: boolean) => void }): ReactNode {
   const { approvals, decide } = useConnection(), now = useStore(approvals.of(ids)), work = useWork()

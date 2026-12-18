@@ -88,7 +88,7 @@ describe('what each person may see', () => {
 
 describe('what changed', () => {
   it('T06 names the places of a change and their text now', () => {
-    const file = new TryDeck(start), change = file.does({ edit: 'setText', at: 'Slide 2/Table 2/B2', text: '121' }, { edit: 'setNotes', slide: 'Slide 3', text: 'New' }, { edit: 'addSlide', layout: 'Title Only', position: 'start', title: 'First' })
+    const file = new TryDeck(start), change = file.does({ edit: 'setText', at: 'Slide 2/Table 2/B2', text: '121' }, { edit: 'setNotes', slide: 'Slide 3', text: 'New' }, { edit: 'addSlide', layout: 'Title Only', where: 'start', title: 'First' })
     expect(changed(file.deck, change).map((c) => [c.shownAt, c.text])).toEqual([['Slide 1', 'First'], ['Slide 3/Table 2/B2', '121'], ['Slide 4/Notes', 'New']])
     const gone = file.does({ edit: 'deleteShapes', shapes: ['Slide 3/Table 2'] })
     expect(changed(file.deck, gone).map((c) => c.shownAt).filter((at) => at.includes('Table'))).toEqual([])
@@ -96,7 +96,7 @@ describe('what changed', () => {
   it('T07 compares two versions slide by slide, shape by shape and cell by cell', () => {
     const before = openSnapshot(start), file = new TryDeck(start)
     expect(differences(before, file.deck)).toEqual([])
-    file.does({ edit: 'setText', at: 'Slide 2/Table 2/B2', text: '121' }, { edit: 'setPosition', shapes: ['Slide 3/TextBox 4'], x: 99 }, { edit: 'setShapeStyle', shapes: ['Slide 1/Title 1'], look: { fill: '#FF0000' } }, { edit: 'setAxis', chart: 'Slide 3/Chart 6', axis: 'values', most: 500 }, { edit: 'moveSlides', slides: ['Slide 3'], position: 'start' }, { edit: 'setNotes', slide: 'Slide 1', text: 'hidden from this list' })
+    file.does({ edit: 'setText', at: 'Slide 2/Table 2/B2', text: '121' }, { edit: 'setPosition', shapes: ['Slide 3/TextBox 4'], x: 99 }, { edit: 'setShapeStyle', shapes: ['Slide 1/Title 1'], look: { fill: '#FF0000' } }, { edit: 'setAxis', chart: 'Slide 3/Chart 6', axis: 'values', most: 500 }, { edit: 'moveSlides', slides: ['Slide 3'], where: 'start' }, { edit: 'setNotes', slide: 'Slide 1', text: 'hidden from this list' })
     const found = differences(before, file.deck), at = (place: string): unknown => found.find((d) => d.place === place)
     expect(at('Slide 3/Table 2/B2')).toEqual({ place: 'Slide 3/Table 2/B2', textBefore: '120', textAfter: '121' })
     expect([at('Slide 1/Chart 6'), at('Slide 2/Title 1')]).toEqual([{ place: 'Slide 1/Chart 6', textAfter: 'Looks different' }, { place: 'Slide 2/Title 1', textAfter: 'Looks different' }])

@@ -6,6 +6,7 @@ import { Nothing, Trouble, Waiting } from '../controls/loads.tsx'
 import { BinScreen, SharedScreen } from '../files/bin-screen.tsx'
 import { FilesScreen } from '../files/files-screen.tsx'
 import { SearchScreen } from '../files/search-screen.tsx'
+import { standsBefore } from '../hooks/page.ts'
 import { useConnection, useOffice, useOfficeView } from '../hooks/use-office.ts'
 import { useStore } from '../hooks/use-store.ts'
 import { ApprovalQuestion, ApprovalScreen } from '../review/approval.tsx'
@@ -29,7 +30,7 @@ export function Workspace({ files, ownApp }: WorkspaceProps): ReactNode {
 }
 function Kept({ me, files, ownApp, children }: WorkspaceProps & { readonly me: Me | undefined; readonly children?: ReactNode }): ReactNode {
   const waits = children !== undefined
-  return <>{me === undefined ? null : <div className="ao-kept" inert={waits}><Inside key={me.person.id} me={me} files={files} ownApp={ownApp} /></div>}{waits ? <div className="ao-door" data-over={me === undefined ? undefined : 'yes'}>{children}</div> : null}</>
+  return <>{me === undefined ? null : <div className="ao-kept" inert={waits}><Inside key={me.person.id} me={me} files={files} ownApp={ownApp} /></div>}{waits ? <div ref={standsBefore} className="ao-door" data-over={me === undefined ? undefined : 'yes'}>{children}</div> : null}</>
 }
 function Inside({ me, files, ownApp }: { readonly me: Me; readonly files: boolean; readonly ownApp: boolean }): ReactNode {
   const office = useOffice(), { screen, recent } = useOfficeView(), [rail, setRail] = useState<boolean | undefined>(undefined), here = screen.at === 'file' ? screen.id : undefined

@@ -5,7 +5,7 @@ import type { SheetReader, WorkbookReader } from './workbook.ts'
 export const unit = /\b(in|usd|eur|gbp|jpy|cny|us\$|[$€£¥])\s*(usd |eur |\$|€|£|¥)?\s*(thousands?|millions?|billions?|mn|mm|bn|m|k)\b|\b(thousands|millions|billions)\b|%|\b(bps|bp|usd|eur|gbp|jpy|cny|per cent|percent)\b|\((k|m|mm|mn|bn)\)/i
 export type RowKind = 'blank' | 'label' | 'heading' | 'body'
 export interface Block { readonly top: number; readonly headings: number; readonly bottom: number }
-export interface SheetLayout { readonly blocks: readonly Block[]; readonly labels: readonly number[]; readonly kinds: ReadonlyMap<number, RowKind> }
+export interface SheetLayout { readonly blocks: readonly Block[]; readonly labels: readonly number[]; readonly kinds: ReadonlyMap<number, RowKind>; readonly end: number }
 
 const dateFormat = (code: string): boolean => /[ymd]/i.test(code.replace(/"[^"]*"|\[[^\]]*\]|\\./g, '')) && !/general/i.test(code)
 const yearLike = (value: number): boolean => Number.isInteger(value) && value >= 1900 && value <= 2100
@@ -24,6 +24,12 @@ function kindOf(book: WorkbookReader, cells: readonly (readonly [number, Cell])[
 }
 const kindAt = (book: WorkbookReader, sheet: SheetReader, row: RowKey): RowKind => kindOf(book, [...(sheet.cellsIn(row) ?? [])].map(([column, cell]) => [sheet.columns.positionOf(column) ?? 0, cell]))
 const headingRows = (sheet: SheetReader): readonly RowKey[] => sheet.parts.tables.flatMap(({ area, headings }) => (headings ? [area.fromRow] : []))
+function firstWhere<T>(sorted: readonly T[], isPast: (one: T) => boolean): T | undefined {
+  let from = 0, to = sorted.length
+  while (from < to) { const middle = from + to >> 1, one = sorted[middle]; if (one !== undefined && isPast(one)) to = middle; else from = middle + 1 }
+  return sorted[from]
+}
+function blockIn(blocks: readonly Block[], row: number): Block | undefined { const next = firstWhere(blocks, (b) => b.bottom >= row); return next !== undefined && next.top <= row ? next : undefined }
 function blocksFrom(kinds: ReadonlyMap<number, RowKind>): SheetLayout {
   const rows = [...kinds].filter(([, kind]) => kind !== 'blank').sort(([a], [b]) => a - b), blocks: Block[] = []
   let open: Block | undefined
@@ -34,7 +40,7 @@ function blocksFrom(kinds: ReadonlyMap<number, RowKind>): SheetLayout {
     } else if (kind === 'body') { if (open === undefined) open = { top: at, headings: at - 1, bottom: at }; else open = { ...open, bottom: at } }
   }
   if (open !== undefined) blocks.push(open)
-  return { blocks, kinds, labels: rows.filter(([at, kind]) => kind === 'label' && !blocks.some((b) => b.top <= at && at <= b.bottom)).map(([at]) => at) }
+  return { blocks, kinds, labels: rows.filter(([at, kind]) => kind === 'label' && blockIn(blocks, at) === undefined).map(([at]) => at), end: Math.max(0, ...rows.slice(-1).map(([at, kind]) => (kind === 'label' ? at : at + 1))) }
 }
 function allKinds(book: WorkbookReader, sheet: SheetReader): Map<number, RowKind> {
   const kinds = new Map<number, RowKind>()
@@ -64,13 +70,13 @@ export class KeptLayout {
   }
 }
 export const layoutIn = (book: WorkbookReader, sheet: SheetReader): SheetLayout => book.layoutOf?.(sheet) ?? layoutOf(book, sheet)
-export const blockAt = (layout: SheetLayout, row: number): Block | undefined => layout.blocks.find((b) => b.top <= row && row <= b.bottom)
+export const blockAt = (layout: SheetLayout, row: number): Block | undefined => blockIn(layout.blocks, row)
 export const reach = (block: Block): number => block.bottom + 1
 export function coveredBy(layout: SheetLayout, row: number): { readonly from: number; readonly to: number } {
   const own = blockAt(layout, row)
   if (own !== undefined) return { from: own.top, to: reach(own) }
-  const first = layout.blocks.find((b) => b.top > row), next = first === undefined ? undefined : layout.labels.find((label) => label > first.bottom)
-  return { from: row, to: next === undefined ? Math.max(row, ...layout.blocks.map(reach), ...layout.labels) + 1 : next - 1 }
+  const first = firstWhere(layout.blocks, (b) => b.top > row), next = first === undefined ? undefined : firstWhere(layout.labels, (label) => label > first.bottom)
+  return { from: row, to: next === undefined ? Math.max(row, layout.end) + 1 : next - 1 }
 }
 export function headingsAbove(sheet: SheetReader, layout: SheetLayout, row: number, column: number): readonly string[] {
   const block = blockAt(layout, row), key = sheet.columns.keyAt(column)
@@ -89,13 +95,17 @@ export function labelOf(sheet: SheetReader, row: number): string | undefined {
   }
   return first?.text
 }
-export function unitsOver(sheet: SheetReader, layout: SheetLayout, row: number): readonly string[] {
-  const units: string[] = [], block = blockAt(layout, row)
-  for (const [at, kind] of layout.kinds) {
-    if (kind === 'blank' || at > (block === undefined ? row : reach(block))) continue
-    const cover = coveredBy(layout, at), key = sheet.rows.keyAt(at)
-    if (row < cover.from || row > cover.to || key === undefined) continue
-    for (const cell of sheet.cellsIn(key)?.values() ?? []) { const value = shownValue(cell); if (typeof value === 'string' && unit.test(value)) units.push(value) }
-  }
+function unitsIn(sheet: SheetReader, row: number): readonly string[] {
+  const key = sheet.rows.keyAt(row), cells = key === undefined ? undefined : sheet.cellsIn(key), units: string[] = []
+  for (const cell of cells?.values() ?? []) { const value = shownValue(cell); if (typeof value === 'string' && unit.test(value)) units.push(value) }
   return units
+}
+export const rowsWithUnits = (sheet: SheetReader, layout: SheetLayout): readonly number[] => [...layout.kinds.keys()].filter((at) => unitsIn(sheet, at).length > 0)
+export function unitsOver(sheet: SheetReader, layout: SheetLayout, rows: { readonly fromRow: number; readonly toRow: number }, among: Iterable<number> = layout.kinds.keys()): readonly string[] {
+  const lastFor = (row: number): number => { const block = blockAt(layout, row); return block === undefined ? row : reach(block) }, last = lastFor(rows.toRow)
+  return [...among].flatMap((at) => {
+    if (at > last || (layout.kinds.get(at) ?? 'blank') === 'blank') return []
+    const cover = coveredBy(layout, at), from = Math.max(rows.fromRow, cover.from), to = Math.min(rows.toRow, cover.to)
+    return from <= to && at <= lastFor(to) ? unitsIn(sheet, at) : []
+  })
 }

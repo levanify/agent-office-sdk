@@ -78,7 +78,8 @@
 .ao-doc .ao-pair > .ao-sides { flex-wrap: nowrap; }
 .ao-doc .ao-pair > .ao-sides .ao-press { height: 34px; padding: 0 8px; white-space: nowrap; }
 .ao-doc .ao-sides .ao-press { height: 28px; padding: 0 9px; }
-.ao-doc .ao-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ao-doc .ao-list { display: flex; flex-direction: column; margin: 0; list-style: none; }
+.ao-doc .ao-list:not(.ao-panel-part) { padding: 0; }
 .ao-doc .ao-jump { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; flex: 1; min-width: 0; width: 100%; padding: 5px 8px; border: 0; border-radius: var(--radius-s); background: transparent; text-align: start; }
 .ao-doc .ao-panel-part > .ao-jump { margin-inline: -8px; width: calc(100% + 16px); }
 .ao-doc .ao-jump:hover:not(:disabled) { background: var(--hover); }

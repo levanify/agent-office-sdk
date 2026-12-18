@@ -1,9 +1,9 @@
 import { attribute, child, childrenOf, elementsOf, textOf, type Element } from '@office/ooxml'
 import { isOn, others, valueOf } from './assembled.ts'
 import { contentWords, placeWords, uris } from './chart-rules.data.ts'
-import { labelContents, type CellTexts, type LabelPlace, type Labels, type NumberLook, type PointLabel } from './chart-spec.ts'
+import { labelContents, labelTints, type CellTexts, type LabelPlace, type Labels, type NumberLook, type PointLabel } from './chart-spec.ts'
 import { extension, extensionIn, putExtension, withPieces } from './extensions.ts'
-import { labelFromCell, labelFromText } from './write-labels.ts'
+import { labelFromCell, labelFromText, tintedLabel } from './write-labels.ts'
 
 export const readFormat = (parent: Element): NumberLook | undefined => {
   const format = child(parent, 'c:numFmt')
@@ -33,6 +33,8 @@ export function readSeriesLabels(e: Element, series: number, keys: readonly numb
     if (key === undefined) return []
     if (isOn(p, 'c:delete') === true) return [{ key, gone: true }]
     if (cells !== undefined && JSON.stringify(p) === JSON.stringify(linked ? labelFromCell(labels, series, index) : labelFromText(labels, index))) return []
+    const tint = labelTints.find((t) => JSON.stringify(tintedLabel(labels, t, series, index, linked)) === JSON.stringify(p))
+    if (tint !== undefined) return [{ key, tint }]
     return [{ key, parts: elementsOf(p).filter((x) => x.name !== 'c:idx' && x.name !== 'c:delete') }]
   })
   return { ...labels, points }

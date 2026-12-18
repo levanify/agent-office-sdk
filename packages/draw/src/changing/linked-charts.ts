@@ -1,0 +1,82 @@
+import { Amount, UserText, isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { matched, withData } from '../charts/change-data.ts'
+import type { ChartSpec, Data, Name, Value } from '../charts/chart-spec.ts'
+import { givenLines } from '../charts/derived.ts'
+import type { CellBlock, HasCharts } from '../charts/has-charts.ts'
+import type { NewData, NewDots, NewSeries } from '../charts/new-data.ts'
+import { cellText, onlyNumbers, tableFrom } from '../charts/table-from-cells.ts'
+import type { Link } from '../model/margin.ts'
+import { Gathering } from './chart-source.ts'
+import { chartAt, chartStep, dataOf, linksOf, type ChartReason, type ChartStep } from './chart-step.ts'
+import { sourceOfLink } from './linking.ts'
+
+interface Held { readonly data: NewData; readonly numbers: readonly number[] }
+const bare = (values: Data): NewSeries => ({ values: { values: values.values, format: values.format } })
+function heldData(spec: ChartSpec): Held {
+  const { plot, finance } = spec
+  if (plot.kind === 'dots') return { numbers: plot.series.map((s) => s.number), data: { kind: 'dots', series: plot.series.map((s): NewDots => ({ name: s.name, x: s.x, y: s.y, size: s.size, texts: s.labels?.cells })) } }
+  const own = finance?.kind === 'bridge' ? [finance.steps] : finance?.kind === 'football_field' ? [finance.low, ...(finance.middle === undefined ? [] : [finance.middle]), finance.high] : undefined, lines = givenLines(spec)
+  return { numbers: own === undefined ? lines.map((l) => l.number) : own.map((_, i) => i), data: { kind: 'table', labels: plot.rows.labels, series: own === undefined ? lines.map((l) => ({ ...bare(l.values), name: l.name })) : own.map(bare) } }
+}
+export function numbersGiven(spec: ChartSpec, data: NewData): readonly number[] {
+  const { finance, plot } = spec
+  if (finance?.kind === 'bridge' || finance?.kind === 'football_field') return data.series.map((_, i) => i)
+  const found = plot.kind === 'dots' ? matched(plot.series, data.series) : matched(givenLines(spec), data.series)
+  let next = spec.nextSeries
+  return found.map((s) => s?.number ?? next++)
+}
+export const feeding = (links: readonly Link[], numbers: readonly number[], labels = true): readonly Link[] => links.flatMap((link) => {
+  const { feeds } = link
+  if (feeds === undefined) return [link]
+  if (!labels && (feeds.part === 'labels' || feeds.part === 'outer')) return []
+  return [{ ...link, feeds: { ...feeds, part: feeds.part === 'table' && !labels ? 'columns' as const : feeds.part, series: feeds.series.map((i) => Amount.parse(numbers[i] ?? -1)) } }]
+})
+
+const inLine = (block: CellBlock): { readonly values: readonly Value[]; readonly texts: readonly (string | null)[] } => { const values = block.values.flat(), codes = block.formats.flat(); return { values, texts: values.map((v, i) => cellText(v, codes[i])) } }
+const otherShape = (link: Link): Refusal<ChartReason> => refuse('different_lengths', `${link.address} does not have the same columns as when the chart was made. Use setChartData to say what the chart shows now`)
+function read(held: Held, link: Link, block: CellBlock): { readonly held: Held; readonly link: Link } | Refusal<ChartReason> {
+  const { data, numbers } = held, { feeds } = link
+  if (feeds === undefined) return { held, link }
+  const place = (i: number): number => feeds.series.findIndex((n) => n === numbers[i]), renamed = (name: Name | undefined, said: string | undefined, before: string | undefined): Name | undefined => (said !== undefined && said !== '' && before !== undefined && name?.text === before ? { text: said } : name)
+  const named = (said: readonly (string | undefined)[]): Link => ({ ...link, feeds: { ...feeds, names: said.map((s) => UserText.parse(s ?? '')) } })
+  if (feeds.part === 'table' || feeds.part === 'columns') {
+    const table = tableFrom(block, feeds.across === true ? 'rows' : 'columns').data
+    if (data.kind !== 'table' || table.kind !== 'table' || table.series.length !== feeds.series.length) return otherShape(link)
+    const series = data.series.map((s, i): NewSeries => { const at = place(i), next = table.series[at]; return next === undefined ? s : { name: renamed(s.name, next.name?.text, feeds.names?.[at]), values: { ...s.values, values: next.values.values } } })
+    return { held: { numbers, data: { ...data, series, labels: feeds.part === 'table' && table.labels.kind !== 'none' ? table.labels : data.labels } }, link: named(table.series.map((s) => s.name?.text)) }
+  }
+  const { values, texts } = inLine(block), put = (before: Data | undefined): Data => ({ ...before, values: onlyNumbers(values) })
+  if (feeds.part === 'name') {
+    const again = <S extends NewSeries | NewDots>(s: S, i: number): S => (place(i) < 0 ? s : { ...s, name: renamed(s.name, texts[0] ?? undefined, feeds.names?.[0]) })
+    return { link: named([texts[0] ?? undefined]), held: { numbers, data: data.kind === 'dots' ? { ...data, series: data.series.map(again) } : { ...data, series: data.series.map(again) } } }
+  }
+  if (data.kind === 'dots') return { link, held: { numbers, data: { ...data, series: data.series.map((s, i) => (place(i) < 0 ? s : feeds.part === 'x' ? { ...s, x: put(s.x) } : feeds.part === 'y' ? { ...s, y: put(s.y) } : feeds.part === 'size' ? { ...s, size: put(s.size) } : feeds.part === 'texts' ? { ...s, texts: { texts } } : s)) } } }
+  if (feeds.part === 'values') return { link, held: { numbers, data: { ...data, series: data.series.map((s, i) => (place(i) < 0 ? s : { ...s, values: put(s.values) })) } } }
+  const { labels } = data, level = feeds.part === 'outer' ? feeds.level ?? 1 : 0, numeric = labels.levels.length <= 1 && values.some((v) => typeof v === 'number') && values.every((v) => v === null || typeof v === 'number')
+  return { link, held: { numbers, data: { ...data, labels: numeric ? { ...labels, kind: 'numbers', levels: [values] } : { ...labels, kind: labels.levels.length > 1 ? 'levels' : 'text', levels: labels.levels.map((l, i) => (i === level ? texts : l)) } } } }
+}
+
+const numbersIn = (data: NewData): readonly (readonly Value[])[] => (data.kind === 'dots' ? data.series.flatMap((s) => [s.x.values, s.y.values, s.size?.values ?? []]) : data.series.map((s) => s.values.values))
+function losesNumber(before: NewData, after: NewData): boolean {
+  const now = numbersIn(after)
+  return numbersIn(before).some((values, i) => values.some((v, j) => typeof v === 'number' && j < (now[i]?.length ?? 0) && now[i]?.[j] === null))
+}
+export const canFollow = (file: HasCharts, at: string): boolean => linksOf(file, at).some((l) => l.feeds !== undefined)
+export function updatedChart(file: HasCharts, at: string, context: Context, oldIsFine: boolean | undefined): ChartStep | Refusal<ChartReason> {
+  const found = chartAt(file, at)
+  if (isRefusal(found)) return found
+  const chart = dataOf(found), links: Link[] = []
+  const before = heldData(chart.spec)
+  let held = before
+  for (const link of linksOf(file, at)) {
+    const to = new Gathering(file.charts, context, { artifact: link.artifact, oldIsFine }, found.at), block = to.block(sourceOfLink(link))
+    if (isRefusal(block)) return block
+    const next = read(held, link, block), [fresh] = to.links
+    if (isRefusal(next)) return next
+    held = next.held
+    if (fresh !== undefined) links.push({ ...next.link, address: fresh.address, revision: fresh.revision, mark: fresh.mark, state: 'current', ...(fresh.confirmedBy === undefined ? {} : { confirmedBy: fresh.confirmedBy }) })
+  }
+  if (losesNumber(before.data, held.data)) return refuse('no_numbers', 'A cell that gave the chart a number is now empty or holds an error. Repair the source, or use setChartData to say what the chart shows now')
+  const next = withData(chart, held.data, found.house, found.source)
+  return isRefusal(next) ? next : chartStep(found, next, links.map((link) => ({ id: link.id, link })))
+}

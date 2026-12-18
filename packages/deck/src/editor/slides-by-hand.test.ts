@@ -43,7 +43,7 @@ class Desk {
 }
 function desk(): Desk {
   const made = new Desk(), layout = layoutsOf(made.deck).find((l) => l.type === 'blank')?.name ?? '', rect = (name: string, x: number, y: number, rotation = 0): RawEdit => ({ edit: 'addShape', slide: 'Slide 1', kind: 'rect', position: { x, y, width: 100, height: 60, rotation }, name, text: name })
-  expect(made.says({ edit: 'addSlide', layout, position: 'end' })).toBeUndefined()
+  expect(made.says({ edit: 'addSlide', layout, where: 'end' })).toBeUndefined()
   expect(made.says(rect('Plum', 100, 100), rect('Pear', 300, 140), rect('Turned', 500, 200, 30), rect('Inner', 600, 400), rect('Other', 720, 400), { edit: 'groupShapes', shapes: ['Slide 1/Inner', 'Slide 1/Other'], group: true })).toBeUndefined()
   return made
 }
@@ -93,7 +93,7 @@ it('T12 finds words across runs of different looks and in groups, and the check 
   const made = desk(), long = Array.from({ length: 9 }, () => 'a long line').join('\n'), count = (wanted: string, sameCase: boolean, whole: boolean): number => foundIn(made.deck, wanted, sameCase, whole).length
   expect(made.says({ edit: 'setText', at: 'Slide 1/Pear', text: long }, { edit: 'setText', at: 'Slide 1/Plum', text: 'Sales grew 12%' }, { edit: 'setTextStyle', at: 'Slide 1/Plum', style: { bold: true }, part: { from: 2, to: 8 } }, { edit: 'setPosition', shapes: ['Slide 1/Turned'], x: 1200 })).toBeUndefined()
   expect([count('sales GREW', false, false), count('sales', true, false), count('gre', false, true), count('inner', false, true)]).toEqual([1, 0, 0, 1])
-  const work = slideFindings(made.deck, made.pages)
+  const work = slideFindings(made.deck, made.pages, [])
   let step = work.next()
   while (step.done !== true) step = work.next()
   const found: readonly Finding[] = step.value, of = (kind: string): readonly string[] => found.filter((f) => f.kind === kind).map((f) => f.title)

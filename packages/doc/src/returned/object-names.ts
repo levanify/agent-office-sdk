@@ -9,8 +9,6 @@ function printOf(bytes: Uint8Array): string {
   for (const byte of bytes) hash = Math.imul(hash ^ byte, 0x01000193)
   return `${bytes.length}-${(hash >>> 0).toString(36)}`
 }
-const prints = new WeakMap<Uint8Array, string>()
-function printKept(bytes: Uint8Array): string { const known = prints.get(bytes) ?? printOf(bytes); prints.set(bytes, known); return known }
 const points = (emu: string | undefined): string => String(Math.round(Number(emu ?? 0) / emuPerPoint))
 function chartSaid(doc: DocReader, path: string, id: string | undefined): string {
   const target = doc.relation(path, id)?.target, xml = target === undefined ? undefined : doc.chart(target), opened = xml?.name === 'c:chartSpace' ? openChart({ xml }) : undefined
@@ -22,7 +20,7 @@ export function thingSaid(doc: DocReader, path: string, node: Element): ThingSai
   let chart: string | undefined
   for (const e of everyElement(shown)) {
     const media = e.name === 'a:blip' ? e.attributes['r:embed'] ?? e.attributes['r:link'] : e.name === 'v:imagedata' ? e.attributes['r:id'] : undefined, relation = doc.relation(path, media)
-    if (relation !== undefined) { const held = doc.media(relation.target); pictures.push(held === undefined ? relation.target : printKept(held.bytes)) }
+    if (relation !== undefined) { const held = doc.media(relation.target); pictures.push(held === undefined ? relation.target : printOf(held.bytes)) }
     if (e.name === 'c:chart') chart = chartSaid(doc, path, e.attributes['r:id'])
     if (e.name === 'w:t' || e.name === 'm:t' || e.name === 'w:delText') texts.push(textOf(e))
     if (e.name === 'wp:extent') detail.push(`size ${points(e.attributes['cx'])} ${points(e.attributes['cy'])}`)

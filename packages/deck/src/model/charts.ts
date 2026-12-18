@@ -1,8 +1,9 @@
 import { Amount, KeptXml, UserText, isRefusal, refuse, type Context, type Refusal } from '@office/core'
 import { child, element, isElement, withAttributes, withChildren, type Element } from '@office/ooxml'
-import { overlayId, workbookId, type ChartFiles, type ChartSeat, type ChartWriter, type House, type WantedSeat } from '@office/draw'
+import { overlayId, plainTheme, workbookId, type ChartFiles, type ChartSeat, type ChartWriter, type House, type WantedSeat } from '@office/draw'
 import { anchorOf, placeAt } from './address.ts'
 import { applyChanges } from './changes.ts'
+import { paletteOf } from './colour.ts'
 import type { Deck } from './deck.ts'
 import { ShapeId, SlideId } from './ids.ts'
 import { surroundings } from './inherit.ts'
@@ -27,7 +28,7 @@ const pointingAt = (chart: Element, name: string, id: string): Element => withCh
 const sameBytes = (a: Uint8Array, b: Uint8Array): boolean => a === b || (a.length === b.length && a.every((x, i) => x === b[i]))
 const amount = (n: number): Amount => Amount.parse(n)
 
-export class DeckCharts implements ChartWriter {
+export class DeckCharts implements ChartWriter<string> {
   readonly #deck: Deck
   constructor(deck: Deck) { this.#deck = deck }
   readonly find = (address: string): UserText | Refusal<'invalid'> => {
@@ -46,11 +47,13 @@ export class DeckCharts implements ChartWriter {
     const xml = book === undefined ? tree : pointingAt(tree, 'c:externalData', workbookId)
     return { xml: drawn === undefined ? xml : pointingAt(xml, 'c:userShapes', overlayId), workbook: book, overlay: drawn }
   }
-  readonly house = (): House => ({ size: 12, background: false })
+  readonly house = (at: string): House => ({
+    size: 12, background: false, theme: () => { const id = at.split('/')[0], slide = this.#deck.slides.find((s) => s.id === id), around = slide === undefined ? undefined : surroundings(this.#deck, slide.path); return around === undefined ? plainTheme() : { ...plainTheme(), colours: paletteOf(around).colours } },
+  })
   readonly held = (at: string): ChartFiles | undefined => this.files(at)
   readonly fresh = (files: ChartFiles): ChartFiles => files
   readonly cells = (): undefined => undefined
-  readonly seat = (wanted: WantedSeat, context: Context): ChartSeat | Refusal<'invalid'> => {
+  readonly seat = (wanted: WantedSeat<string>, context: Context): ChartSeat | Refusal<'invalid'> => {
     const deck = this.#deck, slide = slideAt(deck, wanted.on)
     if (isRefusal(slide)) return slide
     const tree = deck.tree(slide.path), box = wanted.on.includes('/') || wanted.on.startsWith('s_') ? this.#emptyBox(wanted.on) : undefined

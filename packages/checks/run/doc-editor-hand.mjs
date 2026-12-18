@@ -28,10 +28,10 @@ export class Hand {
     await this.press('Escape Escape Escape'); await this.page.mouse.move(4, 4); await this.settled(); await this.settled()
     const equal = await this.page.evaluate(() => { const strip = (doc) => doc.paths.map((path) => JSON.stringify(doc.tree(path))).join('\n'); return strip(globalThis.host.view().reader) === strip(globalThis.host.server()) })
     if (!equal) return 'the page and the server hold different documents'
-    const shot = async () => { await this.page.evaluate(() => document.activeElement?.blur()); await this.calm(); return this.page.locator('.ao-doc-desk').screenshot() }, top = await this.page.evaluate(() => document.querySelector('.ao-doc-scroll').scrollTop)
+    const top = await this.page.evaluate(() => document.querySelector('.ao-doc-scroll').scrollTop), scroll = (y) => this.page.evaluate((to) => { document.querySelector('.ao-doc-scroll').scrollTop = to }, y), shot = async () => { await this.page.evaluate(() => document.activeElement?.blur()); await scroll(top + 90); await this.calm(); await scroll(top); await this.calm(); return this.page.locator('.ao-doc-desk').screenshot() }
     const before = await shot()
     await this.page.evaluate(() => { globalThis.openAgain() }); await this.page.waitForTimeout(500); await this.settled()
-    await this.page.evaluate((y) => { document.querySelector('.ao-doc-scroll').scrollTop = y }, top); await this.settled()
+    await scroll(top); await this.settled()
     const after = await shot()
     if (!before.equals(after)) { this.differ = [before, after]; return 'the pages drawn after small steps are not the pages drawn anew' }
     return undefined

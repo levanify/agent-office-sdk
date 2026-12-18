@@ -10,7 +10,7 @@ import { every } from './lifetime.ts'
 import { WorkerPool } from './worker-pool.ts'
 
 export interface LicenceFile { readonly file: string; readonly publicKey: string }
-export interface StartOptions extends Pick<ServerOptions, 'database' | 'files' | 'signInWith' | 'alsoFrom' | 'server'> {
+export interface StartOptions extends Pick<ServerOptions, 'database' | 'files' | 'signInWith' | 'alsoFrom' | 'addressHeader' | 'server'> {
   readonly address: string
   readonly port: number
   readonly host?: string
@@ -21,7 +21,8 @@ export interface StartOptions extends Pick<ServerOptions, 'database' | 'files' |
 }
 export interface Started { readonly office: Office; readonly address: string; readonly firstLink: string | undefined }
 
-const toTheLog = (error: unknown): void => { process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`) }
+export const lineFor = (error: unknown): string => (error instanceof Error ? `${error.stack ?? error.message}${error.cause === undefined ? '' : `\nCaused by: ${lineFor(error.cause)}`}` : String(error))
+const toTheLog = (error: unknown): void => { process.stderr.write(`${lineFor(error)}\n`) }
 export const fileWorkers = (fontFolder: URL, report: (error: unknown) => void, limits: { readonly workers?: number; readonly seconds?: number; readonly megabytes?: number } = {}): WorkerPool =>
   new WorkerPool({ ...limits, entry: new URL('./file-worker.ts', import.meta.url), gives: { fontFolder: fontFolder.href }, report })
 

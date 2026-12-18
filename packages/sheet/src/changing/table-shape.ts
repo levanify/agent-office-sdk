@@ -13,6 +13,7 @@ import { words } from './lasting.ts'
 import { allNames, whyBadName } from './name-rules.ts'
 import { headingText } from './put-writes.ts'
 import type { Recording } from './recording.ts'
+import { releaseRows } from './released-rows.ts'
 import { blocksOf } from './splitting.ts'
 import { renameHeadings, renameTable } from './table-words.ts'
 import { nameOf, whyNotWrite, whyProtected, type WhyNot } from './writing.ts'
@@ -70,10 +71,12 @@ export function putTable(to: Recording, sheetId: SheetId, { id, name, area, head
     columns.push({ ...was, column, name: next })
     if (headings) { const cell = sheet.cell(area.fromRow, column); if (cell?.typed !== next || cell.formula !== undefined) to.content(sheetId, area.fromRow, column, { typed: next }) }
   }
-  const made = Table.parse({ firstColumn: false, lastColumn: false, rowStripes: true, columnStripes: false, look: 'TableStyleMedium2', ...old, ...look, id, name: words(name), area, headings, totals: old?.totals ?? false, columns, filter: filter && headings ? { columns: [], ...old?.filter, area: { ...area, ...(old?.totals === true ? { toRow: sheet.rows.keyAt(box.toRow - 1) } : {}) } } : undefined })
+  const made = Table.parse({ firstColumn: false, lastColumn: false, rowStripes: true, columnStripes: false, look: 'TableStyleMedium2', ...old, ...look, id, name: words(name), area, headings, totals: old?.totals ?? false, columns, filter: filter && headings ? { ...old?.filter, columns: (old?.filter?.columns ?? []).filter((c) => columns.some((x) => x.column === c.column)), area: { ...area, ...(old?.totals === true ? { toRow: sheet.rows.keyAt(box.toRow - 1) } : {}) } } : undefined })
   const { tables } = to.sheet(sheetId).parts
   to.part(sheetId, 'tables', old === undefined ? [...tables, made] : tables.map((t) => (t.id === id ? made : t)))
   if (renamed.size > 0) renameHeadings(to, name, renamed)
+  const filtered = old?.filter === undefined ? undefined : boxIn(sheet, old.filter.area)
+  if (filtered !== undefined && made.filter?.columns.length !== old?.filter?.columns.length) releaseRows(to, sheetId, filtered)
 }
 export type Totals = ReadonlyMap<ColumnKey, (typeof totalKinds)[number]>
 export function putTotals(to: Recording, sheetId: SheetId, id: TableId, totals: Totals | undefined): void {

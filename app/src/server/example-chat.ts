@@ -19,7 +19,7 @@ export async function startExampleChat({ office, key, port, folder, person, paus
   const chat = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     const asked = Asked.parse(JSON.parse(await text(request))), door = await people.agentOf(person)
     response.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' })
-    await new ExampleAgent(door, (line) => { response.write(`${JSON.stringify(line)}\n`) }, pause).answer(asked)
+    await new ExampleAgent(door, (line) => { response.write(`${JSON.stringify(line)}\n`) }, pause).answer(asked).catch((error: unknown) => { people.forgetAgentOf(person); throw error })
     response.end()
   }
   const answer = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {

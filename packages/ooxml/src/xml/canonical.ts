@@ -9,8 +9,16 @@ export function namespaceOf(prefix: string): string | undefined {
   return undefined
 }
 
+function oddlyQuoted(text: string): boolean {
+  for (const { index } of text.matchAll(/=\s*'|\s=\s*"|=\s+"/g)) {
+    let at = index
+    while (at > 0 && text.charCodeAt(at) !== 60 && text.charCodeAt(at) !== 62) at--
+    if (text.charCodeAt(at) === 60 && text.charCodeAt(at + 1) !== 63) return true
+  }
+  return false
+}
 function usual(text: string): boolean {
-  if (text.includes('<!')) return false
+  if (text.includes('<!') || oddlyQuoted(text)) return false
   for (let at = text.indexOf('xmlns'); at >= 0; at = text.indexOf('xmlns', at + 5)) {
     const is = text.indexOf('=', at), prefix = text.charAt(at + 5) === ':' ? text.slice(at + 6, is).trim() : ''
     let from = is + 1

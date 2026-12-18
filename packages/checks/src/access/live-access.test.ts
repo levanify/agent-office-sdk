@@ -6,11 +6,10 @@ import { LivePerson, overTheWire } from '../server/live-person.ts'
 import { Browser } from '../server/browser.ts'
 import { good, idIn, numberIn, type Caller } from '../server/test-office.ts'
 import { takesFrom } from './marked-files.ts'
-import { words, wordsIn } from './marked-words.ts'
+import { words } from './marked-words.ts'
 import { realOffice, type RealOffice } from './office-with-real-files.ts'
 import { crowd, type Crowd } from './people-at-the-door.ts'
 
-const beyond = (word: string): boolean => !wordsIn(word).length
 describe('the live line of a file that somebody may not open', () => {
   let its: RealOffice, all: Crowd
   beforeAll(async () => { its = await realOffice(); all = await crowd(its) }, 120_000)
@@ -58,7 +57,6 @@ describe('the live line of a file that somebody may not open', () => {
       for (const word of [words.note.word, words.speaker.word, 'setNote']) expect([word, c.includes(word)]).toEqual([word, false])
       for (const live of [viewer, commenter, editor]) live.leave()
     }
-    expect(beyond('x')).toBe(true)
   }, 60_000)
   it('P03 ends an open line in the moment that access ends, and sends not one change after it', async () => {
     const { files: { report }, people: { edi }, acme: { boss } } = all, live = await dials(edi.key, report)

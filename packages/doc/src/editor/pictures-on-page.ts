@@ -18,6 +18,10 @@ export function pictureFacts(doc: DocReader, address: string): PictureFacts | un
 }
 export const picturesOnPage = (laid: LaidPages, page: number): readonly PictureHere[] => laid.drawingsOn(page)
 const holds = (node: Element, drawing: Element): boolean => { for (const e of everyElement(node)) if (e === drawing) return true; return false }
+export function isChart(doc: DocReader, address: string): boolean {
+  const [block = '', number = ''] = address.split('/d'), id = readBlockId(block), p = id === undefined ? undefined : doc.find(id)
+  return p !== undefined && id !== undefined && picturesIn(doc, p, id).some((x) => x.chart && x.number === number)
+}
 export function pictureSpot(doc: DocReader, address: string): { readonly block: string; readonly at: number } | undefined {
   const [block = '', number = ''] = address.split('/d'), id = readBlockId(block), p = id === undefined ? undefined : doc.find(id), drawing = p === undefined || id === undefined ? undefined : picturesIn(doc, p, id).find((x) => x.number === number)?.drawing
   const piece = p === undefined || drawing === undefined ? undefined : doc.inline(p).pieces.find((x) => x.kind === 'object' && holds(x.node, drawing))

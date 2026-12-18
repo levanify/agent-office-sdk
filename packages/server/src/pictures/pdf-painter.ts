@@ -1,4 +1,4 @@
-import type { FontBook, Instruction, Paint } from '@office/draw'
+import { coveredOf, type Cut, type FontBook, type Frame, type Instruction, type Paint } from '@office/draw'
 import type PDFDocument from 'pdfkit'
 import type { PdfColour, PdfImage } from 'pdfkit'
 import { inPdfKind, type ReadyPicture, type ReadyPictures } from './drawn-pictures.ts'
@@ -6,6 +6,8 @@ import { inPdfKind, type ReadyPicture, type ReadyPictures } from './drawn-pictur
 type Of<Kind extends Instruction['kind']> = Extract<Instruction, { readonly kind: Kind }>
 const short = (n: number): string => { const text = (Math.round(n * 1000) / 1000).toString(); return text.includes('e') ? '0' : text }
 const hex = (n: number): string => n.toString(16).padStart(4, '0')
+export type Cutting = (picture: ReadyPicture, cut: Cut) => Uint8Array | undefined
+const whole: Readonly<Cut> = { left: 0, top: 0, right: 0, bottom: 0 }
 const safeLink = /^(https?:|mailto:)/i
 
 export class PdfPainter {
@@ -14,12 +16,15 @@ export class PdfPainter {
   readonly #pictures: ReadyPictures
   readonly #opened = new Map<ReadyPicture, PdfImage | undefined>()
   readonly #notes = new Set<string>()
+  readonly #cut: Cutting
+  readonly #parts = new Map<ReadyPicture, Map<string, PdfImage | undefined>>()
   #around: ReadyPicture | undefined
   #alpha = 1
-  constructor(document: PDFDocument, fonts: FontBook, pictures: ReadyPictures) {
+  constructor(document: PDFDocument, fonts: FontBook, pictures: ReadyPictures, cut: Cutting) {
     this.#document = document
     this.#fonts = fonts
     this.#pictures = pictures
+    this.#cut = cut
   }
   get notes(): ReadonlySet<string> { return this.#notes }
   readonly draw = (instructions: readonly Instruction[]): void => {
@@ -113,9 +118,20 @@ export class PdfPainter {
     const ready = (this.#around === undefined ? this.#pictures.get(media) : this.#around.inside(media))?.recoloured(recolour)
     if (ready === undefined || frame.width <= 0 || frame.height <= 0) return
     if (tile !== undefined) { const { picture, mark } = ready.tiled(frame, tile); this.#drawing(picture, mark, opacity ?? 1); return }
+    const { inside, rest } = coveredOf(crop ?? whole), part = Object.values(inside).some((side) => side > 0) ? this.#part(ready, inside) : undefined
+    if (part !== undefined) { this.#placed(part, frame, rest, opacity); return }
     if (ready.image === undefined) { this.#drawing(ready, ready.placed(frame, crop), opacity ?? 1); return }
-    const image = this.#image(ready), { left, top, right, bottom } = crop ?? { left: 0, top: 0, right: 0, bottom: 0 }, width = frame.width / Math.max(0.0001, 1 - left - right), height = frame.height / Math.max(0.0001, 1 - top - bottom)
-    if (image === undefined) return
+    const image = this.#image(ready)
+    if (image !== undefined) this.#placed(image, frame, rest, opacity)
+  }
+  #part(ready: ReadyPicture, inside: Cut): PdfImage | undefined {
+    const known = this.#parts.get(ready) ?? new Map<string, PdfImage | undefined>(), key = JSON.stringify(inside)
+    if (!known.has(key)) { const cut = this.#cut(ready, inside); known.set(key, cut === undefined ? undefined : this.#embedded(cut)) }
+    this.#parts.set(ready, known)
+    return known.get(key)
+  }
+  #placed(image: PdfImage, frame: Frame, { left, top, right, bottom }: Cut, opacity: number | undefined): void {
+    const width = frame.width / Math.max(0.0001, 1 - left - right), height = frame.height / Math.max(0.0001, 1 - top - bottom)
     this.#document.save().path(`M${frame.x} ${frame.y}H${frame.x + frame.width}V${frame.y + frame.height}H${frame.x}Z`).clip().fillOpacity(this.#alpha * (opacity ?? 1))
     this.#document.image(image, frame.x - left * width, frame.y - top * height, { width, height })
     this.#document.restore()

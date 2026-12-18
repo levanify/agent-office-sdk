@@ -53,8 +53,8 @@ export function undeclared(tree: Element): Plain {
       if ((found.get(prefix) ?? uri) !== uri) clash = true
       found.set(prefix, uri)
     }
-    const children = e.children.filter((c) => typeof c !== 'string' || c.trim() !== '' || elementsOf(e).length === 0).map((c) => (typeof c === 'string' ? c : walk(c)))
-    return { name: e.name, attributes: own ? Object.fromEntries(Object.entries(e.attributes).filter(([name]) => !name.startsWith('xmlns:'))) : e.attributes, children }
+    const bare = e.children.length === 1 && typeof e.children[0] === 'string' ? e.children : e.children.filter((c) => typeof c !== 'string' || c.trim() !== '' || elementsOf(e).length === 0).map((c) => (typeof c === 'string' ? c : walk(c)))
+    return { name: e.name, attributes: own ? Object.fromEntries(Object.entries(e.attributes).filter(([name]) => !name.startsWith('xmlns:'))) : e.attributes, children: bare }
   }
   const plain = walk(tree), used = prefixesUsed(plain)
   return { tree: plain, clash, prefixes: [...found].filter(([prefix]) => used.has(prefix) && prefix !== 'ao' && !always.some(([p]) => p === prefix) && namespaceOf(prefix) === undefined).sort(([a], [b]) => (a < b ? -1 : 1)) }

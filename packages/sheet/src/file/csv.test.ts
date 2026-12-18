@@ -62,4 +62,11 @@ describe('a file with separated values', () => {
     const sheet = book.sheets[0]?.id
     expect(sheet === undefined ? '' : writeCsv(book, sheet)).toBe('2026-12-19,2026-12-19 06:00:00,1.23456,36:00,-3\r\n')
   })
+  it('T14 reads small percentages, and keeps what is too large or too small for a number as text', () => {
+    expect(read('0.0000001%,0.07%,12%,1.5E-9%')).toEqual([[1e-9, 0.0007, 0.12, 1.5e-11]])
+    expect(read('1E+310,-1E+310,1E+310%,1E-400,0E+10')).toEqual([['1E+310', '-1E+310', '1E+310%', '1E-400', 0]])
+  })
+  it('T14 keeps the difference between an empty text and an empty cell, there and back', () => {
+    for (const text of ['a,"",c\r\n', 'a,""\r\n', '""\r\n', 'a,""\r\nb,\r\n', 'a,,c\r\n']) { const book = readCsv(bytesOfText(text), 'Data'), [sheet] = book.sheets; expect(sheet === undefined ? '' : writeCsv(book, sheet.id)).toBe(text) }
+  })
 })

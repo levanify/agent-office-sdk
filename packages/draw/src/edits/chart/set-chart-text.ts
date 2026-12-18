@@ -6,7 +6,7 @@ import { seriesNamed } from '../../charts/find-in-chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
 import { Gathering, nameFrom } from '../../changing/chart-source.ts'
 import { chartAt, chartStep, newLinks } from '../../changing/chart-step.ts'
-import { ChartAt, LabelLook, SeriesRef, Words, wrongColour } from '../../changing/chart-words.ts'
+import { ChartAt, LabelLook, SeriesRef, Words } from '../../changing/chart-words.ts'
 import { asStep } from './put-chart-back.ts'
 
 export const setChartText = defineEdit<HasCharts, WritesCharts>()({
@@ -16,9 +16,8 @@ export const setChartText = defineEdit<HasCharts, WritesCharts>()({
     legend: z.enum(['right', 'left', 'top', 'bottom', 'corner']).nullable().optional(), legendLeavesOut: z.array(SeriesRef).max(255).optional(), legendWords: Words.optional(), table: z.boolean().optional(),
   }),
   resolve: (file, { chart: address, title, legendLeavesOut, ...change }, context) => {
-    const found = chartAt(file, address), wrong = wrongColour(change)
+    const found = chartAt(file, address)
     if (isRefusal(found)) return found
-    if (wrong !== undefined) return wrong
     const to = new Gathering(file.charts, context, {}, found.at), named = title === null || title === undefined ? title : nameFrom(to, title), leftOut: number[] = []
     if (isRefusal(named)) return named
     for (const wanted of legendLeavesOut ?? []) { const series = seriesNamed(found.chart, wanted); if (isRefusal(series)) return series; leftOut.push(series.number) }

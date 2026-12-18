@@ -38,8 +38,8 @@ export class Session {
   readonly signOut = async (): Promise<void> => { await this.#pages.signOut(); this.#store.put({ state: 'out', was: undefined }) }
 
   async #arrived(arrival: Arrival): Promise<void> {
-    const [only, another] = arrival.organisations
-    if (only !== undefined && another === undefined) await this.choose(only.id)
+    const [only, another] = arrival.organisations, before = arrival.organisations.find(({ id }) => id === this.#was?.organisation.id) ?? (another === undefined ? only : undefined)
+    if (before !== undefined) await this.choose(before.id)
     else this.#store.put({ state: 'choosing', arrival, was: this.#was })
   }
   async #ask(): Promise<Me | undefined> {

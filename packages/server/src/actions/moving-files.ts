@@ -44,20 +44,13 @@ export async function sizeToArrive(desk: Desk, id: string, key: string): Promise
   })))
 }
 export async function takeUpload(desk: Desk, id: string, key: string, bytes: Uint8Array): Promise<true | Refusal> {
-  const { files } = desk.keeper.world, saved: { readonly organisation: string; readonly path: string }[] = []
-  const answer = orEnded(await unlessShut(() => desk.database.withAddress(key, async (tx, who): Promise<true | Refusal> => {
+  return orEnded(await unlessShut(() => desk.database.withAddress(key, async (tx, who): Promise<true | Refusal> => {
     const its = await tx.one(upload.byKey, { id, print: printOf(key) })
     if (its?.usable !== true) return ended()
     if (its.size !== bytes.length) return refuse('invalid', `This file has ${bytes.length} bytes, and ${its.size} were announced`)
-    const path = await files.put(who.organisation_id, 'uploads', bytes)
-    saved.push({ organisation: who.organisation_id, path })
-    await tx.tell(upload.arrived, { id, path })
+    await tx.tell(upload.arrived, { id, path: await desk.keeper.world.files.put(who.organisation_id, 'uploads', bytes) })
     return true
-  })).catch(async (error: unknown) => {
-    for (const { organisation, path } of saved) await files.remove(organisation, path)
-    throw error
-  }))
-  return answer
+  })))
 }
 export async function giveExport(desk: Desk, id: string, key: string): Promise<FileSent | Refusal> {
   return orEnded(await unlessShut(() => desk.database.withAddress(key, async (tx, who): Promise<FileSent | Refusal> => {

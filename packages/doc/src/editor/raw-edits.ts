@@ -1,4 +1,5 @@
 import type { RawEdit } from '@office/core'
+import { setChartData } from '@office/draw/editor'
 
 type Change = Readonly<Record<string, unknown>>
 export interface Reach { readonly from: number; readonly to: number }
@@ -18,7 +19,7 @@ export const deleteBlocks = (blocks: readonly string[]): RawEdit => said('delete
 export const moveBlocks = (blocks: readonly string[], where: Beside): RawEdit => said('moveBlocks', { blocks, where })
 export const setList = (paragraphs: readonly string[], how: { readonly list?: 'none' | 'bullet' | Change; readonly level?: number; readonly continues?: string; readonly restartAt?: number }): RawEdit => said('setList', { paragraphs, ...how })
 export const setNamedStyle = (name: string, how: Change): RawEdit => said('setNamedStyle', { name, ...how })
-export const addTable = (where: Beside, rows: readonly (readonly string[])[], more: Change = {}): RawEdit => said('addTable', { where, rows, ...more })
+export const addTable = (where: Beside, rows: readonly (readonly string[])[], more: Change = {}): RawEdit => said('addTable', { where, content: rows, ...more })
 export const setTableCells = (table: string, cells: string, how: { readonly content?: readonly (readonly string[])[]; readonly style?: Change }): RawEdit => said('setTableCells', { table, cells, ...how })
 export const insertTableRows = (table: string, before: number, count = 1): RawEdit => said('insertTableRows', { table, before, count })
 export const insertTableColumns = (table: string, before: number, count = 1): RawEdit => said('insertTableColumns', { table, before, count })
@@ -28,6 +29,9 @@ export const mergeTableCells = (table: string, cells: string, merge: boolean): R
 export const setTableLayout = (table: string, layout: Change): RawEdit => said('setTableLayout', { table, ...layout })
 export const addPicture = (where: Beside | { readonly in: string }, picture: { readonly upload: string; readonly description: string; readonly width?: number; readonly align?: string }): RawEdit => said('addPicture', { where, ...picture })
 export const replacePicture = (picture: string, upload: string, description?: string): RawEdit => said('replacePicture', { picture, upload, description })
+export const addChart = (where: Beside, kind: string, data: unknown, title: string): RawEdit => said('addChart', { where, kind, data, title: title === '' ? undefined : title })
+export const chartFromCells = (chart: string, artifact: string, range: string, seriesIn: 'columns' | 'rows'): RawEdit => setChartData(chart, { artifact, range, seriesIn })
+export const copyChart = (chart: string, where: Beside): RawEdit => said('copyChart', { chart, where })
 export const cropPicture = (picture: string, edges: Change): RawEdit => said('cropPicture', { picture, ...edges })
 export const setPosition = (shapes: readonly string[], how: Change): RawEdit => said('setPosition', { shapes, ...how })
 export const insertBreak = (where: Beside, kind: 'page' | 'column' | 'section', starts?: string): RawEdit => said('insertBreak', { where, kind, starts })

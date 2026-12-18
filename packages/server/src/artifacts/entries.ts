@@ -16,9 +16,9 @@ export async function firstEntries(work: Work, id: string, revision: number, ent
   if (entries.length <= atOnce) await renewEntries(work, id, revision, entries); else { await work.tx.tell(artifact.notSearched, { id }); await soon(work, id) }
 }
 export async function renewEntries(work: Work, id: string, revision: number, entries: readonly PrintedEntry[]): Promise<void> {
+  if (await work.tx.tell(artifact.searched, { id, revision }) === 0) return
   const now = new Map(entries.map((e) => [e.place, e])), before = new Map((await work.tx.all(searchEntry.prints, { artifact: id })).map((e) => [e.place, e.print]))
   const changed = [...now.values()].filter((e) => before.get(e.place) !== e.print), gone = [...before.keys()].filter((p) => !now.has(p))
-  if (await work.tx.tell(artifact.searched, { id, revision }) === 0) return
   if (gone.length > 0) await work.tx.tell(searchEntry.remove, { artifact: id, places: gone })
   if (changed.length > 0) await work.tx.tell(searchEntry.put, {
     artifact: id, places: changed.map((e) => e.place), shown: changed.map((e) => e.shownAt), titles: changed.map((e) => e.title), texts: changed.map((e) => e.text), roles: changed.map((e) => roles.indexOf(e.role) + 1), prints: changed.map((e) => e.print),

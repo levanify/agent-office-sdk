@@ -53,7 +53,7 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
     if ('refusal' in made) return made
     this.#received = [...this.#received, { edits, says }]
     this.changed()
-    const send = (): void => { this.#serve(made.recorded.edits, changeId, says, made.turn, 'person') }
+    const send = (): void => { this.#serve(made.recorded.edits, changeId, says, made.turn) }
     if (this.#connected) this.#lifetime.after(this.#delay, send); else this.#unsent = [...this.#unsent, send]
     return undefined
   }
@@ -61,8 +61,8 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
     this.#revision++
     return Change.parse({ id: `h_${this.#revision}`, revision: this.#revision, changeId, by, byName: by === 'u_me' ? 'Ada' : 'Ben', via: 'web', session: 's_1', at: new Date().toISOString(), requestId: 'q_1', undoes: [], says, recorded })
   }
-  #serve(edits: readonly StoredEdit[], changeId: string, says: string, turn: number | undefined, from: 'person' | 'undo'): Change | undefined {
-    const done = this.#server.accept(edits, { now: new Date().toISOString(), fresh: 'no' }, {}, from)
+  #serve(edits: readonly StoredEdit[], changeId: string, says: string, turn: number | undefined, startsFrom?: readonly unknown[]): Change | undefined {
+    const from = startsFrom === undefined ? 'person' : 'undo', done = this.#server.accept(edits, { now: new Date().toISOString(), fresh: 'no' }, {}, from, startsFrom)
     if ('refusal' in done) { if (turn !== undefined) this.#lost = [...this.#lost, ...this.#local.refused(turn, done.refusal)]; this.changed(); return undefined }
     const change = this.#change(done, changeId, says, 'u_me')
     if (from === 'person') { this.#undo = [...this.#undo, change]; this.#redo = [] }
@@ -83,7 +83,7 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
   }
   readonly otherUndoes = (): void => {
     if (this.#last === undefined) throw new Error('There is nothing to undo')
-    const done = this.#server.accept(this.#last.recorded.undo, { now: new Date().toISOString(), fresh: 'no' }, {}, 'undo')
+    const done = this.#server.accept(this.#last.recorded.undo, { now: new Date().toISOString(), fresh: 'no' }, {}, 'undo', [this.#last.recorded.resultsBefore])
     if ('refusal' in done) throw new Error(done.refusal.message)
     this.#theirs(done, 'Undo')
   }
@@ -96,13 +96,13 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
   }
   readonly visit = (place: string): void => { this.#goTo = { place, turn: ++this.#count }; this.changed() }
   readonly undo = async (): Promise<void> => {
-    const last = this.#undo.at(-1), made = last === undefined ? undefined : this.#serve(last.recorded.undo, `u${++this.#count}`, 'Undo', undefined, 'undo')
+    const last = this.#undo.at(-1), made = last === undefined ? undefined : this.#serve(last.recorded.undo, `u${++this.#count}`, 'Undo', undefined, [last.recorded.resultsBefore])
     if (made !== undefined) { this.#undo = this.#undo.slice(0, -1); this.#redo = [...this.#redo, made] }
     this.changed()
     await Promise.resolve()
   }
   readonly redo = async (): Promise<void> => {
-    const last = this.#redo.at(-1), made = last === undefined ? undefined : this.#serve(last.recorded.undo, `u${++this.#count}`, 'Redo', undefined, 'undo')
+    const last = this.#redo.at(-1), made = last === undefined ? undefined : this.#serve(last.recorded.undo, `u${++this.#count}`, 'Redo', undefined, [last.recorded.resultsBefore])
     if (made !== undefined) { this.#redo = this.#redo.slice(0, -1); this.#undo = [...this.#undo, made] }
     this.changed()
     await Promise.resolve()

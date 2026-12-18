@@ -7,6 +7,7 @@ import { nameOf, seriesNamed, shownSeries } from '../../charts/find-in-chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
 import { ChartSource, gather } from '../../changing/chart-source.ts'
 import { chartAt, chartStep, dataOf, newLinks } from '../../changing/chart-step.ts'
+import { feeding } from '../../changing/linked-charts.ts'
 import { ChartAt, SeriesRef } from '../../changing/chart-words.ts'
 import { asStep } from './put-chart-back.ts'
 
@@ -36,7 +37,7 @@ export const addSeries = defineEdit<HasCharts, WritesCharts>()({
     const gathered = gather(file.charts, context, input.data ?? {}, found.at)
     if (isRefusal(gathered)) return gathered
     const { data } = gathered, made = data.kind === 'dots' ? inTurn(chart, data.series, (to, dots) => withDots(to, dots, found.house, found.source)) : inTurn(chart, data.series, (to, series) => withSeries(to, series, { kind: input.kind, on: input.axis }, found.source))
-    return isRefusal(made) ? made : chartStep(found, made, newLinks(gathered.links))
+    return isRefusal(made) ? made : chartStep(found, made, newLinks(feeding(gathered.links, data.series.map((_, i) => chart.spec.nextSeries + i), false)))
   },
   example: { chart: 'Slide 1/Chart 1', data: { series: [{ name: 'Margin', values: [0.21, 0.22, 0.24], format: '0%' }] }, kind: 'line', axis: 'second' },
 })

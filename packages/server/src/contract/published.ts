@@ -2,7 +2,7 @@ import { actions, reasons, type ActionName } from '@office/core'
 import { z } from 'zod'
 import { problemsIn } from './strict-form.ts'
 
-const refusals = (): readonly string[] => [...reasons, 'not_found', 'no_session', 'request_closed', 'went_back', 'moved', 'too_many', 'too_large', 'again', 'server']
+const refusals = (): readonly string[] => [...reasons, 'not_found', 'no_session', 'request_closed', 'went_back', 'moved', 'too_many', 'too_large', 'again', 'server', 'unreachable']
 export interface PublishedEdit { readonly name: string; readonly does: string; readonly role: string; readonly refuses: readonly string[]; readonly input: z.ZodType; readonly example: unknown }
 const inputOf = (schema: z.ZodType): unknown => z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' })
 

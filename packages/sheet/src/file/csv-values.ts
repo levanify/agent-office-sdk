@@ -22,7 +22,12 @@ export function decimalMark(rows: readonly (readonly string[])[], separator: str
   if (separator === ',' || !comma) return { mark: separator === ',' || point ? '.' : undefined, grouping: point }
   return { mark: point ? undefined : ',', grouping: true }
 }
-function numberIn(text: string, { mark, grouping }: DecimalMark): number | undefined {
+const least = 2.2250738585072014e-308
+function numberIn(text: string, mark: DecimalMark): number | undefined {
+  const value = valueWritten(text, mark)
+  return value === undefined || !Number.isFinite(value) || Math.abs(value) < least && digitsIn(text) > 0 ? undefined : value
+}
+function valueWritten(text: string, { mark, grouping }: DecimalMark): number | undefined {
   if (digitsIn(text) > mostDigits) return undefined
   if (whole.test(text)) return Number(text)
   if (mark === undefined) return undefined
@@ -43,7 +48,7 @@ export function valueIn(text: string, quoted: boolean, mark: DecimalMark): CsvVa
   if (text === '') return plain(quoted ? '' : null)
   const bare = text.trim(), number = numberIn(bare, mark), part = bare.endsWith('%') ? numberIn(bare.slice(0, -1), mark) : undefined
   if (number !== undefined) return plain(number)
-  if (part !== undefined) return { value: Number(`${part}e-2`), format: Number.isInteger(part) ? '0%' : '0.00%' }
+  if (part !== undefined) return { value: Number((part / 100).toPrecision(mostDigits)), format: Number.isInteger(part) ? '0%' : '0.00%' }
   if (/^true$/i.test(bare)) return plain(true)
   if (/^false$/i.test(bare)) return plain(false)
   const code = errorCodes.find((c) => c === bare)

@@ -50,7 +50,7 @@ async function makeBook(boss: Caller, folder: string): Promise<string> {
 async function makeDeck(boss: Caller, folder: string): Promise<string> {
   const plain = idIn(await boss.do('create', { type: 'deck', title: 'plain' }))
   await boss.edit(plain, [
-    { edit: 'addSlide', layout: 'Title Only', position: 'end', title: `Growth ${w.slide.word}` }, { edit: 'addSlide', layout: 'Title Only', position: 'end', title: w.hiddenSlide.word },
+    { edit: 'addSlide', layout: 'Title Only', where: 'end', title: `Growth ${w.slide.word}` }, { edit: 'addSlide', layout: 'Title Only', where: 'end', title: w.hiddenSlide.word },
     { edit: 'setSlide', slide: 'Slide 2', hidden: true }, { edit: 'addShape', slide: 'Slide 1', kind: 'rect', position: { x: 60, y: 120, width: 240, height: 80 }, text: 'A box' },
     { edit: 'addChart', on: 'Slide 1', kind: 'column', title: w.deckChart.word, data: { labels: ['2024', '2025'], series: [{ name: w.seriesName.word, values: [100, 112] }] } },
   ])
@@ -62,7 +62,7 @@ async function makeReport(boss: Caller, folder: string): Promise<string> {
   const id = idIn(await boss.do('create', { type: 'document', title: w.reportTitle.word, in: folder, from: await sends(boss, `${w.upload.word}.docx`, withMarkedParts(documentWith(reportBody))) }))
   await boss.edit(id, [
     { edit: 'addFootnote', at: 'paragraph 3', text: w.footnote.word }, { edit: 'setHeaderFooter', section: 'all', kind: 'header', pages: 'all', content: [{ paragraph: w.header.word }] },
-    { edit: 'addTable', where: 'end', rows: [['Segment', '2026'], ['Retail', '48']], headerRows: 1 }, { edit: 'addCaption', at: 'table 1', text: w.caption.word },
+    { edit: 'addTable', where: 'end', content: [['Segment', '2026'], ['Retail', '48']], headingRows: 1 }, { edit: 'addCaption', at: 'table 1', text: w.caption.word },
   ])
   return id
 }

@@ -82,6 +82,10 @@ export function extentOf(panes: Panes, far: Spot): { readonly width: number; rea
   const wide = Math.min(columns.total * scale, Math.max(columns.end(Math.min(columns.length, Math.max(far.column + 4, 26))) * scale, x + width * 1.5 - heads.x)), high = Math.min(rows.total * scale, Math.max(rows.end(Math.min(rows.length, Math.max(far.row + 20, 100))) * scale, y + height * 2 - heads.y))
   return { width: Math.min(mostScrolled, Math.ceil(wide + heads.x)), height: Math.min(mostScrolled, Math.ceil(high + heads.y)) }
 }
+export function beyondReach(metrics: SheetMetrics, zoom: number, row: number): { readonly lastRow: number; readonly zoom: number } | undefined {
+  const { rows } = metrics, room = mostScrolled - 2 * headHeight, high = rows.end(Math.min(row, rows.length))
+  return high * zoom / 0.75 <= room ? undefined : { lastRow: rows.at(room * 0.75 / zoom) - 1, zoom: Math.floor(room * 75 / high) / 100 }
+}
 export function scrollToShow(panes: Panes, box: Box): { readonly x: number; readonly y: number } {
   const { metrics: { rows, columns }, scale, still, heads, width, height } = panes
   const one = (from: number, to: number, now: number, room: number): number => (from < now ? from : to > now + room ? Math.min(from, to - room) : now)

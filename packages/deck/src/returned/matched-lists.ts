@@ -1,6 +1,6 @@
 import { likeness, pairLines } from '@office/core'
 
-export interface Listed { readonly id: string | undefined; readonly kind: string; readonly print: string; readonly words: readonly string[]; readonly text: string }
+export interface Listed { readonly id: string | undefined; readonly name?: string | undefined; readonly kind: string; readonly print: string; readonly words: readonly string[]; readonly text: string }
 export interface Matched { readonly oldOf: readonly (number | undefined)[]; readonly nowOf: readonly (number | undefined)[]; readonly unsure: ReadonlySet<number>; readonly twins: readonly (readonly number[])[] }
 const good = 0.5, poor = 0.3, hopeless = 0.2
 
@@ -17,17 +17,25 @@ function trustedIds(old: readonly Listed[], now: readonly Listed[], keepsIds: bo
   const before = placesOf(old), after = placesOf(now), both: { readonly id: string; readonly a: Listed; readonly b: Listed; readonly like: number }[] = []
   if (!keepsIds) return new Set()
   for (const [id, i] of before) { const a = old[i], b = now[after.get(id) ?? -1]; if (a !== undefined && b !== undefined) both.push({ id, a, b, like: couldBe(a, b) ? like(a, b) : 0 }) }
-  if (both.filter((p) => p.like >= good).length * 2 < both.length) return new Set()
+  const fitting = both.filter((p) => p.like >= good).length
+  if (fitting * 2 < both.length || fitting * 2 < Math.min(old.length, now.length)) return new Set()
   const newPrints = new Set(now.filter((b) => b.id === undefined || !before.has(b.id)).map((b) => b.print))
   return new Set(both.filter((p) => couldBe(p.a, p.b) && (p.like >= poor || !newPrints.has(p.a.print))).map((p) => p.id))
 }
+const between = (oldOf: readonly (number | undefined)[], i: number, j: number, sizes: readonly [number, number]): boolean => (j === 0 ? i === 0 : oldOf[j - 1] === i - 1) && (j === sizes[1] - 1 ? i === sizes[0] - 1 : oldOf[j + 1] === i + 1)
+const names = (list: readonly Listed[]): ReadonlySet<string> => { const all = Map.groupBy(list.flatMap((l) => (l.name === undefined ? [] : [l.name])), (n) => n); return new Set([...all].flatMap(([name, times]) => (times.length === 1 ? [name] : []))) }
+function trustedNames(old: readonly Listed[], now: readonly Listed[]): ReadonlySet<string> {
+  const before = names(old), after = names(now), shared = [...before].filter((n) => after.has(n)), isAlike = (n: string): boolean => { const a = old.find((l) => l.name === n), b = now.find((l) => l.name === n); return a !== undefined && b !== undefined && couldBe(a, b) && (a.text === b.text || like(a, b) >= poor) }, alikes = shared.filter(isAlike)
+  return new Set(alikes.length * 2 < shared.length ? [] : alikes)
+}
 export function matchLists(old: readonly Listed[], now: readonly Listed[], keepsIds: boolean): Matched {
-  const ids = trustedIds(old, now, keepsIds), line = (l: Listed) => ({ id: l.id !== undefined && ids.has(l.id) ? l.id : undefined, print: `${l.kind} ${l.print}`, words: l.words })
+  const ids = trustedIds(old, now, keepsIds), named = ids.size > 0 ? new Set<string>() : trustedNames(old, now), line = (l: Listed) => ({ id: l.id !== undefined && ids.has(l.id) ? l.id : l.name !== undefined && named.has(l.name) ? `name ${l.name}` : undefined, print: `${l.kind} ${l.print}`, words: l.words })
   const pairs = pairLines(old.map(line), now.map(line)), nowOf: (number | undefined)[] = old.map(() => undefined), unsure = new Set(pairs.unsure)
   const oldOf = pairs.oldOf.map((i, j) => {
     const a = i === undefined ? undefined : old[i], b = now[j]
     if (i === undefined || a === undefined || b === undefined) return undefined
-    const byId = a.id !== undefined && a.id === b.id && ids.has(a.id), closeness = like(a, b), holds = byId || couldBe(a, b) && (closeness === 1 || closeness >= hopeless && (ids.size === 0 || a.text !== '' && a.text === b.text))
+    const byId = a.id !== undefined && a.id === b.id && ids.has(a.id) || a.name !== undefined && a.name === b.name && named.has(a.name), closeness = like(a, b), holds = byId || a.kind === 'slide' && ids.size === 0 && between(pairs.oldOf, i, j, [old.length, now.length]) || couldBe(a, b) && (closeness === 1 || closeness >= hopeless && (ids.size === 0 || a.text !== '' && a.text === b.text))
+    if (holds && closeness < hopeless) unsure.add(j)
     if (!holds) { unsure.delete(j); return undefined }
     nowOf[i] = j
     return i

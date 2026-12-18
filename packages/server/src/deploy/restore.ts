@@ -1,8 +1,9 @@
 import { constants, copyFile, mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { makeAccounts, migrate, ownMigrations } from '../store/db/migrate.ts'
+import { atOneMoment } from '../store/db/one-moment.ts'
 import { accessIn, closeRestored, dropStandby, emptyDatabaseBeside, generationIn, migrationsIn, putInPlace, stateOf } from '../store/db/restored.ts'
-import { databaseFile, filesFolder, ifThere, printOfFile, readBackup } from './backup.ts'
+import { databaseFile, filesFolder, firstOf, ifThere, printOfFile, readBackup } from './backup.ts'
 import { load, toolsInContainer, type PostgresTools } from './postgres-tools.ts'
 
 export interface RestoreOptions { readonly owner: string; readonly password: string; readonly files: string; readonly generationFile: string; readonly from: string; readonly keepAccessOfBackup?: boolean; readonly tools?: PostgresTools }
@@ -10,7 +11,6 @@ export interface Restored {
   readonly backupOf: string
   readonly generation: string
   readonly files: number
-  readonly missing: readonly string[]
   readonly sessionsEnded: number
   readonly accessSince: 'taken away again' | 'not looked at' | 'no database to compare with'
   readonly takenAgain: number
@@ -18,7 +18,7 @@ export interface Restored {
   readonly before: { readonly database: string; readonly files: string } | undefined
 }
 export class CannotRestore extends Error {
-  readonly reason: 'damaged' | 'in_use' | 'newer' | 'no_folder'
+  readonly reason: 'damaged' | 'incomplete' | 'in_use' | 'newer' | 'no_folder'
   constructor(reason: CannotRestore['reason'], says: string) { super(says); this.reason = reason }
 }
 
@@ -54,6 +54,8 @@ export async function restoreBackup({ owner, password, files, generationFile, fr
   const standby = await emptyDatabaseBeside(owner, stamp)
   try {
     await load(tools, standby.owner, join(from, databaseFile))
+    const has = new Set(backup.files.map((f) => f.path)), missing = (await atOneMoment(standby.owner, (moment) => Promise.resolve(moment.paths))).filter((path) => !has.has(path))
+    if (missing.length > 0) throw new CannotRestore('incomplete', `This backup is without files that its database mentions: ${firstOf(missing)}. Nothing was changed. Use another backup`)
     const ours = new Set(await ownMigrations()), later = (await migrationsIn(standby.owner)).filter((name) => !ours.has(name))
     if (later.length > 0) throw new CannotRestore('newer', 'This backup was made by a newer version of the server. Nothing was changed. Install that version first')
     await migrate(standby.owner, password)
@@ -69,7 +71,7 @@ export async function restoreBackup({ owner, password, files, generationFile, fr
     }
     const database = await putInPlace(owner, standby, stamp)
     return {
-      backupOf: backup.at, generation, files: backup.files.length, missing: backup.missing, sessionsEnded: closed.sessions, takenAgain: closed.takenAgain, withoutAdministrator: closed.withoutAdministrator,
+      backupOf: backup.at, generation, files: backup.files.length, sessionsEnded: closed.sessions, takenAgain: closed.takenAgain, withoutAdministrator: closed.withoutAdministrator,
       accessSince: compares ? 'taken away again' : state === 'free' ? 'not looked at' : 'no database to compare with', before: database === undefined ? undefined : { database, files: kept },
     }
   } catch (error) {

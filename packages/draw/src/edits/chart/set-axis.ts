@@ -5,7 +5,7 @@ import { retitled } from '../../charts/change-look.ts'
 import { chartReasons } from '../../charts/chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
 import { chartAt, chartStep } from '../../changing/chart-step.ts'
-import { ChartAt, GridLook, wrongColour } from '../../changing/chart-words.ts'
+import { ChartAt, GridLook } from '../../changing/chart-words.ts'
 import { asStep } from './put-chart-back.ts'
 
 const Limit = z.number().nullable().optional()
@@ -20,9 +20,8 @@ export const setAxis = defineEdit<HasCharts, WritesCharts>()({
     levels: z.enum(['one', 'all']).optional().describe('Show only the inner level of labels, or also the years under the quarters'), labelEvery: z.int().min(1).max(10_000).nullable().optional().describe('2 shows every second label'),
   }),
   resolve: (file, { chart: address, axis, ...change }) => {
-    const found = chartAt(file, address), wrong = wrongColour(change)
+    const found = chartAt(file, address)
     if (isRefusal(found)) return found
-    if (wrong !== undefined) return wrong
     const next = withAxis(found.chart, axis, change, found.house, retitled())
     return isRefusal(next) ? next : chartStep(found, next)
   },

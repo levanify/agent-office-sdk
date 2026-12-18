@@ -4,7 +4,7 @@ import { mostColumns, mostRows } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { CellFacts } from '../values/desk.ts'
 import type { LineIndex } from '../values/line-index.ts'
-import { Block, Lambda, LeftOut, Range, Several, failed, failures, type Value } from '../values/value.ts'
+import { Block, Lambda, LeftOut, Range, Several, failed, failures, rangesIn, type Value } from '../values/value.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 import type { Workplace } from './compile.ts'
@@ -16,8 +16,7 @@ import { Patterns, Programs } from './programs.ts'
 import { drawn } from './random.ts'
 import { isFree, roomFor } from './room.ts'
 import { roundedAsShown } from './shown-digits.ts'
-import { tableBox } from './table-box.ts'
-import { tableIn, type TableWords } from './table-words.ts'
+import { tableIn, wholeTable, type TableWords } from './table-words.ts'
 import type { Moment } from './today.ts'
 
 const deepestLambda = 160, mostCells = 4_000_000
@@ -28,7 +27,6 @@ export class Desktop implements Workplace {
   readonly #daily = new Set<CellNode>()
   readonly #drawing = new Set<CellNode>()
   readonly #minding = new Set<CellNode>()
-  readonly #naming = new Set<CellNode>()
   #cells: Cells
   #programs: Programs
   #names: Names
@@ -50,14 +48,13 @@ export class Desktop implements Workplace {
     this.#daily.clear()
     this.#drawing.clear()
     this.#minding.clear()
-    this.#naming.clear()
     return this.#programs
   }
   get programs(): Programs { return this.#programs }
   get daily(): ReadonlySet<CellNode> { return this.#daily }
   get drawing(): ReadonlySet<CellNode> { return this.#drawing }
   get mindingRows(): ReadonlySet<CellNode> { return this.#minding }
-  get usingNames(): ReadonlySet<CellNode> { return new Set([...this.#naming, ...this.#minding]) }
+  get names(): Names { return this.#names }
   readonly readNamesAgain = (): void => { this.#names = new Names(this.#book, this.#cells, this.#programs) }
   get moment(): Moment | undefined { return this.#moment }
   set moment(next: Moment | undefined) { this.#moment = next }
@@ -85,7 +82,7 @@ export class Desktop implements Workplace {
     if (this.#drawer !== here) { this.#drawer = here; this.#draws = 0 }
     return drawn(this.#book.calculation.random, here.name, this.#draws++)
   }
-  readonly forgetCell = (node: CellNode): void => { this.#daily.delete(node); this.#drawing.delete(node); this.#minding.delete(node); this.#naming.delete(node) }
+  readonly forgetCell = (node: CellNode): void => { this.#daily.delete(node); this.#drawing.delete(node); this.#minding.delete(node) }
   readonly startCell = (): void => { this.#drawer = undefined }
   readonly read = (range: Range, down: number, right: number): Scalar => {
     const node = range.cell > 0 ? this.#cells.node(range.cell) : this.#cells.at(range.sheet, range.fromRow + down, range.fromColumn + right)
@@ -100,6 +97,7 @@ export class Desktop implements Workplace {
       const row = rows[i] ?? 0
       if (row > range.toRow) return
       const line = grid.row(row)
+      this.spend((1 + Math.max(0, Math.min(range.toColumn, (line?.length ?? 0) - 1) - range.fromColumn + 1)) / 8)
       if (line === undefined) continue
       for (let c = range.fromColumn, last = Math.min(range.toColumn, line.length - 1); c <= last; c++) {
         const id = line[c] ?? 0, node = id === 0 ? undefined : this.#cells.node(id)
@@ -144,44 +142,39 @@ export class Desktop implements Workplace {
   #blockOf(value: Range): Block {
     const { rows, columns } = this.extent(value)
     if (rows * columns > mostCells) return this.onlyExcelKnows()
+    this.spend(rows * columns / 8)
     const values: Scalar[] = Array.from({ length: rows * columns }, () => null)
     this.visit(value, (v, down, right) => { values[down * columns + right] = v; return undefined })
     return new Block(value.rows, value.columns, values, { rows, columns, rest: null })
   }
+  readonly spend = (work: number): void => { this.#evaluation.spend(work) }
   readonly onlyExcelKnows = (): never => { throw this.#evaluation.onlyExcel }
   readonly deeper = (run: () => Value): Value => {
     if (this.#lambdas >= deepestLambda) return this.onlyExcelKnows()
     this.#lambdas++
+    this.spend(1)
     try { return run() } finally { this.#lambdas-- }
   }
   readonly named = (name: string, words: SheetWords | undefined): Value | undefined => {
-    this.#naming.add(this.#here())
     if (words?.book !== undefined) return this.onlyExcelKnows()
-    const on = words === undefined ? this.sheet : this.#cells.numberNamed(words.first), found = this.#names.find(name, on)
-    if (found === undefined) return undefined
+    const { at } = this.#here(), found = this.#names.find(name, this.#names.sheetSaid(words, at))
+    if (found === undefined) return words === undefined && this.#names.table(name, at) !== undefined ? this.tableNamed(name, wholeTable) : undefined
     const { pattern } = found
     if (pattern === undefined) return this.onlyExcelKnows()
-    const { at } = this.#here(), references = found.moves ? found.references.map((r) => this.#programs.reference(r, at.sheet, { down: at.row - 1, right: at.column - 1 })) : found.still
-    for (const value of references) for (const range of value instanceof Range ? [value] : value instanceof Several ? value.ranges : []) this.#noted(range)
+    const references = this.#names.references(found, at)
+    for (const range of rangesIn(references)) this.#noted(range)
     return this.deeper(() => pattern.run({ references, words: undefined }))
   }
   readonly tableNamed = (name: string, words: TableWords): Value => {
-    this.#naming.add(this.#here())
-    const { at } = this.#here(), found = this.#names.table(name, at)
-    if (found === undefined) return failures.reference
-    const box = tableBox(found.on, found.table, words, found.sheet === at.sheet ? at.row : undefined)
-    return 'error' in box ? box : this.range(found.sheet, box.fromRow, box.fromColumn, box.toRow, box.toColumn)
+    const found = this.#names.tableRange(name, words, this.#here().at)
+    return found instanceof Range ? this.#noted(found) : found
   }
   readonly spotNamed = (text: string, words: SheetWords | undefined): Value => {
-    this.#naming.add(this.#here())
     if (words?.book !== undefined) return this.onlyExcelKnows()
-    const box = readSpot(text)?.box, from = words === undefined ? this.sheet : this.#cells.numberNamed(words.first), last = words?.last === undefined ? from : this.#cells.numberNamed(words.last)
-    if (box === undefined || from === undefined || last === undefined) return failures.reference
-    const ranges = Array.from({ length: Math.abs(last - from) + 1 }, (_, i) => this.range(Math.min(from, last) + i, box.fromRow, box.fromColumn, box.toRow, box.toColumn)).filter((r) => r instanceof Range), [only] = ranges
+    const ranges = this.#names.spotRanges(text, words, this.#here().at).map((range) => this.#noted(range)), [only] = ranges
     return only === undefined ? failures.reference : ranges.length === 1 ? only : new Several(ranges)
   }
   readonly rangeNamed = (address: string, style: 'A1' | 'R1C1'): Value => {
-    this.#naming.add(this.#here())
     const { at } = this.#here(), text = address.trim()
     if (text.includes('[') && text.includes(']') && text.includes('!')) return this.onlyExcelKnows()
     if (style === 'A1' && text.length > 1 && text.endsWith('#')) return this.spilledFrom(this.rangeNamed(text.slice(0, -1), style))
@@ -213,7 +206,7 @@ export class Desktop implements Workplace {
     this.#minding.add(this.#here())
     return factsOf(this.#book, this.#sheetAt(range.sheet), range.fromRow + down, range.fromColumn + right)
   }
-  readonly sheetName = (sheet: number): string => { this.#naming.add(this.#here()); return this.#sheetAt(sheet).name }
+  readonly sheetName = (sheet: number): string => { this.#minding.add(this.#here()); return this.#sheetAt(sheet).name }
   #sheetAt(number: number): SheetReader {
     const sheet = this.#cells.sheet(number)
     if (sheet === undefined) throw new Error('There is no such sheet')

@@ -1,6 +1,7 @@
 import { Pool, type PoolClient } from 'pg'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
+import { FairLine, type Shares } from './fair-line.ts'
 import type { Ask, Query, Tell, Value, Values } from './table.ts'
 
 export interface Addresses { readonly app: string; readonly door: string; readonly work: string }
@@ -16,6 +17,9 @@ export const Entered = z.object({
 export type Entered = z.infer<typeof Entered>
 export const Taken = z.object({ id: z.string(), what: z.string(), about: z.string(), asked: z.unknown(), claim: z.string(), organisation_id: z.string(), session_id: z.string().nullable() }).readonly()
 export type Taken = z.infer<typeof Taken>
+
+export interface Holder { readonly organisation: string; readonly person: string }
+const mostHolders = 20_000
 
 export class DoorShut extends Error {
   readonly reason: string
@@ -51,8 +55,11 @@ export class Database {
   readonly #door: Pool
   readonly #work: Pool
   readonly #report: (error: unknown) => void
+  readonly #line: FairLine
+  readonly #holders = new Map<string, Holder>()
   #closed = false
-  constructor(at: Addresses, report: (error: unknown) => void, most = 12) {
+  constructor(at: Addresses, report: (error: unknown) => void, shares: Shares) {
+    this.#line = new FairLine(shares)
     this.#report = report
     const open = (connectionString: string, max: number): Pool => {
       const pool = new Pool({ connectionString, max, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 15_000 })
@@ -61,17 +68,21 @@ export class Database {
       pool.on('error', alreadyReported)
       return pool
     }
-    this.#app = open(at.app, most)
+    this.#app = open(at.app, shares.all)
     this.#door = open(at.door, 4)
     this.#work = open(at.work, 3)
   }
   as<T>(key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> { return this.#through('enter', key, run) }
   withAddress<T>(key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> { return this.#through('enter_with', key, run) }
-  #through<T>(door: 'enter' | 'enter_with', key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> {
-    return this.#within(this.#app, async (client) => {
+  holderOf(key: string): Holder | undefined { return this.#holders.get(key) }
+  async #through<T>(door: 'enter' | 'enter_with', key: string, run: (tx: Transaction, who: Entered) => Promise<T>): Promise<T> {
+    const { organisation = '', person = '' } = this.#holders.get(key) ?? {}, done = await this.#line.turn([organisation, person, key])
+    try { return await this.#within(this.#app, async (client) => {
       const entered = await client.query({ name: door, text: `select * from door.${door}($1)`, values: [key] }).catch((error: unknown) => { throw explained(error) })
-      return run(transaction(client), Entered.parse(entered.rows[0]))
-    })
+      const who = Entered.parse(entered.rows[0])
+      this.#remember(key, who)
+      return run(transaction(client), who)
+    }) } finally { done() }
   }
   atTheDoor<T>(run: (tx: Transaction) => Promise<T>): Promise<T> {
     return this.#within(this.#door, (client) => run(transaction(client)))
@@ -98,6 +109,11 @@ export class Database {
     await Promise.all([this.#app.end(), this.#door.end(), this.#work.end()])
   }
 
+  #remember(key: string, { organisation_id: organisation, person_id: person }: Entered): void {
+    this.#holders.delete(key)
+    this.#holders.set(key, { organisation, person })
+    for (const oldest of this.#holders.keys()) { if (this.#holders.size <= mostHolders) break; this.#holders.delete(oldest) }
+  }
   async #within<T>(pool: Pool, run: (client: PoolClient) => Promise<T>): Promise<T> {
     const client = await pool.connect(), report = this.#report
     let broken = false, ending = false

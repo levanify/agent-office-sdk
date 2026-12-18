@@ -47,6 +47,7 @@ function pasteShapes(view: DeckView, marked: Marked): void {
 }
 export function paste(view: DeckView, clip: Clip, files: readonly File[], plain = false): void {
   if (!view.canEdit) { view.say('You can look at this file, and not change it'); return }
+  if (view.choice.slide === '') { view.say('Add a slide first, then paste'); return }
   const marked = plain ? undefined : markedIn(clip.html), { slide } = view.choice, { size } = view.deck
   if (marked !== undefined) { pasteShapes(view, marked); return }
   if (files.length > 0 && clip.text.trim() === '') { view.putFiles(files); return }

@@ -3,6 +3,7 @@ import { Unreadable } from './formula-tokens.ts'
 export const tableRows = ['all', 'headers', 'data', 'totals', 'this row'] as const
 export type TableRows = (typeof tableRows)[number]
 export interface TableWords { readonly rows: readonly TableRows[]; readonly from: string | undefined; readonly to: string | undefined }
+export const wholeTable: TableWords = { rows: [], from: undefined, to: undefined }
 
 const plain = (text: string): string => text.replace(/'(.)/g, '$1'), escaped = (name: string): string => name.replace(/['[\]#@]/g, "'$&")
 const isRows = (text: string): TableRows | undefined => { const wanted = text.trim().toLowerCase(); return tableRows.find((r) => `#${r}` === wanted) }
@@ -21,7 +22,7 @@ function inBrackets(text: string): readonly string[] {
 }
 export function readTableWords(text: string): TableWords {
   const inside = text.trim()
-  if (inside === '') return { rows: [], from: undefined, to: undefined }
+  if (inside === '') return wholeTable
   if (inside.startsWith('@')) {
     const rest = readTableWords(inside.slice(1))
     if (rest.rows.length > 0) throw new Unreadable('The sign @ already says which row')

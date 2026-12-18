@@ -3,7 +3,7 @@ import { ArtifactCard, useOffice, useOfficeNow, type Selection } from '@office/r
 import { ask, type AgentSays, type TouchedFile } from './agent-says.ts'
 
 type Undone = 'no' | 'now' | 'yes' | 'to_decide'
-interface Turn { readonly id: number; readonly asked: string; readonly about: string | undefined; readonly said: readonly string[]; readonly files: readonly TouchedFile[]; readonly request: string | undefined; readonly state: 'working' | 'done' | 'stopped'; readonly undone: Undone }
+interface Turn { readonly id: number; readonly asked: string; readonly about: string | undefined; readonly said: readonly string[]; readonly files: readonly TouchedFile[]; readonly request: string | undefined; readonly works: boolean; readonly stopped: string | undefined; readonly undone: Undone }
 const ideas: readonly string[] = ['Build the budget', 'Raise what I selected by 10%', 'What does the budget say?']
 
 function heard(turn: Turn, says: AgentSays): Turn {
@@ -14,7 +14,7 @@ function heard(turn: Turn, says: AgentSays): Turn {
 const wordsOf = (error: unknown): string => (error instanceof Error ? error.message : 'Something went wrong')
 export function Chat(): ReactNode {
   const office = useOffice(), now = useOfficeNow(), [turns, setTurns] = useState<readonly Turn[]>([]), [text, setText] = useState(''), [without, setWithout] = useState<string | undefined>(undefined)
-  const place = now.place === without ? undefined : now.place, works = turns.some((turn) => turn.state === 'working')
+  const place = now.place === without ? undefined : now.place, works = turns.some((turn) => turn.works)
   const change = (id: number, to: (turn: Turn) => Turn): void => { setTurns((all) => all.map((turn) => (turn.id === id ? to(turn) : turn))) }
   const answer = async (id: number, asked: string, selection: Selection | undefined): Promise<void> => {
     for await (const says of ask(asked, selection)) {
@@ -25,16 +25,16 @@ export function Chat(): ReactNode {
   const send = (asked: string): void => {
     if (asked.trim() === '' || works) return
     const id = turns.length, selection = place === undefined ? undefined : now.selection()
-    setTurns([...turns, { id, asked, about: selection?.place, said: [], files: [], request: undefined, state: 'working', undone: 'no' }])
+    setTurns([...turns, { id, asked, about: selection?.place, said: [], files: [], request: undefined, works: true, stopped: undefined, undone: 'no' }])
     setText('')
-    const end = (state: Turn['state'], why: readonly string[]): void => { change(id, (turn) => ({ ...turn, state, said: [...turn.said, ...why] })) }, report = (error: unknown): void => { end('stopped', [wordsOf(error)]) }
-    answer(id, asked, selection).then(() => { end('done', []) }, report)
+    const end = (stopped: string | undefined): void => { change(id, (turn) => ({ ...turn, works: false, stopped })) }, report = (error: unknown): void => { end(wordsOf(error)) }
+    answer(id, asked, selection).then(() => { end(undefined) }, report)
   }
   const undo = ({ id, request }: Turn): void => {
     if (request === undefined) return
     change(id, (turn) => ({ ...turn, undone: 'now' }))
     const report = (error: unknown): void => { change(id, (turn) => ({ ...turn, undone: 'no', said: [...turn.said, `It was not undone. ${wordsOf(error)}`] })) }
-    office.takeBack(request).then((done) => { change(id, (turn) => ({ ...turn, undone: done === 'done' ? 'yes' : 'to_decide' })) }, report)
+    office.takeBack(request).then((done) => { change(id, (turn) => ({ ...turn, undone: done === 'done' ? 'yes' : done === 'left' ? 'no' : 'to_decide' })) }, report)
   }
   const submit = (event: SubmitEvent<HTMLFormElement>): void => { event.preventDefault(); send(text) }
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(text) } }
@@ -48,13 +48,13 @@ export function Chat(): ReactNode {
     </form>
   </section>
 }
-function TurnShown({ turn: { asked, about, said, files, request, state, undone }, onUndo }: { readonly turn: Turn; readonly onUndo: () => void }): ReactNode {
+function TurnShown({ turn: { asked, about, said, files, request, works, stopped, undone }, onUndo }: { readonly turn: Turn; readonly onUndo: () => void }): ReactNode {
   return <li>
     <p className="asked">{asked}{about === undefined ? null : <small>With {about}</small>}</p>
     {said.map((words) => <p key={words}>{words}</p>)}
     {files.map((file) => <ArtifactCard key={file.id} id={file.id} kind={file.type} title={file.title} place={file.place} says={file.did} />)}
-    {state === 'working' ? <p className="soft" role="status">Working</p> : null}
-    {state === 'stopped' ? <p role="alert">The agent stopped halfway. What it did until then is in the files.</p> : null}
-    {request === undefined || state === 'working' || files.length === 0 ? null : undone === 'yes' ? <p className="soft" role="status">All of this is undone</p> : undone === 'to_decide' ? <p className="soft" role="status">Somebody has worked on this since. Decide beside this what goes back</p> : <button type="button" disabled={undone === 'now'} onClick={onUndo}>Undo all of this</button>}
+    {works ? <p className="soft" role="status">Working</p> : null}
+    {stopped === undefined ? null : <p role="alert" title={stopped}>The agent stopped halfway. What it did until then is in the files.</p>}
+    {request === undefined || works || files.length === 0 ? null : undone === 'yes' ? <p className="soft" role="status">All of this is undone</p> : undone === 'to_decide' ? <p className="soft" role="status">Somebody has worked on this since. Decide beside this what goes back</p> : <button type="button" disabled={undone === 'now'} onClick={onUndo}>Undo all of this</button>}
   </li>
 }

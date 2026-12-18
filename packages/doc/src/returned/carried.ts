@@ -6,8 +6,9 @@ import type { DocReader } from '../model/doc.ts'
 import { PartPath, SlotKey, type BlockId } from '../model/ids.ts'
 import { wrappers } from '../model/inline.ts'
 import type { Making } from '../model/making.ts'
-import { notesSeat } from '../model/notes.ts'
-import { relationTypes } from '../model/parts.ts'
+import type { NotesSeat } from '../model/notes.ts'
+import { declared, relationTypes } from '../model/parts.ts'
+import type { EdgeKind } from '../model/section-changes.ts'
 import { KeptBytes } from '../model/steps.ts'
 import { isThrough } from '../model/story.ts'
 import { putting } from '../model/targets.ts'
@@ -19,8 +20,8 @@ const opened: ReadonlySet<string> = new Set(['w:smartTag', 'w:customXml'])
 const trackedName: ReadonlyMap<string, string> = new Map([['w:moveFrom', 'w:del'], ['w:moveTo', 'w:ins']])
 const byItself = /^_(GoBack|Toc\d|Hlk|office_)/
 export const isOwnControl = (e: Element): boolean => e.name === 'w:sdt' && (valueOf(child(e, 'w:sdtPr'), 'w:tag') ?? '').startsWith('office:')
-export const isNamedByPerson = (name: string | undefined): name is string => name !== undefined && !byItself.test(name)
-export interface CarriedFrom { readonly came: DocReader; readonly words: Vocabulary; readonly named: ReadonlySet<string>; readonly seated: Map<BlockId, BlockId>; readonly say: (note: string) => void }
+export const nameByPerson = (e: Element): string | undefined => { const name = e.name === 'w:bookmarkStart' ? e.attributes['w:name'] : undefined; return name === undefined || byItself.test(name) ? undefined : name }
+export interface CarriedFrom { readonly came: DocReader; readonly words: Vocabulary; readonly named: ReadonlySet<string>; readonly edgeOf: (theirs: string) => string | undefined; readonly notesOf: (making: Making) => NotesSeat; readonly edgeMade: (theirs: string, own: string) => void; readonly seat: (theirs: BlockId, own: BlockId | undefined) => void; readonly seatOf: (theirs: BlockId) => BlockId | undefined; readonly say: (note: string) => void }
 const sameBytes = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((x, i) => x === b[i])
 
 export class Carried {
@@ -35,8 +36,8 @@ export class Carried {
   readonly element = (e: Element): Element | undefined => { const [first] = this.nodes(e); return first === undefined || typeof first === 'string' ? undefined : first }
   readonly blocks = (all: readonly Element[]): readonly Element[] => all.flatMap((e) => this.nodes(e)).filter((c) => typeof c !== 'string')
   readonly seat = (e: Element): BlockId => {
-    const own = idOf(e), known = own === undefined ? undefined : this.#from.seated.get(own), id = known ?? this.making.block()
-    if (own !== undefined) this.#from.seated.set(own, id)
+    const own = idOf(e), known = own === undefined ? undefined : this.#from.seatOf(own), id = known ?? this.making.block()
+    if (own !== undefined) this.#from.seat(own, id)
     return id
   }
   readonly nodes = (e: Element): readonly Node[] => {
@@ -46,9 +47,9 @@ export class Carried {
     if (isOwnControl(e)) return child(e, 'w:sdtContent')?.children.flatMap((c): readonly Node[] => (typeof c === 'string' ? [c] : this.nodes(c))) ?? []
     if (e.name === 'w:pStyle' || e.name === 'w:rStyle' || e.name === 'w:tblStyle') { const to = words.styles.get(value ?? ''); return to === undefined ? [] : [withAttributes(e, { 'w:val': to })] }
     if (e.name === 'w:numId') { const to = value === '0' ? '0' : words.lists.get(value ?? ''); return to === undefined ? [] : [withAttributes(e, { 'w:val': to })] }
-    if (e.name === 'w:bookmarkStart' && (!isNamedByPerson(e.attributes['w:name']) || this.#from.named.has(e.attributes['w:name']))) return []
+    if (e.name === 'w:bookmarkStart') { const named = nameByPerson(e); if (named === undefined || this.#from.named.has(named)) return [] }
     if (e.name === 'w:bookmarkEnd' && !this.#numbers.has(`w:bookmark ${e.attributes['w:id'] ?? ''}`)) return []
-    if (e.name === 'w:headerReference' || e.name === 'w:footerReference') return []
+    if (e.name === 'w:headerReference' || e.name === 'w:footerReference') return this.#edge(e)
     const attributes: Record<string, string | undefined> = {}
     for (const [name, v] of Object.entries(e.attributes)) {
       if (name === 'k' || name.startsWith('w:rsid') || name === 'w14:paraId' || name === 'w14:textId') attributes[name] = undefined
@@ -57,10 +58,28 @@ export class Carried {
     if (e.name === 'w:bookmarkStart' || e.name === 'w:bookmarkEnd') attributes['w:id'] = this.number(`w:bookmark ${e.attributes['w:id'] ?? ''}`)
     if (e.name === 'wp:docPr' || e.name === 'pic:cNvPr') attributes['id'] = this.making.number()
     if (e.name === 'w:footnoteReference' || e.name === 'w:endnoteReference') { const to = this.note(e); if (to === undefined) return []; return [element('w:footnoteReference', { 'w:id': to })] }
+    if (e.attributes['w:author'] !== undefined && e.attributes['w:id'] !== undefined) attributes['w:id'] = this.making.number()
     if (trackedName.has(e.name)) this.#from.say('A move that Word tracks was taken over as a deletion and an insertion by the same person')
     const name = trackedName.get(e.name) ?? e.name, kept = e.name === 'w:sdtPr' ? elementsOf(e).filter((c) => c.name !== 'w:id' && c.name !== 'w:dataBinding' && c.name !== 'w15:dataBinding').flatMap(this.nodes) : inside()
     const next = withChildren(withAttributes({ ...e, name }, attributes), kept), needs = idOf(e) !== undefined && (isThrough(e.name) || e.name === 'w:p' || e.name === 'w:sectPr' || e.name === 'w:gridCol')
     return [needs ? withId(next, this.seat(e)) : next]
+  }
+  #edge(e: Element): readonly Node[] {
+    const { came } = this.#from, relation = came.relation(came.main, e.attributes['r:id']), id = relation === undefined ? undefined : this.edge(e.name === 'w:headerReference' ? 'header' : 'footer', relation.target)
+    return id === undefined ? [] : [withAttributes(e, { 'r:id': id })]
+  }
+  readonly edge = (kind: EdgeKind, theirs: string): string | undefined => {
+    const { came, edgeOf, edgeMade } = this.#from, { making } = this, known = edgeOf(theirs), there = making.doc.part(making.doc.main)?.relations.find((r) => r.target === known)?.id, story = came.story(theirs)
+    if (known !== undefined) return there ?? making.relationTo(kind, known)
+    if (story === undefined) return undefined
+    const inside = making.block(), path = making.part(kind, () => withId(element(kind === 'header' ? 'w:hdr' : 'w:ftr', declared('w', 'r')), inside)), [before, from] = [making.path, this.#path]
+    edgeMade(theirs, path)
+    making.enter(path)
+    this.#path = theirs
+    making.later(putting({ inside, after: null }, this.blocks(story.blocks)))
+    making.enter(before)
+    this.#path = from
+    return making.relationTo(kind, path)
   }
   readonly number = (key: string): string => { const known = this.#numbers.get(key) ?? this.making.number(); this.#numbers.set(key, known); return known }
   readonly relation = (id: string): string | undefined => {
@@ -88,7 +107,7 @@ export class Carried {
     if (known !== undefined) return known
     if (note === undefined || theirs === undefined) return undefined
     if (!isFoot) say('A new endnote was taken over as a footnote')
-    const number = this.making.number(), seat = notesSeat(this.making), [before, path] = [this.making.path, this.#path]
+    const number = this.making.number(), seat = this.#from.notesOf(this.making), [before, path] = [this.making.path, this.#path]
     this.#notes.set(key, number)
     this.making.enter(seat.path)
     this.#path = theirs

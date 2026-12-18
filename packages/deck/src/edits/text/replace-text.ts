@@ -15,7 +15,7 @@ const word = /[\p{L}\p{N}_]/u
 export const replaceText = defineEdit<DeckReader, Deck>()({
   ...asChanges, name: 'replaceText', role: 'editor', refuses: ['deleted'],
   says: 'Finds words everywhere, or on some slides, and replaces them. Their look stays',
-  input: z.strictObject({ find: z.string().min(1).max(10_000), replacement: z.string().max(100_000), in: z.array(At).min(1).max(500).optional().describe('Slides. Left out means the whole deck'), matchCase: z.boolean().default(true), wholeWords: z.boolean().default(false), linkMayGo: z.boolean().optional() }),
+  input: z.strictObject({ find: z.string().min(1).max(10_000), replacement: z.string().max(100_000), in: z.array(At).min(1).max(500).optional().describe('Slides. Left out means the whole deck'), matchCase: z.boolean().default(true), wholeWords: z.boolean().default(false), linksMayGo: z.boolean().optional() }),
   resolve: (deck, input) => {
     const slides = input.in === undefined ? deck.slides : slidesAt(deck, input.in)
     if (isRefusal(slides)) return slides
@@ -37,7 +37,7 @@ export const replaceText = defineEdit<DeckReader, Deck>()({
       }
     }
     if (list.length === 0) return refuse('invalid', `"${input.find}" is nowhere in ${input.in === undefined ? 'this deck' : 'those slides'}`)
-    return keepsLinks(lost, input.linkMayGo) ?? changes([...list, ...lost], count)
+    return keepsLinks(lost, input.linksMayGo) ?? changes([...list, ...lost], count)
   },
   example: { find: 'Click', replacement: 'Press', matchCase: false, wholeWords: false },
 })

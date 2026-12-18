@@ -11,14 +11,15 @@ import { formulaText, shownText } from './cell-reply.ts'
 import { numbersIn, withoutSource } from './checks.ts'
 import { boxName, cellName, notThere, spotAt } from './places.ts'
 
-export interface TraceStep { readonly place: string; readonly from: string; readonly depth?: number; readonly value?: string; readonly isLink?: true }
+export interface TraceStep { readonly place: string; readonly from: string; readonly depth?: number; readonly value?: string; readonly link?: string }
 export interface TraceAsk { readonly place: string | undefined; readonly after: string | undefined; readonly limit: number }
-const linked = 'Linked from another file', deepest = 60, mostInRange = 2_000
+const deepest = 60, mostInRange = 2_000
+interface Cited { readonly from: string; readonly link?: string }
 interface Reach { readonly sheet: SheetReader; readonly box: Box }
 
 class Tracing {
   readonly #steps: TraceStep[] = []
-  readonly #cited = new Map<string, readonly string[]>()
+  readonly #cited = new Map<string, readonly Cited[]>()
   readonly #book: WorkbookReader
   readonly #most: number
   readonly #done = new Set<string>()
@@ -30,22 +31,22 @@ class Tracing {
   readonly cell = (sheet: SheetReader, row: number, column: number, depth: number): void => {
     if (this.full) return
     const place = cellName(sheet, row, column), rowKey = sheet.rows.keyAt(row), columnKey = sheet.columns.keyAt(column), cell = rowKey === undefined || columnKey === undefined ? undefined : sheet.cell(rowKey, columnKey), value = cell === undefined ? '' : shownText(this.#book, cell)
-    const add = (from: string): void => { this.#steps.push({ place, from, depth, ...(value === '' ? {} : { value }), ...(from === linked ? { isLink: true } : {}) }) }
+    const add = (from: string, link?: string): void => { this.#steps.push({ place, from, depth, ...(value === '' ? {} : { value }), ...(link === undefined ? {} : { link }) }) }
     if (this.#way.has(place)) { add('A circle: this number depends on itself'); return }
     const cited = this.#cited.get(place) ?? []
-    if (cell?.formula === undefined) { for (const from of cited.length > 0 ? cited : [ending(cell)]) add(from); return }
+    if (cell?.formula === undefined) { for (const c of cited) add(c.from, c.link); if (cited.length === 0) add(ending(cell)); return }
     if (this.#done.has(place)) { add('Shown above'); return }
     this.#done.add(place)
     add(`Calculated: ${formulaText(this.#book, { sheet, row, column }, cell) ?? ''}`)
-    for (const from of [...cited, ...this.#outside(sheet, cell)]) this.#steps.push({ place, from, depth: depth + 1 })
+    for (const c of [...cited, ...this.#outside(sheet, cell).map((from): Cited => ({ from }))]) this.#steps.push({ place, ...c, depth: depth + 1 })
     this.#way.add(place)
     if (depth < deepest) for (const reach of this.#inputs(sheet, cell, row, column)) this.#range(reach, depth + 1)
     this.#way.delete(place)
   }
   #cite(): void {
-    const { links, sources } = this.#book.margin, add = (anchor: (typeof links)[number]['at'], from: string): void => { const at = this.#book.addressOf(anchor); if (at !== undefined) this.#cited.set(at, [...this.#cited.get(at) ?? [], from]) }
-    for (const l of links) add(l.at, linked)
-    for (const s of sources) add(s.at, ['A source', s.web, s.upload, s.page === undefined ? undefined : `page ${s.page}`, s.quote === undefined ? undefined : `"${s.quote}"`, s.note].filter((x) => x !== undefined).join(', '))
+    const { links, sources } = this.#book.margin, add = (anchor: (typeof links)[number]['at'], said: Cited): void => { const at = this.#book.addressOf(anchor); if (at !== undefined) this.#cited.set(at, [...this.#cited.get(at) ?? [], said]) }
+    for (const l of links) add(l.at, { from: 'Linked from another file', link: l.id })
+    for (const s of sources) add(s.at, { from: ['A source', s.web, s.upload, s.page === undefined ? undefined : `page ${s.page}`, s.quote === undefined ? undefined : `"${s.quote}"`, s.note].filter((x) => x !== undefined).join(', ') })
   }
   #outside(sheet: SheetReader, cell: Cell): readonly string[] {
     if (cell.formula === undefined) return []

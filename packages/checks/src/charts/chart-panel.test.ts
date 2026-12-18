@@ -14,7 +14,7 @@ function onSlide(kind: ChartKind, data: unknown): Charted {
     return factsOf(deck, chart)
   }
   const layout = layoutsOf(deck).find((l) => l.type === 'blank')?.name ?? layoutsOf(deck)[0]?.name ?? ''
-  run({ edit: 'addSlide', layout, position: 'end' }, { edit: 'addChart', on: 'Slide 1', kind, data })
+  run({ edit: 'addSlide', layout, where: 'end' }, { edit: 'addChart', on: 'Slide 1', kind, data })
   return { chart, run }
 }
 const table = [['Year', 'Cloud', 'Devices', 'Step'], ['2021', 120, 80, 200], ['2022', 150, 70, 30], ['2023', 190, 65, 230]]
@@ -34,11 +34,11 @@ describe('the panel that changes a chart', () => {
     for (const { chart, run } of [onSlide('column', firstNumbers.table), onSheet('column', { range: 'Sheet1!A1:C4' })]) {
       const facts = run(
         setChartText(chart, { title: 'Growth', legend: 'bottom', labels: { shows: ['value'] }, table: true }), setAxis(chart, 'values', { least: 0, most: 400, every: 50, format: '#,##0', unit: 1000, unitShown: true, gridlines: 'none', log: null }), setAxis(chart, 'labels', { title: 'Year', backwards: true, labels: 'low' }),
-        setChartStyle(chart, { gap: 70, overlap: 10, blanks: 'zero' }), setSeries(chart, 2, { kind: 'line', axis: 'second', colour: { theme: 'accent4' }, width: 3, dash: 'dash', markers: 'diamond', smooth: true }), setSeries(chart, 1, { name: 'One', colour: { fixed: '1F3864' }, labels: { shows: ['value'], place: 'inside_end', format: '0.0' } }),
+        setChartStyle(chart, { gap: 70, overlap: 10, blanks: 'zero' }), setSeries(chart, 2, { kind: 'line', axis: 'second', colour: { theme: 'accent4' }, width: 3, dash: 'dashed', markers: 'diamond', smooth: true }), setSeries(chart, 1, { name: 'One', colour: '#1F3864', labels: { shows: ['value'], place: 'inside_end', format: '0.0' } }),
       )
       expect(facts).toMatchObject({ title: 'Growth', legend: 'bottom', table: true, blanks: 'zero', gap: 70, overlap: 10, kind: 'mixed', axes: { labels: { title: 'Year', backwards: true, labels: 'low', numbers: false }, values: { least: 0, most: 400, every: 50, format: '#,##0', unit: 1000, grid: false, numbers: true, log: false }, second_values: { numbers: true } } })
-      expect(facts.series[1]).toMatchObject({ kind: 'line', axis: 'second', ink: { theme: 'accent4' }, width: 3, dash: 'dash', marker: 'diamond', smooth: true })
-      expect(facts.series[0]).toMatchObject({ name: 'One', ink: { fixed: '1F3864' }, labels: ['value'], labelPlace: 'inside_end', labelFormat: '0.0' })
+      expect(facts.series[1]).toMatchObject({ kind: 'line', axis: 'second', ink: { theme: 'accent4' }, width: 3, dash: 'dashed', marker: 'diamond', smooth: true })
+      expect(facts.series[0]).toMatchObject({ name: 'One', ink: '#1F3864', labels: ['value'], labelPlace: 'inside_end', labelFormat: '0.0' })
     }
   })
   it('D12 adds, moves and deletes a series, and an average follows its series', () => {
@@ -77,8 +77,8 @@ describe('the panel that changes a chart', () => {
     expect(pastedInto([['a', '1']], { row: 0, column: 1 }, '7\t8')).toEqual([['a', '7']])
   })
   it('D12 keeps a colour of the theme as one, and any other colour as it is', () => {
-    const theme = [{ inChart: 'tx1', colour: '#000000' }, { inChart: 'accent1', colour: '#1F5EFF' }]
-    expect([chartInkFor(theme, '#1f5eff'), chartInkFor(theme, '#123456')]).toEqual([{ theme: 'accent1' }, { fixed: '123456' }])
-    expect([shownInk(theme, { theme: 'dk1' }), shownInk(theme, { fixed: 'ABCDEF' }), shownInk(theme, undefined)]).toEqual(['#000000', '#abcdef', undefined])
+    const theme = [{ name: 'dark1', colour: '#000000' }, { name: 'accent1', colour: '#1F5EFF' }]
+    expect([chartInkFor(theme, '#1f5eff'), chartInkFor(theme, '#123456')]).toEqual([{ theme: 'accent1' }, '#123456'])
+    expect([shownInk(theme, { theme: 'dark1' }), shownInk(theme, '#ABCDEF'), shownInk(theme, undefined)]).toEqual(['#000000', '#abcdef', undefined])
   })
 })

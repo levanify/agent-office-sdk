@@ -5,6 +5,7 @@ import { placeOfCell, placeOfColumns, placeOfRows } from '../model/place.ts'
 import type { LineSize } from '../model/sheet-parts.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import { keptSize } from './kept-size.ts'
 import { amount } from './lasting.ts'
 import type { Recording } from './recording.ts'
 import { fillColumns } from './put-writes.ts'
@@ -14,8 +15,7 @@ import { totalsOver } from './totals.ts'
 
 const beside = (above: LineSize | undefined, below: LineSize | undefined): LineSize | undefined => {
   if (above === undefined) return undefined
-  const level = amount(Math.min(above.level, below?.level ?? 0)), size = { ...above, level, hidden: false, folded: false }
-  return size.size === undefined && size.style === undefined && level === 0 ? undefined : size
+  return keptSize({ ...above, level: amount(Math.min(above.level, below?.level ?? 0)), hidden: false, folded: false })
 }
 export function rowsLikeAbove(to: Recording, id: SheetId, rows: readonly RowKey[]): void {
   const sheet = to.sheet(id), [first] = rows, at = first === undefined ? undefined : sheet.rows.positionOf(first), above = at === undefined ? undefined : sheet.rows.keyAt(at - 1), below = at === undefined ? undefined : sheet.rows.keyAt(at + rows.length)

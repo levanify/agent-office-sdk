@@ -5,6 +5,7 @@ import { shownValue } from '../model/cell.ts'
 import type { Sparkline } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { CellLooks } from './cell-looks.ts'
+import { largest, smallest } from '../values/extremes.ts'
 
 const most = 5000
 function valuesOf(line: Sparkline, book: WorkbookReader, sheet: SheetReader): readonly (number | undefined)[] {
@@ -26,7 +27,7 @@ export function drawSparkline(line: Sparkline, frame: Frame, book: WorkbookReade
   if (numbers.length === 0) return []
   const x = frame.x + 2.25, y = frame.y + 2.25, width = frame.width - 5.25, height = frame.height - 5.25
   if (width <= 0 || height <= 0) return []
-  const own = { least: Math.min(...numbers), most: Math.max(...numbers) }, least = line.least ?? (line.kind === 'line' ? own.least : Math.min(0, own.least)), top = line.most ?? (line.kind === 'line' ? own.most : Math.max(0, own.most)), span = top - least
+  const own = { least: smallest(numbers, Number.POSITIVE_INFINITY), most: largest(numbers, Number.NEGATIVE_INFINITY) }, least = line.least ?? (line.kind === 'line' ? own.least : Math.min(0, own.least)), top = line.most ?? (line.kind === 'line' ? own.most : Math.max(0, own.most)), span = top - least
   const up = (value: number): number => y + height - (span <= 0 ? 0.5 : (Math.min(top, Math.max(least, value)) - least) / span) * height, out: Instruction[] = []
   if (line.axis && least <= 0 && top >= 0) out.push({ kind: 'path', path: `M${x} ${line.kind === 'stacked' ? y + height / 2 : up(0)}H${x + width}`, stroke: { colour: '#000000', width: 0.5 } })
   if (line.kind === 'line') {

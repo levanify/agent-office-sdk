@@ -22,7 +22,7 @@ export function differencesOf(before: WorkbookReader, after: WorkbookReader): re
     const now = after.sheet(old.id)
     if (now === undefined) { found.push({ place: quotedSheet(old.name), textBefore: `The sheet ${old.name}` }); continue }
     if (now.name !== old.name) found.push({ place: quotedSheet(now.name), textBefore: old.name, textAfter: now.name })
-    found.push(...inSheet(before, old, after, now))
+    for (const one of inSheet(before, old, after, now)) found.push(one)
   }
   return found
 }

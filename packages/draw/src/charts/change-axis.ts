@@ -23,8 +23,8 @@ export interface AxisChange {
   readonly unit?: number | null | undefined
   readonly unitShown?: boolean | undefined
   readonly crosses?: Crossing | undefined
-  readonly gridlines?: Colour | 'none' | 'quiet' | undefined
-  readonly minorGridlines?: Colour | 'none' | 'quiet' | undefined
+  readonly gridlines?: Colour | undefined
+  readonly minorGridlines?: Colour | undefined
   readonly marks?: TickMark | undefined
   readonly turned?: number | null | undefined
   readonly size?: number | undefined

@@ -19,7 +19,7 @@ import { upload } from '../store/upload.ts'
 import { forgetting } from '../store/together/forgetting.ts'
 import { freshId, type Database, type Taken } from '../store/together/transaction.ts'
 
-const inBin = 30, day = 86_400_000
+const inBin = 30, atOnce = 100, day = 86_400_000
 const kinds: readonly string[] = ['refresh links', 'refresh search', 'save a snapshot', 'empty the bin', 'close old drafts', 'clean up', 'remove lost files']
 
 async function drop(work: Work, paths: readonly string[]): Promise<void> {
@@ -29,7 +29,7 @@ async function drop(work: Work, paths: readonly string[]): Promise<void> {
 }
 async function cleanUp(work: Work): Promise<void> {
   const { tx } = work, gone = [...await tx.all(export_.forget, {}), ...await tx.all(upload.forget, {}), ...await tx.all(snapshot.thinOut, {}), ...await tx.all(sourceFile.forgetUnused, {})]
-  for (const old of [look.forget, sent.forget, job.forget, forgetting.requests]) await tx.tell(old, {})
+  for (const old of [look.forget, sent.shorten, job.forget, forgetting.requests]) await tx.tell(old, {})
   await drop(work, gone.flatMap(({ path }) => (path === null ? [] : [path])))
 }
 async function removeLostFiles(work: Work): Promise<void> {
@@ -42,15 +42,16 @@ async function removeLostFiles(work: Work): Promise<void> {
 }
 async function emptyBin(work: Work): Promise<void> {
   const paths: string[] = []
-  for (const { id } of await work.tx.all(artifact.longGone, { days: inBin })) {
-    const about = { artifact: id }, original = (await work.tx.one(artifact.original, { id }))?.original ?? null
+  await work.tx.tell(forgetting.holdOverdue, { days: inBin })
+  const due = await work.tx.all(artifact.longGone, { days: inBin, most: atOnce })
+  for (const { id, original } of due) {
+    const about = { artifact: id }
     paths.push(...(await work.tx.all(forgetting.paths, about)).map((p) => p.path), ...(original === null ? [] : [original]))
     for (const table of [snapshot.forget, reviewItem.forget, draftFile.forget, change.forget]) await work.tx.tell(table, about)
-    await work.tx.tell(artifact.forget, { id })
+    if (await work.tx.tell(artifact.forget, { id }) !== 1) throw new Error(`${id} could not be taken out of the bin for good`)
   }
   while (await work.tx.tell(folder.forget, { days: inBin }) > 0);
-  const next = await work.tx.one(artifact.nextGone, { days: inBin })
-  if (next !== undefined) await work.tx.tell(job.care, { id: freshId('j'), what: 'empty the bin', about: '', seconds: Math.max(60, next.seconds) })
+  if (due.length === atOnce) await work.tx.tell(job.care, { id: freshId('j'), what: 'empty the bin', about: '', seconds: 0 })
   await drop(work, paths)
 }
 async function carryOut(work: Work, taken: Taken): Promise<true | Refusal> {
@@ -76,10 +77,7 @@ async function carryOut(work: Work, taken: Taken): Promise<true | Refusal> {
     case 'empty the bin': await emptyBin(work); break
     case 'clean up': await cleanUp(work); break
     case 'remove lost files': await removeLostFiles(work); break
-    case 'close old drafts':
-      await tx.tell(draft.closeOld, {})
-      if (await tx.one(draft.stillOpen, {}) !== undefined) await tx.tell(job.care, { id: freshId('j'), what: 'close old drafts', about: '', seconds: 86_400 })
-      break
+    case 'close old drafts': await tx.tell(draft.closeOld, {}); break
     default: throw new Error(`There is no work called ${what}`)
   }
   return true
@@ -112,7 +110,7 @@ export class Care {
     const open: Opener = (run) => this.#database.onWith(taken, (tx) => run(tx, { organisation: taken.organisation_id, who: undefined })), { report } = this.#keeper.world
     try {
       const done = await this.#keeper.work(open, [], (work) => carryOut(work, taken))
-      if (isRefusal(done)) throw new Error(`The work "${taken.what}" was refused: ${done.message}`)
+      if (isRefusal(done)) throw new Error(`The work "${taken.what}" was refused: ${done.refused}`)
       await this.#database.finish(taken)
     } catch (error) { report(error) }
   }

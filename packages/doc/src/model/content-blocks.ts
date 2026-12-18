@@ -1,6 +1,7 @@
 import { isRefusal, refuse } from '@office/core'
+import { numberColumns } from '@office/draw'
 import { child, element, withChildren, type Element } from '@office/ooxml'
-import type { BlockInput, CellInput, CellLook, ParagraphInput, PictureInput, RunInput, TableInput, Words } from './content-input.ts'
+import { cellWords, type BlockInput, type CellInput, type CellLook, type ParagraphInput, type PictureInput, type RunInput, type TableInput, type Words } from './content-input.ts'
 import type { BlockId } from './ids.ts'
 import type { Making } from './making.ts'
 import type { Room } from './measures.ts'
@@ -84,20 +85,16 @@ export function cellSettings(making: Making, before: Element, look: CellLook): E
 }
 export interface CellPlan { readonly width: number; readonly right: boolean }
 export function cellFor(making: Making, input: CellInput, plan: CellPlan): Element | Invalid {
-  const look: Exclude<CellInput, string> = typeof input === 'string' ? { text: input } : input
+  const look = cellWords(input)
   const align: ParagraphStyleInput = plan.right && look.paragraph?.align === undefined ? { align: 'right' } : {}, text: TextStyleInput = look.style ?? {}
   const inside = paragraphsFor(making, { paragraph: look.text ?? '', ...(look.named === undefined ? {} : { named: look.named }), style: { ...align, ...look.paragraph }, text })
   return isRefusal(inside) ? inside : withId(element('w:tc', {}, [cellSettings(making, element('w:tcPr', {}, [element('w:tcW', { 'w:w': twips(plan.width), 'w:type': 'dxa' })]), look), ...inside]), making.block())
 }
-const textIn = (cell: CellInput | undefined): string => { const words = typeof cell === 'object' ? cell.text ?? '' : cell ?? ''; return typeof words === 'string' ? words : words.map((r) => ('text' in r ? r.text : '00000000')).join('') }
-const looksNumeric = (text: string): boolean => /^[\s(\u2212+-]*[$€£¥]?\s*\(?[\d.,\s]*\d[\d.,\s]*\)?\s*(%|x|bn|m|k|bps|pp)?\)?\s*$/i.test(text)
-export function columnPlans(input: Pick<TableInput, 'rows' | 'widths' | 'headerRows'>, room: number): readonly CellPlan[] {
-  const count = input.rows.reduce((most, r) => Math.max(most, r.length), 1), body = input.rows.slice(input.headerRows)
-  const longest = Array.from({ length: count }, (_, c) => input.rows.reduce((most, r) => Math.max(most, ...textIn(r[c]).split('\n').map((l) => l.length)), 0)), weights = longest.map((n) => Math.max(7, Math.min(42, n + 2))), sum = weights.reduce((a, b) => a + b, 0)
-  return weights.map((weight, c) => {
-    const texts = body.map((r) => textIn(r[c]).trim()).filter((t) => t !== '' && t !== '-' && t !== '–' && !/^n\.?\/?[am]\.?$/i.test(t))
-    return { width: input.widths?.[c] ?? (room * weight) / sum, right: texts.length > 0 && texts.every(looksNumeric) }
-  })
+const textIn = (cell: CellInput | undefined): string => { const words = cell === undefined ? '' : cellWords(cell).text ?? ''; return typeof words === 'string' ? words : words.map((r) => ('text' in r ? r.text : '00000000')).join('') }
+export function columnPlans(input: Pick<TableInput, 'content' | 'columnWidths' | 'headingRows'>, room: number): readonly CellPlan[] {
+  const texts = input.content.map((row) => row.map(textIn)), numbers = numberColumns(texts, input.headingRows)
+  const weights = numbers.map((_, c) => Math.max(7, Math.min(42, texts.reduce((most, row) => Math.max(most, ...(row[c] ?? '').split('\n').map((line) => line.length)), 0) + 2))), sum = weights.reduce((a, b) => a + b, 0)
+  return weights.map((weight, c) => ({ width: input.columnWidths?.[c] ?? (room * weight) / sum, right: numbers[c] === true }))
 }
 export function rowFor(making: Making, cells: readonly CellInput[], plans: readonly CellPlan[], header: boolean): Element | Invalid {
   const made: Element[] = []
@@ -107,13 +104,13 @@ export function rowFor(making: Making, cells: readonly CellInput[], plans: reado
 }
 export function tableFor(making: Making, input: TableInput, room: number): Element | Invalid {
   const plans = columnPlans(input, room), width = plans.reduce((sum, p) => sum + p.width, 0), { sheet } = making.doc.formatting
-  const style = input.named !== undefined ? making.named(input.named, 'table') : sheet.named('Finance Table', 'table')?.id ?? sheet.named('Table Grid', 'table')?.id
+  const style = input.style !== undefined ? making.named(input.style, 'table') : sheet.named('Finance Table', 'table')?.id ?? sheet.named('Table Grid', 'table')?.id
   if (isRefusal(style)) return style
-  if (width > room + 1 && input.widths !== undefined) return refuse('invalid', `The columns are ${Math.round(width)} points wide together, and there is room for ${Math.round(room)}`)
+  if (width > room + 1 && input.columnWidths !== undefined) return refuse('invalid', `The columns are ${Math.round(width)} points wide together, and there is room for ${Math.round(room)}`)
   const rows: Element[] = []
-  for (const [r, cells] of input.rows.entries()) { const row = rowFor(making, cells, plans, r < input.headerRows); if (isRefusal(row)) return row; rows.push(row) }
+  for (const [r, cells] of input.content.entries()) { const row = rowFor(making, cells, plans, r < input.headingRows); if (isRefusal(row)) return row; rows.push(row) }
   const line = (name: string): Element => lineElement(name, {}, making.theme), bare = style === undefined ? element('w:tblBorders', {}, ['w:top', 'w:left', 'w:bottom', 'w:right', 'w:insideH', 'w:insideV'].map(line)) : undefined
-  const look = { 'w:val': input.headerRows > 0 ? (input.totalRow ? '0460' : '0420') : input.totalRow ? '0440' : '0400', 'w:firstRow': input.headerRows > 0, 'w:lastRow': input.totalRow, 'w:firstColumn': false, 'w:lastColumn': false, 'w:noHBand': false, 'w:noVBand': true }
+  const look = { 'w:val': input.headingRows > 0 ? (input.totalRow ? '0460' : '0420') : input.totalRow ? '0440' : '0400', 'w:firstRow': input.headingRows > 0, 'w:lastRow': input.totalRow, 'w:firstColumn': false, 'w:lastColumn': false, 'w:noHBand': false, 'w:noVBand': true }
   return withId(element('w:tbl', {}, [
     element('w:tblPr', {}, [style === undefined ? undefined : setting('w:tblStyle', style), element('w:tblW', { 'w:w': twips(width), 'w:type': 'dxa' }), input.align === undefined || input.align === 'left' ? undefined : setting('w:jc', input.align === 'centre' ? 'center' : 'right'), bare, element('w:tblLayout', { 'w:type': 'fixed' }), element('w:tblLook', look)]),
     element('w:tblGrid', {}, plans.map((p) => withId(element('w:gridCol', { 'w:w': twips(p.width) }), making.block()))), ...rows,

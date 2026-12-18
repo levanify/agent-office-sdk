@@ -1,5 +1,5 @@
 import { OpenArtifact, type ArtifactType, type Attempt, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Role, type Settled, type SettleContext, type StoredEdit, type Touch } from '@office/core'
-import type { Pages } from '@office/draw'
+import type { Pages, PictureCutter } from '@office/draw'
 import type { ChangedPlace, CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, Written, Copy } from './served-type.ts'
 
 export interface OpenFile {
@@ -11,7 +11,7 @@ export interface OpenFile {
   readonly clashes: (mine: readonly Touch[], theirs: readonly Touch[]) => boolean
   readonly settle: (context: SettleContext) => Settled
   readonly save: () => Uint8Array
-  readonly writeOffice: (how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined }) => Written | Refusal
+  readonly writeOffice: (how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly cut?: PictureCutter }) => Written | Refusal
   readonly read: (ask: ReadAsk) => ReadPart | Refusal
   readonly searchEntries: () => readonly SearchEntry[]
   readonly pages: (place: string | undefined) => Pages | Refusal
@@ -25,7 +25,7 @@ export interface OpenFile {
   readonly differences: (after: Uint8Array) => readonly Difference[]
   readonly guarded: () => readonly GuardedPart[]
   readonly copy: (of: CopyOf) => Uint8Array
-  readonly snapshotFor: (role: Role) => Uint8Array
+  readonly snapshotFor: (role: Role, cut?: PictureCutter) => Uint8Array
   readonly shownTo: (role: Role) => unknown
   readonly changeFor: (recorded: Recorded, role: Role) => Recorded | 'open it again'
   readonly signedBy: (edits: readonly StoredEdit[]) => readonly string[]
@@ -68,9 +68,9 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       differences: (after) => type.differences(file.reader, new OpenArtifact<Reader, Writer>(type.core, after).reader),
       guarded: () => type.guarded(file.reader),
       copy: (of) => type.copy(file.reader, of),
-      snapshotFor: (role) => type.snapshotFor(file.reader, role),
+      snapshotFor: (role, cut) => type.snapshotFor(file.reader, role, cut),
       shownTo: (role) => (role === 'editor' || role === 'owner' ? file.reader : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role)).reader),
-      changeFor: (recorded, role) => type.changeFor(recorded, role),
+      changeFor: (recorded, role) => type.changeFor(recorded, role, file.reader),
       signedBy: (edits) => type.signedBy?.(edits) ?? [],
     }
   }

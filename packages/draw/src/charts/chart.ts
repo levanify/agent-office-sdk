@@ -37,7 +37,7 @@ function labelFault(labels: Labels | undefined, rule: KindRule, keys: ReadonlySe
   if (labels.format !== undefined && labels.format.code === '') return bad('A number format cannot be blank')
   if (new Set(labels.points.map((p) => p.key)).size < labels.points.length) return bad('One point has two labels')
   if (labels.points.some((p) => !keys.has(p.key))) return bad('A label belongs to a point that is not there')
-  for (const p of labels.points) { const fault = p.gone === true ? undefined : faultIn('c:dLbl', p.parts); if (fault !== undefined) return bad(fault) }
+  for (const p of labels.points) { const fault = p.gone === true || p.tint !== undefined ? undefined : faultIn('c:dLbl', p.parts); if (fault !== undefined) return bad(fault) }
   if (labels.cells !== undefined && labels.cells.texts.length > keys.size) return bad('There are more labels than points')
   const fault = faultIn('c:dLbls', labels.kept)
   return fault === undefined ? undefined : bad(fault)

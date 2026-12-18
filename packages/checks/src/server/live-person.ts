@@ -11,7 +11,7 @@ type Of<K extends Kind> = Extract<FromServer, { readonly kind: K }>
 type Picks = { readonly [K in Kind]: (message: FromServer) => Of<K> | undefined }
 const picks: Picks = {
   welcome: (m) => (m.kind === 'welcome' ? m : undefined), changed: (m) => (m.kind === 'changed' ? m : undefined), refused: (m) => (m.kind === 'refused' ? m : undefined), held: (m) => (m.kind === 'held' ? m : undefined),
-  holding: (m) => (m.kind === 'holding' ? m : undefined), people: (m) => (m.kind === 'people' ? m : undefined), closed: (m) => (m.kind === 'closed' ? m : undefined),
+  holding: (m) => (m.kind === 'holding' ? m : undefined), people: (m) => (m.kind === 'people' ? m : undefined), watching: (m) => (m.kind === 'watching' ? m : undefined), files: (m) => (m.kind === 'files' ? m : undefined), closed: (m) => (m.kind === 'closed' ? m : undefined),
 }
 export class LivePerson {
   readonly #heard: FromServer[] = []
@@ -46,9 +46,15 @@ export function overTheWire(address: string, hear: (text: string) => void): Line
   void listen()
   return { send: (text) => { void open.then(() => { socket.send(text) }) }, leave: () => { socket.close() } }
 }
-export function goesLive(office: Office, who: Caller, artifact: string, revision?: number, draft?: string): LivePerson {
+export function goesLive(office: Office, who: Caller, artifact: string, revision?: number, draft?: string, connection?: string): LivePerson {
   const person = new LivePerson((hear) => { const connection = office.rooms.connect({ send: hear, close: () => undefined }); return { send: (text) => { connection.said(text) }, leave: () => { connection.end() } } })
-  person.say({ kind: 'hello', artifact, ticket: office.rooms.tickets.give(who.key, Date.now()), ...(revision === undefined ? {} : { revision }), ...(draft === undefined ? {} : { draft }) })
+  void office.rooms.tickets.keep(who.key).then((ticket) => { person.say({ kind: 'hello', artifact, ticket, ...(revision === undefined ? {} : { revision }), ...(draft === undefined ? {} : { draft }), ...(connection === undefined ? {} : { connection }) }) })
+  return person
+}
+export async function watches(office: Office, who: Caller): Promise<LivePerson> {
+  const person = new LivePerson((hear) => { const connection = office.rooms.connect({ send: hear, close: () => undefined }); return { send: (text) => { connection.said(text) }, leave: () => { connection.end() } } })
+  person.say({ kind: 'watch', ticket: await office.rooms.tickets.keep(who.key) })
+  await person.next('watching')
   return person
 }
 const stored = (edit: string, recorded: unknown): StoredEdit => StoredEdit.parse({ edit, version: 1, recorded })

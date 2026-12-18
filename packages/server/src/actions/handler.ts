@@ -1,10 +1,11 @@
-import { refuse, type Action, type ActionName, type ActionKind, type ActionParts, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Action, type ActionName, type ActionKind, type ActionParts, type Refusal } from '@office/core'
 import { z } from 'zod'
 import type { Looks } from '../artifacts/marks.ts'
 import type { Keeper, Wanted, Work } from '../artifacts/keeper.ts'
 import type { Marks } from '../store/look.ts'
 import type { Database, Entered } from '../store/together/transaction.ts'
 import { closest } from './closest.ts'
+import { Confirmations } from './confirmations.ts'
 
 export type Handlers = Readonly<Record<ActionName, Carried>>
 export interface Desk {
@@ -28,6 +29,7 @@ export interface Call {
   readonly connection: string
   readonly via: 'web' | 'agent'
   readonly approved: { readonly id: string; readonly based: string } | undefined
+  readonly confirmations: Confirmations
 }
 export type Did = { readonly [name: string]: unknown }
 export interface Answer { readonly body: { readonly [field: string]: unknown }; readonly marks?: Marks; readonly did?: Did }
@@ -35,6 +37,7 @@ export type IsOpen = (artifact: string, branch: string) => boolean
 export interface Handler<Input> {
   readonly wants?: (input: Input, isOpen: IsOpen) => readonly Wanted[]
   readonly run: (work: Work, call: Call, input: Input) => Promise<Answer | Refusal>
+  readonly suggest?: (work: Work, call: Call, input: Input) => Promise<Answer | Refusal>
   readonly asDraft?: (work: Work, call: Call, input: Input, why: Refusal) => Promise<Answer | Refusal>
   readonly again?: (work: Work, call: Call, input: Input, did: Did) => Promise<Answer | Refusal>
 }
@@ -61,7 +64,14 @@ export function explain(error: z.ZodError, known: readonly string[]): string {
   }).join('. ')
 }
 const Enveloped = z.looseObject({ changeId: z.string().optional(), request: z.string().optional(), seen: z.array(z.string()).optional(), baseRevision: z.unknown().optional(), reliedOn: z.unknown().optional() })
+async function confirmed(work: Work, call: Call, run: (call: Call) => Promise<Answer | Refusal>): Promise<Answer | Refusal> {
+  const confirmations = new Confirmations(), answer = await run({ ...call, confirmations })
+  if (!isRefusal(answer)) confirmations.settle(call.approved?.based, work.covered)
+  return answer
+}
+const onlyAPerson = (): Refusal => refuse('not_allowed', 'Only a person can do this, on our own page')
 export function carry<K extends ActionKind, I extends z.ZodObject, O extends z.ZodObject>(action: Action<K, I, O> & ActionParts<I, O>, handler: Handler<NoInfer<z.output<I>>>): Carried {
+  const run = async (work: Work, call: Call, input: z.output<I>): Promise<Answer | Refusal> => (action.kind === 'person_only' && call.who.kind !== 'web' ? handler.suggest?.(work, call, input) ?? onlyAPerson() : handler.run(work, call, input))
   return {
     kind: action.kind,
     read: (raw) => {
@@ -70,8 +80,8 @@ export function carry<K extends ActionKind, I extends z.ZodObject, O extends z.Z
       const input = read.data, { changeId, request, seen, baseRevision: _, reliedOn: __, ...wish } = Enveloped.parse(input)
       return {
         envelope: { changeId, request, seen }, input, wish, wants: (isOpen) => handler.wants?.(input, isOpen) ?? [],
-        run: (work, call) => handler.run(work, call, input),
-        asDraft: (work, call, why) => handler.asDraft?.(work, call, input, why) ?? Promise.resolve(why),
+        run: (work, call) => confirmed(work, call, (its) => run(work, its, input)),
+        asDraft: (work, call, why) => confirmed(work, call, (its) => handler.asDraft?.(work, its, input, why) ?? Promise.resolve(why)),
         again: (work, call, did) => handler.again?.(work, call, input, did) ?? Promise.resolve(refuse('invalid', 'This was done already')),
       }
     },

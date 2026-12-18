@@ -39,6 +39,7 @@ export function shownToAll(doc: DocReader, steps: readonly Step[]): boolean {
         return typeStays(doc.part(step.path)?.type) && (step.path !== doc.related('settings') || settingStays(step.key)) && [old, next].every((e) => e === undefined || !vanishes(e))
       }
       case 'link': case 'source': case 'title': return true
+      case 'chart': return false
     }
   }
   return steps.every(isShown)

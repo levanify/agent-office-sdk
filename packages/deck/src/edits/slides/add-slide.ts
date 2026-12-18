@@ -13,11 +13,11 @@ import { asChanges } from '../undo/put-back.ts'
 export const addSlide = defineEdit<DeckReader, Deck>()({
   ...asChanges, name: 'addSlide', role: 'editor', refuses: ['deleted'],
   says: 'Adds a slide. The text goes into the boxes of its layout, in the order that the layout has them. A tab at the start of a line is one level deeper',
-  input: z.strictObject({ layout: z.string().min(1).max(500).describe('The name of a layout of this deck, such as "Title and Content"'), position: Where.default('end'), title: z.string().max(10_000).optional(), texts: z.array(z.string().max(100_000)).max(50).optional(), notes: z.string().max(100_000).optional() }),
+  input: z.strictObject({ layout: z.string().min(1).max(500).describe('The name of a layout of this deck, such as "Title and Content"'), where: Where.default('end'), title: z.string().max(10_000).optional(), texts: z.array(z.string().max(100_000)).max(50).optional(), notes: z.string().max(100_000).optional() }),
   resolve: (deck, input, context) => {
     const layout = layoutNamed(deck, input.layout)
     if (isRefusal(layout)) return layout
-    const after = afterWhat(deck, input.position), tree = deck.tree(layout.path)
+    const after = afterWhat(deck, input.where), tree = deck.tree(layout.path)
     if (isRefusal(after)) return after
     if (tree === undefined) return refuse('invalid', 'That layout is empty')
     const neighbour = after === 'start' || after === 'end' ? deck.slides.at(after === 'start' ? 0 : -1) : deck.slide(after), id = newSlideId(context), path = pathForSlide(id)
@@ -26,5 +26,5 @@ export const addSlide = defineEdit<DeckReader, Deck>()({
     if (input.title !== undefined && !made.title) return refuse('invalid', `"${layout.name}" has no title`)
     return changes([addingPart(path, treePart(slideType, made.tree, [layoutRelation(layout.path)])), addingSlide(deck, id, after), ...(input.notes === undefined || input.notes === '' ? [] : newNotes(deck, path, 'rIdNotes1', input.notes, context))])
   },
-  example: { layout: 'Title and Content', position: 'end', title: 'Summary', texts: ['Revenue grew 12%\nMargins held'] },
+  example: { layout: 'Title and Content', where: 'end', title: 'Summary', texts: ['Revenue grew 12%\nMargins held'] },
 })

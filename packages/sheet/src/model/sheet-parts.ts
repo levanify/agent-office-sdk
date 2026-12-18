@@ -57,7 +57,7 @@ export const Drawing = record({ id: DrawingId, anchor: Anchor, kind: z.enum(['pi
 export type Drawing = z.infer<typeof Drawing>
 export const Sparkline = record({ kind: z.enum(['line', 'column', 'stacked']), at: Area, source: StoredFormula, colour: Colour.optional(), negative: Colour.optional(), markers: z.boolean(), axis: z.boolean(), least: Amount.optional(), most: Amount.optional() })
 export type Sparkline = z.infer<typeof Sparkline>
-export const LineSize = record({ size: Amount.optional(), hidden: z.boolean(), level: Amount, folded: z.boolean(), style: Amount.optional() })
+export const LineSize = record({ size: Amount.optional(), hidden: z.boolean(), filtered: z.boolean().optional(), level: Amount, folded: z.boolean(), style: Amount.optional() })
 export type LineSize = z.infer<typeof LineSize>
 
 export const SheetParts = record({

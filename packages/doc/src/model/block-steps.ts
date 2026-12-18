@@ -65,6 +65,15 @@ function fillers(doc: DocReader, gone: ReadonlySet<BlockId>, next: () => BlockId
   }
   return steps
 }
+const blankLine = (doc: DocReader, seat: Seat): BlockId | undefined => {
+  const [only, ...more] = doc.body.blocks.filter((b) => b.name !== 'w:sectPr')
+  return seat.inside === doc.body.id && only !== undefined && more.length === 0 && isEmptyParagraph(only) && sectionIn(only) === undefined ? idOf(only) : undefined
+}
+export function placed(doc: DocReader, seat: Seat, blocks: readonly Element[], next: () => BlockId): readonly Step[] {
+  const blank = blankLine(doc, seat)
+  if (blank === undefined || blocks.length === 0) return [putting(seat, separated(doc, seat, blocks, next))]
+  return [putting(seat, separated(doc, seat, blocks, next, new Set([blank]))), { kind: 'take', ids: [blank] }]
+}
 export function separated(doc: DocReader, seat: Seat, blocks: readonly Element[], next: () => BlockId, gone: ReadonlySet<string> = new Set()): readonly Element[] {
   const parent = doc.find(seat.inside), children = (parent === undefined ? [] : elementsOf(parent)).filter((c) => !gone.has(idOf(c) ?? '')), at = seat.after === null ? -1 : children.findIndex((c) => idOf(c) === seat.after)
   const before = children[at], behind = children.slice(at + 1).find((c) => c.name !== 'w:tcPr' && c.name !== 'w:bookmarkEnd'), out: Element[] = []

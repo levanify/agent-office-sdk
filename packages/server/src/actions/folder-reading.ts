@@ -10,7 +10,6 @@ import type { Answer, Call } from './handler.ts'
 import { beforeOf, type Paged } from './past.ts'
 
 interface Asked extends Paged { readonly id: string; readonly what: string; readonly place?: string | undefined }
-const sortKey = (x: { readonly id: string; readonly type: string; readonly title: string }): string => `${x.type === 'folder' ? '0' : '1'}${x.title.toLowerCase()}\u0001${x.id}`
 export async function readFolder(work: Work, call: Call, asked: Asked): Promise<Answer | Refusal> {
   const at = await locate(work.tx, call.who, asked.id, undefined)
   if (isRefusal(at)) return at
@@ -18,9 +17,9 @@ export async function readFolder(work: Work, call: Call, asked: Asked): Promise<
   if (space === undefined) return notThere()
   const common = { id: asked.id, type: at.folder === null ? 'workspace' : 'folder', what: asked.what, title: own?.name ?? space.name, revision: space.revision }
   if (asked.what === 'outline' || asked.what === 'items') {
-    const bin = asked.place === 'bin', shared = asked.place === 'shared'
-    const rows = bin ? await work.tx.all(folders.binned, { workspace: at.workspace, limit: asked.limit + 1 }) : shared ? await work.tx.all(folders.shared, { limit: asked.limit + 1 }) : await work.tx.all(folders.inside, { workspace: at.workspace, in: at.folder, after: asked.after ?? null, limit: asked.limit + 1 })
-    const items = rows.slice(0, asked.limit), last = items.at(-1), next = rows.length > asked.limit && last !== undefined && !bin && !shared ? { next: sortKey(last) } : {}
+    const page = { after: asked.after ?? null, limit: asked.limit + 1 }, { workspace: its } = at
+    const rows = asked.place === 'bin' ? await work.tx.all(folders.binned, { workspace: its, ...page }) : asked.place === 'shared' ? await work.tx.all(folders.shared, page) : await work.tx.all(folders.inside, { workspace: its, in: at.folder, ...page })
+    const items = rows.slice(0, asked.limit), last = items.at(-1), next = rows.length > asked.limit && last !== undefined ? { next: last.key } : {}
     return { body: { ...common, ...next, ...(asked.what === 'items' ? { items: items.map(({ id, type, title }) => ({ id, type, title })) } : { outline: items.map(({ id, title }) => ({ place: title, title, id })) }) } }
   }
   if (asked.what === 'edits') { const body = folderListing(asked.place); return isRefusal(body) ? body : { body: { ...common, ...body } } }

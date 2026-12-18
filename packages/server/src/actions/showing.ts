@@ -29,5 +29,5 @@ export function whatChanged(held: HeldFile, change: Change, relied: ReliedOn | u
 export async function editAnswer(work: Work, opened: Opened, change: Change, relied: ReliedOn | undefined, alsoChanged: readonly { readonly id: string; readonly place: string }[]): Promise<Answer> {
   const held = opened.held.revision === change.revision ? opened.held : await work.version(opened, change.revision)
   const { body, marks } = whatChanged(held, change, relied)
-  return { body: { status: 'done', change: change.id, revision: change.revision, ...(opened.draft === undefined ? {} : { draft: opened.draft.draft_id }), alsoChanged, ...body }, marks, did: { change: change.id, file: opened.row.id, branch: opened.held.key.branch, revision: change.revision } }
+  return { body: { status: 'done', change: change.id, revision: change.revision, ...(opened.draft === undefined ? {} : { draft: opened.draft.draft_id }), alsoChanged, ...body }, marks, did: { change: change.id, file: opened.row.id, branch: opened.held.key.branch, revision: change.revision, ...(alsoChanged.length === 0 ? {} : { alsoChanged }) } }
 }

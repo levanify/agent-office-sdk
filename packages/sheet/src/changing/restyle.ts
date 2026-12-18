@@ -5,6 +5,7 @@ import type { LineSize } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { isWholeColumns, isWholeRows } from './clearing.ts'
 import { filledIn, spotsIn, type Here } from './edit-parts.ts'
+import { keptSize, plainSize } from './kept-size.ts'
 import { amount } from './lasting.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import type { Recording } from './recording.ts'
@@ -12,7 +13,6 @@ import { changed, type Edges, type StyleChange } from './style-input.ts'
 import { Touches } from './touching.ts'
 
 export const tooLarge = (sheet: SheetReader, box: Box): boolean => !isWholeRows({ sheet }, box) && !isWholeColumns({ sheet }, box) && (box.toRow - box.fromRow + 1) * (box.toColumn - box.fromColumn + 1) > 2_000_000
-const emptySize = (): LineSize => ({ hidden: false, level: amount(0), folded: false })
 export function restyle(to: Recording, id: SheetId, box: Box, change: StyleChange): void {
   const sheet = to.sheet(id), { book } = to, rows = isWholeRows({ sheet }, box), columns = isWholeColumns({ sheet }, box), known = new Map<string, number>()
   const next = (style: number, edges: Edges): number => {
@@ -22,8 +22,8 @@ export function restyle(to: Recording, id: SheetId, box: Box, change: StyleChang
   }
   const edges = (row: number, column: number): Edges => ({ left: column === box.fromColumn, right: column === box.toColumn, top: row === box.fromRow, bottom: row === box.toRow })
   const line = (size: LineSize | undefined, style: number): LineSize | undefined => {
-    const { style: _old, ...rest } = size ?? emptySize()
-    return style === 0 ? (rest.size === undefined && !rest.hidden && rest.level === 0 && !rest.folded ? undefined : rest) : { ...rest, style: amount(style) }
+    const { style: _old, ...rest } = size ?? plainSize()
+    return keptSize(style === 0 ? rest : { ...rest, style: amount(style) })
   }
   if (!rows && !columns) {
     for (const spot of spotsIn(sheet, box)) to.style(id, spot.row, spot.column, next(sheet.cell(spot.row, spot.column)?.style ?? inheritedStyle(sheet, spot.row, spot.column), edges(sheet.rows.positionOf(spot.row) ?? 0, sheet.columns.positionOf(spot.column) ?? 0)))

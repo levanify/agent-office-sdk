@@ -1,6 +1,6 @@
 import type { FileHost, PersonHere, RawEdit } from '@office/core'
 import type { FontBook } from '@office/draw'
-import { Followers, Lifetime, PageFonts, fillField, nothingHasKeys, onPage, oncePerFrame, readField, scrollTo, scrolledTo, takeKeys, watchSize, writeField, type Scrolled } from '@office/draw/editor'
+import { fillField, Followers, Lifetime, LinkStates, nothingHasKeys, oncePerFrame, onPage, PageFonts, readField, type Scrolled, scrolledTo, scrollTo, takeKeys, watchSize, writeField } from '@office/draw/editor'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
 import type { Cell } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -9,14 +9,14 @@ import type { InputRule, SheetParts } from '../model/sheet-parts.ts'
 import type { CellStyle } from '../model/style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { SheetMetrics } from '../layout/sheet-metrics.ts'
-import { choiceOfKeys, keysOfChoice, keysOfSpot, pickOfPlace, placeOfPick, spotOfKeys, type ChoiceKeys } from './choice-keys.ts'
+import { choiceOfKeys, drawingOfPlace, keysOfChoice, keysOfSpot, pickOfPlace, placeOfPick, spotOfKeys, startAt, type ChoiceKeys } from './choice-keys.ts'
 import { groundOf, wholeMerges, type Ground } from './ground.ts'
 import { firstShown, stepTo, turnWithin, type Direction } from './moves.ts'
 import { suggestionsAt, wordsIn, type Suggestion } from './formula-words.ts'
-import { extentOf, frameOnScreen, panesOf, scrollToShow, type Panes } from './panes.ts'
+import { extentOf, frameOnScreen, mostScrolled, panesOf, scrollToShow, type Panes } from './panes.ts'
 import { DrawingsHere } from './drawings-here.ts'
 import { placeOfField, type FieldPlace } from './field-place.ts'
-import { NamedCells } from './named-cells.ts'
+import { NamedCells, namesToType } from './named-cells.ts'
 import { ReadAloud } from './read-aloud.ts'
 import { listAt, marksOf, type SheetMarks } from './sheet-marks.ts'
 import { ChoiceTotals } from './totals.ts'
@@ -43,6 +43,7 @@ export class SheetView {
   readonly fonts: FontBook
   readonly followers = new Followers()
   readonly waiting: WaitingCells
+  readonly links: LinkStates
   readonly #draw: Draw
   readonly #pictures: Pictures
   readonly #kept = new Map<SheetId, Kept>()
@@ -86,14 +87,14 @@ export class SheetView {
     this.fonts = fonts
     this.#draw = draw
     this.#pictures = pictures
+    this.links = new LinkStates(host, () => { this.followers.tell('state') })
     this.waiting = new WaitingCells(() => { this.followers.tell('waiting'); this.ask() })
-    const { reader, version } = host.view(), asked = place === undefined ? undefined : pickOfPlace(reader, place), sheet = asked?.sheet ?? reader.sheets.find((s) => s.visibility === 'visible') ?? reader.sheets[0]
-    if (sheet === undefined) throw new Error('A workbook has at least one sheet')
-    const choice: Choice = asked === undefined ? oneCell({ row: 1, column: 1 }) : { active: asked.pick.from, picks: [asked.pick], current: 0 }
+    const { reader, version } = host.view(), { sheet, choice, drawing, asked } = startAt(reader, place)
+    this.#drawing = drawing
     this.#state = sheetEditor.start({ sheet: sheet.id, choice })
     this.#keys = keysOfChoice(sheet, choice)
     this.#version = version
-    this.#wish = asked === undefined ? undefined : { x: -1, y: -1 }
+    this.#wish = asked ? { x: -1, y: -1 } : undefined
   }
   get state(): SheetEditor { return this.#state }
   get book(): WorkbookReader { return this.host.view().reader }
@@ -151,10 +152,13 @@ export class SheetView {
     lifetime.listen<DocumentEventMap, 'visibilitychange'>(root.ownerDocument, 'visibilitychange', this.#ask)
     this.waiting.begin(lifetime, this.book)
     this.read.begin(lifetime)
+    this.links.begin(lifetime, root.ownerDocument)
     this.totals.begin(lifetime)
     this.#hostChanged()
+    const { doing } = this.#state
+    if (doing.kind === 'typing') this.#hold(doing.attempt, doing.field.sheet, doing.field.at)
     this.#ask()
-    lifetime.until(this.pageFonts.close)
+    lifetime.until(this.pageFonts.open())
     this.#wantFonts()
     lifetime.until(this.fonts.whenLate(this.#remeasure))
     return () => { this.host.release(); lifetime.close() }
@@ -173,7 +177,7 @@ export class SheetView {
   readonly fieldChanged = (): void => {
     if (this.#field === undefined || this.#writing) return
     const now = readField(this.#field), { doing } = this.#state
-    if (doing.kind === 'typing') this.send({ kind: 'type', with: { kind: 'change', ...now } })
+    if (doing.kind === 'typing') this.send({ kind: 'type', with: { kind: 'change', ...(/^[-+]?[\d.,]+%%$/.test(now.text) && now.to === now.text.length - 1 ? { text: now.text.slice(0, -1), from: now.to, to: now.to } : now) } })
     else if (doing.kind === 'looking' && now.text !== '' && questionShown(this.#state) === undefined && this.canEdit) {
       const percent = /^[-+]?[\d.]$/.test(now.text) && /%/.test(this.look.style.numberFormat), begun = this.#begin(now.text, 'quick', 'cell')
       this.send({ kind: 'begin', field: percent ? { ...begun, text: `${now.text}%`, from: now.to, to: now.to } : { ...begun, from: now.from, to: now.to } })
@@ -204,7 +208,7 @@ export class SheetView {
   get suggestions(): Suggested | undefined {
     const field = fieldOf(this.#state), known = this.#suggested, by = this.#suggest
     if (known?.field === field && known?.by === by) return known.found
-    const found = field === undefined || field.from !== field.to || by.closed && by.text === field.text ? undefined : suggestionsAt(wordsIn(field.text), field.to, this.book.names.filter((n) => !n.hidden).map((n) => n.name))
+    const found = field === undefined || field.from !== field.to || by.closed && by.text === field.text ? undefined : suggestionsAt(wordsIn(field.text), field.to, namesToType(this.book))
     this.#suggested = { field, by, found: found === undefined ? undefined : { ...found, index: by.text === field?.text ? Math.min(by.index, found.list.length - 1) : 0 } }
     return this.#suggested.found
   }
@@ -269,23 +273,26 @@ export class SheetView {
   readonly forgetTab = (): void => { this.#tabFrom = undefined }
   readonly goTo = (sheet: string, pick: Pick): void => {
     const choice: Choice = { active: pick.from, picks: [pick], current: 0 }
+    this.chooseDrawing(undefined)
     if (this.sheet.id === sheet) this.send({ kind: 'choose', with: { kind: 'replace', choice } }); else this.showSheet(sheet, choice)
     this.reveal({ fromRow: pick.from.row, toRow: pick.from.row, fromColumn: pick.from.column, toColumn: pick.from.column })
   }
   readonly goToPlace = (place: string): void => {
-    const found = pickOfPlace(this.book, place)
-    if (found === undefined) { this.say('That place is not in the file any more'); return }
-    if (found.sheet.visibility !== 'visible') this.say(`${found.sheet.name} is a hidden sheet`)
-    this.goTo(found.sheet.id, found.pick)
+    const cells = pickOfPlace(this.book, place), drawn = cells === undefined ? drawingOfPlace(this.book, place) : undefined, sheet = cells?.sheet ?? drawn?.sheet
+    if (sheet === undefined) { this.say('That place is not in the file any more'); return }
+    if (sheet.visibility !== 'visible') this.say(`${sheet.name} is a hidden sheet`)
+    if (cells !== undefined) this.goTo(sheet.id, cells.pick)
+    if (drawn !== undefined) { if (this.sheet.id !== sheet.id) this.showSheet(sheet.id); this.chooseDrawing(drawn.drawing.id); this.revealInNextFrame() }
   }
   readonly choose = (pick: Pick, options: { readonly reveal?: boolean } = {}): void => {
     this.send({ kind: 'choose', with: { kind: 'pick', at: pick.from, to: pick.to, whole: pick.whole } })
     if (options.reveal !== false) this.revealActive()
   }
   readonly revealActive = (): void => { const { active } = this.#state.choice; this.reveal(wholeMerges(this.ground, { fromRow: active.row, toRow: active.row, fromColumn: active.column, toColumn: active.column })) }
+  readonly revealInNextFrame = (): void => { this.#wish = { x: -1, y: -1 }; this.ask() }
   readonly reveal = (box: Box): void => {
     const panes = this.#measurePanes()
-    if (panes === undefined) { this.#wish = { x: -1, y: -1 }; return }
+    if (panes === undefined) { this.revealInNextFrame(); return }
     this.scrollBy(scrollToShow(panes, box))
   }
   readonly scrollBy = ({ x, y }: { readonly x: number; readonly y: number }): void => { this.#wish = { x, y }; this.ask() }
@@ -295,12 +302,12 @@ export class SheetView {
     const { x, y, width, height }: Scrolled = scrolledTo(this.#scroller), wish = this.#wish, { metrics, ground } = this.measured(), { view } = this.sheet.parts
     if (width === 0 || height === 0) return undefined
     const at = wish === undefined || wish.x < 0 ? { x, y } : wish
-    return panesOf({ metrics, width, height, sharpness: this.#scroller.ownerDocument.defaultView?.devicePixelRatio ?? 1, zoom: this.zoom, ...at, headings: view.headings, levels: ground.levels })
+    return panesOf({ metrics, width, height, sharpness: this.#scroller.ownerDocument.defaultView?.devicePixelRatio ?? 1, zoom: this.zoom, x: Math.min(at.x, mostScrolled - width), y: Math.min(at.y, mostScrolled - height), headings: view.headings, levels: ground.levels })
   }
   readonly #paint = (): void => {
     let panes = this.#measurePanes()
     if (panes === undefined || this.#canvas === undefined || this.#scroller === undefined || this.#spacer === undefined) return
-    if (this.#wish !== undefined && this.#wish.x < 0) { this.#wish = scrollToShow(panes, boxOfPick(currentPick(this.#state.choice))); panes = this.#measurePanes() ?? panes }
+    if (this.#wish !== undefined && this.#wish.x < 0) { this.#wish = scrollToShow(panes, this.drawings.box ?? boxOfPick(currentPick(this.#state.choice))); panes = this.#measurePanes() ?? panes }
     const { used } = this.ground, extent = extentOf(panes, { row: used.rows, column: used.columns })
     this.#spacer.style.width = `${extent.width}px`
     this.#spacer.style.height = `${extent.height}px`
@@ -312,7 +319,7 @@ export class SheetView {
     this.followers.tell('frame')
   }
   #sayHere(): void {
-    const place = placeOfPick(this.sheet, currentPick(this.#state.choice))
+    const place = this.drawings.chosen?.drawing.id ?? placeOfPick(this.sheet, currentPick(this.#state.choice))
     if (place === undefined || place === this.#here || fieldOf(this.#state) !== undefined) return
     this.#here = place
     this.host.here(place)
@@ -376,7 +383,8 @@ export class SheetView {
   readonly addressOf = (pick: Pick, sheet: SheetReader = this.sheet): string => `${quotedSheet(sheet.name)}!${writeBox(boxOfPick(pick), pick.whole === 'sheet' ? 'rows' : pick.whole)}`
   readonly say = (notice: string | undefined): void => { this.#notice = notice; this.followers.tell('state') }
   readonly openPanel = (panel: PanelName | undefined): void => { this.#panel = panel === this.#panel ? undefined : panel; this.followers.tell('state'); if (this.#panel === undefined) this.takeKeys() }
-  readonly openDialog = (dialog: DialogName | undefined): void => { this.#dialog = dialog; this.followers.tell('state'); if (dialog === undefined) this.takeKeys() }
+  readonly openDialog = (dialog: DialogName | undefined): void => { this.#dialog = dialog; this.followers.tell('state'); if (dialog === undefined) this.keysAfterDialog() }
+  readonly keysAfterDialog = (): void => { this.#lifetime.frame(() => { if (this.#dialog === undefined && questionShown(this.#state) === undefined) this.takeKeys() }) }
   readonly openMenu = (menu: MenuShown | undefined): void => { this.#menu = menu; this.#hover = undefined; this.followers.tell('state'); if (menu === undefined) this.takeKeys() }
   readonly rename = (sheet: SheetId | undefined): void => { this.#renaming = sheet; this.followers.tell('state'); if (sheet === undefined) this.takeKeys() }
   readonly keepCopied = (copied: Copied | undefined): void => { this.#copied = copied; this.followers.tell('state'); this.ask() }

@@ -1,8 +1,9 @@
 import { UserText, type Place } from '@office/core'
-import { Margin, type HasMargin, type Link, type LinkId, type Media, type Source, type SourceId, type WritesMargin } from '@office/draw'
+import { applyChartStep, Margin, type ChartStep, type HasMargin, type Link, type LinkId, type Media, type Source, type SourceId, type WritesMargin } from '@office/draw'
 import { canonicalXml, elementsOf, everyElement, readXml, textOfBytes, type Element, type Relation } from '@office/ooxml'
 import { addressOf, anchorFor, readFootnotes } from './address.ts'
 import { base64 } from './base64.ts'
+import { chartsWritten } from './charts.ts'
 import { blocksOf, cellsOf, paragraphsIn, rowsOf, sectionsOf, type Block, type Section } from './flow.ts'
 import { Formatting } from './formatting.ts'
 import { PartPath, SlotKey, type BlockId } from './ids.ts'
@@ -262,6 +263,12 @@ export class Doc implements DocReader, WritesMargin {
   readonly putLink = (id: LinkId, next: Link | undefined): void => { this.#did({ kind: 'link', id, link: this.margin.putLink(id, next) ?? null }) }
 
   readonly putSource = (id: SourceId, next: Source | undefined): void => { this.#did({ kind: 'source', id, source: this.margin.putSource(id, next) ?? null }) }
+
+  readonly followChart = (step: ChartStep): void => {
+    const back: ChartStep[] = []
+    this.record(() => { back.push(applyChartStep(chartsWritten(this), step)) })
+    for (const undo of back) this.#did({ kind: 'chart', step: undo })
+  }
 
   #did(step: Step): void { this.#version++; this.#recording?.unshift(step) }
   #must<T>(found: T | undefined): T {

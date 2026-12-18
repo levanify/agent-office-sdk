@@ -1,6 +1,6 @@
-import { canDraw, drawChart, drawText, layoutText, openChart, plainParagraph, rectangle, type ChartTheme, type Frame, type Instruction } from '@office/draw'
-import { freshChart, heldChart, oldCells } from '../calculator/chart-cells.ts'
-import { themeColourNames } from '../file/theme.ts'
+import { canDraw, drawChart, drawText, layoutText, openChart, openNewerText, plainParagraph, rectangle, savedNumbersOnly, type Frame, type Instruction } from '@office/draw'
+import { textOfBytes } from '@office/ooxml'
+import { chartTheme, freshChart, heldChart, oldCells } from '../calculator/chart-cells.ts'
 import type { Drawing } from '../model/sheet-parts.ts'
 import { drawnPicture } from './picture-looks.ts'
 import type { SheetMetrics } from './sheet-metrics.ts'
@@ -15,15 +15,24 @@ export function frameOfDrawing({ anchor }: Drawing, { sheet, rows, columns }: Sh
   if (from === undefined || (anchor.to !== undefined && to === undefined)) return undefined
   return { ...from, width: to === undefined ? (anchor.width ?? 0) / unitsPerPoint : to.x - from.x, height: to === undefined ? (anchor.height ?? 0) / unitsPerPoint : to.y - from.y }
 }
-const themeOf = ({ theme }: SheetMetrics['book']): ChartTheme => ({ colours: new Map(themeColourNames.flatMap((name, i): readonly (readonly [string, string])[] => { const colour = theme.colours[i]; return colour === undefined ? [] : [[name, colour]] })), heading: theme.major, body: theme.minor })
 export interface DrawnDrawings { readonly instructions: readonly Instruction[]; readonly notExact: readonly string[] }
 export interface ChartPicture { readonly instructions: readonly Instruction[]; readonly notExact: readonly string[] }
-export function chartPicture(drawing: Drawing, { width, height }: Frame, { book, looks }: SheetMetrics): ChartPicture | string {
+const newerPart = (drawing: Drawing): string | undefined => (drawing.kind === 'kept' ? /<cx:chart [^>]*r:id="chartEx:([^"]+)"/.exec(drawing.kept ?? '')?.[1] : undefined)
+export const isChart = (drawing: Drawing): boolean => drawing.kind === 'chart' || newerPart(drawing) !== undefined
+function newerPicture(drawing: Drawing, path: string, { width, height }: Frame, { book, looks }: SheetMetrics): ChartPicture | string {
+  const bytes = book.keptPart(path), opened = bytes === undefined ? { kind: 'kept' as const, why: 'Its file is not there' } : openNewerText(textOfBytes(bytes))
+  if (opened.kind === 'kept') return opened.why.slice(0, 1).toLowerCase() + opened.why.slice(1)
+  const { instructions, notExact } = drawChart(opened.chart, { x: 0, y: 0, width, height }, looks.fonts, chartTheme(book)), name = drawing.name === '' ? 'A chart' : drawing.name
+  return { instructions, notExact: [...notExact.map((n) => `${name}: ${n}`), `${name} is of a newer kind. ${savedNumbersOnly}`] }
+}
+export function chartPicture(drawing: Drawing, frame: Frame, metrics: SheetMetrics): ChartPicture | string {
+  const path = newerPart(drawing), { width, height } = frame, { book, looks } = metrics
+  if (path !== undefined) return newerPicture(drawing, path, frame, metrics)
   const held = heldChart(drawing)
   if (held === undefined) return 'it is of a newer kind'
   const { files, broken } = freshChart(book, held), opened = openChart(files), name = drawing.name === '' ? 'A chart' : drawing.name
   if (opened.kind === 'kept') return opened.why.slice(0, 1).toLowerCase() + opened.why.slice(1)
-  const { instructions, notExact } = drawChart(opened.chart, { x: 0, y: 0, width, height }, looks.fonts, themeOf(book)), old = oldCells(book, files)
+  const { instructions, notExact } = drawChart(opened.chart, { x: 0, y: 0, width, height }, looks.fonts, chartTheme(book)), old = oldCells(book, files)
   return { instructions, notExact: [...notExact.map((n) => `${name}: ${n}`), ...(broken === undefined ? [] : [`${name} has cells that it cannot show. ${broken}`]), ...(old === 0 ? [] : [`${name} shows ${old} numbers that are missing or may be out of date`])] }
 }
 export function drawDrawings(metrics: SheetMetrics, seen: Frame): DrawnDrawings {
@@ -32,12 +41,12 @@ export function drawDrawings(metrics: SheetMetrics, seen: Frame): DrawnDrawings 
     const frame = frameOfDrawing(drawing, metrics)
     if (frame === undefined || frame.width <= 0 || frame.height <= 0 || frame.x > seen.x + seen.width || frame.x + frame.width < seen.x || frame.y > seen.y + seen.height || frame.y + frame.height < seen.y) continue
     if (drawing.kind !== 'chart' && drawing.part !== undefined && canDraw(metrics.book.keptPart(drawing.part))) {
-      const look = metrics.pictureLooks.of(drawing, () => themeOf(metrics.book))
+      const look = metrics.pictureLooks.of(drawing, () => chartTheme(metrics.book))
       instructions.push(drawnPicture(drawing.part, frame, look, drawing.id))
       notExact.push(...look.notes)
       continue
     }
-    const drawn = drawing.kind === 'chart' ? metrics.charts.of(drawing, frame) : undefined
+    const drawn = isChart(drawing) ? metrics.charts.of(drawing, frame) : undefined
     if (drawn !== undefined && typeof drawn !== 'string') {
       instructions.push({ kind: 'group', matrix: [1, 0, 0, 1, frame.x, frame.y], inside: drawn.instructions, of: drawing.id })
       notExact.push(...drawn.notExact)

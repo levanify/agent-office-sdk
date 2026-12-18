@@ -20,5 +20,9 @@ export function writeField(field: Field, { text, from, to }: FieldText): void {
   }
   if (field.selectionStart !== from || field.selectionEnd !== to) field.setSelectionRange(from, to)
 }
-export const takeKeys = (element: HTMLElement | undefined): void => { if (element !== undefined && document.activeElement !== element) element.focus({ preventScroll: true }) }
+export function takeKeys(element: HTMLElement | undefined): void {
+  if (element === undefined) return
+  if (document.activeElement !== element) element.focus({ preventScroll: true })
+  if (element instanceof HTMLTextAreaElement) element.setSelectionRange(element.selectionStart, element.selectionEnd)
+}
 export const nothingHasKeys = (): boolean => document.activeElement === null || document.activeElement === document.body

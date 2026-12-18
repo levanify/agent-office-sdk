@@ -17,7 +17,7 @@ export class Choices {
 }
 const words = ['Cloud', 'Devices', 'Services', 'Other & more', 'Ünits <b>', '2024', 'Net "new"'] as const
 const labels = (c: Choices, count: number): string[] => Array.from({ length: count }, (_, i) => (c.chance(0.9) ? `${c.one(words)} ${i + 1}` : ''))
-const colour = (c: Choices): z.infer<typeof ChartColour> => ChartColour.parse(c.one([{ theme: c.one(['accent1', 'accent3', 'tx2']), ...(c.chance(0.4) ? { lighter: c.one([0.2, 0.6]) } : {}) }, { fixed: c.one(['1F3864', 'C00000']) }]))
+const colour = (c: Choices): z.infer<typeof ChartColour> => ChartColour.parse(c.one([{ theme: c.one(['accent1', 'accent3', 'dark2']), ...(c.chance(0.4) ? { lighter: c.one([0.2, 0.6]) } : {}) }, c.one(['#1F3864', '#C00000'])]))
 export function dataFor(c: Choices, kind: ChartKind | undefined, count = c.whole(2, 7)): Data {
   if (kind === 'scatter' || kind === 'bubble') return { points: Array.from({ length: c.whole(1, 3) }, (_, i) => ({ name: `${c.one(words)} ${i}`, x: c.numbers(count), y: c.numbers(count), size: kind === 'bubble' ? Array.from({ length: count }, () => c.whole(1, 50)) : undefined, texts: c.maybe(() => labels(c, count)) })) }
   if (kind === 'football_field') return { labels: labels(c, count), series: [{ name: 'Low', values: Array.from({ length: count }, () => c.whole(1, 30)) }, ...(c.chance(0.5) ? [{ name: 'Middle', values: Array.from({ length: count }, () => c.whole(31, 40)) }] : []), { name: 'High', values: Array.from({ length: count }, () => c.whole(41, 90)) }] }
@@ -59,7 +59,7 @@ export function nextStep(c: Choices, file: WritesCharts, chart: string, on: stri
     case 4: return { edit: moveSeries, input: { chart, series: pick(), to: c.whole(1, 4) } satisfies InputOf<typeof moveSeries> }
     case 5: return { edit: setSeries, input: { chart, series: 'all', kind: c.one(plainChartKinds), data: c.maybe((): Data => dots ? { labels: labels(c, count) } : dataFor(c, 'scatter'), 0.2), mayLose: c.maybe(() => true) } satisfies InputOf<typeof setSeries> }
     case 6: return { edit: setSeries, input: { chart, series: pick(), kind: c.maybe(() => c.one(['line', 'column', 'area'])), axis: c.maybe(() => c.one(['first', 'second'])) } satisfies InputOf<typeof setSeries> }
-    case 7: return { edit: setSeries, input: { chart, series: c.chance(0.2) ? 'all' : pick(), colour: c.maybe(() => colour(c)), width: c.maybe(() => c.one([0.5, 1.5, 3])), dash: c.maybe(() => c.one(['solid', 'sysDash', 'lgDash'])), markers: c.maybe(() => c.one(['none', 'circle', 'square']), 0.2), smooth: c.maybe(() => true, 0.1), labels: c.maybe(() => c.one([null, labelLook(c)])), labelTexts: c.maybe(() => labels(c, count), 0.2) } satisfies InputOf<typeof setSeries> }
+    case 7: return { edit: setSeries, input: { chart, series: c.chance(0.2) ? 'all' : pick(), colour: c.maybe(() => colour(c)), width: c.maybe(() => c.one([0.5, 1.5, 3])), dash: c.maybe(() => c.one(['solid', 'dashed', 'longDash'])), markers: c.maybe(() => c.one(['none', 'circle', 'square']), 0.2), smooth: c.maybe(() => true, 0.1), labels: c.maybe(() => c.one([null, labelLook(c)])), labelTexts: c.maybe(() => labels(c, count), 0.2) } satisfies InputOf<typeof setSeries> }
     case 8: return { edit: setSeries, input: { chart, series: pick(), name: c.maybe(() => text(c), 0.2), points: [{ point: point(), colour: c.maybe(() => c.one([colour(c), null])), label: c.maybe(() => c.one(['Own text', null, labelLook(c)])), apart: c.maybe(() => 12, 0.1) }] } satisfies InputOf<typeof setSeries> }
     case 9: case 10: {
       const least = c.whole(-50, 50)

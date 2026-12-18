@@ -1,4 +1,4 @@
-import { canDraw, drawChart, oldPictures, openChart, type Instruction } from '@office/draw'
+import { canDraw, drawChart, oldPictures, openChart, openNewerChart, savedNumbersOnly, type Instruction } from '@office/draw'
 import { at, child, element, elementsOf, everyElement, mapElements, textOfBytes, type Element } from '@office/ooxml'
 import { toUnits } from '../model/ids.ts'
 import type { ShapePosition } from '../model/position.ts'
@@ -14,11 +14,11 @@ function standIn(label: string, why: string, position: ShapePosition, of: string
 }
 export function drawChartFrame(shown: Element, position: ShapePosition, of: string, work: PageWork): readonly Instruction[] {
   const reference = readReference(chartReference(shown)), tree = reference === undefined || reference.external ? undefined : work.deck.tree(reference.target)
-  if (tree?.name !== 'c:chartSpace') return standIn('Chart', 'A chart of a newer kind is not drawn, and a frame stands in its place', position, of, work)
-  const opened = openChart({ xml: tree })
+  const newer = tree?.name === 'cx:chartSpace', opened = tree === undefined ? { kind: 'kept' as const, why: 'Its file is not there' } : newer ? openNewerChart(tree) : openChart({ xml: tree })
   if (opened.kind === 'kept') return standIn('Chart', `A chart is not drawn, and a frame stands in its place. ${opened.why}`, position, of, work)
   const { instructions, notExact } = drawChart(opened.chart, localBox(position), work.cache.fonts, { colours: work.palette.colours, heading: work.fonts.heading, body: work.fonts.body })
   notExact.forEach(work.note)
+  if (newer) work.note(`A chart is of a newer kind. ${savedNumbersOnly}`)
   return [{ kind: 'group', matrix: [1, 0, 0, 1, 0, 0], inside: instructions, ...owned(of) }]
 }
 function diagramPart(shown: Element, { deck, around }: PageWork): Element | undefined {

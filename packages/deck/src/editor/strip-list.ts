@@ -35,7 +35,7 @@ export class StripList {
     return this.#spots.spots
   }
   get shown(): StripShown {
-    const { deck, choice, host } = this.#view, { spots } = this, room = this.#room === undefined ? { y: 0, height: 800 } : scrolledTo(this.#room), { people, me } = host.view(), last = spots.at(-1), lost = new Set(deck.margin.links.filter((l) => l.state === 'changed' || l.state === 'gone').map((l) => l.at.split('/')[0]))
+    const { deck, choice, host } = this.#view, { spots } = this, room = this.#room === undefined ? { y: 0, height: 800 } : scrolledTo(this.#room), { people, me } = host.view(), last = spots.at(-1), lost = new Set(this.#view.links.all.filter((l) => l.state === 'changed' || l.state === 'gone').map((l) => l.at.split('/')[0]))
     const rows = spots.filter((s) => s.top + s.height > room.y - beyond && s.top < room.y + room.height + beyond).map((s): StripRow => (s.kind === 'section' ? { kind: 'section', id: s.id, name: s.name, top: s.top, height: s.height } : {
       kind: 'slide', id: s.id, number: s.number, top: s.top, height: s.height, hidden: deck.tree(deck.slides[s.number - 1]?.path ?? '')?.attributes['show'] === '0', shown: s.id === choice.slide, chosen: choice.slides.includes(s.id), marked: lost.has(s.id),
       people: people.filter((p) => p.connection !== me?.connection && p.place?.split('/')[0] === s.id).slice(0, 4).map(({ name, colour }) => ({ name, colour })),

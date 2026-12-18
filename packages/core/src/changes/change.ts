@@ -1,11 +1,11 @@
 import { z } from 'zod'
-import { listOf, record, ChangeId, RequestId, Revision } from '../define/ids.ts'
+import { listOf, told, ChangeId, RequestId, Revision } from '../define/ids.ts'
 import { Touch } from '../define/place.ts'
 
-export const StoredEdit = record({ edit: z.string(), version: z.number().int().positive(), recorded: z.unknown() })
+export const StoredEdit = told({ edit: z.string(), version: z.number().int().positive(), recorded: z.unknown() })
 export type StoredEdit = z.infer<typeof StoredEdit>
 
-export const Recorded = record({
+export const Recorded = told({
   edits: listOf(StoredEdit),
   undo: listOf(StoredEdit),
   touched: listOf(Touch),
@@ -16,7 +16,7 @@ export const Recorded = record({
 export type Recorded = z.infer<typeof Recorded>
 
 export const via = ['web', 'host_view', 'agent', 'merge', 'system'] as const
-export const Change = record({
+export const Change = told({
   id: ChangeId,
   revision: Revision,
   changeId: z.string(),

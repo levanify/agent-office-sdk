@@ -1,5 +1,5 @@
 import { KeptXml, UserText, isRefusal, refuse, type Context, type Refusal } from '@office/core'
-import type { CellBlock, ChartFiles, ChartReader, ChartSeat, ChartWriter, HasCharts, House, WantedSeat, WritesCharts } from '@office/draw'
+import { applyChartStep, whyNotChartStep, type CellBlock, type ChartFiles, type ChartReader, type ChartSeat, type ChartStep, type ChartWriter, type HasCharts, type House, type WantedSeat, type WritesCharts } from '@office/draw'
 import { blockOf, chartHeld, chartNow, freshChart, heldChart, sheetHouse } from '../calculator/chart-cells.ts'
 import { drawingWithId } from '../model/drawing-place.ts'
 import type { Workbook } from '../model/open-workbook.ts'
@@ -9,11 +9,12 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { sizeOfDrawing } from './geometry.ts'
 import { amount, words } from './lasting.ts'
 import { cornerAt, drawingAt, freeName, units, unitsPerPoint } from './placing-drawings.ts'
+import type { Recording } from './recording.ts'
 import { locate } from './where.ts'
 import { whyProtected } from './writing.ts'
 
 const usualWidth = 480, usualHeight = 288, mostCells = 100_000
-function seenCharts(book: WorkbookReader, editing = false): ChartReader {
+function seenCharts(book: WorkbookReader, editing = false): ChartReader<string> {
   const closed = (sheet: SheetReader): Refusal<'invalid'> | undefined => {
     const why = editing ? whyProtected(sheet, 'objects', 'changing charts') : undefined
     return why === undefined ? undefined : refuse('invalid', why.message)
@@ -33,7 +34,7 @@ function seenCharts(book: WorkbookReader, editing = false): ChartReader {
     if ((rows - box.fromRow + 1) * (columns - box.fromColumn + 1) > mostCells) return refuse('invalid', `"${address}" holds more than 100,000 cells, which is more than a chart can show`)
     return blockOf(book, sheet, { ...box, toRow: rows, toColumn: columns })
   }
-  const seat = (wanted: WantedSeat, context: Context): ChartSeat | Refusal<'invalid'> => {
+  const seat = (wanted: WantedSeat<string>, context: Context): ChartSeat | Refusal<'invalid'> => {
     if (wanted.x !== undefined || wanted.y !== undefined) return refuse('invalid', 'On a sheet a chart stands at a cell. Leave out x and y, and name the cell at its top left, such as Revenue!H2')
     const corner = cornerAt(book, wanted.on)
     if (isRefusal(corner)) return refuse('invalid', corner.message)
@@ -58,23 +59,33 @@ const seatFor = (drawing: Drawing, within: string, width: number, height: number
   ({ at: words(drawing.id), within: words(within), name: drawing.name, x: amount(0), y: amount(0), width: amount(width), height: amount(height), kept: KeptXml.parse(JSON.stringify(drawing)) })
 const drawingIn = (seat: ChartSeat): Drawing | undefined => (seat.kept === undefined ? undefined : Drawing.parse(JSON.parse(seat.kept)))
 
-function writtenCharts(book: Workbook): ChartWriter {
+type PutDrawings = (sheet: SheetId, drawings: readonly Drawing[]) => void
+function writtenCharts(book: Workbook, putDrawings: PutDrawings): ChartWriter<string> {
   const change = (at: string, next: (drawing: Drawing) => Drawing | undefined): void => {
     const sheet = drawingWithId(book, at)?.sheet
-    if (sheet !== undefined) book.putPart(sheet.id, 'drawings', sheet.parts.drawings.flatMap((d) => (d.id === at ? next(d) ?? [] : [d])))
+    if (sheet !== undefined) putDrawings(sheet.id, sheet.parts.drawings.flatMap((d) => (d.id === at ? next(d) ?? [] : [d])))
   }
   return {
     ...seenCharts(book, true),
     put: (at, files) => { change(at, (drawing) => ({ ...drawing, ...chartHeld(files) })) },
     add: (seat, files) => {
       const sheet = book.sheet(SheetId.parse(seat.within)), drawing = drawingIn(seat)
-      if (sheet !== undefined && drawing !== undefined) book.putPart(sheet.id, 'drawings', [...sheet.parts.drawings, { ...drawing, ...chartHeld(files) }])
+      if (sheet !== undefined && drawing !== undefined) putDrawings(sheet.id, [...sheet.parts.drawings, { ...drawing, ...chartHeld(files) }])
       return undefined
     },
     take: (at) => { change(at, () => undefined) },
   }
 }
 const around = (book: WorkbookReader): Pick<HasCharts, 'margin' | 'anchorFor' | 'addressOf'> & { readonly kind: 'sheet' } => ({ kind: 'sheet', margin: book.margin, anchorFor: book.anchorFor, addressOf: book.addressOf })
-export const chartsRead = (book: WorkbookReader): HasCharts => ({ ...around(book), charts: seenCharts(book) })
-export const chartsEdited = (book: WorkbookReader): HasCharts => ({ ...around(book), charts: seenCharts(book, true) })
-export const chartsWritten = (book: Workbook): WritesCharts => ({ ...around(book), margin: book.margin, charts: writtenCharts(book) })
+export const chartsRead = (book: WorkbookReader): HasCharts<string> => ({ ...around(book), charts: seenCharts(book) })
+export const chartsEdited = (book: WorkbookReader): HasCharts<string> => ({ ...around(book), charts: seenCharts(book, true) })
+const chartsPut = (book: Workbook, putDrawings: PutDrawings): WritesCharts<string> => ({ ...around(book), margin: book.margin, charts: writtenCharts(book, putDrawings) })
+export const chartsWritten = (book: Workbook): WritesCharts<string> => chartsPut(book, (sheet, drawings) => { book.putPart(sheet, 'drawings', drawings) })
+export const whyNotFollowed = (book: WorkbookReader, steps: readonly ChartStep[]): Refusal<'deleted' | 'unsupported'> | undefined => {
+  for (const step of steps) { const why = whyNotChartStep(chartsEdited(book), step); if (why !== undefined) return refuse(why.refused === 'deleted' ? 'deleted' : 'unsupported', why.message) }
+  return undefined
+}
+export function putChartStep(to: Recording, step: ChartStep): void {
+  applyChartStep(chartsPut(to.book, (sheet, drawings) => { to.part(sheet, 'drawings', drawings) }), { ...step, links: [] })
+  to.citedLinks(step.links.map(({ id, link }) => [id, link]))
+}

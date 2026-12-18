@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 
 const Cell = z.object({ value: z.union([z.string(), z.number(), z.boolean(), z.null()]).optional(), formula: z.string().optional() })
-const Reply = z.looseObject({ id: z.string().optional(), revision: z.number().optional(), request: z.string().optional(), seen: z.string().optional(), type: z.string().optional(), title: z.string().optional(), range: z.string().optional(), cells: z.array(z.array(Cell)).optional(), items: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })).optional() })
+const Reply = z.looseObject({ id: z.string().optional(), revision: z.number().optional(), request: z.string().optional(), seen: z.string().optional(), type: z.string().optional(), title: z.string().optional(), range: z.string().optional(), cells: z.array(z.array(Cell)).optional(), results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })).optional() })
 type Reply = z.infer<typeof Reply>
 type Input = Readonly<Record<string, unknown>>
 export const Asked = z.object({ text: z.string().max(10_000), selection: z.object({ file: z.string(), place: z.string(), revision: z.number() }).optional() })
@@ -33,11 +33,11 @@ export class ExampleAgent {
     await this.#pause()
     const page = await this.#make('document', 'Budget note', folder)
     await this.#edit(page, [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Budget 2027', named: 'Heading 1' }, { paragraph: 'Profit grows from 400 to 480.' }] }])
-    this.#say({ kind: 'file', id: page, type: 'document', title: 'Budget note', place: 'Budget 2027', did: 'Wrote a note' })
+    this.#say({ kind: 'file', id: page, type: 'document', title: 'Budget note', place: 'paragraph 2', did: 'Wrote a note' })
     await this.#pause()
     const slides = await this.#make('deck', 'Budget slides', folder)
-    await this.#edit(slides, [{ edit: 'addSlide', layout: 'Title and Content', position: 'end', title: 'Budget 2027', texts: ['Revenue 1,350\nProfit 480'] }])
-    this.#say({ kind: 'file', id: slides, type: 'deck', title: 'Budget slides', place: 'Slide 1', did: 'Made a slide' })
+    await this.#edit(slides, [{ edit: 'addSlide', layout: 'Title and Content', where: 'end', title: 'Budget 2027', texts: ['Revenue 1,350\nProfit 480'] }])
+    this.#say({ kind: 'file', id: slides, type: 'deck', title: 'Budget slides', place: 'Slide 1/Title 1', did: 'Made a slide' })
     this.#say({ kind: 'text', text: 'The budget, a note and a slide are ready.' })
   }
   async #raise({ file, place, revision }: NonNullable<Asked['selection']>, percent: number): Promise<void> {
@@ -50,7 +50,7 @@ export class ExampleAgent {
     this.#say({ kind: 'text', text: `The numbers you selected went up by ${percent}%.` })
   }
   async #read(): Promise<void> {
-    const found = await this.#do('search', {}), sheet = found.items?.find((item) => item.type === 'spreadsheet')
+    const found = await this.#do('search', {}), sheet = found.results?.find((item) => item.type === 'spreadsheet')
     this.#say({ kind: 'text', text: sheet === undefined ? 'There is no spreadsheet yet. Ask me to build the budget' : `The newest spreadsheet is ${sheet.title}` })
   }
   async #make(type: string, title: string, into?: string): Promise<string> {

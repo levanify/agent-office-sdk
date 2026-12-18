@@ -13,7 +13,7 @@ export function runChain(seed: number, length: number, seen: (files: ChartFiles,
   const c = new Choices(seededNumbers(seed)), host = hosts[where](), { file, context, snapshot, latest } = host, undo: (() => string | undefined)[] = [], said: string[] = [], refused: string[] = []
   const wrong = (why: string): Ran => ({ steps: undo.length, refused, wrong: `${why}\n${said.slice(-3).join('\n')}` })
   for (let i = 0; i < length; i++) {
-    const still = i > 0 && where === 'workbook' && c.chance(0.4) ? snapshot() : undefined, stirred = still === undefined ? undefined : host.stir(c)
+    const still = i > 0 && (where === 'workbook' || where === 'document') && c.chance(0.4) ? snapshot() : undefined, stirred = still === undefined ? undefined : host.stir(c)
     if (stirred !== undefined) {
       said.push(stirred.said)
       undo.push(() => { stirred.back(); const now = snapshot(); return now === still ? undefined : `Undo of ${stirred.said} gave something else: ${difference(still ?? '', now)}` })

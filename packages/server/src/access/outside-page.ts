@@ -2,9 +2,10 @@ import { lookup } from 'node:dns/promises'
 import { request } from 'node:https'
 import { BlockList, isIP, isIPv4 } from 'node:net'
 import { isRefusal, refuse, type Refusal } from '@office/core'
+import { limits } from './limits.data.ts'
 import { insideV4, insideV6, outsideV6 } from './addresses-inside.data.ts'
 
-const most = 64 * 1024, patience = 5_000
+const most = limits.bytes.description, patience = 5_000
 const listOf = (type: 'ipv4' | 'ipv6', ranges: readonly (readonly [string, number])[]): BlockList => { const list = new BlockList(); for (const [net, bits] of ranges) list.addSubnet(net, bits, type); return list }
 export function isOutside(address: string): boolean {
   if (isIPv4(address)) return !listOf('ipv4', insideV4).check(address, 'ipv4')

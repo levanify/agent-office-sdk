@@ -4,14 +4,17 @@ import { formatNumber } from '../locale/number-format.ts'
 import { Link, LinkId, type LinkedAmount } from '../model/margin.ts'
 import { At } from './margin-asks.ts'
 
-export const LinkInput = z.strictObject({
-  at: At, artifact: z.string().min(1).describe('The ID of the file that the number comes from'), address: z.string().min(1).max(2_000).describe('Where it is in that file, such as Model!C12'),
+export const LinkedNumber = z.strictObject({
+  artifact: z.string().min(1).describe('The ID of the file that the number comes from'), address: z.string().min(1).max(2_000).describe('Where it is in that file, such as Model!C12'),
   format: z.string().max(255).optional().describe('An Excel number format, such as #,##0.0. Left out, it looks as it does in the source'),
   oldIsFine: z.boolean().optional().describe('Say true only when a person agreed to link a number that is out of date or may be old'),
-})
+}).describe('One cell of a spreadsheet. Its number is shown here and stays linked to it')
+export type LinkedNumber = z.infer<typeof LinkedNumber>
+export const LinkInput = z.strictObject({ at: At, ...LinkedNumber.shape })
 export const linkReasons = ['deleted', 'missing_number', 'unconfirmed', 'unsupported'] as const
 export type LinkReason = (typeof linkReasons)[number]
 export interface LinkAsk { readonly id: LinkId; readonly at: UserText; readonly artifact: string; readonly address: string; readonly format?: string | undefined; readonly oldIsFine?: boolean | undefined }
+export const sourceOfLink = (link: Pick<Link, 'mark' | 'address'>): string => { const [place, print] = link.mark.split('|'); return print === undefined || place === undefined || place === '' ? link.address : place }
 export const newLink = (ids: Context['ids']): LinkId => LinkId.parse(`l_${ids.next()}`)
 const amountOf = (value: LinkedValue): z.infer<typeof LinkedAmount> => (value.kind === 'number' ? value.number : value.kind === 'text' ? value.text : null)
 

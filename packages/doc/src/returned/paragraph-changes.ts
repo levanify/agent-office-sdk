@@ -2,7 +2,7 @@ import { child, type Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { idOf } from '../model/tree.ts'
 import { beadsOf, wordsAmong, type Bead } from './beads.ts'
-import { isNamedByPerson } from './carried.ts'
+import { nameByPerson } from './carried.ts'
 import { lookChanges, markChanges, settingChanges, type Comparison, type Where } from './comparison.ts'
 import { keptIn } from './kept-words.ts'
 import { isThing, thingSaid } from './object-names.ts'
@@ -23,26 +23,25 @@ export function leadsTo(doc: DocReader, path: string, { around }: Bead): string 
 }
 export interface KeptBead { readonly kind: 'kept'; readonly gave: number; readonly came: Placed; readonly look: readonly PropertyChange[]; readonly track: boolean; readonly link: boolean; readonly thing: boolean }
 export type Move = KeptBead | { readonly kind: 'gone'; readonly gave: number } | { readonly kind: 'made'; readonly came: Placed }
-export interface ParagraphChange { readonly moves: readonly Move[]; readonly settings: ReadonlyMap<number, { readonly from: number; readonly settings: readonly PropertyChange[]; readonly mark: readonly PropertyChange[] }> }
+export interface ParagraphChange { readonly moves: readonly Move[]; readonly settings: readonly PropertyChange[]; readonly mark: readonly PropertyChange[] }
 
 function keptBeads(old: Strung, now: Strung): ReadonlyMap<number, number> {
   const a = wordsAmong(old.map((x) => x.bead)), b = wordsAmong(now.map((x) => x.bead)), out = new Map<number, number>()
   for (const [i, j] of keptIn(a.map((w) => w.key), b.map((w) => w.key))) { const from = a[i], to = b[j]; if (from !== undefined && to !== undefined) for (let n = 0; n < from.to - from.from; n++) out.set(to.from + n, from.from + n) }
   return out
 }
-export const oldOfNow = keptBeads
 function withSwaps(kept: ReadonlyMap<number, number>, old: Strung, now: Strung): ReadonlyMap<number, number> {
-  const out = new Map(kept), used = new Set(kept.values()), gaps = new Map<number, { readonly old: number[]; readonly now: number[] }>()
-  const gapAt = (n: number): { readonly old: number[]; readonly now: number[] } => { const gap = gaps.get(n) ?? { old: [], now: [] }; gaps.set(n, gap); return gap }
+  const out = new Map(kept), used = new Set(kept.values()), olds = new Map<number, readonly number[]>(), nows = new Map<number, readonly number[]>()
   let behind = -1
   const nowOf = new Map([...kept].map(([j, i]) => [i, j]))
-  for (const [i, x] of old.entries()) { const j = nowOf.get(i); if (j !== undefined) behind = j; else if (!used.has(i) && isThing(x.bead.key)) gapAt(behind).old.push(i) }
+  for (const [i, x] of old.entries()) { const j = nowOf.get(i); if (j !== undefined) behind = j; else if (!used.has(i) && isThing(x.bead.key)) olds.set(behind, [...(olds.get(behind) ?? []), i]) }
   behind = -1
-  for (const [j, x] of now.entries()) if (kept.has(j)) behind = j; else if (isThing(x.bead.key)) gapAt(behind).now.push(j)
-  for (const gap of gaps.values()) if (gap.old.length === 1 && gap.now.length === 1 && gap.old[0] !== undefined && gap.now[0] !== undefined) out.set(gap.now[0], gap.old[0])
+  for (const [j, x] of now.entries()) if (kept.has(j)) behind = j; else if (isThing(x.bead.key)) nows.set(behind, [...(nows.get(behind) ?? []), j])
+  for (const [at, [i, ...others]] of olds) { const [j, ...more] = nows.get(at) ?? []; if (i !== undefined && j !== undefined && others.length + more.length === 0) out.set(j, i) }
   return out
 }
-const bookmarks = (all: Strung): ReadonlySet<string> => new Set(all.flatMap((x) => x.bead.items.flatMap(({ node }) => (node.name === 'w:bookmarkStart' && isNamedByPerson(node.attributes['w:name']) ? [node.attributes['w:name']] : []))))
+export const oldOfNow = (old: Strung, now: Strung): ReadonlyMap<number, number> => withSwaps(keptBeads(old, now), old, now)
+const bookmarks = (all: Strung): ReadonlySet<string> => new Set(all.flatMap((x) => x.bead.items.flatMap(({ node }) => nameByPerson(node) ?? [])))
 export function newMarks(cmp: Comparison, beads: Strung): ReadonlySet<Bead> {
   const names = new Set([...bookmarks(beads)].filter((n) => !cmp.named.has(n))), numbers = new Set<string>(), out = new Set<Bead>()
   if (names.size === 0) return out
@@ -53,19 +52,11 @@ export function newMarks(cmp: Comparison, beads: Strung): ReadonlySet<Bead> {
   }
   return numbers.size > 0 ? new Set() : out
 }
-function owners(moves: readonly Move[], old: Strung, gs: readonly Element[], cs: readonly Element[]): ReadonlyMap<number, number> {
-  if (gs.length === 1 && cs.length === 1) return new Map([[0, 0]])
-  const counts = new Map<string, number>(), out = new Map<number, number>(), used = new Set<number>()
-  for (const m of moves) if (m.kind === 'kept') { const key = `${m.came.paragraph} ${old[m.gave]?.paragraph ?? 0}`; counts.set(key, (counts.get(key) ?? 0) + 1) }
-  for (const [key] of [...counts].sort(([, a], [, b]) => b - a)) { const [c = 0, g = 0] = key.split(' ').map(Number); if (!out.has(c) && !used.has(g)) { out.set(c, g); used.add(g) } }
-  if (out.size === 0) out.set(0, 0)
-  return out
-}
 export function paragraphChange(cmp: Comparison, where: Where, gs: readonly Element[], cs: readonly Element[]): ParagraphChange | undefined {
   const [g] = gs, [c] = cs, single = gs.length === 1 && cs.length === 1 && g !== undefined && c !== undefined
   const everything = strung(cmp.came, where.came, cs), old = contentIn(strung(cmp.gave, where.gave, gs)), marks = newMarks(cmp, everything), now = everything.filter((x) => x.bead.kind !== 'mark' || marks.has(x.bead)), kept = withSwaps(keptBeads(old, now), old, now)
   const moves: Move[] = [], known = new Map<Element, { readonly run: Element; readonly changes: readonly PropertyChange[] }>()
-  let at = 0, changed = !single || gs.length !== cs.length
+  let at = 0, changed = !single
   const look = (from: Placed, to: Placed): readonly PropertyChange[] => {
     const before = from.bead.items[0]?.run, after = to.bead.items[0]?.run, gp = gs[from.paragraph], cp = cs[to.paragraph]
     if (gp === undefined || cp === undefined || before === undefined || after === undefined) return []
@@ -81,15 +72,16 @@ export function paragraphChange(cmp: Comparison, where: Where, gs: readonly Elem
     if (i === undefined || from === undefined) { moves.push({ kind: 'made', came }); changed = true; continue }
     goneUntil(i)
     at = i + 1
+    if (from.bead.key.endsWith('noteReference')) { const a = from.bead.items[0], b = came.bead.items[0]; if (a !== undefined && b !== undefined) cmp.met(a.node, b.node) }
     const changes = look(from, came), track = trackOf(from.bead) !== trackOf(came.bead), link = leadsTo(cmp.gave, where.gave, from.bead) !== leadsTo(cmp.came, where.came, came.bead), [was] = from.bead.items, [is] = came.bead.items
     const thing = isThing(came.bead.key) && was !== undefined && is !== undefined && (from.bead.key !== came.bead.key || thingSaid(cmp.gave, where.gave, was.node).detail !== thingSaid(cmp.came, where.came, is.node).detail)
     if (changes.length > 0 || track || link || thing) changed = true
     moves.push({ kind: 'kept', gave: i, came, look: changes, track, link, thing })
   }
   goneUntil(old.length)
-  const settings = new Map([...owners(moves, old, gs, cs)].flatMap(([to, from]) => { const a = gs[from], b = cs[to]; return a === undefined || b === undefined ? [] : [[to, { from, settings: settingChanges(cmp, where, a, b), mark: markChanges(cmp, where, a, b) }] as const] }))
-  for (const s of settings.values()) if (s.settings.length > 0 || s.mark.length > 0) changed = true
-  return changed ? { moves, settings } : undefined
+  if (g === undefined || c === undefined) return undefined
+  const settings = settingChanges(cmp, where, g, c), mark = markChanges(cmp, where, g, c)
+  return changed || settings.length + mark.length > 0 ? { moves, settings, mark } : undefined
 }
 export const idsOf = (all: readonly Element[]) => all.flatMap((e) => idOf(e) ?? [])
 export const sectionIn = (p: Element): Element | undefined => child(child(p, 'w:pPr'), 'w:sectPr')

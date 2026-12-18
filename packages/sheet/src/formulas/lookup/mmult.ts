@@ -8,6 +8,6 @@ export const mmult = defineFunction({
     const a = matrixIn(desk, left), b = matrixIn(desk, right)
     if ('error' in a) return a
     if ('error' in b) return b
-    return left.columns === right.rows ? new Block(left.rows, right.columns, multiplied(a, b)) : failures.value
+    return left.columns === right.rows ? new Block(left.rows, right.columns, multiplied(desk, a, b)) : failures.value
   },
 })

@@ -19,17 +19,18 @@ const withOwn = ({ chain }: LookOn, own: Element | undefined): Chain => {
 function geometryOf(chain: Chain): unknown {
   const e = firstIn(chain, (shape) => elementsOf(lookOf(shape) ?? shape).find((c) => c.name === 'a:prstGeom' || c.name === 'a:custGeom'))
   if (e?.name === 'a:custGeom') return JSON.stringify(elementsOf(child(e, 'a:pathLst') ?? e))
-  const name = e?.attributes['prst'] ?? 'rect', adjusted = Object.fromEntries(childrenOf(child(e, 'a:avLst'), 'a:gd').flatMap((g) => { const value = Number((g.attributes['fmla'] ?? '').replace(/^val\s+/, '')), its = g.attributes['name']; return its === undefined || !Number.isFinite(value) ? [] : [[its, value]] }))
+  const shown = e?.attributes['prst'] ?? 'rect', name = shown === 'straightConnector1' ? 'line' : shown, adjusted = Object.fromEntries(childrenOf(child(e, 'a:avLst'), 'a:gd').flatMap((g) => { const value = Number((g.attributes['fmla'] ?? '').replace(/^val\s+/, '')), its = g.attributes['name']; return its === undefined || !Number.isFinite(value) ? [] : [[its, value]] }))
   return shapePath(name, 200, 100, adjusted) ?? name
 }
-const seen = (line: Line | undefined): unknown => (line === undefined || line.width === 0 ? 'none' : { ...line, notes: [], join: 'any', width: Math.max(line.width, 0.75) })
+const seen = (line: Line | undefined): unknown => (line === undefined ? 'none' : { ...line, notes: [], join: 'any', width: Math.max(line.width, 0.75) })
 
 export function lookWithoutNoise(gave: Element | undefined, came: Element | undefined, both: BothLooks): Element | undefined {
   const side = (own: Element | undefined, which: 'gave' | 'came'): Chain => withOwn(both[which], own)
+  const isLine = both.gave.chain.shapes[0]?.name === 'p:cxnSp'
   const aspects: readonly Aspect[] = [
-    { elements: ['a:custGeom', 'a:prstGeom'], of: (e, s) => geometryOf(side(e, s)) }, { elements: fills, of: (e, s) => fillOf(side(e, s), both[s].around, both[s].palette, undefined) },
+    { elements: ['a:custGeom', 'a:prstGeom'], of: (e, s) => geometryOf(side(e, s)) }, { elements: fills, of: (e, s) => { const fill = fillOf(side(e, s), both[s].around, both[s].palette, undefined); return both.precision.keepsItAll || fill.kind !== 'gradient' ? fill : { ...fill, turns: undefined, scaled: undefined } } },
     { elements: ['a:ln'], of: (e, s) => { const line = child(e, 'a:ln'); return [seen(lineOf(side(e, s), both[s].around, both[s].palette)), both.precision.keepsItAll ? line?.attributes['cmpd'] : undefined] } },
-    { elements: ['a:effectLst', 'a:effectDag'], of: (e, s) => { const { shadow, notes } = effectsOf(side(e, s), both[s].around, both[s].palette); return [shadow, both.precision.keepsItAll ? notes : undefined, both.precision.keepsItAll ? detailed(child(e, 'a:effectLst')) : undefined] } },
+    { elements: ['a:effectLst', 'a:effectDag'], of: (e, s) => { const { shadow, notes } = effectsOf(side(e, s), both[s].around, both[s].palette); return [!both.precision.keepsItAll && isLine ? undefined : shadow, both.precision.keepsItAll ? notes : undefined, both.precision.keepsItAll ? detailed(child(e, 'a:effectLst')) : undefined] } },
   ]
   return withoutNoise(gave, came, aspects, order.shapeLook, both.precision)
 }
@@ -39,7 +40,7 @@ export interface CellOn { readonly palette: Palette; readonly fill: unknown; rea
 const seenBorder = (border: Border | undefined): unknown => (border === undefined || border === 'none' ? 'none' : seen(border))
 const lines: readonly (readonly [string, SideName])[] = [['a:lnL', 'left'], ['a:lnR', 'right'], ['a:lnT', 'top'], ['a:lnB', 'bottom']]
 export function cellWithoutNoise(gave: Element | undefined, came: Element | undefined, both: { readonly gave: CellOn; readonly came: CellOn }, precision: Precision): Element | undefined {
-  const inset = (name: string, usual: number): Aspect => ({ attributes: [name], of: (e) => (numberAt(e, name) ?? usual) / 12_700 })
+  const inset = (name: string, usual: number): Aspect => ({ attributes: [name], of: (e) => (numberAt(e, name) ?? (precision.keepsItAll || e !== came ? usual : numberAt(gave, name) ?? usual)) / 12_700 })
   const slanted = (name: string): Aspect => ({ elements: [name], of: (e, s) => { const line = child(e, name); return seen(line === undefined ? undefined : readLine(line, both[s].palette)) } })
   const aspects: readonly Aspect[] = [
     inset('marL', 91_440), inset('marR', 91_440), inset('marT', 45_720), inset('marB', 45_720), { attributes: ['anchor'], of: (e) => valueAt(e, 'anchor') ?? 't' }, { attributes: ['vert'], of: (e) => valueAt(e, 'vert') ?? 'horz' }, { attributes: ['anchorCtr'], of: (e) => valueAt(e, 'anchorCtr') ?? '0' },

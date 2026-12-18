@@ -8,7 +8,7 @@ export const minverse = defineFunction({
     const matrix = matrixIn(desk, from)
     if ('error' in matrix) return matrix
     if (from.rows !== from.columns) return failures.value
-    const found = inverted(matrix)
+    const found = inverted(desk, matrix)
     return found === 'none' ? failures.number : found === 'unsure' ? desk.onlyExcelKnows() : new Block(from.rows, from.columns, found)
   },
 })

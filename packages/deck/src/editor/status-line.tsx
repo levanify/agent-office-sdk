@@ -15,8 +15,8 @@ function Mode({ view }: Open): ReactNode {
 }
 const steps = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4] as const
 export function StatusLine({ view }: Open): ReactNode {
-  const zoom = usePart(view.followers, 'frame', () => Math.round(view.zoom * 100)), fits = usePart(view.followers, 'state', () => view.fits), { number, slides, chosenSlides } = usePart(view.followers, 'state', () => view.look), old = usePartOfFile(view.host, (v) => v.reader.margin.links.filter((l) => l.state === 'changed').length), notes = usePart(view.followers, 'state', () => view.notesShown)
-  return <div className="ao-status"><Mode view={view} />
+  const zoom = usePart(view.followers, 'frame', () => Math.round(view.zoom * 100)), fits = usePart(view.followers, 'state', () => view.fits), { number, slides, chosenSlides } = usePart(view.followers, 'state', () => view.look), old = usePart(view.followers, 'state', () => view.links.all.filter((l) => l.state === 'changed').length), notes = usePart(view.followers, 'state', () => view.notesShown)
+  return <div className="ao-status" onMouseDown={(event) => { event.preventDefault() }}><Mode view={view} />
     {old > 0 ? <button type="button" className="ao-status-word" data-kind="warn" onClick={() => { if (view.panel !== 'links') view.openPanel('links') }}><Icon name="warning" />{many(old, 'linked number has', 'linked numbers have')} changed</button> : null}
     <span className="ao-slide-count">{slides === 0 ? 'No slides' : chosenSlides > 1 ? `${chosenSlides} slides chosen` : `Slide ${number} of ${slides}`}</span>
     <Press says="Notes" on={notes} onPress={() => { view.showNotes(!notes) }} />

@@ -5,6 +5,7 @@ import { chartReasons } from '../../charts/chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
 import { ChartSource, gather } from '../../changing/chart-source.ts'
 import { chartAt, chartStep, dataOf, newLinks, oldLinks } from '../../changing/chart-step.ts'
+import { feeding, numbersGiven } from '../../changing/linked-charts.ts'
 import { ChartAt } from '../../changing/chart-words.ts'
 import { asStep } from './put-chart-back.ts'
 
@@ -17,7 +18,7 @@ export const setChartData = defineEdit<HasCharts, WritesCharts>()({
     const gathered = gather(file.charts, context, input.data, found.at)
     if (isRefusal(gathered)) return gathered
     const next = withData(dataOf(found), gathered.data, found.house, found.source)
-    return isRefusal(next) ? next : chartStep(found, next, [...oldLinks(file, found.at), ...newLinks(gathered.links)])
+    return isRefusal(next) ? next : chartStep(found, next, [...oldLinks(file, found.at), ...newLinks(feeding(gathered.links, numbersGiven(dataOf(found).spec, gathered.data)))])
   },
   example: { chart: 'Slide 1/Chart 1', data: { labels: ['2024', '2025'], series: [{ name: 'Revenue', values: [112, 131] }] } },
 })

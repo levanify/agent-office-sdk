@@ -7,6 +7,7 @@ import { areasIn, refsOf, type View } from './places.ts'
 import { writtenFormula } from './read-formulas.ts'
 import { readRuleStyle, type RuleLook } from './read-styles.ts'
 import { extensions, given, type SheetSource } from './sheet-source.ts'
+import { largest } from '../values/extremes.ts'
 
 const kinds: ReadonlySet<string> = new Set(['expression', 'cellIs', 'top10', 'aboveAverage', 'duplicateValues', 'uniqueValues', 'containsText', 'notContainsText', 'beginsWith', 'endsWith', 'containsBlanks', 'notContainsBlanks', 'containsErrors', 'notContainsErrors', 'timePeriod', 'colorScale', 'dataBar', 'iconSet'])
 const named = (parent: Element | undefined, name: string): Element | undefined => (parent === undefined ? undefined : elementsOf(parent).find((c) => localName(c.name) === name))
@@ -58,7 +59,7 @@ export const formatRulesMeaning = (view: View): unknown => view.sheet.parts.form
   ...r, kept: undefined, id: undefined, areas: refsOf(view.sheet, r.areas), formulas: r.formulas.map((f) => writtenFormula(f, view)), stops: r.stops.map((s) => ({ ...s, value: writtenFormula(s.value, view) })),
 }))
 export function writeFormatRules(view: View, looks: RuleLooks): WrittenRules {
-  const plain: Element[] = [], newer: Element[] = [], rules = view.sheet.parts.formatRules, up = Math.max(0, ...rules.map((r) => 1 - r.priority))
+  const plain: Element[] = [], newer: Element[] = [], rules = view.sheet.parts.formatRules, up = largest(rules.map((r) => 1 - r.priority), 0)
   for (const given of [...rules].sort((a, b) => a.priority - b.priority)) {
     const rule = up === 0 ? given : { ...given, priority: Amount.parse(given.priority + up) }
     const sqref = refsOf(view.sheet, rule.areas)

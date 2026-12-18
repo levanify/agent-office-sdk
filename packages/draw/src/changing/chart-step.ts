@@ -1,11 +1,12 @@
 import { KeptXml, UserText, isRefusal, listOf, placeFrom, record, refuse, some, type NonEmpty, type Refusal, type Touch } from '@office/core'
-import type { z } from 'zod'
+import { z } from 'zod'
 import { ChartChange, changeBetween, reachOf, withChange } from '../charts/chart-changes.ts'
 import { StoredChart, chartFiles, openChart, saveChart, type ChartFiles } from '../charts/chart-files.ts'
 import { chartReasons, type Chart } from '../charts/chart.ts'
 import type { Source } from '../charts/chart-spec.ts'
 import type { House } from '../charts/defaults.ts'
 import { ChartSeat, type HasCharts, type WritesCharts } from '../charts/has-charts.ts'
+import { withReadableLabels } from '../charts/label-colours.ts'
 import { ownData } from '../charts/own-data.ts'
 import { Link, LinkId } from '../model/margin.ts'
 
@@ -30,10 +31,18 @@ export function chartAt(file: HasCharts, address: string): FoundChart | Refusal<
 }
 export const dataOf = (found: FoundChart): Chart => (found.onSheet ? found.chart : ownData(found.chart))
 export function chartStep(found: FoundChart, next: Chart, links: ChartStep['links'] = []): ChartStep {
-  return { at: found.at, change: changeBetween(found.files, found.fresh(saveChart(next, { files: found.files, chart: found.chart }))), links }
+  const shown = withReadableLabels(next, found.chart, found.house)
+  return { at: found.at, change: changeBetween(found.files, found.fresh(saveChart(shown, { files: found.files, chart: found.chart }))), links }
 }
 export const linksOf = (file: HasCharts, at: string): readonly Link[] => file.margin.links.filter((l) => l.at === at && l.kind === 'embeds')
 export const newLinks = (links: readonly Link[]): ChartStep['links'] => links.map((link) => ({ id: link.id, link }))
+const Signed = z.looseObject({ links: z.array(z.looseObject({ link: z.looseObject({ confirmedBy: z.string().optional() }).optional() })) })
+const Held = z.array(z.looseObject({ step: Signed.optional() })), InChanges = z.looseObject({ changes: Held }), InSteps = z.looseObject({ steps: Held }), InCharts = z.looseObject({ charts: z.array(Signed) })
+export function chartSigners(recorded: unknown): readonly string[] {
+  const own = Signed.safeParse(recorded), changes = InChanges.safeParse(recorded), steps = InSteps.safeParse(recorded), charts = InCharts.safeParse(recorded)
+  const inside = [...(changes.success ? changes.data.changes : []), ...(steps.success ? steps.data.steps : [])].flatMap((x) => x.step ?? [])
+  return [...(own.success ? [own.data] : []), ...(charts.success ? charts.data.charts : []), ...inside].flatMap((s) => s.links.flatMap((l) => l.link?.confirmedBy ?? []))
+}
 export const oldLinks = (file: HasCharts, at: string): ChartStep['links'] => linksOf(file, at).map((l) => ({ id: l.id }))
 
 const below = (at: string, rest: string) => placeFrom(rest === '' ? `${at}/chart` : `${at}/chart/${rest}`)

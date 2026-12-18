@@ -1,5 +1,8 @@
-import { defineType } from '@office/core'
+import { defineType, editThrough } from '@office/core'
 import { deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
+import { chartEdits, chartInverses, inCharts } from './changing/chart-edits.ts'
+import { addChart } from './edits/charts/add-chart.ts'
+import { copyChart } from './edits/charts/copy-chart.ts'
 import { addComment } from './edits/margin/add-comment.ts'
 import { citeSource } from './edits/margin/cite-source.ts'
 import { removeSource } from './edits/margin/remove-source.ts'
@@ -49,15 +52,19 @@ import { overlapping } from './model/places.ts'
 import type { Doc, DocReader } from './model/doc.ts'
 import { SettledBlocks } from './model/reference-numbers.ts'
 
+const newCharts = () => [
+  editThrough(addChart, inCharts, { where: { after: 'paragraph 3' }, kind: 'column', title: 'Revenue grew every year', data: { labels: ['2024', '2025'], series: [{ name: 'Revenue', values: [112, 131] }] } }),
+  editThrough(copyChart, inCharts, { chart: 'chart 1', where: 'end' }),
+] as const
 export const doc = defineType<DocReader, Doc>()({
-  name: 'document', inverses: [putBack, putMarginBack],
+  name: 'document', inverses: [putBack, putMarginBack, ...chartInverses()],
   edits: [
     rename, setText, setTextStyle, setParagraphStyle, replaceText, setHyperlink, splitParagraph, joinParagraphs,
     insertBlocks, deleteBlocks, moveBlocks, setList, setNamedStyle,
     addTable, setTableCells, insertTableRows, deleteTableRows, insertTableColumns, deleteTableColumns, mergeTableCells, setTableLayout,
     addPicture, replacePicture, cropPicture, setPosition, insertBreak, setSection, setHeaderFooter, setPageNumbers,
     addFootnote, setFootnote, addCaption, addReference, insertContents, updateContents, reviewChanges,
-    linkTo, updateLinks, removeLink, addComment, replyToComment, editComment, resolveComment, deleteComment, citeSource, removeSource,
+    linkTo, updateLinks, removeLink, addComment, replyToComment, editComment, resolveComment, deleteComment, citeSource, removeSource, ...newCharts(), ...chartEdits(),
   ],
   empty: (title) => saveSnapshot(emptyDocument(title)), open: openSnapshot, save: saveSnapshot, overlaps: overlapping,
   settle: (state) => state.settle(), putResults: (state, results) => { const settled = SettledBlocks.safeParse(results); if (settled.success) state.putSettled(settled.data) },
@@ -84,6 +91,8 @@ export type { TraceStep } from './read/trace.ts'
 export { valueAt, type ValueAt } from './read/values-at.ts'
 export { wordChanges, type WordChange } from './read/word-changes.ts'
 export const common = ['setText', 'replaceText', 'insertBlocks', 'deleteBlocks', 'setParagraphStyle', 'setTextStyle', 'setTableCells', 'insertTableRows', 'linkTo'] as const
+export { chartsRead, chartsWritten } from './model/charts.ts'
 export { Doc, type DocReader } from './model/doc.ts'
+export { cameBack } from './returned/came-back.ts'
 export type { Block, Section } from './model/flow.ts'
 export { BlockId } from './model/ids.ts'

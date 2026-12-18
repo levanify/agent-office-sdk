@@ -1,7 +1,10 @@
+import type { RawEdit } from '@office/core'
 import type { Frame } from '@office/draw'
 import { chartFacts, type ChartFacts, type ChartInk } from '@office/draw/editor'
 import { shownReference } from '../calculator/chart-cells.ts'
 import { chartsRead } from '../changing/book-charts.ts'
+import type { SheetMetrics } from '../layout/sheet-metrics.ts'
+import type { Box } from '../model/address.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { Drawing } from '../model/sheet-parts.ts'
 import { addressOfBox } from './command-edits.ts'
@@ -11,7 +14,11 @@ import type { Spot } from './states/choosing.ts'
 
 interface Known { readonly version: number; readonly id: string; readonly facts: ChartFacts | undefined }
 interface Taken { readonly clip: string; readonly id: string; readonly sheet: SheetId; readonly cut: boolean }
-const inChart = ['bg1', 'tx1', 'bg2', 'tx2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const
+const inChart = ['light1', 'dark1', 'light2', 'dark2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const
+export function cellsUnder(metrics: SheetMetrics, { x, y, width, height }: Frame): Box {
+  const from = metrics.spotAt(x, y), to = metrics.spotAt(x + width, y + height)
+  return { fromRow: from.row, fromColumn: from.column, toRow: to.row, toColumn: to.column }
+}
 export class DrawingsHere {
   readonly #view: SheetView
   #known: Known | undefined
@@ -26,7 +33,7 @@ export class DrawingsHere {
     this.#known = { version, id, facts }
     return facts
   }
-  get theme(): readonly ChartInk[] { const { colours } = this.#view.book.theme; return inChart.flatMap((name, i) => { const colour = colours[i]; return colour === undefined ? [] : [{ inChart: name, colour }] }) }
+  get theme(): readonly ChartInk[] { const { colours } = this.#view.book.theme; return inChart.flatMap((name, i) => { const colour = colours[i]; return colour === undefined ? [] : [{ name, colour }] }) }
   readonly place = (id: string, { x, y, width, height }: Frame, says: string): void => {
     const { metrics } = this.#view.measured(), { row, column } = metrics.spotAt(x, y)
     this.#view.edit([placeOnSheet(id, { at: addressOfBox(this.#view, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }), right: x - metrics.columns.start(column), down: y - metrics.rows.start(row), width, height })], says)
@@ -39,10 +46,16 @@ export class DrawingsHere {
     const { metrics } = this.#view.measured(), { row, column } = metrics.spotAt(chosen.frame.x, chosen.frame.y + chosen.frame.height)
     this.#copy(chosen.drawing.id, { row: row + 1, column }, [])
   }
-  #copy(id: string, { row, column }: Spot, also: Parameters<SheetView['edit']>[0]): void {
-    const before = new Set(this.#view.sheet.parts.drawings.map((d) => d.id))
-    if (this.#view.edit([copyChart(id, addressOfBox(this.#view, { fromRow: row, toRow: row, fromColumn: column, toColumn: column })), ...also], 'Copy a chart')) this.#view.chooseDrawing(this.#view.sheet.parts.drawings.find((d) => !before.has(d.id))?.id)
+  readonly making = (edits: readonly RawEdit[], says: string): boolean => {
+    const before = new Set(this.#view.sheet.parts.drawings.map((d) => d.id)), done = this.#view.edit(edits, says)
+    if (done) { this.#view.chooseDrawing(this.#view.sheet.parts.drawings.find((d) => !before.has(d.id))?.id); this.#view.revealInNextFrame() }
+    return done
   }
+  get box(): Box | undefined {
+    const { chosen } = this
+    return chosen === undefined ? undefined : cellsUnder(this.#view.measured().metrics, chosen.frame)
+  }
+  #copy(id: string, { row, column }: Spot, also: readonly RawEdit[]): void { this.making([copyChart(id, addressOfBox(this.#view, { fromRow: row, toRow: row, fromColumn: column, toColumn: column })), ...also], 'Copy a chart') }
   readonly take = (cut: boolean): Taken | undefined => {
     const { chosen } = this
     if (chosen === undefined) return undefined

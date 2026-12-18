@@ -1,4 +1,5 @@
 import { isRefusal, placeFrom } from '@office/core'
+import { everyElement } from '@office/ooxml'
 import { links, markOf, openSnapshot, placeOf, read, saveSnapshot, shownAt, valueAt, type DeckPart, type DeckReader, type ReadAsk } from '@office/deck'
 import { describe, expect, it } from 'vitest'
 import { filled, reopened, TryDeck } from './try-deck.ts'
@@ -39,7 +40,7 @@ describe('reading a deck', () => {
     file.does({ edit: 'setText', at: 'Slide 2/Table 2/B2', text: '121' })
     expect(moved(first)).toEqual(['Slide 2', 'Slide 2/Table 2', 'Slide 2/Table 2/B2'])
     const second = marks()
-    file.does({ edit: 'setNotes', slide: 'Slide 1', text: 'x' }, { edit: 'addSlide', layout: 'Blank', position: 'end' })
+    file.does({ edit: 'setNotes', slide: 'Slide 1', text: 'x' }, { edit: 'addSlide', layout: 'Blank', where: 'end' })
     expect(moved(second)).toEqual([])
     file.does({ edit: 'setAxis', chart: 'Slide 3/Chart 6', axis: 'values', most: 900 })
     expect(moved(second)).toEqual(['Slide 3/Chart 6'])
@@ -73,7 +74,7 @@ describe('linked numbers', () => {
     const file = new TryDeck(start, { linked: one }), shut = new TryDeck(start)
     file.does({ edit: 'linkTo', at: title, part: { find: '12%' }, artifact: 'a_1', address: 'Model!C12' })
     expect(file.tries({ edit: 'setText', at: title, text: 'Typed over' })).toMatchObject({ refused: 'invalid' })
-    const undo = file.does({ edit: 'setText', at: title, text: 'Typed over', linkMayGo: true })
+    const undo = file.does({ edit: 'setText', at: title, text: 'Typed over', linksMayGo: true })
     expect(links(file.deck)).toEqual([])
     file.shared.takeBack(undo)
     expect(links(file.deck)).toHaveLength(1)
@@ -82,7 +83,7 @@ describe('linked numbers', () => {
   it('L05 traces a slide to its links and sources', () => {
     const file = new TryDeck(start, { linked: one })
     file.does({ edit: 'linkTo', at: title, part: { find: '12%' }, artifact: 'a_1', address: 'Model!C12' })
-    expect(part(file.deck, { what: 'trace', place: 'Slide 1' }).sources).toEqual([{ place: `${title}/link 1`, from: 'Linked from another file', isLink: true, value: '$48.2m' }])
+    expect(part(file.deck, { what: 'trace', place: 'Slide 1' }).sources).toEqual([{ place: `${title}/link 1`, from: 'Linked from another file', link: file.deck.margin.links[0]?.id, value: '$48.2m' }])
     expect(part(file.deck, { what: 'trace', place: 'Slide 2' }).sources).toEqual([{ place: 'Slide 2/Table 2', from: 'A source, https://example.com/report, "120"' }])
   })
   it('L02 gives other files the value of a cell or a text of a slide, as a number only when it is one', () => {
@@ -94,5 +95,35 @@ describe('linked numbers', () => {
     file.does({ edit: 'linkTo', at: 'Slide 3/TextBox 4', part: { find: '60' }, artifact: 'a_1', address: 'Model!C12' }, { edit: 'copyShapes', shapes: ['Slide 3/TextBox 4'], to: 'Slide 1' }, { edit: 'duplicateSlide', slide: 'Slide 3' })
     expect(new Set(links(file.deck).map((l) => l.shownAt.split('/')[0]))).toEqual(new Set(['Slide 1', 'Slide 3', 'Slide 4']))
     expect(saveSnapshot(openSnapshot(file.save()))).toEqual(file.save())
+  })
+})
+
+describe('tables with numbers', () => {
+  const linkedCell = { linked: { artifact: 'a_1', address: 'Model!C12' } }, sides = (file: TryDeck, shape: string): readonly (readonly string[])[] => {
+    const found = file.shapes(1).find((s) => s.name === shape)?.element, rows = found === undefined ? [] : [...everyElement(found)].filter((e) => e.name === 'a:tr')
+    return rows.map((row) => [...everyElement(row)].filter((e) => e.name === 'a:tc').map((cell) => [...everyElement(cell)].find((e) => e.name === 'a:pPr')?.attributes['algn'] ?? 'l'))
+  }
+  it('D09 puts a column of numbers and its heading on the right, and the names on the left', () => {
+    const file = new TryDeck(undefined, { linked: { number: 48.2, shown: '48.2', mark: 'q|one' } })
+    file.does({ edit: 'addSlide', layout: 'Title Only' }, { edit: 'addTable', slide: 'Slide 1', name: 'Value', position: { x: 60, y: 140, width: 560 }, content: [['Year', 'Revenue', 'Remark', 'EBITDA'], ['2026', '(1,204.5)', '12 shops', linkedCell], ['2027', 'n.a.', '', '-']] })
+    expect(sides(file, 'Value')).toEqual([['l', 'r', 'l', 'r'], ['l', 'r', 'l', 'r'], ['l', 'r', 'l', 'r']])
+  })
+  it('L01 takes linked numbers as cells of a new table, of other cells and of new rows and columns, and follows them', () => {
+    const file = new TryDeck(undefined, { linked: { number: 48.2, shown: '48.2', mark: 'q|one' } }), words = (): unknown => part(file.deck, { place: 'Slide 1/Value' }).cells?.map((row) => row.map((cell) => ('value' in cell ? cell.value : cell)))
+    file.does({ edit: 'addSlide', layout: 'Title Only' })
+    const start = file.save(), all = file.does(
+      { edit: 'addTable', slide: 'Slide 1', name: 'Value', position: { x: 60, y: 140, width: 560 }, content: [['Year', 'Revenue'], ['2026', linkedCell]] }, { edit: 'insertTableRows', table: 'Slide 1/Value', before: 3, content: [['2027', linkedCell]] },
+      { edit: 'insertTableColumns', table: 'Slide 1/Value', before: 3, content: [['EBITDA'], [linkedCell], ['5']] }, { edit: 'setTableCells', table: 'Slide 1/Value', cells: 'C3', content: [[linkedCell]] })
+    expect(words()).toEqual([['Year', 'Revenue', 'EBITDA'], ['2026', '48.2', '48.2'], ['2027', '48.2', '48.2']])
+    expect(file.deck.margin.links.length).toBe(4)
+    expect(links(file.deck).map((l) => l.shownAt).sort()).toEqual(['B2', 'B3', 'C2', 'C3'].map((cell) => `Slide 1/Value/${cell}/link 1`))
+    file.shared.takeBack(all)
+    expect(file.save()).toEqual(start)
+  })
+  it('L01 makes no table when one of its numbers is not there', () => {
+    const file = new TryDeck()
+    file.does({ edit: 'addSlide', layout: 'Title Only' })
+    expect(file.tries({ edit: 'addTable', slide: 'Slide 1', position: { x: 60, y: 140, width: 560 }, content: [['Revenue', linkedCell]] })).toMatchObject({ refused: 'invalid' })
+    expect(file.names(1)).toEqual(['Title 1'])
   })
 })

@@ -15,7 +15,7 @@ function says(file: OpenSheet): readonly string[] {
 }
 function three(): OpenSheet {
   const file = openSheet(rich), look = { fill: '#FFC7CE' }
-  run(file, { range: 'Deals!B2:D4', rules: [{ when: 'formula', formula: '$B2>4', look }, { when: 'duplicates', look }, { when: 'bar', colour: 'accent1' }] })
+  run(file, { range: 'Deals!B2:D4', rules: [{ when: 'formula', formula: '$B2>4', look }, { when: 'duplicates', look }, { when: 'bar', colour: { theme: 'accent1' } }] })
   return file
 }
 

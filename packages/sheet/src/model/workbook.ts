@@ -4,6 +4,7 @@ import { Margin, type HasMargin, type MarginReader, type WritesMargin } from '@o
 import { Axis, type AxisReader } from './axis.ts'
 import { StoredFormula, type Cell } from './cell.ts'
 import { SheetId, columnKey, mostColumns, mostRows, rowKey, type ColumnKey, type RowKey } from './ids.ts'
+import type { FreshCharts } from './fresh-charts.ts'
 import type { SheetLayout } from './meaning.ts'
 import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
 import { FixedColour, type CellStyle, type StyleTable } from './style.ts'
@@ -17,6 +18,7 @@ export const Calculation = record({
 export type Calculation = z.infer<typeof Calculation>
 export const OutsideBook = record({ number: Amount, name: UserText, part: UserText.optional() })
 export type OutsideBook = z.infer<typeof OutsideBook>
+export const themeColourNames = ['lt1', 'dk1', 'lt2', 'dk2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'] as const
 export const Theme = record({ colours: listOf(FixedColour), major: UserText, minor: UserText, kept: KeptXml.optional() })
 export type Theme = z.infer<typeof Theme>
 
@@ -63,6 +65,7 @@ export interface WorkbookReader extends HasMargin {
   readonly seen: Seen | undefined
   readonly overlaps: (a: Place | Gap, b: Place) => boolean
   readonly layoutOf?: (sheet: SheetReader) => SheetLayout
+  readonly freshCharts?: FreshCharts
 }
 
 export class Sheet implements SheetReader {
@@ -123,7 +126,7 @@ export class Sheet implements SheetReader {
   }
 }
 
-export interface Touched { readonly cells: readonly { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[]; readonly everything: boolean; readonly naming: boolean; readonly hiding: boolean }
+export interface Touched { readonly cells: readonly { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[]; readonly everything: boolean; readonly naming: boolean; readonly hiding: boolean; readonly merging: boolean }
 export interface WorkbookStart {
   readonly title: string
   readonly sheets: readonly Sheet[]

@@ -1,5 +1,5 @@
 import type { Clip, Stretch } from '@office/draw/editor'
-import type { BlockInput } from '../model/content-input.ts'
+import { cellWords, type BlockInput, type CellWords } from '../model/content-input.ts'
 import type { DocReader } from '../model/doc.ts'
 import { blocksInHtml } from './html-blocks.ts'
 import type { Flow } from './paragraph-order.ts'
@@ -7,7 +7,8 @@ import { deleteBlocks, insertBlocks, setText, splitParagraph } from './raw-edits
 import { replaced, textIn, type Made } from './stretch-edits.ts'
 
 const lengthOf = (block: BlockInput): number => (!('paragraph' in block) ? 0 : typeof block.paragraph === 'string' ? block.paragraph.length : block.paragraph.reduce((sum, run) => sum + ('text' in run ? run.text.length : 1), 0))
-const paragraphsOf = (block: BlockInput): number => ('table' in block ? block.table.rows.reduce((sum, row) => sum + row.reduce((all, cell) => all + (typeof cell === 'string' || cell.text === undefined || typeof cell.text === 'string' ? 1 : 1 + cell.text.filter((r) => 'text' in r && r.text === '\n').length), 0), 0) : 1)
+const linesOf = (words: CellWords['text']): number => (typeof words === 'object' ? 1 + words.filter((r) => 'text' in r && r.text === '\n').length : 1)
+const paragraphsOf = (block: BlockInput): number => ('table' in block ? block.table.content.reduce((sum, row) => sum + row.reduce((all, cell) => all + linesOf(cellWords(cell).text), 0), 0) : 1)
 export function pastedBlocks(doc: DocReader, flow: Flow, over: Stretch, blocks: readonly BlockInput[]): Made | undefined {
   const [only, ...more] = blocks, { from, to } = over
   if (only === undefined) return undefined

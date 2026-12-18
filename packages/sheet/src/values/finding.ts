@@ -1,7 +1,8 @@
 import type { ErrorValue, Scalar } from '../model/cell.ts'
 import type { LineIndex } from './line-index.ts'
 import { compare, kindOrder, sameWords, type Plain } from './comparing.ts'
-import { hasWildcard, wildcard, type Judge } from './criteria.ts'
+import type { Judge } from './criteria.ts'
+import { hasWildcard, wildcard, type Like } from './wildcards.ts'
 import type { Desk } from './desk.ts'
 import { Block, Range, failures, isFailure } from './value.ts'
 
@@ -35,7 +36,7 @@ export function firstFitting(line: Line, judge: Judge, backwards: boolean): numb
   }
   return -1
 }
-export function sameAs(target: Plain, like: RegExp | undefined, same: (value: Scalar) => boolean): Judge {
+export function sameAs(target: Plain, like: Like | undefined, same: (value: Scalar) => boolean): Judge {
   return { fits: like === undefined ? same : (v) => typeof v === 'string' && like.test(v), numbers: typeof target === 'number' ? { around: target } : 'none', texts: like !== undefined ? 'each' : typeof target === 'string' ? { words: target } : 'none', turned: false }
 }
 export function findSame(line: Line, wanted: Scalar): number | ErrorValue {

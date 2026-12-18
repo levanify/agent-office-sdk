@@ -13,14 +13,15 @@ import { asStep } from './put-chart-back.ts'
 export const setFinanceParts = defineEdit<HasCharts, WritesCharts>()({
   ...asStep, name: 'setFinanceParts', refuses: chartReasons, says: 'Says which bars of a bridge are totals, where the markers of a football field are, and where a growth arrow starts and ends',
   input: z.strictObject({
-    chart: ChartAt, totals: z.array(PointRef).max(1_000).optional(), low: Values.optional(), high: Values.optional(), middle: Values.nullable().optional().describe('null removes the middle marker'), file: z.string().max(200).optional(), oldIsFine: z.boolean().optional(),
+    chart: ChartAt, totals: z.array(PointRef).max(1_000).optional(), low: Values.optional(), high: Values.optional(), middle: Values.nullable().optional().describe('null removes the middle marker'), artifact: z.string().max(200).optional(), oldIsFine: z.boolean().optional(),
     growth: z.strictObject({ series: SeriesRef.optional(), from: PointRef.optional(), to: PointRef.optional(), periods: z.number().positive().max(1_000).nullable().optional().describe('How many years lie between them, if not one for each point') }).optional(),
   }),
   resolve: (file, input, context) => {
     const found = chartAt(file, input.chart)
     if (isRefusal(found)) return found
     const chart = dataOf(found), to = new Gathering(file.charts, context, input, found.at), totals: number[] = [], [first] = shownSeries(chart.spec)
-    const read = (given: typeof input.low | null): Data | undefined | Refusal<ChartReason> => (given === undefined || given === null ? undefined : to.values(given)), low = read(input.low), high = read(input.high), middle = read(input.middle)
+    const { finance } = chart.spec, three = input.middle === undefined ? finance?.kind === 'football_field' && finance.middle !== undefined : input.middle !== null
+    const read = (given: typeof input.low | null, series: number): Data | undefined | Refusal<ChartReason> => (given === undefined || given === null ? undefined : to.values(given, undefined, { part: 'values', series })), low = read(input.low, 0), high = read(input.high, three ? 2 : 1), middle = read(input.middle, 1)
     if (isRefusal(low)) return low
     if (isRefusal(high)) return high
     if (isRefusal(middle)) return middle

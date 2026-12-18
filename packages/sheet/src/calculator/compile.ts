@@ -1,6 +1,6 @@
 import type { Desk } from '../values/desk.ts'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, type Value } from '../values/value.ts'
-import { callOf, takesOne, fitsCount, type Frame, type Run, type Words } from './call.ts'
+import { callOf, fitsCount, takeAt, takesOne, type Frame, type Run, type Words } from './call.ts'
 import type { SheetWords } from './formula-tokens.ts'
 import type { Operator, Tree } from './formula-tree.ts'
 import { functionNamed } from './function-list.ts'
@@ -87,8 +87,7 @@ class Compiler {
     const f = functionNamed(name)
     if (f !== undefined) {
       if (!fitsCount(f, trees.length)) return () => failures.value
-      const fixed = f.takes.length
-      return callOf(f, trees.map((t, i) => this.run(t, (f.takes[Math.min(i, fixed - 1)] ?? '').startsWith('array') ? { ...scope, arrays: true } : scope)), scope.arrays ? 'every' : trees.some(holdsList) ? 'lists' : 'none', place)
+      return callOf(f, trees.map((t, i) => this.run(t, takeAt(f, i).startsWith('array') ? { ...scope, arrays: true } : scope)), scope.arrays ? 'every' : trees.some(holdsList) ? 'lists' : 'none', place)
     }
     const inputs = trees.map((t) => this.run(t, scope)), word = scope.words.includes(lower)
     return (frame) => {
@@ -121,7 +120,7 @@ class Compiler {
     const last = trees.at(-1), names = trees.slice(0, -1).map((t) => t.kind === 'name' ? t.name.toLowerCase() : undefined)
     if (last === undefined || names.includes(undefined)) return () => failures.value
     const bound = names.filter((n) => n !== undefined), body = this.run(last, { ...scope, arrays: true, words: [...scope.words, ...bound] })
-    return (frame) => new Lambda(bound.length, bound.length, (inputs) => body({ references: frame.references, words: bound.reduce((rest: Words | undefined, name, i) => ({ name, value: inputs[i] ?? null, rest }), frame.words) }))
+    return (frame) => new Lambda(bound.length, bound.length, (inputs) => { this.#place.spend(4); return body({ references: frame.references, words: bound.reduce((rest: Words | undefined, name, i) => ({ name, value: inputs[i] ?? null, rest }), frame.words) }) })
   }
 }
 const blockOf = (place: Workplace, value: Value): Block => isMany(value) ? place.block(value) : new Block(1, 1, [place.one(value)])
@@ -138,16 +137,4 @@ function united(a: Value, b: Value): Value {
   if (failed(b)) return b
   const parts = [a, b].flatMap((v) => v instanceof Range ? [v] : v instanceof Several ? v.ranges : [])
   return parts.length < 2 ? failures.value : new Several(parts)
-}
-export const looksUp = (tree: Tree): readonly Tree[] => {
-  switch (tree.kind) {
-    case 'value': case 'omitted': case 'array': case 'reference': return []
-    case 'spot': case 'table': case 'name': return [tree]
-    case 'spilled': return [tree]
-    case 'group': case 'single': case 'plus': case 'minus': case 'percent': return looksUp(tree.of)
-    case 'range': return [tree]
-    case 'intersection': case 'union': case 'operation': return [...looksUp(tree.left), ...looksUp(tree.right)]
-    case 'apply': return tree.inputs.flatMap(looksUp)
-    case 'call': return functionNamed(tree.name)?.looks === 'elsewhere' ? [tree, ...tree.inputs.flatMap(looksUp)] : tree.inputs.flatMap(looksUp)
-  }
 }

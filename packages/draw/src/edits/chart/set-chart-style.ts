@@ -6,7 +6,7 @@ import { shownSeries } from '../../charts/find-in-chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
 import { ChartColour } from '../../charts/looks.ts'
 import { chartAt, chartStep } from '../../changing/chart-step.ts'
-import { ChartAt, GridLook, wrongColour } from '../../changing/chart-words.ts'
+import { ChartAt, GridLook } from '../../changing/chart-words.ts'
 import { asStep } from './put-chart-back.ts'
 
 export const setChartStyle = defineEdit<HasCharts, WritesCharts>()({
@@ -17,9 +17,8 @@ export const setChartStyle = defineEdit<HasCharts, WritesCharts>()({
     hole: z.number().min(1).max(90).optional(), turned: z.number().min(0).max(360).optional().describe('Where the first slice of a pie begins, in degrees'), blanks: z.enum(['gap', 'zero', 'joined']).optional().describe('What an empty cell becomes'),
   }),
   resolve: (file, { chart: address, ...change }) => {
-    const found = chartAt(file, address), wrong = wrongColour(change)
+    const found = chartAt(file, address)
     if (isRefusal(found)) return found
-    if (wrong !== undefined) return wrong
     const next = withStyle(found.chart, change, found.house, shownSeries(found.chart.spec).map((s) => s.number))
     return isRefusal(next) ? next : chartStep(found, next)
   },

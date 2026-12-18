@@ -30,7 +30,7 @@ export async function crowd(its: RealOffice): Promise<Crowd> {
     good(await acme.boss.approve(await acme.boss.send('share', { id, change: { kind: 'restrict', on: true }, changeId: acme.boss.changeId() })))
   }
   for (const who of [gone, left]) for (const id of files.all) good(await who.send('fetch', { id, what: 'content' }))
-  const agents = { left: await agentOf(left) }, mcp = Object.fromEntries(await Promise.all(Object.entries({ vic, edi, otto, rival: rival.boss, gone }).map(async ([name, who]) => [name, await mcpKey(its, who)])))
+  const agents = { left: await agentOf(left) }, mcp: Readonly<Record<string, string>> = Object.fromEntries<string>(await Promise.all(Object.entries({ vic, edi, otto, rival: rival.boss, gone }).map(async ([name, who]) => [name, await mcpKey(its, who)] as const)))
   for (const id of files.all) await takesFrom(acme.boss, id, emailOf(acme, 'gone'))
   good(await office.settings.removePerson(acme.boss.key, await idOf(left)))
   const person = (name: string, who: Caller | undefined, may?: Role): AtTheDoor => ({ name, who, may })

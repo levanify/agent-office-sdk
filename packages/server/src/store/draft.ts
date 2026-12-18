@@ -8,6 +8,5 @@ export const draft = defineTable('draft', {
   one: { gives: DraftRow, run: sql`select id, made_by, made_by = me() as mine, state, why, request_id, allowed from draft where id = ${given('id')} for update` },
   put: { run: sql`update draft set state = ${given('state')}, touched_at = now() where id = ${given('id')}` },
   allow: { run: sql`update draft set allowed = ${given('allowed')}::jsonb where id = ${given('id')}` },
-  stillOpen: { gives: z.object({ id: z.string() }), run: sql`select id from draft where state in ('private', 'review') limit 1` },
   closeOld: { run: sql`update draft set state = 'closed' where state in ('private', 'review') and touched_at < now() - interval '30 days'` },
 })

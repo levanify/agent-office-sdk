@@ -1,8 +1,10 @@
 import { defineEdit, placeFrom, record, refuse } from '@office/core'
 import { z } from 'zod'
 import { missing } from '../../changing/refusing.ts'
+import { releaseRows } from '../../changing/released-rows.ts'
 import { tableById, tableNamed } from '../../changing/table-shape.ts'
 import { tableGone } from '../../changing/table-words.ts'
+import { boxIn } from '../../model/boxes.ts'
 import { SheetId, TableId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { placeOfArea } from '../../model/place.ts'
@@ -20,8 +22,10 @@ export const removeTable = defineEdit<WorkbookReader, Workbook>()({
   apply: (book, { sheet, table }) => undoable(book, (to) => {
     const found = tableById(book, sheet, table)
     if (found === undefined) return
+    const box = boxIn(found.sheet, found.table.area)
     tableGone(to, sheet, found.table)
     to.part(sheet, 'tables', to.sheet(sheet).parts.tables.filter((t) => t.id !== table))
+    if (box !== undefined) releaseRows(to, sheet, box)
   }),
   example: { table: 'Deals' },
 })

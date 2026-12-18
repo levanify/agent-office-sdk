@@ -39,5 +39,5 @@ export const setSheetView = defineEdit<WorkbookReader, Workbook>()({
     to.part(id, 'view', View.parse({ ...now, ...without(view), ...(colour === undefined ? {} : { tabColour: colour }) }))
     if (hidden !== undefined && hidden !== (sheet.visibility !== 'visible')) to.rename(id, { name: words(sheet.name), visibility: hidden ? 'hidden' : 'visible' })
   }),
-  example: { sheet: 'Revenue', frozenRows: 2, zoom: 90, tabColour: 'accent2' },
+  example: { sheet: 'Revenue', frozenRows: 2, zoom: 90, tabColour: { theme: 'accent2' } },
 })

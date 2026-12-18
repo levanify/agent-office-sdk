@@ -8,7 +8,7 @@ import type { LineSize } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { formatNumber } from '@office/draw'
 import { keepDrawings } from './geometry.ts'
-import { amount } from './lasting.ts'
+import { keptSize, plainSize } from './kept-size.ts'
 import { columnsIn, rowsIn } from './new-keys.ts'
 import type { Recording } from './recording.ts'
 import { missing, saysNo } from './refusing.ts'
@@ -24,13 +24,11 @@ export function linesTouches({ sheet, rows = [], columns = [] }: Lines): NonEmpt
   const all = [...rows.map((r) => placeOfRows(sheet, r.first, rowKey(r.first + r.count - 1))), ...columns.map((c) => placeOfColumns(sheet, c.first, columnKey(c.first + c.count - 1)))], [first = placeFrom(sheet), ...rest] = all
   return [{ writes: first, what: 'format' }, ...rest.map((writes) => ({ writes, what: 'format' as const }))]
 }
-export const plainSize = (): LineSize => ({ hidden: false, level: amount(0), folded: false })
-const kept = (size: LineSize): LineSize | undefined => (size.size === undefined && !size.hidden && size.level === 0 && !size.folded && size.style === undefined ? undefined : size)
 export function changeLines(to: Recording, { sheet: id, rows = [], columns = [] }: Lines, change: (size: LineSize, key: number, way: 'row' | 'column') => LineSize): void {
   const sheet = to.sheet(id)
   keepDrawings(to, id, () => {
-    if (rows.length > 0) to.rowSizes(id, new Map(rowsIn(rows).map((key) => [key, kept(change(sheet.rowSizes.get(key) ?? plainSize(), key, 'row'))])))
-    if (columns.length > 0) to.columnSizes(id, new Map(columnsIn(columns).map((key) => [key, kept(change(sheet.columnSizes.get(key) ?? plainSize(), key, 'column'))])))
+    if (rows.length > 0) to.rowSizes(id, new Map(rowsIn(rows).map((key) => [key, keptSize(change(sheet.rowSizes.get(key) ?? plainSize(), key, 'row'))])))
+    if (columns.length > 0) to.columnSizes(id, new Map(columnsIn(columns).map((key) => [key, keptSize(change(sheet.columnSizes.get(key) ?? plainSize(), key, 'column'))])))
   })
 }
 export const widthOfPoints = (book: WorkbookReader, points: number): number => Math.round(Math.max(0, shownOfPixels(points / 0.75, digitOf(book.style(0).font))) * 100) / 100

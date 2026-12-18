@@ -34,6 +34,13 @@ export const contentTypes = {
   vmlDrawing: 'application/vnd.openxmlformats-officedocument.vmlDrawing',
   relations: 'application/vnd.openxmlformats-package.relationships+xml',
 } as const
+export const ordinaryFile = { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ending: 'xlsx' } as const
+export const fileKinds: ReadonlyMap<string, { readonly type: string; readonly ending: string }> = new Map([
+  ['application/vnd.ms-excel.sheet.macroEnabled.main+xml', { type: 'application/vnd.ms-excel.sheet.macroEnabled.12', ending: 'xlsm' }],
+  ['application/vnd.openxmlformats-officedocument.spreadsheetml.template.main+xml', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.template', ending: 'xltx' }],
+  ['application/vnd.ms-excel.template.macroEnabled.main+xml', { type: 'application/vnd.ms-excel.template.macroEnabled.12', ending: 'xltm' }],
+  ['application/vnd.ms-excel.addin.macroEnabled.main+xml', { type: 'application/vnd.ms-excel.addin.macroEnabled.12', ending: 'xlam' }],
+])
 export const typesByPath: readonly (readonly [RegExp, string])[] = [
   [/\/charts\/chart[^/]*\.xml$/, 'application/vnd.openxmlformats-officedocument.drawingml.chart+xml'],
   [/\/charts\/style[^/]*\.xml$/, 'application/vnd.ms-office.chartstyle+xml'],

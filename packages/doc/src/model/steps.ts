@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Amount, KeptXml, UserText, lastingText, listOf, record, type LastingTextSchema } from '@office/core'
-import { Link, LinkId, Source, SourceId } from '@office/draw'
+import { ChartStep, Link, LinkId, Source, SourceId } from '@office/draw'
 import { elementsOf, mapElements, readXml, writeXml, type Element } from '@office/ooxml'
 import { fieldSeats, withResults } from './field-results.ts'
 import { BlockId, markOf, PartPath, SlotKey, TextMark } from './ids.ts'
@@ -18,6 +18,7 @@ export const Step = z.discriminatedUnion('kind', [
   record({ kind: z.literal('link'), id: LinkId, link: Link.nullable() }),
   record({ kind: z.literal('source'), id: SourceId, source: Source.nullable() }),
   record({ kind: z.literal('title'), title: UserText }),
+  record({ kind: z.literal('chart'), step: ChartStep }),
 ])
 export type Step = z.infer<typeof Step>
 export const Steps = record({ steps: listOf(Step), count: Amount.optional(), shown: z.literal('to all').optional() })

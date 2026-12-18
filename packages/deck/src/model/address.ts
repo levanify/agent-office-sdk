@@ -66,7 +66,8 @@ function inShape(slide: SlideEntry, shape: ShapeView, rest: readonly string[]): 
   const cell = cellNamed(shape, part)
   return cell === undefined ? undefined : { slide, shape, cell, ...markOf(more, cell) }
 }
-export const anchorOf = (found: Found): UserText => UserText.parse([found.slide.id, ...(found.notes === true ? ['notes'] : []), ...(found.shape === undefined ? [] : [found.shape.id]), ...(found.cell === undefined ? [] : [found.cell.row, found.cell.column]), ...(found.mark === undefined ? [] : [found.mark])].join('/'))
+export interface Anchor { readonly slide: Pick<SlideEntry, 'id'>; readonly shape?: Pick<ShapeView, 'id'>; readonly cell?: CellPlace; readonly notes?: true; readonly mark?: string }
+export const anchorOf = (found: Anchor): UserText => UserText.parse([found.slide.id, ...(found.notes === true ? ['notes'] : []), ...(found.shape === undefined ? [] : [found.shape.id]), ...(found.cell === undefined ? [] : [found.cell.row, found.cell.column]), ...(found.mark === undefined ? [] : [found.mark])].join('/'))
 export function anchorFor(deck: Within, address: string): UserText | undefined {
   const found = findPlace(deck, address)
   return found === undefined ? undefined : anchorOf(found)

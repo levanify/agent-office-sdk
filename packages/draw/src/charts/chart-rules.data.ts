@@ -23,7 +23,7 @@ export const kindRules: Readonly<Record<Drawn, KindRule>> = {
   line: { element: 'c:lineChart', series: 'line series', places: around, usual: 'above', shows: plain, marker: true, smooth: true },
   dots: { element: 'c:scatterChart', series: 'dots series', places: around, usual: 'right', shows: plain, marker: true, smooth: true },
   bubble: { element: 'c:bubbleChart', series: 'bubble series', places: around, usual: 'right', shows: sized, marker: false, smooth: false },
-  pie: { element: 'c:pieChart', series: 'pie series', places: aroundPie, usual: 'best', shows: round, marker: false, smooth: false },
+  pie: { element: 'c:pieChart', series: 'pie series', places: aroundPie, usual: 'outside_end', shows: round, marker: false, smooth: false },
   rings: { element: 'c:doughnutChart', series: 'pie series', places: nowhere, usual: undefined, shows: round, marker: false, smooth: false },
 }
 export const placeWords: ReadonlyMap<LabelPlace, string> = new Map([

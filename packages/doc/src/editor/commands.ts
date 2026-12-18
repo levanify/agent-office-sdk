@@ -2,9 +2,10 @@ import type { IconName } from '@office/draw/editor'
 import { breakHere, capitals, copyByMenu, deleteChosen, lines, makeList, merge, moveParagraphs, numberFrom, pasteByMenu, plain, raise, size, turn } from './command-edits.ts'
 import type { DocView, PanelName } from './doc-view.ts'
 import type { Look } from './look.ts'
-import { deleteBlocks, setParagraphStyle, updateContents } from './raw-edits.ts'
+import { editAndChooseChart } from './new-drawing.ts'
+import { copyChart, deleteBlocks, setParagraphStyle, updateContents } from './raw-edits.ts'
 
-export type Needs = 'nothing' | 'edit' | 'say' | 'chosen' | 'table' | 'cells' | 'picture' | 'body' | 'text' | 'list'
+export type Needs = 'nothing' | 'edit' | 'say' | 'chosen' | 'table' | 'cells' | 'picture' | 'chart' | 'body' | 'text' | 'list'
 export interface Command { readonly says: string; readonly icon?: IconName; readonly keys?: readonly string[]; readonly on?: (look: Look) => boolean; readonly needs: Needs; readonly uses?: string; readonly run: (view: DocView) => void }
 
 const align = (view: DocView, to: 'left' | 'centre' | 'right' | 'justified'): void => { view.restyleParagraphs({ align: to }, 'Align text') }
@@ -51,6 +52,8 @@ export const commands = {
   sectionBreak: { says: 'Section break', needs: 'body', run: (view: DocView) => { view.openDialog('section') } },
   table: { says: 'Table', icon: 'table', needs: 'edit', run: (view: DocView) => { view.openDialog('table') } },
   picture: { says: 'Picture', icon: 'picture', needs: 'edit', run: (view: DocView) => { view.openDialog('picture') } },
+  chart: { says: 'Chart', icon: 'chart', needs: 'edit', uses: 'addChart', run: (view: DocView) => { view.openDialog('chart') } },
+  copyChart: { says: 'Duplicate the chart', icon: 'duplicate', needs: 'chart', uses: 'copyChart', run: (view: DocView) => { const { picture } = view.state; if (picture !== undefined) editAndChooseChart(view, copyChart(picture, { after: picture.split('/')[0] ?? picture }), 'Copy a chart') } },
   footnote: { says: 'Footnote', keys: ['Mod+Alt+F'], needs: 'body', run: (view: DocView) => { view.openDialog('footnote') } },
   reference: { says: 'Reference', needs: 'edit', run: (view: DocView) => { view.openDialog('reference') } },
   caption: { says: 'Caption', needs: 'edit', run: (view: DocView) => { view.openDialog('caption') } },
@@ -89,7 +92,7 @@ export const commands = {
 export type CommandName = keyof typeof commands
 export const command = (name: CommandName): Command => commands[name]
 
-export function mayRun({ canEdit, canSay, chosen, table, picture, where, paragraph }: Look, { needs }: Command): boolean {
+export function mayRun({ canEdit, canSay, chosen, table, picture, chart, where, paragraph }: Look, { needs }: Command): boolean {
   switch (needs) {
     case 'nothing': return true
     case 'say': return canSay
@@ -98,6 +101,7 @@ export function mayRun({ canEdit, canSay, chosen, table, picture, where, paragra
     case 'table': return table !== undefined
     case 'cells': return canEdit && table !== undefined
     case 'picture': return picture !== undefined
+    case 'chart': return canEdit && chart
     case 'body': return canEdit && where === 'body' && table === undefined
     case 'list': return canEdit && paragraph.list !== undefined
   }

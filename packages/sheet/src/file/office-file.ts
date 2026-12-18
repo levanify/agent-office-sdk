@@ -1,9 +1,11 @@
+import type { PictureCutter } from '@office/draw'
 import { refuse, type Refusal } from '@office/core'
 import { BrokenXml, bytesOfText, NotAnOfficeFile } from '@office/ooxml'
 import type { Scalar } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { readCsv, writeCsv } from './csv.ts'
+import { fileKinds, ordinaryFile } from './part-kinds.data.ts'
 import { readWorkbook } from './read-workbook.ts'
 import { saveSnapshot } from './snapshot.ts'
 import { whatLeaves, type Copy, type NotCurrent } from './what-leaves.ts'
@@ -28,11 +30,10 @@ export function arrive(bytes: Uint8Array, name: string): Arrived | Refusal {
 }
 const plain = (value: Scalar): string | number | boolean | null => (value !== null && typeof value === 'object' ? value.error : value)
 const listed = (all: readonly NotCurrent[], only?: SheetId): Left['notCurrent'] => all.filter((n) => only === undefined || n.sheet === only).map(({ place, state, lastKnown }) => ({ place, state, ...(lastKnown === undefined ? {} : { lastKnown: plain(lastKnown) }) }))
-const hasMacros = (book: WorkbookReader): boolean => book.keptPaths.some((path) => path.endsWith('vbaProject.bin'))
 
-export function leaveAsOffice(book: WorkbookReader, copy: Copy, now: string): Left {
-  const { bytes, notCurrent } = writeWorkbook(book, { copy, now }), macros = (copy === 'full' || copy === 'refresh') && hasMacros(book)
-  return { bytes, notCurrent: listed(notCurrent), ...(macros ? { type: 'application/vnd.ms-excel.sheet.macroEnabled.12', ending: 'xlsm' } : { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ending: 'xlsx' }) }
+export function leaveAsOffice(book: WorkbookReader, copy: Copy, now: string, cut?: PictureCutter): Left {
+  const { bytes, kind, notCurrent } = writeWorkbook(book, { copy, now, cut })
+  return { bytes, ...fileKinds.get(kind ?? '') ?? ordinaryFile, notCurrent: listed(notCurrent) }
 }
 export function leaveAsCsv(book: WorkbookReader, sheet: SheetId): Left {
   return { bytes: bytesOfText(`\uFEFF${writeCsv(book, sheet)}`), type: 'text/csv; charset=utf-8', ending: 'csv', notCurrent: listed(whatLeaves(book, 'numbers').notCurrent, sheet) }

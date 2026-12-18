@@ -10,7 +10,6 @@ try {
   const done = await restoreBackup({ owner, password, files: `${localFolder()}files`, generationFile: `${localFolder()}generation`, from: resolve(folder), keepAccessOfBackup: asked.includes('--keep-access-of-backup') })
   say(`We went back to ${done.backupOf}, with ${done.files} files. This is generation ${done.generation}. Everybody has to sign in again, and agents have to be connected again (${done.sessionsEnded} sessions ended).`)
   say(done.accessSince === 'taken away again' ? `Access that was taken away since the backup was taken away again (${done.takenAgain} changes).` : 'Nobody checked who has left or lost access since the backup. Look through the people and what is shared before you let others in.')
-  if (done.missing.length > 0) say(`${done.missing.length} files were missing already when the backup was made. They cannot be opened.`)
   if (done.withoutAdministrator.length > 0) say(`These organisations have no administrator now: ${done.withoutAdministrator.join(', ')}. Restore again with --keep-access-of-backup to get the administrators of that time.`)
   if (done.before !== undefined) say(`What was there before is kept as the database ${done.before.database} and the folder ${done.before.files}. Delete both when you are sure.`)
 } catch (error) {

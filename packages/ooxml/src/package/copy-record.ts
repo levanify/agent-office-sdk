@@ -10,16 +10,16 @@ const namespaces: Readonly<Record<'xmlns' | 'xmlns:vt', string>> = { 'xmlns': 'h
 const allowed = /^g_[0-9A-Za-z]{8,64}$/, mostRead = 1_000_000
 
 const isOurs = (property: Element): boolean => attribute(property, 'name') === name
-function partsIn(bytes: Uint8Array, wanted: ReadonlySet<string>): ReadonlyMap<string, Uint8Array> {
+function partsIn(bytes: Uint8Array, wanted: ReadonlySet<string>, largest: number): ReadonlyMap<string, Uint8Array> {
   const plain = (path: string): string => path.replace(/^\//, '')
-  return new Map(Object.entries(unzipSync(bytes, { filter: (f) => wanted.has(plain(f.name)) && f.originalSize <= mostRead })).map(([path, data]) => [plain(path), data]))
+  return new Map(Object.entries(unzipSync(bytes, { filter: (f) => wanted.has(plain(f.name)) && f.originalSize <= largest })).map(([path, data]) => [plain(path), data]))
 }
-function placeIn(bytes: Uint8Array): string | undefined {
-  const top = relationsPath(''), data = partsIn(bytes, new Set([top])).get(top), relation = data === undefined ? undefined : elementsOf(readXml(textOfBytes(data))).find((r) => (attribute(r, 'Type') ?? '').endsWith('/custom-properties'))
+function placeIn(bytes: Uint8Array, largest: number): string | undefined {
+  const top = relationsPath(''), data = partsIn(bytes, new Set([top]), largest).get(top), relation = data === undefined ? undefined : elementsOf(readXml(textOfBytes(data))).find((r) => (attribute(r, 'Type') ?? '').endsWith('/custom-properties'))
   return relation === undefined ? undefined : resolvePath('', attribute(relation, 'Target') ?? '')
 }
 export function withCopyRecord(bytes: Uint8Array, id: string): Uint8Array {
-  const there = placeIn(bytes), path = there ?? usual, small = new OfficePackage(partsIn(bytes, new Set([types, relationsPath(''), path]))), now = small.xml(path) ?? element('Properties', namespaces), others = elementsOf(now).filter((p) => !isOurs(p))
+  const there = placeIn(bytes, Infinity), path = there ?? usual, small = new OfficePackage(partsIn(bytes, new Set([types, relationsPath(''), path]), Infinity)), now = small.xml(path) ?? element('Properties', namespaces), others = elementsOf(now).filter((p) => !isOurs(p))
   const pid = others.reduce((most, p) => Math.max(most, Number(attribute(p, 'pid') ?? 1)), 1) + 1, property = element('property', { fmtid: '{D5CDD505-2E9C-101B-9397-08002B2CF9AE}', pid, name }, [element('vt:lpwstr', {}, [id])])
   small.setXml(path, withChildren({ ...now, attributes: { ...now.attributes, 'xmlns:vt': namespaces['xmlns:vt'] } }, [...others, property]), 'application/vnd.openxmlformats-officedocument.custom-properties+xml')
   if (there === undefined) small.relate('', kind, path)
@@ -31,7 +31,7 @@ export function withCopyRecord(bytes: Uint8Array, id: string): Uint8Array {
 }
 export function copyRecordIn(bytes: Uint8Array): string | undefined {
   try {
-    const path = placeIn(bytes), data = path === undefined ? undefined : partsIn(bytes, new Set([path])).get(path), ours = data === undefined ? undefined : elementsOf(readXml(textOfBytes(data))).find(isOurs), id = ours === undefined ? '' : textOf(ours).trim()
+    const path = placeIn(bytes, mostRead), data = path === undefined ? undefined : partsIn(bytes, new Set([path]), mostRead).get(path), ours = data === undefined ? undefined : elementsOf(readXml(textOfBytes(data))).find(isOurs), id = ours === undefined ? '' : textOf(ours).trim()
     return allowed.test(id) ? id : undefined
   } catch (problem) {
     if (problem instanceof BrokenXml || problem instanceof Error && 'code' in problem) return undefined

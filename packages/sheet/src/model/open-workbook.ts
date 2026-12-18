@@ -5,6 +5,7 @@ import { Axis, type Run } from './axis.ts'
 import type { Area, Cell, Result } from './cell.ts'
 import { whyNoComment } from './comment-place.ts'
 import { addressOfDrawing } from './drawing-place.ts'
+import { FreshCharts } from './fresh-charts.ts'
 import { inheritedStyle } from './inherited-style.ts'
 import { KeptLayout, type SheetLayout } from './meaning.ts'
 import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from './ids.ts'
@@ -34,9 +35,11 @@ export class Workbook implements WorkbookReader, WritesMargin {
   #everything = true
   #naming = false
   #hiding = false
+  #merging = false
   #changedHere: boolean
   #calculator: object | undefined
   readonly #layouts = new Map<SheetId, KeptLayout>()
+  readonly freshCharts = new FreshCharts()
   #asked: 'day' | 'random' | undefined
   constructor(start: WorkbookStart) {
     this.#title = start.title
@@ -63,7 +66,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   get keptPaths(): readonly string[] { return [...this.#kept.keys()] }
   get changedHere(): boolean { return this.#changedHere }
   get calculator(): object | undefined { return this.#calculator }
-  get settled(): boolean { return this.#cells.length === 0 && !this.#everything && !this.#naming && !this.#hiding }
+  get settled(): boolean { return this.#cells.length === 0 && !this.#everything && !this.#naming && !this.#hiding && !this.#merging }
   readonly askFresh = (what: 'day' | 'random'): void => { this.#asked = what }
   readonly takeAsked = (): 'day' | 'random' | undefined => { const asked = this.#asked; this.#asked = undefined; return asked }
   readonly calculateWith = (calculator: object): void => { this.#calculator = calculator }
@@ -135,6 +138,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   }
   readonly putPart = <Name extends SheetPartName>(sheet: SheetId, name: Name, next: SheetParts[Name]): SheetParts[Name] => {
     if (name === 'tables') this.#everything = true
+    if (name === 'merges') this.#merging = true
     this.#changedHere = true
     if (name === 'filter' || name === 'tables') this.#hiding = true
     return this.#must(sheet).putPart(name, next)
@@ -161,14 +165,15 @@ export class Workbook implements WorkbookReader, WritesMargin {
     if (next === undefined) this.#kept.delete(path); else this.#kept.set(path, next)
     return before
   }
-  readonly renamed = (): void => { this.#layouts.clear(); this.#naming = true; this.#changedHere = true; this.#places.clear() }
+  readonly renamed = (): void => { this.#layouts.clear(); this.freshCharts.forget(); this.#naming = true; this.#changedHere = true; this.#places.clear() }
   readonly moved = (): void => { this.renamed(); this.#everything = true }
   readonly takeTouched = (): Touched => {
-    const touched = { cells: this.#cells, everything: this.#everything, naming: this.#naming, hiding: this.#hiding }
+    const touched = { cells: this.#cells, everything: this.#everything, naming: this.#naming, hiding: this.#hiding, merging: this.#merging }
     this.#cells = []
     this.#everything = false
     this.#naming = false
     this.#hiding = false
+    this.#merging = false
     return touched
   }
   #lines(id: SheetId): Sheet {
@@ -179,10 +184,12 @@ export class Workbook implements WorkbookReader, WritesMargin {
   }
   #must(id: SheetId): Sheet {
     this.#layouts.delete(id)
+    this.freshCharts.forget()
     return this.#there(id)
   }
   #writesIn(id: SheetId, row: RowKey): Sheet {
     this.#layouts.get(id)?.changed(row)
+    this.freshCharts.forget()
     return this.#there(id)
   }
   #there(id: SheetId): Sheet {

@@ -3,10 +3,12 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { CallToolRequestSchema, ErrorCode, ListResourcesRequestSchema, ListToolsRequestSchema, McpError, ReadResourceRequestSchema, type CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import type { Hono } from 'hono'
+import { jsonFrom } from '../access/json-from.ts'
+import { limits } from '../access/limits.data.ts'
 import type { Entered } from '../access/sign-in.ts'
 import { actionCalled } from '../actions/handlers.ts'
 import { perform, whoCalls, type Reply } from '../actions/perform.ts'
-import { bytesOf, mostJson, refused } from '../http/answers.ts'
+import { bytesOf, refused } from '../http/answers.ts'
 import { bearerKey } from '../http/caller.ts'
 import type { Doors } from '../http/doors.ts'
 import { doorOfMcp } from '../http/oauth-routes.ts'
@@ -14,7 +16,6 @@ import { fileView, fileViewAddress, fileViewType } from './file-view.data.ts'
 import { toolList, toolNames } from './tool-list.ts'
 import { instructions } from './tools.data.ts'
 
-const mostCalls = 600
 const failedWith = (no: Refusal): CallToolResult => ({ isError: true, content: [{ type: 'text', text: `${no.refused}: ${no.message}` }], structuredContent: { error: { refused: no.refused, message: no.message } } })
 function shown(reply: Reply): CallToolResult {
   const { picture, ...rest } = reply
@@ -49,9 +50,11 @@ export const mcpRoutes = (doors: Doors) => (app: Hono): void => {
       return refused(c, isRefusal(who) ? who : refuse('no_session', 'Connect this app first'))
     }
     if (c.req.method !== 'POST') { c.header('allow', 'POST'); return c.body(null, 405) }
-    if (!doors.pace.isWithin(`key ${key}`, mostCalls)) return refused(c, refuse('too_many', 'This is too much at once. Wait a minute'))
-    const bytes = await bytesOf(c.req.raw, mostJson)
+    const bytes = await bytesOf(c.req.raw, limits.bytes.request)
     if (isRefusal(bytes)) return refused(c, bytes)
+    const asked = jsonFrom(bytes), calls = Array.isArray(asked) ? asked.length : 1
+    if (isRefusal(asked)) return refused(c, asked)
+    if (calls > limits.callsInOneMessage || !doors.pace.isWithin('key', key, calls - 1) || !doors.pace.isWithin('person', `${who.organisation_id} ${who.person_id}`, calls - 1)) return refused(c, refuse('too_many', 'This is too much at once. Send fewer calls'))
     const server = serverFor(doors, who, key), transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
     await server.connect(transport)
     const answer = await transport.handleRequest(new Request(c.req.url, { method: 'POST', headers: c.req.raw.headers, body: Buffer.from(bytes) }))

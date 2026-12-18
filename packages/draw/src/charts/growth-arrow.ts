@@ -29,7 +29,7 @@ export function arrowValues(ends: GrowthEnds | undefined, given: readonly Data[]
   }
 }
 export const newArrow = (number: number, size: number): Line => ({
-  number, name: { text: arrowName }, values: { values: [] }, look: drawnLine(quiet, 1), marker: noMarker(), smooth: false, points: [], kept: [], labels: plainLabels('above', { shows: [], cells: { texts: [] }, words: words({ size, bold: true, colour: { theme: 'tx1' } }) }),
+  number, name: { text: arrowName }, values: { values: [] }, look: drawnLine(quiet, 1), marker: noMarker(), smooth: false, points: [], kept: [], labels: plainLabels('above', { shows: [], cells: { texts: [] }, words: words({ size, bold: true, colour: { theme: 'dark1' } }) }),
 })
 const withHead = (look: Element | undefined, end: 'a:headEnd' | 'a:tailEnd'): Element => {
   const line = child(look, 'a:ln') ?? element('a:ln'), pointed = withChildren(line, [...elementsOf(line).filter((e) => e.name !== 'a:headEnd' && e.name !== 'a:tailEnd'), element(end, { type: 'triangle' })])

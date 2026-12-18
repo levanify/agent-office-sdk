@@ -22,7 +22,10 @@ Steps, each one argument. Without any, they are read from the keyboard or a pipe
   wait <ms>            waits                               go <path>           goes to an address, such as go /
   picture <file.png>   takes a picture                     text                prints the words on the page
   agent <action> <json>  does one action as an agent       size <w>x<h>        makes the window another size
-  errors               prints what the page reported`
+  edit <file> <json>   edits a file as an agent: edit model [{"edit":"setCells",...}]
+  errors               prints what the page reported
+
+The invented company has the files $folder, $model, $deck and $report. Use these words in place of their IDs.`
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { files: { type: 'string' }, size: { type: 'string', default: '1440x900' }, show: { type: 'boolean', default: false }, help: { type: 'boolean', default: false } } })
 if (values.help) { process.stdout.write(`${help}\n`); process.exit(0) }
 const say = (text) => process.stdout.write(`${text}\n`), sizeOf = (text) => { const [width, height] = text.split('x').map(Number); return { width, height } }
@@ -48,6 +51,7 @@ async function newPerson(link, { name, email }) {
   await fill('Your name', name)
   await fill('Password', password)
   await page.getByRole('button', { name: 'Make the account' }).click()
+  if (pages.length > 0) return page
   await page.getByLabel('Name of the organisation').fill('Example Company')
   await page.getByRole('button', { name: 'Continue' }).click()
   return page
@@ -63,7 +67,15 @@ async function putIn(page, file) {
   const made = await asPerson(page, 'create', { type, title: basename(file, extname(file)), from: up.uploadId, changeId: changeId() })
   say(`${made.id ?? JSON.stringify(made)}  ${basename(file)}`)
 }
-const page = () => pages[now]
+let made
+const withIds = (text) => text.replace(/\$(folder|model|deck|report)\b/g, (word, name) => made?.[name] ?? word), page = () => pages[now]
+async function second() {
+  const first = pages[0], link = await first.evaluate(async (email) => (await (await fetch('/v1/invites', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, administrator: false }) })).json()).url, people[1].email)
+  const page = await newPerson(link, people[1])
+  await page.waitForTimeout(1_000)
+  if (made !== undefined) say(JSON.stringify(await asPerson(first, 'share', { id: made.folder, change: { kind: 'give', to: people[1].email, role: 'editor' }, changeId: changeId() })))
+  return page
+}
 const steps = {
   open: async (title) => { await page().getByRole('link', { name: title }).or(page().getByRole('button', { name: title })).or(page().getByText(title, { exact: true })).first().click() },
   click: async (what) => { const place = /^(\d+) (\d+)$/.exec(what); if (place !== null) await page().mouse.click(Number(place[1]), Number(place[2])); else await page().getByRole('button', { name: what }).or(page().getByRole('menuitem', { name: what })).or(page().getByRole('tab', { name: what })).or(page().getByText(what, { exact: true })).first().click({ timeout: 5_000 }) },
@@ -75,8 +87,9 @@ const steps = {
   picture: async (file) => { await mkdir(join(resolve(file), '..'), { recursive: true }); await page().screenshot({ path: file }); say(resolve(file)) },
   text: async () => say(await page().locator('body').innerText()),
   errors: () => say(reported.length === 0 ? 'The page reported nothing' : reported.join('\n')),
-  agent: async (words) => { const [, action, input] = /^(\S+)\s*(.*)$/s.exec(words); say(JSON.stringify(await asPerson(page(), action, input === '' ? {} : JSON.parse(input)), null, 1)) },
-  people: (n) => { now = Number(n) - 1 },
+  agent: async (words) => { const [, action, input] = /^(\S+)\s*(.*)$/s.exec(words); say(JSON.stringify(await asPerson(page(), action, input === '' ? {} : JSON.parse(withIds(input))), null, 1)) },
+  edit: async (words) => { const [, name, edits] = /^(\S+)\s*(.*)$/s.exec(words); say(JSON.stringify(await made.edit(made[name] ?? name, JSON.parse(withIds(edits)))).slice(0, 600)) },
+  people: async (n) => { now = Number(n) - 1; pages[now] ??= await second() },
 }
 async function take(line) {
   const [, name, rest] = /^(\S+)\s*(.*)$/s.exec(line.trim()) ?? [], step = steps[name]
@@ -89,7 +102,7 @@ try {
   pages.push(first)
   say(`The product runs at ${address}`)
   await first.waitForTimeout(1_500)
-  if (values.files === undefined) await makeExampleFiles((name, input) => asPerson(first, name, input))
+  if (values.files === undefined) made = await makeExampleFiles((name, input) => asPerson(first, name, input))
   else for (const file of (await readdir(values.files)).filter((name) => kinds.has(extname(name).toLowerCase()) && !name.startsWith('~')).sort()) await putIn(first, join(values.files, file))
   if (positionals.length > 0) for (const line of positionals) await take(line)
   else for await (const line of createInterface({ input: process.stdin })) await take(line).catch((error) => { say(error.message) })

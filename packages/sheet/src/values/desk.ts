@@ -18,6 +18,7 @@ export interface Desk {
   readonly one: (value: Value) => Scalar
   readonly block: (value: Value) => Block
   readonly onlyExcelKnows: () => never
+  readonly spend: (work: number) => void
   readonly rangeNamed: (address: string, style: 'A1' | 'R1C1') => Value
   readonly about: (range: Range, down: number, right: number) => CellFacts
   readonly sheetName: (sheet: number) => string

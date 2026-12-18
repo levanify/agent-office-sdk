@@ -20,6 +20,7 @@ import type { Workbook } from '../../model/open-workbook.ts'
 import { FormatRule } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
+import { smallest } from '../../values/extremes.ts'
 
 const inOrder = (rules: readonly FormatRule[]): readonly FormatRule[] => rules.toSorted((a, b) => a.priority - b.priority)
 const formulasIn = (rules: readonly FormatRule[]): readonly (StoredFormula | undefined)[] => rules.flatMap((r) => [...r.formulas, ...r.stops.map((s) => s.value)])
@@ -43,7 +44,7 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
     if (isRefusal(at)) return at
     if (at === undefined) return refuse('invalid', 'The cells of that rule are gone')
     if (on !== undefined && on.id !== at.sheet.id) return refuse('invalid', 'A rule stays on its sheet. Make a new one on the other sheet')
-    const first = Math.min(1, ...at.sheet.parts.formatRules.map((r) => r.priority)) - (rules?.length ?? 0), made: FormatRule[] = []
+    const first = smallest(at.sheet.parts.formatRules.map((r) => r.priority), 1) - (rules?.length ?? 0), made: FormatRule[] = []
     for (const [i, rule] of (rules ?? []).entries()) {
       const next = ruleFrom({ book, at, id: one?.id ?? RuleId.parse(`e_${seed}f${i}`), priority: one?.priority ?? first + i }, rule)
       if (isRefusal(next)) return next

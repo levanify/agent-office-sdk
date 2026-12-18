@@ -3,7 +3,7 @@ import { value } from './assembled.ts'
 import type { Data, RowLabels, Value } from './chart-spec.ts'
 
 const textElement = (name: string, text: string): Element => element(name, {}, [text])
-const point = (index: number, v: string): Element => element('c:pt', { idx: index }, [textElement('c:v', v)])
+const point = (index: number, v: string): Element => ({ name: 'c:pt', attributes: { idx: String(index) }, children: [{ name: 'c:v', attributes: {}, children: [v] }] })
 function numbers({ values, format, formats }: Data): readonly Element[] {
   const own = new Map(formats ?? [])
   return [textElement('c:formatCode', format ?? 'General'), value('c:ptCount', values.length), ...values.flatMap((v, i) => (v === null ? [] : [own.has(i) ? withAttributes(point(i, String(v)), { formatCode: own.get(i) }) : point(i, String(v))]))]

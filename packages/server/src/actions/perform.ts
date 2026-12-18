@@ -8,7 +8,8 @@ import { request } from '../store/request.ts'
 import { sent } from '../store/sent.ts'
 import { DoorShut, freshId, printOfContent, type Entered } from '../store/together/transaction.ts'
 import type { Answer, Call, Desk, Did, Envelope, Ready } from './handler.ts'
-import { waitingAgain } from './waiting.ts'
+import { Confirmations } from './confirmations.ts'
+import { waitingAgain, waitingFor } from './waiting.ts'
 
 export interface Caller { readonly key: string; readonly connection?: string; readonly door?: string }
 export type Reply = { readonly [field: string]: unknown }
@@ -21,7 +22,8 @@ export async function unlessShut<T>(go: () => Promise<T>): Promise<T | Refusal> 
     throw error
   }
 }
-async function requestFor(work: Work, writes: boolean, envelope: Envelope): Promise<{ readonly id: string; readonly number: number } | Refusal> {
+async function requestFor(work: Work, writes: boolean, envelope: Envelope, before: string | null): Promise<{ readonly id: string; readonly number: number } | Refusal> {
+  if (before !== null) return { id: before, number: (await work.tx.one(request.again, { id: before }))?.looks ?? 0 }
   if (envelope.request === undefined) {
     if (envelope.seen !== undefined) return refuse('invalid', '"seen" belongs to a request. Send its "request" as well')
     const id = freshId('q')
@@ -36,7 +38,6 @@ async function requestFor(work: Work, writes: boolean, envelope: Envelope): Prom
 function mayCall(ready: Ready, kind: string, who: Entered, door: string): Refusal | undefined {
   if (who.resource !== '' && who.resource !== door) return refuse('not_allowed', 'This key was made for another address')
   if (kind !== 'reads' && who.only_reads) return refuse('not_allowed', `${who.app_name} was connected for reading only`)
-  if (kind === 'person_only' && who.kind !== 'web') return refuse('not_allowed', 'Only a person can do this, on our own page')
   const id = ready.envelope.changeId
   if (id === undefined) return undefined
   if (id.startsWith(`${who.generation}-`)) return undefined
@@ -54,16 +55,16 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
     const no = mayCall(ready, kind, who, caller.door ?? '')
     if (no !== undefined) return no
     const changeId = ready.envelope.changeId ?? '', before = kind === 'reads' ? undefined : await work.tx.one(sent.one, { app: who.app, changeId })
-    const its = await requestFor(work, kind !== 'reads' && before === undefined, ready.envelope)
+    const its = await requestFor(work, kind !== 'reads' && before === undefined, ready.envelope, before?.request_id ?? null)
     if (isRefusal(its)) return its
-    const seen = ready.envelope.seen ?? [], numbers = desk.looks.numbers(its.id, seen)
+    const seen = ready.envelope.seen ?? [], numbers = desk.looks.numbers(its.id, its.id === before?.request_id && its.id !== ready.envelope.request ? [] : seen)
     if (isRefusal(numbers)) return numbers
-    const call: Call = { desk, who, request: its.id, number: its.number, seen, changeId, connection: caller.connection ?? who.session_id, via: who.kind === 'web' ? 'web' : 'agent', approved: undefined }
+    const call: Call = { desk, who, request: its.id, number: its.number, seen, changeId, connection: caller.connection ?? who.session_id, via: who.kind === 'web' ? 'web' : 'agent', approved: undefined, confirmations: new Confirmations() }
     if (before !== undefined && before.print !== print) return refuse('invalid', 'This changeId was used for something else already')
     if (before === undefined && ended !== undefined) return ended
-    const answer = before === undefined ? await carryOut(work, call) : await repeat(work, call, ready, before.did)
+    const answer = before === undefined ? await carryOut(work, call) : await repeat(work, call, name, ready, before.did)
     if (isRefusal(answer)) return answer
-    if (kind !== 'reads' && before === undefined) await work.tx.tell(sent.add, { app: who.app, changeId, print, did: JSON.stringify(answer.did ?? {}) })
+    if (kind !== 'reads' && before === undefined) await work.tx.tell(sent.add, { app: who.app, changeId, request: its.id, print, did: JSON.stringify(answer.did ?? {}) })
     await desk.looks.keep(work, its.id, its.number, numbers, answer.marks ?? [])
     const reply = { ...answer.body, request: its.id, seen: tokenOf(its.id, its.number), generation: who.generation }, problems = desk.problems(name, reply)
     if (problems.length > 0) throw new Error(`Our own reply breaks the contract: ${problems.slice(0, 5).join('. ')}`)
@@ -71,25 +72,24 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
   })
   return unlessShut(async () => {
     try { return await within((work, call) => ready.run(work, call)) } catch (error) {
-      if (error instanceof NeedsDraft) return within((work, call) => ready.asDraft(work, call, error.refusal))
-      if (!(error instanceof NeedsPerson)) throw error
-      return within((work, call) => ask(work, call, name, ready.input, print, error))
+      if (error instanceof NeedsPerson) return within((work, call) => ask(work, call, name, ready.input, print, error, undefined))
+      if (!(error instanceof NeedsDraft)) throw error
+      const { refusal } = error
+      try { return await within((work, call) => ready.asDraft(work, call, refusal)) } catch (again) {
+        if (again instanceof NeedsPerson) return within((work, call) => ask(work, call, name, ready.input, print, again, refusal))
+        throw again
+      }
     }
   })
 }
-async function repeat(work: Work, call: Call, ready: Ready, did: Did): Promise<Answer | Refusal> {
+async function repeat(work: Work, call: Call, name: ActionName, ready: Ready, did: Did): Promise<Answer | Refusal> {
   const { approval: waits } = did
-  return typeof waits === 'string' ? waitingAgain(work, call, waits, (did2) => ready.again(work, call, did2)) : ready.again(work, call, did)
+  return typeof waits === 'string' ? waitingAgain(work, call, waits, name, ready.input, (did2) => ready.again(work, call, did2)) : ready.again(work, call, did)
 }
-async function ask(work: Work, call: Call, name: ActionName, input: unknown, print: string, needs: NeedsPerson): Promise<Answer> {
+async function ask(work: Work, call: Call, name: ActionName, input: unknown, print: string, needs: NeedsPerson, instead: Refusal | undefined): Promise<Answer> {
   const id = freshId('p')
-  await work.tx.tell(approval.add, { id, request: call.request, action: name, asked: JSON.stringify(input), print, shows: JSON.stringify(needs.shows), based: needs.based })
-  return { body: { status: 'waiting_for_approval', approvalUrl: `${call.desk.origin}/approve/${id}`, ...blanks(name, input) }, did: { approval: id } }
-}
-const blanks = (name: ActionName, input: unknown): Reply => {
-  if (name === 'edit') return { moved: 0, changes: [], alsoChanged: [], errors: [] }
-  if (name === 'create') { const given = typeof input === 'object' && input !== null ? { ...input } : {}; return { type: 'type' in given ? given.type : 'document', in: 'in' in given ? given.in : 'My files', existed: false } }
-  return {}
+  await work.tx.tell(approval.add, { id, request: call.request, action: name, asked: JSON.stringify(input), print, shows: JSON.stringify(needs.shows), based: needs.based, instead: instead === undefined ? null : JSON.stringify(instead) })
+  return { body: waitingFor(call, id, name, input), did: { approval: id } }
 }
 export const careFor = (work: Work, what: 'refresh links' | 'refresh search' | 'save a snapshot', about: string): Promise<number> => work.tx.tell(job.care, { id: freshId('j'), what, about, seconds: 0 })
 export const whoCalls = (desk: Desk, caller: Caller): Promise<Entered | Refusal> => unlessShut<Entered | Refusal>(() => desk.database.as(caller.key, (_tx, who) => Promise.resolve(who.resource === '' || who.resource === caller.door ? who : noSession())))

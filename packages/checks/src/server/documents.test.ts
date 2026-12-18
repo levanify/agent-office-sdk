@@ -24,7 +24,7 @@ describe('a document on the real server', () => {
 
   const report = async (who: Caller, title: string): Promise<string> => {
     const id = idIn(await who.do('create', { type: 'document', title, in: acme.shared }))
-    await who.edit(id, [{ edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: 'Results', named: 'Heading 1' }, { paragraph: 'Revenue grew 12% this year.' }, { table: { rows: [['USD million', '2026'], ['Retail', '48.2']] } }, { paragraph: 'Outlook', named: 'Heading 1' }, { paragraph: 'Nothing changes.' }] }])
+    await who.edit(id, [{ edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: 'Results', named: 'Heading 1' }, { paragraph: 'Revenue grew 12% this year.' }, { table: { content: [['USD million', '2026'], ['Retail', '48.2']] } }, { paragraph: 'Outlook', named: 'Heading 1' }, { paragraph: 'Nothing changes.' }] }])
     return id
   }
   const texts = async (who: Caller, id: string, more: Readonly<Record<string, unknown>> = {}): Promise<readonly string[]> => listIn(await who.read(id, more), 'text', Text).map((t) => t.text)
@@ -101,6 +101,44 @@ describe('a document on the real server', () => {
     await acme.boss.edit(id, [{ edit: 'updateLinks', links: 'all' }])
     expect(await texts(acme.boss, id, { place: 'paragraph 2' })).toEqual(['Revenue grew 51 this year.'])
     expect(await trace()).toEqual(holding({ id: source, state: 'current' }))
+  })
+  it('L01 checks every number of a paragraph and every series of a chart, not only one of them', async () => {
+    const source = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Two numbers', in: acme.shared })), id = await report(acme.boss, 'Three links')
+    await acme.boss.edit(source, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['', 'One', 'Two'], ['2024', 10, 20], ['2025', 11, 21]] }])
+    const number = (address: string): unknown => ({ linked: { artifact: source, address } }), series = (column: string) => ({ name: `=Sheet1!${column}1`, values: `Sheet1!${column}2:${column}3` })
+    good(await send(acme.boss, id, await acme.boss.read(id), [{ edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: [{ text: 'First ' }, number('Sheet1!B3'), { text: ' and then ' }, number('Sheet1!C3')] }] }, { edit: 'addChart', where: 'end', kind: 'column', name: 'Both', data: { artifact: source, labels: 'Sheet1!A2:A3', series: [series('B'), series('C')] } }]))
+    const states = async (): Promise<readonly string[]> => z.array(z.object({ place: z.string(), from: z.string(), state: z.string() })).parse((await acme.boss.do('fetch', { id, what: 'trace' }))['sources']).filter((s) => s.from.includes('Two numbers')).map((s) => `${s.place}: ${s.from.split(' in ')[0] ?? ''} ${s.state}`).sort()
+    expect((await states()).filter((s) => s.startsWith('paragraph'))).toEqual(['paragraph 1/link 1: Sheet1!B3 current', 'paragraph 1/link 2: Sheet1!C3 current'])
+    await acme.boss.edit(source, [{ edit: 'setCells', at: 'Sheet1!C3', values: [[99]] }])
+    await expect.poll(async () => (await states()).filter((s) => s.startsWith('paragraph')), { timeout: 10_000 }).toEqual(['paragraph 1/link 1: Sheet1!B3 current', 'paragraph 1/link 2: Sheet1!C3 changed'])
+    const ofChart = (await states()).filter((s) => s.startsWith('chart'))
+    expect([ofChart.some((s) => s.includes('C2:C3 changed')), ofChart.some((s) => s.includes('B2:B3 current'))]).toEqual([true, true])
+    good(await acme.boss.edit(id, [{ edit: 'removeLink', at: 'paragraph 1/link 1' }]))
+    expect((await states()).filter((s) => s.startsWith('paragraph'))).toEqual(['paragraph 1/link 1: Sheet1!C3 changed'])
+  })
+  it('P04 asks about every number from a closed file in one paragraph, not only about one of them', async () => {
+    await joins(office, acme, 'reader', 'viewer')
+    const { boss } = acme, id = await report(boss, 'Two secrets'), home = good(await office.settings.addWorkspace(boss.key, 'Closed to others', 'UTC')).id
+    const made = async (title: string): Promise<string> => { const source = idIn(await boss.do('create', { type: 'spreadsheet', title, in: home })); await boss.edit(source, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[title.length]] }]); return source }
+    const run = async (title: string): Promise<unknown> => ({ linked: { artifact: await made(title), address: 'Sheet1!A1' } }), asked = await send(boss, id, await boss.read(id), [{ edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: [await run('Secret A'), { text: ' and ' }, await run('Secret Bee')] }] }])
+    expect(asked).toMatchObject({ status: 'waiting_for_approval' })
+    const page = JSON.stringify(await office.settings.approval(boss.key, idIn(good(asked), 'approvalUrl').split('/').at(-1) ?? ''))
+    expect([page.includes('Secret A'), page.includes('Secret Bee')]).toEqual([true, true])
+  })
+  it('H03 updates a chart and a number from one spreadsheet in the same call, and the link of the chart says so', async () => {
+    const source = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Drivers', in: acme.shared })), id = await report(acme.boss, 'Charted')
+    await acme.boss.edit(source, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['', 'Cloud'], ['2024', 310], ['2025', 320]] }])
+    const agent = await agentOf(acme.boss), from = { artifact: source, address: 'Sheet1!B3' }
+    good(await send(agent, id, await agent.read(id), [{ edit: 'addChart', where: 'end', kind: 'column', name: 'Growth', data: { artifact: source, range: 'Sheet1!A1:B3' } }, { edit: 'linkTo', at: 'paragraph 2', part: { find: '12%' }, ...from }]))
+    await agent.edit(source, [{ edit: 'setCells', at: 'Sheet1!B3', values: [[777]] }])
+    const trace = async (): Promise<string> => JSON.stringify((await agent.do('fetch', { id, what: 'trace' }))['sources'])
+    await expect.poll(trace, { timeout: 10_000 }).toContain('"changed"')
+    await agent.edit(id, [{ edit: 'updateLinks', links: 'all' }])
+    expect(await trace()).not.toContain('"changed"')
+    expect(await trace()).toMatch(/Sheet1!A1:B3 in/)
+    const said = JSON.stringify(await agent.do('fetch', { id, what: 'content' }))
+    expect(said.match(/777/g)?.length).toBeGreaterThanOrEqual(2)
+    expect(said).not.toContain('320')
   })
   it('L06 lists the numbers that have no source, and not the years', async () => {
     const id = await report(acme.boss, 'Open')

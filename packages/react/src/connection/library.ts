@@ -12,6 +12,8 @@ export interface Found extends Entry { readonly place: string | undefined; reado
 export interface Outcome { readonly approval: string | undefined }
 export const outcomeOf = (address: string | undefined): Outcome => ({ approval: address === undefined ? undefined : decodeURIComponent(address.split('/').at(-1) ?? '') })
 
+interface Changed { readonly isAll: boolean; readonly named: ReadonlySet<string> }
+const nothingChanged = (): Changed => ({ isAll: false, named: new Set() })
 const most = 2_000
 const onePage = 500
 const mostLooked = 200
@@ -33,6 +35,8 @@ export class Library {
   readonly shared: Resource<readonly Entry[]>
   readonly found: Shelf<readonly Found[]>
   readonly path: Shelf<readonly Entry[]>
+  #changed: Changed = nothingChanged()
+  #asking: Promise<void> | undefined
   constructor(wire: Wire) {
     this.#wire = wire
     this.workspaces = new Resource(() => this.#workspaces())
@@ -46,9 +50,23 @@ export class Library {
   workspaceOf(id: string): string | undefined { return this.#pathKnown(id)?.[0]?.id }
   learn(entry: Entry): void { this.#note([{ ...entry, parent: this.entry(entry.id)?.parent }]) }
   readonly clear = (): void => { this.known.put(new Map()); for (const shelf of [this.inside, this.found, this.path]) shelf.clear() }
-  readonly refresh = async (): Promise<void> => {
-    await Promise.all([...[this.workspaces, this.bin, this.shared].filter((list) => list.watched).map((list) => list.refresh()), this.inside.refresh()])
-    await this.path.refresh()
+  readonly refresh = async (): Promise<void> => { await this.#refresh(() => true) }
+  readonly changedIn = (workspaces: readonly string[]): Promise<void> => {
+    const { isAll, named } = this.#changed
+    this.#changed = { isAll: isAll || workspaces.length === 0, named: new Set([...named, ...workspaces]) }
+    return this.#asking ??= this.#askAgain().finally(() => { this.#asking = undefined })
+  }
+  async #askAgain(): Promise<void> {
+    while (this.#changed.isAll || this.#changed.named.size > 0) {
+      const { isAll, named } = this.#changed
+      this.#changed = nothingChanged()
+      await this.#refresh((id) => { const space = this.workspaceOf(id); return isAll || space === undefined || named.has(space) })
+    }
+  }
+  async #refresh(wanted: (id: string) => boolean): Promise<void> {
+    const above = new Set(this.path.watched.filter(wanted).flatMap((id) => (this.#pathKnown(id) ?? []).slice(0, -1).map((entry) => entry.id)))
+    await Promise.all([...[this.workspaces, this.bin, this.shared].filter((list) => list.watched).map((list) => list.refresh()), this.inside.refresh(wanted), this.found.refresh(), ...[...above].filter((id) => !this.inside.isWatched(id)).map((id) => this.#list(id))])
+    await this.path.refresh(wanted)
   }
 
   readonly create = async (kind: FileKind | 'folder', title: string, into: string | undefined): Promise<string | undefined> => {
@@ -110,6 +128,7 @@ export class Library {
       entries = [...entries, ...entriesFrom(reply.items ?? [])]
       after = reply.next
     } while (after !== undefined && entries.length < most)
+    if (after === undefined) this.#note([...this.known.view().values()].filter((entry) => entry.parent === id && !entries.some((e) => e.id === entry.id)).map((entry) => ({ ...entry, parent: undefined })))
     return { entries: this.#known(id, entries), more: after !== undefined }
   }
   async #find(query: string): Promise<readonly Found[]> {

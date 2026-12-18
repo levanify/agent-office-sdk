@@ -3,6 +3,7 @@ import { sectionOf } from '../model/measures.ts'
 import { readBlockId } from '../model/ids.ts'
 import type { DocView } from './doc-view.ts'
 import { paragraphLookOf, plainLook, stripOf, textLookOf, type Look, type ParagraphLook } from './look.ts'
+import { isChart } from './pictures-on-page.ts'
 import { textIn } from './stretch-edits.ts'
 import { cellsIn, tableAround } from './table-places.ts'
 
@@ -18,7 +19,7 @@ export class LookReader {
     if (known !== undefined && key.length === this.#key.length && key.every((x, i) => x === this.#key[i])) return known
     const { from, to } = writer.over, chosen = !writer.nothingChosen, laid = view.pages, id = readBlockId(from.block), page = id === undefined ? undefined : laid.caretAt({ block: id, offset: from.at }, view.writing.near)?.page, shown = page === undefined ? undefined : stripOf(laid, from.block, page)?.strip.text
     const text = shown === undefined ? plainLook : textLookOf(shown, from.at, chosen), paragraph = shown === undefined ? plainParagraph : paragraphLookOf(doc, from.block, shown), words = from.block === to.block ? textIn(doc, from.block).slice(from.at, to.at) : ''
-    const next: Look = { version: doc.version, block: from.block, words, text: { ...text, ...nextLook }, paragraph, table: tableAround(doc, { from, to }), where: view.flowOf(from.block)?.where ?? 'body', section: sectionNumber(doc, from.block), picture, chosen, canEdit, canSay }
+    const next: Look = { version: doc.version, block: from.block, words, text: { ...text, ...nextLook }, paragraph, table: tableAround(doc, { from, to }), where: view.flowOf(from.block)?.where ?? 'body', section: sectionNumber(doc, from.block), picture, chart: picture !== undefined && isChart(doc, picture), chosen, canEdit, canSay }
     this.#key = key
     return this.#known = known !== undefined && JSON.stringify(known) === JSON.stringify(next) ? known : next
   }

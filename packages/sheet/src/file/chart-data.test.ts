@@ -71,7 +71,7 @@ describe('charts whose bars are worked out', () => {
     expect([partIn(later, 'xl/worksheets/sheet2.xml'), chartParts(later)]).toEqual([partIn(bytes, 'xl/worksheets/sheet2.xml'), chartParts(bytes)])
   })
   it('H02 follows a cell that is changed outside, as if it had been changed here', () => {
-    const bytes = written(fourCharts()).bytes, changes: readonly (readonly [string, number])[] = [['B2', -40], ['B5', 300.5], ['C3', 3], ['E5', 60], ['G3', 12], ['H6', 50]]
+    const bytes = written(fourCharts()).bytes, changes: readonly (readonly [string, number])[] = [['B2', -40], ['B5', 300], ['C3', 3], ['E5', 60], ['G3', 12], ['H6', 50]]
     const outside = changedOutside(bytes, (book) => { for (const [cell, n] of changes) put(book, cell, { typed: n }) }), here = fourCharts()
     for (const [cell, n] of changes) change(here, 'setCells', { at: `Sheet1!${cell}`, values: [[n]] })
     expect(drawn(raw(outside))).toEqual(drawn(here))

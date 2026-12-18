@@ -7,6 +7,7 @@ export interface Settled {
   readonly after: unknown
   readonly before: unknown
   readonly count: number
+  readonly unfinished?: boolean
 }
 
 export interface TypeDefinition<Name extends string, Reader, Writer extends Reader> {
@@ -26,6 +27,7 @@ export interface TypeDefinition<Name extends string, Reader, Writer extends Read
 export interface SettleContext {
   readonly now: string
   readonly fresh: 'no' | 'day' | 'random'
+  readonly atMost?: number
 }
 
 export interface ArtifactType<Name extends string, Reader, Writer extends Reader> extends TypeDefinition<Name, Reader, Writer> {

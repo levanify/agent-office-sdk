@@ -29,12 +29,12 @@ describe('a file that somebody may not open, in the keeper of open files', () =>
 
   it('P04 does not open a file for somebody who may not see it, so that the time tells nothing either', async () => {
     const its = office(), outside = otto.on(its), inside = edi.on(its)
-    const times = { there: [] as readonly number[], not: [] as readonly number[] }
+    const there: number[] = [], not: number[] = []
     for (let turn = 0; turn < 6; turn++) for (const [i, go] of tries(outside, secret).entries()) {
-      times.there = [...times.there, await took(go)]
-      times.not = [...times.not, await took(tries(outside, missing)[i] ?? go)]
+      there.push(await took(go))
+      not.push(await took(tries(outside, missing)[i] ?? go))
     }
-    expect(Math.abs(middle(times.there) - middle(times.not))).toBeLessThan(5)
+    expect(Math.abs(middle(there) - middle(not))).toBeLessThan(5)
     const cold = await took(async () => { good(await inside.send('open', { id: secret })) }), warm = await took(async () => { good(await inside.send('open', { id: secret })) })
     expect(cold).toBeGreaterThan(warm * 2)
     await its.close()
@@ -42,9 +42,9 @@ describe('a file that somebody may not open, in the keeper of open files', () =>
   it('P04 does not wait for a file, nor makes its people wait, when the one who asks may not see it', async () => {
     const its = office(), outside = otto.on(its)
     const busy = place.database.ask(`do $$ begin perform 1 from artifact where id = '${secret}' for update; perform pg_sleep(2); end $$`, [])
-    await new Promise((done) => { setTimeout(done, 300) })
+    await place.database.ask('select pg_sleep(0.3)', [])
     const waits = its.act(edi.key, 'edit', { id: secret, baseRevision: 1, edits: [{ edit: 'insertLine', after: 'start', line: { text: 'x' } }], changeId: edi.changeId() })
-    await new Promise((done) => { setTimeout(done, 200) })
+    await place.database.ask('select pg_sleep(0.2)', [])
     for (const go of tries(outside, secret)) expect(await took(go)).toBeLessThan(400)
     await Promise.all([busy, waits])
     await its.close()

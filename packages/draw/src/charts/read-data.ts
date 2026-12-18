@@ -14,8 +14,8 @@ function pointsIn(cache: Element | undefined, read: (text: string) => Value, dou
   if (!Number.isInteger(count) || count < 0 || count > limits.points || last > count) { doubts.add('The saved numbers do not match the count beside them'); return { values: [], formats: [] } }
   const values = Array.from({ length: count }, (): Value => null), formats: (readonly [number, string])[] = []
   for (const p of points) {
-    const index = Number(attribute(p, 'idx')), code = attribute(p, 'formatCode')
-    values[index] = read(textOf(child(p, 'c:v')))
+    const index = Number(p.attributes['idx']), code = p.attributes['formatCode'], [only] = p.children, v = p.children.length === 1 && typeof only === 'object' && only.name === 'c:v' ? only : child(p, 'c:v'), [text] = v?.children ?? []
+    values[index] = read(v?.children.length === 1 && typeof text === 'string' ? text : textOf(v))
     if (code !== undefined) formats.push([index, code])
   }
   return { values, formats }

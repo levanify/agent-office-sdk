@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Chosen, Colours, IconPress, Part, Press, Tick, usePart, usePartOfFile, useRead, Written } from '@office/draw/editor'
+import { acrossSaid, downSaid } from '../changing/style-input.ts'
 import { addressesOf, recolour, refont, restyle } from './command-edits.ts'
 import { run } from './commands.ts'
 import { borderSides, fontNames, lineNames, numberCodes, numberFormats } from './number-formats.data.ts'
@@ -8,8 +9,8 @@ import { setStyle } from './raw-edits.ts'
 import { inkSaid } from './rule-ink.ts'
 import { shownText } from './read-aloud.ts'
 
-const across = [{ value: 'general', says: 'Automatic' }, { value: 'left', says: 'Left' }, { value: 'center', says: 'Centre' }, { value: 'right', says: 'Right' }, { value: 'fill', says: 'Repeat to fill the cell' }, { value: 'justify', says: 'Both sides' }, { value: 'centerContinuous', says: 'Centre across the selection' }, { value: 'distributed', says: 'Spread out' }] as const
-const down = [{ value: 'top', says: 'Top' }, { value: 'center', says: 'Middle' }, { value: 'bottom', says: 'Bottom' }, { value: 'justify', says: 'Top and bottom' }, { value: 'distributed', says: 'Spread out' }] as const
+const across = [{ value: 'general', says: 'Automatic' }, { value: 'left', says: 'Left' }, { value: 'centre', says: 'Centre' }, { value: 'right', says: 'Right' }, { value: 'fill', says: 'Repeat to fill the cell' }, { value: 'justify', says: 'Both sides' }, { value: 'centreAcross', says: 'Centre across the selection' }, { value: 'distributed', says: 'Spread out' }] as const
+const down = [{ value: 'top', says: 'Top' }, { value: 'middle', says: 'Middle' }, { value: 'bottom', says: 'Bottom' }, { value: 'justify', says: 'Top and bottom' }, { value: 'distributed', says: 'Spread out' }] as const
 const under = [{ value: 'none', says: 'None' }, { value: 'single', says: 'Single' }, { value: 'double', says: 'Double' }, { value: 'singleAccounting', says: 'Single, the width of the cell' }, { value: 'doubleAccounting', says: 'Double, the width of the cell' }] as const
 const raised = [{ value: 'none', says: 'On the line' }, { value: 'superscript', says: 'Raised' }, { value: 'subscript', says: 'Lowered' }] as const
 function BorderPart({ view }: Open): ReactNode {
@@ -32,7 +33,7 @@ export function FormatPanel({ view }: Open): ReactNode {
       <div className="ao-row"><span>Digits after the point</span><IconPress says="Show fewer digits" icon="fewerDigits" off={off} onPress={() => { run(view, 'fewerDigits') }} /><IconPress says="Show more digits" icon="moreDigits" off={off} onPress={() => { run(view, 'moreDigits') }} /></div>
     </Part>
     <Part title="Alignment">
-      <div className="ao-pair"><Chosen says="Across" value={alignment.across} options={across} off={off} onChoose={(to) => { align({ across: to }, 'Align') }} /><Chosen says="Up and down" value={alignment.down} options={down} off={off} onChoose={(to) => { align({ down: to }, 'Align') }} /></div>
+      <div className="ao-pair"><Chosen says="Across" value={acrossSaid(alignment.across)} options={across} off={off} onChoose={(to) => { align({ across: to }, 'Align') }} /><Chosen says="Up and down" value={downSaid(alignment.down)} options={down} off={off} onChoose={(to) => { align({ down: to }, 'Align') }} /></div>
       <div className="ao-pair"><Written says="Indent" kind="number" value={String(alignment.indent)} off={off} onDone={(text) => { const indent = number(text, 0, 250); if (indent !== undefined) align({ indent }, 'Indent') }} />
         <Written says="Turn, in degrees" kind="number" value={alignment.turn === 255 ? '' : String(alignment.turn > 90 ? 90 - alignment.turn : alignment.turn)} off={off} hint="Stacked" onDone={(text) => { const turn = number(text, -90, 90); if (turn !== undefined) align({ turn: turn < 0 ? 90 - turn : turn }, 'Turn the text') }} /></div>
       <div><Tick says="Wrap text" on={alignment.wrap} off={off} onTurn={(wrap) => { align({ wrap }, 'Wrap text') }} /><Tick says="Shrink to fit" on={alignment.shrink} off={off} onTurn={(shrink) => { align({ shrink }, 'Shrink to fit') }} /><Tick says="Stack the letters" on={alignment.turn === 255} off={off} onTurn={(on) => { align({ turn: on ? 255 : 0 }, 'Stack the letters') }} /></div>

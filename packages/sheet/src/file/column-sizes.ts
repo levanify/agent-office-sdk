@@ -12,7 +12,7 @@ export function readColumnSizes(source: SheetSource): void {
     for (let c = from; c <= to; c++) source.sheet.putColumnSize(columnKey(c), size)
   }
 }
-export const sameSize = (a: LineSize | undefined, b: LineSize | undefined): boolean => a === b || (a !== undefined && b !== undefined && a.size === b.size && a.hidden === b.hidden && a.level === b.level && a.folded === b.folded && a.style === b.style)
+export const sameSize = (a: LineSize | undefined, b: LineSize | undefined): boolean => a === b || (a !== undefined && b !== undefined && a.size === b.size && a.hidden === b.hidden && a.filtered === b.filtered && a.level === b.level && a.folded === b.folded && a.style === b.style)
 export interface SizeRun { readonly from: number; readonly to: number; readonly size: LineSize }
 export function columnRuns({ sheet }: View): readonly SizeRun[] {
   const placed = [...sheet.columnSizes].flatMap(([key, size]): readonly (readonly [number, LineSize])[] => { const at = sheet.columns.positionOf(key); return at === undefined ? [] : [[at, size]] }).sort((a, b) => a[0] - b[0]), runs: SizeRun[] = []

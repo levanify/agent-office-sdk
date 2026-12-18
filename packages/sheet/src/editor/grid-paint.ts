@@ -12,17 +12,20 @@ import { choiceOfKeys } from './choice-keys.ts'
 import { frameInPane, type Pane, type Panes } from './panes.ts'
 import type { SheetView } from './sheet-view.ts'
 import { boxOfPick, currentPick } from './states/choosing.ts'
+import { cellsUnder } from './drawings-here.ts'
 import { fillBox, movedBox } from './states/dragging.ts'
 import { gripsOf, reshaped } from './reshaping.ts'
 import { fieldOf } from './states/sheet-editor.ts'
 
 type Context = CanvasRenderingContext2D
 export interface PictureBook { readonly picture: (media: string) => ShownPicture<CanvasImageSource> | undefined }
-export interface Outline { readonly box: Box; readonly colour: string; readonly width: number; readonly dash?: readonly number[]; readonly fill?: string; readonly name?: string }
+export interface Outline { readonly box: Box; readonly colour: string; readonly width: number; readonly dash?: readonly number[]; readonly fill?: string; readonly name?: string; readonly frame?: Frame }
 
 export function outlinesOf(view: SheetView): readonly Outline[] {
   const { state, sheet, book } = view, field = fieldOf(state), outlines: Outline[] = [], held = view.host.view()
   for (const person of held.people) {
+    const drawn = person.connection === held.me?.connection ? undefined : view.measured().marks.drawings.find((d) => d.drawing.id === person.place)
+    if (drawn !== undefined) { outlines.push({ box: cellsUnder(view.measured().metrics, drawn.frame), frame: drawn.frame, colour: person.colour, width: 2, name: person.name }); continue }
     const named = person.connection === held.me?.connection || person.place === undefined ? undefined : readAreaName(person.place.split('/').slice(0, 3).join('/'))
     if (named?.sheet !== sheet.id || named.rows === undefined || named.columns === undefined) continue
     const box = boxIn(sheet, { fromRow: named.rows.from, toRow: named.rows.to, fromColumn: named.columns.from, toColumn: named.columns.to })
@@ -86,9 +89,10 @@ export function ring(context: Context, { x, y, width, height }: Frame, colour: s
   context.fillRect(left, top, thick, bottom - top)
   context.fillRect(right - thick, top, thick, bottom - top)
 }
-function paintOutline(context: Context, panes: Panes, pane: Pane, { box, colour, width, dash, fill, name }: Outline): void {
+const onPane = ({ scale }: Panes, pane: Pane, { x, y, width, height }: Frame): Frame => ({ x: pane.x + x * scale, y: pane.y + y * scale, width: width * scale, height: height * scale })
+function paintOutline(context: Context, panes: Panes, pane: Pane, { box, colour, width, dash, fill, name, frame: placed }: Outline): void {
   if (!overlapping(box, pane.seen)) return
-  const at = frameInPane(panes, pane, box), frame = { x: at.x - 1, y: at.y - 1, width: at.width + 1, height: at.height + 1 }
+  const at = placed === undefined ? frameInPane(panes, pane, box) : onPane(panes, pane, placed), frame = { x: at.x - 1, y: at.y - 1, width: at.width + 1, height: at.height + 1 }
   if (fill !== undefined) { context.fillStyle = fill; context.fillRect(frame.x, frame.y, frame.width, frame.height) }
   if (dash === undefined) ring(context, frame, colour, width, panes.sharpness)
   else {
@@ -98,7 +102,7 @@ function paintOutline(context: Context, panes: Panes, pane: Pane, { box, colour,
     context.strokeRect(frame.x + width / 2, frame.y + width / 2, frame.width - width, frame.height - width)
     context.setLineDash([])
   }
-  if (name === undefined) return
+  if (name === undefined || box.fromRow <= panes.still.rows && pane.seen.fromRow > panes.still.rows) return
   context.font = '500 11px ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif'
   const wide = context.measureText(name).width + 10, above = frame.y - 16 >= pane.frame.y
   context.fillStyle = colour

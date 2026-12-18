@@ -1,5 +1,5 @@
 import { frozen, type ArtifactId, type KeptXml, type Recorded, type Role, type StoredEdit } from '@office/core'
-import { Margin, type PictureCutter } from '@office/draw'
+import { chartSigners, isHiddenObject, Margin, type PictureCutter } from '@office/draw'
 import { z } from 'zod'
 import { isClean, mayGo } from '../file/clean-copy.ts'
 import { partsInUse, shownDeck } from '../file/shown-deck.ts'
@@ -10,6 +10,7 @@ import { Deck, type DeckReader } from '../model/deck.ts'
 import { notesOf } from '../model/notes.ts'
 import { readKept } from '../model/parts.ts'
 import { kindOfRelation, referencesIn } from '../model/relations.ts'
+import { everyShape } from '../model/shape-tree.ts'
 
 export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter | undefined }
 export interface Guarded { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
@@ -40,25 +41,30 @@ function isOpen(change: DeckChange): boolean {
   switch (change.kind) {
     case 'shapePiece': case 'slidePiece': case 'addShape': return isClean(readKept(change.xml))
     case 'addPart': return openFolder.test(change.path) && change.xml !== undefined && mayGo(change.type) && change.relations.every((r) => !r.external && kindOfRelation(r.type) === 'slideLayout') && isClean(readKept(change.xml))
-    case 'copyPart': case 'dropPart': case 'partXml': case 'relate': return false
+    case 'copyPart': case 'dropPart': case 'chart': case 'partXml': case 'relate': return false
     case 'title': case 'removeShape': case 'moveShape': case 'addSlide': case 'removeSlide': case 'moveSlide': case 'setSections': case 'link': case 'source': return true
   }
 }
 const withoutOrigin = (change: DeckChange): DeckChange => { if (change.kind !== 'addSlide') return change; const { notesFrom: _from, ...entry } = change.entry; return { ...change, entry } }
-export function changeFor(recorded: Recorded, role: Role): Recorded | 'open it again' {
+const touchesHidden = (deck: DeckReader, change: DeckChange): boolean => {
+  if (change.kind !== 'shapePiece' && change.kind !== 'addShape' && change.kind !== 'removeShape' && change.kind !== 'moveShape') return false
+  const named = new Set<string>([...('shape' in change ? [change.shape] : []), ...('group' in change && change.group !== undefined ? [change.group] : []), ...('after' in change && change.after !== undefined ? [change.after] : [])])
+  return (change.kind === 'shapePiece' && change.piece === 'about') || everyShape(deck.tree(deck.slide(change.slide)?.path ?? '')).some((s) => named.has(s.id) && (isHiddenObject(s.element) || s.groups.some(isHiddenObject)))
+}
+export function changeFor(recorded: Recorded, role: Role, deck?: DeckReader): Recorded | 'open it again' {
   if (changes(role)) return recorded
   const edits: StoredEdit[] = []
   for (const edit of recorded.edits) {
     if (edit.edit === 'setNotes' || role === 'viewer' && aboutComments.has(edit.edit)) continue
     if (aboutComments.has(edit.edit) || edit.edit === 'citeSource' || edit.edit === 'removeSource') { edits.push(edit); continue }
     const read = DeckChanges.safeParse(edit.recorded)
-    if (!read.success || !read.data.changes.every(isOpen) || !isWhole(read.data.changes)) return 'open it again'
+    if (!read.success || !read.data.changes.every(isOpen) || (deck !== undefined && read.data.changes.some((c) => touchesHidden(deck, c))) || !isWhole(read.data.changes)) return 'open it again'
     edits.push({ ...edit, recorded: { ...read.data, changes: read.data.changes.map(withoutOrigin) } })
   }
   return frozen({ ...recorded, edits, undo: [], resultsBefore: undefined })
 }
-const By = z.looseObject({ by: z.string().regex(/^u_/) }), InSource = z.looseObject({ source: By }), InChanges = z.looseObject({ changes: z.array(z.looseObject({ link: z.looseObject({ confirmedBy: z.string().optional() }).optional(), source: By.optional() })) }), InLinks = z.looseObject({ links: z.array(z.looseObject({ link: z.looseObject({ confirmedBy: z.string().optional() }).optional() })) })
+const By = z.looseObject({ by: z.string().regex(/^u_/) }), InSource = z.looseObject({ source: By }), InChanges = z.looseObject({ changes: z.array(z.looseObject({ link: z.looseObject({ confirmedBy: z.string().optional() }).optional(), source: By.optional() })) })
 export const signedBy = (edits: readonly StoredEdit[]): readonly string[] => edits.flatMap(({ recorded }) => {
-  const own = By.safeParse(recorded), source = InSource.safeParse(recorded), inside = InChanges.safeParse(recorded), charts = InLinks.safeParse(recorded)
-  return [...(own.success ? [own.data.by] : []), ...(source.success ? [source.data.source.by] : []), ...[...(inside.success ? inside.data.changes : []), ...(charts.success ? charts.data.links : [])].flatMap((c) => c.link?.confirmedBy ?? [])]
+  const own = By.safeParse(recorded), source = InSource.safeParse(recorded), inside = InChanges.safeParse(recorded)
+  return [...(own.success ? [own.data.by] : []), ...(source.success ? [source.data.source.by] : []), ...(inside.success ? inside.data.changes : []).flatMap((c) => c.link?.confirmedBy ?? []), ...chartSigners(recorded)]
 })

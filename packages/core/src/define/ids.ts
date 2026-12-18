@@ -63,6 +63,7 @@ export type Place = z.infer<typeof Place>
 
 export const counting = <const Name extends string>(_name: Name) => z.number().int().nonnegative().brand<Name>()
 export const record = <const Shape extends z.core.$ZodLooseShape>(shape: Shape) => z.strictObject(shape).readonly()
+export const told = <const Shape extends z.core.$ZodLooseShape>(shape: Shape) => z.object(shape).readonly()
 export const listOf = <T extends z.ZodType>(item: T) => z.array(item).readonly()
 
 export type NonEmpty<T> = readonly [T, ...T[]]

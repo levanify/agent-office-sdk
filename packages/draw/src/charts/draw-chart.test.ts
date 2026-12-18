@@ -91,6 +91,11 @@ describe('drawing charts', () => {
     expect(lines.join('').split('M').length - 1).toBe(2)
     expect(joined.lines.join('').split('M').length - 1).toBe(1)
   })
+  it('H02 says the growth a year from the first to the last number, and draws an arrow with its head', () => {
+    const { texts, lines } = look('growth_line', { labels: ['2022', '2023', '2024', '2025'], series: [{ name: 'Revenue', values: [100, 90, 140, 133.1] }] }), plain = look('line', { labels: ['2022', '2023', '2024', '2025'], series: [{ name: 'Revenue', values: [100, 90, 140, 133.1] }] })
+    expect(texts.map((t) => t.text).join(' ')).toContain('CAGR +10.0%')
+    expect(lines.length).toBeGreaterThanOrEqual(plain.lines.length)
+  })
   it('H06 draws a log scale with equal steps between powers of ten', () => {
     const { bars } = look('column', { labels: ['A', 'B', 'C'], series: [{ name: 'One', values: [10, 100, 1_000] }] }, change(setAxis, { axis: 'values', log: 10, least: 1 }))
     expect(high(bars[1]) / high(bars[0])).toBeCloseTo(2, 1)

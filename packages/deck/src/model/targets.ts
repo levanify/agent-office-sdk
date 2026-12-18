@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { Amount, UserText, isRefusal, refuse, some, type Context, type NonEmpty, type Refusal } from '@office/core'
 import { element, type Element } from '@office/ooxml'
-import { anchorOf, findPlace, shapeAddress, slideAddress, type Found } from './address.ts'
+import { anchorOf, findPlace, shapeAddress, slideAddress, type Anchor, type Found } from './address.ts'
 import { cellPlace } from './cells.ts'
 import { bodyIn } from './shape-body.ts'
 import type { DeckChange, DeckChanges } from './changes.ts'
@@ -79,11 +79,11 @@ export function bodyChange(place: Pick<TextPlace, 'slide' | 'shape' | 'found'>, 
   return { ...common, piece: 'cell', cell, xml: keptXml(element('piece', {}, [replaced(here?.element ?? element('a:tc'), ['a:txBody'], [body], order.cell)])) }
 }
 
-export function lostLinks(deck: DeckReader, place: Found, before: Element | undefined, after: Element | undefined): readonly DeckChange[] {
+export function lostLinks(deck: DeckReader, place: Anchor, before: Element | undefined, after: Element | undefined): readonly DeckChange[] {
   const here = anchorOf({ slide: place.slide, ...(place.shape === undefined ? {} : { shape: place.shape }), ...(place.cell === undefined ? {} : { cell: place.cell }) }), gone = marksIn(before).filter((m) => !marksIn(after).includes(m))
   return deck.margin.links.filter((l) => l.kind === 'derived_from' && (l.at === here || gone.some((m) => l.at === `${here}/${m}`))).map((l) => ({ kind: 'link', id: l.id }))
 }
-export const keepsLinks = (lost: readonly DeckChange[], may: boolean | undefined): Invalid | undefined => (lost.length > 0 && may !== true ? refuse('invalid', 'This would remove a linked number. Send "linkMayGo": true if the link may go') : undefined)
+export const keepsLinks = (lost: readonly DeckChange[], may: boolean | undefined): Invalid | undefined => (lost.length > 0 && may !== true ? refuse('invalid', 'This would remove a linked number. Send "linksMayGo": true if the link may go') : undefined)
 
 const clean = (text: string): string => text.replace(/[^0-9A-Za-z]/g, '')
 export const newShapeId = (context: Pick<Context, 'ids'>): ShapeId => ShapeId.parse(`s_${clean(context.ids.next())}`)

@@ -1,8 +1,9 @@
-import { cp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
 import { makeBackup, restoreBackup, type Office, type Restored } from '@office/server'
-import { agentOf, comesBack, company, emailOf, good, joins, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, comesBack, company, emailOf, good, joins, makePlace, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
 const numbers = (n: number): readonly number[] => Array.from({ length: n }, (_, i) => i)
 const here = (who: Caller | undefined): Caller => { if (who === undefined) throw new Error('This person does not get in'); return who }
@@ -45,7 +46,7 @@ describe('a backup and its restore', () => {
 
   it('V10 brings the files, their history and their old versions back on an empty computer, and ends everything that was handed out', async () => {
     const agent = await agentOf(acme.boss), waiting = acme.boss.changeId(), done = await restores()
-    expect(done).toMatchObject({ generation: 'g2', missing: [], before: undefined, accessSince: 'no database to compare with', withoutAdministrator: [] })
+    expect(done).toMatchObject({ generation: 'g2', before: undefined, accessSince: 'no database to compare with', withoutAdministrator: [] })
     const office = starts(home), boss = here(await comesBack(office, acme, 'boss', 'acme'))
     for (const old of [acme.boss, ben, agent]) expect(await old.on(office).send('fetch', { id, what: 'content' })).toMatchObject({ refused: 'no_session' })
     expect(await content(boss)).toEqual(kept)
@@ -74,6 +75,28 @@ describe('a backup and its restore', () => {
     const before = starts({ ...home, folder: files, database: { ...home.database, owner: address.toString() } }), then = here(await comesBack(before, acme, 'boss', 'acme'))
     expect(await then.lines(id)).toContain('after')
     await before.close()
+  }, 60_000)
+  it('V10 makes no backup while a file that the database mentions is gone, names it, and makes one when it is back', async () => {
+    const [{ path }] = z.tuple([z.object({ path: z.string() })]).rest(z.unknown()).parse(await place.database.ask('select path from snapshot order by path')), at = join(place.folder, path), to = `${place.folder}-more/later`
+    const makes = () => makeBackup({ owner: place.database.owner, files: place.folder, to })
+    await rename(at, `${at}-away`)
+    await expect(makes()).rejects.toMatchObject({ reason: 'incomplete', message: saying(path) })
+    await expect(restores(to)).rejects.toMatchObject({ reason: 'no_backup' })
+    await rename(`${at}-away`, at)
+    expect((await makes()).files.map((f) => f.path)).toContain(path)
+  }, 60_000)
+  it('V10 never puts a backup in place whose list is without a file that its database mentions', async () => {
+    const thin = `${place.folder}-more/thin`, list = join(thin, 'backup.json')
+    await cp(backup, thin, { recursive: true })
+    const its = z.looseObject({ files: z.array(z.looseObject({ path: z.string() })) }).parse(JSON.parse(await readFile(list, 'utf8'))), [gone, ...files] = its.files
+    await writeFile(list, JSON.stringify({ ...its, files, missing: [gone?.path] }))
+    await rm(join(thin, 'files', gone?.path ?? ''))
+    const names = async (): Promise<unknown> => place.database.ask('select datname from pg_database where starts_with(datname, $1) order by 1', [home.database.owner.split('/').at(-1)]), before = await names()
+    await expect(restores(thin)).rejects.toMatchObject({ reason: 'incomplete', message: saying(gone?.path ?? '') })
+    expect(await names()).toEqual(before)
+    const office = starts(home)
+    expect(await content(here(await comesBack(office, acme, 'boss', 'acme')))).toEqual(kept)
+    await office.close()
   }, 60_000)
   it('V10 refuses a damaged or unfinished backup, and changes nothing', async () => {
     const damaged = `${place.folder}-more/damaged`, names = (await readdir(join(backup, 'files'), { recursive: true, withFileTypes: true })).filter((e) => e.isFile())

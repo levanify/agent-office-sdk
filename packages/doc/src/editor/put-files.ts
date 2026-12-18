@@ -12,10 +12,10 @@ export function putFiles(view: DocView, files: readonly File[], spot: Spot = vie
   if (good.length === 0) { if (files.length > 0) view.say('Only pictures can be put in a document here'); return }
   const work = async (): Promise<void> => {
     view.say('Adding the picture')
-    for (const file of good) {
-      const upload = await sent(view, file), inside = textIn(view.doc, spot.block) === ''
-      view.edit([addPicture(inside ? { in: spot.block } : { after: spot.block }, { upload, description: nameOnly(file.name) })], 'Add a picture')
-    }
+    const uploads: { readonly upload: string; readonly description: string }[] = []
+    for (const file of good) uploads.push({ upload: await sent(view, file), description: nameOnly(file.name) })
+    const [first, ...others] = uploads, inside = textIn(view.doc, spot.block) === '', behind = { after: spot.block }
+    if (first !== undefined) view.edit([...others.toReversed().map((one) => addPicture(behind, one)), addPicture(inside ? { in: spot.block } : behind, first)], good.length === 1 ? 'Add a picture' : 'Add pictures')
     view.say(undefined)
   }
   const report = (): void => { view.say('We could not send that picture. Try it again') }

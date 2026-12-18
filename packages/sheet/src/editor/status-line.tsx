@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { NumberFormats } from '@office/draw'
 import { Icon, IconPress, Menu, usePart, usePartOfFile } from '@office/draw/editor'
+import { beyondReach } from './panes.ts'
 import type { SheetView } from './sheet-view.ts'
 import { fieldOf } from './states/sheet-editor.ts'
 
@@ -18,6 +19,16 @@ function Mode({ view }: Open): ReactNode {
   if (notice !== undefined) return <span className="ao-status-word ao-notice" role="status">{notice}</span>
   return way === undefined ? <Calculation view={view} /> : <span className="ao-status-word">{way === 'quick' ? 'Typing. The arrow keys move to another cell' : 'Typing. The arrow keys move in the text'}</span>
 }
+const reachOf = (view: SheetView): ReturnType<typeof beyondReach> => beyondReach(view.measured().metrics, view.zoom, Math.max(view.ground.used.rows, view.state.choice.active.row))
+function Reach({ view }: Open): ReactNode {
+  const old = usePart(view.followers, 'state', () => view.links.all.filter((l) => l.state === 'changed').length)
+  const lastRow = usePart(view.followers, 'state', () => reachOf(view)?.lastRow), fromRight = usePart(view.followers, 'state', () => view.sheet.parts.view.fromRight)
+  return <>
+    {old === 0 ? null : <button type="button" className="ao-status-word ao-status-more" data-kind="warn" title="Show them" onClick={() => { if (view.panel !== 'files') view.openPanel('files') }}><Icon name="warning" />{old === 1 ? 'One linked number has changed' : `${old} linked numbers have changed`}</button>}
+    {fromRight ? <span className="ao-status-word ao-status-more" data-kind="warn" title="In Excel column A of this sheet is on the right. Nothing in the file is changed"><Icon name="warning" />Right-to-left sheet, shown from left to right</span> : null}
+    {lastRow === undefined ? null : <button type="button" className="ao-status-word ao-status-more" data-kind="warn" title="The sheet is too tall for the browser at this zoom" onClick={() => { const { zoom } = reachOf(view) ?? view; view.setZoom(zoom); view.revealInNextFrame() }}><Icon name="warning" />Rows below {new Intl.NumberFormat('en').format(lastRow)} need a smaller zoom</button>}
+  </>
+}
 function Sums({ view }: Open): ReactNode {
   const totals = usePart(view.followers, 'totals', () => view.totals.now), date1904 = usePartOfFile(view.host, (file) => file.reader.calculation.date1904)
   if (totals === undefined) return null
@@ -28,7 +39,7 @@ function Sums({ view }: Open): ReactNode {
 const steps = [0.5, 0.75, 0.9, 1, 1.25, 1.5, 2, 3] as const
 export function StatusLine({ view }: Open): ReactNode {
   const zoom = usePart(view.followers, 'state', () => view.zoom), percent = `${Math.round(zoom * 100)}%`
-  return <div className="ao-status"><Mode view={view} /><Sums view={view} />
+  return <div className="ao-status"><Mode view={view} /><Reach view={view} /><Sums view={view} />
     <div className="ao-zoom"><IconPress says="Zoom out" icon="minus" onPress={() => { view.setZoom(zoom - 0.1) }} /><Menu says="Zoom" shown={percent} items={steps.map((step) => ({ says: `${Math.round(step * 100)}%`, on: Math.abs(step - zoom) < 0.005, onPress: () => { view.setZoom(step) } }))} /><IconPress says="Zoom in" icon="plus" onPress={() => { view.setZoom(zoom + 0.1) }} /></div>
   </div>
 }

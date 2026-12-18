@@ -1,9 +1,10 @@
 import type { NonEmpty } from '@office/core'
 import type { Area } from '../model/cell.ts'
+import { drawingsCalled, drawingWithId, type DrawingPlace } from '../model/drawing-place.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
 import { areaName, readAreaName } from '../model/place.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import type { Choice, Pick, Spot } from './states/choosing.ts'
+import { oneCell, type Choice, type Pick, type Spot } from './states/choosing.ts'
 
 export interface SpotKeys { readonly row: RowKey | undefined; readonly column: ColumnKey | undefined }
 export interface ChoiceKeys { readonly active: SpotKeys; readonly picks: NonEmpty<{ readonly from: SpotKeys; readonly to: SpotKeys; readonly pick: Pick }>; readonly current: number }
@@ -46,4 +47,15 @@ export function pickOfPlace(book: WorkbookReader, place: string): { readonly she
   if (rows !== undefined && sheet.rows.positionOf(rows.from) === undefined || columns !== undefined && sheet.columns.positionOf(columns.from) === undefined) return undefined
   const toRow = rows === undefined ? sheet.rows.length : one(sheet.rows.positionOf(rows.to), fromRow), toColumn = columns === undefined ? sheet.columns.length : one(sheet.columns.positionOf(columns.to), fromColumn)
   return { sheet, pick: { from: { row: fromRow, column: fromColumn }, to: { row: toRow, column: toColumn }, whole } }
+}
+export function drawingOfPlace(book: WorkbookReader, place: string): DrawingPlace | undefined {
+  const byId = drawingWithId(book, place), [called, another] = byId === undefined ? drawingsCalled(book, place) : [byId]
+  return another === undefined ? called : undefined
+}
+export interface Start { readonly sheet: SheetReader; readonly choice: Choice; readonly drawing: string | undefined; readonly asked: boolean }
+export function startAt(book: WorkbookReader, place: string | undefined): Start {
+  const cells = place === undefined ? undefined : pickOfPlace(book, place), drawn = place === undefined || cells !== undefined ? undefined : drawingOfPlace(book, place)
+  const sheet = cells?.sheet ?? drawn?.sheet ?? book.sheets.find((s) => s.visibility === 'visible') ?? book.sheets[0]
+  if (sheet === undefined) throw new Error('A workbook has at least one sheet')
+  return { sheet, choice: cells === undefined ? oneCell({ row: 1, column: 1 }) : { active: cells.pick.from, picks: [cells.pick], current: 0 }, drawing: drawn?.drawing.id, asked: cells !== undefined || drawn !== undefined }
 }

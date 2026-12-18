@@ -1,5 +1,5 @@
 import type { Drawing } from './sheet-parts.ts'
-import { quotedSheet } from './address.ts'
+import { quotedSheet, readSpot } from './address.ts'
 import type { SheetReader } from './workbook.ts'
 
 export interface DrawingPlace { readonly sheet: SheetReader; readonly drawing: Drawing }
@@ -17,5 +17,5 @@ export function addressOfDrawing(book: HasSheets, id: string): string | undefine
   const found = drawingWithId(book, id)
   if (found === undefined) return undefined
   const { sheet, drawing } = found, { name } = drawing
-  return `${quotedSheet(sheet.name)}!${name === '' || sheet.parts.drawings.filter((d) => isOf(d, name)).length > 1 ? drawing.id : name}`
+  return `${quotedSheet(sheet.name)}!${name === '' || readSpot(name) !== undefined || sheet.parts.drawings.filter((d) => isOf(d, name)).length > 1 ? drawing.id : name}`
 }

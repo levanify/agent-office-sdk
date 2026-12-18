@@ -56,7 +56,7 @@ export function writeTable(view: View, table: Table, old: Element | undefined, i
   const xmlns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', filter = table.filter === undefined ? undefined : writeFilter(table.filter, view)
   const base = withAttributes(without(old ?? element('table', { xmlns, id }), 'autoFilter'), { id, name: writeEscapedName(table.name), displayName: writeEscapedName(table.name), ref, headerRowCount: table.headings ? undefined : 0, totalsRowCount: table.totals ? 1 : undefined, totalsRowShown: table.totals ? undefined : false })
   const listed = withChild(base, element('tableColumns', { count: columns.length }, columns), order())
-  const look = element('tableStyleInfo', { name: table.look, showFirstColumn: table.firstColumn, showLastColumn: table.lastColumn, showRowStripes: table.rowStripes, showColumnStripes: table.columnStripes })
+  const look = element('tableStyleInfo', { name: table.look === '' ? undefined : table.look, showFirstColumn: table.firstColumn, showLastColumn: table.lastColumn, showRowStripes: table.rowStripes, showColumnStripes: table.columnStripes })
   const styled = table.look === undefined && child(old, 'tableStyleInfo') === undefined ? listed : withChild(listed, look, order())
   return filter === undefined ? styled : withChild(styled, filter, order())
 }

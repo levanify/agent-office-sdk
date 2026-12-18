@@ -27,7 +27,13 @@ function keyed(parent: Element): readonly Keyed[] {
   })
 }
 const text = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
-const same = (a: Element, b: Element): boolean => a === b || writeXml(a, false) === writeXml(b, false)
+function alike(a: Element, b: Element): boolean {
+  if (a === b) return true
+  const names = Object.keys(a.attributes)
+  return a.name === b.name && a.children.length === b.children.length && names.length === Object.keys(b.attributes).length && names.every((n) => a.attributes[n] === b.attributes[n])
+    && a.children.every((c, i) => { const d = b.children[i]; return typeof c === 'string' || typeof d === 'string' || d === undefined ? c === d : alike(c, d) })
+}
+const same = (a: Element, b: Element): boolean => alike(a, b) || writeXml(a, false) === writeXml(b, false)
 const sameOpening = (a: Element, b: Element): boolean => same(withChildren(a, []), withChildren(b, []))
 
 function* differences(before: Element, after: Element, at: string): Generator<Piece | typeof whole> {

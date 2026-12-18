@@ -85,16 +85,16 @@ function changes(sheet: Sheet): void {
   }
 }
 function margin(sheet: Sheet): void {
-  const { view: { doc }, put, laid, from, to } = sheet, { comments, links } = doc.margin
+  const { view: { doc }, put, laid, from, to } = sheet, { comments } = doc.margin
   for (const c of comments) {
     const spot = c.open ? readSpot(c.at) : undefined
     if (spot?.words !== undefined) stretch(sheet, spot.block, spot.words.from, spot.words.to, (context, at) => { filled(colours.comment)(context, at); under(colours.commentLine, [], 1)(context, at) })
     else if (spot !== undefined && c.id === sheet.view.commentShown) stretch(sheet, spot.block, 0, textIn(doc, spot.block).length, filled(colours.comment))
   }
-  for (const l of links) {
+  for (const l of sheet.view.links.all) {
     const home = blockIn(doc, placeFrom(l.id)), piece = home?.element.name !== 'w:p' ? [] : doc.inline(home.element).pieces.filter((x) => x.control !== undefined && child(child(x.control, 'w:sdtPr'), 'w:tag')?.attributes['w:val'] === `office:${l.id}`), [first] = piece, last = piece.at(-1)
     if (home === undefined || first === undefined || last === undefined) continue
-    for (const { page, frame } of laid.framesOf({ block: home.id, offset: first.from }, { block: home.id, offset: last.to }, { from, to })) put(page, { ...frame, height: frame.height + 1 }, under(l.state === 'current' ? colours.link : l.state === 'not_checked_yet' ? colours.break : colours.old, l.state === 'current' ? [1.5, 2] : [4, 2], 1.5))
+    for (const { page, frame } of laid.framesOf({ block: home.id, offset: first.from }, { block: home.id, offset: last.to }, { from, to })) put(page, { ...frame, height: frame.height + 1 }, under(l.state === 'current' ? colours.link : l.state === 'changed' || l.state === 'gone' ? colours.old : colours.break, l.state === 'current' ? [1.5, 2] : [4, 2], 1.5))
   }
 }
 function found(sheet: Sheet): void {

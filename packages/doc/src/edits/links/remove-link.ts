@@ -10,7 +10,7 @@ import { asSteps } from '../undo/put-back.ts'
 export const removeLink = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'removeLink',
   says: 'Cuts the connection to the other file. The number stays, as if typed',
-  input: z.strictObject({ at: At.describe('The place of the linked number, or the ID of the link') }),
+  input: z.strictObject({ at: At.describe('The place of the linked number, or the ID of the link. A chart keeps the numbers that it shows') }),
   resolve: (doc, { at }, context) => {
     const links = linksAt(doc, at), making = new Making(doc, context)
     if (links.length === 0) return refuse('invalid', `There is no linked number at ${at}`)

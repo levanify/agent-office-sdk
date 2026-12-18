@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import type { Link } from '@office/draw'
-import { Empty, IconPress, Part, Press, usePart, useRead } from '@office/draw/editor'
+import { Empty, IconPress, Part, Press, usePart, useRead, type LinkState } from '@office/draw/editor'
 import { readersOf } from '../changing/outside-books.ts'
 import type { Open } from './panel-fields.tsx'
 import { removeLink, removeSource, setOutsideLinks, updateLinks } from './raw-edits.ts'
 
-const states: Readonly<Record<Link['state'], string>> = { current: 'Up to date', changed: 'The number has changed', gone: 'Its source is gone', not_checked_yet: 'Not checked yet' }
+const states: Readonly<Record<LinkState, string>> = { current: 'Up to date', changed: 'The number has changed', gone: 'Its source is gone', not_checked_yet: 'Not checked yet', not_visible_to_you: 'You may not open its file' }
 const when = (moment: string): string => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(moment))
 const gone = 'Its place is gone', most = 200
 function Outside({ view, off }: Open & { readonly off: boolean }): ReactNode {
@@ -17,15 +16,15 @@ function Outside({ view, off }: Open & { readonly off: boolean }): ReactNode {
   </div>)}</Part>
 }
 export function FilesPanel({ view }: Open): ReactNode {
-  const off = !usePart(view.followers, 'state', () => view.canEdit), links = useRead(view.host, ({ reader }) => reader.margin.links.map((l) => ({ ...l, place: reader.addressOf(l.at) ?? gone }))), sources = useRead(view.host, ({ reader }) => reader.margin.sources.map((s) => ({ ...s, place: reader.addressOf(s.at) ?? gone }))), old = links.filter((l) => l.state === 'changed')
+  const off = !usePart(view.followers, 'state', () => view.canEdit), links = usePart(view.followers, 'state', () => view.links.all), sources = useRead(view.host, ({ reader }) => reader.margin.sources.map((s) => ({ ...s, place: reader.addressOf(s.at) ?? gone }))), old = links.filter((l) => l.state === 'changed')
   return <>
     <Outside view={view} off={off} />
     <Part title="Numbers from other files"><p className="ao-quiet">A linked number keeps the number of the other file, and tells you when that one changes</p>
       <div className="ao-sides"><Press says="Add a link" look="plain" off={off} onPress={() => { view.openDialog('fileLink') }} />{links.length === 0 ? null : <Press says={old.length === 0 ? 'Update all' : `Update ${old.length === 1 ? 'one number' : `${old.length} numbers`}`} look={old.length > 0 ? 'main' : 'plain'} off={off} onPress={() => { view.edit([updateLinks('all')], 'Update the links') }} />}</div>
       {links.slice(0, most).map((l) => <div key={l.id} className="ao-thread" data-state={l.state}>
-        <div className="ao-row"><button type="button" className="ao-link-words" disabled={l.place === gone} onClick={() => { view.goToPlace(l.at) }}>{l.place}</button><IconPress says="End this link, and keep the number" icon="close" off={off} onPress={() => { view.edit([removeLink(l.id)], 'End a link') }} /></div>
+        <div className="ao-row"><button type="button" className="ao-link-words" disabled={l.place === undefined} onClick={() => { view.goToPlace(l.at) }}>{l.place ?? gone}</button><IconPress says="End this link, and keep the number" icon="close" off={off} onPress={() => { view.edit([removeLink(l.id)], 'End a link') }} /></div>
         <p><b>{l.shown === '' ? String(l.value ?? '') : l.shown}</b> <span className="ao-quiet">{l.address}</span></p>
-        <div className="ao-row"><span className="ao-said" data-kind={l.state === 'current' ? 'good' : l.state === 'not_checked_yet' ? undefined : 'warn'}>{states[l.state]}</span>{l.state === 'changed' ? <Press says="Update" off={off} onPress={() => { view.edit([updateLinks([l.id])], 'Update a link') }} /> : null}<Press says="Open the file" onPress={() => { view.host.openFile(l.artifact, l.address) }} /></div>
+        <div className="ao-row"><span className="ao-said" data-kind={l.state === 'current' ? 'good' : l.state === 'changed' || l.state === 'gone' ? 'warn' : undefined}>{states[l.state]}</span>{l.state === 'changed' ? <Press says="Update" off={off} onPress={() => { view.edit([updateLinks([l.id])], 'Update a link') }} /> : null}<Press says="Open the file" onPress={() => { view.host.openFile(l.artifact, l.address) }} /></div>
       </div>)}{links.length > most ? <p className="ao-quiet">And {links.length - most} more</p> : null}</Part>
     <Part title="Sources"><p className="ao-quiet">Say where a number comes from. The source stays with its cell</p><div className="ao-sides"><Press says="Add a source for the chosen cell" look="plain" off={off} onPress={() => { view.openDialog('source') }} /></div>
       {sources.length === 0 ? <Empty>No sources yet</Empty> : sources.slice(0, most).map((s) => <div key={s.id} className="ao-thread">

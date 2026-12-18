@@ -1,9 +1,12 @@
 import { z } from 'zod'
-import { refuse, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { LinkedNumber } from '@office/draw'
 import { child, element, numberAt, without, withAttributes, withChild, type Element } from '@office/ooxml'
+import { anchorOf, columnLetters, type Anchor } from './address.ts'
 import type { DeckChange } from './changes.ts'
 import type { DeckReader } from './deck.ts'
 import { toPoints, toUnits } from './ids.ts'
+import { numberShown } from './linked-number.ts'
 import { order } from './order.data.ts'
 import { positionIn, withPosition, plain, transformOf, readTransform } from './position.ts'
 import { pieceChange } from './shape-changes.ts'
@@ -11,7 +14,7 @@ import { FillInput, LineInput, ParagraphStyleInput, TextStyleInput, withFill, wi
 import { gridOf, mapCells, rowsOf, type CellRange, isCovered } from './table-cells.ts'
 import { tableIn } from './table-ids.ts'
 import { lostLinks, shapeAtAddress, type FoundShape } from './targets.ts'
-import { bodyText, changeParagraphs, changeRuns, emptyBody, plainText, replaceWhole } from './text-body.ts'
+import { bodyText, changeParagraphs, changeRuns, emptyBody, plainText, putInside, replaceWhole } from './text-body.ts'
 import { columnIds, rowIds } from './table-ids.ts'
 import { replaced } from './pieces.ts'
 
@@ -22,7 +25,9 @@ export function tableAt(deck: DeckReader, address: string): TablePlace | Refusal
   const table = place.shape.element.name === 'p:graphicFrame' ? tableIn(place.shape.element) : undefined
   return table === undefined ? refuse('invalid', `${address} is a ${place.shape.kind} and not a table`) : { ...place, table }
 }
-export const Texts = z.array(z.array(z.string().max(100_000).nullable()).max(200)).max(1_000).describe('Rows of cells. null leaves a cell as it is')
+const CellContent = z.union([z.string().max(100_000), z.strictObject({ linked: LinkedNumber }), z.null()])
+export type CellContent = z.infer<typeof CellContent>
+export const Texts = z.array(z.array(CellContent).max(200)).max(1_000).describe('Rows of cells. null leaves a cell as it is. { "linked": { "artifact": "a_1", "address": "Model!C12" } } shows a number of a spreadsheet and follows it')
 const inset = z.number().min(0).max(1000).optional()
 export const CellStyleInput = z.strictObject({
   fill: FillInput.optional(), text: TextStyleInput.optional(), paragraph: ParagraphStyleInput.optional(), anchor: z.enum(['top', 'middle', 'bottom']).optional(),
@@ -31,7 +36,8 @@ export const CellStyleInput = z.strictObject({
 })
 export type CellStyleInput = z.infer<typeof CellStyleInput>
 
-export const withCellText = (cell: Element, text: string): Element => replaced(cell, ['a:txBody'], [replaceWhole(child(cell, 'a:txBody') ?? emptyBody('a:txBody'), plainText(text))], order.cell)
+const withCellBody = (cell: Element, change: (body: Element) => Element): Element => replaced(cell, ['a:txBody'], [change(child(cell, 'a:txBody') ?? emptyBody('a:txBody'))], order.cell)
+export const withCellText = (cell: Element, text: string): Element => withCellBody(cell, (body) => replaceWhole(body, plainText(text)))
 const anchors = { top: 't', middle: 'ctr', bottom: 'b' } as const, sides = [['left', 'a:lnL'], ['right', 'a:lnR'], ['top', 'a:lnT'], ['bottom', 'a:lnB']] as const
 export function withCellStyle(cell: Element, style: CellStyleInput): Element {
   const body = child(cell, 'a:txBody') ?? emptyBody('a:txBody'), all = { from: 0, to: bodyText(body).length }, { text, paragraph } = style
@@ -47,19 +53,22 @@ export function withCellStyle(cell: Element, style: CellStyleInput): Element {
   return withChild(withChild(without(cell, 'a:tcPr'), laid, order.cell), settings, order.cell)
 }
 
-export function writtenCells(deck: DeckReader, place: TablePlace, range: CellRange, texts: readonly (readonly (string | null)[])[]): { readonly table: Element; readonly lost: readonly DeckChange[] } | Refusal<'invalid'> {
-  const height = range.bottom - range.top + 1, width = range.right - range.left + 1, rows = rowIds(place.table), columns = columnIds(place.table), lost: DeckChange[] = []
-  if (texts.length > height || texts.some((row) => row.length > width)) return refuse('invalid', `The content is larger than the ${height} rows and ${width} columns of those cells`)
-  let covered: string | undefined
+interface Written { readonly table: Element; readonly lost: readonly DeckChange[]; readonly linked: readonly DeckChange[] }
+export function writtenCells(deck: DeckReader, place: Pick<Anchor, 'slide'> & Required<Pick<Anchor, 'shape'>> & { readonly table: Element }, range: CellRange, content: readonly (readonly CellContent[])[], context: Context): Written | Refusal<'invalid'> {
+  const height = range.bottom - range.top + 1, width = range.right - range.left + 1, rows = rowIds(place.table), columns = columnIds(place.table), lost: DeckChange[] = [], linked: DeckChange[] = [], wrong: Refusal<'invalid'>[] = []
+  if (content.length > height || content.some((row) => row.length > width)) return refuse('invalid', `The content is larger than the ${height} rows and ${width} columns of those cells`)
   const table = mapCells(place.table, (cell, y, x) => {
-    const text = texts[y - range.top]?.[x - range.left], row = rows[y], column = columns[x]
-    if (y < range.top || x < range.left || text === undefined || text === null) return cell
-    if (isCovered(cell)) { if (text !== '') covered = `${String.fromCharCode(65 + (x % 26))}${y + 1}`; return cell }
-    const next = withCellText(cell, text)
-    if (row !== undefined && column !== undefined) lost.push(...lostLinks(deck, { slide: place.slide, shape: place.shape, cell: { row, column } }, child(cell, 'a:txBody'), child(next, 'a:txBody')))
-    return next
+    const said = content[y - range.top]?.[x - range.left], row = rows[y], column = columns[x]
+    if (y < range.top || x < range.left || said === undefined || said === null || row === undefined || column === undefined) return cell
+    if (isCovered(cell)) { if (said !== '') wrong.push(refuse('invalid', `${columnLetters(x + 1)}${y + 1} is covered by a merged cell. Write to the first cell of it`)); return cell }
+    const at = { slide: place.slide, shape: place.shape, cell: { row, column } }, instead = (next: Element): Element => { lost.push(...lostLinks(deck, at, child(cell, 'a:txBody'), child(next, 'a:txBody'))); return next }
+    if (typeof said === 'string') return instead(withCellText(cell, said))
+    const number = numberShown(context, anchorOf(at), said.linked)
+    if (isRefusal(number)) { wrong.push(number); return cell }
+    linked.push(number.change)
+    return instead(withCellBody(withCellText(cell, ''), (body) => putInside(body, { from: 0, to: 0 }, number.field) ?? body))
   })
-  return covered === undefined ? { table, lost } : refuse('invalid', `${covered} is covered by a merged cell. Write to the first cell of it`)
+  return wrong[0] ?? { table, lost, linked }
 }
 
 export function tableChanges(place: TablePlace, next: Element): readonly DeckChange[] {

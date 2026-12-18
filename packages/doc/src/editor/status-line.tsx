@@ -18,7 +18,7 @@ function PageNumber({ view }: Open): ReactNode {
 }
 const steps = [0.5, 0.75, 1, 1.25, 1.5, 2, 3] as const
 export function StatusLine({ view }: Open): ReactNode {
-  const zoom = usePart(view.followers, 'frame', () => Math.round(view.zoom * 100)), old = usePartOfFile(view.host, (v) => v.reader.margin.links.filter((l) => l.state === 'changed').length)
+  const zoom = usePart(view.followers, 'frame', () => Math.round(view.zoom * 100)), old = usePart(view.followers, 'state', () => view.links.all.filter((l) => l.state === 'changed').length)
   return <div className="ao-status"><Mode view={view} />
     {old > 0 ? <button type="button" className="ao-status-word" data-kind="warn" onClick={() => { if (view.panel !== 'links') view.openPanel('links') }}><Icon name="warning" />{many(old, 'linked number has', 'linked numbers have')} changed</button> : null}
     <PageNumber view={view} />

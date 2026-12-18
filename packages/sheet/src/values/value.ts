@@ -35,7 +35,8 @@ export class Block {
   constructor(rows: number, columns: number, values: readonly Scalar[], filled?: { readonly rows: number; readonly columns: number; readonly rest: Scalar }) {
     this.rows = rows
     this.columns = columns
-    this.#filled = { rows: filled?.rows ?? rows, columns: filled?.columns ?? columns, rest: filled?.rest ?? null, values }
+    const whole = filled === undefined || filled.rows >= rows && filled.columns >= columns
+    this.#filled = { rows: filled?.rows ?? rows, columns: filled?.columns ?? columns, rest: whole ? null : filled.rest, values }
   }
   get filled(): Filled { return this.#filled }
   at(row: number, column: number): Scalar {
@@ -66,6 +67,7 @@ export class LeftOut {
   get why(): string { return this.#why }
 }
 export type Value = Scalar | Range | Several | Block | Lambda | LeftOut
+export const rangesIn = (values: readonly Value[]): readonly Range[] => values.flatMap((v) => v instanceof Range ? [v] : v instanceof Several ? v.ranges : [])
 
 export const failures = {
   null: { error: '#NULL!' }, zero: { error: '#DIV/0!' }, value: { error: '#VALUE!' }, reference: { error: '#REF!' }, name: { error: '#NAME?' }, number: { error: '#NUM!' }, missing: { error: '#N/A' }, spill: { error: '#SPILL!' }, calculation: { error: '#CALC!' },

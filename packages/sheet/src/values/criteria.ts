@@ -1,24 +1,11 @@
-import type { Scalar } from '../model/cell.ts'
+import { errorCodes, type Scalar } from '../model/cell.ts'
 import { compareText } from '@office/draw'
 import { leftover, sameWords } from './comparing.ts'
 import { numberIn } from './typed-number.ts'
 import { isFailure } from './value.ts'
+import { hasWildcard, wildcard } from './wildcards.ts'
 
 export type Fits = (value: Scalar) => boolean
-const special = /[.*+?^${}()|[\]\\]/
-export const hasWildcard = (text: string): boolean => /[*?~]/.test(text)
-export function wildcard(pattern: string, where: 'whole' | 'inside' = 'whole'): RegExp {
-  let source = ''
-  for (let i = 0; i < pattern.length; i++) {
-    const c = pattern[i] ?? '', next = pattern[i + 1]
-    const literal = c === '~' && next !== undefined ? next : c
-    if (c === '~' && next !== undefined) i++
-    if (literal === c && c === '*') source += '[\\s\\S]*'
-    else if (literal === c && c === '?') source += '[\\s\\S]'
-    else source += special.test(literal) ? `\\${literal}` : literal
-  }
-  return new RegExp(where === 'whole' ? `^${source}$` : source, 'i')
-}
 const orders = { '=': (d: number) => d === 0, '<>': (d: number) => d !== 0, '<': (d: number) => d < 0, '>': (d: number) => d > 0, '<=': (d: number) => d <= 0, '>=': (d: number) => d >= 0 } as const
 const orderIn = (text: string): keyof typeof orders | undefined => (/^(<>|<=|>=)/.test(text) ? text.startsWith('<>') ? '<>' : text.startsWith('<=') ? '<=' : '>=' : text.startsWith('=') ? '=' : text.startsWith('<') ? '<' : text.startsWith('>') ? '>' : undefined)
 
@@ -34,7 +21,7 @@ export function criterion(wanted: Scalar, date1904 = false): Judge {
   if (text === '') return judge(order === '=' ? said === undefined ? (v) => v === null || v === '' : (v) => v === null : turned ? (v) => v !== null : () => false, { texts: said === undefined ? { words: '' } : 'none', turned })
   const lower = text.toLowerCase()
   if (lower === 'true' || lower === 'false') { const truth = lower === 'true'; return judge((v) => typeof v === 'boolean' ? by(Number(v) - Number(truth)) : turned, { turned }) }
-  const code = /^#[A-Z/0!?]+$/i.test(text) ? text.toUpperCase() : undefined
+  const upper = text.toUpperCase(), code = errorCodes.find((known) => known === upper)
   if (code !== undefined) return judge((v) => (isFailure(v) && v.error === code) === !turned, { turned })
   if (numbers === undefined) {
     const like = hasWildcard(text) ? wildcard(text) : undefined

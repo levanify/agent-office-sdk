@@ -211,9 +211,9 @@ Charts are moved, resized and deleted with `setPosition` and `deleteShapes`, lik
 
 | Edit | Input | Also refused when | Proves |
 | --- | --- | --- | --- |
-| `addSlide` | Layout, position, content for its boxes | The layout is not in this deck | D06 |
-| `duplicateSlide` | Slide, position. For a slide of another deck, that deck and its revision. It then takes the layout with the same name here, and if there is none, its own layout and theme come along. What may come with it follows the [rules for copying](implementation-plan.md#copying) | | D06, H10 |
-| `moveSlides` | Slides, position | | D06 |
+| `addSlide` | Layout, where, content for its boxes | The layout is not in this deck | D06 |
+| `duplicateSlide` | Slide, where. For a slide of another deck, that deck and its revision. It then takes the layout with the same name here, and if there is none, its own layout and theme come along. What may come with it follows the [rules for copying](implementation-plan.md#copying) | | D06, H10 |
+| `moveSlides` | Slides, where | | D06 |
 | `setSlide` | Slide, layout, hidden, section | The layout is not in this deck | D06 |
 | `deleteSlides` | Slides. A deck may have none, as in PowerPoint | | D06, D11 |
 | `addShape` | Kind, position, text, style | | D04, D08, S28 |

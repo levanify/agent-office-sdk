@@ -4,12 +4,15 @@ import type { CellNode } from './cell-node.ts'
 const tallBits = 6, wideBits = 4, mostTiles = 2_048, columnsInSheet = 16_385
 export class WatchedRange {
   readonly range: Range
-  readonly #users = new Set<CellNode>()
+  readonly #users = new Map<CellNode, number>()
   #seen = 0
   constructor(range: Range) { this.range = range }
-  get users(): ReadonlySet<CellNode> { return this.#users }
-  readonly add = (user: CellNode): void => { this.#users.add(user) }
-  readonly remove = (user: CellNode): void => { this.#users.delete(user) }
+  get users(): Iterable<CellNode> { return this.#users.keys() }
+  readonly add = (user: CellNode): void => { this.#users.set(user, (this.#users.get(user) ?? 0) + 1) }
+  readonly remove = (user: CellNode): void => {
+    const times = this.#users.get(user) ?? 0
+    if (times > 1) this.#users.set(user, times - 1); else this.#users.delete(user)
+  }
   firstTime(round: number): boolean { const fresh = this.#seen !== round; this.#seen = round; return fresh }
 }
 const tileOf = (row: number, column: number): number => (row >> tallBits) * 1_024 + (column >> wideBits)

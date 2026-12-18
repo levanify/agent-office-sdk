@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Press, Question, usePart, useRead } from '@office/draw/editor'
+import { ChartCellsDialog, ChartDialog } from './chart-dialogs.tsx'
 import { breakHere } from './command-edits.ts'
 import type { DialogName, DocView } from './doc-view.ts'
 import { anchorHere, linkTargetOf, wordsHere } from './link-target.ts'
@@ -84,6 +85,8 @@ function Dialog({ view, name }: Open & { readonly name: DialogName }): ReactNode
   switch (name) {
     case 'table': return <TableDialog view={view} />
     case 'picture': return <PictureDialog view={view} />
+    case 'chart': return <ChartDialog view={view} />
+    case 'chartCells': return <ChartCellsDialog view={view} />
     case 'link': return <LinkDialog view={view} />
     case 'numberLink': return <NumberLinkDialog view={view} />
     case 'footnote': return <FootnoteDialog view={view} />

@@ -50,7 +50,7 @@ async function picture(work: Work, about: About, role: Role, input: Input): Prom
   const drawn = await work.apart('picture', role, async () => ({ takes: { of: await paperOf(work, about, wanted), place: input.place, index, role }, revision: wanted }))
   if (isRefusal(drawn)) return drawn
   const { made, revision } = drawn, file = fileOf(about.row.id, about.draft?.draft_id ?? 'main')
-  return { revision, body: { title: about.row.title, picture: Buffer.from(made.bytes).toString('base64'), notExact: made.notExact, ...(index + 1 < made.pages ? { next: String(index + 1) } : {}) }, marks: input.revision === undefined ? [{ file, revision, marks: made.marks }] : [] }
+  return { revision, body: { title: about.row.title, picture: Buffer.from(made.bytes).toString('base64'), notExact: made.notExact, ...(index + 1 < made.pages ? { next: String(index + 1) } : {}) }, marks: wanted === now(about) ? [{ file, revision, marks: made.marks }] : [] }
 }
 async function sourceOf(work: Work, from: string): Promise<{ readonly id?: string; readonly from?: string }> {
   const id = /\bup_\w+/.exec(from)?.[0]
@@ -59,15 +59,15 @@ async function sourceOf(work: Work, from: string): Promise<{ readonly id?: strin
   return its === undefined ? { from: from.replace(id, 'a file that you cannot open') } : { id, from: from.replace(id, `"${its.name}"`) }
 }
 async function sources(work: Work, id: string, all: readonly PlacedLink[], steps: readonly Trace[], place: string | undefined): Promise<readonly unknown[]> {
-  const rows = new Map((await work.tx.all(link.into, { artifact: id })).map((l) => [l.place, l])), links = new Map(all.map((l) => [l.shownAt, l])), out: unknown[] = []
+  const rows = new Map((await work.tx.all(link.into, { artifact: id })).map((l) => [l.link_id, l])), links = new Map(all.map((l) => [l.id, l])), out: unknown[] = []
   const linked = async (l: PlacedLink, depth: number | undefined): Promise<unknown> => {
-    const its = await work.tx.one(artifact.one, { id: l.artifact }), row = rows.get(l.place), at = { place: l.shownAt, value: l.shown, ...(depth === undefined ? {} : { depth }) }
+    const its = await work.tx.one(artifact.one, { id: l.artifact }), row = rows.get(l.id), at = { place: l.shownAt, value: l.shown, ...(depth === undefined ? {} : { depth }) }
     if (its === undefined || its.role === null) return { ...at, from: 'Another file that you cannot open', state: 'not_visible_to_you' }
     return { ...at, id: its.id, from: `${l.address} in "${its.title}"`, state: its.gone ? 'gone' : row === undefined ? 'not_checked_yet' : row.state !== 'current' ? row.state : row.checked_to < its.revision ? 'not_checked_yet' : 'current' }
   }
-  for (const { isLink, ...step } of steps) {
-    const its = isLink === true ? links.get(step.place) : undefined
-    if (its === undefined) out.push({ ...step, ...await sourceOf(work, step.from), state: 'current' }); else { out.push(await linked(its, step.depth)); links.delete(step.place) }
+  for (const { link: linkId, ...step } of steps) {
+    const its = linkId === undefined ? undefined : links.get(linkId)
+    if (its === undefined) out.push({ ...step, ...await sourceOf(work, step.from), state: 'current' }); else { out.push(await linked(its, step.depth)); links.delete(its.id) }
   }
   if (place === undefined) for (const l of links.values()) out.push(await linked(l, undefined))
   return out
@@ -81,7 +81,7 @@ async function waitingIn(work: Work, opened: About, input: Input): Promise<Answe
   const its = await work.tx.one(draft.one, { id: input.draft }), no = mayOpenDraft(its, opened)
   if (no !== undefined) return no
   const items = (await work.tx.all(reviewItem.of, { draft: input.draft })).filter((i) => i.artifact_id === input.id)
-  return { title: opened.row.title, clashes: items.map((i) => ({ ...i.shown, item: i.id, place: i.shown_at, why: i.why, ...(i.choice === null ? {} : { choice: i.choice }) })) }
+  return { title: opened.row.title, clashes: items.map((i) => ({ ...i.shown, item: i.id, place: i.shown_at, why: i.why, ...(i.choice === null ? {} : { choice: i.choice }), ...(i.suggestion === null ? {} : { suggests: i.suggestion.choice, suggestsWhy: i.suggestion.why, suggestedBy: i.suggestion.by }) })) }
 }
 interface Reading { readonly part: ReadPart; readonly links: readonly PlacedLink[]; readonly revision: number; readonly marks: Marks }
 async function reading(work: Work, about: About, input: Input, what: ReadKind): Promise<Reading | Refusal> {
@@ -95,7 +95,7 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
   const no = isNow ? undefined : oldEnough(about, revision)
   if (no !== undefined) return no
   const found = await work.apart('read', role ?? '', async () => ({ takes: { of: await paperOf(work, about, revision), ask }, revision }))
-  return isRefusal(found) ? found : { ...found.made, revision: found.revision, marks: input.revision === undefined ? [{ file: fileOf(row.id, branch), revision: found.revision, marks: Object.fromEntries(found.made.part.marks) }] : [] }
+  return isRefusal(found) ? found : { ...found.made, revision: found.revision, marks: isNow ? [{ file: fileOf(row.id, branch), revision: found.revision, marks: Object.fromEntries(found.made.part.marks) }] : [] }
 }
 async function isLight(work: Work, { row, draft: its }: About): Promise<boolean> {
   return work.isOpen(row.id, its?.draft_id ?? 'main') || ((await work.tx.one(snapshot.before, { artifact: row.id, revision: row.revision }))?.size ?? 0) < heavy

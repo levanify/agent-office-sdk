@@ -10,7 +10,7 @@ import { asSteps } from '../undo/put-back.ts'
 export const deleteTableColumns = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'deleteTableColumns',
   says: 'Deletes columns of a table. The others keep their width',
-  input: z.strictObject({ table: At, columns: z.array(z.int().min(1)).min(1).max(63).describe('Their numbers, from 1'), linkMayGo: z.boolean().optional() }),
+  input: z.strictObject({ table: At, columns: z.array(z.int().min(1)).min(1).max(63).describe('Their numbers, from 1'), linksMayGo: z.boolean().optional() }),
   resolve: (doc, input, context) => {
     const at = tableAt(doc, input.table), gone = new Set(input.columns.map((n) => n - 1)), making = new Making(doc, context)
     if (isRefusal(at)) return at
@@ -18,7 +18,7 @@ export const deleteTableColumns = defineEdit<DocReader, Doc>()({
     if (input.columns.some((n) => n > now)) return refuse('invalid', `That table has ${now} columns`)
     if (gone.size === now) return refuse('invalid', 'That would remove every column. Delete the table instead')
     const next = withoutColumns(at.element, gone, making.block), lost = lostLinks(doc, [at.element], [next])
-    return keepsLinks(lost, input.linkMayGo) ?? making.steps([...insteadOf(doc, [next]), ...lost])
+    return keepsLinks(lost, input.linksMayGo) ?? making.steps([...insteadOf(doc, [next]), ...lost])
   },
   example: { table: 'table 1', columns: [2] },
 })

@@ -16,7 +16,7 @@ export function longDocument(parts: number): Uint8Array {
   const file = new OpenArtifact(doc, doc.empty('A long report')), context = contextFrom('l')
   let at = 0
   const sentence = (): string => `${Array.from({ length: 90 }, () => { at = (at * 7 + 3) % 1009; return words[at % words.length] ?? '' }).join(' ')}.`
-  const blocks = Array.from({ length: parts }, (_, part) => [{ paragraph: `Part ${part + 1}`, named: 'Heading 1' }, ...Array.from({ length: 8 }, () => ({ paragraph: sentence() })), { table: { rows: Array.from({ length: 12 }, (_row, r) => [`Row ${r + 1}`, '48.2', '56.9', '18%']), headerRows: 1 } }]).flat()
+  const blocks = Array.from({ length: parts }, (_, part) => [{ paragraph: `Part ${part + 1}`, named: 'Heading 1' }, ...Array.from({ length: 8 }, () => ({ paragraph: sentence() })), { table: { content: Array.from({ length: 12 }, (_row, r) => [`Row ${r + 1}`, '48.2', '56.9', '18%']), headingRows: 1 } }]).flat()
   const steps: readonly RawEdit[] = [{ edit: 'insertBlocks', where: 'start', blocks }, { edit: 'setHeaderFooter', kind: 'footer', content: [{ paragraph: [{ text: 'Page ' }, { field: 'page' }, { text: ' of ' }, { field: 'pages' }] }] }]
   for (const step of steps) did(file, [step], context)
   return file.save()

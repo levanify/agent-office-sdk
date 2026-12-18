@@ -19,7 +19,9 @@ export interface RowLabels {
 export interface Rows { readonly keys: readonly number[]; readonly labels: RowLabels }
 
 export interface PointStyle { readonly key: number; readonly parts: readonly Element[] }
-export type PointLabel = { readonly key: number; readonly gone: true } | { readonly key: number; readonly gone?: undefined; readonly parts: readonly Element[] }
+export const labelTints = ['light1', 'dark1'] as const
+export type LabelTint = (typeof labelTints)[number]
+export type PointLabel = { readonly key: number; readonly gone: true } | { readonly key: number; readonly gone?: undefined; readonly tint?: undefined; readonly parts: readonly Element[] } | { readonly key: number; readonly gone?: undefined; readonly tint: LabelTint }
 export const labelContents = ['value', 'category', 'series', 'percent', 'size', 'key'] as const
 export type LabelContent = (typeof labelContents)[number]
 export const labelPlaces = ['above', 'below', 'left', 'right', 'centre', 'inside_end', 'inside_base', 'outside_end', 'best'] as const

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import type { Comment, Link } from '@office/draw'
-import { IconPress, Press, usePart, usePartOfFile, useRead } from '@office/draw/editor'
+import type { Comment } from '@office/draw'
+import { IconPress, Press, usePart, usePartOfFile, useRead, type LinkState } from '@office/draw/editor'
 import { addressOf } from '../model/address.ts'
 import { trackedChanges } from '../model/change-list.ts'
 import { anchorHere } from './link-target.ts'
@@ -34,18 +34,18 @@ export function CommentsPanel({ view }: Open): ReactNode {
     {shown.length === 0 ? <Empty>No comments yet</Empty> : <div className="ao-panel-part">{shown.map((c) => <Thread key={c.id} view={view} comment={c} shown={c.id === chosen} />)}</div>}
   </>
 }
-const states: Readonly<Record<Link['state'], string>> = { current: 'Up to date', changed: 'The number has changed', gone: 'Its source is gone', not_checked_yet: 'Not checked yet' }
+const states: Readonly<Record<LinkState, string>> = { current: 'Up to date', changed: 'The number has changed', gone: 'Its source is gone', not_checked_yet: 'Not checked yet', not_visible_to_you: 'You cannot open its file' }
 export function LinksPanel({ view }: Open): ReactNode {
-  const links = useRead(view.host, ({ reader }) => reader.margin.links.map((l) => ({ ...l, place: addressOf(reader, l.at) ?? gone }))), canEdit = usePart(view.followers, 'state', () => view.canEdit), old = links.filter((l) => l.state === 'changed')
+  const links = usePart(view.followers, 'state', () => view.links.all), canEdit = usePart(view.followers, 'state', () => view.canEdit), old = links.filter((l) => l.state === 'changed')
   return <>
     <Part title="Numbers from spreadsheets">
       <p className="ao-quiet">A linked number keeps the number of its spreadsheet, and tells you when that one changes</p>
       {canEdit ? <div className="ao-sides"><Press says="Add a link" look="plain" off={!view.can('linkTo')} onPress={() => { view.openDialog('numberLink') }} />{links.length === 0 ? null : <Press says={old.length === 0 ? 'Update all' : `Update ${old.length === 1 ? 'one number' : `${old.length} numbers`}`} look={old.length > 0 ? 'main' : 'plain'} off={old.length === 0} onPress={() => { view.edit([updateLinks('all')], 'Update the links') }} />}</div> : null}
     </Part>
     {links.length === 0 ? <Empty>Nothing is linked yet</Empty> : <div className="ao-panel-part ao-list">{links.map((l) => <div key={l.id} className="ao-thread" data-state={l.state}>
-      <div className="ao-row"><button type="button" className="ao-link-words" onClick={() => { view.goToPlace(l.at) }}>{withCapital(short(l.place))}</button>{canEdit ? <IconPress says="End this link, and keep the number" icon="close" onPress={() => { view.edit([removeLink(l.id)], 'End a link') }} /> : null}</div>
+      <div className="ao-row"><button type="button" className="ao-link-words" onClick={() => { view.goToPlace(l.at) }}>{withCapital(short(l.place ?? gone))}</button>{canEdit ? <IconPress says="End this link, and keep the number" icon="close" onPress={() => { view.edit([removeLink(l.id)], 'End a link') }} /> : null}</div>
       <p><b>{l.shown === '' ? String(l.value ?? '') : l.shown}</b> <span className="ao-quiet">{l.address}</span></p>
-      <div className="ao-row"><span className="ao-said" data-kind={l.state === 'current' ? 'good' : l.state === 'not_checked_yet' ? undefined : 'warn'}>{states[l.state]}</span>{l.state === 'changed' && canEdit ? <Press says="Update" onPress={() => { view.edit([updateLinks([l.id])], 'Update a link') }} /> : null}<Press says="Open the file" onPress={() => { view.host.openFile(l.artifact, l.address) }} /></div>
+      <div className="ao-row"><span className="ao-said" data-kind={l.state === 'current' ? 'good' : l.state === 'changed' || l.state === 'gone' ? 'warn' : undefined}>{states[l.state]}</span>{l.state === 'changed' && canEdit ? <Press says="Update" onPress={() => { view.edit([updateLinks([l.id])], 'Update a link') }} /> : null}<Press says="Open the file" off={l.state === 'not_visible_to_you'} onPress={() => { view.host.openFile(l.artifact, l.address) }} /></div>
     </div>)}</div>}
   </>
 }

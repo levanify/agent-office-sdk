@@ -1,7 +1,7 @@
 import { defineEdit, isRefusal, listOf, placeFrom, record, UserText } from '@office/core'
 import { z } from 'zod'
 import { hereOf, within } from '../../changing/edit-parts.ts'
-import { CellAddress, LinksMayGo, OldIsFine, RangeAddress } from '../../changing/inputs.ts'
+import { LinksMayGo, OldIsFine, RangeAddress } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
 import { seedFrom } from '../../changing/new-keys.ts'
 import { partsArrive } from '../../changing/parts-arrive.ts'
@@ -21,7 +21,7 @@ import { undoable } from '../undo/put-back.ts'
 export const copyCells = defineEdit<WorkbookReader, Workbook>()({
   name: 'copyCells', version: 1, role: 'editor', says: 'Copy cells to another place. Formulas shift, as in Excel. Copy values onto themselves to turn formulas into numbers',
   input: z.strictObject({
-    from: RangeAddress, to: z.union([CellAddress, RangeAddress]).describe('The first cell of the copy. A range of several times the size is filled with copies'), what: z.enum(['everything', 'values', 'formulas', 'formats']).optional(),
+    from: RangeAddress, to: RangeAddress.describe('The first cell of the copy, such as Revenue!C12. A range of several times the size is filled with copies'), what: z.enum(['everything', 'values', 'formulas', 'formats']).optional(),
     swap: z.boolean().optional().describe('Rows become columns'), skipBlanks: z.boolean().optional(), visibleOnly: z.boolean().optional(), combine: z.enum(['add', 'subtract', 'multiply', 'divide']).optional().describe('Work the copied numbers into the ones that are there'), linksMayGo: LinksMayGo, oldIsFine: OldIsFine,
   }),
   stored: record({ from: SheetId, area: Area, pasted: Pasted, frozen: z.boolean(), oldIsFine: z.boolean().optional(), bring: record({ seed: UserText, rules: z.boolean(), notes: z.boolean(), blocks: listOf(Area) }).optional() }),

@@ -46,13 +46,13 @@ describe('typing over a choice', () => {
     expect(first === undefined ? 0 : file.reader.formatting.paragraph(first.element).outline).toBeUndefined()
   })
   it('W03 empties the cells and deletes the paragraphs between when a choice ends inside a table', () => {
-    const file = opened([{ paragraph: 'Before' }, { paragraph: 'Middle' }, { table: { rows: [['a', 'b'], ['c', 'd']] } }, { paragraph: 'After' }])
+    const file = opened([{ paragraph: 'Before' }, { paragraph: 'Middle' }, { table: { content: [['a', 'b'], ['c', 'd']] } }, { paragraph: 'After' }])
     const { texts, caret } = go(file, (d, at) => replaced(d, flow(d), { from: at(0, 3), to: at(3, 1) }, ''))
     expect(texts.slice(0, 5)).toEqual(['Bef', '', '', 'c', 'd'])
     expect(caret).toEqual([0, 3])
   })
   it('W03 deletes a whole table that lies between two chosen paragraphs', () => {
-    const { texts } = go(opened([{ paragraph: 'Before' }, { table: { rows: [['a', 'b']] } }, { paragraph: 'After' }]), (d, at) => replaced(d, flow(d), { from: at(0, 3), to: at(3, 2) }, 'X'))
+    const { texts } = go(opened([{ paragraph: 'Before' }, { table: { content: [['a', 'b']] } }, { paragraph: 'After' }]), (d, at) => replaced(d, flow(d), { from: at(0, 3), to: at(3, 2) }, 'X'))
     expect(texts[0]).toBe('BefXter')
   })
   it('W01 begins a new paragraph in the middle, at the start and over a choice', () => {

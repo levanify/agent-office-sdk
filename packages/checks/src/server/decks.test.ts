@@ -22,7 +22,7 @@ describe('a deck on the real server', () => {
 
   const pitch = async (who: Caller, title: string): Promise<string> => {
     const id = idIn(await who.do('create', { type: 'deck', title, in: acme.shared }))
-    await who.edit(id, [{ edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'Revenue grew 12%' }, { edit: 'addSlide', layout: 'Title and Content', position: 'end', title: 'What comes next' }])
+    await who.edit(id, [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Revenue grew 12%' }, { edit: 'addSlide', layout: 'Title and Content', where: 'end', title: 'What comes next' }])
     return id
   }
   const texts = async (who: Caller, id: string, more: Readonly<Record<string, unknown>> = {}): Promise<readonly string[]> => listIn(await who.read(id, more), 'text', Text).map((t) => t.text)
@@ -62,7 +62,7 @@ describe('a deck on the real server', () => {
   })
   it('F03 takes a pptx file, edits it and gives it back with everything else as it was', async () => {
     const before = writeDeck(emptyDeck('Made elsewhere')).bytes, id = idIn(await acme.boss.do('create', { type: 'deck', title: 'Arrived', from: await arrive('Arrived.pptx', before), in: acme.shared }))
-    await acme.boss.edit(id, [{ edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'Added here' }, { edit: 'setNotes', slide: 'Slide 1', text: 'Say this' }])
+    await acme.boss.edit(id, [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Added here' }, { edit: 'setNotes', slide: 'Slide 1', text: 'Say this' }])
     const full = readDeck(await bytesAt(await acme.boss.do('download', { id, format: 'office' })), 'x').deck, [slide] = full.slides
     expect(slide === undefined ? [] : [shapesOn(full.tree(slide.path)).map((s) => s.name), notesOf(full, slide.path)]).toEqual([['Title 1'], 'Say this'])
   })
@@ -87,6 +87,21 @@ describe('a deck on the real server', () => {
     expect(await texts(acme.boss, id, { place: 'Slide 1/Title 1' })).toEqual(['Revenue grew 51'])
     expect(await trace()).toEqual(holding({ id: source, state: 'current' }))
   })
+  it('H03 updates a chart and a number from one spreadsheet in the same call, and the link of the chart says so', async () => {
+    const source = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Drivers', in: acme.shared })), id = await pitch(acme.boss, 'Charted')
+    await acme.boss.edit(source, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['', 'Cloud'], ['2024', 310], ['2025', 320]] }])
+    const agent = await agentOf(acme.boss), from = { artifact: source, address: 'Sheet1!B3' }
+    good(await send(agent, id, await agent.read(id), [{ edit: 'addChart', on: 'Slide 2', kind: 'column', name: 'Growth', data: { artifact: source, range: 'Sheet1!A1:B3' } }, { edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: '12%' }, ...from }]))
+    await agent.edit(source, [{ edit: 'setCells', at: 'Sheet1!B3', values: [[777]] }])
+    const trace = async (): Promise<string> => JSON.stringify((await agent.do('fetch', { id, what: 'trace' }))['sources'])
+    await expect.poll(trace, { timeout: 10_000 }).toContain('"changed"')
+    await agent.edit(id, [{ edit: 'updateLinks', links: 'all' }])
+    expect(await trace()).not.toContain('"changed"')
+    expect(await trace()).toMatch(/Sheet1!A1:B3 in/)
+    const said = JSON.stringify(await agent.do('fetch', { id, what: 'content' }))
+    expect(said.match(/777/g)?.length).toBeGreaterThanOrEqual(2)
+    expect(said).not.toContain('320')
+  })
   it('P05 keeps speaker notes and comments from a viewer, in readings, searches and downloads', async () => {
     const id = await pitch(acme.boss, 'Shown'), vic = await joins(office, acme, 'vic', 'viewer'), com = await joins(office, acme, 'com', 'commenter')
     await acme.boss.edit(id, [{ edit: 'setNotes', slide: 'Slide 1', text: 'secret plan' }])
@@ -106,7 +121,7 @@ describe('a deck on the real server', () => {
   it('P12 brings a slide from another deck that the person may open, without its notes, and nothing from one they may not', async () => {
     const source = await pitch(acme.boss, 'Source of slides'), ed = await joins(office, acme, 'ed', 'editor'), to = idIn(await ed.do('create', { type: 'deck', title: 'Taking' })), closed = idIn(await acme.boss.do('create', { type: 'deck', title: 'Closed' }))
     await acme.boss.edit(source, [{ edit: 'setNotes', slide: 'Slide 1', text: 'secret plan' }])
-    await acme.boss.edit(closed, [{ edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'Closed words' }])
+    await acme.boss.edit(closed, [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Closed words' }])
     const taken = numberIn(await ed.read(source))
     await ed.edit(to, [{ edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: source, revision: taken } }])
     expect(await texts(ed, to)).toEqual(['Revenue grew 12%'])

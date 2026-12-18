@@ -17,7 +17,7 @@ function ground(filled: readonly string[], more: { readonly hidden?: readonly nu
   for (const row of more.hidden ?? []) sheet.putRowSize(rowKey(row), { hidden: true, level: Amount.parse(0), folded: false })
   return groundOf(sheet)
 }
-it('S17 jumps with Ctrl and an arrow as Excel does', () => {
+it('E12 jumps with Ctrl and an arrow as Excel does', () => {
   const g = ground(['B2:B5', 'B9', 'D2'])
   const jumps: readonly (readonly [string, Direction, string])[] = [['B2', 'down', 'B5'], ['B5', 'down', 'B9'], ['B9', 'down', 'B1048576'], ['B1', 'down', 'B2'], ['B3', 'up', 'B2'], ['B2', 'up', 'B1'], ['B2', 'right', 'D2'], ['D2', 'right', 'XFD2'], ['A1', 'left', 'A1'], ['XFD2', 'left', 'D2'], ['B7', 'up', 'B5']]
   for (const [from, way, to] of jumps) expect(`${from} ${way} ${name(edgeOfData(g, at(from), way))}`).toBe(`${from} ${way} ${to}`)

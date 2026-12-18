@@ -16,5 +16,8 @@ export function commentSaid({ margin }: Pick<HasMargin, 'margin'>, id: string): 
 }
 export const commentThere = ({ margin }: Pick<HasMargin, 'margin'>, id: CommentId): Refusal<'deleted'> | undefined => (margin.comments.some((c) => c.id === id) ? undefined : refuse('deleted', 'This comment is not there any more. Read the comments again'))
 export const newComment = (ids: Context['ids']): CommentId => CommentId.parse(`m_${ids.next()}`)
-export const linksAt = (file: HasMargin, at: string): readonly Link[] => { const anchor = file.anchorFor(at); return file.margin.links.filter((l) => l.id === at || anchor !== undefined && (l.at === anchor || l.at.startsWith(`${anchor}/`))) }
+export function linksAt(file: HasMargin, at: string): readonly Link[] {
+  const anchor = file.anchorFor(at), inside = (place: string | undefined, whole: string): boolean => place === whole || place?.startsWith(`${whole}/`) === true
+  return file.margin.links.filter((l) => l.id === at || inside(l.at, at) || inside(file.addressOf(l.at)?.toLowerCase(), at.toLowerCase()) || (anchor !== undefined && inside(l.at, anchor)))
+}
 export const linksThere = ({ margin }: Pick<HasMargin, 'margin'>, ids: readonly string[]): Refusal<'deleted'> | undefined => (ids.every((id) => margin.links.some((l) => l.id === id)) ? undefined : refuse('deleted', 'A linked number is not there any more. Read the file again'))

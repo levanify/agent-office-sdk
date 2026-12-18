@@ -30,8 +30,8 @@ export function newLine(s: NewSeries, number: number, drawn: Drawn, labels?: Lab
   return { number, name: s.name, values: withFormat(s.values), look: seriesLook(drawn, number), marker: drawn === 'line' ? noMarker() : undefined, smooth: false, points: [], labels, kept: seriesKept(drawn) }
 }
 export function newDots(s: NewDots, number: number, sized: boolean, size: number): Dots {
-  const labels = s.texts === undefined ? undefined : plainLabels('right', { shows: [], cells: s.texts, words: words({ size, colour: { theme: 'tx1', lighter: 0.35 } }) })
-  const look = sized ? withLine(withFill(undefined, { ...seriesColour(number), lighter: 0.2 }), { colour: { theme: 'bg1' }, width: 0.75 }) : seriesLook('dots', number)
+  const labels = s.texts === undefined ? undefined : plainLabels('right', { shows: [], cells: s.texts, words: words({ size, colour: { theme: 'dark1', lighter: 0.35 } }) })
+  const look = sized ? withLine(withFill(undefined, { ...seriesColour(number), lighter: 0.2 }), { colour: { theme: 'light1' }, width: 0.75 }) : seriesLook('dots', number)
   return { number, name: s.name, keys: s.keys ?? s.y.values.map((_, i) => i), x: withFormat(s.x), y: withFormat(s.y), size: s.size === undefined ? undefined : withFormat(s.size), look, marker: sized ? undefined : dotMarker(asColourElement(seriesColour(number))), smooth: false, points: [], labels, kept: sized ? [...seriesKept('bubble'), element('c:bubble3D', { val: 0 })] : [] }
 }
 
@@ -56,7 +56,7 @@ function tablePlot(kind: ChartKind, data: NewTable, house: House, counter: Count
   const count = data.series[0]?.values.values.length ?? 0, rows: Rows = { keys: data.keys ?? Array.from({ length: count }, (_, i) => i), labels: data.labels }, size = house.size - 1
   const [group, stack] = plainKinds[kind] ?? ['column', 'none'], drawn = drawnAs({ kind: group, stack }), flat = group === 'bar'
   if (kind === 'pie' || kind === 'doughnut') {
-    const round = kind === 'pie' ? 'pie' : 'rings', labels = kind === 'pie' ? plainLabels('outside_end', { shows: ['category', 'percent'], separator: '\n', format: { code: '0%', linked: false }, words: words({ size }) }) : plainLabels(undefined, { shows: ['percent'], format: { code: '0%', linked: false }, words: words({ size, bold: true, colour: { theme: 'bg1' } }) })
+    const round = kind === 'pie' ? 'pie' : 'rings', labels = kind === 'pie' ? plainLabels('outside_end', { shows: ['category', 'percent'], separator: '\n', format: { code: '0%', linked: false }, words: words({ size }) }) : plainLabels(undefined, { shows: ['percent'], format: { code: '0%', linked: false }, words: words({ size, bold: true, colour: { theme: 'light1' } }) })
     const lines = some(data.series.map((s) => newLine(s, counter.take(), round, labels)))
     if (lines === undefined) return refuse('no_numbers', 'A chart needs at least one series')
     if (lines[0].values.values.some((v) => typeof v === 'number' && v < 0)) return refuse('invalid', 'A pie cannot show a value below zero')
@@ -64,7 +64,7 @@ function tablePlot(kind: ChartKind, data: NewTable, house: House, counter: Count
     return { legend: kind === 'pie' ? 'none' : 'bottom', plot: kind === 'pie' ? { kind: 'pie', rows, shown, notShown, turned: 0, varied: true, kept: [] } : { kind: 'rings', rows, series: lines, hole: 60, turned: 0, varied: true, kept: [] } }
   }
   const labelled = kind !== 'combo' && group !== 'line' && group !== 'area' && (stack === 'none' ? direct(data.series.length, count) : data.series.length * count <= 40)
-  const labels = labelled ? plainLabels(stack === 'none' ? 'outside_end' : 'centre', { words: words({ size, colour: stack === 'none' ? { theme: 'tx1', lighter: 0.35 } : { theme: 'bg1' } }) }) : undefined
+  const labels = labelled ? plainLabels(stack === 'none' ? 'outside_end' : 'centre', { words: words({ size, colour: stack === 'none' ? { theme: 'dark1', lighter: 0.35 } : { theme: 'light1' } }) }) : undefined
   const lines = some(data.series.map((s) => newLine(s, counter.take(), drawn, labels)))
   if (lines === undefined) return refuse('no_numbers', 'A chart needs at least one series')
   const usual = usualAxes(data.labels, lines[0].values.format, flat, true), percent = stack === 'percent' ? { ...usual, y: { ...usual.y, format: { code: '0%', linked: false } } } : usual
@@ -119,7 +119,7 @@ export function newChart(wanted: NewChart, house: House): Chart | Refusal<Wrong>
   const spec: ChartSpec = {
     plot: made.plot, title: title === undefined || title === '' ? undefined : chartTitle(title, house), titleGone: title === undefined || title === '', layout: made.layout, finance,
     legend: made.legend === 'none' ? undefined : { ...legendAt(made.legend), leftOut: numbers.filter((n) => hidden.has(n)), words: words({ size: house.size - 1 }) },
-    look: house.background ? withLine(withFill(undefined, { theme: 'bg1' }), { colour: 'none' }) : withLine(withFill(undefined, 'none'), { colour: 'none' }), words: chartWords(house),
+    look: house.background ? withLine(withFill(undefined, { theme: 'light1' }), { colour: 'none' }) : withLine(withFill(undefined, 'none'), { colour: 'none' }), words: chartWords(house),
     blanks: 'gap', onlyVisible: true, from1904: house.from1904 ?? false, source: wanted.source, straights: [], nextSeries: counter.next(), nextRow: nextRow(made.plot), keptOutside: wanted.keptOutside ?? [], keptInside: [], keptInPlot: [], prefixes: [],
   }
   return settled(spec)

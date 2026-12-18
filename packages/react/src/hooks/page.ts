@@ -67,3 +67,10 @@ export function moveToRow(from: HTMLElement, by: number): void {
   const rows = [...from.closest('ul')?.querySelectorAll<HTMLElement>('[data-row]') ?? []]
   rows[rows.indexOf(from) + by]?.focus()
 }
+export const standsBefore = (door: HTMLElement | null): (() => void) | undefined => {
+  if (door === null) return undefined
+  const was = document.activeElement
+  door.querySelector('input')?.focus()
+  return () => { if (was instanceof HTMLElement) queueMicrotask(() => { if (was.isConnected) was.focus({ preventScroll: true }) }) }
+}
+export const letGoOfKeys = ({ currentTarget, detail }: { readonly currentTarget: HTMLElement; readonly detail: number }): void => { if (detail > 0) currentTarget.blur() }

@@ -47,6 +47,7 @@ export class StripPictures {
     const { context } = surface, scale = width / deck.size.width
     this.#painter ??= new PagePainter({ path: (path) => new Path2D(path), picture: pictures.picture }, fonts)
     context.globalAlpha = 1
+    context.imageSmoothingQuality = 'high'
     context.fillStyle = '#ffffff'
     context.fillRect(0, 0, surface.width, surface.height)
     if (page === undefined) return true

@@ -1,5 +1,7 @@
 import { placeFrom, refuse, some, type NonEmpty, type Refusal, type Touch } from '@office/core'
+import { chartStepTouches, whyNotChartStep } from '@office/draw'
 import { fromBase64 } from './base64.ts'
+import { chartsRead } from './charts.ts'
 import type { Doc, DocReader } from './doc.ts'
 import { readBlockId, type BlockId } from './ids.ts'
 import type { Part } from './parts.ts'
@@ -21,6 +23,7 @@ function applyOne(doc: Doc, step: Step): void {
     case 'link': doc.putLink(step.id, step.link ?? undefined); return
     case 'source': doc.putSource(step.id, step.source ?? undefined); return
     case 'title': doc.rename(step.title); return
+    case 'chart': doc.followChart(step.step); return
   }
 }
 export function applySteps(doc: Doc, { steps }: Steps): Steps {
@@ -52,6 +55,9 @@ export function checkSteps(doc: DocReader, { steps }: Steps): StepRefusal | unde
     } else if (step.kind === 'part') {
       if (step.part === null) parts.delete(step.path); else parts.add(step.path)
       if (step.part?.xml !== undefined) for (const id of idsIn(readKept(step.part.xml))) made.add(id)
+    } else if (step.kind === 'chart') {
+      const why = whyNotChartStep(chartsRead(doc), step.step)
+      if (why !== undefined) return refuse(why.refused === 'deleted' ? 'deleted' : 'changed', why.message)
     } else if ((step.kind === 'slot' || step.kind === 'relation') && !parts.has(step.path) && doc.part(step.path) === undefined) return refuse('deleted', 'That part of the file is no longer there')
   }
   return undefined
@@ -70,6 +76,7 @@ function touchesOfOne(doc: DocReader, step: Step, made: ReadonlySet<string>): re
     case 'slot': return [{ writes: step.key.startsWith('w:style/') ? stylePlace(step.key.slice(8)) : placeFrom(`part/${step.path}/${step.key}`), what: 'content' }]
     case 'link': case 'source': return [{ writes: placeFrom(step.id), what: 'content' }]
     case 'title': return [{ writes: titlePlace(), what: 'content' }]
+    case 'chart': return chartStepTouches(chartsRead(doc), step.step)
     case 'part': case 'relation': return []
   }
 }

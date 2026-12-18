@@ -13,7 +13,7 @@ export interface ParagraphLook {
   readonly align: 'left' | 'centre' | 'right' | 'justified' | 'distributed'; readonly style: string | undefined; readonly list: 'bullet' | 'numbers' | undefined; readonly level: number; readonly before: number; readonly after: number; readonly line: number | { readonly points: number }
   readonly indent: number; readonly firstLine: number; readonly rightToLeft: boolean; readonly keepNext: boolean; readonly keepLines: boolean; readonly newPage: boolean; readonly fill: string | undefined; readonly heading: number | undefined
 }
-export interface Look { readonly version: number; readonly block: string; readonly words: string; readonly text: TextLook; readonly paragraph: ParagraphLook; readonly table: InTable | undefined; readonly where: 'body' | 'edge' | 'note'; readonly section: number; readonly picture: string | undefined; readonly chosen: boolean; readonly canEdit: boolean; readonly canSay: boolean }
+export interface Look { readonly version: number; readonly block: string; readonly words: string; readonly text: TextLook; readonly paragraph: ParagraphLook; readonly table: InTable | undefined; readonly where: 'body' | 'edge' | 'note'; readonly section: number; readonly picture: string | undefined; readonly chart: boolean; readonly chosen: boolean; readonly canEdit: boolean; readonly canSay: boolean }
 
 const alignments = { left: 'left', center: 'centre', right: 'right', both: 'justified', distribute: 'distributed' } as const
 export const plainLook: Readonly<TextLook> = { font: 'Calibri', size: 11, bold: false, italic: false, underline: false, strike: false, raised: undefined, capitals: undefined, spacing: 0, colour: '#000000', highlight: undefined, link: undefined }

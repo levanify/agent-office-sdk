@@ -6,11 +6,12 @@ export const kinds = [...fileKinds, 'folder'] as const
 export type FileKind = (typeof fileKinds)[number]
 
 export const id = z.string().max(200).describe('An ID we gave you. Do not take it apart')
+export const version = z.int().nonnegative()
 export const callId = z.string().min(1).max(100).describe('Your own ID for this call. Sending it again does nothing twice. It begins with the generation that our replies show, such as g1-')
 export const request = id.describe('Our ID of the work that this call belongs to. Every reply has it. Send it with everything you do for one request of the person')
-export const seen = z.string().describe('What you have been shown up to this reply. Send it with your next call')
-export const had = z.array(z.string()).min(1).describe('The "seen" of the last reply you have. Name several if you read several things at the same time')
-export const page = { after: z.string().optional().describe('Where the last page ended'), limit: z.int().min(1).max(500).default(100) }
+export const seen = z.string().max(500).describe('What you have been shown up to this reply. Send it with your next call')
+export const had = z.array(seen).min(1).max(1_000).describe('The "seen" of the last reply you have. Name several if you read several things at the same time')
+export const page = { after: z.string().max(2_000).optional().describe('Where the last page ended'), limit: z.int().min(1).max(500).default(100) }
 export const basis = { request: request.optional(), seen: had.optional() }
 export const based = { request, seen: had }
 export const answer = { request, seen, generation: z.string().describe('Begin your next changeId with it') }
@@ -37,8 +38,8 @@ export type CellReply = z.infer<typeof cell>
 export const at = z.string().min(1).max(2_000).describe('Such as Revenue!C12, or an ID')
 export const rawEdit = z.looseObject({ edit: z.string().max(60) })
 export const moving = z.union([
-  taking({ kind: z.literal('give'), to: z.string().describe('An email address or a person\'s ID'), role: z.enum(['viewer', 'commenter', 'editor', 'owner']) }),
-  taking({ kind: z.literal('remove'), from: z.string() }),
+  taking({ kind: z.literal('give'), to: z.string().max(500).describe('An email address or a person\'s ID'), role: z.enum(['viewer', 'commenter', 'editor', 'owner']) }),
+  taking({ kind: z.literal('remove'), from: z.string().max(500) }),
   taking({ kind: z.literal('restrict'), on: z.boolean() }),
   taking({ kind: z.literal('move'), to: id }),
 ])

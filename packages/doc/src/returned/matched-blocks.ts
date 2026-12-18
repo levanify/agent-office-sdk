@@ -10,7 +10,7 @@ import { thingSaid } from './object-names.ts'
 export interface Unit { readonly blocks: readonly Element[]; readonly field: string | undefined; readonly line: LineToMatch }
 export interface Met { readonly gave: readonly Unit[]; readonly came: readonly Unit[]; readonly sure: boolean }
 export interface Arrival { readonly behind: Unit | undefined; readonly made: readonly Unit[]; readonly moved: Met | undefined }
-export interface Matching { readonly met: readonly Met[]; readonly gone: readonly (readonly Unit[])[]; readonly arrivals: readonly Arrival[]; readonly twins: readonly Unit[] }
+export interface Matching { readonly met: readonly Met[]; readonly gone: readonly (readonly Unit[])[]; readonly arrivals: readonly Arrival[]; readonly twins: readonly (readonly Unit[])[] }
 
 export const wordsOf = (text: string): readonly string[] => text.match(/[\p{L}\p{N}]+/gu) ?? []
 export function textSaid(doc: DocReader, path: string, p: Element): string {
@@ -36,21 +36,26 @@ export function unitsOf(doc: DocReader, path: string, holder: readonly Element[]
   return out
 }
 const kindOf = (u: Unit | undefined): string => (u?.field !== undefined ? 'field' : u?.blocks[0]?.name ?? '')
-const isText = (u: Unit | undefined): u is Unit => kindOf(u) === 'w:p'
+const isText = (u: Unit | undefined): boolean => kindOf(u) === 'w:p'
 
-const left = (words: readonly string[], without: readonly string[]): Map<string, number> => { const out = new Map<string, number>(); for (const w of words) out.set(w, (out.get(w) ?? 0) + 1); for (const w of without) { const n = out.get(w) ?? 0; if (n > 0) out.set(w, n - 1) } return out }
-function covers(pool: Map<string, number>, words: readonly string[]): boolean {
-  if (words.length === 0) return false
-  const trial = new Map(pool)
-  let found = 0
-  for (const w of words) { const n = trial.get(w) ?? 0; if (n > 0) { trial.set(w, n - 1); found++ } }
-  if (found / words.length < 0.6) return false
-  for (const [w, n] of trial) pool.set(w, n)
-  return true
+class SpareWords {
+  #left = new Map<string, number>()
+  constructor(words: readonly string[], without: readonly string[]) {
+    for (const w of words) this.#left.set(w, (this.#left.get(w) ?? 0) + 1)
+    for (const w of without) { const n = this.#left.get(w) ?? 0; if (n > 0) this.#left.set(w, n - 1) }
+  }
+  covers(words: readonly string[]): boolean {
+    const trial = new Map(this.#left)
+    let found = 0
+    for (const w of words) { const n = trial.get(w) ?? 0; if (n > 0) { trial.set(w, n - 1); found++ } }
+    if (words.length === 0 || found / words.length < 0.6) return false
+    this.#left = trial
+    return true
+  }
 }
-function neighbours(all: readonly Unit[], at: number, pool: Map<string, number>, isFree: (i: number) => boolean): readonly number[] {
+function neighbours(all: readonly Unit[], at: number, spare: SpareWords, isFree: (i: number) => boolean): readonly number[] {
   const out = [at]
-  for (const way of [1, -1]) for (let i = at + way; ; i += way) { const u = all[i]; if (!isText(u) || !isFree(i) || !covers(pool, u.line.words)) break; if (way > 0) out.push(i); else out.unshift(i) }
+  for (const way of [1, -1]) for (let i = at + way; ; i += way) { const u = all[i]; if (u === undefined || !isText(u) || !isFree(i) || !spare.covers(u.line.words)) break; if (way > 0) out.push(i); else out.unshift(i) }
   return out
 }
 
@@ -63,17 +68,17 @@ export function matched(gave: readonly Unit[], came: readonly Unit[]): Matching 
     if (g === undefined || c === undefined) continue
     let olds: readonly number[] = [i], nows: readonly number[] = [j]
     if (isText(g) && isText(c) && g.line.print !== c.line.print) {
-      nows = neighbours(came, j, left(g.line.words, c.line.words), (n) => !usedNow.has(n))
-      if (nows.length === 1) olds = neighbours(gave, i, left(c.line.words, g.line.words), (n) => !usedOld.has(n))
+      nows = neighbours(came, j, new SpareWords(g.line.words, c.line.words), (n) => !usedNow.has(n))
+      if (nows.length === 1) olds = neighbours(gave, i, new SpareWords(c.line.words, g.line.words), (n) => !usedOld.has(n))
     }
     for (const n of olds) usedOld.add(n)
     for (const n of nows) usedNow.add(n)
-    const one: Met = { gave: pick(gave, olds), came: pick(came, nows), sure: !guessed.has(j) || g.line.print === c.line.print }
+    const one: Met = { gave: pick(gave, olds), came: pick(came, nows), sure: !guessed.has(j) || (gave.length === 1 && came.length === 1) || g.line.print === c.line.print }
     met.push(one)
     lastOld.set(one, olds.at(-1) ?? i)
     for (const n of nows) metOf.set(n, one)
   }
-  return { met, gone: groups(gave, (i) => !usedOld.has(i)), arrivals: arrivalsIn(came, gave, metOf, lastOld), twins: [...new Set(twins.flatMap((t) => t.old))].flatMap((i) => gave[i] ?? []) }
+  return { met, gone: groups(gave, (i) => !usedOld.has(i)), arrivals: arrivalsIn(came, gave, metOf, lastOld), twins: twins.map((t) => pick(gave, t.old)) }
 }
 function groups(all: readonly Unit[], takes: (i: number) => boolean): readonly (readonly Unit[])[] {
   const out: Unit[][] = []

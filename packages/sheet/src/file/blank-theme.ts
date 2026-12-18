@@ -1,6 +1,6 @@
 import { element, writeXml, type Element } from '@office/ooxml'
 import { officeColours } from './number-formats.data.ts'
-import { themeColourNames } from './theme.ts'
+import { themeColourNames } from '../model/workbook.ts'
 
 const solid = (...changes: readonly (readonly [string, number])[]): Element => element('a:solidFill', {}, [element('a:schemeClr', { val: 'phClr' }, changes.map(([name, val]) => element(`a:${name}`, { val })))])
 const line = (w: number): Element => element('a:ln', { w, cap: 'flat', cmpd: 'sng', algn: 'ctr' }, [solid(), element('a:prstDash', { val: 'solid' }), element('a:miter', { lim: 800000 })])

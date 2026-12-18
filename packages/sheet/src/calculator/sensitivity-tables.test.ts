@@ -53,4 +53,30 @@ describe('sensitivity tables', () => {
     expect([shown(made.book, 'D3'), shown(made.book, 'G1')]).toEqual([{ state: 'calculated', value: 10 }, { state: 'calculated', value: 20 }])
     expect([shown(copy, 'D3'), shown(copy, 'G1')]).toEqual([shown(made.book, 'D3'), shown(made.book, 'G1')])
   })
+  it('S15 works a saved table out again when a formula between its input and its answer changes', () => {
+    const made = worked({ A1: 10, A2: { formula: '=A1*2', saved: 20 }, D1: { formula: '=A2', saved: 20 }, C2: 5, D2: table('=TABLE(,A1)', 'D2:D2', 10), E1: { formula: '=D2*100', saved: 1000 } })
+    made.type({ A2: '=A1*3' })
+    expect(made.values('D1', 'D2', 'E1')).toEqual([30, 15, 1500])
+  })
+  it('S15 works a saved table out again when a name changes that only other inputs need', () => {
+    const made = worked({ A1: 10, A2: { formula: '=IF(A1>50,Rate,0)', saved: 0 }, D1: { formula: '=A2', saved: 0 }, C2: 100, D2: table('=TABLE(,A1)', 'D2:D2', 5), E1: { formula: '=D2*100', saved: 500 } }, { names: { Rate: '=5' } }), [name] = made.book.names
+    const other = worked({}, { names: { Rate: '=6' } }).book.names[0]
+    if (name === undefined || other === undefined) throw new Error('The name is there')
+    made.book.putNames([{ ...name, means: other.means }])
+    made.settle()
+    expect(made.values('D2', 'E1')).toEqual([6, 600])
+  })
+  it('S15 works through a formula that fills more or fewer cells for each input, and leaves it as it was', () => {
+    const made = worked({ A1: 3, B1: '=SEQUENCE(A1)', D1: '=B2', C2: 1, C3: 2, C4: 4, D2: table('=TABLE(,A1)', 'D2:D4', 9), F1: '=SUM(B1#)', F2: '=SUM(B1:B5)' })
+    made.type({ C2: 1 })
+    made.book.putCalculation(made.book.calculation)
+    made.settle()
+    expect(made.values('D2', 'D3', 'D4', 'F1', 'F2')).toEqual([0, 2, 2, 6, 6])
+    made.type({ C4: 5 })
+    expect(made.values('D2', 'D3', 'D4', 'F1', 'F2', 'B1', 'B2', 'B3', 'B4')).toEqual([0, 2, 2, 6, 6, 1, 2, 3, null])
+    made.type({ A1: 1, C4: 6 })
+    expect(made.values('D2', 'D3', 'D4', 'F1', 'F2', 'B2')).toEqual([0, 2, 2, 1, 1, null])
+    made.type({ A1: 2 })
+    expect(made.values('D2', 'D3', 'D4', 'F1', 'F2')).toEqual([0, 2, 2, 3, 3])
+  })
 })

@@ -19,6 +19,6 @@ export async function checkNewLinks(work: Work, opened: Opened, before: readonly
     if (value.rows.length !== 1 || value.shown[0]?.length !== 1 || value.shown[0][0] !== l.shown || value.old) return refuse('unsupported', `The number at ${l.shownAt} cannot be compared with "${source.row.title}" here. Link it again`)
   }
   if (opened.draft !== undefined) return undefined
-  const unseen = await unconfirmed(work, opened, new Set(fresh.map((l) => String(l.place))))
+  const unseen = await unconfirmed(work, opened, new Set(fresh.map((l) => l.id)))
   return isRefusal(unseen) ? unseen : unseen[0] === undefined ? undefined : refuse('not_allowed', `${unseen[0].name}. ${unseen[0].detail}. Link it again, and you will be asked to confirm that`)
 }

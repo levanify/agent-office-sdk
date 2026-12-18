@@ -38,10 +38,14 @@ function moreAcross(block: CellBlock): boolean {
   const { heading, labels } = shapeOf(block), rows = block.values.length - (heading ? 1 : 0), columns = (block.values[0]?.length ?? 0) - labels
   return columns > rows
 }
-export interface FromCells { readonly data: NewData; readonly textsIgnored: number; readonly rowKeys: readonly number[] | undefined }
+function afterSpacers(block: CellBlock, from: number): number {
+  const filled = block.values.findIndex((row, r) => r >= from && row.some((v, c) => !isBlank(v) || block.waits?.(r, c) === true))
+  return filled === -1 ? from : filled
+}
+export interface FromCells { readonly data: NewData; readonly textsIgnored: number; readonly rowKeys: readonly number[] | undefined; readonly across: boolean }
 export function tableFrom(block: CellBlock, seriesIn: SeriesIn | undefined, address = ''): FromCells {
   const across = seriesIn === undefined ? moreAcross(block) : seriesIn === 'rows'
-  const turned = across ? flipped(block) : block, { heading, labels: count } = shapeOf(turned), start = heading ? 1 : 0, last = turned.values.length - 1
+  const turned = across ? flipped(block) : block, { heading, labels: count } = shapeOf(turned), start = afterSpacers(turned, heading ? 1 : 0), last = turned.values.length - 1
   const levels = Array.from({ length: count }, (_, i) => column(turned, i, start)), [first] = levels, numeric = count === 1 && first !== undefined && first.values.some((v) => typeof v === 'number') && first.values.every((v) => v === null || typeof v === 'number')
   const filled = levels.map((l, i) => l.values.map((v, r) => cellText(v, turned.formats[r + start]?.[i]))), from = count === 0 ? undefined : turned.from(start, 0, last, count - 1)
   const labels: RowLabels = count === 0 ? { kind: 'none', levels: [] } : numeric ? { kind: 'numbers', levels: [first.values], format: first.format, from } : count === 1 ? { kind: 'text', levels: filled, from } : { kind: 'levels', levels: filled.toReversed(), from }
@@ -51,7 +55,7 @@ export function tableFrom(block: CellBlock, seriesIn: SeriesIn | undefined, addr
     textsIgnored += data.values.filter(isText).length
     return { name: heading && !isBlank(head) ? headingName(head, code, turned.from(0, c, 0, c)) : undefined, values: { ...data, values: onlyNumbers(data.values) }, cells: { address, waits: data.values.some((_, r) => turned.waits?.(r + start, c) === true) } }
   }).filter((s, _, all) => s.cells?.waits === true || s.values.values.some((v) => v !== null) || all.length === 1)
-  return { data: { kind: 'table', labels, series }, textsIgnored, rowKeys: turned.rowKeys?.slice(start) }
+  return { data: { kind: 'table', labels, series }, textsIgnored, rowKeys: turned.rowKeys?.slice(start), across }
 }
 export const cellText = (value: Value, format: string | undefined): string | null => (value === null || value === '' ? null : typeof value === 'number' ? formatNumber(value, format ?? 'General').text : value)
 const headingName = (head: Value, code: string | undefined, from: string | undefined): Name => ({ text: cellText(head, code) ?? '', from })

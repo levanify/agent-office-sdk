@@ -36,7 +36,7 @@ describe('what an Excel file cannot keep', () => {
     ['insertRows', { before: 'Macro1!1', count: 1 }], ['deleteRows', { rows: 'Macro1!1:1' }], ['insertColumns', { before: 'Macro1!A', count: 1 }], ['deleteColumns', { columns: 'Macro1!A:A' }], ['setSize', { rows: 'Macro1!1:1', size: 30 }], ['setHidden', { columns: 'Macro1!A:A', hidden: true }],
     ['setStyle', { range: 'Macro1!A1', font: { bold: true } }], ['setTable', { range: 'Macro1!A1:B3', name: 'T' }], ['sort', { range: 'Macro1!A1:B3', by: [{ column: 'A', descending: false }] }], ['setFilter', { range: 'Macro1!A1:B3', columns: [] }],
     ['setConditionalFormats', { range: 'Macro1!A1', rules: [] }], ['setInputRule', { range: 'Macro1!A1', rule: { allow: 'list', from: ['a'] } }], ['linkTo', { at: 'Macro1!A1', artifact: 'a_1', address: 'Model!C12' }], ['addComment', { at: 'Macro1!A1', text: 'x' }],
-    ['setPageSetup', { sheet: 'Macro1', landscape: true }], ['setSheetView', { sheet: 'Macro1', zoom: 80 }], ['protectSheet', { sheet: 'Macro1', on: true }], ['copySheet', { sheet: 'Macro1' }],
+    ['setPageSetup', { sheet: 'Macro1', direction: 'landscape' }], ['setSheetView', { sheet: 'Macro1', zoom: 80 }], ['protectSheet', { sheet: 'Macro1', on: true }], ['copySheet', { sheet: 'Macro1' }],
   ]
   for (const [edit, input] of onMacros) it(`F05 ${edit} is refused on a sheet of macros, and says to use another sheet`, () => {
     const file = macroSheet(), before = file.save()

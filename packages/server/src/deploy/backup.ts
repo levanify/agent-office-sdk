@@ -7,13 +7,14 @@ import { atOneMoment } from '../store/db/one-moment.ts'
 import { dump, toolsInContainer, type PostgresTools } from './postgres-tools.ts'
 
 const Kept = z.object({ path: z.string().regex(/^[\w-]+(?:\/[\w-]+)+$/), size: z.number(), print: z.string() }).readonly()
-export const Backup = z.object({ form: z.literal(1), at: z.string(), generation: z.string(), database: z.object({ size: z.number(), print: z.string() }).readonly(), files: z.array(Kept).readonly(), missing: z.array(z.string()).readonly() }).readonly()
+export const Backup = z.object({ form: z.literal(1), at: z.string(), generation: z.string(), database: z.object({ size: z.number(), print: z.string() }).readonly(), files: z.array(Kept).readonly() }).readonly()
 export type Backup = z.infer<typeof Backup>
 export interface BackupOptions { readonly owner: string; readonly files: string; readonly to: string; readonly tools?: PostgresTools }
 export class CannotBackUp extends Error {
-  readonly reason: 'not_empty' | 'no_backup'
+  readonly reason: 'not_empty' | 'no_backup' | 'incomplete'
   constructor(reason: CannotBackUp['reason'], says: string) { super(says); this.reason = reason }
 }
+export const firstOf = (paths: readonly string[]): string => `${paths.slice(0, 5).join(', ')}${paths.length > 5 ? ` and ${paths.length - 5} more` : ''}`
 export const databaseFile = 'database.dump', filesFolder = 'files', listFile = 'backup.json'
 
 export async function printOfFile(file: string): Promise<{ readonly size: number; readonly print: string }> {
@@ -45,7 +46,8 @@ export async function makeBackup({ owner, files, to, tools = toolsInContainer() 
     const now = await atOneMoment(owner, async (moment) => { await dump(tools, owner, moment.snapshot, dumped); return moment }), kept: z.infer<typeof Kept>[] = [], missing: string[] = []
     for (const path of now.paths) { const its = await keep(files, join(half, filesFolder), path); if (its === undefined) missing.push(path); else kept.push(its) }
     if (missing.length > 0 && round < 3) continue
-    const backup: Backup = { form: 1, at: now.at.toISOString(), generation: now.generation, database: await printOfFile(dumped), files: kept, missing }
+    if (missing.length > 0) throw new CannotBackUp('incomplete', `There is no backup: files that the database mentions are not in ${files}: ${firstOf(missing)}. Put them back from an earlier backup, then start again. What could be copied is in ${half}`)
+    const backup: Backup = { form: 1, at: now.at.toISOString(), generation: now.generation, database: await printOfFile(dumped), files: kept }
     await writeFile(join(half, listFile), JSON.stringify(backup), { mode: 0o600, flush: true })
     await rm(to, { recursive: true, force: true })
     await rename(half, to)

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { forms, giving, reads, taking, word } from '../define/action.ts'
-import { answer, basis, cell, id, next, page, type } from '../define/fields.ts'
+import { answer, basis, cell, id, next, page, type, version } from '../define/fields.ts'
 
 const parts = ['outline', 'content', 'picture', 'comments', 'history', 'comparison', 'trace', 'edits', 'items', 'draft', 'approval'] as const
 
@@ -11,7 +11,7 @@ export const fetch = reads({
   roles: { olderVersion: 'editor', outline: 'viewer', content: 'viewer', picture: 'viewer', comments: 'commenter', history: 'editor', comparison: 'editor', trace: 'viewer', edits: 'viewer', items: 'viewer', draft: 'editor', approval: 'viewer' },
   input: taking({
     id, what: z.enum(parts).default('outline'), place: z.string().max(2_000).optional().describe('Such as Revenue!A1:F20, or an ID from the outline. For edits, the names of the edits you want in full'),
-    draft: id.optional(), revision: z.int().optional(), since: z.int().optional().describe('Everything after this revision'), ...page, ...basis,
+    draft: id.optional(), revision: version.optional(), since: version.optional().describe('Everything after this revision'), ...page, ...basis,
   }),
   reply: giving({
     id, type, what: word(parts), title: z.string().optional(), revision: z.int(), next,
@@ -27,7 +27,7 @@ export const fetch = reads({
     differences: z.array(giving({ place: z.string(), before: cell.optional(), after: cell.optional(), textBefore: z.string().optional(), textAfter: z.string().optional() })).optional(),
     sources: z.array(giving({ place: z.string(), id: id.optional(), from: z.string(), state: word(['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet']), depth: z.int().optional(), value: z.string().optional() })).optional(),
     edits: z.array(giving({ name: z.string(), does: z.string(), takes: z.unknown().optional().describe('What it takes, as JSON Schema'), example: z.unknown().optional() })).optional(),
-    clashes: z.array(giving({ item: id, place: z.string(), why: z.string(), before: cell.optional().describe('What it was when the draft began'), main: cell.optional(), draft: cell.optional(), merged: cell.optional().describe('What it comes to after the merge, when both sides moved it'), changedBy: z.string().optional().describe('Who changed it in the file since'), changedAt: z.string().optional(), suggests: z.string().optional(), choices: z.array(z.string()).optional().describe('What decide takes for this item. Without it: main or draft'), choice: z.string().optional() })).optional(),
+    clashes: z.array(giving({ item: id, place: z.string(), why: z.string(), before: cell.optional().describe('What it was when the draft began'), main: cell.optional(), draft: cell.optional(), merged: cell.optional().describe('What it comes to after the merge, when both sides moved it'), changedBy: z.string().optional().describe('Who changed it in the file since'), changedAt: z.string().optional(), suggests: z.string().optional().describe('What an agent suggests to choose. A person decides'), suggestsWhy: z.string().optional(), suggestedBy: z.string().optional(), choices: z.array(z.string()).optional().describe('What decide takes for this item. Without it: main or draft'), choice: z.string().optional() })).optional(),
     approval: word(['waiting', 'approved', 'declined', 'expired', 'withdrawn']).optional(),
     approvalUrl: z.string().optional(),
     ...answer,

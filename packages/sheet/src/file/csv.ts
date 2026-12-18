@@ -36,7 +36,7 @@ export function writeCsv(book: WorkbookReader, sheet: SheetId): string {
 const quoted = (text: string): string => (/[",\r\n]|^\s|\s$/.test(text) ? `"${text.replaceAll('"', '""')}"` : text)
 function fieldFor(cell: Cell, format: string, formats: NumberFormats): string {
   const value = markedValue(cell)
-  if (typeof value === 'string') return quoted(guardedText(value))
+  if (typeof value === 'string') return value === '' ? '""' : quoted(guardedText(value))
   return typeof value === 'number' && formats.isDate(format) ? quoted(dateText(value, format, formats)) : shownText(value)
 }
 function dateText(value: number, format: string, formats: NumberFormats): string {

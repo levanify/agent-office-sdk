@@ -4,6 +4,8 @@ import type { Hono } from 'hono'
 import { ConnectedApps } from '../access/connected-apps.ts'
 import { LicenceWatch, type Licence } from '../access/licence.ts'
 import { OpenId, type Provider } from '../access/openid.ts'
+import { limits } from '../access/limits.data.ts'
+import { Pace } from '../access/pace.ts'
 import { OwnApplications } from '../access/own-application.ts'
 import { Settings } from '../access/settings.ts'
 import { SignIn } from '../access/sign-in.ts'
@@ -18,11 +20,11 @@ import { Contract } from '../contract/published.ts'
 import { isKnownOrigin } from '../http/caller.ts'
 import type { Doors } from '../http/doors.ts'
 import { httpDoor } from '../http/http-door.ts'
-import { Pace } from '../http/pace.ts'
 import { Care } from '../jobs/care.ts'
 import { Rooms } from '../live/rooms.ts'
 import { mcpRoutes } from '../mcp/mcp-door.ts'
 import { CommitUnknown, Database } from '../store/db/connection.ts'
+import { sharesOf } from '../store/db/fair-line.ts'
 import { addressesOf } from '../store/db/migrate.ts'
 import { filesOnDisk } from '../store/db/stored-file.ts'
 import { after, every } from './lifetime.ts'
@@ -33,6 +35,7 @@ export interface ServerOptions {
   readonly files: string
   readonly origin: string
   readonly alsoFrom?: readonly string[]
+  readonly addressHeader?: string
   readonly internalHosts?: readonly string[]
   readonly types: readonly Served[]
   readonly report: (error: unknown) => void
@@ -61,14 +64,14 @@ export interface Office {
 const idle = 10 * 60_000
 
 export function createServer(options: ServerOptions): Office {
-  const { report, origin, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options, database = new Database(addressesOf(options.database.owner, options.database.password), report, options.database.connections)
+  const { report, origin, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options, database = new Database(addressesOf(options.database.owner, options.database.password), report, sharesOf(options.database.connections ?? limits.atOnce.transactions, limits.shareOfTransactions))
   const types = registryOf(options.types), licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now), workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)), keeper = new Keeper({ types, workshop, licence, files: filesOnDisk(options.files), server: options.server ?? randomBytes(8).toString('hex'), leaseSeconds, now, report })
-  const contract = new Contract(), care = new Care(database, keeper), signIn = new SignIn(database), rooms = new Rooms(keeper, database), listening = new Set<Listening>()
+  const contract = new Contract(), care = new Care(database, keeper), signIn = new SignIn(database), pace = new Pace(now), rooms = new Rooms(keeper, database, pace), listening = new Set<Listening>()
   const quietly = (go: () => Promise<unknown>) => (): void => { go().catch(report) }, wake = quietly(() => care.run())
   const accessChanged = (organisation: string): void => { rooms.accessChanged(organisation) }, settings = new Settings(database, accessChanged)
   const desk: Desk = { handlers: allHandlers(), problems: (name, reply) => contract.check(name, reply), database, keeper, looks: new Looks(), origin, accessChanged, folderChanged: accessChanged, wake }
   const doors: Doors = {
-    desk, signIn, settings, contract, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database, options.internalHosts ?? [], now), ownApplications: new OwnApplications(database, origin, now), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now)), tickets: rooms.tickets, pace: new Pace(now), version: options.version ?? '0.1.0',
+    desk, signIn, settings, contract, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database, options.internalHosts ?? [], now), ownApplications: new OwnApplications(database, origin, now), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now, database)), tickets: rooms.tickets, pace, addressHeader: options.addressHeader, version: options.version ?? '0.1.0',
     mayTryAgain: (error) => error instanceof CommitUnknown,
   }
   const http = httpDoor(doors, (app) => { mcpRoutes(doors)(app); options.morePages?.(app) })
@@ -91,7 +94,7 @@ export function createServer(options: ServerOptions): Office {
   let closing: Promise<void> | undefined
   return {
     signIn, settings, keeper, rooms, care, http, licence, act: (key, name, input) => perform(desk, { key }, name, input),
-    listen: async (where) => { await licence?.keepTime(); const its = await listenOn(http, rooms, (from) => isKnownOrigin(doors, from), where); listening.add(its); return its },
+    listen: async (where) => { await licence?.keepTime(); const its = await listenOn(http, rooms, (from) => isKnownOrigin(doors, from), { addressHeader: options.addressHeader, ...where }); listening.add(its); return its },
     close: () => (closing ??= close()),
   }
 }

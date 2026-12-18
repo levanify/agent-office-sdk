@@ -1,3 +1,4 @@
+import type { SeenLink } from '@office/draw/editor'
 import type { DeckReader } from '../model/deck.ts'
 import { surroundings } from '../model/inherit.ts'
 import { shapesOn } from '../model/shapes.ts'
@@ -13,19 +14,19 @@ export type FindingKind = (typeof findingKinds)[number]
 export interface Finding { readonly kind: FindingKind; readonly at: string; readonly slide: number; readonly title: string; readonly says: string }
 export const short = (text: string, most = 60): string => { const line = text.replace(/\s+/g, ' ').trim(); return line.length > most ? `${line.slice(0, most - 1)}\u2026` : line }
 
-export function* slideFindings(deck: DeckReader, pages: PageDrawings, only?: readonly string[]): Generator<undefined, readonly Finding[]> {
+export function* slideFindings(deck: DeckReader, pages: PageDrawings, links: readonly SeenLink[], only?: readonly string[]): Generator<undefined, readonly Finding[]> {
   const found: Finding[] = []
-  for (const [i, entry] of deck.slides.entries()) if (only === undefined || only.includes(entry.id)) { found.push(...findingsOn(deck, pages, entry, i + 1)); yield }
+  for (const [i, entry] of deck.slides.entries()) if (only === undefined || only.includes(entry.id)) { found.push(...findingsOn(deck, pages, links, entry, i + 1)); yield }
   return found
 }
-function findingsOn(deck: DeckReader, pages: PageDrawings, entry: SlideEntry, slide: number): readonly Finding[] {
+function findingsOn(deck: DeckReader, pages: PageDrawings, links: readonly SeenLink[], entry: SlideEntry, slide: number): readonly Finding[] {
   const page = pages.page(deck, entry), out: Finding[] = [], { width, height } = deck.size, names = new Map(shapesOn(surroundings(deck, entry.path)?.slide).map((s) => [`${entry.id}/${s.id}`, s.name]))
   for (const spot of page?.spots ?? []) {
     const at = `${entry.id}/${spot.id}`, text = spot.drawn?.text, over = text?.layout.overflow ?? 0, { x, y, width: wide, height: high } = spot.position
     if (text !== undefined && over > 1 && bodyText(text.body).trim() !== '') out.push({ kind: 'text', at, slide, title: spot.name, says: `Its text is ${Math.ceil(over)} points too tall for the shape` })
     if (spot.groups.length === 0 && (x >= width || y >= height || x + wide <= 0 || y + high <= 0)) out.push({ kind: 'outside', at, slide, title: spot.name, says: 'Nobody sees it, because it is beside the slide' })
   }
-  for (const link of deck.margin.links) if (link.at.startsWith(`${entry.id}/`) && link.state !== 'current' && link.state !== 'not_checked_yet') out.push({ kind: 'link', at: link.at.split('/t_')[0] ?? link.at, slide, title: names.get(link.at.split('/').slice(0, 2).join('/')) ?? 'A link', says: link.state === 'gone' ? `${link.address} is gone, so it keeps the last number` : `${link.address} has changed since` })
+  for (const link of links) if (link.at.startsWith(`${entry.id}/`) && (link.state === 'changed' || link.state === 'gone')) out.push({ kind: 'link', at: link.at.split('/t_')[0] ?? link.at, slide, title: names.get(link.at.split('/').slice(0, 2).join('/')) ?? 'A link', says: link.state === 'gone' ? `${link.address} is gone, so it keeps the last number` : `${link.address} has changed since` })
   const unsourced = new Map<string, readonly string[]>()
   for (const { at, numbers } of withoutSource(deck, [entry])) { const shape = at.split('/').slice(0, 2).join('/'); unsourced.set(shape, [...(unsourced.get(shape) ?? []), ...numbers]) }
   for (const [at, numbers] of unsourced) out.push({ kind: 'source', at, slide, title: names.get(at) ?? 'A shape', says: short(numbers.join(', ')) })

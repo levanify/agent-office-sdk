@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isRefusal } from '@office/core'
-import { changeFor, differences, openSnapshot, read, snapshotFor } from '@office/deck'
+import { changeFor, deck as type, differences, openSnapshot, read, snapshotFor } from '@office/deck'
 import { asFile, filled, idsAndNames, reopened, TryDeck, type Asked } from './try-deck.ts'
 
 const start = filled().save(), texts = ['EBITDA', 'up 12%', 'a\tb', 'x\ny', '', 'Net <x> & y', '\u6536\u76CA', '\u{1F600}']
@@ -13,10 +13,10 @@ class Dice {
 }
 function nextEdit(file: TryDeck, dice: Dice): Asked {
   const { deck } = file, count = deck.slides.length
-  if (count === 0) return { edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'x' }
+  if (count === 0) return { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'x' }
   const number = dice.to(count) + 1, slide = `Slide ${number}`, entry = deck.slides[number - 1], shapes = file.shapes(number), text = dice.one(['', ...texts])
   const general: readonly [Asked, ...(readonly Asked[])] = [
-    { edit: 'addSlide', layout: dice.one(['Title Only', 'Two Content', 'Blank']), position: dice.one<unknown>(['start', { after: slide }]), notes: text }, { edit: 'duplicateSlide', slide }, { edit: 'deleteSlides', slides: [slide] }, { edit: 'moveSlides', slides: [slide], position: 'start' },
+    { edit: 'addSlide', layout: dice.one(['Title Only', 'Two Content', 'Blank']), where: dice.one<unknown>(['start', { after: slide }]), notes: text }, { edit: 'duplicateSlide', slide }, { edit: 'deleteSlides', slides: [slide] }, { edit: 'moveSlides', slides: [slide], where: 'start' },
     { edit: 'setNotes', slide, text }, { edit: 'setSlide', slide, hidden: dice.to(2) === 0, section: dice.one(['A', 'B', null]) }, { edit: 'setFooter', number: true, text: 'f' }, { edit: 'addShape', slide, kind: dice.one(['text', 'rect', 'line']), position: { x: dice.to(500), y: 10, width: 90, height: 40 }, text },
     { edit: 'addPicture', at: slide, upload: 'u_logo', description: 'Logo' }, { edit: 'addTable', slide, position: { x: 1, y: 1, width: 300 }, content: [['a', '1'], ['b', '2']] }, { edit: 'replaceText', find: 'e', replacement: text },
   ]
@@ -28,6 +28,11 @@ function nextEdit(file: TryDeck, dice: Dice): Asked {
     { edit: 'copyShapes', shapes: [at], to: slide }, { edit: 'deleteShapes', shapes: [at] }, { edit: 'arrangeShapes', shapes: [at], order: 'back' }, { edit: 'groupShapes', shapes: shapes.map((s) => `${entry?.id ?? ''}/${s.id}`), group: true }, { edit: 'addComment', at, text: 'Why?' }, { edit: 'linkTo', at, artifact: 'a_1', address: 'A!B1' },
   ])
 }
+function wellFormed(asked: Asked): Asked {
+  const { edit, ...input } = asked
+  type.edits.find((e) => e.name === edit)?.input.parse(input)
+  return asked
+}
 const textOf = (file: TryDeck): string => JSON.stringify(read(file.deck, { what: 'content', place: undefined, after: undefined, limit: 10_000, role: 'viewer' }), (key, value: unknown) => (key === 'marks' ? undefined : value))
 
 describe('long chains of edits', () => {
@@ -35,7 +40,7 @@ describe('long chains of edits', () => {
     const dice = new Dice(seed * 7_919), file = new TryDeck(start, { linked: { number: 5, shown: '5.0', mark: 'q|one' } }), viewer = { file: new TryDeck(snapshotFor(openSnapshot(start), 'viewer')) }
     let done = 0
     for (let step = 0; step < 30; step++) {
-      const before = file.save(), asked = nextEdit(file, dice), change = file.tries(asked), after = file.save()
+      const before = file.save(), asked = wellFormed(nextEdit(file, dice)), change = file.tries(asked), after = file.save()
       if (isRefusal(change)) { expect(after).toEqual(before); continue }
       done++
       file.shared.takeBack(change)

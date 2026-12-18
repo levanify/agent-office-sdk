@@ -8,17 +8,17 @@ import { asChanges } from '../undo/put-back.ts'
 
 export const setTableCells = defineEdit<DeckReader, Deck>()({
   ...asChanges, name: 'setTableCells', role: 'editor', refuses: ['deleted'], says: 'Writes text into cells of a table, or changes how they look',
-  input: z.strictObject({ table: At, cells: z.string().min(1).max(50).describe('B2, A1:C3 or all'), content: Texts.optional(), style: CellStyleInput.optional(), linkMayGo: z.boolean().optional() }),
-  resolve: (deck, input) => {
+  input: z.strictObject({ table: At, cells: z.string().min(1).max(50).describe('B2, A1:C3 or all'), content: Texts.optional(), style: CellStyleInput.optional(), linksMayGo: z.boolean().optional() }),
+  resolve: (deck, input, context) => {
     const place = tableAt(deck, input.table), { style } = input
     if (isRefusal(place)) return place
     const range = rangeNamed(place.table, input.cells)
     if (isRefusal(range)) return range
     if (input.content === undefined && style === undefined) return refuse('invalid', 'Say what should change: content or style')
-    const written = input.content === undefined ? { table: place.table, lost: [] } : writtenCells(deck, place, range, input.content)
+    const written = input.content === undefined ? { table: place.table, lost: [], linked: [] } : writtenCells(deck, place, range, input.content, context)
     if (isRefusal(written)) return written
     const next = style === undefined ? written.table : mapCells(written.table, (cell, y, x) => (y < range.top || y > range.bottom || x < range.left || x > range.right || (isCovered(cell) && style.borders === undefined && style.fill === undefined) ? cell : withCellStyle(cell, style)))
-    return keepsLinks(written.lost, input.linkMayGo) ?? changes([...tableChanges(place, next), ...written.lost])
+    return keepsLinks(written.lost, input.linksMayGo) ?? changes([...tableChanges(place, next), ...written.lost, ...written.linked])
   },
   example: { table: 'Slide 1/Table 3', cells: 'A1:B1', content: [['Year', 'EBITDA']], style: { text: { bold: true } } },
 })

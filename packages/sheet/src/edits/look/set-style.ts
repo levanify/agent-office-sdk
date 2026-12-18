@@ -26,5 +26,5 @@ export const setStyle = defineEdit<WorkbookReader, Workbook>()({
   check: (book, { sheet, area }) => within(hereOf(book, sheet, area), 'That range', (here) => saysNo(whyProtected(here.sheet, 'formatCells', 'changing the look of cells'))),
   touches: (book, { sheet, area, change }) => styleTouches(book, hereOf(book, sheet, area), change, sheet),
   apply: (book, { sheet, area, change }) => undoable(book, (to) => { const here = hereOf(book, sheet, area); if (here !== undefined) restyle(to, sheet, here.box, change) }),
-  example: { range: 'Revenue!B3:C7', numberFormat: '#,##0.0', font: { bold: true, colour: 'accent1' }, borders: { bottom: 'thin' } },
+  example: { range: 'Revenue!B3:C7', numberFormat: '#,##0.0', font: { bold: true, colour: { theme: 'accent1' } }, borders: { bottom: 'thin' } },
 })

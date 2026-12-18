@@ -16,7 +16,7 @@ import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
 export const copySheet = defineEdit<WorkbookReader, Workbook>()({
-  name: 'copySheet', version: 1, role: 'editor', says: 'Copy a whole sheet. Comments stay with the old one',
+  name: 'copySheet', version: 1, role: 'editor', says: 'Copy a whole sheet. Comments, and the links of cells to other files, stay with the old one. Charts keep their links',
   input: z.strictObject({ sheet: SheetName, name: SheetName.optional(), position: Position, as: As.optional() }),
   stored: record({ from: SheetId, id: SheetId, name: UserText, after: SheetId.nullable(), seed: UserText, as: UserText.optional() }),
   refuses: sheetReasons,

@@ -65,7 +65,7 @@ export function withStraight(chart: Chart, at: { readonly value: number } | { re
   const on = of === undefined ? 'first' : plot.groups.find((g) => g.series.includes(of))?.on ?? 'first', count = countOf(spec), last = plot.rows.keys.at(-1), format = of?.values.format ?? plot.groups[0].series[0].values.format
   const flags = ['c:showLegendKey', 'c:showVal', 'c:showCatName', 'c:showSerName', 'c:showPercent', 'c:showBubbleSize'].map((flag) => ({ name: flag, attributes: { val: flag === 'c:showVal' ? '1' : '0' }, children: [] }))
   const line: Line = {
-    number: spec.nextSeries, name: { text: name }, values: { values: Array.from({ length: count }, () => level), format }, look: drawnLine(quiet, 1.25, 'dash'), marker: noMarker(), smooth: false, points: [], kept: [],
+    number: spec.nextSeries, name: { text: name }, values: { values: Array.from({ length: count }, () => level), format }, look: drawnLine(quiet, 1.25, 'dashed'), marker: noMarker(), smooth: false, points: [], kept: [],
     labels: last === undefined ? undefined : { ...plainLabels('above', { shows: [] }), points: [{ key: last, parts: [words({ size: house.size - 1, colour: quiet }), { name: 'c:dLblPos', attributes: { val: 't' }, children: [] }, ...flags] }] },
   }
   const next = seated(plot, line, { kind: 'line', stack: 'none', on })

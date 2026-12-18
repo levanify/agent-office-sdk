@@ -59,13 +59,13 @@ function read(into: Reading, node: Node, around: Around, list: List | undefined)
   if (node.nodeType === node.TEXT_NODE) { const kept = (node.parentElement?.closest('pre, [style*="white-space:pre"], [style*="white-space: pre"]') ?? undefined) !== undefined, words = (node.textContent ?? '').replace(/\r/g, ''), shown = kept ? words.replace(/\n/g, '\v') : words.replace(/[ \t\n]+/g, ' '); into.text(!kept && into.endsInSpace ? shown.replace(/^ /, '') : shown, around); return }
   if (!(node instanceof HTMLElement) || skipped.has(node.tagName) || node.style.display === 'none' || /mso-list:\s*Ignore/i.test(node.getAttribute('style') ?? '')) return
   if (node.tagName === 'BR') { into.text('\v', around); return }
-  if (node instanceof HTMLTableElement) { const rows = tableRows(node, around.own); if (rows.length > 0) into.put({ table: { rows, headerRows: node.tHead === null ? 0 : Math.min(20, node.tHead.rows.length), totalRow: false } }); return }
+  if (node instanceof HTMLTableElement) { const rows = tableRows(node, around.own); if (rows.length > 0) into.put({ table: { content: rows, headingRows: node.tHead === null ? 0 : Math.min(20, node.tHead.rows.length), totalRow: false } }); return }
   const link = linkOf(node) ?? around.link, next: Around = { style: styleIn(node, around), link, own: around.own }, inner = node.tagName === 'UL' || node.tagName === 'OL' ? { ordered: node.tagName === 'OL', level: (list?.level ?? 0) + 1 } : list, block = breaks.has(node.tagName)
   if (block) into.begin(paragraphLook(node, node.tagName === 'LI' || node.closest('li') === null ? node.tagName === 'LI' ? list : undefined : list, around.own))
   for (const c of node.childNodes) read(into, c, next, inner)
   if (block) into.end(node.tagName === 'P' && node.closest('li') === null)
 }
-function tableRows(table: HTMLTableElement, own: boolean): Extract<BlockInput, { readonly table: unknown }>['table']['rows'] {
+function tableRows(table: HTMLTableElement, own: boolean): Extract<BlockInput, { readonly table: unknown }>['table']['content'] {
   const rows = [...table.rows].slice(0, 2_000).map((row) => [...row.cells].slice(0, 63).map((cell) => {
     const inside = blocksInside(cell, own), bold = cell.tagName === 'TH' ? { style: { bold: true } } : {}, runs = inside.flatMap((b, i): readonly RunInput[] => (!('paragraph' in b) ? [] : [...(i > 0 ? [{ text: '\n' }] : []), ...(typeof b.paragraph === 'string' ? b.paragraph === '' ? [] : [{ text: b.paragraph }] : b.paragraph)]))
     return { ...(runs.length === 0 ? {} : { text: runs }), ...bold }

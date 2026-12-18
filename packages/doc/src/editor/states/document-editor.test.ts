@@ -12,7 +12,7 @@ describe('what a person is doing with a document', () => {
     expect(questionShown(documentEditor.step(asked, { kind: 'answered', id: 1 }))).toMatchObject({ text: 'pears' })
   })
   it('W08 says once that a change of one turn was lost', () => {
-    const lost = { kind: 'lost', turn: 4, says: 'Type', message: 'Gone' } as const, once = documentEditor.step(documentEditor.start(undefined), { kind: 'ask', question: lost })
+    const lost = { kind: 'lost', turn: 4, says: 'Type', text: '', message: 'Gone' } as const, once = documentEditor.step(documentEditor.start(undefined), { kind: 'ask', question: lost })
     expect(documentEditor.step(once, { kind: 'ask', question: lost })).toBe(once)
   })
   it('W03 moves a border between two columns without changing the width of the table, and never closes a column', () => {

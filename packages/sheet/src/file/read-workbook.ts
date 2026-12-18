@@ -9,7 +9,7 @@ import { OutsideBook, Sheet, type Theme, type WorkbookStart } from '../model/wor
 import { doubtIn, readCalculation } from './calculation-settings.ts'
 import { foundChartData } from './chart-data-found.ts'
 import { readColumnSizes } from './column-sizes.ts'
-import { readFilter } from './filters.ts'
+import { markFiltered, readFilter } from './filters.ts'
 import { readFormatRules } from './format-rules.ts'
 import { readInputRules } from './input-rules.ts'
 import { readLinks, readMerges, keptXml } from './links.ts'
@@ -75,12 +75,13 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     if (sheet.part === undefined || text === undefined) continue
     const sliced = slicesOf(text)
     slices.set(sheet.id, sliced)
-    comments.push(...readParts(file, sliced, sheet, i + 1, { formulas, names, styles, theme, people }))
+    for (const comment of readParts(file, sliced, sheet, i + 1, { formulas, names, styles, theme, people })) comments.push(comment)
     if (sliced.open.includes('<worksheet')) readCells(text, sheet, source)
     inside.push(...unknownInSheet(sheet.part, sliced))
   }
   const unreadable = [...formulas.unreadable].map(([name, count]) => `${name}: ${count} formulas that cannot be read`)
   const start: WorkbookStart = { ...about, names: names.names, unknownParts: [...unknownInFile(file), ...inside, ...unreadable], margin: new Margin({ comments, links: [], sources: [] }) }, book = new Workbook(start)
+  for (const sheet of sheets) markFiltered(book, sheet)
   for (const sheet of sheets) if (sheet.parts.drawings.some((d) => d.kind === 'chart')) sheet.putPart('drawings', sheet.parts.drawings.map((d) => withChart(file, book, d)))
   return { book, start, notes: notesOn(file, book, unreadable), file, workbook, sheets: slices, texts, styles, styleTree }
 }
@@ -108,7 +109,7 @@ function outsideBook(file: OpenedFile, part: string | undefined, number: number)
   const path = from === undefined ? '' : decoded(from.target), name = path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1)
   return OutsideBook.parse({ number, name, ...given('part', part) })
 }
-const decoded = (text: string): string => (/%(?![0-9A-Fa-f]{2})/.test(text) ? text : text.replace(/(?:%[0-9A-Fa-f]{2})+/g, (run) => { const bytes = run.split('%').slice(1).map((h) => Number.parseInt(h, 16)); return bytes.every((b) => b < 128) ? String.fromCharCode(...bytes) : run }))
+const decoded = (text: string): string => (/%(?![0-9A-Fa-f]{2})/.test(text) ? text : text.replace(/(?:%[0-9A-Fa-f]{2})+/g, (run) => { const bytes = run.split('%').slice(1).map((h) => Number.parseInt(h, 16)); return bytes.every((b) => b < 128) ? bytes.map((b) => String.fromCharCode(b)).join('') : run }))
 
 export function keptParts(file: OpenedFile, original: Uint8Array | undefined): ReadonlyMap<string, Uint8Array> {
   if (original === undefined) return new Map()

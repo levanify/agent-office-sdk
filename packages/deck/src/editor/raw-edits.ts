@@ -21,9 +21,9 @@ export const replacePicture = (picture: string, upload: string): RawEdit => ({ e
 export const cropPicture = (picture: string, shares: Readonly<Record<'left' | 'top' | 'right' | 'bottom', number>>): RawEdit => ({ edit: 'cropPicture', picture, ...shares })
 
 export type SlideSpot = 'start' | 'end' | { readonly after: string } | { readonly before: string }
-export const addSlide = (layout: string, position: SlideSpot): RawEdit => ({ edit: 'addSlide', layout, position })
-export const duplicateSlide = (slide: string, position?: SlideSpot): RawEdit => ({ edit: 'duplicateSlide', slide, ...(position === undefined ? {} : { position }) })
-export const moveSlides = (slides: readonly string[], position: SlideSpot): RawEdit => ({ edit: 'moveSlides', slides, position })
+export const addSlide = (layout: string, where: SlideSpot): RawEdit => ({ edit: 'addSlide', layout, where })
+export const duplicateSlide = (slide: string, where?: SlideSpot): RawEdit => ({ edit: 'duplicateSlide', slide, ...(where === undefined ? {} : { where }) })
+export const moveSlides = (slides: readonly string[], where: SlideSpot): RawEdit => ({ edit: 'moveSlides', slides, where })
 export const deleteSlides = (slides: readonly string[]): RawEdit => ({ edit: 'deleteSlides', slides })
 export const setSlide = (slide: string, to: { readonly layout?: string; readonly hidden?: boolean; readonly section?: string | null }): RawEdit => ({ edit: 'setSlide', slide, ...to })
 export const setBackground = (slides: readonly string[], background: unknown): RawEdit => ({ edit: 'setBackground', slides, background })
@@ -47,7 +47,7 @@ export const setParagraphStyle = (at: string, style: Readonly<Record<string, unk
 export const replaceText = (find: string, replacement: string, how: { readonly in?: readonly string[]; readonly matchCase: boolean; readonly wholeWords: boolean }): RawEdit => ({ edit: 'replaceText', find, replacement, ...how })
 export const setHyperlink = (at: string, to: string | null, how: { readonly part?: Part; readonly whole?: boolean; readonly tip?: string } = {}): RawEdit => ({ edit: 'setHyperlink', at, to, ...how })
 
-export const addChart = (on: string, kind: string, data: unknown, title: string, place: Partial<Box> = {}): RawEdit => ({ edit: 'addChart', on, kind, data, ...(title === '' ? {} : { title }), ...rounded({ ...place }) })
+export const addChart = (on: string, kind: string, data: unknown, title: string, place: Partial<Box> = {}): RawEdit => ({ edit: 'addChart', on, kind, data, ...(title === '' ? {} : { title }), ...(Object.keys(place).length === 0 ? {} : { position: rounded({ ...place }) }) })
 
 export const linkTo = (at: string, from: { readonly artifact: string; readonly address: string; readonly format?: string }, part?: Part): RawEdit => ({ edit: 'linkTo', at, ...from, ...within(part) })
 export const updateLinks = (links: readonly string[] | 'all'): RawEdit => ({ edit: 'updateLinks', links })

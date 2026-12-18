@@ -4,26 +4,18 @@ import { mostColumns, mostRows } from '../model/ids.ts'
 import { Range, Several, failures, type Value } from '../values/value.ts'
 import type { CellNode, Pattern, Program } from './cell-node.ts'
 import type { Cells } from './cells.ts'
-import { compile, looksUp, type Workplace } from './compile.ts'
+import { compile, type Workplace } from './compile.ts'
 import { boxOfReference } from './formula-reference.ts'
 import { loadFormula, referencesIn } from './formula-text.ts'
 import { Unreadable } from './formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from './formula-tree.ts'
+import { bindsWords, looksUp, mentionsIn, pointsElsewhere } from './mentions.ts'
 
 const mark = '\u0001'
 export const programText = ({ kind, parts }: Formula): string => `${kind} ${parts.map((p) => typeof p === 'string' ? p : `${p.sheet ?? ''}:${p.lastSheet ?? ''}:${p.shape}:${p.area.fromRow}:${p.area.fromColumn}:${p.area.toRow}:${p.area.toColumn}`).join(mark)}`
-export interface NamedFormula { readonly pattern: Pattern | undefined; readonly references: readonly Reference[]; readonly moves: boolean; readonly still: readonly Value[] }
+export interface NamedFormula { readonly pattern: Pattern | undefined; readonly references: readonly Reference[]; readonly moves: boolean; readonly still: readonly Value[]; readonly text: string }
 const treeOf = (formula: Formula): Tree | undefined => {
   try { return treeFrom(tokensOf(formula)) } catch (problem) { if (problem instanceof Unreadable) return undefined; throw problem }
-}
-export const bindsWords = (tree: Tree): boolean => {
-  switch (tree.kind) {
-    case 'value': case 'omitted': case 'array': case 'reference': case 'spot': case 'table': case 'name': return false
-    case 'group': case 'spilled': case 'single': case 'minus': case 'plus': case 'percent': return bindsWords(tree.of)
-    case 'range': case 'intersection': case 'union': case 'operation': return bindsWords(tree.left) || bindsWords(tree.right)
-    case 'apply': return bindsWords(tree.what) || tree.inputs.some(bindsWords)
-    case 'call': return tree.name === 'LET' || tree.name === 'LAMBDA' || tree.inputs.some(bindsWords)
-  }
 }
 interface Prepared { readonly pattern: Pattern | undefined; readonly references: readonly Reference[]; readonly text: string }
 export class Patterns {
@@ -47,7 +39,7 @@ export class Programs {
     const known = this.#patterns.find(key)
     if (known !== undefined) return known.pattern
     const tree = treeOf(formula), lookups = tree === undefined ? [] : looksUp(tree)
-    const made = tree === undefined ? undefined : { run: compile(tree, arrays, this.#place), lookups: lookups.map((t) => compile(t, true, this.#place)), words: lookups.length > 0 && bindsWords(tree) }
+    const made = tree === undefined ? undefined : { run: compile(tree, arrays, this.#place), lookups: lookups.map((t) => compile(t, true, this.#place)), words: lookups.length > 0 && bindsWords(tree), mentions: mentionsIn(tree), pointsElsewhere: pointsElsewhere(tree) }
     this.#patterns.keep(key, made)
     return made
   }
@@ -69,7 +61,7 @@ export class Programs {
   named(name: DefinedName): NamedFormula {
     const formula = { ...loadFormula(name.means), kind: 'dynamic' as const }, references = referencesIn(formula)
     const moves = references.some((r) => r.sheet === undefined || r.shape !== 'columns' && !(r.fixed.fromRow && r.fixed.toRow) || r.shape !== 'rows' && !(r.fixed.fromColumn && r.fixed.toColumn))
-    return { pattern: this.pattern(formula), references, moves, still: moves ? [] : references.map((r) => this.reference(r, 0)) }
+    return { pattern: this.pattern(formula), references, moves, still: moves ? [] : references.map((r) => this.reference(r, 0)), text: programText(formula) }
   }
   reference(reference: Reference, own: number, by?: { readonly down: number; readonly right: number }): Value {
     const first = reference.sheet === undefined ? own : this.#cells.numberOf(reference.sheet), last = reference.lastSheet === undefined ? first : this.#cells.numberOf(reference.lastSheet)

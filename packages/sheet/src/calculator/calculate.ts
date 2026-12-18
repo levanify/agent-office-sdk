@@ -19,7 +19,7 @@ export interface StartingValue extends PlacedCell { readonly value: Scalar }
 export interface Spilled { readonly from: { readonly row: RowKey; readonly column: ColumnKey } | undefined; readonly area: Area | undefined }
 export interface MovedResult extends PlacedCell { readonly before: Result | undefined; readonly after: Result | undefined; readonly spill: { readonly before: Spilled; readonly after: Spilled } | undefined }
 export interface Difference extends PlacedCell { readonly saved: Scalar; readonly calculated: Scalar }
-export interface Request { readonly touched: Touched; readonly now: string; readonly fresh: 'no' | 'day' | 'random' }
+export interface Request { readonly touched: Touched; readonly now: string; readonly fresh: 'no' | 'day' | 'random'; readonly atMost?: number | undefined }
 const mostSpillRounds = 50
 
 export class Calculator {
@@ -43,6 +43,7 @@ export class Calculator {
   }
   get workings(): Workings { this.#catchUp(); return this.#workings }
   get doubted(): boolean { return this.#doubted }
+  get unfinished(): boolean { return this.#evaluation.unfinished }
   get settled(): boolean { return this.#book.settled }
   readonly differences = (): readonly Difference[] => this.#differences
   readonly loops = (): readonly PlacedCell[] => [...this.#evaluation.loops].map(placeOf)
@@ -54,7 +55,8 @@ export class Calculator {
   }
   readonly startFrom = (values: readonly StartingValue[]): void => { this.#starts = [...this.#starts, ...values] }
 
-  readonly recalculate = ({ touched, now, fresh }: Request): readonly MovedResult[] => {
+  readonly recalculate = ({ touched, now, fresh, atMost }: Request): readonly MovedResult[] => {
+    this.#evaluation.workAtMost(atMost)
     const day = this.#momentFor(now, fresh), dayMoved = day?.serial !== this.#workings.desk.moment?.serial
     this.#workings.desk.moment = day
     if (fresh === 'random') {
@@ -68,6 +70,7 @@ export class Calculator {
     const quiet = this.#quietly()
     for (const node of this.#differing) if (node.kind === 'spilling') seeds.add(node)
     if (touched.naming) { this.#workings.desk.readNamesAgain(); for (const node of this.#workings.desk.usingNames) seeds.add(node) }
+    if (touched.merging) for (const node of this.#workings.spills.owners) seeds.add(node)
     if (touched.hiding) for (const node of this.#workings.desk.mindingRows) seeds.add(node)
     if (dayMoved) for (const node of this.#workings.desk.daily) seeds.add(node)
     const starts = this.#startingValues()
@@ -112,6 +115,7 @@ export class Calculator {
     return seeds
   }
   #open(): boolean {
+    this.#evaluation.workAtMost()
     const { calculation, originalDoubt } = this.#book, { desk } = this.#workings, all = this.#workings.calculating
     desk.moment = calculation.day === undefined ? undefined : momentIn(calculation.day, calculation.date1904)
     this.#evaluate('opening', all, true)

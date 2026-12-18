@@ -39,7 +39,9 @@ export interface Work {
   readonly apart: <K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>) => Promise<Apart<K> | Refusal>
   readonly isOpen: (id: string, branch: string) => boolean
   readonly opened: (id: string, branch?: string) => Opened | undefined
-  readonly asked: (id: string) => boolean
+  readonly asked: (id: string, branch?: string) => boolean
+  readonly needed: (wanted: readonly Wanted[]) => void
+  readonly covered: readonly string[]
   readonly openNew: (id: string, branch: string) => Promise<Opened | Refusal>
   readonly version: (opened: Opened, revision: number) => Promise<HeldFile>
   readonly reach: (held: HeldFile, revision: number) => Promise<void>
@@ -72,6 +74,12 @@ const strongest = (a: How, b: How): How => (a === 'save' || b === 'save' ? 'save
 const kept = 400
 const nameOf = ({ artifact: id, branch }: Pick<Wanted, 'artifact' | 'branch'>): string => `${id}/${branch}`
 
+const joined = (wanted: readonly Wanted[]): readonly Wanted[] => {
+  const all = new Map<string, Wanted>()
+  for (const w of wanted) all.set(nameOf(w), { ...w, how: strongest(all.get(nameOf(w))?.how ?? 'look', w.how) })
+  return [...all.values()]
+}
+
 export class Keeper {
   readonly world: World
   readonly #open = new Map<string, HeldFile>()
@@ -98,13 +106,16 @@ export class Keeper {
   async close(): Promise<void> { this.#isClosing = true; await Promise.allSettled(this.#running) }
   async #finish<T>(open: Opener, first: readonly Wanted[], run: (work: Work) => Promise<T | Refusal>): Promise<T | Refusal> {
     const apart = new WorkedOut(this.world.workshop)
-    let wanted = first
-    for (let turn = 0; ; turn++) {
+    let wanted = joined(first), lost = 0
+    for (;;) {
       const result = await this.#turn(open, wanted, apart, run)
-      if (!(result instanceof NeedMore) && !(result instanceof Again) && !(result instanceof NeedsWorker)) return result
-      if (turn > 40) throw new Error('This could not be finished, as too much else was going on', { cause: result })
-      if (result instanceof NeedMore) wanted = [...wanted, ...result.wanted]
-      if (result instanceof NeedsWorker) await result.go()
+      if (result instanceof NeedMore) {
+        const all = joined([...wanted, ...result.wanted])
+        if (all.length === wanted.length && all.every((w, i) => w.how === wanted[i]?.how)) throw new Error('A file was asked for again after it was opened', { cause: result })
+        wanted = all
+      } else if (result instanceof NeedsWorker) await result.go()
+      else if (!(result instanceof Again)) return result
+      else if (++lost > 40) throw new Error('This could not be finished, as too much else was going on', { cause: result })
     }
   }
 
@@ -152,7 +163,7 @@ export class Keeper {
   }
 
   async #prepare(tx: Transaction, asking: Asking, wanted: readonly Wanted[], queued: ReadonlySet<string>, apart: WorkedOut, keep: { readonly did: (saved: Saved) => void; readonly later: (go: () => void) => void }): Promise<Work> {
-    const files = new Map<string, Opened>(), hows = new Map<string, How>(), asked = new Map(wanted.map((w) => [nameOf(w), w])), everything = asking.who === undefined
+    const files = new Map<string, Opened>(), covered: string[] = [], hows = new Map<string, How>(), asked = new Map(wanted.map((w) => [nameOf(w), w])), everything = asking.who === undefined
     for (const w of wanted) hows.set(w.artifact, strongest(hows.get(w.artifact) ?? 'look', w.branch === 'main' || w.how === 'look' ? w.how : 'source'))
     const shut = new Set<string>()
     for (const [id, how] of [...hows].sort(([a], [b]) => (a < b ? -1 : 1))) if (how !== 'look' && await tx.tell(how === 'save' ? artifact.hold : artifact.keepStill, { id, everything }) === 0) shut.add(id)
@@ -160,13 +171,19 @@ export class Keeper {
       const row = shut.has(id) || !queued.has(name) ? undefined : await tx.one(artifact.one, { id })
       if (row === undefined || (!everything && row.role === null)) continue
       const opened = await this.#sync(tx, asking.organisation, row, branch)
-      if (opened !== undefined) files.set(name, opened)
+      if (opened === undefined) continue
+      files.set(name, opened)
+      if (asked.get(name)?.how === 'save') covered.push(`${name}@${row.moved_in}@${opened.held.revision}`)
     }
     const at = (id: string, branch = 'main'): Opened | undefined => files.get(`${id}/${branch}`)
+    const needed = (all: readonly Wanted[]): void => {
+      const missing = all.filter(({ artifact: id, branch, how }) => !asked.has(`${id}/${branch}`) || (branch === 'main' && strongest(hows.get(id) ?? 'look', how) !== (hows.get(id) ?? 'look')))
+      if (missing.length > 0) throw new NeedMore(missing)
+    }
     return {
-      tx, asking, world: this.world, isOpen: this.isOpen, opened: at, asked: (id) => asked.has(`${id}/main`),
+      tx, asking, world: this.world, isOpen: this.isOpen, opened: at, asked: (id, branch = 'main') => asked.has(`${id}/${branch}`), needed, covered,
       file: (id, branch = 'main', how = 'look') => {
-        if (!asked.has(`${id}/${branch}`) || (branch === 'main' && strongest(hows.get(id) ?? 'look', how) !== (hows.get(id) ?? 'look'))) throw new NeedMore([{ artifact: id, branch, how }])
+        needed([{ artifact: id, branch, how }])
         const found = at(id, branch)
         return found === undefined || found.role === undefined ? notThere() : found
       },
@@ -177,7 +194,7 @@ export class Keeper {
         if (row === undefined || (asking.who !== undefined && row.role === null) || (branch !== 'main' && draft === undefined)) return notThere()
         return { row, role: roleFrom(row.role), type: this.#type(row), draft }
       },
-      apart: (name, which, gather) => apart.of(name, which, gather),
+      apart: (name, which, gather) => apart.of(name, which, gather, [asking.organisation, asking.who?.person_id ?? '']),
       openNew: async (id, branch) => {
         const row = await tx.one(artifact.one, { id }), opened = row === undefined ? undefined : await this.#sync(tx, asking.organisation, row, branch)
         if (opened === undefined) return notThere()
@@ -186,7 +203,7 @@ export class Keeper {
         if (branch === 'main') hows.set(id, 'save')
         return opened
       },
-      version: (opened, revision) => this.#version(tx, opened.held.key, opened.type, revision),
+      version: (opened, revision) => this.#version(tx, opened.held.key, opened.type, opened.draft, revision),
       reach: (held, revision) => this.#reach(tx, held, revision),
       did: (held, change) => { held.done(change); keep.did({ key: held.key, change, held }) },
       later: keep.later,
@@ -206,7 +223,7 @@ export class Keeper {
     let held = this.#open.get(name)
     if (held !== undefined && held.revision > target) { this.#open.delete(name); held = undefined }
     if (held === undefined) {
-      held = await this.#load(tx, key, type, draft, row)
+      held = await this.#version(tx, key, type, draft, draft === undefined ? row.revision : 0)
       this.#open.set(name, held)
     }
     const missed = await this.#changes(tx, key, held.revision, target)
@@ -217,16 +234,16 @@ export class Keeper {
     held.use(this.world.now().getTime())
     return { row, role: roleFrom(row.role), held, type, draft }
   }
-  async #load(tx: Transaction, key: FileKey, type: Served, draft: DraftFile | undefined, row: Artifact): Promise<HeldFile> {
-    const upTo = draft?.began_at ?? row.revision, main = await this.#version(tx, key, type, upTo)
-    if (draft === undefined) return main
-    return new HeldFile(key, main.file, 0)
-  }
-  async #version(tx: Transaction, key: FileKey, type: Served, revision: number): Promise<HeldFile> {
+  async #version(tx: Transaction, key: FileKey, type: Served, draft: DraftFile | undefined, revision: number): Promise<HeldFile> {
+    if (draft !== undefined) {
+      const began = await this.#version(tx, { ...key, branch: 'main' }, type, undefined, draft.began_at), its = new HeldFile(key, began.file, 0)
+      for (const change of await this.#changes(tx, key, 0, revision)) its.catchUp(change)
+      return its
+    }
     const from = await tx.one(snapshot.before, { artifact: key.artifact, revision })
     if (from === undefined) throw new Error(`${key.artifact} has no saved file`)
     const held = new HeldFile(key, type.open(await this.world.files.get(key.organisation, from.path)), from.revision)
-    for (const change of await this.#changes(tx, { ...key, branch: 'main' }, from.revision, revision)) held.catchUp(change)
+    for (const change of await this.#changes(tx, key, from.revision, revision)) held.catchUp(change)
     return held
   }
   async #changes(tx: Transaction, key: FileKey, after: number, to: number): Promise<readonly Change[]> {
@@ -245,12 +262,12 @@ class WorkedOut {
   readonly #workshop: Workshop
   readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), countPages: new Map() }
   constructor(workshop: Workshop) { this.#workshop = workshop }
-  async of<K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>): Promise<Apart<K> | Refusal> {
+  async of<K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>, whose: readonly string[]): Promise<Apart<K> | Refusal> {
     const results = this.#results[name], there = results.get(which)
     if (there !== undefined) return there
     const gathered = await gather()
     if (isRefusal(gathered)) return gathered
     const { takes, revision } = gathered
-    throw new NeedsWorker(async () => { const made = await this.#workshop.run(name, takes); results.set(which, isRefusal(made) ? made : { made, revision }) })
+    throw new NeedsWorker(async () => { const made = await this.#workshop.run(name, takes, whose); results.set(which, isRefusal(made) ? made : { made, revision }) })
   }
 }

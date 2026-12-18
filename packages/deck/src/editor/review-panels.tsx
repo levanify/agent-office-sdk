@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import type { Comment, Link } from '@office/draw'
-import { Empty, IconPress, Part, Press, Tick, usePart, usePartOfFile, useRead, WritingBox } from '@office/draw/editor'
+import { Empty, IconPress, Part, Press, Tick, usePart, usePartOfFile, useRead, WritingBox, type LinkState } from '@office/draw/editor'
 import { addressOf } from '../model/address.ts'
 import { Jump, type Open } from './panel-fields.tsx'
 import { addComment, deleteComment, editComment, removeLink, removeSource, replyToComment, resolveComment, updateLinks } from './raw-edits.ts'
@@ -31,20 +31,19 @@ export function CommentsPanel({ view }: Open): ReactNode {
     {shown.length === 0 ? <Empty>No comments yet</Empty> : <div className="ao-panel-part">{shown.map((c) => <Thread key={c.id} view={view} comment={c} />)}</div>}
   </>
 }
-const states: Readonly<Record<Link['state'], string>> = { current: 'Up to date', changed: 'The number has changed', gone: 'Its source is gone', not_checked_yet: 'Not checked yet' }
+const states: Readonly<Record<LinkState, string>> = { current: 'Up to date', changed: 'Has changed', gone: 'Its source is gone', not_checked_yet: 'Not checked yet', not_visible_to_you: 'You cannot open its file' }
 const shownIn = (value: Link['value'], shown: string): string => (shown === '' ? String(value ?? '') : shown)
 export function LinksPanel({ view }: Open): ReactNode {
-  const links = useRead(view.host, ({ reader }) => reader.margin.links.map((l) => ({ ...l, place: addressOf(reader, l.at) ?? 'Its place is gone' }))), canEdit = usePart(view.followers, 'state', () => view.canEdit), old = links.filter((l) => l.state === 'changed'), texts = old.filter((l) => l.at.includes('/t_')), charts = old.filter((l) => !l.at.includes('/t_'))
+  const links = usePart(view.followers, 'state', () => view.links.all), canEdit = usePart(view.followers, 'state', () => view.canEdit), old = links.filter((l) => l.state === 'changed')
   return <>
     <Part title="Links to spreadsheets">
-      <p className="ao-quiet">A linked number keeps the number of its spreadsheet, and tells you when that one changes</p>
-      <div className="ao-sides"><Press says="Add a link" look="plain" off={!canEdit} onPress={() => { view.openDialog('fileLink') }} />{links.length === 0 ? null : <Press says={old.length === 0 ? 'Update all' : `Update ${texts.length === 1 ? 'one number' : `${texts.length} numbers`}`} look={texts.length > 0 ? 'main' : 'plain'} off={!canEdit || texts.length === 0} onPress={() => { view.edit([updateLinks('all')], 'Update the links') }} />}</div>
-      {charts.length === 0 ? null : <p className="ao-quiet">A chart takes new numbers when you choose its cells again, under Numbers</p>}
+      <p className="ao-quiet">A linked number or chart keeps the numbers of its spreadsheet, and tells you when they change</p>
+      <div className="ao-sides"><Press says="Add a link" look="plain" off={!canEdit} onPress={() => { view.openDialog('fileLink') }} />{links.length === 0 ? null : <Press says={old.length === 0 ? 'Update all' : `Update ${old.length === 1 ? 'one number' : `${old.length} numbers`}`} look={old.length > 0 ? 'main' : 'plain'} off={!canEdit || old.length === 0} onPress={() => { view.edit([updateLinks('all')], 'Update the links') }} />}</div>
     </Part>
     {links.length === 0 ? <Empty>Nothing is linked yet</Empty> : <div className="ao-panel-part ao-list">{links.map((l) => <div key={l.id} className="ao-thread" data-state={l.state}>
-      <div className="ao-row"><button type="button" className="ao-link-words" onClick={() => { view.goToPlace(l.at.split('/t_')[0] ?? l.at) }}>{l.place}</button><IconPress says="End this link, and keep the number" icon="close" off={!canEdit} onPress={() => { view.edit([removeLink(l.id)], 'End a link') }} /></div>
+      <div className="ao-row"><button type="button" className="ao-link-words" onClick={() => { view.goToPlace(l.at.split('/t_')[0] ?? l.at) }}>{l.place ?? 'Its place is gone'}</button><IconPress says="End this link, and keep the number" icon="close" off={!canEdit} onPress={() => { view.edit([removeLink(l.id)], 'End a link') }} /></div>
       <p><b>{shownIn(l.value, l.shown)}</b> <span className="ao-quiet">{l.address}</span></p>
-      <div className="ao-row"><span className="ao-said" data-kind={l.state === 'current' ? 'good' : l.state === 'not_checked_yet' ? undefined : 'warn'}>{states[l.state]}</span>{l.state === 'changed' && l.at.includes('/t_') ? <Press says="Update" off={!canEdit} onPress={() => { view.edit([updateLinks([l.id])], 'Update a link') }} /> : null}<Press says="Open the file" onPress={() => { view.host.openFile(l.artifact, l.address) }} /></div>
+      <div className="ao-row"><span className="ao-said" data-kind={l.state === 'current' ? 'good' : l.state === 'changed' || l.state === 'gone' ? 'warn' : undefined}>{states[l.state]}</span>{l.state === 'changed' ? <Press says="Update" off={!canEdit} onPress={() => { view.edit([updateLinks([l.id])], 'Update a link') }} /> : null}<Press says="Open the file" off={l.state === 'not_visible_to_you'} onPress={() => { view.host.openFile(l.artifact, l.address) }} /></div>
     </div>)}</div>}
   </>
 }

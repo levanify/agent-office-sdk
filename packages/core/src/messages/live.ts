@@ -1,28 +1,32 @@
 import { z } from 'zod'
-import { Change, StoredEdit } from '../changes/change.ts'
+import { Change } from '../changes/change.ts'
 import { roles } from '../define/role.ts'
-import { listOf, record } from '../define/ids.ts'
+import { listOf, record, told } from '../define/ids.ts'
 
+const SentEdit = record({ edit: z.string().max(60), version: z.number().int().positive(), recorded: z.unknown() })
 const turn = z.int().nonnegative()
-const person = record({ id: z.string(), name: z.string(), colour: z.string(), connection: z.string(), place: z.string().optional() })
+const person = told({ id: z.string(), name: z.string(), colour: z.string(), connection: z.string(), place: z.string().optional() })
 export type PersonHere = z.infer<typeof person>
 
 export const FromBrowser = z.discriminatedUnion('kind', [
-  record({ kind: z.literal('hello'), artifact: z.string(), draft: z.string().optional(), revision: z.int().optional(), ticket: z.string() }),
-  record({ kind: z.literal('change'), turn, base: z.int(), changeId: z.string(), edits: listOf(StoredEdit), says: z.string().optional() }),
-  record({ kind: z.literal('hold'), turn, place: z.string() }),
+  record({ kind: z.literal('hello'), artifact: z.string().max(200), draft: z.string().max(200).optional(), revision: z.int().nonnegative().optional(), connection: z.string().max(200).optional(), ticket: z.string().max(500) }),
+  record({ kind: z.literal('watch'), ticket: z.string().max(500) }),
+  record({ kind: z.literal('change'), turn, base: z.int().nonnegative(), changeId: z.string().max(100), edits: listOf(SentEdit), says: z.string().max(100_000).optional() }),
+  record({ kind: z.literal('hold'), turn, place: z.string().max(20_000) }),
   record({ kind: z.literal('release'), turn }),
-  record({ kind: z.literal('here'), place: z.string() }),
+  record({ kind: z.literal('here'), place: z.string().max(20_000) }),
 ])
 export type FromBrowser = z.infer<typeof FromBrowser>
 
 export const FromServer = z.discriminatedUnion('kind', [
-  record({ kind: z.literal('welcome'), connection: z.string(), revision: z.int(), role: z.enum(roles), title: z.string(), generation: z.string(), people: listOf(person), missed: listOf(Change).optional(), reload: z.boolean() }),
-  record({ kind: z.literal('changed'), change: Change, yours: turn.optional() }),
-  record({ kind: z.literal('refused'), turn, reason: z.string(), message: z.string(), by: z.string().optional(), place: z.string().optional() }),
-  record({ kind: z.literal('held'), turn }),
-  record({ kind: z.literal('holding'), place: z.string(), by: person.optional() }),
-  record({ kind: z.literal('people'), people: listOf(person) }),
-  record({ kind: z.literal('closed'), why: z.enum(['no_access', 'deleted', 'restored', 'maintenance', 'moved']) }),
+  told({ kind: z.literal('welcome'), connection: z.string(), revision: z.int(), role: z.enum(roles), title: z.string(), generation: z.string(), people: listOf(person), missed: listOf(Change).optional(), reload: z.boolean() }),
+  told({ kind: z.literal('changed'), change: Change, yours: turn.optional() }),
+  told({ kind: z.literal('refused'), turn, reason: z.string(), message: z.string(), by: z.string().optional(), place: z.string().optional() }),
+  told({ kind: z.literal('held'), turn }),
+  told({ kind: z.literal('holding'), place: z.string(), by: person.optional() }),
+  told({ kind: z.literal('people'), people: listOf(person) }),
+  told({ kind: z.literal('watching') }),
+  told({ kind: z.literal('files'), workspaces: listOf(z.string()) }),
+  told({ kind: z.literal('closed'), why: z.enum(['no_access', 'deleted', 'restored', 'maintenance', 'moved']) }),
 ])
 export type FromServer = z.infer<typeof FromServer>

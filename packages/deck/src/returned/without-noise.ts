@@ -22,6 +22,6 @@ export function withoutNoise(gave: Element | undefined, came: Element | undefine
   }
   const choice = (n: string): boolean => isOld(rivals(n).find((r) => known.has(r)) ?? n)
   const children = [...elementsOf(old).filter((c) => choice(c.name)), ...elementsOf(now).filter((c) => !choice(c.name))], rank = (e: Element): number => { const at = sequence.indexOf(e.name); return at < 0 ? sequence.length : at }
-  const whole: Element = { name, attributes, children: children.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map(({ c }) => c) }
-  return gave === undefined && children.length === 0 && Object.keys(attributes).length === 0 || came === undefined && whole.children.length === 0 && Object.keys(attributes).length === 0 ? undefined : whole
+  const whole: Element = { name, attributes, children: children.map((c, i) => ({ c, i })).sort((a, b) => (rank(a.c) === rank(b.c) ? a.i - b.i : rank(a.c) - rank(b.c))).map(({ c }) => c) }
+  return (gave === undefined || came === undefined) && whole.children.length === 0 && Object.keys(attributes).length === 0 ? undefined : whole
 }

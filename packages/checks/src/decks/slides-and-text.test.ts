@@ -11,9 +11,9 @@ const slideXml = (deck: DeckReader, slide: number): string => slideText(asFile(d
 describe('slides', () => {
   it('D06 deletes the only slide, and a deck without slides opens again and takes a new one', () => {
     const file = new TryDeck()
-    file.does({ edit: 'addSlide', layout: 'Blank', position: 'end' }, { edit: 'deleteSlides', slides: ['Slide 1'] })
+    file.does({ edit: 'addSlide', layout: 'Blank', where: 'end' }, { edit: 'deleteSlides', slides: ['Slide 1'] })
     expect(reopened(file.deck).slides).toEqual([])
-    file.does({ edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'Back' })
+    file.does({ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Back' })
     expect(texts(reopened(file.deck), 'Slide 1')).toEqual(['Back'])
   })
   it('D06 copies a slide with its notes and its chart, and a change of the copy leaves the first alone', () => {
@@ -35,7 +35,7 @@ describe('slides', () => {
   })
   it('D06 keeps sections while slides move, go and come', () => {
     const file = new TryDeck(start)
-    file.does({ edit: 'setSlide', slide: 'Slide 1', section: 'Start' }, { edit: 'setSlide', slide: 'Slide 3', section: 'End' }, { edit: 'addSlide', layout: 'Blank', position: { after: 'Slide 3' } })
+    file.does({ edit: 'setSlide', slide: 'Slide 1', section: 'Start' }, { edit: 'setSlide', slide: 'Slide 3', section: 'End' }, { edit: 'addSlide', layout: 'Blank', where: { after: 'Slide 3' } })
     const again = reopened(file.deck), name = (id: string | undefined): string | undefined => again.sections.find((s) => s.id === id)?.name
     expect(again.slides.map((s) => name(s.section))).toEqual(['Start', 'Start', 'End', 'End'])
   })
@@ -120,7 +120,7 @@ describe('shapes, tables and pictures', () => {
   })
   it('A04 still hits the same shape after somebody puts a slide and a shape before it', () => {
     const mine = new TryDeck(start), theirs = new TryDeck(start), change = mine.does({ edit: 'setText', at: 'Slide 2/Table 2/B2', text: '121' })
-    theirs.does({ edit: 'addSlide', layout: 'Blank', position: 'start' }, { edit: 'insertTableRows', table: 'Slide 3/Table 2', before: 1 })
+    theirs.does({ edit: 'addSlide', layout: 'Blank', where: 'start' }, { edit: 'insertTableRows', table: 'Slide 3/Table 2', before: 1 })
     expect(theirs.shared.accept(change.edits, { now: '2026-12-19T09:00:00', fresh: 'no' })).not.toHaveProperty('refusal')
     expect(texts(theirs.deck, 'Slide 3/Table 2/B3')).toEqual(['121'])
     expect(shapesOn(openSnapshot(theirs.save()).tree(theirs.deck.slides[0]?.path ?? ''))).toEqual([])

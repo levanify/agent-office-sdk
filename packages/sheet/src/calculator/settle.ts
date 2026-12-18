@@ -45,13 +45,15 @@ function recorded(moved: readonly MovedResult[], which: 'before' | 'after', type
 }
 const spilled = (row: RowKey, column: ColumnKey, { from, area }: Spilled): RecordedSpill => ({ row, column, ...(from === undefined ? {} : { from }), ...(area === undefined ? {} : { area }) })
 
-export function settleWorkbook(book: Workbook, { now, fresh }: SettleContext): Settled | undefined {
+export const catchUp = (book: Workbook): void => { if (!book.settled) calculatorOf(book)?.fallBehind(book.takeTouched(), [], [], false) }
+export function settleWorkbook(book: Workbook, { now, fresh, atMost }: SettleContext): Settled | undefined {
   const calculator = calculatorOf(book)
   if (calculator === undefined) throw new Error('This workbook is not being calculated. Call startCalculating when it opens, before the first edit')
-  const seed = book.calculation.random, touched = book.takeTouched(), typed = new Set(touched.cells.map(keyOf)), moved = calculator.recalculate({ touched, now, fresh }), drawn = book.calculation.random
-  if (moved.length === 0 && seed === drawn) return undefined
+  const seed = book.calculation.random, touched = book.takeTouched(), typed = new Set(touched.cells.map(keyOf)), moved = calculator.recalculate({ touched, now, fresh, atMost }), drawn = book.calculation.random
+  const unfinished = calculator.unfinished ? { unfinished: true } : {}
+  if (moved.length === 0 && seed === drawn) return calculator.unfinished ? { after: undefined, before: undefined, count: 0, ...unfinished } : undefined
   const random = (n: Amount): { readonly random?: Amount } => seed === drawn ? {} : { random: n }
-  return { after: { ...random(drawn), sheets: recorded(moved, 'after', typed) }, before: { ...random(seed), sheets: recorded(moved, 'before', typed) }, count: moved.length }
+  return { after: { ...random(drawn), sheets: recorded(moved, 'after', typed) }, before: { ...random(seed), sheets: recorded(moved, 'before', typed) }, count: moved.length, ...unfinished }
 }
 export function joinedResults(book: WorkbookReader, all: readonly Settled[]): Settled {
   const told = (which: 'before' | 'after') => all.flatMap((s) => (s[which] === undefined ? [] : [RecordedResults.parse(s[which])])), first = new Map<string, RecordedCell>(), firstSpill = new Map<string, RecordedSpill>(), places = new Map<string, PlacedCell>(), spills = new Set<string>()

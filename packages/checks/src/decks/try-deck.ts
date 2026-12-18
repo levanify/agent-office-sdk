@@ -39,8 +39,8 @@ export class TryDeck {
 }
 export function filled(names = 'f'): TryDeck {
   const file = new TryDeck(undefined, { names, linked: { number: 48.2, shown: '48.2', mark: 'q/r_1/c_1|one' } })
-  file.does({ edit: 'addSlide', layout: 'Title and Content', position: 'end', title: 'Revenue grew 12%', texts: ['First point\nSecond point'], notes: 'Say this slowly' })
-  file.does({ edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'What we own' }, { edit: 'addSlide', layout: 'Title Only', position: 'end', title: 'Next' })
+  file.does({ edit: 'addSlide', layout: 'Title and Content', where: 'end', title: 'Revenue grew 12%', texts: ['First point\nSecond point'], notes: 'Say this slowly' })
+  file.does({ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'What we own' }, { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Next' })
   file.does({ edit: 'addTable', slide: 'Slide 2', position: { x: 60, y: 140, width: 600 }, content: [['Year', 'Revenue', 'Cost'], ['2026', '120', '80'], ['2027', '140', '90']] }, { edit: 'addPicture', at: 'Slide 2', upload: 'u_logo', description: 'Logo' })
   file.does({ edit: 'addShape', slide: 'Slide 3', kind: 'ellipse', position: { x: 60, y: 300, width: 100, height: 60 }, text: 'Round' }, { edit: 'addShape', slide: 'Slide 3', kind: 'rect', position: { x: 260, y: 300, width: 100, height: 60 } }, { edit: 'addShape', slide: 'Slide 3', kind: 'text', position: { x: 60, y: 100, width: 200, height: 40 }, text: 'A note of 60' })
   file.does({ edit: 'groupShapes', shapes: ['Slide 3/Oval 2', 'Slide 3/Rectangle 3'], group: true }, { edit: 'addChart', on: 'Slide 3', kind: 'column', title: 'Growth', data: { labels: ['2024', '2025', '2026'], series: [{ name: 'Services', values: [100, 112, 131] }, { name: 'Devices', values: [40, 41, 39] }] } })

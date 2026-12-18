@@ -7,7 +7,7 @@ export const peopleScenarios = [
     await hand.page.evaluate((b) => { globalThis.host.others([{ ...b, place: `${globalThis.host.view().reader.slides[0].id}/${globalThis.said(1).find((s) => s.name === 'Pear').id}` }]) }, ben)
     await hand.drag([160, 240], [220, 300], { hold: true }); await other(hand, [{ edit: 'setPosition', shapes: ['Slide 1/Pear'], x: 420 }, { edit: 'setText', at: 'Slide 1/Words', text: 'Changed by Ben' }]); await hand.calm(); await picture('others'); await hand.page.mouse.up(); await hand.calm()
     const now = await hand.one('Plum'); test(near(now.x, 160, 6) && await hand.chosen() === 'Plum', 'a drag goes on while Ben changes another shape, and the choice stays'); test((await hand.one('Pear')).x === 420 && plum.x === 100, 'and the change of Ben is there')
-    await other(hand, [{ edit: 'addSlide', layout: 'Title and Content', position: 'start' }]); await hand.calm(); test(await hand.number() === 2 && await hand.chosen() === 'Plum', 'a slide before it moves nothing on the screen')
+    await other(hand, [{ edit: 'addSlide', layout: 'Title and Content', where: 'start' }]); await hand.calm(); test(await hand.number() === 2 && await hand.chosen() === 'Plum', 'a slide before it moves nothing on the screen')
     await other(hand, [{ edit: 'deleteShapes', shapes: ['Slide 2/Plum'] }]); await hand.calm(); test((await hand.chosen()).startsWith('Slide'), 'a deleted shape is not chosen any more')
     await hand.page.evaluate(() => { globalThis.host.others([]) })
   } },

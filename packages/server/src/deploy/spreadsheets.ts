@@ -9,8 +9,8 @@ import { citedFiles } from './cited-files.ts'
 export const spreadsheets = (fonts: FontBook): Served => serve<WorkbookReader, Workbook>({
   name: 'spreadsheet', core: sheet, common: ['setCells', 'insertRows', 'setStyle', 'fillCells', 'linkTo', 'addChart'], endings: officeEndings,
   readOffice: arrive,
-  writeOffice: (book, { copy, format, place }) => {
-    if (format === 'office') return place === undefined ? leaveAsOffice(book, copy, new Date().toISOString()) : refuse('invalid', 'An Office file always holds the whole workbook. Leave out "place", or ask for csv, pdf or png')
+  writeOffice: (book, { copy, format, place, cut }) => {
+    if (format === 'office') return place === undefined ? leaveAsOffice(book, copy, new Date().toISOString(), cut) : refuse('invalid', 'An Office file always holds the whole workbook. Leave out "place", or ask for csv, pdf or png')
     const on = sheetAt(book, place)
     return isRefusal(on) ? on : leaveAsCsv(book, on)
   },

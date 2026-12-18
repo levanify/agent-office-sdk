@@ -6,11 +6,12 @@ import type { Dots, Labels, LabelPlace, Line, Rows } from '../../charts/chart-sp
 import type { Chart } from '../../charts/chart.ts'
 import { derivedNumbers } from '../../charts/derived.ts'
 import { nameOf, shownSeries } from '../../charts/find-in-chart.ts'
+import { dashNamed, themeNamed } from '../../charts/looks.ts'
 import type { HasCharts } from '../../charts/has-charts.ts'
 
 type Cell = string | number | null
 export interface GridOfChart { readonly kind: 'table' | 'dots'; readonly heads: readonly string[]; readonly rows: readonly (readonly string[])[]; readonly fixedHeads: boolean }
-export type SeriesInk = { readonly theme: string } | { readonly fixed: string }
+export type SeriesInk = string | { readonly theme: string }
 export interface SeriesCells { readonly name: string; readonly values: string; readonly x?: string | undefined; readonly size?: string | undefined }
 export interface SeriesFacts { readonly name: string; readonly kind: string; readonly axis: 'first' | 'second'; readonly smooth: boolean; readonly labels: readonly string[]; readonly labelPlace: LabelPlace | undefined; readonly labelFormat: string; readonly ink: SeriesInk | undefined; readonly width: number | undefined; readonly dash: string; readonly marker: string; readonly derived: boolean; readonly cells: SeriesCells | undefined }
 export interface AxisFacts { readonly numbers: boolean; readonly least: number | undefined; readonly most: number | undefined; readonly every: number | undefined; readonly log: boolean; readonly title: string; readonly format: string; readonly shown: boolean; readonly grid: boolean; readonly backwards: boolean; readonly unit: number | undefined; readonly labels: 'next' | 'low' | 'high' | 'none' }
@@ -44,11 +45,11 @@ const nothing = { editable: false, kind: '', finance: undefined, title: '', note
 const pointsWide = 12_700
 function inkIn(look: Element | undefined): SeriesInk | undefined {
   const fill = look === undefined ? undefined : child(look, 'a:solidFill'), theme = fill === undefined ? undefined : child(fill, 'a:schemeClr'), fixed = fill === undefined ? undefined : child(fill, 'a:srgbClr'), named = theme === undefined ? undefined : attribute(theme, 'val'), code = fixed === undefined ? undefined : attribute(fixed, 'val')
-  return named !== undefined ? { theme: named } : code === undefined ? undefined : { fixed: code }
+  return named !== undefined ? { theme: themeNamed(named) } : code === undefined ? undefined : `#${code}`
 }
 function lineLook({ look, marker }: Line | Dots, isLine: boolean): Pick<SeriesFacts, 'ink' | 'width' | 'dash' | 'marker'> {
   const line = look === undefined ? undefined : child(look, 'a:ln'), wide = line === undefined ? undefined : attribute(line, 'w'), dashed = line === undefined ? undefined : child(line, 'a:prstDash'), symbol = marker === undefined ? undefined : child(marker, 'c:symbol')
-  return { ink: isLine ? inkIn(line) : inkIn(look), width: wide === undefined ? undefined : Number(wide) / pointsWide, dash: dashed === undefined ? 'solid' : attribute(dashed, 'val') ?? 'solid', marker: symbol === undefined ? 'auto' : attribute(symbol, 'val') ?? 'auto' }
+  return { ink: isLine ? inkIn(line) : inkIn(look), width: wide === undefined ? undefined : Number(wide) / pointsWide, dash: dashNamed(dashed === undefined ? 'solid' : attribute(dashed, 'val') ?? 'solid'), marker: symbol === undefined ? 'auto' : attribute(symbol, 'val') ?? 'auto' }
 }
 const labelLook = (labels: Labels | undefined): Pick<SeriesFacts, 'labels' | 'labelPlace' | 'labelFormat'> => (labels === undefined || labels.gone ? { labels: [], labelPlace: undefined, labelFormat: '' } : { labels: labels.shows, labelPlace: labels.place, labelFormat: labels.format === undefined || labels.format.linked ? '' : labels.format.code })
 type SaysCells = (from: string) => string

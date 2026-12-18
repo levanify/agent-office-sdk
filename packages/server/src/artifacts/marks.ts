@@ -65,10 +65,10 @@ export class Looks {
     return found
   }
   async stillFits(work: Work, relied: ReliedOn): Promise<Refusal | undefined> {
-    const moved = await this.changed(work, relied, 1), [first] = moved
+    const [first] = await this.changed(work, relied)
     return first === undefined ? undefined : refuse('changed_since', `${first.shownAt} in ${first.file} has changed since you read it. Read it again, or name in "reliedOn" only the replies that this edit depends on`)
   }
-  async changed(work: Work, relied: ReliedOn, most: number): Promise<readonly Moved[]> {
+  async changed(work: Work, relied: ReliedOn): Promise<readonly Moved[]> {
     const ids = [...new Set([...relied.keys()].map((f) => partsOfFile(f).artifact))]
     const now = new Map((await work.tx.all(artifact.revisions, { ids })).map((r) => [r.id, r]))
     const moved: Moved[] = [], missing: Wanted[] = []
@@ -77,10 +77,9 @@ export class Looks {
       if (row === undefined || row.gone) { moved.push({ file, place: '', shownAt: 'Something' }); continue }
       const changedPlaces = [...places].filter(([, r]) => branch !== 'main' || r.revision !== row.revision)
       if (changedPlaces.length === 0) continue
-      if (opened === undefined && work.asked(id)) { moved.push({ file, place: '', shownAt: 'Something' }); continue }
+      if (opened === undefined && work.asked(id, branch)) { moved.push({ file, place: '', shownAt: 'Something' }); continue }
       if (opened === undefined) { missing.push({ artifact: id, branch, how: 'source' }); continue }
       for (const [text, r] of changedPlaces) {
-        if (moved.length >= most) break
         const place = placeFrom(text)
         if (opened.held.revision !== r.revision && opened.held.file.markOf(place) !== r.mark) moved.push({ file, place: text, shownAt: opened.held.file.shownAt(place) ?? 'Something that was deleted' })
       }

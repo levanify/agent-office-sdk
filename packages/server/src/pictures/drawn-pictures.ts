@@ -1,6 +1,6 @@
 import type { Canvas, Image } from '@napi-rs/canvas'
 import { isRefusal, refuse } from '@office/core'
-import { openAnyPicture, type FontBook, type Instruction, type OpenedPicture, type Pages, type PictureTools } from '@office/draw'
+import { openAnyPicture, withoutMetadata, type FontBook, type Instruction, type OpenedPicture, type Pages, type PictureTools } from '@office/draw'
 
 export interface Drawn { readonly bytes: Uint8Array; readonly notExact: readonly string[] }
 export type Bitmap = Canvas | Image
@@ -11,11 +11,9 @@ const filesInPdf: ReadonlySet<string> = new Set(['image/png', 'image/jpeg'])
 const named = (instructions: readonly Instruction[]): readonly string[] => instructions.flatMap((i) => (i.kind === 'picture' ? [i.media] : i.kind === 'clip' || i.kind === 'group' ? named(i.inside) : []))
 export const mediaIn = (instructions: readonly Instruction[]): ReadonlySet<string> => new Set(named(instructions))
 
-export async function readyPictures(pages: Pages, names: Iterable<string>, fonts: FontBook): Promise<ReadyPictures> {
-  const wanted = [...names]
-  if (wanted.length === 0) return new Map()
+async function pictureTools(): Promise<PictureTools<Bitmap>> {
   const { createCanvas, ImageData, loadImage } = await import('@napi-rs/canvas'), copied = (picture: Bitmap, width: number, height: number): Canvas => { const canvas = createCanvas(width, height); canvas.getContext('2d').drawImage(picture, 0, 0, width, height); return canvas }
-  const tools: PictureTools<Bitmap> = {
+  return {
     decoded: async (bytes, type) => {
       const read = await loadImage(bytes).catch(() => refuse('unsupported', 'This picture cannot be read'))
       if (isRefusal(read) || read.width <= 0 || read.height <= 0) return undefined
@@ -27,7 +25,12 @@ export async function readyPictures(pages: Pages, names: Iterable<string>, fonts
     close: () => undefined,
     words: (bytes, encoding) => new TextDecoder(encoding).decode(bytes),
   }
-  const ready = await Promise.all(wanted.map(async (name): Promise<readonly [string, ReadyPicture] | undefined> => {
+}
+export const openPicture = async (bytes: Uint8Array, fonts: FontBook): Promise<ReadyPicture | undefined> => openAnyPicture(bytes, await pictureTools(), fonts)
+export async function readyPictures(pages: Pages, names: Iterable<string>, fonts: FontBook): Promise<ReadyPictures> {
+  const wanted = [...names]
+  if (wanted.length === 0) return new Map()
+  const tools = await pictureTools(), ready = await Promise.all(wanted.map(async (name): Promise<readonly [string, ReadyPicture] | undefined> => {
     const media = pages.media(name), opened = media === undefined ? undefined : await openAnyPicture(media.bytes, tools, fonts)
     return opened === undefined ? undefined : [name, opened]
   }))
@@ -36,4 +39,4 @@ export async function readyPictures(pages: Pages, names: Iterable<string>, fonts
 export function pictureNotes(wanted: Iterable<string>, ready: ReadyPictures): readonly string[] {
   return [...new Set([...wanted].flatMap((name) => ready.get(name)?.notes ?? [`The picture ${name.slice(name.lastIndexOf('/') + 1)} cannot be read, and is left out`]))]
 }
-export const inPdfKind = ({ bytes, image }: ReadyPicture): Uint8Array | undefined => bytes ?? (image !== undefined && 'toBuffer' in image ? image.toBuffer('image/png') : undefined)
+export const inPdfKind = ({ bytes, image }: ReadyPicture): Uint8Array | undefined => (bytes === undefined ? undefined : withoutMetadata(bytes)) ?? (image !== undefined && 'toBuffer' in image ? image.toBuffer('image/png') : undefined)

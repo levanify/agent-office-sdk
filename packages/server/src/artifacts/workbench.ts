@@ -1,5 +1,5 @@
 import { isRefusal, placeFrom, refuse, type ArtifactId, type Refusal, type Role } from '@office/core'
-import type { Pages } from '@office/draw'
+import type { Cut, Pages, PictureCutter } from '@office/draw'
 import { printOfContent } from '../store/together/transaction.ts'
 import { unpacked } from './held.ts'
 import type { OpenFile, Registry } from './open-file.ts'
@@ -32,10 +32,11 @@ export interface Tasks {
 export type TaskName = keyof Tasks
 export type Asked<K extends TaskName = TaskName> = { readonly [P in K]: { readonly name: P; readonly takes: Tasks[P]['takes'] } }[K]
 export interface Workshop {
-  readonly run: <K extends TaskName>(name: K, takes: Tasks[K]['takes']) => Promise<Tasks[K]['gives'] | Refusal>
+  readonly run: <K extends TaskName>(name: K, takes: Tasks[K]['takes'], whose: readonly string[]) => Promise<Tasks[K]['gives'] | Refusal>
   readonly close: () => Promise<void>
 }
 export interface Painter {
+  readonly cut?: (bytes: Uint8Array, cut: Cut) => Promise<Uint8Array | undefined>
   readonly picture: (pages: Pages, index: number) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
   readonly pdf: (pages: Pages, title: string) => Promise<{ readonly bytes: Uint8Array } | Refusal>
 }
@@ -54,12 +55,12 @@ export class Workbench {
   readonly #hands: Hands = {
     begin: ({ type, from, now }) => this.#begin(type, from, now),
     save: ({ of }) => this.#opened(of).save(),
-    send: ({ of, role }) => this.#opened(of).snapshotFor(role),
+    send: ({ of, role }) => this.#withCuts((cut) => this.#opened(of).snapshotFor(role, cut)),
     read: ({ of, ask }) => { const file = this.#opened(of), part = file.read(ask); return isRefusal(part) ? part : { part, links: ask.what === 'trace' ? file.links() : [] } },
     compare: ({ before, after }) => { const { save } = this.#opened(after), bytes = save(); return this.#opened(before).differences(bytes) },
     entries: ({ of }) => printed(this.#opened(of).searchEntries()),
     marks: ({ of, places }) => marksIn(this.#opened(of), places),
-    write: ({ of, how }) => this.#opened(of).writeOffice(how),
+    write: ({ of, how }) => this.#withCuts((cut) => this.#opened(of).writeOffice({ ...how, cut })),
     pdf: async ({ of, place, title }) => {
       const pages = this.#opened(of).pages(place)
       if (isRefusal(pages)) return pages
@@ -80,6 +81,13 @@ export class Workbench {
 
   async carryOut<K extends TaskName>({ name, takes }: { readonly name: K; readonly takes: Tasks[K]['takes'] }): Promise<Tasks[K]['gives'] | Refusal> { return this.#hands[name](takes) }
 
+  async #withCuts<T>(make: (cut: PictureCutter) => T): Promise<T> {
+    const painter = this.#painter, made = new Map<Uint8Array, Map<string, Uint8Array | undefined>>(), asked: (readonly [Uint8Array, Cut, string])[] = []
+    const first = make((bytes, cut) => { asked.push([bytes, cut, JSON.stringify(cut)]); return undefined })
+    if (asked.length === 0 || painter?.cut === undefined) return first
+    for (const [bytes, cut, key] of asked) { const its = made.get(bytes) ?? new Map<string, Uint8Array | undefined>(); if (!its.has(key)) its.set(key, await painter.cut(bytes, cut)); made.set(bytes, its) }
+    return make((bytes, cut) => made.get(bytes)?.get(JSON.stringify(cut)))
+  }
   #type(name: string) {
     const type = this.#types.get(name)
     if (type === undefined) throw new Error(`Nobody has joined the type ${name} to this server`)
@@ -93,8 +101,8 @@ export class Workbench {
     for (const oldest of this.#open.keys()) { if (this.#open.size <= keptOpen) break; this.#open.delete(oldest) }
     return its.file
   }
-  #begin(name: string, from: Beginning, now: string): Begun | Refusal {
-    const type = this.#type(name), content = from.kind === 'empty' ? { snapshot: type.empty(from.title), notes: [] } : from.kind === 'copy' ? { snapshot: this.#opened(from.of).copy({ role: from.role, from: from.from }), notes: [] } : this.#read(name, from)
+  async #begin(name: string, from: Beginning, now: string): Promise<Begun | Refusal> {
+    const type = this.#type(name), content = from.kind === 'empty' ? { snapshot: type.empty(from.title), notes: [] } : from.kind === 'copy' ? { snapshot: await this.#withCuts((cut) => this.#opened(from.of).copy({ role: from.role, from: from.from, cut })), notes: [] } : this.#read(name, from)
     if (isRefusal(content)) return content
     const file = type.open(content.snapshot)
     file.settle({ now, fresh: 'day' })

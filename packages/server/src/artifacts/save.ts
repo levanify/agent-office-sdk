@@ -95,10 +95,10 @@ export function resolvedAt(held: HeldFile, base: number, edits: readonly RawEdit
   })
 }
 
-async function claim(work: Work, opened: Opened): Promise<Refusal | undefined> {
-  const { row, held } = opened, { server } = work.world
-  if (row.server !== null && row.server !== server && row.server_live) return refuse('moved', 'Another server has this file open just now. Try again in a moment')
-  held.owned(row.server === server ? row.server_number : row.server_number + 1)
+export async function claim(work: Work, { row, held }: Opened): Promise<Refusal | undefined> {
+  const { server, leaseSeconds } = work.world, isOurs = row.server === server
+  if (!(isOurs && row.server_live) && await work.tx.tell(artifact.renew, { id: row.id, server, lease: leaseSeconds }) === 0) return refuse('moved', 'Another server has this file open just now. Try again in a moment')
+  held.owned(isOurs ? row.server_number : row.server_number + 1)
   return undefined
 }
 async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<Plan, 'make'>, settledOn: string | null): Promise<Change> {
@@ -122,30 +122,32 @@ async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<
 
 const isDue = ({ settled_on: on }: Opened['row'], today: string): boolean => on === null || on < today
 const isOld = ({ row, held }: Opened, today: string): boolean => isDue(row, today) && held.revision === row.revision
-async function settleDay(work: Work, opened: Opened, author: Author, now: string): Promise<void> {
+type By = () => Promise<Author>
+async function settleDay(work: Work, opened: Opened, by: By, now: string): Promise<void> {
   const settled = opened.held.file.settle({ now, fresh: 'day' }), today = now.slice(0, 10)
   if (settled.count === 0) { await work.tx.tell(artifact.settled, { id: opened.row.id, on: today }); return }
   const recorded: Recorded = { edits: [], undo: [], touched: [], results: settled.after, resultsBefore: settled.before, moved: settled.count }
-  await write(work, opened, recorded, { author: { ...author, via: 'system' }, says: `Calculated for ${today}` }, today)
+  await write(work, opened, recorded, { author: { ...await by(), via: 'system' }, says: `Calculated for ${today}` }, today)
 }
-export async function freshen(work: Work, { row, draft }: About, author: Author): Promise<boolean> {
+export async function freshen(work: Work, { row, draft }: About, by: By): Promise<boolean> {
   const now = await zonedNow(work, row.workspace_id)
   if (draft !== undefined || row.gone || !isDue(row, now.slice(0, 10))) return false
   const held = work.file(row.id, 'main', 'save')
   if (isRefusal(held) || !isOld(held, now.slice(0, 10)) || await claim(work, held) !== undefined) return false
-  await settleDay(work, held, author, now)
+  await settleDay(work, held, by, now)
   await keepLinks(work, held)
   await keepSearch(work, held)
   return true
 }
 export async function asOfToday(work: Work, id: string, branch: string, author: Author): Promise<About | Refusal> {
   const about = await work.about(id, branch)
-  return isRefusal(about) || !await freshen(work, about, author) ? about : work.about(id, branch)
+  return isRefusal(about) || !await freshen(work, about, () => Promise.resolve(author)) ? about : work.about(id, branch)
 }
 export async function save(work: Work, opened: Opened, plan: Plan): Promise<Change | Refusal> {
   const { held, row, draft } = opened, now = await zonedNow(work, opened.row.workspace_id), today = now.slice(0, 10)
-  if (draft === undefined) { const no = await claim(work, opened); if (no !== undefined) return no }
-  if (draft === undefined && isOld(opened, today)) await settleDay(work, opened, plan.author, now)
+  const taken = await claim(work, opened)
+  if (taken !== undefined) return taken
+  if (draft === undefined && isOld(opened, today)) await settleDay(work, opened, () => Promise.resolve(plan.author), now)
   const cited = new Set(held.file.cites().map(citedAs)), recorded = await made(work, opened, now, plan.make)
   if (isRefusal(recorded)) return recorded
   const change = await write(work, opened, recorded, plan, draft === undefined ? today : null)

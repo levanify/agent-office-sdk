@@ -1,16 +1,19 @@
 import type { StoredFormula, Area } from '../model/cell.ts'
 import { followedChart } from '../calculator/chart-cells.ts'
 import { loadFormula, moveFormula, storeFormula } from '../calculator/formula-text.ts'
+import { boxIn } from '../model/boxes.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Filter, FormatRule, InputRule, SheetParts, Table } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import { followFormula, followStored, type Follow } from './follow.ts'
+import { followFormula, followStored, type Follow, type Landed } from './follow.ts'
 import type { Recording } from './recording.ts'
+import { releaseRows } from './released-rows.ts'
 import { bookWith } from './view.ts'
 
 export interface Regions { readonly areas: readonly Area[]; readonly moved: { readonly rows: number; readonly columns: number } }
 export interface FollowParts extends Follow {
   readonly before: SheetReader
+  readonly whole: (area: Area) => Landed
   readonly regions: (areas: readonly Area[]) => Regions
   readonly here: (row: RowKey, column: ColumnKey) => { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey } | 'gone'
 }
@@ -74,11 +77,15 @@ export function followRules(to: Recording, follow: FollowParts): void {
 export const rebased = (stored: StoredFormula, by: { readonly rows: number; readonly columns: number }, book: WorkbookReader, sheet: SheetReader): StoredFormula =>
   (by.rows === 0 && by.columns === 0 || !stored.text.includes('`') ? stored : storeFormula(moveFormula(loadFormula(stored), by, { book, from: sheet, to: sheet })))
 
+function wholeArea(area: Area, follow: FollowParts): Area | undefined {
+  const landed = follow.whole(area)
+  return landed === 'same' ? area : landed === 'gone' || landed.sheet !== follow.sheet ? undefined : landed.area
+}
+const followColumns = <T extends { readonly column: ColumnKey }>(columns: readonly T[], area: Area, follow: FollowParts): readonly T[] =>
+  each(columns, (c) => { const column = wholeArea({ ...area, fromColumn: c.column, toColumn: c.column }, follow)?.fromColumn; return column === c.column ? c : column === undefined ? undefined : { ...c, column } })
 function followFilter(filter: Filter, follow: FollowParts): Filter | undefined {
-  if (!follow.concerns(filter.area)) return filter
-  const landed = follow.lands(filter.area, 'range')
-  if (landed === 'same') return filter
-  return landed === 'gone' || landed.sheet !== follow.sheet ? undefined : { ...filter, area: landed.area, columns: filter.columns.filter((c) => follow.before.columns.positionOf(c.column) !== undefined) }
+  const area = wholeArea(filter.area, follow), columns = followColumns(filter.columns, filter.area, follow)
+  return area === undefined ? undefined : area === filter.area && columns === filter.columns ? filter : { ...filter, area, columns }
 }
 export function followPlaces(to: Recording, follow: FollowParts): void {
   const { id, parts } = to.sheet(follow.sheet)
@@ -86,14 +93,18 @@ export function followPlaces(to: Recording, follow: FollowParts): void {
   to.part(id, 'merges', each(parts.merges, (area) => { const next = areaOf(area); return next === undefined || next.fromRow === next.toRow && next.fromColumn === next.toColumn ? undefined : next }))
   to.part(id, 'links', each(parts.links, (link) => { const area = areaOf(link.area); return area === link.area ? link : area === undefined ? undefined : { ...link, area } }))
   to.part(id, 'tables', each(parts.tables, (table) => {
-    const area = areaOf(table.area), filter = table.filter === undefined ? undefined : followFilter(table.filter, follow)
-    return area === table.area && filter === table.filter ? table : area === undefined ? undefined : { ...table, area, filter }
+    const area = wholeArea(table.area, follow), columns = followColumns(table.columns, table.area, follow), filter = table.filter === undefined ? undefined : followFilter(table.filter, follow)
+    return area === table.area && columns === table.columns && filter === table.filter ? table : area === undefined ? undefined : { ...table, area, columns, filter }
   }))
   if (parts.filter !== null) to.part(id, 'filter', followFilter(parts.filter, follow) ?? null)
   to.part(id, 'notes', each(parts.notes, (note) => { const at = follow.here(note.row, note.column); return at === 'gone' || at.sheet !== id ? undefined : at.row === note.row && at.column === note.column ? note : { ...note, row: at.row, column: at.column } }))
   to.part(id, 'sparklines', each(parts.sparklines, (line) => { const area = areaOf(line.at); return area === line.at ? line : area === undefined ? undefined : { ...line, at: area } }))
   to.part(id, 'page', followPage(parts.page, areaOf))
   followRules(to, follow)
+  for (const filter of [parts.filter, ...parts.tables.map((t) => t.filter)]) {
+    const next = filter === null || filter === undefined ? undefined : followFilter(filter, follow), box = filter === null || filter === undefined || next?.columns === filter.columns && next.area.fromRow === filter.area.fromRow ? undefined : boxIn(follow.before, filter.area)
+    if (box !== undefined) releaseRows(to, id, box, follow.before)
+  }
 }
 function followPage(page: SheetParts['page'], areaOf: (area: Area) => Area | undefined): SheetParts['page'] {
   const printAreas = each(page.printAreas, areaOf), repeatRows = page.repeatRows === undefined ? undefined : areaOf(page.repeatRows), repeatColumns = page.repeatColumns === undefined ? undefined : areaOf(page.repeatColumns)

@@ -10,7 +10,7 @@ const titles: Readonly<Record<FindingKind, string>> = { error: 'Errors', old: 'R
 const most = 100
 function* everySheet(book: WorkbookReader, sheets: readonly SheetReader[]): Slow<readonly Finding[]> {
   const found: Finding[] = []
-  for (const sheet of sheets) found.push(...yield* findingsIn(book, sheet))
+  for (const sheet of sheets) for (const one of yield* findingsIn(book, sheet)) found.push(one)
   return found
 }
 export function ChecksPanel({ view }: Open): ReactNode {

@@ -7,7 +7,7 @@ import type { SheetView } from './sheet-view.ts'
 
 export function inkSaid(book: WorkbookReader, colour: string): ColourInput {
   const at = book.theme.colours.findIndex((c) => c.toLowerCase() === colour.toLowerCase()), name = themeNames[at]
-  return name ?? colour.toUpperCase()
+  return name === undefined ? colour.toUpperCase() : { theme: name }
 }
 export const inkShown = (view: SheetView, ink: ColourInput | undefined): string | undefined => (ink === undefined ? undefined : view.measured().metrics.looks.colour(colourOf(ink)))
 export function lookStyle(view: SheetView, look: RuleLook): CSSProperties {

@@ -98,7 +98,7 @@ export const everyRefusal: readonly RefusalCases[] = [
   { edit: 'moveSheet', proves: 'S09', cases: { invalid: { input: { sheet: 'Gone', position: 1 } }, unsupported: { input: { sheet: 'Deals', position: 1 }, in: 'unknown' } } },
   { edit: 'deleteSheet', proves: 'S09', cases: { invalid: { input: { sheet: 'Gone' } }, pivot: { input: { sheet: 'Deals' }, in: 'pivot' }, unsupported: { input: { sheet: 'Deals' }, in: 'unknown' } } },
   { edit: 'protectSheet', proves: 'S18', cases: { invalid: { input: { sheet: 'Gone', on: true } }, wrong_password: { input: { sheet: 'Revenue', on: false, password: 'b' }, first: { edit: 'protectSheet', sheet: 'Revenue', on: true, password: 'a' } } } },
-  { edit: 'setPageSetup', proves: 'S16', cases: { invalid: { input: { sheet: 'Gone', landscape: true } } } },
+  { edit: 'setPageSetup', proves: 'S16', cases: { invalid: { input: { sheet: 'Gone', direction: 'landscape' } } } },
   { edit: 'setSheetView', proves: 'S09', cases: { invalid: { input: { sheet: 'Gone', zoom: 90 } } } },
   { edit: 'setName', proves: 'S10', cases: { invalid: { input: { name: 'Growth', means: 'Gone!A1' } }, bad_name: { input: { name: 'R1C1', means: '=1' } }, name_taken: { input: { name: 'Deals', means: '=1' } }, unsupported: { input: { name: 'Growth', means: '=WEBSERVICE("x")' } } } },
   { edit: 'deleteName', proves: 'S10', cases: { deleted: { input: { name: 'Gone' } } } },

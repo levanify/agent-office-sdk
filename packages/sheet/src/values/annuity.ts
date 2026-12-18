@@ -1,4 +1,5 @@
 import { exponent, logarithm, power } from '@office/core'
+import type { Desk } from './desk.ts'
 import { failures } from './value.ts'
 import type { ErrorValue } from '../model/cell.ts'
 
@@ -41,11 +42,12 @@ export function principalIn(period: number, annuity: Annuity): number {
 export const isPeriodOf = (period: number, { rate, periods }: Annuity): boolean => rate > -1 && period >= 1 && period < periods + 1
 
 export interface Instalments { readonly rate: number; readonly periods: number; readonly present: number; readonly from: number; readonly to: number; readonly atStart: number }
-export function sumOfInstalments(asked: Instalments, part: 'interest' | 'principal'): number | ErrorValue {
+export function sumOfInstalments(desk: Desk, asked: Instalments, part: 'interest' | 'principal'): number | ErrorValue {
   const { rate, periods, present, from, to, atStart } = asked
   if (rate <= 0 || periods <= 0 || present <= 0 || from < 1 || to < from || to > periods || atStart !== 0 && atStart !== 1) return failures.number
   const annuity = { rate, periods, present, future: 0, atStart }, partIn = part === 'interest' ? interestIn : principalIn
   let sum = 0
+  desk.spend(to - from)
   for (let period = Math.ceil(from); period <= to; period++) sum += partIn(period, annuity)
   return orNumberError(sum)
 }

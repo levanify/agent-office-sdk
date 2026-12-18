@@ -6,6 +6,7 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import type { SpotKeys } from './choice-keys.ts'
 import { atOnce, slowly, type Slow } from './slowly.ts'
 import { Uses, numberOfCell, type Reader, type Scan } from './waiting-marks.ts'
+import { largest } from '../values/extremes.ts'
 
 type Cells = ReadonlyMap<SheetId, ReadonlySet<number>>
 interface Own { readonly cells: Cells }
@@ -20,7 +21,7 @@ export function changedBy(book: WorkbookReader, edits: readonly RawEdit[]): read
   const changed: Changed[] = []
   for (const edit of edits) {
     if (!changesValues.has(edit.edit)) continue
-    const width = Array.isArray(edit['values']) ? Math.max(1, ...edit['values'].map((row: unknown) => (Array.isArray(row) ? row.length : 1))) : 1, height = Array.isArray(edit['values']) ? edit['values'].length : 1
+    const width = Array.isArray(edit['values']) ? largest(edit['values'].map((row: unknown) => (Array.isArray(row) ? row.length : 1)), 1) : 1, height = Array.isArray(edit['values']) ? edit['values'].length : 1
     for (const name of ['at', 'range', 'to', 'rows', 'columns', 'cells'] as const) {
       const said = edit[name], spot = typeof said === 'string' ? readSpot(said) : undefined, sheet = spot?.sheet === undefined ? undefined : book.sheetNamed(spot.sheet)
       if (spot?.box === undefined || sheet === undefined) continue

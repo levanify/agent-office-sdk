@@ -3,7 +3,7 @@ import { choices, nothingWhenEmpty, rewrittenAttributes, rewrittenExtensions, us
 
 const rewritten: ReadonlySet<string> = new Set(rewrittenAttributes), empties: ReadonlySet<string> = new Set(nothingWhenEmpty), extensions: ReadonlySet<string> = new Set(rewrittenExtensions)
 export const rivals = (name: string): readonly string[] => choices.find((names) => names.some((n) => n === name)) ?? [name]
-const plainValue = (value: string): string => (value === 'true' ? '1' : value === 'false' ? '0' : value)
+const plainValue = (value: string): string => (value === 'true' ? '1' : value === 'false' ? '0' : value.replace('purl.oclc.org/ooxml/officeDocument/relationships/', 'schemas.openxmlformats.org/officeDocument/2006/relationships/'))
 export const isRewritten = (name: string): boolean => rewritten.has(name) || name.startsWith('office:') || name === 'xmlns' || name.startsWith('xmlns:') || name.startsWith('rsid')
 export function valueAt(e: Element | undefined, name: string): string | undefined {
   const value = e?.attributes[name]
@@ -26,7 +26,7 @@ function plainChildren(e: Element): readonly Node[] {
   const inside = children.filter(isElement), runs = joined(inside.filter((c) => c.name !== 'a:pPr' && c.name !== 'a:endParaRPr'))
   return [...inside.filter((c) => c.name === 'a:pPr'), ...runs, ...(runs.length > 0 ? [] : inside.filter((c) => c.name === 'a:endParaRPr'))]
 }
-export function plainForm(e: Element): Element | undefined {
+function plainForm(e: Element): Element | undefined {
   if (isRewrittenExtension(e)) return undefined
   const usually = usualValues[e.name], attributes: [string, string][] = []
   for (const name of Object.keys(e.attributes).sort()) {

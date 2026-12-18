@@ -8,7 +8,7 @@ import { asColourElement, markerPainted, paintedWith } from './convert-series.ts
 import { chartTitle, faint, legendAt, markerOf, noMarker, plainLabels, seriesColour, type House } from './defaults.ts'
 import { settled } from './derived.ts'
 import { titleWith } from './change-axis.ts'
-import { richText, withFill, withLine, withWords, words, type Colour, type WordChange } from './looks.ts'
+import { richText, withFill, withLine, withWords, words, type Colour, type DashName, type WordChange } from './looks.ts'
 
 export const retitled = (from?: string) => (title: Chart['spec']['title'] & object, text: string): NonNullable<ChartSpec['title']> => ({ ...title, text, from, rich: from === undefined ? richText(text, title.rich === undefined ? title.words : { name: 'c:txPr', attributes: {}, children: title.rich.children }) : undefined, words: from === undefined ? undefined : title.words ?? styleOf(title.rich) })
 const styleOf = (rich: Element | undefined): Element | undefined => {
@@ -30,18 +30,18 @@ export function labelsWith(before: Labels | undefined, change: LabelChange | nul
   const cells = change.cells === null ? undefined : change.cells ?? own.cells, place = change.place ?? own.place
   return {
     ...own, gone: false, cells, shows: change.shows ?? (change.cells === undefined || change.cells === null ? (own.shows.length === 0 && own.cells !== undefined && change.cells === null ? ['value'] : own.shows) : before === undefined ? [] : own.shows), place,
-    format: change.format === undefined ? own.format : change.format === null ? undefined : { code: change.format, linked: false }, separator: change.separator ?? own.separator, words: change.words === undefined ? own.words : withWords(own.words, change.words),
+    format: change.format === undefined ? (change.shows?.includes('value') === true && before !== undefined && !own.shows.includes('value') ? undefined : own.format) : change.format === null ? undefined : { code: change.format, linked: false }, separator: change.separator ?? own.separator, words: change.words === undefined ? own.words : withWords(own.words, change.words),
     points: change.shows === undefined && change.place === undefined ? own.points : own.points.map((p) => pointFollowing(p, change)),
   }
 }
-const pointFollowing = (p: PointLabel, change: LabelChange): PointLabel => (p.gone === true ? p : { key: p.key, parts: p.parts.flatMap((e) => (e.name === 'c:dLblPos' && change.place !== undefined ? [value('c:dLblPos', placeWords.get(change.place) ?? 'ctr')] : [e])) })
+const pointFollowing = (p: PointLabel, change: LabelChange): PointLabel => (p.gone === true || p.tint !== undefined ? p : { key: p.key, parts: p.parts.flatMap((e) => (e.name === 'c:dLblPos' && change.place !== undefined ? [value('c:dLblPos', placeWords.get(change.place) ?? 'ctr')] : [e])) })
 
 export interface PointChange { readonly key: number; readonly colour?: Colour | null | undefined; readonly label?: string | LabelChange | null | undefined; readonly apart?: number | undefined }
 function pointLabel(labels: Labels | undefined, key: number, change: string | LabelChange | null, drawn: Drawn, size: number): Labels | undefined {
   const base = labels ?? plainLabels(kindRules[drawn].usual, { shows: [] }), rest = base.points.filter((p) => p.key !== key)
   if (change === null) return labels === undefined ? undefined : { ...base, points: [...rest, { key, gone: true }] }
-  const old = base.points.find((p) => p.key === key), was = old === undefined || old.gone === true ? [] : old.parts, text = typeof change === 'string' ? change : undefined, more: LabelChange = typeof change === 'string' ? {} : change
-  const own = was.find((e) => e.name === 'c:txPr') ?? base.words ?? words({ size }), styled = more.words === undefined ? own : withWords(own, more.words), tx = text === undefined ? was.find((e) => e.name === 'c:tx' && more.shows === undefined) : element('c:tx', {}, [richText(text, styled)])
+  const old = base.points.find((p) => p.key === key), tint = old?.gone === true ? undefined : old?.tint, was = old === undefined || old.gone === true || old.tint !== undefined ? [] : old.parts, text = typeof change === 'string' ? change : undefined, more: LabelChange = typeof change === 'string' ? {} : change
+  const own = was.find((e) => e.name === 'c:txPr') ?? (tint === undefined ? base.words ?? words({ size }) : withWords(base.words, { colour: { theme: tint } })), styled = more.words === undefined ? own : withWords(own, more.words), tx = text === undefined ? was.find((e) => e.name === 'c:tx' && more.shows === undefined) : element('c:tx', {}, [richText(text, styled)])
   const shows = more.shows ?? (was.length > 0 ? [...contentWords].filter(([, name]) => was.some((e) => e.name === name && e.attributes['val'] === '1')).map(([content]) => content) : base.shows.length > 0 ? base.shows : ['value' as const]), place = more.place ?? base.place, format = more.format ?? base.format?.code
   const parts = [
     was.find((e) => e.name === 'c:layout'), tx, typeof format === 'string' ? element('c:numFmt', { formatCode: format, sourceLinked: more.format === undefined && base.format?.linked === true }) : undefined, was.find((e) => e.name === 'c:spPr'), tx === undefined ? styled : undefined,
@@ -63,7 +63,7 @@ export interface SeriesLook {
   readonly name?: Name | null | undefined
   readonly colour?: Colour | undefined
   readonly width?: number | undefined
-  readonly dash?: string | undefined
+  readonly dash?: DashName | undefined
   readonly markers?: string | undefined
   readonly markerSize?: number | undefined
   readonly smooth?: boolean | undefined
@@ -128,8 +128,8 @@ export interface StyleChange {
   readonly colours?: readonly Colour[] | undefined
   readonly gap?: number | undefined
   readonly overlap?: number | undefined
-  readonly gridlines?: Colour | 'none' | 'quiet' | undefined
-  readonly background?: Colour | 'none' | undefined
+  readonly gridlines?: Colour | undefined
+  readonly background?: Colour | undefined
   readonly size?: number | undefined
   readonly font?: string | undefined
   readonly hole?: number | undefined

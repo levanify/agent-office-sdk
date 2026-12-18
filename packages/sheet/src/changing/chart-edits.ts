@@ -6,7 +6,7 @@ import type { Workbook } from '../model/open-workbook.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { chartsEdited, chartsWritten } from './book-charts.ts'
 
-const through: Readonly<Through<WorkbookReader, Workbook, HasCharts, WritesCharts>> = { read: chartsEdited, write: chartsWritten }
+const through: Readonly<Through<WorkbookReader, Workbook, HasCharts<string>, WritesCharts<string>>> = { read: chartsEdited, write: chartsWritten }
 const chart = 'Revenue!Chart 1'
 export const chartEdits = () => [
   editThrough(addChart, through, { on: 'Revenue!H2', kind: 'column', title: 'Revenue grew every year', data: { range: 'Revenue!A1:D6' } }),

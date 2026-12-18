@@ -1,7 +1,8 @@
 import { Shelf } from './resource.ts'
 import type { ReplyOf } from './calls.ts'
 import { outcomeOf, type Outcome } from './library.ts'
-import { clashPlaces, reviewed, type Clash, type ReviewPlace, type Shown } from './review-places.ts'
+import { Failure, report } from './failure.ts'
+import { clashPlaces, reviewed, type Clash, type ReviewPlace, type Shown, type SidesNow } from './review-places.ts'
 import type { Wire } from './wire.ts'
 
 type Fetched = ReplyOf<'fetch'>
@@ -15,12 +16,13 @@ export interface Draft { readonly id: string; readonly title: string | undefined
 export interface Approval { readonly state: string; readonly title: string | undefined }
 export interface DownloadReady { readonly url: string | undefined; readonly approval: string | undefined; readonly copy: string; readonly notCurrent: ReplyOf<'download'>['notCurrent'] }
 export type DownloadFormat = 'office' | 'pdf' | 'png' | 'csv' | 'original'
-export interface Merged { readonly status: string; readonly reviewUrl: string | undefined }
+export interface Merged extends Outcome { readonly status: string }
 
 const pages = 5
 const together = 6
 const mostPlaces = 200
 
+const wordsOf = ({ shown, error, value, lastKnown }: CellShown): string => String(shown ?? error ?? value ?? lastKnown ?? 'empty')
 export class Papers {
   readonly #wire: Wire
   readonly history: Shelf<readonly PastChange[]>
@@ -48,7 +50,7 @@ export class Papers {
   readonly decide = async (id: string, item: string, choice: string): Promise<string> => (await this.#wire.calls.act('decide', { id, item, choice })).status
   readonly merge = async (id: string, draft: string, baseRevision: number, close: boolean): Promise<Merged> => {
     const reply = await this.#wire.calls.act('merge', { id, draft, baseRevision, close })
-    return { status: reply.status, reviewUrl: reply.reviewUrl }
+    return { ...outcomeOf(reply.approvalUrl), status: reply.status }
   }
 
   async #content(id: string, place: string): Promise<Content> {
@@ -74,13 +76,15 @@ export class Papers {
     return { id: draft, title: reply.title, revision: reply.revision, places: clashPlaces(clashes).length === 0 ? reviewed(clashes, [], new Map()) : await this.#sides(file, draft, clashes) }
   }
   async #sides(file: string, draft: string, clashes: readonly Clash[]): Promise<readonly ReviewPlace[]> {
-    const { differences } = await this.#compare(file, 0, undefined, draft), changed = new Set(differences.map((d) => d.place)), wanted = clashPlaces(clashes).filter((place) => changed.has(place)).slice(0, mostPlaces)
-    let now: readonly (readonly [string, Shown])[] = []
-    for (let at = 0; at < wanted.length; at += together) now = [...now, ...await Promise.all(wanted.slice(at, at + together).map(async (place) => [place, await this.#shownAt(file, place)] as const))]
+    const { differences } = await this.#compare(file, 0, undefined, draft), changed = new Set(differences.map((d) => d.place)), wanted = clashPlaces(clashes).slice(0, mostPlaces)
+    let now: readonly (readonly [string, SidesNow])[] = []
+    for (let at = 0; at < wanted.length; at += together) now = [...now, ...await Promise.all(wanted.slice(at, at + together).map(async (place) => [place, { main: await this.#shownAt(file, place), draft: changed.has(place) ? undefined : await this.#shownAt(file, place, draft) }] as const))]
     return reviewed(clashes, differences, new Map(now))
   }
-  async #shownAt(id: string, place: string): Promise<Shown> {
-    const { cells, text } = await this.#wire.calls.act('fetch', { id, what: 'content', place, limit: 1 })
-    return { cell: cells?.[0]?.[0], text: text?.[0]?.text }
+  async #shownAt(id: string, place: string, draft?: string): Promise<Shown | undefined> {
+    try {
+      const { cells = [], text } = await this.#wire.calls.act('fetch', { id, what: 'content', place, limit: 6, ...(draft === undefined ? {} : { draft }) }), [row = []] = cells, [only] = row
+      return cells.length === 1 && row.length === 1 ? { cell: only, text: undefined } : { cell: undefined, text: cells.length === 0 ? text?.[0]?.text : cells.map((all) => all.map(wordsOf).join(', ')).join(' / ') }
+    } catch (error) { return report(error, ({ reason, message }) => { if (reason === 'offline') throw new Failure(reason, message); return undefined }) }
   }
 }

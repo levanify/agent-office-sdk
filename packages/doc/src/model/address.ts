@@ -50,6 +50,11 @@ export function locate(doc: DocReader, address: string): Spot | undefined {
     const outer = locate(doc, quoted[1] ?? ''), words = quoted[2] ?? '', p = outer === undefined ? undefined : doc.find(outer.block)
     if (outer !== undefined && p?.name === 'w:p') { const has = doc.inline(p).text, at = has.indexOf(words); return at < 0 || has.includes(words, at + 1) ? undefined : { block: outer.block, words: { from: textOffset(at), to: textOffset(at + words.length), was: markOf(has) } } }
   }
+  const link = /^(.+?)\s*\/\s*link\s+(\d+)$/is.exec(text)
+  if (link !== null) {
+    const outer = locate(doc, link[1] ?? ''), holder = outer === undefined ? undefined : doc.find(outer.block), inside = holder === undefined ? undefined : linksIn(holder)[Number(link[2]) - 1], at = inside === undefined ? undefined : controlled(doc, inside, outer?.block)
+    return at === undefined || inside === undefined ? undefined : { block: at.id, inside }
+  }
   const counted = /^(paragraph|table|section|picture|chart|footnote)\s+(\d+)(.*)$/is.exec(text)
   if (counted !== null) return numbered(doc, (counted[1] ?? '').toLowerCase(), Number(counted[2]), (counted[3] ?? '').trim())
   const heading = underHeading(doc, text)
@@ -63,7 +68,7 @@ function numbered(doc: DocReader, kind: string, n: number, rest: string): Spot |
   return block === undefined ? undefined : rest === '' ? { block: block.id } : block.kind === 'table' ? inTable(block.element, rest) : undefined
 }
 function inTable(table: Element, rest: string): Spot | undefined {
-  const row = /^row\s+(\d+)$/i.exec(rest), cell = /^[!,]?\s*([A-Z]+)(\d+)(?:\s+paragraph\s+(\d+))?$/i.exec(rest)
+  const row = /^row\s+(\d+)$/i.exec(rest), cell = /^[!,/]?\s*([A-Z]+)(\d+)(?:\s+paragraph\s+(\d+))?$/i.exec(rest)
   const found = row !== null ? rowsOf(table)[Number(row[1]) - 1] : cell === null ? undefined : cellNamed(table, (cell[1] ?? '').toUpperCase(), Number(cell[2]))
   const inside = found === undefined || cell?.[3] === undefined ? found : [...paragraphsIn(elementsOf(found))][Number(cell[3]) - 1], id = inside === undefined ? undefined : idOf(inside)
   return id === undefined ? undefined : { block: id }
@@ -92,7 +97,8 @@ export function anchorFor(doc: DocReader, address: string): UserText | undefined
   const spot = locate(doc, address)
   return spot === undefined ? undefined : writeSpot(spot)
 }
-const holdsTag = (e: Element, link: string): boolean => { for (const x of everyElement(e)) if (x.name === 'w:tag' && x.attributes['w:val'] === `office:${link}`) return true; return false }
+const linksIn = (e: Element): readonly string[] => [...everyElement(e)].flatMap((x) => (x.name === 'w:tag' && x.attributes['w:val']?.startsWith('office:l_') === true ? [x.attributes['w:val'].slice(7)] : []))
+const holdsTag = (e: Element, link: string): boolean => linksIn(e).includes(link)
 export interface Controlled { readonly id: BlockId; readonly paragraph: Element }
 export function controlled(doc: DocReader, link: string, near?: BlockId): Controlled | undefined {
   const here = near === undefined ? undefined : doc.find(near)
@@ -102,10 +108,11 @@ export function controlled(doc: DocReader, link: string, near?: BlockId): Contro
 }
 export function addressOf(doc: DocReader, anchor: UserText): string | undefined {
   const spot = readSpot(anchor), e = spot === undefined ? undefined : doc.find(spot.block)
-  if (spot?.inside?.startsWith('l_') === true && (e === undefined || !holdsTag(e, spot.inside))) { const moved = controlled(doc, spot.inside); return moved === undefined ? undefined : describe(doc, moved.id, moved.paragraph) }
+  if (spot?.inside?.startsWith('l_') === true && (e === undefined || !holdsTag(e, spot.inside))) { const moved = controlled(doc, spot.inside); return moved === undefined ? undefined : `${describe(doc, moved.id, moved.paragraph)}/link ${linksIn(moved.paragraph).indexOf(spot.inside) + 1}` }
   if (spot === undefined || e === undefined) return undefined
   const where = describe(doc, spot.block, e)
   if (spot.drawing !== undefined) { const all = picturesOf(doc), mine = all.find((p) => p.block === spot.block && p.number === spot.drawing); return mine === undefined ? undefined : `${mine.chart ? 'chart' : 'picture'} ${all.filter((p) => p.chart === mine.chart).indexOf(mine) + 1}` }
+  if (spot.inside?.startsWith('l_') === true) return `${where}/link ${linksIn(e).indexOf(spot.inside) + 1}`
   if (spot.inside !== undefined) return [...everyElement(e)].some((x) => x.attributes['w:val'] === `office:${spot.inside}` || ((x.name === 'w:commentRangeStart' || x.name === 'w:commentReference') && `c${x.attributes['w:id']}` === spot.inside)) ? where : undefined
   const words = spot.words, has = words === undefined || e.name !== 'w:p' ? undefined : doc.inline(e).text
   if (words === undefined || has === undefined || markOf(has) !== words.was) return where

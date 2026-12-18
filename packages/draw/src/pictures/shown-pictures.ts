@@ -7,12 +7,13 @@ export interface Cut { readonly left: number; readonly top: number; readonly rig
 export type PictureCutter = (bytes: Uint8Array, cut: Cut) => Uint8Array | undefined
 export interface PicturePart { readonly bytes: Uint8Array; readonly type: string }
 interface Placed { readonly path: string; readonly rest: Cut }
-const whole: Cut = { left: 0, top: 0, right: 0, bottom: 0 }, sides = ['left', 'top', 'right', 'bottom'] as const
+const whole: Readonly<Cut> = { left: 0, top: 0, right: 0, bottom: 0 }, sides = ['left', 'top', 'right', 'bottom'] as const
 const nothing = (): Uint8Array => Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 11, 73, 68, 65, 84, 120, 156, 99, 96, 0, 2, 0, 0, 5, 0, 1, 122, 94, 171, 63, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130])
 
 const fileLike = /[\\/].*\.\w{2,5}$|^[A-Za-z]:\\|^\\\\|^file:|\.(?:png|jpe?g|gif|bmp|tiff?|webp|svg|[ew]mf|heic|pdf|psd)$/i
 const officeCut = (e: Element | undefined): Cut => { const part = (name: string): number => (numberAt(e, name) ?? 0) / 100_000; return { left: part('l'), top: part('t'), right: part('r'), bottom: part('b') } }
-const oldPart = (said: string | undefined): number => { const n = Number.parseFloat(said ?? '0') || 0; return said?.endsWith('f') === true ? n / 65_536 : said?.endsWith('%') === true ? n / 100 : n }
+const numberIn = (said: string | undefined): number => { const n = Number.parseFloat(said ?? '0'); return Number.isFinite(n) ? n : 0 }
+const oldPart = (said: string | undefined): number => { const n = numberIn(said); return said?.endsWith('f') === true ? n / 65_536 : said?.endsWith('%') === true ? n / 100 : n }
 const oldCut = (e: Element): Cut => ({ left: oldPart(e.attributes['cropleft']), top: oldPart(e.attributes['croptop']), right: oldPart(e.attributes['cropright']), bottom: oldPart(e.attributes['cropbottom']) })
 const isWhole = (cut: Cut): boolean => sides.every((s) => Math.abs(cut[s]) < 1e-5)
 export const coveredOf = (cut: Cut): { readonly inside: Cut; readonly rest: Cut } => {
@@ -24,9 +25,9 @@ const isSaidHidden = (e: Element): boolean => e.attributes['hidden'] === '1' || 
 export function isHiddenObject(e: Element): boolean {
   if (/^v:(?:shape|rect|oval|line|group|roundrect|image|polyline|arc|curve)$/.test(e.name)) return isSaidHidden(e)
   if (e.name === 'w:drawing' || e.name === 'w:pict') return elementsOf(e).some((c) => isHiddenObject(c) || elementsOf(c).some((d) => d.name === 'wp:docPr' && isSaidHidden(d)))
-  return elementsOf(e).some((c) => /:cNvPr$/.test(c.name) && isSaidHidden(c) || /:nv\w+Pr$/.test(c.name) && elementsOf(c).some((d) => /:cNvPr$/.test(d.name) && isSaidHidden(d)))
+  return elementsOf(e).some((c) => c.name.endsWith(':cNvPr') && isSaidHidden(c) || /:nv\w+Pr$/.test(c.name) && elementsOf(c).some((d) => d.name.endsWith(':cNvPr') && isSaidHidden(d)))
 }
-const isNameOfObject = (name: string): boolean => /:cNvPr$/.test(name) || name === 'wp:docPr'
+const isNameOfObject = (name: string): boolean => name.endsWith(':cNvPr') || name === 'wp:docPr'
 function named(e: Element): Element {
   const { name, descr, title } = e.attributes, changes = { ...(fileLike.test(name ?? '') ? { name: 'Picture' } : {}), ...(fileLike.test(descr ?? '') ? { descr: undefined } : {}), ...(fileLike.test(title ?? '') ? { title: undefined } : {}) }
   return Object.keys(changes).length === 0 ? e : withAttributes(e, changes)
@@ -61,7 +62,7 @@ export class ShownPictures {
       if (e.name === 'a:blip') return this.#blip(e, whole, read, refer).blip
       if (e.name === 'v:imagedata' || e.name === 'v:fill') return this.#old(e, read, refer)
       const blip = child(e, 'a:blip'), source = child(e, 'a:srcRect')
-      if (blip === undefined || source === undefined) return /^v:/.test(e.name) && fileLike.test(e.attributes['alt'] ?? '') ? withAttributes(e, { alt: undefined }) : e
+      if (blip === undefined || source === undefined) return e.name.startsWith('v:') && fileLike.test(e.attributes['alt'] ?? '') ? withAttributes(e, { alt: undefined }) : e
       const made = this.#blip(blip, officeCut(source), read, refer), { rest } = made, part = (n: number): string | undefined => (n === 0 ? undefined : String(Math.round(n * 100_000)))
       return withChildren(e, e.children.map((c) => (c === blip ? made.blip : c === source ? { ...source, attributes: withAttributes({ ...source, attributes: {} }, { l: part(rest.left), t: part(rest.top), r: part(rest.right), b: part(rest.bottom) }).attributes } : c)))
     }
@@ -81,4 +82,6 @@ export class ShownPictures {
     return withAttributes(e, { 'r:href': undefined, 'o:href': undefined, 'o:title': undefined, src: undefined, ...(name === undefined ? {} : { [name]: placed === undefined ? undefined : refer(placed.path) }), cropleft: part(rest.left), croptop: part(rest.top), cropright: part(rest.right), cropbottom: part(rest.bottom) })
   }
 }
-export const showsPictureOrHides = (e: Element): boolean => e.name === 'a:blip' || e.name === 'v:imagedata' || isHiddenObject(e) || (isNameOfObject(e.name) && named(e) !== e)
+export const nameForAll = (name: string): string => (fileLike.test(name) ? 'Picture' : name)
+export const isNotForAll = (e: Element): boolean => isHiddenObject(e) || (isNameOfObject(e.name) && named(e) !== e)
+export const showsPictureOrHides = (e: Element): boolean => e.name === 'a:blip' || e.name === 'v:imagedata' || isNotForAll(e)
