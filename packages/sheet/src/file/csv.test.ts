@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { UserText } from '@office/core'
 import { bytesOfText } from '@office/ooxml'
 import type { Scalar } from '../model/cell.ts'
 import { plainStyle } from '../model/style.ts'
@@ -52,7 +53,7 @@ describe('a file with separated values', () => {
     expect(read(csv).map((r) => r[0])).toEqual(texts)
   })
   it('T14 writes dates so that everybody reads the same day, and numbers in full', () => {
-    const book = emptyWorkbook('Data'), date = book.numberOfStyle({ ...plainStyle(), numberFormat: 'd/m/yy' }), rounded = book.numberOfStyle({ ...plainStyle(), numberFormat: '0.0' }), hours = book.numberOfStyle({ ...plainStyle(), numberFormat: '[h]:mm' })
+    const book = emptyWorkbook('Data'), date = book.numberOfStyle({ ...plainStyle(), numberFormat: UserText.parse('d/m/yy') }), rounded = book.numberOfStyle({ ...plainStyle(), numberFormat: UserText.parse('0.0') }), hours = book.numberOfStyle({ ...plainStyle(), numberFormat: UserText.parse('[h]:mm') })
     put(book, 'A1', { typed: 46_375, style: date })
     put(book, 'B1', { typed: 46_375.25, style: date })
     put(book, 'C1', { typed: 1.23456, style: rounded })

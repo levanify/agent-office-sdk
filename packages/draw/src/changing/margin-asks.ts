@@ -2,7 +2,7 @@ import { CommentId, Moment, PersonId, refuse, UserText, type Context, type Refus
 import { z } from 'zod'
 import type { Comment, HasMargin, Link } from '../model/margin.ts'
 
-export const At = z.string().min(1).max(2_000).describe('A place, such as Revenue!C12')
+export const At = z.string().min(1).max(2_000).describe('A place, as a reading of the file shows it: Revenue!C12, Slide 2/Title 1 or paragraph 3')
 export const CommentSaid = z.string().min(1).max(200).describe('The ID of the comment, as a reading shows it')
 export const Words = z.string().trim().min(1).max(10_000)
 export interface Signed { readonly by: PersonId; readonly byName: UserText; readonly when: Moment }

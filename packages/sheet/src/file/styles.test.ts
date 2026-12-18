@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { UserText } from '@office/core'
 import { cellAt, faultsIn, madeFile, opened, partIn, plainStyles, put, written } from './made-file.ts'
 
 describe('the styles of a file', () => {
@@ -13,7 +14,7 @@ describe('the styles of a file', () => {
   it('F12 adds a style without giving old ones another number', () => {
     const file = madeFile({ sheets: [{ rows: '<row r="1"><c r="A1" s="0"><v>2</v></c><c r="B1"><v>3</v></c></row>' }] }), book = opened(file), [first] = book.styles
     if (first === undefined) throw new Error('There is always one style')
-    const style = { ...first, font: { ...first.font, bold: true }, fill: { pattern: 'solid', colour: { theme: 5, tint: 0.4 } }, borders: { left: { kind: 'thin', colour: { rgb: '#123456' } } }, numberFormat: '#,##0.00;[Red](#,##0.00)' } as const
+    const style = { ...first, font: { ...first.font, bold: true }, fill: { pattern: 'solid', colour: { theme: 5, tint: 0.4 } }, borders: { left: { kind: 'thin', colour: { rgb: '#123456' } } }, numberFormat: UserText.parse('#,##0.00;[Red](#,##0.00)') } as const
     put(book, 'B1', { style: book.numberOfStyle(style) })
     const saved = written(book).bytes, again = opened(saved)
     expect(partIn(saved, 'xl/worksheets/sheet1.xml')).toContain('<c r="A1" s="0"><v>2</v></c><c r="B1" s="1"><v>3</v></c>')

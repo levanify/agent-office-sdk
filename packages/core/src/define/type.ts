@@ -19,6 +19,7 @@ export interface TypeDefinition<Name extends string, Reader, Writer extends Read
   readonly overlaps: (state: Reader, a: Place | Gap, b: Place) => boolean
   readonly settle: (state: Writer, context: SettleContext) => Settled | undefined
   readonly putResults: (state: Writer, results: unknown) => void
+  readonly startFrom?: (state: Writer, results: unknown) => void
   readonly begin?: (state: Writer) => void
 }
 export interface SettleContext {

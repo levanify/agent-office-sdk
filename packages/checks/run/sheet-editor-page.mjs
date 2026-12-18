@@ -25,7 +25,7 @@ export async function servePage(mistake, type = 'sheet') {
   await writeFile(join(folder, 'begin.js'), `import '@office/draw/look.css'\nimport '@office/${type}/editor.css'\nimport ${JSON.stringify(`${root}packages/checks/src/${type}-editor/page.tsx`)}\n`)
   await build({ root: folder, configFile: false, logLevel: 'error', define: { 'process.env.NODE_ENV': '"production"' }, resolve: { dedupe: ['react', 'react-dom'], alias }, plugins: [...(mistake === undefined ? [] : [planted(mistake)]), react(), babel({ presets: [reactCompilerPreset({ panicThreshold: 'all_errors' })] })], build: { outDir: out, target: 'esnext', chunkSizeWarningLimit: 9_000 } })
   const server = createServer((request, response) => {
-    const path = decodeURIComponent(new URL(request.url, 'http://page').pathname), file = path.startsWith('/fonts/') ? join(root, 'packages/draw/fonts', basename(path)) : path.startsWith('/file/') ? join(root, 'test-files', path.slice(6)) : join(out, path === '/' ? 'index.html' : path)
+    const path = decodeURIComponent(new URL(request.url, 'http://page').pathname), file = path.startsWith('/fonts/') ? join(root, 'packages/draw/fonts', basename(path)) : path.startsWith('/file/') ? join(root, 'test-files', path.slice(6)) : path.startsWith('/reference/') ? join(root, path) : join(out, path === '/' ? 'index.html' : path)
     if (file.includes('..')) { response.writeHead(400).end(); return }
     readFile(file).then((bytes) => { response.writeHead(200, { 'content-type': kinds[file.split('.').pop()] ?? 'application/octet-stream' }).end(bytes) }, () => { response.writeHead(404).end() })
   })

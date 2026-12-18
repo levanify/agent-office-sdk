@@ -191,6 +191,9 @@ export function editThrough<Reader, Writer extends Reader, OwnReader, OwnWriter 
     return isRefusal(ready) ? ready : step.confirm(state, ready.recorded)
   })
 }
+interface LikeAnother<Reader, Writer extends Reader, Name extends string, Input, Stored> { readonly name: Name; readonly like: Edit<Reader, Writer, Name, Input, Stored>; readonly example: NoInfer<Input> }
+export const defineEditLike = <Reader, Writer extends Reader, const Name extends string, Input, Stored>({ like, example }: LikeAnother<Reader, Writer, Name, Input, Stored>): Edit<Reader, Writer, Name, Input, Stored> =>
+  editThrough<Reader, Writer, Reader, Writer, Name, Input, Stored>(like, { read: (state) => state, write: (file) => file }, example)
 export const inverseThrough = <Reader, Writer extends Reader, OwnReader, OwnWriter extends OwnReader, Name extends string, Stored>(inverse: Inverse<OwnReader, OwnWriter, Name, Stored>, through: Through<Reader, Writer, OwnReader, OwnWriter>): Inverse<Reader, Writer, Name, Stored> => new FinishedInverse(partsThrough(inverse, through))
 export const undoWith = <Writer, Stored>(
   edit: Step<never, Writer> & { readonly [types]: { readonly stored: (value: Stored) => Stored } },

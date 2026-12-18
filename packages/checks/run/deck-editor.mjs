@@ -1,15 +1,17 @@
 import { writeFile } from 'node:fs/promises'
 import { Hand } from './deck-editor-hand.mjs'
+import { publicDecks } from './deck-editor-files.mjs'
 import { panelScenarios } from './deck-editor-panels.mjs'
 import { peopleScenarios } from './deck-editor-people.mjs'
 import { scenarios } from './deck-editor-scenarios.mjs'
+import { speedScenarios } from './deck-editor-speed.mjs'
 import { servePage } from './sheet-editor-page.mjs'
 
 const [only, pictures] = process.argv.slice(2), served = await servePage(undefined, 'deck')
 let problems = 0
 const test = (ok, text) => { if (!ok) problems++; console.log(`  ${ok ? 'passes ' : 'PROBLEM'}  ${text}`) }
 try {
-  for (const { name, open = 'small', size, same = true, go } of [...scenarios, ...panelScenarios, ...peopleScenarios]) {
+  for (const { name, open = 'small', size, same = true, go } of [...scenarios, ...panelScenarios, ...peopleScenarios, ...speedScenarios]) {
     if (only !== undefined && only !== 'all' && !only.split(',').some((o) => name.includes(o))) continue
     console.log(name)
     const { page, errors, close } = await served.open(open, size ?? { sharp: 1 }), hand = new Hand(page)
@@ -25,6 +27,7 @@ try {
       if (errors.length > 0) test(false, `the page reported ${errors[0].slice(0, 300)}`)
     } catch (error) { test(false, String(error).slice(0, 600)); if (pictures !== undefined) await page.screenshot({ path: `${pictures}/failed.png` }) } finally { await close() }
   }
+  if (only === undefined || only === 'all' || only.startsWith('files')) { console.log('D01 public decks, opened, changed and saved'); await publicDecks(served, test, pictures, only?.startsWith('files:') === true ? only.slice(6) : '') }
 } finally { await served.close() }
 console.log(problems === 0 ? 'deck editor: no problems' : `deck editor: ${problems} problems`)
 process.exitCode = problems === 0 ? 0 : 1

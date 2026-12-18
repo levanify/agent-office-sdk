@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { UserText } from '@office/core'
 import { bytesOfText, NotAnOfficeFile } from '@office/ooxml'
 import { columnKey, rowKey } from '../model/ids.ts'
 import { cellAt, faultsIn, formulaAt, madeFile, opened, partIn, put, putFormula, reopened, sameFile, valueAt, written } from './made-file.ts'
@@ -60,7 +61,7 @@ describe('files that are not quite right', () => {
     const file = madeFile({ sheets: [{ rows: '<row r="1"><c r="A1"><v>1</v></c></row>' }], styles: '' }), book = opened(file), [first] = book.styles
     expect(valueAt(book, 'A1')).toBe(1)
     if (first === undefined) throw new Error('There is always one style')
-    put(book, 'A1', { style: book.numberOfStyle({ ...first, numberFormat: '0.00' }) })
+    put(book, 'A1', { style: book.numberOfStyle({ ...first, numberFormat: UserText.parse('0.00') }) })
     const saved = written(book).bytes, again = opened(saved)
     expect(faultsIn(saved)).toEqual([])
     expect(again.style(cellAt(again, 'A1')?.style ?? 0).numberFormat).toBe('0.00')

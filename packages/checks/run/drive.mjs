@@ -1,0 +1,97 @@
+import { spawnSync } from 'node:child_process'
+import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { basename, extname, join, resolve } from 'node:path'
+import { createInterface } from 'node:readline'
+import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
+import { scratchDatabase, startLocalDatabase, startServer } from '@office/server'
+import { chromium } from 'playwright-core'
+
+const help = `Starts the whole product with a database and files of its own, uses it in Chrome, and removes everything at the end.
+
+pnpm drive [--files <folder>] [--size 1440x900] [--show] [step ...]
+
+Steps, each one argument. Without any, they are read from the keyboard or a pipe, one on each line:
+  open <title>         opens a file from the list          people <n>          works as the first or the second person
+  click <words>        presses what has these words        click <x> <y>       presses a place on the page
+  type <text>          types                               press <keys>        such as press Enter, or press Meta+z
+  wait <ms>            waits                               go <path>           goes to an address, such as go /
+  picture <file.png>   takes a picture                     text                prints the words on the page
+  agent <action> <json>  does one action as an agent       size <w>x<h>        makes the window another size
+  errors               prints what the page reported`
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { files: { type: 'string' }, size: { type: 'string', default: '1440x900' }, show: { type: 'boolean', default: false }, help: { type: 'boolean', default: false } } })
+if (values.help) { process.stdout.write(`${help}\n`); process.exit(0) }
+const say = (text) => process.stdout.write(`${text}\n`), sizeOf = (text) => { const [width, height] = text.split('x').map(Number); return { width, height } }
+const kinds = new Map([['.xlsx', 'spreadsheet'], ['.xlsm', 'spreadsheet'], ['.csv', 'spreadsheet'], ['.pptx', 'deck'], ['.docx', 'document']])
+const password = 'a long password for trying', people = [{ name: 'Ada', email: 'ada@example.test' }, { name: 'Ben', email: 'ben@example.test' }]
+
+const local = await startLocalDatabase(), database = await scratchDatabase(local.owner, local.password, () => undefined), folder = await mkdtemp(join(tmpdir(), 'office-drive-'))
+const root = fileURLToPath(new URL('../../../', import.meta.url)), appFolder = join(folder, 'app')
+const built = spawnSync(process.execPath, [join(root, 'app/node_modules/vite/bin/vite.js'), 'build', '--outDir', appFolder, '--emptyOutDir', '--logLevel', 'error'], { cwd: join(root, 'app'), stdio: 'inherit' })
+if (built.status !== 0) process.exit(1)
+const port = await new Promise((done, not) => { import('node:net').then(({ createServer }) => { const probe = createServer(); probe.once('error', not); probe.listen(0, () => { const { port: free } = probe.address(); probe.close(() => done(free)) }) }, not) })
+const { office, address, firstLink } = await startServer({ database: { owner: database.owner, password: database.password }, files: join(folder, 'files'), address: `http://localhost:${port}`, port, host: 'localhost', server: 'drive', appFolder })
+const browser = await chromium.launch({ channel: 'chrome', headless: !values.show }), pages = [], reported = []
+
+async function newPerson(link, { name, email }) {
+  const page = await (await browser.newContext({ viewport: sizeOf(values.size), deviceScaleFactor: 2 })).newPage()
+  page.on('pageerror', (error) => reported.push(`${name}: ${error.message}`))
+  page.on('console', (line) => { if (line.type() === 'error') reported.push(`${name}: ${line.text()}`) })
+  await page.goto(link)
+  await page.getByRole('textbox').first().waitFor()
+  const fill = async (label, text) => { await page.getByLabel(label).first().fill(text) }
+  await fill('Email address', email)
+  await fill('Your name', name)
+  await fill('Password', password)
+  await page.getByRole('button', { name: 'Make the account' }).click()
+  await page.getByLabel('Name of the organisation').fill('Example Company')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  return page
+}
+async function asPerson(page, action, input) {
+  return page.evaluate(async ([name, body]) => { const reply = await fetch(`/v1/${name}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return reply.json() }, [action, input])
+}
+let turn = 0, now = 0
+const changeId = () => `g1-drive-${turn++}`
+async function putIn(page, file) {
+  const type = kinds.get(extname(file).toLowerCase()), bytes = await readFile(file), up = await asPerson(page, 'upload', { name: basename(file), size: bytes.length, changeId: changeId() })
+  await fetch(up.url, { method: 'PUT', body: bytes })
+  const made = await asPerson(page, 'create', { type, title: basename(file, extname(file)), from: up.uploadId, changeId: changeId() })
+  say(`${made.id ?? JSON.stringify(made)}  ${basename(file)}`)
+}
+const page = () => pages[now]
+const steps = {
+  open: async (title) => { await page().getByRole('link', { name: title }).or(page().getByRole('button', { name: title })).or(page().getByText(title, { exact: true })).first().click() },
+  click: async (what) => { const place = /^(\d+) (\d+)$/.exec(what); if (place !== null) await page().mouse.click(Number(place[1]), Number(place[2])); else await page().getByRole('button', { name: what }).or(page().getByRole('menuitem', { name: what })).or(page().getByRole('tab', { name: what })).or(page().getByText(what, { exact: true })).first().click({ timeout: 5_000 }) },
+  type: (text) => page().keyboard.type(text),
+  press: async (keys) => { for (const key of keys.split(' ')) await page().keyboard.press(key) },
+  wait: (ms) => page().waitForTimeout(Number(ms)),
+  go: (path) => page().goto(new URL(path, address).href),
+  size: (text) => page().setViewportSize(sizeOf(text)),
+  picture: async (file) => { await mkdir(join(resolve(file), '..'), { recursive: true }); await page().screenshot({ path: file }); say(resolve(file)) },
+  text: async () => say(await page().locator('body').innerText()),
+  errors: () => say(reported.length === 0 ? 'The page reported nothing' : reported.join('\n')),
+  agent: async (words) => { const [, action, input] = /^(\S+)\s*(.*)$/s.exec(words); say(JSON.stringify(await asPerson(page(), action, input === '' ? {} : JSON.parse(input)), null, 1)) },
+  people: (n) => { now = Number(n) - 1 },
+}
+async function take(line) {
+  const [, name, rest] = /^(\S+)\s*(.*)$/s.exec(line.trim()) ?? [], step = steps[name]
+  if (name === undefined) return
+  if (step === undefined) throw new Error(`There is no step called ${name}. See pnpm drive --help`)
+  await step(rest)
+}
+try {
+  const first = await newPerson(firstLink, people[0])
+  pages.push(first)
+  say(`The product runs at ${address}`)
+  await first.waitForTimeout(1_500)
+  if (values.files !== undefined) for (const file of (await readdir(values.files)).filter((name) => kinds.has(extname(name).toLowerCase()) && !name.startsWith('~')).sort()) await putIn(first, join(values.files, file))
+  if (positionals.length > 0) for (const line of positionals) await take(line)
+  else for await (const line of createInterface({ input: process.stdin })) await take(line).catch((error) => { say(error.message) })
+} finally {
+  await browser.close()
+  await office.close()
+  await database.drop()
+  await rm(folder, { recursive: true, force: true })
+}

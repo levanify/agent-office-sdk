@@ -18,7 +18,7 @@ export const places = [
   place('packages/ooxml/src/*/*', 'one part of reading or writing Office files', 'anywhere', [], { parts: true }),
   place('packages/{type}/src/model/*', 'what is in a file, in memory', 'anywhere', []),
   place('packages/{type}/src/changing/*', 'what several edits share: reading what was asked, changing it with a record for the undo, and saying what it touches', 'anywhere', ['model', 'values', 'calculator', 'charts', 'locale', 'text']),
-  place('packages/{type}/src/edits/*/*', 'one edit, or what only an undo may do, under its subject', 'anywhere', ['model', 'changing', 'calculator', 'charts', 'locale', 'text'], { one: ['defineEdit', 'defineInverse'] }),
+  place('packages/{type}/src/edits/*/*', 'one edit, or what only an undo may do, under its subject', 'anywhere', ['model', 'changing', 'calculator', 'charts', 'locale', 'text'], { one: ['defineEdit', 'defineEditLike', 'defineInverse'] }),
   place('packages/sheet/src/values/*', 'how Excel reads, compares, rounds and adds values, and what makes a function', 'anywhere', ['model', 'locale']),
   place('packages/sheet/src/calculator/*', 'reading formulas, and working them out in the right order', 'anywhere', ['model', 'values', 'formulas', 'locale']),
   place('packages/sheet/src/formulas/*/*', 'one Excel function, under its subject', 'anywhere', ['model', 'values', 'locale'], { one: ['defineFunction'] }),
