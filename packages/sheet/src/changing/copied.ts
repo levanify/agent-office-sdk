@@ -1,8 +1,9 @@
+import { countedValue } from '../calculator/shown-digits.ts'
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { storeFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
 import { areaIn, boxIn, crosses, shifted } from '../model/boxes.ts'
-import { shownValue, type Area, type Cell, type Formula, type FormulaPart, type Scalar } from '../model/cell.ts'
+import { type Area, type Cell, type Formula, type FormulaPart, type Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { Here } from './edit-parts.ts'
@@ -47,7 +48,7 @@ export function copied(book: WorkbookReader, from: Located, to: Located, asked: 
       if (spot === undefined || asked.skipBlanks === true && isBlank(cell)) continue
       if (asked.what === 'everything' || asked.what === 'formats') { const look = styleAt(from.sheet, spot); if (look !== styleAt(to.sheet, { row, column })) looks.add(book, { row, column }, look) }
       if (asked.what === 'formats') continue
-      const by = { rows: top + i - r, columns: left + j - c }, made = asked.combine !== undefined ? combined(book, cell, target, asked.combine) : asked.what === 'values' ? (cell === undefined ? {} : frozenContent(cell) ?? {}) : asked.swap === true ? turnedContent(book, cell, spot, { r, c, row: top + i, column: left + j }, { by, from: from.sheet, to: to.sheet, taken: { ...copying, box: undefined } }) : shiftedContent(book, cell, spot, { by, from: from.sheet, to: to.sheet, taken: copying })
+      const by = { rows: top + i - r, columns: left + j - c }, made = asked.combine !== undefined ? combined(book, cell, target, asked.combine) : asked.what === 'values' ? (cell === undefined ? {} : frozenContent(book, cell) ?? {}) : asked.swap === true ? turnedContent(book, cell, spot, { r, c, row: top + i, column: left + j }, { by, from: from.sheet, to: to.sheet, taken: { ...copying, box: undefined } }) : shiftedContent(book, cell, spot, { by, from: from.sheet, to: to.sheet, taken: copying })
       if (isRefusal(made)) return made
       if (made !== undefined && !(isEmpty(made) && isBlank(target))) writes.push({ row, column, content: made })
     }
@@ -61,7 +62,7 @@ const hiddenRow = (sheet: SheetReader, r: number): boolean => { const key = shee
 const hiddenColumn = (sheet: SheetReader, c: number): boolean => { const key = sheet.columns.keyAt(c); return key !== undefined && sheet.columnSizes.get(key)?.hidden === true }
 
 function combined(book: WorkbookReader, cell: Cell | undefined, target: Cell | undefined, by: Sum): Content | undefined | Refusal<'unsupported'> {
-  const value = shownValue(cell) ?? 0, there = target === undefined ? 0 : shownValue(target) ?? 0
+  const value = countedValue(book, cell) ?? 0, there = countedValue(book, target) ?? 0
   if (typeof value !== 'number') return undefined
   if (target?.formula !== undefined) {
     const formula: Formula = { ...target.formula, kind: target.formula.kind === 'dynamic' ? 'dynamic' : 'plain', area: undefined, parts: joinedText(['(', ...target.formula.parts, `)${signs[by]}${value < 0 ? `(${value})` : value}`]) }

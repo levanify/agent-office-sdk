@@ -54,4 +54,5 @@ export function readName(tx: Element | undefined): Name | undefined {
   if (ref === undefined) return { text: textOf(child(tx, 'c:v')) }
   return { text: childrenOf(child(ref, 'c:strCache'), 'c:pt').map((p) => textOf(child(p, 'c:v'))).join(' '), from: textOf(child(ref, 'c:f')) }
 }
-export const readsCells = (pieces: readonly Element[]): boolean => pieces.some((e) => (/^c\d*:f$/.test(e.name) && textOf(e) !== '') || readsCells(elementsOf(e)))
+export const cellsReadIn = (pieces: readonly Element[]): readonly string[] => pieces.flatMap((e) => (/^c\d*:f$/.test(e.name) && textOf(e) !== '' ? [textOf(e)] : cellsReadIn(elementsOf(e))))
+export const readsCells = (pieces: readonly Element[]): boolean => cellsReadIn(pieces).length > 0

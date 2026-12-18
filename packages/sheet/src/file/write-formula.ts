@@ -2,10 +2,11 @@ import { escapeText, escapeValue } from '@office/ooxml'
 import type { Formula } from '../model/cell.ts'
 import { columnLetters } from '../model/address.ts'
 import { boxIn, refOf, type View } from './places.ts'
-import { formulaText } from './read-formulas.ts'
+import { formulaText, goneInput } from './read-formulas.ts'
 
 export interface FormulaOut { readonly text: string; readonly mark: number | undefined }
 const restless = /\b(NOW|TODAY|RAND|RANDBETWEEN|RANDARRAY|OFFSET|INDIRECT|CELL|INFO)\(/i
+const inputText = (which: 1 | 2, input: string): string => (input === goneInput ? ` del${which}="1"` : ` r${which}="${escapeValue(input)}"`)
 const tableInputs = /^TABLE\(([^,]*),([^,]*)\)$/
 export class FormulaWriter {
   readonly #view: View
@@ -21,7 +22,7 @@ export class FormulaWriter {
     const ref = formula.kind === 'dynamic' ? this.#spilled(formula, row, column) : formula.area === undefined ? undefined : refOf(this.#view.sheet, formula.area), area = escapeValue(ref ?? `${columnLetters(column)}${row}`)
     if (formula.kind !== 'data_table') return { text: `<f t="array" ref="${area}"${always}>${escapeText(text)}</f>`, mark: formula.kind === 'dynamic' ? this.#spillMark() : undefined }
     const inputs = tableInputs.exec(text), across = (inputs?.[1] ?? '').replaceAll('$', ''), down = (inputs?.[2] ?? '').replaceAll('$', ''), both = across !== '' && down !== ''
-    return { text: `<f t="dataTable" ref="${area}" dt2D="${both ? 1 : 0}" dtr="${across === '' ? 0 : 1}" r1="${escapeValue(across === '' ? down : across)}"${both ? ` r2="${escapeValue(down)}"` : ''}/>`, mark: undefined }
+    return { text: `<f t="dataTable" ref="${area}" dt2D="${both ? 1 : 0}" dtr="${across === '' ? 0 : 1}"${inputText(1, across === '' ? down : across)}${both ? inputText(2, down) : ''}/>`, mark: undefined }
   }
   #spilled(formula: Formula, row: number, column: number): string | undefined {
     const to = this.#ends().get(`${row}:${column}`), { sheet } = this.#view, box = formula.area === undefined ? undefined : boxIn(sheet, formula.area)

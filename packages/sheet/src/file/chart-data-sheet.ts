@@ -80,7 +80,7 @@ function calculate(sheet: Sheet, book: WorkbookReader, charts: readonly Derived[
   }
   for (const s of book.sheets) if (s.id !== sheet.id) copyOf(s)
   const trial = new Workbook({ title: '', sheets: [...copies.values(), sheet], styles: new StyleTable([plainStyle()]), names: book.names, calculation: { ...book.calculation, mode: 'auto' }, outside: book.outside, theme: book.theme, unknownParts: [], kept: new Map(), margin: new Margin(), changedHere: false, originalDoubt: undefined })
-  startCalculating(trial).recalculate({ touched: { cells: [], everything: true, naming: false, hiding: false, merging: false, offered: [] }, now: noMoment, fresh: 'no' })
+  startCalculating(trial).recalculate({ touched: { cells: [], everything: true, moved: new Set(), offered: [] }, now: noMoment, fresh: 'no' })
 }
 
 export function withChartData(book: WorkbookReader, leaving: Leaving['cell'], known?: KnownSheet): WorkbookReader {

@@ -6,7 +6,7 @@ const codes: ReadonlyMap<string, string> = new Map([
   ['General', 'G'], ['0', 'F0'], ['#,##0', ',0'], ['0.00', 'F2'], ['#,##0.00', ',2'], ['0%', 'P0'], ['0.00%', 'P2'], ['0.00E+00', 'S2'], ['m/d/yyyy', 'D4'], ['mm-dd-yy', 'D4'], ['d-mmm-yy', 'D1'], ['d-mmm', 'D2'], ['mmm-yy', 'D3'], ['h:mm AM/PM', 'D7'], ['h:mm:ss AM/PM', 'D6'], ['h:mm', 'D9'], ['h:mm:ss', 'D8'],
 ])
 export const cell = defineFunction({
-  name: 'CELL', takes: ['text', 'range??'], errors: 'swallowed',
+  name: 'CELL', takes: ['text', 'range??'], errors: 'swallowed', asks: ['names', 'places', 'widths', 'looks'],
   calculate: (desk, about, of) => {
     if (of === undefined) return desk.onlyExcelKnows()
     const facts = desk.about(of, 0, 0), sheet = of.sheet === desk.sheet ? '' : `${quotedSheet(desk.sheetName(of.sheet))}!`

@@ -1,4 +1,5 @@
 import { shownValue, type Formula } from '../model/cell.ts'
+import type { BesideCells } from '../model/beside-cells.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { boxIn } from '../model/boxes.ts'
 import { agree, sameScalar } from './agreeing.ts'
@@ -64,11 +65,12 @@ export class Workings {
     this.standing.link(node, this.desk.names)
     if (node.kind === 'data table') for (const range of tableEdges(this.cells, node)) this.cells.watched(range.sheet)?.watch(range).add(node)
   }
+  asking(kind: BesideCells): readonly CellNode[] { return [...(kind === 'merges' ? this.spills.owners : []), ...this.desk.asking(kind), ...this.standing.asking(kind)] }
   readNamesAgain(): readonly CellNode[] {
     const using = [...this.standing.mentioning]
     this.desk.readNamesAgain()
     for (const node of using) { this.standing.unlink(node); this.standing.link(node, this.desk.names) }
-    return [...using, ...this.desk.mindingRows]
+    return [...using, ...this.asking('names')]
   }
   replace(node: CellNode): { readonly changed: boolean; readonly freed: readonly CellNode[] } {
     const cell = this.cells.cellOf(node), { program, kind, value, state, owner } = node, formula = cell?.formula

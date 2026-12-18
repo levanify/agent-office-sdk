@@ -1,8 +1,10 @@
+import type { BesideCells } from '../model/beside-cells.ts'
 import type { Scalar } from '../model/cell.ts'
 import { Block, type Range } from '../values/value.ts'
 import { steps, type CellNode } from './cell-node.ts'
 import type { Before } from './evaluation.ts'
 import { roomFor } from './room.ts'
+import { untold } from './standing.ts'
 import { isWorkable, planOf, reachedFrom } from './table-plan.ts'
 import type { Workings } from './workings.ts'
 
@@ -42,22 +44,24 @@ export class Trials {
     }
   }
   table(owner: CellNode, unlimited: boolean): Block | undefined {
-    const { cells, ripple, standing } = this.#workings, plan = planOf(cells, ripple, owner), tried = new Map<string, Range>()
-    if (plan === undefined || !unlimited && !isWorkable(plan)) { standing.tried(owner, []); return undefined }
+    const { cells, desk, ripple, standing } = this.#workings, plan = planOf(cells, ripple, owner), tried = new Map<string, Range>(), asked = new Set<BesideCells>()
+    if (plan === undefined || !unlimited && !isWorkable(plan)) { standing.tried(owner, untold); return undefined }
     const { by, rows, columns, across, down, corner } = plan, axes = by === 'both' ? [...across, ...down] : by === 'row' ? across : down
-    if (axes.some((n) => n !== undefined && (!n.usable || plan.reached.includes(n)))) { standing.tried(owner, []); return undefined }
+    if (axes.some((n) => n !== undefined && (!n.usable || plan.reached.includes(n)))) { standing.tried(owner, untold); return undefined }
     const values = new Map<number, Scalar>(), at = (r: number, c: number): number => r * columns + c
     const read = (node: CellNode | undefined, r: number, c: number): boolean => { values.set(at(r, c), node?.value ?? null); return node?.usable !== false }
     const line = by === 'row' ? down : across, results = (by === 'both' ? [corner] : line).flatMap((n) => n ?? [])
     const fine = this.run(plan.inputs, plan.reached, results, (attempt) => {
+      desk.takeAsked()
       for (let i = 0; i < plan.trials; i++) {
         const r = by === 'both' ? Math.floor(i / columns) : i, c = i % columns, worked = attempt(by === 'both' ? [across[c]?.value ?? null, down[r]?.value ?? null] : [axes[i]?.value ?? null])
+        for (const kind of desk.takeAsked()) asked.add(kind)
         for (const node of worked) for (const range of this.#lookedAt(node)) tried.set(`${range.sheet}:${range.fromRow}:${range.fromColumn}:${range.toRow}:${range.toColumn}`, range)
         if (by === 'both' ? !read(corner, r, c) : !line.every((n, k) => (by === 'row' ? read(n, k, i) : read(n, i, k)))) return false
       }
       return true
     })
-    standing.tried(owner, [...tried.values()])
+    standing.tried(owner, { ranges: [...tried.values()], asked })
     return fine ? new Block(rows, columns, Array.from({ length: rows * columns }, (_, i) => values.get(i) ?? null), { rows, columns, rest: null }) : undefined
   }
   #lookedAt(node: CellNode): readonly Range[] {

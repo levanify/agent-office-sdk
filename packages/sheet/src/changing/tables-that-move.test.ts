@@ -39,6 +39,21 @@ describe('a table keeps its columns when it moves', () => {
     doing(file, { edit: 'removeTable', table: 'Sales' }, { edit: 'setCells', at: 'S!A2', values: [[0]] })
     expect(shown(file, 'S!J1')).toEqual([27])
   })
+  for (const [says, formula, worth] of [
+    ['the new name of the table', '=LET(Temp,5,SUM(Deals)+Temp)', 42], ['the new name, used before it is given', '=LET(a,SUM(Deals),Temp,a+1,Temp)', 38], ['the old name of the table', '=LET(Deals,50,Deals*2)', 100], ['the old name, worked out from the table', '=LET(Deals,SUM(Deals),Deals*2)', 74],
+    ['the new name in a function', '=LAMBDA(Temp,SUM(Deals)*Temp)(2)', 74], ['both names', '=LET(Temp,1,Deals,2,Temp+Deals)+SUM(Deals)', 40], ['a column', '=LET(Temp,5,SUM(Deals[Price])+Temp)', 35], ['a name inside a name', '=LET(x,LET(Temp,3,SUM(Deals)*Temp),x+SUM(Deals))', 148],
+  ] as const) it(`S11 a formula keeps its names when a table is renamed or removed: ${says}`, () => {
+    const start = (): OpenSheet => doing(deals(), { edit: 'setCells', at: 'S!J1', values: [[formula]] })
+    expect(shown(start(), 'S!J1')).toEqual([worth])
+    for (const edit of [{ edit: 'setTable', table: 'Deals', name: 'Temp' }, { edit: 'removeTable', table: 'Deals' }]) {
+      const file = start()
+      expect(undone(file, edit)).toBe(true)
+      doing(file, edit, { edit: 'setCells', at: 'S!A2', values: [[11]] }, { edit: 'setCells', at: 'S!A2', values: [[10]] })
+      expect([shown(file, 'S!J1'), shown(again(file), 'S!J1'), faultsOf(file)]).toEqual([[worth], [worth], []])
+    }
+    const copy = doing(start(), { edit: 'copySheet', sheet: 'S', name: 'T' })
+    expect([shown(copy, 'S!J1 T!J1'), shown(again(copy), 'S!J1 T!J1')]).toEqual([[worth, worth], [worth, worth]])
+  })
 })
 
 describe('rows that a filter hides', () => {
@@ -76,6 +91,31 @@ describe('rows that a filter hides', () => {
     const file = fromFile({ sheets: [{ name: 'S', rows, after: '<autoFilter ref="A1:B3"><filterColumn colId="0"><dynamicFilter type="aboveAverage"/></filterColumn></autoFilter>' }] })
     expect(rowsShown(doing(file, { edit: 'deleteColumns', columns: 'S!B:B' }), 3)).toEqual([1, 3])
     expect(rowsShown(doing(file, { edit: 'deleteColumns', columns: 'S!A:A' }), 3)).toEqual([1, 2, 3])
+  })
+  const two = (): OpenSheet => doing(deals(), { edit: 'setCells', at: 'S!E1', values: [['Group'], [5], [1]] }, { edit: 'setTable', name: 'Flags', range: 'S!E1:E3' }, { edit: 'setCells', at: 'S!G1', values: [['=SUBTOTAL(9,A2:A3)']] })
+  const over = (range: string, column: string, value: number): object & { readonly edit: string } => ({ edit: 'setFilter', range, columns: [{ column, conditions: [{ is: 'greaterThan', value }] }] }), off = (range: string): object & { readonly edit: string } => ({ edit: 'setFilter', range, columns: [] })
+  it('S13 stay hidden while any of several filters hides them, in any order', () => {
+    const one = over('Deals', 'Qty', 3), other = over('Flags', 'Group', 1)
+    for (const order of [[one, other], [other, one]]) {
+      const file = doing(two(), ...order)
+      expect([rowsShown(file, 3), shown(file, 'S!G1'), shown(again(file), 'S!G1')]).toEqual([[1], [0], [0]])
+      expect(shown(doing(doing(two(), ...order), off('Flags')), 'S!G1')).toEqual([20])
+      expect(shown(doing(doing(two(), ...order), off('Deals')), 'S!G1')).toEqual([10])
+      expect(shown(doing(doing(two(), ...order), { edit: 'removeTable', table: 'Deals' }), 'S!G1')).toEqual([10])
+      expect(shown(doing(doing(two(), ...order), off('Deals'), off('Flags')), 'S!G1')).toEqual([30])
+      expect(undone(file, off('Flags'))).toBe(true)
+    }
+  })
+  it('S13 of a table and of the sheet stay apart', () => {
+    const file = doing(deals(), { edit: 'setCells', at: 'S!E1', values: [['Group'], [5], [1]] }, over('S!E1:E3', 'Group', 1), over('Deals', 'Qty', 3), { edit: 'setFilter', range: 'S!E1:E3', columns: null })
+    expect(rowsShown(file, 3)).toEqual([1, 3])
+  })
+  it('S11 come back when the table or its filter no longer reaches them', () => {
+    const file = doing(made({ S: { A1: 'Price', B1: 'Qty', C1: 'Value', A2: 10, B2: 3, A3: 20, B3: 4, A4: 30, B4: 1, F1: '=SUBTOTAL(9,A2:A4)' } }), { edit: 'setTable', name: 'Deals', range: 'S!A1:C4' }, over('Deals', 'Qty', 2))
+    expect(shown(file, 'S!F1')).toEqual([30])
+    expect(undone(file, { edit: 'setTable', table: 'Deals', range: 'S!A1:C3' })).toBe(true)
+    doing(file, { edit: 'setTable', table: 'Deals', range: 'S!A1:C3' })
+    expect([shown(file, 'S!F1'), shown(again(file), 'S!F1'), rowsShown(file, 4)]).toEqual([[60], [60], [1, 2, 3, 4]])
   })
 })
 

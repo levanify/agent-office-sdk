@@ -3,6 +3,7 @@ import { areaIn } from '../model/boxes.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { Table } from '../model/sheet-parts.ts'
 import { writeSheetWords } from '../calculator/formula-reference.ts'
+import { localWords } from '../calculator/local-words.ts'
 import { readTableWords, writeTableWords } from '../calculator/table-words.ts'
 import { tokensOf } from '../calculator/formula-tree.ts'
 import type { Token } from '../calculator/formula-tokens.ts'
@@ -19,12 +20,16 @@ const written = (token: Token): FormulaPart => {
     case 'space': case 'number': case 'string': case 'error': case 'mark': return token.text
   }
 }
-export function withTokens(formula: Formula, change: (token: Token) => Token): Formula {
-  const tokens = tokensOf(formula), next = tokens.map(change)
+export function withTokens(formula: Formula, change: (token: Token, known: ReadonlySet<string>) => Token): Formula {
+  const tokens = tokensOf(formula), local = localWords(tokens), next = tokens.map((t, i) => { const here = local[i]; return here === undefined || here.isLocal ? t : change(t, here.known) })
   return next.every((t, i) => t === tokens[i]) ? formula : { ...formula, parts: joinedText(next.map(written)) }
 }
 const isTable = (token: Token, name: string): boolean => token.kind === 'table' ? token.table.toLowerCase() === name : token.kind === 'word' && !token.called && token.sheet === undefined && token.text.toLowerCase() === name
-export const tableCalled = (token: Token, name: string, next: string): Token => (!isTable(token, name) ? token : token.kind === 'table' ? { ...token, table: next } : token.kind === 'word' ? { ...token, text: next } : token)
+export function tableCalled(token: Token, known: ReadonlySet<string>, name: string, next: string): Token {
+  if (!isTable(token, name)) return token
+  if (token.kind === 'table') return { ...token, table: next }
+  return known.has(next.toLowerCase()) ? { kind: 'table', table: next, text: '#Data' } : token.kind === 'word' ? { ...token, text: next } : token
+}
 const named = (name: string, names: ReadonlyMap<string, string>): string => names.get(name.toLowerCase()) ?? name
 export function renameHeadings(to: Recording, table: string, names: ReadonlyMap<string, string>): void {
   const wanted = table.toLowerCase(), lower = new Map([...names].map(([from, next]) => [from.toLowerCase(), next]))
@@ -36,7 +41,7 @@ export function renameHeadings(to: Recording, table: string, names: ReadonlyMap<
 }
 export function renameTable(to: Recording, from: string, next: string): void {
   const wanted = from.toLowerCase()
-  everyFormula(to, withWords((text) => text.toLowerCase().includes(wanted)), (formula) => withTokens(formula, (t) => tableCalled(t, wanted, next)))
+  everyFormula(to, withWords((text) => text.toLowerCase().includes(wanted)), (formula) => withTokens(formula, (t, known) => tableCalled(t, known, wanted, next)))
 }
 export function tableGone(to: Recording, on: SheetId, table: Table): void {
   const wanted = table.name.toLowerCase(), sheet = to.sheet(on)
@@ -47,7 +52,7 @@ export function tableGone(to: Recording, on: SheetId, table: Table): void {
     return area === undefined ? '#REF!' : { shape: one ? 'cell' : 'range', sheet: home.sheet === on ? undefined : on, lastSheet: undefined, area, fixed: { fromRow: !loose, toRow: !loose, fromColumn: true, toColumn: true } }
   }
   everyFormula(to, withWords((text) => text.toLowerCase().includes(wanted)), (formula, home) => {
-    const tokens = tokensOf(formula), ours = (t: Token): boolean => isTable(t, wanted)
-    return tokens.some(ours) ? { ...formula, parts: joinedText(tokens.map((t) => (ours(t) ? plain(t.kind === 'table' ? t.text : '', home) : written(t)))) } : formula
+    const tokens = tokensOf(formula), local = localWords(tokens), ours = (t: Token, i: number): boolean => isTable(t, wanted) && local[i]?.isLocal !== true
+    return tokens.some(ours) ? { ...formula, parts: joinedText(tokens.map((t, i) => (ours(t, i) ? plain(t.kind === 'table' ? t.text : '', home) : written(t)))) } : formula
   })
 }

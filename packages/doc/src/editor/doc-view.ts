@@ -177,7 +177,7 @@ export class DocView {
     return this.#desk
   }
   #wished(desk: Desk): { readonly x: number; readonly y: number } | undefined {
-    if (!this.#arrived) return undefined
+    if (!this.#hasArrived()) return undefined
     const wish = this.#wish, kept = this.#keep && Math.abs(desk.y - this.#keptAt) < 1 ? this.#kept(desk) : undefined
     this.#wish = undefined
     this.#keep = false
@@ -193,7 +193,7 @@ export class DocView {
     return there === undefined || now === undefined || Math.abs(now.y - desk.y - there.y) < 0.75 ? undefined : { x: desk.x, y: Math.max(0, now.y - there.y) }
   }
   get #anchor(): Anchor | undefined { return this.#anchors.find((a) => !(this.#own && a.caret) && this.doc.find(readBlockId(a.block) ?? this.doc.body.id)?.name === 'w:p') }
-  get #arrived(): boolean { const wish = this.#wish, anchor = this.#keep ? this.#anchor : undefined; return (wish?.kind !== 'spot' || this.#source.reaches(wish.spot.block)) && (anchor === undefined || this.#source.reaches(anchor.block)) }
+  #hasArrived(): boolean { const wish = this.#wish, anchor = this.#keep ? this.#anchor : undefined; return (wish?.kind !== 'spot' || this.#source.reaches(wish.spot.block)) && (anchor === undefined || this.#source.reaches(anchor.block)) }
   #anchorsNow(desk: Desk): readonly Anchor[] {
     const { pages } = this, { head } = this.writing.writer.state, out: Anchor[] = [], put = (block: string, caret: boolean): void => { const at = this.writing.text().caretOf({ block, at: 0 }), frame = at === undefined ? undefined : frameOnDesk(desk, at.page, { x: at.x, y: at.y, width: 1, height: at.height }); if (frame !== undefined) out.push({ block, y: frame.y - desk.y, caret }) }
     const caret = this.writing.text().caretOf(head), seen = caret === undefined ? undefined : frameOnDesk(desk, caret.page, { x: caret.x, y: caret.y, width: 1, height: caret.height })
@@ -226,8 +226,8 @@ export class DocView {
     this.#going = true
     let left = 12
     const step = (): void => {
-      const isOnTheWay = !this.#arrived, done = this.#source.more(slice)
-      if (!done && --left > 0 && !(isOnTheWay && this.#arrived)) { this.#lifetime.frame(step); return }
+      const isOnTheWay = !this.#hasArrived(), done = this.#source.more(slice)
+      if (!done && --left > 0 && !(isOnTheWay && this.#hasArrived())) { this.#lifetime.frame(step); return }
       this.#going = false
       if (done) this.followers.tell('state')
       this.ask()

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { emailOf, good, joins, listIn } from './test-office.ts'
+import { good, joins, listIn, emailOf, saying } from './test-office.ts'
 import { agentsOffice, model, slide, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
 const Stale = z.looseObject({ place: z.string(), state: z.string(), lastKnown: z.unknown(), now: z.string().optional(), from: z.string().optional() })
@@ -21,7 +21,7 @@ describe('what leaves a file whose source has moved on', () => {
     await agent.edits(source, moves)
     for (const format of ['pdf', 'office', 'png'] as const) expect(staleIn(await agent.does('download', { id: deck, format })), format).toMatchObject([value])
     for (const what of ['content', 'outline', 'picture'] as const) expect(staleIn(await agent.does('fetch', { id: deck, what })), what).toMatchObject([value])
-    expect(staleIn(await agent.does('fetch', { id: deck, what: 'content', place: 'Slide 1/Title 1' }))).toMatchObject([{ ...value, from: expect.stringContaining('Sheet1!B9 in "Model"') as unknown }])
+    expect(staleIn(await agent.does('fetch', { id: deck, what: 'content', place: 'Slide 1/Title 1' }))).toMatchObject([{ ...value, from: saying('Sheet1!B9 in "Model"') }])
     expect(listIn(await agent.does('fetch', { id: deck, what: 'trace', place: 'Slide 1' }), 'sources', Stale.partial({ lastKnown: true })).map((s) => [s.state, s['value'], s.now])).toEqual([['changed', '13.74', '15.69'], ['current', '142.00', undefined]])
   }, 60_000)
   it('F11 T07 says in a search that a file shows numbers which have moved on, until they are updated', async () => {

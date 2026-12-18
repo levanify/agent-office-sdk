@@ -1,5 +1,6 @@
 import { writeFile } from 'node:fs/promises'
 import { Hand } from './doc-editor-hand.mjs'
+import { keptScenarios } from './doc-editor-kept.mjs'
 import { peopleScenarios } from './doc-editor-people.mjs'
 import { publicDocuments } from './doc-editor-files.mjs'
 import { scenarios } from './doc-editor-scenarios.mjs'
@@ -10,7 +11,7 @@ const [only, pictures] = process.argv.slice(2), served = await servePage(undefin
 let problems = 0
 const test = (ok, text) => { if (!ok) problems++; console.log(`  ${ok ? 'passes ' : 'PROBLEM'}  ${text}`) }
 try {
-  for (const { name, open = 'small', size, same = true, go } of [...scenarios, ...peopleScenarios, ...speedScenarios]) {
+  for (const { name, open = 'small', size, same = true, go } of [...scenarios, ...peopleScenarios, ...keptScenarios, ...speedScenarios]) {
     if (only !== undefined && only !== 'all' && !only.split(',').some((o) => name.includes(o))) continue
     console.log(name)
     const { page, errors, close } = await served.open(open, size ?? { sharp: 1 }), hand = new Hand(page)

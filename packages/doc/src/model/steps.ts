@@ -15,11 +15,13 @@ const Anchor = record({ kind: z.literal('anchor'), of: Owner, at: UserText })
 export type AnchorStep = z.infer<typeof Anchor>
 const Carry = record({ kind: z.literal('carry'), block: BlockId, was: TextMark, from: TextOffset, to: TextOffset, into: BlockId, at: TextOffset, now: TextMark })
 export type CarryStep = z.infer<typeof Carry>
+const Near = record({ before: listOf(BlockId), after: listOf(BlockId), last: z.literal(true).optional() })
+export type Neighbours = z.infer<typeof Near>
 export const Step = z.discriminatedUnion('kind', [
   record({ kind: z.literal('instead'), of: BlockId, was: TextMark, xml: KeptXml }),
   record({ kind: z.literal('take'), ids: listOf(BlockId) }),
-  record({ kind: z.literal('put'), inside: BlockId, after: BlockId.nullable(), xml: KeptXml }),
-  record({ kind: z.literal('move'), ids: listOf(BlockId), inside: BlockId, after: BlockId.nullable() }),
+  record({ kind: z.literal('put'), inside: BlockId, after: BlockId.nullable(), near: Near.optional(), xml: KeptXml }),
+  record({ kind: z.literal('move'), ids: listOf(BlockId), inside: BlockId, after: BlockId.nullable(), near: Near.optional() }),
   record({ kind: z.literal('part'), path: PartPath, part: record({ type: UserText, relations: listOf(Relates), xml: KeptXml.optional(), base64: KeptBytes.optional() }).nullable(), shared }),
   record({ kind: z.literal('relation'), path: PartPath, id: SlotKey, to: Relates.nullable(), shared }),
   record({ kind: z.literal('slot'), path: PartPath, key: SlotKey, xml: KeptXml.nullable(), shared }),

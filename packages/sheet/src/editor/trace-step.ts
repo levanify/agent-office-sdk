@@ -1,11 +1,11 @@
 import { columnLetters, quotedSheet } from '../model/address.ts'
 import type { SheetId } from '../model/ids.ts'
 import { wordsOfCell } from './cell-words.ts'
-import { keysOfSpot, spotOfKeys, type SpotKeys } from './choice-keys.ts'
+import { keysOfSpot, spotOfKeys } from './choice-keys.ts'
 import { saysState } from './explaining.ts'
 import { groundOf } from './ground.ts'
 import type { SheetView } from './sheet-view.ts'
-import type { Spot } from './states/choosing.ts'
+import type { Spot, SpotKeys } from './states/choosing.ts'
 import { inputsOf, tracedUsers, type Traced } from './tracing.ts'
 import type { Reader } from './waiting-marks.ts'
 

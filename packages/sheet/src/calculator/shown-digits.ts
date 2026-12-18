@@ -1,6 +1,10 @@
 import { readFormat } from '@office/draw'
+import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
+import type { WorkbookReader } from '../model/workbook.ts'
 import { roundTo } from '../values/rounding.ts'
 
+export const countedCell = (book: WorkbookReader, cell: Cell): Cell => (typeof cell.typed !== 'number' || !book.calculation.precisionAsShown ? cell : { ...cell, typed: roundedAsShown(cell.typed, book.style(cell.style).numberFormat) })
+export const countedValue = (book: WorkbookReader, cell: Cell | undefined): Scalar => (cell === undefined ? null : shownValue(countedCell(book, cell)))
 export function roundedAsShown(value: number, format: string): number {
   const { sections, conditional } = readFormat(format), section = conditional ? undefined : value < 0 ? sections[1] ?? sections[0] : value === 0 ? sections[2] ?? sections[0] : sections[0]
   if (section === undefined) return value

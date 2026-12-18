@@ -1,5 +1,6 @@
 import type { DefinedName, SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { readSpot } from '../model/address.ts'
+import type { BesideCells } from '../model/beside-cells.ts'
 import type { ErrorValue } from '../model/cell.ts'
 import type { Table } from '../model/sheet-parts.ts'
 import { Range, failures, rangesIn, type Value } from '../values/value.ts'
@@ -14,9 +15,9 @@ import { tableBox } from './table-box.ts'
 import { wholeTable, type TableWords } from './table-words.ts'
 
 export interface PlacedTable { readonly table: Table; readonly on: SheetReader; readonly sheet: number }
-export interface Reach { readonly ranges: readonly Range[]; readonly text: string; readonly wanders: boolean }
+export interface Reach { readonly ranges: readonly Range[]; readonly text: string; readonly wanders: boolean; readonly asks: readonly BesideCells[] }
 type Spot = CellNode['at']
-const deepestNames = 20, nowhere: Readonly<Reach> = { ranges: [], text: '', wanders: false }
+const deepestNames = 20, nowhere: Readonly<Reach> = { ranges: [], text: '', wanders: false, asks: [] }
 const spanOf = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): string => `${sheet}:${fromRow}:${fromColumn}:${toRow}:${toColumn}`
 export class Names {
   readonly #book: Naming
@@ -60,9 +61,9 @@ export class Names {
     const box = readSpot(text)?.box, from = words === undefined ? at.sheet : this.#sheetSaid(words.first), last = words?.last === undefined ? from : this.#sheetSaid(words.last)
     return box === undefined || from === undefined || last === undefined ? [] : Array.from({ length: Math.abs(last - from) + 1 }, (_, i) => new Range(Math.min(from, last) + i, box.fromRow, box.fromColumn, box.toRow, box.toColumn))
   }
-  readonly reach = ({ mentions, pointsElsewhere }: Pattern, at: Spot, deep = 0): Reach => {
+  readonly reach = ({ mentions, pointsElsewhere, asks }: Pattern, at: Spot, deep = 0): Reach => {
     const found = mentions.map((m) => this.#reachOf(m, at, deep))
-    return { ranges: found.flatMap((r) => r.ranges), text: found.map((r) => r.text).join(';'), wanders: pointsElsewhere || found.some((r) => r.wanders) }
+    return { ranges: found.flatMap((r) => r.ranges), text: found.map((r) => r.text).join(';'), wanders: pointsElsewhere || found.some((r) => r.wanders), asks: [...new Set([...asks, ...found.flatMap((r) => r.asks)])] }
   }
   #reachOf(mention: Mention, at: Spot, deep: number): Reach {
     switch (mention.kind) {
@@ -74,12 +75,12 @@ export class Names {
         if (named === 'no such sheet') return reachOver(`no sheet for ${mention.name}`, [])
         if (named === undefined) return mention.sheet === undefined && this.table(mention.name, at) !== undefined ? this.#reachOf({ kind: 'table', table: mention.name, words: wholeTable }, at, deep) : reachOver(`no ${mention.name}`, [])
         const own = reachOver(named.text, this.references(named, at)), inner = named.pattern === undefined ? nowhere : this.reach(named.pattern, at, deep + 1)
-        return { ranges: [...own.ranges, ...inner.ranges], text: `${own.text}(${inner.text})`, wanders: inner.wanders }
+        return { ranges: [...own.ranges, ...inner.ranges], text: `${own.text}(${inner.text})`, wanders: inner.wanders, asks: inner.asks }
       }
     }
   }
 }
 function reachOver(text: string, values: readonly Value[]): Reach {
   const ranges = rangesIn(values)
-  return { ranges, text: `${text} ${ranges.map(spanOf).join(' ')}`, wanders: false }
+  return { ranges, text: `${text} ${ranges.map(spanOf).join(' ')}`, wanders: false, asks: [] }
 }

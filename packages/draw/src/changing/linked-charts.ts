@@ -79,5 +79,5 @@ export function updatedChart(file: HasCharts, at: string, context: Context, oldI
   }
   if (losesNumber(before.data, held.data)) return refuse('no_numbers', 'A cell that gave the chart a number is now empty or holds an error. Repair the source, or use setChartData to say what the chart shows now')
   const next = withData(chart, held.data, found.house, found.source)
-  return isRefusal(next) ? next : chartStep(found, next, links.map((link) => ({ id: link.id, link })))
+  return isRefusal(next) ? next : chartStep(found, next, links.map((link) => ({ id: link.id, link })), 'all_numbers')
 }

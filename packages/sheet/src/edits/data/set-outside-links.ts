@@ -31,7 +31,7 @@ export const setOutsideLinks = defineEdit<WorkbookReader, Workbook>()({
     if (isRefusal(links)) return links
     if (readers.length === 0) return refuse('nothing_to_change', `No cell uses ${outside.name} any more`)
     const values = become === 'values' ? book.sheets.flatMap((sheet) => {
-      const writes = readers.filter((r) => r.sheet.id === sheet.id).flatMap((r) => cellsOfReader(r).map((s) => { const cell = sheet.cell(s.row, s.column); return { ...s, content: cell === undefined ? {} : frozenContent(cell) ?? {} } }))
+      const writes = readers.filter((r) => r.sheet.id === sheet.id).flatMap((r) => cellsOfReader(r).map((s) => { const cell = sheet.cell(s.row, s.column); return { ...s, content: cell === undefined ? {} : frozenContent(book, cell) ?? {} } }))
       return writes.length === 0 ? [] : [{ sheet: sheet.id, writes }]
     }) : []
     return { outside, values, links, oldIsFine, linksMayGo }

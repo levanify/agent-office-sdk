@@ -20,6 +20,7 @@ export interface OpenFile {
   readonly shownAt: (place: Place) => string | undefined
   readonly valueAt: (address: string) => SourceValue | undefined
   readonly markOf: (place: Place) => string | undefined
+  readonly marks: () => (place: Place) => string | undefined
   readonly links: (role?: Role) => readonly PlacedLink[]
   readonly linksShown: (role: Role, place: string | undefined) => readonly PlacedLink[]
   readonly cites: () => readonly CitedFile[]
@@ -67,7 +68,8 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       placeOf: (address) => type.placeOf(file.reader, address),
       shownAt: (place) => type.shownAt(file.reader, place),
       valueAt: (address) => type.valueAt(file.reader, address),
-      markOf: (place) => type.markOf(file.reader, place),
+      markOf: (place) => type.marks(file.reader)(place),
+      marks: () => type.marks(file.reader),
       links: (role = 'owner') => type.links(shownTo(role)),
       linksShown: (role, place) => type.linksShown(shownTo(role), place),
       cites: () => type.cites(file.reader),

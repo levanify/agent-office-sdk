@@ -38,7 +38,7 @@ export interface ServedType<Reader, Writer extends Reader> {
   readonly placeOf: (reader: Reader, address: string) => Place | undefined
   readonly shownAt: (reader: Reader, place: Place) => string | undefined
   readonly valueAt: (reader: Reader, address: string) => SourceValue | undefined
-  readonly markOf: (reader: Reader, place: Place) => string | undefined
+  readonly marks: (reader: Reader) => (place: Place) => string | undefined
   readonly links: (reader: Reader) => readonly PlacedLink[]
   readonly linksShown: (reader: Reader, place: string | undefined) => readonly PlacedLink[]
   readonly cites: (reader: Reader) => readonly CitedFile[]

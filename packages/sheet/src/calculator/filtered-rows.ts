@@ -2,6 +2,7 @@ import { formatNumber } from '@office/draw'
 import type { Box } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
+import type { TableId } from '../model/ids.ts'
 import type { Filter } from '../model/sheet-parts.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -30,10 +31,10 @@ function holds({ compare, value }: NonNullable<Column['conditions']>[number], sh
     case 'lessThanOrEqual': return cell <= number
   }
 }
-export interface Filtering { readonly data: Box; readonly columns: readonly Column[] }
+export interface Filtering { readonly table?: TableId | undefined; readonly data: Box; readonly columns: readonly Column[] }
 export const filtersOn = (sheet: SheetReader): readonly Filtering[] => {
   const own = sheet.parts.filter, box = own === null ? undefined : boxIn(sheet, own.area)
-  return [...(own === null || box === undefined ? [] : [{ data: { ...box, fromRow: box.fromRow + 1 }, columns: own.columns }]), ...tableBoxes(sheet).flatMap(({ table, box: whole, firstData, lastData }) => (table.filter === undefined ? [] : [{ data: { ...whole, fromRow: firstData, toRow: lastData }, columns: table.filter.columns }]))]
+  return [...(own === null || box === undefined ? [] : [{ data: { ...box, fromRow: box.fromRow + 1 }, columns: own.columns }]), ...tableBoxes(sheet).flatMap(({ table, box: whole, firstData, lastData }) => (table.filter === undefined ? [] : [{ table: table.id, data: { ...whole, fromRow: firstData, toRow: lastData }, columns: table.filter.columns }]))]
 }
 const says = (c: Column): boolean => c.values !== undefined || c.blanks === true || c.conditions !== undefined || c.top !== undefined
 const onlyExcelKnows = (c: Column): boolean => c.kept !== undefined && (/<(dateGroupItem|colorFilter|iconFilter|dynamicFilter)\b/.test(c.kept) || c.top === undefined && /<top10\b/.test(c.kept))

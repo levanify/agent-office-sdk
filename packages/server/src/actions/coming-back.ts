@@ -49,7 +49,7 @@ function answered(call: Call, { row, type }: About, its: { readonly change: stri
   }
   return { body, did: { body } }
 }
-const marksOf = (file: OpenFile, revision: number, artifact: string, places: readonly Place[]): unknown => [[artifact, places.flatMap((place) => { const mark = file.markOf(place); return mark === undefined ? [] : [[place, { mark, revision }]] })]]
+const marksOf = (file: OpenFile, revision: number, artifact: string, places: readonly Place[], markOf = file.marks()): unknown => [[artifact, places.flatMap((place) => { const mark = markOf(place); return mark === undefined ? [] : [[place, { mark, revision }]] })]]
 
 async function asDraft(work: Work, call: Call, { about, copy }: Origin, told: CameBack, cameAs: string, notes: readonly string[]): Promise<Answer | Refusal> {
   const { id: artifact, title } = about.row, id = freshId('d'), program = programs[about.type.name], says = `Came back from ${program}`

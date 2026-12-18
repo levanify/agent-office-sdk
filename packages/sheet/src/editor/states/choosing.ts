@@ -1,5 +1,6 @@
 import { defineStates, type NonEmpty } from '@office/core'
 import type { Box } from '../../model/address.ts'
+import type { ColumnKey, RowKey } from '../../model/ids.ts'
 import type { Whole } from '../../model/place.ts'
 
 export interface Spot { readonly row: number; readonly column: number }

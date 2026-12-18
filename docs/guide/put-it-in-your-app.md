@@ -224,7 +224,7 @@ Answers of the server to the agent carry a `request`. Send it along with the nex
 const done = await office.takeBack(request)
 ```
 
-It gives `done`, `to_review` when somebody has worked on the same places since and the workspace shows the choice, or `left` when the person said no.
+It gives `done`, `needs_review` when somebody has worked on the same places since and the workspace shows the choice, or `left` when the person said no.
 
 To talk about what the person has selected, send `now.selection()` with the message. The agent reads it with `fetch`, the same `place` and the same `revision`, and finds the right cells even when somebody has added a row above them. For a chart, ask for `"what": "outline"`.
 

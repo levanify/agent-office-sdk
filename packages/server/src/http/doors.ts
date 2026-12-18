@@ -9,7 +9,7 @@ import type { Desk } from '../actions/handler.ts'
 import type { Registry } from '../artifacts/open-file.ts'
 import type { Contract } from '../contract/published.ts'
 import type { Versions } from '../contract/versions.ts'
-import type { WhoUses } from '../contract/who-uses.ts'
+import type { WhoUses } from '../access/who-uses.ts'
 
 export interface Doors {
   readonly desk: Desk

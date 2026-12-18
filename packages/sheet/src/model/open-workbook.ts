@@ -1,3 +1,4 @@
+import type { BesideCells } from './beside-cells.ts'
 import { UserText, type Gap, type Place } from '@office/core'
 import type { Margin, Source, WritesMargin } from '@office/draw'
 import { readSpot, writeBox, quotedSheet, type Box, type Spot } from './address.ts'
@@ -34,9 +35,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly #places = new PlaceIndex((id) => this.#sheets.find((s) => s.id === id))
   #cells: { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[] = []
   #everything = true
-  #naming = false
-  #hiding = false
-  #merging = false
+  #movedBeside = new Set<BesideCells>()
   #offered: readonly OfferedResult[] = []
   #changedHere: boolean
   #calculator: object | undefined
@@ -68,7 +67,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   get keptPaths(): readonly string[] { return [...this.#kept.keys()] }
   get changedHere(): boolean { return this.#changedHere }
   get calculator(): object | undefined { return this.#calculator }
-  get settled(): boolean { return this.#cells.length === 0 && !this.#everything && !this.#naming && !this.#hiding && !this.#merging && this.#offered.length === 0 }
+  get settled(): boolean { return this.#cells.length === 0 && !this.#everything && this.#movedBeside.size === 0 && this.#offered.length === 0 }
   readonly askFresh = (what: 'day' | 'random'): void => { this.#asked = what }
   readonly takeAsked = (): 'day' | 'random' | undefined => { const asked = this.#asked; this.#asked = undefined; return asked }
   readonly calculateWith = (calculator: object): void => { this.#calculator = calculator }
@@ -123,6 +122,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly putCell = (sheet: SheetId, row: RowKey, column: ColumnKey, next: Cell | undefined): Cell | undefined => {
     const here = this.#writesIn(sheet, row), before = here.putCell(row, column, next)
     this.#cells.push({ sheet, row, column })
+    if (before?.style !== next?.style) this.#movedBeside.add('looks')
     if (fillsBlock(before) || fillsBlock(next)) this.#everything = true
     this.#changedHere = true
     return before
@@ -142,17 +142,26 @@ export class Workbook implements WorkbookReader, WritesMargin {
   }
   readonly putPart = <Name extends SheetPartName>(sheet: SheetId, name: Name, next: SheetParts[Name]): SheetParts[Name] => {
     if (name === 'tables') this.#everything = true
-    if (name === 'merges') this.#merging = true
+    if (name === 'merges') this.#movedBeside.add('merges')
+    if (name === 'standardWidth') this.#movedBeside.add('widths')
     this.#changedHere = true
     return this.#must(sheet).putPart(name, next)
   }
   readonly putRowSize = (sheet: SheetId, row: RowKey, next: LineSize | undefined): LineSize | undefined => {
     const before = this.#must(sheet).putRowSize(row, next)
     this.#changedHere = true
-    if ((before?.hidden ?? false) !== (next?.hidden ?? false) || before?.filtered !== next?.filtered) this.#hiding = true
+    if ((before?.hidden ?? false) !== (next?.hidden ?? false) || before?.filtered !== next?.filtered) this.#movedBeside.add('rows shown')
+    if (before?.style !== next?.style) this.#inheritedLook()
     return before
   }
-  readonly putColumnSize = (sheet: SheetId, column: ColumnKey, next: LineSize | undefined): LineSize | undefined => { this.#changedHere = true; return this.#must(sheet).putColumnSize(column, next) }
+  readonly putColumnSize = (sheet: SheetId, column: ColumnKey, next: LineSize | undefined): LineSize | undefined => {
+    const before = this.#must(sheet).putColumnSize(column, next)
+    this.#changedHere = true
+    this.#movedBeside.add('widths')
+    if (before?.style !== next?.style) this.#inheritedLook()
+    return before
+  }
+  #inheritedLook(): void { this.#movedBeside.add('looks'); if (this.#calculation.precisionAsShown) this.#everything = true }
   readonly insertRows = (id: SheetId, before: RowKey, runs: readonly Run<'RowKey'>[]): readonly Run<'RowKey'>[] => this.#lines(id).rows.insert(before, runs)
   readonly insertColumns = (id: SheetId, before: ColumnKey, runs: readonly Run<'ColumnKey'>[]): readonly Run<'ColumnKey'>[] => this.#lines(id).columns.insert(before, runs)
   readonly removeRows = (id: SheetId, runs: readonly Run<'RowKey'>[], fill: readonly Run<'RowKey'>[], forget: boolean): void => this.#lines(id).rows.remove(runs, fill, forget)
@@ -169,16 +178,14 @@ export class Workbook implements WorkbookReader, WritesMargin {
     if (next === undefined) this.#kept.delete(path); else this.#kept.set(path, next)
     return before
   }
-  readonly renamed = (): void => { this.#layouts.clear(); this.freshCharts.forget(); this.#naming = true; this.#changedHere = true; this.#places.clear() }
+  readonly renamed = (): void => { this.#layouts.clear(); this.freshCharts.forget(); this.#movedBeside.add('names'); this.#changedHere = true; this.#places.clear() }
   readonly moved = (): void => { this.renamed(); this.#everything = true }
   readonly offer = (results: readonly OfferedResult[]): void => { this.#offered = [...this.#offered, ...results] }
   readonly takeTouched = (): Touched => {
-    const touched = { cells: this.#cells, everything: this.#everything, naming: this.#naming, hiding: this.#hiding, merging: this.#merging, offered: this.#offered }
+    const touched = { cells: this.#cells, everything: this.#everything, moved: this.#movedBeside, offered: this.#offered }
     this.#cells = []
     this.#everything = false
-    this.#naming = false
-    this.#hiding = false
-    this.#merging = false
+    this.#movedBeside = new Set()
     this.#offered = []
     return touched
   }

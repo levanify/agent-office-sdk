@@ -3,7 +3,7 @@ import type { Ask } from '../store/draft-file.ts'
 import type { HeldFile } from './held.ts'
 import type { OpenFile } from './open-file.ts'
 
-export interface Piece { readonly edit: StoredEdit; readonly theirs: readonly Change[]; readonly isOver?: true }
+export interface Piece { readonly edit: StoredEdit; readonly theirs: readonly Change[]; readonly own: readonly Touch[]; readonly isOver?: true }
 export type Kind = 'asked' | 'content' | 'total' | 'look' | 'meaning' | 'rests'
 export interface Hit { readonly place: Place; readonly kind: Kind; readonly other: Change | undefined; readonly ask: Ask | undefined }
 export interface Meeting { readonly index: number; readonly hits: readonly Hit[]; readonly writes: readonly Place[]; readonly opens: readonly (Place | 'start')[] }
@@ -13,7 +13,7 @@ interface Met { readonly met: readonly Meeting[]; readonly stopped: Stopped | un
 const mostPieces = 2_000
 export const placeIn = (t: Touch): Place | undefined => ('writes' in t ? t.writes : 'joins' in t ? t.joins : 'uses' in t ? t.uses : undefined)
 const kindOf = (t: Touch): Kind => ('joins' in t ? 'total' : 'opens' in t ? 'content' : t.what === 'meaning' ? 'meaning' : 'uses' in t ? 'rests' : t.what === 'format' ? 'look' : 'content')
-const written = (touches: readonly Touch[]): ReadonlySet<Place> => new Set(touches.flatMap((t) => ('writes' in t && t.what !== 'meaning' ? [t.writes] : [])))
+export const written = (touches: readonly Touch[]): ReadonlySet<Place> => new Set(touches.flatMap((t) => ('writes' in t && t.what !== 'meaning' ? [t.writes] : [])))
 export const asksAt = ({ place }: Ask): readonly Touch[] => [{ writes: place, what: 'content' }]
 
 function hitsOf(file: OpenFile, touches: readonly Touch[], theirs: readonly Change[], asks: readonly Ask[]): readonly Hit[] {

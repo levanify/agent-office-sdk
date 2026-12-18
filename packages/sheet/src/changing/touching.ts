@@ -9,7 +9,7 @@ import { layoutIn } from '../model/meaning.ts'
 import { placeFromCorner, placeOfArea, placeOfCell, placeOfNotes, placeOfNumbers, placeOfTable } from '../model/place.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import { Reach, totalsOver, type Reached } from './totals.ts'
+import { Reach, totalsOver, type Home, type Reached } from './totals.ts'
 import type { Content } from './step.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import type { Looks } from './paste.ts'
@@ -49,7 +49,8 @@ export class Touches {
     this.boxes(sheet, at.filter(counts).map((c) => c.at), 'uses', 'meaning')
     this.#comeOrGo(sheet, at.filter((c) => counts(c) !== counts(c.was) || spills(c) || spills(c.was)).map((c) => c.at))
     this.formulas(id, at.flatMap((c) => (c.formula === undefined ? [] : [c.formula])))
-    this.#added(id, at.flatMap((c) => [c.formula, c.was?.formula].filter((f) => f !== undefined)))
+    this.#added(id, at.flatMap((c) => c.formula ?? []))
+    for (const { was, row, column } of at) if (was?.formula !== undefined) this.#added(id, [was.formula], { row, column })
     this.#words(sheet, at.filter((c) => isWord(c.typed) || c.was !== undefined && isWord(shownValue(c.was))).map((c) => ({ row: c.at.fromRow, column: c.at.fromColumn, words: [c.typed, c.was === undefined ? null : shownValue(c.was)] })))
   }
   readonly looks = (sheet: SheetReader, looks: Looks | undefined): void => {
@@ -70,13 +71,13 @@ export class Touches {
     for (const total of totalsOver(this.#book, sheet, [...list, ...underTables(sheet, list)])) this.joins(placeOfCell(total.sheet, total.row, total.column))
     for (const box of list) { const area = areaIn(sheet, box); if (area !== undefined) this.writes(placeOfNumbers(sheet.id, area), 'meaning') }
   }
-  readonly #added = (home: SheetId, formulas: readonly Formula[]): void => {
-    for (const { sheet, boxes } of this.#boxesOf(formulas.length === 0 ? [] : this.#addedIn(formulas, home))) {
+  readonly #added = (home: SheetId, formulas: readonly Formula[], cell?: Pick<Coming, 'row' | 'column'>): void => {
+    for (const { sheet, boxes } of this.#boxesOf(formulas.length === 0 ? [] : this.#addedIn(formulas, { sheet: home, ...cell }))) {
       this.boxes(sheet, boxes, 'uses', 'existence')
       for (const box of compact(boxes)) { const area = areaIn(sheet, box); if (area !== undefined) this.uses(placeOfNumbers(sheet.id, area), 'meaning') }
     }
   }
-  readonly #addedIn = (formulas: readonly Formula[], sheet: SheetId): readonly Reached[] => { const reach = new Reach(this.#book); return formulas.flatMap((formula) => reach.added(formula, { sheet })) }
+  readonly #addedIn = (formulas: readonly Formula[], home: Home): readonly Reached[] => { const reach = new Reach(this.#book); return formulas.flatMap((formula) => reach.added(formula, home)) }
   readonly #boxesOf = (references: readonly Reached[]): readonly { readonly sheet: SheetReader; readonly boxes: readonly Box[] }[] => {
     const found = new Map<SheetId, Box[]>()
     for (const { on, area } of references) {
@@ -104,17 +105,17 @@ export class Touches {
   readonly linesGone = (id: SheetId, doomed: readonly Box[], way: 'rows' | 'columns'): void => {
     const sheet = this.#book.sheet(id)
     if (sheet === undefined) return
-    const numbers: Box[] = [], formulas: Formula[] = [], words: { readonly row: number; readonly column: number; readonly words: readonly Scalar[] }[] = []
+    const numbers: Box[] = [], formulas: (Pick<Coming, 'row' | 'column'> & { readonly formula: Formula })[] = [], words: { readonly row: number; readonly column: number; readonly words: readonly Scalar[] }[] = []
     for (const [key, line] of sheet.filledRows) for (const [column, cell] of line) {
       const row = sheet.rows.positionOf(key), at = sheet.columns.positionOf(column)
       if (row === undefined || at === undefined || !doomed.some((box) => row >= box.fromRow && row <= box.toRow && at >= box.fromColumn && at <= box.toColumn)) continue
-      if (cell.formula !== undefined) formulas.push(cell.formula)
+      if (cell.formula !== undefined) formulas.push({ row: key, column, formula: cell.formula })
       if (counts(cell)) numbers.push({ fromRow: row, toRow: row, fromColumn: at, toColumn: at })
       if (isWord(shownValue(cell))) words.push({ row, column: at, words: [shownValue(cell)] })
     }
     for (const box of compact(doomed)) { const area = areaIn(sheet, box); if (area !== undefined) this.writes(placeOfArea(id, area, way), 'existence') }
     this.#comeOrGo(sheet, numbers)
-    this.#added(id, formulas)
+    for (const { formula, ...cell } of formulas) this.#added(id, [formula], cell)
     this.#words(sheet, words)
   }
 }

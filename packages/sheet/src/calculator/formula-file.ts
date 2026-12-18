@@ -1,6 +1,7 @@
 import type { Formula } from '../model/cell.ts'
 import { laterFunctions, sheetFunctions } from './later-functions.data.ts'
 import { closeOf, type Token } from './formula-tokens.ts'
+import { localWords } from './local-words.ts'
 import { readTableWords, writeTableWords } from './table-words.ts'
 
 const fileName = (name: string): string => sheetFunctions.has(name) ? `_xlfn._xlws.${name}` : laterFunctions.has(name) ? `_xlfn.${name}` : name
@@ -40,22 +41,6 @@ function operandEnd(tokens: readonly Token[], first: number): number {
   return isMark(tokens[end], ':') ? operandEnd(tokens, end + 1) : end
 }
 function named(tokens: readonly Token[]): readonly Token[] {
-  const out = [...tokens]
-  for (const [at, t] of tokens.entries()) {
-    if (t.kind !== 'word' || !t.called || t.text !== 'LET' && t.text !== 'LAMBDA') continue
-    const close = closeOf(tokens, at + 1), bound = new Set<string>()
-    let deep = 0, input = 0
-    for (let i = at + 1; i < close; i++) {
-      const here = tokens[i], next = tokens.slice(i + 1, close).find((x) => x.kind !== 'space')
-      if (isMark(here, '(') || isMark(here, '{')) deep++
-      else if (isMark(here, ')') || isMark(here, '}')) deep--
-      else if (deep === 1 && isMark(here, ',')) input++
-      else if (deep === 1 && here?.kind === 'word' && !here.called && isMark(next, ',') && (t.text === 'LAMBDA' || input % 2 === 0)) bound.add(here.text.toLowerCase())
-    }
-    for (let i = at + 1; i < close; i++) {
-      const here = out[i]
-      if (here?.kind === 'word' && here.sheet === undefined && !here.text.startsWith('_xlpm.') && bound.has(here.text.toLowerCase())) out[i] = { ...here, text: `_xlpm.${here.text}` }
-    }
-  }
-  return out
+  const local = localWords(tokens)
+  return tokens.map((t, i) => (t.kind === 'word' && local[i]?.isLocal === true && !t.text.startsWith('_xlpm.') ? { ...t, text: `_xlpm.${t.text}` } : t))
 }

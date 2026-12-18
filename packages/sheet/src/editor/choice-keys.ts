@@ -1,4 +1,4 @@
-import { UserText, type NonEmpty } from '@office/core'
+import { UserText } from '@office/core'
 import type { PlaceInFile } from '@office/draw/editor'
 import type { Area } from '../model/cell.ts'
 import { drawingsCalled, drawingWithId, type DrawingPlace } from '../model/drawing-place.ts'

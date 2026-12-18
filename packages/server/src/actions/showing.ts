@@ -9,8 +9,8 @@ import type { Answer, Call, Did } from './handler.ts'
 
 const most = 40
 const marksAt = (held: HeldFile, places: Iterable<string>): Readonly<Record<string, string>> => {
-  const marks: Record<string, string> = {}
-  for (const place of places) { const mark = held.file.markOf(placeFrom(place)); if (mark !== undefined) marks[place] = mark }
+  const marks: Record<string, string> = {}, markOf = held.file.marks()
+  for (const place of places) { const mark = markOf(placeFrom(place)); if (mark !== undefined) marks[place] = mark }
   return marks
 }
 export const marksOf = (held: HeldFile, places: Iterable<Place>): Marks => [{ file: fileOf(held.key.artifact, held.key.branch), revision: held.revision, marks: marksAt(held, places) }]

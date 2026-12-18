@@ -6,8 +6,16 @@ import type { Ask } from './states/questions.ts'
 import { textIn } from './stretch-edits.ts'
 
 interface Words { readonly text: string; readonly says: string; readonly home: Remembered; readonly over: ReturnType<typeof stillThere> }
-interface Open { readonly draft: Draft; readonly home: Remembered; sent: Words | undefined }
 export interface Sending { readonly over: Stretch; readonly text: string; readonly says: string; readonly edits: readonly RawEdit[] }
+
+class Open {
+  readonly draft: Draft
+  readonly home: Remembered
+  #sent: Words | undefined
+  constructor(draft: Draft, home: Remembered) { this.draft = draft; this.home = home }
+  get sent(): Words | undefined { return this.#sent }
+  readonly sends = (words: Words): Words => this.#sent = words
+}
 
 export class DocDrafts {
   readonly #view: DocView
@@ -26,13 +34,13 @@ export class DocDrafts {
     const one = this.#typing
     this.#typing = undefined
     if (one === undefined) return
-    one.sent = { text, says: 'Type', home: one.home, over: () => undefined }
+    one.sends({ text, says: 'Type', home: one.home, over: () => undefined })
     this.#ask(one, { kind: 'notSaved', text, why: 'deleted', message: 'Somebody deleted the paragraph that you were typing in' })
   }
   readonly send = ({ over, text, says, edits }: Sending): boolean => {
-    const one = this.#typing ?? this.#open(over.from), now = this.#view.writing.text()
+    const isTyped = this.#typing !== undefined, one = this.#typing ?? this.#open(over.from), now = this.#view.writing.text()
     this.#typing = undefined
-    one.sent = { text, says, home: remember(now, over.from), over: stillThere(now, over) }
+    one.sends({ text, says, home: remember(now, over.from), over: this.#replaced(isTyped, over) })
     one.draft.typed(this.#after(over, text))
     return this.#sent(one, edits, says)
   }
@@ -51,6 +59,7 @@ export class DocDrafts {
     writer.write(!isGone ? words.text : spot.at === 0 ? `${words.text}\n` : `\n${words.text}`)
   }
 
+  #replaced(isTyped: boolean, over: Stretch): Words['over'] { const { writer, text } = this.#view.writing; return isTyped && writer.clashes ? () => undefined : stillThere(text(), over) }
   #after({ from, to }: Stretch, text: string): string {
     const { doc } = this.#view
     return textIn(doc, from.block).slice(0, from.at) + text + (from.block === to.block ? textIn(doc, to.block).slice(to.at) : '')
@@ -59,7 +68,7 @@ export class DocDrafts {
     const { doc, host, writing } = this.#view, id = readBlockId(spot.block)
     if (id === undefined) throw new Error('Words stand in a paragraph')
     const refused = (why: NotTaken): void => { this.#refused(one, why) }
-    const one: Open = { draft: host.begin({ place: doc.placeOf(id), was: textIn(doc, spot.block), finish: writing.writer.settle, refused }), home: remember(writing.text(), spot), sent: undefined }
+    const one: Open = new Open(host.begin({ place: doc.placeOf(id), was: textIn(doc, spot.block), finish: writing.writer.settle, refused }), remember(writing.text(), spot))
     return one
   }
   #sent(one: Open, edits: readonly RawEdit[], says: string): boolean {
@@ -72,15 +81,16 @@ export class DocDrafts {
     return false
   }
   #refused(one: Open, why: NotTaken): void {
-    const { writer, text } = this.#view.writing, { draft, composed, over } = writer, isLocked = why.by !== undefined
-    if (one.sent === undefined) {
-      if (this.#typing !== one) return
-      this.#typing = undefined
-      const block = draft?.block ?? over.from.block, stretch = draft === undefined ? over : { from: { block, at: draft.from }, to: { block, at: draft.to } }
-      one.sent = { text: draft?.text ?? composed, says: 'Type', home: remember(text(), stretch.from), over: stillThere(text(), stretch) }
-      writer.drop()
-    }
-    this.#notSaved(one, one.sent.says, { ...why, message: isLocked ? `${why.by.name} is typing in this paragraph. Wait until they are done` : plainMessage(why.message) })
+    if (one.sent === undefined && this.#typing !== one) return
+    const { says } = one.sent ?? this.#stopped(one)
+    this.#notSaved(one, says, { ...why, message: why.by === undefined ? plainMessage(why.message) : `${why.by.name} is typing in this paragraph. Wait until they are done` })
+  }
+  #stopped(one: Open): Words {
+    const { writer, text } = this.#view.writing, { draft, composed, over } = writer, stretch = draft === undefined ? over : { from: { block: draft.block, at: draft.from }, to: { block: draft.block, at: draft.to } }
+    const words = one.sends({ text: draft?.text ?? composed, says: 'Type', home: remember(text(), stretch.from), over: this.#replaced(true, stretch) })
+    this.#typing = undefined
+    writer.drop()
+    return words
   }
   #notSaved(one: Open, says: string, { message, by }: NotTaken): void {
     const text = one.sent?.text ?? ''

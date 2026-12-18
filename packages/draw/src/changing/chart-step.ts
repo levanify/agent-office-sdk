@@ -1,7 +1,7 @@
 import { KeptXml, UserText, isRefusal, listOf, placeFrom, record, refuse, some, type NonEmpty, type Refusal, type Touch } from '@office/core'
 import { z } from 'zod'
 import { ChartChange, changeBetween, reachOf, withChange } from '../charts/chart-changes.ts'
-import { StoredChart, chartFiles, openChart, saveChart, type ChartFiles } from '../charts/chart-files.ts'
+import { StoredChart, changedFiles, chartFiles, openChart, type ChartFiles, type Replacing } from '../charts/chart-files.ts'
 import { chartReasons, type Chart } from '../charts/chart.ts'
 import type { Source } from '../charts/chart-spec.ts'
 import type { House } from '../charts/defaults.ts'
@@ -30,9 +30,9 @@ export function chartAt(file: HasCharts, address: string): FoundChart | Refusal<
   return { at, files, chart: opened.chart, house: file.charts.house(at), onSheet, source: onSheet ? { kind: 'placed' } : ownData(opened.chart).spec.source, fresh: file.charts.fresh }
 }
 export const dataOf = (found: FoundChart): Chart => (found.onSheet ? found.chart : ownData(found.chart))
-export function chartStep(found: FoundChart, next: Chart, links: ChartStep['links'] = []): ChartStep {
-  const shown = withReadableLabels(next, found.chart, found.house)
-  return { at: found.at, change: changeBetween(found.files, found.fresh(saveChart(shown, { files: found.files, chart: found.chart }))), links }
+export function chartStep(found: FoundChart, next: Chart, links: ChartStep['links'] = [], replacing: Replacing = 'a_part'): ChartStep | Refusal<'would_lose'> {
+  const files = changedFiles(withReadableLabels(next, found.chart, found.house), { files: found.files, chart: found.chart }, replacing)
+  return isRefusal(files) ? files : { at: found.at, change: changeBetween(found.files, found.fresh(files)), links }
 }
 export const linksOf = (file: HasCharts, at: string): readonly Link[] => file.margin.links.filter((l) => l.at === at && l.kind === 'embeds')
 export const newLinks = (links: readonly Link[]): ChartStep['links'] => links.map((link) => ({ id: link.id, link }))

@@ -41,7 +41,7 @@ export async function notCurrentLinks(work: Work, id: string, links: readonly Pl
 }
 export interface Dependent { readonly id: string; readonly title: string; readonly type: string; readonly revision: number; readonly numbers: number }
 async function dependentsOn(work: Work, held: HeldFile): Promise<readonly Dependent[]> {
-  const rows = await work.tx.all(link.from, { source: held.key.artifact }), marks = new Map([...new Set(rows.map((r) => r.source_place))].map((p) => [p, held.file.markOf(placeFrom(p))])), found: Dependent[] = []
+  const rows = await work.tx.all(link.from, { source: held.key.artifact }), markOf = held.file.marks(), marks = new Map([...new Set(rows.map((r) => r.source_place))].map((p) => [p, markOf(placeFrom(p))])), found: Dependent[] = []
   for (const [id, its] of Map.groupBy(rows.filter((r) => marks.get(r.source_place) !== r.mark), (r) => r.artifact_id)) {
     const row = await work.tx.one(artifact.one, { id })
     if (row !== undefined && row.role !== null && !row.gone) found.push({ id, title: row.title, type: row.type, revision: row.revision, numbers: its.length })

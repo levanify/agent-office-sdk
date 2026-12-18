@@ -1,27 +1,29 @@
 import { calendarOf } from '../locale/number-format.ts'
 import type { Axes, Axis, ChartSpec, Data, Group, Plot } from './chart-spec.ts'
-import { extentOf, numberScale, type Extent, type Scale } from './scale.ts'
+import { bounded, extentOf, type Extent } from './scale.ts'
 
 export interface Stacked { readonly from: number; readonly to: number }
 export const numberAt = (data: Data | undefined, i: number): number | undefined => { const v = data?.values[i]; return typeof v === 'number' ? v : undefined }
-export function stackOf(group: Group, count: number): ReadonlyMap<number, readonly (Stacked | undefined)[]> {
+export type Blanks = ChartSpec['blanks']
+export function stackOf(group: Group, count: number, blanks: Blanks): ReadonlyMap<number, readonly (Stacked | undefined)[]> {
   const bars = group.kind === 'column' || group.kind === 'bar', out = new Map<number, (Stacked | undefined)[]>(group.series.map((s) => [s.number, []]))
   for (let i = 0; i < count; i++) {
-    const whole = group.stack === 'percent' ? group.series.reduce((sum, s) => sum + Math.abs(numberAt(s.values, i) ?? 0), 0) : 1
+    const most = group.stack === 'percent' ? group.series.reduce((top, s) => Math.max(top, Math.abs(numberAt(s.values, i) ?? 0)), 0) : 1, unit = most === 0 ? 1 : most
+    const whole = group.stack === 'percent' ? group.series.reduce((sum, s) => sum + Math.abs(numberAt(s.values, i) ?? 0) / unit, 0) : 1
     let up = 0, down = 0
     for (const s of group.series) {
-      const given = numberAt(s.values, i), v = (given ?? 0) / (whole === 0 ? 1 : whole), below = bars && v < 0, from = group.stack === 'none' ? 0 : below ? down : up, to = from + v
+      const given = numberAt(s.values, i) ?? (blanks === 'zero' ? 0 : undefined), v = (given ?? 0) / unit / (whole === 0 ? 1 : whole), below = bars && v < 0, from = group.stack === 'none' ? 0 : below ? down : up, to = bounded(from + v)
       if (group.stack !== 'none') { if (below) down = to; else up = to }
-      out.get(s.number)?.push(given === undefined && (bars || group.stack === 'none') ? undefined : { from, to })
+      out.get(s.number)?.push(given === undefined ? undefined : { from, to })
     }
   }
   return out
 }
-export function valueExtent(plot: Extract<Plot, { readonly kind: 'axes' }>, on: 'first' | 'second', log: boolean): Extent | undefined {
+export function valueExtent(plot: Extract<Plot, { readonly kind: 'axes' }>, on: 'first' | 'second', log: boolean, blanks: Blanks): Extent | undefined {
   const count = plot.rows.keys.length, seen: number[] = []
   for (const g of plot.groups) {
     if (g.on !== on) continue
-    for (const list of stackOf(g, count).values()) for (const s of list) if (s !== undefined) { seen.push(s.to); if (g.stack === 'none' && g.kind === 'line') continue; if (!log) seen.push(s.from) }
+    for (const list of stackOf(g, count, blanks).values()) for (const s of list) if (s !== undefined) { seen.push(s.to); if (g.kind !== 'line' && !log) seen.push(s.from) }
   }
   return extentOf(log ? seen.filter((v) => v > 0) : seen)
 }
@@ -54,6 +56,5 @@ export function categoriesOf(spec: ChartSpec, axes: Axes, count: number, most: n
   const spans = y.between ? Math.max(1, count) : Math.max(1, count - 1), centre = (i: number): number => flip(count === 1 && !y.between ? 0.5 : (i + (y.between ? 0.5 : 0)) / spans)
   return { count, slot: 1 / spans, centre, ticks: Array.from({ length: count }, (_, i) => ({ at: centre(i), row: i, serial: undefined })), edge: (row) => flip(row / spans) }
 }
-export const scaleFor = (axis: Axis, extent: Extent | undefined, room: number, percent: boolean): Scale => numberScale(axis, extent, room, percent)
 export const unitNames: ReadonlyMap<string, string> = new Map([['hundreds', 'Hundreds'], ['thousands', 'Thousands'], ['tenThousands', '×10,000'], ['hundredThousands', '×100,000'], ['millions', 'Millions'], ['tenMillions', '×10,000,000'], ['hundredMillions', '×100,000,000'], ['billions', 'Billions'], ['trillions', 'Trillions']])
 export const keptNumber = (axis: Axis, name: string): number | undefined => { const n = Number(axis.kept.find((k) => k.name === name)?.attributes['val'] ?? 'x'); return Number.isFinite(n) ? n : undefined }

@@ -8,11 +8,11 @@ import { fieldOf } from './states/sheet-editor.ts'
 interface Open { readonly view: SheetView }
 const many = (count: number, one: string, more: string): string => `${new Intl.NumberFormat('en').format(count)} ${count === 1 ? one : more}`
 function Calculation({ view }: Open): ReactNode {
-  const unsure = usePart(view.followers, 'waiting', () => view.waiting.formulas.unsure), waits = usePart(view.followers, 'waiting', () => view.waiting.count), connected = usePartOfFile(view.host, (v) => v.connected), sending = usePartOfFile(view.host, (v) => v.waiting)
+  const unsure = usePart(view.followers, 'waiting', () => view.waiting.formulas.unsure), waits = usePart(view.followers, 'waiting', () => view.waiting.count), connected = usePartOfFile(view.host, (v) => v.connected), sending = usePartOfFile(view.host, (v) => v.waiting), unfinished = usePartOfFile(view.host, (v) => v.unfinished)
   if (!connected) return <span className="ao-status-word" data-kind="warn"><Icon name="warning" />Offline. {sending === 0 ? 'Nothing is waiting to be saved' : `${many(sending, 'change is', 'changes are')} waiting to be saved`}</span>
   if (waits > 0) return <span className="ao-status-word">Calculating {many(waits, 'result', 'results')}</span>
   if (unsure > 0) return <button type="button" className="ao-status-word" data-kind="warn" title="Show these formulas" onClick={() => { view.openPanel('checks') }}><Icon name="warning" />{many(unsure, 'result is', 'results are')} not up to date</button>
-  return <span className="ao-status-word">{sending > 0 ? 'Saving' : 'Ready'}</span>
+  return <span className="ao-status-word">{sending > 0 ? 'Saving' : unfinished > 0 ? 'Not saved yet' : 'Ready'}</span>
 }
 function Mode({ view }: Open): ReactNode {
   const notice = usePart(view.followers, 'state', () => view.notice), way = usePart(view.followers, 'state', () => fieldOf(view.state)?.way)

@@ -46,7 +46,7 @@ const notesType: ServedType<NotesReader, Notes> = {
     ...[...file.remarks.values()].map((r) => ({ place: r.id, shownAt: nameOfPlace(file, placeOf(r.line)) ?? '', title: '', text: r.text, role: r.secret ? 'editor' as const : 'commenter' as const })),
   ],
   pages: (file) => ({ count: 1, page: (i) => (i === 0 ? { title: 'Notes', width: 200, height: 20 * (file.order.length + 1), instructions: [], notExact: [] } : undefined), media: () => undefined }),
-  placeOf: placeAt, shownAt: nameOfPlace, markOf: markAt,
+  placeOf: placeAt, shownAt: nameOfPlace, marks: (file) => (place) => markAt(file, place),
   valueAt: (file, address) => {
     const place = placeAt(file, address), mark = place === undefined ? undefined : markAt(file, place), id = file.order.find((x) => placeOf(x) === place), content = id === undefined ? undefined : file.lines.get(id)
     const number = place === totalPlace ? file.results.total : content === undefined || content.kind === 'text' ? undefined : content.number

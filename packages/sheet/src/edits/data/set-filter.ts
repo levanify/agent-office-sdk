@@ -9,6 +9,7 @@ import { RangeAddress } from '../../changing/inputs.ts'
 import { keptSize, plainSize } from '../../changing/kept-size.ts'
 import { rowRuns, rowsIn } from '../../changing/new-keys.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
+import { hiddenByFilters } from '../../changing/released-rows.ts'
 import { RowRuns } from '../../changing/runs.ts'
 import { boxIn } from '../../model/boxes.ts'
 import { Area } from '../../model/cell.ts'
@@ -36,7 +37,7 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
     const other = sheet.parts.filter === null || table !== undefined ? undefined : boxIn(sheet, sheet.parts.filter.area), freed = other === undefined ? [] : Array.from({ length: other.toRow - other.fromRow }, (_, i) => other.fromRow + 1 + i).filter((r) => r < data.fromRow || r > data.toRow)
     const sizeOf = (row: number): LineSize | undefined => { const key = sheet.rows.keyAt(row); return key === undefined ? undefined : sheet.rowSizes.get(key) }, isFiltered = (row: number): boolean => sizeOf(row)?.filtered === true
     return {
-      sheet: sheet.id, ...(table === undefined ? {} : { table: table.id }), area, filter, hide: rowRuns(sheet.rows, spansOf(rows.filter((r) => hidden(r) && !isFiltered(r)))), show: rowRuns(sheet.rows, spansOf([...rows.filter((r) => !hidden(r) && sizeOf(r)?.hidden === true), ...freed.filter(isFiltered)].sort((a, b) => a - b))),
+      sheet: sheet.id, ...(table === undefined ? {} : { table: table.id }), area, filter, hide: rowRuns(sheet.rows, spansOf(rows.filter(hidden))), show: rowRuns(sheet.rows, spansOf([...rows.filter((r) => !hidden(r) && sizeOf(r)?.hidden === true), ...freed.filter(isFiltered)].sort((a, b) => a - b))),
       ...(replace === true ? { replace } : {}),
     }
   },
@@ -49,7 +50,8 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
     const sheet = to.sheet(id), sized = (hidden: boolean) => (key: RowKey): readonly [RowKey, LineSize | undefined] => [key, keptSize({ ...(sheet.rowSizes.get(key) ?? plainSize()), hidden, filtered: hidden })]
     if (table === undefined) to.part(id, 'filter', filter)
     else to.part(id, 'tables', sheet.parts.tables.map((t) => { const { filter: _old, ...rest } = t; return t.id !== table ? t : filter === null ? rest : { ...rest, filter } }))
-    keepDrawings(to, id, () => { to.rowSizes(id, new Map([...rowsIn(hide).map(sized(true)), ...rowsIn(show).map(sized(false))])) })
+    const stays = hiddenByFilters(book, to.sheet(id), { table }), shown = rowsIn(show).filter((key) => { const at = sheet.rows.positionOf(key); return at !== undefined && !stays(at) })
+    keepDrawings(to, id, () => { to.rowSizes(id, new Map([...rowsIn(hide).map(sized(true)), ...shown.map(sized(false))])) })
   }),
   example: { range: 'Deals', columns: [{ column: 'Price', conditions: [{ is: 'greaterThan', value: 4 }] }] },
 })

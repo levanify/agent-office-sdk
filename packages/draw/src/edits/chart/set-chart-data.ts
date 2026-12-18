@@ -18,7 +18,7 @@ export const setChartData = defineEdit<HasCharts, WritesCharts>()({
     const gathered = gather(file.charts, context, input.data, found.at)
     if (isRefusal(gathered)) return gathered
     const next = withData(dataOf(found), gathered.data, found.house, found.source)
-    return isRefusal(next) ? next : chartStep(found, next, [...oldLinks(file, found.at), ...newLinks(feeding(gathered.links, numbersGiven(dataOf(found).spec, gathered.data)))])
+    return isRefusal(next) ? next : chartStep(found, next, [...oldLinks(file, found.at), ...newLinks(feeding(gathered.links, numbersGiven(dataOf(found).spec, gathered.data)))], 'all_numbers')
   },
   example: { chart: 'Slide 1/Chart 1', data: { labels: ['2024', '2025'], series: [{ name: 'Revenue', values: [112, 131] }] } },
 })

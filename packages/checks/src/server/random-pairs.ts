@@ -1,8 +1,9 @@
-import type { RawEdit } from '@office/core'
+import type { Place, RawEdit } from '@office/core'
 import { openSheet, workedOutAgain } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
 import { randomFrom, type Random } from '../../../sheet/src/changing/random-edits.ts'
 import { storeFormula } from '../../../sheet/src/calculator/formula-text.ts'
 import { openSnapshot } from '../../../sheet/src/file/snapshot.ts'
+import { placeOfCell } from '../../../sheet/src/model/place.ts'
 import { shownValue } from '../../../sheet/src/model/cell.ts'
 import type { WorkbookReader } from '../../../sheet/src/model/workbook.ts'
 import type { Choice } from '../../../server/src/artifacts/merged-parts.ts'
@@ -14,7 +15,7 @@ const heading = [['Line', 'FY25', 'FY26', 'Growth'], ['Rent', 10, 12, '=C2/B2-1'
 const details = [['$ in millions', 'Units', 'Price', 'Worth'], ['North', 4, 2.5, '=B2*C2'], ['South', 6, 3, '=B3*C3'], ['East', 8, 1.5, '=B4*C4'], ['All', '=SUM(B2:B4)', '=D5/B5', '=SUM(D2:D4)'], ['Share of sales', '=D5/Plan!C7', null, null]]
 export function baseSheet(type: Sheets): Uint8Array {
   const start = new Copy(type, type.empty('Book'), 'ann')
-  if (!start.edits({ edit: 'renameSheet', sheet: 'Sheet1', name: 'Plan' }, { edit: 'setCells', at: 'Plan!A1', values: heading }, { edit: 'addSheet', name: 'Detail' }, { edit: 'setCells', at: 'Detail!A1', values: details }, { edit: 'setName', name: 'Rate', means: 'Detail!C2' })) throw new Error('The first file cannot be made')
+  if (!start.edits({ edit: 'renameSheet', sheet: 'Sheet1', name: 'Plan' }) || !start.edits({ edit: 'setCells', at: 'Plan!A1', values: heading }, { edit: 'addSheet', name: 'Detail' }, { edit: 'setCells', at: 'Detail!A1', values: details }, { edit: 'setName', name: 'Rate', means: 'Detail!C2' })) throw new Error('The first file cannot be made')
   return start.held.file.save()
 }
 function editFrom(random: Random): RawEdit {
@@ -33,12 +34,12 @@ function editFrom(random: Random): RawEdit {
 }
 export const editsFrom = (random: Random): readonly RawEdit[] => Array.from({ length: 1 + random(3) }, () => editFrom(random))
 const address = (column: number, row: number): string => `${String.fromCharCode(64 + column)}${row}`
-function seen(book: WorkbookReader): ReadonlyMap<string, Seen> {
-  const all = new Map<string, Seen>()
+function seen(book: WorkbookReader): ReadonlyMap<Place, Seen> {
+  const all = new Map<Place, Seen>()
   for (const sheet of book.sheets) for (const [row, line] of sheet.filledRows) for (const [column, cell] of line) {
     const r = sheet.rows.positionOf(row), c = sheet.columns.positionOf(column)
     if (r === undefined || c === undefined || (cell.typed === null && cell.formula === undefined)) continue
-    all.set(`${sheet.id}/${row}/${column}`, { content: cell.formula === undefined ? JSON.stringify(cell.typed) : `=${JSON.stringify(storeFormula(cell.formula)).replace(/`[^`]*`|#REF!/g, '§')}`, value: cell.result !== undefined && cell.result.state !== 'calculated' && cell.result.state !== 'saved' ? doubtful : JSON.stringify(shownValue(cell)), at: `${sheet.name}!${address(c, r)}`, isFormula: cell.formula !== undefined })
+    all.set(placeOfCell(sheet.id, row, column), { content: cell.formula === undefined ? JSON.stringify(cell.typed) : `=${JSON.stringify(storeFormula(cell.formula)).replace(/`[^`]*`|#REF!/g, '§')}`, value: cell.result !== undefined && cell.result.state !== 'calculated' && cell.result.state !== 'saved' ? doubtful : JSON.stringify(shownValue(cell)), at: `${sheet.name}!${address(c, r)}`, isFormula: cell.formula !== undefined })
   }
   return all
 }
@@ -56,13 +57,14 @@ export function tried(type: Sheets, { before, ours, theirs }: Pair, random: Rand
   for (const edit of ours) main.edits(edit)
   for (const edit of theirs) branch.edits(edit)
   const choose = ({ sides: { choices } }: Answered['found']): Choice => choices[random(choices.length)] ?? 'draft'
-  const [old, mine, its] = [before, main.held.file.save(), branch.held.file.save()].map((bytes) => seen(openSnapshot(bytes))), outcome = merged(main, branch, choose), faults: string[] = []
+  const [old, mine, its] = [before, main.held.file.save(), branch.held.file.save()].map((bytes) => seen(openSnapshot(bytes))), outcome = merged(main, branch, choose), faults: string[] = [], spots = new Map<Place, readonly (string | undefined)[]>()
+  for (const key of new Set([old, mine, its].flatMap((m) => [...m?.keys() ?? []]))) spots.set(key, [main, branch].map(({ held }) => held.file.shownAt(key)))
   const untouched = main.held.file.save()
   if (outcome.pieces.length > 0) main.takes(outcome.pieces.map((p) => p.edit)); else if (!Buffer.from(untouched).equals(Buffer.from(main.held.file.save()))) faults.push('looking at it changed the file')
   const bytes = main.held.file.save(), now = seen(openSnapshot(bytes)), again = seen(workedOutAgain(openSheet(bytes)).reader), afresh = new Map([...again.values()].map((s) => [s.at, s.value]))
   for (const { at, value, isFormula } of now.values()) if (isFormula && !isNear(afresh.get(at) ?? 'null', value)) faults.push(`${at} shows ${value}, and a full calculation gives ${afresh.get(at) ?? 'nothing'}`)
   for (const key of new Set([old, mine, its, now].flatMap((m) => [...m?.keys() ?? []]))) {
-    const [b, m, d, r] = [old, mine, its, now].map((map) => map?.get(key)), over = outcome.answers.filter((a) => covers(a, m?.at) || covers(a, d?.at) || covers(a, b?.at) || covers(a, r?.at)), at = r?.at ?? m?.at ?? d?.at ?? b?.at ?? key
+    const [b, m, d, r] = [old, mine, its, now].map((map) => map?.get(key)), over = outcome.answers.filter((a) => covers(a, m?.at) || covers(a, d?.at) || covers(a, b?.at) || covers(a, r?.at) || spots.get(key)?.some((spot) => covers(a, spot)) === true), at = r?.at ?? m?.at ?? d?.at ?? b?.at ?? key
     const told = `${at}: before ${b?.content ?? '-'}, main ${m?.content ?? '-'}, draft ${d?.content ?? '-'}, merged ${r?.content ?? '-'}`
     const wanted = over.some((a) => a.found.why.includes('moves along')) ? [r?.content] : d?.content === b?.content ? [m?.content, ...(over.some((a) => a.choice === 'draft') ? [d?.content] : [])] : m?.content === b?.content || m?.content === d?.content ? [d?.content, ...(over.some((a) => a.choice === 'main') ? [m?.content] : [])] : over.some((a) => a.found.sides.choices.length > 1 || a.choice === 'main') ? [m?.content, d?.content] : []
     if (!wanted.includes(r?.content)) faults.push(`${over.length === 0 ? 'nobody was told' : 'other than chosen'}, ${told}`)

@@ -7,11 +7,13 @@ import { areaIn, type View } from './places.ts'
 export interface FormulaTag { readonly kind: string; readonly area: Area | undefined; readonly group: string | undefined; readonly table: { readonly both: boolean; readonly row: boolean; readonly first: string; readonly second: string } | undefined }
 const attributeIn = (tag: string, name: string): string | undefined => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1]
 const yes = (text: string | undefined): boolean => text === '1' || text === 'true'
+export const goneInput = '#REF!'
+const inputIn = (tag: string, which: 1 | 2): string => (yes(attributeIn(tag, `del${which}`)) ? goneInput : attributeIn(tag, `r${which}`) ?? '')
 export function readFormulaTag(tag: string): FormulaTag {
   const kind = attributeIn(tag, 't') ?? 'normal'
   return {
     kind, area: areaIn(attributeIn(tag, 'ref')), group: kind === 'shared' ? attributeIn(tag, 'si') : undefined,
-    table: kind === 'dataTable' ? { both: yes(attributeIn(tag, 'dt2D')), row: yes(attributeIn(tag, 'dtr')), first: attributeIn(tag, 'r1') ?? '', second: attributeIn(tag, 'r2') ?? '' } : undefined,
+    table: kind === 'dataTable' ? { both: yes(attributeIn(tag, 'dt2D')), row: yes(attributeIn(tag, 'dtr')), first: inputIn(tag, 1), second: inputIn(tag, 2) } : undefined,
   }
 }
 export function tableText({ both, row, first, second }: NonNullable<FormulaTag['table']>): string {

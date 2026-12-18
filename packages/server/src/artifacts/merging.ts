@@ -16,7 +16,7 @@ async function drafted(work: Work, main: Opened, branch: Opened): Promise<{ read
   const at = new Map((await work.tx.all(changeRows.find, { ids: [...undone] })).map((c) => [c.id, c.revision])), sinceOf = (c: Change): number => c.undoes.reduce((least, id) => Math.min(least, at.get(id) ?? least), began)
   await work.reach(main.held, Math.min(began, ...mine.map(sinceOf)))
   const after = (since: number): readonly Change[] => standing(main.held.after(since)).filter((c) => c.recorded.touched.length > 0 && !undone.has(c.id))
-  return { edits: mine.flatMap((c) => { const theirs = after(sinceOf(c)); return c.recorded.edits.map((edit) => ({ edit, theirs })) }), theirs: after(began) }
+  return { edits: mine.flatMap((c) => { const theirs = after(sinceOf(c)); return c.recorded.edits.map((edit) => ({ edit, theirs, own: c.recorded.touched })) }), theirs: after(began) }
 }
 const inAnotherFile = 'A place in another file'
 export async function tryMerge(work: Work, main: Opened, branch: Opened, kept: ReadonlyMap<string, ReviewItem>, stale: (relied: ReliedOn) => Promise<readonly Moved[]>): Promise<{ readonly items: readonly Item[]; readonly edits: readonly StoredEdit[] }> {
@@ -29,16 +29,16 @@ export async function tryMerge(work: Work, main: Opened, branch: Opened, kept: R
     items.set(found.place, { found, id: same?.id ?? freshId('i'), based, choice })
     return choice
   }
-  const { pieces, met } = whatFits(sides, edits, asks, now, put)
-  for (const { place, shownAt, why } of asks) if (!met.has(place)) put({ place: `asked ${place}`, at: place, shownAt, why, sides: { choices: ['draft'], main: cellAt(held, place), draft: cellAt(branch.held, place) } })
+  const fitting = whatFits(sides, edits, asks, now, put)
+  for (const { place, shownAt, why } of asks) if (!fitting.met.has(place)) put({ place: `asked ${place}`, at: place, shownAt, why, sides: { choices: ['draft'], main: cellAt(held, place), draft: cellAt(branch.held, place) } })
   const reliedOn = (await stale(await reliedIn(work, branch))).filter((m) => partsOfFile(m.file).branch === 'main').map((moved): Found => {
     const place = placeFrom(moved.place), isHere = moved.file === main.row.id, source = isHere ? held : work.opened(moved.file)?.held, by = isHere ? movers.get(place) : undefined
     return { place: `relied ${moved.file} ${moved.place}`, ...(isHere ? { at: place } : {}), shownAt: isHere ? moved.shownAt : inAnotherFile, why: 'The draft was made from this, and it has changed since', sides: { choices: ['draft'], ...(isHere ? {} : { elsewhere: [{ file: partsOfFile(moved.file).artifact, shownAt: moved.shownAt }] }), ...(source === undefined ? {} : { main: cellAt(source, place) }), ...(isHere ? { draft: cellAt(branch.held, place) } : {}), ...changedBy(by) }, marks: source?.file.markOf(place) }
   })
   for (const found of withRest('relied', reliedOn)) put(found)
-  for (const found of movedByBoth(sides, pieces, now, movers)) put(found)
+  for (const found of movedByBoth(sides, fitting, now, movers)) put(found)
   const all = [...items.values()], before = held.asOf(branch.draft?.began_at ?? 0, () => all.map(({ found }) => cellAt(held, found.at)))
-  return { items: all.map(({ found: { place, shownAt, why, sides }, id, based, choice }, i) => ({ id, place, shownAt, why, based, choice, sides: { ...sides, before: before[i] } })), edits: pieces.map((p) => p.edit) }
+  return { items: all.map(({ found: { place, shownAt, why, sides }, id, based, choice }, i) => ({ id, place, shownAt, why, based, choice, sides: { ...sides, before: before[i] } })), edits: fitting.pieces.map((p) => p.edit) }
 }
 async function reliedIn(work: Work, branch: Opened): Promise<ReliedOn> {
   const all = new Map<string, Map<string, { readonly mark: string; readonly revision: number }>>()

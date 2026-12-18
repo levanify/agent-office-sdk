@@ -51,6 +51,6 @@ export const page = defineType<Reader, Page>()({
   settle: (state) => { const after = [...state.values.values()].reduce((a, b) => a + b, 0); return { after, before: state.putTotal(after), count: 1 } },
   putResults: (state, results) => { state.putTotal(z.number().parse(results)) },
 })
-export const start = new TextEncoder().encode(JSON.stringify([[['a', 1], ['b', 2]], 3]))
+export const start = (): Uint8Array => new TextEncoder().encode(JSON.stringify([[['a', 1], ['b', 2]], 3]))
 export const textOf = (state: Reader): string => new TextDecoder().decode(page.save(state))
 export const settle = { now: '2026-12-19T00:00:00Z', fresh: 'no' } as const

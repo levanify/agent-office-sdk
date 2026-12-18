@@ -20,7 +20,7 @@ export async function until(done: () => boolean, what: string): Promise<void> {
 const nameOf = (caller: Pick<Caller, 'connection'>): string => caller.connection ?? 's'
 interface Caller { readonly id: string; readonly name: string; readonly heard: Heard; readonly number: number; readonly connection: string | undefined }
 export class SmallServer {
-  #file = new OpenArtifact(page, start)
+  #file = new OpenArtifact(page, start())
   #changes: readonly Change[] = []
   #keeps = 0
   #callers: readonly Caller[] = []
@@ -35,6 +35,7 @@ export class SmallServer {
   constructor(wait: () => number = () => 1, loses: () => boolean = () => false) { this.#wait = wait; this.#loses = loses }
   get text(): string { return textOf(this.#file.reader) }
   get changes(): readonly Change[] { return this.#changes }
+  get up(): boolean { return this.#up }
   get lines(): number { return this.#callers.length }
   forgetOld(): void { this.#keeps = this.#changes.length }
   workWhileItLoads(): void { this.#busy = true }

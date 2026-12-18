@@ -1,5 +1,5 @@
 import type { Attempt, Draft, Drafting, NotTaken, RawEdit } from '@office/core'
-import { drafted, holdsPlace, isUnfinished, type Drafted, type DraftedEvent } from '../states/drafting.ts'
+import { drafting, holdsPlace, isUnfinished, type Drafted, type DraftedEvent } from '../states/drafting.ts'
 
 export interface DraftsHost {
   readonly revision: () => number
@@ -9,27 +9,28 @@ export interface DraftsHost {
   readonly changed: () => void
 }
 export interface Kept { readonly place: string; readonly text: string; readonly message: string | undefined }
-interface Open { readonly drafting: Drafting; now: Drafted }
+interface One { readonly begun: Drafting }
 
 export class Drafts {
   readonly #host: DraftsHost
-  readonly #open = new Set<Open>()
-  #leaving: Open | undefined
+  readonly #open = new Map<One, Drafted>()
+  #leaving: One | undefined
   constructor(host: DraftsHost) { this.#host = host }
-  get unfinished(): number { return [...this.#open].filter((one) => one !== this.#leaving && isUnfinished(one.now)).length }
-  get kept(): readonly Kept[] { return [...this.#open].flatMap(({ drafting: { place }, now }) => (now.doing === 'ended' || now.text === now.was ? [] : [{ place, text: now.text, message: now.doing === 'refused' ? now.message : undefined }])) }
+  get unfinished(): number { return [...this.#open].filter(([one, now]) => one !== this.#leaving && isUnfinished(now)).length }
+  get kept(): readonly Kept[] { return [...this.#open].flatMap(([{ begun: { place } }, now]) => (now.doing === 'ended' || now.text === now.was ? [] : [{ place, text: now.text, message: now.doing === 'refused' ? now.message : undefined }])) }
 
-  readonly begin = (drafting: Drafting): Draft => {
-    const one: Open = { drafting, now: drafted.start({ was: drafting.was }) }, { place } = drafting, isFirst = !this.#isHeld(place)
+  readonly begin = (begun: Drafting): Draft => {
+    const one: One = { begun }, isFirst = !this.#isHeld(begun.place)
     let since = this.#host.revision()
-    this.#open.add(one)
-    if (isFirst) this.#host.hold(place)
+    this.#open.set(one, drafting.start({ was: begun.was }))
+    if (isFirst) this.#host.hold(begun.place)
     return {
       typed: (text) => { this.#step(one, { kind: 'typed', text }) },
       fitted: () => { since = this.#host.revision() },
       cancel: () => { this.#step(one, { kind: 'cancelled' }) },
       send: (edits, says) => {
-        if (one.now.doing === 'sent' || one.now.doing === 'ended') return undefined
+        const { doing } = this.#open.get(one) ?? { doing: 'ended' }
+        if (doing === 'sent' || doing === 'ended') return undefined
         this.#leaving = one
         const sent = this.#host.send(edits, says, since)
         this.#leaving = undefined
@@ -38,8 +39,8 @@ export class Drafts {
       },
     }
   }
-  readonly finish = (): void => { for (const one of [...this.#open]) if (one.now.doing === 'typing' && isUnfinished(one.now)) one.drafting.finish() }
-  readonly heldBy = (place: string, why: NotTaken): void => { for (const one of [...this.#open]) if (one.drafting.place === place && one.now.doing === 'typing') this.#refuse(one, why) }
+  readonly finish = (): void => { for (const [{ begun }, now] of this.#open) if (now.doing === 'typing' && isUnfinished(now)) begun.finish() }
+  readonly heldBy = (place: string, why: NotTaken): void => { for (const [one, now] of this.#open) if (one.begun.place === place && now.doing === 'typing') this.#refuse(one, why) }
   readonly refused = (change: string, why: NotTaken): boolean => {
     const one = this.#sentAs(change)
     if (one !== undefined) this.#refuse(one, why)
@@ -48,15 +49,16 @@ export class Drafts {
   readonly owns = (change: string): boolean => this.#sentAs(change) !== undefined
   readonly saved = (change: string): void => { const one = this.#sentAs(change); if (one !== undefined) this.#step(one, { kind: 'saved' }) }
 
-  #refuse(one: Open, why: NotTaken): void { this.#step(one, { kind: 'refused', message: why.message }); one.drafting.refused(why) }
-  #sentAs(change: string): Open | undefined { return [...this.#open].find(({ now }) => now.doing === 'sent' && now.change === change) }
-  #isHeld(place: string): boolean { return [...this.#open].some((one) => one.drafting.place === place && holdsPlace(one.now)) }
-  #step(one: Open, event: DraftedEvent): void {
-    const before = one.now, { place } = one.drafting, wasHeld = this.#isHeld(place)
-    one.now = drafted.step(before, event)
-    if (one.now === before) return
-    if (one.now.doing === 'ended') this.#open.delete(one)
+  #refuse(one: One, why: NotTaken): void { this.#step(one, { kind: 'refused', message: why.message }); one.begun.refused(why) }
+  #sentAs(change: string): One | undefined { return [...this.#open].find(([, now]) => now.doing === 'sent' && now.change === change)?.[0] }
+  #isHeld(place: string): boolean { return [...this.#open].some(([one, now]) => one.begun.place === place && holdsPlace(now)) }
+  #step(one: One, event: DraftedEvent): void {
+    const before = this.#open.get(one), { place } = one.begun, wasHeld = this.#isHeld(place)
+    if (before === undefined) return
+    const now = drafting.step(before, event)
+    if (now === before) return
+    if (now.doing === 'ended') this.#open.delete(one); else this.#open.set(one, now)
     if (wasHeld && !this.#isHeld(place)) this.#host.letGo(place)
-    if (isUnfinished(before) !== isUnfinished(one.now) || before.doing !== one.now.doing) this.#host.changed()
+    if (isUnfinished(before) !== isUnfinished(now) || before.doing !== now.doing) this.#host.changed()
   }
 }

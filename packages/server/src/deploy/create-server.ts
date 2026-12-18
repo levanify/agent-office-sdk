@@ -19,8 +19,8 @@ import { registryOf, type Served } from '../artifacts/open-file.ts'
 import { onTheSpot, Workbench, type Painter, type Workshop } from '../artifacts/workbench.ts'
 import { oldVersions, type OldVersion } from '../contract/old-versions.ts'
 import { Contract } from '../contract/published.ts'
-import { Versions } from '../contract/versions.ts'
-import { WhoUses } from '../contract/who-uses.ts'
+import { daysThatCount, Versions } from '../contract/versions.ts'
+import { WhoUses } from '../access/who-uses.ts'
 import { isKnownOrigin } from '../http/caller.ts'
 import type { Doors } from '../http/doors.ts'
 import { httpDoor } from '../http/http-door.ts'
@@ -33,7 +33,7 @@ import { mcpRoutes } from '../mcp/mcp-door.ts'
 import { CommitUnknown, Database } from '../store/db/connection.ts'
 import { sharesOf } from '../store/db/fair-line.ts'
 import { addressesOf } from '../store/db/migrate.ts'
-import type { Use } from '../store/version-use.ts'
+import type { Use } from '../store/together/transaction.ts'
 import { outsideListIn } from '../store/db/outside-list.ts'
 import { filesOnDisk } from '../store/db/stored-file.ts'
 import { after, every } from './lifetime.ts'
@@ -85,7 +85,7 @@ export function createServer(options: ServerOptions): Office {
   const looking = new Looking({ database, options: options.plans, outside: options.outsideList === undefined ? undefined : outsideListIn(options.outsideList), origin, now, after, removeFiles: files.removeAll, accessChanged }), lane = new Lane({ database, kinds: looking.kinds, one: looking.carryOut, report })
   const wake = quietly(() => care.run()), wakeLane = quietly(() => lane.run()), settings = new Settings(database, accessChanged)
   const desk: Desk = { handlers: allHandlers(), problems: (name, reply) => contract.check(name, reply), database, keeper, looks: new Looks(), origin, agentWorkOfAllTrials: options.plans?.agentWorkOfAllTrials ?? null, accessChanged, folderChanged: accessChanged, wake }
-  const versions = new Versions(options.oldVersions ?? oldVersions, now), whoUses = new WhoUses(database, versions, now)
+  const versions = new Versions(options.oldVersions ?? oldVersions, now), whoUses = new WhoUses(database, now)
   const doors: Doors = {
     desk, signIn, settings, contract, versions, whoUses, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database, options.internalHosts ?? [], now), ownApplications: new OwnApplications(database, origin, now), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now, database)), tickets: rooms.tickets, pace, addressHeader: options.addressHeader, version: options.version ?? '0.1.0',
     mayTryAgain: (error) => error instanceof CommitUnknown,
@@ -111,7 +111,7 @@ export function createServer(options: ServerOptions): Office {
   return {
     signIn, settings, keeper, rooms, care, plans: { look: async (organisation) => { await looking.ask(organisation); wakeLane() }, run: () => lane.run() }, http, licence, act: (key, name, input) => perform(desk, { key }, name, input),
     listen: async (where) => { await licence?.keepTime(); await looking.closeAgain(); const its = await listenOn(http, rooms, (from) => isKnownOrigin(doors, from), { addressHeader: options.addressHeader, ...where }); listening.add(its); return its },
-    stillInUse: () => whoUses.stillInUse(),
+    stillInUse: () => database.whoUses(daysThatCount),
     close: () => (closing ??= close()),
   }
 }

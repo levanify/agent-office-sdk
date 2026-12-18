@@ -1,5 +1,6 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { readFormula } from '../calculator/formula-text.ts'
+import { sheetMeant } from '../calculator/named-in.ts'
 import { columnLetters, quotedSheet, readSpot, type Box, type Spot } from '../model/address.ts'
 import type { Area, Formula } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
@@ -72,7 +73,7 @@ export function formulaFrom(book: WorkbookReader, text: string, at: FormulaPlace
 }
 function unknownSheet({ parts }: Formula, book: WorkbookReader): string | undefined {
   const words = parts.filter((p) => typeof p === 'string').join(' ').replaceAll(/"(?:[^"]|"")*"/g, '""'), named = [...words.matchAll(/(?<![#\]'\p{L}\p{N}_.])(?:'((?:[^']|'')+)'|([\p{L}\p{N}_.]+))!/gu)].map(([, quoted, plain]) => quoted?.replaceAll("''", "'") ?? plain ?? '')
-  return named.find((name) => !name.includes('[') && name.split(':').some((one) => book.sheetNamed(one) === undefined))
+  return named.find((name) => !name.includes('[') && name.split(':').some((one) => sheetMeant(book, one) === undefined))
 }
 function standing(book: WorkbookReader, formula: Formula, home: SheetId, text: string): Formula | Refusal<'deleted'> {
   const gone = formula.parts.some((part) => typeof part !== 'string' && at(book.sheet(part.sheet ?? home), part.shape, part.area))

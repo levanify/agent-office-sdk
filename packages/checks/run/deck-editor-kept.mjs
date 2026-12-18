@@ -5,20 +5,20 @@ const slowClipboard = (hand) => hand.page.evaluate(() => {
   for (const name of ['read', 'write']) { const real = navigator.clipboard[name].bind(navigator.clipboard); navigator.clipboard[name] = async (...with_) => { await new Promise((go) => { globalThis.clipboardMay = go }); return real(...with_) } }
 }), clipboardMay = async (hand) => { await hand.page.evaluate(() => { globalThis.clipboardMay() }); await hand.page.waitForTimeout(150); await hand.calm() }
 export const keptScenarios = [
-  { name: 'T06 typing goes on after another file was looked at', async go(hand, test) {
+  { name: 'T06 typing goes on after another file was looked at', async go(hand, test, picture) {
     const { page } = hand, words = async () => (await hand.one('Words')).text, at = await page.evaluate(() => `${globalThis.host.view().reader.slides[0].id}/${globalThis.said(1).find((s) => s.name === 'Words').id}`)
-    await hand.click(200, 360); await hand.press('F2 End'); await hand.type(' first'); test(await holding(hand) === at, 'the box is held while it is written in')
+    await hand.click(200, 360); await hand.press('F2 End'); await page.keyboard.type(' first'); test(await holding(hand) === at, 'the box is held while it is written in'); await hand.settled(); await hand.settled(); test(await holding(hand) === undefined, 'and free once the words are saved')
     await page.evaluate(() => { globalThis.tab(false) }); await page.waitForTimeout(100); test(await holding(hand) === undefined, 'in another tab nothing is held'); await page.evaluate(() => { globalThis.tab(true) }); await page.waitForTimeout(150)
     await page.keyboard.type(' second'); await page.waitForTimeout(1_200); await hand.calm()
-    test((await words()).endsWith(' first second'), `what was typed after coming back is saved (${await words()})`); test(await holding(hand) === at, 'and the box is held again')
+    test((await words()).endsWith(' first second'), `what was typed after coming back is saved (${await words()})`); 
     await page.keyboard.type(' third'); await page.evaluate(() => { globalThis.tab(false) }); await page.waitForTimeout(150); test((await words()).endsWith(' second third'), 'what was not saved yet is saved when the tab is left')
-    await held(hand, at.split('/')[1]); await page.evaluate(() => { globalThis.tab(true) }); await page.waitForTimeout(150); test(await page.getByText('Ben is typing here').first().isVisible() && await page.locator('.ao-caret').count() === 0, 'when Ben types there meanwhile, the page says so'); await held(hand, '')
+    await held(hand, at.split('/')[1]); await page.evaluate(() => { globalThis.tab(true) }); await page.waitForTimeout(150); await page.keyboard.type('x'); await page.waitForTimeout(150); await picture('taken'); test(await page.getByText('Ben is typing here').first().isVisible() && (await page.locator('.ao-kept-text').textContent()) === 'x', 'when Ben types there meanwhile, the page says so and gives the words back'); await hand.button('Close'); await held(hand, '')
   } },
   { name: 'E03 speaker notes that somebody else changes too', async go(hand, test, picture) {
     const { page } = hand, at = await page.evaluate(() => `${globalThis.host.view().reader.slides[0].id}/notes`)
     await box(hand).click(); await page.keyboard.type('Say this first'); await page.waitForTimeout(1_000); await hand.calm()
-    test(await notes(hand) === 'Say this first', `notes are saved while typing (${await notes(hand)})`); test(await holding(hand) === at, 'and held, so that nobody writes over them')
-    await page.keyboard.type(', then that'); await other(hand, [{ edit: 'setNotes', slide: 'Slide 1', text: 'From the agent. Say this first' }]); await page.keyboard.type(' too'); await hand.click(900, 40); await hand.settled()
+    test(await notes(hand) === 'Say this first', `notes are saved while typing (${await notes(hand)})`); await page.keyboard.type(','); test(await holding(hand) === at, 'and held while they are written')
+    await page.keyboard.type(' then that'); await other(hand, [{ edit: 'setNotes', slide: 'Slide 1', text: 'From the agent. Say this first' }]); await page.keyboard.type(' too'); await hand.click(900, 40); await hand.settled()
     test(await notes(hand) === 'From the agent. Say this first, then that too' && await box(hand).inputValue() === await notes(hand), `both are kept (${await notes(hand)})`); test(await holding(hand) === undefined, 'nothing is held afterwards')
     await box(hand).click(); await page.keyboard.press('End'); await page.keyboard.type('!'); await page.keyboard.press('Backspace'); await page.waitForTimeout(100); await other(hand, [{ edit: 'setNotes', slide: 'Slide 1', text: 'New' }]); await hand.calm(); test(await box(hand).inputValue() === 'New', 'notes that were not changed here follow the file')
     await page.keyboard.press('End'); await page.keyboard.type(' words'); await other(hand, [{ edit: 'deleteSlides', slides: ['Slide 1'] }]); await hand.calm(); await page.waitForTimeout(100); await picture('notes-gone'); test((await page.locator('.ao-kept-text').textContent()).includes(' words'), 'when the slide is deleted, what was typed is shown to be copied'); await hand.button('Close')
@@ -27,8 +27,8 @@ export const keptScenarios = [
     const { page } = hand
     await held(hand, 'notes'); await box(hand).click(); await page.keyboard.type('mine'); await page.waitForTimeout(1_000); await hand.calm(); await picture('notes-held')
     test(await page.getByText('Ben is typing here').first().isVisible() && (await notes(hand)) === '', 'the page says who writes there, and nothing is saved'); if (await page.locator('dialog').count() > 0) await hand.button('Close'); await held(hand, '')
-    await hand.click(200, 360); await hand.press('F2 End'); await hand.type(' and'); await box(hand).click(); await page.keyboard.type('one'); await hand.click(200, 360); await hand.press('F2 End'); await hand.type(' more'); await page.waitForTimeout(800)
-    test(await notes(hand) === 'one' && (await hand.one('Words')).text.endsWith(' and more') && (await holding(hand))?.endsWith('notes') === false, `going between notes and a shape saves both, and holds the one that is written in (${await holding(hand)})`)
+    await hand.click(200, 360); await hand.press('F2 End'); await hand.type(' and'); await box(hand).click(); await page.keyboard.type('one'); await hand.click(200, 360); await hand.press('F2 End'); await page.keyboard.type(' more'); const now = await holding(hand); await hand.settled(); await hand.settled()
+    test(await notes(hand) === 'one' && (await hand.one('Words')).text.endsWith(' and more') && now?.endsWith('notes') === false, `going between notes and a shape saves both, and holds the one that is written in (${now})`)
   } },
   { name: 'D12 what was cut has been changed by somebody else', async go(hand, test, picture) {
     const { page } = hand

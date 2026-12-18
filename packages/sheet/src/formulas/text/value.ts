@@ -5,7 +5,7 @@ import { failures, isFailure } from '../../values/value.ts'
 
 const withoutYear = /^\s*(\d{1,2}[/-]\d{1,2}|\d{1,2}[- ]?[a-z]{3,9}|[a-z]{3,9}[- ]\d{1,2})(\s+\d.*)?$/i
 export const value = defineFunction({
-  name: 'VALUE', takes: ['value'], errors: 'passed',
+  name: 'VALUE', takes: ['value'], errors: 'passed', asks: ['day'],
   calculate: (desk, given) => {
     if (typeof given === 'number' || isFailure(given)) return given
     if (typeof given !== 'string') return given === null ? 0 : failures.value

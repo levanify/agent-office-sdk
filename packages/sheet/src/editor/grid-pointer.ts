@@ -27,6 +27,7 @@ const oneBox = ({ row, column }: Spot): { readonly fromRow: number; readonly toR
 export class GridPointer {
   readonly #view: SheetView
   #going: Going
+  #finger: number | undefined
   #last: Point | undefined
   #pulling: Stop | undefined
   constructor(view: SheetView) { this.#view = view }
@@ -60,12 +61,13 @@ export class GridPointer {
     const view = this.#view, { panes, state } = view, at = pointIn(event.currentTarget, event)
     if (panes === undefined || event.button > 0 || at.x > panes.width || at.y > panes.height || questionShown(state) !== undefined) return
     event.preventDefault()
+    if (this.#isOther(event)) return
     view.takeKeys()
     view.forgetTab()
     const hit = hitAt(panes, at.x, at.y), field = fieldOf(state), add = event.ctrlKey || event.metaKey
     this.#last = at
     if (field !== undefined) {
-      if (mayPoint(field) && hit.kind !== 'corner' && hit.kind !== 'groups') { event.currentTarget.setPointerCapture(event.pointerId); this.#point(hit, add); return }
+      if (mayPoint(field) && hit.kind !== 'corner' && hit.kind !== 'groups') { this.#hold(event); this.#point(hit, add); return }
       view.typing.finish()
       if (fieldOf(view.state) !== undefined || questionShown(view.state) !== undefined) return
     }
@@ -75,12 +77,14 @@ export class GridPointer {
     if (grip.kind === 'group') { this.#fold(grip.of, grip.group); return }
     if (hit.kind === 'corner') { selectAll(view); return }
     if (hit.kind === 'groups') return
-    event.currentTarget.setPointerCapture(event.pointerId)
+    this.#hold(event)
     const drag = this.#begin(at, hit, grip, event.shiftKey, add)
     if (drag === undefined) return
     this.#going = { kind: 'drag' }
     view.send({ kind: 'drag', drag })
   }
+  #hold(event: Press): void { this.#finger = event.pointerId; event.currentTarget.setPointerCapture(event.pointerId) }
+  #isOther({ pointerId }: Press): boolean { return this.#finger !== undefined && this.#finger !== pointerId }
   #begin(at: Point, hit: Extract<Hit, { readonly kind: 'cell' | 'row' | 'column' }>, grip: Grip, extend: boolean, add: boolean): Dragging | undefined {
     const view = this.#view, { choice } = view.state, pick = currentPick(choice), { rows, columns } = view.ground
     if (grip.kind === 'object') { view.chooseDrawing(grip.id); return view.canEdit ? { kind: 'object', id: grip.id, began: { row: at.y, column: at.x }, now: { row: at.y, column: at.x }, edge: grip.edge, keep: false } : undefined }
@@ -106,7 +110,7 @@ export class GridPointer {
   }
   readonly move = (event: Press): void => {
     const view = this.#view, { panes } = view, at = pointIn(event.currentTarget, event), sheet = event.currentTarget
-    if (panes === undefined) return
+    if (panes === undefined || this.#isOther(event)) return
     if (this.#going === undefined) { this.#over(at, sheet, panes); return }
     this.#last = at
     this.#goOn(at, event.altKey || event.ctrlKey, event.shiftKey)
@@ -134,8 +138,10 @@ export class GridPointer {
     else view.send({ kind: 'dragOn', with: { kind: 'over', spot: drag.kind === 'select' ? far : spot, copy } })
   }
   readonly up = (event: Press): void => {
+    if (this.#isOther(event)) return
     const view = this.#view, { doing } = view.state, going = this.#going
     this.#going = undefined
+    this.#finger = undefined
     this.#pulling?.()
     this.#pulling = undefined
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
@@ -143,7 +149,7 @@ export class GridPointer {
     view.send({ kind: 'drop' })
     this.#done(doing.drag)
   }
-  readonly lost = (): void => { this.#going = undefined; this.#pulling?.(); this.#pulling = undefined; if (this.#view.state.doing.kind === 'dragging') this.#view.send({ kind: 'cancel' }) }
+  readonly lost = (event: Press): void => { if (this.#finger !== event.pointerId) return; this.#finger = undefined; this.#going = undefined; this.#pulling?.(); this.#pulling = undefined; if (this.#view.state.doing.kind === 'dragging') this.#view.send({ kind: 'cancel' }) }
   #done(drag: Dragging): void {
     const view = this.#view, { panes, ground } = view
     if (drag.kind === 'select') { if (!sameSpot(drag.to, currentPick(view.state.choice).to)) view.send({ kind: 'choose', with: { kind: 'reach', to: drag.to } }); return }

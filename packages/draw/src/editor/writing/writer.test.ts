@@ -5,16 +5,19 @@ import type { WrittenText } from './written-text.ts'
 
 const at = (block: string, offset: number): Spot => ({ block, at: offset })
 class Page implements WritingHost {
-  readonly lines = new Map([['a', 'The margin fell'], ['b', 'and rose'], ['c', 'again in May']])
-  readonly told: string[] = []
-  refuses = false
+  readonly #lines = new Map([['a', 'The margin fell'], ['b', 'and rose'], ['c', 'again in May']])
+  readonly #told: string[] = []
+  #refuses = false
   readonly writer: Writer = new Writer(this, at('a', 0))
+  get told(): readonly string[] { return this.#told }
+  get lines(): ReadonlyMap<string, string> { return this.#lines }
+  readonly refuse = (): void => { this.#refuses = true }
   readonly text = (): WrittenText => {
-    const ids = [...this.lines.keys()]
+    const ids = [...this.#lines.keys()]
     return {
-      textOf: (block) => this.lines.get(block), beside: (block, by) => ids[ids.indexOf(block) + by], ends: () => ({ first: ids[0] ?? 'a', last: ids.at(-1) ?? 'a' }),
+      textOf: (block) => this.#lines.get(block), beside: (block, by) => ids[ids.indexOf(block) + by], ends: () => ({ first: ids[0] ?? 'a', last: ids.at(-1) ?? 'a' }),
       order: (a, b) => ids.indexOf(a) - ids.indexOf(b), rightToLeft: () => false, caretOf: () => undefined, spotAt: () => undefined, framesOf: () => [],
-      lineOf: ({ block }) => ({ from: 0, to: this.lines.get(block)?.length ?? 0 }), upright: () => undefined,
+      lineOf: ({ block }) => ({ from: 0, to: this.#lines.get(block)?.length ?? 0 }), upright: () => undefined,
     }
   }
   readonly mayWrite = (): boolean => true
@@ -22,15 +25,15 @@ class Page implements WritingHost {
   readonly onScreen = (): undefined => undefined
   readonly scroller = (): undefined => undefined
   readonly reveal = (): void => undefined
-  readonly begins = (block: string): void => { this.told.push(`begins ${block}`) }
-  readonly ends = (): void => { this.told.push('ends') }
-  readonly fitted = (): void => { this.told.push('fitted') }
+  readonly begins = (block: string): void => { this.#told.push(`begins ${block}`) }
+  readonly ends = (): void => { this.#told.push('ends') }
+  readonly fitted = (): void => { this.#told.push('fitted') }
   readonly write = ({ from, to }: Stretch, text: string): Spot | undefined => {
-    this.told.push(`writes "${text}"`)
-    if (this.refuses) return undefined
-    const start = (this.lines.get(from.block) ?? '').slice(0, from.at), end = (this.lines.get(to.block) ?? '').slice(to.at), ids = [...this.lines.keys()]
+    this.#told.push(`writes "${text}"`)
+    if (this.#refuses) return undefined
+    const start = (this.#lines.get(from.block) ?? '').slice(0, from.at), end = (this.#lines.get(to.block) ?? '').slice(to.at), ids = [...this.#lines.keys()]
     this.set(from.block, start + text + end)
-    for (const id of ids.slice(ids.indexOf(from.block) + 1, ids.indexOf(to.block) + 1)) this.lines.delete(id)
+    for (const id of ids.slice(ids.indexOf(from.block) + 1, ids.indexOf(to.block) + 1)) this.#lines.delete(id)
     this.writer.fileChanged()
     return at(from.block, from.at + text.length)
   }
@@ -41,10 +44,10 @@ class Page implements WritingHost {
   readonly paste = ({ text }: { readonly text: string }): void => { this.writer.write(text) }
   readonly undo = (): void => undefined
   readonly redo = (): void => undefined
-  readonly lost = (text: string): void => { this.told.push(`lost "${text}"`) }
+  readonly lost = (text: string): void => { this.#told.push(`lost "${text}"`) }
   readonly changed = (): void => undefined
-  readonly set = (block: string, text: string): void => { this.lines.set(block, text) }
-  readonly others = (block: string, text: string | undefined): void => { if (text === undefined) this.lines.delete(block); else this.set(block, text); this.writer.fileChanged() }
+  readonly set = (block: string, text: string): void => { this.#lines.set(block, text) }
+  readonly others = (block: string, text: string | undefined): void => { if (text === undefined) this.#lines.delete(block); else this.set(block, text); this.writer.fileChanged() }
   readonly type = (text: string): void => { const { head } = this.writer.state; this.writer.send({ kind: 'type', typed: { block: head.block, from: head.at, to: head.at, shown: this.writer.text.textOf(head.block) ?? '', text, caret: head.at + text.length, composing: undefined } }) }
 }
 
@@ -60,7 +63,7 @@ describe('what is being typed', () => {
     expect(page.told.slice(2)).toEqual(['begins a', 'writes "y"', 'ends'])
     page.type('z')
     writer.drop()
-    page.refuses = true
+    page.refuse()
     page.type('z')
     writer.settle()
     expect(page.told.slice(5)).toEqual(['begins a', 'ends', 'begins a', 'writes "z"', 'ends'])

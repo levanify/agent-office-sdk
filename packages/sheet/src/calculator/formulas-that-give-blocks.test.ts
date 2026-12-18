@@ -15,7 +15,7 @@ describe('formulas that can give more than one value', () => {
   it('S12 gives every value of a table that is made after the formula', () => {
     const file = doing(made({ S: { A1: 'Price', B1: 'Qty', C1: 'Value', A2: 10, B2: 3, A3: 20, B3: 4 } }), type('F1', '=SUM(Deals*2)'), { edit: 'setTable', range: 'S!A1:C3', name: 'Deals' }, type('H1', '=SUM(Deals*2)'))
     expect(shown(file, 'S!F1 S!H1')).toEqual([74, 74])
-    doing(file, type('F4', '=SUM(Money*2)'), type('F5', '=SUM(Deals[Qty]*2)'), { edit: 'setTable', range: 'S!A1:C3', name: 'Money' })
-    expect(shown(file, 'S!F1 S!F4')).toEqual([74, 74])
+    doing(file, type('F4', '=SUM(Money*2)'), { edit: 'setTable', table: 'Deals', name: 'Money' })
+    expect(shown(file, 'S!F1 S!F4 S!H1')).toEqual([74, 74, 74])
   })
 })

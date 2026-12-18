@@ -7,5 +7,5 @@ import { citedFiles } from './cited-files.ts'
 
 export const decks = (fonts: FontBook): Served => serve<DeckReader, Deck>({
   name: 'deck', core: deck, common, endings, readOffice, writeOffice: (file, ask) => writeOffice(file, { ...ask, fits: textFits(file, fonts) }), read, searchEntries, pages: (file, place) => pages(file, place, fonts),
-  cameBack, placeOf, shownAt, valueAt, markOf, links, linksShown, cites: citedFiles, changed, differences, guarded, copy, snapshotFor, signedBy, changeFor,
+  cameBack, placeOf, shownAt, valueAt, marks: (deck) => (place) => markOf(deck, place), links, linksShown, cites: citedFiles, changed, differences, guarded, copy, snapshotFor, signedBy, changeFor,
 })

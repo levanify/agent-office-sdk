@@ -1,3 +1,4 @@
+import type { BesideCells } from '../model/beside-cells.ts'
 import type { Range } from '../values/value.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
@@ -5,11 +6,14 @@ import type { Names, Reach } from './names.ts'
 import type { Ripple } from './ripple.ts'
 import { inputsAt, isWorkable, planOf, reachedFrom } from './table-plan.ts'
 
+export interface Tried { readonly ranges: readonly Range[]; readonly asked: ReadonlySet<BesideCells> }
+export const untold: Readonly<Tried> = { ranges: [], asked: new Set() }
 export class Standing {
   readonly #cells: Cells
   readonly #ripple: Ripple
   readonly #reached = new Map<CellNode, Reach>()
-  readonly #tried = new Map<CellNode, readonly Range[]>()
+  readonly #tried = new Map<CellNode, Tried>()
+  readonly #asking = new Map<BesideCells, Set<CellNode>>()
   readonly #tables = new Set<CellNode>()
   readonly #moving = new Set<CellNode>()
   #relinked = new Set<CellNode>()
@@ -17,7 +21,12 @@ export class Standing {
   constructor(cells: Cells, ripple: Ripple) { this.#cells = cells; this.#ripple = ripple }
   get mentioning(): Iterable<CellNode> { return this.#reached.keys() }
   readonly reachOf = (node: CellNode): Reach | undefined => this.#reached.get(node)
-  readonly triedBy = (table: CellNode): readonly Range[] => this.#tried.get(table) ?? []
+  readonly triedBy = (table: CellNode): readonly Range[] => this.#tried.get(table)?.ranges ?? []
+  readonly asking = (kind: BesideCells): readonly CellNode[] => {
+    const tried = [...this.#tried].filter(([, { asked }]) => asked.has(kind)).map(([table]) => table), mayAsk = this.#tried.size === this.#tables.size ? [] : this.#asking.get(kind) ?? []
+    return [...tried, ...mayAsk]
+  }
+  readonly askedInTrials = (kind: BesideCells): boolean => [...this.#tried.values()].some(({ asked }) => asked.has(kind))
   get tableCount(): number { return this.#tables.size }
   readonly unsureNow = (): readonly CellNode[] => {
     const relinked = this.#relinked
@@ -47,25 +56,29 @@ export class Standing {
     this.#relinked.add(node)
     if (node.kind === 'data table') this.#tables.add(node)
     if (node.kind === 'spilling') this.#moving.add(node)
+    for (const kind of pattern?.asks ?? []) this.#mayAsk(kind, node)
     if (pattern === undefined || pattern.mentions.length === 0 && !pattern.pointsElsewhere) return
     const reach = names.reach(pattern, node.at)
     this.#reached.set(node, reach)
+    for (const kind of reach.asks) this.#mayAsk(kind, node)
     if (reach.wanders) this.#moving.add(node)
     this.#watch(node, reach.ranges)
   }
   readonly unlink = (node: CellNode): void => {
     this.#leave(node, [...(this.#reached.get(node)?.ranges ?? []), ...this.triedBy(node)])
+    for (const nodes of this.#asking.values()) nodes.delete(node)
     this.#tables.delete(node)
     this.#moving.delete(node)
     this.#relinked.delete(node)
     this.#reached.delete(node)
     this.#tried.delete(node)
   }
-  readonly tried = (table: CellNode, ranges: readonly Range[]): void => {
+  readonly tried = (table: CellNode, tried: Tried): void => {
     this.#leave(table, this.triedBy(table))
-    this.#tried.set(table, ranges)
-    this.#watch(table, ranges)
+    this.#tried.set(table, tried)
+    this.#watch(table, tried.ranges)
   }
+  #mayAsk(kind: BesideCells, node: CellNode): void { const known = this.#asking.get(kind); if (known === undefined) this.#asking.set(kind, new Set([node])); else known.add(node) }
   #wanders(table: CellNode): boolean {
     const plan = this.#moving.size === 0 ? undefined : planOf(this.#cells, this.#ripple, table)
     return plan !== undefined && isWorkable(plan) && plan.reached.some((n) => this.#moving.has(n))

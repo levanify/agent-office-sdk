@@ -8,12 +8,12 @@ const rates = (): OpenSheet => doing(made({ S: { A1: 1 }, T: { A1: 10, A2: 20, A
 describe('a name that belongs to one sheet', () => {
   it('S18 stays the name of that sheet when the sheet is renamed', () => {
     const file = doing(rates(), { edit: 'renameSheet', sheet: 'T', name: 'Other' })
-    expect([shown(file, 'S!C1'), formulas(file, 'S!C1')]).toEqual([[20], ['=Other!Rate*2']])
-    expect([shown(again(file), 'S!C1'), formulas(again(file), 'S!C1')]).toEqual([[20], ['=Other!Rate*2']])
+    expect([shown(file, 'S!C1'), formulas(file, 'S!C1')]).toEqual([[20], ['Other!Rate*2']])
+    expect([shown(again(file), 'S!C1'), formulas(again(file), 'S!C1')]).toEqual([[20], ['Other!Rate*2']])
   })
   it('S18 gives an error, and never the name of the workbook, once its sheet is deleted', () => {
     const file = doing(rates(), { edit: 'deleteSheet', sheet: 'T' })
-    expect([shown(file, 'S!C1'), shown(again(file), 'S!C1')]).toEqual([['#REF!'], ['#REF!']])
+    expect([shown(file, 'S!C1'), shown(again(file), 'S!C1')]).toEqual([[{ error: '#REF!' }], [{ error: '#REF!' }]])
   })
   it('S18 gives every value when it grows to several cells', () => {
     const file = doing(rates(), type('S!D1', '=SUM(T!Rate*2)'), { edit: 'setName', name: 'Rate', means: '=T!$A$1:$A$3', sheet: 'T' })

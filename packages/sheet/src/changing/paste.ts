@@ -1,3 +1,4 @@
+import { countedCell } from '../calculator/shown-digits.ts'
 import { listOf, record, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { moveFormula, storeFormula } from '../calculator/formula-text.ts'
@@ -35,20 +36,21 @@ export class LookList {
 export interface Taken { readonly has: (spot: Spot) => boolean; readonly box: Box | undefined }
 export interface Shift { readonly by: { readonly rows: number; readonly columns: number }; readonly from: SheetReader; readonly to: SheetReader; readonly taken: Taken }
 const movedBox = ({ by, from, to, taken }: Shift, area: Area): Area | undefined => { const box = boxIn(from, area), part = box === undefined || taken.box === undefined ? undefined : meet(box, taken.box); return part === undefined ? undefined : areaIn(to, shifted(part, by.rows, by.columns)) }
-function followerContent(cell: Cell, owner: Spot, shift: Shift): Content {
+function followerContent(book: WorkbookReader, cell: Cell, owner: Spot, shift: Shift): Content {
   const { formula } = shift.from.cell(owner.row, owner.column) ?? {}, taken = shift.taken.has(owner), area = taken && formula?.kind === 'array' && formula.area !== undefined ? movedBox(shift, formula.area) : undefined
-  return area !== undefined ? { result: { state: 'missing' }, spilledFrom: { row: area.fromRow, column: area.fromColumn } } : taken && formula?.kind === 'dynamic' ? {} : frozenContent(cell) ?? {}
+  return area !== undefined ? { result: { state: 'missing' }, spilledFrom: { row: area.fromRow, column: area.fromColumn } } : taken && formula?.kind === 'dynamic' ? {} : frozenContent(book, cell) ?? {}
 }
 export function shiftedContent(book: WorkbookReader, cell: Cell | undefined, spot: Spot, shift: Shift): Content | Refusal<'unsupported'> {
   if (cell === undefined) return {}
-  if (cell.spilledFrom !== undefined) return followerContent(cell, cell.spilledFrom, shift)
+  if (cell.spilledFrom !== undefined) return followerContent(book, cell, cell.spilledFrom, shift)
   if (cell.formula === undefined) return { ...(cell.typed === null ? {} : { typed: lastingScalar(cell.typed) }), ...(cell.rich === undefined ? {} : { rich: cell.rich }) }
-  if (cell.formula.kind === 'data_table') return frozenContent(cell) ?? {}
+  if (cell.formula.kind === 'data_table') return frozenContent(book, cell) ?? {}
   const { by, from, to } = shift, one = { fromRow: spot.row, toRow: spot.row, fromColumn: spot.column, toColumn: spot.column }, area = cell.formula.kind === 'array' ? movedBox(shift, cell.formula.area ?? one) ?? movedBox({ ...shift, taken: { ...shift.taken, box: boxIn(from, one) } }, one) : undefined
   const formula = { ...moveFormula({ ...cell.formula, area: undefined }, by, { book, from, to }), area }, wrong = cannotCalculate(book, formula)
   return wrong ?? { formula: storeFormula(formula) }
 }
-export function frozenContent(cell: Cell): Content | undefined {
+export function frozenContent(book: WorkbookReader, kept: Cell): Content | undefined {
+  const cell = countedCell(book, kept)
   if (cell.result === undefined) return { ...(cell.typed === null ? {} : { typed: lastingScalar(cell.typed) }), ...(cell.rich === undefined ? {} : { rich: cell.rich }) }
   switch (cell.result.state) {
     case 'missing': return undefined

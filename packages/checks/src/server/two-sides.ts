@@ -37,7 +37,7 @@ export interface Answered { readonly found: Found; readonly choice: string }
 export interface Merged { readonly answers: readonly Answered[]; readonly pieces: readonly Piece[] }
 export function merged(main: Copy, branch: Copy, choose: (found: Found) => Choice): Merged {
   const sides: Clashing = { main: main.held, branch: branch.held, context: contextFor('merge', 'm') }, theirs = main.held.after(0), movers = moversOf(main.held, theirs), answers = new Map<string, Answered>()
-  const edits = branch.held.after(0).flatMap((c) => c.recorded.edits.map((edit): Piece => ({ edit, theirs })))
+  const edits = branch.held.after(0).flatMap((c) => c.recorded.edits.map((edit): Piece => ({ edit, theirs, own: c.recorded.touched })))
   for (let turn = 0; turn < 20; turn++) {
     const open: Answered[] = [], shown = new Set<string>()
     const put = (found: Found): string | undefined => {
@@ -46,9 +46,9 @@ export function merged(main: Copy, branch: Copy, choose: (found: Found) => Choic
       if (known === undefined) open.push({ found, choice: choose(found) })
       return known?.choice
     }
-    const { pieces } = whatFits(sides, edits, [], now, put)
-    for (const found of movedByBoth(sides, pieces, now, movers)) put(found)
-    if (open.length === 0) return { answers: [...answers].filter(([place]) => shown.has(place)).map(([, its]) => its), pieces }
+    const fitting = whatFits(sides, edits, [], now, put)
+    for (const found of movedByBoth(sides, fitting, now, movers)) put(found)
+    if (open.length === 0) return { answers: [...answers].filter(([place]) => shown.has(place)).map(([, its]) => its), pieces: fitting.pieces }
     for (const its of open) answers.set(its.found.place, its)
   }
   throw new Error('The review does not end')

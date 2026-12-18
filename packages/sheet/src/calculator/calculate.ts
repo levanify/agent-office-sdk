@@ -1,4 +1,5 @@
 import { Amount, UserText } from '@office/core'
+import { kindsBesideCells } from '../model/beside-cells.ts'
 import type { Area, Result, Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Workbook } from '../model/open-workbook.ts'
@@ -55,7 +56,7 @@ export class Calculator {
   readonly fallBehind = (touched: Touched, cells: readonly PlacedCell[], unsure: readonly PlacedCell[], spilled: boolean): void => {
     this.#unsure = [...this.#unsure, ...unsure]
     this.#behind = [...this.#behind, ...touched.cells, ...cells]
-    if (touched.everything || touched.naming || spilled) this.#restart = true
+    if (touched.everything || touched.moved.has('names') || spilled) this.#restart = true
   }
   readonly startFrom = (values: readonly StartingValue[], moment: MovedMoment | undefined): void => {
     this.#starts = [...this.#starts, ...values]
@@ -66,7 +67,7 @@ export class Calculator {
     const { day, moment: known } = this.#book.calculation, moment = request.fresh === 'no' ? this.#backTo ?? known ?? words(request.now) : words(request.now)
     this.#backTo = undefined
     const moved = this.#recalculated(request, momentIn(day ?? moment, this.#book.calculation.date1904))
-    this.#book.putMoment(day === undefined && this.#workings.desk.daily.size > 0 ? moment : undefined)
+    this.#book.putMoment(day === undefined && (this.#workings.desk.asking('day').size > 0 || this.#workings.standing.askedInTrials('day')) ? moment : undefined)
     return moved
   }
   readonly #recalculated = ({ touched, fresh, atMost }: Request, day: Moment | undefined): readonly MovedResult[] => {
@@ -85,15 +86,14 @@ export class Calculator {
     for (const node of this.#changedMeanwhile(touched.cells)) for (const near of [node, ...this.#workings.spills.needing(node)]) seeds.add(near)
     const quiet = this.#quietly()
     for (const node of this.#differing) if (node.kind === 'spilling') seeds.add(node)
-    if (touched.naming) for (const node of this.#workings.readNamesAgain()) seeds.add(node)
-    if (touched.merging) for (const node of this.#workings.spills.owners) seeds.add(node)
-    if (touched.hiding) for (const node of this.#workings.desk.mindingRows) seeds.add(node)
-    if (dayMoved) for (const node of this.#workings.desk.daily) seeds.add(node)
+    if (touched.moved.has('names')) for (const node of this.#workings.readNamesAgain()) seeds.add(node)
+    const kinds = kindsBesideCells.filter((kind) => kind !== 'names' && (touched.moved.has(kind) || kind === 'day' && dayMoved))
+    for (const kind of kinds) for (const node of this.#workings.asking(kind)) seeds.add(node)
     if (seeds.size > 0) for (const node of this.#workings.standing.unsureNow()) seeds.add(node)
     const starts = this.#startingValues()
     for (const [node, value] of starts) if (this.#evaluation.loops.has(node) && isFailure(node.value) && !isFailure(value)) seeds.add(node)
     if (seeds.size === 0 && quiet.size === 0 && this.#differing.size === 0) return []
-    return this.#incrementally(seeds, quiet, starts, touched.naming && touched.cells.length === 0)
+    return this.#incrementally(seeds, quiet, starts, touched.moved.has('names') && touched.cells.length === 0)
   }
   readonly savedAnswer = ({ sheet, row, column }: PlacedCell): Pick<OfferedResult, 'value' | 'reads'> | undefined => { const node = this.#workings.cells.keyed(sheet, row, column, false); return node === undefined ? undefined : this.#evaluation.savedAnswer(node) }
   #startingValues(): ReadonlyMap<CellNode, Scalar> {
@@ -147,7 +147,7 @@ export class Calculator {
     if (doubted) this.#doubt()
     for (const node of all) this.#settleQuietly(node)
     this.#evaluation.remember(all)
-    this.#evaluation.rememberDraws(desk.drawing)
+    this.#evaluation.rememberDraws(desk.asking('draws'))
     return doubted
   }
   #differs(node: CellNode, was: Before): boolean {
@@ -273,7 +273,7 @@ export class Calculator {
     owner.value = failures.spill
   }
   #written(others: readonly CellNode[], same: (was: Before, node: CellNode) => boolean): readonly MovedResult[] {
-    this.#evaluation.rememberDraws(this.#workings.desk.drawing)
+    this.#evaluation.rememberDraws(this.#workings.desk.asking('draws'))
     this.#workings.cells.calculated()
     const moved: MovedResult[] = [], { before } = this.#evaluation
     const write = (node: CellNode, changed: boolean): void => { const done = this.#write(node, changed); if (done !== undefined) moved.push(done) }

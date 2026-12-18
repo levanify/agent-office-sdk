@@ -24,7 +24,7 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
   #older: Draft | undefined
   readonly #drafts = new Drafts({
     revision: () => this.#local.revision, letGo: () => { this.#mine = undefined }, changed: () => { this.changed() },
-    hold: (place) => { const by = this.#held.get(place); if (by === undefined) this.#mine = place; else this.#lifetime.after(0, () => { this.#drafts.heldBy(place, { reason: 'locked', message: `${by.name} is typing here`, by }) }) },
+    hold: (place) => { const by = this.#held.get(place); if (by === undefined) this.#mine = place; else void Promise.resolve().then(() => { this.#drafts.heldBy(place, { reason: 'locked', message: `${by.name} is typing here`, by }) }) },
     send: (edits, says, since) => this.#make(edits, says, since),
   })
   #lost: readonly Lost[] = []

@@ -2,7 +2,7 @@ import { defineEdit, isRefusal, refuse } from '@office/core'
 import { z } from 'zod'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
-import { At, lostLinks, offsetAt, paragraphAt, styleNameOf } from '../../model/targets.ts'
+import { At, Before, lostLinks, offsetAt, paragraphAt, styleNameOf } from '../../model/targets.ts'
 import { splitParagraphAt } from '../../model/text-changes.ts'
 import { stepsBetween } from '../../model/text-steps.ts'
 import { asSteps } from '../undo/put-back.ts'
@@ -10,7 +10,7 @@ import { asSteps } from '../undo/put-back.ts'
 export const splitParagraph = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'splitParagraph',
   says: 'Makes two paragraphs out of one. After a heading, the second one gets the style that follows a heading',
-  input: z.strictObject({ at: At, offset: z.int().min(0).optional().describe('Letters counted from 0'), before: z.string().min(1).max(10_000).optional().describe('Or the words that the second paragraph begins with') }),
+  input: z.strictObject({ at: At, offset: z.int().min(0).optional().describe('Letters counted from 0'), before: Before.optional() }),
   resolve: (doc, input, context) => {
     const place = paragraphAt(doc, input.at)
     if (isRefusal(place)) return place

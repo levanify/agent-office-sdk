@@ -8,7 +8,7 @@ import { uris } from './chart-rules.data.ts'
 import { movedFormats, type Formats } from './formats-of-values.ts'
 import { putExtension } from './extensions.ts'
 import { usualNext } from './memory.ts'
-import { readsCells } from './read-data.ts'
+import { cellsReadIn, readsCells } from './read-data.ts'
 
 const inUse = (labels: Labels | undefined, keys: ReadonlySet<number>): Labels | undefined => (labels === undefined || labels.points.every((p) => keys.has(p.key)) ? labels : { ...labels, points: labels.points.filter((p) => keys.has(p.key)) })
 const fitted = <S extends Line | Dots>(s: S, keys: ReadonlySet<number>): S => ({ ...s, points: s.points.every((p) => keys.has(p.key)) ? s.points : s.points.filter((p) => keys.has(p.key)), labels: inUse(s.labels, keys) })
@@ -58,9 +58,13 @@ export const axesAfter = (plot: Extract<Plot, { readonly kind: 'axes' }>, groups
     ? { first: { x: { ...plot.second.x, hidden: plot.first.x.hidden, side: plot.first.x.side }, y: { ...plot.second.y, side: plot.first.y.side, crosses: plot.first.y.crosses } } } : { first: plot.first, second: plot.second }
 
 const names: ReadonlyMap<string, string> = new Map([['c:errBars', 'error bars that read their sizes from cells'], ['c:extLst', 'newer content that reads cells'], ['c:dLbls', 'labels that read cells']])
+const keptParts = (spec: ChartSpec): readonly Element[] => {
+  const { plot } = spec
+  return [...(plot.kind === 'axes' ? plot.groups.flatMap((g) => g.kept) : plot.kept), ...seriesOf(spec).flatMap((s) => [...putExtension(putExtension(s.kept, uris.labelRange, undefined), uris.ours, undefined), ...(s.labels?.kept ?? []), ...(s.labels?.points ?? []).flatMap((p) => (p.gone === true || p.tint !== undefined ? [] : p.parts))]), ...spec.keptInside, ...spec.keptInPlot]
+}
+export const cellsReadByKept = (spec: ChartSpec): readonly string[] => cellsReadIn(keptParts(spec))
 export function readsPosition(spec: ChartSpec): string | undefined {
-  const { plot } = spec, kept = [...(plot.kind === 'axes' ? plot.groups.flatMap((g) => g.kept) : plot.kept), ...seriesOf(spec).flatMap((s) => [...putExtension(putExtension(s.kept, uris.labelRange, undefined), uris.ours, undefined), ...(s.labels?.kept ?? []), ...(s.labels?.points ?? []).flatMap((p) => (p.gone === true || p.tint !== undefined ? [] : p.parts))]), ...spec.keptInside, ...spec.keptInPlot]
-  const found = kept.find((e) => readsCells([e]))
+  const found = keptParts(spec).find((e) => readsCells([e]))
   return found === undefined ? undefined : names.get(found.name) ?? `a part called ${found.name}, which reads cells`
 }
 export const wordsSize = (words: Element | undefined): number => Number(attribute(child(child(child(words, 'a:p'), 'a:pPr'), 'a:defRPr'), 'sz') ?? 1_000) / 100

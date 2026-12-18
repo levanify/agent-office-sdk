@@ -1,3 +1,4 @@
+import type { BesideCells } from './beside-cells.ts'
 import { z } from 'zod'
 import { Amount, KeptXml, UserText, listOf, record, type Gap, type Moment, type Place } from '@office/core'
 import { Margin, type HasMargin, type MarginReader, type WritesMargin } from '@office/draw'
@@ -127,7 +128,7 @@ export class Sheet implements SheetReader {
 }
 
 export interface OfferedResult { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey; readonly value: Scalar | undefined; readonly reads: string | undefined }
-export interface Touched { readonly cells: readonly { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[]; readonly everything: boolean; readonly naming: boolean; readonly hiding: boolean; readonly merging: boolean; readonly offered: readonly OfferedResult[] }
+export interface Touched { readonly cells: readonly { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[]; readonly everything: boolean; readonly moved: ReadonlySet<BesideCells>; readonly offered: readonly OfferedResult[] }
 export interface WorkbookStart {
   readonly title: string
   readonly sheets: readonly Sheet[]

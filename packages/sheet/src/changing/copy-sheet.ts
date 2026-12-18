@@ -20,7 +20,7 @@ export function copySheet(to: Recording, from: SheetId, id: SheetId, name: strin
   const own = (formula: Formula): Formula => {
     const isOurs = (p: FormulaPart): boolean => (typeof p === 'string' ? p.includes(bindSheet(from)) : p.sheet === from && p.lastSheet === undefined)
     const moved = formula.parts.some(isOurs) ? { ...formula, parts: formula.parts.map((p) => (!isOurs(p) ? p : typeof p === 'string' ? p.replaceAll(`'${bindSheet(from)}'!`, `'${bindSheet(id)}'!`) : { ...p, sheet: id })) } : formula
-    return moved.parts.some((p) => typeof p === 'string' && [...renamed.keys()].some((name) => p.toLowerCase().includes(name))) ? withTokens(moved, (t) => [...renamed].reduce((token, [name, next]) => (token === t ? tableCalled(token, name, next) : token), t)) : moved
+    return moved.parts.some((p) => typeof p === 'string' && [...renamed.keys()].some((name) => p.toLowerCase().includes(name))) ? withTokens(moved, (t, known) => [...renamed].reduce((token, [name, next]) => (token === t ? tableCalled(token, known, name, next) : token), t)) : moved
   }
   const kept = (stored: StoredFormula | undefined): StoredFormula | undefined => (stored === undefined ? undefined : storeFormula(own(loadFormula(stored))))
   const next: SheetParts = {

@@ -1,7 +1,8 @@
 import { linesOf } from './chart.ts'
+import { errorTexts } from './chart-rules.data.ts'
 import type { ChartSpec, Data, Labels, Source, Value } from './chart-spec.ts'
 
-export interface Column { readonly heading: string | null; readonly values: readonly Value[]; readonly format?: string | undefined; readonly formats?: Data['formats'] }
+export interface Column { readonly id: string; readonly words: boolean; readonly heading: string | null; readonly values: readonly Value[]; readonly format?: string | undefined; readonly formats?: Data['formats'] }
 export interface SeriesRefs { readonly name: string; readonly values: string; readonly x?: string; readonly size?: string; readonly texts?: string }
 export interface TableLayout { readonly columns: readonly Column[]; readonly labels: string | undefined; readonly series: ReadonlyMap<number, SeriesRefs> }
 
@@ -13,6 +14,7 @@ export function letters(column: number): string {
   while (n > 0) { text = String.fromCharCode(65 + ((n - 1) % 26)) + text; n = Math.floor((n - 1) / 26) }
   return text
 }
+export const holdsWords = (values: readonly Value[]): boolean => values.some((v) => typeof v === 'string' && !errorTexts.has(v))
 const plainSheet = /^[A-Za-z_][A-Za-z0-9_.]*$/, cellLike = /^([A-Za-z]{1,3}\d+|[Rr]\d*[Cc]\d*)$/
 export const sheetInFormula = (name: string): string => (plainSheet.test(name) && !cellLike.test(name) ? name : `'${name.replaceAll("'", "''")}'`)
 const range = (sheet: string, column: number, fromRow: number, count: number, toColumn = column): string =>
@@ -27,23 +29,23 @@ export function layoutOf(spec: ChartSpec, at: TableSource): TableLayout {
   let labels: string | undefined
   if (spec.plot.kind === 'dots') {
     for (const s of spec.plot.series) {
-      const count = s.keys.length, x = add({ heading: s.name === undefined ? 'X' : `${s.name.text} X`, values: s.x.values, format: s.x.format, formats: s.x.formats }), y = add({ heading: s.name?.text ?? null, values: s.y.values, format: s.y.format, formats: s.y.formats })
-      const size = s.size === undefined ? undefined : add({ heading: s.name === undefined ? 'Size' : `${s.name.text} size`, values: s.size.values, format: s.size.format, formats: s.size.formats })
+      const count = s.keys.length, x = add({ id: `x ${s.number}`, words: holdsWords(s.x.values), heading: s.name === undefined ? 'X' : `${s.name.text} X`, values: s.x.values, format: s.x.format, formats: s.x.formats }), y = add({ id: `y ${s.number}`, words: false, heading: s.name?.text ?? null, values: s.y.values, format: s.y.format, formats: s.y.formats })
+      const size = s.size === undefined ? undefined : add({ id: `size ${s.number}`, words: false, heading: s.name === undefined ? 'Size' : `${s.name.text} size`, values: s.size.values, format: s.size.format, formats: s.size.formats })
       series.set(s.number, { name: heading(y), values: body(y, count), x: body(x, count), ...(size === undefined ? {} : { size: body(size, count) }) })
       later(s.number, s.labels, count)
     }
   } else {
     const { rows } = spec.plot, count = rows.keys.length, levels = rows.labels.levels.length === 0 ? [[]] : rows.labels.levels.toReversed()
-    for (const level of levels) add({ heading: null, values: level, ...(rows.labels.kind === 'numbers' ? { format: rows.labels.format, formats: rows.labels.formats } : {}) })
+    for (const [i, level] of levels.entries()) add({ id: `labels ${levels.length - i}`, words: rows.labels.kind !== 'numbers', heading: null, values: level, ...(rows.labels.kind === 'numbers' ? { format: rows.labels.format, formats: rows.labels.formats } : {}) })
     labels = rows.labels.kind === 'none' ? undefined : range(at.sheet, at.column, first, count, at.column + levels.length - 1)
     for (const s of linesOf(spec)) {
-      const column = add({ heading: s.name?.text ?? null, values: s.values.values, format: s.values.format, formats: s.values.formats })
+      const column = add({ id: `values ${s.number}`, words: false, heading: s.name?.text ?? null, values: s.values.values, format: s.values.format, formats: s.values.formats })
       series.set(s.number, { name: heading(column), values: body(column, count) })
       later(s.number, s.labels, count)
     }
   }
   for (const { number, labels: own, count } of texts) {
-    const refs = series.get(number), column = add({ heading: null, values: own.cells?.texts ?? [] })
+    const refs = series.get(number), column = add({ id: `texts ${number}`, words: true, heading: null, values: own.cells?.texts ?? [] })
     if (refs !== undefined) series.set(number, { ...refs, texts: body(column, count) })
   }
   return { columns, labels, series }

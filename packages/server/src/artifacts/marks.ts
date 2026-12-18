@@ -20,7 +20,7 @@ export const tokenOf = (request: string, number: number): string => `${request}.
 export const partsOfFile = (file: string): Wanted => { const [id = '', branch = 'main'] = file.split('#'); return { artifact: id, branch, how: 'source' } }
 export const fileOf = (id: string, branch: string): string => (branch === 'main' ? id : `${id}#${branch}`)
 
-const markNow = (held: HeldFile, place: string): string => held.file.markOf(placeFrom(place)) ?? ''
+const marksNow = (held: HeldFile): ((place: string) => string) => { const markOf = held.file.marks(); return (place) => markOf(placeFrom(place)) ?? '' }
 async function whoMoved(work: Work, held: HeldFile, places: readonly Moved[], request: string): Promise<string> {
   const from = Math.min(...places.map((p) => p.since))
   await work.reach(held, from)
@@ -77,7 +77,8 @@ export class Looks {
   }
   #shownAt(work: Work, file: string, place: string): string { const { artifact: id, branch } = partsOfFile(file); return work.opened(id, branch)?.held.file.shownAt(placeFrom(place)) ?? 'something' }
   fitting(held: HeldFile, places: ReadonlyMap<string, Relied> | undefined): ReadonlyMap<string, string> {
-    return new Map([...places ?? []].filter(([place, r]) => r.revision === held.revision || markNow(held, place) === r.mark).map(([place, r]) => [place, r.mark]))
+    const markNow = marksNow(held)
+    return new Map([...places ?? []].filter(([place, r]) => r.revision === held.revision || markNow(place) === r.mark).map(([place, r]) => [place, r.mark]))
   }
   async stillFits(work: Work, relied: ReliedOn, request: string): Promise<Refusal | undefined> {
     const moved = await this.changed(work, relied), said: string[] = []
@@ -99,9 +100,10 @@ export class Looks {
       if (changedPlaces.length === 0) continue
       if (opened === undefined && work.asked(id, branch)) { moved.push({ file, place: '', since: 0, shownAt: 'Something' }); continue }
       if (opened === undefined) { missing.push({ artifact: id, branch, how: 'source' }); continue }
+      const markNow = marksNow(opened.held)
       for (const [text, r] of changedPlaces) {
         const place = placeFrom(text)
-        if (opened.held.revision !== r.revision && markNow(opened.held, text) !== r.mark) moved.push({ file, place: text, since: r.revision, shownAt: opened.held.file.shownAt(place) ?? 'Something that was deleted' })
+        if (opened.held.revision !== r.revision && markNow(text) !== r.mark) moved.push({ file, place: text, since: r.revision, shownAt: opened.held.file.shownAt(place) ?? 'Something that was deleted' })
       }
     }
     if (missing.length > 0) throw new NeedMore(missing)

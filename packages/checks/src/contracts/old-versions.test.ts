@@ -61,8 +61,8 @@ describe('answering old versions', () => {
   it('C06 refuses to end a version before its 24 months, and a list in the wrong order', () => {
     const [oldest, middle] = inventedVersions
     if (oldest === undefined || middle === undefined) throw new Error('Two versions were expected')
-    expect(() => new Versions([oldest, { ...middle, ends: '2028-12-18' }], () => new Date())).toThrow('24 months')
-    expect(() => new Versions([middle, oldest], () => new Date())).toThrow('not in its place')
+    expect(() => new Versions([oldest, { ...middle, ends: '2028-12-18' }], () => new Date())).toThrow(expect.objectContaining({ code: 'too_early' }))
+    expect(() => new Versions([middle, oldest], () => new Date())).toThrow(expect.objectContaining({ code: 'order' }))
     expect(good(new Versions([oldest, middle], () => new Date()).spoken(second)).answer('fetch', refuse('not_found', 'x'))).toMatchObject({ refused: 'missing' })
   })
   it('C06 knows which customers still use a version or an action, for 400 days, so that a job that runs once a year counts', async () => {

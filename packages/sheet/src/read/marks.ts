@@ -78,4 +78,5 @@ export class Marks {
     })
   }
 }
+export const marks = (book: WorkbookReader): ((place: Place) => string | undefined) => new Marks(book).of
 export const markOf = (book: WorkbookReader, place: Place): string | undefined => new Marks(book).of(place)

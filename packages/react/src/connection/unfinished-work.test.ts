@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { NotTaken } from '@office/core'
+import type { Finished } from './standing.ts'
 import { open, pause, ready, same, shown, SmallServer, type, until, type Open } from './small-server-cases.ts'
 
 interface Writing { readonly refused: readonly NotTaken[]; readonly send: () => void; readonly cancel: () => void; readonly typed: (text: string) => void }
@@ -9,6 +10,7 @@ function begin(file: Open, place: string, was = ''): Writing {
   const draft = file.begin({ place, was, finish: send, refused: (why) => { refused = [...refused, why] } })
   return { get refused() { return refused }, send, cancel: draft.cancel, typed: (next) => { text = next; draft.typed(next) } }
 }
+const whyOf = (end: Finished): string => end.done ? '' : end.why
 
 describe('work that somebody has begun and not finished', () => {
   it('E03 judges an edit from the version that the person saw when they began', async () => {
@@ -47,11 +49,11 @@ describe('work that somebody has begun and not finished', () => {
     server.goAway('away')
     const writing = begin(file, 'a', '1')
     writing.typed('7')
-    expect(await file.finish()).toMatchObject({ done: false, why: expect.stringContaining('cannot be reached') })
+    expect(whyOf(await file.finish())).toContain('cannot be reached')
     server.writeElsewhere('a', 9)
     server.comeBack()
     await until(() => writing.refused.length > 0, 'it is refused')
-    expect(await file.finish()).toMatchObject({ done: false, why: expect.stringContaining('could not be saved') })
+    expect(whyOf(await file.finish())).toContain('could not be saved')
     writing.cancel()
     expect(await file.finish()).toEqual({ done: true })
     file.close()

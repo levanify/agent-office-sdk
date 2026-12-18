@@ -1,13 +1,18 @@
+import { addAll } from '../model/extremes.ts'
 import type { Place } from '@office/core'
 import type { Box } from '../model/address.ts'
+import { calculatorOf } from '../calculator/calculate.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
 import type { Token } from '../calculator/formula-tokens.ts'
 import { tokensRead } from '../calculator/formula-tree.ts'
+import { functionNamed } from '../calculator/function-list.ts'
+import { localWords, makesWords } from '../calculator/local-words.ts'
 import { tableBox } from '../calculator/table-box.ts'
 import { readTableWords, wholeTable, type TableWords } from '../calculator/table-words.ts'
+import { precedents } from '../calculator/trace.ts'
 import { areaIn, boxIn, contains, crosses } from '../model/boxes.ts'
 import type { Area, Formula, Reference } from '../model/cell.ts'
-import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
+import { mostColumns, mostRows, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
 import { placeOfDefined, placeOfTable } from '../model/place.ts'
 import type { Table } from '../model/sheet-parts.ts'
 import type { DefinedName, SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -15,8 +20,12 @@ import { onOther } from './follow.ts'
 
 export interface CellAt { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }
 export interface Reached { readonly on: SheetId; readonly area: Area; readonly shape: Reference['shape'] }
-type Home = Pick<CellAt, 'sheet'> & Partial<CellAt>
+export type Home = Pick<CellAt, 'sheet'> & Partial<CellAt>
 const adders = /\b(SUM|SUMIFS?|SUMPRODUCT|SUBTOTAL|AGGREGATE)\(/i, adder = /^(SUM|SUMIFS?|SUMPRODUCT|SUBTOTAL|AGGREGATE)$/i, deepest = 8
+function freeWords(tokens: readonly Token[]): readonly Token[] {
+  const local = localWords(tokens)
+  return tokens.filter((t, i) => t.kind !== 'space' && !(t.kind === 'word' && local[i]?.isLocal === true))
+}
 
 export class Reach {
   readonly #book: WorkbookReader
@@ -28,13 +37,13 @@ export class Reach {
     for (const name of book.names) {
       const key = name.name.toLowerCase(), list = this.#names.get(key)
       if (list === undefined) this.#names.set(key, [name]); else list.push(name)
-      if (adders.test(name.means.text)) this.#adding.add(key)
     }
+    for (let before = -1; before < this.#adding.size;) { before = this.#adding.size; for (const name of book.names) if (this.#adds(loadFormula(name.means))) this.#adding.add(name.name.toLowerCase()) }
     for (const sheet of book.sheets) for (const table of sheet.parts.tables) this.#tables.set(table.name.toLowerCase(), { sheet, table })
   }
   readonly all = (formula: Formula, home: Home): readonly Reached[] => this.#walk(formula, home, true, 0)
-  readonly added = (formula: Formula, home: Home): readonly Reached[] => (this.#adds(formula) ? this.#walk(formula, home, false, 0) : [])
-  readonly mentioned = (formula: Formula): readonly Place[] => tokensRead(formula).flatMap((token) => {
+  readonly added = (formula: Formula, home: Home): readonly Reached[] => (this.#adds(formula) ? this.#walk(formula, home, makesWords(tokensRead(formula)), 0) : [])
+  readonly mentioned = (formula: Formula): readonly Place[] => freeWords(tokensRead(formula)).flatMap((token) => {
     const said = token.kind === 'table' ? token.table : token.kind === 'word' ? token.text : '', table = this.#tables.get(said.toLowerCase())
     return token.kind === 'word' && this.#names.has(said.toLowerCase()) ? [placeOfDefined(said)] : table === undefined ? [] : [placeOfTable(table.sheet.id, table.table.id)]
   })
@@ -43,21 +52,26 @@ export class Reach {
   }
   #walk(formula: Formula, home: Home, every: boolean, deep: number): readonly Reached[] {
     if (deep > deepest) return []
-    const tokens = tokensRead(formula).filter((t) => t.kind !== 'space'), found: Reached[] = [], inside: string[] = []
+    const tokens = freeWords(tokensRead(formula)), found: Reached[] = [], inside: string[] = []
     for (const [i, token] of tokens.entries()) {
       const adding = every || inside.some((name) => adder.test(name) || this.#adding.has(name.toLowerCase()))
       if (token.kind === 'mark' && token.text === '(') { const before = tokens[i - 1]; inside.push(before?.kind === 'word' && before.called ? before.text : '') }
       else if (token.kind === 'mark' && token.text === ')') inside.pop()
-      else if (token.kind === 'reference') { if (adding) found.push(...this.#places(token.reference, home, tokens[i + 1])) }
-      else if (token.kind === 'table') { if (adding) found.push(...this.#inTable(token.table, readTableWords(token.text), home)) }
-      else if (token.kind === 'word') found.push(...this.#named(token, home, adding, deep))
+      else if (token.kind === 'reference') { if (adding) addAll(found, this.#places(token.reference, home, tokens[i + 1])) }
+      else if (token.kind === 'table') { if (adding) addAll(found, this.#inTable(token.table, readTableWords(token.text), home)) }
+      else if (token.kind === 'word') addAll(found, [...this.#named(token, home, adding, deep), ...(adding && token.called && functionNamed(token.text)?.looks === 'elsewhere' ? this.#computed(token.text, tokens, home) : [])])
     }
     return found
   }
   #named(token: Extract<Token, { readonly kind: 'word' }>, home: Home, adding: boolean, deep: number): readonly Reached[] {
     const known = this.#names.get(token.text.toLowerCase()), name = known?.find((n) => n.sheet === home.sheet) ?? known?.find((n) => n.sheet === undefined)
-    if (name !== undefined) return this.#walk(loadFormula(name.means), home, adding, deep + 1)
+    if (name !== undefined) { const means = loadFormula(name.means); return this.#walk(means, home, adding || makesWords(tokensRead(means)), deep + 1) }
     return adding && !token.called && token.sheet === undefined ? this.#inTable(token.text, wholeTable, home) : []
+  }
+  #computed(by: string, tokens: readonly Token[], { sheet, row, column }: Home): readonly Reached[] {
+    const known = row === undefined || column === undefined || calculatorOf(this.#book) === undefined ? [] : precedents(this.#book, sheet, row, column)
+    if (known.length > 0) return known.map((p) => ({ on: p.sheet, area: p.area, shape: 'range' }))
+    return [...new Set([sheet, ...(by.toUpperCase() === 'INDIRECT' ? this.#book.sheets.map((s) => s.id) : []), ...tokens.flatMap((t) => (t.kind === 'reference' && t.reference.sheet !== undefined ? [t.reference.sheet] : []))])].flatMap((on) => { const there = this.#book.sheet(on), area = there === undefined ? undefined : areaIn(there, { fromRow: 1, toRow: mostRows, fromColumn: 1, toColumn: mostColumns }); return area === undefined ? [] : [{ on, area, shape: 'range' as const }] })
   }
   #places(reference: Reference, home: Home, after: Token | undefined): readonly Reached[] {
     const { area, shape, lastSheet } = reference, on = reference.sheet ?? home.sheet, first = this.#book.sheet(on)

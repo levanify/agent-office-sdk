@@ -16,8 +16,8 @@ export type DraftedEvent =
 export const isUnfinished = (d: Drafted): boolean => d.doing === 'refused' || d.doing === 'typing' && d.text !== d.was
 export const holdsPlace = (d: Drafted): boolean => d.doing === 'typing' || d.doing === 'sent'
 const left = { doing: 'ended', how: 'left' } as const
-export const drafted = defineStates({
-  name: 'drafted',
+export const drafting = defineStates({
+  name: 'drafting',
   start: (begin: { readonly was: string }): Drafted => ({ doing: 'typing', was: begin.was, text: begin.was }),
   step: (d: Drafted, event: DraftedEvent): Drafted => {
     if (d.doing === 'ended') return d

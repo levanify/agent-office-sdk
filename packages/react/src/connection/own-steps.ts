@@ -8,7 +8,26 @@ export interface OwnStepsParts {
   readonly toApprove: (address: string | undefined, left: () => void) => void
   readonly changed: () => void
 }
-interface Step { readonly turn: number; readonly changeId: string; change: string | undefined; stands: boolean; whenKnown: readonly (() => void)[] }
+class Step {
+  readonly turn: number
+  readonly changeId: string
+  #change: string | undefined
+  #stands = true
+  #isKnown = false
+  #whenKnown: readonly (() => void)[] = []
+  constructor(turn: number, changeId: string) { this.turn = turn; this.changeId = changeId }
+  get change(): string | undefined { return this.#change }
+  get stands(): boolean { return this.#stands }
+  readonly known = (): Promise<void> => this.#isKnown ? Promise.resolve() : new Promise((go) => { this.#whenKnown = [...this.#whenKnown, go] })
+  answered(change: string | undefined): void {
+    const go = this.#whenKnown
+    this.#change = change
+    this.#isKnown = true
+    this.#whenKnown = []
+    for (const each of go) each()
+  }
+  becomes(change: string, stands: boolean): void { this.#change = change; this.#stands = stands }
+}
 type Way = 'undo' | 'redo'
 const mayWorkLater: ReadonlySet<string> = new Set(['offline', 'maintenance', 'signed_out'])
 
@@ -26,7 +45,7 @@ export class OwnSteps {
   get running(): number { return this.#running }
 
   sent(changeId: string): void {
-    const step: Step = { turn: ++this.#turn, changeId, change: undefined, stands: true, whenKnown: [] }
+    const step = new Step(++this.#turn, changeId)
     this.#waiting.set(changeId, step)
     this.#done = [...this.#done, step]
     this.#undone = []
@@ -55,10 +74,7 @@ export class OwnSteps {
 
   #known(step: Step, change: string | undefined): void {
     this.#waiting.delete(step.changeId)
-    step.change = change
-    const go = step.whenKnown
-    step.whenKnown = []
-    for (const each of go) each()
+    step.answered(change)
   }
   #remove(step: Step): void { this.#done = this.#done.filter((s) => s !== step); this.#undone = this.#undone.filter((s) => s !== step) }
   #putBack(step: Step): void {
@@ -68,8 +84,7 @@ export class OwnSteps {
   #inTurn(step: Step, way: Way): Promise<void> {
     this.#running++
     this.#parts.changed()
-    const known = (): Promise<void> => this.#waiting.has(step.changeId) ? new Promise((go) => { step.whenKnown = [...step.whenKnown, go] }) : Promise.resolve()
-    const turn = this.#queue.then(known).then(() => this.#take(step, way)).finally(() => { this.#running--; this.#parts.changed() })
+    const turn = this.#queue.then(step.known).then(() => this.#take(step, way)).finally(() => { this.#running--; this.#parts.changed() })
     this.#queue = turn
     return turn
   }
@@ -81,7 +96,7 @@ export class OwnSteps {
       return failureFrom(error)
     })
     if (reply instanceof Failure) { if (mayWorkLater.has(reply.reason)) this.#putBack(step); else this.#remove(step); return }
-    if (reply.status === 'done' && reply.change !== undefined) { step.change = reply.change; step.stands = way === 'redo'; return }
+    if (reply.status === 'done' && reply.change !== undefined) { step.becomes(reply.change, way === 'redo'); return }
     this.#remove(step)
     if (reply.reviewUrl !== undefined) this.#parts.toReview(reply.reviewUrl)
     else this.#parts.toApprove(reply.approvalUrl, () => { this.#putBack(step); this.#parts.changed() })

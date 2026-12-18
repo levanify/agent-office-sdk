@@ -3,13 +3,13 @@ import { fillField, nothingHasKeys, plainMessage, readField, takeKeys, writeFiel
 import { placeOfCell } from '../model/place.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import { wordsOfCell } from './cell-words.ts'
-import { keysOfSpot, spotOfKeys, type SpotKeys } from './choice-keys.ts'
+import { keysOfSpot, spotOfKeys } from './choice-keys.ts'
 import { suggestionsAt, wordsIn, type Suggestion } from './formula-words.ts'
 import { holdWords, wordsNow, type HeldWords } from './held-words.ts'
 import { stepTo, type Direction } from './moves.ts'
 import { namesToType } from './named-cells.ts'
 import type { SheetView } from './sheet-view.ts'
-import { oneCell, type Spot } from './states/choosing.ts'
+import { oneCell, type Spot, type SpotKeys } from './states/choosing.ts'
 import type { Question, Sent } from './states/questions.ts'
 import { fieldOf, questionShown, type Doing, type SheetEditor } from './states/sheet-editor.ts'
 import type { Begin, Typing } from './states/typing.ts'
@@ -148,7 +148,7 @@ export class CellTyping {
     one?.leaves(sent)
     this.#drafts.delete(sent.draft)
     view.send({ kind: 'saved', id: sent.id })
-    if ('notice' in made && made.notice !== undefined) view.say(made.notice)
+    if ('notice' in made) view.say(made.notice)
   }
   readonly keep = ({ id, sent }: Extract<Question, { readonly kind: 'doubt' }>): void => {
     const view = this.#view, { sheet, cell, text, draft } = sent, home = view.book.sheets.find((s) => s.id === sheet), at = home === undefined ? undefined : spotOfKeys(home, cell)

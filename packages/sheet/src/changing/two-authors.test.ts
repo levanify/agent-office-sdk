@@ -16,6 +16,21 @@ describe('two people who add to one total', () => {
     expect(bothClash(start(), type('A4', 100), type('A5', 100))).toEqual(yes)
     expect(bothClash(start(), type('C4', 100), type('E5', 100))).toEqual(no)
   })
+  for (const [says, start] of [
+    ['a name for a name that adds up', () => table('=OuterGain', name('Gain', '=SUM(Prices)'), name('OuterGain', '=Gain'))], ['names three deep', () => table('=1+Last', name('Gain', '=SUM(Prices)'), name('Middle', '=Gain*2'), name('Last', '=Middle'))],
+    ['a range that OFFSET works out', () => table('=SUM(OFFSET(A1,0,0,5))')], ['a range that a text names', () => table('=SUM(INDIRECT("A1:A5"))')], ['a name that grows with its column', () => table('=SUM(Grows)', name('Grows', '=OFFSET(S!$A$1,0,0,COUNTA(S!$A:$A))'))],
+    ['a range between two cells that are worked out', () => table('=SUM(A1:INDEX(A:A,5))')], ['a range with a name of its own in the formula', () => table('=LET(x,A2:A5,SUM(x))')], ['a range with the name of a table in the formula', () => table('=LET(Deals,A2:A5,SUM(Deals))')], ['a function of its own', () => table('=Adds(A2:A5)', name('Adds', '=LAMBDA(r,SUM(r))'))],
+  ] as const) it(`E03 ask each other when the total adds up ${says}`, () => {
+    expect(bothClash(start(), type('A4', 100), type('A5', 100))).toEqual(yes)
+  })
+  it('E03 ask when one writes a total over cells that only its result knows, and the other a number', () => {
+    const start = table('=1')
+    for (const total of ['=SUM(OFFSET(A1,0,0,5))', '=SUM(INDIRECT("A1:A5"))']) expect(bothClash(start, type('K1', total), type('A4', 100)), total).toEqual(yes)
+    expect(bothClash(start, type('K1', '=SUM(OFFSET(A1,0,0,5))'), { edit: 'setCells', at: 'T!A3', values: [[5]] })).toEqual(no)
+  })
+  it('E03 do not ask when a name of the formula itself hides the table', () => {
+    expect(bothClash(table('=LET(Deals,E1:E9,SUM(Deals))'), type('A4', 100), type('A5', 100))).toEqual(no)
+  })
   it('E03 ask each other when one entry is on another sheet of the same total', () => {
     expect(bothClash(table('=SUM(T:U!A1:A5)'), { edit: 'setCells', at: 'T!A3', values: [[5]] }, { edit: 'setCells', at: 'U!A4', values: [[5]] })).toEqual(yes)
   })

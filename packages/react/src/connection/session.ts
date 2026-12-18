@@ -56,10 +56,12 @@ export class Session {
       this.#around.came(me)
       return me
     } catch (error) {
-      if (!current()) return this.me
-      this.#asking = undefined
-      report(error, (failure) => { this.#store.put({ state: 'unreachable', failure, was: this.#was }) })
-      return undefined
+      return report(error, (failure) => {
+        if (!current()) return this.me
+        this.#asking = undefined
+        this.#store.put({ state: 'unreachable', failure, was: this.#was })
+        return undefined
+      })
     }
   }
 }

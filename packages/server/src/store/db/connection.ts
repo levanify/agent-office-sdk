@@ -2,7 +2,6 @@ import { Pool, type PoolClient } from 'pg'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { FairLine, type Shares } from './fair-line.ts'
-import { Use } from '../version-use.ts'
 import type { Ask, Query, Tell, Value, Values } from './table.ts'
 
 export interface Addresses { readonly app: string; readonly door: string; readonly work: string }
@@ -17,6 +16,8 @@ export const Entered = z.object({
   plan: z.string().nullable(), plan_ends_at: z.date().nullable(), requests: z.number().nullable(),
 }).readonly()
 export type Entered = z.infer<typeof Entered>
+export const Use = z.object({ organisation: z.string(), app: z.string(), action: z.string(), door: z.enum(['http', 'mcp']), version: z.string(), last_on: z.string() }).readonly()
+export type Use = z.infer<typeof Use>
 export const Taken = z.object({ id: z.string(), what: z.string(), about: z.string(), asked: z.unknown(), claim: z.string(), organisation_id: z.string(), session_id: z.string().nullable() }).readonly()
 export type Taken = z.infer<typeof Taken>
 

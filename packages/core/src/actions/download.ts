@@ -11,7 +11,7 @@ export const download = reads({
   reply: giving({
     status: word(['ready', 'waiting_for_approval']), url: z.string().optional(), expires: z.string().optional(), approvalUrl: z.string().optional(),
     copy: word(['full', 'clean', 'numbers']), revision: z.int(), draft: id.optional().describe('It is this draft, and not the file. Say so to whoever gets it'),
-    notCurrent: staleNumbers.notCurrent.describe('Numbers in it that are old or missing. Say so to whoever gets the file'), notCheckable: staleNumbers.notCheckable,
+    notCurrent: staleNumbers.notCurrent, notCheckable: staleNumbers.notCheckable,
     next, ...answer,
   }).meta(forms('status', { ready: ['url', 'expires'], waiting_for_approval: ['approvalUrl'] }, ['draft?', 'notCheckable?', 'next?'])),
 })

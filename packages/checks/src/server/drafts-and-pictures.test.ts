@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { good, idIn, joins, listIn } from './test-office.ts'
+import { anyText, good, idIn, joins, listIn, saying } from './test-office.ts'
 import { agentsOffice, model, slide, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
 const textIn = (bytes: Uint8Array): string => new TextDecoder().decode(bytes), Shown = z.looseObject({ place: z.string(), picture: z.string() })
@@ -23,7 +23,7 @@ describe('a draft that a person can see, and several pictures at once', () => {
     }
   }, 60_000)
   it('T07 F11 opens and downloads a draft, says that it is one, and leaves the file as it was', async () => {
-    expect(await agent.does('open', { id: sheet, draft })).toMatchObject({ url: expect.stringContaining(`/review/${sheet}?draft=${draft}`) as unknown, draft })
+    expect(await agent.does('open', { id: sheet, draft })).toMatchObject({ url: saying(`/review/${sheet}?draft=${draft}`), draft })
     const reply = await agent.does('download', { id: sheet, draft, format: 'csv', place: 'Sheet1' }), sent = await globalThis.fetch(idIn(reply, 'url'))
     expect(reply).toMatchObject({ draft, revision: 1 })
     expect(sent.headers.get('content-disposition')).toContain('Model (draft).csv')
@@ -39,6 +39,6 @@ describe('a draft that a person can see, and several pictures at once', () => {
     const shown = listIn(await agent.does('fetch', { id: deck, what: 'picture', places: ['Slide 1', 'Slide 3'] }), 'pictures', Shown)
     expect(shown.map((p) => p.place)).toEqual(['Slide 1', 'Slide 3'])
     expect(new Set(shown.map((p) => p.picture)).size).toBe(2)
-    expect(good(await agent.tries('fetch', { id: deck, what: 'picture', place: 'Slide 2' }))).toMatchObject({ picture: expect.any(String) as unknown })
+    expect(good(await agent.tries('fetch', { id: deck, what: 'picture', place: 'Slide 2' }))).toMatchObject({ picture: anyText() })
   }, 100_000)
 })

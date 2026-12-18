@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { atNine, calculated, contextOf, done, openSheet, type OpenSheet } from '../changing/on-the-rich-workbook.ts'
 import { faultsIn, madeFile, opened, partIn, related, reopened, typed, valueAt, written, type FileText } from './made-file.ts'
 import { leaveAsOffice } from './office-file.ts'
+import { formulaText } from './read-formulas.ts'
 import { openSnapshot } from './snapshot.ts'
 
 const asked = (file: OpenSheet, edit: Readonly<Record<string, unknown>> & { readonly edit: string }): void => { done(file.request([edit], contextOf(), atNine)) }
@@ -48,5 +49,20 @@ describe('files that other programs write in their own way', () => {
     const left = leaveAsOffice(file.reader, 'full', '2026-12-19T00:00:00Z'), inside = OfficePackage.open(left.bytes).contentType('xl/workbook.xml') ?? ''
     expect([left.ending, leaveAsOffice(file.reader, 'clean', '2026-12-19T00:00:00Z').ending]).toEqual([full, clean])
     expect(inside.replace('.main+xml', '')).toBe(left.type.replace('.12', ''))
+  })
+  for (const [says, tag, inputs] of [['the only input', 'del1="1" r1="A1"', 'TABLE(,#REF!)'], ['the first of two', 'dt2D="1" dtr="1" del1="1" r1="A1" r2="A2"', 'TABLE(#REF!,A2)'], ['the second of two', 'dt2D="1" dtr="1" r1="A1" r2="A2" del2="true"', 'TABLE(A1,#REF!)'], ['an input that is not said', 'dtr="1" del1="1"', 'TABLE(#REF!,)']] as const) it(`S15 a sensitivity table without its input shows no number: ${says}`, () => {
+    const file = one(`<row r="1"><c r="A1"><v>10</v></c><c r="D1"><f>A1*2</f><v>20</v></c></row><row r="2"><c r="A2"><v>1</v></c><c r="C2"><v>5</v></c><c r="D2"><f t="dataTable" ref="D2" ${tag}/><v>777</v></c></row>`)
+    asked(file, { edit: 'setCells', at: 'S!C2', values: [[9]] })
+    const cell = (): unknown => { const [sheet] = file.reader.sheets; return sheet === undefined ? undefined : [...sheet.filledRows.values()].flatMap((line) => [...line.values()]).find((c) => c.formula?.kind === 'data_table') }
+    expect(cell()).not.toMatchObject({ result: { state: 'calculated' } })
+    expect(sheetXml(file)).toContain(`<f t="dataTable" ref="D2" dt2D="${says.includes('two') ? 1 : 0}" dtr="${says === 'the only input' ? 0 : 1}"${says === 'the second of two' ? ' r1="A1" del2="1"' : says === 'the first of two' ? ' del1="1" r2="A2"' : ' del1="1"'}/>`)
+    const back = opened(written(file.reader).bytes), [sheet] = back.sheets, again = sheet === undefined ? undefined : [...sheet.filledRows.values()].flatMap((line) => [...line.values()]).find((c) => c.formula?.kind === 'data_table')
+    expect(again?.formula === undefined || sheet === undefined ? '' : formulaText(again.formula, { book: back, sheet })).toBe(inputs)
+    expect(faultsIn(written(file.reader).bytes)).toEqual([])
+  })
+  it('S15 a sensitivity table says in the file that its input was deleted', () => {
+    const file = one('<row r="1"><c r="A1"><v>10</v></c><c r="D1"><f>E1*2</f><v>20</v></c><c r="E1"><v>3</v></c></row><row r="2"><c r="C2"><v>5</v></c><c r="D2"><f t="dataTable" ref="D2" r1="A1"/><v>6</v></c></row>')
+    asked(file, { edit: 'deleteColumns', columns: 'S!A:A' })
+    expect(sheetXml(file)).toContain('<f t="dataTable" ref="C2" dt2D="0" dtr="0" del1="1"/>')
   })
 })

@@ -27,7 +27,7 @@ export function meanwhileChecks({ test, open, mod }) {
     }],
     ['S01 a change beside the cell asks nothing', async (page) => {
       await seed(page, [['Sheet1!A1', 5]]); await goTo(page, 'A1'); await page.keyboard.type('7')
-      await other(page, typed('Sheet1!A2', 9), row('Sheet1!1'), { edit: 'setStyle', range: 'Sheet1!A2', bold: true }); await page.keyboard.press('Enter'); await settled(page)
+      await other(page, typed('Sheet1!A2', 9), row('Sheet1!1'), { edit: 'setStyle', range: 'Sheet1!A2', font: { bold: true } }); await page.keyboard.press('Enter'); await settled(page)
       test(await cell(page, 'Sheet1', 2, 1) === 7 && await asked(page) === '', `It goes to the cell that moved: ${await cell(page, 'Sheet1', 2, 1)}`)
     }],
     ['S01 the sheet is deleted while somebody types on it', async (page) => {
@@ -41,12 +41,13 @@ export function meanwhileChecks({ test, open, mod }) {
       if (again === 0) test(await page.evaluate(() => navigator.clipboard.readText()) === '77', 'The text is on the clipboard')
     }],
     ['S01 rows move while a question about a refused text is open', async (page) => {
-      await seed(page, [['Sheet1!A2', 20], ['Sheet1!A3', 30]]); await goTo(page, 'A2'); await page.keyboard.type('=SUM(1,,,)+)'); await page.keyboard.press('Enter'); await page.waitForTimeout(100)
+      await seed(page, [['Sheet1!A2', 20], ['Sheet1!A3', 30]]); await goTo(page, 'A2'); await page.keyboard.type('=A3+SUM(1,,,)+)'); await page.keyboard.press('Enter'); await page.waitForTimeout(100)
       const title = await asked(page); await other(page, row('Sheet1!1')); await press(page, 'Type it again')
       test(title !== '' && await page.getByLabel('Go to a cell or a name').inputValue() === 'A3', `The text goes back to the cell it was typed in, which is now ${await page.getByLabel('Go to a cell or a name').inputValue()}`)
+      test(await bar(page) === '=A4+SUM(1,,,)+)', `And it still means the same cell: ${await bar(page)}`)
     }],
     ['S11 rows move while a warning is open', async (page) => {
-      await other(page, typed('Sheet1!A2', 20), typed('Sheet1!A1', 10), { edit: 'setInputRule', range: 'Sheet1!A2', rule: { kind: 'whole', is: 'between', value: 1, and: 50, onWrong: 'warn', title: 'High', message: 'High' } }); await goTo(page, 'A2'); await page.keyboard.type('99'); await page.keyboard.press('Enter'); await page.waitForTimeout(100)
+      await other(page, typed('Sheet1!A2', 20), typed('Sheet1!A1', 10), { edit: 'setInputRule', range: 'Sheet1!A2', rule: { allow: 'wholeNumber', is: 'between', value: 1, and: 50 }, whenWrong: { do: 'warn', title: 'High', text: 'High' } }); await goTo(page, 'A2'); await page.keyboard.type('99'); await page.keyboard.press('Enter'); await page.waitForTimeout(100)
       const title = await asked(page); await other(page, row('Sheet1!1')); await press(page, 'Keep it'); await page.waitForTimeout(100)
       for (let i = 0; i < 2 && await asked(page) !== ''; i++) { await press(page, 'Type it again'); await page.keyboard.press('Enter'); await page.waitForTimeout(100); if (await asked(page) !== '') await press(page, 'Keep it') }
       await settled(page); const now = [await cell(page, 'Sheet1', 2, 1), await cell(page, 'Sheet1', 3, 1)]
@@ -94,9 +95,9 @@ export function meanwhileChecks({ test, open, mod }) {
     }],
     ['U06 a second finger while the first one drags', async (page) => {
       await seed(page, [['Sheet1!A1', 1], ['Sheet1!A2', 2]]); await goTo(page, 'A1:A2'); const box = await page.locator('.ao-grid').boundingBox(), from = { x: box.x + 34 + 64, y: box.y + 22 + 40 }
-      const finger = (kind, id, x, y) => page.evaluate(([type, pointerId, clientX, clientY]) => { const { target } = globalThis.grip ??= { target: document.elementFromPoint(clientX, clientY) }; target.setPointerCapture = () => undefined; target.hasPointerCapture = () => false; target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId, pointerType: 'touch', isPrimary: pointerId === 11, button: type === 'pointermove' ? -1 : 0, clientX, clientY })) }, [kind, id, x, y])
+      const finger = (kind, id, x, y) => page.evaluate(([type, pointerId, clientX, clientY]) => { const { target } = globalThis.grip ??= { target: document.elementFromPoint(clientX, clientY) }; Element.prototype.setPointerCapture = () => undefined; Element.prototype.hasPointerCapture = () => false; target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId, pointerType: 'touch', isPrimary: pointerId === 11, button: type === 'pointermove' ? -1 : 0, clientX, clientY })) }, [kind, id, x, y])
       await finger('pointerdown', 11, from.x, from.y); await finger('pointermove', 11, from.x, from.y + 40); await finger('pointerdown', 12, from.x + 200, from.y + 100); await finger('pointermove', 12, from.x + 200, from.y + 120); await finger('pointerup', 12, from.x + 200, from.y + 120); await page.waitForTimeout(80)
-      const early = await page.evaluate(() => globalThis.host.received.length); await finger('pointermove', 11, from.x, from.y + 60); await finger('pointerup', 11, from.x, from.y + 60); await settled(page)
+      const early = await page.evaluate(() => globalThis.host.received.length); await finger('pointermove', 11, from.x, from.y + 50); await finger('pointerup', 11, from.x, from.y + 50); await settled(page)
       const now = await Promise.all([3, 4, 5, 6].map((r) => cell(page, 'Sheet1', r, 1)))
       test(early === 0 && now.join() === '3,4,5,', `The second finger ends nothing, and the first one fills to where it stops: ${early} edits early, ${now}`)
     }],
@@ -106,9 +107,28 @@ export function meanwhileChecks({ test, open, mod }) {
       test(high.join() === '' || high.join() === '6', `No other row gets the height: ${high.join() === '' ? 'none' : high}`)
     }],
     ['S06 rows move while a dialog holds their addresses', async (page) => {
-      await seed(page, [['Sheet1!A1', 3], ['Sheet1!A2', 2], ['Sheet1!A3', 1], ['Sheet1!A4', 9]]); await goTo(page, 'A1:A3'); await command(page, 'Data', 'Sort in another way'); await other(page, row('Sheet1!1')); await page.waitForTimeout(60)
+      await seed(page, [['Sheet1!A1', 3], ['Sheet1!A2', 2], ['Sheet1!A3', 1], ['Sheet1!A4', 9]]); await goTo(page, 'A1:A3'); await command(page, 'Data', 'Sort by several columns'); await other(page, row('Sheet1!1')); await page.waitForTimeout(60)
       const sent = await page.evaluate(() => globalThis.host.received.length); await press(page, 'Sort'); await page.waitForTimeout(100)
       test(await page.evaluate(() => globalThis.host.received.length) === sent && await asked(page) !== '', `The old addresses are not used: "${await asked(page)}"`)
+    }],
+    ['S01 the file closes while somebody types', async (page) => {
+      await goTo(page, 'A1'); await page.keyboard.type('7'); await page.waitForTimeout(60)
+      const before = await page.evaluate(() => globalThis.host.view().unfinished), after = await page.evaluate(() => { globalThis.host.finish(); return [globalThis.host.view().unfinished, globalThis.host.view().waiting] }); await settled(page)
+      test(before === 1 && after.join() === '0,1' && await cell(page, 'Sheet1', 1, 1) === 7, `The number is on its way before the page goes: ${before} unfinished, then ${after}`)
+      await goTo(page, 'A1'); await page.keyboard.press('F2'); test(await page.evaluate(() => globalThis.host.view().unfinished) === 0, 'A cell that is only looked at holds nothing up'); await page.keyboard.press('Escape')
+      await page.keyboard.type('=A3+SUM(1,,,)+)'); await page.keyboard.press('Enter'); await page.waitForTimeout(80)
+      test(await page.evaluate(() => globalThis.host.view().unfinished) === 1 && await asked(page) !== '', 'A text that was not taken counts until the person answers')
+      await press(page, 'Leave it out'); test(await page.evaluate(() => globalThis.host.view().unfinished) === 0, 'And not after that')
+    }],
+    ['U05 a way round the editor with the keyboard', async (page) => {
+      const where = () => page.evaluate(() => { const at = document.activeElement; return at.closest('.ao-bar, .ao-formula-bar, .ao-tabs, .ao-status, .ao-panel-room')?.classList.item(0) ?? (at.matches('.ao-sheet-field') ? 'cells' : at.tagName) })
+      await goTo(page, 'A1'); await page.keyboard.type('12'); const seen = []
+      for (let i = 0; i < 6; i++) { await page.keyboard.press('F6'); seen.push(await where()) }
+      await settled(page); test(await cell(page, 'Sheet1', 1, 1) === 12, 'A number that is half typed goes in first')
+      test(new Set(seen).size === 5 && seen.includes('cells') && seen[0] === seen[5], `F6 goes round: ${seen.join(', ')}`)
+      for (let i = 0; i < 6; i++) { await page.keyboard.press('F6'); if (await where() === 'cells') break }
+      await page.keyboard.press('Shift+F6'); const back = await where(); await page.keyboard.press('F6'); test(back !== 'cells' && await where() === 'cells', `Shift and F6 go back: ${back}`)
+      test((await page.locator('.ao-sheet-field').getAttribute('aria-description')).includes('F6'), 'A screen reader says so')
     }],
   ]
   return async (only) => { for (const [name, go] of cases) { if (only !== undefined && !name.includes(only)) continue; console.log(name); try { await open('empty', go) } catch (error) { test(false, error.message.split('\n')[0]) } } }

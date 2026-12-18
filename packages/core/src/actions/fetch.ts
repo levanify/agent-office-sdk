@@ -30,7 +30,7 @@ export const fetch = reads({
     changes: z.array(giving({ id, revision: z.int(), by: z.string(), at: z.string(), says: z.string().optional(), via: z.string().optional(), request: z.string().optional(), decisions: z.array(decision).optional().describe('For a merge: who chose what where two changes clashed') })).optional(),
     differences: z.array(giving({ place: z.string(), before: cell.optional(), after: cell.optional(), textBefore: z.string().optional(), textAfter: z.string().optional() })).optional(),
     sources: z.array(giving({ place: z.string(), id: id.optional(), from: z.string(), state: word(traceState).optional().describe('cited: a source is named. no_source: typed, and nothing says where it is from. calculated: from what stands below it, one step deeper. The others are about a linked number, as in notCurrent'), depth: z.int().optional(), value: z.string().optional(), now: z.string().optional().describe('What the source says now, when that has changed') })).optional(),
-    notCurrent: staleNumbers.notCurrent.optional().describe('Linked numbers here that are not what their source says now'), notCheckable: staleNumbers.notCheckable,
+    notCurrent: z.optional(staleNumbers.notCurrent), notCheckable: staleNumbers.notCheckable,
     notes: z.array(z.string()).optional(),
     edits: z.array(giving({ name: z.string(), does: z.string(), takes: z.string().optional().describe('What it takes, written like a TypeScript type. A name with a capital letter is said in "shared"'), example: z.unknown().optional() })).optional(),
     shared: z.record(z.string(), z.string()).optional().describe('What the names in "takes" stand for'),

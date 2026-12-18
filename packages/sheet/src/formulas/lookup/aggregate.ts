@@ -7,7 +7,7 @@ import { placeOf, summaryOf } from '../../values/summaries.ts'
 import { Block, Range, Several, failed, failures, isFailure } from '../../values/value.ts'
 
 export const aggregate = defineFunction({
-  name: 'AGGREGATE', takes: ['number', 'number', 'arrays*'], least: 3, gives: 'range', errors: 'swallowed',
+  name: 'AGGREGATE', takes: ['number', 'number', 'arrays*'], least: 3, gives: 'range', errors: 'swallowed', asks: ['rows shown'],
   calculate: (desk, code, option, inputs) => {
     const which = Math.trunc(code), how = Math.trunc(option), out = { totals: how < 4, hidden: how % 2 === 1, filtered: 'nobody knows', errors: how % 4 > 1 } as const
     if (which < 1 || which > 19 || how < 0 || how > 7) return failures.value

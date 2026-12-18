@@ -1,3 +1,4 @@
+import type { BesideCells } from '../model/beside-cells.ts'
 import type { Scalar } from '../model/cell.ts'
 import type { Desk } from './desk.ts'
 import type { Block, Lambda, Range, Value } from './value.ts'
@@ -28,7 +29,7 @@ export interface FunctionDefinition<Takes extends readonly Take[], Again extends
   readonly least?: number
   readonly errors: 'passed' | 'swallowed'
   readonly gives?: 'one' | 'block' | 'range'
-  readonly moves?: 'with the day' | 'at random'
+  readonly asks?: readonly BesideCells[]
   readonly looks?: 'elsewhere'
   readonly calculate: (desk: Desk, ...inputs: [...AllGiven<Takes>, ...Group<Again>]) => Value
 }
@@ -40,7 +41,7 @@ export interface SheetFunction {
   readonly most: number
   readonly errors: 'passed' | 'swallowed'
   readonly gives: 'one' | 'block' | 'range'
-  readonly moves: 'never' | 'with the day' | 'at random'
+  readonly asks: readonly BesideCells[]
   readonly looks: 'where its inputs say' | 'elsewhere'
   readonly calculate: (desk: Desk, inputs: readonly unknown[]) => Value
 }
@@ -52,7 +53,7 @@ export function defineFunction(d: AnyDefinition): SheetFunction {
   const again = d.again ?? [], open = d.takes.at(-1)?.endsWith('*') === true || again.length > 0
   return Object.freeze({
     name: d.name, takes: d.takes, again, least: d.least ?? d.takes.filter((t) => !/[?*]$/.test(t)).length + again.length, most: open ? mostInputs : d.takes.length,
-    errors: d.errors, gives: d.gives ?? 'one', moves: d.moves ?? 'never', looks: d.looks ?? 'where its inputs say',
+    errors: d.errors, gives: d.gives ?? 'one', asks: d.asks ?? [], looks: d.looks ?? 'where its inputs say',
     calculate: (desk: Desk, inputs: readonly unknown[]): Value => d.calculate(desk, ...inputs),
   })
 }

@@ -152,7 +152,8 @@ describe('moving an organisation', () => {
     const copying = goesOut(all, from)
     await waitsOrEnds(here, copying)
     await pause.goOn()
-    const saved = !isRefusal(await edit)
+    const its2 = await edit, saved = !isRefusal(its2)
+    console.log(JSON.stringify(its2))
     await copying
     await pause.drop()
     expect(await ben.tryEdit(plan, [{ edit: 'setLine', at: 'L1', to: { text: 'Too late' } }])).toMatchObject(comesLater)

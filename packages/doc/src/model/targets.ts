@@ -14,7 +14,9 @@ export const TextPart = z.union([
   z.strictObject({ from: z.int().min(0), to: z.int().min(0) }).describe('Letters counted from 0. A new paragraph counts as one'),
 ])
 export type TextPart = z.infer<typeof TextPart>
-export const Behind = z.union([z.string().min(1).max(10_000), z.strictObject({ find: z.string().min(1).max(10_000), which: z.int().min(1) })]).describe('The words that it stands behind. If they appear more than once: { "find": "in 2030", "which": 2 }. Left out means the end')
+const OneOf = z.union([z.string().min(1).max(10_000), z.strictObject({ find: z.string().min(1).max(10_000), which: z.int().min(1) })])
+export const Before = OneOf.describe('Or the words that the second paragraph begins with. If they appear more than once: { "find": "In 2030", "which": 2 }')
+export const Behind = OneOf.describe('The words that it stands behind. If they appear more than once: { "find": "in 2030", "which": 2 }. Left out means the end')
 export const Where = z.union([z.literal('start'), z.literal('end'), z.strictObject({ after: At }), z.strictObject({ before: At })]).describe('"start", "end", { "after": "paragraph 3" } or { "before": "table 2" }')
 export type Where = z.infer<typeof Where>
 export type Invalid = Refusal<'invalid'>
@@ -57,7 +59,8 @@ export function textAt(doc: DocReader, address: string): TextPlace | Invalid {
   return words !== undefined && markOf(text) !== words.was ? haveChanged() : { id: at.id, holder: element, paragraphs, text, words }
 }
 const haveChanged = (): Invalid => refuse('invalid', 'The words there have changed since. Read that paragraph again')
-interface AtWords { readonly before?: string | undefined; readonly behind?: string | { readonly find: string; readonly which: number } | undefined; readonly offset?: number | undefined }
+type OneOf = z.infer<typeof OneOf>
+interface AtWords { readonly before?: OneOf | undefined; readonly behind?: OneOf | undefined; readonly offset?: number | undefined }
 export function offsetAt(doc: DocReader, { element, spot }: FoundBlock, { before, behind, offset }: AtWords, side: 'from' | 'to' = 'to'): number | Invalid {
   const { text } = doc.inline(element), find = before ?? behind, words = find === undefined ? spot.words : stretchOf(text, typeof find === 'string' ? { find } : find)
   if (isRefusal(words)) return words

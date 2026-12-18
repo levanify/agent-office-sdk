@@ -1,10 +1,12 @@
-import { KeptXml, isRefusal, lastingText, record, type LastingTextSchema } from '@office/core'
+import { KeptXml, isRefusal, lastingText, record, refuse, type LastingTextSchema, type Refusal } from '@office/core'
 import { attribute, element, readXml, writeXml, type Element } from '@office/ooxml'
 import type { z } from 'zod'
 import { base64, fromBase64 } from './base64.ts'
-import { makeChart, type Chart } from './chart.ts'
+import { cellChanges } from './cells-to-change.ts'
+import { makeChart, seriesOf, type Chart } from './chart.ts'
 import type { ChartSpec } from './chart-spec.ts'
-import { changedWorkbook, freeSheetName, newWorkbook, regionOf, roomFor, type Region } from './embedded-workbook.ts'
+import { cellsReadByKept } from './derived.ts'
+import { changedInPlace, disagreement, newWorkbook, openWorkbook, withOwnSheet, type Disagreement, type Shown } from './embedded-workbook.ts'
 import { readChart, type OpenedChart } from './read-chart.ts'
 import { layoutOf, type TableSource } from './table-layout.ts'
 import { writeChart } from './write-chart.ts'
@@ -31,20 +33,44 @@ const checked = (spec: ChartSpec): Chart => {
   if (isRefusal(chart)) throw new Error(chart.message)
   return chart
 }
-const sameTable = (a: ChartSpec, b: ChartSpec, at: TableSource, before: TableSource): boolean => JSON.stringify([at, layoutOf(a, at).columns]) === JSON.stringify([before, layoutOf(b, before).columns])
+const placesIn = (spec: ChartSpec): readonly Shown[] => {
+  const { plot } = spec, labels = plot.kind === 'dots' ? undefined : plot.rows.labels, all = [...(labels === undefined ? [] : [{ from: labels.from, values: labels.levels.length === 1 ? labels.levels[0] ?? [] : [] }])]
+  for (const s of seriesOf(spec)) all.push({ from: s.name?.from, values: [s.name?.text ?? null] }, { from: s.labels?.cells?.from, values: s.labels?.cells?.texts ?? [] }, ...('keys' in s ? [s.x, s.y, ...(s.size === undefined ? [] : [s.size])] : [s.values]))
+  return all.flatMap(({ from, values }) => (from === undefined ? [] : [{ from, values }]))
+}
 
-export function saveChart(chart: Chart, before?: { readonly files: ChartFiles; readonly chart: Chart | undefined }): ChartFiles {
-  const bytes = before?.files.workbook, old = before?.chart?.spec, { source } = chart.spec
-  let next = chart, workbook = bytes
-  if (source.kind === 'table') {
-    const was = old?.source.kind === 'table' ? old.source : undefined, linked = withPointer(chart.spec, 'c:externalData', element('c:externalData', { 'r:id': workbookId }, [element('c:autoUpdate', { val: 0 })]))
-    const region: Region | undefined = old === undefined || was === undefined || was.sheet !== source.sheet || was.row !== source.row || was.column !== source.column ? undefined : regionOf(layoutOf(old, was).columns), { columns } = layoutOf(chart.spec, source)
-    if (bytes === undefined) { workbook = newWorkbook(columns, source); next = checked(linked) } else if (old !== undefined && was !== undefined && sameTable(chart.spec, old, source, was)) next = checked(linked)
-    else {
-      const stays = region !== undefined && roomFor(bytes, source, regionOf(columns), region), at: TableSource = stays ? source : { kind: 'table', sheet: freeSheetName(bytes, 'Chart data'), row: 1, column: 1 }
-      next = checked({ ...linked, source: at })
-      workbook = changedWorkbook(bytes, columns, at, stays ? region : undefined)
-    }
+export type Replacing = 'all_numbers' | 'a_part'
+interface Before { readonly files: ChartFiles; readonly chart: Chart | undefined }
+interface Booked { readonly spec: ChartSpec; readonly workbook: Uint8Array | undefined }
+const outsideSays = 'The numbers of this chart are in a workbook outside this file. Use setChartData to give it numbers of its own', plainSource: TableSource = { kind: 'table', sheet: 'Sheet1', row: 1, column: 1 }
+const disagrees = ({ cell, held, shown }: Disagreement): Refusal<'would_lose'> => refuse('would_lose', `${cell} in the workbook of this chart holds ${String(held ?? 'nothing')}, and the chart shows ${String(shown ?? 'nothing')}. Use setChartData to say what the chart shows now. The workbook then keeps its cells, and the chart gets a sheet of its own`)
+function booked(spec: ChartSpec, source: TableSource, before: Before | undefined, replacing: Replacing): Booked | Refusal<'would_lose'> {
+  const bytes = before?.files.workbook, old = before?.chart?.spec, was = old?.source.kind === 'table' ? old.source : undefined, isOutside = bytes === undefined && pointer(spec, 'c:externalData', 'r:id') !== undefined
+  const { columns } = layoutOf(spec, source), oldColumns = old === undefined || was === undefined ? undefined : layoutOf(old, was).columns, stays = was !== undefined && was.sheet === source.sheet && was.row === source.row && was.column === source.column
+  const own = (at: TableSource): ChartSpec => ({ ...withPointer(spec, 'c:externalData', element('c:externalData', { 'r:id': workbookId }, [element('c:autoUpdate', { val: 0 })])), source: at })
+  const changes = stays ? cellChanges(columns, oldColumns, source) : []
+  if (stays && changes.length === 0 && (bytes !== undefined || isOutside)) return { spec, workbook: bytes }
+  if (isOutside && replacing === 'a_part') return refuse('would_lose', outsideSays)
+  if (bytes === undefined) { const at = isOutside ? plainSource : source; return { spec: own(at), workbook: newWorkbook(columns, at) } }
+  const book = openWorkbook(bytes)
+  if (book === undefined) return refuse('would_lose', 'The workbook of this chart is of a kind that cannot be changed here. Make a new chart with these numbers')
+  if (stays) {
+    const done = changedInPlace(book, source, changes, cellsReadByKept(spec))
+    if (done.kind === 'done') return { spec, workbook: done.workbook }
+    if (done.kind === 'disagrees' && replacing === 'a_part') return disagrees(done.at)
+  } else if (replacing === 'a_part' && old !== undefined) {
+    const found = disagreement(book, placesIn(old))
+    if (found !== undefined) return disagrees(found)
   }
-  return { xml: writeChart(next), workbook, overlay: before?.files.overlay }
+  const made = withOwnSheet(book, columns)
+  return { spec: own(made.source), workbook: made.workbook }
+}
+export function changedFiles(chart: Chart, before: Before | undefined, replacing: Replacing): ChartFiles | Refusal<'would_lose'> {
+  const { source } = chart.spec, done = source.kind === 'table' ? booked(chart.spec, source, before, replacing) : { spec: chart.spec, workbook: before?.files.workbook }
+  return isRefusal(done) ? done : { ...before?.files, xml: writeChart(done.spec === chart.spec ? chart : checked(done.spec)), workbook: done.workbook }
+}
+export function saveChart(chart: Chart, before?: Before): ChartFiles {
+  const files = changedFiles(chart, before, 'all_numbers')
+  if (isRefusal(files)) throw new Error(files.message)
+  return files
 }

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
 import { sheet } from '@office/sheet'
-import { good, listIn } from './test-office.ts'
+import { good, listIn, matching, saying } from './test-office.ts'
 import { agentsOffice, Changed, model, slide, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
 const Edit = z.object({ name: z.string(), does: z.string(), takes: z.string(), example: z.unknown() }), Property = z.looseObject({ properties: z.record(z.string(), z.unknown()).optional() })
@@ -43,7 +43,7 @@ describe('what an agent reads is short, in order and complete', () => {
   }, 60_000)
   it('T18 L05 names the place that a source was given to, in every type', async () => {
     const web = 'https://example.com/report', places = { spreadsheet: 'Sheet1!B5', deck: 'Slide 1/Title 1', document: 'paragraph 1' }
-    for (const [type, at] of Object.entries(places)) expect(listIn(await agent.edits(id(type), [{ edit: 'citeSource', at, web }]), 'changes', Changed).map((c) => c.place), type).toEqual([expect.stringContaining(at) as unknown])
+    for (const [type, at] of Object.entries(places)) expect(listIn(await agent.edits(id(type), [{ edit: 'citeSource', at, web }]), 'changes', Changed).map((c) => c.place), type).toEqual([saying(at)])
   }, 60_000)
   it('T18 says an empty cell in one word', async () => {
     const { cells } = await agent.reads(id('spreadsheet'), 'Sheet1!B1:C2')
@@ -66,7 +66,7 @@ describe('what an agent reads is short, in order and complete', () => {
     const reply = good(await other.triesEdits(book, [{ edit: 'setCells', at: 'Sheet1!F1', values: [[3]] }])), changes = listIn(reply, 'changes', Changed)
     expect(changes[0]).toMatchObject({ place: 'Sheet1!B7', was: '14', now: { value: 21 } })
     expect(changes.length).toBeLessThan(110)
-    expect(reply).toMatchObject({ moved: 400, notes: [expect.stringMatching(/^\d+ more places changed/) as unknown] })
+    expect(reply).toMatchObject({ moved: 400, notes: [matching(/^\d+ more places changed/)] })
     expect(JSON.stringify(reply).length).toBeLessThan(16_000)
   }, 60_000)
 })

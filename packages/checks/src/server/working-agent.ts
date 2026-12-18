@@ -17,7 +17,7 @@ export class WorkingAgent {
   async tries(name: ActionName, input: Fields): Promise<Reply | Refusal> {
     const { request, seen } = this.#said, reply = await this.#who.send(name, { ...(request === '' ? {} : { request, seen: [seen] }), ...(reading.has(name) ? {} : { changeId: this.#who.changeId() }), ...input })
     this.#said.calls++
-    this.#said.characters += JSON.stringify({ ...reply, picture: undefined }).length
+    this.#said.characters += JSON.stringify(reply, (key, value: unknown) => (key === 'picture' ? undefined : value)).length
     if (isRefusal(reply)) { this.#said.refusals++; return reply }
     this.#said.request = idIn(reply, 'request')
     this.#said.seen = idIn(reply, 'seen')

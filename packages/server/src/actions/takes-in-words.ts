@@ -33,7 +33,7 @@ const limits = ({ minimum, maximum }: Shape): string => {
 }
 const fieldName = (name: string): string => (/^[A-Za-z_]\w*$/.test(name) ? name : JSON.stringify(name))
 const quoted = (value: unknown): string => (typeof value === 'string' ? `'${value}'` : JSON.stringify(value))
-const called = (field: string): string => `${field.slice(0, 1).toUpperCase()}${field.slice(1).replace(/ies$/, 'y').replace(/([^s])s$/, '$1')}`
+const called = (field: string): string => `${field.slice(0, 1).toUpperCase()}${field === 'series' ? 'eries' : field.slice(1).replace(/ies$/, 'y').replace(/([^s])s$/, '$1')}`
 
 class Writing {
   readonly #names = new Map<string, string>()
@@ -41,19 +41,17 @@ class Writing {
   readonly #isAlone: boolean
   constructor(all: readonly Shape[]) {
     this.#isAlone = all.length < 2
-    const seen = new Map<string, { count: number; readonly fields: Map<string, number>; readonly shape: Shape }>()
+    const seen = new Map<string, { readonly count: number; readonly fields: readonly string[]; readonly shape: Shape }>()
     const look = (shape: Shape, field: string): void => {
-      const key = JSON.stringify(shape), had = seen.get(key) ?? { count: 0, fields: new Map<string, number>(), shape }
-      had.count++
-      if (field !== '') had.fields.set(field, (had.fields.get(field) ?? 0) + 1)
-      seen.set(key, had)
-      if (had.count === 1) for (const [name, part] of partsOf(shape)) look(part, name === '' || name === 'one' || name === 'each' ? field : name)
+      const key = JSON.stringify(shape), { count = 0, fields = [] } = seen.get(key) ?? {}
+      seen.set(key, { count: count + 1, fields: field === '' ? fields : [...fields, field], shape })
+      if (count === 0) for (const [name, part] of partsOf(shape)) look(part, name === '' || name === 'one' || name === 'each' ? field : name)
     }
     for (const shape of all) for (const [name, part] of partsOf(shape)) look(part, name)
     const taken = new Set<string>()
     for (const [key, { count, fields, shape }] of seen) {
       if (count < 2 || this.#written(shape).length < worthAName) continue
-      const [most = 'value'] = [...fields].sort((a, b) => b[1] - a[1]).map(([name]) => name), base = called(most)
+      const [most = 'value'] = [...Map.groupBy(fields, (f) => f)].sort((a, b) => b[1].length - a[1].length).map(([name]) => name), base = called(most)
       let name = base
       for (let n = 2; taken.has(name); n++) name = `${base}${n}`
       taken.add(name)

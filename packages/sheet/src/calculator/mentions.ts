@@ -1,3 +1,4 @@
+import type { BesideCells } from '../model/beside-cells.ts'
 import { functionNamed } from './function-list.ts'
 import type { Tree } from './formula-tree.ts'
 
@@ -13,6 +14,7 @@ const partsOf = (tree: Tree): readonly Tree[] => {
   }
 }
 export const depthOf = (tree: Tree): number => 1 + partsOf(tree).reduce((most, part) => Math.max(most, depthOf(part)), 0)
+export const asksIn = (tree: Tree): readonly BesideCells[] => [...new Set([...(tree.kind === 'call' ? functionNamed(tree.name)?.asks ?? [] : []), ...partsOf(tree).flatMap(asksIn)])]
 export const bindsWords = (tree: Tree): boolean => tree.kind === 'call' && (tree.name === 'LET' || tree.name === 'LAMBDA') || partsOf(tree).some(bindsWords)
 const called = (tree: Tree): readonly Mention[] => tree.kind === 'call' && tree.name !== 'LET' && tree.name !== 'LAMBDA' && functionNamed(tree.name) === undefined ? [{ kind: 'name', name: tree.name, sheet: undefined }] : []
 export const mentionsIn = (tree: Tree): readonly Mention[] => [...(tree.kind === 'name' || tree.kind === 'spot' || tree.kind === 'table' ? [tree] : called(tree)), ...partsOf(tree).flatMap(mentionsIn)]

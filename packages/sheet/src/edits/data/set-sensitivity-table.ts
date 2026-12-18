@@ -50,7 +50,7 @@ export const setSensitivityTable = defineEdit<WorkbookReader, Workbook>()({
     const leaving = old === undefined || !keepNumbers ? [] : spotsIn(sheet, old.box).filter((s) => { const at = boxIn(sheet, { fromRow: s.row, toRow: s.row, fromColumn: s.column, toColumn: s.column }); return at !== undefined && (box === undefined || !contains(box, at)) })
     return {
       sheet: sheet.id, ...(old === undefined ? {} : { old: old.area }), ...(next === undefined ? {} : { next }), ...(formula === undefined ? {} : { formula: storeFormula(formula) }), mayCover, oldIsFine,
-      kept: leaving.flatMap((s) => { const cell = sheet.cell(s.row, s.column); return cell === undefined ? [] : [{ ...s, content: frozenContent(cell) ?? {} }] }),
+      kept: leaving.flatMap((s) => { const cell = sheet.cell(s.row, s.column); return cell === undefined ? [] : [{ ...s, content: frozenContent(book, cell) ?? {} }] }),
     }
   },
   check: (book, { sheet, old, next, kept, mayCover, oldIsFine }) => {

@@ -1,3 +1,4 @@
+import { addAll } from '../model/extremes.ts'
 import type { Scalar } from '../model/cell.ts'
 import { hashed } from '../values/hashing.ts'
 import { Block, Lambda, Range, rangesIn } from '../values/value.ts'
@@ -28,12 +29,12 @@ export class Reads {
     return known
   }
   #printOf(node: CellNode): string {
-    const { program } = node, { moment } = this.#desk
+    const { program } = node
     if (program === undefined) return ''
     const named = this.#ranges(node, (problem) => problem)
     let a = hashed(program.text), b = hashed(program.text, 5_381), size = 0
     const add = (text: string): void => { a = hashed(text, a); b = hashed(text, b ^ 0x5bd1e995); size++ }
-    if (this.#desk.daily.has(node)) add(`day ${moment?.day}`)
+    add(this.#stamps(node, named.filter((n) => typeof n !== 'string')))
     for (const found of named) {
       if (typeof found === 'string') { add(found); continue }
       add(`${found.rows}x${found.columns}`)
@@ -54,7 +55,7 @@ export class Reads {
       if (value === undefined) found.push(say('nobody knows'))
       else if (value instanceof Block) found.push(say(`${value.rows}x${value.columns} ${value.filled.rows}x${value.filled.columns} ${[...value.filled.values, value.filled.rest].map(token).join(' ')}`))
       else if (value instanceof Lambda) found.push(say(this.#standing.reachOf(node)?.text ?? ''))
-      else { const ranges = rangesIn([value]); if (ranges.length > 0) found.push(...ranges); else if (typeof value !== 'object' || value === null || 'error' in value) found.push(say(token(value))) }
+      else { const ranges = rangesIn([value]); if (ranges.length > 0) addAll(found, ranges); else if (typeof value !== 'object' || value === null || 'error' in value) found.push(say(token(value))) }
     }
     if (program.pattern?.words === true) found.push(say(`round ${this.#evaluation.round}`))
     return found
@@ -68,15 +69,16 @@ export class Reads {
       seen.add(n)
       this.#evaluation.finish(n)
       add(`${n.name}${this.#contentOf(n)}`)
-      waiting.push(...this.inputs(n))
+      addAll(waiting, this.inputs(n))
     })
     return `${seen.size}:${a}:${b}`
   }
+  #stamps(node: CellNode, ranges: readonly Range[]): string { return this.#desk.stampsOf(node, [...(this.#standing.reachOf(node)?.asks ?? node.program?.pattern?.asks ?? []), ...(node.kind === 'spilling' ? ['merges' as const] : [])], ranges) }
   #contentOf(node: CellNode): string {
     const { kind, state, value, program } = node
     if (kind === 'typed') return token(value)
-    const reach = this.#standing.reachOf(node), said = `${program?.text ?? ''}${reach?.text ?? ''}${reach?.wanders === true ? this.#desk.names.everything : ''}`
-    return state === 'calculated' && !this.#evaluation.loops.has(node) && !this.#desk.drawing.has(node) ? said : `${said}${state}${token(value)}`
+    const reach = this.#standing.reachOf(node), said = `${program?.text ?? ''}${reach?.text ?? ''}${reach?.wanders === true ? this.#desk.names.everything : ''}${this.#stamps(node, this.inputs(node))}`
+    return state === 'calculated' && !this.#evaluation.loops.has(node) && !this.#desk.asking('draws').has(node) ? said : `${said}${state}${token(value)}`
   }
   inputs(node: CellNode): readonly Range[] {
     if (node.kind === 'shown' || node.kind === 'data table') {

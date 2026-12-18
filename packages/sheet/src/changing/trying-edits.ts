@@ -1,11 +1,12 @@
 import { writtenWorkbook, type WrittenBook } from '../calculator/written-workbook.ts'
+import { hashed } from '../values/hashing.ts'
 import { atNine, calculated, contextOf, done, openSheet, type OpenSheet } from './on-the-rich-workbook.ts'
 import { stateText } from './state-text.ts'
 
 export type Asked = Readonly<Record<string, unknown>> & { readonly edit: string }
 export const made = (sheets: WrittenBook['sheets'], names: WrittenBook['names'] = {}): OpenSheet => openSheet(calculated(writtenWorkbook({ sheets, names })))
 export function doing(file: OpenSheet, ...edits: readonly Asked[]): OpenSheet {
-  for (const edit of edits) done(file.request([edit], contextOf('u_1', `k${JSON.stringify(edit).length}x${file.reader.sheets.length}`), atNine))
+  for (const edit of edits) done(file.request([edit], contextOf('u_1', `k${hashed(JSON.stringify(edit))}x${file.reader.sheets.length}`), atNine))
   return file
 }
 export function refusedFor(file: OpenSheet, edit: Asked): string {

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { good, idIn, listIn } from './test-office.ts'
+import { good, idIn, listIn, saying } from './test-office.ts'
 import { agentsOffice, Changed, model, slide, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
 const cells = (at: string, value: unknown) => ({ edit: 'setCells', at: `Sheet1!${at}`, values: [[value]] }), Also = z.object({ id: z.string(), place: z.string() })
@@ -27,7 +27,7 @@ describe('what an agent knows of its own edits', () => {
   it('T03 still refuses when it names the reply that it read before its own edit', async () => {
     const { seen } = agent.said
     await agent.edits(source, [cells('B3', 330)])
-    expect(await agent.triesEdits(source, [cells('C9', 'See above')], { reliedOn: [seen] })).toMatchObject({ refused: 'changed_since', message: expect.stringContaining('through your own edits') as unknown })
+    expect(await agent.triesEdits(source, [cells('C9', 'See above')], { reliedOn: [seen] })).toMatchObject({ refused: 'changed_since', message: saying('through your own edits') })
   }, 60_000)
   it('T03 refuses what another request of the same person changed, with every place, who it was and what it did', async () => {
     await other.edits(source, [cells('B3', 330), cells('C5', 'Checked')])
@@ -62,7 +62,7 @@ describe('what an agent knows of its own edits', () => {
     const at = Number((await agent.edits(source, [cells('C8', 'Fully diluted')]))['revision'])
     good(await agent.tries('edit', { id: source, baseRevision: at, edits: [cells('C7', 'Eight times profit')], ...behind }))
     const moved = Number((await agent.edits(source, [cells('B3', 330)]))['revision'])
-    expect(await agent.tries('edit', { id: source, baseRevision: moved, edits: [cells('C6', '386 in all')], ...behind })).toMatchObject({ refused: 'changed_since', message: expect.stringContaining('twice') as unknown })
+    expect(await agent.tries('edit', { id: source, baseRevision: moved, edits: [cells('C6', '386 in all')], ...behind })).toMatchObject({ refused: 'changed_since', message: saying('twice') })
   }, 60_000)
   it('L03 L04 names the files whose numbers moved, and one call brings a file up to date and tells only what is different', async () => {
     const deck = await agent.makes('deck', 'Deck', slide(source), { in: office.acme.shared })

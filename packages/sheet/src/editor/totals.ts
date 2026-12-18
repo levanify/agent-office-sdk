@@ -1,5 +1,5 @@
 import type { Lifetime, Stop } from '@office/draw/editor'
-import { shownValue } from '../model/cell.ts'
+import { countedValue } from '../calculator/shown-digits.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import { slowly, type Slow } from './slowly.ts'
 import type { SheetView } from './sheet-view.ts'
@@ -14,7 +14,7 @@ export function* totalsOf(view: SheetView, sheet: SheetReader, choice: Choice): 
     if (++steps % 200 === 0) yield undefined
     if (row === undefined || !boxes.some((b) => row >= b.fromRow && row <= b.toRow) || !ground.shownRow(row)) continue
     for (const [id, cell] of cells) {
-      const column = sheet.columns.positionOf(id), value = shownValue(cell)
+      const column = sheet.columns.positionOf(id), value = countedValue(view.book, cell)
       if (column === undefined || value === null || value === '' || !boxes.some((b) => isInside(b, { row, column }))) continue
       seen.filled++
       if (typeof value !== 'number') continue

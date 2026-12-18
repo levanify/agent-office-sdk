@@ -1,5 +1,6 @@
 import type { ErrorValue, Scalar } from '../model/cell.ts'
 import { columnLetters, readSpot } from '../model/address.ts'
+import { kindsBesideCells, type BesideCells } from '../model/beside-cells.ts'
 import { mostColumns, mostRows } from '../model/ids.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -17,17 +18,17 @@ import { Patterns, Programs } from './programs.ts'
 import { drawn } from './random.ts'
 import { isFree, roomFor } from './room.ts'
 import { roundedAsShown } from './shown-digits.ts'
+import { stampOf } from './stamps.ts'
 import { tableIn, wholeTable, type TableWords } from './table-words.ts'
 import type { Moment } from './today.ts'
 
-const deepestLambda = 160, mostCells = 4_000_000
+const deepestLambda = 160, mostCells = 4_000_000, nobody: ReadonlySet<CellNode> = new Set()
 export class Desktop implements Workplace {
   readonly #book: WorkbookReader
   readonly #evaluation: Evaluation
   readonly #patterns = new Patterns()
-  readonly #daily = new Set<CellNode>()
-  readonly #drawing = new Set<CellNode>()
-  readonly #minding = new Set<CellNode>()
+  readonly #asking: ReadonlyMap<BesideCells, Set<CellNode>> = new Map(kindsBesideCells.map((kind) => [kind, new Set<CellNode>()]))
+  #asked = new Set<BesideCells>()
   #cells: Cells
   #programs: Programs
   #names: Names
@@ -45,16 +46,18 @@ export class Desktop implements Workplace {
     this.#cells = cells
     this.#programs = new Programs(cells, this, this.#patterns)
     this.#names = new Names(this.#book, cells, this.#programs)
-    this.#daily.clear()
-    this.#drawing.clear()
+    for (const nodes of this.#asking.values()) nodes.clear()
     this.#draws.clear()
-    this.#minding.clear()
     return this.#programs
   }
   get programs(): Programs { return this.#programs }
-  get daily(): ReadonlySet<CellNode> { return this.#daily }
-  get drawing(): ReadonlySet<CellNode> { return this.#drawing }
-  get mindingRows(): ReadonlySet<CellNode> { return this.#minding }
+  readonly asking = (kind: BesideCells): ReadonlySet<CellNode> => this.#asking.get(kind) ?? nobody
+  readonly takeAsked = (): ReadonlySet<BesideCells> => { const asked = this.#asked; this.#asked = new Set(); return asked }
+  #ask(kind: BesideCells): CellNode { const here = this.#here(); this.#asking.get(kind)?.add(here); this.#asked.add(kind); return here }
+  readonly stampsOf = (node: CellNode, declared: readonly BesideCells[], ranges: readonly Range[]): string => {
+    const kinds = kindsBesideCells.filter((kind) => declared.includes(kind) || this.asking(kind).has(node)), asked = { node, ranges, sheetAt: (number: number) => this.#cells.sheet(number), moment: this.#moment }, settings = this.roundsAsShown ? `shown ${this.formatOf(node)}` : ''
+    return `${settings}${this.date1904 ? '1904' : ''}${kinds.map((kind) => ` ${kind} ${stampOf(this.#book, kind, asked)}`).join('')}`
+  }
   get names(): Names { return this.#names }
   readonly readNamesAgain = (): void => { this.#names = new Names(this.#book, this.#cells, this.#programs) }
   get moment(): Moment | undefined { return this.#moment }
@@ -72,20 +75,19 @@ export class Desktop implements Workplace {
   get sheetCount(): number { return this.#cells.count }
   get today(): number { return Math.floor(this.now) }
   get now(): number {
-    this.#daily.add(this.#here())
+    this.#ask('day')
     if (this.#moment === undefined) throw this.#evaluation.noDay
     return this.#moment.serial
   }
   readonly random = (): number => {
-    const here = this.#here()
-    this.#drawing.add(here)
+    const here = this.#ask('draws')
     if (this.#evaluation.keepsDraw(here)) throw this.#evaluation.noDraw
     const before = this.#draws.get(here) ?? 0
     this.#draws.set(here, before + 1)
     return drawn(this.#book.calculation.random, here.name, before)
   }
-  readonly forgetCell = (node: CellNode): void => { this.#daily.delete(node); this.#drawing.delete(node); this.#minding.delete(node) }
-  readonly startCell = (): void => { const here = this.#here(); this.#draws.delete(here); this.#daily.delete(here) }
+  readonly forgetCell = (node: CellNode): void => { for (const nodes of this.#asking.values()) nodes.delete(node); this.#draws.delete(node) }
+  readonly startCell = (): void => { const here = this.#here(); this.#draws.delete(here); this.#asking.get('day')?.delete(here) }
   readonly read = (range: Range, down: number, right: number): Scalar => {
     const node = range.cell > 0 ? this.#cells.node(range.cell) : this.#cells.at(range.sheet, range.fromRow + down, range.fromColumn + right)
     return node === undefined ? null : this.#evaluation.read(node)
@@ -206,19 +208,16 @@ export class Desktop implements Workplace {
     return this.range(value.sheet, value.fromRow, value.fromColumn, value.fromRow + block.rows - 1, value.fromColumn + block.columns - 1)
   }
   readonly about = (range: Range, down: number, right: number): CellFacts => {
-    this.#minding.add(this.#here())
-    return factsOf(this.#book, this.#sheetAt(range.sheet), range.fromRow + down, range.fromColumn + right)
+    return factsOf(this.#book, this.#sheetAt(range.sheet), range.fromRow + down, range.fromColumn + right, (kind) => { this.#ask(kind) })
   }
-  readonly sheetName = (sheet: number): string => { this.#minding.add(this.#here()); return this.#sheetAt(sheet).name }
+  readonly sheetName = (sheet: number): string => { this.#ask('names'); return this.#sheetAt(sheet).name }
   #sheetAt(number: number): SheetReader {
     const sheet = this.#cells.sheet(number)
     if (sheet === undefined) throw new Error('There is no such sheet')
     return sheet
   }
-  readonly hasRoom = (node: CellNode, block: Block): boolean => isFree(this.#cells, node, roomFor(node, block))
+  readonly hasRoom = (node: CellNode, block: Block): boolean => { this.#ask('merges'); return isFree(this.#cells, node, roomFor(node, block)) }
   get roundsAsShown(): boolean { return this.#book.calculation.precisionAsShown }
-  readonly precise = (node: CellNode, value: Scalar): Scalar => {
-    const sheet = this.#cells.sheet(node.at.sheet)
-    return typeof value !== 'number' || sheet === undefined || !this.roundsAsShown ? value : roundedAsShown(value, this.#book.style(this.#cells.cellOf(node)?.style ?? inheritedStyle(sheet, node.at.rowKey, node.at.columnKey)).numberFormat)
-  }
+  readonly precise = (node: CellNode, value: Scalar): Scalar => (typeof value !== 'number' || !this.roundsAsShown ? value : roundedAsShown(value, this.formatOf(node)))
+  readonly formatOf = (node: CellNode): string => this.#book.style(this.#cells.cellOf(node)?.style ?? inheritedStyle(this.#sheetAt(node.at.sheet), node.at.rowKey, node.at.columnKey)).numberFormat
 }

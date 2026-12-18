@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { madeFile, opened } from '../file/made-file.ts'
-import { atNine, done, contextOf, openSheet, shown, type OpenSheet } from '../changing/on-the-rich-workbook.ts'
+import { atNine, calculated, done, contextOf, openSheet, shown, type OpenSheet } from '../changing/on-the-rich-workbook.ts'
 import { doing, made } from '../changing/trying-edits.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
-import type { WrittenCell } from './written-workbook.ts'
+import { writtenWorkbook, type WrittenCell } from './written-workbook.ts'
 
 type Cells = { readonly [address: string]: WrittenCell }
 const book = (cells: Cells): OpenSheet => made({ S: cells }), type = (at: string, ...values: readonly (string | number)[]) => ({ edit: 'setCells', at: `S!${at}`, values: values.map((v) => [v]) })
@@ -13,7 +13,7 @@ const on = (file: OpenSheet, day: string, edit: Readonly<Record<string, unknown>
 describe('everything that a result rests on', () => {
   it('S15 works a saved sensitivity table out again when a row behind it is hidden', () => {
     const rows = '<row r="1"><c r="A1"><v>2</v></c><c r="D1"><f>SUBTOTAL(109,A1:A2)</f><v>12</v></c></row><row r="2"><c r="A2"><v>10</v></c><c r="C2"><v>5</v></c><c r="D2"><f t="dataTable" ref="D2" r1="A1"/><v>15</v></c></row><row r="3"><c r="E3"><f>D2*100</f><v>1500</v></c></row>'
-    const file = openSheet(saveSnapshot(opened(madeFile({ rows }))))
+    const file = openSheet(saveSnapshot(opened(madeFile({ sheets: [{ rows }] }))))
     doing(file, { edit: 'setHidden', rows: 'Sheet1!2:2', hidden: true })
     expect(shown(file, 'Sheet1!D1 Sheet1!D2 Sheet1!E3')).toEqual([2, 5, 500])
   })
@@ -51,8 +51,8 @@ describe('everything that a result rests on', () => {
     expect(shown(file, 'S!D3 S!E3 S!F3')).toEqual([10, 0, 'P0'])
   })
   it('S19 pastes the numbers as they are shown, when the workbook calculates with those', () => {
-    const file = made({ S: { A1: 1.234_56 } })
-    doing(file, { edit: 'setStyle', range: 'S!A1', numberFormat: '0.00' }, { edit: 'setCalculation', precisionAsShown: true }, { edit: 'copyCells', from: 'S!A1', to: 'S!B1', what: 'values' }, type('C1', '=A1*1000'), type('D1', '=B1*1000'))
+    const file = openSheet(calculated(writtenWorkbook({ sheets: { S: { A1: 1.234_56 } }, calculation: { precisionAsShown: true } })))
+    doing(file, { edit: 'setStyle', range: 'S!A1', numberFormat: '0.00' }, { edit: 'copyCells', from: 'S!A1', to: 'S!B1', what: 'values' }, type('C1', '=A1*1000'), type('D1', '=B1*1000'))
     expect(shown(file, 'S!C1 S!D1')).toEqual([1230, 1230])
   })
   it('N11 draws two numbers for two RAND in one formula, whatever is worked out between them', () => {

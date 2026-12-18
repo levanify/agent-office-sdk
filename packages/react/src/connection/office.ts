@@ -15,12 +15,12 @@ export interface OfficeView { readonly tabs: readonly string[]; readonly screen:
 export interface Selection { readonly file: string; readonly place: string; readonly revision: number }
 export interface OfficeSettings { readonly server: string; readonly token?: string | undefined; readonly signIn?: (() => Promise<string>) | undefined }
 
-const kept = 4, nothingOpen: OfficeView = { tabs: [], screen: { at: 'files' }, marked: new Set(), recent: [], cameFrom: { at: 'files' } }, lists: ReadonlySet<Screen['at']> = new Set(['files', 'search', 'bin', 'shared'])
+const kept = 4, nothingOpen = (): OfficeView => ({ tabs: [], screen: { at: 'files' }, marked: new Set(), recent: [], cameFrom: { at: 'files' } }), lists: ReadonlySet<Screen['at']> = new Set(['files', 'search', 'bin', 'shared'])
 const isSame = (a: Screen, b: Screen): boolean => JSON.stringify(a) === JSON.stringify(b)
 
 export class Office {
   readonly settings: OfficeSettings
-  readonly #store = new Store<OfficeView>(nothingOpen)
+  readonly #store = new Store<OfficeView>(nothingOpen())
   readonly #asked = new Map<string, string>()
   readonly places = new Store<Readonly<Record<string, string>>>({})
   #token: string | undefined
@@ -61,7 +61,7 @@ export class Office {
     this.places.put(Object.fromEntries(Object.entries(this.places.view()).filter(([of]) => of !== id)))
     if (next !== undefined && screen.at === 'file' && screen.id === id) this.#connection?.arrive(next)
   }
-  readonly clear = (): void => { this.#asked.clear(); this.places.put({}); this.#store.put(nothingOpen) }
+  readonly clear = (): void => { this.#asked.clear(); this.places.put({}); this.#store.put(nothingOpen()) }
   #mounted(recent: readonly string[]): readonly string[] { return recent.filter((id, at) => at < kept || this.#connection?.isUnsaved(id) === true) }
   #leaveShown(next?: string): void { const { screen } = this.#store.view(); if (screen.at === 'file' && screen.id !== next) this.#connection?.handOver(screen.id) }
   readonly signIn = (token: string): void => { this.#token = token; this.#connection?.signedInAgain() }

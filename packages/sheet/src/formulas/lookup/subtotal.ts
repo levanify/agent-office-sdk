@@ -4,7 +4,7 @@ import { summaryOf } from '../../values/summaries.ts'
 import { failures } from '../../values/value.ts'
 
 export const subtotal = defineFunction({
-  name: 'SUBTOTAL', takes: ['number', 'values*'], least: 2, errors: 'swallowed',
+  name: 'SUBTOTAL', takes: ['number', 'values*'], least: 2, errors: 'swallowed', asks: ['rows shown'],
   calculate: (desk, code, inputs) => {
     const whole = Math.trunc(code), hidden = whole > 100, which = hidden ? whole - 100 : whole, ranges = rangesOf(inputs)
     if (which < 1 || which > 11) return failures.value

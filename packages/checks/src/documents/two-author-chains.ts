@@ -35,8 +35,7 @@ export function runTwoAuthors(seed: number, length: number, start: Uint8Array): 
     if ('refusal' in mine || 'refusal' in theirs) { if (!('refusal' in mine)) { const file = opened(last); file.replay(mine); last = file.save() } continue }
     const one: Met = after(last, mine, theirs), other: Met = after(last, theirs, mine)
     if (one.kind !== 'both' || other.kind !== 'both') {
-      const gone = [one, other].some((m) => m.kind === 'refused' && m.reason === 'deleted')
-      if ((one.kind === 'both' || other.kind === 'both') && !gone) return wrong(`In one order ${one.kind}${one.kind === 'refused' ? ` ${one.reason}` : ''}, in the other ${other.kind}${other.kind === 'refused' ? ` ${other.reason}` : ''}`)
+      if (one.kind === 'both' || other.kind === 'both') return wrong(`In one order ${one.kind}${one.kind === 'refused' ? ` ${one.reason}` : ''}, in the other ${other.kind}${other.kind === 'refused' ? ` ${other.reason}` : ''}`)
       clashed++
       continue
     }

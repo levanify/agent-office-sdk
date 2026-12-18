@@ -9,14 +9,14 @@ main { flex: 1; min-height: 0; overflow: auto; padding: 12px } [hidden] { displa
 </style></head><body><header><h1 id="title">Agent Office</h1><button id="before" aria-label="Page before" hidden disabled>&#8249;</button><button id="after" aria-label="Page after" hidden disabled>&#8250;</button><button id="open" disabled>Open</button></header><main><p id="where" class="link" hidden></p><div id="shown" aria-live="polite"><p class="soft">Opening the file</p></div></main><script>
 (() => {
   const at = (id) => document.getElementById(id), shown = at('shown'), waiting = new Map(), pages = [undefined]
-  let number = 0, file, place, url, page = 0, round = 0, can, most = {}, last = ''
+  let number = 0, file, place, draft, url, page = 0, round = 0, can, most = {}, last = ''
   const send = (message) => parent.postMessage({ jsonrpc: '2.0', ...message }, '*')
   const ask = (method, params) => new Promise((resolve, reject) => { const id = ++number; waiting.set(id, { resolve, reject }); send({ id, method, params }) })
   const line = (text, look) => { const p = document.createElement('p'); p.textContent = text; if (look) p.className = look; return p }
   const lacks = (what) => can !== undefined && can[what] === undefined
   const showAddress = () => { at('where').textContent = url ?? ''; at('where').hidden = !url }
   const say = (text) => { round++; shown.replaceChildren(line(text)) }
-  const read = async (what, more) => { const reply = await ask('tools/call', { name: 'fetch', arguments: { id: file, what, ...(place ? { place } : {}), ...more } }); if (reply.isError || !reply.structuredContent) throw new Error(reply.structuredContent?.error?.message ?? 'This cannot be shown here'); return reply.structuredContent }
+  const read = async (what, more) => { const reply = await ask('tools/call', { name: 'fetch', arguments: { id: file, what, ...(place ? { place } : {}), ...(draft ? { draft } : {}), ...more } }); if (reply.isError || !reply.structuredContent) throw new Error(reply.structuredContent?.error?.message ?? 'This cannot be shown here'); return reply.structuredContent }
   const textOf = (cell) => cell.state === 'empty' ? '' : String(cell.shown ?? cell.value ?? cell.lastKnown ?? cell.error ?? '')
   const inWords = async (mine) => {
     const reply = await read('content', { limit: 100 }), parts = []
@@ -24,7 +24,7 @@ main { flex: 1; min-height: 0; overflow: auto; padding: 12px } [hidden] { displa
     if (reply.cells) { const box = document.createElement('div'), table = document.createElement('table'); box.className = 'wide'; for (const row of reply.cells) { const tr = table.insertRow(); for (const cell of row) tr.insertCell().textContent = textOf(cell) } box.append(table); parts.push(box) }
     for (const { text } of reply.text ?? []) parts.push(line(text))
     if (reply.next) parts.push(line('There is more. Open the file to see all of it.', 'soft'))
-    at('title').textContent = reply.title ?? ''; shown.replaceChildren(...(parts.length ? parts : [line('This file is empty', 'soft')]))
+    at('title').textContent = (reply.title ?? '') + (draft ? ' (draft)' : ''); shown.replaceChildren(...(parts.length ? parts : [line('This file is empty', 'soft')]))
   }
   const draw = async () => {
     const mine = ++round
@@ -48,7 +48,7 @@ main { flex: 1; min-height: 0; overflow: auto; padding: 12px } [hidden] { displa
     if (event.source !== parent || message?.jsonrpc !== '2.0') return
     const its = message.method === undefined ? waiting.get(message.id) : undefined
     if (its) { waiting.delete(message.id); if (message.error) its.reject(new Error(message.error.message)); else its.resolve(message.result) }
-    if (message.method === 'ui/notifications/tool-input') { file = message.params?.arguments?.id; place = message.params?.arguments?.place }
+    if (message.method === 'ui/notifications/tool-input') { file = message.params?.arguments?.id; place = message.params?.arguments?.place; draft = message.params?.arguments?.draft }
     if (message.method === 'ui/notifications/tool-result') {
       const result = message.params ?? {}; url = result.structuredContent?.url; at('open').disabled = !url; at('open').hidden = lacks('openLinks')
       if (lacks('openLinks')) showAddress()

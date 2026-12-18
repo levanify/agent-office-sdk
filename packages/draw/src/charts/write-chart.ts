@@ -5,7 +5,7 @@ import { kindRules, uris, type KindRule } from './chart-rules.data.ts'
 import type { ChartSpec, Dots, Group, Legend, Line, Rows } from './chart-spec.ts'
 import { declared, putExtension } from './extensions.ts'
 import { memoryElement } from './memory.ts'
-import { layoutOf, type SeriesRefs } from './table-layout.ts'
+import { holdsWords, layoutOf, type SeriesRefs } from './table-layout.ts'
 import { axesElements, joinedTo, titleElement } from './write-axis.ts'
 import { labelData, nameData, numberData, textData } from './write-data.ts'
 import { cellTexts, labelElement, ownTexts } from './write-labels.ts'
@@ -28,7 +28,7 @@ function lineElement(s: Line, rule: KindRule, rows: Rows, writing: Writing): Ele
   return assembled(rule.series, 'c:ser', [...common(s, rule, rows.keys, writing), labels, numberData('c:val', s.values, writing.refs?.get(s.number)?.values ?? s.values.from)])
 }
 function dotsElement(s: Dots, rule: KindRule, writing: Writing): Element {
-  const refs = writing.refs?.get(s.number), words = s.x.values.some((v) => typeof v === 'string' && !v.startsWith('#'))
+  const refs = writing.refs?.get(s.number), words = holdsWords(s.x.values)
   const x = words ? textData('c:xVal', s.x.values, refs?.x ?? s.x.from) : numberData('c:xVal', s.x, refs?.x ?? s.x.from)
   return assembled(rule.series, 'c:ser', [...common(s, rule, s.keys, writing), x, numberData('c:yVal', s.y, refs?.values ?? s.y.from), s.size === undefined ? undefined : numberData('c:bubbleSize', s.size, refs?.size ?? s.size.from)])
 }

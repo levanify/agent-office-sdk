@@ -1,0 +1,59 @@
+import { vi } from 'vitest'
+import { z } from 'zod'
+import { Connection, type OpenerOf } from './connection.ts'
+import type { Answered, Asked, Door } from './door.ts'
+import { offline } from './failure.ts'
+import { FileConnection } from './file-connection.ts'
+import { Office } from './office.ts'
+import { page, type Page, type Reader } from './small-page-cases.ts'
+import { SmallServer, until } from './small-server-cases.ts'
+
+export class SmallOffice {
+  readonly server: SmallServer
+  readonly office: Office
+  readonly connection: Connection
+  #person = 'ana'
+  #waits: ((answer: string) => void)[] = []
+  #holdsMe = false
+  constructor(server = new SmallServer()) {
+    vi.stubGlobal('window', Object.assign(new EventTarget(), {}))
+    vi.stubGlobal('document', Object.assign(new EventTarget(), { visibilityState: 'visible' }))
+    this.server = server
+    this.office = new Office({ server: 'http://localhost' })
+    const opener: OpenerOf = (parts) => Promise.resolve({ host: new FileConnection<Reader, Page>({ ...parts, type: page }), editor: () => null }), opens = (): Promise<OpenerOf> => Promise.resolve(opener)
+    this.connection = this.office.join((office) => new Connection(office, this.#door(), () => ({ spreadsheet: opens, deck: opens, document: opens })))
+  }
+  readonly me = (person: string): string => JSON.stringify({ person: { id: person, name: person, email: `${person}@example.com`, colour: '#000' }, organisation: { id: 'o_1', name: 'One' }, administrator: true, generation: 'g1' })
+  readonly answerMe = (at: number, person: string): void => { this.#waits[at]?.(this.me(person)) }
+  readonly becomes = (person: string): void => { this.#person = person }
+  readonly holdMe = (): void => { this.#holdsMe = true }
+  get asked(): number { return this.#waits.length }
+  fileOf(id: string): ReturnType<Connection['file']> { return this.connection.file(id) }
+  async opened(id: string): Promise<FileConnection<Reader, Page>['view']> {
+    this.office.open(id)
+    const file = this.fileOf(id)
+    await until(() => { const now = file.view(); return now.state === 'open' && now.opened.host.view().connected }, `${id} is open`)
+    const now = file.view()
+    if (now.state !== 'open') throw new Error('It is not open')
+    return z.custom<FileConnection<Reader, Page>['view']>().parse(now.opened.host.view)
+  }
+  type(id: string, key: string, value: number): void { const now = this.fileOf(id).view(); if (now.state === 'open') now.opened.host.edit([{ edit: 'write', key, value }], `Wrote ${value}`) }
+
+  #door(): Door {
+    const door = this.server.doorFor('ana', 'ana')
+    return { ...door, ask: (asked) => this.#answer(asked, door) }
+  }
+  async #answer(asked: Asked, door: Door): Promise<Answered> {
+    const { path, body } = asked, said = z.looseObject({ what: z.string().optional() }).parse(JSON.parse(typeof body === 'string' ? body : '{}'))
+    const known = { request: 'q_1', seen: 'q_1.1', generation: 'g1' }, give = (text: string): Answered => ({ status: 200, header: () => undefined, text: () => Promise.resolve(text), bytes: () => Promise.resolve(new Uint8Array()) })
+    if (!this.server.up) throw offline()
+    if (path === '/v1/me') return give(this.#holdsMe ? await new Promise<string>((go) => { this.#waits = [...this.#waits, go] }) : this.me(this.#person))
+    if (path === '/v1/ticket') return give('{"ticket":"t"}')
+    if (path === '/sign-out') return give('{}')
+    if (path === '/v1/people') return give(JSON.stringify({ people: [{ id: this.#person, name: this.#person, email: '', colour: '#000' }], teams: [], members: [] }))
+    if (path === '/v1/search') return give(JSON.stringify({ results: [{ id: 'w_1', type: 'workspace', title: 'All' }], ...known }))
+    if (said.what === 'items') return give(JSON.stringify({ id: 'w_1', type: 'workspace', what: 'items', revision: 1, items: [{ id: `a_${this.#person}`, type: 'deck', title: `Private to ${this.#person}` }], ...known }))
+    if (said.what === 'edits') return give(JSON.stringify({ id: 'a_1', type: 'spreadsheet', what: 'edits', revision: 1, edits: [], ...known }))
+    return door.ask(asked)
+  }
+}

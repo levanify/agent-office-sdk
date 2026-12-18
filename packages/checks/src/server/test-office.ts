@@ -28,6 +28,7 @@ export const idIn = (reply: Reply, field = 'id'): string => { const value = repl
 export const numberIn = (reply: Reply, field = 'revision'): number => { const value = reply[field]; if (typeof value !== 'number') throw new Error(`There is no ${field}`); return value }
 
 export const saying = (part: string): unknown => expect.stringContaining(part)
+export const matching = (form: RegExp): unknown => expect.stringMatching(form)
 export const holding = (part: object): unknown => expect.arrayContaining([expect.objectContaining(part)])
 export const anyText = (): unknown => expect.any(String)
 export const listIn = <T>(reply: Reply, field: string, one: z.ZodType<T>): readonly T[] => z.array(one).parse(reply[field] ?? [])

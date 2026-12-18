@@ -16,6 +16,7 @@ import { headingText } from './put-writes.ts'
 import { besideTable, whyTogether } from './kept-apart.ts'
 import type { Recording } from './recording.ts'
 import { releaseRows } from './released-rows.ts'
+import { same } from './same.ts'
 import { renameHeadings, renameTable } from './table-words.ts'
 import { nameOf, whyNotWrite, whyProtected, type WhyNot } from './writing.ts'
 
@@ -75,7 +76,7 @@ export function putTable(to: Recording, sheetId: SheetId, { id, name, area, head
   putGrown(to, grown)
   if (renamed.size > 0) renameHeadings(to, name, renamed)
   const filtered = old?.filter === undefined ? undefined : boxIn(sheet, old.filter.area)
-  if (filtered !== undefined && made.filter?.columns.length !== old?.filter?.columns.length) releaseRows(to, sheetId, filtered)
+  if (filtered !== undefined && !(same(made.filter?.area, old?.filter?.area) && made.filter?.columns.length === old?.filter?.columns.length)) releaseRows(to, sheetId, filtered)
 }
 export type Totals = ReadonlyMap<ColumnKey, (typeof totalKinds)[number]>
 export function putTotals(to: Recording, sheetId: SheetId, id: TableId, totals: Totals | undefined): void {

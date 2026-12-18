@@ -23,7 +23,7 @@ export function GridArea({ view, id }: Open & { readonly id: string }): ReactNod
   const [pointer] = useState(() => new GridPointer(view)), { canvas, scroller, spacer } = view
   return <div data-round="page" className="ao-grid">
     <canvas ref={canvas} className="ao-grid-picture" aria-hidden="true" />
-    <div ref={scroller} className="ao-grid-scroll" onScroll={view.ask} onPointerDown={pointer.down} onPointerMove={pointer.move} onPointerUp={pointer.up} onPointerCancel={pointer.lost} onPointerLeave={pointer.left} onDoubleClick={pointer.twice} onContextMenu={pointer.menu}><div ref={spacer} /></div>
+    <div ref={scroller} className="ao-grid-scroll" onScroll={view.ask} onPointerDown={pointer.down} onPointerMove={pointer.move} onPointerUp={pointer.up} onPointerCancel={pointer.lost} onLostPointerCapture={pointer.lost} onPointerLeave={pointer.left} onDoubleClick={pointer.twice} onContextMenu={pointer.menu}><div ref={spacer} /></div>
     <CellText view={view} /><ReaderCopy view={view} id={id} /><Explained view={view} /><AllHidden view={view} />
   </div>
 }

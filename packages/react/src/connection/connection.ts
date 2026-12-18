@@ -62,7 +62,8 @@ export class Connection {
   readonly #openers: Openers
   readonly #life = new Lifetime()
   readonly #line: LibraryLine
-  readonly #busy = new Set<Store<FileState>>()
+  readonly #attempts = new Map<Store<FileState>, object>()
+  readonly #carried = new Map<string, readonly Kept[]>()
   readonly #files = new Map<string, Store<FileState>>()
   readonly #finishing = new Set<string>()
   #said = 0
@@ -137,13 +138,14 @@ export class Connection {
   readonly offered = (id: string): void => {
     if (this.library.entry(id) === undefined) this.calls.act('fetch', { id, what: 'outline', limit: 1 }).then(({ type, title = '' }) => { const kind = fileKinds.find((k) => k === type); if (kind !== undefined) this.library.learn({ id, kind, title }) }).catch((error: unknown) => { report(error, () => undefined) })
   }
-  readonly again = (id: string, kept: readonly Kept[] = []): void => {
+  readonly again = (id: string): void => {
     const file = this.#files.get(id)
     if (file === undefined) return
+    this.#attempts.delete(file)
     this.#hostOf(id)?.close()
     this.papers.forget(id)
     file.put({ state: 'opening' })
-    void this.#open(id, file, kept)
+    void this.#open(id, file)
   }
   readonly prepare = (kind: FileKind): void => { this.#openers[kind]().catch((error: unknown) => { report(error, () => undefined) }) }
   readonly handOver = (id: string): void => { void this.#hostOf(id)?.finish() }
@@ -168,6 +170,7 @@ export class Connection {
     this.stay(id)
     this.#hostOf(id)?.close()
     this.#files.delete(id)
+    this.#carried.delete(id)
     this.#office.drop(id)
   }
   readonly revisionOf = (id: string): number | undefined => this.#hostOf(id)?.view().revision
@@ -213,18 +216,22 @@ export class Connection {
       this.#files.delete(id)
       if (this.#files.size === 0) { this.#guard?.close(); this.#guard = undefined }
     }
-    if (host !== undefined) life.until(host.subscribe(look))
+    if (host !== undefined) life.follow(host.subscribe, look)
     look()
   }
   #hostOf(id: string): WorkHost<HasMargin> | undefined { const now = this.#files.get(id)?.view(); return now?.state === 'open' ? now.opened.host : undefined }
 
   #watchLibrary(): void { if (document.visibilityState === 'hidden') this.#line.rest(); else if (this.#watching !== undefined && this.session.me !== undefined) this.#line.watch() }
-  #freshen(workspaces: readonly string[]): void { if (this.session.me !== undefined) this.library.changedIn(workspaces).catch((error: unknown) => { report(error, () => undefined) }) }
+  #freshen(workspaces: readonly string[]): void {
+    if (this.session.me === undefined) return
+    this.library.changedIn(workspaces).catch((error: unknown) => { report(error, () => undefined) })
+    for (const shelf of [this.access, this.approvals, this.papers.draft]) void shelf.refresh()
+  }
   #openAll(): void { for (const id of this.#office.view().tabs) if (this.file(id).view().state !== 'open') void this.#open(id, this.file(id)) }
-  async #open(id: string, file: Store<FileState>, kept: readonly Kept[] = []): Promise<void> {
-    const current = (): boolean => this.#files.get(id) === file && file.view().state !== 'open'
-    if (this.#busy.has(file)) return
-    this.#busy.add(file)
+  async #open(id: string, file: Store<FileState>): Promise<void> {
+    const attempt = {}, kept = this.#carried.get(id) ?? [], current = (): boolean => this.#attempts.get(file) === attempt && this.#files.get(id) === file && file.view().state !== 'open'
+    if (this.#attempts.has(file)) return
+    this.#attempts.set(file, attempt)
     try {
       const me = await this.session.who()
       if (me === undefined || !current()) return
@@ -237,13 +244,14 @@ export class Connection {
       this.library.learn({ id, kind, title: about.title ?? snapshot.title })
       const [open, serverDoes] = await Promise.all([this.#openers[kind](), this.#editsOf(kind, id)])
       if (!current()) return
-      const { person } = me, opened = await open({ wire: this.wire, serverDoes, toReview: this.toReview, toApprove: (address, left) => { this.follow(outcomeOf(address), () => undefined, left) }, id, kind, snapshot: { ...snapshot, title: about.title ?? snapshot.title }, me: { id: person.id, name: person.name, colour: person.colour, connection: '' }, openFile: this.#office.open, othersChanged: () => { this.#office.mark(id) }, kept, mayLess: (words) => { this.again(id, words) }, endedFor: () => { this.#forget(id) }, placed: (place) => { this.#office.placed(id, place) }, titled: (title) => { this.library.learn({ id, kind, title }) } })
+      const { person } = me, opened = await open({ wire: this.wire, serverDoes, toReview: this.toReview, toApprove: (address, left) => { this.follow(outcomeOf(address), () => undefined, left) }, id, kind, snapshot: { ...snapshot, title: about.title ?? snapshot.title }, me: { id: person.id, name: person.name, colour: person.colour, connection: '' }, openFile: this.#office.open, othersChanged: () => { this.#office.mark(id) }, kept, mayLess: (words) => { this.#carried.set(id, words); this.again(id) }, endedFor: () => { this.#forget(id) }, placed: (place) => { this.#office.placed(id, place) }, titled: (title) => { this.library.learn({ id, kind, title }) } })
       if (!current()) { opened.host.close(); return }
+      this.#carried.delete(id)
       file.put({ state: 'open', opened })
       this.#toPlace(id, opened)
     } catch (error) {
       report(error, (failure) => { if (current()) file.put({ state: 'failed', failure: failureFrom(failure) }) })
-    } finally { this.#busy.delete(file) }
+    } finally { if (this.#attempts.get(file) === attempt) this.#attempts.delete(file) }
   }
   #editsOf(kind: FileKind, id: string): Promise<ReadonlySet<string> | undefined> {
     const known = this.#serverDoes.get(kind) ?? this.wire.edits(id).catch((error: unknown) => report(error, () => { this.#serverDoes.delete(kind); return undefined }))
@@ -274,6 +282,7 @@ export class Connection {
     this.calls.forgetPerson()
     for (const id of this.#files.keys()) this.#hostOf(id)?.close()
     this.#files.clear()
+    this.#carried.clear()
     this.#serverDoes.clear()
     this.#scope.clear()
     this.#office.clear()
