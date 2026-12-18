@@ -27,7 +27,7 @@ export const deleteTableColumns = (table: string, columns: readonly number[]): R
 export const mergeTableCells = (table: string, cells: string, merge: boolean): RawEdit => said('mergeTableCells', { table, cells, merge })
 export const setTableLayout = (table: string, layout: Change): RawEdit => said('setTableLayout', { table, ...layout })
 export const addPicture = (where: Beside | { readonly in: string }, picture: { readonly upload: string; readonly description: string; readonly width?: number; readonly align?: string }): RawEdit => said('addPicture', { where, ...picture })
-export const replacePicture = (picture: string, upload: string, description?: string): RawEdit => said('replacePicture', { picture, with: upload, description })
+export const replacePicture = (picture: string, upload: string, description?: string): RawEdit => said('replacePicture', { picture, upload, description })
 export const cropPicture = (picture: string, edges: Change): RawEdit => said('cropPicture', { picture, ...edges })
 export const setPosition = (shapes: readonly string[], how: Change): RawEdit => said('setPosition', { shapes, ...how })
 export const insertBreak = (where: Beside, kind: 'page' | 'column' | 'section', starts?: string): RawEdit => said('insertBreak', { where, kind, starts })

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { saveSnapshot } from '../file/snapshot.ts'
 import { shownValue, type Scalar } from '../model/cell.ts'
 import type { Workbook } from '../model/open-workbook.ts'
+import type { WorkbookReader } from '../model/workbook.ts'
 import { sheet } from '../public.ts'
 import { Calculator } from './calculate.ts'
 import { RecordedResults } from './settle.ts'
@@ -16,7 +17,7 @@ function randomFrom(seed: number): Random {
   return (most) => { n = Math.imul(n, 1_103_515_245) + 12_345 >>> 0; return Math.floor(n / 4_294_967_296 * most) }
 }
 class CircularWorkbook {
-  readonly #file: OpenArtifact<unknown, Workbook>
+  readonly #file: OpenArtifact<WorkbookReader, Workbook>
   #made = 0
   #changes: readonly Recorded[] = []
   constructor(cells: { readonly [address: string]: WrittenCell }) {

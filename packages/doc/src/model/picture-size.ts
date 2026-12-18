@@ -35,10 +35,10 @@ function readJpeg(bytes: Uint8Array, view: DataView): Found | undefined {
 const readGif = (bytes: Uint8Array, view: DataView): Found | undefined => (bytes.length > 12 && letters(bytes, 0, 4) === 'GIF8' ? { type: 'image/gif', ending: 'gif', across: view.getUint16(6, true), down: view.getUint16(8, true), dots: undefined, turned: 0 } : undefined)
 
 export function uploadedPicture(context: Pick<Context, 'upload'>, id: string): NewPicture | Refusal<'invalid'> {
-  const file = context.upload(id)
-  if (file === undefined) return refuse('invalid', `There is no upload "${id}". Upload the picture first`)
-  if (file.bytes.length > 50 * 1024 * 1024) return refuse('invalid', 'That picture is larger than 50 MB')
-  const { bytes } = file, view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), read = readPng(bytes, view) ?? readJpeg(bytes, view) ?? readGif(bytes, view)
+  const bytes = context.upload(id)
+  if (bytes === undefined) return refuse('invalid', `There is no upload "${id}". Upload the picture first`)
+  if (bytes.length > 50 * 1024 * 1024) return refuse('invalid', 'That picture is larger than 50 MB')
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), read = readPng(bytes, view) ?? readJpeg(bytes, view) ?? readGif(bytes, view)
   if (read === undefined || read.across === 0 || read.down === 0) return refuse('invalid', 'That file is not a PNG, JPEG or GIF picture. Save it as one of those first')
   if (read.across * read.down > 200_000_000) return refuse('invalid', 'That picture has more than 200 million dots')
   const dots = read.dots !== undefined && read.dots >= 20 && read.dots <= 2_400 ? read.dots : 96

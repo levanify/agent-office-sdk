@@ -21,11 +21,11 @@ const size = z.number().min(0.1).max(100_000).optional()
 export const addPicture = defineEdit<DeckReader, Deck>()({
   ...asChanges, name: 'addPicture', role: 'editor', refuses: ['deleted'], says: 'Adds an uploaded PNG, JPEG, GIF or BMP picture to a slide, or into an empty box of its layout',
   input: z.strictObject({
-    at: At.describe('A slide, or an empty box on it such as "Slide 2/Picture Placeholder 3"'), picture: z.string().min(1).describe('The ID of an upload'), description: z.string().max(10_000).describe('What it shows, for people who cannot see it'),
+    at: At.describe('A slide, or an empty box on it such as "Slide 2/Picture Placeholder 3"'), upload: z.string().min(1).describe('The ID of an upload'), description: z.string().max(10_000).describe('What it shows, for people who cannot see it'),
     position: z.strictObject({ x: z.number(), y: z.number(), width: size, height: size }).optional().describe('In points. With one size the other follows. Left out means the middle of the slide'), name: ShapeName.optional(),
   }),
   resolve: (deck, input, context) => {
-    const picture = uploadedPicture(context, input.picture), slide = slideAt(deck, input.at)
+    const picture = uploadedPicture(context, input.upload), slide = slideAt(deck, input.at)
     if (isRefusal(slide)) return slide
     if (isRefusal(picture)) return picture
     const media = placeMedia(deck, picture.bytes, picture.type), tree = deck.tree(slide.path), number = freeNumber(tree), natural = picture
@@ -42,5 +42,5 @@ export const addPicture = defineEdit<DeckReader, Deck>()({
     const shape = newPicture({ id: newShapeId(context), number, name: input.name ?? `Picture ${number - 1}`, description: input.description, position: plain({ x: given?.x ?? (width - across) / 2, y: given?.y ?? (height - down) / 2, width: across, height: down }) }, stretchedPicture('p:blipFill', media.path))
     return changes([...media.changes, { kind: 'addShape', slide: slide.id, after: topOf(tree), xml: keptXml(shape) }])
   },
-  example: { at: 'Slide 1', picture: 'u_logo', description: 'The company logo', position: { x: 60, y: 60, width: 120 } },
+  example: { at: 'Slide 1', upload: 'u_logo', description: 'The company logo', position: { x: 60, y: 60, width: 120 } },
 })

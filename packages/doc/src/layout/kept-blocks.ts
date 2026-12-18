@@ -3,10 +3,11 @@ import { idOf } from '../model/tree.ts'
 import type { KnownBlock, LayoutWork } from './layout-work.ts'
 import { keyOf } from './shown-paragraph.ts'
 import type { Around } from './stack.ts'
-import type { BlockStrips, Carry } from './strips.ts'
+import type { BlockStrips, Carry, Floats } from './strips.ts'
 
 const most = 4
-const sameCarry = (a: Carry, b: Carry): boolean => a === b || (a.after === b.after && (a.floats === b.floats || (a.floats.until === b.floats.until && a.floats.left === b.floats.left && a.floats.right === b.floats.right && a.floats.barrierFrom === b.floats.barrierFrom && a.floats.barrierTo === b.floats.barrierTo)))
+const sameFloats = (a: Floats, b: Floats): boolean => a === b || (a.until === b.until && a.left === b.left && a.right === b.right && a.barriers.length === b.barriers.length && a.barriers.every((x, i) => x.from === b.barriers[i]?.from && x.to === b.barriers[i].to))
+const sameCarry = (a: Carry, b: Carry): boolean => a.after === b.after && sameFloats(a.floats, b.floats)
 const changes = ({ doc }: LayoutWork, e: Element): boolean => { const { fields, notes, objects } = doc.holds(e); return fields || notes || objects }
 function wordsOf(e: Element, work: LayoutWork): string {
   let words = ''

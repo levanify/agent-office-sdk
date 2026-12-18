@@ -16,8 +16,8 @@ export const deleteShapes = (shapes: readonly string[]): RawEdit => ({ edit: 'de
 export const setShapeStyle = (shapes: readonly string[], look: Readonly<Record<string, unknown>>): RawEdit => ({ edit: 'setShapeStyle', shapes, look })
 export const addShape = (slide: string, kind: string, position: Box & Partial<Pick<Placing, 'flipH' | 'flipV'>>, more: Readonly<Record<string, unknown>> = {}): RawEdit => ({ edit: 'addShape', slide, kind, position: rounded({ ...position }), ...more })
 
-export const addPicture = (at: string, picture: string, description: string, position?: { readonly x: number; readonly y: number }): RawEdit => ({ edit: 'addPicture', at, picture, description, ...(position === undefined ? {} : { position: rounded(position) }) })
-export const replacePicture = (picture: string, by: string): RawEdit => ({ edit: 'replacePicture', picture, with: by })
+export const addPicture = (at: string, upload: string, description: string, position?: { readonly x: number; readonly y: number }): RawEdit => ({ edit: 'addPicture', at, upload, description, ...(position === undefined ? {} : { position: rounded(position) }) })
+export const replacePicture = (picture: string, upload: string): RawEdit => ({ edit: 'replacePicture', picture, upload })
 export const cropPicture = (picture: string, shares: Readonly<Record<'left' | 'top' | 'right' | 'bottom', number>>): RawEdit => ({ edit: 'cropPicture', picture, ...shares })
 
 export type SlideSpot = 'start' | 'end' | { readonly after: string } | { readonly before: string }

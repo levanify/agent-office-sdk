@@ -10,9 +10,9 @@ import { asSteps } from '../undo/put-back.ts'
 export const replacePicture = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'replacePicture',
   says: 'Shows another picture in the same place. It keeps the proportions of the new one, inside the frame of the old one',
-  input: z.strictObject({ picture: At, with: z.string().min(1).max(400).describe('The ID of an upload'), description: z.string().max(2_000).optional().describe('What the new one shows. The old description stays if you leave it out') }),
+  input: z.strictObject({ picture: At, upload: z.string().min(1).max(400).describe('The ID of an upload'), description: z.string().max(2_000).optional().describe('What the new one shows. The old description stays if you leave it out') }),
   resolve: (doc, input, context) => {
-    const at = drawingAt(doc, input.picture), next = uploadedPicture(context, input.with)
+    const at = drawingAt(doc, input.picture), next = uploadedPicture(context, input.upload)
     if (isRefusal(at)) return at
     if (isRefusal(next)) return next
     if (at.picture === undefined) return refuse('invalid', `${input.picture} is a chart or a drawing, not a picture`)
@@ -20,5 +20,5 @@ export const replacePicture = defineEdit<DocReader, Doc>()({
     const scale = Math.min(frame.width / (lying ? next.height : next.width), frame.height / (lying ? next.width : next.height)), box = { width: next.width * scale, height: next.height * scale }
     return making.steps(insteadOf(doc, [changedDrawing(at.element, at.number, (d) => { const shown = withBox(withPicture(withCropped(d, noCrop), relation, next.turned), box, next.turned); return input.description === undefined ? shown : withDescription(shown, input.description) })]))
   },
-  example: { picture: 'picture 1', with: 'u_logo' },
+  example: { picture: 'picture 1', upload: 'u_logo' },
 })

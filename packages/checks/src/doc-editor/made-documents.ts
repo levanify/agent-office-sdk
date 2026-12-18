@@ -5,7 +5,7 @@ import { contextFrom, did, sampleSteps } from '../documents/sample-document.ts'
 const flag = 'iVBORw0KGgoAAAANSUhEUgAAADwAAAAoCAMAAACVZWnNAAAACVBMVEUfTnn///8udbYHwbsWAAAAVElEQVR42u3VOw4AIAwC0OL9D+1oTGpDg7+h7G8ErIWxOIW/wBjJYsxJYYDSnF1o0vqata6mraf3YoDXhQtfxu+KofVZWxJtw7T11HZbe4z65xO4A7WcCXx3JeXHAAAAAElFTkSuQmCC'
 const flagBytes = (): Uint8Array => Uint8Array.from(atob(flag), (c) => c.charCodeAt(0))
 export function sampleWithComment(): Uint8Array {
-  const file = new OpenArtifact(doc, doc.empty('Second quarter')), made = contextFrom('s'), context: Context = { ...made, upload: (id) => (id === 'u_logo' ? { bytes: flagBytes(), type: 'image/png', name: 'flag.png' } : made.upload(id)) }, ben = { ...context, author: 'u_ben', authorName: 'Ben' }
+  const file = new OpenArtifact(doc, doc.empty('Second quarter')), made = contextFrom('s'), context: Context = { ...made, upload: (id) => (id === 'u_logo' ? flagBytes() : made.upload(id)) }, ben = { ...context, author: 'u_ben', authorName: 'Ben' }
   for (const step of sampleSteps) did(file, [step], context)
   did(file, [{ edit: 'setPosition', shapes: ['picture 1'], width: 120 }], context)
   did(file, [{ edit: 'addComment', at: 'paragraph 4', text: 'Is this the number after the audit?' }], ben)

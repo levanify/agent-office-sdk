@@ -3,6 +3,7 @@ import { artifact } from '../store/artifact.ts'
 import { change as changes } from '../store/change.ts'
 import { draftFile } from '../store/draft-file.ts'
 import { job } from '../store/job.ts'
+import { upload } from '../store/upload.ts'
 import { workspace } from '../store/workspace.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { packed, type HeldFile } from './held.ts'
@@ -50,15 +51,17 @@ export function someoneHolds(held: HeldFile, touches: readonly Touch[], connecti
   return undefined
 }
 
-function contextFor(work: Work, role: Role | undefined, now: string, isMissing: (wanted: Wanted) => void): Context {
+interface Lacks { readonly file: (id: string) => void; readonly upload: (id: string) => void }
+function contextFor(work: Work, role: Role | undefined, now: string, brought: ReadonlyMap<string, Uint8Array | undefined>, lacks: Lacks): Context {
   const { who } = work.asking
   const opened = (id: string): Opened | undefined => {
     const source = work.opened(id)
-    if (source === undefined && !work.asked(id)) isMissing({ artifact: id, branch: 'main', how: 'source' })
+    if (source === undefined && !work.asked(id)) lacks.file(id)
     return source?.role === undefined || source.row.gone ? undefined : source
   }
   return {
-    ids: { next: () => freshId('x').slice(2) }, author: who?.person_id ?? 'Agent Office', authorName: who?.person ?? 'Agent Office', isOwner: role === 'owner', now, upload: () => undefined,
+    ids: { next: () => freshId('x').slice(2) }, author: who?.person_id ?? 'Agent Office', authorName: who?.person ?? 'Agent Office', isOwner: role === 'owner', now,
+    upload: (id) => { if (!brought.has(id)) lacks.upload(id); return brought.get(id) },
     linked: (id, address): LinkedRange | undefined => {
       const source = opened(id), value = source?.held.file.valueAt(address)
       return source === undefined || value === undefined ? undefined : { ...value, artifact: ArtifactId.parse(id), address: Address.parse(address), revision: source.held.revision }
@@ -67,6 +70,22 @@ function contextFor(work: Work, role: Role | undefined, now: string, isMissing: 
   }
 }
 
+async function bytesOf(work: Work, id: string): Promise<Uint8Array | undefined> {
+  const path = (await work.tx.one(upload.one, { id }))?.path
+  return path === null || path === undefined ? undefined : work.world.files.get(work.asking.organisation, path)
+}
+const numbered = ({ refusal, index }: Attempt): Refusal => (index === 0 ? refusal : refuse(refusal.refused, `Edit ${index + 1}: ${refusal.message}`))
+async function made(work: Work, opened: Opened, now: string, make: Plan['make']): Promise<Recorded | Refusal> {
+  const brought = new Map<string, Uint8Array | undefined>()
+  for (;;) {
+    const files: Wanted[] = [], uploads = new Set<string>(), lacks: Lacks = { file: (id) => { files.push({ artifact: id, branch: 'main', how: 'source' }) }, upload: (id) => { uploads.add(id) } }
+    const tried = make(opened.held, contextFor(work, opened.role, now, brought, lacks), { now, fresh: 'no' })
+    if (files.length === 0 && uploads.size === 0) return isRefusal(tried) || !('refusal' in tried) ? tried : numbered(tried)
+    if (!isRefusal(tried) && !('refusal' in tried)) opened.held.file.takeBack(tried)
+    if (files.length > 0) throw new NeedMore(files)
+    for (const id of uploads) brought.set(id, await bytesOf(work, id))
+  }
+}
 export function resolvedAt(held: HeldFile, base: number, edits: readonly RawEdit[], context: Context, settle: SettleContext): readonly StoredEdit[] | Attempt {
   return held.asOf(base, () => {
     const tried = held.file.request(edits, context, settle)
@@ -127,15 +146,9 @@ export async function save(work: Work, opened: Opened, plan: Plan): Promise<Chan
   const { held, row, draft } = opened, now = await zonedNow(work, opened.row.workspace_id), today = now.slice(0, 10)
   if (draft === undefined) { const no = await claim(work, opened); if (no !== undefined) return no }
   if (draft === undefined && isOld(opened, today)) await settleDay(work, opened, plan.author, now)
-  const cited = new Set(held.file.cites().map(citedAs)), missing: Wanted[] = [], made = plan.make(held, contextFor(work, opened.role, now, (w) => { missing.push(w) }), { now, fresh: 'no' })
-  const failed = isRefusal(made) ? made : 'refusal' in made ? made.refusal : undefined
-  if (missing.length > 0) {
-    if (!isRefusal(made) && !('refusal' in made)) held.file.takeBack(made)
-    throw new NeedMore(missing)
-  }
-  if (failed !== undefined) return 'index' in made && made.index > 0 ? refuse(failed.refused, `Edit ${made.index + 1}: ${failed.message}`) : failed
-  if (isRefusal(made) || 'refusal' in made) return refuse('invalid', 'Nothing was done')
-  const change = await write(work, opened, made, plan, draft === undefined ? today : null)
+  const cited = new Set(held.file.cites().map(citedAs)), recorded = await made(work, opened, now, plan.make)
+  if (isRefusal(recorded)) return recorded
+  const change = await write(work, opened, recorded, plan, draft === undefined ? today : null)
   const no = await keepSources(work, row.id, held.file.cites(), cited)
   if (no !== undefined) return no
   if (draft === undefined) {

@@ -8,7 +8,7 @@ export function contextFrom(start: string, author = 'u_one'): Context {
   let count = 0
   return {
     ids: { next: () => `${start}${(++count).toString(36).padStart(5, '0')}` }, author, authorName: 'One Person', now: settling.now,
-    upload: (id) => (id === 'u_logo' ? { bytes: bytesOf(png), type: 'image/png', name: 'logo.png' } : undefined),
+    upload: (id) => (id === 'u_logo' ? bytesOf(png) : undefined),
     linked: (artifact, address): LinkedRange | undefined => (/^Model!C\d+$/.test(address) ? { artifact: ArtifactId.parse(artifact), address: Address.parse(address), revision: 4, mark: 'm1', format: '#,##0.0', rows: [[{ kind: 'number', number: Amount.parse(48.2) }]], shown: [['48.2']], old: false } : undefined),
   }
 }

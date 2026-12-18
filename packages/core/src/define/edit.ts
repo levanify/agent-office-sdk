@@ -28,7 +28,7 @@ export interface Context {
   readonly isOwner?: boolean
   readonly now: string
   readonly linked: (artifact: string, address: string) => LinkedRange | undefined
-  readonly upload: (id: string) => { readonly bytes: Uint8Array; readonly type: string; readonly name: string } | undefined
+  readonly upload: (id: string) => Uint8Array | undefined
   readonly source?: (artifact: string, revision: number) => unknown
   readonly leaveToServer?: () => void
 }
@@ -87,6 +87,7 @@ const types: unique symbol = Symbol('types')
 interface StepParts<Reader, Writer> {
   readonly name: string
   readonly version: number
+  readonly stored: z.ZodType
   readonly confirm: (state: Reader, recorded: unknown) => Prepared<Writer> | Refusal
   readonly again: (file: Writer, recorded: unknown) => Undo<Writer>
   readonly own: (recorded: unknown) => unknown
@@ -94,12 +95,14 @@ interface StepParts<Reader, Writer> {
 class Step<Reader, Writer> {
   readonly name: string
   readonly version: number
+  readonly stored: z.ZodType
   readonly confirm: (state: Reader, recorded: unknown) => Prepared<Writer> | Refusal
   readonly #again: (file: Writer, recorded: unknown) => Undo<Writer>
   readonly #own: (recorded: unknown) => unknown
   constructor(parts: StepParts<Reader, Writer>) {
     this.name = parts.name
     this.version = parts.version
+    this.stored = parts.stored
     this.confirm = parts.confirm
     this.#again = parts.again
     this.#own = parts.own
@@ -156,7 +159,7 @@ function parts<Reader, Writer extends Reader, Name extends string, Stored, Reaso
     const said = frozen(stored.data)
     return d.check(state, said) ?? new PreparedEdit<Writer>(d.name, d.version, said, d.touches(state, said), (file) => d.check(file, said) ?? d.apply(file, said))
   }
-  return { name: d.name, version: d.version, confirm, again: (file, recorded) => d.apply(file, d.stored.parse(recorded)), own: (recorded) => frozen(d.stored.parse(recorded)) }
+  return { name: d.name, version: d.version, stored: d.stored, confirm, again: (file, recorded) => d.apply(file, d.stored.parse(recorded)), own: (recorded) => frozen(d.stored.parse(recorded)) }
 }
 
 export function defineEdit<Reader, Writer extends Reader>() {
@@ -178,7 +181,7 @@ export interface Through<Reader, Writer, OwnReader, OwnWriter> { readonly read: 
 function partsThrough<Reader, Writer extends Reader, OwnReader, OwnWriter>(step: Step<OwnReader, OwnWriter>, through: Through<Reader, Writer, OwnReader, OwnWriter>): StepParts<Reader, Writer> {
   const same = (undo: Undo<OwnWriter>): Undo<Writer> => new UndoStep<Writer>(undo.edit, undo.version, undo.recorded)
   return {
-    name: step.name, version: step.version, own: (recorded) => Step.own(step, recorded), again: (file, recorded) => same(replay(step, through.write(file), recorded)),
+    name: step.name, version: step.version, stored: step.stored, own: (recorded) => Step.own(step, recorded), again: (file, recorded) => same(replay(step, through.write(file), recorded)),
     confirm: (state, recorded) => {
       const ready = step.confirm(through.read(state), recorded)
       return isRefusal(ready) ? ready : new PreparedEdit<Writer>(ready.edit, ready.version, ready.recorded, ready.touches, (file) => { const undo = ready.run(through.write(file)); return isRefusal(undo) ? undo : same(undo) })

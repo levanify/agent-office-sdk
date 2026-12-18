@@ -1,4 +1,4 @@
-import { isHiddenObject } from '@office/draw'
+import { isNotForAll } from '@office/draw'
 import { child, elementsOf, everyElement, withAttributes, withChildren, type Element, type Node } from '@office/ooxml'
 import type { DocReader } from './doc.ts'
 import { relationTypes } from './parts.ts'
@@ -49,5 +49,5 @@ export function nothingToHide(doc: DocReader, e: Element, known: ReadonlySet<str
 }
 function isOpen(doc: DocReader, e: Element, known: ReadonlySet<string>): boolean {
   const [accepted] = settled(e, acceptAll)
-  return accepted === e && ![...everyElement(e)].some(isHiddenObject) && !leftOut.has(e.name) && cleanTree(doc, e, known, 'screen') === e
+  return accepted === e && ![...everyElement(e)].some(isNotForAll) && !leftOut.has(e.name) && cleanTree(doc, e, known, 'screen') === e
 }

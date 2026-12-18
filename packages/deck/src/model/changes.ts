@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { Amount, KeptXml, UserText, listOf, placeFrom, record, refuse, some, type NonEmpty, type Refusal, type Touch } from '@office/core'
 import { elementsOf, type Element } from '@office/ooxml'
-import { Link, LinkId, Source, SourceId } from '@office/draw'
+import { ChartStep, Link, LinkId, Source, SourceId, applyChartStep, chartStepTouches, whyNotChartStep } from '@office/draw'
 import { cellPlace } from './cells.ts'
 import type { Deck, DeckReader } from './deck.ts'
 import { KeptBytes, ShapeId, SlideId, TableColumnId, TableRowId } from './ids.ts'
@@ -36,6 +36,7 @@ export const DeckChange = z.discriminatedUnion('kind', [
   record({ kind: z.literal('link'), id: LinkId, link: Link.optional() }),
   record({ kind: z.literal('source'), id: SourceId, source: Source.optional() }),
   record({ kind: z.literal('partXml'), path: UserText, xml: KeptXml }),
+  record({ kind: z.literal('chart'), step: ChartStep }),
 ])
 export type DeckChange = z.infer<typeof DeckChange>
 export const DeckChanges = record({ changes: listOf(DeckChange), count: Amount.optional() })
@@ -137,6 +138,7 @@ function applyOne(deck: Deck, change: Exclude<DeckChange, { readonly kind: 'drop
     }
     case 'link': return [{ kind: 'link', id: change.id, link: deck.margin.putLink(change.id, change.link) }]
     case 'source': return [{ kind: 'source', id: change.id, source: deck.margin.putSource(change.id, change.source) }]
+    case 'chart': return [{ kind: 'chart', step: applyChartStep(deck, change.step) }]
     case 'partXml': {
       const tree = deck.tree(change.path)
       if (tree === undefined) return []
@@ -166,6 +168,7 @@ export function checkChanges(deck: DeckReader, all: DeckChanges): Refusal<'delet
   const newSlides = new Set<string>(), newShapes = new Set<string>()
   for (const change of all.changes) {
     if (change.kind === 'copyPart' && deck.part(change.from) === undefined) return refuse('deleted', 'What should be copied is no longer there')
+    if (change.kind === 'chart') { const why = whyNotChartStep(deck, change.step); if (why !== undefined) return refuse('deleted', why.message); continue }
     if (change.kind === 'addSlide') { newSlides.add(change.entry.id); continue }
     if (change.kind === 'addShape') { for (const id of idsIn(readKept(change.xml))) newShapes.add(id) }
     if (!('slide' in change)) continue
@@ -206,6 +209,7 @@ function touchesOfOne(change: DeckChange): readonly Touch[] {
     case 'setSections': return [{ writes: join('sections'), what: 'content' }]
     case 'relate': return [{ writes: join('part', change.path), what: 'content' }, ...(change.target === undefined ? [] : [{ uses: join('part', change.target), what: 'existence' as const }])]
     case 'partXml': return [{ writes: join('part', change.path), what: 'content' }]
+    case 'chart': return []
     case 'link': case 'source': return [{ writes: join(change.id), what: 'content' }]
     case 'addPart': return isMedia(change.type) ? [] : [{ writes: join('part', change.path), what: 'existence' }, ...change.relations.filter((r) => !r.external).map((r): Touch => ({ uses: join('part', r.target), what: 'existence' }))]
     case 'copyPart': case 'dropPart': return [{ writes: join('part', change.path), what: 'existence' }]
@@ -219,7 +223,7 @@ function notesTouched(deck: DeckReader, all: DeckChanges): readonly Touch[] {
   })
 }
 export function touchesOf(deck: DeckReader, all: DeckChanges): NonEmpty<Touch> {
-  const touches = new Map([...all.changes.flatMap(touchesOfOne), ...notesTouched(deck, all)].map((t) => [JSON.stringify(t), t]))
+  const touches = new Map([...all.changes.flatMap((c) => (c.kind === 'chart' ? chartStepTouches(deck, c.step) : touchesOfOne(c))), ...notesTouched(deck, all)].map((t) => [JSON.stringify(t), t]))
   return some([...touches.values()]) ?? [{ uses: join('title'), what: 'existence' }]
 }
 export const newParts = (changes: readonly DeckChange[]): readonly string[] => changes.flatMap((c) => (c.kind === 'addPart' || c.kind === 'copyPart' ? [c.path] : []))

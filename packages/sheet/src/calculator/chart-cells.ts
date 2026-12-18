@@ -101,7 +101,6 @@ export function cellsOf(book: WorkbookReader, text: string, reading: Reading): C
 }
 
 export const sheetHouse = (book: Pick<WorkbookReader, 'calculation'>): House => ({ size: 10, background: true, from1904: book.calculation.date1904 })
-export interface ChartNow { readonly files: ChartFiles; readonly broken: string | undefined }
 export function freshChart(book: WorkbookReader, files: ChartFiles, { opening = false, leaving }: { readonly opening?: boolean; readonly leaving?: LeavingCell } = {}): ChartNow {
   const opened = openChart(files)
   if (opened.kind === 'kept') return { files, broken: undefined }

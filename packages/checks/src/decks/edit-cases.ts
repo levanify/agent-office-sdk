@@ -3,9 +3,9 @@ const title = 'Slide 1/Title 1', table = 'Slide 2/Table 2', chart = 'Slide 3/Cha
 const data = { labels: ['a', 'b'], series: [{ name: 'Services', values: [1, -2] }] }
 export const everyEdit: readonly EditCase[] = [
   { edit: 'rename', proves: 'E01', inputs: [{ title: 'Näme & <more>' }] },
-  { edit: 'addPicture', proves: 'D10', inputs: [{ at: 'Slide 2', picture: 'u_logo', description: 'Again' }, { at: 'Slide 1', picture: 'u_other', description: '' }] },
+  { edit: 'addPicture', proves: 'D10', inputs: [{ at: 'Slide 2', upload: 'u_logo', description: 'Again' }, { at: 'Slide 1', upload: 'u_other', description: '' }] },
   { edit: 'cropPicture', proves: 'D10', inputs: [{ picture: 'Slide 2/Picture 3', left: 0.1, bottom: 0.25 }] },
-  { edit: 'replacePicture', proves: 'D10', inputs: [{ picture: 'Slide 2/Picture 3', with: 'u_other' }] },
+  { edit: 'replacePicture', proves: 'D10', inputs: [{ picture: 'Slide 2/Picture 3', upload: 'u_other' }] },
   { edit: 'addShape', proves: 'D04', inputs: [{ slide: 'Slide 1', kind: 'star5', position: { x: -10, y: 0, width: 50, height: 50, rotation: 400 }, text: 'a\tb\nc', look: { fill: { from: { theme: 'accent1' }, to: '#FFFFFF' }, line: 'none', shadow: {} } }, { slide: 'Slide 1', kind: 'bentConnector3', position: { x: 10, y: 10, width: 50, height: 0 }, look: { line: { colour: '#FF0000', dash: 'dashed', end: 'arrow' } } }] },
   { edit: 'arrangeShapes', proves: 'D08', inputs: [{ shapes: ['Slide 3/Title 1', 'Slide 3/TextBox 4'], align: 'left' }, { shapes: ['Slide 3/Title 1'], order: 'front' }] },
   { edit: 'copyShapes', proves: 'D08', inputs: [{ shapes: [chart], to: 'Slide 1' }, { shapes: [table, 'Slide 2/Picture 3'], to: 'Slide 2' }] },
@@ -17,7 +17,7 @@ export const everyEdit: readonly EditCase[] = [
   { edit: 'deleteSlides', proves: 'D06', inputs: [{ slides: ['Slide 3', 'Slide 1'] }, { slides: ['Slide 1', 'Slide 2', 'Slide 3'] }] },
   { edit: 'duplicateSlide', proves: 'D06', inputs: [{ slide: 'Slide 1' }, { slide: 'Slide 3', position: 'start' }] },
   { edit: 'moveSlides', proves: 'D06', inputs: [{ slides: ['Slide 3', 'Slide 1'], position: 'end' }] },
-  { edit: 'setBackground', proves: 'D03', inputs: [{ slides: ['Slide 1', 'Slide 2'], background: { picture: 'u_logo' } }, { slides: ['Slide 1'], background: { theme: 'dark1' } }] },
+  { edit: 'setBackground', proves: 'D03', inputs: [{ slides: ['Slide 1', 'Slide 2'], background: { upload: 'u_logo' } }, { slides: ['Slide 1'], background: { theme: 'dark1' } }] },
   { edit: 'setFooter', proves: 'D06', inputs: [{ number: true, date: true, text: 'Confidential' }, { slides: ['Slide 2'], date: '1 May' }] },
   { edit: 'setNotes', proves: 'D11', inputs: [{ slide: 'Slide 1', text: '' }, { slide: 'Slide 2', text: 'New\nnotes' }] },
   { edit: 'setSlide', proves: 'D06', inputs: [{ slide: 'Slide 2', hidden: true, section: 'Second' }, { slide: 'Slide 1', layout: 'Two Content' }] },

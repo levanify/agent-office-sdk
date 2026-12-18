@@ -28,5 +28,5 @@ export function putInstead(view: DeckView, picture: string, file: File): void {
 export function putBackground(view: DeckView, file: File): void {
   const report = (): void => { view.say('We could not send that picture. Try it again') }, { slides } = view.choice
   view.say('Sending the picture')
-  sent(view, file).then((picture) => { if (view.edit([setBackground(slides, { picture })], 'Background')) view.say(undefined) }, report)
+  sent(view, file).then((upload) => { if (view.edit([setBackground(slides, { upload })], 'Background')) view.say(undefined) }, report)
 }

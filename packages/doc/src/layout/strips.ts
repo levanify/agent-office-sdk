@@ -22,6 +22,7 @@ export interface TextStrip extends Common {
   readonly laid: LaidParagraph
   readonly line: number
   readonly lead: number
+  readonly room: number
   readonly left: number
   readonly dress: Dress | undefined
   readonly opens: boolean
@@ -52,7 +53,8 @@ export interface RowStrip extends Common {
   readonly whole: boolean
 }
 export type Strip = TextStrip | RowStrip
-export interface Floats { readonly left: number; readonly right: number; readonly until: number; readonly barrierFrom: number; readonly barrierTo: number }
+export interface Barrier { readonly from: number; readonly to: number }
+export interface Floats { readonly left: number; readonly right: number; readonly until: number; readonly barriers: readonly Barrier[] }
 export interface Carry { readonly after: number; readonly floats: Floats }
 export interface BlockStrips { readonly strips: readonly Strip[]; readonly carry: Carry }
 export interface Stack { readonly strips: readonly Strip[]; readonly after: number; readonly height: number }

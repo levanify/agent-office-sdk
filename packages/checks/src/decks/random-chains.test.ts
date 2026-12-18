@@ -18,7 +18,7 @@ function nextEdit(file: TryDeck, dice: Dice): Asked {
   const general: readonly [Asked, ...(readonly Asked[])] = [
     { edit: 'addSlide', layout: dice.one(['Title Only', 'Two Content', 'Blank']), position: dice.one<unknown>(['start', { after: slide }]), notes: text }, { edit: 'duplicateSlide', slide }, { edit: 'deleteSlides', slides: [slide] }, { edit: 'moveSlides', slides: [slide], position: 'start' },
     { edit: 'setNotes', slide, text }, { edit: 'setSlide', slide, hidden: dice.to(2) === 0, section: dice.one(['A', 'B', null]) }, { edit: 'setFooter', number: true, text: 'f' }, { edit: 'addShape', slide, kind: dice.one(['text', 'rect', 'line']), position: { x: dice.to(500), y: 10, width: 90, height: 40 }, text },
-    { edit: 'addPicture', at: slide, picture: 'u_logo' }, { edit: 'addTable', slide, position: { x: 1, y: 1, width: 300 }, content: [['a', '1'], ['b', '2']] }, { edit: 'replaceText', find: 'e', replacement: text },
+    { edit: 'addPicture', at: slide, upload: 'u_logo', description: 'Logo' }, { edit: 'addTable', slide, position: { x: 1, y: 1, width: 300 }, content: [['a', '1'], ['b', '2']] }, { edit: 'replaceText', find: 'e', replacement: text },
   ]
   const shape = shapes[dice.to(shapes.length)], at = `${entry?.id ?? ''}/${shape?.id ?? ''}`
   if (shape === undefined || dice.to(3) === 0) return dice.one(general)

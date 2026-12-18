@@ -6,9 +6,9 @@ export function textLayout(strip: TextStrip, x: number, y: number): TextLayout {
   const line = strip.laid.lines[strip.line]
   return { lines: line === undefined ? [] : [{ paragraph: 0, line, laid: strip.laid, left: x + strip.left, top: y + strip.lead, column: 0 }], width: 0, height: strip.height, overflow: 0, matrix: undefined, notExact: [] }
 }
-function drawDress({ dress, opens, closes, height, before }: TextStrip, x: number, y: number): readonly Instruction[] {
+function drawDress({ dress, opens, closes, height, before, room }: TextStrip, x: number, y: number): readonly Instruction[] {
   if (dress === undefined) return []
-  const { borders, fill } = dress, left = x + dress.from - (borders.left?.space ?? 0), right = x + dress.to + (borders.right?.space ?? 0), top = opens ? y : y - before, bottom = y + height
+  const { borders, fill } = dress, left = x + dress.from - (borders.left?.space ?? 0), right = x + dress.to + (borders.right?.space ?? 0), top = opens ? y + room : room > 0 ? y + room : y - before, bottom = y + height
   return [
     ...filledBox(rectangle(left, top, right - left, bottom - top), fill), ...(opens ? ruled(borders.top, `M${left} ${top}H${right}`, [0, 1]) : borders.between !== undefined && before > 0 ? ruled(borders.between, `M${left} ${y}H${right}`, [0, 1]) : []),
     ...(closes ? ruled(borders.bottom, `M${left} ${bottom}H${right}`, [0, 1]) : []), ...ruled(borders.left, `M${left} ${top}V${bottom}`, [1, 0]), ...ruled(borders.right, `M${right} ${top}V${bottom}`, [1, 0]),
