@@ -44,7 +44,7 @@ const within = (part: Part | undefined): { readonly part?: Part } => (part === u
 export const setText = (at: string, text: string, part?: Part): RawEdit => ({ edit: 'setText', at, text, ...within(part) })
 export const setTextStyle = (at: string, style: Readonly<Record<string, unknown>>, part?: Part): RawEdit => ({ edit: 'setTextStyle', at, style, ...within(part) })
 export const setParagraphStyle = (at: string, style: Readonly<Record<string, unknown>>, part?: Part): RawEdit => ({ edit: 'setParagraphStyle', at, style, ...within(part) })
-export const replaceText = (find: string, replacement: string, how: { readonly in?: string; readonly matchCase: boolean; readonly wholeWords: boolean }): RawEdit => ({ edit: 'replaceText', find, replacement, ...how })
+export const replaceText = (find: string, replacement: string, how: { readonly in?: readonly string[]; readonly matchCase: boolean; readonly wholeWords: boolean }): RawEdit => ({ edit: 'replaceText', find, replacement, ...how })
 export const setHyperlink = (at: string, to: string | null, how: { readonly part?: Part; readonly whole?: boolean; readonly tip?: string } = {}): RawEdit => ({ edit: 'setHyperlink', at, to, ...how })
 
 export const addChart = (on: string, kind: string, data: unknown, title: string, place: Partial<Box> = {}): RawEdit => ({ edit: 'addChart', on, kind, data, ...(title === '' ? {} : { title }), ...rounded({ ...place }) })

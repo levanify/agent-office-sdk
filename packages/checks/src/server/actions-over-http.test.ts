@@ -1,19 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { refuse, type ActionName, type Refusal } from '@office/core'
-import type { Office, Reply } from '@office/server'
-import { Browser } from './browser.ts'
-import { agentOf, Caller, company, emailOf, good, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Company, type Place } from './test-office.ts'
+import type { Office } from '@office/server'
+import { overHttp } from './over-http.ts'
+import { agentOf, company, emailOf, good, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
-const Refused = z.object({ error: z.object({ refused: z.string(), message: z.string() }) }), Body = z.record(z.string(), z.unknown())
-const overHttp = (who: Caller, origin: string): { readonly caller: Caller; readonly status: () => number } => {
-  const browser = new Browser(origin), last = { status: 0 }
-  return { status: () => last.status, caller: new Caller(who.office, who.key, async (key, name, input) => {
-    const page = await browser.post(`/v1/${name}`, input, { authorization: `Bearer ${key}` }), no = Refused.safeParse(page.json)
-    last.status = page.status
-    return no.success ? refuse(no.data.error.refused, no.data.error.message) : Body.parse(page.json)
-  }) }
-}
 describe('the actions over HTTP', () => {
   let place: Place, office: Office, acme: Company, boss: Caller, ben: Caller, agent: Caller, status: { readonly boss: () => number; readonly ben: () => number; readonly agent: () => number }
   beforeAll(async () => {
@@ -37,7 +27,7 @@ describe('the actions over HTTP', () => {
   it('T10 undoes a change, and the undo itself, and makes a draft when somebody has changed the same place since', async () => {
     const id = await boss.note('Undo', ['a'], acme.shared), change = idIn(await boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'b' } }]), 'change')
     const undone = await boss.do('undo', { of: [change] })
-    expect([undone['status'], boss.status, await ben.lines(id)]).toEqual(['done', 200, ['a']])
+    expect([undone['status'], status.boss(), await ben.lines(id)]).toEqual(['done', 200, ['a']])
     await boss.do('undo', { of: [idIn(undone, 'change')] })
     expect(await ben.lines(id)).toEqual(['b'])
     const number = idIn(await boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { number: 5 } }]), 'change')
@@ -56,7 +46,8 @@ describe('the actions over HTTP', () => {
     expect(await boss.send('restore', { id, revision: 1, baseRevision: 2, changeId: boss.changeId() })).toMatchObject({ refused: 'changed_since' })
     expect(status.boss()).toBe(409)
     good(await boss.approve(await boss.send('delete', { id, changeId: boss.changeId() })))
-    expect([await ben.send('fetch', { id, what: 'content' }), await boss.send('fetch', { id, what: 'content' })]).toMatchObject([{ refused: 'not_found' }, { refused: 'deleted' }])
+    expect(await ben.send('fetch', { id, what: 'content' })).toMatchObject({ refused: 'not_found' })
+    expect(await boss.tryEdit(id, [{ edit: 'deleteLine', at: 'L1' }])).toMatchObject({ refused: 'deleted' })
     expect(status.boss()).toBe(410)
     good(await boss.send('restore', { id, baseRevision: numberIn(await boss.do('fetch', { id: acme.shared, what: 'items' })), changeId: boss.changeId() }))
     expect(await ben.lines(id)).toEqual(['a'])
@@ -78,7 +69,7 @@ describe('the actions over HTTP', () => {
     const asked = await agent.do('share', give), approval = idIn(asked, 'approvalUrl').split('/').at(-1) ?? ''
     expect(asked).toMatchObject({ status: 'waiting_for_approval' })
     expect(await agent.send('decide', { id: approval, item: approval, choice: 'approve', changeId: agent.changeId() })).toMatchObject({ refused: 'not_allowed' })
-    expect([agent.status, (await ben.send('fetch', { id, what: 'content' }))]).toMatchObject([403, { refused: 'not_found' }])
+    expect([status.agent(), (await ben.send('fetch', { id, what: 'content' }))]).toMatchObject([403, { refused: 'not_found' }])
     await boss.do('decide', { id: approval, item: approval, choice: 'approve' })
     expect(await agent.do('share', give)).toMatchObject({ status: 'done' })
     expect(await ben.lines(id)).toEqual(['only mine'])

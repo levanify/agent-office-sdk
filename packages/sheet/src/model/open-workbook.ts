@@ -3,6 +3,7 @@ import type { Margin, WritesMargin } from '@office/draw'
 import { readSpot, writeBox, quotedSheet, type Box, type Spot } from './address.ts'
 import { Axis, type Run } from './axis.ts'
 import type { Area, Cell, Result } from './cell.ts'
+import { whyNoComment } from './comment-place.ts'
 import { addressOfDrawing } from './drawing-place.ts'
 import { inheritedStyle } from './inherited-style.ts'
 import { layoutOf, type SheetLayout } from './meaning.ts'
@@ -94,6 +95,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
     if (fromRow === undefined || toRow === undefined || fromColumn === undefined || toColumn === undefined || this.boxOf(sheet, { fromRow, toRow, fromColumn, toColumn }) === undefined) return undefined
     return UserText.parse(areaName(sheet.id, { fromRow, toRow, fromColumn, toColumn }, spot.whole))
   }
+  readonly whyNoComment = (anchor: UserText): string | undefined => whyNoComment(this, anchor)
   readonly addressOf = (anchor: UserText): string | undefined => {
     const named = readAreaName(anchor), sheet = this.#sheets.find((s) => s.id === named?.sheet)
     if (named === undefined) return addressOfDrawing(this, anchor)

@@ -5,6 +5,7 @@ import { As, SheetName } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
 import { seedFrom } from '../../changing/new-keys.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
+import { whyNoCells } from '../../changing/writing.ts'
 import { afterPosition, newSheetId, Position, sheetSaid } from '../../changing/sheet-inputs.ts'
 import { freeName, sheetReasons, whyNotName } from '../../changing/sheet-names.ts'
 import { whyNotShift } from '../../changing/holds-positions.ts'
@@ -25,7 +26,7 @@ export const copySheet = defineEdit<WorkbookReader, Workbook>()({
     if (isRefusal(after)) return after
     return { from, id: newSheetId(ids), name: words(name ?? freeName(book, book.sheet(from)?.name ?? sheet)), after, seed: words(seedFrom(ids)), ...(as === undefined ? {} : { as: words(as) }) }
   },
-  check: (book, { from, name }) => (book.sheet(from) === undefined ? missing('That sheet') : saysNo(whyNotName(book, name) ?? whyNotShift(book))),
+  check: (book, { from, name }) => { const on = book.sheet(from); return on === undefined ? missing('That sheet') : saysNo(whyNoCells(book, on) ?? whyNotName(book, name) ?? whyNotShift(book)) },
   touches: (_book, { from, name }) => [{ uses: placeFrom(from), what: 'content' }, { writes: placeOfName(name), what: 'content' }],
   apply: (book, { from, id, name, after, seed, as }) => undoable(book, (to) => { copyWhole(to, from, id, name, after, seed); if (as !== undefined) book.name({ as, kind: 'sheet', sheet: id, id }) }),
   example: { sheet: 'Revenue', name: 'Revenue copy' },

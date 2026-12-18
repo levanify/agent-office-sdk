@@ -4,8 +4,8 @@ import { at, letter, Ledger, random } from './sheet-editor-ledger.mjs'
 import { servePage } from './sheet-editor-page.mjs'
 
 const only = process.argv[2], apple = process.platform === 'darwin', mod = apple ? 'Meta' : 'Control'
-let problems = 0
-const test = (ok, text) => { if (!ok) problems++; console.log(`  ${ok ? 'passes ' : 'PROBLEM'}  ${text}`) }
+let problems = 0, planted
+const test = (ok, text) => { if (planted !== undefined) { if (!ok) planted = [...planted, text]; return } if (!ok) problems++; console.log(`  ${ok ? 'passes ' : 'PROBLEM'}  ${text}`) }
 const same = (is, must) => JSON.stringify(is) === JSON.stringify(must)
 const quiet = (page) => page.evaluate(async () => { const frame = () => new Promise((go) => requestAnimationFrame(go)); for (let i = 0; i < 200 && globalThis.host.view().waiting > 0; i++) await new Promise((go) => setTimeout(go, 5)); await frame(); await new Promise((go) => setTimeout(go, 130)); await frame(); await frame() })
 const nameBox = (page) => page.getByLabel('Go to a cell or a name').inputValue()
@@ -88,7 +88,7 @@ async function shortcuts(page) {
   await at('D6', 'Mod+b', [{ edit: 'setStyle', range: 'Model!D6', font: { bold: true } }])
   await at('D6', 'Mod+i', [{ edit: 'setStyle', range: 'Model!D6', font: { italic: true } }])
   await at('D6', 'Mod+u', [{ edit: 'setStyle', range: 'Model!D6', font: { underline: 'single' } }])
-  await at('D6', 'Control+Shift+Digit5', [{ edit: 'setStyle', range: 'Model!D6', numberFormat: '0.0"x"' }])
+  await at('D6', 'Control+Shift+Digit5', [{ edit: 'setStyle', range: 'Model!D6', numberFormat: '0%' }])
   await at('E6', 'Mod+d', [{ edit: 'fillCells', range: 'Model!E5:E6', direction: 'down', mode: 'copy', from: 1 }])
   await at('E7', 'Mod+r', [{ edit: 'fillCells', range: 'Model!D7:E7', direction: 'right', mode: 'copy', from: 1 }])
   await at('D6', 'Delete', [{ edit: 'clearCells', range: 'Model!D6', what: 'content' }])
@@ -137,8 +137,9 @@ async function menus(page) {
   await goTo(page, 'E7'); await button('View'); await item('Unfreeze'); await quiet(page); test((await last())[0].frozenRows === 0, 'Unfreeze from the View menu')
   await page.getByRole('tab', { name: 'Deals' }).dblclick(); await page.getByLabel('Name of this sheet').fill('Buyers'); await page.keyboard.press('Enter'); await quiet(page); test(await page.getByRole('tab', { name: 'Buyers' }).count() === 1 && same((await last())[0], { edit: 'renameSheet', sheet: 'Deals', name: 'Buyers' }), 'A tab gets another name, and shows it')
   await page.getByRole('tab', { name: 'Buyers' }).click(); await goTo(page, 'A2'); await keys(page, 'Mod+Shift+l'); await quiet(page); test((await last())[0].edit === 'setFilter', 'The shortcut puts filter buttons on the table')
-  await goTo(page, 'B1'); await keys(page, 'Alt+ArrowDown'); await page.getByRole('dialog', { name: 'Filter' }).getByLabel('Everything').click(); await page.getByRole('dialog', { name: 'Filter' }).getByLabel('North').click(); await page.getByRole('button', { name: 'Apply' }).click(); await quiet(page); await page.waitForTimeout(150)
+  await goTo(page, 'B1'); await keys(page, 'Alt+ArrowDown'); await page.waitForTimeout(60); const under = (await page.getByRole('dialog', { name: 'Filter' }).boundingBox()).y - (await page.locator('.ao-grid').boundingBox()).y; test(Math.abs(under - 42) <= 2, `The filter menu opens under its button, at ${under.toFixed(0)}`); await page.getByRole('dialog', { name: 'Filter' }).getByLabel('Everything').click(); await page.getByRole('dialog', { name: 'Filter' }).getByLabel('North').click(); await page.getByRole('button', { name: 'Apply' }).click(); await quiet(page); await page.waitForTimeout(150)
   const seen = Object.keys(await seenCells(page)).filter((at) => at.startsWith('A')); test(same(seen, ['A1', 'A2', 'A4']), `The filter leaves ${seen.join(', ')}`)
+  await goTo(page, 'C2'); await keys(page, 'Shift+F10'); const choices = await page.getByRole('menu', { name: 'Cells' }).getByRole('menuitem').count(); test(choices > 5, `Shift and F10 open the menu of the cell, with ${choices} choices`); await keys(page, 'Escape')
   await page.getByRole('button', { name: 'Add a sheet' }).click(); await quiet(page); test(await page.getByRole('tab').count() === 4, 'A new sheet appears at once')
   await page.getByRole('tab', { name: 'Model' }).click(); await page.mouse.click(...await onSheet(page, 'E', 8), { button: 'right' }); await item(/^Trace this cell/); await page.getByRole('button', { name: 'Trace the chosen cell' }).click(); await quiet(page); const inputs = await page.getByRole('region', { name: 'It uses' }).getByRole('button').count(); test(inputs === 2, `The trace lists ${inputs} cells that the growth uses`)
   test((await page.evaluate(() => globalThis.host.received)).length > length, 'Everything went through the host')
@@ -156,6 +157,14 @@ async function together(page) {
   await page.evaluate(() => { globalThis.host.answerAfter(5); globalThis.host.online(false) }); await goTo(page, 'J4'); await page.keyboard.type('77'); await page.keyboard.press('Enter'); await page.waitForTimeout(250); test((await seenCells(page)).J4 === '77' && /offline|connect/i.test(await page.locator('.ao-sheet-foot').textContent()), 'Without a connection typing goes on, and the status line says so')
   await page.evaluate(() => { globalThis.host.online(true) }); await quiet(page); test((await keptCells(page, 'Model')).some(([at, typed]) => at === 'J4' && typed === 77), 'It is saved when the connection is back')
   await page.evaluate(() => { globalThis.host.other([{ edit: 'setCells', at: 'Model!J5', values: [['From Ben']] }]) }); await page.waitForTimeout(250); test((await seenCells(page)).J5 === 'From Ben', 'What another person types appears')
+}
+async function early(from) {
+  const { page, close } = await from.open()
+  try {
+    await page.evaluate(async () => { const open = globalThis.open('large'); globalThis.found = []; const look = () => { const said = /Calculating [^.]*?results?/.exec(document.querySelector('.ao-sheet-foot')?.textContent ?? '')?.[0]; if (said !== undefined && !globalThis.found.includes(said)) globalThis.found.push(said); requestAnimationFrame(look) }; look(); await open; globalThis.host.answerAfter(2_500) })
+    await page.keyboard.press('ArrowRight'); await page.keyboard.type('5'); await page.keyboard.press('Enter'); await page.waitForTimeout(2_000); const seen = await page.evaluate(() => globalThis.found)
+    test(seen.length > 0, `An edit in the first moment of a large file marks the results that wait for it: ${seen.join(', ') || 'nothing said'}`)
+  } finally { await close() }
 }
 async function changedByOthers(page) {
   const other = async (...edits) => { await page.evaluate((list) => { globalThis.host.other(list) }, edits); await quiet(page); await page.waitForTimeout(60) }, undone = async () => { await page.evaluate(() => { globalThis.host.otherUndoes() }); await quiet(page); await page.waitForTimeout(60) }
@@ -175,10 +184,12 @@ async function changedByOthers(page) {
   await open('View', 'Page setup'); await other({ edit: 'setPageSetup', sheet: 'Model', printArea: 'Model!A1:H20' }); await follows('The print area after rows went in above', panel, [{ edit: 'insertRows', before: 'Model!3', count: 2 }]); await follows('The paper direction', () => page.getByLabel('Direction').inputValue(), [{ edit: 'setPageSetup', sheet: 'Model', landscape: true }])
   await goTo(page, 'C11'); await open('Insert and delete', 'Comment'); await follows('A note in the comments panel', () => page.getByLabel('Write a note').inputValue(), [{ edit: 'setNote', cell: 'Model!C11', text: 'Checked by Ben' }]); await follows('The comments', panel, [{ edit: 'addComment', at: 'Model!D7', text: 'Is this right?' }]); await other({ edit: 'addComment', at: 'Model!D7', text: 'Is this right?' }); await follows('Where a comment sits after rows went in above', panel, [{ edit: 'insertRows', before: 'Model!3', count: 2 }])
   await follows('The list of names beside the name box', () => page.getByRole('menu', { name: 'Names in this file', includeHidden: true }).textContent(), [{ edit: 'setName', name: 'Second_rate', means: '=Model!$E$18' }])
-  await open('Formulas', 'Trace'); await goTo(page, 'E7'); await page.getByRole('button', { name: 'Trace the chosen cell' }).click(); await page.waitForTimeout(200)
-  await follows('A result in the trace panel', panel, [set('D6', 3.5)]); await follows('The formula in the trace panel', panel, [{ edit: 'setCells', at: 'Model!E7', values: [['=E5*E6*2']] }]); await follows('The place of a traced cell after rows went in above', panel, [{ edit: 'insertRows', before: 'Model!3', count: 2 }])
+  await open('Formulas', 'Trace'); await goTo(page, 'E7'); await page.getByRole('button', { name: 'Trace the chosen cell' }).click(); await page.waitForTimeout(200); const traced = async () => (await panel()).replace('The file has changed since this list was madeLook again', '')
+  await follows('A result in the trace panel', traced, [set('D6', 3.5)]); await follows('The formula in the trace panel', traced, [{ edit: 'setCells', at: 'Model!E7', values: [['=E5*E6*2']] }]); await follows('The place of a traced cell after rows went in above', traced, [{ edit: 'insertRows', before: 'Model!3', count: 2 }])
   await open('Formulas', 'Check the sheet'); await page.getByRole('button', { name: /^Check / }).first().click(); await page.waitForTimeout(300); const before = await panel(); await other(set('D6', 3.5)); test(before !== await panel() && (await panel()).includes('The file has changed since'), 'The checks panel says that the file has changed since'); await undone()
-  await keys(page, 'Mod+f'); test(await page.getByLabel('Find', { exact: true }).first().isVisible(), 'The find keys work while the keys are in a panel'); await page.getByLabel('Find', { exact: true }).first().fill('2.5'); await keys(page, 'Enter'); await page.waitForTimeout(300); await other(set('D6', 3.5)); test((await panel()).includes('The file has changed since'), 'The find panel says that the file has changed since'); await keys(page, 'Enter'); await page.waitForTimeout(300); test((await panel()).includes('Not found'), 'and finds again when asked'); await undone()
+  await keys(page, 'Mod+f'); test(await page.getByLabel('Find', { exact: true }).first().isVisible(), 'The find keys work while the keys are in a panel'); await page.getByLabel('Find', { exact: true }).first().fill('455'); await keys(page, 'Enter'); await page.waitForTimeout(300); await other(set('D5', 3.5)); test((await panel()).includes('The file has changed since'), 'The find panel says that the file has changed since'); await keys(page, 'Enter'); await page.waitForTimeout(300); test((await panel()).includes('Not found'), 'and finds again when asked'); await undone()
+  const mayChange = async () => [await page.getByRole('button', { name: /^Bold/ }).isEnabled(), await page.getByRole('button', { name: 'Add a sheet' }).count() === 1, await page.locator('textarea.ao-sheet-field').evaluate((field) => !field.readOnly), await page.getByRole('tab', { name: 'Model' }).getAttribute('draggable') === 'true', await page.getByRole('button', { name: 'Replace all' }).evaluate((b) => !b.disabled)]
+  const able = await mayChange(); await page.evaluate(() => { globalThis.host.becomes('viewer') }); await page.waitForTimeout(60); const viewer = await mayChange(); await page.evaluate(() => { globalThis.host.becomes('owner') }); await page.waitForTimeout(60); test(able.every((x) => x) && viewer.every((x) => !x) && (await mayChange()).every((x) => x), `A person who may only look from now on cannot change anything, until they may again: ${able} then ${viewer}`)
   await page.getByRole('tab', { name: 'Deals' }).click(); await goTo(page, 'A1'); await other({ edit: 'setFilter', range: 'Deals!A1:C6', columns: [] }); const menu = async () => { await goTo(page, 'B1'); await keys(page, 'Alt+ArrowDown'); await quiet(page); const says = await page.getByRole('dialog', { name: 'Filter' }).textContent(); await keys(page, 'Escape'); return says }
   await follows('The values in the filter menu', menu, [{ edit: 'setCells', at: 'Deals!B3', values: [['East']] }])
 }
@@ -224,6 +235,23 @@ async function files() {
   }
   test(counts.opened === names.length && counts.errors === 0, `${counts.opened} of ${names.length} real workbooks open, ${counts.sheets} sheets scrolled, ${counts.errors} errors, the slowest took ${(counts.slowest / 1000).toFixed(1)} s`)
 }
+const mistakes = [
+  { what: 'a formula bar that works out its text from the living workbook', file: 'formula-bar.tsx', from: "usePart(view.followers, 'state', () => wordsOfCell(view.book, view.sheet, view.look.choice.active))", to: 'wordsOfCell(view.book, view.sheet, look.choice.active)', find: (page) => changedByOthers(page) },
+  { what: 'sums that are not asked for again', file: 'status-line.tsx', from: "usePart(view.followers, 'totals', () => view.totals.now)", to: 'view.totals.now', find: (page) => changedByOthers(page) },
+  { what: 'Control and an arrow that go one cell', file: 'grid-keys.ts', from: 'jump ? edgeOfData(ground, from, way) : stepTo(ground, from, way)', to: 'stepTo(ground, from, way)', find: (page) => moving(page) },
+  { what: 'a menu that opens over the cell', file: 'sheet-view.ts', from: 'const at = { x, y: y + height }', to: 'const at = { x, y }', find: (page) => menus(page) },
+]
+async function plantedMistakes() {
+  for (const { what, find, ...mistake } of mistakes) {
+    const wrong = await servePage(mistake), { page, errors, close } = await wrong.open('small')
+    planted = []
+    page.setDefaultTimeout(4_000)
+    try { await page.evaluate(() => { globalThis.host.answerAfter(5) }); await find(page) } catch (error) { planted = [...planted, error.message.split('\n')[0]] } finally { await close(); await wrong.close() }
+    const found = [...planted, ...errors]
+    planted = undefined
+    test(found.length > 0, found.length > 0 ? `A planted mistake is found, ${what}: ${found[0].slice(0, 120)}` : `Nobody noticed ${what}`)
+  }
+}
 const groups = {
   ledger: async () => {
     console.log('Real keys and clicks, compared after every step with a ledger that shares no code with the editor')
@@ -235,8 +263,9 @@ const groups = {
   living: async () => { console.log('Every place that shows something from the workbook, with the compiled editor, while another person changes it and takes it back'); await open('small', changedByOthers) },
   speed: async () => { console.log('Speed'); await open('large', speed, { width: 1440, height: 900 }); await growth() },
   files: async () => { console.log('Real workbooks, only counted'); await files() },
+  mistakes: async () => { console.log('Planted mistakes'); await plantedMistakes() },
   widths: async () => { console.log('Widths'); await widths() },
-  together: async () => { console.log('Other people, waiting and no connection'); await open('small', together) },
+  together: async () => { console.log('Other people, waiting and no connection'); await open('small', together); await early(served) },
 }
 const served = await servePage()
 try { for (const [name, go] of Object.entries(groups)) if (only === undefined || only === name) await go() } finally { await served.close() }

@@ -4,7 +4,7 @@ import { writeBox } from '../model/address.ts'
 import { pasteClip, takeCopy } from './copying.ts'
 import { Words } from './field-paint.tsx'
 import { callAt, inputNow, wordsIn } from './formula-words.ts'
-import { pressed } from './grid-keys.ts'
+import { openCellMenu, pressed } from './grid-keys.ts'
 import { cellId } from './reader-copy.tsx'
 import type { SheetView } from './sheet-view.ts'
 import { fieldOf } from './states/sheet-editor.ts'
@@ -18,7 +18,7 @@ export function CellText({ view }: { readonly view: SheetView }): ReactNode {
   return <div className="ao-cell-text" data-typing={field === undefined ? 'no' : seen ? 'yes' : 'away'} data-here={field?.place === 'bar' ? 'no' : 'yes'} style={{ ...style, left: x, top: y, minWidth: width - 1, maxWidth: room, minHeight: height }} aria-hidden="true">{field === undefined ? null : <Words text={field.text} caret={field.to} />}{none}</div>
 }
 export function Field({ view, id }: Open): ReactNode {
-  const typing = usePart(view.followers, 'state', () => fieldOf(view.state)), choice = usePart(view.followers, 'state', () => view.state.choice), place = usePart(view.followers, 'frame', () => view.place), listed = usePart(view.followers, 'state', () => view.suggestions?.index), { active } = choice, name = writeBox({ fromRow: active.row, toRow: active.row, fromColumn: active.column, toColumn: active.column }), bar = typing?.place === 'bar' || place === undefined, { field } = view
+  const typing = usePart(view.followers, 'state', () => fieldOf(view.state)), choice = usePart(view.followers, 'state', () => view.state.choice), place = usePart(view.followers, 'frame', () => view.place), listed = usePart(view.followers, 'state', () => view.suggestions?.index), { active } = choice, canEdit = usePart(view.followers, 'state', () => view.canEdit), name = writeBox({ fromRow: active.row, toRow: active.row, fromColumn: active.column, toColumn: active.column }), bar = typing?.place === 'bar' || place === undefined, { field } = view
   const take = (event: ClipboardEvent, cut: boolean): void => {
     if (typing !== undefined) return
     event.preventDefault()
@@ -32,8 +32,8 @@ export function Field({ view, id }: Open): ReactNode {
     event.preventDefault()
     pasteClip(view, { text: event.clipboardData.getData('text/plain'), html: event.clipboardData.getData('text/html') }, {})
   }
-  return <textarea ref={field} className="ao-sheet-field" data-typing={typing === undefined ? 'no' : bar || place.seen ? 'yes' : 'away'} data-bar={bar ? 'yes' : 'no'} style={bar ? undefined : place.style} aria-label={`Cell ${name}`} aria-activedescendant={typing === undefined ? cellId(id, active) : listed === undefined ? undefined : `${id}-choice-${listed}`} aria-controls={listed === undefined ? `${id}-cells` : `${id}-choices`} readOnly={!view.canEdit} spellCheck={false} autoComplete="off" autoCorrect="off" autoCapitalize="off" rows={1}
-    onKeyDown={(event) => { pressed(view, event) }} onInput={view.fieldChanged} onSelect={view.caretMoved} onCopy={(event) => { take(event, false) }} onCut={(event) => { take(event, view.canEdit) }} onPaste={paste} />
+  return <textarea ref={field} className="ao-sheet-field" data-typing={typing === undefined ? 'no' : bar || place.seen ? 'yes' : 'away'} data-bar={bar ? 'yes' : 'no'} style={bar ? undefined : place.style} aria-label={`Cell ${name}`} aria-activedescendant={typing === undefined ? cellId(id, active) : listed === undefined ? undefined : `${id}-choice-${listed}`} aria-controls={listed === undefined ? `${id}-cells` : `${id}-choices`} readOnly={!canEdit} spellCheck={false} autoComplete="off" autoCorrect="off" autoCapitalize="off" rows={1}
+    onKeyDown={(event) => { pressed(view, event) }} onContextMenu={(event) => { if (typing === undefined) { event.preventDefault(); openCellMenu(view) } }} onInput={view.fieldChanged} onSelect={view.caretMoved} onCopy={(event) => { take(event, false) }} onCut={(event) => { take(event, view.canEdit) }} onPaste={paste} />
 }
 export function Help({ view, id }: Open): ReactNode {
   const typing = usePart(view.followers, 'state', () => fieldOf(view.state))

@@ -1,5 +1,4 @@
-import { addChart, addSeries, type ChartKind, chartKinds, copyChart, moveSeries, nameOf, openChart, plainChartKinds, removeSeries, setAxis, setChartData, setChartStyle, setChartText, setFinanceParts, setSeries, shownSeries, type WritesCharts } from '@office/draw'
-import { ChartColour } from '../../../draw/src/charts/looks.ts'
+import { addChart, addSeries, ChartColour, type ChartKind, chartKinds, copyChart, moveSeries, nameOf, openChart, plainChartKinds, removeSeries, setAxis, setChartData, setChartStyle, setChartText, setFinanceParts, setSeries, shownSeries, type WritesCharts } from '@office/draw'
 import type { z } from 'zod'
 import type { InputOf } from '@office/core'
 

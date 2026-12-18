@@ -14,6 +14,8 @@ import { insertCells } from './edits/cells/insert-cells.ts'
 import { mergeCells } from './edits/cells/merge-cells.ts'
 import { moveCells } from './edits/cells/move-cells.ts'
 import { setCells } from './edits/cells/set-cells.ts'
+import { replaceText } from './edits/cells/replace-text.ts'
+import { setHyperlink } from './edits/cells/set-hyperlink.ts'
 import { setNote } from './edits/cells/set-note.ts'
 import { setReferences } from './edits/cells/set-references.ts'
 import { deleteColumns } from './edits/columns/delete-columns.ts'
@@ -56,7 +58,7 @@ import type { WorkbookReader } from './model/workbook.ts'
 export const sheet = defineType<WorkbookReader, Workbook>()({
   name: 'spreadsheet', inverses: [putBack, putMarginBack, ...chartInverses()],
   edits: [
-    goalSeek, recalculate, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, setNote, setReferences,
+    goalSeek, recalculate, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, replaceText, setHyperlink, setNote, setReferences,
     deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, linkTo, updateLinks, deleteName, setName, deleteRows,
     insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, addComment,
     replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet,
@@ -65,7 +67,7 @@ export const sheet = defineType<WorkbookReader, Workbook>()({
   settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }), putResults,
 })
 export { emptyWorkbook, openSnapshot, saveSnapshot }
-export { chartsRead } from './changing/book-charts.ts'
+export { chartsRead, chartsWritten } from './changing/book-charts.ts'
 export { readWorkbook, type ReadOptions } from './file/read-workbook.ts'
 export { arrive, leaveAsCsv, leaveAsOffice, officeEndings, type Arrived, type Left } from './file/office-file.ts'
 export { pagesAt } from './read/shown-pages.ts'

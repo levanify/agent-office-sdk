@@ -1,7 +1,9 @@
+import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
 import { boxIn, cellsIn, contains, crosses } from '../model/boxes.ts'
 import type { Area } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
+import { holdsCells, noCellsText } from '../model/holds-cells.ts'
 import { readAreaName } from '../model/place.ts'
 import type { Protection } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -33,13 +35,26 @@ export const whyProtected = (sheet: SheetReader, allowed: Protection['allowed'][
 
 export const whyGuarded = (sheet: SheetReader, doing: string): WhyNot<'not_allowed'> | undefined => (sheet.parts.protection === null ? undefined : { reason: 'not_allowed', message: `The sheet ${sheet.name} is protected, and Excel does not allow ${doing} there. Take the protection off with protectSheet first` })
 
+export const whyNoCells = (book: WorkbookReader, sheet: SheetReader): WhyNot<'not_allowed'> | undefined =>
+  (holdsCells(book, sheet) ? undefined : { reason: 'not_allowed', message: noCellsText(sheet) })
+const longestText = 32_767, longestFormula = 8_192, surelyShort = 800
+function whyTooLong(book: WorkbookReader, sheet: SheetReader, spot: Spot & { readonly content?: Content | undefined }): WhyNot<'not_allowed'> | undefined {
+  const { typed, formula } = spot.content ?? {}
+  if (typeof typed === 'string' && typed.length > longestText) return { reason: 'not_allowed', message: `A cell holds at most ${longestText} characters, and the text for ${spotName(sheet, spot)} has ${typed.length}. Split it over several cells` }
+  const size = formula === undefined || formula.text.length <= surelyShort ? 0 : writeFormula(loadFormula(formula), { book, sheet }).replace(/^=/, '').length
+  return size <= longestFormula ? undefined : { reason: 'not_allowed', message: `Excel allows ${longestFormula} characters in a formula, and the one for ${spotName(sheet, spot)} would have ${size}. Split it over several cells` }
+}
+
 export interface WriteRules { readonly linksMayGo?: boolean | undefined }
 export const missingSheet: Readonly<WhyNot<'deleted'>> = { reason: 'deleted', message: 'That sheet is not there any more. Read the file again' }
 export function whyNotWrite(book: WorkbookReader, id: SheetId, spots: readonly (Spot & { readonly content?: Content | undefined })[], { linksMayGo = false }: WriteRules = {}): WhyNot | undefined {
   const sheet = book.sheet(id)
   if (sheet === undefined) return missingSheet
-  const boxes: Box[] = [], keys = new Set<string>()
+  const boxes: Box[] = [], keys = new Set<string>(), none = whyNoCells(book, sheet)
+  if (none !== undefined) return none
   for (const spot of spots) {
+    const long = whyTooLong(book, sheet, spot)
+    if (long !== undefined) return long
     const row = sheet.rows.positionOf(spot.row), column = sheet.columns.positionOf(spot.column)
     if (row === undefined || column === undefined) return { reason: 'deleted', message: 'A cell is not there any more. Read the sheet again' }
     boxes.push({ fromRow: row, toRow: row, fromColumn: column, toColumn: column })

@@ -27,8 +27,7 @@ function Looks({ view }: Open): ReactNode {
     <Colours says="Text colour" icon="textColour" value={ink} none="Automatic" off={off} theme={theme} onChoose={(colour) => { refont(view, { colour }, 'Text colour') }} />
     <Colours says="Fill colour" icon="fill" value={paper} none="No fill" off={off} theme={theme} onChoose={(fill) => { restyle(view, { fill }, 'Fill colour') }} />
     <Menu says="Borders" icon="borders" off={off} items={lines.map(({ says, borders }) => ({ says, onPress: () => { restyle(view, { borders }, says) } }))} />
-    <BarGap />
-    <span className="ao-bar-part" data-until="3"><Menu says="Align" icon={style.alignment.across === 'center' ? 'alignCentre' : style.alignment.across === 'right' ? 'alignRight' : 'alignLeft'} off={off} items={itemsOf(view, { style, canEdit }, ['left', 'centre', 'right'])} />
+    <span className="ao-bar-part" data-until="3"><BarGap /><Menu says="Align" icon={style.alignment.across === 'center' ? 'alignCentre' : style.alignment.across === 'right' ? 'alignRight' : 'alignLeft'} off={off} items={itemsOf(view, { style, canEdit }, ['left', 'centre', 'right'])} />
     <Menu says="Up, down and indent" icon={style.alignment.down === 'top' ? 'top' : style.alignment.down === 'center' ? 'middle' : 'bottom'} off={off} items={itemsOf(view, { style, canEdit }, ['top', 'middle', 'bottom', 'line', 'indent', 'outdent'])} /></span>
     <span className="ao-bar-part" data-until="1"><Do view={view} name="wrap" /><Do view={view} name="merge" /></span>
     <span className="ao-bar-part" data-until="3"><BarGap /><Choice says="Number format" value={format?.id ?? 'own'} options={formats} off={off} width={116} onChoose={setFormat} /></span>

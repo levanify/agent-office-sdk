@@ -1,5 +1,6 @@
 import { defineFunction } from '../../values/define-function.ts'
-import { sameShape, sumWhere } from '../../values/totals.ts'
+import { sameShape } from '../../values/placing.ts'
+import { sumWhere } from '../../values/totals.ts'
 import { failures } from '../../values/value.ts'
 
 export const averageifs = defineFunction({

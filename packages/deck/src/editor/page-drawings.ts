@@ -44,7 +44,7 @@ const hasFill = (list: readonly Instruction[]): boolean => list.some((i) => i.ki
 export function slidePage(deck: DeckReader, entry: SlideEntry, cache: ParagraphCache, before?: Kept): Kept | undefined {
   const around = surroundings(deck, entry.path), drawn = drawPage(deck, entry, cache, before === undefined ? undefined : (id, shape, groups) => { const known = before.elements.get(id); return known?.shape === shape && alike(known.groups, groups, 0) ? known.placed : undefined })
   if (around === undefined || drawn === undefined) return undefined
-  const placed = new Map(drawn.shapes.map((s) => [s.id, s])), names = new Map<Element, string>(), elements = new Map<string, { shape: Element; groups: readonly Element[]; placed: PlacedShape }>()
+  const placed = new Map(drawn.shapes.map((s) => [s.id, s])), names = new Map<Element, string>(), elements = new Map<string, { readonly shape: Element; readonly groups: readonly Element[]; readonly placed: PlacedShape }>()
   const spots = shapesOn(around.slide).flatMap((s): readonly ShapeSpot[] => {
     names.set(s.element, s.id)
     const at = placed.get(s.id), own = ownPosition(around, s.element), position = at?.position ?? (own === undefined ? undefined : onSlide(own, s.groups))

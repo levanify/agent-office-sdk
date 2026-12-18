@@ -33,6 +33,7 @@ export function richWorkbook(): Workbook {
     },
     names: { AllRevenue: 'Revenue!$B$3:$B$6', Rate: '0.05' },
   })
+  for (const { id } of book.sheets) book.putPart(id, 'standardWidth', amount(8.428571))
   book.putOutside([OutsideBook.parse({ number: 1, name: 'Budget.xlsx' })])
   const [revenue, deals, notes, input] = book.sheets
   if (revenue === undefined || deals === undefined || notes === undefined || input === undefined) throw new Error('The sheets are there')
@@ -46,12 +47,12 @@ export function richWorkbook(): Workbook {
   const corner = (address: string, right = 0, down = 0): unknown => { const at = area(address); return { row: at.fromRow, column: at.fromColumn, right, down } }
   put(revenue.id, {
     merges: [area('Revenue!F2:G2'), area('Revenue!F12:G13')], links: [{ area: area('Revenue!A8'), to: 'https://example.com/', inside: false }],
-    formatRules: [{ id: 'e_1', areas: [area('Revenue!B3:C9')], priority: 1, stop: false, kind: 'expression', formulas: [formula('Revenue', '=B3>$B$7')], stops: [], style: { fill: { pattern: 'solid', back: { theme: 4 } } } }],
+    formatRules: [{ id: 'e_1', areas: [area('Revenue!B3:C9')], priority: 1, stop: false, kind: 'expression', formulas: [formula('Revenue', '=B3>$B$7')], stops: [], style: { fill: { pattern: 'solid', colour: { theme: 4 } } } }],
     inputRules: [{ id: 'e_2', areas: [area('Revenue!B16:C17')], kind: 'whole', compare: 'between', first: formula('Revenue', '=0'), second: formula('Revenue', '=B$18'), blankAllowed: true, dropdown: true, strict: 'stop' }],
     notes: [{ ...cellOf(area('Revenue!B4')), text: 'Check this', by: 'Ann' }, { ...cellOf(area('Revenue!A17')), text: 'Two in Spain', by: 'Ann' }],
     view: { ...revenue.parts.view, frozenRows: 2, frozenColumns: 1 }, page: { ...revenue.parts.page, printAreas: [area('Revenue!A1:D18')], repeatRows: area('Revenue!1:2'), rowBreaks: [area('Revenue!A14').fromRow] },
     drawings: [{ id: 'g_1', anchor: { from: corner('Revenue!F15', 3, 2), to: corner('Revenue!H20', 5, 5), follows: 'both' }, kind: 'picture', name: 'Logo' }, { id: 'g_2', anchor: { from: corner('Revenue!F21'), to: corner('Revenue!H24'), follows: 'place' }, kind: 'chart', name: 'Chart 1' }],
-    sparklines: [{ kind: 'line', at: area('Revenue!E3'), source: formula('Revenue', '=Revenue!B3:C3'), markers: false, axis: false }],
+    sparklines: [{ kind: 'line', at: area('Revenue!E3'), source: formula('Revenue', '=Revenue!B3:C3'), colour: { theme: 4 }, markers: false, axis: false }],
   })
   put(deals.id, {
     tables: [{ id: 'b_1', name: 'Deals', area: area('Deals!A1:D4'), headings: true, totals: false, columns: ['Company', 'Price', 'Units', 'Value'].map((name, i) => ({ column: area('Deals!A1').fromColumn + i, name, ...(name === 'Value' ? { formula: formula('Deals', '=B2*C2') } : {}) })), filter: { area: area('Deals!A1:D4'), columns: [] }, look: 'TableStyleMedium2', firstColumn: false, lastColumn: false, rowStripes: true, columnStripes: false }],

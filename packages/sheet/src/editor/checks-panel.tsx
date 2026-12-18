@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Press, usePart, usePartOfFile, useRead } from '@office/draw/editor'
-import { quotedSheet, writeBox } from '../model/address.ts'
+import { quotedSheet } from '../model/address.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { Chosen, Empty, Jump, Part, type Open } from './panel-fields.tsx'
-import { findingKinds, findingsIn, type Finding, type FindingKind } from './sheet-checks.ts'
+import { findingKinds, findingsIn, runsOf, type Finding, type FindingKind } from './sheet-checks.ts'
 import { slowly, type Slow } from './slowly.ts'
 
 const titles: Readonly<Record<FindingKind, string>> = { error: 'Errors', old: 'Results that are not current', differs: 'Formulas unlike their neighbours', typedNumber: 'Numbers typed in formulas' }
@@ -12,16 +12,6 @@ function* everySheet(book: WorkbookReader, sheets: readonly SheetReader[]): Slow
   const found: Finding[] = []
   for (const sheet of sheets) found.push(...yield* findingsIn(book, sheet))
   return found
-}
-interface Run extends Finding { readonly to: number; readonly here: string | undefined }
-export function runsOf(list: readonly Finding[]): readonly Run[] {
-  const runs: Run[] = []
-  for (const f of list) {
-    const last = runs.at(-1), joins = last?.sheet === f.sheet && last.says === f.says && last.at.row === f.at.row && last.to + 1 === f.at.column
-    if (joins) runs[runs.length - 1] = { ...last, to: f.at.column, here: writeBox({ fromRow: f.at.row, toRow: f.at.row, fromColumn: last.at.column, toColumn: f.at.column }) }
-    else runs.push({ ...f, to: f.at.column, here: undefined })
-  }
-  return runs
 }
 export function ChecksPanel({ view }: Open): ReactNode {
   const version = usePartOfFile(view.host, (v) => v.version), [where, setWhere] = useState<'sheet' | 'book'>('sheet'), [done, setDone] = useState<{ readonly list: readonly Finding[]; readonly version: number; readonly says: string }>(), sheets = useRead(view.host, ({ reader }) => reader.sheets.map(({ id, name }) => ({ id, name }))), here = usePart(view.followers, 'state', () => view.sheet.id), hereName = sheets.find((s) => s.id === here)?.name ?? ''

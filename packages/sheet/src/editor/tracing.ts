@@ -5,11 +5,9 @@ import type { SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { boxOfReference } from '../calculator/formula-reference.ts'
 import { loadFormula, referencesIn } from '../calculator/formula-text.ts'
-import { spotOfKeys, type SpotKeys } from './choice-keys.ts'
-import type { Slow } from './slowly.ts'
+import { spotOfKeys } from './choice-keys.ts'
 import type { Spot } from './states/choosing.ts'
-import { keysOfNumber } from './waiting-marks.ts'
-import type { WaitingCells } from './waiting-cells.ts'
+import { keysOfNumber, type Reader } from './waiting-marks.ts'
 
 export interface Traced { readonly sheet: SheetId; readonly box: Box; readonly address: string; readonly shown: string; readonly label: string }
 const textAt = (book: WorkbookReader, sheet: SheetReader, { row, column }: Spot): string => {
@@ -34,14 +32,9 @@ export function inputsOf(book: WorkbookReader, sheet: SheetReader, at: Spot): re
   }
   return [...found.values()]
 }
-export interface User { readonly sheet: SheetId; readonly at: SpotKeys }
-export function* usersOf(book: WorkbookReader, waiting: WaitingCells, sheet: SheetReader, { row, column }: SpotKeys): Slow<readonly User[]> {
-  if (row === undefined || column === undefined) return []
-  return (yield* waiting.usersOf(book, sheet.id, row, column)).map(({ sheet: on, cell }) => ({ sheet: on, at: keysOfNumber(cell) }))
-}
-export function tracedUsers(book: WorkbookReader, from: SheetId, users: readonly User[]): readonly Traced[] {
-  return users.flatMap(({ sheet, at }) => {
-    const on = book.sheet(sheet), spot = on === undefined ? undefined : spotOfKeys(on, at)
+export function tracedUsers(book: WorkbookReader, from: SheetId, users: readonly Reader[]): readonly Traced[] {
+  return users.flatMap(({ sheet, cell }) => {
+    const on = book.sheet(sheet), spot = on === undefined ? undefined : spotOfKeys(on, keysOfNumber(cell))
     return on === undefined || spot === undefined ? [] : [traced(book, from, on, { fromRow: spot.row, toRow: spot.row, fromColumn: spot.column, toColumn: spot.column })]
   }).sort((a, b) => (a.sheet !== b.sheet && (a.sheet === from || b.sheet === from) ? (a.sheet === from ? -1 : 1) : a.box.fromRow === b.box.fromRow ? a.box.fromColumn - b.box.fromColumn : a.box.fromRow - b.box.fromRow))
 }

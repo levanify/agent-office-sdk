@@ -3,6 +3,7 @@ import { columnLetters, readSpot } from '../model/address.ts'
 import { mostColumns, mostRows } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { CellFacts } from '../values/desk.ts'
+import type { ColumnIndex } from '../values/column-index.ts'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, type Value } from '../values/value.ts'
 import type { CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
@@ -102,6 +103,7 @@ export class Desktop implements Workplace {
       }
     }
   }
+  readonly indexed = (column: Range): ColumnIndex | undefined => this.#cells.indexed(column, this.date1904)
   readonly extent = (range: Range): { readonly rows: number; readonly columns: number } => {
     if (range.single) return { rows: 1, columns: 1 }
     const grid = this.#cells.grid(range.sheet)
@@ -133,6 +135,9 @@ export class Desktop implements Workplace {
     if (value instanceof Block) return value
     if (!(value instanceof Range)) return new Block(1, 1, [this.one(value)])
     if (value.single) return new Block(1, 1, [this.read(value, 0, 0)])
+    return value.columns === 1 ? this.#cells.block(value, () => this.#blockOf(value)) : this.#blockOf(value)
+  }
+  #blockOf(value: Range): Block {
     const { rows, columns } = this.extent(value)
     if (rows * columns > mostCells) return this.onlyExcelKnows()
     const values: Scalar[] = Array.from({ length: rows * columns }, () => null)

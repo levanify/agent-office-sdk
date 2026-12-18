@@ -1,0 +1,100 @@
+import { fork, type ChildProcess } from 'node:child_process'
+import { once } from 'node:events'
+import { fileURLToPath } from 'node:url'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { isRefusal, type FromServer } from '@office/core'
+import { z } from 'zod'
+import type { Office } from '@office/server'
+import { Browser } from './browser.ts'
+import { changing, LivePerson, overTheWire, puts } from './live-person.ts'
+import { overHttp } from './over-http.ts'
+import { company, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+
+interface Server { readonly origin: string; readonly process: ChildProcess }
+const numbers = (n: number): readonly number[] => Array.from({ length: n }, (_, i) => i)
+const answer = (person: LivePerson, from: number, kinds: readonly FromServer['kind'][]): Promise<FromServer> =>
+  vi.waitFor(() => { const found = person.heard.slice(from).find((m) => kinds.includes(m.kind)); if (found === undefined) throw new Error(`Nothing like ${kinds.join(' or ')} was heard`); return found }, { timeout: 5_000, interval: 5 })
+describe('several servers on one database', () => {
+  let place: Place, office: Office, acme: Company
+  const lease = 3, started: ChildProcess[] = []
+  const starts = async (server: string): Promise<Server> => {
+    const child = fork(fileURLToPath(new URL('./one-server.ts', import.meta.url)), { execArgv: ['--disable-warning=ExperimentalWarning'] })
+    started.push(child)
+    child.send({ owner: place.database.owner, password: place.database.password, files: place.folder, server, leaseSeconds: lease })
+    const [port] = z.array(z.number()).parse((await once(child, 'message')).slice(0, 1))
+    return { origin: `http://127.0.0.1:${port}`, process: child }
+  }
+  beforeAll(async () => { place = await makePlace(); office = openOffice(place, { leaseSeconds: lease }); acme = await company(office, 'acme') }, 60_000)
+  afterAll(async () => { for (const child of started) child.kill('SIGKILL'); await office.close(); await place.drop() })
+  const free = (id: string) => place.database.ask('update artifact set server_until = null where id = $1', [id])
+  const dials = async ({ origin }: Server, who: Caller, id: string, revision: number): Promise<{ readonly person: LivePerson; readonly revision: number } | undefined> => {
+    const { json } = await new Browser(origin).post('/v1/ticket', {}, { authorization: `Bearer ${who.key}` }), { ticket } = z.object({ ticket: z.string() }).parse(json)
+    const person = new LivePerson((hear) => overTheWire(`${origin.replace('http', 'ws')}/live`, hear))
+    person.say({ kind: 'hello', artifact: id, ticket, revision })
+    const first = await answer(person, 0, ['welcome', 'closed'])
+    return first.kind === 'welcome' ? { person, revision: first.revision } : undefined
+  }
+  const firstLine = async (id: string): Promise<string> => {
+    const [change] = await place.database.ask('select id from change where artifact_id = $1 limit 1', [id]), shown = await acme.boss.do('fetch', { id, what: 'content' })
+    return change === undefined ? '' : lineIn(shown)
+  }
+  const moves = async (id: string, from: Server, to: Server, stop: () => Promise<void>): Promise<{ readonly waited: number; readonly lines: readonly string[]; readonly revisions: readonly number[] }> => {
+    const first = await dials(from, acme.boss, id, 0)
+    if (first === undefined) throw new Error('The first server did not let anybody in')
+    let { person, revision } = first
+    const typed = async (text: string, changeId: string): Promise<boolean> => {
+      const { length } = person.heard
+      person.say(changing(1, revision, [puts(line, text)], changeId))
+      const its = await answer(person, length, ['changed', 'refused'])
+      if (its.kind !== 'changed') return false
+      revision = its.change.revision
+      return true
+    }
+    for (const n of numbers(10)) expect(await typed(`${n}`, acme.boss.changeId())).toBe(true)
+    const last = acme.boss.changeId()
+    person.say(changing(2, revision, [puts('l0', 'the last one')], last))
+    await stop()
+    const began = performance.now()
+    expect(await overHttp(acme.boss, to.origin).caller.lines(id)).toHaveLength(1)
+    for (let again = await dials(to, acme.boss, id, revision); ; again = await dials(to, acme.boss, id, revision)) {
+      if (again !== undefined) { ({ person, revision } = again); break }
+      await soon(50)
+    }
+    const waited = performance.now() - began
+    expect(await typed('the last one', last)).toBe(true)
+    const revisions = (await place.database.ask("select revision::int as r from change where artifact_id = $1 and branch = 'main' order by revision", [id])).map((r) => Number(r['r']))
+    person.leave()
+    return { waited, lines: await overHttp(acme.boss, to.origin).caller.lines(id), revisions }
+  }
+
+  it('E13 hands every file over at once when a server is stopped, also in the middle of typing', async () => {
+    const [one, two] = await Promise.all([starts('one'), starts('two')]), id = await acme.boss.note('Stopped', ['a'], acme.shared)
+    await free(id)
+    const { waited, lines, revisions } = await moves(id, one, two, async () => { one.process.send('stop'); await once(one.process, 'exit') })
+    expect([lines, revisions]).toEqual([['the last one'], numbers(12).map((n) => n + 1)])
+    expect(waited).toBeLessThan(lease * 500)
+  }, 60_000)
+  it('E13 opens a file on another server within the lease when its server is killed', async () => {
+    const [one, two] = await Promise.all([starts('three'), starts('four')]), id = await acme.boss.note('Killed', ['a'], acme.shared)
+    await free(id)
+    const { waited, lines, revisions } = await moves(id, one, two, async () => { one.process.kill('SIGKILL'); await once(one.process, 'exit') })
+    expect([lines, revisions]).toEqual([['the last one'], numbers(12).map((n) => n + 1)])
+    expect(waited).toBeLessThan((lease + 2) * 1_000)
+  }, 60_000)
+  it('E13 lets a server that was asleep for too long save nothing in a file that another one has taken', async () => {
+    const [one, two] = await Promise.all([starts('five'), starts('six')]), id = await acme.boss.note('Asleep', ['a'], acme.shared)
+    await free(id)
+    const sleeper = await dials(one, acme.boss, id, 0)
+    one.process.kill('SIGSTOP')
+    await soon((lease + 0.5) * 1_000)
+    const awake = await dials(two, acme.boss, id, 0)
+    awake?.person.say(changing(1, awake.revision, [puts('l0', 'from two')]))
+    await awake?.person.next('changed')
+    one.process.kill('SIGCONT')
+    sleeper?.person.say(changing(1, sleeper.revision, [puts('l0', 'from one')]))
+    expect(['refused', 'closed']).toContain((await Promise.race([sleeper?.person.next('refused'), sleeper?.person.next('closed')]))?.kind)
+    const late = await overHttp(acme.boss, one.origin).caller.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'late' } }])
+    expect(isRefusal(late) && late.refused).toBe('moved')
+    expect(await acme.boss.lines(id)).toEqual(['from two'])
+  }, 60_000)
+})

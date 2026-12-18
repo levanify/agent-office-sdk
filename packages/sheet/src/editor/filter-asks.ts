@@ -27,7 +27,7 @@ const escaped = (text: string): string => text.replace(/[*?~]/g, '~$&')
 export const conditionOf = (is: Compare, value: string): { readonly is: string; readonly value: string } => (is === 'contains' ? { is: 'equal', value: `*${escaped(value)}*` } : is === 'begins' ? { is: 'equal', value: `${escaped(value)}*` } : is === 'ends' ? { is: 'equal', value: `*${escaped(value)}` } : { is, value })
 export function readCondition(c: { readonly is: string; readonly value: string } | undefined): { readonly is: Compare; readonly value: string } {
   if (c === undefined) return { is: 'equal', value: '' }
-  const starts = c.value.startsWith('*'), ends = c.value.endsWith('*') && !c.value.endsWith('~*'), bare = c.value.replace(/^\*/, starts && c.is === 'equal' ? '' : '*').slice(0, ends && c.is === 'equal' ? -1 : undefined).replace(/~([*?~])/g, '$1')
+  const starts = c.value.startsWith('*'), ends = /(?:^|[^~])(?:~~)*\*$/.test(c.value), bare = c.value.replace(/^\*/, starts && c.is === 'equal' ? '' : '*').slice(0, ends && c.is === 'equal' ? -1 : undefined).replace(/~([*?~])/g, '$1')
   if (c.is === 'equal' && (starts || ends)) return { is: starts && ends ? 'contains' : starts ? 'ends' : 'begins', value: bare }
   return { is: compares.find((x) => x.value === c.is)?.value ?? 'equal', value: c.value }
 }

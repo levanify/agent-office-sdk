@@ -24,7 +24,8 @@ function whyCut(sheet: SheetReader, way: Way): WhyNot<'would_split'> | undefined
 }
 export function usedBox({ used }: SheetReader): Box { return { fromRow: 1, fromColumn: 1, toRow: Math.max(1, used.rows), toColumn: Math.max(1, used.columns) } }
 const filled = (sheet: SheetReader, box: Box): boolean => {
-  for (let at = box.fromRow; at <= Math.min(box.toRow, sheet.used.rows); at++) {
+  const last = Math.min(box.toRow, sheet.used.rows)
+  for (let at = box.fromRow; at <= last; at++) {
     const key = sheet.rows.keyAt(at)
     for (const [column, cell] of key === undefined ? [] : sheet.cellsIn(key) ?? []) { const c = sheet.columns.positionOf(column) ?? 0; if (c >= box.fromColumn && c <= box.toColumn && (cell.typed !== null || cell.formula !== undefined)) return true }
   }

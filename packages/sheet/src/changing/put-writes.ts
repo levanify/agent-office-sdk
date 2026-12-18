@@ -18,14 +18,6 @@ import type { Spot } from './writing.ts'
 import { linksGo } from './links-go.ts'
 
 const asText = (value: Scalar): string => (value === null ? '' : typeof value === 'number' ? generalText(value) : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : typeof value === 'object' ? value.error : value)
-export function withoutSpill(to: Recording, id: SheetId, row: RowKey, column: ColumnKey): void {
-  const sheet = to.sheet(id), area = sheet.cell(row, column)?.formula?.area, from = area === undefined ? undefined : sheet.rows.positionOf(area.fromRow), last = area === undefined ? undefined : sheet.rows.positionOf(area.toRow)
-  if (from === undefined || last === undefined) return
-  for (let at = from; at <= last; at++) {
-    const key = sheet.rows.keyAt(at), line = key === undefined ? undefined : sheet.cellsIn(key)
-    if (key !== undefined) for (const [c, cell] of line ?? []) if (cell.spilledFrom?.row === row && cell.spilledFrom.column === column) to.content(id, key, c, undefined)
-  }
-}
 function styleFor(to: Recording, id: SheetId, { row, column, look, content }: Write): number | undefined {
   const sheet = to.sheet(id), number = sheet.cell(row, column)?.style ?? inheritedStyle(sheet, row, column), style = to.book.style(number)
   const next: CellStyle = look === 'text' ? { ...style, quoted: true }
@@ -40,7 +32,6 @@ export function putWrites(to: Recording, id: SheetId, writes: readonly Write[], 
   for (const write of writes) {
     const { row, column, content } = write
     if (heads.has(`${row}/${column}`)) { headings.push(write); continue }
-    withoutSpill(to, id, row, column)
     const { formula } = content, typed = content.typed ?? null
     to.content(id, row, column, formula === undefined ? { typed, rich: content.rich } : { typed: null, formula: loadFormula(formula), result: content.result ?? { state: 'missing' } }, styleFor(to, id, write))
   }

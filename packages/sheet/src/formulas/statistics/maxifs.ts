@@ -1,5 +1,6 @@
 import { defineFunction } from '../../values/define-function.ts'
-import { eachWhere, sameShape } from '../../values/totals.ts'
+import { sameShape } from '../../values/placing.ts'
+import { eachWhere } from '../../values/totals.ts'
 import { failures, isFailure } from '../../values/value.ts'
 
 export const maxifs = defineFunction({

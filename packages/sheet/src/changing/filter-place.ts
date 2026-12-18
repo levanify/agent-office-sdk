@@ -18,7 +18,7 @@ function dataPlace(sheet: SheetReader, box: Box, area: Area, table: Table | unde
   const whole = { ...known.box, toRow: known.lastData }
   return { sheet, box: whole, area: areaIn(sheet, whole) ?? area, data: { ...known.box, fromRow: known.firstData, toRow: known.lastData }, table }
 }
-export function filterPlace(book: WorkbookReader, range: string): DataPlace | Refusal<'invalid' | 'deleted'> {
+export function filterPlace(book: WorkbookReader, range: string): DataPlace | Refusal<'invalid' | 'deleted' | 'not_allowed'> {
   const named = tableNamed(book, range)
   if (named !== undefined) return dataPlace(named.sheet, { fromRow: 1, toRow: 1, fromColumn: 1, toColumn: 1 }, named.table.area, named.table)
   const found = locate(book, range)

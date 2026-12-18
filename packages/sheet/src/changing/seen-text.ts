@@ -1,0 +1,35 @@
+import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
+import { columnLetters, writeBox } from '../model/address.ts'
+import { boxIn } from '../model/boxes.ts'
+import { Area, shownValue, StoredFormula, type Cell } from '../model/cell.ts'
+import { ColumnKey, RowKey } from '../model/ids.ts'
+import type { LineSize } from '../model/sheet-parts.ts'
+import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+
+const notSeen: ReadonlySet<string> = new Set(['id', 'part', 'from', 'ours', 'priority', 'kept', 'chart', 'overlay', 'fromFile', 'random', 'zone', 'drawings'])
+const rowNames: ReadonlySet<string> = new Set(['row', 'rowBreaks']), columnNames: ReadonlySet<string> = new Set(['column', 'columnBreaks']), widthNames: ReadonlySet<string> = new Set(['standardWidth', 'size'])
+function seen(book: WorkbookReader, sheet: SheetReader, value: unknown, name = ''): unknown {
+  if (Array.isArray(value)) { const all = value.map((v) => seen(book, sheet, v, name)); return name === 'notes' ? all.map((n) => JSON.stringify(n)).sort() : all }
+  if (typeof value === 'number' && rowNames.has(name)) return sheet.rows.positionOf(RowKey.parse(value))
+  if (typeof value === 'number' && columnNames.has(name)) return sheet.columns.positionOf(ColumnKey.parse(value))
+  if (typeof value === 'number' && widthNames.has(name)) return Math.round(value * 100) / 100
+  if (typeof value === 'string' && name === 'sheet') return book.sheets.find((s) => s.id === value)?.name
+  if (typeof value !== 'object' || value === null) return value
+  const area = Area.safeParse(value), formula = StoredFormula.safeParse(value)
+  if (area.success) { const box = boxIn(sheet, area.data); return box === undefined ? 'gone' : writeBox(box) }
+  if (formula.success) return writeFormula(loadFormula(formula.data), { book, sheet })
+  return Object.fromEntries([...new Map<string, unknown>(Object.entries(value))].filter(([key, v]) => v !== undefined && (name === 'anchor' || !notSeen.has(key))).sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, v]) => [key, seen(book, sheet, v, key)]))
+}
+const cellSeen = (book: WorkbookReader, sheet: SheetReader, cell: Cell): unknown => ({
+  value: shownValue(cell), rich: cell.rich, formula: cell.formula === undefined ? undefined : writeFormula(cell.formula, { book, sheet }), area: cell.formula?.area === undefined ? undefined : seen(book, sheet, cell.formula.area), style: seen(book, sheet, book.style(cell.style)),
+})
+const sizeSeen = (book: WorkbookReader, sheet: SheetReader, { style, ...size }: LineSize, usual?: number): unknown => seen(book, sheet, { ...size, size: size.size ?? usual, style: style === undefined ? undefined : book.style(style) })
+const sheetSeen = (book: WorkbookReader, sheet: SheetReader): unknown => ({
+  name: sheet.name, visibility: sheet.visibility, parts: seen(book, sheet, sheet.parts),
+  cells: Object.fromEntries([...sheet.filledRows].flatMap(([row, line]) => [...line].map(([column, cell]) => ({ row: sheet.rows.positionOf(row) ?? 0, column: sheet.columns.positionOf(column) ?? 0, cell }))).sort((a, b) => (a.row === b.row ? a.column - b.column : a.row - b.row)).map((c) => [`${columnLetters(c.column)}${c.row}`, cellSeen(book, sheet, c.cell)])),
+  rows: Object.fromEntries([...sheet.rowSizes].map(([row, size]) => [String(sheet.rows.positionOf(row)), sizeSeen(book, sheet, size)])), columns: Object.fromEntries([...sheet.columnSizes].map(([column, size]) => [String(sheet.columns.positionOf(column)), sizeSeen(book, sheet, size, sheet.parts.standardWidth)])),
+})
+export function seenText(book: WorkbookReader): string {
+  const [first] = book.sheets
+  return JSON.stringify({ sheets: book.sheets.map((s) => sheetSeen(book, s)), names: first === undefined ? [] : seen(book, first, book.names), calculation: first === undefined ? {} : seen(book, first, book.calculation) }, undefined, 1)
+}

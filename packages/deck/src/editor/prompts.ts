@@ -1,0 +1,2 @@
+const prompts: ReadonlyMap<string, string> = new Map([['title', 'Click to add a title'], ['ctrTitle', 'Click to add a title'], ['subTitle', 'Click to add a subtitle'], ['body', 'Click to add text'], ['obj', 'Click to add text'], ['pic', 'Choose a picture for this place'], ['chart', 'Add a chart here'], ['tbl', 'Add a table here'], ['dt', 'Date'], ['ftr', 'Footer'], ['sldNum', 'Number']])
+export const promptFor = (type: string): string | undefined => prompts.get(type)

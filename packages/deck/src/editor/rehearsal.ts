@@ -4,13 +4,15 @@ import type { Element } from '@office/ooxml'
 import { cropPicture } from '../edits/pictures/crop-picture.ts'
 import { setPosition } from '../edits/shapes/set-position.ts'
 import { setTableLayout } from '../edits/tables/set-table-layout.ts'
+import { setTextStyle } from '../edits/text/set-text-style.ts'
+import { setText } from '../edits/text/set-text.ts'
 import { Deck, type DeckReader } from '../model/deck.ts'
 import { treePart, type Part } from '../model/parts.ts'
 import { kindOfRelation } from '../model/relations.ts'
 import type { SlideEntry } from '../model/slides.ts'
 
-const steps = { setPosition, setTableLayout, cropPicture } as const
-const quiet: Context = { ids: { next: () => 'rehearsal' }, author: '', now: '2026-01-01T00:00:00.000Z', linked: () => undefined, upload: () => undefined }
+const steps: ReadonlyMap<string, Pick<typeof setText, 'prepare'>> = new Map([setPosition, setTableLayout, cropPicture, setText, setTextStyle].map((step) => [step.name, step]))
+const quiet: Readonly<Context> = { ids: { next: () => 'rehearsal' }, author: '', now: '2026-01-01T00:00:00.000Z', linked: () => undefined, upload: () => undefined }
 const drawnFrom: ReadonlySet<string> = new Set(['slideLayout', 'slideMaster', 'theme', 'chart', 'diagramDrawing', 'diagramData', 'tableStyles'])
 
 export class Rehearsal {
@@ -35,7 +37,7 @@ export class Rehearsal {
   readonly after = (edits: readonly RawEdit[]): DeckReader | string => {
     if (this.#tree !== undefined) this.#deck.putTree(this.#entry.path, this.#tree)
     for (const { edit, ...input } of edits) {
-      const step = edit === 'setPosition' || edit === 'setTableLayout' || edit === 'cropPicture' ? steps[edit] : undefined, prepared = step?.prepare(this.#deck, input, quiet)
+      const prepared = steps.get(edit)?.prepare(this.#deck, input, quiet)
       if (prepared === undefined) continue
       if ('refused' in prepared) return prepared.message
       const done = prepared.run(this.#deck)

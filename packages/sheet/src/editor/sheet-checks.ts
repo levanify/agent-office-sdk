@@ -1,3 +1,4 @@
+import { writeBox } from '../model/address.ts'
 import type { Cell, Formula } from '../model/cell.ts'
 import { isError, shownValue } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -58,4 +59,14 @@ export function* findingsIn(book: WorkbookReader, sheet: SheetReader, most = 2_0
     else if (inColumn && left !== pattern && right !== pattern) found.push({ kind: 'differs', sheet: sheet.id, at, says: 'Differs from the formulas above and below' })
   }
   return found.sort((a, b) => [findingKinds.indexOf(a.kind) - findingKinds.indexOf(b.kind), a.at.row - b.at.row, a.at.column - b.at.column].find((n) => n !== 0) ?? 0)
+}
+export interface Run extends Finding { readonly to: number; readonly here: string | undefined }
+export function runsOf(list: readonly Finding[]): readonly Run[] {
+  const runs: Run[] = []
+  for (const f of list) {
+    const last = runs.at(-1), joins = last?.sheet === f.sheet && last.says === f.says && last.at.row === f.at.row && last.to + 1 === f.at.column
+    if (joins) runs[runs.length - 1] = { ...last, to: f.at.column, here: writeBox({ fromRow: f.at.row, toRow: f.at.row, fromColumn: last.at.column, toColumn: f.at.column }) }
+    else runs.push({ ...f, to: f.at.column, here: undefined })
+  }
+  return runs
 }

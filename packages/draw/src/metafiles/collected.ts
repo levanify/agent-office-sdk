@@ -14,6 +14,7 @@ export class Collected {
   readonly #runs: { readonly clip: Clip; readonly marks: Instruction[] }[] = []
   readonly #notes = new Set<string>()
   readonly #inside = new Map<string, InsidePicture>()
+  readonly #names = new Map<object, string>()
   #marks = 0
   #letters = 0
   #pixels = 0
@@ -30,6 +31,8 @@ export class Collected {
     for (const mark of marks) { run.marks.push(mark); this.#marks++; this.#letters += mark.kind === 'path' ? mark.path.length : mark.kind === 'glyphs' ? mark.glyphs.length * 20 : 40 }
   }
   readonly keep = (picture: InsidePicture): string | undefined => {
+    const its = picture.kind === 'pixels' ? picture.pixels : picture.bytes, known = this.#names.get(its)
+    if (known !== undefined) return known
     if (picture.kind === 'pixels') {
       const size = picture.pixels.width * picture.pixels.height
       if (this.#pixels + size > mostPixels) { this.note(tooMuch); return undefined }
@@ -37,8 +40,15 @@ export class Collected {
     }
     const name = `inside/${this.#inside.size + 1}`
     this.#inside.set(name, picture)
+    this.#names.set(its, name)
     return name
   }
+  readonly adopted = (marks: readonly Instruction[], inside: ReadonlyMap<string, InsidePicture>): readonly Instruction[] => marks.flatMap((mark): readonly Instruction[] => {
+    if (mark.kind === 'clip' || mark.kind === 'group') return [{ ...mark, inside: this.adopted(mark.inside, inside) }]
+    if (mark.kind !== 'picture') return [mark]
+    const picture = inside.get(mark.media), media = picture === undefined ? undefined : this.keep(picture)
+    return media === undefined ? [] : [{ ...mark, media }]
+  })
   readonly joined = (clip: Clip, part: ClipPart, how: Joining): Clip => {
     const [only] = clip
     switch (how) {

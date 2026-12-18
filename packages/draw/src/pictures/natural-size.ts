@@ -17,3 +17,17 @@ export function naturalSize(bytes: Uint8Array): NaturalSize | undefined {
   const { across, down, dotsPerInch = 96, turn } = tiffSize(bytes), dots = dotsPerInch >= 20 && dotsPerInch <= 2_400 ? dotsPerInch : 96, size = { width: across / dots * perPoint, height: down / dots * perPoint, across, down }
   return across <= 0 || down <= 0 ? undefined : turn > 4 ? { width: size.height, height: size.width, across: down, down: across } : size
 }
+export function pixelSize(bytes: Uint8Array): { readonly width: number; readonly height: number } | undefined {
+  const kind = pictureKind(bytes), big = (at: number, size: number): number => bytes.subarray(at, at + size).reduce((sum, b) => sum * 256 + b, 0), read = new Bytes(bytes)
+  if (kind === 'png') return { width: big(16, 4), height: big(20, 4) }
+  if (kind === 'gif') return { width: read.to(6).whole16(), height: read.whole16() }
+  if (kind === 'bmp') return { width: Math.abs(read.to(18).signed32()), height: Math.abs(read.signed32()) }
+  if (kind === 'tiff') { const { across, down } = tiffSize(bytes); return { width: across, height: down } }
+  for (let at = 2; kind === 'jpeg' && at + 9 < bytes.length;) {
+    const mark = bytes[at + 1] ?? 0
+    if (bytes[at] !== 0xff) return undefined
+    if (mark >= 0xc0 && mark <= 0xcf && mark !== 0xc4 && mark !== 0xc8 && mark !== 0xcc) return { width: big(at + 7, 2), height: big(at + 5, 2) }
+    at += mark === 0xff ? 1 : 2 + Math.max(2, big(at + 2, 2))
+  }
+  return undefined
+}

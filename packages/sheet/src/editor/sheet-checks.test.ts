@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { writtenWorkbook, type WrittenCell } from '../calculator/written-workbook.ts'
 import { columnLetters } from '../model/address.ts'
-import { findingsIn } from './sheet-checks.ts'
+import { findingsIn, runsOf } from './sheet-checks.ts'
 import { atOnce } from './slowly.ts'
 
 function found(cells: { readonly [address: string]: WrittenCell }): readonly string[] {
@@ -20,4 +20,8 @@ it('S17 finds numbers that are typed in a formula, and leaves alone those that s
 })
 it('S17 finds errors and results that are not current', () => {
   expect(found({ A1: { formula: '=1/0', saved: { error: '#DIV/0!' } } })[0]).toBe('error A1')
+})
+it('S17 says the same thing about neighbours once, for all of them together', () => {
+  const book = writtenWorkbook({ sheets: { One: { A1: '=J1+250', B1: '=K1+250', C1: '=L1+250', E1: '=N1+250', A2: '=J2+250' } } }), runs = runsOf(book.sheets.flatMap((sheet) => atOnce(findingsIn(book, sheet)).filter((f) => f.kind === 'typedNumber')))
+  expect(runs.map(({ at, here }) => here ?? `${columnLetters(at.column)}${at.row}`)).toEqual(['A1:C1', 'E1', 'A2'])
 })

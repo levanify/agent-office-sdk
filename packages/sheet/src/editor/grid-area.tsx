@@ -14,9 +14,10 @@ function Explained({ view }: Open): ReactNode {
 }
 function AllHidden({ view }: Open): ReactNode {
   const of = usePart(view.followers, 'frame', () => (view.measured().metrics.rows.total === 0 ? 'rows' : view.measured().metrics.columns.total === 0 ? 'columns' : undefined))
+  const canEdit = usePart(view.followers, 'state', () => view.canEdit)
   if (of === undefined) return null
   const show = (): void => { const { rows, columns } = view.ground; view.edit([setHidden(of, addressOfBox(view, { fromRow: 1, toRow: rows, fromColumn: 1, toColumn: columns }, of), false)], `Show all ${of}`) }
-  return <div className="ao-all-hidden"><p>All {of} of this sheet are hidden</p>{view.canEdit ? <Press says={`Show all ${of}`} look="main" onPress={show} /> : null}</div>
+  return <div className="ao-all-hidden"><p>All {of} of this sheet are hidden</p>{canEdit ? <Press says={`Show all ${of}`} look="main" onPress={show} /> : null}</div>
 }
 export function GridArea({ view, id }: Open & { readonly id: string }): ReactNode {
   const [pointer] = useState(() => new GridPointer(view)), { canvas, scroller, spacer } = view

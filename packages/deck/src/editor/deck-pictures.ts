@@ -26,7 +26,8 @@ export class DeckPictures {
       this.#epoch++
       this.#changed()
     }
-    openPicture(media, its.bytes).then(settle, () => { settle(undefined); console.warn('A picture of this deck could not be drawn') })
+    const report = (): void => { settle(undefined); console.warn('A picture of this deck could not be drawn') }
+    openPicture(media, its.bytes).then(settle, report)
     return undefined
   }
 }

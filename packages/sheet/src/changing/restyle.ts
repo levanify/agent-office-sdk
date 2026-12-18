@@ -29,7 +29,8 @@ export function restyle(to: Recording, id: SheetId, box: Box, change: StyleChang
     for (const spot of spotsIn(sheet, box)) to.style(id, spot.row, spot.column, next(sheet.cell(spot.row, spot.column)?.style ?? inheritedStyle(sheet, spot.row, spot.column), edges(sheet.rows.positionOf(spot.row) ?? 0, sheet.columns.positionOf(spot.column) ?? 0)))
     return
   }
-  if (columns) for (const [row, size] of sheet.rowSizes) if (size.style !== undefined) for (let c = box.fromColumn; c <= Math.min(box.toColumn, Math.max(sheet.used.columns, 1)); c++) { const column = sheet.columns.keyAt(c); if (column !== undefined && sheet.cell(row, column) === undefined) to.style(id, row, column, next(size.style, edges(sheet.rows.positionOf(row) ?? 0, c))) }
+  const last = Math.min(box.toColumn, Math.max(sheet.used.columns, 1))
+  if (columns) for (const [row, size] of sheet.rowSizes) if (size.style !== undefined) for (let c = box.fromColumn; c <= last; c++) { const column = sheet.columns.keyAt(c); if (column !== undefined && sheet.cell(row, column) === undefined) to.style(id, row, column, next(size.style, edges(sheet.rows.positionOf(row) ?? 0, c))) }
   for (const { row, column, at } of Array.from(filledIn(sheet, box))) to.style(id, row, column, next(sheet.cell(row, column)?.style ?? 0, edges(at.row, at.column)))
   const spans = (from: number, last: number): readonly number[] => Array.from({ length: last - from + 1 }, (_, i) => from + i)
   if (columns) to.columnSizes(id, new Map(spans(box.fromColumn, box.toColumn).flatMap((c) => { const key = sheet.columns.keyAt(c), size = key === undefined ? undefined : sheet.columnSizes.get(key); return key === undefined ? [] : [[key, line(size, next(size?.style ?? 0, edges(0, c)))] as const] })))

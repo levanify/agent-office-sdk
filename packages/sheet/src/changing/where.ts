@@ -6,10 +6,11 @@ import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Made, SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { boxIn } from '../model/boxes.ts'
 import { asSeen } from './view.ts'
+import { whyNoCells } from './writing.ts'
 
 export interface Located { readonly sheet: SheetReader; readonly area: Area; readonly box: Box; readonly whole: Spot['whole'] }
 export type Own = Pick<Made, 'as' | 'kind' | 'sheet' | 'id' | 'row' | 'column'>
-type Wrong = Refusal<'invalid' | 'deleted'>
+type Wrong = Refusal<'invalid' | 'deleted' | 'not_allowed'>
 
 const constants: readonly string[] = ['TRUE', 'FALSE']
 export function withNames(text: string, book: WorkbookReader, seen: WorkbookReader, own?: Own): string | Refusal<'invalid'> {
@@ -37,7 +38,8 @@ export function locate(book: WorkbookReader, address: string): Located | Wrong {
   const box = spot.box ?? { fromRow: 1, fromColumn: 1, toRow: Math.max(1, used.rows), toColumn: Math.max(1, used.columns) }
   const fromRow = then.rows.keyAt(box.fromRow), toRow = then.rows.keyAt(box.toRow), fromColumn = then.columns.keyAt(box.fromColumn), toColumn = then.columns.keyAt(box.toColumn)
   if (sheet === undefined || fromRow === undefined || toRow === undefined || fromColumn === undefined || toColumn === undefined) return refuse('deleted', `"${address}" is not there any more`)
-  const now = boxIn(sheet, { fromRow, fromColumn, toRow, toColumn })
+  const none = whyNoCells(book, sheet), now = boxIn(sheet, { fromRow, fromColumn, toRow, toColumn })
+  if (none !== undefined) return refuse(none.reason, none.message)
   if (now === undefined) return refuse('deleted', `"${address}" was deleted`)
   const upright = { fromRow: Math.min(now.fromRow, now.toRow), toRow: Math.max(now.fromRow, now.toRow), fromColumn: Math.min(now.fromColumn, now.toColumn), toColumn: Math.max(now.fromColumn, now.toColumn) }
   const turned = now.fromRow > now.toRow, across = now.fromColumn > now.toColumn
@@ -50,7 +52,7 @@ export function locateCell(book: WorkbookReader, address: string): Located | Wro
   if (isRefusal(found)) return found
   return found.whole !== 'cells' || found.box.fromRow !== found.box.toRow || found.box.fromColumn !== found.box.toColumn ? refuse('invalid', `Name one cell, such as Revenue!C12, and not "${address}"`) : found
 }
-export function locateSheet(book: WorkbookReader, name: string): SheetReader | Wrong {
+export function locateSheet(book: WorkbookReader, name: string): SheetReader | Refusal<'invalid'> {
   const seen = asSeen(book), text = withNames(name, book, seen)
   if (isRefusal(text)) return text
   const spot = readSpot(text), then = seen.sheetNamed(text) ?? seen.sheets.find((s) => s.id === text) ?? (spot?.sheet === undefined ? undefined : seen.sheetNamed(spot.sheet)), sheet = then === undefined ? undefined : book.sheet(then.id)
@@ -58,7 +60,7 @@ export function locateSheet(book: WorkbookReader, name: string): SheetReader | W
 }
 
 export interface FormulaPlace { readonly sheet: SheetId; readonly row?: RowKey | undefined; readonly column?: ColumnKey | undefined; readonly own?: Own | undefined; readonly seen?: WorkbookReader | undefined }
-export function formulaFrom(book: WorkbookReader, text: string, at: FormulaPlace): Formula | Wrong {
+export function formulaFrom(book: WorkbookReader, text: string, at: FormulaPlace): Formula | Refusal<'invalid' | 'deleted'> {
   const seen = at.seen ?? asSeen(book), plain = withNames(text, book, seen, at.own), sheet = seen.sheet(at.sheet)
   if (isRefusal(plain)) return plain
   if (sheet === undefined) return refuse('deleted', 'That sheet is not there any more')
@@ -72,7 +74,7 @@ function unknownSheet({ parts }: Formula, book: WorkbookReader): string | undefi
   const words = parts.filter((p) => typeof p === 'string').join(' ').replaceAll(/"(?:[^"]|"")*"/g, '""'), named = [...words.matchAll(/(?<![#\]'\p{L}\p{N}_.])(?:'((?:[^']|'')+)'|([\p{L}\p{N}_.]+))!/gu)].map(([, quoted, plain]) => quoted?.replaceAll("''", "'") ?? plain ?? '')
   return named.find((name) => !name.includes('[') && name.split(':').some((one) => book.sheetNamed(one) === undefined))
 }
-function standing(book: WorkbookReader, formula: Formula, home: SheetId, text: string): Formula | Wrong {
+function standing(book: WorkbookReader, formula: Formula, home: SheetId, text: string): Formula | Refusal<'deleted'> {
   const gone = formula.parts.some((part) => typeof part !== 'string' && at(book.sheet(part.sheet ?? home), part.shape, part.area))
   const parts = formula.parts.map((part) => {
     if (typeof part === 'string') return part

@@ -11,4 +11,10 @@ describe('chains of chart edits', () => {
     }
     expect(steps).toBeGreaterThan(12_000)
   }, 240_000)
+  it('H12 chains of edits on the sheets of a workbook survive saving and opening, with rows, columns and cells changing in between', () => {
+    for (let seed = 1; seed <= 120; seed++) expect(runChain(seed, 12, undefined, 'workbook').wrong, `chain ${seed}`).toBeUndefined()
+  }, 240_000)
+  it('H12 chains of edits on a slide survive saving and opening, and undo gives the same file', () => {
+    for (let seed = 1; seed <= 30; seed++) expect(runChain(seed, 12, undefined, 'deck').wrong, `chain ${seed}`).toBeUndefined()
+  }, 240_000)
 })

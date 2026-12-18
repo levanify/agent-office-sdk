@@ -31,7 +31,7 @@ export function tableFormula(book: WorkbookReader, sheet: SheetReader, inputs: I
   const read = readFormula(`=TABLE(${said(inputs.row)},${said(inputs.column)})`, { book, sheet })
   return isRefusal(read) ? read : { ...read, kind: 'data_table' }
 }
-export function inputCell(book: WorkbookReader, home: SheetReader, address: string): Reference | Refusal<'invalid' | 'deleted' | 'other_sheet'> {
+export function inputCell(book: WorkbookReader, home: SheetReader, address: string): Reference | Refusal<'invalid' | 'deleted' | 'not_allowed' | 'other_sheet'> {
   const found = locateCell(book, address.includes('!') || book.sheets.length === 1 ? address : `${quotedSheet(home.name)}!${address}`)
   if (isRefusal(found)) return found
   if (found.sheet.id !== home.id) return refuse('other_sheet', `Excel needs the input on the same sheet as the table. Put a cell on ${home.name} that the model uses, and name that one`)

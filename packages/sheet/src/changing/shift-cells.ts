@@ -4,6 +4,7 @@ import type { Area, Cell, Reference } from '../model/cell.ts'
 import { mostColumns, mostRows, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import { whenCellsMove } from './follow.ts'
+import { filledIn } from './edit-parts.ts'
 import { followMargin } from './follow-margin.ts'
 import { followFormulas, followPlaces, followStoredFormulas, type FollowParts, type Regions } from './follow-parts.ts'
 import type { Recording } from './recording.ts'
@@ -88,6 +89,8 @@ export function shiftCells(to: Recording, { from, to: onto, way }: Shifting): vo
     if (next === 'gone') covered.push({ row, column }); else if (next !== 'same') moves.push({ was: { row, column }, cell, next })
   }
   for (const { row, column } of [...covered, ...moves.map((m) => m.was)]) to.cell(from, row, column, undefined)
+  const first = way.cell(way.reach.fromRow, way.reach.fromColumn), last = way.cell(way.reach.toRow, way.reach.toColumn)
+  if (from !== onto && typeof first !== 'string' && typeof last !== 'string') for (const { row, column } of filledIn(target, { fromRow: first.row, toRow: last.row, fromColumn: first.column, toColumn: last.column })) to.cell(onto, row, column, undefined)
   for (const { cell, next } of moves) {
     if (next === undefined) continue
     const master = cell.spilledFrom === undefined ? undefined : landing(cell.spilledFrom.row, cell.spilledFrom.column)

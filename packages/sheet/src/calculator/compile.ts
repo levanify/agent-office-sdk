@@ -57,7 +57,7 @@ class Compiler {
   #signed(of: Tree, scope: Scope, change: (n: number) => number): Run {
     const run = this.run(of, scope), place = this.#place, work = signWork(place, change)
     const lists = holdsList(of)
-    return (frame) => { const v = run(frame); return scope.arrays && isMany(v) || lists && v instanceof Block ? spread(place, [place.block(v)], ([x]) => work(x ?? null)) : work(place.one(v)) }
+    return (frame) => { const v = run(frame); return scope.arrays && isMany(v) || lists && v instanceof Block ? spread(place, place.block(v), undefined, work) : work(place.one(v)) }
   }
   #operation(by: Operator, leftTree: Tree, rightTree: Tree, scope: Scope): Run {
     const inner = { ...scope, last: false }, left = this.run(leftTree, inner), right = this.run(rightTree, inner), place = this.#place, work = workFor(by, scope.last, place)
@@ -65,7 +65,7 @@ class Compiler {
     const taken = (value: Value): Value => scope.arrays || value instanceof Block ? value : place.one(value)
     return (frame) => {
       const a = taken(left(frame)), b = taken(right(frame))
-      return isMany(a) || isMany(b) ? spread(place, [blockOf(place, a), blockOf(place, b)], ([x, y]) => work(x ?? null, y ?? null)) : work(place.one(a), place.one(b))
+      return isMany(a) || isMany(b) ? spread(place, blockOf(place, a), blockOf(place, b), work) : work(place.one(a), place.one(b))
     }
   }
   #joined(leftTree: Tree, rightTree: Tree, scope: Scope, join: (a: Range, b: Range) => Value): Run {

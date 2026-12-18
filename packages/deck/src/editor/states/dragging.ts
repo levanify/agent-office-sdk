@@ -17,12 +17,12 @@ export interface Keys { readonly keep: boolean; readonly centred: boolean; reado
 export interface Dragging extends Keys { readonly held: Held; readonly from: Point; readonly to: Point; readonly began: boolean }
 export interface DraggingEvent extends Keys { readonly to: Point; readonly slack: number }
 
-export const noKeys: Keys = { keep: false, centred: false, free: false }
+export const noKeys = { keep: false, centred: false, free: false } as const
 export const dragging = defineStates({
-  name: 'draggingOnSlide',
+  name: 'dragging',
   start: ({ held, from }: { readonly held: Held; readonly from: Point }): Dragging => ({ held, from, to: from, began: false, ...noKeys }),
   step: (drag: Dragging, { to, slack, keep, centred, free }: DraggingEvent): Dragging => {
-    const began = drag.began || Math.hypot(to.x - drag.from.x, to.y - drag.from.y) >= slack
+    const x = to.x - drag.from.x, y = to.y - drag.from.y, began = drag.began || x * x + y * y >= slack * slack
     return began === drag.began && to.x === drag.to.x && to.y === drag.to.y && keep === drag.keep && centred === drag.centred && free === drag.free ? drag : { ...drag, to, keep, centred, free, began }
   },
 })

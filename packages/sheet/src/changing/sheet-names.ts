@@ -4,7 +4,7 @@ import { pivotReads } from './pivots.ts'
 import type { WhyNot } from './writing.ts'
 
 export type SheetReason = 'deleted' | 'name_taken' | 'bad_name' | 'last_sheet' | 'pivot' | 'unsupported'
-export const sheetReasons = ['deleted', 'name_taken', 'bad_name', 'last_sheet', 'pivot', 'unsupported'] as const
+export const sheetReasons = ['deleted', 'not_allowed', 'name_taken', 'bad_name', 'last_sheet', 'pivot', 'unsupported'] as const
 const bad = (message: string): WhyNot<'bad_name'> => ({ reason: 'bad_name', message })
 export function whyNotName(book: WorkbookReader, name: string, own?: SheetReader): WhyNot<'name_taken' | 'bad_name'> | undefined {
   const letter = /[:\\/?*[\]]/.exec(name)

@@ -74,8 +74,8 @@ export class RasterMarks {
     this.#out.add(clip, [mark])
   }
 }
-export function tiles(out: Collected, clip: Clip, pixels: Pixels, path: string, frame: { readonly x: number; readonly y: number; readonly width: number; readonly height: number }, each: { readonly width: number; readonly height: number }, matrix: Matrix = same): void {
-  const media = out.keep({ kind: 'pixels', pixels })
+export function tiles(out: Collected, clip: Clip, picture: InsidePicture, path: string, frame: { readonly x: number; readonly y: number; readonly width: number; readonly height: number }, each: { readonly width: number; readonly height: number }, matrix: Matrix = same): void {
+  const media = out.keep(picture)
   if (media === undefined || !(each.width > 0) || !(each.height > 0)) return
   const enough = 3_000, count = frame.width / each.width * (frame.height / each.height), larger = count > enough ? Math.ceil(Math.sqrt(count / enough)) : 1, width = each.width * larger, height = each.height * larger, inside: Instruction[] = []
   if (larger > 1) out.note('A fill of very many small tiles is drawn with larger tiles')

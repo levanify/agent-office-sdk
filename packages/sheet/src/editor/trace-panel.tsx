@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Press, usePart, usePartOfFile, useRead } from '@office/draw/editor'
 import { Empty, Part, type Open } from './panel-fields.tsx'
-import { slowly } from './slowly.ts'
 import { oneCell, sameSpot } from './states/choosing.ts'
 import { stepHere, stepNow, type Step, type StepNow } from './trace-step.ts'
-import { usersOf, type Traced } from './tracing.ts'
+import type { Traced } from './tracing.ts'
 
 const most = 200
 function Cells({ view, list }: Open & { readonly list: readonly Traced[] }): ReactNode {
@@ -13,7 +12,7 @@ function Cells({ view, list }: Open & { readonly list: readonly Traced[] }): Rea
 export function TracePanel({ view }: Open): ReactNode {
   const choice = usePart(view.followers, 'state', () => view.state.choice), sheet = usePart(view.followers, 'state', () => view.sheet.id), version = usePartOfFile(view.host, (v) => v.version), [trail, setTrail] = useState<readonly Step[]>([]), last = trail.at(-1)
   const step = useRead(view.host, () => (last === undefined ? undefined : stepNow(view, last))), elsewhere = step === undefined || step.sheet !== sheet || !sameSpot(step.at, choice.active)
-  const look = (next: Step): void => { slowly(view.lifetime, usersOf(view.book, view.waiting, view.sheetOf(next.sheet), next.at), (users) => { setTrail((now) => now.map((s) => (s === next ? { ...s, users } : s))) }) }
+  const look = (next: Step): void => { view.waiting.findUsers(view.book, next.sheet, next.at, (users) => { setTrail((now) => now.map((s) => (s === next ? { ...s, users } : s))) }) }
   const trace = (): void => {
     const next = stepHere(view)
     setTrail([...trail, next])

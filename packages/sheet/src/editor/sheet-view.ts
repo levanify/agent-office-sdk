@@ -1,6 +1,6 @@
 import type { FileHost, PersonHere, RawEdit } from '@office/core'
 import type { FontBook } from '@office/draw'
-import { Followers, Lifetime, PageFonts, fillField, nothingHasKeys, oncePerFrame, readField, scrollTo, scrolledTo, takeKeys, watchSize, writeField, type Scrolled } from '@office/draw/editor'
+import { Followers, Lifetime, PageFonts, fillField, nothingHasKeys, onPage, oncePerFrame, readField, scrollTo, scrolledTo, takeKeys, watchSize, writeField, type Scrolled } from '@office/draw/editor'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
 import type { Cell } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -382,6 +382,7 @@ export class SheetView {
     this.#hover = hover
     this.followers.tell('state')
   }
+  readonly underFrame = ({ x, y, height }: { readonly x: number; readonly y: number; readonly height: number }): { readonly x: number; readonly y: number } => { const at = { x, y: y + height }; return this.#scroller === undefined ? at : onPage(this.#scroller, at) }
   readonly frameOf = (box: Box): ReturnType<typeof frameOnScreen> | undefined => (this.#panes === undefined ? undefined : frameOnScreen(this.#panes, box))
 }
 export const plainMessage = (message: string): string => message.replace(/\s*(?:Add|Say|Send) "\w+": true[^.]*\.?/g, '').replace(/ with (setSensitivityTable|protectSheet)/g, '').trim()

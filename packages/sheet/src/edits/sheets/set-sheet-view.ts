@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { SheetName } from '../../changing/inputs.ts'
 import { amount, without, words } from '../../changing/lasting.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
+import { whyNoCells } from '../../changing/writing.ts'
 import { sheetSaid } from '../../changing/sheet-inputs.ts'
 import { lastSeen } from '../../changing/sheet-names.ts'
 import { ColourInput, colourOf } from '../../changing/style-input.ts'
@@ -22,7 +23,7 @@ export const setSheetView = defineEdit<WorkbookReader, Workbook>()({
   stored: record({
     sheet: SheetId, frozenRows: Amount.optional(), frozenColumns: Amount.optional(), gridLines: z.boolean().optional(), headings: z.boolean().optional(), zeros: z.boolean().optional(), formulas: z.boolean().optional(), zoom: Amount.optional(), fromRight: z.boolean().optional(), noTabColour: z.literal(true).optional(), tabColour: Colour.optional(), hidden: z.boolean().optional(),
   }),
-  refuses: ['deleted', 'last_sheet'],
+  refuses: ['deleted', 'not_allowed', 'last_sheet'],
   resolve: (book, { sheet, tabColour, hidden, frozenRows, frozenColumns, zoom, ...said }) => {
     const id = sheetSaid(book, sheet)
     if (isRefusal(id)) return id
@@ -31,7 +32,7 @@ export const setSheetView = defineEdit<WorkbookReader, Workbook>()({
       ...(tabColour === undefined ? {} : tabColour === null ? { noTabColour: true as const } : { tabColour: colourOf(tabColour) }), ...(hidden === undefined ? {} : { hidden }),
     }
   },
-  check: (book, { sheet: id, hidden }) => { const sheet = book.sheet(id); return sheet === undefined ? missing('That sheet') : saysNo(hidden === true && lastSeen(book, sheet) ? { reason: 'last_sheet', message: 'This is the last sheet that can be seen. Show another one first' } : undefined) },
+  check: (book, { sheet: id, hidden, ...view }) => { const sheet = book.sheet(id); return sheet === undefined ? missing('That sheet') : saysNo<'not_allowed' | 'last_sheet'>((Object.keys(view).length > 0 ? whyNoCells(book, sheet) : undefined) ?? (hidden === true && lastSeen(book, sheet) ? { reason: 'last_sheet', message: 'This is the last sheet that can be seen. Show another one first' } : undefined)) },
   touches: (_book, { sheet }) => [{ writes: placeFrom(`${sheet}/view`), what: 'format' }],
   apply: (book, { sheet: id, noTabColour, tabColour, hidden, ...view }) => undoable(book, (to) => {
     const sheet = to.sheet(id), { tabColour: old, ...now } = sheet.parts.view, colour = noTabColour === true ? undefined : tabColour ?? old

@@ -6,7 +6,7 @@ import type { Touched, WorkbookReader } from '../model/workbook.ts'
 import { failures } from '../values/value.ts'
 import { agree, sameScalar } from './agreeing.ts'
 import { resultOf, steps, type CellNode } from './cell-node.ts'
-import { load } from './cells.ts'
+import { load, type ColumnReading } from './cells.ts'
 import { Evaluation, type Before, type Mood } from './evaluation.ts'
 import { areaOfBox } from './formula-reference.ts'
 import { roomFor } from './room.ts'
@@ -27,14 +27,16 @@ export class Calculator {
   readonly #differences: Difference[] = []
   readonly #differing = new Set<CellNode>()
   readonly #doubted: boolean
+  readonly #readsColumns: ColumnReading
   #workings: Workings
   #behind: readonly PlacedCell[] = []
   #unsure: readonly PlacedCell[] = []
   #restart = false
-  constructor(book: Workbook) {
+  constructor(book: Workbook, readsColumns: ColumnReading = 'from an index') {
     this.#book = book
+    this.#readsColumns = readsColumns
     this.#evaluation = new Evaluation(book.calculation)
-    this.#workings = new Workings(book, this.#evaluation)
+    this.#workings = new Workings(book, this.#evaluation, readsColumns)
     this.#doubted = this.#open()
   }
   get workings(): Workings { this.#catchUp(); return this.#workings }
@@ -144,7 +146,7 @@ export class Calculator {
     this.#unsure = []
     this.#restart = false
     this.#differing.clear()
-    this.#workings = new Workings(this.#book, this.#evaluation, this.#workings.desk)
+    this.#workings = new Workings(this.#book, this.#evaluation, this.#readsColumns, this.#workings.desk)
     const { calculating, orphans } = this.#workings
     for (const node of calculating) if (reliant.has(node.name)) node.relies = true
     this.#evaluate('rebuilding', calculating, onlyMoved, { draws })
@@ -227,6 +229,7 @@ export class Calculator {
   }
   #written(others: readonly CellNode[], same: (was: Before, node: CellNode) => boolean): readonly MovedResult[] {
     this.#evaluation.rememberDraws(this.#workings.desk.drawing)
+    this.#workings.cells.calculated()
     const moved: MovedResult[] = [], { before } = this.#evaluation
     const write = (node: CellNode, changed: boolean): void => { const done = this.#write(node, changed); if (done !== undefined) moved.push(done) }
     for (const [node, was] of before) { const changed = !same(was, node); if (changed || node.kind === 'spilling' || node.kind === 'shown' || node.kind === 'typed') write(node, changed) }

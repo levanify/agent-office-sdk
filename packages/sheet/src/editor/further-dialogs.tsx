@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Press, Question, usePartOfFile } from '@office/draw/editor'
+import { Press, Question, usePart, usePartOfFile } from '@office/draw/editor'
 import { columnLetters, readSpot, writeBox } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import { shownValue } from '../model/cell.ts'
@@ -12,15 +12,15 @@ const close = (view: Open['view']): void => { view.openDialog(undefined) }
 const cancel = (view: Open['view']): ReactNode => <Press says="Cancel" look="plain" onPress={() => { close(view) }} />
 const oneCellIn = (text: string): boolean => { const box = readSpot(text.trim().replaceAll('$', ''))?.box; return box !== undefined && box.fromRow === box.toRow && box.fromColumn === box.toColumn }
 export function GoalDialog({ view }: Open): ReactNode {
-  const { active } = view.state.choice, [result, setResult] = useState(`${columnLetters(active.column)}${active.row}`), [wanted, setWanted] = useState(''), [input, setInput] = useState(''), number = Number(wanted.replaceAll(',', '').replace(/%$/, '')) / (wanted.trim().endsWith('%') ? 100 : 1), ready = oneCellIn(result) && oneCellIn(input) && wanted.trim() !== '' && Number.isFinite(number)
+  const [result, setResult] = useState(() => { const { column, row } = view.state.choice.active; return `${columnLetters(column)}${row}` }), [wanted, setWanted] = useState(''), [input, setInput] = useState(''), number = Number(wanted.replaceAll(',', '').replace(/%$/, '')) / (wanted.trim().endsWith('%') ? 100 : 1), ready = oneCellIn(result) && oneCellIn(input) && wanted.trim() !== '' && Number.isFinite(number)
   const go = (): void => { close(view); view.edit([goalSeek(withSheet(view, result), number, withSheet(view, input))], `Find ${input.toUpperCase()} for ${result.toUpperCase()}`) }
   return <Question title="Find an input for a result" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Find it" look="main" off={!ready} onPress={go} /></>}>
     <div className="ao-stack"><Entry says="Make the result in" value={result} onChange={setResult} /><Entry says="Equal to" value={wanted} hint="1,000" onChange={setWanted} /><Entry says="By changing the number in" value={input} hint="B3" onChange={setInput} /><p className="ao-quiet">The search starts from the number that is there now. If it does not settle, nothing changes</p></div>
   </Question>
 }
 export function LinkDialog({ view }: Open): ReactNode {
-  const { active } = view.state.choice, [old] = useState(() => view.sheet.parts.links.find((l) => { const box = boxIn(view.sheet, l.area); return box !== undefined && isInside(box, active) })), [kind, setKind] = useState<'web' | 'inside'>(old?.inside === true ? 'inside' : 'web'), [to, setTo] = useState<string>(old?.to ?? '')
-  const address = view.addressOf(currentPick(view.state.choice)), target = to.trim(), web = /^[a-z][a-z\d+.-]*:/i.test(target) ? target : target.includes('@') && !target.includes('/') ? `mailto:${target}` : `https://${target}`
+  const [old] = useState(() => view.sheet.parts.links.find((l) => { const box = boxIn(view.sheet, l.area); return box !== undefined && isInside(box, view.state.choice.active) })), [kind, setKind] = useState<'web' | 'inside'>(old?.inside === true ? 'inside' : 'web'), [to, setTo] = useState<string>(old?.to ?? '')
+  const address = usePart(view.followers, 'state', () => view.addressOf(currentPick(view.state.choice))), target = to.trim(), web = /^[a-z][a-z\d+.-]*:/i.test(target) ? target : target.includes('@') && !target.includes('/') ? `mailto:${target}` : `https://${target}`
   const go = (): void => { close(view); view.edit([setHyperlink(address, kind === 'web' ? { to: web } : { place: withSheet(view, target) })], 'Add a link') }
   return <Question title={old === undefined ? 'Add a link' : 'Change the link'} onLeave={() => { close(view) }} buttons={<>{cancel(view)}{old === undefined ? null : <Press says="Remove the link" look="plain" onPress={() => { close(view); view.edit([setHyperlink(address, null)], 'Remove a link') }} />}<Press says="Save" look="main" off={target === ''} onPress={go} /></>}>
     <div className="ao-stack"><Chosen says="Leads to" value={kind} options={[{ value: 'web', says: 'A web page or an email address' }, { value: 'inside', says: 'A place in this file' }]} onChoose={setKind} /><Entry says={kind === 'web' ? 'Address' : 'Cells or a name'} value={to} hint={kind === 'web' ? 'example.com' : 'Revenue!B12'} onChange={setTo} /></div>

@@ -11,6 +11,7 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
   #connected = true
   #people: readonly PersonHere[] = []
   #lastHere = ''
+  #role: FileView<Reader>['role'] = 'owner'
   readonly #type: ArtifactType<string, Reader, Writer>
   readonly #local: LocalCopy<Reader, Writer>
   readonly #server: OpenArtifact<Reader, Writer>
@@ -33,11 +34,12 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
     this.#view = this.#made()
   }
   #made(): FileView<Reader> {
-    return { id: this.#id, reader: this.#local.reader, version: this.#local.version, revision: this.#local.revision, title: 'Plan', role: 'owner', me, people: this.#people, held: this.#held, waiting: this.#local.waiting.length, connected: this.#connected, canUndo: this.#undo.length > 0, canRedo: this.#redo.length > 0, lost: this.#lost, notices: [], goTo: this.#goTo }
+    return { id: this.#id, reader: this.#local.reader, version: this.#local.version, revision: this.#local.revision, title: 'Plan', role: this.#role, me, people: this.#people, held: this.#held, waiting: this.#local.waiting.length, connected: this.#connected, canUndo: this.#undo.length > 0, canRedo: this.#redo.length > 0, lost: this.#lost, notices: [], goTo: this.#goTo }
   }
   get received(): readonly Received[] { return this.#received }
   get lastHere(): string { return this.#lastHere }
   readonly answerAfter = (milliseconds: number): void => { this.#delay = milliseconds }
+  readonly becomes = (role: FileView<Reader>['role']): void => { this.#role = role; this.changed() }
   readonly others = (people: readonly PersonHere[], held: readonly (readonly [string, PersonHere])[] = []): void => { this.#people = people; this.#held = new Map(held); this.changed() }
   readonly changed = (): void => { this.#view = this.#made(); for (const listener of this.#listeners) listener() }
   readonly #context = (author = 'u_me', authorName = 'Ada'): Context => ({ ids: { next: () => `${(++this.#count).toString(36)}${Math.random().toString(36).slice(2, 10)}` }, author, authorName, now: new Date().toISOString(), linked: () => undefined, upload: () => undefined })

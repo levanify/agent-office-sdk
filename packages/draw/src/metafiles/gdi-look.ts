@@ -1,4 +1,5 @@
 import type { Matrix, Stroke } from '../model/drawing.ts'
+import { cosine, sine } from '../layout/turning.ts'
 import { acrossOf, downOf, same, sizeOf, then } from './affine.ts'
 import type { Clip } from './collected.ts'
 import { stockObject, type Brush, type FontLook, type Pen } from './gdi-objects.ts'
@@ -32,11 +33,10 @@ export function windowOf({ mode, from, size, to, room }: GdiLook, perMillimetre:
 }
 export function strokeOf({ colour, width, thin, dash, cap, join }: Pen, matrix: Matrix, dot: number): Stroke | undefined {
   if (colour === undefined) return undefined
-  const wide = thin || width <= 0 ? dot : Math.max(dot * 0.5, width * sizeOf(matrix)), unit = thin ? dot : wide
+  const wide = thin || width <= 0 ? Math.max(dot, width === 1 ? sizeOf(matrix) : 0) : Math.max(dot * 0.5, width * sizeOf(matrix)), unit = thin ? dot : wide
   return { colour, width: wide, cap, join, ...(dash.length === 0 ? {} : { dash: dash.map((n) => n * unit) }) }
 }
-export function textMatrix(look: GdiLook, window: Matrix, perDot: Matrix, turn: Matrix): { readonly matrix: Matrix; readonly tall: number; readonly wide: number; readonly dotWide: number } {
-  const [a, , , d] = window, upright: Matrix = [Math.abs(a), 0, 0, Math.abs(d), 0, 0], [wa, wb, wc, wd] = look.world, linear: Matrix = look.turns ? [wa, wb, wc, wd, 0, 0] : [acrossOf(look.world), 0, 0, downOf(look.world), 0, 0], [pa, pb, pc, pd] = perDot
-  const all = then(then(then(turn, linear), upright), [pa, pb, pc, pd, 0, 0]), tall = downOf(all), wide = acrossOf(all)
-  return { matrix: all, tall, wide, dotWide: tall }
+export function textAxes({ turns, world, font }: GdiLook, window: Matrix, perDot: Matrix): Matrix {
+  const turn = font.angle / 10, c = cosine(turn), n = sine(turn), linear: Matrix = turns ? [world[0], world[1], world[2], world[3], 0, 0] : [acrossOf(world), 0, 0, downOf(world), 0, 0]
+  return then(then(then([c, -n, n, c, 0, 0], linear), [Math.abs(window[0]), 0, 0, Math.abs(window[3]), 0, 0]), [perDot[0], perDot[1], perDot[2], perDot[3], 0, 0])
 }

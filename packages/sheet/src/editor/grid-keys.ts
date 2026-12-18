@@ -88,6 +88,7 @@ function lastFilled(ground: Ground, row: number): number {
 }
 function gridKeys(view: SheetView, event: Keys): void {
   const { ground, state: { choice } } = view, pick = currentPick(choice), mod = event.ctrlKey || event.metaKey
+  if (event.key === 'F10' && event.shiftKey) { take(event, () => { openCellMenu(view) }); return }
   if (event.key === 'ArrowDown' && event.altKey) { take(event, () => { openList(view) }); return }
   if (!mod && (event.key === 'Enter' || event.key === 'Tab')) { take(event, () => { view.turn(event.key === 'Enter' ? (event.shiftKey ? 'up' : 'down') : event.shiftKey ? 'left' : 'right') }); return }
   if (event.key === ' ' && (mod || event.shiftKey)) {
@@ -117,8 +118,13 @@ function gridKeys(view: SheetView, event: Keys): void {
 export function openList(view: SheetView): void {
   const { active } = view.state.choice, frame = view.frameOf(wholeMerges(view.ground, { fromRow: active.row, toRow: active.row, fromColumn: active.column, toColumn: active.column })), filter = view.measured().marks.filters.get(`${active.row}:${active.column}`)
   if (frame === undefined) return
-  if (filter !== undefined) view.openMenu({ of: 'filter', id: `${active.row}:${active.column}`, x: frame.x, y: frame.y + frame.height })
-  else if (view.listAt(active) !== undefined) view.openMenu({ of: 'list', id: '', x: frame.x, y: frame.y + frame.height })
+  if (filter !== undefined) view.openMenu({ of: 'filter', id: `${active.row}:${active.column}`, ...view.underFrame(frame) })
+  else if (view.listAt(active) !== undefined) view.openMenu({ of: 'list', id: '', ...view.underFrame(frame) })
+}
+export function openCellMenu(view: SheetView): void {
+  const { active } = view.state.choice, { whole } = currentPick(view.state.choice), frame = view.frameOf(wholeMerges(view.ground, { fromRow: active.row, toRow: active.row, fromColumn: active.column, toColumn: active.column }))
+  if (frame === undefined || fieldOf(view.state) !== undefined) return
+  view.openMenu({ ...(view.drawing === undefined ? { of: whole === 'rows' || whole === 'columns' ? whole : 'cells', id: '' } as const : { of: 'drawing', id: view.drawing } as const), ...view.underFrame(frame) })
 }
 export function pointAt(view: SheetView, from: Spot, to: Spot, more = false, whole: 'cells' | 'rows' | 'columns' = 'cells'): void {
   const field = fieldOf(view.state)

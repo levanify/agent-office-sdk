@@ -1,8 +1,9 @@
 import type { ErrorValue, Scalar } from '../model/cell.ts'
-import { compare, kindOrder, sameWords, type Plain } from './comparing.ts'
-import { hasWildcard, wildcard } from './criteria.ts'
+import { compare, kindOrder, sameWords, ties, type Plain } from './comparing.ts'
+import type { Chosen } from './column-index.ts'
+import { hasWildcard, wildcard, type Judge } from './criteria.ts'
 import type { Desk } from './desk.ts'
-import { lineOf, type Line } from './finding.ts'
+import { firstFitting, lineOf, nearby, sameAs, type Line } from './finding.ts'
 import { Block, Range, failed, failures, isFailure, type Value } from './value.ts'
 
 export const searched = (desk: Desk, among: Value): Range | Block | ErrorValue => {
@@ -16,16 +17,23 @@ function blankIn(line: Line, backwards: boolean): number {
   for (let i = 0; i < line.length; i++) { const at = backwards ? line.length - 1 - i : i; if (line.at(at) === null) return at }
   return line.length < line.whole ? line.length : -1
 }
-function best(line: Line, wanted: Plain, how: number, backwards: boolean): number {
-  const like = how === 2 && typeof wanted === 'string' && hasWildcard(wanted) ? wildcard(wanted) : undefined
+function nearestRows({ length, indexed }: Line, wanted: Exclude<Plain, null>, how: number, judge: Judge, backwards: boolean): readonly number[] | undefined {
+  const known = length <= nearby ? undefined : indexed?.()
+  if (known === undefined) return undefined
+  const { index, from, to } = known, rows = (chosen: Chosen): readonly number[] => index.ends(chosen, from, to, backwards ? 'last' : 'first').map((row) => row - from), exact = rows(index.choose(judge))
+  return exact.length > 0 ? exact : rows(typeof wanted === 'number' ? index.beside(wanted, how, from, to) : index.choose({ fits: (v) => gapTo(v, wanted) !== undefined, numbers: 'none', texts: 'each', turned: false }))
+}
+function best(line: Line, wanted: Exclude<Plain, null>, how: number, backwards: boolean): number {
+  const gap = (value: Scalar): number | undefined => typeof wanted === 'string' && typeof value === 'string' && sameWords(value, wanted) ? 0 : gapTo(value, wanted)
+  const judge = sameAs(wanted, how === 2 && typeof wanted === 'string' && hasWildcard(wanted) ? wildcard(wanted) : undefined, (v) => v !== null && !isFailure(v) && kindOrder(v) === kindOrder(wanted) && ties(v, wanted))
+  if (how === 0 || how === 2) return firstFitting(line, judge, backwards)
+  const rows = nearestRows(line, wanted, how, judge, backwards), count = rows?.length ?? line.length
   let nearest = -1, nearestValue: Plain = null
-  for (let i = 0; i < line.length; i++) {
-    const at = backwards ? line.length - 1 - i : i, value = line.at(at)
-    if (like !== undefined) { if (typeof value === 'string' && like.test(value)) return at; continue }
-    const gap = typeof wanted === 'string' && typeof value === 'string' && sameWords(value, wanted) ? 0 : gapTo(value, wanted)
-    if (gap === undefined || isFailure(value)) continue
-    if (gap === 0) return at
-    if ((how === -1 && gap < 0 || how === 1 && gap > 0) && (nearest < 0 || (gapTo(value, nearestValue) ?? 0) * how < 0)) { nearest = at; nearestValue = value }
+  for (let i = 0; i < count; i++) {
+    const next = backwards ? count - 1 - i : i, at = rows?.[next] ?? next, value = line.at(at), away = gap(value)
+    if (away === undefined || isFailure(value)) continue
+    if (away === 0) return at
+    if ((how === -1 ? away < 0 : away > 0) && (nearest < 0 || (gapTo(value, nearestValue) ?? 0) * how < 0)) { nearest = at; nearestValue = value }
   }
   return nearest
 }

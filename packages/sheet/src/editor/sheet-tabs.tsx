@@ -21,10 +21,10 @@ function NameField({ view, sheet }: Open & { readonly sheet: TabShown }): ReactN
   return <input ref={(element) => { takeKeys(element ?? undefined); element?.select() }} className="ao-tab-name" aria-label="Name of this sheet" maxLength={31} size={Math.max(4, sheet.name.length)} defaultValue={sheet.name} onKeyDown={press} onBlur={(event) => { save(event.currentTarget.value) }} />
 }
 function Tab({ view, sheet, chosen }: Open & { readonly sheet: TabShown; readonly chosen: boolean }): ReactNode {
-  const renaming = usePart(view.followers, 'state', () => view.renaming === sheet.id), { colour } = sheet
+  const renaming = usePart(view.followers, 'state', () => view.renaming === sheet.id), canEdit = usePart(view.followers, 'state', () => view.canEdit), { colour } = sheet
   const drop = (name: string): void => { const position = view.book.sheets.findIndex((s) => s.id === sheet.id) + 1; if (name !== sheet.name && view.book.sheetNamed(name) !== undefined) view.edit([moveSheet(name, position)], 'Move a sheet') }
   if (renaming) return <NameField view={view} sheet={sheet} />
-  return <button type="button" role="tab" aria-selected={chosen} className="ao-tab" draggable={view.canEdit} style={colour === undefined ? undefined : { boxShadow: `inset 0 -3px ${colour}` }}
+  return <button type="button" role="tab" aria-selected={chosen} className="ao-tab" draggable={canEdit} style={colour === undefined ? undefined : { boxShadow: `inset 0 -3px ${colour}` }}
     onMouseDown={(event) => { if (event.button === 0 && !view.canEdit) event.preventDefault() }} onClick={() => { view.showSheet(sheet.id); view.takeKeys() }} onDoubleClick={() => { if (view.canEdit) view.rename(sheet.id) }}
     onDragStart={(event) => { event.dataTransfer.setData('application/x-ao-tab', sheet.name); event.dataTransfer.effectAllowed = 'move' }} onDragOver={(event) => { if (event.dataTransfer.types.includes('application/x-ao-tab')) event.preventDefault() }} onDrop={(event) => { event.preventDefault(); drop(event.dataTransfer.getData('application/x-ao-tab')) }}
     onContextMenu={(event) => { event.preventDefault(); view.showSheet(sheet.id); view.openMenu({ of: 'tab', id: sheet.id, x: event.clientX, y: event.clientY }) }}>{sheet.name}</button>

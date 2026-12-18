@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { Amount, UserText } from '@office/core'
 import { bytesOfText, OfficePackage, textOfBytes } from '@office/ooxml'
+import { holdsCells } from '../model/holds-cells.ts'
 import { columnKey, rowKey } from '../model/ids.ts'
 import { DrawingId } from '../model/sheet-parts.ts'
 import { faultsIn, formulaAt, madeFile, opened, partIn, pathsIn, put, putFormula, related, sameFile, valueAt, written } from './made-file.ts'
-import { holdsCells, readWorkbook } from './read-workbook.ts'
+import { readWorkbook } from './read-workbook.ts'
 
 const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', rows = '<row r="1"><c r="A1"><v>1</v></c><c r="B1"><f>A1*2</f><v>2</v></c></row><row r="2"><c r="B2"><f>B1</f><v>2</v></c></row>'
 const relation = (id: string, kind: string, target: string): string => `<Relationship Id="${id}" Type="${office}/${kind}" Target="${target}"/>`, declared = (path: string, type: string): string => `<Override PartName="/${path}" ContentType="${type}"/>`

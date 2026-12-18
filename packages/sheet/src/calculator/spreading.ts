@@ -17,12 +17,12 @@ export function pick(block: Block, row: number, column: number): Scalar {
   return r < block.rows && c < block.columns ? block.at(r, c) : failures.missing
 }
 const restOf = (block: Block): Scalar => block.rows === 1 && block.columns === 1 ? block.at(0, 0) : block.filled.rest
-export function spread(desk: Desk, blocks: readonly Block[], work: (values: readonly Scalar[]) => Scalar): Block {
-  const { rows, columns, filledRows, filledColumns } = shapeOf(blocks), values: Scalar[] = []
+export function spread(desk: Desk, a: Block, b: Block | undefined, work: (a: Scalar, b: Scalar) => Scalar): Block {
+  const { rows, columns, filledRows, filledColumns } = shapeOf(b === undefined ? [a] : [a, b]), values: Scalar[] = []
   if (filledRows * filledColumns > mostCells) return desk.onlyExcelKnows()
-  for (let r = 0; r < filledRows; r++) for (let c = 0; c < filledColumns; c++) values.push(work(blocks.map((b) => pick(b, r, c))))
+  for (let r = 0; r < filledRows; r++) for (let c = 0; c < filledColumns; c++) values.push(work(pick(a, r, c), b === undefined ? null : pick(b, r, c)))
   const whole = filledRows === rows && filledColumns === columns
-  return new Block(rows, columns, values, { rows: filledRows, columns: filledColumns, rest: whole ? null : work(blocks.map(restOf)) })
+  return new Block(rows, columns, values, { rows: filledRows, columns: filledColumns, rest: whole ? null : work(restOf(a), b === undefined ? null : restOf(b)) })
 }
 export function spreadResults(desk: Desk, blocks: readonly Block[], work: (values: readonly Scalar[]) => Value): Block {
   const { rows, columns, filledRows, filledColumns } = shapeOf(blocks), found: Block[] = []

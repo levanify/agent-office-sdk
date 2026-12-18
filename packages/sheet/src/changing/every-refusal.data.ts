@@ -36,7 +36,12 @@ export const everyRefusal: readonly RefusalCases[] = [
     linked: { input: { range: 'Revenue!A8:B8', how: 'merge', contentMayGo: open } }, loses_content: { input: { range: 'Revenue!B3:C3', how: 'merge' } }, in_the_way: { input: { range: 'Deals!A2:B2', how: 'merge', contentMayGo: open } },
   } },
   { edit: 'setReferences', proves: 'S24', cases: { invalid: { input: { range: 'Gone!A1', fixed: 'all' } }, not_allowed: { input: { range: 'Revenue!D3:D4', fixed: 'all' }, first: { edit: 'protectSheet', sheet: 'Revenue', on: true } } } },
-  { edit: 'setNote', proves: 'S26', cases: { invalid: { input: { cell: 'Gone!A1', text: 'x' } }, not_allowed: { input: { cell: 'Input!A2', text: 'x' } } } },
+  { edit: 'replaceText', proves: 'S01', cases: {
+    invalid: { input: { find: 'Nowhere at all', replacement: 'x' } }, would_change_formulas: { input: { find: 'Revenue', replacement: 'Sales' } }, not_allowed: { input: { find: 'Locked', replacement: 'Open' } },
+    unsupported: { input: { find: 'SUM(', replacement: 'WEBSERVICE(', in: ['Revenue!B7'], formulas: 'change' } },
+  } },
+  { edit: 'setHyperlink', proves: 'S28', cases: { invalid: { input: { at: 'Revenue!A3', to: 'javascript:alert(1)' } }, not_allowed: { input: { at: 'Input!A2', to: 'https://example.com/' } }, covered: { input: { at: 'Revenue!G2', to: 'https://example.com/' } } } },
+  { edit: 'setNote', proves: 'S26', cases: { invalid: { input: { cell: 'Gone!A1', text: 'x' } }, not_allowed: { input: { cell: 'Input!A2', text: 'x' } }, in_the_way: { input: { cell: 'Revenue!C4', text: 'x' } } } },
   { edit: 'insertRows', proves: 'S02', cases: {
     invalid: { input: { before: 'Gone!1', count: 1 } }, not_allowed: { input: { before: 'Input!2', count: 1 } }, unsupported: { input: { before: 'Revenue!8', count: 1 }, in: 'unknown' }, falls_off: { input: { before: 'Revenue!8', count: 5 }, first: { edit: 'setCells', at: 'Revenue!J1048576', values: [[1]] } },
     would_split: { input: { before: 'Revenue!4', count: 1 } }, pivot: { input: { before: "'Q1 Notes'!3", count: 1 }, in: 'pivot' },
@@ -105,7 +110,7 @@ export const everyRefusal: readonly RefusalCases[] = [
   { edit: 'removeLink', proves: 'L01', cases: { deleted: { input: { at: 'Revenue!B3' } } } },
   { edit: 'citeSource', proves: 'L05', cases: { deleted: { input: { at: 'Gone!A1', note: 'From the report' } } } },
   { edit: 'removeSource', proves: 'L05', cases: { deleted: { input: { at: 'Revenue!B3' } } } },
-  { edit: 'addComment', proves: 'S26', cases: { deleted: { input: { at: 'Gone!A1', text: 'x' } } } },
+  { edit: 'addComment', proves: 'S26', cases: { deleted: { input: { at: 'Gone!A1', text: 'x' } }, in_the_way: { input: { at: 'Revenue!B4', text: 'x' } } } },
   { edit: 'replyToComment', proves: 'S26', cases: { deleted: { input: { comment: 'm_9', text: 'x' } }, resolved: { input: { comment: 'm_1', text: 'x' }, first: { edit: 'resolveComment', comment: 'm_1' } } } },
   { edit: 'editComment', proves: 'S26', cases: { deleted: { input: { comment: 'm_9', text: 'x' } }, not_yours: { input: { comment: 'm_1', text: 'x' } } } },
   { edit: 'resolveComment', proves: 'S26', cases: { deleted: { input: { comment: 'm_9' } } } },

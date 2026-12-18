@@ -1,10 +1,11 @@
 import { Margin, type Comment } from '@office/draw'
 import { attribute, childrenOf, NotAnOfficeFile, OfficePackage, readXml, relationsPath, withoutChoices, type Element } from '@office/ooxml'
+import { holdsCells } from '../model/holds-cells.ts'
 import { SheetId } from '../model/ids.ts'
 import { Workbook } from '../model/open-workbook.ts'
 import { SheetParts, emptyParts, protections } from '../model/sheet-parts.ts'
 import { plainStyle, StyleTable } from '../model/style.ts'
-import { OutsideBook, Sheet, type SheetReader, type Theme, type WorkbookReader } from '../model/workbook.ts'
+import { OutsideBook, Sheet, type Theme } from '../model/workbook.ts'
 import { doubtIn, readCalculation } from './calculation-settings.ts'
 import { readColumnSizes } from './column-sizes.ts'
 import { readFilter } from './filters.ts'
@@ -103,8 +104,6 @@ function outsideBook(file: OpenedFile, part: string | undefined, number: number)
   return OutsideBook.parse({ number, name, ...given('part', part) })
 }
 const decoded = (text: string): string => (/%(?![0-9A-Fa-f]{2})/.test(text) ? text : text.replace(/(?:%[0-9A-Fa-f]{2})+/g, (run) => { const bytes = run.split('%').slice(1).map((h) => Number.parseInt(h, 16)); return bytes.every((b) => b < 128) ? String.fromCharCode(...bytes) : run }))
-
-export const holdsCells = (book: WorkbookReader, sheet: SheetReader): boolean => sheet.part === undefined || book.keptPart(sheet.part) === undefined
 
 export function keptParts(file: OpenedFile, original: Uint8Array | undefined): ReadonlyMap<string, Uint8Array> {
   if (original === undefined) return new Map()

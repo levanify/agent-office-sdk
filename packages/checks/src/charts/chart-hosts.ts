@@ -1,8 +1,6 @@
 import { chartSays, openChart, ChartShelf, shelfContext, storedChart, type WritesCharts } from '@office/draw'
 import { deck as deckType, emptyDeck, shapesOn, readDeck, writeDeck, type Deck } from '@office/deck'
-import { emptyWorkbook, readWorkbook, sheet as sheetType, writeWorkbook } from '@office/sheet'
-import { putBack } from '../../../sheet/src/edits/undo/put-back.ts'
-import { chartsWritten } from '../../../sheet/src/changing/book-charts.ts'
+import { chartsWritten, emptyWorkbook, readWorkbook, sheet as sheetType, writeWorkbook } from '@office/sheet'
 import { OfficePackage, textOfBytes, writeXml } from '@office/ooxml'
 import { isRefusal, replay, type Context } from '@office/core'
 import type { CellsOf, Choices } from './chart-chains.ts'
@@ -56,7 +54,7 @@ function workbook(): ChartHost {
   let column = 1
   const change = (name: string, input: unknown): Stirred | undefined => {
     const ready = sheetType.listed(name)?.prepare(file, input, context), done = ready === undefined || isRefusal(ready) ? undefined : ready.run(file)
-    return done === undefined || isRefusal(done) ? undefined : { said: `${name} ${JSON.stringify(input)}`, back: () => { replay(putBack, file, done.recorded) } }
+    return done === undefined || isRefusal(done) ? undefined : { said: `${name} ${JSON.stringify(input)}`, back: () => { const step = sheetType.inverses.find((i) => i.name === done.edit); if (step !== undefined) replay(step, file, done.recorded) } }
   }
   const named = (): string => (first.name.includes(' ') ? `'${first.name.replaceAll("'", "''")}'` : first.name), saved = (): Uint8Array => writeWorkbook(file, { copy: 'full', now: context.now }).bytes
   const ids = (): readonly string[] => first.parts.drawings.map((d) => d.id)
@@ -77,7 +75,7 @@ function workbook(): ChartHost {
     },
     file: view, get on() { return `${named()}!H2` }, saved, embedded: false, context, latest: () => ids().at(-1) ?? '',
     cells: (rows) => {
-      const from = column === 1 ? 1 : Math.max(first.used.columns, column) + 6, name = named(), set = sheetType.listed('setCells')?.prepare(file, { at: `${name}!${columnName(from)}1`, values: rows.map((r) => r.map((v) => (v === null ? '' : v))) }, context)
+      const from = column === 1 ? 1 : Math.max(first.used.columns, column) + 6, name = named(), set = sheetType.listed('setCells')?.prepare(file, { at: `${name}!${columnName(from)}1`, values: rows.map((r) => r.map((v) => v ?? '')) }, context)
       if (set === undefined || isRefusal(set) || isRefusal(set.run(file))) throw new Error('The cells were not filled')
       column = from + (rows[0]?.length ?? 1)
       return `${name}!${columnName(from)}1:${columnName(column - 1)}${rows.length}`

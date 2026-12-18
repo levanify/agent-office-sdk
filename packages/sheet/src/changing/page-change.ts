@@ -6,7 +6,7 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { headingCode, papers, type PageInput } from './page-input.ts'
 import { locate, type Located } from './where.ts'
 
-type Wrong = Refusal<'invalid' | 'deleted'>
+type Wrong = Refusal<'invalid' | 'deleted' | 'not_allowed'>
 function onSheet(book: WorkbookReader, sheet: SheetReader, address: string, whole?: 'rows' | 'columns'): Located | Wrong {
   const found = locate(book, address)
   if (isRefusal(found)) return found

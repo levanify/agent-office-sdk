@@ -17,7 +17,7 @@ describe('how long others wait while a large file is worked on', () => {
   }, 60_000)
   afterAll(async () => { await office.close(); await place.drop() })
 
-  it('E09 confirms the edits of others within 50 ms while 100,000 cells are uploaded, read, drawn and downloaded', async () => {
+  it('R05 confirms the edits of others within 50 ms while 100,000 cells are uploaded, read, drawn and downloaded', async () => {
     const { boss } = acme, seed = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Seed', in: acme.shared })), small = idIn(await ben.do('create', { type: 'spreadsheet', title: 'Small', in: acme.shared }))
     for (let n = 1; n <= sheets; n++) await boss.edit(seed, [...(n === 1 ? [] : [{ edit: 'addSheet', name: `Sheet${n}` }]), { edit: 'setCells', at: `Sheet${n}!A1`, values: block(n) }])
     const bytes = new Uint8Array(await (await fetch(idIn(await boss.do('download', { id: seed, format: 'office' }), 'url'))).arrayBuffer()), look = await ben.read(small), state = { seen: idIn(look, 'seen'), revision: numberIn(look), busy: true }, took: number[] = []

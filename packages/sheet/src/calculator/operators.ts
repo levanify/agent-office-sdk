@@ -1,5 +1,5 @@
 import type { ErrorValue, Scalar } from '../model/cell.ts'
-import { compare, leftover } from '../values/comparing.ts'
+import { compare, leftover, ties } from '../values/comparing.ts'
 import { raised } from '../values/powers.ts'
 import { toNumber, toText } from '../values/reading.ts'
 import { failures, isFailure } from '../values/value.ts'
@@ -12,7 +12,7 @@ const maths = {
   '+': (a: number, b: number) => a + b, '-': (a: number, b: number) => a - b, '*': (a: number, b: number) => a * b, '/': (a: number, b: number) => (b === 0 ? failures.zero : a / b), '^': raised,
 } as const
 const orders = {
-  '=': (d: number) => d === 0, '<>': (d: number) => d !== 0, '<': (d: number) => d < 0, '>': (d: number) => d > 0, '<=': (d: number) => d <= 0, '>=': (d: number) => d >= 0,
+  '<': (d: number) => d < 0, '>': (d: number) => d > 0, '<=': (d: number) => d <= 0, '>=': (d: number) => d >= 0,
 } as const
 export function workFor(by: Operator, last: boolean, habits: Habits): Work {
   switch (by) {
@@ -29,7 +29,8 @@ export function workFor(by: Operator, last: boolean, habits: Habits): Work {
         return tidy && typeof result === 'number' ? leftover(a, b, result) : result
       }
     }
-    case '=': case '<>': case '<': case '>': case '<=': case '>=': {
+    case '=': case '<>': { const wanted = by === '='; return (left, right) => isFailure(left) ? left : isFailure(right) ? right : ties(left, right) === wanted }
+    case '<': case '>': case '<=': case '>=': {
       const fits = orders[by]
       return (left, right) => isFailure(left) ? left : isFailure(right) ? right : fits(compare(left, right))
     }

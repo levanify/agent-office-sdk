@@ -4,10 +4,11 @@ import { hereOf } from '../../changing/edit-parts.ts'
 import { RangeAddress, SheetName } from '../../changing/inputs.ts'
 import { seedFrom } from '../../changing/new-keys.ts'
 import { lockedWith, opens } from '../../changing/password-hash.ts'
-import { missing } from '../../changing/refusing.ts'
+import { missing, saysNo } from '../../changing/refusing.ts'
 import { restyle } from '../../changing/restyle.ts'
 import { sheetSaid } from '../../changing/sheet-inputs.ts'
 import { locate } from '../../changing/where.ts'
+import { whyNoCells } from '../../changing/writing.ts'
 import { Area } from '../../model/cell.ts'
 import { SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
@@ -22,7 +23,7 @@ export const protectSheet = defineEdit<WorkbookReader, Workbook>()({
     editable: z.union([RangeAddress, z.array(RangeAddress).max(200)]).optional().describe('Cells that stay open. All others are locked unless their style says otherwise'), allowed: z.array(z.enum(protections)).optional().describe('What else people may still do'),
   }),
   stored: record({ sheet: SheetId, protection: Protection.nullable(), editable: listOf(Area) }),
-  refuses: ['deleted', 'wrong_password', 'unsupported'],
+  refuses: ['deleted', 'not_allowed', 'wrong_password', 'unsupported'],
   resolve: (book, { sheet, on, password, editable = [], allowed }, { ids }) => {
     const id = sheetSaid(book, sheet), now = isRefusal(id) ? undefined : book.sheet(id), areas: Area[] = [], usual: Protection['allowed'] = ['selectLockedCells', 'selectUnlockedCells'], old = now?.parts.protection ?? null, open = old === null ? 'yes' : opens(old.kept, password)
     if (isRefusal(id)) return id
@@ -31,7 +32,7 @@ export const protectSheet = defineEdit<WorkbookReader, Workbook>()({
     for (const range of typeof editable === 'string' ? [editable] : editable) { const found = locate(book, range); if (isRefusal(found)) return found; if (found.sheet.id !== id) return refuse('invalid', `${range} is on another sheet`); areas.push(found.area) }
     return { sheet: id, editable: areas, protection: on ? { allowed: allowed ?? usual, ...(password === undefined ? {} : { kept: lockedWith(password, `${seedFrom(ids)}${ids.next()}`) }) } : null }
   },
-  check: (book, { sheet }) => (book.sheet(sheet) === undefined ? missing('That sheet') : undefined),
+  check: (book, { sheet }) => { const on = book.sheet(sheet); return on === undefined ? missing('That sheet') : saysNo(whyNoCells(book, on)) },
   touches: (_book, { sheet }) => [{ writes: placeFrom(`${sheet}/protection`), what: 'content' }, { uses: placeFrom(sheet), what: 'existence' }],
   apply: (book, { sheet, protection, editable }) => undoable(book, (to) => {
     for (const area of editable) { const here = hereOf(book, sheet, area); if (here !== undefined) restyle(to, sheet, here.box, { locked: false }) }

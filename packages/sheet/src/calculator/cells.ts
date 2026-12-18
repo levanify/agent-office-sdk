@@ -1,18 +1,29 @@
 import { shownValue, type Cell } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import type { Range } from '../values/value.ts'
+import type { ColumnIndex } from '../values/column-index.ts'
+import type { Block, Range } from '../values/value.ts'
 import { CellGrid } from './cell-grid.ts'
 import { CellNode, steps } from './cell-node.ts'
+import { SheetColumn } from './sheet-column.ts'
 import { WatchedRanges } from './watched-ranges.ts'
 
 const columnsInSheet = 16_385
+export type ColumnReading = 'from an index' | 'cell by cell'
 class SheetCells {
   readonly sheet: SheetReader
   readonly grid = new CellGrid()
   readonly watched = new WatchedRanges()
   readonly #empty = new Map<number, CellNode>()
+  readonly #columns = new Map<number, SheetColumn>()
   constructor(sheet: SheetReader) { this.sheet = sheet }
+  column(column: number): SheetColumn {
+    const known = this.#columns.get(column) ?? new SheetColumn(column, this.grid)
+    this.#columns.set(column, known)
+    return known
+  }
+  get indexedColumns(): number { return [...this.#columns.values()].filter((c) => c.indexed).length }
+  forgetIndexes(now: number): void { for (const column of this.#columns.values()) column.forget(now) }
   emptyAt(row: number, column: number): CellNode | undefined { return this.#empty.get(row * columnsInSheet + column) }
   keepEmpty(node: CellNode): void { this.#empty.set(node.at.row * columnsInSheet + node.at.column, node) }
   fill(node: CellNode): void { this.#empty.delete(node.at.row * columnsInSheet + node.at.column); this.grid.put(node.at.row, node.at.column, node.at.id) }
@@ -22,8 +33,11 @@ export class Cells {
   readonly #sheets: readonly SheetCells[]
   readonly #numbers: ReadonlyMap<SheetId, number>
   readonly #nodes: CellNode[] = []
-  constructor(book: WorkbookReader) {
+  readonly #readsColumns: ColumnReading
+  #calculations = 0
+  constructor(book: WorkbookReader, readsColumns: ColumnReading = 'from an index') {
     this.#book = book
+    this.#readsColumns = readsColumns
     this.#sheets = book.sheets.map((s) => new SheetCells(s))
     this.#numbers = new Map(book.sheets.map((s, i) => [s.id, i]))
     for (const [sheet, cells] of this.#sheets.entries()) this.#fill(sheet, cells)
@@ -59,6 +73,10 @@ export class Cells {
     if (number === undefined || r === undefined || c === undefined) return undefined
     return make ? this.filled(number, r, c) : this.at(number, r, c)
   }
+  indexed(range: Range, date1904: boolean): ColumnIndex | undefined { return range.columns === 1 && this.#readsColumns === 'from an index' ? this.#sheets[range.sheet]?.column(range.fromColumn).ask(range, this.#nodes, this.#calculations, date1904) : undefined }
+  block(range: Range, read: () => Block): Block { return this.#sheets[range.sheet]?.column(range.fromColumn).block(range, this.#nodes, this.#calculations, read) ?? read() }
+  get indexedColumns(): number { return this.#sheets.reduce((n, s) => n + s.indexedColumns, 0) }
+  calculated(): void { this.#calculations++; for (const sheet of this.#sheets) sheet.forgetIndexes(this.#calculations) }
   cellOf(node: CellNode): Cell | undefined { return this.#sheets[node.at.sheet]?.sheet.cell(node.at.rowKey, node.at.columnKey) }
   each(range: Range, take: (node: CellNode) => void): void {
     const grid = this.#sheets[range.sheet]?.grid
@@ -74,7 +92,7 @@ export class Cells {
     }
   }
   #make(sheet: number, on: SheetCells, row: number, column: number, rowKey: RowKey, columnKey: ColumnKey): CellNode {
-    const made = new CellNode({ id: this.#nodes.length + 1, sheet, row, column, sheetId: on.sheet.id, rowKey, columnKey })
+    const made = new CellNode({ id: this.#nodes.length + 1, sheet, row, column, sheetId: on.sheet.id, rowKey, columnKey }, on.column(column))
     this.#nodes.push(made)
     return made
   }

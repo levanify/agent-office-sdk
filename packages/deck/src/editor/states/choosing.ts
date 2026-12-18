@@ -16,7 +16,7 @@ export const sameChoice = (a: Choice, b: Choice): boolean => a.slide === b.slide
 const next = (before: Choice, after: Choice): Choice => (sameChoice(before, after) ? before : after)
 
 export const choosing = defineStates({
-  name: 'choosingOnSlide',
+  name: 'choosing',
   start: (slide: string): Choice => ({ slide, slides: [slide], shapes: [], cells: undefined }),
   step: (s: Choice, event: Choosing): Choice => {
     switch (event.kind) {

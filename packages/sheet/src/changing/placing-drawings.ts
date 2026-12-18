@@ -17,7 +17,7 @@ export function drawingAt(book: WorkbookReader, address: string, wanted: (drawin
   return refuse('invalid', names.length === 0 ? `There is no ${what} in this workbook` : `There is no ${what} called "${address}". There are: ${names.slice(0, 20).join(', ')}`)
 }
 export interface Corner { readonly sheet: SheetReader; readonly from: Drawing['anchor']['from'] }
-export function cornerAt(book: WorkbookReader, address: string, right = 0, down = 0): Corner | Refusal<'invalid' | 'deleted'> {
+export function cornerAt(book: WorkbookReader, address: string, right = 0, down = 0): Corner | Refusal<'invalid' | 'deleted' | 'not_allowed'> {
   const place = locate(book, address)
   if (isRefusal(place)) return place
   const { sheet } = place, at: Pick<Box, 'fromRow' | 'fromColumn'> = place.whole === 'sheet' ? freeCorner(sheet) : place.box, row = sheet.rows.keyAt(at.fromRow), column = sheet.columns.keyAt(at.fromColumn)

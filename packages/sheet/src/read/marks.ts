@@ -26,6 +26,8 @@ function eachFilled(sheet: SheetReader, box: Box, look: (cell: Cell, row: number
 export class Marks {
   readonly #book: WorkbookReader
   readonly #cited: readonly { readonly at: string; readonly says: string }[]
+  readonly #rows = new Map<string, readonly [string | undefined, readonly string[]]>()
+  readonly #said = new Map<string, string>()
   readonly #places = new Map<string, { readonly sheet: SheetReader; readonly box: Box } | undefined>()
   constructor(book: WorkbookReader) {
     this.#book = book
@@ -41,11 +43,21 @@ export class Marks {
     return `${place}|${print(`${rows}/${columns}/${filled.join('\n')}`)}`
   }
   #cell(sheet: SheetReader, row: number, column: number): string {
+    const key = `${sheet.id}/${row}/${column}`, made = this.#said.get(key) ?? this.#make(sheet, row, column)
+    this.#said.set(key, made)
+    return made
+  }
+  #aboutRow(sheet: SheetReader, row: number): readonly [string | undefined, readonly string[]] {
+    const key = `${sheet.id}/${row}`, made = this.#rows.get(key) ?? [labelOf(sheet, row), unitsOver(sheet, layoutIn(this.#book, sheet), row)] as const
+    this.#rows.set(key, made)
+    return made
+  }
+  #make(sheet: SheetReader, row: number, column: number): string {
     const rowKey = sheet.rows.keyAt(row), columnKey = sheet.columns.keyAt(column), cell = rowKey === undefined || columnKey === undefined ? undefined : sheet.cell(rowKey, columnKey), layout = layoutIn(this.#book, sheet)
     if (rowKey === undefined || columnKey === undefined) return ''
     return JSON.stringify([
       placeOfCell(sheet.id, rowKey, columnKey), shownValue(cell), cell?.result?.state ?? 'typed', cell?.formula === undefined ? '' : storeFormula(cell.formula).text, cell === undefined ? '' : this.#book.style(cell.style).numberFormat,
-      headingsAbove(sheet, layout, row, column), labelOf(sheet, row), unitsOver(sheet, layout, row), this.#origins(sheet, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }), cell === undefined ? '' : this.#inputs(sheet, cell),
+      headingsAbove(sheet, layout, row, column), ...this.#aboutRow(sheet, row), this.#origins(sheet, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }), cell === undefined ? '' : this.#inputs(sheet, cell),
     ])
   }
   #inputs(home: SheetReader, cell: Cell): readonly unknown[] {

@@ -27,7 +27,8 @@ function plainLines(to: Recording, id: SheetId, box: Box): void {
   const sheet = to.sheet(id), rows = isWholeRows({ sheet }, box), columns = isWholeColumns({ sheet }, box)
   if (rows) to.rowSizes(id, new Map([...sheet.rowSizes].flatMap(([key, { style, ...size }]) => { const at = sheet.rows.positionOf(key); return style === undefined || at === undefined || at < box.fromRow || at > box.toRow ? [] : [[key, size] as const] })))
   if (columns) to.columnSizes(id, new Map([...sheet.columnSizes].flatMap(([key, { style, ...size }]) => { const at = sheet.columns.positionOf(key); return style === undefined || at === undefined || at < box.fromColumn || at > box.toColumn ? [] : [[key, size] as const] })))
-  if (!rows && !columns && (sheet.rowSizes.size > 0 || sheet.columnSizes.size > 0)) for (let r = box.fromRow; r <= Math.min(box.toRow, sheet.used.rows); r++) for (let c = box.fromColumn; c <= Math.min(box.toColumn, sheet.used.columns); c++) {
+  const { used } = sheet
+  if (!rows && !columns && (sheet.rowSizes.size > 0 || sheet.columnSizes.size > 0)) for (let r = box.fromRow; r <= Math.min(box.toRow, used.rows); r++) for (let c = box.fromColumn; c <= Math.min(box.toColumn, used.columns); c++) {
     const row = sheet.rows.keyAt(r), column = sheet.columns.keyAt(c)
     if (row !== undefined && column !== undefined && sheet.cell(row, column) === undefined && inheritedStyle(sheet, row, column) !== 0) to.style(id, row, column, 0)
   }

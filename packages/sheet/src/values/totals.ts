@@ -1,6 +1,6 @@
 import type { ErrorValue, Scalar } from '../model/cell.ts'
-import { criterion, type Fits } from './criteria.ts'
 import type { Desk } from './desk.ts'
+import { eachPlace, judged, type Condition } from './placing.ts'
 import { toNumber } from './reading.ts'
 import { Block, Lambda, LeftOut, Range, Several, failures, isFailure, type Value } from './value.ts'
 
@@ -37,23 +37,12 @@ export function eachNumber(desk: Desk, inputs: readonly Value[], take: (n: numbe
   }
   return undefined
 }
-export interface Condition { readonly range: Range; readonly wanted: Scalar }
 export function eachWhere(desk: Desk, from: Range, conditions: readonly Condition[], take: (value: Scalar) => ErrorValue | undefined): ErrorValue | undefined {
-  const [first, ...others] = conditions.map(({ range, wanted }): { readonly range: Range; readonly fits: Fits } => ({ range, fits: criterion(wanted, desk.date1904) }))
-  if (first === undefined) return failures.value
-  const { rows, columns } = first.range
-  if (others.some((o) => o.range.rows !== rows || o.range.columns !== columns)) return failures.value
+  const asked = judged(desk, conditions)
+  if ('error' in asked) return asked
+  const index = desk.indexed(from)
   let problem: ErrorValue | undefined
-  const judge = (value: Scalar, down: number, right: number): boolean => {
-    if (!first.fits(value)) return true
-    for (const { range, fits } of others) if (!fits(desk.read(range, down, right))) return true
-    problem = take(desk.read(from, down, right))
-    return problem === undefined
-  }
-  if (first.fits(null)) {
-    const { rows: tall, columns: wide } = desk.extent(from)
-    for (let r = 0; r < Math.min(rows, tall); r++) for (let c = 0; c < Math.min(columns, wide); c++) if (!judge(desk.read(first.range, r, c), r, c)) return problem
-  } else desk.visit(first.range, judge)
+  eachPlace(desk, asked, desk.extent(from), (down, right) => { problem = take(index === undefined ? desk.read(from, down, right) : index.at(from.fromRow + down)); return problem === undefined })
   return problem
 }
 export interface Sum { readonly sum: number; readonly count: number }
@@ -66,17 +55,14 @@ export function sumWhere(desk: Desk, from: Range, conditions: readonly Condition
   })
   return problem ?? { sum, count }
 }
-export const sameShape = (from: Range, conditions: readonly Condition[]): boolean => conditions.every(({ range }) => range.rows === from.rows && range.columns === from.columns)
 export function countWhere(desk: Desk, conditions: readonly Condition[]): number | ErrorValue {
-  const [first, ...others] = conditions.map(({ range, wanted }): { readonly range: Range; readonly fits: Fits } => ({ range, fits: criterion(wanted, desk.date1904) }))
-  if (first === undefined) return failures.value
-  const { rows, columns } = first.range
-  if (others.some((o) => o.range.rows !== rows || o.range.columns !== columns)) return failures.value
-  let count = 0
-  const rest = (down: number, right: number): boolean => others.every(({ range, fits }) => fits(desk.read(range, down, right)))
-  if (!first.fits(null)) { desk.visit(first.range, (value, down, right) => { if (first.fits(value) && rest(down, right)) count++; return undefined }); return count }
-  const reaches = conditions.map((c) => desk.extent(c.range)), tall = Math.max(...reaches.map((r) => r.rows)), wide = Math.max(...reaches.map((r) => r.columns))
-  if (others.length === 0) { let seen = 0; desk.visit(first.range, (value) => { seen++; if (first.fits(value)) count++; return undefined }); return count + rows * columns - seen }
-  for (let r = 0; r < tall; r++) for (let c = 0; c < wide; c++) if (first.fits(desk.read(first.range, r, c)) && rest(r, c)) count++
-  return others.every((o) => o.fits(null)) ? count + rows * columns - tall * wide : count
+  const asked = judged(desk, conditions)
+  if ('error' in asked) return asked
+  const [{ range, judge }] = asked, { rows, columns } = range, index = asked.length === 1 ? desk.indexed(range) : undefined
+  if (index !== undefined) return index.count(index.choose(judge), range.fromRow, range.toRow)
+  let count = 0, seen = 0
+  if (asked.length === 1) { desk.visit(range, (value) => { seen++; if (judge.fits(value)) count++; return undefined }); return judge.fits(null) ? count + rows * columns - seen : count }
+  const reaches = conditions.map((c) => desk.extent(c.range)), reach = { rows: Math.max(...reaches.map((r) => r.rows)), columns: Math.max(...reaches.map((r) => r.columns)) }
+  eachPlace(desk, asked, reach, () => { count++; return true })
+  return asked.every((a) => a.judge.fits(null)) ? count + rows * columns - reach.rows * reach.columns : count
 }

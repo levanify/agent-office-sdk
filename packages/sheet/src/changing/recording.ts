@@ -8,6 +8,7 @@ import type { Workbook } from '../model/open-workbook.ts'
 import type { LineSize, SheetPartName, SheetParts } from '../model/sheet-parts.ts'
 import type { CellStyle } from '../model/style.ts'
 import { Sheet, visibilities, type Calculation, type DefinedName, type OutsideBook } from '../model/workbook.ts'
+import { boxIn } from '../model/boxes.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import { lastingResult, lastingScalar } from './lasting.ts'
 import { partSteps } from './part-steps.ts'
@@ -68,6 +69,7 @@ export class Recording {
     const here = this.sheet(sheet), before = here.cell(row, column), filled = next !== undefined && (next.typed !== null || next.formula !== undefined || next.rich !== undefined || next.spilledFrom !== undefined)
     if (!filled && before === undefined && style === undefined) return
     if (!filled && !holds(before) && before?.spilledFrom === undefined && style === undefined) return
+    if (next?.formula?.area === undefined) this.#withoutSpill(here, row, column)
     const look = style ?? before?.style ?? inheritedStyle(here, row, column)
     this.#cells(sheet).add(this.book, row, column, before, style === undefined ? 'content' : 'both')
     const plain = !filled && !this.#exact && look === inheritedStyle(here, row, column)
@@ -83,6 +85,7 @@ export class Recording {
   readonly cell = (sheet: SheetId, row: RowKey, column: ColumnKey, next: Cell | undefined): void => {
     const before = this.sheet(sheet).cell(row, column)
     if (before === undefined && next === undefined) return
+    if (next?.formula?.area === undefined) this.#withoutSpill(this.sheet(sheet), row, column)
     this.#cells(sheet).add(this.book, row, column, before, 'both')
     this.book.putCell(sheet, row, column, next)
   }
@@ -119,16 +122,17 @@ export class Recording {
     this.#back.push({ do: 'columnsOut', sheet, columns, fill, forget })
   }
   readonly removeRows = (sheet: SheetId, rows: readonly Run<'RowKey'>[], fill: readonly Run<'RowKey'>[], forget: boolean, before: RowKey): void => {
-    for (const [row, line] of [...this.sheet(sheet).filledRows]) if (inRuns(rows, row)) for (const column of [...line.keys()]) this.cell(sheet, row, column, undefined)
+    for (const [row, line] of this.sheet(sheet).filledRows) if (inRuns(rows, row)) for (const column of line.keys()) this.cell(sheet, row, column, undefined)
     this.book.removeRows(sheet, rows, fill, forget)
     this.#back.push({ do: 'rowsIn', sheet, before, rows })
   }
   readonly removeColumns = (sheet: SheetId, columns: readonly Run<'ColumnKey'>[], fill: readonly Run<'ColumnKey'>[], forget: boolean, before: ColumnKey): void => {
-    for (const [row, line] of [...this.sheet(sheet).filledRows]) for (const column of [...line.keys()]) if (inRuns(columns, column)) this.cell(sheet, row, column, undefined)
+    for (const [row, line] of this.sheet(sheet).filledRows) for (const column of line.keys()) if (inRuns(columns, column)) this.cell(sheet, row, column, undefined)
     this.book.removeColumns(sheet, columns, fill, forget)
     this.#back.push({ do: 'columnsIn', sheet, before, columns })
   }
   readonly names = (next: readonly DefinedName[]): void => {
+    if (next.length === this.book.names.length && next.every((name, i) => name === this.book.names[i])) return
     const items = swapsBack(this.book.putNames(next), next, nameKind)
     if (items.length > 0) this.#back.push({ do: 'names', items })
   }
@@ -172,6 +176,13 @@ export class Recording {
   readonly comments = (changes: readonly (readonly [CommentId, Comment | undefined])[]): void => { this.#margin(changes, this.book.margin.putComment, (items) => ({ do: 'comments', items })) }
   readonly citedLinks = (changes: readonly (readonly [LinkId, Link | undefined])[]): void => { this.#margin(changes, this.book.margin.putLink, (items) => ({ do: 'citedLinks', items })) }
   readonly sources = (changes: readonly (readonly [SourceId, Source | undefined])[]): void => { this.#margin(changes, this.book.margin.putSource, (items) => ({ do: 'sources', items })) }
+  #withoutSpill(sheet: Sheet, row: RowKey, column: ColumnKey): void {
+    const area = this.#exact ? undefined : sheet.cell(row, column)?.formula?.area, box = area === undefined ? undefined : boxIn(sheet, area)
+    for (let at = box?.fromRow ?? 1; at <= (box?.toRow ?? 0); at++) {
+      const key = sheet.rows.keyAt(at)
+      for (const [c, { spilledFrom }] of key === undefined ? [] : [...sheet.cellsIn(key) ?? []]) if (key !== undefined && spilledFrom?.row === row && spilledFrom.column === column) this.content(sheet.id, key, c, undefined)
+    }
+  }
   #margin<Id, T>(changes: readonly (readonly [Id, T | undefined])[], put: (id: Id, next: T | undefined) => T | undefined, step: (items: readonly Swap<T>[]) => Step): void {
     const items = changes.map(([id, from]): Swap<T> => ({ from, to: put(id, from) }))
     if (items.length > 0) this.#back.push(step(items))

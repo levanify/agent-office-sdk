@@ -1,0 +1,35 @@
+import type { ReactNode } from 'react'
+import { Panel, usePart } from '@office/draw/editor'
+import { ChartPanel } from './chart-panel.tsx'
+import { ChecksPanel } from './checks-panel.tsx'
+import type { PanelName } from './deck-view.ts'
+import { FindPanel } from './find-panel.tsx'
+import type { Open } from './panel-fields.tsx'
+import { CommentsPanel, LinksPanel, SourcesPanel } from './review-panels.tsx'
+import { ShapePanel } from './shape-panel.tsx'
+import { pressedInPanel } from './slide-keys.ts'
+import { SlidePanel } from './slide-panel.tsx'
+import { TablePanel } from './table-panel.tsx'
+
+const titles: Readonly<Record<PanelName, string>> = { format: 'Format', chart: 'Chart', comments: 'Comments', sources: 'Sources', links: 'Links', find: 'Find and replace', checks: 'Check the deck' }
+function Format({ view }: Open): ReactNode {
+  const shapes = usePart(view.followers, 'state', () => view.look.shapes), [first] = shapes
+  if (first === undefined) return <SlidePanel view={view} />
+  if (shapes.length > 1) return <ShapePanel view={view} />
+  return <>{first.kind === 'table' ? <TablePanel view={view} /> : null}<ShapePanel key={first.id} view={view} /></>
+}
+function Inside({ view, name }: Open & { readonly name: PanelName }): ReactNode {
+  switch (name) {
+    case 'format': return <Format view={view} />
+    case 'chart': return <ChartPanel view={view} />
+    case 'comments': return <CommentsPanel view={view} />
+    case 'sources': return <SourcesPanel view={view} />
+    case 'links': return <LinksPanel view={view} />
+    case 'find': return <FindPanel view={view} />
+    case 'checks': return <ChecksPanel view={view} />
+  }
+}
+export function Panels({ view }: Open): ReactNode {
+  const name = usePart(view.followers, 'state', () => view.panel)
+  return name === undefined ? null : <div className="ao-panel-room" onKeyDown={(event) => { pressedInPanel(view, event) }}><Panel title={titles[name]} onClose={() => { view.openPanel(undefined) }}><Inside key={name} view={view} name={name} /></Panel></div>
+}

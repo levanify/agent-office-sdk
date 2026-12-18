@@ -3,6 +3,7 @@ import { writeCell, writtenWorkbook } from '../calculator/written-workbook.ts'
 import { columnLetters, readSpot } from '../model/address.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import { atOnce } from './slowly.ts'
+import { WaitingCells } from './waiting-cells.ts'
 import { Uses, keysOfNumber, numberOfCell } from './waiting-marks.ts'
 
 function cellNumber(book: Workbook, sheet: string, address: string): { readonly sheet: NonNullable<ReturnType<Workbook['sheetNamed']>>['id']; readonly cell: number } {
@@ -37,4 +38,8 @@ it('N02 ends when formulas go round in a circle', () => {
   const book = writtenWorkbook({ sheets: { One: { A1: '=B1', B1: '=A1' } } }), uses = new Uses()
   atOnce(uses.scan(book))
   expect(dependOn(uses, book, 'One', 'A1')).toEqual(['One!A1', 'One!B1'])
+})
+it('N02 knows what waits for a row that is taken out before the whole file was read', () => {
+  const book = writtenWorkbook({ sheets: { One: { A2: 1, B5: '=SUM(A1:A3)', C1: '=B5' } } }), waits = new WaitingCells(() => undefined).before(book, [{ edit: 'deleteRows', rows: 'One!2:2' }])
+  expect([...waits?.values() ?? []].map((cells) => cells.size)).toEqual([2])
 })

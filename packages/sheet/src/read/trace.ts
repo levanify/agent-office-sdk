@@ -69,7 +69,8 @@ class Tracing {
     if (this.full) return
     if (this.#done.has(place)) { this.#steps.push({ place, from: 'Shown above', depth }); return }
     this.#done.add(place)
-    for (let row = box.fromRow; row <= Math.min(box.toRow, sheet.used.rows); row++) {
+    const last = Math.min(box.toRow, sheet.used.rows)
+    for (let row = box.fromRow; row <= last; row++) {
       const key = sheet.rows.keyAt(row), line = key === undefined ? undefined : sheet.cellsIn(key)
       for (const [columnKey, cell] of line ?? []) {
         const column = sheet.columns.positionOf(columnKey)

@@ -7,7 +7,7 @@ import { linesOf } from './runs.ts'
 import { locate } from './where.ts'
 
 export interface SaidLines { readonly sheet: SheetReader; readonly spans: readonly (readonly [number, number])[] }
-export function linesSaid(book: WorkbookReader, said: string | readonly string[], way: 'rows' | 'columns'): SaidLines | Refusal<'invalid' | 'deleted'> {
+export function linesSaid(book: WorkbookReader, said: string | readonly string[], way: 'rows' | 'columns'): SaidLines | Refusal<'invalid' | 'deleted' | 'not_allowed'> {
   const spans: (readonly [number, number])[] = [], example = way === 'rows' ? 'Revenue!5:7' : 'Revenue!B:C'
   let sheet: SheetReader | undefined
   for (const text of typeof said === 'string' ? [said] : said) {

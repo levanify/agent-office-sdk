@@ -2,6 +2,7 @@ import type { Result, Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Value } from '../values/value.ts'
 import type { Run } from './call.ts'
+import type { SheetColumn } from './sheet-column.ts'
 import type { WatchedRange } from './watched-ranges.ts'
 
 export type Kind = 'typed' | 'plain' | 'block' | 'spilling' | 'shown' | 'data table'
@@ -14,6 +15,7 @@ export interface Spot { readonly id: number; readonly sheet: number; readonly ro
 
 export class CellNode {
   readonly at: Spot
+  readonly #column: SheetColumn | undefined
   #value: Scalar = null
   #kind: Kind = 'typed'
   #state: State = 'none'
@@ -27,21 +29,21 @@ export class CellNode {
   #program: Program | undefined = undefined
   #users: CellNode[] | undefined
   #watching: Set<WatchedRange> | undefined
-  constructor(at: Spot) { this.at = at }
+  constructor(at: Spot, column?: SheetColumn) { this.at = at; this.#column = column }
   get value(): Scalar { return this.#value }
-  set value(next: Scalar) { this.#value = next }
+  set value(next: Scalar) { if (this.#value !== next) { this.#value = next; this.#column?.note(this) } }
   get kind(): Kind { return this.#kind }
-  set kind(next: Kind) { this.#kind = next }
+  set kind(next: Kind) { if (this.#kind !== next) { this.#kind = next; this.#column?.note(this) } }
   get state(): State { return this.#state }
-  set state(next: State) { this.#state = next }
+  set state(next: State) { if (this.#state !== next) { this.#state = next; this.#column?.note(this) } }
   get step(): Step { return this.#step }
-  set step(next: Step) { this.#step = next }
+  set step(next: Step) { if (this.#step !== next) { this.#step = next; this.#column?.note(this) } }
   get order(): number { return this.#order }
   set order(next: number) { this.#order = next }
   get low(): number { return this.#low }
   set low(next: number) { this.#low = next }
   get relies(): boolean { return this.#relies }
-  set relies(next: boolean) { this.#relies = next }
+  set relies(next: boolean) { if (this.#relies !== next) { this.#relies = next; this.#column?.note(this) } }
   get looped(): boolean { return this.#looped }
   set looped(next: boolean) { this.#looped = next }
   get round(): number { return this.#round }
@@ -52,6 +54,7 @@ export class CellNode {
   set program(next: Program | undefined) { this.#program = next }
   get name(): string { return `${this.at.sheetId}/${this.at.rowKey}/${this.at.columnKey}` }
   get usable(): boolean { return this.#state === 'calculated' || this.#state === 'saved' || this.#state === 'none' }
+  get settled(): boolean { return this.#kind === 'typed' || this.#step === steps.done && this.usable && !this.#relies }
   get calculates(): boolean { return this.#kind !== 'typed' }
   get users(): readonly CellNode[] { return this.#users ?? [] }
   get watching(): ReadonlySet<WatchedRange> | undefined { return this.#watching }
