@@ -85,18 +85,19 @@ export class PdfPainter {
     if (made !== undefined) this.#opened.set(picture, made)
     return made
   }
-  #picture({ media, frame, crop, opacity, recolour }: Of<'picture'>): void {
+  #drawing(picture: ReadyPicture, mark: Instruction, opacity: number): void {
+    const around = this.#around, before = this.#alpha
+    this.#around = picture
+    this.#alpha = before * opacity
+    this.draw([mark])
+    this.#around = around
+    this.#alpha = before
+  }
+  #picture({ media, frame, crop, opacity, recolour, tile }: Of<'picture'>): void {
     const ready = (this.#around === undefined ? this.#pictures.get(media) : this.#around.inside(media))?.recoloured(recolour)
     if (ready === undefined || frame.width <= 0 || frame.height <= 0) return
-    if (ready.image === undefined) {
-      const around = this.#around, before = this.#alpha
-      this.#around = ready
-      this.#alpha = before * (opacity ?? 1)
-      this.draw([ready.placed(frame, crop)])
-      this.#around = around
-      this.#alpha = before
-      return
-    }
+    if (tile !== undefined) { const { picture, mark } = ready.tiled(frame, tile); this.#drawing(picture, mark, opacity ?? 1); return }
+    if (ready.image === undefined) { this.#drawing(ready, ready.placed(frame, crop), opacity ?? 1); return }
     const image = this.#image(ready), { left, top, right, bottom } = crop ?? { left: 0, top: 0, right: 0, bottom: 0 }, width = frame.width / Math.max(0.0001, 1 - left - right), height = frame.height / Math.max(0.0001, 1 - top - bottom)
     if (image === undefined) return
     this.#document.save().path(`M${frame.x} ${frame.y}H${frame.x + frame.width}V${frame.y + frame.height}H${frame.x}Z`).clip().fillOpacity(this.#alpha * (opacity ?? 1))
