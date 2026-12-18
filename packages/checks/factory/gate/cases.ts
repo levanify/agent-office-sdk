@@ -21,14 +21,14 @@ function imported(nodes: readonly Node[]): ReadonlySet<string> {
 }
 function declared(node: Node): readonly string[] {
   if (ast.isImportDeclaration(node)) { const named = node.importClause?.namedBindings; return [node.importClause?.name?.getText() ?? [], named === undefined ? [] : ast.isNamedImports(named) ? named.elements.map((e) => e.name.getText()) : named.name.getText()].flat() }
-  if (ast.isVariableStatement(node)) return [...node.declarationList.declarations.map((d) => d.name.getText())].flatMap((name) => name.match(/[\w$]+/g) ?? [])
+  if (ast.isVariableStatement(node)) return node.declarationList.declarations.flatMap((d) => d.name.getText().match(/[\w$]+/g) ?? [])
   return (ast.isFunctionDeclaration(node) || ast.isClassDeclaration(node)) && node.name !== undefined ? [node.name.getText()] : []
 }
 const textOf = (node: Node): string => node.getText()
 const mentioned = (text: string): ReadonlySet<string> => new Set(text.match(/[A-Za-z_$][\w$]*/g))
 
 function compare(before: readonly Node[], after: readonly Node[], where: string, whole: ReadonlySet<string>): readonly string[] {
-  const problems: string[] = [], names = imported(before), namesNow = imported(after), left = [...after.filter((n) => !ast.isImportDeclaration(n))]
+  const problems: string[] = [], names = imported(before), namesNow = imported(after), left = after.filter((n) => !ast.isImportDeclaration(n))
   for (const name of names) if (!namesNow.has(name)) problems.push(`${where}the import ${name} is gone`)
   for (const old of before.filter((n) => !ast.isImportDeclaration(n))) {
     const call = callIn(old), at = left.findIndex((now) => textOf(now) === textOf(old) || call?.kind === 'group' && callIn(now)?.name === call.name), [now] = at === -1 ? [] : left.splice(at, 1)

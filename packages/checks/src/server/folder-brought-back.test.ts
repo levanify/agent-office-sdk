@@ -25,7 +25,7 @@ describe('a folder that comes back from the bin', () => {
     const deep = await boss.note('Deep inside', ['kept'], middle)
     await bins(top)
     expect(await inside(acme.shared)).not.toContain('Whole')
-    expect(await boss.send('fetch', { id: deep, what: 'content' })).toMatchObject({ refused: 'deleted' })
+    expect(await boss.tryEdit(deep, [{ edit: 'rename', title: 'Other' }])).toMatchObject({ refused: 'deleted' })
     await boss.do('restore', { id: top, baseRevision: 0 })
     expect([await inside(top), await inside(middle), await boss.lines(deep)]).toEqual([['At the top', 'Middle'], ['Deep inside'], ['kept']])
   })

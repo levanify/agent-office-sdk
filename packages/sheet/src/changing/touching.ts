@@ -5,7 +5,7 @@ import { loadFormula } from '../calculator/formula-text.ts'
 import { shownValue, type Cell, type Formula, type Scalar } from '../model/cell.ts'
 import { mostColumns, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
 import { blockAt, coveredBy, layoutIn, reach, unit, type SheetLayout } from '../model/meaning.ts'
-import { placeOfArea, placeOfCell, placeOfNotes, placeOfNumbers } from '../model/place.ts'
+import { placeOfArea, placeOfCell, placeOfNotes, placeOfNumbers, placeOfTable } from '../model/place.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { Reach, totalsOver, type Reached } from './totals.ts'
@@ -33,6 +33,7 @@ export class Touches {
     }
   }
   readonly notes = (sheet: SheetReader, boxes: readonly Box[]): void => { for (const box of boxes) { const area = areaIn(sheet, box); if (area !== undefined) this.writes(placeOfNotes(sheet.id, area), 'content') } }
+  readonly tables = (sheet: SheetReader, where: (box: Box) => boolean): void => { for (const { table, box } of tableBoxes(sheet)) if (where(box)) this.uses(placeOfTable(sheet.id, table.id), 'existence') }
   done(otherwise: Touch): NonEmpty<Touch> {
     const seen = new Map(this.#found.map((t) => [JSON.stringify(t), t]))
     return some([...seen.values()]) ?? [otherwise]
@@ -43,6 +44,7 @@ export class Touches {
     if (sheet === undefined) return
     const at = list.flatMap((c) => { const row = sheet.rows.positionOf(c.row), column = sheet.columns.positionOf(c.column); return row === undefined || column === undefined ? [] : [{ ...c, at: { fromRow: row, toRow: row, fromColumn: column, toColumn: column }, was: sheet.cell(c.row, c.column) }] })
     this.boxes(sheet, at.map((c) => c.at), 'writes', 'content')
+    this.tables(sheet, (box) => at.some((c) => c.at.fromRow === box.toRow + 1 && c.at.fromColumn >= box.fromColumn && c.at.fromColumn <= box.toColumn))
     this.boxes(sheet, at.filter(counts).map((c) => c.at), 'uses', 'meaning')
     this.#comeOrGo(sheet, at.filter((c) => counts(c) !== counts(c.was) || spills(c) || spills(c.was)).map((c) => c.at))
     this.formulas(id, at.flatMap((c) => (c.formula === undefined ? [] : [c.formula])))

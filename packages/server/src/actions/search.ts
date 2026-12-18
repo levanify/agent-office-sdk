@@ -1,6 +1,7 @@
 import { actions, isRefusal } from '@office/core'
 import { locate } from '../access/location.ts'
 import { finding } from '../store/together/finding.ts'
+import { askedWords } from '../search/asked-words.ts'
 import { workspace } from '../store/workspace.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { carry, type Call, type Carried } from './handler.ts'
@@ -16,7 +17,7 @@ export const search = (): Carried => carry(actions.search, {
       const { rows, next } = paged(await work.tx.all(finding.latest, { type, where: input.where ?? null, skip, limit: input.limit + 1 }))
       return { body: { results: [...spaces.map((w) => ({ id: w.id, type: 'workspace', title: w.name })), ...rows.map((r) => ({ id: r.id, type: r.type, title: r.title }))], ...next } }
     }
-    const { rows, next } = paged(await work.tx.all(finding.find, { query: input.query, where: input.where ?? null, type, skip, limit: input.limit + 1 }))
+    const { rows, next } = paged(await work.tx.all(finding.find, { words: JSON.stringify(askedWords(input.query)), where: input.where ?? null, type, skip, limit: input.limit + 1 }))
     return { body: { results: rows.map((r) => ({ id: r.id, type: r.type, title: r.title, ...(r.shown_at === null ? {} : { place: r.shown_at }), ...(r.text === null ? {} : { text: r.text }) })), ...next } }
   },
 })

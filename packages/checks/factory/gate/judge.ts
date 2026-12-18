@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { freshCopy, removeCopy, type Place } from '../closed/fresh-copy.ts'
 import { ownDatabase } from '../closed/own-database.ts'

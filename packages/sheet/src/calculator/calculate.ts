@@ -199,12 +199,13 @@ export class Calculator {
     this.#evaluation.starts = starts
     this.#evaluate('editing', nodes, quietLoops)
     this.#evaluation.starts = new Map()
+    if (silent.size > 0 && seeds.size > 0) ripple.from([...seeds, ...[...silent].filter((n) => n.kind === 'shown' && n.owner !== undefined && real.has(n.owner))], (node) => { if (silent.delete(node) && node.kind === 'data table') this.#reopened.add(node.owner ?? node); real.add(node) })
     this.#workTables('editing', [...real], false)
     for (const [node, was] of this.#evaluation.before) if (certain(node) && (!agree(was.value, node.value) || was.state === 'calculated' && node.state !== 'calculated')) { node.value = was.value; node.state = was.state }
     this.#evaluation.remember([...silent].filter((n) => n.calculates))
     return this.#written([...seeds, ...differing], (was, node) => certain(node) || !differing.has(node) && was.state === node.state && (quiet.has(node) ? agree : sameScalar)(was.value, node.value))
   }
-  #evaluate(mood: Mood, nodes: readonly CellNode[], quietLoops: boolean, { draws = false, wanted = nodes, was }: { readonly draws?: boolean; readonly wanted?: readonly CellNode[]; readonly was?: ReadonlyMap<CellNode, Before> } = {}): void {
+  #evaluate(mood: Mood, nodes: readonly CellNode[], quietLoops: boolean, { draws = false, wanted = nodes, was, trying = false }: { readonly trying?: boolean; readonly draws?: boolean; readonly wanted?: readonly CellNode[]; readonly was?: ReadonlyMap<CellNode, Before> } = {}): void {
     const { spills, ripple } = this.#workings
     this.#evaluation.begin(mood, this.#book.calculation, quietLoops, draws)
     if (was !== undefined) this.#evaluation.recall(was)
@@ -217,7 +218,7 @@ export class Calculator {
       const seeds = owners.flatMap((owner) => spills.settle(owner)), next: CellNode[] = []
       if (seeds.length === 0) return
       ripple.from(seeds, (node) => { if (node.calculates) { node.step = steps.waiting; next.push(node) } })
-      this.#reopenTables(next)
+      if (!trying) for (const node of next) if (node.kind === 'data table' && this.#evaluation.given.has(node)) this.#reopened.add(node.owner ?? node)
       this.#evaluation.run(next)
       owners = next.filter((n) => n.kind === 'spilling')
       if (round >= mostSpillRounds) { for (const owner of owners) this.#giveUp(owner); return }
@@ -227,7 +228,7 @@ export class Calculator {
     return new Trials(this.#workings, this.#evaluation, (nodes, wanted, given) => {
       const { given: before } = this.#evaluation
       this.#evaluation.given = given ? before : new Map()
-      this.#evaluate('editing', nodes, false, { wanted })
+      this.#evaluate('editing', nodes, false, { wanted, trying: true })
       this.#evaluation.given = before
       return this.#evaluation.before
     })
@@ -241,12 +242,6 @@ export class Calculator {
     for (const node of nodes) if (node.kind === 'data table') { if (silent.has(node) && node.state === 'calculated') given.set(node, node.value); else given.delete(node) }
     this.#evaluation.given = given
   }
-  #reopenTables(nodes: readonly CellNode[]): void {
-    const tables = nodes.filter((n) => n.kind === 'data table' && this.#evaluation.given.has(n)), given = new Map(this.#evaluation.given)
-    if (tables.length === 0) return
-    for (const node of tables) { given.delete(node); this.#reopened.add(node.owner ?? node) }
-    this.#evaluation.given = given
-  }
   #workTables(mood: Mood, nodes: readonly CellNode[], unlimited: boolean): void {
     const owners = new Set(nodes.flatMap((n) => (n.kind === 'data table' && !n.usable ? [n.owner ?? n] : []))), { ripple, standing } = this.#workings
     const takeReopened = (): void => { for (const owner of this.#reopened) owners.add(owner); this.#reopened.clear() }
@@ -254,14 +249,15 @@ export class Calculator {
     let left = standing.tableCount * 3
     for (const owner of owners) {
       owners.delete(owner)
-      if (left-- <= 0) return
-      const was = new Map(this.#evaluation.before), block = this.#trials().table(owner, unlimited), next: CellNode[] = [], given = new Map(this.#evaluation.given)
-      if (block !== undefined) ripple.from([owner], (node) => {
-        if (node.calculates) next.push(node)
-        if (node.kind !== 'data table') return
-        if ((node.owner ?? node) === owner) given.set(node, block.at(node.at.row - owner.at.row, node.at.column - owner.at.column) ?? 0)
-        else { given.delete(node); owners.add(node.owner ?? node) }
-      })
+      const was = new Map(this.#evaluation.before), block = left-- > 0 ? this.#trials().table(owner, unlimited) : undefined, given = new Map(this.#evaluation.given), own = [owner, ...[...owner.users].filter((n) => n.owner === owner)], next: CellNode[] = []
+      let moved = false
+      for (const node of own) {
+        const before = given.get(node), now = block === undefined ? undefined : block.at(node.at.row - owner.at.row, node.at.column - owner.at.column) ?? 0
+        if (now === undefined ? before === undefined : before !== undefined && sameScalar(before, now)) continue
+        moved = true
+        if (now === undefined) given.delete(node); else given.set(node, now)
+      }
+      if (moved) ripple.from(own, (node) => { if (node.calculates) next.push(node); if (node.kind === 'data table' && (node.owner ?? node) !== owner) owners.add(node.owner ?? node) })
       this.#evaluation.given = given
       this.#evaluate(mood, next, false, { was })
       takeReopened()

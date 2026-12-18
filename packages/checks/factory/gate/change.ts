@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
 import { resolve, join } from 'node:path'
 import { keptFromAgents, placesFolder } from '../closed/fresh-copy.ts'
+import { isThere } from '../closed/if-there.ts'
 import { must } from '../closed/programs.ts'
 
 export interface ChangedFile { readonly path: string; readonly how: 'added' | 'changed' | 'removed'; readonly plain: boolean }
@@ -14,7 +15,7 @@ function filesIn(raw: string): readonly ChangedFile[] {
 const isOnlyAbsent = ({ path, how }: ChangedFile): boolean => how === 'removed' && keptFromAgents.some((kept) => path.startsWith(`${kept}/`))
 
 export async function readChange({ repository, base, change }: Asked): Promise<Change> {
-  const work = await mkdtemp(join(await placesFolder(), 'reading-')), here = { in: repository }, ignored = join(work, 'ignored'), isFolder = await stat(change).then((found) => found.isDirectory(), () => undefined)
+  const work = await mkdtemp(join(await placesFolder(), 'reading-')), here = { in: repository }, ignored = join(work, 'ignored'), found = await isThere(change) ? await stat(change) : undefined, isFolder = found?.isDirectory()
   const gitFolder = (await must('git', ['rev-parse', '--absolute-git-dir'], here)).trim(), objects = resolve(repository, (await must('git', ['rev-parse', '--git-path', 'objects'], here)).trim())
   await mkdir(join(work, 'objects'))
   await writeFile(ignored, '.closed/\ngiven/\n')
@@ -22,6 +23,7 @@ export async function readChange({ repository, base, change }: Asked): Promise<C
   try {
     await git('read-tree', base)
     if (isFolder === true) await git('add', '-A')
+    else if (found?.size === 0) return { files: [], patch: '' }
     else if (isFolder === false) await git('apply', '--cached', '--whitespace=nowarn', resolve(change))
     else await git('read-tree', change)
     const files = filesIn(await git('diff', '--cached', '--raw', '--no-renames', '-z', base)).filter((file) => !(isFolder === true && isOnlyAbsent(file)))

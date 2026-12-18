@@ -7,7 +7,7 @@ const Words = z.string().trim().min(3).max(4_000), Id = z.string().regex(/^[a-z0
 const FromPeople = z.strictObject({
   id: Id, sender: z.enum(['person', 'nightly run']), did: Words, expected: Words, happened: Words,
   crashed: z.boolean(), serious: z.enum(seriousKinds).nullable(),
-  file: z.strictObject({ path: z.string().min(1), mayBeShared: z.literal(true) }).readonly().nullable(),
+  file: z.strictObject({ path: z.string().regex(/^[^/\\]+$/, 'Only the name. The file lies beside the report').refine((name) => name !== '..' && name !== '.'), mayBeShared: z.literal(true) }).readonly().nullable(),
   fromOutside: z.boolean(), lookedAt: z.boolean(),
 }).readonly().refine((report) => !report.fromOutside || report.lookedAt, { path: ['lookedAt'], error: 'A report from outside goes to an agent only after one of us has read it' })
 

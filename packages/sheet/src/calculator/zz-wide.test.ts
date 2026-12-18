@@ -54,7 +54,7 @@ function workedAfresh(book: Workbook): readonly string[] {
 }
 
 describe('everything that can move at once', () => {
-  it.each(Array.from({ length: 100 }, (_, i) => i + 10))('N02 N11 S15 gives after each edit and undo what a full calculation gives (%i of 10)', (part) => {
+  it.each(Array.from({ length: 110 }, (_, i) => i + 0))('N02 N11 S15 gives after each edit and undo what a full calculation gives (%i of 10)', (part) => {
     for (let seed = part * 12 + 1; seed <= part * 12 + 12; seed++) {
       const random = randomFrom(seed * 104_729), { book, calculator } = new WorkedWorkbook(opened(seed % 3 === 0))
       book.putCalculation(book.calculation)

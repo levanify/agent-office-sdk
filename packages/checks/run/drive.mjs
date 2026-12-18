@@ -73,7 +73,13 @@ async function second() {
   const first = pages[0], link = await first.evaluate(async (email) => (await (await fetch('/v1/invites', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, administrator: false }) })).json()).url, people[1].email)
   const page = await newPerson(link, people[1])
   await page.waitForTimeout(1_000)
-  if (made !== undefined) say(JSON.stringify(await asPerson(first, 'share', { id: made.folder, change: { kind: 'give', to: people[1].email, role: 'editor' }, changeId: changeId() })))
+  for (const id of made === undefined ? [] : [made.model, made.deck, made.report]) {
+    const asked = await asPerson(first, 'share', { id, change: { kind: 'give', to: people[1].email, role: 'editor' }, changeId: changeId() })
+    await first.goto(asked.approvalUrl)
+    await first.getByRole('button', { name: /^Yes/ }).click()
+    await first.getByText('You said yes to this').waitFor()
+  }
+  await first.goto(address)
   return page
 }
 const steps = {

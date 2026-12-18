@@ -4,7 +4,7 @@ import { element, elementsOf, type Element } from '@office/ooxml'
 import { writeSpot } from './address.ts'
 import { base64 } from './base64.ts'
 import type { DocReader } from './doc.ts'
-import { hashOf, PartPath, SlotKey, type BlockId } from './ids.ts'
+import { hashOf, PartPath, sharedName, SlotKey, type BlockId } from './ids.ts'
 import { linkedLevel, listDefinition, listUse, type ListKind } from './list-definitions.ts'
 import { contentTypes, declared, relationTypes } from './parts.ts'
 import type { NewPicture } from './picture-size.ts'
@@ -17,8 +17,11 @@ import { fresh, insteadOf, linkTag, newBlockId, type Invalid } from './targets.t
 import { setting, valueOf } from './tree.ts'
 import { runOf } from './text-changes.ts'
 
+type SlotKind = 'styles' | 'numbering' | 'settings'
 type PartKind = 'styles' | 'numbering' | 'settings' | 'footnotes' | 'header' | 'footer'
 const safe = /^(https?:\/\/|mailto:|tel:)/i
+const relationName = (path: string, type: string, target: string): SlotKey => SlotKey.parse(`r${sharedName(`${path} ${type} ${target}`)}`)
+const nobody = Amount.parse(0)
 const plainName = (name: string): string => name.trim().toLowerCase().replaceAll(/\s+/g, ' ')
 
 export class Making {
@@ -32,7 +35,7 @@ export class Making {
   readonly #styles = new Map<string, string>()
   readonly #numbered = new Map<string, string>()
   readonly #slots = new Set<string>()
-  readonly #relations = new Map<string, string>()
+  readonly #relations = new Set<string>()
   constructor(doc: DocReader, context: Context, path: string = doc.main) { this.doc = doc; this.context = context; this.#path = path }
   get path(): string { return this.#path }
   readonly enter = (path: string): void => { this.#path = path }
@@ -46,27 +49,30 @@ export class Making {
   readonly number = (): string => `x${fresh(this.context)}`
   readonly later = (step: Step): void => { this.#after.push(step) }
   readonly before = (step: Step): void => { this.#before.push(step) }
-  readonly slot = (kind: 'styles' | 'numbering' | 'settings', e: Element): void => {
+  readonly slot = (kind: SlotKind, e: Element, shared?: Amount): void => {
     const path = this.part(kind, () => element(kind === 'styles' ? 'w:styles' : kind === 'numbering' ? 'w:numbering' : 'w:settings', declared('w'))), key = keyOf(e)
     if (this.#slots.has(`${path} ${key}`)) return
     this.#slots.add(`${path} ${key}`)
-    this.#before.push({ kind: 'slot', path: PartPath.parse(path), key, xml: keptXml(e) })
+    this.#before.push({ kind: 'slot', path: PartPath.parse(path), key, xml: keptXml(e), ...(shared === undefined ? {} : { shared }) })
   }
+  readonly needs = (kind: SlotKind, e: Element): void => { this.slot(kind, e, nobody) }
   readonly part = (kind: PartKind, make: () => Element): string => {
     const there = kind === 'header' || kind === 'footer' ? undefined : this.#parts.get(kind) ?? this.doc.related(kind)
     if (there !== undefined) return there
     const path = this.#free(kind), type = UserText.parse(relationTypes[kind])
-    this.#before.push({ kind: 'part', path: PartPath.parse(path), part: { type: UserText.parse(contentTypes[kind]), relations: [], xml: keptXml(make()) } })
-    this.#before.push({ kind: 'relation', path: this.doc.main, id: this.#relation(`${kind} ${path}`), to: { id: this.#relation(`${kind} ${path}`), type, target: UserText.parse(path), external: false } })
+    this.#before.push({ kind: 'part', path: PartPath.parse(path), part: { type: UserText.parse(contentTypes[kind]), relations: [], xml: keptXml(make()) }, shared: nobody })
+    const id = relationName(this.doc.main, type, path)
+    this.#before.push({ kind: 'relation', path: this.doc.main, id, to: { id, type, target: UserText.parse(path), external: false }, shared: nobody })
     this.#parts.set(kind, path)
     return path
   }
-  readonly relationTo = (kind: PartKind, path: string): string => this.#relation(`${kind} ${path}`)
+  readonly relationTo = (kind: PartKind, path: string): string => relationName(this.doc.main, relationTypes[kind], path)
   readonly relate = (type: string, target: string, external: boolean): string => {
-    const there = this.doc.part(this.path)?.relations.find((r) => r.type === type && r.target === target && r.external === external)?.id, key = `${type} ${target}`
-    if (there !== undefined) return there
-    const known = this.#relations.has(key), id = this.#relation(key)
-    if (!known) this.#before.push({ kind: 'relation', path: PartPath.parse(this.path), id, to: { id, type: UserText.parse(type), target: UserText.parse(target), external } })
+    const there = this.doc.part(this.path)?.relations.find((r) => r.type === type && r.target === target && r.external === external)?.id, id = relationName(this.path, type, target), key = `${this.path} ${id}`
+    if (there !== undefined && there !== id) return there
+    if (this.#relations.has(key)) return id
+    this.#relations.add(key)
+    this.#before.push({ kind: 'relation', path: PartPath.parse(this.path), id, to: { id, type: UserText.parse(type), target: UserText.parse(target), external }, shared: nobody })
     return id
   }
   readonly picture = (picture: NewPicture): string => {
@@ -79,7 +85,7 @@ export class Making {
     const known = this.#styles.get(id)
     if (known !== undefined) return known
     const needed = neededStyle(this.doc.formatting.sheet, id)
-    if (needed?.made !== undefined) this.slot('styles', needed.made)
+    if (needed?.made !== undefined) this.needs('styles', needed.made)
     this.#styles.set(id, needed?.id ?? id)
     return needed?.id ?? id
   }
@@ -96,8 +102,8 @@ export class Making {
     const known = bullets ? undefined : this.#numbered.get(definition)
     if (known !== undefined) return known
     if (!bullets) this.#numbered.set(definition, use)
-    if (!this.#hasDefinition(definition)) this.slot('numbering', listDefinition(kind, definition, this.theme))
-    this.slot('numbering', listUse(use, definition, bullets ? new Map() : new Map([[0, typeof kind === 'object' && 'numbers' in kind ? kind.from ?? 1 : 1]])))
+    if (!this.#hasDefinition(definition)) this.needs('numbering', listDefinition(kind, definition, this.theme))
+    this.needs('numbering', listUse(use, definition, bullets ? new Map() : new Map([[0, typeof kind === 'object' && 'numbers' in kind ? kind.from ?? 1 : 1]])))
     return use
   }
   readonly endLists = (): void => { this.#numbered.clear() }
@@ -105,7 +111,7 @@ export class Making {
     const definition = `h${hashOf(JSON.stringify(kind)).toString(36)}`, use = `u${definition}`, path = this.doc.related('numbering'), tree = path === undefined ? undefined : this.doc.tree(path)
     const now = (tree === undefined ? [] : elementsOf(tree)).find((e) => e.attributes['w:abstractNumId'] === definition) ?? listDefinition(kind, definition, this.theme)
     this.slot('numbering', linkedLevel(now, level, style))
-    if (!this.doc.formatting.numbering.has(use)) this.slot('numbering', listUse(use, definition))
+    if (!this.doc.formatting.numbering.has(use)) this.needs('numbering', listUse(use, definition))
     return use
   }
   readonly restarted = (list: string, level: number, from: number): string => {
@@ -125,7 +131,6 @@ export class Making {
   }
   readonly now = (id: BlockId): Element | undefined => this.#changed.get(id) ?? this.doc.find(id)
   readonly change = (id: BlockId, change: (e: Element) => Element): void => { const now = this.now(id); if (now !== undefined) this.#changed.set(id, change(now)) }
-  #relation(key: string): SlotKey { const known = this.#relations.get(key) ?? `r${fresh(this.context)}`; this.#relations.set(key, known); return SlotKey.parse(known) }
   #folder(): string { return this.doc.main.slice(0, this.doc.main.lastIndexOf('/') + 1) }
   #free(kind: PartKind): string {
     const taken = new Set([...this.doc.paths, ...this.#parts.values()]), numbered = kind === 'header' || kind === 'footer' ? kind + fresh(this.context) : kind

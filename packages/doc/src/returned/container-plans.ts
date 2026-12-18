@@ -48,7 +48,7 @@ export function textPlans(cmp: Comparison, where: Where, gs: readonly Element[],
   for (const [i, c] of cs.entries()) { const own = ids[Math.min(i, ids.length - 1)], id = idOf(c); if (own !== undefined && id !== undefined) cmp.seat(id, own) }
   if (change === undefined) return []
   if (cs.length > 1) for (const c of cs) { const id = idOf(c); if (id !== undefined) cmp.seat(id, undefined) }
-  return [{ about: ids[0] ?? where.gave, ownWords: true, run: (making, now) => {
+  return [{ about: ids[0] ?? where.gave, inPlace: true, run: (making, now) => {
     const mine = foundIn(now, ids), made = mine.length !== gs.length ? cannot : patched(cmp, where, making, now, mine, gs, cs, change)
     return made === cannot ? 'A change to a paragraph was not taken over, because text stands there that the downloaded copy did not show' : made.outcome
   } }]

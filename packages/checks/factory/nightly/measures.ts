@@ -1,0 +1,30 @@
+import { z } from 'zod'
+
+const units = ['ms', 'kB', 'MB', 'bytes'] as const
+type Unit = (typeof units)[number]
+export interface Measure { readonly name: string; readonly value: number; readonly unit: Unit }
+export const Night = z.strictObject({ at: z.string(), commit: z.string(), quiet: z.boolean(), measures: z.array(z.strictObject({ name: z.string(), value: z.number(), unit: z.enum(units) })) })
+export type Night = z.infer<typeof Night>
+
+export function measuresIn(step: string, out: string): readonly Measure[] {
+  const seen = new Map<string, number>()
+  return out.split('\n').flatMap((line) => {
+    const name = `${step}: ${line.trim().replaceAll(/[\d.,]*\d/g, 'n')}`, found = [...line.matchAll(/(\d[\d,]*(?:\.\d+)?) ?(ms|kB|MB|bytes)\b/g)]
+    if (found.length === 0) return []
+    const time = (seen.get(name) ?? 0) + 1
+    seen.set(name, time)
+    return found.map(([, value = '', unit], i) => ({ name: `${name}${time === 1 ? '' : ` (line ${time})`}${found.length === 1 ? '' : ` (number ${i + 1})`}`, value: Number(value.replaceAll(',', '')), unit: units.find((u) => u === unit) ?? 'ms' }))
+  })
+}
+const middle = (values: readonly number[]): number => [...values].sort((a, b) => a - b)[values.length >> 1] ?? Number.NaN
+const enough: Readonly<Record<Unit, { readonly times: number; readonly more: number }>> = { ms: { times: 1.25, more: 5 }, kB: { times: 1.05, more: 20 }, MB: { times: 1.1, more: 1 }, bytes: { times: 1.05, more: 20_000 } }
+
+export interface Worse { readonly name: string; readonly was: number; readonly now: number; readonly unit: Unit; readonly since: 'the last nights' | 'the first night' }
+export function worse(earlier: readonly Night[], tonight: Night): readonly Worse[] {
+  return tonight.measures.flatMap(({ name, value, unit }): readonly Worse[] => {
+    const before = earlier.filter((night) => unit !== 'ms' || night.quiet).flatMap((night) => night.measures.filter((m) => m.name === name && m.unit === unit).map((m) => m.value)), { times, more } = enough[unit]
+    if (before.length === 0 || unit === 'ms' && !tonight.quiet) return []
+    const last = middle(before.slice(-5)), first = middle(before.slice(0, 3)), grew = (was: number, factor: number): boolean => value > was * factor && value - was > more
+    return grew(last, times) ? [{ name, was: last, now: value, unit, since: 'the last nights' }] : grew(first, times * 1.1) ? [{ name, was: first, now: value, unit, since: 'the first night' }] : []
+  })
+}

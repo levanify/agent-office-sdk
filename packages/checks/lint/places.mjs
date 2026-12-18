@@ -64,11 +64,12 @@ export const places = [
   { pattern: /^packages\/\w+\/src\/(editor\/)?public\.ts$/, path: 'packages/*/src/public', folder: 'public', holds: 'what other packages and customers may use', runs: 'anywhere', uses: 'all' },
   { pattern: /^packages\/\w+\/src\/(editor\/)?public\.docs\.ts$/, path: 'packages/*/src/public.docs', folder: 'public', holds: 'one sentence for each thing we offer. The build writes it above the type, where a customer sees it', runs: 'anywhere', uses: [] },
   { pattern: /^(packages\/checks|app|plugin)\/src\/[a-z0-9/-]+(\.cases|\.test)?\.tsx?$/, path: 'packages/checks, app, plugin', folder: '', holds: 'tests against real files, our own app, the Claude plugin', runs: 'anywhere', uses: 'all', loose: true },
+  { pattern: /^packages\/checks\/factory\/([a-z0-9-]+\/)*[a-z0-9-]+(\.data|\.test)?\.ts$/, path: 'packages/checks/factory', folder: '', holds: 'the software factory: reports, the closed place, the gate, the record of mistakes, the nightly run and the drill', runs: 'anywhere', uses: 'all', loose: true },
 ]
 export const find = (file) => places.find((p) => p.pattern.test(file))
 export const isTest = (file) => /\.(cases|test)\.tsx?$/.test(file)
 export const isEditor = (file) => /\/src\/editor\/public\.ts$/.test(file)
-const notes = /^((README|AGENTS|CLAUDE)\.md|(packages\/\w+|app|plugin)\/README\.md|packages\/draw\/src\/editor\/writing\/README\.md|docs\/[\w/-]+\.md|plugin\/skills\/[\w/-]+\.md)$/
+const notes = /^((README|AGENTS|CLAUDE)\.md|(packages\/\w+|app|plugin)\/README\.md|packages\/draw\/src\/editor\/writing\/README\.md|packages\/checks\/factory\/steps\.md|docs\/[\w/-]+\.md|plugin\/skills\/[\w/-]+\.md)$/
 const vague = /(^|\/)(utils?|helpers?|common|misc|shared|types|constants|base|manager|services?|lib|index|temp|new|old)(\/|\.|$)/
 /** Judged by its path alone, before anyone opens it. */
 export function judgePath(file) {

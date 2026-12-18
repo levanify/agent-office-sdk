@@ -1,14 +1,14 @@
 import { spawn } from 'node:child_process'
 
 export interface Ran { readonly code: number; readonly out: string; readonly tookTooLong: boolean }
-interface Wishes { readonly in?: string; readonly env?: Readonly<Record<string, string>>; readonly minutes?: number; readonly says?: string; readonly shows?: boolean }
+interface Wishes { readonly in?: string; readonly env?: NodeJS.ProcessEnv; readonly minutes?: number; readonly says?: string; readonly shows?: boolean }
 
 export function run(command: string, args: readonly string[], { in: cwd, env, minutes = 10, says, shows = false }: Wishes = {}): Promise<Ran> {
   return new Promise((done, failed) => {
     const limit = AbortSignal.timeout(minutes * 60_000), parts: string[] = []
     const child = spawn(command, args, { cwd, env: env ?? process.env, detached: true, signal: limit, killSignal: 'SIGKILL', stdio: ['pipe', 'pipe', 'pipe'] })
     const keep = (part: string): void => { parts.push(part); if (shows) process.stdout.write(part) }
-    const stopAll = (): void => { if (child.pid !== undefined) try { process.kill(-child.pid, 'SIGKILL') } catch (error) { if (!String(error).includes('ESRCH') && !String(error).includes('EPERM')) failed(error instanceof Error ? error : new Error(String(error))) } }
+    const stopAll = (): void => { if (child.pid !== undefined) try { process.kill(-child.pid, 'SIGKILL') } catch (error) { if (!/ESRCH|EPERM/.test(String(error))) throw error } }
     child.stdout.setEncoding('utf8').on('data', keep)
     child.stderr.setEncoding('utf8').on('data', keep)
     child.stdin.on('error', (error) => { if (!String(error).includes('EPIPE')) failed(error) })

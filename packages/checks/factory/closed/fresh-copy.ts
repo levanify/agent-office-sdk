@@ -1,14 +1,15 @@
 import { createHash } from 'node:crypto'
-import { access, cp, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, symlink, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, realpath, rename, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
+import { isThere, namesIn } from './if-there.ts'
 import { must } from './programs.ts'
 
 export interface Place { readonly folder: string; readonly libraries: string }
 interface Wanted { readonly repository: string; readonly commit: string }
 export const keptFromAgents = ['experiments', 'packages/checks/factory/drill', 'packages/checks/src/factory'] as const
 
-const mayNotBeInside = /(^|\/)(\.env(\.(?!example$).*)?|\.local|test-files|reference|\.git)(\/|$)/, isThere = (path: string): Promise<boolean> => access(path).then(() => true, () => false)
+const mayNotBeInside = /(^|\/)(\.env(\.(?!example$).*)?|\.local|test-files|reference|\.git)(\/|$)/
 const notForTheCheck = ['node_modules', '/.closed/', '/given/', '/test-files'].join('\n')
 export const placesFolder = async (): Promise<string> => { const folder = process.env['FACTORY_PLACES'] ?? join(tmpdir(), 'agent-office-factory'); await mkdir(folder, { recursive: true }); return realpath(folder) }
 
@@ -24,7 +25,7 @@ const copyLinks = (from: string, to: string, leftOut: RegExp): Promise<void> => 
 async function linkLibraries(repository: string, folder: string, libraries: string): Promise<void> {
   await copyLinks(await realpath(join(repository, 'node_modules')), join(folder, 'node_modules'), /^\.(?!bin(\/|$))/)
   await symlink(libraries, join(folder, 'node_modules/.pnpm'))
-  const inside = await readdir(join(folder, 'packages')).catch((error: unknown) => { if (String(error).includes('ENOENT')) return []; throw error })
+  const inside = await namesIn(join(folder, 'packages'))
   for (const part of ['app', 'plugin', ...inside.map((name) => `packages/${name}`)]) {
     const from = join(repository, part, 'node_modules')
     if (await isThere(join(folder, part)) && await isThere(from)) await copyLinks(from, join(folder, part, 'node_modules'), /^\./)

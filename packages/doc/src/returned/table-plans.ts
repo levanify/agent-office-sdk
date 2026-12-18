@@ -82,7 +82,7 @@ function tableShape(cmp: Comparison, where: Where, g: Element, c: Element, shape
     return { steps: [...insteadOf(now, [next]), ...lostLinks(now, gone, [])], asks: asksFor(cmp, now, gone) }
   } }
 }
-const replaced = (about: BlockId | string, id: BlockId | undefined, name: 'w:trPr' | 'w:tcPr', changes: readonly PropertyChange[], cmp: Comparison, where: Where): Planned => ({ about, run: (making, now) => {
+const replaced = (about: BlockId | string, id: BlockId | undefined, name: 'w:trPr' | 'w:tcPr', changes: readonly PropertyChange[], cmp: Comparison, where: Where): Planned => ({ about, inPlace: true, run: (making, now) => {
   const e = id === undefined ? undefined : now.find(id), step = e === undefined ? undefined : instead(now, withProperties(e, name, (p) => withChanges(p, changes, new Carried(cmp, making, where.came).element)))
   return step === undefined ? notThere : { steps: [step], asks: [] }
 } })

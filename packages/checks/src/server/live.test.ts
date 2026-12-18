@@ -143,7 +143,7 @@ describe('live editing', () => {
     const { boss } = acme, source = await boss.note('Model', [1], acme.shared), hidden = await boss.note('Secret', [1]), { id, a, b, one, two } = await both('Report', ['a', 'b'])
     for (const [turn, edit, reason] of [[1, links(a, source, { number: 7 }), 'unsupported'], [2, links(a, source, { total: 5, number: 5 }), 'changed_since'], [3, links(a, 'a_nothere'), 'not_allowed']] as const) {
       one.say(changing(turn, 1, [edit]))
-      expect(await one.next('refused')).toMatchObject({ turn, reason })
+      expect(await one.next('refused')).toMatchObject({ turn, refused: reason })
     }
     two.say(changing(1, 1, [links(b, hidden)]))
     const shut = await two.next('refused')

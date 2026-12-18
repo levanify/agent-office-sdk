@@ -100,7 +100,7 @@ class Running {
       this.#anchor(these.flatMap((x) => x.made.comments))
     }
     for (const plan of plans) {
-      const made = 'parts' in plan || plan.ownWords !== true ? undefined : this.#made([plan])
+      const made = 'parts' in plan || plan.inPlace !== true ? undefined : this.#made([plan])
       if (made?.stored.steps.every((s) => s.kind === 'instead') === true) { group.push({ plan, made }); if (group.length >= atOnce) flush() } else { flush(); this.plan(plan) }
     }
     flush()

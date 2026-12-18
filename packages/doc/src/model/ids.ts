@@ -26,4 +26,5 @@ export function hashOf(text: string): number {
   for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193)
   return hash >>> 0
 }
+export const sharedName = (of: string): string => `${hashOf(of).toString(36)}x${hashOf(`${of.length} ${of}`).toString(36)}`
 export const markOf = (text: string): TextMark => TextMark.parse(`${text.length.toString(36)}-${hashOf(text).toString(36)}-${hashOf(`${text.length}${text.slice(text.length >> 1)}`).toString(36)}`)

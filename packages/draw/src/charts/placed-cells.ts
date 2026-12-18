@@ -106,7 +106,7 @@ function rowKeys(values: readonly number[] | undefined, labels: readonly number[
   return [...values, ...labels.slice(values.length).map((key, i) => (used.has(key) ? top + i : key))]
 }
 function dotsWith(s: Dots, placed: Placed, opening: boolean): Dots {
-  const x = placed.run(s.x.from, s.keys), y = placed.run(s.y.from, s.keys), size = placed.run(s.size?.from, s.keys), moved = new Moved(s.keys, longest([y, x]) ?? s.keys, opening)
+  const x = placed.run(s.x.from, s.keys), y = placed.run(s.y.from, s.keys), size = placed.run(s.size?.from, s.keys), texts = placed.run(s.labels?.cells?.from, s.keys), moved = new Moved(s.keys, rowKeys(longest([y, x]), longest([size, texts])) ?? s.keys, opening)
   const count = y?.values.length ?? moved.keys.length
   return {
     ...s, keys: moved.keys, name: placed.name(s.name), x: moved.data(s.x, x), y: moved.data(s.y, y), size: s.size === undefined ? undefined : moved.data(s.size, size), points: moved.held(s.points, count), labels: labelsWith(s.labels, placed, moved, count),
@@ -117,7 +117,16 @@ function titled(spec: ChartSpec, placed: Placed): ChartSpec {
   const next: Plot = plot.kind === 'axes' ? { ...plot, first: axes(plot.first), second: plot.second === undefined ? undefined : axes(plot.second) } : plot.kind === 'dots' ? { ...plot, first: axes(plot.first) } : plot
   return { ...spec, title: placed.title(spec.title), plot: next }
 }
-const emptied = (spec: ChartSpec): ChartSpec => (spec.plot.kind === 'axes' ? { ...spec, finance: undefined, plot: { ...spec.plot, groups: each(spec.plot.groups, (g) => ({ ...g, series: each(g.series, (s) => ({ ...s, values: { ...s.values, values: s.values.values.map(() => null) }, labels: undefined })) })) } } : spec)
+const without = (s: Line): Line => ({ ...s, values: { ...s.values, values: s.values.values.map(() => null) }, labels: undefined })
+function emptied(spec: ChartSpec): ChartSpec {
+  const { plot } = spec
+  switch (plot.kind) {
+    case 'axes': return { ...spec, finance: undefined, plot: { ...plot, groups: each(plot.groups, (g) => ({ ...g, series: each(g.series, without) })) } }
+    case 'dots': return { ...spec, plot: { ...plot, series: each(plot.series, (s) => ({ ...s, y: { ...s.y, values: s.y.values.map(() => null) }, labels: undefined })) } }
+    case 'pie': return { ...spec, plot: { ...plot, shown: without(plot.shown), notShown: plot.notShown.map(without) } }
+    case 'rings': return { ...spec, plot: { ...plot, series: each(plot.series, without) } }
+  }
+}
 
 export function withCells(chart: Chart, cells: CellsAt, house: House, opening = false): FromCells {
   const placed = new Placed(cells), spec = titled(chart.spec, placed), rows = rowsOf(spec), { finance } = spec

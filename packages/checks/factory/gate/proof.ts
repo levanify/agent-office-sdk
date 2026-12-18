@@ -1,6 +1,6 @@
 import type { Entry } from '../mistakes/entry.ts'
 import { askPerson, note, refuse, type Finding } from './findings.ts'
-import { nameOf, type Result, type Results } from './test-results.ts'
+import { fileOf, nameOf, type Result, type Results } from './test-results.ts'
 
 const flat = (text: string): string => text.replaceAll(/\s+/g, ' ').trim()
 export function whyNoProof(result: Result | undefined, failedWith: string, reportSaysCrash: boolean): string | undefined {
@@ -15,10 +15,10 @@ export function whyNoProof(result: Result | undefined, failedWith: string, repor
 }
 interface Runs { readonly entry: Entry; readonly reportSaysCrash: boolean; readonly known: ReadonlySet<string>; readonly base: Results; readonly changed: Results }
 export function judgeProof({ entry, reportSaysCrash, known, base, changed }: Runs): readonly Finding[] {
-  const name = nameOf(entry.case.file, entry.case.name), no = whyNoProof(base.get(name), entry.case.failedWith, reportSaysCrash), now = changed.get(name), added = [...changed.keys()].filter((n) => !known.has(n)), idle = added.filter((n) => base.get(n)?.state === 'passed')
+  const name = nameOf(entry.case.file, entry.case.name), without = base.get(name) ?? base.get(fileOf(name)), no = whyNoProof(without, entry.case.failedWith, reportSaysCrash), now = changed.get(name), added = [...changed.keys()].filter((n) => !known.has(n)), idle = added.filter((n) => base.get(n)?.state === 'passed')
   return [
     ...(added.includes(name) ? [] : [refuse(`"${name}" is not a new case in this change`)]),
-    ...(no === undefined ? [note(`"${name}" fails without the fix: ${flat(base.get(name)?.says.split('\n')[0] ?? '').slice(0, 300)}`)] : [refuse(`"${name}" is no proof on the base: ${no}`)]),
+    ...(no === undefined ? [note(`"${name}" fails without the fix: ${flat(without?.says.split('\n')[0] ?? '').slice(0, 300)}`)] : [refuse(`"${name}" is no proof on the base: ${no}`)]),
     ...(now?.state === 'passed' ? [] : [refuse(`"${name}" does not pass with the fix: ${flat(now?.says ?? 'it was not found').slice(0, 300)}`)]),
     ...added.filter((n) => n !== name && changed.get(n)?.state !== 'passed').map((n) => refuse(`The new case "${n}" does not pass`)),
     ...(idle.length === 0 ? [] : [askPerson(`${idle.length} new cases pass without the fix too, so they show nothing new: ${idle.slice(0, 5).join(', ')}`)]),

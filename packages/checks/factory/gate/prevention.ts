@@ -1,6 +1,7 @@
-import { access, mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { Place } from '../closed/fresh-copy.ts'
+import { isThere } from '../closed/if-there.ts'
 import type { Entry, Owes } from '../mistakes/entry.ts'
 import { lintProblems, typeProblems } from './code-problems.ts'
 import { askPerson, note, refuse, type Finding } from './findings.ts'
@@ -11,7 +12,6 @@ async function refuses(place: Place, { file, code }: { readonly file: string; re
   await writeFile(at, code)
   try { return [...await typeProblems(place), ...await lintProblems(place, [file])].filter((problem) => problem.file === file).map((problem) => problem.says) } finally { await rm(at) }
 }
-const isThere = (path: string): Promise<boolean> => access(path).then(() => true, () => false)
 
 interface Wanted { readonly entry: Entry; readonly owes: Owes; readonly base: Place; readonly changed: Place; readonly withRule: boolean }
 export async function judgePrevention({ entry, owes, base, changed, withRule }: Wanted): Promise<readonly Finding[]> {

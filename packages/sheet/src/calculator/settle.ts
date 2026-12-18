@@ -96,7 +96,12 @@ export function putResults(book: Workbook, results: unknown): void {
     for (const cell of cells) {
       const [row, column] = cell, spill = placed.get(`${row}/${column}`), result = readBack(cell)
       places.push({ sheet, row, column })
-      if (cell[2] === '?') { unsure.push({ sheet, row, column }); if (spill !== undefined) book.putSpillArea(sheet, row, column, spill.area); continue }
+      if (cell[2] === '?') {
+        unsure.push({ sheet, row, column })
+        if (spill !== undefined && book.sheet(sheet)?.cell(row, column)?.spilledFrom !== undefined) book.putSpill(sheet, row, column, spill.from, undefined)
+        if (spill !== undefined) book.putSpillArea(sheet, row, column, spill.area)
+        continue
+      }
       if (spill !== undefined && book.sheet(sheet)?.cell(row, column)?.formula === undefined) book.putSpill(sheet, row, column, spill.from, result)
       else { book.putResult(sheet, row, column, result); if (spill !== undefined) book.putSpillArea(sheet, row, column, spill.area) }
     }

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { agentOf, emailOf, good, idIn, joins, type Caller, type Company } from '../server/test-office.ts'
+import { z } from 'zod'
+import { agentOf, emailOf, good, idIn, joins, listIn, type Caller, type Company } from '../server/test-office.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
 
@@ -80,20 +81,45 @@ describe('working in a file in our own app', () => {
     await until(() => cellsOf(ben, open, 'Sheet1!D1'), [[900]])
     await context.close()
   })
-  it('C05 shows a clash with every side, and puts the draft in after the person has chosen', async () => {
+  it('C05 shows a clash with every side and what the agent suggests, and puts the draft in after the person has chosen', async () => {
     const id = await model('Reviewed'), agent = await agentOf(boss), draft = idIn(await agent.edit(id, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[70]] }], { draft: 'new' }), 'draft')
     await ben.edit(id, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[65]] }])
     await boss.send('merge', { id, draft, baseRevision: 2, changeId: boss.changeId() })
+    const items = listIn(await boss.do('fetch', { id, what: 'draft', draft }), 'clashes', z.object({ item: z.string() }))
+    for (const { item } of items) await agent.do('decide', { id: draft, item, choice: 'draft', why: 'It matches the contract' })
     const { page, context } = await site.as(boss, `/review/${id}?draft=${draft}`), clash = page.locator('.ao-clashes > li').first()
     await clash.getByText('When the draft began').waitFor()
     const words = await clash.innerText()
-    for (const part of ['Sheet1!B1', '60', '65', '70', 'Changed in the file by ben']) expect(words).toContain(part)
+    for (const part of ['Sheet1!B1', '60', '65', '70', 'Changed in the file by ben', 'It matches the contract']) expect(words).toContain(part)
     expect(await page.getByRole('button', { name: 'Put the draft in' }).isDisabled()).toBe(true)
-    await clash.getByRole('button', { name: /In the draft/ }).click()
+    await page.getByRole('button', { name: /^Take the agent's suggestion for/ }).click()
     await page.getByText('Every place is decided').waitFor()
     await page.getByRole('button', { name: 'Put the draft in' }).click()
     await page.getByRole('grid').waitFor()
     expect(await cellsOf(boss, id, 'Sheet1!B1')).toEqual([[70]])
+    await context.close()
+  })
+  it('C07 hides what an older server does not know yet, and keeps the rest', async () => {
+    const id = await model('Older server'), commentBox = (page: Page) => page.getByRole('textbox', { name: 'Write a comment' })
+    const now = await opens(boss, id)
+    await now.page.getByRole('button', { name: /^Comments/ }).click()
+    await commentBox(now.page).waitFor()
+    await now.context.close()
+    const { page, context } = await site.as(boss, '/bin')
+    await page.route('**/v1/fetch', async (route) => {
+      if (!(route.request().postData() ?? '').includes('"edits"')) { await route.continue(); return }
+      const answer = await route.fetch(), known = z.looseObject({ edits: z.array(z.looseObject({ name: z.string() })) }).parse(await answer.json())
+      await route.fulfill({ response: answer, json: { ...known, edits: known.edits.filter(({ name }) => name !== 'addComment') } })
+    })
+    await page.goto(`${site.address}/files/${id}`)
+    await page.getByRole('grid').waitFor()
+    await page.getByRole('button', { name: /^Comments/ }).click()
+    await page.getByRole('textbox', { name: 'Write a note' }).waitFor()
+    expect(await commentBox(page).count()).toBe(0)
+    await toCell(page, 'D1')
+    await page.keyboard.type('works')
+    await page.keyboard.press('Enter')
+    await until(() => cellsOf(boss, id, 'Sheet1!D1'), [['works']])
     await context.close()
   })
   it('P02 lets a person who may only look see everything, and offers no way to change it', async () => {

@@ -1,7 +1,8 @@
-import { readFile, rm } from 'node:fs/promises'
+import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
 import type { Place } from '../closed/fresh-copy.ts'
+import { readIfThere } from '../closed/if-there.ts'
 import { runClosed, type Allowed } from '../closed/run-closed.ts'
 
 export interface Result { readonly state: 'passed' | 'failed' | 'could not run'; readonly says: string }
@@ -27,7 +28,7 @@ export async function runTests(place: Place, { files, related = false, workers =
   await rm(at, { force: true })
   const which = related && files !== 'all' ? ['related', ...files, '--run', '--passWithNoTests'] : ['run', ...(files === 'all' ? [] : files)]
   const ran = await runClosed(place, ['node', 'node_modules/vitest/vitest.mjs', ...which, `--maxWorkers=${workers}`, '--reporter=json', `--outputFile=${told}`], { minutes: 45, ...allowed })
-  const text = await readFile(at, 'utf8').catch((error: unknown) => { if (String(error).includes('ENOENT')) return undefined; throw error })
+  const text = await readIfThere(at)
   if (text === undefined) return new Map([['the test runner', { state: 'could not run', says: ran.tookTooLong ? 'It took too long and was stopped' : ran.out.slice(-1_500) }]])
   return read(text, place.folder)
 }

@@ -64,14 +64,13 @@ export function shiftTouches(book: WorkbookReader, id: SheetId, hole: Box, side:
   const sheet = book.sheet(id), touches = new Touches(book)
   if (sheet === undefined) return [{ uses: placeFrom(id), what: 'existence' }]
   const { reach } = shiftWay(hole, side), used = usedBox(sheet), touched = meet(reach, { ...used, toRow: Math.max(used.toRow, hole.toRow), toColumn: Math.max(used.toColumn, hole.toColumn) }) ?? hole
-  touches.boxes(sheet, [touched], 'writes', 'existence')
+  for (const way of ['writes', 'uses'] as const) touches.boxes(sheet, [touched], way, 'existence')
   if (side === 'up' || side === 'left') for (const total of totalsOver(book, sheet, [hole])) touches.joins(placeOfCell(total.sheet, total.row, total.column))
   return touches.done({ writes: placeFrom(id), what: 'existence' })
 }
 export function moveTouches(book: WorkbookReader, from: SheetReader, to: SheetReader, source: Box, rows: number, columns: number): NonEmpty<Touch> {
   const touches = new Touches(book), target = shifted(source, rows, columns)
-  touches.boxes(from, [source], 'writes', 'existence')
-  touches.boxes(to, [target], 'writes', 'existence')
+  for (const way of ['writes', 'uses'] as const) { touches.boxes(from, [source], way, 'existence'); touches.boxes(to, [target], way, 'existence') }
   for (const total of [...totalsOver(book, from, [source]), ...totalsOver(book, to, [target])]) touches.joins(placeOfCell(total.sheet, total.row, total.column))
   return touches.done({ writes: placeFrom(from.id), what: 'existence' })
 }

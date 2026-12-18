@@ -8,13 +8,15 @@ import { BlockId, markOf, PartPath, SlotKey, TextMark } from './ids.ts'
 export const KeptBytes: LastingTextSchema<'KeptBytes'> = lastingText('KeptBytes', 70_000_000)
 export type KeptBytes = z.infer<typeof KeptBytes>
 const Relates = record({ id: SlotKey, type: UserText, target: UserText, external: z.boolean() })
+const shared = Amount.optional()
 export const Step = z.discriminatedUnion('kind', [
   record({ kind: z.literal('instead'), of: BlockId, was: TextMark, xml: KeptXml }),
   record({ kind: z.literal('take'), ids: listOf(BlockId) }),
   record({ kind: z.literal('put'), inside: BlockId, after: BlockId.nullable(), xml: KeptXml }),
-  record({ kind: z.literal('part'), path: PartPath, part: record({ type: UserText, relations: listOf(Relates), xml: KeptXml.optional(), base64: KeptBytes.optional() }).nullable() }),
-  record({ kind: z.literal('relation'), path: PartPath, id: SlotKey, to: Relates.nullable() }),
-  record({ kind: z.literal('slot'), path: PartPath, key: SlotKey, xml: KeptXml.nullable() }),
+  record({ kind: z.literal('move'), ids: listOf(BlockId), inside: BlockId, after: BlockId.nullable() }),
+  record({ kind: z.literal('part'), path: PartPath, part: record({ type: UserText, relations: listOf(Relates), xml: KeptXml.optional(), base64: KeptBytes.optional() }).nullable(), shared }),
+  record({ kind: z.literal('relation'), path: PartPath, id: SlotKey, to: Relates.nullable(), shared }),
+  record({ kind: z.literal('slot'), path: PartPath, key: SlotKey, xml: KeptXml.nullable(), shared }),
   record({ kind: z.literal('link'), id: LinkId, link: Link.nullable() }),
   record({ kind: z.literal('source'), id: SourceId, source: Source.nullable() }),
   record({ kind: z.literal('title'), title: UserText }),

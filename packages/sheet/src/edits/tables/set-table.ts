@@ -55,9 +55,12 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
     if (known !== undefined && known.table.headings !== headings) return refuse('heading', 'A table keeps its headings. Remove the table, and make a new one')
     return saysNo(whyNotTable(book, { sheet, box }, { headings, name, headingsMayBecomeText, ...(fresh ? {} : { own }) }) ?? (totals !== undefined && known?.table.totals !== true ? whyNoTotals(book, sheet, box, known?.table.name ?? '') : undefined))
   },
-  touches: (book, { sheet: id, id: own, area, name }) => {
+  touches: (book, { sheet: id, id: own, area, name, totals, noTotals }) => {
     const touches = new Touches(book), old = tableById(book, id, own), range = area === undefined ? undefined : hereOf(book, id, area), known = old === undefined ? undefined : tableBox(old.sheet, old.table)
     for (const box of [range?.box, known?.box]) if (box !== undefined) { const sheet = book.sheet(id); if (sheet !== undefined) { touches.boxes(sheet, [{ ...box, toRow: box.toRow + 1 }], 'writes', 'format'); touches.boxes(sheet, [{ ...box, toRow: box.fromRow }], 'writes', 'meaning') } }
+    const sheet = book.sheet(id), lowest = known?.table.totals === true ? known.box : range?.box ?? known?.box, last = lowest === undefined ? undefined : known?.table.totals === true ? lowest.toRow : lowest.toRow + 1
+    if (sheet !== undefined && lowest !== undefined && last !== undefined && (totals !== undefined || noTotals === true)) touches.boxes(sheet, [{ ...lowest, fromRow: last, toRow: last }], 'writes', 'content')
+    if (sheet !== undefined && range !== undefined) touches.boxes(sheet, [{ ...range.box, toRow: range.box.fromRow }], 'writes', 'content')
     if (old !== undefined && old.table.name !== name) touches.writes(placeOfTable(id, own), 'existence')
     return touches.done({ uses: placeFrom(id), what: 'existence' })
   },

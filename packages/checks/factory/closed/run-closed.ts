@@ -18,7 +18,7 @@ export async function runClosed({ folder, libraries }: Place, command: readonly 
   const node = await realpath(dirname(dirname(process.execPath))), closed = join(folder, '.closed'), first = database === undefined ? undefined : await quietDoors(), [program = '', ...args] = command, hook = join(closed, 'own-doors.mjs')
   await rm(join(closed, 'doors'), { recursive: true, force: true })
   await mkdir(join(closed, 'doors'), { recursive: true })
-  if (first !== undefined) await must('cp', [fileURLToPath(new URL('./own-doors.mjs', import.meta.url)), hook])
+  if (first !== undefined) await must('cp', [fileURLToPath(new URL('./run/own-doors.mjs', import.meta.url)), hook])
   const doors = first === undefined ? [] : Array.from({ length: doorsOfEach }, (_, i) => first + i), file = `${folder}.sb`
   await writeFile(file, profile({ folder, libraries, node, doors, ...(database === undefined ? {} : { database: database.port }), ...(models === undefined ? {} : { models: await realpath(models) }) }))
   const env = {

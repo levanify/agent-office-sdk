@@ -1,6 +1,6 @@
-import { UserText, type Place } from '@office/core'
+import { Amount, UserText, type Place } from '@office/core'
 import { applyChartStep, Margin, type ChartStep, type HasMargin, type Link, type LinkId, type Media, type Source, type SourceId, type WritesMargin } from '@office/draw'
-import { canonicalXml, elementsOf, everyElement, readXml, textOfBytes, type Element, type Relation } from '@office/ooxml'
+import { canonicalXml, elementsOf, everyElement, readXml, textOfBytes, withChildren, type Element, type Relation } from '@office/ooxml'
 import { addressOf, anchorFor, readFootnotes } from './address.ts'
 import { base64 } from './base64.ts'
 import { chartsWritten } from './charts.ts'
@@ -16,6 +16,7 @@ import { placeOfBlock } from './places.ts'
 import { KeptBytes, keptBlocks, keptXml, keyOf, markOfTree, readKept, type Step } from './steps.ts'
 import { Story, type StoryReader } from './story.ts'
 import { add, idOf, sameTree } from './tree.ts'
+import { Users } from './users.ts'
 
 export interface DocReader extends HasMargin {
   readonly kind: 'document'
@@ -65,6 +66,7 @@ export interface DocStart {
 const storyNames: ReadonlySet<string> = new Set(['w:document', 'w:hdr', 'w:ftr', 'w:footnotes', 'w:endnotes'])
 const nothing: Readonly<Holds> = { fields: false, bookmarks: false, notes: false, objects: false }
 const objects: ReadonlySet<string> = new Set(['w:drawing', 'w:pict', 'w:object'])
+interface Seat { readonly inside: BlockId; readonly after: BlockId | null }
 const lasting = <T,>(version: number, value: T) => ({ version, value })
 
 export class Doc implements DocReader, WritesMargin {
@@ -80,6 +82,7 @@ export class Doc implements DocReader, WritesMargin {
   readonly #inline = new WeakMap<Element, Inline>()
   readonly #holds = new WeakMap<Element, Holds>()
   readonly #charts = new WeakMap<Part, Element>()
+  readonly #users = new Users()
   #recording: Step[] | undefined
   #numbers: Numbers | undefined
   #formatting: { readonly version: number; readonly from: readonly (Element | undefined)[]; readonly value: Formatting } | undefined
@@ -193,12 +196,11 @@ export class Doc implements DocReader, WritesMargin {
   readonly addressOf = (anchor: UserText): string | undefined => addressOf(this, anchor)
 
   readonly rename = (title: string): void => { const before = this.#title; this.#title = title; this.#did({ kind: 'title', title: UserText.parse(before) }) }
-  readonly record = (change: () => void): readonly Step[] => {
+  readonly record = (change: () => void, failed: (back: readonly Step[]) => void = () => undefined): readonly Step[] => {
     const outer = this.#recording, mine: Step[] = []
     this.#numbers ??= this.#count()
     this.#recording = mine
-    change()
-    this.#recording = outer
+    try { change() } catch (error) { this.#recording = undefined; failed([...mine]); throw error } finally { this.#recording = outer }
     return mine
   }
   readonly settle = (): SettledNumbers | undefined => {
@@ -232,33 +234,48 @@ export class Doc implements DocReader, WritesMargin {
   }
   readonly put = (inside: BlockId, after: BlockId | null, blocks: readonly Element[]): void => {
     if (blocks.length === 0) return
-    const story = this.#must(this.storyOf(inside))
-    if (after !== null && after !== inside) story.change(after, (e) => [e, ...blocks])
-    else story.change(inside, (e) => { const first = e.children.findIndex((c) => typeof c !== 'string' && !/Pr$|^w:tblGrid$/.test(c.name) || (typeof c !== 'string' && c.name === 'w:sectPr')), at = first < 0 ? e.children.length : first; return [{ ...e, children: [...e.children.slice(0, at), ...blocks, ...e.children.slice(at)] }] })
+    this.#seat(inside, after, blocks)
     this.#did({ kind: 'take', ids: blocks.flatMap((b) => { const id = idOf(b); return id === undefined ? [] : [id] }) })
   }
-  readonly putPart = (path: string, next: Part | undefined): void => {
-    const before = this.#parts.get(path), tree = this.tree(path)
+  readonly move = (ids: readonly BlockId[], inside: BlockId, after: BlockId | null): void => {
+    let left = ids, behind = after
+    while (left.length > 0) {
+      const { run, seat } = this.#together(left), last = run.at(-1) ?? null
+      left = left.slice(run.length)
+      if (seat.inside !== inside || seat.after !== behind) {
+        const going = new Set<BlockId | undefined>(run), taken: Element[] = []
+        this.#must(this.storyOf(seat.inside)).change(seat.inside, (e) => [withChildren(e, e.children.filter((c) => { const goes = typeof c !== 'string' && going.has(idOf(c)); if (goes) taken.push(c); return !goes }))])
+        this.#seat(inside, behind, taken)
+        this.#did({ kind: 'move', ids: run, ...seat })
+      }
+      behind = last
+    }
+  }
+  readonly putPart = (path: string, next: Part | undefined, shared?: number): void => {
+    const before = this.#parts.get(path), tree = this.tree(path), users = this.#users.ofPart(this, path)
+    if (stays(before, next, users, shared)) return
     this.#resources++
     if (next === undefined) this.#parts.delete(path); else this.#parts.set(path, next)
     this.#stories.delete(path)
     if (next !== undefined) this.#tell(path, next)
-    this.#did({ kind: 'part', path: PartPath.parse(path), part: before === undefined ? null : {
+    this.#did({ kind: 'part', path: PartPath.parse(path), ...sharing(before, next, users), part: before === undefined ? null : {
       type: UserText.parse(before.type), relations: before.relations.map(storedRelation), ...(before.content.kind === 'bytes' ? { base64: KeptBytes.parse(base64(before.content.bytes)) } : { xml: keptXml(tree ?? before.content.tree) }),
     } })
   }
-  readonly relate = (path: string, id: string, to: Omit<Relation, 'id'> | undefined): void => {
+  readonly relate = (path: string, id: string, to: Omit<Relation, 'id'> | undefined, shared?: number): void => {
     const part = this.#must(this.#parts.get(path)), before = part.relations.find((r) => r.id === id), next = to === undefined ? undefined : { id, type: to.type, target: to.target, external: to.external }
+    if (stays(before, next, shared === undefined ? 0 : this.#users.ofRelation(this, path, id), shared)) return
     const relations = next === undefined ? part.relations.filter((r) => r !== before) : before === undefined ? [...part.relations, next] : part.relations.map((r) => (r === before ? next : r))
     this.#parts.set(path, { ...part, relations })
     this.#resources++
-    this.#did({ kind: 'relation', path: PartPath.parse(path), id: SlotKey.parse(id), to: before === undefined ? null : storedRelation(before) })
+    this.#did({ kind: 'relation', path: PartPath.parse(path), id: SlotKey.parse(id), to: before === undefined ? null : storedRelation(before), ...sharing(before, next, before === undefined ? this.#users.ofRelation(this, path, id) : 0) })
   }
-  readonly putSlot = (path: string, key: string, next: Element | undefined): void => {
-    const part = this.#must(this.#parts.get(path)), tree = this.#must(treeIn(part)), before = elementsOf(tree).find((e) => keyOf(e) === key)
+  readonly putSlot = (path: string, key: string, next: Element | undefined, shared?: number): void => {
+    const part = this.#must(this.#parts.get(path)), tree = this.#must(treeIn(part)), before = elementsOf(tree).find((e) => keyOf(e) === key), users = before === undefined || next === undefined ? this.#users.ofSlot(this, key) : 0
+    if (stays(before, next, users, shared)) return
     const changed = next === undefined ? { ...tree, children: tree.children.filter((c) => c !== before) } : before === undefined ? add(tree, next) : { ...tree, children: tree.children.map((c) => (c === before ? next : c)) }
     this.#parts.set(path, { ...part, content: { kind: 'tree', tree: changed } })
-    this.#did({ kind: 'slot', path: PartPath.parse(path), key: SlotKey.parse(key), xml: before === undefined ? null : keptXml(before) })
+    this.#did({ kind: 'slot', path: PartPath.parse(path), key: SlotKey.parse(key), xml: before === undefined ? null : keptXml(before), ...sharing(before, next, users) })
   }
   readonly putLink = (id: LinkId, next: Link | undefined): void => { this.#did({ kind: 'link', id, link: this.margin.putLink(id, next) ?? null }) }
 
@@ -270,6 +287,17 @@ export class Doc implements DocReader, WritesMargin {
     for (const undo of back) this.#did({ kind: 'chart', step: undo })
   }
 
+  #together(ids: readonly BlockId[]): { readonly run: readonly BlockId[]; readonly seat: Seat } {
+    const [first] = ids, story = this.#must(first === undefined ? undefined : this.storyOf(first)), parent = first === undefined ? story.container : story.pathTo(first).at(-2) ?? story.container, all = elementsOf(parent), at = all.findIndex((e) => idOf(e) === first), behind = all.slice(0, Math.max(0, at)).findLast((e) => idOf(e) !== undefined)
+    let length = 1
+    while (length < ids.length && idOf(all[at + length] ?? parent) === ids[length]) length++
+    return { run: ids.slice(0, length), seat: { inside: idOf(parent) ?? story.id, after: behind === undefined ? null : idOf(behind) ?? null } }
+  }
+  #seat(inside: BlockId, after: BlockId | null, blocks: readonly Element[]): void {
+    const story = this.#must(this.storyOf(inside))
+    if (after !== null && after !== inside) story.change(after, (e) => [e, ...blocks])
+    else story.change(inside, (e) => { const first = e.children.findIndex((c) => typeof c !== 'string' && !/Pr$|^w:tblGrid$/.test(c.name) || (typeof c !== 'string' && c.name === 'w:sectPr')), at = first < 0 ? e.children.length : first; return [{ ...e, children: [...e.children.slice(0, at), ...blocks, ...e.children.slice(at)] }] })
+  }
   #did(step: Step): void { this.#version++; this.#recording?.unshift(step) }
   #must<T>(found: T | undefined): T {
     if (found === undefined) throw new Error('That is not in this document')
@@ -282,4 +310,6 @@ export class Doc implements DocReader, WritesMargin {
     return this.#counted.value
   }
 }
+const sharing = (before: unknown, next: unknown, users: number) => (before === undefined ? { shared: Amount.parse(users) } : next === undefined ? { shared: Amount.parse(0) } : {})
+const stays = (before: unknown, next: unknown, users: number, shared: number | undefined): boolean => shared !== undefined && before !== undefined && (next !== undefined || users > shared)
 const storedRelation = (r: Relation) => ({ id: SlotKey.parse(r.id), type: UserText.parse(r.type), target: UserText.parse(r.target), external: r.external })
