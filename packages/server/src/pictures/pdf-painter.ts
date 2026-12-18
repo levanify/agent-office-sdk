@@ -1,0 +1,91 @@
+import type { FontBook, Instruction, Paint } from '@office/draw'
+import type PDFDocument from 'pdfkit'
+import type { PdfColour } from 'pdfkit'
+import { inPdfKind, type ReadyPictures } from './drawn-pictures.ts'
+
+type Of<Kind extends Instruction['kind']> = Extract<Instruction, { readonly kind: Kind }>
+const short = (n: number): string => { const text = (Math.round(n * 1000) / 1000).toString(); return text.includes('e') ? '0' : text }
+const hex = (n: number): string => n.toString(16).padStart(4, '0')
+const safeLink = /^(https?:|mailto:)/i
+
+export class PdfPainter {
+  readonly #document: PDFDocument
+  readonly #fonts: FontBook
+  readonly #pictures: ReadyPictures
+  readonly #inKind = new Map<string, Uint8Array>()
+  #alpha = 1
+  constructor(document: PDFDocument, fonts: FontBook, pictures: ReadyPictures) {
+    this.#document = document
+    this.#fonts = fonts
+    this.#pictures = pictures
+  }
+  readonly draw = (instructions: readonly Instruction[]): void => {
+    for (const instruction of instructions) {
+      switch (instruction.kind) {
+        case 'glyphs': this.#glyphs(instruction); break
+        case 'path': this.#path(instruction); break
+        case 'picture': this.#picture(instruction); break
+        case 'clip':
+          this.#document.save().path(instruction.path).clip()
+          this.draw(instruction.inside)
+          this.#document.restore()
+          break
+        case 'group': this.#group(instruction); break
+        case 'link': if (safeLink.test(instruction.to)) { const { x, y, width, height } = instruction.frame; this.#document.link(x, y, width, height, instruction.to) } break
+      }
+    }
+  }
+  #group({ matrix, opacity, inside }: Of<'group'>): void {
+    const before = this.#alpha
+    this.#document.save().transform(...matrix)
+    this.#alpha = before * (opacity ?? 1)
+    this.draw(inside)
+    this.#alpha = before
+    this.#document.restore()
+  }
+  #glyphs({ font: key, size, colour, opacity, text, glyphs }: Of<'glyphs'>): void {
+    const face = this.#fonts.face(key), font = this.#document.font(face.bytes)._font
+    let out = '', line: number | undefined, pen = 0
+    const close = (): void => { if (line !== undefined) out += '] TJ ' }
+    glyphs.forEach((glyph) => {
+      const id = font.subset.includeGlyph(glyph.id), width = face.advanceOf(glyph.id) * 1000
+      font.widths[id] ??= width / face.squeeze
+      if (font.unicode[id] === undefined) {
+        const end = glyphs.reduce((least, g) => (g.from > glyph.from ? Math.min(least, g.from) : least), text.length)
+        font.unicode[id] = Array.from(text.slice(glyph.from, end), (c) => (c === '\u00a0' ? 32 : c.codePointAt(0) ?? 32))
+      }
+      if (line !== glyph.y) { close(); out += `${short(face.squeeze)} 0 0 -1 ${short(glyph.x)} ${short(glyph.y)} Tm [`; line = glyph.y; pen = glyph.x }
+      const off = (pen - glyph.x) / size * 1000 / face.squeeze
+      if (Math.abs(off) > 0.5) { out += `${short(off)} `; pen = glyph.x }
+      out += `<${hex(id)}> `
+      pen += width * size / 1000
+    })
+    if (line === undefined) return
+    close()
+    this.#document.page.fonts[font.id] ??= font.ref()
+    this.#document.fillColor(colour, this.#alpha * (opacity ?? 1)).addContent(`BT /${font.id} ${short(size)} Tf ${out}ET`)
+  }
+  #path({ path, fill, stroke, evenOdd }: Of<'path'>): void {
+    if (fill !== undefined) this.#document.path(path).fillOpacity(this.#alpha * (fill.kind === 'solid' ? fill.opacity ?? 1 : 1)).fill(this.#paint(fill), evenOdd === true ? 'even-odd' : 'non-zero')
+    if (stroke === undefined) return
+    const { colour, width, dash, cap, join, opacity } = stroke
+    this.#document.path(path).lineWidth(width).lineCap(cap ?? 'butt').lineJoin(join ?? 'miter').strokeOpacity(this.#alpha * (opacity ?? 1))
+    if (dash !== undefined && dash.some((d) => d > 0)) this.#document.dash([...dash]); else this.#document.undash()
+    this.#document.stroke(colour)
+  }
+  #paint(paint: Paint): PdfColour {
+    if (paint.kind === 'solid') return paint.colour
+    const made = paint.kind === 'linear' ? this.#document.linearGradient(paint.from[0], paint.from[1], paint.to[0], paint.to[1]) : this.#document.radialGradient(paint.centre[0], paint.centre[1], 0, paint.centre[0], paint.centre[1], paint.radius)
+    for (const { at, colour, opacity } of paint.stops) made.stop(Math.min(1, Math.max(0, at)), colour, (opacity ?? 1) * this.#alpha)
+    return made
+  }
+  #picture({ media, frame, crop, opacity }: Of<'picture'>): void {
+    const ready = this.#pictures.get(media)
+    if (ready === undefined || frame.width <= 0 || frame.height <= 0) return
+    const bytes = this.#inKind.get(media) ?? inPdfKind(ready), { left, top, right, bottom } = crop ?? { left: 0, top: 0, right: 0, bottom: 0 }, width = frame.width / Math.max(0.0001, 1 - left - right), height = frame.height / Math.max(0.0001, 1 - top - bottom)
+    this.#inKind.set(media, bytes)
+    this.#document.save().path(`M${frame.x} ${frame.y}H${frame.x + frame.width}V${frame.y + frame.height}H${frame.x}Z`).clip().fillOpacity(this.#alpha * (opacity ?? 1))
+    this.#document.image(bytes, frame.x - left * width, frame.y - top * height, { width, height })
+    this.#document.restore()
+  }
+}

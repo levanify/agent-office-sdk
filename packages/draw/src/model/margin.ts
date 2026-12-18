@@ -33,12 +33,16 @@ export interface HasMargin {
   readonly margin: MarginReader
   readonly anchorFor: (address: string) => UserText | undefined
   readonly addressOf: (anchor: UserText) => string | undefined
+  readonly textAt?: (anchor: UserText) => UserText | undefined
 }
-export interface WritesMargin extends HasMargin { readonly margin: Margin }
+export interface WritesMargin extends HasMargin {
+  readonly margin: Margin
+  readonly showAt?: (anchor: UserText, text: UserText) => void
+}
 
 export class Margin implements MarginReader {
   #now: StoredMargin
-  constructor(stored: StoredMargin = { comments: [], links: [], sources: [] }) { this.#now = stored }
+  constructor(stored: StoredMargin = { comments: [], links: [], sources: [] }) { this.#now = { comments: [...stored.comments].sort(byId), links: [...stored.links].sort(byId), sources: [...stored.sources].sort(byId) } }
   get comments(): readonly Comment[] { return this.#now.comments }
   get links(): readonly Link[] { return this.#now.links }
   get sources(): readonly Source[] { return this.#now.sources }
@@ -59,5 +63,7 @@ export class Margin implements MarginReader {
     return before
   }
 }
-const put = <T extends { readonly id: string }>(list: readonly T[], id: string, next: T | undefined): readonly T[] =>
-  next === undefined ? list.filter((x) => x.id !== id) : list.some((x) => x.id === id) ? list.map((x) => (x.id === id ? next : x)) : [...list, next]
+interface Named { readonly id: string }
+const byId = (a: Named, b: Named): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+const put = <T extends Named>(list: readonly T[], id: string, next: T | undefined): readonly T[] =>
+  next === undefined ? list.filter((x) => x.id !== id) : list.some((x) => x.id === id) ? list.map((x) => (x.id === id ? next : x)) : [...list, next].sort(byId)

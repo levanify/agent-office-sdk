@@ -1,0 +1,10 @@
+export const patterns: ReadonlyMap<string, string> = new Map([
+  ['pct5', '8000000008000000'], ['pct10', '8000080080000800'], ['pct20', '8800220088002200'], ['pct25', '8822882288228822'], ['pct30', 'AA44AA11AA44AA11'], ['pct40', 'AA55AA51AA55AA15'], ['pct50', 'AA55AA55AA55AA55'], ['pct60', 'EE55BB55EE55BB55'], ['pct70', 'DD77DD77DD77DD77'], ['pct75', '77FFDDFF77FFDDFF'], ['pct80', 'EFFFFEFFEFFFFEFF'], ['pct90', 'FFF7FFFFFF7FFFFF'],
+  ['horz', 'FF00000000000000'], ['vert', '8080808080808080'], ['ltHorz', 'FF000000FF000000'], ['ltVert', '8888888888888888'], ['narHorz', 'FF00FF00FF00FF00'], ['narVert', 'AAAAAAAAAAAAAAAA'], ['dkHorz', 'FFFF0000FFFF0000'], ['dkVert', 'CCCCCCCCCCCCCCCC'], ['dashHorz', 'F00000000F000000'], ['dashVert', '8080808008080808'], ['cross', 'FF80808080808080'],
+  ['dnDiag', '8040201008040201'], ['upDiag', '0102040810204080'], ['ltDnDiag', '8844221188442211'], ['ltUpDiag', '1122448811224488'], ['dkDnDiag', 'CC663399CC663399'], ['dkUpDiag', '3366CC993366CC99'], ['wdDnDiag', 'C1E070381C0E0783'], ['wdUpDiag', 'C183070E1C3870E0'], ['dashDnDiag', '0000884422110000'], ['dashUpDiag', '0000112244880000'], ['diagCross', '8142241818244281'],
+  ['smCheck', '9966669999666699'], ['lgCheck', 'F0F0F0F00F0F0F0F'], ['smGrid', 'FF888888FF888888'], ['lgGrid', 'FF80808080808080'], ['dotGrid', 'AA00800080008000'], ['smConfetti', '8010022001084004'], ['lgConfetti', 'B130031BD8C00C8D'], ['horzBrick', 'FF808080FF080808'], ['diagBrick', '0102040818244281'], ['solidDmnd', '10387CFE7C381000'], ['openDmnd', '8244281028448201'], ['dotDmnd', '8000220008002200'],
+  ['plaid', 'AA55AA55F0F0F0F0'], ['sphere', '77898F8F7798F8F8'], ['weave', '8854224588142251'], ['divot', '0010081000800180'], ['shingle', '038448300C020101'], ['wave', '001825C0001825C0'], ['trellis', 'FF66FF99FF66FF99'], ['zigZag', '8142241881422418'],
+])
+export const dashes: ReadonlyMap<string, readonly number[]> = new Map([
+  ['dot', [1, 3]], ['sysDot', [1, 1]], ['dash', [4, 3]], ['sysDash', [3, 1]], ['lgDash', [8, 3]], ['dashDot', [4, 3, 1, 3]], ['sysDashDot', [3, 1, 1, 1]], ['lgDashDot', [8, 3, 1, 3]], ['lgDashDotDot', [8, 3, 1, 3, 1, 3]], ['sysDashDotDot', [3, 1, 1, 1, 1, 1]],
+])

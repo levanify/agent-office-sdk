@@ -1,0 +1,96 @@
+import { LineBreaker } from 'linebreak'
+import type { Paragraph, TabStop } from './paragraph.ts'
+import type { ShapedText } from './shape-paragraph.ts'
+
+export interface LineRange {
+  readonly from: number
+  readonly to: number
+  readonly shownTo: number
+  readonly start: number
+  readonly width: number
+  readonly tabs: ReadonlyMap<number, Tab>
+  readonly ended: boolean
+}
+export interface Tab { readonly width: number; readonly leader: string | undefined }
+
+const blank = (code: number): boolean => code === 32 || code === 9 || code === 10 || code === 11 || code === 13 || code === 0x3000
+const noTabs: ReadonlyMap<number, Tab> = new Map<number, Tab>()
+
+export function breakLines(shaped: ShapedText, paragraph: Paragraph, width: number, firstStart: number): readonly LineRange[] {
+  const { text, widths } = shaped, limit = width - paragraph.right, hasTabs = text.includes('\t'), several = /[\n\v\r]/.test(text)
+  const lines: LineRange[] = []
+  let from = 0, start = firstStart
+  const measure = (to: number): LineRange => {
+    let shownTo = to
+    while (shownTo > from && blank(text.charCodeAt(shownTo - 1)) && text.charCodeAt(shownTo - 1) !== 9) shownTo--
+    const tabs = hasTabs ? tabsIn(shaped, paragraph, from, shownTo, start, limit) : noTabs
+    let sum = 0
+    for (let i = from; i < shownTo; i++) sum += widths[i] ?? 0
+    for (const tab of tabs.values()) sum += tab.width
+    return { from, to, shownTo, start, width: sum, tabs, ended: false }
+  }
+  const put = (line: LineRange, ended: boolean): void => { lines.push(ended ? { ...line, ended } : line); from = line.to; start = paragraph.left }
+  const whole = several ? undefined : measure(text.length)
+  if (whole !== undefined && (whole.start + whole.width <= limit + 0.001 || text === '')) return [{ ...whole, ended: true }]
+  let last: LineRange | undefined
+  for (const at of openings(text)) {
+    for (;;) {
+      const line = measure(at.position)
+      if (line.start + line.width <= limit + 0.001) { last = line; break }
+      if (last !== undefined) { put(last, false); last = undefined; continue }
+      const part = longest(shaped, from, at.position, limit - start)
+      if (part >= at.position) { last = line; break }
+      put(measure(part), false)
+    }
+    if (at.required) { put(last, true); last = undefined }
+  }
+  if (last !== undefined) put(last, true)
+  if (from < text.length) put(measure(text.length), true)
+  if (/[\n\v\r]$/.test(text)) put(measure(text.length), true)
+  return lines.length === 0 ? [{ ...measure(text.length), ended: true }] : lines
+}
+function* openings(text: string): Generator<{ readonly position: number; readonly required: boolean }> {
+  const breaker = new LineBreaker(text)
+  for (let next = breaker.nextBreak(); next !== null; next = breaker.nextBreak()) {
+    const { position } = next, required = next.required && /[\n\v\r]/.test(text.charAt(position - 1))
+    if (!required && position < text.length && text.charAt(position - 1) === '/') continue
+    yield { position, required }
+  }
+}
+function longest(shaped: ShapedText, from: number, to: number, room: number): number {
+  let sum = 0, at = from
+  for (let i = from; i < to; i++) {
+    const width = shaped.widths[i] ?? 0
+    if (width > 0 && sum + width > room + 0.001 && at > from) return at
+    sum += width
+    at = i + 1
+    while (at < to && (shaped.widths[at] ?? 0) === 0) at++
+    i = at - 1
+  }
+  return to
+}
+function tabsIn(shaped: ShapedText, paragraph: Paragraph, from: number, to: number, start: number, limit: number): ReadonlyMap<number, Tab> {
+  const out = new Map<number, Tab>(), { text, widths } = shaped
+  let x = start
+  for (let i = from; i < to; i++) {
+    if (text.charCodeAt(i) !== 9) { x += widths[i] ?? 0; continue }
+    const stop = stopAfter(paragraph, x, limit)
+    let next = stop.at - x
+    if (stop.align !== 'left') {
+      let after = 0, beforePoint = 0, point = false
+      for (let j = i + 1; j < to && text.charCodeAt(j) !== 9; j++) { after += widths[j] ?? 0; if (/[.,]/.test(text.charAt(j)) && stop.align === 'decimal' && /\d/.test(text.charAt(j + 1)) && text.charAt(j) === '.') point = true; if (!point) beforePoint += widths[j] ?? 0 }
+      next -= stop.align === 'right' ? after : stop.align === 'center' ? after / 2 : beforePoint
+    }
+    next = Math.max(0, next)
+    out.set(i, { width: next, leader: stop.leader })
+    x += next
+  }
+  return out
+}
+function stopAfter(paragraph: Paragraph, x: number, limit: number): TabStop {
+  const own = paragraph.tabs.find((t) => t.at > x + 0.01), hanging = paragraph.left > x + 0.01 && paragraph.first < 0 ? paragraph.left : undefined
+  if (own !== undefined && (hanging === undefined || own.at <= hanging)) return own
+  if (hanging !== undefined) return { at: hanging, align: 'left' }
+  const every = paragraph.tabEvery > 0 ? paragraph.tabEvery : 36, at = (Math.floor((x + 0.01) / every) + 1) * every
+  return { at: at > limit && x < limit ? limit : at, align: 'left' }
+}
