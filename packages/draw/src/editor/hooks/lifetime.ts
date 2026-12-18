@@ -32,6 +32,6 @@ export class Lifetime {
   }
   readonly close = (): void => {
     this.#open = false
-    for (const stop of [...this.#stops]) stop()
+    for (const stop of this.#stops) stop()
   }
 }
