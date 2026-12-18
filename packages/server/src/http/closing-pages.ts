@@ -1,6 +1,6 @@
 import { isRefusal, type Refusal } from '@office/core'
 import { Hono, type Context } from 'hono'
-import { inWords } from '../store/day-in-words.ts'
+import { inWords } from '../access/day-in-words.ts'
 import { formOf } from './answers.ts'
 import { cookieKey } from './caller.ts'
 import type { Doors } from './doors.ts'
@@ -10,7 +10,7 @@ const at = '/organisation/delete'
 export function closingPages(doors: Doors): Hono {
   const app = new Hono(), { settings } = doors
   const ask = (c: Context, name: string, no?: Refusal): Response => page(c, `Delete ${name}`, html`<p>Nobody can open ${name} from that moment on. For 30 days an administrator can bring everything back on the page for signing in. Then all files, people and settings are deleted for good.</p>${no === undefined ? undefined : html`<p class="bad" role="alert">${no.message}</p>`}
-    <form method="post" action="${at}"><label>Type the name of the organisation<input name="name" autocomplete="off" required></label><button>Delete ${name}</button></form>`, { status: no === undefined ? 200 : 403 })
+    <form method="post" action="${at}"><label>Type the name of the organisation<input name="name" autocomplete="off" required></label><button>Delete ${name}</button></form><p><a href="/">Back to the files</a></p>`, { status: no === undefined ? 200 : 403 })
   const toSignIn = (c: Context): Response => c.redirect(`/sign-in?${new URLSearchParams({ next: at }).toString()}`, 303)
   app.get(at, async (c) => {
     const key = cookieKey(c, doors), me = key === undefined ? undefined : await settings.me(key)

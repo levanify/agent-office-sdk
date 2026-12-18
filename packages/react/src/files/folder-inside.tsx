@@ -20,7 +20,7 @@ import { useMoving, useUploads } from './use-files.ts'
 type Asking = { readonly kind: 'rename'; readonly entry: Entry } | { readonly kind: 'share' } | { readonly kind: 'move'; readonly entries: readonly Entry[] }
 
 export function FolderInside({ path }: { readonly path: readonly Entry[] }): ReactNode {
-  const { library, prepare, follow, say, finished } = useConnection(), office = useOffice(), me = useMe(), [space] = path, here = path.at(-1)
+  const { library, prepare, follow, say, finished } = useConnection(), office = useOffice(), me = useMe(), [space] = path, here = path.at(-1), fixed = me?.onlyReads === true
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set()), [asking, setAsking] = useState<Asking | undefined>(undefined), [over, setOver] = useState(false)
   const moments = useMoments(), order = useStore(library.order), work = useWork(), move = useMoving(), uploads = useUploads((ids) => { const [only, another] = ids; if (only !== undefined && another === undefined) office.open(only) })
   if (space === undefined || here === undefined) return null
@@ -41,9 +41,8 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
   const copy = (entry: Entry): void => { work.run(async () => { await finished(entry.id); follow(await library.copy(entry, here.id), () => { say(`Made a copy of "${entry.title}"`) }) }) }
   const itemsFor = (entry: Entry): readonly MenuItem[] => [
     { says: 'Open', icon: isFile(entry.kind) ? 'file' : 'folder', onPress: () => { open(entry) } },
-    { says: 'Rename', keys: 'F2', lineAbove: true, onPress: () => { setAsking({ kind: 'rename', entry }) } },
-    { says: 'Move', icon: 'folder', onPress: () => { setAsking({ kind: 'move', entries: [entry] }) } },
-    ...isFile(entry.kind) ? [{ says: 'Make a copy', icon: 'duplicate' as const, onPress: () => { copy(entry) } }] : [],
+    ...fixed ? [] : [{ says: 'Rename', keys: 'F2', lineAbove: true, onPress: () => { setAsking({ kind: 'rename', entry }) } }, { says: 'Move', icon: 'folder' as const, onPress: () => { setAsking({ kind: 'move', entries: [entry] }) } }],
+    ...isFile(entry.kind) && !fixed ? [{ says: 'Make a copy', icon: 'duplicate' as const, onPress: () => { copy(entry) } }] : [],
     { says: 'Move to the bin', icon: 'bin', danger: true, lineAbove: true, onPress: () => { bin([entry]) } },
   ]
   const choose = (all: readonly Entry[], entry: Entry, how: 'only' | 'also' | 'upTo'): void => {
@@ -56,7 +55,7 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
   const press = (all: readonly Entry[], entry: Entry) => (event: KeyboardEvent<HTMLElement>): void => {
     switch (event.key) {
       case 'ArrowDown': case 'ArrowUp': event.preventDefault(); moveToRow(event.currentTarget, event.key === 'ArrowDown' ? 1 : -1); break
-      case 'F2': setAsking({ kind: 'rename', entry }); break
+      case 'F2': if (!fixed) setAsking({ kind: 'rename', entry }); break
       case 'Delete': case 'Backspace': event.preventDefault(); bin(pick(all, entry)); break
       case ' ': event.preventDefault(); choose(all, entry, 'also'); break
     }
@@ -67,22 +66,22 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
     event.preventDefault()
     work.run(async () => { await move(going, entry, space.id, space.id) })
   }
-  return <section ref={takesFiles({ over: setOver, files: take })} className="ao-files" data-over={over ? 'yes' : undefined} aria-label={here.title}>
+  return <section ref={fixed ? undefined : takesFiles({ over: setOver, files: take })} className="ao-files" data-over={over ? 'yes' : undefined} aria-label={here.title}>
     <header className="ao-files-head">
       <h1 className="ao-crumbs">{path.map((entry, at) => at === path.length - 1 ? <span key={entry.id}>{entry.title}</span> : <button key={entry.id} type="button" onClick={() => { office.show({ at: 'files', folder: entry.id }) }}>{entry.title}</button>)}</h1>
-      <span className="ao-page-buttons">{here.kind === 'workspace' && here.id !== me?.myFiles ? <Press says="Share" icon="share" look="plain" onPress={() => { setAsking({ kind: 'share' }) }} /> : null}<NewMenu into={here.id} onFiles={take} /></span>
+      <span className="ao-page-buttons">{here.kind === 'workspace' && here.id !== me?.myFiles ? <Press says="Share" icon="share" look="plain" onPress={() => { setAsking({ kind: 'share' }) }} /> : null}{fixed ? null : <NewMenu into={here.id} onFiles={take} />}</span>
     </header>
     <Wrong failure={work.failure} />
     {uploads.sending.length === 0 ? null : <ul className="ao-sending" aria-label="Files being sent">{uploads.sending.map((file) => <li key={file.name} data-failed={file.failure === undefined ? undefined : 'yes'}><span>{file.name}</span><span>{file.failure?.message ?? 'Sending and reading'}</span></li>)}{uploads.sending.every((file) => file.failure !== undefined) ? <li><Press says="Close this list" onPress={uploads.clear} /></li> : null}</ul>}
     <Loads from={library.inside.of(here.id)} says="Getting the files" lines={8}>{({ entries, more }) => {
       const sorted = inOrder(entries, order), picked = sorted.filter((e) => chosen.has(e.id))
-      if (sorted.length === 0) return <Nothing title="Nothing in here yet"><p>Drop Excel, PowerPoint, Word or CSV files here, or make a new one</p></Nothing>
+      if (sorted.length === 0) return <Nothing title="Nothing in here yet">{fixed ? null : <p>Drop Excel, PowerPoint, Word or CSV files here, or make a new one</p>}</Nothing>
       return <>
-        <div className="ao-chosen" data-some={picked.length > 0 ? 'yes' : undefined}>{picked.length === 0 ? <><span>{sorted.length === 1 ? '1 item' : `${sorted.length} items`}</span><NewestFirst /></> : <><span>{picked.length} chosen</span><Press says="Move" icon="folder" onPress={() => { setAsking({ kind: 'move', entries: picked }) }} /><Press says="Move to the bin" icon="bin" onPress={() => { bin(picked) }} /><Press says="Choose none" onPress={() => { setChosen(new Set()) }} /></>}</div>
+        <div className="ao-chosen" data-some={picked.length > 0 ? 'yes' : undefined}>{picked.length === 0 ? <><span>{sorted.length === 1 ? '1 item' : `${sorted.length} items`}</span><NewestFirst /></> : <><span>{picked.length} chosen</span>{fixed ? null : <Press says="Move" icon="folder" onPress={() => { setAsking({ kind: 'move', entries: picked }) }} />}<Press says="Move to the bin" icon="bin" onPress={() => { bin(picked) }} /><Press says="Choose none" onPress={() => { setChosen(new Set()) }} /></>}</div>
         <ul className="ao-rows">{sorted.map((entry) => {
           const { kind } = entry
           return <EntryRow key={entry.id} entry={entry} moments={moments} chosen={chosen.has(entry.id)} items={itemsFor(entry)} onOpen={() => { open(entry) }} onNear={() => { if (kind === 'folder' || kind === 'workspace') library.inside.near(entry.id); else prepare(kind) }} onChoose={(how) => { choose(sorted, entry, how) }} onKey={press(sorted, entry)}
-            onCarry={(event) => { carryItems(event, pick(sorted, entry).map((e) => e.id)) }} onDrop={kind === 'folder' ? dropOn(sorted, entry) : undefined} onDragOver={kind === 'folder' ? (event) => { if (carriesItems(event)) event.preventDefault() } : undefined} />
+            onCarry={fixed ? undefined : (event) => { carryItems(event, pick(sorted, entry).map((e) => e.id)) }} onDrop={kind === 'folder' ? dropOn(sorted, entry) : undefined} onDragOver={kind === 'folder' ? (event) => { if (carriesItems(event)) event.preventDefault() } : undefined} />
         })}</ul>
         {more ? <p className="ao-hint">Only the first {entries.length} by name are shown. Search finds the rest</p> : null}
       </>

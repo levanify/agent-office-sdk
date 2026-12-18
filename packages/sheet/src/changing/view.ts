@@ -16,7 +16,7 @@ export function bookWith(book: WorkbookReader, sheets: readonly SheetReader[], n
   return {
     kind: 'sheet', title: book.title, sheets, sheet: (id) => byId.get(id), sheetNamed: named, styles: book.styles, style: book.style, names: book.names, calculation: book.calculation, outside: book.outside, theme: book.theme,
     unknownParts: book.unknownParts, keptPart: book.keptPart, keptPaths: book.keptPaths, changedHere: book.changedHere, originalDoubt: book.originalDoubt, seen: book.seen, sheetsBefore, overlaps: book.overlaps,
-    margin: book.margin, calculator: book.calculator, anchorFor: book.anchorFor, addressOf: book.addressOf,
+    margin: book.margin, get calculator() { return book.calculator }, anchorFor: book.anchorFor, addressOf: book.addressOf,
   }
 }
 export const axesNow = (sheet: SheetReader): Axes => ({ rows: new Axis(rowKey, sheet.rows.runs), columns: new Axis(columnKey, sheet.columns.runs) })

@@ -11,7 +11,7 @@ export const answers: Readonly<Record<string, Answers>> = {
     'C4=50 | B4=40 | !D4 !D5 | D4=10 B5=70 C5=80 D5=10', 'A2=Rental | C7=120 | | A2=Rental C8=600', 'A3=Trips | A4=Servers | | A3=Trips A4=Servers', 'F2=1 | G2=2 | | F2=1 G2=2', 'F2=1 | F3=2 | | F2=1 F3=2', 'B2=11 | F2=7 | | B2=11 F2=7',
     'C2=13 | C3=19 | !C5 | C5=77 C9=473', 'C2=13 | C6=6 | !C9 | C5=76 C8=660 C9=584', 'B3=21 | C3=21 | !D3 | D3=0', 'B2=12 | C4=40 | !D5 | B5=62 C5=70 D5=8', 'B6=3 | C6=4 | | B8=300 C8=440', 'B7=50 | C7=60 | | B8=200 C8=300',
     'B2=11, B3=21 | B4=31 | !B5 | B5=63', 'B2=11 | B3=21, B4=31 | !B5 | B5=63', 'B2=1, C2=2 | B3=3, C3=4 | !B5 !C5 !D5 | B5=34 C5=51 D5=17', 'F5==B5*2 | B2=11 | | F5=122', 'F5==B5*2 | F6==C5*2 | | F5=120 F6=150', 'B9=5 | B2=11 | | B9=5 B5=61',
-    'B2=1 | C5=80 | !D5 | B5=51 D5=29', 'A7=Units | A8=Sales | | A7=Units A8=Sales', 'C4=0 | B4=0 | !D4 | D4=0 B5=30 C5=30', 'B6=0 | B7=0 | !B8 !B9 | B8=0 B9=-60',
+    'B2=1 | C5=80 | !D5 | B5=51 D5=29', 'A7=Units | A8=Sales | | A7=Units A8=Sales', 'C4=0 | B4=0 | !D4 | D4=0 B5=30 C5=30', 'B6=0 | B7=0 | | B8=0 B9=-60',
   ] },
   'E09 the same change on both sides': { turned: 'draft', pairs: [
     'B2=11 | B2=11 | | B2=11 B5=61', 'A2=Rental | A2=Rental | | A2=Rental', 'B2=11, C2=13 | B2=11 | | B2=11 C2=13', 'B2=11 | B2=11, C3=7 | | B5=61 C3=7', '-3 | -3 | | A3=Cloud B4=40 C4=57', 'B2:C2~ | B2:C2~ | | B2= C2= B5=50 C5=63', 'B2:C2% | B2:C2% | | B2=10 C2=12',

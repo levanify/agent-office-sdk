@@ -15,6 +15,8 @@ export class SmallOffice {
   #person = 'ana'
   #waits: ((answer: string) => void)[] = []
   #holdsMe = false
+  #closed: string | undefined
+  #onlyReads = false
   constructor(server = new SmallServer()) {
     vi.stubGlobal('window', Object.assign(new EventTarget(), {}))
     vi.stubGlobal('document', Object.assign(new EventTarget(), { visibilityState: 'visible' }))
@@ -23,9 +25,11 @@ export class SmallOffice {
     const opener: OpenerOf = (parts) => Promise.resolve({ host: new FileConnection<Reader, Page>({ ...parts, type: page }), editor: () => null }), opens = (): Promise<OpenerOf> => Promise.resolve(opener)
     this.connection = this.office.join((office) => new Connection(office, this.#door(), () => ({ spreadsheet: opens, deck: opens, document: opens })))
   }
-  readonly me = (person: string): string => JSON.stringify({ person: { id: person, name: person, email: `${person}@example.com`, colour: '#000' }, organisation: { id: 'o_1', name: 'One' }, administrator: true, generation: 'g1' })
+  readonly me = (person: string): string => JSON.stringify({ person: { id: person, name: person, email: `${person}@example.com`, colour: '#000' }, organisation: { id: 'o_1', name: 'One' }, administrator: true, generation: 'g1', onlyReads: this.#onlyReads })
   readonly answerMe = (at: number, person: string): void => { this.#waits[at]?.(this.me(person)) }
   readonly becomes = (person: string): void => { this.#person = person }
+  readonly closes = (says: string): void => { this.#closed = says }
+  readonly onlyReads = (on: boolean): void => { this.#onlyReads = on }
   readonly holdMe = (): void => { this.#holdsMe = true }
   get asked(): number { return this.#waits.length }
   fileOf(id: string): ReturnType<Connection['file']> { return this.connection.file(id) }
@@ -47,6 +51,9 @@ export class SmallOffice {
     const { path, body } = asked, said = z.looseObject({ what: z.string().optional() }).parse(JSON.parse(typeof body === 'string' ? body : '{}'))
     const known = { request: 'q_1', seen: 'q_1.1', generation: 'g1' }, give = (text: string): Answered => ({ status: 200, header: () => undefined, text: () => Promise.resolve(text), bytes: () => Promise.resolve(new Uint8Array()) })
     if (!this.server.up) throw offline()
+    if (path === '/sign-in') return give(JSON.stringify({ arrival: 'ar_1', organisations: [{ id: 'o_2', name: 'Two' }], closed: this.#closed === undefined ? [] : [{ id: 'o_1', name: 'One', says: this.#closed, mayBringBack: true }] }))
+    if (path === '/sign-in/back') { this.#closed = undefined; return give('{}') }
+    if (this.#closed !== undefined && path.startsWith('/v1/')) return { ...give(JSON.stringify({ error: { refused: 'closed', message: this.#closed } })), status: 401 }
     if (path === '/v1/me') return give(this.#holdsMe ? await new Promise<string>((go) => { this.#waits = [...this.#waits, go] }) : this.me(this.#person))
     if (path === '/v1/ticket') return give('{"ticket":"t"}')
     if (path === '/sign-out') return give('{}')

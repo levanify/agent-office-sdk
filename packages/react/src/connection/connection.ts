@@ -11,14 +11,14 @@ import { Library, outcomeOf, type Outcome } from './library.ts'
 import type { Office } from './office.ts'
 import { LibraryLine } from './library-line.ts'
 import { Papers } from './papers.ts'
-import { PersonPages, type Access, type ApprovalShown, type Invite, type Key, type Me, type Ownerless, type People, type SigningKey, type Way } from './person-pages.ts'
+import { PersonPages, type Access, type ApprovalShown, type Invite, type Key, type Me, type Ownerless, type People, type PlanAndUse, type SigningKey, type Way } from './person-pages.ts'
 import { Scope, type Resource, type Shelf } from './resource.ts'
 import { Session } from './session.ts'
 import { isSaved } from './standing.ts'
 import { Store } from './store.ts'
 import { Wire, type Snapshot, type SourceFile } from './wire.ts'
 
-export interface OpenParts { readonly wire: Wire; readonly id: string; readonly kind: FileKind; readonly snapshot: Snapshot; readonly me: PersonHere; readonly serverDoes: ReadonlySet<string> | undefined; readonly toReview: (address: string) => void; readonly toApprove: (address: string | undefined, left: () => void) => void; readonly openFile: (id: string, place?: string) => void; readonly othersChanged: () => void; readonly placed: (place: string) => void; readonly titled: (title: string) => void; readonly mayLess: (kept: readonly Kept[]) => void; readonly endedFor: () => void; readonly kept: readonly Kept[] }
+export interface OpenParts { readonly wire: Wire; readonly id: string; readonly kind: FileKind; readonly snapshot: Snapshot; readonly me: PersonHere; readonly serverDoes: ReadonlySet<string> | undefined; readonly toReview: (address: string) => void; readonly toApprove: (address: string | undefined, left: () => void) => void; readonly openFile: (id: string, place?: string) => void; readonly othersChanged: () => void; readonly placed: (place: string) => void; readonly titled: (title: string) => void; readonly mayLess: (kept: readonly Kept[]) => void; readonly endedFor: () => void; readonly onlyReads: () => boolean; readonly stopped: () => void; readonly kept: readonly Kept[] }
 export interface Opened { readonly host: WorkHost<HasMargin>; readonly editor: () => ReactNode }
 export type OpenerOf = (parts: OpenParts) => Promise<Opened>
 export type Openers = Readonly<Record<FileKind, () => Promise<OpenerOf>>>
@@ -35,6 +35,7 @@ export interface Saying { readonly id: number; readonly message: string }
 const keyOf = ({ person, organisation }: Me): string => `${person.id} ${organisation.id}`
 const shortly = 7_000
 const everySoOften = 20_000
+const lookAgainAfter = 120_000
 const whileAgentDecides = 3_000
 const beforeGoing = 1_500
 
@@ -46,6 +47,7 @@ export class Connection {
   readonly library: Library
   readonly papers: Papers
   readonly people: Resource<People>
+  readonly planAndUse: Resource<PlanAndUse>
   readonly keys: Resource<readonly Key[]>
   readonly invites: Resource<readonly Invite[]>
   readonly signingKeys: Resource<readonly SigningKey[]>
@@ -76,7 +78,7 @@ export class Connection {
 
   constructor(office: Office, door: Door, openersFor: (wire: Wire) => Openers) {
     this.#office = office
-    this.calls = new Calls(door, this.#life, () => { this.#signedOut() })
+    this.calls = new Calls(door, this.#life, (why) => { this.#signedOut(why) })
     this.pages = new PersonPages(this.calls)
     this.wire = new Wire(door, this.calls, this.pages.ticket)
     this.#openers = openersFor(this.wire)
@@ -88,6 +90,7 @@ export class Connection {
     this.papers = new Papers(this.wire, this.#scope)
     this.#line = new LibraryLine(door, this.pages.ticket, (workspaces) => { this.#freshen(workspaces) })
     this.people = this.#scope.resource(this.pages.people)
+    this.planAndUse = this.#scope.resource(this.pages.planAndUse)
     this.keys = this.#scope.resource(this.pages.keys)
     this.invites = this.#scope.resource(this.pages.invites)
     this.signingKeys = this.#scope.resource(this.pages.signingKeys)
@@ -189,10 +192,11 @@ export class Connection {
     const watching = new Lifetime()
     this.#watching = watching
     watching.every(everySoOften, () => { if (document.visibilityState === 'visible' && !this.#line.connected) this.#freshen([]) })
+    watching.every(lookAgainAfter, () => { if (document.visibilityState === 'visible') void this.session.look() })
     watching.every(whileAgentDecides, () => { if (document.visibilityState === 'visible') void this.papers.followAgent() })
     watching.listen<DocumentEventMap, 'visibilitychange'>(document, 'visibilitychange', () => { this.#watchLibrary() })
     watching.until(this.#line.rest)
-    watching.listen<WindowEventMap, 'focus'>(window, 'focus', () => { if (this.#office.settings.signIn === undefined && this.session.view().state === 'out') this.signedInAgain(); else if (!this.#line.connected) this.#freshen([]) })
+    watching.listen<WindowEventMap, 'focus'>(window, 'focus', () => { if (this.#office.settings.signIn === undefined && this.session.view().state === 'out') this.signedInAgain(); else { void this.session.look(); if (!this.#line.connected) this.#freshen([]) } })
     this.#guardWork()
     void this.session.who()
     this.#openAll()
@@ -249,7 +253,7 @@ export class Connection {
       this.library.learn({ id, kind, title: about.title ?? snapshot.title })
       const [open, serverDoes] = await Promise.all([this.#openers[kind](), this.#editsOf(kind, id)])
       if (!current()) return
-      const { person } = me, opened = await open({ wire: this.wire, serverDoes, toReview: this.toReview, toApprove: (address, left) => { this.follow(outcomeOf(address), () => undefined, left) }, id, kind, snapshot: { ...snapshot, title: about.title ?? snapshot.title }, me: { id: person.id, name: person.name, colour: person.colour, connection: '' }, openFile: this.#office.open, othersChanged: () => { this.#office.mark(id) }, kept, mayLess: (words) => { this.#carried.set(id, words); this.again(id) }, endedFor: () => { this.#forget(id) }, placed: (place) => { this.#office.placed(id, place) }, titled: (title) => { this.library.learn({ id, kind, title }) } })
+      const { person } = me, opened = await open({ wire: this.wire, serverDoes, toReview: this.toReview, toApprove: (address, left) => { this.follow(outcomeOf(address), () => undefined, left) }, id, kind, snapshot: { ...snapshot, title: about.title ?? snapshot.title }, me: { id: person.id, name: person.name, colour: person.colour, connection: '' }, openFile: this.#office.open, othersChanged: () => { this.#office.mark(id) }, kept, mayLess: (words) => { this.#carried.set(id, words); this.again(id) }, onlyReads: () => this.session.me?.onlyReads === true, stopped: () => { void this.session.look() }, endedFor: () => { this.#forget(id) }, placed: (place) => { this.#office.placed(id, place) }, titled: (title) => { this.library.learn({ id, kind, title }) } })
       if (!current()) { opened.host.close(); return }
       this.#carried.delete(id)
       file.put({ state: 'open', opened })
@@ -295,8 +299,8 @@ export class Connection {
     this.#line.rest()
     this.#whose = undefined
   }
-  #signedOut(): void {
-    if (this.#office.settings.signIn === undefined || this.#renewing === 'just') { this.#renewing = 'no'; this.session.ended() } else this.renew()
+  #signedOut(why: string | undefined): void {
+    if (this.#office.settings.signIn === undefined || this.#renewing === 'just' || why !== undefined) { this.#renewing = 'no'; this.session.ended(why) } else this.renew()
   }
   readonly renew = (): void => {
     const { signIn } = this.#office.settings

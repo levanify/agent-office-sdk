@@ -21,7 +21,7 @@ export function runChain(seed: number, length: number, seen: (files: ChartFiles,
       const files = file.charts.files(latest()), faults = files === undefined ? ['There is no chart'] : faultsIn(files, false), lost = faults[0] ?? host.lost()
       if (lost !== undefined) return wrong(lost)
     }
-    const step = i === 0 ? firstStep(c, kindsInTurn(seed), host.on, host.cells) : nextStep(c, file, latest(), host.on, host.cells), before = snapshot(), prepared = step.edit.prepare(file, step.input, context)
+    const step = i === 0 ? firstStep(c, kindsInTurn(seed), host.on, host.cells) : nextStep(c, file.charts.files(latest()), latest(), host.on, host.cells), before = snapshot(), prepared = step.edit.prepare(file, step.input, context)
     said.push(`${step.edit.name} ${JSON.stringify(step.input)}`)
     if (snapshot() !== before) return wrong('Looking at an edit changed the file')
     if (isRefusal(prepared)) {

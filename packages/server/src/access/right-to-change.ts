@@ -1,6 +1,6 @@
 import { refuse, type Refusal } from '@office/core'
 import type { Entered } from '../store/together/transaction.ts'
-import { inWords } from '../store/day-in-words.ts'
+import { inWords } from './day-in-words.ts'
 import type { LicenceWatch } from './licence.ts'
 
 export interface Arrival { readonly at: Date; readonly licenceEnded: Refusal | undefined }

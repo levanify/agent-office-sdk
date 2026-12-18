@@ -42,7 +42,7 @@ export function meetings({ file }: HeldFile, pieces: readonly Piece[], asks: rea
 }
 export function inSmallerPieces({ file }: HeldFile, pieces: readonly Piece[], { met, stopped }: Met): readonly Piece[] | undefined {
   if (pieces.length >= mostPieces) return undefined
-  const wanted = new Set([...met.filter((m) => m.hits.some((h) => h.kind === 'asked' || h.kind === 'content' || h.kind === 'total')).map((m) => m.index), ...(stopped === undefined ? [] : [stopped.index])])
+  const wanted = new Set([...met.filter((m) => m.hits.some((h) => h.kind === 'asked' || h.kind === 'content')).map((m) => m.index), ...(stopped === undefined ? [] : [stopped.index])])
   const next = pieces.flatMap((piece, i) => (wanted.has(i) ? file.halvesOf(piece.edit)?.map((edit) => ({ ...piece, edit })) ?? [piece] : [piece]))
   return next.length === pieces.length ? undefined : next
 }

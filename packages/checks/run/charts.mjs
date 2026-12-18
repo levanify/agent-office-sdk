@@ -23,6 +23,7 @@ if (inside === 'inside') {
     wait()
     if (begins !== undefined) { now = begins; continue }
     if (refused === undefined) told.drawn++; else told.refused++
+    if ((seed - from + 1) % 500 === 0) console.log(`${seed - from + 1} of ${count}`)
     if (measured) told.measured++
     if (wrong.length > 0) { told.wrong++; if (told.wrong <= 20) console.log(`chart ${seed}: ${wrong.slice(0, 3).join('\n  ')}\n  ${said ?? ''}`) }
   }

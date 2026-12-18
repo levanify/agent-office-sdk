@@ -5,8 +5,10 @@ import { Failure, failureFrom } from './failure.ts'
 
 const Organisation = giving({ id: z.string(), name: z.string() })
 const Someone = giving({ id: z.string(), name: z.string(), email: z.string(), colour: z.string() })
-const MeReply = giving({ person: Someone, organisation: Organisation, administrator: z.boolean(), generation: z.string(), mcp: z.string().optional(), myFiles: z.string().optional(), notice: z.string().optional() })
-const ArrivalReply = giving({ arrival: z.string().optional(), organisations: z.array(Organisation) })
+const MeReply = giving({ person: Someone, organisation: Organisation, administrator: z.boolean(), generation: z.string(), mcp: z.string().optional(), myFiles: z.string().optional(), onlyReads: z.boolean().optional(), notice: z.string().optional() })
+const ArrivalReply = giving({ arrival: z.string().optional(), organisations: z.array(Organisation), closed: z.array(giving({ id: z.string(), name: z.string(), says: z.string(), mayBringBack: z.boolean() })).default([]) })
+const Used = giving({ used: z.number(), most: z.number().optional() })
+const PlanReply = giving({ plan: z.string().optional(), endsAt: z.string().optional(), files: Used, people: Used, agentWork: Used })
 const PeopleReply = giving({ people: z.array(giving({ ...Someone.shape, administrator: z.boolean().optional() })), teams: z.array(Organisation), members: z.array(giving({ team_id: z.string(), person_id: z.string() })), left: z.array(giving({ id: z.string(), name: z.string(), email: z.string() })).default([]) })
 const AccessReply = giving({ restricted: z.boolean().optional(), people: z.array(giving({ id: z.string(), name: z.string(), email: z.string().optional(), kind: z.string().optional(), role: z.enum(roles), from: z.string().optional() })) })
 const KeysReply = giving({ keys: z.array(giving({ id: z.string(), name: z.string(), kind: z.string().optional(), onlyReads: z.boolean(), startedAt: z.string().optional(), endsAt: z.string().optional(), thisOne: z.boolean().optional() })) })
@@ -23,6 +25,7 @@ const Done = z.unknown()
 export type Organisation = z.infer<typeof Organisation>
 export type Me = z.infer<typeof MeReply>
 export type Arrival = z.infer<typeof ArrivalReply>
+export type PlanAndUse = z.infer<typeof PlanReply>
 export type People = z.infer<typeof PeopleReply>
 export type Access = z.infer<typeof AccessReply>
 export type Key = z.infer<typeof KeysReply>['keys'][number]
@@ -49,9 +52,11 @@ export class PersonPages {
   readonly signIn = (email: string, password: string): Promise<Arrival> => this.#arrive('/sign-in', { email, password })
   readonly begin = (key: string, email: string, name: string, password: string): Promise<Arrival> => this.#arrive('/sign-in/new', { key, email, name, password })
   readonly choose = async (organisation: string): Promise<void> => { await this.#post('/sign-in/organisation', { arrival: this.#came(), organisation }, Done) }
+  readonly bringBack = async (organisation: string): Promise<void> => { await this.#post('/sign-in/back', { arrival: this.#came(), organisation }, Done) }
   readonly found = async (name: string): Promise<void> => { await this.#post('/sign-in/found', { arrival: this.#came(), name }, Done) }
   readonly signOut = async (): Promise<void> => { await this.#post('/sign-out', {}, Done) }
 
+  readonly planAndUse = (): Promise<PlanAndUse> => this.#get('/v1/organisation', PlanReply)
   readonly people = (): Promise<People> => this.#get('/v1/people', PeopleReply)
   readonly makeWorkspace = async (name: string): Promise<string> => (await this.#post('/v1/workspaces', { name, zone: Intl.DateTimeFormat().resolvedOptions().timeZone }, giving({ id: z.string() }))).id
   readonly makeTeam = async (name: string): Promise<void> => { await this.#post('/v1/teams', { name }, Done) }

@@ -5,10 +5,10 @@ import { KindIcon, kindNames } from '../controls/kind-icon.tsx'
 import type { Moments } from '../hooks/moment.ts'
 import { LastChanged } from './last-changed.tsx'
 
-interface Row { readonly entry: Entry; readonly moments: Moments; readonly chosen: boolean; readonly items: readonly MenuItem[]; readonly onOpen: () => void; readonly onNear?: () => void; readonly onChoose: (how: 'only' | 'also' | 'upTo') => void; readonly onKey: (event: KeyboardEvent<HTMLElement>) => void; readonly onCarry: (event: DragEvent) => void; readonly onDrop: ((event: DragEvent) => void) | undefined; readonly onDragOver: ((event: DragEvent) => void) | undefined }
+interface Row { readonly entry: Entry; readonly moments: Moments; readonly chosen: boolean; readonly items: readonly MenuItem[]; readonly onOpen: () => void; readonly onNear?: () => void; readonly onChoose: (how: 'only' | 'also' | 'upTo') => void; readonly onKey: (event: KeyboardEvent<HTMLElement>) => void; readonly onCarry: ((event: DragEvent) => void) | undefined; readonly onDrop: ((event: DragEvent) => void) | undefined; readonly onDragOver: ((event: DragEvent) => void) | undefined }
 export function EntryRow({ entry, moments, chosen, items, onOpen, onNear, onChoose, onKey, onCarry, onDrop, onDragOver }: Row): ReactNode {
   const click = (event: MouseEvent): void => { if (event.shiftKey) onChoose('upTo'); else if (event.metaKey || event.ctrlKey) onChoose('also'); else onOpen() }
-  return <li className="ao-entry" data-chosen={chosen ? 'yes' : undefined} draggable onDragStart={onCarry} onDragOver={onDragOver} onDrop={onDrop}>
+  return <li className="ao-entry" data-chosen={chosen ? 'yes' : undefined} draggable={onCarry !== undefined} onDragStart={onCarry} onDragOver={onDragOver} onDrop={onDrop}>
     <input type="checkbox" checked={chosen} aria-label={`Choose ${entry.title}`} onChange={() => { onChoose('also') }} />
     <button type="button" className="ao-row-name" data-row={entry.id} aria-description={kindNames[entry.kind]} onClick={click} onKeyDown={onKey} onPointerEnter={onNear} onFocus={onNear}><KindIcon kind={entry.kind} /><span>{entry.title}</span></button>
     <LastChanged entry={entry} moments={moments} />

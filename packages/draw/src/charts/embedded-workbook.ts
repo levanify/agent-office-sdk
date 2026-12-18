@@ -111,7 +111,7 @@ const cellName = (sheet: string, row: number, column: number): string => `${shee
 const covers = (area: Corner, sheet: string, { row, column }: CellChange): boolean => area.sheet.toLowerCase() === sheet.toLowerCase() && row >= area.row && row <= area.lastRow && column >= area.column && column <= area.lastColumn
 export interface Disagreement { readonly cell: string; readonly held: Value; readonly shown: Value }
 const blank = (v: Value): boolean => v === null || v === ''
-const agree = (held: Value, shown: Value): boolean => (blank(held) && blank(shown)) || held === shown || (typeof held === 'number' && typeof shown === 'number' ? Math.abs(held - shown) <= Math.abs(shown) * 1e-12 : String(held) === String(shown))
+export const agree = (held: Value, shown: Value): boolean => (blank(held) && blank(shown)) || held === shown || (typeof held === 'number' && typeof shown === 'number' ? Math.abs(held - shown) <= Math.abs(shown) * 1e-12 : String(held) === String(shown))
 export function changedInPlace(book: OfficePackage, source: TableSource, changes: readonly CellChange[], alsoRead: readonly string[]): { readonly kind: 'done'; readonly workbook: Uint8Array } | { readonly kind: 'needs_own_sheet' } | { readonly kind: 'disagrees'; readonly at: Disagreement } {
   const sheet = sheetAt(book, source.sheet), read = alsoRead.map(cornerOf), needed: CellChange[] = []
   let free = sheet !== undefined

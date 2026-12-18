@@ -7,8 +7,9 @@ import { ColumnRuns, countOf, linesOf, RowRuns } from './runs.ts'
 
 const Rows = record({ sheet: SheetId, rows: RowRuns, fill: RowRuns }), Columns = record({ sheet: SheetId, columns: ColumnRuns, fill: ColumnRuns })
 type Spans = readonly (readonly [number, number])[]
-function shortened<Name extends string>(fill: readonly Run<Name>[], count: number): readonly Run<Name>[] {
-  const out: Run<Name>[] = []
+interface Length { readonly first: number; readonly count: number }
+function shortened(fill: readonly Length[], count: number): readonly Length[] {
+  const out: Length[] = []
   let left = count
   for (const run of fill) { if (left <= 0) break; out.push({ ...run, count: Math.min(left, run.count) }); left -= run.count }
   return out

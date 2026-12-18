@@ -1,4 +1,4 @@
-import { addChart, addSeries, ChartColour, type ChartKind, chartKinds, copyChart, moveSeries, nameOf, openChart, plainChartKinds, removeSeries, setAxis, setChartData, setChartStyle, setChartText, setFinanceParts, setSeries, shownSeries, type WritesCharts } from '@office/draw'
+import { addChart, addSeries, ChartColour, type ChartKind, chartKinds, copyChart, moveSeries, nameOf, openChart, plainChartKinds, removeSeries, setAxis, setChartData, setChartStyle, setChartText, setFinanceParts, setSeries, shownSeries, type ChartFiles } from '@office/draw'
 import type { z } from 'zod'
 import type { InputOf } from '@office/core'
 
@@ -46,8 +46,8 @@ export function inCells(c: Choices, data: Data, cells: CellsOf | undefined): Dat
 }
 export const firstStep = (c: Choices, kind: ChartKind, on: string, cells: CellsOf | undefined): Step => ({ edit: addChart, input: { on, kind, data: inCells(c, dataFor(c, kind), cells), title: c.maybe(() => text(c), 0.7) } satisfies InputOf<typeof addChart> })
 export const kindsInTurn = (i: number): ChartKind => chartKinds[i % chartKinds.length] ?? 'column'
-export function nextStep(c: Choices, file: WritesCharts, chart: string, on: string, cells: CellsOf | undefined): Step {
-  const files = file.charts.files(chart), opened = files === undefined ? undefined : openChart(files)
+export function nextStep(c: Choices, files: ChartFiles | undefined, chart: string, on: string, cells: CellsOf | undefined): Step {
+  const opened = files === undefined ? undefined : openChart(files)
   if (opened === undefined || opened.kind === 'kept') throw new Error(opened === undefined ? 'The chart is gone' : opened.why)
   const { spec } = opened.chart, shown = shownSeries(spec), count = spec.plot.kind === 'dots' ? 4 : spec.plot.rows.keys.length, pick = (): string | number => { const i = c.whole(0, shown.length - 1), s = shown[i]; return s === undefined || c.chance(0.5) ? i + 1 : nameOf(s, i) }
   const point = (): number => c.whole(1, Math.max(1, count)), dots = spec.plot.kind === 'dots', sized = spec.plot.kind === 'dots' && spec.plot.sized, kindNow: ChartKind = dots ? (sized ? 'bubble' : 'scatter') : spec.finance?.kind === 'bridge' ? 'bridge' : spec.finance?.kind === 'football_field' ? 'football_field' : 'column'

@@ -23,10 +23,15 @@ function trustedIds(old: readonly Listed[], now: readonly Listed[], keepsIds: bo
   return new Set(both.filter((p) => couldBe(p.a, p.b) && (p.like >= poor || !newPrints.has(p.a.print))).map((p) => p.id))
 }
 const between = (oldOf: readonly (number | undefined)[], i: number, j: number, sizes: readonly [number, number]): boolean => (j === 0 ? i === 0 : oldOf[j - 1] === i - 1) && (j === sizes[1] - 1 ? i === sizes[0] - 1 : oldOf[j + 1] === i + 1)
-const names = (list: readonly Listed[]): ReadonlySet<string> => { const all = Map.groupBy(list.flatMap((l) => (l.name === undefined ? [] : [l.name])), (n) => n); return new Set([...all].flatMap(([name, times]) => (times.length === 1 ? [name] : []))) }
+const namedOnce = (list: readonly Listed[]): ReadonlyMap<string, Listed> => {
+  const found = new Map<string, Listed>(), often = new Set<string>()
+  for (const l of list) { const { name } = l; if (name !== undefined) { if (found.has(name)) often.add(name); found.set(name, l) } }
+  for (const name of often) found.delete(name)
+  return found
+}
 function trustedNames(old: readonly Listed[], now: readonly Listed[]): ReadonlySet<string> {
-  const before = names(old), after = names(now), shared = [...before].filter((n) => after.has(n)), isAlike = (n: string): boolean => { const a = old.find((l) => l.name === n), b = now.find((l) => l.name === n); return a !== undefined && b !== undefined && couldBe(a, b) && (a.text === b.text || like(a, b) >= poor) }, alikes = shared.filter(isAlike)
-  return new Set(alikes.length * 2 < shared.length ? [] : alikes)
+  const after = namedOnce(now), shared = [...namedOnce(old)].flatMap(([name, a]) => { const b = after.get(name); return b === undefined ? [] : [{ name, isAlike: couldBe(a, b) && (a.text === b.text || like(a, b) >= poor) }] }), alikes = shared.filter((s) => s.isAlike)
+  return new Set(alikes.length * 2 < shared.length ? [] : alikes.map((s) => s.name))
 }
 export function matchLists(old: readonly Listed[], now: readonly Listed[], keepsIds: boolean): Matched {
   const ids = trustedIds(old, now, keepsIds), named = ids.size > 0 ? new Set<string>() : trustedNames(old, now), line = (l: Listed) => ({ id: l.id !== undefined && ids.has(l.id) ? l.id : l.name !== undefined && named.has(l.name) ? `name ${l.name}` : undefined, print: `${l.kind} ${l.print}`, words: l.words })

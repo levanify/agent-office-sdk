@@ -63,7 +63,9 @@ function atWork<Reader, Writer extends Reader>(kind: Kind<Reader, Writer>, snaps
     also: (recorded) => {
       if (done.some((d) => open.clashes(recorded.touched, d.touched))) return 'clash'
       const result = open.accept(recorded.edits, { now, fresh: 'no' })
-      return 'refusal' in result ? result.refusal : undefined
+      if ('refusal' in result) return result.refusal
+      done.push(recorded)
+      return undefined
     },
     twin: () => atWork(kind, open.save(), context), again: () => read(file()),
     altered: (alter) => { const pack = OfficePackage.open(file()), path = pack.paths.find((p) => /\/charts\/chart[^/]*\.xml$/.test(p)); if (path === undefined) throw new Error('There is no chart in the file'); alter(pack, path); return read(pack.save()) },

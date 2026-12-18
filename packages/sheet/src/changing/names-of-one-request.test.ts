@@ -27,7 +27,7 @@ describe('the names that a request gives', () => {
   }
   it('S09 an old name that another sheet has now means that other sheet', () => {
     const file = inOne(made({ Jan: { A1: 1 }, Feb: { A1: 2 } }).save(), [{ edit: 'renameSheet', sheet: 'Jan', name: 'Old' }, { edit: 'renameSheet', sheet: 'Feb', name: 'Jan' }, { edit: 'setCells', at: 'Old!B1', values: [['=Jan!A1', '=Old!A1', '=Feb!A1']] }, { edit: 'setCells', at: 'Jan!C1', values: [[9]] }, { edit: 'addComment', at: 'Jan!A1', text: 'Why?' }])
-    expect([shown(file, 'Old!B1 Old!C1 Old!D1 Jan!C1'), formulas(file, 'Old!B1 Old!C1 Old!D1'), file.reader.margin.comments.map((c) => file.reader.addressOf(c.at))]).toEqual([[2, 1, 2, 9], ['Jan!A1', 'A1', 'Jan!A1'], ['Jan!A1']])
+    expect([shown(file, 'Old!B1 Old!C1 Old!D1 Jan!C1'), formulas(file, 'Old!B1 Old!C1 Old!D1'), file.reader.margin.comments.map((c) => file.reader.addressOf(c.at))]).toEqual([[2, 1, 2, 9], ['Jan!A1', 'Old!A1', 'Jan!A1'], ['Jan!A1']])
   })
   it('S09 a name is free again after its sheet was deleted, and a sheet that takes it is meant', () => {
     const file = inOne(made({ Jan: { A1: 1 }, Feb: { A1: 2 } }).save(), [{ edit: 'deleteSheet', sheet: 'Jan' }, { edit: 'copySheet', sheet: 'Feb', name: 'Jan' }, { edit: 'setCells', at: 'Jan!A1', values: [[5]] }, { edit: 'setCells', at: 'Feb!B1', values: [['=Jan!A1']] }])
@@ -42,6 +42,15 @@ describe('the names that a request gives', () => {
       { edit: 'setTable', table: 'Deals', name: 'Orders' }, { edit: 'setCells', at: 'S!D1', values: [['=SUM(Deals[Price])', '=SUM(Orders[Price])', '=ROWS(deals)', '=LET(Deals,5,Deals+1)']] }, { edit: 'setTable', table: 'Deals', totals: { Price: 'sum' } }, { edit: 'setName', name: 'All', means: 'Deals[Price]' },
     ])
     expect([shown(file, 'S!D1 S!E1 S!F1 S!G1 S!A4'), formulas(file, 'S!D1 S!F1 S!G1')]).toEqual([[30, 30, 2, 6, 30], ['SUM(Orders[Price])', 'ROWS(Orders)', '_xlfn.LET(_xlpm.Deals,5,_xlpm.Deals+1)']])
+  })
+  it('S11 a heading answers to its old and its new name in the request that renames it', () => {
+    const start = doing(made({ S: { A1: 'Price', A2: 10, B1: 'Units', B2: 3 } }), { edit: 'setTable', name: 'Deals', range: 'S!A1:B2' }).save()
+    expect(shown(inOne(start, [{ edit: 'setCells', at: 'S!A1', values: [['Cost']] }, { edit: 'setCells', at: 'S!D1', values: [['=SUM(Deals[Price])', '=SUM(Deals[Cost])', '=SUM(Deals[[Price]:[Units]])']] }]), 'S!D1 S!E1 S!F1')).toEqual([10, 10, 13])
+    expect(shown(inOne(start, [{ edit: 'setCells', at: 'S!A1', values: [['Units', 'Price']] }, { edit: 'setCells', at: 'S!D1', values: [['=SUM(Deals[Price])', '=SUM(Deals[Units])']] }]), 'S!D1 S!E1')).toEqual([3, 10])
+  })
+  it('S01 S11 two headings that are typed together may change places, and formulas follow each of them', () => {
+    const file = doing(made({ S: { A1: 'Price', A2: 10, B1: 'Units', B2: 3 } }), { edit: 'setTable', name: 'Deals', range: 'S!A1:B2' }, { edit: 'setCells', at: 'S!D1', values: [['=SUM(Deals[Price])']] }, { edit: 'setCells', at: 'S!A1', values: [['Units', 'Price']] })
+    expect([shown(file, 'S!A1 S!B1 S!D1'), formulas(file, 'S!D1')]).toEqual([['Units', 'Price', 10], ['SUM(Deals[Units])']])
   })
   it('S11 an old table name that another table has now means that other table', () => {
     const start = doing(doing(made({ S: { A1: 'Price', A2: 10, C1: 'Price', C2: 7 } }), { edit: 'setTable', name: 'One', range: 'S!A1:A2' }), { edit: 'setTable', name: 'Two', range: 'S!C1:C2' }).save()

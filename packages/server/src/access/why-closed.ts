@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Why } from '../store/together/ending.ts'
-import { inWords } from '../store/day-in-words.ts'
+import { inWords } from './day-in-words.ts'
 import { jsonFrom } from './json-from.ts'
 
 interface Closed { readonly name: string; readonly why: z.infer<typeof Why>; readonly at: Date; readonly by: string | null }

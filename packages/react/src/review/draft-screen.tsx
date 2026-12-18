@@ -5,7 +5,7 @@ import { choiceFor, type ReviewPlace, type Shown, type Side } from '../connectio
 import { Loads, Nothing, Wrong } from '../controls/loads.tsx'
 import { Sure } from '../controls/sure.tsx'
 import { useMoments } from '../hooks/moment.ts'
-import { useConnection, useOffice } from '../hooks/use-office.ts'
+import { useConnection, useMe, useOffice } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
 import { ValueOf } from './change-value.tsx'
 
@@ -16,7 +16,7 @@ export function DraftScreen({ file, draft }: { readonly file: string; readonly d
   return <section className="ao-page ao-wide" aria-label="Review a draft"><Loads from={source} says="Getting the draft" lines={8}>{(shown) => <Review file={file} shown={shown} onChanged={source.refresh} />}</Loads></section>
 }
 function Review({ file, shown, onChanged }: { readonly file: string; readonly shown: Draft; readonly onChanged: () => Promise<void> }): ReactNode {
-  const { papers, say, follow, finished } = useConnection(), office = useOffice(), work = useWork(), [picked, setPicked] = useState<ReadonlySet<string>>(new Set()), [closing, setClosing] = useState(false)
+  const { papers, say, follow, finished } = useConnection(), office = useOffice(), me = useMe(), work = useWork(), [picked, setPicked] = useState<ReadonlySet<string>>(new Set()), [closing, setClosing] = useState(false)
   const { places, state, handedOver } = shown, isOver = state === 'merged' || state === 'closed', title = shown.title ?? 'this file', left = places.filter((one) => !one.decided), chosen = places.filter((one) => picked.has(one.place)), suggested = left.filter((one) => one.suggests !== undefined)
   const choose = (which: readonly ReviewPlace[], sideOf: (one: ReviewPlace) => Side | undefined): void => {
     work.run(async () => {
@@ -35,7 +35,7 @@ function Review({ file, shown, onChanged }: { readonly file: string; readonly sh
   const toDecide = state === 'merged' ? 'This draft is in the file.' : state === 'closed' ? 'This draft was closed.' : places.length === 0 ? 'Nothing clashes. The draft can go in as it is.' : left.length === 0 ? 'Every place is decided. The draft can go in.' : `${left.length === 1 ? 'One place needs' : `${left.length} places need`} a decision before the draft can go in.`
   return <>
     <header className="ao-page-head"><div><h1>Draft for {title}</h1><p>{toDecide}</p></div>
-      <div className="ao-page-buttons"><Press says="Open the file" look="plain" onPress={() => { office.open(file) }} />{isOver ? null : <><Press says="Close the draft" look="plain" off={work.busy} onPress={() => { setClosing(true) }} /><Press says="Put the draft in" look="main" off={work.busy || left.length > 0} onPress={merge} /></>}</div></header>
+      <div className="ao-page-buttons"><Press says="Open the file" look="plain" onPress={() => { office.open(file) }} />{isOver || me?.onlyReads === true ? null : <><Press says="Close the draft" look="plain" off={work.busy} onPress={() => { setClosing(true) }} /><Press says="Put the draft in" look="main" off={work.busy || left.length > 0} onPress={merge} /></>}</div></header>
     <Wrong failure={work.failure} />
     {handedOver !== undefined ? <div className="ao-handed" role="status"><Icon name="robot" /><p><b>Handed to the agent by {handedOver.by}.</b> It decides each open place of this merge and says why. You can change what it decides until the draft goes in.</p><Press says="Take it back" look="plain" off={work.busy} onPress={() => { hand(false) }} /></div>
       : shown.mayDecide && left.length > 0 ? <div className="ao-handed"><Icon name="robot" /><p>An agent that you ask about this review can choose between the two sides for you, for this merge only.</p><Press says="Let the agent decide" look="plain" off={work.busy} onPress={() => { hand(true) }} /></div> : null}

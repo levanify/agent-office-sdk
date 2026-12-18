@@ -1,5 +1,5 @@
 import { drawChart, plainTheme, type FontBook, type Frame } from '@office/draw'
-import { chartFor, colourOf, hasOwnColours, randomDrawing, type Cell, type Drawing, type Limits } from './random-charts.ts'
+import { chartFor, colourOf, grids, hasOwnColours, randomDrawing, type Cell, type Drawing, type Limits } from './random-charts.ts'
 import { corners, readAxis, seenIn, type DrawnPath, type DrawnText, type Place, type ReadAxis, type Seen } from './drawn-marks.ts'
 
 export interface Proof { readonly seed: number; readonly said: string; readonly wrong: readonly string[]; readonly refused: string | undefined; readonly measured: boolean }
@@ -149,6 +149,10 @@ function measuredFaults(d: Drawing, seen: Seen, frame: Frame): { readonly wrong:
   return { wrong: [...wrong, ...all.flatMap((a) => a.wrong), ...((flat ? frame.height : frame.width) / d.rows < 5 ? [] : labelFaults(seen, all.flatMap((a) => a.marks), far))], measured: true }
 }
 
+function betweenLines(seen: Seen): Frame | undefined {
+  const level = seen.paths.find((p) => p.stroke === grids.y)?.box, upright = seen.paths.find((p) => p.stroke === grids.x)?.box
+  return level === undefined || upright === undefined ? undefined : { x: level.x, width: level.width, y: upright.y, height: upright.height }
+}
 export function prove(seed: number, fonts: FontBook, change?: Partial<Drawing>): Proof {
   const d = { ...randomDrawing(seed), ...change }, chart = chartFor(d), about = JSON.stringify(d), whole = { x: 0, y: 0, width: d.width, height: d.height }
   if (typeof chart === 'string') return { seed, said: about, wrong: quiet.has(chart.split(':')[0] ?? '') || chart.startsWith('invalid: A growth arrow needs') ? [] : [`refused: ${chart}`], refused: chart, measured: false }
@@ -156,8 +160,8 @@ export function prove(seed: number, fonts: FontBook, change?: Partial<Drawing>):
   if (!seen.numbers.every((n) => Number.isFinite(n) && Math.abs(n) < 1e10)) wrong.push(`a coordinate is ${String(seen.numbers.find((n) => !Number.isFinite(n) || Math.abs(n) >= 1e10))}`)
   const room = 60, loose = seen.paths.find((p) => p.clip === undefined && !(inside(p.box, whole, room) && inside({ x: p.box.x + p.box.width, y: p.box.y + p.box.height }, whole, room)))
   if (loose !== undefined && wrong.length === 0) wrong.push(`drawn outside the chart, and not cut off: ${loose.path.slice(0, 200)}`)
-  const clip = seen.paths.find((p) => p.clip !== undefined)?.clip, frame = clip === undefined ? undefined : { x: clip.x + 1, y: clip.y + 1, width: clip.width - 2, height: clip.height - 2 }
-  if (clip !== undefined && !(inside(clip, whole, 10) && inside({ x: clip.x + clip.width, y: clip.y + clip.height }, whole, 10))) wrong.push(`the plot stands outside the chart: ${JSON.stringify(clip)}`)
+  const isBubble = d.kind === 'bubble', clip = seen.paths.find((p) => p.clip !== undefined)?.clip, frame = isBubble ? betweenLines(seen) : clip === undefined ? undefined : { x: clip.x + 1, y: clip.y + 1, width: clip.width - 2, height: clip.height - 2 }
+  if (clip !== undefined && !isBubble && !(inside(clip, whole, 10) && inside({ x: clip.x + clip.width, y: clip.y + clip.height }, whole, 10))) wrong.push(`the plot stands outside the chart: ${JSON.stringify(clip)}`)
   const closer = wrong.length > 0 || frame === undefined || !hasOwnColours(d) ? { wrong: [], measured: false } : measuredFaults(d, seen, frame)
   return { seed, said: about, wrong: [...wrong, ...closer.wrong], refused: undefined, measured: closer.measured }
 }

@@ -167,7 +167,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly removeRows = (id: SheetId, runs: readonly Run<'RowKey'>[], fill: readonly Run<'RowKey'>[], forget: boolean): void => this.#lines(id).rows.remove(runs, fill, forget)
   readonly removeColumns = (id: SheetId, runs: readonly Run<'ColumnKey'>[], fill: readonly Run<'ColumnKey'>[], forget: boolean): void => this.#lines(id).columns.remove(runs, fill, forget)
   readonly putOutside = (next: readonly OutsideBook[]): readonly OutsideBook[] => { const before = this.#outside; this.#outside = next; this.moved(); return before }
-  readonly beginBatch = (): void => { this.#seen = new SeenHere(this.#sheets.map(({ id, name }) => ({ id, name })), this.#sheets.flatMap((s) => s.parts.tables.map(({ id, name }) => ({ id, name })))) }
+  readonly beginBatch = (): void => { this.#seen = new SeenHere(this.#sheets.map(({ id, name }) => ({ id, name })), this.#sheets.flatMap((s) => s.parts.tables)) }
   readonly name = (made: Made): void => { this.#seen?.name(made) }
   readonly putSheets = (next: readonly Sheet[]): readonly Sheet[] => { const before = this.#sheets; this.#sheets = next; this.moved(); return before }
   readonly putNames = (next: readonly DefinedName[]): readonly DefinedName[] => { const before = this.#names; this.#names = next; this.renamed(); return before }

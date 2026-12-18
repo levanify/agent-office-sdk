@@ -55,7 +55,7 @@ describe('what a person decides about a file while others change it', () => {
     await page.getByText('Not saved yet').waitFor()
     await gives(id, 'ben', 'viewer')
     await kept.getByText('half a thought').waitFor()
-    await boss.do('share', { id, change: { kind: 'remove', from: emailOf(acme, 'ben') } })
+    await boss.approve(await boss.do('share', { id, change: { kind: 'remove', from: emailOf(acme, 'ben') } }))
     await page.getByText('You cannot open this file any more').waitFor()
     await kept.getByRole('button', { name: 'Copy' }).click()
     await page.getByText('Copied what you typed').waitFor()

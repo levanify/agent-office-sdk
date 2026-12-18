@@ -161,7 +161,7 @@ export type Open = FileConnection<Reader, Page>
 export async function open(server: SmallServer, id: string, more: Partial<FileParts<Reader, Page>> = {}): Promise<Open> {
   const door = server.doorFor(id, id), wire = new Wire(door, new Calls(door, new Lifetime(), () => undefined), () => Promise.resolve('t'))
   const nothing = (): void => undefined
-  return new FileConnection<Reader, Page>({ type: page, wire, id: 'a_1', kind: 'spreadsheet', snapshot: await wire.snapshot('a_1'), me: { id, name: id, colour: '#000', connection: '' }, openFile: nothing, serverDoes: undefined, toReview: nothing, toApprove: nothing, othersChanged: nothing, placed: nothing, titled: nothing, mayLess: nothing, endedFor: nothing, kept: [], ...more })
+  return new FileConnection<Reader, Page>({ type: page, wire, id: 'a_1', kind: 'spreadsheet', snapshot: await wire.snapshot('a_1'), me: { id, name: id, colour: '#000', connection: '' }, openFile: nothing, serverDoes: undefined, toReview: nothing, toApprove: nothing, othersChanged: nothing, placed: nothing, titled: nothing, mayLess: nothing, endedFor: nothing, onlyReads: () => false, stopped: nothing, kept: [], ...more })
 }
 export const ready = (file: Open): Promise<void> => until(() => file.view().connected, 'connected')
 export const type = (file: Open, key: string, value: number): void => { file.edit([{ edit: 'write', key, value }], `Wrote ${value} in ${key}`) }

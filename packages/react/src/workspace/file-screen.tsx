@@ -65,7 +65,7 @@ function atPlace({ name, place }: PersonHere, addressOf: AddressOf): string {
 }
 interface Head { readonly id: string; readonly host: WorkHost<HasMargin>; readonly place: string | undefined; readonly beside: Beside | undefined; readonly onToggle: (which: Beside) => () => void }
 function FileHead({ id, host, place, beside, onToggle }: Head): ReactNode {
-  const { library, follow } = useConnection(), { role, people, kind, comments, sources, addressOf } = useStore(host), { title } = useTitle(id), [asking, setAsking] = useState<'name' | 'share' | undefined>(undefined), entry = { id, kind, title }
+  const { library, follow } = useConnection(), { role, hasRole, people, kind, comments, sources, addressOf } = useStore(host), { title } = useTitle(id), [asking, setAsking] = useState<'name' | 'share' | undefined>(undefined), entry = { id, kind, title }
   const open = comments.filter((comment) => comment.open).length, leave = (): void => { setAsking(undefined) }
   return <header className="ao-file-head">
     <KindIcon kind={kind} />
@@ -73,11 +73,11 @@ function FileHead({ id, host, place, beside, onToggle }: Head): ReactNode {
     <FileStatus host={host} />
     <span className="ao-spread" />
     <Here people={people} addressOf={addressOf} onGo={(person) => { if (person.place !== undefined) host.goTo(person.place) }} />
-    {atLeast(role, 'commenter') ? <span className="ao-counted"><IconPress says={open === 0 ? 'Comments' : `Comments, ${open} open`} icon="comment" on={beside === 'comments'} onPress={onToggle('comments')} />{open === 0 ? null : <small aria-hidden="true">{open}</small>}</span> : null}
-    {atLeast(role, 'editor') ? <IconPress says="History" icon="history" on={beside === 'history'} onPress={onToggle('history')} /> : null}
+    {atLeast(hasRole, 'commenter') ? <span className="ao-counted"><IconPress says={open === 0 ? 'Comments' : `Comments, ${open} open`} icon="comment" on={beside === 'comments'} onPress={onToggle('comments')} />{open === 0 ? null : <small aria-hidden="true">{open}</small>}</span> : null}
+    {atLeast(hasRole, 'editor') ? <IconPress says="History" icon="history" on={beside === 'history'} onPress={onToggle('history')} /> : null}
     {kind === 'spreadsheet' && sources.length > 0 ? <IconPress says="Sources" icon="source" on={beside === 'sources'} onPress={onToggle('sources')} /> : null}
-    <Downloads id={id} kind={kind} full={atLeast(role, 'editor')} place={place} />
-    {role === 'owner' ? <Press says="Share" icon="share" look="plain" onPress={() => { setAsking('share') }} /> : null}
+    <Downloads id={id} kind={kind} full={atLeast(hasRole, 'editor')} place={place} />
+    {hasRole === 'owner' ? <Press says="Share" icon="share" look="plain" onPress={() => { setAsking('share') }} /> : null}
     {asking === 'name' ? <AskName title="Rename" label="Name" initialName={title} go="Rename" onName={async (name) => { follow(await library.rename(entry, name, ''), () => undefined) }} onLeave={leave} /> : null}
     {asking === 'share' ? <Sharing entry={entry} onLeave={leave} /> : null}
   </header>

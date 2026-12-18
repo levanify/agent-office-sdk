@@ -17,6 +17,7 @@ export interface WorkView<Reader> extends FileView<Reader> {
   readonly kind: FileKind
   readonly line: LineState
   readonly ended: Ended | undefined
+  readonly hasRole: Role
   readonly toAsk: readonly Lost[]
   readonly kept: readonly Kept[]
   readonly source: CitedPage | undefined
@@ -50,6 +51,8 @@ export interface FileParts<Reader, Writer extends Reader> {
   readonly titled: (title: string) => void
   readonly mayLess: (kept: readonly Kept[]) => void
   readonly endedFor: () => void
+  readonly onlyReads: () => boolean
+  readonly stopped: () => void
   readonly kept: readonly Kept[]
 }
 
@@ -218,7 +221,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   }
   #change(make: (changeId: string) => ReturnType<LocalCopy<Reader, Writer>['again']>, otherwise?: (changeId: string) => void): string | Attempt {
     if (this.#ended !== undefined) return { index: 0, refusal: refuse('not_allowed', 'This file is closed') }
-    if (this.#role === 'viewer') return { index: 0, refusal: refuse('not_allowed', 'You can look at this file, and not change it') }
+    if (this.#may === 'viewer') return { index: 0, refusal: refuse('not_allowed', 'You can look at this file, and not change it') }
     const changeId = this.#wire.calls.freshChangeId(), made = make(changeId)
     if ('refusal' in made) {
       if (otherwise === undefined || !this.#context.lacked) return made
@@ -295,12 +298,14 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     if (this.#holds.refused(message.turn, { reason: message.refused, message: message.message, by: person })) return
     this.#add(this.#copy.refused(message.turn, { refused: message.refused, message: message.message }), person)
     this.#catchUp.answered(message.turn)
+    if (message.refused === 'not_allowed') this.#parts.stopped()
   }
   #reload(snapshot: Snapshot, saved: ReadonlySet<string>, later: readonly Change[]): void {
     this.#add(this.#copy.reload(snapshot.bytes, snapshot.revision, saved))
     for (const change of later) this.#take(change)
     this.#changed()
   }
+  get #may(): Role { return this.#parts.onlyReads() ? 'viewer' : this.#role }
   #closed(why: Extract<FromServer, { readonly kind: 'closed' }>['why']): void {
     if (why === 'maintenance' || why === 'moved') { this.#holds.lineLost(); this.#line.closedBy(why) } else if (why === 'restored') this.#line.dial()
     else if (why === 'deleted') this.#end(why)
@@ -348,9 +353,9 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#letFinish()
   }
   #look(): WorkView<Reader> {
-    const { reader } = this.#copy, connected = this.#state === 'connected', isOpen = this.#ended === undefined, may = this.#role !== 'viewer' && isOpen && connected
+    const { reader } = this.#copy, connected = this.#state === 'connected', isOpen = this.#ended === undefined, may = this.#may !== 'viewer' && isOpen && connected
     return {
-      id: this.#parts.id, kind: this.#parts.kind, reader, version: this.#copy.version, revision: this.#copy.revision, title: this.#title, role: this.#role,
+      id: this.#parts.id, kind: this.#parts.kind, reader, version: this.#copy.version, revision: this.#copy.revision, title: this.#title, role: this.#may, hasRole: this.#role,
       me: this.#people.find((p) => p.connection === this.#connection) ?? this.#parts.me, people: isOpen ? this.#people.filter((p) => p.connection !== this.#connection) : [], held: this.#holds.others,
       waiting: isOpen ? this.#copy.waiting.length + this.#work.waiting.length + this.#steps.running + this.#sending : 0, unfinished: isOpen ? this.#drafts.unfinished + this.#lost.length : 0,
       connected, line: this.#state, ended: this.#ended, kept: this.#kept, canUndo: may && this.#steps.canUndo, canRedo: may && this.#steps.canRedo,

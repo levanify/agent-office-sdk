@@ -1,6 +1,6 @@
 import { isRefusal, type Refusal } from '@office/core'
 import { Hono, type Context } from 'hono'
-import { inWords } from '../store/day-in-words.ts'
+import { inWords } from '../access/day-in-words.ts'
 import { formOf } from './answers.ts'
 import { cookieKey } from './caller.ts'
 import type { Doors } from './doors.ts'
@@ -22,9 +22,9 @@ export function movingPages(doors: Doors): Hono {
     const no = await run(key), its = await settings.movesFrom(key), status = no === undefined ? 200 : 403
     if (isRefusal(its)) return toSignIn(c)
     if (its.from !== undefined) return page(c, `${name} will move`, html`${bad(no)}<p>From ${inWords(its.from)} on, the person who looks after this server can make the copy. Give them this ID: <b>${id}</b></p><p>Everybody sees a note about it until then. While the copy is made nobody can open ${name}. It opens again on the new server.</p>
-      <form method="post" action="${at}/cancel"><button>Do not move</button></form>`, { status })
+      <form method="post" action="${at}/cancel"><button>Do not move</button></form><p><a href="/">Back to the files</a></p>`, { status })
     return page(c, `Move ${name} to another server`, html`${bad(no)}<p>Everything goes along: files with their history, folders, people and sharing. Keys, connected agents and open invitations do not. An administrator approves a list of the people before anybody gets in on the new server.</p><p>${aboutFiles}. If there are such files, their owners have 7 days before the copy can be made.</p>
-      <form method="post" action="${at}"><label>The code of the new server<textarea name="code" rows="6" autocomplete="off" required></textarea></label><button>Ask for the move</button></form>`, { status })
+      <form method="post" action="${at}"><label>The code of the new server<textarea name="code" rows="6" autocomplete="off" required></textarea></label><button>Ask for the move</button></form><p><a href="/">Back to the files</a></p>`, { status })
   }
   app.get(at, (c) => shows(c, () => Promise.resolve(undefined)))
   app.post(at, (c) => shows(c, async (key) => { const done = await settings.askToMove(key, (await formOf(c)).get('code') ?? '', doors.now()); return isRefusal(done) ? done : undefined }))

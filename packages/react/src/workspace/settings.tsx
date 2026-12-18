@@ -8,10 +8,11 @@ import { useMoments } from '../hooks/moment.ts'
 import { originOf, saveText } from '../hooks/page.ts'
 import { useConnection, useOffice } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
+import { ThisOrganisation } from './settings-organisation.tsx'
 import { Invites, Left, Ownerless, People, Teams } from './settings-people.tsx'
 
 export function SettingsScreen({ me }: { readonly me: Me }): ReactNode {
-  return <section className="ao-page" aria-label="Settings"><h1>Settings</h1><Agents me={me} />{me.administrator ? <><People me={me} /><Left /><Teams /><Invites /><Ownerless /><SigningKeys /></> : null}</section>
+  return <section className="ao-page" aria-label="Settings"><h1>Settings</h1><Agents me={me} />{me.administrator ? <><People me={me} /><Left /><Teams /><Invites /><Ownerless /><SigningKeys /><ThisOrganisation me={me} /></> : null}</section>
 }
 function Agents({ me }: { readonly me: Me }): ReactNode {
   const { keys, pages } = useConnection(), { settings } = useOffice(), work = useWork(), moments = useMoments(), [name, setName] = useState(''), [onlyReads, setOnlyReads] = useState(false), [made, setMade] = useState<string | undefined>(undefined)

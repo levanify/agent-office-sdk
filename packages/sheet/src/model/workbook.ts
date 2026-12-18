@@ -44,7 +44,7 @@ export interface SheetReader {
 export interface Made { readonly as: string; readonly kind: 'rows' | 'columns' | 'sheet' | 'other'; readonly sheet: SheetId | undefined; readonly id: string; readonly row?: RowKey; readonly column?: ColumnKey }
 export interface Seen {
   readonly sheets: readonly { readonly id: SheetId; readonly name: string }[]
-  readonly tables: readonly { readonly id: TableId; readonly name: string }[]
+  readonly tables: readonly { readonly id: TableId; readonly name: string; readonly columns: readonly { readonly column: ColumnKey; readonly name: string }[] }[]
   readonly rows: (sheet: SheetId) => AxisReader<'RowKey'> | undefined
   readonly columns: (sheet: SheetId) => AxisReader<'ColumnKey'> | undefined
   readonly made: readonly Made[]

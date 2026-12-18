@@ -33,6 +33,7 @@ export interface OpenFile {
   readonly changeFor: (recorded: Recorded, role: Role) => Recorded | 'open it again'
   readonly signedBy: (edits: readonly StoredEdit[]) => readonly string[]
   readonly contentIn: (place: Place) => ReadonlyMap<Place, string>
+  readonly cellsWritten: (edit: StoredEdit) => readonly Place[]
   readonly halvesOf: (edit: StoredEdit) => readonly StoredEdit[] | undefined
   readonly whatIsLeft: (edit: StoredEdit) => StoredEdit | undefined
   readonly overWhatIsThere: (edit: StoredEdit) => StoredEdit | undefined
@@ -84,6 +85,7 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       changeFor: (recorded, role) => type.changeFor(recorded, role, file.reader),
       signedBy: (edits) => type.signedBy?.(edits) ?? [],
       contentIn: (place) => type.contentIn?.(file.reader, place) ?? new Map<Place, string>(),
+      cellsWritten: (edit) => type.cellsWritten?.(file.reader, edit) ?? [],
       halvesOf: (edit) => type.halvesOf?.(file.reader, edit),
       whatIsLeft: (edit) => type.whatIsLeft?.(file.reader, edit),
       overWhatIsThere: (edit) => type.overWhatIsThere?.(file.reader, edit),

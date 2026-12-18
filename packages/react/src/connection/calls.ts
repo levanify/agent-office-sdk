@@ -34,11 +34,11 @@ export function freshId(length = 20): string {
 export class Calls {
   readonly #door: Door
   readonly #life: Lifetime
-  readonly #signedOut: () => void
+  readonly #signedOut: (why: string | undefined) => void
   #generation: string | undefined
   #identity = 0
   #server: Promise<Described | undefined> | undefined
-  constructor(door: Door, life: Lifetime, signedOut: () => void) {
+  constructor(door: Door, life: Lifetime, signedOut: (why: string | undefined) => void) {
     this.#door = door
     this.#life = life
     this.#signedOut = signedOut
@@ -101,7 +101,7 @@ export class Calls {
     if (answer.status >= 200 && answer.status < 300) return answer
     const said = Wrong.safeParse(readJson(await answer.text()))
     const reason = said.data?.reason ?? said.data?.refused ?? said.data?.code ?? reasonOf(answer.status)
-    if (answer.status === 401) this.#signedOut()
-    throw new Failure(reason === 'no_session' ? 'signed_out' : reason, said.data?.message ?? messageOf(answer.status))
+    if (answer.status === 401) this.#signedOut(reason === 'closed' ? said.data?.message : undefined)
+    throw new Failure(reason === 'no_session' || reason === 'closed' ? 'signed_out' : reason, said.data?.message ?? messageOf(answer.status))
   }
 }

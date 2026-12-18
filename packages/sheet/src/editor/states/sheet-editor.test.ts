@@ -6,7 +6,7 @@ import { keyboardIn, questionShown, sheetEditor, type EditorEvent, type SheetEdi
 type Step = (s: SheetEditor, e: EditorEvent) => SheetEditor
 interface Text { readonly where: 'field' | 'sent' | 'question'; readonly at: string; readonly text: string }
 interface Meant { readonly texts: readonly Text[]; readonly at: string; readonly asks: number }
-interface Case { readonly event: EditorEvent; readonly then?: EditorEvent; readonly says: string; readonly meant: (m: Meant, s: SheetEditor) => Meant }
+interface Case { readonly event: EditorEvent; readonly next?: EditorEvent; readonly says: string; readonly meant: (m: Meant, s: SheetEditor) => Meant }
 const spots = [{ row: 1, column: 1 }, { row: 1, column: 2 }] as const, sheets = ['one', 'two'] as const
 const name = (sheet: string, at: Spot): string => `${sheet} ${at.row}:${at.column}`
 const keysOf = ({ row, column }: Spot): SpotKeys => ({ row: RowKey.parse(row), column: ColumnKey.parse(column) })
@@ -40,7 +40,7 @@ function possible(s: SheetEditor): readonly Case[] {
   for (const t of s.sending) {
     const of = (m: Meant): Text | undefined => m.texts.find((x) => x.where === 'sent' && x.at === name(t.sheet, t.at) && x.text === t.text)
     list.push({ event: { kind: 'saved', id: t.id }, says: 'saved', meant: (m) => { const x = of(m); return x === undefined ? m : instead(m, x) } })
-    list.push({ event: { kind: 'saved', id: t.id }, then: { kind: 'ask', question: { kind: 'notSaved', sheet: t.sheet, cell: t.cell, text: t.text, draft: t.draft, why: 'refused', message: '' } }, says: 'refused', meant: (m) => { const x = of(m); return x === undefined ? m : instead(m, x, { ...x, where: 'question' }) } })
+    list.push({ event: { kind: 'saved', id: t.id }, next: { kind: 'ask', question: { kind: 'notSaved', sheet: t.sheet, cell: t.cell, text: t.text, draft: t.draft, why: 'refused', message: '' } }, says: 'refused', meant: (m) => { const x = of(m); return x === undefined ? m : instead(m, x, { ...x, where: 'question' }) } })
   }
   if (s.questions.length < 2) list.push({ event: { kind: 'ask', question: { kind: 'refused', says: '', message: '' } }, says: 'ask', meant: (m) => ({ ...m, asks: m.asks + 1 }) })
   for (const q of s.questions) {
@@ -75,8 +75,8 @@ function walk(step: Step, longest: number, mostTexts: number): { readonly states
   let steps = 0
   for (let here = queue.pop(); here !== undefined; here = queue.pop()) {
     let ways = 0
-    for (const { event, then, says, meant: means } of possible(here.s)) {
-      const once = step(here.s, event), after = then === undefined ? once : step(once, then), m = means(here.m, here.s), wrong = broken(after, m)
+    for (const { event, next, says, meant: means } of possible(here.s)) {
+      const once = step(here.s, event), after = next === undefined ? once : step(once, next), m = means(here.m, here.s), wrong = broken(after, m)
       steps++
       if (wrong !== undefined) return { states: seen.size, steps, wrong: `${wrong}, after ${here.path} ${says}` }
       if (after !== here.s) ways++

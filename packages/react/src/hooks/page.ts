@@ -75,4 +75,5 @@ export const standsBefore = (door: HTMLElement | null): (() => void) | undefined
   door.querySelector('input')?.focus()
   return () => { if (was instanceof HTMLElement) queueMicrotask(() => { if (was.isConnected) was.focus({ preventScroll: true }) }) }
 }
+export const keysToFile = (): void => { queueMicrotask(() => { [...document.querySelectorAll<HTMLTextAreaElement>('.ao-editor textarea:not(.ao-input, .ao-notes)')].find((field) => field.checkVisibility())?.focus({ preventScroll: true }) }) }
 export const letGoOfKeys = ({ currentTarget, detail }: { readonly currentTarget: HTMLElement; readonly detail: number }): void => { if (detail > 0) currentTarget.blur() }

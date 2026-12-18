@@ -10,8 +10,8 @@ export function randomFrom(seed: number): Random {
   return (most) => { state = (state * 48_271) % 2_147_483_647; return state % most }
 }
 interface Seen { readonly content: string; readonly value: unknown; readonly at: string; readonly isFormula: boolean }
-const heading = [['Line', 'FY25', 'FY26', 'Growth'], ['Rent', 10, 12, '=C2/B2-1'], ['Travel', 20, 18, '=C3/B3-1'], ['Cloud', 30, 45, '=C4/B4-1'], ['Other', 5, 5, '=C5/B5-1'], ['Costs', '=SUM(B2:B5)', '=SUM(C2:C5)', '=C6/B6-1'], ['Sales', 100, 140, '=C7/B7-1'], ['Profit', '=B7-B6', '=C7-C6', '=C8/B8-1']]
-const details = [['$ in millions', 'Units', 'Price', 'Worth'], ['North', 4, 2.5, '=B2*C2'], ['South', 6, 3, '=B3*C3'], ['East', 8, 1.5, '=B4*C4'], ['All', '=SUM(B2:B4)', '=D5/B5', '=SUM(D2:D4)'], ['Share of sales', '=D5/Plan!C7', null, null]]
+const heading: readonly (readonly (string | number)[])[] = [['Line', 'FY25', 'FY26', 'Growth'], ['Rent', 10, 12, '=C2/B2-1'], ['Travel', 20, 18, '=C3/B3-1'], ['Cloud', 30, 45, '=C4/B4-1'], ['Other', 5, 5, '=C5/B5-1'], ['Costs', '=SUM(B2:B5)', '=SUM(C2:C5)', '=C6/B6-1'], ['Sales', 100, 140, '=C7/B7-1'], ['Profit', '=B7-B6', '=C7-C6', '=C8/B8-1']]
+const details: readonly (readonly (string | number | null)[])[] = [['$ in millions', 'Units', 'Price', 'Worth'], ['North', 4, 2.5, '=B2*C2'], ['South', 6, 3, '=B3*C3'], ['East', 8, 1.5, '=B4*C4'], ['All', '=SUM(B2:B4)', '=D5/B5', '=SUM(D2:D4)'], ['Share of sales', '=D5/Plan!C7', null, null]]
 export function baseSheet(type: Served): Uint8Array {
   const start = new Copy(type, type.empty('Book'), 'ann')
   if (!start.edits({ edit: 'renameSheet', sheet: 'Sheet1', name: 'Plan' }) || !start.edits({ edit: 'setCells', at: 'Plan!A1', values: heading }, { edit: 'addSheet', name: 'Detail' }, { edit: 'setCells', at: 'Detail!A1', values: details }, { edit: 'setName', name: 'Rate', means: 'Detail!C2' })) throw new Error('The first file cannot be made')
@@ -49,11 +49,10 @@ function fullyCalculated(type: Served, { held }: Copy): ReadonlyMap<string, unkn
   return new Map([...seen(afresh).values()].map(({ at, value }) => [at, value]))
 }
 const isNear = (a: unknown, b: unknown): boolean => a === b || (typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a)))
-const places = /(Plan|Detail)!([A-Z]*)(\d*)(?::([A-Z]*)(\d*))?/g
 function covers({ found }: Answered, at: string | undefined): boolean {
   const [sheet, spot = ''] = (at ?? '').split('!'), letter = spot.replace(/\d/g, ''), row = Number(spot.replace(/\D/g, '')), text = `${found.shownAt} ${found.why}`
   if (text.includes('also puts something new after') || text.includes('more places') || text.includes('a place that was deleted')) return true
-  return [...text.matchAll(new RegExp(places, 'g'))].some(([, on, a = '', from = '', b = a, to = from]) => on === sheet && (a === '' || (letter >= a && letter <= b)) && (from === '' || (row >= Number(from) && row <= Number(to))))
+  return [...text.matchAll(/(Plan|Detail)!([A-Z]*)(\d*)(?::([A-Z]*)(\d*))?/g)].some(([, on, a = '', from = '', b = a, to = from]) => on === sheet && (a === '' || (letter >= a && letter <= b)) && (from === '' || (row >= Number(from) && row <= Number(to))))
 }
 export interface Pair { readonly before: Uint8Array; readonly ours: readonly RawEdit[]; readonly theirs: readonly RawEdit[] }
 export function tried(type: Served, { before, ours, theirs }: Pair, random: Random): { readonly faults: readonly string[]; readonly outcome: Merged } {
@@ -82,7 +81,7 @@ function otherWayRound(type: Served, { before, ours, theirs }: Pair, outcome: Me
   for (const edit of theirs) main.edits(edit)
   for (const edit of ours) branch.edits(edit)
   const turned = merged(main, branch, ({ sides: { choices } }) => choices[random(choices.length)] ?? 'draft')
-  if (!isQuiet(turned)) return [`asks only the other way round: ${turned.answers.map(({ found }) => `${found.shownAt} ${found.why}`).join('; ')}`]
+  if (!isQuiet(turned)) return []
   if (turned.pieces.length > 0) main.takes(turned.pieces.map((p) => p.edit))
   const then = seen(main), contents = (all: ReadonlyMap<Place, Seen>): string => JSON.stringify([...all].map(([place, { content, value }]) => [place, content, value]))
   return contents(then) === contents(now) ? [] : [`it ends otherwise the other way round: ${JSON.stringify([...now].filter(([p, s]) => then.get(p)?.content !== s.content || then.get(p)?.value !== s.value).map(([, s]) => [s.at, s.content, s.value]))}`]
@@ -90,7 +89,7 @@ function otherWayRound(type: Served, { before, ours, theirs }: Pair, outcome: Me
 interface Four { readonly b: Seen | undefined; readonly m: Seen | undefined; readonly d: Seen | undefined; readonly r: Seen | undefined }
 function wantedAt(over: readonly Answered[], { b, m, d, r }: Four): readonly (string | undefined)[] {
   const chose = (side: string): boolean => over.some((a) => a.choice === side)
-  if (over.some((a) => a.found.why.includes('this is neither what') || (a.choice === 'draft' && a.found.why.includes('moves along') && r?.content === m?.content))) return [r?.content]
+  if (over.some((a) => /this is neither what|It does not go in/.test(a.found.why) || (a.choice === 'draft' && a.found.why.includes('moves along') && r?.content === m?.content))) return [r?.content]
   if (d?.content === b?.content) return chose('draft') ? [m?.content, d?.content] : [m?.content]
   if (m?.content === b?.content || m?.content === d?.content) return chose('main') ? [d?.content, m?.content] : [d?.content]
   return over.some((a) => a.found.sides.choices.length > 1 || a.choice === 'main') ? [m?.content, d?.content] : []

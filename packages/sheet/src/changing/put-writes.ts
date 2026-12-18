@@ -41,14 +41,23 @@ export function putWrites(to: Recording, id: SheetId, writes: readonly Write[], 
 const boxesOf = (sheet: SheetReader, spots: readonly Spot[]): readonly Box[] => spots.flatMap(({ row, column }) => boxIn(sheet, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }) ?? [])
 const headingsIn = (sheet: SheetReader): ReadonlySet<string> => new Set(sheet.parts.tables.flatMap((t) => (t.headings ? t.columns.map((c) => `${t.area.fromRow}/${c.column}`) : [])))
 function putHeadings(to: Recording, id: SheetId, writes: readonly Write[]): void {
-  for (const { row, column, content } of writes) {
-    const table = to.sheet(id).parts.tables.find((t) => t.headings && t.area.fromRow === row && t.columns.some((c) => c.column === column)), old = table?.columns.find((c) => c.column === column)
-    if (table === undefined || old === undefined) continue
-    const others = table.columns.filter((c) => c !== old).map((c) => c.name), wanted = content.formula === undefined ? asText(content.typed ?? null).trim() : '', name = wanted === '' ? freeHeading(others) : uniqueName(wanted, others)
-    to.content(id, row, column, { typed: name })
-    if (name === old.name) continue
-    to.part(id, 'tables', to.sheet(id).parts.tables.map((t) => (t.id === table.id ? { ...t, columns: t.columns.map((c) => (c.column === column ? { ...c, name: words(name) } : c)) } : t)))
-    renameHeadings(to, table.name, new Map([[old.name, name]]))
+  for (const table of to.sheet(id).parts.tables) {
+    const own = new Map(table.headings ? writes.flatMap((w) => (w.row === table.area.fromRow && table.columns.some((c) => c.column === w.column) ? [[w.column, w.content] as const] : [])) : [])
+    if (own.size === 0) continue
+    const taken: string[] = table.columns.filter((c) => !own.has(c.column)).map((c) => c.name), renamed = new Map<string, string>()
+    const columns = table.columns.map((c) => {
+      const content = own.get(c.column)
+      if (content === undefined) return c
+      const wanted = content.formula === undefined ? asText(content.typed ?? null).trim() : '', name = wanted === '' ? freeHeading(taken) : uniqueName(wanted, taken)
+      taken.push(name)
+      to.content(id, table.area.fromRow, c.column, { typed: name })
+      if (name === c.name) return c
+      renamed.set(c.name, name)
+      return { ...c, name: words(name) }
+    })
+    if (renamed.size === 0) continue
+    to.part(id, 'tables', to.sheet(id).parts.tables.map((t) => (t.id === table.id ? { ...t, columns } : t)))
+    renameHeadings(to, table.name, renamed)
   }
 }
 export const headingText = (cell: Cell | undefined): string => asText(shownValue(cell)).trim()

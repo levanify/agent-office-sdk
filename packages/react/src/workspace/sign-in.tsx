@@ -8,7 +8,7 @@ import { useStore } from '../hooks/use-store.ts'
 import { useWork } from '../hooks/use-work.ts'
 
 const shortest = 12
-export function SignIn({ again }: { readonly again: boolean }): ReactNode {
+export function SignIn({ again, why }: { readonly again: boolean; readonly why: string | undefined }): ReactNode {
   const { session, ways } = useConnection(), known = useStore(ways), [words] = useState(arrivalWords), [isNew, setNew] = useState(words.key !== undefined || words.invite !== undefined), work = useWork()
   const [email, setEmail] = useState(words.email ?? ''), [password, setPassword] = useState(''), [name, setName] = useState(''), [key, setKey] = useState(words.key ?? words.invite ?? '')
   const linked = words.key !== undefined || words.invite !== undefined, joins = !isNew && words.invite !== undefined
@@ -25,7 +25,7 @@ export function SignIn({ again }: { readonly again: boolean }): ReactNode {
   return <form className="ao-sign-in" onSubmit={submit}>
     <p className="ao-brand"><Icon name="sheet" />Agent Office</p>
     <h1>{isNew ? 'Make your account' : joins ? 'Sign in to join' : again ? 'Sign in again' : 'Sign in'}</h1>
-    {again && !isNew ? <p className="ao-hint">Your session has ended. What you typed is kept here, and is saved after you sign in.</p> : null}
+    {why !== undefined && !isNew ? <p className="ao-hint">{why}.</p> : again && !isNew ? <p className="ao-hint">Your session has ended. What you typed is kept here, and is saved after you sign in.</p> : null}
     {known.state === 'ready' && known.value.length > 0 && words.key === undefined ? <><div className="ao-ways">{known.value.map((way) => <Company key={way.name} way={way} invite={words.invite} again={again} />)}</div><p className="ao-or">or</p></> : null}
     {isNew && !linked ? <Labelled says="Key from your invitation or from the server"><input className="ao-input" value={key} required autoComplete="off" onChange={(event) => { setKey(event.currentTarget.value) }} /></Labelled> : null}
     <Labelled says="Email address"><input className="ao-input" type="email" required autoComplete="username" value={email} onChange={(event) => { setEmail(event.currentTarget.value) }} /></Labelled>
@@ -39,14 +39,16 @@ export function SignIn({ again }: { readonly again: boolean }): ReactNode {
 function Company({ way, invite, again }: { readonly way: Way; readonly invite: string | undefined; readonly again: boolean }): ReactNode {
   return <a className="ao-press" data-look="plain" href={`${way.address}?${new URLSearchParams({ next: hereAfterSignIn(), ...(invite === undefined ? {} : { invite }) }).toString()}`} target={again ? '_blank' : undefined} rel={again ? 'noopener' : undefined}>{way.title}</a>
 }
-export function ChooseOrganisation({ arrival }: { readonly arrival: Arrival }): ReactNode {
-  const { session } = useConnection(), work = useWork(), [name, setName] = useState(''), first = arrival.organisations.length === 0
+export function ChooseOrganisation({ arrival: { organisations, closed } }: { readonly arrival: Arrival }): ReactNode {
+  const { session } = useConnection(), work = useWork(), [name, setName] = useState(''), [another, setAnother] = useState(false), none = organisations.length === 0, names = none && (closed.length === 0 || another)
   const submit = (event: SubmitEvent<HTMLFormElement>): void => { event.preventDefault(); if (name.trim() !== '') work.run(() => session.found(name.trim())) }
   return <form className="ao-sign-in" onSubmit={submit}>
-    <h1>{first ? 'Name your organisation' : 'Where do you want to work?'}</h1>
-    {first ? <><p className="ao-hint">Files, people and sharing belong to an organisation. You will be its administrator.</p><Labelled says="Name of the organisation"><input className="ao-input" autoComplete="organization" value={name} maxLength={100} onChange={(event) => { setName(event.currentTarget.value) }} /></Labelled></>
-      : <div className="ao-choosing">{arrival.organisations.map((o) => <button key={o.id} type="button" className="ao-item" disabled={work.busy} onClick={() => { work.run(() => session.choose(o.id)) }}>{o.name}</button>)}</div>}
+    <h1>{names ? 'Name your organisation' : none ? 'You cannot go in now' : 'Where do you want to work?'}</h1>
+    {another ? null : closed.map((one) => <div key={one.id} className="ao-closed"><p>{one.says}.</p>{one.mayBringBack ? <Press says={`Bring ${one.name} back`} look={none ? 'main' : 'plain'} off={work.busy} onPress={() => { work.run(() => session.bringBack(one.id)) }} /> : null}</div>)}
+    {none ? null : <div className="ao-choosing">{organisations.map((o) => <button key={o.id} type="button" className="ao-item" disabled={work.busy} onClick={() => { work.run(() => session.choose(o.id)) }}>{o.name}</button>)}</div>}
+    {names ? <><p className="ao-hint">Files, people and sharing belong to an organisation. You will be its administrator.</p><Labelled says="Name of the organisation"><input className="ao-input" autoComplete="organization" value={name} maxLength={100} onChange={(event) => { setName(event.currentTarget.value) }} /></Labelled></> : null}
     <Wrong failure={work.failure} />
-    {first ? <button type="submit" className="ao-press" data-look="main" disabled={work.busy || name.trim() === ''}>Continue</button> : null}
+    {names ? <button type="submit" className="ao-press" data-look="main" disabled={work.busy || name.trim() === ''}>Continue</button> : null}
+    {none && closed.length > 0 ? <Press says={another ? 'Back' : 'Make a new organisation'} onPress={() => { setAnother(!another); work.clear() }} /> : null}
   </form>
 }

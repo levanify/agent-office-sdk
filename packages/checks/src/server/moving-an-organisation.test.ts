@@ -9,7 +9,7 @@ import { pausedAfter, waitsOrEnds } from './pausing.ts'
 import { foundAnywhere, rowsOf } from './searched-everywhere.ts'
 import { agentOf, Caller, comesBack, company, good, holding, idIn, joins, makePlace, openOffice, saying, type Company, type Place } from './test-office.ts'
 
-const own = newMoveKey(), comesLater = { refused: 'again' }, shut = { refused: 'no_session' }
+const own = newMoveKey(), comesLater = { refused: 'again' }, shut = { refused: 'closed' }
 interface Filled { readonly its: Company; readonly ben: Caller; readonly cleo: Caller; readonly plan: string; readonly secret: string }
 
 describe('moving an organisation', () => {
@@ -72,6 +72,7 @@ describe('moving an organisation', () => {
     expect(await office.settings.askToMove(its.boss.key, 'office-move-abc', new Date())).toMatchObject({ refused: 'invalid' })
     const at = new Date('2027-01-10T10:00:00Z')
     expect(await office.settings.askToMove(its.boss.key, own.code, at)).toEqual({ from: new Date('2027-01-17T10:00:00Z') })
+    expect((await new Browser(`http://127.0.0.1:${port}`).send('GET', '/v1/me', undefined, { authorization: `Bearer ${ben.key}` })).json).toMatchObject({ notice: saying('boss has asked to move asking to another server, from 17 January 2027 on') })
     expect((await new Browser(`http://127.0.0.1:${port}`).send('GET', '/v1/me', undefined, { authorization: `Bearer ${ben.key}` })).json).toMatchObject({ notice: saying('whoever runs the new server can reach everything') })
     await expect(goesOut(all, await folder())).rejects.toMatchObject({ reason: 'not_yet' })
     expect(await ben.lines(all.plan)).toEqual(['The second plan', '5'])

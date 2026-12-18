@@ -33,19 +33,23 @@ export function tableCalled(token: Token, known: ReadonlySet<string>, name: stri
 }
 export function withTablesNow(book: WorkbookReader, formula: Formula): Formula {
   const now = book.sheets.flatMap((s) => s.parts.tables), taken = new Set([...now, ...book.names].map((t) => t.name.toLowerCase()))
-  return (book.seen?.tables ?? []).reduce((read, { id, name }) => {
-    const next = now.find((t) => t.id === id)?.name, before = name.toLowerCase()
-    return next === undefined || next === name || taken.has(before) ? read : withTokens(read, (t, known) => tableCalled(t, known, before, next))
+  return (book.seen?.tables ?? []).reduce((read, { id, name, columns }) => {
+    const table = now.find((t) => t.id === id), before = name.toLowerCase()
+    if (table === undefined) return read
+    const headings = new Set(table.columns.map((c) => c.name.toLowerCase())), names = new Map(columns.flatMap((c) => { const next = table.columns.find((n) => n.column === c.column)?.name; return next === undefined || headings.has(c.name.toLowerCase()) ? [] : [[c.name.toLowerCase(), next] as const] }))
+    const called = table.name === name || taken.has(before) ? read : withTokens(read, (t, known) => tableCalled(t, known, before, table.name))
+    return names.size === 0 ? called : withTokens(called, (t) => headed(t, table.name.toLowerCase(), names))
   }, formula)
 }
 const named = (name: string, names: ReadonlyMap<string, string>): string => names.get(name.toLowerCase()) ?? name
+function headed(t: Token, table: string, names: ReadonlyMap<string, string>): Token {
+  if (t.kind !== 'table' || t.table.toLowerCase() !== table) return t
+  const words = readTableWords(t.text), from = words.from === undefined ? undefined : named(words.from, names), last = words.to === undefined ? undefined : named(words.to, names)
+  return from === words.from && last === words.to ? t : { ...t, text: writeTableWords({ ...words, from, to: last }, 'shown').slice(1, -1) }
+}
 export function renameHeadings(to: Recording, table: string, names: ReadonlyMap<string, string>): void {
   const wanted = table.toLowerCase(), lower = new Map([...names].map(([from, next]) => [from.toLowerCase(), next]))
-  everyFormula(to, withWords((text) => text.toLowerCase().includes(`${wanted}[`)), (formula) => withTokens(formula, (t) => {
-    if (t.kind !== 'table' || t.table.toLowerCase() !== wanted) return t
-    const words = readTableWords(t.text), from = words.from === undefined ? undefined : named(words.from, lower), last = words.to === undefined ? undefined : named(words.to, lower)
-    return from === words.from && last === words.to ? t : { ...t, text: writeTableWords({ ...words, from, to: last }, 'shown').slice(1, -1) }
-  }))
+  everyFormula(to, withWords((text) => text.toLowerCase().includes(`${wanted}[`)), (formula) => withTokens(formula, (t) => headed(t, wanted, lower)))
 }
 export function renameTable(to: Recording, from: string, next: string): void {
   const wanted = from.toLowerCase()

@@ -2,7 +2,7 @@ import { attribute, child, childrenOf, elementsOf, readXml, textOf, writeXml, wr
 import type { ChartFiles } from './chart-files.ts'
 import { orderOf, standsOnce } from './assembled.ts'
 import { besideDeleted, eitherOr, orders } from './element-order.data.ts'
-import { readWorkbook } from './embedded-workbook.ts'
+import { agree, readWorkbook } from './embedded-workbook.ts'
 import { largest } from './largest.ts'
 import { cellsIn } from './table-place.ts'
 
@@ -45,7 +45,7 @@ function* dataFaults(ser: Element, cell: ReturnType<typeof readWorkbook> | undef
     if (cells !== cache.count) yield `${name} covers ${cells} cells and has ${cache.count} points`
     for (let i = 0; i < cache.count; i++) {
       const own = cell(at.sheet, at.row + (at.row === at.lastRow ? 0 : i), at.column + (at.row === at.lastRow ? i : 0)), said = cache.points.get(i)
-      if (own === null ? said !== undefined && said !== '' : typeof own === 'number' ? Number(said) !== own : said !== own && !(own === '' && said === undefined)) yield `${name} does not agree with the workbook`
+      if (own === null ? said !== undefined && said !== '' : typeof own === 'number' ? !agree(own, Number(said)) : said !== own && !(own === '' && said === undefined)) yield `${name} does not agree with the workbook`
     }
   }
   const most = largest(held.flatMap(([n, cache]) => (n === 'c:tx' || cache === undefined ? [] : [cache.count])))

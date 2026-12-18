@@ -2,6 +2,7 @@ import { isRefusal } from '@office/core'
 import type { Letter, Office, Plan } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
+import { Browser } from './browser.ts'
 import { changing, goesLive, puts } from './live-person.ts'
 import { pausedAfter, waitsOrEnds } from './pausing.ts'
 import { PaymentCompany } from './payment-company.ts'
@@ -20,7 +21,7 @@ describe('a trial and what comes after it', () => {
   const later = (days: number): void => { clock.now = new Date(clock.now.getTime() + days * day) }
   const looks = async (its: Company, at = office): Promise<void> => { await at.plans.look(its.id); await at.plans.run() }
   const inDatabase = async (its: Company): Promise<unknown> => (await place.database.ask('select o.closed_for, l.name as plan, l.ends_at is not null as ends from organisation o join plan l on l.organisation_id = o.id where o.id = $1', [its.id]))[0]
-  const ended = { refused: 'not_allowed', message: saying('ended on') }, shut = { refused: 'no_session' }
+  const ended = { refused: 'not_allowed', message: saying('ended on') }, shut = { refused: 'closed' }
   beforeAll(async () => { place = await makePlace(); office = open() }, 60_000)
   afterAll(async () => { await office.close(); await place.drop() })
   const starts = async (name: string): Promise<{ readonly its: Company; readonly boss: Caller; readonly id: string }> => { const its = await company(office, name); return { its, boss: its.boss, id: await its.boss.note('Plan', ['one'], its.shared) } }
@@ -58,6 +59,22 @@ describe('a trial and what comes after it', () => {
     expect(await person.next('refused')).toMatchObject({ turn: 2, ...ended })
     expect(await boss.lines(id)).toEqual(['in time'])
     person.leave()
+  })
+
+  it('V07 says in one line that a trial has ended, since when, and whom to ask, and that nothing can be changed now', async () => {
+    const { its, boss } = await starts('told'), ben = await joins(office, its, 'ben', 'editor'), { port } = await office.listen({ port: 0 })
+    const me = async (who: Caller): Promise<unknown> => (await new Browser(`http://127.0.0.1:${port}`).send('GET', '/v1/me', undefined, { authorization: `Bearer ${who.key}` })).json
+    expect(await me(ben)).toMatchObject({ onlyReads: false })
+    expect(await me(ben)).not.toHaveProperty('notice')
+    const until = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(clock.now.getTime() + 14 * day)
+    later(15)
+    expect(await me(ben)).toMatchObject({ onlyReads: true, notice: saying(until) })
+    expect(await me(ben)).toMatchObject({ notice: saying('ask boss') })
+    expect(await me(boss)).toMatchObject({ onlyReads: true, notice: saying('Take a plan') })
+    pays.sells(its.id, planOf('small'))
+    await looks(its)
+    expect(await me(ben)).toMatchObject({ onlyReads: false })
+    expect(await me(ben)).not.toHaveProperty('notice')
   })
 
   it('V07 looks at the company itself when a message comes, so late, repeated and swapped messages end in the plan of now', async () => {

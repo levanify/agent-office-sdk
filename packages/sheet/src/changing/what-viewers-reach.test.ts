@@ -3,7 +3,7 @@ import { ArtifactId, isRefusal, type RawEdit, type Recorded, type Role } from '@
 import { loadFonts, type FontBook, type Instruction } from '@office/draw'
 import { textOfBytes, unpackFiles } from '@office/ooxml'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { madeFile, plainStyles, related, typed, type FileText } from '../file/made-file.ts'
+import { plainStyles, related, typed, type FileText } from '../file/made-file.ts'
 import { leaveAsCsv, leaveAsOffice } from '../file/office-file.ts'
 import { openSnapshot } from '../file/snapshot.ts'
 import type { WorkbookReader } from '../model/workbook.ts'

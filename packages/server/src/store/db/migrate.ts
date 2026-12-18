@@ -10,6 +10,10 @@ const accounts = ['office_app', 'office_door', 'office_work'] as const
 const Done = z.object({ name: z.string(), print: z.string() })
 const quoted = (text: string): string => `'${text.replaceAll("'", "''")}'`
 
+export class OtherDatabase extends Error {
+  readonly migration: string
+  constructor(migration: string, why: string, cause?: unknown) { super(why, { cause }); this.migration = migration }
+}
 export function addressesOf(owner: string, password: string): Addresses {
   const of = (account: string): string => { const at = new URL(owner); at.username = account; at.password = password; return at.toString() }
   return { app: of('office_app'), door: of('office_door'), work: of('office_work') }
@@ -39,17 +43,16 @@ export async function migrate(owner: string, password: string): Promise<readonly
     await client.query("select pg_advisory_lock(hashtext('office migrations'))")
     await client.query('create table if not exists migration (name text primary key, print text not null, at timestamptz not null default now())')
     const done = new Map(z.array(Done).parse((await client.query('select name, print from migration')).rows).map((d) => [d.name, d.print]))
-    const ran: string[] = [], folder = folderOf()
-    for (const name of await ownMigrations()) {
-      const text = await readFile(`${folder}${name}`, 'utf8'), print = createHash('sha256').update(text).digest('hex')
-      if (done.has(name)) { if (done.get(name) !== print) throw new Error(`${name} was changed after it ran. Write a new migration`); continue }
+    const folder = folderOf(), own = await Promise.all((await ownMigrations()).map(async (name) => { const text = await readFile(`${folder}${name}`, 'utf8'); return { name, text, print: createHash('sha256').update(text).digest('hex') } }))
+    const changed = own.find(({ name, print }) => done.has(name) && done.get(name) !== print), left = own.filter(({ name }) => !done.has(name))
+    if (changed !== undefined) throw new OtherDatabase(changed.name, `The database was made with another version of ${changed.name} than the one in this program. Nothing in it was changed`)
+    for (const { name, text, print } of left) {
       await client.query('begin')
-      await client.query(text)
+      await client.query(text).catch((error: unknown) => { throw new OtherDatabase(name, `The database could not be brought up to date. ${name} does not fit to what is in it: ${error instanceof Error ? error.message : String(error)}`, error) })
       await client.query({ text: 'insert into migration (name, print) values ($1, $2)', values: [name, print] })
       await client.query('commit')
-      ran.push(name)
     }
     await client.query("select pg_advisory_unlock(hashtext('office migrations'))")
-    return ran
+    return left.map(({ name }) => name)
   })
 }

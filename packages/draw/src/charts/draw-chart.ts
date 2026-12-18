@@ -66,7 +66,7 @@ function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): readonly
   const list = plot.kind === 'dots' ? [drawDots(plot, space, first, looks, blanks)] : groups.map((g) => g.drawn), above = plot.kind === 'dots' ? list : groups.flatMap(({ group, drawn }) => (group.kind === 'line' ? [drawn] : [])), under = list.filter((d) => !above.includes(d))
   return [
     ...looks.shape(inside, frame, spec.plotLook, {}), ...axes.flatMap((a) => drawGrid(a, space, looks)), ...clipped(frame, [...under.flatMap((d) => d.instructions), ...trendsOf(plot, space, blanks).flatMap((t) => drawTrends(t, looks, space))]),
-    ...axes.flatMap((a) => drawAxis(a, space, whole, words, looks)), ...above.flatMap((d) => d.instructions), ...(below?.draw(frame, first.categories) ?? []), ...labelsFor(spec, list, pens),
+    ...axes.flatMap((a) => drawAxis(a, space, whole, words, looks)), ...(plot.kind === 'dots' && plot.sized ? clipped(whole, above.flatMap((d) => d.instructions), 0) : above.flatMap((d) => d.instructions)), ...(below?.draw(frame, first.categories) ?? []), ...labelsFor(spec, list, pens),
   ]
 }
 function trendsOf(plot: Plot, space: PlotSpace, blanks: Blanks): readonly Trended[] {

@@ -3,13 +3,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Office } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
 import { fillEveryKind } from '../access/both-filled.ts'
 import { Browser } from './browser.ts'
 import { goesLive } from './live-person.ts'
 import { foundAnywhere, rowsOf } from './searched-everywhere.ts'
 import { agentOf, comesBack, company, good, idIn, joins, makePlace, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
-const shut = { refused: 'no_session' }
+const shut = { refused: 'closed' }
 
 describe('deleting an organisation', () => {
   let place: Place, office: Office, outside: string
@@ -134,9 +135,32 @@ describe('the pages around deleting an organisation', () => {
     expect((await web.submit(asks, 'Delete', { name: 'Acme & Co' })).text).toContain('is closed')
     expect((await web.get('/v1/me')).status).toBe(401)
     const back = await web.post('/arrive', new URLSearchParams({ email, password }))
-    expect(back.text).toContain('because an administrator asked to delete it')
+    expect(back.text).toContain('because Olga asked to delete it')
     expect((await web.submit(back, 'Bring')).status).toBe(303)
     expect((await web.get('/v1/me')).json).toMatchObject({ organisation: { name: 'Acme & Co' } })
+    await office.close()
+    await place.drop()
+  }, 60_000)
+  it('V09 tells everybody in the app who closed it and until when, and lets an administrator bring it back there', async () => {
+    const place = await makePlace(), before = openOffice(place), { port } = await before.listen({ port: 0 }), origin = `http://127.0.0.1:${port}`, [olga, ben] = [new Browser(origin), new Browser(origin)], password = 'long enough to type'
+    await before.close()
+    const office = openOffice(place, { origin })
+    await office.listen({ port })
+    const first = good(await office.signIn.newPassword(await office.signIn.firstKey() ?? '', 'olga@acme.test', 'Olga', password)), Reply = z.object({ arrival: z.string(), organisations: z.array(z.unknown()), closed: z.array(z.object({ id: z.string(), says: z.string(), mayBringBack: z.boolean() })) })
+    await olga.send('POST', '/sign-in/found', { arrival: first.arrival, name: 'Acme' })
+    const invited = z.object({ url: z.string() }).parse((await olga.send('POST', '/v1/invites', { email: 'ben@acme.test', administrator: false })).json), key = new URLSearchParams(new URL(invited.url).hash.slice(1)).get('invite') ?? ''
+    const its = Reply.parse((await ben.send('POST', '/sign-in/new', { key, email: 'ben@acme.test', name: 'Ben', password })).json), id = z.object({ id: z.string() }).parse(its.organisations[0]).id
+    expect(its.closed).toEqual([])
+    await ben.send('POST', '/sign-in/organisation', { arrival: its.arrival, organisation: id })
+    expect((await ben.get('/v1/me')).json).toMatchObject({ person: { name: 'Ben' } })
+    await olga.send('POST', '/v1/organisation/delete', { name: 'Acme' })
+    const told = await ben.get('/v1/me'), signsIn = async (who: Browser, email: string) => Reply.parse((await who.send('POST', '/sign-in', { email, password })).json)
+    expect([told.status, told.json]).toEqual([401, { error: { refused: 'closed', message: saying('because Olga asked to delete it') } }])
+    const bens = await signsIn(ben, 'ben@acme.test'), hers = await signsIn(olga, 'olga@acme.test')
+    expect([bens, hers]).toMatchObject([{ organisations: [], closed: [{ id, says: saying('Olga'), mayBringBack: false }] }, { organisations: [], closed: [{ id, says: saying('Olga'), mayBringBack: true }] }])
+    expect((await ben.send('POST', '/sign-in/back', { arrival: bens.arrival, organisation: id })).status).toBe(403)
+    expect((await olga.send('POST', '/sign-in/back', { arrival: hers.arrival, organisation: id })).status).toBe(200)
+    for (const who of [olga, ben]) expect((await who.get('/v1/me')).json).toMatchObject({ organisation: { name: 'Acme' } })
     await office.close()
     await place.drop()
   }, 60_000)

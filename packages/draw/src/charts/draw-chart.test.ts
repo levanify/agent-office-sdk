@@ -1,4 +1,5 @@
-import { isRefusal } from '@office/core'
+import { each, isRefusal } from '@office/core'
+import { element, type Element } from '@office/ooxml'
 import { readFile } from 'node:fs/promises'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ChartShelf, shelfContext } from '../changing/chart-shelf.ts'
@@ -9,7 +10,7 @@ import { setChartText } from '../edits/chart/set-chart-text.ts'
 import { loadFonts, type FontBook } from '../fonts/font-book.ts'
 import type { Instruction } from '../model/drawing.ts'
 import { leftOutOnLog } from './change-axis.ts'
-import type { Chart } from './chart.ts'
+import { makeChart, type Chart } from './chart.ts'
 import { openChart } from './chart-files.ts'
 import { drawChart, type DrawnChart } from './draw-chart.ts'
 import { chartKinds, type ChartKind } from './new-chart.ts'
@@ -31,12 +32,12 @@ function flat(list: readonly Instruction[], across = 0, down = 0, clipped = fals
   })
 }
 const whole = /^M([\d.-]+) ([\d.-]+)H([\d.-]+)V([\d.-]+)H[\d.-]+Z$/
-function look(kind: ChartKind, data: unknown, change?: (shelf: ChartShelf) => void, width = 480, height = 288): Seen {
+function look(kind: ChartKind, data: unknown, change?: (shelf: ChartShelf) => void, width = 480, height = 288, mend: (xml: Element) => Element = (xml) => xml): Seen {
   const shelf = new ChartShelf('deck'), input: Input = { on: 'page', kind, data }, ready = addChart.prepare(shelf, input, shelfContext())
   if (isRefusal(ready)) throw new Error(ready.refused)
   ready.run(shelf)
   change?.(shelf)
-  const files = shelf.charts.files(shelf.names[0] ?? ''), opened = files === undefined ? undefined : openChart(files)
+  const files = shelf.charts.files(shelf.names[0] ?? ''), opened = files === undefined ? undefined : openChart({ ...files, xml: mend(files.xml) })
   if (opened?.kind !== 'editable') throw new Error('The chart cannot be read')
   const drawn = drawChart(opened.chart, { x: 0, y: 0, width, height }, fonts, plainTheme()), all = flat(drawn.instructions)
   return {
@@ -126,6 +127,9 @@ describe('drawing charts', () => {
   })
   const one = (values: readonly (number | null)[]): object => ({ labels: values.map((_, i) => `L${i}`), series: [{ name: 'One', values }] }), numbers = (path: string): readonly number[] => [...path.matchAll(/-?(?:\d+(?:\.\d+)?(?:e[+-]?\d+)?|NaN|Infinity)/g)].map(([n]) => Number(n))
   const ticksOf = (seen: Seen): readonly string[] => seen.texts.filter((t) => /^-?[\d.]+$/.test(t.text) && t.x < 60).map((t) => t.text)
+  it('H14 writes the number of each line of the axis, also where they stand half a step apart', () => {
+    expect(ticksOf(look('line', one([1, 2, 3])))).toEqual(['0', '0.5', '1', '1.5', '2', '2.5', '3', '3.5'])
+  })
   it('H06 finds an axis for a very small chart that crosses zero, and for the largest numbers there are', () => {
     expect(look('column', one([-1, 1, 2]), undefined, 480, 32).bars).toHaveLength(3)
     for (const values of [[1e308, 1.7e308, 0], [-1.7e308, 1.7e308], [5e-324, 0], [1e15, 1e15 + 1]]) expect(look('line', one(values)).paths.flatMap((p) => numbers(p.path)).every(Number.isFinite), String(values)).toBe(true)
@@ -158,5 +162,38 @@ describe('drawing charts', () => {
   it('H15 counts a point that neither log axis can show once', () => {
     const { chart } = look('scatter', { points: [{ name: 'One', x: [0, 2, 3], y: [0, 1, 10] }] }, (shelf) => { change(setAxis, { axis: 'x', log: 10 })(shelf); change(setAxis, { axis: 'y', log: 10 })(shelf) })
     expect(leftOutOnLog(chart)).toBe(1)
+  })
+  it('H06 starts columns where the axis of labels crosses, as Office does', () => {
+    const { bars } = look('column', one([90, 40]), change(setAxis, { axis: 'labels', crosses: 50 }))
+    expect(bars[0]?.bottom).toBeCloseTo(bars[1]?.top ?? 0, 3)
+    expect(high(bars[0]) / high(bars[1])).toBeCloseTo(4, 3)
+  })
+  const within = (e: Element, name: string, change: (found: Element) => Element): Element => (e.name === name ? change(e) : { ...e, children: e.children.map((c) => (typeof c === 'string' ? c : within(c, name, change))) })
+  it('H01 goes through dates in their order, whatever the order of the rows, also with 200,000 of them', () => {
+    const mixed = new Map([['45100', '45300'], ['45300', '45100'], ['1', '3'], ['3', '1']]), swapped = (xml: Element): Element => within(xml, 'c:v', (v) => ({ ...v, children: v.children.map((c) => (typeof c === 'string' ? mixed.get(c) ?? c : c)) }))
+    const line = look('line', { labels: [45_100, 45_200, 45_300], labelFormat: 'd mmm yy', series: [{ name: 'One', values: [1, 2, 3] }] }, undefined, 480, 288, swapped).paths.find((p) => p.wide > 2), [x1 = 0, y1 = 0, x2 = 0, y2 = 0] = numbers(line?.path ?? '')
+    expect(x2 > x1 && y2 < y1).toBe(true)
+    const days = Array.from({ length: 200_000 }, (_, i) => 20_000 + i / 10), { chart } = look('line', { labels: [45_100, 45_200], labelFormat: 'd mmm yy', series: [{ name: 'One', values: [1, 2] }] }), { plot } = chart.spec
+    if (plot.kind !== 'axes') throw new Error('It has no axes')
+    const many = makeChart({ ...chart.spec, plot: { ...plot, rows: { keys: days.map((_, i) => i), labels: { ...plot.rows.labels, levels: [days] } }, groups: each(plot.groups, (g) => ({ ...g, series: each(g.series, (s) => ({ ...s, values: { ...s.values, values: days } })) })) } })
+    if (isRefusal(many)) throw new Error(many.message)
+    expect(drawChart(many, { x: 0, y: 0, width: 480, height: 288 }, fonts, plainTheme()).instructions.length).toBeGreaterThan(3)
+  })
+  it('H14 joins a line over #N/A, as Office does, unless the chart says that errors are blank', () => {
+    const broken = (xml: Element): Element => within(xml, 'c:v', (v) => (v.children[0] === '77' ? { ...v, children: ['#N/A'] } : v)), pieces = (mend: (xml: Element) => Element): number => (look('line', one([1, 2, 77, 4, 5]), undefined, 480, 288, mend).paths.find((p) => p.wide > 2)?.path.split('M').length ?? 0) - 1
+    const asBlank = (xml: Element): Element => within(broken(xml), 'c:chart', (chart) => ({ ...chart, children: [...chart.children, element('c:extLst', {}, [element('c:ext', { uri: '{56B9EC1D-385E-4148-901F-78D8002777C0}' }, [element('c16r3:dataDisplayOptions16', { 'xmlns:c16r3': 'http://schemas.microsoft.com/office/drawing/2017/03/chart' }, [element('c16r3:dispNaAsBlank', { val: '1' })])])])] }))
+    expect(look('line', one([1, 2, 77, 4, 5]), undefined, 480, 288, broken).paths.filter((p) => p.wide > 2)).toHaveLength(1)
+    expect(pieces(broken)).toBe(1)
+    expect(look('line', one([1, 2, 77, 4, 5]), undefined, 480, 288, asBlank).paths.filter((p) => p.wide > 2)).toHaveLength(2)
+  })
+  it('H14 measures a trend line on the axis of its own series', () => {
+    const trended = (xml: Element): Element => within(xml, 'c:lineChart', (group) => within(group, 'c:ser', (s) => { const at = s.children.findIndex((c) => typeof c !== 'string' && (c.name === 'c:cat' || c.name === 'c:val')); return { ...s, children: [...s.children.slice(0, at), element('c:trendline', {}, [element('c:trendlineType', { val: 'linear' }), element('c:dispRSqr', { val: '0' }), element('c:dispEq', { val: '0' })]), ...s.children.slice(at)] } }))
+    const { paths } = look('combo', { labels: ['A', 'B', 'C'], series: [{ name: 'Revenue', values: [100, 200, 300] }, { name: 'Margin', values: [0.1, 0.2, 0.3] }] }, undefined, 480, 288, trended), trend = paths.find((p) => p.wide === 1.5), line = paths.find((p) => p.wide > 2)
+    const [x = 0, y = 0] = numbers(line?.path ?? ''), [tx = 9, ty = 9] = numbers(trend?.path ?? '')
+    expect([tx, ty].map(Math.round)).toEqual([x, y].map(Math.round))
+  })
+  it('H14 keeps the labels of a pie with many slices inside the chart, and beside the pie', () => {
+    const { texts } = look('pie', one(Array.from({ length: 60 }, (_, i) => i + 1)), change(setChartText, { labels: { shows: ['value'], place: 'outside_end' } }))
+    for (const t of texts) expect(t.y > 0 && t.y < 288, `${t.text} at ${t.y}`).toBe(true)
   })
 })

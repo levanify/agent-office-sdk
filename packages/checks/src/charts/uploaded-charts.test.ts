@@ -1,20 +1,13 @@
 import { OfficePackage, writeXml } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
-import { chartIn, inWorkbook, inXml, type Alter, type ChartAtWork } from './uploaded-chart.ts'
+import { inCells, linkedOutside, office, outside, withNotes, withTables } from './foreign-parts.ts'
+import { chartIn, inWorkbook, inXml, type ChartAtWork } from './uploaded-chart.ts'
 
-const outside = 'https://example.com/model.xlsx', oleObject = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/oleObject', office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
 const chartPaths = (pack: OfficePackage): readonly string[] => pack.paths.filter((p) => /\/charts\/chart[^/]*\.xml$/.test(p))
 const related = (work: ChartAtWork, chart = 0): readonly (readonly [string, string])[] => { const pack = work.pack(), path = chartPaths(pack)[chart]; return path === undefined ? [] : pack.relations(path).map((r) => [r.type.slice(r.type.lastIndexOf('/') + 1), r.external ? r.target : `${r.target.slice(r.target.lastIndexOf('.') + 1)} ${String(pack.has(r.target))}`]) }
 const xmlOf = (work: ChartAtWork, chart = 0): string => { const pack = work.pack(); return pack.text(chartPaths(pack)[chart] ?? '') ?? '' }
 const bookIn = (work: ChartAtWork): OfficePackage => OfficePackage.open(work.files().workbook ?? new Uint8Array())
 const cellIn = (work: ChartAtWork, at: string): string | undefined => new RegExp(`<c r="${at}"[^>]*?(?:/>|>.*?</c>)`).exec(bookIn(work).text('xl/worksheets/sheet1.xml') ?? '')?.[0]
-const inCells = (change: (text: string) => string): Alter => inWorkbook((book) => { const path = 'xl/worksheets/sheet1.xml', before = book.text(path) ?? '', next = change(before); if (before === next) throw new Error('No cell was changed'); book.setBytes(path, new TextEncoder().encode(next)) })
-const linkedOutside: Alter = (pack, chart) => {
-  const own = pack.relations(chart), id = own[0]?.id ?? ''
-  pack.setRelations(chart, [{ id, type: oleObject, target: outside, external: true }])
-  for (const r of own) pack.remove(r.target)
-  inXml((text) => text.replace('<c:autoUpdate val="0"/>', '<c:autoUpdate val="1"/>'))(pack, chart)
-}
 const formula = inCells((text) => text.replace('<row r="1">', '<row r="1"><c r="A1" t="inlineStr"><is><t>Fiscal Year</t></is></c>').replace('<v>10</v>', '<f>2*50</f><v>100</v>'))
 const both = [['deck', chartIn.deck], ['document', chartIn.text]] as const
 
@@ -49,15 +42,7 @@ describe('charts that somebody uploaded', () => {
     expect([replaced.undo(), related(work)]).toEqual([undefined, link])
   })
   it('H09 takes away every table that no longer fits its cells, and leaves no pointer to one', () => {
-    const work = chartIn.deck().altered(inWorkbook((book) => {
-      const sheet = 'xl/worksheets/sheet1.xml', main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
-      const ids = [['A1:B4', ['Label', 'A']], ['C1:C4', ['B']]].map(([ref, names], i) => {
-        const path = `xl/tables/table${i + 1}.xml`, columns = [...names].map((name, n) => `<tableColumn id="${n + 1}" name="${name}"/>`).join('')
-        book.setBytes(path, new TextEncoder().encode(`<table xmlns="${main}" id="${i + 1}" name="T_${i}" displayName="T_${i}" ref="${String(ref)}"><autoFilter ref="${String(ref)}"/><tableColumns count="${names?.length ?? 0}">${columns}</tableColumns></table>`), 'application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml')
-        return book.relate(sheet, `${office}table`, path)
-      })
-      book.setBytes(sheet, new TextEncoder().encode((book.text(sheet) ?? '').replace('</worksheet>', `<tableParts count="2">${ids.map((id) => `<tablePart r:id="${id}"/>`).join('')}</tableParts></worksheet>`)))
-    }))
+    const work = chartIn.deck().altered(withTables([['A1:B4', ['Label', 'A']], ['C1:C4', ['B']]]))
     work.run('setChartData', { data: { labels: ['a', 'b'], series: [{ name: 'A', values: [2, 3] }, { name: 'B', values: [3, 4] }] } })
     const book = bookIn(work), named = [...(book.text('xl/worksheets/sheet1.xml') ?? '').matchAll(/<tablePart r:id="([^"]+)"/g)].map((m) => m[1])
     expect(named).toEqual(book.relations('xl/worksheets/sheet1.xml').map((r) => r.id))
@@ -109,8 +94,7 @@ describe('charts that somebody uploaded', () => {
     expect([related(work, 0), related(work, 1)]).toEqual([[['chartStyle', 'xml true']], [['chartStyle', 'xml true']]])
   })
   it('H13 carries along what it does not know, in every part of the chart that it writes again', () => {
-    const own = (n: number): string => `<c:extLst><c:ext uri="{00000000-0000-0000-0000-00000000000${n}}"><v:own xmlns:v="urn:example" n="${n}"/></c:ext></c:extLst>`
-    const work = chartIn.deck({ title: 'Growth' }).altered(inXml((text) => text.replace('</c:title>', `${own(1)}</c:title>`).replace('</c:scaling>', `${own(2)}</c:scaling>`).replace('</c:numCache>', `${own(3)}</c:numCache>`).replace('</c:numRef>', `${own(4)}</c:numRef>`).replace('</c:strRef>', `${own(5)}</c:strRef>`).replace('</c:ser>', `${own(6)}</c:ser>`).replace('</c:cat>', `</c:cat>`)))
+    const work = chartIn.deck({ title: 'Growth' }).altered(withNotes())
     const all = (): readonly boolean[] => [1, 2, 3, 4, 5, 6].map((n) => xmlOf(work).includes(`n="${n}"`)), whole = [true, true, true, true, true, true]
     const { undo } = work.run('setChartText', { legend: 'right' })
     expect(all()).toEqual(whole)

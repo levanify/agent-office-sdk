@@ -3,8 +3,9 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isRefusal } from '@office/core'
 import { readLicence, type Licence } from '../access/licence.ts'
-import { migrate } from '../store/db/migrate.ts'
+import { migrate, OtherDatabase } from '../store/db/migrate.ts'
 import { appPages, fontPages } from './app-pages.ts'
+import { CannotStart } from './cannot-start.ts'
 import { createServer, type Office, type ServerOptions } from './create-server.ts'
 import { joinedTypes } from './joined-types.ts'
 import { every } from './lifetime.ts'
@@ -27,7 +28,6 @@ const toTheLog = (error: unknown): void => { process.stderr.write(`${lineFor(err
 export const fileWorkers = (fontFolder: URL, report: (error: unknown) => void, limits: { readonly workers?: number; readonly seconds?: number; readonly megabytes?: number } = {}): WorkerPool =>
   new WorkerPool({ ...limits, entry: new URL('./file-worker.ts', import.meta.url), gives: { fontFolder: fontFolder.href }, report })
 
-export class CannotStart extends Error {}
 const reasons: ReadonlyMap<string, string> = new Map([
   ['ECONNREFUSED', 'The database does not answer. Check its address, and that it is running'], ['ENOTFOUND', 'There is no computer with the name in the address of the database'], ['ETIMEDOUT', 'The database does not answer. Check its address, and the firewall in between'],
   ['28P01', 'The database does not accept this password'], ['28000', 'The database does not let this user in'], ['3D000', 'This database does not exist yet. Make it first, and give it to the user in the address'], ['42501', 'The user of the database has too few rights. It has to own the database, and may make other users'],
@@ -35,6 +35,7 @@ const reasons: ReadonlyMap<string, string> = new Map([
 ])
 async function orSay<T>(what: Promise<T>): Promise<T> {
   return what.catch((error: unknown) => {
+    if (error instanceof OtherDatabase) throw new CannotStart(`${error.message}. Start the version that ran with this database before, or restore a backup into an empty one`, { cause: error })
     const why = typeof error === 'object' && error !== null && 'code' in error ? reasons.get(String(error.code)) : undefined
     throw why === undefined ? error : new CannotStart(why, { cause: error })
   })

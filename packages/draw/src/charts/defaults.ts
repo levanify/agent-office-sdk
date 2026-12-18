@@ -56,7 +56,7 @@ export const secondAxes = (first: Axes, format: string | undefined): Axes => ({
 })
 export const linkedFormat = (code: string | undefined): NumberLook => ({ code: code ?? 'General', linked: true })
 const daysIn = (values: readonly Value[]): readonly number[] => { const days = values.filter((v) => typeof v === 'number'); return days.slice(1).map((v, i) => v - (days[i] ?? 0)) }
-const dateStep = (values: readonly Value[]): string => { const least = Math.min(...daysIn(values)); return least >= 360 ? 'years' : least >= 28 ? 'months' : 'days' }
+const dateStep = (values: readonly Value[]): string => { const least = daysIn(values).reduce((gap, days) => Math.min(gap, days), Infinity); return least >= 360 ? 'years' : least >= 28 ? 'months' : 'days' }
 export const datesIn = (labels: RowLabels): boolean => {
   const steps = daysIn(labels.levels[0] ?? [])
   return /[dmy]/i.test((labels.format ?? '').replace(/"[^"]*"|\[[^\][]*\]|\\./g, '')) && labels.format !== 'General' && labels.formats === undefined && steps.length > 0 && steps.every((d) => d > 0)
@@ -65,7 +65,8 @@ export const datesIn = (labels: RowLabels): boolean => {
 export const plainLabels = (place: Labels['place'], change: Partial<Labels> = {}): Labels => ({ gone: false, shows: ['value'], place, points: [], kept: [], ...change })
 export function niceFormat(values: readonly Value[]): string {
   const all = values.filter((v) => typeof v === 'number').map((n) => Math.abs(n)), most = largest(all)
-  if (all.every(Number.isInteger) || most >= 1_000) return '#,##0'
+  if (most >= 1_000) return '#,##0'
+  if (all.every(Number.isInteger)) return 'General'
   return most >= 10 ? '#,##0.0' : '0.00'
 }
 export const withFormat = (data: Data): Data => (data.format !== undefined && data.format !== 'General' ? data : { ...data, format: niceFormat(data.values) })
