@@ -35,7 +35,7 @@ export async function takesFrom(owner: Caller, id: string, from: string): Promis
 
 async function arrives(boss: Caller, from: string, type: string, title: string, folder: string): Promise<string> {
   const bytes = withMarkedParts(await bytesAt(await boss.do('download', { id: from, format: 'office' }))), ending = { spreadsheet: 'xlsx', deck: 'pptx', document: 'docx' }[type] ?? ''
-  return idIn(await boss.do('create', { type, title, in: folder, from: await sends(boss, `${w.upload.word}.${ending}`, bytes) }))
+  return idIn(await boss.do('create', { type, title, in: folder, asNew: true, from: await sends(boss, `${w.upload.word}.${ending}`, bytes) }))
 }
 async function makeBook(boss: Caller, folder: string): Promise<string> {
   const plain = idIn(await boss.do('create', { type: 'spreadsheet', title: 'plain' })), at = (cell: string): string => `${w.sheet.word}!${cell}`
@@ -59,7 +59,7 @@ async function makeDeck(boss: Caller, folder: string): Promise<string> {
   return id
 }
 async function makeReport(boss: Caller, folder: string): Promise<string> {
-  const id = idIn(await boss.do('create', { type: 'document', title: w.reportTitle.word, in: folder, from: await sends(boss, `${w.upload.word}.docx`, withMarkedParts(documentWith(reportBody))) }))
+  const id = idIn(await boss.do('create', { type: 'document', title: w.reportTitle.word, in: folder, asNew: true, from: await sends(boss, `${w.upload.word}.docx`, withMarkedParts(documentWith(reportBody))) }))
   await boss.edit(id, [
     { edit: 'addFootnote', at: 'paragraph 3', text: w.footnote.word }, { edit: 'setHeaderFooter', section: 'all', kind: 'header', pages: 'all', content: [{ paragraph: w.header.word }] },
     { edit: 'addTable', where: 'end', content: [['Segment', '2026'], ['Retail', '48']], headingRows: 1 }, { edit: 'addCaption', at: 'table 1', text: w.caption.word },

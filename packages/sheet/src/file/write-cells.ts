@@ -47,7 +47,7 @@ function withSize(row: Element, size: LineSize | undefined, style: (n: number) =
   return withAttributes(row, { ht: size?.size, customHeight: size?.size === undefined ? undefined : true, hidden: size?.hidden === true ? true : undefined, outlineLevel: size === undefined || size.level === 0 ? undefined : size.level, collapsed: size?.folded === true ? true : undefined, s: own, customFormat: own === undefined ? undefined : true })
 }
 function rowTag(position: number, size: LineSize | undefined, old: string | undefined, sameSizes: boolean, style: (n: number) => number): string {
-  const base = old === undefined ? { name: 'row', attributes: { r: String(position) }, children: [] } : readXml(`${old.replace(/\s*\/?>$/, '').replace(/\sspans="[^"]*"/, '')}/>`)
+  const base = old === undefined ? { name: 'row', attributes: { r: String(position) }, children: [] } : readXml(`${old.replace(/(?<!\s)\s*\/?>$/, '').replace(/\sspans="[^"]*"/, '')}/>`)
   return placed(writeXml(sameSizes ? base : withSize(base, size, style), false), position)
 }
 

@@ -3,7 +3,6 @@ import { movingThings } from '../access/location.ts'
 import { needs, notThere } from '../access/roles.ts'
 import { guardFor, save, someoneHolds } from '../artifacts/save.ts'
 import type { HeldFile } from '../artifacts/held.ts'
-import { dependents } from '../artifacts/linked-numbers.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { wayBack } from '../artifacts/way-back.ts'
 import { change as changes } from '../store/change.ts'
@@ -12,16 +11,17 @@ import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { confirmNumbers, placedLinks } from './confirm.ts'
 import { authorOf } from './edit.ts'
-import { carry, type Answer, type Call, type Carried } from './handler.ts'
+import { carry, type Call, type Carried } from './handler.ts'
+import { doneBefore, doneWith, knownBefore } from './showing.ts'
 
 interface Input { readonly id: string; readonly revision?: number | undefined; readonly baseRevision: number; readonly changeId: string }
 async function outOfBin(work: Work, call: Call, workspace: string, id: string) {
   const change = freshId('h'), done = await movingThings(() => work.tx.one(folders.restore, { workspace, id, change, request: call.request }))
   if (isRefusal(done)) return done
   work.later(() => { call.desk.folderChanged(call.who.organisation_id, workspace) })
-  return finished(change)
+  const body = { status: 'done', change }
+  return { body, did: { body } }
 }
-const finished = (change: string, revision?: number, others: object = {}): Answer => ({ body: { status: 'done', change, ...(revision === undefined ? {} : { revision }), ...others }, did: { change, ...(revision === undefined ? {} : { revision }) } })
 const mostBack = 5_000
 async function reachedAll(work: Work, held: HeldFile, to: number): Promise<number> {
   for (let from = to; ;) {
@@ -49,14 +49,14 @@ export const restore = (): Carried => carry(actions.restore, {
     if (input.baseRevision !== held.revision) return refuse('changed_since', `The file is at version ${held.revision} now. Look at what has changed first`)
     if (to >= held.revision) return refuse('invalid', `The file is at version ${held.revision}. Name an earlier one`)
     if (held.revision - to > mostBack) return refuse('unsupported', 'This version is too far back. Make a copy of it with download instead')
-    const from = await reachedAll(work, held, to), since = held.after(to), back = wayBack(held.after(from), to - from), before = await placedLinks(work, row.id)
+    const from = await reachedAll(work, held, to), since = held.after(to), back = wayBack(held.after(from), to - from), before = await placedLinks(work, row.id), had = await knownBefore(work, call, opened)
     const guard = guardFor(opened, role, (touches) => someoneHolds(held, touches, call.connection))
     const change = await save(work, opened, {
       author: authorOf(call), says: `Went back to version ${to}`, undoes: since.filter((c) => c.recorded.edits.length > 0).map((c) => ChangeId.parse(c.id)),
       make: (its, _context, settle) => its.file.accept(back, settle, guard, 'undo', since.toReversed().map((c) => c.recorded.resultsBefore)),
     })
     if (isRefusal(change)) return change
-    return (await confirmNumbers(work, call, opened, before)) ?? finished(change.id, change.revision, await dependents(work, [held]))
+    return (await confirmNumbers(work, call, opened, before)) ?? doneWith(work, [{ opened, changes: [change], had }], { status: 'done', change: change.id, revision: change.revision }, {})
   },
-  again: (_work, _call, _input, did) => Promise.resolve(finished(String(did['change']), typeof did['revision'] === 'number' ? did['revision'] : undefined)),
+  again: (_work, _call, _input, did) => Promise.resolve(doneBefore(did)),
 })

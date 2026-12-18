@@ -6,7 +6,7 @@ import type { CellLook, CellLooks } from './cell-looks.ts'
 export interface HowToWrite { readonly wrap: boolean; readonly align: Paragraph['align']; readonly scale: number; readonly colour: string | undefined; readonly of: string | undefined }
 
 export function paragraphsOf(cell: Cell, { kind, shown }: CellContent, looks: CellLooks, look: CellLook, how: HowToWrite): readonly Paragraph[] {
-  const runs = cell.rich !== undefined && kind === 'text' && cell.formula === undefined ? cell.rich.map(({ text, font }) => ({ ...looks.changedRun(look, font), text })) : spaced(how.wrap ? shown.text : shown.text.replace(/ +$/, (spaces) => '\u00a0'.repeat(spaces.length)), shown.skips, looks, look)
+  const runs = cell.rich !== undefined && kind === 'text' && cell.formula === undefined ? cell.rich.map(({ text, font }) => ({ ...looks.changedRun(look, font), text })) : spaced(how.wrap ? shown.text : shown.text.replace(/(?<! ) +$/, (spaces) => '\u00a0'.repeat(spaces.length)), shown.skips, looks, look)
   const dressed = runs.map((run): TextRun => ({ ...run, size: run.size * how.scale, ...(how.colour === undefined ? {} : { colour: how.colour }), of: how.of }))
   return split(dressed, how.wrap).map((line) => plainParagraph(line, {
     align: how.align, empty: { font: look.font, size: look.size * how.scale }, line: { kind: 'at_least', value: look.line * how.scale }, rightToLeft: false,

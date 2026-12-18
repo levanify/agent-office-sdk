@@ -32,7 +32,7 @@ const shifted = (value: string | undefined, by: number): string | undefined => (
 
 export function savedByWord(bytes: Uint8Array, { names = true, ownParts = true, controls = true, defaults = true }: Habits = {}): Uint8Array {
   const from = OfficePackage.open(bytes), to = from.copy(), moves = new Map<string, string>(), relations = new Map<string, ReadonlyMap<string, string>>()
-  if (names) for (const path of from.paths) if (/^word\/(header|footer)\w*\.xml$|^word\/media\//.test(path)) moves.set(path, path.startsWith('word/media/') ? path.replace(/\/[^/]*(\.\w+)$/, `/image${moves.size + 41}$1`) : path.replace(/(header|footer)\w*\.xml$/, `$1${moves.size + 31}.xml`))
+  if (names) for (const path of from.paths) if (/^word\/(header|footer)\w*\.xml$|^word\/media\//.test(path)) moves.set(path, path.startsWith('word/media/') ? path.replace(/\/[^/]*(\.\w+)$/, `/image${moves.size + 41}$1`) : path.replace(/(?<=\/)(header|footer)\w*\.xml$/, `$1${moves.size + 31}.xml`))
   const dropped = (r: Relation): boolean => !ownParts && r.type.endsWith('/customXml')
   for (const path of from.paths) {
     if (path.endsWith('.rels') || path.startsWith('[')) continue

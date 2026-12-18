@@ -690,6 +690,14 @@ Charts live in `draw`, which cannot import `sheet`, yet a chart carries a small 
 
 **How we test it.** A script makes thousands of random chains of up to 30 chart edits, the situation you described. At least half start from charts that Office made, because editing an existing chart is where damage usually happens. Each file is saved, reopened and checked after every edit, because someone may download it at any step. Microsoft's validator reads every step of the fixed chains, and the last step of the random ones with a sample of the steps between. A sample is opened in PowerPoint, Excel and Word. When a chain fails, the script finds the shortest version that still fails, and we keep it as a permanent test. The details are in [unit 2.3](build-units.md#23-charts-your-review).
 
+**Known limits of charts.**
+
+- **LibreOffice shows one number format for all labels of an axis.** Years marked `2025A` and `2026E` stay numbers with a format for each point, as Office writes them. Our own pictures and PDFs show each mark. LibreOffice gives every year the first mark, so a forecast looks like an actual figure there.
+- **A row added in Excel inside the data of a finance chart has no bar yet.** A bridge, a football field, totals and growth read a hidden sheet, "Chart data". Excel moves its references when rows are inserted, so the bars that are there stay right. A new row with a number needs a new bar, which no formula can add. The chart then shows "This chart leaves out rows that were added to its data" until the file is opened here. A row after the last one is outside the chart, as in any Excel chart, and nothing is said.
+- **Hiding a row, or changing a number format, in Excel** does not reach those charts until the file is opened here.
+- **Edit Data in PowerPoint and Word** shows the computed bars of a finance chart as fixed numbers.
+- **A value axis has one number format.** When the numbers have several, the axis takes the first. The labels on the bars show each their own.
+
 ## 7. Documents
 
 A document is a list of blocks: paragraphs, tables, pictures and page breaks. The same text code serves cells, shapes and paragraphs.

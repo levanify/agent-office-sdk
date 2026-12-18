@@ -8,7 +8,7 @@ export function lettersOf(paragraph: Element | undefined, staysWhole: (mark: str
     const mark = markOfRun(run), apart = (whole: string | undefined): readonly Letter[] => Array.from(text, (letter) => ({ text: letter, whole, run, isBreak: false, mark }))
     if (kind === 'break') return [{ text, whole: undefined, run, isBreak: true, mark: undefined }]
     if (kind === 'run' || mark !== undefined && !staysWhole(mark)) return apart(undefined)
-    return [{ text, whole: mark === undefined ? `field ${(run.attributes['type'] ?? '').replace(/\d+$/, '')}` : `link ${mark} ${text}`, run, isBreak: false, mark }]
+    return [{ text, whole: mark === undefined ? `field ${(run.attributes['type'] ?? '').replace(/(?<!\d)\d+$/, '')}` : `link ${mark} ${text}`, run, isBreak: false, mark }]
   })
 }
 const isWord = (l: Letter | undefined): boolean => l !== undefined && l.whole === undefined && /^[\p{L}\p{N}\p{M}]$/u.test(l.text)

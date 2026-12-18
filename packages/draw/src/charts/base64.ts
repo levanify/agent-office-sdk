@@ -8,7 +8,7 @@ export function base64(bytes: Uint8Array): string {
   return parts.join('')
 }
 export function fromBase64(text: string): Uint8Array {
-  const values = new Uint8Array(128), plain = text.replace(/=+$/, '')
+  const values = new Uint8Array(128), plain = text.replace(/(?<!=)=+$/, '')
   for (let i = 0; i < letters.length; i++) values[letters.charCodeAt(i)] = i
   const bytes = new Uint8Array(Math.floor((plain.length * 3) / 4))
   for (let i = 0, at = 0; i < plain.length; i += 4) {

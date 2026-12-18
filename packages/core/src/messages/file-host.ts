@@ -1,5 +1,6 @@
 import type { z } from 'zod'
-import type { Attempt, RawEdit } from '../changes/open-artifact.ts'
+import type { Attempt } from '../changes/open-artifact.ts'
+import type { RawEdit } from '../define/edit.ts'
 import type { Lost } from '../changes/local-copy.ts'
 import type { Role } from '../define/role.ts'
 import type { PersonHere } from './live.ts'

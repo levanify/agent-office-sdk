@@ -1,7 +1,8 @@
 import type { ArtifactType } from '../define/type.ts'
 import type { Context } from '../define/edit.ts'
 import type { Refusal } from '../define/refusal.ts'
-import { OpenArtifact, type Attempt, type RawEdit } from './open-artifact.ts'
+import type { RawEdit } from '../define/edit.ts'
+import { OpenArtifact, type Attempt } from './open-artifact.ts'
 import type { Change, Recorded, StoredEdit } from './change.ts'
 
 export interface Waiting { readonly turn: number; readonly base: number; readonly changeId: string; readonly recorded: Recorded; readonly says: string; readonly results: 'same' | 'behind' }

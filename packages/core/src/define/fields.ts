@@ -53,6 +53,17 @@ export const dependents = giving({
   files: z.array(giving({ id, title: z.string(), type, revision: z.int(), numbers: z.int().describe('How many of its linked numbers are not current') })), todo: z.string(),
 }).optional().describe('Other files that show numbers which are different now, and how to bring them up to date')
 
+export const told = {
+  moved: z.int().optional().describe('How many calculated results of a spreadsheet are different now, also those that are not listed'),
+  changes: z.array(giving({
+    id: id.optional().describe('Its file, when more than one changed'), place: z.string(), was: z.string().optional().describe('What stood there before'), now: cell.optional(), text: z.string().optional(),
+    wrote: z.boolean().optional().describe('The call wrote it. Without it, the place changed because of the call'),
+  })).optional().describe('What you had read and moved comes first, the largest move first. What the call itself wrote comes last, and is short'),
+  errors: z.array(giving({ id: id.optional(), place: z.string(), error: z.string() })).optional().describe('Results that are an error now'),
+  dependents, notes: z.array(z.string()).optional(),
+}
+export const toldFields = ['moved?', 'changes?', 'errors?', 'dependents?', 'notes?']
+
 export const at = z.string().min(1).max(2_000).describe('Such as Revenue!C12, or an ID')
 export const rawEdit = z.looseObject({ edit: z.string().max(60) })
 export const moving = z.union([

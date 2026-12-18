@@ -8,7 +8,7 @@ import { fieldRuns } from '../../model/field-results.ts'
 import { Making } from '../../model/making.ts'
 import { putAt } from '../../model/outside-revisions.ts'
 import { noteSeat } from '../../model/notes.ts'
-import { At, found, offsetAt, paragraphAt, type Invalid } from '../../model/targets.ts'
+import { At, Behind, found, offsetAt, paragraphAt, type Invalid } from '../../model/targets.ts'
 import { lookAt } from '../../model/text-changes.ts'
 import { asSteps } from '../undo/put-back.ts'
 import type { BlockId } from '../../model/ids.ts'
@@ -34,7 +34,7 @@ function aimAt(doc: DocReader, to: string, show: z.infer<typeof shows> | undefin
 export const addReference = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'addReference',
   says: 'Writes a reference into the text, such as "Figure 3", the number of a section or a page. It follows when the target moves',
-  input: z.strictObject({ at: At, behind: z.string().min(1).max(10_000).optional().describe('The words that it stands behind. Left out means the end'), offset: z.int().min(0).optional().describe('Or letters counted from 0'), to: At.describe('A heading, a caption or what it belongs to, a paragraph or a footnote'), show: shows.optional() }),
+  input: z.strictObject({ at: At, behind: Behind.optional(), offset: z.int().min(0).optional().describe('Or letters counted from 0'), to: At.describe('A heading, a caption or what it belongs to, a paragraph or a footnote'), show: shows.optional() }),
   resolve: (doc, input, context) => {
     const at = paragraphAt(doc, input.at), aim = aimAt(doc, input.to, input.show)
     if (isRefusal(at)) return at

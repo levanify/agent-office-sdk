@@ -1,0 +1,35 @@
+import { readdir, readFile } from 'node:fs/promises'
+import { runInNewContext } from 'node:vm'
+import { describe, expect, it } from 'vitest'
+
+const packages = ['core', 'ooxml', 'draw', 'sheet', 'doc', 'deck', 'server', 'react'], readsOnlyOurOwnWords: ReadonlySet<string> = new Set(['sheet/calculator/call.ts']), length = 12_000, mostMilliseconds = 25
+const literal = /(?<=(?:^|[(=,:[!&|?]|return|=>)\s*)\/(?![/*])((?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\[])+)\/([dgimsuy]*)/g
+const usual = ['a', '0', ' ', '"', "'", '[', ']', '(', '{', '<', '.', ',', '-', '_', '%', '=', '\\', '/', '&', '\n', '!', '*', '?', 'a ', '0,', '0.', '<a', "''", '[a]', '1:1', '$']
+interface Pattern { readonly source: string; readonly flags: string; readonly at: string }
+async function patterns(): Promise<readonly Pattern[]> {
+  const found = new Map<string, Pattern>()
+  for (const name of packages) {
+    const folder = new URL(`../../../${name}/src/`, import.meta.url)
+    for (const file of (await readdir(folder, { recursive: true })).filter((f) => /\.tsx?$/.test(f) && !f.includes('.test.'))) {
+      for (const line of (await readFile(new URL(file, folder), 'utf8')).split('\n')) for (const [whole, source = '', flags = ''] of line.matchAll(literal)) if (/[+*]|\{\d+,/.test(source) && !readsOnlyOurOwnWords.has(`${name}/${file}`) && !found.has(whole)) found.set(whole, { source, flags, at: `${name}/${file}` })
+    }
+  }
+  return [...found.values()]
+}
+function took({ source, flags }: Pattern, text: string): number {
+  const started = performance.now()
+  try { runInNewContext('text.replace(new RegExp(source, flags), "")', { source, flags, text }, { timeout: 1_000 }) } catch (error) { if (error instanceof SyntaxError || (error instanceof Error && error.name === 'SyntaxError')) return 0 }
+  return performance.now() - started
+}
+const wordsIn = (source: string): readonly string[] => source.replace(/\\[dwsSWDbB]/g, ' ').replace(/[\\()[\]{}?*+|^$.:=<>!]/g, ' ').split(/\s+/).filter((w) => w !== '').slice(0, 8)
+describe('patterns that read texts of others', () => {
+  it('V11 has no pattern that a long text of one kind makes slow', async () => {
+    const all = await patterns(), slow: string[] = []
+    expect(all.length).toBeGreaterThan(300)
+    for (const pattern of all) for (const piece of [...usual, ...wordsIn(pattern.source)]) {
+      const text = `${piece.repeat(Math.ceil(length / piece.length))}\u0001`
+      if ([0, 1, 2, 3].every(() => took(pattern, text) > mostMilliseconds)) { slow.push(`${pattern.at} /${pattern.source.slice(0, 120)}/ ${JSON.stringify(piece)}`); break }
+    }
+    expect(slow).toEqual([])
+  }, 300_000)
+})

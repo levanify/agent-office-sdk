@@ -7,13 +7,13 @@ import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
 import { putAt } from '../../model/outside-revisions.ts'
 import { roomAt } from '../../model/measures.ts'
-import { At, insteadOf, offsetAt, paragraphAt, seatAt, Where } from '../../model/targets.ts'
+import { At, Behind, insteadOf, offsetAt, paragraphAt, seatAt, Where } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
 export const addPicture = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'addPicture',
   says: 'Puts an uploaded PNG, JPEG or GIF picture into the document, in a paragraph of its own or between words',
-  input: z.strictObject({ where: z.union([Where, z.strictObject({ in: At, behind: z.string().min(1).max(10_000).optional() }).describe('In this paragraph, behind these words or at its end')]), ...PictureInput.shape }),
+  input: z.strictObject({ where: z.union([Where, z.strictObject({ in: At, behind: Behind.optional() }).describe('In this paragraph, behind these words or at its end')]), ...PictureInput.shape }),
   resolve: (doc, { where, ...picture }, context) => {
     if (typeof where === 'object' && 'in' in where) {
       const at = paragraphAt(doc, where.in)

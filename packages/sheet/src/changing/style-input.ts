@@ -39,7 +39,7 @@ export type StyleChange = z.infer<typeof StyleChange>
 export function whyNotFormat(code: string): Refusal<'invalid'> | undefined {
   const plain = code.replace(/"[^"]*"|\\.|[_*]./g, ''), bad = /["\\]|\[[^\]]*$|^[^[]*\]/.exec(plain)
   if (bad !== null) return refuse('invalid', `The number format ${code} has a quote or a bracket that is not closed`)
-  const bare = plain.replace(/\[[^\]]*\]/g, '')
+  const bare = plain.replace(/\[[^\][]*\]/g, '')
   if (bare.split(';').length > 4) return refuse('invalid', 'A number format has at most four parts: positive, negative, zero and text')
   if (/^general$/i.test(bare.trim())) return undefined
   const odd = /[A-Za-z]/.exec(bare.replace(/general|am\/pm|a\/p|[ymdhsbeg]|[eE][+-]/gi, ''))

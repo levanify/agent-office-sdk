@@ -14,7 +14,7 @@ export function base64(bytes: Uint8Array): string {
   return parts.join('')
 }
 export function fromBase64(text: string): Uint8Array {
-  const value = new Uint8Array(128), length = text.replace(/=+$/, '').length, bytes = new Uint8Array(Math.floor((length * 3) / 4))
+  const value = new Uint8Array(128), length = text.replace(/(?<!=)=+$/, '').length, bytes = new Uint8Array(Math.floor((length * 3) / 4))
   for (let i = 0; i < letters.length; i++) value[letters.charCodeAt(i)] = i
   const at = (i: number): number => (i < length ? value[text.charCodeAt(i)] ?? 0 : 0)
   for (let i = 0, out = 0; i < length; i += 4) {

@@ -10,7 +10,7 @@ interface Placed { readonly path: string; readonly rest: Cut }
 const whole: Readonly<Cut> = { left: 0, top: 0, right: 0, bottom: 0 }, sides = ['left', 'top', 'right', 'bottom'] as const
 const nothing = (): Uint8Array => Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 11, 73, 68, 65, 84, 120, 156, 99, 96, 0, 2, 0, 0, 5, 0, 1, 122, 94, 171, 63, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130])
 
-const fileLike = /[\\/].*\.\w{2,5}$|^[A-Za-z]:\\|^\\\\|^file:|\.(?:png|jpe?g|gif|bmp|tiff?|webp|svg|[ew]mf|heic|pdf|psd)$/i
+const fileLike = /^[^\\/]*[\\/].*\.\w{2,5}$|^[A-Za-z]:\\|^\\\\|^file:|\.(?:png|jpe?g|gif|bmp|tiff?|webp|svg|[ew]mf|heic|pdf|psd)$/i
 type Sides = Readonly<Record<(typeof sides)[number], string>>
 type PartIn = (said: string) => number | undefined
 const officeSides: Sides = { left: 'l', top: 't', right: 'r', bottom: 'b' } as const, oldSides: Sides = { left: 'cropleft', top: 'croptop', right: 'cropright', bottom: 'cropbottom' } as const

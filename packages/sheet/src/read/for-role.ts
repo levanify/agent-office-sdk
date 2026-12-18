@@ -12,7 +12,7 @@ import { seenWith } from './seen-with.ts'
 export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter | undefined; readonly title?: string | undefined }
 export interface Guarded { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
 const changes = (role: Role): boolean => role === 'editor' || role === 'owner'
-const withoutPaths = (text: string): string => text.replace(/'\[([^\]]+)\](?:[^']|'')*'!|\[([^[\]]+)\][^\s!'(),;+*/^&<>=-]*!/g, (_all, quoted: string | undefined, bare: string | undefined) => `[${quoted ?? bare ?? ''}]Other!`)
+const withoutPaths = (text: string): string => text.replace(/'\[([^\][]+)\](?:[^']|'')*'!|\[([^[\]]+)\][^\s!'(),;+*/^&<>=[\]-]*!/g, (_all, quoted: string | undefined, bare: string | undefined) => `[${quoted ?? bare ?? ''}]Other!`)
 const withoutPath = (cell: Cell): Cell => (cell.formula === undefined ? cell : { ...cell, formula: { ...cell.formula, parts: cell.formula.parts.map((p) => (typeof p === 'string' ? withoutPaths(p) : p)) } })
 
 function shownTo(book: WorkbookReader, role: Role, cut: PictureCutter | undefined, title: string | undefined): WorkbookReader {
@@ -38,7 +38,7 @@ export function guardedParts(book: WorkbookReader): readonly Guarded[] {
 
 const onlyForEditors: ReadonlySet<string> = new Set(['setNote']), aboutComments: ReadonlySet<string> = new Set(['addComment', 'replyToComment', 'editComment', 'resolveComment', 'deleteComment', 'putMarginBack'])
 const seenByAll: ReadonlySet<string> = new Set(['setCells', 'replaceText', 'setHyperlink', 'setConditionalFormats', 'setInputRule', 'setSensitivityTable', 'clearCells', 'copyCells', 'fillCells', 'setStyle', 'setSize', 'setHidden', 'setGroup', 'setReferences', 'mergeCells', 'insertRows', 'deleteRows', 'insertColumns', 'deleteColumns', 'insertCells', 'deleteCells', 'moveCells', 'setFilter', 'sort', 'addSheet', 'renameSheet', 'moveSheet', 'setSheetView', 'setCalculation', 'recalculate', 'goalSeek', 'rename'])
-const namesOtherBook = /\[[^\]"]+\][^\]"]*!/
+const namesOtherBook = /\[[^\]["]+\][^\]["]*!/
 export function changeFor(recorded: Recorded, role: Role): Recorded | 'open it again' {
   if (changes(role)) return recorded
   const shown = recorded.edits.filter((e) => !onlyForEditors.has(e.edit) && !(role === 'viewer' && aboutComments.has(e.edit)))

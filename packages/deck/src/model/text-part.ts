@@ -19,7 +19,7 @@ export function stretchOf(body: Element, part: TextPart | undefined, mark?: stri
     const starts: number[] = []
     for (let at = text.indexOf(part.find); at >= 0; at = text.indexOf(part.find, at + part.find.length)) if (!isInsideSign(text, at) && !isInsideSign(text, at + part.find.length)) starts.push(at)
     if (starts.length === 0) return refuse('invalid', `"${part.find}" is not in that text`)
-    if (starts.length > 1 && part.which === undefined) return refuse('invalid', `"${part.find}" appears ${starts.length} times there. Say which one, from 1`)
+    if (starts.length > 1 && part.which === undefined) return refuse('invalid', `"${part.find}" appears ${starts.length} times there. Say which one, such as { "find": ${JSON.stringify(part.find)}, "which": 1 }`)
     const from = starts[(part.which ?? 1) - 1]
     return from === undefined ? refuse('invalid', `"${part.find}" appears only ${starts.length} times there`) : { from, to: from + part.find.length }
   }

@@ -35,7 +35,7 @@ export function structureEdit(random: Random, book: WorkbookReader): RawEdit {
     () => ({ edit: 'setTable', table: table.name, totals: pick([null, { [heading()]: 'sum' }]) }), () => ({ edit: 'setTable', range: range(), name: `T${random(50)}ab` }), () => ({ edit: 'setTable', table: table.name, name: `N${random(50)}ab` }), () => ({ edit: 'removeTable', table: table.name }),
     () => ({ edit: 'setFilter', range: table.name, columns: pick([[], [{ column: heading(), conditions: [{ is: 'greaterThan', value: 5 }] }]]) }), () => ({ edit: 'setHidden', rows: lines, hidden: random(2) === 0 }), () => ({ edit: 'sort', range: table.name, by: [{ column: heading() }], oldIsFine: true }),
     () => ({ edit: 'clearCells', range: range(), what: pick(['content', 'formats', 'everything']), linksMayGo: true }), () => ({ edit: 'fillCells', range: range(), direction: pick(['down', 'right']) }), () => ({ edit: 'setNote', cell: cell(), text: 'A note' }), () => ({ edit: 'setHyperlink', at: cell(), to: 'https://example.com/' }),
-    () => ({ edit: 'copySheet', sheet, name: `Copy ${random(1_000)}` }), () => ({ edit: 'deleteSheet', sheet: pick(names) }), () => ({ edit: 'moveSheet', sheet, to: 1 + random(names.length) }), () => ({ edit: 'setConditionalFormats', range: range(), rules: [{ when: 'blanks', look: { bold: true } }] }),
+    () => ({ edit: 'copySheet', sheet, name: `Copy ${random(1_000)}` }), () => ({ edit: 'deleteSheet', sheet: pick(names) }), () => ({ edit: 'moveSheet', sheet, position: 1 + random(names.length) }), () => ({ edit: 'setConditionalFormats', range: range(), rules: [{ when: 'blanks', look: { bold: true } }] }),
   ]
   return pick(said)()
 }

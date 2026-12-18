@@ -61,6 +61,9 @@ export function mapElements(e: Element, change: (inside: Element) => Element): E
   return children.some((c, i) => c !== next.children[i]) ? { ...next, children } : next
 }
 export function* everyElement(e: Element): Generator<Element> {
-  yield e
-  for (const c of e.children) if (typeof c !== 'string') yield* everyElement(c)
+  const waiting = [e]
+  for (let next = waiting.pop(); next !== undefined; next = waiting.pop()) {
+    yield next
+    for (let i = next.children.length - 1; i >= 0; i--) { const c = next.children[i]; if (c !== undefined && typeof c !== 'string') waiting.push(c) }
+  }
 }

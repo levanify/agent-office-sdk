@@ -59,7 +59,7 @@ export function paste(view: DeckView, clip: Clip, files: readonly File[], plain 
     view.editNew([{ ...addTable(slide, { x: (size.width - width) / 2, y: Math.max(20, (size.height - height) / 2), width, height }, rows.length, columns), content: rows }], 'Paste a table')
     return
   }
-  const text = clip.text.replace(/\r\n?/g, '\n').replace(/\n+$/, '')
+  const text = clip.text.replace(/\r\n?/g, '\n').replace(/(?<!\n)\n+$/, '')
   if (text === '') { view.say('There is nothing to paste here'); return }
   if (view.choice.cells !== undefined && view.choice.shapes[0] !== undefined) { pasteCells(view, view.choice.shapes[0], text.split('\n').map((l) => l.split('\t'))); return }
   const width = Math.min(size.width * 0.7, 480)

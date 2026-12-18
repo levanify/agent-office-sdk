@@ -1,5 +1,5 @@
 const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'] as const
-const day = 86_400_000, couldBe = /^[\s($+\-.\d]|^\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i
+const day = 86_400_000, longestMoment = 200, couldBe = /^[\s($+\-.\d]|^\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i
 export const firstSerial = (date1904: boolean): number => (date1904 ? 1462 : 0)
 
 export function serialOf(year: number, month: number, date: number): number {
@@ -40,7 +40,7 @@ function timeIn(text: string): number | undefined {
 }
 export function numberIn(text: string, options: { readonly date1904?: boolean; readonly year?: number | undefined } = {}): number | undefined {
   if (!couldBe.test(text)) return undefined
-  const trimmed = text.trim(), m = /^(\()?\s*([+-])?\s*(\$)?\s*([+-])?((?:\d{1,3}(?:,\d{3})+|\d+)?(?:\.\d*)?(?:e[+-]?\d+)?)\s*(%)?\s*(\))?$/i.exec(trimmed)
+  const trimmed = text.trim(), m = /^(\()?\s*(?:([+-])\s*)?(?:(\$)\s*)?([+-])?((?=[\d.])(?:\d{1,3}(?:,\d{3})+|\d+)?(?:\.\d*)?(?:e[+-]?\d+)?)\s*(?:(%)\s*)?(\))?$/i.exec(trimmed)
   const digits = m?.[5] ?? ''
   if (m !== null && /\d/.test(digits) && !/^e/i.test(digits) && (m[1] === undefined) === (m[7] === undefined) && !(m[2] !== undefined && m[4] !== undefined)) {
     const size = Number(digits.replaceAll(',', '')), minus = m[1] !== undefined || m[2] === '-' || m[4] === '-'
@@ -52,6 +52,7 @@ export function numberIn(text: string, options: { readonly date1904?: boolean; r
   return momentIn(trimmed, options)
 }
 export function momentIn(trimmed: string, options: { readonly date1904?: boolean; readonly year?: number | undefined } = {}): number | undefined {
+  if (trimmed.length > longestMoment) return undefined
   const time = timeIn(trimmed)
   if (time !== undefined) return time
   const parts = /^(.*\S)\s+(\d{1,2}:\d{2}.*)$/.exec(trimmed), date = dateIn(parts?.[1] ?? trimmed, options.year), clock = parts === null ? 0 : timeIn(parts[2] ?? '')

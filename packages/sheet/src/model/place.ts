@@ -5,6 +5,7 @@ import type { Spot } from './address.ts'
 import type { SheetReader } from './workbook.ts'
 
 export type Whole = Spot['whole']
+const fromEdge = '*:'
 export function areaName(sheet: SheetId, area: Area, whole: Whole = 'cells'): string {
   if (whole === 'sheet') return sheet
   const rows = whole === 'columns' ? '*' : `${rowName(area.fromRow)}:${rowName(area.toRow)}`, columns = whole === 'rows' ? '*' : `${columnName(area.fromColumn)}:${columnName(area.toColumn)}`
@@ -12,6 +13,7 @@ export function areaName(sheet: SheetId, area: Area, whole: Whole = 'cells'): st
 }
 export const placeOfArea = (sheet: SheetId, area: Area, whole: Whole = 'cells'): Place => placeFrom(areaName(sheet, area, whole))
 export const placeOfCell = (sheet: SheetId, row: RowKey, column: ColumnKey): Place => placeOfArea(sheet, { fromRow: row, toRow: row, fromColumn: column, toColumn: column })
+export const placeFromCorner = (sheet: SheetId, { toRow, toColumn }: Area, whole: Whole = 'cells'): Place => placeFrom(`${sheet}/${whole === 'columns' ? '*' : `${fromEdge}${rowName(toRow)}`}/${whole === 'rows' ? '*' : `${fromEdge}${columnName(toColumn)}`}`)
 export const placeOfRows = (sheet: SheetId, from: RowKey, to: RowKey = from): Place => placeFrom(`${sheet}/${rowName(from)}:${rowName(to)}/*`)
 export const placeOfColumns = (sheet: SheetId, from: ColumnKey, to: ColumnKey = from): Place => placeFrom(`${sheet}/*/${columnName(from)}:${columnName(to)}`)
 
@@ -65,14 +67,14 @@ export class PlaceIndex {
   #placed(place: string): Placed | 'other' {
     const known = this.#known.get(place)
     if (known !== undefined) return known
-    const layer = place.endsWith(layers.numbers) ? 'numbers' as const : place.endsWith(layers.notes) ? 'notes' as const : 'cells' as const, named = readAreaName(layer === 'cells' ? place : place.slice(0, -layers[layer].length)), sheet = named === undefined ? undefined : this.#sheet(named.sheet)
-    const made = named === undefined ? 'other' : { sheet: named.sheet, layer, rows: spread(named.rows, sheet?.rows.orderOf), columns: spread(named.columns, sheet?.columns.orderOf) }
+    const layer = place.endsWith(layers.numbers) ? 'numbers' as const : place.endsWith(layers.notes) ? 'notes' as const : 'cells' as const, corner = place.includes(fromEdge), named = readAreaName(corner ? place.replaceAll(fromEdge, '') : layer === 'cells' ? place : place.slice(0, -layers[layer].length)), sheet = named === undefined ? undefined : this.#sheet(named.sheet)
+    const made = named === undefined ? 'other' : { sheet: named.sheet, layer, rows: spread(named.rows, sheet?.rows.orderOf, corner), columns: spread(named.columns, sheet?.columns.orderOf, corner) }
     this.#known.set(place, made)
     return made
   }
 }
-function spread<Key>(named: Lines<Key> | undefined, orderOf: ((key: Key) => number | undefined) | undefined): Spread {
+function spread<Key>(named: Lines<Key> | undefined, orderOf: ((key: Key) => number | undefined) | undefined, corner: boolean): Spread {
   const from = named === undefined ? undefined : orderOf?.(named.from), to = named === undefined ? undefined : orderOf?.(named.to)
-  return from === undefined || to === undefined ? everywhere : { from: Math.min(from, to), to: Math.max(from, to) }
+  return from === undefined || to === undefined ? everywhere : { from: corner ? -Infinity : Math.min(from, to), to: Math.max(from, to) }
 }
 export const placeOfName = (sheet: string): Place => placeFrom(`sheetnames/${sheet.toLowerCase()}`)

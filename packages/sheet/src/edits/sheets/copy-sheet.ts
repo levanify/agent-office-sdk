@@ -9,6 +9,7 @@ import { whyNoCells } from '../../changing/writing.ts'
 import { afterPosition, newSheetId, Position, sheetSaid } from '../../changing/sheet-inputs.ts'
 import { freeName, sheetReasons, whyNotName } from '../../changing/sheet-names.ts'
 import { whyNotShift } from '../../changing/holds-positions.ts'
+import { sheetComes } from '../../changing/sheet-spans.ts'
 import { SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { placeOfName } from '../../model/place.ts'
@@ -16,7 +17,7 @@ import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
 export const copySheet = defineEdit<WorkbookReader, Workbook>()({
-  name: 'copySheet', version: 1, role: 'editor', says: 'Copy a whole sheet. Comments, and the links of cells to other files, stay with the old one. Charts keep their links',
+  name: 'copySheet', version: 1, role: 'editor', says: 'Copy a whole sheet. The links and the cited sources of its cells and charts come along. Comments stay with the old one',
   input: z.strictObject({ sheet: SheetName, name: SheetName.optional(), position: Position, as: As.optional() }),
   stored: record({ from: SheetId, id: SheetId, name: UserText, after: SheetId.nullable(), seed: UserText, as: UserText.optional() }),
   refuses: sheetReasons,
@@ -28,7 +29,7 @@ export const copySheet = defineEdit<WorkbookReader, Workbook>()({
     return { from, id: newSheetId(ids), name: words(name ?? freeName(book, book.sheet(from)?.name ?? sheet)), after, seed: words(seedFrom(ids)), ...(as === undefined ? {} : { as: words(as) }) }
   },
   check: (book, { from, name }) => { const on = book.sheet(from); return on === undefined ? missing('That sheet') : saysNo(whyNoCells(book, on) ?? whyNotName(book, name) ?? whyNotShift(book)) },
-  touches: (_book, { from, name }) => [{ uses: placeFrom(from), what: 'content' }, { writes: placeOfName(name), what: 'content' }],
+  touches: (_book, { from, name, after }) => [{ uses: placeFrom(from), what: 'content' }, { uses: placeFrom(from), what: 'existence' }, { writes: placeOfName(name), what: 'content' }, sheetComes(after)],
   apply: (book, { from, id, name, after, seed, as }) => undoable(book, (to) => { copyWhole(to, from, id, name, after, seed); if (as !== undefined) book.name({ as, kind: 'sheet', sheet: id, id }) }),
   example: { sheet: 'Revenue', name: 'Revenue copy' },
 })

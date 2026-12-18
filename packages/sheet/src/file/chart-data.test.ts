@@ -96,6 +96,11 @@ describe('charts whose bars are worked out', () => {
     change(here, 'setCells', { at: 'Sheet1!A4', values: [['More', 50, 8, 9, 10, 1, 2, 3]] })
     expect(drawn(back)).toEqual(drawn(here))
   })
+  it('H03 stays as it was when an empty row comes between its rows outside, or a number after the last one', () => {
+    const bytes = written(fourCharts()).bytes, between = changedOutside(bytes, (book) => { change(book, 'insertRows', { before: 'Sheet1!4', count: 1 }) }), after = changedOutside(bytes, (book) => { change(book, 'setCells', { at: 'Sheet1!A7', values: [['More', 50, 8, 9, 10, 1, 2, 3]] }) })
+    expect(drawn(raw(between)).slice(0, 4)).toEqual(drawn(raw(bytes)).slice(0, 4))
+    expect(drawn(raw(after))).toEqual(drawn(raw(bytes)))
+  })
   it('H03 keeps the other bars when a row was deleted outside', () => {
     const work = (book: Workbook): void => { change(book, 'deleteRows', { rows: ['Sheet1!3:3'] }) }, back = opened(changedOutside(written(fourCharts()).bytes, work)), here = fourCharts()
     work(here)

@@ -5,7 +5,7 @@ import { isFormulaText } from './states/typing.ts'
 export interface Reading { readonly format: string; readonly date1904: boolean; readonly dayFirst: boolean; readonly year: number }
 export interface Typed { readonly value: number | string | boolean | null | { readonly kind: 'text'; readonly text: string }; readonly format?: string }
 
-const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'] as const
+const longestMoment = 200, months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'] as const
 const monthNamed = (text: string): number => months.findIndex((m) => text.toLowerCase().startsWith(m)) + 1
 const longMonth = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
 const fullYear = (text: string | undefined, year: number): number => (text === undefined ? year : text.length > 2 ? Number(text) : Number(text) < 30 ? 2000 + Number(text) : 1900 + Number(text))
@@ -42,14 +42,15 @@ function readDay(text: string, { date1904, dayFirst, year }: Reading): Moment | 
   return month === null ? undefined : make(fullYear(month[2], year), monthNamed(month[1] ?? ''), 1, 'mmm-yy')
 }
 function readMoment(text: string, reading: Reading): Moment | undefined {
+  if (text.length > longestMoment) return undefined
   const time = readTime(text), day = time === undefined ? readDay(text, reading) : undefined
   if (time !== undefined || day !== undefined) return time ?? day
-  const both = /^(.+?)[ T]+(\d{1,2}:\d{2}.*)$/.exec(text), date = both === null ? undefined : readDay(both[1] ?? '', reading), clock = both === null ? undefined : readTime(both[2] ?? '')
+  const both = /^(.*[^ T])[ T]+(\d{1,2}:\d{2}.*)$/.exec(text), date = both === null ? undefined : readDay(both[1] ?? '', reading), clock = both === null ? undefined : readTime(both[2] ?? '')
   return date === undefined || clock === undefined ? undefined : { serial: date.serial + clock.serial, format: `${date.format === 'd-mmm' || date.format === 'mmm-yy' ? 'd/m/yyyy' : date.format} h:mm` }
 }
 function readNumber(text: string): Typed | undefined {
   const round = /^\((.+)\)$/.exec(text), inner = (round?.[1] ?? text).trim()
-  const m = /^([+-])?\s*([$€£¥₩₹]|S\$|US\$|HK\$)?\s*([+-])?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(e[+-]?\d+)?\s*(%|[$€£¥₩₹])?$/i.exec(inner)
+  const m = /^(?:([+-])\s*)?(?:([$€£¥₩₹]|S\$|US\$|HK\$)\s*)?([+-])?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(e[+-]?\d+)?\s*(%|[$€£¥₩₹])?$/i.exec(inner)
   if (m === null || round !== null && (m[1] ?? m[3]) !== undefined || m[2] !== undefined && m[6] !== undefined) return undefined
   const digits = m[4] ?? '', grouped = digits.includes(','), percent = m[6] === '%', money = m[2] ?? (percent ? undefined : m[6])
   const size = Number(digits.replaceAll(',', '') + (m[5] ?? '')), value = (round !== null) !== ((m[1] ?? m[3]) === '-') ? -size : size

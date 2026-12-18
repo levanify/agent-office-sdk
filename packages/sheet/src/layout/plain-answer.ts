@@ -11,7 +11,7 @@ export function plainAnswer({ parts }: Formula, book: WorkbookReader, sheet: She
     return on === undefined || box === undefined || box.fromRow !== box.toRow || box.fromColumn !== box.toColumn ? undefined : { value: shownValue(on.cell(only.area.fromRow, only.area.fromColumn)) }
   }
   const text = only.trim().replace(/^=/, '').trim()
-  if (/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(text)) return { value: Number(text) }
+  if (/^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i.test(text)) return { value: Number(text) }
   const percent = /^([+-]?\d+(\.\d+)?)%$/.exec(text)
   if (percent !== null) return { value: Number(percent[1]) / 100 }
   if (/^"([^"]|"")*"$/.test(text)) return { value: text.slice(1, -1).replaceAll('""', '"') }

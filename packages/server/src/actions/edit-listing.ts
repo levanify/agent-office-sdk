@@ -3,16 +3,20 @@ import { z } from 'zod'
 import type { EditListing, Served } from '../artifacts/open-file.ts'
 import type { Answer } from './handler.ts'
 import { folderEdits } from './folder-edits.ts'
+import { takesInWords } from './takes-in-words.ts'
 
 interface Listed { readonly name: string; readonly does: string; readonly takes: z.ZodType; readonly example: unknown }
 export const renaming = { name: 'rename', does: 'Gives the file another title', takes: z.strictObject({ title: z.string().max(255).regex(/\S/) }), example: { title: 'Budget 2027' } } as const
-const inFull = (e: Listed) => ({ name: e.name, does: e.does, takes: z.toJSONSchema(e.takes, { io: 'input', unrepresentable: 'any' }), example: e.example })
+const inFull = (edits: readonly Listed[]): Answer['body'] => {
+  const { takes, shared } = takesInWords(edits)
+  return { edits: edits.map(({ name, does, example }) => ({ name, does, takes: takes.get(name), example })), ...(Object.keys(shared).length === 0 ? {} : { shared }) }
+}
 const listing = (all: readonly Listed[], names: string | undefined): Answer['body'] | Refusal => {
   if (names === undefined) return { edits: all.map(({ name, does }) => ({ name, does })) }
   const wanted = names.split(/[\s,]+/).filter((n) => n !== ''), found = all.filter((e) => wanted.includes(e.name))
-  return found.length < wanted.length ? refuse('invalid', `There is no edit called ${wanted.filter((w) => !found.some((f) => f.name === w)).join(', ')}. There are: ${all.map((e) => e.name).join(', ')}`) : { edits: found.map(inFull) }
+  return found.length < wanted.length ? refuse('invalid', `There is no edit called ${wanted.filter((w) => !found.some((f) => f.name === w)).join(', ')}. There are: ${all.map((e) => e.name).join(', ')}`) : inFull(found)
 }
 const fromType = (e: EditListing): Listed => ({ name: e.name, does: `${e.says}${e.role === 'commenter' ? '. Commenters may do this' : ''}`, takes: e.input, example: e.example })
 export const editListing = (type: Served, names: string | undefined): Answer['body'] | Refusal => listing([...type.edits.filter((e) => e.name !== renaming.name).map(fromType), renaming], names)
-export const commonEdits = (type: Served): readonly ReturnType<typeof inFull>[] => type.edits.filter((e) => type.common.includes(e.name)).map(fromType).map(inFull)
+export const commonEdits = (type: Served): readonly Listed[] => type.edits.filter((e) => type.common.includes(e.name)).map(fromType)
 export const folderListing = (names: string | undefined): Answer['body'] | Refusal => listing(Object.entries(folderEdits).map(([name, e]) => ({ name, ...e })), names)

@@ -1,10 +1,10 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { Hono, type Context } from 'hono'
-import { movesText } from './moving-pages.ts'
 import { z } from 'zod'
 import { answered, readAs, refused } from './answers.ts'
 import { keyOf } from './caller.ts'
 import type { Doors } from './doors.ts'
+import { movesText } from './moving-pages.ts'
 
 const keyLasts = 90, word = z.string().max(300)
 const NewKey = z.strictObject({ name: word.min(1), onlyReads: z.boolean() }), NewInvite = z.strictObject({ email: word, administrator: z.boolean() }), Administrator = z.strictObject({ administrator: z.boolean() })

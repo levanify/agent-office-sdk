@@ -9,7 +9,7 @@ export type RowKind = 'blank' | 'label' | 'heading' | 'body'
 export interface Block { readonly top: number; readonly headings: number; readonly bottom: number }
 export interface SheetLayout { readonly blocks: readonly Block[]; readonly labels: readonly number[]; readonly kinds: ReadonlyMap<number, RowKind>; readonly end: number }
 
-const dateFormat = (code: string): boolean => /[ymd]/i.test(code.replace(/"[^"]*"|\[[^\]]*\]|\\./g, '')) && !/general/i.test(code)
+const dateFormat = (code: string): boolean => /[ymd]/i.test(code.replace(/"[^"]*"|\[[^\][]*\]|\\./g, '')) && !/general/i.test(code)
 const yearLike = (value: number): boolean => Number.isInteger(value) && value >= 1900 && value <= 2100
 export function headingLike(book: WorkbookReader, cell: Cell): 'text' | 'year' | 'date' | 'number' {
   const value = shownValue(cell)

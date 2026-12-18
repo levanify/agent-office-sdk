@@ -1,4 +1,4 @@
-import type { PoolClient } from 'pg'
+import { DatabaseError, type PoolClient } from 'pg'
 import { z } from 'zod'
 import { onceConnected } from './connected.ts'
 import { changedOnTheWay, type Travels } from './travelling.data.ts'
@@ -13,7 +13,11 @@ async function standing(client: PoolClient, organisation: string): Promise<Stand
 }
 const inWords = (at: Date): string => at.toISOString().slice(0, 16).replace('T', ' ')
 export const beginCopying = (owner: string, organisation: string): Promise<{ readonly code: string }> => onceConnected(owner, async (client) => {
-  await client.query({ text: "select pg_advisory_xact_lock(hashtextextended('open ' || $1, 0))", values: [organisation] })
+  await client.query("set local lock_timeout = '60s'")
+  await client.query({ text: "select pg_advisory_xact_lock(hashtextextended('open ' || $1, 0))", values: [organisation] }).catch((error: unknown) => {
+    if (error instanceof DatabaseError && error.code === '55P03') throw new CannotMove('Somebody is still working. Nothing was changed. Try again in a minute')
+    throw error
+  })
   const its = await standing(client, organisation)
   if (its.code === null || its.goes_from === null) throw new CannotMove(`No administrator of ${its.name} has asked for a move. They do that on the page /organisation/move`)
   if (its.waits === true) throw new CannotMove(`${its.name} can move from ${inWords(its.goes_from)} UTC on. Until then the owners of restricted files can decide what happens to them`)
@@ -52,13 +56,13 @@ export interface Source {
   readonly rows: (table: Travels | 'person') => AsyncIterable<readonly MovingRow[]>
 }
 const atOnce = 500
-const columnsOf = async (client: PoolClient, table: string, which: 'plain' | 'generated'): Promise<readonly string[]> =>
-  (await client.query({ text: `select attname as name from pg_attribute where attrelid = $1::regclass and attnum > 0 and not attisdropped and attgenerated ${which === 'plain' ? '=' : '<>'} '' order by attnum`, values: [`public."${table}"`] })).rows.map((r) => Named.parse(r).name)
+const columnsOf = async (client: PoolClient, table: string, which: 'given' | 'made by the database' | 'counted up'): Promise<readonly string[]> =>
+  (await client.query({ text: `select attname as name from pg_attribute where attrelid = $1::regclass and attnum > 0 and not attisdropped and ${{ given: "attgenerated = '' and attidentity = ''", 'made by the database': "(attgenerated <> '' or attidentity <> '')", 'counted up': "attidentity <> ''" }[which]} order by attnum`, values: [`public."${table}"`] })).rows.map((r) => Named.parse(r).name)
 export async function rowText(client: PoolClient, table: Travels): Promise<string> {
-  const generated = await columnsOf(client, table, 'generated')
-  return `(to_jsonb(t)${generated.map((name) => ` - '${name}'`).join('')})`
+  const made = await columnsOf(client, table, 'made by the database')
+  return `(to_jsonb(t)${made.map((name) => ` - '${name}'`).join('')})`
 }
-export const plainColumns = (client: PoolClient, table: string): Promise<readonly string[]> => columnsOf(client, table, 'plain')
+export const plainColumns = (client: PoolClient, table: string): Promise<readonly string[]> => columnsOf(client, table, 'given')
 export const readingOut = <T>(owner: string, organisation: string, use: (source: Source) => Promise<T>): Promise<T> => onceConnected(owner, async (client) => {
   await client.query("set local timezone = 'UTC'")
   const asked = async <R>(schema: z.ZodType<R>, text: string, values: readonly string[] = [organisation]): Promise<readonly R[]> => (await client.query({ text, values: [...values] })).rows.map((r) => schema.parse(r))
@@ -67,8 +71,9 @@ export const readingOut = <T>(owner: string, organisation: string, use: (source:
   const restricted = await asked(Artifact, 'select id, gone from artifact where organisation_id = $1 and restricted order by id')
   const uses = await asked(Use, 'select u.source_id as source, (array_agg(u.artifact_id order by a.gone, a.id))[1] as artifact from source_use u join artifact a on a.organisation_id = u.organisation_id and a.id = u.artifact_id where u.organisation_id = $1 group by u.source_id having bool_and(a.restricted)')
   async function* rows(table: Travels | 'person'): AsyncIterable<readonly MovingRow[]> {
+    const [counted] = await columnsOf(client, table, 'counted up')
     const ownFile = table === 'artifact' ? 't.id' : table !== 'person' && (await plainColumns(client, table)).includes('artifact_id') ? 't.artifact_id' : 'null'
-    const text = table === 'person' ? 'select to_jsonb(t)::text as row, null as artifact from person t where exists (select from member m where m.organisation_id = $1 and m.person_id = t.id)' : `select (${[await rowText(client, table), changedOnTheWay[table]].filter((part) => part !== undefined).join(' || ')})::text as row, ${ownFile} as artifact from "${table}" t where t.organisation_id = $1`
+    const text = table === 'person' ? 'select to_jsonb(t)::text as row, null as artifact from person t where exists (select from member m where m.organisation_id = $1 and m.person_id = t.id)' : `select (${[await rowText(client, table), changedOnTheWay[table]].filter((part) => part !== undefined).join(' || ')})::text as row, ${ownFile} as artifact from "${table}" t where t.organisation_id = $1${counted === undefined ? '' : ` order by t."${counted}"`}`
     await client.query({ text: `declare going cursor for ${text}`, values: [organisation] })
     for (;;) {
       const some = (await client.query(`fetch ${atOnce} from going`)).rows.map((r) => Row.parse(r))

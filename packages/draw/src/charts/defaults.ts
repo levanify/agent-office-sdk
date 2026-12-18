@@ -58,7 +58,7 @@ const daysIn = (values: readonly Value[]): readonly number[] => { const days = v
 const dateStep = (values: readonly Value[]): string => { const least = Math.min(...daysIn(values)); return least >= 360 ? 'years' : least >= 28 ? 'months' : 'days' }
 export const datesIn = (labels: RowLabels): boolean => {
   const steps = daysIn(labels.levels[0] ?? [])
-  return /[dmy]/i.test((labels.format ?? '').replace(/"[^"]*"|\[[^\]]*\]|\\./g, '')) && labels.format !== 'General' && labels.formats === undefined && steps.length > 0 && steps.every((d) => d > 0)
+  return /[dmy]/i.test((labels.format ?? '').replace(/"[^"]*"|\[[^\][]*\]|\\./g, '')) && labels.format !== 'General' && labels.formats === undefined && steps.length > 0 && steps.every((d) => d > 0)
 }
 
 export const plainLabels = (place: Labels['place'], change: Partial<Labels> = {}): Labels => ({ gone: false, shows: ['value'], place, points: [], kept: [], ...change })

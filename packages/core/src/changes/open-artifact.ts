@@ -1,10 +1,9 @@
 import type { ArtifactType, Settled, SettleContext } from '../define/type.ts'
-import { replay, type AnyStep, type Context, type Prepared, type Undo } from '../define/edit.ts'
+import { replay, type AnyStep, type Context, type Prepared, type RawEdit, type Undo } from '../define/edit.ts'
 import { clash, type Touch } from '../define/place.ts'
 import { isRefusal, refuse, type Refusal } from '../define/refusal.ts'
 import type { Recorded, StoredEdit } from './change.ts'
 
-export interface RawEdit { readonly edit: string; readonly [field: string]: unknown }
 export interface Unsettled extends Pick<Recorded, 'edits' | 'undo' | 'touched'> { readonly startsFrom: readonly unknown[] }
 export interface Attempt { readonly refusal: Refusal; readonly index: number; readonly unsettled?: Unsettled }
 export interface Guard { readonly allow?: (touches: readonly Touch[], edit: string, index: number) => Refusal | undefined }
@@ -23,12 +22,12 @@ export class OpenArtifact<Reader, Writer extends Reader> {
   get behind(): boolean { return this.#type.midway?.behind(this.#state) === true }
   request(edits: readonly RawEdit[], context: Context, settle: SettleContext | undefined, guard: Guard = {}, results: 'up to date' | 'behind' = 'up to date'): Recorded | Attempt {
     this.#type.begin?.(this.#state, 'said')
-    return this.#together(edits, settle, guard, (raw) => {
+    return this.#together(edits, settle, guard, (raw, index) => {
       const edit = this.#type.listed(raw.edit)
       if (edit === undefined) return refuse('invalid', `A ${this.#type.name} has no edit called ${raw.edit}`)
       const { edit: _name, ...input } = raw
       if (settle === undefined && edit.results === 'read' && (results === 'behind' || this.behind)) { context.leaveToServer?.(); return refuse('invalid', `${raw.edit} needs results that are not calculated yet`) }
-      return edit.prepare(this.#state, input, context)
+      return edit.prepare(this.#state, input, { ...context, later: edits.slice(index + 1) })
     }, { midway: (raw) => this.#type.listed(raw.edit)?.results === 'read' })
   }
   accept(edits: readonly StoredEdit[], settle: SettleContext | undefined, guard: Guard = {}, from: 'person' | 'undo' = 'person', startsFrom: readonly unknown[] = []): Recorded | Attempt {
@@ -65,13 +64,13 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     if (step === undefined) throw new Error(`A ${this.#type.name} has no edit called ${name}`)
     return step
   }
-  #together<T extends { readonly edit: string }>(edits: readonly T[], settle: SettleContext | undefined, guard: Guard, prepare: (edit: T) => Prepared<Writer> | Refusal, { startsFrom = [], midway = () => false }: { readonly startsFrom?: readonly unknown[]; readonly midway?: (edit: T) => boolean }): Recorded | Attempt {
+  #together<T extends { readonly edit: string }>(edits: readonly T[], settle: SettleContext | undefined, guard: Guard, prepare: (edit: T, index: number) => Prepared<Writer> | Refusal, { startsFrom = [], midway = () => false }: { readonly startsFrom?: readonly unknown[]; readonly midway?: (edit: T) => boolean }): Recorded | Attempt {
     const takenBack = (results: unknown): void => { for (const back of undo) replay(this.#step(back.edit), this.#state, back.recorded); if (results !== undefined) this.#type.putResults(this.#state, results) }
     const done: StoredEdit[] = [], undo: StoredEdit[] = [], touched: Touch[] = [], early: Settled[] = [], joined = (all: readonly Settled[]): Settled | undefined => this.#type.midway?.joined(this.#state, all)
     try {
       for (const [index, edit] of edits.entries()) {
         if (settle !== undefined && index > 0 && this.behind && midway(edit)) early.push(this.settle({ ...settle, fresh: 'no' }))
-        const prepared = prepare(edit)
+        const prepared = prepare(edit, index)
         const refused = isRefusal(prepared) ? prepared : guard.allow?.(prepared.touches, prepared.edit, index)
         const result = isRefusal(prepared) || refused !== undefined ? refused : prepared.run(this.#state)
         if (isRefusal(prepared) || result === undefined || isRefusal(result)) {

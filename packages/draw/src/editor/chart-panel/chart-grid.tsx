@@ -13,7 +13,7 @@ export function ChartGrid({ grid, off, onSave }: { readonly grid: GridOfChart; r
   const [draft, setDraft] = useState<GridOfChart>(), shown = draft ?? grid, { heads, rows, fixedHeads, kind } = shown, changed = draft !== undefined
   const setRows = (next: Rows): void => { setDraft({ ...shown, rows: next }) }, setHead = (at: number, text: string): void => { setDraft({ ...shown, heads: changedRow(heads, at, text) }) }
   const keys = (event: KeyboardEvent<HTMLElement>): void => { if (event.key === 'Escape' && changed) { event.stopPropagation(); setDraft(undefined) } else if (event.key === 'Enter' || event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); moveInGrid(event.currentTarget, event.target, event.key === 'ArrowUp' || event.key === 'Enter' && event.shiftKey ? -1 : 1) } }
-  const paste = (event: ClipboardEvent, row: number, column: number): void => { const text = event.clipboardData.getData('text/plain'); if (!/[\t\n\r]/.test(text.replace(/[\r\n]+$/, ''))) return; event.preventDefault(); setRows(pastedInto(rows, { row, column }, text)) }
+  const paste = (event: ClipboardEvent, row: number, column: number): void => { const text = event.clipboardData.getData('text/plain'); if (!/[\t\n\r]/.test(text.replace(/(?<![\r\n])[\r\n]+$/, ''))) return; event.preventDefault(); setRows(pastedInto(rows, { row, column }, text)) }
   const save = (): void => { if (onSave(shown)) setDraft(undefined) }
   return <div className="ao-chart-data">
     <div className="ao-chart-grid" onKeyDown={keys}><table>

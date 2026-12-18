@@ -70,14 +70,15 @@ describe('what an agent knows of its own edits', () => {
     const moved = await agent.edits(source, [cells('B3', 330)]), { files: [its], todo } = Dependents.parse(moved['dependents'])
     expect(its).toMatchObject({ id: deck, title: 'Deck', numbers: 1 })
     expect(todo).toContain('updateLinks')
-    const updated = await agent.tries('edit', { id: deck, baseRevision: its?.revision, edits: [{ edit: 'updateLinks', links: 'all' }] })
+    const updated = await agent.does('edit', { id: deck, baseRevision: its?.revision, edits: [{ edit: 'updateLinks', links: 'all' }] })
     expect(updated['moved']).toBeUndefined()
-    expect(placesOf(good(updated)).map((c) => [c.was, c.text])).toEqual([['13.74', '15.69']])
+    expect(placesOf(updated).map((c) => [c.was, c.text])).toEqual([['13.74', '15.69']])
     for (const action of ['undo', 'restore'] as const) {
       const back = action === 'undo' ? { of: [idIn(moved, 'change')] } : { id: source, revision: Number(moved['revision']), baseRevision: Number(moved['revision']) + 1 }
-      const reply = await agent.does(action, back); console.log(action, JSON.stringify(reply))
+      const reply = await agent.does(action, back)
+      expect(placesOf(reply).map((c) => [c.place, c.was])).toContainEqual(['Sheet1!B9', action === 'undo' ? '15.69' : '13.74'])
       expect(Dependents.parse(reply['dependents']).files).toMatchObject([{ id: deck, numbers: 1 }])
-      if (action === 'undo') await agent.tries('edit', { id: deck, baseRevision: Number(updated['revision']), edits: [{ edit: 'updateLinks', links: 'all' }] })
+      if (action === 'undo') await agent.does('edit', { id: deck, baseRevision: Number(updated['revision']), edits: [{ edit: 'updateLinks', links: 'all' }] })
     }
   }, 60_000)
 })

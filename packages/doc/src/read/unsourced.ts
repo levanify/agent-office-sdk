@@ -9,7 +9,7 @@ import { idOf, valueOf } from '../model/tree.ts'
 
 export interface Numbered { readonly at: UserText; readonly numbers: readonly string[] }
 interface Said { readonly text: string; readonly from: number; readonly to: number }
-const isYear = (text: string): boolean => /^(19|20)\d\d$/.test(text), tidy = (text: string): string => text.trim().replace(/[.,(]+$/, '').replace(/^[(]/, '')
+const isYear = (text: string): boolean => /^(19|20)\d\d$/.test(text), tidy = (text: string): string => text.trim().replace(/(?<![.,(])[.,(]+$/, '').replace(/^[(]/, '')
 export const numbersIn = (text: string): readonly Said[] =>
   [...text.matchAll(/(?<![\p{L}\p{N}.,_])[-\u2212+(]?\p{Sc}?\d[\d.,\u00a0\u202f']*(?:\s?(?:%|\p{Sc}|x\b|bps\b|bn\b|m\b|k\b))?(?![\p{L}\p{N}_])/gu)].map((m) => ({ text: tidy(m[0]), from: m.index, to: m.index + m[0].length })).filter((n) => /\d/.test(n.text) && !isYear(n.text))
 

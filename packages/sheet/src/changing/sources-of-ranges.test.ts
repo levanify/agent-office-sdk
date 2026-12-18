@@ -12,7 +12,7 @@ describe('a source of several cells', () => {
   it('L05 belongs to each of them, asked one by one or together', () => {
     const file = start()
     expect([sourced(file, 'S!C2'), sourced(file, 'S!E4'), sourced(file, 'S!C1'), sourced(file, 'S!C2:E4')]).toEqual([['C2'], ['E4'], [], nine])
-    const missing = traceOf(file.reader, { place: undefined, after: undefined, limit: 100 })
+    const missing = traceOf(file.reader, { place: undefined, after: undefined, limit: 100, only: 'no_source' })
     expect('refused' in missing ? [] : missing.sources.map((s) => s.place)).toEqual(['S!C1', 'S!G2', 'S!G3', 'S!G4', 'T!A1'])
     const total = traceOf(file.reader, { place: 'S!H1', after: undefined, limit: 100 })
     expect('refused' in total ? '' : total.sources.find((s) => s.place === 'S!C2:E4')?.from).toBe('A range with 0 formulas and 9 typed numbers')

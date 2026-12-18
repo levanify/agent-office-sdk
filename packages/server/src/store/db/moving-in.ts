@@ -19,8 +19,8 @@ export const isHere = (owner: string, { archive, organisation: { id, name } }: P
 export const loadRows = (owner: string, arriving: Arriving, coming: readonly Coming[], batches: AsyncIterable<Batch>): Promise<void> => onceConnected(owner, async (client) => {
   const { id, name, made_at: madeAt } = arriving.organisation, counted = async (text: string, values: readonly unknown[] = []): Promise<number> => Number_.parse((await client.query({ text, values: [...values] })).rows[0]).n
   await client.query("set local timezone = 'UTC'")
-  await client.query('create temp table incoming (name text not null, row jsonb not null) on commit drop')
-  for await (const { table, rows } of batches) await client.query({ text: 'insert into incoming select $1, x::jsonb from unnest($2::text[]) x', values: [table, rows] })
+  await client.query('create temp table incoming (place bigint generated always as identity, name text not null, row jsonb not null) on commit drop')
+  for await (const { table, rows } of batches) await client.query({ text: 'insert into incoming (name, row) select $1, x::jsonb from unnest($2::text[]) x', values: [table, rows] })
   await client.query('create index on incoming (name)')
   if (await counted("select count(*)::int as n from incoming where name <> 'person' and row ->> 'organisation_id' is distinct from $1", [id]) > 0) throw new CannotMove('This archive holds rows of another organisation. Nothing was changed')
   const ids = coming.map((c) => c.person), administrators = coming.filter((c) => c.administrator).map((c) => c.person)
@@ -33,7 +33,7 @@ export const loadRows = (owner: string, arriving: Arriving, coming: readonly Com
   const inOrder = (await client.query('select name from door.in_order() order by place')).rows.map((r) => Named.parse(r).name)
   for (const table of inOrder.flatMap((one) => travels.filter((t) => t === one))) {
     const columns = (await plainColumns(client, table)).map((c) => `"${c}"`), text = await rowText(client, table)
-    await client.query({ text: `insert into "${table}" (${columns.join(', ')}) select ${columns.map((c) => `r.${c}`).join(', ')} from incoming i cross join lateral jsonb_populate_record(null::public."${table}", i.row) r where i.name = $1`, values: [table] })
+    await client.query({ text: `insert into "${table}" (${columns.join(', ')}) select ${columns.map((c) => `r.${c}`).join(', ')} from incoming i cross join lateral jsonb_populate_record(null::public."${table}", i.row) r where i.name = $1 order by i.place`, values: [table] })
     const missing = await counted(`select count(*)::int as n from ((select row from incoming where name = $1) except all (select ${text} from "${table}" t where t.organisation_id = $2)) x`, [table, id])
     const more = await counted(`select ((select count(*) from "${table}" where organisation_id = $2) - (select count(*) from incoming where name = $1))::int as n`, [table, id])
     if (missing !== 0 || more !== 0) throw new CannotMove(`After reading, ${table} is not the same as in the archive (${missing} rows differ, ${more} too many). Nothing was changed`)

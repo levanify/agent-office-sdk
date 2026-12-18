@@ -46,7 +46,7 @@ class Reading {
   }
   get endsInSpace(): boolean { const text = this.#runs.at(-1)?.text; return text === undefined || /[\s\v]$/.test(text) }
 }
-const trimmed = (runs: readonly Words[]): readonly Words[] => runs.map((r, i) => ({ ...r, text: (i === 0 ? r.text.replace(/^ +/, '') : r.text).replace(i === runs.length - 1 ? /[ \v]+$/ : /$^/, '') })).filter((r) => r.text !== '')
+const trimmed = (runs: readonly Words[]): readonly Words[] => runs.map((r, i) => ({ ...r, text: (i === 0 ? r.text.replace(/^ +/, '') : r.text).replace(i === runs.length - 1 ? /(?<![ \v])[ \v]+$/ : /$^/, '') })).filter((r) => r.text !== '')
 
 function paragraphLook(e: HTMLElement, list: List | undefined, own: boolean): { readonly style?: ParagraphStyleInput; readonly named?: string } {
   const heading = /^H([1-6])$/.exec(e.tagName)?.[1], exact = own ? said(ParagraphStyleInput, e.getAttribute('data-ao-paragraph')) : undefined, named = own ? e.getAttribute('data-ao-style') ?? undefined : heading === undefined ? undefined : `Heading ${heading}`

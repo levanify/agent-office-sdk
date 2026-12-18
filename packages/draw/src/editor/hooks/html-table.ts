@@ -3,7 +3,7 @@ const copied = ['font-weight', 'font-style', 'text-decoration-line', 'text-decor
 
 function rulesIn(page: Document): ReadonlyMap<string, string> {
   const rules = new Map<string, string>()
-  for (const sheet of page.querySelectorAll('style')) for (const [, names = '', body = ''] of sheet.textContent.replace(/<!--|-->/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g))
+  for (const sheet of page.querySelectorAll('style')) for (const [, names = '', body = ''] of sheet.textContent.replace(/<!--|-->/g, '').matchAll(/(?<![^{}])([^{}]+)\{([^{}]*)\}/g))
     for (const name of names.split(',')) rules.set(name.trim().toLowerCase(), `${rules.get(name.trim().toLowerCase()) ?? ''};${body}`)
   return rules
 }
@@ -21,7 +21,7 @@ function textOf(cell: Element): string {
   const copy = cell.cloneNode(true)
   if (!(copy instanceof Element)) return ''
   for (const br of copy.querySelectorAll('br')) br.replaceWith('\n')
-  return copy.textContent.replace(/[ \t\r]*\n[ \t\r]*/g, '\n').replace(/\u00a0/g, ' ').trim()
+  return copy.textContent.replace(/(?<![ \t\r])[ \t\r]*\n[ \t\r]*/g, '\n').replace(/\u00a0/g, ' ').trim()
 }
 export function tableInHtml(html: string): readonly (readonly (HtmlCell | undefined)[])[] | undefined {
   const page = new DOMParser().parseFromString(html, 'text/html'), table = page.querySelector('table')

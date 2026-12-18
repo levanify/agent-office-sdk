@@ -43,13 +43,31 @@ function placeInWords(held: HeldFile, touch: Touch): string {
   return place === undefined ? 'this place' : held.file.shownAt(place) ?? placesIn(place).at(-1) ?? 'this place'
 }
 const mostNamed = 5
+export class ChangedByOthers {
+  readonly #held: HeldFile
+  readonly #after: number
+  readonly #leaveOut: (change: Change) => boolean
+  readonly #met = new Map<Change, Set<string>>()
+  constructor(held: HeldFile, after: number, leaveOut: (change: Change) => boolean) { this.#held = held; this.#after = after; this.#leaveOut = leaveOut }
+  meets(touches: readonly Touch[]): void {
+    const held = this.#held
+    for (const other of standing(held.after(this.#after))) {
+      const theirs = other.recorded.touched
+      if (theirs.length === 0 || this.#leaveOut(other) || !held.file.clashes(touches, theirs)) continue
+      const clashing = touches.filter((t) => held.file.clashes([t], theirs)), written = clashing.filter((t) => 'writes' in t), places = this.#met.get(other) ?? new Set()
+      for (const t of written.length > 0 ? written : clashing) places.add(placeInWords(held, t))
+      this.#met.set(other, places)
+    }
+  }
+  get refusal(): Refusal | undefined {
+    const all = [...this.#met].sort(([a], [b]) => b.revision - a.revision), shown = all.slice(0, mostNamed).map(([other, places]) => `${other.byName} has changed ${places.size === 0 ? 'this place' : namesInShort([...places])} since, in version ${other.revision}${other.says === '' ? '' : `: ${other.says}`}`)
+    return shown.length === 0 ? undefined : refuse('changed_since', [...shown, ...(all.length > mostNamed ? [`${all.length - mostNamed} more changes are in the way`] : [])].join('. '))
+  }
+}
 export function someoneElse(held: HeldFile, touches: readonly Touch[], after: number, leaveOut: (change: Change) => boolean): Refusal | undefined {
-  const others = [...standing(held.after(after))].reverse().filter((other) => other.recorded.touched.length > 0 && !leaveOut(other) && held.file.clashes(touches, other.recorded.touched)).slice(0, mostNamed)
-  if (others.length === 0) return undefined
-  return refuse('changed_since', others.map((other) => {
-    const clashing = touches.filter((t) => held.file.clashes([t], other.recorded.touched)), written = clashing.filter((t) => 'writes' in t), places = [...new Set((written.length > 0 ? written : clashing).map((t) => placeInWords(held, t)))]
-    return `${other.byName} has changed ${places.length === 0 ? 'this place' : namesInShort(places)} since, in version ${other.revision}${other.says === '' ? '' : `: ${other.says}`}`
-  }).join('. '))
+  const others = new ChangedByOthers(held, after, leaveOut)
+  others.meets(touches)
+  return others.refusal
 }
 export function someoneHolds(held: HeldFile, touches: readonly Touch[], connection: string): Refusal | undefined {
   for (const hold of held.holds.values()) if (hold.connection !== connection && held.file.clashes(touches, [{ uses: hold.place, what: 'content' }])) return refuse('locked', `${hold.name} is typing in ${held.file.shownAt(hold.place) ?? 'this place'}`)

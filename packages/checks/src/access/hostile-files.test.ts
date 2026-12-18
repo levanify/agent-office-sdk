@@ -44,7 +44,7 @@ describe('files made to break something', () => {
   }, 170_000)
   beforeEach(() => { its.clock.passes(61_000) })
   afterAll(async () => { await its.close() })
-  const arrives = async (ending: Ending, bytes: Uint8Array): Promise<Reply | Refusal> => acme.boss.send('create', { type: types[ending], title: 'Odd', from: await sends(acme.boss, `odd.${ending}`, bytes), changeId: acme.boss.changeId() })
+  const arrives = async (ending: Ending, bytes: Uint8Array): Promise<Reply | Refusal> => acme.boss.send('create', { type: types[ending], title: 'Odd', asNew: true, from: await sends(acme.boss, `odd.${ending}`, bytes), changeId: acme.boss.changeId() })
   const partsOf = (bytes: Uint8Array): readonly Packed[] => { const pack = OfficePackage.open(bytes); return pack.paths.map((p) => packed(p, pack.bytes(p) ?? '')) }
   const mainIn = (ending: 'xlsx' | 'pptx' | 'docx'): string => OfficePackage.open(good[ending]).paths.find((p) => /^(xl\/worksheets|ppt\/slides|word)\/(sheet1|slide[^/]*|document)\.xml$/.test(p)) ?? ''
   const bombs: readonly (readonly [string, (parts: readonly Packed[], path: string) => Uint8Array])[] = [

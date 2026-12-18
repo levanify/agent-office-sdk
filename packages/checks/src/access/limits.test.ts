@@ -54,9 +54,11 @@ describe('how much one may ask for', () => {
   }, 60_000)
   it('V11 adds up all keys of one person', async () => {
     const who = await joins(office, bolt, 'dana'), keys = [who, ...await Promise.all(Array.from({ length: 4 }, () => agentOf(who)))], web = new Browser(origin)
+    const began = Date.now()
     let fine = 0
-    for (let i = 0; i < Math.ceil(limits.inAMinute.person / 100) + 3; i++) fine += (await Promise.all(Array.from({ length: 100 }, (_, n) => web.get('/v1/me', { authorization: `Bearer ${(keys[n % keys.length] ?? who).key}` })))).filter((p) => p.status === 200).length
-    expect(fine).toBeLessThanOrEqual(limits.inAMinute.person + 100)
+    for (let i = 0; i < Math.ceil(limits.inAMinute.person / 100) + 15; i++) fine += (await Promise.all(Array.from({ length: 100 }, (_, n) => web.get('/v1/me', { authorization: `Bearer ${(keys[n % keys.length] ?? who).key}` })))).filter((p) => p.status === 200).length
+    const minutes = Math.floor(Date.now() / 60_000) - Math.floor(began / 60_000) + 1
+    expect(fine).toBeLessThanOrEqual(limits.inAMinute.person * minutes)
     expect(fine).toBeGreaterThan(limits.inAMinute.person * 0.9)
     expect(good(await new Caller(office, bolt.boss.key).send('search', { query: 'x' }))).toBeDefined()
   }, 170_000)

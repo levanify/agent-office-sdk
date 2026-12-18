@@ -89,7 +89,7 @@ function wordsIn(text: string): Words {
   let tokens: readonly Token[]
   try { tokens = tokensIn(text) } catch (problem) {
     if (!(problem instanceof Unreadable)) throw problem
-    return { functions: [], names: [], tables: [], outside: /\[[^\]]+\][^!]*!/.test(text), unclear: true }
+    return { functions: [], names: [], tables: [], outside: /\[[^\][]+\][^![]*!/.test(text), unclear: true }
   }
   const functions: string[] = [], names: string[] = [], tables: string[] = []
   let outside = false

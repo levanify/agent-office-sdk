@@ -47,7 +47,7 @@ describe('a picture from which somebody cut something away', () => {
     withPicture(book, 'xl', drawing)
     const anchored = (inside: string): string => `<xdr:oneCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="1270000" cy="1270000"/>${inside.replaceAll('r:embed', `${r} r:embed`)}<xdr:clientData/></xdr:oneCellAnchor>`
     put(book, drawing, (text) => text.replace('</xdr:wsDr>', `${anchored(picture('xdr', 70))}${anchored(picture('xdr', 73, '', sameCut))}${anchored(picture('xdr', 71, ' hidden="1"'))}</xdr:wsDr>`))
-    const made = async (type: string, name: string, pack: OfficePackage): Promise<string> => { const id = idIn(await boss.do('create', { type, title: type, from: await sends(boss, name, pack.save()) })); await sharesWith(boss, id, emailOf(acme, 'vic'), 'viewer'); return id }
+    const made = async (type: string, name: string, pack: OfficePackage): Promise<string> => { const id = idIn(await boss.do('create', { type, title: type, asNew: true, from: await sends(boss, name, pack.save()) })); await sharesWith(boss, id, emailOf(acme, 'vic'), 'viewer'); return id }
     files = { document: await made('document', 'a.docx', paper), deck: await made('deck', 'a.pptx', slides), spreadsheet: await made('spreadsheet', 'a.xlsx', book) }
   }, 120_000)
   afterAll(async () => { await its.close() })

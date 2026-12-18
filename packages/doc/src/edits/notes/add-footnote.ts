@@ -8,7 +8,7 @@ import { insertAt } from '../../model/inline-tree.ts'
 import { Making } from '../../model/making.ts'
 import { noteMark, notesSeat } from '../../model/notes.ts'
 import { putAt } from '../../model/outside-revisions.ts'
-import { At, insteadOf, offsetAt, paragraphAt, putting } from '../../model/targets.ts'
+import { At, Behind, insteadOf, offsetAt, paragraphAt, putting } from '../../model/targets.ts'
 import { runOf } from '../../model/text-changes.ts'
 import { withId } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
@@ -16,7 +16,7 @@ import { asSteps } from '../undo/put-back.ts'
 export const addFootnote = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'addFootnote',
   says: 'Puts a footnote behind words of a paragraph. The footnotes number themselves',
-  input: z.strictObject({ at: At, behind: z.string().min(1).max(10_000).optional().describe('The words that it stands behind. Left out means the end'), offset: z.int().min(0).optional().describe('Or letters counted from 0'), text: Words }),
+  input: z.strictObject({ at: At, behind: Behind.optional(), offset: z.int().min(0).optional().describe('Or letters counted from 0'), text: Words }),
   resolve: (doc, input, context) => {
     const at = paragraphAt(doc, input.at)
     if (isRefusal(at)) return at
@@ -32,5 +32,5 @@ export const addFootnote = defineEdit<DocReader, Doc>()({
     const note = withId(element('w:footnote', { 'w:id': number }, [insertAt(first, 0, mark), ...rest]), making.block())
     return making.steps([putting(seat, [note]), ...insteadOf(doc, [putAt(at.element, offset, [noteMark(making, element('w:footnoteReference', { 'w:id': number }))])])])
   },
-  example: { at: 'paragraph 1', text: 'Unaudited, at constant exchange rates' },
+  example: { at: 'paragraph 1', behind: { find: 'growth', which: 1 }, text: 'Unaudited, at constant exchange rates' },
 })

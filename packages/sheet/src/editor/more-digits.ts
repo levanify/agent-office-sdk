@@ -2,7 +2,7 @@ export function changeDigits(format: string, by: 1 | -1, shown: string): string 
   const start = format === 'General' || format === '@' ? `0${/\.\d+/.exec(shown)?.[0].replace(/\d/g, '0') ?? ''}` : format
   return start.split(/;(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((section) => {
     let done = false
-    return (section.match(/"[^"]*"|\\.|\[[^\]]*\]|_.|\*.|[^"\\[_*]+/g) ?? []).map((piece) => {
+    return (section.match(/"[^"]*"|\\.|\[[^\][]*\]|_.|\*.|[^"\\[_*]+/g) ?? []).map((piece) => {
       if (done || /^["\\[_*]/.test(piece) || !/[0#?]/.test(piece)) return piece
       done = true
       return changeIn(piece, by)

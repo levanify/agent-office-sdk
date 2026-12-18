@@ -11,7 +11,7 @@ import type { Element } from '@office/ooxml'
 
 export interface Numbered { readonly at: UserText; readonly numbers: readonly string[] }
 const numbers = (text: string): readonly RegExpMatchArray[] => [...text.matchAll(/(?<![\p{L}\p{N}.,_])[-\u2212+(]?\p{Sc}?\d[\d.,\u00a0\u202f']*(?:\s?(?:%|\p{Sc}|x\b|bps\b|bn\b|m\b|k\b))?(?![\p{L}\p{N}_])/gu)]
-const isYear = (text: string): boolean => /^(19|20)\d\d$/.test(text), tidy = (text: string): string => text.trim().replace(/[.,(]+$/, '').replace(/^[(]/, '')
+const isYear = (text: string): boolean => /^(19|20)\d\d$/.test(text), tidy = (text: string): string => text.trim().replace(/(?<![.,(])[.,(]+$/, '').replace(/^[(]/, '')
 export const numbersIn = (text: string): readonly string[] => numbers(text).map(([found]) => tidy(found)).filter((n) => /\d/.test(n) && !isYear(n))
 const typedIn = (body: Element | undefined): readonly string[] => paragraphsOf(body).flatMap((p) => numbersIn(runsOf(p).map((r) => (r.kind === 'field' ? ' ' : r.text)).join('')))
 const automatic: ReadonlySet<string> = new Set(['dt', 'ftr', 'sldNum'])

@@ -24,12 +24,12 @@ export function hexOf(colour: string | undefined): string | undefined {
 }
 function lineOf(text: string | undefined): { readonly kind: Line['kind']; readonly colour?: string } | undefined {
   if (text === undefined || /\bnone\b|^0/.test(text.trim())) return undefined
-  const points = /([\d.]+)\s*(pt|px)?/.exec(text), width = Number(points?.[1] ?? 1) * (points?.[2] === 'px' ? 0.75 : 1), found = /#[0-9a-f]{3,6}\b|rgba?\([^)]*\)|\b(?:black|white|red|blue|green|gray|grey|windowtext)\b/i.exec(text)?.[0], rgb = hexOf(found)
+  const points = /(?<![\d.])([\d.]+)\s*(pt|px)?/.exec(text), width = Number(points?.[1] ?? 1) * (points?.[2] === 'px' ? 0.75 : 1), found = /#[0-9a-f]{3,6}\b|rgba?\([^)]*\)|\b(?:black|white|red|blue|green|gray|grey|windowtext)\b/i.exec(text)?.[0], rgb = hexOf(found)
   const kind = /double/.test(text) ? 'double' : /dashed/.test(text) ? (width >= 1 ? 'mediumDashed' : 'dashed') : /dotted/.test(text) ? 'dotted' : width >= 1.5 ? 'thick' : width >= 1 ? 'medium' : 'thin'
   return rgb === undefined ? { kind } : { kind, colour: rgb }
 }
 export function changeOfCss(css: ReadonlyMap<string, string>): Readonly<Record<string, unknown>> {
-  const font: Record<string, unknown> = {}, alignment: Record<string, unknown> = {}, borders: { -readonly [Side in keyof Borders]: unknown } = {}, change: Record<string, unknown> = {}, weight = css.get('font-weight'), line = `${css.get('text-decoration') ?? ''} ${css.get('text-decoration-line') ?? ''}`, size = /([\d.]+)\s*(pt|px)/.exec(css.get('font-size') ?? '')
+  const font: Record<string, unknown> = {}, alignment: Record<string, unknown> = {}, borders: { -readonly [Side in keyof Borders]: unknown } = {}, change: Record<string, unknown> = {}, weight = css.get('font-weight'), line = `${css.get('text-decoration') ?? ''} ${css.get('text-decoration-line') ?? ''}`, size = /(?<![\d.])([\d.]+)\s*(pt|px)/.exec(css.get('font-size') ?? '')
   if (weight !== undefined && (weight === 'bold' || Number(weight) >= 600)) font['bold'] = true
   if (css.get('font-style') === 'italic') font['italic'] = true
   if (/underline/.test(line)) font['underline'] = 'single'

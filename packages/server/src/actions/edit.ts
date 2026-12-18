@@ -1,21 +1,19 @@
 import { actions, isRefusal, refuse, type Change, type RawEdit, type Refusal } from '@office/core'
-import { z } from 'zod'
 import { mayChangeDraft, mayOpenDraft, needs, notThere } from '../access/roles.ts'
 import { movingThings } from '../access/location.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
-import { fileOf, partsOfFile, type ReliedOn } from '../artifacts/marks.ts'
-import { guardFor, resolvedAt, save, someoneElse, someoneHolds, type Author } from '../artifacts/save.ts'
+import { partsOfFile, type ReliedOn } from '../artifacts/marks.ts'
+import { ChangedByOthers, guardFor, resolvedAt, save, someoneHolds, type Author } from '../artifacts/save.ts'
 import { draft } from '../store/draft.ts'
 import { draftFile } from '../store/draft-file.ts'
 import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
-import { Marks } from '../store/look.ts'
 import { renaming } from './edit-listing.ts'
 import { editsInWords } from './edits-in-words.ts'
 import { confirmNumbers, placedLinks } from './confirm.ts'
 import { editFolders } from './folder-edits.ts'
 import { carry, type Answer, type Call, type Did, type Carried } from './handler.ts'
-import { editAnswer, type Also, type Had } from './showing.ts'
+import { doneBefore, doneWith, hadOf, type Also } from './showing.ts'
 
 interface Input { readonly id: string; readonly draft?: string | undefined; readonly baseRevision: number; readonly edits: readonly { readonly edit: string; readonly [field: string]: unknown }[]; readonly changeId: string; readonly request: string; readonly seen: readonly string[]; readonly reliedOn?: readonly string[] | undefined }
 
@@ -52,8 +50,8 @@ async function rename(work: Work, call: Call, opened: Opened, raw: RawEdit): Pro
   const { title } = read.data
   const no = needs(opened.role, 'editor')
   if (no !== undefined) return no
-  const done = await movingThings(() => work.tx.one(folders.rename, { workspace: opened.row.workspace_id, id: opened.row.id, name: title, base: opened.row.moved_in, change, request: call.request }))
-  if (isRefusal(done)) return done
+  const renamed = await movingThings(() => work.tx.one(folders.rename, { workspace: opened.row.workspace_id, id: opened.row.id, name: title, base: opened.row.moved_in, change, request: call.request }))
+  if (isRefusal(renamed)) return renamed
   work.later(() => { call.desk.folderChanged(call.who.organisation_id, opened.row.workspace_id) })
   const body = { status: 'done', change, revision: opened.held.revision, changes: [{ place: 'title', was: opened.row.title, text: title, wrote: true }], alsoChanged: [], errors: [] }
   return { body, did: { file: opened.row.id, body } }
@@ -85,21 +83,25 @@ export const edit = (): Carried => carry(actions.edit, {
     if (stale !== undefined) return stale
     await work.reach(held, base)
     const links = await placedLinks(work, row.id)
-    const guard = guardFor(opened, role, (touches) => someoneHolds(held, touches, call.connection) ?? someoneElse(held, touches, base, (c) => isOwn(call, c)))
-    const wide = input.reliedOn === undefined ? relied : await call.desk.looks.relied(work, { ...basis, reliedOn: undefined }), also = isRefusal(wide) ? [] : await alsoChanged(work, call, wide, relied), all = isRefusal(wide) ? relied : wide, here = fileOf(row.id, held.key.branch)
-    const had: Had = { read: new Set([row.id, here].flatMap((file) => [...all.get(file)?.keys() ?? []])), fitting: call.desk.looks.fitting(held, all.get(here)) }
+    let others = new ChangedByOthers(held, base, (c) => isOwn(call, c))
+    const guard = guardFor(opened, role, (touches) => { others.meets(touches); return someoneHolds(held, touches, call.connection) })
+    const wide = input.reliedOn === undefined ? relied : await call.desk.looks.relied(work, { ...basis, reliedOn: undefined }), also = isRefusal(wide) ? [] : await alsoChanged(work, call, wide, relied), had = hadOf(call, opened, isRefusal(wide) ? relied : wide)
     const change = await save(work, opened, {
       author: authorOf(call), says: editsInWords(input.edits), ...(opened.draft === undefined ? {} : { relied: [...relied].map(([file, places]) => [file, [...places]]) }),
       make: (its, context, settle) => {
         if (base === its.revision) return its.file.request(input.edits, context, settle, guard)
         const stored = resolvedAt(its, base, input.edits, context, settle)
-        return 'refusal' in stored ? stored : its.file.accept(stored, settle, guard)
+        if ('refusal' in stored) return stored
+        others = new ChangedByOthers(held, base, (c) => isOwn(call, c))
+        const tried = its.file.accept(stored, settle, guard), no = others.refusal
+        if (no !== undefined && !('refusal' in tried)) its.file.takeBack(tried)
+        return no ?? tried
       },
     })
     if (isRefusal(change)) return helped(change, opened, input.edits)
     const shut = opened.draft === undefined ? await confirmNumbers(work, call, opened, links) : undefined
     if (shut !== undefined) return shut
-    return editAnswer(work, opened, change, had, also)
+    return doneWith(work, [{ opened, changes: [change], had }], { status: 'done', change: change.id, revision: change.revision, ...(opened.draft === undefined ? {} : { draft: opened.draft.draft_id }), alsoChanged: also }, { file: row.id, branch: held.key.branch })
   },
   again: (work, _call, _input, did) => Promise.resolve(again(work, did)),
 })
@@ -108,8 +110,7 @@ function helped(refusal: Refusal, opened: Opened, edits: readonly RawEdit[]): Re
   const at = Number(/^Edit (\d+):/.exec(refusal.message)?.[1] ?? 1) - 1, name = edits[at]?.edit, right = opened.type.edits.find((e) => e.name === name)
   return right === undefined ? refuse('invalid', `${refusal.message}. The edits are: ${opened.type.edits.map((e) => e.name).join(', ')}`) : refuse('invalid', `${refusal.message}. The right form is like ${JSON.stringify({ edit: right.name, ...(typeof right.example === 'object' ? right.example : {}) })}`)
 }
-const Done = z.object({ body: z.looseObject({}).readonly(), marks: Marks.default([]) })
 function again(work: Work, did: Did): Answer | Refusal {
-  const its = typeof did['file'] === 'string' ? work.file(did['file'], typeof did['branch'] === 'string' ? did['branch'] : 'main') : undefined, done = Done.safeParse(did)
-  return isRefusal(its) ? its : done.success ? done.data : refuse('invalid', 'This was done already')
+  const its = typeof did['file'] === 'string' ? work.file(did['file'], typeof did['branch'] === 'string' ? did['branch'] : 'main') : undefined
+  return isRefusal(its) ? its : doneBefore(did)
 }

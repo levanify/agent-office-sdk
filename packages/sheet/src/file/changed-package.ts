@@ -49,7 +49,7 @@ export class ChangedPackage {
     if (bytes === undefined) return path
     this.put(to, bytes, this.#parts.contentType(path))
     for (const r of this.#parts.relations(path)) {
-      const own = relationKind(r) === 'chartStyle' || relationKind(r) === 'chartColorStyle' ? this.copy(r.target, r.target.replace(/\d*(\.\w+)$/, '#$1')) : r.target
+      const own = relationKind(r) === 'chartStyle' || relationKind(r) === 'chartColorStyle' ? this.copy(r.target, r.target.replace(/(?<!\d)\d*(\.\w+)$/, '#$1')) : r.target
       this.#parts.setRelations(to, [...this.#parts.relations(to), { ...r, target: own }])
     }
     return to

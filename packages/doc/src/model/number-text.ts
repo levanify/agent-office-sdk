@@ -17,7 +17,7 @@ function inWords(n: number): string {
   return n < 1_000_000 ? `${inWords(Math.floor(n / 1000))} thousand${n % 1000 === 0 ? '' : ` ${inWords(n % 1000)}`}` : String(n)
 }
 function ordinalWords(n: number): string {
-  const words = inWords(n), last = /[a-z]+$/.exec(words)?.[0] ?? '', start = words.slice(0, words.length - last.length)
+  const words = inWords(n), last = /(?<![a-z])[a-z]+$/.exec(words)?.[0] ?? '', start = words.slice(0, words.length - last.length)
   return start + (ordinals.get(last) ?? (last.endsWith('y') ? `${last.slice(0, -1)}ieth` : `${last}th`))
 }
 const capital = (text: string): string => text.slice(0, 1).toUpperCase() + text.slice(1)

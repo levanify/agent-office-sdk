@@ -33,7 +33,9 @@ export interface Context {
   readonly upload: (id: string) => Uint8Array | undefined
   readonly source?: (artifact: string, revision: number) => unknown
   readonly leaveToServer?: () => void
+  readonly later?: readonly RawEdit[]
 }
+export interface RawEdit { readonly edit: string; readonly [field: string]: unknown }
 
 export interface EditDefinition<Reader, Writer extends Reader, Name extends string, Input, Stored, Reason extends string> {
   readonly name: Name

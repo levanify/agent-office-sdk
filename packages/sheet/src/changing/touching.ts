@@ -1,11 +1,11 @@
 import { placeFrom, some, type NonEmpty, type Place, type Touch, type What } from '@office/core'
 import type { Box } from '../model/address.ts'
 import { areaIn, boxIn, compact, crosses, meet } from '../model/boxes.ts'
-import { loadFormula } from '../calculator/formula-text.ts'
+import { loadFormula, referencesIn } from '../calculator/formula-text.ts'
 import { shownValue, type Cell, type Formula, type Scalar } from '../model/cell.ts'
 import { mostColumns, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
 import { blockAt, coveredBy, isRemark, layoutIn, namesUnit, reach, type SheetLayout } from '../model/meaning.ts'
-import { placeOfArea, placeOfCell, placeOfNotes, placeOfNumbers, placeOfTable } from '../model/place.ts'
+import { placeFromCorner, placeOfArea, placeOfCell, placeOfNotes, placeOfNumbers, placeOfTable } from '../model/place.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { Reach, totalsOver, type Reached } from './totals.ts'
@@ -87,6 +87,7 @@ export class Touches {
   readonly formulas = (home: SheetId, formulas: readonly Formula[]): void => {
     const reach = formulas.length === 0 ? undefined : new Reach(this.#book), reads = reach === undefined ? [] : formulas.flatMap((formula) => reach.all(formula, { sheet: home }))
     if (reach !== undefined) for (const place of new Set(formulas.flatMap(reach.mentioned))) this.uses(place, 'existence')
+    for (const { sheet = home, lastSheet, area, shape } of formulas.flatMap(referencesIn)) if (lastSheet !== undefined) this.uses(placeFromCorner(sheet, area, shape === 'rows' || shape === 'columns' ? shape : 'cells'), 'existence')
     for (const { on, area, shape } of reads) { const sheet = this.#book.sheet(on); if (sheet === undefined || boxIn(sheet, area) === undefined) this.uses(placeOfArea(on, area, shape === 'rows' || shape === 'columns' ? shape : 'cells'), 'existence') }
     for (const { sheet, boxes } of this.#boxesOf(reads)) {
       this.boxes(sheet, boxes, 'uses', 'existence')

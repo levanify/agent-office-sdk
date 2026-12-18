@@ -32,7 +32,7 @@ describe('Office files with one damaged part', () => {
       pack.setBytes(path, bytesOfText(damage(textOfBytes(pack.bytes(path) ?? new Uint8Array()))))
       const report = (problem: unknown): void => { wrong.push(`${path} ${what}: ${problem instanceof Error ? problem.message : JSON.stringify(problem)}`.slice(0, 200)) }
       try {
-        const made = await boss.send('create', { type: types[ending], title: 'Odd', from: await sends(boss, `odd.${ending}`, pack.save(0)), changeId: boss.changeId() })
+        const made = await boss.send('create', { type: types[ending], title: 'Odd', asNew: true, from: await sends(boss, `odd.${ending}`, pack.save(0)), changeId: boss.changeId() })
         if (performance.now() - from > 10_000) report('slow')
         if (isRefusal(made)) { if (made.refused !== 'invalid' || /undefined|null|is not a function/.test(made.message)) report(made); continue }
         const id = idIn(made)

@@ -10,7 +10,7 @@ import { FormulaReads } from './formula-reads.ts'
 
 const webLink = /^(https?:|mailto:)/i, chartParts: ReadonlySet<string> = new Set(['mc:AlternateContent', 'c:date1904', 'c:lang', 'c:roundedCorners', 'c:style', 'c:clrMapOvr', 'c:chart', 'c:spPr', 'c:txPr'])
 const notShown: ReadonlySet<string> = new Set(['a:extLst', 'a:blipFill', 'c:pivotSource', 'c:pivotFmts', 'a:hlinkClick', 'a:hlinkHover'])
-const pathLike = /[\\/].*\.\w{2,5}$|^[A-Za-z]:\\|^\\\\/
+const pathLike = /^[^\\/]*[\\/].*\.\w{2,5}$|^[A-Za-z]:\\|^\\\\/
 const keptOf = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
 const shownExtras: ReadonlySet<string> = new Set(['c15:datalabelsRange', 'c15:showDataLabelsRange', 'c16r3:dataDisplayOptions16'])
 function shownExtensions(list: Element): readonly Node[] {

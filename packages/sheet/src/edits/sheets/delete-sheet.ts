@@ -1,10 +1,11 @@
-import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
+import { defineEdit, isRefusal, record, refuse } from '@office/core'
 import { z } from 'zod'
 import { dropSheet } from '../../changing/drop-sheet.ts'
 import { SheetName } from '../../changing/inputs.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
 import { sheetSaid } from '../../changing/sheet-inputs.ts'
 import { lastSeen, sheetReasons, whyPivot } from '../../changing/sheet-names.ts'
+import { sheetGoes } from '../../changing/sheet-spans.ts'
 import { SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
@@ -22,7 +23,7 @@ export const deleteSheet = defineEdit<WorkbookReader, Workbook>()({
     if (sheet === undefined) return missing('That sheet')
     return lastSeen(book, sheet) ? refuse('last_sheet', 'This is the last sheet that can be seen. Add or show another one first') : saysNo(whyPivot(book, sheet))
   },
-  touches: (_book, { sheet }) => [{ writes: placeFrom(sheet), what: 'existence' }],
+  touches: (book, { sheet }) => sheetGoes(book, sheet),
   apply: (book, { sheet }) => undoable(book, (to) => { dropSheet(to, sheet) }),
   example: { sheet: 'Costs' },
 })

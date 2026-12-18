@@ -16,7 +16,7 @@ export function pivotBoxes(book: WorkbookReader, sheet: SheetReader): readonly B
   })
 }
 export function pivotReads(book: WorkbookReader, sheet: SheetReader): boolean {
-  return book.keptPaths.filter((p) => /pivotCacheDefinition[^/]*\.xml$/.test(p)).some((path) => {
+  return book.keptPaths.filter((p) => /^(?:.*\/)?pivotCacheDefinition[^/]*\.xml$/.test(p)).some((path) => {
     const cache = tree(book, path)
     return (cache === undefined ? [] : named(cache, 'worksheetSource')).some((source) => {
       const on = attribute(source, 'sheet'), name = attribute(source, 'name')?.toLowerCase()

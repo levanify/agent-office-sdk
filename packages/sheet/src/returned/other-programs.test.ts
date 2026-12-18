@@ -42,4 +42,12 @@ describe('a file that another program than Excel saved', () => {
     const back = (person: string) => { let n = 0; const told = cameBack({ mine, gave, came, name: 'Book.xlsx', now: '2026-12-19T10:00:00.000Z', ids: { next: () => `c${++n}` }, who: { person, isOwner: false } }); return 'refused' in told ? told : [told.edits.map((e) => e.edit), told.notes.length] }
     expect([back(author ?? ''), back('u_else')]).toEqual([[['deleteComment'], 0], [[], 1]])
   })
+  it.each(['full', 'numbers'] as const)('F11 changes the rule for colours that was changed, and not another one for the same cells, in a copy that is %s', (copy) => {
+    const rule = (priority: number, compare: string, than: number): string => `<conditionalFormatting sqref="A1:A9"><cfRule type="cellIs" priority="${priority}" operator="${compare}"><formula>${than}</formula></cfRule></conditionalFormatting>`
+    const start = openSheet(saveSnapshot(opened(madeFile({ sheets: [{ name: 'Plan', rows: '<row r="1"><c r="A1"><v>1</v></c></row>', after: rule(3, 'greaterThan', 50) + rule(1, 'lessThan', 3) + rule(2, 'equal', 9) }] }))))
+    const mine = start.save(), gave = written(start.reader, copy).bytes
+    expect(brought(mine, gave, rewritten(gave, (text) => text)).told).toEqual({ edits: [], asks: [], twins: [], notes: [] })
+    const { after } = brought(mine, gave, rewritten(gave, (text) => text.replace('>50<', '>60<')))
+    expect(after.reader.sheets[0]?.parts.formatRules.map((r) => [r.compare, r.priority, r.formulas.map((f) => f.text)])).toEqual([['greaterThan', 3, ['60']], ['lessThan', 1, ['3']], ['equal', 2, ['9']]])
+  })
 })

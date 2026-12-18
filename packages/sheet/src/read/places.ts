@@ -56,6 +56,7 @@ export function shownAt(book: WorkbookReader, place: Place): string | undefined 
     const note = /^(w_[^/]+\/[^/]+\/[^/]+)\/note$/.exec(place)?.[1], at = note === undefined ? undefined : book.addressOf(UserText.parse(note)), sheet = book.sheets.find((s) => s.id === first)
     return at !== undefined ? `the note at ${at}` : sheet === undefined || readAreaName(place) !== undefined ? undefined : `the ${rest[0] ?? 'settings'} of ${quotedSheet(sheet.name)}`
   }
+  if (first === 'sheets') return 'the order of the sheets'
   if (first === 'names') return `the name ${rest.join('/')}`
   const comment = book.margin.comments.find((c) => place.endsWith(c.id))?.at, link = book.margin.links.find((l) => place.endsWith(l.id))?.at, at = comment ?? link
   return at !== undefined ? book.addressOf(at) : first === 'calculation' ? 'the calculation settings' : first === 'title' ? 'the title' : undefined

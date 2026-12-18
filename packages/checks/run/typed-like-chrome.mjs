@@ -11,14 +11,15 @@ const typed = {
   'an accent of its own': ['caf', 'e\u0301'], 'a letter with its accent': ['caf', '\u00e9'], 'Thai and Hindi': ['\u0E01\u0E33', '\u0915\u094D\u0937\u093F'], 'old characters': ['\u{20BB7}\u{2000B}'],
 }
 const composed = { Japanese: { steps: ['n', '\u306B', '\u306B\u307B', '\u306B\u307B\u3093'], ends: '\u65E5\u672C' }, 'a dead key': { steps: ['\u00B4'], ends: '\u00E9' }, 'a word with a banknote': { steps: ['\u304A', '\u304A\u3055\u3064'], ends: '\u{1F4B5}' }, 'a word that is given up': { steps: ['\u304B'], ends: undefined } }
-async function keysOf(page, begins, reads) {
+async function keysOf(page, begins, reads, must) {
   const line = await page.context().newCDPSession(page), seen = {}
   const look = async () => { await page.waitForTimeout(60); return reads() }
   for (const [name, parts] of Object.entries(typed)) for (const [how, keys] of [['Backspace', ['Backspace']], ['the left arrow and Backspace', ['ArrowLeft', 'Backspace']], ['the left arrow and Delete', ['ArrowLeft', 'Delete']]]) {
     await begins(); const all = []
     for (const part of parts) { await page.keyboard.insertText(part); all.push(await look()) }
-    for (let i = 0; i < parts.length + 2 && all.at(-1) !== ''; i++) { for (const key of keys) await page.keyboard.press(key); all.push(await look()) }
-    seen[`${name}, with ${how}`] = all
+    const which = `${name}, with ${how}`
+    for (let more = must === undefined || all.length < must[which].length; more;) { for (const key of keys) await page.keyboard.press(key); const text = await look(), moved = text !== all.at(-1); if (moved || must !== undefined) all.push(text); more = must === undefined ? moved && text !== '' : all.length < must[which].length }
+    seen[which] = all
   }
   for (const [name, { steps, ends }] of Object.entries(composed)) {
     await begins(); await page.keyboard.insertText('x'); await look()
@@ -34,7 +35,7 @@ async function compared(what, page, begins, reads) {
   await plain.setContent('<!doctype html><meta charset="utf-8"><textarea autofocus></textarea>')
   const must = await keysOf(plain, async () => { await plain.locator('textarea').fill(''); await plain.locator('textarea').focus() }, () => plain.locator('textarea').inputValue())
   await page.bringToFront()
-  const is = await keysOf(page, begins, reads), names = Object.keys(must), wrong = names.filter((name) => JSON.stringify(is[name]) !== JSON.stringify(must[name])), half = names.filter((name) => !is[name].every(isWhole))
+  const is = await keysOf(page, begins, reads, must), names = Object.keys(must), wrong = names.filter((name) => JSON.stringify(is[name]) !== JSON.stringify(must[name])), half = names.filter((name) => !is[name].every(isWhole))
   test(wrong.length === 0, `K46 ${what}: ${names.length - wrong.length} of ${names.length} ways to type and delete leave what a real text field in Chrome leaves${wrong.map((name) => `\n             ${name}: ${JSON.stringify(is[name])}, and should be ${JSON.stringify(must[name])}`).join('')}`)
   test(half.length === 0, `K46 ${what}: no half letter is left${half.length === 0 ? '' : ` behind, except by ${half.join('; ')}`}`)
 }
@@ -49,7 +50,7 @@ const editors = {
   doc: async (page) => {
     const hand = new DocHand(page)
     await hand.settled(); await hand.click(1, 34); await hand.press('Enter')
-    await compared('a paragraph', page, async () => { while (await hand.text(2) !== '') { await hand.press('Home Shift+End Backspace'); await hand.saved() } }, async () => { await hand.saved(); return hand.text(2) })
+    await compared('a paragraph', page, async () => { if (await hand.text(2) !== '') await hand.press('Home Shift+End Backspace'); await hand.saved(); if (await hand.text(2) !== '') throw new Error(`The paragraph cannot be emptied: ${JSON.stringify((await hand.texts()).slice(0, 3))}`) }, async () => { await hand.saved(); return hand.text(2) })
   },
   deck: async (page) => {
     const hand = new DeckHand(page), words = async () => { await hand.type(''); return (await hand.one('Words')).text }

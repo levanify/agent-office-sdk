@@ -41,7 +41,7 @@ describe('a spreadsheet on the real server', () => {
   it('S06 says after an edit which other numbers moved', async () => {
     const id = await budget(acme.boss, 'Moves'), done = await acme.boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!B2', values: [[150]] }])
     expect(done).toMatchObject({ status: 'done', moved: 1, errors: [] })
-    expect(done['changes']).toEqual(holding({ place: 'Sheet1!B4', now: { state: 'calculated', value: 400, formula: '=SUM(B2:B3)' } }))
+    expect(done['changes']).toEqual([{ place: 'Sheet1!B4', was: '350', now: { state: 'calculated', value: 400 } }, { place: 'Sheet1!B2', now: { state: 'typed', value: 150 }, wrote: true }])
   })
   it('E03 joins a new row and a new number from one base, and refuses two numbers for one cell', async () => {
     const id = await budget(acme.boss, 'Both'), ben = await joins(office, acme, 'ben', 'editor'), mine = await acme.boss.read(id), his = await ben.read(id, { place: 'Sheet1!B3' }), also = await ben.read(id, { place: 'Sheet1!B2' })
@@ -85,7 +85,7 @@ describe('a spreadsheet on the real server', () => {
     expect(listIn(await acme.boss.read(to, { place: 'Sheet1!D2' }), 'cells', z.array(Any))).toEqual([[expect.objectContaining({ state: 'typed', value: 350 })]])
     await acme.boss.edit(source, [{ edit: 'insertRows', before: 'Sheet1!3', values: [['APAC', 50]] }])
     const trace = async (): Promise<unknown> => (await acme.boss.do('fetch', { id: to, what: 'trace', place: 'Sheet1!D2' }))['sources']
-    await expect.poll(trace, { timeout: 10_000 }).toEqual([{ place: 'Sheet1!D2', depth: 0, id: source, value: '350', state: 'changed', from: saying('in "Source"') }])
+    await expect.poll(trace, { timeout: 10_000 }).toEqual([{ place: 'Sheet1!D2', depth: 0, id: source, value: '350', now: '400', state: 'changed', from: saying('in "Source"') }])
     await acme.boss.edit(to, [{ edit: 'updateLinks', links: ['Sheet1!D2'] }])
     expect(listIn(await acme.boss.read(to, { place: 'Sheet1!D2' }), 'cells', z.array(Any))[0]?.[0]).toMatchObject({ value: 400 })
     expect(await trace()).toEqual(holding({ id: source, state: 'current', from: saying('Sheet1!B5') }))

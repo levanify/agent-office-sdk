@@ -18,6 +18,7 @@ const pictureIn = (deck: DeckReader): string => deck.paths.flatMap((path) => { c
 const box = (id: number, text: string, { x = 0, more = '' }: { readonly x?: number; readonly more?: string } = {}): string => `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Box ${id}"${more}/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${x}" y="0"/><a:ext cx="1270000" cy="635000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr wrap="square"/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="1200"/><a:t>${text}</a:t></a:r></a:p></p:txBody></p:sp>`
 const group = (id: number, inside: string, more = ''): string => `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="${id}" name="Group ${id}"${more}/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1270000" cy="635000"/><a:chOff x="0" y="0"/><a:chExt cx="1270000" cy="635000"/></a:xfrm></p:grpSpPr>${inside}</p:grpSp>`
 const adds = (shapes: string) => (xml: string): string => xml.replace('</p:spTree>', `${shapes}</p:spTree>`)
+const moves = (id: number) => (xml: string): string => xml.replace(/(<p:clrMapOvr>[\s\S]*?<\/p:clrMapOvr>)/, `$1<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:animMotion><p:cBhvr><p:cTn id="2"/><p:tgtEl><p:spTgt spid="${id}"/></p:tgtEl></p:cBhvr></p:animMotion></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>`)
 
 describe('a picture that was cut, for a viewer', () => {
   const cutWith = (crop: string, fill = '<a:fillRect/>') => {
@@ -55,8 +56,7 @@ describe('what is hidden, for a viewer', () => {
     expect([partsWith(file.save(), secret).length > 0, ...holds(file.deck, secret)]).toEqual([true, false, false])
   })
   it('P11 keeps a shape beside the slide that an animation brings in, and one whose text reaches the slide', () => {
-    const timing = '<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:animMotion><p:cBhvr><p:cTn id="2"/><p:tgtEl><p:spTgt spid="70"/></p:tgtEl></p:cBhvr></p:animMotion></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>'
-    expect(holds(odd((xml) => adds(box(70, 'flies', { x: -2_000_000 }))(xml).replace(/(<p:clrMapOvr>[\s\S]*?<\/p:clrMapOvr>)/, `$1${timing}`)).deck, 'flies')).toEqual([true, true])
+    expect(holds(odd((xml) => moves(70)(adds(box(70, 'flies', { x: -2_000_000 }))(xml))).deck, 'flies')).toEqual([true, true])
     expect(holds(odd(adds(box(70, 'reaches the slide', { x: -1_300_000 }).replace('wrap="square"', 'wrap="none"'))).deck, 'reaches the slide')).toEqual([true, true])
   })
   it('P11 gives nobody the source, the link or the comment of a place that they may not see', () => {
@@ -80,10 +80,13 @@ describe('what a live change shows a viewer', () => {
     expect(seen(file, change)).toContain('Open')
   })
   it('P11 sends nothing of a hidden shape that an undo or a redo brings back', () => {
-    const file = odd(adds(group(71, box(70, secret, { more: ' hidden="1"' })))), gone = file.does({ edit: 'deleteShapes', shapes: ['Slide 1/Group 71'] }), back = file.shared.accept(gone.undo, undefined, {}, 'undo')
-    if ('refusal' in back) throw new Error(back.refusal.message)
-    expect(partsWith(file.save(), secret).length > 0).toBe(true)
-    expect([seen(file, gone), seen(file, back)].map((s) => s.includes(secret))).toEqual([false, false])
+    const hidden = adds(group(71, box(70, secret, { more: ' hidden="1"' })))
+    for (const change of [hidden, (xml: string) => moves(71)(hidden(xml))]) {
+      const file = odd(change), gone = file.does({ edit: 'deleteShapes', shapes: ['Slide 1/Group 71'] }), back = file.shared.accept(gone.undo, undefined, {}, 'undo')
+      if ('refusal' in back) throw new Error(back.refusal.message)
+      expect(partsWith(file.save(), secret).length > 0).toBe(true)
+      expect([seen(file, gone), seen(file, back)].map((s) => s.includes(secret))).toEqual([false, false])
+    }
   })
   it('P11 sends nothing of a shape that is put beside the slide, or changed there', () => {
     const file = odd(adds(box(70, 'x', { x: 90_000_000 }))), change = file.does({ edit: 'setText', at: 'Slide 1/Box 70', text: secret })

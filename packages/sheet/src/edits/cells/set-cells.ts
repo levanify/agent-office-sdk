@@ -1,5 +1,6 @@
 import { defineEdit, isRefusal, placeFrom, record } from '@office/core'
 import { z } from 'zod'
+import { citedAgain } from '../../changing/cited-again.ts'
 import { CellAddress, LinksMayGo, Values } from '../../changing/inputs.ts'
 import { growTables, putWrites } from '../../changing/put-writes.ts'
 import { coming, Touches } from '../../changing/touching.ts'
@@ -18,11 +19,11 @@ export const setCells = defineEdit<WorkbookReader, Workbook>()({
   stored: record({ sheet: SheetId, writes: Writes, linksMayGo: z.boolean().optional() }),
   refuses: writeReasons,
   results: 'not read',
-  resolve: (book, { at, values, linksMayGo }) => {
+  resolve: (book, { at, values, linksMayGo }, { later = [] }) => {
     const found = locateCell(book, at)
     if (isRefusal(found)) return found
     const { sheet, box } = found, writes = writesFrom(book, values, { sheet: sheet.id, rows: keysDown(sheet, box.fromRow, values.length), columns: keysAcross(sheet, box.fromColumn, widthOf(values)) })
-    return isRefusal(writes) ? writes : { sheet: sheet.id, writes, ...(linksMayGo === true ? { linksMayGo } : {}) }
+    return isRefusal(writes) ? writes : { sheet: sheet.id, writes, ...(linksMayGo === true || citedAgain(book, sheet, writes, later) ? { linksMayGo: true } : {}) }
   },
   check: (book, { sheet, writes, linksMayGo }) => saysNo(whyNotWrite(book, sheet, writes, { linksMayGo })),
   touches: (book, { sheet, writes }) => {

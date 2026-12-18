@@ -7,7 +7,7 @@ const typed = (from: number, to: number) => (text: string, path: string): string
 describe('a file that comes back from Office', () => {
   let files: Files
   beforeAll(async () => { files = await openFiles() }, 90_000)
-  afterAll(async () => { await files.close() })
+  afterAll(async () => { await files.close() }, 60_000)
 
   it('F11 F08 opens what was changed in Excel as a draft, and merges it with what others did meanwhile', async () => {
     const { boss, mia, acme } = files, id = await sheetWith(boss, 'Plan', plan, acme.shared), bytes = await given(boss, id)

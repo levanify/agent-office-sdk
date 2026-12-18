@@ -6,7 +6,7 @@ import { ownMigrations } from '../store/db/migrate.ts'
 import { forgetArrived, isHere, linksFor, loadRows, openArrived, type Arriving, type Batch, type Coming, type Link } from '../store/db/moving-in.ts'
 import { CannotMove } from '../store/db/moving-out.ts'
 import { outsideListIn } from '../store/db/outside-list.ts'
-import { filesOnDisk } from '../store/db/stored-file.ts'
+import { filesOnDisk, type FileStore } from '../store/db/stored-file.ts'
 import { ifThere } from './backup.ts'
 import { archiveFile, Begin, End, KeysInside, KeysOutside, keysFile, People, peopleFile, Rows, StoredFile } from './move-files.ts'
 import { openedWith, piecesIn, type Piece } from './sealed-archive.ts'
@@ -53,6 +53,38 @@ function coming(list: People, there: People['people']): readonly Coming[] {
   if (!come.some((c) => c.administrator)) throw new CannotMove(`Nobody who comes along is an administrator. Give at least one of them an address and "administrator": true in ${peopleFile}`)
   return come
 }
+class Unpacking {
+  readonly #store: FileStore
+  readonly #organisation: string
+  readonly #counts = new Map<string, number>()
+  #files = 0
+  #file: StoredFile | undefined
+  #parts: readonly Uint8Array[] = []
+  #end: End | undefined
+  constructor(store: FileStore, organisation: string) { this.#store = store; this.#organisation = organisation }
+  async *batches(from: string, { archive, locks }: Keys): AsyncIterable<Batch> {
+    const file = await open(join(from, archiveFile), 'r')
+    try {
+      for await (const { kind, bytes } of piecesIn(file, archive, locks)) {
+        if (kind === 'rows') { const { table, rows } = json(Rows, bytes); this.#counts.set(table, (this.#counts.get(table) ?? 0) + rows.length); yield { table, rows } }
+        if (kind === 'file') { this.#file = json(StoredFile, bytes); await this.#keepIfWhole() }
+        if (kind === 'part') { this.#parts = [...this.#parts, bytes]; await this.#keepIfWhole() }
+        if (kind === 'end') this.#end = json(End, bytes)
+      }
+    } finally { await file.close() }
+    if (this.#end === undefined || this.#end.files !== this.#files || Object.entries(this.#end.rows).some(([table, n]) => this.#counts.get(table) !== n)) throw new CannotMove('The archive does not hold what it says. Nothing was changed')
+  }
+  async #keepIfWhole(): Promise<void> {
+    const its = this.#file
+    if (its === undefined || this.#parts.length < its.parts) return
+    const bytes = Buffer.concat(this.#parts)
+    if (bytes.length !== its.size) throw new CannotMove('A stored file in the archive is not whole. Nothing was changed')
+    await this.#store.putAt(this.#organisation, its.path, bytes)
+    this.#file = undefined
+    this.#parts = []
+    this.#files++
+  }
+}
 export async function moveIn({ owner, files, from, privateKey }: MoveInOptions): Promise<MovedIn> {
   const keys = await readKeys(from, privateKey), { begin, people: there } = await lookInside(from, keys), list = join(from, peopleFile), ours = await ownMigrations(), { organisation } = begin
   if (JSON.stringify(begin.migrations) !== JSON.stringify(ours)) throw new CannotMove('The two servers do not have the same version. Bring both up to the same one, then make the archive again')
@@ -66,28 +98,11 @@ export async function moveIn({ owner, files, from, privateKey }: MoveInOptions):
   if (!asked.success) throw new CannotMove(`${peopleFile} cannot be read: ${z.prettifyError(asked.error)}`)
   const come = coming(asked.data, there), comes = new Set(come.map((c) => c.person)), answer: MovedIn = { waitsFor: 'opening', organisation: organisation.id, receipt: keys.receipt, restricted, stay: there.filter((p) => !comes.has(p.person)).map((p) => p.name) }
   if (before !== undefined) return answer
-  const store = filesOnDisk(files), counts = new Map<string, number>(), all: { end: End | undefined; files: number } = { end: undefined, files: 0 }
-  await loadRows(owner, arriving, come, (async function* (): AsyncIterable<Batch> {
-    const file = await open(join(from, archiveFile), 'r'), half: { its: StoredFile | undefined; parts: readonly Uint8Array[] } = { its: undefined, parts: [] }
-    const store_ = async (): Promise<void> => {
-      if (half.its === undefined || half.parts.length < half.its.parts) return
-      const bytes = Buffer.concat(half.parts)
-      if (bytes.length !== half.its.size) throw new CannotMove('A stored file in the archive is not whole. Nothing was changed')
-      await store.putAt(organisation.id, half.its.path, bytes)
-      half.its = undefined
-      half.parts = []
-      all.files++
-    }
-    try {
-      for await (const { kind, bytes } of piecesIn(file, keys.archive, keys.locks)) {
-        if (kind === 'rows') { const { table, rows } = json(Rows, bytes); counts.set(table, (counts.get(table) ?? 0) + rows.length); yield { table, rows } }
-        if (kind === 'file') { half.its = json(StoredFile, bytes); await store_() }
-        if (kind === 'part') { half.parts = [...half.parts, bytes]; await store_() }
-        if (kind === 'end') all.end = json(End, bytes)
-      }
-    } finally { await file.close() }
-    if (all.end === undefined || all.end.files !== all.files || Object.entries(all.end.rows).some(([table, n]) => counts.get(table) !== n)) throw new CannotMove('The archive does not hold what it says. Nothing was changed')
-  })())
+  const unpacking = new Unpacking(filesOnDisk(files), organisation.id)
+  try { await loadRows(owner, arriving, come, unpacking.batches(from, keys)) } catch (error) {
+    if (await isHere(owner, arriving) === undefined) await filesOnDisk(files).removeAll(organisation.id)
+    throw error
+  }
   return answer
 }
 const emailsIn = async (from: string): Promise<ReadonlyMap<string, string>> => new Map(People.parse(JSON.parse(await readFile(join(from, peopleFile), 'utf8'))).people.flatMap((p) => (p.signsInAs === null ? [] : [[p.person, p.signsInAs]])))

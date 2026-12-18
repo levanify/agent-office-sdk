@@ -39,11 +39,12 @@ export const isHiddenShape = (shape: Element): boolean => isHiddenObject(shape) 
 export const movedNumbers = (slide: Element): ReadonlySet<string> => { const timing = timingOf(slide); return new Set(timing === undefined ? [] : [...everyElement(timing)].flatMap((e) => e.attributes['spid'] ?? [])) }
 const isMoved = (shape: Element, moved: ReadonlySet<string>): boolean => moved.has(aboutShape(shape)?.attributes['id'] ?? '')
 
-export function isWhollyShown(shape: Element, groups: readonly Element[], size: SlideSize, moved: ReadonlySet<string>): boolean {
-  if (isHiddenShape(shape) || groups.some(isHiddenShape)) return false
-  if (isMoved(shape, moved) || groups.some((g) => isMoved(g, moved))) return true
-  return shape.name === 'p:grpSp' ? elementsOf(shape).filter(isShape).every((s) => isWhollyShown(s, [...groups, shape], size, moved)) : !isBeside(shape, groups, size)
+function isShownInside(shape: Element, groups: readonly Element[], size: SlideSize, moved: ReadonlySet<string>, movesAlong: boolean): boolean {
+  if (isHiddenShape(shape)) return false
+  const moves = movesAlong || isMoved(shape, moved)
+  return shape.name === 'p:grpSp' ? elementsOf(shape).filter(isShape).every((s) => isShownInside(s, [...groups, shape], size, moved, moves)) : moves || !isBeside(shape, groups, size)
 }
+export const isWhollyShown = (shape: Element, groups: readonly Element[], size: SlideSize, moved: ReadonlySet<string>): boolean => !groups.some(isHiddenShape) && isShownInside(shape, groups, size, moved, groups.some((g) => isMoved(g, moved)))
 
 export function isPartlyShown(shape: Element, groups: readonly Element[], size: SlideSize, moved: ReadonlySet<string>): boolean {
   const inside = shape.name === 'p:grpSp' ? elementsOf(shape).filter(isShape) : []

@@ -22,7 +22,7 @@ const Shape: z.ZodType<Shape> = z.lazy(() => z.looseObject({
 }))
 export interface Described { readonly name: string; readonly takes: z.ZodType }
 export interface InWords { readonly takes: ReadonlyMap<string, string>; readonly shared: Readonly<Record<string, string>> }
-const worthAName = 45, farthest = 1_000_000
+const worthAName = 45, farthest = 1_000_000, mostChoices = 30, firstChoices = 14
 const shapeOf = (takes: z.ZodType): Shape => Shape.parse(z.toJSONSchema(takes, { io: 'input', unrepresentable: 'any', reused: 'inline' }))
 const partsOf = (s: Shape): readonly (readonly [string, Shape])[] => [
   ...Object.entries(s.properties ?? {}), ...[...s.anyOf ?? [], ...s.oneOf ?? [], ...s.prefixItems ?? []].map((x) => ['', x] as const), ...(s.items === undefined ? [] : [['one', s.items] as const]), ...(typeof s.additionalProperties === 'object' ? [['each', s.additionalProperties] as const] : []),
@@ -32,12 +32,15 @@ const limits = ({ minimum, maximum }: Shape): string => {
   return from === undefined && to === undefined ? '' : ` ${from ?? ''}..${to ?? ''}`
 }
 const fieldName = (name: string): string => (/^[A-Za-z_]\w*$/.test(name) ? name : JSON.stringify(name))
+const quoted = (value: unknown): string => (typeof value === 'string' ? `'${value}'` : JSON.stringify(value))
 const called = (field: string): string => `${field.slice(0, 1).toUpperCase()}${field.slice(1).replace(/ies$/, 'y').replace(/([^s])s$/, '$1')}`
 
 class Writing {
   readonly #names = new Map<string, string>()
   readonly #texts = new Map<string, string>()
+  readonly #isAlone: boolean
   constructor(all: readonly Shape[]) {
+    this.#isAlone = all.length < 2
     const seen = new Map<string, { count: number; readonly fields: Map<string, number>; readonly shape: Shape }>()
     const look = (shape: Shape, field: string): void => {
       const key = JSON.stringify(shape), had = seen.get(key) ?? { count: 0, fields: new Map<string, number>(), shape }
@@ -61,15 +64,18 @@ class Writing {
   of(shape: Shape): string {
     const key = JSON.stringify(shape), name = this.#names.get(key)
     if (name === undefined) return this.#written(shape)
-    if (!this.#texts.has(name)) { this.#texts.set(name, ''); this.#texts.set(name, this.#written(shape)) }
+    if (this.#texts.has(name)) return name
+    const text = this.#written(shape)
+    if (text.length < worthAName) return text
+    this.#texts.set(name, text)
     return name
   }
   #written(shape: Shape): string { return `${this.#bare(shape)}${shape.description === undefined ? '' : ` /* ${shape.description} */`}` }
   #bare(s: Shape): string {
     const either = s.anyOf ?? s.oneOf
     if (either !== undefined) return [...new Set(either.map((x) => this.of(x)))].join(' | ')
-    if (s.const !== undefined) return JSON.stringify(s.const)
-    if (s.enum !== undefined) return s.enum.map((x) => JSON.stringify(x)).join(' | ')
+    if (s.const !== undefined) return quoted(s.const)
+    if (s.enum !== undefined) return s.enum.length > mostChoices && !this.#isAlone ? `${s.enum.slice(0, firstChoices).map(quoted).join(' | ')} | ... /* ${s.enum.length} in all. Ask for this edit alone to see them */` : s.enum.map(quoted).join(' | ')
     if (s.prefixItems !== undefined) return `[${s.prefixItems.map((x) => this.of(x)).join(', ')}]`
     if (typeof s.type === 'object') return s.type.map((type) => this.#bare({ ...s, type })).join(' | ')
     switch (s.type) {

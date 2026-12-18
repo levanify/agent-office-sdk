@@ -32,7 +32,7 @@ export function checkCells(text: string, sheet: Element, numbers: SheetNumbers, 
     if (rows.meta > numbers.marks) faults.add(found('number out of range', at, 'A cell uses metadata that is not there'))
     if (!types.has(rows.type)) faults.add(found('unknown attribute', at, 'This kind of value does not exist'))
     if (rows.type === 's' && !(Number(rows.value) < numbers.texts)) faults.add(found('number out of range', at, 'The shared text of a cell is not there'))
-    if (wanted || row < 5000) { if (rows.type === 's') texts.set(`${row}:${column}`, `#${rows.value ?? ''}`); else if (rows.type === 'str') texts.set(`${row}:${column}`, rows.value ?? ''); else if (rows.type === 'inlineStr') texts.set(`${row}:${column}`, unescape((rows.inline ?? '').replace(/<[^>]*>/g, ''))) }
+    if (wanted || row < 5000) { if (rows.type === 's') texts.set(`${row}:${column}`, `#${rows.value ?? ''}`); else if (rows.type === 'str') texts.set(`${row}:${column}`, rows.value ?? ''); else if (rows.type === 'inlineStr') texts.set(`${row}:${column}`, unescape((rows.inline ?? '').replace(/<[^<>]*>/g, ''))) }
     if (!unchanged) {
       if ((rows.type === '' || rows.type === 'n') && rows.value !== undefined && !Number.isFinite(Number(rows.value))) faults.add(found('bad place', at, 'A number cannot be read'))
       if ((rows.value?.length ?? 0) > longestText) faults.add(found('number out of range', at, 'A text is too long for a cell'))

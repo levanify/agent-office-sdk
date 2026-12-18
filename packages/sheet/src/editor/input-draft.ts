@@ -35,7 +35,7 @@ const isPlace = (text: string, names: ReadonlySet<string>): boolean => text.star
 function choicesSaid(text: string, names: ReadonlySet<string>): Said<string | readonly string[]> {
   const said = text.trim(), list = said.split(/[,\n]/).map((c) => c.trim()).filter((c) => c !== '')
   if (said === '') return { wrong: 'Write the choices with commas between them, or the cells that hold them' }
-  return isPlace(said, names) || /\(.*\)$/.test(said) ? { ok: said } : { ok: list }
+  return isPlace(said, names) || /^[^(]*\(.*\)$/.test(said) ? { ok: said } : { ok: list }
 }
 function allowedSaid(draft: InputDraft, reading: Reading, names: ReadonlySet<string>): Said<Readonly<Record<string, unknown>>> {
   const { allow } = draft

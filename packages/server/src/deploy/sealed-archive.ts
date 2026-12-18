@@ -5,7 +5,8 @@ export class CannotOpen extends Error {}
 export const kinds = ['begin', 'rows', 'file', 'part', 'end'] as const
 export type Kind = (typeof kinds)[number]
 export interface Piece { readonly lock: number; readonly kind: Kind; readonly bytes: Uint8Array }
-const way = 'aes-256-gcm', head = 4 + 4 + 12 + 16, largest = 64 * 1024 * 1024, padding = { padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' }
+const way = 'aes-256-gcm', head = 4 + 4 + 12 + 16, largest = 64 * 1024 * 1024
+const padded = (key: KeyObject) => ({ key, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' })
 export const freshLock = (): Buffer => randomBytes(32)
 
 function sealed(key: Uint8Array, about: string, bytes: Uint8Array): { readonly nonce: Buffer; readonly tag: Buffer; readonly data: Buffer } {
@@ -62,10 +63,10 @@ export async function* piecesIn(file: FileHandle, archive: string, locks: readon
 export interface SealedText { readonly key: string; readonly nonce: string; readonly tag: string; readonly data: string }
 export function sealedFor(to: KeyObject, about: string, text: string): SealedText {
   const key = freshLock(), { nonce, tag, data } = sealed(key, about, Buffer.from(text))
-  return { key: publicEncrypt({ key: to, ...padding }, key).toString('base64'), nonce: nonce.toString('base64'), tag: tag.toString('base64'), data: data.toString('base64') }
+  return { key: publicEncrypt(padded(to), key).toString('base64'), nonce: nonce.toString('base64'), tag: tag.toString('base64'), data: data.toString('base64') }
 }
 export function openedWith(own: KeyObject, about: string, { key, nonce, tag, data }: SealedText): string {
   const bytes = (text: string): Buffer => Buffer.from(text, 'base64')
-  const unlocked = ((): Buffer => { try { return privateDecrypt({ key: own, ...padding }, bytes(key)) } catch (error) { throw new CannotOpen('These keys were made for another server. The code has to come from this one', { cause: error }) } })()
+  const unlocked = ((): Buffer => { try { return privateDecrypt(padded(own), bytes(key)) } catch (error) { throw new CannotOpen('These keys were made for another server. The code has to come from this one', { cause: error }) } })()
   return unsealed(unlocked, about, { nonce: bytes(nonce), tag: bytes(tag), data: bytes(data) }).toString('utf8')
 }

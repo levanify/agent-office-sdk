@@ -12,12 +12,13 @@ import { ArchiveWriter, freshLock, piecesIn, sealedFor, type Kind } from './seal
 
 export interface MoveOutOptions { readonly owner: string; readonly files: string; readonly organisation: string; readonly to: string }
 export interface MovedOut { readonly archive: string; readonly name: string; readonly rows: number; readonly files: number; readonly restricted: number; readonly leftOut: number }
-const partSize = 4 * 1024 * 1024, batch = { rows: 200, characters: 4 * 1024 * 1024 }, ids = /a_[0-9A-Za-z]{22}/g
+const partSize = 4 * 1024 * 1024, rowsAtOnce = 200, charactersAtOnce = 4 * 1024 * 1024
+const idsIn = (row: string): readonly string[] => row.match(/a_[0-9A-Za-z]{22}/g) ?? []
 const Items = z.looseObject({ before: z.array(z.looseObject({ id: z.string() })), after: z.array(z.looseObject({ id: z.string() })) })
 const text = (value: unknown): Uint8Array => Buffer.from(JSON.stringify(value))
 
 function withoutItems(row: string, leftOut: ReadonlySet<string>): string {
-  if (![...row.matchAll(ids)].some(([id]) => leftOut.has(id))) return row
+  if (!idsIn(row).some((id) => leftOut.has(id))) return row
   const its = Items.parse(JSON.parse(row)), stays = ({ id }: { readonly id: string }): boolean => !leftOut.has(id)
   return JSON.stringify({ ...its, before: its.before.filter(stays), after: its.after.filter(stays) })
 }
@@ -47,7 +48,7 @@ class Packing {
   #put(kind: Kind, lock: number, bytes: Uint8Array): Promise<void> { return this.#writer.write({ kind, lock, bytes }) }
   #locksOf(table: Travels | 'person', { row, artifact }: MovingRow): number {
     const own = artifact ?? (table === 'source_file' ? this.#source.onlyFor.get(z.object({ id: z.string() }).parse(JSON.parse(row)).id) : undefined)
-    const first = [own, ...[...row.matchAll(ids)].map(([id]) => id)].find((id) => id !== undefined && this.#lockOf.has(id))
+    const first = [own, ...idsIn(row)].find((id) => id !== undefined && this.#lockOf.has(id))
     return first === undefined ? 0 : this.#lockOf.get(first) ?? 0
   }
   #staysBehind(table: Travels | 'person', { row, artifact }: MovingRow): boolean {
@@ -55,7 +56,7 @@ class Packing {
     return table === 'source_file' && this.#leftOut.has(this.#source.onlyFor.get(z.object({ id: z.string() }).parse(JSON.parse(row)).id) ?? '')
   }
   async #table(table: Travels | 'person'): Promise<void> {
-    const waiting = new Map<number, { rows: readonly string[]; size: number }>()
+    const waiting = new Map<number, { readonly rows: readonly string[]; readonly size: number }>()
     const flush = async (lock: number, rows: readonly string[]): Promise<void> => {
       waiting.delete(lock)
       await this.#put('rows', lock, text({ table, rows } satisfies Rows))
@@ -67,7 +68,7 @@ class Packing {
         const lock = this.#locksOf(table, one), row = table === 'folder_change' ? withoutItems(one.row, this.#leftOut) : one.row, before = waiting.get(lock) ?? { rows: [], size: 0 }, now = { rows: [...before.rows, row], size: before.size + row.length }
         waiting.set(lock, now)
         if (withPaths.has(table)) await this.#filesIn(row, lock)
-        if (now.rows.length >= batch.rows || now.size >= batch.characters) await flush(lock, now.rows)
+        if (now.rows.length >= rowsAtOnce || now.size >= charactersAtOnce) await flush(lock, now.rows)
       }
     }
     for (const [lock, { rows }] of waiting) await flush(lock, rows)

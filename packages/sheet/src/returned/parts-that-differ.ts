@@ -3,7 +3,7 @@ import type { z } from 'zod'
 import { same } from '../changing/same.ts'
 import { Step, type SizeWas, type Swap } from '../changing/step.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
-import { Page, type LineSize } from '../model/sheet-parts.ts'
+import { Page, type FormatRule, type LineSize } from '../model/sheet-parts.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import type { Compared } from './cells-that-differ.ts'
 import { formatRules, inputRules, links, merges, notes, sparklines, swapsFor, tables, type Listed } from './part-kinds.ts'
@@ -23,6 +23,7 @@ function shortPage(part: object | null): object | null {
   const { margins: { left, right, top, bottom, header: above, footer: under }, scale, header = '', footer = '', ...rest } = page
   return { ...rest, scale: scale ?? 100, header, footer, margins: [left, right, top, bottom, header === '' ? 0 : above, footer === '' ? 0 : under].map(hundredth) }
 }
+const inOrder = (sheet: SheetReader): readonly FormatRule[] => sheet.parts.formatRules.toSorted((a, b) => a.priority - b.priority)
 export type Automatic = (sheet: SheetReader) => ReadonlySet<number>
 export function takeParts(taking: Taking, pair: SheetPair, compared: Compared, automatic: Automatic): void {
   const all = trioOf(taking, pair)
@@ -38,9 +39,8 @@ export function takeParts(taking: Taking, pair: SheetPair, compared: Compared, a
   swap(tables, (s) => s.parts.tables, (items) => ({ do: 'tables', sheet, items: [...items] }))
   swap(links, (s) => s.parts.links, (items) => ({ do: 'links', sheet, items: [...items] }))
   swap(inputRules, (s) => s.parts.inputRules, (items) => ({ do: 'inputRules', sheet, items: [...items] }))
-  const rules = swap(formatRules, (s) => s.parts.formatRules, (items) => ({ do: 'formatRules', sheet, items: [...items] }))
-  const inCame = [...came.parts.formatRules.entries()].sort(([, a], [, b]) => a.priority - b.priority).flatMap(([i]) => rules[i] ?? [])
-  if (rules.length === came.parts.formatRules.length && inCame.some((rule, i) => i > 0 && rule.priority <= (inCame[i - 1]?.priority ?? 0))) taking.steps([Step.parse({ do: 'formatRules', sheet, items: inCame.map((from, i) => ({ from, to: { ...from, priority: i + 1 } })) })], `${on} the order of the rules for colours`)
+  const rules = swap(formatRules, inOrder, (items) => ({ do: 'formatRules', sheet, items: [...items] }))
+  if (rules.length === came.parts.formatRules.length && rules.some((rule, i) => i > 0 && rule.priority < (rules[i - 1]?.priority ?? 0))) taking.steps([Step.parse({ do: 'formatRules', sheet, items: rules.map((from, i) => ({ from, to: { ...from, priority: i + 1 } })) })], `${on} the order of the rules for colours`)
   swap(notes, (s) => s.parts.notes, (items) => ({ do: 'notes', sheet, items: [...items] }))
   swap(sparklines, (s) => s.parts.sparklines, (items) => ({ do: 'sparklines', sheet, items: [...items] }))
   const whole = (step: 'filter' | 'view' | 'page' | 'protection', called: string): void => {

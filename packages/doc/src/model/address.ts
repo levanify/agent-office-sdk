@@ -45,12 +45,12 @@ export function picturesIn(doc: DocReader, p: Element, block: BlockId): readonly
 export function locate(doc: DocReader, address: string): Spot | undefined {
   const text = address.trim(), direct = readSpot(text)
   if (direct !== undefined) return doc.find(direct.block) === undefined ? undefined : direct
-  const quoted = /^(.+?)\s*["“](.+)["”]$/s.exec(text)
+  const quoted = /^([^"“]+)["“](.+)["”]$/s.exec(text)
   if (quoted !== null) {
     const outer = locate(doc, quoted[1] ?? ''), words = quoted[2] ?? '', p = outer === undefined ? undefined : doc.find(outer.block)
     if (outer !== undefined && p?.name === 'w:p') { const has = doc.inline(p).text, at = has.indexOf(words); return at < 0 || has.includes(words, at + 1) ? undefined : { block: outer.block, words: { from: textOffset(at), to: textOffset(at + words.length), was: markOf(has) } } }
   }
-  const link = /^(.+?)\s*\/\s*link\s+(\d+)$/is.exec(text)
+  const link = /^(.+)\/\s*link\s+(\d+)$/is.exec(text)
   if (link !== null) {
     const outer = locate(doc, link[1] ?? ''), holder = outer === undefined ? undefined : doc.find(outer.block), inside = holder === undefined ? undefined : linksIn(holder)[Number(link[2]) - 1], at = inside === undefined ? undefined : controlled(doc, inside, outer?.block)
     return at === undefined || inside === undefined ? undefined : { block: at.id, inside }
@@ -83,7 +83,7 @@ export const readFootnotes = (doc: DocReader): readonly BlockId[] => {
   })
 }
 function underHeading(doc: DocReader, text: string): Spot | undefined {
-  const inner = /^(.*)[,>]\s*(paragraph|table)\s+(\d+)$/is.exec(text), path = (inner?.[1] ?? text).split(/\s*>\s*/).map(plain).filter((p) => p !== '')
+  const inner = /^(.*)[,>]\s*(paragraph|table)\s+(\d+)$/is.exec(text), path = (inner?.[1] ?? text).split('>').map(plain).filter((p) => p !== '')
   const found = headingsOf(doc).filter((h) => { const whole = [...h.above, h.text].map(plain); return path.length > 0 && path.length <= whole.length && path.every((p, i) => p === whole[whole.length - path.length + i]) })
   const exact = found.length === 1 ? found[0] : found.find((h) => h.above.length + 1 === path.length && found.filter((x) => x.above.length === h.above.length).length === 1)
   if (exact === undefined) return undefined

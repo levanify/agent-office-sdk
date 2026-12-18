@@ -14,6 +14,7 @@ export const TextPart = z.union([
   z.strictObject({ from: z.int().min(0), to: z.int().min(0) }).describe('Letters counted from 0. A new paragraph counts as one'),
 ])
 export type TextPart = z.infer<typeof TextPart>
+export const Behind = z.union([z.string().min(1).max(10_000), z.strictObject({ find: z.string().min(1).max(10_000), which: z.int().min(1) })]).describe('The words that it stands behind. If they appear more than once: { "find": "in 2030", "which": 2 }. Left out means the end')
 export const Where = z.union([z.literal('start'), z.literal('end'), z.strictObject({ after: At }), z.strictObject({ before: At })]).describe('"start", "end", { "after": "paragraph 3" } or { "before": "table 2" }')
 export type Where = z.infer<typeof Where>
 export type Invalid = Refusal<'invalid'>
@@ -56,9 +57,9 @@ export function textAt(doc: DocReader, address: string): TextPlace | Invalid {
   return words !== undefined && markOf(text) !== words.was ? haveChanged() : { id: at.id, holder: element, paragraphs, text, words }
 }
 const haveChanged = (): Invalid => refuse('invalid', 'The words there have changed since. Read that paragraph again')
-interface AtWords { readonly before?: string | undefined; readonly behind?: string | undefined; readonly offset?: number | undefined }
+interface AtWords { readonly before?: string | undefined; readonly behind?: string | { readonly find: string; readonly which: number } | undefined; readonly offset?: number | undefined }
 export function offsetAt(doc: DocReader, { element, spot }: FoundBlock, { before, behind, offset }: AtWords, side: 'from' | 'to' = 'to'): number | Invalid {
-  const { text } = doc.inline(element), find = before ?? behind, words = find === undefined ? spot.words : stretchOf(text, { find })
+  const { text } = doc.inline(element), find = before ?? behind, words = find === undefined ? spot.words : stretchOf(text, typeof find === 'string' ? { find } : find)
   if (isRefusal(words)) return words
   if (find === undefined && spot.words !== undefined && markOf(text) !== spot.words.was) return haveChanged()
   return offsetIn(text, words?.[side] ?? offset ?? text.length)
@@ -82,7 +83,7 @@ function stretchSaid(text: string, part: TextPart | undefined): Stretch | Invali
   const starts: number[] = []
   for (let at = text.indexOf(part.find); at >= 0; at = text.indexOf(part.find, at + part.find.length)) starts.push(at)
   if (starts.length === 0) return refuse('invalid', `"${part.find}" is not in that text`)
-  if (starts.length > 1 && part.which === undefined) return refuse('invalid', `"${part.find}" appears ${starts.length} times there. Say which one, from 1`)
+  if (starts.length > 1 && part.which === undefined) return refuse('invalid', `"${part.find}" appears ${starts.length} times there. Say which one, such as { "find": ${JSON.stringify(part.find)}, "which": 1 }`)
   const from = starts[(part.which ?? 1) - 1]
   return from === undefined ? refuse('invalid', `"${part.find}" appears only ${starts.length} times there`) : { from, to: from + part.find.length }
 }

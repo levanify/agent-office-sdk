@@ -4,6 +4,7 @@ import { loadFormula, storeFormula } from '../calculator/formula-text.ts'
 import { Axis } from '../model/axis.ts'
 import type { Formula, StoredFormula } from '../model/cell.ts'
 import { RuleId, TableId, columnKey, rowKey, type SheetId } from '../model/ids.ts'
+import { readAreaName } from '../model/place.ts'
 import { DrawingId, type SheetParts } from '../model/sheet-parts.ts'
 import { uniqueName } from '../model/table-area.ts'
 import { Sheet } from '../model/workbook.ts'
@@ -14,7 +15,7 @@ import { tableCalled, withTokens } from './table-words.ts'
 
 export function copySheet(to: Recording, from: SheetId, id: SheetId, name: string, after: SheetId | null, seed: string): void {
   const { book } = to, sheet = to.sheet(from), { parts } = sheet, taken = [...book.sheets.flatMap((s) => s.parts.tables.map((t) => t.name.toString())), ...book.names.map((n) => n.name.toString())], renamed = new Map<string, string>()
-  for (const table of parts.tables) { const next = uniqueName(table.name.replace(/\d+$/, ''), taken); taken.push(next); renamed.set(table.name.toLowerCase(), next) }
+  for (const table of parts.tables) { const next = uniqueName(table.name.replace(/(?<!\d)\d+$/, ''), taken); taken.push(next); renamed.set(table.name.toLowerCase(), next) }
   const own = (formula: Formula): Formula => {
     const moved = formula.parts.some((p) => typeof p !== 'string' && p.sheet === from && p.lastSheet === undefined) ? { ...formula, parts: formula.parts.map((p) => (typeof p !== 'string' && p.sheet === from && p.lastSheet === undefined ? { ...p, sheet: id } : p)) } : formula
     return moved.parts.some((p) => typeof p === 'string' && [...renamed.keys()].some((name) => p.toLowerCase().includes(name))) ? withTokens(moved, (t) => [...renamed].reduce((token, [name, next]) => (token === t ? tableCalled(token, name, next) : token), t)) : moved
@@ -31,8 +32,9 @@ export function copySheet(to: Recording, from: SheetId, id: SheetId, name: strin
   for (const [row, line] of sheet.filledRows) for (const [column, cell] of line) made.putCell(row, column, cell.formula === undefined ? cell : { ...cell, formula: own(cell.formula) })
   to.addSheet(made, after)
   const { links, sources } = book.margin, copies = new Map<string, DrawingId>(parts.drawings.flatMap((d, i) => { const copy = next.drawings[i]; return copy === undefined ? [] : [[d.id, copy.id]] }))
-  to.citedLinks(links.flatMap((l, i) => { const at = copies.get(l.at), link = LinkId.parse(`l_${seed}${i}`); return at === undefined ? [] : [[link, { ...l, id: link, at: words(at) }] as const] }))
-  to.sources(sources.flatMap((s, i) => { const at = copies.get(s.at), source = SourceId.parse(`o_${seed}${i}`); return at === undefined ? [] : [[source, { ...s, id: source, at: words(at) }] as const] }))
+  const copyOf = (at: string): string | undefined => copies.get(at) ?? (readAreaName(at)?.sheet === from ? `${id}${at.slice(from.length)}` : undefined)
+  to.citedLinks(links.flatMap((l, i) => { const at = copyOf(l.at), link = LinkId.parse(`l_${seed}${i}`); return at === undefined ? [] : [[link, { ...l, id: link, at: words(at) }] as const] }))
+  to.sources(sources.flatMap((s, i) => { const at = copyOf(s.at), source = SourceId.parse(`o_${seed}${i}`); return at === undefined ? [] : [[source, { ...s, id: source, at: words(at) }] as const] }))
   const there = (formula: Formula): boolean => formula.parts.some((p) => typeof p !== 'string' && p.sheet === from && p.lastSheet === undefined)
   const names = book.names.flatMap((n) => { const formula = loadFormula(n.means); return n.sheet === from || n.sheet === undefined && there(formula) && !book.names.some((o) => o.sheet === from && o.name.toLowerCase() === n.name.toLowerCase()) ? [{ ...n, sheet: id, means: storeFormula(own(formula)) }] : [] })
   if (names.length > 0) to.names([...book.names, ...names])

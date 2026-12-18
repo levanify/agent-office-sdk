@@ -34,14 +34,14 @@ describe.each([['on the spot', false], ['in a worker', true]])('files that are n
   ]
   it('V11 refuses a file that is nested deeper than any program writes, with a sentence that says so', async () => {
     for (const depth of [2_000, 60_000]) for (const [type, name, bytes] of all(depth)) {
-      const answer = await acme.boss.send('create', { type, title: name, from: await sends(acme.boss, name, bytes), changeId: acme.boss.changeId() })
+      const answer = await acme.boss.send('create', { type, title: name, asNew: true, from: await sends(acme.boss, name, bytes), changeId: acme.boss.changeId() })
       expect([name, depth, isRefusal(answer) ? [answer.refused, answer.message] : answer]).toEqual([name, depth, ['invalid', expect.stringContaining('nested deeper than any program writes')]])
     }
     expect([...its.noted, ...told]).toEqual([])
   }, 60_000)
   it('V11 carries every file that it accepts through all of its work', async () => {
     for (const depth of [100, 990]) for (const [type, name, bytes] of all(depth)) {
-      const { boss } = acme, id = idIn(await boss.do('create', { type, title: name, from: await sends(boss, name, bytes) })), wrong: unknown[] = []
+      const { boss } = acme, id = idIn(await boss.do('create', { type, title: name, asNew: true, from: await sends(boss, name, bytes) })), wrong: unknown[] = []
       await sharesWith(boss, id, emailOf(acme, 'vic'), 'viewer')
       for (const who of [boss, vic]) {
         for (const [action, input] of [['fetch', { what: 'content' }], ['fetch', { what: 'outline' }], ['fetch', { what: 'trace' }], ['fetch', { what: 'picture' }], ['download', { format: 'office' }], ['download', { format: 'pdf' }]] as const) {

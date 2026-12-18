@@ -2,7 +2,6 @@ import { actions, atLeast, frozen, isRefusal, refuse, standing, type Change, typ
 import { movingThings } from '../access/location.ts'
 import { needs, notThere } from '../access/roles.ts'
 import { NeedsDraft, type Opened, type Work } from '../artifacts/keeper.ts'
-import { dependents } from '../artifacts/linked-numbers.ts'
 import { guardFor, save, someoneElse, someoneHolds } from '../artifacts/save.ts'
 import { approval } from '../store/approval.ts'
 import { change as changes } from '../store/change.ts'
@@ -18,6 +17,7 @@ import { nothingChanged } from './coming-back.ts'
 import { authorOf } from './edit.ts'
 import { carry, type Answer, type Call, type Carried } from './handler.ts'
 import { compared, partsOf } from './reviewing.ts'
+import { doneBefore, doneWith, knownBefore, type Moving } from './showing.ts'
 
 interface Input { readonly of: readonly string[]; readonly changeId: string }
 interface InFile { readonly id: string; readonly file: string; readonly revision: number }
@@ -143,18 +143,20 @@ export const undo = (): Carried => carry(actions.undo, {
     work.needed([...byFile.keys(), ...made].map((artifact) => ({ artifact, branch: 'main', how: 'save' })))
     for (const id of made) { const its = work.file(id, 'main', 'save'); if (isRefusal(its)) return its; titles.push(its.row.title) }
     if (titles.length > 0) call.confirmations.ask({ says: 'Move these files to the bin, where they stay for 30 days', items: titles.map((name) => ({ name, detail: 'It was made by what is taken back' })), belongsTo: input.of })
-    const inRequest = freshId('q'), with_ = new Set(all.files.map((f) => f.id)), done: string[] = []
+    const inRequest = freshId('q'), with_ = new Set(all.files.map((f) => f.id)), done: string[] = [], moving: Moving[] = []
     await work.tx.tell(request.addClosed, { id: inRequest })
     for (const [file, its] of byFile) {
-      const before = await placedLinks(work, file)
+      const before = await placedLinks(work, file), opened = work.file(file, 'main', 'save'), had = isRefusal(opened) ? undefined : await knownBefore(work, call, opened), changed: Change[] = []
       for (const f of its) {
         const change = await takeBack(work, call, f, with_, inRequest)
         if (change === undefined) continue
         if (isRefusal(change)) { if (all.folders.length === 0 && becomesDraft.has(change.refused)) throw new NeedsDraft(change); return change }
         done.push(change.id)
+        changed.push(change)
       }
-      const opened = work.file(file, 'main', 'save'), shut = isRefusal(opened) ? opened : await confirmNumbers(work, call, opened, before)
+      const shut = isRefusal(opened) ? opened : await confirmNumbers(work, call, opened, before)
       if (shut !== undefined) return shut
+      if (!isRefusal(opened) && had !== undefined && changed.length > 0) moving.push({ opened, changes: changed, had })
     }
     for (const [workspace, its] of [...Map.groupBy(all.folders, (f) => f.workspace)].sort(([a], [b]) => (a < b ? -1 : 1))) {
       const change = freshId('h'), moved = await movingThings(() => work.tx.one(folders.undo, { workspace, which: its.map((f) => f.revision), change, request: inRequest }))
@@ -163,9 +165,8 @@ export const undo = (): Carried => carry(actions.undo, {
       work.later(() => { call.desk.folderChanged(call.who.organisation_id, workspace) })
     }
     if (done.length === 0) return nothingToTakeBack()
-    return finished(done.length === 1 ? done[0] ?? inRequest : inRequest, await dependents(work, [...byFile.keys()].flatMap((file) => work.opened(file, 'main')?.held ?? [])))
+    return doneWith(work, moving, { status: 'done', change: done.length === 1 ? done[0] ?? inRequest : inRequest }, {})
   },
   asDraft: reviewed,
-  again: (_work, call, _input, did) => Promise.resolve(typeof did['draft'] === 'string' && typeof did['file'] === 'string' ? toReview(call, did['file'], did['draft']) : finished(String(did['change']))),
+  again: (_work, call, _input, did) => Promise.resolve(typeof did['draft'] === 'string' && typeof did['file'] === 'string' ? toReview(call, did['file'], did['draft']) : doneBefore(did)),
 })
-const finished = (change: string, others: object = {}): Answer => ({ body: { status: 'done', change, ...others }, did: { change } })
