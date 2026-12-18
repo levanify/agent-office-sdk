@@ -1,0 +1,46 @@
+import type { Place, Overlap, Gap } from './place.ts'
+import type { AnyStep, ListedEdit, ListedInverse } from './edit.ts'
+import type { MustBeReadonly } from './recordable.ts'
+
+export type ResultState = 'calculated' | 'saved' | 'may_be_old' | 'out_of_date' | 'missing'
+export interface Settled {
+  readonly after: unknown
+  readonly before: unknown
+  readonly count: number
+}
+
+export interface TypeDefinition<Name extends string, Reader, Writer extends Reader> {
+  readonly name: Name
+  readonly edits: readonly ListedEdit<Reader, Writer>[]
+  readonly inverses: readonly ListedInverse<Reader, Writer>[]
+  readonly empty: (title: string) => Uint8Array
+  readonly open: (snapshot: Uint8Array) => Writer
+  readonly save: (state: Reader) => Uint8Array
+  readonly overlaps: (state: Reader, a: Place | Gap, b: Place) => boolean
+  readonly settle: (state: Writer, context: SettleContext) => Settled | undefined
+  readonly putResults: (state: Writer, results: unknown) => void
+}
+export interface SettleContext {
+  readonly now: string
+  readonly fresh: 'no' | 'day' | 'random'
+}
+
+export interface ArtifactType<Name extends string, Reader, Writer extends Reader> extends TypeDefinition<Name, Reader, Writer> {
+  readonly step: (name: string) => AnyStep<Reader, Writer> | undefined
+  readonly listed: (name: string) => ListedEdit<Reader, Writer> | undefined
+  readonly overlapIn: (state: Reader) => Overlap
+}
+
+export function defineType<Reader, Writer extends Reader>() {
+  return <const Name extends string>(t: TypeDefinition<Name, Reader, Writer> & MustBeReadonly<Reader>): ArtifactType<Name, Reader, Writer> => {
+    const edits = new Map(t.edits.map((e) => [e.name, e])), steps = new Map<string, AnyStep<Reader, Writer>>([...t.edits, ...t.inverses].map((e) => [e.name, e]))
+    if (steps.size !== t.edits.length + t.inverses.length) throw new Error(`${t.name} has two edits with one name`)
+    const all: TypeDefinition<Name, Reader, Writer> = t
+    return Object.freeze({
+      ...all,
+      step: (name: string) => steps.get(name),
+      listed: (name: string) => edits.get(name),
+      overlapIn: (state: Reader): Overlap => (a, b) => t.overlaps(state, a, b),
+    })
+  }
+}

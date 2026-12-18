@@ -1,0 +1,31 @@
+export interface Frame { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+export type Matrix = readonly [a: number, b: number, c: number, d: number, e: number, f: number]
+export type Paint =
+  | { readonly kind: 'solid'; readonly colour: string; readonly opacity?: number }
+  | { readonly kind: 'linear'; readonly from: readonly [number, number]; readonly to: readonly [number, number]; readonly stops: readonly { readonly at: number; readonly colour: string; readonly opacity?: number }[] }
+  | { readonly kind: 'radial'; readonly centre: readonly [number, number]; readonly radius: number; readonly stops: readonly { readonly at: number; readonly colour: string; readonly opacity?: number }[] }
+export interface Stroke { readonly colour: string; readonly width: number; readonly dash?: readonly number[]; readonly cap?: 'butt' | 'round' | 'square'; readonly join?: 'miter' | 'round' | 'bevel'; readonly opacity?: number }
+export interface Glyph { readonly id: number; readonly x: number; readonly y: number; readonly advance: number; readonly from: number }
+export interface FontKey { readonly family: string; readonly bold: boolean; readonly italic: boolean }
+
+export type Instruction =
+  | { readonly kind: 'path'; readonly path: string; readonly fill?: Paint; readonly stroke?: Stroke; readonly evenOdd?: boolean; readonly of?: string }
+  | { readonly kind: 'glyphs'; readonly font: FontKey; readonly size: number; readonly colour: string; readonly opacity?: number; readonly text: string; readonly glyphs: readonly Glyph[]; readonly of?: string }
+  | { readonly kind: 'picture'; readonly media: string; readonly frame: Frame; readonly crop?: { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }; readonly opacity?: number; readonly of?: string }
+  | { readonly kind: 'clip'; readonly path: string; readonly inside: readonly Instruction[] }
+  | { readonly kind: 'group'; readonly matrix: Matrix; readonly opacity?: number; readonly inside: readonly Instruction[]; readonly of?: string }
+  | { readonly kind: 'link'; readonly frame: Frame; readonly to: string }
+
+export interface PageDrawing {
+  readonly title: string
+  readonly width: number
+  readonly height: number
+  readonly instructions: readonly Instruction[]
+  readonly notExact: readonly string[]
+}
+export interface Media { readonly bytes: Uint8Array; readonly type: string }
+export interface Pages {
+  readonly count: number
+  readonly page: (index: number) => PageDrawing | undefined
+  readonly media: (path: string) => Media | undefined
+}

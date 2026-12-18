@@ -1,0 +1,57 @@
+# How to work in this repository
+
+Agents write and maintain this code. The structure, the types and the checks stop mistakes. When a check stops you, read its message: it names the fix.
+
+## Start
+
+```bash
+pnpm install
+pnpm check
+```
+
+`pnpm check` runs the types, our own lint rules, Oxlint and the tests. Run it after every change. `node packages/checks/run/types.mjs engine` and `node packages/checks/run/lint.mjs packages/sheet/src/file` check one part.
+
+## Where things go
+
+The map is `packages/checks/lint/places.mjs`. A path says what a file is, where it runs and what it may use. A file that fits no line is refused.
+
+| Package | Owns |
+| --- | --- |
+| `core` | IDs, edits, changes, undo, the conflict rule, the 13 actions, live messages. Knows no file type |
+| `ooxml` | Office packages and XML. Everything written goes through elements |
+| `draw` | Fonts, text, shapes, charts, painters, comments, links and sources |
+| `sheet`, `deck`, `doc` | One file type each. They never import each other |
+| `server` | Database, access, history, live editing, HTTP and MCP |
+| `react` | The panel beside the chat |
+| `checks` | Lint rules, checks against real files |
+| `app`, `plugin` | Our own app, and the Claude plugin |
+
+Inside a file type: `model/` is the file in memory, `edits/<subject>/` one file per edit, `file/` Office files, `layout/` drawing instructions, `read/` what an agent sees, `editor/` React. Only `public.ts` is visible to other packages.
+
+## Rules that the checks enforce
+
+- No comments. A name, a type or a case says it. Reasons belong in a case.
+- No `any`, `as`, `!`, or comments that silence a check. An exception goes in `exceptions.json` with a reason and an end date, and the owner approves it.
+- No `useEffect` and no hand-written `useMemo`. The page is touched only in `hooks/`.
+- Engines use no clock, random number, network, file or page. What they need is handed to them.
+- Nothing at the top of a file may change. State belongs to the open file.
+- One file holds one edit, one action or one Excel function, and is named after it.
+- A file has at most 400 lines. A table of data goes in a `.data.ts` file.
+- Names say what is inside: no `utils`, `helpers`, `types`, `common`.
+- A refusal is a result (`refuse('deleted', '...')`). An exception means a bug.
+- Every test name begins with the line of [docs/capabilities.md](docs/capabilities.md) that it proves.
+
+## How an edit works
+
+`resolve` turns addresses into permanent IDs. `check` holds every reason to refuse. `touches` says what it changes or relies on. `apply` changes the file, cannot refuse, and returns its undo. A copy of the smallest one is the best start.
+
+## When something was wrong
+
+1. Write the test that fails.
+2. Fix the cause where it first goes wrong.
+3. Run `pnpm check`.
+4. If the same kind of mistake happened before, make it impossible: structure first, then types, then a lint rule, then a test.
+
+## More
+
+[docs/README.md](docs/README.md) is the map of the plan. [docs/status.md](docs/status.md) says what exists and what does not work yet. [docs/known-gaps.md](docs/known-gaps.md) lists ways past the checks.

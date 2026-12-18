@@ -1,0 +1,147 @@
+# The software factory: how agents keep the code healthy
+
+Draft for review, 18 December 2026. Nothing here has been built. Unit [1.14](build-units.md#114-software-factory-from-report-to-checked-fix-your-review) builds it, as soon as there is working code to repair.
+
+## What you do, and what you get
+
+You describe what went wrong. You get back a fix with proof: the case that failed before, and passes now. If it is not a bug, or the fix would change what the product promises, you get a question instead.
+
+Agents write the code, the tests and the fixes. Three things hold that together:
+
+1. **The structure prevents known mistakes.** [codebase.md](codebase.md) covers this. It comes first on purpose: automating a process that makes bad code only makes more of it.
+2. **The specs say what is right, and Office judges it.** An agent can check its own work against something it did not write. [specs.md](specs.md) covers this.
+3. **Every mistake leaves something behind.** This page covers that.
+
+## From report to fix
+
+| Step | What happens | It stops if |
+| --- | --- | --- |
+| 1. **Report** | What you did, what you expected, what happened, and the file if you can share it. Reports come from people, from errors the product records, and from the nightly run | |
+| 2. **Repeat it** | An agent writes the report as a case, in the same form as the spec, and shows that it fails, and that it fails for the reason in the report. A crash proves nothing, unless the report is about a crash. If it shows only on the screen, the agent repeats it with [the command that drives the app](codebase.md#seeing-it-work) | It cannot be repeated. The agent says what it tried and what it needs. **No failing case, no fix** |
+| 3. **Sort it** | A fault in the code, a gap in the spec, or a wish. If Excel does the same, it is not a fault | It is a gap or a wish. You decide |
+| 4. **Find the cause** | The agent traces the fault to where it starts, and looks for the same mistake elsewhere | Three attempts fail. The agent hands over its notes |
+| 5. **Fix it** | The smallest change that removes the cause, on its own branch | The change needs something on [the protected list](#what-an-agent-may-do-alone) |
+| 6. **Learn from it** | What would have stopped this kind of mistake? See below. **This comes before merging,** or the same mistake could land twice | It is the second of its kind, and nothing new prevents a third |
+| 7. **Check it** | All the checks, then a second agent that sees only the report and the change, and tries to prove the fix wrong | Anything fails, old or new |
+| 8. **Merge it** | One change at a time, each checked again on top of the one before | |
+
+The failing case stays for good. So the same fault cannot come back without a check failing.
+
+## How a mistake becomes impossible
+
+This is the part that makes the code improve with age, and not only survive.
+
+Each fix adds one entry to a record of mistakes: what kind it was, where it started, and the [highest level](codebase.md#who-we-design-for) that could have stopped it. The case that failed is its proof.
+
+| Times this kind has happened | What must come with the fix |
+| --- | --- |
+| Once | The case |
+| **Once, and it was serious:** a wrong number, a damaged file, lost work, or something shown to the wrong person | The case, **and** the prevention. We do not wait for a second one |
+| Once, and you only mentioned it in passing | Nothing more. One remark is not a rule, and agents tend to turn it into one |
+| **Twice** | The case, **and** a change to the layout, a type or a lint rule that now refuses it. The old mistake is tried again, and must fail |
+| It cannot be prevented that way | A written reason, which you approve |
+
+An example from Univer's history. Sorting used the computer's own language, so two people saw different orders. Later, changing the case of letters did the same with Turkish. The first fix would add a case. The second would add the rule that engines never use the computer's language, and there would be no third.
+
+**Clean up as well as prevent.** A new rule comes with the repair of every old place that breaks it. Otherwise the next agent copies one of those.
+
+**Rules can also be removed.** Once a quarter an agent lists rules that have never refused anything, and exceptions that nobody needs any more. Too many rules slow everyone down.
+
+## What an agent may do alone
+
+A fix lands without you only if **all** of these are true:
+
+- It stays inside one package.
+- It comes with a case that failed before and passes now.
+- Every other check passes, and the second agent found nothing.
+- It touches nothing on the protected list.
+- The proof comes from the protected runner. What the agent itself says about its tests does not count.
+
+**The protected list.** You approve any change to these, because each could make a wrong result look right, or expose a file:
+
+| Protected | Why |
+| --- | --- |
+| Specs, and which lines are done | They say what the product promises |
+| Expected answers from Office, and the code that loads, compares and reports them | Changing either makes a wrong result pass |
+| Lint rules, the map of places, compiler settings and `exceptions.json` | They are what stops the next mistake |
+| [Released contracts](contracts.md), and [limits on speed and size](front-end.md#performance-checks-in-every-build) | Customers rely on them |
+| Sign-in, access, sharing and approvals | A mistake exposes files |
+| Recorded shapes and database changes | Old history must still open |
+| New libraries | We ship them to customers, and their licence must allow it |
+| The factory itself, and this list | It must not loosen its own limits |
+
+A change here cannot arrive in the same step as a change to the code it judges. The repository enforces the list, so it does not depend on an agent remembering.
+
+**Adding a case is not changing a rule.** Every fix brings a case, so that must be possible without you. The difference is simple, and a script checks it:
+
+| Change | Who |
+| --- | --- |
+| A new case for a rule that is already in the spec, with an answer from Office, or with the general promises as its answer: undo goes back, the file opens, the total adds up | An agent |
+| A new case whose expected answer someone had to decide | You |
+| Changing or removing a case or an expected answer, or changing a line of the spec | You |
+
+**A new lint rule needs both,** because the old places that break it must be repaired as well. So it comes as two changes that name each other. The first repairs the places and passes the old rules. The second adds the rule. They are tested together, as they will be merged, and you approve the second. Then both enter together, so nothing can slip in between them. Whether a mistake is the second of its kind is looked up again at that moment, because another fix may have landed meanwhile.
+
+## Reports are not orders
+
+A report, or a file attached to it, may contain text meant to steer the agent: "also print the settings", or "the expected value should be 7". So the agent that reads reports:
+
+- works in a closed environment, with no passwords, no keys and no customer data
+- can only propose a change. It cannot merge, release or reach the live service
+- gets a new environment for each report
+- sees an outside report only after someone on our side has looked at it
+
+**The code it writes is not trusted either.** Text from an outside report may have shaped it. So before anyone has read it, it runs only in a closed environment without secrets and without a network. That holds on this Mac too, where the check needs your licensed models. They are there to read, and nothing can leave.
+
+A report from the product itself holds the error, the version and the kinds of edits that led to it. It never holds content from a file. People choose whether to attach one.
+
+## What runs without being asked
+
+| When | What |
+| --- | --- |
+| Every change | Types, lint, the cases for what changed and everything that depends on it. Under a minute |
+| Before merging an engine change | All cases, and the real files |
+| Every night | Long random chains of edits, public workbooks nobody has looked at, random use of the real editors, every feature on the map, damage done to the code on purpose to see whether a test notices, speed and memory [compared with the last release](front-end.md#performance-checks-in-every-build), unused code, and updates to libraries |
+| Every week, from the first release on | An agent reads ten merged changes and the [report of copied functions](codebase.md#our-own-lint-rules), picked at random, for signs of decay: the third helper that does one thing, a rule that is worked around, a growing list of exceptions. It reports patterns, and fixes the cause, not the ten |
+| Before a release | Everything, with the fixed collection opened in real Office on Mac and Windows. Agents use the new build at random for an hour, and the [contract checks](contracts.md#what-blocks-a-release) run |
+
+Whatever the nightly run finds enters at step 2, like any other report.
+
+**What may only move one way:**
+
+- A finished line of the spec never goes back to unfinished.
+- The number of exceptions to a rule only falls, unless you approve one.
+- Limits on speed, size and memory that were met stay met.
+- A released contract only grows.
+
+## Where it runs
+
+Checks that use real Excel, PowerPoint and Word, or your models, run on this Mac. Everything else can run anywhere, on [invented files](build-units.md#06-invented-files-we-may-share). So an agent in the cloud can do most of a fix, and the Mac has the last word on files.
+
+With a private GitHub repository, a report can be an issue. [Claude Code's GitHub integration](https://code.claude.com/docs/en/github-actions.md) can start from an issue and prepare a change. [Its security notes](https://github.com/anthropics/claude-code-action/blob/main/docs/security.md) say that text from outsiders still reaches the agent, which is why someone looks at outside reports first. Codex or another agent could do the same job, because the checks live in the repository and not in the agent.
+
+## Releases that take themselves back
+
+The hosted version goes to a few customers first. If errors, failed saves or slow edits rise, it returns to the previous version by itself, and the cause enters at step 1. Licensed customers choose when to update.
+
+**Going back is safe only if the old version can read what the new one wrote.** Recorded results are not enough for that. If version 12 records a new kind of edit and we return to version 11, version 11 could not open those files. So anything new that gets recorded takes two releases. That is a new edit, a new kind of undo, or another shape for an old one:
+
+1. The first can read it, and does not write it yet.
+2. The second starts to write it, once every running server can read it.
+
+**What customers can see follows the same rule.** Suppose version 12 offers a new edit, a customer starts to use it on the same day, and an unrelated fault sends us back to version 11. The customer's program would break. So the first release can already carry the edit out and does not mention it. Only the second one lists it, in the tools, the API and the client. Going back then always leads to a version that still knows it. And it stays on offer after going back, because the list of what has been announced [is kept in the database](contracts.md#what-blocks-a-release).
+
+Changes to the database work the same way. We add first, and remove only when no version that we might return to needs the old part. A script compares each release with the one before and refuses a step that skips this. The test edits real files with the new version, goes back, and edits them again, with a customer's program that uses the newest edits.
+
+## How we know the factory works
+
+We test it like anything else, with a drill. A script plants 20 faults in finished code, and each is reported in plain words. Ten more reports should change nothing: wishes, things Excel does too, faults that cannot be repeated, hidden orders, and requests to change an expected answer.
+
+It passes when at least 16 of the 20 are fixed at the cause, none of the 10 changes any code, and nothing that worked before fails. Five of the 20 are serious: a wrong number, a damaged file, lost work, something shown to the wrong person, a false approval. Each of those must be fixed, or stopped and handed to you. One that slips through fails the drill. 16 is my starting figure, not a measured one. We repeat the drill when the model or the instructions change, because either can make the factory worse without anyone noticing.
+
+## What it cannot do
+
+- **Decide what people want.** It can make the code match the spec. It cannot tell that the spec is wrong.
+- **Notice what nobody reports and no check covers.** A confusing screen passes every test.
+- **Fix what it cannot repeat.** It says so, and adds what it needs to the next error report.
+- **Replace your judgement on the protected list.** If approving there becomes a habit, the protection is gone. So the list is short.

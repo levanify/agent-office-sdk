@@ -1,0 +1,128 @@
+Organisations
+  passes   Code that forgets to say which organisation gets nothing, in all 8 tables
+  passes   A query without any filter returns one organisation
+  passes   It does not see who the other organisation's people are
+  passes   It cannot change or remove the other one's rows, even by name
+  passes   It cannot hand a row to the other one
+  passes   It cannot add a row there
+  passes   The next request on the same connection starts with nothing
+  passes   A file cannot be shared with someone from another organisation
+  passes   A file cannot be put in another organisation's folder
+  passes   Someone who has left cannot enter with the key they had, and history still names them
+
+The door: what happens before an organisation is known
+  passes   Someone who works for two organisations has a session for each. Each shows one of them
+  passes   A session for an organisation where someone does not work cannot be started
+  passes   Disconnecting an agent ends its session, and leaves the person signed in
+  passes   A session that ran out, and a key that never was one, open nothing
+  passes   The server cannot read what is kept of a key, or make a session by hand
+  passes   The server cannot say that it works for someone
+  passes   No function can be told who is asking
+  passes   Writing the organisation into the setting by hand opens nothing
+  passes   The proof for one organisation, person or app does not open another
+  passes   A proof that someone kept opens nothing later, on another connection or on the same one
+  passes   The server cannot make a proof, or read what it is made with
+  passes   A first sign-in makes a person. The next one finds the same
+  passes   The same number from another sign-in service is someone else
+  passes   Someone sees their own organisations, and no others
+  passes   A worker gets a job together with its organisation, once each
+  passes   Gil leaves Acme. Their export is dropped, and the links of the files they changed are still refreshed
+  passes   Work that belongs to nobody has no role, so it cannot change a folder
+  passes   Work that somebody asked for cannot pass as work of nobody, or the other way round
+  passes   Ben can ask for work in his own name or in nobody's, and not in Ana's
+  passes   Nor can he pass his work on to Ana, or see what she asked for
+  passes   The account behind the door cannot open a file or a folder
+  passes   A script finds nothing wrong in the tables
+  passes   The script notices a table without protection: no protection on note; no rule on note
+  passes   The script notices a table without an organisation: no protection on cache; no rule on cache; no organisation on cache
+  passes   The script notices a rule that lets everything through: another rule on artifact for app
+  passes   The script notices a rule that hides rows and still lets anyone add them: another rule on artifact for app
+  passes   The script notices a second rule, only for adding: another rule on artifact for app
+  passes   The script notices a looser rule for people: another rule on person for app
+  passes   The script notices protection switched on with no rule: no rule on note
+  passes   The script notices a table in a corner of its own: no protection on note; no rule on note
+  passes   The script notices a rule for everybody: another rule on artifact for public
+  passes   The script notices a reference without the organisation: no rule on tag; a reference without the organisation on tag
+  passes   The script notices an account above the rules: an account that ignores the rules
+  passes   The script notices a server that can become the door: the server can become door; the server may call proof; the server may call open
+  passes   The script notices a view, which runs as its owner: a view that ignores the rules: titles
+  passes   The script notices a function that runs as its owner: a function that ignores the rules: peek
+  passes   The script notices another function at the door: a function that ignores the rules: peek; the server may call peek
+  passes   The script notices a door that can read files: the door can select artifact
+  passes   The script notices a server that can make its own proof: the server may call proof; the server may call open
+  passes   The script notices a proof that anyone can make: the server may call proof
+  passes   The script notices a server that can read what is kept of a key: the server can select public.session; the server can select key_print of session
+  passes   The script notices a function that is told who is asking: a function that is told who is asking: show_all
+  passes   The script notices a server that can start a session for anyone: the server can insert public.session; the server can insert person_id of session; the server can insert organisation_id of session; the server can insert key_print of session; the server can insert ends_at of session; the server can insert ended_at of session; the server can insert app of session
+  passes   The script notices a server that can hand a session to somebody else: the server can update person_id of session
+  passes   The script notices a server that can empty a table, which no rule stops: the server can truncate public.artifact
+  passes   The script notices a server that can give its work to somebody else: the server can update public.job; the server can update what of job; the server can update taken_until of job; the server can update person_id of job; the server can update organisation_id of job; the server can update id of job; the server can update dropped of job
+  passes   The script notices work that anyone can ask for in another name: another rule on job for app
+  passes   The script notices a table open to every account: everybody can select public.artifact
+  passes   The script notices a table without an organisation, under a name that is allowed elsewhere: no rule on identity; no organisation on identity
+  passes   The script notices a second table of secrets: no rule on secret; no organisation on secret
+
+Which tables a query uses, asked from the database itself
+  passes   12 queries in every form we could think of: each names exactly its tables
+  passes   A query with a spelling mistake is found here too
+
+Sharing between organisations, added later
+  passes   Two new tables are enough. The script still finds nothing wrong
+  passes   Nothing is open before either side acts
+  passes   Accepting without an offer opens nothing
+  passes   An offer that nobody accepted opens nothing
+  passes   With both, that person opens that file
+  passes   Not another file, and not for a colleague
+  passes   Searching and listing still show only their own organisation
+  passes   When the offer ends, so does the access
+
+Folders as tables
+  passes   The same name in one place is refused, whatever the case of its letters
+  passes   The same name written with another accent code is refused
+  passes   A folder cannot go inside itself, or inside one that it contains
+  passes   If one of several items cannot move, none does
+  passes   An item named twice is refused
+  passes   A folder and one inside it can move together
+  passes   Undoing an undo works too
+  passes   A folder with something in it is not removed
+  passes   A move based on an old view is refused
+  passes   Removing a folder with a hidden file works, and the file moves up
+  passes   His history does not name the file. Its owner's does
+  passes   Moving it by its ID gives the same reply as one that does not exist
+  passes   His undo brings back the folder and the file
+  passes   If its owner has moved the file since, his undo leaves it there and says nothing
+  passes   He cannot undo the making of a file that he cannot see, and the reply does not name it
+  passes   He cannot undo its move either
+  passes   If a change moved one that he can see as well, only that one goes back
+  passes   Deleting a tree keeps what he cannot see, and moves it to the nearest folder that stays
+  passes   When the tree comes back, so do they
+  passes   A file that its owner has moved since stays there, and nothing says so
+  passes   From a folder at the top, it moves to the top of the workspace
+  passes   A file that he can see and does not own stops the whole deletion
+  passes   Undoing that would delete someone else's file is refused
+  passes   A file added after someone approved the deletion is not deleted with it
+  passes   If a file in it was edited after the approval, nothing is deleted either
+  passes   The same if a folder in it got another name
+  passes   The ID of a file is not taken for a folder
+  passes   A file that is gone for good is named in nobody's history
+  passes   Someone who loses the role while waiting in the queue is refused when the turn comes
+  passes   Someone who may only view cannot change any of it
+  passes   Someone without the workspace is told that it does not exist
+  passes   An ID that is taken never replaces a folder, here or in another workspace
+  passes   A name taken with another accent code counts as taken when a folder comes back
+  passes   A deleted folder takes everything with it
+  passes   It comes back with everything in it
+  passes   If its name is taken, it comes back as "Acme (2)"
+  passes   Folders stop at 10 levels
+  passes   12 people at once, 150 steps each: 450 added, 113 file made, 395 moved, 544 refused, 49 removed, 124 renamed, 125 undone
+  passes   No file was lost
+  passes   Every file and folder can be reached from the top, so no folder is inside itself or in one that is gone
+  passes   Each change has its own number, with no gaps
+
+Speed, with 50,000 files in 500 folders, for someone who may not see 1 in 50
+  passes   open one folder: 1 ms, the slowest of 5
+  passes   read all 500 folders: 0 ms, the slowest of 5
+  passes   move a folder: 5 ms, the slowest of 5
+  passes   move 100 files: 27 ms, the slowest of 5
+
+0 problems

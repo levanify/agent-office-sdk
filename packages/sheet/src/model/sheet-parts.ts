@@ -1,0 +1,75 @@
+import { z } from 'zod'
+import { Amount, KeptXml, UserText, lastingId, listOf, record, type LastingIdSchema } from '@office/core'
+import { Area, FontChange, StoredFormula } from './cell.ts'
+import { ColumnKey, RowKey, RuleId, TableId } from './ids.ts'
+import { Borders, Colour, Fill } from './style.ts'
+
+export const DrawingId: LastingIdSchema<'DrawingId', 'g_'> = lastingId('DrawingId', 'g_')
+export type DrawingId = z.infer<typeof DrawingId>
+
+export const CellLink = record({ area: Area, to: UserText, inside: z.boolean(), tip: UserText.optional() })
+export const InputRule = record({
+  id: RuleId, areas: listOf(Area), kind: z.enum(['none', 'whole', 'decimal', 'list', 'date', 'time', 'textLength', 'custom']),
+  compare: z.enum(['between', 'notBetween', 'equal', 'notEqual', 'lessThan', 'lessThanOrEqual', 'greaterThan', 'greaterThanOrEqual']),
+  first: StoredFormula.optional(), second: StoredFormula.optional(), blankAllowed: z.boolean(), dropdown: z.boolean(),
+  strict: z.enum(['stop', 'warning', 'information']), errorTitle: UserText.optional(), errorText: UserText.optional(), promptTitle: UserText.optional(), promptText: UserText.optional(),
+})
+export type InputRule = z.infer<typeof InputRule>
+const Stop = record({ at: z.enum(['min', 'max', 'num', 'percent', 'percentile', 'formula']), value: StoredFormula.optional(), colour: Colour.optional(), inclusive: z.boolean().optional() })
+export const RuleStyle = record({ font: FontChange.optional(), fontColour: Colour.optional(), fill: Fill.optional(), borders: Borders.optional(), numberFormat: UserText.optional() })
+export const FormatRule = record({
+  id: RuleId, areas: listOf(Area), priority: Amount, stop: z.boolean(),
+  kind: z.enum(['expression', 'cellIs', 'top10', 'aboveAverage', 'duplicateValues', 'uniqueValues', 'containsText', 'notContainsText', 'beginsWith', 'endsWith', 'containsBlanks', 'notContainsBlanks', 'containsErrors', 'notContainsErrors', 'timePeriod', 'colorScale', 'dataBar', 'iconSet']),
+  compare: UserText.optional(), formulas: listOf(StoredFormula), text: UserText.optional(), rank: Amount.optional(), percent: z.boolean().optional(), bottom: z.boolean().optional(), below: z.boolean().optional(), equalAverage: z.boolean().optional(), deviations: Amount.optional(), period: UserText.optional(),
+  stops: listOf(Stop), icons: UserText.optional(), reversed: z.boolean().optional(), valueShown: z.boolean().optional(), style: RuleStyle.optional(), kept: KeptXml.optional(),
+})
+export type FormatRule = z.infer<typeof FormatRule>
+const Condition = record({ compare: z.enum(['equal', 'notEqual', 'greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual']), value: UserText })
+export const FilterColumn = record({ column: ColumnKey, values: listOf(UserText).optional(), blanks: z.boolean().optional(), conditions: listOf(Condition).optional(), both: z.boolean().optional(), top: Amount.optional(), kept: KeptXml.optional() })
+export const Filter = record({ area: Area, columns: listOf(FilterColumn), kept: KeptXml.optional() })
+export type Filter = z.infer<typeof Filter>
+export const TableColumn = record({ column: ColumnKey, name: UserText, total: UserText.optional(), totalFormula: StoredFormula.optional(), formula: StoredFormula.optional() })
+export const Table = record({
+  id: TableId, name: UserText, area: Area, headings: z.boolean(), totals: z.boolean(), columns: listOf(TableColumn), filter: Filter.optional(),
+  look: UserText.optional(), firstColumn: z.boolean(), lastColumn: z.boolean(), rowStripes: z.boolean(), columnStripes: z.boolean(), part: UserText.optional(),
+})
+export type Table = z.infer<typeof Table>
+export const Note = record({ row: RowKey, column: ColumnKey, text: UserText, by: UserText, ours: z.boolean().optional() })
+export type Note = z.infer<typeof Note>
+export const View = record({
+  frozenRows: Amount, frozenColumns: Amount, gridLines: z.boolean(), headings: z.boolean(), zeros: z.boolean(), formulas: z.boolean(), zoom: Amount, fromRight: z.boolean(), tabColour: Colour.optional(),
+})
+export type View = z.infer<typeof View>
+export const Page = record({
+  landscape: z.boolean(), paper: Amount, scale: Amount.optional(), fitWide: Amount.optional(), fitTall: Amount.optional(),
+  margins: record({ left: Amount, right: Amount, top: Amount, bottom: Amount, header: Amount, footer: Amount }),
+  header: UserText.optional(), footer: UserText.optional(), printAreas: listOf(Area), repeatRows: Area.optional(), repeatColumns: Area.optional(),
+  rowBreaks: listOf(RowKey), columnBreaks: listOf(ColumnKey), centredAcross: z.boolean(), centredDown: z.boolean(), gridLines: z.boolean(), headings: z.boolean(), overThenDown: z.boolean(),
+})
+export type Page = z.infer<typeof Page>
+export const protections = ['selectLockedCells', 'selectUnlockedCells', 'formatCells', 'formatColumns', 'formatRows', 'insertColumns', 'insertRows', 'insertHyperlinks', 'deleteColumns', 'deleteRows', 'sort', 'autoFilter', 'pivotTables', 'objects', 'scenarios'] as const
+export const Protection = record({ allowed: listOf(z.enum(protections)), kept: KeptXml.optional() })
+export type Protection = z.infer<typeof Protection>
+const Corner = record({ row: RowKey, column: ColumnKey, right: Amount, down: Amount })
+export const Anchor = record({ from: Corner, to: Corner.optional(), width: Amount.optional(), height: Amount.optional(), follows: z.enum(['both', 'place', 'nothing']) })
+export type Anchor = z.infer<typeof Anchor>
+export const Drawing = record({ id: DrawingId, anchor: Anchor, kind: z.enum(['picture', 'chart', 'kept']), name: UserText, about: UserText.optional(), part: UserText.optional(), chart: KeptXml.optional(), kept: KeptXml.optional() })
+export type Drawing = z.infer<typeof Drawing>
+export const Sparkline = record({ kind: z.enum(['line', 'column', 'stacked']), at: Area, source: StoredFormula, colour: Colour.optional(), negative: Colour.optional(), markers: z.boolean(), axis: z.boolean(), least: Amount.optional(), most: Amount.optional() })
+export type Sparkline = z.infer<typeof Sparkline>
+export const LineSize = record({ size: Amount.optional(), hidden: z.boolean(), level: Amount, folded: z.boolean(), style: Amount.optional() })
+export type LineSize = z.infer<typeof LineSize>
+
+export const SheetParts = record({
+  merges: listOf(Area), links: listOf(CellLink), inputRules: listOf(InputRule), formatRules: listOf(FormatRule), tables: listOf(Table), filter: Filter.nullable(),
+  notes: listOf(Note), view: View, page: Page, protection: Protection.nullable(), drawings: listOf(Drawing), sparklines: listOf(Sparkline),
+  standardWidth: Amount, standardHeight: Amount,
+})
+export type SheetParts = z.infer<typeof SheetParts>
+export type SheetPartName = keyof SheetParts
+export const emptyParts = (): SheetParts => SheetParts.parse({
+  merges: [], links: [], inputRules: [], formatRules: [], tables: [], filter: null, notes: [],
+  view: { frozenRows: 0, frozenColumns: 0, gridLines: true, headings: true, zeros: true, formulas: false, zoom: 100, fromRight: false },
+  page: { landscape: false, paper: 9, margins: { left: 0.7, right: 0.7, top: 0.75, bottom: 0.75, header: 0.3, footer: 0.3 }, printAreas: [], rowBreaks: [], columnBreaks: [], centredAcross: false, centredDown: false, gridLines: false, headings: false, overThenDown: false },
+  protection: null, drawings: [], sparklines: [], standardWidth: 8.43, standardHeight: 15,
+})

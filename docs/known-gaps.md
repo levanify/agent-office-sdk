@@ -1,0 +1,93 @@
+# Known gaps, and the unit that closes each
+
+The last review ran code against our experiments and found ways past their checks. The experiments stay as they are, because they are thrown away. The product has to refuse every example on this page.
+
+**Each example becomes a test before the code it tests is written.** A unit is not finished while one of its examples still gets through. The script from unit 0.1 reads this page and looks for a test with the same number.
+
+## Unit 0.1: types, lint and contracts
+
+### Must be refused
+
+| No. | Example | What happens in the experiment |
+| --- | --- | --- |
+| K01 | `const imported = { ...s, number: SeriesNumber.parse(0) }`, then `makeChart([{ kind: 'bar', axes: 'primary', series: [imported, s] }])` | Two series get the number 0. A new chart must give out every number itself |
+| K02 | `changeChart` is given the number of a series that was removed | It is accepted. A change may keep only numbers that this chart has now, and one that was given back is never used again, also after undo and reopening |
+| K03 | `replay(deleteRows, file, { rows: ['r_1'] })` in an ordinary file of the sheet package | It deletes the last row without a check. Only the part that opens history may have `replay` at all. It is handed over, and cannot be imported |
+| K04 | `Object.assign(undoWith(deleteRows, ...), { edit: 'restoreRows' })` | The undo now names another edit. The whole object has to be fixed, with its name |
+| K05 | `const offered = { ...forAgents, decide: true } as const`, and then `const list: ForAgents = offered` | `decide` is on the list for agents. The list is worked out from the kind of each action, and the kind is checked again when it is called |
+| K06 | `const prices: ReadonlyMap<string, Record<string, number>> = new Map(...)` at the top of a file | One file's price answers for another file. What may stand there is a plain value, a function, or a definition that is fixed all the way down. The rule looks at the resolved type, not at how it is written |
+| K07 | `import { default as R } from 'react'`, then `R.useEffect(...)` | Accepted. The rule has to ask which function it is, not what it is called |
+| K08 | `Date .now()` and `Math .random()`, with a space | Accepted |
+| K09 | `import '../store//change.ts'` in an HTTP handler | Accepted. Rules about imports use the file that the compiler found |
+| K10 | `import { sql as q }`, then a query outside the list of queries | Accepted |
+| K11 | `const got = save`, then `expect(got).toBe(save)` | It counts as a test. Text cannot show whether a test means anything. Breaking the code on purpose can, so that decides |
+| K12 | A file in a folder under `server/`, `whiteboard/src/model/` or `checks/` that the map does not know | No message |
+| K13 | A contract in which a missing number may come with a `value` | The comparison lets it through |
+| K14 | A contract in which a calculated cell may only be an error, and no longer a value | The comparison lets it through |
+| K15 | A new field `speakerNotes` in the reply of `fetch`, with no kind of content and no role | Our server would send it. Each field belongs to a kind of reply, or the build stops |
+| K16 | A cell with both `value: 42` and `error: '#REF!'` | It fits the contract today |
+| K17 | A kind of reply that needs no field, which becomes `allOf: []` | That is not valid JSON Schema. Every schema we make is checked against the standard |
+| K35 | `interface A { readonly cache: Record<string, number> }`, and the same with `Uint8Array` and `Date` | Accepted as if it could not change. The rule has to ask for the type, all the way down |
+| K36 | `new Date(text)` with a variable, and `date.toString()` | Accepted. Both depend on the time zone of the computer |
+| K37 | A contract in which a value was text, a number or yes and no, and becomes a whole number only | Called safe. A whole number is a kind of number, and the others have gone |
+| K40 | `Object.assign(actions.fetch.parts.history, { role: 'viewer' })` | The role of a part changes, and its type still says `editor`. Every definition is fixed all the way down when it is made |
+| K41 | A function that keeps a value on itself, `price.first = n` | Accepted, and one file's price answers for another. Nothing that stands at the top of a file may be assigned to, whatever its kind |
+| K42 | `new Date(text)` where `text` is a parameter | Accepted. It gives two answers in two time zones. Engines may only give `Date` a number |
+| K43 | `catch (e) { if (e instanceof RangeError) report(e) }` | Accepted, and every other error is lost. Each way through a `catch` has to report, pass on or stop |
+| K44 | `kind` goes from `'give'` to `'give'` or `'grant'`, and the default of `limit` beside it from 50 to 1 | Called safe. Variants are matched by the values that they accept, and the defaults of every variant that still takes an old request are compared |
+| K18 | A field called `filters.limit` beside a field `filters` with `limit` inside | A changed default goes unnoticed. Field names may hold only letters and digits, and places are kept as lists, not as text |
+
+### Must be accepted
+
+| No. | Example | What happens in the experiment |
+| --- | --- | --- |
+| K19 | An action in a file called `fetch.ts` | A rule takes it for the network function `fetch` |
+| K20 | `Object.freeze({ limit: 3 })` at the top of a file | It is refused as shared state |
+| K47 | `catch (e) { log(e) }` where `log` never returns | Refused, although nothing is lost |
+| K38 | An edit that needs no fields, such as `recalculate`, with `record({})` | It does not compile |
+| K39 | `export function sql()` and `export { sql } from './table.ts'` in the folder that owns it | Refused |
+| K21 | One complete example of every package and every kind of file, with all twenty rules switched on | Our small editor ran with five rules switched off |
+
+**There is one definition of each action,** and the contract, the list for agents and the list that the lint rules use are made from it. In the experiments they were three lists, and they disagreed.
+
+## Unit 1.4 and 1.8: what gives a number its meaning
+
+The rule already says that each of these needs a question. The script that tested it did not work them out. Units 1.4 and 1.8 try each in both orders, and 4.1 tries them again in drafts.
+
+| No. | One person | Another person |
+| --- | --- | --- |
+| K22 | Inserts a row with a formula that uses Staff | Deletes the row Staff |
+| K23 | Inserts a row with a formula that uses Staff | Changes the heading of the year above it |
+| K24 | Types a number in the row EMEA | Renames that row to APAC |
+| K25 | Types 5 under a unit or a heading | Deletes the row that holds it |
+
+A formula that comes with a new row goes through the same function as one that somebody types. The label of a row counts as a heading.
+
+## Unit 1.5, 1.7 and 1.8: answers that overtake each other
+
+| No. | What happens | What must be seen |
+| --- | --- | --- |
+| K26 | Somebody types 7 and then 9 in one cell. The answer to the second arrives before the answer to the first | 9, the whole time. The experiment showed 7 for a moment. Each message says how far this browser's edits are included in the numbers, and only later ones are drawn on top |
+| K27 | Somebody types 8, presses Escape, types 5. Only then does the lock for the first attempt arrive | The second attempt waits for its own lock. Each request for a lock has a number of its own |
+
+| K34 | An agent has read that the total is 200. It becomes 240. The agent reads the total and a second file at once, and only the second reply has arrived when it writes "Total is 200" and names that reply | Refused. The request was shown both 200 and 240, and nothing that the edit names [settles which one it used](implementation-plan.md#the-one-conflict-rule). The same when both tokens are named, when the number goes back to 200 before the edit arrives, and in either order of the replies |
+
+The ledger in the browser test made the same mistake as the editor. It has to follow the server's order by itself, and look at the screen after every single message.
+
+## Unit 1.6 and 1.7: pictures and frames
+
+| No. | What happens | What must be noticed |
+| --- | --- | --- |
+| K28 | The amount in a question, or a digit in the formula bar, is painted over. Both ends of the text are still there | The shape of each letter is compared there as well, as in the grid |
+| K29 | A cell is drawn correctly and painted over in the same frame | Pictures of frames that were really shown, taken during typing and scrolling. What was drawn and what was seen are reported as two things |
+| K30 | One frame is 15 ms late, and the next one catches up | One missed frame. Each gap counts by itself, and not the total |
+| K31 | Chrome reports 285 of 300 pictures as shown | Not decided, so the test runs again. It is never a pass |
+| K32 | A letter draws a part a second time, one frame later | Two. Counting goes on until nothing more is planned |
+| K45 | A cell that is neither the old nor the new selection draws again | Named. The check knows which cells may draw, and not only how many |
+| K46 | Somebody types a banknote emoji and deletes it. The editor and the ledger both leave half a letter | Nothing is left. A real text field in Chrome gives the expected answer, also for accents, and for words that are being composed |
+
+## Unit 1.15: undo with a file one cannot see
+
+| No. | What happens | What must happen |
+| --- | --- | --- |
+| K33 | Two files were moved together. The person who presses undo can no longer see one of them | Nothing moves, and the message is the same as for something that does not exist. The experiment moved only one of them back. A hidden file still goes along when its folder is brought back from the bin |

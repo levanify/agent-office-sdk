@@ -1,0 +1,16 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Licensed models and private files, never commit
+test-files/
+
+# Other projects cloned for reading only
+reference/
+
+node_modules/
+.DS_Store
+dist/
+.local/
+*.tsbuildinfo

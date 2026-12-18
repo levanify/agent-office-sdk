@@ -1,0 +1,30 @@
+One request, several calls
+  passes   It is undone in both files, also where it changed one cell three times
+  passes   A second click does nothing
+  passes   A call that was on its way when someone pressed undo is refused
+  passes   The undo is a request too, so it can be undone
+  passes   If someone changed one of the files since, neither is undone. It becomes one draft for both
+  passes   And the agent cannot add to the request while the person reviews it
+  passes   If a file changes during the review, saving the draft saves nothing
+  passes   Looked at again, it is saved in both files at once
+  passes   If another server has taken one of the files over, nothing is undone
+  passes   With the right server, it is
+  passes   A third file that joined after the list was made, and that nobody holds: nothing is undone
+  passes   An undo that did not close the request first is refused
+  passes   The server stopped after closing the request. The agent cannot go on with it, and pressing undo again finishes it
+  passes   A draft is saved only while its files are held too
+  passes   Two people press undo at the same moment: it is undone once
+  passes   The late call waits for the undo, and is then refused
+
+12 people for 8 seconds. Each request makes three calls in two files, while others undo it
+  passes   38440 changes, 5446 requests undone, and 5136 left for review. Nobody waited for each other for ever, and nothing failed
+  passes   Each of them was undone completely, every change exactly once
+  passes   Nothing of a request was saved after its undo
+  passes   What is left for review was undone nowhere
+  passes   Playing the history again gives the same numbers
+
+The simple ways, on purpose
+  passes   Each file for itself: one went back and the other did not
+  passes   First change first: a cell that changed twice ends in the middle
+
+0 problems

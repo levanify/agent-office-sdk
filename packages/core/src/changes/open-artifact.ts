@@ -1,0 +1,73 @@
+import type { ArtifactType, Settled, SettleContext } from '../define/type.ts'
+import { replay, type AnyStep, type Context, type Prepared, type Undo } from '../define/edit.ts'
+import { clash, type Touch } from '../define/place.ts'
+import { isRefusal, refuse, type Refusal } from '../define/refusal.ts'
+import type { Recorded, StoredEdit } from './change.ts'
+
+export interface RawEdit { readonly edit: string; readonly [field: string]: unknown }
+export interface Attempt { readonly refusal: Refusal; readonly index: number }
+export interface Guard { readonly allow?: (touches: readonly Touch[], edit: string, index: number) => Refusal | undefined }
+
+export class OpenArtifact<Reader, Writer extends Reader> {
+  readonly #type: ArtifactType<string, Reader, Writer>
+  #state: Writer
+  constructor(type: ArtifactType<string, Reader, Writer>, snapshot: Uint8Array) {
+    this.#type = type
+    this.#state = type.open(snapshot)
+  }
+  get type(): string { return this.#type.name }
+  get reader(): Reader { return this.#state }
+  save(): Uint8Array { return this.#type.save(this.#state) }
+
+  request(edits: readonly RawEdit[], context: Context, settle: SettleContext, guard: Guard = {}): Recorded | Attempt {
+    return this.#together(edits, settle, guard, (raw) => {
+      const edit = this.#type.listed(raw.edit)
+      if (edit === undefined) return refuse('invalid', `A ${this.#type.name} has no edit called ${raw.edit}`)
+      const { edit: _name, ...input } = raw
+      return edit.prepare(this.#state, input, context)
+    })
+  }
+  accept(edits: readonly StoredEdit[], settle: SettleContext, guard: Guard = {}, from: 'person' | 'undo' = 'person'): Recorded | Attempt {
+    return this.#together(edits, settle, guard, (stored) => {
+      const step = from === 'person' ? this.#type.listed(stored.edit) : this.#type.step(stored.edit)
+      return step === undefined ? refuse('invalid', `A ${this.#type.name} has no edit called ${stored.edit}`) : step.confirm(this.#state, stored.recorded)
+    })
+  }
+  replay(recorded: Pick<Recorded, 'edits' | 'results'>): void {
+    for (const stored of recorded.edits) replay(this.#step(stored.edit), this.#state, stored.recorded)
+    if (recorded.results !== undefined) this.#type.putResults(this.#state, recorded.results)
+  }
+  takeBack(recorded: Pick<Recorded, 'undo' | 'resultsBefore'>): void {
+    for (const stored of recorded.undo) replay(this.#step(stored.edit), this.#state, stored.recorded)
+    if (recorded.resultsBefore !== undefined) this.#type.putResults(this.#state, recorded.resultsBefore)
+  }
+  clashes(mine: readonly Touch[], theirs: readonly Touch[]): boolean {
+    const overlap = this.#type.overlapIn(this.#state)
+    return mine.some((a) => theirs.some((b) => clash(a, b, overlap)))
+  }
+  settle(context: SettleContext): Settled { return this.#type.settle(this.#state, context) ?? { after: undefined, before: undefined, count: 0 } }
+
+  #step(name: string): AnyStep<Reader, Writer> {
+    const step = this.#type.step(name)
+    if (step === undefined) throw new Error(`A ${this.#type.name} has no edit called ${name}`)
+    return step
+  }
+  #together<T extends { readonly edit: string }>(edits: readonly T[], settle: SettleContext, guard: Guard, prepare: (edit: T) => Prepared<Writer> | Refusal): Recorded | Attempt {
+    const done: StoredEdit[] = [], undo: StoredEdit[] = [], touched: Touch[] = []
+    for (const [index, edit] of edits.entries()) {
+      const prepared = prepare(edit)
+      const refused = isRefusal(prepared) ? prepared : guard.allow?.(prepared.touches, prepared.edit, index)
+      const result = isRefusal(prepared) || refused !== undefined ? refused : prepared.run(this.#state)
+      if (isRefusal(prepared) || result === undefined || isRefusal(result)) {
+        for (const back of undo) replay(this.#step(back.edit), this.#state, back.recorded)
+        return { refusal: isRefusal(result) ? result : refuse('invalid', 'Nothing was done'), index }
+      }
+      done.push({ edit: prepared.edit, version: prepared.version, recorded: prepared.recorded })
+      undo.unshift(stored(result))
+      touched.push(...prepared.touches)
+    }
+    const settled = this.settle(settle)
+    return { edits: done, undo, touched, results: settled.after, resultsBefore: settled.before, moved: settled.count }
+  }
+}
+const stored = (undo: Undo<never>): StoredEdit => ({ edit: undo.edit, version: undo.version, recorded: undo.recorded })

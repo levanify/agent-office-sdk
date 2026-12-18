@@ -1,0 +1,82 @@
+// The map of the codebase. A path says what a file is, where it runs and what it may use, and the rules read that from here.
+// Adding a kind of file means adding one line. A file that fits no line is refused.
+/** The one register of packages, lowest first. In the product each package names its own group, so adding an artifact type changes nothing here. */
+export const layers = [['core'], ['ooxml'], ['draw'], ['sheet', 'deck', 'doc'], ['server', 'react'], ['app', 'plugin']]
+const types = `(${[...layers[2], ...layers[3]].join('|')})`
+export const engines = new Set([...layers[0], ...layers[1], ...layers[2], ...layers[3]])
+const actionKinds = ['reads', 'readsParts', 'writes', 'finds', 'makes', 'undoes', 'personOnly', 'needsPerson']
+const place = (path, holds, runs, uses, more = {}) => ({ path, pattern: new RegExp(`^${path.replaceAll('.', '\\.').replace('{type}', types).replaceAll('*', '[a-z0-9-]+')}(\\.hot|\\.data|\\.cases|\\.test)?\\.tsx?$`), folder: path.replace(/^packages\/(\w+|\{type\})\/src\//, '').replace(/(\/?\*)+$/, ''), holds, runs, uses, ...more })
+export const places = [
+  place('packages/core/src/maths/*', 'numbers that come out the same everywhere', 'anywhere', []),
+  place('packages/core/src/define/*', 'the functions that make an edit, an action, a type or a schema. Only they may make something that lives as long as the program', 'anywhere', []),
+  place('packages/core/src/changes/*', 'applying and undoing changes', 'anywhere', ['define', 'maths']),
+  place('packages/core/src/merge/*', 'comparing and combining two versions', 'anywhere', ['define', 'changes', 'maths']),
+  place('packages/core/src/links/*', 'numbers that come from another file', 'anywhere', ['define', 'changes', 'maths']),
+  place('packages/core/src/actions/*', 'the contract of one action', 'anywhere', ['define', 'changes'], { one: actionKinds }),
+  place('packages/core/src/messages/*', 'what browser and server send each other', 'anywhere', ['define', 'changes']),
+  place('packages/core/src/folders/*', 'what one edit to folders should change', 'anywhere', ['define', 'changes'], { one: ['defineFolderEdit'] }),
+  place('packages/ooxml/src/*/*', 'one part of reading or writing Office files', 'anywhere', [], { parts: true }),
+  place('packages/{type}/src/model/*', 'what is in a file, in memory', 'anywhere', []),
+  place('packages/{type}/src/edits/*/*', 'one edit, or what only an undo may do, under its subject', 'anywhere', ['model', 'calculator', 'charts', 'locale', 'text'], { one: ['defineEdit', 'defineInverse'] }),
+  place('packages/sheet/src/calculator/*', 'reading formulas, and working them out in the right order', 'anywhere', ['model', 'formulas', 'locale']),
+  place('packages/sheet/src/formulas/*/*', 'one Excel function, under its subject', 'anywhere', ['model'], { one: ['defineFunction'] }),
+  place('packages/{type}/src/file/*', 'one part of an Office file', 'anywhere', ['model', 'calculator', 'charts', 'edits', 'locale'], { parts: true }),
+  place('packages/draw/src/charts/*', 'the one model of a chart, and the one writer', 'anywhere', ['model', 'locale'], { parts: true }),
+  place('packages/draw/src/fonts/*', 'measuring and shaping text with one set of fonts', 'anywhere', ['model']),
+  place('packages/draw/src/text/*', 'lines and paragraphs, the same for cells, shapes and documents', 'anywhere', ['model', 'fonts', 'locale']),
+  place('packages/draw/src/paint/*', 'putting drawing instructions on a canvas', 'anywhere', ['model', 'fonts']),
+  place('packages/draw/src/locale/*', 'sorting, upper case and number formats that do not depend on the computer', 'anywhere', []),
+  place('packages/{type}/src/layout/*', 'turning the model into drawing instructions', 'anywhere', ['model', 'charts', 'locale', 'fonts', 'text', 'calculator', 'file']),
+  place('packages/{type}/src/read/*', 'what an agent sees of a file: outline, content, search entries, traces', 'anywhere', ['model', 'calculator', 'layout', 'file', 'charts', 'locale']),
+  place('packages/{type}/src/editor/*', 'one React component of the editor', 'browser', ['model', 'edits', 'layout', 'calculator', 'read', 'editor/states', 'editor/hooks', 'fonts', 'paint', 'text', 'locale']),
+  place('packages/{type}/src/editor/states/*', 'everything an editor can be doing, and what each event does to it', 'anywhere', ['model', 'calculator', 'layout', 'edits'], { one: ['defineStates'] }),
+  place('packages/draw/src/editor/hooks/*', 'the only code that touches the page itself', 'browser', ['model', 'layout'], { page: true }),
+  place('packages/react/src/hooks/*', 'the only code that touches the page itself', 'browser', ['connection'], { page: true }),
+  place('packages/react/src/connection/*', 'the only code in the browser that talks to the server', 'browser', [], { network: true }),
+  place('packages/react/src/workspace/*', 'the panel beside the chat', 'browser', ['hooks']),
+  place('packages/react/src/files/*', 'folders, the bin and search', 'browser', ['hooks']),
+  place('packages/react/src/review/*', 'comparing, choosing a number and approving', 'browser', ['hooks']),
+  place('packages/server/src/store/db/*', 'the connection, and running something in one transaction', 'server', [], { database: true }),
+  place('packages/server/src/store/*', 'the queries of one database table', 'server', ['store/db'], { table: true }),
+  place('packages/server/src/store/together/*', 'one change that needs several tables, such as deleting a folder', 'server', ['store', 'store/db']),
+  place('packages/server/src/access/*', 'who is signed in, and what they may open', 'server', ['store', 'store/together'], { host: true }),
+  place('packages/server/src/search/*', 'finding places, within what a person may see', 'server', ['store', 'access']),
+  place('packages/server/src/live/*', 'live connections', 'server', ['store', 'store/together', 'access', 'artifacts']),
+  place('packages/server/src/jobs/*', 'background work', 'server', ['store', 'store/together', 'access', 'search', 'live', 'artifacts', 'pictures']),
+  place('packages/server/src/pictures/*', 'turning pages into a PDF or a picture', 'server', ['store'], { host: true }),
+  place('packages/server/src/artifacts/*', 'the open files, and the one path on which a change is judged and saved', 'server', ['store', 'store/together', 'store/db', 'access', 'pictures']),
+  place('packages/server/src/plans/*', 'trials, limits and payment', 'server', ['store', 'store/together'], { payment: true }),
+  place('packages/server/src/actions/*', 'carrying out one action', 'server', ['store', 'store/together', 'access', 'search', 'live', 'jobs', 'plans', 'artifacts', 'pictures']),
+  place('packages/server/src/contract/*', 'turning old requests into new ones, and new replies into old ones', 'server', []),
+  place('packages/server/src/http/*', 'the HTTP door', 'server', ['actions', 'contract', 'access', 'live', 'artifacts']),
+  place('packages/server/src/mcp/*', 'the MCP door', 'server', ['actions', 'contract', 'access', 'http']),
+  place('packages/server/src/deploy/*', 'putting the pieces together, and starting them in one kind of place', 'server', 'all', { host: true, database: true }),
+  { pattern: /^packages\/\w+\/src\/(editor\/)?public\.ts$/, path: 'packages/*/src/public', folder: 'public', holds: 'what other packages and customers may use', runs: 'anywhere', uses: 'all' },
+  { pattern: /^packages\/\w+\/src\/(editor\/)?public\.docs\.ts$/, path: 'packages/*/src/public.docs', folder: 'public', holds: 'one sentence for each thing we offer. The build writes it above the type, where a customer sees it', runs: 'anywhere', uses: [] },
+  { pattern: /^(packages\/checks|app|plugin)\/src\/[a-z0-9/-]+(\.cases|\.test)?\.tsx?$/, path: 'packages/checks, app, plugin', folder: '', holds: 'tests against real files, our own app, the Claude plugin', runs: 'anywhere', uses: 'all', loose: true },
+]
+export const find = (file) => places.find((p) => p.pattern.test(file))
+export const isTest = (file) => /\.(cases|test)\.tsx?$/.test(file)
+export const isEditor = (file) => /\/src\/editor\/public\.ts$/.test(file)
+const notes = /^((README|AGENTS|CLAUDE)\.md|(packages\/\w+|app|plugin)\/README\.md|docs\/[\w/-]+\.md|plugin\/skills\/[\w/-]+\.md)$/
+const vague = /(^|\/)(utils?|helpers?|common|misc|shared|types|constants|base|manager|services?|lib|index|temp|new|old)(\/|\.|$)/
+/** Judged by its path alone, before anyone opens it. */
+export function judgePath(file) {
+  if (!registered(file)) return `${/^packages\/([^/]+)/.exec(file)[1]} is not a package in the register. A new one is a decision about the layers, so add it there first`
+  if (file.endsWith('.md')) return notes.test(file) ? undefined : 'Notes do not belong here. Put a rule in a check, a reason in a case, and what a package owns in its README'
+  // Excel chose the names of its functions. INDEX and BASE are two of them.
+  const bad = /\/src\/formulas\//.test(file) ? undefined : vague.exec(file.replace(/^packages\/\w+\/src\//, ''))
+  if (bad) return `"${bad[2]}" does not say what is inside. Name it after what it holds`
+  if (!find(file)) return 'No place in the map fits this file. See places for where each kind of code goes'
+}
+/** A package that is not in the register has no place, whatever the rest of the path says. */
+const registered = (file) => { const name = /^packages\/([^/]+)\//.exec(file)?.[1]; return name === undefined || name === 'checks' || layers.flat().includes(name)
+}
+/** Whether an import names the file that is really there. `./x.js` and `./x` can reach the same file, and would get past a check that compares paths. */
+export const realFile = (what) => /\.tsx?$/.test(what)
+export const resolve = (file, to) => { const parts = file.split('/').slice(0, -1); for (const p of to.split('/')) p === '..' ? parts.pop() : p !== '.' && parts.push(p); return parts.join('/').replace(/\.[cm]?[jt]sx?$/, '') + '.ts' }
+/** Folders that a document names, such as `server/access/`, and that have no place here. */
+export function homeless(text) {
+  const named = [...text.matchAll(/`(?:packages\/([\w-]+)|(core|ooxml|draw|sheet|deck|doc|server|react))\/(?:src\/)?([a-z/]+)\/`/g)].map((m) => [m[0], `packages/${m[1] ?? m[2]}/src/${m[3]}/`])
+  return [...new Set(named.filter(([, path]) => !registered(path) || !find(`${path}sample.ts`) && !find(`${path}subject/sample.ts`)).map(([name]) => name))]
+}

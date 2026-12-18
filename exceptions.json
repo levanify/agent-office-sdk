@@ -1,0 +1,7 @@
+[
+  { "rule": "no-shared-state", "file": "packages/core/src/define/ids.ts", "reason": "The private marks that make an ID an ID have to exist once", "until": "2027-12-31" },
+  { "rule": "sound-types", "file": "packages/core/src/define/ids.ts", "reason": "A makers signature hides the private marks, so that a package can write its types down", "until": "2027-12-31" },
+  { "rule": "no-shared-state", "file": "packages/core/src/define/edit.ts", "reason": "The private mark that ties an edit to what it records", "until": "2027-12-31" },
+  { "rule": "sound-types", "file": "packages/core/src/define/edit.ts", "reason": "An edit and an inverse are both steps, and neither changes what a step takes", "until": "2027-12-31" },
+  { "rule": "no-type-escape", "file": "packages/core/src/define/refusal.ts", "reason": "A refusal is told apart by its private class, in one place", "until": "2027-12-31" }
+]

@@ -1,0 +1,28 @@
+{
+  "name": "agent-office-sdk",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.11.1",
+  "engines": { "node": ">=22.23" },
+  "scripts": {
+    "check": "node packages/checks/run/check.mjs",
+    "check:types": "node packages/checks/run/types.mjs",
+    "check:lint": "node packages/checks/run/lint.mjs",
+    "check:files": "node packages/checks/run/files.mjs",
+    "test": "vitest run",
+    "drive": "node packages/checks/run/drive.mjs",
+    "speed": "node packages/checks/run/speed.mjs",
+    "contract": "node packages/checks/run/contract.mjs",
+    "database": "docker compose up -d --wait",
+    "start": "node app/src/server/start.ts"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

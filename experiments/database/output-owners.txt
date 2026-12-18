@@ -1,0 +1,10 @@
+  passes   Every order of events: 24200 situations, 72301 steps. It ends to review, to review at the second try, undone, undone at the second try
+  noticed  It lists the files before it closes the request: undone in one file and not in another
+  noticed  The undo does not ask about locks: the undo changed a cell that somebody had locked
+  noticed  A server that waits no longer keeps its number: Tom had the lock, and his text was refused
+  noticed  It does not read the file again: Tom had the lock, and his text was refused
+  noticed  A server believes news that is older than what it has: the server of file 1 shows something that is not saved
+  noticed  Each file is undone by itself: undone in one file and not in another
+  passes   If it did list them first, comparing the two lists before saving would still keep everything right
+
+0 problems

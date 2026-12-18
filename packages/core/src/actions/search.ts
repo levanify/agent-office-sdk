@@ -1,0 +1,11 @@
+import { z } from 'zod'
+import { giving, reads, taking } from '../define/action.ts'
+import { answer, basis, id, kinds, next, page, type } from '../define/fields.ts'
+
+export const search = reads({
+  role: 'viewer',
+  does: 'Find places across everything you may see. Without a query, it lists workspaces and files',
+  order: 'best match first',
+  input: taking({ query: z.string().max(1_000).optional(), where: id.optional(), type: z.enum(kinds).optional(), ...page, ...basis }),
+  reply: giving({ results: z.array(giving({ id, type, title: z.string(), place: z.string().optional(), text: z.string().optional() })), next, ...answer }),
+})

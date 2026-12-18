@@ -1,0 +1,8 @@
+{
+  "name": "@office/draw",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/public.ts", "./editor": "./src/editor/public.ts" },
+  "dependencies": { "@office/core": "workspace:*", "@office/ooxml": "workspace:*", "harfbuzzjs": "1.6.4", "linebreak": "2.2.0", "react": "19.3.1", "zod": "4.6.7" }
+}

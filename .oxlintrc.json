@@ -1,0 +1,28 @@
+{
+  "plugins": ["typescript", "react", "import", "unicorn", "oxc"],
+  "categories": { "correctness": "error" },
+  "ignorePatterns": ["**/lint/**", "**/run/**", "**/dist/**", "**/fixtures/**", "experiments/**", "reference/**"],
+  "rules": {
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/await-thenable": "error",
+    "typescript/strict-boolean-expressions": ["error", { "allowNullableBoolean": true, "allowNullableObject": true, "allowString": false, "allowNumber": false }],
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/prefer-nullish-coalescing": "error",
+    "typescript/require-array-sort-compare": "error",
+    "typescript/no-unsafe-type-assertion": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/restrict-plus-operands": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/explicit-module-boundary-types": "off",
+    "react/rules-of-hooks": "error",
+    "react/jsx-key": "error",
+    "import/no-cycle": "error",
+    "eqeqeq": "error"
+  }
+}
