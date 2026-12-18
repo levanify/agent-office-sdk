@@ -20,6 +20,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
   save(): Uint8Array { return this.#type.save(this.#state) }
 
   request(edits: readonly RawEdit[], context: Context, settle: SettleContext | undefined, guard: Guard = {}): Recorded | Attempt {
+    this.#type.begin?.(this.#state)
     return this.#together(edits, settle, guard, (raw) => {
       const edit = this.#type.listed(raw.edit)
       if (edit === undefined) return refuse('invalid', `A ${this.#type.name} has no edit called ${raw.edit}`)

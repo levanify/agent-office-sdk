@@ -1,7 +1,9 @@
 import { z } from 'zod'
-import { Amount, UserText, record } from '@office/core'
+import { Amount, lastingText, UserText, record, type LastingTextSchema } from '@office/core'
 
-export const Colour = z.union([record({ theme: Amount, tint: Amount.optional() }), record({ rgb: UserText }), record({ indexed: Amount }), record({ auto: z.literal(true) })])
+export const FixedColour: LastingTextSchema<'FixedColour'> = lastingText('FixedColour', 7, /^#[0-9A-F]{6}$/)
+export type FixedColour = z.infer<typeof FixedColour>
+export const Colour = z.union([record({ theme: Amount, tint: Amount.optional() }), record({ rgb: FixedColour }), record({ indexed: Amount }), record({ auto: z.literal(true) })])
 export type Colour = z.infer<typeof Colour>
 export const Font = record({
   name: UserText, size: Amount, bold: z.boolean(), italic: z.boolean(), strike: z.boolean(), underline: z.enum(['none', 'single', 'double', 'singleAccounting', 'doubleAccounting']),

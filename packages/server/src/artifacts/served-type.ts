@@ -1,0 +1,51 @@
+import type { Address, ArtifactId, ArtifactType, CellReply, FileKind, LinkedRange, Place, Recorded, Refusal, Role, StoredEdit } from '@office/core'
+import type { Pages } from '@office/draw'
+
+export type ReadKind = 'outline' | 'content' | 'comments' | 'trace'
+export interface ReadAsk { readonly what: ReadKind; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role }
+export interface Trace { readonly place: string; readonly from: string; readonly depth?: number; readonly value?: string }
+export interface Comment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
+export interface ReadPart {
+  readonly outline?: readonly { readonly place: string; readonly title: string; readonly id?: string }[]
+  readonly cells?: readonly (readonly CellReply[])[]
+  readonly range?: string
+  readonly text?: readonly { readonly place: string; readonly text: string; readonly id?: string; readonly kind?: string }[]
+  readonly comments?: readonly Comment[]
+  readonly sources?: readonly Trace[]
+  readonly marks: ReadonlyMap<Place, string>
+  readonly next?: string
+}
+export interface SearchEntry { readonly place: string; readonly shownAt: string; readonly title: string; readonly text: string; readonly role: Role }
+export interface PlacedLink { readonly place: Place; readonly shownAt: string; readonly artifact: ArtifactId; readonly address: Address; readonly sourcePlace: Place; readonly revision: number; readonly mark: string; readonly shown: string }
+export type Copy = 'full' | 'clean' | 'numbers'
+export interface NotCurrent { readonly place: string; readonly state: 'may_be_old' | 'out_of_date' | 'missing'; readonly lastKnown?: string | number | boolean | null }
+export interface Written { readonly bytes: Uint8Array; readonly type: string; readonly ending: string; readonly notCurrent: readonly NotCurrent[] }
+export interface ChangedPlace { readonly place: Place; readonly shownAt: string; readonly now?: CellReply; readonly text?: string; readonly error?: string }
+export interface Difference { readonly place: string; readonly before?: CellReply; readonly after?: CellReply; readonly textBefore?: string; readonly textAfter?: string }
+export interface GuardedPart { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
+export interface CopyOf { readonly role: Role; readonly from: ArtifactId }
+export type SourceValue = Omit<LinkedRange, 'artifact' | 'address' | 'revision'>
+
+export interface ServedType<Reader, Writer extends Reader> {
+  readonly name: FileKind
+  readonly core: ArtifactType<string, Reader, Writer>
+  readonly common: readonly string[]
+  readonly endings: readonly string[]
+  readonly readOffice: (bytes: Uint8Array, name: string) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal
+  readonly writeOffice: (reader: Reader, how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined }) => Written | Refusal
+  readonly read: (reader: Reader, ask: ReadAsk) => ReadPart | Refusal
+  readonly searchEntries: (reader: Reader) => readonly SearchEntry[]
+  readonly pages: (reader: Reader, place: string | undefined) => Pages | Refusal
+  readonly placeOf: (reader: Reader, address: string) => Place | undefined
+  readonly shownAt: (reader: Reader, place: Place) => string | undefined
+  readonly valueAt: (reader: Reader, address: string) => SourceValue | undefined
+  readonly markOf: (reader: Reader, place: Place) => string | undefined
+  readonly links: (reader: Reader) => readonly PlacedLink[]
+  readonly changed: (reader: Reader, recorded: Recorded, first: ReadonlySet<string>) => readonly ChangedPlace[]
+  readonly differences: (before: Reader, after: Reader) => readonly Difference[]
+  readonly guarded: (reader: Reader) => readonly GuardedPart[]
+  readonly copy: (reader: Reader, of: CopyOf) => Uint8Array
+  readonly snapshotFor: (reader: Reader, role: Role) => Uint8Array
+  readonly signedBy?: (edits: readonly StoredEdit[]) => readonly string[]
+  readonly changeFor: (recorded: Recorded, role: Role) => Recorded | 'open it again'
+}

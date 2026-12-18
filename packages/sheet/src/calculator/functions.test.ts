@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest'
+import { functionNames, functionNamed } from './function-list.ts'
+import { resultOfFormula } from './worked-workbook.ts'
+
+const cells = { A1: 1, A2: 2, A3: 3, A4: 'x', A5: true, B1: 10, B2: 20, B3: 30, B4: '4', C1: 'ann', C2: 'Bob', C3: 'Cy' }
+type Case = readonly [formula: string, result: string | number | boolean]
+const cases: { readonly [name: string]: readonly Case[] } = {
+  ABS: [['ABS(-2.5)', 2.5], ['ABS("-3")', 3], ['ABS(D1)', 0], ['ABS(A4)', '#VALUE!'], ['ABS(TRUE)', 1]],
+  AVERAGE: [['AVERAGE(A1:A5)', 2], ['AVERAGE(1,"3")', 2], ['AVERAGE(D1:D3)', '#DIV/0!'], ['AVERAGE(TRUE,3)', 2]],
+  AVERAGEIF: [['AVERAGEIF(A1:A3,">1")', 2.5], ['AVERAGEIF(A1:A3,">1",B1:B3)', 25], ['AVERAGEIF(A1:A3,">9")', '#DIV/0!']],
+  AVERAGEIFS: [['AVERAGEIFS(B1:B3,A1:A3,">1",C1:C3,"b*")', 20], ['AVERAGEIFS(B1:B3,A1:A3,9)', '#DIV/0!']],
+  BYCOL: [['SUM(BYCOL(A1:B3,LAMBDA(c,MAX(c))))', 33]],
+  BYROW: [['MAX(BYROW(A1:B3,LAMBDA(r,SUM(r))))', 33]],
+  CELL: [['CELL("row",B7)', 7], ['CELL("col",B7)', 2], ['CELL("contents",B2)', 20], ['CELL("address",B7)', '$B$7']],
+  COLUMN: [['COLUMN(C5)', 3], ['COLUMN()', 26], ['SUM(COLUMN(A1:C1))', 6]],
+  CONCATENATE: [['CONCATENATE("a",1,TRUE,D1)', 'a1TRUE'], ['CONCATENATE(0.1+0.2)', '0.3']],
+  COUNT: [['COUNT(A1:C3)', 6], ['COUNT(A1:A5,"7")', 4], ['COUNT(1/0,1)', 1]],
+  COUNTA: [['COUNTA(A1:D5)', 12], ['COUNTA(1/0)', 1]],
+  EXACT: [['EXACT("a","A")', false], ['EXACT(C1,"ann")', true], ['EXACT(1,"1")', true]],
+  IF: [['IF(A1>1,"y","n")', 'n'], ['IF(0,1)', false], ['IF("true",1,2)', 1], ['IF("x",1,2)', '#VALUE!'], ['IF(1,D1)', 0]],
+  IFERROR: [['IFERROR(1/0,"none")', 'none'], ['IFERROR(5,1/0)', 5], ['IFERROR(D1,7)', 0]],
+  INDEX: [['INDEX(A1:B3,2,2)', 20], ['INDEX(A1:A3,3)', 3], ['INDEX(A1:C1,3)', 'ann'], ['INDEX(A1:B3,4,1)', '#REF!']],
+  ISERROR: [['ISERROR(1/0)', true], ['ISERROR(A4)', false], ['ISERROR(D1)', false]],
+  ISNUMBER: [['ISNUMBER(A1)', true], ['ISNUMBER(B4)', false], ['ISNUMBER(D1)', false], ['ISNUMBER(1/0)', false]],
+  LEFT: [['LEFT("hello")', 'h'], ['LEFT("hello",99)', 'hello'], ['LEFT("hello",0)', ''], ['LEFT("hello",-1)', '#VALUE!'], ['LEFT(1234,2)', '12']],
+  MAKEARRAY: [['SUM(MAKEARRAY(2,3,LAMBDA(r,c,r*c)))', 18], ['MAKEARRAY(0,1,LAMBDA(r,c,1))', '#VALUE!']],
+  MAP: [['SUM(MAP(A1:A3,B1:B3,LAMBDA(a,b,a*b)))', 140]],
+  MATCH: [['MATCH(2.5,A1:A3)', 2], ['MATCH("BOB",C1:C3,0)', 2], ['MATCH("?y",C1:C3,0)', 3], ['MATCH(0,A1:A3)', '#N/A']],
+  MAX: [['MAX(A1:B4)', 30], ['MAX(D1:D2)', 0], ['MAX(-1,"-0.5")', -0.5], ['MAX(A5)', 0]],
+  MONTH: [['MONTH(60)', 2], ['MONTH("2024-12-31")', 12], ['MONTH(0)', 1], ['MONTH(-1)', '#NUM!']],
+  MROUND: [['MROUND(10,3)', 9], ['MROUND(-10,-3)', -9], ['MROUND(5,-2)', '#NUM!'], ['MROUND(7.5,5)', 10], ['MROUND(3,0)', 0]],
+  NOT: [['NOT(0)', true], ['NOT("x")', '#VALUE!'], ['NOT(D1)', true]],
+  OFFSET: [['OFFSET(A1,1,1)', 20], ['SUM(OFFSET(A1,0,0,3,2))', 66], ['SUM(OFFSET(A3,0,0,-3))', 6], ['OFFSET(A1,-1,0)', '#REF!']],
+  RATE: [['ROUND(RATE(12,-100,1000)*1000000,0)', 29229], ['RATE(1,0,-100,110)', 0.1]],
+  REDUCE: [['REDUCE(1,A1:A3,LAMBDA(a,x,a*x))', 6]],
+  RIGHT: [['RIGHT("hello",2)', 'lo'], ['RIGHT("hello",0)', ''], ['RIGHT("hello",99)', 'hello'], ['RIGHT("a",-1)', '#VALUE!']],
+  ROUND: [['ROUND(2.5,0)', 3], ['ROUND(-2.5,0)', -3], ['ROUND(1.005,2)', 1.01], ['ROUND(1234,-2)', 1200], ['ROUND(2.675,2)', 2.68]],
+  ROUNDDOWN: [['ROUNDDOWN(-2.9,0)', -2], ['ROUNDDOWN(1299,-2)', 1200], ['ROUNDDOWN(8.7*100,0)', 870]],
+  ROW: [['ROW()', 51], ['ROW(B7)', 7], ['SUM(ROW(A1:A4))', 10]],
+  SCAN: [['SUM(SCAN(0,A1:A3,LAMBDA(a,x,a+x)))', 10]],
+  SUM: [['SUM(A1:A5)', 6], ['SUM("3",TRUE)', 4], ['SUM(B4)', 0], ['SUM("x")', '#VALUE!'], ['SUM(0.1,0.2)', 0.1 + 0.2]],
+  SUMIF: [['SUMIF(A1:A3,"<>2",B1:B3)', 40], ['SUMIF(C1:C3,"ANN",B1:B3)', 10], ['SUMIF(A1:A3,">1",B1)', 50]],
+  SUMIFS: [['SUMIFS(B1:B3,A1:A3,">=2",C1:C3,"?y")', 30], ['SUMIFS(B1:B3,A1:A3,9)', 0]],
+  SUMPRODUCT: [['SUMPRODUCT(A1:A3,B1:B3)', 140], ['SUMPRODUCT(--(A1:A3>1),B1:B3)', 50], ['SUMPRODUCT(A1:A4,B1:B4)', 140]],
+  TODAY: [['TODAY()', 46_375]],
+  TRANSPOSE: [['INDEX(TRANSPOSE(A1:B3),2,3)', 30]],
+  VLOOKUP: [['VLOOKUP(2,A1:C3,3,FALSE)', 'Bob'], ['VLOOKUP("b*",C1:C3,1,FALSE)', 'Bob'], ['VLOOKUP(0,A1:C3,3)', '#N/A'], ['VLOOKUP(1,A1:C3,0)', '#VALUE!']],
+  YEAR: [['YEAR(60)', 1900], ['YEAR("2024-02-29")', 2024], ['YEAR(2958466)', '#NUM!']],
+}
+const inputs = { number: '1', strict: '1', text: '"a"', truth: 'TRUE', value: '1', values: 'A1:A3', array: '{1,2}', range: 'A1:A3', lambda: 'LAMBDA(x,x)', later: '1' } as const
+
+describe('functions', () => {
+  for (const [name, list] of Object.entries(cases)) it(`N05 works out ${name} as Excel does`, () => {
+    expect(list.map(([formula]) => [formula, resultOfFormula(formula, cells)])).toEqual(list)
+  })
+  it('N05 has cases for every function in the list', () => {
+    expect(functionNames().filter((name) => cases[name] === undefined && name !== 'LET' && name !== 'LAMBDA')).toEqual([])
+  })
+  it('N09 passes an error on from every input, where a function says that it does', () => {
+    const kept: string[] = []
+    for (const name of functionNames()) {
+      const made = functionNamed(name)
+      if (made?.errors !== 'passed') continue
+      made.takes.forEach((take, i) => {
+        const kind = take.replace(/[?*]+$/, '') as const
+        if (kind === 'later' || kind === 'range') return
+        const given = made.takes.slice(0, Math.max(made.least, i + 1)).map((t, at) => (at === i ? '#NUM!' : Object.entries(inputs).find(([k]) => k === t.replace(/[?*]+$/, ''))?.[1] ?? '1'))
+        const formula = `${name}(${given.join(',')})`, result = resultOfFormula(formula, cells)
+        if (result !== '#NUM!') kept.push(`${formula} gives ${String(result)}`)
+      })
+    }
+    expect(kept).toEqual([])
+  })
+  it('N05 gives no number when there are too few or too many inputs', () => {
+    expect(['ABS()', 'ABS(1,2)', 'SUMIFS(A1:A3,A1:A3)', 'TODAY(1)'].map((f) => resultOfFormula(f, cells))).toEqual(['#VALUE!', '#VALUE!', '#VALUE!', '#VALUE!'])
+  })
+})

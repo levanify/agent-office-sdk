@@ -1,0 +1,27 @@
+import { z } from 'zod'
+import { count, defineTable, given, sql } from './db/table.ts'
+
+export const Artifact = z.object({
+  id: z.string(), workspace_id: z.string(), type: z.string(), folder_id: z.string().nullable(), title: z.string(), revision: count, restricted: z.boolean(), moved_in: count, gone: z.boolean(), made_by: z.string().nullable(), first_from: z.string().nullable(),
+  searched_to: count, server: z.string().nullable(), server_number: count, server_live: z.boolean(), settled_on: z.string().nullable(), role: count.nullable(),
+}).readonly()
+export type Artifact = z.infer<typeof Artifact>
+
+export const artifact = defineTable('artifact', {
+  hold: { run: sql`select from artifact where id = ${given('id')} for update` },
+  keepStill: { run: sql`select from artifact where id = ${given('id')} for share` },
+  one: { gives: Artifact, run: sql`select id, workspace_id, type, folder_id, title, revision, restricted, moved_in, gone, made_by, first_from, searched_to, server, server_number, coalesce(server_until > now(), false) as server_live, settled_on::text as settled_on, role_on(id) as role from artifact where id = ${given('id')}` },
+  revisions: { gives: z.object({ id: z.string(), revision: count, gone: z.boolean() }), run: sql`select id, revision, gone from artifact where id = any (${given('ids')}) order by id for share` },
+  saved: { run: sql`update artifact set revision = ${given('revision')}, changed_at = now(), server = ${given('server')}, server_number = ${given('number')}, server_until = now() + interval '30 seconds', settled_on = coalesce(${given('settled')}::date, settled_on) where id = ${given('id')} and revision = ${given('before')}` },
+  renew: { run: sql`update artifact set server = ${given('server')}, server_until = now() + interval '30 seconds', server_number = case when server = ${given('server')} then server_number else server_number + 1 end where id = ${given('id')} and (server is null or server = ${given('server')} or server_until < now())` },
+  settled: { run: sql`update artifact set settled_on = ${given('on')}::date where id = ${given('id')}` },
+  original: { gives: z.object({ original: z.string().nullable() }), run: sql`select original from artifact where id = ${given('id')}` },
+  began: { run: sql`update artifact set settled_on = ${given('on')}::date, original = ${given('original')} where id = ${given('id')}` },
+  searched: { run: sql`update artifact set searched_to = ${given('revision')} where id = ${given('id')} and searched_to <= ${given('revision')}` },
+  restrict: { run: sql`update artifact set restricted = ${given('on')} where id = ${given('id')}` },
+  toWorkspace: { run: sql`update artifact set workspace_id = ${given('workspace')}, folder_id = null, moved_in = 0 where id = ${given('id')}` },
+  madeIn: { gives: z.object({ id: z.string(), title: z.string(), revision: count, role: count.nullable() }), run: sql`select id, title, revision, role_on(id) as role from artifact where made_in = ${given('request')} and not gone` },
+  longGone: { gives: z.object({ id: z.string() }), run: sql`select id from artifact where gone and gone_at < now() - make_interval(days => ${given('days')}) limit 100` },
+  nextGone: { gives: z.object({ seconds: count }), run: sql`select ceil(extract(epoch from min(gone_at) + make_interval(days => ${given('days')}) - now()))::int as seconds from artifact where gone having count(*) > 0` },
+  forget: { run: sql`delete from artifact where id = ${given('id')} and gone` },
+})

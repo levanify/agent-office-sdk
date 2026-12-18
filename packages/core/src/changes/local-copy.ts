@@ -25,7 +25,12 @@ export class LocalCopy<Reader, Writer extends Reader> {
   get waiting(): readonly Waiting[] { return this.#waiting }
 
   edit(edits: readonly RawEdit[], context: Context, changeId: string, says: string): Waiting | Attempt {
-    const recorded = this.#file.request(edits, context, undefined)
+    return this.#wait(this.#file.request(edits, context, undefined), changeId, says)
+  }
+  again(edits: readonly StoredEdit[], changeId: string, says: string): Waiting | Attempt {
+    return this.#wait(this.#file.accept(edits, undefined), changeId, says)
+  }
+  #wait(recorded: Recorded | Attempt, changeId: string, says: string): Waiting | Attempt {
     if ('refusal' in recorded) return recorded
     const waiting = { turn: ++this.#turn, base: this.#revision, changeId, recorded, says }
     this.#waiting = [...this.#waiting, waiting]

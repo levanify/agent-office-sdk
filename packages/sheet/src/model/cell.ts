@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { Amount, UserText, lastingText, listOf, record, type LastingTextOf, type LastingTextSchema } from '@office/core'
 import { ColumnKey, Index, RowKey, SheetId } from './ids.ts'
+import { FixedColour } from './style.ts'
 
 export const errorCodes = ['#NULL!', '#DIV/0!', '#VALUE!', '#REF!', '#NAME?', '#NUM!', '#N/A', '#GETTING_DATA', '#SPILL!', '#CALC!', '#FIELD!', '#BLOCKED!', '#UNKNOWN!', '#BUSY!', '#CONNECT!'] as const
 export type ErrorCode = (typeof errorCodes)[number]
@@ -49,7 +50,7 @@ export type Result =
 
 export const FontChange = record({
   name: UserText.optional(), size: Amount.optional(), bold: z.boolean().optional(), italic: z.boolean().optional(), strike: z.boolean().optional(),
-  underline: z.enum(['none', 'single', 'double']).optional(), colour: UserText.optional(), raised: z.enum(['none', 'superscript', 'subscript']).optional(),
+  underline: z.enum(['none', 'single', 'double']).optional(), colour: FixedColour.optional(), raised: z.enum(['none', 'superscript', 'subscript']).optional(),
 })
 export type FontChange = z.infer<typeof FontChange>
 export const RichText = listOf(record({ text: UserText, font: FontChange.optional() }))

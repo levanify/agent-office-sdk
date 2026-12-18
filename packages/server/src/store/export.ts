@@ -1,0 +1,10 @@
+import { z } from 'zod'
+import { count, defineTable, given, sql } from './db/table.ts'
+
+export const ExportRow = z.object({ id: z.string(), artifact_id: z.string(), revision: count, role: count, copy: z.string(), name: z.string(), type: z.string(), path: z.string(), usable: z.boolean() }).readonly()
+const made = defineTable('export', {
+  add: { gives: z.object({ ends_at: z.date() }), run: sql`insert into export (id, artifact_id, revision, format, copy, role, name, type, path, size, key_print) values (${given('id')}, ${given('artifact')}, ${given('revision')}, ${given('format')}, ${given('copy')}, ${given('role')}, ${given('name')}, ${given('type')}, ${given('path')}, ${given('size')}, ${given('print')}) returning ends_at` },
+  byKey: { gives: ExportRow, run: sql`select id, artifact_id, revision, role, copy, name, type, path, ends_at > now() as usable from export where id = ${given('id')} and key_print = ${given('print')}` },
+  used: { run: sql`update export set used_at = now() where id = ${given('id')} and used_at is null` },
+})
+export { made as export_ }

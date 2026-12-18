@@ -20,11 +20,13 @@ export interface FileView<Reader> {
   readonly canRedo: boolean
   readonly lost: readonly Lost[]
   readonly notices: readonly { readonly id: string; readonly message: string }[]
+  readonly goTo?: { readonly place: string; readonly turn: number } | undefined
 }
 export interface FileHost<Reader> {
   readonly subscribe: (listener: () => void) => () => void
   readonly view: () => FileView<Reader>
   readonly edit: (edits: readonly RawEdit[], says: string) => Attempt | undefined
+  readonly canDo?: (edit: string) => boolean
   readonly undo: () => Promise<void>
   readonly redo: () => Promise<void>
   readonly hold: (place: string) => Promise<PersonHere | undefined>

@@ -1,11 +1,12 @@
 import { z } from 'zod'
-import { Amount, KeptXml, UserText, listOf, record, type Moment } from '@office/core'
+import { Amount, KeptXml, UserText, listOf, record, type Gap, type Moment, type Place } from '@office/core'
 import { Margin, type HasMargin, type MarginReader, type WritesMargin } from '@office/draw'
 import { Axis, type AxisReader } from './axis.ts'
 import { StoredFormula, type Cell } from './cell.ts'
 import { SheetId, columnKey, mostColumns, mostRows, rowKey, type ColumnKey, type RowKey } from './ids.ts'
+import type { SheetLayout } from './meaning.ts'
 import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
-import type { CellStyle, StyleTable } from './style.ts'
+import { FixedColour, type CellStyle, type StyleTable } from './style.ts'
 
 export const visibilities = ['visible', 'hidden', 'veryHidden'] as const
 export const DefinedName = record({ name: UserText, sheet: SheetId.optional(), means: StoredFormula, hidden: z.boolean(), note: UserText.optional() })
@@ -16,7 +17,7 @@ export const Calculation = record({
 export type Calculation = z.infer<typeof Calculation>
 export const OutsideBook = record({ number: Amount, name: UserText, part: UserText.optional() })
 export type OutsideBook = z.infer<typeof OutsideBook>
-export const Theme = record({ colours: listOf(UserText), major: UserText, minor: UserText, kept: KeptXml.optional() })
+export const Theme = record({ colours: listOf(FixedColour), major: UserText, minor: UserText, kept: KeptXml.optional() })
 export type Theme = z.infer<typeof Theme>
 
 export interface SheetReader {
@@ -31,8 +32,15 @@ export interface SheetReader {
   readonly part: string | undefined
   readonly cell: (row: RowKey, column: ColumnKey) => Cell | undefined
   readonly cellsIn: (row: RowKey) => ReadonlyMap<ColumnKey, Cell> | undefined
-  readonly filledRows: ReadonlySet<RowKey> | ReadonlyMap<RowKey, ReadonlyMap<ColumnKey, Cell>>
+  readonly filledRows: ReadonlyMap<RowKey, ReadonlyMap<ColumnKey, Cell>>
   readonly used: { readonly rows: number; readonly columns: number }
+}
+export interface Made { readonly as: string; readonly kind: 'rows' | 'columns' | 'sheet' | 'other'; readonly sheet: SheetId | undefined; readonly id: string; readonly row?: RowKey; readonly column?: ColumnKey }
+export interface Seen {
+  readonly sheets: readonly { readonly id: SheetId; readonly name: string }[]
+  readonly rows: (sheet: SheetId) => AxisReader<'RowKey'> | undefined
+  readonly columns: (sheet: SheetId) => AxisReader<'ColumnKey'> | undefined
+  readonly made: readonly Made[]
 }
 export interface WorkbookReader extends HasMargin {
   readonly kind: 'sheet'
@@ -50,7 +58,11 @@ export interface WorkbookReader extends HasMargin {
   readonly keptPart: (path: string) => Uint8Array | undefined
   readonly keptPaths: readonly string[]
   readonly changedHere: boolean
+  readonly calculator: object | undefined
   readonly originalDoubt: string | undefined
+  readonly seen: Seen | undefined
+  readonly overlaps: (a: Place | Gap, b: Place) => boolean
+  readonly layoutOf?: (sheet: SheetReader) => SheetLayout
 }
 
 export class Sheet implements SheetReader {

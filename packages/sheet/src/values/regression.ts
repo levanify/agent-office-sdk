@@ -1,0 +1,83 @@
+import type { ErrorValue } from '../model/cell.ts'
+import { Block, failures, isFailure } from './value.ts'
+import { mean, total, type Numbers } from './samples.ts'
+
+export type Layout = 'down' | 'across' | 'one'
+export interface Points { readonly layout: Layout; readonly ys: Numbers; readonly variables: readonly Numbers[] }
+export interface Fit { readonly slopes: Numbers; readonly intercept: number; readonly slopeErrors: Numbers; readonly interceptError: number; readonly freedom: number; readonly explained: number; readonly unexplained: number }
+const negligible = 1e-14
+
+function numbersOf(block: Block): Numbers | ErrorValue {
+  const found: number[] = []
+  for (const value of block.values) {
+    if (typeof value !== 'number') return isFailure(value) ? value : failures.value
+    found.push(value)
+  }
+  return found
+}
+export function variablesOf(block: Block, layout: Layout): readonly Numbers[] | ErrorValue {
+  const all = numbersOf(block)
+  if ('error' in all) return all
+  if (layout === 'one') return [all]
+  const { rows, columns } = block
+  return layout === 'down' ? Array.from({ length: columns }, (_, c) => Array.from({ length: rows }, (_, r) => all[r * columns + c] ?? 0)) : Array.from({ length: rows }, (_, r) => all.slice(r * columns, (r + 1) * columns))
+}
+export function pointsOf(known: Block, given: Block | undefined): Points | ErrorValue {
+  const ys = numbersOf(known)
+  if ('error' in ys) return ys
+  if (given === undefined) return { layout: 'one', ys, variables: [ys.map((_, i) => i + 1)] }
+  const layout = given.rows === known.rows && given.columns === known.columns ? 'one' : known.columns === 1 && given.rows === known.rows ? 'down' : known.rows === 1 && given.columns === known.columns ? 'across' : undefined
+  if (layout === undefined) return failures.reference
+  const variables = variablesOf(given, layout)
+  return 'error' in variables ? variables : { layout, ys, variables }
+}
+const dot = (a: Numbers, b: Numbers): number => { let sum = 0; for (const [i, x] of a.entries()) sum += x * (b[i] ?? 0); return sum }
+const without = (from: Numbers, direction: Numbers, amount: number): Numbers => from.map((x, i) => x - amount * (direction[i] ?? 0))
+
+export function fitLine(ys: Numbers, variables: readonly Numbers[], through: 'anywhere' | 'zero'): Fit {
+  const centre = (list: Numbers): number => through === 'zero' ? 0 : mean(list), middleY = centre(ys), middles = variables.map(centre)
+  const target = ys.map((y) => y - middleY), columns = variables.map((x, i) => x.map((v) => v - (middles[i] ?? 0)))
+  const directions: { readonly at: number; readonly unit: Numbers; readonly share: ReadonlyMap<number, number>; readonly amount: number }[] = []
+  let rest: Numbers = target
+  for (const [at, column] of columns.entries()) {
+    const size = Math.sqrt(dot(column, column)), share = new Map<number, number>()
+    let left = column
+    for (let pass = 0; pass < 2; pass++) for (const d of directions) { const part = dot(left, d.unit); share.set(d.at, (share.get(d.at) ?? 0) + part); left = without(left, d.unit, part) }
+    const length = Math.sqrt(dot(left, left))
+    if (length <= size * negligible * Math.sqrt(ys.length) || length === 0) continue
+    const unit = left.map((v) => v / length), amount = dot(rest, unit)
+    rest = without(rest, unit, amount)
+    share.set(at, length)
+    directions.push({ at, unit, share, amount })
+  }
+  const solve = (amounts: readonly number[]): Numbers => {
+    const found = variables.map(() => 0)
+    for (let i = directions.length - 1; i >= 0; i--) {
+      const d = directions[i]
+      if (d === undefined) continue
+      let left = amounts[i] ?? 0
+      for (const later of directions.slice(i + 1)) left -= (later.share.get(d.at) ?? 0) * (found[later.at] ?? 0)
+      found[d.at] = left / (d.share.get(d.at) ?? 1)
+    }
+    return found
+  }
+  const slopes = solve(directions.map((d) => d.amount)), freedom = ys.length - directions.length - (through === 'zero' ? 0 : 1), unexplained = dot(rest, rest)
+  const inverse = directions.map((_, i) => solve(directions.map((_, j) => (i === j ? 1 : 0)))), noise = freedom > 0 ? unexplained / freedom : 0
+  const spreadOf = (weights: Numbers): number => total(inverse.map((row) => { const part = dot(row, weights); return part * part }))
+  return {
+    slopes, intercept: middleY - dot(slopes, middles), freedom, unexplained, explained: total(directions.map((d) => d.amount * d.amount)),
+    slopeErrors: slopes.map((_, i) => Math.sqrt(noise * spreadOf(slopes.map((_, j) => (i === j ? 1 : 0))))), interceptError: Math.sqrt(noise * (1 / ys.length + spreadOf(middles))),
+  }
+}
+export function valuesOnLine(known: Block, given: Block | undefined, wanted: Block | undefined, through: 'anywhere' | 'zero', shape: { readonly read: (y: number) => number; readonly show: (y: number) => number }): Block | ErrorValue {
+  const points = pointsOf(known, given)
+  if ('error' in points) return points
+  const ys = points.ys.map(shape.read), at = wanted ?? given ?? new Block(known.rows, known.columns, points.variables[0] ?? [])
+  if (ys.some((y) => !Number.isFinite(y))) return failures.number
+  const { layout } = points, sameCount = layout === 'one' || points.variables.length === (layout === 'down' ? at.columns : at.rows)
+  if (!sameCount) return failures.reference
+  const fresh = variablesOf(at, layout)
+  if ('error' in fresh) return fresh
+  const { slopes, intercept } = fitLine(ys, points.variables, through), results = (fresh[0] ?? []).map((_, i) => shape.show(slopes.reduce((sum, m, v) => sum + m * (fresh[v]?.[i] ?? 0), intercept)))
+  return new Block(layout === 'across' ? 1 : at.rows, layout === 'down' ? 1 : at.columns, results)
+}

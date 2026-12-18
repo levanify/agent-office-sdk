@@ -1,0 +1,123 @@
+import { isRefusal, refuse, type Refusal } from '@office/core'
+import { accessChange } from '../store/access-change.ts'
+import { grant } from '../store/grant.ts'
+import { invite } from '../store/invite.ts'
+import { member } from '../store/member.ts'
+import { person } from '../store/person.ts'
+import { session } from '../store/session.ts'
+import { team } from '../store/team.ts'
+import { teamMember } from '../store/team-member.ts'
+import { artifact } from '../store/artifact.ts'
+import { workspace } from '../store/workspace.ts'
+import { approvalShown } from '../store/together/approval-shown.ts'
+import { sharing } from '../store/together/sharing.ts'
+import { DoorShut, freshId, freshKey, printOf, type Database, type Entered, type Transaction } from '../store/together/transaction.ts'
+import { myFiles } from './location.ts'
+import { needs, notThere, roleFrom } from './roles.ts'
+
+type Run<T> = (tx: Transaction, who: Entered) => Promise<T | Refusal>
+class Undone extends Error { readonly refusal: Refusal; constructor(refusal: Refusal) { super(refusal.message); this.refusal = refusal } }
+const onlyWeb = (who: Entered): Refusal | undefined => (who.kind === 'web' ? undefined : refuse('not_allowed', 'Only a person can do this, on our own page'))
+const onlyAdministrator = (who: Entered): Refusal | undefined => onlyWeb(who) ?? (who.administrator ? undefined : refuse('not_allowed', 'Only an administrator can do this'))
+
+export class Settings {
+  readonly #database: Database
+  readonly #accessChanged: (organisation: string) => void
+  constructor(database: Database, accessChanged: (organisation: string) => void) { this.#database = database; this.#accessChanged = accessChanged }
+
+  async #as<T>(key: string, may: (who: Entered) => Refusal | undefined, run: Run<T>): Promise<T | Refusal> {
+    try {
+      const done = await this.#database.as(key, async (tx, who) => {
+        const result = who.resource === '' ? may(who) ?? await run(tx, who) : refuse('not_allowed', 'This key was made for another address')
+        if (isRefusal(result)) throw new Undone(result)
+        return { result, organisation: who.organisation_id }
+      })
+      this.#accessChanged(done.organisation)
+      return done.result
+    } catch (error) {
+      if (error instanceof Undone) return error.refusal
+      if (error instanceof DoorShut && error.reason === 'no_session') return refuse('no_session', 'Sign in again. This session has ended')
+      throw error
+    }
+  }
+  me(key: string) { return this.#as(key, () => undefined, async (tx, who) => {
+    const [its] = await tx.all(person.some, { ids: [who.person_id] })
+    return { person: { id: who.person_id, name: who.person, email: its?.email ?? '', colour: who.colour }, organisation: { id: who.organisation_id, name: who.organisation }, administrator: who.administrator, generation: who.generation, myFiles: await myFiles(tx, who) }
+  }) }
+  addWorkspace(key: string, name: string, zone: string): Promise<{ readonly id: string } | Refusal> {
+    return this.#as(key, onlyWeb, async (tx, who) => {
+      if (name.trim() === '' || name.length > 100 || name.includes('/')) return refuse('invalid', 'A workspace name has 1 to 100 characters, and no slash')
+      if (!Intl.supportedValuesOf('timeZone').includes(zone) && zone !== 'UTC') return refuse('invalid', 'This time zone is not known. It is like "Asia/Singapore"')
+      const id = freshId('w')
+      await tx.tell(workspace.add, { id, name, personal: false, zone })
+      await tx.tell(grant.put, { id: freshId('g'), workspace: id, artifact: null, person: who.person_id, team: null, everyone: false, role: 4 })
+      return { id }
+    })
+  }
+  people(key: string) { return this.#as(key, () => undefined, (tx) => tx.all(sharing.people, {})) }
+  invites(key: string) { return this.#as(key, onlyAdministrator, (tx) => tx.all(invite.all, {})) }
+  invite(key: string, email: string, administrator: boolean): Promise<{ readonly id: string; readonly key: string } | Refusal> {
+    return this.#as(key, onlyAdministrator, async (tx) => {
+      const id = freshId('n'), fresh = freshKey('in')
+      if (!/^[^\s@]+@[^\s@]+$/.test(email)) return refuse('invalid', 'This is not an email address')
+      await tx.tell(invite.add, { id, print: printOf(fresh), email: email.toLowerCase(), administrator })
+      return { id, key: fresh }
+    })
+  }
+  withdrawInvite(key: string, id: string): Promise<true | Refusal> { return this.#as(key, onlyAdministrator, async (tx) => (await tx.tell(invite.remove, { id }) === 1 ? true : refuse('not_found', 'This invitation was used or withdrawn already'))) }
+  setAdministrator(key: string, person: string, on: boolean): Promise<true | Refusal> {
+    return this.#as(key, onlyAdministrator, async (tx) => {
+      await tx.tell(member.holdAll, {})
+      if (!on && !(await tx.all(member.active, {})).some((m) => m.administrator && m.person_id !== person)) return refuse('invalid', 'This is the last administrator. Make somebody else one first')
+      return await tx.tell(member.setAdministrator, { person, on }) === 1 ? true : refuse('not_found', 'This person is not a member')
+    })
+  }
+  removePerson(key: string, person: string): Promise<true | Refusal> {
+    return this.#as(key, onlyAdministrator, async (tx) => {
+      await tx.tell(member.holdAll, {})
+      if (!(await tx.all(member.active, {})).some((m) => m.administrator && m.person_id !== person)) return refuse('invalid', 'This is the last administrator. Make somebody else one first')
+      if (await tx.tell(member.leave, { person }) !== 1) return refuse('not_found', 'This person is not a member')
+      await tx.tell(session.endAll, { person })
+      await tx.tell(teamMember.removeFromAll, { person })
+      await tx.tell(grant.removeFrom, { person })
+      await tx.tell(accessChange.add, { id: freshId('k'), about: person, approval: null, what: JSON.stringify({ kind: 'left' }) })
+      return true
+    })
+  }
+  approval(key: string, id: string) { return this.#as(key, onlyWeb, async (tx) => await tx.one(approvalShown.one, { id }) ?? notThere()) }
+  access(key: string, id: string) {
+    return this.#as(key, () => undefined, async (tx) => {
+      const file = id.startsWith('a_') ? await tx.one(artifact.one, { id }) : undefined, space = await tx.one(workspace.one, { id: file?.workspace_id ?? id }), no = needs(roleFrom(file === undefined ? space?.role : file.role), 'editor')
+      if (no !== undefined) return no
+      const names = new Map([...await tx.all(sharing.people, {}), ...await tx.all(team.all, {})].map((x) => [x.id, x])), about = [{ id, from: undefined }, ...(file === undefined || file.restricted ? [] : [{ id: file.workspace_id, from: space?.name ?? 'the workspace' }])]
+      const found = await Promise.all(about.map(async ({ id: on, from }) => (await tx.all(grant.on, { about: on })).map((g) => {
+        const whose = g.person_id ?? g.team_id ?? 'everyone', its = names.get(whose)
+        return { id: whose, name: its?.name ?? 'Everyone in the organisation', kind: g.person_id !== null ? 'person' : g.team_id !== null ? 'team' : 'everyone', role: roleFrom(g.role) ?? 'viewer', ...(its !== undefined && 'email' in its ? { email: its.email } : {}), ...(from === undefined ? {} : { from }) }
+      })))
+      return { restricted: file?.restricted === true, people: found.flat() }
+    })
+  }
+  ownerless(key: string) { return this.#as(key, onlyAdministrator, (tx) => tx.all(grant.ownerless, {})) }
+  giveOwner(key: string, id: string, person: string): Promise<true | Refusal> {
+    return this.#as(key, onlyAdministrator, async (tx) => {
+      if (!(await tx.all(grant.ownerless, {})).some((a) => a.id === id)) return refuse('not_allowed', 'This file has an owner. Ask them to share it')
+      if (!(await tx.all(member.active, {})).some((m) => m.person_id === person)) return refuse('not_found', 'This person is not a member')
+      await tx.tell(grant.put, { id: freshId('g'), workspace: null, artifact: id, person, team: null, everyone: false, role: 4 })
+      await tx.tell(accessChange.add, { id: freshId('k'), about: id, approval: null, what: JSON.stringify({ kind: 'give', to: person, role: 'owner' }) })
+      return true
+    })
+  }
+  teams(key: string) { return this.#as(key, () => undefined, async (tx) => ({ teams: await tx.all(team.all, {}), members: await tx.all(teamMember.all, {}) })) }
+  addTeam(key: string, name: string): Promise<{ readonly id: string } | Refusal> { return this.#as(key, onlyAdministrator, async (tx) => { const id = freshId('t'); if (name.trim() === '') return refuse('invalid', 'A team needs a name'); await tx.tell(team.add, { id, name }); return { id } }) }
+  putInTeam(key: string, teamId: string, person: string, on: boolean): Promise<true | Refusal> {
+    return this.#as(key, onlyAdministrator, async (tx) => {
+      if (!(await tx.all(team.all, {})).some((t) => t.id === teamId) || !(await tx.all(member.active, {})).some((m) => m.person_id === person)) return refuse('not_found', 'This team or person is not here')
+      await tx.tell(on ? teamMember.add : teamMember.remove, { team: teamId, person })
+      await tx.tell(accessChange.add, { id: freshId('k'), about: teamId, approval: null, what: JSON.stringify({ kind: on ? 'joined' : 'left', person }) })
+      return true
+    })
+  }
+  sessions(key: string) { return this.#as(key, () => undefined, (tx) => tx.all(session.mine, {})) }
+  signOut(key: string): Promise<true | Refusal> { return this.#as<true>(key, () => undefined, async (tx, who) => { await tx.tell(session.end, { id: who.session_id }); return true }) }
+  endSession(key: string, id: string): Promise<true | Refusal> { return this.#as(key, onlyWeb, async (tx) => (await tx.tell(session.end, { id }) === 1 ? true : refuse('not_found', 'This session has ended already'))) }
+}

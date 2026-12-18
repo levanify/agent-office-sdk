@@ -1,0 +1,29 @@
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { dirname, join, resolve, sep } from 'node:path'
+import { randomUUID } from 'node:crypto'
+
+export interface FileStore {
+  readonly put: (organisation: string, name: string, bytes: Uint8Array) => Promise<string>
+  readonly get: (organisation: string, path: string) => Promise<Uint8Array>
+  readonly remove: (organisation: string, path: string) => Promise<void>
+}
+const part = /^[0-9A-Za-z_-]+$/
+
+export function filesOnDisk(root: string): FileStore {
+  const within = (organisation: string, path: string): string => {
+    const home = resolve(root, organisation), at = resolve(root, path)
+    if (!part.test(organisation) || !at.startsWith(home + sep)) throw new Error('This file belongs to another organisation')
+    return at
+  }
+  return {
+    put: async (organisation, name, bytes) => {
+      const path = join(organisation, name, randomUUID()), at = within(organisation, path), half = `${at}.part`
+      await mkdir(dirname(at), { recursive: true })
+      await writeFile(half, bytes, { flush: true })
+      await rename(half, at)
+      return path
+    },
+    get: async (organisation, path) => new Uint8Array(await readFile(within(organisation, path))),
+    remove: (organisation, path) => rm(within(organisation, path), { force: true }),
+  }
+}

@@ -1,0 +1,69 @@
+import type { Reference } from '../model/cell.ts'
+import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import { takeAt } from './call.ts'
+import { readStored } from './formula-stored.ts'
+import { Unreadable } from './formula-tokens.ts'
+import { tokensOf, treeFrom, type Tree } from './formula-tree.ts'
+import { functionNamed } from './function-list.ts'
+import type { TableWords } from './table-words.ts'
+
+interface Around { readonly arrays: boolean; readonly words: ReadonlyMap<string, boolean>; readonly names: readonly string[] }
+const deepestNames = 20
+export const givesBlock = (tree: Tree, book: WorkbookReader, sheet: SheetReader, references: readonly Reference[]): boolean => new Shape(book, sheet, references).needsArrays(tree)
+
+class Shape {
+  readonly #book: WorkbookReader
+  readonly #sheet: SheetReader
+  readonly #references: readonly Reference[]
+  #lifted = 0
+  constructor(book: WorkbookReader, sheet: SheetReader, references: readonly Reference[]) { this.#book = book; this.#sheet = sheet; this.#references = references }
+  needsArrays(tree: Tree): boolean { return this.many(tree, { arrays: false, words: new Map(), names: [] }) || this.#lifted > 0 }
+  many(tree: Tree, around: Around): boolean {
+    switch (tree.kind) {
+      case 'value': case 'omitted': case 'spot': return false
+      case 'reference': return this.#references[tree.at]?.shape !== 'cell'
+      case 'array': case 'spilled': case 'range': case 'apply': return true
+      case 'group': return this.many(tree.of, around)
+      case 'single': this.many(tree.of, { ...around, arrays: true }); return false
+      case 'minus': case 'plus': case 'percent': return this.#lift(this.many(tree.of, around), around)
+      case 'operation': { const left = this.many(tree.left, around), right = this.many(tree.right, around); return this.#lift(left || right, around) }
+      case 'intersection': case 'union': return false
+      case 'name': return around.words.get(tree.name.toLowerCase()) ?? this.#named(tree.name, around)
+      case 'table': return this.#table(tree.table, tree.words)
+      case 'call': return this.#call(tree.name, tree.inputs, around)
+    }
+  }
+  #lift(many: boolean, around: Around): boolean { if (many && !around.arrays) this.#lifted++; return many }
+  #call(name: string, inputs: readonly Tree[], around: Around): boolean {
+    if (name === 'LET') return this.#let(inputs, around)
+    const f = functionNamed(name)
+    if (f === undefined) return name === 'LAMBDA' || around.words.has(name.toLowerCase()) || this.#isName(name)
+    if (inputs.length > f.most || f.takes.length === 0) return f.gives === 'block'
+    const shapes = inputs.map((input, i) => { const take = takeAt(f, i); return { take, many: this.many(input, take.startsWith('array') ? { ...around, arrays: true } : around) } }), first = shapes[0]?.many === true
+    if (shapes.some(({ take, many }) => /^(number|text|truth|value\b)/.test(take) && this.#lift(many, around)) || shapes.some(({ take, many }) => take.startsWith('later') && many)) return true
+    if (f.gives === 'one') return false
+    if (f.gives === 'block') return f.takes[0] === 'range??' ? first : true
+    if (name === 'INDEX') return first && (inputs.length === 1 || inputs.slice(1).some((t) => !isWhole(t)))
+    return name === 'OFFSET' && (inputs[3] === undefined && inputs[4] === undefined ? first : inputs.slice(3).some((t) => !(t.kind === 'value' && t.value === 1)))
+  }
+  #let(trees: readonly Tree[], around: Around): boolean {
+    const words = new Map(around.words)
+    for (let i = 0; i + 1 < trees.length; i += 2) { const named = trees[i], value = trees[i + 1]; if (named?.kind === 'name' && value !== undefined) words.set(named.name.toLowerCase(), this.many(value, { ...around, words })) }
+    const last = trees.at(-1)
+    return last !== undefined && this.many(last, { ...around, words })
+  }
+  #isName(name: string): boolean { const wanted = name.toLowerCase(); return this.#book.names.some((n) => n.name.toLowerCase() === wanted) }
+  #named(name: string, around: Around): boolean {
+    const wanted = name.toLowerCase(), found = this.#book.names.find((n) => n.name.toLowerCase() === wanted && n.sheet === this.#sheet.id) ?? this.#book.names.find((n) => n.name.toLowerCase() === wanted && n.sheet === undefined)
+    if (found === undefined || around.names.includes(wanted) || around.names.length > deepestNames) return false
+    const parts = readStored(found.means.text)
+    try {
+      return new Shape(this.#book, this.#sheet, parts.filter((p) => typeof p !== 'string')).many(treeFrom(tokensOf({ kind: 'dynamic', parts, area: undefined })), { arrays: true, words: new Map(), names: [...around.names, wanted] })
+    } catch (problem) { if (problem instanceof Unreadable) return false; throw problem }
+  }
+  #table(name: string, { rows, from, to }: TableWords): boolean {
+    const wanted = name.toLowerCase(), table = this.#book.sheets.flatMap((s) => s.parts.tables).find((t) => t.name.toLowerCase() === wanted), wide = from === undefined ? (table?.columns.length ?? 2) > 1 : from !== to
+    return wide || rows.length !== 1 || rows[0] === 'all' || rows[0] === 'data'
+  }
+}
+const isWhole = (tree: Tree): boolean => tree.kind === 'value' && typeof tree.value === 'number' && tree.value >= 1

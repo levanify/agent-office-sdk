@@ -1,0 +1,52 @@
+import type { ErrorValue, Scalar } from '../model/cell.ts'
+import { compare, kindOrder, sameWords, type Plain } from './comparing.ts'
+import { hasWildcard, wildcard } from './criteria.ts'
+import type { Desk } from './desk.ts'
+import { lineOf, type Line } from './finding.ts'
+import { Block, Range, failed, failures, isFailure, type Value } from './value.ts'
+
+export const searched = (desk: Desk, among: Value): Range | Block | ErrorValue => {
+  const from = among instanceof Range || among instanceof Block ? among : failed(among) ? among : desk.block(among)
+  return 'error' in from || from.rows === 1 || from.columns === 1 ? from : failures.value
+}
+const gapTo = (value: Scalar, target: Plain): number | undefined => value === null || isFailure(value) || kindOrder(value) !== kindOrder(target) ? undefined : compare(value, target)
+
+function blankIn(line: Line, backwards: boolean): number {
+  if (backwards && line.length < line.whole) return line.whole - 1
+  for (let i = 0; i < line.length; i++) { const at = backwards ? line.length - 1 - i : i; if (line.at(at) === null) return at }
+  return line.length < line.whole ? line.length : -1
+}
+function best(line: Line, wanted: Plain, how: number, backwards: boolean): number {
+  const like = how === 2 && typeof wanted === 'string' && hasWildcard(wanted) ? wildcard(wanted) : undefined
+  let nearest = -1, nearestValue: Plain = null
+  for (let i = 0; i < line.length; i++) {
+    const at = backwards ? line.length - 1 - i : i, value = line.at(at)
+    if (like !== undefined) { if (typeof value === 'string' && like.test(value)) return at; continue }
+    const gap = typeof wanted === 'string' && typeof value === 'string' && sameWords(value, wanted) ? 0 : gapTo(value, wanted)
+    if (gap === undefined || isFailure(value)) continue
+    if (gap === 0) return at
+    if ((how === -1 && gap < 0 || how === 1 && gap > 0) && (nearest < 0 || (gapTo(value, nearestValue) ?? 0) * how < 0)) { nearest = at; nearestValue = value }
+  }
+  return nearest
+}
+function isClear(line: Line, direction: number, found: number): boolean {
+  const chosen = found < 0 ? null : line.at(found)
+  let last: Plain = null, same = 0
+  for (let i = 0; i < line.length; i++) {
+    const value = line.at(i)
+    if (value === null || isFailure(value)) return false
+    if (last !== null && (kindOrder(value) === kindOrder(last) ? compare(value, last) : kindOrder(value) - kindOrder(last)) * direction < 0) return false
+    if (chosen !== null && !isFailure(chosen) && gapTo(value, chosen) === 0) same++
+    last = value
+  }
+  return same <= 1
+}
+export function search(desk: Desk, among: Range | Block, wanted: Scalar, matching: number, searching: number): number | ErrorValue {
+  const how = Math.trunc(matching), way = Math.trunc(searching), line = lineOf(desk, among)
+  if (isFailure(wanted)) return wanted
+  if (how === 3) return desk.onlyExcelKnows()
+  if (how < -1 || how > 2 || way < -2 || way > 2 || way === 0 || how === 2 && Math.abs(way) === 2) return failures.value
+  const found = wanted === null ? blankIn(line, way < 0) : best(line, wanted, how, way === -1)
+  if (Math.abs(way) === 2 && !isClear(line, Math.sign(way), found)) return desk.onlyExcelKnows()
+  return found < 0 ? failures.missing : found
+}

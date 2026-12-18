@@ -1,0 +1,13 @@
+import { defineFunction } from '../../values/define-function.ts'
+import { sameShape, sumWhere } from '../../values/totals.ts'
+import { failures } from '../../values/value.ts'
+
+export const sumifs = defineFunction({
+  name: 'SUMIFS', takes: ['range'], again: ['range', 'value'], errors: 'swallowed',
+  calculate: (desk, from, pairs) => {
+    const conditions = pairs.map(([range, wanted]) => ({ range, wanted }))
+    if (!sameShape(from, conditions)) return failures.value
+    const found = sumWhere(desk, from, conditions)
+    return 'error' in found ? found : found.sum
+  },
+})

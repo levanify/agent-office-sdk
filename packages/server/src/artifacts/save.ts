@@ -1,0 +1,134 @@
+import { atLeast, ChangeId, isRefusal, placesIn, refuse, RequestId, Revision, standing, UserText, type Attempt, type Change, type Context, type Guard, type LinkedRange, type RawEdit, type Recorded, type Refusal, type Role, type SettleContext, type StoredEdit, type Touch, Address, ArtifactId } from '@office/core'
+import { artifact } from '../store/artifact.ts'
+import { change as changes } from '../store/change.ts'
+import { draftFile } from '../store/draft-file.ts'
+import { job } from '../store/job.ts'
+import { workspace } from '../store/workspace.ts'
+import { freshId } from '../store/together/transaction.ts'
+import { packed, type HeldFile } from './held.ts'
+import { NeedMore, type Opened, type Wanted, type Work } from './keeper.ts'
+import { keepLinks } from './links.ts'
+import { keepSearch } from './entries.ts'
+
+export interface Author { readonly via: Change['via']; readonly connection: string; readonly request: string; readonly changeId: string }
+export interface Plan {
+  readonly author: Author
+  readonly says: string
+  readonly undoes?: readonly string[]
+  readonly relied?: unknown
+  readonly make: (held: HeldFile, context: Context, settle: SettleContext) => Recorded | Attempt | Refusal
+}
+export const snapshotEvery = 200
+
+const zoned = (at: Date, zone: string): string => {
+  const parts = new Map(new Intl.DateTimeFormat('en-GB', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(at).map((p) => [p.type, p.value]))
+  const of = (name: Intl.DateTimeFormatPartTypes): string => parts.get(name) ?? '00'
+  return `${of('year')}-${of('month')}-${of('day')}T${of('hour')}:${of('minute')}:${of('second')}`
+}
+export async function zonedNow(work: Work, id: string): Promise<string> { return zoned(work.world.now(), (await work.tx.one(workspace.one, { id }))?.zone ?? 'UTC') }
+export const guardFor = (opened: Opened, role: Role, judge: (touches: readonly Touch[]) => Refusal | undefined, editsNeed: Role = 'editor'): Guard => ({
+  allow: (touches, edit) => {
+    const needs = opened.type.edits.find((e) => e.name === edit)?.role ?? editsNeed
+    return atLeast(role, needs) ? judge(touches) : refuse('not_allowed', `${edit} needs the role ${needs}`)
+  },
+})
+const firstPlace = (held: HeldFile, touches: readonly Touch[]): string => {
+  const touch = touches.find((t) => 'writes' in t) ?? touches[0]
+  const place = touch === undefined ? undefined : 'writes' in touch ? touch.writes : 'uses' in touch ? touch.uses : 'joins' in touch ? touch.joins : undefined
+  return place === undefined ? 'this place' : held.file.shownAt(place) ?? placesIn(place).at(-1) ?? 'this place'
+}
+export function someoneElse(held: HeldFile, touches: readonly Touch[], after: number, leaveOut: (change: Change) => boolean): Refusal | undefined {
+  for (const other of [...standing(held.after(after))].reverse()) {
+    if (other.recorded.touched.length === 0 || leaveOut(other) || !held.file.clashes(touches, other.recorded.touched)) continue
+    return refuse('changed_since', `${other.byName} has changed ${firstPlace(held, touches)} since, in version ${other.revision}${other.says === '' ? '' : `: ${other.says}`}`)
+  }
+  return undefined
+}
+export function someoneHolds(held: HeldFile, touches: readonly Touch[], connection: string): Refusal | undefined {
+  for (const hold of held.holds.values()) if (hold.connection !== connection && held.file.clashes(touches, [{ uses: hold.place, what: 'content' }])) return refuse('locked', `${hold.name} is typing in ${held.file.shownAt(hold.place) ?? 'this place'}`)
+  return undefined
+}
+
+function contextFor(work: Work, now: string, isMissing: (wanted: Wanted) => void): Context {
+  const { who } = work.asking
+  return {
+    ids: { next: () => freshId('x').slice(2) }, author: who?.person_id ?? 'Agent Office', now, upload: () => undefined,
+    linked: (id, address): LinkedRange | undefined => {
+      const source = work.opened(id)
+      if (source === undefined) { if (!work.asked(id)) isMissing({ artifact: id, branch: 'main', how: 'source' }); return undefined }
+      const value = source.role === undefined || source.row.gone ? undefined : source.held.file.valueAt(address)
+      return value === undefined ? undefined : { ...value, artifact: ArtifactId.parse(id), address: Address.parse(address), revision: source.held.revision }
+    },
+  }
+}
+
+export function resolvedAt(held: HeldFile, base: number, edits: readonly RawEdit[], context: Context, settle: SettleContext): readonly StoredEdit[] | Attempt {
+  return held.asOf(base, () => {
+    const tried = held.file.request(edits, context, settle)
+    if ('refusal' in tried) return tried
+    held.file.takeBack(tried)
+    return tried.edits
+  })
+}
+
+async function claim(work: Work, opened: Opened): Promise<Refusal | undefined> {
+  const { row, held } = opened, { server } = work.world
+  if (row.server !== null && row.server !== server && row.server_live) return refuse('moved', 'Another server has this file open just now. Try again in a moment')
+  held.owned(row.server === server ? row.server_number : row.server_number + 1)
+  return undefined
+}
+async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<Plan, 'make'>, settledOn: string | null): Promise<Change> {
+  const { held, draft, row } = opened, { who } = work.asking, before = held.revision, revision = before + 1
+  if (who === undefined) throw new Error('A change needs somebody who makes it')
+  const change: Change = {
+    id: ChangeId.parse(freshId('h')), revision: Revision.parse(revision), changeId: plan.author.changeId, by: who.person_id, byName: who.person, via: plan.author.via, session: plan.author.connection, at: work.world.now().toISOString(),
+    requestId: RequestId.parse(plan.author.request), undoes: (plan.undoes ?? []).map((id) => ChangeId.parse(id)), says: UserText.parse(plan.says), recorded,
+  }
+  work.did(held, change)
+  await work.tx.tell(changes.add, {
+    artifact: row.id, branch: held.key.branch, revision, id: change.id, changeId: change.changeId, via: change.via, connection: change.session, request: change.requestId, undoes: change.undoes, says: change.says, at: change.at, moved: recorded.moved,
+    recorded: packed(recorded), relied: plan.relied === undefined ? null : JSON.stringify(plan.relied),
+  })
+  const saved = draft === undefined
+    ? await work.tx.tell(artifact.saved, { id: row.id, revision, before, server: work.world.server, number: held.number, settled: settledOn })
+    : await work.tx.tell(draftFile.saved, { draft: draft.draft_id, artifact: row.id, revision, before })
+  if (saved !== 1) throw new Error('Another server saved this version')
+  return change
+}
+
+const isOld = ({ row, held }: Opened, today: string): boolean => (row.settled_on === null || row.settled_on < today) && held.revision === row.revision
+async function settleDay(work: Work, opened: Opened, author: Author, now: string): Promise<void> {
+  const settled = opened.held.file.settle({ now, fresh: 'day' }), today = now.slice(0, 10)
+  if (settled.count === 0) { await work.tx.tell(artifact.settled, { id: opened.row.id, on: today }); return }
+  const recorded: Recorded = { edits: [], undo: [], touched: [], results: settled.after, resultsBefore: settled.before, moved: settled.count }
+  await write(work, opened, recorded, { author: { ...author, via: 'system' }, says: `Calculated for ${today}` }, today)
+}
+export async function freshen(work: Work, opened: Opened, author: Author): Promise<void> {
+  const now = await zonedNow(work, opened.row.workspace_id)
+  if (opened.draft !== undefined || opened.row.gone || !isOld(opened, now.slice(0, 10))) return
+  const held = work.file(opened.row.id, 'main', 'save')
+  if (isRefusal(held) || await claim(work, held) !== undefined) return
+  await settleDay(work, held, author, now)
+  await keepLinks(work, held)
+  await keepSearch(work, held)
+}
+export async function save(work: Work, opened: Opened, plan: Plan): Promise<Change | Refusal> {
+  const { held, row, draft } = opened, now = await zonedNow(work, opened.row.workspace_id), today = now.slice(0, 10)
+  if (draft === undefined) { const no = await claim(work, opened); if (no !== undefined) return no }
+  if (draft === undefined && isOld(opened, today)) await settleDay(work, opened, plan.author, now)
+  const missing: Wanted[] = [], made = plan.make(held, contextFor(work, now, (w) => { missing.push(w) }), { now, fresh: 'no' })
+  const failed = isRefusal(made) ? made : 'refusal' in made ? made.refusal : undefined
+  if (missing.length > 0) {
+    if (!isRefusal(made) && !('refusal' in made)) held.file.takeBack(made)
+    throw new NeedMore(missing)
+  }
+  if (failed !== undefined) return 'index' in made && made.index > 0 ? refuse(failed.refused, `Edit ${made.index + 1}: ${failed.message}`) : failed
+  if (isRefusal(made) || 'refusal' in made) return refuse('invalid', 'Nothing was done')
+  const change = await write(work, opened, made, plan, draft === undefined ? today : null)
+  if (draft === undefined) {
+    await keepLinks(work, opened)
+    await keepSearch(work, opened)
+    if (held.revision % snapshotEvery === 0) await work.tx.tell(job.care, { id: freshId('j'), what: 'save a snapshot', about: row.id, seconds: 0 })
+  }
+  return change
+}

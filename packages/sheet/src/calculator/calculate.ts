@@ -1,0 +1,226 @@
+import { Amount } from '@office/core'
+import type { Area, Result, Scalar } from '../model/cell.ts'
+import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
+import type { Workbook } from '../model/open-workbook.ts'
+import type { Touched, WorkbookReader } from '../model/workbook.ts'
+import { failures } from '../values/value.ts'
+import { agree, sameScalar } from './agreeing.ts'
+import { resultOf, steps, type CellNode } from './cell-node.ts'
+import { load } from './cells.ts'
+import { Evaluation, type Before, type Mood } from './evaluation.ts'
+import { areaOfBox } from './formula-reference.ts'
+import { roomFor } from './room.ts'
+import { momentIn, type Moment } from './today.ts'
+import { Workings } from './workings.ts'
+
+export interface PlacedCell { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }
+export interface Spilled { readonly from: { readonly row: RowKey; readonly column: ColumnKey } | undefined; readonly area: Area | undefined }
+export interface MovedResult extends PlacedCell { readonly before: Result | undefined; readonly after: Result | undefined; readonly spill: { readonly before: Spilled; readonly after: Spilled } | undefined }
+export interface Difference extends PlacedCell { readonly saved: Scalar; readonly calculated: Scalar }
+export interface Request { readonly touched: Touched; readonly now: string; readonly fresh: 'no' | 'day' | 'random' }
+const mostSpillRounds = 50
+
+export class Calculator {
+  readonly #book: Workbook
+  readonly #evaluation: Evaluation
+  readonly #differences: Difference[] = []
+  readonly #differing = new Set<CellNode>()
+  readonly #doubted: boolean
+  #workings: Workings
+  #behind: readonly PlacedCell[] = []
+  #unsure: readonly PlacedCell[] = []
+  #restart = false
+  constructor(book: Workbook) {
+    this.#book = book
+    this.#evaluation = new Evaluation(book.calculation)
+    this.#workings = new Workings(book, this.#evaluation)
+    this.#doubted = this.#open()
+  }
+  get workings(): Workings { this.#catchUp(); return this.#workings }
+  get doubted(): boolean { return this.#doubted }
+  readonly differences = (): readonly Difference[] => this.#differences
+  readonly loops = (): readonly PlacedCell[] => [...this.#evaluation.loops].map(placeOf)
+  readonly onlyExcel = (): readonly PlacedCell[] => [...this.#evaluation.onlyExcelCells].map(placeOf)
+  readonly fallBehind = (touched: Touched, cells: readonly PlacedCell[], unsure: readonly PlacedCell[], spilled: boolean): void => {
+    this.#unsure = [...this.#unsure, ...unsure]
+    this.#behind = [...this.#behind, ...touched.cells, ...cells]
+    if (touched.everything || spilled) this.#restart = true
+  }
+
+  readonly recalculate = ({ touched, now, fresh }: Request): readonly MovedResult[] => {
+    const day = this.#momentFor(now, fresh), dayMoved = day?.serial !== this.#workings.desk.moment?.serial
+    this.#workings.desk.moment = day
+    if (fresh === 'random') {
+      this.#book.putCalculation({ ...this.#book.calculation, random: Amount.parse(this.#book.calculation.random + 1) })
+      this.#book.takeTouched()
+      return this.#rebuild(touched.cells.length === 0, true)
+    }
+    if (touched.everything || this.#restart) return this.#rebuild(touched.cells.length === 0)
+    const seeds = this.#replaced(touched.cells), quiet = this.#quietly()
+    for (const node of this.#differing) if (node.kind === 'spilling') seeds.add(node)
+    if (dayMoved) for (const node of this.#workings.desk.daily) seeds.add(node)
+    if (seeds.size === 0 && quiet.size === 0 && this.#differing.size === 0) return []
+    return this.#incrementally(seeds, quiet)
+  }
+  #momentFor(now: string, fresh: Request['fresh']): Moment | undefined {
+    const { day, date1904 } = this.#book.calculation, { moment } = this.#workings.desk
+    return day !== undefined ? momentIn(day, date1904) : moment === undefined || fresh !== 'no' ? momentIn(now, date1904) ?? moment : moment
+  }
+  #catchUp(): void {
+    if (this.#restart) this.#rebuild(true)
+    else if (this.#behind.length > 0) this.#incrementally(new Set(), this.#quietly())
+  }
+  #quietly(): Set<CellNode> {
+    const behind = this.#behind
+    this.#behind = []
+    return this.#replaced(behind)
+  }
+  #replaced(cells: readonly PlacedCell[]): Set<CellNode> {
+    const { cells: all, spills } = this.#workings, seeds = new Set<CellNode>()
+    for (const { sheet, row, column } of cells) {
+      const node = all.keyed(sheet, row, column, true)
+      if (node === undefined) continue
+      const { changed, freed } = this.#workings.replace(node)
+      for (const follower of freed) for (const near of [follower, ...spills.needing(follower)]) seeds.add(near)
+      if (!changed) continue
+      seeds.add(node)
+      for (const owner of spills.needing(node)) seeds.add(owner)
+    }
+    return seeds
+  }
+  #open(): boolean {
+    const { calculation, originalDoubt } = this.#book, { desk } = this.#workings, all = this.#workings.calculating
+    desk.moment = calculation.day === undefined ? undefined : momentIn(calculation.day, calculation.date1904)
+    this.#evaluate('opening', all, true)
+    for (const [node, was] of this.#evaluation.before) if (this.#differs(node, was)) {
+      this.#differing.add(node)
+      if (was.state !== 'none' && was.state !== 'missing' && !this.#evaluation.loops.has(node)) this.#differences.push({ ...placeOf(node), saved: was.value, calculated: node.value })
+    }
+    for (const node of all) if (node.kind === 'spilling' && !this.#workings.spills.fits(node) && node.usable && !this.#evaluation.onlyExcelCells.has(node)) this.#differing.add(node)
+    const doubted = originalDoubt !== undefined || calculation.mode === 'manual' || this.#differences.length > 0
+    if (doubted) this.#doubt()
+    for (const node of all) this.#settleQuietly(node)
+    this.#evaluation.remember(all)
+    this.#evaluation.rememberDraws(desk.drawing)
+    return doubted
+  }
+  #differs(node: CellNode, was: Before): boolean {
+    return node.state === 'calculated' && (was.state !== 'saved' && was.state !== 'calculated' || !agree(was.value, node.value))
+  }
+  #doubt(): void {
+    const again: CellNode[] = [], unknown = [...this.#evaluation.onlyExcelCells].filter((n) => n.state === 'saved')
+    if (unknown.length === 0) return
+    this.#workings.ripple.from(unknown, (node) => {
+      if (!node.calculates) return
+      load(node, this.#workings.cells.cellOf(node))
+      again.push(node)
+    })
+    for (const node of again) node.kind = kindBefore(node)
+    for (const node of unknown) node.state = 'may_be_old'
+    this.#evaluate('opening', again, true)
+    for (const node of again) if (!node.usable) this.#differing.delete(node)
+  }
+  #settleQuietly(node: CellNode): void {
+    const { cells } = this.#workings, cell = cells.cellOf(node), before = cell?.result
+    if (cell === undefined || this.#differing.has(node)) return
+    const { sheetId, rowKey, columnKey } = node.at
+    if (node.state === 'calculated' && before?.state === 'saved') this.#book.putResult(sheetId, rowKey, columnKey, { state: 'calculated', value: before.value })
+    else if (node.state !== 'calculated' && node.state !== before?.state) this.#book.putResult(sheetId, rowKey, columnKey, resultOf(node))
+  }
+
+  #rebuild(onlyMoved: boolean, draws = false): readonly MovedResult[] {
+    const reliant = new Set(this.#workings.cells.all.filter((n) => n.relies).map((n) => n.name))
+    this.#behind = []
+    this.#unsure = []
+    this.#restart = false
+    this.#differing.clear()
+    this.#workings = new Workings(this.#book, this.#evaluation, this.#workings.desk)
+    const { calculating, orphans } = this.#workings
+    for (const node of calculating) if (reliant.has(node.name)) node.relies = true
+    this.#evaluate('rebuilding', calculating, onlyMoved, draws)
+    return this.#written(orphans, (was, node) => was.state === node.state && agree(was.value, node.value))
+  }
+  #incrementally(seeds: ReadonlySet<CellNode>, quiet: ReadonlySet<CellNode>): readonly MovedResult[] {
+    const { ripple } = this.#workings, real = new Set<CellNode>(), silent = new Set<CellNode>(), differing = new Set(this.#differing)
+    const { loops } = this.#evaluation, unsure = new Set(this.#unsure.flatMap((c) => this.#workings.cells.keyed(c.sheet, c.row, c.column, false) ?? [])), certain = (node: CellNode): boolean => silent.has(node) && (!unsure.has(node) || loops.has(node))
+    this.#differing.clear()
+    this.#unsure = []
+    ripple.from(seeds, (node) => { real.add(node) })
+    ripple.from(quiet, (node) => { if (!real.has(node)) silent.add(node) })
+    const nodes = [...real, ...silent].filter((n) => n.calculates)
+    this.#workings.reads.begin(new Set([...real].filter((n) => !n.calculates)))
+    this.#evaluate('editing', nodes, false)
+    for (const [node, was] of this.#evaluation.before) if (certain(node) && !agree(was.value, node.value)) { node.value = was.value; node.state = was.state }
+    this.#evaluation.remember([...silent].filter((n) => n.calculates))
+    return this.#written([...seeds, ...differing], (was, node) => certain(node) || !differing.has(node) && was.state === node.state && (quiet.has(node) ? agree : sameScalar)(was.value, node.value))
+  }
+  #evaluate(mood: Mood, nodes: readonly CellNode[], quietLoops: boolean, draws = false): void {
+    const { spills, ripple } = this.#workings
+    this.#evaluation.begin(mood, this.#book.calculation, quietLoops, draws)
+    if (mood !== 'editing') this.#workings.reads.begin(new Set())
+    for (const node of nodes) node.step = steps.waiting
+    this.#evaluation.run(nodes)
+    if (mood === 'opening') return
+    let owners = [...this.#evaluation.before.keys()].filter((n) => n.kind === 'spilling')
+    for (let round = 0; owners.length > 0; round++) {
+      const seeds = owners.flatMap((owner) => spills.settle(owner)), next: CellNode[] = []
+      if (seeds.length === 0) return
+      ripple.from(seeds, (node) => { if (node.calculates) { node.step = steps.waiting; next.push(node) } })
+      this.#evaluation.run(next)
+      owners = next.filter((n) => n.kind === 'spilling')
+      if (round >= mostSpillRounds) { for (const owner of owners) this.#giveUp(owner); return }
+    }
+  }
+  #giveUp(owner: CellNode): void {
+    for (const follower of this.#workings.spills.drop(owner)) this.#evaluation.drop(follower)
+    this.#evaluation.drop(owner)
+    owner.state = 'calculated'
+    owner.value = failures.spill
+  }
+  #written(others: readonly CellNode[], same: (was: Before, node: CellNode) => boolean): readonly MovedResult[] {
+    this.#evaluation.rememberDraws(this.#workings.desk.drawing)
+    const moved: MovedResult[] = [], { before } = this.#evaluation
+    const write = (node: CellNode, changed: boolean): void => { const done = this.#write(node, changed); if (done !== undefined) moved.push(done) }
+    for (const [node, was] of before) { const changed = !same(was, node); if (changed || node.kind === 'spilling' || node.kind === 'shown' || node.kind === 'typed') write(node, changed) }
+    for (const node of new Set(others)) if (!before.has(node)) write(node, true)
+    return moved
+  }
+  #write(node: CellNode, changed: boolean): MovedResult | undefined {
+    const { cells } = this.#workings, cell = cells.cellOf(node), sheet = cells.sheet(node.at.sheet), { sheetId, rowKey, columnKey } = node.at, before = cell?.result
+    if (node.kind === 'typed') {
+      if (cell?.spilledFrom === undefined) return undefined
+      this.#book.putSpill(sheetId, rowKey, columnKey, undefined, undefined)
+      return { ...placeOf(node), before, after: undefined, spill: { before: { from: cell.spilledFrom, area: undefined }, after: { from: undefined, area: undefined } } }
+    }
+    const next = resultOf(node), after = !changed || before !== undefined && next !== undefined && sameResult(before, next) ? before : next
+    if (node.kind === 'shown' && node.owner !== undefined) {
+      const from = { row: node.owner.at.rowKey, column: node.owner.at.columnKey }, had = cell?.spilledFrom
+      if (after === before && had?.row === from.row && had.column === from.column) return undefined
+      this.#book.putSpill(sheetId, rowKey, columnKey, from, after)
+      return { ...placeOf(node), before, after, spill: had === undefined ? { before: { from: undefined, area: undefined }, after: { from, area: undefined } } : undefined }
+    }
+    const block = this.#evaluation.blockOf(node), area = block === undefined || sheet === undefined ? undefined : areaOfBox(sheet, roomFor(node, block)), had = cell?.formula?.area
+    const grown = node.kind === 'spilling' && !sameArea(had, area) && !(area === undefined && had !== undefined && had.fromRow === had.toRow && had.fromColumn === had.toColumn)
+    if (after === before && !grown) return undefined
+    if (after !== before) this.#book.putResult(sheetId, rowKey, columnKey, after)
+    if (grown) this.#book.putSpillArea(sheetId, rowKey, columnKey, area)
+    return { ...placeOf(node), before, after, spill: grown ? { before: { from: undefined, area: had }, after: { from: undefined, area } } : undefined }
+  }
+}
+const kindBefore = (node: CellNode): CellNode['kind'] => node.owner?.kind === 'data table' ? 'data table' : node.kind
+const sameArea = (a: Area | undefined, b: Area | undefined): boolean => a === b || a !== undefined && b !== undefined && a.fromRow === b.fromRow && a.toRow === b.toRow && a.fromColumn === b.fromColumn && a.toColumn === b.toColumn
+const valueOf = (result: Result): Scalar => 'value' in result ? result.value : 'lastKnown' in result ? result.lastKnown : null
+const sameResult = (a: Result, b: Result): boolean => a.state === b.state && sameScalar(valueOf(a), valueOf(b))
+const placeOf = ({ at }: CellNode): PlacedCell => ({ sheet: at.sheetId, row: at.rowKey, column: at.columnKey })
+
+export function calculatorOf(book: WorkbookReader): Calculator | undefined {
+  return book.calculator instanceof Calculator ? book.calculator : undefined
+}
+export function startCalculating(book: Workbook): Calculator {
+  const here = calculatorOf(book)
+  if (here !== undefined) return here
+  const made = new Calculator(book)
+  book.takeTouched()
+  book.calculateWith(made)
+  return made
+}

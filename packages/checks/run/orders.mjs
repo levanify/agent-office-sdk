@@ -73,5 +73,5 @@ while (queue.length) { const name = queue.shift(), made = shape(name); out.set(n
 const short = (name, own) => name.startsWith(`${own}:`) ? name.slice(own.length + 1) : name
 const text = ({ children, attributes, open }, own) => `${open ? '~' : ''}${children.map((c) => `${c.rank}${c.optional ? (c.many ? '*' : '?') : c.many ? '+' : '!'}${short(c.name, own)}${c.type ? `=${short(c.type, own)}` : ''}`).join(' ')}|${[...new Set(attributes)].join(' ')}`
 const lines = [...out].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, made]) => `  ['${name}', '${text(made, name.slice(0, name.indexOf(':')))}'],`)
-writeFileSync('packages/ooxml/src/check/shapes.data.ts', `export const namespaces: ReadonlyMap<string, string> = new Map([\n${Object.entries(spaces).map(([uri, prefix]) => `  ['${uri}', '${prefix}'],`).join('\n')}\n])\nexport const roots: ReadonlyMap<string, string> = new Map([\n${starts.map(([r, t]) => `  ['${r}', '${t}'],`).join('\n')}\n])\nexport const shapes: ReadonlyMap<string, string> = new Map([\n${lines.join('\n')}\n])\n`)
+writeFileSync('packages/ooxml/src/check/shapes.data.ts', `export const roots: ReadonlyMap<string, string> = new Map([\n${starts.map(([r, t]) => `  ['${r}', '${t}'],`).join('\n')}\n])\nexport const shapes: ReadonlyMap<string, string> = new Map([\n${lines.join('\n')}\n])\n`)
 console.log(`${out.size} types`)

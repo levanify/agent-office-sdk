@@ -1,0 +1,105 @@
+import { refuse, type Refusal } from '@office/core'
+import type { Area, Formula, FormulaPart, Reference, StoredFormula } from '../model/cell.ts'
+import { LastingFormula } from '../model/cell.ts'
+import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import { fileTokens } from './formula-file.ts'
+import { areaOfBox, boxOfReference, moveReference, readReference, writeReference, writeSheetWords } from './formula-reference.ts'
+import { Unreadable, tokensIn, type SheetWords, type Token } from './formula-tokens.ts'
+import { tokensOf, treeFrom } from './formula-tree.ts'
+import { readStored, writeStored } from './formula-stored.ts'
+import { givesBlock } from './formula-shape.ts'
+import { readTableWords, writeTableWords } from './table-words.ts'
+
+export interface Where { readonly book: WorkbookReader; readonly sheet: SheetReader; readonly row?: number; readonly column?: number }
+const longest = 8_192
+
+export function readFormula(text: string, where: Where): Formula | Refusal<'invalid'> {
+  const inside = text.startsWith('=') ? text.slice(1) : text
+  if (inside.trim() === '') return refuse('invalid', 'The formula is empty')
+  if (inside.length > longest) return refuse('invalid', `Excel allows ${longest} characters in a formula`)
+  try {
+    const tokens = tokensIn(inside).map((t) => settled(t, where)), tree = treeFrom(tokens)
+    return { kind: givesBlock(tree, where.book, where.sheet, references(tokens)) ? 'dynamic' : 'plain', parts: partsOf(tokens), area: undefined }
+  } catch (problem) {
+    if (problem instanceof Unreadable) return refuse('invalid', problem.message)
+    throw problem
+  }
+}
+const references = (tokens: readonly Token[]): readonly Reference[] => tokens.flatMap((t) => t.kind === 'reference' ? [t.reference] : [])
+function sheetsNamed(words: SheetWords, book: WorkbookReader): { readonly sheet: SheetReader['id']; readonly last: SheetReader['id'] | undefined; readonly on: SheetReader } | undefined {
+  const first = words.book === undefined ? sheetCalled(book, words.first) : undefined, last = words.last === undefined ? undefined : sheetCalled(book, words.last)
+  return first === undefined || words.last !== undefined && last === undefined ? undefined : { sheet: first.id, last: last?.id, on: first }
+}
+const sheetCalled = (book: WorkbookReader, name: string): SheetReader | undefined => book.sheets.find((s) => s.name === name) ?? book.sheetNamed(name)
+function settled(token: Token, where: Where): Token {
+  if (token.kind === 'table') return { ...token, text: inTable(token), table: token.table === '' ? ownTable(where) : token.table }
+  if (token.kind !== 'spot') return token
+  const named = token.sheet === undefined ? undefined : sheetsNamed(token.sheet, where.book)
+  if (token.sheet !== undefined && named === undefined) return { ...token, text: token.text.toUpperCase() }
+  const reference = readReference(token.text, where.sheet, named)
+  if (reference !== undefined) return { kind: 'reference', reference }
+  if (/^[A-Za-z]{1,3}\d+$/.test(token.text)) return { kind: 'word', text: token.text, sheet: token.sheet, called: false }
+  throw new Unreadable(`${token.text} is outside the sheet`)
+}
+const inTable = (token: { readonly text: string }): string => writeTableWords(readTableWords(token.text), 'shown').slice(1, -1)
+export function tableAt({ sheet, row, column }: Where): string | undefined {
+  if (row === undefined || column === undefined) return undefined
+  return sheet.parts.tables.find(({ area }) => {
+    const box = boxOfReference(sheet, { shape: 'range', area })
+    return box !== undefined && row >= box.fromRow && row <= box.toRow && column >= box.fromColumn && column <= box.toColumn
+  })?.name
+}
+function ownTable(where: Where): string {
+  const name = tableAt(where)
+  if (name === undefined) throw new Unreadable('Name the table. Only a formula inside a table can leave its name out')
+  return name
+}
+function textOf(token: Token): string {
+  switch (token.kind) {
+    case 'reference': return ''
+    case 'spot': case 'word': return `${token.sheet === undefined ? '' : writeSheetWords(token.sheet)}${token.text}`
+    case 'table': return `${token.table}[${token.text}]`
+    case 'space': case 'number': case 'string': case 'error': case 'mark': return token.text
+  }
+}
+function partsOf(tokens: readonly Token[]): readonly FormulaPart[] {
+  const parts: FormulaPart[] = []
+  let text = ''
+  for (const t of tokens) {
+    if (t.kind !== 'reference') { text += textOf(t); continue }
+    if (text !== '') parts.push(text)
+    parts.push(t.reference)
+    text = ''
+  }
+  if (text !== '') parts.push(text)
+  return parts
+}
+const written = (tokens: readonly Token[], { book, sheet }: Where): string => tokens.map((t) => t.kind === 'reference' ? writeReference(book, sheet, t.reference) : textOf(t)).join('')
+
+export function writeFormula(formula: Formula, where: Where): string {
+  const own = tableAt(where)
+  if (own === undefined) return formula.parts.map((p) => typeof p === 'string' ? p : writeReference(where.book, where.sheet, p)).join('')
+  return written(tokensOf(formula).map((t) => t.kind === 'table' && t.table === own ? { ...t, table: '' } : t), where)
+}
+export const fileFormula = (formula: Formula, where: Where): string => written(fileTokens(tokensOf(formula), formula.kind), where)
+export function storeFormula(formula: Formula): StoredFormula {
+  const stored = { kind: formula.kind, text: LastingFormula.parse(writeStored(formula.parts)) }
+  return formula.area === undefined ? stored : { ...stored, area: formula.area }
+}
+export const loadFormula = ({ kind, text, area }: StoredFormula): Formula => ({ kind, parts: readStored(text), area })
+
+export function moveFormula(formula: Formula, by: { readonly rows: number; readonly columns: number }, where: { readonly book: WorkbookReader; readonly from: SheetReader; readonly to: SheetReader }): Formula {
+  const parts: FormulaPart[] = []
+  for (const part of formula.parts) {
+    const on = typeof part === 'string' || part.sheet === undefined ? undefined : where.book.sheet(part.sheet)
+    const next = typeof part === 'string' ? part : moveReference(part, by, on ?? where.from, on ?? where.to) ?? '#REF!', before = parts.at(-1)
+    if (typeof next === 'string' && typeof before === 'string') parts[parts.length - 1] = before + next
+    else parts.push(next)
+  }
+  return { ...formula, parts, area: formula.area === undefined ? undefined : movedArea(formula.area, by, where) }
+}
+function movedArea(area: Area, by: { readonly rows: number; readonly columns: number }, { from, to }: { readonly from: SheetReader; readonly to: SheetReader }): Area | undefined {
+  const box = boxOfReference(from, { shape: 'range', area })
+  return box === undefined ? undefined : areaOfBox(to, { fromRow: box.fromRow + by.rows, toRow: box.toRow + by.rows, fromColumn: box.fromColumn + by.columns, toColumn: box.toColumn + by.columns })
+}
+export const referencesIn = (formula: Formula): readonly Reference[] => formula.parts.filter((p) => typeof p !== 'string')

@@ -27,7 +27,7 @@ export const fetch = reads({
     differences: z.array(giving({ place: z.string(), before: cell.optional(), after: cell.optional(), textBefore: z.string().optional(), textAfter: z.string().optional() })).optional(),
     sources: z.array(giving({ place: z.string(), id: id.optional(), from: z.string(), state: word(['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet']), depth: z.int().optional(), value: z.string().optional() })).optional(),
     edits: z.array(giving({ name: z.string(), does: z.string(), takes: z.unknown().optional().describe('What it takes, as JSON Schema'), example: z.unknown().optional() })).optional(),
-    clashes: z.array(giving({ item: id, place: z.string(), why: z.string(), main: cell.optional(), draft: cell.optional(), suggests: z.string().optional(), choice: z.string().optional() })).optional(),
+    clashes: z.array(giving({ item: id, place: z.string(), why: z.string(), before: cell.optional().describe('What it was when the draft began'), main: cell.optional(), draft: cell.optional(), changedBy: z.string().optional().describe('Who changed it in the file since'), changedAt: z.string().optional(), suggests: z.string().optional(), choices: z.array(z.string()).optional().describe('What decide takes for this item. Without it: main or draft'), choice: z.string().optional() })).optional(),
     approval: word(['waiting', 'approved', 'declined', 'expired', 'withdrawn']).optional(),
     approvalUrl: z.string().optional(),
     ...answer,

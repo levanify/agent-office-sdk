@@ -9,8 +9,8 @@ export const Recorded = record({
   edits: listOf(StoredEdit),
   undo: listOf(StoredEdit),
   touched: listOf(Touch),
-  results: z.unknown(),
-  resultsBefore: z.unknown(),
+  results: z.unknown().optional(),
+  resultsBefore: z.unknown().optional(),
   moved: z.number().int().nonnegative(),
 })
 export type Recorded = z.infer<typeof Recorded>

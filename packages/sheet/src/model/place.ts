@@ -1,0 +1,72 @@
+import { placeFrom, type Gap, type Place } from '@office/core'
+import type { Area } from './cell.ts'
+import { columnName, columnNamed, rowName, rowNamed, type ColumnKey, type RowKey, type SheetId } from './ids.ts'
+import type { Spot } from './address.ts'
+import type { SheetReader } from './workbook.ts'
+
+export type Whole = Spot['whole']
+export function areaName(sheet: SheetId, area: Area, whole: Whole = 'cells'): string {
+  if (whole === 'sheet') return sheet
+  const rows = whole === 'columns' ? '*' : `${rowName(area.fromRow)}:${rowName(area.toRow)}`, columns = whole === 'rows' ? '*' : `${columnName(area.fromColumn)}:${columnName(area.toColumn)}`
+  return `${sheet}/${rows}/${columns}`
+}
+export const placeOfArea = (sheet: SheetId, area: Area, whole: Whole = 'cells'): Place => placeFrom(areaName(sheet, area, whole))
+export const placeOfCell = (sheet: SheetId, row: RowKey, column: ColumnKey): Place => placeOfArea(sheet, { fromRow: row, toRow: row, fromColumn: column, toColumn: column })
+export const placeOfNote = (sheet: SheetId, row: RowKey, column: ColumnKey): Place => placeFrom(`${placeOfCell(sheet, row, column)}/note`)
+export const placeOfRows = (sheet: SheetId, from: RowKey, to: RowKey = from): Place => placeFrom(`${sheet}/${rowName(from)}:${rowName(to)}/*`)
+export const placeOfColumns = (sheet: SheetId, from: ColumnKey, to: ColumnKey = from): Place => placeFrom(`${sheet}/*/${columnName(from)}:${columnName(to)}`)
+
+export interface Lines<Key> { readonly from: Key; readonly to: Key }
+export interface NamedArea { readonly sheet: string; readonly rows: Lines<RowKey> | undefined; readonly columns: Lines<ColumnKey> | undefined; readonly whole: Whole }
+function lines<Key>(text: string | undefined, named: (text: string) => Key | undefined): Lines<Key> | undefined {
+  const [first, second] = (text ?? '').split(':'), from = named(first ?? ''), to = second === undefined ? from : named(second)
+  return from === undefined || to === undefined ? undefined : { from, to }
+}
+export function readAreaName(text: string): NamedArea | undefined {
+  const [sheet = '', rowText, columnText, more] = text.split('/')
+  if (!sheet.startsWith('w_') || more !== undefined) return undefined
+  if (rowText === undefined) return { sheet, rows: undefined, columns: undefined, whole: 'sheet' }
+  const rows = lines(rowText, rowNamed), columns = lines(columnText, columnNamed), allRows = rowText === '*', allColumns = columnText === '*'
+  if (rows === undefined && !allRows || columns === undefined && !allColumns) return undefined
+  return { sheet, rows, columns, whole: allRows ? (allColumns ? 'sheet' : 'columns') : allColumns ? 'rows' : 'cells' }
+}
+
+interface Spread { readonly from: number; readonly to: number }
+interface Placed { readonly sheet: string; readonly rows: Spread; readonly columns: Spread }
+const everywhere = { from: -Infinity, to: Infinity } as const
+
+export class PlaceIndex {
+  readonly #sheet: (id: string) => SheetReader | undefined
+  readonly #known = new Map<string, Placed | 'other'>()
+  constructor(sheet: (id: string) => SheetReader | undefined) { this.#sheet = sheet }
+  clear(): void { this.#known.clear() }
+  overlaps(a: Place | Gap, b: Place): boolean {
+    if (typeof a !== 'string') return this.#inside(a, b)
+    if (a === b) return true
+    const one = this.#placed(a), two = this.#placed(b)
+    if (one === 'other' || two === 'other') return a.startsWith(`${b}/`) || b.startsWith(`${a}/`)
+    return one.sheet === two.sheet && one.rows.from <= two.rows.to && two.rows.from <= one.rows.to && one.columns.from <= two.columns.to && two.columns.from <= one.columns.to
+  }
+  #inside([above, below]: Gap, place: Place): boolean {
+    const range = this.#placed(place), before = above === 'start' ? undefined : this.#placed(above), after = below === 'end' ? undefined : this.#placed(below)
+    if (range === 'other' || before === 'other' || after === 'other') return false
+    const side = before ?? after
+    if (side === undefined || side.sheet !== range.sheet) return false
+    if (side.rows === everywhere && side.columns === everywhere) return true
+    const way = side.columns === everywhere ? 'rows' : 'columns', { from, to } = range[way]
+    return (before === undefined ? from === -Infinity : from <= before[way].from) && (after === undefined ? to === Infinity : to >= after[way].to)
+  }
+  #placed(place: string): Placed | 'other' {
+    const known = this.#known.get(place)
+    if (known !== undefined) return known
+    const named = readAreaName(place), sheet = named === undefined ? undefined : this.#sheet(named.sheet)
+    const made = named === undefined ? 'other' : { sheet: named.sheet, rows: spread(named.rows, sheet?.rows.orderOf), columns: spread(named.columns, sheet?.columns.orderOf) }
+    this.#known.set(place, made)
+    return made
+  }
+}
+function spread<Key>(named: Lines<Key> | undefined, orderOf: ((key: Key) => number | undefined) | undefined): Spread {
+  const from = named === undefined ? undefined : orderOf?.(named.from), to = named === undefined ? undefined : orderOf?.(named.to)
+  return from === undefined || to === undefined ? everywhere : { from: Math.min(from, to), to: Math.max(from, to) }
+}
+export const placeOfName = (sheet: string): Place => placeFrom(`sheetnames/${sheet.toLowerCase()}`)

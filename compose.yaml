@@ -1,0 +1,23 @@
+name: agent-office
+services:
+  database:
+    image: postgres:16
+    container_name: agent-office-db
+    command: ["postgres", "-c", "max_connections=400"]
+    ports: ["127.0.0.1:55432:5432"]
+    environment:
+      POSTGRES_USER: office_owner
+      POSTGRES_DB: office
+      POSTGRES_PASSWORD_FILE: /run/secrets/database_password
+    secrets: [database_password]
+    volumes: ["agent-office-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U office_owner -d office"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+volumes:
+  agent-office-data:
+secrets:
+  database_password:
+    file: ./.local/database-password

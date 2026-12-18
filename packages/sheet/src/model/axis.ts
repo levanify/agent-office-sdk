@@ -1,10 +1,10 @@
 import { z } from 'zod'
 import { listOf, record, type LastingNumberOf, type LastingNumberSchema } from '@office/core'
 
-export const runOf = <Name extends string>(key: LastingNumberSchema<Name>) => record({ first: key, count: key })
+export const runOf = <Name extends string>(key: LastingNumberSchema<Name>) => record({ first: key, count: key, gone: z.literal(true).optional() })
 export const runsOf = <Name extends string>(key: LastingNumberSchema<Name>) => listOf(runOf(key))
-export interface Run<Name extends string> { readonly first: LastingNumberOf<Name>; readonly count: LastingNumberOf<Name> }
-interface Placed<Name extends string> extends Run<Name> { readonly start: number }
+export interface Run<Name extends string> { readonly first: LastingNumberOf<Name>; readonly count: LastingNumberOf<Name>; readonly gone?: true | undefined }
+interface Placed<Name extends string> extends Run<Name> { readonly start: number; readonly order: number }
 
 export interface AxisReader<Name extends string> {
   readonly length: number
@@ -12,11 +12,14 @@ export interface AxisReader<Name extends string> {
   readonly runs: readonly Run<Name>[]
   readonly keyAt: (position: number) => LastingNumberOf<Name> | undefined
   readonly positionOf: (key: LastingNumberOf<Name>) => number | undefined
+  readonly orderOf: (key: LastingNumberOf<Name>) => number | undefined
+  readonly nearest: (key: LastingNumberOf<Name>, way: 'down' | 'up') => LastingNumberOf<Name> | undefined
 }
 
 export class Axis<Name extends string> implements AxisReader<Name> {
   readonly #of: (n: number) => LastingNumberOf<Name>
-  #runs: readonly Placed<Name>[] = []
+  #all: readonly Placed<Name>[] = []
+  #here: readonly Placed<Name>[] = []
   #byKey: readonly Placed<Name>[] = []
   #length = 0
   constructor(of: (n: number) => LastingNumberOf<Name>, runs: readonly Run<Name>[]) {
@@ -24,50 +27,94 @@ export class Axis<Name extends string> implements AxisReader<Name> {
     this.#set(runs)
   }
   get length(): number { return this.#length }
-  get untouched(): boolean { return this.#runs.length === 1 && this.#runs[0]?.first === 1 }
-  get runs(): readonly Run<Name>[] { return this.#runs.map(({ first, count }) => ({ first, count })) }
+  get untouched(): boolean { return this.#all.length === 1 && this.#all[0]?.first === 1 }
+  get runs(): readonly Run<Name>[] { return this.#all.map(plain) }
 
-  keyAt(position: number): LastingNumberOf<Name> | undefined {
+  readonly keyAt = (position: number): LastingNumberOf<Name> | undefined => {
     if (position < 1 || position > this.#length) return undefined
-    const run = last(this.#runs, (r) => r.start <= position)
+    const run = last(this.#here, (r) => r.start <= position)
     return run === undefined ? undefined : this.#of(run.first + position - run.start)
   }
   readonly positionOf = (key: LastingNumberOf<Name>): number | undefined => {
-    const run = last(this.#byKey, (r) => r.first <= key)
-    return run === undefined || key >= run.first + run.count ? undefined : run.start + key - run.first
+    const run = this.#find(key)
+    return run === undefined || run.gone === true ? undefined : run.start + key - run.first
   }
-  readonly insert = (before: number, runs: readonly Run<Name>[]): void => {
+  readonly orderOf = (key: LastingNumberOf<Name>): number | undefined => {
+    const run = this.#find(key)
+    return run === undefined ? undefined : run.order + key - run.first
+  }
+  readonly nearest = (key: LastingNumberOf<Name>, way: 'down' | 'up'): LastingNumberOf<Name> | undefined => {
+    const run = this.#find(key)
+    return run === undefined ? undefined : run.gone !== true ? key : this.keyAt(way === 'down' ? run.start : run.start - 1)
+  }
+  readonly insert = (before: LastingNumberOf<Name>, runs: readonly Run<Name>[]): readonly Run<Name>[] => {
+    const fresh = runs.filter((run) => this.#find(run.first) === undefined), back = runs.filter((run) => this.#find(run.first) !== undefined)
+    for (const run of back) this.#mark(run, (r) => ({ first: r.first, count: r.count }))
     const [above, below] = this.#split(before)
-    this.#set([...above, ...runs, ...below])
-  }
-  remove(from: number, count: number): readonly Run<Name>[] {
-    const [above, rest] = this.#split(from), removed = new Axis(this.#of, rest).#split(count + 1)
-    this.#set([...above, ...removed[1]])
-    return removed[0]
-  }
-  #split(at: number): readonly [readonly Run<Name>[], readonly Run<Name>[]] {
-    const above: Run<Name>[] = [], below: Run<Name>[] = []
-    for (const { first, count, start } of this.#runs) {
-      const kept = Math.max(0, Math.min(count, at - start))
-      if (kept > 0) above.push({ first, count: this.#of(kept) })
-      if (kept < count) below.push({ first: this.#of(first + kept), count: this.#of(count - kept) })
+    this.#set([...above, ...fresh.map(plain), ...below])
+    const spare: Run<Name>[] = []
+    for (let left = runs.reduce((n, run) => n + run.count, 0); left > 0;) {
+      const end = this.#here.at(-1), run = end !== undefined && end.count === 1 ? this.#here.at(-2) : end
+      if (run === undefined || end === undefined) break
+      const most = run === end ? run.count - 1 : run.count, taken = Math.min(left, most)
+      const cut = { first: this.#of(run.first + most - taken), count: this.#of(taken) }
+      spare.unshift(cut)
+      this.#mark(cut, () => undefined)
+      left -= taken
     }
-    return [above, below]
+    return spare
+  }
+  readonly remove = (runs: readonly Run<Name>[], fill: readonly Run<Name>[], forget: boolean): void => {
+    for (const run of runs) this.#mark(run, (r) => (forget ? undefined : { first: r.first, count: r.count, gone: true }))
+    const end = this.keyAt(this.#length)
+    if (end === undefined) { this.#set([...this.#all, ...fill]); return }
+    const [above, below] = this.#split(end)
+    this.#set([...above, ...fill.map(plain), ...below])
+  }
+  #find(key: number): Placed<Name> | undefined {
+    const run = last(this.#byKey, (r) => r.first <= key)
+    return run === undefined || key >= run.first + run.count ? undefined : run
+  }
+  #split(key: number): readonly [readonly Run<Name>[], readonly Run<Name>[]] {
+    const at = this.#all.findIndex((r) => r.first <= key && key < r.first + r.count), run = this.#all[at]
+    if (run === undefined) return [this.#all, []]
+    const kept = key - run.first, above = this.#all.slice(0, at), below = this.#all.slice(at + 1)
+    return [kept === 0 ? above : [...above, part(run, run.first, this.#of(kept))], [part(run, this.#of(key), this.#of(run.count - kept)), ...below]]
+  }
+  #mark(run: Run<Name>, make: (run: Run<Name>) => Run<Name> | undefined): void {
+    const next: Run<Name>[] = [], from = run.first, to = run.first + run.count
+    for (const r of this.#all) {
+      const low = Math.max(from, r.first), high = Math.min(to, r.first + r.count)
+      if (low >= high) { next.push(r); continue }
+      const made = make({ first: this.#of(low), count: this.#of(high - low) })
+      if (low > r.first) next.push(part(r, r.first, this.#of(low - r.first)))
+      if (made !== undefined) next.push(made)
+      if (high < r.first + r.count) next.push(part(r, this.#of(high), this.#of(r.first + r.count - high)))
+    }
+    this.#set(next)
   }
   #set(runs: readonly Run<Name>[]): void {
     const joined: Run<Name>[] = []
     for (const run of runs) {
       const before = joined.at(-1)
       if (run.count <= 0) continue
-      if (before !== undefined && before.first + before.count === run.first) joined[joined.length - 1] = { first: before.first, count: this.#of(before.count + run.count) }
+      if (before !== undefined && before.first + before.count === run.first && before.gone === run.gone) joined[joined.length - 1] = part(before, before.first, this.#of(before.count + run.count))
       else joined.push(run)
     }
-    let start = 1
-    this.#runs = joined.map((run) => { const placed = { ...run, start }; start += run.count; return placed })
+    let start = 1, order = 1
+    this.#all = joined.map((run) => {
+      const placed = { ...plain(run), start, order }
+      order += run.count
+      if (run.gone !== true) start += run.count
+      return placed
+    })
+    this.#here = this.#all.filter((run) => run.gone !== true)
     this.#length = start - 1
-    this.#byKey = [...this.#runs].sort((a, b) => a.first - b.first)
+    this.#byKey = [...this.#all].sort((a, b) => a.first - b.first)
   }
 }
+const part = <Name extends string>(run: Run<Name>, first: LastingNumberOf<Name>, count: LastingNumberOf<Name>): Run<Name> => (run.gone === true ? { first, count, gone: true } : { first, count })
+const plain = <Name extends string>(run: Run<Name>): Run<Name> => part(run, run.first, run.count)
 function last<T>(list: readonly T[], fits: (item: T) => boolean): T | undefined {
   let low = 0, high = list.length - 1, found: T | undefined
   while (low <= high) {
@@ -76,4 +123,3 @@ function last<T>(list: readonly T[], fits: (item: T) => boolean): T | undefined 
   }
   return found
 }
-export const Count = z.number().int().positive()

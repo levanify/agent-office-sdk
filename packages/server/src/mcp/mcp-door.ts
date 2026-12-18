@@ -1,0 +1,61 @@
+import { isRefusal, refuse, type Refusal } from '@office/core'
+import { Server } from '@modelcontextprotocol/sdk/server/index.js'
+import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
+import { CallToolRequestSchema, ErrorCode, ListResourcesRequestSchema, ListToolsRequestSchema, McpError, ReadResourceRequestSchema, type CallToolResult } from '@modelcontextprotocol/sdk/types.js'
+import type { Hono } from 'hono'
+import type { Entered } from '../access/sign-in.ts'
+import { actionCalled } from '../actions/handlers.ts'
+import { perform, whoCalls, type Reply } from '../actions/perform.ts'
+import { bytesOf, mostJson, refused } from '../http/answers.ts'
+import { bearerKey } from '../http/caller.ts'
+import type { Doors } from '../http/doors.ts'
+import { doorOfMcp } from '../http/oauth-routes.ts'
+import { fileView, fileViewAddress, fileViewType } from './file-view.data.ts'
+import { toolList, toolNames } from './tool-list.ts'
+import { instructions } from './tools.data.ts'
+
+const mostCalls = 600
+const failedWith = (no: Refusal): CallToolResult => ({ isError: true, content: [{ type: 'text', text: `${no.refused}: ${no.message}` }], structuredContent: { error: { refused: no.refused, message: no.message } } })
+function shown(reply: Reply): CallToolResult {
+  const { picture, ...rest } = reply
+  return { content: [...(typeof picture === 'string' ? [{ type: 'image' as const, data: picture, mimeType: 'image/png' }] : []), { type: 'text', text: JSON.stringify(rest) }], structuredContent: { ...reply } }
+}
+function serverFor(doors: Doors, who: Entered, key: string): Server {
+  const server = new Server({ name: 'agent-office', title: 'Agent Office', version: doors.version }, { capabilities: { tools: {}, resources: {} }, instructions: `${instructions}\nThe generation is ${who.generation} now.` })
+  const view = { uri: fileViewAddress, name: 'A file', description: 'Shows a page of a file', mimeType: fileViewType, _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }
+  server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: toolList(doors, who).map((t) => ({ ...t })) }))
+  server.setRequestHandler(ListResourcesRequestSchema, () => ({ resources: [view] }))
+  server.setRequestHandler(ReadResourceRequestSchema, ({ params }) => {
+    if (params.uri !== fileViewAddress) throw new McpError(ErrorCode.InvalidParams, 'There is no such resource')
+    return { contents: [{ uri: view.uri, mimeType: view.mimeType, text: fileView, _meta: view._meta }] }
+  })
+  server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
+    const name = actionCalled(params.name)
+    if (name === undefined || !toolNames(who).includes(name)) throw new McpError(ErrorCode.InvalidParams, `There is no tool called ${params.name}`)
+    const reply = await perform(doors.desk, { key, door: doorOfMcp(doors) }, name, params.arguments ?? {}).catch((error: unknown) => {
+      doors.report(error)
+      return refuse(doors.mayTryAgain(error) ? 'again' : 'server', 'We could not finish this. Send the same again, with the same changeId. It is never done twice')
+    })
+    return isRefusal(reply) ? failedWith(reply) : shown(reply)
+  })
+  return server
+}
+
+export const mcpRoutes = (doors: Doors) => (app: Hono): void => {
+  app.all('/mcp', async (c) => {
+    const key = bearerKey(c), who = key === undefined ? refuse('no_session', 'Connect this app first') : await whoCalls(doors.desk, { key, door: doorOfMcp(doors) })
+    if (key === undefined || isRefusal(who)) {
+      c.header('www-authenticate', `Bearer ${key === undefined ? '' : 'error="invalid_token", '}resource_metadata="${doors.origin}/.well-known/oauth-protected-resource/mcp", scope="read write"`)
+      return refused(c, isRefusal(who) ? who : refuse('no_session', 'Connect this app first'))
+    }
+    if (c.req.method !== 'POST') { c.header('allow', 'POST'); return c.body(null, 405) }
+    if (!doors.pace.isWithin(`key ${key}`, mostCalls)) return refused(c, refuse('too_many', 'This is too much at once. Wait a minute'))
+    const bytes = await bytesOf(c.req.raw, mostJson)
+    if (isRefusal(bytes)) return refused(c, bytes)
+    const server = serverFor(doors, who, key), transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
+    await server.connect(transport)
+    const answer = await transport.handleRequest(new Request(c.req.url, { method: 'POST', headers: c.req.raw.headers, body: Buffer.from(bytes) }))
+    await server.close()
+    return answer
+  })
+}

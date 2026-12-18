@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Amount, KeptXml, UserText, lastingId, listOf, record, type LastingIdSchema } from '@office/core'
+import { Amount, ArtifactId, KeptXml, UserText, lastingId, listOf, record, type LastingIdSchema } from '@office/core'
 import { Area, FontChange, StoredFormula } from './cell.ts'
 import { ColumnKey, RowKey, RuleId, TableId } from './ids.ts'
 import { Borders, Colour, Fill } from './style.ts'
@@ -12,7 +12,7 @@ export const InputRule = record({
   id: RuleId, areas: listOf(Area), kind: z.enum(['none', 'whole', 'decimal', 'list', 'date', 'time', 'textLength', 'custom']),
   compare: z.enum(['between', 'notBetween', 'equal', 'notEqual', 'lessThan', 'lessThanOrEqual', 'greaterThan', 'greaterThanOrEqual']),
   first: StoredFormula.optional(), second: StoredFormula.optional(), blankAllowed: z.boolean(), dropdown: z.boolean(),
-  strict: z.enum(['stop', 'warning', 'information']), errorTitle: UserText.optional(), errorText: UserText.optional(), promptTitle: UserText.optional(), promptText: UserText.optional(),
+  strict: z.enum(['stop', 'warning', 'information']), silent: z.boolean().optional(), promptHidden: z.boolean().optional(), errorTitle: UserText.optional(), errorText: UserText.optional(), promptTitle: UserText.optional(), promptText: UserText.optional(),
 })
 export type InputRule = z.infer<typeof InputRule>
 const Stop = record({ at: z.enum(['min', 'max', 'num', 'percent', 'percentile', 'formula']), value: StoredFormula.optional(), colour: Colour.optional(), inclusive: z.boolean().optional() })
@@ -34,7 +34,7 @@ export const Table = record({
   look: UserText.optional(), firstColumn: z.boolean(), lastColumn: z.boolean(), rowStripes: z.boolean(), columnStripes: z.boolean(), part: UserText.optional(),
 })
 export type Table = z.infer<typeof Table>
-export const Note = record({ row: RowKey, column: ColumnKey, text: UserText, by: UserText, ours: z.boolean().optional() })
+export const Note = record({ row: RowKey, column: ColumnKey, text: UserText, by: UserText, ours: z.boolean().optional(), from: ArtifactId.optional() })
 export type Note = z.infer<typeof Note>
 export const View = record({
   frozenRows: Amount, frozenColumns: Amount, gridLines: z.boolean(), headings: z.boolean(), zeros: z.boolean(), formulas: z.boolean(), zoom: Amount, fromRight: z.boolean(), tabColour: Colour.optional(),
@@ -63,7 +63,7 @@ export type LineSize = z.infer<typeof LineSize>
 export const SheetParts = record({
   merges: listOf(Area), links: listOf(CellLink), inputRules: listOf(InputRule), formatRules: listOf(FormatRule), tables: listOf(Table), filter: Filter.nullable(),
   notes: listOf(Note), view: View, page: Page, protection: Protection.nullable(), drawings: listOf(Drawing), sparklines: listOf(Sparkline),
-  standardWidth: Amount, standardHeight: Amount,
+  standardWidth: Amount, standardHeight: Amount, oldFormulaRules: z.boolean().optional(),
 })
 export type SheetParts = z.infer<typeof SheetParts>
 export type SheetPartName = keyof SheetParts

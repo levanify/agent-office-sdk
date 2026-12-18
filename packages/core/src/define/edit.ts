@@ -12,6 +12,7 @@ export type LinkedValue =
 export interface LinkedRange {
   readonly artifact: ArtifactId
   readonly address: Address
+  readonly at?: string
   readonly revision: number
   readonly mark: string
   readonly format: string | undefined
@@ -22,9 +23,12 @@ export interface LinkedRange {
 export interface Context {
   readonly ids: { readonly next: () => string }
   readonly author: string
+  readonly authorName?: string
+  readonly isOwner?: boolean
   readonly now: string
   readonly linked: (artifact: string, address: string) => LinkedRange | undefined
   readonly upload: (id: string) => { readonly bytes: Uint8Array; readonly type: string; readonly name: string } | undefined
+  readonly source?: (artifact: string, revision: number) => unknown
 }
 
 export interface EditDefinition<Reader, Writer extends Reader, Name extends string, Input, Stored, Reason extends string> {

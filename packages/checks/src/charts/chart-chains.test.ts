@@ -1,0 +1,14 @@
+import { describe, expect, it } from 'vitest'
+import { runChain } from './run-chain.ts'
+
+describe('chains of chart edits', () => {
+  it('H04 every step of 2,000 random chains gives a whole chart that reads back the same and can be undone', () => {
+    let steps = 0
+    for (let seed = 1; seed <= 2_000; seed++) {
+      const ran = runChain(seed, 12)
+      expect(ran.wrong, `chain ${seed}`).toBeUndefined()
+      steps += ran.steps
+    }
+    expect(steps).toBeGreaterThan(12_000)
+  }, 240_000)
+})

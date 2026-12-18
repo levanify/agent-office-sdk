@@ -1,11 +1,14 @@
-import { UserText } from '@office/core'
+import { UserText, type Gap, type Place } from '@office/core'
 import type { Margin, WritesMargin } from '@office/draw'
 import { readSpot, writeBox, quotedSheet, type Box, type Spot } from './address.ts'
+import { Axis, type Run } from './axis.ts'
 import type { Area, Cell, Result } from './cell.ts'
-import { columnName, columnNamed, rowName, rowNamed, type ColumnKey, type RowKey, type SheetId } from './ids.ts'
+import { layoutOf, type SheetLayout } from './meaning.ts'
+import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from './ids.ts'
+import { PlaceIndex, areaName, readAreaName } from './place.ts'
 import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
 import type { CellStyle, StyleTable } from './style.ts'
-import { Sheet, type Calculation, type DefinedName, type OutsideBook, type SheetReader, type Theme, type Touched, type WorkbookReader, type WorkbookStart } from './workbook.ts'
+import { Sheet, type Calculation, type DefinedName, type Made, type OutsideBook, type Seen, type SheetReader, type Theme, type Touched, type WorkbookReader, type WorkbookStart } from './workbook.ts'
 
 export interface Found { readonly sheet: SheetReader; readonly box: Box; readonly area: Area; readonly whole: Spot['whole'] }
 
@@ -13,7 +16,6 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly kind = 'sheet'
   readonly margin: Margin
   readonly theme: Theme
-  readonly outside: readonly OutsideBook[]
   readonly originalDoubt: string | undefined
   readonly #styles: StyleTable
   readonly #kept: Map<string, Uint8Array>
@@ -22,9 +24,15 @@ export class Workbook implements WorkbookReader, WritesMargin {
   #sheets: readonly Sheet[]
   #names: readonly DefinedName[]
   #calculation: Calculation
+  #outside: readonly OutsideBook[]
+  #seen: SeenHere | undefined
+  readonly #places = new PlaceIndex((id) => this.#sheets.find((s) => s.id === id))
   #cells: { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[] = []
   #everything = true
   #changedHere: boolean
+  #calculator: object | undefined
+  readonly #layouts = new Map<SheetId, SheetLayout>()
+  #asked: 'day' | 'random' | undefined
   constructor(start: WorkbookStart) {
     this.#title = start.title
     this.#sheets = start.sheets
@@ -36,7 +44,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
     this.#changedHere = start.changedHere
     this.margin = start.margin
     this.theme = start.theme
-    this.outside = start.outside
+    this.#outside = start.outside
     this.originalDoubt = start.originalDoubt
   }
   get title(): string { return this.#title }
@@ -44,9 +52,15 @@ export class Workbook implements WorkbookReader, WritesMargin {
   get styles(): readonly CellStyle[] { return this.#styles.all }
   get names(): readonly DefinedName[] { return this.#names }
   get calculation(): Calculation { return this.#calculation }
+  get outside(): readonly OutsideBook[] { return this.#outside }
+  get seen(): Seen | undefined { return this.#seen }
   get unknownParts(): readonly string[] { return this.#unknown }
   get keptPaths(): readonly string[] { return [...this.#kept.keys()] }
   get changedHere(): boolean { return this.#changedHere }
+  get calculator(): object | undefined { return this.#calculator }
+  readonly askFresh = (what: 'day' | 'random'): void => { this.#asked = what }
+  readonly takeAsked = (): 'day' | 'random' | undefined => { const asked = this.#asked; this.#asked = undefined; return asked }
+  readonly calculateWith = (calculator: object): void => { this.#calculator = calculator }
   readonly style = (number: number): CellStyle => this.#styles.at(number)
   readonly keptPart = (path: string): Uint8Array | undefined => this.#kept.get(path)
   readonly sheet = (id: SheetId): Sheet | undefined => this.#sheets.find((s) => s.id === id)
@@ -68,20 +82,26 @@ export class Workbook implements WorkbookReader, WritesMargin {
     return fromRow === undefined || toRow === undefined || fromColumn === undefined || toColumn === undefined ? undefined : { fromRow, fromColumn, toRow, toColumn }
   }
   readonly anchorFor = (address: string): UserText | undefined => {
-    const found = this.find(address)
-    if (found === undefined) return undefined
-    const { sheet, area, whole } = found
-    return UserText.parse(whole === 'sheet' ? sheet.id : `${sheet.id}/${rowName(area.fromRow)}:${rowName(area.toRow)}/${columnName(area.fromColumn)}:${columnName(area.toColumn)}`)
+    const seen = this.#seen, { text, rows: madeRow, columns: madeColumn } = withoutMadeNames(address, seen, (sheet) => this.sheet(sheet)?.name), spot = readSpot(text), name = spot?.sheet?.toLowerCase(), id = name === undefined ? this.#sheets[0]?.id : seen?.sheets.find((s) => s.name.toLowerCase() === name)?.id
+    const sheet = (id === undefined ? undefined : this.sheet(id)) ?? (name === undefined ? undefined : this.sheetNamed(name))
+    if (sheet === undefined || spot === undefined) return undefined
+    const rows = seen?.rows(sheet.id) ?? sheet.rows, columns = seen?.columns(sheet.id) ?? sheet.columns, { used } = sheet, box = spot.box ?? { fromRow: 1, fromColumn: 1, toRow: Math.max(1, used.rows), toColumn: Math.max(1, used.columns) }
+    const fromRow = madeRow ?? rows.keyAt(box.fromRow), toRow = madeRow ?? rows.keyAt(box.toRow), fromColumn = madeColumn ?? columns.keyAt(box.fromColumn), toColumn = madeColumn ?? columns.keyAt(box.toColumn)
+    if (fromRow === undefined || toRow === undefined || fromColumn === undefined || toColumn === undefined || this.boxOf(sheet, { fromRow, toRow, fromColumn, toColumn }) === undefined) return undefined
+    return UserText.parse(areaName(sheet.id, { fromRow, toRow, fromColumn, toColumn }, spot.whole))
   }
   readonly addressOf = (anchor: UserText): string | undefined => {
-    const [id, rows, columns] = anchor.split('/'), sheet = this.#sheets.find((s) => s.id === id)
-    if (sheet === undefined) return undefined
-    if (rows === undefined || columns === undefined) return quotedSheet(sheet.name)
-    const [fromRow, toRow] = rows.split(':').map(rowNamed), [fromColumn, toColumn] = columns.split(':').map(columnNamed)
-    if (fromRow === undefined || fromColumn === undefined) return undefined
-    const box = this.boxOf(sheet, { fromRow, fromColumn, toRow: toRow ?? fromRow, toColumn: toColumn ?? fromColumn })
-    return box === undefined ? undefined : `${quotedSheet(sheet.name)}!${writeBox(box)}`
+    const named = readAreaName(anchor), sheet = this.#sheets.find((s) => s.id === named?.sheet)
+    if (named === undefined || sheet === undefined) return undefined
+    if (named.whole === 'sheet') return quotedSheet(sheet.name)
+    const firstRow = sheet.rows.keyAt(1), lastRow = sheet.rows.keyAt(sheet.rows.length), firstColumn = sheet.columns.keyAt(1), lastColumn = sheet.columns.keyAt(sheet.columns.length)
+    if (firstRow === undefined || lastRow === undefined || firstColumn === undefined || lastColumn === undefined) return undefined
+    const { from: fromRow, to: toRow } = named.rows ?? { from: firstRow, to: lastRow }, { from: fromColumn, to: toColumn } = named.columns ?? { from: firstColumn, to: lastColumn }
+    const box = this.boxOf(sheet, { fromRow, fromColumn, toRow, toColumn })
+    return box === undefined ? undefined : `${quotedSheet(sheet.name)}!${writeBox(box, named.whole)}`
   }
+  readonly layoutOf = (sheet: SheetReader): SheetLayout => { const known = this.#layouts.get(sheet.id) ?? layoutOf(this, sheet); this.#layouts.set(sheet.id, known); return known }
+  readonly overlaps = (a: Place | Gap, b: Place): boolean => this.#places.overlaps(a, b)
 
   readonly rename = (title: string): string => { const before = this.#title; this.#title = title; return before }
   readonly numberOfStyle = (style: CellStyle): number => this.#styles.numberFor(style)
@@ -96,12 +116,27 @@ export class Workbook implements WorkbookReader, WritesMargin {
     if (before !== undefined) here.putCell(row, column, { ...before, result })
     return before?.result
   }
+  readonly putSpill = (sheet: SheetId, row: RowKey, column: ColumnKey, from: Cell['spilledFrom'], result: Result | undefined): void => {
+    const here = this.#must(sheet), before = here.cell(row, column), bare = before === undefined || before.style === 0
+    here.putCell(row, column, from === undefined && result === undefined && bare ? undefined : { rich: undefined, formula: undefined, style: 0, ...before, typed: null, result, spilledFrom: from })
+  }
+  readonly putSpillArea = (sheet: SheetId, row: RowKey, column: ColumnKey, area: Area | undefined): void => {
+    const here = this.#must(sheet), before = here.cell(row, column)
+    if (before?.formula?.kind === 'dynamic') here.putCell(row, column, { ...before, formula: { ...before.formula, area } })
+  }
   readonly putPart = <Name extends SheetPartName>(sheet: SheetId, name: Name, next: SheetParts[Name]): SheetParts[Name] => {
     this.#changedHere = true
     return this.#must(sheet).putPart(name, next)
   }
   readonly putRowSize = (sheet: SheetId, row: RowKey, next: LineSize | undefined): LineSize | undefined => { this.#changedHere = true; return this.#must(sheet).putRowSize(row, next) }
   readonly putColumnSize = (sheet: SheetId, column: ColumnKey, next: LineSize | undefined): LineSize | undefined => { this.#changedHere = true; return this.#must(sheet).putColumnSize(column, next) }
+  readonly insertRows = (id: SheetId, before: RowKey, runs: readonly Run<'RowKey'>[]): readonly Run<'RowKey'>[] => this.#lines(id).rows.insert(before, runs)
+  readonly insertColumns = (id: SheetId, before: ColumnKey, runs: readonly Run<'ColumnKey'>[]): readonly Run<'ColumnKey'>[] => this.#lines(id).columns.insert(before, runs)
+  readonly removeRows = (id: SheetId, runs: readonly Run<'RowKey'>[], fill: readonly Run<'RowKey'>[], forget: boolean): void => this.#lines(id).rows.remove(runs, fill, forget)
+  readonly removeColumns = (id: SheetId, runs: readonly Run<'ColumnKey'>[], fill: readonly Run<'ColumnKey'>[], forget: boolean): void => this.#lines(id).columns.remove(runs, fill, forget)
+  readonly putOutside = (next: readonly OutsideBook[]): readonly OutsideBook[] => { const before = this.#outside; this.#outside = next; this.moved(); return before }
+  readonly beginBatch = (): void => { this.#seen = new SeenHere(this.#sheets.map(({ id, name }) => ({ id, name }))) }
+  readonly name = (made: Made): void => { this.#seen?.name(made) }
   readonly putSheets = (next: readonly Sheet[]): readonly Sheet[] => { const before = this.#sheets; this.#sheets = next; this.moved(); return before }
   readonly putNames = (next: readonly DefinedName[]): readonly DefinedName[] => { const before = this.#names; this.#names = next; this.moved(); return before }
   readonly putCalculation = (next: Calculation): Calculation => { const before = this.#calculation; this.#calculation = next; this.moved(); return before }
@@ -110,16 +145,49 @@ export class Workbook implements WorkbookReader, WritesMargin {
     if (next === undefined) this.#kept.delete(path); else this.#kept.set(path, next)
     return before
   }
-  readonly moved = (): void => { this.#everything = true; this.#changedHere = true }
+  readonly moved = (): void => { this.#layouts.clear(); this.#everything = true; this.#changedHere = true; this.#places.clear() }
   readonly takeTouched = (): Touched => {
     const touched = { cells: this.#cells, everything: this.#everything }
     this.#cells = []
     this.#everything = false
     return touched
   }
+  #lines(id: SheetId): Sheet {
+    const sheet = this.#must(id)
+    this.#seen?.keep(sheet)
+    this.moved()
+    return sheet
+  }
   #must(id: SheetId): Sheet {
     const sheet = this.sheet(id)
     if (sheet === undefined) throw new Error('That sheet is not in this workbook')
+    this.#layouts.delete(id)
     return sheet
+  }
+}
+function withoutMadeNames(address: string, seen: Seen | undefined, nameOf: (sheet: SheetId) => string | undefined): { readonly text: string; readonly rows: RowKey | undefined; readonly columns: ColumnKey | undefined } {
+  let rows: RowKey | undefined, columns: ColumnKey | undefined
+  const text = address.replace(/\{([A-Za-z_][\w.-]*)\}/g, (all, name: string) => {
+    const made = seen?.made.find((m) => m.as === name)
+    if (made?.row !== undefined) { rows = made.row; return '1' }
+    if (made?.column !== undefined) { columns = made.column; return 'A' }
+    return made?.kind !== 'sheet' || made.sheet === undefined ? all : quotedSheet(seen?.sheets.find((s) => s.id === made.sheet)?.name ?? nameOf(made.sheet) ?? made.id)
+  })
+  return { text, rows, columns }
+}
+class SeenHere implements Seen {
+  readonly sheets: readonly { readonly id: SheetId; readonly name: string }[]
+  readonly #rows = new Map<SheetId, Axis<'RowKey'>>()
+  readonly #columns = new Map<SheetId, Axis<'ColumnKey'>>()
+  #made: readonly Made[] = []
+  constructor(sheets: readonly { readonly id: SheetId; readonly name: string }[]) { this.sheets = sheets }
+  get made(): readonly Made[] { return this.#made }
+  readonly rows = (sheet: SheetId): Axis<'RowKey'> | undefined => this.#rows.get(sheet)
+  readonly columns = (sheet: SheetId): Axis<'ColumnKey'> | undefined => this.#columns.get(sheet)
+  readonly name = (made: Made): void => { this.#made = [...this.#made, made] }
+  readonly keep = (sheet: Sheet): void => {
+    if (this.#rows.has(sheet.id)) return
+    this.#rows.set(sheet.id, new Axis(rowKey, sheet.rows.runs))
+    this.#columns.set(sheet.id, new Axis(columnKey, sheet.columns.runs))
   }
 }

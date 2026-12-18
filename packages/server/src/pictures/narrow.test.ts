@@ -8,7 +8,7 @@ const text = 'Net revenue 1,234.5'
 const shipped = (): Promise<FontBook> => loadFonts((file) => readFile(new URL(`../../../draw/fonts/${file}`, import.meta.url)))
 const inFamily = (family: string): FontKey => ({ family, bold: false, italic: false })
 function onePage(fonts: FontBook): Pages {
-  const instructions = drawText(layoutText([plainParagraph([{ text, font: inFamily('Arial Narrow'), size: 24, colour: '#000000' }])], { frame: { x: 10, y: 10, width: 280, height: 40 }, wrap: false }, fonts))
+  const instructions = drawText(layoutText([plainParagraph([{ text, font: inFamily('Arial Narrow'), size: 24, colour: '#000000' }])], { frame: { x: 10, y: 10, width: 280, height: 40 }, wrap: false, anchor: 'top' }, fonts))
   return { count: 1, page: () => ({ title: 'One', width: 300, height: 60, instructions, notExact: [] }), media: () => undefined }
 }
 

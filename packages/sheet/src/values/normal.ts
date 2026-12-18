@@ -1,0 +1,25 @@
+import { exponent, logarithm } from '@office/core'
+import { errorFunction, nearOne, percentagePoints } from './normal.data.ts'
+
+interface Fraction { readonly top: readonly number[]; readonly bottom: readonly number[] }
+const sum = (parts: readonly number[], x: number): number => parts.reduceRight((all, part) => all * x + part, 0)
+const ratio = ({ top, bottom }: Fraction, x: number): number => sum(top, x) / sum(bottom, x)
+const rootOfTwo = 1.4142135623730951, rootOfTwoPi = 2.5066282746310005024
+
+export function errorBeyond(x: number): number {
+  const size = Math.abs(x)
+  if (size < 0.84375) { const part = x * ratio(errorFunction.small, x * x); return x < 0.25 ? 1 - (x + part) : 0.5 - (x - 0.5 + part) }
+  if (size < 1.25) { const part = ratio(errorFunction.aroundOne, size - 1); return x > 0 ? 1 - nearOne - part : 1 + nearOne + part }
+  if (size >= 28) return x > 0 ? 0 : 2
+  const within = 1 / (x * x), near = Math.fround(size), part = ratio(size < 1 / 0.35 ? errorFunction.tail : errorFunction.farTail, within)
+  const tail = exponent(-near * near - 0.5625) * exponent((near - size) * (near + size) + part) / size
+  return x > 0 ? tail : 2 - tail
+}
+export const normalBelow = (z: number): number => errorBeyond(-z / rootOfTwo) / 2
+export const normalDensity = (z: number): number => exponent(-z * z / 2) / rootOfTwoPi
+export function normalPoint(below: number): number {
+  const q = below - 0.5
+  if (Math.abs(q) <= 0.425) return q * ratio(percentagePoints.middle, 0.180625 - q * q)
+  const r = Math.sqrt(-logarithm(q < 0 ? below : 1 - below)), size = r <= 5 ? ratio(percentagePoints.outer, r - 1.6) : ratio(percentagePoints.far, r - 5)
+  return q < 0 ? -size : size
+}

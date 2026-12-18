@@ -1,0 +1,82 @@
+import { randomBytes } from 'node:crypto'
+import type { ActionName, Refusal } from '@office/core'
+import type { Hono } from 'hono'
+import { ConnectedApps } from '../access/connected-apps.ts'
+import { OpenId, type Provider } from '../access/openid.ts'
+import { Settings } from '../access/settings.ts'
+import { SignIn } from '../access/sign-in.ts'
+import { allHandlers } from '../actions/handlers.ts'
+import type { Desk, Painter } from '../actions/handler.ts'
+import { perform, type Reply } from '../actions/perform.ts'
+import { Keeper } from '../artifacts/keeper.ts'
+import { Looks } from '../artifacts/marks.ts'
+import { registryOf, type Served } from '../artifacts/open-file.ts'
+import { Contract } from '../contract/published.ts'
+import { isKnownOrigin } from '../http/caller.ts'
+import type { Doors } from '../http/doors.ts'
+import { httpDoor } from '../http/http-door.ts'
+import { Pace } from '../http/pace.ts'
+import { Care } from '../jobs/care.ts'
+import { Rooms } from '../live/rooms.ts'
+import { mcpRoutes } from '../mcp/mcp-door.ts'
+import { CommitUnknown, Database } from '../store/db/connection.ts'
+import { addressesOf } from '../store/db/migrate.ts'
+import { filesOnDisk } from '../store/db/stored-file.ts'
+import { every } from './lifetime.ts'
+import { listenOn, type Listening, type Where } from './listening.ts'
+
+export interface ServerOptions {
+  readonly database: { readonly owner: string; readonly password: string; readonly connections?: number }
+  readonly files: string
+  readonly origin: string
+  readonly alsoFrom?: readonly string[]
+  readonly types: readonly Served[]
+  readonly report: (error: unknown) => void
+  readonly server?: string
+  readonly version?: string
+  readonly now?: () => Date
+  readonly painter?: Painter
+  readonly signInWith?: readonly Provider[]
+  readonly morePages?: (app: Hono) => void
+}
+export interface Office {
+  readonly signIn: SignIn
+  readonly settings: Settings
+  readonly keeper: Keeper
+  readonly rooms: Rooms
+  readonly care: Care
+  readonly http: Hono
+  readonly act: (key: string, name: ActionName, input: unknown) => Promise<Reply | Refusal>
+  readonly listen: (where: Where) => Promise<Listening>
+  readonly close: () => Promise<void>
+}
+const idle = 10 * 60_000
+
+export function createServer(options: ServerOptions): Office {
+  const { report, origin, alsoFrom = [], now = () => new Date() } = options, database = new Database(addressesOf(options.database.owner, options.database.password), report, options.database.connections)
+  const types = registryOf(options.types), keeper = new Keeper({ types, files: filesOnDisk(options.files), server: options.server ?? randomBytes(8).toString('hex'), now, report })
+  const contract = new Contract(), care = new Care(database, keeper), signIn = new SignIn(database), rooms = new Rooms(keeper, database), listening = new Set<Listening>()
+  const quietly = (go: () => Promise<unknown>) => (): void => { go().catch(report) }, wake = quietly(() => care.run())
+  const accessChanged = (organisation: string): void => { rooms.accessChanged(organisation) }, settings = new Settings(database, accessChanged)
+  const desk: Desk = { handlers: allHandlers(), problems: (name, reply) => contract.check(name, reply), database, keeper, looks: new Looks(), origin, painter: options.painter, accessChanged, folderChanged: accessChanged, wake }
+  const doors: Doors = {
+    desk, signIn, settings, contract, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now)), tickets: rooms.tickets, pace: new Pace(now), version: options.version ?? '0.1.0',
+    mayTryAgain: (error) => error instanceof CommitUnknown,
+  }
+  const http = httpDoor(doors, (app) => { mcpRoutes(doors)(app); options.morePages?.(app) })
+  const stops = [
+    keeper.follow((saved) => { rooms.saved(saved); wake() }), every(2_000, wake), every(1_000, () => { rooms.tick() }), every(10_000, quietly(() => rooms.checkAll())),
+    every(60_000, () => { keeper.tidy(Date.now() - idle, (name) => rooms.isOpen(name)) }),
+  ]
+  return {
+    signIn, settings, keeper, rooms, care, http, act: (key, name, input) => perform(desk, { key }, name, input),
+    listen: async (where) => { const its = await listenOn(http, rooms, (from) => isKnownOrigin(doors, from), where); listening.add(its); return its },
+    close: async () => {
+      for (const stop of stops) stop()
+      rooms.close()
+      await Promise.all([...listening].map((its) => its.close()))
+      await care.run().catch((error: unknown) => { report(error); return 0 })
+      await database.close()
+    },
+  }
+}

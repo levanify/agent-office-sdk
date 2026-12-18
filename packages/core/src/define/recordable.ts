@@ -16,15 +16,16 @@ export type MustBeRecordable<T> = false extends Recordable<T>
   : unknown
 
 type Same<A, B> = (<G>() => G extends A ? 1 : 2) extends (<G>() => G extends B ? 1 : 2) ? true : false
-type Changeable<T> =
+type Met<T, Seen> = true extends (Seen extends unknown ? Same<T, Seen> : never) ? true : false
+type Changeable<T, Seen = never> =
   T extends string | number | boolean | null | undefined ? false
   : T extends Date | ArrayBuffer | SharedArrayBuffer | WeakMap<WeakKey, unknown> | WeakSet<WeakKey> ? true
-  : T extends ReadonlyMap<infer Key, infer Value> ? (T extends Map<Key, Value> ? true : Changeable<Key> | Changeable<Value>)
-  : T extends ReadonlySet<infer Item> ? (T extends Set<Item> ? true : Changeable<Item>)
-  : T extends (...args: never[]) => infer Result ? Changeable<Result>
-  : T extends readonly (infer Item)[] ? (T extends unknown[] ? true : Changeable<Item>)
-  : T extends object ? ([Names<T>] extends [never] ? false : { [K in Names<T>]: T[K] extends (...args: never[]) => unknown ? false
-      : Same<Pick<T, K>, Readonly<Pick<T, K>>> extends true ? Changeable<T[K]> : true }[Names<T>])
+  : T extends ReadonlyMap<infer Key, infer Value> ? (T extends Map<Key, Value> ? true : Changeable<Key, Seen> | Changeable<Value, Seen>)
+  : T extends ReadonlySet<infer Item> ? (T extends Set<Item> ? true : Changeable<Item, Seen>)
+  : T extends (...args: never[]) => infer Result ? Changeable<Result, Seen>
+  : T extends readonly (infer Item)[] ? (T extends unknown[] ? true : Changeable<Item, Seen>)
+  : T extends object ? ([Names<T>] extends [never] ? false : Met<T, Seen> extends true ? false : { [K in Names<T>]: T[K] extends (...args: never[]) => unknown ? false
+      : Same<Pick<T, K>, Readonly<Pick<T, K>>> extends true ? Changeable<T[K], Seen | T> : true }[Names<T>])
   : false
 export type MustBeReadonly<T> = true extends Changeable<T>
   ? { readonly 'This must be readonly all the way down, or someone could change the file through it. Use record() and .readonly()': never }
