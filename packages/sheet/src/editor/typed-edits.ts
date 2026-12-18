@@ -2,20 +2,21 @@ import type { RawEdit } from '@office/core'
 import { quotedSheet, writeBox } from '../model/address.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { readingAt } from './cell-words.ts'
+import { choiceOfKeys } from './choice-keys.ts'
 import { closedBrackets } from './formula-words.ts'
 import { judgeTyped } from './input-rules.ts'
 import { copyCells, setCells, setStyle } from './raw-edits.ts'
 import { boxOfPick } from './states/choosing.ts'
-import type { Sent } from './states/sheet-editor.ts'
+import type { Sent } from './states/questions.ts'
 import { readTyped } from './typed-text.ts'
 
-export type TypedEdits = { readonly edits: readonly RawEdit[]; readonly says: string; readonly notice?: string } | { readonly message: string } | { readonly edits: readonly RawEdit[]; readonly says: string; readonly confirm: string; readonly yes: string }
-export function typedEdits(book: WorkbookReader, sheet: SheetReader, { at, text, everywhere }: Sent): TypedEdits {
+export type TypedEdits = { readonly edits: readonly RawEdit[]; readonly says: string; readonly notice?: string } | { readonly message: string } | { readonly says: string; readonly confirm: string }
+export function typedEdits(book: WorkbookReader, sheet: SheetReader, { at, text, everywhere, sure }: Sent): TypedEdits {
   const reading = readingAt(book, sheet, at), { value, format } = readTyped(text.startsWith('=') ? closedBrackets(text) : text, reading), name = `${quotedSheet(sheet.name)}!`, here = writeBox({ fromRow: at.row, toRow: at.row, fromColumn: at.column, toColumn: at.column })
   const judged = judgeTyped(book, sheet, at, value), says = `Type in ${here}`
   if (judged?.kind === 'stop') return { message: judged.message }
-  const areas = everywhere === undefined ? [here] : everywhere.picks.map((pick) => writeBox(boxOfPick(pick), pick.whole === 'sheet' ? 'rows' : pick.whole)), [first = here] = areas
+  const areas = everywhere === undefined ? [here] : choiceOfKeys(sheet, everywhere).picks.map((pick) => writeBox(boxOfPick(pick), pick.whole === 'sheet' ? 'rows' : pick.whole)), [first = here] = areas
   const alone = areas.length === 1 && first === here, edits = [setCells(name + here, [[value]]), ...(alone ? [] : areas.map((area) => copyCells(name + here, name + area, { what: 'formulas' }))), ...(format === undefined ? [] : areas.map((area) => setStyle(name + area, { numberFormat: format })))]
-  if (judged?.kind === 'warning') return { edits, says, confirm: judged.message, yes: 'Keep it' }
+  if (judged?.kind === 'warning') return sure === true ? { edits, says } : { says, confirm: judged.message }
   return { edits, says, ...(judged === undefined ? {} : { notice: judged.message }) }
 }

@@ -30,13 +30,13 @@ export function FormulaBar({ view }: Open): ReactNode {
   const begin = (event: MouseEvent<HTMLElement>): void => {
     event.preventDefault()
     const caret = letterAt(event.currentTarget, event) ?? text.length
-    if (field === undefined) view.typeIn(undefined, 'bar', Math.min(caret, text.length))
+    if (field === undefined) view.typing.typeIn(undefined, 'bar', Math.min(caret, text.length))
     else { view.send({ kind: 'type', with: { kind: 'place', place: 'bar' } }); view.send({ kind: 'type', with: { kind: 'caret', from: Math.min(caret, text.length), to: Math.min(caret, text.length) } }); view.takeKeys() }
   }
   const keep = (event: MouseEvent): void => { event.preventDefault() }
-  return <div className="ao-formula-bar">
+  return <div data-round="bar" className="ao-formula-bar">
     <NameBox view={view} />
-    <div className="ao-formula-keys" onMouseDown={keep}>{field === undefined ? <IconPress says="Functions" icon="sum" off={!look.canEdit} onPress={() => { run(view, 'functions') }} /> : <><IconPress says="Leave it as it was" icon="close" onPress={() => { view.send({ kind: 'cancel' }) }} /><IconPress says="Put it in the cell" icon="check" onPress={() => { view.finish() }} /></>}</div>
+    <div className="ao-formula-keys" onMouseDown={keep}>{field === undefined ? <IconPress says="Functions" icon="sum" off={!look.canEdit} onPress={() => { run(view, 'functions') }} /> : <><IconPress says="Leave it as it was" icon="close" onPress={() => { view.send({ kind: 'cancel' }) }} /><IconPress says="Put it in the cell" icon="check" onPress={() => { view.typing.finish() }} /></>}</div>
     <div className="ao-formula-room"><div className="ao-formula" data-typing={field === undefined ? 'no' : field.place === 'bar' ? 'here' : 'cell'} onMouseDown={look.canEdit ? begin : undefined}>{protectedHere ? '' : <Words text={text} caret={field?.to ?? -1} />}{'\u200b'}</div></div>
   </div>
 }

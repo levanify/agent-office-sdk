@@ -1,3 +1,4 @@
+import { growing, putGrown, withTables } from './names-that-grow.ts'
 import { isRefusal, record, refuse, UserText, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { readFormula } from '../calculator/formula-text.ts'
@@ -69,7 +70,9 @@ export function putTable(to: Recording, sheetId: SheetId, { id, name, area, head
   }
   const made = Table.parse({ firstColumn: false, lastColumn: false, rowStripes: true, columnStripes: false, look: 'TableStyleMedium2', ...old, ...look, id, name: words(name), area, headings, totals: old?.totals ?? false, columns, filter: filter && headings ? { ...old?.filter, columns: (old?.filter?.columns ?? []).filter((c) => columns.some((x) => x.column === c.column)), area: { ...area, ...(old?.totals === true ? { toRow: sheet.rows.keyAt(box.toRow - 1) } : {}) } } : undefined })
   const { tables } = to.sheet(sheetId).parts
-  to.part(sheetId, 'tables', old === undefined ? [...tables, made] : tables.map((t) => (t.id === id ? made : t)))
+  const next = old === undefined ? [...tables, made] : tables.map((t) => (t.id === id ? made : t)), grown = old?.name === name ? [] : growing(to.book, name, withTables(to.book, sheetId, next))
+  to.part(sheetId, 'tables', next)
+  putGrown(to, grown)
   if (renamed.size > 0) renameHeadings(to, name, renamed)
   const filtered = old?.filter === undefined ? undefined : boxIn(sheet, old.filter.area)
   if (filtered !== undefined && made.filter?.columns.length !== old?.filter?.columns.length) releaseRows(to, sheetId, filtered)

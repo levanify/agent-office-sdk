@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { isApple } from '@office/draw/editor'
+import { isApple, typesText } from '@office/draw/editor'
 import { deletePicture } from './command-edits.ts'
 import { command, commands, run, runCommand, type Command, type CommandName } from './commands.ts'
 import type { DocView } from './doc-view.ts'
@@ -28,7 +28,7 @@ export function shownKeys(name: CommandName, apple: boolean): string | undefined
 }
 const ofWriter: ReadonlySet<CommandName> = new Set<CommandName>(['cut', 'copy', 'paste', 'pasteText', 'selectAll', 'undo', 'redo'])
 const isOfWriter = (name: string): boolean => [...ofWriter].some((n) => n === name)
-const pressedCommand = (event: KeyboardEvent): Command | undefined => { const apple = isApple(); return Object.entries<Command>(commands).find(([name, c]) => !isOfWriter(name) && c.keys?.some((keys) => matches(keys, event, apple)) === true)?.[1] }
+const pressedCommand = (event: KeyboardEvent): Command | undefined => { const apple = isApple(); return typesText(event, apple) ? undefined : Object.entries<Command>(commands).find(([name, c]) => !isOfWriter(name) && c.keys?.some((keys) => matches(keys, event, apple)) === true)?.[1] }
 function leavePicture(view: DocView, picture: string, by: number): void {
   const spot = pictureSpot(view.doc, picture)
   view.send({ kind: 'choosePicture', picture: undefined })
@@ -58,7 +58,7 @@ export function pressed(view: DocView, event: KeyboardEvent): boolean {
   if (found !== undefined) { runCommand(view, found); return done() }
   if (picture !== undefined && !event.metaKey && !event.ctrlKey && onPicture(view, picture, event)) return done()
   if (picture !== undefined && (event.metaKey || event.ctrlKey) && /^(?:Arrow|Home$|End$|Page)/.test(event.key)) leavePicture(view, picture, 0)
-  if (picture !== undefined && event.key.length === 1 && !event.metaKey && !event.ctrlKey) leavePicture(view, picture, 1)
+  if (picture !== undefined && event.key.length === 1 && !event.metaKey && (!event.ctrlKey || typesText(event, isApple()))) leavePicture(view, picture, 1)
   if (event.key === 'F3') { view.openPanel(view.panel === 'find' ? undefined : 'find'); return done() }
   return false
 }

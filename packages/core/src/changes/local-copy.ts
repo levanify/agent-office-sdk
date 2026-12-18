@@ -5,7 +5,7 @@ import { OpenArtifact, type Attempt } from './open-artifact.ts'
 import type { Change, Recorded, StoredEdit } from './change.ts'
 
 export interface Waiting { readonly turn: number; readonly base: number; readonly changeId: string; readonly recorded: Recorded; readonly says: string; readonly results: 'same' | 'behind' }
-export interface Lost { readonly turn: number; readonly edits: readonly StoredEdit[]; readonly says: string; readonly reason: string; readonly message: string }
+export interface Lost { readonly turn: number; readonly changeId: string; readonly edits: readonly StoredEdit[]; readonly says: string; readonly reason: string; readonly message: string }
 
 export class LocalCopy<Reader, Writer extends Reader> {
   readonly #type: ArtifactType<string, Reader, Writer>
@@ -24,16 +24,16 @@ export class LocalCopy<Reader, Writer extends Reader> {
   get version(): number { return this.#version }
   get waiting(): readonly Waiting[] { return this.#waiting }
 
-  edit(edits: readonly RawEdit[], context: Context, changeId: string, says: string): Waiting | Attempt {
-    return this.#wait(this.#file.request(edits, context, undefined, {}, this.#waiting.some((w) => w.results === 'behind') ? 'behind' : 'up to date'), changeId, says)
+  edit(edits: readonly RawEdit[], context: Context, changeId: string, says: string, since = this.#revision): Waiting | Attempt {
+    return this.#wait(this.#file.request(edits, context, undefined, {}, this.#waiting.some((w) => w.results === 'behind') ? 'behind' : 'up to date'), changeId, says, since)
   }
   again(edits: readonly StoredEdit[], changeId: string, says: string): Waiting | Attempt {
-    return this.#wait(this.#file.accept(edits, undefined), changeId, says)
+    return this.#wait(this.#file.accept(edits, undefined), changeId, says, this.#revision)
   }
   #results(): Waiting['results'] { return this.#file.behind ? 'behind' : 'same' }
-  #wait(recorded: Recorded | Attempt, changeId: string, says: string): Waiting | Attempt {
+  #wait(recorded: Recorded | Attempt, changeId: string, says: string, since: number): Waiting | Attempt {
     if ('refusal' in recorded) return recorded
-    const waiting = { turn: ++this.#turn, base: this.#revision, changeId, recorded, says, results: this.#results() }
+    const waiting = { turn: ++this.#turn, base: Math.min(since, this.#revision), changeId, recorded, says, results: this.#results() }
     this.#waiting = [...this.#waiting, waiting]
     this.#version++
     return waiting
@@ -60,7 +60,7 @@ export class LocalCopy<Reader, Writer extends Reader> {
     if (lost === undefined) return []
     this.#version++
     const others = this.#below(this.#waiting.filter((w) => w !== lost), () => undefined)
-    return [{ turn, edits: lost.recorded.edits, says: lost.says, reason: refusal.refused, message: refusal.message }, ...others]
+    return [{ turn, changeId: lost.changeId, edits: lost.recorded.edits, says: lost.says, reason: refusal.refused, message: refusal.message }, ...others]
   }
   reload(snapshot: Uint8Array, revision: number, saved: ReadonlySet<string>): readonly Lost[] {
     const again = this.#waiting.filter((w) => !saved.has(w.changeId))
@@ -81,7 +81,7 @@ export class LocalCopy<Reader, Writer extends Reader> {
     const lost: Lost[] = []
     for (const w of list) {
       const recorded = this.#file.accept(w.recorded.edits, undefined)
-      if ('refusal' in recorded) lost.push({ turn: w.turn, edits: w.recorded.edits, says: w.says, reason: recorded.refusal.refused, message: recorded.refusal.message })
+      if ('refusal' in recorded) lost.push({ turn: w.turn, changeId: w.changeId, edits: w.recorded.edits, says: w.says, reason: recorded.refusal.refused, message: recorded.refusal.message })
       else this.#waiting = [...this.#waiting, { ...w, recorded, results: this.#results() }]
     }
     return lost

@@ -137,7 +137,7 @@ export class MarksPaint {
     const spots = chosenSpots(page, choice), hover = view.hover === undefined || choice.shapes.includes(view.hover) || drag !== undefined ? undefined : spotOf(page, view.hover)
     if (hover !== undefined) outlined(context, stage, hover.position, colours.hover, 1.5)
     const { copied } = view
-    if (copied?.slide === page.entry.id) for (const id of copied.shapes) { const spot = spotOf(page, id); if (spot !== undefined) { if (copied.cut) { trace(context, stage, spot.position); context.fillStyle = colours.dim; context.fill() } outlined(context, stage, spot.position, colours.chosen, 1.5, [5, 3]) } }
+    if (copied?.slide === page.entry.id) for (const id of copied.shapes) { const spot = spotOf(page, id); if (spot !== undefined) { if (copied.cut !== undefined) { trace(context, stage, spot.position); context.fillStyle = colours.dim; context.fill() } outlined(context, stage, spot.position, colours.chosen, 1.5, [5, 3]) } }
     if (dragged?.copyBy !== undefined) { const { x, y } = dragged.copyBy, by = { x: stage.x + x * stage.scale, y: stage.y + y * stage.scale, scale: stage.scale }; for (const s of page.spots) if (s.drawn !== undefined && (choice.shapes.includes(s.id) || s.groups.some((g) => choice.shapes.includes(g)))) paint(view, context, by, s.drawn.instructions) }
     if (state.doing.kind === 'cropping') this.#crop(view, context, stage, spots[0]); else this.#choice(view, context, stage, spots, dragged?.copyBy)
     if (question !== undefined && (question.kind === 'refused' || question.kind === 'lost')) for (const id of question.at) { const spot = spotOf(page, id); if (spot !== undefined) outlined(context, stage, spot.position, colours.bad, 2.5) }

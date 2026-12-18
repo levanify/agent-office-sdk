@@ -6,7 +6,7 @@ import { withSheet } from './command-edits.ts'
 import { draftOf, hasLook, newDraft, ruleSaid, startStops, twoLimits, type FormatDraft, type StopDraft, type When } from './format-draft.ts'
 import { IconSet } from './icon-set.tsx'
 import { LookPart } from './look-part.tsx'
-import type { Open } from './panel-fields.tsx'
+import { useEditAsOpened, type Open } from './panel-fields.tsx'
 import { setConditionalFormats } from './raw-edits.ts'
 import { averageNames, compareNames, endNames, iconSetNames, periodNames, ruleKinds, scalePresets, textNames } from './rule-choices.data.ts'
 import { cellsOfRule, formatNumber, groundOfRule, oneBlock } from './rule-cells.ts'
@@ -48,6 +48,7 @@ function About({ view, draft, onChange }: Drafting): ReactNode {
   }
 }
 export function FormatRuleForm({ view, initialRule, onDone }: Open & { readonly initialRule: FormatRule | undefined; readonly onDone: () => void }): ReactNode {
+  const edit = useEditAsOpened(view)
   const [cells, setCells] = useState(() => (initialRule === undefined ? chosenCells(view) : cellsOfRule(view.sheet, initialRule.areas))), [draft, setDraft] = useState<FormatDraft>(() => (initialRule === undefined ? newDraft : draftOf(groundOfRule(view, initialRule.areas), initialRule))), [asked] = useState(cells), [wrong, setWrong] = useState<string>()
   const change = (to: Partial<FormatDraft>): void => { setWrong(undefined); setDraft({ ...draft, ...to }) }, kind = (when: When): void => { change({ when, stops: startStops(when, draft.icons) }) }
   const save = (): void => {
@@ -55,8 +56,8 @@ export function FormatRuleForm({ view, initialRule, onDone }: Open & { readonly 
     if ('wrong' in said) { setWrong(said.wrong); return }
     if (cells !== asked && cells.includes(',')) { setWrong(oneBlock); return }
     if (initialRule !== undefined && number === undefined) { setWrong('Somebody deleted this rule while you changed it'); return }
-    const range = withSheet(view, cells), edit = number === undefined ? { range, rules: [said.ok], keepOthers: true } : { only: { sheet: view.sheet.name, rule: number }, rules: [said.ok], ...(cells === asked ? {} : { range }) }
-    if (view.edit([setConditionalFormats(edit)], number === undefined ? 'Add a conditional format' : 'Change a conditional format')) onDone()
+    const range = withSheet(view, cells), rules = number === undefined ? { range, rules: [said.ok], keepOthers: true } : { only: { sheet: view.sheet.name, rule: number }, rules: [said.ok], ...(cells === asked ? {} : { range }) }
+    if (edit([setConditionalFormats(rules)], number === undefined ? 'Add a conditional format' : 'Change a conditional format')) onDone()
   }
   return <Part title={initialRule === undefined ? 'New rule' : 'Change the rule'}>
     <CellsEntry view={view} says="Cells" value={cells} onChange={(next) => { setWrong(undefined); setCells(next) }} />

@@ -32,7 +32,7 @@ function Tab({ view, sheet, chosen }: Open & { readonly sheet: TabShown; readonl
 export function SheetTabs({ view }: Open): ReactNode {
   const { sheet, canEdit } = usePart(view.followers, 'state', () => view.look)
   const sheets = useRead(view.host, ({ reader }) => reader.sheets.map(({ id, name, visibility, parts: { view: { tabColour } } }): TabShown => ({ id, name, visibility, colour: tabColour === undefined ? undefined : view.measured().metrics.looks.colour(tabColour) })))
-  return <div className="ao-tabs">
+  return <div data-round="bar" className="ao-tabs">
     <Menu says="All sheets" icon="menu" items={sheets.filter((s) => s.visibility !== 'veryHidden').map((s) => ({ says: s.visibility === 'hidden' ? `${s.name} (hidden)` : s.name, on: s.id === sheet, onPress: () => { if (s.visibility === 'hidden') view.edit([{ edit: 'setSheetView', sheet: s.name, hidden: false }], 'Show a sheet'); view.showSheet(s.id) } }))} />
     {canEdit ? <IconPress says="Add a sheet" icon="plus" onPress={() => { addTab(view) }} /> : null}
     <div className="ao-tab-list" role="tablist" aria-label="Sheets">{sheets.filter((s) => s.visibility === 'visible' || s.id === sheet).map((s) => <Tab key={s.id} view={view} sheet={s} chosen={s.id === sheet} />)}</div>

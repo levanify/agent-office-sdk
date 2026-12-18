@@ -115,6 +115,20 @@ describe('an agent at work beside a chat', () => {
     expect(await cellsOf(nia, id, 'Sheet1!B2:E5')).toEqual([[1320, 1485, null, null], [-800, -870, null, null], [520, 615, null, null], [null, null, null, 'still here']])
     await context.close()
   })
+  it('U03 T22 raises every number that the person selected, also far down, keeps every digit, and leaves text and formulas alone', async () => {
+    const { page, context } = await opens(), rows = 1_200
+    await builds(page)
+    const id = await newest('spreadsheet')
+    await nia.edit(id, [{ edit: 'setStyle', range: 'H1:H1200', numberFormat: '@' }, { edit: 'setCells', at: 'Sheet1!G1', values: Array.from({ length: rows }, (_, row) => [row === 0 ? 0.0123 : row === 1 ? '=G1*2' : 100, 'as it is']) }])
+    await toCell(page, `G1:H${rows}`)
+    await ask(page, 'Raise what I selected by 10%')
+    await gate.pass()
+    await page.getByText('went up by 10%').waitFor()
+    await page.getByText('1199 numbers changed by 10%').waitFor()
+    expect(await cellsOf(nia, id, 'Sheet1!G1:H3')).toEqual([[0.01353, 'as it is'], [0.02706, 'as it is'], [110, 'as it is']])
+    expect(await cellsOf(nia, id, `Sheet1!G${rows}:H${rows}`)).toEqual([[110, 'as it is']])
+    await context.close()
+  })
   it('U03 U04 says when an agent stops halfway, and still takes back what it did', async () => {
     const { page, context } = await opens()
     await page.getByRole('button', { name: 'Build the budget' }).click()

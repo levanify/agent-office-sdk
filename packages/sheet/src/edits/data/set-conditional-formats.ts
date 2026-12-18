@@ -55,7 +55,7 @@ export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
     }
     return { sheet: at.sheet.id, area: at.area, rules: made, keepOthers, ...(one === undefined ? {} : { only: { id: one.id, areas: range === undefined ? one.areas : [at.area], gone: rules === null, ...(place === undefined ? {} : { place: amount(place) }) } }) }
   },
-  check: (book, { sheet, area, rules, only }) => within(hereOf(book, sheet, area), 'That range', (here) => (only === undefined || here.sheet.parts.formatRules.some((r) => r.id === only.id) ? saysNo(whyProtected(here.sheet, 'formatCells', 'changing formats')) ?? whyNotWorkedOut(book, formulasIn(rules)) : missing('That rule'))),
+  check: (book, { sheet, area, rules, only }) => within(hereOf(book, sheet, area), 'That range', (here) => (only === undefined || here.sheet.parts.formatRules.some((r) => r.id === only.id) ? saysNo(whyProtected(here.sheet, 'formatCells', 'changing formats')) ?? whyNotWorkedOut(book, sheet, formulasIn(rules)) : missing('That rule'))),
   touches: (book, { sheet, area, rules, only }) => {
     const here = hereOf(book, sheet, area), touches = new Touches(book)
     if (here !== undefined) touches.boxes(here.sheet, only === undefined ? [here.box] : [...only.areas, ...here.sheet.parts.formatRules.find((r) => r.id === only.id)?.areas ?? []].flatMap((a) => boxIn(here.sheet, a) ?? []), 'writes', 'format')

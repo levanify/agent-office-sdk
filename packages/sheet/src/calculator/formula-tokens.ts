@@ -1,4 +1,5 @@
 import type { Reference } from '../model/cell.ts'
+import { SheetId } from '../model/ids.ts'
 import { laterFunctions, sheetFunctions } from './later-functions.data.ts'
 
 export interface SheetWords { readonly book: string | undefined; readonly first: string; readonly last: string | undefined }
@@ -8,6 +9,11 @@ export type Token =
   | { readonly kind: 'word'; readonly text: string; readonly sheet: SheetWords | undefined; readonly called: boolean }
   | { readonly kind: 'table'; readonly text: string; readonly table: string }
   | { readonly kind: 'reference'; readonly reference: Reference }
+
+const bound = '\u0001'
+export const bindSheet = (id: SheetId): string => `${bound}${id}`
+export const boundSheet = (name: string): SheetId | undefined => (name.startsWith(bound) ? SheetId.parse(name.slice(1)) : undefined)
+export const boundWords = /'\u0001([^']+)'!((?:\\|[A-Za-z_\u0080-\uffff])[\w.\\?\u0080-\uffff]*)/g
 
 export class Unreadable extends Error { readonly kind = 'unreadable' }
 

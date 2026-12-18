@@ -1,7 +1,10 @@
 import { constants, createCipheriv, createDecipheriv, privateDecrypt, publicEncrypt, randomBytes, type KeyObject } from 'node:crypto'
 import type { FileHandle } from 'node:fs/promises'
 
-export class CannotOpen extends Error {}
+export class CannotOpen extends Error {
+  readonly reason: 'damaged' | 'cut_off' | 'other_version' | 'other_server'
+  constructor(reason: CannotOpen['reason'], says: string, options?: ErrorOptions) { super(says, options); this.reason = reason }
+}
 export const kinds = ['begin', 'rows', 'file', 'part', 'end'] as const
 export type Kind = (typeof kinds)[number]
 export interface Piece { readonly lock: number; readonly kind: Kind; readonly bytes: Uint8Array }
@@ -19,7 +22,7 @@ function unsealed(key: Uint8Array, about: string, { nonce, tag, data }: { readon
   const cipher = createDecipheriv(way, key, nonce)
   cipher.setAAD(Buffer.from(about))
   cipher.setAuthTag(tag)
-  try { return Buffer.concat([cipher.update(data), cipher.final()]) } catch (error) { throw new CannotOpen('This archive does not open with these keys, or it was changed on the way. Nothing was changed here', { cause: error }) }
+  try { return Buffer.concat([cipher.update(data), cipher.final()]) } catch (error) { throw new CannotOpen('damaged', 'This archive does not open with these keys, or it was changed on the way. Nothing was changed here', { cause: error }) }
 }
 const aboutPiece = (archive: string, index: number, lock: number): string => `${archive} ${index} ${lock}`
 
@@ -40,20 +43,20 @@ export class ArchiveWriter {
 }
 async function exactly(file: FileHandle, at: number, length: number): Promise<Buffer | undefined> {
   const { buffer, bytesRead } = await file.read(Buffer.alloc(length), 0, length, at)
-  if (bytesRead !== 0 && bytesRead < length) throw new CannotOpen('This archive is cut off. Copy it again')
+  if (bytesRead !== 0 && bytesRead < length) throw new CannotOpen('cut_off', 'This archive is cut off. Copy it again')
   return bytesRead === 0 ? undefined : buffer
 }
 export async function* piecesIn(file: FileHandle, archive: string, locks: readonly Uint8Array[]): AsyncIterable<Piece> {
   let at = 0, ended = false
   for (let index = 0; ; index++) {
     const start = await exactly(file, at, head)
-    if (start === undefined) { if (!ended) throw new CannotOpen('This archive is cut off. Copy it again'); return }
+    if (start === undefined) { if (!ended) throw new CannotOpen('cut_off', 'This archive is cut off. Copy it again'); return }
     const length = start.readUInt32BE(0), lock = start.readUInt32BE(4), key = locks[lock]
-    if (ended || key === undefined || length > largest) throw new CannotOpen('This archive was changed on the way. Copy it again')
+    if (ended || key === undefined || length > largest) throw new CannotOpen('damaged', 'This archive was changed on the way. Copy it again')
     const data = await exactly(file, at + head, length)
-    if (data === undefined) throw new CannotOpen('This archive is cut off. Copy it again')
+    if (data === undefined) throw new CannotOpen('cut_off', 'This archive is cut off. Copy it again')
     const open = unsealed(key, aboutPiece(archive, index, lock), { nonce: start.subarray(8, 20), tag: start.subarray(20, 36), data }), kind = kinds[open[0] ?? kinds.length]
-    if (kind === undefined) throw new CannotOpen('This archive was made by another version of the server')
+    if (kind === undefined) throw new CannotOpen('other_version', 'This archive was made by another version of the server')
     ended = kind === 'end'
     yield { lock, kind, bytes: open.subarray(1) }
     at += head + length
@@ -67,6 +70,6 @@ export function sealedFor(to: KeyObject, about: string, text: string): SealedTex
 }
 export function openedWith(own: KeyObject, about: string, { key, nonce, tag, data }: SealedText): string {
   const bytes = (text: string): Buffer => Buffer.from(text, 'base64')
-  const unlocked = ((): Buffer => { try { return privateDecrypt(padded(own), bytes(key)) } catch (error) { throw new CannotOpen('These keys were made for another server. The code has to come from this one', { cause: error }) } })()
+  const unlocked = ((): Buffer => { try { return privateDecrypt(padded(own), bytes(key)) } catch (error) { throw new CannotOpen('other_server', 'These keys were made for another server. The code has to come from this one', { cause: error }) } })()
   return unsealed(unlocked, about, { nonce: bytes(nonce), tag: bytes(tag), data: bytes(data) }).toString('utf8')
 }

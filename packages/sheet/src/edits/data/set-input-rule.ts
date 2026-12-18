@@ -48,7 +48,7 @@ export const setInputRule = defineEdit<WorkbookReader, Workbook>()({
     })
     return { sheet: at.sheet.id, area: at.area, rule: next, ...same }
   },
-  check: (book, { sheet, area, rule, only }) => within(hereOf(book, sheet, area), 'That range', (here) => (only === undefined || here.sheet.parts.inputRules.some((r) => r.id === only.id) ? undefined : missing('That rule')) ?? saysNo(whyGuarded(here.sheet, 'changing input rules')) ?? whyNotWorkedOut(book, [rule?.first, rule?.second]) ?? (rule?.kind === 'list' && rule.first !== undefined ? whyNotChoices(book, sheet, rule.first) : undefined)),
+  check: (book, { sheet, area, rule, only }) => within(hereOf(book, sheet, area), 'That range', (here) => (only === undefined || here.sheet.parts.inputRules.some((r) => r.id === only.id) ? undefined : missing('That rule')) ?? saysNo(whyGuarded(here.sheet, 'changing input rules')) ?? whyNotWorkedOut(book, sheet, [rule?.first, rule?.second]) ?? (rule?.kind === 'list' && rule.first !== undefined ? whyNotChoices(book, sheet, rule.first) : undefined)),
   touches: (book, { sheet, area, rule, only }) => {
     const here = hereOf(book, sheet, area), touches = new Touches(book)
     if (here !== undefined) touches.boxes(here.sheet, only === undefined ? [here.box] : [...only.areas, ...here.sheet.parts.inputRules.find((r) => r.id === only.id)?.areas ?? []].flatMap((a) => boxIn(here.sheet, a) ?? []), 'writes', 'format')

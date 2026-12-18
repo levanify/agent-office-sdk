@@ -1,0 +1,62 @@
+import type { FileHost } from '@office/core'
+import { describe, expect, it } from 'vitest'
+import { Link } from '../../model/margin.ts'
+import { Lifetime } from './lifetime.ts'
+import { LinkStates } from './link-states.ts'
+
+interface Read { margin: { links: readonly Link[] }; addressOf: (at: Link['at']) => string }
+const link = (artifact: string, revision: number): Link => Link.parse({ id: 'l_one', at: 'k_1', kind: 'derived_from', artifact, address: 'Sales!B4', revision, mark: 'm1', value: 4, shown: '4', state: 'current' })
+const answer = (artifact: string, state: string, revision = 1): unknown => ({ revision, sources: [{ place: 'body/1', id: artifact, from: 'Sales!B4 in "Budget"', value: '4', state }] })
+class Page extends EventTarget { readonly visibilityState = 'visible' }
+class File {
+  links: readonly Link[] = [link('a_one', 1)]
+  waiting = 0
+  #version = 0
+  readonly asked: ((reply: unknown) => void)[] = []
+  readonly #listeners = new Set<() => void>()
+  readonly host: Pick<FileHost<Read>, 'view' | 'subscribe' | 'ask'> = {
+    view: () => ({ id: 'a_me', reader: { margin: { links: this.links }, addressOf: () => 'body/1' }, version: this.#version, revision: 1, title: '', role: 'owner', me: undefined, people: [], held: new Map(), waiting: this.waiting, unfinished: 0, connected: true, canUndo: false, canRedo: false, lost: [], notices: [] }),
+    subscribe: (go) => { this.#listeners.add(go); return () => this.#listeners.delete(go) },
+    ask: (_action, _input, reply) => new Promise((go) => { this.asked.push((said) => { go(reply.parse(said)) }) }),
+  }
+  readonly states = new LinkStates(this.host, () => undefined, () => undefined)
+  readonly lifetime = new Lifetime()
+  readonly changes = (links: readonly Link[], waiting: number): void => { this.links = links; this.waiting = waiting; this.#version++; for (const go of this.#listeners) go() }
+  readonly answers = async (said: unknown): Promise<void> => { this.asked.shift()?.(said); await new Promise((go) => { setTimeout(go, 0) }) }
+  get state(): string | undefined { return this.states.all[0]?.state }
+}
+const opened = (): File => { const file = new File(); file.states.begin(file.lifetime, new Page()); return file }
+describe('is a linked number still the number of its source', () => {
+  it('W13 shows what the server found for this very link', async () => {
+    const file = opened()
+    expect(file.state).toBe('not_checked_yet')
+    await file.answers(answer('a_one', 'changed'))
+    expect(file.state).toBe('changed')
+    file.lifetime.close()
+  })
+  it('W13 does not take the answer about the source before for the new source of the same cell', async () => {
+    const file = opened()
+    file.changes([link('a_two', 1)], 1)
+    await file.answers(answer('a_one', 'current'))
+    expect(file.state).toBe('not_checked_yet')
+    file.lifetime.close()
+  })
+  it('W13 does not call a number up to date before it was looked at, also when others were', async () => {
+    const file = opened()
+    await file.answers(answer('a_one', 'current'))
+    expect(file.state).toBe('current')
+    file.changes([link('a_one', 2)], 0)
+    expect(file.state).toBe('not_checked_yet')
+    file.lifetime.close()
+  })
+  it('W13 asks only when the server has what is on the page', async () => {
+    const file = new File()
+    file.waiting = 1
+    file.states.begin(file.lifetime, new Page())
+    expect(file.asked.length).toBe(0)
+    file.changes(file.links, 0)
+    expect(file.asked.length).toBe(1)
+    file.lifetime.close()
+    await Promise.resolve()
+  })
+})

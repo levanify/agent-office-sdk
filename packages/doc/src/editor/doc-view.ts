@@ -1,4 +1,4 @@
-import { placeFrom, type FileHost, type PersonHere, type RawEdit } from '@office/core'
+import { placeFrom, type FileHost, type RawEdit } from '@office/core'
 import type { FontBook } from '@office/draw'
 import { Followers, Lifetime, LinkStates, nothingHasKeys, oncePerFrame, onPage, plainMessage, pointIn, scrollTo, scrolledTo, watchSize, type Spot, type Stretch } from '@office/draw/editor'
 import { everyElement, type Element } from '@office/ooxml'
@@ -8,6 +8,7 @@ import { blockIn } from '../read/places.ts'
 import { readSpot } from '../model/address.ts'
 import type { TextStyleInput } from '../model/style-input.ts'
 import { deskEdge, deskOf, frameOnDesk, heldAt, leastZoom, mostZoom, pagesSeen, pixelsPerPoint, scrollForHeld, scrollToShow, type Desk, type Held } from './desk.ts'
+import { DocDrafts } from './doc-drafts.ts'
 import { DocPictures } from './doc-pictures.ts'
 import { DocWriting } from './doc-writing.ts'
 import { edgesOf } from './edge-facts.ts'
@@ -41,6 +42,7 @@ export class DocView {
   readonly followers = new Followers()
   readonly pictures = new DocPictures()
   readonly writing: DocWriting
+  readonly drafts = new DocDrafts(this)
   readonly margin = new MarginMarks()
   readonly links: LinkStates
   readonly #paint: PaintOn
@@ -69,6 +71,7 @@ export class DocView {
   #here = ''
   #anchors: readonly Anchor[] = []
   #keep = false
+  #keptAt = 0
   #wish: { readonly kind: 'to'; readonly x: number; readonly y: number } | { readonly kind: 'spot'; readonly spot: Spot } | { readonly kind: 'held'; readonly held: Held } | undefined
   #comment: string | undefined
   #found: readonly Found[] = []
@@ -137,7 +140,7 @@ export class DocView {
     this.#ask()
     this.#wantFonts(lifetime)
     if (nothingHasKeys()) this.takeKeys()
-    return () => { this.host.release(); lifetime.close() }
+    return () => { lifetime.close() }
   }
   #wantFonts(lifetime: Lifetime): void {
     const { formatting } = this.doc, names = new Set<string>([formatting.sheet.theme.major.latin, formatting.sheet.theme.minor.latin].filter((n) => n !== ''))
@@ -174,20 +177,23 @@ export class DocView {
     return this.#desk
   }
   #wished(desk: Desk): { readonly x: number; readonly y: number } | undefined {
-    const wish = this.#wish
+    if (!this.#arrived) return undefined
+    const wish = this.#wish, kept = this.#keep && Math.abs(desk.y - this.#keptAt) < 1 ? this.#kept(desk) : undefined
     this.#wish = undefined
-    const kept = this.#keep ? this.#kept(desk) : undefined
     this.#keep = false
+    this.#own = false
     if (wish?.kind === 'held') return scrollForHeld(desk, wish.held)
     if (wish?.kind !== 'spot') return wish ?? kept
     const at = this.#frameOf(wish.spot, desk)
     return at === undefined ? kept : scrollToShow(kept === undefined ? desk : { ...desk, ...kept }, at) ?? kept
   }
-  #frameOf(spot: Spot, desk: Desk): ReturnType<typeof frameOnDesk> { this.#source.upTo(spot.block); const caret = this.writing.text().caretOf(spot); return caret === undefined ? undefined : frameOnDesk(desk, caret.page, { x: caret.x, y: caret.y, width: 1, height: caret.height }) }
+  #frameOf(spot: Spot, desk: Desk): ReturnType<typeof frameOnDesk> { const caret = this.writing.text().caretOf(spot); return caret === undefined ? undefined : frameOnDesk(desk, caret.page, { x: caret.x, y: caret.y, width: 1, height: caret.height }) }
   #kept(desk: Desk): { readonly x: number; readonly y: number } | undefined {
-    const order = this.#own ? this.#anchors.filter((a) => !a.caret) : this.#anchors, there = order.find((a) => this.doc.find(readBlockId(a.block) ?? this.doc.body.id)?.name === 'w:p'), now = there === undefined ? undefined : this.#frameOf({ block: there.block, at: 0 }, desk)
+    const there = this.#anchor, now = there === undefined ? undefined : this.#frameOf({ block: there.block, at: 0 }, desk)
     return there === undefined || now === undefined || Math.abs(now.y - desk.y - there.y) < 0.75 ? undefined : { x: desk.x, y: Math.max(0, now.y - there.y) }
   }
+  get #anchor(): Anchor | undefined { return this.#anchors.find((a) => !(this.#own && a.caret) && this.doc.find(readBlockId(a.block) ?? this.doc.body.id)?.name === 'w:p') }
+  get #arrived(): boolean { const wish = this.#wish, anchor = this.#keep ? this.#anchor : undefined; return (wish?.kind !== 'spot' || this.#source.reaches(wish.spot.block)) && (anchor === undefined || this.#source.reaches(anchor.block)) }
   #anchorsNow(desk: Desk): readonly Anchor[] {
     const { pages } = this, { head } = this.writing.writer.state, out: Anchor[] = [], put = (block: string, caret: boolean): void => { const at = this.writing.text().caretOf({ block, at: 0 }), frame = at === undefined ? undefined : frameOnDesk(desk, at.page, { x: at.x, y: at.y, width: 1, height: at.height }); if (frame !== undefined) out.push({ block, y: frame.y - desk.y, caret }) }
     const caret = this.writing.text().caretOf(head), seen = caret === undefined ? undefined : frameOnDesk(desk, caret.page, { x: caret.x, y: caret.y, width: 1, height: caret.height })
@@ -201,12 +207,11 @@ export class DocView {
     this.#spacer.style.width = `${desk.wide}px`
     this.#spacer.style.height = `${desk.high}px`
     const to = this.#wished(desk)
-    this.#own = false
     if (to !== undefined) { scrollTo(this.#scroller, to.x, to.y); desk = this.#measure() ?? desk }
     const laid = this.pages
     this.#paint.pages(this, this.#canvas, desk, laid)
     this.#paint.marks(this, this.#marks, desk, laid)
-    this.#anchors = this.#anchorsNow(desk)
+    if (!this.#keep) { this.#anchors = this.#anchorsNow(desk); this.#keptAt = desk.y }
     const more = pagesSeen(desk).flatMap((p) => laid.page(p.index)?.notExact ?? []).filter((says) => !this.#notExact.includes(says))
     if (more.length > 0) this.#notExact = [...new Set([...this.#notExact, ...more])]
     this.#pageNow = pagesSeen({ ...desk, y: desk.y + desk.height / 3, height: 1 })[0]?.index ?? pagesSeen(desk)[0]?.index ?? 0
@@ -221,8 +226,8 @@ export class DocView {
     this.#going = true
     let left = 12
     const step = (): void => {
-      const done = this.#source.more(slice)
-      if (!done && --left > 0) { this.#lifetime.frame(step); return }
+      const isOnTheWay = !this.#arrived, done = this.#source.more(slice)
+      if (!done && --left > 0 && !(isOnTheWay && this.#arrived)) { this.#lifetime.frame(step); return }
       this.#going = false
       if (done) this.followers.tell('state')
       this.ask()
@@ -280,17 +285,7 @@ export class DocView {
     this.ask()
     this.takeKeys()
   }
-  readonly hold = (block: string): void => {
-    const id = readBlockId(block)
-    if (id === undefined) return
-    const taken = (person: PersonHere | undefined): void => {
-      const draft = person === undefined || this.writing.writer.draft?.block !== block ? undefined : this.writing.writer.drop()
-      if (person === undefined) return
-      if (draft === undefined) { this.say(`${person.name} is typing in this paragraph`); return }
-      this.send({ kind: 'ask', question: { kind: 'notSaved', place: block, text: draft.text, why: 'locked', message: `${person.name} is typing in this paragraph. Wait until they are done` } })
-    }, report = (): void => { this.say('We cannot ask whether somebody else is typing in this paragraph') }
-    this.host.hold(this.doc.placeOf(id)).then(taken, report)
-  }
+  readonly changes = (): void => { this.#own = true }
   #request(edits: readonly RawEdit[], says: string): string | undefined {
     this.#own = true
     return this.host.edit(edits, says)?.refusal.message
@@ -300,12 +295,6 @@ export class DocView {
     if (allows === undefined || edits.some((e) => e[allows] === true)) return false
     this.send({ kind: 'ask', question: { kind: 'confirm', says, yes: 'Do it anyway', message: plainMessage(message), edits: edits.map((e) => ({ ...e, [allows]: true })) } })
     return true
-  }
-  readonly save = (edits: readonly RawEdit[], says: string, { block, text }: { readonly block: string; readonly text: string }): boolean => {
-    const message = this.#request(edits, says)
-    if (message === undefined) { this.host.release(); return true }
-    if (!this.#refused(message, edits, says)) this.send({ kind: 'ask', question: text.trim() === '' ? { kind: 'refused', says, message: plainMessage(message) } : { kind: 'notSaved', place: block, text, why: 'refused', message: plainMessage(message) } })
-    return false
   }
   readonly edit = (edits: readonly RawEdit[], says: string, after?: After): boolean => {
     this.writing.writer.settle()

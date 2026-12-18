@@ -1,5 +1,5 @@
-import { contractVersion, LocalCopy, refuse, UserText, type ArtifactType, type Attempt, type Change, type FileHost, type FileKind, type FileView, type FromServer, type Lost, type PersonHere, type RawEdit, type Role } from '@office/core'
-import { Lifetime } from '@office/draw/editor'
+import { atLeast, contractVersion, LocalCopy, refuse, UserText, type ArtifactType, type Attempt, type Change, type Draft, type Drafting, type FileHost, type FileKind, type FileView, type FromServer, type Lost, type PersonHere, type RawEdit, type Role } from '@office/core'
+import { Drafts, Lifetime, type Kept } from '@office/draw/editor'
 import type { Comment, HasMargin, Source } from '@office/draw'
 import { CatchUp } from './catch-up.ts'
 import { EditContext } from './edit-context.ts'
@@ -7,6 +7,8 @@ import { report, type Failure } from './failure.ts'
 import { Holds } from './holds.ts'
 import { LiveLine, type LineState } from './live-line.ts'
 import { OwnSteps } from './own-steps.ts'
+import { ServerWork } from './server-work.ts'
+import { standing, type Finished } from './standing.ts'
 import type { Snapshot, Wire } from './wire.ts'
 
 export interface CitedPage { readonly id: string; readonly page: number | undefined }
@@ -16,6 +18,7 @@ export interface WorkView<Reader> extends FileView<Reader> {
   readonly line: LineState
   readonly ended: Ended | undefined
   readonly toAsk: readonly Lost[]
+  readonly kept: readonly Kept[]
   readonly source: CitedPage | undefined
   readonly comments: readonly Comment[]
   readonly sources: readonly Source[]
@@ -26,7 +29,8 @@ export interface WorkHost<Reader> extends FileHost<Reader> {
   readonly goTo: (place: string) => void
   readonly showSource: (source: CitedPage | undefined) => void
   readonly typeAgain: (lost: Lost) => Attempt | undefined
-  readonly settled: () => Promise<void>
+  readonly finish: () => Promise<Finished>
+  readonly forgetKept: () => void
   readonly refresh: () => void
   readonly close: () => void
 }
@@ -39,11 +43,14 @@ export interface FileParts<Reader, Writer extends Reader> {
   readonly me: PersonHere
   readonly serverDoes: ReadonlySet<string> | undefined
   readonly toReview: (address: string) => void
-  readonly toApprove: (address: string | undefined, left: () => void, after?: () => void) => void
+  readonly toApprove: (address: string | undefined, left: () => void) => void
   readonly openFile: (id: string, place?: string) => void
   readonly othersChanged: () => void
   readonly placed: (place: string) => void
   readonly titled: (title: string) => void
+  readonly mayLess: (kept: readonly Kept[]) => void
+  readonly endedFor: () => void
+  readonly kept: readonly Kept[]
 }
 
 const mostSeldom = 120
@@ -60,6 +67,8 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   readonly #holds: Holds
   readonly #steps: OwnSteps
   readonly #catchUp: CatchUp
+  readonly #drafts: Drafts
+  readonly #work: ServerWork
   #state: LineState = 'connecting'
   #ended: Ended | undefined
   #title: string
@@ -75,7 +84,10 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #place: string | undefined
   #placeSent: string | undefined
   #placing = false
-  #whenSettled: readonly (() => void)[] = []
+  #sending = 0
+  #kept: readonly Kept[]
+  #whenFinished: readonly ((end: Finished) => void)[] = []
+  #older: Draft | undefined
   #view: WorkView<Reader>
 
   constructor(parts: FileParts<Reader, Writer>) {
@@ -83,11 +95,12 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#wire = parts.wire
     this.#title = parts.snapshot.title
     this.#role = parts.snapshot.role
+    this.#kept = parts.kept
     this.#copy = new LocalCopy(parts.type, parts.snapshot.bytes, parts.snapshot.revision)
     this.#context = new EditContext(parts.me.id, parts.me.name)
     this.#catchUp = new CatchUp(() => this.#wire.snapshot(parts.id), (failure) => { this.#failed(failure) }, (snapshot, saved, later) => { this.#reload(snapshot, saved, later) })
     this.#steps = new OwnSteps({
-      settled: () => this.settled(), undo: (change) => this.#wire.calls.act('undo', { of: [change] }),
+      undo: (change) => this.#wire.calls.act('undo', { of: [change] }, this.#lastConnection),
       tell: (message) => { this.#tell(message) }, toReview: parts.toReview, toApprove: parts.toApprove, changed: () => { this.#changed() },
     })
     this.#line = new LiveLine({
@@ -98,23 +111,43 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
       failed: (failure) => { this.#failed(failure) },
       waitsForAnswer: () => this.#connection === undefined || this.#copy.waiting.length > 0 || this.#holds.unanswered,
     })
-    this.#holds = new Holds((message) => { this.#line.send(message) }, () => this.#state === 'connected', (message) => { this.#tell(message) })
+    this.#holds = new Holds({ send: (message) => { this.#line.send(message) }, online: () => this.#state === 'connected', taken: (place, why) => { this.#drafts.heldBy(place, why) } })
+    this.#drafts = new Drafts({
+      revision: () => this.#copy.revision, hold: (place) => { this.#holds.hold(place) }, letGo: (place) => { this.#holds.letGo(place) },
+      send: (edits, says, since) => this.#make(edits, says, since), changed: () => { this.#changed() },
+    })
+    this.#work = new ServerWork({
+      calls: parts.wire.calls, id: parts.id, connection: () => this.#lastConnection, online: () => this.#state === 'connected',
+      done: (changeId, reply) => {
+        if (reply.status === 'done' && reply.change !== undefined) this.#steps.saved(changeId, reply.change)
+        else parts.toApprove(reply.approvalUrl, () => { this.#steps.lost(changeId); this.#changed() })
+        this.#drafts.saved(changeId)
+        this.#changed()
+      },
+      failed: (changeId, says, { reason, message }) => {
+        this.#steps.lost(changeId)
+        if (!this.#drafts.refused(changeId, { reason, message, by: undefined })) this.#tell(says === '' ? message : `${says} was not saved. ${message}`)
+        this.#changed()
+      },
+    })
     this.#view = this.#look()
     this.#line.dial()
   }
 
   readonly subscribe = (listener: () => void): (() => void) => { this.#listeners.add(listener); return () => { this.#listeners.delete(listener) } }
   readonly view = (): WorkView<Reader> => this.#view
-  readonly edit = (edits: readonly RawEdit[], says: string): Attempt | undefined => this.#change((changeId) => this.#copy.edit(edits, this.#context.fresh(), changeId, says), () => { void this.#throughServer(edits) })
+  readonly edit = (edits: readonly RawEdit[], says: string): Attempt | undefined => { const made = this.#make(edits, says, this.#copy.revision); return typeof made === 'string' ? undefined : made }
+  readonly begin = (drafting: Drafting): Draft => this.#drafts.begin(drafting)
   readonly typeAgain = (lost: Lost): Attempt | undefined => {
-    const attempt = this.#change((changeId) => this.#copy.again(lost.edits, changeId, lost.says))
-    if (attempt === undefined) this.forget(String(lost.turn))
-    return attempt
+    const made = this.#change((changeId) => this.#copy.again(lost.edits, changeId, lost.says))
+    if (typeof made !== 'string') return made
+    this.forget(String(lost.turn))
+    return undefined
   }
   readonly undo = (): Promise<void> => this.#steps.undo()
   readonly redo = (): Promise<void> => this.#steps.redo()
-  readonly hold = (place: string): Promise<PersonHere | undefined> => this.#holds.hold(place)
-  readonly release = (): void => { this.#holds.release() }
+  readonly hold = (place: string): Promise<PersonHere | undefined> => new Promise((go) => { this.release(); this.#older = this.begin({ place, was: '', finish: () => undefined, refused: ({ by }) => { go(by) } }) })
+  readonly release = (): void => { this.#older?.cancel(); this.#older = undefined }
   readonly here = (place: string): void => {
     this.#place = place
     this.#parts.placed(this.#addressOf(place))
@@ -122,8 +155,12 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#placing = true
     this.#life.after(mostSeldom, () => { this.#placing = false; this.#sayPlace() })
   }
-  readonly ask: FileHost<Reader>['ask'] = (action, input, reply) => this.#wire.calls.ask(action, input, reply)
-  readonly sendFile: FileHost<Reader>['sendFile'] = (file) => this.#wire.sendFile(file)
+  readonly ask: FileHost<Reader>['ask'] = (action, input, reply) => this.#wire.calls.ask(action, input, reply, this.#lastConnection)
+  readonly sendFile: FileHost<Reader>['sendFile'] = async (file) => {
+    this.#sending++
+    this.#changed()
+    try { return await this.#wire.sendFile(file) } finally { this.#sending--; this.#changed() }
+  }
   readonly canDo = (edit: string): boolean => this.#parts.serverDoes?.has(edit) ?? true
   readonly openFile = (id: string, place?: string): void => { if (id.startsWith(uploaded)) this.showSource({ id, page: this.#pageOf(id) }); else this.#parts.openFile(id, place) }
   readonly showSource = (source: CitedPage | undefined): void => { this.#source = source; this.#changed() }
@@ -133,15 +170,30 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#notices = this.#notices.filter((notice) => notice.id !== id)
     this.#changed()
   }
-  readonly settled = (): Promise<void> => this.#copy.waiting.length === 0 || !this.#life.open ? Promise.resolve() : new Promise((go) => { this.#whenSettled = [...this.#whenSettled, go] })
+  readonly forgetKept = (): void => { this.#kept = []; this.#changed() }
+  readonly finish = (): Promise<Finished> => {
+    this.#drafts.finish()
+    return new Promise((go) => { this.#whenFinished = [...this.#whenFinished, go]; this.#letFinish() })
+  }
   readonly refresh = (): void => { if (this.#ended === undefined) this.#line.dial() }
   readonly close = (): void => {
-    this.#holds.release()
+    this.#stop()
+    this.#listeners.clear()
+    const go = this.#whenFinished
+    this.#whenFinished = []
+    for (const each of go) each({ done: false, why: 'This file was closed' })
+  }
+  #stop(): void {
     this.#holds.lineLost()
     this.#catchUp.stop()
+    this.#work.stop()
     this.#life.close()
-    this.#listeners.clear()
-    this.#letGo()
+  }
+  #letFinish(): void {
+    const now = standing({ ...this.#view, says: this.#title, isRefused: this.#lost.length > 0 || this.#drafts.kept.some((kept) => kept.message !== undefined) }), go = this.#whenFinished
+    if (now === undefined || go.length === 0) return
+    this.#whenFinished = []
+    for (const each of go) each(now)
   }
 
   #addressOf(place: string): string {
@@ -156,36 +208,27 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     const cited = this.#copy.reader.margin.sources.filter((source) => source.upload === upload), here = cited.find((source) => source.at === this.#place)
     return (here ?? cited.find((source) => source.page !== undefined))?.page
   }
-  #change(make: (changeId: string) => ReturnType<LocalCopy<Reader, Writer>['again']>, otherwise?: () => void): Attempt | undefined {
+  #make(edits: readonly RawEdit[], says: string, since: number): string | Attempt {
+    return this.#change((changeId) => this.#copy.edit(edits, this.#context.fresh(), changeId, says, since), (changeId) => { this.#work.add(changeId, edits, says, since, this.#copy.waiting.map((w) => w.changeId)) })
+  }
+  #change(make: (changeId: string) => ReturnType<LocalCopy<Reader, Writer>['again']>, otherwise?: (changeId: string) => void): string | Attempt {
     if (this.#ended !== undefined) return { index: 0, refusal: refuse('not_allowed', 'This file is closed') }
     if (this.#role === 'viewer') return { index: 0, refusal: refuse('not_allowed', 'You can look at this file, and not change it') }
-    const made = make(this.#wire.calls.freshChangeId())
+    const changeId = this.#wire.calls.freshChangeId(), made = make(changeId)
     if ('refusal' in made) {
       if (otherwise === undefined || !this.#context.lacked) return made
-      otherwise()
-      return undefined
+      this.#steps.sent(changeId)
+      otherwise(changeId)
+    } else {
+      this.#steps.sent(changeId)
+      this.#catchUp.sent(made.turn)
+      this.#send(made)
     }
-    this.#steps.sent(made.changeId)
-    this.#catchUp.sent(made.turn)
-    this.#send(made)
     this.#changed()
-    return undefined
+    return changeId
   }
   #send(waiting: LocalCopy<Reader, Writer>['waiting'][number]): void {
     this.#line.send({ kind: 'change', turn: waiting.turn, baseRevision: waiting.base, changeId: waiting.changeId, edits: waiting.recorded.edits, says: waiting.says })
-  }
-  async #throughServer(edits: readonly RawEdit[]): Promise<void> {
-    const { calls } = this.#wire, { id } = this.#parts
-    await this.settled()
-    const changeId = calls.freshChangeId()
-    this.#steps.sent(changeId)
-    await calls.act('fetch', { id, what: 'outline', limit: 1 }).then(({ request, seen, revision }) => calls.act('edit', { id, changeId, request, seen: [seen], baseRevision: revision, edits: [...edits] })).then((reply) => {
-      if (reply.status === 'done' && reply.change !== undefined) this.#steps.saved(changeId, reply.change); else this.#parts.toApprove(reply.approvalUrl, () => { this.#steps.lost(changeId); this.#changed() })
-      this.#changed()
-    }).catch((error: unknown) => {
-      this.#steps.lost(changeId)
-      report(error, (failure) => { this.#tell(failure.message) })
-    })
   }
 
   #hear(message: FromServer): void {
@@ -202,14 +245,16 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#changed()
   }
   #welcome(message: Extract<FromServer, { readonly kind: 'welcome' }>): void {
+    if (this.#role !== message.role && atLeast(this.#role, message.role)) { this.#parts.mayLess(this.#allKept()); return }
     this.#connection = message.connection
     this.#lastConnection = message.connection
     this.#title = message.title
     this.#parts.titled(message.title)
+    const isSameRole = this.#role === message.role
     this.#role = message.role
     this.#people = message.people
     this.#wire.calls.heardGeneration(message.generation)
-    const behind = message.reload || (message.missed === undefined && message.revision !== this.#copy.revision)
+    const behind = message.reload || !isSameRole || (message.missed === undefined && message.revision !== this.#copy.revision)
     if (behind) this.#catchUp.begin(this.#copy.waiting.map((w) => w.turn))
     else for (const change of message.missed ?? []) this.#take(change)
     this.#state = 'connected'
@@ -219,12 +264,18 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#placeSent = undefined
     this.#sayPlace()
     this.#catchUp.look()
+    this.#work.look()
   }
   #take(change: Change): void {
     this.#steps.saved(change.changeId, change.id)
+    this.#takeIn(change)
+    this.#drafts.saved(change.changeId)
+    this.#work.saved(change.changeId, change.revision)
+  }
+  #takeIn(change: Change): void {
     if (this.#catchUp.running) { this.#catchUp.heard(change, this.#copy.waiting.find((w) => w.changeId === change.changeId)?.turn); return }
     if (change.revision > this.#copy.revision + 1) { this.#line.dial(); return }
-    if (change.revision > this.#copy.revision) { this.#add(this.#copy.take(change)); if (change.by !== this.#parts.me.id || change.via !== 'web') this.#parts.othersChanged() }
+    if (change.revision > this.#copy.revision) { this.#add(this.#copy.take(change)); if (change.session !== this.#lastConnection) this.#parts.othersChanged() }
     else if (this.#copy.waiting.some((w) => w.changeId === change.changeId)) this.#drop(change.changeId)
   }
   #drop(changeId: string): void {
@@ -233,8 +284,8 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   }
   #refused(message: Extract<FromServer, { readonly kind: 'refused' }>): void {
     const person = this.#people.find((p) => p.id === message.by || p.connection === message.by || p.name === message.by)
-    if (this.#holds.refused(message.turn, person ?? { id: message.by ?? '', name: message.by ?? 'Someone else', colour: '#6b7280', connection: '' }, message.message)) return
-    this.#add(this.#copy.refused(message.turn, { refused: message.refused, message: message.message }))
+    if (this.#holds.refused(message.turn, { reason: message.refused, message: message.message, by: person })) return
+    this.#add(this.#copy.refused(message.turn, { refused: message.refused, message: message.message }), person)
     this.#catchUp.answered(message.turn)
   }
   #reload(snapshot: Snapshot, saved: ReadonlySet<string>, later: readonly Change[]): void {
@@ -248,11 +299,11 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     else this.#wire.ticket().then(() => { this.#end(why); this.#changed() }).catch((error: unknown) => { report(error, (failure) => { this.#failed(failure) }) })
   }
   #end(why: Ended): void {
+    if (this.#ended !== undefined) return
+    this.#kept = this.#allKept()
     this.#ended = why
-    this.#holds.lineLost()
-    this.#catchUp.stop()
-    this.#life.close()
-    this.#letGo()
+    this.#stop()
+    if (why !== 'unreadable') this.#parts.endedFor()
   }
   #failed(failure: Failure): void {
     if (failure.reason === 'offline' || failure.reason === 'maintenance' || failure.reason === 'server') { this.#moved('offline'); this.#line.dial(); return }
@@ -270,21 +321,32 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#placeSent = this.#place
     this.#line.send({ kind: 'here', place: this.#place })
   }
-  #add(lost: readonly Lost[]): void { if (lost.length > 0) this.#lost = [...this.#lost, ...lost] }
+  #add(lost: readonly Lost[], by?: PersonHere): void {
+    for (const one of lost) {
+      this.#steps.lost(one.changeId)
+      this.#work.lost(one.changeId)
+      if (!this.#drafts.refused(one.changeId, { reason: one.reason, message: one.message, by })) this.#lost = [...this.#lost, one]
+    }
+  }
+  #allKept(): readonly Kept[] {
+    const unsaved = [...this.#copy.waiting, ...this.#work.waiting].filter(({ changeId, says }) => says !== '' && !this.#drafts.owns(changeId)).map(({ says }) => ({ place: '', text: says, message: 'This was not saved' }))
+    return [...this.#kept, ...this.#drafts.kept, ...this.#lost.map(({ says, message }) => ({ place: '', text: says, message })), ...unsaved]
+  }
   #tell(message: string): void { this.#notices = [...this.#notices, { id: `notice-${++this.#noticed}`, message }]; this.#changed() }
-  #letGo(): void { const go = this.#whenSettled; this.#whenSettled = []; for (const each of go) each() }
   #changed(): void {
-    if (this.#copy.waiting.length === 0) this.#letGo()
     this.#view = this.#look()
     for (const listener of this.#listeners) listener()
+    this.#letFinish()
   }
   #look(): WorkView<Reader> {
-    const { reader } = this.#copy, waiting = this.#copy.waiting.length, connected = this.#state === 'connected', may = this.#role !== 'viewer' && this.#ended === undefined && connected
+    const { reader } = this.#copy, connected = this.#state === 'connected', isOpen = this.#ended === undefined, may = this.#role !== 'viewer' && isOpen && connected
     return {
-      id: this.#parts.id, kind: this.#parts.kind, reader, comments: reader.margin.comments, sources: reader.margin.sources, addressOf: (anchor) => reader.addressOf(UserText.parse(anchor)), version: this.#copy.version, revision: this.#copy.revision, title: this.#title, role: this.#role,
-      me: this.#people.find((p) => p.connection === this.#connection) ?? this.#parts.me, people: this.#people.filter((p) => p.connection !== this.#connection),
-      held: this.#holds.others, waiting, connected, line: this.#state, ended: this.#ended, canUndo: may && this.#steps.canUndo, canRedo: may && this.#steps.canRedo,
-      lost: [], toAsk: this.#lost, source: this.#source, notices: this.#notices, goTo: this.#goTo,
+      id: this.#parts.id, kind: this.#parts.kind, reader, version: this.#copy.version, revision: this.#copy.revision, title: this.#title, role: this.#role,
+      me: this.#people.find((p) => p.connection === this.#connection) ?? this.#parts.me, people: isOpen ? this.#people.filter((p) => p.connection !== this.#connection) : [], held: this.#holds.others,
+      waiting: isOpen ? this.#copy.waiting.length + this.#work.waiting.length + this.#steps.running + this.#sending : 0, unfinished: isOpen ? this.#drafts.unfinished + this.#lost.length : 0,
+      connected, line: this.#state, ended: this.#ended, kept: this.#kept, canUndo: may && this.#steps.canUndo, canRedo: may && this.#steps.canRedo,
+      lost: [], toAsk: isOpen ? this.#lost : [], source: isOpen ? this.#source : undefined, notices: this.#notices, goTo: this.#goTo,
+      comments: isOpen ? reader.margin.comments : [], sources: isOpen ? reader.margin.sources : [], addressOf: (anchor) => isOpen ? reader.addressOf(UserText.parse(anchor)) : undefined,
     }
   }
 }

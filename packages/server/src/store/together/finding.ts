@@ -4,7 +4,9 @@ import { Lately } from './folders.ts'
 
 export const Found = z.object({ id: z.string(), type: z.string(), title: z.string(), place: z.string().nullable(), shown_at: z.string().nullable(), text: z.string().nullable(), score: count, ...Lately.shape }).readonly()
 export type Found = z.infer<typeof Found>
-export const finding = defineTogether(['artifact', 'search_entry', 'search_word', 'folder', 'grant', 'team_member', 'change', 'request', 'session', 'person', 'draft', 'draft_file'], {
+export const finding = defineTogether(['artifact', 'search_entry', 'search_word', 'folder', 'grant', 'team_member', 'change', 'request', 'session', 'person', 'draft', 'draft_file', 'link'], {
+  stale: { gives: z.object({ id: z.string(), numbers: count }), run: sql`with linked as materialized (select l.artifact_id, l.source_id, l.state, l.checked_to from link l where l.artifact_id = any (${given('ids')})), open as materialized (select s.id, s.revision, s.gone from artifact s where s.id in (select source_id from linked) and role_on(s.id) is not null)
+    select l.artifact_id as id, count(*) as numbers from linked l join open s on s.id = l.source_id where l.state <> 'current' or s.gone or l.checked_to < s.revision group by l.artifact_id` },
   find: { gives: Found, run: sql`with recursive within as (select id from folder where id = ${given('where')} union select f.id from folder f join within w on f.parent_id = w.id),
       mine as materialized (select a.id, a.type, a.title, a.title_words, a.revision = a.searched_to as fresh, v.role from artifact a join visible() v on v.artifact_id = a.id where not a.gone
         and (${given('where')}::text is null or a.workspace_id = ${given('where')} or a.id = ${given('where')} or a.folder_id in (select id from within)) and (${given('type')}::text is null or a.type = ${given('type')})),

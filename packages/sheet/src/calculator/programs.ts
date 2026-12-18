@@ -9,7 +9,7 @@ import { boxOfReference } from './formula-reference.ts'
 import { loadFormula, referencesIn } from './formula-text.ts'
 import { Unreadable } from './formula-tokens.ts'
 import { tokensOf, treeFrom, type Tree } from './formula-tree.ts'
-import { bindsWords, looksUp, mentionsIn, pointsElsewhere } from './mentions.ts'
+import { bindsWords, depthOf, looksUp, mentionsIn, pointsElsewhere } from './mentions.ts'
 
 const mark = '\u0001'
 export const programText = ({ kind, parts }: Formula): string => `${kind} ${parts.map((p) => typeof p === 'string' ? p : `${p.sheet ?? ''}:${p.lastSheet ?? ''}:${p.shape}:${p.area.fromRow}:${p.area.fromColumn}:${p.area.toRow}:${p.area.toColumn}`).join(mark)}`
@@ -39,7 +39,7 @@ export class Programs {
     const known = this.#patterns.find(key)
     if (known !== undefined) return known.pattern
     const tree = treeOf(formula), lookups = tree === undefined ? [] : looksUp(tree)
-    const made = tree === undefined ? undefined : { run: compile(tree, arrays, this.#place), lookups: lookups.map((t) => compile(t, true, this.#place)), words: lookups.length > 0 && bindsWords(tree), mentions: mentionsIn(tree), pointsElsewhere: pointsElsewhere(tree) }
+    const made = tree === undefined ? undefined : { run: compile(tree, arrays, this.#place), lookups: lookups.map((t) => compile(t, true, this.#place)), words: lookups.length > 0 && bindsWords(tree), depth: depthOf(tree), mentions: mentionsIn(tree), pointsElsewhere: pointsElsewhere(tree) }
     this.#patterns.keep(key, made)
     return made
   }

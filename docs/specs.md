@@ -114,7 +114,7 @@ Excel makes each of them in step 3, and it decides where this table is wrong. Ty
 | `resolveComment` | Comment, resolved or open | | T12 |
 | `deleteComment` | Comment | It is someone else's, and the person is not an owner | T12 |
 | `linkTo` | Place, source cells, format | The source is missing. It is out of date or may be old and that is not confirmed. It is a draft, or cannot be opened. If some readers cannot open the source, an agent waits for a person | L01, L02, P10 |
-| `updateLinks` | Links, or all | The person cannot open a source they named. With "all", those are skipped and listed. If some readers cannot open the source, an agent waits for a person, as for `linkTo` | L03, L04, L10 |
+| `updateLinks` | Links, or all. The reply has the old and the new value of each number that changed, and only of those | The person cannot open a source they named. With "all", those are skipped and listed. If some readers cannot open the source, an agent waits for a person, as for `linkTo` | L03, L04, L10 |
 | `removeLink` | Link. The number stays as plain text | The number is missing: somebody types a real one, or removes the text as well. It is out of date or may be old, and a person has not confirmed it. An agent waits for one. The trace then says that it was [typed from an unconfirmed result](implementation-plan.md#where-a-state-must-not-get-lost) | L01, F11 |
 | `citeSource` | Place, then a file and page, a web address, or a note saying why. Quote | The page does not exist, or the person cannot open the file | L05, L06, L09 |
 | `removeSource` | Place | | L05 |
@@ -166,7 +166,7 @@ Charts are moved, resized and deleted with `setPosition` and `deleteShapes`, lik
 
 | Edit | Input | Also refused when | Proves |
 | --- | --- | --- | --- |
-| `setCells` | Top left cell, values and formulas | [The table above](#what-may-be-written-where) says so | S01, N12, N14 |
+| `setCells` | Top left cell, values and formulas. A cell that cites a source keeps the rule of linked numbers: writing over it needs `linksMayGo`, or a `citeSource` for the new number in the same call | [The table above](#what-may-be-written-where) says so | S01, N12, N14 |
 | `setNote` | Cell, text, or none. Excel's old kind of comment, without replies | | S26 |
 | `clearCells` | Range, what to clear | As for `setCells` | S01 |
 | `copyCells` | Range, where to. Everything, values, formulas or formats. Optional: rows and columns swapped, skip blanks, only visible cells, or add, subtract, multiply or divide what is there. Formulas shift as in Excel. Values copied onto themselves freeze formulas, and the old formula stays in the history and the trace | As for `setCells`. A frozen result is missing, or it is out of date or may be old and a person has not confirmed it | S19, S23 |
@@ -244,10 +244,10 @@ Charts are moved, resized and deleted with `setPosition` and `deleteShapes`, lik
 | `setSection` | Section, page size, margins, direction | The margins leave no room for text | W05 |
 | `setHeaderFooter` | Section, which pages, content | | W05 |
 | `setPageNumbers` | Section, style, first number | | W05 |
-| `addFootnote` | Place, text | Inside another footnote, a header or a footer | W04 |
+| `addFootnote` | Place, the words it stands behind and which of them if they appear more than once, text | Inside another footnote, a header or a footer | W04 |
 | `setFootnote` | Footnote, new text, or remove it | | W04 |
 | `addCaption` | Picture, table or chart, text. Numbers itself | | W09 |
-| `addReference` | Place, then a heading, caption, page or footnote | It refers to nothing | W09 |
+| `addReference` | Place, the words it stands behind as for `addFootnote`, then a heading, caption, page or footnote | It refers to nothing | W09 |
 | `insertContents` | Before which block, levels | | W06 |
 | `updateContents` | Table of contents, levels | | W06 |
 | `reviewChanges` | Tracked changes, accept or reject | | W07 |

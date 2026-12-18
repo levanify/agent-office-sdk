@@ -1,5 +1,7 @@
 import { loadFormula } from '../calculator/formula-text.ts'
 import { spillsIn } from '../calculator/formula-shape.ts'
+import type { Naming } from '../calculator/named-in.ts'
+import type { SheetParts } from '../model/sheet-parts.ts'
 import type { Cell, Formula } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { DefinedName, WorkbookReader } from '../model/workbook.ts'
@@ -16,8 +18,10 @@ function namesWith(changed: string, all: readonly DefinedName[]): ReadonlySet<st
   }
   return found
 }
-export function spillingNow(book: WorkbookReader, changed: string, names: readonly DefinedName[]): readonly Grown[] {
-  const words = namesWith(changed, [...book.names, ...names]), next = { names, sheets: book.sheets }
+export const withTables = (book: WorkbookReader, on: SheetId, tables: SheetParts['tables']): Naming => ({ names: book.names, sheets: book.sheets.map(({ id, name, parts }) => ({ id, name, parts: id === on ? { tables } : parts })) })
+export function spillingNow(book: WorkbookReader, changed: string, names: readonly DefinedName[]): readonly Grown[] { return growing(book, changed, { names, sheets: book.sheets }) }
+export function growing(book: WorkbookReader, changed: string, next: Naming): readonly Grown[] {
+  const words = namesWith(changed, [...book.names, ...next.names])
   return book.sheets.flatMap((sheet) => [...sheet.filledRows].flatMap(([row, line]) => [...line].flatMap(([column, cell]): readonly Grown[] => {
     const { formula } = cell
     if (formula?.kind !== 'plain' || !says(formula, words) || spillsIn(formula, book, sheet) || !spillsIn(formula, next, sheet)) return []
@@ -32,5 +36,8 @@ export const comingOf = (grown: readonly Grown[]): ReadonlyMap<SheetId, readonly
 export function putNames(to: Recording, changed: string, names: readonly DefinedName[]): void {
   const grown = spillingNow(to.book, changed, names)
   to.names(names)
+  putGrown(to, grown)
+}
+export function putGrown(to: Recording, grown: readonly Grown[]): void {
   for (const { sheet, row, column, cell, formula } of grown) to.content(sheet, row, column, { ...cell, formula })
 }

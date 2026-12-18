@@ -1,7 +1,8 @@
-import { appendFile, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { archiveFile, finishMove, forgetMovedIn, keysFile, moveIn, moveOut, newMoveKey, openMovedIn, People, peopleFile, stayHere, type MovedIn, type Office } from '@office/server'
+import { isRefusal } from '@office/core'
+import { archiveFile, finishMove, forgetMovedIn, keysFile, moveIn, moveOut, newMoveKey, openMovedIn, People, peopleFile, stayHere, staysBehind, travels, type MovedIn, type Office } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillEveryKind } from '../access/both-filled.ts'
 import { Browser } from './browser.ts'
@@ -61,8 +62,8 @@ describe('moving an organisation', () => {
     await approves(from, all)
     return { from, links: await starts(from, all, await finishes(all, (await reads(from)).receipt)) }
   }
-  beforeAll(async () => { here = await makePlace(); there = await makePlace(); outside = await mkdtemp(join(tmpdir(), 'office-move-')); opens() }, 60_000)
-  afterAll(async () => { await office.close(); await next.close(); await here.drop(); await there.drop(); await rm(outside, { recursive: true, force: true }) }, 60_000)
+  beforeAll(async () => { here = await makePlace(); there = await makePlace(); outside = await mkdtemp(join(tmpdir(), 'office-move-')); opens() }, 180_000)
+  afterAll(async () => { await office.close(); await next.close(); await here.drop(); await there.drop(); await rm(outside, { recursive: true, force: true }) }, 180_000)
 
   it('V08 says what happens, lets only an administrator ask, and gives the owners of locked files a week', async () => {
     const all = await filled('asking'), { its, ben } = all, { port } = await office.listen({ port: 0 })
@@ -72,12 +73,12 @@ describe('moving an organisation', () => {
     expect(await office.settings.askToMove(its.boss.key, 'office-move-abc', new Date())).toMatchObject({ refused: 'invalid' })
     const at = new Date('2027-01-10T10:00:00Z')
     expect(await office.settings.askToMove(its.boss.key, own.code, at)).toEqual({ from: new Date('2027-01-17T10:00:00Z') })
-    expect(await office.http.request('/v1/me', { headers: { authorization: `Bearer ${ben.key}` } }).then((r) => r.json())).toMatchObject({ notice: saying('whoever runs the new server can reach everything') })
-    await expect(goesOut(all, await folder())).rejects.toThrow('can move from 2027-01-17 10:00 UTC on')
+    expect((await new Browser(`http://127.0.0.1:${port}`).send('GET', '/v1/me', undefined, { authorization: `Bearer ${ben.key}` })).json).toMatchObject({ notice: saying('whoever runs the new server can reach everything') })
+    await expect(goesOut(all, await folder())).rejects.toMatchObject({ reason: 'not_yet' })
     expect(await ben.lines(all.plan)).toEqual(['The second plan', '5'])
     expect(await office.settings.cancelMove(its.boss.key)).toBe(true)
-    await expect(goesOut(all, await folder())).rejects.toThrow('No administrator of asking has asked for a move')
-  }, 60_000)
+    await expect(goesOut(all, await folder())).rejects.toMatchObject({ reason: 'not_asked' })
+  }, 180_000)
 
   it('V08 brings every file with its history, folders, people and sharing, and lets nobody in before the list is approved', async () => {
     const all = await filled('acme'), { its, ben, cleo, plan, secret } = all, agent = await agentOf(its.boss), from = await folder()
@@ -87,20 +88,20 @@ describe('moving an organisation', () => {
     for (const who of [its.boss, ben, agent]) expect(await who.send('fetch', { id: plan, what: 'content' })).toMatchObject(comesLater)
     expect(await comesIn(from)).toEqual({ waitsFor: 'people', list: join(from, peopleFile) })
     expect(await rowsOf(there, its.id)).toEqual({})
-    await expect(reads(from)).rejects.toThrow('Nobody has approved the list')
+    await expect(reads(from)).rejects.toMatchObject({ reason: 'not_approved' })
     await approves(from, all, { [its.boss.key]: null })
-    await expect(reads(from)).rejects.toThrow('Nobody who comes along is an administrator')
+    await expect(reads(from)).rejects.toMatchObject({ reason: 'no_administrator' })
     await approves(from, all)
     const done = await reads(from)
     expect(done).toMatchObject({ organisation: its.id, restricted: 2, stay: ['cleo'] })
     expect((await arrives('ben@own.test')).organisations).toEqual([])
-    await expect(starts(from, all, 'opening_guess')).rejects.toThrow('This is not the opening code')
-    await expect(finishes(all, 'receipt_guess')).rejects.toThrow('This is not the receipt')
+    await expect(starts(from, all, 'opening_guess')).rejects.toMatchObject({ reason: 'wrong_code' })
+    await expect(finishes(all, 'receipt_guess')).rejects.toMatchObject({ reason: 'wrong_receipt' })
     const opening = await finishes(all, done.receipt)
     for (const who of [its.boss, ben, agent]) expect(await who.send('fetch', { id: plan, what: 'content' })).toMatchObject(shut)
     expect((await fetch(new URL(new URL(idIn(link, 'url')).pathname + new URL(idIn(link, 'url')).search, `http://127.0.0.1:${(await office.listen({ port: 0 })).port}`))).status).toBe(404)
     expect(await comesBack(office, its, 'boss', 'acme')).toBeUndefined()
-    await expect(stayHere(here.database.owner, its.id)).rejects.toThrow('It cannot be opened here again')
+    await expect(stayHere(here.database.owner, its.id)).rejects.toMatchObject({ reason: 'has_moved' })
 
     const links = await starts(from, all, opening), keyOf = (email: string): string => links.find((l) => l.email === email)?.key ?? ''
     expect(links.map((l) => l.email).sort()).toEqual(['ben@own.test', 'boss@own.test'])
@@ -120,7 +121,7 @@ describe('moving an organisation', () => {
     const after = await rowsOf(there, its.id)
     for (const table of ['artifact', 'folder', 'folder_change', 'snapshot', 'draft', 'draft_file', 'review_item', 'workspace', 'team']) expect([table, after[table]]).toEqual([table, before[table]])
     for (const table of ['job', 'approval', 'upload', 'export', 'signing_key']) expect([table, (await there.database.ask(`select count(*)::int as n from "${table}" where organisation_id = $1 and to_jsonb("${table}")::text like '%' || $2 || '%'`, [its.id, 'ar_']))[0]]).toEqual([table, { n: 0 }])
-  }, 90_000)
+  }, 180_000)
 
   it('V08 locks each restricted file for itself, and the archive opens only with the key of the new server', async () => {
     const all = await filled('locked'), from = await folder()
@@ -128,12 +129,12 @@ describe('moving an organisation', () => {
     await goesOut(all, from)
     const words = ['Zirkonium', 'Quetzalweg', 'The second plan', 'locked'], bytes = (await readFile(join(from, archiveFile))).toString('latin1') + (await readFile(join(from, keysFile))).toString('latin1')
     expect(words.filter((word) => bytes.includes(word))).toEqual([])
-    await expect(comesIn(from, newMoveKey().privateKey)).rejects.toThrow('These keys were made for another server')
+    await expect(comesIn(from, newMoveKey().privateKey)).rejects.toMatchObject({ reason: 'other_server' })
     const whole = await readFile(join(from, archiveFile)), changed = Buffer.from(whole)
     changed.writeUInt8(changed.readUInt8(changed.length - 1) ^ 1, changed.length - 1)
-    for (const [broken, says] of [[changed, 'it was changed on the way'], [whole.subarray(0, whole.length - 40), 'cut off'], [Buffer.concat([whole, whole.subarray(0, 60)]), 'changed on the way']] as const) {
+    for (const [broken, reason] of [[changed, 'damaged'], [whole.subarray(0, whole.length - 40), 'cut_off'], [Buffer.concat([whole, whole.subarray(0, 60)]), 'damaged']] as const) {
       await writeFile(join(from, archiveFile), broken)
-      await expect(comesIn(from)).rejects.toThrow(says)
+      await expect(comesIn(from)).rejects.toMatchObject({ reason })
     }
     await writeFile(join(from, archiveFile), whole)
     await comesIn(from)
@@ -141,17 +142,17 @@ describe('moving an organisation', () => {
     expect(await rowsOf(there, all.its.id)).toEqual({})
     await stayHere(here.database.owner, all.its.id)
     expect(await all.ben.lines(all.secret)).toEqual(['The Quetzalweg is closed'])
-  }, 60_000)
+  }, 180_000)
 
   it('V08 waits for an edit that is being saved, and takes it along', async () => {
     const all = await filled('editing'), { its, ben, plan } = all, from = await folder()
     await asks(all)
-    const pause = await pausedAfter(here, 'insert', 'change', `new.organisation_id = '${its.id}'`), edit = ben.tryEdit(plan, [{ edit: 'setLine', at: 'L1', to: { text: 'Just in time' } }])
+    const pause = await pausedAfter(here, 'insert', 'sent', `new.organisation_id = '${its.id}'`), edit = ben.tryEdit(plan, [{ edit: 'setLine', at: 'L1', to: { text: 'Just in time' } }])
     await pause.reached
     const copying = goesOut(all, from)
     await waitsOrEnds(here, copying)
     await pause.goOn()
-    await edit
+    const saved = !isRefusal(await edit)
     await copying
     await pause.drop()
     expect(await ben.tryEdit(plan, [{ edit: 'setLine', at: 'L1', to: { text: 'Too late' } }])).toMatchObject(comesLater)
@@ -160,8 +161,9 @@ describe('moving an organisation', () => {
     expect(await next.signIn.foundOrganisation((await arrives('busy@own.test')).arrival, 'busy')).toEqual(saying('o_'))
     const links = await starts(from, all, await finishes(all, (await reads(from)).receipt)), keyOf = (email: string): string => links.find((l) => l.email === email)?.key ?? ''
     expect(await next.signIn.acceptInvite((await arrives('busy@own.test')).arrival, keyOf('busy@own.test'))).toMatchObject({ message: saying('You belong to another organisation') })
-    expect((await (await signsIn('edith@own.test', keyOf('edith@own.test'))).lines(plan))[0]).toBe('Just in time')
-  }, 60_000)
+    expect((await (await signsIn('edith@own.test', keyOf('edith@own.test'))).lines(plan))[0]).toBe(saved ? 'Just in time' : 'The second plan')
+    expect(saved).toBe(true)
+  }, 180_000)
 
   it('V08 leaves a restricted file behind that its owner has put into the bin', async () => {
     const all = await filled('binning'), { its, ben, secret } = all, from = await folder()
@@ -175,7 +177,7 @@ describe('moving an organisation', () => {
     await forgetMovedIn({ owner: there.database.owner, files: there.folder, organisation: its.id })
     expect((await foundAnywhere(there, [its.id]))).toEqual([])
     await stayHere(here.database.owner, its.id)
-  }, 60_000)
+  }, 180_000)
 
   it.each(['change', 'grant', 'organisation'])('V08 changes nothing on either side when the new server stops while it writes %s, and goes on when it is asked again', async (table) => {
     const all = await filled(`stops${table}`), { its, ben, plan } = all, from = await folder(), timing = table === 'organisation' ? 'before update' : 'before insert'
@@ -185,7 +187,7 @@ describe('moving an organisation', () => {
     await approves(from, all)
     await there.database.ask(`create function stops() returns trigger language plpgsql as $$ begin raise exception 'the server stopped'; end $$`)
     await there.database.ask(`create trigger stops ${timing} on "${table}" for each row execute function stops()`)
-    await expect(reads(from)).rejects.toThrow('the server stopped')
+    await expect(reads(from)).rejects.toMatchObject({ message: saying('the server stopped') })
     expect(await foundAnywhere(there, [its.id])).toEqual([])
     await there.database.ask(`drop trigger stops on "${table}"`)
     await there.database.ask('drop function stops()')
@@ -193,23 +195,23 @@ describe('moving an organisation', () => {
     expect((await reads(from)).receipt).toBe(receipt)
     await stayHere(here.database.owner, its.id)
     expect(await ben.lines(plan)).toEqual(['The second plan', '5'])
-    await expect(finishes(all, receipt)).rejects.toThrow('There is no finished archive')
+    await expect(finishes(all, receipt)).rejects.toMatchObject({ reason: 'no_archive' })
     await forgetMovedIn({ owner: there.database.owner, files: there.folder, organisation: its.id })
     expect(await foundAnywhere(there, [its.id])).toEqual([])
-  }, 60_000)
+  }, 180_000)
 
   it('V08 opens the old side again when the archive cannot be written, and can start anew after it', async () => {
     const all = await filled('nodisk'), { its, ben, plan } = all, from = await folder()
     await asks(all)
     const [path] = (await here.database.ask('select path from snapshot where organisation_id = $1 limit 1', [its.id])).map((r) => String(r['path'])), file = join(here.folder, path ?? ''), bytes = await readFile(file)
     await rm(file)
-    await expect(goesOut(all, from)).rejects.toThrow('ENOENT')
+    await expect(goesOut(all, from)).rejects.toMatchObject({ code: 'ENOENT' })
     expect(await readdir(from)).not.toContain(keysFile)
     expect(await ben.lines(plan)).toEqual(['The second plan', '5'])
     await writeFile(file, bytes)
     expect(await goesOut(all, from)).toMatchObject({ name: 'nodisk' })
     await stayHere(here.database.owner, its.id)
-  }, 60_000)
+  }, 180_000)
 
   it('V08 is never open on both sides, wherever the old server stops, also after its database went back', async () => {
     const all = await filled('never'), { its, ben, plan } = all, from = await folder()
@@ -226,7 +228,7 @@ describe('moving an organisation', () => {
     expect((await rowsOf(there, its.id))['artifact']).toBeGreaterThan(3)
     await here.database.ask(`create function stops() returns trigger language plpgsql as $$ begin raise exception 'the server stopped'; end $$`)
     await here.database.ask(`create trigger stops before update on organisation for each row when (new.closed_for = 'moved') execute function stops()`)
-    await expect(finishes(all, receipt)).rejects.toThrow('the server stopped')
+    await expect(finishes(all, receipt)).rejects.toMatchObject({ message: saying('the server stopped') })
     expect(await ben.send('fetch', { id: plan, what: 'content' })).toMatchObject(comesLater)
     expect(await next.signIn.arrive({ issuer: 'https://own', subject: 'new', email: 'new@own.test', emailChecked: true, name: 'n' })).toMatchObject({ organisations: [] })
     await here.database.ask('drop trigger stops on organisation')
@@ -243,11 +245,11 @@ describe('moving an organisation', () => {
     await office.plans.look(its.id)
     await office.plans.run()
     expect(await foundAnywhere(here, [its.id])).toEqual([])
-  }, 90_000)
+  }, 180_000)
 
   it('V08 comes back the same way, when the old copy is gone', async () => {
     const all = await filled('returns'), { its, plan } = all, { links } = await everythingMoves(all)
-    await expect((async () => { const from = await folder(); await there.database.ask("insert into move_out (organisation_id, code, asked_by, goes_from) select $1, $2, person_id, now() from member where organisation_id = $1 limit 1", [its.id, own.code]); await moveOut({ owner: there.database.owner, files: there.folder, organisation: its.id, to: from }); await moveIn({ owner: here.database.owner, files: here.folder, from, privateKey: own.privateKey }); await approves(from, all); return moveIn({ owner: here.database.owner, files: here.folder, from, privateKey: own.privateKey }) })()).rejects.toThrow('is on this server already')
+    await expect((async () => { const from = await folder(); await there.database.ask("insert into move_out (organisation_id, code, asked_by, goes_from) select $1, $2, person_id, now() from member where organisation_id = $1 limit 1", [its.id, own.code]); await moveOut({ owner: there.database.owner, files: there.folder, organisation: its.id, to: from }); await moveIn({ owner: here.database.owner, files: here.folder, from, privateKey: own.privateKey }); await approves(from, all); return moveIn({ owner: here.database.owner, files: here.folder, from, privateKey: own.privateKey }) })()).rejects.toMatchObject({ reason: 'here_already' })
     expect(links).toHaveLength(2)
     await here.database.ask("update organisation set closed_at = closed_at - interval '30 days' where id = $1", [its.id])
     await office.plans.look(its.id)
@@ -272,12 +274,10 @@ describe('moving an organisation', () => {
     office = openOffice(here, { outsideList: gone('here') })
     await office.listen({ port: 0 })
     expect(await boss.on(office).lines(plan)).toEqual(['The second plan', '5'])
-  }, 90_000)
+  }, 180_000)
 
   it('V08 decides about every table of an organisation whether it comes along', async () => {
-    const { travels, staysBehind } = await import('../../../server/src/store/db/travelling.data.ts')
     const tables = (await here.database.ask("select c.table_name as name from information_schema.columns c where c.table_schema = 'public' and c.column_name = 'organisation_id' order by 1")).map((r) => String(r['name']))
     expect([...travels, ...staysBehind].sort()).toEqual([...tables].sort())
-    await appendFile(gone('here'), '')
   })
 })

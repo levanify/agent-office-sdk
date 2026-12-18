@@ -44,7 +44,7 @@ function Paragraphs({ view }: Open): ReactNode {
 const moved = [{ until: 2, names: ['left', 'centre', 'right', 'justify', 'line', 'bullets', 'numbers', 'line'] }, { until: 1, names: ['outdent', 'indent', 'paragraph'] }] as const
 export function Toolbar({ view }: Open): ReactNode {
   const look = usePart(view.followers, 'state', () => view.look), keep = (event: MouseEvent): void => { if (!(event.target instanceof HTMLSelectElement) && !(event.target instanceof HTMLInputElement)) event.preventDefault() }
-  return <div className="ao-bar ao-doc-bar" role="toolbar" aria-label="Editing" onMouseDown={keep}>
+  return <div data-round="bar" className="ao-bar ao-doc-bar" role="toolbar" aria-label="Editing" onMouseDown={keep}>
     {look.canEdit ? <><History view={view} /><BarGap /><StyleChoice view={view} /><Looks view={view} /><Paragraphs view={view} />
       <span className="ao-bar-more"><Menu says="More" icon="more" items={moved.flatMap(({ until, names }) => itemsOf(view, look, names).map((item) => ({ ...item, until })))} /></span><BarGap /></> : null}
     <span className="ao-bar-part ao-doc-menus">{look.canEdit ? <Menu says="Insert" shown="Insert" items={itemsOf(view, look, ['table', 'picture', 'chart', 'webLink', 'fileLink', 'line', 'pageBreak', 'columnBreak', 'sectionBreak', 'line', 'footnote', 'caption', 'reference', 'contents', 'special'])} /> : null}

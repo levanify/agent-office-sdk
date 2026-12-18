@@ -18,8 +18,11 @@ function placeIn(bytes: Uint8Array, largest: number): string | undefined {
   const top = relationsPath(''), data = partsIn(bytes, new Set([top]), largest).get(top), relation = data === undefined ? undefined : elementsOf(readXml(textOfBytes(data))).find((r) => (attribute(r, 'Type') ?? '').endsWith('/custom-properties'))
   return relation === undefined ? undefined : resolvePath('', attribute(relation, 'Target') ?? '')
 }
+function readable(pack: OfficePackage, path: string): Element | undefined {
+  try { return pack.xml(path) } catch (problem) { if (problem instanceof BrokenXml) return undefined; throw problem }
+}
 export function withCopyRecord(bytes: Uint8Array, id: string): Uint8Array {
-  const there = placeIn(bytes, Infinity), path = there ?? usual, small = new OfficePackage(partsIn(bytes, new Set([types, relationsPath(''), path]), Infinity)), now = small.xml(path) ?? element('Properties', namespaces), others = elementsOf(now).filter((p) => !isOurs(p))
+  const there = placeIn(bytes, Infinity), path = there ?? usual, small = new OfficePackage(partsIn(bytes, new Set([types, relationsPath(''), path]), Infinity)), now = readable(small, path) ?? element('Properties', namespaces), others = elementsOf(now).filter((p) => !isOurs(p))
   const pid = others.reduce((most, p) => Math.max(most, Number(attribute(p, 'pid') ?? 1)), 1) + 1, property = element('property', { fmtid: '{D5CDD505-2E9C-101B-9397-08002B2CF9AE}', pid, name }, [element('vt:lpwstr', {}, [id])])
   small.setXml(path, withChildren({ ...now, attributes: { ...now.attributes, 'xmlns:vt': namespaces['xmlns:vt'] } }, [...others, property]), 'application/vnd.openxmlformats-officedocument.custom-properties+xml')
   if (there === undefined) small.relate('', kind, path)

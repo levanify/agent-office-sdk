@@ -45,6 +45,7 @@ async function mergeAll(work: Work, call: Call, its: DraftRow, parts: readonly P
     const had = await knownBefore(work, call, part.main)
     const change = await save(work, part.main, {
       author: { ...authorOf(call), via: 'merge', request: together, changeId: `${call.changeId}/${part.main.row.id}` }, says: !goesIn ? `Kept the file, and took nothing from a draft${its.why === '' ? '' : `: ${its.why}`}` : its.why === '' ? 'Merged a draft' : its.why, decided: chosen,
+      judge: (touches) => someoneHolds(part.main.held, touches, call.connection),
       make: (held, _context, settle) => held.file.accept(edits, settle, { allow: (touches) => someoneHolds(held, touches, call.connection) }, 'undo'),
     })
     if (isRefusal(change)) return change

@@ -36,7 +36,7 @@ export function couldSwallow(book: WorkbookReader, changed: readonly PlacedCell[
   const { cells, ripple } = workingsOf(book), seeds = changed.flatMap((c) => cells.keyed(c.sheet, c.row, c.column, false) ?? []), first = new Set(seeds), found: PlacedCell[] = []
   ripple.from(seeds, (node) => {
     const formula = first.has(node) ? undefined : cells.cellOf(node)?.formula
-    if (formula !== undefined && !passesErrorsOn(formula, book)) found.push(placeOf(node))
+    if (formula !== undefined && !passesErrorsOn(formula, book, node.at.sheetId)) found.push(placeOf(node))
   })
   return found
 }

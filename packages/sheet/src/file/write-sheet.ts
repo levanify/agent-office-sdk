@@ -1,4 +1,4 @@
-import { attribute, element, elementsOf, namespaceOf, orderOf, withAttributes, type Element } from '@office/ooxml'
+import { attribute, element, elementsOf, namespaceOf, orderOf, tagEnd, withAttributes, type Element } from '@office/ooxml'
 import { protections } from '../model/sheet-parts.ts'
 import { columnRuns, writeColumnSizes } from './column-sizes.ts'
 import { writeFilter } from './filters.ts'
@@ -60,7 +60,7 @@ function writePage(when: When, now: View): void {
   when(part('header', 'footer'), 'headerFooter', (old) => writeHeaderFooter(page, old))
 }
 function withCells(sliced: Sliced, cells: WrittenCells): Sliced {
-  return { ...sliced, children: sliced.children.map((c) => { if (c.name !== 'sheetData') return c; const open = c.text.slice(0, c.text.indexOf('>') + 1); return { name: c.name, text: cells.text === '' ? '<sheetData/>' : `${open.endsWith('/>') ? `${open.slice(0, -2)}>` : open}${cells.text}</sheetData>` } }) }
+  return { ...sliced, children: sliced.children.map((c) => { if (c.name !== 'sheetData') return c; const open = c.text.slice(0, tagEnd(c.text, 0)); return { name: c.name, text: cells.text === '' ? '<sheetData/>' : `${open.endsWith('/>') ? `${open.slice(0, -2)}>` : open}${cells.text}</sheetData>` } }) }
 }
 
 function writeRules(sliced: Sliced, now: View, before: View, looks: Looks): Sliced {

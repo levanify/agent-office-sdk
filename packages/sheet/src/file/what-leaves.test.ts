@@ -73,7 +73,7 @@ describe('numbers that are not current', () => {
       putFormula(book, 'D1', text, current(1))
       const formula = cellAt(book, 'D1')?.formula
       if (formula === undefined) throw new Error('The formula was put there')
-      expect([text, reads.of(formula, sheet).swallows]).toEqual([text, !passesErrorsOn(formula, book)])
+      expect([text, reads.of(formula, sheet).swallows]).toEqual([text, !passesErrorsOn(formula, book, sheet.id)])
     }
   })
 })

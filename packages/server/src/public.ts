@@ -10,6 +10,7 @@ export { readLicence, type Licence, type LicenceWatch, type Standing } from './a
 export { SignIn } from './access/sign-in.ts'
 export { CannotBackUp, makeBackup, type Backup, type BackupOptions } from './deploy/backup.ts'
 export { CannotRestore, restoreBackup, type Restored, type RestoreOptions } from './deploy/restore.ts'
+export { staysBehind, travels } from './store/db/travelling.data.ts'
 export { newMoveKey } from './access/move-code.ts'
 export { CannotMove } from './store/db/moving-out.ts'
 export { finishMove, moveOut, stayHere, type MovedOut, type MoveOutOptions } from './deploy/move-out.ts'

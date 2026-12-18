@@ -7,7 +7,7 @@ import { stateText } from './state-text.ts'
 
 const rich = calculated(), chains = 40, long = 100
 const text = (file: OpenSheet): string => stateText(file.reader), undone = (file: OpenSheet): string => stateText(file.reader, file.reader.calculation.loops ? 'none' : 'trusted')
-const layoutText = ({ blocks, labels, kinds }: SheetLayout): string => JSON.stringify([blocks, labels, [...kinds].filter(([, kind]) => kind !== 'blank').sort(([a], [b]) => a - b)])
+const layoutText = ({ blocks, labels, kinds, units }: SheetLayout): string => JSON.stringify([blocks, labels, [...units], [...kinds].filter(([, kind]) => kind !== 'blank').sort(([a], [b]) => a - b)])
 const layoutsThat = (file: OpenSheet, how: typeof layoutOf): readonly string[] => file.reader.sheets.map((sheet) => layoutText(how(file.reader, sheet)))
 interface Step { readonly undo: readonly StoredEdit[]; readonly before: string; readonly recorded: Recorded }
 

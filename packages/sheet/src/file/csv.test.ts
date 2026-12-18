@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { UserText } from '@office/core'
+import { NumberFormats } from '@office/draw'
 import { bytesOfText } from '@office/ooxml'
+import { randomFrom } from '../changing/random-edits.ts'
 import type { Scalar } from '../model/cell.ts'
+import { SheetId } from '../model/ids.ts'
 import { plainStyle } from '../model/style.ts'
 import { readCsv, writeCsv } from './csv.ts'
 import { emptyWorkbook } from './empty-workbook.ts'
 import { cellAt, put, valueAt } from './made-file.ts'
+import { leaveAsCsv } from './office-file.ts'
 
 const read = (text: string | Uint8Array): readonly (readonly Scalar[])[] => {
   const book = readCsv(typeof text === 'string' ? bytesOfText(text) : text, 'Data'), used = book.sheets[0]?.used ?? { rows: 0, columns: 0 }
@@ -69,4 +73,35 @@ describe('a file with separated values', () => {
   it('T14 keeps the difference between an empty text and an empty cell, there and back', () => {
     for (const text of ['a,"",c\r\n', 'a,""\r\n', '""\r\n', 'a,""\r\nb,\r\n', 'a,,c\r\n']) { const book = readCsv(bytesOfText(text), 'Data'), [sheet] = book.sheets; expect(sheet === undefined ? '' : writeCsv(book, sheet.id)).toBe(text) }
   })
+})
+
+describe('what we write, read again', () => {
+  const pick = <T>(random: (below: number) => number, list: readonly T[]): T => { const one = list[random(list.length)]; if (one === undefined) throw new Error('An empty list'); return one }
+  const twice = (book: ReturnType<typeof emptyWorkbook>): ReturnType<typeof emptyWorkbook> => { const left = leaveAsCsv(book, book.sheets[0]?.id ?? SheetId.parse('w_0')); if ('refused' in left) throw new Error(left.message); return readCsv(left.bytes, 'Data') }
+  it('T14 T15 every value comes back as it was, and as the same kind of value', () => {
+    const letters = ['Rent', 'a|b|c', 'x;y', 'tab\there', 'sep=;', ' 42 ', 'line\nbreak', 'say "x"', "'quoted", "'42", "''=1", 'é €', '-', '=1+1', '+5', '@x', '\tx', '1,234', '1,234.50', '42', '-3.5', '007', '12345678901234567890', '4111111111111111', '1.5E+3', '2E10', '12%', '3E-308%', '2026-12-19', '2026-02-30', '12:30', 'TRUE', 'false', '#N/A', '2024', '', '0.1234567890123456789']
+    const formats = ['General', '0.00%', '#,##0', 'yyyy-mm-dd', 'd/m/yy hh:mm', 'hh:mm:ss', '[h]:mm', 'h:mm AM/PM']
+    for (let seed = 1; seed <= 400; seed++) {
+      const random = randomFrom(seed * 7_919), book = emptyWorkbook('Data'), rows = 1 + random(6), columns = 1 + random(5), was: string[] = []
+      const number = (): number => pick(random, [() => random(100) - 50, () => 100 / 3, () => 200 / 3, () => (random(1_000_000) + 1) / 7, () => random(1_000_000) / 100, () => 46_000 + random(900), () => 46_000 + random(86_400) / 86_400, () => random(400_000) / 86_400, () => 1_234_567_890_123_456, () => 1e15, () => 1e21, () => 1.5e-7, () => -1 / 3e9, () => 1e300, () => 3e-307, () => 0.1 + 0.2, () => 60, () => 0])()
+      const value = (): Scalar => pick<() => Scalar>(random, [number, number, () => pick(random, letters), () => pick(random, letters), () => random(2) === 0, () => ({ error: '#DIV/0!' })])()
+      for (let r = 1; r <= rows; r++) for (let c = 1; c <= columns; c++) if (random(5) > 0) put(book, `${String.fromCharCode(64 + c)}${r}`, { typed: value(), style: book.numberOfStyle({ ...plainStyle(), numberFormat: UserText.parse(pick(random, formats)) }) })
+      const again = twice(book)
+      for (let r = 1; r <= rows; r++) for (let c = 1; c <= columns; c++) {
+        const at = `${String.fromCharCode(64 + c)}${r}`, [before, after] = [valueAt(book, at), valueAt(again, at)], close = typeof before === 'number' && typeof after === 'number' && new NumberFormats().isDate(book.style(cellAt(book, at)?.style ?? 0).numberFormat) && Math.abs(before - after) < 1 / 86_400
+        if (!close) was.push(...(JSON.stringify(before) === JSON.stringify(after) ? [] : [`${at} ${JSON.stringify(before)} became ${JSON.stringify(after)}`]))
+      }
+      expect(was, `${seed}: ${JSON.stringify(writeCsv(book, book.sheets[0]?.id ?? SheetId.parse('w_0')))}`).toEqual([])
+    }
+  })
+  it('T14 keeps numbers in quotes as numbers in the files of others', () => {
+    expect(read('Rent,"1234.50"\r\nTax,"20"')).toEqual([['Rent', 1234.5], ['Tax', 20]])
+    expect(read('\uFEFF"Item","Amount"\r\n"Rent","1234.50"\r\n"Tax","20"')).toEqual([['Item', 'Amount'], ['Rent', 1234.5], ['Tax', 20]])
+    expect(read('\uFEFFItem,Amount\r\nRent,"1,234.50"\r\nTax,"20"')).toEqual([['Item', 'Amount'], ['Rent', 1234.5], ['Tax', 20]])
+  })
+  it('T14 keeps amounts in their columns when texts hold other separators', () => {
+    const again = twice(readCsv(bytesOfText('sep=,\r\nBond|US|2028,100\r\nSwap|UK|2029,200\r\n'), 'Data'))
+    expect([valueAt(again, 'A1'), valueAt(again, 'B1'), valueAt(again, 'B2')]).toEqual(['Bond|US|2028', 100, 200])
+  })
+  it('T14 keeps a percentage that is too small for a number as it was written', () => { expect(read('a,3E-308%,5E-324')).toEqual([['a', '3E-308%', '5E-324']]) })
 })

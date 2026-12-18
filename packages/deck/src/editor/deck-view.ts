@@ -1,4 +1,4 @@
-import type { FileHost, PersonHere, RawEdit } from '@office/core'
+import type { FileHost, NotTaken, RawEdit } from '@office/core'
 import { ParagraphCache, type FontBook } from '@office/draw'
 import { Followers, Lifetime, LinkStates, NamesShown, nothingHasKeys, oncePerFrame, plainMessage, pointIn, scrollTo, scrolledTo, takeKeys, watchSize, writingElsewhere } from '@office/draw/editor'
 import { child, type Element } from '@office/ooxml'
@@ -28,11 +28,12 @@ import { StripPictures } from './strip-pictures.ts'
 import type { Cells, Choice } from './states/choosing.ts'
 import { deckEditor, dragOf, questionShown, type DeckEditor, type EditorEvent } from './states/deck-editor.ts'
 import type { Point } from './states/dragging.ts'
+import type { Typed } from './states/questions.ts'
 
 export type PanelName = 'format' | 'chart' | 'comments' | 'sources' | 'links' | 'find' | 'checks'
 export type DialogName = 'table' | 'chart' | 'webLink' | 'fileLink' | 'section' | 'picture' | 'source'
 export interface MenuShown { readonly of: 'shape' | 'slide' | 'desk' | 'cells' | 'text'; readonly x: number; readonly y: number }
-export interface Copied { readonly slide: string; readonly shapes: readonly string[]; readonly cut: boolean }
+export interface Copied { readonly slide: string; readonly shapes: readonly string[]; readonly cut: string | undefined }
 export interface PaintOn { readonly page: (view: DeckView, canvas: HTMLCanvasElement, stage: Stage) => void; readonly marks: (view: DeckView, canvas: HTMLCanvasElement, stage: Stage) => void }
 interface Preview { readonly by: object; readonly version: number; readonly page: SlidePage | undefined; readonly dragged: Dragged | undefined; readonly refused: string | undefined }
 interface Awaited { readonly slide: string; readonly shapes: ReadonlySet<string>; readonly slides: ReadonlySet<string> }
@@ -142,11 +143,12 @@ export class DeckView {
       lifetime.listen<HTMLElementEventMap, 'wheel'>(this.#scroller, 'wheel', (event) => { if (event.ctrlKey || event.metaKey) { event.preventDefault(); this.setZoom(this.zoom * Math.exp(-event.deltaY / 300), this.#scroller === undefined ? undefined : pointIn(this.#scroller, event)) } }, { passive: false })
     }
     lifetime.listen<DocumentEventMap, 'visibilitychange'>(root.ownerDocument, 'visibilitychange', this.#ask)
+    this.#writing?.open()
     this.#hostChanged()
     this.#ask()
     this.#wantFonts()
     lifetime.until(this.fonts.whenLate(this.#drawAgain))
-    return () => { this.#writing?.close(); this.host.release(); lifetime.close() }
+    return () => { this.#writing?.close(); lifetime.close() }
   }
   readonly #drawAgain = (): void => { if (!this.#lifetime.open) return; this.#preview = undefined; this.pages.forget(); this.strip.forget(); this.followers.tell('state'); this.ask() }
   #wantFonts(): void {
@@ -170,8 +172,8 @@ export class DeckView {
     if (after === before) return
     this.#state = after
     const { doing } = after
-    if (doing.kind !== 'writing' && before.doing.kind === 'writing' || doing.kind === 'writing' && before.doing.kind === 'writing' && doing.attempt !== before.doing.attempt) { this.#writing?.close(); this.#writing = undefined; this.host.release() }
-    if (doing.kind === 'writing' && (before.doing.kind !== 'writing' || before.doing.attempt !== doing.attempt)) { this.#writing = new SlideWriting(this, doing.at); this.#hold(doing.attempt, doing.at) }
+    if (doing.kind !== 'writing' && before.doing.kind === 'writing' || doing.kind === 'writing' && before.doing.kind === 'writing' && doing.attempt !== before.doing.attempt) { this.#writing?.close(); this.#writing = undefined }
+    if (doing.kind === 'writing' && (before.doing.kind !== 'writing' || before.doing.attempt !== doing.attempt)) this.#writing = new SlideWriting(this, doing.at, doing.attempt)
     if (after.choice !== before.choice) { this.list.tell(); this.#notice = undefined; this.#awaited = undefined; this.#index = Math.max(0, this.deck.slides.findIndex((s) => s.id === after.choice.slide)) }
     if (after.choice.slide !== before.choice.slide) { this.list.reveal(after.choice.slide); this.#wish = { x: 0, y: 0 } }
     if (questionShown(after) !== undefined) this.#menu = undefined
@@ -271,24 +273,24 @@ export class DeckView {
     const { choice, deck } = this, { slides } = deck, here = slides.find((s) => s.id === choice.slide) ?? slides[Math.min(this.#index, slides.length - 1)], at = this.#state.doing.kind === 'writing' ? this.#state.doing.at : undefined
     const there = new Set(here?.id === choice.slide ? this.page?.spots.map((s) => s.id) : []), shapes = choice.shapes.filter((id) => there.has(id)), kept = choice.slides.filter((id) => slides.some((s) => s.id === id)), { cells } = choice
     const still = cells !== undefined && shapes[0] !== undefined && [cells.from, cells.to].every((c) => findPlace(deck, `${choice.slide}/${shapes[0] ?? ''}/${c.row}/${c.column}`)?.cell !== undefined)
-    const next: Choice = { slide: here?.id ?? '', slides: kept.length > 0 && here?.id === choice.slide ? kept : here === undefined ? [] : [here.id], shapes, cells: still ? cells : undefined }, gone = at !== undefined && findPlace(deck, at) === undefined
-    this.send({ kind: 'moved', choice: next, writing: gone ? 'gone' : 'stays', message: 'Somebody deleted what you were typing in', text: gone ? this.#writing?.writer.draft?.text ?? '' : '' })
+    const next: Choice = { slide: here?.id ?? '', slides: kept.length > 0 && here?.id === choice.slide ? kept : here === undefined ? [] : [here.id], shapes, cells: still ? cells : undefined }, gone = at !== undefined && findPlace(deck, at) === undefined, left = gone ? this.#writing?.leave() : undefined
+    this.send({ kind: 'moved', choice: next, writing: gone ? 'gone' : 'stays', message: 'Somebody deleted what you were typing in', text: left?.text ?? '', draft: left?.draft })
+    if (left?.text === '') left.draft.cancel()
     this.#index = Math.max(0, slides.findIndex((s) => s.id === next.slide))
     this.#writing?.fileChanged()
   }
-  #hold(attempt: number, at: string): void {
-    const place = at.split('/').slice(0, 2).join('/'), taken = (person: PersonHere | undefined): void => { if (person === undefined) return; const message = `${person.name} is typing here`, text = this.#writing?.writer.drop()?.text ?? ''; this.send({ kind: 'taken', attempt, message, text }); if (text === '') this.say(message) }
-    const report = (): void => { this.say('We cannot ask whether somebody else is typing here') }
-    this.host.hold(place).then(taken, report)
+  readonly notTaken = ({ at, text, draft }: Typed, { reason, message, by }: NotTaken): void => {
+    const says = by === undefined ? plainMessage(message) : `${by.name} is typing here`
+    if (text.trim() === '') { draft.cancel(); this.say(says) } else this.send({ kind: 'ask', question: { kind: 'notSaved', at, text, why: by !== undefined ? 'locked' : reason === 'deleted' ? 'deleted' : 'refused', message: says, draft } })
   }
-  readonly edit = (edits: readonly RawEdit[], says: string, typed?: { readonly at: string; readonly text: string }): boolean => {
+  readonly edit = (edits: readonly RawEdit[], says: string, typed?: Typed): boolean => {
     if (edits.length === 0) return true
-    const message = this.host.edit(edits, says)?.refusal.message
+    const message = (typed === undefined ? this.host.edit(edits, says) : typed.draft.send(edits, says))?.refusal.message
     if (message === undefined) return true
     const allows = /"(\w+)": true/.exec(message)?.[1], at = edits.flatMap((e) => JSON.stringify(e).match(/s_[0-9A-Za-z]+/g) ?? [])
-    if (allows !== undefined && !edits.some((e) => e[allows] === true)) this.send({ kind: 'ask', question: { kind: 'confirm', says, yes: 'Do it anyway', message: plainMessage(message), edits: edits.map((e) => ({ ...e, [allows]: true })) } })
-    else if (typed !== undefined && typed.text !== '') this.send({ kind: 'ask', question: { kind: 'notSaved', at: typed.at, text: typed.text, why: 'refused', message: plainMessage(message) } })
-    else this.send({ kind: 'ask', question: { kind: 'refused', says, message: plainMessage(message), at } })
+    if (allows !== undefined && !edits.some((e) => e[allows] === true)) this.send({ kind: 'ask', question: { kind: 'confirm', says, yes: 'Do it anyway', message: plainMessage(message), edits: edits.map((e) => ({ ...e, [allows]: true })), typed } })
+    else if (typed !== undefined && typed.text !== '') this.send({ kind: 'ask', question: { kind: 'notSaved', at: typed.at, text: typed.text, why: 'refused', message: plainMessage(message), draft: typed.draft } })
+    else { typed?.draft.cancel(); this.send({ kind: 'ask', question: { kind: 'refused', says, message: plainMessage(message), at } }) }
     return false
   }
   readonly editNew = (edits: readonly RawEdit[], says: string): boolean => {

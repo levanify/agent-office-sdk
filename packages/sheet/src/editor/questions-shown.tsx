@@ -1,18 +1,23 @@
 import type { ReactNode } from 'react'
 import { Press, Question, usePart } from '@office/draw/editor'
+import { copyText } from './copying.ts'
 import type { SheetView } from './sheet-view.ts'
 import { questionShown } from './states/sheet-editor.ts'
 
-const titles = { refused: 'That could not be put in the cell', locked: 'Somebody else is typing here', deleted: 'This cell is gone' } as const
+const titles = { refused: 'That could not be put in the cell', changed: 'Somebody else changed this cell', locked: 'Somebody else is typing here', deleted: 'This cell is gone' } as const
 export function Questions({ view }: { readonly view: SheetView }): ReactNode {
   const asked = usePart(view.followers, 'state', () => questionShown(view.state))
   if (asked === undefined) return null
-  const { id } = asked, leave = (): void => { if (asked.kind === 'lost') view.host.forget(String(asked.turn)); view.send({ kind: 'answered', id }); view.keysAfterDialog() }
-  const again = (): void => { view.send({ kind: 'typeAgain', id }); view.revealActive(); view.keysAfterDialog() }, agree = (): void => { if (asked.kind !== 'confirm') return; view.send({ kind: 'answered', id }); view.edit(asked.edits, asked.says); view.keysAfterDialog() }
+  const { id } = asked, done = (go: () => void) => (): void => { go(); view.keysAfterDialog() }
+  const leave = done(() => { if (asked.kind === 'notSaved' || asked.kind === 'doubt') { view.typing.leave(asked); return } if (asked.kind === 'lost') view.host.forget(String(asked.turn)); view.send({ kind: 'answered', id }) })
   switch (asked.kind) {
-    case 'notSaved': return <Question key={id} title={titles[asked.why]} onLeave={leave} buttons={<><Press says="Leave it out" look="plain" onPress={leave} /><Press says="Type it again" look="main" onPress={again} /></>}><p>{asked.message}</p><pre className="ao-kept-text">{asked.text}</pre></Question>
+    case 'notSaved': {
+      const on = asked.why === 'deleted' ? <Press says="Copy the text" look="main" onPress={() => { copyText(view, asked.text, leave) }} /> : <Press says="Type it again" look="main" onPress={done(() => { view.typing.again(asked); view.revealActive() })} />
+      return <Question key={id} title={titles[asked.why]} onLeave={leave} buttons={<><Press says="Leave it out" look="plain" onPress={leave} />{on}</>}><p>{asked.message}</p><pre className="ao-kept-text">{asked.text}</pre></Question>
+    }
+    case 'doubt': return <Question key={id} title={`${asked.says}?`} onLeave={leave} buttons={<><Press says="Cancel" look="plain" onPress={leave} /><Press says="Keep it" look="main" onPress={done(() => { view.typing.keep(asked) })} /></>}><p>{asked.message}</p></Question>
     case 'lost': return <Question key={id} title="A change was not saved" onLeave={leave} buttons={<Press says="Close" look="main" onPress={leave} />}><p>{asked.message}</p><p className="ao-quiet">{asked.says}</p></Question>
     case 'refused': return <Question key={id} title="That cannot be done" onLeave={leave} buttons={<Press says="Close" look="main" onPress={leave} />}><p>{asked.message}</p></Question>
-    case 'confirm': return <Question key={id} title={`${asked.says}?`} onLeave={leave} buttons={<><Press says="Cancel" look="plain" onPress={leave} /><Press says={asked.yes} look="main" onPress={agree} /></>}><p>{asked.message}</p></Question>
+    case 'confirm': return <Question key={id} title={`${asked.says}?`} onLeave={leave} buttons={<><Press says="Cancel" look="plain" onPress={leave} /><Press says={asked.yes} look="main" onPress={done(() => { view.agree(asked) })} /></>}><p>{asked.message}</p></Question>
   }
 }

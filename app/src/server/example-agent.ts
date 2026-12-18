@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
+import { mostEdits, raised, SeenCell } from './raised-numbers.ts'
 
-const Cell = z.object({ value: z.union([z.string(), z.number(), z.boolean(), z.null()]).optional(), formula: z.string().optional() })
-const Reply = z.looseObject({ id: z.string().optional(), revision: z.number().optional(), request: z.string().optional(), seen: z.string().optional(), type: z.string().optional(), title: z.string().optional(), range: z.string().optional(), cells: z.array(z.array(Cell)).optional(), results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })).optional() })
+const Reply = z.looseObject({ id: z.string().optional(), revision: z.number().optional(), request: z.string().optional(), seen: z.string().optional(), type: z.string().optional(), title: z.string().optional(), range: z.string().optional(), next: z.string().optional(), cells: z.array(z.array(SeenCell)).optional(), results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })).optional() })
 type Reply = z.infer<typeof Reply>
 type Input = Readonly<Record<string, unknown>>
 export const Asked = z.object({ text: z.string().max(10_000), selection: z.object({ file: z.string(), place: z.string(), revision: z.number() }).optional() })
@@ -41,13 +41,23 @@ export class ExampleAgent {
     this.#say({ kind: 'text', text: 'The budget, a note and a slide are ready.' })
   }
   async #raise({ file, place, revision }: NonNullable<Asked['selection']>, percent: number): Promise<void> {
-    const look = await this.#do('fetch', { id: file, what: 'content', place, revision })
-    if (look.cells === undefined) { this.#say({ kind: 'text', text: 'That is not a place with numbers' }); return }
-    const values = look.cells.map((row) => row.map(({ value, formula }) => formula === undefined && typeof value === 'number' ? Math.round(value * (100 + percent)) / 100 : formula ?? value ?? null))
+    const looks = await this.#wholePlace(file, place, revision), [first] = looks, edits = looks.flatMap(({ range, cells }) => raised(range, cells ?? [], percent)), changed = edits.reduce((sum, { values }) => sum + values.length, 0)
+    if (first?.cells === undefined) { this.#say({ kind: 'text', text: 'That is not a place with numbers' }); return }
+    if (changed === 0) { this.#say({ kind: 'text', text: 'Nobody typed a number in there. Formulas follow the numbers that they use' }); return }
+    if (edits.length > mostEdits) { this.#say({ kind: 'text', text: 'These numbers are in too many separate places. Select fewer' }); return }
     await this.#pause()
-    await this.#change(file, look, revision, [{ edit: 'setCells', at: place.replace(/:[^:]*$/, ''), values }])
-    this.#say({ kind: 'file', id: file, type: 'spreadsheet', title: look.title ?? 'Spreadsheet', place, did: `Changed by ${percent}%` })
-    this.#say({ kind: 'text', text: `The numbers you selected went up by ${percent}%.` })
+    await this.#change(file, looks, revision, edits)
+    this.#say({ kind: 'file', id: file, type: 'spreadsheet', title: first.title ?? 'Spreadsheet', place, did: `${changed === 1 ? '1 number' : `${changed} numbers`} changed by ${percent}%` })
+    this.#say({ kind: 'text', text: `${changed === 1 ? 'The number' : `The ${changed} numbers`} you selected went ${percent < 0 ? 'down' : 'up'} by ${Math.abs(percent)}%. Text and formulas stayed as they are.` })
+  }
+  async #wholePlace(id: string, place: string, revision: number): Promise<readonly Reply[]> {
+    let looks: readonly Reply[] = []
+    for (let after: string | undefined; ;) {
+      const look = await this.#do('fetch', { id, what: 'content', place, revision, limit: 500, ...(after === undefined ? {} : { after }) })
+      looks = [...looks, look]
+      after = look.next
+      if (after === undefined) return looks
+    }
   }
   async #read(): Promise<void> {
     const found = await this.#do('search', {}), sheet = found.results?.find((item) => item.type === 'spreadsheet')
@@ -58,9 +68,9 @@ export class ExampleAgent {
     if (id === undefined) throw new Error(`The server made no ${type}`)
     return id
   }
-  async #edit(id: string, edits: readonly Input[]): Promise<void> { const look = await this.#do('fetch', { id, what: 'content' }); await this.#change(id, look, look.revision, edits) }
-  async #change(id: string, look: Reply, baseRevision: number | undefined, edits: readonly Input[]): Promise<void> {
-    await this.#do('edit', { id, changeId: this.#changeId(), request: this.#request, seen: [look.seen], reliedOn: [look.seen], baseRevision, edits })
+  async #edit(id: string, edits: readonly Input[]): Promise<void> { const look = await this.#do('fetch', { id, what: 'content' }); await this.#change(id, [look], look.revision, edits) }
+  async #change(id: string, looks: readonly Reply[], baseRevision: number | undefined, edits: readonly Input[]): Promise<void> {
+    await this.#do('edit', { id, changeId: this.#changeId(), request: this.#request, seen: looks.map((look) => look.seen), reliedOn: looks.map((look) => look.seen), baseRevision, edits })
   }
   #changeId(): string { return `${this.#door.generation}-${randomUUID()}` }
   async #do(action: string, input: Input): Promise<Reply> {

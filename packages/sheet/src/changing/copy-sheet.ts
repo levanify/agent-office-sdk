@@ -2,7 +2,8 @@ import { LinkId, SourceId } from '@office/draw'
 import { followedChart } from '../calculator/chart-cells.ts'
 import { loadFormula, storeFormula } from '../calculator/formula-text.ts'
 import { Axis } from '../model/axis.ts'
-import type { Formula, StoredFormula } from '../model/cell.ts'
+import { bindSheet } from '../calculator/formula-tokens.ts'
+import type { Formula, FormulaPart, StoredFormula } from '../model/cell.ts'
 import { RuleId, TableId, columnKey, rowKey, type SheetId } from '../model/ids.ts'
 import { readAreaName } from '../model/place.ts'
 import { DrawingId, type SheetParts } from '../model/sheet-parts.ts'
@@ -17,7 +18,8 @@ export function copySheet(to: Recording, from: SheetId, id: SheetId, name: strin
   const { book } = to, sheet = to.sheet(from), { parts } = sheet, taken = [...book.sheets.flatMap((s) => s.parts.tables.map((t) => t.name.toString())), ...book.names.map((n) => n.name.toString())], renamed = new Map<string, string>()
   for (const table of parts.tables) { const next = uniqueName(table.name.replace(/(?<!\d)\d+$/, ''), taken); taken.push(next); renamed.set(table.name.toLowerCase(), next) }
   const own = (formula: Formula): Formula => {
-    const moved = formula.parts.some((p) => typeof p !== 'string' && p.sheet === from && p.lastSheet === undefined) ? { ...formula, parts: formula.parts.map((p) => (typeof p !== 'string' && p.sheet === from && p.lastSheet === undefined ? { ...p, sheet: id } : p)) } : formula
+    const isOurs = (p: FormulaPart): boolean => (typeof p === 'string' ? p.includes(bindSheet(from)) : p.sheet === from && p.lastSheet === undefined)
+    const moved = formula.parts.some(isOurs) ? { ...formula, parts: formula.parts.map((p) => (!isOurs(p) ? p : typeof p === 'string' ? p.replaceAll(`'${bindSheet(from)}'!`, `'${bindSheet(id)}'!`) : { ...p, sheet: id })) } : formula
     return moved.parts.some((p) => typeof p === 'string' && [...renamed.keys()].some((name) => p.toLowerCase().includes(name))) ? withTokens(moved, (t) => [...renamed].reduce((token, [name, next]) => (token === t ? tableCalled(token, name, next) : token), t)) : moved
   }
   const kept = (stored: StoredFormula | undefined): StoredFormula | undefined => (stored === undefined ? undefined : storeFormula(own(loadFormula(stored))))

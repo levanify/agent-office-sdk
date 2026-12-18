@@ -1,14 +1,13 @@
 import { actions, isRefusal, refuse, type Refusal, type Role } from '@office/core'
 import type { SourceKind, TraceStep } from '@office/draw'
-import { mayOpenDraft, needs, notThere } from '../access/roles.ts'
-import type { About, Work } from '../artifacts/keeper.ts'
+import { needs, notThere } from '../access/roles.ts'
+import type { About, Apart, Work } from '../artifacts/keeper.ts'
 import { fileOf } from '../artifacts/marks.ts'
 import { paperOf } from '../artifacts/paper.ts'
 import { asOfToday } from '../artifacts/save.ts'
 import { linkedNumbers, notCurrentLinks, type LinkedNumber } from '../artifacts/linked-numbers.ts'
 import type { PlacedLink, ReadKind, ReadPart } from '../artifacts/served-type.ts'
 import { approval } from '../store/approval.ts'
-import { draft } from '../store/draft.ts'
 import { person } from '../store/person.ts'
 import { snapshot } from '../store/snapshot.ts'
 import { sourceFile } from '../store/source-file.ts'
@@ -21,16 +20,12 @@ import { readFolder } from './folder-reading.ts'
 import { carry, type Answer, type Call, type Carried } from './handler.ts'
 import { history, type Paged } from './past.ts'
 import { marksOf } from './showing.ts'
+import { branchOf } from './which-draft.ts'
 
 const heavy = 500_000, mostStale = 40
 interface Found { readonly revision: number; readonly body: Answer['body']; readonly marks?: Marks }
-interface Input extends Paged { readonly id: string; readonly what: 'outline' | 'content' | 'picture' | 'comments' | 'history' | 'comparison' | 'trace' | 'edits' | 'items' | 'draft' | 'approval'; readonly place?: string | undefined; readonly only?: SourceKind | undefined; readonly draft?: string | undefined; readonly revision?: number | undefined; readonly since?: number | undefined }
+interface Input extends Paged { readonly id: string; readonly what: 'outline' | 'content' | 'picture' | 'comments' | 'history' | 'comparison' | 'trace' | 'edits' | 'items' | 'draft' | 'approval'; readonly place?: string | undefined; readonly places?: readonly string[] | undefined; readonly only?: SourceKind | undefined; readonly draft?: string | undefined; readonly revision?: number | undefined; readonly since?: number | undefined }
 
-async function branchOf(work: Work, input: Input): Promise<string | Refusal> {
-  if (input.draft === undefined) return 'main'
-  const main = await work.about(input.id), its = await work.tx.one(draft.one, { id: input.draft })
-  return isRefusal(main) ? main : mayOpenDraft(its, main) ?? input.draft
-}
 const oldEnough = (about: About, revision: number): Refusal | undefined =>
   needs(about.role, 'editor') ?? (revision > now(about) || revision < 0 ? refuse('invalid', `The file is at version ${now(about)}`) : about.draft !== undefined && revision !== now(about) ? refuse('unsupported', 'Only the latest version of a draft can be read') : undefined)
 const now = ({ row, draft: its }: About): number => its?.revision ?? row.revision
@@ -47,10 +42,20 @@ async function comparison(work: Work, about: About, input: Input): Promise<Found
 async function picture(work: Work, call: Call, about: About, role: Role, input: Input): Promise<Found | Refusal> {
   const index = Number(input.after ?? 0), wanted = input.revision ?? now(about), no = wanted === now(about) ? undefined : oldEnough(about, wanted)
   if (no !== undefined) return no
-  const drawn = await work.apart('picture', role, async () => ({ takes: { of: await paperOf(work, about, wanted), place: input.place, index, role }, revision: wanted }))
-  if (isRefusal(drawn)) return drawn
-  const { made, revision } = drawn, file = fileOf(about.row.id, about.draft?.draft_id ?? 'main')
-  return { revision, body: { title: about.row.title, picture: Buffer.from(made.bytes).toString('base64'), notExact: made.notExact, ...(index + 1 < made.pages ? { next: String(index + 1) } : {}), ...await staleIn(work, call, about, made.links) }, marks: wanted === now(about) ? [{ file, revision, marks: made.marks }] : [] }
+  if (input.places !== undefined && input.place !== undefined) return refuse('invalid', 'Name one place in "place", or several in "places"')
+  const all: (Apart<'picture'> & { readonly place: string | undefined })[] = []
+  for (const place of input.places ?? [input.place]) {
+    const drawn = await work.apart('picture', JSON.stringify([role, place ?? null]), async () => ({ takes: { of: await paperOf(work, about, wanted), place, index, role }, revision: wanted }))
+    if (isRefusal(drawn)) return input.places === undefined ? drawn : refuse(drawn.refused, `${place ?? ''}: ${drawn.message}`)
+    all.push({ ...drawn, place })
+  }
+  const file = fileOf(about.row.id, about.draft?.draft_id ?? 'main'), links = new Map(all.flatMap(({ made }) => made.links.map((l) => [l.id, l])))
+  return { revision: wanted, body: { title: about.row.title, ...picturesSaid(all, index, input.places !== undefined), ...await staleIn(work, call, about, [...links.values()]) }, marks: wanted === now(about) ? all.map(({ revision, made }) => ({ file, revision, marks: made.marks })) : [] }
+}
+function picturesSaid(all: readonly (Apart<'picture'> & { readonly place: string | undefined })[], index: number, several: boolean): Answer['body'] {
+  const said = all.map(({ made, place }) => ({ place: place ?? '', picture: Buffer.from(made.bytes).toString('base64'), ...(made.notExact.length === 0 ? {} : { notExact: made.notExact }), more: made.pages - index - 1 })), [only] = said
+  if (several) return { pictures: said.map(({ more, ...one }) => ({ ...one, ...(more < 1 ? {} : { next: String(index + 1) }) })) }
+  return only === undefined ? {} : { picture: only.picture, ...(only.notExact === undefined ? {} : { notExact: only.notExact }), ...(only.more < 1 ? {} : { next: String(index + 1) }) }
 }
 async function sourceOf(work: Work, from: string): Promise<{ readonly id?: string; readonly from?: string }> {
   const id = /\bup_\w+/.exec(from)?.[0]

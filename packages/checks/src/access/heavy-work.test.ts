@@ -1,3 +1,4 @@
+import { monitorEventLoopDelay } from 'node:perf_hooks'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { isRefusal } from '@office/core'
 import { fileWorkers } from '@office/server'
@@ -23,11 +24,11 @@ describe('formulas that take very long', () => {
   }, 60_000)
   afterAll(async () => { await its.close() })
   const longestStop = async (work: () => Promise<unknown>): Promise<number> => {
-    let longest = 0, last = performance.now()
-    const beat = setInterval(() => { const now = performance.now(); longest = Math.max(longest, now - last); last = now }, 5)
+    const stops = monitorEventLoopDelay({ resolution: 5 })
+    stops.enable()
     await work()
-    clearInterval(beat)
-    return longest
+    stops.disable()
+    return stops.max / 1_000_000
   }
   it.each(heavy)('V11 does not let a formula that %s stop the server for others', async (_name, values) => {
     const id = idIn(await agent.do('create', { type: 'spreadsheet', title: 'Heavy' })), other = idIn(await bolt.boss.do('create', { type: 'spreadsheet', title: 'Other' }))

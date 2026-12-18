@@ -20,7 +20,7 @@ import { useMoving, useUploads } from './use-files.ts'
 type Asking = { readonly kind: 'rename'; readonly entry: Entry } | { readonly kind: 'share' } | { readonly kind: 'move'; readonly entries: readonly Entry[] }
 
 export function FolderInside({ path }: { readonly path: readonly Entry[] }): ReactNode {
-  const { library, prepare, follow, say } = useConnection(), office = useOffice(), me = useMe(), [space] = path, here = path.at(-1)
+  const { library, prepare, follow, say, finished } = useConnection(), office = useOffice(), me = useMe(), [space] = path, here = path.at(-1)
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set()), [asking, setAsking] = useState<Asking | undefined>(undefined), [over, setOver] = useState(false)
   const moments = useMoments(), order = useStore(library.order), work = useWork(), move = useMoving(), uploads = useUploads((ids) => { const [only, another] = ids; if (only !== undefined && another === undefined) office.open(only) })
   if (space === undefined || here === undefined) return null
@@ -34,11 +34,11 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
   const bin = (entries: readonly Entry[]): void => {
     work.run(async () => {
       let outcomes: readonly Outcome[] = []
-      for (const entry of entries) outcomes = [...outcomes, await library.remove(entry)]
+      for (const entry of entries) { await finished(entry.id); outcomes = [...outcomes, await library.remove(entry)] }
       follow(outcomes, () => { for (const entry of entries) office.close(entry.id); setChosen(new Set()); say(entries.length === 1 ? `Moved "${entries[0]?.title ?? ''}" to the bin` : `Moved ${entries.length} items to the bin`) })
     })
   }
-  const copy = (entry: Entry): void => { work.run(async () => { follow(await library.copy(entry, here.id), () => { say(`Made a copy of "${entry.title}"`) }) }) }
+  const copy = (entry: Entry): void => { work.run(async () => { await finished(entry.id); follow(await library.copy(entry, here.id), () => { say(`Made a copy of "${entry.title}"`) }) }) }
   const itemsFor = (entry: Entry): readonly MenuItem[] => [
     { says: 'Open', icon: isFile(entry.kind) ? 'file' : 'folder', onPress: () => { open(entry) } },
     { says: 'Rename', keys: 'F2', lineAbove: true, onPress: () => { setAsking({ kind: 'rename', entry }) } },

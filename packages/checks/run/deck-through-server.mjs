@@ -47,6 +47,26 @@ try {
     await two.getByRole('button', { name: 'Text box' }).click(); await two.mouse.click(...await place(two, 60, 500)); await two.keyboard.type('Typed in the second window'); await two.waitForTimeout(500); await picture(one, 'two-at-once'); await one.mouse.up(); await ready(two); await ready(one)
     test((await words()).includes('Typed in the second window'), 'the text of the second window is on the server'); await same('after a drag and typing at the same moment')
   })
+  await scenario('T06 typing, undo and another tab', async () => {
+    const textOf = async () => JSON.stringify(await good('fetch', { id: deck, what: 'content', place: 'Slide 1' })), tabs = one.locator('.ao-open-name'), back = async () => { await tabs.filter({ hasText: /deck|Halden/i }).last().waitFor(); await one.goto(url); await ready(one) }
+    await one.goto((await act(one, 'open', { id: model })).url); await one.locator('.ao-sheet').waitFor(); await back(); const name = await one.evaluate(() => document.querySelector('.ao-open-tab[data-here] .ao-open-name')?.title ?? '')
+    await one.locator('.ao-slide-keys').focus(); await one.keyboard.press('Home'); await one.keyboard.press('Tab'); await one.keyboard.press('F2'); await one.keyboard.press('End'); await one.keyboard.type(' kept'); await one.waitForTimeout(1_500); test((await textOf()).includes(' kept'), 'the words are saved while the caret stays')
+    await one.keyboard.press(`${mod}+z`); await one.waitForTimeout(1_500); await picture(one, 'undo-in-text'); test(!(await textOf()).includes(' kept') && await one.getByText(/could not undo/i).count() === 0, 'undo works without leaving the text'); test(await one.locator('.ao-caret').count() === 1, 'and the caret stays')
+    if (await tabs.count() > 1) {
+      await one.keyboard.type(' before'); await tabs.filter({ hasNotText: name }).first().click(); await one.locator('.ao-sheet').waitFor(); await tabs.filter({ hasText: name }).first().click(); await one.locator('.ao-slide-area').waitFor({ state: 'visible' }); await one.waitForTimeout(300)
+      test((await textOf()).includes(' before'), 'what was typed just before changing the tab is saved'); await one.mouse.move(700, 5); if (await one.locator('.ao-slide-writing textarea').count() > 0) await one.locator('.ao-slide-writing textarea').focus(); else { await one.locator('.ao-slide-keys').focus(); await one.keyboard.press('F2') }
+      await one.keyboard.press('End'); await one.keyboard.type(' after'); await one.waitForTimeout(1_500); await picture(one, 'back-in-tab'); test((await textOf()).includes(' before after'), 'and what is typed after coming back')
+    } else test(false, 'there are no two tabs to change between')
+    await same('after typing in two tabs')
+  })
+  await scenario('E04 speaker notes in two windows', async () => {
+    const notesOf = async () => JSON.stringify(await good('fetch', { id: deck, what: 'content', place: 'Slide 1' })), box = (page) => page.getByLabel('Notes for the speaker')
+    for (const p of [one, two]) { await p.locator('.ao-slide-keys').focus(); await p.keyboard.press('Home') }
+    await box(one).click(); await one.keyboard.press(`${mod}+a`); await one.keyboard.type('Words of the first window'); await one.waitForTimeout(250); await box(two).click(); await two.keyboard.type('zz'); await two.waitForTimeout(200); await picture(two, 'notes-held'); test(await two.getByText(/is typing here/).count() > 0, 'the second window says that somebody is typing there')
+    if (await two.locator('dialog[open]').count() > 0) await two.getByRole('button', { name: 'Close', exact: true }).last().click(); await ready(one); await ready(two); test((await notesOf()).includes('Words of the first window') && !(await notesOf()).includes('zz'), 'the words of the first are kept')
+    await two.context().setOffline(true); await box(two).click(); await two.keyboard.press(`${mod}+a`); await two.keyboard.type('Written offline'); await two.waitForTimeout(1_000); await box(one).click(); await one.keyboard.press(`${mod}+a`); await one.keyboard.type('Written meanwhile'); await ready(one); await two.context().setOffline(false); await two.locator('.ao-kept-text').waitFor({ timeout: 20_000 }); await picture(two, 'notes-refused')
+    test((await two.locator('.ao-kept-text').textContent()).includes('offline') && (await notesOf()).includes('Written meanwhile'), 'notes written offline do not overwrite newer ones, and the page gives the words back'); await two.getByRole('button', { name: 'Close', exact: true }).last().click(); await same('after notes of two windows')
+  })
   await scenario('D12 a picture is put in, cropped and replaced', async () => {
     const bytes = await one.screenshot({ clip: { x: 0, y: 0, width: 320, height: 180 } }), file = { name: 'shot.png', mimeType: 'image/png', buffer: bytes }
     await one.getByRole('button', { name: 'Picture', exact: true }).first().click(); await one.locator('input[type=file]').first().setInputFiles(file); await ready(one); await one.waitForTimeout(600); await picture(one, 'picture'); test(await one.evaluate(() => document.activeElement?.className ?? '') === 'ao-slide-keys', 'the keys are with the slide again'); await one.keyboard.press(`${mod}+1`); await one.getByRole('button', { name: 'Crop', exact: true }).click(); await picture(one, 'crop'); await one.keyboard.press('Enter')

@@ -4,7 +4,7 @@ import { readSpot, writeBox } from '../model/address.ts'
 import { protections } from '../model/sheet-parts.ts'
 import { dataBox, withSheet } from './command-edits.ts'
 import { chosenCells } from './cells-entry.tsx'
-import type { Open } from './panel-fields.tsx'
+import { useEditAsOpened, type Open } from './panel-fields.tsx'
 import { protectSheet, setCalculation, setSensitivityTable } from './raw-edits.ts'
 import { sensitivityAt } from './sensitivity-here.ts'
 import { isOneCell } from './states/choosing.ts'
@@ -13,10 +13,11 @@ const close = (view: Open['view']): void => { view.openDialog(undefined) }
 const cancel = (view: Open['view']): ReactNode => <Press says="Cancel" look="plain" onPress={() => { close(view) }} />
 const isCell = (text: string): boolean => { const box = readSpot(text.trim().replaceAll('$', ''))?.box; return box !== undefined && box.fromRow === box.toRow && box.fromColumn === box.toColumn }
 export function SensitivityDialog({ view }: Open): ReactNode {
+  const edit = useEditAsOpened(view)
   const [old] = useState(() => sensitivityAt(view)), [cells, setCells] = useState(() => old?.cells ?? (isOneCell(view.state.choice) ? writeBox(dataBox(view)) : chosenCells(view))), [across, setAcross] = useState(old?.across ?? ''), [down, setDown] = useState(old?.down ?? ''), [keep, setKeep] = useState(true)
   const inputs = [across, down].map((t) => t.trim()).filter((t) => t !== ''), ready = cells.trim() !== '' && inputs.length > 0 && inputs.every(isCell), input = (text: string): string | null => (text.trim() === '' ? null : withSheet(view, text))
-  const go = (): void => { close(view); view.edit([setSensitivityTable({ ...(old === undefined || cells !== old.cells ? { range: withSheet(view, cells) } : {}), ...(old === undefined ? {} : { table: old.at }), rowInput: input(across), columnInput: input(down) })], old === undefined ? 'Make a sensitivity table' : 'Change the sensitivity table') }
-  const remove = (): void => { close(view); if (old !== undefined) view.edit([setSensitivityTable({ table: old.at, remove: true, keepNumbers: keep })], 'Remove the sensitivity table') }
+  const go = (): void => { close(view); edit([setSensitivityTable({ ...(old === undefined || cells !== old.cells ? { range: withSheet(view, cells) } : {}), ...(old === undefined ? {} : { table: old.at }), rowInput: input(across), columnInput: input(down) })], old === undefined ? 'Make a sensitivity table' : 'Change the sensitivity table') }
+  const remove = (): void => { close(view); if (old !== undefined) edit([setSensitivityTable({ table: old.at, remove: true, keepNumbers: keep })], 'Remove the sensitivity table') }
   return <Question title={old === undefined ? 'Make a sensitivity table' : 'Change the sensitivity table'} onLeave={() => { close(view) }} buttons={<>{cancel(view)}{old === undefined ? null : <Press says="Remove it" look="plain" onPress={remove} />}<Press says={old === undefined ? 'Make it' : 'Save'} look="main" off={!ready} onPress={go} /></>}>
     <div className="ao-stack"><Entry says="The whole table, with the values along its edges" value={cells} hint="E5:J12" onChange={setCells} /><div className="ao-pair"><Entry says="Values along the top go into" value={across} hint="B3" onChange={setAcross} /><Entry says="Values down the left go into" value={down} hint="B4" onChange={setDown} /></div>
       <p className="ao-quiet">With two inputs, the formula of the result stands in the corner. With one, leave the other empty, and put the formulas along the other edge</p>{old === undefined ? null : <Tick says="Keep the numbers when you remove it" on={keep} onTurn={setKeep} />}</div>
@@ -36,8 +37,9 @@ export function CalculationDialog({ view }: Open): ReactNode {
 }
 const allowedNames: Readonly<Record<(typeof protections)[number], string>> = { selectLockedCells: 'Choose locked cells', selectUnlockedCells: 'Choose open cells', formatCells: 'Format cells', formatColumns: 'Change columns', formatRows: 'Change rows', insertColumns: 'Insert columns', insertRows: 'Insert rows', insertHyperlinks: 'Add links', deleteColumns: 'Delete columns', deleteRows: 'Delete rows', sort: 'Sort', autoFilter: 'Use filters', pivotTables: 'Use pivot tables', objects: 'Change drawings', scenarios: 'Change scenarios' }
 export function ProtectDialog({ view }: Open): ReactNode {
+  const edit = useEditAsOpened(view)
   const { sheet, sheetName: name } = usePart(view.followers, 'state', () => view.look), on = useRead(view.host, () => view.sheetOf(sheet).parts.protection !== null), [password, setPassword] = useState(''), [open, setOpen] = useState(() => (isOneCell(view.state.choice) ? '' : chosenCells(view))), [allowed, setAllowed] = useState<readonly (typeof protections)[number][]>(['selectLockedCells', 'selectUnlockedCells'])
-  const go = (): void => { close(view); const key = password === '' ? {} : { password }, cells = open.split(',').map((c) => c.trim()).filter((c) => c !== ''); view.edit([protectSheet(name, on ? { on: false, ...key } : { on: true, ...key, allowed, ...(cells.length === 0 ? {} : { editable: cells.map((c) => withSheet(view, c)) }) })], on ? `Take the protection off ${name}` : `Protect ${name}`) }
+  const go = (): void => { close(view); const key = password === '' ? {} : { password }, cells = open.split(',').map((c) => c.trim()).filter((c) => c !== ''); edit([protectSheet(name, on ? { on: false, ...key } : { on: true, ...key, allowed, ...(cells.length === 0 ? {} : { editable: cells.map((c) => withSheet(view, c)) }) })], on ? `Take the protection off ${name}` : `Protect ${name}`) }
   return <Question title={on ? `${name} is protected` : `Protect ${name}`} onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says={on ? 'Take it off' : 'Protect'} look="main" onPress={go} /></>}>
     {on ? <div className="ao-stack"><p className="ao-quiet">Locked cells cannot be changed while this is on</p><label className="ao-field">Password, if it has one<input className="ao-input" type="password" autoComplete="off" value={password} onChange={(event) => { setPassword(event.currentTarget.value) }} /></label></div>
       : <div className="ao-stack"><Entry says="Cells that stay open" value={open} hint="B2:B20, D4" onChange={setOpen} /><div className="ao-protect-list">{protections.map((p) => <Tick key={p} says={allowedNames[p]} on={allowed.includes(p)} onTurn={(yes) => { setAllowed(yes ? [...allowed, p] : allowed.filter((a) => a !== p)) }} />)}</div>

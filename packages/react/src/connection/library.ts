@@ -1,6 +1,6 @@
 import { fileKinds, type FileKind } from '@office/core'
 import { Failure } from './failure.ts'
-import { Resource, Shelf } from './resource.ts'
+import type { Resource, Scope, Shelf } from './resource.ts'
 import { Store } from './store.ts'
 import type { Chosen, Wire } from './wire.ts'
 
@@ -30,7 +30,7 @@ export function kindOfName(name: string): FileKind | undefined { return endings[
 
 export class Library {
   readonly #wire: Wire
-  readonly known = new Store<ReadonlyMap<string, Known>>(new Map())
+  readonly known: Store<ReadonlyMap<string, Known>>
   readonly order = new Store<Order>('name')
   readonly workspaces: Resource<readonly Entry[]>
   readonly inside: Shelf<Listing>
@@ -40,19 +40,19 @@ export class Library {
   readonly path: Shelf<readonly Entry[]>
   #changed: Changed = nothingChanged()
   #asking: Promise<void> | undefined
-  constructor(wire: Wire) {
+  constructor(wire: Wire, scope: Scope) {
     this.#wire = wire
-    this.workspaces = new Resource(() => this.#workspaces())
-    this.bin = new Resource<Listing>(async () => { const all = await Promise.all((await this.#workspaces()).map(({ id }) => this.#pages(id, 'bin'))); return { entries: all.flatMap((one) => one.entries), more: all.some((one) => one.more) } })
-    this.shared = new Resource<Listing>(async () => { const [first] = await this.#workspaces(); return first === undefined ? { entries: [], more: false } : this.#pages(first.id, 'shared') }, true)
-    this.inside = new Shelf((id) => this.#list(id), true)
-    this.found = new Shelf((query) => this.#find(query))
-    this.path = new Shelf((id) => this.#pathTo(id))
+    this.known = scope.store<ReadonlyMap<string, Known>>(new Map())
+    this.workspaces = scope.resource(() => this.#workspaces())
+    this.bin = scope.resource<Listing>(async () => { const all = await Promise.all((await this.#workspaces()).map(({ id }) => this.#pages(id, 'bin'))); return { entries: all.flatMap((one) => one.entries), more: all.some((one) => one.more) } })
+    this.shared = scope.resource<Listing>(async () => { const [first] = await this.#workspaces(); return first === undefined ? { entries: [], more: false } : this.#pages(first.id, 'shared') }, true)
+    this.inside = scope.shelf((id) => this.#list(id), true)
+    this.found = scope.shelf((query) => this.#find(query))
+    this.path = scope.shelf((id) => this.#pathTo(id))
   }
   entry(id: string): Known | undefined { return this.known.view().get(id) }
   workspaceOf(id: string): string | undefined { return this.#pathKnown(id)?.[0]?.id }
   learn(entry: Entry): void { this.#note([{ ...entry, parent: this.entry(entry.id)?.parent }]) }
-  readonly clear = (): void => { this.known.put(new Map()); for (const shelf of [this.inside, this.found, this.path]) shelf.clear() }
   readonly refresh = async (): Promise<void> => { await this.#refresh(() => true) }
   readonly changedIn = (workspaces: readonly string[]): Promise<void> => {
     const { isAll, named } = this.#changed

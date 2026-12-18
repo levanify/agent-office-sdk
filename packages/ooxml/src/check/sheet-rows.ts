@@ -1,3 +1,4 @@
+import { elementEnd, sheetDataEnd, tagEnd } from '../xml/element-end.ts'
 import { unescape } from '../xml/read.ts'
 
 export interface Span { readonly from: number; readonly to: number }
@@ -28,6 +29,7 @@ export class SheetRows {
   readonly end: number
   #at: number
   #inRow = false
+  #emptyRow = false
   #row = 0
   #column = 0
   #from = 0
@@ -35,6 +37,8 @@ export class SheetRows {
   #cellEnd = 0
   #rowFrom = 0
   #rowTagEnd = 0
+  #rowEnd = 0
+  #rowExtra = ''
   #style = 0
   #styled = false
   #type = ''
@@ -47,10 +51,9 @@ export class SheetRows {
 
   constructor(text: string) {
     this.text = text
-    const tag = text.search(/<sheetData[\s/>]/), tagEnd = tag < 0 ? -1 : text.indexOf('>', tag)
-    const empty = tag >= 0 && text.charCodeAt(tagEnd - 1) === slash, end = tag < 0 || empty ? -1 : text.lastIndexOf('</sheetData>')
-    this.start = tag < 0 ? text.length : tagEnd + 1
-    this.end = end < 0 ? this.start : end
+    const tag = text.search(/<sheetData[\s/>]/)
+    this.start = tag < 0 ? text.length : tagEnd(text, tag)
+    this.end = tag < 0 ? this.start : Math.max(this.start, sheetDataEnd(text, tag) - '</sheetData>'.length)
     this.#at = this.start
   }
   get row(): number { return this.#row }
@@ -65,6 +68,8 @@ export class SheetRows {
   get tagEnd(): number { return this.#tagEnd }
   get rowTag(): string { return this.text.slice(this.#rowFrom, this.#rowTagEnd) }
   get rowFrom(): number { return this.#rowFrom }
+  get rowEnd(): number { return this.#rowEnd }
+  get rowExtra(): string { return this.#rowExtra }
   get formulaTag(): string | undefined { return this.#formula === undefined ? undefined : this.text.slice(this.#formulaTag.from, this.#formulaTag.to) }
   get formula(): string | undefined { return this.#formula === undefined ? undefined : unescape(this.text.slice(this.#formula.from, this.#formula.to)) }
   get plainFormula(): boolean { return this.#formulaTag.to - this.#formulaTag.from === 3 }
@@ -72,17 +77,18 @@ export class SheetRows {
   get value(): string | undefined { return this.#value === undefined ? undefined : unescape(this.text.slice(this.#value.from, this.#value.to)) }
   get inline(): string | undefined { return this.#inline === undefined ? undefined : this.text.slice(this.#inline.from, this.#inline.to) }
 
-  next(): 'row' | 'cell' | 'end' {
+  next(): 'row' | 'cell' | 'row end' | 'end' {
     const { text, end } = this
+    if (this.#emptyRow) { this.#emptyRow = false; return 'row end' }
     for (;;) {
       const tag = text.indexOf('<', this.#at)
       if (tag < 0 || tag >= end) return 'end'
       const c = text.charCodeAt(tag + 1)
-      if (c === slash) { this.#inRow = false; this.#at = text.indexOf('>', tag) + 1; continue }
-      if (c === 99 && this.#inRow) { this.#readCell(tag); return 'cell' }
-      if (c === 114) { this.#readRow(tag); return 'row' }
-      this.#at = text.indexOf('>', tag) + 1
-      if (this.#at === 0) return 'end'
+      if (c === slash) { this.#inRow = false; this.#at = this.#rowEnd = tagEnd(text, tag); return 'row end' }
+      if (c === 99 && this.#inRow && !inName(text.charCodeAt(tag + 2))) { this.#readCell(tag); return 'cell' }
+      if (c === 114 && !this.#inRow && text.startsWith('ow', tag + 2) && !inName(text.charCodeAt(tag + 4))) { this.#readRow(tag); return 'row' }
+      this.#at = elementEnd(text, tag)
+      if (this.#inRow) this.#rowExtra += text.slice(tag, this.#at)
     }
   }
 
@@ -95,7 +101,7 @@ export class SheetRows {
     for (;;) {
       const c = text.charCodeAt(i)
       if (c === close) { this.#inRow = true; break }
-      if (c === slash) { this.#inRow = false; i++; break }
+      if (c === slash) { this.#inRow = false; this.#emptyRow = true; i++; break }
       if (c <= 32) { i++; continue }
       if (i >= this.end) break
       const is = text.indexOf('=', i), from = is + 2, to = text.indexOf(text.charAt(is + 1), from)
@@ -103,6 +109,8 @@ export class SheetRows {
       i = to + 1
     }
     this.#rowTagEnd = i + 1
+    this.#rowEnd = i + 1
+    this.#rowExtra = ''
     this.#at = i + 1
   }
 
@@ -153,22 +161,14 @@ export class SheetRows {
       if (tag < 0 || tag >= this.end) { this.#cellEnd = this.end; this.#at = this.end; return }
       const c = text.charCodeAt(tag + 1)
       if (c === slash) { this.#cellEnd = text.indexOf('>', tag) + 1; this.#at = this.#cellEnd; return }
-      const tagEnd = text.indexOf('>', tag) + 1, empty = text.charCodeAt(tagEnd - 2) === slash
-      const name = text.slice(tag + 1, tag + 3), long = name === 'is' ? 2 : 1
-      const from = tagEnd, to = empty ? tagEnd : name === 'f>' || name === 'f ' || name === 'v>' || name === 'v ' ? text.indexOf('<', tagEnd) : this.#closing(tag, tagEnd)
-      const span = { from, to }
-      if (c === 102) { this.#formula = span; this.#formulaTag = { from: tag, to: tagEnd } }
-      else if (c === 118) this.#value = span
-      else if (long === 2) this.#inline = span
+      const from = tagEnd(text, tag), empty = text.charCodeAt(from - 2) === slash, short = !inName(text.charCodeAt(tag + 2)), isText = c === 105 && text.charCodeAt(tag + 2) === 115 && !inName(text.charCodeAt(tag + 3))
+      const end = empty ? from : short && (c === 102 || c === 118) ? tagEnd(text, text.indexOf('<', from)) : elementEnd(text, tag), span = { from, to: empty ? from : text.lastIndexOf('<', end - 1) }
+      if (short && c === 102) { this.#formula = span; this.#formulaTag = { from: tag, to: from } }
+      else if (short && c === 118) this.#value = span
+      else if (isText) this.#inline = span
       else this.#extra = true
-      this.#at = empty ? tagEnd : text.indexOf('>', to) + 1
+      this.#at = end
     }
-  }
-  #closing(tag: number, tagEnd: number): number {
-    let i = tag + 1
-    while (i < tagEnd && inName(this.text.charCodeAt(i))) i++
-    const at = this.text.indexOf(`</${this.text.slice(tag + 1, i)}>`, tagEnd)
-    return at < 0 ? this.end : at
   }
 }
 const inName = (c: number): boolean => c > 32 && c !== slash && c !== close && c !== open

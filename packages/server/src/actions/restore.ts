@@ -1,4 +1,4 @@
-import { actions, ChangeId, isRefusal, refuse } from '@office/core'
+import { actions, ChangeId, isRefusal, refuse, type Refusal, type Touch } from '@office/core'
 import { movingThings } from '../access/location.ts'
 import { needs, notThere } from '../access/roles.ts'
 import { guardFor, save, someoneHolds } from '../artifacts/save.ts'
@@ -50,10 +50,10 @@ export const restore = (): Carried => carry(actions.restore, {
     if (to >= held.revision) return refuse('invalid', `The file is at version ${held.revision}. Name an earlier one`)
     if (held.revision - to > mostBack) return refuse('unsupported', 'This version is too far back. Make a copy of it with download instead')
     const from = await reachedAll(work, held, to), since = held.after(to), back = wayBack(held.after(from), to - from), before = await placedLinks(work, row.id), had = await knownBefore(work, call, opened)
-    const guard = guardFor(opened, role, (touches) => someoneHolds(held, touches, call.connection))
+    const judge = (touches: readonly Touch[]): Refusal | undefined => someoneHolds(held, touches, call.connection), guard = guardFor(opened, role, judge)
     const change = await save(work, opened, {
       author: authorOf(call), says: `Went back to version ${to}`, undoes: since.filter((c) => c.recorded.edits.length > 0).map((c) => ChangeId.parse(c.id)),
-      make: (its, _context, settle) => its.file.accept(back, settle, guard, 'undo', since.toReversed().map((c) => c.recorded.resultsBefore)),
+      judge, make: (its, _context, settle) => its.file.accept(back, settle, guard, 'undo', since.toReversed().map((c) => c.recorded.resultsBefore)),
     })
     if (isRefusal(change)) return change
     return (await confirmNumbers(work, call, opened, before)) ?? doneWith(work, [{ opened, changes: [change], had }], { status: 'done', change: change.id, revision: change.revision }, {})

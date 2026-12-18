@@ -3,6 +3,7 @@ import { isRefusal, refuse, type Refusal } from '@office/core'
 import { notCalculated } from '../calculator/error-flow.ts'
 import { loadFormula, readFormula, storeFormula } from '../calculator/formula-text.ts'
 import type { StoredFormula } from '../model/cell.ts'
+import type { SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { generalText } from '../values/reading.ts'
 import type { Located } from './where.ts'
@@ -38,9 +39,9 @@ export function limitsFor(book: WorkbookReader, at: Located, how: (typeof compar
   const first = limitFormula(book, at, value), second = and === undefined ? undefined : limitFormula(book, at, and)
   return isRefusal(first) ? first : isRefusal(second) ? second : second === undefined ? [first] : [first, second]
 }
-export function whyNotWorkedOut(book: WorkbookReader, formulas: readonly (StoredFormula | undefined)[]): Refusal<'unsupported'> | undefined {
+export function whyNotWorkedOut(book: WorkbookReader, home: SheetId, formulas: readonly (StoredFormula | undefined)[]): Refusal<'unsupported'> | undefined {
   for (const stored of formulas) {
-    const { unsupported, unknownNames } = stored === undefined ? { unsupported: [], unknownNames: [] } : notCalculated(loadFormula(stored), book), [name] = [...unsupported, ...unknownNames]
+    const { unsupported, unknownNames } = stored === undefined ? { unsupported: [], unknownNames: [] } : notCalculated(loadFormula(stored), book, home), [name] = [...unsupported, ...unknownNames]
     if (name !== undefined) return refuse('unsupported', `The rule uses ${name}, which we cannot calculate. Use another function, or make this rule in Excel`)
   }
   return undefined

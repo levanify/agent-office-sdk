@@ -18,24 +18,29 @@ People work in these files at the same time as you. Every change you make has yo
 - Send edits that belong together in one `edit` call. Either all of them happen or none.
 - Give each call a new `changeId` that begins with the `generation` of the latest reply, such as `g1-7f3a`. Use the same one again when you repeat a call that got no answer. Then it happens only once.
 - Write a formula, not a number, where the number can be worked out. Put an assumption in its own cell with a label, its unit and its source.
-- `fetch` with `what: "edits"` lists the edits of a file. Name some of them in `place` to see what they take.
-- After an edit, read the reply. `moved` says how many results moved, `changes` what each place holds now, and `errors` which calculations fail. If a total moved that should not have, undo.
+- `fetch` with `what: "edits"` lists the edits of a file. Name some of them in `place` to see what they take: `takes` is written like a TypeScript type, `shared` explains its names, and `example` is ready to send.
+- After an edit, read the reply. `changes` begins with the results that you had read and that moved: `was` is the old value, `now` the new one. Entries with `wrote` are what you wrote. `errors` says which calculations fail, `moved` how many results of a spreadsheet are different, and `notes` where the rest is. You know these numbers now, and need not read them again. If a total moved that should not have, undo.
+- `alsoChanged` names places that somebody else changed since you read them. Look at them before you go on.
+- To give an input a new number and a new source, send `setCells` and `citeSource` for it in one call.
 - `undo` takes back a change, or a whole request over several files.
 
 ## Numbers in decks and documents
 
 - Place a number with the edit `linkTo`, never by typing it again. The link shows when the model has moved on, and `updateLinks` brings the new number.
-- Every number needs a source: a link, or the edit `citeSource`. `fetch` with `what: "trace"` shows where the numbers of a place come from.
+- `dependents` in a reply names the files that still show the old numbers of what you changed. Bring each up to date with one `edit`: `updateLinks` with `links: "all"`. Its reply lists the numbers that are different now.
+- `notCurrent` in a reply lists linked numbers that are not what their source says now, with the old value and the new one. `notCheckable` counts those from files that you may not open. Never pass on a file or a number without saying so.
+- Every number needs a source: a link, or the edit `citeSource`. `fetch` with `what: "trace"` shows where the numbers of a place come from. Add `only: "no_source"` to get the numbers that nobody can check.
 
 ## When others are working too
 
-- A refusal says who changed what. Read that place again and decide again. Do not force your old value.
-- For a large change, send `draft: "new"` with the first edit. The reply names the draft. Finish it there, and then `merge`. If others changed the same number, `merge` gives you a `reviewUrl`, and nothing goes in until every place is decided.
+- A refusal names every place that changed, and who did it. Your own edits are never a reason. Read those places again and decide again. Do not force your old value.
+- For a large change, send `draft: "new"` with the first edit. The reply names the draft. Send its ID as `draft` with every further `fetch` and `edit` of the file. `open` and `download` take it too, so that the person can look at it. Finish it there, and then `merge`. If others changed the same number, `merge` gives you a `reviewUrl`, and nothing goes in until every place is decided.
 - Read the open places with `fetch` and the address of the review. If `youMay` says that you suggest, send one `decide` with all of them: for each the `item`, one of its choices as `choice`, and `why`. They are kept as your suggestions, and a person decides. If it says `decide`, a person has handed this one review to you, and your choice counts. Give a reason that the person can check. Choose `cannot_tell` where you cannot tell which is right, and never guess. Then call `merge` again.
 - `share` and `delete` wait for a person. Give them the `approvalUrl` that you get back.
 
 ## Before you say that you are done
 
 1. Read the results that matter once more, and look for errors and for numbers typed inside formulas.
-2. Look at each slide or page that you changed: `fetch` with `what: "picture"`.
-3. Tell the person what you changed, which important results moved and from what to what, and what you could not check.
+2. Look at each slide or page that you changed: `fetch` with `what: "picture"`, and up to eight of them in `places`.
+3. Before a file goes out, get the list of numbers without a source, and look at `notCurrent` in the reply of `download`.
+4. Tell the person what you changed, which important results moved and from what to what, and what you could not check.

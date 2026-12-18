@@ -1,10 +1,10 @@
+import { keptIn } from '@office/core'
 import { child, type Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { idOf } from '../model/tree.ts'
 import { beadsOf, wordsAmong, type Bead } from './beads.ts'
 import { nameByPerson } from './carried.ts'
 import { lookChanges, markChanges, settingChanges, type Comparison, type Where } from './comparison.ts'
-import { keptIn } from './kept-words.ts'
 import { isThing, thingSaid } from './object-names.ts'
 import type { PropertyChange } from './properties.ts'
 

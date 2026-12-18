@@ -5,7 +5,7 @@ import { columnLetters, readSpot, writeBox } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import { shownValue } from '../model/cell.ts'
 import { addressOfBox, dataBox, placeSaid, withSheet } from './command-edits.ts'
-import type { Open } from './panel-fields.tsx'
+import { useEditAsOpened, type Open } from './panel-fields.tsx'
 import { addChart, goalSeek, setHyperlink, type ChartKindName } from './raw-edits.ts'
 import { boxOfPick, currentPick, isInside, isOneCell } from './states/choosing.ts'
 
@@ -13,17 +13,19 @@ const close = (view: Open['view']): void => { view.openDialog(undefined) }
 const cancel = (view: Open['view']): ReactNode => <Press says="Cancel" look="plain" onPress={() => { close(view) }} />
 const oneCellIn = (text: string): boolean => { const box = readSpot(text.trim().replaceAll('$', ''))?.box; return box !== undefined && box.fromRow === box.toRow && box.fromColumn === box.toColumn }
 export function GoalDialog({ view }: Open): ReactNode {
+  const edit = useEditAsOpened(view)
   const [result, setResult] = useState(() => { const { column, row } = view.state.choice.active; return `${columnLetters(column)}${row}` }), [wanted, setWanted] = useState(''), [input, setInput] = useState(''), number = Number(wanted.replaceAll(',', '').replace(/%$/, '')) / (wanted.trim().endsWith('%') ? 100 : 1), ready = oneCellIn(result) && oneCellIn(input) && wanted.trim() !== '' && Number.isFinite(number)
-  const go = (): void => { close(view); view.edit([goalSeek(withSheet(view, result), number, withSheet(view, input))], `Find ${input.toUpperCase()} for ${result.toUpperCase()}`) }
+  const go = (): void => { close(view); edit([goalSeek(withSheet(view, result), number, withSheet(view, input))], `Find ${input.toUpperCase()} for ${result.toUpperCase()}`) }
   return <Question title="Find an input for a result" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Find it" look="main" off={!ready} onPress={go} /></>}>
     <div className="ao-stack"><Entry says="Make the result in" value={result} onChange={setResult} /><Entry says="Equal to" value={wanted} hint="1,000" onChange={setWanted} /><Entry says="By changing the number in" value={input} hint="B3" onChange={setInput} /><p className="ao-quiet">The search starts from the number that is there now. It may take a moment. If no number fits, we say so, and nothing changes</p></div>
   </Question>
 }
 export function LinkDialog({ view }: Open): ReactNode {
+  const edit = useEditAsOpened(view)
   const [old] = useState(() => view.sheet.parts.links.find((l) => { const box = boxIn(view.sheet, l.area); return box !== undefined && isInside(box, view.state.choice.active) })), [kind, setKind] = useState<'web' | 'inside'>(old?.inside === true ? 'inside' : 'web'), [to, setTo] = useState<string>(old?.to ?? ''), [tip, setTip] = useState<string>(old?.tip ?? '')
   const address = usePart(view.followers, 'state', () => view.addressOf(currentPick(view.state.choice))), target = to.trim(), web = /^[a-z][a-z\d+.-]*:/i.test(target) ? target : target.includes('@') && !target.includes('/') ? `mailto:${target}` : `https://${target}`
-  const go = (): void => { close(view); view.edit([setHyperlink(address, { ...(kind === 'web' ? { to: web } : { place: placeSaid(view, target) }), ...(tip.trim() === '' ? {} : { tip: tip.trim() }) })], 'Add a link') }
-  return <Question title={old === undefined ? 'Add a link' : 'Change the link'} onLeave={() => { close(view) }} buttons={<>{cancel(view)}{old === undefined ? null : <Press says="Remove the link" look="plain" onPress={() => { close(view); view.edit([setHyperlink(address, null)], 'Remove a link') }} />}<Press says="Save" look="main" off={target === ''} onPress={go} /></>}>
+  const go = (): void => { close(view); edit([setHyperlink(address, { ...(kind === 'web' ? { to: web } : { place: placeSaid(view, target) }), ...(tip.trim() === '' ? {} : { tip: tip.trim() }) })], 'Add a link') }
+  return <Question title={old === undefined ? 'Add a link' : 'Change the link'} onLeave={() => { close(view) }} buttons={<>{cancel(view)}{old === undefined ? null : <Press says="Remove the link" look="plain" onPress={() => { close(view); edit([setHyperlink(address, null)], 'Remove a link') }} />}<Press says="Save" look="main" off={target === ''} onPress={go} /></>}>
     <div className="ao-stack"><Chosen says="Leads to" value={kind} options={[{ value: 'web', says: 'A web page or an email address' }, { value: 'inside', says: 'A place in this file' }]} onChoose={setKind} /><Entry says={kind === 'web' ? 'Address' : 'Cells or a name'} value={to} hint={kind === 'web' ? 'example.com' : 'Revenue!B12'} onChange={setTo} /><Entry says="Shown when somebody points at it" value={tip} onChange={setTip} /></div>
   </Question>
 }

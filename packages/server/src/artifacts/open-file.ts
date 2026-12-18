@@ -32,6 +32,7 @@ export interface OpenFile {
   readonly changeFor: (recorded: Recorded, role: Role) => Recorded | 'open it again'
   readonly signedBy: (edits: readonly StoredEdit[]) => readonly string[]
   readonly halvesOf: (edit: StoredEdit) => readonly StoredEdit[] | undefined
+  readonly overWhatIsThere: (edit: StoredEdit) => StoredEdit | undefined
 }
 export interface EditListing { readonly name: string; readonly says: string; readonly role: EditRole; readonly refuses: readonly string[]; readonly input: ArtifactType<string, never, never>['edits'][number]['input']; readonly example: unknown }
 export interface Served {
@@ -79,6 +80,7 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       changeFor: (recorded, role) => type.changeFor(recorded, role, file.reader),
       signedBy: (edits) => type.signedBy?.(edits) ?? [],
       halvesOf: (edit) => type.halvesOf?.(file.reader, edit),
+      overWhatIsThere: (edit) => type.overWhatIsThere?.(file.reader, edit),
     }
   }
   return Object.freeze({

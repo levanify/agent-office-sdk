@@ -5,6 +5,8 @@ import type { Whole } from '../../model/place.ts'
 export interface Spot { readonly row: number; readonly column: number }
 export interface Pick { readonly from: Spot; readonly to: Spot; readonly whole: Whole }
 export interface Choice { readonly active: Spot; readonly picks: NonEmpty<Pick>; readonly current: number }
+export interface SpotKeys { readonly row: RowKey | undefined; readonly column: ColumnKey | undefined }
+export interface ChoiceKeys { readonly active: SpotKeys; readonly picks: NonEmpty<{ readonly from: SpotKeys; readonly to: SpotKeys; readonly pick: Pick }>; readonly current: number }
 export type Choosing =
   | { readonly kind: 'pick'; readonly at: Spot; readonly to?: Spot; readonly whole?: Whole }
   | { readonly kind: 'add'; readonly at: Spot; readonly whole?: Whole }

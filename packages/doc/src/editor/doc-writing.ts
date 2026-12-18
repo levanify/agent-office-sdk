@@ -83,9 +83,11 @@ export class DocWriting implements WritingHost {
   readonly onScreen = (page: number, frame: Frame): Frame | undefined => { const { desk } = this.#view, at = desk === undefined ? undefined : frameOnDesk(desk, page, frame); return at === undefined || desk === undefined ? undefined : { ...at, x: at.x - desk.x, y: at.y - desk.y } }
   readonly scroller = (): HTMLElement | undefined => this.#view.scrollRoom
   readonly reveal = (spot: Spot): void => { this.#view.reveal(spot) }
-  readonly begins = (block: string): void => { this.#view.hold(block) }
-  #save({ edits, after }: Made, says: string, text: string): Spot | undefined {
-    if (edits.length > 0 && !this.#view.save(edits, says, { block: after.block, text })) return undefined
+  readonly begins = (block: string): void => { this.#view.drafts.begins(block) }
+  readonly ends = (): void => { this.#view.drafts.ends() }
+  readonly fitted = (): void => { this.#view.drafts.fitted() }
+  #save(over: Stretch, { edits, after }: Made, says: string, text: string): Spot | undefined {
+    if (edits.length > 0 && !this.#view.drafts.send({ over, text, says, edits })) return undefined
     return spotAfter(this.#view.doc, this.#view.flowOf(after.block), after)
   }
   readonly write = (over: Stretch, text: string): Spot | undefined => {
@@ -93,18 +95,18 @@ export class DocWriting implements WritingHost {
     this.#next = undefined
     if (flow === undefined) return undefined
     const list = starts.get(said)
-    if (list !== undefined && over.from.at === 0 && over.to.at === 0 && over.from.block === over.to.block && textIn(doc, over.from.block) === '' && this.#view.look.paragraph.list === undefined) return this.#save({ edits: [setList([over.from.block], { list })], after: { block: over.from.block, by: 0, at: 0 } }, 'Start a list', said)
+    if (list !== undefined && over.from.at === 0 && over.to.at === 0 && over.from.block === over.to.block && textIn(doc, over.from.block) === '' && this.#view.look.paragraph.list === undefined) return this.#save(over, { edits: [setList([over.from.block], { list })], after: { block: over.from.block, by: 0, at: 0 } }, 'Start a list', said)
     const made = replaced(doc, flow, over, said), { after } = made, styled: readonly RawEdit[] = next === undefined || said === '' || said.includes('\n') ? [] : [setTextStyle(after.block, next.style, { from: after.at - said.length, to: after.at })]
-    return this.#save({ edits: [...made.edits, ...styled], after }, said === '' ? 'Delete text' : 'Type', said)
+    return this.#save(over, { edits: [...made.edits, ...styled], after }, said === '' ? 'Delete text' : 'Type', said)
   }
   readonly enter = (over: Stretch): Spot | undefined => {
     const { doc, look } = this.#view, flow = this.#view.flowOf(over.from.block), { block, at } = over.from
     if (flow === undefined) return undefined
     if (samePlace(over.from, over.to) && look.paragraph.list !== undefined && textIn(doc, block) === '') {
       const edits = [setList([block], look.paragraph.level > 1 ? { level: look.paragraph.level - 1 } : { list: 'none' })]
-      return this.#save({ edits, after: { block, by: 0, at } }, 'End the list', '')
+      return this.#save(over, { edits, after: { block, by: 0, at } }, 'End the list', '')
     }
-    return this.#save(parted(doc, flow, over), 'New paragraph', '')
+    return this.#save(over, parted(doc, flow, over), 'New paragraph', '')
   }
   readonly tab = (back: boolean): boolean => {
     const { look, doc } = this.#view, { table } = look
@@ -143,13 +145,14 @@ export class DocWriting implements WritingHost {
     if (files.length > 0 && clip.html === '') { this.#view.putFiles(files); return }
     const made = pasted(this.#view.doc, flow, over, clip)
     if (made === undefined) { this.writer.write(clip.text.replace(/\r\n?/g, '\n').replace(/\n$/, '')); return }
-    const spot = this.#save(made, 'Paste', clip.text)
+    const spot = this.#save(over, made, 'Paste', clip.text)
     if (spot !== undefined) { this.writer.choose(spot); this.reveal(spot) }
   }
   readonly undo = (): void => { this.#view.turnBack('undo') }
   readonly redo = (): void => { this.#view.turnBack('redo') }
-  readonly lost = (text: string): void => { this.#view.send({ kind: 'ask', question: { kind: 'notSaved', place: undefined, text, why: 'deleted', message: 'Somebody deleted the paragraph that you were typing in' } }) }
+  readonly lost = (text: string): void => { this.#view.drafts.lost(text) }
   readonly changed = (): void => {
+    this.#view.drafts.typed()
     const { draft } = this.writer
     if (draft !== undefined && draft.composing === undefined && draft.from === 0 && draft.to === 0 && starts.has(draft.text) && textIn(this.#view.doc, draft.block) === '') this.writer.settle()
     this.#view.writingChanged()

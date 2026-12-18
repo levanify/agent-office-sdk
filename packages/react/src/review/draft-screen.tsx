@@ -16,7 +16,7 @@ export function DraftScreen({ file, draft }: { readonly file: string; readonly d
   return <section className="ao-page ao-wide" aria-label="Review a draft"><Loads from={source} says="Getting the draft" lines={8}>{(shown) => <Review file={file} shown={shown} onChanged={source.refresh} />}</Loads></section>
 }
 function Review({ file, shown, onChanged }: { readonly file: string; readonly shown: Draft; readonly onChanged: () => Promise<void> }): ReactNode {
-  const { papers, say, follow } = useConnection(), office = useOffice(), work = useWork(), [picked, setPicked] = useState<ReadonlySet<string>>(new Set()), [closing, setClosing] = useState(false)
+  const { papers, say, follow, finished } = useConnection(), office = useOffice(), work = useWork(), [picked, setPicked] = useState<ReadonlySet<string>>(new Set()), [closing, setClosing] = useState(false)
   const { places, state, handedOver } = shown, isOver = state === 'merged' || state === 'closed', title = shown.title ?? 'this file', left = places.filter((one) => !one.decided), chosen = places.filter((one) => picked.has(one.place)), suggested = left.filter((one) => one.suggests !== undefined)
   const choose = (which: readonly ReviewPlace[], sideOf: (one: ReviewPlace) => Side | undefined): void => {
     work.run(async () => {
@@ -26,7 +26,8 @@ function Review({ file, shown, onChanged }: { readonly file: string; readonly sh
   }
   const merge = (): void => {
     work.run(async () => {
-      const done = await papers.merge(file, shown.id, shown.revision, false)
+      await finished(file)
+      const done = await papers.merge(file, shown.id, shown.fileRevision, false)
       if (done.status !== 'needs_review') follow(done, () => { say(done.status === 'closed' ? 'The file stays as it is, and its history says who decided that' : 'The draft is in the file now'); office.open(file) }); else { say('There is more to look at before the draft can go in'); await onChanged() }
     })
   }
@@ -45,7 +46,7 @@ function Review({ file, shown, onChanged }: { readonly file: string; readonly sh
         {suggested.length === 0 ? null : <Press says={`Take the agent's suggestion for ${suggested.length === 1 ? 'one place' : `${suggested.length} places`}`} icon="robot" look="plain" off={work.busy} onPress={() => { choose(suggested, (one) => one.suggests) }} />}</div>}
       <ul className="ao-clashes">{places.map((one) => <PlaceRow key={one.place} one={one} picked={picked.has(one.place)} off={work.busy} isOver={isOver} onPick={() => { setPicked(new Set(picked.has(one.place) ? [...picked].filter((place) => place !== one.place) : [...picked, one.place])) }} onChoose={(side) => { choose([one], () => side) }} onOpen={() => { office.open(file, one.place) }} />)}</ul>
     </>}
-    {closing ? <Sure title="Close this draft?" go="Close the draft" danger onYes={async () => { await papers.merge(file, shown.id, shown.revision, true); say('The draft is closed, and the file stays as it is'); office.open(file) }} onLeave={() => { setClosing(false) }}><p>Nothing of it goes into the file.</p></Sure> : null}
+    {closing ? <Sure title="Close this draft?" go="Close the draft" danger onYes={async () => { await papers.merge(file, shown.id, shown.fileRevision, true); say('The draft is closed, and the file stays as it is'); office.open(file) }} onLeave={() => { setClosing(false) }}><p>Nothing of it goes into the file.</p></Sure> : null}
   </>
 }
 interface Row { readonly one: ReviewPlace; readonly picked: boolean; readonly off: boolean; readonly isOver: boolean; readonly onPick: () => void; readonly onChoose: (side: Side) => void; readonly onOpen: () => void }

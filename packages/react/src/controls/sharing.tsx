@@ -13,9 +13,9 @@ const roleNames: readonly Option<Role>[] = [{ value: 'viewer', says: 'Can look' 
 type Change = Parameters<ReturnType<typeof useConnection>['share']>[1]
 
 export function Sharing({ entry, onLeave }: { readonly entry: Entry; readonly onLeave: () => void }): ReactNode {
-  const { access, people, share } = useConnection(), known = useStore(people), work = useWork(), suggestions = useId()
+  const { access, people, share, finished } = useConnection(), known = useStore(people), work = useWork(), suggestions = useId()
   const [whom, setWhom] = useState(''), [role, setRole] = useState<Role>('viewer')
-  const change = (what: Change, after?: () => void): void => { work.run(async () => { await share(entry.id, what); after?.() }) }
+  const change = (what: Change, after?: () => void): void => { work.run(async () => { await finished(entry.id); await share(entry.id, what); after?.() }) }
   const all = known.state === 'ready' ? thoseToShareWith(known.value) : [], found = called(whom, all), isSeveral = whom.trim() !== '' && found.is === 'several'
   const add = (event: SubmitEvent<HTMLFormElement>): void => { event.preventDefault(); if (whom.trim() !== '' && found.is === 'one') change({ kind: 'give', to: found.to, role }, () => { setWhom('') }) }
   return <Question title={`Share "${entry.title}"`} onLeave={onLeave} buttons={<Press says="Done" look="main" onPress={onLeave} />}>

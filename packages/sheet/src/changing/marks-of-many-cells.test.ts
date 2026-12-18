@@ -20,5 +20,8 @@ describe('marks of very many cells', () => {
     const place = placeAt(file.reader, `Many!A1:T${rows}`), from = performance.now(), mark = markOf(file.reader, placeFrom(place ?? ''))
     expect(mark).toMatch(/\|.{21}$/)
     expect(performance.now() - from).toBeLessThan(5_000)
+    const each = performance.now()
+    for (let row = 1; row <= 500; row++) expect(markOf(file.reader, placeFrom(placeAt(file.reader, `Many!A${row * 40}`) ?? ''))).toBeDefined()
+    expect(performance.now() - each).toBeLessThan(5_000)
   }, 60_000)
 })

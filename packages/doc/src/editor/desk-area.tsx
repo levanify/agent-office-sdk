@@ -20,7 +20,7 @@ function EdgeBar({ view }: Open): ReactNode {
 }
 export function DeskArea({ view }: Open): ReactNode {
   const [pointer] = useState(() => new DeskPointer(view)), { canvas, marks, scroller, spacer } = view
-  return <div className="ao-doc-desk">
+  return <div data-round="page" className="ao-doc-desk">
     <canvas ref={canvas} className="ao-doc-picture" aria-hidden="true" /><canvas ref={marks} className="ao-doc-picture" aria-hidden="true" />
     <div ref={scroller} className="ao-doc-scroll" onScroll={view.ask} onPointerDown={pointer.grab} onMouseDown={pointer.down} onPointerMove={pointer.move} onPointerUp={pointer.letGo} onPointerCancel={pointer.lost} onContextMenu={pointer.menu}
       onDragOver={(event) => { if (event.dataTransfer.types.includes('Files')) event.preventDefault() }} onDrop={(event) => { event.preventDefault(); pointer.dropped([...event.dataTransfer.files], event) }}><div ref={spacer} /></div>

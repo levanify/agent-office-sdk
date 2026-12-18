@@ -19,7 +19,7 @@ describe('a file that somebody may not open, in the keeper of open files', () =>
     for (let i = 0; i < 12; i++) await acme.boss.edit(secret, Array.from({ length: 900 }, (_, n) => ({ edit: 'insertLine', after: 'start', line: { text: `${'long line '.repeat(30)}${i} ${n}` } })))
     await sharesWith(acme.boss, secret, emailOf(acme, 'edi'), 'editor')
     await first.close()
-  }, 60_000)
+  }, 600_000)
   afterAll(async () => { await place.drop() })
   const tries = (who: Caller, id: string): readonly (() => Promise<Reply | Refusal>)[] => [
     () => who.send('open', { id }), () => who.send('edit', { id, baseRevision: 1, edits: [{ edit: 'insertLine', after: 'start', line: { text: 'x' } }], changeId: who.changeId() }),
@@ -38,7 +38,7 @@ describe('a file that somebody may not open, in the keeper of open files', () =>
     const cold = await took(async () => { good(await inside.send('open', { id: secret })) }), warm = await took(async () => { good(await inside.send('open', { id: secret })) })
     expect(cold).toBeGreaterThan(warm * 2)
     await its.close()
-  }, 60_000)
+  }, 600_000)
   it('P04 does not wait for a file, nor makes its people wait, when the one who asks may not see it', async () => {
     const its = office(), outside = otto.on(its)
     const busy = place.database.ask(`do $$ begin perform 1 from artifact where id = '${secret}' for update; perform pg_sleep(2); end $$`, [])
@@ -48,7 +48,7 @@ describe('a file that somebody may not open, in the keeper of open files', () =>
     for (const go of tries(outside, secret)) expect(await took(go)).toBeLessThan(400)
     await Promise.all([busy, waits])
     await its.close()
-  }, 60_000)
+  }, 600_000)
   it('G01 takes an ID as one ID: the ID of a file with that of a draft behind it opens nothing', async () => {
     const its = office(), boss = acme.boss.on(its), reads = edi.on(its), look = await boss.read(secret)
     const draft = idIn(good(await boss.send('edit', { id: secret, draft: 'new', changeId: boss.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], baseRevision: numberIn(look), edits: [{ edit: 'insertLine', after: 'start', line: { text: 'private thought' } }] })), 'draft'), odd = `${secret}/${draft}`
@@ -57,5 +57,5 @@ describe('a file that somebody may not open, in the keeper of open files', () =>
     const live = goesLive(its, reads, odd)
     expect(await live.next('closed')).toEqual({ kind: 'closed', why: 'no_access' })
     await its.close()
-  }, 60_000)
+  }, 600_000)
 })

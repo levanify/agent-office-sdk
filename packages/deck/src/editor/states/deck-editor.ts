@@ -1,4 +1,4 @@
-import { defineStates } from '@office/core'
+import { defineStates, type Draft } from '@office/core'
 import { choosing, sameChoice, type Choice, type Choosing } from './choosing.ts'
 import { dragging, type Dragging, type DraggingEvent, type Held, type Point } from './dragging.ts'
 import { questions, type Question } from './questions.ts'
@@ -25,24 +25,24 @@ export type EditorEvent =
   | { readonly kind: 'crop'; readonly shape: string }
   | { readonly kind: 'write'; readonly at: string; readonly shape: string; readonly cells: Choice['cells'] }
   | { readonly kind: 'stop' }
-  | { readonly kind: 'taken'; readonly attempt: number; readonly message: string; readonly text: string }
+  | { readonly kind: 'taken'; readonly attempt: number; readonly message: string; readonly text: string; readonly draft?: Draft | undefined }
   | { readonly kind: 'ask'; readonly question: Ask }
   | { readonly kind: 'answered'; readonly id: number }
-  | { readonly kind: 'moved'; readonly choice: Choice; readonly writing: 'stays' | 'gone'; readonly message: string; readonly text: string }
+  | { readonly kind: 'moved'; readonly choice: Choice; readonly writing: 'stays' | 'gone'; readonly message: string; readonly text: string; readonly draft?: Draft | undefined }
 
 const looking = { kind: 'looking' } as const
 export const questionShown = (s: DeckEditor): Question | undefined => (s.doing.kind === 'looking' ? s.questions[0] : undefined)
 export const dragOf = (s: DeckEditor): Dragging | undefined => (s.doing.kind === 'dragging' ? s.doing.drag : s.doing.kind === 'cropping' ? s.doing.drag : undefined)
 export const writingAt = (s: DeckEditor): string | undefined => (s.doing.kind === 'writing' ? s.doing.at : undefined)
 
-function lose(s: DeckEditor, why: 'locked' | 'deleted', message: string, text: string): DeckEditor {
+function lose(s: DeckEditor, why: 'locked' | 'deleted', { message, text, draft }: Pick<Extract<EditorEvent, { readonly kind: 'taken' }>, 'message' | 'text' | 'draft'>): DeckEditor {
   if (s.doing.kind !== 'writing') return s
   const back = { ...s, doing: looking }
-  return text === '' ? back : { ...back, made: s.made + 1, questions: [...s.questions, { id: s.made + 1, kind: 'notSaved', at: s.doing.at, text, why, message }] }
+  return text === '' ? back : { ...back, made: s.made + 1, questions: [...s.questions, { id: s.made + 1, kind: 'notSaved', at: s.doing.at, text, why, message, draft }] }
 }
-function moved(s: DeckEditor, { choice, writing, message, text }: Extract<EditorEvent, { readonly kind: 'moved' }>): DeckEditor {
-  const here = sameChoice(s.choice, choice) ? s : { ...s, choice }, { doing } = here
-  if (doing.kind === 'writing') return writing === 'gone' ? lose(here, 'deleted', message, text) : here
+function moved(s: DeckEditor, event: Extract<EditorEvent, { readonly kind: 'moved' }>): DeckEditor {
+  const { choice, writing } = event, here = sameChoice(s.choice, choice) ? s : { ...s, choice }, { doing } = here
+  if (doing.kind === 'writing') return writing === 'gone' ? lose(here, 'deleted', event) : here
   const lost = doing.kind === 'dragging' ? choice.slide !== s.choice.slide || s.choice.shapes.some((id) => !choice.shapes.includes(id)) : doing.kind === 'cropping' && !choice.shapes.includes(doing.shape)
   return lost ? { ...here, doing: looking } : here
 }
@@ -77,7 +77,7 @@ export const deckEditor = defineStates({
         return { ...s, choice, made: s.made + 1, doing: { kind: 'writing', at: event.at, attempt: s.made + 1 } }
       }
       case 'stop': return doing.kind === 'looking' ? s : { ...s, doing: looking }
-      case 'taken': return doing.kind === 'writing' && doing.attempt === event.attempt ? lose(s, 'locked', event.message, event.text) : s
+      case 'taken': return doing.kind === 'writing' && doing.attempt === event.attempt ? lose(s, 'locked', event) : s
       case 'ask': {
         const list = questions.step(s.questions, { kind: 'ask', question: { ...event.question, id: s.made + 1 } })
         return list === s.questions ? s : { ...s, made: s.made + 1, questions: list }

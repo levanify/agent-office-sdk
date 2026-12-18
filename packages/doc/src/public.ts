@@ -93,6 +93,7 @@ export { wordChanges, type WordChange } from './read/word-changes.ts'
 export const common = ['setText', 'replaceText', 'insertBlocks', 'deleteBlocks', 'setParagraphStyle', 'setTextStyle', 'setTableCells', 'insertTableRows', 'linkTo'] as const
 export { chartsRead, chartsWritten } from './model/charts.ts'
 export { Doc, type DocReader } from './model/doc.ts'
+export { halvesOf, overWhatIsThere } from './returned/parts-of-edits.ts'
 export { cameBack } from './returned/came-back.ts'
 export type { Block, Section } from './model/flow.ts'
 export { BlockId } from './model/ids.ts'

@@ -10,7 +10,7 @@ import { Pasted } from './paste.ts'
 import { Steps, type Step } from './step.ts'
 import { Writes } from './writes.ts'
 
-const Written = z.looseObject({ writes: Writes }), Placed = z.looseObject({ pasted: Pasted }), Replaced = z.looseObject({ sheets: listOf(record({ sheet: SheetId, writes: Writes })) })
+const Written = z.looseObject({ writes: Writes }), Placed = z.looseObject({ pasted: Pasted, bring: z.unknown().optional() }), Replaced = z.looseObject({ sheets: listOf(record({ sheet: SheetId, writes: Writes })) })
 const Ranged = z.looseObject({ sheet: SheetId, area: Area }), Looked = z.looseObject({ change: z.looseObject({ borders: z.unknown().optional() }) }), Linked = z.looseObject({ links: listOf(Link) })
 
 const apart: ReadonlySet<Step['do']> = new Set(['cells', 'results', 'rowSizes', 'columnSizes'])
@@ -19,11 +19,11 @@ const cut = <T>(all: readonly T[]): Pair<readonly T[]> | undefined => (all.lengt
 const withList = <T>(list: readonly T[], make: (some: readonly T[]) => unknown): Pair<unknown> | undefined => { const two = cut(list); return two === undefined ? undefined : [make(two[0]), make(two[1])] }
 
 function halfOfPasted(recorded: unknown): Pair<unknown> | undefined {
-  const { pasted, ...rest } = Placed.parse(recorded), two = cut(pasted.writes), [first] = two ?? []
+  const { pasted, bring, ...rest } = Placed.parse(recorded), two = cut(pasted.writes), [first] = two ?? []
   if (two === undefined || first === undefined) return undefined
   const spot = ({ row, column }: { readonly row: number; readonly column: number }): string => `${row}/${column}`, inFirst = new Set(first.map(spot)), { looks } = pasted
   const of = (writes: typeof pasted.writes, isFirst: boolean): Pasted => ({ ...pasted, writes, ...(looks === undefined ? {} : { looks: { ...looks, cells: looks.cells.filter((c) => inFirst.has(spot(c)) === isFirst) } }) })
-  return [{ ...rest, pasted: of(two[0], true) }, { ...rest, bring: undefined, pasted: of(two[1], false) }]
+  return [{ ...rest, ...(bring === undefined ? {} : { bring }), pasted: of(two[0], true) }, { ...rest, pasted: of(two[1], false) }]
 }
 function halvesOfBox(box: Box): Pair<Box> | undefined {
   const { rows, columns } = sizeOf(box), row = box.fromRow + (rows >> 1), column = box.fromColumn + (columns >> 1)

@@ -1,48 +1,42 @@
-import type { FromBrowser, PersonHere } from '@office/core'
+import type { FromBrowser, NotTaken, PersonHere } from '@office/core'
 
 const firstTurn = 1_000_000_000
-interface Asked { readonly place: string; readonly turn: number; readonly answer: ((holder: PersonHere | undefined) => void) | undefined }
+export interface HoldsParts {
+  readonly send: (message: FromBrowser) => void
+  readonly online: () => boolean
+  readonly taken: (place: string, why: NotTaken) => void
+}
 
 export class Holds {
-  readonly #send: (message: FromBrowser) => void
-  readonly #online: () => boolean
-  readonly #tell: (message: string) => void
+  readonly #parts: HoldsParts
+  readonly #mine = new Map<string, number>()
+  readonly #asked = new Set<number>()
   #turn = firstTurn
-  #mine: Asked | undefined
   #others: ReadonlyMap<string, PersonHere> = new Map()
-  constructor(send: (message: FromBrowser) => void, online: () => boolean, tell: (message: string) => void) { this.#send = send; this.#online = online; this.#tell = tell }
+  constructor(parts: HoldsParts) { this.#parts = parts }
   get others(): ReadonlyMap<string, PersonHere> { return this.#others }
-  get unanswered(): boolean { return this.#mine?.answer !== undefined }
+  get unanswered(): boolean { return this.#asked.size > 0 }
 
-  hold(place: string): Promise<PersonHere | undefined> {
-    this.release()
-    const turn = ++this.#turn
-    if (!this.#online()) { this.#mine = { place, turn, answer: undefined }; return Promise.resolve(undefined) }
-    return new Promise((answer) => {
-      this.#mine = { place, turn, answer }
-      this.#send({ kind: 'hold', turn, place })
-    })
+  hold(place: string): void {
+    if (this.#mine.has(place)) return
+    this.#mine.set(place, ++this.#turn)
+    if (this.#parts.online()) this.#ask(place, this.#turn)
   }
-  release(): void {
-    const mine = this.#mine
-    if (mine === undefined) return
-    this.#mine = undefined
-    mine.answer?.(undefined)
-    this.#send({ kind: 'release', turn: mine.turn })
+  letGo(place: string): void {
+    const turn = this.#mine.get(place)
+    if (turn === undefined) return
+    this.#mine.delete(place)
+    this.#asked.delete(turn)
+    this.#parts.send({ kind: 'release', turn })
   }
-  granted(turn: number): void {
-    const mine = this.#mine
-    if (mine?.turn !== turn) return
-    this.#mine = { ...mine, answer: undefined }
-    mine.answer?.(undefined)
-  }
-  refused(turn: number, by: PersonHere, message: string): boolean {
+  granted(turn: number): void { this.#asked.delete(turn) }
+  refused(turn: number, why: NotTaken): boolean {
     if (turn < firstTurn) return false
-    const mine = this.#mine
-    if (mine?.turn !== turn) return true
-    this.#mine = undefined
-    if (mine.answer === undefined) this.#tell(message)
-    mine.answer?.(by)
+    this.#asked.delete(turn)
+    const [place] = [...this.#mine].find(([, its]) => its === turn) ?? []
+    if (place === undefined) return true
+    this.#mine.delete(place)
+    if (why.reason === 'locked') this.#parts.taken(place, why)
     return true
   }
   holding(place: string, by: PersonHere | undefined): void {
@@ -50,14 +44,10 @@ export class Holds {
     if (by === undefined) next.delete(place); else next.set(place, by)
     this.#others = next
   }
-  lineLost(): void {
-    this.#others = new Map()
-    const mine = this.#mine
-    if (mine?.answer === undefined) return
-    this.#mine = { ...mine, answer: undefined }
-    mine.answer(undefined)
-  }
-  lineBack(): void {
-    if (this.#mine !== undefined) this.#send({ kind: 'hold', turn: this.#mine.turn, place: this.#mine.place })
+  lineLost(): void { this.#others = new Map(); this.#asked.clear() }
+  lineBack(): void { for (const [place, turn] of this.#mine) this.#ask(place, turn) }
+  #ask(place: string, turn: number): void {
+    this.#asked.add(turn)
+    this.#parts.send({ kind: 'hold', turn, place })
   }
 }

@@ -17,6 +17,7 @@ export function checkCells(text: string, sheet: Element, numbers: SheetNumbers, 
   const faults = new Counted(), rows = new SheetRows(text), formulas: string[] = [], texts = new Map<string, string>(), masters = new Set<string>(), children = new Set<string>(), wanted = headings(sheet)
   let row = 0, column = 0
   for (let kind = rows.next(); kind !== 'end'; kind = rows.next()) {
+    if (kind === 'row end') continue
     if (kind === 'row') {
       if (rows.row <= row) faults.add(found('wrong order', `row ${rows.row}`, 'Rows have to stand in order'))
       if (rows.row < 1 || rows.row > mostRows) faults.add(found('bad place', `row ${rows.row}`, 'A row is outside the sheet'))

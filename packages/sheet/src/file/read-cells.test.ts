@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { UserText } from '@office/core'
+import { isRefusal, UserText } from '@office/core'
 import { bytesOfText, NotAnOfficeFile } from '@office/ooxml'
 import { columnKey, rowKey } from '../model/ids.ts'
+import { arrive } from './office-file.ts'
 import { cellAt, faultsIn, formulaAt, madeFile, opened, partIn, put, putFormula, reopened, sameFile, valueAt, written } from './made-file.ts'
 
 const texts = [
@@ -19,6 +20,11 @@ describe('what a cell holds', () => {
     expect(['D2', 'E2'].map((a) => valueAt(book, a))).toEqual([' inline ', 'as text'])
   })
   it('S01 reads numbers, yes and no, errors and dates', () => { expect(['A2', 'B2', 'C2', 'F2', 'G2', 'H2'].map((a) => valueAt(book, a))).toEqual([1.5, true, { error: '#DIV/0!' }, 1e-300, 46_375, 0.1]) })
+  it('F03 refuses a sheet that was cut off, wherever the cut is', () => {
+    const name = 'xl/worksheets/sheet1.xml', small = madeFile({ sheets: [{ rows: '<row r="1"><c r="A1"><v>1</v></c><c r="B1" t="inlineStr"><is><t>x y</t></is></c></row><row r="2"><c r="A2"><f>A1+1</f><v>2</v></c></row>' }] }), whole = partIn(small, name)
+    const taken = Array.from({ length: whole.trimEnd().length }, (_, n) => n).filter((n) => !isRefusal(arrive(madeFile({ sheets: [{}], parts: { [name]: whole.slice(0, n) } }), 'cut.xlsx')))
+    expect([whole.length > 200, taken]).toEqual([true, []])
+  })
   it('F01 gives back the very same file when nothing changed', () => { expect(sameFile(written(book).bytes, file)).toBe(true) })
   it('F02 leaves every other cell as it was when one changes', () => {
     const now = opened(file)

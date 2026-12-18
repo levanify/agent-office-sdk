@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Icon, Menu, Panel, Press, type MenuItem } from '@office/draw/editor'
+import { Icon, Menu, Panel, Press, Question, type MenuItem } from '@office/draw/editor'
 import type { PastChange } from '../connection/papers.ts'
 import { Loads, Wrong } from '../controls/loads.tsx'
 import { Sure } from '../controls/sure.tsx'
@@ -12,16 +12,16 @@ import { decisionsIn, grouped, isByAgent, wordsOf, type HistoryGroup } from './h
 interface Shown { readonly id: string; readonly revision: number; readonly mayChange: boolean; readonly onGoTo: (place: string) => void; readonly onClose: () => void }
 interface Comparing { readonly from: number; readonly to: number | undefined; readonly title: string }
 export function HistoryPanel({ id, revision, mayChange, onGoTo, onClose }: Shown): ReactNode {
-  const { papers, follow, say, takeBack: goBack } = useConnection(), source = papers.history.of(id), work = useWork(), moments = useMoments()
-  const [comparing, setComparing] = useState<Comparing | undefined>(undefined), [open, setOpen] = useState<string | undefined>(undefined), [back, setBack] = useState<number | undefined>(undefined)
-  if (comparing !== undefined) return <Compare id={id} {...comparing} onGoTo={onGoTo} onBack={() => { setComparing(undefined) }} onClose={onClose} />
-  const takeBack = (of: readonly string[], what: string): void => { work.run(async () => { await goBack(of, what); await source.refresh() }) }
+  const { papers, follow, say, takeBack: goBack, finished, revisionOf } = useConnection(), source = papers.history.of(id), work = useWork(), moments = useMoments()
+  const [comparing, setComparing] = useState<Comparing | undefined>(undefined), [open, setOpen] = useState<string | undefined>(undefined), [back, setBack] = useState<{ readonly to: number; readonly seen: number } | undefined>(undefined)
+  if (comparing !== undefined) return <Compare id={id} {...comparing} to={comparing.to ?? revision} onGoTo={onGoTo} onBack={() => { setComparing(undefined) }} onClose={onClose} />
+  const takeBack = (of: readonly string[], what: string): void => { work.run(async () => { await finished(id); await goBack(of, what); await source.refresh() }) }
   const versions = (group: HistoryGroup): readonly MenuItem[] => [
     { says: 'See what changed', onPress: () => { setComparing({ from: group.from, to: group.to, title: `${group.by}, ${moments.ago(group.at)}` }) } },
     { says: 'Compare with the current version', off: group.to === revision, onPress: () => { setComparing({ from: group.to, to: undefined, title: `Version ${group.to} and the current one` }) } },
     ...mayChange ? [
       { says: group.request === undefined ? 'Take this back' : 'Take back everything this request did', icon: 'undo' as const, lineAbove: true, onPress: () => { takeBack(group.request === undefined ? group.changes.map((c) => c.id) : [group.request], group.says) } },
-      { says: 'Go back to this version', icon: 'history' as const, off: group.to === revision, onPress: () => { setBack(group.to) } },
+      { says: 'Go back to this version', icon: 'history' as const, off: group.to === revision, onPress: () => { work.run(async () => { await finished(id); setBack({ to: group.to, seen: revisionOf(id) ?? revision }) }) } },
     ] : [],
   ]
   return <Panel title="History" onClose={onClose}>
@@ -43,7 +43,9 @@ export function HistoryPanel({ id, revision, mayChange, onGoTo, onClose }: Shown
         })}</ol>}
       </>
     }}</Loads>
-    {back === undefined ? null : <Sure title={`Go back to version ${back}?`} go="Go back" onYes={async () => { follow(await papers.restore(id, back, revision), () => { say(`This is version ${back} again`) }); await source.refresh() }} onLeave={() => { setBack(undefined) }}><p>Everything after it is taken back, as one new change. Nothing is lost: you can take that back too.</p></Sure>}
+    {back === undefined ? null : back.seen === revision
+      ? <Sure title={`Go back to version ${back.to}?`} go="Go back" onYes={async () => { follow(await papers.restore(id, back.to, back.seen), () => { say(`This is version ${back.to} again`) }); await source.refresh() }} onLeave={() => { setBack(undefined) }}><p>Everything after it is taken back, as one new change. Nothing is lost: you can take that back too.</p></Sure>
+      : <Question title="The file has changed while you were looking" onLeave={() => { setBack(undefined) }} buttons={<><Press says="Cancel" look="plain" onPress={() => { setBack(undefined) }} /><Press says="See what changed" look="main" onPress={() => { setComparing({ from: back.seen, to: undefined, title: `What changed since version ${back.seen}` }); setBack(undefined) }} /></>}><p>Going back to version {back.to} would take that back too. Look at it first.</p></Question>}
   </Panel>
 }
 function Part({ change, mayChange, off, onBack }: { readonly change: PastChange; readonly mayChange: boolean; readonly off: boolean; readonly onBack: () => void }): ReactNode {

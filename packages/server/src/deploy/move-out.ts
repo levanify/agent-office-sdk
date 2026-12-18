@@ -94,7 +94,7 @@ export async function moveOut({ owner, files, organisation, to }: MoveOutOptions
   const { code } = await beginCopying(owner, organisation)
   try {
     const key = keyInCode(code), archive = freshKey('move'), receipt = freshKey('receipt'), opening = freshKey('opening')
-    if (isRefusal(key)) throw new CannotMove(key.message)
+    if (isRefusal(key)) throw new CannotMove('wrong_code', key.message)
     await mkdir(to, { recursive: true, mode: 0o700 })
     for (const old of [keysFile, archiveFile]) await rm(join(to, old), { force: true })
     const done = await readingOut(owner, organisation, async (source) => {
@@ -103,7 +103,7 @@ export async function moveOut({ owner, files, organisation, to }: MoveOutOptions
         const file = await open(half, 'ax', 0o600)
         try { ended.push(await new Packing(source, files, new ArchiveWriter(file, archive, locks)).pack()); await file.sync() } finally { await file.close() }
         const again = await open(half, 'r')
-        try { let last = ''; for await (const { kind, bytes } of piecesIn(again, archive, locks)) if (kind === 'end') last = Buffer.from(bytes).toString('utf8'); if (last !== JSON.stringify(ended[0])) throw new CannotMove('The archive cannot be read back. Look at the disk, then start again') } finally { await again.close() }
+        try { let last = ''; for await (const { kind, bytes } of piecesIn(again, archive, locks)) if (kind === 'end') last = Buffer.from(bytes).toString('utf8'); if (last !== JSON.stringify(ended[0])) throw new CannotMove('damaged', 'The archive cannot be read back. Look at the disk, then start again') } finally { await again.close() }
       })
       const inside: z.infer<typeof KeysInside> = { locks: locks.map((l) => l.toString('base64')), receipt, openingPrint: printOf(opening) }
       const outside: z.infer<typeof KeysOutside> = { form: 1, archive, organisation, sealed: sealedFor(key, archive, JSON.stringify(inside)) }

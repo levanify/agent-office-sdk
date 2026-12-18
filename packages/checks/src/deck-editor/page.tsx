@@ -1,6 +1,7 @@
+import { Activity } from 'react'
 import { createRoot } from 'react-dom/client'
 import { fontsAsNeeded } from '@office/draw'
-import { deck, readDeck, saveSnapshot, type Deck, type DeckReader } from '@office/deck'
+import { deck, notesOf, readDeck, saveSnapshot, type Deck, type DeckReader } from '@office/deck'
 import { DeckEditor } from '@office/deck/editor'
 import { PageHost } from '../sheet-editor/page-host.ts'
 import { shapesSaid } from './said-slides.ts'
@@ -20,9 +21,10 @@ function show(snapshot: Uint8Array, place?: string): void {
   const element = document.getElementById('root')
   if (element === null) throw new Error('The page has no root')
   const root = createRoot(element), host = new PageHost<DeckReader, Deck>(deck, snapshot, `a_${++count}`)
-  root.render(<DeckEditor host={host} fonts={fonts} {...(place === undefined ? {} : { place })} />)
+  const tab = (shown: boolean): void => { root.render(<Activity mode={shown ? 'visible' : 'hidden'}><DeckEditor host={host} fonts={fonts} {...(place === undefined ? {} : { place })} /></Activity>) }
+  tab(true)
   const close = (): void => { root.unmount(); Object.assign(globalThis, { host: undefined, close: undefined, said: undefined }) }
-  Object.assign(globalThis, { host, close, said: (slide: number) => shapesSaid(host.server(), slide), local: (slide: number) => shapesSaid(host.view().reader, slide), openAgain: (at?: string) => { const saved = host.saved(); close(); show(saved, at) } })
+  Object.assign(globalThis, { host, close, tab, notes: (slide: number) => { const deck = host.server(), entry = deck.slides[slide - 1]; return entry === undefined ? undefined : notesOf(deck, entry.path) }, said: (slide: number) => shapesSaid(host.server(), slide), local: (slide: number) => shapesSaid(host.view().reader, slide), openAgain: (at?: string) => { const saved = host.saved(); close(); show(saved, at) } })
 }
 const open = async (what: string, place?: string): Promise<void> => { show(await snapshotOf(what), place) }
 Object.assign(globalThis, { open, ready: true })

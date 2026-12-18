@@ -2,13 +2,10 @@ import { UserText, type NonEmpty } from '@office/core'
 import type { PlaceInFile } from '@office/draw/editor'
 import type { Area } from '../model/cell.ts'
 import { drawingsCalled, drawingWithId, type DrawingPlace } from '../model/drawing-place.ts'
-import type { ColumnKey, RowKey } from '../model/ids.ts'
 import { areaName, readAreaName } from '../model/place.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import { oneCell, type Choice, type Pick, type Spot } from './states/choosing.ts'
+import { oneCell, type Choice, type ChoiceKeys, type Pick, type Spot, type SpotKeys } from './states/choosing.ts'
 
-export interface SpotKeys { readonly row: RowKey | undefined; readonly column: ColumnKey | undefined }
-export interface ChoiceKeys { readonly active: SpotKeys; readonly picks: NonEmpty<{ readonly from: SpotKeys; readonly to: SpotKeys; readonly pick: Pick }>; readonly current: number }
 export const keysOfSpot = (sheet: SheetReader, { row, column }: Spot): SpotKeys => ({ row: sheet.rows.keyAt(row), column: sheet.columns.keyAt(column) })
 export function keysOfChoice(sheet: SheetReader, { active, picks: [first, ...rest], current }: Choice): ChoiceKeys {
   const keys = (pick: Pick): ChoiceKeys['picks'][0] => ({ from: keysOfSpot(sheet, pick.from), to: keysOfSpot(sheet, pick.to), pick })

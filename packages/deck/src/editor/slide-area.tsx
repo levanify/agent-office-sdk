@@ -1,5 +1,5 @@
 import { useState, type ClipboardEvent, type ReactNode } from 'react'
-import { Press, WritingField, usePart, usePartOfFile } from '@office/draw/editor'
+import { Press, WritingField, usePart, usePartOfFile, wayRound } from '@office/draw/editor'
 import { copy, paste } from './copying.ts'
 import { run } from './commands.ts'
 import type { DeckView } from './deck-view.ts'
@@ -15,7 +15,7 @@ function Writes({ view, writing }: Open & { readonly writing: SlideWriting }): R
 function Keys({ view }: Open): ReactNode {
   const says = usePart(view.followers, 'state', () => view.look.shapes.map((s) => s.name).join(', ')), number = usePart(view.followers, 'state', () => view.look.number), { keys } = view
   const take = (event: ClipboardEvent, cut: boolean): void => { const clip = copy(view, cut); if (clip === undefined) return; event.preventDefault(); event.clipboardData.setData('text/plain', clip.text); event.clipboardData.setData('text/html', clip.html) }
-  return <textarea ref={keys} className="ao-slide-keys" data-none={says === '' ? 'yes' : undefined} aria-label={says === '' ? `Slide ${number}` : says} value="" rows={1} autoComplete="off" spellCheck={false} onChange={() => undefined} onKeyDown={(event) => { pressed(view, event) }} onCopy={(event) => { take(event, false) }} onCut={(event) => { take(event, true) }}
+  return <textarea ref={keys} className="ao-slide-keys" aria-description={wayRound} data-none={says === '' ? 'yes' : undefined} aria-label={says === '' ? `Slide ${number}` : says} value="" rows={1} autoComplete="off" spellCheck={false} onChange={() => undefined} onKeyDown={(event) => { pressed(view, event) }} onCopy={(event) => { take(event, false) }} onCut={(event) => { take(event, true) }}
     onPaste={(event) => { event.preventDefault(); paste(view, { text: event.clipboardData.getData('text/plain'), html: event.clipboardData.getData('text/html') }, [...event.clipboardData.files]) }} />
 }
 function ReaderCopy({ view }: Open): ReactNode {
@@ -27,10 +27,10 @@ function NoSlides({ view }: Open): ReactNode {
   return none ? <div className="ao-no-slides"><p>This deck has no slides yet</p>{canEdit ? <Press says="Add the first slide" look="main" onPress={() => { run(view, 'newSlide') }} /> : null}</div> : null
 }
 export function SlideArea({ view }: Open): ReactNode {
-  const [pointer] = useState(() => new SlidePointer(view)), { canvas, marks, scroller, spacer } = view, writing = usePart(view.followers, 'state', () => view.writing)
-  return <div className="ao-slide-area">
+  const [pointer] = useState(() => new SlidePointer(view)), { canvas, marks, scroller, spacer } = view, writing = usePart(view.followers, 'state', () => view.writing), holds = usePart(view.followers, 'state', () => view.canEdit && view.choice.shapes.length > 0)
+  return <div data-round="page" className="ao-slide-area">
     <canvas ref={canvas} className="ao-slide-picture" aria-hidden="true" /><canvas ref={marks} className="ao-slide-picture" aria-hidden="true" />
-    <div ref={scroller} className="ao-slide-scroll" onScroll={view.ask} onPointerDown={pointer.down} onMouseDown={pointer.mouseDown} onPointerMove={pointer.move} onPointerUp={pointer.up} onPointerCancel={pointer.lost} onPointerLeave={pointer.left} onDoubleClick={pointer.twice} onContextMenu={pointer.menu}
+    <div ref={scroller} className="ao-slide-scroll" data-holds={holds ? 'yes' : undefined} onScroll={view.ask} onPointerDown={pointer.down} onMouseDown={pointer.mouseDown} onPointerMove={pointer.move} onPointerUp={pointer.up} onPointerCancel={pointer.lost} onLostPointerCapture={pointer.lost} onPointerLeave={pointer.left} onDoubleClick={pointer.twice} onContextMenu={pointer.menu}
       onDragOver={(event) => { if (event.dataTransfer.types.includes('Files')) event.preventDefault() }} onDrop={(event) => { event.preventDefault(); pointer.dropped([...event.dataTransfer.files], event) }}><div ref={spacer} /></div>
     <Keys view={view} />{writing === undefined ? null : <Writes key={writing.at} view={view} writing={writing} />}<ReaderCopy view={view} /><NoSlides view={view} />
   </div>

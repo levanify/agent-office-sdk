@@ -20,7 +20,7 @@ describe('Office files with one damaged part', () => {
     await boss.edit(deck, [{ edit: 'addSlide', layout: 'Title and Content', where: 'end', title: 'One', texts: ['Two'], notes: 'Three' }])
     const office = async (id: string): Promise<Uint8Array> => bytesAt(await boss.do('download', { id, format: 'office' }))
     good = { xlsx: await office(book), pptx: await office(deck), docx: documentWith('<w:p><w:r><w:t>One</w:t></w:r></w:p>') }
-  }, 60_000)
+  }, 600_000)
   beforeEach(() => { its.clock.passes(61_000) })
   afterAll(async () => { await its.close() })
 

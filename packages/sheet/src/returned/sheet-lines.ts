@@ -1,11 +1,12 @@
 import type { LineToMatch } from '@office/core'
+import { boundWords } from '../calculator/formula-tokens.ts'
 import type { Cell } from '../model/cell.ts'
 import type { SheetReader } from '../model/workbook.ts'
 
 const mostWords = 200, reference = '§'
 export function wordOf(cell: Cell): string | undefined {
   if (cell.spilledFrom !== undefined) return undefined
-  if (cell.formula !== undefined) return `=${cell.formula.parts.map((p) => (typeof p === 'string' ? p.replace(/\s+/g, '').toUpperCase() : reference)).join('')}`
+  if (cell.formula !== undefined) return `=${cell.formula.parts.map((p) => (typeof p === 'string' ? p.replace(boundWords, `${reference}!$2`).replace(/\s+/g, '').toUpperCase() : reference)).join('')}`
   return cell.typed === null ? undefined : typeof cell.typed === 'object' ? `e${cell.typed.error}` : `${typeof cell.typed === 'number' ? 'n' : 't'}${String(cell.typed)}`
 }
 export interface FilledLine { readonly at: number; readonly words: ReadonlyMap<number, string> }

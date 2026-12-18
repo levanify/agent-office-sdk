@@ -16,6 +16,7 @@ export class SlidePointer {
   readonly #view: DeckView
   #again: { readonly shape: string; readonly at: Point } | undefined
   #writes = false
+  #by: number | undefined
   #cells: { readonly row: string; readonly column: string } | undefined
   constructor(view: DeckView) { this.#view = view }
   #slack(pixels: number): number { return pixels / (this.#view.stage?.scale ?? 1) }
@@ -34,8 +35,10 @@ export class SlidePointer {
     }
     return undefined
   }
-  #start(event: PointerEvent, held: Held, from: Point): void { event.currentTarget.setPointerCapture(event.pointerId); this.#view.send({ kind: 'drag', held, from }) }
+  #start(event: PointerEvent, held: Held, from: Point): void { event.currentTarget.setPointerCapture(event.pointerId); this.#by = event.pointerId; this.#view.send({ kind: 'drag', held, from }) }
+  #isOther(event: PointerEvent): boolean { return dragOf(this.#view.state) !== undefined && event.pointerId !== this.#by }
   readonly down = (event: PointerEvent): void => {
+    if (this.#isOther(event)) return
     const view = this.#view, at = view.pointOf(event), { page, state, choice } = view
     this.#again = undefined
     this.#writes = false
@@ -67,7 +70,7 @@ export class SlidePointer {
   readonly mouseDown = (event: MouseEvent): void => { if (this.#writes) this.#view.writing?.pointer.down(event); else if (event.button === 0) event.preventDefault() }
   readonly move = (event: PointerEvent): void => {
     const view = this.#view, at = view.pointOf(event), drag = dragOf(view.state)
-    if (at === undefined || view.page === undefined) return
+    if (at === undefined || view.page === undefined || this.#isOther(event)) return
     if (drag === undefined) { if (event.buttons === 0) this.#look(event, at); return }
     view.send({ kind: 'dragOn', with: { to: at, slack: this.#slack(3), ...keysOf(event) } })
     if (drag.held.kind === 'cells' && this.#cells !== undefined) { const spot = spotOf(view.page, drag.held.table), cell = spot === undefined ? undefined : cellAtPoint(spot, at); this.#over = cell === undefined ? this.#over : spotOfCell(cell) }
@@ -82,7 +85,7 @@ export class SlidePointer {
   }
   readonly up = (event: PointerEvent): void => {
     const view = this.#view, drag = dragOf(view.state), at = view.pointOf(event), again = this.#again
-    if (drag === undefined || at === undefined) return
+    if (drag === undefined || at === undefined || this.#isOther(event)) return
     view.send({ kind: 'dragOn', with: { to: at, slack: this.#slack(3), ...keysOf(event) } })
     const now = dragOf(view.state) ?? drag, { page, choice } = view
     this.#again = undefined
@@ -113,7 +116,7 @@ export class SlidePointer {
     const found = on === undefined ? undefined : writing.writer.text.spotAt({ page: 0, ...on })
     if (found !== undefined) writing.writer.choose(found)
   }
-  readonly lost = (): void => { this.#again = undefined; this.#view.send({ kind: 'drop' }) }
+  readonly lost = (event: PointerEvent): void => { if (this.#isOther(event)) return; this.#again = undefined; this.#view.send({ kind: 'drop' }) }
   readonly left = (): void => { this.#view.hoverOn(undefined) }
   readonly twice = (event: MouseEvent): void => {
     const view = this.#view, at = view.pointOf(event), { page, choice, writing } = view

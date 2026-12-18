@@ -57,12 +57,12 @@ export function moveParagraphs(view: DocView, by: 1 | -1): void {
   if (view.edit([moveBlocks(beside.slice(first, last + 1), by > 0 ? { after: next } : { before: next })], by > 0 ? 'Move down' : 'Move up')) view.reveal(view.writing.writer.state.head)
 }
 export function copyByMenu(view: DocView, cut: boolean): void {
-  const { writer } = view.writing, report = (): void => { view.say(refused) }, clip = writer.copy()
-  if (clip !== undefined) putOnClipboard(clip).then(() => { if (cut) writer.eraseChosen() }, report)
+  const { writer } = view.writing, report = (): void => { view.say(refused) }, taken = writer.taken()
+  if (taken !== undefined) putOnClipboard(taken.clip).then(() => { if (cut && !taken.erase()) view.say('The words are copied and not cut, because the text has changed since') }, report)
 }
 export function pasteByMenu(view: DocView, plainOnly: boolean): void {
-  const report = (): void => { view.say(refused) }
-  readClipboard().then((clip) => { view.writing.writer.paste(plainOnly ? { text: clip.text, html: '' } : clip, []); view.takeKeys() }, report)
+  const report = (): void => { view.say(refused) }, put = view.writing.writer.pasteLater()
+  readClipboard().then((clip) => { if (!put(plainOnly ? { text: clip.text, html: '' } : clip)) view.say('The text there has changed since. Paste again'); view.takeKeys() }, report)
 }
 export function deletePicture(view: DocView, picture: string): void {
   const spot = pictureSpot(view.doc, picture)

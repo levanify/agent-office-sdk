@@ -59,7 +59,7 @@ async function asDraft(work: Work, call: Call, { about, copy }: Origin, told: Ca
   const branch = await work.openNew(artifact, id)
   if (isRefusal(branch)) return branch
   const relied = marksOf(branch.held.file, copy.revision, artifact, told.twins)
-  const made = await save(work, branch, { author: authorOf(call), says, relied, make: ({ file }, _context, settle) => file.accept(told.edits, settle, guardFor(branch, about.role ?? 'viewer', () => undefined), 'undo') })
+  const made = await save(work, branch, { author: authorOf(call), says, relied, judge: undefined, make: ({ file }, _context, settle) => file.accept(told.edits, settle, guardFor(branch, about.role ?? 'viewer', () => undefined), 'undo') })
   return isRefusal(made) ? made : answered(call, about, { change: made.id, draft: id, notes })
 }
 export async function comeBack(work: Work, call: Call, type: FileKind, upload: Upload, said: CameFrom | undefined): Promise<Answer | AsNew | Refusal> {

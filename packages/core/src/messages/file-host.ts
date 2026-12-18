@@ -3,6 +3,7 @@ import type { Attempt } from '../changes/open-artifact.ts'
 import type { RawEdit } from '../define/edit.ts'
 import type { Lost } from '../changes/local-copy.ts'
 import type { Role } from '../define/role.ts'
+import type { Draft, Drafting } from './drafting.ts'
 import type { PersonHere } from './live.ts'
 
 export interface FileView<Reader> {
@@ -16,6 +17,7 @@ export interface FileView<Reader> {
   readonly people: readonly PersonHere[]
   readonly held: ReadonlyMap<string, PersonHere>
   readonly waiting: number
+  readonly unfinished: number
   readonly connected: boolean
   readonly canUndo: boolean
   readonly canRedo: boolean
@@ -30,6 +32,7 @@ export interface FileHost<Reader> {
   readonly canDo?: (edit: string) => boolean
   readonly undo: () => Promise<void>
   readonly redo: () => Promise<void>
+  readonly begin: (drafting: Drafting) => Draft
   readonly hold: (place: string) => Promise<PersonHere | undefined>
   readonly release: () => void
   readonly here: (place: string) => void

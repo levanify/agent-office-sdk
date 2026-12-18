@@ -2,7 +2,7 @@ import { generateKeyPairSync, sign } from 'node:crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
 import { SignInService } from '../server/sign-in-service.ts'
-import { agentOf, Caller, company, good, idIn, joins, type Company } from '../server/test-office.ts'
+import { agentOf, Caller, company, emailOf, good, idIn, joins, type Company } from '../server/test-office.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site, type Window } from './site.ts'
 
@@ -81,6 +81,25 @@ describe('people, teams and keys in our own app', () => {
     expect(await cellsOf(ben, id, 'Sheet1!A1')).toEqual([[null]])
     await context.close()
     await his.context.close()
+  })
+  it('P03 never shares with the wrong one of two people who have the same name', async () => {
+    const first = await joins(site.office, acme, 'sam'), second = await joins(site.office, acme, 'samuel'), id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'For one Sam' }))
+    for (const name of ['sam', 'samuel']) await site.database.ask('update person set name = $1 where email = $2', ['Sam Lee', emailOf(acme, name)])
+    const { page, context } = await site.as(boss, `/files/${id}`), email = emailOf(acme, 'samuel')
+    await page.getByRole('button', { name: 'Share', exact: true }).click()
+    const sharing = page.getByRole('dialog'), whom = sharing.getByRole('combobox').first(), share = sharing.getByRole('button', { name: 'Share', exact: true })
+    await whom.fill('Sam Lee')
+    await sharing.getByText('More than one here is called Sam Lee').waitFor()
+    expect(await share.isDisabled()).toBe(true)
+    await whom.fill(`Sam Lee (${email})`)
+    await share.click()
+    await page.getByRole('button', { name: 'Yes, go ahead' }).waitFor()
+    await page.getByRole('dialog').getByText(email).first().waitFor()
+    await page.getByRole('button', { name: 'Yes, go ahead' }).click()
+    await sharing.getByText(email).first().waitFor()
+    expect(await second.send('fetch', { id, what: 'outline' })).toMatchObject({ title: 'For one Sam' })
+    expect(await first.send('fetch', { id, what: 'outline' })).toMatchObject({ refused: 'not_found' })
+    await context.close()
   })
   it('P07 shows what is connected, and a key that is ended stops at once', async () => {
     const agent = await agentOf(boss), { page, context } = await site.as(boss, '/settings'), agents = part(page, 'Agents and apps')

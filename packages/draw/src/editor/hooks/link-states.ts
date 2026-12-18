@@ -9,13 +9,14 @@ export interface SeenLink extends Omit<Link, 'state'>, PlaceSaid { readonly stat
 interface WithLinks { readonly margin: { readonly links: readonly Link[] }; readonly addressOf: (anchor: Link['at']) => string | undefined }
 
 const Traced = z.object({
-  sources: z.array(z.object({ place: z.string(), from: z.string(), value: z.string().optional(), state: z.enum(['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet']) })).optional(),
+  revision: z.number(),
+  sources: z.array(z.object({ place: z.string(), id: z.string().optional(), from: z.string(), value: z.string().optional(), state: z.enum(['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet']) })).optional(),
   next: z.string().optional(),
 })
 type Step = NonNullable<z.infer<typeof Traced>['sources']>[number]
-const keyOf = ({ id, mark, revision }: Link): string => `${id} ${revision} ${mark}`
+const keyOf = ({ id, artifact, address, shown, mark, revision }: Link): string => JSON.stringify([id, artifact, address, shown, revision, mark])
 const between = 15_000, soon = 1_500
-const isOf = ({ place, address, shown }: { readonly place: string | undefined; readonly address: string; readonly shown: string }) => (step: Step): boolean => step.place === place && (step.value ?? '') === shown && (step.state === 'not_visible_to_you' || step.from.startsWith(`${address} in "`))
+const isOf = ({ artifact, address, shown }: Link, place: string | undefined) => (step: Step): boolean => step.place === place && (step.value ?? '') === shown && (step.state === 'not_visible_to_you' || step.id === artifact && step.from.startsWith(`${address} in "`))
 
 export class LinkStates {
   readonly #host: FileHost<WithLinks>
@@ -25,11 +26,12 @@ export class LinkStates {
   #seen: { readonly version: number; readonly states: ReadonlyMap<string, LinkState> | undefined; readonly links: readonly SeenLink[] } | undefined
   #asking = false
   #again = false
+  #unsaved = false
   constructor(host: FileHost<WithLinks>, placeOf: (at: Link['at']) => PlaceInFile | undefined, changed: () => void) { this.#host = host; this.#placeOf = placeOf; this.#changed = changed }
   get all(): readonly SeenLink[] {
     const { version, reader: { margin, addressOf } } = this.#host.view(), states = this.#states, known = this.#seen
     if (known?.version === version && known.states === states) return known.links
-    const links = inFileOrder(margin.links, this.#placeOf).map((link) => ({ ...link, place: addressOf(link.at), state: states?.get(keyOf(link)) ?? (link.state === 'current' && states === undefined ? 'not_checked_yet' : link.state) }))
+    const links = inFileOrder(margin.links, this.#placeOf).map((link) => ({ ...link, place: addressOf(link.at), state: states?.get(keyOf(link)) ?? (link.state === 'current' ? 'not_checked_yet' : link.state) }))
     this.#seen = { version, states, links }
     return links
   }
@@ -37,9 +39,9 @@ export class LinkStates {
     let known: readonly Link[] = [], waits = false, { connected } = this.#host.view()
     const ask = (): void => { if (page.visibilityState === 'visible') this.#ask(lifetime) }
     const look = (): void => {
-      const { reader: { margin: { links } }, connected: now } = this.#host.view(), isBack = now && !connected
+      const { reader: { margin: { links } }, connected: now, waiting } = this.#host.view(), isBack = now && !connected, isSaved = this.#unsaved && waiting === 0
       connected = now
-      if (isBack) ask()
+      if (isBack || isSaved) ask()
       if (links === known || waits) return
       waits = true
       lifetime.after(soon, () => { waits = false; known = this.#host.view().reader.margin.links; ask() })
@@ -51,28 +53,31 @@ export class LinkStates {
     known = this.#host.view().reader.margin.links
   }
   #ask(lifetime: Lifetime): void {
-    const { id, reader, connected } = this.#host.view()
-    if (reader.margin.links.length === 0 || !connected) return
+    const { id, reader: { margin: { links } }, connected, waiting, revision } = this.#host.view()
+    if (links.length === 0 || !connected) return
+    this.#unsaved = waiting > 0
+    if (this.#unsaved) return
     if (this.#asking) { this.#again = true; return }
     this.#asking = true
     const done = (steps: readonly Step[] | undefined): void => {
       this.#asking = false
       if (!lifetime.open) return
-      if (steps !== undefined) { this.#take(steps); this.#changed() }
+      if (steps !== undefined) { this.#take(steps, new Set(links.map(keyOf))); this.#changed() }
       if (this.#again) { this.#again = false; this.#ask(lifetime) }
     }
     const report = (): void => { done(undefined) }
-    this.#read(id).then(done, report)
+    this.#read(id, revision).then(done, report)
   }
-  #take(steps: readonly Step[]): void {
+  #take(steps: readonly Step[], asked: ReadonlySet<string>): void {
     const { margin, addressOf } = this.#host.view().reader
-    this.#states = new Map(margin.links.map((l) => [keyOf(l), steps.find(isOf({ place: addressOf(l.at), address: l.address, shown: l.shown }))?.state ?? 'not_checked_yet']))
+    this.#states = new Map(margin.links.filter((l) => asked.has(keyOf(l))).map((l) => [keyOf(l), steps.find(isOf(l, addressOf(l.at)))?.state ?? 'not_checked_yet']))
   }
-  async #read(id: string): Promise<readonly Step[]> {
+  async #read(id: string, least: number): Promise<readonly Step[] | undefined> {
     const steps: Step[] = []
     let after: string | undefined
     do {
-      const { sources = [], next } = await this.#host.ask('fetch', { id, what: 'trace', only: 'linked', limit: 500, ...(after === undefined ? {} : { after }) }, Traced)
+      const { sources = [], next, revision } = await this.#host.ask('fetch', { id, what: 'trace', only: 'linked', limit: 500, ...(after === undefined ? {} : { after }) }, Traced)
+      if (revision < least) return undefined
       steps.push(...sources)
       after = next
     } while (after !== undefined)

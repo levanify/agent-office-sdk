@@ -25,6 +25,7 @@ export function movedRefs(e: Element, view: View): Element | undefined {
 function emptied(e: Element): Element | undefined {
   if (e.name === gone) return undefined
   const inside = e.children.flatMap((c): readonly Node[] => { const kept = typeof c === 'string' ? c : emptied(c); return kept === undefined ? [] : [kept] })
-  return inside.length === 0 && e.children.length > 0 && lists.has(e.name) ? undefined : withChildren(e, inside)
+  const item = lists.get(e.name)
+  return item !== undefined && !inside.some((c) => typeof c !== 'string' && c.name === item) ? undefined : withChildren(e, inside)
 }
-const lists: ReadonlySet<string> = new Set(['ignoredErrors', 'protectedRanges', 'cellWatches'])
+const lists: ReadonlyMap<string, string> = new Map([['ignoredErrors', 'ignoredError'], ['protectedRanges', 'protectedRange'], ['cellWatches', 'cellWatch']])

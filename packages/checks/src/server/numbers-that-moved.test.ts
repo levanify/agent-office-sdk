@@ -24,6 +24,15 @@ describe('what leaves a file whose source has moved on', () => {
     expect(staleIn(await agent.does('fetch', { id: deck, what: 'content', place: 'Slide 1/Title 1' }))).toMatchObject([{ ...value, from: expect.stringContaining('Sheet1!B9 in "Model"') as unknown }])
     expect(listIn(await agent.does('fetch', { id: deck, what: 'trace', place: 'Slide 1' }), 'sources', Stale.partial({ lastKnown: true })).map((s) => [s.state, s['value'], s.now])).toEqual([['changed', '13.74', '15.69'], ['current', '142.00', undefined]])
   }, 60_000)
+  it('F11 T07 says in a search that a file shows numbers which have moved on, until they are updated', async () => {
+    const found = async (who: WorkingAgent) => listIn(await who.does('search', { query: 'Value per share net debt', type: 'deck' }), 'results', z.looseObject({ id: z.string(), notCurrent: z.number().optional() })).find((r) => r.id === deck)?.notCurrent
+    expect(await found(agent)).toBe(1)
+    agent.knows(deck, Number((await agent.reads(deck))['revision']))
+    await agent.edits(deck, [{ edit: 'updateLinks', links: 'all' }])
+    expect(await found(agent)).toBeUndefined()
+    await agent.edits(source, [{ edit: 'setCells', at: 'Sheet1!B3', values: [[340]] }])
+    expect(await found(agent)).toBeGreaterThan(0)
+  }, 60_000)
   it('T07 takes every place that an outline offers, also where numbers come from', async () => {
     const memo = await agent.makes('document', 'Memo', [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Value', named: 'Heading 1' }, { paragraph: 'It grew by 12%.' }] }])
     for (const id of [source, deck, memo]) for (const { place } of listIn(await agent.does('fetch', { id, what: 'outline' }), 'outline', z.object({ place: z.string() }))) {
@@ -36,7 +45,8 @@ describe('what leaves a file whose source has moved on', () => {
     good(await office.acme.boss.approve(await office.acme.boss.send('share', { id: deck, change: { kind: 'give', to: emailOf(office.acme, 'eve'), role: 'viewer' }, changeId: office.acme.boss.changeId() })))
     for (const reply of [await eve.does('download', { id: deck, format: 'pdf' }), await eve.reads(deck), await eve.does('fetch', { id: deck, what: 'picture' })]) {
       expect(reply).toMatchObject({ notCheckable: 2 })
-      expect(JSON.stringify({ ...reply, picture: '' })).not.toMatch(/15\.69|Model|Sheet1!B9/)
+      expect(JSON.stringify({ ...reply, picture: '' })).not.toMatch(/16\.34|Model|Sheet1!B9/)
     }
+    for (const one of listIn(await eve.does('search', { query: 'Value per share net debt', type: 'deck' }), 'results', z.looseObject({ id: z.string() }))) expect(one).not.toHaveProperty('notCurrent')
   }, 60_000)
 })

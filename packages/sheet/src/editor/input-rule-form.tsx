@@ -5,7 +5,7 @@ import { CellsEntry, chosenCells } from './cells-entry.tsx'
 import { withSheet } from './command-edits.ts'
 import { twoLimits } from './format-draft.ts'
 import { inputDraftOf, inputRuleSaid, newInputDraft, type InputDraft } from './input-draft.ts'
-import type { Open } from './panel-fields.tsx'
+import { useEditAsOpened, type Open } from './panel-fields.tsx'
 import { setInputRule } from './raw-edits.ts'
 import { cellsOfRule, groundOfRule, inputNumber, oneBlock } from './rule-cells.ts'
 import { allowNames, compareNames, wrongNames } from './rule-choices.data.ts'
@@ -20,6 +20,7 @@ function Limits({ draft, onChange }: { readonly draft: InputDraft; readonly onCh
   return <><Chosen says={allow === 'textLength' ? 'The number of letters is' : 'It is'} value={compareNames.find((c) => c.value === draft.compare)?.value ?? 'between'} options={compareNames} onChoose={(compare) => { onChange({ compare }) }} /><div className={two ? 'ao-pair' : 'ao-stack'}><Entry says={two ? 'From' : 'This'} value={draft.value} hint={hints[allow]} onChange={(value) => { onChange({ value }) }} />{two ? <Entry says="To" value={draft.and} onChange={(and) => { onChange({ and }) }} /> : null}</div></>
 }
 export function InputRuleForm({ view, initialRule, onDone }: Open & { readonly initialRule: InputRule | undefined; readonly onDone: () => void }): ReactNode {
+  const edit = useEditAsOpened(view)
   const [cells, setCells] = useState(() => (initialRule === undefined ? chosenCells(view) : cellsOfRule(view.sheet, initialRule.areas))), [draft, setDraft] = useState<InputDraft>(() => (initialRule === undefined ? newInputDraft : inputDraftOf(groundOfRule(view, initialRule.areas), initialRule))), [asked] = useState(cells), [wrong, setWrong] = useState<string>()
   const change = (to: Partial<InputDraft>): void => { setWrong(undefined); setDraft({ ...draft, ...to }) }
   const save = (): void => {
@@ -28,7 +29,7 @@ export function InputRuleForm({ view, initialRule, onDone }: Open & { readonly i
     if (cells !== asked && cells.includes(',')) { setWrong(oneBlock); return }
     if (initialRule !== undefined && number === undefined) { setWrong('Somebody deleted this rule while you changed it'); return }
     const range = withSheet(view, cells), where = number === undefined ? { range } : { only: { sheet: view.sheet.name, rule: number }, ...(cells === asked ? {} : { range }) }
-    if (view.edit([setInputRule({ ...where, ...said.ok })], number === undefined ? 'Add a rule for typing' : 'Change a rule for typing')) onDone()
+    if (edit([setInputRule({ ...where, ...said.ok })], number === undefined ? 'Add a rule for typing' : 'Change a rule for typing')) onDone()
   }
   return <><Part title={initialRule === undefined ? 'New rule' : 'Change the rule'}>
     <CellsEntry view={view} says="Cells" value={cells} onChange={(next) => { setWrong(undefined); setCells(next) }} />

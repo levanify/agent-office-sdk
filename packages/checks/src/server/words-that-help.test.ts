@@ -32,12 +32,12 @@ describe('refusals that say what to do, with words that mean the same in every t
       await agent.triesEdits(memo, [{ edit: 'setTableCells', table: 'table 1', cells: 'A1:B1', style: { fill } }]), await agent.triesEdits(sheet, [{ edit: 'setStyle', range: 'Sheet1!A1', fill }]),
       await agent.triesEdits(deck, [{ edit: 'setTextStyle', at: 'Slide 1/Title 1', style: { colour: fill } }]),
     ]
-    for (const refused of wrong) expect(refused).toMatchObject({ refused: 'invalid', message: expect.stringMatching(/takes .*"#1F[0-9A-F]{4}"/) as unknown })
+    for (const refused of wrong) expect(refused).toMatchObject({ refused: 'invalid', message: expect.stringMatching(/Here "[a-z.]+" takes string .*such as #1F/) as unknown })
   }, 60_000)
   it('L05 T20 changes a cited input in the same call that cites the new number, and keeps the old rule for a call that does not', async () => {
     const cite = (web: string) => ({ edit: 'citeSource', at: 'Sheet1!B5', web }), write = (value: number) => ({ edit: 'setCells', at: 'Sheet1!B5', values: [[value]] })
     await agent.edits(sheet, [cite('https://example.com/q3')])
-    expect(await agent.triesEdits(sheet, [write(150)])).toMatchObject({ refused: 'invalid', message: expect.stringContaining('cites the new number with citeSource') as unknown })
+    expect(await agent.triesEdits(sheet, [write(150)])).toMatchObject({ refused: 'linked', message: expect.stringContaining('cites the new number with citeSource') as unknown })
     await agent.edits(sheet, [write(150), cite('https://example.com/q4')])
     const { sources } = await agent.does('fetch', { id: sheet, what: 'trace', place: 'Sheet1!B5' })
     expect(JSON.stringify(sources)).toContain('q4')

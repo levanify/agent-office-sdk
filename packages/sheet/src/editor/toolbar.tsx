@@ -44,7 +44,7 @@ export function Toolbar({ view }: Open): ReactNode {
   const keep = (event: MouseEvent): void => { if (!(event.target instanceof HTMLSelectElement) && !(event.target instanceof HTMLInputElement)) event.preventDefault() }
   const show = (says: string, on: boolean, change: Readonly<Record<string, boolean>>): MenuItem => ({ says, on, off: !look.canEdit, onPress: () => { view.edit([{ edit: 'setSheetView', sheet: look.sheetName, ...change }], says) } })
   const still = frozenRows > 0 || frozenColumns > 0
-  return <div className="ao-bar ao-sheet-bar" role="toolbar" aria-label="Formatting" onMouseDown={keep}>
+  return <div data-round="bar" className="ao-bar ao-sheet-bar" role="toolbar" aria-label="Formatting" onMouseDown={keep}>
     <History view={view} /><BarGap /><Looks view={view} /><BarGap />
     <Menu says="Insert and delete" shown="Insert" items={itemsOf(view, look, ['insertRows', 'insertColumns', 'insertCellsDown', 'insertCellsRight', 'line', 'deleteRows', 'deleteColumns', 'deleteCellsUp', 'deleteCellsLeft', 'line', 'chart', 'table', 'link', 'comment', 'fileLink', 'source'])} />
     <Menu says="Formulas" shown="Formulas" items={itemsOf(view, look, ['total', 'functions', 'names', 'line', 'trace', 'checks', 'line', 'goalSeek', 'sensitivity', 'calculation', 'line', 'fixReferences', 'freeReferences', 'recalculate'])} />

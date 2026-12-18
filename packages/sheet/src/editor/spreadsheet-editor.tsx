@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import type { FileHost } from '@office/core'
 import type { FontBook } from '@office/draw'
+import { goRound } from '@office/draw/editor'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { ContextMenus } from './context-menus.tsx'
 import { FormulaBar } from './formula-bar.tsx'
@@ -23,7 +24,7 @@ function openView({ host, fonts, place }: SpreadsheetEditorInput): SheetView {
 }
 function Opened(input: SpreadsheetEditorInput): ReactNode {
   const [view] = useState(() => openView(input)), id = useId(), { root } = view
-  return <div ref={root} className="ao ao-sheet">
+  return <div ref={root} className="ao ao-sheet" onKeyDown={(event) => { goRound(event, view.takeKeys) }}>
     <Toolbar view={view} /><FormulaBar view={view} />
     <div className="ao-sheet-middle"><GridArea view={view} id={id} /><Panels view={view} /></div>
     <div className="ao-sheet-foot"><SheetTabs view={view} /><StatusLine view={view} /></div>

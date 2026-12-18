@@ -65,6 +65,9 @@ describe('what defines an edit, an action and a type', () => {
     if (isRefusal(ready)) throw new Error(ready.message)
     expect([ready.edit, ready.recorded]).toEqual(['recalculate', {}])
     expect(isRefusal(ready.run(file))).toBe(false)
+    type Refuses<T> = unknown extends MustBeRecordable<T> ? false : true
+    const refuses: readonly [Refuses<z.infer<typeof Nothing>>, Refuses<{ readonly name: string }>, Refuses<Readonly<Record<string, boolean>>>] = [false, true, true]
+    expect(refuses).toEqual([false, true, true])
   })
   it('K35 takes nothing that could be changed later as the state of a file or as a recorded edit', () => {
     type Refuses<T> = unknown extends MustBeReadonly<T> ? false : true

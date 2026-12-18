@@ -69,6 +69,7 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
     else keep(source.formulas.moved(master.formula, sheet, row - master.row, column - master.column))
   }
   for (let kind = rows.next(); kind !== 'end'; kind = rows.next()) {
+    if (kind === 'row end') continue
     if (kind === 'row') {
       const size = readRowSize(rows.rowTag)
       if (size !== undefined) sheet.putRowSize(rowKey(rows.row), size)

@@ -46,7 +46,7 @@ export function Toolbar({ view }: Open): ReactNode {
   const look = usePart(view.followers, 'state', () => view.look), slides = usePart(view.followers, 'state', () => view.look.slides)
   const keep = (event: MouseEvent): void => { if (!(event.target instanceof HTMLSelectElement) && !(event.target instanceof HTMLInputElement)) event.preventDefault() }
   const arrange: readonly MenuItem[] = itemsOf(view, look, ['front', 'forward', 'backward', 'back', 'line', 'group', 'ungroup', 'line', 'edgeLeft', 'edgeCentre', 'edgeRight', 'edgeTop', 'edgeMiddle', 'edgeBottom', 'line', 'spreadAcross', 'spreadDown', 'line', 'duplicate', 'delete'])
-  return <div className="ao-bar ao-deck-bar" role="toolbar" aria-label="Editing" onMouseDown={keep}>
+  return <div data-round="bar" className="ao-bar ao-deck-bar" role="toolbar" aria-label="Editing" onMouseDown={keep}>
     <History view={view} /><BarGap /><Adding view={view} /><BarGap /><Looks view={view} /><BarGap />
     <span className="ao-bar-part ao-deck-menus"><Menu says="Arrange" shown="Arrange" items={arrange} />
     <Menu says="Links, sources and checks" shown="Review" items={itemsOf(view, look, ['webLink', 'fileLink', 'source', 'comment', 'line', 'links', 'sources', 'checks'])} /></span>

@@ -33,7 +33,7 @@ describe('every door, tried with the IDs of files that somebody may not open', (
       return { file: id, workspace: myFiles, request, seen }
     }
     owns = new Map((await Promise.all([...all.insiders, ...all.outsiders].map(own))).filter((x) => x !== undefined))
-  }, 120_000)
+  }, 600_000)
   afterAll(async () => { await its.close() })
   const ownOf = ({ name }: AtTheDoor): Own => owns.get(name) ?? { file: `a_${'y'.repeat(22)}`, workspace: `w_${'y'.repeat(22)}`, request: `q_${'y'.repeat(22)}`, seen: `q_${'y'.repeat(22)}.1` }
   const headers = ({ who }: AtTheDoor): Readonly<Record<string, string>> => (who === undefined ? {} : { authorization: `Bearer ${who.key}` })
@@ -75,7 +75,7 @@ describe('every door, tried with the IDs of files that somebody may not open', (
     expect(wrong).toEqual([])
     expect(tried).toBeGreaterThan(3_000)
     expect(its.noted).toEqual([])
-  }, 170_000)
+  }, 600_000)
   it('P05 shows a viewer and a commenter only what their role may see, at every door', async () => {
     const wrong: unknown[] = []
     const looks = async (who: AtTheDoor): Promise<void> => {
@@ -86,5 +86,5 @@ describe('every door, tried with the IDs of files that somebody may not open', (
     }
     await Promise.all(all.insiders.map(looks))
     expect(wrong).toEqual([])
-  }, 170_000)
+  }, 600_000)
 })

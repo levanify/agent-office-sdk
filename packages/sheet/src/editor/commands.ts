@@ -19,17 +19,17 @@ export const selectAll = (view: SheetView): void => { view.choose({ from: { row:
 const beside = (view: SheetView, by: 1 | -1): void => { const seen = view.book.sheets.filter((s) => s.visibility === 'visible'), next = seen[seen.findIndex((s) => s.id === view.sheet.id) + by]; if (next !== undefined) view.showSheet(next.id) }
 const stamp = (view: SheetView, what: 'day' | 'time'): void => {
   const now = new Date()
-  view.typeIn(what === 'day' ? new Intl.DateTimeFormat().format(now) : `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`, 'cell')
+  view.typing.typeIn(what === 'day' ? new Intl.DateTimeFormat().format(now) : `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`, 'cell')
 }
 const total = (view: SheetView): void => {
   const edits = quickTotals(view)
   if (edits.length > 0) { view.edit(edits, 'Add totals'); return }
   const text = sumHere(view) ?? '=SUM()'
-  view.typeIn(text, 'cell', text.length - (text === '=SUM()' ? 1 : 0))
+  view.typing.typeIn(text, 'cell', text.length - (text === '=SUM()' ? 1 : 0))
 }
 const above = (view: SheetView): void => {
   const { active } = view.state.choice
-  if (active.row > 1) view.typeIn(wordsOfCell(view.book, view.sheet, { row: active.row - 1, column: active.column }), 'cell')
+  if (active.row > 1) view.typing.typeIn(wordsOfCell(view.book, view.sheet, { row: active.row - 1, column: active.column }), 'cell')
 }
 const undoRedo = (view: SheetView, way: 'undo' | 'redo'): void => {
   const report = (): void => { view.say(way === 'undo' ? 'That could not be undone' : 'That could not be done again') }
@@ -103,7 +103,7 @@ export const commands = {
   today: { says: 'Today', keys: ['Mod+;'], run: (v: SheetView) => { stamp(v, 'day') } },
   now: { says: 'The time now', keys: ['Mod+Shift+;'], run: (v: SheetView) => { stamp(v, 'time') } },
   above: { says: 'Copy the cell above', keys: ['Ctrl+\''], run: above },
-  edit: { says: 'Type in this cell', keys: ['F2'], run: (v: SheetView) => { if (fieldOf(v.state) === undefined) v.typeIn(undefined, 'cell') } },
+  edit: { says: 'Type in this cell', keys: ['F2'], run: (v: SheetView) => { if (fieldOf(v.state) === undefined) v.typing.typeIn(undefined, 'cell') } },
   find: { says: 'Find and replace', icon: 'search', keys: ['Mod+F', 'Ctrl+H'], looksOnly: true, run: (v: SheetView) => { v.openPanel('find') } },
   format: { says: 'Format cells', icon: 'settings', keys: ['Mod+1'], run: (v: SheetView) => { v.openPanel('format') } },
   rules: { says: 'Conditional formats', looksOnly: true, run: (v: SheetView) => { v.openPanel('rules') } },

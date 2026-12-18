@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Amount, ArtifactId, CommentId, Moment, PersonId, UserText, lastingId, listOf, record, type LastingIdSchema } from '@office/core'
+import { Amount, ArtifactId, CommentId, Moment, PersonId, UserText, lastingId, listOf, placeFrom, record, type LastingIdSchema, type Place } from '@office/core'
 
 export const LinkId: LastingIdSchema<'LinkId', 'l_'> = lastingId('LinkId', 'l_')
 export type LinkId = z.infer<typeof LinkId>
@@ -32,6 +32,10 @@ export interface MarginReader {
   readonly comments: readonly Comment[]
   readonly links: readonly Link[]
   readonly sources: readonly Source[]
+}
+export function whereItShows({ sources }: MarginReader, place: Place): Place {
+  const at = sources.find((s) => place === `sources/${s.id}`)?.at
+  return at === undefined ? place : placeFrom(at)
 }
 export interface HasMargin {
   readonly margin: MarginReader

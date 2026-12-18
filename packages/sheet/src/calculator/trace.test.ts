@@ -32,12 +32,12 @@ describe('what a formula reads, and what reads it', () => {
   })
   it('N14 names what we cannot calculate, and takes an unknown function for one that hides errors', () => {
     const made = worked({ A1: 1 }, { names: { Good: '=S!$A$1', Bad: '=_xll.PRICE(1)' } })
-    expect(notCalculated(formulaIn(made, '=SUM(A1,Good)'), made.book)).toEqual({ unsupported: [], unknownNames: [] })
+    expect(notCalculated(formulaIn(made, '=SUM(A1,Good)'), made.book, at(made, 'A1').sheet)).toEqual({ unsupported: [], unknownNames: [] })
     const place = made.book.find('S!A1:A2')
     if (place !== undefined) made.book.putPart(place.sheet.id, 'tables', [{ id: TableId.parse('b_1'), name: UserText.parse('Prices'), area: place.area, columns: [], headings: true, totals: false, firstColumn: false, lastColumn: false, rowStripes: false, columnStripes: false }])
-    expect(notCalculated(formulaIn(made, '=SUM(prices)'), made.book)).toEqual({ unsupported: [], unknownNames: [] })
-    expect(notCalculated(formulaIn(made, '=SUMM(A1)+Godo+Bad'), made.book)).toMatchObject({ unsupported: [expect.stringMatching(/SUMM/i), expect.stringMatching(/PRICE/i)], unknownNames: [expect.stringMatching(/godo/i)] })
-    expect(['=SUM(A1)*2', '=IFERROR(A1,0)', '=SUMM(A1)', '=LET(x,A1,x+1)', '=Bad'].map((f) => passesErrorsOn(formulaIn(made, f), made.book))).toEqual([true, false, false, true, false])
+    expect(notCalculated(formulaIn(made, '=SUM(prices)'), made.book, at(made, 'A1').sheet)).toEqual({ unsupported: [], unknownNames: [] })
+    expect(notCalculated(formulaIn(made, '=SUMM(A1)+Godo+Bad'), made.book, at(made, 'A1').sheet)).toMatchObject({ unsupported: [expect.stringMatching(/SUMM/i), expect.stringMatching(/PRICE/i)], unknownNames: [expect.stringMatching(/godo/i)] })
+    expect(['=SUM(A1)*2', '=IFERROR(A1,0)', '=SUMM(A1)', '=LET(x,A1,x+1)', '=Bad'].map((f) => passesErrorsOn(formulaIn(made, f), made.book, at(made, 'A1').sheet))).toEqual([true, false, false, true, false])
   })
 })
 describe('names, other sheets and typed values', () => {

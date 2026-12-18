@@ -1,4 +1,4 @@
-import { isRefusal, refuse, type Change, type FromBrowser, type Refusal } from '@office/core'
+import { isRefusal, refuse, type Change, type FromBrowser, type Refusal, type Touch } from '@office/core'
 import { mayChangeDraft, needs, notThere } from '../access/roles.ts'
 import type { Arrival } from '../access/right-to-change.ts'
 import type { Work } from '../artifacts/keeper.ts'
@@ -39,8 +39,8 @@ export async function saveLive(work: Work, at: Place, asked: Asked, arrival: Arr
   const before = held.file.links(), inRequest = freshId('q')
   await work.tx.tell(request.add, { id: inRequest })
   const own = (c: Change): boolean => c.session === at.connection
-  const guard = guardFor(opened, role, (touches) => someoneHolds(held, touches, at.connection) ?? someoneElse(held, touches, asked.baseRevision, own))
-  const change = await save(work, opened, { author: { via: 'web', connection: at.connection, request: inRequest, changeId: asked.changeId }, says: (asked.says ?? '').slice(0, 300), make: (its, _context, settle) => its.file.accept(asked.edits, settle, guard) })
+  const judge = (touches: readonly Touch[]): Refusal | undefined => someoneHolds(held, touches, at.connection) ?? someoneElse(held, touches, asked.baseRevision, own), guard = guardFor(opened, role, judge)
+  const change = await save(work, opened, { author: { via: 'web', connection: at.connection, request: inRequest, changeId: asked.changeId }, says: (asked.says ?? '').slice(0, 300), judge, make: (its, _context, settle) => its.file.accept(asked.edits, settle, guard) })
   if (isRefusal(change)) return change
   const wrong = await checkNewLinks(work, opened, before)
   if (wrong !== undefined) return wrong

@@ -15,6 +15,7 @@ import { useTitle } from '../hooks/use-title.ts'
 import { CommentsPanel } from '../review/comments-panel.tsx'
 import { Downloads } from '../review/downloads.tsx'
 import { HistoryPanel } from '../review/history-panel.tsx'
+import { KeptWords } from '../review/kept-words.tsx'
 import { LostNotice } from '../review/lost-notice.tsx'
 import { SourcesPanel, SourceShown } from '../review/sources-panel.tsx'
 import { Sharing } from '../controls/sharing.tsx'
@@ -40,12 +41,14 @@ export function FileScreen({ id }: { readonly id: string }): ReactNode {
 function OpenFile({ id, opened }: { readonly id: string; readonly opened: Opened }): ReactNode {
   const { host, editor } = opened, office = useOffice(), place = usePart(office.places, (places) => places[id]), [beside, setBeside] = useState<Beside | undefined>(undefined), { ended, notices, source } = useStore(host)
   const toggle = (which: Beside) => (): void => { host.showSource(undefined); setBeside(beside === which ? undefined : which) }, leave = (): void => { setBeside(undefined) }
+  if (ended !== undefined) return <div className="ao-file"><Nothing title={endings[ended].title}><p>{endings[ended].text}</p><KeptWords host={host} /><Press says="Close it" look="plain" onPress={() => { office.close(id) }} /></Nothing></div>
   return <div className="ao-file">
     <FileHead id={id} host={host} place={place} beside={source === undefined ? beside : undefined} onToggle={toggle} />
     {notices.length === 0 ? null : <ul className="ao-notices">{notices.map((notice) => <li key={notice.id} role="alert"><span>{notice.message}</span><IconPress says="Close this message" icon="close" onPress={() => { host.forget(notice.id) }} /></li>)}</ul>}
     <LostNotice host={host} />
+    <KeptWords host={host} />
     <div className="ao-file-body">
-      <div className="ao-editor">{ended === undefined ? editor() : <Nothing title={endings[ended].title}><p>{endings[ended].text}</p><Press says="Close it" look="plain" onPress={() => { office.close(id) }} /></Nothing>}</div>
+      <div className="ao-editor">{editor()}</div>
       {source === undefined ? <>{beside === 'comments' ? <CommentsPanel host={host} place={place} onClose={leave} /> : null}
       {beside === 'history' ? <FileHistory host={host} onClose={leave} /> : null}
         {beside === 'sources' ? <SourcesPanel host={host} place={place} onClose={leave} /> : null}</> : <SourceShown source={source} onClose={() => { host.showSource(undefined) }} />}

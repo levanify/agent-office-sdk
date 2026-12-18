@@ -66,7 +66,7 @@ export class GridPointer {
     this.#last = at
     if (field !== undefined) {
       if (mayPoint(field) && hit.kind !== 'corner' && hit.kind !== 'groups') { event.currentTarget.setPointerCapture(event.pointerId); this.#point(hit, add); return }
-      view.finish()
+      view.typing.finish()
       if (fieldOf(view.state) !== undefined || questionShown(view.state) !== undefined) return
     }
     const grip = this.#grip(at, hit)
@@ -186,7 +186,7 @@ export class GridPointer {
     const hit = hitAt(panes, at.x, at.y), grip = this.#grip(at, hit)
     if (hit.kind === 'cell' && grip.kind === 'fill') { this.#fillToEnd(); return }
     if (grip.kind === 'object' && view.panel !== 'drawing') view.openPanel('drawing')
-    if (hit.kind === 'cell' && grip.kind !== 'object' && grip.kind !== 'button' && fieldOf(view.state) === undefined) view.typeIn(undefined, 'cell')
+    if (hit.kind === 'cell' && grip.kind !== 'object' && grip.kind !== 'button' && fieldOf(view.state) === undefined) view.typing.typeIn(undefined, 'cell')
     if ((hit.kind === 'row' || hit.kind === 'column') && hit.edge !== undefined && view.canEdit) {
       const of = hit.kind === 'row' ? 'rows' : 'columns', picked = boxOfPick(currentPick(view.state.choice)), many = currentPick(view.state.choice).whole === of
       view.edit([setSize(of, addressOfBox(view, many ? picked : oneBox({ row: hit.edge, column: hit.edge }), of), 'fit')], 'Fit to what is in the cells')

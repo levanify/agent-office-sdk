@@ -9,7 +9,7 @@ type Recordable<T> =
   : T extends string | number ? (T extends Lasting ? true : T extends z.core.$brand ? false : Fixed<T>)
   : T extends (...args: never[]) => unknown ? false
   : T extends readonly (infer Item)[] ? Recordable<Item>
-  : T extends object ? ([Names<T>] extends [never] ? true : { [K in Names<T>]-?: LastingKey<K> extends true ? Recordable<T[K]> : false }[Names<T>])
+  : T extends object ? ([T[Names<T>]] extends [never] ? true : { [K in Names<T>]-?: LastingKey<K> extends true ? Recordable<T[K]> : false }[Names<T>])
   : false
 export type MustBeRecordable<T> = false extends Recordable<T>
   ? { readonly 'A recorded edit cannot hold a position, an address, or a plain string or number. Use an ID, UserText or Amount': never }

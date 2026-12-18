@@ -3,6 +3,7 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { CallToolRequestSchema, ErrorCode, ListResourcesRequestSchema, ListToolsRequestSchema, McpError, ReadResourceRequestSchema, type CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import type { Hono } from 'hono'
+import { z } from 'zod'
 import { jsonFrom } from '../access/json-from.ts'
 import { limits } from '../access/limits.data.ts'
 import type { Entered } from '../access/sign-in.ts'
@@ -16,10 +17,11 @@ import { fileView, fileViewAddress, fileViewType } from './file-view.data.ts'
 import { toolList, toolNames } from './tool-list.ts'
 import { instructions } from './tools.data.ts'
 
+const Pictures = z.array(z.looseObject({ picture: z.string() })).default([])
 const failedWith = (no: Refusal): CallToolResult => ({ isError: true, content: [{ type: 'text', text: `${no.refused}: ${no.message}` }], structuredContent: { error: { refused: no.refused, message: no.message } } })
 function shown(reply: Reply): CallToolResult {
-  const { picture, ...rest } = reply
-  return { content: [...(typeof picture === 'string' ? [{ type: 'image' as const, data: picture, mimeType: 'image/png' }] : []), { type: 'text', text: JSON.stringify(rest) }], structuredContent: { ...reply } }
+  const { picture, pictures, ...rest } = reply, several = Pictures.parse(pictures), all = typeof picture === 'string' ? [picture] : several.map((p) => p.picture), words = several.map(({ picture: _bytes, ...words }) => words)
+  return { content: [...all.map((data) => ({ type: 'image' as const, data, mimeType: 'image/png' })), { type: 'text', text: JSON.stringify({ ...rest, ...(words.length === 0 ? {} : { pictures: words }) }) }], structuredContent: { ...reply } }
 }
 function serverFor(doors: Doors, who: Entered, key: string): Server {
   const server = new Server({ name: 'agent-office', title: 'Agent Office', version: doors.version }, { capabilities: { tools: {}, resources: {} }, instructions: `${instructions}\nThe generation is ${who.generation} now.` })

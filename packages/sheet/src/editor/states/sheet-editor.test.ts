@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { oneCell, type Spot } from './choosing.ts'
+import { ColumnKey, RowKey } from '../../model/ids.ts'
+import { oneCell, type Spot, type SpotKeys } from './choosing.ts'
 import { keyboardIn, questionShown, sheetEditor, type EditorEvent, type SheetEditor } from './sheet-editor.ts'
 
 type Step = (s: SheetEditor, e: EditorEvent) => SheetEditor
@@ -8,6 +9,8 @@ interface Meant { readonly texts: readonly Text[]; readonly at: string; readonly
 interface Case { readonly event: EditorEvent; readonly says: string; readonly meant: (m: Meant, s: SheetEditor) => Meant }
 const spots = [{ row: 1, column: 1 }, { row: 1, column: 2 }] as const, sheets = ['one', 'two'] as const
 const name = (sheet: string, at: Spot): string => `${sheet} ${at.row}:${at.column}`
+const keysOf = ({ row, column }: Spot): SpotKeys => ({ row: RowKey.parse(row), column: ColumnKey.parse(column) })
+const spotOf = ({ row, column }: SpotKeys): Spot => ({ row: row ?? 0, column: column ?? 0 })
 const fieldIn = (m: Meant): Text | undefined => m.texts.find((t) => t.where === 'field')
 const instead = (m: Meant, old: Text, now?: Text): Meant => ({ ...m, texts: [...m.texts.filter((t) => t !== old), ...(now === undefined ? [] : [now])] })
 const typed = (m: Meant, text: string): Meant => { const f = fieldIn(m); return f === undefined ? m : instead(m, f, { ...f, text }) }
@@ -18,38 +21,40 @@ function possible(s: SheetEditor): readonly Case[] {
   for (const at of spots) list.push({ event: { kind: 'choose', with: { kind: 'pick', at } }, says: 'pick', meant: (m) => (doing.kind === 'typing' || asked !== undefined ? m : { ...m, at: name(s.sheet, at) }) })
   for (const sheet of sheets) list.push({ event: { kind: 'show', sheet, choice: oneCell(spots[0]) }, says: 'show', meant: (m) => (doing.kind === 'looking' && asked === undefined && sheet !== s.sheet ? { ...m, at: name(sheet, spots[0]) } : m) })
   for (const letter of ['a', '=']) list.push({
-    event: doing.kind === 'typing' ? { kind: 'type', with: { kind: 'change', text: doing.field.text + letter, from: doing.field.text.length + 1, to: doing.field.text.length + 1 } } : { kind: 'begin', field: { sheet: s.sheet, at: s.choice.active, text: letter, original: 'old', way: 'quick', place: 'cell' } },
+    event: doing.kind === 'typing' ? { kind: 'type', with: { kind: 'change', text: doing.field.text + letter, from: doing.field.text.length + 1, to: doing.field.text.length + 1 } } : { kind: 'begin', field: { sheet: s.sheet, at: s.choice.active, cell: keysOf(s.choice.active), text: letter, original: 'old', way: 'quick', place: 'cell' } },
     says: 'letter',
     meant: (m) => { const f = fieldIn(m); return f !== undefined ? typed(m, f.text + letter) : doing.kind === 'dragging' || asked !== undefined ? m : { ...m, texts: [...m.texts, { where: 'field', at: m.at, text: letter }] } },
   })
   if (doing.kind === 'typing') {
     const { text } = doing.field, send = (choice: Spot) => (m: Meant): Meant => { const f = fieldIn(m); return f === undefined ? m : { ...instead(m, f, { ...f, where: 'sent' }), at: name(doing.field.sheet, choice) } }
     if (text !== '') list.push({ event: { kind: 'type', with: { kind: 'change', text: text.slice(0, -1), from: text.length - 1, to: text.length - 1 } }, says: 'erase', meant: (m) => typed(m, text.slice(0, -1)) })
-    list.push({ event: { kind: 'point', from: spots[1], reference: 'B1' }, says: 'point', meant: (m) => (/^=(.*=)?$/.test(text) ? typed(m, `${text}B1`) : m) })
+    list.push({ event: { kind: 'point', from: spots[1], reference: 'B1' }, says: 'point', meant: (m) => (/^=(.*=)?$/.test(text) ? typed(m, `${text}B1`) : doing.field.pointed !== undefined && doing.field.to === text.length ? typed(m, text.replace(/B\d$/, 'B1')) : m) })
     for (const at of spots) list.push({ event: { kind: 'finish', choice: oneCell(at) }, says: 'finish', meant: send(at) })
     const home = (m: Meant): Meant => ({ ...m, at: name(doing.field.sheet, s.choice.active) })
     for (const late of [false, true]) list.push({ event: { kind: 'taken', attempt: doing.attempt - (late ? 1 : 0), message: '' }, says: 'taken', meant: (m) => { const f = fieldIn(m); return late || f === undefined ? m : home(instead(m, f, { ...f, where: 'question' })) } })
-    list.push({ event: { kind: 'moved', sheet: s.sheet, choice: s.choice, field: undefined, message: '' }, says: 'deleted', meant: (m) => { const f = fieldIn(m); return f === undefined ? m : home(instead(m, f, { ...f, where: 'question' })) } })
+    list.push({ event: { kind: 'moved', sheet: s.sheet, choice: s.choice, field: undefined, pointing: undefined, message: '' }, says: 'deleted', meant: (m) => { const f = fieldIn(m); return f === undefined ? m : home(instead(m, f, { ...f, where: 'question' })) } })
   }
+  if (doing.kind === 'typing' && doing.field.text === '=B1') list.push({ event: { kind: 'moved', sheet: s.sheet, choice: s.choice, field: { ...doing.field, text: '=B2' }, pointing: doing.pointing, message: '' }, says: 'rows moved', meant: (m) => typed(m, '=B2') })
   list.push({ event: { kind: 'cancel' }, says: 'cancel', meant: (m) => { const f = fieldIn(m); return f === undefined || doing.kind !== 'typing' ? m : { ...instead(m, f), at: name(doing.field.sheet, s.choice.active) } } })
   list.push({ event: { kind: 'drag', drag: { kind: 'select', from: spots[0], to: spots[0] } }, says: 'drag', meant: nothing }, { event: { kind: 'dragOn', with: { kind: 'over', spot: spots[1] } }, says: 'drag', meant: nothing }, { event: { kind: 'drop' }, says: 'drop', meant: nothing })
   for (const t of s.sending) {
     const of = (m: Meant): Text | undefined => m.texts.find((x) => x.where === 'sent' && x.at === name(t.sheet, t.at) && x.text === t.text)
     list.push({ event: { kind: 'saved', id: t.id }, says: 'saved', meant: (m) => { const x = of(m); return x === undefined ? m : instead(m, x) } })
-    list.push({ event: { kind: 'notSaved', id: t.id, message: '' }, says: 'refused', meant: (m) => { const x = of(m); return x === undefined ? m : instead(m, x, { ...x, where: 'question' }) } })
+    if (!s.questions.some((q) => q.kind === 'notSaved' && q.draft === t.draft)) list.push({ event: { kind: 'ask', question: { kind: 'notSaved', sheet: t.sheet, cell: t.cell, text: t.text, draft: t.draft, why: 'refused', message: '' } }, says: 'refused', meant: (m) => ({ ...m, texts: [...m.texts, { where: 'question', at: name(t.sheet, t.at), text: t.text }] }) })
   }
   if (s.questions.length < 2) list.push({ event: { kind: 'ask', question: { kind: 'refused', says: '', message: '' } }, says: 'ask', meant: (m) => ({ ...m, asks: m.asks + 1 }) })
   for (const q of s.questions) {
-    const of = (m: Meant): Text | undefined => (q.kind === 'notSaved' ? m.texts.find((x) => x.where === 'question' && x.at === name(q.sheet, q.at) && x.text === q.text) : undefined)
+    const of = (m: Meant): Text | undefined => (q.kind === 'notSaved' ? m.texts.find((x) => x.where === 'question' && x.at === name(q.sheet, spotOf(q.cell)) && x.text === q.text) : undefined)
     list.push({ event: { kind: 'answered', id: q.id }, says: 'leave it out', meant: (m) => { const x = of(m); return asked !== q ? m : x === undefined ? { ...m, asks: m.asks - 1 } : instead(m, x) } })
-    list.push({ event: { kind: 'typeAgain', id: q.id }, says: 'type it again', meant: (m) => { const x = of(m); return asked !== q || x === undefined ? m : { ...instead(m, x, { ...x, where: 'field' }), at: x.at } } })
+    if (q.kind === 'notSaved' && q.why !== 'deleted') list.push({ event: { kind: 'typeAgain', id: q.id, at: undefined, text: q.text, message: '' }, says: 'type it again, and the cell is gone', meant: nothing })
+    list.push({ event: { kind: 'typeAgain', id: q.id, at: q.kind === 'notSaved' ? spotOf(q.cell) : spots[0], text: q.kind === 'notSaved' ? q.text : '', message: '' }, says: 'type it again', meant: (m) => { const x = of(m); return asked !== q || x === undefined ? m : { ...instead(m, x, { ...x, where: 'field' }), at: x.at } } })
   }
   return list
 }
 const sorted = (texts: readonly Text[]): string => texts.map((t) => `${t.where} ${t.at} ${t.text}`).sort((a, b) => (a < b ? -1 : 1)).join('|')
 function broken(s: SheetEditor, m: Meant): string | undefined {
   const { doing } = s, asked = questionShown(s)
-  const have: Text[] = [...s.sending.map((t) => ({ where: 'sent', at: name(t.sheet, t.at), text: t.text }) as const), ...s.questions.flatMap((q) => (q.kind === 'notSaved' ? [{ where: 'question', at: name(q.sheet, q.at), text: q.text } as const] : []))]
+  const have: Text[] = [...s.sending.map((t) => ({ where: 'sent', at: name(t.sheet, t.at), text: t.text }) as const), ...s.questions.flatMap((q) => (q.kind === 'notSaved' ? [{ where: 'question', at: name(q.sheet, spotOf(q.cell)), text: q.text } as const] : []))]
   if (doing.kind === 'typing') have.push({ where: 'field', at: name(doing.field.sheet, doing.field.at), text: doing.field.text })
   if (sorted(have) !== sorted(m.texts)) return 'a text is lost, changed or in two places'
   if (s.questions.filter((q) => q.kind !== 'notSaved').length !== m.asks) return 'a question is lost'
@@ -61,7 +66,8 @@ function broken(s: SheetEditor, m: Meant): string | undefined {
 }
 const short = (s: SheetEditor): string => {
   const ids = new Map([...s.sending, ...s.questions].map((x, i) => [x.id, i]))
-  return JSON.stringify([s.sheet, s.choice, s.doing.kind === 'typing' ? { ...s.doing, attempt: 0 } : s.doing, s.sending.map((t) => ({ ...t, id: ids.get(t.id) })), s.questions.map((q) => ({ ...q, id: ids.get(q.id) }))])
+  const drafts = [...new Set([...s.sending, ...s.questions].flatMap((x) => ('draft' in x ? [x.draft] : [])))]
+  return JSON.stringify([s.sheet, s.choice, s.doing.kind === 'typing' ? { ...s.doing, attempt: 0 } : s.doing, s.sending.map((t) => ({ ...t, id: ids.get(t.id), draft: drafts.indexOf(t.draft) })), s.questions.map((q) => ({ ...q, id: ids.get(q.id), draft: 'draft' in q ? drafts.indexOf(q.draft) : 0 }))])
 }
 function walk(step: Step, longest: number, mostTexts: number): { readonly states: number; readonly steps: number; readonly wrong: string | undefined } {
   const first = sheetEditor.start({ sheet: 'one', choice: oneCell(spots[0]) }), meant: Meant = { texts: [], at: name('one', spots[0]), asks: 0 }
@@ -94,7 +100,7 @@ const mistakes: readonly (readonly [string, Step])[] = [
   ['Enter loses the text', (s, e) => (e.kind === 'finish' ? sheetEditor.step(s, { kind: 'cancel' }) : sheetEditor.step(s, e))],
   ['a late lock takes the next attempt', (s, e) => (e.kind === 'taken' && s.doing.kind === 'typing' ? sheetEditor.step(s, { ...e, attempt: s.doing.attempt }) : sheetEditor.step(s, e))],
   ['a click chooses behind a question', (s, e) => (e.kind === 'choose' ? { ...sheetEditor.step({ ...s, questions: [] }, e), questions: s.questions } : sheetEditor.step(s, e))],
-  ['a refused text disappears', (s, e) => (e.kind === 'notSaved' ? sheetEditor.step(s, { kind: 'saved', id: e.id }) : sheetEditor.step(s, e))],
+  ['a refused text disappears', (s, e) => (e.kind === 'ask' && e.question.kind === 'notSaved' ? s : sheetEditor.step(s, e))],
   ['a refused text goes to another cell', (s, e) => (e.kind === 'typeAgain' ? ((after) => (after.doing.kind === 'typing' ? { ...after, doing: { ...after.doing, field: { ...after.doing.field, at: spots[0] } } } : after))(sheetEditor.step(s, e)) : sheetEditor.step(s, e))],
   ['a letter is swallowed', (s, e) => (e.kind === 'type' && e.with.kind === 'change' && e.with.text.endsWith('a') && e.with.text.length > 2 ? s : sheetEditor.step(s, e))],
   ['the text lands on the sheet that is shown', (s, e) => (e.kind === 'finish' && s.doing.kind === 'typing' ? sheetEditor.step({ ...s, doing: { ...s.doing, field: { ...s.doing.field, sheet: s.sheet } } }, e) : sheetEditor.step(s, e))],

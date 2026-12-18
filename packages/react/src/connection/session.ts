@@ -17,6 +17,7 @@ export class Session {
   readonly #around: Around
   readonly #store = new Store<Signed>({ state: 'asking' })
   #asking: Promise<Me | undefined> | undefined
+  #attempt = 0
   constructor(pages: PersonPages, calls: Calls, around: Around) { this.#pages = pages; this.#calls = calls; this.#around = around }
   get view(): Store<Signed>['view'] { return this.#store.view }
   get subscribe(): Store<Signed>['subscribe'] { return this.#store.subscribe }
@@ -26,31 +27,37 @@ export class Session {
 
   readonly who = (): Promise<Me | undefined> => {
     if (this.me !== undefined) return Promise.resolve(this.me)
-    this.#asking ??= this.#ask().finally(() => { this.#asking = undefined })
+    this.#asking ??= this.#ask()
     return this.#asking
   }
-  readonly again = (): Promise<Me | undefined> => { this.#asking = undefined; return this.#ask() }
-  readonly ended = (): void => { const { state } = this.#store.view(); if (state === 'in' || state === 'asking') this.#store.put({ state: 'out', was: this.#was }) }
+  readonly again = (): Promise<Me | undefined> => this.#asking = this.#ask()
+  readonly ended = (): void => { const { state } = this.#store.view(); if (state === 'in' || state === 'asking') { this.#begin(); this.#store.put({ state: 'out', was: this.#was }) } }
   readonly signIn = async (email: string, password: string): Promise<void> => { await this.#arrived(await this.#pages.signIn(email, password)) }
   readonly begin = async (key: string, email: string, name: string, password: string): Promise<void> => { await this.#arrived(await this.#pages.begin(key, email, name, password)) }
-  readonly choose = async (organisation: string): Promise<void> => { await this.#pages.choose(organisation); await this.#ask() }
-  readonly found = async (name: string): Promise<void> => { await this.#pages.found(name); await this.#ask() }
-  readonly signOut = async (): Promise<void> => { await this.#pages.signOut(); this.#store.put({ state: 'out', was: undefined }) }
+  readonly choose = async (organisation: string): Promise<void> => { this.#begin(); await this.#pages.choose(organisation); await this.again() }
+  readonly found = async (name: string): Promise<void> => { this.#begin(); await this.#pages.found(name); await this.again() }
+  readonly signOut = async (): Promise<void> => { await this.#pages.signOut(); this.#begin(); this.#store.put({ state: 'out', was: undefined }) }
 
   async #arrived(arrival: Arrival): Promise<void> {
     const [only, another] = arrival.organisations, before = arrival.organisations.find(({ id }) => id === this.#was?.organisation.id) ?? (another === undefined ? only : undefined)
     if (before !== undefined) await this.choose(before.id)
-    else this.#store.put({ state: 'choosing', arrival, was: this.#was })
+    else { this.#begin(); this.#store.put({ state: 'choosing', arrival, was: this.#was }) }
   }
+  #begin(): () => boolean { const attempt = ++this.#attempt; this.#asking = undefined; return () => this.#attempt === attempt }
   async #ask(): Promise<Me | undefined> {
+    const current = this.#begin()
     try {
       const me = await this.#pages.me()
+      if (!current()) return this.me
+      this.#asking = undefined
       if (me === undefined) { if (!this.#around.isRenewing()) this.#store.put({ state: 'out', was: this.#was }); return undefined }
       this.#calls.heardGeneration(me.generation)
       this.#store.put({ state: 'in', me })
       this.#around.came(me)
       return me
     } catch (error) {
+      if (!current()) return this.me
+      this.#asking = undefined
       report(error, (failure) => { this.#store.put({ state: 'unreachable', failure, was: this.#was }) })
       return undefined
     }

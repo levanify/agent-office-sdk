@@ -38,7 +38,7 @@ function Sums({ view }: Open): ReactNode {
 const steps = [0.5, 0.75, 0.9, 1, 1.25, 1.5, 2, 3] as const
 export function StatusLine({ view }: Open): ReactNode {
   const zoom = usePart(view.followers, 'state', () => view.zoom), percent = `${Math.round(zoom * 100)}%`
-  return <div className="ao-status"><Mode view={view} /><Reach view={view} /><Sums view={view} />
+  return <div data-round="bar" className="ao-status"><Mode view={view} /><Reach view={view} /><Sums view={view} />
     <div className="ao-zoom"><IconPress says="Zoom out" icon="minus" onPress={() => { view.setZoom(zoom - 0.1) }} /><Menu says="Zoom" shown={percent} items={steps.map((step) => ({ says: `${Math.round(step * 100)}%`, on: Math.abs(step - zoom) < 0.005, onPress: () => { view.setZoom(step) } }))} /><IconPress says="Zoom in" icon="plus" onPress={() => { view.setZoom(zoom + 0.1) }} /></div>
   </div>
 }

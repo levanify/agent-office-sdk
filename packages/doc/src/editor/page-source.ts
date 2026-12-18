@@ -7,8 +7,8 @@ import type { Size } from './desk.ts'
 
 export type { Typing }
 export type LaidPages = DocumentPages
-interface Asked { readonly version: number; readonly typing: Typing | undefined; readonly pages: PagesInSteps }
-const atOnce = 24, between = 8
+interface Asked { readonly doc: DocReader; readonly version: number; readonly typing: Typing | undefined; readonly pages: PagesInSteps }
+const atOnce = 24
 
 export class PageSource {
   readonly #fonts: FontBook
@@ -19,9 +19,9 @@ export class PageSource {
   readonly forget = (): void => { this.#now = undefined; this.#before = undefined }
   readonly pages = (doc: DocReader, typing: Typing | undefined, lastSeen: number): LaidPages => {
     const known = this.#now
-    if (known?.version === doc.version && known.typing === typing) return known.pages
+    if (known?.doc === doc && known.version === doc.version && known.typing === typing) return known.pages
     const pages = layOutInSteps(doc, this.#fonts, this.#before, typing), end = performance.now() + atOnce
-    this.#now = { version: doc.version, typing, pages }
+    this.#now = { doc, version: doc.version, typing, pages }
     this.#before = pages
     pages.go(() => pages.isCurrent(lastSeen) || (performance.now() > end && pages.count > 0))
     return pages
@@ -30,11 +30,9 @@ export class PageSource {
     const pages = this.#now?.pages, end = performance.now() + milliseconds
     return pages === undefined || pages.go(() => performance.now() > end)
   }
-  readonly upTo = (block: string): void => {
-    const pages = this.#now?.pages, id = readBlockId(block)
-    if (pages === undefined || id === undefined) return
-    const there = (): boolean => { const page = pages.pageOf(id); return page !== undefined && pages.isCurrent(page) }
-    while (!pages.done && !there()) { let left = between; pages.go(() => --left <= 0) }
+  readonly reaches = (block: string): boolean => {
+    const pages = this.#now?.pages, id = readBlockId(block), page = id === undefined ? undefined : pages?.pageOf(id)
+    return pages === undefined || pages.done || page !== undefined && pages.isCurrent(page)
   }
   readonly whole = (): void => { this.#now?.pages.go() }
 }

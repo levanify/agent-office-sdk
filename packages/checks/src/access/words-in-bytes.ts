@@ -2,7 +2,7 @@ import { inflateSync } from 'node:zlib'
 import { NotAnOfficeFile, OfficePackage } from '@office/ooxml'
 import { wordsIn } from './marked-words.ts'
 
-const inflated = (bytes: Uint8Array): string => { try { return inflateSync(bytes).toString('latin1') } catch { return '' } }
+const inflated = (bytes: Uint8Array): string => { try { return inflateSync(bytes).toString('latin1') } catch (problem) { if (problem instanceof Error && 'code' in problem) return ''; throw problem } }
 function streamsOf(bytes: Uint8Array): string {
   const whole = Buffer.from(bytes), found: string[] = []
   for (let at = whole.indexOf('stream\n'); at >= 0; at = whole.indexOf('stream\n', at + 7)) found.push(inflated(whole.subarray(at + 7, whole.indexOf('endstream', at))))

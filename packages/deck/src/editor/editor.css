@@ -13,6 +13,7 @@
 .ao-slide-area { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .ao-slide-picture { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ao-slide-scroll { position: absolute; inset: 0; overflow: auto; overscroll-behavior: none; user-select: none; -webkit-user-select: none; touch-action: pan-x pan-y; }
+.ao-slide-scroll[data-holds] { touch-action: none; }
 .ao-slide-keys { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; padding: 0; border: 0; resize: none; opacity: 0; pointer-events: none; outline: none !important; }
 .ao-slide-area:has(.ao-slide-keys[data-none]:focus-visible)::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px var(--line-2); }
 .ao-slide-writing { position: absolute; z-index: 2; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }

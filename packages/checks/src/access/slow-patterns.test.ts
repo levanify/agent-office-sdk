@@ -6,19 +6,22 @@ const packages = ['core', 'ooxml', 'draw', 'sheet', 'doc', 'deck', 'server', 're
 const literal = /(?<=(?:^|[(=,:[!&|?]|return|=>)\s*)\/(?![/*])((?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\[])+)\/([dgimsuy]*)/g
 const usual = ['a', '0', ' ', '"', "'", '[', ']', '(', '{', '<', '.', ',', '-', '_', '%', '=', '\\', '/', '&', '\n', '!', '*', '?', 'a ', '0,', '0.', '<a', "''", '[a]', '1:1', '$']
 interface Pattern { readonly source: string; readonly flags: string; readonly at: string }
+function isPattern(source: string, flags: string): boolean {
+  try { return new RegExp(source, flags).source !== '' } catch (problem) { if (problem instanceof SyntaxError) return false; throw problem }
+}
 async function patterns(): Promise<readonly Pattern[]> {
   const found = new Map<string, Pattern>()
   for (const name of packages) {
     const folder = new URL(`../../../${name}/src/`, import.meta.url)
     for (const file of (await readdir(folder, { recursive: true })).filter((f) => /\.tsx?$/.test(f) && !f.includes('.test.'))) {
-      for (const line of (await readFile(new URL(file, folder), 'utf8')).split('\n')) for (const [whole, source = '', flags = ''] of line.matchAll(literal)) if (/[+*]|\{\d+,/.test(source) && !readsOnlyOurOwnWords.has(`${name}/${file}`) && !found.has(whole)) found.set(whole, { source, flags, at: `${name}/${file}` })
+      for (const line of (await readFile(new URL(file, folder), 'utf8')).split('\n')) for (const [whole, source = '', flags = ''] of line.matchAll(literal)) if (/[+*]|\{\d+,/.test(source) && !readsOnlyOurOwnWords.has(`${name}/${file}`) && !found.has(whole) && isPattern(source, flags)) found.set(whole, { source, flags, at: `${name}/${file}` })
     }
   }
   return [...found.values()]
 }
 function took({ source, flags }: Pattern, text: string): number {
   const started = performance.now()
-  try { runInNewContext('text.replace(new RegExp(source, flags), "")', { source, flags, text }, { timeout: 1_000 }) } catch (error) { if (error instanceof SyntaxError || (error instanceof Error && error.name === 'SyntaxError')) return 0 }
+  try { runInNewContext('text.replace(new RegExp(source, flags), "")', { source, flags, text }, { timeout: 1_000 }) } catch (error) { if (!(error instanceof Error) || !('code' in error) || error.code !== 'ERR_SCRIPT_EXECUTION_TIMEOUT') throw error }
   return performance.now() - started
 }
 const wordsIn = (source: string): readonly string[] => source.replace(/\\[dwsSWDbB]/g, ' ').replace(/[\\()[\]{}?*+|^$.:=<>!]/g, ' ').split(/\s+/).filter((w) => w !== '').slice(0, 8)

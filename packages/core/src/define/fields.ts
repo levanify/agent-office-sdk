@@ -29,14 +29,14 @@ export const answered = giving({ status, revision: z.int().optional(), approvalU
 
 export const plain = z.union([z.string(), z.number(), z.boolean(), z.null()])
 export const cell = giving({
-  state: word(['typed', 'calculated', 'saved', 'may_be_old', 'out_of_date', 'missing']),
+  state: word(['empty', 'typed', 'calculated', 'saved', 'may_be_old', 'out_of_date', 'missing']),
   value: plain.optional(),
   shown: z.string().optional(),
   lastKnown: plain.optional(),
   asOf: z.string().optional(),
   error: z.string().optional(),
   formula: z.string().optional(),
-}).meta(forms('state', { typed: ['value/error'], calculated: ['value/error'], saved: ['value/error'], may_be_old: ['lastKnown'], out_of_date: ['lastKnown'], missing: [] }, ['shown?', 'asOf?', 'formula?']))
+}).meta(forms('state', { empty: [], typed: ['value/error'], calculated: ['value/error'], saved: ['value/error'], may_be_old: ['lastKnown'], out_of_date: ['lastKnown'], missing: [] }, ['shown?', 'asOf?', 'formula?']))
 export type CellReply = z.infer<typeof cell>
 
 export const linkState = ['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet'] as const

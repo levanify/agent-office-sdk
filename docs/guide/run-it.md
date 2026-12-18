@@ -115,7 +115,31 @@ docker compose run --rm --no-deps -T server tar -C /data -xf - < files.tar
 docker compose up --detach --wait
 ```
 
+The file `/data/files/gone.txt` lists the organisations that were deleted or have moved away. If the old installation still has it, copy its newest version back after the second command and before the last one. Otherwise somebody who was deleted since the backup comes back.
+
 Everybody signs in as before. Try a restore before you need one.
+
+## Move an organisation here, or away
+
+One organisation can move from one installation to another, with its files, their history, the folders, the people and who may open what. Both need the same version. [Hosting](../hosting.md#how-a-move-goes) says what comes along and what does not.
+
+Make a folder that the server may write to, and run the commands in the container:
+
+```sh
+mkdir move && sudo chown 1000 move
+alias move='docker compose run --rm --no-deps --volume "$PWD/move:/move" server node server/move.js'
+move
+```
+
+The last command shows all steps. In short:
+
+1. New server: `move code`. An administrator of the organisation puts the code in on the old server, on the page `/organisation/move`.
+2. Old server: `move out ORGANISATION /move`. Nobody can open the organisation from then on. Send `archive.sealed` and `keys.sealed` on two different ways.
+3. New server: `move in /move`. It writes `people.json`. An administrator fills it in. Then `move in /move` once more. It shows a receipt.
+4. Old server: `move finish ORGANISATION RECEIPT`. It shows the opening code.
+5. New server: `move open /move ORGANISATION CODE`. It shows one link for each person.
+
+The server may go on running all the time. Afterwards delete the folder on both sides.
 
 ## Licence
 

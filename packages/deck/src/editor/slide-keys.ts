@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { isApple } from '@office/draw/editor'
+import { isApple, typesText } from '@office/draw/editor'
 import { spotOfCell } from './chosen-cells.ts'
 import { command, commands, run, runCommand, type Command, type CommandName } from './commands.ts'
 import type { DeckView } from './deck-view.ts'
@@ -32,7 +32,7 @@ const withClipboard: readonly CommandName[] = ['cut', 'copy', 'paste', 'pasteTex
 const take = (event: KeyboardEvent, go: () => void): void => { event.preventDefault(); event.stopPropagation(); go() }
 function pressedCommand(event: KeyboardEvent): Command | undefined {
   const apple = isApple()
-  return Object.entries<Command>(commands).find(([name, c]) => !withClipboard.some((n) => n === name) && c.keys?.some((keys) => matches(keys, event, apple)) === true)?.[1]
+  return typesText(event, apple) ? undefined : Object.entries<Command>(commands).find(([name, c]) => !withClipboard.some((n) => n === name) && c.keys?.some((keys) => matches(keys, event, apple)) === true)?.[1]
 }
 function nudge(view: DeckView, [x, y]: readonly [number, number], event: Keys): void {
   const far = event.shiftKey ? 10 : event.altKey ? 0.25 : 1

@@ -1,4 +1,4 @@
-import { readXml, withAttributes, writeXml, type Element } from '@office/ooxml'
+import { readXml, tagEnd, withAttributes, writeXml, type Element } from '@office/ooxml'
 import { columnLetters } from '../model/address.ts'
 import type { Cell } from '../model/cell.ts'
 import { rowKey, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
@@ -98,17 +98,18 @@ function placedRows(now: View, before: View, old: OldCells, writing: CellWriting
 }
 
 function writeRow({ position, key, old: here, size, cells, same }: PlacedRow, text: string, old: OldCells, out: Pieces, fresh: (cell: Cell, at: number) => string, before: View, style: (n: number) => number): void {
-  if (same && here !== undefined && /\sr="/.test(text.slice(here.from, here.tagTo))) { out.keep(here.from, old.rowEnd(here)); return }
+  if (same && here !== undefined && /\sr="/.test(text.slice(here.from, here.tagTo))) { out.keep(here.from, here.to); return }
   const tag = rowTag(position, size, here === undefined ? undefined : text.slice(here.from, here.tagTo), here !== undefined && sameSize(size, before.sheet.rowSizes.get(key)), style)
-  if (cells.length === 0) { out.write(tag); return }
+  const extra = here?.extra ?? ''
+  if (cells.length === 0 && extra === '') { out.write(tag); return }
   out.write(`${tag.slice(0, -2)}>`)
   for (const { at, column, cell, index } of cells) {
     const start = old.from(index)
     if (index < 0) out.write(fresh(cell, at))
     else if (position === key && at === column && text.startsWith(' r=', start + 2)) out.keep(start, old.to(index))
-    else { const tagEnd = text.indexOf('>', start) + 1; out.write(placed(text.slice(start, tagEnd), `${columnLetters(at)}${position}`) + text.slice(tagEnd, old.to(index))) }
+    else { const inside = tagEnd(text, start); out.write(placed(text.slice(start, inside), `${columnLetters(at)}${position}`) + text.slice(inside, old.to(index))) }
   }
-  out.write('</row>')
+  out.write(`${extra}</row>`)
 }
 function dimensionOf(rows: readonly PlacedRow[]): string {
   let top = 0, bottom = 0, left = Infinity, right = 0

@@ -6,15 +6,16 @@ import type { Table } from '../model/sheet-parts.ts'
 import { totalKinds } from '../changing/table-shape.ts'
 import { CellsEntry, chosenCells } from './cells-entry.tsx'
 import { dataBox, hasHeadings, withSheet } from './command-edits.ts'
-import type { Open } from './panel-fields.tsx'
+import { useEditAsOpened, type Open } from './panel-fields.tsx'
 import { removeTable, setTable } from './raw-edits.ts'
 import { isInside, isOneCell } from './states/choosing.ts'
 
 const totalNames: Readonly<Record<(typeof totalKinds)[number], string>> = { none: 'Nothing', sum: 'Sum', average: 'Average', count: 'How many are filled', countNums: 'How many numbers', min: 'Smallest', max: 'Largest', stdDev: 'Standard deviation', var: 'Variance' }
 const looksNamed = (): readonly { readonly value: string; readonly says: string }[] => [['', 'None'], ...(['Light', 'Medium', 'Dark'] as const).flatMap((shade) => Array.from({ length: shade === 'Light' ? 21 : shade === 'Medium' ? 28 : 11 }, (_, i) => [`TableStyle${shade}${i + 1}`, `${shade} ${i + 1}`] as const))].flatMap(([value = '', says = '']) => ({ value, says }))
 function NewTable({ view, onDone }: Open & { readonly onDone: () => void }): ReactNode {
+  const edit = useEditAsOpened(view)
   const [cells, setCells] = useState(() => (isOneCell(view.state.choice) ? writeBox(dataBox(view)) : chosenCells(view))), [headings, setHeadings] = useState(() => hasHeadings(view, dataBox(view))), [name, setName] = useState('')
-  const go = (): void => { if (view.edit([setTable({ range: withSheet(view, cells), headings, ...(name.trim() === '' ? {} : { name: name.trim() }) })], 'Make a table')) onDone() }
+  const go = (): void => { if (edit([setTable({ range: withSheet(view, cells), headings, ...(name.trim() === '' ? {} : { name: name.trim() }) })], 'Make a table')) onDone() }
   return <Part title="New table"><CellsEntry view={view} says="Cells" value={cells} onChange={setCells} /><Tick says="The first row holds headings" on={headings} onTurn={setHeadings} /><Entry says="Name" value={name} hint="We find one" onChange={setName} />
     <div className="ao-panel-buttons"><Press says="Cancel" look="plain" onPress={onDone} /><Press says="Make it" look="main" off={cells.trim() === ''} onPress={go} /></div></Part>
 }

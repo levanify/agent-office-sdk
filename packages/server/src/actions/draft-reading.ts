@@ -40,7 +40,7 @@ export async function readDraft(work: Work, call: Call, opened: About, id: strin
   }
   const open = await openTo(work, items.flatMap((i) => placesIn(i).map((p) => p.file)))
   return {
-    title: opened.row.title, draft: id, draftState: its.state, ...part(call, its.state, handed), ...(handed === undefined ? {} : { handedOver: { by: handed.by, at: handed.at } }), ...(alsoIn.length === 0 ? {} : { alsoIn }),
+    title: opened.row.title, draft: id, draftState: its.state, fileRevision: opened.row.revision, ...part(call, its.state, handed), ...(handed === undefined ? {} : { handedOver: { by: handed.by, at: handed.at } }), ...(alsoIn.length === 0 ? {} : { alsoIn }),
     clashes: items.map((i) => ({ ...shownTo(i, open), item: i.id, why: i.why, ...decision(i, names), ...(i.suggestion === null ? {} : { suggests: i.suggestion.choice, suggestsWhy: i.suggestion.why, suggestedBy: i.suggestion.by }) })),
   }
 }

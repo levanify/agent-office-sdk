@@ -1,4 +1,4 @@
-import { contractVersion, isRefusal, versionHeader } from '@office/core'
+import { connectionHeader, contractVersion, isRefusal, versionHeader } from '@office/core'
 import { Hono } from 'hono'
 import { actionCalled } from '../actions/handlers.ts'
 import { perform, unlessShut } from '../actions/perform.ts'
@@ -19,7 +19,7 @@ export function actionRoutes(doors: Doors): Hono {
     if (isRefusal(key)) return refused(c, key)
     const raw = await jsonOf(c), spoken = isRefusal(raw) ? raw : await unlessShut(() => doors.whoUses.versionOf(key, c.req.header(versionHeader)))
     if (isRefusal(spoken)) { c.header(versionHeader, contractVersion); return refused(c, spoken) }
-    const answer = await perform(doors.desk, { key }, name, spoken.request(name, raw))
+    const answer = await perform(doors.desk, { key, connection: c.req.header(connectionHeader) }, name, spoken.request(name, raw))
     if (!isRefusal(answer) || answer.refused !== 'no_session') await doors.whoUses.called(key, name, 'http', spoken.version).catch(doors.report)
     for (const [header, value] of spoken.headers) c.header(header, value)
     const said = spoken.answer(name, answer)

@@ -4,10 +4,11 @@ import { LastingFormula } from '../model/cell.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { fileTokens } from './formula-file.ts'
 import { areaOfBox, boxOfReference, moveReference, readReference, writeReference, writeSheetWords } from './formula-reference.ts'
-import { Unreadable, tokensIn, type SheetWords, type Token } from './formula-tokens.ts'
+import { Unreadable, bindSheet, boundWords, tokensIn, type SheetWords, type Token } from './formula-tokens.ts'
 import { tokensOf, treeFrom } from './formula-tree.ts'
 import { readStored, writeStored } from './formula-stored.ts'
 import { givesBlock } from './formula-shape.ts'
+import { sheetMeant } from './named-in.ts'
 import { readTableWords, writeTableWords } from './table-words.ts'
 
 export interface Where { readonly book: WorkbookReader; readonly sheet: SheetReader; readonly row?: number; readonly column?: number }
@@ -27,18 +28,23 @@ export function readFormula(text: string, where: Where): Formula | Refusal<'inva
 }
 const references = (tokens: readonly Token[]): readonly Reference[] => tokens.flatMap((t) => t.kind === 'reference' ? [t.reference] : [])
 function sheetsNamed(words: SheetWords, book: WorkbookReader): { readonly sheet: SheetReader['id']; readonly last: SheetReader['id'] | undefined; readonly on: SheetReader } | undefined {
-  const first = words.book === undefined ? sheetCalled(book, words.first) : undefined, last = words.last === undefined ? undefined : sheetCalled(book, words.last)
+  const first = words.book === undefined ? sheetMeant(book, words.first) : undefined, last = words.last === undefined ? undefined : sheetMeant(book, words.last)
   return first === undefined || words.last !== undefined && last === undefined ? undefined : { sheet: first.id, last: last?.id, on: first }
 }
-const sheetCalled = (book: WorkbookReader, name: string): SheetReader | undefined => book.sheets.find((s) => s.name === name) ?? book.sheetNamed(name)
+const withOwnSheet = <T extends Token & { readonly kind: 'word' }>(word: T, book: WorkbookReader): T => {
+  const on = word.sheet === undefined || word.sheet.book !== undefined || word.sheet.last !== undefined ? undefined : sheetMeant(book, word.sheet.first)
+  return on === undefined ? word : { ...word, sheet: { book: undefined, first: bindSheet(on.id), last: undefined } }
+}
+const shownWords = (text: string, book: WorkbookReader): string => text.replace(boundWords, (_, id: string, name: string) => { const on = book.sheets.find((s) => s.id === id); return on === undefined ? '#REF!' : `${writeSheetWords({ book: undefined, first: on.name, last: undefined })}${name}` })
 function settled(token: Token, where: Where): Token {
   if (token.kind === 'table') return { ...token, text: inTable(token), table: token.table === '' ? ownTable(where) : token.table }
+  if (token.kind === 'word') return withOwnSheet(token, where.book)
   if (token.kind !== 'spot') return token
   const named = token.sheet === undefined ? undefined : sheetsNamed(token.sheet, where.book)
   if (token.sheet !== undefined && named === undefined) return { ...token, text: token.text.toUpperCase() }
   const reference = readReference(token.text, where.sheet, named)
   if (reference !== undefined) return { kind: 'reference', reference }
-  if (/^[A-Za-z]{1,3}\d+$/.test(token.text)) return { kind: 'word', text: token.text, sheet: token.sheet, called: false }
+  if (/^[A-Za-z]{1,3}\d+$/.test(token.text)) return withOwnSheet({ kind: 'word', text: token.text, sheet: token.sheet, called: false }, where.book)
   throw new Unreadable(`${token.text} is outside the sheet`)
 }
 const inTable = (token: { readonly text: string }): string => writeTableWords(readTableWords(token.text), 'shown').slice(1, -1)
@@ -74,11 +80,11 @@ function partsOf(tokens: readonly Token[]): readonly FormulaPart[] {
   if (text !== '') parts.push(text)
   return parts
 }
-const written = (tokens: readonly Token[], { book, sheet }: Where): string => tokens.map((t) => t.kind === 'reference' ? writeReference(book, sheet, t.reference) : textOf(t)).join('')
+const written = (tokens: readonly Token[], { book, sheet }: Where): string => tokens.map((t) => t.kind === 'reference' ? writeReference(book, sheet, t.reference) : shownWords(textOf(t), book)).join('')
 
 export function writeFormula(formula: Formula, where: Where): string {
   const own = tableAt(where)
-  if (own === undefined) return formula.parts.map((p) => typeof p === 'string' ? p : writeReference(where.book, where.sheet, p)).join('')
+  if (own === undefined) return formula.parts.map((p) => typeof p === 'string' ? shownWords(p, where.book) : writeReference(where.book, where.sheet, p)).join('')
   return written(tokensOf(formula).map((t) => t.kind === 'table' && t.table === own ? { ...t, table: '' } : t), where)
 }
 export const fileFormula = (formula: Formula, where: Where): string => written(fileTokens(tokensOf(formula), formula.kind), where)

@@ -1,9 +1,10 @@
 import { readXml } from '@office/ooxml'
 import { meaningOf } from './xml-meaning.ts'
 import { areaIn, boxIn } from '../model/boxes.ts'
+import { bindSheet, boundWords } from '../calculator/formula-tokens.ts'
 import { loadFormula, storeFormula } from '../calculator/formula-text.ts'
 import { StoredFormula, type Area, type Formula, type FormulaPart, type Reference } from '../model/cell.ts'
-import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
+import { SheetId, columnKey, rowKey, type ColumnKey, type RowKey } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 
 const quoted = /("(?:[^"]|"")*"|'(?:[^']|'')*')/
@@ -71,7 +72,8 @@ export class Crossing {
     if (Array.isArray(its) && (name === 'rowBreaks' || name === 'columnBreaks')) return its.flatMap((n: unknown) => { const next = typeof n !== 'number' ? undefined : name === 'rowBreaks' ? this.row(home, n) : this.column(home, n); return next === undefined ? [] : [next] })
     return this.value(home, its)
   }
-  #words(text: string): string { return this.#books.size === 0 ? text : text.replace(/\[(\d+)\]/g, (all, number: string) => { const there = this.#books.get(number); return there === undefined ? all : `[${there}]` }) }
+  #words(text: string): string { return this.#booksIn(text.replace(boundWords, (_, id: string, name: string) => { const there = this.#sheets.get(SheetId.parse(id)); return there === undefined ? '#REF!' : `'${bindSheet(there)}'!${name}` })) }
+  #booksIn(text: string): string { return this.#books.size === 0 ? text : text.replace(/\[(\d+)\]/g, (all, number: string) => { const there = this.#books.get(number); return there === undefined ? all : `[${there}]` }) }
   #reference(home: SheetId, { sheet, lastSheet, shape, area, fixed }: Reference): Reference | undefined {
     const on = sheet ?? home, next = this.area(on, area), to = sheet === undefined ? undefined : this.#sheets.get(sheet), last = lastSheet === undefined ? undefined : this.#sheets.get(lastSheet), its = this.sheet(on)
     if (next === undefined || its === undefined || sheet !== undefined && to === undefined || lastSheet !== undefined && last === undefined) return undefined

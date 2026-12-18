@@ -57,6 +57,7 @@ textarea.ao-input { height: auto; padding: 8px 10px; resize: vertical; }
 .ao-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) { .ao-press, .ao-item { transition: background-color .08s; } }
 .ao-writing-field { position: absolute; z-index: 1; width: 2px; min-width: 0; margin: 0; padding: 0; border: 0; overflow: hidden; resize: none; white-space: pre; opacity: 0; pointer-events: none; outline: none !important; font: 16px/1.2 sans-serif; }
+.ao-composed { position: absolute; z-index: 3; padding-inline: 3px; border-radius: 3px; background: var(--paper, #fff); color: var(--ink); text-decoration: underline; white-space: pre; box-shadow: 0 1px 4px rgb(0 0 0 / 0.25); pointer-events: none; }
 .ao-caret { position: absolute; z-index: 2; width: 2px; margin-inline-start: -1px; background: var(--ink); pointer-events: none; animation: ao-blink 1.06s steps(1) 40; }
 @keyframes ao-blink { 50% { opacity: 0; } }
 .ao-other-caret { position: absolute; z-index: 2; width: 2px; margin-inline-start: -1px; pointer-events: none; }

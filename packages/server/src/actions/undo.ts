@@ -1,4 +1,4 @@
-import { actions, atLeast, frozen, isRefusal, refuse, standing, type Change, type ChangeId, type Recorded, type Refusal, type Role } from '@office/core'
+import { actions, atLeast, frozen, isRefusal, refuse, standing, type Change, type ChangeId, type Recorded, type Refusal, type Role, type Touch } from '@office/core'
 import { movingThings } from '../access/location.ts'
 import { needs, notThere } from '../access/roles.ts'
 import { NeedsDraft, type Opened, type Work } from '../artifacts/keeper.ts'
@@ -93,9 +93,10 @@ async function takeBack(work: Work, call: Call, asked: InFile, with_: ReadonlySe
   if (change === undefined) return notThere()
   if (change.recorded.edits.length === 0) return undefined
   const its = await roleFor(work, opened, change), needs: Role = its === 'commenter' && change.by !== call.who.person_id ? 'editor' : its
-  const guard = guardFor(opened, role, (touches) => someoneHolds(held, touches, call.connection) ?? someoneElse(held, touches, asked.revision, (c) => with_.has(c.id)), needs)
+  const judge = (touches: readonly Touch[]): Refusal | undefined => someoneHolds(held, touches, call.connection) ?? someoneElse(held, touches, asked.revision, (c) => with_.has(c.id)), guard = guardFor(opened, role, judge, needs)
   return save(work, opened, {
     author: { ...authorOf(call), request: inRequest, changeId: `${call.changeId}/${asked.id}` }, says: `Took back: ${change.says}`, undoes: [change.id],
+    judge,
     make: (its2, _context, settle) => {
       if (standing(its2.after(asked.revision)).length > 0) return its2.file.accept(change.recorded.undo, settle, guard, 'undo', [change.recorded.resultsBefore])
       for (const e of change.recorded.undo) { const no = guard.allow?.(change.recorded.touched, e.edit, 0); if (no !== undefined) return no }
@@ -124,7 +125,7 @@ async function reviewed(work: Work, call: Call, input: Input, why: Refusal): Pro
     for (const { id: which, revision } of latest) {
       const change = main.held.changeAt(revision)
       if (change === undefined) return notThere()
-      const made = await save(work, branch, { author: { ...authorOf(call), changeId: `${call.changeId}/${which}` }, says: `Took back: ${change.says}`, undoes: [change.id], make: (held, _context, settle) => held.file.accept(change.recorded.undo, settle, {}, 'undo', [change.recorded.resultsBefore]) })
+      const made = await save(work, branch, { author: { ...authorOf(call), changeId: `${call.changeId}/${which}` }, says: `Took back: ${change.says}`, undoes: [change.id], judge: undefined, make: (held, _context, settle) => held.file.accept(change.recorded.undo, settle, {}, 'undo', [change.recorded.resultsBefore]) })
       if (isRefusal(made)) return why
     }
   }

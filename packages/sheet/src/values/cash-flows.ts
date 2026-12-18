@@ -51,6 +51,18 @@ export function worthOnFirstDay({ amounts, days }: DatedFlows, rate: number): nu
   return sum
 }
 const mostHalvings = 100, narrow = 1e-8
+const mostSteps = 50, nudge = 1e-6
+function steepest(guess: number, gap: (rate: number) => number, size: number): number | undefined {
+  let rate = guess, now = gap(rate)
+  for (let i = 0; i < mostSteps && Number.isFinite(now); i++) {
+    if (Math.abs(now) <= size * exact) return rate
+    const by = (1 + rate) * nudge, slope = (gap(rate + by) - gap(rate - by)) / (2 * by), next = Math.max(rate - now / slope, (rate - 1) / 2)
+    if (!Number.isFinite(next)) return undefined
+    rate = next
+    now = gap(rate)
+  }
+  return undefined
+}
 const step = 0.02, farthest = 12, exact = 1e-13
 function nearestRate(guess: number, gap: (rate: number) => number): number | undefined {
   const middle = logarithm(1 + guess), at = (place: number): number => gap(exponent(place) - 1), positive = at(middle) > 0
@@ -81,5 +93,5 @@ export function datedRateOfReturn(given: DatedFlows, guess: number): number | un
     } else { high = rate; enclosed = true }
     rate = low + (high - low) / 2
   }
-  return nearestRate(guess, gap)
+  return steepest(guess, gap, size) ?? nearestRate(guess, gap)
 }

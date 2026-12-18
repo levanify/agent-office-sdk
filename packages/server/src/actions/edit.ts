@@ -1,4 +1,4 @@
-import { actions, isRefusal, refuse, type Change, type RawEdit, type Refusal } from '@office/core'
+import { actions, isRefusal, refuse, type Change, type RawEdit, type Refusal, type Touch } from '@office/core'
 import { mayChangeDraft, mayOpenDraft, needs, notThere } from '../access/roles.ts'
 import { movingThings } from '../access/location.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'

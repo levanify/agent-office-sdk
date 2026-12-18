@@ -7,6 +7,7 @@ import type { CellNode, Pattern } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 import { boxOfReference } from './formula-reference.ts'
 import type { SheetWords } from './formula-tokens.ts'
+import { namedIn, sheetMeant, type Naming } from './named-in.ts'
 import type { Mention } from './mentions.ts'
 import type { NamedFormula, Programs } from './programs.ts'
 import { tableBox } from './table-box.ts'
@@ -18,6 +19,7 @@ type Spot = CellNode['at']
 const deepestNames = 20, nowhere: Readonly<Reach> = { ranges: [], text: '', wanders: false }
 const spanOf = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): string => `${sheet}:${fromRow}:${fromColumn}:${toRow}:${toColumn}`
 export class Names {
+  readonly #book: Naming
   readonly #cells: Cells
   readonly #programs: Programs
   readonly #means = new Map<string, DefinedName>()
@@ -25,17 +27,18 @@ export class Names {
   readonly #tables = new Map<string, PlacedTable>()
   #everything: string | undefined
   constructor(book: WorkbookReader, cells: Cells, programs: Programs) {
+    this.#book = book
     this.#cells = cells
     this.#programs = programs
-    for (const name of book.names) this.#means.set(`${name.sheet === undefined ? '' : cells.numberOf(name.sheet)}|${name.name.toLowerCase()}`, name)
+    for (const name of book.names) this.#means.set(`${name.sheet ?? ''}|${name.name.toLowerCase()}`, name)
     for (const [sheet, on] of book.sheets.entries()) for (const table of on.parts.tables) this.#tables.set(table.name.toLowerCase(), { table, on, sheet })
   }
   get everything(): string {
     return this.#everything ??= [...[...this.#means].map(([key, { means }]) => `${key} ${means.text}`), ...[...this.#tables].map(([key, { table, on }]) => `${key} ${on.id} ${JSON.stringify([table.area, table.headings, table.totals, table.columns.map((c) => c.name)])}`)].join(';')
   }
-  readonly find = (name: string, sheet: number | undefined): NamedFormula | undefined => {
-    const lower = name.toLowerCase(), found = this.#means.get(`${sheet}|${lower}`) ?? this.#means.get(`|${lower}`)
-    if (found === undefined) return undefined
+  readonly find = (name: string, sheet: SheetWords | undefined, at: Spot): NamedFormula | 'no such sheet' | undefined => {
+    const found = namedIn(this.#book, { name, sheet }, at.sheetId, (lower, on) => this.#means.get(`${on ?? ''}|${lower}`))
+    if (found === undefined || found === 'no such sheet') return found
     const known = this.#read.get(found) ?? this.#programs.named(found)
     this.#read.set(found, known)
     return known
@@ -47,14 +50,14 @@ export class Names {
       return sheet === at.sheet && box !== undefined && at.row >= box.fromRow && at.row <= box.toRow && at.column >= box.fromColumn && at.column <= box.toColumn
     })
   }
-  readonly sheetSaid = (words: SheetWords | undefined, at: Spot): number | undefined => words === undefined ? at.sheet : this.#cells.numberNamed(words.first)
+  #sheetSaid(name: string): number | undefined { const on = sheetMeant(this.#book, name); return on === undefined ? undefined : this.#cells.numberOf(on.id) }
   readonly references = (named: NamedFormula, at: Spot): readonly Value[] => named.moves ? named.references.map((r) => this.#programs.reference(r, at.sheet, { down: at.row - 1, right: at.column - 1 })) : named.still
   readonly tableRange = (name: string, words: TableWords, at: Spot): Range | ErrorValue => {
     const found = this.table(name, at), box = found === undefined ? undefined : tableBox(found.on, found.table, words, found.sheet === at.sheet ? at.row : undefined)
     return found === undefined || box === undefined ? failures.reference : 'error' in box ? box : new Range(found.sheet, box.fromRow, box.fromColumn, box.toRow, box.toColumn)
   }
   readonly spotRanges = (text: string, words: SheetWords | undefined, at: Spot): readonly Range[] => {
-    const box = readSpot(text)?.box, from = this.sheetSaid(words, at), last = words?.last === undefined ? from : this.#cells.numberNamed(words.last)
+    const box = readSpot(text)?.box, from = words === undefined ? at.sheet : this.#sheetSaid(words.first), last = words?.last === undefined ? from : this.#sheetSaid(words.last)
     return box === undefined || from === undefined || last === undefined ? [] : Array.from({ length: Math.abs(last - from) + 1 }, (_, i) => new Range(Math.min(from, last) + i, box.fromRow, box.fromColumn, box.toRow, box.toColumn))
   }
   readonly reach = ({ mentions, pointsElsewhere }: Pattern, at: Spot, deep = 0): Reach => {
@@ -67,7 +70,8 @@ export class Names {
       case 'spot': return mention.sheet?.book === undefined ? reachOver(`spot ${mention.text}`, this.spotRanges(mention.text, mention.sheet, at)) : nowhere
       case 'name': {
         if (mention.sheet?.book !== undefined || deep > deepestNames) return nowhere
-        const named = this.find(mention.name, this.sheetSaid(mention.sheet, at))
+        const named = this.find(mention.name, mention.sheet, at)
+        if (named === 'no such sheet') return reachOver(`no sheet for ${mention.name}`, [])
         if (named === undefined) return mention.sheet === undefined && this.table(mention.name, at) !== undefined ? this.#reachOf({ kind: 'table', table: mention.name, words: wholeTable }, at, deep) : reachOver(`no ${mention.name}`, [])
         const own = reachOver(named.text, this.references(named, at)), inner = named.pattern === undefined ? nowhere : this.reach(named.pattern, at, deep + 1)
         return { ranges: [...own.ranges, ...inner.ranges], text: `${own.text}(${inner.text})`, wanders: inner.wanders }

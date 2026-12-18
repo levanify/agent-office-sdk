@@ -2,10 +2,11 @@ import { defineStates } from '@office/core'
 import type { RawEdit } from '@office/core'
 
 export type Question = { readonly id: number; readonly message: string } & (
-  | { readonly kind: 'notSaved'; readonly place: string | undefined; readonly text: string; readonly why: 'refused' | 'locked' | 'deleted' }
+  | { readonly kind: 'notSaved'; readonly text: string; readonly why: 'refused' | 'locked' | 'deleted' }
   | { readonly kind: 'lost'; readonly turn: number; readonly says: string; readonly text: string }
   | { readonly kind: 'refused'; readonly says: string }
   | { readonly kind: 'confirm'; readonly says: string; readonly yes: string; readonly edits: readonly RawEdit[] })
+export type Ask = Question extends infer Q ? (Q extends Question ? Omit<Q, 'id'> : never) : never
 export type QuestionEvent = { readonly kind: 'ask'; readonly question: Question } | { readonly kind: 'answered'; readonly id: number }
 
 export const questions = defineStates({

@@ -5,7 +5,7 @@ import type { ReviewItem } from '../store/review-item.ts'
 import { freshId, printOfContent } from '../store/together/transaction.ts'
 import type { Opened, Work } from './keeper.ts'
 import type { Moved, ReliedOn } from './marks.ts'
-import { zonedNow } from './save.ts'
+import { contextFor, zonedNow } from './save.ts'
 import { partsOfFile } from './marks.ts'
 import { cellAt, changedBy, movedByBoth, moversOf, whatFits, withRest, type Clashing, type Found, type Item } from './merged-parts.ts'
 import type { Piece } from './pieces.ts'
@@ -21,7 +21,7 @@ async function drafted(work: Work, main: Opened, branch: Opened): Promise<{ read
 const inAnotherFile = 'A place in another file'
 export async function tryMerge(work: Work, main: Opened, branch: Opened, kept: ReadonlyMap<string, ReviewItem>, stale: (relied: ReliedOn) => Promise<readonly Moved[]>): Promise<{ readonly items: readonly Item[]; readonly edits: readonly StoredEdit[] }> {
   const now = await zonedNow(work, main.row.workspace_id), { held } = main, { edits, theirs } = await drafted(work, main, branch), items = new Map<string, { readonly found: Found; readonly id: string; readonly based: string; readonly choice: string | undefined }>(), movers = moversOf(held, theirs)
-  const sides: Clashing = { main: held, branch: branch.held }, asks = branch.draft?.asks ?? []
+  const sides: Clashing = { main: held, branch: branch.held, context: contextFor(work, main.role, now, new Map(), { file: () => undefined, upload: () => undefined }) }, asks = branch.draft?.asks ?? []
   const put = (found: Found): string | undefined => {
     const { why, marks = null, sides: { main: ours, draft: theirsNow, merged } } = found, based = printOfContent({ why, marks, main: ours, draft: theirsNow, merged }), had = kept.get(found.place), same = had?.based_on === based ? had : undefined, choice = same?.choice ?? undefined
     const shown = items.get(found.place)

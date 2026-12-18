@@ -5,7 +5,7 @@ import { dragging, widthsAfter } from './dragging.ts'
 const box = { x: 100, y: 100, width: 200, height: 100 }
 describe('what a person is doing with a document', () => {
   it('W08 keeps every refused text until somebody answers, the oldest first', () => {
-    const one = { kind: 'notSaved', place: 'k_1', text: 'plums', why: 'refused', message: 'No' } as const
+    const one = { kind: 'notSaved', text: 'plums', why: 'refused', message: 'No' } as const
     const asked = documentEditor.step(documentEditor.step(documentEditor.start(undefined), { kind: 'ask', question: one }), { kind: 'ask', question: { ...one, text: 'pears' } })
     expect(questionShown(asked)).toMatchObject({ text: 'plums' })
     expect(questionShown(documentEditor.step(asked, { kind: 'answered', id: 2 }))).toMatchObject({ text: 'plums' })

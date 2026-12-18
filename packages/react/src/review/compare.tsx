@@ -4,9 +4,9 @@ import { Loads } from '../controls/loads.tsx'
 import { useConnection } from '../hooks/use-office.ts'
 import { ValueOf } from './change-value.tsx'
 
-interface Compared { readonly id: string; readonly from: number; readonly to: number | undefined; readonly title: string; readonly onGoTo: (place: string) => void; readonly onBack: () => void; readonly onClose: () => void }
+interface Compared { readonly id: string; readonly from: number; readonly to: number; readonly title: string; readonly onGoTo: (place: string) => void; readonly onBack: () => void; readonly onClose: () => void }
 export function Compare({ id, from, to, title, onGoTo, onBack, onClose }: Compared): ReactNode {
-  const { papers } = useConnection(), source = papers.comparison.of(`${id} ${from}${to === undefined ? '' : ` ${to}`}`)
+  const { papers } = useConnection(), source = papers.comparison.of(`${id} ${from} ${to}`)
   return <Panel title="What changed" onClose={onClose}>
     <div className="ao-panel-part ao-compare-head"><IconPress says="Back to the history" icon="left" onPress={onBack} /><span>{title}</span></div>
     <Loads from={source} says="Comparing">{({ differences, more }) => differences.length === 0 ? <p className="ao-empty">Nothing that you can see is different</p> : <>

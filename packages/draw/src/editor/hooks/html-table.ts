@@ -1,4 +1,9 @@
-export interface HtmlCell { readonly text: string; readonly style: ReadonlyMap<string, string>; readonly rows: number; readonly columns: number; readonly own: ReadonlyMap<string, string> }
+import { z } from 'zod'
+import { isOurCopy } from './known-copy.ts'
+
+const KeptValue = z.union([z.number(), z.string(), z.boolean()])
+export interface KeptCell { readonly value: z.infer<typeof KeptValue> | undefined; readonly format: string | undefined }
+export interface HtmlCell { readonly text: string; readonly style: ReadonlyMap<string, string>; readonly rows: number; readonly columns: number; readonly kept: KeptCell | undefined }
 const copied = ['font-weight', 'font-style', 'text-decoration-line', 'text-decoration', 'color', 'background-color', 'background', 'text-align', 'vertical-align', 'font-size', 'font-family', 'white-space', 'mso-number-format', 'border-top', 'border-bottom', 'border-left', 'border-right'] as const
 
 function rulesIn(page: Document): ReadonlyMap<string, string> {
@@ -23,18 +28,26 @@ function textOf(cell: Element): string {
   for (const br of copy.querySelectorAll('br')) br.replaceWith('\n')
   return copy.textContent.replace(/(?<![ \t\r])[ \t\r]*\n[ \t\r]*/g, '\n').replace(/\u00a0/g, ' ').trim()
 }
+function keptIn(cell: Element): KeptCell | undefined {
+  const said = cell.getAttribute('data-ao-value'), value = said === null ? undefined : valueIn(said)
+  return value === undefined && said !== null ? undefined : { value, format: cell.getAttribute('data-ao-format') ?? undefined }
+}
+function valueIn(said: string): KeptCell['value'] {
+  const refuse = (): undefined => undefined
+  try { return KeptValue.safeParse(JSON.parse(said)).data } catch { return refuse() }
+}
 export function tableInHtml(html: string): readonly (readonly (HtmlCell | undefined)[])[] | undefined {
   const page = new DOMParser().parseFromString(html, 'text/html'), table = page.querySelector('table')
   if (table === null) return undefined
-  const rules = rulesIn(page), grid: (HtmlCell | undefined)[][] = []
+  const isOurs = isOurCopy(table.getAttribute('data-ao-clip') ?? ''), rules = rulesIn(page), grid: (HtmlCell | undefined)[][] = []
   for (const [row, line] of [...table.rows].entries()) {
     const here = (grid[row] ??= [])
     let column = 0
     for (const cell of line.cells) {
       while (column in here) column++
-      const own = new Map([...cell.attributes].filter((a) => a.name.startsWith('data-')).map((a): readonly [string, string] => [a.name, a.value]))
+      const kept = isOurs ? keptIn(cell) : undefined
       const rows = Math.max(1, cell.rowSpan), columns = Math.max(1, cell.colSpan)
-      for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) (grid[row + r] ??= [])[column + c] = r === 0 && c === 0 ? { text: textOf(cell), style: styleOf(cell, rules), rows, columns, own } : undefined
+      for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) (grid[row + r] ??= [])[column + c] = r === 0 && c === 0 ? { text: textOf(cell), style: styleOf(cell, rules), rows, columns, kept } : undefined
       column += columns
     }
   }

@@ -33,8 +33,7 @@ export class Desktop implements Workplace {
   #names: Names
   #moment: Moment | undefined
   #lambdas = 0
-  #draws = 0
-  #drawer: CellNode | undefined
+  readonly #draws = new Map<CellNode, number>()
   constructor(book: WorkbookReader, evaluation: Evaluation, cells: Cells) {
     this.#book = book
     this.#evaluation = evaluation
@@ -48,6 +47,7 @@ export class Desktop implements Workplace {
     this.#names = new Names(this.#book, cells, this.#programs)
     this.#daily.clear()
     this.#drawing.clear()
+    this.#draws.clear()
     this.#minding.clear()
     return this.#programs
   }
@@ -80,11 +80,12 @@ export class Desktop implements Workplace {
     const here = this.#here()
     this.#drawing.add(here)
     if (this.#evaluation.keepsDraw(here)) throw this.#evaluation.noDraw
-    if (this.#drawer !== here) { this.#drawer = here; this.#draws = 0 }
-    return drawn(this.#book.calculation.random, here.name, this.#draws++)
+    const before = this.#draws.get(here) ?? 0
+    this.#draws.set(here, before + 1)
+    return drawn(this.#book.calculation.random, here.name, before)
   }
   readonly forgetCell = (node: CellNode): void => { this.#daily.delete(node); this.#drawing.delete(node); this.#minding.delete(node) }
-  readonly startCell = (): void => { this.#drawer = undefined; this.#daily.delete(this.#here()) }
+  readonly startCell = (): void => { const here = this.#here(); this.#draws.delete(here); this.#daily.delete(here) }
   readonly read = (range: Range, down: number, right: number): Scalar => {
     const node = range.cell > 0 ? this.#cells.node(range.cell) : this.#cells.at(range.sheet, range.fromRow + down, range.fromColumn + right)
     return node === undefined ? null : this.#evaluation.read(node)
@@ -158,7 +159,8 @@ export class Desktop implements Workplace {
   }
   readonly named = (name: string, words: SheetWords | undefined): Value | undefined => {
     if (words?.book !== undefined) return this.onlyExcelKnows()
-    const { at } = this.#here(), found = this.#names.find(name, this.#names.sheetSaid(words, at))
+    const { at } = this.#here(), found = this.#names.find(name, words, at)
+    if (found === 'no such sheet') return failures.reference
     if (found === undefined) return words === undefined && this.#names.table(name, at) !== undefined ? this.tableNamed(name, wholeTable) : undefined
     const { pattern } = found
     if (pattern === undefined) return this.onlyExcelKnows()

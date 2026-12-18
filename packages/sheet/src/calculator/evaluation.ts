@@ -10,7 +10,7 @@ export interface Before { readonly state: State; readonly value: Scalar; readonl
 interface Answer { readonly reads: string; readonly state: State; readonly value: Scalar }
 export type Mood = 'opening' | 'rebuilding' | 'editing'
 class Signal extends Error { readonly kind = 'signal' }
-const deepest = 200, negligible = 1e-13, usualWork = 10_000_000, smallWork = 1_000
+const deepest = 1_600, eachCell = 4, eachBracket = 2, negligible = 1e-13, usualWork = 10_000_000, smallWork = 1_000
 
 export class Evaluation {
   readonly onlyExcel = new Signal('Only Excel can work this out')
@@ -104,10 +104,10 @@ export class Evaluation {
   #compute(node: CellNode): void {
     this.#enter(node)
     if (this.#depth >= deepest) throw this.#tooDeep
-    const user = this.#current
-    this.#depth++
+    const user = this.#current, weight = weightOf(node)
+    this.#depth += weight
     this.#work(node)
-    this.#depth--
+    this.#depth -= weight
     this.#current = user
     this.#path.pop()
     this.#finish(node)
@@ -278,6 +278,7 @@ export class Evaluation {
     return { reads, state: node.state, value: node.value }
   }
 }
+const weightOf = ({ program }: CellNode): number => eachCell + eachBracket * (program?.pattern?.depth ?? 0)
 function old(was: Before): readonly [State, Scalar] {
   switch (was.state) {
     case 'none': case 'missing': return ['missing', null]

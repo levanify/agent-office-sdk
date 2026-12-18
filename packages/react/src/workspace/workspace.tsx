@@ -12,6 +12,7 @@ import { useStore } from '../hooks/use-store.ts'
 import { ApprovalQuestion, ApprovalScreen } from '../review/approval.tsx'
 import { DraftScreen } from '../review/draft-screen.tsx'
 import { FileScreen } from './file-screen.tsx'
+import { LeavingQuestion } from './leaving-question.tsx'
 import { Rail, SearchBox } from './rail.tsx'
 import { SettingsScreen } from './settings.tsx'
 import { ChooseOrganisation, SignIn } from './sign-in.tsx'
@@ -45,7 +46,7 @@ function Inside({ me, files, ownApp }: { readonly me: Me; readonly files: boolea
       {recent.map((id) => <Activity key={id} mode={id === here ? 'visible' : 'hidden'}><FileScreen id={id} /></Activity>)}
       {here === undefined ? <div className="ao-screen"><div className="ao-narrow-search"><SearchBox /></div><Shown screen={screen} me={me} /></div> : null}
     </main>
-    <ApprovalQuestion /><Sayings />
+    <ApprovalQuestion /><LeavingQuestion /><Sayings />
   </div>
 }
 function Shown({ screen, me }: { readonly screen: Screen; readonly me: Me }): ReactNode {

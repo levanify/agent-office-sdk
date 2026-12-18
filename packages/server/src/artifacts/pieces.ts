@@ -3,10 +3,10 @@ import type { Ask } from '../store/draft-file.ts'
 import type { HeldFile } from './held.ts'
 import type { OpenFile } from './open-file.ts'
 
-export interface Piece { readonly edit: StoredEdit; readonly theirs: readonly Change[] }
+export interface Piece { readonly edit: StoredEdit; readonly theirs: readonly Change[]; readonly isOver?: true }
 export type Kind = 'asked' | 'content' | 'total' | 'look' | 'meaning' | 'rests'
 export interface Hit { readonly place: Place; readonly kind: Kind; readonly other: Change | undefined; readonly ask: Ask | undefined }
-export interface Meeting { readonly index: number; readonly hits: readonly Hit[]; readonly writesOnly: Place | undefined }
+export interface Meeting { readonly index: number; readonly hits: readonly Hit[]; readonly writes: readonly Place[]; readonly opens: readonly (Place | 'start')[] }
 export interface Stopped { readonly index: number; readonly refusal: Refusal }
 interface Met { readonly met: readonly Meeting[]; readonly stopped: Stopped | undefined }
 
@@ -31,8 +31,9 @@ export function meetings({ file }: HeldFile, pieces: readonly Piece[], asks: rea
   if (pieces.length === 0) return { met, stopped: undefined }
   const tried = file.accept(pieces.map((p) => p.edit), { now, fresh: 'no' }, {
     allow: (touches, _edit, index) => {
-      const hits = hitsOf(file, touches, pieces[index]?.theirs ?? [], asks), places = written(touches), [only] = places
-      if (hits.length > 0) met.push({ index, hits, writesOnly: places.size === 1 ? only : undefined })
+      const piece = pieces[index], theirs = piece?.theirs ?? [], found = hitsOf(file, touches, theirs, asks), writes = [...written(touches)]
+      const hits = found.length > 0 || piece?.isOver !== true ? found : writes.map((place): Hit => ({ place, kind: 'content', other: theirs.at(-1), ask: undefined }))
+      if (hits.length > 0) met.push({ index, hits, writes, opens: touches.flatMap((t) => ('opens' in t ? [t.opens[0]] : [])) })
       return index === pieces.length - 1 ? enough : undefined
     },
   }, 'undo')
@@ -44,6 +45,13 @@ export function inSmallerPieces({ file }: HeldFile, pieces: readonly Piece[], { 
   const wanted = new Set([...met.filter((m) => m.hits.some((h) => h.kind === 'asked' || h.kind === 'content' || h.kind === 'total')).map((m) => m.index), ...(stopped === undefined ? [] : [stopped.index])])
   const next = pieces.flatMap((piece, i) => (wanted.has(i) ? file.halvesOf(piece.edit)?.map((edit) => ({ ...piece, edit })) ?? [piece] : [piece]))
   return next.length === pieces.length ? undefined : next
+}
+export function overWhatIsThere({ file }: HeldFile, pieces: readonly Piece[], { index, refusal }: Stopped, now: string): Piece | undefined {
+  const piece = pieces[index]
+  if (piece === undefined || piece.isOver === true || refusal.refused !== 'changed_since') return undefined
+  const earlier = file.accept(pieces.slice(0, index).map((p) => p.edit), { now, fresh: 'no' }, {}, 'undo')
+  if ('refusal' in earlier) return undefined
+  try { const edit = file.overWhatIsThere(piece.edit); return edit === undefined ? undefined : { ...piece, edit, isOver: true } } finally { file.takeBack(earlier) }
 }
 export function placesWritten({ file }: HeldFile, edit: StoredEdit, now: string): readonly Place[] {
   let all: readonly Place[] = []

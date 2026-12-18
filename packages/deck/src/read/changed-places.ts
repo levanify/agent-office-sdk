@@ -1,5 +1,5 @@
 import { namesInShort, placeFrom, type ChangedPlace, type ChangesAsked, type Recorded, type WhatChanged } from '@office/core'
-import { movedLinks } from '@office/draw'
+import { movedLinks, whereItShows } from '@office/draw'
 import { bodyIn } from '../model/shape-body.ts'
 import { placeAt } from '../model/address.ts'
 import { DeckChanges, type DeckChange } from '../model/changes.ts'
@@ -25,7 +25,7 @@ function textAt(deck: DeckReader, place: string): string {
 const asWritten = 80
 export function changed(deck: DeckReader, recorded: Recorded, { most }: ChangesAsked): WhatChanged {
   const { moved, all, notes } = movedLinks(linksIn(recorded.edits), linksIn(recorded.undo)), onlyLinks = recorded.edits.every((e) => e.edit === 'updateLinks'), homes = new Set(onlyLinks ? all.map((l) => shownPlace(deck, placeFrom(l.at))?.split('/t_')[0]) : [])
-  const written = recorded.touched.flatMap((t) => ('writes' in t && t.what !== 'meaning' ? [String(t.writes)] : []))
+  const written = recorded.touched.flatMap((t) => ('writes' in t && t.what !== 'meaning' ? [String(whereItShows(deck.margin, t.writes))] : []))
   const places = new Set([...added(recorded), ...written].flatMap((p) => { const at = shownPlace(deck, p); return at === undefined || homes.has(at.split('/t_')[0]) ? [] : [at] }))
   const links = moved.flatMap(({ link, was }): readonly ChangedPlace[] => { const at = deck.addressOf(link.at); return at === undefined ? [] : [{ place: placeFrom(link.at), shownAt: at, was, text: link.shown }] })
   const found = [...links, ...[...places].flatMap((place): readonly ChangedPlace[] => { const at = shownAt(deck, place), text = shorter(textAt(deck, place), asWritten); return at === undefined ? [] : [{ place, shownAt: at, ...(text === '' ? {} : { text }), wrote: true }] })]

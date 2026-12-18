@@ -39,6 +39,8 @@ export function csvText(bytes: Uint8Array): string {
   return isUtf8(bytes) ? textOfBytes(bytes) : joined(bytes, (b) => euro[b - 0x80] ?? b)
 }
 
+export const mustQuote = (text: string): boolean => /[",;|\t\r\n]|^\s|\s$|^sep=/i.test(text)
+export const writtenQuoted = (text: string): string => `"${text.replaceAll('"', '""')}"`
 export interface CsvField { readonly text: string; readonly quoted: boolean }
 const separators = [',', ';', '\t', '|'] as const
 export function csvSeparator(text: string): { readonly separator: string; readonly from: number } {

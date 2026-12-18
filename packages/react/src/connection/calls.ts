@@ -36,6 +36,7 @@ export class Calls {
   readonly #life: Lifetime
   readonly #signedOut: () => void
   #generation: string | undefined
+  #identity = 0
   #server: Promise<Described | undefined> | undefined
   constructor(door: Door, life: Lifetime, signedOut: () => void) {
     this.#door = door
@@ -44,28 +45,35 @@ export class Calls {
   }
   get generation(): string | undefined { return this.#generation }
   heardGeneration(generation: string): void { this.#generation = generation }
+  forgetPerson(): void { this.#identity++; this.#server = undefined }
   readonly freshChangeId = (): string => `${this.#generation ?? 'g1'}-${freshId()}`
 
-  async act<Name extends ActionName>(name: Name, input: InputOf<Name>): Promise<ReplyOf<Name>> {
+  async act<Name extends ActionName>(name: Name, input: InputOf<Name>, connection?: string): Promise<ReplyOf<Name>> {
     const action = actions[name], writes = action.kind !== 'reads'
     const asked = writes && input.changeId === undefined ? { ...input, changeId: this.freshChangeId() } : input
-    return this.read(await this.#fitting(name, asked), replies[name])
+    return this.read(await this.#fitting(name, asked, connection), replies[name])
   }
-  readonly ask = async <Reply>(action: string, input: Readonly<Record<string, unknown>>, reply: z.ZodType<Reply>): Promise<Reply> => {
+  readonly ask = async <Reply>(action: string, input: Readonly<Record<string, unknown>>, reply: z.ZodType<Reply>, connection?: string): Promise<Reply> => {
     if (!(action in actions)) throw new Failure('invalid', `There is no action called ${action}`)
-    return this.read(await this.#fitting(action, input), reply)
+    return this.read(await this.#fitting(action, input, connection), reply)
   }
   async send(asked: Asked): Promise<Answered> {
+    const identity = this.#identity, still = (): void => { if (this.#identity !== identity) throw new Failure('someone_else', 'Somebody else signed in on this page meanwhile') }
+    const ask = async (): Promise<Answered> => { still(); const answer = await this.#door.ask(asked); still(); return answer }
+    const answer = await this.#checked(await this.#tried(ask))
+    return { ...answer, text: async () => { const text = await answer.text(); still(); return text }, bytes: async () => { const bytes = await answer.bytes(); still(); return bytes } }
+  }
+  async #tried(ask: () => Promise<Answered>): Promise<Answered> {
     for (const pause of pauses) {
-      const answer = await this.#door.ask(asked).catch((error: unknown) => {
+      const answer = await ask().catch((error: unknown) => {
         const failure = failureFrom(error)
         if (failure.reason !== 'offline') throw failure
         return undefined
       })
-      if (answer !== undefined && !worthAnotherTry.includes(answer.status)) return this.#checked(answer)
+      if (answer !== undefined && !worthAnotherTry.includes(answer.status)) return answer
       await new Promise<void>((go) => { this.#life.after(pause, go) })
     }
-    return this.#checked(await this.#door.ask(asked))
+    return ask()
   }
   async read<Schema extends z.ZodType>(answer: Answered, schema: Schema): Promise<z.output<Schema>> {
     const reply = schema.safeParse(readJson(await answer.text()))
@@ -73,8 +81,8 @@ export class Calls {
     return reply.data
   }
 
-  async #fitting(action: string, input: object): Promise<Answered> {
-    const asked: Readonly<Record<string, unknown>> = { ...input }, ask = (body: object): Promise<Answered> => this.send({ method: 'POST', path: `/v1/${action}`, body: JSON.stringify(body) })
+  async #fitting(action: string, input: object, connection: string | undefined): Promise<Answered> {
+    const asked: Readonly<Record<string, unknown>> = { ...input }, ask = (body: object): Promise<Answered> => this.send({ method: 'POST', path: `/v1/${action}`, body: JSON.stringify(body), connection })
     try { return await ask(asked) } catch (error) {
       if (!(error instanceof Failure) || !mayBeOlder.includes(error.reason)) throw error
       const server = await (this.#server ??= this.#described()), fits = server === undefined ? undefined : fitted(server, action, asked)

@@ -1,5 +1,5 @@
 import { namesInShort, placeFrom, type ChangedPlace, type ChangesAsked, type Place, type Recorded, type WhatChanged } from '@office/core'
-import { movedLinks } from '@office/draw'
+import { movedLinks, whereItShows } from '@office/draw'
 import { elementsOf } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { readBlocks, readKept, Steps } from '../model/steps.ts'
@@ -15,7 +15,7 @@ const asWritten = 80
 export function changed(doc: DocReader, recorded: Recorded, { most }: ChangesAsked): WhatChanged {
   const { moved, all, notes } = movedLinks(linksIn(recorded.edits), linksIn(recorded.undo)), onlyLinks = recorded.edits.every((e) => e.edit === 'updateLinks'), places = new Map<string, ChangedPlace>()
   const homeOf = (place: Place): Place => { const home = blockIn(doc, place); return home === undefined ? place : placeFrom(doc.placeOf(home.id)) }, homes = new Set(onlyLinks ? all.map((l) => homeOf(placeFrom(l.id))) : [])
-  for (const place of [...recorded.touched.flatMap((t) => ('writes' in t && t.what !== 'meaning' ? [t.writes] : [])), ...added(doc, recorded)]) {
+  for (const place of [...recorded.touched.flatMap((t) => ('writes' in t && t.what !== 'meaning' ? [whereItShows(doc.margin, t.writes)] : [])), ...added(doc, recorded)]) {
     const home = blockIn(doc, place), at = shownAt(doc, place), own = homeOf(place), text = home === undefined || home.element.name === 'w:body' || home.element.name === 'w:sectPr' ? '' : shorter(textOfBlock(doc, home.element), asWritten)
     if (at !== undefined && !homes.has(own)) places.set(own, { place: own, shownAt: at, ...(text === '' ? {} : { text }), wrote: true })
   }

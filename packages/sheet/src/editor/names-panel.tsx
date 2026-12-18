@@ -2,17 +2,18 @@ import { useState, type ReactNode } from 'react'
 import { Empty, Entry, IconPress, Part, Press, Tick, usePart, usePartOfFile, useRead } from '@office/draw/editor'
 import type { DefinedName } from '../model/workbook.ts'
 import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
-import type { Open } from './panel-fields.tsx'
+import { useEditAsOpened, type Open } from './panel-fields.tsx'
 import { fixedAddressOf, scopeOf } from './named-cells.ts'
 import { deleteName, setName } from './raw-edits.ts'
 import { currentPick } from './states/choosing.ts'
 
 const most = 300
 function NameForm({ view, initialName, onDone }: Open & { readonly initialName: DefinedName | undefined; readonly onDone: () => void }): ReactNode {
+  const edit = useEditAsOpened(view)
   const sheetName = usePart(view.followers, 'state', () => view.sheet.name), [text, setText] = useState(initialName?.name ?? ''), [means, setMeans] = useState(() => (initialName === undefined ? `=${fixedAddressOf(view.sheet, currentPick(view.state.choice))}` : `=${writeFormula(loadFormula(initialName.means), { book: view.book, sheet: view.sheet }).replace(/^=/, '')}`)), [own, setOwn] = useState(false)
   const save = (): void => {
     const scope = initialName === undefined ? (own ? { sheet: sheetName } : {}) : scopeOf(view, initialName)
-    if (view.edit([setName(text.trim(), means.trim(), scope)], initialName === undefined ? `Name cells ${text}` : `Change the name ${text}`)) onDone()
+    if (edit([setName(text.trim(), means.trim(), scope)], initialName === undefined ? `Name cells ${text}` : `Change the name ${text}`)) onDone()
   }
   return <Part title={initialName === undefined ? 'New name' : `Change ${initialName.name}`}>
     {initialName === undefined ? <Entry says="Name" value={text} hint="Growth" onChange={setText} /> : <p>{initialName.name}</p>}

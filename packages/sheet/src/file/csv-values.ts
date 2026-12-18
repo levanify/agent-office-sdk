@@ -23,17 +23,25 @@ export function decimalMark(rows: readonly (readonly string[])[], separator: str
   return { mark: point ? undefined : ',', grouping: true }
 }
 const least = 2.2250738585072014e-308
+const holds = (value: number, text: string): boolean => Number.isFinite(value) && (Math.abs(value) >= least || digitsIn(text) === 0)
+const sameDigits = (value: number, text: string): boolean => { const digits = (said: string): string => said.replace(/[eE].*$/, '').replace(/\D/g, '').replace(/^0+|0+$/g, ''); return digits(String(value)) === digits(text) }
 function numberIn(text: string, mark: DecimalMark): number | undefined {
   const value = valueWritten(text, mark)
-  return value === undefined || !Number.isFinite(value) || Math.abs(value) < least && digitsIn(text) > 0 ? undefined : value
+  return value === undefined || !holds(value, text) || digitsIn(text) > mostDigits && !sameDigits(value, text) ? undefined : value
 }
 function valueWritten(text: string, { mark, grouping }: DecimalMark): number | undefined {
-  if (digitsIn(text) > mostDigits) return undefined
-  if (whole.test(text)) return Number(text)
+  if (whole.test(text)) return digitsIn(text) > mostDigits ? undefined : Number(text)
   if (mark === undefined) return undefined
   if (power.test(text)) return Number(text.replace(mark, '.'))
   const { decimal, grouped } = patterns[mark]
   return decimal.test(text) || (grouping && grouped.test(text)) ? Number(mark === ',' ? text.replaceAll('.', '').replace(',', '.') : text.replaceAll(',', '')) : undefined
+}
+const clock = /^(\d{2,4}):([0-5]\d)(?::([0-5]\d))?$/
+function timeIn(text: string): CsvValue | undefined {
+  const m = clock.exec(text)
+  if (m === null) return undefined
+  const hours = Number(m[1]), brief = m[3] === undefined
+  return { value: (hours * 3600 + Number(m[2]) * 60 + Number(m[3] ?? 0)) / daily, format: hours < 24 ? (brief ? 'hh:mm' : 'hh:mm:ss') : brief ? '[h]:mm' : '[h]:mm:ss' }
 }
 const moment = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/, startOfDays = 25_569, march1900 = 61, daily = 86_400
 function dateIn(text: string): CsvValue | undefined {
@@ -43,16 +51,21 @@ function dateIn(text: string): CsvValue | undefined {
   if (real?.year !== year || real.month !== month || real.day !== day || hours > 23 || minutes > 59 || seconds > 59) return undefined
   return m[4] === undefined ? { value: serial, format: 'yyyy-mm-dd' } : { value: serial + (hours * 3600 + minutes * 60 + seconds) / daily, format: m[6] === undefined ? 'yyyy-mm-dd hh:mm' : 'yyyy-mm-dd hh:mm:ss' }
 }
-const guarded = /^''?[=+\-@\t\r\n＝＋－＠]/
+const ours: DecimalMark = { mark: '.', grouping: true }, active = /^[=+\-@\t\r\n＝＋－＠]/
+export const readsAsValue = (text: string, mark = ours): boolean => valueOf(text.trim(), mark) !== undefined
+const isGuarded = (text: string): boolean => { const inside = text.replace(/^'+/, ''); return inside !== text && (active.test(inside) || readsAsValue(inside)) }
+export const guardedText = (text: string): string => (active.test(text) || isGuarded(text) ? `'${text}` : text)
 export function valueIn(text: string, quoted: boolean, mark: DecimalMark): CsvValue {
   if (text === '') return plain(quoted ? '' : null)
-  const bare = text.trim(), number = numberIn(bare, mark), part = bare.endsWith('%') ? numberIn(bare.slice(0, -1), mark) : undefined
+  return valueOf(text.trim(), mark) ?? plain(isGuarded(text) ? text.slice(1) : text)
+}
+function valueOf(bare: string, mark: DecimalMark): CsvValue | undefined {
+  const number = numberIn(bare, mark), part = bare.endsWith('%') ? numberIn(bare.slice(0, -1), mark) : undefined
   if (number !== undefined) return plain(number)
-  if (part !== undefined) return { value: Number((part / 100).toPrecision(mostDigits)), format: Number.isInteger(part) ? '0%' : '0.00%' }
+  if (part !== undefined) { const value = Number((part / 100).toPrecision(mostDigits)); return holds(value, bare) ? { value, format: Number.isInteger(part) ? '0%' : '0.00%' } : undefined }
   if (/^true$/i.test(bare)) return plain(true)
   if (/^false$/i.test(bare)) return plain(false)
   const code = errorCodes.find((c) => c === bare)
   if (code !== undefined) return plain({ error: code })
-  return dateIn(bare) ?? plain(guarded.test(text) ? text.slice(1) : text)
+  return dateIn(bare) ?? timeIn(bare)
 }
-export const guardedText = (text: string): string => (/^[=+\-@\t\r\n＝＋－＠]|^'[=+\-@\t\r\n＝＋－＠]/.test(text) ? `'${text}` : text)

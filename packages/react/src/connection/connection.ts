@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { fileKinds, type FileKind, type PersonHere } from '@office/core'
 import { screenAt } from './addresses.ts'
-import { Lifetime } from '@office/draw/editor'
+import { Lifetime, type Kept } from '@office/draw/editor'
 import type { HasMargin } from '@office/draw'
 import { Calls, type InputOf } from './calls.ts'
 import type { Door } from './door.ts'
@@ -12,12 +12,13 @@ import type { Office } from './office.ts'
 import { LibraryLine } from './library-line.ts'
 import { Papers } from './papers.ts'
 import { PersonPages, type Access, type ApprovalShown, type Invite, type Key, type Me, type Ownerless, type People, type SigningKey, type Way } from './person-pages.ts'
-import { Resource, Shelf } from './resource.ts'
+import { Scope, type Resource, type Shelf } from './resource.ts'
 import { Session } from './session.ts'
+import { isSaved } from './standing.ts'
 import { Store } from './store.ts'
 import { Wire, type Snapshot, type SourceFile } from './wire.ts'
 
-export interface OpenParts { readonly wire: Wire; readonly id: string; readonly kind: FileKind; readonly snapshot: Snapshot; readonly me: PersonHere; readonly serverDoes: ReadonlySet<string> | undefined; readonly toReview: (address: string) => void; readonly toApprove: (address: string | undefined, left: () => void, after?: () => void) => void; readonly openFile: (id: string, place?: string) => void; readonly othersChanged: () => void; readonly placed: (place: string) => void; readonly titled: (title: string) => void }
+export interface OpenParts { readonly wire: Wire; readonly id: string; readonly kind: FileKind; readonly snapshot: Snapshot; readonly me: PersonHere; readonly serverDoes: ReadonlySet<string> | undefined; readonly toReview: (address: string) => void; readonly toApprove: (address: string | undefined, left: () => void) => void; readonly openFile: (id: string, place?: string) => void; readonly othersChanged: () => void; readonly placed: (place: string) => void; readonly titled: (title: string) => void; readonly mayLess: (kept: readonly Kept[]) => void; readonly endedFor: () => void; readonly kept: readonly Kept[] }
 export interface Opened { readonly host: WorkHost<HasMargin>; readonly editor: () => ReactNode }
 export type OpenerOf = (parts: OpenParts) => Promise<Opened>
 export type Openers = Readonly<Record<FileKind, () => Promise<OpenerOf>>>
@@ -28,6 +29,7 @@ export type FileState =
 
 export interface ToApprove { readonly ids: string; readonly after: () => void; readonly left: () => void }
 export type TakenBack = 'done' | 'needs_review' | 'left'
+export interface Leaving { readonly id: string; readonly title: string; readonly why: string }
 export interface Saying { readonly id: number; readonly message: string }
 
 const keyOf = ({ person, organisation }: Me): string => `${person.id} ${organisation.id}`
@@ -35,7 +37,6 @@ const shortly = 7_000
 const everySoOften = 20_000
 const whileAgentDecides = 3_000
 const beforeGoing = 1_500
-const toFinishSaving = 15_000
 
 export class Connection {
   readonly calls: Calls
@@ -53,20 +54,24 @@ export class Connection {
   readonly sources: Shelf<SourceFile>
   readonly access: Shelf<Access>
   readonly approvals: Shelf<readonly ApprovalShown[]>
-  readonly toApprove = new Store<readonly ToApprove[]>([])
-  readonly sayings = new Store<readonly Saying[]>([])
+  readonly toApprove: Store<readonly ToApprove[]>
+  readonly sayings: Store<readonly Saying[]>
+  readonly leaving: Store<readonly Leaving[]>
+  readonly #scope = new Scope()
   readonly #office: Office
   readonly #openers: Openers
   readonly #life = new Lifetime()
   readonly #line: LibraryLine
   readonly #busy = new Set<Store<FileState>>()
   readonly #files = new Map<string, Store<FileState>>()
+  readonly #finishing = new Set<string>()
   #said = 0
   #whose: string | undefined
   #renewing: 'no' | 'now' | 'just' = 'no'
   readonly #serverDoes = new Map<FileKind, Promise<ReadonlySet<string> | undefined>>()
   #watching: Lifetime | undefined
   #going: (() => void) | undefined
+  #guard: Lifetime | undefined
 
   constructor(office: Office, door: Door, openersFor: (wire: Wire) => Openers) {
     this.#office = office
@@ -75,18 +80,21 @@ export class Connection {
     this.wire = new Wire(door, this.calls, this.pages.ticket)
     this.#openers = openersFor(this.wire)
     this.session = new Session(this.pages, this.calls, { came: (me) => { this.#came(me) }, isRenewing: () => this.#renewing === 'now' })
-    this.library = new Library(this.wire)
-    this.papers = new Papers(this.wire)
+    this.toApprove = this.#scope.store<readonly ToApprove[]>([])
+    this.sayings = this.#scope.store<readonly Saying[]>([])
+    this.leaving = this.#scope.store<readonly Leaving[]>([])
+    this.library = new Library(this.wire, this.#scope)
+    this.papers = new Papers(this.wire, this.#scope)
     this.#line = new LibraryLine(door, this.pages.ticket, (workspaces) => { this.#freshen(workspaces) })
-    this.people = new Resource(this.pages.people)
-    this.keys = new Resource(this.pages.keys)
-    this.invites = new Resource(this.pages.invites)
-    this.signingKeys = new Resource(this.pages.signingKeys)
-    this.ownerless = new Resource(this.pages.ownerless)
-    this.ways = new Resource(this.pages.ways)
-    this.sources = new Shelf(this.wire.source)
-    this.access = new Shelf(this.pages.access)
-    this.approvals = new Shelf<readonly ApprovalShown[]>((ids) => Promise.all(ids.split(' ').map(this.pages.approval)))
+    this.people = this.#scope.resource(this.pages.people)
+    this.keys = this.#scope.resource(this.pages.keys)
+    this.invites = this.#scope.resource(this.pages.invites)
+    this.signingKeys = this.#scope.resource(this.pages.signingKeys)
+    this.ownerless = this.#scope.resource(this.pages.ownerless)
+    this.ways = this.#scope.resource(this.pages.ways)
+    this.sources = this.#scope.shelf(this.wire.source)
+    this.access = this.#scope.shelf(this.pages.access)
+    this.approvals = this.#scope.shelf<readonly ApprovalShown[]>((ids) => Promise.all(ids.split(' ').map(this.pages.approval)))
   }
 
   readonly say = (message: string): void => {
@@ -129,18 +137,41 @@ export class Connection {
   readonly offered = (id: string): void => {
     if (this.library.entry(id) === undefined) this.calls.act('fetch', { id, what: 'outline', limit: 1 }).then(({ type, title = '' }) => { const kind = fileKinds.find((k) => k === type); if (kind !== undefined) this.library.learn({ id, kind, title }) }).catch((error: unknown) => { report(error, () => undefined) })
   }
-  readonly again = (id: string): void => { const file = this.#files.get(id); if (file !== undefined) { this.#let(file); file.put({ state: 'opening' }); void this.#open(id, file) } }
-  readonly prepare = (kind: FileKind): void => { this.#openers[kind]().catch((error: unknown) => { report(error, () => undefined) }) }
-  readonly leave = (id: string): void => {
+  readonly again = (id: string, kept: readonly Kept[] = []): void => {
     const file = this.#files.get(id)
+    if (file === undefined) return
+    this.#hostOf(id)?.close()
+    this.papers.forget(id)
+    file.put({ state: 'opening' })
+    void this.#open(id, file, kept)
+  }
+  readonly prepare = (kind: FileKind): void => { this.#openers[kind]().catch((error: unknown) => { report(error, () => undefined) }) }
+  readonly handOver = (id: string): void => { void this.#hostOf(id)?.finish() }
+  readonly finished = async (id: string): Promise<void> => {
+    const end = await this.#hostOf(id)?.finish()
+    if (end?.done === false) throw new Failure('unsaved', end.why)
+  }
+  readonly leave = (id: string): void => {
+    const host = this.#hostOf(id), ask = (why: string): void => { this.leaving.put([...this.leaving.view().filter((one) => one.id !== id), { id, title: host?.view().title ?? '', why }]) }
+    if (this.#finishing.has(id)) { ask('Your last changes are still being saved'); return }
+    const finished = host?.finish()
+    if (host === undefined || finished === undefined || isSaved(host.view())) { this.leaveAnyway(id); return }
+    this.#finishing.add(id)
+    void finished.then((end) => {
+      this.#finishing.delete(id)
+      if (this.#hostOf(id) !== host) return
+      if (end.done) this.leaveAnyway(id); else ask(end.why)
+    })
+  }
+  readonly stay = (id: string): void => { this.leaving.put(this.leaving.view().filter((one) => one.id !== id)) }
+  readonly leaveAnyway = (id: string): void => {
+    this.stay(id)
+    this.#hostOf(id)?.close()
     this.#files.delete(id)
-    if (file !== undefined) this.#let(file)
+    this.#office.drop(id)
   }
-  readonly revisionOf = (id: string): number | undefined => {
-    const now = this.#files.get(id)?.view()
-    return now?.state === 'open' ? now.opened.host.view().revision : undefined
-  }
-  readonly unsaved = (): number => [...this.#files.values()].reduce((sum, file) => { const now = file.view(); return sum + (now.state === 'open' ? now.opened.host.view().waiting : 0) }, 0)
+  readonly revisionOf = (id: string): number | undefined => this.#hostOf(id)?.view().revision
+  readonly isUnsaved = (id: string): boolean => { const host = this.#hostOf(id); return host !== undefined && !isSaved(host.view()) }
   readonly signedInAgain = (): void => { void this.session.again() }
 
   readonly wake = (): void => {
@@ -154,7 +185,7 @@ export class Connection {
     watching.listen<DocumentEventMap, 'visibilitychange'>(document, 'visibilitychange', () => { this.#watchLibrary() })
     watching.until(this.#line.rest)
     watching.listen<WindowEventMap, 'focus'>(window, 'focus', () => { if (this.#office.settings.signIn === undefined && this.session.view().state === 'out') this.signedInAgain(); else if (!this.#line.connected) this.#freshen([]) })
-    watching.listen<WindowEventMap, 'beforeunload'>(window, 'beforeunload', (event) => { if (this.unsaved() > 0) event.preventDefault() })
+    this.#guardWork()
     void this.session.who()
     this.#openAll()
   }
@@ -163,15 +194,34 @@ export class Connection {
       this.#going = undefined
       this.#watching?.close()
       this.#watching = undefined
-      for (const file of this.#files.values()) this.#let(file)
-      this.#files.clear()
+      for (const [id, file] of this.#files) this.#rested(id, file)
     })
   }
+  #guardWork(): void {
+    if (this.#guard !== undefined) return
+    this.#guard = new Lifetime()
+    this.#guard.listen<WindowEventMap, 'beforeunload'>(window, 'beforeunload', (event) => { if ([...this.#files.keys()].some(this.isUnsaved)) event.preventDefault() })
+  }
+  #rested(id: string, file: Store<FileState>): void {
+    const host = this.#hostOf(id)
+    void host?.finish()
+    const life = new Lifetime(), look = (): void => {
+      if (this.#watching !== undefined || this.#files.get(id) !== file) { life.close(); return }
+      if (host !== undefined && !isSaved(host.view())) return
+      life.close()
+      host?.close()
+      this.#files.delete(id)
+      if (this.#files.size === 0) { this.#guard?.close(); this.#guard = undefined }
+    }
+    if (host !== undefined) life.until(host.subscribe(look))
+    look()
+  }
+  #hostOf(id: string): WorkHost<HasMargin> | undefined { const now = this.#files.get(id)?.view(); return now?.state === 'open' ? now.opened.host : undefined }
 
   #watchLibrary(): void { if (document.visibilityState === 'hidden') this.#line.rest(); else if (this.#watching !== undefined && this.session.me !== undefined) this.#line.watch() }
   #freshen(workspaces: readonly string[]): void { if (this.session.me !== undefined) this.library.changedIn(workspaces).catch((error: unknown) => { report(error, () => undefined) }) }
   #openAll(): void { for (const id of this.#office.view().tabs) if (this.file(id).view().state !== 'open') void this.#open(id, this.file(id)) }
-  async #open(id: string, file: Store<FileState>): Promise<void> {
+  async #open(id: string, file: Store<FileState>, kept: readonly Kept[] = []): Promise<void> {
     const current = (): boolean => this.#files.get(id) === file && file.view().state !== 'open'
     if (this.#busy.has(file)) return
     this.#busy.add(file)
@@ -187,7 +237,7 @@ export class Connection {
       this.library.learn({ id, kind, title: about.title ?? snapshot.title })
       const [open, serverDoes] = await Promise.all([this.#openers[kind](), this.#editsOf(kind, id)])
       if (!current()) return
-      const { person } = me, opened = await open({ wire: this.wire, serverDoes, toReview: this.toReview, toApprove: (address, left, after = () => undefined) => { this.follow(outcomeOf(address), after, left) }, id, kind, snapshot: { ...snapshot, title: about.title ?? snapshot.title }, me: { id: person.id, name: person.name, colour: person.colour, connection: '' }, openFile: this.#office.open, othersChanged: () => { this.#office.mark(id) }, placed: (place) => { this.#office.placed(id, place) }, titled: (title) => { this.library.learn({ id, kind, title }) } })
+      const { person } = me, opened = await open({ wire: this.wire, serverDoes, toReview: this.toReview, toApprove: (address, left) => { this.follow(outcomeOf(address), () => undefined, left) }, id, kind, snapshot: { ...snapshot, title: about.title ?? snapshot.title }, me: { id: person.id, name: person.name, colour: person.colour, connection: '' }, openFile: this.#office.open, othersChanged: () => { this.#office.mark(id) }, kept, mayLess: (words) => { this.again(id, words) }, endedFor: () => { this.#forget(id) }, placed: (place) => { this.#office.placed(id, place) }, titled: (title) => { this.library.learn({ id, kind, title }) } })
       if (!current()) { opened.host.close(); return }
       file.put({ state: 'open', opened })
       this.#toPlace(id, opened)
@@ -201,17 +251,16 @@ export class Connection {
     return known
   }
   #toPlace(id: string, opened: Opened): void { const place = this.#office.takePlace(id); if (place !== undefined) opened.host.goTo(place) }
-  #let(file: Store<FileState>): void {
-    const now = file.view()
-    if (now.state !== 'open') return
-    const { host } = now.opened, close = this.#life.after(toFinishSaving, host.close)
-    void host.settled().then(() => { close(); host.close() })
+  #forget(id: string): void {
+    this.papers.forget(id)
+    this.access.clear((key) => key === id)
+    this.approvals.clear()
+    this.sources.clear()
   }
   readonly signOut = async (): Promise<void> => {
-    const unsaved = this.unsaved()
-    if (unsaved > 0) throw new Failure('unsaved', `${unsaved === 1 ? 'One change is' : `${unsaved} changes are`} not saved yet. Wait a moment, and sign out then`)
-    this.#startAfresh()
+    await Promise.all([...this.#files.keys()].map(this.finished))
     await this.session.signOut()
+    this.#startAfresh()
   }
   #came(me: Me): void {
     this.#renewing = 'no'
@@ -222,10 +271,12 @@ export class Connection {
     this.#watchLibrary()
   }
   #startAfresh(): void {
-    for (const file of this.#files.values()) { const now = file.view(); if (now.state === 'open') now.opened.host.close() }
-    for (const id of this.#office.view().tabs) this.#office.close(id)
-    for (const shelf of [this.access, this.approvals, this.papers.history, this.papers.draft, this.papers.comparison]) shelf.clear()
-    this.library.clear()
+    this.calls.forgetPerson()
+    for (const id of this.#files.keys()) this.#hostOf(id)?.close()
+    this.#files.clear()
+    this.#serverDoes.clear()
+    this.#scope.clear()
+    this.#office.clear()
     this.#line.rest()
     this.#whose = undefined
   }

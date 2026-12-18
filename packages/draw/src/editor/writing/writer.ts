@@ -6,10 +6,10 @@ import { fillField, readField, takeKeys, type FieldText } from '../hooks/text-fi
 import { Followers } from '../hooks/use-part.ts'
 import { nothingChosen, samePlace, savedOffset, withDraft, writing, type Draft, type Spot, type Stretch, type Writing, type WritingEvent } from '../states/writing.ts'
 import { fieldChange } from './field-change.ts'
-import { followed, remember, shifted, type Remembered } from './following.ts'
+import { fits, followed, remember, shifted, stillThere, type Remembered } from './following.ts'
 import { goFrom, stepFrom, type Going, type WordStop } from './going.ts'
 import { meaningOf, type Erasing, type KeyPress } from './keys.ts'
-import { markBefore, wholeLetter } from './steps.ts'
+import { letterBefore, wholeLetter, withoutLastMark } from './steps.ts'
 import { stretchOf, textBetween, type Point, type WrittenText } from './written-text.ts'
 
 export interface WritingHost {
@@ -20,6 +20,8 @@ export interface WritingHost {
   readonly scroller: () => HTMLElement | undefined
   readonly reveal: (spot: Spot) => void
   readonly begins: (block: string) => void
+  readonly ends: () => void
+  readonly fitted: () => void
   readonly write: (over: Stretch, text: string) => Spot | undefined
   readonly enter: (over: Stretch) => Spot | undefined
   readonly tab: (back: boolean) => boolean
@@ -33,6 +35,8 @@ export interface WritingHost {
 }
 const pause = 700, longest = 2_500, mostInField = 20_000
 
+export interface Taken { readonly clip: Clip; readonly erase: () => boolean }
+
 export class Writer {
   readonly host: WritingHost
   readonly followers = new Followers()
@@ -41,6 +45,9 @@ export class Writer {
   #field: HTMLTextAreaElement | undefined
   #shown: FieldText = { text: '', from: 0, to: 0 }
   #composing = false
+  #over: Pick<Writing, 'anchor' | 'head'> | undefined
+  #composed = ''
+  #clashes = false
   #focused = false
   #mark: Frame | undefined
   #began = 0
@@ -51,6 +58,7 @@ export class Writer {
   get state(): Writing { return this.#state }
   get draft(): Draft | undefined { return this.#state.draft }
   get focused(): boolean { return this.#focused }
+  get composed(): string { return this.#composed }
   get mark(): Frame | undefined { return this.#mark }
   get over(): Stretch { return stretchOf(this.text, this.#state) }
   get nothingChosen(): boolean { return nothingChosen(this.#state) }
@@ -80,7 +88,7 @@ export class Writer {
   }
   readonly takeKeys = (): void => { takeKeys(this.#field) }
   readonly #focusChanged = (on: boolean): void => {
-    if (!on) { this.#composing = false; this.settle() }
+    if (!on) { this.composeEnded(); this.settle() }
     this.#focused = on
     if (on && this.#field !== undefined) fillField(this.#field, this.#shown)
     this.followers.tell('state')
@@ -98,7 +106,7 @@ export class Writer {
   }
   #remember(): void { const text = this.host.text(), { anchor, head, draft } = this.#state, saved = (spot: Spot): Spot => ({ ...spot, at: savedOffset(draft, spot.block, spot.at) }); this.#known = { anchor: remember(text, saved(anchor)), head: remember(text, saved(head)) } }
   #drafted(first: boolean, draft: Draft): void {
-    if (first) { this.#began = performance.now(); this.host.begins(draft.block) }
+    if (first) { this.#clashes = false; this.#began = performance.now(); this.host.begins(draft.block) }
     this.#stopPause()
     if (!this.#composing && this.#state.draft === draft) this.#stopPause = this.#lifetime.after(Math.max(0, Math.min(pause, longest - performance.now() + this.#began)), this.settle)
   }
@@ -109,7 +117,7 @@ export class Writer {
     if (draft === undefined || this.#composing) return
     const saved = this.host.text().textOf(draft.block) ?? '', old = saved.slice(draft.from, draft.to)
     this.#state = writing.step(this.#state, { kind: 'written' })
-    if (old === draft.text) { this.#after(); return }
+    if (old === draft.text) { this.#after(); this.host.ends(); return }
     const least = Math.min(old.length, draft.text.length)
     let same = 0, tail = 0
     while (same < least && old.charCodeAt(same) === draft.text.charCodeAt(same)) same++
@@ -120,13 +128,17 @@ export class Writer {
     const done = this.host.write({ from: at(draft.from + same), to: at(draft.to - tail) }, draft.text.slice(same, draft.text.length - tail))
     this.#state = writing.step(this.#state, { kind: 'moved', ...(done === undefined ? { anchor: at(draft.from), head: at(draft.from) } : { anchor, head }) })
     this.#after()
+    this.host.ends()
   }
   #after(): void { this.#remember(); this.#writeField(); this.followers.tell('state'); this.host.changed() }
   readonly drop = (): Draft | undefined => {
     const { draft } = this.#state
     this.#stopPause()
     this.#composing = false
+    this.#over = undefined
+    if (this.#composed !== '') { this.#composed = ''; this.#after(); this.host.ends() }
     this.send({ kind: 'dropped' })
+    if (draft !== undefined) this.host.ends()
     return draft
   }
   readonly fileChanged = (): void => {
@@ -135,7 +147,9 @@ export class Writer {
     const text = this.host.text(), { draft } = this.#state
     if (draft !== undefined) {
       const now = text.textOf(draft.block), was = known.head.text
-      if (now === undefined) { this.drop(); this.host.lost(draft.text) } else if (now !== was) { const from = shifted(was, now, draft.from); this.send({ kind: 'rebased', from, to: Math.max(from, shifted(was, now, draft.to)) }) }
+      if (now === undefined) { this.host.lost(draft.text); this.drop(); return }
+      if (now !== was) { const from = shifted(was, now, draft.from); this.#clashes ||= !fits(was, now, draft); this.send({ kind: 'rebased', from, to: Math.max(from, shifted(was, now, draft.to)) }) }
+      if (!this.#clashes) this.host.fitted()
       return
     }
     const anchor = followed(text, known.anchor), head = samePlace(known.anchor.spot, known.head.spot) ? anchor : followed(text, known.head)
@@ -172,12 +186,26 @@ export class Writer {
     this.#shown = want
     if (now.text !== want.text || now.from !== want.from || now.to !== want.to) fillField(this.#field, want)
   }
-  readonly composeBegan = (): void => { if (this.host.mayWrite()) { this.#composing = true; if (this.#state.anchor.block !== this.#state.head.block) this.write('') } }
+  readonly composeBegan = (): void => {
+    if (!this.host.mayWrite()) return
+    this.#composing = true
+    this.#over = this.nothingChosen ? undefined : { anchor: this.#state.anchor, head: this.#state.head }
+  }
   readonly composeEnded = (): void => {
     if (!this.#composing) return
+    const over = this.#over, goesAcross = over !== undefined && over.anchor.block !== over.head.block
     this.#composing = false
+    this.#over = undefined
+    this.#composed = ''
+    if (goesAcross && this.#field !== undefined && fieldChange(this.#shown, readField(this.#field))?.text === '') { this.#after(); this.host.ends(); return }
     this.#read(false)
     const { draft } = this.#state
+    if (over !== undefined && draft?.text === '') {
+      const from = { block: draft.block, at: draft.from }, to = { block: draft.block, at: draft.to }, isBack = over.head.at < over.anchor.at
+      this.drop()
+      this.choose(isBack ? to : from, isBack ? from : to)
+      return
+    }
     if (draft?.composing !== undefined) this.send({ kind: 'type', typed: { block: draft.block, from: this.#state.head.at, to: this.#state.head.at, shown: this.text.textOf(draft.block) ?? '', text: '', caret: this.#state.head.at, composing: undefined } })
     this.#writeField()
   }
@@ -187,13 +215,20 @@ export class Writer {
     if (!this.host.mayWrite()) { this.#writeField(); return }
     const after = readField(this.#field), change = fieldChange(this.#shown, after), { anchor, head } = this.#state
     if (change === undefined) { if (composing && (after.from !== this.#shown.from || after.to !== this.#shown.to)) this.#shown = after; return }
-    this.#shown = after
     const { from, to, text } = change
-    if (anchor.block !== head.block) { this.write(text); return }
+    if (anchor.block !== head.block) { if (composing) this.#composeAcross(text); else this.write(text); return }
+    this.#shown = after
     if (/[\n\r]/.test(text)) { this.#composing = false; this.#writeField(); this.write(text); return }
     const { block } = head, shown = this.text.textOf(block) ?? '', start = composing ? Math.min(from, this.#state.draft?.composing?.from ?? from) : from
     this.send({ kind: 'type', typed: { block, shown, from, to, text, caret: after.to, composing: composing ? { from: start, to: Math.max(from + text.length, after.to) } : undefined } })
     this.host.reveal(this.#state.head)
+  }
+  #composeAcross(text: string): void {
+    if (this.#composed === '' && text !== '') this.host.begins(this.over.from.block)
+    this.#composed = text
+    this.host.reveal(this.#state.head)
+    this.followers.tell('state')
+    this.host.changed()
   }
   readonly selected = (): void => {
     if (this.#field === undefined || this.#composing) return
@@ -216,10 +251,10 @@ export class Writer {
     const { text } = this, { head } = this.#state, back = what.endsWith('Before'), words = text.textOf(head.block) ?? '', line = text.lineOf(head)
     if (this.nothingChosen && (head.at === 0 || words === '') && back || !this.nothingChosen) { this.settle(); if (this.host.erase(what)) return }
     if (!this.nothingChosen) { this.eraseChosen(); return }
-    const to = what === 'letterBefore' && head.at > 0 ? { block: head.block, at: markBefore(words, head.at) } : what.startsWith('line') ? (back ? line.from === head.at ? stepFrom(text, head, -1, 'letter', 'end') : { block: head.block, at: line.from } : head.at >= words.length ? stepFrom(text, head, 1, 'letter', 'end') : { block: head.block, at: words.length }) : stepFrom(text, head, back ? -1 : 1, what.startsWith('word') ? 'word' : 'letter', this.#wordStop)
+    const to = what === 'letterBefore' && head.at > 0 ? { block: head.block, at: letterBefore(words, head.at) } : what.startsWith('line') ? (back ? line.from === head.at ? stepFrom(text, head, -1, 'letter', 'end') : { block: head.block, at: line.from } : head.at >= words.length ? stepFrom(text, head, 1, 'letter', 'end') : { block: head.block, at: words.length }) : stepFrom(text, head, back ? -1 : 1, what.startsWith('word') ? 'word' : 'letter', this.#wordStop)
     if (samePlace(to, head)) return
     if (to.block !== head.block) { this.settle(); this.#place(this.host.write(back ? { from: to, to: head } : { from: head, to }, '')); return }
-    this.#typeOver(Math.min(to.at, head.at), Math.max(to.at, head.at), '')
+    this.#typeOver(Math.min(to.at, head.at), Math.max(to.at, head.at), what === 'letterBefore' ? withoutLastMark(words.slice(to.at, head.at)) : '')
   }
   readonly eraseChosen = (): void => {
     const { from, to } = this.over
@@ -251,6 +286,23 @@ export class Writer {
   }
   #turnBack(): void { this.settle(); this.host.undo() }
   #turnForward(): void { this.settle(); this.host.redo() }
+  #held(): () => Stretch | undefined {
+    this.settle()
+    const there = stillThere(this.text, this.over)
+    return () => {
+      if (!this.#lifetime.open || this.#composing || !this.host.mayWrite()) return undefined
+      this.settle()
+      return there(this.text)
+    }
+  }
+  readonly taken = (): Taken | undefined => {
+    const clip = this.copy(), held = this.#held()
+    return clip === undefined ? undefined : { clip, erase: () => { const over = held(); if (over !== undefined) this.host.write(over, ''); return over !== undefined } }
+  }
+  readonly pasteLater = (): ((clip: Clip) => boolean) => {
+    const held = this.#held()
+    return (clip) => { const over = held(); if (over === undefined) return false; this.choose(over.from, over.to); this.paste(clip, []); return true }
+  }
   readonly copy = (): Clip | undefined => { this.settle(); if (this.nothingChosen) return undefined; return this.host.copied(this.over, this.words) }
   readonly paste = (clip: Clip, files: readonly File[]): void => { if (!this.host.mayWrite()) return; this.settle(); this.host.paste(clip, files) }
 }

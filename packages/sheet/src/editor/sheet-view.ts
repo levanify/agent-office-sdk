@@ -1,31 +1,30 @@
-import type { FileHost, PersonHere, RawEdit } from '@office/core'
+import type { Draft, FileHost, RawEdit } from '@office/core'
 import type { FontBook } from '@office/draw'
-import { fillField, Followers, Lifetime, LinkStates, NamesShown, nothingHasKeys, oncePerFrame, onPage, PageFonts, plainMessage, readField, type Scrolled, scrolledTo, scrollTo, takeKeys, watchSize, writeField, writingElsewhere } from '@office/draw/editor'
+import { Followers, Lifetime, LinkStates, NamesShown, oncePerFrame, onPage, PageFonts, plainMessage, type Scrolled, scrolledTo, scrollTo, takeKeys, watchSize, writingElsewhere } from '@office/draw/editor'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
 import type { Cell } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
-import { placeOfCell } from '../model/place.ts'
 import type { InputRule, SheetParts } from '../model/sheet-parts.ts'
 import type { CellStyle } from '../model/style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { SheetMetrics } from '../layout/sheet-metrics.ts'
-import { choiceOfKeys, drawingOfPlace, keysOfChoice, keysOfSpot, orderOfPlace, pickOfPlace, placeOfPick, spotOfKeys, startAt, type ChoiceKeys } from './choice-keys.ts'
+import { CellTyping } from './cell-typing.ts'
+import { choiceOfKeys, drawingOfPlace, keysOfChoice, keysOfSpot, orderOfPlace, pickOfPlace, placeOfPick, startAt, type ChoiceKeys } from './choice-keys.ts'
 import { groundOf, wholeMerges, type Ground } from './ground.ts'
 import { firstShown, stepTo, turnWithin, type Direction } from './moves.ts'
-import { suggestionsAt, wordsIn, type Suggestion } from './formula-words.ts'
+import { shapeOf } from './held-words.ts'
 import { extentOf, frameOnScreen, mostScrolled, panesOf, scrollToShow, type Panes } from './panes.ts'
 import { DrawingsHere } from './drawings-here.ts'
 import { placeOfField, type FieldPlace } from './field-place.ts'
-import { NamedCells, namesToType } from './named-cells.ts'
+import { NamedCells } from './named-cells.ts'
 import { ReadAloud } from './read-aloud.ts'
 import { listAt, marksOf, type SheetMarks } from './sheet-marks.ts'
 import { ChoiceTotals } from './totals.ts'
-import { typedEdits } from './typed-edits.ts'
 import { WaitingCells } from './waiting-cells.ts'
-import { wordsOfCell } from './cell-words.ts'
 import { boxOfPick, currentPick, oneCell, type Choice, type Pick, type Spot } from './states/choosing.ts'
-import { fieldOf, questionShown, sheetEditor, type EditorEvent, type SheetEditor, type Sent } from './states/sheet-editor.ts'
-import type { Begin, Typing } from './states/typing.ts'
+import type { Question } from './states/questions.ts'
+import { fieldOf, questionShown, sheetEditor, type EditorEvent, type SheetEditor } from './states/sheet-editor.ts'
+import { mayPoint } from './states/typing.ts'
 
 export type PanelName = 'format' | 'rules' | 'input' | 'names' | 'find' | 'comments' | 'trace' | 'checks' | 'page' | 'drawing' | 'tables' | 'files'
 export type DialogName = 'goalSeek' | 'sort' | 'link' | 'functions' | 'pasteSpecial' | 'size' | 'chart' | 'sensitivity' | 'calculation' | 'protect' | 'fileLink' | 'outside' | 'source'
@@ -34,7 +33,6 @@ export interface Copied { readonly id: string; readonly sheet: SheetId; readonly
 interface Kept { readonly choice: Choice; readonly x: number; readonly y: number; readonly zoom: number }
 interface Measured { readonly sheet: SheetReader; readonly version: number; readonly ground: Ground; readonly metrics: SheetMetrics; readonly marks: SheetMarks }
 export interface Look { readonly sheet: SheetId; readonly sheetName: string; readonly parts: SheetParts; readonly version: number; readonly choice: Choice; readonly address: string; readonly cell: Cell | undefined; readonly style: CellStyle; readonly canEdit: boolean }
-interface Suggested { readonly start: number; readonly end: number; readonly list: readonly Suggestion[]; readonly index: number }
 interface Pictures { readonly begin: (lifetime: Lifetime, book: () => WorkbookReader, fonts: FontBook, changed: () => void) => void }
 type Draw = (view: SheetView, canvas: HTMLCanvasElement, panes: Panes) => void
 
@@ -54,11 +52,9 @@ export class SheetView {
   #canvas: HTMLCanvasElement | undefined
   #scroller: HTMLElement | undefined
   #spacer: HTMLElement | undefined
-  #field: HTMLTextAreaElement | undefined
-  #writing = false
   #state: SheetEditor
   #keys: ChoiceKeys
-  #fieldKeys: ReturnType<typeof keysOfSpot> | undefined
+  #shape: string
   #version: number
   #panes: Panes | undefined
   #look: Look | undefined
@@ -77,12 +73,11 @@ export class SheetView {
   #renaming: SheetId | undefined
   #place: FieldPlace | undefined
   readonly pageFonts = new PageFonts()
+  readonly typing = new CellTyping(this)
   readonly read = new ReadAloud(this)
   readonly totals = new ChoiceTotals(this)
   readonly drawings = new DrawingsHere(this)
   readonly #names = new NamedCells()
-  #suggested: { readonly field: Typing | undefined; readonly by: object; readonly found: Suggested | undefined } | undefined
-  #suggest: { readonly text: string; readonly index: number; readonly closed: boolean } = { text: '', index: 0, closed: false }
   constructor(host: FileHost<WorkbookReader>, fonts: FontBook, draw: Draw, pictures: Pictures, place: string | undefined) {
     this.host = host
     this.fonts = fonts
@@ -95,9 +90,12 @@ export class SheetView {
     this.#state = sheetEditor.start({ sheet: sheet.id, choice })
     this.#keys = keysOfChoice(sheet, choice)
     this.#version = version
+    this.#shape = shapeOf(reader)
     this.#wish = asked ? { x: -1, y: -1 } : undefined
   }
   get state(): SheetEditor { return this.#state }
+  get keys(): ChoiceKeys { return this.#keys }
+  get shape(): string { return this.#shape }
   get book(): WorkbookReader { return this.host.view().reader }
   get panel(): PanelName | undefined { return this.#panel }
   get dialog(): DialogName | undefined { return this.#dialog }
@@ -157,11 +155,10 @@ export class SheetView {
     this.tags.begin(lifetime, this.host, this.ask)
     this.totals.begin(lifetime)
     this.#hostChanged()
-    if (this.#state.doing.kind === 'typing') this.#hold(this.#state.doing)
     lifetime.until(this.pageFonts.open())
     this.#wantFonts()
     lifetime.until(this.fonts.whenLate(this.#remeasure))
-    return () => { this.host.release(); lifetime.close() }
+    return () => { lifetime.close() }
   }
   #wantFonts(): void {
     const report = (): void => { this.say('We could not load every font of this file. Some text is drawn with another font') }
@@ -171,72 +168,13 @@ export class SheetView {
   readonly canvas = (element: HTMLCanvasElement): (() => void) => { this.#canvas = element; return () => { this.#canvas = undefined } }
   readonly scroller = (element: HTMLDivElement): (() => void) => { this.#scroller = element; return () => { this.#scroller = undefined } }
   readonly spacer = (element: HTMLDivElement): (() => void) => { this.#spacer = element; return () => { this.#spacer = undefined } }
-  readonly field = (element: HTMLTextAreaElement): (() => void) => { this.#field = element; this.#writeField(); if (nothingHasKeys()) takeKeys(element); return () => { this.#field = undefined } }
   readonly ask = (): void => { this.#ask() }
-  readonly takeKeys = (): void => { takeKeys(this.#field) }
-  readonly fieldChanged = (): void => {
-    if (this.#field === undefined || this.#writing) return
-    const now = readField(this.#field), { doing } = this.#state
-    if (doing.kind === 'typing') this.send({ kind: 'type', with: { kind: 'change', ...(/^[-+]?[\d.,]+%%$/.test(now.text) && now.to === now.text.length - 1 ? { text: now.text.slice(0, -1), from: now.to, to: now.to } : now) } })
-    else if (doing.kind === 'looking' && now.text !== '' && questionShown(this.#state) === undefined && this.canEdit) {
-      const percent = /^[-+]?[\d.]$/.test(now.text) && /%/.test(this.look.style.numberFormat), begun = this.#begin(now.text, 'quick', 'cell')
-      this.send({ kind: 'begin', field: percent ? { ...begun, text: `${now.text}%`, from: now.to, to: now.to } : { ...begun, from: now.from, to: now.to } })
-    } else this.#writeField()
-  }
-  readonly caretMoved = (): void => {
-    if (this.#field === undefined || this.#writing || this.#state.doing.kind !== 'typing') return
-    const { from, to } = readField(this.#field)
-    this.send({ kind: 'type', with: { kind: 'caret', from, to } })
-  }
-  #begin(text: string, way: Begin['way'], place: Begin['place']): Begin { return { sheet: this.#state.sheet, at: this.#state.choice.active, text, original: undefined, way, place } }
-  readonly typeIn = (text: string | undefined, place: Begin['place'], caret?: number): void => {
-    if (!this.canEdit) { this.say('You can look at this file, and not change it'); return }
-    const original = wordsOfCell(this.book, this.sheet, this.#state.choice.active), field = text ?? original
-    this.send({ kind: 'begin', field: { ...this.#begin(field, 'full', place), original, ...(caret === undefined ? {} : { from: caret, to: caret }) } })
-    this.takeKeys()
-  }
-  #writeField(): void {
-    if (this.#field === undefined) return
-    const field = fieldOf(this.#state), now = readField(this.#field)
-    this.#writing = true
-    if (field === undefined) { if (now.text !== '') fillField(this.#field, { text: '', from: 0, to: 0 }) }
-    else if (now.text === '' || !this.#field.matches(':focus')) { if (now.text !== field.text || now.from !== field.from || now.to !== field.to) fillField(this.#field, field) }
-    else if (now.text !== field.text || now.from !== field.from || now.to !== field.to) writeField(this.#field, field)
-    this.#writing = false
-  }
-
-  get suggestions(): Suggested | undefined {
-    const field = fieldOf(this.#state), known = this.#suggested, by = this.#suggest
-    if (known?.field === field && known?.by === by) return known.found
-    const found = field === undefined || field.from !== field.to || by.closed && by.text === field.text ? undefined : suggestionsAt(wordsIn(field.text), field.to, namesToType(this.book))
-    this.#suggested = { field, by, found: found === undefined ? undefined : { ...found, index: by.text === field?.text ? Math.min(by.index, found.list.length - 1) : 0 } }
-    return this.#suggested.found
-  }
-  readonly suggest = (by: number | 'close'): void => {
-    const field = fieldOf(this.#state), now = this.suggestions
-    if (field === undefined || now === undefined) return
-    this.#suggest = by === 'close' ? { text: field.text, index: 0, closed: true } : { text: field.text, index: (now.index + by + now.list.length) % now.list.length, closed: false }
-    this.followers.tell('state')
-  }
-  readonly accept = (chosen?: Suggestion): void => {
-    const now = this.suggestions, one = chosen ?? now?.list[now.index]
-    if (now === undefined || one === undefined) return
-    this.send({ kind: 'type', with: { kind: 'swap', start: now.start, end: now.end, text: one.kind === 'function' ? `${one.text}(` : one.text } })
-    this.takeKeys()
-  }
-  readonly finish = (way?: Direction, how: 'here' | 'everywhere' | 'leaving' = 'here'): void => {
-    const field = fieldOf(this.#state)
-    if (field === undefined) return
-    const { ground } = this.measured(this.sheetOf(field.sheet)), { choice } = this.#state
-    if (how === 'leaving') this.forgetTab()
-    this.send({ kind: 'finish', choice: way === undefined ? choice : how === 'leaving' ? oneCell(stepTo(ground, choice.active, way)) : this.#after(ground, choice, way), everywhere: how === 'everywhere' })
-    this.revealActive()
-  }
+  readonly takeKeys = (): void => { takeKeys(this.typing.element) }
   readonly turn = (way: Direction): void => {
-    this.send({ kind: 'choose', with: { kind: 'replace', choice: this.#after(this.ground, this.#state.choice, way) } })
+    this.send({ kind: 'choose', with: { kind: 'replace', choice: this.after(this.ground, this.#state.choice, way) } })
     this.revealActive()
   }
-  #after(ground: Ground, choice: Choice, way: Direction): Choice {
+  readonly after = (ground: Ground, choice: Choice, way: Direction): Choice => {
     const inside = turnWithin(ground, choice, way)
     if (inside !== undefined) return { ...choice, ...inside }
     const across = way === 'left' || way === 'right', tabbed = this.#tabFrom
@@ -251,12 +189,9 @@ export class SheetView {
     const field = fieldOf(after), sheetChanged = after.sheet !== before.sheet
     if (sheetChanged) this.#keep(before)
     if (after.choice !== before.choice || sheetChanged) { this.#keys = keysOfChoice(field === undefined ? this.sheet : this.sheetOf(field.sheet), after.choice); this.#notice = undefined }
-    if (after.doing.kind === 'typing' && (before.doing.kind !== 'typing' || before.doing.attempt !== after.doing.attempt)) this.#hold(after.doing)
-    else if (after.doing.kind !== 'typing' && before.doing.kind === 'typing') { this.host.release(); this.#fieldKeys = undefined }
-    for (const sent of after.sending) if (!before.sending.includes(sent)) this.#deliver(sent)
+    this.typing.moved(before, after)
     if (questionShown(this.#state) !== undefined) this.#menu = undefined
     this.#hover = undefined
-    this.#writeField()
     this.followers.tell('state')
     this.ask()
   }
@@ -267,7 +202,8 @@ export class SheetView {
     this.#drawing = undefined
   }
   readonly showSheet = (id: string, choice?: Choice): void => {
-    const sheet = this.sheetOf(id)
+    const sheet = this.sheetOf(id), field = fieldOf(this.#state)
+    if (field !== undefined && sheet.id !== this.sheet.id && !mayPoint(field)) this.typing.finish()
     this.send({ kind: 'show', sheet: sheet.id, choice: choice ?? this.#kept.get(sheet.id)?.choice ?? oneCell(firstShown(this.measured(sheet).ground, { row: 1, column: 1 })) })
   }
   readonly forgetTab = (): void => { this.#tabFrom = undefined }
@@ -345,46 +281,35 @@ export class SheetView {
     this.ask()
   }
   #follow(): void {
-    const s = this.#state, field = fieldOf(s), home = this.book.sheets.find((sheet) => sheet.id === (field?.sheet ?? s.sheet)), shown = this.sheet
-    if (home === undefined) { const choice = oneCell(firstShown(this.ground, { row: 1, column: 1 })); this.send({ kind: 'moved', sheet: shown.id, choice, field: undefined, message: 'Somebody deleted the sheet you were typing in' }); return }
-    const choice = choiceOfKeys(home, this.#keys), at = this.#fieldKeys === undefined ? undefined : spotOfKeys(home, this.#fieldKeys)
-    this.send({ kind: 'moved', sheet: shown.id, choice, field: at, message: 'Somebody deleted the cell you were typing in' })
+    const s = this.#state, { doing } = s, shape = shapeOf(this.book), isSame = shape === this.#shape
+    this.#shape = shape
+    if (isSame) return
+    if (doing.kind === 'dragging' && doing.drag.kind !== 'object') this.send({ kind: 'cancel' })
+    const home = this.book.sheets.find((sheet) => sheet.id === (fieldOf(s)?.sheet ?? s.sheet)), shown = this.sheet, typed = home === undefined || doing.kind !== 'typing' ? undefined : this.typing.now(home, doing)
+    const choice = home === undefined ? oneCell(firstShown(this.ground, { row: 1, column: 1 })) : choiceOfKeys(home, this.#keys)
+    this.send({ kind: 'moved', sheet: shown.id, choice, field: typed?.field, pointing: typed?.pointing, message: home === undefined ? 'Somebody deleted the sheet you were typing in' : 'Somebody deleted the cell you were typing in' })
   }
-  #hold({ attempt, field }: { readonly attempt: number; readonly field: Begin }): void {
-    const sheet = this.sheetOf(field.sheet), keys = keysOfSpot(sheet, field.at)
-    this.#fieldKeys = keys
-    if (keys.row === undefined || keys.column === undefined) return
-    const taken = (person: PersonHere | undefined): void => { if (person !== undefined) this.send({ kind: 'taken', attempt, message: `${person.name} is typing in this cell` }) }
-    const report = (): void => { this.say('We cannot ask whether somebody else is typing in this cell') }
-    this.host.hold(placeOfCell(sheet.id, keys.row, keys.column)).then(taken, report)
-  }
-  #deliver(sent: Sent): void {
-    const sheet = this.sheetOf(sent.sheet), made = typedEdits(this.book, sheet, sent)
-    if ('confirm' in made) { this.send({ kind: 'saved', id: sent.id }); this.send({ kind: 'ask', question: { kind: 'confirm', says: made.says, yes: made.yes, message: made.confirm, edits: made.edits } }); return }
-    if ('message' in made) { this.send({ kind: 'notSaved', id: sent.id, message: made.message }); return }
-    const attempt = this.#request(made.edits, made.says)
-    this.send(attempt === undefined ? { kind: 'saved', id: sent.id } : { kind: 'notSaved', id: sent.id, message: plainMessage(attempt) })
-    if (attempt === undefined && made.notice !== undefined) this.say(made.notice)
-  }
-  #request(edits: readonly RawEdit[], says: string): string | undefined {
+  readonly request = (edits: readonly RawEdit[], says: string, draft?: Draft): string | undefined => {
     if (edits.length === 0) return undefined
-    const before = this.waiting.before(this.book, edits), attempt = this.host.edit(edits, says)
+    const before = this.waiting.before(this.book, edits), attempt = draft === undefined ? this.host.edit(edits, says) : draft.send(edits, says)
     if (attempt === undefined) this.waiting.made(this.book, edits, before)
     return attempt?.refusal.message
   }
-  readonly edit = (edits: readonly RawEdit[], says: string): boolean => {
-    const message = this.#request(edits, says)
+  readonly edit = (edits: readonly RawEdit[], says: string, shape = this.#shape): boolean => {
+    if (shape !== this.#shape) { this.send({ kind: 'ask', question: { kind: 'refused', says, message: 'Rows, columns or sheets have moved since you opened this, so its cells may not be the ones you mean. Nothing was changed. Look at the cells, and do it again' } }); return false }
+    const message = this.request(edits, says)
     if (message === undefined) { this.takeKeys(); return true }
     const allows = /"(\w+)": true/.exec(message)?.[1]
-    if (allows !== undefined && !edits.some((e) => e[allows] === true)) this.send({ kind: 'ask', question: { kind: 'confirm', says, yes: 'Do it anyway', message: plainMessage(message), edits: edits.map((e) => ({ ...e, [allows]: true })) } })
+    if (allows !== undefined && !edits.some((e) => e[allows] === true)) this.send({ kind: 'ask', question: { kind: 'confirm', says, yes: 'Do it anyway', message: plainMessage(message), edits: edits.map((e) => ({ ...e, [allows]: true })), shape } })
     else this.send({ kind: 'ask', question: { kind: 'refused', says, message: plainMessage(message) } })
     return false
   }
+  readonly agree = ({ id, edits, says, shape }: Extract<Question, { readonly kind: 'confirm' }>): void => { this.send({ kind: 'answered', id }); this.edit(edits, says, shape) }
   readonly addressOf = (pick: Pick, sheet: SheetReader = this.sheet): string => `${quotedSheet(sheet.name)}!${writeBox(boxOfPick(pick), pick.whole === 'sheet' ? 'rows' : pick.whole)}`
   readonly say = (notice: string | undefined): void => { this.#notice = notice; this.followers.tell('state') }
   readonly openPanel = (panel: PanelName | undefined): void => { this.#panel = panel === this.#panel ? undefined : panel; this.followers.tell('state'); if (this.#panel === undefined) this.takeKeys() }
   readonly openDialog = (dialog: DialogName | undefined): void => { this.#dialog = dialog; this.followers.tell('state'); if (dialog === undefined) this.keysAfterDialog() }
-  readonly keysAfterDialog = (): void => { this.#lifetime.frame(() => { if (this.#dialog === undefined && questionShown(this.#state) === undefined && !writingElsewhere(this.#field)) this.takeKeys() }) }
+  readonly keysAfterDialog = (): void => { this.#lifetime.frame(() => { if (this.#dialog === undefined && questionShown(this.#state) === undefined && !writingElsewhere(this.typing.element)) this.takeKeys() }) }
   readonly openMenu = (menu: MenuShown | undefined): void => { this.#menu = menu; this.#hover = undefined; this.followers.tell('state'); if (menu === undefined) this.takeKeys() }
   readonly rename = (sheet: SheetId | undefined): void => { this.#renaming = sheet; this.followers.tell('state'); if (sheet === undefined) this.takeKeys() }
   readonly keepCopied = (copied: Copied | undefined): void => { this.#copied = copied; this.followers.tell('state'); this.ask() }

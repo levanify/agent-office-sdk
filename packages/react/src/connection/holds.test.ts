@@ -1,33 +1,35 @@
 import { describe, expect, it } from 'vitest'
-import type { FromBrowser, PersonHere } from '@office/core'
+import type { FromBrowser, NotTaken } from '@office/core'
 import { Holds } from './holds.ts'
 
-const ben: PersonHere = { id: 'u_ben', name: 'Ben', colour: '#000000', connection: 'n_ben' }
+const byBen: NotTaken = { reason: 'locked', message: 'Ben is typing', by: { id: 'u_ben', name: 'Ben', colour: '#000000', connection: 'n_ben' } }
 const turnOf = (message: FromBrowser | undefined): number => { if (message?.kind !== 'hold') throw new Error('Nothing was asked'); return message.turn }
 
 describe('the lock on a place where somebody types', () => {
-  const ready = (): { readonly holds: Holds; readonly sent: FromBrowser[]; readonly told: string[] } => { const sent: FromBrowser[] = [], told: string[] = []; return { holds: new Holds((message) => { sent.push(message) }, () => true, (message) => { told.push(message) }), sent, told } }
+  const ready = (): { readonly holds: Holds; readonly sent: FromBrowser[]; readonly taken: string[] } => { const sent: FromBrowser[] = [], taken: string[] = []; return { holds: new Holds({ send: (message) => { sent.push(message) }, online: () => true, taken: (place) => { taken.push(place) } }), sent, taken } }
 
-  it('K27 waits for its own lock, and takes nothing from the answer to an attempt that ended', async () => {
-    const { holds, sent, told } = ready(), first = holds.hold('A1'), before = turnOf(sent.at(-1))
-    holds.release()
-    expect(await first).toBeUndefined()
-    let heard: string | undefined
-    const second = holds.hold('A1').then((by) => { heard = by?.name ?? 'free' }), now = turnOf(sent.at(-1))
+  it('K27 waits for its own lock, and takes nothing from the answer to an attempt that ended', () => {
+    const { holds, sent, taken } = ready()
+    holds.hold('A1')
+    const before = turnOf(sent.at(-1))
+    holds.letGo('A1')
+    holds.hold('A1')
+    const now = turnOf(sent.at(-1))
     expect(now).not.toBe(before)
     holds.granted(before)
-    expect(holds.refused(before, ben, 'Ben is typing')).toBe(true)
-    await Promise.resolve()
-    expect([heard, holds.unanswered, told]).toEqual([undefined, true, []])
-    holds.refused(now, ben, 'Ben is typing')
-    await second
-    expect([heard, holds.unanswered]).toEqual(['Ben', false])
+    expect(holds.refused(before, byBen)).toBe(true)
+    expect([holds.unanswered, taken]).toEqual([true, []])
+    holds.refused(now, byBen)
+    expect([holds.unanswered, taken]).toEqual([false, ['A1']])
   })
-  it('K27 lets go of the place before it asks for another one', () => {
+  it('K27 lets go of each place by itself, and asks for the others again when the line is back', () => {
     const { holds, sent } = ready()
-    void holds.hold('A1')
-    holds.granted(turnOf(sent.at(-1)))
-    void holds.hold('B1')
-    expect(sent.map((m) => (m.kind === 'hold' ? `hold ${m.place}` : m.kind))).toEqual(['hold A1', 'release', 'hold B1'])
+    holds.hold('A1')
+    holds.hold('B1')
+    holds.letGo('A1')
+    holds.letGo('A1')
+    holds.lineLost()
+    holds.lineBack()
+    expect(sent.map((m) => (m.kind === 'hold' ? `hold ${m.place}` : m.kind))).toEqual(['hold A1', 'hold B1', 'release', 'hold B1'])
   })
 })

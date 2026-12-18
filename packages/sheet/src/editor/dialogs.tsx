@@ -7,7 +7,7 @@ import { functionHelp } from './function-help.data.ts'
 import { FileLinkDialog, OutsideDialog, SourceDialog } from './file-dialogs.tsx'
 import { ChartDialog, GoalDialog, LinkDialog } from './further-dialogs.tsx'
 import { CalculationDialog, ProtectDialog, SensitivityDialog } from './model-dialogs.tsx'
-import type { Open } from './panel-fields.tsx'
+import { useEditAsOpened, type Open } from './panel-fields.tsx'
 import { setSize, sort, type LineKind, type PasteHow } from './raw-edits.ts'
 import { shownText } from './read-aloud.ts'
 import type { DialogName } from './sheet-view.ts'
@@ -18,10 +18,11 @@ const close = (view: Open['view']): void => { view.openDialog(undefined) }
 const cancel = (view: Open['view']): ReactNode => <Press says="Cancel" look="plain" onPress={() => { close(view) }} />
 interface Level { readonly id: number; readonly column: string; readonly way: 'up' | 'down' }
 function SortDialog({ view }: Open): ReactNode {
+  const edit = useEditAsOpened(view)
   const [box] = useState(() => dataBox(view)), [headings, setHeadings] = useState(() => hasHeadings(view, box)), columns = Array.from({ length: Math.min(200, box.toColumn - box.fromColumn + 1) }, (_, i) => box.fromColumn + i)
   const [levels, setLevels] = useState<readonly Level[]>(() => [{ id: 0, column: columnLetters(Math.min(box.toColumn, Math.max(box.fromColumn, view.state.choice.active.column))), way: 'up' }])
   const options = columns.map((c) => { const named = headings ? shownText(view, box.fromRow, c) : ''; return { value: columnLetters(c), says: named === '' ? `Column ${columnLetters(c)}` : named } }), change = (id: number, to: Partial<Level>): void => { setLevels(levels.map((l) => (l.id === id ? { ...l, ...to } : l))) }
-  const go = (): void => { close(view); view.edit([sort(addressOfBox(view, box), levels.map((l) => ({ column: l.column, descending: l.way === 'down' })), headings)], 'Sort') }
+  const go = (): void => { close(view); edit([sort(addressOfBox(view, box), levels.map((l) => ({ column: l.column, descending: l.way === 'down' })), headings)], 'Sort') }
   return <Question title={`Sort ${writeBox(box)}`} onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Sort" look="main" onPress={go} /></>}>
     <Tick says="The first row holds headings" on={headings} onTurn={setHeadings} />
     <div className="ao-levels">{levels.map((l, i) => <div key={l.id} className="ao-level"><Chosen says={i === 0 ? 'Sort by' : 'Then by'} value={l.column} options={options} onChoose={(column) => { change(l.id, { column }) }} /><Chosen says="Order" value={l.way} options={[{ value: 'up', says: 'Small to large' }, { value: 'down', says: 'Large to small' }]} onChoose={(way) => { change(l.id, { way }) }} /><Press says="Remove" look="plain" off={levels.length === 1} onPress={() => { setLevels(levels.filter((x) => x.id !== l.id)) }} /></div>)}</div>
@@ -30,7 +31,7 @@ function SortDialog({ view }: Open): ReactNode {
 }
 function FunctionsDialog({ view }: Open): ReactNode {
   const [search, setSearch] = useState(''), [chosen, setChosen] = useState<string>(), list = Object.entries(functionHelp).filter(([name, [, says]]) => `${name} ${says}`.toLowerCase().includes(search.toLowerCase())).sort(([a], [b]) => (a.startsWith(search.toUpperCase()) === b.startsWith(search.toUpperCase()) ? a.localeCompare(b) : a.startsWith(search.toUpperCase()) ? -1 : 1)), now = chosen ?? list[0]?.[0], help = list.find(([name]) => name === now)
-  const insert = (name: string): void => { close(view); const field = fieldOf(view.state); if (field === undefined) { const text = `=${name}()`; view.typeIn(text, 'cell', text.length - 1) } else { view.send({ kind: 'type', with: { kind: 'swap', start: field.from, end: field.to, text: `${name}(` } }); view.takeKeys() } }
+  const insert = (name: string): void => { close(view); const field = fieldOf(view.state); if (field === undefined) { const text = `=${name}()`; view.typing.typeIn(text, 'cell', text.length - 1) } else { view.send({ kind: 'type', with: { kind: 'swap', start: field.from, end: field.to, text: `${name}(` } }); view.takeKeys() } }
   return <Question title="Functions" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Use it" look="main" off={now === undefined} onPress={() => { if (now !== undefined) insert(now) }} /></>}>
     <input className="ao-input ao-wide" type="search" aria-label="Search functions" placeholder="Search by name or by what it does" value={search} onChange={(event) => { setSearch(event.currentTarget.value); setChosen(undefined) }} onKeyDown={(event) => { if (event.key === 'Enter' && now !== undefined) { event.preventDefault(); insert(now) } }} />
     <div className="ao-function-list" role="listbox" aria-label="Functions">{list.map(([name]) => <button key={name} type="button" role="option" aria-selected={name === now} className="ao-item" onClick={() => { setChosen(name) }} onDoubleClick={() => { insert(name) }}>{name}</button>)}</div>
@@ -48,8 +49,9 @@ function PasteDialog({ view }: Open): ReactNode {
   </Question>
 }
 function SizeDialog({ view }: Open): ReactNode {
+  const edit = useEditAsOpened(view)
   const [pick] = useState(() => currentPick(view.state.choice)), box = boxOfPick(pick), [of, setOf] = useState<LineKind>(pick.whole === 'rows' ? 'rows' : 'columns'), now = useRead(view.host, () => { const { rows, columns } = view.measured().metrics; return of === 'rows' ? rows.size(box.fromRow) : columns.size(box.fromColumn) }), [typed, setTyped] = useState<string>(), size = Number(typed ?? now), most = of === 'rows' ? 409 : 1_800
-  const go = (to: number | 'fit'): void => { close(view); view.edit([setSize(of, addressOfBox(view, box, of), to)], of === 'rows' ? 'Row height' : 'Column width') }
+  const go = (to: number | 'fit'): void => { close(view); edit([setSize(of, addressOfBox(view, box, of), to)], of === 'rows' ? 'Row height' : 'Column width') }
   return <Question title="Size" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Fit to what is inside" look="plain" onPress={() => { go('fit') }} /><Press says="Set" look="main" off={!(size >= 0 && size <= most) || typed === ''} onPress={() => { go(size) }} /></>}>
     <div className="ao-pair"><Chosen says="Change" value={of} options={[{ value: 'columns', says: 'Column width' }, { value: 'rows', says: 'Row height' }]} onChoose={(to) => { setOf(to); setTyped(undefined) }} /><Entry says="Points" kind="number" value={typed ?? String(Math.round(now * 100) / 100)} onChange={setTyped} /></div>
   </Question>

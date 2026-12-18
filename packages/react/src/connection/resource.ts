@@ -24,6 +24,7 @@ export class Resource<T> {
   get finished(): boolean { return this.#used && !this.#store.watched }
   readonly view = (): Loaded<T> => this.#store.view()
   get subscribe(): Store<Loaded<T>>['subscribe'] { return this.#store.subscribe }
+  readonly clear = (): void => { this.#round++; this.#store.put({ state: 'loading' }); if (this.#store.watched) void this.refresh() }
   readonly refresh = async (): Promise<void> => {
     const round = ++this.#round
     const next = await this.#load().then((value): Loaded<T> => ({ state: 'ready', value }), (error: unknown): Loaded<T> => report(error))
@@ -47,11 +48,19 @@ export class Shelf<T> {
     return made
   }
   readonly near = (key: string): void => { const there = this.of(key); if (there.view().state === 'loading') void there.refresh() }
-  readonly clear = (): void => { this.#all.clear() }
+  readonly clear = (wanted: (key: string) => boolean = () => true): void => { for (const [key, resource] of this.#all) if (wanted(key)) { resource.clear(); if (!resource.watched) this.#all.delete(key) } }
   readonly isWatched = (key: string): boolean => this.#all.get(key)?.watched === true
   get watched(): readonly string[] { return [...this.#all.keys()].filter(this.isWatched) }
   readonly refresh = async (wanted: (key: string) => boolean = () => true): Promise<void> => {
     for (const [key, resource] of this.#all) if (resource.finished) this.#all.delete(key)
     await Promise.all([...this.#all].filter(([key, resource]) => resource.watched && wanted(key)).map(([, resource]) => resource.refresh()))
   }
+}
+
+export class Scope {
+  readonly #all: (() => void)[] = []
+  resource<T>(load: () => Promise<T>, staysFresh = false): Resource<T> { const made = new Resource(load, staysFresh); this.#all.push(made.clear); return made }
+  shelf<T>(load: (key: string) => Promise<T>, staysFresh = false): Shelf<T> { const made = new Shelf(load, staysFresh); this.#all.push(() => { made.clear() }); return made }
+  store<T>(first: T): Store<T> { const made = new Store(first); this.#all.push(() => { made.put(first) }); return made }
+  clear(): void { for (const each of this.#all) each() }
 }

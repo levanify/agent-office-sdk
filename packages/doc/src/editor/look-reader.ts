@@ -15,7 +15,7 @@ export class LookReader {
   #known: Look | undefined
   readonly forget = (): void => { this.#key = []; this.#known = undefined }
   readonly read = (view: DocView): Look => {
-    const { writer, nextLook } = view.writing, { canEdit, canSay, doc } = view, { anchor, head, draft } = writer.state, { picture } = view.state, key = [doc.version, anchor, head, draft, nextLook, canEdit, canSay, picture, view.laidOut], known = this.#known
+    const { writer, nextLook } = view.writing, { canEdit, canSay, doc } = view, { anchor, head, draft } = writer.state, { picture } = view.state, key = [doc, doc.version, anchor, head, draft, nextLook, canEdit, canSay, picture, view.laidOut], known = this.#known
     if (known !== undefined && key.length === this.#key.length && key.every((x, i) => x === this.#key[i])) return known
     const { from, to } = writer.over, chosen = !writer.nothingChosen, laid = view.pages, id = readBlockId(from.block), page = id === undefined ? undefined : laid.caretAt({ block: id, offset: from.at }, view.writing.near)?.page, shown = page === undefined ? undefined : stripOf(laid, from.block, page)?.strip.text
     const text = shown === undefined ? plainLook : textLookOf(shown, from.at, chosen), paragraph = shown === undefined ? plainParagraph : paragraphLookOf(doc, from.block, shown), words = from.block === to.block ? textIn(doc, from.block).slice(from.at, to.at) : ''

@@ -6,11 +6,13 @@ const partsOf = (tree: Tree): readonly Tree[] => {
   switch (tree.kind) {
     case 'value': case 'omitted': case 'array': case 'reference': case 'spot': case 'table': case 'name': return []
     case 'group': case 'spilled': case 'single': case 'minus': case 'plus': case 'percent': return [tree.of]
-    case 'range': case 'intersection': case 'union': case 'operation': return [tree.left, tree.right]
+    case 'range': case 'intersection': case 'union': return tree.of
+    case 'operation': return [tree.first, ...tree.rest.map((r) => r.right)]
     case 'apply': return [tree.what, ...tree.inputs]
     case 'call': return tree.inputs
   }
 }
+export const depthOf = (tree: Tree): number => 1 + partsOf(tree).reduce((most, part) => Math.max(most, depthOf(part)), 0)
 export const bindsWords = (tree: Tree): boolean => tree.kind === 'call' && (tree.name === 'LET' || tree.name === 'LAMBDA') || partsOf(tree).some(bindsWords)
 const called = (tree: Tree): readonly Mention[] => tree.kind === 'call' && tree.name !== 'LET' && tree.name !== 'LAMBDA' && functionNamed(tree.name) === undefined ? [{ kind: 'name', name: tree.name, sheet: undefined }] : []
 export const mentionsIn = (tree: Tree): readonly Mention[] => [...(tree.kind === 'name' || tree.kind === 'spot' || tree.kind === 'table' ? [tree] : called(tree)), ...partsOf(tree).flatMap(mentionsIn)]

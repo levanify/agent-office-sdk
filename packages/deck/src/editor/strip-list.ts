@@ -26,7 +26,7 @@ export class StripList {
   #room: HTMLElement | undefined
   #spots: { readonly slides: DeckReader['slides']; readonly sections: DeckReader['sections']; readonly spots: readonly Spot[] } | undefined
   #shown: StripShown | undefined
-  #drag: { readonly from: number; readonly lifetime: Lifetime; readonly began: boolean; readonly to: number | undefined } | undefined
+  #drag: { readonly by: number; readonly from: number; readonly lifetime: Lifetime; readonly began: boolean; readonly to: number | undefined } | undefined
   #wanted = ''
   constructor(view: DeckView) { this.#view = view }
   get spots(): readonly Spot[] {
@@ -59,24 +59,25 @@ export class StripList {
     const { x, y, height } = scrolledTo(element), to = spot.top < y + 8 ? spot.top - 8 : spot.top + spot.height > y + height ? spot.top + spot.height - height + 4 : y
     scrollTo(element, x, Math.max(0, to))
   }
-  readonly press = (id: string, event: { readonly shiftKey: boolean; readonly metaKey: boolean; readonly ctrlKey: boolean; readonly button: number; readonly clientY: number; readonly currentTarget: Element }): void => {
+  readonly press = (id: string, event: { readonly shiftKey: boolean; readonly metaKey: boolean; readonly ctrlKey: boolean; readonly button: number; readonly clientY: number; readonly pointerId: number; readonly currentTarget: Element }): void => {
+    if (this.#drag !== undefined && this.#drag.by !== event.pointerId) return
     const { choice, deck, canEdit } = this.#view, all = deck.slides.map((s) => String(s.id))
     if (event.button !== 0) { if (!choice.slides.includes(id)) this.#view.showSlide(id); return }
     if (event.shiftKey) { const a = all.indexOf(choice.slide), b = all.indexOf(id); this.#choose(choice.slide, all.slice(Math.min(a, b), Math.max(a, b) + 1)); return }
     if (event.metaKey || event.ctrlKey) { const slides = choice.slides.includes(id) ? choice.slides.filter((s) => s !== id) : [...choice.slides, id], [first] = slides; if (first !== undefined) this.#choose(choice.slides.includes(id) && id === choice.slide ? first : choice.slide, slides); return }
     const several = choice.slides.length > 1 && choice.slides.includes(id)
     if (!several) this.#view.showSlide(id)
-    if (canEdit) this.#begin(event.clientY, event.currentTarget.ownerDocument.defaultView, several ? id : undefined)
+    if (canEdit) this.#begin(event.pointerId, event.clientY, event.currentTarget.ownerDocument.defaultView, several ? id : undefined)
   }
   #choose(slide: string, slides: readonly string[]): void { this.#view.send({ kind: 'choose', with: { kind: 'slides', slide, slides } }) }
-  #begin(from: number, page: Window | null, alone: string | undefined): void {
+  #begin(by: number, from: number, page: Window | null, alone: string | undefined): void {
     if (page === null) return
     this.#drag?.lifetime.close()
     const lifetime = new Lifetime()
-    this.#drag = { from, lifetime, began: false, to: undefined }
-    lifetime.listen<WindowEventMap, 'pointermove'>(page, 'pointermove', (event) => { if (event.buttons === 0) this.#end(false, undefined); else this.#move(event.clientY) })
-    lifetime.listen<WindowEventMap, 'pointerup'>(page, 'pointerup', () => { this.#end(true, alone) })
-    lifetime.listen<WindowEventMap, 'pointercancel'>(page, 'pointercancel', () => { this.#end(false, undefined) })
+    this.#drag = { by, from, lifetime, began: false, to: undefined }
+    lifetime.listen<WindowEventMap, 'pointermove'>(page, 'pointermove', (event) => { if (event.pointerId !== by) return; if (event.buttons === 0) this.#end(false, undefined); else this.#move(event.clientY) })
+    lifetime.listen<WindowEventMap, 'pointerup'>(page, 'pointerup', (event) => { if (event.pointerId === by) this.#end(true, alone) })
+    lifetime.listen<WindowEventMap, 'pointercancel'>(page, 'pointercancel', (event) => { if (event.pointerId === by) this.#end(false, undefined) })
   }
   #move(at: number): void {
     const drag = this.#drag, element = this.#room

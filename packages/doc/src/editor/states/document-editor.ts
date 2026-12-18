@@ -1,9 +1,8 @@
 import { defineStates } from '@office/core'
 import { dragging, type Dragging, type DraggingEvent } from './dragging.ts'
-import { questions, type Question } from './questions.ts'
+import { questions, type Ask, type Question } from './questions.ts'
 
 export interface DocumentEditing { readonly picture: string | undefined; readonly drag: Dragging | undefined; readonly questions: readonly Question[]; readonly made: number }
-type Ask = Question extends infer Q ? (Q extends Question ? Omit<Q, 'id'> : never) : never
 export type EditingEvent =
   | { readonly kind: 'choosePicture'; readonly picture: string | undefined }
   | { readonly kind: 'drag'; readonly drag: Dragging }

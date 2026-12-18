@@ -18,14 +18,14 @@ const Member = z.object({ person_id: z.string(), administrator: z.boolean(), lef
 
 async function readKeys(from: string, privateKey: string) {
   const text = await ifThere(readFile(join(from, keysFile), 'utf8'))
-  if (text === undefined) throw new CannotMove(`There is no ${keysFile} in ${from}. It comes apart from the archive. Put both into one folder`)
+  if (text === undefined) throw new CannotMove('no_archive', `There is no ${keysFile} in ${from}. It comes apart from the archive. Put both into one folder`)
   const { archive, organisation, sealed } = KeysOutside.parse(JSON.parse(text)), inside = KeysInside.parse(JSON.parse(openedWith(createPrivateKey(privateKey), archive, sealed)))
   return { archive, organisation, ...inside, locks: inside.locks.map((l) => Buffer.from(l, 'base64')) }
 }
 type Keys = Awaited<ReturnType<typeof readKeys>>
 async function eachPiece(from: string, { archive, locks }: Keys, go: (piece: Piece) => Promise<void>): Promise<void> {
   const file = await ifThere(open(join(from, archiveFile), 'r'))
-  if (file === undefined) throw new CannotMove(`There is no ${archiveFile} in ${from}`)
+  if (file === undefined) throw new CannotMove('no_archive', `There is no ${archiveFile} in ${from}`)
   try { for await (const piece of piecesIn(file, archive, locks)) await go(piece) } finally { await file.close() }
 }
 async function lookInside(from: string, keys: Keys): Promise<{ readonly begin: Begin; readonly people: People['people'] }> {
@@ -36,21 +36,21 @@ async function lookInside(from: string, keys: Keys): Promise<{ readonly begin: B
     return Promise.resolve()
   })
   const [begin] = begins
-  if (begin?.organisation.id !== keys.organisation) throw new CannotMove('The keys and the archive do not belong together. Nothing was changed')
+  if (begin?.organisation.id !== keys.organisation) throw new CannotMove('damaged', 'The keys and the archive do not belong together. Nothing was changed')
   return { begin, people: members.filter((m) => m.left_at === null).map((m) => ({ person: m.person_id, name: persons.get(m.person_id)?.name ?? '', emailBefore: persons.get(m.person_id)?.email ?? '', administrator: m.administrator, signsInAs: null })).sort((a, b) => (a.name < b.name ? -1 : 1)) }
 }
 function coming(list: People, there: People['people']): readonly Coming[] {
   const known = new Map(there.map((p) => [p.person, p])), seen = new Set<string>(), come: Coming[] = []
-  if (list.approvedBy.trim() === '') throw new CannotMove(`Nobody has approved the list of people. An administrator writes their name at "approvedBy" in ${peopleFile}`)
-  if (list.people.length !== there.length || list.people.some((p) => !known.has(p.person)) || new Set(list.people.map((p) => p.person)).size !== there.length) throw new CannotMove(`Everybody in ${peopleFile} has to stay in the list. Whoever does not come along gets null at "signsInAs"`)
+  if (list.approvedBy.trim() === '') throw new CannotMove('not_approved', `Nobody has approved the list of people. An administrator writes their name at "approvedBy" in ${peopleFile}`)
+  if (list.people.length !== there.length || list.people.some((p) => !known.has(p.person)) || new Set(list.people.map((p) => p.person)).size !== there.length) throw new CannotMove('list', `Everybody in ${peopleFile} has to stay in the list. Whoever does not come along gets null at "signsInAs"`)
   for (const { person, signsInAs, administrator } of list.people) {
     if (signsInAs === null) continue
     const email = signsInAs.toLowerCase()
-    if (seen.has(email)) throw new CannotMove(`Two people in ${peopleFile} have the address ${email}`)
+    if (seen.has(email)) throw new CannotMove('list', `Two people in ${peopleFile} have the address ${email}`)
     seen.add(email)
     come.push({ person, email, administrator })
   }
-  if (!come.some((c) => c.administrator)) throw new CannotMove(`Nobody who comes along is an administrator. Give at least one of them an address and "administrator": true in ${peopleFile}`)
+  if (!come.some((c) => c.administrator)) throw new CannotMove('no_administrator', `Nobody who comes along is an administrator. Give at least one of them an address and "administrator": true in ${peopleFile}`)
   return come
 }
 class Unpacking {
@@ -72,13 +72,13 @@ class Unpacking {
         if (kind === 'end') this.#end = json(End, bytes)
       }
     } finally { await file.close() }
-    if (this.#end === undefined || this.#end.files !== this.#files || Object.entries(this.#end.rows).some(([table, n]) => this.#counts.get(table) !== n)) throw new CannotMove('The archive does not hold what it says. Nothing was changed')
+    if (this.#end === undefined || this.#end.files !== this.#files || Object.entries(this.#end.rows).some(([table, n]) => this.#counts.get(table) !== n)) throw new CannotMove('damaged', 'The archive does not hold what it says. Nothing was changed')
   }
   async #keepIfWhole(): Promise<void> {
     const its = this.#file
     if (its === undefined || this.#parts.length < its.parts) return
     const bytes = Buffer.concat(this.#parts)
-    if (bytes.length !== its.size) throw new CannotMove('A stored file in the archive is not whole. Nothing was changed')
+    if (bytes.length !== its.size) throw new CannotMove('damaged', 'A stored file in the archive is not whole. Nothing was changed')
     await this.#store.putAt(this.#organisation, its.path, bytes)
     this.#file = undefined
     this.#parts = []
@@ -87,7 +87,7 @@ class Unpacking {
 }
 export async function moveIn({ owner, files, from, privateKey }: MoveInOptions): Promise<MovedIn> {
   const keys = await readKeys(from, privateKey), { begin, people: there } = await lookInside(from, keys), list = join(from, peopleFile), ours = await ownMigrations(), { organisation } = begin
-  if (JSON.stringify(begin.migrations) !== JSON.stringify(ours)) throw new CannotMove('The two servers do not have the same version. Bring both up to the same one, then make the archive again')
+  if (JSON.stringify(begin.migrations) !== JSON.stringify(ours)) throw new CannotMove('other_version', 'The two servers do not have the same version. Bring both up to the same one, then make the archive again')
   const arriving: Arriving = { archive: keys.archive, organisation, openingPrint: keys.openingPrint, receipt: keys.receipt }, before = await isHere(owner, arriving), given = await ifThere(readFile(list, 'utf8'))
   const restricted = keys.locks.length - 1
   if (given === undefined) {
@@ -95,7 +95,7 @@ export async function moveIn({ owner, files, from, privateKey }: MoveInOptions):
     return { waitsFor: 'people', list }
   }
   const asked = People.safeParse(JSON.parse(given))
-  if (!asked.success) throw new CannotMove(`${peopleFile} cannot be read: ${z.prettifyError(asked.error)}`)
+  if (!asked.success) throw new CannotMove('list', `${peopleFile} cannot be read: ${z.prettifyError(asked.error)}`)
   const come = coming(asked.data, there), comes = new Set(come.map((c) => c.person)), answer: MovedIn = { waitsFor: 'opening', organisation: organisation.id, receipt: keys.receipt, restricted, stay: there.filter((p) => !comes.has(p.person)).map((p) => p.name) }
   if (before !== undefined) return answer
   const unpacking = new Unpacking(filesOnDisk(files), organisation.id)

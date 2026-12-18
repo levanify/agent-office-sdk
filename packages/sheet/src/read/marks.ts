@@ -4,7 +4,7 @@ import type { Box } from '../model/address.ts'
 import { crosses, sizeOf } from '../model/boxes.ts'
 import { shownValue, type Cell } from '../model/cell.ts'
 import { boxOfReference } from '../calculator/formula-reference.ts'
-import { headingsAbove, labelOf, layoutIn, rowsWithUnits, unitsOver } from '../model/meaning.ts'
+import { headingsAbove, labelOf, layoutIn, unitsOver } from '../model/meaning.ts'
 import { placeOfCell } from '../model/place.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { withoutNoise } from '../values/rounding.ts'
@@ -22,7 +22,6 @@ export class Marks {
   readonly #cited: readonly { readonly at: string; readonly says: string }[]
   readonly #labels = new Map<string, string>()
   readonly #units = new Map<string, readonly string[]>()
-  readonly #withUnits = new Map<string, readonly number[]>()
   readonly #counts = new CellCounts()
   readonly #said = new Map<string, string>()
   readonly #places = new Map<string, { readonly sheet: SheetReader; readonly box: Box } | undefined>()
@@ -37,7 +36,7 @@ export class Marks {
     if (rows === 1 && columns === 1) return `${place}|${print(JSON.stringify([this.#cell(sheet, box.fromRow, box.fromColumn), this.#unitsAt(sheet, box.fromRow)]))}`
     const filled: string[] = []
     eachFilled(sheet, box, (_cell, row, column) => { filled.push(this.#cell(sheet, row, column)) })
-    return `${place}|${print(JSON.stringify([rows, columns, filled, unitsOver(sheet, layoutIn(this.#book, sheet), box)]))}`
+    return `${place}|${print(JSON.stringify([rows, columns, filled, unitsOver(layoutIn(this.#book, sheet), box)]))}`
   }
   #cell(sheet: SheetReader, row: number, column: number): string {
     const key = `${sheet.id}/${row}/${column}`, made = this.#said.get(key) ?? this.#make(sheet, row, column)
@@ -45,10 +44,7 @@ export class Marks {
     return made
   }
   #unitsAt(sheet: SheetReader, row: number): readonly string[] {
-    const key = `${sheet.id}/${row}`, known = this.#units.get(key), layout = layoutIn(this.#book, sheet)
-    if (known !== undefined) return known
-    if (this.#units.size > 0 && !this.#withUnits.has(sheet.id)) this.#withUnits.set(sheet.id, rowsWithUnits(sheet, layout))
-    const made = unitsOver(sheet, layout, { fromRow: row, toRow: row }, this.#withUnits.get(sheet.id))
+    const key = `${sheet.id}/${row}`, made = this.#units.get(key) ?? unitsOver(layoutIn(this.#book, sheet), { fromRow: row, toRow: row })
     this.#units.set(key, made)
     return made
   }

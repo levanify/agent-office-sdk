@@ -32,7 +32,7 @@ export function SlideStrip({ view, id }: Open & { readonly id: string }): ReactN
     }
     if (matches('Mod+D', event, apple)) take(() => { run(view, 'copySlide') }); else if (matches('Mod+A', event, apple)) take(list.all); else if (matches('Mod+Z', event, apple)) take(() => { run(view, 'undo') }); else if (matches('Mod+Shift+Z', event, apple) || matches('Mod+Y', event, apple)) take(() => { run(view, 'redo') }); else if (matches('Mod+F', event, apple)) take(() => { run(view, 'find') }); else if (matches('Mod+Enter', event, apple)) take(() => { run(view, 'present') }); else if (matches('Mod+M', event, apple)) take(() => { run(view, 'newSlide') })
   }
-  return <div ref={room} className="ao-strip" role="listbox" aria-label="Slides" aria-multiselectable="true" tabIndex={0} aria-activedescendant={slide === '' ? undefined : `${id}-${slide}`} onScroll={tell} onKeyDown={keys}>
+  return <div ref={room} data-round="bar" className="ao-strip" role="listbox" aria-label="Slides" aria-multiselectable="true" tabIndex={0} aria-activedescendant={slide === '' ? undefined : `${id}-${slide}`} onScroll={tell} onKeyDown={keys}>
     <div className="ao-strip-tall" style={{ height: tall + 8 }}>
       {rows.map((row) => (row.kind === 'section' ? <div key={`s ${row.id}`} role="presentation" className="ao-strip-section" style={{ top: row.top, height: row.height }}>{row.name}</div> : <Slide key={row.id} view={view} row={row} high={pictureHeight} id={id} />))}
       {dropAt === undefined ? null : <div className="ao-strip-drop" style={{ top: dropAt - 8 }} />}

@@ -1,4 +1,5 @@
 import { namesInShort, type CellReply, type ChangedPlace, type ChangesAsked, type Place, type Recorded, type WhatChanged } from '@office/core'
+import { whereItShows } from '@office/draw'
 import { readBack, RecordedResults, type RecordedCell } from '../calculator/settle.ts'
 import type { Box } from '../model/address.ts'
 import { cellsIn, compact, contains } from '../model/boxes.ts'
@@ -22,7 +23,7 @@ const rangesOf = (cells: readonly Cellish[]): readonly Spotted[] =>
   [...Map.groupBy(cells, (c) => c.sheet)].flatMap(([sheet, its]) => compact(its.map((c) => boxAt(c.row, c.column))).map((box) => ({ sheet, box, whole: 'cells' as const })))
 
 export function changedPlaces(book: WorkbookReader, recorded: Recorded, { read, most }: ChangesAsked): WhatChanged {
-  const written = [...new Set(recorded.touched.flatMap((t) => ('writes' in t && t.what !== 'meaning' ? [t.writes] : [])))], areas: Spotted[] = [], other: ChangedPlace[] = []
+  const written = [...new Set(recorded.touched.flatMap((t) => ('writes' in t && t.what !== 'meaning' ? [whereItShows(book.margin, t.writes)] : [])))], areas: Spotted[] = [], other: ChangedPlace[] = []
   for (const place of written) {
     const spot = spotIn(book, place), at = shownAt(book, place)
     if (spot?.whole === 'cells') areas.push(spot); else if (at !== undefined) other.push({ place, shownAt: at, wrote: true })

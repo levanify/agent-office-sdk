@@ -1,9 +1,8 @@
-import { BrokenXml, namespaceOf, readXml, writeXml, type Element } from '@office/ooxml'
+import { BrokenXml, cutOff, elementEnd, namespaceOf, readXml, sheetDataEnd, tagEnd, writeXml, type Element } from '@office/ooxml'
 
 export interface Slice { readonly name: string; readonly text: string }
 export interface Sliced { readonly open: string; readonly children: readonly Slice[]; readonly close: string }
 
-const cutOff = (): never => { throw new BrokenXml('The file ends too early') }
 const unpaired = (name: string): never => { throw new BrokenXml(`<${name}> is not closed where it should be`) }
 function isPaired(text: string, name: string): boolean {
   if (text.includes('<![CDATA[')) return true
@@ -15,39 +14,12 @@ function isPaired(text: string, name: string): boolean {
   }
   return open === 0
 }
-function behind(text: string, mark: string, from: number): number {
-  const at = text.indexOf(mark, from)
-  return at < 0 ? cutOff() : at + mark.length
-}
-function tagEnd(text: string, from: number): number {
-  if (text.startsWith('<!--', from)) return behind(text, '-->', from)
-  if (text.startsWith('<![CDATA[', from)) return behind(text, ']]>', from)
-  if (text.startsWith('<?', from)) return behind(text, '?>', from)
-  for (let i = from; i < text.length; i++) {
-    const c = text.charCodeAt(i)
-    if (c === 62) return i + 1
-    if (c === 34 || c === 39) i = behind(text, text.charAt(i), i + 1) - 1
-  }
-  return cutOff()
-}
+function readsWhole(text: string): boolean { try { readXml(text); return true } catch (problem) { if (problem instanceof BrokenXml) return false; throw problem } }
 function nameAt(text: string, tag: number): string {
   let i = tag + 1
   for (let c = text.charCodeAt(i); c > 32 && c !== 47 && c !== 62; c = text.charCodeAt(i)) i++
   return text.slice(tag + 1, i)
 }
-export function elementEnd(text: string, start: number): number {
-  let i = tagEnd(text, start), deep = text.charCodeAt(i - 2) === 47 ? 0 : 1
-  while (deep > 0) {
-    const tag = text.indexOf('<', i)
-    if (tag < 0) return cutOff()
-    const next = text.charCodeAt(tag + 1)
-    i = tagEnd(text, tag)
-    if (next === 47) deep--
-    else if (next !== 33 && next !== 63 && text.charCodeAt(i - 2) !== 47) deep++
-  }
-  return i
-}
-
 export function slicesOf(text: string): Sliced {
   let start = text.indexOf('<')
   while (text.charCodeAt(start + 1) === 63 || text.charCodeAt(start + 1) === 33) start = text.indexOf('<', tagEnd(text, start))
@@ -60,11 +32,11 @@ export function slicesOf(text: string): Sliced {
     const tag = text.indexOf('<', at)
     if (tag > at) children.push({ name: '', text: text.slice(at, Math.min(tag, end)) })
     if (tag >= end) break
-    const child = nameAt(text, tag), last = child === 'sheetData' ? text.lastIndexOf('</sheetData>') : -1
+    const child = nameAt(text, tag)
     if (child.startsWith('/')) return unpaired(child.slice(1))
-    const to = last > tag ? last + 12 : elementEnd(text, tag), inside = text.slice(tag, to)
+    const to = child === 'sheetData' ? sheetDataEnd(text, tag) : elementEnd(text, tag), inside = text.slice(tag, to)
     if (to > end) return cutOff()
-    if (child === 'sheetData') for (const part of ['c', 'row']) if (!isPaired(inside, part)) return unpaired(part)
+    if (child === 'sheetData') { const apart = ['c', 'row'].find((part) => !isPaired(inside, part)); if (apart !== undefined && !readsWhole(inside)) return unpaired(apart) }
     children.push({ name: child, text: inside })
     at = to
   }

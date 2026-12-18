@@ -1,8 +1,9 @@
+import type { NonEmpty } from '@office/core'
 import type { Desk } from '../values/desk.ts'
 import { Block, Lambda, LeftOut, Range, Several, failed, failures, type Value } from '../values/value.ts'
 import { callOf, fitsCount, takeAt, takesOne, type Frame, type Run, type Words } from './call.ts'
 import type { SheetWords } from './formula-tokens.ts'
-import type { Operator, Tree } from './formula-tree.ts'
+import type { Operand, Tree } from './formula-tree.ts'
 import { functionNamed } from './function-list.ts'
 import { signWork, workFor, type Habits } from './operators.ts'
 import { isMany, spread } from './spreading.ts'
@@ -22,7 +23,7 @@ export const compile = (tree: Tree, arrays: boolean, place: Workplace): Run => n
 function holdsList(tree: Tree): boolean {
   if (tree.kind === 'array') return true
   if (tree.kind === 'group' || tree.kind === 'minus' || tree.kind === 'plus' || tree.kind === 'percent') return holdsList(tree.of)
-  if (tree.kind === 'operation') return holdsList(tree.left) || holdsList(tree.right)
+  if (tree.kind === 'operation') return holdsList(tree.first) || tree.rest.some((r) => holdsList(r.right))
   const f = tree.kind === 'call' ? functionNamed(tree.name) : undefined
   return tree.kind === 'call' && f !== undefined && tree.inputs.length <= f.most && f.takes.length + f.again.length > 0 && tree.inputs.some((input, i) => takesOne(f, i) && holdsList(input))
 }
@@ -46,10 +47,10 @@ class Compiler {
       case 'plus': return this.run(tree.of, inner)
       case 'minus': return this.#signed(tree.of, inner, (n) => 0 - n)
       case 'percent': return this.#signed(tree.of, inner, (n) => n / 100)
-      case 'range': return this.#joined(tree.left, tree.right, inner, (a, b) => a.sheet !== b.sheet ? failures.value : place.range(a.sheet, Math.min(a.fromRow, b.fromRow), Math.min(a.fromColumn, b.fromColumn), Math.max(a.toRow, b.toRow), Math.max(a.toColumn, b.toColumn)))
-      case 'intersection': return this.#joined(tree.left, tree.right, inner, overlap)
-      case 'union': { const left = this.run(tree.left, inner), right = this.run(tree.right, inner); return (frame) => united(left(frame), right(frame)) }
-      case 'operation': return this.#operation(tree.by, tree.left, tree.right, scope)
+      case 'range': return this.#joined(tree.of, inner, (a, b) => a.sheet !== b.sheet ? failures.value : place.range(a.sheet, Math.min(a.fromRow, b.fromRow), Math.min(a.fromColumn, b.fromColumn), Math.max(a.toRow, b.toRow), Math.max(a.toColumn, b.toColumn)))
+      case 'intersection': return this.#joined(tree.of, inner, overlap)
+      case 'union': { const all = tree.of.map((t) => this.run(t, inner)); return (frame) => united(all.map((run) => run(frame))) }
+      case 'operation': return this.#operation(tree.first, tree.rest, scope)
       case 'call': return this.#call(tree.name, tree.inputs, inner)
       case 'apply': { const what = this.run(tree.what, inner), inputs = tree.inputs.map((t) => this.run(t, inner)); return (frame) => this.#applied(what(frame), inputs, frame) }
     }
@@ -59,21 +60,23 @@ class Compiler {
     const lists = holdsList(of)
     return (frame) => { const v = run(frame); return scope.arrays && isMany(v) || lists && v instanceof Block ? spread(place, place.block(v), undefined, work) : work(place.one(v)) }
   }
-  #operation(by: Operator, leftTree: Tree, rightTree: Tree, scope: Scope): Run {
-    const inner = { ...scope, last: false }, left = this.run(leftTree, inner), right = this.run(rightTree, inner), place = this.#place, work = workFor(by, scope.last, place)
-    if (!scope.arrays && !holdsList(leftTree) && !holdsList(rightTree)) return (frame) => work(place.one(left(frame)), place.one(right(frame)))
+  #operation(firstTree: Tree, rest: NonEmpty<Operand>, scope: Scope): Run {
+    const inner = { ...scope, last: false }, first = this.run(firstTree, inner), place = this.#place
+    let lists = scope.arrays || holdsList(firstTree)
+    const steps = rest.map(({ by, right }, i) => { lists ||= holdsList(right); return { run: this.run(right, inner), work: workFor(by, scope.last && i === rest.length - 1, place), lists } })
     const taken = (value: Value): Value => scope.arrays || value instanceof Block ? value : place.one(value)
     return (frame) => {
-      const a = taken(left(frame)), b = taken(right(frame))
-      return isMany(a) || isMany(b) ? spread(place, blockOf(place, a), blockOf(place, b), work) : work(place.one(a), place.one(b))
+      let so: Value = first(frame)
+      for (const { run, work, lists: many } of steps) {
+        const a = many ? taken(so) : place.one(so), b = many ? taken(run(frame)) : place.one(run(frame))
+        so = isMany(a) || isMany(b) ? spread(place, blockOf(place, a), blockOf(place, b), work) : work(place.one(a), place.one(b))
+      }
+      return so
     }
   }
-  #joined(leftTree: Tree, rightTree: Tree, scope: Scope, join: (a: Range, b: Range) => Value): Run {
-    const left = this.run(leftTree, scope), right = this.run(rightTree, scope)
-    return (frame) => {
-      const a = left(frame), b = right(frame)
-      return a instanceof Range && b instanceof Range ? join(a, b) : failed(a) ? a : failed(b) ? b : failures.value
-    }
+  #joined([first, ...rest]: NonEmpty<Tree>, scope: Scope, join: (a: Range, b: Range) => Value): Run {
+    const left = this.run(first, scope), others = rest.map((t) => this.run(t, scope)), both = (a: Value, b: Value): Value => a instanceof Range && b instanceof Range ? join(a, b) : failed(a) ? a : failed(b) ? b : failures.value
+    return (frame) => others.reduce((a, run) => both(a, run(frame)), left(frame))
   }
   #name(name: string, sheet: SheetWords | undefined, scope: Scope): Run {
     const lower = name.toLowerCase(), place = this.#place
@@ -132,9 +135,7 @@ function overlap(a: Range, b: Range): Value {
   const fromRow = Math.max(a.fromRow, b.fromRow), fromColumn = Math.max(a.fromColumn, b.fromColumn), toRow = Math.min(a.toRow, b.toRow), toColumn = Math.min(a.toColumn, b.toColumn)
   return a.sheet !== b.sheet ? failures.value : fromRow > toRow || fromColumn > toColumn ? failures.null : new Range(a.sheet, fromRow, fromColumn, toRow, toColumn)
 }
-function united(a: Value, b: Value): Value {
-  if (failed(a)) return a
-  if (failed(b)) return b
-  const parts = [a, b].flatMap((v) => v instanceof Range ? [v] : v instanceof Several ? v.ranges : [])
-  return parts.length < 2 ? failures.value : new Several(parts)
+function united(all: readonly Value[]): Value {
+  const wrong = all.find(failed)
+  return wrong ?? (all.every((v) => v instanceof Range || v instanceof Several) ? new Several(all.flatMap((v) => v instanceof Range ? [v] : v instanceof Several ? v.ranges : [])) : failures.value)
 }

@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { isApple } from '@office/draw/editor'
+import { isApple, typesText } from '@office/draw/editor'
 import { quotedSheet, readSpot, writeBox } from '../model/address.ts'
 import { command, commands, run, runCommand, type Command, type CommandName } from './commands.ts'
 import { turnFixed } from './formula-words.ts'
@@ -25,7 +25,7 @@ export function matches(shortcut: string, event: Pick<Keys, 'key' | 'code' | 'al
   if (has('Mod')) return apple ? event.metaKey !== event.ctrlKey : event.ctrlKey && !event.metaKey
   return has('Ctrl') === event.ctrlKey && !event.metaKey
 }
-const withKeys = (event: Keys, apple: boolean): Command | undefined => Object.values<Command>(commands).find((c) => c.keys?.some((keys) => matches(keys, event, apple)) === true)
+const withKeys = (event: Keys, apple: boolean): Command | undefined => typesText(event, apple) ? undefined : Object.values<Command>(commands).find((c) => c.keys?.some((keys) => matches(keys, event, apple)) === true)
 export function shownKeys(name: CommandName, apple: boolean): string | undefined {
   const keys = command(name).keys?.[0]
   if (keys === undefined) return undefined
@@ -114,7 +114,7 @@ function gridKeys(view: SheetView, event: Keys): void {
   }
   if (event.key === 'Escape') { take(event, () => { view.keepCopied(undefined); view.say(undefined) }); return }
   const apple = isApple()
-  if (event.key === 'Backspace' && !mod && !apple) { take(event, () => { view.typeIn('', 'cell') }); return }
+  if (event.key === 'Backspace' && !mod && !apple) { take(event, () => { view.typing.typeIn('', 'cell') }); return }
   if (event.key === 'Backspace' && mod) { take(event, view.revealActive); return }
   const found = withKeys(event, apple)
   if (found !== undefined) take(event, () => { runCommand(view, found) })
@@ -146,15 +146,16 @@ function pointWithKeys(view: SheetView, event: Keys, field: Typing): boolean {
   return true
 }
 function fieldKeys(view: SheetView, event: Keys, field: Typing): void {
-  const { key } = event, mod = event.ctrlKey || event.metaKey, list = view.suggestions, apple = isApple()
+  const { key } = event, mod = event.ctrlKey || event.metaKey, list = view.typing.suggestions, apple = isApple()
   if (list !== undefined && !mod) {
-    if (key === 'ArrowDown' || key === 'ArrowUp') { take(event, () => { view.suggest(key === 'ArrowDown' ? 1 : -1) }); return }
-    if (key === 'Tab') { take(event, () => { view.accept() }); return }
-    if (key === 'Escape') { take(event, () => { view.suggest('close') }); return }
+    if (key === 'ArrowDown' || key === 'ArrowUp') { take(event, () => { view.typing.suggest(key === 'ArrowDown' ? 1 : -1) }); return }
+    if (key === 'Tab') { take(event, () => { view.typing.accept() }); return }
+    if (key === 'Escape') { take(event, () => { view.typing.suggest('close') }); return }
   }
   if (key === 'Enter' && (event.altKey || apple && event.ctrlKey && event.metaKey)) { take(event, () => { view.send({ kind: 'type', with: { kind: 'swap', start: field.from, end: field.to, text: '\n' } }) }); return }
-  if (key === 'Enter') { take(event, () => { if (mod) view.finish(undefined, 'everywhere'); else view.finish(event.shiftKey ? 'up' : 'down') }); return }
-  if (key === 'Tab') { take(event, () => { view.finish(event.shiftKey ? 'left' : 'right') }); return }
+  if (key === 'F6') { view.typing.finish(); return }
+  if (key === 'Enter') { take(event, () => { if (mod) view.typing.finish(undefined, 'everywhere'); else view.typing.finish(event.shiftKey ? 'up' : 'down') }); return }
+  if (key === 'Tab') { take(event, () => { view.typing.finish(event.shiftKey ? 'left' : 'right') }); return }
   if (key === 'Escape') { take(event, () => { view.send({ kind: 'cancel' }); view.revealActive() }); return }
   if (key === 'F2') { take(event, () => { view.send({ kind: 'type', with: { kind: 'turnWay' } }) }); return }
   if (key === 'F4' || apple && event.metaKey && key === 't') {
@@ -164,7 +165,7 @@ function fieldKeys(view: SheetView, event: Keys, field: Typing): void {
   }
   if (pointWithKeys(view, event, field)) return
   const way = arrows[key]
-  if (way !== undefined && field.way === 'quick' && !event.shiftKey && !mod && !event.altKey) { take(event, () => { view.finish(way, 'leaving') }); return }
+  if (way !== undefined && field.way === 'quick' && !event.shiftKey && !mod && !event.altKey) { take(event, () => { view.typing.finish(way, 'leaving') }); return }
   if (key === 'PageDown' || key === 'PageUp') { event.preventDefault(); return }
   if (mod && ['b', 'i', 'u', 'd', 'r', 'f', '1', 'k', 'h'].includes(key.toLowerCase())) event.preventDefault()
 }

@@ -1,3 +1,4 @@
+import { some, type NonEmpty } from '@office/core'
 import type { ErrorCode, Formula, Scalar } from '../model/cell.ts'
 import { errorCodes } from '../model/cell.ts'
 import { Unreadable, tokensIn, type SheetWords, type Token } from './formula-tokens.ts'
@@ -14,12 +15,14 @@ export type Tree =
   | { readonly kind: 'spot'; readonly sheet: SheetWords | undefined; readonly text: string }
   | { readonly kind: 'name'; readonly sheet: SheetWords | undefined; readonly name: string }
   | { readonly kind: 'table'; readonly table: string; readonly words: TableWords }
-  | { readonly kind: 'range' | 'intersection' | 'union'; readonly left: Tree; readonly right: Tree }
-  | { readonly kind: 'operation'; readonly by: Operator; readonly left: Tree; readonly right: Tree }
+  | { readonly kind: 'range' | 'intersection' | 'union'; readonly of: NonEmpty<Tree> }
+  | { readonly kind: 'operation'; readonly first: Tree; readonly rest: NonEmpty<Operand> }
   | { readonly kind: 'call'; readonly name: string; readonly inputs: readonly Tree[] }
   | { readonly kind: 'apply'; readonly what: Tree; readonly inputs: readonly Tree[] }
 
-const deepest = 64, mostInputs = 255
+export interface Operand { readonly by: Operator; readonly right: Tree }
+
+const deepest = 64, deepestSigns = 256, mostInputs = 255
 const levels = [['=', '<>', '<', '>', '<=', '>='], ['&'], ['+', '-'], ['*', '/'], ['^']] as const
 export const errorNamed = (text: string): ErrorCode => errorCodes.find((c) => c === text) ?? '#NAME?'
 export const tokensOf = (formula: Formula): readonly Token[] => formula.parts.flatMap((p): readonly Token[] => typeof p === 'string' ? tokensIn(p) : [{ kind: 'reference', reference: p }])
@@ -27,12 +30,19 @@ export const isReadable = (formula: Formula): boolean => { try { tokensOf(formul
 export const tokensRead = (formula: Formula): readonly Token[] => { try { return tokensOf(formula) } catch (problem) { if (problem instanceof Unreadable) return formula.parts.flatMap((p) => (typeof p === 'string' ? [] : [{ kind: 'reference', reference: p }])); throw problem } }
 const endsOperand = (t: Token | undefined): boolean => t !== undefined && (t.kind === 'reference' || t.kind === 'spot' || t.kind === 'table' || t.kind === 'word' || t.kind === 'error' || t.kind === 'mark' && (t.text === ')' || t.text === '#'))
 const startsOperand = (t: Token | undefined): boolean => t !== undefined && (t.kind === 'reference' || t.kind === 'spot' || t.kind === 'table' || t.kind === 'word' || t.kind === 'error' || t.kind === 'mark' && t.text === '(')
+const signs = [['-', 'minus'], ['+', 'plus'], ['@', 'single']] as const
+function joinedBy(kind: 'range' | 'intersection' | 'union', all: readonly Tree[]): Tree {
+  const of = some(all)
+  if (of === undefined) throw new Unreadable('Something is missing')
+  return of.length === 1 ? of[0] : { kind, of }
+}
 
 class TreeReader {
   readonly #tokens: readonly Token[]
   #at = 0
   #references = 0
   #deep = 0
+  #signs = 0
   constructor(tokens: readonly Token[]) {
     this.#tokens = tokens.filter((t, i) => t.kind !== 'space' || endsOperand(tokens[i - 1]) && startsOperand(tokens[i + 1]))
   }
@@ -46,42 +56,47 @@ class TreeReader {
   #take(text: string): boolean { const found = this.#is(text); if (found) this.#at++; return found }
   #must(text: string): void { if (!this.#take(text)) throw new Unreadable(`${text} is missing before ${this.#shown()}`) }
   #expression(unions: boolean): Tree {
-    let left = this.#level(0)
-    while (unions && this.#take(',')) left = { kind: 'union', left, right: this.#level(0) }
-    return left
+    const all = [this.#level(0)]
+    while (unions && this.#take(',')) all.push(this.#level(0))
+    return joinedBy('union', all)
   }
   #level(at: number): Tree {
     const operators = levels[at]
     if (operators === undefined) return this.#percent()
-    let left = this.#level(at + 1)
+    const first = this.#level(at + 1), rest: Operand[] = []
     for (;;) {
       const t = this.#tokens[this.#at], by = t?.kind === 'mark' ? operators.find((o) => o === t.text) : undefined
-      if (by === undefined) return left
+      if (by === undefined) { const all = some(rest); return all === undefined ? first : { kind: 'operation', first, rest: all } }
       this.#at++
-      left = { kind: 'operation', by, left, right: this.#level(at + 1) }
+      rest.push({ by, right: this.#level(at + 1) })
     }
   }
   #percent(): Tree {
-    let tree = this.#signed()
-    while (this.#take('%')) tree = { kind: 'percent', of: tree }
+    let tree = this.#signed(), signs = 0
+    while (this.#take('%')) { tree = { kind: 'percent', of: tree }; this.#notTooDeep(++signs) }
     return tree
   }
   #signed(): Tree {
-    if (this.#take('-')) return { kind: 'minus', of: this.#signed() }
-    if (this.#take('+')) return { kind: 'plus', of: this.#signed() }
-    if (this.#take('@')) return { kind: 'single', of: this.#signed() }
-    let left = this.#ranged()
-    while (this.#tokens[this.#at]?.kind === 'space') { this.#at++; left = { kind: 'intersection', left, right: this.#ranged() } }
-    return left
+    for (const [sign, kind] of signs) if (this.#take(sign)) return { kind, of: this.#inside(() => this.#signed()) }
+    const all = [this.#ranged()]
+    while (this.#tokens[this.#at]?.kind === 'space') { this.#at++; all.push(this.#ranged()) }
+    return joinedBy('intersection', all)
+  }
+  #notTooDeep(signs: number): void { if (signs > deepestSigns) throw new Unreadable(`There can be ${deepestSigns} brackets and signs inside each other`) }
+  #inside(read: () => Tree): Tree {
+    this.#notTooDeep(++this.#signs)
+    const tree = read()
+    this.#signs--
+    return tree
   }
   #ranged(): Tree {
-    let left = this.#finished()
-    while (this.#take(':')) left = { kind: 'range', left, right: this.#finished() }
-    return left
+    const all = [this.#finished()]
+    while (this.#take(':')) all.push(this.#finished())
+    return joinedBy('range', all)
   }
   #finished(): Tree {
     let tree = this.#operand()
-    for (;;) {
+    for (let signs = 0; ; this.#notTooDeep(++signs)) {
       if (this.#take('#')) tree = { kind: 'spilled', of: tree }
       else if (tree.kind !== 'value' && this.#take('(')) tree = { kind: 'apply', what: tree, inputs: this.#inputs() }
       else return tree
@@ -109,10 +124,10 @@ class TreeReader {
       case 'spot': return { kind: 'spot', sheet: t.sheet, text: t.text }
       case 'table': return { kind: 'table', table: t.table, words: readTableWords(t.text) }
       case 'word':
-        if (t.called) { this.#must('('); return { kind: 'call', name: t.sheet === undefined ? t.text : `${t.sheet.first}!${t.text}`, inputs: this.#inputs() } }
+        if (t.called) { this.#must('('); const inputs = this.#inputs(); return t.sheet === undefined ? { kind: 'call', name: t.text, inputs } : { kind: 'apply', what: { kind: 'name', sheet: t.sheet, name: t.text }, inputs } }
         return t.sheet === undefined && (t.text === 'TRUE' || t.text === 'FALSE') ? { kind: 'value', value: t.text === 'TRUE' } : { kind: 'name', sheet: t.sheet, name: t.text }
       case 'mark':
-        if (t.text === '(') { const of = this.#expression(true); this.#must(')'); return { kind: 'group', of } }
+        if (t.text === '(') { const of = this.#inside(() => this.#expression(true)); this.#must(')'); return { kind: 'group', of } }
         if (t.text === '{') return this.#array()
         break
       case 'space': case undefined:

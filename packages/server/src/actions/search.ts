@@ -19,6 +19,7 @@ export const search = (): Carried => carry(actions.search, {
       return { body: { results: [...spaces.map((w) => ({ id: w.id, type: 'workspace', title: w.name })), ...rows.map((r) => ({ id: r.id, type: r.type, title: r.title, ...latelyShown(r) }))], ...next } }
     }
     const { rows, next } = paged(await work.tx.all(finding.find, { words: JSON.stringify(askedWords(input.query)), where: input.where ?? null, type, skip, limit: input.limit + 1 }))
-    return { body: { results: rows.map((r) => ({ id: r.id, type: r.type, title: r.title, ...(r.shown_at === null ? {} : { place: r.shown_at }), ...(r.text === null ? {} : { text: r.text }), ...latelyShown(r) })), ...next } }
+    const stale = new Map((rows.length === 0 ? [] : await work.tx.all(finding.stale, { ids: [...new Set(rows.map((r) => r.id))] })).map((s) => [s.id, s.numbers]))
+    return { body: { results: rows.map((r) => ({ id: r.id, type: r.type, title: r.title, ...(stale.has(r.id) ? { notCurrent: stale.get(r.id) } : {}), ...(r.shown_at === null ? {} : { place: r.shown_at }), ...(r.text === null ? {} : { text: r.text }), ...latelyShown(r) })), ...next } }
   },
 })

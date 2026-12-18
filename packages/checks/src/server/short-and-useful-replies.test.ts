@@ -1,0 +1,72 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
+import { deck } from '@office/deck'
+import { doc } from '@office/doc'
+import { sheet } from '@office/sheet'
+import { good, listIn } from './test-office.ts'
+import { agentsOffice, Changed, model, slide, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
+
+const Edit = z.object({ name: z.string(), does: z.string(), takes: z.string(), example: z.unknown() }), Property = z.looseObject({ properties: z.record(z.string(), z.unknown()).optional() })
+const fieldsOf = (shape: unknown): readonly string[] => {
+  if (Array.isArray(shape)) return shape.flatMap(fieldsOf)
+  if (typeof shape !== 'object' || shape === null) return []
+  const its = Property.safeParse(shape), here = its.success ? Object.keys(its.data.properties ?? {}) : []
+  return [...here, ...Object.values(shape).flatMap(fieldsOf)]
+}
+const asked = {
+  spreadsheet: { edits: ['setCells', 'setStyle', 'fillCells', 'addSheet', 'renameSheet', 'setSheetView', 'setSize', 'setSensitivityTable', 'setName', 'citeSource', 'setPageSetup', 'mergeCells', 'addChart', 'setNote'], of: sheet, most: 16_000, all: 46_000 },
+  deck: { edits: ['addSlide', 'addTable', 'linkTo', 'updateLinks', 'setText', 'addShape', 'setTableCells', 'setTableLayout', 'setPosition', 'setTextStyle', 'setFooter', 'setNotes', 'setShapeStyle', 'setParagraphStyle', 'citeSource', 'setAxis', 'setSeries', 'setChartText'], of: deck, most: 22_000, all: 38_000 },
+  document: { edits: ['setText', 'insertBlocks', 'addFootnote', 'addChart', 'addCaption', 'setNamedStyle', 'setHeaderFooter', 'setTableCells', 'setTableLayout', 'addReference', 'setSection', 'addTable'], of: doc, most: 17_000, all: 40_000 },
+} as const
+describe('what an agent reads is short, in order and complete', () => {
+  let office: AgentsOffice, agent: WorkingAgent
+  const ids = new Map<string, string>(), id = (type: string): string => ids.get(type) ?? ''
+  beforeAll(async () => {
+    office = await agentsOffice()
+    agent = await office.agentFor(office.acme.boss)
+    ids.set('spreadsheet', await agent.makes('spreadsheet', 'Model', model))
+    ids.set('deck', await agent.makes('deck', 'Deck', slide(id('spreadsheet'))))
+    ids.set('document', await agent.makes('document', 'Memo', [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Revenue was 300 in 2026' }] }]))
+  }, 100_000)
+  afterAll(async () => { await office.close() })
+
+  it.each(Object.entries(asked))('T20 T18 describes the edits of a %s within a limit, with every field and an example that works', async (type, { edits, of, most, all }) => {
+    const has = of.edits.map((e) => e.name), names = edits.filter((e) => has.includes(e)), reply = await agent.does('fetch', { id: id(type), what: 'edits', place: names.join(' ') }), said = JSON.stringify({ edits: reply['edits'], shared: reply['shared'] })
+    expect(names).toEqual(edits)
+    expect(said.length).toBeLessThan(most)
+    const whole = await agent.does('fetch', { id: id(type), what: 'edits', place: has.join(' ') }), listed = listIn(whole, 'edits', Edit), text = JSON.stringify({ edits: whole['edits'], shared: whole['shared'] })
+    expect(text.length).toBeLessThan(all)
+    for (const edit of of.edits.filter((e) => e.name !== 'rename')) {
+      expect(listed.find((l) => l.name === edit.name)?.example).toEqual(edit.example)
+      for (const field of fieldsOf(z.toJSONSchema(edit.input, { io: 'input', unrepresentable: 'any' }))) expect(text, `${edit.name} ${field}`).toMatch(new RegExp(`\\b${field}\\b`))
+    }
+  }, 60_000)
+  it('T18 L05 names the place that a source was given to, in every type', async () => {
+    const web = 'https://example.com/report', places = { spreadsheet: 'Sheet1!B5', deck: 'Slide 1/Title 1', document: 'paragraph 1' }
+    for (const [type, at] of Object.entries(places)) expect(listIn(await agent.edits(id(type), [{ edit: 'citeSource', at, web }]), 'changes', Changed).map((c) => c.place), type).toEqual([expect.stringContaining(at) as unknown])
+  }, 60_000)
+  it('T18 says an empty cell in one word', async () => {
+    const { cells } = await agent.reads(id('spreadsheet'), 'Sheet1!B1:C2')
+    expect(cells).toEqual([[{ state: 'empty' }, { state: 'empty' }], [{ state: 'typed', value: '2026' }, { state: 'typed', value: 'Remark' }]])
+  }, 60_000)
+  it('T04 T18 says in the history what was done and where', async () => {
+    const says = listIn(await agent.does('fetch', { id: id('spreadsheet'), what: 'history' }), 'changes', z.looseObject({ says: z.string() })).map((c) => c.says)
+    expect(says).toContainEqual(expect.stringMatching(/setCells Sheet1!A1; setStyle Sheet1!B4/))
+  }, 60_000)
+  it('F11 does not call a number different that differs only in the last digits', async () => {
+    const from = Number((await agent.edits(id('spreadsheet'), [{ edit: 'setCells', at: 'Sheet1!E1', values: [[0.1, '=E1+E2'], [0.2, null], [1, null]] }]))['revision'])
+    await agent.edits(id('spreadsheet'), [{ edit: 'setCells', at: 'Sheet1!E1', values: [[0.15], [0.15], [2]] }])
+    const places = listIn(await agent.does('fetch', { id: id('spreadsheet'), what: 'comparison', since: from }), 'differences', z.looseObject({ place: z.string() }))
+    expect(places.map((p) => p.place)).toEqual(['Sheet1!E1', 'Sheet1!E2', 'Sheet1!E3'])
+  }, 60_000)
+  it('T18 shows the largest moves first, counts the others, and says in few words what it wrote', async () => {
+    const rows = Array.from({ length: 400 }, (_, i) => [i + 1, `=A${i + 1}*$F$1`]), book = await agent.makes('spreadsheet', 'Long', [{ edit: 'setCells', at: 'Sheet1!F1', values: [[2]] }, { edit: 'setCells', at: 'Sheet1!A1', values: rows }])
+    const other = await office.agentFor(office.acme.boss)
+    other.knows(book, Number((await other.reads(book, 'Sheet1!B7'))['revision']))
+    const reply = good(await other.triesEdits(book, [{ edit: 'setCells', at: 'Sheet1!F1', values: [[3]] }])), changes = listIn(reply, 'changes', Changed)
+    expect(changes[0]).toMatchObject({ place: 'Sheet1!B7', was: '14', now: { value: 21 } })
+    expect(changes.length).toBeLessThan(110)
+    expect(reply).toMatchObject({ moved: 400, notes: [expect.stringMatching(/^\d+ more places changed/) as unknown] })
+    expect(JSON.stringify(reply).length).toBeLessThan(16_000)
+  }, 60_000)
+})

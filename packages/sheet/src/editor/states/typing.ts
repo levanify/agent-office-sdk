@@ -1,10 +1,10 @@
 import { defineStates } from '@office/core'
-import type { Spot } from './choosing.ts'
+import type { Spot, SpotKeys } from './choosing.ts'
 
 export type Way = 'quick' | 'full'
 export type FieldPlace = 'cell' | 'bar'
 export interface Slice { readonly start: number; readonly end: number }
-export interface Begin { readonly sheet: string; readonly at: Spot; readonly text: string; readonly original: string | undefined; readonly way: Way; readonly place: FieldPlace; readonly from?: number; readonly to?: number }
+export interface Begin { readonly sheet: string; readonly at: Spot; readonly cell: SpotKeys; readonly text: string; readonly original: string | undefined; readonly way: Way; readonly place: FieldPlace; readonly from?: number; readonly to?: number }
 export interface Typing extends Begin { readonly from: number; readonly to: number; readonly pointed: Slice | undefined }
 export type TypingEvent =
   | { readonly kind: 'change'; readonly text: string; readonly from: number; readonly to: number }

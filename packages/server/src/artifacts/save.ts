@@ -78,7 +78,7 @@ export function someoneHolds(held: HeldFile, touches: readonly Touch[], connecti
 }
 
 interface Lacks { readonly file: (id: string) => void; readonly upload: (id: string) => void }
-function contextFor(work: Work, role: Role | undefined, now: string, brought: ReadonlyMap<string, Uint8Array | undefined>, lacks: Lacks): Context {
+export function contextFor(work: Work, role: Role | undefined, now: string, brought: ReadonlyMap<string, Uint8Array | undefined>, lacks: Lacks): Context {
   const { who } = work.asking
   const opened = (id: string): Opened | undefined => {
     const source = work.opened(id)

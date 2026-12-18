@@ -41,22 +41,57 @@ Apps that can sign in by themselves need only the address. They open a page of t
 | `edit` | Applies edits together, or none of them |
 | `undo` | Takes back a change, or everything one request did |
 | `download` | Gives a link to the Office file, a PDF, a picture or a CSV |
-| `upload`, `open`, `restore`, `merge`, `share`, `delete` | What they say |
+| `open` | Shows a file, or a draft of it, to the person |
+| `upload`, `restore`, `merge`, `share`, `delete` | What they say |
 | `decide` | Suggests a choice in a review, or makes it if a person has handed the review over |
 
-`GET /v1/description` describes all of them, and each edit with an example. MCP gives the same through its list of tools. `fetch` with `"what": "edits"` lists the edits of one file.
+`GET /v1/description` describes all of them, and each edit with an example. MCP gives the same through its list of tools. `fetch` with `"what": "edits"` lists the edits of one file. Name some in `place`, and you get what each takes, written like a TypeScript type, with an example. Definitions that several edits use stand once, in `shared`.
 
 ## How an edit works
 
 1. Read what you will change. The reply has a `revision`, a `request` and a `seen`.
 2. Send the edit with these three, and a new `changeId`.
-3. If somebody changed what you read in the meantime, the edit is refused, and the reply says what is different. Read again and decide again.
+3. If somebody else changed what you read in the meantime, the edit is refused, and the reply names every place, who changed it and how. Read again and decide again. Your own edits of the same request never count against you, because their replies told you what moved.
+
+The reply of an edit says what matters first:
+
+| Field | What it holds |
+| --- | --- |
+| `changes` | First the results that you had read and that moved, then the largest moves, with `was` and `now`. Then what you wrote yourself, marked with `wrote`, in few words |
+| `errors` | Calculations that fail now |
+| `moved` | How many calculated results of a spreadsheet are different |
+| `notes` | How many more places changed, and where |
+| `alsoChanged` | Places that somebody else changed since you read them |
+| `dependents` | Other files that show numbers which are different now, and the call that brings them up to date |
+
+`undo`, `restore` and `merge` answer in the same way.
 
 The `changeId` begins with the generation, which is `g1-` on a new server, and has to be different each time. If you get no answer, send the same call with the same `changeId`. It is never done twice.
 
 A refusal has a short reason that does not change, such as `not_found`, and a sentence for people. Use the reason in code.
 
 `share`, `delete` and copies that show someone new content may answer `waiting_for_approval`, with an address. A person has to open it and say yes.
+
+## When a linked number moves on
+
+A number in a deck or a document that is linked to a model stays as it is until somebody updates it.
+
+1. Change the model. `dependents` in the reply names the decks and documents that show old numbers now. It names only files that you may open.
+2. For each of them, send `edit` with `{ "edit": "updateLinks", "links": "all" }`. The reply lists each number that is different, with its old and its new value, and nothing else.
+
+You cannot overlook an old number: the content, the outline, a picture and a download list them in `notCurrent`, and a search result says how many the file has. `notCheckable` counts numbers from files that you may not open. We cannot say whether those are current.
+
+Before a file goes out, ask for the numbers that nobody can check:
+
+```sh
+office fetch '{ "id": "'$ID'", "what": "trace", "only": "no_source" }' | jq -c '.sources[] | [.place, .value]'
+```
+
+Without `only`, the trace lists all numbers with a link, with a source or with neither, in the order of the file.
+
+## Work in a draft
+
+Send `"draft": "new"` with the first `edit`. The reply has the ID of the draft. Send it as `draft`, beside the ID of the file, with `fetch`, `edit`, `download` and `open`. A draft has no older versions to read. A downloaded draft has "(draft)" in its name, and the replies name the draft, so that nobody takes it for the file. `merge` puts it into the file.
 
 ## When a draft and the file disagree
 

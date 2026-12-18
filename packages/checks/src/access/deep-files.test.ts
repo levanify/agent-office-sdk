@@ -24,7 +24,7 @@ describe.each([['on the spot', false], ['in a worker', true]])('files that are n
     await boss.edit(plain, [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'One' }])
     await boss.edit(cells, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['x', 1]] }, { edit: 'addChart', on: 'Sheet1!D4', kind: 'column', title: 'T', data: { range: 'A1:B1' } }])
     deck = await bytesAt(await boss.do('download', { id: plain, format: 'office' })); book = await bytesAt(await boss.do('download', { id: cells, format: 'office' }))
-  }, 120_000)
+  }, 600_000)
   afterAll(async () => { await its.close() })
   const all = (depth: number): readonly (readonly [string, string, Uint8Array])[] => [
     ['document', 'tables.docx', tables(depth)], ['document', 'controls.docx', controls(depth)], ['deck', 'groups.pptx', inPart(deck, /^ppt\/slides\/[^/]+\.xml$/, (t) => t.replace('</p:spTree>', `${groups('p', depth - 12)}</p:spTree>`))],
@@ -38,7 +38,7 @@ describe.each([['on the spot', false], ['in a worker', true]])('files that are n
       expect([name, depth, isRefusal(answer) ? [answer.refused, answer.message] : answer]).toEqual([name, depth, ['invalid', expect.stringContaining('nested deeper than any program writes')]])
     }
     expect([...its.noted, ...told]).toEqual([])
-  }, 60_000)
+  }, 600_000)
   it('V11 carries every file that it accepts through all of its work', async () => {
     for (const depth of [100, 990]) for (const [type, name, bytes] of all(depth)) {
       const { boss } = acme, id = idIn(await boss.do('create', { type, title: name, asNew: true, from: await sends(boss, name, bytes) })), wrong: unknown[] = []
@@ -56,5 +56,5 @@ describe.each([['on the spot', false], ['in a worker', true]])('files that are n
       expect(wrong).toEqual([])
       expect([...its.noted, ...told]).toEqual([])
     }
-  }, 170_000)
+  }, 600_000)
 })

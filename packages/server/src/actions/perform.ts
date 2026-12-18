@@ -13,7 +13,7 @@ import type { Answer, Call, Desk, Did, Envelope, Ready } from './handler.ts'
 import { Confirmations } from './confirmations.ts'
 import { waitingAgain, waitingFor } from './waiting.ts'
 
-export interface Caller { readonly key: string; readonly connection?: string; readonly door?: string }
+export interface Caller { readonly key: string; readonly connection?: string | undefined; readonly door?: string }
 export type Reply = { readonly [field: string]: unknown }
 
 export const openerFor = (desk: Desk, key: string): Opener => (run) => desk.database.as(key, (tx, who) => run(tx, { organisation: who.organisation_id, who }))
@@ -62,7 +62,7 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
     if (isRefusal(its)) return its
     const seen = ready.envelope.seen ?? [], numbers = desk.looks.numbers(its.id, its.id === before?.request_id && its.id !== ready.envelope.request ? [] : seen)
     if (isRefusal(numbers)) return numbers
-    const call: Call = { desk, who, request: its.id, number: its.number, seen, changeId, connection: caller.connection ?? who.session_id, via: who.kind === 'web' ? 'web' : 'agent', approved: undefined, confirmations: new Confirmations() }
+    const call: Call = { desk, who, request: its.id, number: its.number, seen, changeId, connection: caller.connection?.startsWith(`${who.session_id}:`) === true ? caller.connection : who.session_id, via: who.kind === 'web' ? 'web' : 'agent', approved: undefined, confirmations: new Confirmations() }
     if (before !== undefined && before.print !== print) return refuse('invalid', 'This changeId was used for something else already')
     const ended = before === undefined && changesFiles(name, ready.input) ? right.refusal(arrival, who) : undefined
     if (ended !== undefined) return ended

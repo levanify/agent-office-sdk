@@ -15,12 +15,12 @@ export interface OfficeView { readonly tabs: readonly string[]; readonly screen:
 export interface Selection { readonly file: string; readonly place: string; readonly revision: number }
 export interface OfficeSettings { readonly server: string; readonly token?: string | undefined; readonly signIn?: (() => Promise<string>) | undefined }
 
-const kept = 4, lists: ReadonlySet<Screen['at']> = new Set(['files', 'search', 'bin', 'shared'])
+const kept = 4, nothingOpen: OfficeView = { tabs: [], screen: { at: 'files' }, marked: new Set(), recent: [], cameFrom: { at: 'files' } }, lists: ReadonlySet<Screen['at']> = new Set(['files', 'search', 'bin', 'shared'])
 const isSame = (a: Screen, b: Screen): boolean => JSON.stringify(a) === JSON.stringify(b)
 
 export class Office {
   readonly settings: OfficeSettings
-  readonly #store = new Store<OfficeView>({ tabs: [], screen: { at: 'files' }, marked: new Set(), recent: [], cameFrom: { at: 'files' } })
+  readonly #store = new Store<OfficeView>(nothingOpen)
   readonly #asked = new Map<string, string>()
   readonly places = new Store<Readonly<Record<string, string>>>({})
   #token: string | undefined
@@ -34,7 +34,8 @@ export class Office {
   readonly open = (id: string, place?: string): void => {
     const { tabs, marked, recent, screen, cameFrom } = this.#store.view()
     if (place !== undefined) this.#asked.set(id, place)
-    this.#store.put({ tabs: tabs.includes(id) ? tabs : [...tabs, id], screen: { at: 'file', id }, recent: [id, ...recent.filter((r) => r !== id)].slice(0, kept), marked: new Set([...marked].filter((m) => m !== id)), cameFrom: lists.has(screen.at) ? screen : cameFrom })
+    this.#leaveShown(id)
+    this.#store.put({ tabs: tabs.includes(id) ? tabs : [...tabs, id], screen: { at: 'file', id }, recent: this.#mounted([id, ...recent.filter((r) => r !== id)]), marked: new Set([...marked].filter((m) => m !== id)), cameFrom: lists.has(screen.at) ? screen : cameFrom })
     this.#connection?.arrive(id)
   }
   readonly offer = (id: string, place?: string): void => {
@@ -49,21 +50,28 @@ export class Office {
     if (this.#connection === undefined) throw new Failure('not_ready', 'The workspace is not on this page yet')
     return this.#connection.takeBack([request], 'everything from this request')
   }
-  readonly close = (id: string): void => {
+  readonly close = (id: string): void => { if (this.#connection === undefined) this.drop(id); else this.#connection.leave(id) }
+  readonly drop = (id: string): void => {
     const now = this.#store.view(), { tabs, screen, marked, recent } = now, at = tabs.indexOf(id), rest = tabs.filter((t) => t !== id)
     if (at < 0) return
     const next = rest[Math.min(at, rest.length - 1)]
     this.#asked.delete(id)
     const left = recent.filter((r) => r !== id)
-    this.#store.put({ ...now, tabs: rest, recent: next === undefined || left.includes(next) ? left : [next, ...left].slice(0, kept), marked: new Set([...marked].filter((m) => m !== id)), screen: screen.at !== 'file' || screen.id !== id ? screen : next === undefined ? now.cameFrom : { at: 'file', id: next } })
-    this.#connection?.leave(id)
+    this.#store.put({ ...now, tabs: rest, recent: next === undefined || left.includes(next) ? left : this.#mounted([next, ...left]), marked: new Set([...marked].filter((m) => m !== id)), screen: screen.at !== 'file' || screen.id !== id ? screen : next === undefined ? now.cameFrom : { at: 'file', id: next } })
+    this.places.put(Object.fromEntries(Object.entries(this.places.view()).filter(([of]) => of !== id)))
+    if (next !== undefined && screen.at === 'file' && screen.id === id) this.#connection?.arrive(next)
   }
+  readonly clear = (): void => { this.#asked.clear(); this.places.put({}); this.#store.put(nothingOpen) }
+  #mounted(recent: readonly string[]): readonly string[] { return recent.filter((id, at) => at < kept || this.#connection?.isUnsaved(id) === true) }
+  #leaveShown(next?: string): void { const { screen } = this.#store.view(); if (screen.at === 'file' && screen.id !== next) this.#connection?.handOver(screen.id) }
   readonly signIn = (token: string): void => { this.#token = token; this.#connection?.signedInAgain() }
   readonly renew = (): void => { this.#connection?.renew() }
   readonly show = (screen: Screen): void => {
     if (screen.at === 'file') { this.open(screen.id); return }
     const now = this.#store.view()
-    if (!isSame(now.screen, screen)) this.#store.put({ ...now, screen })
+    if (isSame(now.screen, screen)) return
+    this.#leaveShown()
+    this.#store.put({ ...this.#store.view(), screen })
   }
   readonly mark = (id: string): void => {
     const now = this.#store.view()

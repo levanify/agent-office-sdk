@@ -35,7 +35,7 @@ export function httpDoor(doors: Doors, more: (app: Hono) => void): Hono {
     c.res.headers.set('access-control-allow-origin', open ? '*' : origin)
     if (!open) { c.res.headers.set('access-control-allow-credentials', 'true'); c.res.headers.append('vary', 'Origin') }
     c.res.headers.set('access-control-allow-methods', 'GET, POST, PUT, DELETE, OPTIONS')
-    c.res.headers.set('access-control-allow-headers', 'authorization, content-type, mcp-session-id, mcp-protocol-version, last-event-id, x-office-version')
+    c.res.headers.set('access-control-allow-headers', 'authorization, content-type, mcp-session-id, mcp-protocol-version, last-event-id, x-office-version, x-office-connection')
     c.res.headers.set('access-control-expose-headers', headers)
     c.res.headers.set('access-control-max-age', '600')
   })

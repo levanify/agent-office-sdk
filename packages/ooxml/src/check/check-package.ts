@@ -1,5 +1,6 @@
 import type { OfficePackage } from '../package/office-package.ts'
 import { canonicalXml } from '../xml/canonical.ts'
+import { elementEnd } from '../xml/element-end.ts'
 import type { Element } from '../xml/element.ts'
 import { BrokenXml, readXml } from '../xml/read.ts'
 import { checkChart } from './chart-rules.ts'
@@ -28,7 +29,7 @@ class ReadParts {
 }
 function readPart(raw: string): ReadPart | string {
   try {
-    const text = canonicalXml(raw), from = text.includes('<worksheet') ? text.search(/<sheetData[\s>]/) : -1, to = from < 0 ? -1 : text.lastIndexOf('</sheetData>')
+    const text = canonicalXml(raw), from = text.includes('<worksheet') ? text.search(/<sheetData[\s>]/) : -1, to = from < 0 ? -1 : elementEnd(text, from) - '</sheetData>'.length
     return { text, tree: readXml(to < 0 ? text : `${text.slice(0, from)}<sheetData>${text.slice(to)}`) }
   } catch (problem) {
     if (problem instanceof BrokenXml) return problem.message

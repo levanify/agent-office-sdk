@@ -9,6 +9,8 @@ import type { SlidePage } from './page-drawings.ts'
 import { setParagraphStyle, setText, setTextStyle, type Part } from './raw-edits.ts'
 import { inverted, joined, onMatrix } from './matrix.ts'
 import type { Point } from './states/dragging.ts'
+import type { Typed } from './states/questions.ts'
+import { TypedDraft } from './typed-draft.ts'
 
 type Style = Readonly<Record<string, unknown>>
 interface NextStyle { readonly style: Style; readonly look: Partial<TextLook>; readonly at: Spot }
@@ -32,17 +34,21 @@ export class SlideWriting implements WritingHost {
   readonly writer: Writer
   readonly pointer: WritingPointer
   readonly #view: DeckView
-  readonly #life = new Lifetime()
+  readonly #attempt: number
+  #life = new Lifetime()
+  #typed: TypedDraft | undefined
   #written: Written | undefined
   #next: NextStyle | undefined
   #offered: Offered | undefined
-  constructor(view: DeckView, at: string) {
+  constructor(view: DeckView, at: string, attempt: number) {
     this.#view = view
     this.at = at
+    this.#attempt = attempt
     this.writer = new Writer(this, { block: '0', at: 0 })
     this.pointer = new WritingPointer(this.writer)
-    this.writer.begin(this.#life)
+    this.open()
   }
+  readonly open = (): void => { this.#life.close(); this.#life = new Lifetime(); this.writer.begin(this.#life) }
   readonly close = (): void => { this.#life.close() }
   get laid(): LaidText | undefined { return this.#now().laid }
   get saved(): string { const own = laidAt(this.#view.page, this.at); return own === undefined ? '' : bodyText(own.body) }
@@ -86,7 +92,21 @@ export class SlideWriting implements WritingHost {
     const { x, y } = onMatrix(matrix, caret)
     this.#view.reveal({ x: x - 4, y: y - 4, width: 8, height: caret.height + 8 })
   }
-  readonly begins = (): void => undefined
+  readonly begins = (): void => { this.#typed ??= this.#draft() }
+  readonly fitted = (): void => { this.#typed?.fitted() }
+  readonly ends = (): void => { this.#forget()?.cancel() }
+  #forget(): TypedDraft | undefined { const typed = this.#typed; this.#typed = undefined; return typed }
+  #draft(): TypedDraft {
+    const draft: TypedDraft = new TypedDraft(this.#view, { at: this.at, was: this.saved, finish: this.writer.settle, refused: (typed, why) => {
+      if (this.#typed !== draft) { this.#view.notTaken(typed, why); return }
+      this.leave()
+      this.#view.send(typed.text === '' ? { kind: 'stop' } : { kind: 'taken', attempt: this.#attempt, message: `${why.by?.name ?? 'Somebody else'} is typing here`, text: typed.text, draft: typed.draft })
+      if (typed.text === '') this.#view.notTaken(typed, why)
+    } })
+    return draft
+  }
+  readonly leave = (): Typed | undefined => { const typed = this.#forget()?.typed; this.writer.drop(); return typed }
+  #become(draft: TypedDraft, part: Part, text: string): void { const { saved } = this; draft.become(saved.slice(0, part.from) + text + saved.slice(part.to), text) }
   readonly layer = (): void => { this.writer.takeKeys() }
   get transform(): string {
     const { matrix } = this, stage = this.#view.stage
@@ -96,8 +116,10 @@ export class SlideWriting implements WritingHost {
   }
   readonly write = ({ from, to }: Stretch, text: string): Spot | undefined => {
     const { paragraphs } = this, part = { from: offsetOf(paragraphs, from), to: offsetOf(paragraphs, to) }, said = text.replace(/\r\n?/g, '\n'), edits = this.#edits(part, said)
+    const draft = this.#forget() ?? this.#draft()
+    this.#become(draft, part, said)
     this.#next = undefined
-    return this.#view.edit(edits, said === '' ? 'Delete text' : 'Type', { at: this.at, text: said }) ? spotOfOffset(this.paragraphs, part.from + said.length) : undefined
+    return this.#view.edit(edits, said === '' ? 'Delete text' : 'Type', draft.typed) ? spotOfOffset(this.paragraphs, part.from + said.length) : undefined
   }
   readonly enter = (over: Stretch): Spot | undefined => this.write(over, '\n')
   readonly tab = (back: boolean): boolean => {
@@ -129,8 +151,12 @@ export class SlideWriting implements WritingHost {
   readonly paste = (clip: Clip, files: readonly File[]): void => { if (clip.text === '' && files.length > 0) { this.#view.putFiles(files); return } this.writer.write(clip.text.replace(/\r\n?/g, '\n').replace(/\n$/, '')) }
   readonly undo = (): void => { this.#view.turnBack('undo') }
   readonly redo = (): void => { this.#view.turnBack('redo') }
-  readonly lost = (text: string): void => { this.#view.send({ kind: 'ask', question: { kind: 'notSaved', at: this.at, text, why: 'deleted', message: 'Somebody deleted what you were typing in' } }) }
-  readonly changed = (): void => { this.#view.writingChanged() }
+  readonly lost = (text: string): void => { this.#view.send({ kind: 'ask', question: { kind: 'notSaved', at: this.at, text, why: 'deleted', message: 'Somebody deleted what you were typing in', draft: this.#forget()?.typed.draft } }) }
+  readonly changed = (): void => {
+    const { draft } = this.writer, typed = this.#typed, { paragraphs } = this
+    if (draft !== undefined && typed !== undefined) this.#become(typed, { from: offsetOf(paragraphs, { block: draft.block, at: draft.from }), to: offsetOf(paragraphs, { block: draft.block, at: draft.to }) }, draft.text)
+    this.#view.writingChanged()
+  }
   readonly fileChanged = (): void => { this.#written = undefined; this.writer.fileChanged() }
   readonly drawn = (): void => { this.writer.drawn() }
   readonly restyle = (style: Style, look: Partial<TextLook>, says: string): void => {

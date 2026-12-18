@@ -183,7 +183,7 @@ The cost is acceptable. We changed 400 typed numbers in your largest model, one 
 Three definitions make this exact:
 
 - **What it touches.** There are four kinds. An edit *writes* a place, *uses* a place that has to stay as it is, *opens* a gap for something new, or *joins* a total. Two touches collide as the next table says.
-- **Nobody else.** Your own edits that are still waiting for the server do not count against you. You can type 1 and then 2 without a pause. Once the server has confirmed an edit, it counts like anyone's. So undoing an old change is refused if you have since typed over it yourself.
+- **Nobody else.** What you did yourself does not count against you. For a person in the browser that is every edit still waiting for the server, so you can type 1 and then 2 without a pause. For an agent it is everything [the same request](#a-request) did through the same door. A second request is somebody else, also if it belongs to the same person, because it has not seen what the first one did. Undoing is stricter: undoing an old change is refused if you have since typed over it yourself.
 - **Has changed.** A change and its undo cancel out, so pressing undo twice works.
 
 | One edit | The other | Do they collide? |
@@ -228,6 +228,8 @@ We tried 51 situations that finance people meet, and wrote down the right answer
 | Ben types in C14. Ana, who has not seen that, deletes row 14 | Ana's delete is refused, and she sees Ben's number |
 | Ana deletes row 14. Ben, who has not seen that, writes a formula that uses it, or inserts a row with such a formula | Ben's edit is refused as `deleted` |
 | Ana inserts a row, and Ben fills it in. Ana presses undo | Refused, because Ben's work is in it |
+| An agent reads a model, changes an input, and then writes about the new total that the reply gave | Accepted. It was told |
+| Two agents of Ana work in one model. The first changes an input, and the second, who read the old total, writes about it | The second is refused, and sees which request changed what |
 
 This one rule covers live editing, agent edits, undo and merging, so we need no conflict-free data type and no operation transforms.
 
@@ -235,7 +237,8 @@ This one rule covers live editing, agent edits, undo and merging, so we need no 
 
 - **A mark covers everything that gives a number its meaning:** the value, the formula, its state, its number format, the headings and the unit that apply to it, the rows a range holds, and where the number comes from. If a total stays at 100 while one of its inputs changes from a filing to a guess, the mark no longer fits.
 - **An edit is judged by what its author had seen when they wrote it,** and not by what somebody has read since. Every reply carries a token called `seen`, and every call sends back the last one that its author has. A token stands for what that reply showed, and for everything behind the token that came with the call. It never changes. So the server knows what each edit was written from, also when it arrives late. An earlier version compared with whatever the request had read last. A reviewer showed the result: "Total is 200" was saved after the total had become 240, because a second read had overtaken the sentence.
-- **Behind one token, the newest look counts.** If the author had read a place twice by then, the second mark replaces the first. A reply to its own edit is a look as well: it carries the marks of everything it shows. Anything that the edit moved and the reply did not show stays as it was. If a later edit needs it, that edit is refused until the agent has read it again.
+- **Behind one token, the newest look counts.** If the author had read a place twice by then, the second mark replaces the first. A reply to its own edit is a look as well, and it counts for everything that the edit moved. The reply shows the results that the agent had read, with their old and new values, then the largest moves, and names the ranges of the rest. So the agent knows that they are different, and the next edit goes through. Two things stay strict. An edit that names an older reply in `reliedOn` is refused if one of its places has moved since, also through an own edit, because it says that it was written from the old number. And if the reply never arrived, its results were never told: the agent knows what it wrote itself, and nothing that followed from it, until it sends the same call again or reads.
+- **A refusal names everything at once:** each place that no longer fits, in which file, who changed it, in which version and with which edits. Places are grouped, so that hundreds of cells take one line. An agent that reads them again can send its edit once more, and not meet the next reason.
 - **If the author read several things at the same time,** the edit names several tokens. **If two looks at one place disagree, and the tokens do not settle which one the edit was written from, the edit is refused.** The message says what was seen each time, such as "you have seen 200 and 240", and asks for a fresh read or for `reliedOn`. One look settles another only if it came later behind the same token. The same holds if the edit forgets a token: one look at a place is enough to judge by, and two that differ are not. An earlier version then used the first look. A reviewer showed how "Revenue is 240" could be saved beside a revenue of 200.
 - **An edit in a draft keeps its own marks** until somebody changes that edit or decides about it in a review. Reading more later does not renew them.
 - **A mark is sealed.** It names the person, the organisation, the file, the revision, the selection and the role it was made for. Nobody can make one up, and one from another person or another file is refused.
@@ -316,7 +319,7 @@ We tried this in a real database and as a list of every possible order of events
 
 | Table | Holds |
 | --- | --- |
-| `organisation`, `person`, `member` | Organisations, people, and who belongs to which. Someone who works for two has a membership in each, and works in one at a time. Someone who leaves keeps the row with the date, because history names them |
+| `organisation`, `person`, `member` | Organisations, people, and who belongs to which. Someone who works for two has a membership in each, and works in one at a time. Someone who leaves keeps the row with the date, because history names them. An organisation that is closed keeps the time and the reason |
 | `identity` | The ways each person signs in. Two sign-ins can lead to the same person |
 | `session` | Each browser that is signed in, and each agent or application that a person has connected: one person, one organisation, one app, and when it ends. Of its key we keep only a fingerprint |
 | `request` | One row for each request: the person, the app, the organisation, and whether it is open or closed |
@@ -336,6 +339,9 @@ We tried this in a real database and as a list of every possible order of events
 | `search_entry` | Searchable text, its meaning vector, and the revision it was made from |
 | `job` | Background work, and for whom, if somebody asked for it |
 | `single_use` | What every server has to know for a short time and only once: a sign-in that has begun, and the ticket of a live line. Only a fingerprint of its key is kept, and the rest is locked with that key |
+| `plan` | The numbers an organisation may use: files, people, agent work a day, requests. When the plan ends, and when the two letters went out |
+| `agent_work`, `service_work` | How much agents did on a day, for one organisation and for all trials together |
+| `move_out`, `move_in` | A move to another server: who asked for it, from when on it may go, and what both sides need to know so that they are never both open |
 
 Comments have no table. They are part of the Office file, like any other content, and adding one is an ordinary edit.
 
@@ -722,7 +728,7 @@ interface Link {
 - **Going out of date.** After each recalculation we compare the cell with [the mark](#the-one-conflict-rule) saved in the link. A different value marks the link. So does a new unit or heading, a source that is itself out of date, or one that now gets the same number another way, such as a formula replaced by a typed number. An unrelated edit does not. Until a link has been compared, it says "not checked yet", and never "current". A person or agent then updates one item or all of them, as an ordinary change. They need access to the source. If the new number is old or missing itself, the update asks first, exactly like a new link.
 - **Updating can show people something new.** Someone approved last quarter's figure for a deck that everyone reads. The same cell now holds a forecast that is not public. So an update asks the same question as the first link: can every reader of this deck open the source? If not, an agent waits for a person, who sees the old and the new value and who will read it. The approval holds for exactly that value, from that revision of the source, in that revision of the deck.
 - **Citing a source.** A typed input can point to a page in an uploaded file or to a web address. This is the last step of a trace. Uploaded filings are kept in the workspace, with its access rules, and open beside the file at the cited page. For a web address we keep a copy of the text as it was that day, because a web page can change.
-- **Only finished work.** Links point to the main version, never to a draft. If an agent updates a model and its deck together, both go in with [one save](#9-drafts-merging-and-conflicts), the model first. So a slide never shows a number from a rejected draft.
+- **Only finished work.** Links point to the main version, never to a draft. An edit in a draft therefore does not name other files as out of date. The merge does. If an agent updates a model and its deck together, both go in with [one save](#9-drafts-merging-and-conflicts), the model first. So a slide never shows a number from a rejected draft.
 - **Tracing.** Clicking a number shows the chain: slide, chart, cells, formula, inputs, source. Between files it follows links. Inside a spreadsheet it follows the formula graph. Access is checked at each hop, and a step you may not see shows as "restricted".
 - **In PowerPoint.** The slide holds ordinary text and charts. Link IDs sit in a hidden part of the file, so they survive a download and upload if the app that saves it keeps that part.
 
@@ -738,7 +744,7 @@ interface Link {
 | A circular loop | The cells in the loop |
 | A number written inside a formula, such as `=B4*1.05` | The number itself. The source report lists it |
 
-**The source report** lists every number in a spreadsheet, deck or document that has no link or citation, including numbers written inside formulas. Agents can read it, so "find the sources for these" is an ordinary task. In documents and decks it skips years, page numbers and numbers inside words.
+**The source report** lists every number in a spreadsheet, deck or document that has no link or citation, including numbers written inside formulas. Agents can read it, so "find the sources for these" is an ordinary task: `fetch` with `what: "trace"` and `only: "no_source"`. Without `only`, a trace of a whole file or a part of it lists every linked, cited and unsourced number in the order of the file, each with its value. This is the same in spreadsheets, decks and documents. In documents and decks it skips years, page numbers and numbers inside words.
 
 ## 9. Drafts, merging and conflicts
 
@@ -805,9 +811,9 @@ The editors have no private route to the server. So anything a person can do to 
 | Action | Does | Kind |
 | --- | --- | --- |
 | `search(query?, where?, type?)` | Finds places across everything the user may see, or inside one workspace or folder. Without a query, lists workspaces and files | Reads |
-| `fetch(id, what?, draft?, revision?, since?, after?)` | Reads what is in a folder, an outline, range, slide, picture, comments, history, a comparison of two versions, a trace, a page of an uploaded filing, the edits this file accepts, the state of a draft or approval, or a review with everything that still waits for a choice. `since` gives everything after a revision. `after` gives the next page | Reads |
-| `download(id, format, revision?, numbersOnly?)` | Returns a link to the Office file, a PDF, a picture or a CSV. The link works for a few minutes, and our server checks the person's access again when it is used. What is inside depends on [their role](#what-a-download-contains) | Reads |
-| `open(id, place?)` | Shows it in the chat, beside the conversation where the app allows it | Reads |
+| `fetch(id, what?, place?, places?, only?, draft?, revision?, since?, after?)` | Reads what is in a folder, an outline, range, slide, picture, comments, history, a comparison of two versions, a trace, a page of an uploaded filing, the edits this file accepts, the state of a draft or approval, or a review with everything that still waits for a choice. `since` gives everything after a revision. `after` gives the next page. `places` gives several pictures in one call, and `only` cuts a trace to the numbers that are linked, cited or without a source | Reads |
+| `download(id, format, draft?, revision?, numbersOnly?)` | Returns a link to the Office file, a PDF, a picture or a CSV. A draft has "(draft)" in its name. The link works for a few minutes, and our server checks the person's access again when it is used. What is inside depends on [their role](#what-a-download-contains) | Reads |
+| `open(id, place?, draft?)` | Shows it in the chat, beside the conversation where the app allows it. A draft opens on the page that shows what it changes | Reads |
 | `upload(name, size, changeId)` | Returns a one-time address to send a file to. A large file never passes through the chat | Writes |
 | `create(type, title, in?, from?, changeId)` | Makes a folder, or an artifact: empty, from content, as a copy, or from an upload. A file that comes back from Excel is sent the same way, and `from` then names the artifact it belongs to. `in` says [where](#putting-files-in-folders). It follows the access of the workspace it is made in. A copy holds [only what its maker may see](#copying), and starts with access for its maker only | Writes |
 | `edit(id, request, seen, draft?, baseRevision, changeId, reliedOn?, edits)` | Applies a batch, or refuses all of it. Covers content, formatting, charts, comments, links, sources and renaming. On a workspace, moves and renames folders. If one edit needs a person, the reply says what it waits for | Writes |
@@ -826,7 +832,13 @@ Every call also takes `request` and `seen`, and every reply gives them back. Bot
 
 Agents get all thirteen as tools, not one per feature, because agents choose badly from long lists. A new kind of edit, such as a new chart type, adds nothing to this list.
 
-**An agent looks up edits when it needs them.** There are 116 edits. Describing all of them inside the `edit` tool would add about 13,000 tokens to every conversation, before any explanation. So the tool describes the ten most common. `fetch(id, "edits")` lists the rest by name, and gives the exact inputs and an example for the ones the agent asks for. If an agent gets one wrong, the refusal includes the right form.
+**An agent looks up edits when it needs them.** There are 116 edits. Describing all of them inside the `edit` tool would add about 13,000 tokens to every conversation, before any explanation. So the tool describes the ten most common. `fetch(id, "edits")` lists the rest by name, and gives the exact inputs and an example for the ones the agent asks for. If an agent gets one wrong, the refusal says what the wrong part takes, and includes the right form.
+
+**Each definition is said once.** Colours, text styles, borders, places and linked cells belong to many edits. The answer writes what an edit takes like a TypeScript type, gives each definition that comes up twice a name, and explains the names in one list. In a trial, twelve edits of documents took 133,000 characters, and they take 13,000 in this form. A test holds the limit for each kind of file, and checks that no field is missing.
+
+**A reply says what matters first.** `changes` holds the results that the agent had read and that moved, then the largest moves, then in few words what the call itself wrote. `errors` names results that fail now, and `notes` how many more places there are. `moved` counts calculated results and belongs to spreadsheets only. `alsoChanged` holds what others changed since, and each place once.
+
+**Numbers that have moved on are named wherever they leave.** A download, the content, an outline and a picture list the linked numbers in them that are not what their source says now, with the old and the new value. A search result says how many the file has. An edit, an undo, a restore and a merge name the files that show numbers which are different now, with the call that brings them up to date. Nobody learns from this about a file that they may not open: for such numbers we only say how many cannot be checked. One function works it out for all of them.
 
 ### What only the live connection has
 
