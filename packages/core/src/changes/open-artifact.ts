@@ -19,7 +19,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
   get reader(): Reader { return this.#state }
   save(): Uint8Array { return this.#type.save(this.#state) }
 
-  request(edits: readonly RawEdit[], context: Context, settle: SettleContext, guard: Guard = {}): Recorded | Attempt {
+  request(edits: readonly RawEdit[], context: Context, settle: SettleContext | undefined, guard: Guard = {}): Recorded | Attempt {
     return this.#together(edits, settle, guard, (raw) => {
       const edit = this.#type.listed(raw.edit)
       if (edit === undefined) return refuse('invalid', `A ${this.#type.name} has no edit called ${raw.edit}`)
@@ -27,7 +27,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
       return edit.prepare(this.#state, input, context)
     })
   }
-  accept(edits: readonly StoredEdit[], settle: SettleContext, guard: Guard = {}, from: 'person' | 'undo' = 'person'): Recorded | Attempt {
+  accept(edits: readonly StoredEdit[], settle: SettleContext | undefined, guard: Guard = {}, from: 'person' | 'undo' = 'person'): Recorded | Attempt {
     return this.#together(edits, settle, guard, (stored) => {
       const step = from === 'person' ? this.#type.listed(stored.edit) : this.#type.step(stored.edit)
       return step === undefined ? refuse('invalid', `A ${this.#type.name} has no edit called ${stored.edit}`) : step.confirm(this.#state, stored.recorded)
@@ -52,7 +52,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     if (step === undefined) throw new Error(`A ${this.#type.name} has no edit called ${name}`)
     return step
   }
-  #together<T extends { readonly edit: string }>(edits: readonly T[], settle: SettleContext, guard: Guard, prepare: (edit: T) => Prepared<Writer> | Refusal): Recorded | Attempt {
+  #together<T extends { readonly edit: string }>(edits: readonly T[], settle: SettleContext | undefined, guard: Guard, prepare: (edit: T) => Prepared<Writer> | Refusal): Recorded | Attempt {
     const done: StoredEdit[] = [], undo: StoredEdit[] = [], touched: Touch[] = []
     for (const [index, edit] of edits.entries()) {
       const prepared = prepare(edit)
@@ -66,7 +66,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
       undo.unshift(stored(result))
       touched.push(...prepared.touches)
     }
-    const settled = this.settle(settle)
+    const settled = settle === undefined ? { after: undefined, before: undefined, count: 0 } : this.settle(settle)
     return { edits: done, undo, touched, results: settled.after, resultsBefore: settled.before, moved: settled.count }
   }
 }

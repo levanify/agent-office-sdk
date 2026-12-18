@@ -1,0 +1,37 @@
+import type { z } from 'zod'
+import type { Attempt, RawEdit } from '../changes/open-artifact.ts'
+import type { Lost } from '../changes/local-copy.ts'
+import type { Role } from '../define/role.ts'
+import type { PersonHere } from './live.ts'
+
+export interface FileView<Reader> {
+  readonly id: string
+  readonly reader: Reader
+  readonly version: number
+  readonly revision: number
+  readonly title: string
+  readonly role: Role
+  readonly me: PersonHere | undefined
+  readonly people: readonly PersonHere[]
+  readonly held: ReadonlyMap<string, PersonHere>
+  readonly waiting: number
+  readonly connected: boolean
+  readonly canUndo: boolean
+  readonly canRedo: boolean
+  readonly lost: readonly Lost[]
+  readonly notices: readonly { readonly id: string; readonly message: string }[]
+}
+export interface FileHost<Reader> {
+  readonly subscribe: (listener: () => void) => () => void
+  readonly view: () => FileView<Reader>
+  readonly edit: (edits: readonly RawEdit[], says: string) => Attempt | undefined
+  readonly undo: () => Promise<void>
+  readonly redo: () => Promise<void>
+  readonly hold: (place: string) => Promise<PersonHere | undefined>
+  readonly release: () => void
+  readonly here: (place: string) => void
+  readonly ask: <Reply>(action: string, input: Readonly<Record<string, unknown>>, reply: z.ZodType<Reply>) => Promise<Reply>
+  readonly sendFile: (file: { readonly name: string; readonly size: number; readonly bytes: () => Promise<Uint8Array> }) => Promise<string>
+  readonly openFile: (id: string, place?: string) => void
+  readonly forget: (id: string) => void
+}
