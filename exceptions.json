@@ -5,5 +5,7 @@
   { "rule": "sound-types", "file": "packages/core/src/define/edit.ts", "reason": "An edit and an inverse are both steps, and neither changes what a step takes", "until": "2027-12-31" },
   { "rule": "no-type-escape", "file": "packages/core/src/define/refusal.ts", "reason": "A refusal is told apart by its private class, in one place", "until": "2027-12-31" },
   { "rule": "sound-types", "file": "packages/sheet/src/values/define-function.ts", "reason": "What a function takes decides the types its calculation receives, and the calculator hands them over as one list", "until": "2027-12-31" },
-  { "rule": "sound-types", "file": "packages/draw/src/paint/canvas.ts", "reason": "The canvas of every browser takes dash lengths as a list that it may change, and the type has to say the same to fit", "until": "2027-12-31" }
+  { "rule": "sound-types", "file": "packages/draw/src/paint/canvas.ts", "reason": "The canvas of every browser takes dash lengths as a list that it may change, and the type has to say the same to fit", "until": "2027-12-31" },
+  { "rule": "no-shared-state", "file": "packages/sheet/src/public.ts", "reason": "The chart edits come from one function that decks and spreadsheets share, and the finished type is never changed", "until": "2027-12-31" },
+  { "rule": "folder-order", "file": "packages/sheet/src/changing/on-the-rich-workbook.ts", "reason": "Help for tests only: it opens, edits and saves the finished spreadsheet type, and nothing but tests imports it", "until": "2027-12-31" }
 ]

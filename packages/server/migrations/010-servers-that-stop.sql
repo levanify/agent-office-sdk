@@ -1,0 +1,10 @@
+create policy door on artifact to office_gate using (true) with check (true);
+grant select (server, server_until), update (server_until) on artifact to office_gate;
+create index held_by on artifact (server) where server is not null;
+grant create on schema door to office_gate;
+set role office_gate;
+create function door.let_go(stopped text) returns void language sql security definer set search_path = '' as $$ update public.artifact set server_until = now() where server = stopped and server_until > now() $$;
+reset role;
+revoke create on schema door from office_gate;
+revoke all on function door.let_go(text) from public;
+grant execute on function door.let_go(text) to office_work;

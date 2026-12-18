@@ -21,6 +21,7 @@ export const door = defineTogether([], {
   firstKey: { gives: z.object({ key: z.string().nullable() }), run: sql`select door.first_key() as key` },
   registerClient: { gives: z.object({ id: z.string() }), run: sql`select door.register_client(${given('name')}, ${given('redirects')}) as id` },
   client: { gives: z.object({ name: z.string(), redirects: z.array(z.string()) }), run: sql`select name, redirects from door.client_of(${given('id')})` },
+  knowClient: { run: sql`select door.know_client(${given('address')}, ${given('name')}, ${given('redirects')})` },
   makeCode: { gives: key, run: sql`select door.make_code(${given('arrival')}, ${given('confirmed')}, ${given('client')}, ${given('redirect')}, ${given('challenge')}) as key` },
   useCode: { gives: tokens, run: sql`select key_out as key, refresh, key_ends_at from door.use_code(${given('code')}, ${given('client')}, ${given('redirect')}, ${given('verifier')})` },
   refresh: { gives: tokens, run: sql`select key_out as key, refresh, key_ends_at from door.refresh(${given('refresh')}, ${given('client')})` },

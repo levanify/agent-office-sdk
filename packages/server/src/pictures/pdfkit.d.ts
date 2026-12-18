@@ -1,5 +1,6 @@
 declare module 'pdfkit' {
   interface PdfGradient { stop(at: number, colour: string, opacity?: number): PdfGradient }
+  interface PdfImage { readonly width: number; readonly height: number }
   interface PdfReference { readonly id: number }
   interface EmbeddedFont {
     readonly id: string
@@ -39,7 +40,8 @@ declare module 'pdfkit' {
     undash(): this
     linearGradient(fromX: number, fromY: number, toX: number, toY: number): PdfGradient
     radialGradient(fromX: number, fromY: number, fromRadius: number, toX: number, toY: number, toRadius: number): PdfGradient
-    image(bytes: Uint8Array, x: number, y: number, options: { readonly width: number; readonly height: number }): this
+    openImage(bytes: Uint8Array): PdfImage
+    image(picture: PdfImage, x: number, y: number, options: { readonly width: number; readonly height: number }): this
     link(x: number, y: number, width: number, height: number, to: string): this
   }
 }

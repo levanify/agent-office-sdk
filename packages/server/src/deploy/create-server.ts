@@ -25,7 +25,7 @@ import { mcpRoutes } from '../mcp/mcp-door.ts'
 import { CommitUnknown, Database } from '../store/db/connection.ts'
 import { addressesOf } from '../store/db/migrate.ts'
 import { filesOnDisk } from '../store/db/stored-file.ts'
-import { every } from './lifetime.ts'
+import { after, every } from './lifetime.ts'
 import { listenOn, type Listening, type Where } from './listening.ts'
 
 export interface ServerOptions {
@@ -33,9 +33,11 @@ export interface ServerOptions {
   readonly files: string
   readonly origin: string
   readonly alsoFrom?: readonly string[]
+  readonly internalHosts?: readonly string[]
   readonly types: readonly Served[]
   readonly report: (error: unknown) => void
   readonly server?: string
+  readonly leaseSeconds?: number
   readonly version?: string
   readonly now?: () => Date
   readonly painter?: Painter
@@ -59,34 +61,37 @@ export interface Office {
 const idle = 10 * 60_000
 
 export function createServer(options: ServerOptions): Office {
-  const { report, origin, alsoFrom = [], now = () => new Date() } = options, database = new Database(addressesOf(options.database.owner, options.database.password), report, options.database.connections)
-  const types = registryOf(options.types), licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now), workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)), keeper = new Keeper({ types, workshop, licence, files: filesOnDisk(options.files), server: options.server ?? randomBytes(8).toString('hex'), now, report })
+  const { report, origin, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options, database = new Database(addressesOf(options.database.owner, options.database.password), report, options.database.connections)
+  const types = registryOf(options.types), licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now), workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)), keeper = new Keeper({ types, workshop, licence, files: filesOnDisk(options.files), server: options.server ?? randomBytes(8).toString('hex'), leaseSeconds, now, report })
   const contract = new Contract(), care = new Care(database, keeper), signIn = new SignIn(database), rooms = new Rooms(keeper, database), listening = new Set<Listening>()
   const quietly = (go: () => Promise<unknown>) => (): void => { go().catch(report) }, wake = quietly(() => care.run())
   const accessChanged = (organisation: string): void => { rooms.accessChanged(organisation) }, settings = new Settings(database, accessChanged)
   const desk: Desk = { handlers: allHandlers(), problems: (name, reply) => contract.check(name, reply), database, keeper, looks: new Looks(), origin, accessChanged, folderChanged: accessChanged, wake }
   const doors: Doors = {
-    desk, signIn, settings, contract, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database), ownApplications: new OwnApplications(database, origin, now), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now)), tickets: rooms.tickets, pace: new Pace(now), version: options.version ?? '0.1.0',
+    desk, signIn, settings, contract, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database, options.internalHosts ?? [], now), ownApplications: new OwnApplications(database, origin, now), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now)), tickets: rooms.tickets, pace: new Pace(now), version: options.version ?? '0.1.0',
     mayTryAgain: (error) => error instanceof CommitUnknown,
   }
   const http = httpDoor(doors, (app) => { mcpRoutes(doors)(app); options.morePages?.(app) })
-  const keepTime = quietly(async () => licence?.keepTime())
+  const keepTime = quietly(async () => licence?.keepTime()), clean = quietly(() => care.clean())
   const stops = [
-    keeper.follow((saved) => { rooms.saved(saved); wake() }), every(2_000, wake), every(10 * 60_000, keepTime), every(1_000, () => { rooms.tick() }), every(10_000, quietly(() => rooms.checkAll())),
+    keeper.follow((saved) => { rooms.saved(saved); wake() }), every(2_000, wake), after(60_000, clean), every(3_600_000, clean), every(10 * 60_000, keepTime), every(1_000, () => { rooms.tick() }), every((leaseSeconds * 1_000) / 3, quietly(() => rooms.checkAll())),
     every(60_000, () => { keeper.tidy(Date.now() - idle, (name) => rooms.isOpen(name)) }),
   ]
   keepTime()
+  const close = async (): Promise<void> => {
+    for (const stop of stops) stop()
+    rooms.close()
+    await Promise.all([...listening].map((its) => its.close()))
+    await care.run().catch((error: unknown) => { report(error); return 0 })
+    await keeper.close()
+    await database.letGo(keeper.world.server).catch(report)
+    await workshop.close()
+    await database.close()
+  }
+  let closing: Promise<void> | undefined
   return {
     signIn, settings, keeper, rooms, care, http, licence, act: (key, name, input) => perform(desk, { key }, name, input),
     listen: async (where) => { await licence?.keepTime(); const its = await listenOn(http, rooms, (from) => isKnownOrigin(doors, from), where); listening.add(its); return its },
-    close: async () => {
-      for (const stop of stops) stop()
-      rooms.close()
-      await Promise.all([...listening].map((its) => its.close()))
-      await care.run().catch((error: unknown) => { report(error); return 0 })
-      await keeper.close()
-      await workshop.close()
-      await database.close()
-    },
+    close: () => (closing ??= close()),
   }
 }

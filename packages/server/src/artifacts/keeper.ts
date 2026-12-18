@@ -16,6 +16,7 @@ export interface World {
   readonly files: FileStore
   readonly workshop: Workshop
   readonly server: string
+  readonly leaseSeconds: number
   readonly now: () => Date
   readonly report: (error: unknown) => void
   readonly licence?: LicenceWatch | undefined
@@ -236,7 +237,7 @@ class Again extends Error {}
 type Results = { readonly [K in TaskName]: Map<string, Apart<K> | Refusal> }
 class WorkedOut {
   readonly #workshop: Workshop
-  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map() }
+  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), countPages: new Map() }
   constructor(workshop: Workshop) { this.#workshop = workshop }
   async of<K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>): Promise<Apart<K> | Refusal> {
     const results = this.#results[name], there = results.get(which)

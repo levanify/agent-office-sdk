@@ -47,7 +47,7 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
   const { kind, read } = desk.handlers[name], ready = read(raw)
   if (isRefusal(ready)) return ready
   const ended = changesFiles(name, ready.input) ? desk.keeper.world.licence?.refusal() : undefined
-  const open = openerFor(desk, caller.key), print = printOfContent({ name, input: ready.input })
+  const open = openerFor(desk, caller.key), print = printOfContent({ name, wish: ready.wish })
   const within = (carryOut: (work: Work, call: Call) => Promise<Answer | Refusal>) => desk.keeper.work(open, ready.wants(desk.keeper.isOpen), async (work): Promise<Reply | Refusal> => {
     const { who } = work.asking
     if (who === undefined) return noSession()

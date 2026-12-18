@@ -50,7 +50,7 @@ export class Rooms {
       if (isRefusal(opened)) return opened
       if (who === undefined || opened.role === undefined) return notThere()
       if (opened.row.gone) return refuse('deleted', 'This file is in the bin')
-      if (await work.tx.tell(artifacts.renew, { id: artifact, server: this.world.server }) === 0) return refuse('moved', 'Another server has this file open just now')
+      if (await work.tx.tell(artifacts.renew, { id: artifact, server: this.world.server, lease: this.world.leaseSeconds }) === 0) return refuse('moved', 'Another server has this file open just now')
       if (branch === 'main' && !who.only_reads) {
         const id = freshId('q')
         await work.tx.tell(request.add, { id })

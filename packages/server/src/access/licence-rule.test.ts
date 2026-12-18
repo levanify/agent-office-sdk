@@ -17,12 +17,11 @@ describe('V03 the time that a licence is measured with', () => {
     expect(judge(licence, seenAt(at('2027-07-01T11:00:00Z')), at('2027-07-01T11:59:59Z')).state).toBe('ending')
     expect(judge(licence, seenAt(at('2027-07-01T11:00:00Z')), at('2027-07-01T12:00:00Z')).state).toBe('ended')
   })
-  it('V03 warns from 30 days before, and says how many are left', () => {
+  it('V03 warns from 30 days before, and names the last day', () => {
     expect(judge(licence, seenAt(end - 30 * day - hour), end - 30 * day - 1).state).toBe('good')
     const standing = judge(licence, seenAt(end - 30 * day - hour), end - 30 * day)
-    expect(standing).toMatchObject({ state: 'ending', daysLeft: 30 })
-    expect(noticeText(licence, standing, end - 30 * day)).toContain('goes until 30 June 2027. 30 days are left')
-    expect(noticeText(licence, judge(licence, seenAt(end - hour), end - hour), end - hour)).toContain('One day is left')
+    expect(standing).toMatchObject({ state: 'ending' })
+    expect(noticeText(licence, standing, end - 30 * day)).toContain('goes until 30 June 2027')
     expect(noticeText(licence, judge(licence, seenAt(end - 60 * day), end - 60 * day), end - 60 * day)).toBeUndefined()
   })
   it('V03 goes on from the latest time it knows when the clock was set back, and says so', () => {

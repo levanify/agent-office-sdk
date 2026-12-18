@@ -3,6 +3,7 @@ import {
   changed, changeFor, common, copy, differences, doc, documentPages, endings, guarded, links, markOf, pages, placeOf, read, readOffice, searchEntries, shownAt, signedBy, snapshotFor, valueAt, writeOffice, type Doc, type DocReader, type DocumentPages,
 } from '@office/doc'
 import { serve, type Served } from '../artifacts/open-file.ts'
+import { citedFiles } from './cited-files.ts'
 
 const mostToNumber = 4_000
 export function documents(fonts: FontBook): Served {
@@ -17,6 +18,6 @@ export function documents(fonts: FontBook): Served {
   return serve<DocReader, Doc>({
     name: 'document', core: doc, common, endings, readOffice, writeOffice: (file, ask) => writeOffice(file, { ...ask, pageOf: (block) => pagesOf(file).numberOf(block) }),
     read: (file, ask) => read(file, ask, ask.what === 'outline' && file.blocks.length <= mostToNumber ? pagesOf(file) : undefined), searchEntries, pages: (file, place) => pages(file, place, pagesOf(file)),
-    placeOf, shownAt, valueAt, markOf, links, changed, differences, guarded, copy, snapshotFor, signedBy, changeFor,
+    placeOf, shownAt, valueAt, markOf, links, cites: citedFiles, changed, differences, guarded, copy, snapshotFor, signedBy, changeFor,
   })
 }

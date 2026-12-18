@@ -5,6 +5,7 @@ import { asOfToday } from '../artifacts/save.ts'
 import { artifact } from '../store/artifact.ts'
 import { export_ } from '../store/export.ts'
 import { request } from '../store/request.ts'
+import { sourceFile } from '../store/source-file.ts'
 import { upload } from '../store/upload.ts'
 import { freshId, printOf } from '../store/together/transaction.ts'
 import type { Desk } from './handler.ts'
@@ -27,6 +28,13 @@ export function snapshotOf(desk: Desk, key: string, id: string): Promise<Snapsho
     if (row.gone) return refuse('deleted', 'This file is in the bin')
     const sent = await work.apart('send', role, async () => { const of = await paperOf(work, about); return { takes: { of, role }, revision: of.revision } })
     return isRefusal(sent) ? sent : { bytes: sent.made, revision: sent.revision, title: row.title, role, generation: who.generation }
+  }))
+}
+export interface SourceSent { readonly name: string; readonly type: string; readonly pages: number | null; readonly bytes: Uint8Array }
+export function giveSource(desk: Desk, key: string, id: string): Promise<SourceSent | Refusal> {
+  return unlessShut(() => desk.database.as(key, async (tx, who): Promise<SourceSent | Refusal> => {
+    const its = who.resource === '' ? await tx.one(sourceFile.one, { id }) : undefined
+    return its === undefined ? notThere() : { name: its.name, type: its.type, pages: its.pages, bytes: await desk.keeper.world.files.get(who.organisation_id, its.path) }
   }))
 }
 export async function sizeToArrive(desk: Desk, id: string, key: string): Promise<number | Refusal> {

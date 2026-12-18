@@ -10,6 +10,7 @@ import { draft } from '../store/draft.ts'
 import { reviewItem } from '../store/review-item.ts'
 import { person } from '../store/person.ts'
 import { snapshot } from '../store/snapshot.ts'
+import { sourceFile } from '../store/source-file.ts'
 import { link } from '../store/link.ts'
 import type { Marks } from '../store/look.ts'
 import { artifact } from '../store/artifact.ts'
@@ -51,6 +52,12 @@ async function picture(work: Work, about: About, role: Role, input: Input): Prom
   const { made, revision } = drawn, file = fileOf(about.row.id, about.draft?.draft_id ?? 'main')
   return { revision, body: { title: about.row.title, picture: Buffer.from(made.bytes).toString('base64'), notExact: made.notExact, ...(index + 1 < made.pages ? { next: String(index + 1) } : {}) }, marks: input.revision === undefined ? [{ file, revision, marks: made.marks }] : [] }
 }
+async function sourceOf(work: Work, from: string): Promise<{ readonly id?: string; readonly from?: string }> {
+  const id = /\bup_\w+/.exec(from)?.[0]
+  if (id === undefined) return {}
+  const its = await work.tx.one(sourceFile.one, { id })
+  return its === undefined ? { from: from.replace(id, 'a file that you cannot open') } : { id, from: from.replace(id, `"${its.name}"`) }
+}
 async function sources(work: Work, id: string, all: readonly PlacedLink[], steps: readonly Trace[], place: string | undefined): Promise<readonly unknown[]> {
   const rows = new Map((await work.tx.all(link.into, { artifact: id })).map((l) => [l.place, l])), links = new Map(all.map((l) => [l.shownAt, l])), out: unknown[] = []
   const linked = async (l: PlacedLink, depth: number | undefined): Promise<unknown> => {
@@ -60,7 +67,7 @@ async function sources(work: Work, id: string, all: readonly PlacedLink[], steps
   }
   for (const { isLink, ...step } of steps) {
     const its = isLink === true ? links.get(step.place) : undefined
-    if (its === undefined) out.push({ ...step, state: 'current' }); else { out.push(await linked(its, step.depth)); links.delete(step.place) }
+    if (its === undefined) out.push({ ...step, ...await sourceOf(work, step.from), state: 'current' }); else { out.push(await linked(its, step.depth)); links.delete(step.place) }
   }
   if (place === undefined) for (const l of links.values()) out.push(await linked(l, undefined))
   return out

@@ -36,6 +36,7 @@ function Inside({ me, files, ownApp }: { readonly me: Me; readonly files: boolea
         { says: 'Files', icon: 'folder', onPress: () => { office.show({ at: 'files' }) } }, { says: 'Shared with me', icon: 'people', onPress: () => { office.show({ at: 'shared' }) } },
         { says: 'Bin', icon: 'bin', onPress: () => { office.show({ at: 'bin' }) } }, { says: 'Settings', icon: 'settings', lineAbove: true, onPress: () => { office.show({ at: 'settings' }) } },
       ]} />
+      {me.notice === undefined ? null : <ul className="ao-notices" role="status"><li>{me.notice}</li></ul>}
       {recent.map((id) => <Activity key={id} mode={id === here ? 'visible' : 'hidden'}><FileScreen id={id} /></Activity>)}
       {here === undefined ? <div className="ao-screen"><div className="ao-narrow-search"><SearchBox /></div><Shown screen={screen} me={me} /></div> : null}
     </main>

@@ -5,7 +5,7 @@ import { Failure, failureFrom } from './failure.ts'
 
 const Organisation = giving({ id: z.string(), name: z.string() })
 const Someone = giving({ id: z.string(), name: z.string(), email: z.string(), colour: z.string() })
-const MeReply = giving({ person: Someone, organisation: Organisation, administrator: z.boolean(), generation: z.string(), mcp: z.string().optional(), myFiles: z.string().optional() })
+const MeReply = giving({ person: Someone, organisation: Organisation, administrator: z.boolean(), generation: z.string(), mcp: z.string().optional(), myFiles: z.string().optional(), notice: z.string().optional() })
 const ArrivalReply = giving({ arrival: z.string().optional(), organisations: z.array(Organisation) })
 const PeopleReply = giving({ people: z.array(giving({ ...Someone.shape, administrator: z.boolean().optional() })), teams: z.array(Organisation), members: z.array(giving({ team_id: z.string(), person_id: z.string() })) })
 const AccessReply = giving({ restricted: z.boolean().optional(), people: z.array(giving({ id: z.string(), name: z.string(), email: z.string().optional(), kind: z.string().optional(), role: z.enum(roles), from: z.string().optional() })) })

@@ -1,0 +1,27 @@
+import { createRoot } from 'react-dom/client'
+import { loadFonts } from '@office/draw'
+import { deck, readDeck, saveSnapshot, type Deck, type DeckReader } from '@office/deck'
+import { DeckEditor } from '@office/deck/editor'
+import { PageHost } from '../sheet-editor/page-host.ts'
+import { shapesSaid } from './said-slides.ts'
+import { longDeck, smallDeck } from './made-decks.ts'
+
+const bytesOf = async (path: string): Promise<Uint8Array> => new Uint8Array(await (await fetch(path)).arrayBuffer())
+const fonts = await loadFonts((file) => bytesOf(`/fonts/${file}`), ['Carlito', 'Liberation Sans'])
+let count = 0
+async function snapshotOf(what: string): Promise<Uint8Array> {
+  if (what === 'empty') return deck.empty('Plan')
+  if (what === 'small') return smallDeck()
+  if (what === 'long') return longDeck(150)
+  return saveSnapshot(readDeck(await bytesOf(`/file/${encodeURIComponent(what)}`), { title: 'File' }).deck)
+}
+function show(snapshot: Uint8Array, place?: string): void {
+  const element = document.getElementById('root')
+  if (element === null) throw new Error('The page has no root')
+  const root = createRoot(element), host = new PageHost<DeckReader, Deck>(deck, snapshot, `a_${++count}`)
+  root.render(<DeckEditor host={host} fonts={fonts} {...(place === undefined ? {} : { place })} />)
+  const close = (): void => { root.unmount(); Object.assign(globalThis, { host: undefined, close: undefined, said: undefined }) }
+  Object.assign(globalThis, { host, close, said: (slide: number) => shapesSaid(host.server(), slide), local: (slide: number) => shapesSaid(host.view().reader, slide), openAgain: (at?: string) => { const saved = host.saved(); close(); show(saved, at) } })
+}
+const open = async (what: string, place?: string): Promise<void> => { show(await snapshotOf(what), place) }
+Object.assign(globalThis, { open, ready: true })

@@ -1,6 +1,6 @@
 import type { FontBook, Pages } from '@office/draw'
 import PDFDocument from 'pdfkit'
-import { mediaIn, readyPictures, unreadable, type Drawn, type ReadyPicture } from './drawn-pictures.ts'
+import { mediaIn, readyPictures, pictureNotes, type Drawn, type ReadyPicture } from './drawn-pictures.ts'
 import { PdfPainter } from './pdf-painter.ts'
 
 export interface PdfInfo { readonly title: string; readonly author?: string | undefined; readonly made: Date }
@@ -15,12 +15,12 @@ export async function pagesToPdf(pages: Pages, fonts: FontBook, { title, author,
     if (page === undefined) continue
     const wanted = [...mediaIn(page.instructions)].filter((name) => !names.has(name))
     for (const name of wanted) names.add(name)
-    for (const [name, picture] of await readyPictures(pages, wanted)) pictures.set(name, picture)
+    for (const [name, picture] of await readyPictures(pages, wanted, fonts)) pictures.set(name, picture)
     for (const note of page.notExact) notExact.add(note)
     document.addPage({ size: [page.width, page.height], margin: 0 })
     if (page.title !== '' && page.title !== last) { document.outline.addItem(page.title); last = page.title }
     painter.draw(page.instructions)
   }
   document.end()
-  return { bytes: await written, notExact: [...notExact, ...unreadable(names, pictures)] }
+  return { bytes: await written, notExact: [...notExact, ...pictureNotes(names, pictures)] }
 }

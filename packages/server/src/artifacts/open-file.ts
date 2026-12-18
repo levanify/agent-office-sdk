@@ -1,6 +1,6 @@
 import { OpenArtifact, type ArtifactType, type Attempt, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Role, type Settled, type SettleContext, type StoredEdit, type Touch } from '@office/core'
 import type { Pages } from '@office/draw'
-import type { ChangedPlace, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, Written, Copy } from './served-type.ts'
+import type { ChangedPlace, CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, Written, Copy } from './served-type.ts'
 
 export interface OpenFile {
   readonly type: FileKind
@@ -20,6 +20,7 @@ export interface OpenFile {
   readonly valueAt: (address: string) => SourceValue | undefined
   readonly markOf: (place: Place) => string | undefined
   readonly links: () => readonly PlacedLink[]
+  readonly cites: () => readonly CitedFile[]
   readonly changed: (recorded: Recorded, first: ReadonlySet<string>) => readonly ChangedPlace[]
   readonly differences: (after: Uint8Array) => readonly Difference[]
   readonly guarded: () => readonly GuardedPart[]
@@ -62,6 +63,7 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       valueAt: (address) => type.valueAt(file.reader, address),
       markOf: (place) => type.markOf(file.reader, place),
       links: () => type.links(file.reader),
+      cites: () => type.cites(file.reader),
       changed: (recorded, first) => type.changed(file.reader, recorded, first),
       differences: (after) => type.differences(file.reader, new OpenArtifact<Reader, Writer>(type.core, after).reader),
       guarded: () => type.guarded(file.reader),

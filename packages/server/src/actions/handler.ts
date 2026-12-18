@@ -45,6 +45,7 @@ export interface Carried {
 }
 export interface Ready {
   readonly envelope: Envelope
+  readonly wish: unknown
   readonly input: unknown
   readonly wants: (isOpen: IsOpen) => readonly Wanted[]
   readonly run: (work: Work, call: Call) => Promise<Answer | Refusal>
@@ -59,16 +60,16 @@ export function explain(error: z.ZodError, known: readonly string[]): string {
     return `${at === '' ? 'The input' : at}: ${issue.message}`
   }).join('. ')
 }
-const Enveloped = z.object({ changeId: z.string().optional(), request: z.string().optional(), seen: z.array(z.string()).optional() })
+const Enveloped = z.looseObject({ changeId: z.string().optional(), request: z.string().optional(), seen: z.array(z.string()).optional(), baseRevision: z.unknown().optional(), reliedOn: z.unknown().optional() })
 export function carry<K extends ActionKind, I extends z.ZodObject, O extends z.ZodObject>(action: Action<K, I, O> & ActionParts<I, O>, handler: Handler<NoInfer<z.output<I>>>): Carried {
   return {
     kind: action.kind,
     read: (raw) => {
       const read = action.input.safeParse(raw)
       if (!read.success) return refuse('invalid', explain(read.error, Object.keys(action.input.shape)))
-      const input = read.data, { changeId, request, seen } = Enveloped.parse(input)
+      const input = read.data, { changeId, request, seen, baseRevision: _, reliedOn: __, ...wish } = Enveloped.parse(input)
       return {
-        envelope: { changeId, request, seen }, input, wants: (isOpen) => handler.wants?.(input, isOpen) ?? [],
+        envelope: { changeId, request, seen }, input, wish, wants: (isOpen) => handler.wants?.(input, isOpen) ?? [],
         run: (work, call) => handler.run(work, call, input),
         asDraft: (work, call, why) => handler.asDraft?.(work, call, input, why) ?? Promise.resolve(why),
         again: (work, call, did) => handler.again?.(work, call, input, did) ?? Promise.resolve(refuse('invalid', 'This was done already')),

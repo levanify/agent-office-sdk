@@ -76,6 +76,8 @@ export class Database {
   atTheDoor<T>(run: (tx: Transaction) => Promise<T>): Promise<T> {
     return this.#within(this.#door, (client) => run(transaction(client)))
   }
+  cleanUp(): Promise<void> { return this.#within(this.#work, async (client) => { await client.query('select door.clean_up()') }) }
+  letGo(server: string): Promise<void> { return this.#within(this.#work, async (client) => { await client.query({ text: 'select door.let_go($1)', values: [server] }) }) }
   nextJob(kinds: readonly string[]): Promise<Taken | undefined> {
     return this.#within(this.#work, async (client) => {
       const [row] = (await client.query({ text: 'select * from door.next_job($1)', values: [kinds] })).rows

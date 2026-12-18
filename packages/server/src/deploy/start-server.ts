@@ -61,7 +61,7 @@ export async function startServer({ address, port, host, appFolder, licence: giv
     ...options, report, origin, types: await joinedTypes(fontFolder), workshop: fileWorkers(fontFolder, report), ...(licence === undefined ? {} : { licence }),
     morePages: (http) => { fontPages(fontFolder)(http); if (app !== undefined) appPages(app)(http) },
   })
-  await orSay(office.listen({ port, ...(host === undefined ? {} : { host }) }))
+  await orSay(office.listen({ port, ...(host === undefined ? {} : { host }) })).catch(async (error: unknown) => { await office.close(); throw error })
   const remind = (): void => { const notice = office.licence?.notice(true); if (notice !== undefined) tell(notice) }
   remind()
   every(86_400_000, remind)

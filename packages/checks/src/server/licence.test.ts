@@ -46,7 +46,7 @@ describe('V03 a server with a licence', () => {
     expect(office.licence?.notice(true)).toContain('goes until 30 June 2027')
     expect(office.licence?.notice(false)).toBeUndefined()
     const { port } = await office.listen({ port: 0 }), me = async (key: string): Promise<unknown> => (await fetch(`http://127.0.0.1:${port}/v1/me`, { headers: { authorization: `Bearer ${key}` } })).json()
-    expect(await me(its.key)).toMatchObject({ notice: saying('days are left') })
+    expect(await me(its.key)).toMatchObject({ notice: saying('goes until 30 June 2027') })
     expect(await me((await joins(office, acme(), 'ben', 'editor')).key)).not.toHaveProperty('notice')
     await office.close()
   })

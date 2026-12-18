@@ -9,6 +9,7 @@ import { packed, type HeldFile } from './held.ts'
 import { NeedMore, type About, type Opened, type Wanted, type Work } from './keeper.ts'
 import { keepLinks } from './links.ts'
 import { keepSearch } from './entries.ts'
+import { citedAs, keepSources } from './source-files.ts'
 
 export interface Author { readonly via: Change['via']; readonly connection: string; readonly request: string; readonly changeId: string }
 export interface Plan {
@@ -94,7 +95,7 @@ async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<
     recorded: packed(recorded), relied: plan.relied === undefined ? null : JSON.stringify(plan.relied),
   })
   const saved = draft === undefined
-    ? await work.tx.tell(artifact.saved, { id: row.id, revision, before, server: work.world.server, number: held.number, settled: settledOn })
+    ? await work.tx.tell(artifact.saved, { id: row.id, revision, before, server: work.world.server, lease: work.world.leaseSeconds, number: held.number, settled: settledOn })
     : await work.tx.tell(draftFile.saved, { draft: draft.draft_id, artifact: row.id, revision, before })
   if (saved !== 1) throw new Error('Another server saved this version')
   return change
@@ -126,7 +127,7 @@ export async function save(work: Work, opened: Opened, plan: Plan): Promise<Chan
   const { held, row, draft } = opened, now = await zonedNow(work, opened.row.workspace_id), today = now.slice(0, 10)
   if (draft === undefined) { const no = await claim(work, opened); if (no !== undefined) return no }
   if (draft === undefined && isOld(opened, today)) await settleDay(work, opened, plan.author, now)
-  const missing: Wanted[] = [], made = plan.make(held, contextFor(work, opened.role, now, (w) => { missing.push(w) }), { now, fresh: 'no' })
+  const cited = new Set(held.file.cites().map(citedAs)), missing: Wanted[] = [], made = plan.make(held, contextFor(work, opened.role, now, (w) => { missing.push(w) }), { now, fresh: 'no' })
   const failed = isRefusal(made) ? made : 'refusal' in made ? made.refusal : undefined
   if (missing.length > 0) {
     if (!isRefusal(made) && !('refusal' in made)) held.file.takeBack(made)
@@ -135,6 +136,8 @@ export async function save(work: Work, opened: Opened, plan: Plan): Promise<Chan
   if (failed !== undefined) return 'index' in made && made.index > 0 ? refuse(failed.refused, `Edit ${made.index + 1}: ${failed.message}`) : failed
   if (isRefusal(made) || 'refusal' in made) return refuse('invalid', 'Nothing was done')
   const change = await write(work, opened, made, plan, draft === undefined ? today : null)
+  const no = await keepSources(work, row.id, held.file.cites(), cited)
+  if (no !== undefined) return no
   if (draft === undefined) {
     await keepLinks(work, opened)
     await keepSearch(work, opened)

@@ -1,11 +1,12 @@
 import { isRefusal, refuse } from '@office/core'
 import { Hono, type Context } from 'hono'
-import { giveExport, sizeToArrive, snapshotOf, takeUpload } from '../actions/moving-files.ts'
+import { giveExport, giveSource, sizeToArrive, snapshotOf, takeUpload } from '../actions/moving-files.ts'
 import { answered, bytesOf, refused } from './answers.ts'
 import { addressOf, keyOf } from './caller.ts'
 import type { Doors } from './doors.ts'
 
 const binary = 'application/octet-stream', mostTries = 120
+const named = (how: 'attachment' | 'inline', name: string): string => `${how}; filename="${name.replace(/[^\w .()-]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(name).replace(/['()*]/g, (x) => `%${x.charCodeAt(0).toString(16).toUpperCase()}`)}`
 export function fileRoutes(doors: Doors): Hono {
   const app = new Hono(), { desk } = doors
   const tooOften = (c: Context): boolean => !doors.pace.isWithin(`files ${addressOf(c)}`, mostTries)
@@ -31,8 +32,12 @@ export function fileRoutes(doors: Doors): Hono {
     if (tooOften(c)) return refused(c, refuse('too_many', 'This is too much at once. Wait a minute'))
     const file = await giveExport(desk, c.req.param('id'), c.req.query('key') ?? '')
     if (isRefusal(file)) return refused(c, file)
-    const plain = file.name.replace(/[^\w .()-]/g, '_')
-    return c.body(new Uint8Array(file.bytes), 200, { 'content-type': file.type, 'content-disposition': `attachment; filename="${plain}"; filename*=UTF-8''${encodeURIComponent(file.name).replace(/['()*]/g, (x) => `%${x.charCodeAt(0).toString(16).toUpperCase()}`)}` })
+    return c.body(new Uint8Array(file.bytes), 200, { 'content-type': file.type, 'content-disposition': named('attachment', file.name) })
+  })
+  app.get('/v1/sources/:id', async (c) => {
+    const key = keyOf(c, doors), file = isRefusal(key) ? key : await giveSource(desk, key, c.req.param('id'))
+    if (isRefusal(file)) return refused(c, file)
+    return c.body(new Uint8Array(file.bytes), 200, { 'content-type': file.type, 'content-disposition': named('inline', file.name), 'cache-control': 'private, no-store', 'x-office-title': encodeURIComponent(file.name), ...(file.pages === null ? {} : { 'x-office-pages': String(file.pages) }) })
   })
   return app
 }

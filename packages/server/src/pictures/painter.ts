@@ -1,23 +1,35 @@
 import { readFile } from 'node:fs/promises'
 import { refuse, type Refusal } from '@office/core'
 import { loadFonts, type Pages } from '@office/draw'
-import type { Drawn } from './drawn-pictures.ts'
+import { mediaIn, type Drawn } from './drawn-pictures.ts'
 import { pagesToPdf } from './pages-to-pdf.ts'
-import { pageToPng } from './page-to-png.ts'
 
 interface PicturePainter {
   readonly picture: (pages: Pages, index: number) => Promise<Drawn | Refusal>
   readonly pdf: (pages: Pages, title: string) => Promise<Drawn | Refusal>
 }
 const sharpness = 2
+function withoutCanvas(error: unknown): undefined {
+  if (error instanceof Error && error.message.includes('native binding')) return undefined
+  throw error
+}
+const noPictures = (): Refusal => refuse('unsupported', 'This server cannot draw pictures, because the part of @napi-rs/canvas for its kind of computer is not installed. Whoever runs the server can install it')
+function hasPictures(pages: Pages): boolean {
+  for (let i = 0; i < pages.count; i++) if (mediaIn(pages.page(i)?.instructions ?? []).size > 0) return true
+  return false
+}
 
 export async function picturePainter(fontFolder: URL): Promise<PicturePainter> {
-  const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder)))
+  const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder))), drawing = await import('./page-to-png.ts').catch(withoutCanvas)
   return {
     picture: async (pages, index) => {
-      const made = await pageToPng(pages, index, sharpness, fonts)
+      if (drawing === undefined) return noPictures()
+      const made = await drawing.pageToPng(pages, index, sharpness, fonts)
       return made ?? refuse('invalid', pages.count === 0 ? 'There is nothing to draw here' : `There is no page ${index + 1}. The last one is ${pages.count}`)
     },
-    pdf: async (pages, title) => (pages.count === 0 ? refuse('invalid', 'There is nothing to print here') : pagesToPdf(pages, fonts, { title, made: new Date() })),
+    pdf: async (pages, title) => {
+      if (pages.count === 0) return refuse('invalid', 'There is nothing to print here')
+      return drawing === undefined && hasPictures(pages) ? noPictures() : pagesToPdf(pages, fonts, { title, made: new Date() })
+    },
   }
 }

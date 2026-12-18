@@ -8,7 +8,7 @@ import type { Office } from '@office/server'
 import { Browser } from './browser.ts'
 import { changing, LivePerson, overTheWire, puts } from './live-person.ts'
 import { overHttp } from './over-http.ts'
-import { company, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+import { company, listIn, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
 interface Server { readonly origin: string; readonly process: ChildProcess }
 const numbers = (n: number): readonly number[] => Array.from({ length: n }, (_, i) => i)
@@ -26,7 +26,6 @@ describe('several servers on one database', () => {
   }
   beforeAll(async () => { place = await makePlace(); office = openOffice(place, { leaseSeconds: lease }); acme = await company(office, 'acme') }, 60_000)
   afterAll(async () => { for (const child of started) child.kill('SIGKILL'); await office.close(); await place.drop() })
-  const free = (id: string) => place.database.ask('update artifact set server_until = null where id = $1', [id])
   const dials = async ({ origin }: Server, who: Caller, id: string, revision: number): Promise<{ readonly person: LivePerson; readonly revision: number } | undefined> => {
     const { json } = await new Browser(origin).post('/v1/ticket', {}, { authorization: `Bearer ${who.key}` }), { ticket } = z.object({ ticket: z.string() }).parse(json)
     const person = new LivePerson((hear) => overTheWire(`${origin.replace('http', 'ws')}/live`, hear))
@@ -34,14 +33,18 @@ describe('several servers on one database', () => {
     const first = await answer(person, 0, ['welcome', 'closed'])
     return first.kind === 'welcome' ? { person, revision: first.revision } : undefined
   }
-  const firstLine = async (id: string): Promise<string> => {
-    const [change] = await place.database.ask('select id from change where artifact_id = $1 limit 1', [id]), shown = await acme.boss.do('fetch', { id, what: 'content' })
-    return change === undefined ? '' : lineIn(shown)
+  const begins = async (title: string): Promise<{ readonly id: string; readonly line: string }> => {
+    const id = await acme.boss.note(title, ['a'], acme.shared), [line] = listIn(await acme.boss.read(id), 'text', z.object({ id: z.string() }))
+    await place.database.ask('update artifact set server_until = null where id = $1', [id])
+    return { id, line: line?.id ?? '' }
   }
-  const moves = async (id: string, from: Server, to: Server, stop: () => Promise<void>): Promise<{ readonly waited: number; readonly lines: readonly string[]; readonly revisions: readonly number[] }> => {
-    const first = await dials(from, acme.boss, id, 0)
-    if (first === undefined) throw new Error('The first server did not let anybody in')
-    let { person, revision } = first
+  const getsIn = (server: Server, id: string, revision: number) => vi.waitFor(async () => {
+    const inside = await dials(server, acme.boss, id, revision)
+    if (inside === undefined) throw new Error('Another server still has this file')
+    return inside
+  }, { timeout: 20_000, interval: 50 })
+  const moves = async ({ id, line }: Awaited<ReturnType<typeof begins>>, from: Server, to: Server, stop: () => Promise<void>): Promise<{ readonly waited: number; readonly lines: readonly string[]; readonly revisions: readonly number[] }> => {
+    let { person, revision } = await getsIn(from, id, 0)
     const typed = async (text: string, changeId: string): Promise<boolean> => {
       const { length } = person.heard
       person.say(changing(1, revision, [puts(line, text)], changeId))
@@ -52,14 +55,11 @@ describe('several servers on one database', () => {
     }
     for (const n of numbers(10)) expect(await typed(`${n}`, acme.boss.changeId())).toBe(true)
     const last = acme.boss.changeId()
-    person.say(changing(2, revision, [puts('l0', 'the last one')], last))
+    person.say(changing(2, revision, [puts(line, 'the last one')], last))
     await stop()
     const began = performance.now()
     expect(await overHttp(acme.boss, to.origin).caller.lines(id)).toHaveLength(1)
-    for (let again = await dials(to, acme.boss, id, revision); ; again = await dials(to, acme.boss, id, revision)) {
-      if (again !== undefined) { ({ person, revision } = again); break }
-      await soon(50)
-    }
+    ;({ person, revision } = await getsIn(to, id, revision))
     const waited = performance.now() - began
     expect(await typed('the last one', last)).toBe(true)
     const revisions = (await place.database.ask("select revision::int as r from change where artifact_id = $1 and branch = 'main' order by revision", [id])).map((r) => Number(r['r']))
@@ -68,31 +68,27 @@ describe('several servers on one database', () => {
   }
 
   it('E13 hands every file over at once when a server is stopped, also in the middle of typing', async () => {
-    const [one, two] = await Promise.all([starts('one'), starts('two')]), id = await acme.boss.note('Stopped', ['a'], acme.shared)
-    await free(id)
-    const { waited, lines, revisions } = await moves(id, one, two, async () => { one.process.send('stop'); await once(one.process, 'exit') })
+    const [one, two] = await Promise.all([starts('one'), starts('two')]), file = await begins('Stopped')
+    const { waited, lines, revisions } = await moves(file, one, two, async () => { one.process.send('stop'); await once(one.process, 'exit') })
     expect([lines, revisions]).toEqual([['the last one'], numbers(12).map((n) => n + 1)])
     expect(waited).toBeLessThan(lease * 500)
   }, 60_000)
   it('E13 opens a file on another server within the lease when its server is killed', async () => {
-    const [one, two] = await Promise.all([starts('three'), starts('four')]), id = await acme.boss.note('Killed', ['a'], acme.shared)
-    await free(id)
-    const { waited, lines, revisions } = await moves(id, one, two, async () => { one.process.kill('SIGKILL'); await once(one.process, 'exit') })
+    const [one, two] = await Promise.all([starts('three'), starts('four')]), file = await begins('Killed')
+    const { waited, lines, revisions } = await moves(file, one, two, async () => { one.process.kill('SIGKILL'); await once(one.process, 'exit') })
     expect([lines, revisions]).toEqual([['the last one'], numbers(12).map((n) => n + 1)])
     expect(waited).toBeLessThan((lease + 2) * 1_000)
   }, 60_000)
   it('E13 lets a server that was asleep for too long save nothing in a file that another one has taken', async () => {
-    const [one, two] = await Promise.all([starts('five'), starts('six')]), id = await acme.boss.note('Asleep', ['a'], acme.shared)
-    await free(id)
-    const sleeper = await dials(one, acme.boss, id, 0)
+    const [one, two] = await Promise.all([starts('five'), starts('six')]), { id, line } = await begins('Asleep')
+    const sleeper = await getsIn(one, id, 0)
     one.process.kill('SIGSTOP')
-    await soon((lease + 0.5) * 1_000)
-    const awake = await dials(two, acme.boss, id, 0)
-    awake?.person.say(changing(1, awake.revision, [puts('l0', 'from two')]))
-    await awake?.person.next('changed')
+    const awake = await getsIn(two, id, 0), { length } = sleeper.person.heard
+    awake.person.say(changing(1, awake.revision, [puts(line, 'from two')]))
+    await answer(awake.person, 0, ['changed'])
     one.process.kill('SIGCONT')
-    sleeper?.person.say(changing(1, sleeper.revision, [puts('l0', 'from one')]))
-    expect(['refused', 'closed']).toContain((await Promise.race([sleeper?.person.next('refused'), sleeper?.person.next('closed')]))?.kind)
+    sleeper.person.say(changing(1, sleeper.revision, [puts(line, 'from one')]))
+    await answer(sleeper.person, length, ['refused', 'closed'])
     const late = await overHttp(acme.boss, one.origin).caller.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'late' } }])
     expect(isRefusal(late) && late.refused).toBe('moved')
     expect(await acme.boss.lines(id)).toEqual(['from two'])

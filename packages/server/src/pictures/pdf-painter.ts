@@ -1,7 +1,7 @@
 import type { FontBook, Instruction, Paint } from '@office/draw'
 import type PDFDocument from 'pdfkit'
-import type { PdfColour } from 'pdfkit'
-import { inPdfKind, type ReadyPictures } from './drawn-pictures.ts'
+import type { PdfColour, PdfImage } from 'pdfkit'
+import { inPdfKind, type ReadyPicture, type ReadyPictures } from './drawn-pictures.ts'
 
 type Of<Kind extends Instruction['kind']> = Extract<Instruction, { readonly kind: Kind }>
 const short = (n: number): string => { const text = (Math.round(n * 1000) / 1000).toString(); return text.includes('e') ? '0' : text }
@@ -12,7 +12,8 @@ export class PdfPainter {
   readonly #document: PDFDocument
   readonly #fonts: FontBook
   readonly #pictures: ReadyPictures
-  readonly #inKind = new Map<string, Uint8Array>()
+  readonly #opened = new Map<ReadyPicture, PdfImage>()
+  #around: ReadyPicture | undefined
   #alpha = 1
   constructor(document: PDFDocument, fonts: FontBook, pictures: ReadyPictures) {
     this.#document = document
@@ -26,7 +27,7 @@ export class PdfPainter {
         case 'path': this.#path(instruction); break
         case 'picture': this.#picture(instruction); break
         case 'clip':
-          this.#document.save().path(instruction.path).clip()
+          this.#document.save().path(instruction.path).clip(instruction.evenOdd === true ? 'even-odd' : 'non-zero')
           this.draw(instruction.inside)
           this.#document.restore()
           break
@@ -79,13 +80,27 @@ export class PdfPainter {
     for (const { at, colour, opacity } of paint.stops) made.stop(Math.min(1, Math.max(0, at)), colour, (opacity ?? 1) * this.#alpha)
     return made
   }
-  #picture({ media, frame, crop, opacity }: Of<'picture'>): void {
-    const ready = this.#pictures.get(media)
+  #image(picture: ReadyPicture): PdfImage | undefined {
+    const known = this.#opened.get(picture), bytes = known === undefined ? inPdfKind(picture) : undefined, made = known ?? (bytes === undefined ? undefined : this.#document.openImage(bytes))
+    if (made !== undefined) this.#opened.set(picture, made)
+    return made
+  }
+  #picture({ media, frame, crop, opacity, recolour }: Of<'picture'>): void {
+    const ready = (this.#around === undefined ? this.#pictures.get(media) : this.#around.inside(media))?.recoloured(recolour)
     if (ready === undefined || frame.width <= 0 || frame.height <= 0) return
-    const bytes = this.#inKind.get(media) ?? inPdfKind(ready), { left, top, right, bottom } = crop ?? { left: 0, top: 0, right: 0, bottom: 0 }, width = frame.width / Math.max(0.0001, 1 - left - right), height = frame.height / Math.max(0.0001, 1 - top - bottom)
-    this.#inKind.set(media, bytes)
+    if (ready.image === undefined) {
+      const around = this.#around, before = this.#alpha
+      this.#around = ready
+      this.#alpha = before * (opacity ?? 1)
+      this.draw([ready.placed(frame, crop)])
+      this.#around = around
+      this.#alpha = before
+      return
+    }
+    const image = this.#image(ready), { left, top, right, bottom } = crop ?? { left: 0, top: 0, right: 0, bottom: 0 }, width = frame.width / Math.max(0.0001, 1 - left - right), height = frame.height / Math.max(0.0001, 1 - top - bottom)
+    if (image === undefined) return
     this.#document.save().path(`M${frame.x} ${frame.y}H${frame.x + frame.width}V${frame.y + frame.height}H${frame.x}Z`).clip().fillOpacity(this.#alpha * (opacity ?? 1))
-    this.#document.image(bytes, frame.x - left * width, frame.y - top * height, { width, height })
+    this.#document.image(image, frame.x - left * width, frame.y - top * height, { width, height })
     this.#document.restore()
   }
 }

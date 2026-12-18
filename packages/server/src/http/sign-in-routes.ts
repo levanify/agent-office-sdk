@@ -23,6 +23,7 @@ export function signInRoutes(doors: Doors): Hono {
   })
   app.post('/sign-in/organisation', async (c) => { const asked = await readAs(c, Chosen); return answered(c, isRefusal(asked) ? asked : await intoOrganisation(c, doors, asked.arrival, asked.organisation)) })
   app.post('/sign-in/found', async (c) => { const asked = await readAs(c, Founded); return answered(c, isRefusal(asked) ? asked : await foundOne(c, doors, asked.arrival, asked.name)) })
+  app.get('/v1/sign-in', (c) => c.json({ with: doors.openIds.map(({ provider: { name, title } }) => ({ name, title, address: `${doors.origin}/sign-in/with/${name}` })) }))
   app.post('/v1/sign-in', async (c) => {
     const asked = await readAs(c, Signed)
     if (isRefusal(asked)) return answered(c, asked)

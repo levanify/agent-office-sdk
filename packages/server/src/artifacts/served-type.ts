@@ -17,6 +17,7 @@ export interface ReadPart {
 }
 export interface SearchEntry { readonly place: string; readonly shownAt: string; readonly title: string; readonly text: string; readonly role: Role }
 export interface PlacedLink { readonly place: Place; readonly shownAt: string; readonly artifact: ArtifactId; readonly address: Address; readonly sourcePlace: Place; readonly revision: number; readonly mark: string; readonly shown: string }
+export interface CitedFile { readonly file: string; readonly page: number | undefined; readonly shownAt: string }
 export type Copy = 'full' | 'clean' | 'numbers'
 export interface NotCurrent { readonly place: string; readonly state: 'may_be_old' | 'out_of_date' | 'missing'; readonly lastKnown?: string | number | boolean | null }
 export interface Written { readonly bytes: Uint8Array; readonly type: string; readonly ending: string; readonly notCurrent: readonly NotCurrent[] }
@@ -41,6 +42,7 @@ export interface ServedType<Reader, Writer extends Reader> {
   readonly valueAt: (reader: Reader, address: string) => SourceValue | undefined
   readonly markOf: (reader: Reader, place: Place) => string | undefined
   readonly links: (reader: Reader) => readonly PlacedLink[]
+  readonly cites: (reader: Reader) => readonly CitedFile[]
   readonly changed: (reader: Reader, recorded: Recorded, first: ReadonlySet<string>) => readonly ChangedPlace[]
   readonly differences: (before: Reader, after: Reader) => readonly Difference[]
   readonly guarded: (reader: Reader) => readonly GuardedPart[]

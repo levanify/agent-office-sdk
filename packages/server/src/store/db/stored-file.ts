@@ -1,10 +1,11 @@
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { dirname, join, resolve, sep } from 'node:path'
+import { mkdir, opendir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
 export interface FileStore {
   readonly put: (organisation: string, name: string, bytes: Uint8Array) => Promise<string>
   readonly get: (organisation: string, path: string) => Promise<Uint8Array>
+  readonly writtenBefore: (organisation: string, moment: Date) => AsyncIterable<string>
   readonly remove: (organisation: string, path: string) => Promise<void>
 }
 const part = /^[0-9A-Za-z_-]+$/
@@ -24,6 +25,14 @@ export function filesOnDisk(root: string): FileStore {
       return path
     },
     get: async (organisation, path) => new Uint8Array(await readFile(within(organisation, path))),
+    writtenBefore: async function* (organisation, moment) {
+      const home = dirname(within(organisation, join(organisation, 'any')))
+      await mkdir(home, { recursive: true })
+      for await (const entry of await opendir(home, { recursive: true })) {
+        const at = join(entry.parentPath, entry.name)
+        if (entry.isFile() && (await stat(at)).mtime < moment) yield relative(resolve(root), at)
+      }
+    },
     remove: (organisation, path) => rm(within(organisation, path), { force: true }),
   }
 }

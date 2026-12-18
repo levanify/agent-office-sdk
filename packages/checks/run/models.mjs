@@ -42,7 +42,7 @@ function editAtRandom(book, seed) {
   const fresh = new Calculator(book), at = (list, part) => [...list].sort((a, b) => a - b)[Math.floor((list.length - 1) * part)] ?? 0
   return { edits: times.length, 'edit, half under': +at(times, 0.5).toFixed(1), 'nearly all under': +at(times, 0.95).toFixed(1), 'slowest edit': +at(times, 1).toFixed(1), 'most cells moved': at(sizes, 1), 'not as a full calculation': fresh.differences().length }
 }
-const rows = [], kinds = {}, functions = {}, knownDifferences = 32, editsOfEachModel = 150
+const rows = [], kinds = {}, functions = {}, knownDifferences = 19, editsOfEachModel = 150
 for (const [index, name] of files.entries()) {
   if (only !== undefined && String(index + 1) !== only) continue
   const bytes = readFileSync(new URL(name, folder)), t0 = performance.now(), { book } = readWorkbook(bytes, { title: 'Model', zone: 'America/New_York' }), t1 = performance.now()

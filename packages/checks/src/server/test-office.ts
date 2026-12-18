@@ -33,10 +33,11 @@ export class Caller {
   readonly #carry: Carrier
   readonly office: Office
   readonly key: string
+  readonly #generation: string
   readonly #turns = { next: 0 }
-  constructor(office: Office, key: string, carry: Carrier = office.act) { this.office = office; this.key = key; this.#carry = carry }
+  constructor(office: Office, key: string, carry: Carrier = office.act, generation = 'g1') { this.office = office; this.key = key; this.#carry = carry; this.#generation = generation }
   on(office: Office): Caller { return new Caller(office, this.key) }
-  changeId(): string { return `g1-${this.key.slice(-8)}-${this.#turns.next++}-${Math.random().toString(36).slice(2)}` }
+  changeId(): string { return `${this.#generation}-${this.key.slice(-8)}-${this.#turns.next++}-${Math.random().toString(36).slice(2)}` }
   send(name: ActionName, input: Readonly<Record<string, unknown>>): Promise<Reply | Refusal> { return this.#carry(this.key, name, input) }
   async do(name: ActionName, input: Readonly<Record<string, unknown>>): Promise<Reply> { return good(await this.send(name, ['search', 'fetch', 'download', 'open'].includes(name) ? input : { changeId: this.changeId(), ...input })) }
   async read(id: string, more: Readonly<Record<string, unknown>> = {}): Promise<Reply> { return this.do('fetch', { id, what: 'content', ...more }) }
@@ -76,6 +77,12 @@ export async function joins(office: Office, to: Company, name: string, role?: st
   const caller = new Caller(office, await begin(office, arrival, to.id))
   if (role !== undefined) good(await to.boss.approve(await to.boss.send('share', { id: to.shared, change: { kind: 'give', to: `${name}@${to.id.toLowerCase()}.test`, role }, changeId: to.boss.changeId() })))
   return caller
+}
+export async function comesBack(office: Office, to: Company, name: string, where = to.id.toLowerCase()): Promise<Caller | undefined> {
+  const { arrival, organisations } = await arriving(office, name, where)
+  if (!organisations.some((o) => o.id === to.id)) return undefined
+  const key = await begin(office, arrival, to.id)
+  return new Caller(office, key, office.act, good(await office.settings.me(key)).generation)
 }
 export async function agentOf(caller: Caller, onlyReads = false): Promise<Caller> {
   const asked = good(await caller.office.signIn.askFor(caller.key, { app: 'claude', appName: 'Claude', kind: 'agent', onlyReads, resource: '', days: 30 }))

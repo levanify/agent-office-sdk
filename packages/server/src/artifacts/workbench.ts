@@ -3,11 +3,12 @@ import type { Pages } from '@office/draw'
 import { printOfContent } from '../store/together/transaction.ts'
 import { unpacked } from './held.ts'
 import type { OpenFile, Registry } from './open-file.ts'
-import type { Copy, Difference, PlacedLink, ReadAsk, ReadPart, SearchEntry, Written } from './served-type.ts'
+import { isPdf, pagesOfPdf } from './pdf-pages.ts'
+import type { CitedFile, Copy, Difference, PlacedLink, ReadAsk, ReadPart, SearchEntry, Written } from './served-type.ts'
 
 export interface Paper { readonly name: string; readonly type: string; readonly from: number; readonly revision: number; readonly snapshot: Uint8Array; readonly changes: readonly Uint8Array[] }
 export interface PrintedEntry extends SearchEntry { readonly print: string }
-export interface Begun { readonly snapshot: Uint8Array; readonly notes: readonly string[]; readonly entries: readonly PrintedEntry[]; readonly links: readonly PlacedLink[] }
+export interface Begun { readonly snapshot: Uint8Array; readonly notes: readonly string[]; readonly entries: readonly PrintedEntry[]; readonly links: readonly PlacedLink[]; readonly cites: readonly CitedFile[] }
 export type Beginning =
   | { readonly kind: 'empty'; readonly title: string }
   | { readonly kind: 'office'; readonly bytes: Uint8Array; readonly name: string }
@@ -26,6 +27,7 @@ export interface Tasks {
   readonly write: Task<{ readonly of: Paper; readonly how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined } }, Written>
   readonly pdf: Task<{ readonly of: Paper; readonly place: string | undefined; readonly title: string }, Uint8Array>
   readonly picture: Task<{ readonly of: Paper; readonly place: string | undefined; readonly index: number; readonly role: Role }, Picture>
+  readonly countPages: Task<{ readonly bytes: Uint8Array; readonly name: string }, number | null>
 }
 export type TaskName = keyof Tasks
 export type Asked<K extends TaskName = TaskName> = { readonly [P in K]: { readonly name: P; readonly takes: Tasks[P]['takes'] } }[K]
@@ -72,6 +74,7 @@ export class Workbench {
       const read = file.read({ what: 'content', place, after: undefined, limit: shownAtMost, role })
       return { bytes: made.bytes, notExact: made.notExact, pages: pages.count, marks: isRefusal(read) ? {} : marksIn(file, read.marks.keys()) }
     },
+    countPages: ({ bytes, name }) => { const pages = isPdf(bytes) ? pagesOfPdf(bytes) : refuse('unsupported', `"${name}" is not a PDF. Make a file of it with create, and cite that one`); return isRefusal(pages) && isPdf(bytes) ? null : pages },
   }
   constructor(types: Registry, painter: Painter | undefined, report: (error: unknown) => void) { this.#types = types; this.#painter = painter; this.#report = report }
 
@@ -95,7 +98,7 @@ export class Workbench {
     if (isRefusal(content)) return content
     const file = type.open(content.snapshot)
     file.settle({ now, fresh: 'day' })
-    return { snapshot: file.save(), notes: content.notes, entries: printed(file.searchEntries()), links: file.links() }
+    return { snapshot: file.save(), notes: content.notes, entries: printed(file.searchEntries()), links: file.links(), cites: file.cites() }
   }
   #read(type: string, { bytes, name }: Extract<Beginning, { readonly kind: 'office' }>): { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal {
     try { return this.#type(type).readOffice(bytes, name) } catch (error) {

@@ -7,17 +7,40 @@ import { artifact } from '../store/artifact.ts'
 import { change } from '../store/change.ts'
 import { draft } from '../store/draft.ts'
 import { draftFile } from '../store/draft-file.ts'
+import { export_ } from '../store/export.ts'
 import { folder } from '../store/folder.ts'
 import { job } from '../store/job.ts'
+import { look } from '../store/look.ts'
 import { reviewItem } from '../store/review-item.ts'
+import { sent } from '../store/sent.ts'
 import { snapshot } from '../store/snapshot.ts'
+import { sourceFile } from '../store/source-file.ts'
+import { upload } from '../store/upload.ts'
 import { forgetting } from '../store/together/forgetting.ts'
 import { freshId, type Database, type Taken } from '../store/together/transaction.ts'
 
-const inBin = 30
-const kinds: readonly string[] = ['refresh links', 'refresh search', 'save a snapshot', 'empty the bin', 'close old drafts']
+const inBin = 30, day = 86_400_000
+const kinds: readonly string[] = ['refresh links', 'refresh search', 'save a snapshot', 'empty the bin', 'close old drafts', 'clean up', 'remove lost files']
 
-async function emptyBin(work: Work): Promise<readonly string[]> {
+async function drop(work: Work, paths: readonly string[]): Promise<void> {
+  if (paths.length === 0) return
+  const { world: { files, report }, asking: { organisation } } = work, needed = new Set((await work.tx.all(forgetting.needed, { paths })).map((p) => p.path)), unneeded = paths.filter((p) => !needed.has(p))
+  work.later(() => { for (const path of unneeded) files.remove(organisation, path).catch(report) })
+}
+async function cleanUp(work: Work): Promise<void> {
+  const { tx } = work, gone = [...await tx.all(export_.forget, {}), ...await tx.all(upload.forget, {}), ...await tx.all(snapshot.thinOut, {}), ...await tx.all(sourceFile.forgetUnused, {})]
+  for (const old of [look.forget, sent.forget, job.forget, forgetting.requests]) await tx.tell(old, {})
+  await drop(work, gone.flatMap(({ path }) => (path === null ? [] : [path])))
+}
+async function removeLostFiles(work: Work): Promise<void> {
+  let some: string[] = []
+  for await (const path of work.world.files.writtenBefore(work.asking.organisation, new Date(Date.now() - day))) {
+    some.push(path)
+    if (some.length === 1_000) { await drop(work, some); some = [] }
+  }
+  await drop(work, some)
+}
+async function emptyBin(work: Work): Promise<void> {
   const paths: string[] = []
   for (const { id } of await work.tx.all(artifact.longGone, { days: inBin })) {
     const about = { artifact: id }, original = (await work.tx.one(artifact.original, { id }))?.original ?? null
@@ -28,7 +51,7 @@ async function emptyBin(work: Work): Promise<readonly string[]> {
   while (await work.tx.tell(folder.forget, { days: inBin }) > 0);
   const next = await work.tx.one(artifact.nextGone, { days: inBin })
   if (next !== undefined) await work.tx.tell(job.care, { id: freshId('j'), what: 'empty the bin', about: '', seconds: Math.max(60, next.seconds) })
-  return paths
+  await drop(work, paths)
 }
 async function carryOut(work: Work, taken: Taken): Promise<true | Refusal> {
   const { tx, world, asking } = work, { what, about: id } = taken
@@ -50,11 +73,9 @@ async function carryOut(work: Work, taken: Taken): Promise<true | Refusal> {
       await tx.tell(snapshot.add, { artifact: id, revision: saved.revision, path: await world.files.put(asking.organisation, id, saved.made), size: saved.made.length })
       break
     }
-    case 'empty the bin': {
-      const paths = await emptyBin(work)
-      work.later(() => { for (const path of paths) void world.files.remove(asking.organisation, path).catch((error: unknown) => { const { report } = world; report(error) }) })
-      break
-    }
+    case 'empty the bin': await emptyBin(work); break
+    case 'clean up': await cleanUp(work); break
+    case 'remove lost files': await removeLostFiles(work); break
     case 'close old drafts':
       await tx.tell(draft.closeOld, {})
       if (await tx.one(draft.stillOpen, {}) !== undefined) await tx.tell(job.care, { id: freshId('j'), what: 'close old drafts', about: '', seconds: 86_400 })
@@ -69,8 +90,10 @@ export class Care {
   readonly #keeper: Keeper
   #running: Promise<number> | undefined
   #again = false
+  #cleans = false
   constructor(database: Database, keeper: Keeper) { this.#database = database; this.#keeper = keeper }
 
+  clean(): Promise<number> { this.#cleans = true; return this.run() }
   run(): Promise<number> {
     this.#again = true
     this.#running ??= this.#drain().finally(() => { this.#running = undefined })
@@ -80,6 +103,7 @@ export class Care {
     let done = 0
     while (this.#again) {
       this.#again = false
+      if (this.#cleans) { this.#cleans = false; await this.#database.cleanUp() }
       for (let taken = await this.#database.nextJob(kinds); taken !== undefined; taken = await this.#database.nextJob(kinds)) { await this.#one(taken); done++ }
     }
     return done
