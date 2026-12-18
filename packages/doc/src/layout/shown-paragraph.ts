@@ -59,7 +59,7 @@ export function shownParagraph(p: Element, work: LayoutWork): ShownParagraph {
 
 function build(p: Element, label: ListLabel | undefined, work: LayoutWork): ShownParagraph {
   const { doc, inside } = work, block = idOf(p), { formatting } = doc, format = formatting.paragraph(p, inside), mark = formatting.mark(p, inside), on = format.fill ?? work.on
-  const runs: TextRun[] = [], segments: Segment[] = [], notes: { readonly at: number; readonly id: string }[] = [], breaks: { readonly at: number; readonly kind: 'page' | 'column' }[] = [], objects: { readonly at: number; readonly object: InlineObject }[] = [], floats: Floating[] = [], notExact = new Set<string>()
+  const marginTabs = new Map<number, Pick<TabStop, 'align' | 'leader'>>(), runs: TextRun[] = [], segments: Segment[] = [], notes: { readonly at: number; readonly id: string }[] = [], breaks: { readonly at: number; readonly kind: 'page' | 'column' }[] = [], objects: { readonly at: number; readonly object: InlineObject }[] = [], floats: Floating[] = [], notExact = new Set<string>()
   let at = 0
   const write = (text: string, look: RunFormat, piece: Piece | undefined, link?: string, box?: TextRun['box']): void => {
     if (text === '') return
@@ -94,12 +94,13 @@ function build(p: Element, label: ListLabel | undefined, work: LayoutWork): Show
       if (!begins && changedField(pieces, i, work, block)) return
     }
     if (piece.kind === 'mark') { write(piece.node.name.endsWith('Ref') ? work.noteShown : piece.node.name === 'w:pgNum' ? work.values.at(block).page : '', look, piece); return }
+    if (piece.node.name === 'w:ptab') { const { 'w:alignment': align = 'left', 'w:leader': leader = 'none' } = piece.node.attributes; marginTabs.set(at, { align: align === 'center' || align === 'right' ? align : 'left', leader: leaders.get(leader) }) }
     write(piece.text, look, piece, link)
   })
   const last = breaks.at(-1)
   if (last !== undefined && last.at === at - 1 && (work.rules.version >= 15 || runs.length === 1)) { runs.pop(); at-- }
   if (format.framed) notExact.add('A paragraph in a frame is drawn in the text')
-  return { paragraph: paragraphFor(format, runs, mark, first, work), format, style: formatting.styleOf(p), segments, notes, breaks, objects, floats, notExact: [...notExact], unseen: mark.hidden && runs.length === 0 && floats.length === 0 }
+  return { paragraph: { ...paragraphFor(format, runs, mark, first, work), ...(marginTabs.size === 0 ? {} : { marginTabs }) }, format, style: formatting.styleOf(p), segments, notes, breaks, objects, floats, notExact: [...notExact], unseen: mark.hidden && runs.length === 0 && floats.length === 0 }
 }
 function storedFrom(pieces: readonly Piece[], from: number): string {
   let text = ''

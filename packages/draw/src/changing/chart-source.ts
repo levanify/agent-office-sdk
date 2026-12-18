@@ -4,6 +4,7 @@ import type { Wrong } from '../charts/chart.ts'
 import type { Data, RowLabels, Value } from '../charts/chart-spec.ts'
 import type { CellBlock, ChartReader } from '../charts/has-charts.ts'
 import { withoutNumbers, type Cells, type NewData, type NewDots, type NewSeries } from '../charts/new-data.ts'
+import { formatsOf } from '../charts/formats-of-values.ts'
 import { cellText, onlyNumbers, tableFrom } from '../charts/table-from-cells.ts'
 import { Link, LinkFeeds, LinkId } from '../model/margin.ts'
 
@@ -27,7 +28,7 @@ export interface Gathered { readonly data: NewData; readonly links: readonly Lin
 
 const said = (v: LinkedValue): Value => (v.kind === 'number' ? v.number : v.kind === 'text' ? v.text : null)
 const linkedBlock = (range: LinkedRange): CellBlock => ({
-  values: range.rows.map((r) => r.map(said)), formats: range.rows.map((r) => r.map(() => range.format)), rowKeys: undefined, columnKeys: undefined,
+  values: range.rows.map((r) => r.map(said)), formats: range.formats ?? range.rows.map((r) => r.map(() => range.format)), rowKeys: undefined, columnKeys: undefined,
   old: range.old ? 1 : 0, missing: range.rows.reduce((sum, r) => sum + r.filter((v) => v.kind === 'missing').length, 0), from: () => undefined,
 })
 interface Given extends Data { readonly cells?: Cells; readonly texts: readonly (string | null)[]; readonly keys?: readonly number[] | undefined }
@@ -44,7 +45,7 @@ export class Gathering {
   constructor(charts: ChartReader, context: Context, source: Pick<ChartSource, 'artifact' | 'oldIsFine'>, at: UserText) { this.#charts = charts; this.#context = context; this.#source = source; this.#at = at }
   get links(): readonly Link[] { return this.#links }
   get missing(): number { return this.#missing }
-  block(address: string, feeds?: LinkFeeds): CellBlock | Refusal<Wrong | 'unconfirmed'> {
+  block(address: string, feeds?: LinkFeeds, ownFormat?: string): CellBlock | Refusal<Wrong | 'unconfirmed'> {
     const { artifact } = this.#source, linked = artifact === undefined ? undefined : this.#context.linked(artifact, address)
     if (artifact !== undefined && linked === undefined) return refuse('invalid', `"${address}" cannot be read in that file. It is not there, or you cannot open it`)
     const block = linked === undefined ? this.#charts.cells(address, this.#context) : linkedBlock(linked)
@@ -52,22 +53,22 @@ export class Gathering {
     if (isRefusal(block)) return block
     if (block.old > 0 && this.#source.oldIsFine !== true) return refuse('unconfirmed', `A number in "${address}" is out of date or may be old. A person has to confirm that it still holds`)
     this.#missing += block.missing
-    if (linked !== undefined) this.#links.push(this.#link(linked, feeds))
+    if (linked !== undefined) this.#links.push(this.#link(linked, feeds, ownFormat))
     return block
   }
   values(given: z.infer<typeof Values>, format?: string, feeds?: Fed): Given | Refusal<Wrong | 'unconfirmed'> {
     if (typeof given !== 'string') return { values: given, format, texts: given.map((v) => cellText(v, format)) }
-    const block = this.block(given, feeds === undefined ? undefined : fedBy(feeds))
+    const block = this.block(given, feeds === undefined ? undefined : fedBy(feeds), format)
     if (isRefusal(block)) return block
     const height = block.values.length, width = block.values[0]?.length ?? 0
     if (height > 1 && width > 1) return refuse('invalid', `"${given}" has ${height} rows and ${width} columns. Values come from one row or one column`)
     if (format !== undefined && this.#source.artifact === undefined) return refuse('invalid', `"${given}" brings its own number format, and the chart follows it. Leave "format" out here and set the number format of the cells`)
-    const codes = block.formats.flat(), values = block.values.flat(), own = codes.find((f, i) => f !== undefined && typeof values[i] === 'number')
-    return { values, cells: { address: given, waits: block.values.some((r, i) => r.some((_, j) => block.waits?.(i, j) === true)) }, format: format ?? own, from: block.from(0, 0, height - 1, width - 1), texts: values.map((v, i) => cellText(v, codes[i])), keys: height === 1 && width > 1 ? block.columnKeys : block.rowKeys }
+    const codes = block.formats.flat(), values = block.values.flat()
+    return { values, cells: { address: given, waits: block.values.some((r, i) => r.some((_, j) => block.waits?.(i, j) === true)) }, ...(format === undefined ? formatsOf(values, codes) : { format }), from: block.from(0, 0, height - 1, width - 1), texts: values.map((v, i) => cellText(v, format ?? codes[i])), keys: height === 1 && width > 1 ? block.columnKeys : block.rowKeys }
   }
-  #link(range: LinkedRange, feeds: LinkFeeds | undefined): Link {
+  #link(range: LinkedRange, feeds: LinkFeeds | undefined, ownFormat: string | undefined): Link {
     const by = PersonId.safeParse(this.#context.author)
-    return Link.parse({ id: LinkId.parse(`l_${this.#context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`), at: this.#at, kind: 'embeds', artifact: range.artifact, address: UserText.parse(range.at ?? range.address), revision: range.revision, mark: range.mark, value: null, shown: '', ...(range.format === undefined ? {} : { format: range.format }), ...(feeds === undefined ? {} : { feeds: withName(feeds, range) }), ...(range.old && by.success ? { confirmedBy: by.data } : {}), state: 'current' })
+    return Link.parse({ id: LinkId.parse(`l_${this.#context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`), at: this.#at, kind: 'embeds', artifact: range.artifact, address: UserText.parse(range.at ?? range.address), revision: range.revision, mark: range.mark, value: null, shown: '', ...(range.format === undefined ? {} : { format: range.format }), ...(ownFormat === undefined ? {} : { ownFormat }), ...(feeds === undefined ? {} : { feeds: withName(feeds, range) }), ...(range.old && by.success ? { confirmedBy: by.data } : {}), state: 'current' })
   }
 }
 type Stopped = Refusal<Wrong | 'unconfirmed'>
@@ -87,13 +88,13 @@ function labelsFrom(to: Gathering, source: ChartSource): RowLabels | Stopped {
     return { kind: 'levels', levels: [inner.texts, ...levels.toReversed()] }
   }
   const numbers = inner.values.some((v) => typeof v === 'number') && inner.values.every((v) => v === null || typeof v === 'number')
-  return numbers ? { kind: 'numbers', levels: [inner.values], from: inner.from, format: inner.format ?? 'General' } : { kind: 'text', levels: [inner.texts], from: inner.from }
+  return numbers ? { kind: 'numbers', levels: [inner.values], from: inner.from, format: inner.format, formats: inner.formats } : { kind: 'text', levels: [inner.texts], from: inner.from }
 }
 const texts = (values: readonly Value[]): number => values.filter((v) => typeof v === 'string' && v !== '').length
 export function gather(charts: ChartReader, context: Context, source: ChartSource, at: UserText): Gathered | Stopped {
   const to = new Gathering(charts, context, source, at), ways = [source.range, source.series, source.points].filter((x) => x !== undefined).length
   let ignored = 0
-  const numbers = ({ values, from, format }: Data): Data => { ignored += texts(values) - texts(onlyNumbers(values)); return { values: onlyNumbers(values), from, format } }
+  const numbers = ({ values, from, format, formats }: Data): Data => { ignored += texts(values) - texts(onlyNumbers(values)); return { values: onlyNumbers(values), from, format, formats } }
   const done = (data: NewData): Gathered => ({ data, links: to.links, missing: to.missing, ignored })
   if (ways !== 1) return refuse('invalid', 'Give one of these: "range", or "labels" with "series", or "points"')
   if (source.range !== undefined) {

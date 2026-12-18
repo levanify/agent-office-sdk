@@ -2,10 +2,12 @@ import { each, isRefusal } from '@office/core'
 import { ends } from './change-data.ts'
 import { financeAgain } from './change-finance.ts'
 import { dotsOf, linesOf, makeChart, rowsOf, type Chart } from './chart.ts'
-import type { Axes, ChartSpec, Data, Dots, Labels, Line, Name, NumberLook, Plot, RowLabels, Title, Value } from './chart-spec.ts'
+import type { ChartSpec, Data, Dots, Labels, Line, Name, Plot, RowLabels, Title, Value } from './chart-spec.ts'
 import { settled } from './derived.ts'
 import type { CellBlock } from './has-charts.ts'
 import { niceFormat, type House } from './defaults.ts'
+import { withFollowedFormats } from './followed-formats.ts'
+import { formatsOf, type Formats } from './formats-of-values.ts'
 import { cellText, onlyNumbers } from './table-from-cells.ts'
 
 export type CellsAt = (from: string) => CellBlock | undefined
@@ -29,12 +31,10 @@ class Placed {
   name(name: Name | undefined): Name | undefined { const text = this.text(name?.from); return name === undefined || text === undefined ? name : { ...name, text } }
   title(title: Title | undefined): Title | undefined { const text = this.text(title?.from); return title === undefined || text === undefined ? title : { ...title, text } }
 }
-function formatsIn({ values, formats }: Run, before: string | undefined): Pick<Data, 'format' | 'formats'> {
-  const numbered = formats.flatMap((code, i): readonly (readonly [number, string | undefined])[] => (typeof values[i] === 'number' ? [[i, code]] : [])), said = numbered.find(([, code]) => code !== undefined && code !== 'General')?.[1]
-  const format = numbered.length === 0 ? before : said ?? (before === undefined || before === 'General' ? before : niceFormat(values)), others = numbered.flatMap(([i, code]): readonly (readonly [number, string])[] => (code === undefined || code === format || said === undefined ? [] : [[i, code]]))
-  return { format, formats: others.length === 0 ? undefined : others }
+function formatsIn({ values, formats }: Run, before: string | undefined): Formats {
+  const said = formatsOf(values, formats)
+  return said.format !== undefined && said.format !== 'General' ? said : { format: before === undefined || before === 'General' || !values.some((v) => typeof v === 'number') ? before : niceFormat(values), formats: undefined }
 }
-const followed = (look: NumberLook | undefined, before: string | undefined, now: string | undefined): NumberLook | undefined => (look?.linked === true && now !== undefined && now !== before && look.code === before ? { ...look, code: now } : look)
 class Moved {
   readonly keys: readonly number[]
   readonly #next: ReadonlyMap<number, number>
@@ -71,6 +71,8 @@ function liesAcross({ values: cells }: CellBlock, values: Run | undefined, level
   const down = cells[0]?.length === levels, across = cells.length === levels
   return down === across ? values?.across === true : across
 }
+const movedLabels = ({ values, format, formats }: Data): Pick<RowLabels, 'levels' | 'format' | 'formats'> => ({ levels: [values], format, formats })
+const withCodes = (before: Formats, said: Formats): Formats => (said.format === undefined ? { format: before.format, formats: undefined } : said)
 function rowLabels(labels: RowLabels, placed: Placed, values: Run | undefined, moved: Moved): RowLabels {
   if (labels.kind === 'none') return labels
   if (labels.kind === 'levels') {
@@ -81,19 +83,9 @@ function rowLabels(labels: RowLabels, placed: Placed, values: Run | undefined, m
     return { ...labels, levels: Array.from({ length: depth }, (_, level) => moved.keys.map((__, row) => at(row, depth - 1 - level))) }
   }
   const run = placed.run(labels.from, moved.keys), level = labels.levels[0] ?? []
-  if (run === undefined) return { ...labels, levels: [moved.data({ values: level }, undefined).values] }
+  if (run === undefined) return { ...labels, ...movedLabels(moved.data({ values: level, format: labels.format, formats: labels.formats }, undefined)) }
   const numeric = labels.kind === 'numbers' && run.values.every((v) => v === null || typeof v === 'number'), shown = run.values.slice(0, moved.keys.length)
-  return numeric ? { ...labels, levels: [shown], format: formatsIn(run, labels.format).format } : { kind: 'text', levels: [shown.map((v, i) => cellText(v, run.formats[i]))], from: labels.from }
-}
-
-const formatOn = (spec: ChartSpec, on: 'first' | 'second'): string | undefined => (spec.plot.kind === 'axes' ? spec.plot.groups.find((g) => g.on === on)?.series[0].values.format : undefined)
-function followingFormats(before: ChartSpec, { spec }: Chart): ChartSpec | undefined {
-  const { plot } = spec, was = new Map(linesOf(before).map((l) => [l.number, l.values.format])), rows = rowsOf(before)
-  if (plot.kind !== 'axes') return undefined
-  const axes = (a: Axes, on: 'first' | 'second'): Axes => ({ x: { ...a.x, format: followed(a.x.format, rows?.labels.format, plot.rows.labels.format) }, y: { ...a.y, format: followed(a.y.format, formatOn(before, on), formatOn(spec, on)) } })
-  const groups = each(plot.groups, (g) => ({ ...g, series: each(g.series, (s) => (s.labels === undefined ? s : { ...s, labels: { ...s.labels, format: followed(s.labels.format, was.get(s.number), s.values.format) } })) }))
-  const changed = plot.groups.flatMap((g) => g.series).some((s) => was.has(s.number) && was.get(s.number) !== s.values.format) || rows?.labels.format !== plot.rows.labels.format
-  return changed ? { ...spec, plot: { ...plot, groups, first: axes(plot.first, 'first'), second: plot.second === undefined ? undefined : axes(plot.second, 'second') } } : undefined
+  return numeric ? { ...labels, ...withCodes(labels, formatsOf(shown, run.formats)), levels: [shown] } : { kind: 'text', levels: [shown.map((v, i) => cellText(v, run.formats[i]))], from: labels.from }
 }
 
 const longest = (runs: readonly (Run | undefined)[]): readonly number[] | undefined => runs.reduce<readonly number[] | undefined>((most, r) => (r?.keys !== undefined && r.keys.length > (most?.length ?? 0) ? r.keys : most), undefined)
@@ -140,7 +132,7 @@ function emptied(spec: ChartSpec): ChartSpec {
 export function withCells(chart: Chart, cells: CellsAt, house: House, opening = false): FromCells {
   const placed = new Placed(cells), spec = titled(chart.spec, placed), rows = rowsOf(spec), { finance } = spec
   const done = (next: Chart | { readonly message: string }): FromCells => {
-    if (!('message' in next)) { const followed = followingFormats(chart.spec, next), again = followed === undefined ? next : makeChart(followed); return { chart: isRefusal(again) ? next : again, broken: undefined } }
+    if (!('message' in next)) { const followed = withFollowedFormats(chart.spec, next.spec), again = followed === next.spec ? next : makeChart(followed); return { chart: isRefusal(again) ? next : again, broken: undefined } }
     const bare = settled(emptied(spec))
     return { chart: isRefusal(bare) ? chart : bare, broken: next.message }
   }

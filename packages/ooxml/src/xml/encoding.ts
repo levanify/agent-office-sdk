@@ -20,6 +20,6 @@ const mostTimes = 1_040
 export function inflated(bytes: Uint8Array, size: number): Uint8Array | undefined {
   if (size > bytes.length * mostTimes + 1_000) return undefined
   const packed = bytes[0] === 0x1f && bytes[1] === 0x8b
-  try { return packed ? gunzipSync(bytes, { out: new Uint8Array(size) }) : unzlibSync(bytes, { out: new Uint8Array(size) }) } catch (error) { if (error instanceof Error) return undefined; throw error }
+  try { return packed ? gunzipSync(bytes, { out: new Uint8Array(size) }) : unzlibSync(bytes, { out: new Uint8Array(size) }) } catch (error) { if (error instanceof Error && 'code' in error) return undefined; throw error }
 }
 export const sizeWhenInflated = (bytes: Uint8Array): number => bytes.subarray(-4).reduceRight((sum, b) => sum * 256 + b, 0)

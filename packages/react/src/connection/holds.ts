@@ -15,7 +15,7 @@ export class Holds {
   get unanswered(): boolean { return this.#mine?.answer !== undefined }
 
   hold(place: string): Promise<PersonHere | undefined> {
-    this.#mine?.answer?.(undefined)
+    this.release()
     const turn = ++this.#turn
     if (!this.#online()) { this.#mine = { place, turn, answer: undefined }; return Promise.resolve(undefined) }
     return new Promise((answer) => {

@@ -1,3 +1,4 @@
+import { fixed } from './fixed.ts'
 import type { Place, Overlap, Gap } from './place.ts'
 import type { AnyStep, ListedEdit, ListedInverse } from './edit.ts'
 import type { MustBeReadonly } from './recordable.ts'
@@ -40,7 +41,7 @@ export function defineType<Reader, Writer extends Reader>() {
   return <const Name extends string>(t: TypeDefinition<Name, Reader, Writer> & MustBeReadonly<Reader>): ArtifactType<Name, Reader, Writer> => {
     const edits = new Map(t.edits.map((e) => [e.name, e])), steps = new Map<string, AnyStep<Reader, Writer>>([...t.edits, ...t.inverses].map((e) => [e.name, e]))
     if (steps.size !== t.edits.length + t.inverses.length) throw new Error(`${t.name} has two edits with one name`)
-    const all: TypeDefinition<Name, Reader, Writer> = t
+    const all: TypeDefinition<Name, Reader, Writer> = fixed(t)
     return Object.freeze({
       ...all,
       step: (name: string) => steps.get(name),

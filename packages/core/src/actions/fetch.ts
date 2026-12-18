@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { forms, giving, reads, taking, word } from '../define/action.ts'
-import { answer, basis, cell, id, next, page, type, version } from '../define/fields.ts'
+import { answer, basis, cell, id, lately, linkState, next, page, staleNumbers, type, version } from '../define/fields.ts'
 
 const parts = ['outline', 'content', 'picture', 'comments', 'history', 'comparison', 'trace', 'edits', 'items', 'draft', 'approval'] as const
 
@@ -22,11 +22,13 @@ export const fetch = reads({
     text: z.array(giving({ place: z.string(), text: z.string(), id: z.string().optional(), kind: z.string().optional() })).optional(),
     picture: z.string().optional().describe('A PNG as base64'),
     notExact: z.array(z.string()).optional().describe('What the picture could not show exactly'),
-    items: z.array(giving({ id, type, title: z.string() })).optional(),
+    items: z.array(giving({ id, type, title: z.string(), ...lately })).optional(),
     comments: z.array(giving({ id, place: z.string(), by: z.string(), text: z.string(), open: z.boolean(), at: z.string().optional(), replyTo: z.string().optional() })).optional(),
     changes: z.array(giving({ id, revision: z.int(), by: z.string(), at: z.string(), says: z.string().optional(), via: z.string().optional(), request: z.string().optional(), decisions: z.array(decision).optional().describe('For a merge: who chose what where two changes clashed') })).optional(),
     differences: z.array(giving({ place: z.string(), before: cell.optional(), after: cell.optional(), textBefore: z.string().optional(), textAfter: z.string().optional() })).optional(),
-    sources: z.array(giving({ place: z.string(), id: id.optional(), from: z.string(), state: word(['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet']), depth: z.int().optional(), value: z.string().optional() })).optional(),
+    sources: z.array(giving({ place: z.string(), id: id.optional(), from: z.string(), state: word(linkState), depth: z.int().optional(), value: z.string().optional(), now: z.string().optional().describe('What the source says now, when that has changed') })).optional(),
+    notCurrent: staleNumbers.notCurrent.optional().describe('Linked numbers here that are not what their source says now'), notCheckable: staleNumbers.notCheckable,
+    notes: z.array(z.string()).optional(),
     edits: z.array(giving({ name: z.string(), does: z.string(), takes: z.unknown().optional().describe('What it takes, as JSON Schema'), example: z.unknown().optional() })).optional(),
     clashes: z.array(giving({ item: id, place: z.string(), why: z.string(), before: cell.optional().describe('What it was when the draft began'), main: cell.optional(), draft: cell.optional(), merged: cell.optional().describe('What it comes to after the merge, when both sides moved it'), changedBy: z.string().optional().describe('Who changed it in the file since'), changedAt: z.string().optional(), suggests: z.string().optional().describe('What an agent suggests to choose, or cannot_tell. Then a person decides'), suggestsWhy: z.string().optional(), suggestedBy: z.string().optional(), choices: z.array(z.string()).optional().describe('What decide takes for this item. Without it: main or draft'), choice: z.string().optional().describe('What was decided. Without it, this is open'), decidedBy: z.string().optional(), decidedVia: word(['web', 'agent']).optional(), decidedWhy: z.string().optional().describe('The reason of the agent that decided'), handedOverBy: z.string().optional().describe('Who let the agent decide') })).optional(),
     draft: id.optional(),
@@ -37,5 +39,5 @@ export const fetch = reads({
     approval: word(['waiting', 'approved', 'declined', 'expired', 'withdrawn']).optional(),
     approvalUrl: z.string().optional(),
     ...answer,
-  }).meta(forms('what', { outline: ['outline'], content: ['cells|text'], picture: ['picture'], comments: ['comments'], history: ['changes'], comparison: ['differences'], trace: ['sources'], edits: ['edits'], items: ['items'], draft: ['clashes', 'draft?', 'draftState?', 'youMay?', 'handedOver?', 'alsoIn?'], approval: ['approval', 'approvalUrl?'] })),
+  }).meta(forms('what', { outline: ['outline', 'notCurrent?', 'notCheckable?', 'notes?'], content: ['cells|text', 'range?', 'notCurrent?', 'notCheckable?', 'notes?'], picture: ['picture', 'notExact?', 'notCurrent?', 'notCheckable?', 'notes?'], comments: ['comments'], history: ['changes'], comparison: ['differences'], trace: ['sources'], edits: ['edits'], items: ['items'], draft: ['clashes', 'draft?', 'draftState?', 'youMay?', 'handedOver?', 'alsoIn?'], approval: ['approval', 'approvalUrl?'] }, ['title?', 'next?'])),
 })

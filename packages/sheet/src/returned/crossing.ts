@@ -1,3 +1,5 @@
+import { readXml } from '@office/ooxml'
+import { meaningOf } from './xml-meaning.ts'
 import { areaIn, boxIn } from '../model/boxes.ts'
 import { loadFormula, storeFormula } from '../calculator/formula-text.ts'
 import { StoredFormula, type Area, type Formula, type FormulaPart, type Reference } from '../model/cell.ts'
@@ -8,7 +10,8 @@ const quoted = /("(?:[^"]|"")*"|'(?:[^']|'')*')/
 const evenly = (text: string): string => text.split(quoted).map((piece, i) => (i % 2 === 1 ? piece : piece.replace(/\s+/g, '').toUpperCase().replaceAll('TRUE()', 'TRUE').replaceAll('FALSE()', 'FALSE'))).join('')
 const rowNames: ReadonlySet<string> = new Set(['fromRow', 'toRow', 'row']), columnNames: ReadonlySet<string> = new Set(['fromColumn', 'toColumn', 'column'])
 
-const quietly = (xml: string): string => xml.replace(/\s(?:priority|dxfId|id|xr:uid|uid)="[^"]*"/g, '').replace(/<((?:\w+:)?(?:formula|f|sqref))>[^<]*<\/\1>/g, '<$1/>')
+const modelled: ReadonlySet<string> = new Set(['priority', 'dxfId', 'id', 'xr:uid', 'uid', 'ref', 'sqref'])
+const quietly = (xml: string): string => JSON.stringify(meaningOf(readXml(xml), { attributes: (name, of) => modelled.has(name) || of === 'cfRule', words: new Set(['formula', 'f', 'sqref']) }))
 
 export class Crossing {
   readonly #from: WorkbookReader

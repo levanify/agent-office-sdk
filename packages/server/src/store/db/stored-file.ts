@@ -7,6 +7,7 @@ export interface FileStore {
   readonly get: (organisation: string, path: string) => Promise<Uint8Array>
   readonly writtenBefore: (organisation: string, moment: Date) => AsyncIterable<string>
   readonly remove: (organisation: string, path: string) => Promise<void>
+  readonly removeAll: (organisation: string) => Promise<void>
 }
 const part = /^[0-9A-Za-z_-]+$/
 
@@ -34,5 +35,6 @@ export function filesOnDisk(root: string): FileStore {
       }
     },
     remove: (organisation, path) => rm(within(organisation, path), { force: true }),
+    removeAll: (organisation) => rm(dirname(within(organisation, join(organisation, 'any'))), { recursive: true, force: true }),
   }
 }

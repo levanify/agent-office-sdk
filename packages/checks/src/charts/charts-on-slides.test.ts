@@ -1,5 +1,5 @@
-import { isRefusal, type Refusal, type Undo as StepBack } from '@office/core'
-import { deck as deckType, emptyDeck, readDeck, shapesOn, writeDeck, type Deck } from '@office/deck'
+import { isRefusal, OpenArtifact, refuse, type Attempt, type Guard, type Recorded, type Refusal, type Undo as StepBack } from '@office/core'
+import { deck as deckType, emptyDeck, readDeck, shapesOn, writeDeck, type Deck, type DeckReader } from '@office/deck'
 import { chartSays, openChart, shelfContext, type Chart, type ChartFiles, type ChartSays } from '@office/draw'
 import { OfficePackage } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
@@ -88,7 +88,7 @@ describe('charts on slides', () => {
     }
     expect(seen.size).toBeGreaterThan(3)
   })
-  it('K02 refuses a series that was removed, and never gives its number to another while something still knows it, also after undo and reopening', () => {
+  it('K02 refuses a series that was removed, and never gives its number to another, also after reopening', () => {
     const slides = withChart(), last = (of: Slides): number => Math.max(...numbers(of)), more = { chart: one, data: { series: [{ name: 'More', values: [1, 2, 3] }] } }
     slides.run('removeSeries', { chart: one, series: 'Margin' })
     expect(slides.ask('setSeries', { chart: one, series: 'Margin', colour: 'FF0000' })).toHaveProperty('refused')
@@ -96,15 +96,19 @@ describe('charts on slides', () => {
     const reopened = slides.again()
     reopened.run('addSeries', more)
     expect(last(reopened)).toBe(3)
-    const undo = slides.run('addSeries', more), taken = last(slides)
-    const again = undo()
-    expect(JSON.stringify(slides.chart().spec)).not.toContain('More')
-    slides.run('addSeries', more)
-    expect(last(slides)).toBe(taken)
-    const before = slides.saved()
-    expect(() => again()).toThrow('was refused')
-    expect(slides.saved()).toEqual(before)
-    expect(new Set(numbers(slides.again())).size).toBe(numbers(slides).length)
+    const undo = slides.run('addSeries', more)
+    undo()
+    expect(numbers(slides)).toEqual([0, 1])
+    expect(numbers(slides.again())).toEqual([0, 1])
+  })
+  it('K02 never mixes up two series that got one number, after an undo and between two people', () => {
+    const open = (from: Uint8Array): OpenArtifact<DeckReader, Deck> => new OpenArtifact(deckType, from), context = shelfContext(), made = (done: Recorded | Attempt): Recorded => { if ('refusal' in done) throw new Error(done.refusal.message); return done }
+    const add = (file: OpenArtifact<DeckReader, Deck>, name: string): Recorded => made(file.request([{ edit: 'addSeries', chart: one, data: { series: [{ name, values: [1, 2, 3] }] } }], context, undefined))
+    const base = deckType.save(withChart().deck), file = open(base), more = add(file, 'More'), back = made(file.accept(more.undo, undefined, {}, 'undo')), other = add(file, 'Other'), before = file.save()
+    const unless = (since: Recorded): Guard => ({ allow: (touches) => (file.clashes(touches, since.touched) ? refuse('changed_since', 'Somebody has changed this since') : undefined) })
+    expect(file.accept(back.undo, undefined, unless(other), 'undo')).toMatchObject({ refusal: { refused: 'changed_since' } })
+    expect(file.accept(add(open(base), 'Theirs').edits, undefined, unless(other))).toMatchObject({ refusal: { refused: 'changed_since' } })
+    expect(file.save()).toEqual(before)
   })
   it('H05 turns columns into a pie without losing the other series, and back', () => {
     const slides = withChart()

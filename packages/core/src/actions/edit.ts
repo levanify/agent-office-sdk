@@ -16,5 +16,5 @@ export const edit = writes({
     alsoChanged: z.array(giving({ id, place: z.string() })).describe('What you read for this request and has changed since'),
     errors: z.array(giving({ place: z.string(), error: z.string() })), made: z.array(giving({ as: z.string(), id: z.string(), place: z.string() })).optional(),
     notes: z.array(z.string()).optional(), next, ...answer,
-  }).meta(forms('status', { done: ['change', 'revision'], waiting_for_approval: ['approvalUrl'] })),
+  }).meta(forms('status', { done: ['change', 'revision'], waiting_for_approval: ['approvalUrl'] }, ['draft?', 'made?', 'notes?', 'next?'])),
 })

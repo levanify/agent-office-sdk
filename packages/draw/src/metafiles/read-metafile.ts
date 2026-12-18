@@ -38,7 +38,7 @@ export function readMetafile(bytes: Uint8Array, tools: MetafileTools, depth = 0)
     const plain = readEmf(bytes, tools, depth, false)
     return plain !== undefined && plain.marks.length > 0 && plain.notes.length < first.notes.length ? plain : first
   } catch (error) {
-    if (error instanceof Error) return { width: 72, height: 72, marks: [], inside: new Map(), families: [], notes: [damaged] }
+    if (error instanceof RangeError) return { width: 72, height: 72, marks: [], inside: new Map(), families: [], notes: [damaged] }
     throw error
   }
 }

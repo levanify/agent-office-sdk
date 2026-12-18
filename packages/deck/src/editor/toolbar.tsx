@@ -34,22 +34,22 @@ function Looks({ view }: Open): ReactNode {
   return <>
     <span className="ao-bar-part" data-until="4"><Choice says="Font" value={font} options={[...(font === '' ? [{ value: '', says: 'Font' }] : []), ...names.map((n) => ({ value: n, says: n }))]} off={off} width={112} onChoose={(name) => { restyle(view, { font: name }, { font: name }, 'Change the font') }} />
     <Choice says="Font size" value={size === 0 ? '' : String(Math.round(size * 10) / 10)} options={[...(size === 0 ? [{ value: '', says: '' }] : []), ...sizes.map((n) => ({ value: String(n), says: String(n) }))]} off={off} width={56} onChoose={(n) => { restyle(view, { size: Number(n) }, { size: Number(n) }, 'Change the font size') }} /></span>
-    <span className="ao-bar-part" data-until="5"><Do view={view} name="bold" /><Do view={view} name="italic" /><Do view={view} name="underline" /></span>
+    <Do view={view} name="bold" /><Do view={view} name="italic" /><Do view={view} name="underline" />
     <Colours says="Text colour" icon="textColour" value={text?.colour} off={off} theme={swatches} onChoose={(colour) => { if (colour !== null) restyle(view, { colour: inkFor(theme, colour) }, { colour }, 'Text colour') }} />
     <span className="ao-bar-part" data-until="2"><BarGap /><Menu says="Align text" icon={text?.align === 'center' ? 'alignCentre' : text?.align === 'right' ? 'alignRight' : text?.align === 'justify' ? 'justify' : 'alignLeft'} off={off} items={itemsOf(view, look, ['left', 'centre', 'right', 'justify', 'line', 'indent', 'outdent'])} /><Do view={view} name="bullets" /><Do view={view} name="numbers" /></span>
     <span className="ao-bar-part" data-until="3"><BarGap /><Colours says="Fill colour" icon="fill" value={fill === 'other' ? undefined : fill} none="No fill" off={noFill} theme={swatches} onChoose={(colour) => { view.edit([setShapeStyle(view.addresses, { fill: colour === null ? 'none' : inkFor(theme, colour) })], 'Fill colour') }} />
     <Colours says="Line colour" icon="borders" value={line?.colour} none="No line" off={noLine} theme={swatches} onChoose={(colour) => { view.edit([setShapeStyle(view.addresses, { line: colour === null ? 'none' : { colour: inkFor(theme, colour), ...(line === undefined ? { width: 1 } : {}) } })], 'Line colour') }} /></span>
   </>
 }
-const moved = [{ until: 5, names: ['bold', 'italic', 'underline'] }, { until: 2, names: ['left', 'centre', 'right', 'justify', 'bullets', 'numbers', 'indent', 'outdent'] }] as const
+const moved = [{ until: 2, names: ['left', 'centre', 'right', 'justify', 'bullets', 'numbers', 'indent', 'outdent'] }] as const
 export function Toolbar({ view }: Open): ReactNode {
   const look = usePart(view.followers, 'state', () => view.look), slides = usePart(view.followers, 'state', () => view.look.slides)
   const keep = (event: MouseEvent): void => { if (!(event.target instanceof HTMLSelectElement) && !(event.target instanceof HTMLInputElement)) event.preventDefault() }
   const arrange: readonly MenuItem[] = itemsOf(view, look, ['front', 'forward', 'backward', 'back', 'line', 'group', 'ungroup', 'line', 'edgeLeft', 'edgeCentre', 'edgeRight', 'edgeTop', 'edgeMiddle', 'edgeBottom', 'line', 'spreadAcross', 'spreadDown', 'line', 'duplicate', 'delete'])
   return <div className="ao-bar ao-deck-bar" role="toolbar" aria-label="Editing" onMouseDown={keep}>
     <History view={view} /><BarGap /><Adding view={view} /><BarGap /><Looks view={view} /><BarGap />
-    <Menu says="Arrange" shown="Arrange" items={arrange} />
-    <Menu says="Links, sources and checks" shown="Review" items={itemsOf(view, look, ['webLink', 'fileLink', 'source', 'comment', 'line', 'links', 'sources', 'checks'])} />
+    <span className="ao-bar-part ao-deck-menus"><Menu says="Arrange" shown="Arrange" items={arrange} />
+    <Menu says="Links, sources and checks" shown="Review" items={itemsOf(view, look, ['webLink', 'fileLink', 'source', 'comment', 'line', 'links', 'sources', 'checks'])} /></span>
     <BarGap /><Do view={view} name="find" /><Do view={view} name="format" />
     <span className="ao-bar-end"><span className="ao-bar-more"><Menu says="More" icon="more" items={moved.flatMap(({ until, names }) => itemsOf(view, look, names).map((item) => ({ ...item, until })))} /></span>
     <Press says="Present" icon="play" look="plain" off={slides === 0} onPress={() => { run(view, 'present') }} /></span>

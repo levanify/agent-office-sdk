@@ -1,11 +1,11 @@
-import { UserText, refuse, type Refusal } from '@office/core'
+import { isRefusal, UserText, refuse, type Refusal } from '@office/core'
 import { child, childrenOf, element, elementsOf, withChildren, type Element } from '@office/ooxml'
 import { addingPart, type DeckChange } from './changes.ts'
 import type { DeckReader } from './deck.ts'
 import { namespaces } from './names.ts'
 import { keptXml, treePart } from './parts.ts'
 import { relationTypes } from './relations.ts'
-import { officeStyle } from './office-table-style.ts'
+import { financeStyle, officeStyle } from './office-table-style.ts'
 import { officeTableStyles } from './office-table-styles.data.ts'
 import { tableIn } from './table-ids.ts'
 import { freeRelation } from './notes.ts'
@@ -15,6 +15,11 @@ export const stylesOf = (deck: Pick<DeckReader, 'tree' | 'related' | 'main'>): r
 export function carriedTableStyles(deck: DeckReader, source: DeckReader, shapes: readonly Element[]): readonly DeckChange[] {
   const here = new Set(stylesOf(deck).map((s) => s.attributes['styleId'])), wanted = new Set(shapes.flatMap((s) => { const table = tableIn(s), id = table === undefined ? undefined : usedStyle(table); return id === undefined || here.has(id) ? [] : [id] }))
   return addedStyles(deck, stylesOf(source).filter((s) => wanted.has(s.attributes['styleId'] ?? '')))
+}
+const factoryStyle = '{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}'
+export function usualStyle(deck: DeckReader): string {
+  const own = deck.tree(deck.related(deck.main, 'tableStyles') ?? '')?.attributes['def']
+  return own === undefined || own.toUpperCase() === factoryStyle || isRefusal(styleNamed(deck, own)) ? financeStyle : own
 }
 export function styleNamed(deck: DeckReader, name: string): { readonly id: string; readonly changes: readonly DeckChange[] } | Refusal<'invalid'> {
   const here = stylesOf(deck).find((s) => s.attributes['styleId'] === name || s.attributes['styleName']?.toLowerCase() === name.toLowerCase()), ours = here === undefined ? officeStyle(name) : undefined

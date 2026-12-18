@@ -3,7 +3,7 @@ import { attribute, element, elementsOf, textOf, withChildren, type Element } fr
 import { textOfBytes } from '../xml/encoding.ts'
 import { BrokenXml, readXml } from '../xml/read.ts'
 import { OfficePackage, relationsPath, resolvePath } from './office-package.ts'
-import { withEntries } from './zip-entries.ts'
+import { listedIn, withEntries } from './zip-entries.ts'
 
 const name = 'AgentOfficeCopy', usual = 'docProps/custom.xml', types = '[Content_Types].xml', kind = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties'
 const namespaces: Readonly<Record<'xmlns' | 'xmlns:vt', string>> = { 'xmlns': 'http://schemas.openxmlformats.org/officeDocument/2006/custom-properties', 'xmlns:vt': 'http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes' }
@@ -38,3 +38,4 @@ export function copyRecordIn(bytes: Uint8Array): string | undefined {
     throw problem
   }
 }
+export const contentsOf = (bytes: Uint8Array): string | undefined => listedIn(bytes)?.filter((entry) => !entry.startsWith('docProps/core.xml ')).join('\n')

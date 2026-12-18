@@ -8,6 +8,7 @@ import type { Room } from './measures.ts'
 import { inlinePicture } from './picture-drawing.ts'
 import { fieldRuns } from './field-results.ts'
 import { uploadedPicture } from './picture-size.ts'
+import { linesAsked, withLines, withSharedLines } from './shared-lines.ts'
 import { lineElement, shading, withParagraphStyle, withTextStyle, type ParagraphStyleInput, type TextStyleInput } from './style-input.ts'
 import type { Invalid } from './targets.ts'
 import { cleanText, runOf } from './text-changes.ts'
@@ -76,12 +77,7 @@ export function pictureFor(making: Making, input: PictureInput, room: Room): Ele
 export function cellSettings(making: Making, before: Element, look: CellLook): Element {
   let next = look.fill === undefined ? before : look.fill === null ? withChildren(before, before.children.filter((c) => typeof c === 'string' || c.name !== 'w:shd')) : put(before, shading(making.theme, look.fill))
   if (look.vertical !== undefined) next = put(next, setting('w:vAlign', look.vertical === 'middle' ? 'center' : look.vertical))
-  if (look.borders !== undefined) {
-    let borders = child(next, 'w:tcBorders') ?? element('w:tcBorders')
-    for (const side of ['top', 'bottom', 'left', 'right'] as const) { const line = look.borders[side]; if (line !== undefined) borders = put(borders, lineElement(`w:${side}`, line, making.theme)) }
-    next = put(next, borders)
-  }
-  return next
+  return look.borders === undefined ? next : withLines(next, look.borders, making.theme)
 }
 export interface CellPlan { readonly width: number; readonly right: boolean }
 export function cellFor(making: Making, input: CellInput, plan: CellPlan): Element | Invalid {
@@ -113,10 +109,11 @@ export function tableFor(making: Making, input: TableInput, room: number): Eleme
   for (const [r, cells] of input.content.entries()) { const row = rowFor(making, cells, plans, r < input.headingRows); if (isRefusal(row)) return row; rows.push(row) }
   const line = (name: string): Element => lineElement(name, {}, making.theme), bare = style === undefined ? element('w:tblBorders', {}, ['w:top', 'w:left', 'w:bottom', 'w:right', 'w:insideH', 'w:insideV'].map(line)) : undefined
   const look = { 'w:val': input.headingRows > 0 ? (input.totalRow ? '0460' : '0420') : input.totalRow ? '0440' : '0400', 'w:firstRow': input.headingRows > 0, 'w:lastRow': input.totalRow, 'w:firstColumn': false, 'w:lastColumn': false, 'w:noHBand': false, 'w:noVBand': true }
-  return withId(element('w:tbl', {}, [
+  const table = withId(element('w:tbl', {}, [
     element('w:tblPr', {}, [style === undefined ? undefined : setting('w:tblStyle', style), element('w:tblW', { 'w:w': twips(width), 'w:type': 'dxa' }), input.align === undefined || input.align === 'left' ? undefined : setting('w:jc', input.align === 'centre' ? 'center' : 'right'), bare, element('w:tblLayout', { 'w:type': 'fixed' }), element('w:tblLook', look)]),
     element('w:tblGrid', {}, plans.map((p) => withId(element('w:gridCol', { 'w:w': twips(p.width) }), making.block()))), ...rows,
   ]), making.block())
+  return withSharedLines(table, linesAsked({ top: 0, bottom: rows.length - 1, left: 0, right: plans.length - 1 }, input.content, undefined), making.theme)
 }
 export function blocksFor(making: Making, inputs: readonly BlockInput[], room: Room): readonly Element[] | Invalid {
   const out: Element[] = []

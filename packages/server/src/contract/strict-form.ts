@@ -4,7 +4,7 @@ const Forms = z.object({ by: z.string(), forms: z.record(z.string(), z.array(z.s
 const Fields = z.record(z.string(), z.unknown())
 const Described = z.object({ type: z.union([z.string(), z.array(z.string())]).optional(), anyOf: z.array(z.unknown()).optional(), items: z.unknown().optional(), properties: Fields.optional(), required: z.array(z.string()).optional(), 'x-known': z.array(z.string()).optional(), 'x-forms': Forms.optional() })
 const typeOf = (value: unknown): string => (value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value === 'number' && Number.isInteger(value) ? 'integer' : typeof value)
-const names = (list: readonly string[]): readonly (readonly string[])[] => list.map((f) => f.replace('?', '').split('|'))
+const names = (list: readonly string[]): readonly (readonly string[])[] => list.map((f) => f.replace('?', '').split(/[|/]/))
 
 export function problemsIn(schema: unknown, value: unknown, at: string): readonly string[] {
   const { type, anyOf, items, properties, required, 'x-known': known, 'x-forms': forms } = Described.parse(schema)
@@ -20,5 +20,5 @@ export function problemsIn(schema: unknown, value: unknown, at: string): readonl
   if (forms === undefined) return out
   if (form === undefined) return [...out, `${at} has no form for ${String(word)}`]
   const mine = new Set(names(form).flat()), others = new Set(Object.values(forms.forms).flatMap((f) => names(f).flat()).filter((f) => !mine.has(f)))
-  return [...out, ...form.filter((f) => !f.endsWith('?') && !f.split('|').some(has)).map((f) => `${at} is ${String(word)} without ${f}`), ...[...others].filter(has).map((f) => `${at} is ${String(word)} and still has ${f}`)]
+  return [...out, ...form.filter((f) => !f.endsWith('?') && !f.split(/[|/]/).some(has)).map((f) => `${at} is ${String(word)} without ${f}`), ...form.filter((f) => f.includes('/') && f.replace('?', '').split('/').filter(has).length > 1).map((f) => `${at} has more than one of ${f}`), ...[...others].filter(has).map((f) => `${at} is ${String(word)} and still has ${f}`)]
 }

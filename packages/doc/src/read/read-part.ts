@@ -6,7 +6,7 @@ import { readerFor } from './for-role.ts'
 import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry, type PageNumbers } from './outline.ts'
 import { placeAt, placeOf } from './places.ts'
-import { reachOf } from './reach.ts'
+import { partOf, reachOf } from './reach.ts'
 import { traceOf, type TraceStep } from './trace.ts'
 
 export interface ReadAsk { readonly what: 'outline' | 'content' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role }
@@ -29,8 +29,8 @@ function cut<T>(all: Iterable<T>, { after, limit }: ReadAsk): Cut<T> {
 const marksOf = (doc: DocReader, places: readonly (Place | undefined)[]): ReadonlyMap<Place, string> => new Map(places.flatMap((place) => { const mark = place === undefined ? undefined : markOf(doc, place); return place === undefined || mark === undefined ? [] : [[place, mark] as const] }))
 const blockOf = (doc: DocReader, id: string | undefined): Place | undefined => placeAt(doc, id?.split('/')[0])
 
-export function read(full: DocReader, ask: ReadAsk, pages?: PageNumbers): DocumentPart | Refusal {
-  const doc = readerFor(full, ask.role)
+export function read(full: DocReader, asked: ReadAsk, pages?: PageNumbers): DocumentPart | Refusal {
+  const doc = readerFor(full, asked.role), ask = { ...asked, place: partOf(doc, asked.place) }
   switch (ask.what) {
     case 'outline': {
       const all = outlineOf(doc, ask.place, pages)
@@ -39,7 +39,7 @@ export function read(full: DocReader, ask: ReadAsk, pages?: PageNumbers): Docume
       return { outline: items, marks: marksOf(doc, items.map((o) => blockOf(doc, o.id))), ...next }
     }
     case 'content': {
-      const all = contentOf(doc, ask.place)
+      const all = contentOf(doc, ask.place, pages)
       if (isRefusal(all)) return all
       const { items, next } = cut(all.text, ask), here = ask.place === undefined ? undefined : placeOf(doc, ask.place)
       return { ...all, text: items, marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]), ...next }

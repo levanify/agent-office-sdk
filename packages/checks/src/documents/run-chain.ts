@@ -23,7 +23,7 @@ export function runChain(seed: number, length: number, start: Uint8Array, seen: 
     if (ran.wrong !== undefined) return wrong(ran.wrong)
     const faults = checkPackage(OfficePackage.open(ran.file))
     if (faults.length > 0) return wrong(`The file has faults: ${JSON.stringify(faults.slice(0, 3))}`)
-    const told = changeFor(ran.recorded, 'viewer', doc.open(ran.after)), untrue = notTrueAnyMore(doc.open(last), doc.open(ran.after), JSON.stringify(told))
+    const told = changeFor(ran.recorded, 'viewer', doc.open(ran.after)), untrue = notTrueAnyMore(doc.open(last), doc.open(ran.after), step, JSON.stringify(told))
     if (untrue !== undefined) return wrong(untrue)
     steps++
     last = ran.after

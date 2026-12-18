@@ -1,4 +1,4 @@
-import { CommentId, placeFrom, UserText } from '@office/core'
+import { CommentId, mayChangeWordsOf, placeFrom, UserText } from '@office/core'
 import type { Comment } from '@office/draw'
 import { placeOfCell, readAreaName } from '../model/place.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
@@ -27,7 +27,7 @@ export function takeComments(taking: Taking, mine: WorkbookReader, gaveBook: Wor
     const was = gaveOf.get(s), own = was === undefined ? undefined : mineOf.get(was)
     if (own === undefined || was === undefined) continue
     if (s.isFirst) roots.set(s.root, own.root.id)
-    if (s.its.text.trim() !== was.its.text.trim()) taking.put('editComment', { comment: own.root.id, part: own.its.id, text: s.its.text })
+    if (s.its.text.trim() !== was.its.text.trim()) if (!mayChangeWordsOf(taking.who, own.its.by)) taking.note(`The words of a comment by ${own.its.byName} were changed in the file. Only its author can do that, so it stays as it was`); else taking.put('editComment', { comment: own.root.id, part: own.its.id, text: s.its.text })
     if (s.isFirst && was.isFirst && s.root.open !== was.root.open) later.push(() => taking.put('resolveComment', { comment: own.root.id, open: s.root.open }))
   }
   for (const s of came) {
@@ -42,7 +42,7 @@ export function takeComments(taking: Taking, mine: WorkbookReader, gaveBook: Wor
   }
   for (const next of later) next()
   const gone = gave.filter((s) => !still.has(s)).flatMap((s) => mineOf.get(s) ?? []), whole = new Set(gone.filter((s) => s.isFirst).map((s) => s.root.id))
-  for (const s of gone) if (s.isFirst || !whole.has(s.root.id)) taking.put('deleteComment', { comment: s.root.id, part: s.its.id })
+  for (const s of gone) if (!mayChangeWordsOf(taking.who, s.its.by)) taking.note(`A comment by ${s.its.byName} is missing in the file. Only its author or an owner can delete it, so it stays here`); else if (s.isFirst || !whole.has(s.root.id)) taking.put('deleteComment', { comment: s.root.id, part: s.its.id })
 }
 function anchorOf(root: Comment, pairs: readonly SheetPair[], crossing: Crossing): UserText | undefined {
   const area = readAreaName(placeFrom(root.at)), pair = pairs.find((p) => `${root.at}/`.startsWith(`${p.came}/`)), row = area?.rows === undefined || pair === undefined ? undefined : crossing.row(pair.came, area.rows.from), column = area?.columns === undefined || pair === undefined ? undefined : crossing.column(pair.came, area.columns.from)

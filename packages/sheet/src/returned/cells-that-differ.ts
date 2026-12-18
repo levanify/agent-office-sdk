@@ -1,10 +1,12 @@
 import { contentOf } from '../changing/recording.ts'
 import { same } from '../changing/same.ts'
 import type { CellWas, Content } from '../changing/step.ts'
+import { isReadable } from '../calculator/formula-tree.ts'
+import { blocksOf } from '../changing/splitting.ts'
 import { storeFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
 import { sameScalar } from '../file/cell-values.ts'
-import type { Cell, RichText, Scalar } from '../model/cell.ts'
+import { ErrorValue, type Cell, type RichText, type Scalar } from '../model/cell.ts'
 import { index, type ColumnKey, type RowKey } from '../model/ids.ts'
 import { placeOfCell } from '../model/place.ts'
 import type { CellStyle } from '../model/style.ts'
@@ -36,12 +38,16 @@ function filled(sheet: SheetReader, row: number): ReadonlyMap<number, Cell> {
   for (const [column, cell] of key === undefined ? [] : sheet.cellsIn(key) ?? []) { const at = sheet.columns.positionOf(column); if (at !== undefined) cells.set(at, cell) }
   return cells
 }
+const saidAsFormula = (text: string): Scalar | undefined => (/^true\(\)$/i.test(text) ? true : /^false\(\)$/i.test(text) ? false : ErrorValue.safeParse({ error: text.toUpperCase() }).data)
+const constantOf = ({ typed, formula }: Cell): Scalar | undefined => { const [only, ...more] = formula?.parts ?? []; return formula === undefined ? evenText(typed) : more.length > 0 || typeof only !== 'string' ? undefined : saidAsFormula(only) }
+const shortened = (value: Scalar): Scalar => (typeof value === 'number' ? Number(value.toPrecision(15)) : value)
+const isTableAsFormula = (tables: readonly Box[], spot: Spot): boolean => { const [first] = spot.now?.formula?.parts ?? []; return isWithin(tables, spot) && spot.now?.formula?.kind === 'plain' && typeof first === 'string' && /^(?:TABLE|MULTIPLE\.OPERATIONS)\(/i.test(first) }
 export const isBlank = (cell: Cell | undefined): boolean => cell === undefined || cell.spilledFrom !== undefined || cell.typed === null && cell.formula === undefined
 function saysTheSame({ was, now }: Spot, { gave, came }: SheetPair, { fromGave, fromCame }: Compared): boolean {
   if (isBlank(was) || isBlank(now)) return isBlank(was) === isBlank(now)
   if (was === undefined || now === undefined) return false
   if (was.formula !== undefined && now.formula !== undefined) return fromGave.said(gave, was.formula) === fromCame.said(came, now.formula)
-  return was.formula === now.formula && sameScalar(evenText(was.typed), evenText(now.typed)) && same(plainRich(was.rich), plainRich(now.rich))
+  return constantOf(was) !== undefined && sameScalar(shortened(constantOf(was) ?? null), shortened(constantOf(now) ?? null)) && same(plainRich(was.rich), plainRich(now.rich))
 }
 function contentFrom(taking: Taking, cell: Cell | undefined, { came }: SheetPair, { fromCame }: Compared): Content | undefined {
   if (cell === undefined || isBlank(cell)) return undefined
@@ -53,16 +59,22 @@ function contentFrom(taking: Taking, cell: Cell | undefined, { came }: SheetPair
   const { kind, parts, area } = fromCame.formula(came, cell.formula)
   return { formula: storeFormula({ kind, parts, area: kind === 'dynamic' ? undefined : area }), result: { state: 'missing' } }
 }
+function staysHere(taking: Taking, spot: Spot, tables: readonly Box[]): boolean {
+  if (isTableAsFormula(tables, spot)) { taking.note('A sensitivity table came back as ordinary formulas. The table stays as it was here'); return true }
+  if (spot.now?.formula === undefined || isReadable(spot.now.formula)) return false
+  taking.note('Some formulas in the file are written in a way that we cannot read. Those cells stay as they were here')
+  return true
+}
 interface Change { readonly was: CellWas; readonly linked: boolean }
 export function takeCells(taking: Taking, pair: SheetPair, compared: Compared, pivots: readonly Box[]): void {
   const here = taking.mine.reader.sheet(pair.mine), before = taking.gave.reader.sheet(pair.gave), now = taking.came.sheet(pair.came)
   if (here === undefined || before === undefined || now === undefined) return
-  const links = new Map(taking.mine.reader.margin.links.map((l) => [l.at.toString(), l])), styles: CellStyle[] = [], numbers = new Map<string, number>(), changes: Change[] = []
+  const tables = blocksOf(before).filter((b) => b.kind === 'data_table').map((b) => b.box), links = new Map(taking.mine.reader.margin.links.map((l) => [l.at.toString(), l])), styles: CellStyle[] = [], numbers = new Map<string, number>(), changes: Change[] = []
   const styleNumber = (style: CellStyle): number => { const key = JSON.stringify(style), known = numbers.get(key); if (known !== undefined) return known; styles.push(style); numbers.set(key, styles.length - 1); return styles.length - 1 }
   for (const spot of spotsIn(before, now)) {
     const row = here.rows.keyAt(spot.row), column = here.columns.keyAt(spot.column)
     if (row === undefined || column === undefined || isWithin(pivots, spot)) continue
-    const was = styleAt(before, spot.row, spot.column), next = styleAt(now, spot.row, spot.column), mine = styleAt(here, spot.row, spot.column), looks = compared.looks.areSame(was, next) ? undefined : compared.looks.changed(taking.mine.reader.style(mine), was, next), changed = !saysTheSame(spot, pair, compared)
+    const was = styleAt(before, spot.row, spot.column), next = styleAt(now, spot.row, spot.column), mine = styleAt(here, spot.row, spot.column), looks = compared.looks.areSame(was, next) ? undefined : compared.looks.changed(taking.mine.reader.style(mine), was, next), changed = !saysTheSame(spot, pair, compared) && !staysHere(taking, spot, tables)
     const style = looks === undefined || same(looks, taking.mine.reader.style(mine)) ? {} : { style: index(styleNumber(looks)) }, content = changed ? contentFrom(taking, spot.now, pair, compared) : undefined
     if (!changed && style.style === undefined) continue
     const place = placeOfCell(pair.mine, row, column), linked = changed && links.has(place)

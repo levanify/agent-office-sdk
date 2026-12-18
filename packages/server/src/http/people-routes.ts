@@ -10,8 +10,8 @@ const NewKey = z.strictObject({ name: word.min(1), onlyReads: z.boolean() }), Ne
 const NewSigningKey = z.strictObject({ name: word, publicKey: z.union([z.string().max(10_000), z.record(z.string(), z.unknown())]).optional() })
 const NewWorkspace = z.strictObject({ name: word, zone: word.default('UTC') }), Named = z.strictObject({ name: word }), TeamMember = z.strictObject({ person: word, on: z.boolean() }), NewOwner = z.strictObject({ person: word })
 
-function noticeFor({ desk: { keeper } }: Doors, isAdministrator: boolean): { readonly notice?: string } {
-  const notice = keeper.world.licence?.notice(isAdministrator)
+function noticeFor({ desk: { keeper } }: Doors, organisation: string, administrator: boolean, planEndsAt: Date | null): { readonly notice?: string } {
+  const notice = keeper.world.right.notice({ organisation, administrator, plan_ends_at: planEndsAt })
   return notice === undefined ? {} : { notice }
 }
 export function peopleRoutes(doors: Doors): Hono {
@@ -23,7 +23,8 @@ export function peopleRoutes(doors: Doors): Hono {
   const taking = async <A, T>(c: Context, schema: z.ZodType<A>, run: (key: string, asked: A) => Promise<T | Refusal>, show?: (value: T) => unknown): Promise<Response> =>
     as(c, async (key) => { const asked = await readAs(c, schema); return isRefusal(asked) ? asked : run(key, asked) }, show)
 
-  app.get('/v1/me', (c) => as(c, settings.me.bind(settings), (me) => ({ ...me, mcp: `${origin}/mcp`, ...noticeFor(doors, me.administrator) })))
+  app.get('/v1/me', (c) => as(c, settings.me.bind(settings), ({ planEndsAt, ...me }) => ({ ...me, mcp: `${origin}/mcp`, ...noticeFor(doors, me.organisation.name, me.administrator, planEndsAt) })))
+  app.post('/v1/organisation/delete', (c) => taking(c, Named, (key, { name }) => settings.deleteOrganisation(key, name, doors.now()), ({ until }) => ({ status: 'done', until: until.toISOString(), bringBack: `${origin}/sign-in` })))
   app.get('/v1/people', (c) => as(c, async (key) => {
     const people = await settings.people(key), teams = await settings.teams(key)
     return isRefusal(people) ? people : isRefusal(teams) ? teams : { people, teams }

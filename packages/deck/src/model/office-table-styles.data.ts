@@ -12,4 +12,5 @@ export const officeTableStyles = [
   ['Medium Style 2 - Accent 2', 'medium2', 'accent2', '{21E4AEA4-8DFA-4A89-87EB-49C32662AFE0}'], ['Medium Style 2 - Accent 3', 'medium2', 'accent3', '{F5AB1C69-6EDB-4FF4-983F-18BD219EF322}'],
   ['Medium Style 2 - Accent 4', 'medium2', 'accent4', '{00A15C55-8517-42AA-B614-E9B94910E393}'], ['Medium Style 2 - Accent 5', 'medium2', 'accent5', '{7DF18680-E054-41AD-8BC1-D1AEF772440D}'],
   ['Medium Style 2 - Accent 6', 'medium2', 'accent6', '{93296810-A885-4BE3-A3E7-6D5BEEA58F35}'],
+  ['Finance Table', 'finance', 'accent1', '{7B2C6A0E-4D53-4F1B-9C8E-2A6D1E0F5B37}'],
 ] as const

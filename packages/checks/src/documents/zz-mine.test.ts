@@ -1,14 +1,15 @@
-import { writeFileSync } from 'node:fs'
-import { expect, it } from 'vitest'
-import { doc } from '@office/doc'
-import { runChain } from './run-chain.ts'
-import { sampleDocument } from './sample-document.ts'
-import { markedDocument } from './still-true.ts'
-import { trackedDocument } from './tracked-document.ts'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { it } from 'vitest'
+import { OpenArtifact } from '@office/core'
+import { doc, type Doc, type DocReader } from '@office/doc'
+import { contextFrom, did } from './sample-document.ts'
 it('W01 tries', () => {
-  const starts = [markedDocument(), sampleDocument(), trackedDocument(), doc.empty('E')], out: string[] = [], refused = new Map<string, number>()
-  const from = Number(process.env['FROM'] ?? 1), many = Number(process.env['MANY'] ?? 30)
-  for (let seed = from; seed < from + many; seed++) for (const [i, start] of (process.env['ALL'] === 'yes' ? starts : starts.slice(0, 1)).entries()) { try { const ran = runChain(seed, 12, start); if (ran.wrong !== undefined) out.push(`${seed}/${i}: ${ran.wrong.slice(0, 1500)}`); for (const r of ran.refused) { const k = r.slice(0, 110); refused.set(k, (refused.get(k) ?? 0) + 1) } } catch (e) { out.push(`${seed}/${i} threw ${e instanceof Error ? (e.stack ?? '').slice(0, 900) : ''}`) } }
-  writeFileSync(process.env['OUT'] ?? '/dev/null', `${out.length} wrong\n` + out.slice(0, 8).join('\n-----\n') + '\nREFUSED ' + [...refused].toSorted((a, b) => b[1] - a[1]).slice(0, 8).map((x) => x.join(' x')).join('\n'))
-  expect(1).toBe(1)
+  const out: string[] = []
+  for (const [seed, edit] of [[162, { edit: 'replaceText', find: ' ', replacement: '', matchCase: true, wholeWords: false, linksMayGo: true }], [83, { edit: 'addFootnote', at: 'paragraph 7', offset: 6, text: 'x' }]] as const) {
+    const bytes = readFileSync(`${process.env['IN']}-${seed}.docx`), file = new OpenArtifact<DocReader, Doc>(doc, new Uint8Array(bytes)), ids = (d: DocReader): string => d.stories.map((s) => `${s.path} ${s.id}`).join(' | ')
+    out.push(`START ${seed} ${ids(file.reader)}`)
+    const done = did(file, [edit], contextFrom('z')); out.push(`AFTER ${ids(file.reader)}`, JSON.stringify(done.undo), JSON.stringify(done.edits))
+    const b = file.accept(done.undo, undefined, {}, 'undo'); out.push('UNDO ' + ('refusal' in b ? JSON.stringify(b) : `${JSON.stringify(b.before)}\n EDITS ${JSON.stringify(b.edits)}\n${ids(file.reader)}`))
+  }
+  writeFileSync(process.env['OUT'] ?? '/dev/null', out.join('\n'))
 }, 600_000)

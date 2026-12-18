@@ -7,6 +7,7 @@ import { whenCellsMove } from './follow.ts'
 import { filledIn } from './edit-parts.ts'
 import { followMargin } from './follow-margin.ts'
 import { followFormulas, followPlaces, followStoredFormulas, type FollowParts, type Regions } from './follow-parts.ts'
+import { splitSources } from './links-go.ts'
 import type { Recording } from './recording.ts'
 
 type Shape = Reference['shape']
@@ -16,14 +17,16 @@ export interface Way {
   readonly range: (box: Box, shape: Shape) => Box | 'gone' | undefined
   readonly whole: (box: Box) => Box | 'gone' | undefined
   readonly pieces: (box: Box) => readonly Box[]
+  readonly torn: (box: Box) => readonly Box[]
 }
 export type Side = 'down' | 'right' | 'up' | 'left'
 
 const turned = (box: Box): Box => ({ fromRow: box.fromColumn, toRow: box.toColumn, fromColumn: box.fromRow, toColumn: box.toRow })
+const apart = (box: Box, hole: Box): readonly Box[] => { const part = meet(box, hole); return part === undefined ? [box] : [part, ...minus(box, part)] }
 function across(way: Way): Way {
   const back = (box: Box | 'gone' | undefined): Box | 'gone' | undefined => (box === undefined || box === 'gone' ? box : turned(box))
   return {
-    reach: turned(way.reach), range: (box, shape) => back(way.range(turned(box), shape)), whole: (box) => back(way.whole(turned(box))), pieces: (box) => way.pieces(turned(box)).map(turned),
+    reach: turned(way.reach), range: (box, shape) => back(way.range(turned(box), shape)), whole: (box) => back(way.whole(turned(box))), pieces: (box) => way.pieces(turned(box)).map(turned), torn: (box) => way.torn(turned(box)).map(turned),
     cell: (row, column) => { const at = way.cell(column, row); return typeof at === 'string' ? at : { row: at.column, column: at.row } },
   }
 }
@@ -31,7 +34,7 @@ function opening(hole: Box, last: number): Way {
   const count = hole.toRow - hole.fromRow + 1, reach = { ...hole, toRow: last }, within = (box: Box): boolean => box.fromColumn >= hole.fromColumn && box.toColumn <= hole.toColumn
   const moved = (box: Box): Box => ({ ...box, fromRow: box.fromRow >= hole.fromRow ? box.fromRow + count : box.fromRow, toRow: Math.min(last, box.toRow + count) })
   return {
-    reach, cell: (row, column) => (row < hole.fromRow || column < hole.fromColumn || column > hole.toColumn ? 'same' : { row: row + count, column }),
+    reach, torn: (box) => (within(box) ? [box] : apart(box, reach)), cell: (row, column) => (row < hole.fromRow || column < hole.fromColumn || column > hole.toColumn ? 'same' : { row: row + count, column }),
     range: (box) => (within(box) && box.toRow >= hole.fromRow ? moved(box) : undefined),
     whole: (box) => (within(box) && box.toRow >= hole.fromRow ? moved(box) : undefined),
     pieces: (box) => { if (within(box)) return box.toRow < hole.fromRow ? [box] : [moved(box)]; const part = meet(box, reach); return part === undefined ? [box] : joined([...minus(box, reach), moved(part)]) },
@@ -44,7 +47,7 @@ function closingUp(hole: Box, last: number): Way {
     return next.fromRow > next.toRow ? 'gone' : next
   }
   return {
-    reach, cell: (row, column) => (row < hole.fromRow || column < hole.fromColumn || column > hole.toColumn ? 'same' : row <= hole.toRow ? 'gone' : { row: row - count, column }),
+    reach, torn: (box) => (within(box) ? [box] : apart(box, reach)), cell: (row, column) => (row < hole.fromRow || column < hole.fromColumn || column > hole.toColumn ? 'same' : row <= hole.toRow ? 'gone' : { row: row - count, column }),
     range: (box) => (within(box) && box.toRow >= hole.fromRow ? moved(box) : undefined),
     whole: (box) => (within(box) && box.toRow >= hole.fromRow ? moved(box) : undefined),
     pieces: (box) => { const part = within(box) ? box : meet(box, reach), next = part === undefined || part.toRow < hole.fromRow ? part : moved(part); return part === undefined ? [box] : joined([...(within(box) ? [] : minus(box, reach)), ...(next === undefined || next === 'gone' ? [] : [next])]) },
@@ -67,7 +70,7 @@ export function moveWay(source: Box, rows: number, columns: number, elsewhere: b
     return undefined
   }
   return {
-    reach: elsewhere ? source : { fromRow: Math.min(source.fromRow, target.fromRow), toRow: Math.max(source.toRow, target.toRow), fromColumn: Math.min(source.fromColumn, target.fromColumn), toColumn: Math.max(source.toColumn, target.toColumn) },
+    torn: (box) => apart(box, source), reach: elsewhere ? source : { fromRow: Math.min(source.fromRow, target.fromRow), toRow: Math.max(source.toRow, target.toRow), fromColumn: Math.min(source.fromColumn, target.fromColumn), toColumn: Math.max(source.toColumn, target.toColumn) },
     cell: (row, column) => {
       const at = { fromRow: row, toRow: row, fromColumn: column, toColumn: column }
       return contains(source, at) ? { row: row + rows, column: column + columns } : !elsewhere && contains(target, at) ? 'gone' : 'same'
@@ -82,6 +85,7 @@ const grown = (box: Box, change: Partial<Box>): Box | undefined => { const next 
 export interface Shifting { readonly from: SheetId; readonly to: SheetId; readonly way: Way }
 interface Spot { readonly row: RowKey; readonly column: ColumnKey }
 export function shiftCells(to: Recording, { from, to: onto, way }: Shifting): void {
+  splitSources(to, from, way.torn)
   const sheet = to.sheet(from), target = to.sheet(onto), moves: { readonly was: Spot; readonly cell: Cell; readonly next: Spot | undefined }[] = [], covered: Spot[] = []
   const spot = (on: SheetReader, at: { readonly row: number; readonly column: number }): Spot | undefined => { const row = on.rows.keyAt(at.row), column = on.columns.keyAt(at.column); return row === undefined || column === undefined ? undefined : { row, column } }
   const landing = (row: RowKey, column: ColumnKey): Spot | 'gone' | 'same' => {

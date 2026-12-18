@@ -5,6 +5,7 @@ import type { SheetId } from '../model/ids.ts'
 import { headingLike, layoutIn } from '../model/meaning.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { formulaText } from './cell-reply.ts'
+import { CitedCells } from './cited-cells.ts'
 import { cellName } from './places.ts'
 
 export interface Check { readonly place: string; readonly kind: 'error' | 'differs' | 'number_in_formula' | 'no_source'; readonly says: string; readonly value?: string }
@@ -55,13 +56,13 @@ export function checksOf(book: WorkbookReader, only?: SheetId): readonly Check[]
   return [...errors, ...sheets.flatMap(({ sheet, grid }) => differing(book, sheet, grid)), ...numbers]
 }
 export function withoutSource(book: WorkbookReader, only?: SheetId): readonly Check[] {
-  const known = new Set<string>([...book.margin.links, ...book.margin.sources].flatMap(({ at }) => book.addressOf(at) ?? [])), found: Check[] = []
+  const cited = new CitedCells(book, [...book.margin.links, ...book.margin.sources].map(({ at, id }) => [at, id])), found: Check[] = []
   for (const sheet of book.sheets) {
     if (only !== undefined && sheet.id !== only) continue
     const { kinds } = layoutIn(book, sheet)
     for (const [row, line] of sortedLines(sheet)) for (const [column, cell] of line) {
       const place = cellName(sheet, row, column), inside = cell.formula === undefined ? [] : numbersIn(cell.formula)
-      if (known.has(place)) continue
+      if (cited.at(sheet, row, column).length > 0) continue
       if (cell.formula === undefined && typeof cell.typed === 'number' && !(kinds.get(row) === 'heading' && headingLike(book, cell) !== 'number')) found.push({ place, kind: 'no_source', says: 'A typed number without a source', value: String(cell.typed) })
       for (const value of inside) found.push({ place, kind: 'number_in_formula', says: 'A number typed inside a formula', value })
     }

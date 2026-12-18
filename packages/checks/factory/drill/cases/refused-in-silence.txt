@@ -1,6 +1,6 @@
-import { LocalCopy, refuse, type Context } from '@office/core'
-import { sheet, type Workbook, type WorkbookReader } from '@office/sheet'
 import { expect, it } from 'vitest'
+import { sheet, type Workbook, type WorkbookReader } from '../../../sheet/src/public.ts'
+import { LocalCopy, refuse, type Context } from '../public.ts'
 
 const context = (first: string): Context => { let n = 0; return { ids: { next: () => `${first}${++n}` }, author: 'u_1', authorName: 'Ann', isOwner: true, now: '2026-12-19T09:00:00.000Z', upload: () => undefined, linked: () => undefined } }
 it('E16 names every waiting edit that goes with a refused one', () => {

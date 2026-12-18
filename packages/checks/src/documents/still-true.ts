@@ -1,4 +1,4 @@
-import { OpenArtifact } from '@office/core'
+import { OpenArtifact, type RawEdit } from '@office/core'
 import { BlockId, doc, openSnapshot, readDocument, saveSnapshot, snapshotFor, type Doc, type DocReader } from '@office/doc'
 import { elementsOf, everyElement, textOf, type Element } from '@office/ooxml'
 import { partsOf } from './everything-reached.ts'
@@ -35,8 +35,9 @@ function lostWords(before: DocReader, after: DocReader): readonly string[] {
   })
 }
 const isDrawn = (doc: DocReader): boolean => paragraphs(doc).some((p) => doc.inline(p).text.includes(hiddenWord) && doc.inline(p).pieces.some((x) => x.deleted === undefined && x.text.includes(hiddenWord) && (x.run === undefined || !doc.formatting.run(x.run, p).hidden)))
-export function notTrueAnyMore(before: DocReader, after: DocReader, told: string): string | undefined {
-  const wrong = [...wrongLinks(after), ...lostWords(before, after)]
+const writesAllAnew = ({ edit, at, part }: RawEdit): boolean => edit === 'setTableCells' || (edit === 'setText' && part === undefined && typeof at === 'string' && !at.includes('"'))
+export function notTrueAnyMore(before: DocReader, after: DocReader, step: RawEdit, told: string): string | undefined {
+  const wrong = [...wrongLinks(after), ...(writesAllAnew(step) ? [] : lostWords(before, after))]
   if (wrong.length > 0) return wrong.join('\n')
   if (!words(after).includes(hiddenWord) && !told.includes(hiddenWord)) return undefined
   const reached = isDrawn(after) ? '' : partsOf(openSnapshot(snapshotFor(after, 'viewer'))) + told, at = reached.indexOf(hiddenWord)

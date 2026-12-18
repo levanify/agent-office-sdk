@@ -2,10 +2,10 @@ import type { Level } from './advice.ts'
 
 type Json = Readonly<Record<string, unknown>>
 export type Step = { readonly at: string; readonly set: unknown } | { readonly at: string; readonly drop: true } | { readonly at: string; readonly add: unknown } | { readonly at: string; readonly name: string }
-export interface Planned { readonly what: string; readonly expects: Level | 'nothing'; readonly says?: string; readonly steps: readonly Step[] }
+export interface Planned { readonly what: string; readonly gap?: string; readonly expects: Level | 'nothing'; readonly says?: string; readonly steps: readonly Step[] }
 const text: Json = { type: 'string' }, number: Json = { type: 'number' }
 const editOf = (type: string, name: string, rest: string): string => `edits/${type}/name=${name}/${rest}`, cells = 'actions/fetch/reply/properties/cells/items/items'
-const hears = (kind: string): string => `browser/hears/oneOf/kind=${kind}/properties`, provider = 'components/workspace~1provider.d.ts', now = 'components/hooks~1use-office-now.d.ts'
+const hears = (kind: string): string => `browser/hears/oneOf/kind=${kind}/properties`, giving = 'actions/share/input/properties/change/anyOf/kind=give/properties', provider = 'components/workspace~1provider.d.ts', now = 'components/hooks~1use-office-now.d.ts'
 
 export const breaking: readonly Planned[] = [
   { what: 'An action is renamed', expects: 'breaks', says: 'every agent', steps: [{ at: 'actions/search', name: 'find' }] },
@@ -21,9 +21,15 @@ export const breaking: readonly Planned[] = [
   { what: 'A field of a reply may now be missing', expects: 'breaks', says: 'create gives.existed', steps: [{ at: 'actions/create/reply/required', set: ['status', 'type', 'in', 'request', 'seen', 'generation'] }] },
   { what: 'A list for one kind of "what" gets another name', expects: 'breaks', says: 'fetch gives.changes', steps: [{ at: 'actions/fetch/reply/properties/changes', name: 'history' }] },
   { what: 'A field inside a list for one kind of "what" is renamed', expects: 'breaks', says: 'fetch gives.sources[].from', steps: [{ at: 'actions/fetch/reply/properties/sources/items/properties/from', name: 'source' }] },
-  { what: 'A missing number may come with a value', expects: 'breaks', says: '"missing" never came with value', steps: [{ at: `${cells}/x-forms/forms/missing`, set: ['value?'] }] },
-  { what: 'A calculated cell may only be an error', expects: 'breaks', says: '"calculated" came with', steps: [{ at: `${cells}/x-forms/forms/calculated`, set: ['error'] }] },
-  { what: 'A value that was text, a number or yes and no is only a whole number', expects: 'breaks', says: 'is not sent any more', steps: [{ at: `${cells}/properties/value`, set: { type: 'integer' } }] },
+  { what: 'A missing number may come with a value', gap: 'K13', expects: 'breaks', says: '"missing" never came with value', steps: [{ at: `${cells}/x-forms/forms/missing`, set: ['value?'] }] },
+  { what: 'A missing number may come with the last one we knew', gap: 'K13', expects: 'breaks', says: '"missing" never came with lastKnown', steps: [{ at: `${cells}/x-forms/forms/missing`, add: 'lastKnown?' }] },
+  { what: 'Nobody says any more what comes with each state', gap: 'K13', expects: 'breaks', says: 'what comes with each state', steps: [{ at: `${cells}/x-forms`, drop: true }] },
+  { what: 'A calculated cell may be neither a value nor an error', gap: 'K14', expects: 'breaks', says: '"calculated" came with', steps: [{ at: `${cells}/x-forms/forms/calculated`, set: ['value/error?'] }] },
+  { what: 'A calculated cell may be a value and an error at once', gap: 'K16', expects: 'breaks', says: 'now can have both', steps: [{ at: `${cells}/x-forms/forms/calculated`, set: ['value|error'] }] },
+  { what: 'A calculated cell may only be an error', gap: 'K14', expects: 'breaks', says: '"calculated" came with', steps: [{ at: `${cells}/x-forms/forms/calculated`, set: ['error'] }] },
+  { what: 'A value that was text, a number or yes and no is never text any more', gap: 'K37', expects: 'breaks', says: 'string is not sent any more', steps: [{ at: `${cells}/properties/value`, set: { anyOf: [number, { type: 'boolean' }, { type: 'null' }] } }] },
+  { what: 'One kind of sharing takes a second word, and leaves the role to us', gap: 'K44', expects: 'breaks', says: 'the default was', steps: [{ at: `${giving}/role/default`, set: 'viewer' }, { at: `${giving}/kind`, set: { type: 'string', enum: ['give', 'grant'] } }] },
+  { what: 'A value that was text, a number or yes and no is only a whole number', gap: 'K37', expects: 'breaks', says: 'is not sent any more', steps: [{ at: `${cells}/properties/value`, set: { type: 'integer' } }] },
   { what: 'A word that we send is renamed', expects: 'breaks', says: '"done" is not sent any more', steps: [{ at: 'actions/edit/reply/properties/status/x-known', set: ['finished', 'waiting_for_approval'] }] },
   { what: 'Search gives its results in another order', expects: 'breaks', says: 'the order was', steps: [{ at: 'actions/search/order', set: 'newest first' }] },
   { what: 'A refusal word is renamed', expects: 'breaks', says: 'not_found is never answered any more', steps: [{ at: 'refusals', set: ['missing'] }] },

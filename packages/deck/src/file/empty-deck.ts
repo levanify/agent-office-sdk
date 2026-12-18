@@ -6,6 +6,7 @@ import { toUnits } from '../model/ids.ts'
 import { namespaces } from '../model/names.ts'
 import { defaultTheme } from '../model/default-theme.ts'
 import { emptyGroup } from '../model/new-slide.ts'
+import { financeStyle, officeStyle } from '../model/office-table-style.ts'
 import { bytesPart, treePart, type Part } from '../model/parts.ts'
 import { referenceTo, relationTypes, type PartRelation } from '../model/relations.ts'
 import { rootPart } from './read-deck.ts'
@@ -21,10 +22,10 @@ const sample = { title: 'Click to edit Master title style', body: 'Click to edit
 function box(b: TemplateBox, number: number, master: boolean): Element {
   const settings = element('a:bodyPr', master ? { vert: 'horz', lIns: 0, tIns: 0, rIns: 0, bIns: 0, rtlCol: '0', anchor: b.type === 'title' ? 'b' : foot.includes(b.type) ? 'ctr' : 't' } : b.anchor === undefined ? {} : { anchor: b.anchor }, master ? [foot.includes(b.type) ? element('a:noAutofit') : element('a:normAutofit')] : b.anchor === undefined ? [] : [element('a:normAutofit')])
   const look = b.size === undefined && b.colour === undefined ? undefined : element('a:lvl1pPr', b.plain === true ? { marL: 0, indent: 0 } : {}, [b.plain === true ? element('a:buNone') : undefined, element('a:defRPr', { sz: b.size === undefined ? undefined : b.size * 100 }, [b.colour === undefined ? undefined : scheme(b.colour)])])
-  const footLook = master && foot.includes(b.type) ? element('a:lvl1pPr', { algn: b.type === 'dt' ? 'l' : b.type === 'ftr' ? 'ctr' : 'r' }, [element('a:defRPr', { sz: 1000 }, [scheme('accent5')])]) : undefined
+  const footLook = master && foot.includes(b.type) ? element('a:lvl1pPr', { algn: b.type === 'dt' ? 'l' : b.type === 'ftr' ? 'ctr' : 'r' }, [element('a:defRPr', { sz: 1000 }, [scheme('accent5'), element('a:latin', { typeface: '+mn-lt' })])]) : undefined
   const run = (text: string): Element => element('a:r', {}, [element('a:rPr', { lang: 'en-US' }), element('a:t', {}, [text])])
   const field = (type: string, id: string, text: string): Element => element('a:fld', { id, type }, [element('a:rPr', { lang: 'en-US' }), element('a:t', {}, [text])])
-  const text = b.type === 'sldNum' ? [field('slidenum', '{B5D7F3A1-6C2E-4F49-8D10-3A9E5C7B2F61}', '‹#›')] : b.type === 'dt' || b.type === 'ftr' ? [] : [run(b.type === 'title' || b.type === 'ctrTitle' ? sample.title : b.type === 'subTitle' ? 'Click to edit Master subtitle style' : sample.body)]
+  const text = b.type === 'sldNum' ? [field('slidenum', '{B5D7F3A1-6C2E-4F49-8D10-3A9E5C7B2F61}', '‹#›')] : b.type === 'dt' || b.type === 'ftr' ? master ? [] : [run(' ')] : [run(b.type === 'title' || b.type === 'ctrTitle' ? sample.title : b.type === 'subTitle' ? 'Click to edit Master subtitle style' : sample.body)]
   const size = foot.includes(b.type) ? 'quarter' : undefined
   return element('p:sp', {}, [
     element('p:nvSpPr', {}, [element('p:cNvPr', { id: number, name: `${b.name} ${number - 1}` }), element('p:cNvSpPr', {}, [element('a:spLocks', { noGrp: '1' })]), element('p:nvPr', {}, [element('p:ph', { type: b.type === 'obj' ? undefined : b.type, sz: size, idx: b.idx })])]),
@@ -77,7 +78,7 @@ export function emptyDeck(title: string): Deck {
     [main, treePart(`${kinds}presentationml.presentation.main+xml`, presentation, [relation('rId2', relationTypes.theme, theme), relation('rId3', relationTypes.tableStyles, tables)])],
     [master, treePart(`${kinds}presentationml.slideMaster+xml`, masterTree(layouts.map((l) => l.path)), [relation('rId20', relationTypes.theme, theme)])],
     [theme, treePart(`${kinds}theme+xml`, defaultTheme())],
-    [tables, treePart(`${kinds}presentationml.tableStyles+xml`, element('a:tblStyleLst', { 'xmlns:a': namespaces.a, def: '{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}' }))],
+    [tables, treePart(`${kinds}presentationml.tableStyles+xml`, element('a:tblStyleLst', { 'xmlns:a': namespaces.a, def: financeStyle }, [officeStyle(financeStyle)]))],
     [core, treePart('application/vnd.openxmlformats-package.core-properties+xml', element('cp:coreProperties', { 'xmlns:cp': 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties', 'xmlns:dc': 'http://purl.org/dc/elements/1.1/' }, [element('dc:title', {}, [title])]))],
     [app, treePart(`${kinds}extended-properties+xml`, element('Properties', { xmlns: 'http://schemas.openxmlformats.org/officeDocument/2006/extended-properties' }, [element('Application', {}, ['Agent Office'])]))],
     ...layouts.map((l): readonly [string, Part] => [l.path, treePart(`${kinds}presentationml.slideLayout+xml`, l.tree, [relation('rId1', relationTypes.master, master)])]),

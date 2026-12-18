@@ -21,7 +21,7 @@ export function takeResults(taking: Taking, pairs: readonly SheetPair[]): void {
       if (formula === undefined || result?.state === 'calculated') continue
       const r = mine.rows.positionOf(row) ?? 0, c = mine.columns.positionOf(column) ?? 0, at = (sheet: typeof came): Cell | undefined => { const y = sheet.rows.keyAt(r), x = sheet.columns.keyAt(c); return y === undefined || x === undefined ? undefined : sheet.cell(y, x) }
       const now = at(came), before = at(gave), value = answerOf(now)
-      if (now?.formula === undefined || value === undefined || value === null || isNoAnswer(result) && isNotAvailable(value) || result !== undefined && 'value' in result && sameScalar(result.value, value) || before?.formula !== undefined && sameAnswer(answerOf(before) ?? lastOf(before), value)) continue
+      if (now?.formula === undefined || now.formula.kind !== formula.kind && formula.kind === 'data_table' || value === undefined || value === null || isNoAnswer(result) && isNotAvailable(value) || result !== undefined && 'value' in result && sameScalar(result.value, value) || before?.formula !== undefined && sameAnswer(answerOf(before) ?? lastOf(before), value)) continue
       list.push({ sheet: mine.id, row, column, value })
     }
     return list

@@ -63,7 +63,7 @@ function workbook(): ChartHost {
   return {
     stir: (c) => {
       const on = named(), across = columnName(c.whole(1, Math.max(1, column - 1))), down = c.whole(1, 8)
-      switch (c.whole(0, 8)) {
+      switch (c.whole(0, 10)) {
         case 0: return change('insertRows', { before: `${on}!${down}`, count: c.whole(1, 2) })
         case 1: return change('deleteRows', { rows: [`${on}!${down}:${down}`] })
         case 2: return change('insertColumns', { before: `${on}!${across}`, count: 1 })
@@ -72,6 +72,8 @@ function workbook(): ChartHost {
         case 5: return change('moveCells', { from: `${on}!${across}1:${across}8`, to: `${on}!${across}40` })
         case 6: return change('setHidden', { rows: [`${on}!${down}:${down}`], hidden: true })
         case 7: return change('setHidden', { rows: [`${on}!1:8`], hidden: false })
+        case 8: return change('setCells', { at: `${on}!${across}${down}`, values: [[2025], [2026]] })
+        case 9: return change('setStyle', { range: `${on}!${across}${down}:${across}${down + c.whole(0, 3)}`, numberFormat: c.one(['0"A"', '0"E"', '0.0"x"', 'General']) })
         default: return change('setCells', { at: `${on}!${across}${down}`, values: [[c.one([12.5, -4, 'text', 0])]] })
       }
     },

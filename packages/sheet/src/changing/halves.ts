@@ -1,0 +1,67 @@
+import { listOf, record, type StoredEdit } from '@office/core'
+import { Link } from '@office/draw'
+import { z } from 'zod'
+import { areaIn, boxIn, sizeOf } from '../model/boxes.ts'
+import { Area } from '../model/cell.ts'
+import type { Box } from '../model/address.ts'
+import { SheetId } from '../model/ids.ts'
+import type { WorkbookReader } from '../model/workbook.ts'
+import { Pasted } from './paste.ts'
+import { Steps, type Step } from './step.ts'
+import { Writes } from './writes.ts'
+
+const Written = z.looseObject({ writes: Writes }), Placed = z.looseObject({ pasted: Pasted }), Replaced = z.looseObject({ sheets: listOf(record({ sheet: SheetId, writes: Writes })) })
+const Ranged = z.looseObject({ sheet: SheetId, area: Area }), Looked = z.looseObject({ change: z.looseObject({ borders: z.unknown().optional() }) }), Linked = z.looseObject({ links: listOf(Link) })
+
+type Pair<T> = readonly [T, T]
+const cut = <T>(all: readonly T[]): Pair<readonly T[]> | undefined => (all.length < 2 ? undefined : [all.slice(0, all.length >> 1), all.slice(all.length >> 1)])
+const withList = <T>(list: readonly T[], make: (some: readonly T[]) => unknown): Pair<unknown> | undefined => { const two = cut(list); return two === undefined ? undefined : [make(two[0]), make(two[1])] }
+
+function halfOfPasted(recorded: unknown): Pair<unknown> | undefined {
+  const { pasted, ...rest } = Placed.parse(recorded), two = cut(pasted.writes), [first] = two ?? []
+  if (two === undefined || first === undefined) return undefined
+  const spot = ({ row, column }: { readonly row: number; readonly column: number }): string => `${row}/${column}`, inFirst = new Set(first.map(spot)), { looks } = pasted
+  const of = (writes: typeof pasted.writes, isFirst: boolean): Pasted => ({ ...pasted, writes, ...(looks === undefined ? {} : { looks: { ...looks, cells: looks.cells.filter((c) => inFirst.has(spot(c)) === isFirst) } }) })
+  return [{ ...rest, pasted: of(two[0], true) }, { ...rest, bring: undefined, pasted: of(two[1], false) }]
+}
+function halvesOfBox(box: Box): Pair<Box> | undefined {
+  const { rows, columns } = sizeOf(box), row = box.fromRow + (rows >> 1), column = box.fromColumn + (columns >> 1)
+  if (rows > 1) return [{ ...box, toRow: row - 1 }, { ...box, fromRow: row }]
+  return columns > 1 ? [{ ...box, toColumn: column - 1 }, { ...box, fromColumn: column }] : undefined
+}
+function halfOfArea(book: WorkbookReader, recorded: unknown): Pair<unknown> | undefined {
+  const its = Ranged.parse(recorded), sheet = book.sheet(its.sheet), box = sheet === undefined ? undefined : boxIn(sheet, its.area), two = box === undefined ? undefined : halvesOfBox(box)
+  if (sheet === undefined || two === undefined) return undefined
+  const [first, second] = two.map((half) => areaIn(sheet, half))
+  return first === undefined || second === undefined ? undefined : [{ ...its, area: first }, { ...its, area: second }]
+}
+function halfOfStep(step: Step): Pair<Step> | undefined {
+  if (step.do === 'cells') { const two = cut(step.cells); return two === undefined ? undefined : [{ ...step, cells: two[0] }, { ...step, cells: two[1] }] }
+  if (step.do === 'results') { const two = cut(step.cells); return two === undefined ? undefined : [{ ...step, cells: two[0] }, { ...step, cells: two[1] }] }
+  if (step.do === 'rowSizes') { const two = cut(step.items); return two === undefined ? undefined : [{ ...step, items: two[0] }, { ...step, items: two[1] }] }
+  if (step.do === 'columnSizes') { const two = cut(step.items); return two === undefined ? undefined : [{ ...step, items: two[0] }, { ...step, items: two[1] }] }
+  return undefined
+}
+function halfOfSteps(recorded: unknown): Pair<unknown> | undefined {
+  const { steps } = Steps.parse(recorded), [only] = steps, whole = withList(steps, (some) => ({ steps: some }))
+  if (whole !== undefined || only === undefined) return whole
+  const two = halfOfStep(only)
+  return two === undefined ? undefined : [{ steps: [two[0]] }, { steps: [two[1]] }]
+}
+function halfOfSheets(recorded: unknown): Pair<unknown> | undefined {
+  const { sheets, ...rest } = Replaced.parse(recorded), [only] = sheets
+  return withList(sheets, (some) => ({ ...rest, sheets: some })) ?? (only === undefined ? undefined : withList(only.writes, (writes) => ({ ...rest, sheets: [{ ...only, writes }] })))
+}
+function recordedHalves(book: WorkbookReader, { edit, recorded }: StoredEdit): Pair<unknown> | undefined {
+  switch (edit) {
+    case 'setCells': { const its = Written.parse(recorded); return withList(its.writes, (writes) => ({ ...its, writes })) }
+    case 'fillCells': case 'copyCells': case 'setReferences': return halfOfPasted(recorded)
+    case 'replaceText': return halfOfSheets(recorded)
+    case 'clearCells': return halfOfArea(book, recorded)
+    case 'setStyle': return Looked.parse(recorded).change.borders === undefined ? halfOfArea(book, recorded) : undefined
+    case 'linkTo': { const its = Linked.parse(recorded); return withList(its.links, (links) => ({ ...its, links })) }
+    case 'putBack': return halfOfSteps(recorded)
+    default: return undefined
+  }
+}
+export const halvesOf = (book: WorkbookReader, edit: StoredEdit): readonly StoredEdit[] | undefined => recordedHalves(book, edit)?.map((recorded) => ({ ...edit, recorded }))

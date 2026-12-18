@@ -1,10 +1,10 @@
-import { child, elementsOf, textOf, type Element } from '@office/ooxml'
+import { child, elementsOf, shareIn, textOf, type Element } from '@office/ooxml'
 import { emuPerPoint, wholeOf } from '../model/tree.ts'
 import type { PageShape } from '../model/measures.ts'
 import type { Floating } from './strips.ts'
 
 export interface FloatRoom { readonly page: readonly [number, number]; readonly margin: readonly [number, number]; readonly own: readonly [number, number] }
-const share = (e: Element | undefined): number | undefined => { const found = e === undefined ? undefined : elementsOf(e).find((c) => /PctPos[HV]?offset/i.test(c.name)); return found === undefined ? undefined : (wholeOf(textOf(found)) ?? 0) / 100_000 }
+const share = (e: Element | undefined): number | undefined => { const found = e === undefined ? undefined : elementsOf(e).find((c) => /PctPos[HV]?offset/i.test(c.name)); return found === undefined ? undefined : shareIn(textOf(found)) ?? 0 }
 export function seatAlong(position: Element | undefined, size: number, room: FloatRoom): number {
   const from = position?.attributes['relativeFrom'] ?? 'column', [start, end] = from === 'page' ? room.page : /^(column|paragraph|line|character)$/.test(from) ? room.own : /^(leftMargin|topMargin|insideMargin)$/.test(from) ? [room.page[0], room.margin[0]] as const : /^(rightMargin|bottomMargin|outsideMargin)$/.test(from) ? [room.margin[1], room.page[1]] as const : room.margin
   const align = child(position, 'wp:align'), offset = child(position, 'wp:posOffset'), part = share(position)

@@ -1,14 +1,18 @@
-import { type Context } from '@office/core'
+import { isRefusal, type Context, type Refusal } from '@office/core'
 import { child, element, elementsOf, withAttributes, withChildren, type Element } from '@office/ooxml'
+import { anchorOf } from './address.ts'
+import type { DeckChange } from './changes.ts'
 import { isFoot, placeholderType, placeholderLike } from './inherit.ts'
 import { namespaces, ownId } from './names.ts'
 import { order } from './order.data.ts'
 import { replaced } from './pieces.ts'
 import { withChangedText } from './read-body.ts'
 import { placeholderOf } from './shapes.ts'
-import { freeName, numberFor, shapeElements, treeRoot } from './shape-tree.ts'
+import type { SlideEntry } from './slides.ts'
+import { freeName, idOfShape, numberFor, shapeElements, treeRoot } from './shape-tree.ts'
 import { newShapeId } from './targets.ts'
-import { changeParagraphs, emptyBody, paragraphText, plainText, replaceWhole } from './text-body.ts'
+import { bodyText, changeParagraphs, emptyBody, paragraphsOf, paragraphText, replaceStretch, replaceWhole } from './text-body.ts'
+import { saidWords, type Words } from './words.ts'
 
 export const emptyGroup = (): readonly Element[] => [
   element('p:nvGrpSpPr', {}, [element('p:cNvPr', { id: 1, name: '' }), element('p:cNvGrpSpPr'), element('p:nvPr')]),
@@ -17,16 +21,12 @@ export const emptyGroup = (): readonly Element[] => [
 const names: ReadonlyMap<string, string> = new Map([['title', 'Title'], ['ctrTitle', 'Title'], ['subTitle', 'Subtitle'], ['body', 'Text Placeholder'], ['obj', 'Content Placeholder'], ['pic', 'Picture Placeholder'], ['chart', 'Chart Placeholder'], ['tbl', 'Table Placeholder'], ['dt', 'Date Placeholder'], ['ftr', 'Footer Placeholder'], ['sldNum', 'Slide Number Placeholder']])
 export const isTitle = (type: string): boolean => type === 'title' || type === 'ctrTitle'
 
-export function withLevels(body: Element, text: string): Element {
-  const lines = plainText(text).split('\n'), tabs = lines.map((line) => Math.min(8, /^\t*/.exec(line)?.[0].length ?? 0))
-  let next = replaceWhole(body, lines.map((line, i) => line.slice(tabs[i] ?? 0)).join('\n')), number = -1, start = 0
-  if (tabs.every((n) => n === 0)) return next
-  const starts: number[] = []
-  for (const p of elementsOf(next).filter((e) => e.name === 'a:p')) { starts.push(start); start += paragraphText(p).length + 1 }
-  for (const from of starts) {
-    number++
-    const level = tabs[number] ?? 0
-    if (level > 0) next = changeParagraphs(next, { from, to: from }, (settings) => withAttributes(settings, { lvl: level }))
+export function withLevels(body: Element): Element {
+  let next = body, from = bodyText(body).length + 1
+  for (const p of paragraphsOf(body).toReversed()) {
+    const text = paragraphText(p), level = Math.min(8, /^\t*/.exec(text)?.[0].length ?? 0)
+    from -= text.length + 1
+    if (level > 0) next = changeParagraphs(replaceStretch(next, { from, to: from + level }, ''), { from, to: from }, (settings) => withAttributes(settings, { lvl: level }))
   }
   return next
 }
@@ -45,21 +45,24 @@ export function footFrom(tree: Element | undefined, type: string): Element | und
   return shapeElements(treeRoot(tree)).find((s) => { const ph = placeholderOf(s); return ph !== undefined && placeholderType(ph) === type })
 }
 
-export interface SlideContent { readonly title?: string | undefined; readonly texts?: readonly string[] | undefined }
-export function slideFromLayout(layout: Element, content: SlideContent, neighbour: Element | undefined, context: Pick<Context, 'ids'>): { readonly tree: Element; readonly boxes: number; readonly title: boolean } {
-  const shapes: Element[] = []
+export interface SlideContent { readonly title?: Words | undefined; readonly texts?: readonly Words[] | undefined }
+export function slideFromLayout(layout: Element, content: SlideContent, neighbour: Element | undefined, slide: Pick<SlideEntry, 'id'>, context: Context): { readonly tree: Element; readonly boxes: number; readonly title: boolean; readonly linked: readonly DeckChange[] } | Refusal<'invalid'> {
+  const shapes: Element[] = [], linked: DeckChange[] = []
   let boxes = 0, title = false
   for (const source of shapeElements(treeRoot(layout))) {
     const ph = placeholderOf(source), type = ph === undefined ? undefined : placeholderType(ph)
     if (type === undefined || (isFoot(type) && footFrom(neighbour, type) === undefined)) continue
-    const shape = placeholderFrom(source, undefined, shapes.length, context)
-    if (shape === undefined) continue
+    const shape = placeholderFrom(source, undefined, shapes.length, context), id = shape === undefined ? undefined : idOfShape(shape)
+    if (shape === undefined || id === undefined) continue
     if (isFoot(type)) { const like = child(footFrom(neighbour, type), 'p:txBody'); shapes.push(like === undefined ? shape : replaced(shape, ['p:txBody'], [like], order.shape)); continue }
     const text = isTitle(type) ? content.title : content.texts?.[boxes]
     if (isTitle(type)) title = true; else boxes++
-    shapes.push(text === undefined ? shape : withBody(shape, (body) => withLevels(body, text)))
+    const words = text === undefined ? undefined : saidWords(text, anchorOf({ slide, shape: { id } }), context)
+    if (isRefusal(words)) return words
+    linked.push(...(words?.linked ?? []))
+    shapes.push(words === undefined ? shape : withBody(shape, (body) => withLevels(words.finished(replaceWhole(body, words.text), 0))))
   }
-  return { boxes, title, tree: element('p:sld', { 'xmlns:a': namespaces.a, 'xmlns:r': namespaces.r, 'xmlns:p': namespaces.p }, [element('p:cSld', {}, [element('p:spTree', {}, [...emptyGroup(), ...shapes])]), element('p:clrMapOvr', {}, [element('a:masterClrMapping')])]) }
+  return { boxes, title, linked, tree: element('p:sld', { 'xmlns:a': namespaces.a, 'xmlns:r': namespaces.r, 'xmlns:p': namespaces.p }, [element('p:cSld', {}, [element('p:spTree', {}, [...emptyGroup(), ...shapes])]), element('p:clrMapOvr', {}, [element('a:masterClrMapping')])]) }
 }
 
 export function ontoLayout(slide: Element, before: Element | undefined, after: Element, context: Pick<Context, 'ids'>): Element {

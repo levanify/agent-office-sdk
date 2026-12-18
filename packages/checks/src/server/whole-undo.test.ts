@@ -46,6 +46,19 @@ describe('an undo is one whole', () => {
     expect(JSON.stringify(refused)).not.toContain('Named')
     expect([await boss.lines(id), await namesIn(boss, other)]).toEqual([['by ken'], ['Named by ken']])
   })
+  it('K33 moves nothing back when the person can no longer see one of the files, and says the same as about something that does not exist', async () => {
+    const { boss } = acme, hidden = good(await office.settings.addWorkspace(boss.key, 'Hidden', 'UTC')).id, mia = await joins(office, acme, 'mia', 'editor'), from = await folderIn(boss, 'From here'), to = await folderIn(boss, 'To there')
+    const open = await boss.note('Open file', [1], from), secret = await boss.note('Secret file', [2], from), third = await boss.note('Third file', [3], from)
+    const moved = await mia.edit(acme.shared, [{ edit: 'moveItems', ids: [open, secret], in: to }]), later = await mia.edit(acme.shared, [{ edit: 'moveItems', ids: [third], in: to }])
+    good(await boss.approve(await boss.send('share', { id: secret, change: { kind: 'move', to: hidden }, changeId: boss.changeId() })))
+    expect(await mia.send('fetch', { id: secret, what: 'outline' })).toMatchObject({ refused: 'not_found' })
+    const unknown = await undoes(mia, ['h_missing']), one = idIn(moved, 'change'), two = idIn(later, 'change')
+    expect(unknown).toMatchObject({ refused: 'not_found' })
+    for (const of of [[one], [one, two], [two, one], [idIn(moved, 'request')]]) expect(await undoes(mia, of)).toEqual(unknown)
+    expect([await namesIn(boss, from), await namesIn(boss, to), await namesIn(boss, hidden)]).toEqual([[], ['Open file', 'Third file'], ['Secret file']])
+    good(await undoes(mia, [two]))
+    expect(await namesIn(boss, from)).toEqual(['Third file'])
+  })
   it('E08 takes back 45 changes in 45 files together, and merges a draft over all of them', async () => {
     const { boss } = acme, ids: string[] = [], changes: string[] = []
     for (let n = 0; n < 45; n++) {

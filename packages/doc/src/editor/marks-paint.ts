@@ -11,7 +11,7 @@ import type { DocView } from './doc-view.ts'
 import { gripsOf } from './grips.ts'
 import type { LaidPages } from './page-source.ts'
 import { picturesOnPage } from './pictures-on-page.ts'
-import { linkedStretch } from './place-in-document.ts'
+import { linkedStretch } from '../model/file-order.ts'
 import { cellsIn, cellsOnPage } from './table-places.ts'
 import { textIn } from './stretch-edits.ts'
 

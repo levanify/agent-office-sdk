@@ -33,6 +33,13 @@ function parts(family: (typeof officeTableStyles)[number][1], colour: string): r
       part('lastCol', bold, cell({})), part('firstCol', bold, cell({})), part('lastRow', bold, cell({ top: line(colour, 50_800, 'dbl') })), part('firstRow', text('bg1', true), head),
     ]
   }
+  if (family === 'finance') {
+    const strong = line(colour, 12_700), grey = (share: number): Element => scheme('bg1', [element('a:lumMod', { val: share })]), thin = element('a:ln', { w: 6_350, cmpd: 'sng' }, [solid(grey(85_000))])
+    return [
+      part('wholeTbl', text('tx1', false), cell({ left: clear(), right: clear(), top: strong, bottom: strong, insideH: thin, insideV: clear() }, noFill())), part('band2H', cell({}, filled(solid(grey(97_000))))), part('band2V', cell({}, filled(solid(grey(97_000))))),
+      part('lastCol', bold, cell({})), part('firstCol', bold, cell({})), part('lastRow', bold, cell({ top: strong }, noFill())), part('firstRow', text('lt1', true), cell({ bottom: strong }, filled(solid(scheme(colour))))),
+    ]
+  }
   const white = line('lt1', 12_700), strong = filled(solid(scheme(colour))), band = filled(solid(scheme(colour, [element('a:tint', { val: 40_000 })]))), light = text('lt1', true)
   return [
     part('wholeTbl', text('dk1', false), cell({ left: white, right: white, top: white, bottom: white, insideH: white, insideV: white }, filled(solid(scheme(colour, [element('a:tint', { val: 20_000 })]))))),
@@ -40,6 +47,7 @@ function parts(family: (typeof officeTableStyles)[number][1], colour: string): r
     part('lastRow', light, cell({ top: line('lt1', 38_100) }, strong)), part('firstRow', light, cell({ bottom: line('lt1', 38_100) }, strong)),
   ]
 }
+export const financeStyle = '{7B2C6A0E-4D53-4F1B-9C8E-2A6D1E0F5B37}'
 export const officeStyle = (wanted: string): Element | undefined => {
   const found = officeTableStyles.find(([name, , , id]) => id.toLowerCase() === wanted.toLowerCase() || name.toLowerCase() === wanted.toLowerCase())
   return found === undefined ? undefined : element('a:tblStyle', { styleId: found[3], styleName: found[0] }, parts(found[1], found[2] ?? 'tx1'))

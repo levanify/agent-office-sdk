@@ -1,23 +1,22 @@
 import { readFile } from 'node:fs/promises'
 import { OpenArtifact } from '@office/core'
-import { doc, documentPages, readDocument, type Doc, type DocReader, type DocumentPages } from '@office/doc'
+import { doc, documentPages, type Doc, type DocReader, type DocumentPages } from '@office/doc'
 import { loadFonts, type FontBook, type Instruction } from '@office/draw'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { contextFrom, did } from './sample-document.ts'
 import { runPages, whatDiffers } from './same-pages.ts'
-import { documentWith } from './tracked-document.ts'
 import { startWith } from './two-authors.ts'
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url), flat = (all: readonly Instruction[]): readonly Instruction[] => all.flatMap((i) => ('inside' in i ? [i, ...flat(i.inside)] : [i]))
-const long = (name: string, count: number): string => Array.from({ length: count }, (_, i) => `${name}${i}.`).join('\n'), p = (text: string): string => `<w:p><w:r><w:t>${text}</w:t></w:r></w:p>`
+const long = (name: string, count: number): string => Array.from({ length: count }, (_, i) => `${name}${i}.`).join('\n')
 const filler = (name: string, count: number): readonly { readonly paragraph: string }[] => Array.from({ length: count }, (_, i) => ({ paragraph: `${name}${i}.` }))
 interface Line { readonly text: string; readonly y: number }
 
 describe('footnotes that go on to the next page', () => {
   let fonts: FontBook
   beforeAll(async () => { fonts = await loadFonts((file) => readFile(new URL(file, fontFolder))) })
-  const opened = (blocks: readonly { readonly paragraph: string }[], notes: readonly (readonly [string, string])[], body = ''): OpenArtifact<DocReader, Doc> => {
-    const file = new OpenArtifact<DocReader, Doc>(doc, body === '' ? startWith([{ edit: 'insertBlocks', where: 'start', blocks: [...blocks] }]) : doc.save(readDocument(documentWith(body), 'Notes').doc))
+  const opened = (blocks: readonly { readonly paragraph: string }[], notes: readonly (readonly [string, string])[]): OpenArtifact<DocReader, Doc> => {
+    const file = new OpenArtifact<DocReader, Doc>(doc, startWith([{ edit: 'insertBlocks', where: 'start', blocks: [...blocks] }]))
     notes.forEach(([place, text], i) => { did(file, [{ edit: 'addFootnote', at: place, text }], contextFrom(`n${i}`)) })
     return file
   }
@@ -59,11 +58,13 @@ describe('footnotes that go on to the next page', () => {
     expect(namesIn(pages, 'N')[1]?.length).toBeGreaterThan(5)
   })
   it('W05 carries a footnote on from column to column', () => {
-    const columns = `${Array.from({ length: 6 }, (_, i) => p(`T${i}.`)).join('')}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/><w:cols w:num="2" w:space="720"/></w:sectPr>`, { all, pages } = laid(opened([], [['paragraph 2', long('N', 120)]], columns))
+    const file = opened(filler('T', 6), [['paragraph 2', long('N', 120)]])
+    did(file, [{ edit: 'setSection', section: 'all', columns: 2, between: 36 }], contextFrom('c'))
+    const { all, pages } = laid(file)
     inside(all, pages)
     everyOnce(pages, 'N', 120)
     everyOnce(pages, 'T', 6)
-    expect(new Set((pages[0] ?? []).filter((l) => l.text.includes('N')).map((l) => l.y)).size).toBeLessThan((pages[0] ?? []).filter((l) => l.text.includes('N')).length)
+    expect(new Set(all.linesOn(0).filter((l) => l.part === 'notes').map((l) => Math.round(l.x / 100))).size).toBe(2)
   })
   it('W05 finds the caret in every part of a footnote that stands on several pages', () => {
     const words = 'The quick brown fox jumps over the lazy dog and runs on to the river. '.repeat(250), file = opened([{ paragraph: 'Main' }], [['paragraph 1', words]]), { all } = laid(file), block = all.linesOn(0).find((l) => l.part === 'notes')?.block

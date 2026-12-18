@@ -14,7 +14,9 @@ export function typedIn(formula: string): Value { const [, words, number] = /T\(
 export const rowsMissing = 'This chart leaves out rows that were added to its data', notInOrder = 'Low, middle and high are not in order: '
 export const kindNames = { bridge: 'Bridge', football_field: 'Football field', stacked_totals: 'Stacked columns with totals', growth: 'Line with growth', averages: 'Average lines' } as const
 export const titles = { left: 'Rows left out', labels: 'Labels', numbers: 'Numbers', stacked: 'Stacked numbers', from: 'Arrow from row', to: 'Arrow to row', periods: 'Periods', start: 'Start', end: 'End', rate: 'Growth a year', lift: 'Arrow stands above by', average: 'Average' } as const
-const longest = 6_000
+const longest = 6_000, longestCode = 200
+const withCode = (cell: string, code: string | undefined): string => (code === undefined || code === 'General' || code.length > longestCode ? cell : `TEXT(${cell},"${code.replaceAll('"', '""')}")`)
+export const codesIn = (formula: string): ReadonlyMap<string, string> => new Map([...formula.matchAll(/TEXT\(([^,()]+),"((?:[^"]|"")*)"\)/g)].map(([, cell, code]) => [(cell ?? '').replaceAll('$', ''), (code ?? '').replaceAll('""', '"')]))
 
 const hiddenIn = (run: SourceRun): 'none' | 'said' | 'many' => (run.hidden === undefined ? 'none' : run.hidden.length <= longest ? 'said' : 'many')
 const without = (name: 'COUNT' | 'SUM', run: SourceRun): string => (hiddenIn(run) === 'many' ? `SUBTOTAL(${name === 'COUNT' ? 102 : 109},${run.all})` : `${name}(${run.all})${hiddenIn(run) === 'said' ? `-${name}(${run.hidden ?? ''})` : ''}`)
@@ -91,7 +93,7 @@ class Block {
     switch (role.is) {
       case 'row': return { value: i + 1 }
       case 'text': return this.#said(role.level, i)
-      case 'joined': return { formula: this.#warned(true, i, `TRIM(${labels.map((_, level) => this.#cell({ is: 'text', level }, i)).join('&" "&')})`) }
+      case 'joined': return { formula: this.#warned(true, i, `TRIM(${labels.map((l, level) => withCode(this.#cell({ is: 'text', level }, i), l.formats[i])).join('&" "&')})`) }
       case 'given': { const g = given[role.at]; return g === undefined ? {} : this.#slot(g, i, kind.kind === 'bridge' || kind.kind === 'football_field' ? '""' : 'NA()') }
       case 'flag': return { value: kind.kind === 'bridge' && kind.totals.includes(i) ? 'total' : null }
       case 'from': return i === 0 ? { value: 0, format: steps?.formats[i] } : { formula: `IF(${this.#cell({ is: 'flag' }, i)}="total",0,${this.#cell({ is: 'level' }, i - 1)})`, format: steps?.formats[i] }

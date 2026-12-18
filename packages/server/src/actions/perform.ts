@@ -1,12 +1,14 @@
 import { isRefusal, refuse, type ActionName, type Refusal } from '@office/core'
 import { NeedsDraft, NeedsPerson, type Opener, type Work } from '../artifacts/keeper.ts'
 import { changesFiles } from '../access/licence-rule.ts'
+import { whyShut } from '../access/why-shut.ts'
 import { tokenOf } from '../artifacts/marks.ts'
 import { approval } from '../store/approval.ts'
 import { job } from '../store/job.ts'
+import { plan } from '../store/plan.ts'
 import { request } from '../store/request.ts'
 import { sent } from '../store/sent.ts'
-import { DoorShut, freshId, printOfContent, type Entered } from '../store/together/transaction.ts'
+import { freshId, printOfContent, type Entered } from '../store/together/transaction.ts'
 import type { Answer, Call, Desk, Did, Envelope, Ready } from './handler.ts'
 import { Confirmations } from './confirmations.ts'
 import { waitingAgain, waitingFor } from './waiting.ts'
@@ -18,8 +20,9 @@ export const openerFor = (desk: Desk, key: string): Opener => (run) => desk.data
 const noSession = (): Refusal => refuse('no_session', 'Sign in again. This session has ended')
 export async function unlessShut<T>(go: () => Promise<T>): Promise<T | Refusal> {
   try { return await go() } catch (error) {
-    if (error instanceof DoorShut && error.reason === 'no_session') return noSession()
-    throw error
+    const shut = whyShut(error, new Date())
+    if (shut === undefined) throw error
+    return shut
   }
 }
 async function requestFor(work: Work, writes: boolean, envelope: Envelope, before: string | null): Promise<{ readonly id: string; readonly number: number } | Refusal> {
@@ -47,7 +50,7 @@ function mayCall(ready: Ready, kind: string, who: Entered, door: string): Refusa
 export async function perform(desk: Desk, caller: Caller, name: ActionName, raw: unknown): Promise<Reply | Refusal> {
   const { kind, read } = desk.handlers[name], ready = read(raw)
   if (isRefusal(ready)) return ready
-  const ended = changesFiles(name, ready.input) ? desk.keeper.world.licence?.refusal() : undefined
+  const { right } = desk.keeper.world, arrival = right.arrival()
   const open = openerFor(desk, caller.key), print = printOfContent({ name, wish: ready.wish })
   const within = (carryOut: (work: Work, call: Call) => Promise<Answer | Refusal>) => desk.keeper.work(open, ready.wants(desk.keeper.isOpen), async (work): Promise<Reply | Refusal> => {
     const { who } = work.asking
@@ -61,11 +64,15 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
     if (isRefusal(numbers)) return numbers
     const call: Call = { desk, who, request: its.id, number: its.number, seen, changeId, connection: caller.connection ?? who.session_id, via: who.kind === 'web' ? 'web' : 'agent', approved: undefined, confirmations: new Confirmations() }
     if (before !== undefined && before.print !== print) return refuse('invalid', 'This changeId was used for something else already')
-    if (before === undefined && ended !== undefined) return ended
+    const ended = before === undefined && changesFiles(name, ready.input) ? right.refusal(arrival, who) : undefined
+    if (ended !== undefined) return ended
+    const counts = before === undefined && who.kind !== 'web' && who.plan !== null, countWork = async (more: number): Promise<void> => { if (counts) await work.tx.tell(plan.countAgentWork, { more, allTrials: desk.agentWorkOfAllTrials }) }
+    await countWork(0)
     const answer = before === undefined ? await carryOut(work, call) : await repeat(work, call, name, ready, before.did)
     if (isRefusal(answer)) return answer
     if (kind !== 'reads' && before === undefined) await work.tx.tell(sent.add, { app: who.app, changeId, request: its.id, print, did: JSON.stringify(answer.did ?? {}) })
     await desk.looks.keep(work, its.id, its.number, numbers, answer.marks ?? [])
+    await countWork(1)
     const reply = { ...answer.body, request: its.id, seen: tokenOf(its.id, its.number), generation: who.generation }, problems = desk.problems(name, reply)
     if (problems.length > 0) throw new Error(`Our own reply breaks the contract: ${problems.slice(0, 5).join('. ')}`)
     return reply

@@ -1,20 +1,22 @@
-import { isRefusal, placeFrom, refuse, type ArtifactId, type Refusal, type Role, type Recorded, type SettleContext, type Unsettled } from '@office/core'
+import { isRefusal, refuse, type ArtifactId, type CameBack, type Refusal, type Role, type Recorded, type SettleContext, type Unsettled } from '@office/core'
 import type { Cut, Pages, PictureCutter } from '@office/draw'
-import { printOfContent } from '../store/together/transaction.ts'
+import { freshId, printOfContent } from '../store/together/transaction.ts'
 import { unpacked } from './held.ts'
 import type { OpenFile, Registry } from './open-file.ts'
+import { marksIn, placedIn, type Placed } from './placed-marks.ts'
 import { isPdf, pagesOfPdf } from './pdf-pages.ts'
 import type { CitedFile, Copy, Difference, PlacedLink, ReadAsk, ReadPart, SearchEntry, Written } from './served-type.ts'
 
-export interface Paper { readonly name: string; readonly type: string; readonly from: number; readonly revision: number; readonly snapshot: Uint8Array; readonly changes: readonly Uint8Array[] }
+export interface Paper { readonly name: string; readonly title: string; readonly type: string; readonly from: number; readonly revision: number; readonly snapshot: Uint8Array; readonly changes: readonly Uint8Array[] }
 export interface PrintedEntry extends SearchEntry { readonly print: string }
 export interface Begun { readonly snapshot: Uint8Array; readonly notes: readonly string[]; readonly entries: readonly PrintedEntry[]; readonly links: readonly PlacedLink[]; readonly cites: readonly CitedFile[] }
 export type Beginning =
   | { readonly kind: 'empty'; readonly title: string }
   | { readonly kind: 'office'; readonly bytes: Uint8Array; readonly name: string }
-  | { readonly kind: 'copy'; readonly of: Paper; readonly role: Role; readonly from: ArtifactId }
-export interface Picture { readonly bytes: Uint8Array; readonly notExact: readonly string[]; readonly pages: number; readonly marks: Readonly<Record<string, string>> }
-export interface PartRead { readonly part: ReadPart; readonly links: readonly PlacedLink[] }
+  | { readonly kind: 'copy'; readonly of: Paper; readonly role: Role; readonly from: ArtifactId; readonly title: string }
+interface WithLinks { readonly links: readonly PlacedLink[] }
+export interface Picture extends WithLinks { readonly bytes: Uint8Array; readonly notExact: readonly string[]; readonly pages: number; readonly marks: Readonly<Record<string, string>> }
+export interface PartRead extends WithLinks { readonly part: ReadPart }
 interface Task<Takes, Gives> { readonly takes: Takes; readonly gives: Gives }
 export interface Tasks {
   readonly begin: Task<{ readonly type: string; readonly from: Beginning; readonly now: string }, Begun>
@@ -23,11 +25,12 @@ export interface Tasks {
   readonly read: Task<{ readonly of: Paper; readonly ask: ReadAsk }, PartRead>
   readonly compare: Task<{ readonly before: Paper; readonly after: Paper }, readonly Difference[]>
   readonly entries: Task<{ readonly of: Paper }, readonly PrintedEntry[]>
-  readonly marks: Task<{ readonly of: Paper; readonly places: readonly string[] }, Readonly<Record<string, string>>>
-  readonly write: Task<{ readonly of: Paper; readonly how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined } }, Written>
-  readonly pdf: Task<{ readonly of: Paper; readonly place: string | undefined; readonly title: string }, Uint8Array>
+  readonly marks: Task<{ readonly of: Paper; readonly places: readonly string[] }, Readonly<Record<string, Placed>>>
+  readonly write: Task<{ readonly of: Paper; readonly how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined } }, Written & WithLinks>
+  readonly pdf: Task<{ readonly of: Paper; readonly place: string | undefined }, WithLinks & { readonly bytes: Uint8Array }>
   readonly picture: Task<{ readonly of: Paper; readonly place: string | undefined; readonly index: number; readonly role: Role }, Picture>
   readonly calculate: Task<{ readonly of: Paper; readonly unsettled: Unsettled; readonly settle: SettleContext }, Recorded>
+  readonly comeBack: Task<{ readonly of: Paper; readonly gave: Uint8Array; readonly came: Uint8Array; readonly name: string; readonly now: string; readonly who: { readonly person: string; readonly isOwner: boolean } }, CameBack>
   readonly countPages: Task<{ readonly bytes: Uint8Array; readonly name: string }, number | null>
 }
 export type TaskName = keyof Tasks
@@ -56,30 +59,34 @@ export class Workbench {
   readonly #hands: Hands = {
     begin: ({ type, from, now }) => this.#begin(type, from, now),
     save: ({ of }) => this.#opened(of).save(),
-    send: ({ of, role }) => this.#withCuts((cut) => this.#opened(of).snapshotFor(role, cut)),
-    read: ({ of, ask }) => { const file = this.#opened(of), part = file.read(ask); return isRefusal(part) ? part : { part, links: ask.what === 'trace' ? file.links(ask.role) : [] } },
+    send: ({ of, role }) => this.#withCuts((cut) => this.#opened(of).snapshotFor(role, cut, of.title)),
+    read: ({ of, ask }) => { const file = this.#opened(of), part = file.read(ask); return isRefusal(part) ? part : { part, links: file.linksShown(ask.role, ask.place) } },
     calculate: ({ of, unsettled, settle }) => {
       const { edits, undo, touched } = unsettled, { after, before, count } = this.#opened(of).settledWith(unsettled, settle)
       return { edits, undo, touched, results: after, resultsBefore: before, moved: count }
     },
     compare: ({ before, after }) => { const { save } = this.#opened(after), bytes = save(); return this.#opened(before).differences(bytes) },
     entries: ({ of }) => printed(this.#opened(of).searchEntries()),
-    marks: ({ of, places }) => marksIn(this.#opened(of), places),
-    write: ({ of, how }) => this.#withCuts((cut) => this.#opened(of).writeOffice({ ...how, cut })),
-    pdf: async ({ of, place, title }) => {
-      const pages = this.#opened(of).pages(place)
+    marks: ({ of, places }) => placedIn(this.#opened(of), places),
+    write: async ({ of, how }) => {
+      const made = await this.#withCuts((cut) => this.#opened(of).writeOffice({ ...how, cut, title: of.title }))
+      return isRefusal(made) ? made : { ...made, links: this.#opened(of).linksShown('viewer', how.place) }
+    },
+    pdf: async ({ of, place }) => {
+      const pages = this.#opened(of).pages(place, of.title)
       if (isRefusal(pages)) return pages
-      const made = await this.#painter?.pdf(pages, title) ?? noPictures()
-      return isRefusal(made) ? made : made.bytes
+      const made = await this.#painter?.pdf(pages, of.title) ?? noPictures()
+      return isRefusal(made) ? made : { bytes: made.bytes, links: this.#opened(of).linksShown('viewer', place) }
     },
     picture: async ({ of, place, index, role }) => {
-      const file = this.#opened(of), pages = file.pages(place)
+      const file = this.#opened(of), pages = file.pages(place, of.title)
       if (isRefusal(pages)) return pages
       const made = await this.#painter?.picture(pages, index) ?? noPictures()
       if (isRefusal(made)) return made
       const read = file.read({ what: 'content', place, after: undefined, limit: shownAtMost, role })
-      return { bytes: made.bytes, notExact: made.notExact, pages: pages.count, marks: isRefusal(read) ? {} : marksIn(file, read.marks.keys()) }
+      return { bytes: made.bytes, notExact: made.notExact, pages: pages.count, marks: isRefusal(read) ? {} : marksIn(file, read.marks.keys()), links: file.linksShown(role, place) }
     },
+    comeBack: ({ of, ...how }) => this.#readable(() => this.#type(of.type).cameBack?.({ ...how, mine: this.#opened(of).save(), ids: { next: () => freshId('x').slice(2) } }) ?? refuse('unsupported', `A ${of.type} cannot come back from another program yet`)),
     countPages: ({ bytes, name }) => { const pages = isPdf(bytes) ? pagesOfPdf(bytes) : refuse('unsupported', `"${name}" is not a PDF. Make a file of it with create, and cite that one`); return isRefusal(pages) && isPdf(bytes) ? null : pages },
   }
   constructor(types: Registry, painter: Painter | undefined, report: (error: unknown) => void) { this.#types = types; this.#painter = painter; this.#report = report }
@@ -107,23 +114,19 @@ export class Workbench {
     return its.file
   }
   async #begin(name: string, from: Beginning, now: string): Promise<Begun | Refusal> {
-    const type = this.#type(name), content = from.kind === 'empty' ? { snapshot: type.empty(from.title), notes: [] } : from.kind === 'copy' ? { snapshot: await this.#withCuts((cut) => this.#opened(from.of).copy({ role: from.role, from: from.from, cut })), notes: [] } : this.#read(name, from)
+    const type = this.#type(name), content = from.kind === 'empty' ? { snapshot: type.empty(from.title), notes: [] } : from.kind === 'copy' ? { snapshot: await this.#withCuts((cut) => this.#opened(from.of).copy({ role: from.role, from: from.from, cut, title: from.title })), notes: [] } : this.#read(name, from)
     if (isRefusal(content)) return content
     const file = type.open(content.snapshot)
     file.settle({ now, fresh: 'day' })
     return { snapshot: file.save(), notes: content.notes, entries: printed(file.searchEntries()), links: file.links(), cites: file.cites() }
   }
-  #read(type: string, { bytes, name }: Extract<Beginning, { readonly kind: 'office' }>): { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal {
-    try { return this.#type(type).readOffice(bytes, name) } catch (error) {
+  #read(type: string, { bytes, name }: Extract<Beginning, { readonly kind: 'office' }>): { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal { return this.#readable(() => this.#type(type).readOffice(bytes, name)) }
+  #readable<T>(read: () => T): T | Refusal {
+    try { return read() } catch (error) {
       const report = this.#report
       report(error)
       return refuse('invalid', 'We could not read this file. It may be damaged. Open it in the program that made it, save it again, and send that')
     }
   }
-}
-function marksIn(file: OpenFile, places: Iterable<string>): Readonly<Record<string, string>> {
-  const marks: Record<string, string> = {}
-  for (const place of places) { const mark = file.markOf(placeFrom(place)); if (mark !== undefined) marks[place] = mark }
-  return marks
 }
 export const onTheSpot = (bench: Workbench): Workshop => ({ run: (name, takes) => bench.carryOut({ name, takes }), close: () => Promise.resolve() })

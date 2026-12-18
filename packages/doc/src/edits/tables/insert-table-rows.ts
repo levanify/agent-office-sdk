@@ -5,10 +5,11 @@ import { CellInput } from '../../model/content-input.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { rowsOf } from '../../model/flow.ts'
 import { Making } from '../../model/making.ts'
-import { newRows, tableAt } from '../../model/table-changes.ts'
-import { columnCount } from '../../model/table-grid.ts'
-import { onlyRows, rowsPut } from '../../model/table-steps.ts'
-import { At } from '../../model/targets.ts'
+import { linesAsked, withSharedLines } from '../../model/shared-lines.ts'
+import { mapRows, newRows, tableAt } from '../../model/table-changes.ts'
+import { allSeats, columnCount } from '../../model/table-grid.ts'
+import { onlyRows, rowsPut, withRowsAt } from '../../model/table-steps.ts'
+import { At, insteadOf } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
 export const insertTableRows = defineEdit<DocReader, Doc>()({
@@ -26,7 +27,11 @@ export const insertTableRows = defineEdit<DocReader, Doc>()({
     const rows = newRows(at.element, input.before - 1, count, making.block)
     if (input.content === undefined) return making.steps(rowsPut(doc, at, input.before - 1, rows))
     const written = writtenInto(making, onlyRows(at.element, rows), { top: 0, bottom: count - 1, left: 0, right: columnCount(at.element) - 1 }, input.content, undefined, input.before - 1)
-    return isRefusal(written) ? written : making.steps(rowsPut(doc, at, input.before - 1, rowsOf(written)))
+    if (isRefusal(written)) return written
+    const first = input.before - 1, area = { top: first, bottom: first + count - 1, left: 0, right: columnCount(at.element) - 1 }, isNew = (row: number): boolean => row >= area.top && row <= area.bottom
+    const whole = withSharedLines(withRowsAt(at.element, first, rowsOf(written)), linesAsked(area, input.content, undefined), making.theme), before = new Set(allSeats(at.element).flat().map((s) => s.cell))
+    const around = mapRows(whole, (row, r) => (isNew(r) ? [] : [row])), changed = allSeats(around).flat().flatMap((s) => (before.has(s.cell) ? [] : [s.cell]))
+    return making.steps([...insteadOf(doc, changed), ...rowsPut(doc, { ...at, element: around }, first, rowsOf(whole).filter((_, r) => isNew(r)))])
   },
   example: { table: 'table 1', before: 2, content: [['2024', '98']] },
 })

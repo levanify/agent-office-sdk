@@ -1,4 +1,5 @@
 import { access, constants, mkdir, readdir } from 'node:fs/promises'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isRefusal } from '@office/core'
 import { readLicence, type Licence } from '../access/licence.ts'
@@ -10,7 +11,7 @@ import { every } from './lifetime.ts'
 import { WorkerPool } from './worker-pool.ts'
 
 export interface LicenceFile { readonly file: string; readonly publicKey: string }
-export interface StartOptions extends Pick<ServerOptions, 'database' | 'files' | 'signInWith' | 'alsoFrom' | 'addressHeader' | 'server'> {
+export interface StartOptions extends Pick<ServerOptions, 'database' | 'files' | 'signInWith' | 'alsoFrom' | 'addressHeader' | 'server' | 'plans' | 'outsideList'> {
   readonly address: string
   readonly port: number
   readonly host?: string
@@ -59,7 +60,7 @@ export async function startServer({ address, port, host, appFolder, licence: giv
   await mayWrite(options.files)
   await orSay(migrate(options.database.owner, options.database.password))
   const office = createServer({
-    ...options, report, origin, types: await joinedTypes(fontFolder), workshop: fileWorkers(fontFolder, report), ...(licence === undefined ? {} : { licence }),
+    outsideList: join(options.files, 'gone.txt'), ...options, report, origin, types: await joinedTypes(fontFolder), workshop: fileWorkers(fontFolder, report), ...(licence === undefined ? {} : { licence }),
     morePages: (http) => { fontPages(fontFolder)(http); if (app !== undefined) appPages(app)(http) },
   })
   await orSay(office.listen({ port, ...(host === undefined ? {} : { host }) })).catch(async (error: unknown) => { await office.close(); throw error })

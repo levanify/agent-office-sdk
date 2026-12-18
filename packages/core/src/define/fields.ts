@@ -17,11 +17,15 @@ export const based = { request, seen: had }
 export const answer = { request, seen, generation: z.string().describe('Begin your next changeId with it') }
 
 export const type = word([...kinds, 'workspace'])
+export const lately = {
+  at: z.string().optional().describe('When this file last changed'), by: z.string().optional().describe('Who changed it last. Only for those who may see its history'),
+  review: id.optional().describe('A draft of it that waits for decisions. Read it with draft'),
+}
 export const status = word(['done', 'waiting_for_approval'])
 export const next = z.string().optional()
 export const taken = { change: id.optional().describe('Our ID of this change. Give it to undo') }
 export const outcome = { done: ['change'], waiting_for_approval: ['approvalUrl'] }
-export const answered = giving({ status, revision: z.int().optional(), approvalUrl: z.string().optional(), ...taken, ...answer }).meta(forms('status', outcome))
+export const answered = giving({ status, revision: z.int().optional(), approvalUrl: z.string().optional(), ...taken, ...answer }).meta(forms('status', outcome, ['revision?']))
 
 export const plain = z.union([z.string(), z.number(), z.boolean(), z.null()])
 export const cell = giving({
@@ -32,8 +36,17 @@ export const cell = giving({
   asOf: z.string().optional(),
   error: z.string().optional(),
   formula: z.string().optional(),
-}).meta(forms('state', { typed: ['value|error'], calculated: ['value|error'], saved: ['value|error'], may_be_old: ['lastKnown'], out_of_date: ['lastKnown'], missing: [] }))
+}).meta(forms('state', { typed: ['value/error'], calculated: ['value/error'], saved: ['value/error'], may_be_old: ['lastKnown'], out_of_date: ['lastKnown'], missing: [] }, ['shown?', 'asOf?', 'formula?']))
 export type CellReply = z.infer<typeof cell>
+
+export const linkState = ['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet'] as const
+export const staleNumbers = {
+  notCurrent: z.array(giving({
+    place: z.string(), state: word([...linkState, 'may_be_old', 'out_of_date', 'missing']).describe('changed: its source says something else now, which updateLinks brings in. gone: its source is not there any more. The others are results that could not be calculated'),
+    lastKnown: plain.optional().describe('What stands here'), now: z.string().optional().describe('What the source says now'), from: z.string().optional(),
+  })),
+  notCheckable: z.int().optional().describe('How many numbers here come from files that you may not open, so we cannot say whether they are current'),
+}
 
 export const at = z.string().min(1).max(2_000).describe('Such as Revenue!C12, or an ID')
 export const rawEdit = z.looseObject({ edit: z.string().max(60) })

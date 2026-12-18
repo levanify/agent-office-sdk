@@ -1,6 +1,0 @@
-import { expect, it } from 'vitest'
-import { closest } from './closest.ts'
-
-it('T07 names the right word when one was sent in capitals', () => {
-  expect(closest('CHANGEID', ['id', 'changeId', 'request'])).toBe('changeId')
-})

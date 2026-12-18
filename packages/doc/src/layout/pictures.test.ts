@@ -29,6 +29,12 @@ describe('pictures in a document', () => {
     expect([picture?.frame.width, picture?.recolour]).toEqual([100, [{ kind: 'light', bright: 0.7, contrast: -0.7 }]])
     expect(notes).toEqual(['A picture with a shadow, a glow or another effect is drawn without it'])
   })
+  it('P11 cuts a picture that says its crop in percent, and draws none whose crop cannot be read', () => {
+    const cut = (said: string): ReturnType<typeof shown> => shown(`<w:drawing><wp:inline><wp:extent cx="1270000" cy="635000"/><wp:docPr id="1" name="x"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="x"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="pic"/><a:srcRect ${said}/><a:stretch/></pic:blipFill><pic:spPr/></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>`)
+    for (const said of ['r="50%" t="12.5%"', 'r="50000" t="12500"']) expect(cut(said).pictures.map((p) => p.crop)).toEqual([{ left: 0, top: 0.125, right: 0.5, bottom: 0 }])
+    const { pictures, notes } = cut('r="half"')
+    expect([pictures.length, notes.length]).toEqual([0, 1])
+  })
   it('D10 shows the picture of an embedded object', () => {
     const { pictures, notes } = shown('<w:object><v:shape id="_x0000_i1025" style="width:120pt;height:60pt"><v:imagedata r:id="pic" croptop="32768f"/></v:shape><o:OLEObject Type="Embed" ProgID="Excel.Sheet.12" ShapeID="_x0000_i1025"/></w:object>')
     expect(pictures.map((p) => [p.frame.width, p.frame.height, p.crop?.top])).toEqual([[120, 60, 0.5]])

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { filled, TryDeck } from '../../../../checks/src/decks/try-deck.ts'
-import { saveSnapshot } from '../../model/snapshot.ts'
+import { saveSnapshot } from '../../file/snapshot.ts'
 
 it('P12 puts a slide from another deck at the end', () => {
   const other = filled(), here = filled('h'), file = new TryDeck(saveSnapshot(here.deck), { others: new Map([['a_other', other.deck]]), names: 'm' }), before = file.deck.slides.map((s) => s.id)

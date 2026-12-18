@@ -1,4 +1,4 @@
-import { OpenArtifact, type ArtifactType, type Attempt, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch } from '@office/core'
+import { OpenArtifact, type ArtifactType, type Attempt, type CameBack, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Returning, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch } from '@office/core'
 import type { Pages, PictureCutter } from '@office/draw'
 import type { ChangedPlace, CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, Written, Copy } from './served-type.ts'
 
@@ -12,24 +12,26 @@ export interface OpenFile {
   readonly settle: (context: SettleContext) => Settled
   readonly settledWith: (unsettled: Unsettled, context: SettleContext) => Settled
   readonly save: () => Uint8Array
-  readonly writeOffice: (how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly cut?: PictureCutter }) => Written | Refusal
+  readonly writeOffice: (how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly cut?: PictureCutter; readonly title: string }) => Written | Refusal
   readonly read: (ask: ReadAsk) => ReadPart | Refusal
   readonly searchEntries: () => readonly SearchEntry[]
-  readonly pages: (place: string | undefined) => Pages | Refusal
+  readonly pages: (place: string | undefined, title: string) => Pages | Refusal
   readonly placeOf: (address: string) => Place | undefined
   readonly shownAt: (place: Place) => string | undefined
   readonly valueAt: (address: string) => SourceValue | undefined
   readonly markOf: (place: Place) => string | undefined
   readonly links: (role?: Role) => readonly PlacedLink[]
+  readonly linksShown: (role: Role, place: string | undefined) => readonly PlacedLink[]
   readonly cites: () => readonly CitedFile[]
   readonly changed: (recorded: Recorded, first: ReadonlySet<string>) => readonly ChangedPlace[]
   readonly differences: (after: Uint8Array) => readonly Difference[]
   readonly guarded: () => readonly GuardedPart[]
   readonly copy: (of: CopyOf) => Uint8Array
-  readonly snapshotFor: (role: Role, cut?: PictureCutter) => Uint8Array
+  readonly snapshotFor: (role: Role, cut?: PictureCutter, title?: string) => Uint8Array
   readonly shownTo: (role: Role) => unknown
   readonly changeFor: (recorded: Recorded, role: Role) => Recorded | 'open it again'
   readonly signedBy: (edits: readonly StoredEdit[]) => readonly string[]
+  readonly halvesOf: (edit: StoredEdit) => readonly StoredEdit[] | undefined
 }
 export interface EditListing { readonly name: string; readonly says: string; readonly role: EditRole; readonly refuses: readonly string[]; readonly input: ArtifactType<string, never, never>['edits'][number]['input']; readonly example: unknown }
 export interface Served {
@@ -39,6 +41,7 @@ export interface Served {
   readonly edits: readonly EditListing[]
   readonly empty: (title: string) => Uint8Array
   readonly open: (snapshot: Uint8Array) => OpenFile
+  readonly cameBack: ((how: Returning) => CameBack | Refusal) | undefined
   readonly readOffice: (bytes: Uint8Array, name: string) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal
 }
 export type Registry = ReadonlyMap<string, Served>
@@ -59,25 +62,27 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       writeOffice: (how) => type.writeOffice(file.reader, how),
       read: (ask) => type.read(file.reader, ask),
       searchEntries: () => type.searchEntries(file.reader),
-      pages: (place) => type.pages(file.reader, place),
+      pages: (place, title) => type.pages(file.reader, place, title),
       placeOf: (address) => type.placeOf(file.reader, address),
       shownAt: (place) => type.shownAt(file.reader, place),
       valueAt: (address) => type.valueAt(file.reader, address),
       markOf: (place) => type.markOf(file.reader, place),
       links: (role = 'owner') => type.links(shownTo(role)),
+      linksShown: (role, place) => type.linksShown(shownTo(role), place),
       cites: () => type.cites(file.reader),
       changed: (recorded, first) => type.changed(file.reader, recorded, first),
       differences: (after) => type.differences(file.reader, new OpenArtifact<Reader, Writer>(type.core, after).reader),
       guarded: () => type.guarded(file.reader),
       copy: (of) => type.copy(file.reader, of),
-      snapshotFor: (role, cut) => type.snapshotFor(file.reader, role, cut),
+      snapshotFor: (role, cut, title) => type.snapshotFor(file.reader, role, cut, title),
       shownTo,
       changeFor: (recorded, role) => type.changeFor(recorded, role, file.reader),
       signedBy: (edits) => type.signedBy?.(edits) ?? [],
+      halvesOf: (edit) => type.halvesOf?.(file.reader, edit),
     }
   }
   return Object.freeze({
-    name: type.name, common: type.common, endings: type.endings, readOffice: type.readOffice, open,
+    name: type.name, common: type.common, endings: type.endings, readOffice: type.readOffice, cameBack: type.cameBack, open,
     edits: type.core.edits.map((e) => ({ name: e.name, says: e.says, role: e.role, refuses: e.refuses, input: e.input, example: e.example })),
     empty: (title: string) => type.core.empty(title),
   })

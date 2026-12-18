@@ -30,7 +30,8 @@ function untied(deck: DeckReader): readonly string[] {
 const halfSigns = (deck: DeckReader): readonly string[] => deck.slides.flatMap((slide, i) => shapesOn(deck.tree(slide.path)).flatMap((s) => (/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(textOf(s.element)) ? [`Slide ${i + 1} has half of a sign in ${s.name}`] : [])))
 function wrongLinks(deck: DeckReader): readonly string[] {
   return deck.margin.links.filter((l) => l.kind === 'derived_from' && l.state === 'current').flatMap((link) => {
-    const mark = link.at.slice(link.at.lastIndexOf('/') + 3), shows = deck.slides.flatMap((slide) => [...everyElement(deck.tree(slide.path) ?? { name: '', attributes: {}, children: [] })]).filter((e) => e.name === 'a:fld' && e.attributes['id']?.replace(/[^0-9A-F]/g, '').toLowerCase() === mark), address = deck.addressOf(link.at)
+    const [home, holder] = link.at.split('/'), mark = link.at.slice(link.at.lastIndexOf('/') + 3), slide = deck.slides.find((s) => s.id === home), shape = shapesOn(deck.tree(slide?.path ?? '')).find((s) => s.id === holder)?.element
+    const shows = [...everyElement(shape ?? { name: '', attributes: {}, children: [] })].filter((e) => e.name === 'a:fld' && e.attributes['id']?.replace(/[^0-9A-F]/g, '').toLowerCase() === mark), address = deck.addressOf(link.at)
     if (shows.length === 0) return []
     return shows.length > 1 || address === undefined || textOf(shows[0]) !== link.shown || valueAt(deck, address)?.shown[0]?.[0] !== link.shown ? [`The link at ${address ?? link.at} says ${link.shown}`] : []
   })

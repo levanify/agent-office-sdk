@@ -5,7 +5,9 @@ import { Store } from './store.ts'
 import type { Chosen, Wire } from './wire.ts'
 
 export type EntryKind = FileKind | 'folder' | 'workspace'
-export interface Entry { readonly id: string; readonly kind: EntryKind; readonly title: string }
+interface Lately { readonly at?: string | undefined; readonly by?: string | undefined; readonly review?: string | undefined }
+export interface Entry extends Lately { readonly id: string; readonly kind: EntryKind; readonly title: string }
+export type Order = 'name' | 'newest'
 export interface Known extends Entry { readonly parent: string | undefined }
 export interface Listing { readonly entries: readonly Entry[]; readonly more: boolean }
 export interface Found extends Entry { readonly place: string | undefined; readonly text: string | undefined }
@@ -19,8 +21,8 @@ const onePage = 500
 const mostLooked = 200
 const entryKinds: readonly EntryKind[] = ['spreadsheet', 'deck', 'document', 'folder', 'workspace']
 const kindOf = (word: string): EntryKind | undefined => entryKinds.find((kind) => kind === word)
-const entriesFrom = (items: readonly { readonly id: string; readonly type: string; readonly title: string }[]): readonly Entry[] =>
-  items.flatMap(({ id, type, title }) => { const kind = kindOf(type); return kind === undefined ? [] : [{ id, kind, title }] })
+const entriesFrom = (items: readonly (Lately & { readonly id: string; readonly type: string; readonly title: string })[]): readonly Entry[] =>
+  items.flatMap(({ id, type, title, at, by, review }) => { const kind = kindOf(type); return kind === undefined ? [] : [{ id, kind, title, at, by, review }] })
 export const isFile = (kind: EntryKind): boolean => fileKinds.some((k) => k === kind)
 const endings: Readonly<Record<string, FileKind>> = { xlsx: 'spreadsheet', xlsm: 'spreadsheet', xltx: 'spreadsheet', csv: 'spreadsheet', tsv: 'spreadsheet', pptx: 'deck', docx: 'document' }
 export const acceptedEndings = (): string => Object.keys(endings).map((ending) => `.${ending}`).join(',')
@@ -29,10 +31,11 @@ export function kindOfName(name: string): FileKind | undefined { return endings[
 export class Library {
   readonly #wire: Wire
   readonly known = new Store<ReadonlyMap<string, Known>>(new Map())
+  readonly order = new Store<Order>('name')
   readonly workspaces: Resource<readonly Entry[]>
   readonly inside: Shelf<Listing>
-  readonly bin: Resource<readonly Entry[]>
-  readonly shared: Resource<readonly Entry[]>
+  readonly bin: Resource<Listing>
+  readonly shared: Resource<Listing>
   readonly found: Shelf<readonly Found[]>
   readonly path: Shelf<readonly Entry[]>
   #changed: Changed = nothingChanged()
@@ -40,9 +43,9 @@ export class Library {
   constructor(wire: Wire) {
     this.#wire = wire
     this.workspaces = new Resource(() => this.#workspaces())
-    this.bin = new Resource<readonly Entry[]>(async () => (await Promise.all((await this.#workspaces()).map(({ id }) => this.#special(id, 'bin')))).flat())
-    this.shared = new Resource<readonly Entry[]>(async () => { const [first] = await this.#workspaces(); return first === undefined ? [] : this.#special(first.id, 'shared') })
-    this.inside = new Shelf((id) => this.#list(id))
+    this.bin = new Resource<Listing>(async () => { const all = await Promise.all((await this.#workspaces()).map(({ id }) => this.#pages(id, 'bin'))); return { entries: all.flatMap((one) => one.entries), more: all.some((one) => one.more) } })
+    this.shared = new Resource<Listing>(async () => { const [first] = await this.#workspaces(); return first === undefined ? { entries: [], more: false } : this.#pages(first.id, 'shared') }, true)
+    this.inside = new Shelf((id) => this.#list(id), true)
     this.found = new Shelf((query) => this.#find(query))
     this.path = new Shelf((id) => this.#pathTo(id))
   }
@@ -119,21 +122,24 @@ export class Library {
     await this.refresh()
     return outcomeOf(reply.approvalUrl)
   }
-  async #workspaces(): Promise<readonly Entry[]> { return this.#known(undefined, entriesFrom((await this.#wire.calls.act('search', { limit: onePage })).results).filter((entry) => entry.kind === 'workspace')) }
-  async #special(id: string, place: 'bin' | 'shared'): Promise<readonly Entry[]> { return entriesFrom((await this.#wire.calls.act('fetch', { id, what: 'items', place, limit: onePage })).items ?? []) }
-  async #list(id: string): Promise<Listing> {
-    let entries: readonly Entry[] = [], after: string | undefined
-    do {
-      const reply = await this.#wire.calls.act('fetch', { id, what: 'items', limit: onePage, ...(after === undefined ? {} : { after }) })
-      entries = [...entries, ...entriesFrom(reply.items ?? [])]
+  async #workspaces(): Promise<readonly Entry[]> { return this.#known(undefined, entriesFrom((await this.#wire.calls.act('search', { limit: 1 })).results).filter((entry) => entry.kind === 'workspace')) }
+  async #pages(id: string, place?: 'bin' | 'shared'): Promise<Listing> {
+    const entries: Entry[] = []
+    for (let after: string | undefined; ;) {
+      const reply = await this.#wire.calls.act('fetch', { id, what: 'items', limit: onePage, ...(place === undefined ? {} : { place }), ...(after === undefined ? {} : { after }) })
+      entries.push(...entriesFrom(reply.items ?? []))
       after = reply.next
-    } while (after !== undefined && entries.length < most)
-    if (after === undefined) this.#note([...this.known.view().values()].filter((entry) => entry.parent === id && !entries.some((e) => e.id === entry.id)).map((entry) => ({ ...entry, parent: undefined })))
-    return { entries: this.#known(id, entries), more: after !== undefined }
+      if (after === undefined || entries.length >= most) return { entries, more: after !== undefined }
+    }
+  }
+  async #list(id: string): Promise<Listing> {
+    const { entries, more } = await this.#pages(id)
+    if (!more) this.#note([...this.known.view().values()].filter((entry) => entry.parent === id && !entries.some((e) => e.id === entry.id)).map((entry) => ({ ...entry, parent: undefined })))
+    return { entries: this.#known(id, entries), more }
   }
   async #find(query: string): Promise<readonly Found[]> {
     const { results } = await this.#wire.calls.act('search', { query, limit: 50 })
-    return results.flatMap(({ id, type, title, place, text }) => { const kind = kindOf(type); return kind === undefined ? [] : [{ id, kind, title, place, text }] })
+    return results.flatMap(({ type, ...found }) => { const kind = kindOf(type); return kind === undefined ? [] : [{ ...found, kind, place: found.place, text: found.text }] })
   }
   async #pathTo(id: string): Promise<readonly Entry[]> {
     const known = this.#pathKnown(id)

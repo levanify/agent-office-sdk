@@ -1,5 +1,5 @@
 import { isRefusal, refuse } from '@office/core'
-import { child, element, elementsOf, everyElement, mapElements, withAttributes, withChildren, type Element } from '@office/ooxml'
+import { child, element, elementsOf, everyElement, mapElements, shareAt, withAttributes, withChildren, type Element } from '@office/ooxml'
 import { picturesIn } from './address.ts'
 import type { DocReader } from './doc.ts'
 import { emu, spill } from './picture-drawing.ts'
@@ -21,9 +21,9 @@ export function drawingAt(doc: DocReader, address: string): PictureThere | Inval
   const size = { width: (wholeOf(extent?.attributes['cx']) ?? 0) / emuPerPoint, height: (wholeOf(extent?.attributes['cy']) ?? 0) / emuPerPoint }
   return { ...at, drawing: one.drawing, number: one.number, picture, box: size, turned: (wholeOf(child(child(picture, 'pic:spPr'), 'a:xfrm')?.attributes['rot']) ?? 0) / 60_000 }
 }
-export const cropOf = (picture: Element): Crop => {
-  const cut = child(child(picture, 'pic:blipFill'), 'a:srcRect'), part = (name: string): number => (wholeOf(cut?.attributes[name]) ?? 0) / 100_000
-  return { left: part('l'), top: part('t'), right: part('r'), bottom: part('b') }
+export function cropOf(picture: Element): Crop | undefined {
+  const cut = child(child(picture, 'pic:blipFill'), 'a:srcRect'), part = (name: string): number | undefined => (cut?.attributes[name] === undefined ? 0 : shareAt(cut, name)), left = part('l'), top = part('t'), right = part('r'), bottom = part('b')
+  return left === undefined || top === undefined || right === undefined || bottom === undefined ? undefined : { left, top, right, bottom }
 }
 export function withCropped(drawing: Element, crop: Crop): Element {
   const bare = crop.left === 0 && crop.top === 0 && crop.right === 0 && crop.bottom === 0, share = (n: number): number | undefined => (n === 0 ? undefined : Math.round(n * 100_000))

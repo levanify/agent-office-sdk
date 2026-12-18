@@ -10,9 +10,9 @@ const statuses: ReadonlyMap<string, Status> = new Map([
   ['changed_since', 409], ['locked', 409], ['request_closed', 409], ['went_back', 409], ['moved', 409],
 ])
 export const statusOf = (refused: string): Status => statuses.get(refused) ?? 400
-export function refused(c: Context, no: Refusal): Response {
-  if (no.refused === 'too_many') c.header('retry-after', '60')
-  return c.json({ error: { refused: no.refused, message: no.message } }, statusOf(no.refused))
+export function refused(c: Context, no: Refusal, status: Status = statusOf(no.refused)): Response {
+  if (no.refused === 'too_many') c.header('retry-after', String(no.tryAgainIn ?? 60))
+  return c.json({ error: { refused: no.refused, message: no.message } }, status)
 }
 export const hasZero = (text: string): boolean => text.includes('\0')
 export const answered = (c: Context, value: unknown): Response => (isRefusal(value) ? refused(c, value) : c.json(value === true ? { status: 'done' } : value))

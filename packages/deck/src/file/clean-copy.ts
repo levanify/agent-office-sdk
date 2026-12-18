@@ -77,8 +77,8 @@ export function cleanPart(part: Part, deck: DeckReader, pictures: ShownPictures)
   const shown = pictures.shown(cleaned(still, deck), (value) => bytesAt(deck, value), (path) => referenceTo(relationTypes.image, path)), next = withTree(part, tree.name === 'p:sld' ? withoutLostTiming(shown) : shown), relations = next.relations.filter((r) => r.referenced || (!r.external && kindOfRelation(r.type) !== 'slide' && !isPicture(deck.part(r.target)?.type ?? '') && mayGo(deck.part(r.target)?.type ?? '')))
   return { ...next, type, relations, content: next.content.kind === 'tree' ? { ...next.content, original: undefined } : next.content }
 }
-export function cleanRoot(deck: DeckReader): { readonly root: Part; readonly core: Part; readonly corePath: string } {
+export function cleanRoot(deck: DeckReader, title = deck.title): { readonly root: Part; readonly core: Part; readonly corePath: string } {
   const corePath = 'docProps/core.xml', relation = (id: string, type: string, target: string): PartRelation => ({ id, type, target, external: false, referenced: false })
-  const core = treePart('application/vnd.openxmlformats-package.core-properties+xml', element('cp:coreProperties', { 'xmlns:cp': 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties', 'xmlns:dc': 'http://purl.org/dc/elements/1.1/' }, [element('dc:title', {}, [deck.title])]))
+  const core = treePart('application/vnd.openxmlformats-package.core-properties+xml', element('cp:coreProperties', { 'xmlns:cp': 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties', 'xmlns:dc': 'http://purl.org/dc/elements/1.1/' }, [element('dc:title', {}, [title])]))
   return { root: { type: '', relations: [relation('rId1', relationTypes.presentation, deck.main), relation('rId2', relationTypes.coreProperties, corePath)], content: { kind: 'bytes', bytes: new Uint8Array() }, loose: false }, core, corePath }
 }

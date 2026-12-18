@@ -3,7 +3,7 @@ import type { z } from 'zod'
 import { same } from '../changing/same.ts'
 import { Step, type SizeWas, type Swap } from '../changing/step.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
-import type { LineSize } from '../model/sheet-parts.ts'
+import { Page, type LineSize } from '../model/sheet-parts.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import type { Compared } from './cells-that-differ.ts'
 import { formatRules, inputRules, links, merges, notes, sparklines, swapsFor, tables, type Listed } from './part-kinds.ts'
@@ -15,6 +15,13 @@ interface Trio { readonly mine: SheetReader; readonly gave: SheetReader; readonl
 export function trioOf(taking: Taking, pair: SheetPair): Trio | undefined {
   const mine = taking.mine.reader.sheet(pair.mine), gave = taking.gave.reader.sheet(pair.gave), came = taking.came.sheet(pair.came)
   return mine === undefined || gave === undefined || came === undefined ? undefined : { mine, gave, came }
+}
+const hundredth = (n: number): number => Math.round(n * 100) / 100
+function shortPage(part: object | null): object | null {
+  const page = part === null || !('margins' in part) ? undefined : Page.safeParse(part).data
+  if (page === undefined) return part
+  const { margins: { left, right, top, bottom, header: above, footer: under }, scale, header = '', footer = '', ...rest } = page
+  return { ...rest, scale: scale ?? 100, header, footer, margins: [left, right, top, bottom, header === '' ? 0 : above, footer === '' ? 0 : under].map(hundredth) }
 }
 export type Automatic = (sheet: SheetReader) => ReadonlySet<number>
 export function takeParts(taking: Taking, pair: SheetPair, compared: Compared, automatic: Automatic): void {
@@ -38,14 +45,14 @@ export function takeParts(taking: Taking, pair: SheetPair, compared: Compared, a
   swap(sparklines, (s) => s.parts.sparklines, (items) => ({ do: 'sparklines', sheet, items: [...items] }))
   const whole = (step: 'filter' | 'view' | 'page' | 'protection', called: string): void => {
     const from = gave.parts[step], to = came.parts[step]
-    if (!same(fromGave.canonical(gave.id, from), fromCame.canonical(came.id, to))) taking.steps([Step.parse({ do: step, sheet, from: fromGave.value(gave.id, from), to: fromCame.value(came.id, to) })], `${on} ${called}`)
+    if (!same(fromGave.canonical(gave.id, shortPage(from)), fromCame.canonical(came.id, shortPage(to)))) taking.steps([Step.parse({ do: step, sheet, from: fromGave.value(gave.id, from), to: fromCame.value(came.id, to) })], `${on} ${called}`)
   }
   whole('filter', 'the filter')
   whole('view', 'the view')
   whole('page', 'the page setup')
   whole('protection', 'the protection')
   const standard = ({ parts: { standardWidth, standardHeight } }: SheetReader): { readonly standardWidth: number; readonly standardHeight: number } => ({ standardWidth, standardHeight })
-  if (!same(standard(gave), standard(came))) taking.steps([Step.parse({ do: 'standard', sheet, from: standard(gave), to: standard(came) })], `${on} the standard sizes`)
+  if (Math.abs(gave.parts.standardWidth - came.parts.standardWidth) > 0.5 || Math.abs(gave.parts.standardHeight - came.parts.standardHeight) > 0.5) taking.steps([Step.parse({ do: 'standard', sheet, from: standard(gave), to: standard(came) })], `${on} the standard sizes`)
   if (gave.visibility !== came.visibility) taking.steps([Step.parse({ do: 'self', sheet, from: { name: mine.name, visibility: gave.visibility }, to: { name: mine.name, visibility: came.visibility } })], `${on} whether it shows`)
   takeSizes(taking, all, compared, automatic)
 }
@@ -55,7 +62,7 @@ function takeSizes(taking: Taking, { mine, gave, came }: Trio, { looks }: Compar
   const said = (size: LineSize | undefined, isAutomatic: boolean): SizeWas => ({ hidden: size?.hidden ?? false, level: size?.level ?? zero, folded: size?.folded ?? false, ...(size?.filtered === true ? { filtered: true } : {}), ...(size?.size === undefined || isAutomatic ? {} : { size: size.size }) })
   const differ = <Key extends RowKey | ColumnKey>(was: ReadonlyMap<number, LineSize>, now: ReadonlyMap<number, LineSize>, keyAt: (at: number) => Key | undefined, here: ReadonlyMap<Key, LineSize>, auto: readonly [ReadonlySet<number>, ReadonlySet<number>]): readonly { readonly key: Key; readonly from: SizeWas; readonly to: SizeWas }[] =>
     [...new Set([...was.keys(), ...now.keys()])].sort((a, b) => a - b).flatMap((at) => {
-      const old = was.get(at), next = now.get(at), key = keyAt(at), from = said(old, auto[0].has(at)), to = said(next, auto[1].has(at)), number = [old?.style ?? 0, next?.style ?? 0] as const, mineStyle = key === undefined ? undefined : here.get(key)?.style
+      const old = was.get(at), next = now.get(at), key = keyAt(at), from = said(old, auto[0].has(at)), read = said(next, auto[1].has(at)), to = from.size !== undefined && read.size !== undefined && Math.abs(from.size - read.size) < 0.1 ? { ...read, size: from.size } : read, number = [old?.style ?? 0, next?.style ?? 0] as const, mineStyle = key === undefined ? undefined : here.get(key)?.style
       if (key === undefined) return []
       const look = looks.areSame(...number) ? undefined : looks.changed(taking.mine.reader.style(mineStyle ?? 0), ...number)
       return look === undefined && same(from, to) ? [] : [{ key, from, to: look === undefined ? to : { ...to, look } }]

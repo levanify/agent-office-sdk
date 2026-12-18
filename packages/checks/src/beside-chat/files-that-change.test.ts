@@ -71,6 +71,23 @@ describe('a list of files while others work', () => {
     expect(await bossSees.page.locator('.ao-rows').innerText()).toContain('Quarter one')
     for (const { context } of [benSees, bossSees, searching]) await context.close()
   })
+  it('U04 shows when each file last changed and who did it, sorts by it, and leads to a decision that waits', async () => {
+    const folder = await makes(boss, 'folder', 'Newest', shared), old = await makes(boss, 'spreadsheet', 'A budget', folder), plan = await makes(ben, 'spreadsheet', 'B plan', folder), typed = (text: string) => [{ edit: 'setCells', at: 'Sheet1!A1', values: [[text]] }]
+    await site.database.ask(`update artifact set changed_at = now() - interval '12 minutes' where id = $1`, [old])
+    await agent.edit(plan, typed('from the agent'))
+    const { page, context } = await site.as(boss, `/folders/${folder}`), lines = (): Promise<readonly string[]> => page.locator('.ao-rows li').evaluateAll((all) => all.map((one) => [...one.querySelectorAll('.ao-row-name, time, time + span')].map((part) => part.textContent.replace(/1[123] min/, '12 min')).join(' | ')))
+    await until(lines, ['A budget | 12 min ago | boss', 'B plan | just now | Claude, for boss'])
+    await page.getByRole('button', { name: 'Last changed' }).click()
+    await until(() => rows(page), ['B plan', 'A budget'])
+    const draft = idIn(await agent.edit(old, typed('in the draft'), { draft: 'new' }), 'draft')
+    await ben.edit(old, typed('from Ben'))
+    await boss.do('merge', { id: old, draft, baseRevision: 1 })
+    await page.reload()
+    await page.getByRole('button', { name: 'Needs a decision' }).click()
+    await page.getByText('from Ben').first().waitFor()
+    expect(page.url()).toContain(draft)
+    await context.close()
+  })
   it('U08 R07 asks again when the connection is back, and when a page that rested is looked at again', async () => {
     const { page, context } = await site.window()
     await context.addCookies([{ name: 'office', value: boss.key, url: site.address }])

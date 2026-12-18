@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { letAgentWork } from './closed/agent.ts'
+import { removeCopy } from './closed/fresh-copy.ts'
 import { prepare, prompt } from './closed/prepare.ts'
 import { must } from './closed/programs.ts'
 import { readChange } from './gate/change.ts'
@@ -19,6 +20,7 @@ if (values.agent === undefined) {
   process.exit()
 }
 const { ran, answer } = await letAgentWork(place, { command: values.agent, minutes: Number(values.minutes), pass: values.pass }), { patch } = await readChange({ repository, base: commit, change: place.folder })
+await removeCopy(place)
 await mkdir(folder, { recursive: true })
 for (const [name, text] of Object.entries({ 'change.patch': patch, 'answer.md': answer, 'agent.log': ran.out })) await writeFile(join(folder, name), text)
 const verdict = await judge({ repository, base: commit, change: join(folder, 'change.patch'), report, workers: Number(values.workers), tell: (line) => process.stderr.write(`  ${line}\n`) })

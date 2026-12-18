@@ -4,4 +4,4 @@ export const templateColours: readonly (readonly [string, string])[] = [
 ]
 export const templateFont = 'Arial'
 export const page = { width: 11_906, height: 16_838, top: 1_440, side: 1_440, head: 709 } as const
-export const body = { size: 20, after: 160, line: 288 } as const
+export const body = { size: 20, before: 160, after: 160, line: 288 } as const

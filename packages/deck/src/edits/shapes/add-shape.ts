@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { defineEdit, isRefusal } from '@office/core'
 import { child } from '@office/ooxml'
+import { anchorOf } from '../../model/address.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { newLine, newPresetShape, newTextBox } from '../../model/new-shape.ts'
 import { withBody } from '../../model/new-slide.ts'
@@ -11,7 +12,8 @@ import { LookInput, withWholeLook } from '../../model/shape-look.ts'
 import { freeName, numberFor, topOf } from '../../model/shape-tree.ts'
 import { ParagraphStyleInput, TextStyleInput, withParagraphStyle, withTextStyle } from '../../model/style-input.ts'
 import { At, changes, newShapeId, slideAt } from '../../model/targets.ts'
-import { bodyText, changeParagraphs, changeRuns, plainText, replaceWhole } from '../../model/text-body.ts'
+import { bodyText, changeParagraphs, changeRuns, replaceWhole } from '../../model/text-body.ts'
+import { saidWords, Words } from '../../model/words.ts'
 import { asChanges } from '../undo/put-back.ts'
 
 const lines: readonly string[] = ['line', 'lineInv', 'straightConnector1', 'bentConnector2', 'bentConnector3', 'bentConnector4', 'bentConnector5', 'curvedConnector2', 'curvedConnector3', 'curvedConnector4', 'curvedConnector5']
@@ -19,7 +21,7 @@ const names: ReadonlyMap<string, string> = new Map([['text', 'TextBox'], ['rect'
 export const addShape = defineEdit<DeckReader, Deck>()({
   ...asChanges, name: 'addShape', role: 'editor', refuses: ['deleted'], says: 'Adds a text box, a shape or a line to a slide',
   input: z.strictObject({
-    slide: At, kind: z.union([z.literal('text'), z.enum(presetNames)]).describe('"text" for a plain text box, or one of Office\'s shapes, such as rect, roundRect, ellipse, rightArrow, line'), position: PlaceInput, text: z.string().max(200_000).optional(),
+    slide: At, kind: z.union([z.literal('text'), z.enum(presetNames)]).describe('"text" for a plain text box, or one of Office\'s shapes, such as rect, roundRect, ellipse, rightArrow, line'), position: PlaceInput, text: Words.optional(),
     look: LookInput.optional(), textStyle: TextStyleInput.optional(), paragraphStyle: ParagraphStyleInput.optional(), name: ShapeName.optional(),
   }),
   resolve: (deck, input, context) => {
@@ -28,13 +30,15 @@ export const addShape = defineEdit<DeckReader, Deck>()({
     const tree = deck.tree(slide.path), id = newShapeId(context), isLine = lines.includes(input.kind)
     const start = { id, number: numberFor(id, tree), name: input.name ?? freeName(tree, isLine ? 'Straight Connector' : names.get(input.kind) ?? 'Shape'), description: input.look?.description, position: input.position }
     const made = input.kind === 'text' ? newTextBox(start) : isLine ? newLine(start, input.kind) : newPresetShape(start, input.kind), shape = input.look === undefined ? made : withWholeLook(made, input.look)
-    const { textStyle, paragraphStyle } = input
+    const { textStyle, paragraphStyle } = input, words = input.text === undefined || child(shape, 'p:txBody') === undefined ? undefined : saidWords(input.text, anchorOf({ slide, shape: { id } }), context)
+    if (isRefusal(words)) return words
     const full = child(shape, 'p:txBody') === undefined ? shape : withBody(shape, (body) => {
-      const said = input.text === undefined ? body : replaceWhole(body, plainText(input.text)), all = { from: 0, to: bodyText(said).length }
+      const said = words === undefined ? body : replaceWhole(body, words.text), all = { from: 0, to: bodyText(said).length }
       const styled = textStyle === undefined ? said : changeRuns(said, all, (s) => withTextStyle(s, textStyle))
-      return paragraphStyle === undefined ? styled : changeParagraphs(styled, all, (s) => withParagraphStyle(s, paragraphStyle))
+      const laid = paragraphStyle === undefined ? styled : changeParagraphs(styled, all, (s) => withParagraphStyle(s, paragraphStyle))
+      return words?.finished(laid, 0) ?? laid
     })
-    return changes(deck, [{ kind: 'addShape', slide: slide.id, after: topOf(tree), xml: keptXml(full) }])
+    return changes(deck, [{ kind: 'addShape', slide: slide.id, after: topOf(tree), xml: keptXml(full) }, ...(words?.linked ?? [])])
   },
   example: { slide: 'Slide 1', kind: 'rect', position: { x: 60, y: 120, width: 240, height: 80, rotation: 0, flipH: false, flipV: false }, text: 'EBITDA up 18%', look: { fill: { theme: 'accent1', lighter: 0.8 }, line: 'none' }, textStyle: { colour: { theme: 'dark1' }, size: 18 } },
 })

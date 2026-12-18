@@ -5,7 +5,8 @@ import { valueOf } from './assembled.ts'
 import { builtInUnits } from './chart-rules.data.ts'
 import { linesOf } from './chart.ts'
 import type { Axes, Axis, ChartSpec, Dots, Title } from './chart-spec.ts'
-import { categoriesOf, formatOf, isPercent, scaleFor, shown, unitNames, valueExtent, type Categories } from './chart-scales.ts'
+import { categoriesOf, isPercent, scaleFor, unitNames, valueExtent, type Categories } from './chart-scales.ts'
+import { formatOf, shown } from './formats-of-values.ts'
 import type { ChartWords, WordStyle, Written } from './chart-words.ts'
 import { reach } from './chart-words.ts'
 import { extentOf, type Scale } from './scale.ts'
@@ -61,7 +62,7 @@ export class SpacePlanner {
     const percent = isPercent(plot, on), scale = scaleFor(axes.y, valueExtent(plot, on, axes.y.log !== undefined), room(flat, up, yStyle), percent), line = this.#line(xStyle), categories = categoriesOf(this.#spec, axes, plot.rows.keys.length, flat ? along / line : along / (xStyle.size * 4))
     const own = plot.groups.find((g) => g.on === on)?.series[0].values.format, stands = this.#stands(axes.x, scale), depth = size(flat, this.#whole) * (flat ? 0.4 : 0.3)
     const hidden = axes.x.hidden || axes.x.labels === 'none' || (this.#spec.table !== undefined && on === 'first' && !flat)
-    const band = hidden ? noBand : categoryBand({ axis: axes.x, categories, labels: plot.rows.labels, format: formatOf(axes.x.format, plot.rows.labels.format), from1904, horizontal: !flat, length: along, deepest: depth }, this.#words, xStyle)
+    const band = hidden ? noBand : categoryBand({ axis: axes.x, categories, labels: plot.rows.labels, format: axes.x.format, from1904, horizontal: !flat, length: along, deepest: depth }, this.#words, xStyle)
     const crossing = axes.y.crosses, at = typeof crossing === 'number' ? categories.edge(Math.min(categories.count, Math.max(0, crossing - 1))) : crossing === 'most' ? (axes.x.backwards ? 0 : 1) : categories.edge(0)
     const marks = axes.y.between ? Array.from({ length: categories.ticks.length + 1 }, (_, i) => categories.edge(i)) : categories.ticks.map((t) => t.at)
     const x = this.#axis(axes.x, !flat, marks, [], band, stands, axes.y, xStyle, axes.y.between), y = this.#number(axes.y, scale, flat, up, yStyle, percent && axes.y.format?.linked !== false ? '0%' : formatOf(axes.y.format, own), Math.min(1, Math.max(0, at)), axes.x)

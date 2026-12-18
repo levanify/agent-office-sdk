@@ -1,4 +1,4 @@
-import type { Address, ArtifactId, ArtifactType, CellReply, FileKind, LinkedRange, Place, Recorded, Refusal, Role, StoredEdit } from '@office/core'
+import type { Address, ArtifactId, ArtifactType, CameBack, CellReply, FileKind, LinkedRange, Place, Recorded, Refusal, Returning, Role, StoredEdit } from '@office/core'
 import type { Pages, PictureCutter } from '@office/draw'
 
 export type ReadKind = 'outline' | 'content' | 'comments' | 'trace'
@@ -24,7 +24,7 @@ export interface Written { readonly bytes: Uint8Array; readonly type: string; re
 export interface ChangedPlace { readonly place: Place; readonly shownAt: string; readonly now?: CellReply; readonly text?: string; readonly error?: string }
 export interface Difference { readonly place: string; readonly before?: CellReply; readonly after?: CellReply; readonly textBefore?: string; readonly textAfter?: string }
 export interface GuardedPart { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
-export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter }
+export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter; readonly title?: string }
 export type SourceValue = Omit<LinkedRange, 'artifact' | 'address' | 'revision'>
 
 export interface ServedType<Reader, Writer extends Reader> {
@@ -33,21 +33,24 @@ export interface ServedType<Reader, Writer extends Reader> {
   readonly common: readonly string[]
   readonly endings: readonly string[]
   readonly readOffice: (bytes: Uint8Array, name: string) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal
-  readonly writeOffice: (reader: Reader, how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly cut?: PictureCutter }) => Written | Refusal
+  readonly writeOffice: (reader: Reader, how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly cut?: PictureCutter; readonly title: string }) => Written | Refusal
   readonly read: (reader: Reader, ask: ReadAsk) => ReadPart | Refusal
   readonly searchEntries: (reader: Reader) => readonly SearchEntry[]
-  readonly pages: (reader: Reader, place: string | undefined) => Pages | Refusal
+  readonly pages: (reader: Reader, place: string | undefined, title: string) => Pages | Refusal
   readonly placeOf: (reader: Reader, address: string) => Place | undefined
   readonly shownAt: (reader: Reader, place: Place) => string | undefined
   readonly valueAt: (reader: Reader, address: string) => SourceValue | undefined
   readonly markOf: (reader: Reader, place: Place) => string | undefined
   readonly links: (reader: Reader) => readonly PlacedLink[]
+  readonly linksShown: (reader: Reader, place: string | undefined) => readonly PlacedLink[]
   readonly cites: (reader: Reader) => readonly CitedFile[]
   readonly changed: (reader: Reader, recorded: Recorded, first: ReadonlySet<string>) => readonly ChangedPlace[]
   readonly differences: (before: Reader, after: Reader) => readonly Difference[]
   readonly guarded: (reader: Reader) => readonly GuardedPart[]
   readonly copy: (reader: Reader, of: CopyOf) => Uint8Array
-  readonly snapshotFor: (reader: Reader, role: Role, cut?: PictureCutter) => Uint8Array
+  readonly snapshotFor: (reader: Reader, role: Role, cut?: PictureCutter, title?: string) => Uint8Array
+  readonly cameBack?: (how: Returning) => CameBack | Refusal
+  readonly halvesOf?: (reader: Reader, edit: StoredEdit) => readonly StoredEdit[] | undefined
   readonly signedBy?: (edits: readonly StoredEdit[]) => readonly string[]
   readonly changeFor: (recorded: Recorded, role: Role, reader: Reader) => Recorded | 'open it again'
 }

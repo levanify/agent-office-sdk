@@ -2,6 +2,7 @@ import { isRefusal, type Refusal } from '@office/core'
 import { Hono, type Context } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import type { Arriving } from '../access/sign-in.ts'
+import { untilGone } from '../access/settings.ts'
 import { formOf } from './answers.ts'
 import { foundOne, intoOrganisation, withInvite, withPassword } from './arriving.ts'
 import type { Doors } from './doors.ts'
@@ -16,15 +17,24 @@ export function signInPage(c: Context, doors: Doors, next: string, no?: Refusal,
   return page(c, 'Sign in to Agent Office', html`${why === undefined ? undefined : html`<p class="soft">${why}</p>`}${problem(no)}${others}<form method="post" action="/arrive">${hidden({ next })}
     <label>Email address<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="main">Sign in</button></form>`, { status: no === undefined ? 200 : 403 })
 }
-function choosePage(c: Context, { arrival, organisations }: Arriving, next: string, no?: Refusal): Response {
+type Closed = Awaited<ReturnType<Doors['signIn']['closed']>>
+const inWords = (at: Date): string => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(at)
+function closedOne(arrival: string, next: string, { id, name, closed_for: why, closed_at: at, administrator }: Closed[number]): Html {
+  if (why === 'copying') return html`<p class="soft">${name} is being copied to another server. Try again in a few minutes.</p>`
+  if (why === 'moved') return html`<p class="soft">${name} has moved to a server of its own. Sign in there.</p>`
+  const until = inWords(untilGone(at))
+  if (why === 'ended') return html`<p class="soft">${name} is closed, because its plan has ended. On ${until} everything in it is deleted. With a new plan it comes back as it was.</p>`
+  return html`<p class="soft">${name} is closed, because an administrator asked to delete it. On ${until} everything in it is deleted.</p>${administrator ? html`<form method="post" action="/arrive/back">${hidden({ arrival, next, organisation: id })}<button>Bring ${name} back</button></form>` : undefined}`
+}
+function choosePage(c: Context, { arrival, organisations }: Arriving, next: string, closed: Closed, no?: Refusal): Response {
   const body = organisations.length === 0
     ? html`<p class="soft">Files, people and sharing belong to an organisation. You will be its administrator.</p><form method="post" action="/arrive/found">${hidden({ arrival, next })}<label>Name of the organisation<input name="name" maxlength="100" required></label><button class="main">Continue</button></form>`
     : html`<form method="post" action="/arrive/organisation">${hidden({ arrival, next })}${organisations.map((o) => html`<button name="organisation" value="${o.id}">${o.name}</button>`)}</form>`
-  return page(c, organisations.length === 0 ? 'Name your organisation' : 'Where do you want to work?', html`${problem(no)}${body}`, { status: no === undefined ? 200 : 400 })
+  return page(c, organisations.length === 0 ? 'Name your organisation' : 'Where do you want to work?', html`${problem(no)}${closed.map((one) => closedOne(arrival, next, one))}${body}`, { status: no === undefined ? 200 : 400 })
 }
 async function goOn(c: Context, doors: Doors, arriving: Arriving, next: string): Promise<Response> {
-  const [only, another] = arriving.organisations
-  if (only === undefined || another !== undefined) return choosePage(c, arriving, next)
+  const [only, another] = arriving.organisations, closed = await doors.signIn.closed(arriving.arrival)
+  if (only === undefined || another !== undefined || closed.length > 0) return choosePage(c, arriving, next, closed)
   const no = await intoOrganisation(c, doors, arriving.arrival, only.id)
   return isRefusal(no) ? signInPage(c, doors, next, no) : c.redirect(next, 303)
 }
@@ -42,7 +52,12 @@ export function arrivalPages(doors: Doors): Hono {
   })
   app.post('/arrive/found', async (c) => {
     const form = await formOf(c), next = nextFrom(form.get('next')), arrival = form.get('arrival') ?? '', no = await foundOne(c, doors, arrival, form.get('name') ?? '')
-    return isRefusal(no) ? no.refused === 'invalid' ? choosePage(c, { arrival, organisations: [] }, next, no) : signInPage(c, doors, next, no) : c.redirect(next, 303)
+    return isRefusal(no) ? no.refused === 'invalid' ? choosePage(c, { arrival, organisations: [] }, next, [], no) : signInPage(c, doors, next, no) : c.redirect(next, 303)
+  })
+  app.post('/arrive/back', async (c) => {
+    const form = await formOf(c), next = nextFrom(form.get('next')), arrival = form.get('arrival') ?? '', organisation = form.get('organisation') ?? '', back = await doors.signIn.bringBack(arrival, organisation, doors.now())
+    const no = isRefusal(back) ? back : await intoOrganisation(c, doors, arrival, organisation)
+    return isRefusal(no) ? signInPage(c, doors, next, no) : c.redirect(next, 303)
   })
   app.get('/sign-in/with/:name', async (c) => {
     const openId = doors.openIds.find((o) => o.provider.name === c.req.param('name'))

@@ -3,7 +3,7 @@ import { atLeast, type RawEdit } from '@office/core'
 import type { Comment, HasMargin } from '@office/draw'
 import { Choice, Menu, Panel, Press, type MenuItem } from '@office/draw/editor'
 import type { WorkHost } from '../connection/file-connection.ts'
-import { agoFrom, useNow } from '../hooks/moment.ts'
+import { useMoments } from '../hooks/moment.ts'
 import { useConnection } from '../hooks/use-office.ts'
 import { useStore } from '../hooks/use-store.ts'
 import { commentEdits } from './comment-edits.ts'
@@ -36,8 +36,8 @@ export function CommentsPanel({ host, place, onClose }: { readonly host: WorkHos
   </Panel>
 }
 function Remark({ id, by, when, text }: { readonly id: string; readonly by: string; readonly when: string; readonly text: string }): ReactNode {
-  const now = useNow(), known = useStore(useConnection().people), name = known.state === 'ready' ? known.value.people.find((person) => person.id === id)?.name ?? by : by
-  return <div className="ao-said-text"><small><b>{name}</b> {agoFrom(when, now)}</small><p>{text}</p></div>
+  const moments = useMoments(), known = useStore(useConnection().people), name = known.state === 'ready' ? known.value.people.find((person) => person.id === id)?.name ?? by : by
+  return <div className="ao-said-text"><small><b>{name}</b> {moments.ago(when)}</small><p>{text}</p></div>
 }
 function Reply({ onWrite }: { readonly onWrite: (text: string) => string | undefined }): ReactNode {
   const [open, setOpen] = useState(false)

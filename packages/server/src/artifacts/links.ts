@@ -25,7 +25,7 @@ export async function checkLinks(work: Work, id: string): Promise<Refusal | unde
   const read = isThere ? await work.apart('marks', id, async () => { const of = await paperOf(work, source); return { takes: { of, places: [...new Set(all.map((l) => l.source_place))] }, revision: of.revision } }) : undefined
   if (isRefusal(read)) return read
   for (const l of all) {
-    const mark = read?.made[l.source_place], state = mark === undefined ? 'gone' : mark === l.mark ? 'current' : 'changed', revision = read?.revision ?? l.checked_to
+    const mark = read?.made[l.source_place]?.mark, state = mark === undefined ? 'gone' : mark === l.mark ? 'current' : 'changed', revision = read?.revision ?? l.checked_to
     if (l.state !== state || l.checked_to !== revision) await work.tx.tell(link.checked, { artifact: l.artifact_id, id: l.link_id, source: id, state, revision, mark: l.mark })
   }
   return undefined

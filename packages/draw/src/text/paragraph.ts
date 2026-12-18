@@ -33,6 +33,7 @@ export interface Paragraph {
   readonly after: number
   readonly tabs: readonly TabStop[]
   readonly tabEvery: number
+  readonly marginTabs?: ReadonlyMap<number, Pick<TabStop, 'align' | 'leader'>> | undefined
   readonly rightToLeft: boolean
   readonly justify?: { readonly alsoBeforeBreaks: boolean; readonly narrowestSpace: number } | undefined
 }

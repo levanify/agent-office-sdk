@@ -4,7 +4,7 @@ import { areaIn, boxIn, compact, crosses, meet } from '../model/boxes.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { shownValue, type Cell, type Formula, type Scalar } from '../model/cell.ts'
 import { mostColumns, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
-import { blockAt, coveredBy, layoutIn, reach, unit, type SheetLayout } from '../model/meaning.ts'
+import { blockAt, coveredBy, isRemark, layoutIn, namesUnit, reach, type SheetLayout } from '../model/meaning.ts'
 import { placeOfArea, placeOfCell, placeOfNotes, placeOfNumbers, placeOfTable } from '../model/place.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -96,7 +96,7 @@ export class Touches {
   readonly #words = (sheet: SheetReader, list: readonly { readonly row: number; readonly column: number; readonly words: readonly Scalar[] }[]): void => {
     if (list.length === 0) return
     const layout = layoutIn(this.#book, sheet), boxes: Box[] = []
-    for (const { row, column, words } of list) boxes.push(...meaningOf(layout, row, column, words))
+    for (const { row, column, words } of list) boxes.push(...meaningOf(sheet, layout, row, column, words))
     this.boxes(sheet, boxes, 'writes', 'meaning')
   }
   readonly linesGone = (id: SheetId, doomed: readonly Box[], way: 'rows' | 'columns'): void => {
@@ -118,9 +118,9 @@ export class Touches {
 }
 const underTables = (sheet: SheetReader, boxes: readonly Box[]): readonly Box[] => tableBoxes(sheet).flatMap(({ table, box }) => (table.totals ? [] : boxes.flatMap((b) => { const part = meet(b, { ...box, fromRow: box.toRow + 1, toRow: box.toRow + 1 }); return part === undefined ? [] : [{ ...part, fromRow: box.toRow, toRow: box.toRow }] })))
 const isWord = (value: Scalar): boolean => typeof value === 'string' || typeof value === 'number' && Number.isInteger(value) && value >= 1900 && value <= 2100
-function meaningOf(layout: SheetLayout, row: number, column: number, words: readonly Scalar[]): readonly Box[] {
+function meaningOf(sheet: SheetReader, layout: SheetLayout, row: number, column: number, words: readonly Scalar[]): readonly Box[] {
   const found: Box[] = [], block = blockAt(layout, row)
-  if (words.some((w) => typeof w === 'string' && unit.test(w))) { const { from, to } = coveredBy(layout, row); found.push({ fromRow: from, toRow: to, fromColumn: 1, toColumn: mostColumns }) }
+  if (words.some(namesUnit) && !isRemark(sheet, layout, row, column)) { const { from, to } = coveredBy(layout, row); found.push({ fromRow: from, toRow: to, fromColumn: 1, toColumn: mostColumns }) }
   if (block !== undefined && row <= block.headings) found.push({ fromRow: block.top, toRow: reach(block), fromColumn: column, toColumn: column })
   else if (words.some((w) => typeof w === 'string')) found.push({ fromRow: row, toRow: row, fromColumn: 1, toColumn: mostColumns })
   return found.filter((box) => !found.some((other) => other !== box && crosses(other, box) && other.fromRow <= box.fromRow && other.toRow >= box.toRow && other.fromColumn <= box.fromColumn && other.toColumn >= box.toColumn))

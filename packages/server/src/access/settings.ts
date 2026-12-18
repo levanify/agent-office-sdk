@@ -10,18 +10,21 @@ import { team } from '../store/team.ts'
 import { teamMember } from '../store/team-member.ts'
 import { artifact } from '../store/artifact.ts'
 import { workspace } from '../store/workspace.ts'
+import { ending } from '../store/together/ending.ts'
 import { approvalShown } from '../store/together/approval-shown.ts'
 import { sharing } from '../store/together/sharing.ts'
 import { DoorShut, freshId, freshKey, printOf, type Database, type Entered, type Transaction } from '../store/together/transaction.ts'
 import { myFiles } from './location.ts'
 import { needs, notThere, roleFrom } from './roles.ts'
 import { freshPair, readPublicKey, type GivenKey } from './signing-key.ts'
+import { whyShut } from './why-shut.ts'
 
 type Run<T> = (tx: Transaction, who: Entered) => Promise<T | Refusal>
 class Undone extends Error { readonly refusal: Refusal; constructor(refusal: Refusal) { super(refusal.message); this.refusal = refusal } }
 const onlyWeb = (who: Entered): Refusal | undefined => (who.kind === 'web' ? undefined : refuse('not_allowed', 'Only a person can do this, on our own page'))
 const onlyAdministrator = (who: Entered): Refusal | undefined => onlyWeb(who) ?? (who.administrator ? undefined : refuse('not_allowed', 'Only an administrator can do this'))
-const mostSigningKeys = 20
+const mostSigningKeys = 20, daysLocked = 30
+export const untilGone = (closedAt: Date): Date => new Date(closedAt.getTime() + daysLocked * 86_400_000)
 
 export class Settings {
   readonly #database: Database
@@ -41,15 +44,23 @@ export class Settings {
       return done.result
     } catch (error) {
       if (error instanceof Undone) return error.refusal
-      if (error instanceof DoorShut && error.reason === 'no_session') return refuse('no_session', 'Sign in again. This session has ended')
       if (error instanceof DoorShut && error.reason === 'last_administrator') return refuse('invalid', 'This is the last administrator who can sign in here. Make somebody else one first')
+      const shut = whyShut(error, new Date())
+      if (shut !== undefined) return shut
       throw error
     }
   }
   me(key: string) { return this.#sees(key, () => undefined, async (tx, who) => {
     const [its] = await tx.all(person.some, { ids: [who.person_id] })
-    return { person: { id: who.person_id, name: who.person, email: its?.email ?? '', colour: who.colour }, organisation: { id: who.organisation_id, name: who.organisation }, administrator: who.administrator, generation: who.generation, myFiles: await myFiles(tx, who) }
+    return { person: { id: who.person_id, name: who.person, email: its?.email ?? '', colour: who.colour }, organisation: { id: who.organisation_id, name: who.organisation }, administrator: who.administrator, generation: who.generation, myFiles: await myFiles(tx, who), planEndsAt: who.plan_ends_at }
   }) }
+  deleteOrganisation(key: string, name: string, at: Date): Promise<{ readonly until: Date } | Refusal> {
+    return this.#as(key, onlyAdministrator, async (tx, who) => {
+      if (name.trim() !== who.organisation) return refuse('invalid', `To delete everything, type the name of the organisation as it is written here: ${who.organisation}`)
+      await tx.tell(ending.askToDelete, { at })
+      return { until: untilGone(at) }
+    })
+  }
   addWorkspace(key: string, name: string, zone: string): Promise<{ readonly id: string } | Refusal> {
     return this.#as(key, onlyWeb, async (tx, who) => {
       if (name.trim() === '' || name.length > 100 || name.includes('/')) return refuse('invalid', 'A workspace name has 1 to 100 characters, and no slash')
@@ -118,7 +129,7 @@ export class Settings {
     return this.#sees(key, () => undefined, async (tx) => {
       const file = id.startsWith('a_') ? await tx.one(artifact.one, { id }) : undefined, space = await tx.one(workspace.one, { id: file?.workspace_id ?? id }), no = needs(roleFrom(file === undefined ? space?.role : file.role), 'editor')
       if (no !== undefined) return no
-      const names = new Map([...await tx.all(sharing.people, {}), ...await tx.all(team.all, {})].map((x) => [x.id, x])), about = [{ id, from: undefined }, ...(file === undefined || file.restricted ? [] : [{ id: file.workspace_id, from: space?.name ?? 'the workspace' }])]
+      const names = new Map([...await tx.all(sharing.people, {}), ...await tx.all(team.all, {})].map((x) => [x.id, x])), about = [{ id, from: undefined }, ...(file === undefined || file.restricted ? [] : [{ id: file.workspace_id, from: space === undefined || space.role === null ? 'its workspace' : space.name }])]
       const found = await Promise.all(about.map(async ({ id: on, from }) => (await tx.all(grant.on, { about: on })).map((g) => {
         const whose = g.person_id ?? g.team_id ?? 'everyone', its = names.get(whose)
         return { id: whose, name: its?.name ?? 'Everyone in the organisation', kind: g.person_id !== null ? 'person' : g.team_id !== null ? 'team' : 'everyone', role: roleFrom(g.role) ?? 'viewer', ...(its !== undefined && 'email' in its ? { email: its.email } : {}), ...(from === undefined ? {} : { from }) }

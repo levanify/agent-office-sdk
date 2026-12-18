@@ -73,6 +73,10 @@ function settingsAt(paragraph: Element, offset: number, replacing: boolean): Ele
   return last === undefined ? endSettings(paragraph) : runSettings(last.element)
 }
 
+export function stretchedFrom(body: Element, stretch: Stretch): number {
+  const paragraphs = paragraphsOf(body), start = spotAt(paragraphs, stretch.from), end = spotAt(paragraphs, stretch.to), p = paragraphs[start.paragraph]
+  return p === undefined ? 0 : stretch.from - start.offset + wholeFields(p, start.offset, start.paragraph === end.paragraph ? end.offset : start.offset).from
+}
 export function replaceStretch(body: Element, stretch: Stretch, text: string): Element {
   const paragraphs = paragraphsOf(body), start = spotAt(paragraphs, stretch.from), end = spotAt(paragraphs, stretch.to)
   const first = paragraphs[start.paragraph], last = paragraphs[end.paragraph]
@@ -116,7 +120,7 @@ export function replaceWhole(body: Element, text: string): Element {
   const next = lines.map((line, i) => {
     const paragraph = paragraphs[Math.min(i, paragraphs.length - 1)] ?? element('a:p'), now = paragraphText(paragraph)
     if (now === line) return paragraph
-    const change = changedPart(now, line)
+    const part = changedPart(now, line), whole = wholeFields(paragraph, part.from, part.to), change = { ...whole, text: line.slice(whole.from, line.length - (now.length - whole.to)) }
     const changed = replaceStretch(element('a:txBody', {}, [paragraph]), change, change.text)
     return paragraphsOf(changed)[0] ?? paragraph
   })

@@ -1,5 +1,5 @@
-import { calendarOf, formatNumber } from '../locale/number-format.ts'
-import type { Axes, Axis, ChartSpec, Data, Group, NumberLook, Plot, Value } from './chart-spec.ts'
+import { calendarOf } from '../locale/number-format.ts'
+import type { Axes, Axis, ChartSpec, Data, Group, Plot } from './chart-spec.ts'
 import { extentOf, numberScale, type Extent, type Scale } from './scale.ts'
 
 export interface Stacked { readonly from: number; readonly to: number }
@@ -26,8 +26,6 @@ export function valueExtent(plot: Extract<Plot, { readonly kind: 'axes' }>, on: 
   return extentOf(log ? seen.filter((v) => v > 0) : seen)
 }
 export const isPercent = (plot: Extract<Plot, { readonly kind: 'axes' }>, on: 'first' | 'second'): boolean => plot.groups.some((g) => g.on === on && g.stack === 'percent')
-export const formatOf = (look: NumberLook | undefined, linked: string | undefined): string => (look === undefined || (look.linked && linked !== undefined) ? linked ?? 'General' : look.code)
-export const shown = (value: Value, format: string, from1904: boolean): string => (typeof value === 'number' ? formatNumber(value, format, { date1904: from1904 }).text.trim() : value ?? '')
 
 export interface Categories { readonly count: number; readonly centre: (i: number) => number; readonly slot: number; readonly ticks: readonly { readonly at: number; readonly row: number; readonly serial: number | undefined }[]; readonly edge: (row: number) => number }
 type Step = 'days' | 'months' | 'years'

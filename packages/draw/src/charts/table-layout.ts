@@ -27,17 +27,17 @@ export function layoutOf(spec: ChartSpec, at: TableSource): TableLayout {
   let labels: string | undefined
   if (spec.plot.kind === 'dots') {
     for (const s of spec.plot.series) {
-      const count = s.keys.length, x = add({ heading: s.name === undefined ? 'X' : `${s.name.text} X`, values: s.x.values, format: s.x.format }), y = add({ heading: s.name?.text ?? null, values: s.y.values, format: s.y.format })
-      const size = s.size === undefined ? undefined : add({ heading: s.name === undefined ? 'Size' : `${s.name.text} size`, values: s.size.values, format: s.size.format })
+      const count = s.keys.length, x = add({ heading: s.name === undefined ? 'X' : `${s.name.text} X`, values: s.x.values, format: s.x.format, formats: s.x.formats }), y = add({ heading: s.name?.text ?? null, values: s.y.values, format: s.y.format, formats: s.y.formats })
+      const size = s.size === undefined ? undefined : add({ heading: s.name === undefined ? 'Size' : `${s.name.text} size`, values: s.size.values, format: s.size.format, formats: s.size.formats })
       series.set(s.number, { name: heading(y), values: body(y, count), x: body(x, count), ...(size === undefined ? {} : { size: body(size, count) }) })
       later(s.number, s.labels, count)
     }
   } else {
     const { rows } = spec.plot, count = rows.keys.length, levels = rows.labels.levels.length === 0 ? [[]] : rows.labels.levels.toReversed()
-    for (const level of levels) add({ heading: null, values: level, format: rows.labels.kind === 'numbers' ? rows.labels.format : undefined })
+    for (const level of levels) add({ heading: null, values: level, ...(rows.labels.kind === 'numbers' ? { format: rows.labels.format, formats: rows.labels.formats } : {}) })
     labels = rows.labels.kind === 'none' ? undefined : range(at.sheet, at.column, first, count, at.column + levels.length - 1)
     for (const s of linesOf(spec)) {
-      const column = add({ heading: s.name?.text ?? null, values: s.values.values, format: s.values.format })
+      const column = add({ heading: s.name?.text ?? null, values: s.values.values, format: s.values.format, formats: s.values.formats })
       series.set(s.number, { name: heading(column), values: body(column, count) })
       later(s.number, s.labels, count)
     }

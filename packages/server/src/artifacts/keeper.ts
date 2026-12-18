@@ -1,5 +1,5 @@
 import { isRefusal, refuse, type Change, type Refusal, type Role } from '@office/core'
-import type { LicenceWatch } from '../access/licence.ts'
+import type { RightToChange } from '../access/right-to-change.ts'
 import { notThere, roleFrom } from '../access/roles.ts'
 import { artifact, type Artifact } from '../store/artifact.ts'
 import { change as changes } from '../store/change.ts'
@@ -19,7 +19,7 @@ export interface World {
   readonly leaseSeconds: number
   readonly now: () => Date
   readonly report: (error: unknown) => void
-  readonly licence?: LicenceWatch | undefined
+  readonly right: RightToChange
 }
 export type How = 'save' | 'source' | 'look'
 export interface Wanted { readonly artifact: string; readonly branch: string; readonly how: How }
@@ -262,7 +262,7 @@ class Again extends Error {}
 type Results = { readonly [K in TaskName]: Map<string, Apart<K> | Refusal> }
 class WorkedOut {
   readonly #workshop: Workshop
-  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), countPages: new Map(), calculate: new Map() }
+  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), countPages: new Map(), comeBack: new Map(), calculate: new Map() }
   constructor(workshop: Workshop) { this.#workshop = workshop }
   done<K extends TaskName>(name: K, which: string): Apart<K> | Refusal | undefined { return this.#results[name].get(which) }
   async of<K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>, whose: readonly string[]): Promise<Apart<K> | Refusal> {

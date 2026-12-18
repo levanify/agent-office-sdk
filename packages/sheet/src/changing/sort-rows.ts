@@ -1,12 +1,13 @@
 import { moveFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
-import { boxIn } from '../model/boxes.ts'
+import { boxIn, meet, minus } from '../model/boxes.ts'
 import type { Cell, Formula } from '../model/cell.ts'
 import type { RowKey, SheetId } from '../model/ids.ts'
 import { areaName, readAreaName } from '../model/place.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import { each } from './follow-parts.ts'
 import { words } from './lasting.ts'
+import { splitSources } from './links-go.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import type { Recording } from './recording.ts'
 
@@ -14,6 +15,11 @@ const onlyOwnRow = (formula: Formula, home: SheetId, row: RowKey): boolean => fo
 function keepBorders(to: Recording, style: number, under: number): number {
   const came = to.book.style(style), { borders } = to.book.style(under)
   return JSON.stringify(came.borders) === JSON.stringify(borders) ? style : to.book.numberOfStyle({ ...came, borders })
+}
+function rowsOf(box: Box, sorted: Box): readonly Box[] {
+  const part = meet(box, sorted)
+  if (part === undefined || part.fromRow === sorted.fromRow && part.toRow === sorted.toRow) return [box]
+  return [...Array.from({ length: part.toRow - part.fromRow + 1 }, (_, i) => ({ ...part, fromRow: part.fromRow + i, toRow: part.fromRow + i })), ...minus(box, part)]
 }
 export function sortInto(to: Recording, id: SheetId, box: Box, order: readonly RowKey[]): void {
   const sheet = to.sheet(id), targets = [...order].sort((a, b) => (sheet.rows.positionOf(a) ?? 0) - (sheet.rows.positionOf(b) ?? 0)), columns = Array.from({ length: Math.min(box.toColumn, Math.max(sheet.used.columns, box.fromColumn)) - box.fromColumn + 1 }, (_, i) => sheet.columns.keyAt(box.fromColumn + i)).filter((c) => c !== undefined)
@@ -25,6 +31,7 @@ export function sortInto(to: Recording, id: SheetId, box: Box, order: readonly R
       to.cell(id, target, column, came?.cell === undefined ? (style === plain ? undefined : { typed: null, rich: undefined, formula: undefined, result: undefined, spilledFrom: undefined, style }) : { ...moved(to, sheet, came.cell, { row: from, by }), style })
     }
   }
+  splitSources(to, id, (one) => rowsOf(one, box))
   followRows(to, id, landing, new Set<number>(columns))
 }
 function moved(to: Recording, sheet: SheetReader, cell: Cell, { row, by }: { readonly row: RowKey; readonly by: number }): Cell {

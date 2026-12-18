@@ -1,5 +1,5 @@
 import { isRefusal } from '@office/core'
-import { child, element, type Element } from '@office/ooxml'
+import { child, element, mapElements, type Element } from '@office/ooxml'
 import { blocksFor } from './content-blocks.ts'
 import type { BlockInput } from './content-input.ts'
 import type { Making } from './making.ts'
@@ -19,6 +19,17 @@ function withTabs(making: Making, p: Element, width: number): Element {
   const stops = [...tabs.map(({ at }) => ({ at, kind: 'clear' })), { at: middle, kind: 'center' }, { at: width, kind: 'right' }].sort((a, b) => a.at - b.at)
   return withProperties(p, 'w:pPr', (s) => put(s, element('w:tabs', {}, stops.map(({ at, kind }) => element('w:tab', { 'w:val': kind, 'w:pos': twips(at) })))))
 }
+const letters = 4.5
+function withMarginTabs(making: Making, p: Element, width: number): Element {
+  const { text } = making.doc.inline(p), count = text.split('\t').length - 1, own = finishedParagraph(readParagraph(making.theme, child(p, 'w:pPr'))).tabs
+  if (count === 0 || count > 2 || own.length > 0) return p
+  const isLong = text.indexOf('\t') * letters > width / 2, places = count === 1 ? [isLong ? 'right' : 'center'] : [isLong ? undefined : 'center', 'right']
+  let at = 0
+  return mapElements(p, (e) => {
+    const place = e.name === 'w:tab' && e.attributes['w:pos'] === undefined ? places[at++] : undefined
+    return place === undefined ? e : element('w:ptab', { 'w:relativeTo': 'margin', 'w:alignment': place, 'w:leader': 'none' })
+  })
+}
 export function newEdge(making: Making, kind: EdgeKind, content: readonly BlockInput[], shape: PageShape): string | Invalid {
   const width = shape.width - shape.left - shape.right, inside = making.block(), path = making.part(kind, () => withId(element(kind === 'header' ? 'w:hdr' : 'w:ftr', declared('w', 'r')), inside)), style = kind === 'header' ? 'Header' : 'Footer', before = making.path
   making.enter(path)
@@ -26,6 +37,6 @@ export function newEdge(making: Making, kind: EdgeKind, content: readonly BlockI
   making.enter(before)
   if (isRefusal(made)) return made
   const ended = made.at(-1)?.name === 'w:tbl' ? [...made, withId(element('w:p', {}, [element('w:pPr', {}, [element('w:pStyle', { 'w:val': named })])]), making.block())] : made
-  making.later(putting({ inside, after: null }, ended.map((p) => (p.name === 'w:p' ? withTabs(making, p, width) : p))))
+  making.later(putting({ inside, after: null }, ended.map((p) => (p.name === 'w:p' ? withTabs(making, withMarginTabs(making, p, width), width) : p))))
   return making.relationTo(kind, path)
 }

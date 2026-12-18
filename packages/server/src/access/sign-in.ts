@@ -1,25 +1,31 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { door, type Arrived } from '../store/together/door.ts'
-import { DoorShut, freshId, type Database, type Entered } from '../store/together/transaction.ts'
+import { ending, type ClosedOne } from '../store/together/ending.ts'
+import { DoorShut, freshId, type Database, type Entered, type Transaction } from '../store/together/transaction.ts'
 import { hashPassword, isPassword } from './password.ts'
+import { whyShut } from './why-shut.ts'
 
 export type { Entered }
 export interface Confirmed { readonly issuer: string; readonly subject: string; readonly email: string; readonly emailChecked: boolean; readonly name: string }
 export interface Arriving { readonly arrival: string; readonly organisations: readonly { readonly id: string; readonly name: string }[] }
 export interface Started { readonly key: string; readonly endsAt: Date }
+export type Founded = (tx: Transaction, organisation: string) => Promise<void>
 const local = 'local'
 const firstOf = <T>(row: T | undefined): T => { if (row === undefined) throw new Error('The database gave nothing back'); return row }
 async function orRefuse<T>(go: () => Promise<T>, reasons: Readonly<Record<string, string>>): Promise<T | Refusal> {
   try { return await go() } catch (error) {
     const message = error instanceof DoorShut ? reasons[error.reason] : undefined
-    if (message === undefined) throw error
-    return refuse('not_allowed', message)
+    if (message !== undefined) return refuse('not_allowed', message)
+    const shut = whyShut(error, new Date())
+    if (shut === undefined) throw error
+    return shut
   }
 }
 
 export class SignIn {
   readonly #database: Database
-  constructor(database: Database) { this.#database = database }
+  readonly #founded: Founded
+  constructor(database: Database, founded: Founded = () => Promise.resolve()) { this.#database = database; this.#founded = founded }
 
   arrive(who: Confirmed): Promise<Arriving> {
     return this.#database.atTheDoor(async (tx) => {
@@ -39,6 +45,10 @@ export class SignIn {
       { not_found: 'This link was used already, or it has ended', taken: 'There is an account with this email address. Sign in with it' })
     return isRefusal(made) ? made : this.arrive({ issuer: local, subject, email, emailChecked: true, name })
   }
+  closed(arrival: string): Promise<readonly ClosedOne[]> { return this.#database.atTheDoor((tx) => tx.all(ending.closedOf, { arrival })) }
+  bringBack(arrival: string, organisation: string, at: Date): Promise<true | Refusal> {
+    return orRefuse(() => this.#database.atTheDoor(async (tx): Promise<true> => { await tx.tell(ending.bringBack, { arrival, organisation, at }); return true }), { not_found: 'This organisation cannot be brought back by you, or not any more' })
+  }
   organisations(arrival: string): Promise<Arriving['organisations']> { return this.#database.atTheDoor((tx) => tx.all(door.organisations, { arrival })) }
   choose(arrival: string, organisation: string): Promise<Arrived | Refusal> {
     return orRefuse(() => this.#database.atTheDoor(async (tx) => {
@@ -54,7 +64,11 @@ export class SignIn {
     }, { changed_since: 'This page does not say any more what will happen. Open it again', no_session: 'This page was used already, or it is too old' })
   }
   foundOrganisation(arrival: string, name: string): Promise<string | Refusal> {
-    return orRefuse(async () => firstOf(await this.#database.atTheDoor((tx) => tx.one(door.foundOrganisation, { arrival, name }))).id, { no_session: 'This page is too old. Sign in again' })
+    return orRefuse(() => this.#database.atTheDoor(async (tx) => {
+        const { id } = firstOf(await tx.one(door.foundOrganisation, { arrival, name }))
+        await this.#founded(tx, id)
+        return id
+      }), { no_session: 'This page is too old. Sign in again' })
   }
   invitation(invite: string): Promise<{ readonly organisation: string; readonly email: string } | undefined> { return this.#database.atTheDoor((tx) => tx.one(door.invitation, { invite })) }
   acceptInvite(arrival: string, invite: string): Promise<string | Refusal> {

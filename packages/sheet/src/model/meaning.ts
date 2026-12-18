@@ -2,7 +2,9 @@ import { shownValue, type Cell } from './cell.ts'
 import type { RowKey } from './ids.ts'
 import type { SheetReader, WorkbookReader } from './workbook.ts'
 
-export const unit = /\b(in|usd|eur|gbp|jpy|cny|us\$|[$€£¥])\s*(usd |eur |\$|€|£|¥)?\s*(thousands?|millions?|billions?|mn|mm|bn|m|k)\b|\b(thousands|millions|billions)\b|%|\b(bps|bp|usd|eur|gbp|jpy|cny|per cent|percent)\b|\((k|m|mm|mn|bn)\)/i
+const currency = 'usd|eur|gbp|jpy|cny|chf|sek|nok|dkk|aud|cad|nzd|sgd|hkd|twd|krw|inr|idr|myr|thb|vnd|brl|mxn|zar|pln|czk|huf|ron|ils|aed|sar'
+const unit = new RegExp(String.raw`(\b(in|${currency})|us\$|[$€£¥])\s*((${currency}) |\$|€|£|¥)?\s*(thousands?|millions?|billions?|mn|mm|bn|m|k)\b|\b(thousands|millions|billions)\b|(?<!\d\s?)(%|\b(bps|bp|per cent|percent)\b)|\b(${currency})\b|\((k|m|mm|mn|bn)\)`, 'i')
+export const namesUnit = (text: unknown): text is string => typeof text === 'string' && unit.test(text)
 export type RowKind = 'blank' | 'label' | 'heading' | 'body'
 export interface Block { readonly top: number; readonly headings: number; readonly bottom: number }
 export interface SheetLayout { readonly blocks: readonly Block[]; readonly labels: readonly number[]; readonly kinds: ReadonlyMap<number, RowKind>; readonly end: number }
@@ -95,17 +97,26 @@ export function labelOf(sheet: SheetReader, row: number): string | undefined {
   }
   return first?.text
 }
-function unitsIn(sheet: SheetReader, row: number): readonly string[] {
-  const key = sheet.rows.keyAt(row), cells = key === undefined ? undefined : sheet.cellsIn(key), units: string[] = []
-  for (const cell of cells?.values() ?? []) { const value = shownValue(cell); if (typeof value === 'string' && unit.test(value)) units.push(value) }
-  return units
+export function isRemark(sheet: SheetReader, layout: SheetLayout, row: number, column: number): boolean {
+  const key = sheet.rows.keyAt(row)
+  if (key === undefined || layout.kinds.get(row) !== 'body') return false
+  const numbers = [...(sheet.cellsIn(key) ?? [])].flatMap(([at, cell]) => (typeof shownValue(cell) === 'number' ? [sheet.columns.positionOf(at) ?? 0] : []))
+  return numbers.some((at) => at < column) && !numbers.some((at) => at > column)
 }
-export const rowsWithUnits = (sheet: SheetReader, layout: SheetLayout): readonly number[] => [...layout.kinds.keys()].filter((at) => unitsIn(sheet, at).length > 0)
+interface Units { readonly table: readonly string[]; readonly line: readonly string[] }
+function unitsIn(sheet: SheetReader, layout: SheetLayout, row: number): Units {
+  const key = sheet.rows.keyAt(row), cells = key === undefined ? undefined : sheet.cellsIn(key), table: string[] = [], line: string[] = []
+  for (const [column, cell] of cells ?? []) { const value = shownValue(cell); if (namesUnit(value)) (isRemark(sheet, layout, row, sheet.columns.positionOf(column) ?? 0) ? line : table).push(value) }
+  return { table, line }
+}
+export const rowsWithUnits = (sheet: SheetReader, layout: SheetLayout): readonly number[] => [...layout.kinds.keys()].filter((at) => { const { table, line } = unitsIn(sheet, layout, at); return table.length + line.length > 0 })
 export function unitsOver(sheet: SheetReader, layout: SheetLayout, rows: { readonly fromRow: number; readonly toRow: number }, among: Iterable<number> = layout.kinds.keys()): readonly string[] {
   const lastFor = (row: number): number => { const block = blockAt(layout, row); return block === undefined ? row : reach(block) }, last = lastFor(rows.toRow)
   return [...among].flatMap((at) => {
     if (at > last || (layout.kinds.get(at) ?? 'blank') === 'blank') return []
-    const cover = coveredBy(layout, at), from = Math.max(rows.fromRow, cover.from), to = Math.min(rows.toRow, cover.to)
-    return from <= to && at <= lastFor(to) ? unitsIn(sheet, at) : []
+    const cover = coveredBy(layout, at), from = Math.max(rows.fromRow, cover.from), to = Math.min(rows.toRow, cover.to), covers = from <= to && at <= lastFor(to), isHere = at >= rows.fromRow && at <= rows.toRow
+    if (!covers && !isHere) return []
+    const { table, line } = unitsIn(sheet, layout, at)
+    return [...(covers ? table : []), ...(isHere ? line : [])]
   })
 }

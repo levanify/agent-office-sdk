@@ -5,7 +5,7 @@ import { anchorOf } from '../model/read-body.ts'
 import { fillIn, readFill, type Fill } from '../model/read-fill.ts'
 import { readEffects, readLine } from '../model/read-look.ts'
 import { columnIds, rowIds } from '../model/table-ids.ts'
-import { cellLook, ownBorder, sides, type Border, type SideName, type TableShape } from '../model/table-look.ts'
+import { cellLook, ownBorder, sides, type Border, type CellLook, type SideName, type TableShape } from '../model/table-look.ts'
 import { officeStyle } from '../model/office-table-style.ts'
 import { stylesOf, usedStyle } from '../model/table-styles.ts'
 import { styleLayers } from '../model/text-layers.ts'
@@ -17,7 +17,7 @@ import { boxFor, hasWords, type LaidText } from './shape-text.ts'
 
 export interface DrawnCell { readonly place: string; readonly row: number; readonly column: number; readonly rows: number; readonly columns: number; readonly frame: Frame; readonly text: LaidText }
 export interface DrawnTable { readonly instructions: readonly Instruction[]; readonly cells: readonly DrawnCell[]; readonly height: number }
-interface Cell { readonly element: Element; readonly row: number; readonly column: number; readonly rows: number; readonly columns: number; readonly fill: Fill; readonly borders: Readonly<Record<SideName, Border | undefined>>; readonly own: Readonly<Record<SideName, Border | undefined>>; readonly lay: (frame: Frame) => LaidText; readonly needs: number }
+interface Cell { readonly element: Element; readonly row: number; readonly column: number; readonly rows: number; readonly columns: number; readonly fill: Fill; readonly borders: CellLook['borders']; readonly layers: CellLook['layers']; readonly own: (side: SideName, row: number, column: number) => Border | undefined; readonly lay: (frame: Frame) => LaidText; readonly needs: number }
 const points = (e: Element | undefined, name: string, usual = 0): number => toPoints(numberAt(e, name) ?? usual)
 
 function settingsOf(e: Element | undefined): LaidText['settings'] {
@@ -28,9 +28,9 @@ function settingsOf(e: Element | undefined): LaidText['settings'] {
   }
 }
 function readCells(table: Element, shape: TableShape, widths: readonly number[], place: string, work: PageWork): readonly Cell[] {
-  const rows = rowIds(table), columns = columnIds(table), cells: Cell[] = []
-  childrenOf(table, 'a:tr').forEach((tr, row) => {
-    childrenOf(tr, 'a:tc').forEach((e, column) => {
+  const rows = rowIds(table), columns = columnIds(table), cells: Cell[] = [], grid = childrenOf(table, 'a:tr').map((tr) => childrenOf(tr, 'a:tc'))
+  grid.forEach((line, row) => {
+    line.forEach((e, column) => {
       if (e.attributes['hMerge'] === '1' || e.attributes['vMerge'] === '1' || column >= widths.length) return
       const settings = child(e, 'a:tcPr'), look = cellLook(shape, row, column, work.around, work.palette), own = fillIn(settings), of = place === '' ? '' : `${place}/${rows[row] ?? ''}/${columns[column] ?? ''}`
       const down = Math.max(1, Math.min(numberAt(e, 'rowSpan') ?? 1, shape.rows - row)), across = Math.max(1, Math.min(numberAt(e, 'gridSpan') ?? 1, widths.length - column)), width = widths.slice(column, column + across).reduce((a, b) => a + b, 0)
@@ -41,8 +41,8 @@ function readCells(table: Element, shape: TableShape, widths: readonly number[],
       }
       const { layout } = lay({ x: 0, y: 0, width, height: read.turn === 0 ? 0 : 10_000 }), corner = { row: row + down - 1, column: column + across - 1 }, far = down === 1 && across === 1 ? look : cellLook(shape, corner.row, corner.column, work.around, work.palette)
       cells.push({
-        element: e, row, column, rows: down, columns: across, fill: own !== undefined ? readFill(own, work.palette) : look.fill ?? { kind: 'none' }, borders: { left: look.borders.left, top: look.borders.top, right: far.borders.right, bottom: far.borders.bottom },
-        own: { left: ownBorder(settings, 'left', work.palette), right: ownBorder(settings, 'right', work.palette), top: ownBorder(settings, 'top', work.palette), bottom: ownBorder(settings, 'bottom', work.palette) }, lay,
+        element: e, row, column, rows: down, columns: across, fill: own !== undefined ? readFill(own, work.palette) : look.fill ?? { kind: 'none' }, borders: { left: look.borders.left, top: look.borders.top, right: far.borders.right, bottom: far.borders.bottom }, layers: { left: look.layers.left, top: look.layers.top, right: far.layers.right, bottom: far.layers.bottom },
+        own: (side, y, x) => ownBorder(child(grid[y]?.[x], 'a:tcPr'), side, work.palette) ?? ownBorder(settings, side, work.palette), lay,
         needs: (read.turn === 0 ? layout.height : 0) + read.insets.top + read.insets.bottom,
       })
     })
@@ -59,6 +59,17 @@ function rowHeights(table: Element, cells: readonly Cell[]): readonly number[] {
 }
 const starts = (sizes: readonly number[]): readonly number[] => { const at = [0]; for (const size of sizes) at.push((at.at(-1) ?? 0) + size); return at }
 
+function underSeams(cells: readonly Cell[], across: readonly number[], down: readonly number[], of: string): readonly Instruction[] {
+  const strips: { readonly row: number; readonly from: number; readonly to: number; readonly colour: string }[] = []
+  for (const { row, column, rows, columns, fill } of cells) {
+    if (rows > 1 || fill.kind !== 'solid' || fill.ink.opacity < 1) continue
+    const before = strips.at(-1), joins = before?.row === row && before.to === column && before.colour === fill.ink.colour
+    if (joins) strips.pop()
+    strips.push({ row, from: joins ? before.from : column, to: column + columns, colour: fill.ink.colour })
+  }
+  return strips.filter((s) => s.to - s.from > 1).map((s) => ({ kind: 'path', path: rectangle(across[s.from] ?? 0, down[s.row] ?? 0, (across[s.to] ?? 0) - (across[s.from] ?? 0), (down[s.row + 1] ?? 0) - (down[s.row] ?? 0)), fill: { kind: 'solid', colour: s.colour }, ...owned(of) }))
+}
+const ownLayer = 20
 function borderLines(cells: readonly Cell[], across: readonly number[], down: readonly number[], of: string): readonly Instruction[] {
   const edges = new Map<string, { readonly border: Border; readonly rank: number; readonly path: string }>()
   const put = (key: string, border: Border | undefined, rank: number, path: string): void => {
@@ -66,9 +77,10 @@ function borderLines(cells: readonly Cell[], across: readonly number[], down: re
     if (border !== undefined && (before === undefined || rank > before.rank || (rank === before.rank && before.border === 'none'))) edges.set(key, { border, rank, path })
   }
   for (const c of cells) for (const side of sides) {
-    const upright = side === 'left' || side === 'right', line = side === 'left' ? c.column : side === 'right' ? c.column + c.columns : side === 'top' ? c.row : c.row + c.rows, border = c.own[side] ?? c.borders[side], rank = (c.own[side] === undefined ? 0 : 2) + (side === 'left' || side === 'top' ? 0 : 0.5)
-    if (upright) for (let r = c.row; r < c.row + c.rows; r++) put(`v${line}/${r}`, border, rank, `M${across[line] ?? 0} ${down[r] ?? 0}V${down[r + 1] ?? 0}`)
-    else for (let k = c.column; k < c.column + c.columns; k++) put(`h${line}/${k}`, border, rank, `M${across[k] ?? 0} ${down[line] ?? 0}H${across[k + 1] ?? 0}`)
+    const upright = side === 'left' || side === 'right', line = side === 'left' ? c.column : side === 'right' ? c.column + c.columns : side === 'top' ? c.row : c.row + c.rows, far = side === 'left' || side === 'top' ? 0 : 1
+    const draw = (row: number, column: number, key: string, path: string): void => { const own = c.own(side, row, column); put(key, own ?? c.borders[side], (own === undefined ? c.layers[side] : ownLayer) + far / 2, path) }
+    if (upright) for (let r = c.row; r < c.row + c.rows; r++) draw(r, line - far, `v${line}/${r}`, `M${across[line] ?? 0} ${down[r] ?? 0}V${down[r + 1] ?? 0}`)
+    else for (let k = c.column; k < c.column + c.columns; k++) draw(line - far, k, `h${line}/${k}`, `M${across[k] ?? 0} ${down[line] ?? 0}H${across[k + 1] ?? 0}`)
   }
   return [...edges.values()].flatMap(({ border, path }) => (border === 'none' ? [] : [{ kind: 'path', path, stroke: { ...strokeOf(border), cap: 'square' }, ...owned(of) } as const]))
 }
@@ -84,6 +96,7 @@ export function drawTable(table: Element, x: number, y: number, place: string, w
   if (behind !== undefined) out.push(...filled(rectangle(whole.x, whole.y, whole.width, whole.height), whole, readFill(behind, work.palette), 0, painting))
   readEffects(settings, work.palette).notes.forEach(work.note)
   if (readEffects(settings, work.palette).shadow !== undefined) work.note('The shadow of a table is not drawn')
+  out.push(...underSeams(cells, across, down, place))
   const words: Instruction[] = [], slanted: Instruction[] = []
   for (const cell of cells) {
     const left = across[cell.column] ?? x, top = down[cell.row] ?? y, frame: Frame = { x: left, y: top, width: (across[cell.column + cell.columns] ?? left) - left, height: (down[cell.row + cell.rows] ?? top) - top }, text = cell.lay(frame), tcPr = child(cell.element, 'a:tcPr')

@@ -15,6 +15,7 @@ export interface RowLabels {
   readonly levels: readonly (readonly Value[])[]
   readonly from?: string | undefined
   readonly format?: string | undefined
+  readonly formats?: Data['formats']
 }
 export interface Rows { readonly keys: readonly number[]; readonly labels: RowLabels }
 

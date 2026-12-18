@@ -6,18 +6,18 @@ import { anchorOf, columnLetters, type Anchor } from './address.ts'
 import type { DeckChange } from './changes.ts'
 import type { DeckReader } from './deck.ts'
 import { toPoints, toUnits } from './ids.ts'
-import { numberShown } from './linked-number.ts'
 import { order } from './order.data.ts'
 import { positionIn, withPosition, plain, transformOf, readTransform } from './position.ts'
 import { pieceChange } from './shape-changes.ts'
-import { FillInput, LineInput, ParagraphStyleInput, TextStyleInput, withFill, withLine, withParagraphStyle, withTextStyle } from './style-input.ts'
+import { FillInput, LineInput, ParagraphStyleInput, TextStyleInput, withFill, withParagraphStyle, withTextStyle } from './style-input.ts'
 import { gridOf, mapCells, rowsOf, type CellRange, isCovered } from './table-cells.ts'
 import { tableIn } from './table-ids.ts'
 import { movedAnchors } from './table-anchors.ts'
 import { ownersOf } from './table-shape.ts'
 import { lostLinks, shapeAtAddress, type FoundShape } from './targets.ts'
-import { bodyText, changeParagraphs, changeRuns, emptyBody, plainText, putInside, replaceWhole } from './text-body.ts'
+import { bodyText, changeParagraphs, changeRuns, emptyBody, plainText, replaceWhole } from './text-body.ts'
 import { columnIds, rowIds } from './table-ids.ts'
+import { saidWords, Words } from './words.ts'
 import { replaced } from './pieces.ts'
 
 export interface TablePlace extends FoundShape { readonly table: Element }
@@ -27,9 +27,9 @@ export function tableAt(deck: DeckReader, address: string): TablePlace | Refusal
   const table = place.shape.element.name === 'p:graphicFrame' ? tableIn(place.shape.element) : undefined
   return table === undefined ? refuse('invalid', `${address} is a ${place.shape.kind} and not a table`) : { ...place, table }
 }
-const CellContent = z.union([z.string().max(100_000), z.strictObject({ linked: LinkedNumber }), z.null()])
+const CellContent = z.union([z.string().max(100_000), z.strictObject({ linked: LinkedNumber }), z.strictObject({ text: Words }), z.null()])
 export type CellContent = z.infer<typeof CellContent>
-export const Texts = z.array(z.array(CellContent).max(200)).max(1_000).describe('Rows of cells. null leaves a cell as it is. { "linked": { "artifact": "a_1", "address": "Model!C12" } } shows a number of a spreadsheet and follows it')
+export const Texts = z.array(z.array(CellContent).max(200)).max(1_000).describe('Rows of cells. null leaves a cell as it is. { "linked": { "artifact": "a_1", "address": "Model!C12" } } shows a number of a spreadsheet and follows it. { "text": [{ "text": "EUR " }, { "linked": ... }] } has both')
 const inset = z.number().min(0).max(1000).optional()
 export const CellStyleInput = z.strictObject({
   fill: FillInput.optional(), text: TextStyleInput.optional(), paragraph: ParagraphStyleInput.optional(), anchor: z.enum(['top', 'middle', 'bottom']).optional(),
@@ -40,17 +40,13 @@ export type CellStyleInput = z.infer<typeof CellStyleInput>
 
 const withCellBody = (cell: Element, change: (body: Element) => Element): Element => replaced(cell, ['a:txBody'], [change(child(cell, 'a:txBody') ?? emptyBody('a:txBody'))], order.cell)
 export const withCellText = (cell: Element, text: string): Element => withCellBody(cell, (body) => replaceWhole(body, plainText(text)))
-const anchors = { top: 't', middle: 'ctr', bottom: 'b' } as const, sides = [['left', 'a:lnL'], ['right', 'a:lnR'], ['top', 'a:lnT'], ['bottom', 'a:lnB']] as const
-export function withCellStyle(cell: Element, style: CellStyleInput): Element {
+const anchors = { top: 't', middle: 'ctr', bottom: 'b' } as const
+export function withCellStyle(cell: Element, style: Omit<CellStyleInput, 'borders'>): Element {
   const body = child(cell, 'a:txBody') ?? emptyBody('a:txBody'), all = { from: 0, to: bodyText(body).length }, { text, paragraph } = style
   const worded = text === undefined ? body : changeRuns(body, all, (s) => withTextStyle(s, text)), laid = paragraph === undefined ? worded : changeParagraphs(worded, all, (s) => withParagraphStyle(s, paragraph))
   let settings = child(cell, 'a:tcPr') ?? element('a:tcPr')
   if (style.anchor !== undefined) settings = withAttributes(settings, { anchor: anchors[style.anchor] })
   if (style.margins !== undefined) for (const [name, value] of [['marL', style.margins.left], ['marR', style.margins.right], ['marT', style.margins.top], ['marB', style.margins.bottom]] as const) if (value !== undefined) settings = withAttributes(settings, { [name]: toUnits(value) })
-  for (const [side, name] of sides) {
-    const line = style.borders?.[side] ?? style.borders?.all
-    if (line !== undefined) settings = withChild(settings, withLine(child(settings, name), line === 'none' ? line : { colour: { theme: 'dark1' }, width: 1, ...line }, name), order.cellSettings)
-  }
   if (style.fill !== undefined) settings = withFill(settings, style.fill, order.cellSettings)
   return withChild(withChild(without(cell, 'a:tcPr'), laid, order.cell), settings, order.cell)
 }
@@ -66,10 +62,10 @@ export function writtenCells(deck: DeckReader, place: Pick<Anchor, 'slide'> & Re
     if (isCovered(cell)) { if (said !== '') wrong.push(refuse('invalid', `${columnLetters(x + 1)}${y + 1} is covered by a merged cell. Write to ${ownerNamed(place.table, y, x)}`)); return cell }
     const at = { slide: place.slide, shape: place.shape, cell: { row, column } }, instead = (next: Element): Element => { lost.push(...lostLinks(deck, at, child(cell, 'a:txBody'), child(next, 'a:txBody'))); return next }
     if (typeof said === 'string') return instead(withCellText(cell, said))
-    const number = numberShown(context, anchorOf(at), said.linked)
-    if (isRefusal(number)) { wrong.push(number); return cell }
-    linked.push(number.change)
-    return instead(withCellBody(withCellText(cell, ''), (body) => putInside(body, { from: 0, to: 0 }, number.field) ?? body))
+    const words = saidWords('linked' in said ? [said] : said.text, anchorOf(at), context)
+    if (isRefusal(words)) { wrong.push(words); return cell }
+    linked.push(...words.linked)
+    return instead(withCellBody(cell, (body) => words.finished(replaceWhole(body, words.text), 0)))
   })
   return wrong[0] ?? { table, lost, linked }
 }

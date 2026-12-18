@@ -1,9 +1,0 @@
-import { expect, it } from 'vitest'
-import { atNine, contextOf, done, fromFile, shown } from './on-the-rich-workbook.ts'
-
-it('S12 works out again what a moved formula reads', () => {
-  const cell = (at: string, formula: string, value: number): string => `<c r="${at}"><f>${formula}</f><v>${value}</v></c>`, number = (at: string, value: number): string => `<c r="${at}"><v>${value}</v></c>`
-  const file = fromFile({ sheets: [{ name: 'S', rows: `<row r="1">${number('A1', 1)}${number('B1', 10)}${cell('C1', 'B1', 10)}</row><row r="2">${number('A2', 2)}${number('B2', 20)}${cell('C2', 'C1+B2', 30)}</row><row r="3">${number('A3', 3)}${number('B3', 30)}${cell('C3', 'C2+B3', 60)}</row>` }] })
-  done(file.request([{ edit: 'sort', range: 'S!A2:C3', headings: false, by: [{ column: 'A', descending: true }] }], contextOf(), atNine))
-  expect(shown(file, 'S!B2 S!C2 S!C3')).toEqual([30, 40, 60])
-})

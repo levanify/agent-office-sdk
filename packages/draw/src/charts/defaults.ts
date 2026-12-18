@@ -40,7 +40,7 @@ export const legendAt = (side: Legend['side']): Legend => ({ side, overlay: fals
 
 const plainAxis = { hidden: false, backwards: false, marks: 'none', minorMarks: 'none', labels: 'next', crosses: 'auto', between: true, kept: [] } as const
 export function usualAxes(labels: RowLabels, format: string | undefined, flat: boolean, grid: boolean): Axes {
-  const dates = labels.kind === 'numbers' && datesIn(labels), kept = dates ? [value('c:auto', true), value('c:lblOffset', 100), value('c:baseTimeUnit', dateStep(labels.levels[0] ?? []))] : [value('c:auto', true), value('c:lblAlgn', 'ctr'), value('c:lblOffset', 100), value('c:noMultiLvlLbl', false)]
+  const dates = labels.kind === 'numbers' && datesIn(labels), auto = labels.formats === undefined, kept = dates ? [value('c:auto', true), value('c:lblOffset', 100), value('c:baseTimeUnit', dateStep(labels.levels[0] ?? []))] : [value('c:auto', auto), value('c:lblAlgn', 'ctr'), value('c:lblOffset', 100), value('c:noMultiLvlLbl', false)]
   const x: Axis = { ...plainAxis, kind: dates ? 'dates' : 'labels', side: flat ? 'left' : 'bottom', labels: 'low', look: withLine(withFill(undefined, 'none'), { colour: axisGrey, width: 0.75 }), format: { code: labels.format ?? 'General', linked: true }, kept }
   const y: Axis = { ...plainAxis, kind: 'numbers', side: flat ? 'bottom' : 'left', look: withLine(withFill(undefined, 'none'), { colour: 'none' }), grid: grid ? { look: withLine(undefined, { colour: faint, width: 0.5 }) } : undefined, format: linkedFormat(format) }
   return { x, y }
@@ -58,7 +58,7 @@ const daysIn = (values: readonly Value[]): readonly number[] => { const days = v
 const dateStep = (values: readonly Value[]): string => { const least = Math.min(...daysIn(values)); return least >= 360 ? 'years' : least >= 28 ? 'months' : 'days' }
 export const datesIn = (labels: RowLabels): boolean => {
   const steps = daysIn(labels.levels[0] ?? [])
-  return /[dmy]/i.test((labels.format ?? '').replace(/"[^"]*"|\[[^\]]*\]|\\./g, '')) && labels.format !== 'General' && steps.length > 0 && steps.every((d) => d > 0)
+  return /[dmy]/i.test((labels.format ?? '').replace(/"[^"]*"|\[[^\]]*\]|\\./g, '')) && labels.format !== 'General' && labels.formats === undefined && steps.length > 0 && steps.every((d) => d > 0)
 }
 
 export const plainLabels = (place: Labels['place'], change: Partial<Labels> = {}): Labels => ({ gone: false, shows: ['value'], place, points: [], kept: [], ...change })

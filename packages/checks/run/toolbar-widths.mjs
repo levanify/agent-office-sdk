@@ -1,8 +1,7 @@
-import { readFile } from 'node:fs/promises'
 import { Hand } from './doc-editor-hand.mjs'
 import { servePage } from './sheet-editor-page.mjs'
 
-const [asked, pictures, look] = process.argv.slice(2), types = asked === undefined ? ['doc', 'sheet', 'deck'] : asked.split(','), widest = 1_500, narrowest = 360, step = 7, oneRowFrom = 860
+const [asked, pictures] = process.argv.slice(2), types = asked === undefined ? ['doc', 'sheet', 'deck'] : asked.split(','), widest = 1_500, narrowest = 360, step = 7, oneRowFrom = 860
 const inCell = async (page) => { const hand = new Hand(page), texts = await page.evaluate(() => globalThis.mine()); await hand.settled(); await hand.click(texts.indexOf('Retail') + 1, 1) }
 const states = { doc: [['in the text', async () => undefined], ['in a table', inCell]], sheet: [['in a cell', async () => undefined]], deck: [['on a slide', async () => undefined]] }
 let problems = 0
@@ -18,7 +17,6 @@ for (const type of types) {
   try {
     for (const [state, go] of states[type]) {
       const { page, errors, close } = await served.open('small', { width: widest, height: 700, sharp: 1 }), bad = [], rows = []
-      if (look !== undefined) await page.addStyleTag({ content: await readFile(look, 'utf8') })
       await go(page)
       for (let width = widest; width >= narrowest; width -= step) {
         await page.setViewportSize({ width, height: 700 })

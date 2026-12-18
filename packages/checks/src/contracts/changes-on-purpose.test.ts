@@ -21,7 +21,7 @@ describe('what a change to our contract does to those who use it', () => {
     expect(exampleProblems(saved)).toEqual([])
   })
   it('C09 leaves room to grow, so that nothing has to break later', () => { expect(roomToGrow(saved)).toEqual([]) })
-  it.each([...breaking, ...harmless].map((p) => [p.what, p] as const))('C09 %s', (_what, { steps, expects, says }) => {
+  it.each([...breaking, ...harmless].map((p) => [p.gap ?? 'C09', p.what, p] as const))('%s %s', (_number, _what, { steps, expects, says }) => {
     const found = compare(saved, contractWith(saved, steps)), worst = levels.find((level) => found.some((c) => c.level === level)) ?? 'nothing'
     expect([worst, found.map(inWords)]).toEqual([expects, says === undefined ? expect.anything() : expect.arrayContaining([expect.stringContaining(says)])])
   }, 30_000)

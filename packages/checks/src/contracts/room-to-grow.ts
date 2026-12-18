@@ -7,10 +7,11 @@ const says = (s: Shape): boolean => Object.keys(s).some((name) => name !== 'desc
 function ofReply(at: string, reply: Shape, tell: Tell): void {
   if (reply.type?.includes('object') !== true) tell(`${at} is not an object, so nothing can be added to it`)
   walk(reply, at, (s, place) => {
-    const known = s.forms === undefined ? undefined : own(s.properties, s.forms.by)?.known, promised = Object.values(s.forms?.forms ?? {}).flat().flatMap((f) => f.replace('?', '').split('|'))
+    const known = s.forms === undefined ? undefined : own(s.properties, s.forms.by)?.known, promised = Object.values(s.forms?.forms ?? {}).flat().flatMap((f) => f.replace('?', '').split(/[|/]/))
     if (s.forms !== undefined && (known === undefined || s.required?.includes(s.forms.by) !== true)) tell(`${place}: ${s.forms.by} has to be there, with its known words`)
     for (const word of known ?? []) if (own(s.forms?.forms, word) === undefined) tell(`${place} does not say what comes with "${word}"`)
     for (const field of promised) if (own(s.properties, field) === undefined) tell(`${place} promises "${field}", and has no such field`)
+    if (s.forms !== undefined) for (const field of Object.keys(s.properties ?? {})) if (field !== s.forms.by && !promised.includes(field) && s.required?.includes(field) !== true) tell(`${place}.${field} belongs to no kind of reply, so nobody can say who may have it`)
     if (own(s.properties, 'status')?.known !== undefined && s.forms === undefined) tell(`${place} does not say what comes with each status`)
     if (s.additionalProperties === false) tell(`${place} is closed, so a client that saved this description would refuse a new field`)
     if (s.enum !== undefined) tell(`${place} is a fixed list of words, so a client that saved it would refuse a new word`)

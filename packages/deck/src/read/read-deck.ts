@@ -4,7 +4,7 @@ import type { DeckReader } from '../model/deck.ts'
 import { contentOf, seesNotes, type Content } from './content.ts'
 import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry } from './outline.ts'
-import { found, placeOf } from './places.ts'
+import { found, partOf, placeOf } from './places.ts'
 import { traceOf, type TraceStep } from './trace.ts'
 import { anchorOf } from '../model/address.ts'
 
@@ -25,7 +25,8 @@ function cut<T>(all: readonly T[], { after, limit }: ReadAsk): Cut<T> {
 function marksOf(deck: DeckReader, anchors: readonly (string | undefined)[]): ReadonlyMap<Place, string> {
   return new Map(anchors.flatMap((anchor) => { const place = anchor === undefined ? undefined : placeFrom(anchor), mark = place === undefined ? undefined : markOf(deck, place); return place === undefined || mark === undefined ? [] : [[place, mark] as const] }))
 }
-export function read(full: DeckReader, ask: ReadAsk): DeckPart | Refusal {
+export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
+  const ask = { ...asked, place: partOf(asked.place) }
   const deck = seesNotes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDeck(full, [])
   switch (ask.what) {
     case 'outline': {

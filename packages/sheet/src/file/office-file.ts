@@ -31,8 +31,8 @@ export function arrive(bytes: Uint8Array, name: string): Arrived | Refusal {
 const plain = (value: Scalar): string | number | boolean | null => (value !== null && typeof value === 'object' ? value.error : value)
 const listed = (all: readonly NotCurrent[], only?: SheetId): Left['notCurrent'] => all.filter((n) => only === undefined || n.sheet === only).map(({ place, state, lastKnown }) => ({ place, state, ...(lastKnown === undefined ? {} : { lastKnown: plain(lastKnown) }) }))
 
-export function leaveAsOffice(book: WorkbookReader, copy: Copy, now: string, cut?: PictureCutter): Left {
-  const { bytes, kind, notCurrent } = writeWorkbook(book, { copy, now, cut })
+export function leaveAsOffice(book: WorkbookReader, copy: Copy, now: string, cut?: PictureCutter, title?: string): Left {
+  const { bytes, kind, notCurrent } = writeWorkbook(book, { copy, now, cut, title })
   return { bytes, ...fileKinds.get(kind ?? '') ?? ordinaryFile, notCurrent: listed(notCurrent) }
 }
 export function leaveAsCsv(book: WorkbookReader, sheet: SheetId): Left | Refusal<'too_large'> {

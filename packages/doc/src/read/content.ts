@@ -4,8 +4,10 @@ import { describe, footnotesIn, picturesIn, picturesOf, type Picture } from '../
 import type { DocReader } from '../model/doc.ts'
 import { paragraphsIn, type Block } from '../model/flow.ts'
 import type { BlockId } from '../model/ids.ts'
+import { fieldName } from '../model/inline.ts'
 import { idOf } from '../model/tree.ts'
 import { kindOfBlock, pictureWords, tableRows, textInside, textOfBlock, wordsIn } from './block-words.ts'
+import type { PageNumbers } from './outline.ts'
 import { reachOf } from './reach.ts'
 
 export interface TextEntry { readonly place: string; readonly text: string; readonly id: string; readonly kind: string }
@@ -34,21 +36,29 @@ export function notesIn(doc: DocReader): readonly TextEntry[] {
     ...ends.flatMap((note) => { const id = idOf(note); return id === undefined || note.attributes['w:type'] !== undefined || wordsIn(textInside(doc, note)) === '' ? [] : [noteEntry(doc, id, id, note)] }),
   ]
 }
-export function edgesIn(doc: DocReader): readonly TextEntry[] {
-  return doc.stories.filter((s) => s.container.name === 'w:hdr' || s.container.name === 'w:ftr').flatMap((s) => s.blocks.flatMap((b) => { const id = idOf(b), text = textOfBlock(doc, b); return id === undefined || wordsIn(text) === '' ? [] : [{ place: id, id, kind: s.container.name === 'w:hdr' ? 'header' : 'footer', text }] }))
+const total: ReadonlySet<string> = new Set(['NUMPAGES'])
+export const countsPages = (doc: DocReader): boolean => doc.stories.some((s) => isEdge(s.container) && [...paragraphsIn(s.blocks)].some((p) => doc.holds(p).fields && doc.inline(p).pieces.some((x) => x.field !== undefined && total.has(fieldName(x.field.code)))))
+function withTotal(doc: DocReader, block: Element, pages: PageNumbers | undefined): string {
+  if (pages === undefined || block.name !== 'w:p' || !doc.holds(block).fields) return textOfBlock(doc, block)
+  const { pieces } = doc.inline(block)
+  return pieces.map((x, i) => (x.deleted !== undefined ? '' : x.field === undefined || !total.has(fieldName(x.field.code)) ? x.text : x.field.start === pieces[i - 1]?.field?.start ? '' : String(pages.count))).join('').replaceAll('\v', '\n')
 }
-export function* everyEntry(doc: DocReader): Generator<TextEntry> {
+const isEdge = (e: Element): boolean => e.name === 'w:hdr' || e.name === 'w:ftr'
+export function edgesIn(doc: DocReader, pages?: PageNumbers): readonly TextEntry[] {
+  return doc.stories.filter((s) => isEdge(s.container)).flatMap((s) => s.blocks.flatMap((b) => { const id = idOf(b), text = withTotal(doc, b, pages); return id === undefined || wordsIn(text) === '' ? [] : [{ place: id, id, kind: s.container.name === 'w:hdr' ? 'header' : 'footer', text }] }))
+}
+export function* everyEntry(doc: DocReader, pages?: PageNumbers): Generator<TextEntry> {
   yield* ofBlocks(doc, doc.blocks)
   yield* notesIn(doc)
-  yield* edgesIn(doc)
+  yield* edgesIn(doc, pages)
 }
 
-export function contentOf(doc: DocReader, place: string | undefined): Content | Refusal<'invalid'> {
-  if (place === undefined) return { text: everyEntry(doc) }
+export function contentOf(doc: DocReader, place: string | undefined, pages?: PageNumbers): Content | Refusal<'invalid'> {
+  if (place === undefined) return { text: everyEntry(doc, pages) }
   const at = reachOf(doc, place)
   if (isRefusal(at)) return at
   if (at.kind === 'blocks') return { text: ofBlocks(doc, at.blocks) }
-  const { id, element } = at, address = describe(doc, id, element), text = [(element.name === 'w:footnote' || element.name === 'w:endnote' ? noteEntry : entry)(doc, address, id, element), ...pictureEntries(doc, element, counting(doc))]
+  const { id, element } = at, address = describe(doc, id, element), story = doc.storyOf(id), own = (element.name === 'w:footnote' || element.name === 'w:endnote' ? noteEntry : entry)(doc, address, id, element), text = [story !== undefined && isEdge(story.container) ? { ...own, text: withTotal(doc, element, pages) } : own, ...pictureEntries(doc, element, counting(doc))]
   if (element.name === 'w:tbl') return { text, cells: tableRows(doc, element).map((row) => row.map(typed)), range: address }
   if (element.name !== 'w:tc') return { text }
   const inside = [...paragraphsIn(elementsOf(element))].flatMap((p) => { const own = idOf(p); return own === undefined ? [] : [entry(doc, describe(doc, own, p), own, p)] })

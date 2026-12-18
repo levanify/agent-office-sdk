@@ -9,8 +9,8 @@ export async function atOneMoment<T>(owner: string, run: (moment: Moment) => Pro
   try {
     await client.query('begin isolation level repeatable read read only')
     const now = Now.parse((await client.query('select pg_export_snapshot() as snapshot, generation, now() as at from installation')).rows[0])
-    const hasSources = z.object({ there: z.boolean() }).parse((await client.query("select to_regclass('source_file') is not null as there")).rows[0]).there
-    const { rows } = await client.query(`select path from snapshot union select path from export union select path from upload where path is not null union select original from artifact where original is not null${hasSources ? ' union select path from source_file' : ''}`)
+    const has = async (table: string): Promise<boolean> => z.object({ there: z.boolean() }).parse((await client.query('select to_regclass($1) is not null as there', [table])).rows[0]).there, hasSources = await has('source_file'), hasCopies = await has('given_copy')
+    const { rows } = await client.query(`select path from snapshot union select path from export union select path from upload where path is not null union select original from artifact where original is not null${hasSources ? ' union select path from source_file' : ''}${hasCopies ? ' union select path from given_copy' : ''}`)
     return await run({ ...now, paths: rows.map((r) => Path.parse(r).path) })
   } finally { client.release(true); await pool.end() }
 }

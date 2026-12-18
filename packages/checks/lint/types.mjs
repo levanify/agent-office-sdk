@@ -42,6 +42,7 @@ class Asking {
     const [[...kept], types] = yield* all(all(...parts.map((p) => checker.isReadonlySymbol.gen(p))), checker.getTypeOfSymbol.gen(parts))
     return kept.includes(false) ? bad : open([...lists.map((i) => i.valueType), ...types])
   }
+  *opens(types) { return (yield* all(...types.map((t) => this.#factOf(t)))).map((fact) => fact.bad) }
   *changes(types) {
     let next = types
     for (let depth = 0; depth < 14 && next.length > 0; depth++) {

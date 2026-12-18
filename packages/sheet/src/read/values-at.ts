@@ -20,7 +20,7 @@ export function valueAt(book: WorkbookReader, address: string): ValueAt | undefi
     return typeof value === 'number' ? { kind: 'number', number: Amount.parse(value) } : { kind: 'text', text: UserText.parse(typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : value) }
   }
   return {
-    mark, at: boxName(spot), format: first === undefined ? undefined : book.style(first.style).numberFormat, rows: cells.map((line) => line.map(valueOf)), shown: cells.map((line) => line.map((cell) => shownText(book, cell))),
+    mark, at: boxName(spot), format: first === undefined ? undefined : book.style(first.style).numberFormat, formats: cells.map((line) => line.map((cell) => (cell === undefined ? undefined : book.style(cell.style).numberFormat))), rows: cells.map((line) => line.map(valueOf)), shown: cells.map((line) => line.map((cell) => shownText(book, cell))),
     old: cells.some((line) => line.some((cell) => cell?.result?.state === 'may_be_old' || cell?.result?.state === 'out_of_date')),
   }
 }

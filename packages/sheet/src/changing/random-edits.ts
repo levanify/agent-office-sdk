@@ -23,7 +23,7 @@ export function randomEdit(random: Random): RawEdit {
     () => ({ edit: 'fillCells', range: range(), direction: pick(['down', 'right', 'up', 'left']), linksMayGo: true }), () => ({ edit: 'clearCells', range: range(), what: pick(['content', 'formats', 'notes', 'everything']), linksMayGo: true }),
     () => ({ edit: 'mergeCells', range: range(), how: pick(['merge', 'across', 'split']), contentMayGo: true, linksMayGo: true }), () => ({ edit: 'setStyle', range: range(), font: { bold: random(2) === 0 }, numberFormat: pick(['0.0%', '#,##0', 'General']) }),
     () => ({ edit: 'sort', range: range(), headings: false, oldIsFine: true, by: [{ column: letter(), descending: random(2) === 0 }] }), () => ({ edit: 'setHidden', rows: lines, hidden: random(2) === 0 }), () => ({ edit: 'setGroup', columns, level: random(4) }),
-    () => ({ edit: 'setNote', cell: `'${sheet}'!${cell()}`, text: pick(['A note', null]) }), () => ({ edit: 'addComment', at: `'${sheet}'!${cell()}`, text: 'Why?' }), () => ({ edit: 'citeSource', at: `'${sheet}'!${cell()}`, web: 'https://example.com/' }),
+    () => ({ edit: 'setNote', cell: `'${sheet}'!${cell()}`, text: pick(['A note', null]) }), () => ({ edit: 'addComment', at: `'${sheet}'!${cell()}`, text: 'Why?' }), () => ({ edit: 'citeSource', at: `'${sheet}'!${cell()}`, web: 'https://example.com/' }), () => ({ edit: 'citeSource', at: range(), note: 'Our estimate' }),
     () => { const { edit, inputs } = pick(everyEdit); return { ...pick(inputs), edit } }, () => { const { edit, inputs } = pick(everyEdit); return { ...pick(inputs), edit } },
   ]
   return pick(said)()

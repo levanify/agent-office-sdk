@@ -53,7 +53,7 @@ describe('what an agent suggests in a review', () => {
     expect(await chooses(overHttp(await agentOf(boss, true), origin).caller, draft, line, 'draft')).toMatchObject({ refused: 'not_allowed' })
     expect((await clashesOf(boss, id, draft)).map((i) => i.suggests)).toEqual((await clashesOf(boss, id, draft)).map(() => undefined))
   })
-  it('T16 never lets an agent approve or decline, whatever it sends', async () => {
+  it('K05 T16 never lets an agent approve or decline, whatever it sends', async () => {
     const id = await boss.note('Stays here', ['a'], here.acme.shared)
     for (const agent of [overHttp(await agentOf(boss), origin).caller, overMcp(await agentOf(boss), origin)]) {
       const asked = await agent.do('delete', { id }), approval = idIn(asked, 'approvalUrl').split('/').at(-1) ?? ''

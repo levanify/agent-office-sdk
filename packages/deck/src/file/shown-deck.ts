@@ -37,14 +37,14 @@ export function isShownPlace(deck: DeckReader, anchor: string): boolean {
   const table = cell === undefined ? undefined : tableIn(shape.shown), at = table === undefined || cell === undefined ? undefined : cellPlace(table, cell)
   return (cell === undefined || (at !== undefined && !isCovered(at.element))) && (mark === undefined || marksIn(bodyIn(shape, cell)).includes(mark))
 }
-export function shownDeck(deck: DeckReader, comments: readonly Comment[], cut?: PictureCutter): Deck {
+export function shownDeck(deck: DeckReader, comments: readonly Comment[], cut?: PictureCutter, title = deck.title): Deck {
   const pictures = cleanPictures(cut)
-  const { root, core, corePath } = cleanRoot(deck), made = new Map<string, Part>([[rootPart, root], [corePath, core]])
+  const { root, core, corePath } = cleanRoot(deck, title), made = new Map<string, Part>([[rootPart, root], [corePath, core]])
   const parts = reached(deck, [rootPart], (path) => {
     const picture = pictures.made.get(path), own = made.get(path) ?? (picture === undefined ? undefined : bytesPart(picture.type, picture.bytes)), part = own === undefined ? deck.part(path) : undefined, tree = part === undefined || !part.type.endsWith('xml') || part.type === 'image/svg+xml' ? undefined : deck.tree(path)
     return own ?? (part === undefined ? undefined : cleanPart(tree === undefined ? part : withTree(part, tree), deck, pictures))
   })
   const { links, sources } = deck.margin, slides = deck.slides.map(({ id, path, number, section }) => ({ id, path, number, section }))
   const isShown = (x: { readonly at: string }): boolean => isShownPlace(deck, x.at)
-  return new Deck({ title: deck.title, savedTitle: deck.title, main: deck.main, slides, sections: deck.sections, parts, margin: new Margin({ links: links.filter(isShown), sources: sources.filter(isShown), comments: comments.filter(isShown) }) })
+  return new Deck({ title, savedTitle: title, main: deck.main, slides, sections: deck.sections, parts, margin: new Margin({ links: links.filter(isShown), sources: sources.filter(isShown), comments: comments.filter(isShown) }) })
 }

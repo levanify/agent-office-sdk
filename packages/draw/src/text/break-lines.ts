@@ -84,7 +84,7 @@ function tabsIn(shaped: ShapedText, paragraph: Paragraph, from: number, to: numb
   let x = start
   for (let i = from; i < to; i++) {
     if (text.charCodeAt(i) !== 9) { x += widths[i] ?? 0; continue }
-    const stop = stopAfter(paragraph, x, limit)
+    const pinned = paragraph.marginTabs?.get(i), stop = pinned === undefined ? stopAfter(paragraph, x, limit) : { ...pinned, at: pinned.align === 'left' ? 0 : (limit + paragraph.right) / (pinned.align === 'center' ? 2 : 1) }
     let next = stop.at - x
     if (stop.align !== 'left') {
       let after = 0, beforePoint = 0, point = false

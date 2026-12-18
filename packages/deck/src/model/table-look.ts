@@ -7,7 +7,7 @@ import { readLine, themedFill, themedLine, type Line } from './read-look.ts'
 export const sides = ['left', 'right', 'top', 'bottom'] as const
 export type SideName = (typeof sides)[number]
 export type Border = Line | 'none'
-export interface CellLook { readonly fill: Fill | undefined; readonly words: Element | undefined; readonly borders: Readonly<Record<SideName, Border | undefined>> }
+export interface CellLook { readonly fill: Fill | undefined; readonly words: Element | undefined; readonly borders: Readonly<Record<SideName, Border | undefined>>; readonly layers: Readonly<Record<SideName, number>> }
 export interface TableShape { readonly rows: number; readonly columns: number; readonly settings: Element | undefined; readonly style: Element | undefined }
 const isOn = (e: Element | undefined, name: string): boolean => e?.attributes[name] === '1' || e?.attributes[name] === 'true'
 
@@ -41,8 +41,8 @@ const together = (under: Element | undefined, over: Element | undefined): Elemen
 }
 export function cellLook(table: TableShape, row: number, column: number, around: Surroundings, palette: Palette): CellLook {
   let fill: Fill | undefined, words: Element | undefined
-  const borders: Record<SideName, Border | undefined> = { left: undefined, right: undefined, top: undefined, bottom: undefined }
-  for (const region of regions(table, row, column)) {
+  const borders: Record<SideName, Border | undefined> = { left: undefined, right: undefined, top: undefined, bottom: undefined }, layers: Record<SideName, number> = { left: 0, right: 0, top: 0, bottom: 0 }
+  for (const [layer, region] of regions(table, row, column).entries()) {
     const part = child(table.style, region.part), look = child(part, 'a:tcStyle'), edges = child(look, 'a:tcBdr'), own = fillIn(child(look, 'a:fill'))
     words = together(words, wordsOf(child(part, 'a:tcTxStyle')))
     fill = own !== undefined ? readFill(own, palette) : themedFill(child(look, 'a:fillRef'), around, palette) ?? fill
@@ -50,12 +50,13 @@ export function cellLook(table: TableShape, row: number, column: number, around:
       const holder = child(edges, region[side] ? `a:${side}` : side === 'left' || side === 'right' ? 'a:insideV' : 'a:insideH'), line = child(holder, 'a:ln'), reference = child(holder, 'a:lnRef')
       if (line !== undefined) borders[side] = readLine(line, palette) ?? 'none'
       else if (reference !== undefined) borders[side] = themedLine(reference, around, palette) ?? 'none'
+      if (line !== undefined || reference !== undefined) layers[side] = layer
     }
   }
-  return { fill, words, borders }
+  return { fill, words, borders, layers }
 }
-const names: Readonly<Record<SideName, string>> = { left: 'a:lnL', right: 'a:lnR', top: 'a:lnT', bottom: 'a:lnB' } as const
+export const cellSides: Readonly<Record<SideName, string>> = { left: 'a:lnL', right: 'a:lnR', top: 'a:lnT', bottom: 'a:lnB' } as const
 export function ownBorder(settings: Element | undefined, side: SideName, palette: Palette): Border | undefined {
-  const e = child(settings, names[side])
+  const e = child(settings, cellSides[side])
   return e === undefined || fillIn(e) === undefined ? undefined : readLine(e, palette) ?? 'none'
 }

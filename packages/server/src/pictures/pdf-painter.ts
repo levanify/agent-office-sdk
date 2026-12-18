@@ -1,4 +1,5 @@
-import { coveredOf, type Cut, type FontBook, type Frame, type Instruction, type Paint } from '@office/draw'
+import { isRefusal, refuse, type Refusal } from '@office/core'
+import { coveredOf, mayOpen, type Cut, type FontBook, type Frame, type Instruction, type Paint } from '@office/draw'
 import type PDFDocument from 'pdfkit'
 import type { PdfColour, PdfImage } from 'pdfkit'
 import { inPdfKind, type ReadyPicture, type ReadyPictures } from './drawn-pictures.ts'
@@ -8,7 +9,6 @@ const short = (n: number): string => { const text = (Math.round(n * 1000) / 1000
 const hex = (n: number): string => n.toString(16).padStart(4, '0')
 export type Cutting = (picture: ReadyPicture, cut: Cut) => Uint8Array | undefined
 const whole: Readonly<Cut> = { left: 0, top: 0, right: 0, bottom: 0 }
-const safeLink = /^(https?:|mailto:)/i
 
 export class PdfPainter {
   readonly #document: PDFDocument
@@ -39,7 +39,7 @@ export class PdfPainter {
           this.#document.restore()
           break
         case 'group': this.#group(instruction); break
-        case 'link': if (safeLink.test(instruction.to)) { const { x, y, width, height } = instruction.frame; this.#document.link(x, y, width, height, instruction.to) } break
+        case 'link': if (mayOpen(instruction.to)) { const { x, y, width, height } = instruction.frame; this.#document.link(x, y, width, height, instruction.to) } break
       }
     }
   }
@@ -94,16 +94,20 @@ export class PdfPainter {
     return made
   }
   #embedded(bytes: Uint8Array): PdfImage | undefined {
+    const made = this.#readByPdfkit(bytes)
+    if (!isRefusal(made)) return made
+    this.#notes.add(made.message)
+    return undefined
+  }
+  #readByPdfkit(bytes: Uint8Array): PdfImage | Refusal {
     let image: PdfImage | undefined
     try {
       image = this.#document.openImage(bytes)
       image.embed(this.#document)
       return image
-    } catch (problem) {
-      if (!(problem instanceof Error)) throw problem
+    } catch {
       image?.obj?.end()
-      this.#notes.add('A damaged picture is left out of the PDF')
-      return undefined
+      return refuse('invalid', 'A damaged picture is left out of the PDF')
     }
   }
   #drawing(picture: ReadyPicture, mark: Instruction, opacity: number): void {

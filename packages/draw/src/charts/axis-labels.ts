@@ -1,6 +1,7 @@
 import type { RowLabels } from './chart-spec.ts'
-import { keptNumber, shown, type Categories } from './chart-scales.ts'
-import type { Axis } from './chart-spec.ts'
+import { keptNumber, type Categories } from './chart-scales.ts'
+import type { Axis, NumberLook } from './chart-spec.ts'
+import { formatAt, formatOf, shown } from './formats-of-values.ts'
 import { reach, type ChartWords, type WordStyle, type Written } from './chart-words.ts'
 
 export interface AxisLabel { readonly at: number; readonly written: Written }
@@ -12,7 +13,7 @@ export function numberBand(texts: readonly { readonly at: number; readonly text:
   const turn = style.turned ?? 0, all = texts.map(({ at, text }) => ({ at, written: words.write(text, style) })), sizes = all.map((l) => reach(l.written, turn)), along = Math.max(0, ...sizes.map((s) => (horizontal ? s.width : s.height))), gap = all.length > 1 ? length / (all.length - 1) : length, every = turn === 0 || !horizontal ? Math.max(1, Math.ceil((horizontal ? along + 4 : along * 0.9) / Math.max(0.1, gap))) : 1
   return { labels: all.filter((_, i) => i % every === 0), turn, depth: Math.max(0, ...sizes.map((s) => (horizontal ? s.height : s.width))), outer: [], rowHeight: 0 }
 }
-interface Wanted { readonly axis: Axis; readonly categories: Categories; readonly labels: RowLabels | undefined; readonly format: string; readonly from1904: boolean; readonly horizontal: boolean; readonly length: number; readonly deepest: number }
+interface Wanted { readonly axis: Axis; readonly categories: Categories; readonly labels: RowLabels | undefined; readonly format: NumberLook | undefined; readonly from1904: boolean; readonly horizontal: boolean; readonly length: number; readonly deepest: number }
 const measured = 60
 function widest(texts: readonly string[], style: WordStyle, words: ChartWords): number {
   const some = texts.length <= measured ? texts : [...new Set(texts)].sort((a, b) => b.length - a.length).slice(0, measured)
@@ -21,7 +22,8 @@ function widest(texts: readonly string[], style: WordStyle, words: ChartWords): 
 
 export function categoryBand(w: Wanted, words: ChartWords, style: WordStyle): LabelBand {
   const { axis, categories, labels, horizontal, length, deepest } = w, inner = labels?.levels[0], skip = keptNumber(axis, 'c:tickLblSkip'), ticks = categories.ticks, dated = axis.kind === 'dates' && ticks.some((t) => t.serial !== undefined)
-  const text = (t: Categories['ticks'][number]): string => (dated ? shown(t.serial ?? null, w.format, w.from1904) : inner === undefined ? String(t.row + 1) : typeof inner[t.row] === 'number' ? shown(inner[t.row] ?? null, w.format, w.from1904) : String(inner[t.row] ?? ''))
+  const codeAt = (row: number): string => formatOf(w.format, labels === undefined ? undefined : formatAt(labels, row))
+  const text = (t: Categories['ticks'][number]): string => (dated ? shown(t.serial ?? null, codeAt(t.row), w.from1904) : inner === undefined ? String(t.row + 1) : typeof inner[t.row] === 'number' ? shown(inner[t.row] ?? null, codeAt(t.row), w.from1904) : String(inner[t.row] ?? ''))
   const line = words.write('Ag', style).height, step = length / Math.max(1, ticks.length), fits = Math.max(1, Math.ceil((line * 0.95) / Math.max(0.01, step)))
   const outer = labels?.kind === 'levels' && axis.kept.find((e) => e.name === 'c:noMultiLvlLbl')?.attributes['val'] !== '1' ? outerRows(labels, categories, words, style, length) : { rows: [], height: 0 }
   if (!horizontal) {

@@ -53,14 +53,14 @@ export function textAt(doc: DocReader, address: string): TextPlace | Invalid {
   if (paragraphs === undefined) return refuse('invalid', element.name === 'w:tbl' ? `${address} is a table. Name a cell, such as "${address} B2"` : `${address} holds no text of its own`)
   if (element.name === 'w:tc' && elementsOf(element).some((c) => c.name === 'w:tbl')) return refuse('invalid', `${address} holds a table. Name a paragraph in it`)
   const text = paragraphs.map((p) => doc.inline(p).text).join('\n'), { words } = at.spot
-  return words !== undefined && markOf(text) !== words.was ? haveChanged : { id: at.id, holder: element, paragraphs, text, words }
+  return words !== undefined && markOf(text) !== words.was ? haveChanged() : { id: at.id, holder: element, paragraphs, text, words }
 }
-const haveChanged = refuse('invalid', 'The words there have changed since. Read that paragraph again')
+const haveChanged = (): Invalid => refuse('invalid', 'The words there have changed since. Read that paragraph again')
 interface AtWords { readonly before?: string | undefined; readonly behind?: string | undefined; readonly offset?: number | undefined }
 export function offsetAt(doc: DocReader, { element, spot }: FoundBlock, { before, behind, offset }: AtWords, side: 'from' | 'to' = 'to'): number | Invalid {
   const { text } = doc.inline(element), find = before ?? behind, words = find === undefined ? spot.words : stretchOf(text, { find })
   if (isRefusal(words)) return words
-  if (find === undefined && spot.words !== undefined && markOf(text) !== spot.words.was) return haveChanged
+  if (find === undefined && spot.words !== undefined && markOf(text) !== spot.words.was) return haveChanged()
   return offsetIn(text, words?.[side] ?? offset ?? text.length)
 }
 export interface Stretch { readonly from: number; readonly to: number }

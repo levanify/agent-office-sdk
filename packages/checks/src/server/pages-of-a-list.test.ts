@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Office } from '@office/server'
 import { z } from 'zod'
-import { company, good, idIn, joins, listIn, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, company, emailOf, good, idIn, joins, listIn, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
-const Title = z.object({ title: z.string() })
+const Title = z.object({ title: z.string() }), Lately = z.object({ id: z.string(), at: z.iso.datetime().optional(), by: z.string().optional(), review: z.string().optional() })
+const lately = async (who: Caller, of: Readonly<Record<string, unknown>>) => listIn(await who.do('fetch', { what: 'items', ...of }), 'items', Lately)
 describe('lists that are longer than one page', () => {
   let place: Place, office: Office, acme: Company
   beforeAll(async () => { place = await makePlace(); office = openOffice(place); acme = await company(office, 'acme') }, 60_000)
@@ -40,5 +41,28 @@ describe('lists that are longer than one page', () => {
     const whole = await paged(acme.boss, { id: folder }, 500)
     expect([...whole].sort()).toEqual([...names].sort())
     for (const limit of [1, 3]) expect(await paged(acme.boss, { id: folder }, limit)).toEqual(whole)
+  })
+  it('U04 tells when each file last changed and who did it, and the name only to people who may see its history', async () => {
+    const { boss } = acme, agent = await agentOf(await joins(office, acme, 'ada', 'editor')), vic = await joins(office, acme, 'vic'), folder = idIn(await boss.do('create', { type: 'folder', title: 'Lately', in: acme.shared }))
+    const typed = await boss.note('Typed', ['x'], folder), made = await agent.note('Made by an agent', [], folder), [first] = await lately(boss, { id: folder })
+    await agent.edit(typed, [{ edit: 'insertLine', after: 'start', line: { text: 'y' } }])
+    const now = await lately(boss, { id: folder }), found = await boss.do('search', { query: 'Typed' })
+    expect(now.map(({ id, by }) => [id, by])).toEqual([[made, 'Claude, for ada'], [typed, 'Claude, for ada']])
+    expect(first?.by).toBe('Claude, for ada')
+    expect(listIn(found, 'results', Lately).find((one) => one.id === typed)?.by).toBe('Claude, for ada')
+    good(await boss.approve(await boss.send('share', { id: typed, change: { kind: 'give', to: emailOf(acme, 'vic'), role: 'viewer' }, changeId: boss.changeId() })))
+    const { id } = await vic.do('create', { type: 'folder', title: 'Own' }), [only] = await lately(vic, { id, place: 'shared' })
+    expect([only?.id, only?.by, only?.at]).toEqual([typed, undefined, now.find((one) => one.id === typed)?.at])
+  })
+  it('E09 U04 marks a file with a draft that waits for decisions, until the last one is made', async () => {
+    const { boss } = acme, mia = await joins(office, acme, 'mia', 'editor'), folder = idIn(await boss.do('create', { type: 'folder', title: 'Waiting', in: acme.shared })), id = await boss.note('Plan', ['a'], folder)
+    const draft = idIn(await boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'ours' } }], { draft: 'new' }), 'draft'), merge = async () => boss.do('merge', { id, draft, baseRevision: 1 }), marks = async () => (await lately(mia, { id: folder })).map((one) => one.review)
+    expect(await marks()).toEqual([undefined])
+    await mia.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'theirs' } }])
+    expect(await merge()).toMatchObject({ status: 'needs_review' })
+    expect(await marks()).toEqual([draft])
+    for (const { item } of listIn(await boss.do('fetch', { id, what: 'draft', draft }), 'clashes', z.object({ item: z.string() }))) await boss.do('decide', { id: draft, item, choice: 'draft' })
+    expect(await merge()).toMatchObject({ status: 'merged' })
+    expect(await marks()).toEqual([undefined])
   })
 })

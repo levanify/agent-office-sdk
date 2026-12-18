@@ -24,10 +24,10 @@ export function tableStyles(theme: Theme): readonly Element[] {
   const part = (type: string, children: readonly Element[]): Element => element('w:tblStylePr', { 'w:type': type }, children), bold = element('w:rPr', {}, [element('w:b'), element('w:bCs')])
   return [
     element('w:style', { 'w:type': 'table', 'w:default': '1', 'w:styleId': 'TableNormal' }, [setting('w:name', 'Normal Table'), setting('w:uiPriority', 99), element('w:semiHidden'), element('w:unhideWhenUsed'), element('w:tblPr', {}, [element('w:tblInd', { 'w:w': 0, 'w:type': 'dxa' }), margins])]),
-    element('w:style', { 'w:type': 'table', 'w:styleId': 'TableGrid' }, [setting('w:name', 'Table Grid'), setting('w:basedOn', 'TableNormal'), setting('w:uiPriority', 39), element('w:pPr', {}, [element('w:spacing', { 'w:after': 0, 'w:line': 240, 'w:lineRule': 'auto' })]),
+    element('w:style', { 'w:type': 'table', 'w:styleId': 'TableGrid' }, [setting('w:name', 'Table Grid'), setting('w:basedOn', 'TableNormal'), setting('w:uiPriority', 39), element('w:pPr', {}, [element('w:spacing', { 'w:before': 0, 'w:after': 0, 'w:line': 240, 'w:lineRule': 'auto' })]),
       element('w:tblPr', {}, [element('w:tblBorders', {}, ['w:top', 'w:left', 'w:bottom', 'w:right', 'w:insideH', 'w:insideV'].map((name) => lineElement(name, {}, theme)))])]),
     element('w:style', { 'w:type': 'table', 'w:customStyle': '1', 'w:styleId': 'FinanceTable' }, [
-      setting('w:name', 'Finance Table'), setting('w:basedOn', 'TableNormal'), setting('w:uiPriority', 40), element('w:qFormat'), element('w:pPr', {}, [element('w:spacing', { 'w:after': 0, 'w:line': 240, 'w:lineRule': 'auto' })]), withTextStyle(element('w:rPr'), { size: 9.5 }, theme),
+      setting('w:name', 'Finance Table'), setting('w:basedOn', 'TableNormal'), setting('w:uiPriority', 40), element('w:qFormat'), element('w:pPr', {}, [element('w:spacing', { 'w:before': 0, 'w:after': 0, 'w:line': 240, 'w:lineRule': 'auto' })]), withTextStyle(element('w:rPr'), { size: 9.5 }, theme),
       element('w:tblPr', {}, [setting('w:tblStyleRowBandSize', 1), element('w:tblBorders', {}, [lineElement('w:top', strong, theme), lineElement('w:bottom', strong, theme), lineElement('w:insideH', thin, theme)]), roomy]),
       part('firstRow', [withTextStyle(element('w:rPr'), { bold: true, colour: { theme: 'light1' } }, theme), element('w:tcPr', {}, [shading(theme, { theme: 'accent1' })])]),
       part('lastRow', [bold, element('w:tcPr', {}, [element('w:tcBorders', {}, [lineElement('w:top', strong, theme)])])]),

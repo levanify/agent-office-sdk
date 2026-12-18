@@ -16,7 +16,7 @@ const [pictures] = process.argv.slice(2), root = fileURLToPath(new URL('../../..
 const freePort = () => new Promise((done) => { const probe = createServer(); probe.listen(0, '127.0.0.1', () => { const { port } = probe.address(); probe.close(() => done(port)) }) }), pause = (ms) => new Promise((go) => setTimeout(go, ms))
 const build = () => spawnSync(process.execPath, [join(root, 'app/node_modules/vite/bin/vite.js'), 'build', '--logLevel', 'error'], { cwd: join(root, 'app'), encoding: 'utf8' })
 let built = build()
-for (let i = 0; i < 12 && built.stderr.includes('Found another Vite build'); i++) { await pause(5_000); built = build() }
+for (let i = 0; i < 80 && built.stderr.includes('Found another Vite build'); i++) { await pause(5_000); built = build() }
 if (built.status !== 0) { process.stderr.write(built.stderr); await rm(folder, { recursive: true, force: true }); process.exit(1) }
 const secret = randomBytes(24).toString('hex'), databasePort = await freePort(), port = await freePort(), container = `sheet-served-${process.pid}`, address = `http://localhost:${port}`
 let problems = 0, shots = 0, server, browser, said = ''
@@ -141,7 +141,8 @@ try {
   }, both)
   await scenario('R07 at rest with a live connection', async () => {
     const cdp = await ada.context().newCDPSession(ada); await cdp.send('Performance.enable'); await goTo(ada, 'Model!D6'); await ready(ada); await ada.waitForTimeout(1_500); let asked = 0; const count = () => { asked++ }; ada.on('request', count)
-    const now = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'TaskDuration').value, from = await now(); await ada.waitForTimeout(10_000); const ms = (await now() - from) * 100; ada.off('request', count); test(ms < 5 && asked <= 2, `${ms.toFixed(1)} ms of work in a second and ${asked} requests in ten seconds`)
+    const now = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])), from = await now(); await ada.waitForTimeout(10_000); const to = await now(), took = (name) => to[name] - from[name], ms = took('ThreadTime') * 100; ada.off('request', count)
+    test(ms < 5 && asked <= 2, `${ms.toFixed(1)} ms of the processor in a second and ${asked} requests in ten seconds (${(took('ScriptDuration') * 100).toFixed(1)} ms in scripts, ${took('LayoutCount')} layouts, ${took('RecalcStyleCount')} times styles)`)
   }, both)
   await scenario('E02 at the end both have the same file, and so has a page that is opened anew', async () => {
     const look = async (page) => { const out = []; for (const sheet of ['Assumptions', 'Model', 'List']) { await page.getByRole('tab', { name: sheet }).click(); await goTo(page, 'A1'); await ready(page); await page.waitForTimeout(300); out.push(await seen(page)) } return JSON.stringify(out) }

@@ -66,7 +66,9 @@ export class Looks {
   }
   async stillFits(work: Work, relied: ReliedOn): Promise<Refusal | undefined> {
     const [first] = await this.changed(work, relied)
-    return first === undefined ? undefined : refuse('changed_since', `${first.shownAt} in ${first.file} has changed since you read it. Read it again, or name in "reliedOn" only the replies that this edit depends on`)
+    if (first === undefined) return undefined
+    const about = await work.about(partsOfFile(first.file).artifact), isOpen = !isRefusal(about) && about.role !== undefined
+    return refuse('changed_since', `${isOpen ? first.shownAt : 'Something'} in ${first.file} has changed since you read it. Read it again, or name in "reliedOn" only the replies that this edit depends on`)
   }
   async changed(work: Work, relied: ReliedOn): Promise<readonly Moved[]> {
     const ids = [...new Set([...relied.keys()].map((f) => partsOfFile(f).artifact))]

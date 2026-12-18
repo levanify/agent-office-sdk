@@ -4,13 +4,14 @@ import { limits } from '../access/limits.data.ts'
 import type { Pace } from '../access/pace.ts'
 import { SingleUse } from '../access/single-use.ts'
 import { mayOpenDraft, needs, notThere } from '../access/roles.ts'
+import { whyShut } from '../access/why-shut.ts'
 import { claim, freshen } from '../artifacts/save.ts'
 import { nameOfFile, type Hold } from '../artifacts/held.ts'
 import type { How, Keeper, Opened, Opener, Saved, Work, World } from '../artifacts/keeper.ts'
 import { artifact as artifacts } from '../store/artifact.ts'
 import { draft } from '../store/draft.ts'
 import { request } from '../store/request.ts'
-import { DoorShut, freshId, type Database, type Entered, type Holder } from '../store/together/transaction.ts'
+import { freshId, type Database, type Entered, type Holder } from '../store/together/transaction.ts'
 import type { Change } from '@office/core'
 import { Connection, type Line } from './connection.ts'
 import { Watcher, type Told } from './watcher.ts'
@@ -55,8 +56,9 @@ export class Rooms {
     const open: Opener = (go) => this.#database.as(key, (tx, who) => go(tx, { organisation: who.organisation_id, who }))
     const ifMayOpen = async (work: Work): Promise<T | Refusal> => { const main = branch === 'main' ? undefined : work.file(artifact, branch); return (isRefusal(main) ? main : main === undefined ? undefined : mayOpenDraft(await work.tx.one(draft.one, { id: branch }), main)) ?? run(work) }
     try { return await this.#keeper.work(open, [{ artifact, branch, how }], ifMayOpen) } catch (error) {
-      if (error instanceof DoorShut && error.reason === 'no_session') return refuse('no_session', 'Sign in again. This session has ended')
-      throw error
+      const shut = whyShut(error, new Date())
+      if (shut === undefined) throw error
+      return shut
     }
   }
   look(key: string, artifact: string, branch: string, then: Then, revision: number | undefined): Promise<true | Refusal> {

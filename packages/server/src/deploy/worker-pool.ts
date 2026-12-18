@@ -69,7 +69,7 @@ class Hand {
     try {
       const { used_heap_size: used, external_memory: outside } = await this.#worker.getHeapStatistics()
       if (used + outside > megabytes * million && !this.isGone) await this.stop('memory')
-    } catch (error) { if (!this.isGone) report(error) }
+    } catch (error) { if (error instanceof Error && 'code' in error && error.code === 'ERR_WORKER_NOT_RUNNING') return; report(error) }
   }
 }
 

@@ -120,6 +120,32 @@ describe('a copy in the browser', () => {
     expect(copy.reader.values.get('a')).toBe(9)
     expect(copy.waiting.length).toBe(1)
   })
+  it('K26 shows the last thing typed the whole time, also when the answer to it comes first, comes twice or comes after a refusal', () => {
+    const copy = new LocalCopy(page, start, 0), server = new OpenArtifact(page, start), shown: (number | undefined)[] = [], look = (): void => { shown.push(copy.reader.values.get('a')) }
+    const typed = [7, 9, 11].map((value, i) => {
+      const made = copy.edit([{ edit: 'write', key: 'a', value }], context, `c${i}`, '')
+      if ('refusal' in made) throw new Error('refused')
+      return made
+    })
+    const answers = typed.slice(0, 2).map((made, i) => {
+      const saved = server.accept(made.recorded.edits, settle)
+      if ('refusal' in saved) throw new Error('refused')
+      return accepted(saved, i + 1, `c${i}`)
+    })
+    const [first, second] = answers, last = typed[2]
+    if (first === undefined || second === undefined || last === undefined) throw new Error('Nothing was saved')
+    look()
+    expect(() => copy.take(second)).toThrow('A change is missing')
+    look()
+    for (const answer of [first, first, second, first]) { copy.take(answer); look() }
+    expect(shown).toEqual([11, 11, 11, 11, 11, 11])
+    expect([copy.reader.total, copy.revision, copy.waiting.length]).toEqual([11, 2, 1])
+    expect(copy.refused(last.turn, refuse('deleted', 'Closed'))).toHaveLength(1)
+    look()
+    copy.take(second)
+    look()
+    expect(shown.slice(-2)).toEqual([9, 9])
+  })
   it('C01 leaves an edit that reads results to the server until the results are there', () => {
     let left = 0
     const copy = new LocalCopy(page, start, 0), server = new OpenArtifact(page, start), asks = { ...context, leaveToServer: () => { left++ } }, keep = [{ edit: 'keepTotal', key: 'c' }]

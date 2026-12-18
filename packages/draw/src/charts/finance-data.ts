@@ -1,5 +1,6 @@
 import { refuse, type Refusal } from '@office/core'
 import { formatNumber } from '../locale/number-format.ts'
+import { formatAt } from './formats-of-values.ts'
 import { linesOf } from './chart.ts'
 import { arrowValues, growthFrom } from './growth-arrow.ts'
 import type { ChartSpec, Data, Finance, Straight, Value } from './chart-spec.ts'
@@ -12,7 +13,7 @@ export interface BridgeValues { readonly parts: Readonly<Record<BridgePart, read
 export function bridgeValues(steps: Data, totals: ReadonlySet<number>): BridgeValues {
   const count = steps.values.length, blank = (): Value[] => Array.from({ length: count }, (): Value => null)
   const parts = { base: blank(), up: blank(), down: blank(), total: blank(), upBelow: blank(), downBelow: blank(), joinA: blank(), joinB: blank(), joinC: blank(), top: blank() }
-  const misses: { readonly row: number; readonly says: number; readonly adds: number }[] = [], format = steps.format ?? '#,##0'
+  const misses: { readonly row: number; readonly says: number; readonly adds: number }[] = [], format = (row: number): string => formatAt(steps, row) ?? '#,##0'
   let level: number | undefined = 0
   const texts = steps.values.map((_, i): string | null => {
     const step = at(steps, i), isTotal = totals.has(i), from = isTotal ? 0 : level, to: number | undefined = typeof steps.values[i] === 'string' ? undefined : isTotal && step !== undefined ? step : level === undefined ? undefined : level + (step ?? 0)
@@ -22,28 +23,28 @@ export function bridgeValues(steps: Data, totals: ReadonlySet<number>): BridgeVa
     parts.top[i] = Math.max(from, to)
     const join = i % 3 === 0 ? parts.joinA : i % 3 === 1 ? parts.joinB : parts.joinC
     if (i + 1 < count) { join[i] = to; join[i + 1] = to }
-    if (isTotal) { parts.total[i] = to; return formatNumber(to, format).text }
+    if (isTotal) { parts.total[i] = to; return formatNumber(to, format(i)).text }
     if (step === undefined) return null
     const low = Math.min(from, to), high = Math.max(from, to), grows = to >= from
     if (low >= 0) { parts.base[i] = low; (grows ? parts.up : parts.down)[i] = high - low } else if (high <= 0) { parts.base[i] = high; (grows ? parts.upBelow : parts.downBelow)[i] = low - high } else {
       (grows ? parts.up : parts.down)[i] = high
       ;(grows ? parts.upBelow : parts.downBelow)[i] = low
     }
-    return formatNumber(step, format).text
+    return formatNumber(step, format(i)).text
   })
   return { parts, texts, misses }
 }
 
 export interface FieldValues { readonly base: readonly Value[]; readonly lower: readonly Value[]; readonly upper: readonly Value[]; readonly tail: readonly Value[]; readonly lowTexts: readonly (string | null)[]; readonly texts: readonly (string | null)[] }
 export function fieldValues(low: Data, high: Data, middle: Data | undefined): FieldValues | Refusal<'invalid'> {
-  const rows = low.values.map((_, i) => ({ low: at(low, i), high: at(high, i), middle: at(middle, i) })), most = Math.max(0, ...rows.map((r) => r.high ?? 0)), format = high.format ?? low.format ?? '#,##0'
+  const rows = low.values.map((_, i) => ({ low: at(low, i), high: at(high, i), middle: at(middle, i) })), most = Math.max(0, ...rows.map((r) => r.high ?? 0)), format = (data: Data, row: number): string => formatAt(data, row) ?? high.format ?? low.format ?? '#,##0'
   for (const r of rows) {
     if (r.low === undefined || r.high === undefined) continue
     if (r.low < 0) return refuse('invalid', 'A football field starts at zero, so a low value cannot be below it')
     if (r.low > r.high || (r.middle !== undefined && (r.middle < r.low || r.middle > r.high))) return refuse('invalid', 'In each row, the low value comes first, then the middle one, then the high one')
   }
   const of = (read: (r: { readonly low: number; readonly high: number; readonly middle: number | undefined }) => Value): readonly Value[] => rows.map((r) => (r.low === undefined || r.high === undefined ? null : read({ low: r.low, high: r.high, middle: r.middle })))
-  return { base: of((r) => r.low), lower: of((r) => (r.middle ?? r.high) - r.low), upper: of((r) => (r.middle === undefined ? null : r.high - r.middle)), tail: of(() => most * 0.15), lowTexts: rows.map((r) => (r.low === undefined || r.high === undefined ? null : formatNumber(r.low, low.format ?? format).text)), texts: rows.map((r) => (r.low === undefined || r.high === undefined ? null : formatNumber(r.high, format).text)) }
+  return { base: of((r) => r.low), lower: of((r) => (r.middle ?? r.high) - r.low), upper: of((r) => (r.middle === undefined ? null : r.high - r.middle)), tail: of(() => most * 0.15), lowTexts: rows.map((r, i) => (r.low === undefined || r.high === undefined ? null : formatNumber(r.low, format(low, i)).text)), texts: rows.map((r, i) => (r.low === undefined || r.high === undefined ? null : formatNumber(r.high, format(high, i)).text)) }
 }
 export function totalValues(lines: readonly Data[], count: number): readonly Value[] {
   return Array.from({ length: count }, (_, i) => { const all = lines.map((d) => at(d, i)).filter((v) => v !== undefined); return all.length === 0 || lines.some((d) => broken(d.values[i])) ? null : Number(all.reduce((sum, v) => sum + v, 0).toPrecision(15)) })

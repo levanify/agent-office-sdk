@@ -28,6 +28,10 @@ describe('files', () => {
     const again = reopened(file.deck), notes = read(again, { what: 'content', place: 'Slide 2/Notes', after: undefined, limit: 9, role: 'editor' })
     expect([isRefusal(notes) ? notes.message : notes.text?.map((t) => t.text), checkPackage(OfficePackage.open(asFile(file.deck)))]).toEqual([['Say it'], []])
   })
+  it('F05 gives each layout a footer and a date with a letter in them, because LibreOffice takes their look from there', () => {
+    const file = OfficePackage.open(new TryDeck().deck.slides.length === 0 ? asFile(new TryDeck().deck) : start), places = file.paths.filter((p) => /slideLayouts\/\w+\.xml$/.test(p)).flatMap((p) => [...textOfBytes(file.bytes(p) ?? new Uint8Array()).matchAll(/<p:sp>(?:(?!<\/p:sp>).)*type="(?:ftr|dt)".*?<\/p:sp>/gs)].map(([shape]) => shape.includes('<a:t> </a:t>')))
+    expect([places.length > 0, places.every(Boolean)]).toEqual([true, true])
+  })
   it('F04 refuses damaged files and files of another kind with words', () => {
     const good = asFile(new TryDeck(start).deck), cut = changedFile(good, (path, text) => (path === 'ppt/presentation.xml' ? text.slice(0, 300) : text))
     for (const bytes of [new Uint8Array(), new TextEncoder().encode('%PDF-1.7'), good.slice(0, 900), cut]) expect(readOffice(bytes, 'x.pptx')).toMatchObject({ refused: 'invalid' })

@@ -18,8 +18,10 @@ export function pictureIn(inside: Element, frame: Frame, work: LayoutWork, note:
   const blip = firstElement(inside, 'a:blip'), relation = work.doc.relation(work.path, blip?.attributes['r:embed']), media = relation === undefined || relation.external ? undefined : work.doc.media(relation.target)
   if (relation === undefined || media === undefined) { note('A picture that is kept outside this file is not drawn'); return emptyFrame('Picture', frame, work) }
   if (!canDraw(media.bytes)) { note('A picture of an unknown kind is not drawn, and a frame stands in its place'); return emptyFrame('Picture', frame, work) }
+  const crop = cropOf(inside)
+  if (crop === undefined) { note('How a picture is cropped cannot be read, so a frame stands in its place'); return emptyFrame('Picture', frame, work) }
   const { recolour, opacity, notes } = pictureLook(blip, (holder) => shadeOf(holder, themeOf(work))), look = { ...(recolour.length === 0 ? {} : { recolour }), ...(opacity === 1 ? {} : { opacity }) }
   for (const text of [...notes, ...effectNotes(child(inside, 'pic:spPr'))]) note(text)
-  return [turnedIn(child(child(inside, 'pic:spPr'), 'a:xfrm'), frame, [{ kind: 'picture', media: relation.target, frame: { x: 0, y: 0, width: frame.width, height: frame.height }, crop: cropOf(inside), ...look }])]
+  return [turnedIn(child(child(inside, 'pic:spPr'), 'a:xfrm'), frame, [{ kind: 'picture', media: relation.target, frame: { x: 0, y: 0, width: frame.width, height: frame.height }, crop, ...look }])]
 }
 export const themeOf = ({ doc: { formatting } }: LayoutWork): ChartTheme => { const { theme } = formatting.sheet; return { colours: theme.colours, heading: theme.major.latin === '' ? 'Calibri Light' : theme.major.latin, body: theme.minor.latin === '' ? 'Calibri' : theme.minor.latin } }

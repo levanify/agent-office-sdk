@@ -1,6 +1,7 @@
 import { atLeast, contractVersion, FromBrowser, isRefusal, placeFrom, type Change, type FromServer, type PersonHere, type Refusal, type Role } from '@office/core'
 import { jsonFrom } from '../access/json-from.ts'
 import { limits } from '../access/limits.data.ts'
+import type { Arrival } from '../access/right-to-change.ts'
 import type { Opened } from '../artifacts/keeper.ts'
 import type { OpenFile } from '../artifacts/open-file.ts'
 import { freshId, type Entered, type Holder } from '../store/together/transaction.ts'
@@ -41,8 +42,8 @@ export class Connection {
   said(text: string): void {
     if (this.#closed) return
     if (++this.#waiting > limits.atOnce.messagesWaitingOnOneLine || !this.#rooms.pace.isWithin('messagesOnOneLine', this.#number)) { this.end(); return }
-    const { report, licence } = this.#rooms.world, ended = licence?.refusal()
-    this.#queue = this.#queue.then(() => this.#hear(text, ended)).catch((error: unknown) => { report(error); this.end() }).finally(() => { this.#waiting-- })
+    const { report, right } = this.#rooms.world, arrival = right.arrival()
+    this.#queue = this.#queue.then(() => this.#hear(text, arrival)).catch((error: unknown) => { report(error); this.end() }).finally(() => { this.#waiting-- })
   }
   settled(): Promise<void> { return this.#queue }
   say(message: FromServer): void { if (!this.#closed) this.#line.send(JSON.stringify(message)) }
@@ -54,7 +55,7 @@ export class Connection {
     this.#rooms.left(this, this.#here)
   }
 
-  async #hear(text: string, ended: Refusal | undefined): Promise<void> {
+  async #hear(text: string, arrival: Arrival): Promise<void> {
     if (this.#closed) return
     const read = FromBrowser.safeParse(jsonFrom(text))
     if (!read.success) { this.end(); return }
@@ -64,7 +65,7 @@ export class Connection {
     const here = this.#here
     if (here === undefined) { this.end(); return }
     switch (message.kind) {
-      case 'change': await this.#change(here, message, ended); break
+      case 'change': await this.#change(here, message, arrival); break
       case 'hold': await this.#hold(here, message.turn, message.place); break
       case 'release': this.#rooms.letGo(here, `${here.id}/${message.turn}`); break
       case 'here': this.#place = message.place.slice(0, 500); this.#rooms.tellPeople(here); break
@@ -147,12 +148,12 @@ export class Connection {
     this.#revision = change.revision
     this.say({ kind: 'changed', change: this.#shown(here, role, { ...change, recorded }), ...(turn === undefined ? {} : { yours: turn }) })
   }
-  async #change(here: Here, message: Extract<FromBrowser, { readonly kind: 'change' }>, ended: Refusal | undefined): Promise<void> {
+  async #change(here: Here, message: Extract<FromBrowser, { readonly kind: 'change' }>, arrival: Arrival): Promise<void> {
     this.#turns.set(message.changeId, message.turn)
-    const answer = await this.#rooms.work(here.key, here.artifact, here.branch, 'save', (work) => saveLive(work, { artifact: here.artifact, branch: here.branch, connection: here.id }, message, ended))
+    const answer = await this.#rooms.work(here.key, here.artifact, here.branch, 'save', (work) => saveLive(work, { artifact: here.artifact, branch: here.branch, connection: here.id }, message, arrival))
     if (isRefusal(answer)) {
       this.#turns.delete(message.changeId)
-      if (answer.refused === 'no_session' || answer.refused === 'not_found') { this.close('no_access'); return }
+      if (['no_session', 'not_found', 'again'].includes(answer.refused)) { this.#shut(answer); return }
       this.say({ kind: 'refused', turn: message.turn, refused: answer.refused, message: answer.message })
     } else if (answer.before) {
       this.#turns.delete(message.changeId)

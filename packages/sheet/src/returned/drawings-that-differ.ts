@@ -1,5 +1,5 @@
 import { KeptXml } from '@office/core'
-import { elementsOf, readXml, type Element } from '@office/ooxml'
+import { readXml, type Element } from '@office/ooxml'
 import { shownReferences, storedReferences } from '../calculator/chart-cells.ts'
 import { same } from '../changing/same.ts'
 import { Step, type Swap } from '../changing/step.ts'
@@ -8,16 +8,13 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { Compared } from './cells-that-differ.ts'
 import { trioOf } from './parts-that-differ.ts'
 import type { SheetPair } from './structure.ts'
+import { meaningOf } from './xml-meaning.ts'
 import type { Taking } from './taking.ts'
 
 const nearEnough = 19_050
-const noise: ReadonlySet<string> = new Set(['a:extLst', 'c:extLst', 'xdr:extLst', 'a:ext', 'c:ext', 'mc:AlternateContent', 'c:numCache', 'c:strCache', 'c:multiLvlStrCache', 'c:numLit', 'c:strLit', 'c:printSettings', 'c:style', 'c:lang', 'c:date1904', 'c:roundedCorners', 'a:endParaRPr', 'xdr:from', 'xdr:to', 'xdr:ext', 'xdr:pos', 'a:off', 'ao:memory', 'c:externalData'])
-const quietNames = (name: string): boolean => name.startsWith('xmlns') || name.startsWith('r:') || name === 'lang' || name === 'altLang' || name === 'dirty' || name === 'err' || name === 'macro' || name === 'editAs' || name === 'mc:Ignorable' || name === 'smtClean'
-function meaning(e: Element): unknown {
-  const words = e.children.filter((c) => typeof c === 'string').join('').trim(), attributes = Object.entries(e.attributes).filter(([name, value]) => value !== undefined && !quietNames(name) && !(e.name === 'xdr:cNvPr' && name === 'id')).sort(([a], [b]) => (a < b ? -1 : 1))
-  const inside = elementsOf(e).filter((c) => !noise.has(c.name)).map(meaning)
-  return [e.name, attributes, words, inside]
-}
+const noise: ReadonlySet<string> = new Set(['extLst', 'ext', 'AlternateContent', 'numCache', 'strCache', 'multiLvlStrCache', 'numLit', 'strLit', 'printSettings', 'style', 'lang', 'date1904', 'roundedCorners', 'endParaRPr', 'from', 'to', 'pos', 'off', 'memory', 'externalData'])
+const ofTheProgram: ReadonlySet<string> = new Set(['lang', 'altLang', 'dirty', 'err', 'macro', 'editAs', 'mc:Ignorable', 'smtClean'])
+const meaning = (e: Element): unknown => meaningOf(e, { elements: noise, attributes: (name, of) => name.startsWith('r:') || ofTheProgram.has(name) || name === 'id' && of === 'xdr:cNvPr' })
 const said = (text: KeptXml | undefined): string => (text === undefined ? '' : JSON.stringify(meaning(readXml(text))))
 interface Placed { readonly row: number; readonly column: number; readonly right: number; readonly down: number }
 interface PlacedAnchor { readonly from: Placed; readonly to: Placed | undefined; readonly width: number; readonly height: number; readonly follows: Anchor['follows'] }

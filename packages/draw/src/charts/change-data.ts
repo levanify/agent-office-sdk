@@ -1,10 +1,12 @@
 import { each, isRefusal, refuse, some, type NonEmpty, type Refusal } from '@office/core'
 import { drawnAs, linesOf, seriesOf, type Chart, type Wrong } from './chart.ts'
-import type { Axes, Axis, ChartSpec, Data, Dots, Finance, Group, Line, Plot, RowLabels, Rows, Source } from './chart-spec.ts'
-import { datesIn, usualAxes, type House } from './defaults.ts'
+import type { Axes, Axis, ChartSpec, Data, Dots, Finance, Group, Line, Plot, RowLabels, Rows, Source, Value } from './chart-spec.ts'
+import { datesIn, usualAxes, withFormat, type House } from './defaults.ts'
 import { countFrom } from './finance-chart.ts'
 import { axesAfter, derivedNumbers, givenLines, movedData, readsPosition, regrouped, settled } from './derived.ts'
 import { financeAgain } from './change-finance.ts'
+import { withFollowedFormats } from './followed-formats.ts'
+import { movedFormats } from './formats-of-values.ts'
 import { newDots, newLine } from './new-chart.ts'
 import { checkedData, keptKeys, type NewData, type NewDots, type NewSeries, type NewTable } from './new-data.ts'
 
@@ -23,7 +25,14 @@ export function matched<S extends Line | Dots>(before: readonly S[], next: reado
   })
 }
 export const ownTable = (source: Source): Source => (source.kind === 'table' ? source : { kind: 'table', sheet: 'Sheet1', row: 1, column: 1 })
-const keptFormat = (next: Data, before: Data | undefined): Data => (next.format !== undefined && next.format !== 'General' ? next : { ...next, format: before?.format ?? next.format })
+const cameFrom = (before: readonly number[], now: readonly number[]): readonly (number | undefined)[] => { const at = new Map(before.map((key, i) => [key, i])); return now.map((key) => at.get(key)) }
+const keptFormat = (next: Data, before: Data | undefined, from: readonly (number | undefined)[]): Data => (next.format !== undefined ? withFormat(next) : before === undefined ? next : { ...next, ...movedFormats(before, next.values, from) })
+const inNumbers = (values: readonly Value[]): readonly Value[] | undefined => { const all = values.map((v) => (typeof v === 'string' && v.trim() !== '' ? Number(v) : v)); return all.every((v) => v === null || (typeof v === 'number' && Number.isFinite(v))) ? all : undefined }
+function keptLabels(labels: RowLabels, before: RowLabels, from: readonly (number | undefined)[]): RowLabels {
+  if (before.kind !== 'numbers' || labels.format !== undefined || labels.levels.length !== 1 || labels.from !== undefined) return labels
+  const values = inNumbers(labels.levels[0] ?? [])
+  return values === undefined ? labels : { ...labels, kind: 'numbers', levels: [values], ...movedFormats(before, values, from, 'without words') }
+}
 
 function labelsAfter(s: Line, before: Rows, after: Rows): Line['labels'] | 'moves' {
   const cells = s.labels?.cells
@@ -41,13 +50,13 @@ export function xAxisFor(axis: Axis, labels: RowLabels, axes: () => Axes): Axis 
 interface Merged { readonly lines: readonly Line[]; readonly rows: Rows; readonly nextRow: number; readonly added: ReadonlySet<number>; readonly nextSeries: number }
 function merged(spec: ChartSpec, rows: Rows, lines: readonly Line[], data: NewTable): Merged | Refusal<Wrong> {
   const count = data.series[0]?.values.values.length ?? 0, { keys, next } = data.keys === undefined ? keptKeys(rows, data.labels, count, spec.nextRow) : { keys: data.keys, next: Math.max(spec.nextRow, ...data.keys.map((k) => k + 1)) }
-  const after: Rows = { keys, labels: data.labels.kind === 'numbers' && (data.labels.format ?? 'General') === 'General' ? { ...data.labels, format: rows.labels.format } : data.labels }, counter = countFrom(spec.nextSeries), added = new Set<number>(), pairs = matched(lines, data.series), out: Line[] = []
+  const from = cameFrom(rows.keys, keys), after: Rows = { keys, labels: keptLabels(data.labels, rows.labels, from) }, counter = countFrom(spec.nextSeries), added = new Set<number>(), pairs = matched(lines, data.series), out: Line[] = []
   for (const [i, s] of data.series.entries()) {
     const old = pairs[i]
     if (old === undefined) { const line = newLine(s, counter.take(), 'column'); added.add(line.number); out.push(line); continue }
     const labels = labelsAfter(old, rows, after)
     if (labels === 'moves') return refuse('unknown_content', `The labels of ${old.name?.text ?? 'a series'} come from cells beside the old data. Give the new labels with "labelTexts", or remove them first`)
-    out.push({ ...old, name: s.name ?? old.name, values: keptFormat(s.values, old.values), labels, ownLabels: undefined })
+    out.push({ ...old, name: s.name ?? old.name, values: keptFormat(s.values, old.values, from), labels, ownLabels: undefined })
   }
   return { lines: out, rows: after, nextRow: next, added, nextSeries: counter.next() }
 }
@@ -88,7 +97,7 @@ export function withData(chart: Chart, raw: NewData, house: House, source: Sourc
   if (groups === undefined) return refuse('no_numbers', 'A chart needs at least one series')
   const axes = axesAfter(plot, groups), usual = (): Axes => usualAxes(all.rows.labels, undefined, groups.some((g) => g.kind === 'bar'), true)
   const growth: Finance | undefined = finance?.kind === 'growth' ? ends(finance, plot.rows, all.rows) : finance
-  return settled({ ...base, finance: growth, plot: { kind: 'axes', rows: all.rows, groups, first: { ...axes.first, x: xAxisFor(axes.first.x, all.rows.labels, usual) }, second: axes.second === undefined ? undefined : { ...axes.second, x: xAxisFor(axes.second.x, all.rows.labels, usual) } } })
+  return settled(withFollowedFormats(spec, { ...base, finance: growth, plot: { kind: 'axes', rows: all.rows, groups, first: { ...axes.first, x: xAxisFor(axes.first.x, all.rows.labels, usual) }, second: axes.second === undefined ? undefined : { ...axes.second, x: xAxisFor(axes.second.x, all.rows.labels, usual) } } }))
 }
 const plainPoints = (line: Line | undefined): NonNullable<Line['labels']> => ({ gone: line?.labels?.gone ?? false, shows: line?.labels?.shows ?? [], place: line?.labels?.place, points: [], cells: undefined, kept: line?.labels?.kept ?? [] })
 export function ends(finance: Extract<Finance, { readonly kind: 'growth' }>, before: Rows, after: Rows): Finance {
@@ -96,8 +105,8 @@ export function ends(finance: Extract<Finance, { readonly kind: 'growth' }>, bef
   return { ...finance, fromRow: first !== undefined && after.keys.includes(first) ? first : after.keys[0] ?? 0, toRow: last !== undefined && after.keys.includes(last) ? last : after.keys.at(-1) ?? 0 }
 }
 function financeFrom(data: NewTable, rows: Rows, spec: ChartSpec, finance: Extract<Finance, { readonly kind: 'bridge' | 'football_field' }>): NewTable & { readonly keys: readonly number[]; readonly nextRow: number } {
-  const count = data.series[0]?.values.values.length ?? 0, { keys, next } = data.keys === undefined ? keptKeys(rows, data.labels, count, spec.nextRow) : { keys: data.keys, next: Math.max(spec.nextRow, ...data.keys.map((k) => k + 1)) }, old = finance.kind === 'bridge' ? [finance.steps] : finance.middle === undefined ? [finance.low, finance.high] : [finance.low, finance.middle, finance.high]
-  return { ...data, keys, nextRow: next, series: data.series.map((s, i): NewSeries => ({ ...s, values: keptFormat(s.values, old[i]) })) }
+  const count = data.series[0]?.values.values.length ?? 0, { keys, next } = data.keys === undefined ? keptKeys(rows, data.labels, count, spec.nextRow) : { keys: data.keys, next: Math.max(spec.nextRow, ...data.keys.map((k) => k + 1)) }, from = cameFrom(rows.keys, keys), old = finance.kind === 'bridge' ? [finance.steps] : finance.middle === undefined ? [finance.low, finance.high] : [finance.low, finance.middle, finance.high]
+  return { ...data, labels: keptLabels(data.labels, rows.labels, from), keys, nextRow: next, series: data.series.map((s, i): NewSeries => ({ ...s, values: keptFormat(s.values, old[i], from) })) }
 }
 
 function dotsWithData(spec: ChartSpec, plot: Extract<Plot, { readonly kind: 'dots' }>, series: readonly NewDots[], house: House, source: Source): Chart | Refusal<Wrong> {
@@ -107,12 +116,12 @@ function dotsWithData(spec: ChartSpec, plot: Extract<Plot, { readonly kind: 'dot
     const old = pairs[i]
     if (plot.sized !== (s.size !== undefined)) return refuse('needs_data', plot.sized ? 'A bubble chart needs a size for each point' : 'A scatter chart has no sizes. Change its kind to bubble first')
     if (old === undefined) { out.push(newDots(s, counter.take(), plot.sized, house.size - 1)); continue }
-    const count = s.y.values.length, { keys, next } = dotKeys(old, s, count, Math.max(nextRow, old.keys.length)), texts = s.texts
+    const count = s.y.values.length, { keys, next } = dotKeys(old, s, count, Math.max(nextRow, old.keys.length)), texts = s.texts, from = cameFrom(old.keys, keys)
     const cells = old.labels?.cells, at = new Map(old.keys.map((key, n) => [key, n]))
     if (cells?.from !== undefined && texts === undefined && count !== old.keys.length) return refuse('unknown_content', `The labels of ${old.name?.text ?? 'a series'} come from cells beside the old data. Give the new ones as "texts"`)
     nextRow = Math.max(nextRow, next)
     const labels = old.labels === undefined ? (texts === undefined ? undefined : newDots(s, old.number, plot.sized, house.size - 1).labels) : texts !== undefined ? { ...old.labels, cells: texts } : cells === undefined ? old.labels : { ...old.labels, cells: { from: cells.from, texts: keys.map((key) => cells.texts[at.get(key) ?? -1] ?? null) } }
-    out.push({ ...old, name: s.name ?? old.name, keys, x: keptFormat(s.x, old.x), y: keptFormat(s.y, old.y), size: s.size === undefined ? undefined : keptFormat(s.size, old.size), labels })
+    out.push({ ...old, name: s.name ?? old.name, keys, x: keptFormat(s.x, old.x, from), y: keptFormat(s.y, old.y, from), size: s.size === undefined ? undefined : keptFormat(s.size, old.size, from), labels })
   }
   const all = some(out)
   return all === undefined ? refuse('no_numbers', 'A chart needs at least one series') : settled({ ...spec, source, nextSeries: counter.next(), nextRow: Math.max(nextRow, ...all.map((s) => Math.max(...s.keys, -1) + 1)), plot: { ...plot, series: all } })

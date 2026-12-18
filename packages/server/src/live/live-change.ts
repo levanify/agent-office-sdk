@@ -1,5 +1,6 @@
 import { isRefusal, refuse, type Change, type FromBrowser, type Refusal } from '@office/core'
 import { mayChangeDraft, needs, notThere } from '../access/roles.ts'
+import type { Arrival } from '../access/right-to-change.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import type { OpenFile } from '../artifacts/open-file.ts'
 import { guardFor, save, someoneElse, someoneHolds } from '../artifacts/save.ts'
@@ -12,7 +13,7 @@ import { checkNewLinks } from './live-links.ts'
 export interface Place { readonly artifact: string; readonly branch: string; readonly connection: string }
 type Asked = Extract<FromBrowser, { readonly kind: 'change' }>
 
-export async function saveLive(work: Work, at: Place, asked: Asked, ended: Refusal | undefined): Promise<{ readonly change: Change; readonly before: boolean; readonly file: OpenFile } | Refusal> {
+export async function saveLive(work: Work, at: Place, asked: Asked, arrival: Arrival): Promise<{ readonly change: Change; readonly before: boolean; readonly file: OpenFile } | Refusal> {
   const { who } = work.asking, opened = work.file(at.artifact, at.branch, 'save')
   if (who === undefined || isRefusal(opened)) return isRefusal(opened) ? opened : notThere()
   const { role, held, row } = opened, no = needs(role, 'commenter')
@@ -30,6 +31,7 @@ export async function saveLive(work: Work, at: Place, asked: Asked, ended: Refus
     const change = held.changeAt(revision)
     return change === undefined ? refuse('deleted', 'This change is not there any more') : { change, before: true, file: held.file }
   }
+  const ended = work.world.right.refusal(arrival, who)
   if (ended !== undefined) return ended
   if (asked.baseRevision > held.revision) return refuse('changed_since', 'We went back to an earlier state since this was begun. Please load the file again')
   if (held.file.signedBy(asked.edits).some((by) => by !== who.person_id)) return refuse('not_allowed', 'This would be signed with the name of somebody else')

@@ -1,7 +1,7 @@
 import type { Place } from '@office/core'
 import { storeFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
-import { contains, sizeOf } from '../model/boxes.ts'
+import { crosses, sizeOf } from '../model/boxes.ts'
 import { shownValue, type Cell } from '../model/cell.ts'
 import { boxOfReference } from '../calculator/formula-reference.ts'
 import { headingsAbove, labelOf, layoutIn, rowsWithUnits, unitsOver } from '../model/meaning.ts'
@@ -79,7 +79,7 @@ export class Marks {
     return this.#cited.flatMap(({ at, says }) => {
       const known = this.#places.has(at) ? this.#places.get(at) : spotIn(this.#book, at)
       this.#places.set(at, known)
-      return known !== undefined && known.sheet.id === sheet.id && contains(box, known.box) ? [says] : []
+      return known !== undefined && known.sheet.id === sheet.id && crosses(box, known.box) ? [says] : []
     })
   }
 }

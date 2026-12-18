@@ -10,16 +10,18 @@ export class Taking {
   readonly mine: Scratch
   readonly gave: Scratch
   readonly came: WorkbookReader
+  readonly who: Returning['who']
   readonly #context: Context
   readonly #now: string
   #edits: readonly StoredEdit[] = []
   #asks: readonly Asked[] = []
   #notes: ReadonlySet<string> = new Set()
   #twins: ReadonlySet<Place> = new Set()
-  constructor(mine: Scratch, gave: Scratch, came: WorkbookReader, { ids, now }: Returning) {
+  constructor(mine: Scratch, gave: Scratch, came: WorkbookReader, { ids, now, who }: Returning) {
     this.mine = mine
     this.gave = gave
     this.came = came
+    this.who = who
     this.#now = now
     this.#context = { ids, author: '', now, linked: () => undefined, upload: () => undefined }
   }

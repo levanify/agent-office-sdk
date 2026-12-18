@@ -13,13 +13,13 @@ import { kindOfRelation, referencesIn } from '../model/relations.ts'
 import { showsAll } from '../model/shown-shapes.ts'
 import { ShapesSeen, shapesNamed } from './seen-before.ts'
 
-export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter | undefined }
+export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter | undefined; readonly title?: string | undefined }
 export interface Guarded { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
 const changes = (role: Role): boolean => role === 'editor' || role === 'owner'
-export const snapshotFor = (deck: DeckReader, role: Role, cut?: PictureCutter): Uint8Array => saveSnapshot(changes(role) ? deck : shownDeck(deck, role === 'commenter' ? deck.margin.comments : [], cut))
+export const snapshotFor = (deck: DeckReader, role: Role, cut?: PictureCutter, title?: string): Uint8Array => saveSnapshot(changes(role) ? deck : shownDeck(deck, role === 'commenter' ? deck.margin.comments : [], cut, title))
 
-export function copy(deck: DeckReader, { role, from, cut }: CopyOf): Uint8Array {
-  if (!changes(role)) return saveSnapshot(shownDeck(deck, [], cut))
+export function copy(deck: DeckReader, { role, from, cut, title }: CopyOf): Uint8Array {
+  if (!changes(role)) return saveSnapshot(shownDeck(deck, [], cut, title))
   const { links, sources, comments } = deck.margin
   return saveSnapshot(new Deck({
     title: deck.title, savedTitle: deck.savedTitle, main: deck.main, sections: deck.sections, slides: deck.slides.map((s) => (notesOf(deck, s.path) === '' ? s : { ...s, notesFrom: s.notesFrom ?? from })),

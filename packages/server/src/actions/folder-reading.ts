@@ -7,7 +7,7 @@ import { folders } from '../store/together/folders.ts'
 import { workspace } from '../store/workspace.ts'
 import { folderListing } from './edit-listing.ts'
 import type { Answer, Call } from './handler.ts'
-import { beforeOf, type Paged } from './past.ts'
+import { beforeOf, latelyShown, type Paged } from './past.ts'
 
 interface Asked extends Paged { readonly id: string; readonly what: string; readonly place?: string | undefined }
 export async function readFolder(work: Work, call: Call, asked: Asked): Promise<Answer | Refusal> {
@@ -20,7 +20,7 @@ export async function readFolder(work: Work, call: Call, asked: Asked): Promise<
     const page = { after: asked.after ?? null, limit: asked.limit + 1 }, { workspace: its } = at
     const rows = asked.place === 'bin' ? await work.tx.all(folders.binned, { workspace: its, ...page }) : asked.place === 'shared' ? await work.tx.all(folders.shared, page) : await work.tx.all(folders.inside, { workspace: its, in: at.folder, ...page })
     const items = rows.slice(0, asked.limit), last = items.at(-1), next = rows.length > asked.limit && last !== undefined ? { next: last.key } : {}
-    return { body: { ...common, ...next, ...(asked.what === 'items' ? { items: items.map(({ id, type, title }) => ({ id, type, title })) } : { outline: items.map(({ id, title }) => ({ place: title, title, id })) }) } }
+    return { body: { ...common, ...next, ...(asked.what === 'items' ? { items: items.map((item) => ({ id: item.id, type: item.type, title: item.title, ...latelyShown(item) })) } : { outline: items.map(({ id, title }) => ({ place: title, title, id })) }) } }
   }
   if (asked.what === 'edits') { const body = folderListing(asked.place); return isRefusal(body) ? body : { body: { ...common, ...body } } }
   if (asked.what === 'history') {

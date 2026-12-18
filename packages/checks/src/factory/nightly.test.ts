@@ -86,8 +86,8 @@ describe('damage done on purpose', () => {
     expect(nights.map((chosen) => new Set(chosen).size)).toEqual([20, 20, 20])
     expect(new Set(nights.map(String)).size).toBe(3)
   })
-  it('M07 damages only what changed since the last night, and says what no case noticed', async () => {
-    const before = await small.commit({}, 'last night'), now = await small.commit({ 'packages/sheet/src/model/share.ts': 'export const share = (part: number, whole: number): number => part / whole\nexport const half = (n: number): number => n * 2\n', 'packages/sheet/src/model/share.test.ts': "import { expect, it } from 'vitest'\nimport { share } from './share.ts'\nit('N05 divides', () => { expect(share(1, 2)).toBe(0.5) })\n" }, 'today')
+  it('K11 M07 damages only what changed since the last night, and counts no case that would pass whatever the code does', async () => {
+    const before = await small.commit({}, 'last night'), now = await small.commit({ 'packages/sheet/src/model/share.ts': 'export const share = (part: number, whole: number): number => part / whole\nexport const half = (n: number): number => n * 2\n', 'packages/sheet/src/model/share.test.ts': "import { expect, it } from 'vitest'\nimport { share } from './share.ts'\nit('N05 divides', () => { expect(share(1, 2)).toBe(0.5) })\n", 'packages/sheet/src/model/half.test.ts': "import { expect, it } from 'vitest'\nimport { half } from './share.ts'\nconst got = half\nit('N05 is itself', () => { expect(got).toBe(half) })\nit('N05 says what it says', () => { expect(half(3)).toBe(half(3)) })\nit('N05 is there', () => { expect(half(3)).toBeDefined() })\n" }, 'today')
     const damages = await damagesSince(small.folder, before, now), today = await freshCopy({ repository: small.folder, commit: now })
     try {
       expect(damages.map((d) => [d.file, d.line, d.was])).toEqual([['packages/sheet/src/model/share.ts', 1, '/'], ['packages/sheet/src/model/share.ts', 2, '*'], ['packages/sheet/src/model/share.ts', 2, '2']])

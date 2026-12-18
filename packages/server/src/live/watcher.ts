@@ -51,6 +51,7 @@ export class Watcher {
       else if (changed !== undefined) this.#told.changed(changed)
     } catch (error) {
       if (!(error instanceof DoorShut)) throw error
+      if (error.reason === 'moving') { this.#asked = true; return }
       this.#told.ended()
     }
   }

@@ -95,6 +95,22 @@ describe('drafts and merging', () => {
     await place.database.ask("insert into job (organisation_id, id, what, about) select organisation_id, 'j_test', 'refresh links', id from artifact where id = $1", [source])
     expect(await trace(acme.boss)).toMatchObject({ state: 'gone' })
   })
+  it.each(['total first', 'other file first'])('K34 refuses a sentence when the request was shown two totals and nothing settles which one it used, %s', async (order) => {
+    const source = await acme.boss.note(`Total, ${order}`, [200], acme.shared), target = await acme.boss.note(`Sentence, ${order}`, ['x'], acme.shared), agent = await agentOf(acme.boss), kai = await joins(office, acme, `kai.${order.slice(0, 5)}`, 'editor')
+    const total = (to: number): Promise<Reply> => kai.edit(source, [{ edit: 'setLine', at: 'L1', to: { number: to } }]), look = await agent.read(source), request = idIn(look, 'request'), first = idIn(look, 'seen')
+    await total(240)
+    const read = (id: string, seen: readonly string[] | undefined) => (): Promise<Reply> => agent.do('fetch', { id, what: 'content', request, ...(seen === undefined ? {} : { seen }) }), calls = [read(source, [first]), read(target, [first])]
+    const [one, two] = await Promise.all((order === 'total first' ? calls : calls.toReversed()).map((call) => call())), [again, other] = order === 'total first' ? [one, two] : [two, one]
+    if (again === undefined || other === undefined) throw new Error('A reply is missing')
+    const write = (seen: readonly string[], text = 'Total is 200') => agent.send('edit', { id: target, request, seen, baseRevision: numberIn(other), edits: [{ edit: 'setLine', at: 'L1', to: { text } }], changeId: agent.changeId() })
+    const late = idIn(other, 'seen'), newest = idIn(again, 'seen'), apart = idIn(await read(source, undefined)(), 'seen'), unsettled = [[late], [first, late], [late, first], [late, apart], [apart, first]]
+    for (const seen of unsettled) expect(await write(seen)).toMatchObject({ refused: 'changed_since', message: saying('twice') })
+    await total(200)
+    for (const seen of unsettled) expect(await write(seen)).toMatchObject({ refused: 'changed_since' })
+    await total(240)
+    expect(await acme.boss.lines(target)).toEqual(['x'])
+    expect(await write([late, newest], 'Total is 240')).toMatchObject({ status: 'done' })
+  })
   it('G05 refuses to rest on a number of another file that has changed since it was read', async () => {
     const source = await acme.boss.note('Read first', [1], acme.shared), target = await acme.boss.note('Write next', ['x'], acme.shared), agent = await agentOf(acme.boss), ray = await joins(office, acme, 'ray', 'editor')
     const look = await agent.read(source), request = idIn(look, 'request'), other = await agent.do('fetch', { id: target, what: 'content', request, seen: [idIn(look, 'seen')] })

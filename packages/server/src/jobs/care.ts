@@ -18,6 +18,7 @@ import { sourceFile } from '../store/source-file.ts'
 import { upload } from '../store/upload.ts'
 import { forgetting } from '../store/together/forgetting.ts'
 import { freshId, type Database, type Taken } from '../store/together/transaction.ts'
+import { Lane } from './lane.ts'
 
 const inBin = 30, atOnce = 100, day = 86_400_000
 const kinds: readonly string[] = ['refresh links', 'refresh search', 'save a snapshot', 'empty the bin', 'close old drafts', 'clean up', 'remove lost files']
@@ -86,32 +87,17 @@ async function carryOut(work: Work, taken: Taken): Promise<true | Refusal> {
 export class Care {
   readonly #database: Database
   readonly #keeper: Keeper
-  #running: Promise<number> | undefined
-  #again = false
-  #cleans = false
-  constructor(database: Database, keeper: Keeper) { this.#database = database; this.#keeper = keeper }
-
-  clean(): Promise<number> { this.#cleans = true; return this.run() }
-  run(): Promise<number> {
-    this.#again = true
-    this.#running ??= this.#drain().finally(() => { this.#running = undefined })
-    return this.#running
+  readonly #lane: Lane
+  constructor(database: Database, keeper: Keeper) {
+    this.#database = database
+    this.#keeper = keeper
+    this.#lane = new Lane({ database, kinds, one: this.#one, report: keeper.world.report })
   }
-  async #drain(): Promise<number> {
-    let done = 0
-    while (this.#again) {
-      this.#again = false
-      if (this.#cleans) { this.#cleans = false; await this.#database.cleanUp() }
-      for (let taken = await this.#database.nextJob(kinds); taken !== undefined; taken = await this.#database.nextJob(kinds)) { await this.#one(taken); done++ }
-    }
-    return done
-  }
-  async #one(taken: Taken): Promise<void> {
-    const open: Opener = (run) => this.#database.onWith(taken, (tx) => run(tx, { organisation: taken.organisation_id, who: undefined })), { report } = this.#keeper.world
-    try {
-      const done = await this.#keeper.work(open, [], (work) => carryOut(work, taken))
-      if (isRefusal(done)) throw new Error(`The work "${taken.what}" was refused: ${done.refused}`)
-      await this.#database.finish(taken)
-    } catch (error) { report(error) }
+  clean(): Promise<number> { return this.#lane.run(() => this.#database.cleanUp()) }
+  run(): Promise<number> { return this.#lane.run() }
+  readonly #one = async (taken: Taken): Promise<void> => {
+    const open: Opener = (run) => this.#database.onWith(taken, (tx) => run(tx, { organisation: taken.organisation_id, who: undefined }))
+    const done = await this.#keeper.work(open, [], (work) => carryOut(work, taken))
+    if (isRefusal(done)) throw new Error(`The work "${taken.what}" was refused: ${done.refused}`)
   }
 }

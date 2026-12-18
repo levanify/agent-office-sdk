@@ -3,8 +3,12 @@ import { Press } from '@office/draw/editor'
 import { isFile } from '../connection/library.ts'
 import { KindIcon, kindNames } from '../controls/kind-icon.tsx'
 import { Loads, Nothing, Wrong } from '../controls/loads.tsx'
+import { useMoments } from '../hooks/moment.ts'
 import { useConnection, useOffice } from '../hooks/use-office.ts'
+import { useStore } from '../hooks/use-store.ts'
 import { useWork } from '../hooks/use-work.ts'
+import { inOrder } from './in-order.ts'
+import { LastChanged, NewestFirst } from './last-changed.tsx'
 
 export function BinScreen(): ReactNode {
   const { library, follow, say } = useConnection(), work = useWork()
@@ -13,13 +17,13 @@ export function BinScreen(): ReactNode {
     <header className="ao-files-head"><h1 className="ao-crumbs"><span>Bin</span></h1></header>
     <p className="ao-hint">What is here stays for 30 days, and is then gone for good</p>
     <Wrong failure={work.failure} />
-    <Loads from={library.bin} says="Getting the bin" lines={6}>{(entries) => entries.length === 0 ? <Nothing title="The bin is empty" /> : <ul className="ao-rows">{entries.map((entry) => <li key={entry.id} className="ao-entry"><span className="ao-row-name"><KindIcon kind={entry.kind} /><span>{entry.title}</span></span><span className="ao-row-kind">{kindNames[entry.kind]}</span><Press says="Bring back" look="plain" off={work.busy} onPress={() => { back(entry.id, entry.title) }} /></li>)}</ul>}</Loads>
+    <Loads from={library.bin} says="Getting the bin" lines={6}>{({ entries, more }) => entries.length === 0 ? <Nothing title="The bin is empty" /> : <><ul className="ao-rows">{entries.map((entry) => <li key={entry.id} className="ao-entry"><span className="ao-row-name"><KindIcon kind={entry.kind} /><span>{entry.title}</span></span><span className="ao-row-kind">{kindNames[entry.kind]}</span><Press says="Bring back" look="plain" off={work.busy} onPress={() => { back(entry.id, entry.title) }} /></li>)}</ul>{more ? <p className="ao-hint">Only the newest {entries.length} are shown</p> : null}</>}</Loads>
   </section>
 }
 export function SharedScreen(): ReactNode {
-  const { library } = useConnection(), office = useOffice()
+  const { library } = useConnection(), office = useOffice(), moments = useMoments(), order = useStore(library.order)
   return <section className="ao-files" aria-label="Shared with me">
     <header className="ao-files-head"><h1 className="ao-crumbs"><span>Shared with me</span></h1></header>
-    <Loads from={library.shared} says="Getting what is shared with you" lines={6}>{(entries) => entries.length === 0 ? <Nothing title="Nothing here yet"><p>Files that somebody shares with you alone appear here</p></Nothing> : <ul className="ao-rows">{entries.map((entry) => <li key={entry.id} className="ao-entry"><button type="button" className="ao-row-name" onClick={() => { if (isFile(entry.kind)) office.open(entry.id); else office.show({ at: 'files', folder: entry.id }) }}><KindIcon kind={entry.kind} /><span>{entry.title}</span></button><span className="ao-row-kind">{kindNames[entry.kind]}</span></li>)}</ul>}</Loads>
+    <Loads from={library.shared} says="Getting what is shared with you" lines={6}>{({ entries, more }) => entries.length === 0 ? <Nothing title="Nothing here yet"><p>Files that somebody shares with you alone appear here</p></Nothing> : <><div className="ao-chosen"><span>{entries.length === 1 ? '1 item' : `${entries.length} items`}</span><NewestFirst /></div><ul className="ao-rows">{inOrder(entries, order).map((entry) => <li key={entry.id} className="ao-entry"><button type="button" className="ao-row-name" aria-description={kindNames[entry.kind]} onClick={() => { if (isFile(entry.kind)) office.open(entry.id); else office.show({ at: 'files', folder: entry.id }) }}><KindIcon kind={entry.kind} /><span>{entry.title}</span></button><LastChanged entry={entry} moments={moments} /></li>)}</ul>{more ? <p className="ao-hint">Only the first {entries.length} by name are shown. Search finds the rest</p> : null}</>}</Loads>
   </section>
 }

@@ -14,12 +14,13 @@ export interface Transaction {
 export const Entered = z.object({
   organisation_id: z.string(), organisation: z.string(), person_id: z.string(), person: z.string(), colour: z.string(), session_id: z.string(), app: z.string(), app_name: z.string(),
   kind: z.enum(['web', 'agent', 'application']), only_reads: z.boolean(), resource: z.string(), administrator: z.boolean(), generation: z.string(), ends_at: z.date(),
+  plan: z.string().nullable(), plan_ends_at: z.date().nullable(), requests: z.number().nullable(),
 }).readonly()
 export type Entered = z.infer<typeof Entered>
 export const Taken = z.object({ id: z.string(), what: z.string(), about: z.string(), asked: z.unknown(), claim: z.string(), organisation_id: z.string(), session_id: z.string().nullable() }).readonly()
 export type Taken = z.infer<typeof Taken>
 
-export interface Holder { readonly organisation: string; readonly person: string }
+export interface Holder { readonly organisation: string; readonly person: string; readonly requests: number | undefined }
 const mostHolders = 20_000
 
 export class DoorShut extends Error {
@@ -113,9 +114,9 @@ export class Database {
     await Promise.all([this.#app.end(), this.#door.end(), this.#work.end()])
   }
 
-  #remember(key: string, { organisation_id: organisation, person_id: person }: Entered): void {
+  #remember(key: string, { organisation_id: organisation, person_id: person, requests }: Entered): void {
     this.#holders.delete(key)
-    this.#holders.set(key, { organisation, person })
+    this.#holders.set(key, { organisation, person, requests: requests ?? undefined })
     for (const oldest of this.#holders.keys()) { if (this.#holders.size <= mostHolders) break; this.#holders.delete(oldest) }
   }
   async #within<T>(pool: Pool, run: (client: PoolClient) => Promise<T>): Promise<T> {

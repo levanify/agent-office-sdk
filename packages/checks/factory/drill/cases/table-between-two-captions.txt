@@ -8,6 +8,7 @@ it('W09 takes the caption above a table for the caption of that table', () => {
   did(file, [{ edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: 'See ' }, table('Sales'), table('Costs')] }], context)
   did(file, [{ edit: 'addCaption', at: 'table 1', text: 'Sales by year' }], context)
   did(file, [{ edit: 'addCaption', at: 'table 2', text: 'Costs by year' }], context)
+  did(file, [{ edit: 'deleteBlocks', blocks: ['paragraph 3'] }], context)
   did(file, [{ edit: 'addReference', at: 'paragraph 1', to: 'table 1', show: 'whole' }], context)
   const all = read(file.reader, { what: 'content', place: undefined, after: undefined, limit: 50, role: 'editor' })
   expect('text' in all ? all.text.find((t) => t.text.startsWith('See '))?.text : all).toBe('See Table 1: Sales by year')

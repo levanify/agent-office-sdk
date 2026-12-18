@@ -4,6 +4,7 @@ import type { ChartSpec, Data, Name, Value } from '../charts/chart-spec.ts'
 import { givenLines } from '../charts/derived.ts'
 import type { CellBlock, HasCharts } from '../charts/has-charts.ts'
 import type { NewData, NewDots, NewSeries } from '../charts/new-data.ts'
+import { formatsOf, type Formats } from '../charts/formats-of-values.ts'
 import { cellText, onlyNumbers, tableFrom } from '../charts/table-from-cells.ts'
 import type { Link } from '../model/margin.ts'
 import { Gathering } from './chart-source.ts'
@@ -11,7 +12,7 @@ import { chartAt, chartStep, dataOf, linksOf, type ChartReason, type ChartStep }
 import { sourceOfLink } from './linking.ts'
 
 interface Held { readonly data: NewData; readonly numbers: readonly number[] }
-const bare = (values: Data): NewSeries => ({ values: { values: values.values, format: values.format } })
+const bare = (values: Data): NewSeries => ({ values: { values: values.values, format: values.format, formats: values.formats } })
 function heldData(spec: ChartSpec): Held {
   const { plot, finance } = spec
   if (plot.kind === 'dots') return { numbers: plot.series.map((s) => s.number), data: { kind: 'dots', series: plot.series.map((s): NewDots => ({ name: s.name, x: s.x, y: s.y, size: s.size, texts: s.labels?.cells })) } }
@@ -32,7 +33,7 @@ export const feeding = (links: readonly Link[], numbers: readonly number[], labe
   return [{ ...link, feeds: { ...feeds, part: feeds.part === 'table' && !labels ? 'columns' as const : feeds.part, series: feeds.series.map((i) => Amount.parse(numbers[i] ?? -1)) } }]
 })
 
-const inLine = (block: CellBlock): { readonly values: readonly Value[]; readonly texts: readonly (string | null)[] } => { const values = block.values.flat(), codes = block.formats.flat(); return { values, texts: values.map((v, i) => cellText(v, codes[i])) } }
+const inLine = (block: CellBlock, ownFormat: string | undefined): { readonly values: readonly Value[]; readonly texts: readonly (string | null)[]; readonly look: Formats } => { const values = block.values.flat(), codes = block.formats.flat(); return { values, texts: values.map((v, i) => cellText(v, ownFormat ?? codes[i])), look: ownFormat === undefined ? formatsOf(values, codes) : { format: ownFormat, formats: undefined } } }
 const otherShape = (link: Link): Refusal<ChartReason> => refuse('different_lengths', `${link.address} does not have the same columns as when the chart was made. Use setChartData to say what the chart shows now`)
 function read(held: Held, link: Link, block: CellBlock): { readonly held: Held; readonly link: Link } | Refusal<ChartReason> {
   const { data, numbers } = held, { feeds } = link
@@ -42,10 +43,10 @@ function read(held: Held, link: Link, block: CellBlock): { readonly held: Held; 
   if (feeds.part === 'table' || feeds.part === 'columns') {
     const table = tableFrom(block, feeds.across === true ? 'rows' : 'columns').data
     if (data.kind !== 'table' || table.kind !== 'table' || table.series.length !== feeds.series.length) return otherShape(link)
-    const series = data.series.map((s, i): NewSeries => { const at = place(i), next = table.series[at]; return next === undefined ? s : { name: renamed(s.name, next.name?.text, feeds.names?.[at]), values: { ...s.values, values: next.values.values } } })
+    const series = data.series.map((s, i): NewSeries => { const at = place(i), next = table.series[at]; return next === undefined ? s : { name: renamed(s.name, next.name?.text, feeds.names?.[at]), values: next.values } })
     return { held: { numbers, data: { ...data, series, labels: feeds.part === 'table' && table.labels.kind !== 'none' ? table.labels : data.labels } }, link: named(table.series.map((s) => s.name?.text)) }
   }
-  const { values, texts } = inLine(block), put = (before: Data | undefined): Data => ({ ...before, values: onlyNumbers(values) })
+  const { values, texts, look } = inLine(block, link.ownFormat), put = (before: Data | undefined): Data => ({ ...before, ...look, values: onlyNumbers(values) })
   if (feeds.part === 'name') {
     const again = <S extends NewSeries | NewDots>(s: S, i: number): S => (place(i) < 0 ? s : { ...s, name: renamed(s.name, texts[0] ?? undefined, feeds.names?.[0]) })
     return { link: named([texts[0] ?? undefined]), held: { numbers, data: data.kind === 'dots' ? { ...data, series: data.series.map(again) } : { ...data, series: data.series.map(again) } } }
@@ -53,7 +54,7 @@ function read(held: Held, link: Link, block: CellBlock): { readonly held: Held; 
   if (data.kind === 'dots') return { link, held: { numbers, data: { ...data, series: data.series.map((s, i) => (place(i) < 0 ? s : feeds.part === 'x' ? { ...s, x: put(s.x) } : feeds.part === 'y' ? { ...s, y: put(s.y) } : feeds.part === 'size' ? { ...s, size: put(s.size) } : feeds.part === 'texts' ? { ...s, texts: { texts } } : s)) } } }
   if (feeds.part === 'values') return { link, held: { numbers, data: { ...data, series: data.series.map((s, i) => (place(i) < 0 ? s : { ...s, values: put(s.values) })) } } }
   const { labels } = data, level = feeds.part === 'outer' ? feeds.level ?? 1 : 0, numeric = labels.levels.length <= 1 && values.some((v) => typeof v === 'number') && values.every((v) => v === null || typeof v === 'number')
-  return { link, held: { numbers, data: { ...data, labels: numeric ? { ...labels, kind: 'numbers', levels: [values] } : { ...labels, kind: labels.levels.length > 1 ? 'levels' : 'text', levels: labels.levels.map((l, i) => (i === level ? texts : l)) } } } }
+  return { link, held: { numbers, data: { ...data, labels: numeric ? { ...labels, ...look, kind: 'numbers', levels: [values] } : { ...labels, kind: labels.levels.length > 1 ? 'levels' : 'text', levels: labels.levels.map((l, i) => (i === level ? texts : l)) } } } }
 }
 
 const numbersIn = (data: NewData): readonly (readonly Value[])[] => (data.kind === 'dots' ? data.series.flatMap((s) => [s.x.values, s.y.values, s.size?.values ?? []]) : data.series.map((s) => s.values.values))

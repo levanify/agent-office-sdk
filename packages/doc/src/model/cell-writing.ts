@@ -5,6 +5,7 @@ import { cellWords, type CellInput, type CellLook, type CellWords } from './cont
 import { paragraphsIn } from './flow.ts'
 import { insertAt, joinedRuns } from './inline-tree.ts'
 import type { Making } from './making.ts'
+import { linesAsked, withSharedLines } from './shared-lines.ts'
 import { withTextStyle } from './style-input.ts'
 import { mapCells, mapRows, withContent, type Area } from './table-changes.ts'
 import { allSeats, columnLetters, seatsOf } from './table-grid.ts'
@@ -65,5 +66,5 @@ export function writtenInto(making: Making, table: Element, area: Area, content:
       return [done]
     })]
   })
-  return wrong[0] ?? next
+  return wrong[0] ?? withSharedLines(next, linesAsked(area, content, look), making.theme)
 }

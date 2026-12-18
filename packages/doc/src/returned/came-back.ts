@@ -39,13 +39,13 @@ function opened(bytes: Uint8Array, name: string): Doc | Refusal {
     throw problem
   }
 }
-export function cameBack({ mine: snapshot, gave: given, came: returned, name, now, ids }: Returning): CameBack | Refusal {
+export function cameBack({ mine: snapshot, gave: given, came: returned, name, now, ids, who }: Returning): CameBack | Refusal {
   const gave = opened(given, name), came = opened(returned, name)
   if (isRefusal(gave)) return gave
   if (isRefusal(came)) return came
   const mine = openSnapshot(snapshot), { cmp, plans, found } = comparisonOf({ mine, gave, came, ids }), scratch = new OpenArtifact<DocReader, Doc>(taking, snapshot), run = new Running(cmp, scratch, { ids, author: PersonId.parse('u_office'), authorName: UserText.parse('Office'), now, linked: () => undefined, upload: () => undefined })
   run.all(plans)
-  for (const edit of commentEdits(cmp, scratch.reader)) run.edit(edit)
+  for (const edit of commentEdits(cmp, scratch.reader, who)) run.edit(edit)
   return { edits: onlyUsed(run.edits, cmp), asks: found.asks, twins: found.twins, notes: found.notes }
 }
 function onlyUsed(edits: readonly StoredEdit[], { words }: Comparison): readonly StoredEdit[] {

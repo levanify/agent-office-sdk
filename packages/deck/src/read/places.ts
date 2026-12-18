@@ -1,4 +1,4 @@
-import { placeFrom, refuse, type Place, type Refusal } from '@office/core'
+import { isRefusal, placeFrom, refuse, type Place, type Refusal } from '@office/core'
 import { anchorOf, findPlace, shapeAddress, slideAddress, type Found } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { SlideId } from '../model/ids.ts'
@@ -25,6 +25,13 @@ export function shownAt(deck: DeckReader, place: Place): string | undefined {
   if (first === 'title') return 'the title'
   if (first === 'sections') return 'the sections'
   return first === 'part' && deck.part(place.slice(5)) !== undefined ? 'the design of the deck' : undefined
+}
+export const partOf = (place: string | undefined): string | undefined => (place !== undefined && /^\s*deck\s*$/i.test(place) ? undefined : place)
+export function nearTo(deck: DeckReader, place: string | undefined): ((anchor: string) => boolean) | Refusal<'invalid'> {
+  const at = partOf(place) === undefined || place === undefined ? undefined : found(deck, place)
+  if (isRefusal(at)) return at
+  const here = at === undefined ? undefined : anchorOf(at)
+  return (anchor) => here === undefined || anchor === here || anchor.startsWith(`${here}/`) || here.startsWith(`${anchor}/`)
 }
 export function found(deck: DeckReader, address: string): Found | Refusal<'invalid'> {
   const there = findPlace(deck, address)

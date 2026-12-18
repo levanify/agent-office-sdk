@@ -15,6 +15,7 @@ export interface Desk {
   readonly keeper: Keeper
   readonly looks: Looks
   readonly origin: string
+  readonly agentWorkOfAllTrials: number | null
   readonly accessChanged: (organisation: string) => void
   readonly folderChanged: (organisation: string, workspace: string) => void
   readonly wake: () => void

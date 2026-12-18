@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { door } from '../store/together/door.ts'
 import { DoorShut, type Database } from '../store/together/transaction.ts'
 import type { Started } from './sign-in.ts'
+import { whyShut } from './why-shut.ts'
 
 const Claims = z.looseObject({ sub: z.string().min(1).max(255), name: z.string().trim().min(1).max(200), email: z.union([z.email().max(254), z.literal('')]).default(''), iat: z.number(), exp: z.number(), jti: z.string().min(1).max(255).optional() })
 const oldest = 5 * 60, tolerance = 30
@@ -32,7 +33,7 @@ export class OwnApplications {
       if (made === undefined) throw new Error('The database gave nothing back')
       return { key: made.key, endsAt: made.ends_at }
     } catch (error) {
-      const no = error instanceof DoorShut ? whyNot(error.reason) : undefined
+      const no = (error instanceof DoorShut ? whyNot(error.reason) : undefined) ?? whyShut(error, this.#now())
       if (no === undefined) throw error
       return no
     }

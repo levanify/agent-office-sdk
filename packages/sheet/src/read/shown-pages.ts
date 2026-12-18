@@ -8,16 +8,16 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import { notThere, spotAt } from './places.ts'
 import { seenWith } from './seen-with.ts'
 
-export function pagesAt(book: WorkbookReader, place: string | undefined, fonts: FontBook): Pages | Refusal {
-  try { return pagesOf(book, place, fonts) } catch (problem) {
+export function pagesAt(book: WorkbookReader, place: string | undefined, fonts: FontBook, title?: string): Pages | Refusal {
+  try { return pagesOf(book, place, fonts, title) } catch (problem) {
     if (problem instanceof TooMuchToDraw) return refuse('too_large', problem.message)
     throw problem
   }
 }
-function pagesOf(book: WorkbookReader, place: string | undefined, fonts: FontBook): Pages | Refusal {
+function pagesOf(book: WorkbookReader, place: string | undefined, fonts: FontBook, title: string | undefined): Pages | Refusal {
   const spot = place === undefined ? undefined : spotAt(book, place)
-  if (place === undefined) return sheetPages(book, { fonts })
+  if (place === undefined) return sheetPages(book, { fonts, title })
   if (spot === undefined) return notThere(book, place)
   const { sheet, box, whole } = spot, area = whole === 'sheet' ? undefined : areaIn(sheet, box), page: Page = { ...sheet.parts.page, printAreas: area === undefined ? [] : [area], rowBreaks: [], columnBreaks: [], fitWide: Amount.parse(1), fitTall: Amount.parse(1) }
-  return sheetPages(area === undefined ? book : seenWith(book, { parts: ({ id, parts }) => (id === sheet.id ? { ...parts, page } : parts) }), { fonts, sheets: [sheet.id] })
+  return sheetPages(area === undefined ? book : seenWith(book, { parts: ({ id, parts }) => (id === sheet.id ? { ...parts, page } : parts) }), { fonts, title, sheets: [sheet.id] })
 }

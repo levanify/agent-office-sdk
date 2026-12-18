@@ -68,6 +68,7 @@ export const sheet = defineType<WorkbookReader, Workbook>()({
   settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }), putResults, startFrom, midway: { behind: (book) => !settledNow(book), joined: joinedResults },
 })
 export const cameBack = cameBackTo(sheet)
+export { halvesOf } from './changing/halves.ts'
 export { emptyWorkbook, openSnapshot, saveSnapshot }
 export { chartsRead, chartsWritten } from './changing/book-charts.ts'
 export { readWorkbook, type ReadOptions } from './file/read-workbook.ts'

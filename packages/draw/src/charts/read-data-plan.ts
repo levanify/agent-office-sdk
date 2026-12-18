@@ -1,4 +1,4 @@
-import { blockOf, kindNames, marker, titles, typedIn, type DataBlock } from './data-formulas.ts'
+import { blockOf, kindNames, codesIn, marker, titles, typedIn, type DataBlock } from './data-formulas.ts'
 import type { Average, DataPlan, Given, PlanKind, SourceRun } from './data-plan.ts'
 import type { Value } from './chart-spec.ts'
 import { letters } from './table-layout.ts'
@@ -35,9 +35,10 @@ export function readBlock(at: CellsShown, top: number): ReadBlock | undefined {
   let count = 0
   while (number(at(first + count, 1)) === count + 1) count++
   const rows = Array.from({ length: count }, (_, i) => first + i), start = 2 + levels.length + (levels.length > 1 ? 1 : 0)
+  const joined = levels.length > 1 ? rows.map((r) => codesIn(at(r, 2 + levels.length)?.formula ?? '')) : []
   const given = (s: Source, column: number, ref: RegExp): Given => {
     const cells = own ? rows.map((r) => at(r, column)) : [], c = letters(column)
-    return { name: s.name, values: cells.map((x) => (x?.formula === undefined ? x?.value ?? null : ref === textRef ? typedIn(x.formula) : null)), formats: cells.map((x) => x?.format), run: runOf(s, own ? `-COUNT($${c}$${first}:$${c}$${first + count - 1})` : undefined, cells.map((x) => ref.exec(x?.formula ?? '')?.[1])) }
+    return { name: s.name, values: cells.map((x) => (x?.formula === undefined ? x?.value ?? null : ref === textRef ? typedIn(x.formula) : null)), formats: cells.map((x, i) => (ref === textRef && levels.length > 1 ? joined[i]?.get(`${c}${rows[i] ?? 0}`) : x?.format)), run: runOf(s, own ? `-COUNT($${c}$${first}:$${c}$${first + count - 1})` : undefined, cells.map((x) => ref.exec(x?.formula ?? '')?.[1])) }
   }
   const named = (): PlanKind | undefined => {
     switch (kind) {

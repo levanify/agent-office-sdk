@@ -1,3 +1,4 @@
+import { UserText } from '@office/core'
 import type { PictureCutter } from '@office/draw'
 import { attribute, bytesOfText, canonicalXml, childrenOf, element, mapElements, numberAt, OfficePackage, orderOf, readXml, withAttributes, withChildren, writeXml, type Element } from '@office/ooxml'
 import { chartToWrite, isHidden, plotsOnlyVisible } from '../calculator/chart-cells.ts'
@@ -33,14 +34,14 @@ import { StyleWriter } from './write-styles.ts'
 import { TableNumbers, writeSheetTables } from './write-tables.ts'
 import { joined, replaced, slicesNamed, slicesOf, sliceOf, treesNamed, type Sliced } from './xml-slices.ts'
 
-export interface HowToWrite { readonly copy: Copy; readonly now: string; readonly cut?: PictureCutter | undefined }
+export interface HowToWrite { readonly copy: Copy; readonly now: string; readonly cut?: PictureCutter | undefined; readonly title?: string | undefined }
 export interface Written { readonly bytes: Uint8Array; readonly kind: string | undefined; readonly notCurrent: readonly NotCurrent[] }
 
 export function writeWorkbook(book: WorkbookReader, how: HowToWrite): Written {
   const leaving = whatLeaves(book, how.copy), clean = how.copy === 'clean' || how.copy === 'numbers', original = clean ? undefined : book.keptPart(originalFile)
   const normal = book.styles[0] ?? plainStyle(), source = original === undefined ? blankPackage(normal, blankTheme(book.theme.colours, book.theme.major, book.theme.minor)) : OfficePackage.open(original)
   const base = readPackage(source, { title: book.title, zone: book.calculation.zone }), data = chartDataIn(base.book), derived = how.copy === 'numbers' ? book : withChartData(book, leaving.cell, data.known)
-  const writer = new WorkbookWriter(clean ? cleanBook(derived, how.copy === 'clean', how.cut) : derived, base, leaving, { own: original !== undefined, when: how.now, charts: data.charts })
+  const writer = new WorkbookWriter(clean ? { ...cleanBook(derived, how.copy === 'clean', how.cut), title: UserText.parse(how.title ?? book.title) } : derived, base, leaving, { own: original !== undefined, when: how.now, charts: data.charts })
   const changed = writer.write(clean)
   return { bytes: changed === undefined && original !== undefined ? original : changed ?? source.save(1), kind: base.file.parts.contentType(base.file.workbook), notCurrent: leaving.notCurrent }
 }

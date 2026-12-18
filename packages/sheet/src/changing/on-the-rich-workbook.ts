@@ -8,6 +8,7 @@ import { amount } from './lasting.ts'
 import { richWorkbook } from './rich-workbook.ts'
 import { workbookWith } from './workbook-with-more.ts'
 
+export { cameBack } from '../public.ts'
 export type OpenSheet = OpenArtifact<WorkbookReader, Workbook>
 export const atNine = { now: '2026-12-19T09:00:00', fresh: 'no' } as const
 export const openSheet = (bytes: Uint8Array): OpenSheet => new OpenArtifact(sheet, bytes)

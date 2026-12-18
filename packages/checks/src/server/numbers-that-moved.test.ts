@@ -1,0 +1,42 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
+import { emailOf, good, joins, listIn } from './test-office.ts'
+import { agentsOffice, model, slide, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
+
+const Stale = z.looseObject({ place: z.string(), state: z.string(), lastKnown: z.unknown(), now: z.string().optional(), from: z.string().optional() })
+const moves = [{ edit: 'setCells', at: 'Sheet1!B3', values: [[330]] }]
+describe('what leaves a file whose source has moved on', () => {
+  let office: AgentsOffice, agent: WorkingAgent, source: string, deck: string
+  beforeAll(async () => {
+    office = await agentsOffice()
+    agent = await office.agentFor(office.acme.boss)
+    source = await agent.makes('spreadsheet', 'Model', model, { in: office.acme.shared })
+    deck = await agent.makes('deck', 'Deck', slide(source), { in: office.acme.shared })
+  }, 100_000)
+  afterAll(async () => { await office.close() })
+  const value = { state: 'changed', lastKnown: '13.74', now: '15.69' }, staleIn = (reply: Parameters<typeof listIn>[0]) => listIn(reply, 'notCurrent', Stale)
+
+  it('F11 L03 names the linked number that moved, with its old and new value, wherever it leaves', async () => {
+    for (const format of ['pdf', 'office', 'png'] as const) expect(staleIn(await agent.does('download', { id: deck, format }))).toEqual([])
+    await agent.edits(source, moves)
+    for (const format of ['pdf', 'office', 'png'] as const) expect(staleIn(await agent.does('download', { id: deck, format })), format).toMatchObject([value])
+    for (const what of ['content', 'outline', 'picture'] as const) expect(staleIn(await agent.does('fetch', { id: deck, what })), what).toMatchObject([value])
+    expect(staleIn(await agent.does('fetch', { id: deck, what: 'content', place: 'Slide 1/Title 1' }))).toMatchObject([{ ...value, from: expect.stringContaining('Sheet1!B9 in "Model"') as unknown }])
+    expect(listIn(await agent.does('fetch', { id: deck, what: 'trace', place: 'Slide 1' }), 'sources', Stale.partial({ lastKnown: true })).map((s) => [s.state, s['value'], s.now])).toEqual([['changed', '13.74', '15.69'], ['current', '142.00', undefined]])
+  }, 60_000)
+  it('T07 takes every place that an outline offers, also where numbers come from', async () => {
+    const memo = await agent.makes('document', 'Memo', [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Value', named: 'Heading 1' }, { paragraph: 'It grew by 12%.' }] }])
+    for (const id of [source, deck, memo]) for (const { place } of listIn(await agent.does('fetch', { id, what: 'outline' }), 'outline', z.object({ place: z.string() }))) {
+      for (const what of ['content', 'trace', 'comments', 'picture'] as const) expect(await agent.tries('fetch', { id, what, place }), `${what} of ${place}`).toMatchObject({ what })
+    }
+  }, 60_000)
+  it('P04 tells a person who may not open the source that it cannot say, and gives neither the new number nor the name of the file', async () => {
+    good(await office.acme.boss.approve(await office.acme.boss.send('share', { id: source, change: { kind: 'restrict', on: true }, changeId: office.acme.boss.changeId() })))
+    const eve = await office.agentFor(await joins(office.its.office, office.acme, 'eve'))
+    good(await office.acme.boss.approve(await office.acme.boss.send('share', { id: deck, change: { kind: 'give', to: emailOf(office.acme, 'eve'), role: 'viewer' }, changeId: office.acme.boss.changeId() })))
+    for (const reply of [await eve.does('download', { id: deck, format: 'pdf' }), await eve.reads(deck), await eve.does('fetch', { id: deck, what: 'picture' })]) {
+      expect(reply).toMatchObject({ notCheckable: 2 })
+      expect(JSON.stringify({ ...reply, picture: '' })).not.toMatch(/15\.69|Model|Sheet1!B9/)
+    }
+  }, 60_000)
+})

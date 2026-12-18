@@ -25,8 +25,8 @@ export function readOffice(bytes: Uint8Array, name: string): Arrived | Refusal {
 const states: ReadonlyMap<string, NotCurrent['state']> = new Map([['changed', 'out_of_date'], ['gone', 'missing'], ['not_checked_yet', 'may_be_old']])
 const notCurrent = (deck: DeckReader): readonly NotCurrent[] => deck.margin.links.flatMap((l) => { const state = states.get(l.state), place = deck.addressOf(l.at); return state === undefined || place === undefined ? [] : [{ place, state, lastKnown: l.value ?? l.shown }] })
 const whole = (full: boolean, form: DeckForm): DeckForm => (full ? form : formOf(form.plain) ?? usualForm)
-export function writeOffice(deck: DeckReader, { copy, format, fits, cut }: { readonly copy: 'full' | 'clean' | 'numbers'; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly fits?: readonly TextFit[]; readonly cut?: PictureCutter }): Left | Refusal {
+export function writeOffice(deck: DeckReader, { copy, format, fits, cut, title }: { readonly copy: 'full' | 'clean' | 'numbers'; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly fits?: readonly TextFit[]; readonly cut?: PictureCutter; readonly title?: string }): Left | Refusal {
   if (format === 'csv') return refuse('invalid', 'A deck cannot be a csv file. Ask for office, pdf or png')
   const full = copy === 'full', { type, ending } = whole(full, formOf(deck.part(deck.main)?.type ?? '') ?? usualForm)
-  return { bytes: writeDeck(deck, { copy: full ? 'full' : 'clean', fits, cut }).bytes, type, ending, notCurrent: notCurrent(deck) }
+  return { bytes: writeDeck(deck, { copy: full ? 'full' : 'clean', fits, cut, title }).bytes, type, ending, notCurrent: notCurrent(deck) }
 }

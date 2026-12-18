@@ -15,4 +15,6 @@ export interface Returning {
   readonly name: string
   readonly now: string
   readonly ids: { readonly next: () => string }
+  readonly who?: { readonly person: string; readonly isOwner: boolean }
 }
+export const mayChangeWordsOf = (who: Returning['who'], author: string): boolean => who === undefined || who.isOwner || who.person === author

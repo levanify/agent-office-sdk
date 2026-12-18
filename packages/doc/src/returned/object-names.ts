@@ -1,5 +1,5 @@
 import { chartSays, openChart } from '@office/draw'
-import { elementsOf, everyElement, textOf, type Element } from '@office/ooxml'
+import { elementsOf, everyElement, shareAt, textOf, type Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { emuPerPoint } from '../model/tree.ts'
 
@@ -24,7 +24,7 @@ export function thingSaid(doc: DocReader, path: string, node: Element): ThingSai
     if (e.name === 'c:chart') chart = chartSaid(doc, path, e.attributes['r:id'])
     if (e.name === 'w:t' || e.name === 'm:t' || e.name === 'w:delText') texts.push(textOf(e))
     if (e.name === 'wp:extent') detail.push(`size ${points(e.attributes['cx'])} ${points(e.attributes['cy'])}`)
-    if (e.name === 'a:srcRect') { const cut = ['l', 't', 'r', 'b'].map((side) => Math.round(Number(e.attributes[side] ?? 0) / 1000)); if (cut.some((n) => n !== 0)) detail.push(`cut ${cut.join(' ')}`) }
+    if (e.name === 'a:srcRect') { const cut = ['l', 't', 'r', 'b'].map((side) => Math.round((shareAt(e, side) ?? 0) * 100)); if (cut.some((n) => n !== 0)) detail.push(`cut ${cut.join(' ')}`) }
     if (e.name === 'wp:posOffset') detail.push(`at ${points(textOf(e))}`)
     if (e.name === 'wp:align') detail.push(`to ${textOf(e)}`)
     if (e.name === 'wp:docPr' && (e.attributes['descr'] ?? '') !== '') detail.push(`about ${e.attributes['descr']}`)

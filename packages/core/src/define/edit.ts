@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { MustBeReadonly, MustBeRecordable } from './recordable.ts'
 import type { Touch } from './place.ts'
 import type { Address, Amount, ArtifactId, NonEmpty, UserText } from './ids.ts'
+import { fixed } from './fixed.ts'
 import { problemWith } from './input-problem.ts'
 import { frozen, isRefusal, refuse, type Refusal } from './refusal.ts'
 
@@ -17,6 +18,7 @@ export interface LinkedRange {
   readonly revision: number
   readonly mark: string
   readonly format: string | undefined
+  readonly formats?: readonly (readonly (string | undefined)[])[]
   readonly rows: readonly (readonly LinkedValue[])[]
   readonly shown: readonly (readonly string[])[]
   readonly old: boolean
@@ -76,7 +78,7 @@ class PreparedEdit<Writer> {
     this.edit = edit
     this.version = version
     this.#recorded = recorded
-    this.touches = touches
+    this.touches = frozen(touches)
     this.run = run
     Object.freeze(this)
   }
@@ -103,7 +105,7 @@ class Step<Reader, Writer> {
   constructor(parts: StepParts<Reader, Writer>) {
     this.name = parts.name
     this.version = parts.version
-    this.stored = parts.stored
+    this.stored = fixed(parts.stored)
     this.confirm = parts.confirm
     this.#again = parts.again
     this.#own = parts.own
@@ -129,9 +131,9 @@ class FinishedEdit<Reader, Writer, Name extends string, Input, Stored> extends S
     super(parts)
     this.role = about.role
     this.says = about.says
-    this.refuses = about.refuses
-    this.input = about.input
-    this.example = about.example
+    this.refuses = fixed(about.refuses)
+    this.input = fixed(about.input)
+    this.example = fixed(about.example)
     this.results = about.results ?? 'read'
     this.prepare = prepare
     Object.freeze(this)

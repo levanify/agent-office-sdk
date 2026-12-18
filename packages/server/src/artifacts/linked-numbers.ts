@@ -1,0 +1,39 @@
+import { isRefusal } from '@office/core'
+import { artifact } from '../store/artifact.ts'
+import { link } from '../store/link.ts'
+import type { Work } from './keeper.ts'
+import { paperOf } from './paper.ts'
+import { asOfToday, type Author } from './save.ts'
+import type { PlacedLink } from './served-type.ts'
+
+export type LinkState = 'current' | 'changed' | 'gone' | 'not_visible_to_you' | 'not_checked_yet'
+export interface LinkedNumber { readonly link: PlacedLink; readonly state: LinkState; readonly from: string; readonly id?: string; readonly now?: string }
+export interface MovedNumber { readonly place: string; readonly state: string; readonly lastKnown?: string; readonly now?: string; readonly from: string }
+export interface NotCurrentLinks { readonly moved: readonly MovedNumber[]; readonly notCheckable: number }
+
+async function fromOne(work: Work, id: string, source: string, links: readonly PlacedLink[], author: Author): Promise<readonly LinkedNumber[]> {
+  const its = await work.tx.one(artifact.one, { id: source })
+  if (its === undefined || its.role === null) return links.map((l) => ({ link: l, state: 'not_visible_to_you', from: 'Another file that you cannot open' }))
+  const about = its.gone ? undefined : await asOfToday(work, source, 'main', author), named = (l: PlacedLink) => ({ link: l, id: source, from: `${l.address} in "${its.title}"` })
+  if (about === undefined || isRefusal(about)) return links.map((l) => ({ ...named(l), state: 'gone' }))
+  const checked = new Set((await work.tx.all(link.into, { artifact: id })).filter((r) => r.state === 'current' && r.checked_to >= about.row.revision).map((r) => `${r.link_id} ${r.mark}`)), open = links.filter((l) => !checked.has(`${l.id} ${l.mark}`))
+  const places = [...new Set(open.map((l) => l.sourcePlace))], read = open.length === 0 ? undefined : await work.apart('marks', `${source} for ${id}`, async () => ({ takes: { of: await paperOf(work, about), places }, revision: about.row.revision }))
+  return links.map((l): LinkedNumber => {
+    if (checked.has(`${l.id} ${l.mark}`)) return { ...named(l), state: 'current' }
+    if (read === undefined || isRefusal(read)) return { ...named(l), state: 'not_checked_yet' }
+    const now = read.made[l.sourcePlace]
+    return now === undefined ? { ...named(l), state: 'gone' } : now.mark === l.mark ? { ...named(l), state: 'current' } : { ...named(l), state: 'changed', now: now.shown }
+  })
+}
+export async function linkedNumbers(work: Work, id: string, links: readonly PlacedLink[], author: Author): Promise<readonly LinkedNumber[]> {
+  const by = Map.groupBy(links, (l) => l.artifact), found = new Map<string, LinkedNumber>()
+  for (const [source, its] of by) for (const one of await fromOne(work, id, source, its, author)) found.set(one.link.id, one)
+  return links.flatMap((l) => found.get(l.id) ?? [])
+}
+export async function notCurrentLinks(work: Work, id: string, links: readonly PlacedLink[], author: Author): Promise<NotCurrentLinks> {
+  const all = await linkedNumbers(work, id, links, author)
+  return {
+    moved: all.filter((n) => n.state !== 'current' && n.state !== 'not_visible_to_you').map(({ link: { shownAt, shown }, state, from, now }) => ({ place: shownAt, state, ...(shown === '' ? {} : { lastKnown: shown }), ...(now === undefined ? {} : { now }), from })),
+    notCheckable: all.filter((n) => n.state === 'not_visible_to_you').length,
+  }
+}

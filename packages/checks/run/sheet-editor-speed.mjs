@@ -12,6 +12,7 @@ const test = (ok, text) => { if (!ok) problems++; console.log(`  ${ok ? 'passes 
 const unsure = (text) => { undecided = true; console.log(`  not decided  ${text}`) }
 
 const busy = () => loadavg()[0] > cpus().length / 2
+const judged = (ok, text) => { if (ok || !busy()) test(ok, text); else unsure(`${text}. The computer was busy with something else (load ${loadavg()[0].toFixed(0)} on ${cpus().length} cores)`) }
 const gapsWhile = (page, each) => page.evaluate(async (source) => {
   const step = new Function(`return ${source}`)(), took = [], frame = () => new Promise((go) => requestAnimationFrame(go))
   for (let i = 0; i < 20; i++) await frame()
@@ -104,10 +105,10 @@ async function slower() {
     }
     const percent = (n) => `${n >= 0 ? '+' : ''}${(n * 100).toFixed(0)}%`, against = async (name) => { const found = {}; for (const what of Object.keys(things)) found[what] = await compare(pages.ours[what], pages[name][what]); return found }, said = (found) => Object.entries(found).map(([what, { more }]) => `${things[what]} ${percent(more)}`).join(', ')
     const grew = async (name, what) => { const a = await profile(pages.ours[what]), b = await profile(pages[name][what]); return Object.entries(b).filter(([n]) => a[n] === undefined || b[n] > a[n] * 1.3).map(([n, ms]) => [n, ms - (a[n] ?? 0)]).sort((x, y) => y[1] - x[1]).slice(0, 8) }
-    const again = await against('same'); test(Object.values(again).every((r) => !r.worse), `The same version against itself is not called slower: ${said(again)}`)
-    const every = await against('everywhere'); test(Object.values(every).every((r) => r.worse), `A picture that takes a little longer is noticed in every kind of file: ${said(every)}`)
+    const again = await against('same'); judged(Object.values(again).every((r) => !r.worse), `The same version against itself is not called slower: ${said(again)}`)
+    const every = await against('everywhere'); judged(Object.values(every).every((r) => r.worse), `A picture that takes a little longer is noticed in every kind of file: ${said(every)}`)
     const cause = await grew('everywhere', 'large'); test(cause.some(([name]) => name === 'drawnAgain'), `What grew most: ${cause.map(([name, ms]) => `${name} +${ms.toFixed(0)} ms`).join(', ')}`)
-    const only = await against('charts'); test(only.busy.worse && !only.small.worse && !only.large.worse, `A chart that is made three times is noticed, and only in the file with charts: ${said(only)}`)
+    const only = await against('charts'); judged(only.busy.worse && !only.small.worse && !only.large.worse, `A chart that is made three times is noticed, and only in the file with charts: ${said(only)}`)
     const chart = await grew('charts', 'busy'); test(chart.some(([name]) => name === 'chartTwice'), `What grew most: ${chart.map(([name, ms]) => `${name} +${ms.toFixed(0)} ms`).join(', ')}`)
   } finally { for (const [, served] of all) await served.close() }
 }

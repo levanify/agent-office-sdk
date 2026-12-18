@@ -28,7 +28,7 @@ function stylesTree(theme: Element): Element {
   return element('w:styles', declared('w'), [
     element('w:docDefaults', {}, [
       element('w:rPrDefault', {}, [element('w:rPr', {}, [fonts, setting('w:sz', body.size), setting('w:szCs', body.size), element('w:lang', { 'w:val': 'en-GB', 'w:eastAsia': 'zh-CN', 'w:bidi': 'ar-SA' })])]),
-      element('w:pPrDefault', {}, [element('w:pPr', {}, [element('w:spacing', { 'w:after': body.after, 'w:line': body.line, 'w:lineRule': 'auto' })])]),
+      element('w:pPrDefault', {}, [element('w:pPr', {}, [element('w:spacing', { 'w:before': body.before, 'w:after': body.after, 'w:line': body.line, 'w:lineRule': 'auto' })])]),
     ]),
     ...standardStyles.map((s) => styleElement(s, colours)), ...tableStyles(colours),
     element('w:style', { 'w:type': 'numbering', 'w:default': '1', 'w:styleId': 'NoList' }, [setting('w:name', 'No List'), setting('w:uiPriority', 99), element('w:semiHidden'), element('w:unhideWhenUsed')]),

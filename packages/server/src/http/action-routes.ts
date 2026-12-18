@@ -2,7 +2,7 @@ import { contractVersion, isRefusal, versionHeader } from '@office/core'
 import { Hono } from 'hono'
 import { actionCalled } from '../actions/handlers.ts'
 import { perform, unlessShut } from '../actions/perform.ts'
-import { answered, jsonOf, refused } from './answers.ts'
+import { answered, jsonOf, refused, statusOf } from './answers.ts'
 import { keyOf } from './caller.ts'
 import { describeAll } from './description.ts'
 import type { Doors } from './doors.ts'
@@ -22,7 +22,8 @@ export function actionRoutes(doors: Doors): Hono {
     const answer = await perform(doors.desk, { key }, name, spoken.request(name, raw))
     if (!isRefusal(answer) || answer.refused !== 'no_session') await doors.whoUses.called(key, name, 'http', spoken.version).catch(doors.report)
     for (const [header, value] of spoken.headers) c.header(header, value)
-    return answered(c, spoken.answer(name, answer))
+    const said = spoken.answer(name, answer)
+    return isRefusal(said) && isRefusal(answer) ? refused(c, said, statusOf(answer.refused)) : answered(c, said)
   })
   return app
 }

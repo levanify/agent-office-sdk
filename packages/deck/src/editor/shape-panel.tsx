@@ -3,6 +3,7 @@ import { Amount, Chosen, Colours, IconPress, Part, Press, Tick, usePart, Writing
 import { restyle, reparagraph } from './command-edits.ts'
 import { command, mayRun, run, type CommandName } from './commands.ts'
 import type { ChosenShape } from './look.ts'
+import { fontNames } from './font-names.data.ts'
 import { useLength } from './lengths.ts'
 import type { Open } from './panel-fields.tsx'
 import { cropPicture, setPosition, setShapeStyle, type Placing } from './raw-edits.ts'
@@ -51,6 +52,7 @@ export function TextPart({ view }: Open): ReactNode {
   if (text === undefined) return null
   const box = (textBox: Readonly<Record<string, unknown>>, says: string): void => { view.edit([setShapeStyle(view.addresses, { textBox })], says) }, boxed = body !== undefined && cells === undefined && shapes.every((s) => s.kind === 'shape' || s.kind === 'text'), spacing = spacings.find((s) => s.value === String(text.spacing)), options = spacing === undefined ? [{ value: 'own', says: String(text.spacing) }, ...spacings] : spacings
   return <Part title="Text">
+    <div className="ao-pair"><Chosen says="Font" value={text.font} options={[...new Set([text.font, ...fontNames])].map((value) => ({ value, says: value }))} off={off} onChoose={(font) => { restyle(view, { font }, { font }, 'Change the font') }} /><Amount says="Font size" unit="pt" value={text.size} off={off} least={1} most={400} onDone={(size) => { restyle(view, { size }, { size }, 'Change the font size') }} /></div>
     <div className="ao-pair"><Chosen says="Between lines" value={spacing?.value ?? 'own'} options={options} off={off} onChoose={(value) => { if (value !== 'own' && value !== '0') reparagraph(view, { lineSpacing: Number(value) }, 'Line spacing') }} /><Amount says="Between letters" unit="pt" value={undefined} off={off} least={-100} most={100} onDone={(n) => { restyle(view, { spacing: n }, {}, 'Letter spacing') }} /></div>
     <div className="ao-pair"><Amount says="Space before" unit="pt" value={undefined} off={off} least={0} most={1584} onDone={(n) => { reparagraph(view, { spaceBefore: n }, 'Paragraph spacing') }} /><Amount says="Space after" unit="pt" value={undefined} off={off} least={0} most={1584} onDone={(n) => { reparagraph(view, { spaceAfter: n }, 'Paragraph spacing') }} /></div>
     <div className="ao-sides"><Press says="All capitals" look="plain" off={off} onPress={() => { restyle(view, { capitals: 'all' }, {}, 'All capitals') }} /><Press says="Small capitals" look="plain" off={off} onPress={() => { restyle(view, { capitals: 'small' }, {}, 'Small capitals') }} /><Press says="As typed" look="plain" off={off} onPress={() => { restyle(view, { capitals: 'none' }, {}, 'As typed') }} /></div>

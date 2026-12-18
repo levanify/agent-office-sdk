@@ -4,7 +4,8 @@ import { valueOf } from './assembled.ts'
 import { ruleOf } from './chart.ts'
 import type { ChartSpec, Dots, Line, Plot } from './chart-spec.ts'
 import type { ChartWords, Written } from './chart-words.ts'
-import { labelTextsOf, nameOf, shownSeries } from './find-in-chart.ts'
+import { nameOf, shownSeries } from './find-in-chart.ts'
+import { labelTextsOf } from './formats-of-values.ts'
 import { symbolAt } from './draw-lines.ts'
 import { strokeOf, type LookPainter } from './paint-looks.ts'
 import { manual } from './plot-space.ts'
@@ -29,8 +30,8 @@ export function keyFor(spec: ChartSpec, s: Line | Dots, looks: LookPainter, row?
 function entriesOf(spec: ChartSpec, words: ChartWords, looks: LookPainter, width: number): readonly Entry[] {
   const { plot, legend } = spec, style = words.style(legend?.words), out = new Set(legend?.leftOut ?? []), gone = new Set((legend?.kept ?? []).filter((e) => e.name === 'c:legendEntry' && valueOf(e, 'c:delete') !== '0').map((e) => Number(valueOf(e, 'c:idx')))), write = (text: string): Written => words.write(text, style, width, 'left')
   if (plot.kind === 'pie' || plot.kind === 'rings' || (plot.kind === 'axes' && plot.groups.length === 1 && plot.groups[0].varied && plot.groups[0].series.length === 1)) {
-    const [one] = shownSeries(spec), keys = plot.rows.keys
-    return one === undefined ? [] : keys.flatMap((_, row) => (gone.has(row) ? [] : [{ ...keyFor(spec, one, looks, row), written: write(labelTextsOf(plot.rows.labels, row) === '' ? String(row + 1) : labelTextsOf(plot.rows.labels, row)) }]))
+    const [one] = shownSeries(spec), said = plot.rows.keys.map((_, row) => labelTextsOf(plot.rows.labels, row, spec.from1904))
+    return one === undefined ? [] : said.flatMap((text, row) => (gone.has(row) ? [] : [{ ...keyFor(spec, one, looks, row), written: write(text === '' ? String(row + 1) : text) }]))
   }
   const listed = shownSeries(spec), side = legend?.side === 'right' || legend?.side === 'left' || legend?.side === 'corner', [first] = plot.kind === 'axes' ? plot.groups : [], turned = side && plot.kind === 'axes' && plot.groups.length === 1 && first !== undefined && first.stack !== 'none' && ruleOf(first).element === 'c:barChart' && first.kind === 'column'
   const all = listed.map((s, i) => [s, i] as const).filter(([s]) => !out.has(s.number)).map(([s, i]) => ({ ...keyFor(spec, s, looks), written: write(nameOf(s, i)) }))

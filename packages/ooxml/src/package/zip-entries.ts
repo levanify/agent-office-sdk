@@ -58,3 +58,6 @@ export function withEntries(zip: Uint8Array, added: Uint8Array): Uint8Array | un
   view.setUint32(list + 16, before, true)
   return out
 }
+export function listedIn(zip: Uint8Array): readonly string[] | undefined {
+  return entriesOf(zip)?.map(({ name, central }) => { const view = viewOf(central); return `${name} ${view.getUint32(16, true)} ${view.getUint32(24, true)}` }).sort()
+}

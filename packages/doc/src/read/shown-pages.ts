@@ -8,9 +8,10 @@ import { found } from '../model/targets.ts'
 import { paragraphsIn } from '../model/flow.ts'
 import { readBlockId } from '../model/ids.ts'
 import { idOf } from '../model/tree.ts'
+import { partOf } from './reach.ts'
 
-export function pages(doc: DocReader, place: string | undefined, all: DocumentPages): Pages | Refusal {
-  const one = (index: number): Pages => ({ count: 1, page: (i) => (i === 0 ? all.page(index) : undefined), media: all.media }), counted = /^page\s+(\d+)$/i.exec(place?.trim() ?? '')
+export function pages(doc: DocReader, asked: string | undefined, all: DocumentPages): Pages | Refusal {
+  const place = partOf(doc, asked), one = (index: number): Pages => ({ count: 1, page: (i) => (i === 0 ? all.page(index) : undefined), media: all.media }), counted = /^page\s+(\d+)$/i.exec(place?.trim() ?? '')
   if (place === undefined) return all
   if (counted !== null) { const n = Number(counted[1]); return n >= 1 && n <= all.count ? one(n - 1) : refuse('invalid', `This document has ${all.count} pages`) }
   const at = found(doc, place)

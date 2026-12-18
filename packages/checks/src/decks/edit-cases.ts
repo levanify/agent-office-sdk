@@ -27,7 +27,7 @@ export const everyEdit: readonly EditCase[] = [
   { edit: 'insertTableColumns', proves: 'D09', inputs: [{ table, before: 4, content: [['n']] }] },
   { edit: 'insertTableRows', proves: 'D09', inputs: [{ table, before: 1, content: [['x', null, 'z']] }] },
   { edit: 'mergeTableCells', proves: 'D09', inputs: [{ table, cells: 'A1:B2', merge: true }] },
-  { edit: 'setTableCells', proves: 'D09', inputs: [{ table, cells: 'B2', content: [['121']], style: { fill: '#FFFF00', borders: { all: { width: 2 } } } }, { table, cells: 'all', style: { anchor: 'middle' } }] },
+  { edit: 'setTableCells', proves: 'D09', inputs: [{ table, cells: 'B2', content: [['121']], style: { fill: '#FFFF00', borders: { all: { width: 2 } } } }, { table, cells: 'all', style: { anchor: 'bottom' } }] },
   { edit: 'setTableLayout', proves: 'D09', inputs: [{ table, bandedRows: false, columnWidths: [50, 60, 70], style: 'Medium Style 2 - Accent 6' }] },
   { edit: 'replaceText', proves: 'D07', inputs: [{ find: 'point', replacement: 'reason' }, { find: 'GREW', replacement: '', matchCase: false }] },
   { edit: 'setHyperlink', proves: 'D07', inputs: [{ at: title, to: 'Slide 3', part: { find: 'grew' } }, { at: title, to: 'https://example.com/?a=1&b=2', whole: true }] },

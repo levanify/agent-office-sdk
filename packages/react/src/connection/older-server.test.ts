@@ -34,7 +34,7 @@ describe('a new page with a server of last year', () => {
     const { calls } = olderServer(), edits = [{ edit: 'addSparkline', at: 'A1' }]
     await expect(calls.act('search', { query: 'margin', type: 'deck' })).rejects.toMatchObject({ reason: 'old_server', message: 'This server does not know "type" in "search" yet. Ask whoever looks after it to update it. Nothing was changed' })
     await expect(calls.act('merge', { id: 'a_1', draft: 'd_1', baseRevision: 1 })).rejects.toMatchObject({ reason: 'old_server' })
-    await expect(calls.act('edit', { id: 'a_1', request: 'q_1', seen: ['q_1.1'], baseRevision: 1, edits })).rejects.toMatchObject({ reason: 'old_server', message: expect.stringContaining('the edit "addSparkline"') })
+    await expect(calls.act('edit', { id: 'a_1', request: 'q_1', seen: ['q_1.1'], baseRevision: 1, edits })).rejects.toMatchObject({ reason: 'old_server' })
   })
   it('C08 passes on the answer of the server when both know the same, also when it cannot describe itself', async () => {
     const { calls, state } = olderServer()

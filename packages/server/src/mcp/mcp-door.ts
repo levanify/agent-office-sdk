@@ -55,7 +55,7 @@ export const mcpRoutes = (doors: Doors) => (app: Hono): void => {
     if (isRefusal(bytes)) return refused(c, bytes)
     const asked = jsonFrom(bytes), calls = Array.isArray(asked) ? asked.length : 1
     if (isRefusal(asked)) return refused(c, asked)
-    if (calls > limits.callsInOneMessage || !doors.pace.isWithin('key', key, calls - 1) || !doors.pace.isWithin('person', `${who.organisation_id} ${who.person_id}`, calls - 1)) return refused(c, refuse('too_many', 'This is too much at once. Send fewer calls'))
+    if (calls > limits.callsInOneMessage || !doors.pace.isWithin('key', key, calls - 1) || !doors.pace.isWithin('person', `${who.organisation_id} ${who.person_id}`, calls - 1) || !doors.pace.isWithin('organisation', who.organisation_id, calls - 1, who.requests ?? undefined)) return refused(c, refuse('too_many', 'This is too much at once. Send fewer calls'))
     const server = serverFor(doors, who, key), transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
     await server.connect(transport)
     const answer = await transport.handleRequest(new Request(c.req.url, { method: 'POST', headers: c.req.raw.headers, body: Buffer.from(bytes) }))

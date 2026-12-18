@@ -18,7 +18,7 @@ function pointsIn(cache: Element | undefined, read: (text: string) => Value, dou
     values[index] = read(v?.children.length === 1 && typeof text === 'string' ? text : textOf(v))
     if (code !== undefined) formats.push([index, code])
   }
-  return { values, formats }
+  return { values, formats: formats.sort(([a], [b]) => a - b) }
 }
 const asNumber = (text: string): Value => { const n = Number(text); return text.trim() === '' ? null : Number.isFinite(n) ? n : text }
 const asText = (text: string): Value => text
@@ -45,7 +45,7 @@ export function readLabels(cat: Element | undefined, doubts: Doubts): RowLabels 
     return { kind: 'levels', levels: all.length === 0 ? [[]] : all, from: textOf(child(levels, 'c:f')) }
   }
   const numbers = readNumbers(cat, doubts), texts = numbers === undefined ? readTexts(cat, doubts) : undefined
-  if (numbers !== undefined) return { kind: 'numbers', levels: [numbers.values], from: numbers.from, format: numbers.format }
+  if (numbers !== undefined) return { kind: 'numbers', levels: [numbers.values], from: numbers.from, format: numbers.format, formats: numbers.formats }
   return texts === undefined ? { kind: 'none', levels: [] } : { kind: 'text', levels: [texts.values], from: texts.from }
 }
 export function readName(tx: Element | undefined): Name | undefined {

@@ -1,10 +1,9 @@
 import { isRefusal, type CameBack } from '@office/core'
-import { atNine, done, openSheet, type OpenSheet } from '../changing/on-the-rich-workbook.ts'
+import { atNine, cameBack, done, openSheet, type OpenSheet } from '../changing/on-the-rich-workbook.ts'
 import { doing, type Asked } from '../changing/trying-edits.ts'
 import { opened, written } from '../file/made-file.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
 import type { Copy } from '../file/what-leaves.ts'
-import { cameBack } from '../public.ts'
 import { savedByExcel, type Habits } from './excel-saves.ts'
 
 export interface Trip { readonly told: CameBack; readonly after: OpenSheet; readonly came: Uint8Array; readonly mine: Uint8Array }

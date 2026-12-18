@@ -6,9 +6,13 @@ import { Loads, Nothing, Wrong } from '../controls/loads.tsx'
 import { carriesItems, carryItems, itemsCarried } from '../hooks/carrying.ts'
 import { moveToRow, takesFiles } from '../hooks/page.ts'
 import { useConnection, useMe, useOffice } from '../hooks/use-office.ts'
+import { useMoments } from '../hooks/moment.ts'
+import { useStore } from '../hooks/use-store.ts'
 import { useWork } from '../hooks/use-work.ts'
 import { Sharing } from '../controls/sharing.tsx'
 import { EntryRow } from './entry-row.tsx'
+import { inOrder } from './in-order.ts'
+import { NewestFirst } from './last-changed.tsx'
 import { MoveTo } from './move-to.tsx'
 import { NewMenu } from './new-menu.tsx'
 import { useMoving, useUploads } from './use-files.ts'
@@ -18,7 +22,7 @@ type Asking = { readonly kind: 'rename'; readonly entry: Entry } | { readonly ki
 export function FolderInside({ path }: { readonly path: readonly Entry[] }): ReactNode {
   const { library, prepare, follow, say } = useConnection(), office = useOffice(), me = useMe(), [space] = path, here = path.at(-1)
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set()), [asking, setAsking] = useState<Asking | undefined>(undefined), [over, setOver] = useState(false)
-  const work = useWork(), move = useMoving(), uploads = useUploads((ids) => { const [only, another] = ids; if (only !== undefined && another === undefined) office.open(only) })
+  const moments = useMoments(), order = useStore(library.order), work = useWork(), move = useMoving(), uploads = useUploads((ids) => { const [only, another] = ids; if (only !== undefined && another === undefined) office.open(only) })
   if (space === undefined || here === undefined) return null
   const take = (files: readonly File[]): void => {
     const good = files.filter((file) => kindOfName(file.name) !== undefined)
@@ -71,16 +75,16 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
     <Wrong failure={work.failure} />
     {uploads.sending.length === 0 ? null : <ul className="ao-sending" aria-label="Files being sent">{uploads.sending.map((file) => <li key={file.name} data-failed={file.failure === undefined ? undefined : 'yes'}><span>{file.name}</span><span>{file.failure?.message ?? 'Sending and reading'}</span></li>)}{uploads.sending.every((file) => file.failure !== undefined) ? <li><Press says="Close this list" onPress={uploads.clear} /></li> : null}</ul>}
     <Loads from={library.inside.of(here.id)} says="Getting the files" lines={8}>{({ entries, more }) => {
-      const sorted = [...entries.filter((e) => !isFile(e.kind)), ...entries.filter((e) => isFile(e.kind))], picked = sorted.filter((e) => chosen.has(e.id))
+      const sorted = inOrder(entries, order), picked = sorted.filter((e) => chosen.has(e.id))
       if (sorted.length === 0) return <Nothing title="Nothing in here yet"><p>Drop Excel, PowerPoint, Word or CSV files here, or make a new one</p></Nothing>
       return <>
-        <div className="ao-chosen" data-some={picked.length > 0 ? 'yes' : undefined}>{picked.length === 0 ? <span>{sorted.length === 1 ? '1 item' : `${sorted.length} items`}</span> : <><span>{picked.length} chosen</span><Press says="Move" icon="folder" onPress={() => { setAsking({ kind: 'move', entries: picked }) }} /><Press says="Move to the bin" icon="bin" onPress={() => { bin(picked) }} /><Press says="Choose none" onPress={() => { setChosen(new Set()) }} /></>}</div>
+        <div className="ao-chosen" data-some={picked.length > 0 ? 'yes' : undefined}>{picked.length === 0 ? <><span>{sorted.length === 1 ? '1 item' : `${sorted.length} items`}</span><NewestFirst /></> : <><span>{picked.length} chosen</span><Press says="Move" icon="folder" onPress={() => { setAsking({ kind: 'move', entries: picked }) }} /><Press says="Move to the bin" icon="bin" onPress={() => { bin(picked) }} /><Press says="Choose none" onPress={() => { setChosen(new Set()) }} /></>}</div>
         <ul className="ao-rows">{sorted.map((entry) => {
           const { kind } = entry
-          return <EntryRow key={entry.id} entry={entry} chosen={chosen.has(entry.id)} items={itemsFor(entry)} onOpen={() => { open(entry) }} onNear={() => { if (kind === 'folder' || kind === 'workspace') library.inside.near(entry.id); else prepare(kind) }} onChoose={(how) => { choose(sorted, entry, how) }} onKey={press(sorted, entry)}
+          return <EntryRow key={entry.id} entry={entry} moments={moments} chosen={chosen.has(entry.id)} items={itemsFor(entry)} onOpen={() => { open(entry) }} onNear={() => { if (kind === 'folder' || kind === 'workspace') library.inside.near(entry.id); else prepare(kind) }} onChoose={(how) => { choose(sorted, entry, how) }} onKey={press(sorted, entry)}
             onCarry={(event) => { carryItems(event, pick(sorted, entry).map((e) => e.id)) }} onDrop={kind === 'folder' ? dropOn(sorted, entry) : undefined} onDragOver={kind === 'folder' ? (event) => { if (carriesItems(event)) event.preventDefault() } : undefined} />
         })}</ul>
-        {more ? <p className="ao-hint">Only the first {entries.length} are shown. Search finds the rest</p> : null}
+        {more ? <p className="ao-hint">Only the first {entries.length} by name are shown. Search finds the rest</p> : null}
       </>
     }}</Loads>
     {over ? <div className="ao-drop-here">Drop to add to &quot;{here.title}&quot;</div> : null}

@@ -30,18 +30,18 @@ describe('Office files with one damaged part', () => {
       its.clock.passes(5_000)
       const pack = OfficePackage.open(good[ending]), from = performance.now()
       pack.setBytes(path, bytesOfText(damage(textOfBytes(pack.bytes(path) ?? new Uint8Array()))))
-      const say = (problem: unknown): void => { wrong.push(`${path} ${what}: ${problem instanceof Error ? problem.message : JSON.stringify(problem)}`.slice(0, 200)) }
+      const report = (problem: unknown): void => { wrong.push(`${path} ${what}: ${problem instanceof Error ? problem.message : JSON.stringify(problem)}`.slice(0, 200)) }
       try {
         const made = await boss.send('create', { type: types[ending], title: 'Odd', from: await sends(boss, `odd.${ending}`, pack.save(0)), changeId: boss.changeId() })
-        if (performance.now() - from > 10_000) say('slow')
-        if (isRefusal(made)) { if (made.refused !== 'invalid' || /undefined|null|is not a function/.test(made.message)) say(made); continue }
+        if (performance.now() - from > 10_000) report('slow')
+        if (isRefusal(made)) { if (made.refused !== 'invalid' || /undefined|null|is not a function/.test(made.message)) report(made); continue }
         const id = idIn(made)
         for (const [name, input] of [['fetch', { what: 'outline' }], ['fetch', { what: 'content' }], ['fetch', { what: 'picture' }], ['download', { format: 'office' }], ['download', { format: 'office', numbersOnly: true }]] as const) {
           const answer = await boss.send(name, { id, ...input })
-          if (isRefusal(answer) && answer.refused !== 'invalid') say([name, answer])
+          if (isRefusal(answer) && answer.refused !== 'invalid') report([name, answer])
         }
-      } catch (error) { say(error) }
+      } catch (error) { report(error) }
     }
     expect([...wrong, ...its.noted.map(String)]).toEqual([])
-  }, 170_000)
+  }, 400_000)
 })

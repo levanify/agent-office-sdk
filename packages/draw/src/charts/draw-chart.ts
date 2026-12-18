@@ -14,10 +14,11 @@ import { drawAreas, drawDots, drawLines } from './draw-lines.ts'
 import { drawRound } from './draw-pies.ts'
 import { tableFor } from './draw-table.ts'
 import { ChartWords } from './chart-words.ts'
-import { labelTextsOf, nameOf, shownSeries } from './find-in-chart.ts'
+import { nameOf, shownSeries } from './find-in-chart.ts'
+import { labelTextsOf, shownAt } from './formats-of-values.ts'
 import { LookPainter } from './paint-looks.ts'
 import { manual, manualFrame, SpacePlanner, type PlotSpace, type Side } from './plot-space.ts'
-import { numberAt, shown } from './chart-scales.ts'
+import { numberAt } from './chart-scales.ts'
 import type { ChartTheme } from './theme-colours.ts'
 
 export interface DrawnChart { readonly instructions: readonly Instruction[]; readonly notExact: readonly string[] }
@@ -43,12 +44,12 @@ function drawGroups(spec: ChartSpec, plot: Extract<Plot, { readonly kind: 'axes'
   })
 }
 function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): readonly Instruction[] {
-  const { plot } = spec, list = shownSeries(spec), all = seriesOf(spec), texts = plot.kind === 'dots' ? [] : plot.rows.keys.map((_, i) => labelTextsOf(plot.rows.labels, i)), numeric = plot.kind === 'dots' ? undefined : plot.rows.labels.kind === 'numbers' ? plot.rows.labels : undefined
+  const { plot } = spec, list = shownSeries(spec), all = seriesOf(spec), texts = plot.kind === 'dots' ? [] : plot.rows.keys.map((_, i) => labelTextsOf(plot.rows.labels, i, spec.from1904))
   return drawn.flatMap((d) => d.marks).flatMap((m) => {
     const series = all.find((s) => s.number === m.series)
     if (series?.labels === undefined) return []
     const dots = 'keys' in series ? series : undefined, key = dots === undefined ? (plot.kind === 'dots' ? undefined : plot.rows.keys[m.row]) : dots.keys[m.row], values = 'keys' in series ? series.y : series.values
-    const category = dots !== undefined ? shown(numberAt(dots.x, m.row) ?? null, dots.x.format ?? 'General', spec.from1904) : numeric === undefined ? texts[m.row] ?? '' : shown(numeric.levels[0]?.[m.row] ?? null, numeric.format ?? 'General', spec.from1904)
+    const category = dots !== undefined ? shownAt(dots.x, m.row, spec.from1904) : texts[m.row] ?? ''
     const ready = key === undefined ? undefined : labels.ready({ series, name: nameOf(series, list.indexOf(series)), key, row: m.row, category, value: values, size: dots?.size, place: m.place, usual: m.usual }, series.labels)
     return ready === undefined ? [] : labels.draw(ready)
   })
@@ -56,7 +57,7 @@ function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): 
 function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): readonly Instruction[] {
   const { spec } = chart, { plot, table } = spec, { words, looks, labels } = pens
   if (plot.kind === 'pie' || plot.kind === 'rings') {
-    const given = manualFrame(spec.layout, whole), drawn = drawRound(plot, given ?? { x: area.x + 4, y: area.y + 4, width: Math.max(10, area.width - 8), height: Math.max(10, area.height - 8) }, given !== undefined && valueOf(child(spec.layout, 'c:manualLayout'), 'c:layoutTarget') === 'inner', looks, labels)
+    const given = manualFrame(spec.layout, whole), drawn = drawRound(plot, spec.from1904, given ?? { x: area.x + 4, y: area.y + 4, width: Math.max(10, area.width - 8), height: Math.max(10, area.height - 8) }, given !== undefined && valueOf(child(spec.layout, 'c:manualLayout'), 'c:layoutTarget') === 'inner', looks, labels)
     return [...drawn.instructions, ...drawn.labels]
   }
   const below = table === undefined ? undefined : tableFor(spec, table, words, looks, whole.width), space = new SpacePlanner(spec, words, whole).plan(area, below?.height ?? 0, below?.aside ?? 0), { first, second, frame } = space, inside = rectangle(frame.x, frame.y, frame.width, frame.height)

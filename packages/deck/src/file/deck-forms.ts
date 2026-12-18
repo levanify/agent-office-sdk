@@ -7,5 +7,5 @@ export const deckForms: readonly DeckForm[] = [
   { main: `${macros}.presentation.macroEnabled.main+xml`, plain: `${show}.main+xml`, type: `${macros}.presentation.macroEnabled.12`, ending: 'pptm' }, { main: `${macros}.template.macroEnabled.main+xml`, plain: `${template}.main+xml`, type: `${macros}.template.macroEnabled.12`, ending: 'potm' },
   { main: `${macros}.slideshow.macroEnabled.main+xml`, plain: `${slideshow}.main+xml`, type: `${macros}.slideshow.macroEnabled.12`, ending: 'ppsm' },
 ] as const
-export const endings: readonly string[] = deckForms.map((f) => f.ending)
+export const endings = ['pptx', 'potx', 'ppsx', 'pptm', 'potm', 'ppsm'] as const
 export const formOf = (type: string): DeckForm | undefined => deckForms.find((f) => f.main.toLowerCase() === type.toLowerCase())

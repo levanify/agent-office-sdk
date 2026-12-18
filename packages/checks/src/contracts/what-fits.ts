@@ -44,7 +44,7 @@ function fields(wide: Shape, narrow: Shape, at: string, say: Say): void {
   if (wide.propertyNames !== undefined && isOpen) mustAccept(wide.propertyNames, narrow.propertyNames ?? {}, `${at}.name`, say)
   if (isOpen) for (const [name, part] of Object.entries(knows)) if (own(gets, name) === undefined) { if (sent === undefined) say(`${at}.${name}`, 'meaning', 'gets a meaning that it did not have'); else mustAccept(part, sent, `${at}.${name}`, say) }
 }
-const accepts = (wide: Shape, narrow: Shape): boolean => { let fits = true; mustAccept(wide, narrow, '', () => { fits = false }); return fits }
+export const accepts = (wide: Shape, narrow: Shape): boolean => { let fits = true; mustAccept(wide, narrow, '', () => { fits = false }); return fits }
 
 export function mustAccept(wide: Shape, narrow: Shape, at: string, say: Say): void {
   if (isSame(wide, narrow)) return

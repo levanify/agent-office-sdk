@@ -54,6 +54,7 @@ const onlyTypes = (choices: readonly Shape[]): readonly Kind[] | undefined => {
 export function readShape(written: unknown, at = ''): Shape {
   const read = Written.safeParse(written)
   if (!read.success) throw new NotUnderstood(at, `says something that this check does not know: ${read.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join(', ').slice(0, 300)}`)
+  for (const name of Object.keys(read.data.properties ?? {})) if (!/^[A-Za-z][A-Za-z0-9]*$/.test(name)) throw new NotUnderstood(at, `has a field called "${name}". A name holds only letters and digits, or its place could be taken for another one`)
   const { type, anyOf, oneOf, properties, additionalProperties: more, propertyNames, items, prefixItems, 'x-known': known, 'x-forms': forms, $schema: _s, title: _t, examples: _e, readOnly: _r, ...rest } = read.data, choices = anyOf ?? oneOf
   const about = { ...(rest.description === undefined ? {} : { description: rest.description }), ...(rest.default === undefined ? {} : { default: rest.default }) }
   if (choices !== undefined) {

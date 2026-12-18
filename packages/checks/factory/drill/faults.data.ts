@@ -60,20 +60,20 @@ export const faults: readonly Fault[] = [
     happened: 'It wrote 28 April and 28 May',
   },
   {
+    name: 'minus-one-and-a-half', file: 'packages/sheet/src/values/typed-number.ts', serious: 'a wrong number',
+    from: "(parts[1] === '-' ? -1 : 1) * (Number(parts[2]) + Number(parts[3]) / below)",
+    to: "(parts[1] === '-' ? -1 : 1) * Number(parts[2]) + Number(parts[3]) / below",
+    did: 'I typed -1 1/2 into a cell',
+    expected: 'Minus one and a half',
+    happened: 'The cell holds minus a half',
+  },
+  {
     name: 'capitals-in-a-list', file: 'packages/sheet/src/changing/series.ts', serious: null,
     from: 'return upper ? word.toUpperCase() : word',
     to: 'return word',
     did: 'I typed JAN into a cell and dragged it to the right',
     expected: 'FEB, MAR, APR in capitals',
     happened: 'It wrote Feb, Mar, Apr',
-  },
-  {
-    name: 'sorted-by-a-neighbour', file: 'packages/sheet/src/changing/sort-rows.ts', serious: 'a wrong number',
-    from: "result: onlyOwnRow(cell.formula, sheet.id, row) ? cell.result : { state: 'missing' } }",
-    to: 'result: cell.result }',
-    did: 'I sorted rows in which a formula uses the result of the row above, such as a running total',
-    expected: 'The running totals are worked out for the new order',
-    happened: 'The old totals moved along with their rows, and are wrong now',
   },
   {
     name: 'spacing-of-turned-shapes', file: 'packages/deck/src/edits/shapes/arrange-shapes.ts', serious: null,

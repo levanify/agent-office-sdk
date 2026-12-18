@@ -19,8 +19,8 @@ function isAsked(first: Situation['one'], second: Situation['one']): boolean {
 
 describe('two people change one plan, and neither has seen what the other did', () => {
   const all = situations()
-  it('E03 has the 51 situations that the rule was tried on', () => { expect(all).toHaveLength(51) })
-  for (const { says, one, other, asks } of all) it(`E03 ${asks ? 'asks' : 'saves both'}: ${says}`, () => {
+  it('E03 has the 65 situations that the rule was tried on', () => { expect(all).toHaveLength(65) })
+  for (const { says, one, other, asks, gap = 'E03' } of all) it(`${gap} ${asks ? 'asks' : 'saves both'}: ${says}`, () => {
     expect([isAsked(one, other), isAsked(other, one)]).toEqual([asks, asks])
   })
 })

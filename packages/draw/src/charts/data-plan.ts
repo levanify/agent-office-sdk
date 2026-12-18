@@ -1,8 +1,9 @@
 import { linesOf, rowsOf, type Chart } from './chart.ts'
 import type { ChartSpec, Data, Finance, Line, Value } from './chart-spec.ts'
 import { givenLines } from './derived.ts'
+import { formatAt } from './formats-of-values.ts'
 
-export interface PlacesOf { readonly all: string; readonly hidden: string | undefined; readonly cells: readonly (readonly string[])[] }
+export interface PlacesOf { readonly all: string; readonly hidden: string | undefined; readonly cells: readonly (readonly string[])[]; readonly formats?: readonly (readonly (string | undefined)[])[] }
 export type PlacesAt = (from: string) => PlacesOf | undefined
 export interface SourceRun { readonly all: string; readonly hidden: string | undefined; readonly cells: readonly (string | undefined)[] }
 export interface Given { readonly name: string; readonly run: SourceRun | undefined; readonly values: readonly Value[]; readonly formats: readonly (string | undefined)[] }
@@ -25,8 +26,8 @@ function labelsFor(spec: ChartSpec, placesAt: PlacesAt, across: boolean | undefi
   if (rows === undefined || rows.labels.kind === 'none') return []
   const { labels, keys } = rows, places = labels.from === undefined ? undefined : placesAt(labels.from), depth = labels.levels.length, tall = places?.cells.length === depth, wide = places?.cells[0]?.length === depth, flat = tall === wide ? across === true : tall
   return labels.levels.map((level, i): Given => {
-    const place = depth - 1 - i, cells = places === undefined ? [] : flat ? places.cells[place] ?? [] : places.cells.map((row) => row[place])
-    return { name: depth === 1 ? 'Label' : `Label ${place + 1}`, values: level, formats: keys.map(() => (labels.kind === 'numbers' ? labels.format : undefined)), run: places === undefined ? undefined : { all: places.all, hidden: places.hidden, cells: keys.map((_, row) => cells[row]) } }
+    const place = depth - 1 - i, inLevel = <T>(table: readonly (readonly T[])[]): readonly (T | undefined)[] => (flat ? table[place] ?? [] : table.map((row) => row[place])), cells = inLevel(places?.cells ?? []), codes = inLevel(places?.formats ?? [])
+    return { name: depth === 1 ? 'Label' : `Label ${place + 1}`, values: level, formats: keys.map((_, row) => (labels.kind === 'numbers' ? formatAt(labels, row) : labels.kind === 'levels' && codes[row] !== 'General' ? codes[row] : undefined)), run: places === undefined ? undefined : { all: places.all, hidden: places.hidden, cells: keys.map((_, row) => cells[row]) } }
   }).toReversed()
 }
 const aboutOf = (spec: ChartSpec, finance: Finance | undefined, given: readonly Line[]): PlanKind => {

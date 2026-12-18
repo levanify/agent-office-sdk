@@ -9,7 +9,7 @@ type Definition<Name extends ActionName> = (typeof actions)[Name]
 export type InputOf<Name extends ActionName> = Omit<z.input<Definition<Name>['input']>, 'changeId' | 'request' | 'seen'> & { readonly changeId?: string; readonly request?: string; readonly seen?: readonly string[] }
 type Replies = { readonly [Name in ActionName]: z.output<Definition<Name>['reply']> }
 export type ReplyOf<Name extends ActionName> = Replies[Name]
-const replies: { readonly [Name in ActionName]: z.ZodType<Replies[Name]> } = {
+const replies: Readonly<{ readonly [Name in ActionName]: z.ZodType<Replies[Name]> }> = {
   search: actions.search.reply, fetch: actions.fetch.reply, download: actions.download.reply, open: actions.open.reply, upload: actions.upload.reply, create: actions.create.reply, edit: actions.edit.reply,
   undo: actions.undo.reply, restore: actions.restore.reply, merge: actions.merge.reply, share: actions.share.reply, delete: actions.delete.reply, decide: actions.decide.reply,
 }
@@ -83,7 +83,11 @@ export class Calls {
     }
   }
   async #described(): Promise<Described | undefined> {
-    try { return await this.read(await this.send({ method: 'GET', path: '/v1/description' }), Described) } catch { this.#server = undefined; return undefined }
+    try { return await this.read(await this.send({ method: 'GET', path: '/v1/description' }), Described) } catch (error) {
+      if (!(error instanceof Failure)) throw error
+      this.#server = undefined
+      return undefined
+    }
   }
   async #checked(answer: Answered): Promise<Answered> {
     if (answer.status >= 200 && answer.status < 300) return answer

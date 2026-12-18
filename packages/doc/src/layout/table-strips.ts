@@ -72,12 +72,12 @@ function cellPart({ seat, row, laid, heights, seats, x, width }: PartAsk): CellP
   const { look, deep, placed, height } = own, over = heights.slice(from, row).reduce((a, b) => a + b, 0), all = heights.slice(from, from + deep).reduce((a, b) => a + b, 0), here = heights[row] ?? 0, free = Math.max(0, all - height), lead = look.lines.top?.width ?? 0
   const down = look.margin.top + (look.vertical === 'center' ? free / 2 : look.vertical === 'bottom' ? free : Math.min(lead, free)), joined = row + 1 < from + deep
   const inside = deep === 1 ? placed.map((p) => ({ ...p, y: p.y + down })) : placed.flatMap((p) => { const y = p.y + down - over; return (y >= 0 || row === from) && (y < here || !joined) ? [{ ...p, y }] : [] })
-  const upper = above === undefined ? undefined : lineBelow(laid, above, row - 1), leftward = before === undefined ? undefined : laid[from]?.get(before.column)?.look.lines.right
+  const upper = above === undefined ? undefined : cellOver(laid, above, row - 1)?.look.lines.bottom, leftward = before === undefined ? undefined : cellOver(laid, before, row)?.look.lines.right
   const lines: Edges<Line | undefined> = { top: row > from ? undefined : heavier(look.lines.top, upper), left: heavier(look.lines.left, leftward), bottom: joined ? undefined : look.lines.bottom, right: look.lines.right }
   return { block, column: seat.column, columns: seat.wide, x, width, fill: look.fill, lines, top: look.margin.top, bottom: look.margin.bottom, left: look.margin.left, inside, joined }
 }
-function lineBelow(laid: readonly ReadonlyMap<number, LaidCell>[], seat: Seat, row: number): Line | undefined {
-  for (let r = row; r >= 0; r--) { const own = laid[r]?.get(seat.column); if (own !== undefined) return own.look.lines.bottom }
+function cellOver(laid: readonly ReadonlyMap<number, LaidCell>[], seat: Seat, row: number): LaidCell | undefined {
+  for (let r = row; r >= 0; r--) { const own = laid[r]?.get(seat.column); if (own !== undefined) return own }
   return undefined
 }
 

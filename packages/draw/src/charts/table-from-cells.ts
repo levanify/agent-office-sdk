@@ -1,5 +1,6 @@
 import type { NewData, NewSeries } from './new-data.ts'
 import { formatNumber, isDateFormat, readFormat } from '../locale/number-format.ts'
+import { formatsOf } from './formats-of-values.ts'
 import { errorTexts } from './chart-rules.data.ts'
 import type { Data, Name, RowLabels, Value } from './chart-spec.ts'
 import type { CellBlock } from './has-charts.ts'
@@ -27,12 +28,13 @@ export function shapeOf(block: CellBlock): Shape {
   let labels = 0
   while (labels < width - 1 && textual(labels, rows)) labels++
   if (labels === 0 && width > 1 && (dated(0) || (heading && isBlank(corner) && !top.slice(1).every(isBlank)))) labels = 1
+  const outer = rows.map((r) => r[0] ?? null), groups = outer.some(isBlank) || new Set(outer).size < outer.length
+  if (labels === 1 && groups && dated(0)) while (labels < width - 1 && textual(labels, rows)) labels++
   return { heading, labels }
 }
 const column = (block: CellBlock, c: number, from: number): Data => {
-  const values = block.values.slice(from).map((r) => r[c] ?? null), codes = block.formats.slice(from).map((r) => r[c]), format = codes.find((f, i) => f !== undefined && typeof values[i] === 'number') ?? 'General'
-  const formats = codes.flatMap((f, i): readonly (readonly [number, string])[] => (f !== undefined && f !== format && typeof values[i] === 'number' ? [[i, f]] : []))
-  return { values, format, formats: formats.length === 0 ? undefined : formats, from: block.from(from, c, block.values.length - 1, c) }
+  const values = block.values.slice(from).map((r) => r[c] ?? null), codes = block.formats.slice(from).map((r) => r[c])
+  return { values, ...formatsOf(values, codes), from: block.from(from, c, block.values.length - 1, c) }
 }
 function moreAcross(block: CellBlock): boolean {
   const { heading, labels } = shapeOf(block), rows = block.values.length - (heading ? 1 : 0), columns = (block.values[0]?.length ?? 0) - labels
@@ -48,7 +50,7 @@ export function tableFrom(block: CellBlock, seriesIn: SeriesIn | undefined, addr
   const turned = across ? flipped(block) : block, { heading, labels: count } = shapeOf(turned), start = afterSpacers(turned, heading ? 1 : 0), last = turned.values.length - 1
   const levels = Array.from({ length: count }, (_, i) => column(turned, i, start)), [first] = levels, numeric = count === 1 && first !== undefined && first.values.some((v) => typeof v === 'number') && first.values.every((v) => v === null || typeof v === 'number')
   const filled = levels.map((l, i) => l.values.map((v, r) => cellText(v, turned.formats[r + start]?.[i]))), from = count === 0 ? undefined : turned.from(start, 0, last, count - 1)
-  const labels: RowLabels = count === 0 ? { kind: 'none', levels: [] } : numeric ? { kind: 'numbers', levels: [first.values], format: first.format, from } : count === 1 ? { kind: 'text', levels: filled, from } : { kind: 'levels', levels: filled.toReversed(), from }
+  const labels: RowLabels = count === 0 ? { kind: 'none', levels: [] } : numeric ? { kind: 'numbers', levels: [first.values], format: first.format, formats: first.formats, from } : count === 1 ? { kind: 'text', levels: filled, from } : { kind: 'levels', levels: filled.toReversed(), from }
   let textsIgnored = 0
   const series = Array.from({ length: (turned.values[0]?.length ?? 0) - count }, (_, i): NewSeries => {
     const c = i + count, data = column(turned, c, start), head = turned.values[0]?.[c] ?? null, code = turned.formats[0]?.[c]

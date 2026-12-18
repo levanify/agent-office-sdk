@@ -1,6 +1,6 @@
 import type { Fault, Level } from './advice.ts'
-import { isSame, labelOf, NotUnderstood, own, readShape, walk, type Forms, type Shape } from './shape.ts'
-import { mustAccept } from './what-fits.ts'
+import { isSame, labelOf, mapOf, NotUnderstood, own, readShape, walk, type Forms, type Shape } from './shape.ts'
+import { accepts, mustAccept } from './what-fits.ts'
 
 export interface Difference { readonly level: Level; readonly place: string; readonly fault: Fault; readonly why: string }
 type Found = (place: string, fault: Fault, why: string, level?: Level) => void
@@ -14,9 +14,19 @@ export function unreadable(written: unknown): string | undefined {
     throw problem
   }
 }
-const isInForm = (place: string, left: ReadonlyMap<string, Shape>): boolean => {
-  const cuts = [...place.matchAll(/\||\.|\[/g)].map((m) => m.index), first = [...cuts.slice(1), place.length].map((end) => place.slice(0, end)).find((p) => !left.has(p)) ?? place
-  return first.slice(Math.max(first.lastIndexOf('.'), first.lastIndexOf('['), first.lastIndexOf('|'))).startsWith('|')
+type Meet = (was: Shape, is: Shape | undefined, at: string) => void
+function pairs(was: Shape, is: Shape | undefined, at: string, fits: (was: Shape, is: Shape) => boolean, meet: Meet): void {
+  meet(was, is, at)
+  if (is === undefined) return
+  const next = (a: Shape, b: Shape | undefined, below: string): void => { pairs(a, b, `${at}${below}`, fits, meet) }, map = mapOf(was)
+  for (const [name, part] of Object.entries(was.properties ?? {})) next(part, own(is.properties, name), `.${name}`)
+  if (was.items !== undefined) next(was.items, is.items, '[]')
+  for (const [i, part] of (was.prefixItems ?? []).entries()) next(part, is.prefixItems?.[i], `[${i}]`)
+  if (map !== undefined) next(map, mapOf(is), '.*')
+  for (const choice of was.anyOf ?? []) {
+    const all = is.anyOf ?? [is], fitting = all.filter((c) => fits(choice, c))
+    for (const other of fitting.length > 0 ? fitting : all.filter((c) => labelOf(c) === labelOf(choice))) next(choice, other, labelOf(choice))
+  }
 }
 function alike(a: Shape, b: Shape): readonly [Shape, Shape] {
   if ((a.anyOf === undefined) !== (b.anyOf === undefined)) return [a.anyOf === undefined ? { anyOf: [a] } : a, b.anyOf === undefined ? { anyOf: [b] } : b]
@@ -47,20 +57,20 @@ export const takesDifferently = (was: unknown, is: unknown): readonly Difference
   const before = placesOf(old), after = placesOf(now)
   mustAccept(now, old, '', found)
   twins(before, after, found)
-  for (const [place, s] of before) {
-    const next = after.get(place)
-    if (next === undefined) { if (!isInForm(place, after)) found(place, 'gone', 'was removed'); continue }
+  pairs(old, now, '', (s, next) => accepts(next, s), (s, next, place) => {
+    if (next === undefined) { found(place, 'gone', 'was removed'); return }
     if (!isSame(s.default, next.default)) found(place, 'default', `the default was ${JSON.stringify(s.default)} and is now ${JSON.stringify(next.default)}`)
     if (s.description !== next.description) found(place, 'wording', 'is described with other words', 'test with agents')
-  }
+  })
 })
 
-const bare = (field: string): readonly string[] => field.replace('?', '').split('|')
+const bare = (field: string): readonly string[] => field.replace('?', '').split(/[|/]/)
 function lessWithWord(was: Forms, is: Forms | undefined, place: string, found: Found): void {
   if (is?.by !== was.by) { found(place, 'missing', `does not say any more what comes with each ${was.by}`); return }
   const named = new Set(Object.values(was.forms).flat().flatMap(bare))
   for (const [word, promised] of Object.entries(was.forms)) {
     const now = own(is.forms, word) ?? []
+    for (const field of promised.filter((f) => f.includes('/'))) if (now.some((f) => !f.includes('/') && isSame(bare(f).toSorted(), bare(field).toSorted()))) found(place, 'meaning', `"${word}" came with only one of ${bare(field).join(' and ')}, and now can have both`)
     for (const field of promised) if (!now.some((f) => isSame(bare(f).toSorted(), bare(field).toSorted()) && (field.endsWith('?') || !f.endsWith('?')))) found(place, 'missing', `"${word}" came with ${bare(field).join(' or ')}, and now may come without it`)
     for (const field of new Set(now.flatMap(bare))) if (named.has(field) && !promised.flatMap(bare).includes(field)) found(place, 'meaning', `"${word}" never came with ${field}, and now can`)
   }
@@ -69,12 +79,11 @@ export const givesDifferently = (was: unknown, is: unknown): readonly Difference
   const before = placesOf(old), after = placesOf(now)
   mustAccept(old, now, '', (place, fault, why) => { found(place, fault === 'needed' ? 'missing' : fault, why) })
   twins(before, after, found)
-  for (const [place, s] of before) {
-    const next = after.get(place)
-    if (next === undefined) { if (!isInForm(place, after)) found(place, 'gone', 'was removed'); continue }
+  pairs(old, now, '', accepts, (s, next, place) => {
+    if (next === undefined) { found(place, 'gone', 'was removed'); return }
     const quiet = (s.known ?? []).filter((w) => next.known?.includes(w) !== true), stopped = (s.type ?? []).filter((t) => t !== 'null' && next.type?.includes(t) === false && !(t === 'number' && next.type.includes('integer')))
     if (quiet.length > 0) found(place, 'words', `"${quiet.join('", "')}" is not sent any more`)
     if (stopped.length > 0) found(place, 'kind', `${stopped.join(' and ')} is not sent any more`)
     if (s.forms !== undefined) lessWithWord(s.forms, next.forms, place, found)
-  }
+  })
 })

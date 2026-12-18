@@ -1,4 +1,5 @@
 import type { UserText } from '@office/core'
+import { asTheyStand } from '../../model/file-order.ts'
 
 export interface WordsThere { readonly text: string; readonly from: number; readonly to: number }
 export interface PlaceInFile { readonly order: readonly number[]; readonly names: readonly string[]; readonly words?: WordsThere | undefined }
@@ -25,12 +26,7 @@ function saidOf({ names, words }: PlaceInFile): string {
   const there = words === undefined ? '' : wordsAround(words), [first = '', ...rest] = there === '' ? names : [...names.slice(0, -1), there]
   return [first.slice(0, 1).toUpperCase() + first.slice(1), ...rest].join(', ')
 }
-function earlier(a: readonly number[], b: readonly number[]): number {
-  const differs = a.findIndex((n, i) => n !== b[i])
-  return differs < 0 ? a.length - b.length : b[differs] === undefined ? 1 : (a[differs] ?? 0) < (b[differs] ?? 0) ? -1 : 1
-}
 export function inFileOrder<Item extends { readonly at: UserText }>(items: readonly Item[], placeOf: (at: UserText) => PlaceInFile | undefined): readonly (Item & PlaceSaid)[] {
-  return items.map((item) => ({ item, place: placeOf(item.at) }))
-    .sort((a, b) => (a.place === undefined || b.place === undefined ? Number(a.place === undefined) - Number(b.place === undefined) : earlier(a.place.order, b.place.order)))
+  return asTheyStand(items.map((item) => ({ item, place: placeOf(item.at) })), ({ place }) => place?.order)
     .map(({ item, place }) => ({ ...item, said: place === undefined ? 'Its place is gone' : saidOf(place), gone: place === undefined }))
 }

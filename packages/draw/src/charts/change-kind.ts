@@ -93,7 +93,7 @@ function asDots(spec: ChartSpec, change: KindChange, source: Source): Chart | Re
   }
   if (sized && !(plot.kind === 'dots' && plot.sized)) return refuse('needs_data', 'A bubble chart needs x, y and a size for each point of each series. Give them as "data"')
   if (plot.kind === 'dots') { const series = each(plot.series, (s) => dressed(s, s.x, s.y, sized ? s.size : undefined, s.keys)); return dotChart({ ...spec, source }, series, sized, plot) }
-  const xs = plot.rows.labels.kind === 'numbers' ? plot.rows.labels : undefined, level = xs?.levels[0], series = some(linesOf(spec).map((s) => dressed(s, { values: level ?? [], format: xs?.format, from: xs?.from }, s.values, undefined, plot.rows.keys)))
+  const xs = plot.rows.labels.kind === 'numbers' ? plot.rows.labels : undefined, level = xs?.levels[0], series = some(linesOf(spec).map((s) => dressed(s, { values: level ?? [], format: xs?.format, formats: xs?.formats, from: xs?.from }, s.values, undefined, plot.rows.keys)))
   if (level === undefined || !level.some(isNumber) || series === undefined) return refuse('needs_data', 'A scatter chart needs x and y for each series. Give them as "data"')
   return dotChart(spec, series, false, plot)
 }
@@ -109,7 +109,7 @@ function fromDots(spec: ChartSpec, plot: Extract<Plot, { readonly kind: 'dots' }
   if (lost !== undefined) return lost
   if (given === undefined && !shared) return refuse('needs_data', 'The series have different x values, so this kind needs labels. Give them as "labels"')
   if (given !== undefined && Math.max(0, ...given.levels.map((l) => l.length)) !== count) return refuse('different_lengths', `There are ${count} points, so ${count} labels are needed`)
-  const wordy = first.x.values.some((v) => typeof v === 'string'), rows: Rows = { keys: Array.from({ length: count }, (_, i) => first.keys[i] ?? i), labels: given ?? (wordy ? { kind: 'text', levels: [first.x.values], from: first.x.from } : { kind: 'numbers', levels: [first.x.values], from: first.x.from, format: first.x.format }) }
+  const wordy = first.x.values.some((v) => typeof v === 'string'), rows: Rows = { keys: Array.from({ length: count }, (_, i) => first.keys[i] ?? i), labels: given ?? (wordy ? { kind: 'text', levels: [first.x.values], from: first.x.from } : { kind: 'numbers', levels: [first.x.values], from: first.x.from, format: first.x.format, formats: first.x.formats }) }
   const lines = each(plot.series, (s): Line => {
     const { number, name, look, marker, smooth, points, labels, kept } = s, styled = styledFor({ number, name, look, marker, smooth, points: s === first ? points : [], labels: labels === undefined ? undefined : { ...labels, points: s === first ? labels.points : [] }, kept }, plot.sized ? 'bubble' : 'dots', 'column')
     return { ...styled, values: movedLength(s.y, count) }

@@ -17,7 +17,7 @@ export const textData = (name: string, values: readonly Value[], ref: string | u
 export function labelData(labels: RowLabels, ref: string | undefined): Element | undefined {
   switch (labels.kind) {
     case 'none': return undefined
-    case 'numbers': return numberData('c:cat', { values: labels.levels[0] ?? [], format: labels.format }, ref)
+    case 'numbers': return numberData('c:cat', { values: labels.levels[0] ?? [], format: labels.format, formats: labels.formats }, ref)
     case 'text': return textData('c:cat', labels.levels[0] ?? [], ref)
     case 'levels': {
       const count = Math.max(0, ...labels.levels.map((l) => l.length))

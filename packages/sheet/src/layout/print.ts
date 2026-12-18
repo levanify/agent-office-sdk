@@ -18,6 +18,7 @@ export interface PrintOptions {
   readonly fonts: FontBook
   readonly sheets?: readonly SheetId[] | undefined
   readonly ask?: Asker | undefined
+  readonly title?: string | undefined
   readonly date?: string | undefined
   readonly time?: string | undefined
 }
@@ -71,7 +72,7 @@ function drawPage(book: WorkbookReader, { metrics, shown, scale, repeated, width
   }
   if (page.gridLines) cells.push({ kind: 'path', path: `M${headings.width} ${headings.height}H${wide}M${headings.width} ${headings.height}V${high}`, stroke: { colour: gridInk, width: 0.5 } })
   if (page.headings) cells.push(...headingInstructions(metrics, across, down, headings))
-  const usual = { family: book.style(0).font.name, size: book.style(0).font.size }, facts = { page: number, pages, sheet: sheet.name, file: book.title, date: options.date ?? '', time: options.time ?? '' }, band = { x: margins.left * inch, width: room.width }, words: Instruction[] = []
+  const usual = { family: book.style(0).font.name, size: book.style(0).font.size }, facts = { page: number, pages, sheet: sheet.name, file: options.title ?? book.title, date: options.date ?? '', time: options.time ?? '' }, band = { x: margins.left * inch, width: room.width }, words: Instruction[] = []
   for (const [text, place] of [[page.header, 'header'], [page.footer, 'footer']] as const) {
     if (text === undefined || text === '') continue
     const parts = headerParts(text, usual, facts, scale)

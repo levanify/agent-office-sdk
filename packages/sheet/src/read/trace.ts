@@ -9,6 +9,7 @@ import { shownValue, type Cell } from '../model/cell.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { formulaText, shownText } from './cell-reply.ts'
 import { numbersIn, withoutSource } from './checks.ts'
+import { CitedCells } from './cited-cells.ts'
 import { boxName, cellName, notThere, spotAt } from './places.ts'
 
 export interface TraceStep { readonly place: string; readonly from: string; readonly depth?: number; readonly value?: string; readonly link?: string }
@@ -19,13 +20,13 @@ interface Reach { readonly sheet: SheetReader; readonly box: Box }
 
 class Tracing {
   readonly #steps: TraceStep[] = []
-  readonly #cited = new Map<string, readonly Cited[]>()
+  readonly #cited: CitedCells<Cited>
   readonly #book: WorkbookReader
   readonly #most: number
   readonly #done = new Set<string>()
   readonly #way = new Set<string>()
   readonly #reads: FormulaReads
-  constructor(book: WorkbookReader, most: number) { this.#book = book; this.#most = most; this.#reads = new FormulaReads(book); this.#cite() }
+  constructor(book: WorkbookReader, most: number) { this.#book = book; this.#most = most; this.#reads = new FormulaReads(book); this.#cited = new CitedCells(book, citedIn(book)) }
   get steps(): readonly TraceStep[] { return this.#steps }
   get full(): boolean { return this.#steps.length >= this.#most }
   readonly cell = (sheet: SheetReader, row: number, column: number, depth: number): void => {
@@ -33,7 +34,7 @@ class Tracing {
     const place = cellName(sheet, row, column), rowKey = sheet.rows.keyAt(row), columnKey = sheet.columns.keyAt(column), cell = rowKey === undefined || columnKey === undefined ? undefined : sheet.cell(rowKey, columnKey), value = cell === undefined ? '' : shownText(this.#book, cell)
     const add = (from: string, link?: string): void => { this.#steps.push({ place, from, depth, ...(value === '' ? {} : { value }), ...(link === undefined ? {} : { link }) }) }
     if (this.#way.has(place)) { add('A circle: this number depends on itself'); return }
-    const cited = this.#cited.get(place) ?? []
+    const cited = this.#cited.at(sheet, row, column)
     if (cell?.formula === undefined) { for (const c of cited) add(c.from, c.link); if (cited.length === 0) add(ending(cell)); return }
     if (this.#done.has(place)) { add('Shown above'); return }
     this.#done.add(place)
@@ -42,11 +43,6 @@ class Tracing {
     this.#way.add(place)
     if (depth < deepest) for (const reach of this.#inputs(sheet, cell, row, column)) this.#range(reach, depth + 1)
     this.#way.delete(place)
-  }
-  #cite(): void {
-    const { links, sources } = this.#book.margin, add = (anchor: (typeof links)[number]['at'], said: Cited): void => { const at = this.#book.addressOf(anchor); if (at !== undefined) this.#cited.set(at, [...this.#cited.get(at) ?? [], said]) }
-    for (const l of links) add(l.at, { from: 'Linked from another file', link: l.id })
-    for (const s of sources) add(s.at, { from: ['A source', s.web, s.upload, s.page === undefined ? undefined : `page ${s.page}`, s.quote === undefined ? undefined : `"${s.quote}"`, s.note].filter((x) => x !== undefined).join(', ') })
   }
   #outside(sheet: SheetReader, cell: Cell): readonly string[] {
     if (cell.formula === undefined) return []
@@ -77,13 +73,17 @@ class Tracing {
         const column = sheet.columns.positionOf(columnKey)
         if (column === undefined || column < box.fromColumn || column > box.toColumn) continue
         if (cell.formula !== undefined) worked.push([row, column])
-        else if (typeof cell.typed === 'number') { if (this.#cited.has(cellName(sheet, row, column))) cited.push([row, column]); else typed++ }
+        else if (typeof cell.typed === 'number') { if (this.#cited.at(sheet, row, column).length > 0) cited.push([row, column]); else typed++ }
       }
     }
     this.#steps.push({ place, from: `A range with ${worked.length} formulas and ${typed + cited.length} typed numbers${typed === 0 ? '' : `, ${typed} of them without a source`}`, depth })
     for (const [row, column] of [...cited, ...worked].slice(0, mostInRange)) this.cell(sheet, row, column, depth + 1)
   }
 }
+const citedIn = ({ margin: { links, sources } }: WorkbookReader): readonly (readonly [string, Cited])[] => [
+  ...links.map((l) => [l.at, { from: 'Linked from another file', link: l.id }] as const),
+  ...sources.map((s) => [s.at, { from: ['A source', s.web, s.upload, s.page === undefined ? undefined : `page ${s.page}`, s.quote === undefined ? undefined : `"${s.quote}"`, s.note].filter((x) => x !== undefined).join(', ') }] as const),
+]
 function ending(cell: Cell | undefined): string {
   const value = shownValue(cell)
   return cell?.spilledFrom !== undefined ? 'Filled by a formula in another cell' : value === null ? 'An empty cell' : typeof value === 'number' ? 'A number typed here or in the uploaded file, without a source' : 'Text typed here or in the uploaded file'

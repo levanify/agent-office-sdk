@@ -4,7 +4,7 @@ import { cosine, sine } from '../layout/turning.ts'
 import type { Labels, Line, Plot } from './chart-spec.ts'
 import { numberAt } from './chart-scales.ts'
 import type { Asked, LabelPainter, ReadyLabel } from './draw-data-labels.ts'
-import { labelTextsOf } from './find-in-chart.ts'
+import { labelTextsOf } from './formats-of-values.ts'
 import { strokeOf, type LookPainter } from './paint-looks.ts'
 import { looksOf } from './point-looks.ts'
 import { isDark, themeShade } from './theme-colours.ts'
@@ -43,8 +43,8 @@ function spread(list: readonly Placed[], frame: Frame): readonly Placed[] {
   return [...out, ...list.filter((p) => !p.outside || p.label.moved)]
 }
 export interface PieParts { readonly instructions: readonly Instruction[]; readonly labels: readonly Instruction[] }
-export function drawRound(plot: Round, area: Frame, fixed: boolean, looks: LookPainter, painter: LabelPainter): PieParts {
-  const keys = plot.rows.keys, all = plot.kind === 'pie' ? [plot.shown] : plot.series, labelled = plot.kind === 'pie' && plot.shown.labels !== undefined && !plot.shown.labels.gone, texts = keys.map((_, row) => labelTextsOf(plot.rows.labels, row))
+export function drawRound(plot: Round, from1904: boolean, area: Frame, fixed: boolean, looks: LookPainter, painter: LabelPainter): PieParts {
+  const keys = plot.rows.keys, all = plot.kind === 'pie' ? [plot.shown] : plot.series, labelled = plot.kind === 'pie' && plot.shown.labels !== undefined && !plot.shown.labels.gone, texts = keys.map((_, row) => labelTextsOf(plot.rows.labels, row, from1904))
   const readyFor = (slice: Slice): ReadyLabel | undefined => { const { series: s, row, key, share } = slice, fill = flatFill(looksOf(s, plot.varied, looks.theme).point(key, row).look, looks.theme, looksOf(s, plot.varied, looks.theme).point(key, row).usual), own: Labels | undefined = s.labels, place = own?.place, inside = plot.kind === 'rings' || place === 'centre' || place === 'inside_end' || (place === undefined && share > 0.08); return painter.ready({ series: s, name: s.name?.text ?? '', key, row, category: texts[row] ?? '', value: s.values, share, usual: plot.kind === 'rings' ? 'ctr' : 'bestFit', colour: inside && own?.words === undefined && fill !== undefined && isDark(fill.colour) ? themeShade('bg1', looks.theme).colour : undefined, place: (p) => asked(slice, p) }, own) }
   const centre = { x: area.x + area.width / 2, y: area.y + area.height / 2 }, room = Math.min(area.width, area.height) / 2, trial = { ...centre, inner: 0, outer: room }
   const ready = (outer: number): readonly Placed[] => { const at = { ...centre, inner: 0, outer }; return slicesOf(plotFirst(plot), keys, plot.turned, at).flatMap((slice) => { const label = readyFor(slice); return label === undefined ? [] : [settle(slice, label)] }) }

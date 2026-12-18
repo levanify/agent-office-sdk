@@ -17,6 +17,6 @@ export function saidBy(book: WorkbookReader): ReadonlyMap<string, string> {
     const { merges, tables, notes, links, inputRules, formatRules, filter, drawings, sparklines } = sheet.parts
     said.set(`${sheet.name} parts`, JSON.stringify([merges.length, tables.map((t) => t.name), notes.map((n) => n.text).sort(), links.map((l) => l.to), inputRules.length, formatRules.length, filter === null, drawings.map((d) => d.name).sort(), sparklines.length]))
   }
-  said.set('comments', JSON.stringify(book.margin.comments.map((c) => [c.text, c.open, c.replies.map((r) => r.text)]).sort()))
+  said.set('comments', JSON.stringify(book.margin.comments.map((c) => [c.text, c.open, c.replies.map((r) => r.text)]).sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1))))
   return said
 }

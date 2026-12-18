@@ -23,8 +23,8 @@ export function readOffice(bytes: Uint8Array, name: string): Arrived | Refusal {
 }
 const states: ReadonlyMap<string, NotCurrent['state']> = new Map([['changed', 'out_of_date'], ['gone', 'missing'], ['not_checked_yet', 'may_be_old']])
 const notCurrent = (doc: DocReader): readonly NotCurrent[] => doc.margin.links.flatMap((l) => { const state = states.get(l.state), place = doc.addressOf(l.at); return state === undefined || place === undefined ? [] : [{ place, state, lastKnown: l.value ?? l.shown }] })
-export function writeOffice(doc: DocReader, { copy, format, pageOf, cut }: { readonly copy: 'full' | 'clean' | 'numbers'; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly pageOf?: PageOf; readonly cut?: PictureCutter }): Left | Refusal {
+export function writeOffice(doc: DocReader, { copy, format, pageOf, cut, title }: { readonly copy: 'full' | 'clean' | 'numbers'; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly pageOf?: PageOf; readonly cut?: PictureCutter; readonly title?: string }): Left | Refusal {
   if (format === 'csv') return refuse('invalid', 'A document cannot be a csv file. Ask for office, pdf or png')
-  const { bytes, macros } = writeDocument(doc, { copy: copy === 'full' ? 'full' : 'clean', ...(pageOf === undefined ? {} : { pageOf }), ...(cut === undefined ? {} : { cut }) })
+  const { bytes, macros } = writeDocument(doc, { copy: copy === 'full' ? 'full' : 'clean', ...(pageOf === undefined ? {} : { pageOf }), ...(cut === undefined ? {} : { cut }), ...(title === undefined ? {} : { title }) })
   return { bytes, ...(macros ? { type: 'application/vnd.ms-word.document.macroEnabled.12', ending: 'docm' } : { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ending: 'docx' }), notCurrent: notCurrent(doc) }
 }

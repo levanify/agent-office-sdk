@@ -160,6 +160,15 @@ describe('a document on the real server', () => {
     expect([clean.margin.comments.length, clean.inline(clean.blocks[0]?.element ?? clean.body.container).text]).toEqual([0, 'Open words.'])
     expect(await com.tryEdit(id, [{ edit: 'setText', at: 'paragraph 1', text: 'x' }])).toMatchObject({ refused: 'not_allowed' })
   })
+  it('P05 traces a linked number that is hidden for editors only', async () => {
+    const source = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Openbook', in: acme.shared })), gone = '<w:rPr><w:vanish/></w:rPr>'
+    await acme.boss.edit(source, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Seen', 77], ['Unseen', 88]] }])
+    const id = await opened('Traced', `<w:p>${run('Seen is ')}</w:p><w:p>${run('Unseen is ', gone)}</w:p>`), reader = await joins(office, acme, 'rea', 'viewer')
+    good(await send(acme.boss, id, await acme.boss.read(id), [{ edit: 'linkTo', at: 'paragraph 1', part: { from: 8, to: 8 }, artifact: source, address: 'Sheet1!B1' }, { edit: 'linkTo', at: 'paragraph 2', part: { from: 10, to: 10 }, artifact: source, address: 'Sheet1!B2' }]))
+    const trace = async (who: Caller): Promise<readonly boolean[]> => { const said = JSON.stringify(await who.do('fetch', { id, what: 'trace' })); return [said.includes('Sheet1!B1'), said.includes('Sheet1!B2'), said.includes('88')] }
+    expect(await trace(acme.boss)).toEqual([true, true, true])
+    expect(await trace(reader)).toEqual([true, false, false])
+  })
   it('T10 finds words in a document, and names the place', async () => {
     const id = await report(acme.boss, 'Searched')
     await acme.boss.edit(id, [{ edit: 'setText', at: 'Outlook, paragraph 1', text: 'Wintergreen forecast' }])

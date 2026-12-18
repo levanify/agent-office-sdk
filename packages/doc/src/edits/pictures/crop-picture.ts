@@ -15,7 +15,9 @@ export const cropPicture = defineEdit<DocReader, Doc>()({
     const at = drawingAt(doc, input.picture)
     if (isRefusal(at)) return at
     if (at.picture === undefined) return refuse('invalid', `${input.picture} is a chart or a drawing, not a picture`)
-    const before = cropOf(at.picture), after = { left: input.left ?? before.left, top: input.top ?? before.top, right: input.right ?? before.right, bottom: input.bottom ?? before.bottom }
+    const before = cropOf(at.picture)
+    if (before === undefined) return refuse('invalid', 'How this picture is cropped now cannot be read. Replace the picture first')
+    const after = { left: input.left ?? before.left, top: input.top ?? before.top, right: input.right ?? before.right, bottom: input.bottom ?? before.bottom }
     if (after.left + after.right >= 0.999 || after.top + after.bottom >= 0.999) return refuse('invalid', 'Nothing of the picture would be left')
     const wide = 1 - before.left - before.right, tall = 1 - before.top - before.bottom
     if (wide <= 0.001 || tall <= 0.001) return refuse('invalid', 'Nothing of this picture is left to crop')

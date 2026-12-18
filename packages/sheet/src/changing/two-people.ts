@@ -1,5 +1,5 @@
 interface Said { readonly edit: string; readonly [field: string]: unknown }
-export interface Situation { readonly says: string; readonly one: readonly Said[]; readonly other: readonly Said[]; readonly asks: boolean }
+export interface Situation { readonly says: string; readonly one: readonly Said[]; readonly other: readonly Said[]; readonly asks: boolean; readonly gap?: string }
 type Cell = string | number | null
 const type = (at: string, ...values: readonly Cell[]): Said => ({ edit: 'setCells', at: `Plan!${at}`, values: [values] })
 const insert = (row: number, ...values: readonly Cell[]): Said => ({ edit: 'insertRows', before: `Plan!${row}`, ...(values.length === 0 ? { count: 1 } : { values: [values] }) })
@@ -8,6 +8,7 @@ const look = (range: string, bold = true): Said => ({ edit: 'setStyle', range: `
 const percent = (range: string): Said => ({ edit: 'setStyle', range: `Plan!${range}`, numberFormat: '0.0%' })
 const ask = (says: string, one: readonly Said[], other: readonly Said[]): Situation => ({ says, one, other, asks: true })
 const fine = (says: string, one: readonly Said[], other: readonly Said[]): Situation => ({ says, one, other, asks: false })
+const gap = (number: string, situation: Situation): Situation => ({ ...situation, gap: number })
 const thousands = (): Said => type('A1', '$ in thousands'), next = (): Said => type('C2', 'FY27')
 
 export const situations = (): readonly Situation[] => [
@@ -58,8 +59,22 @@ export const situations = (): readonly Situation[] => [
   ask('Both insert a row with a formula inside one total', [insert(5, null, null, '=1+1')], [insert(6, null, null, '=1+1')]),
   fine('A formula takes the place of a number, the other adds a line to the same total', [type('C4', '=C16')], [type('C5', 100)]),
   ask('The label goes from millions to thousands, the other writes a formula over the table', [thousands()], [type('B18', '=SUM(C3:C4)')]),
-  ask('The row with the unit label is deleted, the other types a number in the table below it', [remove(1)], [type('C3', 5)]),
-  ask('The row with the headings is deleted, the other types a number under one of them', [remove(2)], [type('C3', 5)]),
+  gap('K25', ask('The row with the unit label is deleted, the other types a number in the table below it', [remove(1)], [type('C3', 5)])),
+  gap('K25', ask('The row with the headings is deleted, the other types a number under one of them', [remove(2)], [type('C3', 5)])),
+  gap('K25', ask('The row with the headings of the second table is deleted, the other inserts a row with a number there', [remove(15)], [insert(17, 'Contractors', null, 5)])),
+  gap('K22', ask('One inserts a row with a formula that uses Staff, the other deletes that row', [insert(10, 'Cost of one', null, '=C9/C16')], [remove(16)])),
+  gap('K22', ask('One inserts a row that adds up Staff and Sites, the other deletes the row Staff', [insert(10, 'All', null, '=SUM(C16:C17)')], [remove(16)])),
+  gap('K22', ask('One inserts a row with a formula that uses Staff, the other types another number there and deletes Sites', [insert(10, 'All', null, '=C16+C17')], [type('C16', 1), remove(17)])),
+  gap('K22', fine('One inserts a row with a formula that uses Staff, the other deletes the row Sites', [insert(10, 'Cost of one', null, '=C9/C16')], [remove(17)])),
+  gap('K23', ask('One inserts a row with a formula that uses Staff, the other changes the heading of the year above Staff', [insert(10, 'Cost of one', null, '=C9/C16')], [type('C15', 'FY27')])),
+  gap('K23', ask('One inserts a row with a formula that uses Staff, the other renames the row Staff', [insert(10, 'Cost of one', null, '=C9/C16')], [type('A16', 'Interns')])),
+  gap('K23', ask('One types a formula that uses Staff, the other changes the heading of the year above Staff', [type('C13', '=C16')], [type('C15', 'FY27')])),
+  gap('K23', fine('One inserts a row with a formula that uses Staff in FY26, the other changes the heading of FY25', [insert(10, 'Cost of one', null, '=C16')], [type('B15', 'FY24')])),
+  gap('K24', ask('One types a number in the row EMEA, the other renames that row to APAC', [type('C3', 5)], [type('A3', 'APAC')])),
+  gap('K24', ask('One types over the whole row EMEA, the other renames it', [type('B3', 5, 6)], [type('A3', 'APAC')])),
+  gap('K24', ask('One writes a formula into the row EMEA, the other renames it', [type('C3', '=C16')], [type('A3', 'APAC')])),
+  gap('K24', ask('One types a number in the row EMEA, the other clears its name', [type('C3', 5)], [type('A3', '')])),
+  gap('K24', fine('One types a number in the row EMEA, the other renames the row AMER', [type('C3', 5)], [type('A4', 'APAC')])),
   fine("The row of another table's label is deleted, the other types a number in the first table", [remove(14)], [type('C3', 5)]),
   ask('The label loses its unit and keeps its words, the other types a number', [type('A1', 'Revenue')], [type('C3', 5)]),
 ]

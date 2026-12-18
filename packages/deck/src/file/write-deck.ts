@@ -13,7 +13,7 @@ import { cleanPart, cleanPictures, cleanRoot } from './clean-copy.ts'
 import { ownSettings, ownText, ownTree } from './own-data.ts'
 import { contentTypes, rootPart, saysSame } from './read-deck.ts'
 
-export interface WriteChoice { readonly copy: 'full' | 'clean'; readonly fits?: readonly TextFit[] | undefined; readonly cut?: PictureCutter | undefined }
+export interface WriteChoice { readonly copy: 'full' | 'clean'; readonly fits?: readonly TextFit[] | undefined; readonly cut?: PictureCutter | undefined; readonly title?: string | undefined }
 const sectionsUri = '{521415D9-36F7-43E2-AB2F-B90AF26B5E84}', sectionsName = 'http://schemas.microsoft.com/office/powerpoint/2010/main'
 
 function slideNumbers(slides: readonly SlideEntry[]): ReadonlyMap<string, number> {
@@ -75,7 +75,7 @@ function composed(deck: DeckReader, choice: WriteChoice): ReadonlyMap<string, Pa
   const mainPart = withTree(main, mainTree(deck, numbers))
   made.set(deck.main, mainPart)
   if (clean) {
-    const { root, core: title, corePath } = cleanRoot(deck)
+    const { root, core: title, corePath } = cleanRoot(deck, choice.title)
     made.set(rootPart, root)
     made.set(corePath, title)
   } else for (const [path, part] of ownParts(deck, mainPart, (id) => numbers.get(id) ?? 0)) made.set(path, part)

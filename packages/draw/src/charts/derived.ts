@@ -5,6 +5,7 @@ import type { Axes, ChartSpec, Data, Dots, Group, Labels, Line, Plot, Value } fr
 import { stackedLines, straightHolds, straightValue, totalValues } from './finance-data.ts'
 import { arrowAgain } from './growth-arrow.ts'
 import { uris } from './chart-rules.data.ts'
+import { movedFormats, type Formats } from './formats-of-values.ts'
 import { putExtension } from './extensions.ts'
 import { usualNext } from './memory.ts'
 import { readsCells } from './read-data.ts'
@@ -22,7 +23,7 @@ function cleanPlot(plot: Plot): Plot {
     }
   }
 }
-const recomputed = (lines: NonEmpty<Group>, number: number, values: readonly Value[], format: string | undefined): NonEmpty<Group> => each(lines, (g) => ({ ...g, series: each(g.series, (s) => (s.number === number ? { ...s, values: { ...s.values, values, format: format ?? s.values.format, from: undefined, formats: undefined } } : s)) }))
+const recomputed = (lines: NonEmpty<Group>, number: number, values: readonly Value[], look: Formats | undefined): NonEmpty<Group> => each(lines, (g) => ({ ...g, series: each(g.series, (s) => (s.number === number ? { ...s, values: { ...s.values, values, format: look?.format ?? s.values.format, formats: look?.formats, from: undefined } } : s)) }))
 
 export function settled(spec: ChartSpec): Chart | Refusal<Wrong> {
   const numbers = new Set(seriesOf(spec).map((s) => s.number)), straights = spec.straights.filter((s) => numbers.has(s.series)).map((s) => (s.averageOf === undefined || numbers.has(s.averageOf) ? s : { series: s.series }))
@@ -30,10 +31,10 @@ export function settled(spec: ChartSpec): Chart | Refusal<Wrong> {
   let plot = cleanPlot(spec.plot)
   if (plot.kind === 'axes') {
     const count = plot.rows.keys.length
-    if (finance?.kind === 'stacked_totals') plot = { ...plot, groups: recomputed(plot.groups, finance.total, totalValues(stackedLines({ plot }), count), stackedLines({ plot })[0]?.format) }
+    if (finance?.kind === 'stacked_totals') plot = { ...plot, groups: recomputed(plot.groups, finance.total, totalValues(stackedLines({ plot }), count), stackedLines({ plot })[0]) }
     for (const s of straights) {
       const lines = linesOf({ plot }), of = lines.find((l) => l.number === s.averageOf)?.values, level = s.averageOf === undefined ? lines.find((l) => l.number === s.series)?.values.values.find((v) => v !== null) : straightValue(of?.values ?? [])
-      plot = { ...plot, groups: recomputed(plot.groups, s.series, Array.from({ length: count }, () => level ?? null), of?.format) }
+      plot = { ...plot, groups: recomputed(plot.groups, s.series, Array.from({ length: count }, () => level ?? null), { format: of?.format }) }
     }
     if (finance?.kind === 'growth') { const own = plot, given = givenLines({ ...spec, finance, straights, plot }); plot = { ...plot, groups: each(plot.groups, (g) => ({ ...g, series: each(g.series, (s) => (s.number === finance.arrow ? arrowAgain(s, own, finance, given) : s)) })) } }
   }
@@ -64,4 +65,4 @@ export function readsPosition(spec: ChartSpec): string | undefined {
 }
 export const wordsSize = (words: Element | undefined): number => Number(attribute(child(child(child(words, 'a:p'), 'a:pPr'), 'a:defRPr'), 'sz') ?? 1_000) / 100
 export const countOf = (spec: ChartSpec): number => rowsOf(spec)?.keys.length ?? 0
-export const movedData = (data: Data, from: readonly number[], to: readonly number[]): Data => { const at = new Map(from.map((key, i) => [key, i])); return { ...data, from: undefined, formats: undefined, values: to.map((key) => data.values[at.get(key) ?? -1] ?? null) } }
+export const movedData = (data: Data, from: readonly number[], to: readonly number[]): Data => { const at = new Map(from.map((key, i) => [key, i])), cameFrom = to.map((key) => at.get(key)), values = cameFrom.map((row) => data.values[row ?? -1] ?? null); return { ...data, from: undefined, ...movedFormats(data, values, cameFrom), values } }

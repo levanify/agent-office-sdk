@@ -23,6 +23,7 @@ const deepest = 64, mostInputs = 255
 const levels = [['=', '<>', '<', '>', '<=', '>='], ['&'], ['+', '-'], ['*', '/'], ['^']] as const
 export const errorNamed = (text: string): ErrorCode => errorCodes.find((c) => c === text) ?? '#NAME?'
 export const tokensOf = (formula: Formula): readonly Token[] => formula.parts.flatMap((p): readonly Token[] => typeof p === 'string' ? tokensIn(p) : [{ kind: 'reference', reference: p }])
+export const isReadable = (formula: Formula): boolean => { try { tokensOf(formula); return true } catch (problem) { if (problem instanceof Unreadable) return false; throw problem } }
 export const tokensRead = (formula: Formula): readonly Token[] => { try { return tokensOf(formula) } catch (problem) { if (problem instanceof Unreadable) return formula.parts.flatMap((p) => (typeof p === 'string' ? [] : [{ kind: 'reference', reference: p }])); throw problem } }
 const endsOperand = (t: Token | undefined): boolean => t !== undefined && (t.kind === 'reference' || t.kind === 'spot' || t.kind === 'table' || t.kind === 'word' || t.kind === 'error' || t.kind === 'mark' && (t.text === ')' || t.text === '#'))
 const startsOperand = (t: Token | undefined): boolean => t !== undefined && (t.kind === 'reference' || t.kind === 'spot' || t.kind === 'table' || t.kind === 'word' || t.kind === 'error' || t.kind === 'mark' && t.text === '(')

@@ -62,4 +62,10 @@ describe('drawing slides', () => {
     const times = Array.from({ length: 20 }, (_, i) => { const from = performance.now(); file.does({ edit: 'setText', at: 'Slide 1/Title 1', text: `Revenue ${i}` }); drawn(file.deck, 1); return performance.now() - from }).sort((a, b) => a - b)
     expect(times[10]).toBeLessThan(50)
   })
+  it('D04 draws the same from both ways in which Office writes a share of a hundred', () => {
+    const shape = (share: (of: number) => string): string => `<p:sp><p:nvSpPr><p:cNvPr id="700" name="Shares"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="2540000" cy="1270000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:gradFill><a:gsLst><a:gs pos="${share(20)}"><a:schemeClr val="accent1"><a:lumMod val="${share(60)}"/><a:lumOff val="${share(40)}"/><a:alpha val="${share(50)}"/></a:schemeClr></a:gs><a:gs pos="${share(100)}"><a:srgbClr val="336699"><a:tint val="${share(30)}"/></a:srgbClr></a:gs></a:gsLst><a:path path="circle"><a:fillToRect l="${share(25)}" t="${share(75)}" r="${share(75)}" b="${share(25)}"/></a:path></a:gradFill></p:spPr><p:txBody><a:bodyPr><a:normAutofit fontScale="${share(70)}" lnSpcReduction="${share(10)}"/></a:bodyPr><a:lstStyle/><a:p><a:pPr><a:lnSpc><a:spcPct val="${share(150)}"/></a:lnSpc><a:buSzPct val="${share(80)}"/><a:buChar char="o"/></a:pPr><a:r><a:rPr lang="en-US" baseline="${share(30)}"/><a:t>Some words</a:t></a:r></a:p><a:p><a:r><a:t>More</a:t></a:r></a:p></p:txBody></p:sp>`
+    const [whole, percent, plain] = [(n: number) => String(n * 1_000), (n: number) => `${n}%`, () => '0'].map((share) => drawn(readDeck(withSlide(asFile(new TryDeck(start).deck), 2, (xml) => xml.replace('</p:spTree>', `${shape(share)}</p:spTree>`))).deck, 2))
+    expect(percent).toEqual(whole)
+    expect(percent).not.toEqual(plain)
+  })
 })

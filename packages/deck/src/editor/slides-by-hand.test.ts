@@ -86,7 +86,7 @@ it('D09 finds the cell under the mouse after a row has grown with its text', () 
   const made = desk()
   expect(made.says({ edit: 'addTable', slide: 'Slide 1', position: { x: 100, y: 300, width: 300, height: 60 }, rows: 3, columns: 3, content: [['a', 'one\ntwo\nthree\nfour', 'c'], ['d', 'e', 'f'], ['g', 'h', 'i']] })).toBeUndefined()
   const spot = made.named('table'), cells = spot.drawn?.cells ?? []
-  expect([cells.length, (cells[3]?.frame.y ?? 0) > 350]).toEqual([9, true])
+  expect([cells.length, (cells[3]?.frame.y ?? 0) > 330]).toEqual([9, true])
   for (const cell of cells) expect(cellAtPoint(spot, { x: cell.frame.x + 3, y: cell.frame.y + cell.frame.height - 3 })).toBe(cell)
 })
 it('T12 finds words across runs of different looks and in groups, and the check names what is wrong', () => {

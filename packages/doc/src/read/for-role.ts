@@ -8,15 +8,15 @@ import type { Part } from '../model/parts.ts'
 import { SettledBlocks } from '../model/reference-numbers.ts'
 import { Steps, type Step } from '../model/steps.ts'
 
-export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter | undefined }
+export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter | undefined; readonly title?: string | undefined }
 export interface Guarded { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
 export const changes = (role: Role): boolean => role === 'editor' || role === 'owner'
-const shownTo = (doc: DocReader, role: Role, cut?: PictureCutter): Doc => shownDoc(doc, role === 'commenter' ? doc.margin.comments : [], cut)
+const shownTo = (doc: DocReader, role: Role, cut?: PictureCutter, title?: string): Doc => shownDoc(doc, role === 'commenter' ? doc.margin.comments : [], cut, title)
 export const readerFor = (doc: DocReader, role: Role): DocReader => (changes(role) || hidesNothing(doc) ? doc : shownTo(doc, role))
-export const snapshotFor = (doc: DocReader, role: Role, cut?: PictureCutter): Uint8Array => saveSnapshot(changes(role) ? doc : shownTo(doc, role, cut))
+export const snapshotFor = (doc: DocReader, role: Role, cut?: PictureCutter, title?: string): Uint8Array => saveSnapshot(changes(role) ? doc : shownTo(doc, role, cut, title))
 
-export function copy(doc: DocReader, { role, from, cut }: CopyOf): Uint8Array {
-  if (!changes(role)) return saveSnapshot(shownDoc(doc, [], cut))
+export function copy(doc: DocReader, { role, from, cut, title }: CopyOf): Uint8Array {
+  if (!changes(role)) return saveSnapshot(shownDoc(doc, [], cut, title))
   const { links, sources, comments } = doc.margin, originals = new Map(doc.paths.flatMap((path) => { const bytes = doc.original(path); return bytes === undefined ? [] : [[path, bytes] as const] }))
   const parts = new Map(doc.paths.flatMap((path): readonly (readonly [string, Part])[] => { const part = doc.part(path), tree = doc.tree(path); return part === undefined ? [] : [[path, tree === undefined ? part : { ...part, content: { kind: 'tree', tree } }]] }))
   return saveSnapshot(new Doc({ title: doc.title, savedTitle: doc.savedTitle, main: doc.main, parts, originals, margin: new Margin({ links, sources, comments: comments.map((c) => ({ ...c, from: c.from ?? from })) }) }))

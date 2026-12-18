@@ -5,13 +5,14 @@ import { readSpot, type Box } from '../model/address.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { trioOf } from './parts-that-differ.ts'
 import type { SheetPair } from './structure.ts'
+import { meaningOf } from './xml-meaning.ts'
 import type { Taking } from './taking.ts'
 
 interface Part { readonly path: string; readonly tree: Element }
 interface Pivot { readonly name: string; readonly table: Part; readonly cache: Part | undefined; readonly records: Part | undefined; readonly box: Box | undefined }
 const local = (e: Element): string => e.name.slice(e.name.indexOf(':') + 1)
 const quiet: ReadonlySet<string> = new Set(['cacheId', 'r:id', 'id', 'uid', 'xr:uid', 'createdVersion', 'updatedVersion', 'minRefreshableVersion', 'refreshedVersion', 'refreshedBy', 'refreshedDate', 'refreshedDateIso', 'mc:Ignorable', 'applyNumberFormats', 'applyBorderFormats', 'applyFontFormats', 'applyPatternFormats', 'applyAlignmentFormats', 'applyWidthHeightFormats', 'recordCount', 'invalid', 'refreshOnLoad', 'saveData'])
-const meaning = (e: Element): unknown => [local(e), Object.entries(e.attributes).filter(([name, value]) => value !== undefined && !quiet.has(name) && !name.startsWith('xmlns')).sort(([a], [b]) => (a < b ? -1 : 1)), elementsOf(e).filter((c) => local(c) !== 'extLst').map(meaning)]
+const meaning = (e: Element): unknown => meaningOf(e, { elements: new Set(['extLst']), attributes: (name) => quiet.has(name) })
 const isSame = (a: Part | undefined, b: Part | undefined): boolean => a === undefined || b === undefined ? a === b : JSON.stringify(meaning(a.tree)) === JSON.stringify(meaning(b.tree))
 function part(book: WorkbookReader, path: string): Part | undefined { const bytes = book.keptPart(path); return bytes === undefined ? undefined : { path, tree: readXml(textOfBytes(bytes)) } }
 function related(book: WorkbookReader, from: string, kind: string): readonly Part[] {

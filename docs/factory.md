@@ -30,10 +30,10 @@ Nothing is merged, pushed or scheduled by any of them. The results lie in `.loca
 Any agent works that takes its orders from the standard input and can change files. It gets one sentence, which points at the [steps](../packages/checks/factory/steps.md) and the report. For Claude Code, start this in the folder of the repository:
 
 ```bash
-pnpm repair .local/factory/reports/<id>/report.json --agent "claude -p --restricted --strict-mcp-config --tools Read,Edit,Write,Glob,Grep,Bash --permission-mode acceptEdits --permission-prompts none --allowedTools 'Bash(node $PWD/packages/checks/factory/closed.ts *)'"
+pnpm repair report.json --agent "claude -p --restricted --strict-mcp-config --tools Read,Edit,Write,Glob,Grep,Bash --permission-mode acceptEdits --permission-prompts none --allowedTools 'Bash(node $PWD/packages/checks/factory/closed.ts *)'"
 ```
 
-`--restricted` keeps its file tools inside the copy and leaves out your own settings. It can start only the closed command. The line follows the help of Claude Code 2.1.345. It has not been tried, because every try costs a run.
+`--restricted` keeps its file tools inside the copy and leaves out your own settings. Of the commands that run code, it can start only the closed one. The line follows the help of Claude Code 2.1.345. It has not been tried, because every try costs a run.
 
 Codex works with `--agent "codex exec --sandbox workspace-write -"`, with two limits. Its own closed place does not let it start ours, so it cannot run cases itself, and only the gate does. And it can read every file of this Mac, so do not give it reports from outside.
 
@@ -52,7 +52,7 @@ The gate works in fresh copies and never in the folder of the agent. It takes th
 
 ### The closed place
 
-Code that an agent wrote runs in `sandbox-exec`, which belongs to macOS. It sees the copy and the libraries. It has no network, no keys, no settings of yours and no other files. Docker would need our libraries again for Linux, and they would have to be downloaded. For cases of the server, the gate starts a database of its own and lets the closed place reach that one door. Your models are there to read only with `--models`, and the gate then repeats nothing of what that check prints.
+Code that an agent wrote runs in `sandbox-exec`, which belongs to macOS. Apple calls it deprecated, and it works on this Mac. It sees the copy and the libraries. It has no network, no keys, no settings of yours and no other files. Docker would need our libraries again for Linux, and they would have to be downloaded. For cases of the server, the gate starts a database of its own and lets the closed place reach that one door. Your models are there to read only with `--models`, and the gate then repeats nothing of what that check prints.
 
 `packages/checks/src/factory/closed-place.test.ts` proves it: the same program reads a key and reaches a host outside, and fails at every attempt inside.
 

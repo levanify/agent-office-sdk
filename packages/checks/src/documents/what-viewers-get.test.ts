@@ -1,20 +1,21 @@
 import { OpenArtifact, type RawEdit, type Recorded, type Role } from '@office/core'
 import { changeFor, doc, openSnapshot, readDocument, saveSnapshot, searchEntries, snapshotFor, type Doc, type DocReader } from '@office/doc'
+import { everyElement } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
 import { everythingReached } from './everything-reached.ts'
-import { contextFrom, did } from './sample-document.ts'
+import { contextFrom, did, type OpenDocument } from './sample-document.ts'
 import { documentWith } from './tracked-document.ts'
 
-type Open = OpenArtifact<DocReader, Doc>
 const request = contextFrom('r')
-const from = (body: string): Open => new OpenArtifact<DocReader, Doc>(doc, saveSnapshot(readDocument(documentWith(body), 'Read').doc))
-const does = (file: Open, ...edits: readonly RawEdit[]): Recorded => did(file, edits, request)
+const from = (body: string): OpenDocument => new OpenArtifact<DocReader, Doc>(doc, saveSnapshot(readDocument(documentWith(body), 'Read').doc))
+const does = (file: OpenDocument, ...edits: readonly RawEdit[]): Recorded => did(file, edits, request)
 const run = (text: string, look = ''): string => `<w:r>${look === '' ? '' : `<w:rPr>${look}</w:rPr>`}<w:t xml:space="preserve">${text}</w:t></w:r>`, gone = '<w:vanish/>', p = (...inside: readonly string[]): string => `<w:p>${inside.join('')}</w:p>`
 const mark = (kind: string): string => `<w:fldChar w:fldCharType="${kind}"/>`, code = (text: string): string => `<w:instrText xml:space="preserve">${text}</w:instrText>`
 const field = (says: string, result: string, look = ''): string => [mark('begin'), code(says), mark('separate'), `<w:t>${result}</w:t>`, mark('end')].map((x) => `<w:r>${look === '' ? '' : `<w:rPr>${look}</w:rPr>`}${x}</w:r>`).join('')
 const shape = (choice: string, fallback: string): string => `<w:r><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" Requires="wps"><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="1270000" cy="635000"/><wp:docPr id="5" name="Box"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr/><wps:spPr/><wps:txbx><w:txbxContent>${choice}</w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></mc:Choice><mc:Fallback><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml" style="width:100pt;height:50pt"><v:textbox><w:txbxContent>${fallback}</w:txbxContent></v:textbox></v:shape></w:pict></mc:Fallback></mc:AlternateContent></w:r>`
+const byName = ([a = '']: readonly (string | undefined)[], [b = '']: readonly (string | undefined)[]): number => a.localeCompare(b)
 const everyone: readonly Role[] = ['viewer', 'commenter']
-const shows = (file: Open, role: Role = 'viewer'): boolean => everythingReached(file.reader, role).includes('SECRET')
+const shows = (file: OpenDocument, role: Role = 'viewer'): boolean => everythingReached(file.reader, role).includes('SECRET')
 
 describe('what a viewer of a document can reach', () => {
   it.each([
@@ -75,8 +76,8 @@ describe('what a viewer of a document can reach', () => {
     does(file, { edit: 'citeSource', at: 'paragraph 2 "SECRET"', web: 'https://example.com/', note: 'SECRET', quote: 'SECRET' }, { edit: 'citeSource', at: 'paragraph 2 "Seen"', web: 'https://example.com/seen' }, { edit: 'addComment', at: 'paragraph 2 "SECRET"', text: 'Is this right?' }, { edit: 'addComment', at: 'paragraph 2 "Seen"', text: 'And this?' })
     const seen = openSnapshot(snapshotFor(file.reader, 'commenter'))
     expect([shows(file), shows(file, 'commenter')]).toEqual([false, false])
-    expect(seen.margin.sources.map((s) => [s.web, seen.addressOf(s.at)]).toSorted()).toEqual([['https://example.com/kept', 'paragraph 1'], ['https://example.com/seen', 'paragraph 2 "Seen"']])
-    expect(seen.margin.comments.map((c) => [c.text, seen.addressOf(c.at)]).toSorted()).toEqual([['And this?', 'paragraph 2 "Seen"'], ['Is this right?', 'paragraph 2']])
+    expect(seen.margin.sources.map((s) => [s.web, seen.addressOf(s.at)]).toSorted(byName)).toEqual([['https://example.com/kept', 'paragraph 1'], ['https://example.com/seen', 'paragraph 2 "Seen"']])
+    expect(seen.margin.comments.map((c) => [c.text, seen.addressOf(c.at)]).toSorted(byName)).toEqual([['And this?', 'paragraph 2 "Seen"'], ['Is this right?', 'paragraph 2']])
     expect(seen.margin.links.map((l) => l.shown)).toEqual(['48.2'])
   })
   it('P11 L06 forgets a linked number that is hidden', () => {
@@ -91,6 +92,28 @@ describe('what a viewer of a document can reach', () => {
     does(file, { edit: 'addReference', at: 'paragraph 2', to: 'paragraph 1' }, { edit: 'insertContents', where: 'start' }, { edit: 'setText', at: 'paragraph 3', part: { from: 0, to: 4 }, text: 'Our deal' }, { edit: 'updateContents' })
     expect(file.reader.blocks.slice(1).map((b) => file.reader.inline(b.element).text)).toEqual([expect.stringContaining('Our deal terms'), 'Our deal SECRETterms', 'See Our deal terms', 'Last'])
     for (const role of everyone) expect(shows(file, role)).toBe(false)
+  })
+  it.each([['shown again', gone, '', [false, true]], ['hidden', '', gone, [true, false]]])('P11 asks for a new copy when a review leaves words %s', (_how, now, old, seen) => {
+    const file = from(p(run('Open '), run('SECRET', `${now}<w:rPrChange w:id="1" w:author="Ann" w:date="2026-11-03T09:00:00Z"><w:rPr>${old}</w:rPr></w:rPrChange>`)) + p(run('Last'))), first = shows(file)
+    const done = does(file, { edit: 'reviewChanges', changes: 'all', accept: false })
+    expect([first, shows(file)]).toEqual(seen)
+    for (const role of everyone) expect(changeFor(done, role, file.reader)).toBe('open it again')
+  })
+  it('P11 asks for a new copy when somebody changes a footnote or a header that nobody is shown', () => {
+    const mark = (look: string): string => `<w:r>${look === '' ? '' : `<w:rPr>${look}</w:rPr>`}<w:footnoteReference w:id="2"/></w:r>`, told = (file: OpenDocument, edit: RawEdit): string => { const done = does(file, edit); return JSON.stringify(changeFor(done, 'viewer', file.reader)) }
+    const writes = (file: DocReader, part: string): RawEdit => ({ edit: 'setText', at: file.stories.filter((s) => s.path.includes(part)).flatMap((s) => [...everyElement(s.container)]).filter((e) => e.name === 'w:p').at(-1)?.attributes['k'] ?? '', text: 'SECRET' }), again = '"open it again"'
+    const noted = (look: string): OpenDocument => from(p(run('ABC'), mark(look)) + p(run('Last'))), [seen, unseen, loose] = [noted(''), noted(gone), noted('')]
+    expect(told(seen, writes(seen.reader, 'footnotes'))).toContain('SECRET')
+    expect(told(unseen, writes(unseen.reader, 'footnotes'))).toBe(again)
+    does(loose, { edit: 'setText', at: 'paragraph 1', text: 'Without' })
+    expect(told(loose, writes(loose.reader, 'footnotes'))).toBe(again)
+    const first = from(p(run('ABC')) + p(run('Last')))
+    does(first, { edit: 'setHeaderFooter', kind: 'header', pages: 'first', content: [{ paragraph: 'Was here' }] })
+    const full = openSnapshot(first.save()), last = full.sections.at(-1)
+    if (last === undefined) throw new Error('No section')
+    expect(told(first, writes(full, 'header'))).toContain('SECRET')
+    full.change(last.id, (e) => ({ ...e, children: e.children.map((c) => (typeof c === 'string' || c.name !== 'w:sectPr' ? c : withoutTitlePage(c))).filter((c) => typeof c === 'string' || c.name !== 'w:titlePg') }))
+    expect(told(new OpenArtifact<DocReader, Doc>(doc, saveSnapshot(full)), writes(full, 'header'))).toBe(again)
   })
   it('P11 asks for a new copy when a live change names a hidden place', () => {
     const body = p(run('Seen and '), run('SECRET', gone)) + p(run('Far')) + p(run('Last')), told = (edit: RawEdit, role: Role = 'viewer'): string => { const file = from(body), recorded = does(file, edit); return JSON.stringify(changeFor(recorded, role, file.reader)) }

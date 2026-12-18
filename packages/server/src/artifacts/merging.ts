@@ -10,7 +10,8 @@ import { zonedNow } from './save.ts'
 import { partsOfFile } from './marks.ts'
 
 export type Choice = 'main' | 'draft'
-export interface Sides { readonly choices: readonly Choice[]; readonly before?: CellReply | undefined; readonly main?: CellReply | undefined; readonly draft?: CellReply | undefined; readonly merged?: CellReply | undefined; readonly changedBy?: string; readonly changedAt?: string }
+export interface Elsewhere { readonly file: string; readonly shownAt: string }
+export interface Sides { readonly choices: readonly Choice[]; readonly before?: CellReply | undefined; readonly main?: CellReply | undefined; readonly draft?: CellReply | undefined; readonly merged?: CellReply | undefined; readonly elsewhere?: readonly Elsewhere[] | undefined; readonly changedBy?: string; readonly changedAt?: string }
 export interface Item { readonly id: string; readonly place: string; readonly shownAt: string; readonly why: string; readonly sides: Sides; readonly based: string; readonly choice: string | undefined }
 interface Found extends Omit<Item, 'id' | 'based' | 'choice'> { readonly at?: Place; readonly marks?: unknown }
 interface Drafted { readonly edit: StoredEdit; readonly theirs: readonly Change[] }
@@ -71,19 +72,19 @@ export async function tryMerge(work: Work, main: Opened, branch: Opened, kept: R
   }
   const reliedOn = (await stale(await reliedIn(work, branch))).filter((m) => partsOfFile(m.file).branch === 'main').map((moved): Found => {
     const place = placeFrom(moved.place), isHere = moved.file === main.row.id, source = isHere ? held : work.opened(moved.file)?.held, by = isHere ? movers.get(place) : undefined
-    return { place: `relied ${moved.file} ${moved.place}`, ...(isHere ? { at: place } : {}), shownAt: moved.shownAt, why: 'The draft was made from this, and it has changed since', sides: { choices: ['draft'], ...(source === undefined ? {} : { main: cellAt(source, place) }), ...(isHere ? { draft: cellAt(branch.held, place) } : {}), ...changedBy(by) }, marks: source?.file.markOf(place) }
+    return { place: `relied ${moved.file} ${moved.place}`, ...(isHere ? { at: place } : {}), shownAt: isHere ? moved.shownAt : inAnotherFile, why: 'The draft was made from this, and it has changed since', sides: { choices: ['draft'], ...(isHere ? {} : { elsewhere: [{ file: partsOfFile(moved.file).artifact, shownAt: moved.shownAt }] }), ...(source === undefined ? {} : { main: cellAt(source, place) }), ...(isHere ? { draft: cellAt(branch.held, place) } : {}), ...changedBy(by) }, marks: source?.file.markOf(place) }
   })
   for (const found of withRest('relied', reliedOn)) put(found)
   for (const found of results(held, branch.held, standingEdits(), now, movers)) put(found)
   const all = [...items.values()], before = held.asOf(branch.draft?.began_at ?? 0, () => all.map(({ found }) => cellAt(held, found.at)))
   return { items: all.map(({ found: { place, shownAt, why, sides }, id, based, choice }, i) => ({ id, place, shownAt, why, based, choice, sides: { ...sides, before: before[i] } })), edits: standingEdits().map((e) => e.edit) }
 }
-const singly = 20
+const singly = 20, inAnotherFile = 'A place in another file'
 function withRest(kind: string, all: readonly Found[]): readonly Found[] {
   const rest = all.slice(singly), [first] = rest
   if (first === undefined || rest.length === 1) return all
-  const names = rest.slice(0, 8).map((f) => f.shownAt).join(', ')
-  return [...all.slice(0, singly), { place: `rest ${kind}`, shownAt: `${rest.length} more places: ${names}${rest.length > 8 ? ' and others' : ''}`, why: first.why, sides: { choices: ['draft'] }, marks: rest.map(({ place, marks, sides }) => ({ place, marks, sides })) }]
+  const here = rest.filter((f) => f.sides.elsewhere === undefined), names = here.slice(0, 8).map((f) => f.shownAt).join(', ')
+  return [...all.slice(0, singly), { place: `rest ${kind}`, shownAt: `${rest.length} more places${names === '' ? '' : `: ${names}${rest.length > 8 ? ' and others' : ''}`}`, why: first.why, sides: { choices: ['draft'], elsewhere: rest.flatMap((f) => f.sides.elsewhere ?? []) }, marks: rest.map(({ place, marks, sides }) => ({ place, marks, sides })) }]
 }
 function moversOf(main: HeldFile, changes: readonly Change[]): ReadonlyMap<string, Change> {
   const out = new Map<string, Change>()
