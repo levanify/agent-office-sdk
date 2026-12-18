@@ -14,7 +14,7 @@ describe('chat apps of an earlier day', () => {
     its = await realOffice(); acme = await company(its.office, 'acme')
     const asked = good(await its.office.signIn.askFor(acme.boss.key, { app: 'claude', appName: 'Claude', kind: 'agent', onlyReads: false, resource: `${its.origin}/mcp`, days: 30 }))
     key = good(await its.office.signIn.start(asked.arrival, asked.says.print)).key
-  }, 60_000)
+  }, 600_000)
   afterAll(async () => { await its.close() })
   const mcp = async (method: string, params: object = {}, version?: string) => { its.clock.passes(1_000); return new Browser(its.origin).post('/mcp', { jsonrpc: '2.0', id: 1, method, params }, { accept: 'application/json, text/event-stream', authorization: `Bearer ${key}`, ...(version === undefined ? {} : { 'mcp-protocol-version': version }) }) }
 
@@ -55,5 +55,5 @@ describe('chat apps of an earlier day', () => {
     expect(next).toMatchObject({ status: 'done', request: input.request, revision: numberIn(done) + 1 })
     expect(await before.do('undo', { of: [input.request] })).toMatchObject({ status: 'done' })
     await after.close()
-  }, 60_000)
+  }, 600_000)
 })

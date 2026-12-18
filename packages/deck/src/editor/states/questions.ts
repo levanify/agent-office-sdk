@@ -5,7 +5,7 @@ export type Question = { readonly id: number; readonly message: string } & (
   | { readonly kind: 'notSaved'; readonly at: string; readonly text: string; readonly why: 'refused' | 'locked' | 'deleted'; readonly draft?: Draft | undefined }
   | { readonly kind: 'lost'; readonly turn: number; readonly says: string; readonly at: readonly string[] }
   | { readonly kind: 'refused'; readonly says: string; readonly at: readonly string[] }
-  | { readonly kind: 'confirm'; readonly says: string; readonly yes: string; readonly edits: readonly RawEdit[]; readonly typed?: Typed | undefined })
+  | { readonly kind: 'confirm'; readonly says: string; readonly title: string; readonly yes: string; readonly no: string; readonly edits: readonly RawEdit[]; readonly typed?: Typed | undefined })
 export type QuestionEvent = { readonly kind: 'ask'; readonly question: Question } | { readonly kind: 'answered'; readonly id: number }
 
 export const questions = defineStates({

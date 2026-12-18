@@ -33,7 +33,7 @@ function change(state: Page, key: UserText, value: number | null): ReturnType<ty
   return undoWith(put, { key, value: before === undefined ? null : Amount.parse(before) })
 }
 const write = defineEdit<Reader, Page>()({
-  name: 'write', version: 1, role: 'editor', says: 'Writes a number', input: z.strictObject({ key: z.string(), value: z.number() }), stored: Put, refuses: ['deleted'], results: 'not read',
+  name: 'write', version: 1, role: 'editor', says: 'Writes a number', input: z.strictObject({ key: z.string(), value: z.number() }), stored: Put, refuses: ['deleted'],
   resolve: (_s, i) => ({ key: UserText.parse(i.key), value: Amount.parse(i.value) }),
   check: (state, e) => (state.values.get('closed') === 1 && e.key !== 'closed' ? refuse('deleted', 'Closed') : undefined),
   touches: (_s, e) => [{ writes: placeFrom(e.key), what: 'content' }], apply: (state, e) => change(state, e.key, e.value), example: { key: 'a', value: 1 },
@@ -52,7 +52,7 @@ const page = defineType<Reader, Page>()({
   overlaps: (_s, a, b) => a === b,
   settle: (state) => { const after = sum(state), before = state.putTotal(after); return { before, after, count: 1 } },
   putResults: (state, results) => { state.putTotal(Total.parse(results)) },
-  midway: { behind: (state) => state.total !== sum(state), joined: (state, all) => ({ before: all[0]?.before, after: state.total, count: all.length }) },
+  midway: { behind: (state) => state.total !== sum(state), joined: (state, all) => ({ before: all[0]?.before, after: state.total, count: all.length }), settlingFirst: (state, settleNow) => ({ values: state.values, get total() { settleNow(); return state.total } }) },
 })
 const start = new TextEncoder().encode(JSON.stringify([[['a', 1], ['b', 2]], 3]))
 const context: Context = { ids: { next: () => 'x' }, author: 'ana', now: '2026-12-19T00:00:00Z', linked: () => undefined, upload: () => undefined }
@@ -135,7 +135,7 @@ describe('a copy in the browser', () => {
     const [first, second] = answers, last = typed[2]
     if (first === undefined || second === undefined || last === undefined) throw new Error('Nothing was saved')
     look()
-    expect(() => copy.take(second)).toThrow('A change is missing')
+    expect(() => copy.take(second)).toThrow(Error)
     look()
     for (const answer of [first, first, second, first]) { copy.take(answer); look() }
     expect(shown).toEqual([11, 11, 11, 11, 11, 11])

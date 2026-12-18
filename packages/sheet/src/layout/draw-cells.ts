@@ -1,3 +1,4 @@
+import { addAll } from '../model/extremes.ts'
 import { rectangle, type Frame, type Instruction } from '@office/draw'
 import { columnLetters, type Box } from '../model/address.ts'
 import type { Cell } from '../model/cell.ts'
@@ -84,8 +85,8 @@ class CellDrawing {
       if (last !== undefined && last.fill === fill && last.frame.y === y - pixel && last.frame.height === height + pixel && Math.abs(last.frame.x + last.frame.width - x) < 0.01 && fill.pattern === 'solid') this.#fills[this.#fills.length - 1] = { fill, frame: { ...last.frame, width: last.frame.width + width } }
       else this.#fills.push({ fill, frame: { x: x - pixel, y: y - pixel, width: width + pixel, height: height + pixel } })
     }
-    if (rule?.bar !== undefined) this.#bars.push(...drawBar(rule.bar, frame))
-    this.#slants.push(...diagonals(look.style.borders, frame, this.#metrics.looks))
+    if (rule?.bar !== undefined) addAll(this.#bars, drawBar(rule.bar, frame))
+    addAll(this.#slants, diagonals(look.style.borders, frame, this.#metrics.looks))
   }
   #text(spot: Spot): void {
     const { merge, row, column, cell } = spot
@@ -94,13 +95,13 @@ class CellDrawing {
     this.#write(cell, spot.dressed, frame, row, column, merge !== undefined)
   }
   #write(cell: Cell, { look, rule }: Dressed, frame: Frame, row: number, column: number, merged: boolean): void {
-    if (rule?.icon !== undefined) this.#texts.push(...drawIcon(rule.icon, frame, rule.valueHidden))
+    if (rule?.icon !== undefined) addAll(this.#texts, drawIcon(rule.icon, frame, rule.valueHidden))
     const across = !merged && look.style.alignment.across === 'centerContinuous' ? this.#continued(row, column, frame) : frame
     const picture = this.#metrics.pictures.of(cell, look, across, {
       hidden: rule?.valueHidden === true, inset: rule?.icon === undefined ? 0 : iconSize, of: `${columnLetters(column)}${row}`,
       roomLeft: (need) => (merged ? 0 : this.#room(row, column, -1, need)), roomRight: (need) => (merged ? 0 : this.#room(row, column, 1, need)),
     })
-    this.#texts.push(...picture.instructions)
+    addAll(this.#texts, picture.instructions)
     if (!merged) this.#cross(picture, across, frame)
   }
   #cross(picture: CellPicture, across: Frame, frame: Frame): void {

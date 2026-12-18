@@ -26,7 +26,7 @@ const handedOver = ({ handedOverBy }: Decision): string => handedOverBy === unde
 export function decisionsIn(all: readonly Decision[]): readonly string[] {
   const chosen = all.filter(({ choices }) => choices.length > 1), places = new Set(chosen.map(({ place }) => place)), seen = all.filter(({ place }) => !places.has(place)), who = new Map(seen.map((one) => [`${one.by}${handedOver(one)}`, one]))
   return [
-    ...chosen.map((one) => `${one.place}: ${one.by} ${one.choice === 'main' ? 'kept what was in the file' : 'took the draft'}${one.why === undefined ? '' : `, because: ${one.why}`}${handedOver(one)}`),
+    ...chosen.map((one) => `${one.place}: ${one.by} ${one.choice === 'main' ? 'kept what was in the file' : one.choice === 'both' ? 'took both together' : 'took the draft'}${one.why === undefined ? '' : `, because: ${one.why}`}${handedOver(one)}`),
     ...[...who].map(([key, one]) => { const count = seen.filter((other) => `${other.by}${handedOver(other)}` === key).length; return `${one.by} looked at ${count === 1 ? one.place : `${count}${chosen.length === 0 ? '' : ' more'} places`} and went on${handedOver(one)}` }),
   ]
 }

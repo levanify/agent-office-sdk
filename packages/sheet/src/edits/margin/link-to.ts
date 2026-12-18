@@ -14,7 +14,6 @@ export const linkTo = defineEdit<WorkbookReader, Workbook>()({
   input: LinkCells,
   stored: record({ links: listOf(Link), linksMayGo: z.boolean().optional() }),
   refuses: writeReasons,
-  results: 'not read',
   resolve: (book, { at, address, linksMayGo, ...asked }, context) => {
     const target = locateCell(book, at), cells = sourceCells(address), links: Link[] = []
     if (isRefusal(target)) return target

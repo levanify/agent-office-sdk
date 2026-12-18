@@ -10,7 +10,6 @@ export const rename = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ title: z.string().max(200) }),
   stored: record({ title: UserText }),
   refuses: ['empty'],
-  results: 'not read',
   resolve: (_book, { title }) => (title.trim() === '' ? refuse('empty', 'A file needs a title') : { title: words(title.trim()) }),
   check: () => undefined,
   touches: () => [{ writes: placeFrom('title'), what: 'content' }],

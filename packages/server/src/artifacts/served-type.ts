@@ -48,7 +48,9 @@ export interface ServedType<Reader, Writer extends Reader> {
   readonly copy: (reader: Reader, of: CopyOf) => Uint8Array
   readonly snapshotFor: (reader: Reader, role: Role, cut?: PictureCutter, title?: string) => Uint8Array
   readonly cameBack?: (how: Returning) => CameBack | Refusal
+  readonly contentIn?: (reader: Reader, place: Place) => ReadonlyMap<Place, string>
   readonly halvesOf?: (reader: Reader, edit: StoredEdit) => readonly StoredEdit[] | undefined
+  readonly whatIsLeft?: (reader: Reader, edit: StoredEdit) => StoredEdit | undefined
   readonly overWhatIsThere?: (reader: Reader, edit: StoredEdit) => StoredEdit | undefined
   readonly signedBy?: (edits: readonly StoredEdit[]) => readonly string[]
   readonly changeFor: (recorded: Recorded, role: Role, reader: Reader) => Recorded | 'open it again'

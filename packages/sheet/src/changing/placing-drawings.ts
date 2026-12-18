@@ -1,3 +1,4 @@
+import { largest } from '../model/extremes.ts'
 import { UserText, isRefusal, refuse, type Refusal } from '@office/core'
 import type { Box } from '../model/address.ts'
 import { drawingsCalled, type DrawingPlace } from '../model/drawing-place.ts'
@@ -26,7 +27,7 @@ export function cornerAt(book: WorkbookReader, address: string, right = 0, down 
 }
 function freeCorner(sheet: SheetReader): Pick<Box, 'fromRow' | 'fromColumn'> {
   const column = Math.min(sheet.columns.length, sheet.used.columns + 2), tops = sheet.parts.drawings.flatMap((d) => { const row = sheet.rows.positionOf(d.anchor.to?.row ?? d.anchor.from.row) ?? 1, across = sheet.columns.positionOf(d.anchor.to?.column ?? d.anchor.from.column) ?? 1; return across < column ? [] : [d.anchor.to === undefined ? row + 21 : row + 2] })
-  return { fromRow: Math.min(sheet.rows.length, Math.max(2, ...tops)), fromColumn: column }
+  return { fromRow: Math.min(sheet.rows.length, largest(tops, 2)), fromColumn: column }
 }
 export function freeName(sheet: SheetReader, word: string): UserText {
   const taken = new Set(sheet.parts.drawings.map((d) => d.name.toLowerCase()))

@@ -4,7 +4,7 @@ import type { Box } from '../model/address.ts'
 import { crosses, sizeOf } from '../model/boxes.ts'
 import { shownValue, type Cell } from '../model/cell.ts'
 import { boxOfReference } from '../calculator/formula-reference.ts'
-import { headingsAbove, labelOf, layoutIn, unitsOver } from '../model/meaning.ts'
+import { blockAt, headingsAbove, labelOf, layoutIn, unitsBeside, unitsOver } from '../model/meaning.ts'
 import { placeOfCell } from '../model/place.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { withoutNoise } from '../values/rounding.ts'
@@ -21,7 +21,7 @@ export class Marks {
   readonly #book: WorkbookReader
   readonly #cited: readonly { readonly at: string; readonly says: string }[]
   readonly #labels = new Map<string, string>()
-  readonly #units = new Map<string, readonly string[]>()
+  readonly #units = new Map<string, string>()
   readonly #counts = new CellCounts()
   readonly #said = new Map<string, string>()
   readonly #places = new Map<string, { readonly sheet: SheetReader; readonly box: Box } | undefined>()
@@ -34,9 +34,9 @@ export class Marks {
     if (spot === undefined) return undefined
     const { sheet, box } = spot, { rows, columns } = sizeOf(box)
     if (rows === 1 && columns === 1) return `${place}|${print(JSON.stringify([this.#cell(sheet, box.fromRow, box.fromColumn), this.#unitsAt(sheet, box.fromRow)]))}`
-    const filled: string[] = []
+    const filled: string[] = [], layout = layoutIn(this.#book, sheet)
     eachFilled(sheet, box, (_cell, row, column) => { filled.push(this.#cell(sheet, row, column)) })
-    return `${place}|${print(JSON.stringify([rows, columns, filled, unitsOver(layoutIn(this.#book, sheet), box)]))}`
+    return `${place}|${print(JSON.stringify([rows, columns, filled, [...unitsOver(layout, box), ...unitsBeside(layout, box)]]))}`
   }
   #cell(sheet: SheetReader, row: number, column: number): string {
     const key = `${sheet.id}/${row}/${column}`, made = this.#said.get(key) ?? this.#make(sheet, row, column)
@@ -44,9 +44,9 @@ export class Marks {
     return made
   }
   #unitsAt(sheet: SheetReader, row: number): readonly string[] {
-    const key = `${sheet.id}/${row}`, made = this.#units.get(key) ?? unitsOver(layoutIn(this.#book, sheet), { fromRow: row, toRow: row })
+    const layout = layoutIn(this.#book, sheet), block = blockAt(layout, row), key = `${sheet.id}/${block === undefined ? `row ${row}` : block.top}`, made = this.#units.get(key) ?? print(JSON.stringify(unitsOver(layout, { fromRow: row, toRow: row })))
     this.#units.set(key, made)
-    return made
+    return [made, ...layout.units.get(row)?.line ?? []]
   }
   #labelIn(sheet: SheetReader, row: number): string {
     const key = `${sheet.id}/${row}`, made = this.#labels.get(key) ?? labelOf(sheet, row) ?? ''

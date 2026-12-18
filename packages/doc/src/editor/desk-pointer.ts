@@ -1,5 +1,5 @@
 import type { MouseEvent, PointerEvent } from 'react'
-import { openLink, wordAround } from '@office/draw/editor'
+import { openLink } from '@office/draw/editor'
 import type { Point } from '@office/draw/editor'
 import { gripAt } from './grips.ts'
 import type { DocView } from './doc-view.ts'
@@ -89,7 +89,7 @@ export class DeskPointer {
     else if (spot !== undefined) {
       const { over } = writer, t = text(), within = !writer.nothingChosen && t.order(over.from.block, spot.block) <= 0 && t.order(spot.block, over.to.block) <= 0 && (spot.block !== over.from.block || spot.at >= over.from.at) && (spot.block !== over.to.block || spot.at <= over.to.at)
       view.send({ kind: 'choosePicture', picture: undefined })
-      if (!within) { const word = wordAround(t.textOf(spot.block) ?? '', spot.at); writer.choose({ block: spot.block, at: word.from }, { block: spot.block, at: word.to }) }
+      if (!within) writer.choose(spot)
     }
     view.openMenu({ of: picture === undefined ? 'text' : 'picture', ...view.pagePoint(view.inScroller(event)) })
   }

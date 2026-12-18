@@ -12,5 +12,5 @@ describe('one word for one thing', () => {
     const { refusals } = published.parse(await contractNow()), known = new Set(refusals), used = new Set(said())
     expect(used.size).toBeGreaterThan(10)
     expect([...used].filter((word) => !known.has(word))).toEqual([])
-  })
+  }, 600_000)
 })

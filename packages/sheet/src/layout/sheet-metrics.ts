@@ -2,7 +2,6 @@ import type { FontBook, Frame } from '@office/draw'
 import type { Box } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import type { Cell } from '../model/cell.ts'
-import type { LineSize } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { columnPixels } from '../model/column-width.ts'
 import { CellLooks } from './cell-looks.ts'
@@ -12,12 +11,9 @@ import { CellPictures } from './cell-pictures.ts'
 import { PictureLooks } from './picture-looks.ts'
 import { Dress } from './dress.ts'
 import { FormulaAnswers } from './formula-answers.ts'
-import { Lines, type LineSizes } from './lines.ts'
-import { tallestLine } from './row-heights.ts'
+import { Lines, pixel, sizedLines } from './lines.ts'
+import { RowHeights } from './row-heights.ts'
 import type { Asker } from './rules.ts'
-
-export const pixel = 0.75
-const inPoints = (pixels: number): number => pixels * pixel
 
 export class SheetMetrics {
   readonly book: WorkbookReader
@@ -29,6 +25,7 @@ export class SheetMetrics {
   readonly pictureLooks = new PictureLooks()
   readonly digit: number
   readonly #answers: FormulaAnswers
+  readonly #heights: RowHeights
   #rows: Lines
   #columns: Lines
   #merges: Merges
@@ -42,7 +39,8 @@ export class SheetMetrics {
     this.digit = this.looks.digitOf(book.style(0).font)
     this.#columns = this.#measureColumns()
     this.#merges = new Merges(sheet)
-    this.#rows = this.#measureRows()
+    this.#heights = new RowHeights(this.looks, sheet)
+    this.#rows = this.#heights.now(this.#columns, this.#merges)
   }
   get rows(): Lines { return this.#rows }
   get columns(): Lines { return this.#columns }
@@ -55,7 +53,7 @@ export class SheetMetrics {
     this.pictures.changed(what === 'everything')
     if (what === 'everything') this.#merges = new Merges(this.sheet)
     if (what !== 'cells') this.#columns = this.#measureColumns()
-    this.#rows = this.#measureRows()
+    this.#rows = this.#heights.now(this.#columns, this.#merges)
   }
   get notExact(): readonly string[] { return [...new Set([...this.pictures.doubts, ...this.dress.notExact()])] }
   get frozen(): { readonly rows: number; readonly columns: number; readonly width: number; readonly height: number } {
@@ -71,32 +69,12 @@ export class SheetMetrics {
     const r = this.sheet.rows.keyAt(row), c = this.sheet.columns.keyAt(column)
     return r === undefined || c === undefined ? undefined : this.sheet.cell(r, c)
   }
-  readonly columnPoints = (shown: number): number => inPoints(columnPixels(shown, this.digit))
+  readonly columnPoints = (shown: number): number => columnPixels(shown, this.digit) * pixel
   #measureColumns(): Lines {
     const { columns, columnSizes, parts } = this.sheet, usual = this.columnPoints(parts.standardWidth)
-    return new Lines(columns.length, usual, sizes(columnSizes, columns.positionOf, (size) => (size.size === undefined ? usual : this.columnPoints(size.size))))
-  }
-  #measureRows(): Lines {
-    const { rows, rowSizes, parts, filledRows } = this.sheet, usual = onPixels(parts.standardHeight), own: LineSizes[] = [...sizes(rowSizes, rows.positionOf, (size) => (size.size === undefined ? usual : onPixels(size.size)))]
-    for (const [row, cells] of filledRows) {
-      const known = rowSizes.get(row), at = rows.positionOf(row)
-      if (known?.hidden === true || known?.size !== undefined || at === undefined) continue
-      const height = tallestLine(this.looks, this.sheet, cells, (column) => this.#columns.size(column), (column) => this.#merges.at(at, column) !== undefined)
-      if (height > usual) own.push({ at, size: onPixels(height) })
-    }
-    return new Lines(rows.length, usual, [...new Map(own.map((o) => [o.at, o])).values()])
+    return new Lines(columns.length, usual, sizedLines(columnSizes, columns.positionOf, (size) => (size.size === undefined ? usual : this.columnPoints(size.size))))
   }
 }
-const onPixels = (points: number): number => inPoints(Math.round(points / pixel))
-function sizes<Key>(all: ReadonlyMap<Key, LineSize>, positionOf: (key: Key) => number | undefined, pointsOf: (size: LineSize) => number): readonly LineSizes[] {
-  const found: LineSizes[] = []
-  for (const [key, size] of all) {
-    const at = positionOf(key)
-    if (at !== undefined) found.push({ at, size: size.hidden ? 0 : pointsOf(size) })
-  }
-  return found
-}
-
 const tall = 2000
 export class Merges {
   readonly all: readonly Box[]

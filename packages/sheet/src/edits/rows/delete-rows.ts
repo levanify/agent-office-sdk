@@ -18,7 +18,6 @@ export const deleteRows = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ rows: z.union([RangeAddress, z.array(RangeAddress).min(1)]).describe('Such as Revenue!5:7, or several on one sheet') }),
   stored: record({ sheet: SheetId, rows: RowRuns, fill: RowRuns }),
   refuses: shiftReasons,
-  results: 'not read',
   resolve: (book, { rows }, { ids }) => {
     const said = linesSaid(book, rows, 'rows')
     if (isRefusal(said)) return said

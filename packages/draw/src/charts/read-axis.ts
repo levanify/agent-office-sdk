@@ -9,7 +9,7 @@ import { readFormat } from './read-labels.ts'
 export function readTitle(e: Element | undefined): Title | undefined {
   if (e === undefined) return undefined
   const tx = child(e, 'c:tx'), rich = child(tx, 'c:rich'), name = child(tx, 'c:strRef') === undefined ? undefined : readName(tx)
-  return { text: name?.text ?? paragraphsOf(rich), from: name?.from, rich: name === undefined ? rich : undefined, overlay: isOn(e, 'c:overlay') ?? false, look: child(e, 'c:spPr'), words: child(e, 'c:txPr'), layout: child(e, 'c:layout') }
+  return { text: name?.text ?? paragraphsOf(rich), from: name?.from, kept: name?.kept, rich: name === undefined ? rich : undefined, overlay: isOn(e, 'c:overlay') ?? false, look: child(e, 'c:spPr'), words: child(e, 'c:txPr'), layout: child(e, 'c:layout'), keptInTitle: child(e, 'c:extLst') }
 }
 const readGrid = (e: Element | undefined): Grid | undefined => (e === undefined ? undefined : { look: child(e, 'c:spPr') })
 const mark = (word: string | undefined): TickMark => (word === 'none' || word === 'in' || word === 'out' ? word : 'cross')
@@ -18,14 +18,14 @@ const sideOf = (word: string | undefined): Axis['side'] => (word === 'l' ? 'left
 function readUnit(e: Element | undefined): Axis['unit'] {
   if (e === undefined) return undefined
   const word = valueOf(e, 'c:builtInUnit'), size = numberIn(e, 'c:custUnit') ?? [...builtInUnits].find(([, w]) => w === word)?.[0]
-  return size === undefined ? undefined : { size, label: child(e, 'c:dispUnitsLbl') }
+  return size === undefined ? undefined : { size, label: child(e, 'c:dispUnitsLbl'), kept: child(e, 'c:extLst') }
 }
 export function readAxis(e: Element): Axis {
   const kind = e.name === 'c:catAx' ? 'labels' : e.name === 'c:dateAx' ? 'dates' : 'numbers', scaling = child(e, 'c:scaling'), crosses = valueOf(e, 'c:crosses'), words = valueOf(e, 'c:tickLblPos')
   const numbered = kind === 'labels' ? [] : ['c:majorUnit', 'c:minorUnit']
   return {
     kind, hidden: isOn(e, 'c:delete') ?? false, side: sideOf(valueOf(e, 'c:axPos')), backwards: valueOf(scaling, 'c:orientation') === 'maxMin',
-    least: numberIn(scaling, 'c:min'), most: numberIn(scaling, 'c:max'), log: numberIn(scaling, 'c:logBase'),
+    least: numberIn(scaling, 'c:min'), most: numberIn(scaling, 'c:max'), log: numberIn(scaling, 'c:logBase'), keptInScale: child(scaling, 'c:extLst'),
     every: kind === 'labels' ? undefined : numberIn(e, 'c:majorUnit'), minorEvery: kind === 'labels' ? undefined : numberIn(e, 'c:minorUnit'),
     grid: readGrid(child(e, 'c:majorGridlines')), minorGrid: readGrid(child(e, 'c:minorGridlines')), title: readTitle(child(e, 'c:title')), format: readFormat(e),
     marks: mark(valueOf(e, 'c:majorTickMark')), minorMarks: valueOf(e, 'c:minorTickMark') === undefined ? 'none' : mark(valueOf(e, 'c:minorTickMark')),

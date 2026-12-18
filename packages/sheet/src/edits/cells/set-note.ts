@@ -18,7 +18,6 @@ export const setNote = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ cell: CellAddress, text: z.string().min(1).max(32_000).nullable() }),
   stored: record({ sheet: SheetId, row: RowKey, column: ColumnKey, text: UserText.nullable(), by: UserText }),
   refuses: ['deleted', 'not_allowed', 'in_the_way'],
-  results: 'not read',
   resolve: (book, { cell, text }, { author, authorName }) => { const found = locateCell(book, cell); return isRefusal(found) ? found : { sheet: found.sheet.id, row: found.area.fromRow, column: found.area.fromColumn, text: text === null ? null : words(text), by: words(authorName ?? author) } },
   check: (book, { sheet, row, column, text }) => within(hereOf(book, sheet, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }), 'That cell', (here) => {
     const comment = text === null ? undefined : commentOn(book, { sheet, row, column })

@@ -1,11 +1,11 @@
 import { KeptXml, UserText, isRefusal, listOf, placeFrom, record, refuse, some, type NonEmpty, type Refusal, type Touch } from '@office/core'
 import { z } from 'zod'
-import { ChartChange, changeBetween, reachOf, withChange } from '../charts/chart-changes.ts'
+import { ChartChange, changeBetween, marksLostRow, reachOf, withChange } from '../charts/chart-changes.ts'
 import { StoredChart, changedFiles, chartFiles, openChart, type ChartFiles, type Replacing } from '../charts/chart-files.ts'
 import { chartReasons, type Chart } from '../charts/chart.ts'
 import type { Source } from '../charts/chart-spec.ts'
 import type { House } from '../charts/defaults.ts'
-import { ChartSeat, type HasCharts, type WritesCharts } from '../charts/has-charts.ts'
+import { ChartSeat, wholeChart, type HasCharts, type WritesCharts } from '../charts/has-charts.ts'
 import { withReadableLabels } from '../charts/label-colours.ts'
 import { ownData } from '../charts/own-data.ts'
 import { Link, LinkId } from '../model/margin.ts'
@@ -23,11 +23,18 @@ export interface FoundChart { readonly at: UserText; readonly files: ChartFiles;
 export function chartAt(file: HasCharts, address: string): FoundChart | Refusal<ChartReason> {
   const at = file.charts.find(address)
   if (isRefusal(at)) return at
-  const files = file.charts.files(at)
+  const files = wholeChart(file.charts, at)
   if (files === undefined) return refuse('deleted', 'That chart is no longer there')
   const opened = openChart(files), onSheet = file.kind === 'sheet'
   if (opened.kind === 'kept') return refuse('not_editable', `This chart cannot be edited. ${opened.why}. It can be moved, copied and deleted`)
   return { at, files, chart: opened.chart, house: file.charts.house(at), onSheet, source: onSheet ? { kind: 'placed' } : ownData(opened.chart).spec.source, fresh: file.charts.fresh }
+}
+const rowsShown = ({ spec }: Chart, series: number): readonly number[] => (spec.plot.kind === 'dots' ? spec.plot.series.find((s) => s.number === series)?.keys ?? [] : spec.plot.rows.keys)
+export function hiddenRows(file: HasCharts, { at, chart, onSheet }: FoundChart, series: number): ReadonlySet<number> {
+  const files = onSheet ? file.charts.files(at) : undefined, opened = files === undefined ? undefined : openChart(files)
+  if (opened?.kind !== 'editable') return new Set()
+  const seen = new Set(rowsShown(opened.chart, series))
+  return new Set(rowsShown(chart, series).filter((key) => !seen.has(key)))
 }
 export const dataOf = (found: FoundChart): Chart => (found.onSheet ? found.chart : ownData(found.chart))
 export function chartStep(found: FoundChart, next: Chart, links: ChartStep['links'] = [], replacing: Replacing = 'a_part'): ChartStep | Refusal<'would_lose'> {
@@ -51,8 +58,9 @@ export function stepTouches(_file: HasCharts, step: ChartStep): NonEmpty<Touch> 
   return [{ uses: placeFrom(step.at), what: 'existence' }, ...reachOf(step.change).map(({ at, what }): Touch => ({ writes: below(step.at, at), what })), ...linkTouches(step.links)]
 }
 export function checkStep(file: HasCharts, step: ChartStep): Refusal<'deleted' | 'not_editable'> | undefined {
-  const files = file.charts.files(step.at)
+  const files = wholeChart(file.charts, step.at)
   if (files === undefined) return refuse('deleted', 'That chart is no longer there')
+  if (marksLostRow(files, step.change)) return refuse('deleted', 'The point that this changes is no longer in the chart')
   const opened = openChart(withChange(files, step.change))
   return opened.kind === 'kept' ? refuse('not_editable', `Together with a change that somebody else made, this would no longer be a whole chart. ${opened.why}`) : undefined
 }
@@ -60,10 +68,10 @@ export function putLinks(file: WritesCharts, links: ChartStep['links']): ChartSt
   return links.map(({ id, link }) => ({ id, link: file.margin.putLink(id, link) })).reverse()
 }
 export function applyStep(file: WritesCharts, step: ChartStep): ChartStep {
-  const before = file.charts.files(step.at), held = file.charts.held(step.at)
+  const before = wholeChart(file.charts, step.at), held = file.charts.held(step.at)
   if (before === undefined || held === undefined) return { ...step, change: { xml: [], gone: [] }, links: [] }
   file.charts.put(step.at, withChange(before, step.change))
-  return { at: step.at, change: changeBetween(file.charts.files(step.at) ?? before, held), links: putLinks(file, step.links) }
+  return { at: step.at, change: changeBetween(wholeChart(file.charts, step.at) ?? before, held), links: putLinks(file, step.links) }
 }
 export function addHere(file: WritesCharts, { seat, chart, links }: ChartHere): ChartGone {
   const was = file.charts.add(seat, chartFiles(chart))

@@ -1,13 +1,13 @@
 import { useState, type ReactNode } from 'react'
-import { Icon, OtherCarets, Press, WritingField, usePart } from '@office/draw/editor'
+import { Icon, LinkCard, OtherCarets, Press, WritingField, usePart } from '@office/draw/editor'
 import { DeskPointer } from './desk-pointer.ts'
 import { pressed } from './doc-keys.ts'
 import type { Open } from './panel-fields.tsx'
 
 const whereSaid = { body: 'Document', edge: 'Header or footer', note: 'Footnote' } as const
 function Writes({ view }: Open): ReactNode {
-  const { where, canEdit, picture } = usePart(view.followers, 'state', () => view.look), { writer } = view.writing
-  return <div className="ao-doc-over" data-picture={picture === undefined ? 'no' : 'yes'}><WritingField writer={writer} says={picture === undefined ? whereSaid[where] : 'Picture'} mayWrite={canEdit} onKeys={(event) => pressed(view, event)} /></div>
+  const { where, canEdit, picture } = usePart(view.followers, 'state', () => view.look), { writer } = view.writing, { typeOverLink, keepLink } = view.drafts, link = usePart(view.followers, 'state', () => view.drafts.overLink), x = usePart(view.followers, 'frame', () => view.writing.cardAt?.x), y = usePart(view.followers, 'frame', () => view.writing.cardAt?.y)
+  return <div className="ao-doc-over" data-picture={picture === undefined ? 'no' : 'yes'}><WritingField writer={writer} says={picture === undefined ? whereSaid[where] : 'Picture'} mayWrite={canEdit} onKeys={(event) => pressed(view, event)} />{link === undefined || x === undefined || y === undefined ? null : <LinkCard link={link} at={{ x, y }} onOver={typeOverLink} onKeep={keepLink} />}</div>
 }
 function Others({ view }: Open): ReactNode { const carets = usePart(view.followers, 'frame', () => view.margin.carets); return <div className="ao-doc-over"><OtherCarets carets={carets} /></div> }
 function Marks({ view }: Open): ReactNode {

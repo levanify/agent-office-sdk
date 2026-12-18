@@ -19,7 +19,7 @@ describe('letting an agent decide one merge', () => {
   const merges = async (who: Caller, id: string) => listIn(await who.do('fetch', { id, what: 'history' }), 'changes', Past).filter((c) => c.via === 'merge')
   const leaves = async (name: string): Promise<void> => { good(await here.acme.boss.approve(await here.acme.boss.send('share', { id: here.acme.shared, change: { kind: 'remove', from: emailOf(here.acme, name) }, changeId: boss.changeId() }))) }
 
-  it('T16 counts what an agent decides after a person has handed the review over, and history says who did what', async () => {
+  it('E10 T16 counts what an agent decides after a person has handed the review over, and history says who did what', async () => {
     const its = await inReview(here, 'Handed over')
     expect(await review(agent, its)).toMatchObject({ youMay: 'suggest' })
     expect(await handsOver(mia, its)).toMatchObject({ status: 'done' })
@@ -43,7 +43,7 @@ describe('letting an agent decide one merge', () => {
     const [merged] = await merges(boss, its.id)
     expect(merged?.decisions?.map(({ by, via, why, handedOverBy }) => ({ by, via, why, handedOverBy }))).toEqual(its.items.map(() => ({ by: 'mia', via: 'web', why: undefined, handedOverBy: undefined })))
   })
-  it('T16 lets no agent decide without a handover, or hand over or take back itself', async () => {
+  it('E10 T16 lets no agent decide without a handover, or hand over or take back itself', async () => {
     const its = await inReview(here, 'Not handed over')
     for (const who of [agent, await here.agent(boss), await here.agent(mia)]) {
       expect(await handsOver(who, its)).toMatchObject({ refused: 'not_allowed' })
@@ -55,7 +55,7 @@ describe('letting an agent decide one merge', () => {
     expect(await takesBack(agent, its)).toMatchObject({ refused: 'not_allowed' })
     expect(await review(agent, its)).toMatchObject({ youMay: 'decide' })
   })
-  it('T16 takes a handover only from somebody who may edit every file of the draft', async () => {
+  it('E10 T16 takes a handover only from somebody who may edit every file of the draft', async () => {
     const its = await inReview(here, 'Editors only'), vic = overHttp(await joins(here.office, here.acme, 'vic', 'viewer'), here.origin).caller, cora = overHttp(await joins(here.office, here.acme, 'cora', 'commenter'), here.origin).caller
     for (const who of [vic, cora]) expect(await handsOver(who, its)).toMatchObject({ refused: 'not_found' })
     const own = await boss.note('Only for boss', [1], undefined)
@@ -101,7 +101,7 @@ describe('letting an agent decide one merge', () => {
     good(await boss.send('merge', { id: other.id, draft: other.draft, baseRevision: 1, close: true, changeId: boss.changeId() }))
     expect(await handsOver(boss, other)).toMatchObject({ refused: 'invalid' })
   })
-  it('T16 lets a person take it back, and change what the agent decided', async () => {
+  it('E10 T16 lets a person take it back, and change what the agent decided', async () => {
     const its = await inReview(here, 'Taken back')
     good(await handsOver(mia, its))
     good(await chooses(agent, its.draft, its.line, 'draft', 'Signed'))
@@ -118,7 +118,7 @@ describe('letting an agent decide one merge', () => {
     good(await its.merge())
     expect(await boss.lines(its.id)).toEqual(['12', '20'])
   })
-  it('T16 leaves a place with the person when the agent cannot tell, and wants a reason for everything', async () => {
+  it('E10 T16 leaves a place with the person when the agent cannot tell, and wants a reason for everything', async () => {
     const its = await inReview(here, 'Cannot tell')
     good(await handsOver(mia, its))
     for (const why of [undefined, ' ']) expect(await chooses(agent, its.draft, its.line, 'draft', why)).toMatchObject({ refused: 'invalid' })

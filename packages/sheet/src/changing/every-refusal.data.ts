@@ -79,7 +79,7 @@ export const everyRefusal: readonly RefusalCases[] = [
     invalid: { input: { ...locked.deleted, rule: null } }, not_allowed: { input: { ...locked.not_allowed, rule: null } }, unsupported: { input: { range: 'Revenue!B16', rule: { allow: 'formula', formula: '=WEBSERVICE("x")=1' } } }, not_a_line: { input: { range: 'Revenue!B16', rule: { allow: 'list', from: 'Deals!A2:B4' } } },
   } },
   { edit: 'setSensitivityTable', proves: 'S15', cases: {
-    invalid: { input: { table: 'Gone!A1', remove: true } }, not_allowed: { input: { range: 'Input!D1:F3', rowInput: 'A2' } }, other_sheet: { input: { range: 'Model!H1:J4', rowInput: 'Deals!B2' } }, would_cover: { input: { range: 'Revenue!A1:C4', rowInput: 'B8' } }, part_of_array: { input: { range: 'Revenue!G2:H3', rowInput: 'B8', mayCover: open } },
+    invalid: { input: { table: 'Gone!A1', remove: true } }, not_allowed: { input: { range: 'Input!D1:F3', rowInput: 'A2' } }, other_sheet: { input: { range: 'Model!H1:J4', rowInput: 'Deals!B2' } }, in_the_way: { input: { range: 'Deals!B2:D4', rowInput: 'H9', mayCover: open } }, would_cover: { input: { range: 'Revenue!A1:C4', rowInput: 'B8' } }, part_of_array: { input: { range: 'Revenue!G2:H3', rowInput: 'B8', mayCover: open } },
     covered: { input: { range: 'Revenue!E1:G3', rowInput: 'B8', mayCover: open } }, pivot: { input: { range: "'Q1 Notes'!E2:G4", rowInput: 'A3', mayCover: open }, in: 'pivot' }, linked: { input: { range: 'Revenue!A7:B9', rowInput: 'B3', mayCover: open } },
   } },
   { edit: 'goalSeek', proves: 'S21', cases: {
@@ -108,7 +108,7 @@ export const everyRefusal: readonly RefusalCases[] = [
     covered: { input: { at: 'Revenue!G2', artifact: 'a_1', address: 'A1' } }, unconfirmed: { input: { at: 'Revenue!J1', artifact: 'a_old', address: 'A1' } }, missing_number: { input: { at: 'Revenue!J1', artifact: 'a_gone', address: 'A1' } },
   } },
   { edit: 'updateLinks', proves: 'L04', cases: { deleted: { input: { links: ['l_9'] } }, not_allowed: { input: { links: 'all' }, first: { edit: 'protectSheet', sheet: 'Revenue', on: true } } } },
-  { edit: 'removeLink', proves: 'L01', cases: { deleted: { input: { at: 'Revenue!B3' } } } },
+  { edit: 'removeLink', proves: 'L01', cases: { deleted: { input: { at: 'Revenue!B3' } }, unconfirmed: { input: { at: 'l_1' } } } },
   { edit: 'citeSource', proves: 'L05', cases: { deleted: { input: { at: 'Gone!A1', note: 'From the report' } } } },
   { edit: 'removeSource', proves: 'L05', cases: { deleted: { input: { at: 'Revenue!B3' } } } },
   { edit: 'addComment', proves: 'S26', cases: { deleted: { input: { at: 'Gone!A1', text: 'x' } }, in_the_way: { input: { at: 'Revenue!B4', text: 'x' } } } },

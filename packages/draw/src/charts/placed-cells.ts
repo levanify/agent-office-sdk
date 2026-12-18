@@ -9,6 +9,7 @@ import { niceFormat, type House } from './defaults.ts'
 import { withFollowedFormats } from './followed-formats.ts'
 import { formatsOf, type Formats } from './formats-of-values.ts'
 import { cellText, onlyNumbers } from './table-from-cells.ts'
+import { largest } from './largest.ts'
 
 export type CellsAt = (from: string) => CellBlock | undefined
 export interface FromCells { readonly chart: Chart; readonly broken: string | undefined }
@@ -65,7 +66,7 @@ class Moved {
 function labelsWith(labels: Labels | undefined, placed: Placed, moved: Moved, count: number): Labels | undefined {
   if (labels === undefined) return undefined
   const run = placed.run(labels.cells?.from, moved.keys)
-  return { ...labels, points: moved.held(labels.points, count), cells: labels.cells === undefined ? undefined : run === undefined ? { ...labels.cells, texts: labels.cells.texts.slice(0, count) } : { ...labels.cells, texts: run.values.map((v, i) => cellText(v, run.formats[i])).slice(0, count) } }
+  return { ...labels, points: moved.held(labels.points, count), cells: labels.cells === undefined ? undefined : run === undefined ? { ...labels.cells, texts: moved.spread(labels.cells.texts).slice(0, count) } : { ...labels.cells, texts: run.values.map((v, i) => cellText(v, run.formats[i])).slice(0, count) } }
 }
 function liesAcross({ values: cells }: CellBlock, values: Run | undefined, levels: number): boolean {
   const down = cells[0]?.length === levels, across = cells.length === levels
@@ -103,7 +104,7 @@ function labelKeys(labels: RowLabels, placed: Placed, before: readonly number[],
 }
 function rowKeys(values: readonly number[] | undefined, labels: readonly number[] | undefined): readonly number[] | undefined {
   if (values === undefined || labels === undefined || labels.length <= values.length) return values ?? labels
-  const used = new Set(values), top = Math.max(...values, ...labels) + 1
+  const used = new Set(values), top = largest(labels, largest(values)) + 1
   return [...values, ...labels.slice(values.length).map((key, i) => (used.has(key) ? top + i : key))]
 }
 function dotsWith(s: Dots, placed: Placed, opening: boolean): Dots {

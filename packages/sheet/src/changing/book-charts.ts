@@ -25,8 +25,9 @@ function seenCharts(book: WorkbookReader, editing = false): ChartReader<string> 
   }
   const files = (at: string): ChartFiles | undefined => { const found = drawingWithId(book, at); return found === undefined ? undefined : chartNow(book, found.drawing)?.files }
   const held = (at: string): ChartFiles | undefined => { const found = drawingWithId(book, at); return found === undefined ? undefined : heldChart(found.drawing) }
+  const whole = (at: string): ChartFiles | undefined => { const files = held(at); return files === undefined ? undefined : fresh(files) }
   const house = (): House => sheetHouse(book)
-  const fresh = (files: ChartFiles): ChartFiles => freshChart(book, files).files
+  const fresh = (files: ChartFiles): ChartFiles => freshChart(book, files, { whole: true }).files
   const cells = (address: string): CellBlock | Refusal<'invalid'> => {
     const found = locate(book, address)
     if (isRefusal(found)) return refuse('invalid', found.message)
@@ -46,14 +47,18 @@ function seenCharts(book: WorkbookReader, editing = false): ChartReader<string> 
   const seatOf = (at: string): ChartSeat | undefined => {
     const found = drawingWithId(book, at)
     if (found === undefined) return undefined
-    const { chart: _chart, overlay: _overlay, part: _part, ...drawing } = found.drawing, size = sizeOfDrawing(book, found.sheet, drawing)
+    const { chart: _chart, overlay: _overlay, ...drawing } = found.drawing, size = sizeOfDrawing(book, found.sheet, drawing)
     return seatFor(drawing, found.sheet.id, size.width / unitsPerPoint, size.height / unitsPerPoint)
   }
   const isRoom = (seat: ChartSeat): boolean => {
     const sheet = book.sheet(SheetId.parse(seat.within)), drawing = drawingIn(seat)
     return sheet !== undefined && drawing !== undefined && sheet.rows.positionOf(drawing.anchor.from.row) !== undefined && sheet.columns.positionOf(drawing.anchor.from.column) !== undefined
   }
-  return { find, files, held, house, fresh, cells, seat, seatOf, isRoom }
+  const copied = (next: ChartSeat, from: string): ChartSeat => {
+    const drawing = drawingIn(next), part = drawingWithId(book, from)?.drawing.part
+    return drawing === undefined || part === undefined ? next : { ...next, kept: KeptXml.parse(JSON.stringify({ ...drawing, part })) }
+  }
+  return { find, files, held, whole, house, fresh, cells, seat, seatOf, copied, isRoom }
 }
 const seatFor = (drawing: Drawing, within: string, width: number, height: number): ChartSeat =>
   ({ at: words(drawing.id), within: words(within), name: drawing.name, x: amount(0), y: amount(0), width: amount(width), height: amount(height), kept: KeptXml.parse(JSON.stringify(drawing)) })

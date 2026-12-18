@@ -31,7 +31,7 @@ export function readSeriesLabels(e: Element, series: number, keys: readonly numb
   const points = childrenOf(e, 'c:dLbl').flatMap((p): readonly PointLabel[] => {
     const index = Number(valueOf(p, 'c:idx')), key = keys[index]
     if (key === undefined) return []
-    if (isOn(p, 'c:delete') === true) return [{ key, gone: true }]
+    if (isOn(p, 'c:delete') === true) return [{ key, gone: true, kept: childrenOf(p, 'c:extLst') }]
     if (cells !== undefined && JSON.stringify(p) === JSON.stringify(linked ? labelFromCell(labels, series, index) : labelFromText(labels, index))) return []
     const tint = labelTints.find((t) => JSON.stringify(tintedLabel(labels, t, series, index, linked)) === JSON.stringify(p))
     if (tint !== undefined) return [{ key, tint }]

@@ -18,7 +18,6 @@ export const removeSource = defineEdit<HasMargin, WritesMargin>()({
   input: z.strictObject({ at: At.describe('The place, or the ID of one source') }),
   stored: Gone,
   refuses: ['deleted'],
-  results: 'not read',
   resolve: (file, { at }) => {
     const named = file.margin.sources.filter((s) => s.id === at).map((s) => s.id), anchor = named.length > 0 ? undefined : file.anchorFor(at)
     if (named.length > 0) return { sources: named }

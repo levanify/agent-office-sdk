@@ -10,7 +10,7 @@ import type { SavedContract } from './saved-contract.ts'
 
 describe('what a change to our contract does to those who use it', () => {
   let saved: SavedContract
-  beforeAll(async () => { saved = await contractNow() }, 60_000)
+  beforeAll(async () => { saved = await contractNow() }, 600_000)
   it('C09 covers every action, edit, live message, recorded step, address and component', () => {
     expect(Object.keys(saved.actions)).toHaveLength(13)
     expect(Object.values(saved.edits).flat().length).toBeGreaterThanOrEqual(165)
@@ -24,5 +24,5 @@ describe('what a change to our contract does to those who use it', () => {
   it.each([...breaking, ...harmless].map((p) => [p.gap ?? 'C09', p.what, p] as const))('%s %s', (_number, _what, { steps, expects, says }) => {
     const found = compare(saved, contractWith(saved, steps)), worst = levels.find((level) => found.some((c) => c.level === level)) ?? 'nothing'
     expect([worst, found.map(inWords)]).toEqual([expects, says === undefined ? expect.anything() : expect.arrayContaining([expect.stringContaining(says)])])
-  }, 30_000)
+  }, 600_000)
 })

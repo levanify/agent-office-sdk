@@ -18,7 +18,6 @@ export const fillCells = defineEdit<WorkbookReader, Workbook>()({
   }),
   stored: record({ pasted: Pasted }),
   refuses: pasteReasons,
-  results: 'not read',
   resolve: (book, { range, direction, mode = 'copy', from, linksMayGo }) => {
     const found = locate(book, range)
     if (isRefusal(found)) return found

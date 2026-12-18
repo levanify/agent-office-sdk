@@ -4,6 +4,7 @@ import { formatAt } from './formats-of-values.ts'
 import { linesOf } from './chart.ts'
 import { arrowValues, growthFrom } from './growth-arrow.ts'
 import type { ChartSpec, Data, Finance, Straight, Value } from './chart-spec.ts'
+import { largest } from './largest.ts'
 
 const at = (data: Data | undefined, i: number): number | undefined => { const v = data?.values[i]; return typeof v === 'number' ? v : undefined }
 const broken = (v: Value | undefined): boolean => typeof v === 'string' && v.startsWith('#')
@@ -37,7 +38,7 @@ export function bridgeValues(steps: Data, totals: ReadonlySet<number>): BridgeVa
 
 export interface FieldValues { readonly base: readonly Value[]; readonly lower: readonly Value[]; readonly upper: readonly Value[]; readonly tail: readonly Value[]; readonly lowTexts: readonly (string | null)[]; readonly texts: readonly (string | null)[] }
 export function fieldValues(low: Data, high: Data, middle: Data | undefined): FieldValues | Refusal<'invalid'> {
-  const rows = low.values.map((_, i) => ({ low: at(low, i), high: at(high, i), middle: at(middle, i) })), most = Math.max(0, ...rows.map((r) => r.high ?? 0)), format = (data: Data, row: number): string => formatAt(data, row) ?? high.format ?? low.format ?? '#,##0'
+  const rows = low.values.map((_, i) => ({ low: at(low, i), high: at(high, i), middle: at(middle, i) })), most = largest(rows.map((r) => r.high ?? 0)), format = (data: Data, row: number): string => formatAt(data, row) ?? high.format ?? low.format ?? '#,##0'
   for (const r of rows) {
     if (r.low === undefined || r.high === undefined) continue
     if (r.low < 0) return refuse('invalid', 'A football field starts at zero, so a low value cannot be below it')
@@ -59,6 +60,7 @@ const equal = (a: readonly Value[], b: readonly Value[]): boolean => (a.length >
 export const stackedLines = (spec: Pick<ChartSpec, 'plot'>): readonly Data[] => (spec.plot.kind === 'axes' ? spec.plot.groups.filter((g) => g.stack === 'stacked' && g.kind !== 'line').flatMap((g) => g.series.map((s) => s.values)) : [])
 export const straightHolds = (spec: ChartSpec, straight: Straight): boolean => {
   const lines = linesOf(spec), own = lines.find((l) => l.number === straight.series)?.values.values, of = lines.find((l) => l.number === straight.averageOf)?.values.values, level = straight.averageOf === undefined ? own?.[0] : of === undefined ? undefined : straightValue(of)
+  if (own !== undefined && of !== undefined && level === undefined) return own.every((v) => v === null)
   return own !== undefined && typeof level === 'number' && own.every((v) => close(v, level))
 }
 export function financeHolds(spec: ChartSpec, finance: Finance): boolean {

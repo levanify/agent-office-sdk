@@ -11,7 +11,7 @@ describe('drafts and merging', () => {
   const merge = (who: Caller, id: string, draft: string, more: Readonly<Record<string, unknown>> = {}) => who.send('merge', { id, draft, baseRevision: 1, changeId: who.changeId(), ...more })
   const clashes = (reply: Reply) => listIn(reply, 'clashes', z.looseObject({ item: z.string(), why: z.string(), place: z.string(), choices: z.array(z.string()) }))
 
-  it('G01 keeps a draft private to its author until it is sent for review', async () => {
+  it('E09 keeps a draft private to its author until it is sent for review', async () => {
     const lea = await joins(office, acme, 'lea', 'editor'), id = await acme.boss.note('Draft', ['a', 'b'], acme.shared), agent = await agentOf(acme.boss), draft = await start(agent, id, [{ edit: 'setLine', at: 'L1', to: { text: 'A' } }])
     expect([await acme.boss.lines(id), await agent.lines(id, { draft })]).toEqual([['a', 'b'], ['A', 'b']])
     expect(await lea.send('fetch', { id, what: 'content', draft })).toMatchObject({ refused: 'not_found' })
@@ -22,7 +22,7 @@ describe('drafts and merging', () => {
     expect(await acme.boss.lines(id)).toEqual(['A', 'b', 'c'])
     expect(await merge(agent, id, draft)).toMatchObject({ refused: 'invalid' })
   })
-  it('G02 combines edits of different places by itself, and takes the merge back as one change', async () => {
+  it('E09 combines edits of different places by itself, and takes the merge back as one change', async () => {
     const id = await acme.boss.note('Combine', ['a', 'b'], acme.shared), draft = await start(acme.boss, id, [{ edit: 'setLine', at: 'L2', to: { text: 'B' } }])
     await acme.boss.edit(id, [{ edit: 'insertLine', after: 'start', line: { text: 'new' } }])
     const merged = good(await merge(acme.boss, id, draft))
@@ -30,7 +30,7 @@ describe('drafts and merging', () => {
     await acme.boss.do('undo', { of: [idIn(merged, 'change')] })
     expect(await acme.boss.lines(id)).toEqual(['new', 'a', 'b'])
   })
-  it('G03 makes two different numbers a question for a person, and merges nothing until it is answered', async () => {
+  it('E10 makes two different numbers a question for a person, and merges nothing until it is answered', async () => {
     const id = await acme.boss.note('Numbers', [10, 20], acme.shared), agent = await agentOf(acme.boss), draft = await start(agent, id, [{ edit: 'setLine', at: 'L1', to: { number: 11 } }])
     const mia = await joins(office, acme, 'mia', 'editor')
     await mia.edit(id, [{ edit: 'setLine', at: 'L1', to: { number: 12 } }])
@@ -49,7 +49,7 @@ describe('drafts and merging', () => {
     expect(await merge(mia, id, draft)).toMatchObject({ status: 'merged' })
     expect(await acme.boss.lines(id)).toEqual(['11', '20'])
   })
-  it('G03 asks again when a number changes after it was decided', async () => {
+  it('E10 E14 asks again when a number changes after it was decided', async () => {
     const id = await acme.boss.note('Again', [1], acme.shared), draft = await start(acme.boss, id, [{ edit: 'setLine', at: 'L1', to: { number: 2 } }]), noa = await joins(office, acme, 'noa', 'editor')
     await noa.edit(id, [{ edit: 'setLine', at: 'L1', to: { number: 3 } }])
     await merge(acme.boss, id, draft)
@@ -60,7 +60,7 @@ describe('drafts and merging', () => {
     await merge(acme.boss, id, draft)
     expect(await acme.boss.lines(id)).toEqual(['4'])
   })
-  it('G04 merges a draft over two files together, or neither', async () => {
+  it('E14 merges a draft over two files together, or neither', async () => {
     const one = await acme.boss.note('Model', [1], acme.shared), two = await acme.boss.note('Deck', ['t'], acme.shared), draft = await start(acme.boss, one, [{ edit: 'setLine', at: 'L1', to: { number: 5 } }])
     await acme.boss.edit(two, [{ edit: 'setLine', at: 'L1', to: { text: 'T' } }], { draft, baseRevision: 0 })
     const oli = await joins(office, acme, 'oli', 'editor')
@@ -111,7 +111,7 @@ describe('drafts and merging', () => {
     expect(await acme.boss.lines(target)).toEqual(['x'])
     expect(await write([late, newest], 'Total is 240')).toMatchObject({ status: 'done' })
   })
-  it('G05 refuses to rest on a number of another file that has changed since it was read', async () => {
+  it('T03 refuses to rest on a number of another file that has changed since it was read', async () => {
     const source = await acme.boss.note('Read first', [1], acme.shared), target = await acme.boss.note('Write next', ['x'], acme.shared), agent = await agentOf(acme.boss), ray = await joins(office, acme, 'ray', 'editor')
     const look = await agent.read(source), request = idIn(look, 'request'), other = await agent.do('fetch', { id: target, what: 'content', request, seen: [idIn(look, 'seen')] })
     await ray.edit(source, [{ edit: 'setLine', at: 'L1', to: { number: 2 } }])

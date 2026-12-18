@@ -29,7 +29,6 @@ export const setInputRule = defineEdit<WorkbookReader, Workbook>()({
   }),
   stored: record({ sheet: SheetId, area: Area, rule: InputRule.nullable(), only: record({ id: RuleId, areas: listOf(Area) }).optional() }),
   refuses: ['deleted', 'not_allowed', 'unsupported', 'not_a_line'],
-  results: 'not read',
   resolve: (book, { range, rule, blankAllowed = true, help, whenWrong, only }, { ids }) => {
     const on = only === undefined ? undefined : locateSheet(book, only.sheet), one = on === undefined || isRefusal(on) ? undefined : on.parts.inputRules[(only?.rule ?? 0) - 1], [kept] = one?.areas ?? []
     if (isRefusal(on)) return on

@@ -1,7 +1,8 @@
-import { isRefusal, OpenArtifact, type RawEdit } from '@office/core'
+import { Address, Amount, ArtifactId, isRefusal, OpenArtifact, type LinkedRange, type RawEdit } from '@office/core'
 import { deck, emptyDeck, layoutsOf, saveSnapshot, type Deck, type DeckReader } from '@office/deck'
 
-const context = () => { let count = 0; return { ids: { next: () => `m${(++count).toString(36).padStart(8, '0')}` }, author: 'u_me', authorName: 'Ada', now: '2026-12-19T00:00:00.000Z', linked: () => undefined, upload: () => undefined } }
+const linked = (artifact: string, address: string): LinkedRange => ({ artifact: ArtifactId.parse(artifact), address: Address.parse(address), revision: 4, mark: 'm1', format: '#,##0.0', rows: [[{ kind: 'number', number: Amount.parse(48.2) }]], shown: [['48.2']], isCell: true })
+const context = () => { let count = 0; return { ids: { next: () => `m${(++count).toString(36).padStart(8, '0')}` }, author: 'u_me', authorName: 'Ada', now: '2026-12-19T00:00:00.000Z', linked, upload: () => undefined } }
 type Say = (edits: readonly RawEdit[]) => DeckReader
 function made(go: (say: Say, deck: DeckReader) => void): Uint8Array {
   const open = new OpenArtifact<DeckReader, Deck>(deck, saveSnapshot(emptyDeck('Plan'))), all = context()
@@ -28,4 +29,8 @@ export const longDeck = (slides: number): Uint8Array => made((say, start) => {
     const at = last(say([{ edit: 'addSlide', layout: titled, where: 'end' }]))
     say([{ edit: 'setText', at: `${at}/Title 1`, text: `Part ${i}` }, ...Array.from({ length: 12 }, (_, k): RawEdit => ({ edit: 'addShape', slide: at, kind: k % 2 === 0 ? 'rect' : 'ellipse', position: { x: 60 + (k % 6) * 140, y: 180 + Math.floor(k / 6) * 130, width: 110, height: 90 }, text: `Box ${i}.${k + 1}` }))])
   }
+})
+export const linkedDeck = (): Uint8Array => made((say, start) => {
+  const one = last(say([{ edit: 'addSlide', layout: layoutNamed(start, 'blank'), where: 'end' }]))
+  say([{ edit: 'addShape', slide: one, kind: 'text', position: { x: 100, y: 200, width: 400, height: 40 }, name: 'Debt', text: [{ text: 'Net debt is ' }, { linked: { artifact: 'a_1', address: 'Model!C12' } }, { text: ' million' }] }])
 })

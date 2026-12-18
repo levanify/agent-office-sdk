@@ -17,7 +17,6 @@ export const setReferences = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ range: RangeAddress, fixed: z.enum(['all', 'none', 'row', 'column']).describe('all gives $A$1, row gives A$1, column gives $A1, and none gives A1') }),
   stored: record({ pasted: Pasted }),
   refuses: pasteReasons,
-  results: 'not read',
   resolve: (book, { range, fixed }) => {
     const found = locate(book, range)
     if (isRefusal(found)) return found

@@ -1,3 +1,4 @@
+import { addAll } from '../../model/extremes.ts'
 import { defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
 import { z } from 'zod'
 import { storeFormula, writeFormula } from '../../calculator/formula-text.ts'
@@ -26,11 +27,10 @@ export const replaceText = defineEdit<WorkbookReader, Workbook>()({
   }),
   stored: record({ sheets: listOf(record({ sheet: SheetId, writes: Writes })), linksMayGo: z.boolean().optional() }),
   refuses: ['deleted', 'not_allowed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'unsupported', 'would_change_formulas'],
-  results: 'not read',
   resolve: (book, { find, replacement, in: places, matchCase, wholeWords, formulas, linksMayGo }) => {
     const where: Here[] = [], sheets = new Map<SheetId, Map<string, Write>>(), inFormulas: string[] = [], finding = { find, matchCase, wholeWords }
     for (const place of places ?? []) { const found = locate(book, place); if (isRefusal(found)) return found; where.push(found) }
-    if (places === undefined) where.push(...book.sheets.filter((sheet) => holdsCells(book, sheet)).map((sheet) => ({ sheet, box: everyCell })))
+    if (places === undefined) addAll(where, book.sheets.filter((sheet) => holdsCells(book, sheet)).map((sheet) => ({ sheet, box: everyCell })))
     for (const { sheet, box } of where) for (const { row, column, at } of filledIn(sheet, box)) {
       const cell = sheet.cell(row, column), writes = sheets.get(sheet.id) ?? new Map<string, Write>()
       if (cell === undefined || cell.spilledFrom !== undefined) continue

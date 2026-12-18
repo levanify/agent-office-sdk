@@ -9,18 +9,18 @@ const labelWords: Readonly<Record<Axis['labels'], string>> = { next: 'nextTo', l
 const grid = (name: string, g: Grid | undefined): Element | undefined => (g === undefined ? undefined : element(name, {}, [g.look]))
 
 export function titleElement(title: Title): Element {
-  const text = title.from !== undefined ? element('c:tx', {}, elementsOf(nameData(title.text, title.from))) : title.rich === undefined ? undefined : element('c:tx', {}, [title.rich])
-  return assembled('c:title', 'c:title', [text, title.layout, value('c:overlay', title.overlay), title.look, title.words])
+  const text = title.from !== undefined ? element('c:tx', {}, elementsOf(nameData(title.text, title.from, title.kept))) : title.rich === undefined ? undefined : element('c:tx', {}, [title.rich])
+  return assembled('c:title', 'c:title', [text, title.layout, value('c:overlay', title.overlay), title.look, title.words, title.keptInTitle])
 }
 function unitElement(unit: NonNullable<Axis['unit']>): Element {
   const word = builtInUnits.get(unit.size)
-  return element('c:dispUnits', {}, [word === undefined ? value('c:custUnit', unit.size) : value('c:builtInUnit', word), unit.label])
+  return element('c:dispUnits', {}, [word === undefined ? value('c:custUnit', unit.size) : value('c:builtInUnit', word), unit.label, unit.kept])
 }
 function axisElement(axis: Axis, id: number, other: number): Element {
   const name = axis.kind === 'labels' ? 'c:catAx' : axis.kind === 'dates' ? 'c:dateAx' : 'c:valAx'
   const scaling = assembled('c:scaling', 'c:scaling', [
     axis.log === undefined ? undefined : value('c:logBase', axis.log), value('c:orientation', axis.backwards ? 'maxMin' : 'minMax'),
-    axis.most === undefined ? undefined : value('c:max', axis.most), axis.least === undefined ? undefined : value('c:min', axis.least),
+    axis.most === undefined ? undefined : value('c:max', axis.most), axis.least === undefined ? undefined : value('c:min', axis.least), axis.keptInScale,
   ])
   return assembled(name, name, [
     value('c:axId', id), scaling, value('c:delete', axis.hidden), value('c:axPos', sides[axis.side]), grid('c:majorGridlines', axis.grid), grid('c:minorGridlines', axis.minorGrid),

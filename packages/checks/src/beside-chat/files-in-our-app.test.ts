@@ -102,7 +102,7 @@ describe('working in a file in our own app', () => {
   it('T16 chooses several places in one call, and shows in the history who kept the file as it is', async () => {
     const id = await model('Kept'), set = (first: number, second: number) => [{ edit: 'setCells', at: 'Sheet1!B1', values: [[first], [second]] }], draft = idIn(await ben.edit(id, set(70, 30), { draft: 'new' }), 'draft')
     await ben.edit(id, set(65, 25))
-    await boss.send('merge', { id, draft, baseRevision: 2, changeId: boss.changeId() })
+    expect(await ben.send('merge', { id, draft, baseRevision: 2, changeId: ben.changeId() })).toMatchObject({ status: 'needs_review' })
     const { page, context } = await site.as(boss, `/review/${id}?draft=${draft}`), sent: string[] = []
     page.on('request', (request) => { if (request.url().endsWith('/v1/decide')) sent.push(request.url()) })
     await page.getByLabel('Choose several').check()

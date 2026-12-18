@@ -2,13 +2,15 @@ import type { NonEmpty } from '@office/core'
 import type { Element } from '@office/ooxml'
 
 export type Value = number | string | null
+export interface KeptBeside { readonly from: string | undefined; readonly inReference: readonly Element[]; readonly inCache: readonly Element[] }
 export interface Data {
   readonly values: readonly Value[]
   readonly from?: string | undefined
   readonly format?: string | undefined
   readonly formats?: readonly (readonly [number, string])[] | undefined
+  readonly kept?: KeptBeside | undefined
 }
-export interface Name { readonly text: string; readonly from?: string | undefined }
+export interface Name { readonly text: string; readonly from?: string | undefined; readonly kept?: KeptBeside | undefined }
 
 export interface RowLabels {
   readonly kind: 'none' | 'text' | 'numbers' | 'levels'
@@ -22,7 +24,7 @@ export interface Rows { readonly keys: readonly number[]; readonly labels: RowLa
 export interface PointStyle { readonly key: number; readonly parts: readonly Element[] }
 export const labelTints = ['light1', 'dark1'] as const
 export type LabelTint = (typeof labelTints)[number]
-export type PointLabel = { readonly key: number; readonly gone: true } | { readonly key: number; readonly gone?: undefined; readonly tint?: undefined; readonly parts: readonly Element[] } | { readonly key: number; readonly gone?: undefined; readonly tint: LabelTint }
+export type PointLabel = { readonly key: number; readonly gone: true; readonly kept: readonly Element[] } | { readonly key: number; readonly gone?: undefined; readonly tint?: undefined; readonly parts: readonly Element[] } | { readonly key: number; readonly gone?: undefined; readonly tint: LabelTint }
 export const labelContents = ['value', 'category', 'series', 'percent', 'size', 'key'] as const
 export type LabelContent = (typeof labelContents)[number]
 export const labelPlaces = ['above', 'below', 'left', 'right', 'centre', 'inside_end', 'inside_base', 'outside_end', 'best'] as const
@@ -52,7 +54,7 @@ interface AnySeries {
   readonly labels?: Labels | undefined
   readonly kept: readonly Element[]
 }
-export interface Line extends AnySeries { readonly values: Data; readonly ownLabels?: Element | undefined }
+export interface Line extends AnySeries { readonly values: Data; readonly ownLabels?: Element | undefined; readonly besideLabels?: KeptBeside | undefined }
 export interface Dots extends AnySeries { readonly keys: readonly number[]; readonly x: Data; readonly y: Data; readonly size?: Data | undefined }
 
 export const groupKinds = ['area', 'column', 'bar', 'line'] as const
@@ -71,7 +73,7 @@ export interface Group {
 
 export type Crossing = 'auto' | 'least' | 'most' | number
 export type TickMark = 'none' | 'in' | 'out' | 'cross'
-export interface Title { readonly text: string; readonly from?: string | undefined; readonly rich?: Element | undefined; readonly overlay: boolean; readonly look?: Element | undefined; readonly words?: Element | undefined; readonly layout?: Element | undefined }
+export interface Title extends Name { readonly rich?: Element | undefined; readonly overlay: boolean; readonly look?: Element | undefined; readonly words?: Element | undefined; readonly layout?: Element | undefined; readonly keptInTitle?: Element | undefined }
 export interface Grid { readonly look?: Element | undefined }
 export interface Axis {
   readonly kind: 'labels' | 'dates' | 'numbers'
@@ -94,7 +96,8 @@ export interface Axis {
   readonly words?: Element | undefined
   readonly crosses: Crossing
   readonly between: boolean
-  readonly unit?: { readonly size: number; readonly label?: Element | undefined } | undefined
+  readonly unit?: { readonly size: number; readonly label?: Element | undefined; readonly kept?: Element | undefined } | undefined
+  readonly keptInScale?: Element | undefined
   readonly kept: readonly Element[]
 }
 export interface Axes { readonly x: Axis; readonly y: Axis }

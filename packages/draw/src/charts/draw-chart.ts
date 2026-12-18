@@ -4,9 +4,9 @@ import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import { valueOf } from './assembled.ts'
 import type { Chart } from './chart.ts'
-import { linesOf, seriesOf } from './chart.ts'
+import { seriesOf } from './chart.ts'
 import type { ChartSpec, Group, Plot, Title } from './chart-spec.ts'
-import { drawAxis, drawGrid, drawTrends } from './draw-axes.ts'
+import { drawAxis, drawGrid, drawTrends, type Trended } from './draw-axes.ts'
 import { drawBars, type Drawn } from './draw-bars.ts'
 import { LabelPainter } from './draw-data-labels.ts'
 import { legendFor } from './draw-legend.ts'
@@ -17,12 +17,12 @@ import { ChartWords } from './chart-words.ts'
 import { nameOf, shownSeries } from './find-in-chart.ts'
 import { labelTextsOf, shownAt } from './formats-of-values.ts'
 import { LookPainter } from './paint-looks.ts'
-import { manual, manualFrame, SpacePlanner, type PlotSpace, type Side } from './plot-space.ts'
-import { numberAt } from './chart-scales.ts'
+import { clipped, manual, manualFrame, SpacePlanner, type PlotSpace, type Side } from './plot-space.ts'
+import { blanksOf, dotAt, numberAt, type Blanks } from './chart-scales.ts'
 import type { ChartTheme } from './theme-colours.ts'
 
 export interface DrawnChart { readonly instructions: readonly Instruction[]; readonly notExact: readonly string[] }
-const edge = 6
+const widestEdge = 6, tightest = 12
 interface Pens { readonly words: ChartWords; readonly looks: LookPainter; readonly labels: LabelPainter }
 
 function titleOf(spec: ChartSpec): Title | undefined {
@@ -32,15 +32,16 @@ function titleOf(spec: ChartSpec): Title | undefined {
 }
 function drawTitle(title: Title, whole: Frame, { words, looks }: Pens, sized: boolean): { readonly instructions: readonly Instruction[]; readonly below: number } {
   const base = { ...words.base, size: sized ? words.base.size * 1.2 : 18, bold: true }, style = words.style(title.words, base), written = title.rich === undefined ? words.write(title.text, style, whole.width * 0.9) : words.rich(title.rich, style, whole.width * 0.9), x = manual(title.layout, 'c:x'), y = manual(title.layout, 'c:y')
-  const left = x === undefined ? whole.x + (whole.width - written.width) / 2 : whole.x + x * whole.width, top = y === undefined ? whole.y + edge : whole.y + y * whole.height, frame = { x: left - 4, y: top - 2, width: written.width + 8, height: written.height + 4 }
+  const left = x === undefined ? whole.x + (whole.width - written.width) / 2 : whole.x + x * whole.width, top = y === undefined ? whole.y + widestEdge : whole.y + y * whole.height, frame = { x: left - 4, y: top - 2, width: written.width + 8, height: written.height + 4 }
   return { instructions: [...(title.look === undefined ? [] : looks.shape(rectangle(frame.x, frame.y, frame.width, frame.height), frame, title.look, {})), ...words.put(written, left, top, 'start', 'start')], below: title.overlay ? 0 : top - whole.y + written.height + 6 }
 }
 const depths: Readonly<Record<Group['kind'], number>> = { area: 0, column: 1, bar: 1, line: 2 }
-function drawGroups(spec: ChartSpec, plot: Extract<Plot, { readonly kind: 'axes' }>, space: PlotSpace, { looks }: Pens): readonly { readonly drawn: Drawn; readonly group: Group }[] {
+const sideOf = (group: Group, { first, second }: PlotSpace): Side => (group.on === 'second' ? second ?? first : first)
+function drawGroups(plot: Extract<Plot, { readonly kind: 'axes' }>, space: PlotSpace, { looks }: Pens, blanks: Blanks): readonly { readonly drawn: Drawn; readonly group: Group }[] {
   const order = [...plot.groups].sort((a, b) => (a.on === b.on ? depths[a.kind] - depths[b.kind] : a.on === 'first' ? -1 : 1)), { keys } = plot.rows
   return order.map((group) => {
-    const side: Side = group.on === 'second' ? space.second ?? space.first : space.first
-    return { group, drawn: group.kind === 'area' ? drawAreas(group, keys, space, side, looks) : group.kind === 'line' ? drawLines(group, keys, space, side, looks, spec.blanks) : drawBars(group, keys, space, side, looks) }
+    const side = sideOf(group, space)
+    return { group, drawn: group.kind === 'area' ? drawAreas(group, space, side, looks, blanks) : group.kind === 'line' ? drawLines(group, keys, space, side, looks, blanks) : drawBars(group, keys, space, side, looks, blanks) }
   })
 }
 function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): readonly Instruction[] {
@@ -50,7 +51,7 @@ function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): 
     if (series?.labels === undefined) return []
     const dots = 'keys' in series ? series : undefined, key = dots === undefined ? (plot.kind === 'dots' ? undefined : plot.rows.keys[m.row]) : dots.keys[m.row], values = 'keys' in series ? series.y : series.values
     const category = dots !== undefined ? shownAt(dots.x, m.row, spec.from1904) : texts[m.row] ?? ''
-    const ready = key === undefined ? undefined : labels.ready({ series, name: nameOf(series, list.indexOf(series)), key, row: m.row, category, value: values, size: dots?.size, place: m.place, usual: m.usual }, series.labels)
+    const ready = key === undefined ? undefined : labels.ready({ series, name: nameOf(series, list.indexOf(series)), key, row: m.row, category, value: values, blank: spec.blanks === 'zero' && plot.kind !== 'dots' ? 0 : undefined, size: dots?.size, place: m.place, usual: m.usual }, series.labels)
     return ready === undefined ? [] : labels.draw(ready)
   })
 }
@@ -61,18 +62,27 @@ function drawPlot(chart: Chart, whole: Frame, area: Frame, pens: Pens): readonly
     return [...drawn.instructions, ...drawn.labels]
   }
   const below = table === undefined ? undefined : tableFor(spec, table, words, looks, whole.width), space = new SpacePlanner(spec, words, whole).plan(area, below?.height ?? 0, below?.aside ?? 0), { first, second, frame } = space, inside = rectangle(frame.x, frame.y, frame.width, frame.height)
-  const groups = plot.kind === 'axes' ? drawGroups(spec, plot, space, pens) : [], list = plot.kind === 'dots' ? [drawDots(plot.series, plot.sized, plot.style, (plot.scale ?? 100) / 100, plot.varied && plot.series.length === 1, space, first, looks)] : groups.map((g) => g.drawn), axes = [first.x, first.y, ...(second === undefined ? [] : [second.x, second.y])]
-  const trends = [...linesOf(spec).map((s) => ({ kept: s.kept, spots: plot.kind === 'axes' ? s.values.values.flatMap((v, i) => (typeof v === 'number' ? [{ x: first.categories?.centre(i) ?? 0, y: first.scale.place(v) }] : [])) : [] })), ...(plot.kind === 'dots' ? plot.series.map((s) => ({ kept: s.kept, spots: s.keys.flatMap((_, i) => { const x = numberAt(s.x, i), y = numberAt(s.y, i); return x === undefined || y === undefined ? [] : [{ x: first.across?.place(x) ?? 0, y: first.scale.place(y) }] }) })) : [])].flatMap((t) => drawTrends(t.kept, t.spots, looks, space))
+  const blanks = blanksOf(spec), groups = plot.kind === 'axes' ? drawGroups(plot, space, pens, blanks) : [], axes = [first.x, first.y, ...(second === undefined ? [] : [second.x, second.y])]
+  const list = plot.kind === 'dots' ? [drawDots(plot, space, first, looks, blanks)] : groups.map((g) => g.drawn), above = plot.kind === 'dots' ? list : groups.flatMap(({ group, drawn }) => (group.kind === 'line' ? [drawn] : [])), under = list.filter((d) => !above.includes(d))
   return [
-    ...looks.shape(inside, frame, spec.plotLook, {}), ...axes.flatMap((a) => drawGrid(a, space, looks)), { kind: 'clip', path: rectangle(frame.x - 1, frame.y - 1, frame.width + 2, frame.height + 2), inside: [...list.flatMap((d, i) => (plot.kind === 'dots' || groups[i]?.group.kind === 'line' ? [] : d.instructions)), ...trends] },
-    ...axes.flatMap((a) => drawAxis(a, space, whole, words, looks)), ...list.flatMap((d, i) => (plot.kind === 'dots' || groups[i]?.group.kind === 'line' ? d.instructions : [])), ...(below?.draw(frame, first.categories) ?? []), ...labelsFor(spec, list, pens),
+    ...looks.shape(inside, frame, spec.plotLook, {}), ...axes.flatMap((a) => drawGrid(a, space, looks)), ...clipped(frame, [...under.flatMap((d) => d.instructions), ...trendsOf(plot, space, blanks).flatMap((t) => drawTrends(t, looks, space))]),
+    ...axes.flatMap((a) => drawAxis(a, space, whole, words, looks)), ...above.flatMap((d) => d.instructions), ...(below?.draw(frame, first.categories) ?? []), ...labelsFor(spec, list, pens),
   ]
+}
+function trendsOf(plot: Plot, space: PlotSpace, blanks: Blanks): readonly Trended[] {
+  if (plot.kind === 'pie' || plot.kind === 'rings') return []
+  if (plot.kind === 'dots') {
+    const { across, scale } = space.first
+    return plot.series.map((s) => ({ kept: s.kept, curved: scale.log || across?.log === true, spots: s.keys.flatMap((_, i) => dotAt(s, i, blanks) ?? []), placed: (p) => (across === undefined || (across.log && p.x <= 0) || (scale.log && p.y <= 0) ? undefined : { x: across.place(p.x), y: scale.place(p.y) }) }))
+  }
+  return plot.groups.flatMap((g) => g.series.map((s): Trended => { const { categories, scale } = sideOf(g, space); return { kept: s.kept, curved: scale.log, spots: (categories?.order ?? []).flatMap((row) => { const y = numberAt(s.values, row); return y === undefined ? [] : [{ x: categories?.centre(row) ?? 0, y }] }), placed: (p) => (scale.log && p.y <= 0 ? undefined : { x: p.x, y: scale.place(p.y) }) } }))
 }
 export function drawChart(chart: Chart, frame: Frame, fonts: FontBook, theme: ChartTheme): DrawnChart {
   const { spec } = chart, words = new ChartWords(fonts, theme, spec.words), looks = new LookPainter(theme), pens: Pens = { words, looks, labels: new LabelPainter(words, looks, frame, spec.from1904) }, out: Instruction[] = [...looks.shape(rectangle(frame.x, frame.y, frame.width, frame.height), frame, spec.look, {})]
-  if (frame.width < 8 || frame.height < 8) return { instructions: out, notExact: [] }
+  if (frame.width < tightest || frame.height < tightest) return { instructions: out, notExact: [] }
+  const edge = Math.min(widestEdge, frame.width / 8, frame.height / 8)
   const title = titleOf(spec), top = title === undefined ? undefined : drawTitle(title, frame, pens, spec.words !== undefined), start = top === undefined ? edge : Math.min(top.below, frame.height * 0.5)
-  let area = { x: frame.x + edge, y: frame.y + start, width: Math.max(8, frame.width - 2 * edge), height: Math.max(8, frame.height - start - edge) }
+  let area = { x: frame.x + edge, y: frame.y + start, width: frame.width - 2 * edge, height: frame.height - start - edge }
   const legend = legendFor(spec, frame, words, looks), side = spec.legend?.side, lx = manual(spec.legend?.layout, 'c:x'), ly = manual(spec.legend?.layout, 'c:y'), after: Instruction[] = []
   if (legend !== undefined) {
     const x = side === 'left' ? area.x : side === 'right' || side === 'corner' ? area.x + area.width - legend.width : frame.x + (frame.width - legend.width) / 2, y = side === 'top' || side === 'corner' ? area.y : side === 'bottom' ? area.y + area.height - legend.height : area.y + Math.max(0, (area.height - legend.height) / 2)

@@ -1,3 +1,4 @@
+import { largest } from '../model/extremes.ts'
 import { attribute, child, childrenOf, element, numberAt, orderOf, withAttributes, withChild, writeXml, type Element } from '@office/ooxml'
 import type { Borders, CellStyle, Fill, Font, Line } from '../model/style.ts'
 import { writeColour } from './colours.ts'
@@ -96,7 +97,7 @@ export class StyleWriter implements RuleLooks {
   #format(code: string): number {
     const known = this.#formats.get(code)
     if (known !== undefined) return known
-    const id = Math.max(163, ...this.#formats.values()) + 1
+    const id = largest(this.#formats.values(), 163) + 1
     this.#formats.set(code, id)
     this.#newFormats.push(element('numFmt', { numFmtId: id, formatCode: code }))
     return id

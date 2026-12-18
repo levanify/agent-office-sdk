@@ -10,7 +10,7 @@ import { withoutNoise } from '../values/rounding.ts'
 import { cellAt, cellReply, textOf } from './cell-reply.ts'
 import { boxName, cellName, placeOfSpot, shownAt, spotIn, type Spotted } from './places.ts'
 
-interface Moved { readonly sheet: SheetReader; readonly row: number; readonly column: number; readonly place: Place; readonly cell: Cell; readonly was: Result | undefined; readonly rank: number; readonly size: number }
+interface Moved { readonly sheet: SheetReader; readonly row: number; readonly column: number; readonly place: Place; readonly cell: Cell; readonly was: Result | undefined; readonly rank: number; readonly size: number; readonly isWritten: boolean }
 const oneByOne = 10, mostRanges = 12
 const valueOf = (result: Result | undefined): Scalar => (result === undefined || result.state === 'missing' ? null : 'value' in result ? result.value : result.lastKnown)
 const inWords = (result: Result | undefined): string => JSON.stringify([result?.state === 'saved' ? 'calculated' : result?.state, withoutNoise(valueOf(result))])
@@ -22,7 +22,7 @@ const cellsOf = (results: unknown): readonly (readonly [string, RecordedCell])[]
 const rangesOf = (cells: readonly Cellish[]): readonly Spotted[] =>
   [...Map.groupBy(cells, (c) => c.sheet)].flatMap(([sheet, its]) => compact(its.map((c) => boxAt(c.row, c.column))).map((box) => ({ sheet, box, whole: 'cells' as const })))
 
-export function changedPlaces(book: WorkbookReader, recorded: Recorded, { read, most }: ChangesAsked): WhatChanged {
+export function changedPlaces(book: WorkbookReader, recorded: Recorded, { read, most, each }: ChangesAsked): WhatChanged {
   const written = [...new Set(recorded.touched.flatMap((t) => ('writes' in t && t.what !== 'meaning' ? [whereItShows(book.margin, t.writes)] : [])))], areas: Spotted[] = [], other: ChangedPlace[] = []
   for (const place of written) {
     const spot = spotIn(book, place), at = shownAt(book, place)
@@ -37,13 +37,14 @@ export function changedPlaces(book: WorkbookReader, recorded: Recorded, { read, 
     if (sheet === undefined || row === undefined || column === undefined || cell === undefined || inWords(was) === inWords(cell.result)) continue
     const now = shownValue(cell)
     if (isError(now)) errors.push({ place: cellName(sheet, row, column), error: textOf(book, now, cell) })
-    if (isWritten(sheet, row, column)) continue
+    const its = isWritten(sheet, row, column)
+    if (its && each !== true) continue
     const isRead = (readOn.get(sheet) ?? []).some((s) => contains(s.box, boxAt(row, column)))
-    moved.push({ sheet, row, column, place: placeOfCell(sheet.id, rowKey, columnKey), cell, was, rank: isError(now) && !isError(valueOf(was)) ? 0 : isRead ? 1 : 2, size: sizeOfMove(valueOf(was), now) })
+    moved.push({ sheet, row, column, place: placeOfCell(sheet.id, rowKey, columnKey), cell, was, rank: isError(now) && !isError(valueOf(was)) ? 0 : isRead ? 1 : 2, size: sizeOfMove(valueOf(was), now), isWritten: its })
   }
   const inOrder = moved.toSorted((a, b) => a.rank - b.rank || b.size - a.size), shown = inOrder.slice(0, most), rest = inOrder.slice(most)
   const { places, left } = writtenBy(book, areas, most - shown.length)
-  const found = [...shown.map((m): ChangedPlace => { const old = valueOf(m.was); return { place: m.place, shownAt: cellName(m.sheet, m.row, m.column), ...(old === null ? {} : { was: textOf(book, old, m.cell) }), now: withoutFormula(cellReply(book, m, m.cell)) } }), ...places, ...other.slice(0, mostRanges)]
+  const found = [...shown.map((m): ChangedPlace => { const old = valueOf(m.was); return { place: m.place, shownAt: cellName(m.sheet, m.row, m.column), ...(old === null ? {} : { was: textOf(book, old, m.cell) }), now: withoutFormula(cellReply(book, m, m.cell)), ...(m.isWritten ? { wrote: true as const } : {}) } }), ...places, ...other.slice(0, mostRanges)]
   const more = rest.length + left.length + Math.max(0, other.length - mostRanges), where = rangesOf([...rest, ...left])
   return {
     places: found, moved: recorded.moved, errors: errors.slice(0, most),
@@ -53,7 +54,7 @@ export function changedPlaces(book: WorkbookReader, recorded: Recorded, { read, 
 }
 interface Cellish { readonly sheet: SheetReader; readonly row: number; readonly column: number }
 function writtenBy(book: WorkbookReader, areas: readonly Spotted[], room: number): { readonly places: readonly ChangedPlace[]; readonly left: readonly Cellish[] } {
-  const whole = areas.filter((s) => cellsIn(s.box) > 1), cells = areas.filter((s) => cellsIn(s.box) === 1).map(({ sheet, box }): Cellish => ({ sheet, row: box.fromRow, column: box.fromColumn }))
+  const wide = areas.filter((s) => cellsIn(s.box) > 1), whole = wide.filter((s, i) => !wide.some((o, j) => i !== j && o.sheet === s.sheet && contains(o.box, s.box) && (j < i || !contains(s.box, o.box)))), cells = areas.filter((s) => cellsIn(s.box) === 1).map(({ sheet, box }): Cellish => ({ sheet, row: box.fromRow, column: box.fromColumn }))
   const typed = cells.filter((c) => cellAt(c)?.formula === undefined), worked = cells.filter((c) => cellAt(c)?.formula !== undefined), isFew = typed.length <= oneByOne, results = worked.slice(0, Math.max(0, room))
   const entry = (s: Spotted, now?: CellReply): readonly ChangedPlace[] => { const place = placeOfSpot(s); return place === undefined ? [] : [{ place, shownAt: boxName(s), ...(now === undefined ? {} : { now: withoutFormula(now) }), wrote: true }] }
   return { left: worked.slice(results.length), places: [...[...results, ...(isFew ? typed : [])].flatMap((c) => entry({ sheet: c.sheet, box: boxAt(c.row, c.column), whole: 'cells' }, cellReply(book, c))), ...[...(isFew ? [] : rangesOf(typed)), ...whole].slice(0, mostRanges).flatMap((s) => entry(s))] }

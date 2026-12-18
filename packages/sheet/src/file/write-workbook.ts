@@ -1,3 +1,4 @@
+import { largest } from '../model/extremes.ts'
 import { UserText } from '@office/core'
 import type { PictureCutter } from '@office/draw'
 import { attribute, bytesOfText, canonicalXml, childrenOf, element, mapElements, numberAt, OfficePackage, orderOf, readXml, withAttributes, withChildren, writeXml, type Element } from '@office/ooxml'
@@ -227,7 +228,7 @@ class WorkbookWriter {
   }
   #workbook(): boolean {
     const { file, workbook, book } = this.#base, out = this.#out, order = orderOf('s:CT_Workbook'), old = childrenOf(treesNamed(workbook, 'sheets')[0], 'sheet'), entries = new Map(book.sheets.map((s, i): readonly [SheetId, Element | undefined] => [s.id, this.#own ? old[i] : undefined]))
-    let last = Math.max(0, ...old.map((e) => numberAt(e, 'sheetId') ?? 0)), next = workbook
+    let last = largest(old.map((e) => numberAt(e, 'sheetId') ?? 0), 0), next = workbook
     const sheets = this.#now.sheets.map((s) => {
       const e = entries.get(s.id), id = e === undefined ? ++last : undefined
       return withAttributes(e ?? element('sheet', { name: s.name }), { name: s.name, ...(id === undefined ? {} : { sheetId: id }), state: s.visibility === 'visible' ? undefined : s.visibility, 'r:id': out.relate(file.workbook, relationOf(file.parts.relations(file.workbook), this.#parts.get(s.id) ?? ''), this.#parts.get(s.id) ?? '') })

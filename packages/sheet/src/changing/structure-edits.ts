@@ -1,8 +1,10 @@
 import type { RawEdit } from '@office/core'
 import { writeFormula } from '../calculator/formula-text.ts'
-import { columnLetters, writeBox } from '../model/address.ts'
+import { columnLetters, readSpot, writeBox } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import { shownValue } from '../model/cell.ts'
+import { readAreaName } from '../model/place.ts'
+import { boxAt } from '../model/source-pieces.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { OpenSheet } from './on-the-rich-workbook.ts'
@@ -16,7 +18,10 @@ export const structured = (): OpenSheet => doing(made({
   Jan: months, Feb: months, Mar: months,
   List: { A1: 'Name', B1: 'Amount', C1: 'Rate', A2: 'a', B2: 1, C2: 5, A3: 'b', B3: 2, C3: 6, A4: 'c', B4: 3, C4: 7, A5: 'd', B5: 4, C5: 8, E1: '=SUM(B2:B5)', E2: '=SUBTOTAL(109,C2:C5)', E3: '=SUM(Jan:Mar!A2)' },
 }, { Prices: 'Data!$A$2:$A$6' }),
-{ edit: 'setTable', name: 'Deals', range: 'Data!A1:C3' }, { edit: 'mergeCells', range: 'Data!F2:G2', how: 'merge' }, { edit: 'setFilter', range: 'List!A1:C5', columns: [{ column: 'Amount', conditions: [{ is: 'greaterThan', value: 1 }] }] })
+{ edit: 'setTable', name: 'Deals', range: 'Data!A1:C3' }, { edit: 'mergeCells', range: 'Data!F2:G2', how: 'merge' }, { edit: 'setFilter', range: 'List!A1:C5', columns: [{ column: 'Amount', conditions: [{ is: 'greaterThan', value: 1 }] }] },
+{ edit: 'setCells', at: 'List!G1', values: [['Group', 'Sum'], [5, 50], [1, 60]] }, { edit: 'setTable', name: 'Flags', range: 'List!G1:H3', totals: { Sum: 'sum' } }, { edit: 'setCells', at: 'Jan!D1', values: [[null, '=A2*2'], [5, null], [7, null]] }, { edit: 'setSensitivityTable', range: 'Jan!D1:E3', columnInput: 'Jan!A2' },
+{ edit: 'citeSource', at: 'Data!A2:B5', note: 'From the report' }, { edit: 'citeSource', at: 'List!B2', web: 'https://example.com/' }, { edit: 'citeSource', at: 'Data!D4', note: 'To come' }, { edit: 'linkTo', at: 'Data!F6', artifact: 'a_1', address: 'Model!C12' }, { edit: 'addComment', at: 'Data!B2', text: 'Why?' }, { edit: 'addComment', at: 'List!C3', text: 'Who?' },
+{ edit: 'setNote', cell: 'Data!C3', text: 'Checked' }, { edit: 'setInputRule', range: 'List!B2:B6', rule: { allow: 'list', from: '1,2' } }, { edit: 'setConditionalFormats', range: 'Data!A2:C5', rules: [{ when: 'blanks', look: { bold: true } }] }, { edit: 'setHyperlink', at: 'Data!F5', to: 'https://example.com/' })
 
 export function structureEdit(random: Random, book: WorkbookReader): RawEdit {
   const pick = <T>(list: readonly T[]): T => { const one = list[random(list.length)]; if (one === undefined) throw new Error('An empty list'); return one }
@@ -27,6 +32,7 @@ export function structureEdit(random: Random, book: WorkbookReader): RawEdit {
   const table = tables.length === 0 ? { name: 'Deals', at: range(), headings: ['Price'] } : pick(tables), block = (): string => pick([table.at, merged.length === 0 ? range() : pick(merged), range()]), heading = (): string => pick(table.headings)
   const value = (): string | number | null => pick<string | number | null>([random(90), random(90), null, `=SUM(${table.name}[${heading()}])`, `=SUM(${table.name})`, '=SUM(Jan:Mar!A3)', `=SEQUENCE(${1 + random(3)})`, '=SUM(Prices)'])
   const lines = `'${sheet}'!${row()}:${row()}`, values = (): readonly (readonly (string | number | null)[])[] => [Array.from({ length: 1 + random(6) }, () => (random(2) === 0 ? null : random(90)))]
+  const resized = (): string => { const at = readSpot(table.at), box = at?.box; return at === undefined || box === undefined ? range() : `${table.at.slice(0, table.at.lastIndexOf('!'))}!${writeBox({ ...box, toRow: Math.max(box.fromRow + 1, box.toRow - random(3) + 1), toColumn: Math.max(box.fromColumn, box.toColumn - random(3) + 1) })}` }
   const said: readonly (() => RawEdit)[] = [
     () => ({ edit: 'moveCells', from: block(), to: cell(), linksMayGo: true }), () => ({ edit: 'moveCells', from: table.at, to: cell(), linksMayGo: true }), () => ({ edit: 'copyCells', from: block(), to: cell(), linksMayGo: true }), () => ({ edit: 'copyCells', from: block(), to: cell(), what: pick(['values', 'formulas', 'formats']), oldIsFine: true }),
     () => ({ edit: 'insertRows', before: `'${sheet}'!${row()}`, values: values() }), () => ({ edit: 'insertColumns', before: `'${sheet}'!${letter()}`, ...(random(2) === 0 ? { count: 1 } : { values: [[null], [random(90)]] }) }), () => ({ edit: 'insertRows', before: `'${sheet}'!${row()}`, count: 1 + random(2) }),
@@ -36,6 +42,10 @@ export function structureEdit(random: Random, book: WorkbookReader): RawEdit {
     () => ({ edit: 'setFilter', range: table.name, columns: pick([[], [{ column: heading(), conditions: [{ is: 'greaterThan', value: 5 }] }]]) }), () => ({ edit: 'setHidden', rows: lines, hidden: random(2) === 0 }), () => ({ edit: 'sort', range: table.name, by: [{ column: heading() }], oldIsFine: true }),
     () => ({ edit: 'clearCells', range: range(), what: pick(['content', 'formats', 'everything']), linksMayGo: true }), () => ({ edit: 'fillCells', range: range(), direction: pick(['down', 'right']) }), () => ({ edit: 'setNote', cell: cell(), text: 'A note' }), () => ({ edit: 'setHyperlink', at: cell(), to: 'https://example.com/' }),
     () => ({ edit: 'copySheet', sheet, name: `Copy ${random(1_000)}` }), () => ({ edit: 'deleteSheet', sheet: pick(names) }), () => ({ edit: 'moveSheet', sheet, position: 1 + random(names.length) }), () => ({ edit: 'setConditionalFormats', range: range(), rules: [{ when: 'blanks', look: { bold: true } }] }),
+    () => ({ edit: 'setTable', table: table.name, range: resized(), linksMayGo: random(2) === 0, ...pick([{}, {}, { totals: { [heading()]: 'sum' } }, { totals: false }]) }), () => ({ edit: 'setTable', table: table.name, totals: pick([false, { [heading()]: 'sum' }]) }),
+    () => ({ edit: 'setSensitivityTable', range: range(), columnInput: cell(), mayCover: random(2) === 0 }), () => ({ edit: 'citeSource', at: pick([cell(), range()]), note: 'Our estimate' }), () => ({ edit: 'removeSource', at: pick([cell(), range()]) }), () => ({ edit: 'linkTo', at: cell(), artifact: 'a_1', address: 'Model!C12' }),
+    () => ({ edit: 'addComment', at: cell(), text: 'Why?' }), () => ({ edit: 'setInputRule', range: range(), rule: pick([null, { allow: 'list', from: '1,2' }]) }), () => ({ edit: 'setHyperlink', at: range(), to: pick([null, 'https://example.com/']) }), () => ({ edit: 'setStyle', range: range(), numberFormat: pick(['0.0%', 'General']) }),
+    () => ({ edit: 'setFilter', range: pick([range(), table.name]), columns: pick([null, []]), replace: true }), () => ({ edit: 'mergeCells', range: range(), how: pick(['merge', 'across']), contentMayGo: random(2) === 0, linksMayGo: random(2) === 0 }),
   ]
   return pick(said)()
 }
@@ -44,7 +54,7 @@ type Kept = 'all' | 'file' | 'both orders'
 const sheetView = (book: WorkbookReader, sheet: SheetReader, kept: Kept): unknown => {
   const { parts } = sheet, spot = (area: Parameters<typeof boxIn>[1]): string => { const box = boxIn(sheet, area); return box === undefined ? 'gone' : writeBox(box) }, spots = (areas: readonly Parameters<typeof boxIn>[1][]): string => areas.map(spot).sort().join(' ')
   const cells = [...sheet.filledRows].flatMap(([key, line]) => [...line].flatMap(([column, cell]) => {
-    const row = sheet.rows.positionOf(key), at = sheet.columns.positionOf(column), shown = shownValue(cell)
+    const row = sheet.rows.positionOf(key), at = sheet.columns.positionOf(column), shown = kept === 'file' && cell.result !== undefined && cell.result.state !== 'calculated' ? 'not worked out' : shownValue(cell)
     return row === undefined || at === undefined || shown === null && cell.formula === undefined ? [] : [`${columnLetters(at)}${String(row).padStart(5, '0')} ${JSON.stringify(shown)} ${cell.formula === undefined ? '' : writeFormula(cell.formula, { book, sheet, row, column: at })}`]
   })).sort()
   return {
@@ -53,7 +63,10 @@ const sheetView = (book: WorkbookReader, sheet: SheetReader, kept: Kept): unknow
     filter: parts.filter === null ? '' : `${spot(parts.filter.area)} ${parts.filter.columns.map((c) => sheet.columns.positionOf(c.column)).join(',')}`, hidden: [...sheet.rowSizes].flatMap(([key, size]) => (size.hidden === true ? [`${sheet.rows.positionOf(key)}${size.filtered === true && kept === 'all' ? ' by a filter' : ''}`] : [])).sort(),
   }
 }
-export const plainView = (book: WorkbookReader, kept: Kept = 'all'): readonly unknown[] => book.sheets.map((sheet) => sheetView(book, sheet, kept))
+const marginView = ({ margin }: WorkbookReader, shown: (at: string) => string): unknown => ({
+  comments: margin.comments.map((c) => `${shown(c.at)} ${c.text}`).sort(), links: margin.links.map((l) => `${shown(l.at)} ${l.address}`).sort(), sources: margin.sources.map((s) => `${shown(s.at)} ${s.id.replace(/(?<=.)x.*$/, '')}`).sort(),
+})
+export const plainView = (book: WorkbookReader, kept: Kept = 'all'): readonly unknown[] => [...book.sheets.map((sheet) => sheetView(book, sheet, kept)), ...(kept === 'file' ? [] : [marginView(book, (at) => { const sheet = book.sheets.find((s) => s.id === readAreaName(at)?.sheet), box = sheet === undefined ? undefined : boxAt(sheet, at); return sheet === undefined || box === undefined ? 'gone' : `${sheet.name}!${writeBox(box)}` })])]
 export const lostColumns = (book: WorkbookReader): readonly string[] => book.sheets.flatMap((sheet) => tableBoxes(sheet).flatMap(({ table, box }) => table.columns.flatMap(({ name, column }, i) => {
   const heading = sheet.rows.keyAt(box.fromRow), cell = heading === undefined ? undefined : sheet.cell(heading, column), right = sheet.columns.positionOf(column) === box.fromColumn + i && (!table.headings || headingText(cell) === name)
   return right ? [] : [`${table.name}[${name}]`]

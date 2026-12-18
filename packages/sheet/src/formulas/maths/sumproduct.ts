@@ -1,3 +1,4 @@
+import { largest } from '../../model/extremes.ts'
 import type { ErrorValue } from '../../model/cell.ts'
 import { defineFunction } from '../../values/define-function.ts'
 import { failures, isFailure } from '../../values/value.ts'
@@ -7,7 +8,7 @@ export const sumproduct = defineFunction({
   calculate: (_, arrays) => {
     const [first] = arrays
     if (first === undefined || arrays.some((a) => a.rows !== first.rows || a.columns !== first.columns)) return failures.value
-    const rows = Math.max(...arrays.map((a) => a.filled.rows)), columns = Math.max(...arrays.map((a) => a.filled.columns))
+    const rows = largest(arrays.map((a) => a.filled.rows), 0), columns = largest(arrays.map((a) => a.filled.columns), 0)
     const product = (r: number, c: number): number | ErrorValue => {
       let result = 1
       for (let i = 0; i < arrays.length; i++) { const value = arrays[i]?.at(r, c) ?? null; if (isFailure(value)) return value; result *= typeof value === 'number' ? value : 0 }

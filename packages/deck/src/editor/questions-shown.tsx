@@ -13,6 +13,6 @@ export function Questions({ view }: { readonly view: DeckView }): ReactNode {
     case 'notSaved': return <Question key={id} title={titles[asked.why]} onLeave={leave} buttons={close}><p>{asked.message}</p>{asked.text === '' ? null : <><p>This is what you typed. Copy it if you need it</p><pre className="ao-kept-text">{asked.text}</pre></>}</Question>
     case 'lost': return <Question key={id} title="A change was not saved" onLeave={leave} buttons={close}><p>{asked.message}</p><p className="ao-quiet">{asked.says}</p></Question>
     case 'refused': return <Question key={id} title="That cannot be done" onLeave={leave} buttons={close}><p>{asked.message}</p></Question>
-    case 'confirm': return <Question key={id} title={`${asked.says}?`} onLeave={leave} buttons={<><Press says="Cancel" look="plain" onPress={leave} /><Press says={asked.yes} look="main" onPress={agree} /></>}><p>{asked.message}</p></Question>
+    case 'confirm': return <Question key={id} title={asked.title} onLeave={leave} buttons={<><Press says={asked.no} look="plain" onPress={leave} /><Press says={asked.yes} look="main" onPress={agree} /></>}><p>{asked.message}</p></Question>
   }
 }

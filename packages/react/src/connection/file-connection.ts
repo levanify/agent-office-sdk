@@ -83,11 +83,11 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #source: CitedPage | undefined
   #place: string | undefined
   #placeSent: string | undefined
+  #placeAt: string | undefined
   #placing = false
   #sending = 0
   #kept: readonly Kept[]
   #whenFinished: readonly ((end: Finished) => void)[] = []
-  #older: Draft | undefined
   #view: WorkView<Reader>
 
   constructor(parts: FileParts<Reader, Writer>) {
@@ -111,7 +111,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
       failed: (failure) => { this.#failed(failure) },
       waitsForAnswer: () => this.#connection === undefined || this.#copy.waiting.length > 0 || this.#holds.unanswered,
     })
-    this.#holds = new Holds({ send: (message) => { this.#line.send(message) }, online: () => this.#state === 'connected', taken: (place, why) => { this.#drafts.heldBy(place, why) } })
+    this.#holds = new Holds({ send: (message) => { this.#line.send(message) }, online: () => this.#line.isWelcome, taken: (place, why) => { this.#drafts.heldBy(place, why) } })
     this.#drafts = new Drafts({
       revision: () => this.#copy.revision, hold: (place) => { this.#holds.hold(place) }, letGo: (place) => { this.#holds.letGo(place) },
       send: (edits, says, since) => this.#make(edits, says, since), changed: () => { this.#changed() },
@@ -146,11 +146,10 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   }
   readonly undo = (): Promise<void> => this.#steps.undo()
   readonly redo = (): Promise<void> => this.#steps.redo()
-  readonly hold = (place: string): Promise<PersonHere | undefined> => new Promise((go) => { this.release(); this.#older = this.begin({ place, was: '', finish: () => undefined, refused: ({ by }) => { go(by) } }) })
-  readonly release = (): void => { this.#older?.cancel(); this.#older = undefined }
   readonly here = (place: string): void => {
     this.#place = place
-    this.#parts.placed(this.#addressOf(place))
+    this.#placeAt = undefined
+    this.#sayAddress()
     if (this.#placing) return
     this.#placing = true
     this.#life.after(mostSeldom, () => { this.#placing = false; this.#sayPlace() })
@@ -196,6 +195,12 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     for (const each of go) each(now)
   }
 
+  #sayAddress(): void {
+    const at = this.#place === undefined || this.#ended !== undefined ? undefined : this.#addressOf(this.#place)
+    if (at === undefined || at === this.#placeAt) return
+    this.#placeAt = at
+    this.#parts.placed(at)
+  }
   #addressOf(place: string): string {
     const parts = place.split('/')
     for (let of = parts.length; of > 0; of--) {
@@ -257,14 +262,17 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     const behind = message.reload || !isSameRole || (message.missed === undefined && message.revision !== this.#copy.revision)
     if (behind) this.#catchUp.begin(this.#copy.waiting.map((w) => w.turn))
     else for (const change of message.missed ?? []) this.#take(change)
+    if (!this.#line.isWelcome) this.#greeted()
+    this.#catchUp.look()
+    this.#work.look()
+  }
+  #greeted(): void {
     this.#state = 'connected'
     this.#line.welcomed()
     for (const waiting of this.#copy.waiting) this.#send(waiting)
     this.#holds.lineBack()
     this.#placeSent = undefined
     this.#sayPlace()
-    this.#catchUp.look()
-    this.#work.look()
   }
   #take(change: Change): void {
     this.#steps.saved(change.changeId, change.id)
@@ -335,6 +343,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #tell(message: string): void { this.#notices = [...this.#notices, { id: `notice-${++this.#noticed}`, message }]; this.#changed() }
   #changed(): void {
     this.#view = this.#look()
+    this.#sayAddress()
     for (const listener of this.#listeners) listener()
     this.#letFinish()
   }

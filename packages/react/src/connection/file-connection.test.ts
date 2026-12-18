@@ -189,6 +189,16 @@ describe('a file in the browser', () => {
     await until(() => shown(file, 'q') === undefined, 'and can be undone')
     file.close()
   })
+  it('U01 C01 tells the chat where the chosen place is now, after another person moved it', async () => {
+    const server = new SmallServer(), places: string[] = [], ana = await open(server, 'ana', { placed: (place) => { places.push(place) } }), ben = await open(server, 'ben')
+    await Promise.all([ready(ana), ready(ben)])
+    ana.here('line b')
+    type(ben, 'aa', 5)
+    await same(server, ana, ben)
+    expect(places).toEqual(['line 2', 'line 3'])
+    ana.close()
+    ben.close()
+  })
   it('R06 leaves nothing behind after 40 files', async () => {
     const server = new SmallServer()
     for (let i = 0; i < 40; i++) {

@@ -30,7 +30,6 @@ export const setName = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ name: z.string().min(1).max(300), means: z.string().min(1).max(8_000).describe('Cells such as Revenue!B3:B6, or a formula such as =0.05'), sheet: SheetName.optional().describe('Only for this sheet. Left out, the name works everywhere'), note: z.string().max(255).optional() }),
   stored: record({ name: UserText, sheet: SheetId.optional(), means: StoredFormula, note: UserText.optional() }),
   refuses: ['deleted', 'bad_name', 'name_taken', 'unsupported'],
-  results: 'not read',
   resolve: (book, { name, means, sheet, note }) => {
     const id = sheet === undefined ? undefined : sheetSaid(book, sheet), address = !means.startsWith('='), home = isRefusal(id) ? undefined : id ?? book.sheets[0]?.id
     if (isRefusal(id)) return id

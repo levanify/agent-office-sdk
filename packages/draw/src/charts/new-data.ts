@@ -1,9 +1,10 @@
 import { refuse, type Refusal } from '@office/core'
 import type { Data, Name, RowLabels, Rows, Value } from './chart-spec.ts'
+import { largest } from './largest.ts'
 
 export interface Cells { readonly address: string; readonly waits: boolean }
-export interface NewSeries { readonly name?: Name | undefined; readonly values: Data; readonly cells?: Cells | undefined }
-export interface NewDots { readonly name?: Name | undefined; readonly keys?: readonly number[] | undefined; readonly x: Data; readonly y: Data; readonly size?: Data | undefined; readonly cells?: Cells | undefined; readonly texts?: { readonly texts: readonly (string | null)[]; readonly from?: string | undefined } | undefined }
+export interface NewSeries { readonly number?: number | undefined; readonly name?: Name | undefined; readonly values: Data; readonly cells?: Cells | undefined }
+export interface NewDots { readonly number?: number | undefined; readonly name?: Name | undefined; readonly keys?: readonly number[] | undefined; readonly x: Data; readonly y: Data; readonly size?: Data | undefined; readonly cells?: Cells | undefined; readonly texts?: { readonly texts: readonly (string | null)[]; readonly from?: string | undefined } | undefined }
 export interface NewTable { readonly kind: 'table'; readonly labels: RowLabels; readonly series: readonly NewSeries[]; readonly keys?: readonly number[] | undefined }
 export type NewData = NewTable | { readonly kind: 'dots'; readonly series: readonly NewDots[] }
 
@@ -27,7 +28,7 @@ export function checkedData(data: NewData): NewData | Refusal<'no_numbers' | 'di
     }
     return { kind: 'dots', series: data.series.map((s) => ({ ...s, x: paddedData(s.x, s.x.values.length), y: paddedData(s.y, s.y.values.length), name: cleanName(s.name) })) }
   }
-  const count = data.series.reduce((most, s) => Math.max(most, s.values.values.length), 0), labelled = Math.max(0, ...data.labels.levels.map((l) => l.length))
+  const count = data.series.reduce((most, s) => Math.max(most, s.values.values.length), 0), labelled = largest(data.labels.levels.map((l) => l.length))
   if (!data.series.some((s) => hasNumbers(s.values, s.cells))) return withoutNumbers(data.series)
   if (labelled > count && data.series.every((s) => s.values.values.length < labelled)) return refuse('different_lengths', `There are ${labelled} labels and ${count} values in each series`)
   if (labelled > 0 && labelled < count) return refuse('different_lengths', `There are ${labelled} labels and ${count} values in each series`)
@@ -35,7 +36,7 @@ export function checkedData(data: NewData): NewData | Refusal<'no_numbers' | 'di
   if (short !== undefined) return refuse('different_lengths', `${short.name?.text ?? 'A series'} has ${short.values.values.length} values and another has ${count}`)
   const levels = data.labels.levels.map((l) => padded(l, count)), empty = levels.every((l) => l.every((v) => v === null))
   const labels: RowLabels = empty && data.labels.from === undefined ? { kind: 'none', levels: [] } : { ...data.labels, levels }
-  return { ...data, labels, series: data.series.map((s) => ({ name: cleanName(s.name), cells: s.cells, values: paddedData(s.values, count) })) }
+  return { ...data, labels, series: data.series.map((s) => ({ number: s.number, name: cleanName(s.name), cells: s.cells, values: paddedData(s.values, count) })) }
 }
 const cleanName = (name: Name | undefined): Name | undefined => (name === undefined || (name.text.trim() === '' && name.from === undefined) ? undefined : name)
 

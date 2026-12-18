@@ -1,3 +1,4 @@
+import { addAll } from '../model/extremes.ts'
 import { shownValue, type Cell } from '../model/cell.ts'
 import { placeOfRows } from '../model/place.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
@@ -20,7 +21,7 @@ export function searchEntries(book: WorkbookReader): readonly Entry[] {
       const box = { fromRow: at, toRow: at, fromColumn: first.column, toColumn: last.column }
       rows.push({ at, entry: { place: placeOfRows(sheet.id, row), shownAt: boxName({ sheet, box, whole: 'cells' }), title: sheet.name, text: words.map((w) => w.value).join(' | ').slice(0, longest), role: 'viewer' } })
     }
-    found.push({ place: sheet.id, shownAt: boxName({ sheet, box: { fromRow: 1, toRow: 1, fromColumn: 1, toColumn: 1 }, whole: 'sheet' }), title: sheet.name, text: [sheet.name, ...sheet.parts.tables.map((t) => t.name)].join(' | '), role: 'viewer' }, ...rows.sort((a, b) => a.at - b.at).map((r) => r.entry))
+    addAll(found, [{ place: sheet.id, shownAt: boxName({ sheet, box: { fromRow: 1, toRow: 1, fromColumn: 1, toColumn: 1 }, whole: 'sheet' }), title: sheet.name, text: [sheet.name, ...sheet.parts.tables.map((t) => t.name)].join(' | '), role: 'viewer' }, ...rows.sort((a, b) => a.at - b.at).map((r) => r.entry)])
     for (const note of sheet.parts.notes) {
       const row = sheet.rows.positionOf(note.row), column = sheet.columns.positionOf(note.column)
       if (row !== undefined && column !== undefined) found.push({ place: `${sheet.id}/note/${note.row}/${note.column}`, shownAt: boxName({ sheet, box: { fromRow: row, toRow: row, fromColumn: column, toColumn: column }, whole: 'cells' }), title: sheet.name, text: note.text.slice(0, longest), role: 'editor' })

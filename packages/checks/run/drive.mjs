@@ -24,6 +24,10 @@ Steps, each one argument. Without any, they are read from the keyboard or a pipe
   agent <action> <json>  does one action as an agent       size <w>x<h>        makes the window another size
   edit <file> <json>   edits a file as an agent: edit model [{"edit":"setCells",...}]
   errors               prints what the page reported
+  line <off|on>        takes the connection of this person away, or gives it back
+  slow <ms>            answers everything this person asks that much later, slow 0 ends it
+  move <x y x y ...>   presses the mouse at the first place, goes to the others and lets go at the last one
+  saved                prints what the open file says about saving, such as Saved
 
 The invented company has the files $folder, $model, $deck and $report. Use these words in place of their IDs.`
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { files: { type: 'string' }, size: { type: 'string', default: '1440x900' }, show: { type: 'boolean', default: false }, help: { type: 'boolean', default: false } } })
@@ -38,12 +42,22 @@ if (built.status !== 0) { await rm(folder, { recursive: true, force: true }); pr
 const local = await startLocalDatabase(), database = await scratchDatabase(local.owner, local.password, () => undefined)
 const port = await new Promise((done, not) => { import('node:net').then(({ createServer }) => { const probe = createServer(); probe.once('error', not); probe.listen(0, () => { const { port: free } = probe.address(); probe.close(() => done(free)) }) }, not) })
 const { office, address, firstLink } = await startServer({ database: { owner: database.owner, password: database.password }, files: join(folder, 'files'), address: `http://localhost:${port}`, port, host: 'localhost', server: 'drive', appFolder })
-const browser = await chromium.launch({ channel: 'chrome', headless: !values.show }), pages = [], reported = []
+const browser = await chromium.launch({ channel: 'chrome', headless: !values.show }), pages = [], reported = [], lines = new Map()
 
+const lineOf = (page) => { const line = lines.get(page) ?? { late: 0, off: false, sockets: new Set() }; lines.set(page, line); return line }
 async function newPerson(link, { name, email }) {
   const page = await (await browser.newContext({ viewport: sizeOf(values.size), deviceScaleFactor: 2 })).newPage()
   page.on('pageerror', (error) => reported.push(`${name}: ${error.message}`))
   page.on('console', (line) => { if (line.type() === 'error') reported.push(`${name}: ${line.text()}`) })
+  await page.context().route('**/*', async (route) => { const { late } = lineOf(page); if (late > 0) await new Promise((go) => setTimeout(go, late)); await route.fallback().catch(() => undefined) })
+  await page.context().routeWebSocket(/\/live/, (socket) => {
+    const server = socket.connectToServer(), ends = () => { socket.close({ code: 1001 }).catch(() => undefined); server.close({ code: 1000 }).catch(() => undefined) }, mine = lineOf(page)
+    const later = (send) => { let last = Promise.resolve(); return (text) => { const { late } = mine, waited = new Promise((go) => setTimeout(go, late)); last = last.then(() => waited).then(() => send(text)) } }
+    if (mine.off) { ends(); return }
+    mine.sockets.add(ends)
+    socket.onMessage(later((text) => { server.send(text) }))
+    server.onMessage(later((text) => { socket.send(text) }))
+  })
   await page.goto(link)
   await page.getByRole('textbox').first().waitFor()
   const fill = async (label, text) => { await page.getByLabel(label).first().fill(text) }
@@ -100,6 +114,21 @@ const steps = {
   errors: () => say(reported.length === 0 ? 'The page reported nothing' : reported.join('\n')),
   agent: async (words) => { const [, action, input] = /^(\S+)\s*(.*)$/s.exec(words); say(JSON.stringify(await asAgent(action, input === '' ? {} : JSON.parse(withIds(input))), null, 1)) },
   edit: async (words) => { const [, name, edits] = /^(\S+)\s*(.*)$/s.exec(words); say(JSON.stringify(await made.edit(made[name] ?? name, JSON.parse(withIds(edits)))).slice(0, 600)) },
+  line: async (how) => {
+    const mine = lineOf(page()), off = how === 'off'
+    mine.off = off
+    await page().context().setOffline(off)
+    if (off) { for (const end of mine.sockets) end(); mine.sockets.clear() }
+  },
+  slow: (ms) => { lineOf(page()).late = Number(ms) },
+  move: async (words) => {
+    const numbers = words.split(' ').map(Number), places = numbers.flatMap((x, at) => at % 2 === 0 ? [[x, numbers[at + 1]]] : [])
+    await page().mouse.move(...places[0])
+    await page().mouse.down()
+    for (const place of places.slice(1)) await page().mouse.move(...place, { steps: 8 })
+    await page().mouse.up()
+  },
+  saved: async () => say((await page().locator('.ao-saved:visible').allInnerTexts()).join(', ') || 'No file is open'),
   people: async (n) => { now = Number(n) - 1; pages[now] ??= await second() },
 }
 async function take(line) {

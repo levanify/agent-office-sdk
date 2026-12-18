@@ -1,34 +1,46 @@
 import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, UserText } from '@office/core'
 import { z } from 'zod'
-import { hereOf } from '../../changing/edit-parts.ts'
-import { As, RangeAddress } from '../../changing/inputs.ts'
-import { without, words } from '../../changing/lasting.ts'
+import { hereOf, spotsIn } from '../../changing/edit-parts.ts'
+import { As, LinksMayGo, RangeAddress } from '../../changing/inputs.ts'
+import { lastingScalar, without, words } from '../../changing/lasting.ts'
+import { linksGo } from '../../changing/links-go.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
-import { nextTableName, putTable, putTotals, columnHeaded, shownHeading, tableById, TableLook, tableNamed, tableReasons, totalKinds, whyNotTable, whyNoTotals } from '../../changing/table-shape.ts'
-import { Touches } from '../../changing/touching.ts'
+import { shapeOf, type TableShape, nextTableName, putTable, putTotals, columnHeaded, shownHeading, tableById, TableLook, tableNamed, tableReasons, totalKinds, whyNotTable, whyNoTotals } from '../../changing/table-shape.ts'
+import { coming, Touches } from '../../changing/touching.ts'
 import { locate } from '../../changing/where.ts'
-import { tableBox } from '../../model/table-area.ts'
+import { whyNotWrite } from '../../changing/writing.ts'
+import type { Box } from '../../model/address.ts'
+import { areaIn } from '../../model/boxes.ts'
+import { tableBox, type TableBox } from '../../model/table-area.ts'
 import { Area } from '../../model/cell.ts'
 import { ColumnKey, SheetId, TableId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
-import { placeOfTable } from '../../model/place.ts'
+import { placeOfRows, placeOfTable } from '../../model/place.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { seedFrom } from '../../changing/new-keys.ts'
 import { undoable } from '../undo/put-back.ts'
 
+const Stored = record({
+  sheet: SheetId, id: TableId, fresh: z.boolean(), name: UserText, area: Area.optional(), headings: z.boolean(), filter: z.boolean(), look: TableLook, noTotals: z.boolean().optional(),
+  totals: listOf(record({ column: ColumnKey, kind: z.enum(totalKinds) })).optional(), headingsMayBecomeText: z.boolean().optional(), linksMayGo: z.boolean().optional(), as: UserText.optional(),
+})
+type Stored = z.infer<typeof Stored>
+const knownTable = (book: WorkbookReader, { sheet, id }: Stored): TableBox | undefined => { const old = tableById(book, sheet, id); return old === undefined ? undefined : tableBox(old.sheet, old.table) }
+function plannedShape(book: WorkbookReader, stored: Stored): TableShape | undefined {
+  const { sheet: id, area, headings, totals, noTotals } = stored, sheet = book.sheet(id), box = area === undefined ? undefined : hereOf(book, id, area)?.box
+  return sheet === undefined || area !== undefined && box === undefined ? undefined : shapeOf(sheet, knownTable(book, stored), { box, headings, totals: totals !== undefined ? 'new' : noTotals === true ? 'gone' : 'as they are' })
+}
+const writtenBoxes = ({ totals }: Stored, { total, gained, cleared, headed }: TableShape): readonly Box[] => [...cleared, ...headed, ...(total !== undefined && totals !== undefined ? [total] : gained)]
 export const setTable = defineEdit<WorkbookReader, Workbook>()({
   name: 'setTable', version: 1, role: 'editor', says: 'Make a table of cells, or change one: its name, range, total row and look',
   input: z.strictObject({
     table: z.string().min(1).max(300).optional().describe('The name of the table to change. Left out, this makes a new one'), range: RangeAddress.optional().describe('All its cells with the headings, without the total row'), name: z.string().min(1).max(300).optional(),
     headings: z.boolean().optional().describe('Whether the first row holds headings. true is the default'), totals: z.union([z.literal(false), z.record(z.string(), z.enum(totalKinds))]).optional().describe('The total row, such as {"Value":"sum"}. false removes it'), filter: z.boolean().optional(),
-    style: z.string().max(60).optional().describe('A table style of Excel, such as TableStyleMedium2. An empty text takes the style away'), firstColumn: z.boolean().optional(), lastColumn: z.boolean().optional(), bandedRows: z.boolean().optional(), bandedColumns: z.boolean().optional(), headingsMayBecomeText: z.boolean().optional(), as: As.optional(),
+    style: z.string().max(60).optional().describe('A table style of Excel, such as TableStyleMedium2. An empty text takes the style away'), firstColumn: z.boolean().optional(), lastColumn: z.boolean().optional(), bandedRows: z.boolean().optional(), bandedColumns: z.boolean().optional(), headingsMayBecomeText: z.boolean().optional(), linksMayGo: LinksMayGo, as: As.optional(),
   }),
-  stored: record({
-    sheet: SheetId, id: TableId, fresh: z.boolean(), name: UserText, area: Area.optional(), headings: z.boolean(), filter: z.boolean(), look: TableLook, noTotals: z.boolean().optional(),
-    totals: listOf(record({ column: ColumnKey, kind: z.enum(totalKinds) })).optional(), headingsMayBecomeText: z.boolean().optional(), as: UserText.optional(),
-  }),
+  stored: Stored,
   refuses: tableReasons,
-  resolve: (book, { table, range, name, headings, totals, filter, headingsMayBecomeText, as, style, bandedRows, bandedColumns, firstColumn, lastColumn }, { ids }) => {
+  resolve: (book, { table, range, name, headings, totals, filter, headingsMayBecomeText, linksMayGo, as, style, bandedRows, bandedColumns, firstColumn, lastColumn }, { ids }) => {
     const old = table === undefined ? undefined : tableNamed(book, table), at = range === undefined ? undefined : locate(book, range)
     if (table !== undefined && old === undefined) return refuse('deleted', `There is no table ${table}. The outline shows the tables`)
     if (isRefusal(at)) return at
@@ -37,38 +49,44 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
     if (on === undefined || at !== undefined && at.sheet.id !== on.id) return refuse('invalid', 'A table stays on its sheet')
     const asked = totals === undefined || totals === false ? [] : [...new Map(Object.entries(totals))], known = old?.table, kinds: { readonly column: z.infer<typeof ColumnKey>; readonly kind: (typeof totalKinds)[number] }[] = []
     for (const [heading, kind] of asked) {
-      const column = known === undefined ? columnHeaded(on, at?.box, heading) : shownHeading(on, known, heading)
+      const inRange = columnHeaded(on, at?.box, heading), column = known !== undefined && isRefusal(inRange) ? shownHeading(on, known, heading) : inRange
       if (isRefusal(column)) return column
       kinds.push({ column, kind })
     }
     return {
       sheet: on.id, id: known?.id ?? TableId.parse(`b_${seedFrom(ids)}`), fresh: known === undefined, name: words(name ?? known?.name ?? nextTableName(book)), ...(at === undefined ? {} : { area: at.area }), headings: headings ?? known?.headings ?? true, filter: filter ?? (known === undefined || known.filter !== undefined), look: TableLook.parse(without({ look: style, firstColumn, lastColumn, rowStripes: bandedRows, columnStripes: bandedColumns })),
-      ...(totals === false ? { noTotals: true } : totals === undefined ? {} : { totals: kinds }), ...(headingsMayBecomeText === true ? { headingsMayBecomeText } : {}), ...(as === undefined ? {} : { as: words(as) }),
+      ...(totals === false ? { noTotals: true } : totals === undefined ? {} : { totals: kinds }), ...(headingsMayBecomeText === true ? { headingsMayBecomeText } : {}), ...(linksMayGo === true ? { linksMayGo } : {}), ...(as === undefined ? {} : { as: words(as) }),
     }
   },
-  check: (book, { sheet: id, id: own, fresh, name, area, headings, totals, headingsMayBecomeText }) => {
-    const old = tableById(book, id, own), sheet = book.sheet(id), known = old === undefined ? undefined : tableBox(old.sheet, old.table), range = area === undefined ? undefined : hereOf(book, id, area)
+  check: (book, stored) => {
+    const { sheet: id, id: own, fresh, name, area, headings, headingsMayBecomeText, linksMayGo } = stored, sheet = book.sheet(id), known = knownTable(book, stored), range = area === undefined ? undefined : hereOf(book, id, area), shape = plannedShape(book, stored)
     if (sheet === undefined || !fresh && known === undefined || area !== undefined && range === undefined) return missing(fresh ? 'That range' : 'That table')
-    const box = range?.box ?? (known === undefined ? undefined : { ...known.box, toRow: known.lastData })
-    if (box === undefined) return missing('That range')
-    if (known !== undefined && range !== undefined && (range.box.fromRow !== known.box.fromRow || known.table.totals && range.box.toRow !== known.lastData)) return refuse('in_the_way', known.table.totals ? 'Remove the total row first, then change the rows of the table' : 'The headings of a table stay in their row. Change where it ends, or move the cells')
+    if (shape === undefined) return missing('That range')
+    if (known !== undefined && range !== undefined && (range.box.fromRow !== known.box.fromRow || known.table.totals && range.box.toRow !== known.lastData)) return refuse('in_the_way', known.table.totals ? 'Remove the total row first, then change the rows of the table' : 'The headings of a table stay in their row. Change where it ends, or remove the table and make a new one')
     if (known !== undefined && known.table.headings !== headings) return refuse('heading', 'A table keeps its headings. Remove the table, and make a new one')
-    return saysNo(whyNotTable(book, { sheet, box }, { headings, name, headingsMayBecomeText, ...(fresh ? {} : { own }) }) ?? (totals !== undefined && known?.table.totals !== true ? whyNoTotals(book, sheet, box, known?.table.name ?? '') : undefined))
+    return saysNo(whyNotTable(book, { sheet, box: shape.data }, { whole: shape.whole, headings, name, headingsMayBecomeText, ...(fresh ? {} : { own }) }) ?? whyNoTotals(sheet, shape) ?? whyNotWrite(book, id, writtenBoxes(stored, shape).flatMap((box) => spotsIn(sheet, box)), { linksMayGo }))
   },
-  touches: (book, { sheet: id, id: own, area, name, totals, noTotals }) => {
-    const touches = new Touches(book), old = tableById(book, id, own), range = area === undefined ? undefined : hereOf(book, id, area), known = old === undefined ? undefined : tableBox(old.sheet, old.table)
-    for (const box of [range?.box, known?.box]) if (box !== undefined) { const sheet = book.sheet(id); if (sheet !== undefined) { touches.boxes(sheet, [{ ...box, toRow: box.toRow + 1 }], 'writes', 'format'); touches.boxes(sheet, [{ ...box, toRow: box.fromRow }], 'writes', 'meaning') } }
-    const sheet = book.sheet(id), lowest = known?.table.totals === true ? known.box : range?.box ?? known?.box, last = lowest === undefined ? undefined : known?.table.totals === true ? lowest.toRow : lowest.toRow + 1
-    if (sheet !== undefined && lowest !== undefined && last !== undefined && (totals !== undefined || noTotals === true)) touches.boxes(sheet, [{ ...lowest, fromRow: last, toRow: last }], 'writes', 'content')
-    if (sheet !== undefined && range !== undefined) { touches.boxes(sheet, [range.box], 'uses', 'existence'); touches.boxes(sheet, [{ ...range.box, toRow: range.box.fromRow }], 'writes', 'content') }
-    if (old !== undefined && old.table.name !== name) touches.writes(placeOfTable(id, own), 'existence')
+  touches: (book, stored) => {
+    const { sheet: id, id: own, area, name, totals, filter } = stored, touches = new Touches(book), sheet = book.sheet(id), known = knownTable(book, stored), shape = plannedShape(book, stored)
+    if (sheet === undefined || shape === undefined) return touches.done({ uses: placeFrom(id), what: 'existence' })
+    const reached = known === undefined ? [shape.whole] : [shape.whole, known.box], { total, cleared, gained, headed } = shape
+    touches.boxes(sheet, reached, 'writes', 'format')
+    touches.boxes(sheet, reached.map((box) => ({ ...box, toRow: box.fromRow })), 'writes', 'meaning')
+    if (total !== undefined) touches.boxes(sheet, gained, 'writes', 'content')
+    touches.contents(id, [...cleared, ...headed].flatMap((box) => spotsIn(sheet, box)).map((s) => coming(s.row, s.column, undefined)))
+    if (total !== undefined && totals !== undefined) touches.contents(id, spotsIn(sheet, total).map((s) => coming(s.row, s.column, { typed: lastingScalar(0) })))
+    if (area !== undefined) { touches.boxes(sheet, [shape.data], 'uses', 'existence'); touches.boxes(sheet, [{ ...shape.data, toRow: shape.data.fromRow }], 'writes', 'content') }
+    if (known !== undefined && known.table.name !== name) touches.writes(placeOfTable(id, own), 'existence')
+    if (known?.table.filter !== undefined && (area !== undefined || !filter)) for (const [row, size] of sheet.rowSizes) { const at = sheet.rows.positionOf(row); if (size.filtered === true && at !== undefined && at >= known.box.fromRow && at <= known.box.toRow) touches.writes(placeOfRows(id, row), 'format') }
     return touches.done({ uses: placeFrom(id), what: 'existence' })
   },
-  apply: (book, { sheet: id, id: own, name, area, headings, filter, look, noTotals, totals, as }) => undoable(book, (to) => {
-    const known = tableById(book, id, own), box = known === undefined ? undefined : tableBox(known.sheet, known.table), end = box === undefined || known?.table.totals !== true ? undefined : known.sheet.rows.keyAt(box.box.toRow), whole = area === undefined ? known?.table.area : end === undefined ? area : { ...area, toRow: end }
-    if (whole === undefined) return
-    putTable(to, id, { id: own, name, area: whole, headings, filter, look })
+  apply: (book, stored) => undoable(book, (to) => {
+    const { sheet: id, id: own, name, headings, filter, look, noTotals, totals, as } = stored, sheet = book.sheet(id), known = knownTable(book, stored), shape = plannedShape(book, stored), area = shape === undefined || sheet === undefined ? undefined : areaIn(sheet, known?.table.totals === true ? shape.whole : shape.data)
+    if (sheet === undefined || shape === undefined || area === undefined) return
+    linksGo(to, id, writtenBoxes(stored, shape))
     if (noTotals === true && known?.table.totals === true) putTotals(to, id, own, undefined)
+    else for (const { row, column } of shape.cleared.flatMap((box) => spotsIn(sheet, box))) to.content(id, row, column, undefined)
+    putTable(to, id, { id: own, name, area, headings, filter, look })
     if (totals !== undefined) putTotals(to, id, own, new Map(totals.map((t) => [t.column, t.kind])))
     if (as !== undefined) book.name({ as, kind: 'other', sheet: id, id: name })
   }),

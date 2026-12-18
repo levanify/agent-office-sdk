@@ -46,12 +46,15 @@ export function inSmallerPieces({ file }: HeldFile, pieces: readonly Piece[], { 
   const next = pieces.flatMap((piece, i) => (wanted.has(i) ? file.halvesOf(piece.edit)?.map((edit) => ({ ...piece, edit })) ?? [piece] : [piece]))
   return next.length === pieces.length ? undefined : next
 }
-export function overWhatIsThere({ file }: HeldFile, pieces: readonly Piece[], { index, refusal }: Stopped, now: string): Piece | undefined {
+export function fittedTo({ file }: HeldFile, pieces: readonly Piece[], { index, refusal: { refused } }: Stopped, now: string): Piece | undefined {
   const piece = pieces[index]
-  if (piece === undefined || piece.isOver === true || refusal.refused !== 'changed_since') return undefined
+  if (piece === undefined || piece.isOver === true || (refused !== 'changed_since' && refused !== 'deleted')) return undefined
   const earlier = file.accept(pieces.slice(0, index).map((p) => p.edit), { now, fresh: 'no' }, {}, 'undo')
   if ('refusal' in earlier) return undefined
-  try { const edit = file.overWhatIsThere(piece.edit); return edit === undefined ? undefined : { ...piece, edit, isOver: true } } finally { file.takeBack(earlier) }
+  try {
+    const edit = refused === 'deleted' ? file.whatIsLeft(piece.edit) : file.overWhatIsThere(piece.edit)
+    return edit === undefined ? undefined : { ...piece, edit, ...(refused === 'deleted' ? {} : { isOver: true }) }
+  } finally { file.takeBack(earlier) }
 }
 export function placesWritten({ file }: HeldFile, edit: StoredEdit, now: string): readonly Place[] {
   let all: readonly Place[] = []

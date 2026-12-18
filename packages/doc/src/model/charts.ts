@@ -2,6 +2,7 @@ import { Amount, UserText, isRefusal, refuse, type Context, type Place, type Ref
 import { overlayId, workbookId, type ChartFiles, type ChartReader, type ChartSeat, type ChartWriter, type HasCharts, type House, type WantedSeat, type WritesCharts } from '@office/draw'
 import { bytesOfText, canonicalXml, child, element, elementsOf, isElement, mapElements, readXml, textOfBytes, withAttributes, withChildren, writeXml, type Element, type Relation } from '@office/ooxml'
 import { picturesIn, readSpot, writeSpot, type Picture } from './address.ts'
+import { idsIn, withIds, withTargets } from './chart-relations.ts'
 import type { Doc, DocReader } from './doc.ts'
 import { hashOf, readBlockId, type BlockId } from './ids.ts'
 import { roomAt } from './measures.ts'
@@ -36,6 +37,12 @@ function targetOf(doc: DocReader, path: string, chart: Element, what: Beside): R
   return found?.external === false && doc.part(found.target) !== undefined ? found : undefined
 }
 
+const overlayAt = (doc: DocReader, path: string): Element | undefined => { const bytes = doc.media(path)?.bytes; return bytes === undefined ? undefined : readXml(canonicalXml(textOfBytes(bytes))) }
+function unnamed(doc: DocReader, path: string, chart: Element): readonly Relation[] {
+  const named = idsIn(chart)
+  return (doc.part(path)?.relations ?? []).filter((r) => !r.external && !named.has(r.id) && doc.part(r.target)?.relations.length === 0)
+}
+
 interface Standing { readonly seat: Seat; readonly paragraph: Element }
 const keptStanding = ({ seat, paragraph }: Standing) => keptXml(element('seat', { inside: seat.inside, after: seat.after ?? undefined }, [paragraph]))
 function standingIn(seat: ChartSeat): Standing | undefined {
@@ -60,8 +67,9 @@ function seenCharts(doc: DocReader): ChartReader<Where> {
     const path = partOf(placedAt(doc, at)), tree = path === undefined ? undefined : doc.chart(path)
     if (path === undefined || tree === undefined) return undefined
     const bytesAt = (what: Beside): Uint8Array | undefined => { const found = targetOf(doc, path, tree, what); return found === undefined ? undefined : doc.media(found.target)?.bytes }
-    const workbook = bytesAt(beside.workbook), overlay = bytesAt(beside.overlay), xml = workbook === undefined ? tree : pointing(tree, beside.workbook, workbookId)
-    return { xml: overlay === undefined ? xml : pointing(xml, beside.overlay, overlayId), workbook, overlay: overlay === undefined ? undefined : readXml(canonicalXml(textOfBytes(overlay))) }
+    const workbook = bytesAt(beside.workbook), drawn = targetOf(doc, path, tree, beside.overlay)?.target, overlay = drawn === undefined ? undefined : overlayAt(doc, drawn), named = workbook === undefined ? tree : pointing(tree, beside.workbook, workbookId)
+    const xml = withTargets(overlay === undefined ? named : pointing(named, beside.overlay, overlayId), doc.part(path)?.relations ?? [])
+    return { xml, workbook, overlay: overlay === undefined || drawn === undefined ? undefined : withTargets(overlay, doc.part(drawn)?.relations ?? []), beside: unnamed(doc, path, tree).flatMap((r) => { const part = doc.part(r.target), bytes = doc.media(r.target)?.bytes; return part === undefined || bytes === undefined ? [] : [{ relation: r.type, content: part.type, bytes }] }) }
   }
   const seatFor = (standing: Standing, block: BlockId, number: string, name: string, width: number, height: number): ChartSeat =>
     ({ at: writeSpot({ block, drawing: number }), within: UserText.parse(doc.placeOf(standing.seat.after ?? standing.seat.inside)), name: UserText.parse(name), x: amount(0), y: amount(0), width: amount(width), height: amount(height), kept: keptStanding(standing) })
@@ -87,17 +95,24 @@ function writtenCharts(doc: Doc): ChartWriter<Where> {
   const write = (path: string, files: ChartFiles): void => {
     const part = doc.part(path), old = doc.chart(path), relations = new Map((part?.relations ?? []).map((r) => [r.id, r])), name = path.slice(path.lastIndexOf('/') + 1, path.lastIndexOf('.'))
     let { xml } = files
-    const carry = (what: Beside, bytes: Uint8Array | undefined, target: string): void => {
+    const carry = (what: Beside, bytes: Uint8Array | undefined, target: string, own?: readonly Relation[]): void => {
       const now = old === undefined ? undefined : targetOf(doc, path, old, what), id = now?.id ?? what.relation
       if (bytes === undefined) { if (now !== undefined) { relations.delete(now.id); doc.putPart(now.target, undefined) } return }
       const to = now?.target ?? target, there = doc.part(to)
-      if (there?.content.kind !== 'bytes' || !sameBytes(there.content.bytes, bytes)) doc.putPart(to, { type: there?.type ?? what.content, relations: there?.relations ?? [], content: { kind: 'bytes', bytes } })
+      if (there?.content.kind !== 'bytes' || !sameBytes(there.content.bytes, bytes)) doc.putPart(to, { type: there?.type ?? what.content, relations: own ?? there?.relations ?? [], content: { kind: 'bytes', bytes } })
       relations.set(id, { id, type: now?.type ?? what.type, target: to, external: false })
       xml = pointing(xml, what, id)
     }
+    const drawn = old === undefined ? undefined : targetOf(doc, path, old, beside.overlay)?.target, overlay = files.overlay === undefined ? undefined : withIds(files.overlay, drawn === undefined ? [] : doc.part(drawn)?.relations ?? [], drawn === undefined ? undefined : overlayAt(doc, drawn))
     carry(beside.workbook, files.workbook, `word/embeddings/${name}.xlsx`)
-    carry(beside.overlay, files.overlay === undefined ? undefined : xmlBytes(files.overlay), `word/drawings/${name}.xml`)
-    doc.putPart(path, { type: part?.type ?? chartType, relations: [...relations.values()], content: { kind: 'bytes', bytes: xmlBytes(xml) } })
+    carry(beside.overlay, overlay === undefined ? undefined : xmlBytes(overlay.tree), `word/drawings/${name}.xml`, overlay?.relations)
+    if (old === undefined) for (const [i, b] of (files.beside ?? []).entries()) {
+      const kind = b.relation.slice(b.relation.lastIndexOf('/') + 1), target = `word/charts/${kind}-${name}.xml`
+      doc.putPart(target, { type: b.content, relations: [], content: { kind: 'bytes', bytes: b.bytes } })
+      relations.set(`rIdBeside${i + 1}`, { id: `rIdBeside${i + 1}`, type: b.relation, target, external: false })
+    }
+    const done = withIds(xml, [...relations.values()], old)
+    doc.putPart(path, { type: part?.type ?? chartType, relations: done.relations, content: { kind: 'bytes', bytes: xmlBytes(done.tree) } })
   }
   return {
     ...seenCharts(doc),
@@ -117,7 +132,7 @@ function writtenCharts(doc: Doc): ChartWriter<Where> {
     take: (at) => {
       const placed = placedAt(doc, at), path = partOf(placed), xml = path === undefined ? undefined : doc.chart(path)
       if (placed === undefined || path === undefined || xml === undefined) return
-      const { drawing } = placed.picture, gone = Object.values(beside).flatMap((what) => targetOf(doc, path, xml, what)?.target ?? [])
+      const { drawing } = placed.picture, gone = Object.values(beside).flatMap((what) => targetOf(doc, path, xml, what)?.target ?? []).concat(unnamed(doc, path, xml).map((r) => r.target))
       if (doc.inline(placed.paragraph).text.replaceAll('\uFFFC', '') === '' && picturesIn(doc, placed.paragraph, placed.block).length === 1 && !isLastIn(doc, placed.block)) doc.take([placed.block])
       else doc.change(placed.block, (p) => mapElements(p, (e) => (e.children.some((c) => c === drawing) ? withChildren(e, e.children.filter((c) => c !== drawing)) : e)))
       if (placed.relation !== undefined) doc.relate(placed.story, placed.relation.id, undefined)

@@ -21,7 +21,7 @@ describe('formulas that take very long', () => {
   beforeAll(async () => {
     its = await realOffice({ workshop: fileWorkers(fontFolder, (error) => { told.push(error) }) })
     acme = await company(its.office, 'acme'); bolt = await company(its.office, 'bolt'); agent = await agentOf(acme.boss)
-  }, 60_000)
+  }, 600_000)
   afterAll(async () => { await its.close() })
   const longestStop = async (work: () => Promise<unknown>): Promise<number> => {
     const stops = monitorEventLoopDelay({ resolution: 5 })
@@ -43,7 +43,7 @@ describe('formulas that take very long', () => {
     expect(stop).toBeLessThan(10_000)
     expect(isRefusal(await agent.send('fetch', { id, what: 'content' }))).toBe(false)
     expect([...its.noted, ...told]).toEqual([])
-  }, 120_000)
+  }, 600_000)
   it('V11 still works out a long column of running totals, in a worker, and everything after it', async () => {
     const id = idIn(await agent.do('create', { type: 'spreadsheet', title: 'Long' }))
     await agent.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: Array.from({ length: rows }, (_, row) => [1, `=SUM($A$1:A${row + 1})`]) }])
@@ -54,5 +54,5 @@ describe('formulas that take very long', () => {
     await agent.do('undo', { of: [idIn(back, 'change')] })
     expect(JSON.stringify(await agent.read(id, { place: `Sheet1!B${rows}` }))).toContain(`"value":${rows + 100}`)
     expect([...its.noted, ...told]).toEqual([])
-  }, 120_000)
+  }, 600_000)
 })

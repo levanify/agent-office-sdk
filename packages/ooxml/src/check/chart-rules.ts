@@ -1,4 +1,5 @@
 import { attribute, child, childrenOf, elementsOf, everyElement, numberAt, textOf, type Element } from '../xml/element.ts'
+import { wrongNumber } from './chart-numbers.ts'
 import { found, type Found } from './fault.ts'
 
 const axisNames: ReadonlySet<string> = new Set(['c:catAx', 'c:valAx', 'c:dateAx', 'c:serAx']), withoutAxes: ReadonlySet<string> = new Set(['c:pieChart', 'c:pie3DChart', 'c:ofPieChart', 'c:doughnutChart'])
@@ -28,6 +29,8 @@ export function checkChart(tree: Element): readonly Found[] {
   }
   for (const e of everyElement(tree)) {
     if (caches.has(e.name)) checkCache(e, add)
+    const wrong = wrongNumber(e)
+    if (wrong !== undefined) add(e.name, wrong)
     if (e.name === 'c:numFmt' && (attribute(e, 'formatCode') ?? '') === '') add('c:numFmt', 'A number format cannot be blank')
     if (e.name === 'c:formatCode' && textOf(e) === '') add('c:formatCode', 'A number format cannot be blank')
     if (e.name === 'c:f' && textOf(e).trim() === '') add('c:f', 'A range is missing')

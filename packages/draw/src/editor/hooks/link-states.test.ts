@@ -36,6 +36,7 @@ describe('is a linked number still the number of its source', () => {
     expect(file.state).toBe('not_checked_yet')
     await file.answers(answer('a_one', 'changed'))
     expect(file.state).toBe('changed')
+    expect(file.states.all[0]?.file).toBe('Budget')
     file.lifetime.close()
   })
   it('W13 does not take the answer about the source before for the new source of the same cell', async () => {

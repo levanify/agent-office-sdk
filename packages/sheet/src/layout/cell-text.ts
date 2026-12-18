@@ -1,3 +1,4 @@
+import { largest, smallest } from '../model/extremes.ts'
 import { drawText, layoutText, rectangle, turned, type Frame, type Instruction, type Paragraph, type TextLayout } from '@office/draw'
 import type { Cell } from '../model/cell.ts'
 import { contentOfCell, onScreen, type CellContent, type ContentView } from './cell-content.ts'
@@ -90,10 +91,10 @@ function turnedText(paragraphs: readonly Paragraph[], looks: CellLooks, look: Ce
   }
   const laid = layoutText(paragraphs, { frame: { x: 0, y: 0, width: 0, height: 0 }, wrap: false, anchor: 'top' }, looks.fonts), [a, b, c, d] = turned(degrees, 0, 0)
   const xs = [0, a * laid.width, c * laid.height, a * laid.width + c * laid.height], ys = [0, b * laid.width, d * laid.height, b * laid.width + d * laid.height]
-  const width = Math.max(...xs) - Math.min(...xs), height = Math.max(...ys) - Math.min(...ys)
-  const x = inside.x - Math.min(...xs) + (inside.width - width) * (across === 'right' ? 1 : across === 'center' ? 0.5 : 0), y = inside.y - Math.min(...ys) + (inside.height - height) * (down === 'bottom' ? 1 : down === 'center' ? 0.5 : 0)
+  const width = largest(xs, -Infinity) - smallest(xs, Infinity), height = largest(ys, -Infinity) - smallest(ys, Infinity)
+  const x = inside.x - smallest(xs, Infinity) + (inside.width - width) * (across === 'right' ? 1 : across === 'center' ? 0.5 : 0), y = inside.y - smallest(ys, Infinity) + (inside.height - height) * (down === 'bottom' ? 1 : down === 'center' ? 0.5 : 0)
   const drawn: readonly Instruction[] = [{ kind: 'group', matrix: [a, b, c, d, x, y], inside: drawText(laid) }], tall = height > inside.height + 1
-  return { instructions: tall ? [{ kind: 'clip', path: rectangle(frame.x - 1000, frame.y, frame.width + 2000, frame.height), inside: drawn }] : drawn, left: x + Math.min(...xs), right: x + Math.max(...xs), reaches: false, notExact: laid.notExact }
+  return { instructions: tall ? [{ kind: 'clip', path: rectangle(frame.x - 1000, frame.y, frame.width + 2000, frame.height), inside: drawn }] : drawn, left: x + smallest(xs, Infinity), right: x + largest(xs, -Infinity), reaches: false, notExact: laid.notExact }
 }
 function finish(laid: TextLayout, place: TextPlace, spills: boolean): CellPicture {
   const { frame } = place, drawn = drawText(laid), end = frame.x + frame.width

@@ -1,6 +1,6 @@
 import { refuse, type Refusal } from '@office/core'
-import type { Element } from '@office/ooxml'
-import { faultIn } from './assembled.ts'
+import { wrongNumber, type Element } from '@office/ooxml'
+import { faultIn, value } from './assembled.ts'
 import { kindRules, limits, type Drawn, type KindRule } from './chart-rules.data.ts'
 import type { Axes, Axis, ChartSpec, Dots, Group, Labels, Line, PointStyle, Rows } from './chart-spec.ts'
 
@@ -28,7 +28,7 @@ export const rowsOf = (spec: HasPlot): Rows | undefined => (spec.plot.kind === '
 export const drawnAs = (group: Pick<Group, 'kind' | 'stack'>): Drawn => (group.stack !== 'none' && (group.kind === 'column' || group.kind === 'bar') ? `stacked ${group.kind}` : group.kind)
 export const ruleOf = (group: Pick<Group, 'kind' | 'stack'>): KindRule => kindRules[drawnAs(group)]
 
-const within = (n: number | undefined, [low, high]: readonly [number, number]): boolean => n === undefined || (n >= low && n <= high)
+const fits = (name: string, n: number | undefined): boolean => n === undefined || wrongNumber(value(name, n)) === undefined
 const bad = (message: string): Refusal<Wrong> => refuse('invalid', message)
 
 function labelFault(labels: Labels | undefined, rule: KindRule, keys: ReadonlySet<number>): Refusal<Wrong> | undefined {
@@ -66,7 +66,7 @@ const groupFault = (element: string, kept: readonly Element[]): Refusal<Wrong> |
 function axisFault(axis: Axis, where: string): Refusal<Wrong> | undefined {
   const { least, most, log } = axis
   if (least !== undefined && most !== undefined && least >= most) return refuse('bad_limits', `On the ${where}, the smallest value has to be below the largest`)
-  if (log !== undefined && !within(log, limits.log)) return refuse('bad_limits', 'The base of a log scale is between 2 and 1,000')
+  if (log !== undefined && !fits('c:logBase', log)) return refuse('bad_limits', 'The base of a log scale is between 2 and 1,000')
   if (log !== undefined && ((least !== undefined && least <= 0) || (most !== undefined && most <= 0))) return refuse('bad_limits', 'On a log scale, both limits have to be above zero')
   if ((axis.every !== undefined && axis.every <= 0) || (axis.minorEvery !== undefined && axis.minorEvery <= 0)) return refuse('bad_limits', 'The step of an axis has to be above zero')
   if (axis.format !== undefined && axis.format.code === '') return bad('A number format cannot be blank')
@@ -94,7 +94,7 @@ function plotFault(spec: ChartSpec): Refusal<Wrong> | undefined {
       const fault = seriesFault(s, rule, keys)
       if (fault !== undefined) return fault
     }
-    if (!within(plot.scale, limits.scale)) return bad('The size of bubbles is between 0 and 300%')
+    if (!fits('c:bubbleScale', plot.scale)) return bad('The size of bubbles is a whole number between 0 and 300%')
     return axesFault(plot.first, false, 'first') ?? groupFault(rule.element, plot.kept)
   }
   const { rows } = plot, keys = new Set(rows.keys)
@@ -103,7 +103,7 @@ function plotFault(spec: ChartSpec): Refusal<Wrong> | undefined {
   if (rows.labels.levels.some((level) => level.length > rows.keys.length)) return refuse('different_lengths', 'There are more labels than rows')
   if (plot.kind !== 'axes') {
     const rule = plot.kind === 'pie' ? kindRules.pie : kindRules.rings
-    if (!within(plot.turned, limits.turned) || (plot.kind === 'rings' && !within(plot.hole, limits.hole))) return bad('The turn is between 0 and 360 degrees, and the hole between 1 and 90%')
+    if (!fits('c:firstSliceAng', plot.turned) || (plot.kind === 'rings' && !fits('c:holeSize', plot.hole))) return bad('The turn is a whole number between 0 and 360 degrees, and the hole one between 1 and 90%')
     for (const s of linesOf(spec)) { const fault = lineFault(s, rule, rows, keys); if (fault !== undefined) return fault }
     return groupFault(rule.element, plot.kept)
   }
@@ -112,7 +112,7 @@ function plotFault(spec: ChartSpec): Refusal<Wrong> | undefined {
   if (plot.groups.some((g) => g.kind === 'bar') && plot.groups.some((g) => g.kind !== 'bar')) return refuse('kinds_cannot_mix', 'Horizontal bars cannot share a chart with another kind')
   for (const g of plot.groups) {
     const rule = ruleOf(g)
-    if (!within(g.gap, limits.gap) || !within(g.overlap, limits.overlap)) return bad('The gap is between 0 and 500%, and the overlap between -100 and 100%')
+    if (!fits('c:gapWidth', g.gap) || !fits('c:overlap', g.overlap)) return bad('The gap is a whole number between 0 and 500%, and the overlap one between -100 and 100%')
     if (g.kind !== 'column' && g.kind !== 'bar' && (g.gap !== undefined || g.overlap !== undefined)) return bad('Only columns and bars have a gap and an overlap')
     const fault = groupFault(rule.element, g.kept) ?? g.series.map((s) => lineFault(s, rule, rows, keys)).find((f) => f !== undefined)
     if (fault !== undefined) return fault
@@ -124,6 +124,7 @@ function firstFault(spec: ChartSpec): Refusal<Wrong> | undefined {
   const all = seriesOf(spec), numbers = new Set(all.map((s) => s.number))
   if (all.length > limits.series) return bad(`Excel allows ${limits.series} series in a chart`)
   if (numbers.size < all.length) return bad('Two series have the same number')
+  if (all.some((s) => Number.isInteger(s.number) && !fits('c:idx', s.number))) return bad('This chart has no number left for one more series. Make a new chart with these numbers')
   if (all.some((s) => !Number.isInteger(s.number) || s.number < 0 || s.number >= spec.nextSeries)) return bad('A series has a number that this chart never gave out')
   if ((rowsOf(spec)?.keys.length ?? 0) > limits.points) return bad('There are too many points')
   if (spec.legend?.leftOut.some((n) => !numbers.has(n)) === true) return bad('The legend leaves out a series that is not there')

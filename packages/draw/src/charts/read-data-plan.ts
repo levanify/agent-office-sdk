@@ -14,10 +14,11 @@ interface Source { readonly row: number; readonly title: string; readonly name: 
 function runOf(source: Source, slots: string | undefined, cells: readonly (string | undefined)[]): SourceRun | undefined {
   const { formula } = source
   if (formula === undefined) return undefined
-  if (source.title === titles.labels) return { all: /^COUNTA\((.+)\)$/.exec(formula)?.[1] ?? '', hidden: undefined, cells }
-  const rest = slots !== undefined && formula.endsWith(slots) ? formula.slice(0, -slots.length) : formula, many = /^SUBTOTAL\(102,(.+)\)$/.exec(rest), cut = rest.indexOf(')-COUNT(')
-  if (many !== null) return { all: many[1] ?? '', hidden: 'x'.repeat(7_000), cells }
-  return cut < 0 ? { all: rest.slice(6, -1), hidden: undefined, cells } : { all: rest.slice(6, cut), hidden: rest.slice(cut + 8, -1), cells }
+  if (source.title === titles.labels) return { all: /^COUNTA\((.+)\)$/.exec(formula)?.[1] ?? '', hidden: [], cells }
+  const rest = slots !== undefined && formula.endsWith(slots) ? formula.slice(0, -slots.length) : formula, many = /^SUBTOTAL\(102,(.+)\)$/.exec(rest)
+  if (many !== null) return { all: many[1] ?? '', hidden: 'many', cells }
+  const [all = '', ...hidden] = rest.slice(6, -1).split(')-COUNT(')
+  return { all, hidden, cells }
 }
 export function readBlock(at: CellsShown, top: number): ReadBlock | undefined {
   const kind = Object.entries(kindNames).find(([, said]) => said === text(at(top, 2)))?.[0], own = kind !== 'averages'

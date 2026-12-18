@@ -1,9 +1,11 @@
 import { child, type Element } from '@office/ooxml'
 import type { Frame, Instruction, Stroke } from '../model/drawing.ts'
 import type { TickMark } from './chart-spec.ts'
+import type { Dot } from './chart-scales.ts'
 import { reach, type ChartWords } from './chart-words.ts'
 import { strokeOf, type LookPainter } from './paint-looks.ts'
 import { at, manual, tickLength, type DrawnAxis, type PlotSpace } from './plot-space.ts'
+import { extentOf } from './scale.ts'
 import { themeShade } from './theme-colours.ts'
 
 const paths = (path: string, stroke: Stroke | undefined): readonly Instruction[] => (path === '' || stroke === undefined ? [] : [{ kind: 'path', path, stroke }])
@@ -63,13 +65,16 @@ function drawTitle(axis: DrawnAxis, frame: Frame, whole: Frame, words: ChartWord
   if (x !== undefined && y !== undefined) return [...out, ...words.put(title.written, whole.x + x * whole.width + size.width / 2, whole.y + y * whole.height + size.height / 2, 'middle', 'middle', title.turn)]
   return [...out, ...(horizontal ? words.put(title.written, frame.x + frame.width / 2, edge + away * (far + 4 + size.height / 2), 'middle', 'middle', title.turn) : words.put(title.written, edge - away * (far + 4 + size.width / 2), frame.y + frame.height / 2, 'middle', 'middle', title.turn))]
 }
-export function drawTrends(kept: readonly Element[], spots: readonly { readonly x: number; readonly y: number }[], looks: LookPainter, plot: PlotSpace): readonly Instruction[] {
+const bends = 48
+export interface Trended { readonly kept: readonly Element[]; readonly spots: readonly Dot[]; readonly curved: boolean; readonly placed: (dot: Dot) => Dot | undefined }
+export function drawTrends({ kept, spots, curved, placed }: Trended, looks: LookPainter, plot: PlotSpace): readonly Instruction[] {
   if (kept.some((e) => e.name === 'c:errBars')) looks.note('Error bars are left out')
   return kept.filter((e) => e.name === 'c:trendline').flatMap((e): readonly Instruction[] => {
-    const n = spots.length, mx = spots.reduce((s, p) => s + p.x, 0) / n, my = spots.reduce((s, p) => s + p.y, 0) / n, sxx = spots.reduce((s, p) => s + (p.x - mx) * (p.x - mx), 0), sxy = spots.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0)
     if (child(e, 'c:trendlineType')?.attributes['val'] !== 'linear') { looks.note('A trend line that is not straight is left out'); return [] }
-    if (n < 2 || sxx === 0) return []
-    const y = (x: number): number => my + sxy / sxx * (x - mx), xs = spots.map((p) => p.x), from = Math.min(...xs), to = Math.max(...xs), a = at(plot, from, y(from)), b = at(plot, to, y(to))
-    return paths(`M${a.x} ${a.y}L${b.x} ${b.y}`, strokeOf(child(e, 'c:spPr'), looks.theme, { line: themeShade('tx1', looks.theme), width: 1.5 }))
+    const ends = extentOf(spots.map((p) => p.x)), n = spots.length, wide = spots.reduce((m, p) => Math.max(m, Math.abs(p.x)), 0), tallest = spots.reduce((m, p) => Math.max(m, Math.abs(p.y)), 0), high = tallest === 0 ? 1 : tallest
+    if (ends === undefined || ends.least === ends.most) return []
+    const mx = spots.reduce((s, p) => s + p.x / wide / n, 0), my = spots.reduce((s, p) => s + p.y / high / n, 0), sxx = spots.reduce((s, p) => s + (p.x / wide - mx) * (p.x / wide - mx), 0), sxy = spots.reduce((s, p) => s + (p.x / wide - mx) * (p.y / high - my), 0), parts = curved ? bends : 1
+    const way = Array.from({ length: parts + 1 }, (_, i) => { const x = ends.least * (1 - i / parts) + ends.most * (i / parts), spot = placed({ x, y: (my + sxy / sxx * (x / wide - mx)) * high }); return spot === undefined ? undefined : at(plot, spot.x, spot.y) })
+    return paths(way.flatMap((p, i) => (p === undefined ? [] : [`${way[i - 1] === undefined ? 'M' : 'L'}${p.x} ${p.y}`])).join(''), strokeOf(child(e, 'c:spPr'), looks.theme, { line: themeShade('tx1', looks.theme), width: 1.5 }))
   })
 }

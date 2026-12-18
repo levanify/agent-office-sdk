@@ -30,6 +30,8 @@ export function elementEnd(text: string, start: number): number {
 }
 const closing = '</sheetData>'
 export function sheetDataEnd(text: string, start: number): number {
-  const first = tagEnd(text, start), end = text.charCodeAt(first - 2) === 47 ? -1 : text.indexOf(closing, first)
-  return end < 0 ? first : end === text.lastIndexOf(closing) ? end + closing.length : elementEnd(text, start)
+  const first = tagEnd(text, start)
+  if (text.charCodeAt(first - 2) === 47) return first
+  const end = text.indexOf(closing, first)
+  return end >= 0 && end === text.lastIndexOf(closing) ? end + closing.length : elementEnd(text, start)
 }

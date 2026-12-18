@@ -1,6 +1,6 @@
 import { KeptXml, isRefusal } from '@office/core'
 import { chartFiles, openChart, saveChart, withCells, type CellBlock, type ChartFiles, type ChartTheme, type ChartValue, type House } from '@office/draw'
-import { attribute, child, escapeText, everyElement, readXml, writeXml, type Element } from '@office/ooxml'
+import { attribute, child, everyElement, mapElements, readXml, textOf, withChildren, writeXml, type Element } from '@office/ooxml'
 import type { ChartNow } from '../model/fresh-charts.ts'
 import type { Box } from '../model/address.ts'
 import { LastingFormula, shownValue, type Cell, type FormulaPart, type StoredFormula } from '../model/cell.ts'
@@ -12,9 +12,12 @@ import { fileFormula, loadFormula, readFormula, storeFormula } from './formula-t
 
 export interface Plotted { readonly sheet: SheetReader; readonly box: Box; readonly rowsWhole: boolean; readonly columnsWhole: boolean }
 const mostCells = 100_000, mark = '`'
-const plainText = (text: string): string => text.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&apos;', "'").replaceAll('&amp;', '&')
-export const withReferences = (text: string, change: (reference: string) => string): string =>
-  text.replace(/<(c:f|c15:f)>([^<]*)<\//g, (all, name: string, said: string) => { const before = plainText(said), next = change(before); return next === before ? all : `<${name}>${escapeText(next)}</` })
+const reading: ReadonlySet<string> = new Set(['c:f', 'c15:f', 'c15:sqref'])
+export const referencesIn = (chart: Element): readonly string[] => [...everyElement(chart)].flatMap((e) => (reading.has(e.name) ? [textOf(e)] : []))
+export function withReferences(text: string, change: (reference: string) => string): string {
+  const tree = readXml(text), next = mapElements(tree, (e) => { if (!reading.has(e.name)) return e; const before = textOf(e), after = change(before); return after === before ? e : withChildren(e, [after]) })
+  return next === tree ? text : writeXml(next, false)
+}
 
 const storedText = (text: string): StoredFormula => ({ kind: 'plain', text: LastingFormula.parse(text) })
 export function storedReferences(text: string, book: WorkbookReader): string {
@@ -103,10 +106,10 @@ export function cellsOf(book: WorkbookReader, text: string, reading: Reading): C
 
 export const chartTheme = ({ theme }: Pick<WorkbookReader, 'theme'>): ChartTheme => ({ colours: new Map(themeColourNames.flatMap((name, i): readonly (readonly [string, string])[] => { const colour = theme.colours[i]; return colour === undefined ? [] : [[name, colour]] })), heading: theme.major, body: theme.minor })
 export const sheetHouse = (book: Pick<WorkbookReader, 'calculation' | 'theme'>): House => ({ size: 10, background: true, from1904: book.calculation.date1904, theme: () => chartTheme(book) })
-export function freshChart(book: WorkbookReader, files: ChartFiles, { opening = false, leaving }: { readonly opening?: boolean; readonly leaving?: LeavingCell } = {}): ChartNow {
+export function freshChart(book: WorkbookReader, files: ChartFiles, { opening = false, whole = false, leaving }: { readonly opening?: boolean; readonly whole?: boolean; readonly leaving?: LeavingCell } = {}): ChartNow {
   const opened = openChart(files)
   if (opened.kind === 'kept') return { files, broken: undefined }
-  const { chart, broken } = withCells(opened.chart, (from) => cellsOf(book, from, { onlyVisible: opened.chart.spec.onlyVisible, leaving }), sheetHouse(book), opening)
+  const { chart, broken } = withCells(opened.chart, (from) => cellsOf(book, from, { onlyVisible: !whole && opened.chart.spec.onlyVisible, leaving }), sheetHouse(book), opening)
   return { files: saveChart(chart, { files, chart: opened.chart }), broken }
 }
 export const heldChart = ({ chart, overlay }: Drawing): ChartFiles | undefined => (chart === undefined ? undefined : chartFiles({ xml: chart, ...(overlay === undefined ? {} : { overlay }) }))
@@ -117,16 +120,16 @@ export function chartNow(book: WorkbookReader, drawing: Drawing): ChartNow | und
 const keptText = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
 export const chartHeld = ({ xml, overlay }: ChartFiles): Pick<Drawing, 'chart' | 'overlay'> => ({ chart: keptText(xml), overlay: overlay === undefined ? undefined : keptText(overlay) })
 
-const keyed = /<c:dPt>|<c:dLbl>|<ao:memory>/
+const keyed: ReadonlySet<string> = new Set(['c:dPt', 'c:dLbl', 'ao:memory'])
 export function openedChart(book: WorkbookReader, xml: Element, overlay: Element | undefined): Pick<Drawing, 'chart' | 'overlay'> {
-  const text = storedReferences(writeXml(xml, false), book), files: ChartFiles = { xml: readXml(text), overlay }
-  return keyed.test(text) ? chartHeld(freshChart(book, files, { opening: true }).files) : { chart: KeptXml.parse(text), overlay: overlay === undefined ? undefined : keptText(overlay) }
+  const text = storedReferences(writeXml(xml, false), book), files: ChartFiles = { xml: readXml(text), overlay }, marked = [...everyElement(files.xml)].some((e) => keyed.has(e.name))
+  return marked ? chartHeld(freshChart(book, files, { opening: true }).files) : { chart: KeptXml.parse(text), overlay: overlay === undefined ? undefined : keptText(overlay) }
 }
 export interface WrittenChart { readonly text: string; readonly xml: () => Element; readonly overlay: Element | undefined }
 export function chartToWrite(book: WorkbookReader, drawing: Drawing, leaving?: LeavingCell): WrittenChart | undefined {
   const files = heldChart(drawing)
   if (files === undefined) return undefined
-  const now = (): ChartFiles => freshChart(book, files, leaving === undefined ? {} : { leaving }).files, derived = drawing.chart?.includes('<ao:memory>') === true ? now() : files, shown = (xml: Element): string => shownReferences(writeXml(xml, false), book)
+  const now = (): ChartFiles => freshChart(book, files, leaving === undefined ? {} : { leaving }).files, derived = [...everyElement(files.xml)].some((e) => e.name === 'ao:memory') ? now() : files, shown = (xml: Element): string => shownReferences(writeXml(xml, false), book)
   return { text: `${shown(derived.xml)}${drawing.overlay ?? ''}`, xml: () => readXml(shown(now().xml)), overlay: derived.overlay }
 }
 export const plotsOnlyVisible = (xml: Element): boolean => !/^(?:0|false)$/.test(attribute(child(child(xml, 'c:chart'), 'c:plotVisOnly'), 'val') ?? '1')

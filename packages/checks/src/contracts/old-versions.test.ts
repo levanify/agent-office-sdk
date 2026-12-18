@@ -16,7 +16,7 @@ describe('answering old versions', () => {
     its = await realOffice({ oldVersions: inventedVersions }); acme = await company(its.office, 'acme')
     book = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Quarter one' }))
     keys.old = await newKey('Accounts'); keys.next = await newKey('Accounts'); keys.now = await newKey('Reports')
-  }, 60_000)
+  }, 600_000)
   afterAll(async () => { await its.close() })
   const newKey = async (name: string): Promise<string> => z.object({ key: z.string() }).parse((await new Browser(its.origin).post('/v1/keys', { name, onlyReads: false }, { authorization: `Bearer ${acme.boss.key}` })).json).key
   const ask = (key: string, action: string, input: object, speaks?: string): Promise<Page> => { its.clock.passes(1_000); return new Browser(its.origin).post(`/v1/${action}`, input, { authorization: `Bearer ${key}`, ...(speaks === undefined ? {} : { [version]: speaks }) }) }

@@ -44,7 +44,7 @@ export const everyEdit: readonly EditCase[] = [
   { edit: 'deleteName', proves: 'S10', inputs: [{ name: 'Rate' }] },
   { edit: 'linkTo', proves: 'L01', inputs: [{ at: 'Revenue!F8', artifact: 'a_1', address: 'Model!C12' }] },
   { edit: 'updateLinks', proves: 'L04', inputs: [{ links: 'all' }] },
-  { edit: 'removeLink', proves: 'L01', inputs: [{ at: 'l_1' }] },
+  { edit: 'removeLink', proves: 'L01', inputs: [{ at: 'l_1', oldIsFine: true }] },
   { edit: 'citeSource', proves: 'L05', inputs: [{ at: 'Revenue!B3', web: 'https://example.com/' }] },
   { edit: 'removeSource', proves: 'L05', inputs: [{ at: 'Revenue!B9' }] },
   { edit: 'addComment', proves: 'S26', inputs: [{ at: 'Revenue!B3', text: 'Is this right?' }] },

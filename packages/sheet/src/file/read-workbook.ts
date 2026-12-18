@@ -1,3 +1,4 @@
+import { addAll } from '../model/extremes.ts'
 import { Margin, type Comment } from '@office/draw'
 import { attribute, childrenOf, NotAnOfficeFile, OfficePackage, readXml, relationsPath, withoutChoices, type Element } from '@office/ooxml'
 import { holdsCells } from '../model/holds-cells.ts'
@@ -77,7 +78,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     slices.set(sheet.id, sliced)
     for (const comment of readParts(file, sliced, sheet, i + 1, { formulas, names, styles, theme, people })) comments.push(comment)
     if (sliced.open.includes('<worksheet')) readCells(text, sheet, source)
-    inside.push(...unknownInSheet(sheet.part, sliced))
+    addAll(inside, unknownInSheet(sheet.part, sliced))
   }
   const unreadable = [...formulas.unreadable].map(([name, count]) => `${name}: ${count} formulas that cannot be read`)
   const start: WorkbookStart = { ...about, names: names.names, unknownParts: [...unknownInFile(file), ...inside, ...unreadable], margin: new Margin({ comments, links: [], sources: [] }) }, book = new Workbook(start)

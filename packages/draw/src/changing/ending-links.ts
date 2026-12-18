@@ -11,9 +11,9 @@ export const EndInput = z.strictObject({
 export const endReasons = ['missing_number', 'unconfirmed'] as const
 export interface EndedLinks { readonly links: readonly Link[]; readonly unconfirmed: readonly Link[] }
 
-export function endedLinks(file: HasMargin, { at, oldIsFine }: z.infer<typeof EndInput>, context: Pick<Context, 'linked'>): EndedLinks | Refusal<'invalid' | 'missing_number' | 'unconfirmed'> {
+export function endedLinks(file: HasMargin, { at, oldIsFine }: z.infer<typeof EndInput>, context: Pick<Context, 'linked'>): EndedLinks | Refusal<'deleted' | 'missing_number' | 'unconfirmed'> {
   const links = linksAt(file, at), unconfirmed: Link[] = []
-  if (links.length === 0) return refuse('invalid', `There is no linked number at ${at}`)
+  if (links.length === 0) return refuse('deleted', `There is no linked number at ${at}`)
   for (const link of links.filter((l) => l.kind !== 'embeds')) {
     const now = context.linked(link.artifact, sourceOfLink(link)), value = now?.rows[0]?.[0]
     if (link.value === null || link.state === 'gone' || value?.kind === 'missing') return refuse('missing_number', `The number at ${file.addressOf(link.at) ?? at} is missing in its source. Type a number in its place, or remove the text as well`)

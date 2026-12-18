@@ -136,7 +136,7 @@ button.ao-title:hover { background: var(--hover); }
 .ao-notices { margin: 0; padding: 0; list-style: none; }
 .ao-lost { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--line); background: var(--warn-soft); }
 .ao-lost p { flex: 1 1 260px; margin: 0; } .ao-lost-buttons { display: flex; gap: 6px; }
-.ao-kept { padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--warn-soft); text-align: left; } .ao-kept p { margin: 0; } .ao-kept ul { max-height: 180px; margin: 0 0 6px; padding: 0; overflow: auto; list-style: none; } .ao-kept code { white-space: pre-wrap; }
+.ao-unsaved { padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--warn-soft); text-align: left; } .ao-unsaved header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; } .ao-unsaved p { margin: 0; } .ao-nothing .ao-unsaved { width: min(440px, 100%); margin: 8px 0; border: 0; border-radius: var(--radius); } .ao-unsaved ul { max-height: 180px; margin: 0; padding: 0; overflow: auto; list-style: none; } .ao-unsaved code { white-space: pre-wrap; }
 .ao-notices li { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 4px 14px; border-bottom: 1px solid var(--line); background: var(--warn-soft); color: var(--warn); }
 
 .ao-history, .ao-change-parts, .ao-differences, .ao-comments { margin: 0; padding: 0; list-style: none; }
@@ -226,6 +226,7 @@ button.ao-side:hover:not(:disabled) { border-color: var(--ink-3); } .ao-side[ari
   .ao-lately { order: 1; width: 100%; padding: 0 0 8px 50px; margin-top: -8px; font-size: 12px; } .ao-lately time { width: auto; } .ao-lately:empty { display: none; }
   .ao-newest { width: auto; }
   .ao-file-body > .ao-panel { position: absolute; inset: 0 0 0 auto; width: min(320px, 100%); box-shadow: var(--lift); z-index: 7; } .ao-file-body > .ao-source { width: 100%; }
+  .ao-share-add { flex-wrap: wrap; } .ao-share-add .ao-input { flex: 1 1 100%; }
   .ao-page-head, .ao-three { flex-direction: column; } .ao-page { padding-inline: 16px; } .ao-clashes header, .ao-chosen { flex-wrap: wrap; }
 }
 @media print { .ao-rail, .ao-open-tabs, .ao-file-head { display: none; } }

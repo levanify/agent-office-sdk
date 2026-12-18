@@ -12,9 +12,9 @@ import { asStep } from './put-chart-back.ts'
 export const setChartStyle = defineEdit<HasCharts, WritesCharts>()({
   ...asStep, name: 'setChartStyle', refuses: chartReasons, says: 'Sets the colours, the gaps between bars, the gridlines, the background and the size of the text of a chart',
   input: z.strictObject({
-    chart: ChartAt, colours: z.array(ChartColour).min(1).max(255).optional().describe('One for each series in order, or for each slice of a pie'), gap: z.number().min(0).max(500).optional().describe('Between groups of bars, in percent of the width of a bar'), overlap: z.number().min(-100).max(100).optional(),
+    chart: ChartAt, colours: z.array(ChartColour).min(1).max(255).optional().describe('One for each series in order, or for each slice of a pie'), gap: z.int().min(0).max(500).optional().describe('Between groups of bars, in percent of the width of a bar'), overlap: z.int().min(-100).max(100).optional(),
     gridlines: GridLook.optional(), background: z.union([z.literal('none'), ChartColour]).optional(), size: z.number().min(1).max(400).optional().describe('The size of the text in points'), font: z.string().min(1).max(200).optional(),
-    hole: z.number().min(1).max(90).optional(), turned: z.number().min(0).max(360).optional().describe('Where the first slice of a pie begins, in degrees'), blanks: z.enum(['gap', 'zero', 'joined']).optional().describe('What an empty cell becomes'),
+    hole: z.int().min(1).max(90).optional(), turned: z.int().min(0).max(360).optional().describe('Where the first slice of a pie begins, in degrees'), blanks: z.enum(['gap', 'zero', 'joined']).optional().describe('What an empty cell becomes'),
   }),
   resolve: (file, { chart: address, ...change }) => {
     const found = chartAt(file, address)

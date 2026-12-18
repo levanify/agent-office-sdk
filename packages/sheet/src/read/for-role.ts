@@ -1,10 +1,14 @@
 import { frozen, UserText, type ArtifactId, type Recorded, type Role, type StoredEdit } from '@office/core'
 import { chartSigners, Margin, type PictureCutter } from '@office/draw'
 import { z } from 'zod'
+import { loadFormula } from '../calculator/formula-text.ts'
 import { FormulaReads } from '../file/formula-reads.ts'
-import { cleanBook } from '../file/clean-copy.ts'
+import { cleanBook, foundIn } from '../file/clean-copy.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
 import type { Cell } from '../model/cell.ts'
+import type { ColumnKey, RowKey } from '../model/ids.ts'
+import { layoutIn } from '../model/meaning.ts'
+import { plainStyle } from '../model/style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { cellName } from './places.ts'
 import { seenWith } from './seen-with.ts'
@@ -18,16 +22,24 @@ const withoutPath = (cell: Cell): Cell => (cell.formula === undefined ? cell : {
 function shownTo(book: WorkbookReader, role: Role, cut: PictureCutter | undefined, title: string | undefined): WorkbookReader {
   const clean = cleanBook(book, true, cut), reads = new FormulaReads(book), { links, sources, comments } = book.margin
   const sheets = clean.sheets.map((sheet): SheetReader => {
-    const source = book.sheet(sheet.id) ?? sheet, rows = new Map([...sheet.filledRows].map(([row, line]) => [row, [...line.values()].some((c) => c.formula !== undefined && reads.of(c.formula, source).outside) ? new Map([...line].map(([column, cell]) => [column, cell.formula !== undefined && reads.of(cell.formula, source).outside ? withoutPath(cell) : cell])) : line]))
-    return { ...sheet, filledRows: rows, cellsIn: (row) => rows.get(row), cell: (row, column) => rows.get(row)?.get(column), used: sheet.used }
+    const source = book.sheet(sheet.id) ?? sheet, shown = (cell: Cell): Cell => (cell.formula !== undefined && reads.of(cell.formula, source).outside ? withoutPath(cell) : cell)
+    const lineOf = (line: ReadonlyMap<ColumnKey, Cell>): ReadonlyMap<ColumnKey, Cell> => new Map([...line].map(([column, cell]) => [column, shown(cell)])), cellsIn = (row: RowKey): ReadonlyMap<ColumnKey, Cell> | undefined => { const line = sheet.cellsIn(row); return line === undefined ? undefined : lineOf(line) }
+    let rows: ReadonlyMap<RowKey, ReadonlyMap<ColumnKey, Cell>> | undefined
+    return { ...sheet, cellsIn, cell: (row, column) => { const cell = sheet.cell(row, column); return cell === undefined ? undefined : shown(cell) }, get filledRows() { rows ??= new Map([...sheet.filledRows].map(([row, line]) => [row, lineOf(line)])); return rows } }
   })
   return {
-    ...clean, title: UserText.parse(title ?? book.title), sheets, sheet: (id) => sheets.find((s) => s.id === id), margin: new Margin({ links, sources, comments: role === 'commenter' ? comments : [] }), outside: book.outside.map(({ number }) => ({ number, name: UserText.parse('Another workbook') })),
+    ...clean, title: UserText.parse(title ?? book.title), sheets, ...foundIn(sheets), margin: new Margin({ links, sources, comments: role === 'commenter' ? comments : [] }), outside: book.outside.map(({ number }) => ({ number, name: UserText.parse('') })),
   }
 }
-export const snapshotFor = (book: WorkbookReader, role: Role, cut?: PictureCutter, title?: string): Uint8Array => saveSnapshot(changes(role) ? book : shownTo(book, role, cut, title))
+function leaving(book: WorkbookReader): WorkbookReader {
+  const plain = plainStyle(), used = new Set<number>([0, ...book.sheets.flatMap((s) => [...s.rowSizes.values(), ...s.columnSizes.values()].flatMap((size) => size.style ?? []))])
+  for (const sheet of book.sheets) for (const line of sheet.filledRows.values()) for (const cell of line.values()) used.add(cell.style)
+  return { ...book, styles: book.styles.map((style, i) => (used.has(i) ? style : plain)) }
+}
+export const readerFor = (book: WorkbookReader, role: Role): WorkbookReader => (changes(role) ? book : { ...shownTo(book, role, undefined, undefined), calculator: book.calculator, layoutOf: (sheet) => layoutIn(book, book.sheet(sheet.id) ?? sheet) })
+export const snapshotFor = (book: WorkbookReader, role: Role, cut?: PictureCutter, title?: string): Uint8Array => saveSnapshot(changes(role) ? book : leaving(shownTo(book, role, cut, title)))
 export function copyOf(book: WorkbookReader, { role, from, cut, title }: CopyOf): Uint8Array {
-  if (!changes(role)) return saveSnapshot(shownTo(book, 'viewer', cut, title))
+  if (!changes(role)) return saveSnapshot(leaving(shownTo(book, 'viewer', cut, title)))
   const { links, sources, comments } = book.margin
   return saveSnapshot(seenWith(book, { parts: ({ parts }) => ({ ...parts, notes: parts.notes.map((n) => ({ ...n, from: n.from ?? from })) }), margin: new Margin({ links, sources, comments: comments.map((c) => ({ ...c, from: c.from ?? from })) }) }))
 }
@@ -39,8 +51,15 @@ export function guardedParts(book: WorkbookReader): readonly Guarded[] {
 const onlyForEditors: ReadonlySet<string> = new Set(['setNote']), aboutComments: ReadonlySet<string> = new Set(['addComment', 'replyToComment', 'editComment', 'resolveComment', 'deleteComment', 'putMarginBack'])
 const seenByAll: ReadonlySet<string> = new Set(['setCells', 'replaceText', 'setHyperlink', 'setConditionalFormats', 'setInputRule', 'setSensitivityTable', 'clearCells', 'copyCells', 'fillCells', 'setStyle', 'setSize', 'setHidden', 'setGroup', 'setReferences', 'mergeCells', 'insertRows', 'deleteRows', 'insertColumns', 'deleteColumns', 'insertCells', 'deleteCells', 'moveCells', 'setFilter', 'sort', 'addSheet', 'renameSheet', 'moveSheet', 'setSheetView', 'setCalculation', 'recalculate', 'goalSeek', 'rename'])
 const namesOtherBook = /\[[^\]["]+\][^\]["]*!/
-export function changeFor(recorded: Recorded, role: Role): Recorded | 'open it again' {
+const Marginal = z.looseObject({ links: z.array(z.unknown()).optional(), sources: z.array(z.unknown()).optional() })
+const bringsSourcesBack = ({ edit, recorded }: StoredEdit): boolean => { const its = edit === 'putMarginBack' ? Marginal.safeParse(recorded) : undefined; return its?.success === true && (its.data.links ?? its.data.sources) !== undefined }
+function namesUnseen(book: WorkbookReader, text: string): boolean {
+  const said = new Set(text.toLowerCase().split(/[^\p{L}\p{N}_.]+/u)), reads = new FormulaReads(book), [first] = book.sheets
+  return book.names.some((n) => said.has(n.name.toLowerCase()) && (n.hidden || first !== undefined && reads.of(loadFormula(n.means), first).outside))
+}
+export function changeFor(recorded: Recorded, role: Role, after: WorkbookReader): Recorded | 'open it again' {
   if (changes(role)) return recorded
+  if (role === 'viewer' && recorded.edits.some(bringsSourcesBack) || namesUnseen(after, JSON.stringify(recorded.edits))) return 'open it again'
   const shown = recorded.edits.filter((e) => !onlyForEditors.has(e.edit) && !(role === 'viewer' && aboutComments.has(e.edit)))
   if (shown.some((e) => !seenByAll.has(e.edit) && !aboutComments.has(e.edit) || namesOtherBook.test(JSON.stringify(e.recorded)))) return 'open it again'
   return frozen({ ...recorded, edits: shown, undo: [], resultsBefore: undefined })

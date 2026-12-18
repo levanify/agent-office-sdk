@@ -12,7 +12,7 @@ const gathered = /\/(styles|numbering|settings|footnotes|endnotes)\.xml$/, opene
 const inOneOrder = (path: string, tree: Element, alsoBlocks: boolean): Element => (gathered.test(path) || (alsoBlocks && tree.name === 'w:body') ? withChildren(tree, elementsOf(tree).toSorted((a, b) => (writeXml(a, false) < writeXml(b, false) ? -1 : 1))) : alsoBlocks && tree.name === 'w:document' ? withChildren(tree, elementsOf(tree).map((e) => inOneOrder(path, e, true))) : tree)
 const listed = (all: readonly unknown[]): string => all.map((x) => JSON.stringify(x)).toSorted((a, b) => (a < b ? -1 : 1)).join('\n')
 const seenIn = ({ reader }: OpenDocument, anyOrder: boolean): readonly Seen[] => [
-  { part: 'title', said: reader.title }, { part: 'margin', said: [reader.margin.links, reader.margin.sources, reader.margin.comments.map((c) => (anyOrder ? { ...c, at: c.at.split(':')[0] } : c))].map(listed).join('\n') },
+  { part: 'title', said: reader.title }, { part: 'margin', said: [reader.margin.links, reader.margin.sources, reader.margin.comments.map((c) => ({ ...c, at: c.at.split(':')[0] }))].map(listed).join('\n') },
   ...reader.paths.toSorted((a, b) => (a < b ? -1 : 1)).map((path): Seen => { const tree = reader.tree(path); return { part: path, said: `${listed(reader.part(path)?.relations ?? [])}\n${tree === undefined ? '' : writeXml(inOneOrder(path, tree, anyOrder), false)}` } }),
 ]
 export function whereTheyDiffer(a: OpenDocument, b: OpenDocument, anyOrder = false): string | undefined {
@@ -35,7 +35,8 @@ export function runTwoAuthors(seed: number, length: number, start: Uint8Array): 
     if ('refusal' in mine || 'refusal' in theirs) { if (!('refusal' in mine)) { const file = opened(last); file.replay(mine); last = file.save() } continue }
     const one: Met = after(last, mine, theirs), other: Met = after(last, theirs, mine)
     if (one.kind !== 'both' || other.kind !== 'both') {
-      if (one.kind === 'both' || other.kind === 'both') return wrong(`In one order ${one.kind}${one.kind === 'refused' ? ` ${one.reason}` : ''}, in the other ${other.kind}${other.kind === 'refused' ? ` ${other.reason}` : ''}`)
+      const goneUnderIt = edits.some((e) => e.edit === 'addComment') && [one, other].some((m) => m.kind === 'refused' && m.reason === 'deleted')
+      if ((one.kind === 'both' || other.kind === 'both') && !goneUnderIt) return wrong(`In one order ${one.kind}${one.kind === 'refused' ? ` ${one.reason}` : ''}, in the other ${other.kind}${other.kind === 'refused' ? ` ${other.reason}` : ''}`)
       clashed++
       continue
     }
@@ -49,7 +50,7 @@ export function runTwoAuthors(seed: number, length: number, start: Uint8Array): 
     theirsOnly.replay(theirs)
     if (!back(changed, mine, one.second)) { kept++; continue }
     undone++
-    const left = whereTheyDiffer(changed, theirsOnly), holes = faultsIn(changed)
+    const left = whereTheyDiffer(changed, theirsOnly, true), holes = faultsIn(changed)
     if (left !== undefined) return wrong(`Taking back the first leaves something else than the second alone. ${left}`)
     if (holes !== undefined) return wrong(`Taking back the first leaves faults: ${holes}`)
   }

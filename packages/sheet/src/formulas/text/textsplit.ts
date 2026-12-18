@@ -1,3 +1,4 @@
+import { largest } from '../../model/extremes.ts'
 import type { ErrorValue, Scalar } from '../../model/cell.ts'
 import { made } from '../../values/block-parts.ts'
 import { defineFunction } from '../../values/define-function.ts'
@@ -24,7 +25,7 @@ export const textsplit = defineFunction({
     if (across === undefined && down === undefined) return failures.value
     if (across !== undefined && 'error' in across) return across
     if (down !== undefined && 'error' in down) return down
-    const rows = pieces(desk, text, down, how).map((line) => pieces(desk, line, across, how)), columns = Math.max(0, ...rows.map((r) => r.length))
+    const rows = pieces(desk, text, down, how).map((line) => pieces(desk, line, across, how)), columns = largest(rows.map((r) => r.length), 0)
     return columns === 0 ? failures.calculation : made(desk, rows.length, columns, (r, c): Scalar => rows[r]?.[c] ?? instead)
   },
 })

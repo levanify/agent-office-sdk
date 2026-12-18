@@ -1,6 +1,6 @@
 import type { RawEdit } from '@office/core'
 import type { Frame, Matrix } from '@office/draw'
-import { Lifetime, Writer, WritingPointer, samePlace, writtenIn, type Clip, type Erasing, type Spot, type Stretch, type WritingHost, type WrittenText } from '@office/draw/editor'
+import { Lifetime, Writer, WritingPointer, besideWords, samePlace, writtenIn, type Clip, type Draft, type Erasing, type OverLink, type Spot, type Stretch, type WritingHost, type WrittenText } from '@office/draw/editor'
 import type { LaidText } from '../layout/shape-text.ts'
 import { bodyText } from '../model/text-body.ts'
 import type { DeckView } from './deck-view.ts'
@@ -8,13 +8,15 @@ import type { TextLook } from './look.ts'
 import type { SlidePage } from './page-drawings.ts'
 import { setParagraphStyle, setText, setTextStyle, type Part } from './raw-edits.ts'
 import { inverted, joined, onMatrix } from './matrix.ts'
+import { toScreen } from './stage.ts'
 import type { Point } from './states/dragging.ts'
 import type { Typed } from './states/questions.ts'
+import { overLinks, type OverLinks } from './linked-text.ts'
 import { TypedDraft } from './typed-draft.ts'
 
 type Style = Readonly<Record<string, unknown>>
 interface NextStyle { readonly style: Style; readonly look: Partial<TextLook>; readonly at: Spot }
-interface Offered { readonly by: object | undefined; readonly next: NextStyle | undefined; readonly version: number; readonly edits: readonly RawEdit[]; readonly key: object }
+interface Offered { readonly by: object | undefined; readonly next: NextStyle | undefined; readonly version: number; readonly edits: readonly RawEdit[]; readonly link: OverLink | undefined; readonly key: object }
 interface Written { readonly page: SlidePage | undefined; readonly text: WrittenText; readonly laid: LaidText | undefined }
 const nothing = (): WrittenText => writtenIn({ page: 0, layout: { lines: [], width: 0, height: 0, overflow: 0, matrix: undefined, notExact: [] }, paragraphs: [] })
 const escaped = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -37,6 +39,7 @@ export class SlideWriting implements WritingHost {
   readonly #attempt: number
   #life = new Lifetime()
   #typed: TypedDraft | undefined
+  #linkMayGo = false
   #written: Written | undefined
   #next: NextStyle | undefined
   #offered: Offered | undefined
@@ -62,12 +65,26 @@ export class SlideWriting implements WritingHost {
     const { draft } = this.writer, { version } = this.#view.host.view(), known = this.#offered
     if (known !== undefined && known.by === draft && known.next === this.#styled && known.version === version) return known
     const missing = laidAt(this.#view.page, this.at) === undefined ? [setText(this.at, '')] : []
-    const edits = draft === undefined ? missing : [...missing, ...this.#edits({ from: offsetOf(this.paragraphs, { block: draft.block, at: draft.from }), to: offsetOf(this.paragraphs, { block: draft.block, at: draft.to }) }, draft.text)]
-    return this.#offered = { by: draft, next: this.#styled, version, edits, key: {} }
+    const part = draft === undefined ? undefined : this.#partOf(draft), over = draft === undefined || part === undefined ? undefined : this.#overLinks(part, draft.text), edits = draft === undefined || part === undefined ? missing : [...missing, ...this.#edits(part, draft.text, over, true)]
+    return this.#offered = { by: draft, next: this.#styled, version, edits, link: this.#linkSaid(over), key: {} }
   }
   get previewEdits(): readonly RawEdit[] { return this.#offer().edits }
   get previewKey(): object { return this.#offer().key }
-  #edits(part: Part, text: string): readonly RawEdit[] { return [setText(this.at, text, part), ...(this.#next === undefined || text.replace(/\n/g, '') === '' ? [] : [setTextStyle(this.at, this.#next.style, { from: part.from, to: part.from + text.length })])] }
+  #partOf({ block, from, to }: Pick<Draft, 'block' | 'from' | 'to'>): Part { const { paragraphs } = this; return { from: offsetOf(paragraphs, { block, at: from }), to: offsetOf(paragraphs, { block, at: to }) } }
+  #overLinks(part: Part, text: string): OverLinks | undefined { const laid = laidAt(this.#view.page, this.at); return laid === undefined ? undefined : overLinks(this.#view.deck, this.at, laid.body, part, text) }
+  #linkSaid(over: OverLinks | undefined): OverLink | undefined { const link = over?.link; return link === undefined ? undefined : { address: link.address, file: this.#view.links.all.find((l) => l.id === link.id)?.file } }
+  get overLink(): OverLink | undefined { return this.#linkMayGo ? undefined : this.#offer().link }
+  get cardAt(): Point | undefined {
+    const { matrix, writer: { mark } } = this, { stage } = this.#view
+    if (matrix === undefined || stage === undefined || mark === undefined) return undefined
+    const onArea = (y: number): Point => toScreen(stage, onMatrix(matrix, { x: mark.x / stage.scale, y: y / stage.scale }))
+    const start = onArea(mark.y), end = onArea(mark.y + mark.height)
+    return besideWords({ x: end.x, top: Math.min(start.y, end.y), bottom: Math.max(start.y, end.y) }, stage)
+  }
+  readonly waits = (): boolean => this.overLink !== undefined
+  readonly typeOverLink = (): void => { this.#linkMayGo = true; this.writer.settle() }
+  readonly keepLink = (): void => { this.writer.drop() }
+  #edits(part: Part, text: string, over: OverLinks | undefined, linksMayGo: boolean): readonly RawEdit[] { return [setText(this.at, over?.text ?? text, over?.part ?? part, linksMayGo && over?.link !== undefined), ...(this.#next === undefined || text.replace(/\n/g, '') === '' ? [] : [setTextStyle(this.at, this.#next.style, { from: part.from, to: part.from + text.length })])] }
   #now(): Written {
     const { page } = this.#view.preview, known = this.#written
     if (known !== undefined && known.page === page) return known
@@ -92,7 +109,7 @@ export class SlideWriting implements WritingHost {
     const { x, y } = onMatrix(matrix, caret)
     this.#view.reveal({ x: x - 4, y: y - 4, width: 8, height: caret.height + 8 })
   }
-  readonly begins = (): void => { this.#typed ??= this.#draft() }
+  readonly begins = (): void => { this.#linkMayGo = false; this.#typed ??= this.#draft() }
   readonly fitted = (): void => { this.#typed?.fitted() }
   readonly ends = (): void => { this.#forget()?.cancel() }
   #forget(): TypedDraft | undefined { const typed = this.#typed; this.#typed = undefined; return typed }
@@ -115,11 +132,11 @@ export class SlideWriting implements WritingHost {
     return `matrix(${a}, ${b}, ${c}, ${d}, ${stage.x + e * stage.scale}, ${stage.y + f * stage.scale})`
   }
   readonly write = ({ from, to }: Stretch, text: string): Spot | undefined => {
-    const { paragraphs } = this, part = { from: offsetOf(paragraphs, from), to: offsetOf(paragraphs, to) }, said = text.replace(/\r\n?/g, '\n'), edits = this.#edits(part, said)
+    const { paragraphs } = this, part = { from: offsetOf(paragraphs, from), to: offsetOf(paragraphs, to) }, said = text.replace(/\r\n?/g, '\n'), over = this.#overLinks(part, said), edits = this.#edits(part, said, over, this.#typed !== undefined && this.#linkMayGo)
     const draft = this.#forget() ?? this.#draft()
     this.#become(draft, part, said)
     this.#next = undefined
-    return this.#view.edit(edits, said === '' ? 'Delete text' : 'Type', draft.typed) ? spotOfOffset(this.paragraphs, part.from + said.length) : undefined
+    return this.#view.edit(edits, said === '' ? 'Delete text' : 'Type', draft.typed, this.#linkSaid(over)) ? spotOfOffset(this.paragraphs, part.from + said.length) : undefined
   }
   readonly enter = (over: Stretch): Spot | undefined => this.write(over, '\n')
   readonly tab = (back: boolean): boolean => {
@@ -153,8 +170,8 @@ export class SlideWriting implements WritingHost {
   readonly redo = (): void => { this.#view.turnBack('redo') }
   readonly lost = (text: string): void => { this.#view.send({ kind: 'ask', question: { kind: 'notSaved', at: this.at, text, why: 'deleted', message: 'Somebody deleted what you were typing in', draft: this.#forget()?.typed.draft } }) }
   readonly changed = (): void => {
-    const { draft } = this.writer, typed = this.#typed, { paragraphs } = this
-    if (draft !== undefined && typed !== undefined) this.#become(typed, { from: offsetOf(paragraphs, { block: draft.block, at: draft.from }), to: offsetOf(paragraphs, { block: draft.block, at: draft.to }) }, draft.text)
+    const { draft, composed } = this.writer, typed = this.#typed
+    if (typed !== undefined && (draft !== undefined || composed !== '')) this.#become(typed, draft === undefined ? this.part : this.#partOf(draft), draft?.text ?? composed)
     this.#view.writingChanged()
   }
   readonly fileChanged = (): void => { this.#written = undefined; this.writer.fileChanged() }

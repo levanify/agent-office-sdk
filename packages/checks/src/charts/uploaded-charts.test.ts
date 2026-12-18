@@ -81,7 +81,7 @@ describe('charts that somebody uploaded', () => {
   it('H09 takes the numbers of a removed point out of the workbook, also when another series is longer', () => {
     const work = chartIn.deck({ kind: 'scatter', data: { points: [{ name: 'A', x: [1, 2, 3], y: [11, 22, 33] }, { name: 'B', x: [4, 5, 6], y: [44, 55, 66] }] } })
     work.run('setChartData', { data: { points: [{ name: 'A', x: [1], y: [11] }, { name: 'B', x: [4, 5, 6], y: [44, 55, 66] }] } })
-    expect(['A2', 'B2', 'A3', 'B3', 'A4', 'B4'].map((at) => cellIn(work, at) !== undefined)).toEqual([true, true, false, false, false, false])
+    expect(['A2', 'B2', 'A3', 'B3', 'A4', 'B4'].map((at) => cellIn(work, at)?.includes('<v>') === true)).toEqual([true, true, false, false, false, false])
   })
   it('H01 makes a chart with 140,000 cells', () => {
     const work = chartIn.deck({ data: { labels: Array.from({ length: 10_000 }, (_, i) => `r${i}`), series: Array.from({ length: 14 }, (_, n) => ({ name: `C${n}`, values: [n + 1, ...Array.from({ length: 9_999 }, () => null)] })) } })
@@ -98,7 +98,7 @@ describe('charts that somebody uploaded', () => {
     })
     const own = [['chartStyle', 'xml true'], ['image', 'png true'], ['package', 'xlsx true']]
     expect([...related(work)].toSorted()).toEqual(own)
-    const { undo } = work.run('copyChart', { to: work.name.startsWith('Slide') ? 'Slide 1' : 'end' })
+    const { undo } = work.run('copyChart', work.name.startsWith('Slide') ? { to: 'Slide 1' } : { where: 'end' })
     expect([...related(work, 0)].toSorted()).toEqual(own)
     expect([...related(work, 1)].toSorted()).toEqual(own)
     expect([undo(), [...related(work)].toSorted()]).toEqual([undefined, own])

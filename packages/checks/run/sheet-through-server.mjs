@@ -75,6 +75,9 @@ try {
   await scenario('E01 a row goes in above a cell where somebody is typing', async () => {
     await goTo(ada, 'Model!D6'); await ada.keyboard.type('=D4*'); await edit(model, [{ edit: 'insertRows', before: 'Model!5', count: 1 }]); await until(ada, (p) => p.evaluate(() => document.querySelector('textarea.ao-sheet-field').value), () => true); await ada.waitForTimeout(600)
     await ada.keyboard.type('0.2'); await ada.keyboard.press('Enter'); await ready(ada); test(await valueOf('Model!D7') === 110, `The typed formula lands in its own row, which moved: ${await valueOf('Model!D7')}`); await keys(ada, 'Mod+z'); await ready(ada)
+    const field = (page) => page.evaluate(() => document.querySelector('textarea.ao-sheet-field').value), placeOf = (page) => Promise.resolve(new URL(page.url()).searchParams.get('place') ?? ''); await edit(model, [{ edit: 'deleteRows', rows: 'Model!5:5' }]); await ready(ada)
+    await goTo(ada, 'Model!J26'); const first = await until(ada, placeOf, (t) => t === 'Model!J26', 3_000); await edit(model, [{ edit: 'insertRows', before: 'Model!5', count: 1 }]); const next = await until(ada, placeOf, (t) => t === 'Model!J27', 3_000); test(next === 'Model!J27', `The chat is told where the chosen cell is now: ${first}, then ${next}`)
+    await ada.keyboard.type('=$D$7+D4'); await edit(model, [{ edit: 'insertRows', before: 'Model!5', count: 1 }]); const follows = await until(ada, field, (t) => t === '=$D$8+D4', 3_000); test(follows === '=$D$8+D4', `A half typed formula follows its cells: ${follows}`); await ada.keyboard.press('Escape'); await edit(model, [{ edit: 'deleteRows', rows: 'Model!5:5' }]); await ready(ada)
     await edit(model, [{ edit: 'deleteRows', rows: 'Model!5:5' }]); await ready(ada)
   }, both)
   await scenario('D1 half a thought, another tab, and back', async () => {
@@ -145,9 +148,9 @@ try {
     await goTo(ben, 'Model!C14'); test(await until(ada, inked, (n) => n > framed * 1.15, 10_000) > framed, 'It is there again when Ben goes to another cell')
   }, both)
   await scenario('R07 at rest with a live connection', async () => {
-    const cdp = await ada.context().newCDPSession(ada); await cdp.send('Performance.enable'); await goTo(ada, 'Model!D6'); await ready(ada); await ada.waitForTimeout(1_500); let asked = 0; const count = () => { asked++ }; ada.on('request', count)
+    const cdp = await ada.context().newCDPSession(ada); await cdp.send('Performance.enable'); await goTo(ada, 'Model!D6'); await ready(ada); await ada.waitForTimeout(1_500); let asked = 0; const paths = [], count = (request) => { asked++; paths.push(new URL(request.url()).pathname) }; ada.on('request', count)
     const now = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])), from = await now(); await ada.waitForTimeout(10_000); const to = await now(), took = (name) => to[name] - from[name], ms = took('ThreadTime') * 100; ada.off('request', count)
-    test(ms < 5 && asked <= 2, `${ms.toFixed(1)} ms of the processor in a second and ${asked} requests in ten seconds (${(took('ScriptDuration') * 100).toFixed(1)} ms in scripts, ${took('LayoutCount')} layouts, ${took('RecalcStyleCount')} times styles)`)
+    test(ms < 5 && asked <= 2, `${ms.toFixed(1)} ms of the processor in a second and ${asked} requests in ten seconds ${paths.join(' ')} (${(took('ScriptDuration') * 100).toFixed(1)} ms in scripts, ${took('LayoutCount')} layouts, ${took('RecalcStyleCount')} times styles)`)
   }, both)
   await scenario('E02 at the end both have the same file, and so has a page that is opened anew', async () => {
     const look = async (page) => { const out = []; for (const sheet of ['Assumptions', 'Model', 'List']) { await page.getByRole('tab', { name: sheet }).click(); await goTo(page, 'A1'); await ready(page); await page.waitForTimeout(300); out.push(await seen(page)) } return JSON.stringify(out) }

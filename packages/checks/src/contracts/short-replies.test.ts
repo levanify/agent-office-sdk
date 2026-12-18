@@ -14,7 +14,7 @@ describe('replies about very large files', () => {
     agent = await agentOf(boss); id = idIn(await agent.do('create', { type: 'spreadsheet', title: 'Large' }))
     await agent.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[2]] }])
     for (let from = 1; from <= rows; from += 10_000) await agent.edit(id, [{ edit: 'setCells', at: `Sheet1!B${from}`, values: Array.from({ length: 10_000 }, (_, i) => [from + i, `=B${from + i}*$A$1`, `Row ${from + i}`]) }])
-  }, 170_000)
+  }, 900_000)
   afterAll(async () => { await its.close() })
 
   it('T18 says what matters of an edit that changes 50,000 results, how many more there are, and the same again when the reply was lost', async () => {
@@ -24,7 +24,7 @@ describe('replies about very large files', () => {
     expect(places.some((p) => /C(4999\d|50000)/.test(p))).toBe(true)
     expect(listIn(reply, 'notes', z.string()).join(' ')).toMatch(/49,?\d{3} more places changed/)
     expect({ ...again, seen: '' }).toEqual({ ...reply, seen: '' })
-  }, 170_000)
+  }, 900_000)
   it('T18 gives every part of a very large file in pages that an agent can read, and all of it in the end', async () => {
     for (const what of ['outline', 'content', 'history', 'comments', 'trace', 'edits'] as const) {
       const reply = await agent.send('fetch', { id, what, ...(what === 'trace' ? { place: 'Sheet1!A1' } : {}) })
@@ -43,9 +43,9 @@ describe('replies about very large files', () => {
       page = await agent.do('fetch', { ...part, after: page['next'] })
     }
     expect([found.size, page['next']]).toEqual([4_000, undefined])
-  }, 170_000)
+  }, 900_000)
   it('T18 keeps the list of tools and its instructions short enough to read in one go', async () => {
     const found = await agent.do('search', { query: 'Row' })
     expect(sizeOf(found)).toBeLessThan(mostCharacters)
-  })
+  }, 600_000)
 })

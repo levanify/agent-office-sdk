@@ -49,7 +49,7 @@ class Tracing {
   #outside(sheet: SheetReader, cell: Cell): readonly Cited[] {
     if (cell.formula === undefined) return []
     const inside = numbersIn(cell.formula), { outside } = this.#reads.of(cell.formula, sheet), { unsupported, unknownNames } = notCalculated(cell.formula, this.#book, sheet.id), text = cell.formula.parts.filter((p) => typeof p === 'string').join(' ')
-    const books = outside ? this.#book.outside.filter((b) => text.includes(`[${b.number}]`)).map((b) => b.name) : []
+    const books = outside ? this.#book.outside.filter((b) => b.name !== '' && text.includes(`[${b.number}]`)).map((b) => b.name) : []
     return [
       ...(inside.length === 0 ? [] : [{ from: `Numbers typed inside the formula: ${inside.join(', ')}`, kind: 'no_source' as const }]), ...(outside ? [{ from: `Another workbook that is not here${books.length === 0 ? '' : `: ${books.join(', ')}`}` }] : []),
       ...([...unsupported, ...unknownNames].length === 0 ? [] : [{ from: `Worked out by Excel, with ${[...unsupported, ...unknownNames].join(', ')}. We do not know on which day` }]),

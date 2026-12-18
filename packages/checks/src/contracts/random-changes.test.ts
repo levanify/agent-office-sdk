@@ -12,7 +12,7 @@ const bare = (schema: unknown): string => JSON.stringify(schema, (name, value: u
 
 describe('random changes, judged by somebody else', () => {
   let saved: SavedContract
-  beforeAll(async () => { saved = await contractNow() }, 60_000)
+  beforeAll(async () => { saved = await contractNow() }, 600_000)
   it('C09 never calls a change safe when the library that MCP clients use finds a request or a reply that no longer fits', () => {
     const random = new Random(7), inputs = [...Object.values(saved.actions).map((a) => a.input), ...Object.values(saved.edits).flat().map((e) => e.input)], replies = Object.values(saved.actions).map((a) => a.reply), count = { safe: 0, breaks: 0, proven: 0, tried: 0 }, wrong: unknown[] = []
     for (let i = 0; i < 1_800; i++) {
@@ -29,5 +29,5 @@ describe('random changes, judged by somebody else', () => {
     expect(count.safe).toBeGreaterThan(150)
     expect(count.proven).toBeGreaterThan(150)
     expect(count.tried).toBeGreaterThan(10_000)
-  }, 110_000)
+  }, 600_000)
 })

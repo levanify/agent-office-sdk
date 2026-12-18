@@ -12,7 +12,7 @@ export function cellsIn(formula: string | undefined): Corner | undefined {
   return { sheet: quoted?.replaceAll("''", "'") ?? bare ?? '', column: columnNumber(a), row: Number(row), lastColumn: columnNumber(b), lastRow: Number(last) }
 }
 const unplaced = (data: Data): Data => ({ ...data, from: undefined })
-const bareSeries = <S extends Line | Dots>(s: S): S => ({ ...s, name: s.name === undefined ? undefined : { text: s.name.text, from: undefined }, labels: s.labels?.cells === undefined ? s.labels : { ...s.labels, cells: { texts: s.labels.cells.texts, from: undefined } } })
+const bareSeries = <S extends Line | Dots>(s: S): S => ({ ...s, name: s.name === undefined ? undefined : { ...s.name, from: undefined }, labels: s.labels?.cells === undefined ? s.labels : { ...s.labels, cells: { texts: s.labels.cells.texts, from: undefined } } })
 const bareLine = (s: Line): Line => ({ ...bareSeries(s), values: unplaced(s.values) })
 const bareDots = (s: Dots): Dots => ({ ...bareSeries(s), x: unplaced(s.x), y: unplaced(s.y), size: s.size === undefined ? undefined : unplaced(s.size) })
 export function withoutPlaces(plot: Plot): Plot {

@@ -1,3 +1,4 @@
+import { largest } from '../model/extremes.ts'
 import { numberAt, writeXml } from '@office/ooxml'
 import type { Table } from '../model/sheet-parts.ts'
 import type { ChangedPackage } from './changed-package.ts'
@@ -10,7 +11,7 @@ import { sameMeaning } from './write-sheet.ts'
 export class TableNumbers {
   #last: number
   constructor(file: OpenedFile) {
-    this.#last = Math.max(0, ...[...file.everyPart()].filter(([, kind]) => kind === 'table').map(([path]) => numberAt(file.tree(path), 'id') ?? 0))
+    this.#last = largest([...file.everyPart()].filter(([, kind]) => kind === 'table').map(([path]) => numberAt(file.tree(path), 'id') ?? 0), 0)
   }
   next(): number { this.#last++; return this.#last }
 }

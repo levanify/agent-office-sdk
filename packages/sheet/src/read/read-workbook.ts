@@ -2,6 +2,7 @@ import { isRefusal, type CellReply, type Place, type Refusal, type Role } from '
 import type { SourceKind, TraceStep } from '@office/draw'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { contentOf } from './content.ts'
+import { readerFor } from './for-role.ts'
 import { Marks } from './marks.ts'
 import { outlineOf, type OutlineEntry } from './outline.ts'
 import { placeAt, spotAt, spotIn } from './places.ts'
@@ -18,8 +19,8 @@ export interface SheetPart {
   readonly marks: ReadonlyMap<Place, string>
   readonly next?: string
 }
-export function readSheet(book: WorkbookReader, ask: ReadAsk): SheetPart | Refusal {
-  const marks = new Map<Place, string>()
+export function readSheet(whole: WorkbookReader, ask: ReadAsk): SheetPart | Refusal {
+  const book = readerFor(whole, ask.role), marks = new Map<Place, string>()
   switch (ask.what) {
     case 'content': return contentOf(book, ask)
     case 'comments': return { comments: commentsOf(book, ask), marks }
@@ -32,9 +33,8 @@ export function readSheet(book: WorkbookReader, ask: ReadAsk): SheetPart | Refus
     }
   }
 }
-function commentsOf(book: WorkbookReader, { role, place }: ReadAsk): readonly ReadComment[] {
+function commentsOf(book: WorkbookReader, { place }: ReadAsk): readonly ReadComment[] {
   const only = place === undefined ? undefined : spotAt(book, place)
-  if (role === 'viewer') return []
   return book.margin.comments.filter((c) => { const at = spotIn(book, c.at); return only === undefined || at?.sheet.id === only.sheet.id && at.box.fromRow <= only.box.toRow && at.box.toRow >= only.box.fromRow && at.box.fromColumn <= only.box.toColumn && at.box.toColumn >= only.box.fromColumn }).flatMap((c) => {
     const at = book.addressOf(c.at) ?? 'A place that was deleted'
     return [{ id: c.id, place: at, by: c.byName, text: c.text, open: c.open, at: c.when }, ...c.replies.map((r) => ({ id: r.id, place: at, by: r.byName, text: r.text, open: c.open, at: r.when, replyTo: c.id }))]

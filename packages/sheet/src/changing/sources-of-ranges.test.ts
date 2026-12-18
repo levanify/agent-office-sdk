@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { traceOf } from '../read/trace.ts'
 import { atNine, contextOf, done, openSheet, type OpenSheet } from './on-the-rich-workbook.ts'
-import { doing, made, refusedFor, undone, type Asked } from './trying-edits.ts'
+import { shownAt } from '../read/places.ts'
+import { bothClash, doing, made, refusedFor, undone, type Asked } from './trying-edits.ts'
 
 const cites: Asked = { edit: 'citeSource', at: 'S!C2:E4', web: 'https://example.com/report' }
 const start = (): OpenSheet => doing(made({ S: { C1: 7, C2: 1, D2: 2, E2: 3, C3: 4, D3: 5, E3: 6, C4: 7, D4: 8, E4: 9, G2: 30, G3: 20, G4: 10, H1: '=SUM(C2:E4)' }, T: { A1: 1 } }), cites)
@@ -61,5 +62,22 @@ describe('a source of several cells', () => {
   it('L05 goes with cells to another sheet', () => {
     const file = doing(start(), { edit: 'moveCells', from: 'S!C3:E3', to: 'T!A5' })
     expect([sourced(file), sourced(file, 'T!A1:J12')]).toEqual([without('C3', 'D3', 'E3'), ['A5', 'B5', 'C5']])
+  })
+})
+
+describe('sources and links under a merged cell', () => {
+  const cite = (at: string): Asked => ({ edit: 'citeSource', at: `S!${at}`, note: 'Reviewed' }), merge = (range: string, more: object = {}): Asked => ({ edit: 'mergeCells', range: `S!${range}`, how: 'merge', contentMayGo: true, ...more })
+  const cited = (file: OpenSheet): readonly string[] => file.reader.margin.sources.map((s) => shownAt(file.reader, s.at))
+  for (const [says, at, range] of [['the first cell, which is blank', 'A1', 'A1:B1'], ['a covered blank cell', 'A2', 'A1:B2'], ['a covered cell with a number', 'B1', 'A1:B2'], ['a range that the block cuts', 'A2:A9', 'A1:B3']] as const) it(`S29 L05 a merge asks before the source of ${says} goes`, () => {
+    const start = (): OpenSheet => made({ S: { B1: 123, D1: 1 } }), file = doing(start(), cite(at))
+    expect(refusedFor(file, merge(range))).toBe('linked')
+    expect(bothClash(start(), cite(at), merge(range))).toEqual([true, true])
+    expect(undone(file, merge(range, { linksMayGo: true }))).toBe(true)
+    expect(cited(doing(file, merge(range, { linksMayGo: true })))).toEqual(at === 'A2:A9' ? ['S!A4:A9'] : [])
+  })
+  it('S29 L05 a merge leaves the source of the cell that stays, and those beside it', () => {
+    const file = doing(made({ S: { A1: 5, D1: 1 } }), cite('A1'), cite('D1'), merge('A1:B2'))
+    expect([...cited(file)].sort()).toEqual(['S!A1', 'S!D1'])
+    expect(bothClash(made({ S: { A1: 5, D1: 1 } }), cite('D1'), merge('A1:B2'))).toEqual([false, false])
   })
 })

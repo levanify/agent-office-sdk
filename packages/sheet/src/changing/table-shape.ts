@@ -3,11 +3,11 @@ import { isRefusal, record, refuse, UserText, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { readFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
-import { boxIn, sizeOf } from '../model/boxes.ts'
+import { boxIn, minus, sizeOf } from '../model/boxes.ts'
 import type { Area } from '../model/cell.ts'
 import type { ColumnKey, SheetId, TableId } from '../model/ids.ts'
 import { Table } from '../model/sheet-parts.ts'
-import { freeHeading, tableBox, uniqueName } from '../model/table-area.ts'
+import { freeHeading, tableBox, uniqueName, type TableBox } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { filledIn, type Here } from './edit-parts.ts'
 import { words } from './lasting.ts'
@@ -18,7 +18,7 @@ import type { Recording } from './recording.ts'
 import { releaseRows } from './released-rows.ts'
 import { same } from './same.ts'
 import { renameHeadings, renameTable } from './table-words.ts'
-import { nameOf, whyNotWrite, whyProtected, type WhyNot } from './writing.ts'
+import { nameOf, spotName, whyProtected, type WhyNot } from './writing.ts'
 
 export const tableReasons = ['deleted', 'not_allowed', 'in_the_way', 'heading', 'bad_name', 'name_taken', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'unsupported', 'unconfirmed', 'missing_number'] as const
 export type TableReason = (typeof tableReasons)[number]
@@ -34,15 +34,15 @@ export function tableNamed(book: WorkbookReader, name: string): TableHere | unde
 export const tableById = (book: WorkbookReader, sheet: SheetId, id: TableId): TableHere | undefined => { const on = book.sheet(sheet), table = on?.parts.tables.find((t) => t.id === id); return on === undefined || table === undefined ? undefined : { sheet: on, table } }
 export const nextTableName = (book: WorkbookReader): string => { const taken = new Set(allNames(book).map((n) => n.toLowerCase())); for (let n = 1; ; n++) if (!taken.has(`table${n}`)) return `Table${n}` }
 
-export interface TablePlan { readonly headings: boolean; readonly name: string; readonly headingsMayBecomeText?: boolean | undefined; readonly own?: TableId | undefined }
-export function whyNotTable(book: WorkbookReader, { sheet, box }: Here, { headings, name, headingsMayBecomeText = false, own }: TablePlan): WhyNot<TableReason> | undefined {
+export interface TablePlan { readonly whole: Box; readonly headings: boolean; readonly name: string; readonly headingsMayBecomeText?: boolean | undefined; readonly own?: TableId | undefined }
+export function whyNotTable(book: WorkbookReader, { sheet, box }: Here, { whole, headings, name, headingsMayBecomeText = false, own }: TablePlan): WhyNot<TableReason> | undefined {
   const mine = sheet.parts.tables.find((t) => t.id === own)?.name.toLowerCase()
   const taken = allNames(book).find((n) => n.toLowerCase() === name.toLowerCase() && mine !== n.toLowerCase())
   const bad = whyBadName(name) ?? (sheet.parts.protection === null ? undefined : whyProtected({ ...sheet, parts: { ...sheet.parts, protection: { allowed: [] } } }, 'formatCells', 'making a table'))
   if (bad !== undefined) return bad
   if (taken !== undefined) return { reason: 'name_taken', message: `The name ${taken} is taken. Choose another one` }
   if (sizeOf(box).rows < (headings ? 2 : 1)) return { reason: 'in_the_way', message: 'A table needs one row of headings and at least one row under it' }
-  const apart = whyTogether(sheet, [{ kind: 'table', box }], besideTable(sheet, mine ?? ''))
+  const apart = whyTogether(sheet, [{ kind: 'table', box: whole }], besideTable(sheet, mine ?? ''))
   if (apart !== undefined) return apart
   for (const { row, column, at } of filledIn(sheet, box)) {
     const cell = sheet.cell(row, column)
@@ -50,9 +50,34 @@ export function whyNotTable(book: WorkbookReader, { sheet, box }: Here, { headin
   }
   return undefined
 }
-export function whyNoTotals(book: WorkbookReader, sheet: SheetReader, box: Box, name: string): WhyNot<TableReason> | undefined {
-  const under = { ...box, fromRow: box.toRow + 1, toRow: box.toRow + 1 }, filled = [...filledIn(sheet, under)].filter((s) => { const cell = sheet.cell(s.row, s.column); return cell !== undefined && (cell.typed !== null || cell.formula !== undefined || cell.spilledFrom !== undefined) })
-  return filled.length === 0 ? whyTogether(sheet, [{ kind: 'table', box: under }], besideTable(sheet, name)) ?? whyNotWrite(book, sheet.id, []) : { reason: 'in_the_way', message: `The total row goes to row ${under.fromRow}, which is not empty. Insert a row there first` }
+interface TableAsk { readonly box: Box | undefined; readonly headings: boolean; readonly totals: 'new' | 'gone' | 'as they are' }
+export interface TableShape { readonly data: Box; readonly whole: Box; readonly total: Box | undefined; readonly gained: readonly Box[]; readonly cleared: readonly Box[]; readonly headed: readonly Box[] }
+export function shapeOf(sheet: SheetReader, known: TableBox | undefined, { box, headings, totals }: TableAsk): TableShape | undefined {
+  const data = box ?? (known === undefined ? undefined : { ...known.box, toRow: known.lastData })
+  if (data === undefined) return undefined
+  const before = known?.table.totals === true ? { ...known.box, fromRow: known.box.toRow } : undefined, row = before?.toRow ?? data.toRow + 1, total = totals === 'new' || before !== undefined && totals === 'as they are' ? { ...data, fromRow: row, toRow: row } : undefined
+  return {
+    data, total, whole: total === undefined ? data : { ...data, toRow: row }, gained: total === undefined ? [] : before === undefined ? [total] : minus(total, before), cleared: before === undefined ? [] : total === undefined ? [before] : minus(before, total),
+    headed: headings ? namedColumns(sheet, data, true, known?.table).filter((c) => c.changes).map((c) => ({ fromRow: data.fromRow, toRow: data.fromRow, fromColumn: c.at, toColumn: c.at })) : [],
+  }
+}
+export function whyNoTotals(sheet: SheetReader, { total, gained }: TableShape): WhyNot<TableReason> | undefined {
+  if (total !== undefined && total.toRow > sheet.rows.length) return { reason: 'in_the_way', message: 'There is no row under the table for the totals' }
+  for (const box of gained) for (const { row, column, at } of filledIn(sheet, box)) {
+    const cell = sheet.cell(row, column)
+    if (cell !== undefined && (cell.typed !== null || cell.formula !== undefined || cell.spilledFrom !== undefined)) return { reason: 'in_the_way', message: `The total row goes to row ${at.row}, where ${spotName(sheet, { row, column })} is not empty. Move that first, or insert a row` }
+  }
+  return undefined
+}
+function namedColumns(sheet: SheetReader, box: Box, headings: boolean, old: Table | undefined): readonly { readonly at: number; readonly column: ColumnKey; readonly name: string; readonly was: Table['columns'][number] | undefined; readonly changes: boolean }[] {
+  const row = sheet.rows.keyAt(box.fromRow), taken: string[] = []
+  return Array.from({ length: box.toColumn - box.fromColumn + 1 }, (_, i) => box.fromColumn + i).flatMap((at) => {
+    const column = sheet.columns.keyAt(at), was = old?.columns.find((x) => x.column === column), cell = column === undefined || row === undefined ? undefined : sheet.cell(row, column)
+    if (column === undefined) return []
+    const shown = headings ? headingText(cell) : was?.name ?? '', name = shown === '' ? was !== undefined && !taken.includes(was.name) ? was.name : freeHeading(taken) : uniqueName(shown, taken)
+    taken.push(name)
+    return [{ at, column, name, was, changes: cell?.typed !== name || cell.formula !== undefined }]
+  })
 }
 
 export interface NextTable { readonly id: TableId; readonly name: string; readonly area: Area; readonly headings: boolean; readonly filter: boolean; readonly look: z.infer<typeof TableLook> }
@@ -60,15 +85,9 @@ export function putTable(to: Recording, sheetId: SheetId, { id, name, area, head
   const sheet = to.sheet(sheetId), box = boxIn(sheet, area), old = sheet.parts.tables.find((t) => t.id === id)
   if (box === undefined) return
   if (old !== undefined && old.name !== name) renameTable(to, old.name, name)
-  const columns: { readonly column: ColumnKey; readonly name: string }[] = [], renamed = new Map<string, string>()
-  for (let c = box.fromColumn; c <= box.toColumn; c++) {
-    const column = sheet.columns.keyAt(c), was = old?.columns.find((x) => x.column === column), taken = columns.map((x) => x.name)
-    if (column === undefined) continue
-    const shown = headings ? headingText(sheet.cell(area.fromRow, column)) : was?.name ?? '', next = shown === '' ? was !== undefined && !taken.includes(was.name) ? was.name : freeHeading(taken) : uniqueName(shown, taken)
-    if (was !== undefined && was.name !== next) renamed.set(was.name, next)
-    columns.push({ ...was, column, name: next })
-    if (headings) { const cell = sheet.cell(area.fromRow, column); if (cell?.typed !== next || cell.formula !== undefined) to.content(sheetId, area.fromRow, column, { typed: next }) }
-  }
+  const named = namedColumns(sheet, box, headings, old), renamed = new Map(named.flatMap(({ was, name: next }) => (was === undefined || was.name === next ? [] : [[was.name.toString(), next] as const])))
+  const columns = named.map(({ was, column, name: next }) => ({ ...was, column, name: next }))
+  if (headings) for (const { column, name: next, changes } of named) if (changes) to.content(sheetId, area.fromRow, column, { typed: next })
   const made = Table.parse({ firstColumn: false, lastColumn: false, rowStripes: true, columnStripes: false, look: 'TableStyleMedium2', ...old, ...look, id, name: words(name), area, headings, totals: old?.totals ?? false, columns, filter: filter && headings ? { ...old?.filter, columns: (old?.filter?.columns ?? []).filter((c) => columns.some((x) => x.column === c.column)), area: { ...area, ...(old?.totals === true ? { toRow: sheet.rows.keyAt(box.toRow - 1) } : {}) } } : undefined })
   const { tables } = to.sheet(sheetId).parts
   const next = old === undefined ? [...tables, made] : tables.map((t) => (t.id === id ? made : t)), grown = old?.name === name ? [] : growing(to.book, name, withTables(to.book, sheetId, next))

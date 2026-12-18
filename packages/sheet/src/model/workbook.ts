@@ -23,6 +23,7 @@ export const themeColourNames = ['lt1', 'dk1', 'lt2', 'dk2', 'accent1', 'accent2
 export const Theme = record({ colours: listOf(FixedColour), major: UserText, minor: UserText, kept: KeptXml.optional() })
 export type Theme = z.infer<typeof Theme>
 
+export interface RowsTouched { readonly turn: number; readonly sizes: boolean; readonly rows: readonly RowKey[] | undefined }
 export interface SheetReader {
   readonly id: SheetId
   readonly name: string
@@ -37,6 +38,8 @@ export interface SheetReader {
   readonly cellsIn: (row: RowKey) => ReadonlyMap<ColumnKey, Cell> | undefined
   readonly filledRows: ReadonlyMap<RowKey, ReadonlyMap<ColumnKey, Cell>>
   readonly used: { readonly rows: number; readonly columns: number }
+  readonly maySpillTo?: (row?: RowKey, column?: ColumnKey) => boolean
+  readonly rowsTouched?: (since: number | undefined) => RowsTouched
 }
 export interface Made { readonly as: string; readonly kind: 'rows' | 'columns' | 'sheet' | 'other'; readonly sheet: SheetId | undefined; readonly id: string; readonly row?: RowKey; readonly column?: ColumnKey }
 export interface Seen {
@@ -69,6 +72,7 @@ export interface WorkbookReader extends HasMargin {
   readonly freshCharts?: FreshCharts
 }
 
+interface Used { readonly rows: number; readonly columns: number }
 export class Sheet implements SheetReader {
   readonly id: SheetId
   readonly rows: Axis<'RowKey'>
@@ -79,6 +83,12 @@ export class Sheet implements SheetReader {
   #name: string
   #visibility: (typeof visibilities)[number] = 'visible'
   readonly #cells = new Map<RowKey, Map<ColumnKey, Cell>>()
+  readonly #spilling = new Map<string, { readonly row: RowKey; readonly column: ColumnKey }>()
+  #turn = 0
+  #touched: Map<RowKey, number> | undefined
+  #sized = 0
+  #used: Used | undefined
+  #axes = ''
   #parts: SheetParts
   constructor(id: SheetId, name: string, parts: SheetParts, axes?: { readonly rows: Axis<'RowKey'>; readonly columns: Axis<'ColumnKey'> }, part?: string) {
     this.id = id
@@ -96,16 +106,38 @@ export class Sheet implements SheetReader {
   get filledRows(): ReadonlyMap<RowKey, ReadonlyMap<ColumnKey, Cell>> { return this.#cells }
   readonly cell = (row: RowKey, column: ColumnKey): Cell | undefined => this.#cells.get(row)?.get(column)
   readonly cellsIn = (row: RowKey): ReadonlyMap<ColumnKey, Cell> | undefined => this.#cells.get(row)
+  readonly maySpillTo = (row?: RowKey, column?: ColumnKey): boolean => {
+    if (row === undefined || column === undefined || this.#spilling.size === 0) return this.#spilling.size > 0
+    const down = this.rows.positionOf(row) ?? 0, right = this.columns.positionOf(column) ?? 0
+    return [...this.#spilling.values()].some((s) => (this.rows.positionOf(s.row) ?? Infinity) <= down && (this.columns.positionOf(s.column) ?? Infinity) <= right)
+  }
+  readonly rowsTouched = (since: number | undefined): RowsTouched => {
+    const touched = this.#touched ??= new Map<RowKey, number>(), turn = this.#turn
+    return { turn, sizes: since === undefined || this.#sized > since, rows: since === undefined ? undefined : since === turn ? [] : [...touched].flatMap(([row, at]) => (at > since ? [row] : [])) }
+  }
+  #touch(row: RowKey): void { this.#touched?.set(row, ++this.#turn) }
   get used(): { readonly rows: number; readonly columns: number } {
+    const axes = `${this.rows.changes} ${this.columns.changes}`
+    if (this.#used !== undefined && this.#axes === axes) return this.#used
     let rows = 0, columns = 0
     for (const [row, cells] of this.#cells) {
       rows = Math.max(rows, this.rows.positionOf(row) ?? 0)
       for (const column of cells.keys()) columns = Math.max(columns, this.columns.positionOf(column) ?? 0)
     }
-    return { rows, columns }
+    this.#axes = axes
+    return this.#used = { rows, columns }
+  }
+  #reaches(row: RowKey, column: ColumnKey, more: boolean): void {
+    const used = this.#used, at = this.rows.positionOf(row) ?? 0, across = this.columns.positionOf(column) ?? 0
+    if (used === undefined || this.#axes !== `${this.rows.changes} ${this.columns.changes}`) return
+    if (more) this.#used = { ...used, rows: Math.max(used.rows, at), columns: Math.max(used.columns, across) }
+    else if (at >= used.rows || across >= used.columns) this.#used = undefined
   }
   readonly putCell = (row: RowKey, column: ColumnKey, next: Cell | undefined): Cell | undefined => {
     const cells = this.#cells.get(row), before = cells?.get(column)
+    this.#touch(row)
+    if (next?.formula?.kind === 'dynamic') this.#spilling.set(`${row} ${column}`, { row, column }); else if (before?.formula?.kind === 'dynamic') this.#spilling.delete(`${row} ${column}`)
+    if ((before === undefined) !== (next === undefined)) this.#reaches(row, column, next !== undefined)
     if (next !== undefined) { if (cells === undefined) this.#cells.set(row, new Map([[column, next]])); else cells.set(column, next) }
     else if (cells !== undefined) { cells.delete(column); if (cells.size === 0) this.#cells.delete(row) }
     return before
@@ -117,6 +149,8 @@ export class Sheet implements SheetReader {
   }
   readonly putRowSize = (row: RowKey, next: LineSize | undefined): LineSize | undefined => {
     const before = this.rowSizes.get(row)
+    this.#touch(row)
+    this.#sized = this.#turn
     if (next === undefined) this.rowSizes.delete(row); else this.rowSizes.set(row, next)
     return before
   }

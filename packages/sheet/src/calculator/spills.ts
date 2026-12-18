@@ -1,3 +1,4 @@
+import { addAll } from '../model/extremes.ts'
 import { steps, type CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 import type { Evaluation } from './evaluation.ts'
@@ -80,7 +81,7 @@ export class Spills {
       this.#followers.set(owner, now)
     } else this.#followers.delete(owner)
     const kept = new Set(now)
-    for (const follower of before) if (!kept.has(follower) && follower.kind === 'shown' && follower.owner === owner) { this.#release(follower); moved.push(follower, ...this.needing(follower)) }
+    for (const follower of before) if (!kept.has(follower) && follower.kind === 'shown' && follower.owner === owner) { this.#release(follower); addAll(moved, [follower, ...this.needing(follower)]) }
     return moved
   }
   #release(follower: CellNode): void {

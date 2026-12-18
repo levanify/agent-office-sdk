@@ -14,6 +14,6 @@ export function Questions({ view }: { readonly view: DocView }): ReactNode {
     case 'notSaved': return <Question key={id} title={titles[asked.why]} onLeave={leave} buttons={<><Press says="Leave it out" look="plain" onPress={leave} /><Press says="Copy the words" look="plain" onPress={copy} /><Press says="Type it again" look="main" onPress={again} /></>}><p>{asked.message}</p>{words}</Question>
     case 'lost': return <Question key={id} title="A change was not saved" onLeave={leave} buttons={buttons}><p>{asked.message}</p>{words ?? <p className="ao-quiet">{`What you did: ${asked.says}`}</p>}</Question>
     case 'refused': return <Question key={id} title="That cannot be done" onLeave={leave} buttons={close}><p>{asked.message}</p></Question>
-    case 'confirm': return <Question key={id} title={`${asked.says}?`} onLeave={leave} buttons={<><Press says="Cancel" look="plain" onPress={leave} /><Press says={asked.yes} look="main" onPress={agree} /></>}><p>{asked.message}</p></Question>
+    case 'confirm': return <Question key={id} title={asked.title} onLeave={leave} buttons={<><Press says={asked.no} look="plain" onPress={leave} /><Press says={asked.yes} look="main" onPress={agree} /></>}><p>{asked.message}</p></Question>
   }
 }

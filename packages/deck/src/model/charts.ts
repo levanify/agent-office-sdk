@@ -9,9 +9,9 @@ import { ShapeId, SlideId } from './ids.ts'
 import { surroundings } from './inherit.ts'
 import { ownPosition } from './moving.ts'
 import { newChartFrame } from './new-shape.ts'
-import { bytesPart, keptXml, readKept, treePart } from './parts.ts'
+import { bytesPart, keptXml, readKept, treeOf, treePart, writtenPart } from './parts.ts'
 import { onSlide, plain, readTransform, transformOf } from './position.ts'
-import { readReference, referenceTo, relationTypes, targetIn } from './relations.ts'
+import { kindOfRelation, readReference, referenceTo, referencesIn, relationTypes, targetIn, type PartRelation } from './relations.ts'
 import { changeShape, freeName, numberFor, numberOfShape, shapeAt, topOf } from './shape-tree.ts'
 import { chartReference, placeholderOf, textBodyOf, type ShapeView } from './shapes.ts'
 import { newShapeId, shapeAtAddress, slideAt } from './targets.ts'
@@ -45,7 +45,11 @@ export class DeckCharts implements ChartWriter<string> {
     if (tree === undefined) return undefined
     const { workbook, overlay } = beside(tree), book = workbook === undefined ? undefined : this.#deck.media(workbook)?.bytes, drawn = overlay === undefined ? undefined : this.#deck.tree(overlay)
     const xml = book === undefined ? tree : pointingAt(tree, 'c:externalData', workbookId)
-    return { xml: drawn === undefined ? xml : pointingAt(xml, 'c:userShapes', overlayId), workbook: book, overlay: drawn }
+    return { xml: drawn === undefined ? xml : pointingAt(xml, 'c:userShapes', overlayId), workbook: book, overlay: drawn, beside: this.#unnamed(path).flatMap((r) => { const part = this.#deck.part(r.target); return part === undefined ? [] : [{ relation: r.type, content: part.type, bytes: writtenPart(part).bytes }] }) }
+  }
+  #unnamed(path: string | undefined): readonly PartRelation[] {
+    const part = path === undefined ? undefined : this.#deck.part(path), named = part === undefined ? new Set<string>() : new Set(referencesIn(treeOf(part)).map((r) => r.target))
+    return (part?.relations ?? []).filter((r) => !r.external && !named.has(r.target) && this.#deck.part(r.target)?.relations.length === 0)
   }
   readonly house = (at: string): House => ({
     size: 12, background: false, theme: () => { const id = at.split('/')[0], slide = this.#deck.slides.find((s) => s.id === id), around = slide === undefined ? undefined : surroundings(this.#deck, slide.path); return around === undefined ? plainTheme() : { ...plainTheme(), colours: paletteOf(around).colours } },
@@ -96,7 +100,13 @@ export class DeckCharts implements ChartWriter<string> {
       if (deck.part(at) === undefined) deck.putPart(at, treePart(partTypes.overlay, files.overlay)); else deck.putTree(at, files.overlay)
       xml = pointingAt(xml, 'c:userShapes', pointerIn(before, 'c:userShapes') ?? referenceTo(relationTypes.chartShapes, at))
     } else if (old.overlay !== undefined) deck.putPart(old.overlay, undefined)
-    if (before === undefined) deck.putPart(path, treePart(partTypes.chart, xml)); else deck.putTree(path, xml)
+    if (before !== undefined) { deck.putTree(path, xml); return }
+    const relations = (files.beside ?? []).map((b, i): PartRelation => {
+      const kind = kindOfRelation(b.relation), at = this.#freePath(`charts/${kind}`, id, 'xml')
+      deck.putPart(at, bytesPart(b.content, b.bytes))
+      return { id: `rId${kind}${i + 1}`, type: b.relation, target: at, external: false, referenced: false }
+    })
+    deck.putPart(path, treePart(partTypes.chart, xml, relations))
   }
   readonly put = (at: string, files: ChartFiles): void => {
     const path = this.#partOf(at), shape = placeAt(this.#deck, at)?.shape
@@ -115,7 +125,7 @@ export class DeckCharts implements ChartWriter<string> {
   readonly take = (at: string, was: KeptXml | undefined): void => {
     const deck = this.#deck, place = placeAt(deck, at), shape = place?.shape, path = this.#partOf(at)
     if (place === undefined || shape === undefined || path === undefined) return
-    const chart = deck.tree(path), tree = deck.tree(place.slide.path), old = chart === undefined ? undefined : beside(chart), gone = [path, old?.workbook, old?.overlay].flatMap((p) => (p === undefined ? [] : [UserText.parse(p)]))
+    const chart = deck.tree(path), tree = deck.tree(place.slide.path), old = chart === undefined ? undefined : beside(chart), gone = [path, old?.workbook, old?.overlay, ...this.#unnamed(path).map((r) => r.target)].flatMap((p) => (p === undefined ? [] : [UserText.parse(p)]))
     if (was !== undefined && tree !== undefined) deck.putTree(place.slide.path, changeShape(tree, shape.id, () => readKept(was)))
     applyChanges(deck, { changes: [...(was === undefined ? [{ kind: 'removeShape', slide: place.slide.id, shape: shape.id } as const] : []), ...gone.map((p) => ({ kind: 'dropPart', path: p }) as const)] })
   }

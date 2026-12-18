@@ -33,8 +33,6 @@ export interface FileHost<Reader> {
   readonly undo: () => Promise<void>
   readonly redo: () => Promise<void>
   readonly begin: (drafting: Drafting) => Draft
-  readonly hold: (place: string) => Promise<PersonHere | undefined>
-  readonly release: () => void
   readonly here: (place: string) => void
   readonly ask: <Reply>(action: string, input: Readonly<Record<string, unknown>>, reply: z.ZodType<Reply>) => Promise<Reply>
   readonly sendFile: (file: { readonly name: string; readonly size: number; readonly bytes: () => Promise<Uint8Array> }) => Promise<string>

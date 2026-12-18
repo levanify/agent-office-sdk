@@ -32,7 +32,7 @@ main { flex: 1; min-height: 0; overflow: auto; padding: 12px } [hidden] { displa
       const reply = await read('picture', pages[page] ? { after: pages[page] } : {})
       if (mine !== round) return
       const img = new Image(); img.alt = (reply.title ?? 'The file') + ', page ' + (page + 1); img.src = 'data:image/png;base64,' + reply.picture
-      at('title').textContent = reply.title ?? ''; pages[page + 1] = reply.next
+      at('title').textContent = (reply.title ?? '') + (draft ? ' (draft)' : ''); pages[page + 1] = reply.next
       shown.replaceChildren(img, ...(reply.notExact?.length ? [line('Not shown exactly: ' + reply.notExact.join(', '), 'soft')] : []))
     } catch (first) { if (mine === round) await inWords(mine).catch((error) => { if (mine === round) { say(error.message); showAddress() } }) }
     at('before').disabled = page === 0; at('after').disabled = !pages[page + 1]; at('before').hidden = at('after').hidden = !pages[1]

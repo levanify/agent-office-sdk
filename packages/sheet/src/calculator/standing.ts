@@ -26,6 +26,7 @@ export class Standing {
     const tried = [...this.#tried].filter(([, { asked }]) => asked.has(kind)).map(([table]) => table), mayAsk = this.#tried.size === this.#tables.size ? [] : this.#asking.get(kind) ?? []
     return [...tried, ...mayAsk]
   }
+  readonly declared = (node: CellNode): readonly BesideCells[] => this.#reached.get(node)?.asks ?? node.program?.pattern?.asks ?? []
   readonly askedInTrials = (kind: BesideCells): boolean => [...this.#tried.values()].some(({ asked }) => asked.has(kind))
   get tableCount(): number { return this.#tables.size }
   readonly unsureNow = (): readonly CellNode[] => {

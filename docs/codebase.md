@@ -320,6 +320,7 @@ Twenty rules that no standard tool has, because they know how this codebase work
 | `sound-types` | Types that compile and promise too much: a field that is not readonly, a method that takes less than it says, a list in which any name exists, a class that can be imitated, or that builds on another |
 | `repeatable-engine` | Results that differ between computers or replays: the clock, random numbers, the computer's language, `Math.pow`, `**` and similar, under any name |
 | `no-shared-state` | One open file leaking into another. Nothing at the top of a file may change, also not a list inside a readonly map. Only a short list of our own functions may make something there, and what is handed to them is looked at as well. `globalThis` and other ways around a name are refused too |
+| `no-long-spread` | A long list of a customer that overflows the stack. In the spreadsheet, `Math.max(...list)` and `push(...list)` are refused, unless the list is written out or has a fixed length |
 | `one-door` | Reaching the database, the network or a hosting company from anywhere but its own folder, a query outside the two lists, and a library that nobody registered |
 | `use-lifetime` | Timers and listeners that keep running after a file closes, and waiting "a moment" to hide a cause |
 | `no-effects` | React effects, also when they are passed on under another name. There is no folder where they are allowed |

@@ -12,6 +12,7 @@ const mostIntervals = 10, mostTicks = 1_000, margin = 0.05, smallest = 1e-300, l
 const tidy = (n: number): number => Number(n.toPrecision(15))
 export const bounded = (n: number): number => Math.min(largest, Math.max(-largest, n))
 const up = (v: number, step: number): number => bounded(tidy(Math.ceil(tidy(v / step)) * step)), down = (v: number, step: number): number => bounded(tidy(Math.floor(tidy(v / step)) * step))
+const farthest = 1e6, turned = (share: number, backwards: boolean): number => { const at = Math.min(farthest, Math.max(-farthest, share)); return backwards ? 1 - at : at }
 const intervals = ({ least, most, every }: Steps): number => most / every - least / every
 
 export function extentOf(values: Iterable<number>): Extent | undefined {
@@ -31,17 +32,17 @@ function endsFor(wanted: Wanted, { extent, percent, apart }: Content): Ends & { 
   const fixed = { isLeastFixed: wanted.least !== undefined, isMostFixed: wanted.most !== undefined }, auto = isPercent ? { least: fixed.isLeastFixed ? least : Math.min(0, least), most: fixed.isMostFixed ? most : Math.max(0, most) } : withMargins({ least, most, ...fixed }, apart)
   return { ...fixed, isPercent, least: bounded(auto.least), most: bounded(auto.most) }
 }
-function stepsToTry(range: number): readonly number[] {
-  const first = Number(range.toExponential().split('e')[1]) - 1, all = [0, 1, 2].flatMap((more) => [1, 2, 5].map((n) => Number(`${n}e${first + more}`)))
-  return all.filter((step) => step >= tidy(range / mostIntervals) && Number.isFinite(step)).slice(0, 6)
+function stepsFrom(least: number): readonly number[] {
+  const first = Number(least.toExponential().split('e')[1]), all = [0, 1, 2].flatMap((more) => [1, 2, 5].map((n) => Number(`${n}e${first + more}`)))
+  return all.filter((step) => step >= tidy(least) && Number.isFinite(step)).slice(0, 6)
 }
 function stepsOf(wanted: Wanted, content: Content, room: Room): Steps {
-  const ends = endsFor(wanted, content), range = Math.max(smallest, bounded(ends.most - ends.least)), rounded = (every: number): Steps => {
+  const ends = endsFor(wanted, content), part = Math.max(smallest, ends.most / mostIntervals - ends.least / mostIntervals), rounded = (every: number): Steps => {
     const least = ends.isLeastFixed ? ends.least : down(ends.least, every), most = ends.isMostFixed ? ends.most : up(ends.most, every)
     return ends.isPercent ? { least: Math.max(-1, least), most: Math.min(1, most), every } : { least, most, every }
   }
-  if (wanted.every !== undefined && range / wanted.every <= mostTicks) return rounded(wanted.every)
-  const all = stepsToTry(range).map(rounded)
+  if (wanted.every !== undefined && part / wanted.every <= mostTicks / mostIntervals) return rounded(wanted.every)
+  const all = stepsFrom(part).map(rounded)
   return all.find((s) => intervals(s) <= room(s) + 1e-9) ?? all.reduce((best, s) => (intervals(s) < intervals(best) - 1e-9 ? s : best))
 }
 function multiples({ least, most }: Extent, every: number, isFixed: boolean): readonly number[] {
@@ -49,21 +50,21 @@ function multiples({ least, most }: Extent, every: number, isFixed: boolean): re
   return last > mostTicks * 5 ? [] : Array.from({ length: Math.max(0, last) + 1 }, (_, i) => tidy(start + i * every))
 }
 export function numberScale(wanted: Wanted, content: Content, room: Room): Scale {
-  if (wanted.log !== undefined) return logScale(wanted, content.extent, wanted.log)
+  if (wanted.log !== undefined) return logScale(wanted, content.extent, wanted.log, room)
   const steps = stepsOf(wanted, content, room), { least, most, every } = steps, isFixed = wanted.least !== undefined, half = Math.max(smallest / 1e6, most / 2 - least / 2)
-  const place = (v: number): number => { const at = (v / 2 - least / 2) / half; return wanted.backwards ? 1 - at : at }
+  const place = (v: number): number => turned((v / 2 - least / 2) / half, wanted.backwards)
   return { ...steps, ticks: multiples(steps, every, isFixed), minor: multiples(steps, wanted.minorEvery ?? every / 5, isFixed), place, log: false }
 }
 
 const mostCycles = 60, finest = 20
-function logScale(wanted: Wanted, extent: Extent | undefined, base: number): Scale {
+function logScale(wanted: Wanted, extent: Extent | undefined, base: number, room: Room): Scale {
   const of = (v: number): number => logarithm(v) / logarithm(base), at = (n: number): number => bounded(tidy(power(base, n)))
   const below = (v: number): number => Math.ceil(tidy(of(v))) - 1, above = (v: number): number => Math.floor(tidy(of(v))) + 1, seen = extent ?? { least: 1, most: base }
   const usualLow = seen.least >= 1 ? 0 : Math.floor(tidy(of(Math.max(smallest, seen.least)))), low = wanted.most === undefined ? usualLow : Math.min(usualLow, below(wanted.most))
   const least = wanted.least ?? at(low), high = Math.max(Math.ceil(tidy(of(seen.most))), above(least)), most = wanted.most ?? at(high), from = of(least), to = of(most)
-  const cycles = tidy(to - from), asked = wanted.every === undefined ? 1 : Math.max(1, Math.round(of(wanted.every))), jump = Math.max(asked, Math.ceil(cycles / mostCycles)), every = at(jump)
+  const cycles = tidy(to - from), asked = wanted.every === undefined ? Math.ceil(cycles / Math.max(1, room({ least, most, every: base }))) : Math.round(of(wanted.every)), jump = Math.max(1, asked, Math.ceil(cycles / mostCycles)), every = at(jump)
   const ticks = Array.from({ length: Math.floor(cycles / jump) + 1 }, (_, i) => tidy(least * power(base, i * jump))).filter(Number.isFinite)
   const parts = jump === 1 && base <= finest ? Array.from({ length: Math.ceil(base) - 2 }, (_, i) => i + 2) : [], minor = ticks.flatMap((t) => [t, ...parts.map((n) => t * n)]).filter((v) => v <= most)
-  const place = (v: number): number => { const share = v <= 0 ? 0 : (of(v) - from) / (to - from); return wanted.backwards ? 1 - share : share }
+  const place = (v: number): number => turned(v <= 0 ? 0 : (of(v) - from) / (to - from), wanted.backwards)
   return { least, most, every, ticks, minor, place, log: true }
 }

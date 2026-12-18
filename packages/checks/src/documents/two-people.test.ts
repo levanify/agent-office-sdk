@@ -40,6 +40,27 @@ describe('two people who change one document at the same time', () => {
     const { one, other } = bothOrders(start, [add('A')], [add('B')])
     expect([one.kind, other.kind]).toEqual(['clash', 'clash'])
   })
+  it.each([
+    ['a paragraph', ['paragraph 2'], 'paragraph 2', ['A', 'new', 'C', 'D']],
+    ['the first paragraph', ['paragraph 1'], 'paragraph 1', ['new', 'B', 'C', 'D']],
+    ['the last paragraph', ['paragraph 4'], 'paragraph 4', ['A', 'B', 'C', 'new']],
+    ['a paragraph and those on both sides of it', ['paragraph 1', 'paragraph 2', 'paragraph 3'], 'paragraph 2', ['new', 'D']],
+    ['a paragraph and all that follow', ['paragraph 2', 'paragraph 3', 'paragraph 4'], 'paragraph 2', ['A', 'new']],
+  ])('E02 finds the place after %s that somebody else deleted, in either order', (_what, gone, behind, expected) => {
+    const { one, other } = bothOrders(lines('A', 'B', 'C', 'D'), [{ edit: 'deleteBlocks', blocks: gone }], [{ edit: 'insertBlocks', where: { after: behind }, blocks: [{ paragraph: 'new' }] }])
+    expect([ended(one), ended(other)]).toEqual([expected, expected])
+  })
+  it('E02 finds that place for a block that moves, and takes it back', () => {
+    const moved = bothOrders(lines('A', 'B', 'C', 'D'), [{ edit: 'deleteBlocks', blocks: ['paragraph 3'] }], [{ edit: 'moveBlocks', blocks: ['paragraph 1'], where: { after: 'paragraph 3' } }])
+    expect([ended(moved.one), ended(moved.other)]).toEqual([['B', 'A', 'D'], ['B', 'A', 'D']])
+    if (moved.one.kind !== 'both') return
+    moved.one.file.takeBack(moved.one.second)
+    expect(linesOf(moved.one.file)).toEqual(['A', 'B', 'D'])
+  })
+  it('E02 says that the place is gone when what stood around it has been put in another order since', () => {
+    const { one } = bothOrders(lines('A', 'B', 'C', 'D'), [{ edit: 'deleteBlocks', blocks: ['paragraph 2'] }, { edit: 'moveBlocks', blocks: ['paragraph 2'], where: 'start' }], [{ edit: 'insertBlocks', where: { after: 'paragraph 2' }, blocks: [{ paragraph: 'new' }] }])
+    expect(one).toEqual({ kind: 'refused', reason: 'deleted' })
+  })
   it('E02 takes rows that two people add at different places', () => {
     const start = startWith([{ edit: 'addTable', where: 'start', content: [['A'], ['B'], ['C']] }]), row = (before: number, text: string): RawEdit => ({ edit: 'insertTableRows', table: 'table 1', before, content: [[text]] })
     const { one, other } = bothOrders(start, [row(2, 'a')], [row(3, 'b')])

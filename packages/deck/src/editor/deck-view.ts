@@ -1,6 +1,6 @@
 import type { FileHost, NotTaken, RawEdit } from '@office/core'
 import { ParagraphCache, type FontBook } from '@office/draw'
-import { Followers, Lifetime, LinkStates, NamesShown, nothingHasKeys, oncePerFrame, plainMessage, pointIn, scrollTo, scrolledTo, takeKeys, watchSize, writingElsewhere } from '@office/draw/editor'
+import { Followers, Lifetime, LinkStates, NamesShown, nothingHasKeys, oncePerFrame, overLinkAsks, overLinkSays, plainMessage, pointIn, scrollTo, scrolledTo, takeKeys, watchSize, writingElsewhere, type OverLink } from '@office/draw/editor'
 import { child, type Element } from '@office/ooxml'
 import { findPlace } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
@@ -283,12 +283,13 @@ export class DeckView {
     const says = by === undefined ? plainMessage(message) : `${by.name} is typing here`
     if (text.trim() === '') { draft.cancel(); this.say(says) } else this.send({ kind: 'ask', question: { kind: 'notSaved', at, text, why: by !== undefined ? 'locked' : reason === 'deleted' ? 'deleted' : 'refused', message: says, draft } })
   }
-  readonly edit = (edits: readonly RawEdit[], says: string, typed?: Typed): boolean => {
+  readonly edit = (edits: readonly RawEdit[], says: string, typed?: Typed, link?: OverLink): boolean => {
     if (edits.length === 0) return true
     const message = (typed === undefined ? this.host.edit(edits, says) : typed.draft.send(edits, says))?.refusal.message
     if (message === undefined) return true
+    if (typed !== undefined) this.send({ kind: 'stop' })
     const allows = /"(\w+)": true/.exec(message)?.[1], at = edits.flatMap((e) => JSON.stringify(e).match(/s_[0-9A-Za-z]+/g) ?? [])
-    if (allows !== undefined && !edits.some((e) => e[allows] === true)) this.send({ kind: 'ask', question: { kind: 'confirm', says, yes: 'Do it anyway', message: plainMessage(message), edits: edits.map((e) => ({ ...e, [allows]: true })), typed } })
+    if (allows !== undefined && !edits.some((e) => e[allows] === true)) this.send({ kind: 'ask', question: { kind: 'confirm', says, ...(link === undefined ? { title: `${says}?`, yes: 'Do it anyway', no: 'Cancel', message: plainMessage(message) } : { ...overLinkAsks, message: overLinkSays(link) }), edits: edits.map((e) => ({ ...e, [allows]: true })), typed } })
     else if (typed !== undefined && typed.text !== '') this.send({ kind: 'ask', question: { kind: 'notSaved', at: typed.at, text: typed.text, why: 'refused', message: plainMessage(message), draft: typed.draft } })
     else { typed?.draft.cancel(); this.send({ kind: 'ask', question: { kind: 'refused', says, message: plainMessage(message), at } }) }
     return false

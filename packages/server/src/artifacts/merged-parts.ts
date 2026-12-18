@@ -2,7 +2,7 @@ import { isRefusal, namesInShort, type CellReply, type Change, type ChangedPlace
 import type { Ask } from '../store/draft-file.ts'
 import { printOfContent } from '../store/together/transaction.ts'
 import type { HeldFile } from './held.ts'
-import { inSmallerPieces, meetings, overWhatIsThere, placeIn, placesWritten, written, type Hit, type Kind, type Meeting, type Piece, type Stopped } from './pieces.ts'
+import { fittedTo, inSmallerPieces, meetings, placeIn, placesWritten, written, type Hit, type Kind, type Meeting, type Piece, type Stopped } from './pieces.ts'
 import { proposedWording, type ProposedWording } from './proposed-wording.ts'
 
 export type Choice = 'main' | 'draft' | 'both'
@@ -57,8 +57,8 @@ const isSameOnBoth = ({ main, branch }: Clashing, { hits, writes: [writesOnly, .
   return writesOnly !== undefined && mark !== undefined && mark === branch.file.markOf(writesOnly)
 }
 function lostOf(sides: Clashing, { edit, theirs, own }: Piece, { refusal }: Stopped, now: string): Found | undefined {
-  if (refusal.refused === 'deleted' && edit.edit.startsWith('delete')) return undefined
   const still = placesWritten(sides.branch, edit, now), places = still.length === 0 ? [...written(own)] : still, [place] = places
+  if (refusal.refused === 'deleted' && edit.edit.startsWith('delete') && places.every((p) => sides.main.file.shownAt(p) === undefined)) return undefined
   return {
     place: `lost ${printOfContent(edit.recorded)}`, ...(place === undefined ? {} : { at: place }), shownAt: places.length === 0 ? 'A change that does not fit any more' : namesOf(sides, places), why: `What the draft did here does not fit any more. ${refusal.message}`,
     sides: { choices: ['main'], ...(place === undefined ? {} : { draft: cellAt(sides.branch, place) }), ...changedBy(theirs.at(-1)) }, marks: edit.edit,
@@ -78,7 +78,7 @@ export function whatFits(sides: Clashing, edits: readonly Piece[], asks: readonl
       if (choice === 'both' && wording !== undefined && found?.at !== undefined) agreed.set(found.at, wording.edits)
       if (choice === 'main' || choice === 'both') out.add(meeting.index)
     }
-    const { stopped } = look, gone = stopped === undefined ? undefined : pieces[stopped.index], over = stopped === undefined ? undefined : overWhatIsThere(sides.main, pieces, stopped, now)
+    const { stopped } = look, gone = stopped === undefined ? undefined : pieces[stopped.index], over = stopped === undefined ? undefined : fittedTo(sides.main, pieces, stopped, now)
     if (stopped !== undefined && over !== undefined) { pieces = pieces.flatMap((p, i) => (i === stopped.index ? [over] : out.has(i) ? [] : [p])); continue }
     if (stopped !== undefined && gone !== undefined) { const lost = lostOf(sides, gone, stopped, now); if (lost !== undefined) put(lost); out.add(stopped.index) }
     if (out.size === 0) return { pieces: [...pieces, ...[...agreed.values()].flat().map((edit): Piece => ({ edit, theirs: [], own: [] }))], met, agreed: new Set(agreed.keys()) }
@@ -92,7 +92,7 @@ export function withRest(kind: string, all: readonly Found[]): readonly Found[] 
   const here = rest.filter((f) => f.sides.elsewhere === undefined), names = here.slice(0, 8).map((f) => f.shownAt).join(', ')
   return [...all.slice(0, singly), { place: `rest ${kind}`, shownAt: `${rest.length} more places${names === '' ? '' : `: ${names}${rest.length > 8 ? ' and others' : ''}`}`, why: first.why, sides: { choices: ['draft'], elsewhere: rest.flatMap((f) => f.sides.elsewhere ?? []) }, marks: rest.map(({ place, marks, sides }) => ({ place, marks, sides })) }]
 }
-const everything = (): ChangesAsked => ({ read: new Set(), most: Number.POSITIVE_INFINITY })
+const everything = (): ChangesAsked => ({ read: new Set(), most: Number.POSITIVE_INFINITY, each: true })
 export function moversOf(main: HeldFile, changes: readonly Change[]): ReadonlyMap<string, Change> {
   const out = new Map<string, Change>()
   for (const c of changes) for (const place of [...placesOf(c.recorded.touched), ...main.file.changed(c.recorded, everything()).places.map((p) => p.place)]) out.set(place, c)
@@ -105,17 +105,27 @@ function labelsOver({ file }: HeldFile, meant: readonly Touch[], moved: readonly
     return other === undefined || place === undefined || at === undefined ? [] : [{ place, at, shownAt: first === undefined ? file.shownAt(place) ?? 'a label' : namesInShort(words.map((w) => w.shownAt)), now: first?.now, other }]
   })
 }
-const isAs = (merged: CellReply, side: CellReply | undefined): boolean => (merged.formula === undefined) === (side?.formula === undefined) && (merged.formula !== undefined || (merged.value ?? null) === (side?.value ?? null))
-export function movedByBoth({ main, branch }: Clashing, { pieces: edits, agreed }: Pick<Fitting, 'pieces' | 'agreed'>, now: string, movers: ReadonlyMap<string, Change>): readonly Found[] {
+interface NotDrafted { readonly place: Place; readonly shownAt: string; readonly says: string | undefined; readonly now: CellReply | undefined }
+const saidAt = ({ file }: HeldFile, place: Place): string | undefined => file.contentIn(place).get(place)
+function notAsDrafted({ main, branch }: Clashing, touched: readonly Touch[]): readonly NotDrafted[] {
+  const places = [...new Set(touched.flatMap((t) => ('writes' in t && (t.what === 'content' || t.what === 'existence') ? [t.writes] : [])))], drafted = new Map(places.flatMap((p) => [...branch.file.contentIn(p)])), merged = new Map(places.flatMap((p) => [...main.file.contentIn(p)]))
+  return [...new Set([...merged.keys(), ...drafted.keys()])].flatMap((place) => {
+    const says = merged.get(place) ?? saidAt(main, place)
+    return says === (drafted.get(place) ?? saidAt(branch, place)) ? [] : [{ place, says, shownAt: main.file.shownAt(place) ?? branch.file.shownAt(place) ?? 'a place that was deleted', now: cellAt(main, place) }]
+  })
+}
+export function movedByBoth({ main, branch, context }: Clashing, { pieces: edits, agreed }: Pick<Fitting, 'pieces' | 'agreed'>, now: string, movers: ReadonlyMap<string, Change>): readonly Found[] {
   if (movers.size === 0 || edits.length === 0) return []
   let meant: readonly Touch[] = []
   const changes = [...new Set(edits.flatMap((e) => e.theirs))], tried = main.file.accept(edits.map((e) => e.edit), { now, fresh: 'no' }, { meant: (touches) => { meant = touches; return undefined } }, 'undo')
   if ('refusal' in tried) return []
   const { places, errors } = main.file.changed(tried, everything()), labels = labelsOver(main, meant, places, changes), failing = errors.map(({ place, error }) => { const at = main.file.placeOf(place); return { shownAt: place, error, at, now: cellAt(main, at) } })
+  const apart = notAsDrafted({ main, branch, context }, tried.touched)
   main.file.takeBack(tried)
+  const odd = apart.filter(({ place, says }) => !agreed.has(place) && says !== saidAt(main, place))
+  const shownApart = new Set<Place>([...odd.map((o) => o.place), ...agreed])
   const had = new Set(branch.after(0).flatMap((c) => branch.file.changed(c.recorded, everything()).errors.map((e) => branch.file.placeOf(e.place))))
-  const both = places.filter((c) => c.now !== undefined && c.wrote === undefined && movers.has(c.place)), wrong = failing.filter((e) => !had.has(e.at) && cellAt(main, e.at)?.error !== e.error)
-  const odd = places.filter(({ place, wrote, now: merged }) => wrote === true && merged !== undefined && !agreed.has(place) && !isAs(merged, cellAt(branch, place)) && !isAs(merged, cellAt(main, place)))
+  const both = [...new Map(places.filter((c) => c.now !== undefined && movers.has(c.place) && (c.wrote === undefined || (!shownApart.has(c.place) && cellAt(branch, c.place)?.value !== c.now.value))).map((c) => [c.place, c])).values()], wrong = failing.filter((e) => !had.has(e.at) && cellAt(main, e.at)?.error !== e.error)
   const sidesOf = (place: Place | undefined, merged: CellReply | undefined): Sides => ({ choices: ['draft'], main: cellAt(main, place), draft: cellAt(branch, place), merged, ...changedBy(place === undefined ? undefined : movers.get(place)) })
   return [...withRest('labels', labels.map(({ place, at, shownAt, now: merged, other }) => ({ place: `label ${place}`, at, shownAt, why: `${other.byName} has put numbers under these words, in version ${other.revision}, and the merge changes what the words say`, sides: { ...sidesOf(at, merged), ...changedBy(other) }, marks: other.id }))),
     ...withRest('both', both.map((c) => ({ place: c.place, at: c.place, shownAt: c.shownAt, why: 'Both sides changed what this comes to', sides: sidesOf(c.place, c.now) }))),

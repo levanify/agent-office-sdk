@@ -1,3 +1,4 @@
+import { addAll } from '../model/extremes.ts'
 import { KeptXml, UserText, type CommentId } from '@office/core'
 import { bytesOfText, textOfBytes } from '@office/ooxml'
 import type { Comment, Link, LinkId, Source, SourceId } from '@office/draw'
@@ -95,7 +96,7 @@ export class Recording {
     const here = this.sheet(sheet), before = here.parts
     if (before[name] === next) return
     this.book.putPart(sheet, name, next)
-    this.#back.push(...partSteps(sheet, before, here.parts).filter((step) => !('items' in step) || step.items.length > 0))
+    addAll(this.#back, partSteps(sheet, before, here.parts).filter((step) => !('items' in step) || step.items.length > 0))
   }
   readonly rowSizes = (sheet: SheetId, next: ReadonlyMap<RowKey, LineSize | undefined>): void => {
     const items = [...next].flatMap(([row, size]) => {

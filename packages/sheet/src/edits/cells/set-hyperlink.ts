@@ -1,4 +1,5 @@
 import { defineEdit, isRefusal, record, refuse, UserText, type NonEmpty, type Touch } from '@office/core'
+import { mayOpen } from '@office/draw'
 import { z } from 'zod'
 import { clearCellsIn } from '../../changing/clearing.ts'
 import { hereOf, spotsIn, within } from '../../changing/edit-parts.ts'
@@ -19,7 +20,7 @@ import type { CellStyle } from '../../model/style.ts'
 import type { SheetReader, WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const safe = /^(https?:\/\/|mailto:|tel:)[^\s]+$/i, linkColour = 10, most = 1_000
+const linkColour = 10, most = 1_000
 const isEmpty = (sheet: SheetReader, area: Area): boolean => { const cell = sheet.cell(area.fromRow, area.fromColumn); return cell === undefined || cell.typed === null && cell.formula === undefined && cell.spilledFrom === undefined }
 const looksLinked = ({ font }: CellStyle): boolean => font.underline === 'single' && font.colour !== undefined && 'theme' in font.colour && font.colour.theme === linkColour
 export const setHyperlink = defineEdit<WorkbookReader, Workbook>()({
@@ -30,7 +31,6 @@ export const setHyperlink = defineEdit<WorkbookReader, Workbook>()({
   }),
   stored: record({ sheet: SheetId, area: Area, link: record({ to: UserText, inside: z.boolean(), tip: UserText.optional() }).nullable(), shows: UserText.optional() }),
   refuses: writeReasons,
-  results: 'not read',
   resolve: (book, { at, to, place, tip }) => {
     const found = locate(book, at)
     if (isRefusal(found)) return found
@@ -40,7 +40,7 @@ export const setHyperlink = defineEdit<WorkbookReader, Workbook>()({
     if (to === null) return { ...here, link: null }
     const target = place === undefined ? undefined : book.names.some((n) => n.name.toLowerCase() === place.toLowerCase()) ? place : locate(book, place)
     if (isRefusal(target)) return target
-    if (to !== undefined && !safe.test(to)) return refuse('invalid', 'A link leads to a web page, an email address or a telephone number, such as https://example.com/. Others could run something')
+    if (to !== undefined && !mayOpen(to)) return refuse('invalid', 'A link leads to a web page, an email address or a telephone number, such as https://example.com/. Others could run something')
     const leads = target === undefined ? to ?? '' : typeof target === 'string' ? target : nameOf(target.sheet, target.box)
     return { ...here, link: { to: words(leads), inside: target !== undefined, ...(tip === undefined ? {} : { tip: words(tip) }) }, ...(isEmpty(found.sheet, found.area) ? { shows: words(leads.replace(/^mailto:/i, '')) } : {}) }
   },

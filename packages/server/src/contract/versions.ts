@@ -11,7 +11,10 @@ export interface Spoken {
   readonly headers: ReadonlyMap<string, string>
 }
 
-export class WrongVersions extends Error { constructor(readonly code: 'order' | 'too_early', message: string) { super(message) } }
+export class WrongVersions extends Error {
+  readonly code: 'order' | 'too_early'
+  constructor(code: 'order' | 'too_early', message: string) { super(message); this.code = code }
+}
 export class Versions {
   readonly #old: readonly OldVersion[]
   readonly #now: () => Date

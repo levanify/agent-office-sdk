@@ -1,3 +1,4 @@
+import { largest } from '../model/extremes.ts'
 import type { ErrorValue, Scalar } from '../model/cell.ts'
 import type { Desk } from './desk.ts'
 import { eachPlace, judged, type Condition } from './placing.ts'
@@ -62,7 +63,7 @@ export function countWhere(desk: Desk, conditions: readonly Condition[]): number
   if (index !== undefined) return index.count(index.choose(judge), range.start, range.start + rows * columns - 1)
   let count = 0, seen = 0
   if (asked.length === 1) { desk.visit(range, (value) => { seen++; if (judge.fits(value)) count++; return undefined }); return judge.fits(null) ? count + rows * columns - seen : count }
-  const reaches = conditions.map((c) => desk.extent(c.range)), reach = { rows: Math.max(...reaches.map((r) => r.rows)), columns: Math.max(...reaches.map((r) => r.columns)) }
+  const reaches = conditions.map((c) => desk.extent(c.range)), reach = { rows: largest(reaches.map((r) => r.rows), 0), columns: largest(reaches.map((r) => r.columns), 0) }
   eachPlace(desk, asked, reach, () => { count++; return true })
   return asked.every((a) => a.judge.fits(null)) ? count + rows * columns - reach.rows * reach.columns : count
 }

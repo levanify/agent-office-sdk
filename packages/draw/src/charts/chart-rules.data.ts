@@ -32,7 +32,7 @@ export const placeWords: ReadonlyMap<LabelPlace, string> = new Map([
 export const contentWords: ReadonlyMap<LabelContent, string> = new Map([
   ['key', 'c:showLegendKey'], ['value', 'c:showVal'], ['category', 'c:showCatName'], ['series', 'c:showSerName'], ['percent', 'c:showPercent'], ['size', 'c:showBubbleSize'],
 ])
-export const limits = { series: 255, points: 1_048_576, gap: [0, 500], overlap: [-100, 100], hole: [1, 90], turned: [0, 360], scale: [0, 300], log: [2, 1000], markerSize: [2, 72] } as const
+export const limits = { series: 255, points: 1_048_576, log: [2, 1000], markerSize: [2, 72] } as const
 export const builtInUnits: ReadonlyMap<number, string> = new Map([[100, 'hundreds'], [1_000, 'thousands'], [10_000, 'tenThousands'], [100_000, 'hundredThousands'], [1_000_000, 'millions'], [10_000_000, 'tenMillions'], [100_000_000, 'hundredMillions'], [1_000_000_000, 'billions'], [1_000_000_000_000, 'trillions']])
 
 export const uris = {

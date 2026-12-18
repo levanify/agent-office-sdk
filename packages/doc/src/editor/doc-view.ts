@@ -293,7 +293,7 @@ export class DocView {
   #refused(message: string, edits: readonly RawEdit[], says: string): boolean {
     const allows = /"(\w+)": true/.exec(message)?.[1]
     if (allows === undefined || edits.some((e) => e[allows] === true)) return false
-    this.send({ kind: 'ask', question: { kind: 'confirm', says, yes: 'Do it anyway', message: plainMessage(message), edits: edits.map((e) => ({ ...e, [allows]: true })) } })
+    this.send({ kind: 'ask', question: { kind: 'confirm', says, title: `${says}?`, yes: 'Do it anyway', no: 'Cancel', message: plainMessage(message), edits: edits.map((e) => ({ ...e, [allows]: true })) } })
     return true
   }
   readonly edit = (edits: readonly RawEdit[], says: string, after?: After): boolean => {

@@ -4,7 +4,7 @@ import { LinkInput, type Link } from '@office/draw'
 import { placeFrom, refuse, type NonEmpty, type Refusal, type Touch } from '@office/core'
 import { quotedSheet, readSpot, writeBox } from '../model/address.ts'
 import { sizeOf } from '../model/boxes.ts'
-import { readAreaName } from '../model/place.ts'
+import { placeOfCell, readAreaName } from '../model/place.ts'
 import { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { putWrites } from './put-writes.ts'
@@ -34,9 +34,14 @@ export function putLinks(to: Recording, links: readonly Link[]): void {
   }
   to.citedLinks(links.map((l) => [l.id, l]))
 }
-export function linkedTouches(book: WorkbookReader, links: readonly Pick<Link, 'at' | 'value'>[]): NonEmpty<Touch> {
+export function linkedTouches(book: WorkbookReader, links: readonly Pick<Link, 'at' | 'value' | 'format' | 'ownFormat'>[]): NonEmpty<Touch> {
   const touches = new Touches(book)
-  for (const link of links) { const at = spotOfLink(link.at); if (at !== undefined) touches.contents(at.sheet, [coming(at.row, at.column, { typed: link.value })]) }
+  for (const link of links) {
+    const at = spotOfLink(link.at), sheet = at === undefined ? undefined : book.sheet(at.sheet), format = link.ownFormat ?? link.format
+    if (at === undefined || sheet === undefined) continue
+    touches.contents(at.sheet, [coming(at.row, at.column, { typed: link.value })])
+    if (format !== undefined && format !== book.style(sheet.cell(at.row, at.column)?.style ?? inheritedStyle(sheet, at.row, at.column)).numberFormat) for (const what of ['format', 'meaning'] as const) touches.writes(placeOfCell(at.sheet, at.row, at.column), what)
+  }
   return touches.done({ uses: placeFrom('links'), what: 'existence' })
 }
 export const withPlaces = (book: WorkbookReader, links: readonly Link[]): readonly Link[] => links.map((l) => ({ ...l, at: book.margin.links.find((x) => x.id === l.id)?.at ?? l.at }))

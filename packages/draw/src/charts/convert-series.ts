@@ -1,5 +1,5 @@
 import { child, element, elementsOf, withChildren, type Element } from '@office/ooxml'
-import { orderOf } from './assembled.ts'
+import { orderOf, standsOnce, valueOf } from './assembled.ts'
 import type { Drawn, KindRule } from './chart-rules.data.ts'
 import { kindRules } from './chart-rules.data.ts'
 import type { Dots, Labels, Line, PointStyle } from './chart-spec.ts'
@@ -33,7 +33,11 @@ export function labelsFor(labels: Labels | undefined, rule: KindRule): Labels | 
   return { ...labels, shows: lost ? ['value'] : shows, place, points }
 }
 const losable: ReadonlySet<string> = new Set(['c:trendline', 'c:errBars'])
-export const lostPieces = (s: Line | Dots, drawn: Drawn): readonly string[] => { const allowed = orderOf(kindRules[drawn].series); return s.kept.filter((k) => losable.has(k.name) && !allowed.includes(k.name)).map((k) => (k.name === 'c:trendline' ? 'a trend line' : 'error bars')) }
+function keptFor(kept: readonly Element[], drawn: Drawn): readonly Element[] {
+  const { series } = kindRules[drawn], allowed = new Set(orderOf(series)), upright = kept.find((k) => k.name === 'c:errBars' && valueOf(k, 'c:errDir') !== 'x')
+  return kept.filter((k) => allowed.has(k.name) && (k.name !== 'c:errBars' || !standsOnce(series, k.name) || k === upright))
+}
+export const lostPieces = (s: Line | Dots, drawn: Drawn): readonly string[] => { const stays = keptFor(s.kept, drawn); return s.kept.filter((k) => losable.has(k.name) && !stays.includes(k)).map((k) => (k.name === 'c:trendline' ? 'a trend line' : 'error bars')) }
 
 function pointsFor(points: readonly PointStyle[], from: Drawn, to: Drawn): readonly PointStyle[] {
   return points.flatMap((p): readonly PointStyle[] => {
@@ -48,10 +52,10 @@ type Styled = Omit<Line, 'values' | 'ownLabels'>
 export function styledFor<S extends Styled>(s: S, from: Drawn, to: Drawn): S {
   const before = kindRules[from], rule = kindRules[to]
   if (before.series === rule.series) return { ...s, labels: labelsFor(s.labels, rule) }
-  const allowed = orderOf(rule.series), colour = mainColour(s.look, s.marker, from), plain = seriesLook(to, s.number)
+  const colour = mainColour(s.look, s.marker, from), plain = seriesLook(to, s.number)
   const round = to === 'pie' || to === 'rings', look = colour === undefined || round || to === 'dots' ? plain : paintedWith(plain, colour, to)
   const marker = !rule.marker ? undefined : s.marker ?? (to === 'line' ? noMarker() : withColour(colour, s.number))
-  const kept = s.kept.filter((k) => allowed.includes(k.name) && k.name !== 'c:invertIfNegative')
+  const kept = keptFor(s.kept, to).filter((k) => k.name !== 'c:invertIfNegative')
   return { ...s, look, marker, smooth: rule.smooth && s.smooth, points: pointsFor(s.points, from, to), labels: labelsFor(s.labels, rule), kept: [...seriesKept(to).filter((k) => !kept.some((x) => x.name === k.name)), ...kept] }
 }
 export const dotMarker = (colour: Element): Element => element('c:marker', {}, [element('c:symbol', { val: 'circle' }), element('c:size', { val: 8 }), element('c:spPr', {}, [filledWith(colour), element('a:ln', {}, [element('a:noFill')])])])

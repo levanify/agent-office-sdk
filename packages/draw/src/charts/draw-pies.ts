@@ -34,10 +34,11 @@ function spread(list: readonly Placed[], frame: Frame): readonly Placed[] {
   const out: Placed[] = []
   for (const right of [true, false]) {
     const side = list.filter((p) => p.outside && !p.label.moved && (p.label.at.x >= p.slice.x) === right).map((p) => ({ p, height: p.label.written.height, top: p.label.at.y - p.label.written.height * (p.label.at.down === 'start' ? 0 : p.label.at.down === 'middle' ? 0.5 : 1) })).sort((a, b) => a.top - b.top)
+    const needed = side.reduce((sum, { height }) => sum + height, 0), squeezed = Math.min(1, (frame.height - (side.at(-1)?.height ?? 0)) / Math.max(1, needed - (side.at(-1)?.height ?? 0)))
     let floor = frame.y
-    const tops = side.map(({ top, height }) => { const t = Math.max(top, floor); floor = t + height; return t })
+    const tops = side.map(({ top, height }) => { const t = Math.max(top, floor); floor = t + height * squeezed; return t })
     let ceiling = frame.y + frame.height
-    for (let i = side.length - 1; i >= 0; i--) { const height = side[i]?.height ?? 0; tops[i] = Math.min(tops[i] ?? 0, ceiling - height); ceiling = tops[i] ?? 0 }
+    for (let i = side.length - 1; i >= 0; i--) { const height = side[i]?.height ?? 0; tops[i] = Math.min(tops[i] ?? 0, ceiling - height); ceiling = (tops[i] ?? 0) + height * (1 - squeezed) }
     side.forEach(({ p, height }, i) => { out.push({ ...p, label: { ...p.label, at: { ...p.label.at, y: (tops[i] ?? 0) + height / 2, down: 'middle' } } }) })
   }
   return [...out, ...list.filter((p) => !p.outside || p.label.moved)]

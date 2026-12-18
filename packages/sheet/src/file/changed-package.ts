@@ -5,6 +5,7 @@ import { relationKinds, typesByPath } from './part-kinds.data.ts'
 const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
 export const sameBytes = (a: Uint8Array | undefined, b: Uint8Array | undefined): boolean => a === b || (a !== undefined && b !== undefined && a.length === b.length && a.every((n, i) => n === b[i]))
 const typeFor = (path: string): string | undefined => typesByPath.find(([pattern]) => pattern.test(`/${path}`))?.[1]
+const ownOfChart: ReadonlySet<string> = new Set(['chartStyle', 'chartColorStyle', 'chartUserShapes'])
 export class ChangedPackage {
   readonly #parts: OfficePackage
   readonly #types: ReadonlyMap<string, string>
@@ -49,7 +50,7 @@ export class ChangedPackage {
     if (bytes === undefined) return path
     this.put(to, bytes, this.#parts.contentType(path))
     for (const r of this.#parts.relations(path)) {
-      const own = relationKind(r) === 'chartStyle' || relationKind(r) === 'chartColorStyle' ? this.copy(r.target, r.target.replace(/(?<!\d)\d*(\.\w+)$/, '#$1')) : r.target
+      const own = ownOfChart.has(relationKind(r)) ? this.copy(r.target, r.target.replace(/(?<!\d)\d*(\.\w+)$/, '#$1')) : r.target
       this.#parts.setRelations(to, [...this.#parts.relations(to), { ...r, target: own }])
     }
     return to

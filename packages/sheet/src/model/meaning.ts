@@ -1,3 +1,4 @@
+import { largest } from './extremes.ts'
 import { shownValue, type Cell, type Result } from './cell.ts'
 import type { ColumnKey, RowKey } from './ids.ts'
 import type { SheetReader, WorkbookReader } from './workbook.ts'
@@ -44,7 +45,7 @@ function blocksFrom(kinds: ReadonlyMap<number, RowKind>, units: ReadonlyMap<numb
     } else if (kind === 'body') { if (open === undefined) open = { top: at, headings: at - 1, bottom: at }; else open = { ...open, bottom: at } }
   }
   if (open !== undefined) blocks.push(open)
-  return { blocks, kinds, units, labels: rows.filter(([at, kind]) => kind === 'label' && blockIn(blocks, at) === undefined).map(([at]) => at), end: Math.max(0, ...rows.slice(-1).map(([at, kind]) => (kind === 'label' ? at : at + 1))) }
+  return { blocks, kinds, units, labels: rows.filter(([at, kind]) => kind === 'label' && blockIn(blocks, at) === undefined).map(([at]) => at), end: largest(rows.slice(-1).map(([at, kind]) => (kind === 'label' ? at : at + 1)), 0) }
 }
 function allKinds(book: WorkbookReader, sheet: SheetReader): Map<number, RowKind> {
   const kinds = new Map<number, RowKind>()
@@ -129,12 +130,15 @@ export function isRemark(sheet: SheetReader, layout: SheetLayout, row: number, c
   const key = sheet.rows.keyAt(row)
   return key !== undefined && layout.kinds.get(row) === 'body' && standsAfterNumbers(sheet, key, column)
 }
-export function unitsOver(layout: SheetLayout, rows: { readonly fromRow: number; readonly toRow: number }): readonly string[] {
-  const lastFor = (row: number): number => { const block = blockAt(layout, row); return block === undefined ? row : reach(block) }, last = lastFor(rows.toRow)
-  return [...layout.units].flatMap(([at, { table, line }]) => {
-    if (at > last || (layout.kinds.get(at) ?? 'blank') === 'blank') return []
-    const cover = coveredBy(layout, at), from = Math.max(rows.fromRow, cover.from), to = Math.min(rows.toRow, cover.to), covers = from <= to && at <= lastFor(to), isHere = at >= rows.fromRow && at <= rows.toRow
-    if (!covers && !isHere) return []
-    return [...(covers ? table : []), ...(isHere ? line : [])]
-  })
+interface Rows { readonly fromRow: number; readonly toRow: number }
+export function unitsOver(layout: SheetLayout, { fromRow, toRow }: Rows): readonly string[] {
+  const lastFor = (row: number): number => { const block = blockAt(layout, row); return block === undefined ? row : reach(block) }, last = lastFor(toRow), found: string[] = []
+  for (const [at, { table }] of layout.units) {
+    if (at > last) break
+    if (table.length === 0 || (layout.kinds.get(at) ?? 'blank') === 'blank') continue
+    const cover = coveredBy(layout, at), from = Math.max(fromRow, cover.from), to = Math.min(toRow, cover.to)
+    if (from <= to && at <= lastFor(to)) found.push(...table)
+  }
+  return found
 }
+export const unitsBeside = (layout: SheetLayout, { fromRow, toRow }: Rows): readonly string[] => [...layout.units].flatMap(([at, { line }]) => (at >= fromRow && at <= toRow ? line : []))

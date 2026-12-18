@@ -41,7 +41,7 @@ export const setTableLayout = (table: string, to: Readonly<Record<string, unknow
 
 export interface Part { readonly from: number; readonly to: number }
 const within = (part: Part | undefined): { readonly part?: Part } => (part === undefined ? {} : { part })
-export const setText = (at: string, text: string, part?: Part): RawEdit => ({ edit: 'setText', at, text, ...within(part) })
+export const setText = (at: string, text: string, part?: Part, linksMayGo = false): RawEdit => ({ edit: 'setText', at, text, ...within(part), ...(linksMayGo ? { linksMayGo } : {}) })
 export const setTextStyle = (at: string, style: Readonly<Record<string, unknown>>, part?: Part): RawEdit => ({ edit: 'setTextStyle', at, style, ...within(part) })
 export const setParagraphStyle = (at: string, style: Readonly<Record<string, unknown>>, part?: Part): RawEdit => ({ edit: 'setParagraphStyle', at, style, ...within(part) })
 export const replaceText = (find: string, replacement: string, how: { readonly in?: readonly string[]; readonly matchCase: boolean; readonly wholeWords: boolean }): RawEdit => ({ edit: 'replaceText', find, replacement, ...how })

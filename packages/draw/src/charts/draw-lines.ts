@@ -2,12 +2,13 @@ import type { Element } from '@office/ooxml'
 import { attribute, child } from '@office/ooxml'
 import { headKinds, withHeads, type Head, type HeadSize } from '../layout/arrow-heads.ts'
 import type { Instruction, Stroke } from '../model/drawing.ts'
-import type { Dots, Group, Line } from './chart-spec.ts'
-import { numberAt, stackOf } from './chart-scales.ts'
+import type { Dots, Group, Line, Plot } from './chart-spec.ts'
+import { dotAt, isJoined, numberAt, stackOf, type Blanks } from './chart-scales.ts'
+import { extentOf } from './scale.ts'
 import type { Asked } from './draw-data-labels.ts'
 import type { Drawn, Mark } from './draw-bars.ts'
 import { solidPaint, strokeOf, flatFill, type LookPainter } from './paint-looks.ts'
-import { at, type PlotSpace, type Side } from './plot-space.ts'
+import { at, clipped, type PlotSpace, type Side } from './plot-space.ts'
 import { hasLine, looksOf, symbolOf, symbolPath, symbolSize, circle, type SeriesLooks } from './point-looks.ts'
 import { themeShade } from './theme-colours.ts'
 
@@ -34,66 +35,81 @@ function pointed(path: string, stroke: Stroke, pen: Element | undefined): readon
   const drawn = withHeads(path, stroke.width, headIn(pen, 'a:headEnd'), headIn(pen, 'a:tailEnd')), thin = { colour: stroke.colour, width: stroke.width }
   return [{ kind: 'path', path: drawn.path, stroke }, ...drawn.heads.map((h): Instruction => (h.filled ? { kind: 'path', path: h.path, fill: { kind: 'solid', colour: stroke.colour } } : { kind: 'path', path: h.path, stroke: thin }))]
 }
-interface Wanted { readonly series: Line | Dots; readonly spots: readonly (Spot | undefined)[]; readonly lined: boolean; readonly marked: boolean; readonly varied: boolean; readonly joined: boolean; readonly width: number }
-function drawSeries({ series: s, spots, lined, marked, varied, joined, width }: Wanted, looks: LookPainter, inside: (spot: Spot) => boolean): Drawn {
-  const painted = looksOf(s, varied, looks.theme), instructions: Instruction[] = [], marks: Mark[] = [], pieces: Spot[][] = [[]], styled = new Set(s.points.filter((p) => p.parts.some((e) => e.name === 'c:spPr')).map((p) => p.key))
-  for (const spot of spots) { if (spot === undefined) { if (!joined) pieces.push([]) } else pieces.at(-1)?.push(spot) }
+interface Wanted { readonly series: Line | Dots; readonly spots: readonly (Spot | undefined)[]; readonly lined: boolean; readonly marked: boolean; readonly varied: boolean; readonly width: number }
+function drawSeries({ series: s, spots, lined, marked, varied, width }: Wanted, looks: LookPainter, plot: PlotSpace): Drawn {
+  const painted = looksOf(s, varied, looks.theme), strokes: Instruction[] = [], symbols: Instruction[] = [], marks: Mark[] = [], inside = inFrame(plot), pieces: Spot[][] = [[]], styled = new Set(s.points.filter((p) => p.parts.some((e) => e.name === 'c:spPr')).map((p) => p.key))
+  for (const spot of spots) { if (spot === undefined) pieces.push([]); else pieces.at(-1)?.push(spot) }
   if (lined) for (const piece of pieces) {
     const stroke = strokeOf(s.look, looks.theme, { line: painted.usual, width })
     if (piece.length < 2) continue
-    if (styled.size === 0 || s.smooth) { if (stroke !== undefined) instructions.push({ kind: 'path', path: line(piece, s.smooth), stroke: { cap: 'round', join: 'round', ...stroke } }); continue }
-    for (const [i, p] of piece.entries()) { const a = piece[i - 1], { look } = painted.point(p.key, p.row), own = strokeOf(look, looks.theme, { line: painted.usual, width }); if (a !== undefined && own !== undefined) instructions.push(...pointed(line([a, p], false), own, child(look, 'a:ln'))) }
+    if (styled.size === 0 || s.smooth) { if (stroke !== undefined) strokes.push({ kind: 'path', path: line(piece, s.smooth), stroke: { cap: 'round', join: 'round', ...stroke } }); continue }
+    for (const [i, p] of piece.entries()) { const a = piece[i - 1], { look } = painted.point(p.key, p.row), own = strokeOf(look, looks.theme, { line: painted.usual, width }); if (a !== undefined && own !== undefined) strokes.push(...pointed(line([a, p], false), own, child(look, 'a:ln'))) }
   }
   for (const p of pieces.flat()) {
     const point = painted.point(p.key, p.row), symbol = symbolOf(point.marker, s.number, marked)
     if (!inside(p)) continue
-    instructions.push(...symbolAt(point.marker, symbol, p, point.usual, looks))
+    symbols.push(...symbolAt(point.marker, symbol, p, point.usual, looks))
     marks.push({ series: s.number, row: p.row, usual: 'r', place: (place) => beside(p, symbol === 'none' ? 3 : symbolSize(point.marker) / 2 + 2, place) })
   }
-  return { instructions, marks }
+  return { instructions: [...clipped(plot.frame, strokes), ...symbols], marks }
 }
 const together = (all: readonly Drawn[]): Drawn => ({ instructions: all.flatMap((d) => d.instructions), marks: all.flatMap((d) => d.marks) })
 const inFrame = ({ frame }: PlotSpace) => (p: Spot): boolean => p.x >= frame.x - 1 && p.x <= frame.x + frame.width + 1 && p.y >= frame.y - 1 && p.y <= frame.y + frame.height + 1
 
-export function drawLines(group: Group, keys: readonly number[], plot: PlotSpace, side: Side, looks: LookPainter, blanks: 'gap' | 'zero' | 'joined'): Drawn {
-  const { categories, scale } = side, stacks = stackOf(group, keys.length)
+export function drawLines(group: Group, keys: readonly number[], plot: PlotSpace, side: Side, looks: LookPainter, blanks: Blanks): Drawn {
+  const { categories, scale } = side, stacks = stackOf(group, keys.length, blanks)
   if (categories === undefined) return { instructions: [], marks: [] }
-  const lines = new Map(group.series.map((s) => [s.number, keys.map((key, row): Spot | undefined => {
-    const v = stacks.get(s.number)?.[row]?.to ?? (blanks === 'zero' ? 0 : undefined), centre = categories.centre(row)
-    return v === undefined || Number.isNaN(centre) || (scale.log && v <= 0) ? undefined : { ...at(plot, centre, scale.place(v)), row, key }
+  const lines = new Map(group.series.map((s) => [s.number, categories.order.filter((row) => !isJoined(s.values, row, blanks)).map((row): Spot | undefined => {
+    const v = stacks.get(s.number)?.[row]?.to
+    return v === undefined || (scale.log && v <= 0) ? undefined : { ...at(plot, categories.centre(row), scale.place(v)), row, key: keys[row] ?? row }
   })])), tx = themeShade('tx1', looks.theme), extra: Instruction[] = []
   for (const e of group.kept.filter((k) => k.name === 'c:hiLowLines' || k.name === 'c:dropLines')) {
     const stroke = strokeOf(child(e, 'c:spPr'), looks.theme, { line: tx })
-    for (const row of keys.keys()) { const ys = [...lines.values()].flatMap((l) => l[row] ?? []), [first] = ys; if (first !== undefined && stroke !== undefined) extra.push({ kind: 'path', path: `M${first.x} ${Math.min(...ys.map((p) => p.y))}V${e.name === 'c:dropLines' ? plot.frame.y + plot.frame.height : Math.max(...ys.map((p) => p.y))}`, stroke }) }
+    const ends = new Map<number, Spot[]>()
+    for (const spot of [...lines.values()].flat()) if (spot !== undefined) { const there = ends.get(spot.row); if (there === undefined) ends.set(spot.row, [spot]); else there.push(spot) }
+    for (const spots of ends.values()) { const reach = extentOf([...spots.map((p) => p.y), ...(e.name === 'c:dropLines' ? [at(plot, 0, side.x.stands).y] : [])]), [first] = spots; if (first !== undefined && reach !== undefined && stroke !== undefined) extra.push({ kind: 'path', path: `M${first.x} ${reach.least}V${reach.most}`, stroke }) }
   }
   if (group.kept.some((e) => e.name === 'c:upDownBars')) looks.note('Up and down bars are left out')
-  const marked = group.kept.find((e) => e.name === 'c:marker')?.attributes['val'] === '1', drawn = together(group.series.map((s) => drawSeries({ series: s, spots: lines.get(s.number) ?? [], lined: hasLine(s.look, true), marked, varied: group.varied && group.series.length === 1, joined: blanks === 'joined', width: 2.25 }, looks, inFrame(plot))))
-  return { instructions: [...extra, ...drawn.instructions], marks: drawn.marks }
+  const marked = group.kept.find((e) => e.name === 'c:marker')?.attributes['val'] === '1', drawn = together(group.series.map((s) => drawSeries({ series: s, spots: lines.get(s.number) ?? [], lined: hasLine(s.look, true), marked, varied: group.varied && group.series.length === 1, width: 2.25 }, looks, plot)))
+  return { instructions: [...clipped(plot.frame, extra), ...drawn.instructions], marks: drawn.marks }
 }
-export function drawAreas(group: Group, keys: readonly number[], plot: PlotSpace, side: Side, looks: LookPainter): Drawn {
-  const { categories, scale } = side, stacks = stackOf(group, keys.length), instructions: Instruction[] = [], marks: Mark[] = []
+export function drawAreas(group: Group, plot: PlotSpace, side: Side, looks: LookPainter, blanks: Blanks): Drawn {
+  const { categories, scale } = side, instructions: Instruction[] = [], marks: Mark[] = []
   if (categories === undefined) return { instructions, marks }
-  const rows = keys.map((_, row) => row).filter((row) => !Number.isNaN(categories.centre(row))), low = scale.log ? scale.least : Math.min(scale.most, Math.max(scale.least, 0))
-  for (const s of group.stack === 'none' ? group.series : group.series.toReversed()) {
-    const list = stacks.get(s.number) ?? [], top = rows.map((row) => at(plot, categories.centre(row), scale.place(Math.min(scale.most, Math.max(scale.least, list[row]?.to ?? 0))))), bottom = rows.map((row) => at(plot, categories.centre(row), scale.place(Math.min(scale.most, Math.max(scale.least, group.stack === 'none' ? low : list[row]?.from ?? low)))))
-    const path = `${[...top, ...bottom.toReversed()].map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join('')}Z`
-    if (top.length > 1) instructions.push(...looks.shape(path, plot.frame, s.look, { fill: looksOf(s, false, looks.theme).usual }))
-    for (const [i, row] of rows.entries()) { const a = top[i], b = bottom[i]; if (a !== undefined && b !== undefined && list[row] !== undefined) marks.push({ series: s.number, row, usual: 'ctr', place: () => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, across: 'middle', down: 'middle' }) }) }
+  const stacks = stackOf(group, categories.count, blanks), stacked = group.stack !== 'none', shows = (v: number): boolean => v >= scale.least && v <= scale.most
+  for (const s of stacked ? group.series.toReversed() : group.series) {
+    const list = stacks.get(s.number) ?? [], runs: Edge[][] = [[]], { usual } = looksOf(s, false, looks.theme)
+    for (const row of categories.order) {
+      const part = list[row], along = categories.centre(row)
+      if (isJoined(s.values, row, blanks)) continue
+      if (part === undefined || (scale.log && part.to <= 0)) { runs.push([]); continue }
+      const top = at(plot, along, scale.place(part.to)), bottom = at(plot, along, stacked ? scale.place(part.from) : side.x.stands)
+      runs.at(-1)?.push({ top, bottom })
+      if (along >= 0 && along <= 1 && (shows(part.to) || (stacked && shows(part.from)))) marks.push({ series: s.number, row, usual: 'ctr', place: () => ({ x: top.x, y: middleInside(top.y, bottom.y, plot), across: 'middle', down: 'middle' }) })
+    }
+    for (const run of runs) if (run.length > 0) instructions.push(...looks.shape(outline(run), plot.frame, s.look, { fill: usual }))
   }
   return { instructions, marks }
 }
-export function drawDots(series: readonly Dots[], sized: boolean, style: string, share: number, varied: boolean, plot: PlotSpace, side: Side, looks: LookPainter): Drawn {
-  const { across, scale } = side
+interface Edge { readonly top: { readonly x: number; readonly y: number }; readonly bottom: { readonly x: number; readonly y: number } }
+const sliver = 1
+const outline = (run: readonly Edge[]): string => {
+  const [only] = run, wide = only !== undefined && run.length === 1 ? [-sliver, sliver].map((by) => ({ top: { ...only.top, x: only.top.x + by }, bottom: { ...only.bottom, x: only.bottom.x + by } })) : run
+  return `${[...wide.map((e) => e.top), ...wide.toReversed().map((e) => e.bottom)].map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join('')}Z`
+}
+const middleInside = (a: number, b: number, { frame }: PlotSpace): number => { const held = (y: number): number => Math.min(frame.y + frame.height, Math.max(frame.y, y)); return (held(a) + held(b)) / 2 }
+export function drawDots({ series, sized, style, scale: share = 100, varied, kept }: Extract<Plot, { readonly kind: 'dots' }>, plot: PlotSpace, side: Side, looks: LookPainter, blanks: Blanks): Drawn {
+  const { across, scale } = side, isVaried = varied && series.length === 1
   if (across === undefined) return { instructions: [], marks: [] }
-  const most = Math.max(0, ...series.flatMap((s) => (s.size?.values ?? []).map((v) => (typeof v === 'number' ? v : 0)))), widest = Math.min(plot.frame.width, plot.frame.height) * 0.25 * share
+  const most = extentOf(series.flatMap((s) => (s.size?.values ?? []).filter((v) => typeof v === 'number')))?.most ?? 0, widest = Math.min(plot.frame.width, plot.frame.height) * 0.25 * share / 100, byWidth = kept.some((e) => e.name === 'c:sizeRepresents' && e.attributes['val'] === 'w')
   return together(series.map((s) => {
-    const spots = s.keys.map((key, row): Spot | undefined => { const x = numberAt(s.x, row) ?? (s.x.values.some((v) => typeof v === 'number') ? undefined : row + 1), y = numberAt(s.y, row); return x === undefined || y === undefined || (across.log && x <= 0) || (scale.log && y <= 0) ? undefined : { ...at(plot, across.place(x), scale.place(y)), row, key } })
-    if (!sized) return drawSeries({ series: s, spots, lined: hasLine(s.look, style !== 'lineMarker' || s.look !== undefined), marked: true, varied, joined: false, width: 2.25 }, looks, inFrame(plot))
-    const painted = looksOf(s, varied, looks.theme), instructions: Instruction[] = [], marks: Mark[] = []
+    const spots = s.keys.flatMap((key, row): readonly (Spot | undefined)[] => { const dot = dotAt(s, row, blanks); return dot === undefined || (across.log && dot.x <= 0) || (scale.log && dot.y <= 0) ? (isJoined(s.y, row, blanks) ? [] : [undefined]) : [{ ...at(plot, across.place(dot.x), scale.place(dot.y)), row, key }] })
+    if (!sized) return drawSeries({ series: s, spots, lined: hasLine(s.look, style !== 'lineMarker' || s.look !== undefined), marked: true, varied: isVaried, width: 2.25 }, looks, plot)
+    const painted = looksOf(s, isVaried, looks.theme), instructions: Instruction[] = [], marks: Mark[] = []
     for (const p of spots) {
       const size = p === undefined ? undefined : numberAt(s.size, p.row)
-      if (p === undefined || size === undefined || size <= 0 || most === 0 || !inFrame(plot)(p)) continue
-      const r = Math.sqrt(size / most) * widest / 2, { look, usual } = painted.point(p.key, p.row)
+      if (p === undefined || size === undefined || size <= 0 || !inFrame(plot)(p)) continue
+      const r = (byWidth ? size / most : Math.sqrt(size / most)) * widest / 2, { look, usual } = painted.point(p.key, p.row)
       instructions.push(...looks.shape(circle(p.x, p.y, r), { x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r }, look, { fill: usual }))
       marks.push({ series: s.number, row: p.row, usual: 'r', place: (place) => beside(p, r, place) })
     }

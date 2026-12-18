@@ -5,6 +5,7 @@ import type { Drawn } from './chart-rules.data.ts'
 import type { Axes, Axis, Data, Labels, Legend, NumberLook, RowLabels, Title, Value } from './chart-spec.ts'
 import type { ChartTheme } from './theme-colours.ts'
 import { richText, withFill, withLine, withWords, words, type Colour, type DashName, type ThemeColour, type WordChange } from './looks.ts'
+import { largest } from './largest.ts'
 
 export interface House { readonly size: number; readonly background: boolean; readonly from1904?: boolean; readonly theme: () => ChartTheme }
 const accents = ['accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6'] as const
@@ -63,7 +64,7 @@ export const datesIn = (labels: RowLabels): boolean => {
 
 export const plainLabels = (place: Labels['place'], change: Partial<Labels> = {}): Labels => ({ gone: false, shows: ['value'], place, points: [], kept: [], ...change })
 export function niceFormat(values: readonly Value[]): string {
-  const all = values.filter((v) => typeof v === 'number').map((n) => Math.abs(n)), most = Math.max(0, ...all.slice(0, 5_000))
+  const all = values.filter((v) => typeof v === 'number').map((n) => Math.abs(n)), most = largest(all)
   if (all.every(Number.isInteger) || most >= 1_000) return '#,##0'
   return most >= 10 ? '#,##0.0' : '0.00'
 }

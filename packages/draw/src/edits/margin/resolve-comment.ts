@@ -10,7 +10,6 @@ export const resolveComment = defineEdit<HasMargin, WritesMargin>()({
   input: z.strictObject({ comment: CommentSaid, open: z.boolean().optional().describe('true opens it again. Leave it out to close it') }),
   stored: record({ comment: CommentId, open: z.boolean() }),
   refuses: ['deleted'],
-  results: 'not read',
   resolve: (file, { comment, open = false }) => { const on = commentSaid(file, comment); return isRefusal(on) ? on : { comment: on.id, open } },
   check: (file, { comment }) => commentThere(file, comment),
   touches: (_file, { comment }) => [{ writes: commentPlace(comment), what: 'format' }, { uses: commentPlace(comment), what: 'existence' }],

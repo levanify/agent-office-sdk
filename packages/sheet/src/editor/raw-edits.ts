@@ -58,7 +58,7 @@ export const setOutsideLinks = (workbook: string, become: 'values' | { readonly 
 export const replaceText = (to: To): RawEdit => ({ edit: 'replaceText', ...to })
 export const linkTo = (at: string, artifact: string, address: string): RawEdit => ({ edit: 'linkTo', at, artifact, address })
 export const updateLinks = (links: 'all' | readonly string[]): RawEdit => ({ edit: 'updateLinks', links })
-export const removeLink = (at: string): RawEdit => ({ edit: 'removeLink', at })
+export const removeLink = (at: string): RawEdit => ({ edit: 'removeLink', at, oldIsFine: true })
 export const citeSource = (at: string, to: To): RawEdit => ({ edit: 'citeSource', at, ...to })
 export const removeSource = (at: string): RawEdit => ({ edit: 'removeSource', at })
 export const deleteShapes = (sheet: string, shapes: readonly string[]): RawEdit => ({ edit: 'deleteShapes', sheet, shapes })

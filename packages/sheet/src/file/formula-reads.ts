@@ -1,3 +1,4 @@
+import { addAll } from '../model/extremes.ts'
 import { boxOfReference } from '../calculator/formula-reference.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { functionNamed } from '../calculator/function-list.ts'
@@ -30,7 +31,7 @@ export class FormulaReads {
     const boxes: SheetBox[] = []
     let { addIn, outside, swallows, anywhere } = nothing()
     for (const part of formula.parts) {
-      if (typeof part !== 'string') { boxes.push(...this.#boxes(part, sheet)); continue }
+      if (typeof part !== 'string') { addAll(boxes, this.#boxes(part, sheet)); continue }
       const words = this.#wordsIn(part)
       outside ||= words.outside
       swallows ||= words.unclear
@@ -39,7 +40,7 @@ export class FormulaReads {
         if (movingReads.has(name)) anywhere = true
         if (known !== undefined) { if (known.errors === 'swallowed') swallows = true; continue }
         const named = this.#named(name, sheet, deep)
-        if (named !== undefined) { swallows = true; addIn ||= named.addIn; outside ||= named.outside; boxes.push(...named.boxes) }
+        if (named !== undefined) { swallows = true; addIn ||= named.addIn; outside ||= named.outside; addAll(boxes, named.boxes) }
         else if (firstFunctions.has(name) && !changesWithTime.has(name) || laterFunctions.has(name) || sheetFunctions.has(name)) swallows = true
         else if (name !== 'TABLE') addIn = true
       }
@@ -50,9 +51,9 @@ export class FormulaReads {
         outside ||= named.outside
         swallows ||= named.swallows
         anywhere ||= named.anywhere
-        boxes.push(...named.boxes)
+        addAll(boxes, named.boxes)
       }
-      for (const name of words.tables) boxes.push(...this.#table(name))
+      for (const name of words.tables) addAll(boxes, this.#table(name))
     }
     return { boxes, addIn, outside, swallows: swallows || formula.kind === 'data_table', anywhere }
   }

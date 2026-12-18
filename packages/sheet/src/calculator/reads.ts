@@ -73,7 +73,7 @@ export class Reads {
     })
     return `${seen.size}:${a}:${b}`
   }
-  #stamps(node: CellNode, ranges: readonly Range[]): string { return this.#desk.stampsOf(node, [...(this.#standing.reachOf(node)?.asks ?? node.program?.pattern?.asks ?? []), ...(node.kind === 'spilling' ? ['merges' as const] : [])], ranges) }
+  #stamps(node: CellNode, ranges: readonly Range[]): string { return this.#desk.stampsOf(node, [...this.#standing.declared(node), ...(node.kind === 'spilling' ? ['merges' as const] : [])], ranges) }
   #contentOf(node: CellNode): string {
     const { kind, state, value, program } = node
     if (kind === 'typed') return token(value)

@@ -14,12 +14,11 @@ export function typedIn(formula: string): Value { const [, words, number] = /T\(
 export const rowsMissing = 'This chart leaves out rows that were added to its data', notInOrder = 'Low, middle and high are not in order: '
 export const kindNames = { bridge: 'Bridge', football_field: 'Football field', stacked_totals: 'Stacked columns with totals', growth: 'Line with growth', averages: 'Average lines' } as const
 export const titles = { left: 'Rows left out', labels: 'Labels', numbers: 'Numbers', stacked: 'Stacked numbers', from: 'Arrow from row', to: 'Arrow to row', periods: 'Periods', start: 'Start', end: 'End', rate: 'Growth a year', lift: 'Arrow stands above by', average: 'Average' } as const
-const longest = 6_000, longestCode = 200
+const longestCode = 200
 const withCode = (cell: string, code: string | undefined): string => (code === undefined || code === 'General' || code.length > longestCode ? cell : `TEXT(${cell},"${code.replaceAll('"', '""')}")`)
 export const codesIn = (formula: string): ReadonlyMap<string, string> => new Map([...formula.matchAll(/TEXT\(([^,()]+),"((?:[^"]|"")*)"\)/g)].map(([, cell, code]) => [(cell ?? '').replaceAll('$', ''), (code ?? '').replaceAll('""', '"')]))
 
-const hiddenIn = (run: SourceRun): 'none' | 'said' | 'many' => (run.hidden === undefined ? 'none' : run.hidden.length <= longest ? 'said' : 'many')
-const without = (name: 'COUNT' | 'SUM', run: SourceRun): string => (hiddenIn(run) === 'many' ? `SUBTOTAL(${name === 'COUNT' ? 102 : 109},${run.all})` : `${name}(${run.all})${hiddenIn(run) === 'said' ? `-${name}(${run.hidden ?? ''})` : ''}`)
+const without = (name: 'COUNT' | 'SUM', { all, hidden }: SourceRun): string => (hidden === 'many' ? `SUBTOTAL(${name === 'COUNT' ? 102 : 109},${all})` : `${name}(${all})${hidden.map((group) => `-${name}(${group})`).join('')}`)
 
 class Block {
   readonly #plan: DataPlan
@@ -70,7 +69,7 @@ class Block {
     const sum = (i: number): string => { const run = given[i]?.run; return run === undefined ? `SUM(${this.#run({ is: 'given', at: i })})` : without('SUM', run) }
     if (of === 'total') return `(${stacked.map(sum).join('+')})/COUNT(${this.#run({ is: 'stacked_total' })})`
     const run = given[of]?.run
-    return run === undefined ? `AVERAGE(${this.#run({ is: 'given', at: of })})` : hiddenIn(run) === 'none' ? `AVERAGE(${run.all})` : `(${without('SUM', run)})/(${without('COUNT', run)})`
+    return run === undefined ? `AVERAGE(${this.#run({ is: 'given', at: of })})` : run.hidden.length === 0 ? `AVERAGE(${run.all})` : `(${without('SUM', run)})/(${without('COUNT', run)})`
   }
   #slot(g: Given, i: number, blank: '""' | 'NA()'): DataCell {
     const ref = g.run?.cells[i], format = g.formats[i]

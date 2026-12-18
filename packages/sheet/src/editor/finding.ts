@@ -1,3 +1,4 @@
+import { addAll } from '../model/extremes.ts'
 import { NumberFormats } from '@office/draw'
 import type { RawEdit } from '@office/core'
 import { columnLetters, quotedSheet } from '../model/address.ts'
@@ -46,7 +47,7 @@ export function* findIn(book: WorkbookReader, sheets: readonly SheetReader[], wa
       count++
       if (list.length + found.length < mostMatches) found.push({ sheet: sheet.id, at, shown, typed })
     }
-    list.push(...found.sort((a, b) => (a.at.row === b.at.row ? a.at.column - b.at.column : a.at.row - b.at.row)))
+    addAll(list, found.sort((a, b) => (a.at.row === b.at.row ? a.at.column - b.at.column : a.at.row - b.at.row)))
   }
   return { list, count }
 }

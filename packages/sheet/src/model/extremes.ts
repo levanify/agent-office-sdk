@@ -8,3 +8,4 @@ export function smallest(numbers: Iterable<number>, most: number): number {
   for (const n of numbers) if (n < found) found = n
   return found
 }
+export function addAll<T>(list: T[], more: Iterable<T>): void { for (const one of more) list.push(one) }

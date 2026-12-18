@@ -1,6 +1,6 @@
 import { placeFrom, type RawEdit } from '@office/core'
 import type { Frame } from '@office/draw'
-import { Writer, WritingPointer, samePlace, type Clip, type Erasing, type Point, type Spot, type Stretch, type WritingHost, type WrittenText } from '@office/draw/editor'
+import { Writer, WritingPointer, besideWords, samePlace, type Clip, type Erasing, type Point, type Spot, type Stretch, type WritingHost, type WrittenText } from '@office/draw/editor'
 import type { TextStyleInput } from '../model/style-input.ts'
 import { readBlockId } from '../model/ids.ts'
 import { copiedHtml } from './copy-html.ts'
@@ -85,6 +85,11 @@ export class DocWriting implements WritingHost {
   readonly reveal = (spot: Spot): void => { this.#view.reveal(spot) }
   readonly begins = (block: string): void => { this.#view.drafts.begins(block) }
   readonly ends = (): void => { this.#view.drafts.ends() }
+  get cardAt(): { readonly x: number; readonly y: number } | undefined {
+    const { desk } = this.#view, { mark } = this.writer
+    return desk === undefined || mark === undefined ? undefined : besideWords({ x: mark.x, top: mark.y, bottom: mark.y + mark.height }, desk)
+  }
+  readonly waits = (): boolean => this.#view.drafts.overLink !== undefined
   readonly fitted = (): void => { this.#view.drafts.fitted() }
   #save(over: Stretch, { edits, after }: Made, says: string, text: string): Spot | undefined {
     if (edits.length > 0 && !this.#view.drafts.send({ over, text, says, edits })) return undefined

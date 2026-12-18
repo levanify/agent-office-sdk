@@ -7,6 +7,7 @@ import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { clearing } from './clearing.ts'
 import type { Here } from './edit-parts.ts'
+import { heldOn, whyTogether } from './kept-apart.ts'
 import { whyNotFrozen } from './paste.ts'
 import { putWrites } from './put-writes.ts'
 import type { Recording } from './recording.ts'
@@ -15,7 +16,7 @@ import { locateCell } from './where.ts'
 import { blockOf, nameOf, whyGuarded, whyNotWrite, type Spot, type WhyNot, type WriteReason } from './writing.ts'
 import { spotsIn } from './edit-parts.ts'
 
-export const tableReasons = ['deleted', 'not_allowed', 'other_sheet', 'would_cover', 'missing_number', 'unconfirmed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked'] as const
+export const tableReasons = ['deleted', 'not_allowed', 'in_the_way', 'other_sheet', 'would_cover', 'missing_number', 'unconfirmed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked'] as const
 export interface Inputs { readonly row: Reference | undefined; readonly column: Reference | undefined }
 export interface Existing { readonly box: Box; readonly area: Area; readonly inputs: Inputs }
 const mostResults = 10_000
@@ -44,7 +45,7 @@ export function resultsIn({ sheet, box, whole }: Located): Area | Refusal<'inval
   return (rows - 1) * (columns - 1) > mostResults ? refuse('invalid', `A sensitivity table may have ${mostResults} results, and this one has ${(rows - 1) * (columns - 1)}`) : area
 }
 export interface TableChange { readonly old: Area | undefined; readonly next: Area | undefined; readonly kept: readonly Spot[]; readonly mayCover: boolean; readonly oldIsFine: boolean }
-export function whyNotTable(book: WorkbookReader, sheet: SheetReader, { old, next, kept, mayCover, oldIsFine }: TableChange): WhyNot<WriteReason | 'would_cover' | 'missing_number' | 'unconfirmed'> | undefined {
+export function whyNotTable(book: WorkbookReader, sheet: SheetReader, { old, next, kept, mayCover, oldIsFine }: TableChange): WhyNot<WriteReason | 'in_the_way' | 'would_cover' | 'missing_number' | 'unconfirmed'> | undefined {
   const was = old === undefined ? undefined : boxIn(sheet, old), box = next === undefined ? undefined : boxIn(sheet, next), guarded = whyGuarded(sheet, 'changing sensitivity tables')
   if (old !== undefined && was === undefined || next !== undefined && box === undefined) return { reason: 'deleted', message: 'A part of that table is not there any more. Read the sheet again' }
   if (guarded !== undefined) return guarded
@@ -53,6 +54,8 @@ export function whyNotTable(book: WorkbookReader, sheet: SheetReader, { old, nex
   const fresh = spotsIn(sheet, box).filter((s) => { const block = blockOf(sheet, s); return was === undefined || block === undefined || block.kind !== 'data_table' || !crosses(block.box, was) })
   const merge = sheet.parts.merges.flatMap((m) => boxIn(sheet, m) ?? []).find((m) => crosses(m, box)), open = new Set(fresh.map((s) => `${s.row}/${s.column}`)), filled = mayCover ? undefined : clearing({ sheet, box }).find((s) => open.has(`${s.row}/${s.column}`))
   if (merge !== undefined) return { reason: 'covered', message: `${nameOf(sheet, merge)} is a merged cell. Split it first with mergeCells` }
+  const apart = whyTogether(sheet, [{ kind: 'data_table', box }], heldOn(sheet).filter((h) => !(h.kind === 'data_table' && was !== undefined && crosses(h.box, was))))
+  if (apart !== undefined) return apart
   const filledBox = filled === undefined ? undefined : boxIn(sheet, { fromRow: filled.row, toRow: filled.row, fromColumn: filled.column, toColumn: filled.column })
   return filledBox !== undefined ? { reason: 'would_cover', message: `The results would cover ${nameOf(sheet, filledBox)}, which is filled. Choose another place, or add "mayCover": true if that may go` } : whyNotWrite(book, sheet.id, fresh)
 }

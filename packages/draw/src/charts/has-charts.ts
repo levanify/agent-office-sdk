@@ -19,15 +19,18 @@ export interface CellBlock {
   readonly waits?: ((row: number, column: number) => boolean) | undefined
   readonly from: (top: number, left: number, bottom: number, right: number) => string | undefined
 }
+export const wholeChart = (charts: Pick<ChartReader, 'files' | 'whole'>, at: string): ChartFiles | undefined => (charts.whole ?? charts.files)(at)
 export interface ChartReader<On = never> {
   readonly find: (address: string) => UserText | Refusal<'invalid'>
   readonly files: (at: string) => ChartFiles | undefined
   readonly held: (at: string) => ChartFiles | undefined
+  readonly whole?: (at: string) => ChartFiles | undefined
   readonly house: (at: string) => House
   readonly fresh: (files: ChartFiles) => ChartFiles
   readonly cells: (address: string, context: Context) => CellBlock | Refusal<'invalid'> | undefined
   readonly seat: (wanted: WantedSeat<On>, context: Context) => ChartSeat | Refusal<'invalid'>
   readonly seatOf: (at: string) => ChartSeat | undefined
+  readonly copied?: (seat: ChartSeat, from: string) => ChartSeat
   readonly isRoom: (seat: ChartSeat) => boolean
   readonly gapOf?: (seat: ChartSeat) => Place | undefined
 }

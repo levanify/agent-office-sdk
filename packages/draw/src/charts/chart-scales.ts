@@ -1,10 +1,26 @@
 import { calendarOf } from '../locale/number-format.ts'
-import type { Axes, Axis, ChartSpec, Data, Group, Plot } from './chart-spec.ts'
+import { child } from '@office/ooxml'
+import { valueOf } from './assembled.ts'
+import { uris } from './chart-rules.data.ts'
+import type { Axes, Axis, ChartSpec, Data, Dots, Group, Plot } from './chart-spec.ts'
+import { extensionIn } from './extensions.ts'
 import { bounded, extentOf, type Extent } from './scale.ts'
 
 export interface Stacked { readonly from: number; readonly to: number }
 export const numberAt = (data: Data | undefined, i: number): number | undefined => { const v = data?.values[i]; return typeof v === 'number' ? v : undefined }
-export type Blanks = ChartSpec['blanks']
+export interface Blanks { readonly empty: ChartSpec['blanks']; readonly error: ChartSpec['blanks'] }
+export function blanksOf({ blanks, keptInside }: ChartSpec): Blanks {
+  const asBlank = valueOf(child(extensionIn(keptInside, uris.gaps), 'c16r3:dataDisplayOptions16'), 'c16r3:dispNaAsBlank')
+  return { empty: blanks, error: asBlank === '1' ? blanks : 'joined' }
+}
+const shownAs = (data: Data | undefined, i: number, blanks: Blanks): ChartSpec['blanks'] => (typeof data?.values[i] === 'string' ? blanks.error : blanks.empty)
+export const numberOrZero = (data: Data | undefined, i: number, blanks: Blanks): number | undefined => numberAt(data, i) ?? (shownAs(data, i, blanks) === 'zero' ? 0 : undefined)
+export const isJoined = (data: Data | undefined, i: number, blanks: Blanks): boolean => numberAt(data, i) === undefined && shownAs(data, i, blanks) === 'joined'
+export interface Dot { readonly x: number; readonly y: number }
+export function dotAt(s: Dots, row: number, blanks: Blanks): Dot | undefined {
+  const x = numberAt(s.x, row) ?? (s.x.values.some((v) => typeof v === 'number') ? undefined : row + 1), y = numberOrZero(s.y, row, blanks)
+  return x === undefined || y === undefined ? undefined : { x, y }
+}
 export function stackOf(group: Group, count: number, blanks: Blanks): ReadonlyMap<number, readonly (Stacked | undefined)[]> {
   const bars = group.kind === 'column' || group.kind === 'bar', out = new Map<number, (Stacked | undefined)[]>(group.series.map((s) => [s.number, []]))
   for (let i = 0; i < count; i++) {
@@ -12,7 +28,7 @@ export function stackOf(group: Group, count: number, blanks: Blanks): ReadonlyMa
     const whole = group.stack === 'percent' ? group.series.reduce((sum, s) => sum + Math.abs(numberAt(s.values, i) ?? 0) / unit, 0) : 1
     let up = 0, down = 0
     for (const s of group.series) {
-      const given = numberAt(s.values, i) ?? (blanks === 'zero' ? 0 : undefined), v = (given ?? 0) / unit / (whole === 0 ? 1 : whole), below = bars && v < 0, from = group.stack === 'none' ? 0 : below ? down : up, to = bounded(from + v)
+      const given = numberOrZero(s.values, i, blanks), v = (given ?? 0) / unit / (whole === 0 ? 1 : whole), below = bars && v < 0, from = group.stack === 'none' ? 0 : below ? down : up, to = bounded(from + v)
       if (group.stack !== 'none') { if (below) down = to; else up = to }
       out.get(s.number)?.push(given === undefined ? undefined : { from, to })
     }
@@ -29,9 +45,10 @@ export function valueExtent(plot: Extract<Plot, { readonly kind: 'axes' }>, on: 
 }
 export const isPercent = (plot: Extract<Plot, { readonly kind: 'axes' }>, on: 'first' | 'second'): boolean => plot.groups.some((g) => g.on === on && g.stack === 'percent')
 
-export interface Categories { readonly count: number; readonly centre: (i: number) => number; readonly slot: number; readonly ticks: readonly { readonly at: number; readonly row: number; readonly serial: number | undefined }[]; readonly edge: (row: number) => number }
+export interface Categories { readonly count: number; readonly centre: (i: number) => number; readonly slot: number; readonly ticks: readonly { readonly at: number; readonly row: number; readonly serial: number | undefined }[]; readonly edge: (row: number) => number; readonly order: readonly number[] }
 type Step = 'days' | 'months' | 'years'
 const inSteps = (serial: number, step: Step, from1904: boolean): number => { if (step === 'days') return Math.floor(serial); const { year, month } = calendarOf(serial, from1904); return step === 'years' ? year : year * 12 + month - 1 }
+const lastDay = 2_958_465, asDay = (v: number | string | null): number | undefined => (typeof v === 'number' && v >= 0 && v <= lastDay ? v : undefined), within = (v: number): number => Math.min(lastDay, Math.max(0, v))
 const serialAt = (n: number, step: Step, from1904: boolean): number => {
   if (step === 'days') return n
   const year = step === 'years' ? n : Math.floor(n / 12), month = step === 'years' ? 1 : n % 12 + 1, y = month > 2 ? year : year - 1, m = month > 2 ? month - 3 : month + 9
@@ -44,17 +61,19 @@ function usualStep(days: readonly number[], from1904: boolean): Step {
 }
 const jumps: Readonly<Record<Step, readonly number[]>> = { days: [1, 2, 7, 14, 28, 56, 91, 182, 364, 728, 1_820], months: [1, 2, 3, 6, 12, 24, 60, 120], years: [1, 2, 5, 10, 20, 50, 100] }
 
+const mostDays = 2_000
 export function categoriesOf(spec: ChartSpec, axes: Axes, count: number, most: number): Categories {
-  const { x, y } = axes, labels = spec.plot.kind === 'dots' ? undefined : spec.plot.rows.labels, serials = (labels?.levels[0] ?? []).map((v) => (typeof v === 'number' ? v : undefined)), flip = (at: number): number => (x.backwards ? 1 - at : at)
+  const { x, y } = axes, labels = spec.plot.kind === 'dots' ? undefined : spec.plot.rows.labels, serials = (labels?.levels[0] ?? []).map(asDay), flip = (at: number): number => (x.backwards ? 1 - at : at)
   if (x.kind === 'dates' && labels?.kind === 'numbers' && serials.some((s) => s !== undefined)) {
-    const days = serials.filter((s) => s !== undefined), step = stepIn(x, 'c:baseTimeUnit') ?? usualStep(days, spec.from1904), units = serials.map((s) => (s === undefined ? undefined : inSteps(s, step, spec.from1904))), known = units.filter((u) => u !== undefined)
-    const least = x.least === undefined ? Math.min(...known) : inSteps(x.least, step, spec.from1904), last = Math.max(least, x.most === undefined ? Math.max(...known) : inSteps(x.most, step, spec.from1904)), span = last - least + (y.between ? 1 : last === least ? 1 : 0), place = (u: number): number => flip((u - least + (y.between ? 0.5 : 0)) / span)
-    const major = stepIn(x, 'c:majorTimeUnit'), asked = x.every === undefined ? undefined : x.every * (major === 'years' && step === 'months' ? 12 : major === 'years' && step === 'days' ? 365 : major === 'months' && step === 'days' ? 30 : 1), every = Math.max(1, asked ?? jumps[step].find((j) => span / j <= most) ?? Math.ceil(span / Math.max(1, most)))
-    const ticks = Array.from({ length: Math.min(2_000, Math.floor((last - least) / every) + 1) }, (_, i) => { const u = least + i * every, row = units.indexOf(u); return { at: place(u), row, serial: serials[row] ?? serialAt(u, step, spec.from1904) } })
-    return { count, slot: 1 / span, ticks, centre: (i) => { const u = units[i]; return u === undefined ? Number.NaN : place(u) }, edge: (row) => flip(row / Math.max(1, ticks.length)) }
+    const days = serials.filter((s) => s !== undefined), step = stepIn(x, 'c:baseTimeUnit') ?? usualStep(days, spec.from1904), units = serials.map((s) => (s === undefined ? undefined : inSteps(s, step, spec.from1904))), seen = extentOf(units.filter((u) => u !== undefined)) ?? { least: 0, most: 0 }, rowOf = new Map<number, number>()
+    for (const [row, u] of units.entries()) if (u !== undefined && !rowOf.has(u)) rowOf.set(u, row)
+    const least = x.least === undefined ? seen.least : inSteps(within(x.least), step, spec.from1904), last = Math.max(least, x.most === undefined ? seen.most : inSteps(within(x.most), step, spec.from1904)), span = last - least + (y.between ? 1 : last === least ? 1 : 0), place = (u: number): number => flip((u - least + (y.between ? 0.5 : 0)) / span)
+    const major = stepIn(x, 'c:majorTimeUnit'), asked = x.every === undefined ? undefined : x.every * (major === 'years' && step === 'months' ? 12 : major === 'years' && step === 'days' ? 365 : major === 'months' && step === 'days' ? 30 : 1), every = Math.ceil(Math.max(1, span / mostDays, asked ?? jumps[step].find((j) => span / j <= most) ?? span / Math.max(1, most)))
+    const ticks = Array.from({ length: Math.floor((last - least) / every) + 1 }, (_, i) => { const u = least + i * every, row = rowOf.get(u) ?? -1; return { at: place(u), row, serial: serials[row] ?? serialAt(u, step, spec.from1904) } })
+    return { count, slot: 1 / span, ticks, centre: (i) => { const u = units[i]; return u === undefined ? Number.NaN : place(u) }, edge: (row) => flip(row / Math.max(1, ticks.length)), order: [...units.keys()].filter((i) => units[i] !== undefined).sort((a, b) => (units[a] ?? 0) - (units[b] ?? 0)) }
   }
   const spans = y.between ? Math.max(1, count) : Math.max(1, count - 1), centre = (i: number): number => flip(count === 1 && !y.between ? 0.5 : (i + (y.between ? 0.5 : 0)) / spans)
-  return { count, slot: 1 / spans, centre, ticks: Array.from({ length: count }, (_, i) => ({ at: centre(i), row: i, serial: undefined })), edge: (row) => flip(row / spans) }
+  return { count, slot: 1 / spans, centre, ticks: Array.from({ length: count }, (_, i) => ({ at: centre(i), row: i, serial: undefined })), edge: (row) => flip(row / spans), order: Array.from({ length: count }, (_, i) => i) }
 }
 export const unitNames: ReadonlyMap<string, string> = new Map([['hundreds', 'Hundreds'], ['thousands', 'Thousands'], ['tenThousands', '×10,000'], ['hundredThousands', '×100,000'], ['millions', 'Millions'], ['tenMillions', '×10,000,000'], ['hundredMillions', '×100,000,000'], ['billions', 'Billions'], ['trillions', 'Trillions']])
 export const keptNumber = (axis: Axis, name: string): number | undefined => { const n = Number(axis.kept.find((k) => k.name === name)?.attributes['val'] ?? 'x'); return Number.isFinite(n) ? n : undefined }

@@ -32,5 +32,5 @@ export const addFootnote = defineEdit<DocReader, Doc>()({
     const note = withId(element('w:footnote', { 'w:id': number }, [insertAt(first, 0, mark), ...rest]), making.block())
     return making.steps([putting(seat, [note]), ...insteadOf(doc, [putAt(at.element, offset, [noteMark(making, element('w:footnoteReference', { 'w:id': number }))])])])
   },
-  example: { at: 'paragraph 1', behind: { find: 'growth', which: 1 }, text: 'Unaudited, at constant exchange rates' },
+  example: { at: 'paragraph 1', behind: { find: 'Revenue', which: 1 }, text: 'Unaudited, at constant exchange rates' },
 })

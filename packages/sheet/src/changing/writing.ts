@@ -4,9 +4,9 @@ import { boxIn, cellsIn, contains, crosses } from '../model/boxes.ts'
 import type { Area } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import { holdsCells, noCellsText } from '../model/holds-cells.ts'
-import { readAreaName } from '../model/place.ts'
 import type { Protection } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import { boxAt } from '../model/source-pieces.ts'
 import { pivotBoxes } from './pivots.ts'
 import { same } from './same.ts'
 import type { Content } from './step.ts'
@@ -100,9 +100,7 @@ function allIn(box: Box, keys: ReadonlySet<string>): boolean {
 }
 export function whyLinked(book: WorkbookReader, sheet: SheetReader, boxes: readonly Box[]): WhyNot | undefined {
   for (const { at } of [...book.margin.links, ...book.margin.sources]) {
-    const named = readAreaName(at)
-    if (named?.sheet !== sheet.id || named.rows === undefined || named.columns === undefined) continue
-    const box = boxIn(sheet, { fromRow: named.rows.from, toRow: named.rows.to, fromColumn: named.columns.from, toColumn: named.columns.to }), hit = box === undefined ? undefined : boxes.find((b) => crosses(b, box))
+    const box = boxAt(sheet, at), hit = box === undefined ? undefined : boxes.find((b) => crosses(b, box))
     if (hit !== undefined) return { reason: 'linked', message: `${nameOf(sheet, hit)} holds a linked number or a source. Add "linksMayGo": true if it may go. setCells does not need that when the same call cites the new number with citeSource` }
   }
   return undefined

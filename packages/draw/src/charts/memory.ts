@@ -1,6 +1,7 @@
 import { attribute, child, element, elementsOf, type Element } from '@office/ooxml'
 import { uris } from './chart-rules.data.ts'
 import type { ChartSpec, Data, Finance, Straight } from './chart-spec.ts'
+import { largest } from './largest.ts'
 import { numberData } from './write-data.ts'
 
 const listText = (keys: readonly number[]): string => {
@@ -13,11 +14,17 @@ const listText = (keys: readonly number[]): string => {
   }
   return parts.join(' ')
 }
-export function readList(text: string | undefined): readonly number[] {
-  return (text ?? '').split(' ').filter((p) => p !== '').flatMap((part) => {
-    const [from = NaN, to = from] = part.split('-').map(Number)
-    return Number.isInteger(from) && Number.isInteger(to) && to >= from && to - from < 1_048_576 ? Array.from({ length: to - from + 1 }, (_, i) => from + i) : []
-  })
+export function readList(text: string | undefined, most: number): readonly number[] {
+  const found: number[] = []
+  for (const part of (text ?? '').split(' ')) {
+    const [from = NaN, to = from] = part === '' ? [] : part.split('-').map(Number)
+    if (Number.isInteger(from) && Number.isInteger(to)) for (let n = from; n <= to && found.length < most; n++) found.push(n)
+  }
+  return found
+}
+function keysFor(text: string | undefined, count: number): readonly number[] {
+  const kept = readList(text, count), top = largest(kept.map((k) => k + 1))
+  return new Set(kept).size < kept.length ? Array.from({ length: count }, (_, i) => i) : [...kept, ...Array.from({ length: count - kept.length }, (_, i) => top + i)]
 }
 const plain = (keys: readonly number[]): boolean => keys.every((k, i) => k === i)
 const named = (parts: Readonly<Record<string, number>>): string => Object.entries(parts).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, n]) => `${name}=${n}`).join(' ')
@@ -48,29 +55,29 @@ export function usualNext(spec: Pick<ChartSpec, 'plot'>): { readonly series: num
 
 export interface Memory {
   readonly next: { readonly series: number; readonly row: number } | undefined
-  readonly rows: readonly number[] | undefined
-  readonly points: ReadonlyMap<number, readonly number[]>
+  readonly rows: (count: number) => readonly number[]
+  readonly points: (series: number, count: number) => readonly number[]
   readonly straights: readonly Straight[]
-  readonly finance: ((data: (parent: Element | undefined) => Data | undefined) => Finance | undefined) | undefined
+  readonly finance: ((data: (parent: Element | undefined) => Data | undefined, count: number) => Finance | undefined) | undefined
 }
 export function readMemory(ext: Element | undefined): Memory {
   const held = child(ext, 'ao:memory'), all = held === undefined ? [] : elementsOf(held), next = child(held, 'ao:next'), series = Number(attribute(next, 'series')), row = Number(attribute(next, 'row'))
   const pointed = all.filter((e) => e.name === 'ao:points'), kept = child(held, 'ao:finance')
   return {
     next: next !== undefined && Number.isInteger(series) && Number.isInteger(row) ? { series, row } : undefined,
-    rows: pointed.filter((e) => e.attributes['series'] === undefined).map((e) => readList(e.attributes['keys']))[0],
-    points: new Map(pointed.filter((e) => e.attributes['series'] !== undefined).map((e) => [Number(e.attributes['series']), readList(e.attributes['keys'])])),
+    rows: (count) => keysFor(pointed.find((e) => e.attributes['series'] === undefined)?.attributes['keys'], count),
+    points: (number, count) => keysFor(pointed.find((e) => Number(e.attributes['series'] ?? -1) === number)?.attributes['keys'], count),
     straights: all.filter((e) => e.name === 'ao:straight').map((e) => ({ series: Number(e.attributes['series']), averageOf: e.attributes['averageOf'] === undefined ? undefined : Number(e.attributes['averageOf']) })),
-    finance: kept === undefined ? undefined : (data) => readFinance(kept, data),
+    finance: kept === undefined ? undefined : (data, count) => readFinance(kept, data, count),
   }
 }
-function readFinance(e: Element, data: (parent: Element | undefined) => Data | undefined): Finance | undefined {
+function readFinance(e: Element, data: (parent: Element | undefined) => Data | undefined, count: number): Finance | undefined {
   const parts = new Map((e.attributes['parts'] ?? '').split(' ').map((p): readonly [string, number] => { const [name = '', n] = p.split('='); return [name, Number(n)] }))
   const part = (name: string): number => parts.get(name) ?? -1
   switch (e.attributes['kind']) {
     case 'bridge': {
       const steps = data(child(e, 'ao:steps'))
-      return steps === undefined ? undefined : { kind: 'bridge', steps, totals: readList(e.attributes['totals']), parts: { base: part('base'), up: part('up'), down: part('down'), total: part('total'), upBelow: part('upBelow'), downBelow: part('downBelow'), joinA: part('joinA'), joinB: part('joinB'), joinC: part('joinC'), top: part('top') } }
+      return steps === undefined ? undefined : { kind: 'bridge', steps, totals: readList(e.attributes['totals'], count), parts: { base: part('base'), up: part('up'), down: part('down'), total: part('total'), upBelow: part('upBelow'), downBelow: part('downBelow'), joinA: part('joinA'), joinB: part('joinB'), joinC: part('joinC'), top: part('top') } }
     }
     case 'football_field': {
       const low = data(child(e, 'ao:low')), high = data(child(e, 'ao:high')), middle = data(child(e, 'ao:middle'))

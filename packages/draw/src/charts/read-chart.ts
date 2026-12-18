@@ -1,11 +1,12 @@
 import { isRefusal, some, type NonEmpty } from '@office/core'
-import { attribute, child, childrenOf, elementsOf, type Element } from '@office/ooxml'
+import { attribute, child, childrenOf, elementsOf, withWholeNumbers, type Element } from '@office/ooxml'
 import { isOn, numberIn, others, ranked, valueOf } from './assembled.ts'
 import { kindRules, uris } from './chart-rules.data.ts'
 import { makeChart, seriesOf, type Chart } from './chart.ts'
 import type { Axes, ChartSpec, Group, GroupKind, Legend, Line, Plot, Rows } from './chart-spec.ts'
 import { extension, putExtension, undeclared } from './extensions.ts'
 import { financeHolds, straightHolds } from './finance-data.ts'
+import { largest } from './largest.ts'
 import { readMemory, usualNext, type Memory } from './memory.ts'
 import { axisElements, axisId, readAxis, readTitle } from './read-axis.ts'
 import { Doubts, readLabels, readNumbers } from './read-data.ts'
@@ -28,13 +29,9 @@ function keptPieces(group: Element): { readonly kept: readonly Element[]; readon
   return shows ? { kept: kept.map((k) => (k === labels ? noLabels() : k)), shared: labels } : { kept, shared: undefined }
 }
 function rowsFrom(groups: readonly Element[], memory: Memory, doubts: Doubts): Rows {
-  const all = groups.flatMap((g) => rawSeries(g, doubts)), cat = all.map((s) => child(s.e, 'c:cat')).find((c) => c !== undefined), labels = readLabels(cat, doubts)
-  const count = all.reduce((most, s) => Math.max(most, pointCount(s.e, doubts)), Math.max(0, ...labels.levels.map((l) => l.length)))
-  return { keys: keysFor(count, memory.rows), labels }
-}
-function keysFor(count: number, saved: readonly number[] | undefined): readonly number[] {
-  const kept = saved?.slice(0, count) ?? [], top = kept.reduce((most, k) => Math.max(most, k + 1), 0)
-  return new Set(kept).size < kept.length ? Array.from({ length: count }, (_, i) => i) : [...kept, ...Array.from({ length: count - kept.length }, (_, i) => top + i)]
+  const all = groups.flatMap((g) => rawSeries(g, doubts)), cat = all.map((s) => child(s.e, 'c:cat')).find((c) => c !== undefined), { labels } = readLabels(cat, doubts)
+  const count = all.reduce((most, s) => Math.max(most, pointCount(s.e, doubts)), largest(labels.levels.map((l) => l.length)))
+  return { keys: memory.rows(count), labels }
 }
 
 function axesPlot(groups: readonly Element[], plotArea: Element, memory: Memory, doubts: Doubts): Plot | undefined {
@@ -70,7 +67,7 @@ function plotIn(plotArea: Element, memory: Memory, doubts: Doubts): Plot | undef
   if (groups.length > 1) return doubts.add('It mixes kinds that we do not edit together')
   const { kept, shared } = keptPieces(group), varied = isOn(group, 'c:varyColors') ?? false
   if (group.name === kindRules.dots.element || group.name === kindRules.bubble.element) {
-    const series = some(rawSeries(group, doubts).map((s) => readDots(s, keysFor(pointCount(s.e, doubts), memory.points.get(s.number)), shared, doubts)))
+    const series = some(rawSeries(group, doubts).map((s) => readDots(s, memory.points(s.number, pointCount(s.e, doubts)), shared, doubts)))
     const axes = new Map(axisElements(plotArea).map((e) => [axisId(e), e])), [x, y] = childrenOf(group, 'c:axId').map((e) => axes.get(attribute(e, 'val') ?? ''))
     if (series === undefined) return doubts.add('It has no series')
     if (x?.name !== 'c:valAx' || y?.name !== 'c:valAx') return doubts.add('A series uses an axis that is not there')
@@ -94,7 +91,7 @@ function legendIn(e: Element | undefined, plot: Plot): Legend | undefined {
 export function readChart(root: Element): OpenedChart {
   const kept = (why: string): OpenedChart => ({ kind: 'kept', why })
   if (root.name !== 'c:chartSpace') return kept(root.name === 'cx:chartSpace' ? 'It is one of the newer kinds that Office 2016 added' : 'It is not a chart that we know')
-  const { tree, prefixes, clash } = undeclared(root), chart = child(tree, 'c:chart'), plotArea = child(chart, 'c:plotArea'), doubts = new Doubts()
+  const { tree: said, prefixes, clash } = undeclared(root), tree = withWholeNumbers(said), chart = child(tree, 'c:chart'), plotArea = child(chart, 'c:plotArea'), doubts = new Doubts()
   if (clash) return kept('Its file uses one short name for two things')
   if (chart === undefined || plotArea === undefined) return kept('It has nothing to draw')
   if (child(tree, 'c:pivotSource') !== undefined) return kept('It draws a pivot table')
@@ -109,7 +106,7 @@ export function readChart(root: Element): OpenedChart {
     keptOutside: putExtension(outside, uris.ours, undefined), keptInside: ranked('c:chart', others(chart, 'c:title', 'c:autoTitleDeleted', 'c:plotArea', 'c:legend', 'c:plotVisOnly', 'c:dispBlanksAs')),
     keptInPlot: elementsOf(plotArea).filter((e) => e.name === 'c:extLst'), prefixes,
   }
-  const finance = memory.finance?.((parent) => readNumbers(parent, doubts)), straight = { ...spec, straights: memory.straights.filter((s) => straightHolds(spec, s)) }, named = finance !== undefined && financeHolds(spec, finance) ? { ...straight, finance } : straight
+  const finance = memory.finance?.((parent) => readNumbers(parent, doubts), plot.kind === 'dots' ? 0 : plot.rows.keys.length), straight = { ...spec, straights: memory.straights.filter((s) => straightHolds(spec, s)) }, named = finance !== undefined && financeHolds(spec, finance) ? { ...straight, finance } : straight
   const checked = makeChart(child(tree, 'c:externalData') === undefined ? named : asTable(named))
   return isRefusal(checked) ? kept(`Its file holds something that does not fit: ${checked.message}`) : { kind: 'editable', chart: checked }
 }

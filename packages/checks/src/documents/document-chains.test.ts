@@ -1,19 +1,13 @@
-import { doc } from '@office/doc'
 import { describe, expect, it } from 'vitest'
+import { startOf, startsOfOne } from './chain-starts.ts'
 import { runChain } from './run-chain.ts'
-import { sampleDocument } from './sample-document.ts'
-import { markedDocument } from './still-true.ts'
-import { trackedDocument } from './tracked-document.ts'
+
+const everyKind = [3, 8, 11, 12, 14, 17, 30, 37, 40, 51, 52, 63, 64, 66, 84, 89, 91, 96, 118, 133], wrongOnce = [161, 392, 767]
 
 describe('chains of document edits', () => {
-  it.each([1, 51, 101, 151, 201, 251])('W01 every step of 50 random chains from number %i saves, undoes, redoes, and gives the same on another copy, and leaves links, comments and hidden words as they should be', (first) => {
-    const starts = [sampleDocument(), trackedDocument(), doc.empty('Empty'), markedDocument()]
-    let steps = 0
-    for (let seed = first; seed < first + 50; seed++) {
-      const ran = runChain(seed, 15, starts[seed % 4] ?? starts[0] ?? new Uint8Array())
-      expect(ran.wrong, `chain ${seed}`).toBeUndefined()
-      steps += ran.steps
-    }
-    expect(steps).toBeGreaterThan(400)
+  it('W01 every step of a random chain saves, undoes, redoes, and gives the same on another copy, and leaves links, comments and hidden words as they should be', () => {
+    const starts = startsOfOne(), kinds = new Set<string>()
+    for (const seed of [...everyKind, ...wrongOnce]) expect(runChain(seed, 15, startOf(starts, seed), (_file, edit) => { kinds.add(edit) }).wrong, `chain ${seed}`).toBeUndefined()
+    expect(kinds.size).toBeGreaterThan(42)
   }, 240_000)
 })

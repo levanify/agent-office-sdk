@@ -50,7 +50,7 @@ export const staleNumbers = {
 }
 
 export const dependents = giving({
-  files: z.array(giving({ id, title: z.string(), type, revision: z.int(), numbers: z.int().describe('How many of its linked numbers are not current') })), todo: z.string(),
+  files: z.array(giving({ id, title: z.string(), type, revision: z.int(), numbers: z.int().describe('How many of its linked numbers are not current') })).max(20), todo: z.string(),
 }).optional().describe('Other files that show numbers which are different now, and how to bring them up to date')
 
 export const told = {
@@ -58,9 +58,9 @@ export const told = {
   changes: z.array(giving({
     id: id.optional().describe('Its file, when more than one changed'), place: z.string(), was: z.string().optional().describe('What stood there before'), now: cell.optional(), text: z.string().optional(),
     wrote: z.boolean().optional().describe('The call wrote it. Without it, the place changed because of the call'),
-  })).optional().describe('What you had read and moved comes first, the largest move first. What the call itself wrote comes last, and is short'),
-  errors: z.array(giving({ id: id.optional(), place: z.string(), error: z.string() })).optional().describe('Results that are an error now'),
-  dependents, notes: z.array(z.string()).optional(),
+  })).max(200).optional().describe('What you had read and moved comes first, the largest move first. What the call itself wrote comes last, and is short'),
+  errors: z.array(giving({ id: id.optional(), place: z.string(), error: z.string() })).max(200).optional().describe('Results that are an error now'),
+  dependents, notes: z.array(z.string()).max(100).optional(),
 }
 export const toldFields = ['moved?', 'changes?', 'errors?', 'dependents?', 'notes?']
 

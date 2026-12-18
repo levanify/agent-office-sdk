@@ -1,3 +1,4 @@
+import { addAll } from '../model/extremes.ts'
 import { drawText, layoutText, plainParagraph, rectangle, type FontBook, type Instruction, type PageDrawing, type Pages, type Paragraph } from '@office/draw'
 import { columnLetters, type Box } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
@@ -71,14 +72,14 @@ function drawPage(book: WorkbookReader, { metrics, shown, scale, repeated, width
     y += longOf(rows, d)
   }
   if (page.gridLines) cells.push({ kind: 'path', path: `M${headings.width} ${headings.height}H${wide}M${headings.width} ${headings.height}V${high}`, stroke: { colour: gridInk, width: 0.5 } })
-  if (page.headings) cells.push(...headingInstructions(metrics, across, down, headings))
+  if (page.headings) addAll(cells, headingInstructions(metrics, across, down, headings))
   const usual = { family: book.style(0).font.name, size: book.style(0).font.size }, facts = { page: number, pages, sheet: sheet.name, file: options.title ?? book.title, date: options.date ?? '', time: options.time ?? '' }, band = { x: margins.left * inch, width: room.width }, words: Instruction[] = []
   for (const [text, place] of [[page.header, 'header'], [page.footer, 'footer']] as const) {
     if (text === undefined || text === '') continue
     const parts = headerParts(text, usual, facts, scale)
     if (parts.picture) notes.add(`The picture in the ${place} is left out`)
     const write = (paragraphs: readonly Paragraph[]): readonly Instruction[] => (paragraphs.length === 0 ? [] : drawText(layoutText(paragraphs, { frame: place === 'header' ? { ...band, y: margins.header * inch, height: 0 } : { ...band, y: 0, height: height - margins.footer * inch }, wrap: true, anchor: place === 'header' ? 'top' : 'bottom' }, options.fonts)))
-    words.push(...write(parts.left), ...write(parts.center), ...write(parts.right))
+    addAll(words, [...write(parts.left), ...write(parts.center), ...write(parts.right)])
   }
   return { title: sheet.name, width, height, instructions: [{ kind: 'group', matrix: [scale, 0, 0, scale, left, top], inside: cells }, ...words], notExact: [...notes] }
 }
@@ -93,7 +94,7 @@ function linksOn({ sheet, frameOf }: SheetMetrics, rows: Span, columns: Span): r
 function headingInstructions(metrics: SheetMetrics, across: readonly Span[], down: readonly Span[], size: { readonly width: number; readonly height: number }): readonly Instruction[] {
   const { rows, columns, looks, book } = metrics, { name: family, size: points } = book.style(0).font, out: Instruction[] = []
   const label = (text: string, x: number, y: number, width: number, height: number): void => {
-    out.push({ kind: 'path', path: rectangle(x, y, width, height), stroke: { colour: gridInk, width: 0.5 } }, ...drawText(layoutText([plainParagraph([{ text, font: { family, bold: false, italic: false }, size: points, colour: '#000000' }], { align: 'center' })], { frame: { x, y, width, height }, wrap: false, anchor: 'middle', centred: true }, looks.fonts)))
+    addAll(out, [{ kind: 'path', path: rectangle(x, y, width, height), stroke: { colour: gridInk, width: 0.5 } }, ...drawText(layoutText([plainParagraph([{ text, font: { family, bold: false, italic: false }, size: points, colour: '#000000' }], { align: 'center' })], { frame: { x, y, width, height }, wrap: false, anchor: 'middle', centred: true }, looks.fonts))])
   }
   let x = size.width, y = size.height
   for (const span of across) for (const column of shownIn(columns, span)) { label(columnLetters(column), x, 0, columns.size(column), size.height); x += columns.size(column) }

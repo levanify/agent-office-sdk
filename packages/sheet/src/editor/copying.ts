@@ -1,3 +1,4 @@
+import { addAll } from '../model/extremes.ts'
 import { NumberFormats } from '@office/draw'
 import { putOnClipboard, readClipboard, rememberCopy, tableInHtml, type Clip, type HtmlCell } from '@office/draw/editor'
 import type { RawEdit } from '@office/core'
@@ -112,7 +113,7 @@ function pasteOutside(view: SheetView, clip: Clip, target: Box, { what = 'everyt
   const one = cells.length === 1 && first.length === 1, box = one ? withinUsed(view.ground, target) : { ...target, toRow: target.fromRow + cells.length - 1, toColumn: target.fromColumn + first.length - 1 }, at = addressOfBox(view, { ...box, toRow: box.fromRow, toColumn: box.fromColumn }), edits: RawEdit[] = []
   const filled = one ? Array.from({ length: box.toRow - box.fromRow + 1 }, () => Array.from({ length: box.toColumn - box.fromColumn + 1 }, () => first[0] ?? skip)) : cells
   if (what !== 'formats') edits.push(setCells(at, filled.map((row) => row.map((cell) => cell.value))))
-  if (what === 'everything' || what === 'formats') edits.push(...stylesOf(filled, box, (b) => addressOfBox(view, b)))
+  if (what === 'everything' || what === 'formats') addAll(edits, stylesOf(filled, box, (b) => addressOfBox(view, b)))
   if (view.edit(edits, 'Paste')) select(view, box, filled.length, filled[0]?.length ?? 1)
 }
 function stylesOf(cells: readonly (readonly Coming[])[], at: Box, name: (box: Box) => string): readonly RawEdit[] {

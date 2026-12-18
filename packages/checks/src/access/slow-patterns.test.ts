@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
+import { z } from 'zod'
 
 const packages = ['core', 'ooxml', 'draw', 'sheet', 'doc', 'deck', 'server', 'react'], readsOnlyOurOwnWords: ReadonlySet<string> = new Set(['sheet/calculator/call.ts']), length = 12_000, mostMilliseconds = 25
 const literal = /(?<=(?:^|[(=,:[!&|?]|return|=>)\s*)\/(?![/*])((?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\[])+)\/([dgimsuy]*)/g
@@ -19,9 +20,10 @@ async function patterns(): Promise<readonly Pattern[]> {
   }
   return [...found.values()]
 }
+const longest = 1_000, RanTooLong = z.object({ code: z.literal('ERR_SCRIPT_EXECUTION_TIMEOUT') })
 function took({ source, flags }: Pattern, text: string): number {
   const started = performance.now()
-  try { runInNewContext('text.replace(new RegExp(source, flags), "")', { source, flags, text }, { timeout: 1_000 }) } catch (error) { if (!(error instanceof Error) || !('code' in error) || error.code !== 'ERR_SCRIPT_EXECUTION_TIMEOUT') throw error }
+  try { runInNewContext('text.replace(new RegExp(source, flags), "")', { source, flags, text }, { timeout: longest }) } catch (error) { const its = RanTooLong.safeParse(error).data; if (its?.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') return longest; throw error }
   return performance.now() - started
 }
 const wordsIn = (source: string): readonly string[] => source.replace(/\\[dwsSWDbB]/g, ' ').replace(/[\\()[\]{}?*+|^$.:=<>!]/g, ' ').split(/\s+/).filter((w) => w !== '').slice(0, 8)
@@ -30,8 +32,8 @@ describe('patterns that read texts of others', () => {
     const all = await patterns(), slow: string[] = []
     expect(all.length).toBeGreaterThan(300)
     for (const pattern of all) for (const piece of [...usual, ...wordsIn(pattern.source)]) {
-      const text = `${piece.repeat(Math.ceil(length / piece.length))}\u0001`
-      if ([0, 1, 2, 3].every(() => took(pattern, text) > mostMilliseconds)) { slow.push(`${pattern.at} /${pattern.source.slice(0, 120)}/ ${JSON.stringify(piece)}`); break }
+      const text = `${piece.repeat(Math.ceil(length / piece.length))}\u0001`, longer = text.repeat(4).replaceAll('\u0001', piece) + '\u0001'
+      if ([0, 1, 2, 3].every(() => took(pattern, text) > mostMilliseconds) && [0, 1, 2].every(() => took(pattern, longer) > mostMilliseconds * 8)) { slow.push(`${pattern.at} /${pattern.source.slice(0, 120)}/ ${JSON.stringify(piece)}`); break }
     }
     expect(slow).toEqual([])
   }, 300_000)

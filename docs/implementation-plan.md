@@ -710,6 +710,20 @@ A document is a list of blocks: paragraphs, tables, pictures and page breaks. Th
 
 The new work is page layout: lines, pages, headers, footers, footnotes, and tables that run across pages. Pages after an edit are laid out again until one comes out unchanged. Earlier pages that repeat something from later ones, such as the table of contents, are laid out again too.
 
+`node packages/checks/run/doc-chains.mjs --seed 1 --count 300` runs long random chains of edits: by one author, by two authors in both orders, and with an earlier change taken back after later ones. The tests run a few fixed seeds of each.
+
+**Known limits of documents.**
+
+- **The place after a block that somebody else has deleted** is found through the eight blocks before it and the eight after it. If the next eight are gone too, or the blocks around it stand in another order now, the person is told that the place is gone. When the two changes arrive the other way round, both are kept.
+- **A deleted block that comes back** stands directly behind the block that stood before it. If somebody has put something in that place since, it stands before the new part.
+- **A comment on words** points to the whole paragraph if somebody joined that paragraph to another one at the same moment. A comment on something that was just deleted is refused. Deleting something that has a comment works, and the comment stays in the list.
+- **The rest of a long footnote** goes on a page of its own when the next section has columns of another width.
+- **Page references** with a chapter number, with "above" or "below", or with their own number format keep the text that the file had.
+- **The line between a cell and a larger merged cell beside it.** When both have one, the wider line is drawn, even if the other was asked for last.
+- **A row or column inserted at a line between two cells** gets that line on both sides, because both cells carry it.
+- **Headers and footers** that we make put their page number at the right margin, also after the margins change. LibreOffice does not know such a tab and keeps the old place. Uploaded headers, and those made before 19 December 2026, keep their fixed tabs.
+- **One edit writes at most 60,000 table cells.** More is refused before anything changes.
+
 ## 8. Links and tracing
 
 ```ts

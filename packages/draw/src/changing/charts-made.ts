@@ -36,8 +36,9 @@ export function copiedChart(file: HasCharts, address: string, seatLike: (old: Ch
   if (isRefusal(at)) return at
   const files = file.charts.files(at), old = file.charts.seatOf(at)
   if (files === undefined || old === undefined) return refuse('deleted', 'That chart is no longer there')
-  const seat = seatLike(old)
-  if (isRefusal(seat)) return seat
+  const chosen = seatLike(old)
+  if (isRefusal(chosen)) return chosen
+  const seat = file.charts.copied?.(chosen, at) ?? chosen
   const links = linksOf(file, at).map((l) => Link.parse({ ...l, id: LinkId.parse(`l_${context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`), at: seat.at }))
   return { seat, chart: storedChart(files), links: newLinks(links) }
 }

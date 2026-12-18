@@ -1,3 +1,4 @@
+import { largest } from '../model/extremes.ts'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Press, Question, Tick, usePart, useRead } from '@office/draw/editor'
 import { columnLetters, writeBox } from '../model/address.ts'
@@ -26,7 +27,7 @@ function SortDialog({ view }: Open): ReactNode {
   return <Question title={`Sort ${writeBox(box)}`} onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Sort" look="main" onPress={go} /></>}>
     <Tick says="The first row holds headings" on={headings} onTurn={setHeadings} />
     <div className="ao-levels">{levels.map((l, i) => <div key={l.id} className="ao-level"><Chosen says={i === 0 ? 'Sort by' : 'Then by'} value={l.column} options={options} onChoose={(column) => { change(l.id, { column }) }} /><Chosen says="Order" value={l.way} options={[{ value: 'up', says: 'Small to large' }, { value: 'down', says: 'Large to small' }]} onChoose={(way) => { change(l.id, { way }) }} /><Press says="Remove" look="plain" off={levels.length === 1} onPress={() => { setLevels(levels.filter((x) => x.id !== l.id)) }} /></div>)}</div>
-    <Press says="Add a column" icon="plus" off={levels.length >= columns.length} onPress={() => { setLevels([...levels, { id: Math.max(...levels.map((l) => l.id)) + 1, column: columnLetters(columns.find((c) => !levels.some((l) => l.column === columnLetters(c))) ?? box.fromColumn), way: 'up' }]) }} />
+    <Press says="Add a column" icon="plus" off={levels.length >= columns.length} onPress={() => { setLevels([...levels, { id: largest(levels.map((l) => l.id), 0) + 1, column: columnLetters(columns.find((c) => !levels.some((l) => l.column === columnLetters(c))) ?? box.fromColumn), way: 'up' }]) }} />
   </Question>
 }
 function FunctionsDialog({ view }: Open): ReactNode {

@@ -1,23 +1,25 @@
-import { defineEdit, listOf, record, refuse } from '@office/core'
-import { z } from 'zod'
-import { At, linksAt, linksThere } from '../../changing/margin-asks.ts'
-import { marginTouches } from '../../changing/margin-changes.ts'
-import { LinkId, type HasMargin, type WritesMargin } from '../../model/margin.ts'
+import { defineEdit, isRefusal, listOf, record } from '@office/core'
+import { endedLinks, EndInput, endReasons, typedFromOld } from '../../changing/ending-links.ts'
+import { linksThere } from '../../changing/margin-asks.ts'
+import { marginTouches, type MarginChange } from '../../changing/margin-changes.ts'
+import { LinkId, Source, type HasMargin, type WritesMargin } from '../../model/margin.ts'
 import { marginUndo } from './put-margin-back.ts'
 
+const Ended = record({ links: listOf(LinkId), sources: listOf(Source).optional() })
+const changeOf = ({ links, sources = [] }: { readonly links: readonly LinkId[]; readonly sources?: readonly Source[] | undefined }): MarginChange => ({ links: links.map((id) => ({ id, to: null })), sources: sources.map((s) => ({ id: s.id, to: s })) })
 export const removeLink = defineEdit<HasMargin, WritesMargin>()({
   name: 'removeLink', version: 1, role: 'editor', says: 'Cut the connection to the other file. The number stays, as if typed',
-  input: z.strictObject({ at: At.describe('The place of the linked number, or the ID of the link') }),
-  stored: record({ links: listOf(LinkId) }),
-  refuses: ['deleted', 'missing_number'],
-  results: 'not read',
-  resolve: (file, { at }) => {
-    const found = linksAt(file, at)
-    if (found.length === 0) return refuse('deleted', `There is no linked number at ${at}`)
-    return found.some((l) => l.value === null) ? refuse('missing_number', 'This linked number has no value to keep. Type one in its place') : { links: found.map((l) => l.id) }
+  input: EndInput,
+  stored: Ended,
+  refuses: ['deleted', ...endReasons],
+  resolve: (file, input, context) => {
+    const ended = endedLinks(file, input, context)
+    if (isRefusal(ended)) return ended
+    const sources = ended.unconfirmed.flatMap(({ at }) => typedFromOld(context, at) ?? [])
+    return { links: ended.links.map((l) => l.id), ...(sources.length === 0 ? {} : { sources }) }
   },
   check: (file, { links }) => linksThere(file, links),
-  touches: (file, { links }) => marginTouches(file, { links: links.map((id) => ({ id, to: null })) }),
-  apply: (file, { links }) => marginUndo(file, { links: links.map((id) => ({ id, to: null })) }),
+  touches: (file, ended) => marginTouches(file, changeOf(ended)),
+  apply: (file, ended) => marginUndo(file, changeOf(ended)),
   example: { at: 'Revenue!B8' },
 })

@@ -5,7 +5,7 @@ const takesKeys = 'button:enabled, input:enabled, select:enabled, textarea:enabl
 export function goRound(event: KeyboardEvent<HTMLElement>, toThePage: () => void): void {
   const { target, currentTarget: root } = event
   if (event.key !== 'F6' || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing || !(target instanceof Element) || target.closest('dialog, [popover]') !== null) return
-  const parts = [...root.querySelectorAll<HTMLElement>('[data-round]')], here = parts.findIndex((part) => part.contains(target)), order = event.shiftKey ? [...parts.slice(here + 1), ...parts.slice(0, Math.max(0, here))].toReversed() : [...parts.slice(here + 1), ...parts.slice(0, Math.max(0, here))]
+  const parts = [...root.querySelectorAll<HTMLElement>('[data-round]')], inside = parts.findIndex((part) => part.contains(target)), here = inside === -1 ? parts.findIndex((part) => part.dataset['round'] === 'page') : inside, order = event.shiftKey ? [...parts.slice(here + 1), ...parts.slice(0, Math.max(0, here))].toReversed() : [...parts.slice(here + 1), ...parts.slice(0, Math.max(0, here))]
   event.preventDefault()
   for (const part of order) {
     if (part.dataset['round'] === 'page') { toThePage(); return }

@@ -16,7 +16,6 @@ export const removeTable = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ table: z.string().min(1).max(300).describe('The name of the table') }),
   stored: record({ sheet: SheetId, table: TableId }),
   refuses: ['deleted', 'not_allowed'],
-  results: 'not read',
   resolve: (book, { table }) => { const found = tableNamed(book, table); return found === undefined ? refuse('deleted', `There is no table ${table}. The outline shows the tables`) : { sheet: found.sheet.id, table: found.table.id } },
   check: (book, { sheet, table }) => { const found = tableById(book, sheet, table); return found === undefined ? missing('That table') : found.sheet.parts.protection === null ? undefined : refuse('not_allowed', `The sheet ${found.sheet.name} is protected`) },
   touches: (book, { sheet, table }) => { const found = tableById(book, sheet, table); return [{ writes: placeOfTable(sheet, table), what: 'existence' }, ...(found === undefined ? [] : [{ writes: placeOfArea(sheet, found.table.area), what: 'format' } as const])] },

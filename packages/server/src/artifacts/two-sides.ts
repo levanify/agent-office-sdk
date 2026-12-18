@@ -1,12 +1,10 @@
 import { Change, isRefusal, type Context, type RawEdit, type Recorded, type StoredEdit } from '@office/core'
-import { joinedTypes } from '@office/server'
-import { HeldFile } from '../../../server/src/artifacts/held.ts'
-import { movedByBoth, moversOf, whatFits, type Choice, type Clashing, type Found } from '../../../server/src/artifacts/merged-parts.ts'
-import type { Piece } from '../../../server/src/artifacts/pieces.ts'
+import type { Served } from './open-file.ts'
+import { HeldFile } from './held.ts'
+import { movedByBoth, moversOf, whatFits, type Choice, type Clashing, type Found } from './merged-parts.ts'
+import type { Piece } from './pieces.ts'
 
-type Served = Awaited<ReturnType<typeof joinedTypes>>[number]
 export const now = '2026-12-19T09:00:00', settle = { now, fresh: 'no' } as const
-export const typesHere = async (): Promise<ReadonlyMap<string, Served>> => new Map((await joinedTypes(new URL('../../../draw/fonts/', import.meta.url))).map((t) => [t.name, t]))
 export function contextFor(who: string, seed: string): Context {
   let n = 0
   return { ids: { next: () => `${seed}${++n}` }, author: who, authorName: who, isOwner: true, now, upload: () => undefined, linked: () => undefined, source: () => undefined }

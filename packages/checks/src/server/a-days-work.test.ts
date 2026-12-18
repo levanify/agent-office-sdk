@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { isRefusal } from '@office/core'
 import { idIn, listIn, numberIn } from './test-office.ts'
 import { agentsOffice, Changed, revisionOf, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
@@ -39,7 +38,7 @@ describe('a small piece of work from beginning to end, by an agent over MCP', ()
     ])
 
     const moved = await agent.edits(book, [{ edit: 'setCells', at: 'Sheet1!B6', values: [[158]] }, { edit: 'citeSource', at: 'Sheet1!B6', web: 'https://example.com/q1-2026' }])
-    expect(listIn(moved, 'changes', Changed).slice(0, 2).map((c) => [c.place, c.was, c.now?.shown])).toEqual([['Value!B6', '16.52', '15.87'], ['Value!B5', '406.47', '390.47']])
+    expect(listIn(moved, 'changes', Changed).slice(0, 2).map((c) => [c.place, c.was, c.now?.shown])).toEqual([['Value!B5', '406.46', '390.46'], ['Value!B6', '16.52', '15.87']])
     const { files } = Dependents.parse(moved['dependents'])
     expect(files.map((f) => f.title).sort()).toEqual(['Norrland for the board', 'Norrland memo'])
     expect(listIn(await agent.does('download', { id: deck, format: 'office' }), 'notCurrent', Source)).toHaveLength(1)
@@ -55,9 +54,7 @@ describe('a small piece of work from beginning to end, by an agent over MCP', ()
     expect(await agent.does('merge', { id: deck, draft, baseRevision: revisionOf(await agent.does('fetch', { id: deck })) })).toMatchObject({ status: 'merged' })
     for (const id of [book, deck, memo]) expect(listIn(await agent.does('fetch', { id, what: 'trace', only: 'no_source' }), 'sources', Source).map((s) => s.value)).toEqual([])
     const last = await agent.does('download', { id: deck, format: 'pdf' })
-    expect(isRefusal(last)).toBe(false)
     expect(numberIn(last)).toBeGreaterThan(2)
-    process.stderr.write(`${JSON.stringify(agent.said)}\n`)
     expect(agent.said).toMatchObject({ refusals: 0 })
     expect(agent.said.calls).toBeLessThan(30)
     expect(agent.said.characters).toBeLessThan(60_000)

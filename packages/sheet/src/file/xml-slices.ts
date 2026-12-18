@@ -1,3 +1,4 @@
+import { smallest } from '../model/extremes.ts'
 import { BrokenXml, cutOff, elementEnd, namespaceOf, readXml, sheetDataEnd, tagEnd, writeXml, type Element } from '@office/ooxml'
 
 export interface Slice { readonly name: string; readonly text: string }
@@ -58,7 +59,7 @@ export function declaring(open: string, inside: string): string {
 }
 export function replaced(sliced: Sliced, names: readonly string[], next: readonly Slice[], order: readonly string[]): Sliced {
   const first = sliced.children.findIndex((c) => names.includes(c.name)), others = sliced.children.filter((c) => !names.includes(c.name))
-  const rank = Math.min(...names.map((n) => order.indexOf(n)).filter((n) => n >= 0))
+  const rank = smallest(names.map((n) => order.indexOf(n)).filter((n) => n >= 0), Infinity)
   const later = others.findIndex((c) => c.name !== '' && order.indexOf(c.name) > rank)
   const spot = first >= 0 ? sliced.children.slice(0, first).filter((c) => !names.includes(c.name)).length : later < 0 ? others.length : later
   return { ...sliced, open: declaring(sliced.open, next.map((n) => n.text).join('')), children: [...others.slice(0, spot), ...next, ...others.slice(spot)] }

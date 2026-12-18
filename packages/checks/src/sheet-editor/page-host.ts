@@ -21,7 +21,6 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
   #view: FileView<Reader>
   #revision = 0
   #count = 0
-  #older: Draft | undefined
   readonly #drafts = new Drafts({
     revision: () => this.#local.revision, letGo: () => { this.#mine = undefined }, changed: () => { this.changed() },
     hold: (place) => { const by = this.#held.get(place); if (by === undefined) this.#mine = place; else void Promise.resolve().then(() => { this.#drafts.heldBy(place, { reason: 'locked', message: `${by.name} is typing here`, by }) }) },
@@ -133,8 +132,6 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
     this.changed()
     await Promise.resolve()
   }
-  readonly hold = (place: string): Promise<PersonHere | undefined> => new Promise((go) => { this.release(); this.#older = this.begin({ place, was: '', finish: () => undefined, refused: ({ by }) => { go(by) } }) })
-  readonly release = (): void => { this.#older?.cancel(); this.#older = undefined }
   readonly here = (place: string): void => { this.#lastHere = place }
   readonly ask = (): Promise<never> => Promise.reject(new Error('This page has no server'))
   readonly sendFile = (): Promise<never> => Promise.reject(new Error('This page has no server'))

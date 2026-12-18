@@ -10,28 +10,28 @@ const integration = (who: Entered): string => (who.app === 'key' ? `key ${who.ap
 export class WhoUses {
   readonly #database: Database
   readonly #now: () => Date
-  readonly #noted = new Map<string, string>()
-  readonly #first = new Map<string, string>()
+  readonly #known = { noted: new Map<string, string>(), first: new Map<string, string>() }
   constructor(database: Database, now: () => Date) { this.#database = database; this.#now = now }
 
   async versionOf(key: string, asked: string | undefined): Promise<string> {
-    return asked ?? this.#first.get(key) ?? this.#database.as(key, async (tx, who) => {
+    return asked ?? this.#known.first.get(key) ?? this.#database.as(key, async (tx, who) => {
       const version = who.kind === 'web' ? contractVersion : (await tx.one(appVersion.one, { app: integration(who) }))?.version ?? contractVersion
-      this.#keep(this.#first, key, version)
+      this.#keep('first', key, version)
       return version
     })
   }
   async called(key: string, action: ActionName, door: Door, version: string): Promise<void> {
     const day = this.#now().toISOString().slice(0, 10), mark = `${key} ${action} ${door} ${version}`
-    if (this.#noted.get(mark) === day) return
-    this.#keep(this.#noted, mark, day)
+    if (this.#known.noted.get(mark) === day) return
+    this.#keep('noted', mark, day)
     await this.#database.as(key, async (tx, who: Entered) => {
       if (who.kind === 'web') return
       if (door === 'http') await tx.tell(appVersion.keep, { app: integration(who), version })
       await tx.tell(actionUse.note, { app: integration(who), action, door, version })
     })
   }
-  #keep(map: Pick<Map<string, string>, 'set' | 'delete' | 'size' | 'keys'>, key: string, value: string): void {
+  #keep(which: 'noted' | 'first', key: string, value: string): void {
+    const map = this.#known[which]
     map.delete(key)
     map.set(key, value)
     for (const oldest of map.keys()) { if (map.size <= most) break; map.delete(oldest) }

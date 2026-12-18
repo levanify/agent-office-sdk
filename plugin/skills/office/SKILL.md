@@ -27,7 +27,7 @@ People work in these files at the same time as you. Every change you make has yo
 ## Numbers in decks and documents
 
 - Place a number with the edit `linkTo`, never by typing it again. The link shows when the model has moved on, and `updateLinks` brings the new number.
-- `dependents` in a reply names the files that still show the old numbers of what you changed. Bring each up to date with one `edit`: `updateLinks` with `links: "all"`. Its reply lists the numbers that are different now.
+- `dependents` in a reply names the files that still show the old numbers of what you changed. Bring each up to date with one `edit`: `updateLinks` for all links, as `todo` shows it. Its reply lists the numbers that are different now.
 - `notCurrent` in a reply lists linked numbers that are not what their source says now, with the old value and the new one. `notCheckable` counts those from files that you may not open. Never pass on a file or a number without saying so.
 - Every number needs a source: a link, or the edit `citeSource`. `fetch` with `what: "trace"` shows where the numbers of a place come from. Add `only: "no_source"` to get the numbers that nobody can check.
 

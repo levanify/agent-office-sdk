@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
 import { sheet } from '@office/sheet'
-import { good, listIn, matching, saying } from './test-office.ts'
+import { good, idIn, listIn, matching, saying } from './test-office.ts'
 import { agentsOffice, Changed, model, slide, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
 const Edit = z.object({ name: z.string(), does: z.string(), takes: z.string(), example: z.unknown() }), Property = z.looseObject({ properties: z.record(z.string(), z.unknown()).optional() })
@@ -44,6 +44,14 @@ describe('what an agent reads is short, in order and complete', () => {
   it('T18 L05 names the place that a source was given to, in every type', async () => {
     const web = 'https://example.com/report', places = { spreadsheet: 'Sheet1!B5', deck: 'Slide 1/Title 1', document: 'paragraph 1' }
     for (const [type, at] of Object.entries(places)) expect(listIn(await agent.edits(id(type), [{ edit: 'citeSource', at, web }]), 'changes', Changed).map((c) => c.place), type).toEqual([saying(at)])
+  }, 60_000)
+  it('T18 L01 says each place once, however often an edit touched it, and each number that moved in one paragraph', async () => {
+    const book = await agent.makes('spreadsheet', 'Two numbers', [{ edit: 'setCells', at: 'Sheet1!A1', values: [[10], [20]] }]), link = (at: string, find: string, address: string) => ({ edit: 'linkTo', at, part: { find }, artifact: book, address })
+    const deckId = idIn(await agent.does('create', { type: 'deck', title: 'Once' })), added = await agent.edits(deckId, [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'XX and YY' }, link('Slide 1/Title 1', 'XX', 'Sheet1!A1'), link('Slide 1/Title 1', 'YY', 'Sheet1!A2')])
+    expect(listIn(added, 'changes', Changed).map((c) => c.place)).toEqual(['Slide 1', 'Slide 1/Title 1'])
+    const memo = await agent.makes('document', 'Both', [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'From XX to YY' }] }, link('paragraph 1', 'XX', 'Sheet1!A1'), link('paragraph 1', 'YY', 'Sheet1!A2')])
+    await agent.edits(book, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[11], [22]] }])
+    for (const id of [deckId, memo]) expect(listIn(await agent.edits(id, [{ edit: 'updateLinks', links: 'all' }]), 'changes', Changed).map((c) => [c.was, c.text])).toEqual([['10', '11'], ['20', '22']])
   }, 60_000)
   it('T18 says an empty cell in one word', async () => {
     const { cells } = await agent.reads(id('spreadsheet'), 'Sheet1!B1:C2')

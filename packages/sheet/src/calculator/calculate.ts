@@ -81,14 +81,15 @@ export class Calculator {
     }
     for (const one of touched.offered) this.#evaluation.offer(one)
     if (touched.everything || this.#restart) return this.#rebuild(touched.cells.length === 0)
+    const kinds = kindsBesideCells.filter((kind) => kind !== 'names' && (touched.moved.has(kind) || kind === 'day' && dayMoved)), asking = kinds.flatMap(this.#workings.asking)
     const seeds = this.#replaced(touched.cells)
     for (const { sheet, row, column } of touched.offered) { const node = this.#workings.cells.keyed(sheet, row, column, false); if (node !== undefined) seeds.add(node) }
     for (const node of this.#changedMeanwhile(touched.cells)) for (const near of [node, ...this.#workings.spills.needing(node)]) seeds.add(near)
     const quiet = this.#quietly()
     for (const node of this.#differing) if (node.kind === 'spilling') seeds.add(node)
     if (touched.moved.has('names')) for (const node of this.#workings.readNamesAgain()) seeds.add(node)
-    const kinds = kindsBesideCells.filter((kind) => kind !== 'names' && (touched.moved.has(kind) || kind === 'day' && dayMoved))
-    for (const kind of kinds) for (const node of this.#workings.asking(kind)) seeds.add(node)
+    for (const node of asking) if (node.calculates) seeds.add(node)
+    for (const node of quiet) if (kinds.includes('day') && this.#book.calculation.moment !== undefined || this.#workings.standing.declared(node).some((kind) => kinds.includes(kind))) seeds.add(node)
     if (seeds.size > 0) for (const node of this.#workings.standing.unsureNow()) seeds.add(node)
     const starts = this.#startingValues()
     for (const [node, value] of starts) if (this.#evaluation.loops.has(node) && isFailure(node.value) && !isFailure(value)) seeds.add(node)

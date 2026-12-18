@@ -21,7 +21,6 @@ export const moveCells = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ from: RangeAddress, to: CellAddress, linksMayGo: LinksMayGo }),
   stored: record({ from: SheetId, area: Area, to: SheetId, row: RowKey, column: ColumnKey, linksMayGo: z.boolean().optional() }),
   refuses: ['deleted', 'not_allowed', 'unsupported', 'falls_off', 'would_split', 'heading', 'pivot', 'everything', 'part_of_array', 'part_of_sensitivity', 'covered', 'linked', 'unconfirmed', 'missing_number', 'in_the_way'],
-  results: 'not read',
   resolve: (book, { from, to, linksMayGo }) => {
     const source = locate(book, from), target = locateCell(book, to)
     if (isRefusal(source)) return source

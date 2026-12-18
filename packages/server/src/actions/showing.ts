@@ -7,7 +7,7 @@ import type { Opened, Work } from '../artifacts/keeper.ts'
 import { Marks } from '../store/look.ts'
 import type { Answer, Call, Did } from './handler.ts'
 
-const most = 40
+const most = 40, mostInAll = 200, mostNotes = 100
 const marksAt = (held: HeldFile, places: Iterable<string>): Readonly<Record<string, string>> => {
   const marks: Record<string, string> = {}, markOf = held.file.marks()
   for (const place of places) { const mark = markOf(placeFrom(place)); if (mark !== undefined) marks[place] = mark }
@@ -27,18 +27,19 @@ export async function knownBefore(work: Work, call: Call, opened: Opened): Promi
   return isRefusal(all) ? { read: new Set(), fitting: new Map() } : hadOf(call, opened, all)
 }
 function whatMoved({ opened: { held }, changes, had: { read, fitting } }: Moving) {
-  const each = changes.map((c) => held.file.changed(c.recorded, { read, most })), places = new Map<string, ChangedPlace>(), errors = new Map(each.flatMap((e) => e.errors.map((x) => [x.place, x] as const))), notWritten = new Set(each.flatMap((e) => [...e.notWritten]))
-  for (const p of each.flatMap((e) => e.places)) { const was = places.get(p.place)?.was ?? p.was; places.set(p.place, { ...p, ...(was === undefined ? {} : { was }) }) }
-  const now = marksAt(held, fitting.keys()), again = [...fitting].flatMap(([place, mark]) => ((now[place] ?? '') === mark ? [] : [[place, now[place] ?? ''] as const])), [only, ...more] = each
-  const marks: Marks = [{ file: fileOf(held.key.artifact, held.key.branch), revision: held.revision, marks: { ...marksAt(held, places.keys()), ...Object.fromEntries(again) }, own: again.map(([place]) => place).filter((p) => !notWritten.has(p)) }]
-  return { entries: [...places.values()].map(entry), errors: [...errors.values()], notes: each.flatMap((e) => e.notes), moved: more.length === 0 ? only?.moved : undefined, marks }
+  const each = changes.map((c) => held.file.changed(c.recorded, { read, most })), changed = new Map<string, ChangedPlace>(), errors = new Map(each.flatMap((e) => e.errors.map((x) => [x.place, x] as const))), notWritten = new Set(each.flatMap((e) => [...e.notWritten]))
+  for (const p of each.flatMap((e) => e.places)) { const key = p.link ?? p.place, was = changed.get(key)?.was ?? p.was; changed.set(key, { ...p, ...(was === undefined ? {} : { was }) }) }
+  const now = marksAt(held, fitting.keys()), again = [...fitting].flatMap(([place, mark]) => ((now[place] ?? '') === mark ? [] : [[place, now[place] ?? ''] as const])), [only, ...more] = each, all = [...changed.values()]
+  const marks: Marks = [{ file: fileOf(held.key.artifact, held.key.branch), revision: held.revision, marks: { ...marksAt(held, all.map((p) => p.place)), ...Object.fromEntries(again) }, own: again.map(([place]) => place).filter((p) => !notWritten.has(p)) }]
+  return { entries: all.map(entry), errors: [...errors.values()], notes: each.flatMap((e) => e.notes), moved: more.length === 0 ? only?.moved : undefined, marks }
 }
 export async function doneWith(work: Work, all: readonly Moving[], body: Answer['body'], did: Did): Promise<Answer> {
   const each = all.map((m) => ({ file: m.opened.row, ...whatMoved(m) })), several = each.length > 1, moved = several ? undefined : each[0]?.moved, notes = each.flatMap(({ file, notes: its }) => its.map((n) => (several ? `${file.title}: ${n}` : n)))
   const ofFile = <Item extends object>(pick: (e: (typeof each)[number]) => readonly Item[]): readonly object[] => each.flatMap((e) => pick(e).map((item) => (several ? { id: e.file.id, ...item } : item)))
+  const changes = ofFile((e) => e.entries), errors = ofFile((e) => e.errors), left = Math.max(0, changes.length - mostInAll) + Math.max(0, errors.length - mostInAll), said = [...(left === 0 ? [] : [`${left} more places are not listed here. Read the files before you say what they hold`]), ...notes].slice(0, mostNotes)
   const whole: Answer['body'] = {
-    ...body, ...(moved === undefined ? {} : { moved }), changes: ofFile((e) => e.entries), errors: ofFile((e) => e.errors),
-    ...await dependents(work, all.filter((m) => m.opened.draft === undefined).map((m) => m.opened.held)), ...(notes.length === 0 ? {} : { notes }),
+    ...body, ...(moved === undefined ? {} : { moved }), changes: changes.slice(0, mostInAll), errors: errors.slice(0, mostInAll),
+    ...await dependents(work, all.filter((m) => m.opened.draft === undefined).map((m) => m.opened.held)), ...(said.length === 0 ? {} : { notes: said }),
   }, marks = each.flatMap((e) => e.marks)
   return { body: whole, marks, did: { ...did, body: whole, marks } }
 }

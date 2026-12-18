@@ -6,11 +6,11 @@ import { Block, Range, Several, failures, type Value } from '../values/value.ts'
 const mostCells = 4_000_000
 export const isMany = (value: Value): boolean => typeof value === 'object' && value !== null && (value instanceof Block || value instanceof Range && !value.single || value instanceof Several)
 const reach = (blocks: readonly Block[], rows: number, side: 'rows' | 'columns', other: 'rows' | 'columns'): number => {
-  const filled = Math.max(...blocks.map((b) => b[side] === rows ? b.filled[side] : b[side]))
+  const filled = largest(blocks.map((b) => b[side] === rows ? b.filled[side] : b[side]), 0)
   return filled < rows && blocks.some((b) => b[side] !== rows && (b[side] > 1 || b[other] > 1)) ? rows : filled
 }
 export function shapeOf(blocks: readonly Block[]): { readonly rows: number; readonly columns: number; readonly filledRows: number; readonly filledColumns: number } {
-  const rows = Math.max(1, ...blocks.map((b) => b.rows)), columns = Math.max(1, ...blocks.map((b) => b.columns))
+  const rows = largest(blocks.map((b) => b.rows), 1), columns = largest(blocks.map((b) => b.columns), 1)
   return { rows, columns, filledRows: blocks.length === 0 ? rows : reach(blocks, rows, 'rows', 'columns'), filledColumns: blocks.length === 0 ? columns : reach(blocks, columns, 'columns', 'rows') }
 }
 export function pick(block: Block, row: number, column: number): Scalar {

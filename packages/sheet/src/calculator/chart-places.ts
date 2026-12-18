@@ -16,11 +16,11 @@ function codeAt(book: WorkbookReader, sheet: SheetReader, row: number, column: n
 }
 export function placesOf(book: WorkbookReader, text: string, onlyVisible: boolean): PlacesOf | undefined {
   const parts = boxesOf(book, text)?.map(({ sheet, box }) => {
-    const { rows, columns, hiddenRows, hiddenColumns } = seenPlaces(sheet, box, onlyVisible)
-    const hidden = [...runsIn(hiddenRows).map(([a, b]) => placeIn(sheet, a, box.fromColumn, b, box.toColumn)), ...runsIn(hiddenColumns).map(([a, b]) => placeIn(sheet, box.fromRow, a, box.toRow, b))]
-    return { cells: rows.map((r) => columns.map((c) => placeIn(sheet, r, c))), formats: rows.map((r) => columns.map((c) => codeAt(book, sheet, r, c))), hidden, across: rows.length === 1 && columns.length > 1 }
+    const { none, rows, columns, hiddenRows, hiddenColumns } = seenPlaces(sheet, box, onlyVisible)
+    const hidden = none ? [placeIn(sheet, box.fromRow, box.fromColumn, box.toRow, box.toColumn)] : [...runsIn(hiddenRows).map(([a, b]) => placeIn(sheet, a, box.fromColumn, b, box.toColumn)), ...runsIn(hiddenColumns).map(([a, b]) => placeIn(sheet, box.fromRow, a, box.toRow, b))]
+    return { cells: rows.map((r) => columns.map((c) => (none ? undefined : placeIn(sheet, r, c)))), formats: rows.map((r) => columns.map((c) => codeAt(book, sheet, r, c))), hidden, across: rows.length === 1 && columns.length > 1 }
   })
   if (parts === undefined || parts.length === 0) return undefined
   const hidden = parts.flatMap((p) => p.hidden), down = parts.length === 1 || (!parts.some((p) => p.across) && parts.some((p) => p.cells.length > 1))
-  return { all: shownReference(text, book), hidden: hidden.length === 0 ? undefined : hidden.join(','), cells: down ? parts.flatMap((p) => p.cells) : [parts.flatMap((p) => p.cells.flat())], formats: down ? parts.flatMap((p) => p.formats) : [parts.flatMap((p) => p.formats.flat())] }
+  return { all: shownReference(text, book), hidden, cells: down ? parts.flatMap((p) => p.cells) : [parts.flatMap((p) => p.cells.flat())], formats: down ? parts.flatMap((p) => p.formats) : [parts.flatMap((p) => p.formats.flat())] }
 }

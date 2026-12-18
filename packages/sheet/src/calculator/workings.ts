@@ -65,7 +65,7 @@ export class Workings {
     this.standing.link(node, this.desk.names)
     if (node.kind === 'data table') for (const range of tableEdges(this.cells, node)) this.cells.watched(range.sheet)?.watch(range).add(node)
   }
-  asking(kind: BesideCells): readonly CellNode[] { return [...(kind === 'merges' ? this.spills.owners : []), ...this.desk.asking(kind), ...this.standing.asking(kind)] }
+  readonly asking = (kind: BesideCells): readonly CellNode[] => [...(kind === 'merges' ? this.spills.owners : []), ...this.desk.asking(kind), ...this.standing.asking(kind)]
   readNamesAgain(): readonly CellNode[] {
     const using = [...this.standing.mentioning]
     this.desk.readNamesAgain()

@@ -43,6 +43,8 @@ export function withFinanceParts(chart: Chart, change: FinanceChange, house: Hou
   if (change.totals !== undefined && finance?.kind !== 'bridge') return refuse('not_that_kind', 'Only a bridge has bars that are totals')
   if (markers && finance?.kind !== 'football_field') return refuse('not_that_kind', 'Only a football field has low, middle and high markers')
   if (change.growth !== undefined && finance?.kind !== 'growth') return refuse('not_that_kind', 'Only a line with a growth arrow has a start and an end')
+  const count = chart.spec.plot.kind === 'axes' ? chart.spec.plot.rows.keys.length : 0, odd = [change.low, change.middle ?? undefined, change.high].find((d) => d !== undefined && d.values.length !== count)
+  if (odd !== undefined) return refuse('different_lengths', `The football field has ${count} rows, and here are ${odd.values.length} values. Give one for each row`)
   switch (finance?.kind) {
     case 'bridge': return change.totals === undefined ? chart : rebuilt(spec, { ...finance, totals: change.totals }, house)
     case 'football_field': return markers ? rebuilt(spec, { ...finance, low: change.low ?? finance.low, high: change.high ?? finance.high, middle: change.middle === null ? undefined : change.middle ?? finance.middle }, house) : chart

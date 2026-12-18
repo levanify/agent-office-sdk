@@ -1,18 +1,22 @@
-import { child, element, elementsOf, type Element } from '@office/ooxml'
-import { besideDeleted, eitherOr, orders, repeated } from './element-order.data.ts'
+import { child, element, elementsOf, everyElement, wrongNumber, type Element } from '@office/ooxml'
+import { besideDeleted, eitherOr, orders } from './element-order.data.ts'
 
-export const orderOf = (owner: string): readonly string[] => {
-  const order = orders[owner]
-  if (order === undefined) throw new Error(`No order is known for ${owner}`)
-  return order.split(' ')
+const places: ReadonlyMap<string, ReadonlyMap<string, { readonly rank: number; readonly many: boolean }>> = new Map(Object.entries(orders).map(([owner, order]) => [owner, new Map(order.split(' ').map((name, rank) => [name.replace('*', ''), { rank, many: name.endsWith('*') }]))]))
+const placesIn = (owner: string): ReadonlyMap<string, { readonly rank: number; readonly many: boolean }> => {
+  const found = places.get(owner)
+  if (found === undefined) throw new Error(`No order is known for ${owner}`)
+  return found
 }
+export const orderOf = (owner: string): readonly string[] => [...placesIn(owner).keys()]
+export const standsOnce = (owner: string, name: string): boolean => placesIn(owner).get(name)?.many !== true
 export function faultIn(owner: string, pieces: readonly Element[]): string | undefined {
-  const order = orderOf(owner), names = pieces.map((p) => p.name), seen = new Set<string>()
+  const order = placesIn(owner), names = pieces.map((p) => p.name), seen = new Set<string>()
   for (const name of names) {
-    if (!order.includes(name)) return `${name} has no place in ${owner}`
-    if (seen.has(name) && !repeated.has(name)) return `${name} is there twice in ${owner}`
+    if (!order.has(name)) return `${name} has no place in ${owner}`
+    if (seen.has(name) && order.get(name)?.many !== true) return `${name} is there twice in ${owner}`
     seen.add(name)
   }
+  for (const p of pieces) for (const e of everyElement(p)) { const wrong = wrongNumber(e); if (wrong !== undefined) return wrong }
   const beside = owner.startsWith('c:dLbl') && seen.has('c:delete') ? names.find((name) => !besideDeleted.has(name)) : undefined
   if (beside !== undefined) return `c:delete and ${beside} exclude each other in ${owner}`
   const both = eitherOr.find((group) => group.filter((name) => seen.has(name)).length > 1)
@@ -21,10 +25,9 @@ export function faultIn(owner: string, pieces: readonly Element[]): string | und
 export function assembled(owner: string, name: string, pieces: readonly (Element | undefined)[]): Element {
   const present = pieces.filter((p) => p !== undefined), fault = faultIn(owner, present)
   if (fault !== undefined) throw new Error(fault)
-  const order = orderOf(owner)
-  return element(name, {}, present.map((piece, i) => ({ piece, rank: order.indexOf(piece.name) * 10_000 + i })).sort((a, b) => a.rank - b.rank).map((x) => x.piece))
+  return element(name, {}, ranked(owner, present))
 }
-export const ranked = (owner: string, pieces: readonly Element[]): readonly Element[] => { const order = orderOf(owner); return [...pieces].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name)) }
+export const ranked = (owner: string, pieces: readonly Element[]): readonly Element[] => { const order = placesIn(owner), rank = (e: Element): number => order.get(e.name)?.rank ?? -1; return [...pieces].sort((a, b) => rank(a) - rank(b)) }
 export const only = (owner: string, pieces: readonly Element[]): readonly Element[] => { const order = orderOf(owner); return pieces.filter((p) => order.includes(p.name)) }
 
 export const value = (name: string, val: string | number | boolean): Element => element(name, { val })

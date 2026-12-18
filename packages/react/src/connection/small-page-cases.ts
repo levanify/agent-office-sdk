@@ -11,7 +11,7 @@ export class Page implements Reader {
   get values(): ReadonlyMap<string, number> { return this.#values }
   get total(): number { return this.#total }
   readonly anchorFor = (address: string): UserText => UserText.parse(address)
-  readonly addressOf = (anchor: UserText): string => anchor
+  readonly addressOf = (anchor: UserText): string => anchor.startsWith('line ') ? `line ${[...this.#values.keys()].sort((a, b) => a < b ? -1 : 1).indexOf(anchor.slice(5)) + 1}` : anchor
   readonly put = (key: string, value: number | null): number | undefined => {
     const before = this.#values.get(key)
     if (value === null) this.#values.delete(key); else this.#values.set(key, value)

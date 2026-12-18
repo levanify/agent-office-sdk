@@ -1,4 +1,15 @@
+import type { LineSize } from '../model/sheet-parts.ts'
+
 export interface LineSizes { readonly at: number; readonly size: number }
+export const pixel = 0.75
+export function sizedLines<Key>(all: ReadonlyMap<Key, LineSize>, positionOf: (key: Key) => number | undefined, pointsOf: (size: LineSize) => number): readonly LineSizes[] {
+  const found: LineSizes[] = []
+  for (const [key, size] of all) {
+    const at = positionOf(key)
+    if (at !== undefined) found.push({ at, size: size.hidden ? 0 : pointsOf(size) })
+  }
+  return found
+}
 
 export class Lines {
   readonly length: number

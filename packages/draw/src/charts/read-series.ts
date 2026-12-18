@@ -1,4 +1,4 @@
-import { child, childrenOf, type Element } from '@office/ooxml'
+import { child, childrenOf, wrongNumber, type Element } from '@office/ooxml'
 import { isOn, numberIn, others, valueOf } from './assembled.ts'
 import type { Dots, Line, PointStyle, RowLabels } from './chart-spec.ts'
 import { putExtension } from './extensions.ts'
@@ -10,8 +10,8 @@ import { labelData } from './write-data.ts'
 export interface RawSeries { readonly e: Element; readonly number: number; readonly order: number }
 export function rawSeries(group: Element, doubts: Doubts): readonly RawSeries[] {
   return childrenOf(group, 'c:ser').map((e) => {
-    const number = numberIn(e, 'c:idx')
-    if (number === undefined) doubts.add('A series has no number')
+    const number = numberIn(e, 'c:idx'), idx = child(e, 'c:idx')
+    if (number === undefined || (idx !== undefined && wrongNumber(idx) !== undefined)) doubts.add('A series has no number')
     return { e, number: number ?? -1, order: numberIn(e, 'c:order') ?? number ?? 0 }
   }).sort((a, b) => a.order - b.order)
 }
@@ -28,8 +28,8 @@ function common(raw: RawSeries, keys: readonly number[], shared: Element | undef
 export function readLine(raw: RawSeries, keys: readonly number[], labels: RowLabels, shared: Element | undefined, doubts: Doubts): Line {
   const values = readNumbers(child(raw.e, 'c:val'), doubts), cat = child(raw.e, 'c:cat')
   if (values === undefined) doubts.add('A series has no numbers')
-  const own = cat === undefined ? undefined : readLabels(cat, doubts), same = own === undefined || (own.from !== undefined && own.from === labels.from) || JSON.stringify(labelData(own, own.from)) === JSON.stringify(labelData(labels, labels.from))
-  return { ...common(raw, keys, shared), values: values ?? { values: [] }, ownLabels: same ? undefined : cat }
+  const said = cat === undefined ? undefined : readLabels(cat, doubts), own = said?.labels, same = own === undefined || (own.from !== undefined && own.from === labels.from) || JSON.stringify(labelData(own, own.from)) === JSON.stringify(labelData(labels, labels.from))
+  return { ...common(raw, keys, shared), values: values ?? { values: [] }, ownLabels: same ? undefined : cat, besideLabels: same ? said?.kept : undefined }
 }
 export function readDots(raw: RawSeries, keys: readonly number[], shared: Element | undefined, doubts: Doubts): Dots {
   const y = readNumbers(child(raw.e, 'c:yVal'), doubts), size = readNumbers(child(raw.e, 'c:bubbleSize'), doubts), across = child(raw.e, 'c:xVal')
@@ -42,7 +42,7 @@ export const pointCount = (e: Element, doubts: Doubts): number => {
   const saved = datas.reduce((most, d) => Math.max(most, d?.values.length ?? 0), 0)
   return saved > 0 ? saved : styledPoints(e)
 }
-function styledPoints(e: Element): number {
+export function styledPoints(e: Element): number {
   const marks = [...childrenOf(e, 'c:dPt'), ...childrenOf(child(e, 'c:dLbls'), 'c:dLbl')].map((p) => Number(valueOf(p, 'c:idx') ?? -1) + 1), texts = readCellTexts(child(e, 'c:extLst'))?.texts.length ?? 0
   return marks.reduce((most, n) => (Number.isInteger(n) && n <= limits.points ? Math.max(most, n) : most), texts)
 }

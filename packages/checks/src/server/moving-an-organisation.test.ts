@@ -1,7 +1,6 @@
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { isRefusal } from '@office/core'
 import { archiveFile, finishMove, forgetMovedIn, keysFile, moveIn, moveOut, newMoveKey, openMovedIn, People, peopleFile, stayHere, staysBehind, travels, type MovedIn, type Office } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillEveryKind } from '../access/both-filled.ts'
@@ -148,12 +147,11 @@ describe('moving an organisation', () => {
     const all = await filled('editing'), { its, ben, plan } = all, from = await folder()
     await asks(all)
     const pause = await pausedAfter(here, 'insert', 'sent', `new.organisation_id = '${its.id}'`), edit = ben.tryEdit(plan, [{ edit: 'setLine', at: 'L1', to: { text: 'Just in time' } }])
-    await pause.reached
+    await pause.reached()
     const copying = goesOut(all, from)
     await waitsOrEnds(here, copying)
     await pause.goOn()
-    const its2 = await edit, saved = !isRefusal(its2)
-    console.log(JSON.stringify(its2))
+    good(await edit)
     await copying
     await pause.drop()
     expect(await ben.tryEdit(plan, [{ edit: 'setLine', at: 'L1', to: { text: 'Too late' } }])).toMatchObject(comesLater)
@@ -162,8 +160,7 @@ describe('moving an organisation', () => {
     expect(await next.signIn.foundOrganisation((await arrives('busy@own.test')).arrival, 'busy')).toEqual(saying('o_'))
     const links = await starts(from, all, await finishes(all, (await reads(from)).receipt)), keyOf = (email: string): string => links.find((l) => l.email === email)?.key ?? ''
     expect(await next.signIn.acceptInvite((await arrives('busy@own.test')).arrival, keyOf('busy@own.test'))).toMatchObject({ message: saying('You belong to another organisation') })
-    expect((await (await signsIn('edith@own.test', keyOf('edith@own.test'))).lines(plan))[0]).toBe(saved ? 'Just in time' : 'The second plan')
-    expect(saved).toBe(true)
+    expect((await (await signsIn('edith@own.test', keyOf('edith@own.test'))).lines(plan))[0]).toBe('Just in time')
   }, 180_000)
 
   it('V08 leaves a restricted file behind that its owner has put into the bin', async () => {

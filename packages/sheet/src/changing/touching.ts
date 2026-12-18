@@ -1,3 +1,4 @@
+import { addAll } from '../model/extremes.ts'
 import { placeFrom, some, type NonEmpty, type Place, type Touch, type What } from '@office/core'
 import type { Box } from '../model/address.ts'
 import { areaIn, boxIn, compact, crosses, meet } from '../model/boxes.ts'
@@ -46,6 +47,7 @@ export class Touches {
     const at = list.flatMap((c) => { const row = sheet.rows.positionOf(c.row), column = sheet.columns.positionOf(c.column); return row === undefined || column === undefined ? [] : [{ ...c, at: { fromRow: row, toRow: row, fromColumn: column, toColumn: column }, was: sheet.cell(c.row, c.column) }] })
     this.boxes(sheet, at.map((c) => c.at), 'writes', 'content')
     this.tables(sheet, (box) => at.some((c) => crosses(c.at, { ...box, toRow: box.fromRow }) || crosses(c.at, { ...box, fromRow: box.toRow + 1, toRow: box.toRow + 1 }) || crosses(c.at, { ...box, fromColumn: box.toColumn + 1, toColumn: box.toColumn + 1 })))
+    this.boxes(sheet, filledByGrowth(sheet, at.filter((c) => c.typed !== null || c.formula !== undefined).map((c) => c.at)), 'uses', 'content')
     this.boxes(sheet, at.filter(counts).map((c) => c.at), 'uses', 'meaning')
     this.#comeOrGo(sheet, at.filter((c) => counts(c) !== counts(c.was) || spills(c) || spills(c.was)).map((c) => c.at))
     this.formulas(id, at.flatMap((c) => (c.formula === undefined ? [] : [c.formula])))
@@ -99,7 +101,7 @@ export class Touches {
   readonly #words = (sheet: SheetReader, list: readonly { readonly row: number; readonly column: number; readonly words: readonly Scalar[] }[]): void => {
     if (list.length === 0) return
     const layout = layoutIn(this.#book, sheet), boxes: Box[] = []
-    for (const { row, column, words } of list) boxes.push(...meaningOf(sheet, layout, row, column, words))
+    for (const { row, column, words } of list) addAll(boxes, meaningOf(sheet, layout, row, column, words))
     this.boxes(sheet, boxes, 'writes', 'meaning')
   }
   readonly linesGone = (id: SheetId, doomed: readonly Box[], way: 'rows' | 'columns'): void => {
@@ -119,6 +121,10 @@ export class Touches {
     this.#words(sheet, words)
   }
 }
+const filledByGrowth = (sheet: SheetReader, boxes: readonly Box[]): readonly Box[] => tableBoxes(sheet).flatMap(({ table, box }) => [
+  ...(table.headings ? boxes.filter((b) => b.fromColumn > box.toColumn && b.fromRow > box.fromRow && b.toRow <= box.toRow + 1).map((b) => ({ ...b, fromRow: box.fromRow, toRow: box.fromRow })) : []),
+  ...(!table.totals && boxes.some((b) => crosses(b, { ...box, fromRow: box.toRow + 1, toRow: box.toRow + 1 })) ? table.columns.flatMap((c) => { const at = c.formula === undefined ? undefined : sheet.columns.positionOf(c.column); return at === undefined ? [] : [{ fromRow: box.toRow + 1, toRow: box.toRow + 1, fromColumn: at, toColumn: at }] }) : []),
+])
 const underTables = (sheet: SheetReader, boxes: readonly Box[]): readonly Box[] => tableBoxes(sheet).flatMap(({ table, box }) => (table.totals ? [] : boxes.flatMap((b) => { const part = meet(b, { ...box, fromRow: box.toRow + 1, toRow: box.toRow + 1 }); return part === undefined ? [] : [{ ...part, fromRow: box.toRow, toRow: box.toRow }] })))
 export function closing(book: WorkbookReader, sheet: SheetId, boxes: readonly Box[], way: 'rows' | 'columns'): NonEmpty<Touch> {
   const touches = new Touches(book)

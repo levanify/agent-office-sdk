@@ -10,7 +10,6 @@ export const addComment = defineEdit<HasMargin, WritesMargin>()({
   input: z.strictObject({ at: At, text: Words, notify: z.array(z.string()).max(50).optional().describe('The IDs of people to tell') }),
   stored: record({ id: CommentId, at: UserText, by: PersonId, byName: UserText, when: Moment, text: UserText, notify: listOf(PersonId) }),
   refuses: ['deleted', 'in_the_way'],
-  results: 'not read',
   resolve: (file, { at, text, notify = [] }, context) => {
     const anchor = file.anchorFor(at), who = signed(context), told = notify.map((id) => PersonId.safeParse(id))
     if (anchor === undefined) return noPlace(at)

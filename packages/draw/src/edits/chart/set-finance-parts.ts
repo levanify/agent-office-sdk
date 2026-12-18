@@ -6,7 +6,8 @@ import { pointNamed, seriesNamed, shownSeries } from '../../charts/find-in-chart
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
 import type { Data } from '../../charts/chart-spec.ts'
 import { Values, Gathering } from '../../changing/chart-source.ts'
-import { chartAt, chartStep, dataOf, newLinks, type ChartReason } from '../../changing/chart-step.ts'
+import { chartAt, chartStep, dataOf, hiddenRows, newLinks, type ChartReason } from '../../changing/chart-step.ts'
+import { fieldRoles, linksWithout } from '../../changing/links-after.ts'
 import { ChartAt, PointRef, SeriesRef } from '../../changing/chart-words.ts'
 import { asStep } from './put-chart-back.ts'
 
@@ -20,23 +21,24 @@ export const setFinanceParts = defineEdit<HasCharts, WritesCharts>()({
     const found = chartAt(file, input.chart)
     if (isRefusal(found)) return found
     const chart = dataOf(found), to = new Gathering(file.charts, context, input, found.at), totals: number[] = [], [first] = shownSeries(chart.spec)
-    const { finance } = chart.spec, three = input.middle === undefined ? finance?.kind === 'football_field' && finance.middle !== undefined : input.middle !== null
-    const read = (given: typeof input.low | null, series: number): Data | undefined | Refusal<ChartReason> => (given === undefined || given === null ? undefined : to.values(given, undefined, { part: 'values', series })), low = read(input.low, 0), high = read(input.high, three ? 2 : 1), middle = read(input.middle, 1)
+    const read = (given: typeof input.low | null, series: number): Data | undefined | Refusal<ChartReason> => (given === undefined || given === null ? undefined : to.values(given, undefined, { part: 'values', series })), low = read(input.low, fieldRoles.low), high = read(input.high, fieldRoles.high), middle = read(input.middle, fieldRoles.middle)
     if (isRefusal(low)) return low
     if (isRefusal(high)) return high
     if (isRefusal(middle)) return middle
     const series = input.growth?.series === undefined ? first : seriesNamed(chart, input.growth.series)
     if (isRefusal(series)) return series
     if (series === undefined) return chartStep(found, chart)
-    for (const wanted of input.totals ?? []) { const key = pointNamed(chart, series, wanted); if (isRefusal(key)) return key; totals.push(key) }
-    const from = input.growth?.from === undefined ? undefined : pointNamed(chart, series, input.growth.from), until = input.growth?.to === undefined ? undefined : pointNamed(chart, series, input.growth.to)
+    const hidden = hiddenRows(file, found, series.number)
+    for (const wanted of input.totals ?? []) { const key = pointNamed(chart, series, wanted, hidden); if (isRefusal(key)) return key; totals.push(key) }
+    const from = input.growth?.from === undefined ? undefined : pointNamed(chart, series, input.growth.from, hidden), until = input.growth?.to === undefined ? undefined : pointNamed(chart, series, input.growth.to, hidden)
     if (isRefusal(from)) return from
     if (isRefusal(until)) return until
     const next = withFinanceParts(chart, {
       totals: input.totals === undefined ? undefined : [...new Set(totals)], low, high, middle: input.middle === null ? null : middle,
       growth: input.growth === undefined ? undefined : { series: input.growth.series === undefined ? undefined : series.number, from, to: until, periods: input.growth.periods },
     }, found.house)
-    return isRefusal(next) ? next : chartStep(found, next, newLinks(to.links))
+    const replaced = new Set([...(low === undefined ? [] : [fieldRoles.low]), ...(high === undefined ? [] : [fieldRoles.high]), ...(input.middle === undefined ? [] : [fieldRoles.middle])])
+    return isRefusal(next) ? next : chartStep(found, next, [...(replaced.size === 0 ? [] : linksWithout(file, found.at, replaced)), ...newLinks(to.links)])
   },
   example: { chart: 'Slide 1/Bridge', totals: ['2024', '2025'] },
 })

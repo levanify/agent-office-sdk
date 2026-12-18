@@ -1,3 +1,4 @@
+import { addAll } from '../model/extremes.ts'
 import type { ErrorValue, Scalar } from '../model/cell.ts'
 import type { Desk } from './desk.ts'
 import { Range, Several, failed, failures, isFailure, type Value } from './value.ts'
@@ -9,7 +10,7 @@ export function rangesOf(inputs: readonly Value[]): readonly Range[] | ErrorValu
     if (failed(input)) return input
     const ranges = input instanceof Range ? [input] : input instanceof Several ? input.ranges : []
     if (ranges.length === 0 || ranges.some((r) => r.sheet !== ranges[0]?.sheet)) return failures.value
-    found.push(...ranges)
+    addAll(found, ranges)
   }
   return found
 }

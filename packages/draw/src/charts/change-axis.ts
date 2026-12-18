@@ -68,7 +68,7 @@ export function withAxis(chart: Chart, which: AxisName, change: AxisChange, hous
 export function leftOutOnLog(chart: Chart): number {
   const { plot } = chart.spec
   if (plot.kind === 'pie' || plot.kind === 'rings') return 0
-  const below = (values: readonly (number | string | null)[], log: number | undefined): number => (log === undefined ? 0 : values.filter((v) => typeof v === 'number' && v <= 0).length)
-  return plot.kind === 'dots' ? plot.series.reduce((sum, s) => sum + below(s.x.values, plot.first.x.log) + below(s.y.values, plot.first.y.log), 0)
-    : plot.groups.reduce((sum, g) => sum + g.series.reduce((n, s) => n + below(s.values.values, (g.on === 'second' ? plot.second : plot.first)?.y.log), 0), 0)
+  const isBelow = (v: number | string | null | undefined, log: number | undefined): boolean => log !== undefined && typeof v === 'number' && v <= 0
+  return plot.kind === 'dots' ? plot.series.reduce((sum, s) => sum + s.keys.filter((_, i) => isBelow(s.x.values[i], plot.first.x.log) || isBelow(s.y.values[i], plot.first.y.log)).length, 0)
+    : plot.groups.reduce((sum, g) => sum + g.series.reduce((n, s) => n + s.values.values.filter((v) => isBelow(v, (g.on === 'second' ? plot.second : plot.first)?.y.log)).length, 0), 0)
 }

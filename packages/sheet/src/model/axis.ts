@@ -22,11 +22,13 @@ export class Axis<Name extends string> implements AxisReader<Name> {
   #here: readonly Placed<Name>[] = []
   #byKey: readonly Placed<Name>[] = []
   #length = 0
+  #changes = 0
   constructor(of: (n: number) => LastingNumberOf<Name>, runs: readonly Run<Name>[]) {
     this.#of = of
     this.#set(runs)
   }
   get length(): number { return this.#length }
+  get changes(): number { return this.#changes }
   get untouched(): boolean { return this.#all.length === 1 && this.#all[0]?.first === 1 }
   get runs(): readonly Run<Name>[] { return this.#all.map(plain) }
 
@@ -94,6 +96,7 @@ export class Axis<Name extends string> implements AxisReader<Name> {
     this.#set(next)
   }
   #set(runs: readonly Run<Name>[]): void {
+    this.#changes++
     const joined: Run<Name>[] = []
     for (const run of runs) {
       const before = joined.at(-1)

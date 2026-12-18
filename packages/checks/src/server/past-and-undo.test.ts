@@ -83,7 +83,7 @@ describe('history, undo and restore', () => {
     await set(id, 'L1', 'A')
     await acme.boss.edit(id, [{ edit: 'deleteLine', at: 'L2' }])
     const history = await acme.boss.do('fetch', { id, what: 'history' })
-    expect(history['changes']).toMatchObject([{ revision: 3, by: 'boss', says: 'deleteLine', via: 'web' }, { revision: 2 }, { revision: 1 }])
+    expect(history['changes']).toMatchObject([{ revision: 3, by: 'boss', says: 'deleteLine L2', via: 'web' }, { revision: 2 }, { revision: 1 }])
     expect((await acme.boss.do('fetch', { id, what: 'comparison', since: 1 }))['differences']).toEqual([{ place: 'L1', textBefore: 'a', textAfter: 'A' }, { place: 'L2', textBefore: 'b' }])
     expect(await acme.boss.lines(id, { revision: 1 })).toEqual(['a', 'b'])
     expect(await acme.boss.send('restore', { id, revision: 1, baseRevision: 2, changeId: acme.boss.changeId() })).toMatchObject({ refused: 'changed_since' })

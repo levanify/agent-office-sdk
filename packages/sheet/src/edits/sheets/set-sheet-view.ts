@@ -24,7 +24,6 @@ export const setSheetView = defineEdit<WorkbookReader, Workbook>()({
     sheet: SheetId, frozenRows: Amount.optional(), frozenColumns: Amount.optional(), gridLines: z.boolean().optional(), headings: z.boolean().optional(), zeros: z.boolean().optional(), formulas: z.boolean().optional(), zoom: Amount.optional(), fromRight: z.boolean().optional(), noTabColour: z.literal(true).optional(), tabColour: Colour.optional(), hidden: z.boolean().optional(),
   }),
   refuses: ['deleted', 'not_allowed', 'last_sheet'],
-  results: 'not read',
   resolve: (book, { sheet, tabColour, hidden, frozenRows, frozenColumns, zoom, ...said }) => {
     const id = sheetSaid(book, sheet)
     if (isRefusal(id)) return id

@@ -19,25 +19,40 @@ const always: readonly (readonly [string, string])[] = [
   ['r', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'],
 ]
 const prefixOf = (name: string): string | undefined => { const mark = name.indexOf(':'); return mark < 0 ? undefined : name.slice(0, mark) }
-export function prefixesUsed(tree: Element): ReadonlySet<string> {
+export function prefixesUsed(tree: Element, skips: (e: Element) => boolean = () => false): ReadonlySet<string> {
   const used = new Set<string>()
   const add = (prefix: string | undefined): void => { if (prefix !== undefined && prefix !== 'xml' && prefix !== 'xmlns') used.add(prefix) }
   const look = (e: Element): void => {
     add(prefixOf(e.name))
     for (const name in e.attributes) add(prefixOf(name))
     if (e.name === 'mc:Choice') for (const prefix of (e.attributes['Requires'] ?? '').split(/\s+/)) if (prefix !== '') used.add(prefix)
-    for (const c of e.children) if (typeof c !== 'string') look(c)
+    for (const c of e.children) if (typeof c !== 'string' && !skips(c)) look(c)
   }
   look(tree)
   return used
 }
+const isExtension = (e: Element): boolean => e.name === 'c:ext'
 export function declared(tree: Element, extra: readonly (readonly [string, string])[]): Element {
   const known = new Map<string, string>([...always, ['ao', ourNamespace], ...extra]), fixed = new Set(always.map(([prefix]) => prefix))
-  const more = [...prefixesUsed(tree)].filter((prefix) => !fixed.has(prefix)).sort().flatMap((prefix): readonly (readonly [string, string])[] => {
+  const named = (used: ReadonlySet<string>): Element['attributes'] => Object.fromEntries([...used].filter((prefix) => !fixed.has(prefix)).sort().flatMap((prefix): readonly (readonly [string, string])[] => {
     const uri = known.get(prefix) ?? namespaceOf(prefix)
-    return uri === undefined ? [] : [[prefix, uri]]
-  })
-  return { ...tree, attributes: { ...Object.fromEntries([...always, ...more].map(([prefix, uri]) => [`xmlns:${prefix}`, uri])), ...tree.attributes } }
+    return uri === undefined ? [] : [[`xmlns:${prefix}`, uri]]
+  }))
+  const inside = (e: Element): Element => {
+    let changed = false
+    const children = e.children.map((c) => { if (typeof c === 'string') return c; const next = isExtension(c) ? { ...c, attributes: { ...c.attributes, ...named(prefixesUsed(c)) } } : inside(c); if (next !== c) changed = true; return next })
+    return changed ? { ...e, children } : e
+  }
+  return { ...inside(tree), attributes: { ...Object.fromEntries(always.map(([prefix, uri]) => [`xmlns:${prefix}`, uri])), ...named(prefixesUsed(tree, isExtension)), ...tree.attributes } }
+}
+export function unnamedPrefix(tree: Element, root: Element): string | undefined {
+  const look = (e: Element, known: ReadonlySet<string>): string | undefined => {
+    const own = Object.keys(e.attributes).filter((n) => n.startsWith('xmlns:')), here = own.length === 0 ? known : new Set([...known, ...own.map((n) => n.slice(6))])
+    for (const prefix of prefixesUsed({ ...e, children: [] })) if (!here.has(prefix)) return prefix
+    for (const c of e.children) { const found = typeof c === 'string' ? undefined : look(c, here); if (found !== undefined) return found }
+    return undefined
+  }
+  return look(tree, new Set(Object.keys(root.attributes).flatMap((n) => (n.startsWith('xmlns:') ? [n.slice(6)] : []))))
 }
 export interface Plain { readonly tree: Element; readonly prefixes: readonly (readonly [string, string])[]; readonly clash: boolean }
 export function undeclared(tree: Element): Plain {

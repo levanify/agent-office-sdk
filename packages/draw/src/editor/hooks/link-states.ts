@@ -5,7 +5,8 @@ import { inFileOrder, type PlaceInFile, type PlaceSaid } from './place-said.ts'
 import type { Lifetime } from './lifetime.ts'
 
 export type LinkState = Link['state'] | 'not_visible_to_you'
-export interface SeenLink extends Omit<Link, 'state'>, PlaceSaid { readonly state: LinkState; readonly place: string | undefined }
+export interface SeenLink extends Omit<Link, 'state'>, PlaceSaid { readonly state: LinkState; readonly place: string | undefined; readonly file: string | undefined }
+interface Found { readonly state: LinkState; readonly file: string | undefined }
 interface WithLinks { readonly margin: { readonly links: readonly Link[] }; readonly addressOf: (anchor: Link['at']) => string | undefined }
 
 const Traced = z.object({
@@ -17,13 +18,14 @@ type Step = NonNullable<z.infer<typeof Traced>['sources']>[number]
 const keyOf = ({ id, artifact, address, shown, mark, revision }: Link): string => JSON.stringify([id, artifact, address, shown, revision, mark])
 const between = 15_000, soon = 1_500
 const isOf = ({ artifact, address, shown }: Link, place: string | undefined) => (step: Step): boolean => step.place === place && (step.value ?? '') === shown && (step.state === 'not_visible_to_you' || step.id === artifact && step.from.startsWith(`${address} in "`))
+const foundFor = ({ address }: Link, step: Step | undefined): Found => ({ state: step?.state ?? 'not_checked_yet', file: step?.id === undefined ? undefined : step.from.slice(`${address} in "`.length, -1) })
 
 export class LinkStates {
   readonly #host: FileHost<WithLinks>
   readonly #changed: () => void
   readonly #placeOf: (at: Link['at']) => PlaceInFile | undefined
-  #states: ReadonlyMap<string, LinkState> | undefined
-  #seen: { readonly version: number; readonly states: ReadonlyMap<string, LinkState> | undefined; readonly links: readonly SeenLink[] } | undefined
+  #states: ReadonlyMap<string, Found> | undefined
+  #seen: { readonly version: number; readonly states: ReadonlyMap<string, Found> | undefined; readonly links: readonly SeenLink[] } | undefined
   #asking = false
   #again = false
   #unsaved = false
@@ -31,7 +33,7 @@ export class LinkStates {
   get all(): readonly SeenLink[] {
     const { version, reader: { margin, addressOf } } = this.#host.view(), states = this.#states, known = this.#seen
     if (known?.version === version && known.states === states) return known.links
-    const links = inFileOrder(margin.links, this.#placeOf).map((link) => ({ ...link, place: addressOf(link.at), state: states?.get(keyOf(link)) ?? (link.state === 'current' ? 'not_checked_yet' : link.state) }))
+    const links = inFileOrder(margin.links, this.#placeOf).map((link) => ({ ...link, place: addressOf(link.at), file: undefined, state: link.state === 'current' ? 'not_checked_yet' as const : link.state, ...states?.get(keyOf(link)) }))
     this.#seen = { version, states, links }
     return links
   }
@@ -70,7 +72,7 @@ export class LinkStates {
   }
   #take(steps: readonly Step[], asked: ReadonlySet<string>): void {
     const { margin, addressOf } = this.#host.view().reader
-    this.#states = new Map(margin.links.filter((l) => asked.has(keyOf(l))).map((l) => [keyOf(l), steps.find(isOf(l, addressOf(l.at)))?.state ?? 'not_checked_yet']))
+    this.#states = new Map(margin.links.filter((l) => asked.has(keyOf(l))).map((l) => [keyOf(l), foundFor(l, steps.find(isOf(l, addressOf(l.at))))]))
   }
   async #read(id: string, least: number): Promise<readonly Step[] | undefined> {
     const steps: Step[] = []

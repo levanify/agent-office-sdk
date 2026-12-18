@@ -2,17 +2,19 @@ import { z } from 'zod'
 import { defineEdit, isRefusal, refuse, type Refusal } from '@office/core'
 import { plainChartKinds, withKind, withSeriesKind } from '../../charts/change-kind.ts'
 import { withSeriesLook, type PointChange } from '../../charts/change-look.ts'
-import { chartReasons, linesOf, type Chart } from '../../charts/chart.ts'
+import { chartReasons, linesOf, seriesOf, type Chart } from '../../charts/chart.ts'
 import { groupKinds } from '../../charts/chart-spec.ts'
 import { pointNamed, seriesNamed, shownSeries } from '../../charts/find-in-chart.ts'
 import type { HasCharts, WritesCharts } from '../../charts/has-charts.ts'
 import { ChartColour, dashNames } from '../../charts/looks.ts'
 import { ChartSource, Gathering, Values, gather, nameFrom } from '../../changing/chart-source.ts'
-import { chartAt, chartStep, dataOf, newLinks, oldLinks, type ChartReason } from '../../changing/chart-step.ts'
+import { chartAt, chartStep, dataOf, hiddenRows, newLinks, oldLinks, type ChartReason } from '../../changing/chart-step.ts'
+import { feeding } from '../../changing/linked-charts.ts'
+import { linksInKind, linksWithout } from '../../changing/links-after.ts'
 import { ChartAt, LabelLook, PointRef, SeriesRef } from '../../changing/chart-words.ts'
 import { asStep } from './put-chart-back.ts'
 
-const Point = z.strictObject({ point: PointRef, colour: ChartColour.nullable().optional(), label: z.union([z.string().max(2_000), LabelLook]).nullable().optional().describe('A text of its own, or how its label looks. null removes the label'), apart: z.number().min(0).max(400).optional().describe('How far a slice of a pie stands out') })
+const Point = z.strictObject({ point: PointRef, colour: ChartColour.nullable().optional(), label: z.union([z.string().max(2_000), LabelLook]).nullable().optional().describe('A text of its own, or how its label looks. null removes the label'), apart: z.int().min(0).max(400).optional().describe('How far a slice of a pie stands out') })
 export const setSeries = defineEdit<HasCharts, WritesCharts>()({
   ...asStep, name: 'setSeries', refuses: chartReasons, says: 'Changes one series or all of them: name, kind, first or second axis, colour, line, markers, labels, and single points',
   input: z.strictObject({
@@ -50,14 +52,17 @@ export const setSeries = defineEdit<HasCharts, WritesCharts>()({
     const labels = cells === undefined ? input.labels : { ...input.labels, cells }, looks = name !== undefined || labels !== undefined || input.colour !== undefined || input.width !== undefined || input.dash !== undefined || input.markers !== undefined || input.markerSize !== undefined || input.smooth !== undefined || input.points !== undefined
     const derivedToo = all ? shownSeries(next.spec).map((s) => s.number) : target === undefined ? [] : [target.number]
     if (looks) for (const number of derivedToo) {
-      const here: Chart = next, series = [...linesOf(here.spec), ...(here.spec.plot.kind === 'dots' ? here.spec.plot.series : [])].find((s) => s.number === number), points: PointChange[] = []
+      const here: Chart = next, series = [...linesOf(here.spec), ...(here.spec.plot.kind === 'dots' ? here.spec.plot.series : [])].find((s) => s.number === number), points: PointChange[] = [], hidden = input.points === undefined || input.data !== undefined ? undefined : hiddenRows(file, found, number)
       if (series === undefined) continue
-      for (const p of input.points ?? []) { const key = pointNamed(here, series, p.point); if (isRefusal(key)) return key; points.push({ key, colour: p.colour, label: p.label, apart: p.apart }) }
+      for (const p of input.points ?? []) { const key = pointNamed(here, series, p.point, hidden); if (isRefusal(key)) return key; points.push({ key, colour: p.colour, label: p.label, apart: p.apart }) }
       const changed = withSeriesLook(here, number, { name, colour: input.colour, width: input.width, dash: input.dash, markers: input.markers, markerSize: input.markerSize, smooth: input.smooth, labels, points }, found.house)
       if (isRefusal(changed)) return changed
       next = changed
     }
-    return chartStep(found, next, gathered === undefined ? newLinks(to.links) : [...(gathered.data.kind === 'dots' ? oldLinks(file, found.at) : []), ...newLinks(gathered.links), ...newLinks(to.links)])
+    const renewed = gathered?.data.kind === 'dots', moved = input.kind === undefined || renewed ? [] : linksInKind(file, found.at, first.spec, next.spec, gathered !== undefined, input.mayLose)
+    if (isRefusal(moved)) return moved
+    const replaced = cells === undefined || renewed || moved.length > 0 ? [] : linksWithout(file, found.at, new Set(derivedToo), new Set(['texts']))
+    return chartStep(found, next, [...(renewed ? oldLinks(file, found.at) : moved), ...replaced, ...(gathered === undefined ? [] : newLinks(feeding(gathered.links, seriesOf(next.spec).map((s) => s.number)))), ...newLinks(to.links)])
   },
   example: { chart: 'Slide 1/Chart 1', series: 'Margin', kind: 'line', axis: 'second', colour: { theme: 'accent2' } },
 })

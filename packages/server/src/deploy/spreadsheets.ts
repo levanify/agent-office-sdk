@@ -1,7 +1,7 @@
 import { isRefusal, refuse } from '@office/core'
 import type { FontBook } from '@office/draw'
 import {
-  arrive, cameBack, changedPlaces, changeFor, copyOf, differencesOf, guardedParts, halvesOf, leaveAsCsv, leaveAsOffice, linksIn, marks, officeEndings, pagesAt, placeAt, readSheet, searchEntries, sheet, sheetAt, shownAt, signedBy, snapshotFor, valueAt, type Workbook, type WorkbookReader,
+  arrive, cameBack, changedPlaces, changeFor, contentIn, copyOf, differencesOf, guardedParts, halvesOf, leaveAsCsv, leaveAsOffice, linksIn, marks, officeEndings, pagesAt, placeAt, readSheet, searchEntries, sheet, sheetAt, shownAt, signedBy, snapshotFor, valueAt, whatIsLeft, type Workbook, type WorkbookReader,
 } from '@office/sheet'
 import { serve, type Served } from '../artifacts/open-file.ts'
 import { citedFiles } from './cited-files.ts'
@@ -14,5 +14,5 @@ export const spreadsheets = (fonts: FontBook): Served => serve<WorkbookReader, W
     const on = sheetAt(book, place)
     return isRefusal(on) ? on : leaveAsCsv(book, on)
   },
-  read: readSheet, searchEntries, pages: (book, place, title) => pagesAt(book, place, fonts, title), placeOf: placeAt, shownAt, valueAt, marks, links: linksIn, linksShown: linksIn, cites: citedFiles, changed: changedPlaces, differences: differencesOf, guarded: guardedParts, cameBack, halvesOf, copy: copyOf, snapshotFor, signedBy, changeFor,
+  read: readSheet, searchEntries, pages: (book, place, title) => pagesAt(book, place, fonts, title), placeOf: placeAt, shownAt, valueAt, contentIn, marks, links: linksIn, linksShown: linksIn, cites: citedFiles, changed: changedPlaces, differences: differencesOf, guarded: guardedParts, cameBack, halvesOf, whatIsLeft, copy: copyOf, snapshotFor, signedBy, changeFor,
 })

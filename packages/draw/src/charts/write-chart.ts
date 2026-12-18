@@ -14,7 +14,7 @@ interface Writing { readonly refs: ReadonlyMap<number, SeriesRefs> | undefined; 
 
 function common(s: Line | Dots, rule: KindRule, keys: readonly number[], writing: Writing): readonly (Element | undefined)[] {
   const refs = writing.refs?.get(s.number), at = new Map(keys.map((key, i) => [key, i])), indexOf = (key: number): number => at.get(key) ?? -1
-  const name = s.name === undefined ? undefined : nameData(s.name.text, refs?.name ?? s.name.from)
+  const name = s.name === undefined ? undefined : nameData(s.name.text, refs?.name ?? s.name.from, s.name.kept)
   const points = s.points.map((p) => ({ index: indexOf(p.key), p })).sort((a, b) => a.index - b.index).map(({ index, p }) => assembled('c:dPt', 'c:dPt', [value('c:idx', index), ...p.parts]))
   const cells = s.labels?.cells, ref = refs?.texts ?? cells?.from
   const kept = cells === undefined ? s.kept : ref === undefined ? putExtension(s.kept, uris.ours, ownTexts(cells.texts)) : putExtension(s.kept, uris.labelRange, cellTexts(cells.texts, ref))
@@ -24,12 +24,12 @@ function common(s: Line | Dots, rule: KindRule, keys: readonly number[], writing
   ]
 }
 function lineElement(s: Line, rule: KindRule, rows: Rows, writing: Writing): Element {
-  const labels = s.ownLabels ?? labelData(rows.labels, writing.labels ?? rows.labels.from)
+  const labels = s.ownLabels ?? labelData(rows.labels, writing.labels ?? rows.labels.from, s.besideLabels)
   return assembled(rule.series, 'c:ser', [...common(s, rule, rows.keys, writing), labels, numberData('c:val', s.values, writing.refs?.get(s.number)?.values ?? s.values.from)])
 }
 function dotsElement(s: Dots, rule: KindRule, writing: Writing): Element {
   const refs = writing.refs?.get(s.number), words = holdsWords(s.x.values)
-  const x = words ? textData('c:xVal', s.x.values, refs?.x ?? s.x.from) : numberData('c:xVal', s.x, refs?.x ?? s.x.from)
+  const x = words ? textData('c:xVal', s.x.values, refs?.x ?? s.x.from, s.x.kept) : numberData('c:xVal', s.x, refs?.x ?? s.x.from)
   return assembled(rule.series, 'c:ser', [...common(s, rule, s.keys, writing), x, numberData('c:yVal', s.y, refs?.values ?? s.y.from), s.size === undefined ? undefined : numberData('c:bubbleSize', s.size, refs?.size ?? s.size.from)])
 }
 const stacks: Readonly<Record<Group['stack'], string>> = { none: 'standard', stacked: 'stacked', percent: 'percentStacked' }

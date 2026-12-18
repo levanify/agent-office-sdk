@@ -3,7 +3,7 @@ import type { ReplyOf } from './calls.ts'
 type Fetched = ReplyOf<'fetch'>
 type Difference = NonNullable<Fetched['differences']>[number]
 export type Clash = NonNullable<Fetched['clashes']>[number]
-export type Side = 'main' | 'draft'
+export type Side = 'main' | 'draft' | 'both'
 export interface Shown { readonly cell: Clash['main']; readonly text: string | undefined }
 export interface SidesNow { readonly main: Shown | undefined; readonly draft: Shown | undefined }
 export interface ReviewPlace {
@@ -29,10 +29,11 @@ export interface ReviewPlace {
   readonly items: readonly { readonly item: string; readonly choices: readonly Side[] }[]
 }
 
-const isSide = (word: string | undefined): Side | undefined => word === 'main' || word === 'draft' ? word : undefined
+const isSide = (word: string | undefined): Side | undefined => word === 'main' || word === 'draft' || word === 'both' ? word : undefined
 const shown = (cell: Clash['main'], text?: string): Shown | undefined => cell === undefined && text === undefined ? undefined : { cell, text }
 const choicesOf = ({ choices = ['main', 'draft'] }: Clash): readonly Side[] => choices.flatMap((choice) => isSide(choice) ?? [])
 const offersBoth = (clash: Clash): boolean => choicesOf(clash).length > 1
+export const choiceFor = (choices: readonly Side[], side: Side): Side => [side, ...(side === 'both' ? ['draft' as const] : [])].find((one) => choices.includes(one)) ?? choices[0] ?? side
 export const clashPlaces = (clashes: readonly Clash[]): readonly string[] => [...new Set(clashes.filter((clash) => clash.main === undefined && clash.draft === undefined).map((clash) => clash.place))]
 
 export function reviewed(clashes: readonly Clash[], differences: readonly Difference[], now: ReadonlyMap<string, SidesNow>): readonly ReviewPlace[] {

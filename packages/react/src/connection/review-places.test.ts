@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { reviewed, type Clash, type Shown } from './review-places.ts'
+import { choiceFor, reviewed, type Clash, type Shown } from './review-places.ts'
 
 const typed = (value: number): NonNullable<Clash['main']> => ({ state: 'typed', value })
 const shown = (value: number): Shown => ({ cell: typed(value), text: undefined })
@@ -32,6 +32,11 @@ describe('the places of a draft that need a decision', () => {
     const [unknown] = reviewed([total], [difference], new Map()), [known] = reviewed([{ ...total, merged: typed(40) }], [difference], new Map())
     expect(unknown?.merged).toBeUndefined()
     expect([known?.both, known?.main?.cell, known?.draft?.cell, known?.merged?.cell]).toEqual([false, typed(20), typed(30), typed(40)])
+  })
+  it('E11 offers wording that keeps the change of both sides, and never takes it for a place that has no such wording', () => {
+    const words: Clash = { ...both, choices: ['main', 'draft', 'both'], merged: { state: 'typed', value: 'Little changes soon.' }, choice: 'both' }, [place] = reviewed([words], [], new Map())
+    expect(place).toMatchObject({ both: true, choice: 'both', merged: { cell: { value: 'Little changes soon.' } }, decided: true })
+    expect([choiceFor(['main', 'draft', 'both'], 'both'), choiceFor(['main', 'draft'], 'both'), choiceFor(['draft'], 'main'), choiceFor(['main'], 'draft')]).toEqual(['both', 'draft', 'draft', 'main'])
   })
   it('T16 shows who decided a place, and where an agent could not tell', () => {
     const [byAgent] = reviewed([relied, { ...both, choice: 'draft', decidedBy: 'Claude, for Ben', decidedVia: 'agent', decidedWhy: 'It is signed' }], [], new Map())

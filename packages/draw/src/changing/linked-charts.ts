@@ -10,18 +10,20 @@ import type { Link } from '../model/margin.ts'
 import { Gathering } from './chart-source.ts'
 import { chartAt, chartStep, dataOf, linksOf, type ChartReason, type ChartStep } from './chart-step.ts'
 import { sourceOfLink } from './linking.ts'
+import { fieldRoles } from './links-after.ts'
 
+const ownRoles = (count: number): readonly number[] => (count === 3 ? [fieldRoles.low, fieldRoles.middle, fieldRoles.high] : count === 2 ? [fieldRoles.low, fieldRoles.high] : [0])
 interface Held { readonly data: NewData; readonly numbers: readonly number[] }
 const bare = (values: Data): NewSeries => ({ values: { values: values.values, format: values.format, formats: values.formats } })
 function heldData(spec: ChartSpec): Held {
   const { plot, finance } = spec
-  if (plot.kind === 'dots') return { numbers: plot.series.map((s) => s.number), data: { kind: 'dots', series: plot.series.map((s): NewDots => ({ name: s.name, x: s.x, y: s.y, size: s.size, texts: s.labels?.cells })) } }
+  if (plot.kind === 'dots') return { numbers: plot.series.map((s) => s.number), data: { kind: 'dots', series: plot.series.map((s): NewDots => ({ number: s.number, name: s.name, x: s.x, y: s.y, size: s.size, texts: s.labels?.cells })) } }
   const own = finance?.kind === 'bridge' ? [finance.steps] : finance?.kind === 'football_field' ? [finance.low, ...(finance.middle === undefined ? [] : [finance.middle]), finance.high] : undefined, lines = givenLines(spec)
-  return { numbers: own === undefined ? lines.map((l) => l.number) : own.map((_, i) => i), data: { kind: 'table', labels: plot.rows.labels, series: own === undefined ? lines.map((l) => ({ ...bare(l.values), name: l.name })) : own.map(bare) } }
+  return { numbers: own === undefined ? lines.map((l) => l.number) : ownRoles(own.length), data: { kind: 'table', labels: plot.rows.labels, series: own === undefined ? lines.map((l) => ({ ...bare(l.values), number: l.number, name: l.name })) : own.map(bare) } }
 }
 export function numbersGiven(spec: ChartSpec, data: NewData): readonly number[] {
   const { finance, plot } = spec
-  if (finance?.kind === 'bridge' || finance?.kind === 'football_field') return data.series.map((_, i) => i)
+  if (finance?.kind === 'bridge' || finance?.kind === 'football_field') return ownRoles(data.series.length)
   const found = plot.kind === 'dots' ? matched(plot.series, data.series) : matched(givenLines(spec), data.series)
   let next = spec.nextSeries
   return found.map((s) => s?.number ?? next++)
@@ -42,8 +44,14 @@ function read(held: Held, link: Link, block: CellBlock): { readonly held: Held; 
   const named = (said: readonly (string | undefined)[]): Link => ({ ...link, feeds: { ...feeds, names: said.map((s) => UserText.parse(s ?? '')) } })
   if (feeds.part === 'table' || feeds.part === 'columns') {
     const table = tableFrom(block, feeds.across === true ? 'rows' : 'columns').data
-    if (data.kind !== 'table' || table.kind !== 'table' || table.series.length !== feeds.series.length) return otherShape(link)
-    const series = data.series.map((s, i): NewSeries => { const at = place(i), next = table.series[at]; return next === undefined ? s : { name: renamed(s.name, next.name?.text, feeds.names?.[at]), values: next.values } })
+    if (table.kind !== 'table' || table.series.length !== feeds.series.length) return otherShape(link)
+    if (data.kind === 'dots') {
+      const { labels } = table, across = feeds.part === 'table' ? { values: labels.levels[0] ?? [], format: labels.format, formats: labels.formats } : undefined
+      if (across !== undefined && labels.kind !== 'numbers') return otherShape(link)
+      const series = data.series.map((s, i): NewDots => { const at = place(i), next = table.series[at]; return next === undefined ? s : { ...s, name: renamed(s.name, next.name?.text, feeds.names?.[at]), x: across ?? s.x, y: next.values } })
+      return { held: { numbers, data: { ...data, series } }, link: named(table.series.map((s) => s.name?.text)) }
+    }
+    const series = data.series.map((s, i): NewSeries => { const at = place(i), next = table.series[at]; return next === undefined ? s : { number: s.number, name: renamed(s.name, next.name?.text, feeds.names?.[at]), values: next.values } })
     return { held: { numbers, data: { ...data, series, labels: feeds.part === 'table' && table.labels.kind !== 'none' ? table.labels : data.labels } }, link: named(table.series.map((s) => s.name?.text)) }
   }
   const { values, texts, look } = inLine(block, link.ownFormat), put = (before: Data | undefined): Data => ({ ...before, ...look, values: onlyNumbers(values) })
@@ -53,6 +61,7 @@ function read(held: Held, link: Link, block: CellBlock): { readonly held: Held; 
   }
   if (data.kind === 'dots') return { link, held: { numbers, data: { ...data, series: data.series.map((s, i) => (place(i) < 0 ? s : feeds.part === 'x' ? { ...s, x: put(s.x) } : feeds.part === 'y' ? { ...s, y: put(s.y) } : feeds.part === 'size' ? { ...s, size: put(s.size) } : feeds.part === 'texts' ? { ...s, texts: { texts } } : s)) } } }
   if (feeds.part === 'values') return { link, held: { numbers, data: { ...data, series: data.series.map((s, i) => (place(i) < 0 ? s : { ...s, values: put(s.values) })) } } }
+  if (feeds.part !== 'labels' && feeds.part !== 'outer') return otherShape(link)
   const { labels } = data, level = feeds.part === 'outer' ? feeds.level ?? 1 : 0, numeric = labels.levels.length <= 1 && values.some((v) => typeof v === 'number') && values.every((v) => v === null || typeof v === 'number')
   return { link, held: { numbers, data: { ...data, labels: numeric ? { ...labels, ...look, kind: 'numbers', levels: [values] } : { ...labels, kind: labels.levels.length > 1 ? 'levels' : 'text', levels: labels.levels.map((l, i) => (i === level ? texts : l)) } } } }
 }

@@ -1,7 +1,9 @@
-import { attribute, child, childrenOf, elementsOf, readXml, textOf, writeXml, type Element } from '@office/ooxml'
+import { attribute, child, childrenOf, elementsOf, readXml, textOf, writeXml, wrongNumber, type Element } from '@office/ooxml'
 import type { ChartFiles } from './chart-files.ts'
-import { besideDeleted, eitherOr, orders, repeated } from './element-order.data.ts'
+import { orderOf, standsOnce } from './assembled.ts'
+import { besideDeleted, eitherOr, orders } from './element-order.data.ts'
 import { readWorkbook } from './embedded-workbook.ts'
+import { largest } from './largest.ts'
 import { cellsIn } from './table-place.ts'
 
 const seriesOrders: ReadonlyMap<string, string> = new Map([['c:areaChart', 'area series'], ['c:lineChart', 'line series'], ['c:barChart', 'bar series'], ['c:pieChart', 'pie series'], ['c:doughnutChart', 'pie series'], ['c:scatterChart', 'dots series'], ['c:bubbleChart', 'bubble series']])
@@ -10,12 +12,13 @@ const val = (e: Element | undefined, name: string): string | undefined => attrib
 const doubled = (list: readonly (string | undefined)[]): boolean => new Set(list).size !== list.length
 
 function* orderFaults(e: Element, parent: string): Generator<string> {
-  const order = orders[e.name === 'c:ser' ? seriesOrders.get(parent) ?? '' : e.name === 'c:rich' ? 'c:txPr' : e.name]?.split(' '), names = elementsOf(e).map((c) => c.name)
+  const owner = e.name === 'c:ser' ? seriesOrders.get(parent) ?? '' : e.name === 'c:rich' ? 'c:txPr' : e.name, order = orders[owner] === undefined ? undefined : orderOf(owner), wrong = wrongNumber(e), names = elementsOf(e).map((c) => c.name)
+  if (wrong !== undefined) yield wrong
   if (order !== undefined) {
     const ranks = names.map((n) => order.indexOf(n))
     for (const [i, rank] of ranks.entries()) if (rank < 0 && !names[i]?.startsWith('mc:')) yield `${names[i]} does not belong in ${e.name}`
     if (ranks.some((r, i) => r < (ranks[i - 1] ?? -1))) yield `${e.name} has its parts in the wrong order`
-    const single = names.filter((n) => !repeated.has(n))
+    const single = names.filter((n) => standsOnce(owner, n))
     if (doubled(single)) yield `${e.name} states something twice`
     for (const set of eitherOr) if (set.filter((n) => names.includes(n)).length > 1) yield `${e.name} has both of ${set.join(', ')}`
     if (e.name.startsWith('c:dLbl') && val(e, 'c:delete') === '1' && names.some((n) => !besideDeleted.has(n))) yield `${e.name} is deleted and still says how it looks`
@@ -45,7 +48,7 @@ function* dataFaults(ser: Element, cell: ReturnType<typeof readWorkbook> | undef
       if (own === null ? said !== undefined && said !== '' : typeof own === 'number' ? Number(said) !== own : said !== own && !(own === '' && said === undefined)) yield `${name} does not agree with the workbook`
     }
   }
-  const most = Math.max(...held.filter(([n]) => n !== 'c:tx').map(([, cache]) => cache?.count ?? 0))
+  const most = largest(held.flatMap(([n, cache]) => (n === 'c:tx' || cache === undefined ? [] : [cache.count])))
   for (const list of [childrenOf(ser, 'c:dPt'), childrenOf(child(ser, 'c:dLbls'), 'c:dLbl')]) {
     const numbers = list.map((e) => val(e, 'c:idx'))
     if (doubled(numbers)) yield 'A point is styled twice'

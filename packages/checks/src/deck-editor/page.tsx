@@ -5,7 +5,7 @@ import { deck, notesOf, readDeck, saveSnapshot, type Deck, type DeckReader } fro
 import { DeckEditor } from '@office/deck/editor'
 import { PageHost } from '../sheet-editor/page-host.ts'
 import { shapesSaid } from './said-slides.ts'
-import { longDeck, smallDeck } from './made-decks.ts'
+import { linkedDeck, longDeck, smallDeck } from './made-decks.ts'
 
 const bytesOf = async (path: string): Promise<Uint8Array> => new Uint8Array(await (await fetch(path)).arrayBuffer())
 const fonts = await fontsAsNeeded((file) => bytesOf(`/fonts/${file}`))
@@ -14,6 +14,7 @@ let count = 0
 async function snapshotOf(what: string): Promise<Uint8Array> {
   if (what === 'empty') return deck.empty('Plan')
   if (what === 'small') return smallDeck()
+  if (what === 'linked') return linkedDeck()
   if (what === 'long') return longDeck(150)
   return saveSnapshot(readDeck(await bytesOf(what.startsWith('reference/') ? `/${what.split('/').map(encodeURIComponent).join('/')}` : `/file/${encodeURIComponent(what)}`), 'File').deck)
 }

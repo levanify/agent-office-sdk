@@ -1,5 +1,5 @@
-import { useState, type ClipboardEvent, type ReactNode } from 'react'
-import { Press, WritingField, usePart, usePartOfFile, wayRound } from '@office/draw/editor'
+import { Fragment, useState, type ClipboardEvent, type ReactNode } from 'react'
+import { LinkCard, Press, WritingField, usePart, usePartOfFile, wayRound } from '@office/draw/editor'
 import { copy, paste } from './copying.ts'
 import { run } from './commands.ts'
 import type { DeckView } from './deck-view.ts'
@@ -11,6 +11,10 @@ interface Open { readonly view: DeckView }
 function Writes({ view, writing }: Open & { readonly writing: SlideWriting }): ReactNode {
   const turned = usePart(view.followers, 'frame', () => writing.transform), mayWrite = usePart(view.followers, 'state', () => view.canEdit), { layer, writer } = writing, ink = usePart(view.followers, 'state', () => view.look.text?.colour)
   return <div className="ao-slide-writing" ref={layer} style={{ transform: turned, color: ink }}><WritingField writer={writer} says="Text" mayWrite={mayWrite} onKeys={(event) => pressedWriting(view, event)} /></div>
+}
+function Linked({ view, writing }: Open & { readonly writing: SlideWriting }): ReactNode {
+  const link = usePart(view.followers, 'state', () => writing.overLink), x = usePart(view.followers, 'frame', () => writing.cardAt?.x), y = usePart(view.followers, 'frame', () => writing.cardAt?.y)
+  return link === undefined || x === undefined || y === undefined ? null : <LinkCard link={link} at={{ x, y }} onOver={writing.typeOverLink} onKeep={writing.keepLink} />
 }
 function Keys({ view }: Open): ReactNode {
   const says = usePart(view.followers, 'state', () => view.look.shapes.map((s) => s.name).join(', ')), number = usePart(view.followers, 'state', () => view.look.number), { keys } = view
@@ -32,6 +36,6 @@ export function SlideArea({ view }: Open): ReactNode {
     <canvas ref={canvas} className="ao-slide-picture" aria-hidden="true" /><canvas ref={marks} className="ao-slide-picture" aria-hidden="true" />
     <div ref={scroller} className="ao-slide-scroll" data-holds={holds ? 'yes' : undefined} onScroll={view.ask} onPointerDown={pointer.down} onMouseDown={pointer.mouseDown} onPointerMove={pointer.move} onPointerUp={pointer.up} onPointerCancel={pointer.lost} onLostPointerCapture={pointer.lost} onPointerLeave={pointer.left} onDoubleClick={pointer.twice} onContextMenu={pointer.menu}
       onDragOver={(event) => { if (event.dataTransfer.types.includes('Files')) event.preventDefault() }} onDrop={(event) => { event.preventDefault(); pointer.dropped([...event.dataTransfer.files], event) }}><div ref={spacer} /></div>
-    <Keys view={view} />{writing === undefined ? null : <Writes key={writing.at} view={view} writing={writing} />}<ReaderCopy view={view} /><NoSlides view={view} />
+    <Keys view={view} />{writing === undefined ? null : <Fragment key={writing.at}><Writes view={view} writing={writing} /><Linked view={view} writing={writing} /></Fragment>}<ReaderCopy view={view} /><NoSlides view={view} />
   </div>
 }

@@ -1,3 +1,4 @@
+import { largest } from '../model/extremes.ts'
 import { attribute, child, childrenOf, element, flagAt, numberAt, orderOf, textOf, withAttributes, withChild, without, type Element } from '@office/ooxml'
 import { columnKey } from '../model/ids.ts'
 import { Table } from '../model/sheet-parts.ts'
@@ -45,7 +46,7 @@ export function writeTable(view: View, table: Table, old: Element | undefined, i
   const used = new Set<number>(), oldIds = was.map((c) => numberAt(c, 'id') ?? 0)
   const columns = table.columns.map((c, i) => {
     const base = byName.get(names[i] ?? '') ?? byName.get(c.name) ?? (was.length === table.columns.length ? was[i] : undefined)
-    let number = numberAt(base, 'id') ?? Math.max(0, ...oldIds) + 1
+    let number = numberAt(base, 'id') ?? largest(oldIds, 0) + 1
     while (used.has(number)) number++
     used.add(number)
     const label = c.total === undefined || totalFunctions.has(c.total) ? undefined : c.total, formula = writtenFormula(c.formula, view), total = writtenFormula(c.totalFormula, view)

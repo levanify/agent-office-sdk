@@ -13,7 +13,6 @@ export const setCalculation = defineEdit<WorkbookReader, Workbook>()({
   }),
   stored: record({ loops: z.boolean().optional(), loopCount: Amount.optional(), loopChange: Amount.optional(), zone: UserText.optional(), mode: z.enum(['auto', 'autoNoTable', 'manual']).optional() }),
   refuses: ['nothing_to_change'],
-  results: 'not read',
   resolve: (_book, { loops, loopCount, loopChange, zone, inExcel }) => ({ ...(loops === undefined ? {} : { loops }), ...(loopCount === undefined ? {} : { loopCount: amount(loopCount) }), ...(loopChange === undefined ? {} : { loopChange: amount(loopChange) }), ...(zone === undefined ? {} : { zone: words(zone) }), ...(inExcel === undefined ? {} : { mode: inExcel }) }),
   check: (_book, change) => (Object.keys(without(change)).length === 0 ? refuse('nothing_to_change', 'Name at least one setting') : undefined),
   touches: () => [{ writes: placeFrom('calculation'), what: 'content' }],

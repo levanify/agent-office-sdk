@@ -16,7 +16,7 @@ import type { Leaving } from './what-leaves.ts'
 
 export interface KnownSheet { readonly sheet: SheetReader; readonly at: number }
 interface Derived { readonly drawing: Drawing; readonly chart: Chart; readonly planned: Planned; readonly top: number; readonly block: DataBlock }
-const usualName = 'Chart data', derivedText = /<ao:finance |<ao:straight [^>]*averageOf=/, longest = 8_000, noMoment = '2000-01-01T00:00:00'
+const usualName = 'Chart data', derivedText = /<ao:(?:finance|straight)\s/, longest = 8_000, noMoment = '2000-01-01T00:00:00'
 
 function freeName(book: WorkbookReader, wanted: string): string {
   let name = wanted

@@ -1,6 +1,7 @@
 import { isRefusal } from '@office/core'
 import { chartFromCells, dataMarker, openChart, readBlock, saveChart, withCells, type CellBlock, type ReadBlock, type ShownCell } from '@office/draw'
-import { boxesOf, cellsOf, chartHeld, heldChart, seenPlaces, sheetHouse } from '../calculator/chart-cells.ts'
+import { readXml } from '@office/ooxml'
+import { boxesOf, cellsOf, chartHeld, heldChart, referencesIn, seenPlaces, sheetHouse } from '../calculator/chart-cells.ts'
 import { fileFormula, readFormula, storeFormula } from '../calculator/formula-text.ts'
 import { columnKey, rowKey, type SheetId } from '../model/ids.ts'
 import { shownValue, type Scalar } from '../model/cell.ts'
@@ -80,7 +81,7 @@ class Fold {
   }
   #columnsSaid({ chart }: Drawing): readonly number[] {
     const said = mentions(this.#sheet.id)
-    return [...(chart ?? '').matchAll(/<(?:c:f|c15:f)>([^<]*)<\//g)].flatMap((m) => (said(m[1] ?? '') ? boxesOf(this.#book, m[1] ?? '')?.map((p) => p.box.fromRow) ?? [] : []))
+    return (chart === undefined ? [] : referencesIn(readXml(chart))).flatMap((from) => (said(from) ? boxesOf(this.#book, from)?.map((p) => p.box.fromRow) ?? [] : []))
   }
   #column(from: string, { block, plan }: ReadBlock): number | undefined {
     const [found, ...more] = from === '' ? [] : boxesOf(this.#book, from) ?? []

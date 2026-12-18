@@ -24,6 +24,7 @@ const known: Readonly<Record<FromServer['kind'], true>> = { welcome: true, chang
 export class LiveLine {
   readonly #parts: LiveParts
   #line: Line | undefined
+  #isWelcome = false
   #try = 0
   #attempt = 0
   #quiet: (() => void) | undefined
@@ -34,6 +35,7 @@ export class LiveLine {
     parts.life.until(parts.door.whenBack(() => { if (this.#line === undefined) this.dial() }))
   }
   get open(): boolean { return this.#line !== undefined }
+  get isWelcome(): boolean { return this.#isWelcome }
 
   dial(): void {
     this.#drop()
@@ -57,10 +59,11 @@ export class LiveLine {
     else this.#parts.failed(failure)
   }
   send(message: FromBrowser): void {
+    if (!this.#isWelcome) return
     this.#line?.send(JSON.stringify(message))
     this.#listen()
   }
-  welcomed(): void { this.#try = 0; this.#parts.moved('connected') }
+  welcomed(): void { this.#isWelcome = true; this.#try = 0; this.#parts.moved('connected') }
   closedBy(why: 'maintenance' | 'moved'): void {
     if (why === 'moved') { this.#parts.moved('connecting'); this.dial() } else this.#lost('maintenance')
   }
@@ -79,6 +82,7 @@ export class LiveLine {
     this.#quiet = undefined
     this.#line?.close()
     this.#line = undefined
+    this.#isWelcome = false
   }
   #hear(text: string): void {
     this.#quiet?.()

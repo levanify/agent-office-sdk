@@ -21,7 +21,6 @@ export const insertRows = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ before: RangeAddress, values: Values.optional(), count: z.int().min(1).max(100_000).optional().describe('How many, when there is nothing to write in them'), as: As.optional() }),
   stored: record({ sheet: SheetId, before: RowKey, rows: RowRuns, writes: Writes, as: UserText.optional() }),
   refuses: openReasons,
-  results: 'not read',
   resolve: (book, { before, values = [], count, as }, { ids }) => {
     const found = locate(book, before)
     if (isRefusal(found)) return found

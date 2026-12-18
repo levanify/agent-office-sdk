@@ -32,7 +32,7 @@ export function tintedLabel(labels: Labels, tint: LabelTint, series: number, ind
 }
 export function labelElement(labels: Labels, series: number, indexOf: (key: number) => number, count: number, linked: boolean): Element {
   const own = labels.points.map((p) => ({ index: indexOf(p.key), p })).filter((x) => x.index >= 0 && !(labels.gone && x.p.gone !== true && x.p.tint !== undefined))
-  const written = own.map(({ index, p }) => ({ index, e: p.gone === true ? element('c:dLbl', {}, [value('c:idx', index), value('c:delete', true)]) : p.tint !== undefined ? tintedLabel(labels, p.tint, series, index, linked) : assembled('c:dLbl', 'c:dLbl', [value('c:idx', index), ...p.parts]) }))
+  const written = own.map(({ index, p }) => ({ index, e: p.gone === true ? element('c:dLbl', {}, [value('c:idx', index), value('c:delete', true), ...p.kept]) : p.tint !== undefined ? tintedLabel(labels, p.tint, series, index, linked) : assembled('c:dLbl', 'c:dLbl', [value('c:idx', index), ...p.parts]) }))
   const taken = new Set(own.map((x) => x.index))
   const fromCells = labels.cells === undefined || labels.gone ? [] : Array.from({ length: count }, (_, i) => i).filter((i) => !taken.has(i) && typeof labels.cells?.texts[i] === 'string').map((index) => ({ index, e: linked ? labelFromCell(labels, series, index) : labelFromText(labels, index) }))
   const points = [...written, ...fromCells].sort((a, b) => a.index - b.index).map((x) => x.e)

@@ -18,7 +18,6 @@ export const setPageSetup = defineEdit<WorkbookReader, Workbook>()({
   input: PageInput.extend({ sheet: SheetName }).strict(),
   stored: record({ sheet: SheetId, page: Page, changes: listOf(z.enum(fields)) }),
   refuses: ['deleted', 'not_allowed'],
-  results: 'not read',
   resolve: (book, { sheet, ...said }) => {
     const id = sheetSaid(book, sheet), on = isRefusal(id) ? undefined : book.sheet(id)
     if (isRefusal(id)) return id

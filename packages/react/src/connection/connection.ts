@@ -260,6 +260,7 @@ export class Connection {
   }
   #toPlace(id: string, opened: Opened): void { const place = this.#office.takePlace(id); if (place !== undefined) opened.host.goTo(place) }
   #forget(id: string): void {
+    this.#office.unplaced(id)
     this.papers.forget(id)
     this.access.clear((key) => key === id)
     this.approvals.clear()

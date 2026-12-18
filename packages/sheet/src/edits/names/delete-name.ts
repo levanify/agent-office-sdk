@@ -19,7 +19,6 @@ export const deleteName = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ name: z.string().min(1).max(300), sheet: SheetName.optional().describe('When the name belongs to one sheet') }),
   stored: record({ name: UserText, sheet: SheetId.optional() }),
   refuses: ['deleted'],
-  results: 'not read',
   resolve: (book, { name, sheet }) => { const id = sheet === undefined ? undefined : sheetSaid(book, sheet); return isRefusal(id) ? id : { name: words(name), ...(id === undefined ? {} : { sheet: id }) } },
   check: (book, { name, sheet }) => (findName(book, name, sheet) === undefined ? refuse('deleted', `There is no name ${name}${sheet === undefined ? ' for the whole file' : ' for that sheet'}`) : undefined),
   touches: (book, { name, sheet }) => {

@@ -1,8 +1,8 @@
 import type { CellReply } from './fields.ts'
 import type { Place } from './place.ts'
 
-export interface ChangedPlace { readonly place: Place; readonly shownAt: string; readonly was?: string; readonly now?: CellReply; readonly text?: string; readonly wrote?: true }
-export interface ChangesAsked { readonly read: ReadonlySet<string>; readonly most: number }
+export interface ChangedPlace { readonly place: Place; readonly shownAt: string; readonly link?: string; readonly was?: string; readonly now?: CellReply; readonly text?: string; readonly wrote?: true }
+export interface ChangesAsked { readonly read: ReadonlySet<string>; readonly most: number; readonly each?: true }
 export interface WhatChanged {
   readonly places: readonly ChangedPlace[]
   readonly errors: readonly { readonly place: string; readonly error: string }[]

@@ -11,6 +11,7 @@ import { newGroup, newLine } from './new-chart.ts'
 import { matched } from './change-data.ts'
 import { words } from './looks.ts'
 import { isNumber, type NewDots } from './new-data.ts'
+import { largest } from './largest.ts'
 
 export const plainChartKinds = ['column', 'stacked_column', 'percent_column', 'bar', 'stacked_bar', 'percent_bar', 'line', 'area', 'stacked_area', 'percent_area', 'pie', 'doughnut', 'scatter', 'bubble'] as const
 export type PlainKind = (typeof plainChartKinds)[number]
@@ -104,17 +105,18 @@ function dotChart(spec: ChartSpec, series: NonEmpty<Dots>, sized: boolean, plot:
 
 function fromDots(spec: ChartSpec, plot: Extract<Plot, { readonly kind: 'dots' }>, change: KindChange, house: House, source: Source): Chart | Refusal<Wrong> {
   const [first] = plot.series, shared = plot.series.every((s) => JSON.stringify(s.x.values) === JSON.stringify(first.x.values)), to = onAxes[change.kind], drawn: Drawn = to === undefined ? (change.kind === 'pie' ? 'pie' : 'rings') : drawnAs({ kind: to[0], stack: to[1] })
-  const given = change.labels, count = Math.max(0, ...plot.series.map((s) => s.y.values.length)), lost = wouldLose(plot.series.flatMap((s) => lostPieces(s, drawn)), change.mayLose)
+  const given = change.labels, count = largest(plot.series.map((s) => s.y.values.length)), lost = wouldLose(plot.series.flatMap((s) => lostPieces(s, drawn)), change.mayLose)
   if (readsPosition(spec) !== undefined) return refuse('unknown_content', `This chart has ${readsPosition(spec) ?? ''}. Remove them first`)
   if (lost !== undefined) return lost
   if (given === undefined && !shared) return refuse('needs_data', 'The series have different x values, so this kind needs labels. Give them as "labels"')
-  if (given !== undefined && Math.max(0, ...given.levels.map((l) => l.length)) !== count) return refuse('different_lengths', `There are ${count} points, so ${count} labels are needed`)
+  if (given !== undefined && largest(given.levels.map((l) => l.length)) !== count) return refuse('different_lengths', `There are ${count} points, so ${count} labels are needed`)
   const wordy = first.x.values.some((v) => typeof v === 'string'), rows: Rows = { keys: Array.from({ length: count }, (_, i) => first.keys[i] ?? i), labels: given ?? (wordy ? { kind: 'text', levels: [first.x.values], from: first.x.from } : { kind: 'numbers', levels: [first.x.values], from: first.x.from, format: first.x.format, formats: first.x.formats }) }
   const lines = each(plot.series, (s): Line => {
-    const { number, name, look, marker, smooth, points, labels, kept } = s, styled = styledFor({ number, name, look, marker, smooth, points: s === first ? points : [], labels: labels === undefined ? undefined : { ...labels, points: s === first ? labels.points : [] }, kept }, plot.sized ? 'bubble' : 'dots', 'column')
+    const place = new Map(s.keys.map((key, i) => [key, i])), onRow = <T extends { readonly key: number }>(list: readonly T[]): readonly T[] => list.flatMap((p) => { const key = rows.keys[place.get(p.key) ?? -1]; return key === undefined ? [] : [{ ...p, key }] })
+    const { number, name, look, marker, smooth, points, labels, kept } = s, styled = styledFor({ number, name, look, marker, smooth, points: onRow(points), labels: labels === undefined ? undefined : { ...labels, points: onRow(labels.points) }, kept }, plot.sized ? 'bubble' : 'dots', 'column')
     return { ...styled, values: movedLength(s.y, count) }
   })
-  const legend = lines.length > 1 ? spec.legend ?? legendAt('bottom') : undefined, columns: ChartSpec = { ...spec, source: given === undefined ? spec.source : source, legend, nextRow: Math.max(spec.nextRow, ...rows.keys.map((k) => k + 1)), plot: { kind: 'axes', rows, groups: [newGroup('column', 'none', 'first', lines)], first: usualAxes(rows.labels, first.y.format, false, true) } }
+  const legend = lines.length > 1 ? spec.legend ?? legendAt('bottom') : undefined, columns: ChartSpec = { ...spec, source: given === undefined ? spec.source : source, legend, nextRow: largest(rows.keys.map((k) => k + 1), spec.nextRow), plot: { kind: 'axes', rows, groups: [newGroup('column', 'none', 'first', lines)], first: usualAxes(rows.labels, first.y.format, false, true) } }
   const chart = settled(columns)
   return isRefusal(chart) ? chart : withKind(chart, change, house, source)
 }

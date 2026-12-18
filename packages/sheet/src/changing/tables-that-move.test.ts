@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { partIn, written } from '../file/made-file.ts'
 import { again, faultsOf, fromFile, shown, type OpenSheet } from './on-the-rich-workbook.ts'
-import { doing, made, refusedFor, undone } from './trying-edits.ts'
+import { bothClash, doing, made, refusedFor, undone, type Asked } from './trying-edits.ts'
 
 const deals = (more: Readonly<Record<string, string | number>> = {}): OpenSheet => doing(made({ S: { A1: 'Price', B1: 'Qty', C1: 'Value', A2: 10, B2: 3, A3: 20, B3: 4, ...more } }), { edit: 'setTable', name: 'Deals', range: 'S!A1:C3' })
 const holdings = (file: OpenSheet): OpenSheet => doing(file, { edit: 'setCells', at: 'S!E1', values: [['Name', 'P', 'Tax'], ['aa', 50, 1], ['bb', 10, 2], ['cc', 60, 3]] }, { edit: 'setTable', name: 'Holdings', range: 'S!E1:G4' })
@@ -33,11 +33,47 @@ describe('a table keeps its columns when it moves', () => {
     expect(faultsOf(file)).toEqual([])
     expect(shown(doing(file, { edit: 'setCells', at: 'S!J1', values: [['=SUM(Deals[Price])']] }), 'S!J1')).toEqual([30])
   })
+  it('S29 a merge of one column across rows is refused, because each row has one cell', () => { expect(refusedFor(deals(), { edit: 'mergeCells', range: 'S!F2:F4', how: 'across' })).toBe('in_the_way') })
   it('S11 the name of a table alone is followed as well', () => {
     const file = doing(deals(), { edit: 'setCells', at: 'S!J1', values: [['=SUM(Deals)']] }, { edit: 'setTable', table: 'Deals', name: 'Sales' }, { edit: 'copySheet', sheet: 'S', name: 'T' }, { edit: 'setCells', at: 'T!A2', values: [[1000]] })
     expect(shown(file, 'S!J1 T!J1')).toEqual([37, 1027])
     doing(file, { edit: 'removeTable', table: 'Sales' }, { edit: 'setCells', at: 'S!A2', values: [[0]] })
     expect(shown(file, 'S!J1')).toEqual([27])
+  })
+  it('S11 never takes a filled cell, another table or a merged cell into its total row', () => {
+    const start = (...more: readonly Asked[]): OpenSheet => doing(deals({ D1: 'Fee', D2: 1, D3: 2, E1: '=SUM(D2:D4)' }), { edit: 'setTable', table: 'Deals', totals: { Price: 'sum' } }, ...more), wider = { edit: 'setTable', table: 'Deals', range: 'S!A1:D3' }
+    const money: Asked = { edit: 'setCells', at: 'S!D4', values: [[777]] }, other: readonly Asked[] = [{ edit: 'setCells', at: 'S!D4', values: [['Principal', 'Rate'], [5, 6]] }, { edit: 'setTable', name: 'Loans', range: 'S!D4:E5' }]
+    for (const edit of [wider, { ...wider, totals: { Price: 'sum' } }]) {
+      expect(refusedFor(start(money), edit)).toBe('in_the_way')
+      expect(refusedFor(start(...other), edit)).toBe('in_the_way')
+      expect(refusedFor(start({ edit: 'mergeCells', range: 'S!D4:E4', how: 'merge' }), edit)).toBe('in_the_way')
+      expect(bothClash(start(), edit, money)).toEqual([true, true])
+      const file = start()
+      expect(undone(file, edit)).toBe(true)
+      expect([shown(doing(file, edit), 'S!A4 S!D4 S!E1'), faultsOf(file)]).toEqual([[30, null, 3], []])
+    }
+    expect(shown(doing(start(money), { edit: 'setTable', table: 'Deals', bandedRows: false }), 'S!D4 S!E1')).toEqual([777, 780])
+    expect(shown(doing(start(), { ...wider, totals: { Fee: 'sum' } }), 'S!A4 S!D4')).toEqual(['Total', 3])
+  })
+  it('S11 a narrower table takes its totals with it, and one without totals leaves the cells beside it', () => {
+    const start = (): OpenSheet => doing(deals({ D4: 777 }), { edit: 'setTable', table: 'Deals', totals: { Price: 'sum', Qty: 'sum' } }, { edit: 'setCells', at: 'S!C4', values: [['of both']] }), narrow = { edit: 'setTable', table: 'Deals', range: 'S!A1:A3' }
+    const file = start()
+    expect(undone(file, narrow)).toBe(true)
+    expect([shown(doing(file, narrow), 'S!A4 S!B4 S!C4 S!D4'), faultsOf(file)]).toEqual([[30, null, null, 777], []])
+    expect(shown(doing(start(), { edit: 'setTable', table: 'Deals', range: 'S!A1:D3', totals: false }), 'S!A4 S!B4 S!C4 S!D4')).toEqual([null, null, null, 777])
+  })
+  it('S11 asks before a total takes the place of a number with a source', () => {
+    const file = doing(deals(), { edit: 'citeSource', at: 'S!A4', note: 'Reviewed' }), totals = { edit: 'setTable', table: 'Deals', totals: { Price: 'sum' } }
+    expect(refusedFor(file, totals)).toBe('linked')
+    doing(file, { ...totals, linksMayGo: true })
+    expect(file.reader.margin.sources).toEqual([])
+  })
+  it('S15 a sensitivity table lies in no part of a table, a merged cell or an array', () => {
+    const file = doing(made({ S: { A1: 'Price', B1: 'Qty', C1: 'Value', A2: 1, B2: 2, A3: 2, B3: 5, A4: 3, B4: 7, C2: '=F1*10', F1: 3 } }), { edit: 'setTable', name: 'Deals', range: 'S!A1:C4' }), table = { edit: 'setSensitivityTable', range: 'S!B2:C4', columnInput: 'S!F1' }
+    expect(refusedFor(file, table)).toBe('in_the_way')
+    expect(refusedFor(file, { ...table, mayCover: true })).toBe('in_the_way')
+    doing(file, { edit: 'setCells', at: 'S!H2', values: [[null, '=F1*10'], [5, null], [7, null]] }, { edit: 'setFilter', range: 'S!H1:I9', columns: [] }, { ...table, range: 'S!H2:I4' })
+    expect(shown(file, 'S!I3 S!I4')).toEqual([50, 70])
   })
   for (const [says, formula, worth] of [
     ['the new name of the table', '=LET(Temp,5,SUM(Deals)+Temp)', 42], ['the new name, used before it is given', '=LET(a,SUM(Deals),Temp,a+1,Temp)', 38], ['the old name of the table', '=LET(Deals,50,Deals*2)', 100], ['the old name, worked out from the table', '=LET(Deals,SUM(Deals),Deals*2)', 74],

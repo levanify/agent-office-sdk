@@ -6,7 +6,10 @@ const byBen: NotTaken = { reason: 'locked', message: 'Ben is typing', by: { id: 
 const turnOf = (message: FromBrowser | undefined): number => { if (message?.kind !== 'hold') throw new Error('Nothing was asked'); return message.turn }
 
 describe('the lock on a place where somebody types', () => {
-  const ready = (): { readonly holds: Holds; readonly sent: readonly FromBrowser[]; readonly taken: readonly string[] } => { const sent: FromBrowser[] = [], taken: string[] = []; return { holds: new Holds({ send: (message) => { sent.push(message) }, online: () => true, taken: (place) => { taken.push(place) } }), sent, taken } }
+  const ready = (): { readonly holds: Holds; readonly sent: readonly FromBrowser[]; readonly taken: readonly string[] } => {
+    const sent: FromBrowser[] = [], taken: string[] = []
+    return { holds: new Holds({ send: (message) => { sent.push(message) }, online: () => true, taken: (place) => { taken.push(place) } }), sent, taken }
+  }
 
   it('K27 waits for its own lock, and takes nothing from the answer to an attempt that ended', () => {
     const { holds, sent, taken } = ready()

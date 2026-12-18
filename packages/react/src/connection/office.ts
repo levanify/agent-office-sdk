@@ -58,7 +58,7 @@ export class Office {
     this.#asked.delete(id)
     const left = recent.filter((r) => r !== id)
     this.#store.put({ ...now, tabs: rest, recent: next === undefined || left.includes(next) ? left : this.#mounted([next, ...left]), marked: new Set([...marked].filter((m) => m !== id)), screen: screen.at !== 'file' || screen.id !== id ? screen : next === undefined ? now.cameFrom : { at: 'file', id: next } })
-    this.places.put(Object.fromEntries(Object.entries(this.places.view()).filter(([of]) => of !== id)))
+    this.unplaced(id)
     if (next !== undefined && screen.at === 'file' && screen.id === id) this.#connection?.arrive(next)
   }
   readonly clear = (): void => { this.#asked.clear(); this.places.put({}); this.#store.put(nothingOpen()) }
@@ -80,6 +80,7 @@ export class Office {
   }
   readonly takePlace = (id: string): string | undefined => { const place = this.#asked.get(id); this.#asked.delete(id); return place }
   readonly placed = (id: string, place: string): void => { this.places.put({ ...this.places.view(), [id]: place }) }
+  readonly unplaced = (id: string): void => { this.places.put(Object.fromEntries(Object.entries(this.places.view()).filter(([of]) => of !== id))) }
   readonly selection = (): Selection | undefined => {
     const { screen } = this.#store.view(), place = screen.at === 'file' ? this.places.view()[screen.id] : undefined, revision = screen.at === 'file' ? this.#connection?.revisionOf(screen.id) : undefined
     return screen.at !== 'file' || place === undefined || revision === undefined ? undefined : { file: screen.id, place, revision }

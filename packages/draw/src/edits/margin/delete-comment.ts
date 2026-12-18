@@ -10,7 +10,6 @@ export const deleteComment = defineEdit<HasMargin, WritesMargin>()({
   input: z.strictObject({ comment: CommentSaid }),
   stored: record({ comment: CommentId, part: CommentId }),
   refuses: ['deleted', 'not_yours'],
-  results: 'not read',
   resolve: (file, { comment }, { author, isOwner }) => {
     const on = commentSaid(file, comment)
     if (isRefusal(on)) return on

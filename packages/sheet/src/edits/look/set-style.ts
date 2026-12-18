@@ -17,7 +17,6 @@ export const setStyle = defineEdit<WorkbookReader, Workbook>()({
   input: StyleInput.extend({ range: RangeAddress }),
   stored: record({ sheet: SheetId, area: Area, change: StyleChange }),
   refuses: ['deleted', 'not_allowed'],
-  results: 'not read',
   resolve: (book, { range, ...said }) => {
     const found = locate(book, range), wrong = typeof said.numberFormat === 'string' ? whyNotFormat(said.numberFormat) : undefined
     if (isRefusal(found)) return found

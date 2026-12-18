@@ -22,6 +22,7 @@ export interface WritingHost {
   readonly begins: (block: string) => void
   readonly ends: () => void
   readonly fitted: () => void
+  readonly waits: () => boolean
   readonly write: (over: Stretch, text: string) => Spot | undefined
   readonly enter: (over: Stretch) => Spot | undefined
   readonly tab: (back: boolean) => boolean
@@ -109,7 +110,7 @@ export class Writer {
   #drafted(first: boolean, draft: Draft): void {
     if (first) { this.#clashes = false; this.#began = performance.now(); this.host.begins(draft.block) }
     this.#stopPause()
-    if (!this.#composing && this.#state.draft === draft) this.#stopPause = this.#lifetime.after(Math.max(0, Math.min(pause, longest - performance.now() + this.#began)), this.settle)
+    if (!this.#composing && this.#state.draft === draft) this.#stopPause = this.#lifetime.after(Math.max(0, Math.min(pause, longest - performance.now() + this.#began)), () => { if (!this.host.waits()) this.settle() })
   }
 
   readonly settle = (): void => {

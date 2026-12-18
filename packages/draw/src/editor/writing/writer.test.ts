@@ -27,6 +27,7 @@ class Page implements WritingHost {
   readonly reveal = (): void => undefined
   readonly begins = (block: string): void => { this.#told.push(`begins ${block}`) }
   readonly ends = (): void => { this.#told.push('ends') }
+  readonly waits = (): boolean => false
   readonly fitted = (): void => { this.#told.push('fitted') }
   readonly write = ({ from, to }: Stretch, text: string): Spot | undefined => {
     this.#told.push(`writes "${text}"`)
