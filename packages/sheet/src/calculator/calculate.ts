@@ -10,6 +10,7 @@ import { load } from './cells.ts'
 import { Evaluation, type Before, type Mood } from './evaluation.ts'
 import { areaOfBox } from './formula-reference.ts'
 import { roomFor } from './room.ts'
+import { Trials } from './trials.ts'
 import { momentIn, type Moment } from './today.ts'
 import { Workings } from './workings.ts'
 
@@ -38,6 +39,7 @@ export class Calculator {
   }
   get workings(): Workings { this.#catchUp(); return this.#workings }
   get doubted(): boolean { return this.#doubted }
+  get settled(): boolean { return this.#book.settled }
   readonly differences = (): readonly Difference[] => this.#differences
   readonly loops = (): readonly PlacedCell[] => [...this.#evaluation.loops].map(placeOf)
   readonly onlyExcel = (): readonly PlacedCell[] => [...this.#evaluation.onlyExcelCells].map(placeOf)
@@ -56,7 +58,9 @@ export class Calculator {
       return this.#rebuild(touched.cells.length === 0, true)
     }
     if (touched.everything || this.#restart) return this.#rebuild(touched.cells.length === 0)
-    const seeds = this.#replaced(touched.cells), quiet = this.#quietly()
+    const seeds = this.#replaced(touched.cells)
+    for (const node of this.#changedMeanwhile(touched.cells)) for (const near of [node, ...this.#workings.spills.needing(node)]) seeds.add(near)
+    const quiet = this.#quietly()
     for (const node of this.#differing) if (node.kind === 'spilling') seeds.add(node)
     if (dayMoved) for (const node of this.#workings.desk.daily) seeds.add(node)
     if (seeds.size === 0 && quiet.size === 0 && this.#differing.size === 0) return []
@@ -74,6 +78,11 @@ export class Calculator {
     const behind = this.#behind
     this.#behind = []
     return this.#replaced(behind)
+  }
+  #changedMeanwhile(now: readonly PlacedCell[]): readonly CellNode[] {
+    if (this.#behind.length === 0) return []
+    const nodeAt = ({ sheet, row, column }: PlacedCell): CellNode | undefined => this.#workings.cells.keyed(sheet, row, column, false), touched = new Set(now.map(nodeAt))
+    return this.#behind.flatMap((cell) => { const node = nodeAt(cell); return node !== undefined && touched.has(node) ? [node] : [] })
   }
   #replaced(cells: readonly PlacedCell[]): Set<CellNode> {
     const { cells: all, spills } = this.#workings, seeds = new Set<CellNode>()
@@ -137,7 +146,8 @@ export class Calculator {
     this.#workings = new Workings(this.#book, this.#evaluation, this.#workings.desk)
     const { calculating, orphans } = this.#workings
     for (const node of calculating) if (reliant.has(node.name)) node.relies = true
-    this.#evaluate('rebuilding', calculating, onlyMoved, draws)
+    this.#evaluate('rebuilding', calculating, onlyMoved, { draws })
+    this.#workTables('rebuilding', calculating, draws)
     return this.#written(orphans, (was, node) => was.state === node.state && agree(was.value, node.value))
   }
   #incrementally(seeds: ReadonlySet<CellNode>, quiet: ReadonlySet<CellNode>): readonly MovedResult[] {
@@ -149,17 +159,20 @@ export class Calculator {
     ripple.from(quiet, (node) => { if (!real.has(node)) silent.add(node) })
     const nodes = [...real, ...silent].filter((n) => n.calculates)
     this.#workings.reads.begin(new Set([...real].filter((n) => !n.calculates)))
+    this.#keepTables(nodes, silent)
     this.#evaluate('editing', nodes, false)
-    for (const [node, was] of this.#evaluation.before) if (certain(node) && !agree(was.value, node.value)) { node.value = was.value; node.state = was.state }
+    this.#workTables('editing', [...real], false)
+    for (const [node, was] of this.#evaluation.before) if (certain(node) && (!agree(was.value, node.value) || was.state === 'calculated' && node.state !== 'calculated')) { node.value = was.value; node.state = was.state }
     this.#evaluation.remember([...silent].filter((n) => n.calculates))
     return this.#written([...seeds, ...differing], (was, node) => certain(node) || !differing.has(node) && was.state === node.state && (quiet.has(node) ? agree : sameScalar)(was.value, node.value))
   }
-  #evaluate(mood: Mood, nodes: readonly CellNode[], quietLoops: boolean, draws = false): void {
+  #evaluate(mood: Mood, nodes: readonly CellNode[], quietLoops: boolean, { draws = false, wanted = nodes, was }: { readonly draws?: boolean; readonly wanted?: readonly CellNode[]; readonly was?: ReadonlyMap<CellNode, Before> } = {}): void {
     const { spills, ripple } = this.#workings
     this.#evaluation.begin(mood, this.#book.calculation, quietLoops, draws)
+    if (was !== undefined) this.#evaluation.recall(was)
     if (mood !== 'editing') this.#workings.reads.begin(new Set())
     for (const node of nodes) node.step = steps.waiting
-    this.#evaluation.run(nodes)
+    this.#evaluation.run(wanted)
     if (mood === 'opening') return
     let owners = [...this.#evaluation.before.keys()].filter((n) => n.kind === 'spilling')
     for (let round = 0; owners.length > 0; round++) {
@@ -169,6 +182,40 @@ export class Calculator {
       this.#evaluation.run(next)
       owners = next.filter((n) => n.kind === 'spilling')
       if (round >= mostSpillRounds) { for (const owner of owners) this.#giveUp(owner); return }
+    }
+  }
+  #trials(): Trials {
+    return new Trials(this.#workings, (nodes, wanted, given) => {
+      const { given: before } = this.#evaluation
+      this.#evaluation.given = given ? before : new Map()
+      this.#evaluate('editing', nodes, false, { wanted })
+      this.#evaluation.given = before
+    })
+  }
+  readonly seek = <T>(input: PlacedCell, result: PlacedCell, work: (attempt: (value: Scalar) => Result | undefined) => T): T | 'apart' => {
+    const { cells } = this.workings, from = cells.keyed(input.sheet, input.row, input.column, true), to = cells.keyed(result.sheet, result.row, result.column, true), trials = this.#trials()
+    return from === undefined || to === undefined || !trials.reaches(from, to) ? 'apart' : trials.run([from], [to], (attempt) => work((value) => { attempt([value]); return resultOf(to) }))
+  }
+  #keepTables(nodes: readonly CellNode[], silent: ReadonlySet<CellNode>): void {
+    const given = new Map(this.#evaluation.given)
+    for (const node of nodes) if (node.kind === 'data table') { if (silent.has(node) && node.state === 'calculated') given.set(node, node.value); else given.delete(node) }
+    this.#evaluation.given = given
+  }
+  #workTables(mood: Mood, nodes: readonly CellNode[], unlimited: boolean): void {
+    const owners = new Set(nodes.flatMap((n) => (n.kind === 'data table' && !n.usable ? [n.owner ?? n] : []))), { ripple } = this.#workings
+    let left = owners.size * 3
+    for (const owner of owners) {
+      owners.delete(owner)
+      if (left-- <= 0) return
+      const was = new Map(this.#evaluation.before), block = this.#trials().table(owner, unlimited), next: CellNode[] = [], given = new Map(this.#evaluation.given)
+      if (block !== undefined) ripple.from([owner], (node) => {
+        if (node.calculates) next.push(node)
+        if (node.kind !== 'data table') return
+        if ((node.owner ?? node) === owner) given.set(node, block.at(node.at.row - owner.at.row, node.at.column - owner.at.column) ?? 0)
+        else { given.delete(node); owners.add(node.owner ?? node) }
+      })
+      this.#evaluation.given = given
+      this.#evaluate(mood, next, false, { was })
     }
   }
   #giveUp(owner: CellNode): void {

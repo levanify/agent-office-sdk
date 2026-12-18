@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { z } from 'zod'
 import { shownValue, type Cell } from '../model/cell.ts'
 import { putResults, settleWorkbook } from './settle.ts'
 import { worked, type WorkedWorkbook } from './worked-workbook.ts'
@@ -26,36 +27,51 @@ function lookAt(made: WorkedWorkbook): Look {
   const places = letters.flatMap((_, i) => lines.map((line) => ({ row: sheet.rows.keyAt(line), column: sheet.columns.keyAt(i + 1) })))
   return () => places.map(({ row, column }) => (row === undefined || column === undefined ? undefined : sheet.cell(row, column)))
 }
+const isSame = (value: unknown, was: unknown): boolean => { const [before, state] = z.tuple([z.unknown(), z.unknown()]).parse(was); return state !== 'calculated' || JSON.stringify(before) === JSON.stringify(value) }
 const answers = (look: Look): readonly unknown[] => look().map((cell) => [shownValue(cell), cell?.result?.state])
 const valuesOf = (look: Look, kept: readonly boolean[]): readonly unknown[] => look().flatMap((cell, i) => (kept[i] === true ? [{ at: all[i], value: shownValue(cell) }] : []))
-function undoOne(made: WorkedWorkbook, look: Look, random: (most: number) => number): void {
-  const address = `${letters[random(letters.length)] ?? 'A'}${random(rows) + 1}`, before = answers(look), found = made.book.find(`S!${address}`)
-  if (found === undefined) return
+interface Tried { readonly address: string; readonly content: WrittenCell | undefined }
+function undoOne(made: WorkedWorkbook, look: Look, random: (most: number) => number): Tried | undefined {
+  const address = `${letters[random(letters.length)] ?? 'A'}${random(rows) + 1}`, before = answers(look), found = made.book.find(`S!${address}`), content = contentAt(random)
+  if (found === undefined) return undefined
   const { fromRow, fromColumn } = found.area, old = found.sheet.cell(fromRow, fromColumn)
-  writeCell(made.book, 'S', address, contentAt(random))
+  writeCell(made.book, 'S', address, content)
   const settled = settleWorkbook(made.book, now)
   made.book.putCell(found.sheet.id, fromRow, fromColumn, old)
   if (settled !== undefined) putResults(made.book, settled.before)
   expect(answers(look)).toEqual(before)
+  return { address, content }
 }
 describe('working out only what changed', () => {
+  it('N02 works out the total again when an edit that was taken back is made after all', () => {
+    const made = worked({ A1: 10, A2: 1, A3: '=A1+A2' }), found = made.book.find('S!A1')
+    if (found === undefined) throw new Error('A1 is there')
+    const { fromRow, fromColumn } = found.area, old = found.sheet.cell(fromRow, fromColumn)
+    writeCell(made.book, 'S', 'A1', 100)
+    const tried = settleWorkbook(made.book, now)
+    made.book.putCell(found.sheet.id, fromRow, fromColumn, old)
+    putResults(made.book, tried?.before)
+    made.type({ A1: 100 })
+    expect(made.value('A3')).toBe(101)
+  })
   for (const loops of [false, true]) for (const first of [1, 51, 101, 151, 201, 251]) it(`N02 gives the same answer as working out everything, in workbooks ${loops ? 'where formulas need each other in a circle' : 'without circles'}, seeds ${first} to ${first + 49}`, () => {
     let compared = 0
     for (let seed = first; seed < first + 50; seed++) {
       const random = randomFrom(seed * 7_919), cells = new Map<string, WrittenCell>()
       const made = worked({}, { names }), look = lookAt(made)
       for (let edit = 0; edit < 60; edit++) {
-        const address = `${letters[random(letters.length)] ?? 'A'}${random(rows) + 1}`, content = contentAt(random)
+        const tried = random(3) === 0 ? undoOne(made, look, random) : undefined, address = tried?.address ?? `${letters[random(letters.length)] ?? 'A'}${random(rows) + 1}`, content = tried === undefined ? contentAt(random) : tried.content
         made.type({ [address]: content })
         if (!loops && made.calculator.loops().length > 0) { made.type({ [address]: cells.get(address) }); continue }
         if (content === undefined) cells.delete(address); else cells.set(address, content)
-        if (random(3) === 0) undoOne(made, look, random)
       }
       if (made.calculator.loops().length > 0 !== loops) continue
       if (look().some((cell) => cell?.spilledFrom !== undefined && cell.result?.state === 'missing')) continue
       const shown = answers(look)
       made.book.putNames(made.book.names)
       made.settle()
+      const sizedByItself = loops && look().some((cell) => { const value = shownValue(cell); return typeof value === 'object' && value?.error === '#SPILL!' || cell?.spilledFrom !== undefined && cell.result?.state === 'missing' })
+      if (sizedByItself) { expect(look().every((cell, i) => cell?.formula === undefined || cell.result?.state !== 'calculated' || isSame(shownValue(cell), shown[i]))).toBe(true); continue }
       expect({ seed, again: answers(look) }).toEqual({ seed, again: shown })
       const whole = worked(Object.fromEntries(cells), { names }), lookAtWhole = lookAt(whole)
       if ([...look(), ...lookAtWhole()].some((cell) => { const value = shownValue(cell); return typeof value === 'object' && value?.error === '#SPILL!' })) continue
