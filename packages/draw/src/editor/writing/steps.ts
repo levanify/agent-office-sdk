@@ -10,6 +10,11 @@ export function letterBefore(text: string, at: number): number {
   const from = Math.max(0, at - reach), found = lettersOf(text.slice(from, at + reach)).containing(at - 1 - from)
   return found === undefined ? at - 1 : from + found.index
 }
+const onePicture = /[\p{Extended_Pictographic}\p{Regional_Indicator}\u20E3]|^\r\n$/u, lastMark = /.\p{Variation_Selector}$|.$/su
+export function markBefore(text: string, at: number): number {
+  const from = letterBefore(text, at), letter = text.slice(from, at)
+  return onePicture.test(letter) ? from : from + Math.max(0, letter.search(lastMark))
+}
 export function wholeLetter(text: string, at: number): number {
   if (at <= 0 || at >= text.length || (text.charCodeAt(at) < 0x300 && text.charCodeAt(at - 1) < 0x300)) return Math.max(0, Math.min(text.length, at))
   const start = letterBefore(text, at), end = letterAfter(text, start)

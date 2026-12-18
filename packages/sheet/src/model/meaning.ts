@@ -1,5 +1,5 @@
-import { shownValue, type Cell } from './cell.ts'
-import type { RowKey } from './ids.ts'
+import { shownValue, type Cell, type Result } from './cell.ts'
+import type { ColumnKey, RowKey } from './ids.ts'
 import type { SheetReader, WorkbookReader } from './workbook.ts'
 
 const currency = 'usd|eur|gbp|jpy|cny|chf|sek|nok|dkk|aud|cad|nzd|sgd|hkd|twd|krw|inr|idr|myr|thb|vnd|brl|mxn|zar|pln|czk|huf|ron|ils|aed|sar'
@@ -51,6 +51,14 @@ function allKinds(book: WorkbookReader, sheet: SheetReader): Map<number, RowKind
   return kinds
 }
 export const layoutOf = (book: WorkbookReader, sheet: SheetReader): SheetLayout => blocksFrom(allKinds(book, sheet))
+export function layoutBefore(book: WorkbookReader, sheet: SheetReader, now: SheetLayout, were: ReadonlyMap<RowKey, ReadonlyMap<ColumnKey, Result | undefined>>): SheetLayout {
+  const kinds = new Map(now.kinds), headings = new Set(headingRows(sheet))
+  for (const [row, results] of were) {
+    const at = sheet.rows.positionOf(row)
+    if (at !== undefined && !headings.has(row)) kinds.set(at, kindOf(book, [...(sheet.cellsIn(row) ?? [])].map(([column, cell]) => [sheet.columns.positionOf(column) ?? 0, results.has(column) ? { ...cell, result: results.get(column) } : cell])))
+  }
+  return blocksFrom(kinds)
+}
 export class KeptLayout {
   readonly #kinds: Map<number, RowKind>
   readonly #stale = new Set<RowKey>()

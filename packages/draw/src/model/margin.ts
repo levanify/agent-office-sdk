@@ -39,6 +39,8 @@ export interface HasMargin {
   readonly addressOf: (anchor: UserText) => string | undefined
   readonly whyNoComment?: (anchor: UserText) => string | undefined
   readonly textAt?: (anchor: UserText) => UserText | undefined
+  readonly sourcedPlace?: (anchor: UserText) => UserText
+  readonly sourceWithout?: (source: Source, gone: UserText) => readonly Source[]
 }
 export interface WritesMargin extends HasMargin {
   readonly margin: Margin

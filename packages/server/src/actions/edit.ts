@@ -10,6 +10,7 @@ import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { renaming } from './edit-listing.ts'
 import { editsInWords } from './edits-in-words.ts'
+import { rightForm } from './takes-in-words.ts'
 import { confirmNumbers, placedLinks } from './confirm.ts'
 import { editFolders } from './folder-edits.ts'
 import { carry, type Answer, type Call, type Did, type Carried } from './handler.ts'
@@ -85,9 +86,11 @@ export const edit = (): Carried => carry(actions.edit, {
     const links = await placedLinks(work, row.id)
     let others = new ChangedByOthers(held, base, (c) => isOwn(call, c))
     const guard = guardFor(opened, role, (touches) => { others.meets(touches); return someoneHolds(held, touches, call.connection) })
+    const judge = (touches: readonly Touch[]): Refusal | undefined => { others.meets(touches); return someoneHolds(held, touches, call.connection) ?? others.refusal }
     const wide = input.reliedOn === undefined ? relied : await call.desk.looks.relied(work, { ...basis, reliedOn: undefined }), also = isRefusal(wide) ? [] : await alsoChanged(work, call, wide, relied), had = hadOf(call, opened, isRefusal(wide) ? relied : wide)
     const change = await save(work, opened, {
       author: authorOf(call), says: editsInWords(input.edits), ...(opened.draft === undefined ? {} : { relied: [...relied].map(([file, places]) => [file, [...places]]) }),
+      judge,
       make: (its, context, settle) => {
         if (base === its.revision) return its.file.request(input.edits, context, settle, guard)
         const stored = resolvedAt(its, base, input.edits, context, settle)
@@ -108,7 +111,9 @@ export const edit = (): Carried => carry(actions.edit, {
 function helped(refusal: Refusal, opened: Opened, edits: readonly RawEdit[]): Refusal {
   if (refusal.refused !== 'invalid') return refusal
   const at = Number(/^Edit (\d+):/.exec(refusal.message)?.[1] ?? 1) - 1, name = edits[at]?.edit, right = opened.type.edits.find((e) => e.name === name)
-  return right === undefined ? refuse('invalid', `${refusal.message}. The edits are: ${opened.type.edits.map((e) => e.name).join(', ')}`) : refuse('invalid', `${refusal.message}. The right form is like ${JSON.stringify({ edit: right.name, ...(typeof right.example === 'object' ? right.example : {}) })}`)
+  if (right === undefined) return refuse('invalid', `${refusal.message}. The edits are: ${opened.type.edits.map((e) => e.name).join(', ')}`)
+  const { edit: _name, ...given } = edits[at] ?? { edit: '' }, form = right.input.safeParse(given).success ? undefined : rightForm(right.input, refusal.message)
+  return refuse('invalid', `${refusal.message}. ${form === undefined ? '' : `Here ${form}. `}The right form is like ${JSON.stringify({ edit: right.name, ...(typeof right.example === 'object' ? right.example : {}) })}`)
 }
 function again(work: Work, did: Did): Answer | Refusal {
   const its = typeof did['file'] === 'string' ? work.file(did['file'], typeof did['branch'] === 'string' ? did['branch'] : 'main') : undefined

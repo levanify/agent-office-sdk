@@ -9,7 +9,7 @@ import { fieldChange } from './field-change.ts'
 import { followed, remember, shifted, type Remembered } from './following.ts'
 import { goFrom, stepFrom, type Going, type WordStop } from './going.ts'
 import { meaningOf, type Erasing, type KeyPress } from './keys.ts'
-import { wholeLetter } from './steps.ts'
+import { markBefore, wholeLetter } from './steps.ts'
 import { stretchOf, textBetween, type Point, type WrittenText } from './written-text.ts'
 
 export interface WritingHost {
@@ -216,7 +216,7 @@ export class Writer {
     const { text } = this, { head } = this.#state, back = what.endsWith('Before'), words = text.textOf(head.block) ?? '', line = text.lineOf(head)
     if (this.nothingChosen && (head.at === 0 || words === '') && back || !this.nothingChosen) { this.settle(); if (this.host.erase(what)) return }
     if (!this.nothingChosen) { this.eraseChosen(); return }
-    const to = what.startsWith('line') ? (back ? line.from === head.at ? stepFrom(text, head, -1, 'letter', 'end') : { block: head.block, at: line.from } : head.at >= words.length ? stepFrom(text, head, 1, 'letter', 'end') : { block: head.block, at: words.length }) : stepFrom(text, head, back ? -1 : 1, what.startsWith('word') ? 'word' : 'letter', this.#wordStop)
+    const to = what === 'letterBefore' && head.at > 0 ? { block: head.block, at: markBefore(words, head.at) } : what.startsWith('line') ? (back ? line.from === head.at ? stepFrom(text, head, -1, 'letter', 'end') : { block: head.block, at: line.from } : head.at >= words.length ? stepFrom(text, head, 1, 'letter', 'end') : { block: head.block, at: words.length }) : stepFrom(text, head, back ? -1 : 1, what.startsWith('word') ? 'word' : 'letter', this.#wordStop)
     if (samePlace(to, head)) return
     if (to.block !== head.block) { this.settle(); this.#place(this.host.write(back ? { from: to, to: head } : { from: head, to }, '')); return }
     this.#typeOver(Math.min(to.at, head.at), Math.max(to.at, head.at), '')

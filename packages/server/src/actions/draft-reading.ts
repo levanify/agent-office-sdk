@@ -1,7 +1,7 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { z } from 'zod'
 import { mayOpenDraft, notThere } from '../access/roles.ts'
-import type { Elsewhere } from '../artifacts/merging.ts'
+import type { Elsewhere } from '../artifacts/merged-parts.ts'
 import type { About, Work } from '../artifacts/keeper.ts'
 import { draft } from '../store/draft.ts'
 import { draftFile } from '../store/draft-file.ts'

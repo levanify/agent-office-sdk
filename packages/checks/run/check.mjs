@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
-const steps = [['rules', 'packages/checks/run/rules.mjs'], ['types', 'packages/checks/run/types.mjs'], ['lint', 'packages/checks/run/lint.mjs'], ['tests', 'node_modules/vitest/vitest.mjs', 'run', '--reporter=dot']]
+const steps = [['rules', 'packages/checks/run/rules.mjs'], ['types', 'packages/checks/run/types.mjs'], ['lint', 'packages/checks/run/lint.mjs'], ['known gaps', 'packages/checks/run/capabilities.mjs'], ['tests', 'node_modules/vitest/vitest.mjs', 'run', '--reporter=dot']]
 const started = performance.now()
 const run = ([name, ...args]) => new Promise((done) => {
   const child = spawn(process.execPath, args, { cwd: root })

@@ -1,7 +1,6 @@
 import type { ArtifactType } from '../define/type.ts'
-import type { Context } from '../define/edit.ts'
 import type { Refusal } from '../define/refusal.ts'
-import type { RawEdit } from '../define/edit.ts'
+import type { Context, RawEdit } from '../define/edit.ts'
 import { OpenArtifact, type Attempt } from './open-artifact.ts'
 import type { Change, Recorded, StoredEdit } from './change.ts'
 

@@ -16,12 +16,14 @@ import { keepSearch } from './entries.ts'
 import { citedAs, keepSources } from './source-files.ts'
 
 export interface Author { readonly via: Change['via']; readonly connection: string; readonly request: string; readonly changeId: string }
+export type Judge = (touches: readonly Touch[]) => Refusal | undefined
 export interface Plan {
   readonly author: Author
   readonly says: string
   readonly undoes?: readonly string[]
   readonly relied?: unknown
   readonly decided?: readonly Decided[]
+  readonly judge: Judge | undefined
   readonly make: (held: HeldFile, context: Context, settle: SettleContext) => Recorded | Attempt | Refusal
 }
 export const snapshotEvery = 200
@@ -32,11 +34,12 @@ const zoned = (at: Date, zone: string): string => {
   return `${of('year')}-${of('month')}-${of('day')}T${of('hour')}:${of('minute')}:${of('second')}`
 }
 export async function zonedNow(work: Work, id: string): Promise<string> { return zoned(work.world.now(), (await work.tx.one(workspace.one, { id }))?.zone ?? 'UTC') }
-export const guardFor = (opened: Opened, role: Role, judge: (touches: readonly Touch[]) => Refusal | undefined, editsNeed: Role = 'editor'): Guard => ({
+export const guardFor = (opened: Opened, role: Role, judge: Judge, editsNeed: Role = 'editor'): Guard => ({
   allow: (touches, edit) => {
     const needs = opened.type.edits.find((e) => e.name === edit)?.role ?? editsNeed
     return atLeast(role, needs) ? judge(touches) : refuse('not_allowed', `${edit} needs the role ${needs}`)
   },
+  meant: judge,
 })
 function placeInWords(held: HeldFile, touch: Touch): string {
   const place = 'writes' in touch ? touch.writes : 'uses' in touch ? touch.uses : 'joins' in touch ? touch.joins : undefined
@@ -99,19 +102,23 @@ async function bytesOf(work: Work, id: string): Promise<Uint8Array | undefined> 
 }
 const numbered = ({ refusal, index }: Attempt): Refusal => (index === 0 ? refusal : refuse(refusal.refused, `Edit ${index + 1}: ${refusal.message}`))
 const spot = limits.work.onTheSpot
-async function calculated(work: Work, opened: Opened, unsettled: Unsettled, settle: SettleContext, which: string): Promise<Recorded | Refusal> {
-  const { held } = opened, done = await work.apart('calculate', which, async () => ({ takes: { of: await paperOf(work, opened, held.revision), unsettled, settle: { ...settle, atMost: limits.work.apart } }, revision: held.revision }))
-  if (isRefusal(done)) return done
-  held.file.replay(done.made)
-  return done.made
+function judged({ file }: HeldFile, made: Recorded, judge: Judge | undefined): Recorded | Refusal {
+  file.replay(made)
+  const no = judge?.(made.touched)
+  if (no !== undefined) file.takeBack(made)
+  return no ?? made
 }
-async function made(work: Work, opened: Opened, now: string, make: Plan['make']): Promise<Recorded | Refusal> {
+async function calculated(work: Work, opened: Opened, unsettled: Unsettled, settle: SettleContext, which: string, judge?: Judge): Promise<Recorded | Refusal> {
+  const { held } = opened, done = await work.apart('calculate', which, async () => ({ takes: { of: await paperOf(work, opened, held.revision), unsettled, settle: { ...settle, atMost: limits.work.apart } }, revision: held.revision }))
+  return isRefusal(done) ? done : judged(held, done.made, judge)
+}
+async function made(work: Work, opened: Opened, now: string, { make, judge }: Pick<Plan, 'make' | 'judge'>): Promise<Recorded | Refusal> {
   const { held, row, role } = opened, which = `${row.id}/${held.key.branch}@${held.revision} ${role ?? ''}`, there = work.workedOut('calculate', which), settle = { now, fresh: 'no' } as const, brought = new Map<string, Uint8Array | undefined>()
-  if (there !== undefined) { if (!isRefusal(there)) held.file.replay(there.made); return isRefusal(there) ? there : there.made }
+  if (there !== undefined) return isRefusal(there) ? there : judged(held, there.made, judge)
   for (;;) {
     const files: Wanted[] = [], uploads = new Set<string>(), lacks: Lacks = { file: (id) => { files.push({ artifact: id, branch: 'main', how: 'source' }) }, upload: (id) => { uploads.add(id) } }
     const tried = make(opened.held, contextFor(work, opened.role, now, brought, lacks), { ...settle, atMost: spot })
-    if (files.length === 0 && uploads.size === 0) return isRefusal(tried) || !('refusal' in tried) ? tried : tried.unsettled === undefined ? numbered(tried) : calculated(work, opened, tried.unsettled, settle, which)
+    if (files.length === 0 && uploads.size === 0) return isRefusal(tried) || !('refusal' in tried) ? tried : tried.unsettled === undefined ? numbered(tried) : calculated(work, opened, tried.unsettled, settle, which, judge)
     if (!isRefusal(tried) && !('refusal' in tried)) opened.held.file.takeBack(tried)
     if (files.length > 0) throw new NeedMore(files)
     for (const id of uploads) brought.set(id, await bytesOf(work, id))
@@ -132,7 +139,7 @@ export async function claim(work: Work, { row, held }: Opened): Promise<Refusal 
   held.owned(isOurs ? row.server_number : row.server_number + 1)
   return undefined
 }
-async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<Plan, 'make'>, settledOn: string | null): Promise<Change> {
+async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<Plan, 'make' | 'judge'>, settledOn: string | null): Promise<Change> {
   const { held, draft, row } = opened, { who } = work.asking, before = held.revision, revision = before + 1
   if (who === undefined) throw new Error('A change needs somebody who makes it')
   const change: Change = {
@@ -183,7 +190,7 @@ export async function save(work: Work, opened: Opened, plan: Plan): Promise<Chan
   const taken = await claim(work, opened)
   if (taken !== undefined) return taken
   if (draft === undefined && isOld(opened, today)) await settleDay(work, opened, () => Promise.resolve(plan.author), now)
-  const cited = new Set(held.file.cites().map(citedAs)), recorded = await made(work, opened, now, plan.make)
+  const cited = new Set(held.file.cites().map(citedAs)), recorded = await made(work, opened, now, plan)
   if (isRefusal(recorded)) return recorded
   const change = await write(work, opened, recorded, plan, draft === undefined ? today : null)
   const no = await keepSources(work, row.id, held.file.cites(), cited)

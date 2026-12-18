@@ -1,5 +1,5 @@
 import { fixed } from './fixed.ts'
-import type { Place, Overlap, Gap } from './place.ts'
+import type { Place, Overlap, Gap, Touch } from './place.ts'
 import type { AnyStep, ListedEdit, ListedInverse } from './edit.ts'
 import type { MustBeReadonly } from './recordable.ts'
 
@@ -9,6 +9,7 @@ export interface Settled {
   readonly before: unknown
   readonly count: number
   readonly unfinished?: boolean
+  readonly meant?: readonly Touch[]
 }
 
 export interface TypeDefinition<Name extends string, Reader, Writer extends Reader> {

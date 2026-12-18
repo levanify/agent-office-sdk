@@ -69,3 +69,21 @@ describe('one person clears what another wrote', () => {
     expect(bothClash(start(), { edit: 'copyCells', from: 'S!A1', to: 'S!B1', what: 'values' }, note)).toEqual(no)
   })
 })
+
+describe('two people and a reference over several sheets', () => {
+  const months = (total: string): OpenSheet => made({ Jan: { A2: 1, A3: 2, A6: 3 }, Feb: { A2: 10, A3: 20, A6: 30 }, Mar: { A2: 100, A3: 200, A6: 300 }, Apr: { A2: 5 }, All: { A1: total } })
+  const gone = (sheet: string): Asked => ({ edit: 'deleteSheet', sheet }), row = (before: string): Asked => ({ edit: 'insertRows', before, count: 1 }), move = (sheet: string, position: number): Asked => ({ edit: 'moveSheet', sheet, position })
+  const two = (): OpenSheet => months('=SUM(Feb:Mar!A2:A6)'), three = (): OpenSheet => months('=SUM(Jan:Mar!A2:A6)'), plain = (): OpenSheet => months('=SUM(Jan!A2:A6)')
+  for (const [says, start, one, other] of [
+    ['its last but one sheet deleted, and a row inside', two, gone('Mar'), row('Feb!5')], ['its first sheet deleted, and a row above', two, gone('Feb'), row('Mar!1')], ['a sheet deleted, and a column before', two, gone('Mar'), { edit: 'insertColumns', before: 'Feb!A', count: 1 }],
+    ['a sheet deleted, and a row deleted', two, gone('Mar'), { edit: 'deleteRows', rows: 'Feb!1:1' }], ['a sheet deleted, and its cells moved', two, gone('Mar'), { edit: 'moveCells', from: 'Feb!A2:A6', to: 'Feb!F2' }], ['the same through a name', () => doing(months('=SUM(Span)'), { edit: 'setName', name: 'Span', means: '=Feb:Mar!$A$2:$A$6' }), gone('Mar'), row('Feb!5')],
+    ['its last sheet deleted, and another one moved in front of it', three, gone('Mar'), move('Apr', 3)], ['its last sheet deleted, and a new one in front of it', three, gone('Mar'), { edit: 'addSheet', name: 'New', position: 3 }],
+    ['its last sheet moved, and a new one where it lands', three, move('Mar', 2), { edit: 'addSheet', name: 'New', position: 2 }], ['a sheet moved, and a copy of the sheet it comes after', three, move('Apr', 2), { edit: 'copySheet', sheet: 'Jan', name: 'Copy' }],
+    ['a formula that reads it, and a row above on its first sheet', plain, { edit: 'setCells', at: 'All!C1', values: [['=SUM(Jan:Mar!A3)']] }, row('Jan!1')], ['a sheet copied, and a row in it', plain, { edit: 'copySheet', sheet: 'Jan', name: 'Copy' }, row('Jan!3')], ['a sheet deleted, and a row with numbers in it', plain, gone('Apr'), { edit: 'insertRows', before: 'Apr!2', values: [[7]] }],
+  ] as const) it(`E03 ask each other: ${says}`, () => { expect(bothClash(start(), one, other)).toEqual(yes) })
+  for (const [says, start, one, other] of [
+    ['a sheet deleted while two others stay, and a row in one of them', three, gone('Mar'), row('Feb!3')], ['a sheet deleted, and a row below what is read', two, gone('Mar'), row('Feb!9')], ['a sheet deleted, and a number typed into another', two, gone('Mar'), { edit: 'setCells', at: 'Feb!A3', values: [[7]] }],
+    ['a sheet deleted that nothing over sheets reads, and a row elsewhere', plain, gone('Mar'), row('Feb!3')], ['a sheet deleted, and a new one at the end', three, gone('Mar'), { edit: 'addSheet', name: 'New' }], ['a sheet moved, and a new one, with no such reference', plain, move('Mar', 1), { edit: 'addSheet', name: 'New', position: 2 }],
+    ['two new sheets at the same place', three, { edit: 'addSheet', name: 'New', position: 2 }, { edit: 'addSheet', name: 'Other', position: 2 }], ['two sheets deleted', three, gone('Jan'), gone('Mar')], ['a formula that reads it, and a row below what it reads', plain, { edit: 'setCells', at: 'All!C1', values: [['=SUM(Jan:Mar!A3)']] }, row('Jan!5')],
+  ] as const) it(`E03 do not ask: ${says}`, () => { expect(bothClash(start(), one, other)).toEqual(no) })
+})

@@ -7,7 +7,7 @@ import { fillEveryKind } from '../access/both-filled.ts'
 import { Browser } from './browser.ts'
 import { pausedAfter, waitsOrEnds } from './pausing.ts'
 import { foundAnywhere, rowsOf } from './searched-everywhere.ts'
-import { agentOf, Caller, comesBack, company, good, holding, idIn, joins, makePlace, openOffice, saying, textsIn, type Company, type Place } from './test-office.ts'
+import { agentOf, Caller, comesBack, company, good, holding, idIn, joins, makePlace, openOffice, saying, type Company, type Place } from './test-office.ts'
 
 const own = newMoveKey(), comesLater = { refused: 'again' }, shut = { refused: 'no_session' }
 interface Filled { readonly its: Company; readonly ben: Caller; readonly cleo: Caller; readonly plan: string; readonly secret: string }
@@ -62,7 +62,7 @@ describe('moving an organisation', () => {
     return { from, links: await starts(from, all, await finishes(all, (await reads(from)).receipt)) }
   }
   beforeAll(async () => { here = await makePlace(); there = await makePlace(); outside = await mkdtemp(join(tmpdir(), 'office-move-')); opens() }, 60_000)
-  afterAll(async () => { await office.close(); await next.close(); await here.drop(); await there.drop(); await rm(outside, { recursive: true, force: true }) })
+  afterAll(async () => { await office.close(); await next.close(); await here.drop(); await there.drop(); await rm(outside, { recursive: true, force: true }) }, 60_000)
 
   it('V08 says what happens, lets only an administrator ask, and gives the owners of locked files a week', async () => {
     const all = await filled('asking'), { its, ben } = all, { port } = await office.listen({ port: 0 })
@@ -81,7 +81,7 @@ describe('moving an organisation', () => {
 
   it('V08 brings every file with its history, folders, people and sharing, and lets nobody in before the list is approved', async () => {
     const all = await filled('acme'), { its, ben, cleo, plan, secret } = all, agent = await agentOf(its.boss), from = await folder()
-    const link = good(await its.boss.send('download', { id: plan, format: 'office' })), history = await its.boss.do('fetch', { id: plan, what: 'history' }), before = await rowsOf(here, its.id)
+    const link = good(await its.boss.send('download', { id: plan, format: 'office' })), history = await its.boss.do('fetch', { id: plan, what: 'history' }), before = await rowsOf(here, its.id), old = await its.boss.lines(plan, { revision: 2 })
     await asks(all)
     expect(await goesOut(all, from)).toMatchObject({ name: 'acme', restricted: 2, leftOut: 0 })
     for (const who of [its.boss, ben, agent]) expect(await who.send('fetch', { id: plan, what: 'content' })).toMatchObject(comesLater)
@@ -98,18 +98,18 @@ describe('moving an organisation', () => {
     await expect(finishes(all, 'receipt_guess')).rejects.toThrow('This is not the receipt')
     const opening = await finishes(all, done.receipt)
     for (const who of [its.boss, ben, agent]) expect(await who.send('fetch', { id: plan, what: 'content' })).toMatchObject(shut)
-    expect((await office.http.request(idIn(link, 'url'))).status).toBe(404)
+    expect((await fetch(new URL(new URL(idIn(link, 'url')).pathname + new URL(idIn(link, 'url')).search, `http://127.0.0.1:${(await office.listen({ port: 0 })).port}`))).status).toBe(404)
     expect(await comesBack(office, its, 'boss', 'acme')).toBeUndefined()
     await expect(stayHere(here.database.owner, its.id)).rejects.toThrow('It cannot be opened here again')
 
     const links = await starts(from, all, opening), keyOf = (email: string): string => links.find((l) => l.email === email)?.key ?? ''
     expect(links.map((l) => l.email).sort()).toEqual(['ben@own.test', 'boss@own.test'])
-    expect(await next.signIn.acceptInvite((await arrives('eve@own.test')).arrival, keyOf('ben@own.test'))).toMatchObject({ refused: 'not_found' })
+    expect(await next.signIn.acceptInvite((await arrives('eve@own.test')).arrival, keyOf('ben@own.test'))).toMatchObject({ message: saying('for another email address') })
     const boss = await signsIn('boss@own.test', keyOf('boss@own.test')), newBen = await signsIn('ben@own.test', keyOf('ben@own.test'))
     expect(good(await next.settings.me(newBen.key))).toMatchObject({ person: { id: await personOf(ben), name: 'ben', email: 'ben@own.test' }, administrator: false })
     expect(await boss.lines(plan)).toEqual(['The second plan', '5'])
     expect((await boss.do('fetch', { id: plan, what: 'history' }))['changes']).toEqual(history['changes'])
-    expect(await boss.lines(plan, { at: 1 })).toEqual(await (async () => textsIn(await boss.read(plan, { at: 1 })))())
+    expect(await boss.lines(plan, { revision: 2 })).toEqual(old)
     await newBen.edit(plan, [{ edit: 'setLine', at: 'L1', to: { text: 'On our own server' } }])
     expect((await newBen.do('search', { query: 'own server' }))['results']).toEqual(holding({ id: plan }))
     expect(await newBen.lines(secret)).toEqual(['The Quetzalweg is closed'])
@@ -156,11 +156,11 @@ describe('moving an organisation', () => {
     await pause.drop()
     expect(await ben.tryEdit(plan, [{ edit: 'setLine', at: 'L1', to: { text: 'Too late' } }])).toMatchObject(comesLater)
     await comesIn(from)
-    await approves(from, all)
-    const links = await starts(from, all, await finishes(all, (await reads(from)).receipt)), key = links.find((l) => l.email === 'boss@own.test')?.key ?? ''
-    const again = await next.signIn.acceptInvite((await arrives('boss@own.test')).arrival, key)
-    expect(again).toMatchObject({ refused: 'not_allowed', message: saying('another organisation') })
-    expect(await there.database.ask('select text from search_entry where organisation_id = $1 and text like $2', [its.id, '%Just in time%'])).not.toEqual([])
+    await approves(from, all, { [its.boss.key]: 'edith@own.test', [ben.key]: 'busy@own.test' })
+    expect(await next.signIn.foundOrganisation((await arrives('busy@own.test')).arrival, 'busy')).toEqual(saying('o_'))
+    const links = await starts(from, all, await finishes(all, (await reads(from)).receipt)), keyOf = (email: string): string => links.find((l) => l.email === email)?.key ?? ''
+    expect(await next.signIn.acceptInvite((await arrives('busy@own.test')).arrival, keyOf('busy@own.test'))).toMatchObject({ message: saying('You belong to another organisation') })
+    expect((await (await signsIn('edith@own.test', keyOf('edith@own.test'))).lines(plan))[0]).toBe('Just in time')
   }, 60_000)
 
   it('V08 leaves a restricted file behind that its owner has put into the bin', async () => {

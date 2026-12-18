@@ -14,7 +14,7 @@ export const citeSource = defineEdit<HasMargin, WritesMargin>()({
   refuses: ['deleted'],
   results: 'not read',
   resolve: (file, { at, upload, page, web, note, quote }, context) => {
-    const anchor = file.anchorFor(at), who = signed(context)
+    const named = file.anchorFor(at), anchor = named === undefined ? undefined : file.sourcedPlace?.(named) ?? named, who = signed(context)
     if (anchor === undefined) return noPlace(at)
     if (isRefusal(who)) return who
     if (upload === undefined && web === undefined && note === undefined) return refuse('invalid', 'Name a file, a web address, or a note that says why')

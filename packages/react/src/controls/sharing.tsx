@@ -4,6 +4,7 @@ import { Choice, Press, Question, type Option } from '@office/draw/editor'
 import type { Entry } from '../connection/library.ts'
 import type { Access } from '../connection/person-pages.ts'
 import { Loads, Wrong } from './loads.tsx'
+import { called, thoseToShareWith } from './whom.ts'
 import { useConnection } from '../hooks/use-office.ts'
 import { useStore } from '../hooks/use-store.ts'
 import { useWork } from '../hooks/use-work.ts'
@@ -15,16 +16,16 @@ export function Sharing({ entry, onLeave }: { readonly entry: Entry; readonly on
   const { access, people, share } = useConnection(), known = useStore(people), work = useWork(), suggestions = useId()
   const [whom, setWhom] = useState(''), [role, setRole] = useState<Role>('viewer')
   const change = (what: Change, after?: () => void): void => { work.run(async () => { await share(entry.id, what); after?.() }) }
-  const all = known.state === 'ready' ? [...known.value.people.map((p) => ({ id: p.id, name: p.name, says: p.email })), ...known.value.teams.map((t) => ({ id: t.id, name: t.name, says: 'Team' })), { id: 'everyone', name: 'Everyone in the organisation', says: '' }] : []
-  const found = all.find((p) => [p.name, p.says, p.id].some((x) => x !== '' && x.toLowerCase() === whom.trim().toLowerCase()))
-  const add = (event: SubmitEvent<HTMLFormElement>): void => { event.preventDefault(); const to = found?.id ?? whom.trim(); if (to !== '') change({ kind: 'give', to, role }, () => { setWhom('') }) }
+  const all = known.state === 'ready' ? thoseToShareWith(known.value) : [], found = called(whom, all), isSeveral = whom.trim() !== '' && found.is === 'several'
+  const add = (event: SubmitEvent<HTMLFormElement>): void => { event.preventDefault(); if (whom.trim() !== '' && found.is === 'one') change({ kind: 'give', to: found.to, role }, () => { setWhom('') }) }
   return <Question title={`Share "${entry.title}"`} onLeave={onLeave} buttons={<Press says="Done" look="main" onPress={onLeave} />}>
     <form className="ao-share-add" onSubmit={add}>
       <input className="ao-input" aria-label="A name, email address or team" placeholder="Name, email or team" list={suggestions} value={whom} onChange={(event) => { setWhom(event.currentTarget.value) }} />
-      <datalist id={suggestions}>{all.map((p) => <option key={p.id} value={p.name}>{p.says}</option>)}</datalist>
+      <datalist id={suggestions}>{all.map((one) => <option key={one.id} value={one.says} />)}</datalist>
       <Choice says="What they can do" value={role} options={roleNames} onChoose={setRole} />
-      <button type="submit" className="ao-press" data-look="plain" disabled={work.busy || whom.trim() === ''}>Share</button>
+      <button type="submit" className="ao-press" data-look="plain" disabled={work.busy || known.state === 'loading' || isSeveral || whom.trim() === ''}>Share</button>
     </form>
+    {isSeveral ? <p className="ao-hint" role="status">More than one here is called {whom.trim()}. Choose one from the list, or type the email address</p> : null}
     <Wrong failure={work.failure} />
     <Loads from={access.of(entry.id)} says="Getting who can open this">{(now) => <>
       <ul className="ao-people">{once(now.people).map((person) => <Who key={`${person.id} ${person.from ?? ''}`} person={person} off={work.busy} onRole={(next) => { change({ kind: 'give', to: person.id, role: next }) }} onRemove={() => { change({ kind: 'remove', from: person.id }) }} />)}</ul>

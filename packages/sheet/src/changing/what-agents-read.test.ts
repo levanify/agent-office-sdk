@@ -84,10 +84,11 @@ describe('what an agent reads of a spreadsheet', () => {
     expect(found.filter((c) => c.kind === 'error').map((c) => [c.place, c.value])).toEqual([['Revenue!J7', '#DIV/0!']])
     expect(found.filter((c) => c.kind === 'differs').map((c) => c.place)).toContain('Revenue!J5')
   })
-  it('T07 search holds the words of rows by their place, and no numbers', () => {
+  it('T07 search holds the words of rows and the numbers typed beside them by their place, and no calculated number', () => {
     const entries = searchEntries(openSheet(rich).reader)
-    expect(entries.find((e) => e.text.includes('Operating cost'))).toMatchObject({ shownAt: 'Revenue!A9' })
-    expect(entries.filter((e) => e.place.startsWith('w_') && /\b(340|230)\b/.test(e.text))).toEqual([])
+    expect(entries.find((e) => e.text.includes('Operating cost'))).toMatchObject({ shownAt: 'Revenue!A9:C9' })
+    expect(entries.find((e) => e.text.includes('AMER'))?.text).toContain('200 | 230')
+    expect(entries.filter((e) => e.place.startsWith('w_') && /\b340\b/.test(e.text))).toEqual([])
   })
   it('L03 a linked range says when one of its numbers is out of date', () => {
     const { reader } = openSheet(rich)

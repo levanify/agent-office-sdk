@@ -2,7 +2,7 @@
 
 The last review ran code against our experiments and found ways past their checks. The experiments stay as they are, because they are thrown away. The product has to refuse every example on this page.
 
-**Each example becomes a test before the code it tests is written.** A unit is not finished while one of its examples still gets through. The script from unit 0.1 reads this page and looks for a test with the same number.
+**Each example becomes a test before the code it tests is written.** A unit is not finished while one of its examples still gets through. The script `packages/checks/run/capabilities.mjs` reads this page and fails on a number that no test starts its name with.
 
 ## Unit 0.1: types, lint and contracts
 
@@ -91,3 +91,15 @@ The ledger in the browser test made the same mistake as the editor. It has to fo
 | No. | What happens | What must happen |
 | --- | --- | --- |
 | K33 | Two files were moved together. The person who presses undo can no longer see one of them | Nothing moves, and the message is the same as for something that does not exist. The experiment moved only one of them back. A hidden file still goes along when its folder is brought back from the bin |
+
+## Built in another way
+
+The danger of these five is closed, but not in the way that the example expects.
+
+| No. | How it is closed now |
+| --- | --- |
+| K02 | An edit names a series by its name or place, and the number is kept inside the chart, so nobody can hand in an old one. An undo gives back the same file with the same count, and a change that was meant for another series is refused by the conflict rule |
+| K05 | `decide` is on the list for agents on purpose, because an agent may suggest an answer. Its kind stays `person_only`, the server looks at that kind at each call, and an agent can neither approve nor decline |
+| K26 | The server sends all changes in one order, and a browser that misses one loads what it missed. An answer can still come first, twice or after a refusal, and the last thing typed stays visible |
+| K35 | TypeScript has no type for bytes that cannot change, so the rule lets a field hold them. The state of a file and a recorded edit refuse them, and so does the top of a file |
+| K45 | The grid is one picture, and its copy for screen readers is one component, so no cell draws by itself. The check names every cell whose part of the picture or of the copy changed |

@@ -1,5 +1,5 @@
 import { UserText, type Gap, type Place } from '@office/core'
-import type { Margin, WritesMargin } from '@office/draw'
+import type { Margin, Source, WritesMargin } from '@office/draw'
 import { readSpot, writeBox, quotedSheet, type Box, type Spot } from './address.ts'
 import { Axis, type Run } from './axis.ts'
 import type { Area, Cell, Result } from './cell.ts'
@@ -11,6 +11,7 @@ import { KeptLayout, type SheetLayout } from './meaning.ts'
 import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from './ids.ts'
 import { PlaceIndex, areaName, readAreaName } from './place.ts'
 import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
+import { citedCells, sourceWithout } from './source-pieces.ts'
 import type { CellStyle, StyleTable } from './style.ts'
 import { Sheet, type Calculation, type DefinedName, type Made, type OfferedResult, type OutsideBook, type Seen, type SheetReader, type Theme, type Touched, type WorkbookReader, type WorkbookStart } from './workbook.ts'
 
@@ -101,6 +102,8 @@ export class Workbook implements WorkbookReader, WritesMargin {
     return UserText.parse(areaName(sheet.id, { fromRow, toRow, fromColumn, toColumn }, spot.whole))
   }
   readonly whyNoComment = (anchor: UserText): string | undefined => whyNoComment(this, anchor)
+  readonly sourcedPlace = (anchor: UserText): UserText => citedCells(this, anchor)
+  readonly sourceWithout = (source: Source, gone: UserText): readonly Source[] => sourceWithout(this, source, gone)
   readonly addressOf = (anchor: UserText): string | undefined => {
     const named = readAreaName(anchor), sheet = this.#sheets.find((s) => s.id === named?.sheet)
     if (named === undefined) return addressOfDrawing(this, anchor)

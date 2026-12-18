@@ -6,7 +6,7 @@ import { accessChange } from '../store/access-change.ts'
 import { artifact } from '../store/artifact.ts'
 import { grant, type GrantRow } from '../store/grant.ts'
 import { workspace } from '../store/workspace.ts'
-import { sharing } from '../store/together/sharing.ts'
+import { sharing, type Reader } from '../store/together/sharing.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { newReadersSee } from './confirm.ts'
 import { carry, type Answer, type Call, type Carried } from './handler.ts'
@@ -15,13 +15,14 @@ type Moving = { readonly kind: 'give'; readonly to: string; readonly role: Role 
 interface Input { readonly id: string; readonly change: Moving; readonly changeId: string }
 interface Whom { readonly person: string | null; readonly team: string | null; readonly everyone: boolean; readonly name: string; readonly key: string }
 
+const whoIs = ({ name, email }: { readonly name: string; readonly email: string }): string => `${name} (${email})`
 async function whom(work: Work, called: string): Promise<Whom | Refusal> {
   if (called === 'everyone') return { person: null, team: null, everyone: true, name: 'Everyone in the organisation', key: 'everyone' }
   const team = await work.tx.one(sharing.teamCalled, { called })
   if (team !== undefined) return { person: null, team: team.id, everyone: false, name: `The team ${team.name}`, key: team.id }
   const [person, another] = await work.tx.all(sharing.personCalled, { called })
   if (another !== undefined) return refuse('invalid', 'More than one person here has this address, because they sign in in different ways. Share with the ID of the one you mean')
-  return person === undefined ? refuse('not_found', 'Nobody in this organisation has this address or ID. An administrator can invite them') : { person: person.id, team: null, everyone: false, name: person.name, key: person.id }
+  return person === undefined ? refuse('not_found', 'Nobody in this organisation has this address or ID. An administrator can invite them') : { person: person.id, team: null, everyone: false, name: whoIs(person), key: person.id }
 }
 const owners = (all: readonly GrantRow[], without: string): boolean => all.some((g) => g.role === 4 && (g.person_id ?? g.team_id ?? 'everyone') !== without)
 async function stays(work: Work, input: Input, without: string): Promise<Refusal | undefined> {
@@ -63,10 +64,10 @@ async function carryOut(work: Work, input: Input, opened: Opened | undefined): P
   await work.tx.tell(artifact.toWorkspace, { id, workspace: to.id })
   return `Move it to the workspace "${to.name}"`
 }
-const changed = (before: readonly { readonly id: string; readonly name: string; readonly role: number }[], after: readonly { readonly id: string; readonly name: string; readonly role: number }[]): readonly Crossing[] => {
+const changed = (before: readonly Reader[], after: readonly Reader[]): readonly Crossing[] => {
   const was = new Map(before.map((r) => [r.id, r.role])), now = new Map(after.map((r) => [r.id, r.role]))
-  const gets = after.filter((r) => was.get(r.id) !== r.role).map((r) => ({ name: r.name, detail: was.has(r.id) ? `will be ${String(roleFrom(r.role))} instead of ${String(roleFrom(was.get(r.id)))}` : `will be ${String(roleFrom(r.role))}. They cannot open it today` }))
-  return [...gets, ...before.filter((r) => !now.has(r.id)).map((r) => ({ name: r.name, detail: 'will not be able to open it any more' }))]
+  const gets = after.filter((r) => was.get(r.id) !== r.role).map((r) => ({ name: whoIs(r), detail: was.has(r.id) ? `will be ${String(roleFrom(r.role))} instead of ${String(roleFrom(was.get(r.id)))}` : `will be ${String(roleFrom(r.role))}. They cannot open it today` }))
+  return [...gets, ...before.filter((r) => !now.has(r.id)).map((r) => ({ name: whoIs(r), detail: 'will not be able to open it any more' }))]
 }
 export const share = (): Carried => carry(actions.share, {
   wants: (input: Input) => (input.id.startsWith('a_') ? [{ artifact: input.id, branch: 'main', how: 'save' as const }] : []),

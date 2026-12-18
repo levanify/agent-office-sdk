@@ -4,6 +4,7 @@ import { Area, Scalar, type Result } from '../model/cell.ts'
 import { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
+import { meaningMoved } from './moved-words.ts'
 import { calculatorOf, type MovedMoment, type MovedResult, type PlacedCell, type Spilled, type StartingValue } from './calculate.ts'
 
 const Letter = z.enum(['c', 's', 'm', 'o', 'x', '-', '?'])
@@ -56,7 +57,7 @@ export function settleWorkbook(book: Workbook, { now, fresh, atMost }: SettleCon
   const unfinished = calculator.unfinished ? { unfinished: true } : {}
   if (moved.length === 0 && seed === drawn && from === to) return calculator.unfinished ? { after: undefined, before: undefined, count: 0, ...unfinished } : undefined
   const random = (n: Amount): { readonly random?: Amount } => seed === drawn ? {} : { random: n }
-  return { after: { ...random(drawn), ...momentMoved({ to, from }), sheets: recorded(moved, 'after', typed) }, before: { ...random(seed), ...momentMoved({ to: from, from: to }), sheets: recorded(moved, 'before', typed) }, count: moved.length, ...unfinished }
+  return { after: { ...random(drawn), ...momentMoved({ to, from }), sheets: recorded(moved, 'after', typed) }, before: { ...random(seed), ...momentMoved({ to: from, from: to }), sheets: recorded(moved, 'before', typed) }, count: moved.length, meant: meaningMoved(book, moved), ...unfinished }
 }
 export function joinedResults(book: WorkbookReader, all: readonly Settled[]): Settled {
   const told = (which: 'before' | 'after') => all.flatMap((s) => (s[which] === undefined ? [] : [RecordedResults.parse(s[which])])), first = new Map<string, RecordedCell>(), firstSpill = new Map<string, RecordedSpill>(), places = new Map<string, PlacedCell>(), spills = new Set<string>()

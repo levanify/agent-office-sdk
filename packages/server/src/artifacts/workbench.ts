@@ -62,8 +62,8 @@ export class Workbench {
     send: ({ of, role }) => this.#withCuts((cut) => this.#opened(of).snapshotFor(role, cut, of.title)),
     read: ({ of, ask }) => { const file = this.#opened(of), part = file.read(ask); return isRefusal(part) ? part : { part, links: file.linksShown(ask.role, ask.place) } },
     calculate: ({ of, unsettled, settle }) => {
-      const { edits, undo, touched } = unsettled, { after, before, count } = this.#opened(of).settledWith(unsettled, settle)
-      return { edits, undo, touched, results: after, resultsBefore: before, moved: count }
+      const { edits, undo, touched } = unsettled, { after, before, count, meant = [] } = this.#opened(of).settledWith(unsettled, settle)
+      return { edits, undo, touched: [...touched, ...meant], results: after, resultsBefore: before, moved: count }
     },
     compare: ({ before, after }) => { const { save } = this.#opened(after), bytes = save(); return this.#opened(before).differences(bytes) },
     entries: ({ of }) => printed(this.#opened(of).searchEntries()),

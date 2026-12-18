@@ -39,5 +39,5 @@ export function sheetGoes(book: WorkbookReader, id: SheetId): NonEmpty<Touch> {
     const { area, shape } = first === id ? onOther(reference, gone, stays) : reference
     touches.push({ uses: placeFromCorner(other, area, shape === 'rows' || shape === 'columns' ? shape : 'cells'), what: 'existence' })
   }
-  return [{ writes: placeFrom(id), what: 'existence' }, ...new Map(touches.map((t) => [JSON.stringify(t), t])).values()]
+  return [{ writes: placeFrom(id), what: 'existence' }, { uses: placeFrom(id), what: 'existence' }, ...new Map(touches.map((t) => [JSON.stringify(t), t])).values()]
 }

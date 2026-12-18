@@ -104,7 +104,7 @@ try {
   }, both)
   await scenario('N12 the tools that need the server to calculate', async () => {
     await goTo(ada, 'Model!G7'); await menu(ada, 'Formulas', 'Find an input'); await ada.getByLabel('Equal to').fill('150'); await ada.getByLabel('By changing').fill('Assumptions!B7'); await button(ada, 'Find it'); await ready(ada); const said = await dialog(ada); if (said !== '') throw new Error(`Find an input was refused: ${said}`); const found = await until(ada, cell('G7'), (v) => v === '150.0'); test(found === '150.0', `An input is found: EBITDA ${found} with ${await valueOf('Assumptions!B7')}`)
-    await keys(ada, 'Mod+z'); await ready(ada); test(await valueOf('Assumptions!B7') === 0.385, 'Undo brings the old input back')
+    await keys(ada, 'Mod+z'); const old = await until(ada, () => valueOf('Assumptions!B7'), (v) => v === 0.385); test(old === 0.385, `Undo brings the old input back: ${old}`)
     await edit(model, [{ edit: 'setCells', at: 'Assumptions!E5', values: [['=Model!C18', 0.02, 0.03], [0.08, null, null], [0.09, null, null]] }]); await goTo(ada, 'Assumptions!E5:G7'); await menu(ada, 'Formulas', 'Sensitivity'); await ada.getByLabel('Values along the top go into').fill('B12'); await ada.getByLabel('Values down the left go into').fill('B11'); await button(ada, 'Make it'); await ready(ada)
     const four = async () => ['F6', 'G6', 'F7', 'G7'].map((at) => at), results = await until(ada, async (p) => { const all = await seen(p); return (await four()).map((at) => all[at]) }, (all) => all.every((v) => v !== undefined && v !== '')); test(new Set(results).size === 4, `A sensitivity table fills itself: ${results.join(', ')}`); await picture(ada, 'sensitivity')
   }, both)

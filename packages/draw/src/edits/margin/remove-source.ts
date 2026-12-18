@@ -1,19 +1,32 @@
-import { defineEdit, listOf, record, refuse } from '@office/core'
+import { defineEdit, listOf, record, refuse, UserText } from '@office/core'
 import { z } from 'zod'
 import { At } from '../../changing/margin-asks.ts'
-import { marginTouches } from '../../changing/margin-changes.ts'
+import { marginTouches, type MarginChange } from '../../changing/margin-changes.ts'
 import { SourceId, type HasMargin, type WritesMargin } from '../../model/margin.ts'
 import { marginUndo } from './put-margin-back.ts'
 
+const Gone = record({ sources: listOf(SourceId), at: UserText.optional() })
+function without({ margin, sourceWithout }: HasMargin, { sources, at }: z.infer<typeof Gone>): NonNullable<MarginChange['sources']> {
+  if (at === undefined) return sources.map((id) => ({ id, to: null }))
+  return margin.sources.filter((s) => sources.some((id) => s.id === id || s.id.startsWith(`${id}x`))).flatMap((source) => {
+    const left = source.at === at ? [] : sourceWithout?.(source, at) ?? [source]
+    return left.length === 1 && left[0] === source ? [] : [...(left.some((s) => s.id === source.id) ? [] : [{ id: source.id, to: null }]), ...left.map((s) => ({ id: s.id, to: s }))]
+  })
+}
 export const removeSource = defineEdit<HasMargin, WritesMargin>()({
-  name: 'removeSource', version: 1, role: 'editor', says: 'Take the sources away from a place',
+  name: 'removeSource', version: 1, role: 'editor', says: 'Take the sources away from a place. A source that was cited for several cells stays with the others',
   input: z.strictObject({ at: At.describe('The place, or the ID of one source') }),
-  stored: record({ sources: listOf(SourceId) }),
+  stored: Gone,
   refuses: ['deleted'],
   results: 'not read',
-  resolve: (file, { at }) => { const anchor = file.anchorFor(at), found = file.margin.sources.filter((s) => s.id === at || s.at === anchor); return found.length === 0 ? refuse('deleted', `There is no source at ${at}`) : { sources: found.map((s) => s.id) } },
-  check: (file, { sources }) => (sources.every((id) => file.margin.sources.some((s) => s.id === id)) ? undefined : refuse('deleted', 'That source is not there any more. Read the file again')),
-  touches: (file, { sources }) => marginTouches(file, { sources: sources.map((id) => ({ id, to: null })) }),
-  apply: (file, { sources }) => marginUndo(file, { sources: sources.map((id) => ({ id, to: null })) }),
+  resolve: (file, { at }) => {
+    const named = file.margin.sources.filter((s) => s.id === at).map((s) => s.id), anchor = named.length > 0 ? undefined : file.anchorFor(at)
+    if (named.length > 0) return { sources: named }
+    const found = anchor === undefined ? [] : file.margin.sources.filter((s) => without(file, { sources: [s.id], at: anchor }).some((c) => c.id === s.id))
+    return anchor === undefined || found.length === 0 ? refuse('deleted', `There is no source at ${at}`) : { sources: found.map((s) => s.id), at: anchor }
+  },
+  check: (file, gone) => (gone.at === undefined ? gone.sources.every((id) => file.margin.sources.some((s) => s.id === id)) : without(file, gone).length > 0) ? undefined : refuse('deleted', 'That source is not there any more. Read the file again'),
+  touches: (file, gone) => marginTouches(file, { sources: without(file, gone) }),
+  apply: (file, gone) => marginUndo(file, { sources: without(file, gone) }),
   example: { at: 'Revenue!B9' },
 })

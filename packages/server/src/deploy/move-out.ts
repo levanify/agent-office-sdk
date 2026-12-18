@@ -53,6 +53,7 @@ class Packing {
   }
   #staysBehind(table: Travels | 'person', { row, artifact }: MovingRow): boolean {
     if (artifact !== null) return this.#leftOut.has(artifact)
+    if (table === 'access_change') return idsIn(row).some((id) => this.#leftOut.has(id))
     return table === 'source_file' && this.#leftOut.has(this.#source.onlyFor.get(z.object({ id: z.string() }).parse(JSON.parse(row)).id) ?? '')
   }
   async #table(table: Travels | 'person'): Promise<void> {

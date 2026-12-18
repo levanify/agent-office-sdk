@@ -98,3 +98,18 @@ export function takesInWords(edits: readonly Described[]): InWords {
   const shapes = edits.map((e) => [e.name, shapeOf(e.takes)] as const), writing = new Writing(shapes.map(([, s]) => s)), takes = new Map(shapes.map(([name, s]) => [name, writing.of(s)]))
   return { takes, shared: writing.shared }
 }
+function below(shape: Shape, step: string): Shape | undefined {
+  if (/^\[\d+\]$/.test(step)) return shape.items ?? [...shape.anyOf ?? [], ...shape.oneOf ?? []].map((b) => below(b, step)).find((x) => x !== undefined)
+  return shape.properties?.[step] ?? [...shape.anyOf ?? [], ...shape.oneOf ?? []].map((b) => below(b, step)).find((x) => x !== undefined)
+}
+const longestHint = 1_500
+export function rightForm(takes: z.ZodType, problem: string): string | undefined {
+  const said = / is not known in ([\w.[\]]+)/.exec(problem)?.[1] ?? /^(?:Edit \d+: )?([\w.[\]]+)(?:: | is missing| has to be| is not right)/.exec(problem)?.[1] ?? '', onTheWay: (readonly [string, Shape])[] = [['this edit', shapeOf(takes)]]
+  for (const step of said.match(/\w+|\[\d+\]/g) ?? []) {
+    const [path, here] = onTheWay.at(-1) ?? ['', {}], next = below(here, step)
+    if (next === undefined) break
+    onTheWay.push([onTheWay.length === 1 ? `"${step}"` : path.replace(/"$/, `${step.startsWith('[') ? '' : '.'}${step}"`), next])
+  }
+  const from = onTheWay.findLastIndex(([, shape]) => shape.anyOf !== undefined || shape.oneOf !== undefined), writing = new Writing([])
+  return onTheWay.slice(Math.max(from, Math.min(1, onTheWay.length - 1))).map(([path, shape]) => `${path} takes ${writing.of(shape)}`).find((text) => text.length <= longestHint)
+}

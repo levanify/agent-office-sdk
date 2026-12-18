@@ -9,7 +9,8 @@ create policy own on move_out to office_rows using (organisation_id = (select he
 create policy door on move_in for select to office_gate using (true);
 grant select (organisation_id, asked_by, asked_at, goes_from), insert (code, goes_from), delete on move_out to office_rows;
 alter table invite add column becomes text, add foreign key (organisation_id, becomes) references member (organisation_id, person_id);
-grant delete on person to office_gate;
+grant delete, update (email) on person to office_gate;
+grant update (person_id) on identity to office_gate;
 
 grant create on schema door to office_gate;
 set role office_gate;

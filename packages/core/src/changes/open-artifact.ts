@@ -6,7 +6,7 @@ import type { Recorded, StoredEdit } from './change.ts'
 
 export interface Unsettled extends Pick<Recorded, 'edits' | 'undo' | 'touched'> { readonly startsFrom: readonly unknown[] }
 export interface Attempt { readonly refusal: Refusal; readonly index: number; readonly unsettled?: Unsettled }
-export interface Guard { readonly allow?: (touches: readonly Touch[], edit: string, index: number) => Refusal | undefined }
+export interface Guard { readonly allow?: (touches: readonly Touch[], edit: string, index: number) => Refusal | undefined; readonly meant?: (touches: readonly Touch[]) => Refusal | undefined }
 
 export class OpenArtifact<Reader, Writer extends Reader> {
   readonly #type: ArtifactType<string, Reader, Writer>
@@ -87,7 +87,9 @@ export class OpenArtifact<Reader, Writer extends Reader> {
         takenBack(settled.before)
         return { refusal: early.length === 0 ? tooMuch() : tooMuchTogether(), index: 0, ...(early.length === 0 ? { unsettled: { edits: done, undo, touched, startsFrom: startsFrom.filter((results) => results !== undefined) } } : {}) }
       }
-      return { edits: done, undo, touched, results: settled.after, resultsBefore: settled.before, moved: settled.count }
+      const meant = [...early, last].flatMap((s) => s.meant ?? []), no = meant.length === 0 ? undefined : guard.meant?.(meant)
+      if (no !== undefined) { takenBack(settled.before); return { refusal: no, index: 0 } }
+      return { edits: done, undo, touched: [...touched, ...meant], results: settled.after, resultsBefore: settled.before, moved: settled.count }
     } catch (error) {
       takenBack(early.length === 0 ? undefined : joined(early)?.before)
       throw error

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { letterAfter, letterBefore, wholeLetter, wordAfter, wordAround, wordBefore } from './steps.ts'
+import { letterAfter, letterBefore, markBefore, wholeLetter, wordAfter, wordAround, wordBefore } from './steps.ts'
 
 const each = (text: string): readonly string[] => { const out: string[] = []; for (let at = 0; at < text.length;) { const next = letterAfter(text, at); out.push(text.slice(at, next)); at = next } return out }
 const family = '\u{1f468}\u200d\u{1f469}\u200d\u{1f467}', flag = '\u{1f1f8}\u{1f1ec}', thumb = '\u{1f44d}\u{1f3fd}', accent = 'e\u0301'
@@ -18,6 +18,14 @@ describe('one step for what the eye sees as one', () => {
     expect(Array.from({ length: text.length + 1 }, (_, at) => wholeLetter(text, at)).filter((at, i, all) => all.indexOf(at) === i)).toEqual([0, 1, text.length - 1, text.length])
     expect(wholeLetter('plain', 3)).toBe(3)
     expect(wholeLetter('e\u0301', 1)).toBe(0)
+  })
+  it('K46 takes back one accent or one part of a letter at a time, and a picture as a whole, as a text field in Chrome does', () => {
+    const left = (text: string): readonly string[] => { const out: string[] = []; for (let now = text; now !== '';) { now = now.slice(0, markBefore(now, now.length)); out.push(now) } return out }
+    expect(left(`a${family}${flag}${thumb}\u{1f4b5}1\ufe0f\u20e3`)).toEqual([`a${family}${flag}${thumb}\u{1f4b5}`, `a${family}${flag}${thumb}`, `a${family}${flag}`, `a${family}`, 'a', ''])
+    expect(left(`f${accent}`)).toEqual(['fe', 'f', ''])
+    expect(left('\u0e01\u0e33\u0915\u094d\u0937\u093f')).toEqual(['\u0e01\u0e33\u0915\u094d\u0937', '\u0e01\u0e33\u0915\u094d', '\u0e01\u0e33\u0915', '\u0e01\u0e33', '\u0e01', ''])
+    expect(left('\u{20bb7}\u845b\u{e0100}')).toEqual(['\u{20bb7}', ''])
+    expect(markBefore('ab', 0)).toBe(0)
   })
   it('W08 finds a letter in a long text without reading all of it', () => {
     const text = `${'word '.repeat(40_000)}${family}`
