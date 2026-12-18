@@ -21,7 +21,8 @@ export function tellTwins(cmp: Comparison, { twins, gone }: Matching, changed: R
 }
 export function movedTo(cmp: Comparison, now: DocReader, ids: readonly BlockId[], came: readonly Element[], seat: Seat): readonly Step[] {
   const found = ids.flatMap((id) => { const e = now.find(id); return e === undefined ? [] : [{ id, element: e, spot: { block: id } }] }), whole = wholeBlocks(now, found), held = came.some((c) => { const id = idOf(c); return id !== undefined && (cmp.came.storyOf(id)?.pathTo(id) ?? []).some((e) => e.name === 'w:sdt' && !isOwnControl(e)) })
-  return [{ kind: 'take', ids: [...whole] }, putting(seat, held ? foundIn(now, whole) : found.map((f) => f.element))]
+  if (held || (whole.length === found.length && found.every((f) => whole.includes(f.id)))) return [{ kind: 'move', ids: [...whole], ...seat }]
+  return [{ kind: 'take', ids: [...whole] }, putting(seat, found.map((f) => f.element))]
 }
 export const notThere = 'A change that was made in Office could not be put into this version'
 export function asksFor(cmp: Comparison, now: DocReader, gone: readonly Element[]): readonly Ask[] {

@@ -1,5 +1,5 @@
 import type { Head, HeadKind, HeadSize } from '@office/draw'
-import { at, child, elementsOf, numberAt, type Element } from '@office/ooxml'
+import { at, child, elementsOf, numberAt, shareAt, type Element } from '@office/ooxml'
 import { inkIn, mixed, type Ink, type Palette } from './colour.ts'
 import { firstIn, lookOf, type Chain, type Surroundings } from './inherit.ts'
 import { order } from './order.data.ts'
@@ -55,7 +55,7 @@ export function readEffects(holder: Element | undefined, palette: Palette, colou
   const list = child(holder, 'a:effectLst'), shadow = child(list, 'a:outerShdw'), ink = inkIn(shadow, palette, colour)
   const notes = [...(list === undefined ? [] : elementsOf(list)).flatMap((e) => { const name = effectNames.get(e.name); return name === undefined ? [] : [`${name} is not drawn`] }), ...(child(holder, 'a:effectDag') === undefined ? [] : ['A chain of effects is not drawn'])]
   if (shadow === undefined || ink === undefined) return { shadow: undefined, notes }
-  const scaled = ['sx', 'sy'].some((n) => (numberAt(shadow, n) ?? 100_000) !== 100_000) || ['kx', 'ky'].some((n) => (numberAt(shadow, n) ?? 0) !== 0)
+  const scaled = ['sx', 'sy'].some((n) => (shareAt(shadow, n) ?? 1) !== 1) || ['kx', 'ky'].some((n) => (numberAt(shadow, n) ?? 0) !== 0)
   return { shadow: { ink, blur: (numberAt(shadow, 'blurRad') ?? 0) / 12_700, distance: (numberAt(shadow, 'dist') ?? 0) / 12_700, angle: (numberAt(shadow, 'dir') ?? 0) / 60_000, turns: shadow.attributes['rotWithShape'] !== '0', scaled }, notes: scaled ? [...notes, 'A shadow of another size or slant is drawn plainly'] : notes }
 }
 export function effectsOf(chain: Chain, around: Surroundings, palette: Palette): Effects {

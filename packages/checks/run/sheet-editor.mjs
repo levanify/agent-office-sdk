@@ -1,3 +1,4 @@
+import { nameGoes } from './name-tags.mjs'
 import { readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { at, letter, Ledger, random } from './sheet-editor-ledger.mjs'
@@ -149,6 +150,7 @@ async function together(page) {
   const ben = { id: 'u_ben', name: 'Ben', colour: '#c2410c', connection: 'ben' }, place = await page.evaluate(() => globalThis.host.lastHere)
   await goTo(page, 'D6'); await page.waitForTimeout(250); const here = await page.evaluate(() => globalThis.host.lastHere); test(here !== '' && here !== place, 'The others are told where I am')
   const before = await picture(page); await goTo(page, 'A1'); await page.waitForTimeout(100); await page.evaluate(([who, at]) => { globalThis.host.others([{ ...who, place: at }]) }, [ben, here]); await page.waitForTimeout(200); const marked = await page.evaluate(() => globalThis.host.view().people.length); test(marked === 1 && !before.equals(await picture(page)), 'Another person is drawn at their cell')
+  await goTo(page, 'F9'); await page.waitForTimeout(250); const there = await page.evaluate(() => globalThis.host.lastHere); await goTo(page, 'A1'); await nameGoes(page, { canvas: '.ao-grid canvas', here, there }, test)
   await page.evaluate(([who, at]) => { globalThis.host.others([{ ...who, place: at }], [[at, who]]) }, [ben, here]); await goTo(page, 'D6'); await page.keyboard.type('9'); await page.waitForTimeout(250)
   const asked = await page.locator('dialog').textContent().catch(() => ''); test(/else is typing|Ben/.test(asked), `Typing in a cell that Ben holds asks what to do: ${asked.slice(0, 80)}`)
   await page.keyboard.press('Escape'); await page.evaluate(() => { globalThis.host.others([]) })

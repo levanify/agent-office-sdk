@@ -8,7 +8,7 @@ import { useWork } from '../hooks/use-work.ts'
 
 export function BinScreen(): ReactNode {
   const { library, follow, say } = useConnection(), work = useWork()
-  const back = (id: string, title: string): void => { work.run(async () => { follow(await library.bringBack(id), () => { say(`"${title}" is back where it was`) }) }) }
+  const back = (id: string, title: string): void => { work.run(async () => { follow(await library.bringBack(id), () => { say(`"${title}" is back`) }) }) }
   return <section className="ao-files" aria-label="Bin">
     <header className="ao-files-head"><h1 className="ao-crumbs"><span>Bin</span></h1></header>
     <p className="ao-hint">What is here stays for 30 days, and is then gone for good</p>

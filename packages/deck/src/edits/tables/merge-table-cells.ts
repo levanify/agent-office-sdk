@@ -16,7 +16,7 @@ export const mergeTableCells = defineEdit<DeckReader, Deck>()({
     const range = rangeNamed(place.table, input.cells)
     if (isRefusal(range)) return range
     const next = input.merge ? mergedCells(place.table, range) : splitCells(place.table, range)
-    return isRefusal(next) ? next : changes(deck, tableChanges(place, next))
+    return isRefusal(next) ? next : changes(deck, tableChanges(deck, place, next))
   },
   example: { table: 'Slide 1/Table 3', cells: 'A1:B1', merge: true },
 })

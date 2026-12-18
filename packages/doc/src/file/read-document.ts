@@ -1,5 +1,5 @@
 import { Margin } from '@office/draw'
-import { bytesOfText, canonicalXml, child, everyElement, mapElements, OfficePackage, readXml, withAttributes, without, type Element, type Relation } from '@office/ooxml'
+import { bytesOfText, canonicalXml, child, everyElement, mapElements, NotAnOfficeFile, OfficePackage, readXml, withAttributes, without, type Element, type Relation } from '@office/ooxml'
 import { Doc } from '../model/doc.ts'
 import { blockNumbered, PartPath } from '../model/ids.ts'
 import { contentTypes, relationTypes, type Part } from '../model/parts.ts'
@@ -17,7 +17,7 @@ const plainRelation = (r: Relation): Relation => (r.type.startsWith(strict) ? { 
 
 export function readDocument(bytes: Uint8Array, title: string): ReadDocument {
   const pack = OfficePackage.open(bytes), start = pack.relations('').map(plainRelation), main = start.find((r) => r.type === relationTypes.document)?.target ?? 'word/document.xml', text = pack.text(main)
-  if (text === undefined) throw new Error('This file has no document in it')
+  if (text === undefined) throw new NotAnOfficeFile('This file has no document in it')
   const isStrict = text.includes('http://purl.oclc.org/ooxml/'), parts = new Map<string, Part>(), originals = new Map<string, Uint8Array>()
   const trees = new Set([main, ...pack.relations(main).map(plainRelation).filter((r) => !r.external && treeKinds.has(r.type)).map((r) => r.target)])
   const macros = pack.paths.some((p) => p.endsWith('vbaProject.bin'))
@@ -30,6 +30,7 @@ export function readDocument(bytes: Uint8Array, title: string): ReadDocument {
     const relations = pack.relations(path).map(plainRelation)
     if (trees.has(path)) {
       const read = readXml(canonicalXml(pack.text(path) ?? '')), tree = isStrict ? usualForm(read) : read
+      if (path === main && tree.name !== 'w:document') throw new NotAnOfficeFile('This file has no document in it')
       parts.set(path, { type: path === main ? (macros ? macroDocument : contentTypes.document) : type, relations, content: { kind: 'tree', tree: path === main || /^w:(hdr|ftr|footnotes|endnotes)$/.test(tree.name) ? seated(tree, next) : tree } })
       if (!isStrict) originals.set(path, data)
     } else parts.set(path, { type, relations, content: { kind: 'bytes', bytes: isStrict && path.endsWith('.xml') ? bytesOfText(canonicalXml(pack.text(path) ?? '')) : data } })

@@ -1,9 +1,9 @@
-import type { Element, Node } from './element.ts'
+import { elementsOf, type Element, type Node } from './element.ts'
+import { isDeclaration, nameOf, namesIn, outside, scopeIn, type NamedIn, type Scope } from './meaning.ts'
 import { prefixes, strictNamespaces } from './prefixes.data.ts'
 import { readXml } from './read.ts'
 import { writeXml } from './write.ts'
 
-const transitional = (uri: string): string => strictNamespaces.get(uri) ?? uri
 export function namespaceOf(prefix: string): string | undefined {
   for (const [uri, own] of prefixes) if (own === prefix) return uri
   return undefined
@@ -19,51 +19,56 @@ function oddlyQuoted(text: string): boolean {
 }
 function usual(text: string): boolean {
   if (text.includes('<!') || oddlyQuoted(text)) return false
+  const uses = new Map<string, string>()
   for (let at = text.indexOf('xmlns'); at >= 0; at = text.indexOf('xmlns', at + 5)) {
     const is = text.indexOf('=', at), prefix = text.charAt(at + 5) === ':' ? text.slice(at + 6, is).trim() : ''
     let from = is + 1
     while (text.charCodeAt(from) <= 32) from++
     const uri = text.slice(from + 1, text.indexOf(text.charAt(from), from + 1)), known = prefixes.get(uri)
-    if (strictNamespaces.has(uri) || (known === undefined ? prefix === '' || namespaceOf(prefix) !== undefined : known !== prefix)) return false
+    if (strictNamespaces.has(uri) || (known === undefined ? prefix === '' || namespaceOf(prefix) !== undefined : known !== prefix) || (uses.get(prefix) ?? uri) !== uri) return false
+    uses.set(prefix, uri)
   }
   return true
 }
 
-type Scope = ReadonlyMap<string, string>
-const declared = (e: Element): readonly (readonly [string, string])[] =>
-  Object.entries(e.attributes).flatMap(([name, value]): readonly (readonly [string, string])[] => (name === 'xmlns' ? [['', transitional(value)]] : name.startsWith('xmlns:') ? [[name.slice(6), transitional(value)]] : []))
-
-export function rename(root: Element): Element {
-  const used = new Map<string, string>()
-  const prefixFor = (uri: string, wanted: string): string => {
-    const prefix = prefixes.get(uri) ?? (wanted === '' || namespaceOf(wanted) !== undefined ? `n${used.size}` : wanted)
-    const before = [...used].find(([, has]) => has === uri)
-    if (before !== undefined) return before[0]
-    used.set(prefix, uri)
+class Prefixes {
+  readonly #used = new Map<string, string>()
+  constructor(root: Element) { const plain = plainName(root, outside); if (plain !== undefined) this.#used.set('', plain) }
+  for(uri: string, wanted: string, bare: boolean): string {
+    for (const [prefix, has] of this.#used) if (has === uri && (bare || prefix !== '')) return prefix
+    const known = prefixes.get(uri), first = known ?? (namespaceOf(wanted) === undefined ? wanted : '')
+    let prefix = first
+    for (let n = this.#used.size; prefix === '' || this.#used.has(prefix); n++) prefix = `n${n}`
+    this.#used.set(prefix, uri)
     return prefix
   }
-  const named = (name: string, scope: Scope, element: boolean): string => {
-    const mark = name.indexOf(':'), own = mark < 0 ? '' : name.slice(0, mark)
-    if (own === 'xml' || (mark < 0 && !element)) return name
-    const uri = scope.get(own)
-    if (uri === undefined) return name
-    const next = prefixFor(uri, own)
-    return next === '' ? name.slice(mark + 1) : `${next}:${name.slice(mark + 1)}`
+  get plain(): string { return this.#used.get('') ?? '' }
+  get declarations(): Readonly<Record<string, string>> { return Object.fromEntries([...this.#used].map(([prefix, uri]) => [prefix === '' ? 'xmlns' : `xmlns:${prefix}`, uri])) }
+}
+function plainName(e: Element, outer: Scope): string | undefined {
+  const scope = scopeIn(e, outer), uri = scope.get(nameOf(e.name).prefix)
+  if (uri !== undefined && prefixes.get(uri) === '') return uri
+  for (const c of elementsOf(e)) { const found = plainName(c, scope); if (found !== undefined) return found }
+  return undefined
+}
+
+export function rename(root: Element): Element {
+  const used = new Prefixes(root), joined = (prefix: string, local: string): string => (prefix === '' ? local : `${prefix}:${local}`)
+  const prefixed = (said: string, scope: Scope): string => { const uri = scope.get(said); return uri === undefined || uri === '' ? said : used.for(uri, said, false) }
+  const saying = (value: string, kind: NamedIn | undefined, scope: Scope): string => {
+    if (kind === undefined) return value
+    return value.split(/\s+/).filter((p) => p !== '').map((said) => { if (kind === 'prefixes') return prefixed(said, scope); const { prefix, local } = nameOf(said); return prefix === '' ? said : joined(prefixed(prefix, scope), local) }).join(' ')
   }
-  const listed = (text: string, scope: Scope): string => text.split(/\s+/).filter((p) => p !== '').map((p) => { const uri = scope.get(p); return uri === undefined ? p : prefixFor(uri, p) }).join(' ')
-  const walk = (e: Element, outer: Scope): Element => {
-    const own = declared(e), scope = own.length === 0 ? outer : new Map([...outer, ...own])
-    const name = named(e.name, scope, true)
+  const walk = (e: Element, outer: Scope, plain: string): Element => {
+    const scope = scopeIn(e, outer), { prefix, local } = nameOf(e.name), uri = scope.get(prefix) ?? '', next = uri === '' ? '' : used.for(uri, prefix, true), here = next === '' ? uri : plain
     const attributes = Object.entries(e.attributes).flatMap(([key, value]): readonly (readonly [string, string])[] => {
-      if (key === 'xmlns' || key.startsWith('xmlns:') || key === 'conformance') return []
-      const next = named(key, scope, false)
-      return [[next, next === 'mc:Ignorable' || (name === 'mc:Choice' && key === 'Requires') ? listed(value, scope) : value]]
+      const own = nameOf(key), space = own.prefix === '' ? '' : scope.get(own.prefix) ?? ''
+      return isDeclaration(key) || key === 'conformance' ? [] : [[space === '' ? key : joined(used.for(space, own.prefix, false), own.local), saying(value, namesIn(`${uri} ${local}`, space, own.local), scope)]]
     })
-    return { name, attributes: Object.fromEntries(attributes), children: e.children.map((c): Node => (typeof c === 'string' ? c : walk(c, scope))) }
+    return { name: uri === '' ? e.name : joined(next, local), attributes: { ...(here === plain ? {} : { xmlns: here }), ...Object.fromEntries(attributes) }, children: e.children.map((c): Node => (typeof c === 'string' ? c : walk(c, scope, here))) }
   }
-  const next = walk(root, new Map())
-  const declarations = [...used].map(([prefix, uri]): readonly [string, string] => [prefix === '' ? 'xmlns' : `xmlns:${prefix}`, uri])
-  return { ...next, attributes: { ...Object.fromEntries(declarations), ...next.attributes } }
+  const next = walk(root, outside, used.plain)
+  return { ...next, attributes: { ...used.declarations, ...next.attributes } }
 }
 
 export function canonicalXml(text: string): string {

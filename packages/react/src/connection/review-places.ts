@@ -23,6 +23,7 @@ export interface ReviewPlace {
   readonly decidedBy: string | undefined
   readonly decidedByAgent: boolean
   readonly decidedWhy: string | undefined
+  readonly stillOpen: readonly string[]
   readonly choice: Side | undefined
   readonly decided: boolean
   readonly items: readonly { readonly item: string; readonly choices: readonly Side[] }[]
@@ -48,7 +49,7 @@ export function reviewed(clashes: readonly Clash[], differences: readonly Differ
       draft: shown(from.draft) ?? (change === undefined ? now.get(place)?.draft : shown(change.after, change.textAfter)),
       merged: shown(here.find((clash) => clash.merged !== undefined)?.merged),
       changedBy: from.changedBy, changedAt: from.changedAt, 
-      suggests: isSide(from.suggests), suggestedBy: (unsure ?? from).suggestedBy, suggestsWhy: (unsure ?? from).suggestsWhy, cannotTell: unsure !== undefined, decidedBy: from.decidedBy, decidedByAgent: from.decidedVia === 'agent', decidedWhy: from.decidedWhy, choice: isSide(from.choice), decided: here.every((clash) => clash.choice !== undefined),
+      suggests: isSide(from.suggests), suggestedBy: (unsure ?? from).suggestedBy, suggestsWhy: (unsure ?? from).suggestsWhy, cannotTell: unsure !== undefined, decidedBy: from.decidedBy, decidedByAgent: from.decidedVia === 'agent', decidedWhy: from.decidedWhy, stillOpen: [...new Set(here.filter((clash) => clash.choice === undefined).map(({ why }) => why))], choice: isSide(from.choice), decided: here.every((clash) => clash.choice !== undefined),
     }]
   })
 }

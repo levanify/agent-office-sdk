@@ -12,9 +12,9 @@ export class Contract {
   check(name: ActionName, reply: unknown): readonly string[] { return problemsIn(this.#replies.get(name) ?? {}, reply, name) }
   replyOf(name: ActionName): unknown { return this.#replies.get(name) }
   inputOf(name: ActionName): unknown { return inputOf(actions[name].input) }
-  describe(version: string, edits: ReadonlyMap<string, readonly PublishedEdit[]>): unknown {
+  describe({ version, speaks }: { readonly version: string; readonly speaks: readonly string[] }, edits: ReadonlyMap<string, readonly PublishedEdit[]>): unknown {
     return {
-      version, refusals: refusals(), actions: Object.fromEntries(Object.entries(actions).map(([name, a]) => [name, { kind: a.kind, role: a.role, does: a.does, ...('roles' in a ? { roles: a.roles } : {}), ...('order' in a ? { order: a.order } : {}), input: inputOf(a.input), reply: this.#replies.get(ActionNames.parse(name)), errors: refusals() }])),
+      version, speaks, refusals: refusals(), actions: Object.fromEntries(Object.entries(actions).map(([name, a]) => [name, { kind: a.kind, role: a.role, does: a.does, ...('roles' in a ? { roles: a.roles } : {}), ...('order' in a ? { order: a.order } : {}), input: inputOf(a.input), reply: this.#replies.get(ActionNames.parse(name)), errors: refusals() }])),
       edits: Object.fromEntries([...edits].map(([type, list]) => [type, list.map((e) => ({ name: e.name, does: e.does, role: e.role, refuses: e.refuses, input: inputOf(e.input), example: e.example }))])),
     }
   }

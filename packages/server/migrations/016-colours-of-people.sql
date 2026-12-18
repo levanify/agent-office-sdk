@@ -1,7 +1,7 @@
 grant create on schema door to office_gate;
 set role office_gate;
 create function door.colour_of(who text) returns text language sql immutable set search_path = '' as $$
-  select (array['#B45309', '#047857', '#7C3AED', '#BE123C', '#0E7490', '#A21CAF', '#4D7C0F', '#C2410C', '#4338CA', '#0F766E', '#9D174D', '#64748B'])[1 + abs(hashtext(who)::bigint) % 12] $$;
+  select (array['#B45309', '#047857', '#7C3AED', '#BE123C', '#0E7490', '#A21CAF', '#4D7C0F', '#4338CA', '#64748B', '#78350F'])[1 + abs(hashtext(who)::bigint) % 10] $$;
 create or replace function door.arrive(from_issuer text, its_subject text, its_email text, checked boolean, its_name text, for_app text, for_app_name text) returns text language plpgsql security definer set search_path = '' as $$
 declare who text; key text := door.fresh_key('ar_'); begin
   select person_id into who from public.identity where issuer = from_issuer and subject = its_subject;

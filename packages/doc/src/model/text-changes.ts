@@ -1,8 +1,10 @@
 import { child, element, elementsOf, withChildren, type Element } from '@office/ooxml'
 import type { BlockId } from './ids.ts'
 import { readInline, wrappers, type Piece } from './inline.ts'
-import { changeRuns, insertAt, joinedRuns, nodesAt, splitAt, textNode } from './inline-tree.ts'
+import { changeRuns, insertAt, joinedRuns, splitAt, textNode } from './inline-tree.ts'
+import { outsideRevisions } from './outside-revisions.ts'
 import { drop, put, valueOf, withId, withProperties } from './tree.ts'
+import { fieldsIn, opened, wholeStretch, withoutNodes } from './whole-stretches.ts'
 
 const signs: ReadonlyMap<string, () => Element> = new Map<string, () => Element>([['\t', () => element('w:tab')], ['\v', () => element('w:br')], ['\f', () => element('w:br', { 'w:type': 'page' })], ['\u000E', () => element('w:br', { 'w:type': 'column' })]])
 export const cleanText = (text: string): string => text.replaceAll(/\r\n?/g, '\n').replaceAll('\uFFFC', '')
@@ -31,20 +33,7 @@ export function lookAt(p: Element, offset: number, replacing: boolean): Element 
   return plain.children.length === 0 ? undefined : plain
 }
 
-interface OpenField { readonly nodes: readonly Element[]; readonly from: number }
-function fieldsWithin(p: Element, from: number, to: number): ReadonlySet<Element> {
-  const gone = new Set<Element>()
-  let open: readonly OpenField[] = []
-  for (const { node, at } of nodesAt(p)) {
-    const kind = node.name === 'w:fldChar' ? node.attributes['w:fldCharType'] : undefined, last = open.at(-1)
-    if (kind === 'begin') open = [...open, { nodes: [node], from: at }]
-    else if (last !== undefined && kind === 'end') {
-      open = open.slice(0, -1)
-      if (last.from >= from && at <= to && (at > last.from || (from < at && at < to))) for (const n of [...last.nodes, node]) gone.add(n)
-    } else if (last !== undefined && (kind === 'separate' || node.name === 'w:instrText')) open = [...open.slice(0, -1), { ...last, nodes: [...last.nodes, node] }]
-  }
-  return gone
-}
+const fieldsWithin = (p: Element, from: number, to: number): ReadonlySet<Element> => new Set(fieldsIn(p).filter((f) => f.from >= from && f.to <= to && (f.to > f.from || (from < f.to && f.to < to))).flatMap((f) => f.nodes))
 const emptied: ReadonlySet<string> = new Set(['w:hyperlink', 'w:smartTag', 'w:ins', 'w:moveTo', 'w:fldSimple', 'w:dir', 'w:bdo'])
 function withoutEmpty(parent: Element): Element {
   const children = parent.children.flatMap((c) => {
@@ -56,9 +45,9 @@ function withoutEmpty(parent: Element): Element {
   return children.length === parent.children.length && children.every((c, i) => c === parent.children[i]) ? parent : withChildren(parent, children)
 }
 
-export function replacedText(p: Element, from: number, to: number, text: string, look = lookAt(p, from, to > from)): Element {
-  const fresh = textNodes(text).length === 0 ? [] : [runOf(text, look)]
-  if (to <= from) return joinedRuns(insertAt(p, from, fresh))
+export function replacedText(whole: Element, from: number, to: number, text: string, look = lookAt(whole, from, to > from)): Element {
+  const p = opened(whole, from, to), fresh = textNodes(text).length === 0 ? [] : [runOf(text, look)], ours = new Set(fresh)
+  if (to <= from) return joinedRuns(outsideRevisions(insertAt(p, from, fresh), ours))
   const split = splitAt(splitAt(p, from), to), gone = fieldsWithin(split, from, to)
   const placed: Element[] = []
   const next = changeRuns(split, (run, start, end, fields) => {
@@ -69,13 +58,14 @@ export function replacedText(p: Element, from: number, to: number, text: string,
     placed.push(...first)
     return [...first, ...(kept === undefined || elementsOf(kept).every((node) => node.name === 'w:rPr') ? [] : [kept])]
   }).element
-  const bare = gone.size === 0 ? next : changeRuns(next, (run) => { const left = elementsOf(run).filter((node) => !gone.has(node)); return left.length === run.children.length ? [run] : left.every((node) => node.name === 'w:rPr') ? [] : [withChildren(run, left)] }).element
-  return joinedRuns(withoutEmpty(placed.length > 0 || fresh.length === 0 ? bare : insertAt(bare, from, fresh)))
+  const bare = withoutNodes(next, gone)
+  return joinedRuns(withoutEmpty(outsideRevisions(placed.length > 0 || fresh.length === 0 ? bare : insertAt(bare, from, fresh), ours)))
 }
 
 export type LookChange = (look: Element) => Element
-export function restyled(p: Element, from: number, to: number, change: LookChange): Element {
-  if (to <= from) return p
+export function restyled(p: Element, first: number, last: number, change: LookChange): Element {
+  if (last <= first) return p
+  const { from, to } = wholeStretch(p, { from: first, to: last })
   const split = splitAt(splitAt(p, from), to)
   return joinedRuns(changeRuns(split, (run, start, end) => (run.name === 'w:r' && start >= from && end <= to && (end > start || (start > from && end < to)) ? [withProperties(run, 'w:rPr', change)] : [run])).element)
 }
@@ -102,8 +92,8 @@ export function divided(parent: Element, offset: number): readonly [Element, Ele
   }
   return [withChildren(parent, left), withChildren(parent, right)]
 }
-export function splitParagraphAt(p: Element, offset: number, id: BlockId, nextStyle?: string): readonly [Element, Element] {
-  const [first, rest] = divided(splitAt(p, offset), offset), settings = child(p, 'w:pPr'), section = child(settings, 'w:sectPr')
+export function splitParagraphAt(whole: Element, offset: number, id: BlockId, nextStyle?: string): readonly [Element, Element] {
+  const p = opened(whole, offset, offset), [first, rest] = divided(splitAt(p, offset), offset), settings = child(p, 'w:pPr'), section = child(settings, 'w:sectPr')
   const atEnd = offset >= readInline(p).text.length, own = settings === undefined ? undefined : drop(settings, 'w:pPrChange')
   const plain = own === undefined ? undefined : withProperties({ name: 'x', attributes: {}, children: [own] }, 'w:pPr', (s) => { const look = child(s, 'w:rPr'), kept = drop(s, 'w:pageBreakBefore'); return look === undefined ? kept : put(kept, drop(look, 'w:ins', 'w:del', 'w:moveFrom', 'w:moveTo')) })
   const after = atEnd && nextStyle !== undefined ? element('w:pPr', {}, [element('w:pStyle', { 'w:val': nextStyle }), section]) : child(plain, 'w:pPr')

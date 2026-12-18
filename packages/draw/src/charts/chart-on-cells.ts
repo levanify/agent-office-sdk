@@ -3,7 +3,7 @@ import { element, writeXml, type Element } from '@office/ooxml'
 import { value } from './assembled.ts'
 import { uris } from './chart-rules.data.ts'
 import { linesOf, makeChart, rowsOf, type Chart } from './chart.ts'
-import type { ChartSpec, Data, Finance, Line, PointLabel, Straight } from './chart-spec.ts'
+import type { ChartSpec, Data, Finance, Line, PointLabel, RowLabels, Straight } from './chart-spec.ts'
 import { columnsOf, sameRole, through, type Role } from './data-columns.ts'
 import type { DataPlan, Given, Planned } from './data-plan.ts'
 import { noMarker } from './defaults.ts'
@@ -51,6 +51,7 @@ const fromCell = (p: PointLabel): boolean => p.gone !== true && p.tint === undef
 const withAllFromCells = (s: Line): Line => (s.labels === undefined || s.labels.cells !== undefined || !s.labels.points.some(fromCell) ? s : { ...s, kept: putExtension(s.kept, uris.labelRange, undefined), labels: { ...s.labels, cells: { texts: [] }, points: s.labels.points.filter((p) => !fromCell(p)) } })
 const dataOf = (g: Given | undefined): Data => ({ values: g?.values ?? [], from: g?.run?.all, format: g?.formats.find((f) => f !== undefined) })
 const withRuns = (plan: DataPlan, stored: (from: string) => string): DataPlan => { const move = (g: Given): Given => (g.run === undefined ? g : { ...g, run: { ...g.run, all: stored(g.run.all) } }); return { ...plan, labels: plan.labels.map(move), given: plan.given.map(move) } }
+const typedLabels = (labels: RowLabels, said: Given | undefined): RowLabels => (said === undefined || said.run !== undefined ? labels : labels.kind === 'numbers' ? { ...labels, levels: [said.values] } : { ...labels, levels: [said.values.map((v) => (v === null ? null : String(v)))] })
 export function fromCells({ spec }: Chart, said: DataPlan, columnNamed: ColumnNamed, stored: (from: string) => string, keys: readonly number[]): Chart | undefined {
   const plan = withRuns(said, stored), { plot } = spec, columns = columnsOf(plan), numbers = new Map<string, number>(), lines = linesOf(spec), rows = rowsOf(spec), at = (from: string | undefined): number | undefined => (from === undefined ? undefined : columnNamed(from))
   if (plot.kind !== 'axes' || rows === undefined) return undefined
@@ -77,7 +78,7 @@ export function fromCells({ spec }: Chart, said: DataPlan, columnNamed: ColumnNa
     const values: Data = role === undefined ? s.values : source !== undefined && given.has(s.number) ? { ...s.values, values: source.run === undefined ? source.values : s.values.values, from: source.run?.all } : { ...s.values, from: undefined }
     return { ...s, points: bare, values, labels: s.labels === undefined ? undefined : { ...s.labels, points: key(s.labels.points), cells: s.labels.cells === undefined ? undefined : role === undefined ? s.labels.cells : { texts: s.labels.cells.texts } } }
   }
-  const depth = plan.labels.length, labels = depth === 0 ? rows.labels : depth === 1 ? { ...rows.labels, from: plan.labels[0]?.run?.all } : { kind: 'levels' as const, levels: plan.labels.toReversed().map((l) => l.values), from: plan.labels[0]?.run?.all }
+  const depth = plan.labels.length, labels = depth === 0 ? rows.labels : depth === 1 ? typedLabels({ ...rows.labels, from: plan.labels[0]?.run?.all }, plan.labels[0]) : { kind: 'levels' as const, levels: plan.labels.toReversed().map((l) => l.values), from: plan.labels[0]?.run?.all }
   const made = makeChart({
     ...spec, finance, straights: [...spec.straights, ...whole], keptInside: through(plan) ? putExtension(spec.keptInside, uris.gaps, undefined) : spec.keptInside, nextRow: through(plan) ? keys.reduce((most, k) => Math.max(most, k + 1), 0) : spec.nextRow,
     plot: { ...plot, rows: { keys: through(plan) ? keys : rows.keys, labels: through(plan) ? labels : rows.labels }, groups: each(plot.groups, (g) => ({ ...g, series: each(g.series, line) })) },

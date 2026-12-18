@@ -43,7 +43,7 @@ function dateIn(text: string): CsvValue | undefined {
   if (real?.year !== year || real.month !== month || real.day !== day || hours > 23 || minutes > 59 || seconds > 59) return undefined
   return m[4] === undefined ? { value: serial, format: 'yyyy-mm-dd' } : { value: serial + (hours * 3600 + minutes * 60 + seconds) / daily, format: m[6] === undefined ? 'yyyy-mm-dd hh:mm' : 'yyyy-mm-dd hh:mm:ss' }
 }
-const guarded = /^''?[=+\-@\t\r＝＋－＠]/
+const guarded = /^''?[=+\-@\t\r\n＝＋－＠]/
 export function valueIn(text: string, quoted: boolean, mark: DecimalMark): CsvValue {
   if (text === '') return plain(quoted ? '' : null)
   const bare = text.trim(), number = numberIn(bare, mark), part = bare.endsWith('%') ? numberIn(bare.slice(0, -1), mark) : undefined
@@ -55,4 +55,4 @@ export function valueIn(text: string, quoted: boolean, mark: DecimalMark): CsvVa
   if (code !== undefined) return plain({ error: code })
   return dateIn(bare) ?? plain(guarded.test(text) ? text.slice(1) : text)
 }
-export const guardedText = (text: string): string => (/^[=+\-@\t\r＝＋－＠]|^'[=+\-@\t\r＝＋－＠]/.test(text) ? `'${text}` : text)
+export const guardedText = (text: string): string => (/^[=+\-@\t\r\n＝＋－＠]|^'[=+\-@\t\r\n＝＋－＠]/.test(text) ? `'${text}` : text)

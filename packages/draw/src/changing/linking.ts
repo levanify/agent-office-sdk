@@ -29,9 +29,9 @@ export function linkFrom(context: Pick<Context, 'linked' | 'author'>, { id, at, 
   if (range.rows.length !== 1 || range.rows[0]?.length !== 1) return refuse('invalid', `${address} is more than one cell. Name one cell for each link`)
   if (value === undefined || value.kind === 'missing') return refuse('missing_number', `${address} has no result, so there is nothing to link. Calculate the source first`)
   if (range.old && oldIsFine !== true) return refuse('unconfirmed', `The result in ${address} may be old. Calculate the source again, or ask a person and then add "oldIsFine": true`)
-  const code = format ?? range.format, text = value.kind === 'number' && format !== undefined ? formatNumber(value.number, format).text : shown, by = PersonId.safeParse(context.author)
+  const text = value.kind === 'number' && format !== undefined ? formatNumber(value.number, format).text : shown, by = PersonId.safeParse(context.author)
   return Link.parse({
     id, at, kind: 'derived_from', artifact: file.data, address: UserText.parse(range.at ?? address), revision: Amount.parse(range.revision), mark: UserText.parse(range.mark), value: amountOf(value), shown: UserText.parse(text), state: 'current',
-    ...(code === undefined ? {} : { format: UserText.parse(code) }), ...(range.old && by.success ? { confirmedBy: by.data } : {}),
+    ...(range.format === undefined ? {} : { format: UserText.parse(range.format) }), ...(format === undefined ? {} : { ownFormat: UserText.parse(format) }), ...(range.old && by.success ? { confirmedBy: by.data } : {}),
   })
 }

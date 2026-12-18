@@ -60,7 +60,8 @@ async function judgeRunning(asked: Asked, { patch, files }: Change, places: { re
   await lendCases(changed, lent, files)
   if (so(judgeProof({ entry, reportSaysCrash: report === undefined || crashed(report), known, base: await runTests(lent, { files: cases, workers, allowed }), changed: await runTests(changed, { files: cases, workers, allowed }) }))) return findings
   tell('everything as it was before')
-  const before = asked.before ?? await resultsBefore({ repository, commit, place: base, workers, allowed })
+  const sources = files.filter((f) => f.how !== 'removed' && /\.tsx?$/.test(f.path)), related = (place: Place, some: readonly ChangedFile[]): ReturnType<typeof runTests> => runTests(place, { files: some.map((f) => f.path), related: true, workers, allowed })
+  const before = asked.before ?? (whole ? await resultsBefore({ repository, commit, place: base, workers, allowed }) : { types: await typeProblems(base), lint: await lintProblems(base), tests: await related(base, sources.filter((f) => f.how === 'changed')) })
   tell('types and lint')
   const types = newProblems(before.types, await typeProblems(changed)), lint = newProblems(before.lint, await lintProblems(changed))
   if (so([...sorry('the types', types), ...sorry('lint', lint)])) return findings
@@ -73,7 +74,7 @@ async function judgeRunning(asked: Asked, { patch, files }: Change, places: { re
   const earlier = (await readRecord(repository)).map((kept) => kept.entry)
   if (so(await judgePrevention({ entry, owes: owes(entry, report?.serious !== undefined && report.serious !== null, earlier), base, changed, withRule: rule !== undefined }))) return findings
   tell(whole ? 'every case' : 'the cases that depend on the change')
-  const sources = files.filter((f) => f.how !== 'removed' && /\.tsx?$/.test(f.path)).map((f) => f.path), after = await runTests(changed, { files: whole ? 'all' : sources, related: !whole, leaveOut: neverPassed(before.tests), workers, allowed }), compared = whole ? before.tests : new Map([...before.tests].filter(([name]) => after.has(name)))
+  const after = whole ? await runTests(changed, { files: 'all', leaveOut: neverPassed(before.tests), workers, allowed }) : await related(changed, sources), compared = whole ? before.tests : new Map([...before.tests].filter(([name]) => after.has(name)))
   if (so(await judgeWhatBroke({ base, changed, before: compared, after, allowed }))) return findings
   if (models !== undefined) so(await judgeWithModels(base, changed, models))
   const chrome = needsChrome(files)

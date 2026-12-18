@@ -4,10 +4,10 @@ import { placed } from '../../model/block-steps.ts'
 import { blocksFor, pictureFor } from '../../model/content-blocks.ts'
 import { PictureInput } from '../../model/content-input.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
-import { insertAt } from '../../model/inline-tree.ts'
 import { Making } from '../../model/making.ts'
+import { putAt } from '../../model/outside-revisions.ts'
 import { roomAt } from '../../model/measures.ts'
-import { At, insteadOf, paragraphAt, seatAt, stretchOf, Where } from '../../model/targets.ts'
+import { At, insteadOf, offsetAt, paragraphAt, seatAt, Where } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
 export const addPicture = defineEdit<DocReader, Doc>()({
@@ -18,9 +18,9 @@ export const addPicture = defineEdit<DocReader, Doc>()({
     if (typeof where === 'object' && 'in' in where) {
       const at = paragraphAt(doc, where.in)
       if (isRefusal(at)) return at
-      const making = new Making(doc, context, doc.storyOf(at.id)?.path), { text } = doc.inline(at.element), words = where.behind === undefined ? { from: text.length, to: text.length } : stretchOf(text, { find: where.behind }), run = pictureFor(making, picture, roomAt(doc, at.id))
-      if (isRefusal(words)) return words
-      return isRefusal(run) ? run : making.steps(insteadOf(doc, [insertAt(at.element, words.to, [run])]))
+      const making = new Making(doc, context, doc.storyOf(at.id)?.path), offset = offsetAt(doc, at, where), run = pictureFor(making, picture, roomAt(doc, at.id))
+      if (isRefusal(offset)) return offset
+      return isRefusal(run) ? run : making.steps(insteadOf(doc, [putAt(at.element, offset, [run])]))
     }
     const seat = seatAt(doc, where)
     if (isRefusal(seat)) return seat

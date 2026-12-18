@@ -50,6 +50,7 @@ import { setSheetView } from './edits/sheets/set-sheet-view.ts'
 import { removeTable } from './edits/tables/remove-table.ts'
 import { setTable } from './edits/tables/set-table.ts'
 import { putBack } from './edits/undo/put-back.ts'
+import { cameBackTo } from './returned/came-back.ts'
 import { emptyWorkbook } from './file/empty-workbook.ts'
 import { openSnapshot, saveSnapshot } from './file/snapshot.ts'
 import type { Workbook } from './model/open-workbook.ts'
@@ -66,6 +67,7 @@ export const sheet = defineType<WorkbookReader, Workbook>()({
   empty: (title) => saveSnapshot(emptyWorkbook(title)), open: (snapshot) => { const book = openSnapshot(snapshot); startCalculating(book); return book }, save: saveSnapshot, begin: (book, edits) => { book.takeAsked(); catchUp(book); if (edits === 'said') book.beginBatch() }, overlaps: (book, a, b) => book.overlaps(a, b),
   settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }), putResults, startFrom, midway: { behind: (book) => !settledNow(book), joined: joinedResults },
 })
+export const cameBack = cameBackTo(sheet)
 export { emptyWorkbook, openSnapshot, saveSnapshot }
 export { chartsRead, chartsWritten } from './changing/book-charts.ts'
 export { readWorkbook, type ReadOptions } from './file/read-workbook.ts'

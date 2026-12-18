@@ -1,6 +1,6 @@
 import { placeFrom, type FileHost, type PersonHere, type RawEdit } from '@office/core'
 import type { FontBook } from '@office/draw'
-import { Followers, Lifetime, LinkStates, nothingHasKeys, oncePerFrame, onPage, pointIn, scrollTo, scrolledTo, watchSize, type Spot, type Stretch } from '@office/draw/editor'
+import { Followers, Lifetime, LinkStates, nothingHasKeys, oncePerFrame, onPage, plainMessage, pointIn, scrollTo, scrolledTo, watchSize, type Spot, type Stretch } from '@office/draw/editor'
 import { everyElement, type Element } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { readBlockId } from '../model/ids.ts'
@@ -16,6 +16,7 @@ import { LookReader, type Look } from './look-reader.ts'
 import { MarginMarks } from './margin-marks.ts'
 import { bookmarkSpot } from './link-target.ts'
 import { pictureSpot } from './pictures-on-page.ts'
+import { placeInDocument } from './place-in-document.ts'
 import { PageSource, sizesOf, type LaidPages } from './page-source.ts'
 import { ParagraphOrder, type Flow } from './paragraph-order.ts'
 import { wordsLost } from './words-lost.ts'
@@ -81,7 +82,7 @@ export class DocView {
     this.#source = new PageSource(fonts)
     this.#version = host.view().version
     const at = place === undefined ? undefined : this.#stretchOf(place), first = this.#order.body(this.doc).ids[0] ?? ''
-    this.links = new LinkStates(host, () => { this.followers.tell('state'); this.ask() })
+    this.links = new LinkStates(host, (at) => placeInDocument(host.view().reader, at), () => { this.followers.tell('state'); this.ask() })
     this.writing = new DocWriting(this, at?.from ?? { block: first, at: 0 })
     if (at !== undefined) this.#wish = { kind: 'spot', spot: at.from }
   }
@@ -339,4 +340,3 @@ export class DocView {
   readonly pagePoint = (at: { readonly x: number; readonly y: number }): { readonly x: number; readonly y: number } => (this.#scroller === undefined ? at : onPage(this.#scroller, at))
 }
 function firstParagraph(e: Element): string | undefined { for (const one of everyElement(e)) if (one.name === 'w:p') return one.attributes['k']; return undefined }
-export const plainMessage = (message: string): string => message.replace(/\s*(?:Add|Say|Send) "\w+": true[^.]*\.?/g, '').trim()

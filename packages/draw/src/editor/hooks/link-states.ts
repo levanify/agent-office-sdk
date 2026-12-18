@@ -1,10 +1,11 @@
 import { z } from 'zod'
 import type { FileHost } from '@office/core'
 import type { Link } from '../../model/margin.ts'
+import { inFileOrder, type PlaceInFile, type PlaceSaid } from './place-said.ts'
 import type { Lifetime } from './lifetime.ts'
 
 export type LinkState = Link['state'] | 'not_visible_to_you'
-export interface SeenLink extends Omit<Link, 'state'> { readonly state: LinkState; readonly place: string | undefined }
+export interface SeenLink extends Omit<Link, 'state'>, PlaceSaid { readonly state: LinkState; readonly place: string | undefined }
 interface WithLinks { readonly margin: { readonly links: readonly Link[] }; readonly addressOf: (anchor: Link['at']) => string | undefined }
 
 const Traced = z.object({
@@ -19,15 +20,16 @@ const isOf = ({ place, address, shown }: { readonly place: string | undefined; r
 export class LinkStates {
   readonly #host: FileHost<WithLinks>
   readonly #changed: () => void
+  readonly #placeOf: (at: Link['at']) => PlaceInFile | undefined
   #states: ReadonlyMap<string, LinkState> | undefined
   #seen: { readonly version: number; readonly states: ReadonlyMap<string, LinkState> | undefined; readonly links: readonly SeenLink[] } | undefined
   #asking = false
   #again = false
-  constructor(host: FileHost<WithLinks>, changed: () => void) { this.#host = host; this.#changed = changed }
+  constructor(host: FileHost<WithLinks>, placeOf: (at: Link['at']) => PlaceInFile | undefined, changed: () => void) { this.#host = host; this.#placeOf = placeOf; this.#changed = changed }
   get all(): readonly SeenLink[] {
     const { version, reader: { margin, addressOf } } = this.#host.view(), states = this.#states, known = this.#seen
     if (known?.version === version && known.states === states) return known.links
-    const links = margin.links.map((link) => ({ ...link, place: addressOf(link.at), state: states?.get(keyOf(link)) ?? (link.state === 'current' && states === undefined ? 'not_checked_yet' : link.state) }))
+    const links = inFileOrder(margin.links, this.#placeOf).map((link) => ({ ...link, place: addressOf(link.at), state: states?.get(keyOf(link)) ?? (link.state === 'current' && states === undefined ? 'not_checked_yet' : link.state) }))
     this.#seen = { version, states, links }
     return links
   }

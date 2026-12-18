@@ -85,6 +85,13 @@ describe('what a viewer of a document can reach', () => {
     const hidden = new OpenArtifact<DocReader, Doc>(doc, hiddenNumber(file.save()))
     for (const role of everyone) expect(['48.2', 'a_hidden', 'C12'].filter((x) => everythingReached(hidden.reader, role).includes(x))).toEqual([])
   })
+  it('P11 W06 copies no hidden words into a reference or a table of contents', () => {
+    const heading = (...inside: readonly string[]): string => `<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:outlineLvl w:val="0"/></w:pPr>${inside.join('')}</w:p>`
+    const file = from(heading(run('Deal '), run('SECRET', gone), run('terms')) + p(run('See ')) + p(run('Last')))
+    does(file, { edit: 'addReference', at: 'paragraph 2', to: 'paragraph 1' }, { edit: 'insertContents', where: 'start' }, { edit: 'setText', at: 'paragraph 3', part: { from: 0, to: 4 }, text: 'Our deal' }, { edit: 'updateContents' })
+    expect(file.reader.blocks.slice(1).map((b) => file.reader.inline(b.element).text)).toEqual([expect.stringContaining('Our deal terms'), 'Our deal SECRETterms', 'See Our deal terms', 'Last'])
+    for (const role of everyone) expect(shows(file, role)).toBe(false)
+  })
   it('P11 asks for a new copy when a live change names a hidden place', () => {
     const body = p(run('Seen and '), run('SECRET', gone)) + p(run('Far')) + p(run('Last')), told = (edit: RawEdit, role: Role = 'viewer'): string => { const file = from(body), recorded = does(file, edit); return JSON.stringify(changeFor(recorded, role, file.reader)) }
     expect(told({ edit: 'citeSource', at: 'paragraph 1 "SECRET"', web: 'https://example.com/', note: 'SECRET' })).not.toContain('SECRET')

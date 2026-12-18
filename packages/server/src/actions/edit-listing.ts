@@ -5,7 +5,7 @@ import type { Answer } from './handler.ts'
 import { folderEdits } from './folder-edits.ts'
 
 interface Listed { readonly name: string; readonly does: string; readonly takes: z.ZodType; readonly example: unknown }
-const renaming: Readonly<Listed> = { name: 'rename', does: 'Gives the file another title', takes: z.strictObject({ title: z.string().min(1).max(255) }), example: { title: 'Budget 2027' } }
+export const renaming = { name: 'rename', does: 'Gives the file another title', takes: z.strictObject({ title: z.string().max(255).regex(/\S/) }), example: { title: 'Budget 2027' } } as const
 const inFull = (e: Listed) => ({ name: e.name, does: e.does, takes: z.toJSONSchema(e.takes, { io: 'input', unrepresentable: 'any' }), example: e.example })
 const listing = (all: readonly Listed[], names: string | undefined): Answer['body'] | Refusal => {
   if (names === undefined) return { edits: all.map(({ name, does }) => ({ name, does })) }

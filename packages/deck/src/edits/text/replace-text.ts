@@ -6,6 +6,8 @@ import { bodyIn } from '../../model/shape-body.ts'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { shapesOn, textBodyOf } from '../../model/shapes.ts'
+import { cellPlace } from '../../model/cells.ts'
+import { isCovered } from '../../model/table-cells.ts'
 import { columnIds, rowIds, tableIn } from '../../model/table-ids.ts'
 import { At, bodyChange, changes, keepsLinks, lostLinks, slidesAt } from '../../model/targets.ts'
 import { bodyText, plainText, replaceStretch } from '../../model/text-body.ts'
@@ -23,7 +25,7 @@ export const replaceText = defineEdit<DeckReader, Deck>()({
     let count = 0
     for (const slide of slides) for (const shape of shapesOn(deck.tree(slide.path))) {
       const table = tableIn(shape.shown), columns = table === undefined ? [] : columnIds(table)
-      const places: readonly Found[] = table === undefined ? (textBodyOf(shape.element) === undefined ? [] : [{ slide, shape }]) : rowIds(table).flatMap((row, r) => columns.slice(0, childrenOf(childrenOf(table, 'a:tr')[r], 'a:tc').length).map((column) => ({ slide, shape, cell: { row, column } })))
+      const places: readonly Found[] = table === undefined ? (textBodyOf(shape.element) === undefined ? [] : [{ slide, shape }]) : rowIds(table).flatMap((row, r) => columns.slice(0, childrenOf(childrenOf(table, 'a:tr')[r], 'a:tc').length).flatMap((column) => (isCovered(cellPlace(table, { row, column })?.element) ? [] : [{ slide, shape, cell: { row, column } }])))
       for (const found of places) {
         const before = bodyIn(shape, found.cell)
         if (before === undefined) continue

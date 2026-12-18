@@ -28,9 +28,9 @@ export function putLinks(to: Recording, links: readonly Link[]): void {
   for (const link of links) {
     const at = spotOfLink(link.at)
     if (at === undefined) continue
-    const sheet = to.sheet(at.sheet), style = sheet.cell(at.row, at.column)?.style ?? inheritedStyle(sheet, at.row, at.column), look = to.book.style(style)
+    const sheet = to.sheet(at.sheet), style = sheet.cell(at.row, at.column)?.style ?? inheritedStyle(sheet, at.row, at.column), look = to.book.style(style), format = link.ownFormat ?? link.format
     putWrites(to, at.sheet, [{ row: at.row, column: at.column, content: { typed: link.value } }])
-    if (link.format !== undefined && link.format !== look.numberFormat) to.style(at.sheet, at.row, at.column, to.book.numberOfStyle({ ...look, numberFormat: link.format }))
+    if (format !== undefined && format !== look.numberFormat) to.style(at.sheet, at.row, at.column, to.book.numberOfStyle({ ...look, numberFormat: format }))
   }
   to.citedLinks(links.map((l) => [l.id, l]))
 }

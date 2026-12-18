@@ -1,5 +1,5 @@
 import { isRefusal } from '@office/core'
-import { chartFromCells, dataMarker, openChart, readBlock, saveChart, withCells, type ReadBlock, type ShownCell } from '@office/draw'
+import { chartFromCells, dataMarker, openChart, readBlock, saveChart, withCells, type CellBlock, type ReadBlock, type ShownCell } from '@office/draw'
 import { boxesOf, cellsOf, chartHeld, heldChart, seenPlaces, sheetHouse } from '../calculator/chart-cells.ts'
 import { fileFormula, readFormula, storeFormula } from '../calculator/formula-text.ts'
 import { columnKey, rowKey, type SheetId } from '../model/ids.ts'
@@ -61,6 +61,7 @@ function usedElsewhere(book: WorkbookReader, { id, parts }: SheetReader, ours: R
   return book.sheets.some((s) => s.id !== id && (said(JSON.stringify({ ...s.parts, drawings: s.parts.drawings.filter((d) => !ours.has(d.id)) })) || [...s.filledRows.values()].some((row) => [...row.values()].some((c) => c.formula?.parts.some((p) => typeof p !== 'string' && (p.sheet === id || p.lastSheet === id))))))
 }
 
+const withoutNumbers = (block: CellBlock | undefined): CellBlock | undefined => (block === undefined ? undefined : { ...block, values: block.values.map((row) => row.map((v) => (typeof v === 'number' ? null : v))) })
 class Fold {
   readonly #book: WorkbookReader
   readonly #sheet: SheetReader
@@ -73,7 +74,8 @@ class Fold {
     if (block === undefined || keys === undefined) return undefined
     const made = chartFromCells(opened.chart, block.plan, (from) => this.#column(from, block), (from) => this.#stored(from) ?? from, keys)
     if (made === undefined) return undefined
-    const { chart, broken } = withCells(made, (from) => cellsOf(this.#book, from, { onlyVisible: made.spec.onlyVisible }), sheetHouse(this.#book))
+    const cells = (from: string): CellBlock | undefined => cellsOf(this.#book, from, { onlyVisible: made.spec.onlyVisible }), house = sheetHouse(this.#book), now = withCells(made, cells, house)
+    const { chart, broken } = now.broken === undefined ? now : withCells(made, (from) => withoutNumbers(cells(from)), house)
     return broken === undefined ? { ...drawing, ...chartHeld(saveChart(chart, { files, chart: opened.chart })) } : undefined
   }
   #columnsSaid({ chart }: Drawing): readonly number[] {

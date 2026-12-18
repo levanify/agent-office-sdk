@@ -100,7 +100,7 @@ describe('working in a file in our own app', () => {
     await context.close()
   })
   it('C07 hides what an older server does not know yet, and keeps the rest', async () => {
-    const id = await model('Older server'), commentBox = (page: Page) => page.getByRole('textbox', { name: 'Write a comment' })
+    const id = await model('Older server'), commentBox = (page: Page) => page.getByLabel(/^Comment on /)
     const now = await opens(boss, id)
     await now.page.getByRole('button', { name: /^Comments/ }).click()
     await commentBox(now.page).waitFor()
@@ -114,7 +114,7 @@ describe('working in a file in our own app', () => {
     await page.goto(`${site.address}/files/${id}`)
     await page.getByRole('grid').waitFor()
     await page.getByRole('button', { name: /^Comments/ }).click()
-    await page.getByRole('textbox', { name: 'Write a note' }).waitFor()
+    await page.getByText('No open comments').waitFor()
     expect(await commentBox(page).count()).toBe(0)
     await toCell(page, 'D1')
     await page.keyboard.type('works')

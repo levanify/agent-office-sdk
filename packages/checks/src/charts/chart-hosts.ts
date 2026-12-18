@@ -3,8 +3,9 @@ import { deck as deckType, emptyDeck, shapesOn, readDeck, writeDeck, type Deck }
 import { chartsWritten, emptyWorkbook, readWorkbook, sheet as sheetType, writeWorkbook } from '@office/sheet'
 import { chartsRead as chartsInText, chartsWritten as chartsPutInText, doc as docType, emptyDocument, readDocument, saveSnapshot, writeDocument, type DocReader } from '@office/doc'
 import { OfficePackage, textOfBytes, writeXml } from '@office/ooxml'
-import { isRefusal, replay, type Context } from '@office/core'
+import { isRefusal, type Context } from '@office/core'
 import type { CellsOf, Choices } from './chart-chains.ts'
+import { putBack } from './put-back.ts'
 
 export interface Stirred { readonly said: string; readonly back: () => void }
 export interface ChartHost {
@@ -55,7 +56,7 @@ function workbook(): ChartHost {
   let column = 1
   const change = (name: string, input: unknown): Stirred | undefined => {
     const ready = sheetType.listed(name)?.prepare(file, input, context), done = ready === undefined || isRefusal(ready) ? undefined : ready.run(file)
-    return done === undefined || isRefusal(done) ? undefined : { said: `${name} ${JSON.stringify(input)}`, back: () => { const step = sheetType.inverses.find((i) => i.name === done.edit); if (step !== undefined) replay(step, file, done.recorded) } }
+    return done === undefined || isRefusal(done) ? undefined : { said: `${name} ${JSON.stringify(input)}`, back: () => { const step = sheetType.inverses.find((i) => i.name === done.edit); if (step !== undefined) putBack(step, file, done.recorded) } }
   }
   const named = (): string => (first.name.includes(' ') ? `'${first.name.replaceAll("'", "''")}'` : first.name), saved = (): Uint8Array => writeWorkbook(file, { copy: 'full', now: context.now }).bytes
   const ids = (): readonly string[] => first.parts.drawings.map((d) => d.id)
@@ -101,7 +102,7 @@ function document(): ChartHost {
   const file = emptyDocument('Charts'), context = shelfContext(), view = chartsPutInText(file), saved = (): Uint8Array => writeDocument(file).bytes
   const change = (name: string, input: unknown): Stirred | undefined => {
     const ready = docType.listed(name)?.prepare(file, input, context), done = ready === undefined || isRefusal(ready) ? undefined : ready.run(file)
-    return done === undefined || isRefusal(done) ? undefined : { said: `${name} ${JSON.stringify(input)}`, back: () => { const step = docType.inverses.find((i) => i.name === done.edit); if (step !== undefined) replay(step, file, done.recorded) } }
+    return done === undefined || isRefusal(done) ? undefined : { said: `${name} ${JSON.stringify(input)}`, back: () => { const step = docType.inverses.find((i) => i.name === done.edit); if (step !== undefined) putBack(step, file, done.recorded) } }
   }
   return {
     file: { ...view, charts: { ...view.charts, seat: (wanted, asked) => view.charts.seat({ ...wanted, on: 'end' }, asked) } }, on: 'end', embedded: true, context, cells: undefined, saved,

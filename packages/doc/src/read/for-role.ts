@@ -1,4 +1,4 @@
-import { frozen, UserText, type ArtifactId, type Recorded, type Role, type StoredEdit } from '@office/core'
+import { CommentId, frozen, UserText, type ArtifactId, type Recorded, type Role, type StoredEdit } from '@office/core'
 import { chartSigners, Margin, MarginChange, Source, type PictureCutter } from '@office/draw'
 import { z } from 'zod'
 import { hidesNothing, isPlainPlace, shownDoc } from '../file/shown-doc.ts'
@@ -6,7 +6,7 @@ import { saveSnapshot } from '../file/snapshot.ts'
 import { Doc, type DocReader } from '../model/doc.ts'
 import type { Part } from '../model/parts.ts'
 import { SettledBlocks } from '../model/reference-numbers.ts'
-import { Steps } from '../model/steps.ts'
+import { Steps, type Step } from '../model/steps.ts'
 
 export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter | undefined }
 export interface Guarded { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
@@ -38,6 +38,7 @@ function marginFor(edit: StoredEdit, role: Role, after: DocReader): StoredEdit |
   const its = edit.edit === 'addComment' ? Placed.safeParse(edit.recorded) : undefined
   return its === undefined || (its.success && plain(its.data['at'])) ? edit : 'open it again'
 }
+const isOfComment = (step: Step): boolean => step.kind === 'anchor' && CommentId.safeParse(step.of).success
 const inMargin: ReadonlySet<string> = new Set([...aboutComments, 'putMarginBack', 'citeSource', 'removeSource'])
 export function changeFor(recorded: Recorded, role: Role, after: DocReader): Recorded | 'open it again' {
   if (changes(role)) return recorded
@@ -52,7 +53,7 @@ export function changeFor(recorded: Recorded, role: Role, after: DocReader): Rec
     }
     const read = Steps.safeParse(edit.recorded)
     if (!read.success || read.data.shown !== 'to all') return 'open it again'
-    edits.push(edit)
+    edits.push(role === 'viewer' && read.data.steps.some(isOfComment) ? { ...edit, recorded: { ...read.data, steps: read.data.steps.filter((s) => !isOfComment(s)) } } : edit)
   }
   return frozen({ ...recorded, edits, undo: [], resultsBefore: undefined })
 }

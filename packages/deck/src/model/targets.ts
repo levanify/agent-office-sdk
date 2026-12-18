@@ -9,6 +9,8 @@ import type { DeckReader } from './deck.ts'
 import { SlideId, ShapeId } from './ids.ts'
 import { marksIn } from './link-fields.ts'
 import { withNeighbours } from './neighbours.ts'
+import { ownerOf } from './table-anchors.ts'
+import { isCovered } from './table-cells.ts'
 import { order } from './order.data.ts'
 import { keptXml } from './parts.ts'
 import { replaced } from './pieces.ts'
@@ -70,7 +72,9 @@ export interface TextPlace extends FoundShape { readonly body: Element }
 export function textAt(deck: DeckReader, address: string): TextPlace | Invalid {
   const place = shapeAtAddress(deck, address)
   if (isRefusal(place)) return place
-  const body = bodyIn(place.shape, place.found.cell)
+  const { cell } = place.found, table = tableIn(place.shape.shown), owner = cell === undefined || table === undefined || !isCovered(cellPlace(table, cell)?.element) ? undefined : ownerOf(table, cell)
+  if (owner !== undefined) return refuse('invalid', `${address} is covered by a merged cell. Write to ${deck.addressOf(anchorOf({ slide: place.slide, shape: place.shape, cell: owner })) ?? 'its first cell'}`)
+  const body = bodyIn(place.shape, cell)
   return body !== undefined ? { ...place, body } : refuse('invalid', place.shape.kind === 'table' ? `${address} is a table. Name a cell, such as ${address}/B2` : `${address} is a ${place.shape.kind} and holds no text of its own`)
 }
 export function bodyChange(place: Pick<TextPlace, 'slide' | 'shape' | 'found'>, body: Element): DeckChange {

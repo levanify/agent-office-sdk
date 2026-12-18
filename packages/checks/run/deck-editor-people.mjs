@@ -1,7 +1,13 @@
+import { nameGoes } from './name-tags.mjs'
 const near = (a, b, by = 1) => Math.abs(a - b) <= by
 const other = (hand, edits) => hand.page.evaluate((e) => { globalThis.host.other(e) }, edits)
 const ben = { id: 'u_ben', name: 'Ben', colour: '#c2410c', connection: 'ben' }
 export const peopleScenarios = [
+  { name: 'U05 a deck that was just opened, whose fonts come later', go: () => undefined },
+  { name: 'U05 the name of another person', async go(hand, test) {
+    const at = (name) => hand.page.evaluate((n) => `${globalThis.host.view().reader.slides[0].id}/${globalThis.said(1).find((s) => s.name === n).id}`, name)
+    await nameGoes(hand.page, { canvas: '.ao-slide-picture + .ao-slide-picture', here: await at('Pear'), there: await at('Plum') }, test)
+  } },
   { name: 'E03 somebody else changes the same slide', async go(hand, test, picture) {
     await hand.click(160, 240); const plum = await hand.one('Plum')
     await hand.page.evaluate((b) => { globalThis.host.others([{ ...b, place: `${globalThis.host.view().reader.slides[0].id}/${globalThis.said(1).find((s) => s.name === 'Pear').id}` }]) }, ben)

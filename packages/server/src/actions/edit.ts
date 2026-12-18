@@ -9,6 +9,7 @@ import { draft } from '../store/draft.ts'
 import { draftFile } from '../store/draft-file.ts'
 import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
+import { renaming } from './edit-listing.ts'
 import { confirmNumbers, placedLinks } from './confirm.ts'
 import { editFolders } from './folder-edits.ts'
 import { carry, type Answer, type Call, type Did, type Carried } from './handler.ts'
@@ -44,8 +45,9 @@ async function target(work: Work, call: Call, input: Input): Promise<Opened | Re
   return work.openNew(input.id, id)
 }
 async function rename(work: Work, call: Call, opened: Opened, raw: RawEdit): Promise<Answer | Refusal> {
-  const title = raw['title'], change = freshId('h')
-  if (typeof title !== 'string' || title.trim() === '' || title.length > 255) return refuse('invalid', 'rename takes a "title" of 1 to 255 characters')
+  const { edit: _named, ...given } = raw, read = renaming.takes.safeParse(given), change = freshId('h')
+  if (!read.success) return refuse('invalid', 'rename takes a "title" of 1 to 255 characters, and nothing else')
+  const { title } = read.data
   const no = needs(opened.role, 'editor')
   if (no !== undefined) return no
   const done = await movingThings(() => work.tx.one(folders.rename, { workspace: opened.row.workspace_id, id: opened.row.id, name: title, base: opened.row.moved_in, change, request: call.request }))

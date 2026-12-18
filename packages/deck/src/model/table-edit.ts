@@ -13,6 +13,8 @@ import { pieceChange } from './shape-changes.ts'
 import { FillInput, LineInput, ParagraphStyleInput, TextStyleInput, withFill, withLine, withParagraphStyle, withTextStyle } from './style-input.ts'
 import { gridOf, mapCells, rowsOf, type CellRange, isCovered } from './table-cells.ts'
 import { tableIn } from './table-ids.ts'
+import { movedAnchors } from './table-anchors.ts'
+import { ownersOf } from './table-shape.ts'
 import { lostLinks, shapeAtAddress, type FoundShape } from './targets.ts'
 import { bodyText, changeParagraphs, changeRuns, emptyBody, plainText, putInside, replaceWhole } from './text-body.ts'
 import { columnIds, rowIds } from './table-ids.ts'
@@ -53,6 +55,7 @@ export function withCellStyle(cell: Element, style: CellStyleInput): Element {
   return withChild(withChild(without(cell, 'a:tcPr'), laid, order.cell), settings, order.cell)
 }
 
+const ownerNamed = (table: Element, row: number, column: number): string => { const owner = ownersOf(table)[row]?.[column]; return owner === undefined ? 'its first cell' : `${columnLetters(owner.column + 1)}${owner.row + 1}` }
 interface Written { readonly table: Element; readonly lost: readonly DeckChange[]; readonly linked: readonly DeckChange[] }
 export function writtenCells(deck: DeckReader, place: Pick<Anchor, 'slide'> & Required<Pick<Anchor, 'shape'>> & { readonly table: Element }, range: CellRange, content: readonly (readonly CellContent[])[], context: Context): Written | Refusal<'invalid'> {
   const height = range.bottom - range.top + 1, width = range.right - range.left + 1, rows = rowIds(place.table), columns = columnIds(place.table), lost: DeckChange[] = [], linked: DeckChange[] = [], wrong: Refusal<'invalid'>[] = []
@@ -60,7 +63,7 @@ export function writtenCells(deck: DeckReader, place: Pick<Anchor, 'slide'> & Re
   const table = mapCells(place.table, (cell, y, x) => {
     const said = content[y - range.top]?.[x - range.left], row = rows[y], column = columns[x]
     if (y < range.top || x < range.left || said === undefined || said === null || row === undefined || column === undefined) return cell
-    if (isCovered(cell)) { if (said !== '') wrong.push(refuse('invalid', `${columnLetters(x + 1)}${y + 1} is covered by a merged cell. Write to the first cell of it`)); return cell }
+    if (isCovered(cell)) { if (said !== '') wrong.push(refuse('invalid', `${columnLetters(x + 1)}${y + 1} is covered by a merged cell. Write to ${ownerNamed(place.table, y, x)}`)); return cell }
     const at = { slide: place.slide, shape: place.shape, cell: { row, column } }, instead = (next: Element): Element => { lost.push(...lostLinks(deck, at, child(cell, 'a:txBody'), child(next, 'a:txBody'))); return next }
     if (typeof said === 'string') return instead(withCellText(cell, said))
     const number = numberShown(context, anchorOf(at), said.linked)
@@ -71,12 +74,12 @@ export function writtenCells(deck: DeckReader, place: Pick<Anchor, 'slide'> & Re
   return wrong[0] ?? { table, lost, linked }
 }
 
-export function tableChanges(place: TablePlace, next: Element): readonly DeckChange[] {
+export function tableChanges(deck: DeckReader, place: TablePlace, next: Element): readonly DeckChange[] {
   const transform = transformOf(place.shape.element), now = transform === undefined ? positionIn({ shapes: [place.shape.element], type: undefined }) ?? plain({ x: 0, y: 0, width: 0, height: 0 }) : readTransform(transform)
   const sum = (list: readonly Element[], name: string): number => list.reduce((total, e) => total + toPoints(numberAt(e, name) ?? 0), 0)
   const before = { width: sum(gridOf(place.table), 'w'), height: sum(rowsOf(place.table), 'h') }, after = { width: sum(gridOf(next), 'w'), height: sum(rowsOf(next), 'h') }
-  const table = pieceChange(place.slide.id, place.shape.id, 'table', next)
-  if (Math.abs(before.width - after.width) < 0.01 && Math.abs(before.height - after.height) < 0.01) return [table]
-  return [table, pieceChange(place.slide.id, place.shape.id, 'position', withPosition(transform, 'p:xfrm', { ...now, width: after.width, height: after.height }))]
+  const table = [pieceChange(place.slide.id, place.shape.id, 'table', next), ...movedAnchors(deck, place, place.table, next)]
+  if (Math.abs(before.width - after.width) < 0.01 && Math.abs(before.height - after.height) < 0.01) return table
+  return [...table, pieceChange(place.slide.id, place.shape.id, 'position', withPosition(transform, 'p:xfrm', { ...now, width: after.width, height: after.height }))]
 }
 export const widthOf = (table: Element): number => gridOf(table).reduce((total, e) => total + toPoints(numberAt(e, 'w') ?? 0), 0)

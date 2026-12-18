@@ -11,7 +11,7 @@ function swapOf(doc: DocReader, step: Step): Swap | undefined {
     case 'take': return { path: step.ids[0] === undefined ? main : pathOf(step.ids[0]), before: step.ids.flatMap((id) => doc.find(id) ?? []), after: [] }
     case 'put': return { path: pathOf(step.inside), before: [], after: readBlocks(step.xml) }
     case 'slot': { const tree = doc.tree(step.path); return { path: step.path, before: (tree === undefined ? [] : elementsOf(tree)).filter((e) => keyOf(e) === step.key), after: step.xml === null ? [] : [readKept(step.xml)] } }
-    default: return undefined
+    case 'move': case 'part': case 'relation': case 'link': case 'source': case 'anchor': case 'carry': case 'title': case 'chart': return undefined
   }
 }
 export function staysUsed(doc: DocReader, steps: readonly Step[]): (step: Step) => boolean {

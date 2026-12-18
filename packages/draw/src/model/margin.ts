@@ -18,7 +18,7 @@ export type LinkFeeds = z.infer<typeof LinkFeeds>
 export const Link = record({
   id: LinkId, at: UserText, kind: z.enum(['derived_from', 'embeds']),
   artifact: ArtifactId, address: UserText, revision: Amount, mark: UserText,
-  value: LinkedAmount, shown: UserText, format: UserText.optional(), state: z.enum(['current', 'changed', 'gone', 'not_checked_yet']),
+  value: LinkedAmount, shown: UserText, format: UserText.optional(), ownFormat: UserText.optional(), state: z.enum(['current', 'changed', 'gone', 'not_checked_yet']),
   confirmedBy: PersonId.optional(), feeds: LinkFeeds.optional(),
 })
 export type Link = z.infer<typeof Link>

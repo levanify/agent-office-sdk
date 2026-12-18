@@ -6,7 +6,7 @@ const Action = z.strictObject({ kind: z.string(), role: Role, does: z.string(), 
 const Edit = z.strictObject({ name: z.string(), does: z.string(), role: Role, refuses: Words, input: Anything, example: Anything }).readonly()
 const Step = z.strictObject({ version: z.int(), stored: Anything }).readonly()
 export const Saved = z.strictObject({
-  version: z.string(), refusals: Words, addresses: Words,
+  version: z.string(), speaks: Words, refusals: Words, addresses: Words,
   actions: z.record(z.string(), Action).readonly(), edits: z.record(z.string(), z.array(Edit).readonly()).readonly(),
   browser: z.strictObject({ sends: Anything, hears: Anything }).readonly(),
   recorded: z.record(z.string(), z.record(z.string(), Step).readonly()).readonly(),

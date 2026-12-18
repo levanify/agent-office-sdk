@@ -4,7 +4,7 @@ import { paragraphsIn } from '../../model/flow.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
 import { TextStyleInput, withTextStyle } from '../../model/style-input.ts'
-import { At, found, insteadOf, stretchOf, textAt, TextPart } from '../../model/targets.ts'
+import { At, found, insteadOf, stretchAt, textAt, TextPart } from '../../model/targets.ts'
 import { restyled, restyledMark } from '../../model/text-changes.ts'
 import { spreadOver } from '../../model/text-steps.ts'
 import { put, setting } from '../../model/tree.ts'
@@ -24,7 +24,7 @@ export const setTextStyle = defineEdit<DocReader, Doc>()({
     if (at.element.name === 'w:tbl' && input.part === undefined) return making.steps(insteadOf(doc, [...paragraphsIn([at.element])].map((p) => restyledMark(restyled(p, 0, doc.inline(p).text.length, change), change))))
     const place = textAt(doc, input.at)
     if (isRefusal(place)) return place
-    const stretch = stretchOf(place.text, input.part, at.spot.words)
+    const stretch = stretchAt(place, input.part)
     if (isRefusal(stretch)) return stretch
     return making.steps(insteadOf(doc, spreadOver(doc, place.paragraphs, stretch).flatMap(({ index, from, to }) => {
       const p = place.paragraphs[index]

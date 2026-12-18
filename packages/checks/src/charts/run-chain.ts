@@ -1,8 +1,9 @@
 import { faultsIn, openChart, putChartBack, restoreChart, saveChart, seededNumbers, type ChartFiles, type WritesCharts } from '@office/draw'
 import { hosts, type ChartHost } from './chart-hosts.ts'
 import { writeXml } from '@office/ooxml'
-import { isRefusal, replay, type AnyStep } from '@office/core'
+import { isRefusal, type AnyStep } from '@office/core'
 import { Choices, firstStep, kindsInTurn, nextStep } from './chart-chains.ts'
+import { putBack } from './put-back.ts'
 
 const inverses: readonly AnyStep<WritesCharts, WritesCharts>[] = [putChartBack, restoreChart]
 const difference = (a: string, b: string): string => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return `${a.slice(Math.max(0, i - 120), i + 160)}\n  became\n${b.slice(Math.max(0, i - 120), i + 160)}` }
@@ -33,11 +34,11 @@ export function runChain(seed: number, length: number, seen: (files: ChartFiles,
     if (isRefusal(done) || inverse === undefined) return wrong('An edit that was accepted did not happen')
     const after = snapshot()
     undo.push(() => {
-      const again = replay(inverse, file, done.recorded), undone = snapshot(), twice = inverses.find((s) => s.name === again.edit)
+      const again = putBack(inverse, file, done.recorded), undone = snapshot(), twice = inverses.find((s) => s.name === again.edit)
       if (undone !== before) return `Undo gave something else: ${difference(before, undone)}`
       if (twice === undefined) return 'An undo cannot be undone'
-      const last = replay(twice, file, again.recorded), redone = snapshot()
-      replay(inverse, file, last.recorded)
+      const last = putBack(twice, file, again.recorded), redone = snapshot()
+      putBack(inverse, file, last.recorded)
       return redone === after ? undefined : `Redo gave something else: ${difference(after, redone)}`
     })
     const files = file.charts.files(latest())

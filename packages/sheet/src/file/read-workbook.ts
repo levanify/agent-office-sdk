@@ -114,7 +114,7 @@ const decoded = (text: string): string => (/%(?![0-9A-Fa-f]{2})/.test(text) ? te
 export function keptParts(file: OpenedFile, original: Uint8Array | undefined): ReadonlyMap<string, Uint8Array> {
   if (original === undefined) return new Map()
   const owned: ReadonlySet<string> = new Set(ownedByModel), skip = new Set(['[Content_Types].xml', relationsPath(file.workbook), relationsPath('')]), kinds = file.everyPart(), kept = new Map<string, Uint8Array>([[originalFile, original]])
-  for (const [path, kind] of kinds) if (owned.has(kind)) { skip.add(path); skip.add(relationsPath(path)) }
+  for (const [path, kind] of kinds) if (owned.has(kind)) { skip.add(path); if (!file.parts.relations(path).some((r) => r.type.endsWith('/pivotTable'))) skip.add(relationsPath(path)) }
   for (const path of file.parts.paths) { const bytes = file.parts.bytes(path); if (bytes !== undefined && !skip.has(path)) kept.set(path, bytes) }
   return kept
 }

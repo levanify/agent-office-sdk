@@ -1,8 +1,10 @@
-import { doc } from '@office/doc'
+import { changeFor, doc } from '@office/doc'
 import { seededNumbers } from '@office/draw'
+import { checkPackage, OfficePackage } from '@office/ooxml'
 import { RandomEdits } from './random-edits.ts'
 import { runEdits } from './run-edits.ts'
 import { contextFrom } from './sample-document.ts'
+import { notTrueAnyMore } from './still-true.ts'
 
 export interface ChainRan { readonly steps: number; readonly refused: readonly string[]; readonly wrong: string | undefined; readonly last: Uint8Array }
 const computerWords = /Zod|expected|"code"|undefined|\bnull\b|NaN/
@@ -19,6 +21,10 @@ export function runChain(seed: number, length: number, start: Uint8Array, seen: 
       continue
     }
     if (ran.wrong !== undefined) return wrong(ran.wrong)
+    const faults = checkPackage(OfficePackage.open(ran.file))
+    if (faults.length > 0) return wrong(`The file has faults: ${JSON.stringify(faults.slice(0, 3))}`)
+    const told = changeFor(ran.recorded, 'viewer', doc.open(ran.after)), untrue = notTrueAnyMore(doc.open(last), doc.open(ran.after), JSON.stringify(told))
+    if (untrue !== undefined) return wrong(untrue)
     steps++
     last = ran.after
     seen(ran.file, step.edit)

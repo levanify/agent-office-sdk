@@ -7,9 +7,9 @@ import { everyShape, idOfShape, treeWith } from './shape-tree.ts'
 const root = 'root'
 class Siblings<Id extends string> {
   readonly #lists = new Map<string, Id[]>()
-  put(family: string, id: Id): void { this.#lists.set(family, [...(this.#lists.get(family) ?? []), id]) }
-  take(id: Id): void { for (const [family, list] of this.#lists) this.#lists.set(family, list.filter((x) => x !== id)) }
-  seat(family: string, after: Id | undefined, id: Id): Id | 'end' | undefined {
+  readonly put = (family: string, id: Id): void => { this.#lists.set(family, [...(this.#lists.get(family) ?? []), id]) }
+  readonly take = (id: Id): void => { for (const [family, list] of this.#lists) this.#lists.set(family, list.filter((x) => x !== id)) }
+  readonly seat = (family: string, after: Id | undefined, id: Id): Id | 'end' | undefined => {
     const list = this.#lists.get(family) ?? [], spot = after === undefined ? 0 : list.indexOf(after) + 1
     if (after !== undefined && spot === 0) return undefined
     this.#lists.set(family, [...list.slice(0, spot), id, ...list.slice(spot)])

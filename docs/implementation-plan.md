@@ -771,7 +771,14 @@ We played [every order of events](../experiments/core-types/publish.mjs) around 
 
 **For a number, the model may choose one side or say it cannot tell.** It can never invent a third value. It returns its choice and reason in a fixed format, and the person sees both values and their sources.
 
-If the person picks "let the agent decide", that covers this merge only and is recorded in history.
+**A person can press "Let the agent decide".** Until then the choice of an agent is kept as a suggestion. From then on it counts, for this merge only:
+
+- Only a person on our own page can hand a review over or take it back, and only somebody who may edit every file of the draft can hand it over. It stops counting as soon as that person may no longer edit one of them.
+- The agent has to act for somebody who may edit the file. It always gives a reason. Where it says that it cannot tell, the person decides, and no agent can decide that one any more.
+- If main changes, the numbers are compared again. The handover stays, and every conflict that changed is decided anew. If somebody changes the draft, the handover ends, because an agent could otherwise write its own value into the draft and then choose it. It also ends when the draft is merged or closed.
+- What one agent or person has decided, another agent cannot change. A person can, until the merge.
+- It never covers approvals: sharing, deleting and showing numbers to more people still wait for a yes.
+- The change that the merge makes holds who decided each place. For an agent it also holds the reason and who handed it over. It is undone like any other change.
 
 ## 10. One list of actions: MCP server and API
 
@@ -785,7 +792,7 @@ Everything the SDK can do is an **action**, defined once, in one list. The list 
 
 **What customers build on it keeps working when we update.** Replies may gain fields, inputs are never reinterpreted, and old forms are converted as they arrive. [The compared description](contracts.md#what-it-covers) holds every edit and every kind of reply in full. A script compares each release with every earlier one. [contracts.md](contracts.md) has the promise, the rules and the checks.
 
-The editors have no private route to the server. So anything a person can do to a file, an agent or an application can do as well, and a new feature appears in all three at once. There are two exceptions, both on purpose: agents do not get `decide`, and [the live connection](#what-only-the-live-connection-has) has three things that make no sense in single calls.
+The editors have no private route to the server. So anything a person can do to a file, an agent or an application can do as well, and a new feature appears in all three at once. There are two exceptions, both on purpose: with `decide`, an agent only suggests until [a person hands it that one review](#9-drafts-merging-and-conflicts), and can never approve anything, and [the live connection](#what-only-the-live-connection-has) has three things that make no sense in single calls.
 
 | Action | Does | Kind |
 | --- | --- | --- |
@@ -801,7 +808,7 @@ The editors have no private route to the server. So anything a person can do to 
 | `merge(id, draft, baseRevision, changeId, close?)` | Merges a draft, or returns its conflicts and merges nothing. Can also close a draft without merging | Writes |
 | `share(id, change, changeId)` | Gives, changes or removes access, or moves a file to another workspace | Needs a person |
 | `delete(id, changeId)` | Moves an artifact, or a folder with everything in it, to the bin, where it stays for 30 days | Needs a person |
-| `decide(id, item, choice, changeId)` | Approves a request, or picks a number in a review | **Person only.** Agents are not given this tool |
+| `decide(id, item, choice, changeId)` | Approves a request, picks a number in a review, or hands a whole review to an agent | **Person only.** From an agent it is kept as a suggestion, and counts only in a review that a person has handed over |
 
 Every call also takes `request` and `seen`, and every reply gives them back. Both are required for `edit`, as [explained above](#the-one-conflict-rule).
 
@@ -809,7 +816,7 @@ Every call also takes `request` and `seen`, and every reply gives them back. Bot
 
 **What you get back depends on what happened,** and each case names what its reply must hold. This goes for `create` as well, because a copy can need approval. `waiting_for_approval` always comes with the address of the approval page, and `done` always with the ID of the change. A missing number never comes as an ordinary value. Our server checks every reply against this before it leaves.
 
-Agents get the first twelve as tools, not one per feature, because agents choose badly from long lists. A new kind of edit, such as a new chart type, adds nothing to this list.
+Agents get all thirteen as tools, not one per feature, because agents choose badly from long lists. A new kind of edit, such as a new chart type, adds nothing to this list.
 
 **An agent looks up edits when it needs them.** There are 116 edits. Describing all of them inside the `edit` tool would add about 13,000 tokens to every conversation, before any explanation. So the tool describes the ten most common. `fetch(id, "edits")` lists the rest by name, and gives the exact inputs and an example for the ones the agent asks for. If an agent gets one wrong, the refusal includes the right form.
 
@@ -833,7 +840,7 @@ An agent can ask for anything, but some things wait for a person:
 
 - **Anything that lets more people see something.** That is sharing, moving a file to another workspace, and placing or updating a number from a file that some readers of the deck cannot open.
 - **Deleting a file,** or a folder that has something in it.
-- **Choosing between two different numbers** in a merge.
+- **Choosing between two different numbers** in a merge, unless a person has handed that merge to the agent.
 
 The agent gets back "waiting for approval" and a link. The person approves on our own page, outside the chat. An agent can never accept a warning on the person's behalf.
 
@@ -886,7 +893,7 @@ The reply gives the new revision, all new errors, how many values changed and th
 - **`seen`** comes from the last reply that the agent has received, or from several if it read several things at once. It is required. The edit relies on [everything the request was shown](#the-one-conflict-rule), as it looked then, and is refused if any of it has changed.
 - **`reliedOn`** can be left out. It narrows that to what single replies showed, named by their `seen`. An empty list is refused.
 - **Values say what they are** when a plain one could be misread: `{ "kind": "date", "date": "2026-12-31" }`, `{ "kind": "dateTime", "dateTime": "2026-12-31T14:30" }`, `{ "kind": "time", "time": "14:30" }`, `{ "kind": "text", "text": "=not a formula" }`, or `{ "kind": "skip" }` to leave a cell alone. [specs.md](specs.md#rules-for-every-input) has the whole list.
-- **`draft`** is left out for a small edit. `"new"` starts a draft, and its ID continues it. When the draft is ready, the agent calls `merge`. If there is a number conflict, nothing goes in until a person has decided it on the review screen. A draft nobody has touched for 30 days closes by itself.
+- **`draft`** is left out for a small edit. `"new"` starts a draft, and its ID continues it. When the draft is ready, the agent calls `merge`. If there is a number conflict, nothing goes in until a person has decided it on the review screen, or has let the agent decide. A draft nobody has touched for 30 days closes by itself.
 
 Agents act as the signed-in user and never have more access. Text inside files is passed to a model as content, not as instructions.
 
@@ -1190,7 +1197,7 @@ TypeScript is decided (18 December 2026). I have assumed the rest. They are chea
 | Deleting a folder with very many hidden files can take noticeably longer | Someone who may delete it could guess that there was more. Reading never shows it |
 | Locks cover a paragraph, shape or cell range | Two people cannot type in the same paragraph at once. This is what you asked for, and it keeps the design simple. A lock starts when editing starts, not when a cell is selected |
 | Viewers cannot see history or drafts | A client never sees what was removed before sharing |
-| An agent needs approval to share, to delete, or to choose between two numbers | Text hidden in a file cannot trick an agent into giving a file away |
+| An agent needs approval to share or to delete, and chooses between two numbers only in a merge that a person handed over | Text hidden in a file cannot trick an agent into giving a file away |
 | Results are recorded with every change | Old revisions always show the numbers they showed then, and no old engine has to be kept |
 | Bug fixes land without you only inside one package, with a failing case that now passes | You approve changes to specs, expected answers, access, lint rules, recorded shapes and released contracts. See [factory.md](factory.md) |
 | Folders never change who can open a file | Agents can organise freely, and no move leaks anything. A folder cannot be shared on its own: use a workspace for that |

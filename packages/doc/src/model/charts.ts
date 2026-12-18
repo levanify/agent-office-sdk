@@ -1,4 +1,4 @@
-import { Amount, UserText, isRefusal, refuse, type Context, type Refusal } from '@office/core'
+import { Amount, UserText, isRefusal, refuse, type Context, type Place, type Refusal } from '@office/core'
 import { overlayId, workbookId, type ChartFiles, type ChartReader, type ChartSeat, type ChartWriter, type HasCharts, type House, type WantedSeat, type WritesCharts } from '@office/draw'
 import { bytesOfText, canonicalXml, child, element, elementsOf, isElement, mapElements, readXml, textOfBytes, withAttributes, withChildren, writeXml, type Element, type Relation } from '@office/ooxml'
 import { picturesIn, readSpot, writeSpot, type Picture } from './address.ts'
@@ -6,6 +6,7 @@ import type { Doc, DocReader } from './doc.ts'
 import { hashOf, readBlockId, type BlockId } from './ids.ts'
 import { roomAt } from './measures.ts'
 import { namespaces, relationTypes } from './parts.ts'
+import { gapPlace } from './places.ts'
 import { emu } from './picture-drawing.ts'
 import { drawingAt } from './picture-tree.ts'
 import { keptXml, readKept } from './steps.ts'
@@ -78,7 +79,8 @@ function seenCharts(doc: DocReader): ChartReader<Where> {
     return seatFor({ seat: place, paragraph: placed.paragraph }, placed.block, placed.picture.number, firstElement(placed.picture.drawing, 'wp:docPr')?.attributes['name'] ?? 'Chart', size('cx'), size('cy'))
   }
   const isRoom = (seat: ChartSeat): boolean => { const standing = standingIn(seat); return standing !== undefined && doc.storyOf(standing.seat.inside) !== undefined && (standing.seat.after === null || doc.storyOf(standing.seat.after) !== undefined) }
-  return { find, files, held: files, house: (): House => ({ size: 10, background: false, theme: () => { const { theme } = doc.formatting.sheet; return { colours: theme.colours, heading: theme.major.latin, body: theme.minor.latin } } }), fresh: (now) => now, cells: () => undefined, seat, seatOf, isRoom }
+  const gapOf = (seat: ChartSeat): Place | undefined => { const standing = standingIn(seat); return standing === undefined ? undefined : gapPlace(standing.seat.inside, standing.seat.after) }
+  return { gapOf, find, files, held: files, house: (): House => ({ size: 10, background: false, theme: () => { const { theme } = doc.formatting.sheet; return { colours: theme.colours, heading: theme.major.latin, body: theme.minor.latin } } }), fresh: (now) => now, cells: () => undefined, seat, seatOf, isRoom }
 }
 
 function writtenCharts(doc: Doc): ChartWriter<Where> {
@@ -116,13 +118,14 @@ function writtenCharts(doc: Doc): ChartWriter<Where> {
       const placed = placedAt(doc, at), path = partOf(placed), xml = path === undefined ? undefined : doc.chart(path)
       if (placed === undefined || path === undefined || xml === undefined) return
       const { drawing } = placed.picture, gone = Object.values(beside).flatMap((what) => targetOf(doc, path, xml, what)?.target ?? [])
-      if (doc.inline(placed.paragraph).text.replaceAll('\uFFFC', '') === '' && picturesIn(doc, placed.paragraph, placed.block).length === 1) doc.take([placed.block])
+      if (doc.inline(placed.paragraph).text.replaceAll('\uFFFC', '') === '' && picturesIn(doc, placed.paragraph, placed.block).length === 1 && !isLastIn(doc, placed.block)) doc.take([placed.block])
       else doc.change(placed.block, (p) => mapElements(p, (e) => (e.children.some((c) => c === drawing) ? withChildren(e, e.children.filter((c) => c !== drawing)) : e)))
       if (placed.relation !== undefined) doc.relate(placed.story, placed.relation.id, undefined)
       if (!doc.paths.some((p) => doc.part(p)?.relations.some((r) => !r.external && r.target === path) === true)) for (const p of [path, ...gone]) doc.putPart(p, undefined)
     },
   }
 }
+const isLastIn = (doc: DocReader, block: BlockId): boolean => { const holder = doc.storyOf(block)?.pathTo(block).at(-2); return holder?.name === 'w:tc' && elementsOf(holder).filter((e) => idOf(e) !== undefined).length === 1 }
 const sameBytes = (a: Uint8Array, b: Uint8Array): boolean => a === b || (a.length === b.length && a.every((x, i) => x === b[i]))
 const around = (doc: DocReader) => ({ kind: 'doc', margin: doc.margin, anchorFor: doc.anchorFor, addressOf: doc.addressOf }) as const
 export const chartsRead = (doc: DocReader): HasCharts<Where> => ({ ...around(doc), charts: seenCharts(doc) })

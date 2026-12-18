@@ -21,16 +21,19 @@ export function takeParts(taking: Taking, pair: SheetPair, compared: Compared, a
   const all = trioOf(taking, pair)
   if (all === undefined) return
   const { mine, gave, came } = all, { fromGave, fromCame } = compared, on = `On "${mine.name}", a change of`
-  const swap = <T extends object>(listed: Listed<T>, pick: (sheet: SheetReader) => readonly T[], step: (items: readonly Swap<T>[]) => z.input<typeof Step>): void => {
-    const items = swapsFor({ mine: pick(mine), gave: { sheet: gave.id, list: pick(gave), crossing: fromGave }, came: { sheet: came.id, list: pick(came), crossing: fromCame } }, listed, taking.ids.next)
+  const swap = <T extends object>(listed: Listed<T>, pick: (sheet: SheetReader) => readonly T[], step: (items: readonly Swap<T>[]) => z.input<typeof Step>): readonly T[] => {
+    const { swaps: items, now } = swapsFor({ mine: pick(mine), gave: { sheet: gave.id, list: pick(gave), crossing: fromGave }, came: { sheet: came.id, list: pick(came), crossing: fromCame } }, listed, taking.ids.next)
     if (items.length > 0) taking.steps([Step.parse(step(items))], `${on} ${listed.called}`)
+    return now
   }
   const sheet = mine.id
   swap(merges, (s) => s.parts.merges, (items) => ({ do: 'merges', sheet, items: [...items] }))
   swap(tables, (s) => s.parts.tables, (items) => ({ do: 'tables', sheet, items: [...items] }))
   swap(links, (s) => s.parts.links, (items) => ({ do: 'links', sheet, items: [...items] }))
   swap(inputRules, (s) => s.parts.inputRules, (items) => ({ do: 'inputRules', sheet, items: [...items] }))
-  swap(formatRules, (s) => s.parts.formatRules, (items) => ({ do: 'formatRules', sheet, items: [...items] }))
+  const rules = swap(formatRules, (s) => s.parts.formatRules, (items) => ({ do: 'formatRules', sheet, items: [...items] }))
+  const inCame = [...came.parts.formatRules.entries()].sort(([, a], [, b]) => a.priority - b.priority).flatMap(([i]) => rules[i] ?? [])
+  if (rules.length === came.parts.formatRules.length && inCame.some((rule, i) => i > 0 && rule.priority <= (inCame[i - 1]?.priority ?? 0))) taking.steps([Step.parse({ do: 'formatRules', sheet, items: inCame.map((from, i) => ({ from, to: { ...from, priority: i + 1 } })) })], `${on} the order of the rules for colours`)
   swap(notes, (s) => s.parts.notes, (items) => ({ do: 'notes', sheet, items: [...items] }))
   swap(sparklines, (s) => s.parts.sparklines, (items) => ({ do: 'sparklines', sheet, items: [...items] }))
   const whole = (step: 'filter' | 'view' | 'page' | 'protection', called: string): void => {

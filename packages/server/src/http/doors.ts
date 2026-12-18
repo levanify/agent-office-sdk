@@ -8,6 +8,8 @@ import type { SingleUse } from '../access/single-use.ts'
 import type { Desk } from '../actions/handler.ts'
 import type { Registry } from '../artifacts/open-file.ts'
 import type { Contract } from '../contract/published.ts'
+import type { Versions } from '../contract/versions.ts'
+import type { WhoUses } from '../contract/who-uses.ts'
 
 export interface Doors {
   readonly desk: Desk
@@ -17,6 +19,8 @@ export interface Doors {
   readonly ownApplications: OwnApplications
   readonly openIds: readonly OpenId[]
   readonly contract: Contract
+  readonly versions: Versions
+  readonly whoUses: WhoUses
   readonly tickets: SingleUse<string>
   readonly types: Registry
   readonly pace: Pace

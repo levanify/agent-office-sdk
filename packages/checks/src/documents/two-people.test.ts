@@ -4,7 +4,7 @@ import { checkPackage, OfficePackage, writeXml } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
 import { contextFrom, did, type OpenDocument } from './sample-document.ts'
 import { documentWith } from './tracked-document.ts'
-import { bothOrders, linesOf, startWith, undoneAfter, type Met } from './two-authors.ts'
+import { bothOrders, inBothOrders, linesOf, startWith, undoneAfter, type Met } from './two-authors.ts'
 
 const lines = (...texts: readonly string[]): Uint8Array => startWith([{ edit: 'insertBlocks', where: 'start', blocks: texts.map((paragraph) => ({ paragraph })) }])
 const fromXml = (body: string): Uint8Array => saveSnapshot(readDocument(documentWith(body), 'Made').doc)
@@ -66,7 +66,7 @@ describe('two people who change one document at the same time', () => {
     ['style', [{ edit: 'setParagraphStyle', at: 'paragraph 1', named: 'Heading 3' }], [{ edit: 'setParagraphStyle', at: 'paragraph 2', named: 'Heading 3' }], /w:pStyle w:val="Heading3"/g],
     ['kind of list', [{ edit: 'setList', paragraphs: ['paragraph 1'], list: 'bullet' }], [{ edit: 'setList', paragraphs: ['paragraph 2'], list: 'bullet' }], /w:numId w:val=/g],
   ])('E02 lets two people use the same new %s', (_what, first, second, used) => {
-    for (const met of Object.values(bothOrders(lines('Alpha', 'Beta'), first, second))) {
+    for (const met of inBothOrders(lines('Alpha', 'Beta'), first, second)) {
       if (met.kind !== 'both') throw new Error(met.kind)
       expect(bodyOf(met.file).match(used)).toHaveLength(2)
       expect(faults(met.file)).toEqual([])
@@ -92,7 +92,7 @@ describe('taking back an earlier change', () => {
     expect(reader.labels.size + reader.footnotes.length + (bodyOf(back.file).match(/<w:hyperlink|<w:drawing/g)?.length ?? 0)).toBe(1)
   })
   it('E08 leaves nothing behind when the last one that used it is taken back', () => {
-    const start = lines('Alpha', 'Beta'), file = open(start), context = contextFrom('a'), before = file.save(), changes = [...[note('paragraph 1', 'A'), link('paragraph 2'), link('paragraph 1')].map((edits) => did(file, edits, context))]
+    const start = lines('Alpha', 'Beta'), file = open(start), context = contextFrom('a'), before = file.save(), changes = [note('paragraph 1', 'A'), link('paragraph 2'), link('paragraph 1')].map((edits) => did(file, edits, context))
     for (const change of changes.reverse()) file.takeBack(change)
     expect(file.save()).toEqual(before)
   })

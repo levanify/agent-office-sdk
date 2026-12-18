@@ -21,9 +21,14 @@ export function wordsOf(says: string | undefined): string {
     return `${at === 0 ? `${words.slice(0, 1).toUpperCase()}${words.slice(1)}` : words}${times === 1 ? '' : `, ${times} times`}`
   }).join(', ')
 }
-export function decisionOf({ place, choice, by, why, handedOverBy }: NonNullable<PastChange['decisions']>[number]): string {
-  const took = `${place}: ${by} ${choice === 'main' ? 'kept what was in the file' : 'took the draft'}`
-  return handedOverBy === undefined ? took : `${took}${why === undefined ? '' : `, because: ${why}`}. Handed over by ${handedOverBy}`
+type Decision = NonNullable<PastChange['decisions']>[number]
+const handedOver = ({ handedOverBy }: Decision): string => handedOverBy === undefined ? '' : `. Handed over by ${handedOverBy}`
+export function decisionsIn(all: readonly Decision[]): readonly string[] {
+  const chosen = all.filter(({ choices }) => choices.length > 1), places = new Set(chosen.map(({ place }) => place)), seen = all.filter(({ place }) => !places.has(place)), who = new Map(seen.map((one) => [`${one.by}${handedOver(one)}`, one]))
+  return [
+    ...chosen.map((one) => `${one.place}: ${one.by} ${one.choice === 'main' ? 'kept what was in the file' : 'took the draft'}${one.why === undefined ? '' : `, because: ${one.why}`}${handedOver(one)}`),
+    ...[...who].map(([key, one]) => { const count = seen.filter((other) => `${other.by}${handedOver(other)}` === key).length; return `${one.by} looked at ${count === 1 ? one.place : `${count}${chosen.length === 0 ? '' : ' more'} places`} and went on${handedOver(one)}` }),
+  ]
 }
 function groupOf(changes: readonly PastChange[]): HistoryGroup | undefined {
   const newest = changes[0], oldest = changes.at(-1)

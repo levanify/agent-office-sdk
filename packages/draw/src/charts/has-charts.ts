@@ -1,4 +1,4 @@
-import { Amount, KeptXml, UserText, record, type Context, type Refusal } from '@office/core'
+import { Amount, KeptXml, UserText, record, type Context, type Place, type Refusal } from '@office/core'
 import type { z } from 'zod'
 import type { HasMargin, WritesMargin } from '../model/margin.ts'
 import type { ChartFiles } from './chart-files.ts'
@@ -29,6 +29,7 @@ export interface ChartReader<On = never> {
   readonly seat: (wanted: WantedSeat<On>, context: Context) => ChartSeat | Refusal<'invalid'>
   readonly seatOf: (at: string) => ChartSeat | undefined
   readonly isRoom: (seat: ChartSeat) => boolean
+  readonly gapOf?: (seat: ChartSeat) => Place | undefined
 }
 export interface ChartWriter<On = never> extends ChartReader<On> {
   readonly put: (at: string, files: ChartFiles) => void

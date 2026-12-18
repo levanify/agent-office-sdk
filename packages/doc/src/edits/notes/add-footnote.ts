@@ -7,7 +7,8 @@ import type { Doc, DocReader } from '../../model/doc.ts'
 import { insertAt } from '../../model/inline-tree.ts'
 import { Making } from '../../model/making.ts'
 import { noteMark, notesSeat } from '../../model/notes.ts'
-import { At, insteadOf, paragraphAt, putting, offsetIn, stretchOf } from '../../model/targets.ts'
+import { putAt } from '../../model/outside-revisions.ts'
+import { At, insteadOf, offsetAt, paragraphAt, putting } from '../../model/targets.ts'
 import { runOf } from '../../model/text-changes.ts'
 import { withId } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
@@ -20,9 +21,7 @@ export const addFootnote = defineEdit<DocReader, Doc>()({
     const at = paragraphAt(doc, input.at)
     if (isRefusal(at)) return at
     if (doc.storyOf(at.id)?.path !== doc.main) return refuse('invalid', 'A footnote cannot stand in another footnote, a header or a footer')
-    const { text } = doc.inline(at.element), words = input.behind === undefined ? undefined : stretchOf(text, { find: input.behind })
-    if (isRefusal(words)) return words
-    const offset = offsetIn(text, words?.to ?? input.offset ?? text.length), making = new Making(doc, context), number = making.number()
+    const offset = offsetAt(doc, at, input), making = new Making(doc, context), number = making.number()
     if (isRefusal(offset)) return offset
     const seat = notesSeat(making)
     making.enter(seat.path)
@@ -31,7 +30,7 @@ export const addFootnote = defineEdit<DocReader, Doc>()({
     const [first, ...rest] = inside, mark = [noteMark(making, element('w:footnoteRef')), runOf(' ', undefined)]
     if (first === undefined) return refuse('invalid', 'A footnote needs text')
     const note = withId(element('w:footnote', { 'w:id': number }, [insertAt(first, 0, mark), ...rest]), making.block())
-    return making.steps([putting(seat, [note]), ...insteadOf(doc, [insertAt(at.element, offset, [noteMark(making, element('w:footnoteReference', { 'w:id': number }))])])])
+    return making.steps([putting(seat, [note]), ...insteadOf(doc, [putAt(at.element, offset, [noteMark(making, element('w:footnoteReference', { 'w:id': number }))])])])
   },
   example: { at: 'paragraph 1', text: 'Unaudited, at constant exchange rates' },
 })

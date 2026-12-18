@@ -1,5 +1,5 @@
 import type { TextScale } from '@office/draw'
-import { child, numberAt, withAttributes, withChild, without, element, type Element } from '@office/ooxml'
+import { child, element, numberAt, shareAt, withAttributes, withChild, without, type Element } from '@office/ooxml'
 import type { ShapeId, SlideId } from './ids.ts'
 import { toPoints } from './ids.ts'
 import type { Chain } from './inherit.ts'
@@ -31,7 +31,7 @@ export function readBody(e: Element | undefined): BodySettings {
   return {
     insets: { left: inset('lIns', 91_440), top: inset('tIns', 45_720), right: inset('rIns', 91_440), bottom: inset('bIns', 45_720) }, anchor: anchorOf(e?.attributes['anchor']), centred: e?.attributes['anchorCtr'] === '1',
     wrap: e?.attributes['wrap'] !== 'none', turn: vert === 'vert270' ? 270 : vert === 'horz' ? 0 : 90, stacked: vert !== 'horz' && vert !== 'vert' && vert !== 'vert270', columns: { count: numberAt(e, 'numCol') ?? 1, gap: toPoints(numberAt(e, 'spcCol') ?? 0) },
-    fit: shrink !== undefined ? 'shrink' : child(e, 'a:spAutoFit') !== undefined ? 'grow' : 'none', scale: { font: (numberAt(shrink, 'fontScale') ?? 100_000) / 100_000, spacing: (numberAt(shrink, 'lnSpcReduction') ?? 0) / 100_000 },
+    fit: shrink !== undefined ? 'shrink' : child(e, 'a:spAutoFit') !== undefined ? 'grow' : 'none', scale: { font: shareAt(shrink, 'fontScale') ?? 1, spacing: shareAt(shrink, 'lnSpcReduction') ?? 0 },
     changed: e?.attributes[changedText] === '1', rotation: (numberAt(e, 'rot') ?? 0) / 60_000, warped: warp !== 'textNoShape', cut: e?.attributes['vertOverflow'] === 'clip' || e?.attributes['vertOverflow'] === 'ellipsis',
   }
 }

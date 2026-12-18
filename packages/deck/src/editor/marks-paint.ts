@@ -106,7 +106,7 @@ function paintOthers(view: DeckView, context: Context, stage: Stage, page: Slide
     if (spot === undefined) continue
     const writes = held.get(`${page.entry.id}/${spot.id}`)?.connection === person.connection, [x, y] = cornersOf(spot.position)[0] ?? [spot.position.x, spot.position.y]
     outlined(context, stage, spot.position, person.colour, 2)
-    named(context, toScreen(stage, { x, y }), writes ? `${person.name} is typing` : person.name, person.colour)
+    if (view.tags.has(person)) named(context, toScreen(stage, { x, y }), writes ? `${person.name} is typing` : person.name, person.colour)
   }
 }
 function paintLinks(view: DeckView, context: Context, stage: Stage, page: SlidePage): void {

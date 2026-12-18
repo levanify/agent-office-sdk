@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { Empty, IconPress, Part, Press, Tick, usePart, usePartOfFile, useRead, WritingBox } from '@office/draw/editor'
+import { Empty, IconPress, inFileOrder, Part, Press, Tick, usePart, usePartOfFile, useRead, WritingBox } from '@office/draw/editor'
 import type { Comment } from '@office/draw'
 import { columnLetters, quotedSheet } from '../model/address.ts'
+import { orderOfPlace } from './choice-keys.ts'
 import type { Open } from './panel-fields.tsx'
 import { addComment, deleteComment, editComment, replyToComment, resolveComment, setNote } from './raw-edits.ts'
 import { spotKey } from './sheet-marks.ts'
@@ -22,7 +23,7 @@ function Thread({ view, comment }: Open & { readonly comment: Comment }): ReactN
   </article>
 }
 export function CommentsPanel({ view }: Open): ReactNode {
-  const { address, canEdit, sheet, sheetName, choice: { active } } = usePart(view.followers, 'state', () => view.look), comments = usePartOfFile(view.host, (v) => v.reader.margin.comments), [closed, setClosed] = useState(false), here = `${quotedSheet(sheetName)}!${address}`, note = useRead(view.host, () => view.measured().marks.notes.get(spotKey(active.row, active.column))), may = usePartOfFile(view.host, (v) => v.role !== 'viewer')
+  const { address, canEdit, sheet, sheetName, choice: { active } } = usePart(view.followers, 'state', () => view.look), comments = useRead(view.host, ({ reader }) => inFileOrder(reader.margin.comments, (at) => orderOfPlace(reader, at))), [closed, setClosed] = useState(false), here = `${quotedSheet(sheetName)}!${address}`, note = useRead(view.host, () => view.measured().marks.notes.get(spotKey(active.row, active.column))), may = usePartOfFile(view.host, (v) => v.role !== 'viewer')
   const shown = comments.filter((c) => c.open || closed), key = `${sheet} ${columnLetters(active.column)}${active.row}`
   return <>
     {view.can('addComment') ? <Part title={`Comment on ${address}`}><WritingBox key={key} says="Write a comment" button="Comment" off={!may} onSave={(text) => view.edit([addComment(here, text)], `Comment on ${address}`)} /></Part> : null}

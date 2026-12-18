@@ -4,7 +4,7 @@ import { createInterface } from 'node:readline/promises'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { keepsFolder } from './gate/before.ts'
-import { idFrom, readReport, seriousKinds } from './reports/form.ts'
+import { idFrom, readReport, seriousKinds, today } from './reports/form.ts'
 
 const help = `pnpm report asks the questions one by one. Or give the answers:
   --did "..." --expected "..." --happened "..."   in your own words
@@ -22,10 +22,10 @@ const told = { did: values.did ?? '', expected: values.expected ?? '', happened:
 if (Object.values(told).includes('')) {
   if (!process.stdin.isTTY) stop(help)
   const ask = createInterface({ input: process.stdin, output: process.stdout })
-  for (const [part, question] of [['did', 'What did you do? '], ['expected', 'What did you expect? '], ['happened', 'What happened? ']] as const) while (told[part].length < 3) told[part] = (await ask.question(question)).trim()
+  for (const [part, question] of [['did', 'What did you do? '], ['expected', 'What did you expect? '], ['happened', 'What happened? ']] as const) while (told[part] === '') told[part] = (await ask.question(question)).trim()
   ask.close()
 }
-const id = idFrom(new Date().toISOString().slice(0, 10), told.happened), folder = join(keepsFolder(fileURLToPath(new URL('../../../', import.meta.url))), 'reports', id)
+const id = idFrom(today(), told.happened), folder = join(keepsFolder(fileURLToPath(new URL('../../../', import.meta.url))), 'reports', id)
 const report = readReport(JSON.stringify({ id, sender: 'person', ...told, crashed: values.crashed, serious: values.serious ?? null, file: values.file === undefined ? null : { path: basename(values.file), mayBeShared: true }, fromOutside: values.outside, lookedAt: !values.outside || values['looked-at'] }))
 await mkdir(folder, { recursive: true })
 if (values.file !== undefined) await copyFile(values.file, join(folder, basename(values.file)))

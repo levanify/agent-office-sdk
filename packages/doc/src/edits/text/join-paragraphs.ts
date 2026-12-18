@@ -3,8 +3,9 @@ import { child, elementsOf } from '@office/ooxml'
 import { z } from 'zod'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
-import { At, instead, paragraphAt } from '../../model/targets.ts'
+import { At, paragraphAt } from '../../model/targets.ts'
 import { joinedParagraphs } from '../../model/text-changes.ts'
+import { stepsBetween } from '../../model/text-steps.ts'
 import { idOf } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 
@@ -22,8 +23,7 @@ export const joinParagraphs = defineEdit<DocReader, Doc>()({
     if (next.name !== 'w:p') return refuse('invalid', next.name === 'w:tbl' ? 'A table is between them' : 'A content control is between them')
     if (wanted !== undefined && wanted.id !== id) return refuse('invalid', 'Those two paragraphs do not stand next to each other')
     if (child(child(first.element, 'w:pPr'), 'w:sectPr') !== undefined) return refuse('invalid', 'A section break is between them')
-    const step = instead(doc, joinedParagraphs(first.element, next))
-    return new Making(doc, context).steps([...(step === undefined ? [] : [step]), { kind: 'take', ids: [id] }])
+    return new Making(doc, context).steps(stepsBetween(doc, [first.element, next], [joinedParagraphs(first.element, next)]))
   },
   example: { first: 'paragraph 1' },
 })

@@ -18,7 +18,7 @@ import { namesIn } from './users.ts'
 const partOf = (kept: Exclude<Extract<Step, { readonly kind: 'part' }>['part'], null>): Part => ({ type: kept.type, relations: kept.relations, content: kept.xml === undefined ? { kind: 'bytes', bytes: fromBase64(kept.base64 ?? '') } : { kind: 'tree', tree: readKept(kept.xml) } })
 function applyOne(doc: Doc, step: Step): void {
   switch (step.kind) {
-    case 'instead': doc.change(step.of, () => doc.treeOf(step)); return
+    case 'instead': doc.rewrite(step.of, doc.treeOf(step)); return
     case 'take': doc.take(step.ids); return
     case 'put': doc.put(step.inside, step.after, elementsOf(doc.treeOf(step))); return
     case 'move': doc.move(step.ids, step.inside, step.after); return
@@ -27,18 +27,20 @@ function applyOne(doc: Doc, step: Step): void {
     case 'slot': doc.putSlot(step.path, step.key, step.xml === null ? undefined : readKept(step.xml), step.shared); return
     case 'link': doc.putLink(step.id, step.link ?? undefined); return
     case 'source': doc.putSource(step.id, step.source ?? undefined); return
+    case 'anchor': doc.putAnchor(step); return
+    case 'carry': doc.carry(step); return
     case 'title': doc.rename(step.title); return
     case 'chart': doc.followChart(step.step); return
   }
 }
 export function applySteps(doc: Doc, { steps }: Steps): Steps {
-  const back = doc.record(() => { for (const step of steps) applyOne(doc, step) }, (did) => { for (const step of did) applyOne(doc, step) })
+  const back = doc.record(() => { for (const step of [...steps.filter((s) => s.kind === 'carry'), ...steps.filter((s) => s.kind !== 'carry')]) applyOne(doc, step) }, (did) => { for (const step of did) applyOne(doc, step) })
   return { steps: back, ...(shownToAll(doc, back) ? { shown: 'to all' } : {}) }
 }
 
 export type StepRefusal = Refusal<'deleted' | 'changed_since'>
 export function checkSteps(doc: DocReader, { steps }: Steps): StepRefusal | undefined {
-  const made = new Set<string>(), gone = new Set<string>(), parts = new Set<string>(), resting = new RestingBlocks(doc)
+  const made = new Set<string>(), gone = new Set<string>(), parts = new Set<string>(), resting = new RestingBlocks(doc), brought = new Set(steps.flatMap((s) => (s.kind === 'part' && s.part !== null ? [String(s.path)] : [])))
   const there = (id: BlockId): boolean => made.has(id) || (!gone.has(id) && doc.storyOf(id) !== undefined)
   for (const step of steps) {
     if (step.kind === 'instead') {
@@ -73,6 +75,7 @@ export function checkSteps(doc: DocReader, { steps }: Steps): StepRefusal | unde
       const why = whyNotChartStep(chartsRead(doc), step.step)
       if (why !== undefined) return refuse(why.refused === 'deleted' ? 'deleted' : 'changed_since', why.message)
     } else if ((step.kind === 'slot' || step.kind === 'relation') && !parts.has(step.path) && doc.part(step.path) === undefined) return refuse('deleted', 'That part of the file is no longer there')
+    if (step.kind === 'relation' && step.to?.external === false && !brought.has(step.to.target) && doc.part(step.to.target) === undefined) return refuse('deleted', 'The picture or the part of the file that this needs is no longer there')
   }
   return resting.emptied((id) => !gone.has(id))
 }
@@ -97,6 +100,7 @@ function touchesOfOne(doc: DocReader, step: Step, made: ReadonlySet<string>): re
       return [step.xml === null ? { writes: place, what: 'existence' } : step.shared === undefined ? { writes: place, what: 'content' } : { uses: place, what: 'content' }]
     }
     case 'link': case 'source': return [{ writes: placeFrom(step.id), what: 'content' }]
+    case 'anchor': case 'carry': return []
     case 'title': return [{ writes: titlePlace(), what: 'content' }]
     case 'chart': return chartStepTouches(chartsRead(doc), step.step)
     case 'part': return step.part === null ? [{ writes: partPlace(step.path), what: 'existence' }] : []

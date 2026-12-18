@@ -54,6 +54,7 @@ export const harmless: readonly Planned[] = [
   { what: 'A new word where we said that words may grow', expects: 'nothing', steps: [{ at: 'actions/fetch/reply/properties/sources/items/properties/state/x-known', add: 'asleep' }] },
   { what: 'A new kind of outcome with fields of its own', expects: 'nothing', steps: [{ at: 'actions/undo/reply/properties/status/x-known', add: 'partly_done' }, { at: 'actions/undo/reply/x-forms/forms/partly_done', set: [] }] },
   { what: 'A value is never empty any more', expects: 'nothing', steps: [{ at: `${cells}/properties/value`, set: { anyOf: [text, number, { type: 'boolean' }] } }] },
+  { what: 'An old version is not answered any more', expects: 'breaks', says: 'is not spoken any more', steps: [{ at: 'speaks', set: [] }] },
   { what: 'A new refusal word', expects: 'nothing', steps: [{ at: 'refusals', add: 'asleep' }] },
   { what: 'A new field of a spreadsheet edit that nobody has to send', expects: 'nothing', steps: [{ at: editOf('spreadsheet', 'setCells', 'input/properties/quietly'), set: { type: 'boolean' } }] },
   { what: 'An edit takes more rows at once', expects: 'nothing', steps: [{ at: editOf('spreadsheet', 'insertRows', 'input/properties/count/maximum'), set: 2_000_000 }] },

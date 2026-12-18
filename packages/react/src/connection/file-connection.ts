@@ -1,4 +1,4 @@
-import { LocalCopy, refuse, UserText, type ArtifactType, type Attempt, type Change, type FileHost, type FileKind, type FileView, type FromServer, type Lost, type PersonHere, type RawEdit, type Role } from '@office/core'
+import { contractVersion, LocalCopy, refuse, UserText, type ArtifactType, type Attempt, type Change, type FileHost, type FileKind, type FileView, type FromServer, type Lost, type PersonHere, type RawEdit, type Role } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
 import type { Comment, HasMargin, Source } from '@office/draw'
 import { CatchUp } from './catch-up.ts'
@@ -92,7 +92,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     })
     this.#line = new LiveLine({
       door: parts.wire.door, life: this.#life, ticket: parts.wire.ticket,
-      hello: (ticket) => ({ kind: 'hello', id: parts.id, revision: this.#copy.revision, ticket, ...(this.#lastConnection === undefined ? {} : { connection: this.#lastConnection }) }),
+      hello: (ticket) => ({ kind: 'hello', version: contractVersion, id: parts.id, revision: this.#copy.revision, ticket, ...(this.#lastConnection === undefined ? {} : { connection: this.#lastConnection }) }),
       heard: (message) => { this.#hear(message) },
       moved: (state) => { this.#moved(state) },
       failed: (failure) => { this.#failed(failure) },

@@ -78,10 +78,10 @@ export class Calculator {
       this.#book.takeTouched()
       return this.#rebuild(touched.cells.length === 0, true)
     }
-    const offered = touched.offered.flatMap((o) => { const node = this.#workings.cells.keyed(o.sheet, o.row, o.column, false); if (node === undefined) return []; this.#evaluation.offer(node, o); return [node] })
+    for (const one of touched.offered) this.#evaluation.offer(one)
     if (touched.everything || this.#restart) return this.#rebuild(touched.cells.length === 0)
     const seeds = this.#replaced(touched.cells)
-    for (const node of offered) seeds.add(node)
+    for (const { sheet, row, column } of touched.offered) { const node = this.#workings.cells.keyed(sheet, row, column, false); if (node !== undefined) seeds.add(node) }
     for (const node of this.#changedMeanwhile(touched.cells)) for (const near of [node, ...this.#workings.spills.needing(node)]) seeds.add(near)
     const quiet = this.#quietly()
     for (const node of this.#differing) if (node.kind === 'spilling') seeds.add(node)

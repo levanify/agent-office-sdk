@@ -1,4 +1,5 @@
-import type { NonEmpty } from '@office/core'
+import { UserText, type NonEmpty } from '@office/core'
+import type { PlaceInFile } from '@office/draw/editor'
 import type { Area } from '../model/cell.ts'
 import { drawingsCalled, drawingWithId, type DrawingPlace } from '../model/drawing-place.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
@@ -51,6 +52,12 @@ export function pickOfPlace(book: WorkbookReader, place: string): { readonly she
 export function drawingOfPlace(book: WorkbookReader, place: string): DrawingPlace | undefined {
   const byId = drawingWithId(book, place), [called, another] = byId === undefined ? drawingsCalled(book, place) : [byId]
   return another === undefined ? called : undefined
+}
+export function orderOfPlace(book: WorkbookReader, at: string): PlaceInFile | undefined {
+  const cells = pickOfPlace(book, at), drawn = cells === undefined ? drawingOfPlace(book, at) : undefined, sheet = cells?.sheet ?? drawn?.sheet
+  if (sheet === undefined) return undefined
+  const order = cells === undefined ? [sheet.rows.length + 1, sheet.parts.drawings.findIndex((d) => d.id === drawn?.drawing.id)] : [cells.pick.from.row, cells.pick.from.column]
+  return { order: [book.sheets.indexOf(sheet), ...order], names: [book.addressOf(UserText.parse(at)) ?? sheet.name] }
 }
 export interface Start { readonly sheet: SheetReader; readonly choice: Choice; readonly drawing: string | undefined; readonly asked: boolean }
 export function startAt(book: WorkbookReader, place: string | undefined): Start {

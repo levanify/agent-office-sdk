@@ -118,12 +118,13 @@ const tools = office.agentTools(user)   // give these to your agent
 **How a number conflict is reviewed** (decided 18 December 2026):
 
 - The review shows both values, who or what made each one, and where each came from.
-- The agent suggests which is correct and says why.
-- The person picks a value, or chooses "let the agent decide" to hand it over.
+- The agent suggests which is correct and says why. The suggestion changes nothing by itself.
+- The person picks a value, or presses "Let the agent decide" to hand over what is open in this review. They can take it back at any time, and change what the agent decided until the merge.
+- The agent then picks one of the two values and gives its reason, or says that it cannot tell. Then that one stays with the person. It never makes up a third value.
 - Until every conflict is decided, nothing from the draft goes in, as with a pull request. A half-merged model can be wrong without showing an error.
 - History records who decided. If the agent did, it also records who handed it over, and the choice can be undone.
 
-Proposed defaults: handing over covers one merge, not all future ones. Only a person who can edit the artifact can do it, so an agent cannot give itself permission.
+Handing over covers one merge, not all future ones, and nothing that waits for a person's yes. Only a person who can edit every file of the draft can do it, so an agent cannot give itself permission. If the numbers in the file change, every conflict is decided again, and the handover stays. If somebody changes the draft itself, the handover is over, because an agent could otherwise write a third value into it.
 
 The agent does not decide numbers unless asked, because of how models perform today. In the studies I found, the best models resolved under 60% of real code conflicts correctly. I found no measurements for financial documents.
 

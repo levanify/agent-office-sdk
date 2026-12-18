@@ -23,7 +23,7 @@ function runFor(from: string | undefined, placesAt: PlacesAt): { readonly run: S
 function labelsFor(spec: ChartSpec, placesAt: PlacesAt, across: boolean | undefined): readonly Given[] {
   const rows = rowsOf(spec)
   if (rows === undefined || rows.labels.kind === 'none') return []
-  const { labels, keys } = rows, places = labels.from === undefined ? undefined : placesAt(labels.from), depth = labels.levels.length, flat = across ?? (places?.cells.length === depth && places.cells[0]?.length !== depth)
+  const { labels, keys } = rows, places = labels.from === undefined ? undefined : placesAt(labels.from), depth = labels.levels.length, tall = places?.cells.length === depth, wide = places?.cells[0]?.length === depth, flat = tall === wide ? across === true : tall
   return labels.levels.map((level, i): Given => {
     const place = depth - 1 - i, cells = places === undefined ? [] : flat ? places.cells[place] ?? [] : places.cells.map((row) => row[place])
     return { name: depth === 1 ? 'Label' : `Label ${place + 1}`, values: level, formats: keys.map(() => (labels.kind === 'numbers' ? labels.format : undefined)), run: places === undefined ? undefined : { all: places.all, hidden: places.hidden, cells: keys.map((_, row) => cells[row]) } }

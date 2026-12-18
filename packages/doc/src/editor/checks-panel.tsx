@@ -1,12 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import { Press, usePart, usePartOfFile } from '@office/draw/editor'
-import { addressOf } from '../model/address.ts'
 import { checksOf, type CheckList } from './doc-checks.ts'
 import type { DocView } from './doc-view.ts'
 import { Empty, Jump, Part, type Open } from './panel-fields.tsx'
 
 const most = 60
-const check = ({ doc, links }: DocView): { readonly version: number; readonly lists: readonly CheckList[] } => ({ version: doc.version, lists: checksOf(doc, links.all, (at) => addressOf(doc, at)).filter((l) => l.places.length > 0) })
+const check = ({ doc, links }: DocView): { readonly version: number; readonly lists: readonly CheckList[] } => ({ version: doc.version, lists: checksOf(doc, links.all).filter((l) => l.places.length > 0) })
 export function ChecksPanel({ view }: Open): ReactNode {
   const [{ lists, version }, setDone] = useState(() => check(view)), now = usePartOfFile(view.host, (v) => v.version), drawn = usePart(view.followers, 'frame', () => view.notExact)
   return <>

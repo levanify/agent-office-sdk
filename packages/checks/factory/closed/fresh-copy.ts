@@ -7,7 +7,7 @@ import { must } from './programs.ts'
 
 export interface Place { readonly folder: string; readonly libraries: string }
 interface Wanted { readonly repository: string; readonly commit: string }
-export const keptFromAgents = ['experiments', 'packages/checks/factory/drill', 'packages/checks/src/factory'] as const
+export const keptFromAgents = ['experiments', 'packages/checks/factory/drill', 'packages/checks/factory/drill.ts', 'packages/checks/src/factory'] as const
 
 const mayNotBeInside = /(^|\/)(\.env(\.(?!example$).*)?|\.local|test-files|reference|\.git)(\/|$)/
 const notForTheCheck = ['node_modules', '/.closed/', '/given/', '/test-files'].join('\n')
@@ -18,7 +18,7 @@ async function librariesOf(repository: string): Promise<string> {
   if (await isThere(folder)) return folder
   const making = await mkdtemp(`${folder}-`)
   await must('cp', ['-c', '-R', `${join(repository, 'node_modules/.pnpm')}/`, making], { minutes: 5 })
-  await rename(making, folder).catch(async (error: unknown) => { await rm(making, { recursive: true, force: true }); if (!await isThere(folder)) throw error })
+  await rename(making, folder).catch(async (error: unknown) => { await rm(making, { recursive: true, force: true }); if (/EEXIST|ENOTEMPTY/.test(String(error))) return; throw error })
   return folder
 }
 const copyLinks = (from: string, to: string, leftOut: RegExp): Promise<void> => cp(from, to, { recursive: true, verbatimSymlinks: true, filter: (path) => !leftOut.test(relative(from, path)) })

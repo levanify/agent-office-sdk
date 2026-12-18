@@ -1,6 +1,6 @@
 import type { FileHost, PersonHere, RawEdit } from '@office/core'
 import type { FontBook } from '@office/draw'
-import { fillField, Followers, Lifetime, LinkStates, nothingHasKeys, oncePerFrame, onPage, PageFonts, readField, type Scrolled, scrolledTo, scrollTo, takeKeys, watchSize, writeField, writingElsewhere } from '@office/draw/editor'
+import { fillField, Followers, Lifetime, LinkStates, NamesShown, nothingHasKeys, oncePerFrame, onPage, PageFonts, plainMessage, readField, type Scrolled, scrolledTo, scrollTo, takeKeys, watchSize, writeField, writingElsewhere } from '@office/draw/editor'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
 import type { Cell } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -9,7 +9,7 @@ import type { InputRule, SheetParts } from '../model/sheet-parts.ts'
 import type { CellStyle } from '../model/style.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { SheetMetrics } from '../layout/sheet-metrics.ts'
-import { choiceOfKeys, drawingOfPlace, keysOfChoice, keysOfSpot, pickOfPlace, placeOfPick, spotOfKeys, startAt, type ChoiceKeys } from './choice-keys.ts'
+import { choiceOfKeys, drawingOfPlace, keysOfChoice, keysOfSpot, orderOfPlace, pickOfPlace, placeOfPick, spotOfKeys, startAt, type ChoiceKeys } from './choice-keys.ts'
 import { groundOf, wholeMerges, type Ground } from './ground.ts'
 import { firstShown, stepTo, turnWithin, type Direction } from './moves.ts'
 import { suggestionsAt, wordsIn, type Suggestion } from './formula-words.ts'
@@ -44,6 +44,7 @@ export class SheetView {
   readonly followers = new Followers()
   readonly waiting: WaitingCells
   readonly links: LinkStates
+  readonly tags = new NamesShown()
   readonly #draw: Draw
   readonly #pictures: Pictures
   readonly #kept = new Map<SheetId, Kept>()
@@ -87,7 +88,7 @@ export class SheetView {
     this.fonts = fonts
     this.#draw = draw
     this.#pictures = pictures
-    this.links = new LinkStates(host, () => { this.followers.tell('state') })
+    this.links = new LinkStates(host, (at) => orderOfPlace(this.book, at), () => { this.followers.tell('state') })
     this.waiting = new WaitingCells(() => { this.followers.tell('waiting'); this.ask() })
     const { reader, version } = host.view(), { sheet, choice, drawing, asked } = startAt(reader, place)
     this.#drawing = drawing
@@ -153,10 +154,10 @@ export class SheetView {
     this.waiting.begin(lifetime, this.book)
     this.read.begin(lifetime)
     this.links.begin(lifetime, root.ownerDocument)
+    this.tags.begin(lifetime, this.host, this.ask)
     this.totals.begin(lifetime)
     this.#hostChanged()
     if (this.#state.doing.kind === 'typing') this.#hold(this.#state.doing)
-    this.#ask()
     lifetime.until(this.pageFonts.open())
     this.#wantFonts()
     lifetime.until(this.fonts.whenLate(this.#remeasure))
@@ -396,4 +397,3 @@ export class SheetView {
   readonly underFrame = ({ x, y, height }: { readonly x: number; readonly y: number; readonly height: number }): { readonly x: number; readonly y: number } => { const at = { x, y: y + height }; return this.#scroller === undefined ? at : onPage(this.#scroller, at) }
   readonly frameOf = (box: Box): ReturnType<typeof frameOnScreen> | undefined => (this.#panes === undefined ? undefined : frameOnScreen(this.#panes, box))
 }
-export const plainMessage = (message: string): string => message.replace(/\s*(?:Add|Say|Send) "\w+": true[^.]*\.?/g, '').replace(/ with (setSensitivityTable|protectSheet)/g, '').trim()

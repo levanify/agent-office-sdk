@@ -4,7 +4,7 @@ import { answer, basis, cell, id, next, page, type, version } from '../define/fi
 
 const parts = ['outline', 'content', 'picture', 'comments', 'history', 'comparison', 'trace', 'edits', 'items', 'draft', 'approval'] as const
 
-const decision = giving({ place: z.string(), choice: z.string(), by: z.string(), via: word(['web', 'agent']), why: z.string().optional(), handedOverBy: z.string().optional().describe('Who let the agent decide') })
+const decision = giving({ place: z.string(), choice: z.string(), choices: z.array(z.string()).describe('What there was to choose from. With only one, somebody looked at it and went on'), by: z.string(), via: word(['web', 'agent']), why: z.string().optional(), handedOverBy: z.string().optional().describe('Who let the agent decide') })
 export const fetch = reads({
   role: 'viewer',
   does: 'Read a file, part of one, or a folder',

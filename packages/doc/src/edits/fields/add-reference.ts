@@ -3,11 +3,12 @@ import { z } from 'zod'
 import { bookmarkOn, wholeOfParagraph } from '../../model/bookmarks.ts'
 import { captionOf } from '../../model/captions.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
+import { drawnWords } from '../../model/drawn-words.ts'
 import { fieldRuns } from '../../model/field-results.ts'
-import { insertAt } from '../../model/inline-tree.ts'
 import { Making } from '../../model/making.ts'
+import { putAt } from '../../model/outside-revisions.ts'
 import { noteSeat } from '../../model/notes.ts'
-import { At, found, paragraphAt, offsetIn, stretchOf, type Invalid } from '../../model/targets.ts'
+import { At, found, offsetAt, paragraphAt, type Invalid } from '../../model/targets.ts'
 import { lookAt } from '../../model/text-changes.ts'
 import { asSteps } from '../undo/put-back.ts'
 import type { BlockId } from '../../model/ids.ts'
@@ -25,10 +26,10 @@ function aimAt(doc: DocReader, to: string, show: z.infer<typeof shows> | undefin
   if (show === 'page') return { id, ...reach, code: 'PAGEREF', switches: '\\h', shown: '?' }
   if (caption !== undefined) {
     const after = /^[\s:.–-]*/.exec(text.slice(caption.label.to))?.[0].length ?? 0, part = show === 'whole' ? reach : show === 'text' ? { from: caption.label.to + after, to: reach.to } : caption.label
-    return part.to <= part.from ? refuse('invalid', 'That caption has no text. Show its number') : { id, ...part, code: 'REF', switches: '\\h', shown: text.slice(part.from, part.to) }
+    return part.to <= part.from ? refuse('invalid', 'That caption has no text. Show its number') : { id, ...part, code: 'REF', switches: '\\h', shown: drawnWords(doc, p, part.from, part.to) }
   }
   if (show === 'number') return label === '' ? refuse('invalid', `${to} has no number. Show its text or its page`) : { id, ...reach, code: 'REF', switches: '\\r \\h', shown: label.replace(/\.$/, '') }
-  return { id, ...reach, code: 'REF', switches: '\\h', shown: text.replaceAll('\uFFFC', '') }
+  return { id, ...reach, code: 'REF', switches: '\\h', shown: drawnWords(doc, p) }
 }
 export const addReference = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'addReference',
@@ -38,13 +39,12 @@ export const addReference = defineEdit<DocReader, Doc>()({
     const at = paragraphAt(doc, input.at), aim = aimAt(doc, input.to, input.show)
     if (isRefusal(at)) return at
     if (isRefusal(aim)) return aim
-    const { text } = doc.inline(at.element), words = input.behind === undefined ? undefined : stretchOf(text, { find: input.behind }), making = new Making(doc, context, doc.storyOf(at.id)?.path)
-    if (isRefusal(words)) return words
-    const offset = offsetIn(text, words?.to ?? input.offset ?? text.length)
+    const making = new Making(doc, context, doc.storyOf(at.id)?.path)
+    const offset = offsetAt(doc, at, input)
     if (isRefusal(offset)) return offset
     if (aim.id === at.id && aim.code === 'REF' && offset >= aim.from && offset <= aim.to) return refuse('invalid', 'A reference cannot be a part of what it refers to')
     const name = bookmarkOn(making, aim.id, aim, '_Ref'), runs = fieldRuns(`${aim.code} ${name} ${aim.switches}`, aim.shown, lookAt(at.element, offset, false), aim.code === 'PAGEREF')
-    making.change(at.id, (p) => insertAt(p, offset, runs))
+    making.change(at.id, (p) => putAt(p, offset, runs))
     return making.steps([])
   },
   example: { at: 'paragraph 1', to: 'Results', show: 'text' },

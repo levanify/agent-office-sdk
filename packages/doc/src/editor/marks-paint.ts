@@ -11,6 +11,7 @@ import type { DocView } from './doc-view.ts'
 import { gripsOf } from './grips.ts'
 import type { LaidPages } from './page-source.ts'
 import { picturesOnPage } from './pictures-on-page.ts'
+import { linkedStretch } from './place-in-document.ts'
 import { cellsIn, cellsOnPage } from './table-places.ts'
 import { textIn } from './stretch-edits.ts'
 
@@ -92,9 +93,9 @@ function margin(sheet: Sheet): void {
     else if (spot !== undefined && c.id === sheet.view.commentShown) stretch(sheet, spot.block, 0, textIn(doc, spot.block).length, filled(colours.comment))
   }
   for (const l of sheet.view.links.all) {
-    const home = blockIn(doc, placeFrom(l.id)), piece = home?.element.name !== 'w:p' ? [] : doc.inline(home.element).pieces.filter((x) => x.control !== undefined && child(child(x.control, 'w:sdtPr'), 'w:tag')?.attributes['w:val'] === `office:${l.id}`), [first] = piece, last = piece.at(-1)
-    if (home === undefined || first === undefined || last === undefined) continue
-    for (const { page, frame } of laid.framesOf({ block: home.id, offset: first.from }, { block: home.id, offset: last.to }, { from, to })) put(page, { ...frame, height: frame.height + 1 }, under(l.state === 'current' ? colours.link : l.state === 'changed' || l.state === 'gone' ? colours.old : colours.break, l.state === 'current' ? [1.5, 2] : [4, 2], 1.5))
+    const home = blockIn(doc, placeFrom(l.id)), over = home?.element.name === 'w:p' ? linkedStretch(doc, home.element, l.id) : undefined
+    if (home === undefined || over === undefined) continue
+    for (const { page, frame } of laid.framesOf({ block: home.id, offset: over.from }, { block: home.id, offset: over.to }, { from, to })) put(page, { ...frame, height: frame.height + 1 }, under(l.state === 'current' ? colours.link : l.state === 'changed' || l.state === 'gone' ? colours.old : colours.break, l.state === 'current' ? [1.5, 2] : [4, 2], 1.5))
   }
 }
 function found(sheet: Sheet): void {

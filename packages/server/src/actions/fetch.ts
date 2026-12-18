@@ -83,7 +83,7 @@ async function reading(work: Work, about: About, input: Input, what: ReadKind): 
     const opened = work.file(input.id, branch)
     if (isRefusal(opened)) return opened
     const { file } = opened.held, part = file.read(ask)
-    return isRefusal(part) ? part : { part, links: what === 'trace' ? file.links() : [], revision: opened.held.revision, marks: marksOf(opened.held, part.marks.keys()) }
+    return isRefusal(part) ? part : { part, links: what === 'trace' ? file.links(ask.role) : [], revision: opened.held.revision, marks: marksOf(opened.held, part.marks.keys()) }
   }
   const no = isNow ? undefined : oldEnough(about, revision)
   if (no !== undefined) return no

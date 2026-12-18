@@ -69,6 +69,9 @@ export function addHere(file: WritesCharts, { seat, chart, links }: ChartHere): 
   const was = file.charts.add(seat, chartFiles(chart))
   return { at: seat.at, links: putLinks(file, links), ...(was === undefined ? {} : { was }) }
 }
-export const hereTouches = (_file: HasCharts, { seat, links }: ChartHere): NonEmpty<Touch> => [{ uses: placeFrom(seat.within), what: 'existence' }, { writes: placeFrom(seat.at), what: 'existence' }, ...linkTouches(links)]
+export function hereTouches(file: HasCharts, { seat, links }: ChartHere): NonEmpty<Touch> {
+  const gap = file.charts.gapOf?.(seat)
+  return [{ uses: placeFrom(seat.within), what: 'existence' }, { writes: placeFrom(seat.at), what: 'existence' }, ...(gap === undefined ? [] : [{ joins: gap }]), ...linkTouches(links)]
+}
 export const roomFor = (file: HasCharts, { seat }: ChartHere): Refusal<'deleted'> | undefined => (file.charts.isRoom(seat) ? undefined : refuse('deleted', 'The place for this chart is no longer there'))
 export const goneTouches = (_file: HasCharts, { at, links }: ChartGone): NonEmpty<Touch> => some<Touch>([{ writes: placeFrom(at), what: 'existence' }, ...linkTouches(links)]) ?? [{ writes: placeFrom(at), what: 'existence' }]

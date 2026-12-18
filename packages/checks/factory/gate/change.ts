@@ -12,7 +12,7 @@ const hows = { A: 'added', D: 'removed' } as const
 function filesIn(raw: string): readonly ChangedFile[] {
   return [...raw.matchAll(/:\d+ (\d+) \w+ \w+ (\w)\0([^\0]+)\0/g)].map(([, mode = '', letter = '', path = '']) => ({ path, how: letter === 'A' || letter === 'D' ? hows[letter] : 'changed', plain: ['100644', '100755', '000000'].includes(mode) }))
 }
-const isOnlyAbsent = ({ path, how }: ChangedFile): boolean => how === 'removed' && keptFromAgents.some((kept) => path.startsWith(`${kept}/`))
+const isOnlyAbsent = ({ path, how }: ChangedFile): boolean => how === 'removed' && keptFromAgents.some((kept) => path === kept || path.startsWith(`${kept}/`))
 
 export async function readChange({ repository, base, change }: Asked): Promise<Change> {
   const work = await mkdtemp(join(await placesFolder(), 'reading-')), here = { in: repository }, ignored = join(work, 'ignored'), found = await isThere(change) ? await stat(change) : undefined, isFolder = found?.isDirectory()

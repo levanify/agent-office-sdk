@@ -3,21 +3,24 @@ import { elementsOf, type Element } from '@office/ooxml'
 import type { DocReader } from './doc.ts'
 import type { BlockId } from './ids.ts'
 import { found, type Invalid } from './targets.ts'
+import { namesOfMoves } from './tracked-moves.ts'
 import { changesIn, kindOfChange, textOfChange, type ChangeKind } from './tracked.ts'
 import { idOf } from './tree.ts'
 
-export interface ChangeThere { readonly number: number; readonly element: Element; readonly kind: ChangeKind; readonly by: string; readonly when: string; readonly block: BlockId; readonly text: string }
+export interface ChangeThere { readonly number: number; readonly element: Element; readonly kind: ChangeKind; readonly by: string; readonly when: string; readonly block: BlockId; readonly text: string; readonly move: string | undefined }
 export function trackedChanges(doc: DocReader): readonly ChangeThere[] {
   const out: ChangeThere[] = []
   const inside = (e: Element, block: BlockId): void => {
     for (const c of elementsOf(e)) {
       const own = idOf(c) ?? block, kind = kindOfChange(c)
-      if (kind !== undefined) out.push({ number: out.length + 1, element: c, kind, by: c.attributes['w:author'] ?? '', when: c.attributes['w:date'] ?? '', block: own, text: textOfChange(c) })
+      if (kind !== undefined) out.push({ number: out.length + 1, element: c, kind, by: c.attributes['w:author'] ?? '', when: c.attributes['w:date'] ?? '', block: own, text: textOfChange(c), move: undefined })
       if (kind !== 'format') inside(c, own)
     }
   }
   for (const story of doc.stories) inside(story.container, story.id)
-  return out
+  if (!out.some((c) => c.kind === 'move-from' || c.kind === 'move-to')) return out
+  const names = new Map(doc.stories.flatMap((story) => [...namesOfMoves(story.container)]))
+  return out.map((c) => ({ ...c, move: names.get(c.element) }))
 }
 export function changeSaid(doc: DocReader, all: readonly ChangeThere[], said: string): readonly ChangeThere[] | Invalid {
   const counted = /^change\s+(\d+)$/i.exec(said.trim())

@@ -4,7 +4,7 @@ import { deck as deckType, emptyDeck, readDeck, saveSnapshot, shapesOn, writeDec
 
 const picture = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEUlEQVR42mP4z8AARwzIHAA30QP93lYYrgAAAABJRU5ErkJggg==', 'base64'))
 export interface Asked { readonly edit: string; readonly [field: string]: unknown }
-export type LinkedNumber = { readonly number: number; readonly shown: string; readonly mark: string }
+export type LinkedNumber = { readonly number: number; readonly shown: string; readonly mark: string; readonly format?: string }
 
 export class TryDeck {
   readonly #file: OpenArtifact<DeckReader, Deck>
@@ -22,7 +22,7 @@ export class TryDeck {
   get shared(): OpenArtifact<DeckReader, Deck> { return this.#file }
   readonly context = (): Context => ({
     ids: { next: () => `${this.#names}${++this.#made}n` }, author: 'u_1', authorName: 'Ann', now: '2026-12-19T09:00:00.000Z', upload: (id) => (id === 'u_gone' ? undefined : picture),
-    linked: (id, address) => (this.#linked === undefined ? undefined : { artifact: ArtifactId.parse(id), address: Address.parse(address), rows: [[{ kind: 'number', number: Amount.parse(this.#linked.number) }]], shown: [[this.#linked.shown]], format: undefined, revision: 2, mark: this.#linked.mark, old: false }), source: (id) => this.#others.get(id),
+    linked: (id, address) => (this.#linked === undefined ? undefined : { artifact: ArtifactId.parse(id), address: Address.parse(address), rows: [[{ kind: 'number', number: Amount.parse(this.#linked.number) }]], shown: [[this.#linked.shown]], format: this.#linked.format, revision: 2, mark: this.#linked.mark, old: false }), source: (id) => this.#others.get(id),
   })
   save(): Uint8Array { return this.#file.save() }
   tries(...edits: readonly Asked[]): Recorded | Refusal {

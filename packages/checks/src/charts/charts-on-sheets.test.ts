@@ -1,9 +1,10 @@
-import { Address, Amount, ArtifactId, isRefusal, replay, type Context, type Refusal } from '@office/core'
+import { Address, Amount, ArtifactId, isRefusal, type Context, type Refusal } from '@office/core'
 import { chartSays, loadFonts, openChart, shelfContext, type Chart, type ChartSays, type FontBook } from '@office/draw'
 import { attribute, everyElement, OfficePackage, readXml, type Element } from '@office/ooxml'
 import { chartsRead, emptyWorkbook, readSheet, readWorkbook, sheet as sheetType, SheetMetrics, viewInstructions, writeWorkbook, type Workbook } from '@office/sheet'
 import { readFile } from 'node:fs/promises'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { putBack } from './put-back.ts'
 
 const table = [['Year', 'Cloud', 'Devices', 'Step'], ['2021', 120, 80, 200], ['2022', 150, 70, 30], ['2023', 190, 65, 255]]
 type Undo = () => void
@@ -24,7 +25,7 @@ function opened(book: Workbook, context: Context = shelfContext()): Book {
     if (done === undefined) throw new Error(`There is no ${name}`)
     if (isRefusal(done)) return done
     const step = sheetType.inverses.find((i) => i.name === done.edit)
-    return () => { if (step !== undefined) replay(step, book, done.recorded) }
+    return () => { if (step !== undefined) putBack(step, book, done.recorded) }
   }
   const run = (name: string, input: unknown): Undo => {
     const done = ask(name, input)

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { Empty, IconPress, Part, Press, usePart, useRead, type LinkState } from '@office/draw/editor'
+import { Empty, IconPress, inFileOrder, Part, Press, usePart, useRead, type LinkState } from '@office/draw/editor'
 import { readersOf } from '../changing/outside-books.ts'
+import { orderOfPlace } from './choice-keys.ts'
 import type { Open } from './panel-fields.tsx'
 import { removeLink, removeSource, setOutsideLinks, updateLinks } from './raw-edits.ts'
 
@@ -16,7 +17,7 @@ function Outside({ view, off }: Open & { readonly off: boolean }): ReactNode {
   </div>)}</Part>
 }
 export function FilesPanel({ view }: Open): ReactNode {
-  const off = !usePart(view.followers, 'state', () => view.canEdit), links = usePart(view.followers, 'state', () => view.links.all), sources = useRead(view.host, ({ reader }) => reader.margin.sources.map((s) => ({ ...s, place: reader.addressOf(s.at) ?? gone }))), old = links.filter((l) => l.state === 'changed')
+  const off = !usePart(view.followers, 'state', () => view.canEdit), links = usePart(view.followers, 'state', () => view.links.all), sources = useRead(view.host, ({ reader }) => inFileOrder(reader.margin.sources, (at) => orderOfPlace(reader, at)).map((s) => ({ ...s, place: reader.addressOf(s.at) ?? gone }))), old = links.filter((l) => l.state === 'changed')
   return <>
     <Outside view={view} off={off} />
     <Part title="Numbers from other files"><p className="ao-quiet">A linked number keeps the number of the other file, and tells you when that one changes</p>

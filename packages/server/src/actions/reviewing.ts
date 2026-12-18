@@ -35,7 +35,7 @@ export async function partsOf(work: Work, its: DraftRow): Promise<readonly Part[
   return out
 }
 const choicesOf = (kept: readonly ReviewItem[], file: string): ReadonlyMap<string, ReviewItem> => new Map(kept.filter((k) => k.artifact_id === file).map((k) => [k.place, k]))
-const decisionIn = (its: ReviewItem | undefined): readonly Decided[] => (its === undefined || its.choice === null || its.decided_by === null ? [] : [{ place: its.shown_at, choice: its.choice, person: its.decided_by, ...(its.by_agent === null ? {} : { agent: its.by_agent }) }])
+const decisionIn = (its: ReviewItem | undefined): readonly Decided[] => (its === undefined || its.choice === null || its.decided_by === null ? [] : [{ place: its.shown_at, choice: its.choice, choices: its.shown.choices, person: its.decided_by, ...(its.by_agent === null ? {} : { agent: its.by_agent }) }])
 async function review(work: Work, its: DraftRow, items: readonly InFile[]): Promise<void> {
   await work.tx.tell(reviewItem.remove, { draft: its.id, keep: items.map((i) => i.id) })
   for (const i of items) await work.tx.tell(reviewItem.put, { id: i.id, draft: its.id, artifact: i.file, place: i.place, shownAt: i.shownAt, why: i.why, shown: JSON.stringify(i.sides), based: i.based })

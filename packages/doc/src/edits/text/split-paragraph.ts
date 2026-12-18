@@ -1,8 +1,8 @@
-import { defineEdit, isRefusal } from '@office/core'
+import { defineEdit, isRefusal, refuse } from '@office/core'
 import { z } from 'zod'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
-import { At, paragraphAt, offsetIn, stretchOf, styleNameOf } from '../../model/targets.ts'
+import { At, lostLinks, offsetAt, paragraphAt, styleNameOf } from '../../model/targets.ts'
 import { splitParagraphAt } from '../../model/text-changes.ts'
 import { stepsBetween } from '../../model/text-steps.ts'
 import { asSteps } from '../undo/put-back.ts'
@@ -14,12 +14,11 @@ export const splitParagraph = defineEdit<DocReader, Doc>()({
   resolve: (doc, input, context) => {
     const place = paragraphAt(doc, input.at)
     if (isRefusal(place)) return place
-    const { text } = doc.inline(place.element), words = input.before === undefined ? undefined : stretchOf(text, { find: input.before })
-    if (isRefusal(words)) return words
-    const offset = offsetIn(text, words?.from ?? input.offset ?? text.length), { sheet } = doc.formatting, style = sheet.style(styleNameOf(place.element))
+    const offset = offsetAt(doc, place, input, 'from'), { sheet } = doc.formatting, style = sheet.style(styleNameOf(place.element))
     if (isRefusal(offset)) return offset
     const making = new Making(doc, context), next = style?.next !== undefined && style.next !== style.id && sheet.style(style.next) !== undefined ? style.next : undefined
-    return making.steps(stepsBetween(doc, [place.element], splitParagraphAt(place.element, offset, making.block(), next)))
+    const halves = splitParagraphAt(place.element, offset, making.block(), next)
+    return lostLinks(doc, [place.element], halves).length > 0 ? refuse('invalid', 'That is inside a linked number. Split before it or behind it') : making.steps(stepsBetween(doc, [place.element], halves))
   },
   example: { at: 'paragraph 1', offset: 0 },
 })

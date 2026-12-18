@@ -1,14 +1,20 @@
 import { z } from 'zod'
-import { Amount, KeptXml, UserText, lastingText, listOf, record, type LastingTextSchema } from '@office/core'
+import { Amount, CommentId, KeptXml, UserText, lastingText, listOf, record, type LastingTextSchema } from '@office/core'
 import { ChartStep, Link, LinkId, Source, SourceId } from '@office/draw'
 import { elementsOf, mapElements, readXml, writeXml, type Element } from '@office/ooxml'
 import { fieldSeats, withResults } from './field-results.ts'
-import { BlockId, markOf, PartPath, SlotKey, TextMark } from './ids.ts'
+import { BlockId, markOf, PartPath, SlotKey, TextMark, TextOffset } from './ids.ts'
 
 export const KeptBytes: LastingTextSchema<'KeptBytes'> = lastingText('KeptBytes', 70_000_000)
 export type KeptBytes = z.infer<typeof KeptBytes>
 const Relates = record({ id: SlotKey, type: UserText, target: UserText, external: z.boolean() })
 const shared = Amount.optional()
+const anchored = { of: z.union([CommentId, LinkId, SourceId]), at: UserText }
+export const Anchored = record(anchored)
+const Anchor = record({ kind: z.literal('anchor'), ...anchored })
+export type AnchorStep = z.infer<typeof Anchor>
+const Carry = record({ kind: z.literal('carry'), block: BlockId, was: TextMark, from: TextOffset, to: TextOffset, into: BlockId, at: TextOffset, now: TextMark })
+export type CarryStep = z.infer<typeof Carry>
 export const Step = z.discriminatedUnion('kind', [
   record({ kind: z.literal('instead'), of: BlockId, was: TextMark, xml: KeptXml }),
   record({ kind: z.literal('take'), ids: listOf(BlockId) }),
@@ -19,6 +25,7 @@ export const Step = z.discriminatedUnion('kind', [
   record({ kind: z.literal('slot'), path: PartPath, key: SlotKey, xml: KeptXml.nullable(), shared }),
   record({ kind: z.literal('link'), id: LinkId, link: Link.nullable() }),
   record({ kind: z.literal('source'), id: SourceId, source: Source.nullable() }),
+  Anchor, Carry,
   record({ kind: z.literal('title'), title: UserText }),
   record({ kind: z.literal('chart'), step: ChartStep }),
 ])

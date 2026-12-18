@@ -4,6 +4,7 @@ import { canonicalXml, elementsOf, everyElement, readXml, textOfBytes, withChild
 import { addressOf, anchorFor, readFootnotes } from './address.ts'
 import { base64 } from './base64.ts'
 import { chartsWritten } from './charts.ts'
+import { anchorsAfter, anchorsCarried, carriedBack, setAnchor, type Anchor } from './carried-anchors.ts'
 import { blocksOf, cellsOf, paragraphsIn, rowsOf, sectionsOf, type Block, type Section } from './flow.ts'
 import { Formatting } from './formatting.ts'
 import { PartPath, SlotKey, type BlockId } from './ids.ts'
@@ -13,7 +14,7 @@ import type { ListLabel } from './numbering.ts'
 import { referenceNumbers, settledNumbers, type Numbers, type SettledBlocks, type SettledNumbers } from './reference-numbers.ts'
 import { relationTypes, treeIn, type Part } from './parts.ts'
 import { placeOfBlock } from './places.ts'
-import { KeptBytes, keptBlocks, keptXml, keyOf, markOfTree, readKept, type Step } from './steps.ts'
+import { KeptBytes, keptBlocks, keptXml, keyOf, markOfTree, readKept, type CarryStep, type Step } from './steps.ts'
 import { Story, type StoryReader } from './story.ts'
 import { add, idOf, sameTree } from './tree.ts'
 import { Users } from './users.ts'
@@ -214,16 +215,22 @@ export class Doc implements DocReader, WritesMargin {
   }
   readonly settle = (): SettledNumbers | undefined => {
     const settled = this.#numbers === undefined ? undefined : settledNumbers(this, this.#numbers, this.#count())
-    if (settled === undefined) this.#numbers = undefined; else this.putSettled(settled.after)
-    return settled
+    if (settled === undefined) { this.#numbers = undefined; return undefined }
+    const anchors = this.putSettled(settled.after)
+    return anchors.length === 0 ? settled : { ...settled, before: { ...settled.before, anchors } }
   }
-  readonly putSettled = ({ blocks }: SettledBlocks): void => {
+  readonly putSettled = ({ blocks, anchors = [] }: SettledBlocks): readonly Anchor[] => {
+    const before: Anchor[] = [], put = (anchor: Anchor): void => { const had = setAnchor(this.margin, anchor); if (had !== undefined) before.push(had) }
     for (const { block, xml } of blocks) {
       const next = readKept(xml), now = this.find(block)
-      if (now !== undefined && markOfTree(now) === markOfTree(next)) this.storyOf(block)?.change(block, () => [next])
+      if (now === undefined || markOfTree(now) !== markOfTree(next)) continue
+      anchorsAfter(this, now, next).forEach(put)
+      this.storyOf(block)?.change(block, () => [next])
     }
+    anchors.forEach(put)
     this.#numbers = undefined
     this.#version++
+    return before
   }
   readonly change = (id: BlockId, change: (e: Element) => Element): void => {
     const story = this.#must(this.storyOf(id)), before = story.find(id)
@@ -288,6 +295,17 @@ export class Doc implements DocReader, WritesMargin {
   }
   readonly putLink = (id: LinkId, next: Link | undefined): void => { this.#did({ kind: 'link', id, link: this.margin.putLink(id, next) ?? null }) }
 
+  readonly putAnchor = (anchor: Anchor): void => { const before = setAnchor(this.margin, anchor); if (before !== undefined) this.#did({ kind: 'anchor', ...before }) }
+  readonly carry = (step: CarryStep): void => {
+    const moved = anchorsCarried(this, step)
+    this.#did(carriedBack(step))
+    moved.forEach(this.putAnchor)
+  }
+  readonly rewrite = (id: BlockId, next: Element): void => {
+    const before = this.find(id)
+    if (before !== undefined) anchorsAfter(this, before, next).forEach(this.putAnchor)
+    this.change(id, () => next)
+  }
   readonly putSource = (id: SourceId, next: Source | undefined): void => { this.#did({ kind: 'source', id, source: this.margin.putSource(id, next) ?? null }) }
 
   readonly followChart = (step: ChartStep): void => {

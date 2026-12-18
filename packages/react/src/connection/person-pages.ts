@@ -67,7 +67,7 @@ export class PersonPages {
   readonly ownerless = async (): Promise<readonly Ownerless[]> => (await this.#get('/v1/ownerless', OwnerlessReply)).files
   readonly giveOwner = async (id: string, person: string): Promise<void> => { await this.#post(`/v1/ownerless/${encodeURIComponent(id)}`, { person }, Done) }
   readonly ways = async (): Promise<readonly Way[]> => (await this.#get('/v1/sign-in', WaysReply)).with
-  readonly invites = async (): Promise<readonly Invite[]> => (await this.#get('/v1/invites', InvitesReply)).invites
+  readonly invites = async (): Promise<readonly Invite[]> => (await this.#get('/v1/invites', InvitesReply)).invites.filter((invite) => invite.usedAt === undefined)
   readonly invite = async (email: string, administrator: boolean): Promise<string> => (await this.#post('/v1/invites', { email, administrator }, InviteReply)).url
   readonly endInvite = async (id: string): Promise<void> => { await this.#calls.send({ method: 'DELETE', path: `/v1/invites/${encodeURIComponent(id)}` }) }
   readonly setAdministrator = async (person: string, on: boolean): Promise<void> => { await this.#post(`/v1/people/${encodeURIComponent(person)}`, { administrator: on }, Done) }

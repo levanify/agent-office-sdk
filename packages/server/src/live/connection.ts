@@ -1,4 +1,4 @@
-import { atLeast, FromBrowser, isRefusal, placeFrom, type Change, type FromServer, type PersonHere, type Refusal, type Role } from '@office/core'
+import { atLeast, contractVersion, FromBrowser, isRefusal, placeFrom, type Change, type FromServer, type PersonHere, type Refusal, type Role } from '@office/core'
 import { jsonFrom } from '../access/json-from.ts'
 import { limits } from '../access/limits.data.ts'
 import type { Opened } from '../artifacts/keeper.ts'
@@ -130,7 +130,7 @@ export class Connection {
     this.#role = role
     this.#title = row.title
     this.#revision = held.revision
-    this.say({ kind: 'welcome', connection: here.id, revision: held.revision, role, title: row.title, generation: here.who.generation, people: this.#rooms.joined(this, opened), reload, ...(reload ? {} : { missed: shown }) })
+    this.say({ kind: 'welcome', connection: here.id, revision: held.revision, role, title: row.title, generation: here.who.generation, people: this.#rooms.joined(this, opened), version: contractVersion, reload, ...(reload ? {} : { missed: shown }) })
     for (const hold of held.holds.values()) if (hold.connection !== here.id) { const by = this.#rooms.personAt(opened, hold.connection); if (by !== undefined) this.say({ kind: 'holding', place: hold.place, by }) }
   }
   #shown({ who }: Here, role: Role, change: Change): Change {

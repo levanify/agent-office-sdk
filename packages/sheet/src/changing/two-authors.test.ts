@@ -38,6 +38,19 @@ describe('two people who add to one total', () => {
   })
 })
 
+describe('two people who change where cells are', () => {
+  const start = (): OpenSheet => table('=SUM(Deals[Price])')
+  for (const [says, one, other] of [
+    ['cells pushed down, and a new row among them', { edit: 'insertCells', range: 'S!E3:F3', shift: 'down' }, { edit: 'insertRows', before: 'S!7', count: 1 }],
+    ['cells pulled to the left, and a number typed far to their right', { edit: 'deleteCells', range: 'S!A7:C8', shift: 'left' }, type('M7', 5)],
+    ['cells moved, and a new column where they land', { edit: 'moveCells', from: 'S!E2:F2', to: 'S!G2' }, { edit: 'insertColumns', before: 'S!H', count: 1 }],
+    ['cells copied, and a new row among the ones they come from', { edit: 'copyCells', from: 'S!A2:B4', to: 'S!E2' }, { edit: 'insertRows', before: 'S!3', count: 1 }],
+    ['a total row, and a number typed where it comes', { edit: 'setTable', table: 'Deals', totals: { Qty: 'sum' } }, type('A6', 57)],
+    ['a table made ordinary cells, and a row that the table would take in', { edit: 'removeTable', table: 'Deals' }, { edit: 'insertRows', before: 'S!2', values: [[56]] }],
+    ['a table made ordinary cells, and a column typed beside it', { edit: 'removeTable', table: 'Deals' }, type('D2', 50)],
+  ] as const) it(`E03 ask each other: ${says}`, () => { expect(bothClash(start(), one, other)).toEqual(yes) })
+})
+
 describe('one person clears what another wrote', () => {
   const start = (): OpenSheet => doing(made({ S: { C1: 1, D1: 2, E1: 5, E2: 4 } }))
   const note = { edit: 'setNote', cell: 'S!B1', text: 'approved' }, link = { edit: 'setHyperlink', at: 'S!B1', to: 'https://example.com/' }, rule = { edit: 'setConditionalFormats', range: 'S!B1', rules: [{ when: 'blanks', look: { bold: true } }] }, list = { edit: 'setInputRule', range: 'S!B1', rule: { allow: 'wholeNumber', is: 'greaterThan', value: 0 } }

@@ -12,25 +12,25 @@ type Which = 'open' | 'resolved' | 'all'
 interface Writing { readonly label: string; readonly initialText?: string; readonly go: string; readonly onWrite: (text: string) => string | undefined; readonly onLeave?: () => void }
 export function CommentsPanel({ host, place, onClose }: { readonly host: WorkHost<HasMargin>; readonly place: string | undefined; readonly onClose: () => void }): ReactNode {
   const { comments, addressOf, role, me } = useStore(host), [which, setWhich] = useState<Which>('open'), [writing, setWriting] = useState<string | undefined>(undefined), [wrong, setWrong] = useState<string | undefined>(undefined)
-  const mayWrite = atLeast(role, 'commenter'), shown = comments.filter((c) => which === 'all' || c.open === (which === 'open'))
+  const may = (edit: string): boolean => atLeast(role, 'commenter') && (host.canDo?.(edit) ?? true), shown = comments.filter((c) => which === 'all' || c.open === (which === 'open'))
   const send = (edit: RawEdit, says: string): string | undefined => host.edit([edit], says)?.refusal.message
   const act = (edit: RawEdit, says: string): void => { setWrong(send(edit, says)) }
   const itemsFor = (comment: Comment): readonly MenuItem[] => [
-    { says: comment.open ? 'Mark as resolved' : 'Open it again', icon: 'check', onPress: () => { act(commentEdits.resolve(comment.id, comment.open), comment.open ? 'Resolved a comment' : 'Opened a comment again') } },
-    ...comment.by === me?.id ? [{ says: 'Change the text', onPress: () => { setWriting(comment.id) } }] : [],
-    ...comment.by === me?.id || role === 'owner' ? [{ says: 'Delete', icon: 'bin' as const, danger: true, lineAbove: true, onPress: () => { act(commentEdits.remove(comment.id), 'Deleted a comment') } }] : [],
+    ...may('resolveComment') ? [{ says: comment.open ? 'Mark as resolved' : 'Open it again', icon: 'check' as const, onPress: () => { act(commentEdits.resolve(comment.id, comment.open), comment.open ? 'Resolved a comment' : 'Opened a comment again') } }] : [],
+    ...comment.by === me?.id && may('editComment') ? [{ says: 'Change the text', onPress: () => { setWriting(comment.id) } }] : [],
+    ...(comment.by === me?.id || role === 'owner') && may('deleteComment') ? [{ says: 'Delete', icon: 'bin' as const, danger: true, lineAbove: true, onPress: () => { act(commentEdits.remove(comment.id), 'Deleted a comment') } }] : [],
   ]
   return <Panel title="Comments" onClose={onClose}>
-    {mayWrite ? <div className="ao-panel-part">{place === undefined ? <p className="ao-hint">Choose a place in the file to comment on it</p> : <Write key={place} label={`Comment on ${place}`} go="Comment" onWrite={(text) => send(commentEdits.add(place, text), `Commented on ${place}`)} />}</div> : null}
+    {may('addComment') ? <div className="ao-panel-part">{place === undefined ? <p className="ao-hint">Choose a place in the file to comment on it</p> : <Write key={place} label={`Comment on ${place}`} go="Comment" onWrite={(text) => send(commentEdits.add(place, text), `Commented on ${place}`)} />}</div> : null}
     <div className="ao-panel-part ao-which"><Choice says="Which comments" value={which} options={[{ value: 'open', says: 'Open' }, { value: 'resolved', says: 'Resolved' }, { value: 'all', says: 'All' }]} onChoose={setWhich} /><span>{shown.length}</span></div>
     {wrong === undefined ? null : <p className="ao-wrong" role="alert">{wrong}</p>}
     {shown.length === 0 ? <p className="ao-empty">{which === 'open' ? 'No open comments' : 'No comments'}</p> : <ul className="ao-comments">{shown.map((comment) => {
       const address = addressOf(comment.at)
       return <li key={comment.id} data-open={comment.open ? 'yes' : undefined}>
-        <header>{address === undefined ? <span className="ao-none">The place is gone</span> : <button type="button" className="ao-place" onClick={() => { host.goTo(address) }}>{address}</button>}{mayWrite ? <Menu says={`More for the comment by ${comment.byName}`} icon="more" items={itemsFor(comment)} /> : null}</header>
+        <header>{address === undefined ? <span className="ao-none">The place is gone</span> : <button type="button" className="ao-place" onClick={() => { host.goTo(address) }}>{address}</button>}{itemsFor(comment).length > 0 ? <Menu says={`More for the comment by ${comment.byName}`} icon="more" items={itemsFor(comment)} /> : null}</header>
         {writing === comment.id ? <Write label="Change the text" initialText={comment.text} go="Save" onWrite={(text) => { const no = send(commentEdits.change(comment.id, text), 'Changed a comment'); if (no === undefined) setWriting(undefined); return no }} onLeave={() => { setWriting(undefined) }} /> : <Remark id={comment.by} by={comment.byName} when={comment.when} text={comment.text} />}
         {comment.replies.map((reply) => <Remark key={reply.id} id={reply.by} by={reply.byName} when={reply.when} text={reply.text} />)}
-        {mayWrite && comment.open ? <Reply onWrite={(text) => send(commentEdits.reply(comment.id, text), 'Replied to a comment')} /> : null}
+        {may('replyToComment') && comment.open ? <Reply onWrite={(text) => send(commentEdits.reply(comment.id, text), 'Replied to a comment')} /> : null}
       </li>
     })}</ul>}
   </Panel>

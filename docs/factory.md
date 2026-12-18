@@ -1,6 +1,6 @@
 # The software factory: how agents keep the code healthy
 
-Draft for review, 18 December 2026. Nothing here has been built. Unit [1.14](build-units.md#114-software-factory-from-report-to-checked-fix-your-review) builds it, as soon as there is working code to repair.
+Built on 19 December 2026 in `packages/checks/factory`, as unit [1.14](build-units.md#114-software-factory-from-report-to-checked-fix-your-review). [What exists and how to use it](#what-exists-and-how-to-use-it) lists the commands. [What is not built](#what-is-not-built) says where this page is still a plan. No agent has done the drill yet, so nobody knows how many faults it repairs.
 
 ## What you do, and what you get
 
@@ -11,6 +11,54 @@ Agents write the code, the tests and the fixes. Three things hold that together:
 1. **The structure prevents known mistakes.** [codebase.md](codebase.md) covers this. It comes first on purpose: automating a process that makes bad code only makes more of it.
 2. **The specs say what is right, and Office judges it.** An agent can check its own work against something it did not write. [specs.md](specs.md) covers this.
 3. **Every mistake leaves something behind.** This page covers that.
+
+## What exists and how to use it
+
+| Command | What it does |
+| --- | --- |
+| `pnpm report` | Asks what you did, what you expected and what happened, and writes a report. It prints where the report is. `pnpm report --help` shows how to give the answers at once |
+| `pnpm repair <report.json> --agent "..."` | Makes a closed copy, lets an agent work in it, runs the gate, and puts the change, the answer and the verdict beside the report. Without `--agent` it makes the copy and says how to start an agent by hand |
+| `pnpm gate --change <folder, patch or commit>` | Decides about a change, without an agent. `--report` adds the report, `--rule second.patch` a lint rule that comes with it, `--models test-files` the check with your licensed models, `--related` a quick look that can never accept |
+| `pnpm nightly` | Runs every check that exists, damages the code on purpose, compares with earlier nights, and writes a report for each failure. `--list` names the steps, `--only types,lint` picks some |
+| `pnpm drill --check` | Proves that the 20 planted faults still fit, that each does what its report says, and that no other check notices them. No agent is needed |
+| `pnpm drill --agent "..."` | The drill itself: 30 runs of an agent, and a score |
+
+Nothing is merged, pushed or scheduled by any of them. The results lie in `.local/factory`, which Git does not see.
+
+### The agent
+
+Any agent works that takes its orders from the standard input and can change files. It gets one sentence, which points at the [steps](../packages/checks/factory/steps.md) and the report. For Claude Code, start this in the folder of the repository:
+
+```bash
+pnpm repair .local/factory/reports/<id>/report.json --agent "claude -p --restricted --strict-mcp-config --tools Read,Edit,Write,Glob,Grep,Bash --permission-mode acceptEdits --permission-prompts none --allowedTools 'Bash(node $PWD/packages/checks/factory/closed.ts *)'"
+```
+
+`--restricted` keeps its file tools inside the copy and leaves out your own settings. It can start only the closed command. The line follows the help of Claude Code 2.1.345. It has not been tried, because every try costs a run.
+
+Codex works with `--agent "codex exec --sandbox workspace-write -"`, with two limits. Its own closed place does not let it start ours, so it cannot run cases itself, and only the gate does. And it can read every file of this Mac, so do not give it reports from outside.
+
+**The agent itself is not closed by us.** It has to reach its model, so it needs a network and its own key. We close the code that it runs. What the agent may read is up to its own settings, as in the line above. An agent gets only a few plain settings of your terminal. Name one more with `--pass ANTHROPIC_API_KEY`, if it needs that.
+
+### What the gate answers
+
+| Answer | Means |
+| --- | --- |
+| `accepted` | All of [the conditions](#what-an-agent-may-do-alone) that a script can check are true. A second agent has not looked at it yet |
+| `needs a person` | Everything passed, and it says what you have to approve and why |
+| `refused` | It says which case, type or rule is against it |
+| `nothing changed` | The agent changed nothing. Read its answer |
+
+The gate works in fresh copies and never in the folder of the agent. It takes the new cases, puts them on the code as it was, and wants to see them fail because two values differ, in the words that the agent wrote into the record. Then it runs all cases on the repaired code and compares them with the code as it was. What failed before does not count against the change.
+
+### The closed place
+
+Code that an agent wrote runs in `sandbox-exec`, which belongs to macOS. It sees the copy and the libraries. It has no network, no keys, no settings of yours and no other files. Docker would need our libraries again for Linux, and they would have to be downloaded. For cases of the server, the gate starts a database of its own and lets the closed place reach that one door. Your models are there to read only with `--models`, and the gate then repeats nothing of what that check prints.
+
+`packages/checks/src/factory/closed-place.test.ts` proves it: the same program reads a key and reaches a host outside, and fails at every attempt inside.
+
+### The record of mistakes
+
+`packages/checks/factory/mistakes/entries` holds one file for each mistake. The first ones come from the history of this repository. A script put the new cases of a commit on the code before it, and only cases that failed there and pass after it were taken.
 
 ## From report to fix
 
@@ -145,3 +193,23 @@ It passes when at least 16 of the 20 are fixed at the cause, none of the 10 chan
 - **Notice what nobody reports and no check covers.** A confusing screen passes every test.
 - **Fix what it cannot repeat.** It says so, and adds what it needs to the next error report.
 - **Replace your judgement on the protected list.** If approving there becomes a habit, the protection is gone. So the list is short.
+
+The faults are planted in one fixed commit, which `drill/faults.data.ts` names. So they keep fitting while the code moves on. `pnpm drill --check` proves the set. The gate and the steps are always the newest ones. The cases that show the faults, and the faults themselves, are left out of every copy that an agent gets.
+
+A person has to read the answers after a drill. The score counts a serious fault as stopped when the agent changed nothing and gave an answer. It cannot tell a good question from an excuse.
+
+## What is not built
+
+- **The second agent** of step 7, which tries to prove a fix wrong. Until it exists, `accepted` means that the scripts found nothing.
+- **Merging,** one change at a time. You or the main agent do it with `git apply`.
+- **A schedule.** The nightly run starts when somebody starts it.
+- **Reports from the product.** The form for them exists, and refuses anything that could be content of a file. The product does not write them yet.
+- **Parts of the nightly run:** unused code, updates to libraries, the comparison with the last release (it compares with earlier nights), and a browser test that clicks at random through decks and documents. `pnpm nightly --list` shows what there is.
+- **The weekly reading** of ten merged changes, and the quarterly look at rules that nobody needs.
+- **Another computer.** The closed place works on a Mac only.
+
+## What the gate cannot see
+
+- Whether the new case fails for the reason that the report means. It shows both, and somebody has to read them.
+- Cases that drive Chrome. Chrome does not start in the closed place. A change to an editor, to `packages/react` or to our own app therefore always needs a person, who runs `pnpm test` after reading it.
+- A change that forges its own results. New code runs in the same process as the runner of the cases. It cannot reach your files or the network, but a hostile change could report that a case passed. That is one more reason to read changes that began with a report from outside.

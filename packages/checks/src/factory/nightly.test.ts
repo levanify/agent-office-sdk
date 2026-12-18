@@ -54,8 +54,9 @@ describe('the nightly run', () => {
     expect(await run('setInterval(() => {}, 1000)', { minutes: 0.02 })).toMatchObject({ state: 'FAILED', why: 'It was stopped after 0.02 minutes' })
   })
   it('M08 writes no words about a licensed model into a report', async () => {
-    const failed = await runStep(ourRepository, step('console.log("Revenue of a client 48.2"); process.exit(1)', { speaksOfModels: true }), folder, '2026-12-19'), plain = await runStep(ourRepository, step('console.log("expected 2 to be 3"); process.exit(1)'), folder, '2026-12-19'), [secret, open] = reportsOf('2026-12-19', [failed, plain], [], [])
-    expect(JSON.stringify(secret)).not.toContain('48.2')
+    const failed = await runStep(ourRepository, step('console.log("Revenue of a client 48.2 ms"); process.exit(1)', { speaksOfModels: true, measures: true }), folder, '2026-12-19'), plain = await runStep(ourRepository, step('console.log("expected 2 to be 3"); process.exit(1)'), folder, '2026-12-19'), [secret, open] = reportsOf('2026-12-19', [failed, plain], [], [])
+    expect(JSON.stringify([secret, failed.measures])).not.toContain('client')
+    expect(failed.measures.map((m) => m.value)).toEqual([48.2])
     expect(open?.sender === 'product' ? '' : open?.happened).toContain('expected 2 to be 3')
     expect(await readFile(join(folder, 'tried.log'), 'utf8')).toContain('expected 2 to be 3')
   })
@@ -67,7 +68,7 @@ describe('the nightly run', () => {
     const failed: Done = { step: step(''), state: 'FAILED', minutes: 1, why: 'x failed', measures: [] }, slower = worse([night(20, 1200)], night(40, 1200)), tried = { noticed: false, damage: { file: 'packages/sheet/src/a.ts', line: 4, from: 0, to: 1, was: '<', now: '<=' } }
     const reports = reportsOf('2026-12-19', [failed], slower, [tried])
     expect(reports.map((report) => readReport(JSON.stringify(report)).sender)).toEqual(['nightly run', 'nightly run', 'nightly run'])
-    expect(inShort({ day: '2026-12-19', commit: 'abcdefabcdef', unsaved: 0 }, [failed], slower, [tried], ['r.json'])).toMatch(/FAILED[\s\S]*packages\/sheet\/src\/a\.ts:4[\s\S]*was|20 ms[\s\S]*r\.json/)
+    expect(inShort({ day: '2026-12-19', commit: 'abcdefabcdef', unsaved: 0 }, [failed], slower, [tried], ['r.json'])).toMatch(/FAILED[\s\S]*packages\/sheet\/src\/a\.ts:4[\s\S]*20 ms, now 40 ms[\s\S]*pnpm repair r\.json/)
   })
 })
 

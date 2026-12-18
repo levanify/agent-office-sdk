@@ -1,11 +1,10 @@
-import { CommentId, UserText } from '@office/core'
+import { CommentId, placeFrom, UserText } from '@office/core'
 import type { Comment } from '@office/draw'
 import { placeOfCell, readAreaName } from '../model/place.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import type { Crossing } from './crossing.ts'
 import type { SheetPair } from './structure.ts'
 import type { Taking } from './taking.ts'
-import { placeFrom } from '@office/core'
 
 type Reply = Comment['replies'][number]
 interface Said { readonly root: Comment; readonly its: Reply; readonly isFirst: boolean }

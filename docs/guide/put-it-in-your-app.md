@@ -197,11 +197,56 @@ export function Ask({ send }: { send: (text: string) => void }) {
 }
 ```
 
-`office.open(id, place)` opens a file. `now.open` has the IDs of the open files, and `now.shown` is the one in front.
+`office.open(id, place)` opens a file. `office.offer(id, place)` is for a file that the agent has just changed: it opens the file, or only marks its tab while the person works in another one. `now.open` has the IDs of the open files, and `now.shown` is the one in front.
 
 ## Let your agent work in the files
 
-Give your agent the same kind of token, made for the person who asks. It then works with the rights of that person, and the person sees each change as it happens. [agents.md](agents.md) has the actions.
+Give the agent a key of its own for each person. Your server makes it once, with a token from `officeToken`, and keeps it:
+
+```ts
+async function agentKey(token: string): Promise<string> {
+  const answer = await fetch('http://localhost:4200/v1/keys', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    body: JSON.stringify({ name: 'Assistant', onlyReads: false }),
+  })
+  if (!answer.ok) throw new Error(await answer.text())
+  const { key } = await answer.json()
+  return key
+}
+```
+
+The agent then works with the rights of that person, its changes carry its own name, and the person sees each of them as it happens. Do not give it the token of the person: its work would look like the person's own. The person can end the key in Settings. [agents.md](agents.md) has the actions.
+
+Answers of the server to the agent carry a `request`. Send it along with the next changes of the same request. Then one button takes back everything the agent did for it, over several files:
+
+```ts
+const done = await office.takeBack(request)
+```
+
+It gives `done`, `to_review` when somebody has worked on the same places since and the workspace shows the choice, or `left` when the person said no.
+
+To talk about what the person has selected, send `now.selection()` with the message. The agent reads it with `fetch`, the same `place` and the same `revision`, and finds the right cells even when somebody has added a row above them. For a chart, ask for `"what": "outline"`.
+
+## See all of it work
+
+`app/src/web/chat` is a small chat beside the workspace, and `app/src/server/example-agent.ts` is a script that plays its agent, so it needs no model. An administrator makes a key in Settings, under "Keys for your own application", and saves it as `office-key.json`. Start the server with `OFFICE_OTHER_ADDRESSES=http://localhost:4300`, then:
+
+```sh
+cd app && OFFICE_PAGE=chat pnpm build && cd ..
+node app/src/server/start-example-chat.ts office-key.json http://localhost:4100
+```
+
+## If your page has a content policy
+
+The workspace needs these, where `https://office.example.com` is your server:
+
+```
+script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;
+worker-src 'self' blob:; frame-src blob:; connect-src 'self' https://office.example.com wss://office.example.com
+```
+
+`frame-src blob:` is for the filings behind numbers. The browser shows those itself.
 
 ## Styling
 

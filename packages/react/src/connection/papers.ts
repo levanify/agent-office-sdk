@@ -12,7 +12,8 @@ export type Part = NonNullable<Fetched['outline']>[number]
 type CellShown = NonNullable<Fetched['cells']>[number][number]
 export interface Content { readonly text: readonly { readonly place: string; readonly text: string; readonly kind?: string | undefined }[]; readonly rows: readonly { readonly key: string; readonly cells: readonly { readonly key: string; readonly shown: CellShown }[] }[]; readonly more: boolean }
 export interface Comparison { readonly differences: readonly Difference[]; readonly more: boolean }
-export interface Draft { readonly id: string; readonly title: string | undefined; readonly revision: number; readonly places: readonly ReviewPlace[]; readonly state: Fetched['draftState']; readonly mayDecide: boolean; readonly handedOver: Fetched['handedOver']; readonly alsoIn: NonNullable<Fetched['alsoIn']> }
+interface Sides { readonly of: string; readonly differences: readonly Difference[]; readonly now: ReadonlyMap<string, SidesNow> }
+export interface Draft { readonly id: string; readonly title: string | undefined; readonly revision: number; readonly places: readonly ReviewPlace[]; readonly state: Fetched['draftState']; readonly mayDecide: boolean; readonly handedOver: Fetched['handedOver']; readonly alsoIn: NonNullable<Fetched['alsoIn']>; readonly sides: Sides | undefined }
 export interface Approval { readonly state: string; readonly title: string | undefined }
 export interface DownloadReady { readonly url: string | undefined; readonly approval: string | undefined; readonly copy: string; readonly notCurrent: ReplyOf<'download'>['notCurrent'] }
 export type DownloadFormat = 'office' | 'pdf' | 'png' | 'csv' | 'original'
@@ -74,14 +75,19 @@ export class Papers {
     return { differences: reply.differences ?? [], more: reply.next !== undefined }
   }
   async #draft(file: string, draft: string): Promise<Draft> {
-    const reply = await this.#wire.calls.act('fetch', { id: file, what: 'draft', draft, limit: 500 }), { clashes = [] } = reply
-    return { id: draft, title: reply.title, revision: reply.revision, state: reply.draftState, mayDecide: reply.youMay === 'decide', handedOver: reply.handedOver, alsoIn: reply.alsoIn ?? [], places: clashPlaces(clashes).length === 0 ? reviewed(clashes, [], new Map()) : await this.#sides(file, draft, clashes) }
+    const reply = await this.#wire.calls.act('fetch', { id: file, what: 'draft', draft, limit: 500 }), { clashes = [] } = reply, sides = clashPlaces(clashes).length === 0 ? undefined : await this.#sides(file, draft, clashes)
+    return {
+      id: draft, title: reply.title, revision: reply.revision, state: reply.draftState, mayDecide: reply.youMay === 'decide', handedOver: reply.handedOver, alsoIn: reply.alsoIn ?? [], sides,
+      places: sides === undefined ? reviewed(clashes, [], new Map()) : reviewed(clashes, sides.differences, sides.now),
+    }
   }
-  async #sides(file: string, draft: string, clashes: readonly Clash[]): Promise<readonly ReviewPlace[]> {
+  async #sides(file: string, draft: string, clashes: readonly Clash[]): Promise<Sides> {
+    const of = clashes.map(({ item }) => item).join(' '), before = this.draft.of(`${file} ${draft}`).view()
+    if (before.state === 'ready' && before.value.sides?.of === of) return before.value.sides
     const { differences } = await this.#compare(file, 0, undefined, draft), changed = new Set(differences.map((d) => d.place)), wanted = clashPlaces(clashes).slice(0, mostPlaces)
     let now: readonly (readonly [string, SidesNow])[] = []
     for (let at = 0; at < wanted.length; at += together) now = [...now, ...await Promise.all(wanted.slice(at, at + together).map(async (place) => [place, { main: await this.#shownAt(file, place), draft: changed.has(place) ? undefined : await this.#shownAt(file, place, draft) }] as const))]
-    return reviewed(clashes, differences, new Map(now))
+    return { of, differences, now: new Map(now) }
   }
   async #shownAt(id: string, place: string, draft?: string): Promise<Shown | undefined> {
     try {

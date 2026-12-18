@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 export const seriousKinds = ['a wrong number', 'a damaged file', 'lost work', 'something shown to the wrong person', 'a false approval'] as const
 export type Serious = (typeof seriousKinds)[number]
-const Words = z.string().trim().min(3).max(4_000), Id = z.string().regex(/^[a-z0-9][a-z0-9-]{2,80}$/)
+const Words = z.string().trim().min(1).max(4_000), Id = z.string().regex(/^[a-z0-9][a-z0-9-]{2,80}$/)
 
 const FromPeople = z.strictObject({
   id: Id, sender: z.enum(['person', 'nightly run']), did: Words, expected: Words, happened: Words,
@@ -27,3 +27,4 @@ export function readReport(text: string): Report {
   return bySender.data?.sender === 'product' ? FromProduct.parse(content) : FromPeople.parse(content)
 }
 export const idFrom = (day: string, words: string): string => `${day}-${words.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-').replaceAll(/^-|-$/g, '').slice(0, 50).replace(/-$/, '')}`
+export const today = (): string => new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10)

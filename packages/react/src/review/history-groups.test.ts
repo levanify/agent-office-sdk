@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PastChange } from '../connection/papers.ts'
-import { grouped, wordsOf } from './history-groups.ts'
+import { decisionsIn, grouped, wordsOf } from './history-groups.ts'
 
 const change = (revision: number, by: string, via: string, minute: number, request: string, says = `change ${revision}`): PastChange => ({ id: `h_${revision}`, revision, by, via, request, says, at: new Date(Date.UTC(2026, 11, 19, 9, minute)).toISOString() })
 
@@ -14,5 +14,11 @@ describe('the history as a person reads it', () => {
   })
   it('H01 says in words what an edit did, and calls an undo that was undone "put back"', () => {
     expect(['insertRows, insertRows, setCells', 'Type in C4', 'Took back: Took back: Type in C4', ''].map(wordsOf)).toEqual(['Insert rows, 2 times, set cells', 'Type in C4', 'Put back: Type in C4', 'Changed this file'])
+  })
+  it('T16 says who chose what in a merge, why and who handed it over, and counts what was only looked at', () => {
+    const agent = { by: 'Claude, for Ben', via: 'agent', why: 'It is signed', handedOverBy: 'Ada' }, ben = { by: 'Ben', via: 'web' }, both = ['main', 'draft'], one = ['draft']
+    expect(decisionsIn([{ ...agent, place: 'A!B6', choice: 'draft', choices: both }, { ...ben, place: 'A!B7', choice: 'main', choices: both }, { ...ben, place: 'A!B7', choice: 'draft', choices: one }, { ...agent, place: 'A!C1', choice: 'draft', choices: one }, { ...agent, place: 'A!C2', choice: 'draft', choices: one }, { ...ben, place: 'A!C3', choice: 'draft', choices: one }])).toEqual([
+      'A!B6: Claude, for Ben took the draft, because: It is signed. Handed over by Ada', 'A!B7: Ben kept what was in the file', 'Claude, for Ben looked at 2 more places and went on. Handed over by Ada', 'Ben looked at A!C3 and went on',
+    ])
   })
 })

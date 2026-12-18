@@ -20,7 +20,7 @@ export interface OpenFile {
   readonly shownAt: (place: Place) => string | undefined
   readonly valueAt: (address: string) => SourceValue | undefined
   readonly markOf: (place: Place) => string | undefined
-  readonly links: () => readonly PlacedLink[]
+  readonly links: (role?: Role) => readonly PlacedLink[]
   readonly cites: () => readonly CitedFile[]
   readonly changed: (recorded: Recorded, first: ReadonlySet<string>) => readonly ChangedPlace[]
   readonly differences: (after: Uint8Array) => readonly Difference[]
@@ -45,7 +45,7 @@ export type Registry = ReadonlyMap<string, Served>
 
 export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Writer>): Served {
   const open = (snapshot: Uint8Array): OpenFile => {
-    const file = new OpenArtifact<Reader, Writer>(type.core, snapshot)
+    const file = new OpenArtifact<Reader, Writer>(type.core, snapshot), shownTo = (role: Role): Reader => (role === 'editor' || role === 'owner' ? file.reader : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role)).reader)
     return {
       type: type.name,
       request: (edits, context, settle, guard) => file.request(edits, context, settle, guard),
@@ -64,14 +64,14 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       shownAt: (place) => type.shownAt(file.reader, place),
       valueAt: (address) => type.valueAt(file.reader, address),
       markOf: (place) => type.markOf(file.reader, place),
-      links: () => type.links(file.reader),
+      links: (role = 'owner') => type.links(shownTo(role)),
       cites: () => type.cites(file.reader),
       changed: (recorded, first) => type.changed(file.reader, recorded, first),
       differences: (after) => type.differences(file.reader, new OpenArtifact<Reader, Writer>(type.core, after).reader),
       guarded: () => type.guarded(file.reader),
       copy: (of) => type.copy(file.reader, of),
       snapshotFor: (role, cut) => type.snapshotFor(file.reader, role, cut),
-      shownTo: (role) => (role === 'editor' || role === 'owner' ? file.reader : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role)).reader),
+      shownTo,
       changeFor: (recorded, role) => type.changeFor(recorded, role, file.reader),
       signedBy: (edits) => type.signedBy?.(edits) ?? [],
     }

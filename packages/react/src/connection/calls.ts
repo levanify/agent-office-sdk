@@ -3,12 +3,13 @@ import { actions, refuse, type ActionName } from '@office/core'
 import type { Lifetime } from '@office/draw/editor'
 import type { Answered, Asked, Door } from './door.ts'
 import { Failure, failureFrom, unreadable } from './failure.ts'
+import { Described, fitted } from './older-server.ts'
 
 type Definition<Name extends ActionName> = (typeof actions)[Name]
 export type InputOf<Name extends ActionName> = Omit<z.input<Definition<Name>['input']>, 'changeId' | 'request' | 'seen'> & { readonly changeId?: string; readonly request?: string; readonly seen?: readonly string[] }
 type Replies = { readonly [Name in ActionName]: z.output<Definition<Name>['reply']> }
 export type ReplyOf<Name extends ActionName> = Replies[Name]
-const replies: Readonly<{ [Name in ActionName]: z.ZodType<Replies[Name]> }> = {
+const replies: { readonly [Name in ActionName]: z.ZodType<Replies[Name]> } = {
   search: actions.search.reply, fetch: actions.fetch.reply, download: actions.download.reply, open: actions.open.reply, upload: actions.upload.reply, create: actions.create.reply, edit: actions.edit.reply,
   undo: actions.undo.reply, restore: actions.restore.reply, merge: actions.merge.reply, share: actions.share.reply, delete: actions.delete.reply, decide: actions.decide.reply,
 }
@@ -16,6 +17,7 @@ const replies: Readonly<{ [Name in ActionName]: z.ZodType<Replies[Name]> }> = {
 const Refused = z.looseObject({ refused: z.string().optional(), reason: z.string().optional(), code: z.string().optional(), message: z.string().optional() })
 const Wrong = z.union([z.looseObject({ error: Refused }).transform((x) => x.error), Refused])
 const pauses: readonly number[] = [400, 1_200, 3_000]
+const mayBeOlder: readonly string[] = ['invalid', 'not_found', 'unsupported']
 const letters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 const worthAnotherTry: readonly number[] = [502, 503, 504]
 const reasonOf = (status: number): string => status === 401 ? 'signed_out' : status === 403 || status === 404 ? 'not_allowed' : status === 503 ? 'maintenance' : status >= 500 ? 'server' : 'invalid'
@@ -34,6 +36,7 @@ export class Calls {
   readonly #life: Lifetime
   readonly #signedOut: () => void
   #generation: string | undefined
+  #server: Promise<Described | undefined> | undefined
   constructor(door: Door, life: Lifetime, signedOut: () => void) {
     this.#door = door
     this.#life = life
@@ -45,13 +48,12 @@ export class Calls {
 
   async act<Name extends ActionName>(name: Name, input: InputOf<Name>): Promise<ReplyOf<Name>> {
     const action = actions[name], writes = action.kind !== 'reads'
-    const body = JSON.stringify(writes && input.changeId === undefined ? { ...input, changeId: this.freshChangeId() } : input)
-    const answer = await this.send({ method: 'POST', path: `/v1/${name}`, body })
-    return this.read(answer, replies[name])
+    const asked = writes && input.changeId === undefined ? { ...input, changeId: this.freshChangeId() } : input
+    return this.read(await this.#fitting(name, asked), replies[name])
   }
   readonly ask = async <Reply>(action: string, input: Readonly<Record<string, unknown>>, reply: z.ZodType<Reply>): Promise<Reply> => {
     if (!(action in actions)) throw new Failure('invalid', `There is no action called ${action}`)
-    return this.read(await this.send({ method: 'POST', path: `/v1/${action}`, body: JSON.stringify(input) }), reply)
+    return this.read(await this.#fitting(action, input), reply)
   }
   async send(asked: Asked): Promise<Answered> {
     for (const pause of pauses) {
@@ -71,6 +73,18 @@ export class Calls {
     return reply.data
   }
 
+  async #fitting(action: string, input: object): Promise<Answered> {
+    const asked: Readonly<Record<string, unknown>> = { ...input }, ask = (body: object): Promise<Answered> => this.send({ method: 'POST', path: `/v1/${action}`, body: JSON.stringify(body) })
+    try { return await ask(asked) } catch (error) {
+      if (!(error instanceof Failure) || !mayBeOlder.includes(error.reason)) throw error
+      const server = await (this.#server ??= this.#described()), fits = server === undefined ? undefined : fitted(server, action, asked)
+      if (fits === undefined) throw error
+      return ask(fits)
+    }
+  }
+  async #described(): Promise<Described | undefined> {
+    try { return await this.read(await this.send({ method: 'GET', path: '/v1/description' }), Described) } catch { this.#server = undefined; return undefined }
+  }
   async #checked(answer: Answered): Promise<Answered> {
     if (answer.status >= 200 && answer.status < 300) return answer
     const said = Wrong.safeParse(readJson(await answer.text()))

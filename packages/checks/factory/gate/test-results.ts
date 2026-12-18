@@ -23,7 +23,7 @@ function read(text: string, folder: string): Results {
   }
   return results
 }
-const atOnce = 40, ownTests = 'packages/checks/src/factory/'
+const atOnce = 20, ownTests = 'packages/checks/src/factory/'
 async function allTests(place: Place, allowed: Allowed): Promise<readonly string[]> {
   const { code, out } = await runClosed(place, ['node', 'node_modules/vitest/vitest.mjs', 'list', '--filesOnly'], allowed), files = out.split('\n').filter((line) => /^\S+\.(test|cases)\.tsx?$/.test(line) && ![ownTests, testsThatDriveChrome].some((folder) => line.startsWith(folder)))
   if (code !== 0 || files.length === 0) throw new Error(`The list of tests could not be made: ${out.slice(-1_500)}`)

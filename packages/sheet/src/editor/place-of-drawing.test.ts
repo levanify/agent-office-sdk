@@ -2,7 +2,8 @@ import { expect, it } from 'vitest'
 import { UserText } from '@office/core'
 import { contextOf, done, atNine, openSheet, calculated } from '../changing/on-the-rich-workbook.ts'
 import { writtenWorkbook } from '../calculator/written-workbook.ts'
-import { drawingOfPlace, pickOfPlace, startAt } from './choice-keys.ts'
+import { inFileOrder } from '@office/draw/editor'
+import { drawingOfPlace, orderOfPlace, pickOfPlace, startAt } from './choice-keys.ts'
 
 it('U05 a chart has an address that people read, and the address leads back to the chart', () => {
   const file = openSheet(calculated(writtenWorkbook({ sheets: { Plan: { A1: 1, A2: 2 }, 'Own plan': { A1: 1 } } }))), { reader } = file
@@ -23,4 +24,10 @@ it('U05 a chart has an address that people read, and the address leads back to t
   }
   expect(drawingOfPlace(reader, 'Plan!Nothing')).toBe(undefined)
   expect(startAt(reader, 'Plan!Nothing')).toMatchObject({ asked: false, drawing: undefined, sheet: { name: 'Plan' } })
+})
+
+it('C01 comments stand in the order of the sheets and their cells', () => {
+  const file = openSheet(calculated(writtenWorkbook({ sheets: { Plan: { A1: 1, B2: 2, A10: 3 }, Deals: { A1: 1 } } }))), { reader } = file
+  for (const at of ['Deals!A1', 'Plan!A10', 'Plan!B2', 'Plan!A2']) done(file.request([{ edit: 'addComment', at, text: at }], contextOf('u_1', at.replace(/\W/g, '')), atNine))
+  expect(inFileOrder(reader.margin.comments, (at) => orderOfPlace(reader, at)).map((c) => c.text)).toEqual(['Plan!A2', 'Plan!B2', 'Plan!A10', 'Deals!A1'])
 })

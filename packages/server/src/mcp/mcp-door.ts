@@ -1,4 +1,4 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { contractVersion, isRefusal, refuse, type Refusal } from '@office/core'
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { CallToolRequestSchema, ErrorCode, ListResourcesRequestSchema, ListToolsRequestSchema, McpError, ReadResourceRequestSchema, type CallToolResult } from '@modelcontextprotocol/sdk/types.js'
@@ -37,6 +37,7 @@ function serverFor(doors: Doors, who: Entered, key: string): Server {
       doors.report(error)
       return refuse(doors.mayTryAgain(error) ? 'again' : 'server', 'We could not finish this. Send the same again, with the same changeId. It is never done twice')
     })
+    await doors.whoUses.called(key, name, 'mcp', contractVersion).catch(doors.report)
     return isRefusal(reply) ? failedWith(reply) : shown(reply)
   })
   return server

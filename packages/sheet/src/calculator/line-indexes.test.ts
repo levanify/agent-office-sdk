@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isRefusal, replay, type Context } from '@office/core'
+import { isRefusal, type Context } from '@office/core'
 import { deleteRows } from '../edits/rows/delete-rows.ts'
 import { insertRows } from '../edits/rows/insert-rows.ts'
 import { moveCells } from '../edits/cells/move-cells.ts'
@@ -55,7 +55,8 @@ class Side {
     if (undo === undefined || isRefusal(undo)) return
     this.settle()
     if (!back) return
-    replay(putBack, this.book, undo.recorded)
+    const ready = putBack.confirm(this.book, undo.recorded), undone = isRefusal(ready) ? ready : ready.run(this.book)
+    if (isRefusal(undone)) throw new Error(undone.message)
     this.settle()
   }
   readonly answers = (): readonly string[] => this.book.sheets.flatMap((sheet) => [...sheet.filledRows].flatMap(([row, cells]) => [...cells].flatMap(([column, cell]) => cell.formula === undefined ? [] : [`${sheet.name}/${sheet.rows.positionOf(row)}/${column} ${JSON.stringify(shownValue(cell))} ${cell.result?.state}`])))

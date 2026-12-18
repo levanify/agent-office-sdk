@@ -1,5 +1,5 @@
 import { pictureLook, type Recolouring } from '@office/draw'
-import { at, child, childrenOf, elementsOf, numberAt, type Element } from '@office/ooxml'
+import { at, child, childrenOf, elementsOf, numberAt, shareAt, type Element } from '@office/ooxml'
 import { inkIn, type Ink, type Palette } from './colour.ts'
 import { cropOf, type Crop } from './picture.ts'
 import { readReference } from './relations.ts'
@@ -14,7 +14,7 @@ export type Fill =
   | { readonly kind: 'picture'; readonly media: string | undefined; readonly crop: Crop; readonly inset: Crop; readonly opacity: number; readonly recolour: readonly Recolouring[]; readonly tiles: Tiles | undefined; readonly notes: readonly string[] }
 const fills: readonly string[] = ['a:noFill', 'a:solidFill', 'a:gradFill', 'a:blipFill', 'a:pattFill', 'a:grpFill', 'p:blipFill']
 export const fillIn = (look: Element | undefined): Element | undefined => (look === undefined ? undefined : elementsOf(look).find((e) => fills.includes(e.name)))
-const share = (e: Element | undefined, name: string, otherwise = 0): number => (numberAt(e, name) ?? otherwise) / 100_000
+const share = (e: Element | undefined, name: string, otherwise = 0): number => shareAt(e, name) ?? otherwise
 const black: Ink = { colour: '#000000', opacity: 1 } as const, white: Ink = { colour: '#FFFFFF', opacity: 1 } as const
 
 export function readFill(e: Element, palette: Palette, holder?: Ink): Fill {
@@ -42,6 +42,6 @@ function picture(e: Element, palette: Palette, holder: Ink | undefined): Fill {
   return {
     kind: 'picture', media: reference === undefined || reference.external ? undefined : reference.target, crop: cropOf(e), inset: { left: share(inset, 'l'), top: share(inset, 't'), right: share(inset, 'r'), bottom: share(inset, 'b') },
     opacity, recolour, notes: reference?.external === true ? ['A picture that is kept outside the file is not shown', ...notes] : notes,
-    tiles: tile === undefined ? undefined : { across: share(tile, 'sx', 100_000), down: share(tile, 'sy', 100_000), x: (numberAt(tile, 'tx') ?? 0) / 12_700, y: (numberAt(tile, 'ty') ?? 0) / 12_700, align: tile.attributes['algn'] ?? 'tl', flip: tile.attributes['flip'] ?? 'none' },
+    tiles: tile === undefined ? undefined : { across: share(tile, 'sx', 1), down: share(tile, 'sy', 1), x: (numberAt(tile, 'tx') ?? 0) / 12_700, y: (numberAt(tile, 'ty') ?? 0) / 12_700, align: tile.attributes['algn'] ?? 'tl', flip: tile.attributes['flip'] ?? 'none' },
   }
 }

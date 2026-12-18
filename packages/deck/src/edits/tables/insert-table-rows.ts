@@ -16,9 +16,9 @@ export const insertTableRows = defineEdit<DeckReader, Deck>()({
     const now = rowsOf(place.table).length, count = input.count ?? Math.max(1, input.content?.length ?? 0)
     if (input.before > now + 1) return refuse('invalid', `That table has ${now} rows`)
     const table = withInsertedRows(place.table, input.before - 1, count, context)
-    if (input.content === undefined) return changes(deck, tableChanges(place, table))
+    if (input.content === undefined) return changes(deck, tableChanges(deck, place, table))
     const written = writtenCells(deck, { ...place, table }, { top: input.before - 1, bottom: input.before - 2 + count, left: 0, right: gridOf(table).length - 1 }, input.content, context)
-    return isRefusal(written) ? written : changes(deck, [...tableChanges(place, written.table), ...written.linked])
+    return isRefusal(written) ? written : changes(deck, [...tableChanges(deck, place, written.table), ...written.linked])
   },
   example: { table: 'Slide 1/Table 3', before: 2, content: [['2025', '98']] },
 })

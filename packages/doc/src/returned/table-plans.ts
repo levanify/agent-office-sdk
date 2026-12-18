@@ -90,8 +90,8 @@ function rowArrival(cmp: Comparison, where: Where, table: BlockId, { behind, mad
   const [anchor] = mineIds(cmp, behind?.blocks ?? []), seat = (now: DocReader): Place | undefined => { if (behind === undefined) return { inside: table, after: null }; const parent = anchor === undefined ? undefined : now.storyOf(anchor)?.pathTo(anchor).at(-2), inside = parent === undefined ? undefined : idOf(parent); return anchor === undefined || inside === undefined ? undefined : { inside, after: anchor } }
   const ids = moved === undefined ? [] : mineIds(cmp, moved.gave.flatMap((u) => u.blocks))
   return { about: ids[0] ?? anchor ?? table, run: (making, now) => {
-    const to = seat(now), rows = moved === undefined ? new Carried(cmp, making, where.came).blocks(made.flatMap((u) => u.blocks)) : foundIn(now, ids)
-    return to === undefined || rows.length === 0 ? notThere : { steps: [...(moved === undefined ? [] : [{ kind: 'take' as const, ids: [...ids] }]), putting(to, rows)], asks: [] }
+    const to = seat(now), there = ids.filter((id) => now.find(id) !== undefined), rows = moved === undefined ? new Carried(cmp, making, where.came).blocks(made.flatMap((u) => u.blocks)) : []
+    return to === undefined || there.length + rows.length === 0 ? notThere : { steps: [moved === undefined ? putting(to, rows) : { kind: 'move', ids: there, ...to }], asks: [] }
   } }
 }
 function rowsGone(cmp: Comparison, table: BlockId, units: readonly Unit[]): Planned {

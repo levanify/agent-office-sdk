@@ -7,6 +7,7 @@ import { ownId } from '../model/names.ts'
 import { kindOfRelation, readReference, referenceTo, relationTypes, type PartRelation } from '../model/relations.ts'
 import { aboutShape } from '../model/shape-tree.ts'
 import { isSilent, withoutUnseen } from '../model/shown-shapes.ts'
+import { formOf } from './deck-forms.ts'
 
 const allowed = /^image\/|\.presentationml\.(presentation|slide|slideLayout|slideMaster|slideshow|template|tableStyles)(\.main)?\+xml$|\.drawingml\.(chart|diagram\w+)\+xml$|\.theme(Override)?\+xml$|ms-office\.(chartex|chartstyle|chartcolorstyle|drawingml\.diagramDrawing)\+xml$|ms-powerpoint\.(presentation|slideshow|template)\.macroEnabled\.main\+xml$/
 const keptExtensions: ReadonlySet<string> = new Set(['{96DAC541-7B7A-43D3-8B79-37D633B846F1}', '{0D108BD9-81ED-4DB2-BD59-A6C34878D82A}', '{9D8B030D-6E8A-4147-A177-3AD203B41FA5}', '{521415D9-36F7-43E2-AB2F-B90AF26B5E84}', '{02D57815-91ED-43cb-92C2-25804820EDAC}', '{CE6537A1-D6FC-4f65-9D91-7224C49458BB}'])
@@ -70,7 +71,7 @@ function withoutLostTiming(tree: Element): Element {
 export const cleanPictures = (cut?: PictureCutter): ShownPictures => new ShownPictures('ppt/media', cut)
 export function cleanPart(part: Part, deck: DeckReader, pictures: ShownPictures): Part | undefined {
   if (!mayGo(part.type)) return undefined
-  const type = part.type.replace(/^application\/vnd\.ms-powerpoint\.(\w+)\.macroEnabled\.main\+xml$/, 'application/vnd.openxmlformats-officedocument.presentationml.$1.main+xml')
+  const type = formOf(part.type)?.plain ?? part.type
   if (!part.type.endsWith('xml') || part.type === 'image/svg+xml') return { ...part, type, relations: [] }
   const whole = treeOf(part), tree = /^p:sld(?:Layout|Master)?$/.test(whole.name) ? withoutUnseen(whole, deck.size) : whole, still = tree.name === 'p:sld' ? withChildren(tree, tree.children.filter((c) => !isElement(c) || c.name !== 'p:timing' || !hasTarget(c))) : tree
   const shown = pictures.shown(cleaned(still, deck), (value) => bytesAt(deck, value), (path) => referenceTo(relationTypes.image, path)), next = withTree(part, tree.name === 'p:sld' ? withoutLostTiming(shown) : shown), relations = next.relations.filter((r) => r.referenced || (!r.external && kindOfRelation(r.type) !== 'slide' && !isPicture(deck.part(r.target)?.type ?? '') && mayGo(deck.part(r.target)?.type ?? '')))

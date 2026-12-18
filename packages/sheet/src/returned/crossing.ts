@@ -8,6 +8,8 @@ const quoted = /("(?:[^"]|"")*"|'(?:[^']|'')*')/
 const evenly = (text: string): string => text.split(quoted).map((piece, i) => (i % 2 === 1 ? piece : piece.replace(/\s+/g, '').toUpperCase().replaceAll('TRUE()', 'TRUE').replaceAll('FALSE()', 'FALSE'))).join('')
 const rowNames: ReadonlySet<string> = new Set(['fromRow', 'toRow', 'row']), columnNames: ReadonlySet<string> = new Set(['fromColumn', 'toColumn', 'column'])
 
+const quietly = (xml: string): string => xml.replace(/\s(?:priority|dxfId|id|xr:uid|uid)="[^"]*"/g, '').replace(/<((?:\w+:)?(?:formula|f|sqref))>[^<]*<\/\1>/g, '<$1/>')
+
 export class Crossing {
   readonly #from: WorkbookReader
   readonly #to: WorkbookReader
@@ -56,7 +58,7 @@ export class Crossing {
     const stored = StoredFormula.safeParse(value)
     if (stored.success) return this.said(home, loadFormula(stored.data))
     return [...new Map<string, unknown>(Object.entries(value))].flatMap(([name, its]): readonly (readonly [string, unknown])[] => {
-      const next = typeof its === 'number' || name === 'rowBreaks' || name === 'columnBreaks' ? this.#field(home, name, its) : this.canonical(home, its)
+      const next = name === 'kept' && typeof its === 'string' ? quietly(its) : typeof its === 'number' || name === 'rowBreaks' || name === 'columnBreaks' ? this.#field(home, name, its) : this.canonical(home, its)
       return next === undefined ? [] : [[name, next]]
     }).sort(([a], [b]) => (a < b ? -1 : 1))
   }

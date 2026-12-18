@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isRefusal, replay, type Context } from '@office/core'
+import { isRefusal, type Context } from '@office/core'
 import { writtenWorkbook } from '../../calculator/written-workbook.ts'
 import { columnPixels, digitOf } from '../../model/column-width.ts'
 import { columnKey, rowKey } from '../../model/ids.ts'
@@ -39,7 +39,8 @@ describe('a picture when a column before it changes', () => {
     expect(now.columnLeft).not.toBe(was.columnLeft)
     expect(now.width).toBe(was.width)
     expect(now.left - was.left).toBe(follows === 'nothing' ? 0 : now.columnLeft - was.columnLeft)
-    replay(putBack, book, undo.recorded)
+    const ready = putBack.confirm(book, undo.recorded)
+    expect(isRefusal(ready) ? ready : isRefusal(ready.run(book))).toBe(false)
     expect(JSON.stringify(book.sheets[0]?.parts.drawings)).toBe(anchor)
   })
 })

@@ -1,4 +1,4 @@
-import { at, child, element, isElement, numberAt, withChild, withChildren, type Element } from '@office/ooxml'
+import { at, child, element, isElement, shareAt, withChild, withChildren, type Element } from '@office/ooxml'
 import { order } from './order.data.ts'
 import { turnedPoint, type Box, type ShapePosition } from './position.ts'
 import { referenceTo, relationTypes } from './relations.ts'
@@ -9,7 +9,7 @@ export const stretchedPicture = (name: 'a:blipFill' | 'p:blipFill', path: string
 export interface Crop { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
 export const noCrop: Crop = { left: 0, top: 0, right: 0, bottom: 0 } as const
 export function cropOf(fill: Element | undefined): Crop {
-  const e = child(fill, 'a:srcRect'), part = (name: string): number => (numberAt(e, name) ?? 0) / 100_000
+  const e = child(fill, 'a:srcRect'), part = (name: string): number => shareAt(e, name) ?? 0
   return { left: part('l'), top: part('t'), right: part('r'), bottom: part('b') }
 }
 export function withCrop(fill: Element, crop: Crop): Element {

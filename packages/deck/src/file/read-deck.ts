@@ -8,6 +8,7 @@ import { kindOfRelation, type PartRelation } from '../model/relations.ts'
 import { withShapeIds } from '../model/shape-tree.ts'
 import type { Section, SlideEntry } from '../model/slides.ts'
 import { readOwn, type OwnData } from './own-data.ts'
+import { formOf } from './deck-forms.ts'
 
 export const contentTypes = '[Content_Types].xml'
 export const rootPart = ''
@@ -17,6 +18,10 @@ const related = (parts: ReadonlyMap<string, Part>, path: string, kind: string): 
 const raw = (relations: ReturnType<OfficePackage['relations']>): readonly PartRelation[] => relations.map((r) => ({ ...r, referenced: false }))
 
 const plainPath = (path: string): string => path.replace(/%([0-9a-fA-F]{2})/g, (_, code: string) => String.fromCharCode(Number.parseInt(code, 16))).replace(/#.*$/, '')
+export function saysSame(path: string, file: Uint8Array, relations: readonly PartRelation[]): boolean {
+  const said = new OfficePackage(new Map([[relationsPath(path), file]])).relations(path), plain = (target: string): string => plainPath(target).toLowerCase()
+  return said.length === relations.length && said.every((r, i) => { const now = relations[i]; return now !== undefined && r.id === now.id && r.type === now.type && r.external === now.external && plain(r.target) === plain(now.target) })
+}
 function reachable(parts: ReadonlyMap<string, Part>): ReadonlySet<string> {
   const seen = new Set<string>(), waiting = [rootPart]
   for (let path = waiting.pop(); path !== undefined; path = waiting.pop()) {
@@ -69,11 +74,12 @@ function slidesIn(main: Element, sections: ReadonlyMap<string, string>, parts: R
 export function readDeck(bytes: Uint8Array, title?: string): OpenedDeck {
   const file = OfficePackage.open(bytes), parts = new Map(partsIn(file)), notes: string[] = []
   const main = related(parts, rootPart, 'officeDocument'), mainPart = main === undefined ? undefined : parts.get(main)
-  if (main === undefined || mainPart === undefined || !/presentationml/.test(mainPart.type)) throw new NotAnOfficeFile('This is not a PowerPoint file')
+  if (main === undefined || mainPart === undefined || formOf(mainPart.type) === undefined) throw new NotAnOfficeFile('This is not a PowerPoint file')
   const own = readOwn(parts, main)
   if (own.broken) notes.push('Our comments and links in this file could not be read, and were left out')
   const base = new Deck({ title: '', savedTitle: '', main, slides: [], sections: [], parts, margin: new Margin() }), tree = base.tree(main)
   if (tree === undefined || tree.name !== 'p:presentation') throw new NotAnOfficeFile('This is not a PowerPoint file')
+  for (const [path, part] of parts) if (part.loose !== true && part.type.endsWith('+xml') && base.tree(path) === undefined) throw new NotAnOfficeFile('A part of this file is empty, so we cannot read it')
   const { sections, slides: inSections } = sectionsIn(tree), slides = slidesIn(tree, inSections, parts, own)
   if (slides.length < childrenOf(at(tree, 'p:sldIdLst'), 'p:sldId').length) notes.push('A slide is named in the file and is not there. It was left out')
   const listed = new Set<string>(slides.map((s) => s.path))

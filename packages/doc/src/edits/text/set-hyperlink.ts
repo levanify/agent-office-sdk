@@ -6,7 +6,7 @@ import type { Doc, DocReader } from '../../model/doc.ts'
 import { paragraphsIn } from '../../model/flow.ts'
 import { relinked } from '../../model/link-tree.ts'
 import { Making } from '../../model/making.ts'
-import { At, found, stretchOf, textAt, TextPart, type FoundBlock, type Invalid } from '../../model/targets.ts'
+import { At, found, stretchAt, textAt, TextPart, type FoundBlock, type Invalid } from '../../model/targets.ts'
 import { restyled } from '../../model/text-changes.ts'
 import { spreadOver } from '../../model/text-steps.ts'
 import { idOf, put, setting } from '../../model/tree.ts'
@@ -26,7 +26,7 @@ export const setHyperlink = defineEdit<DocReader, Doc>()({
   resolve: (doc, input, context) => {
     const place = textAt(doc, input.at), { to } = input
     if (isRefusal(place)) return place
-    const at = found(doc, input.at), stretch = stretchOf(place.text, input.part, isRefusal(at) ? undefined : at.spot.words), making = new Making(doc, context, doc.storyOf(place.id)?.path)
+    const stretch = stretchAt(place, input.part), making = new Making(doc, context, doc.storyOf(place.id)?.path)
     if (isRefusal(stretch)) return stretch
     if (to !== null && stretch.to <= stretch.from) return refuse('invalid', 'There are no words there to make a link of')
     const web = to === null || /^[a-z][a-z0-9+.-]*:/i.test(to) ? undefined : targetOf(doc, to)

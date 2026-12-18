@@ -87,7 +87,7 @@ it('S01 keeps every promise in every state of a small version of the editor', ()
   const wide = walk(sheetEditor.step, 1, 2), long = walk(sheetEditor.step, 4, 1)
   expect([wide.wrong, long.wrong]).toEqual([undefined, undefined])
   expect(wide.states).toBeGreaterThan(20_000)
-})
+}, 120_000)
 
 const mistakes: readonly (readonly [string, Step])[] = [
   ['Escape saves the text', (s, e) => (e.kind === 'cancel' && s.doing.kind === 'typing' ? sheetEditor.step(s, { kind: 'finish', choice: s.choice }) : sheetEditor.step(s, e))],

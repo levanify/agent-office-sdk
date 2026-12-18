@@ -15,6 +15,7 @@ export function bothOrders(start: Uint8Array, first: readonly RawEdit[], second:
   const a = did(new OpenArtifact<DocReader, Doc>(doc, start), first, contextFrom('a')), b = did(new OpenArtifact<DocReader, Doc>(doc, start), second, contextFrom('b'))
   return { one: after(start, a, b), other: after(start, b, a) }
 }
+export const inBothOrders = (...asked: Parameters<typeof bothOrders>): readonly [Met, Met] => { const { one, other } = bothOrders(...asked); return [one, other] }
 export type UndoneEarlier = { readonly kind: 'refused'; readonly reason: string } | { readonly kind: 'undone'; readonly file: OpenDocument }
 export function undoneAfter(start: Uint8Array, first: readonly RawEdit[], second: readonly RawEdit[]): UndoneEarlier {
   const file = new OpenArtifact<DocReader, Doc>(doc, start), context = contextFrom('a'), early = did(file, first, context), late = did(file, second, context)

@@ -47,6 +47,7 @@ export class Taking {
     return !('refusal' in also)
   }
   readonly steps = (steps: readonly Step[], what: string): void => { if (steps.length > 0 && !this.put('putBack', { steps })) this.note(`${what} was not taken over, as it does not fit this file`) }
+  readonly trial = (edit: string, recorded: unknown): void => { this.mine.accept([{ edit, version: 1, recorded }], undefined, {}, 'undo') }
   readonly calculate = (): void => { this.mine.settle({ now: this.#now, fresh: 'no' }) }
   #keep(done: Recorded): void { this.#edits = [...this.#edits, ...done.edits] }
 }

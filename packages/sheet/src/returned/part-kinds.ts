@@ -32,20 +32,22 @@ function paired<T>(old: readonly T[], now: readonly T[], keys: readonly ((item: 
   return oldOf
 }
 export interface Three<T> { readonly mine: readonly T[]; readonly gave: Side<T>; readonly came: Side<T> }
-export function swapsFor<T extends object>({ mine, gave, came }: Three<T>, { kind, own, near, withId }: Listed<T>, nextId: () => string): readonly Swap<T>[] {
+export interface Swapped<T> { readonly swaps: readonly Swap<T>[]; readonly now: readonly T[] }
+export function swapsFor<T extends object>({ mine, gave, came }: Three<T>, { kind, own, near, withId }: Listed<T>, nextId: () => string): Swapped<T> {
   const said = (item: T, { crossing, sheet }: Side<T>): string => JSON.stringify(crossing.canonical(sheet, without(item, own))), over = (item: T, { crossing, sheet }: Side<T>): T => kind.read(crossing.value(sheet, item))
   const gaveAs = new Map(gave.list.map((g) => [g, over(g, gave)])), cameAs = new Map(came.list.map((c) => [c, over(c, came)])), near_ = (as: ReadonlyMap<T, T>) => (item: T): string => near(as.get(item) ?? item)
   const gaveOf = paired(gave.list, came.list, [(i, isOld) => said(i, isOld ? gave : came), (i, isOld) => near_(isOld ? gaveAs : cameAs)(i)])
-  const plain = (i: T): string => JSON.stringify(without(i, own)), mineOf = paired(mine, gave.list, [(i, isOld) => plain(isOld ? i : gaveAs.get(i) ?? i), (i, isOld) => near(isOld ? i : gaveAs.get(i) ?? i)]), stays = new Set(gaveOf.values()), swaps: Swap<T>[] = []
+  const plain = (i: T): string => JSON.stringify(without(i, own)), mineOf = paired(mine, gave.list, [(i, isOld) => plain(isOld ? i : gaveAs.get(i) ?? i), (i, isOld) => near(isOld ? i : gaveAs.get(i) ?? i)]), stays = new Set(gaveOf.values()), swaps: Swap<T>[] = [], now: T[] = []
   for (const g of gave.list) { const here = mineOf.get(g); if (!stays.has(g) && here !== undefined) swaps.push({ from: here }) }
   for (const c of came.list) {
     const was = gaveOf.get(c), here = was === undefined ? undefined : mineOf.get(was), from = was === undefined ? undefined : gaveAs.get(was), to = cameAs.get(c)
-    if (to === undefined || was !== undefined && said(c, came) === said(was, gave)) continue
-    if (from === undefined || here === undefined) swaps.push({ to: withId === undefined ? to : kind.read(withId(to, nextId())) })
-    else if (kind.key(here) === kind.key(kind.read(keeping(to, here, own)))) swaps.push({ from: kind.read(keeping(from, here, own)), to: kind.read(keeping(to, here, own)) })
+    if (to === undefined || was !== undefined && said(c, came) === said(was, gave)) { if (here !== undefined) now.push(here); continue }
+    if (from === undefined || here === undefined) { const fresh = withId === undefined ? to : kind.read(withId(to, nextId())); swaps.push({ to: fresh }); now.push(fresh); continue }
+    now.push(kind.read(keeping(to, here, own)))
+    if (kind.key(here) === kind.key(kind.read(keeping(to, here, own)))) swaps.push({ from: kind.read(keeping(from, here, own)), to: kind.read(keeping(to, here, own)) })
     else swaps.push({ from: here }, { to: kind.read(keeping(to, here, own)) })
   }
-  return swaps
+  return { swaps, now }
 }
 const without = (item: object, own: ReadonlySet<string>): Readonly<Record<string, unknown>> => Object.fromEntries(Object.entries(item).filter(([name, value]: [string, unknown]) => !own.has(name) && value !== undefined))
 function keeping(item: object, here: object, own: ReadonlySet<string>): Readonly<Record<string, unknown>> {

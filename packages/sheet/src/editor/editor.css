@@ -1,14 +1,11 @@
 .ao-sheet { --grid: #11734a; position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; background: var(--paper); overflow: hidden; anchor-scope: --ao-field; --accent: #11734a; --accent-soft: #e1efe8; }
 .ao-sheet-bar { flex: none; gap: 1px; }
-.ao-panel-room { display: contents; }
 .ao-sheet-bar > * { flex: none; }
 .ao-sheet-bar { container: ao-sheet-bar / inline-size; }
-.ao-bar-part { display: flex; align-items: center; gap: 1px; }
-.ao-bar-more, .ao-bar-more [data-until] { display: none; }
 @container ao-sheet-bar (width < 1290px) { .ao-bar-part[data-until="1"] { display: none; } .ao-bar-more, .ao-bar-more [data-until="1"] { display: block; } }
 @container ao-sheet-bar (width < 1190px) { .ao-bar-part[data-until="2"] { display: none; } .ao-bar-more [data-until="2"] { display: block; } }
-@container ao-sheet-bar (width < 1060px) { .ao-bar-part[data-until="3"] { display: none; } .ao-bar-more [data-until="3"] { display: block; } }
-@container ao-sheet-bar (width < 860px) { .ao-bar-part[data-until="4"] { display: none; } }
+@container ao-sheet-bar (width < 1085px) { .ao-bar-part[data-until="3"] { display: none; } .ao-bar-more [data-until="3"] { display: block; } }
+@container ao-sheet-bar (width < 885px) { .ao-bar-part[data-until="4"] { display: none; } }
 .ao-formula-bar { position: relative; z-index: 4; flex: none; display: flex; align-items: stretch; height: 30px; border-bottom: 1px solid var(--line); background: var(--paper); }
 .ao-name-box { display: flex; align-items: center; width: 132px; border-inline-end: 1px solid var(--line); }
 .ao-name-box input { flex: 1; min-width: 0; height: 100%; padding: 0 4px 0 12px; border: 0; background: transparent; outline: none; font-variant-numeric: tabular-nums; }
@@ -54,48 +51,26 @@
 .ao-tab:hover { background: var(--hover); }
 .ao-tab[aria-selected="true"] { background: var(--paper); color: var(--accent); font-weight: 600; margin-top: -1px; height: calc(100% + 1px); }
 .ao-tab-name { align-self: center; height: 24px; margin: 0 6px; padding: 0 8px; border: 0; border-radius: 4px; box-shadow: 0 0 0 2px var(--accent); outline: none !important; field-sizing: content; }
-.ao-status { flex: 1 1 auto; display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-width: 0; padding: 0 8px 0 14px; color: var(--ink-2); font-size: 12px; }
-.ao-status-word { display: inline-flex; align-items: center; gap: 6px; margin-inline-end: auto; padding: 0; border: 0; background: transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ao-status-word[data-kind="warn"] { color: var(--warn); }
+.ao-sheet-foot .ao-status { flex: 1 1 auto; height: auto; border: 0; background: none; }
 .ao-status-more { margin-inline-end: 0; }
-.ao-notice { color: var(--ink); }
 .ao-sums { display: flex; gap: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ao-sums button { padding: 3px 7px; border: 0; border-radius: 4px; background: transparent; color: var(--ink); }
 .ao-sums button:hover { background: var(--hover); }
 .ao-sums span { color: var(--ink-3); }
-.ao-zoom { display: flex; align-items: center; flex: none; }
-.ao-zoom .ao-press { height: 24px; min-width: 24px; padding: 0 4px; font-size: 12px; }
-.ao-kept-text { margin: 10px 0 0; padding: 8px 10px; border-radius: var(--radius-s); background: var(--desk); font: var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 30vh; overflow: auto; }
 .ao-filter { width: 260px; padding: 6px; }
 .ao-filter-search { width: 100%; margin: 4px 0; height: 30px; }
 .ao-filter-values { max-height: 230px; overflow: auto; border-block: 1px solid var(--line); }
 .ao-filter-more { margin: 6px 10px 0; }
 .ao-filter-buttons { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 2px 2px; }
-.ao-sheet-middle .ao-panel { flex: none; }
-.ao-list > .ao-jump { margin-inline: -8px; width: calc(100% + 16px); }
 .ao-sample { padding: 8px 10px; border-radius: var(--radius-s); background: var(--desk); min-height: 34px; text-align: end; font-variant-numeric: tabular-nums; }
 .ao-format-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 4px; }
 .ao-format-names .ao-item { height: auto; min-height: 28px; padding-inline: 8px; line-height: 1.25; }
 .ao-item[aria-pressed="true"], .ao-item[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
 .ao-code { padding: 8px 10px; border-radius: var(--radius-s); background: var(--desk); font: var(--mono); }
-.ao-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .ao-listed { display: flex; align-items: center; margin-inline: -8px; border-radius: var(--radius-s); }
 .ao-listed .ao-press { flex: none; opacity: 0; }
 .ao-listed:hover .ao-press, .ao-listed:focus-within .ao-press { opacity: 1; }
 .ao-listed:hover { background: var(--hover); }
-.ao-jump { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; flex: 1; min-width: 0; width: 100%; padding: 5px 8px; border: 0; border-radius: var(--radius-s); background: transparent; text-align: start; }
-.ao-panel-part > .ao-jump { margin-inline: -8px; width: calc(100% + 16px); }
-.ao-jump:hover:not(:disabled) { background: var(--hover); }
-.ao-jump b { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ao-jump span { grid-column: 1 / -1; color: var(--ink-2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ao-jump em { grid-row: 1; grid-column: 2; color: var(--ink-3); font-style: normal; font-size: 12px; font-variant-numeric: tabular-nums; }
-.ao-thread { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); }
-.ao-thread[data-open="no"] { opacity: .7; }
-.ao-link-words { padding: 0; border: 0; background: transparent; color: var(--accent); font-weight: 550; }
-.ao-said-by { position: relative; }
-.ao-said-by .ao-press { position: absolute; inset: -5px -4px auto auto; height: 24px; min-width: 24px; opacity: 0; color: var(--ink-3); }
-.ao-said-by:hover .ao-press, .ao-said-by:focus-within .ao-press { opacity: 1; }
-.ao-said-by p { margin: 2px 0 0; white-space: pre-wrap; }
 .ao-levels, .ao-stack { display: flex; flex-direction: column; gap: 12px; }
 .ao-levels { margin-block: 10px; }
 .ao-level { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }

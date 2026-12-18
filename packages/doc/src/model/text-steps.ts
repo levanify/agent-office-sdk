@@ -1,5 +1,6 @@
 import type { NonEmpty } from '@office/core'
 import type { Element } from '@office/ooxml'
+import { carriedBetween } from './carried-anchors.ts'
 import type { DocReader } from './doc.ts'
 import type { BlockId } from './ids.ts'
 import type { Step } from './steps.ts'
@@ -36,7 +37,7 @@ export function rewritten(doc: DocReader, paragraphs: NonEmpty<Element>, stretch
 }
 export function stepsBetween(doc: DocReader, before: readonly Element[], after: readonly Element[]): readonly Step[] {
   const had = new Set(before), known = new Set(before.flatMap((e) => idOf(e) ?? [])), stays = new Set(after.flatMap((e) => idOf(e) ?? []))
-  const steps: Step[] = [...insteadOf(doc, after.filter((e) => { const id = idOf(e); return id !== undefined && known.has(id) && !had.has(e) }))]
+  const steps: Step[] = [...carriedBetween(doc, before, after), ...insteadOf(doc, after.filter((e) => { const id = idOf(e); return id !== undefined && known.has(id) && !had.has(e) }))]
   let behind: BlockId | undefined, group: readonly Element[] = []
   const flush = (): void => {
     const seat = behind === undefined ? undefined : seatAfter(doc, behind)

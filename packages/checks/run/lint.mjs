@@ -1,8 +1,10 @@
 import { spawnSync } from 'node:child_process'
+import { checkTypes } from '../lint/by-type.mjs'
 import { check, rules } from '../lint/rules.mjs'
 import { judgePath } from '../lint/places.mjs'
 import { parse } from '../lint/parse.mjs'
 import { read, root, sourceFiles } from '../lint/source.mjs'
+import { openProject } from '../lint/types.mjs'
 
 const only = process.argv.slice(2)
 const exceptions = JSON.parse(read('exceptions.json'))
@@ -12,13 +14,15 @@ for (const e of late) console.log(`exceptions.json: the exception for ${e.file} 
 const excused = (file, rule) => exceptions.some((e) => e.rule === rule && (e.file === file || e.file.endsWith('/*') && file.startsWith(e.file.slice(0, -1))))
 let found = late.length
 const say = (file, line, rule, message) => { if (excused(file, rule)) return; found++; console.log(`${file}:${line} [${rule}] ${message}`) }
-for (const file of sourceFiles(only)) {
-  const bad = judgePath(file)
-  if (bad) say(file, 1, 'known-place', bad)
-  if (file.endsWith('.md')) continue
-  const text = read(file), source = parse(file, text)
-  for (const hit of check(source, { file }, rules.filter((r) => !(bad && r.id === 'known-place')))) say(file, text.slice(0, hit.at).split('\n').length, hit.rule, hit.message)
-}
+const paths = sourceFiles(only), bad = new Map(paths.flatMap((file) => { const problem = judgePath(file); return problem === undefined ? [] : [[file, problem]] }))
+for (const [file, problem] of bad) say(file, 1, 'known-place', problem)
+const types = openProject(root), code = paths.filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.d.ts')), known = types.sourcesOf(code)
+const files = code.map((file, i) => ({ file, source: known[i] ?? parse(file, read(file)), isTyped: known[i] !== undefined })), reached = types.importsOf(files.filter((f) => f.isTyped))
+const lineOf = (source, at) => source.text.slice(0, at).split('\n').length
+for (const { file, source } of files) for (const hit of check(source, { file, found: (what) => reached.get(`${file} ${what}`) }, rules.filter((r) => !(bad.has(file) && r.id === 'known-place')))) say(file, lineOf(source, hit.at), hit.rule, hit.message)
+const sources = new Map(files.map((f) => [f.file, f.source]))
+for (const hit of checkTypes(files.filter((f) => f.isTyped), types)) say(hit.file, lineOf(sources.get(hit.file), hit.at), hit.rule, hit.message)
+types.close()
 const ox = spawnSync('node_modules/.bin/oxlint', ['--type-aware', '--format', 'unix', ...(only.length ? only : ['packages', 'app'])], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 })
 if (ox.status !== 0) { found++; console.log((ox.stdout + ox.stderr).trim().replaceAll(`${root}`, '')) }
 console.log(found === 0 ? `lint: no problems (${rules.length} own rules, and Oxlint)` : `lint: ${found} problems`)

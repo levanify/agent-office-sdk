@@ -36,7 +36,7 @@ export function updatedLinks(file: HasMargin, { links, oldIsFine }: z.infer<type
   for (const link of new Set(named)) {
     if (link.kind === 'embeds') continue
     if (links === 'all' && context.linked(link.artifact, sourceOfLink(link)) === undefined) continue
-    const { format, ...old } = link, made = linkFrom(context, { ...old, address: sourceOfLink(link), oldIsFine, ...(format === undefined ? {} : { format }) })
+    const { format: _before, ownFormat, ...old } = link, made = linkFrom(context, { ...old, address: sourceOfLink(link), oldIsFine, ...(ownFormat === undefined ? {} : { format: ownFormat }) })
     if (isRefusal(made)) return made
     next.push({ ...made, kind: link.kind })
   }

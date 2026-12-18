@@ -13,7 +13,7 @@ const nothing = (): Uint8Array => Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 
 const fileLike = /[\\/].*\.\w{2,5}$|^[A-Za-z]:\\|^\\\\|^file:|\.(?:png|jpe?g|gif|bmp|tiff?|webp|svg|[ew]mf|heic|pdf|psd)$/i
 type Sides = Readonly<Record<(typeof sides)[number], string>>
 type PartIn = (said: string) => number | undefined
-const officeSides: Sides = { left: 'l', top: 't', right: 'r', bottom: 'b' }, oldSides: Sides = { left: 'cropleft', top: 'croptop', right: 'cropright', bottom: 'cropbottom' }
+const officeSides: Sides = { left: 'l', top: 't', right: 'r', bottom: 'b' } as const, oldSides: Sides = { left: 'cropleft', top: 'croptop', right: 'cropright', bottom: 'cropbottom' } as const
 const oldPart: PartIn = (said) => {
   const [, digits, unit] = /^\s*(-?(?:\d+(?:\.\d*)?|\.\d+))\s*(f|%)?\s*$/.exec(said) ?? []
   return digits === undefined ? undefined : Number(digits) / (unit === 'f' ? 65_536 : unit === '%' ? 100 : 1)

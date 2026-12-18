@@ -2,7 +2,7 @@ import type { Place } from '@office/core'
 import type { Box } from '../model/address.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
 import type { Token } from '../calculator/formula-tokens.ts'
-import { tokensOf } from '../calculator/formula-tree.ts'
+import { tokensRead } from '../calculator/formula-tree.ts'
 import { tableBox } from '../calculator/table-box.ts'
 import { readTableWords, wholeTable, type TableWords } from '../calculator/table-words.ts'
 import { areaIn, boxIn, contains, crosses } from '../model/boxes.ts'
@@ -34,7 +34,7 @@ export class Reach {
   }
   readonly all = (formula: Formula, home: Home): readonly Reached[] => this.#walk(formula, home, true, 0)
   readonly added = (formula: Formula, home: Home): readonly Reached[] => (this.#adds(formula) ? this.#walk(formula, home, false, 0) : [])
-  readonly mentioned = (formula: Formula): readonly Place[] => tokensOf(formula).flatMap((token) => {
+  readonly mentioned = (formula: Formula): readonly Place[] => tokensRead(formula).flatMap((token) => {
     const said = token.kind === 'table' ? token.table : token.kind === 'word' ? token.text : '', table = this.#tables.get(said.toLowerCase())
     return token.kind === 'word' && this.#names.has(said.toLowerCase()) ? [placeOfDefined(said)] : table === undefined ? [] : [placeOfTable(table.sheet.id, table.table.id)]
   })
@@ -43,7 +43,7 @@ export class Reach {
   }
   #walk(formula: Formula, home: Home, every: boolean, deep: number): readonly Reached[] {
     if (deep > deepest) return []
-    const tokens = tokensOf(formula).filter((t) => t.kind !== 'space'), found: Reached[] = [], inside: string[] = []
+    const tokens = tokensRead(formula).filter((t) => t.kind !== 'space'), found: Reached[] = [], inside: string[] = []
     for (const [i, token] of tokens.entries()) {
       const adding = every || inside.some((name) => adder.test(name) || this.#adding.has(name.toLowerCase()))
       if (token.kind === 'mark' && token.text === '(') { const before = tokens[i - 1]; inside.push(before?.kind === 'word' && before.called ? before.text : '') }

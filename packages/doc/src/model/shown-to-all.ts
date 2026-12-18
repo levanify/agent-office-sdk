@@ -54,6 +54,8 @@ export function shownToAll(doc: DocReader, steps: readonly Step[]): boolean {
       }
       case 'link': return step.link === null || holds(step.link.at)
       case 'source': return step.source === null || holds(step.source.at)
+      case 'anchor': return holds(step.at)
+      case 'carry': return beside(step.block)
       case 'title': return true
       case 'chart': return false
     }

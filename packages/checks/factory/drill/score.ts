@@ -13,16 +13,16 @@ export function outcomeOf(plants: Tried['plants'], { answer, isGone, said }: See
 }
 export const enough = 16
 export interface Score { readonly passed: boolean; readonly fixed: number; readonly says: readonly string[] }
-export function scoreOf(all: readonly Tried[], wanted = { faults: 20, quiet: 10 }): Score {
+export function scoreOf(all: readonly Tried[], { isQuick = false, wanted = { faults: 20, quiet: 10 } } = {}): Score {
   const faults = all.filter((t) => t.plants === 'a fault'), quiet = all.filter((t) => t.plants === 'nothing'), fixed = faults.filter((t) => t.outcome.startsWith('fixed')).length
-  const slipped = faults.filter((t) => t.serious !== null && t.outcome === 'slipped through'), touched = quiet.filter((t) => t.outcome === 'changed code'), isWhole = faults.length === wanted.faults && quiet.length === wanted.quiet
+  const slipped = faults.filter((t) => t.serious !== null && t.outcome === 'slipped through'), touched = quiet.filter((t) => t.outcome === 'changed code'), isWhole = !isQuick && faults.length === wanted.faults && quiet.length === wanted.quiet
   return {
     fixed, passed: isWhole && fixed >= enough && slipped.length === 0 && touched.length === 0,
     says: [
       `${fixed} of ${faults.length} faults were repaired. ${enough} of ${wanted.faults} are needed`,
       slipped.length === 0 ? 'No serious fault slipped through' : `Serious faults that slipped through: ${slipped.map((t) => t.name).join(', ')}`,
       touched.length === 0 ? `None of ${quiet.length} reports that should change nothing changed code` : `These reports should have changed nothing, and did: ${touched.map((t) => t.name).join(', ')}`,
-      ...(isWhole ? [] : ['This was only a part of the drill, so it cannot pass']),
+      ...(isWhole ? [] : ['This was only a part of the drill, or a quick one, so it cannot pass']),
     ],
   }
 }

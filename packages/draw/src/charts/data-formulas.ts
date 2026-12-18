@@ -8,6 +8,9 @@ export interface DataCell { readonly value?: Value; readonly formula?: string; r
 export interface DataBlock { readonly rows: readonly (readonly DataCell[])[]; readonly first: number }
 export const marker = 'Chart data'
 export const about = 'A chart reads these cells. They are worked out from your sheets, so that the chart follows them'
+const longestText = 250
+export const typedText = (value: Value): string | undefined => (typeof value === 'number' ? `N(${value})` : (value ?? '').length > longestText ? undefined : `T("${(value ?? '').replaceAll('"', '""')}")`)
+export function typedIn(formula: string): Value { const [, words, number] = /T\("((?:[^"]|"")*)"\)|\bN\((-?[\d.eE+-]+)\)/.exec(formula) ?? []; return number !== undefined ? Number(number) : words === undefined || words === '' ? null : words.replaceAll('""', '"') }
 export const rowsMissing = 'This chart leaves out rows that were added to its data', notInOrder = 'Low, middle and high are not in order: '
 export const kindNames = { bridge: 'Bridge', football_field: 'Football field', stacked_totals: 'Stacked columns with totals', growth: 'Line with growth', averages: 'Average lines' } as const
 export const titles = { left: 'Rows left out', labels: 'Labels', numbers: 'Numbers', stacked: 'Stacked numbers', from: 'Arrow from row', to: 'Arrow to row', periods: 'Periods', start: 'Start', end: 'End', rate: 'Growth a year', lift: 'Arrow stands above by', average: 'Average' } as const
@@ -75,7 +78,8 @@ class Block {
   #said(level: number, i: number): DataCell {
     const g = this.#plan.labels[level], ref = g?.run?.cells[i], format = g?.formats[i], last = level === this.#plan.labels.length - 1 && this.#plan.labels.length === 1
     if (g === undefined) return {}
-    return ref === undefined ? { value: g.values[i] ?? null, format } : { formula: this.#warned(last, i, `IF(ISREF(${ref}),IF(${ref}="","",${ref}),"")`), format }
+    const typed = g.run === undefined && last && (i === 0 || this.#plan.about.kind === 'football_field') ? typedText(g.values[i] ?? null) : undefined
+    return typed !== undefined ? { formula: this.#warned(last, i, typed), format } : ref === undefined ? { value: g.values[i] ?? null, format } : { formula: this.#warned(last, i, `IF(ISREF(${ref}),IF(${ref}="","",${ref}),"")`), format }
   }
   #warned(shown: boolean, i: number, text: string): string {
     if (!shown) return text

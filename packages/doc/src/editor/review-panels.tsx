@@ -1,14 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import type { Comment } from '@office/draw'
-import { IconPress, Press, usePart, usePartOfFile, useRead, type LinkState } from '@office/draw/editor'
-import { addressOf } from '../model/address.ts'
+import { IconPress, inFileOrder, Press, usePart, usePartOfFile, useRead, type LinkState, type PlaceSaid } from '@office/draw/editor'
 import { trackedChanges } from '../model/change-list.ts'
 import { anchorHere } from './link-target.ts'
-import { Chosen, Empty, Part, Tick, Writing, type Open, withCapital } from './panel-fields.tsx'
+import { Chosen, Empty, Part, Tick, Writing, type Open } from './panel-fields.tsx'
+import { placeInDocument } from './place-in-document.ts'
 import { addComment, deleteComment, editComment, removeLink, removeSource, replyToComment, resolveComment, reviewChanges, updateLinks } from './raw-edits.ts'
 
 const when = (moment: string): string => { const at = new Date(moment); return Number.isNaN(at.getTime()) ? '' : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(at) }
-const gone = 'Its place is gone', short = (text: string): string => (text.length > 60 ? `${text.slice(0, 58)}...` : text)
+const short = (text: string): string => (text.length > 60 ? `${text.slice(0, 58)}...` : text)
 interface Told { readonly id: string; readonly by: string; readonly byName: string; readonly when: string; readonly text: string }
 function SaidBy({ view, one }: Open & { readonly one: Told }): ReactNode {
   const role = usePartOfFile(view.host, (v) => v.role), me = usePartOfFile(view.host, (v) => v.me?.id), [changing, setChanging] = useState(false), mine = me === one.by && role !== 'viewer'
@@ -17,16 +17,16 @@ function SaidBy({ view, one }: Open & { readonly one: Told }): ReactNode {
     {changing ? <Writing says="Change the comment" button="Save" initialText={one.text} off={false} onSave={(text) => { const done = view.edit([editComment(one.id, text)], 'Change a comment'); if (done) setChanging(false); return done }} /> : <p>{one.text}</p>}
   </div>
 }
-function Thread({ view, comment, shown }: Open & { readonly comment: Comment; readonly shown: boolean }): ReactNode {
-  const { role, place } = useRead(view.host, (file) => ({ role: file.role, place: addressOf(file.reader, comment.at) })), may = role !== 'viewer'
+function Thread({ view, comment, shown }: Open & { readonly comment: Comment & PlaceSaid; readonly shown: boolean }): ReactNode {
+  const may = usePartOfFile(view.host, (file) => file.role !== 'viewer')
   return <article className="ao-thread" data-open={comment.open ? 'yes' : 'no'} data-shown={shown ? 'yes' : undefined}>
-    <div className="ao-row"><button type="button" className="ao-link-words" disabled={place === undefined} onClick={() => { view.goToPlace(comment.at) }}>{place === undefined ? gone : withCapital(short(place))}</button>{!may ? null : comment.open ? <IconPress says="Close this discussion" icon="check" onPress={() => { view.edit([resolveComment(comment.id, false)], 'Close a discussion') }} /> : <Press says="Open again" onPress={() => { view.edit([resolveComment(comment.id, true)], 'Open a discussion again') }} />}</div>
+    <div className="ao-row"><button type="button" className="ao-link-words" disabled={comment.gone} onClick={() => { view.goToPlace(comment.at) }}>{comment.said}</button>{!may ? null : comment.open ? <IconPress says="Close this discussion" icon="check" onPress={() => { view.edit([resolveComment(comment.id, false)], 'Close a discussion') }} /> : <Press says="Open again" onPress={() => { view.edit([resolveComment(comment.id, true)], 'Open a discussion again') }} />}</div>
     {[comment, ...comment.replies].map((one) => <SaidBy key={one.id} view={view} one={one} />)}
     {comment.open && may ? <Writing says="Reply" button="Reply" off={false} onSave={(text) => view.edit([replyToComment(comment.id, text)], 'Reply to a comment')} /> : null}
   </article>
 }
 export function CommentsPanel({ view }: Open): ReactNode {
-  const { words, block, picture } = usePart(view.followers, 'state', () => view.look), comments = usePartOfFile(view.host, (v) => v.reader.margin.comments), chosen = usePart(view.followers, 'state', () => view.commentShown), [closed, setClosed] = useState(false), may = usePartOfFile(view.host, (v) => v.role !== 'viewer'), shown = comments.filter((c) => c.open || closed || c.id === chosen).toSorted((a, b) => Number(b.id === chosen) - Number(a.id === chosen))
+  const { words, block, picture } = usePart(view.followers, 'state', () => view.look), comments = useRead(view.host, ({ reader }) => inFileOrder(reader.margin.comments, (at) => placeInDocument(reader, at))), chosen = usePart(view.followers, 'state', () => view.commentShown), [closed, setClosed] = useState(false), may = usePartOfFile(view.host, (v) => v.role !== 'viewer'), shown = comments.filter((c) => c.open || closed || c.id === chosen).toSorted((a, b) => Number(b.id === chosen) - Number(a.id === chosen))
   const on = picture !== undefined ? 'this picture' : words.trim() === '' ? 'this paragraph' : `"${short(words.trim())}"`
   return <>
     {may ? <Part title={`Comment on ${on}`}><Writing key={`${block} ${words}`} says="Write a comment" button="Comment" off={false} onSave={(text) => view.edit([addComment(anchorHere(view), text)], 'Comment')} /></Part> : null}
@@ -43,18 +43,18 @@ export function LinksPanel({ view }: Open): ReactNode {
       {canEdit ? <div className="ao-sides"><Press says="Add a link" look="plain" off={!view.can('linkTo')} onPress={() => { view.openDialog('numberLink') }} />{links.length === 0 ? null : <Press says={old.length === 0 ? 'Update all' : `Update ${old.length === 1 ? 'one number' : `${old.length} numbers`}`} look={old.length > 0 ? 'main' : 'plain'} off={old.length === 0} onPress={() => { view.edit([updateLinks('all')], 'Update the links') }} />}</div> : null}
     </Part>
     {links.length === 0 ? <Empty>Nothing is linked yet</Empty> : <div className="ao-panel-part ao-list">{links.map((l) => <div key={l.id} className="ao-thread" data-state={l.state}>
-      <div className="ao-row"><button type="button" className="ao-link-words" onClick={() => { view.goToPlace(l.at) }}>{withCapital(short(l.place ?? gone))}</button>{canEdit ? <IconPress says="End this link, and keep the number" icon="close" onPress={() => { view.edit([removeLink(l.id)], 'End a link') }} /> : null}</div>
+      <div className="ao-row"><button type="button" className="ao-link-words" disabled={l.gone} onClick={() => { view.goToPlace(l.at) }}>{l.said}</button>{canEdit ? <IconPress says="End this link, and keep the number" icon="close" onPress={() => { view.edit([removeLink(l.id)], 'End a link') }} /> : null}</div>
       <p><b>{l.shown === '' ? String(l.value ?? '') : l.shown}</b> <span className="ao-quiet">{l.address}</span></p>
       <div className="ao-row"><span className="ao-said" data-kind={l.state === 'current' ? 'good' : l.state === 'changed' || l.state === 'gone' ? 'warn' : undefined}>{states[l.state]}</span>{l.state === 'changed' && canEdit ? <Press says="Update" onPress={() => { view.edit([updateLinks([l.id])], 'Update a link') }} /> : null}<Press says="Open the file" off={l.state === 'not_visible_to_you'} onPress={() => { view.host.openFile(l.artifact, l.address) }} /></div>
     </div>)}</div>}
   </>
 }
 export function SourcesPanel({ view }: Open): ReactNode {
-  const sources = useRead(view.host, ({ reader }) => reader.margin.sources.map((s) => ({ ...s, place: addressOf(reader, s.at) ?? gone }))), canEdit = usePart(view.followers, 'state', () => view.canEdit)
+  const sources = useRead(view.host, ({ reader }) => inFileOrder(reader.margin.sources, (at) => placeInDocument(reader, at))), canEdit = usePart(view.followers, 'state', () => view.canEdit)
   return <>
     <Part title="Sources"><p className="ao-quiet">Say where a number or a statement comes from. It stays with the words, and is not printed</p>{canEdit ? <div className="ao-sides"><Press says="Add a source" look="plain" off={!view.can('citeSource')} onPress={() => { view.openDialog('source') }} /></div> : null}</Part>
     {sources.length === 0 ? <Empty>No sources yet</Empty> : <div className="ao-panel-part">{sources.map((s) => <div key={s.id} className="ao-thread">
-      <div className="ao-row"><button type="button" className="ao-link-words" onClick={() => { view.goToPlace(s.at) }}>{withCapital(short(s.place))}</button>{canEdit ? <IconPress says="Remove this source" icon="bin" onPress={() => { view.edit([removeSource(s.id)], 'Remove a source') }} /> : null}</div>
+      <div className="ao-row"><button type="button" className="ao-link-words" disabled={s.gone} onClick={() => { view.goToPlace(s.at) }}>{s.said}</button>{canEdit ? <IconPress says="Remove this source" icon="bin" onPress={() => { view.edit([removeSource(s.id)], 'Remove a source') }} /> : null}</div>
       {s.web === undefined ? null : <p><a href={s.web} target="_blank" rel="noreferrer">{s.web}</a></p>}{s.upload === undefined ? null : <p><button type="button" className="ao-link-words" onClick={() => { view.host.openFile(s.upload ?? '') }}>An uploaded file</button>{s.page === undefined ? '' : `, page ${s.page}`}</p>}
       {s.quote === undefined ? null : <blockquote>{s.quote}</blockquote>}{s.note === undefined ? null : <p>{s.note}</p>}<time className="ao-quiet" dateTime={s.when}>{when(s.when)}</time>
     </div>)}</div>}

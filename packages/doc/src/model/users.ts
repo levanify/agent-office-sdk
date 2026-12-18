@@ -4,7 +4,7 @@ import { relationTypes } from './parts.ts'
 
 type Counts = ReadonlyMap<string, number>
 const named: ReadonlyMap<string, string> = new Map([
-  ...['w:pStyle', 'w:rStyle', 'w:tblStyle', 'w:basedOn', 'w:next', 'w:link', 'w:styleLink', 'w:numStyleLink'].map((name) => [name, 'w:style'] as const), ['w:numId', 'w:num'], ['w:abstractNumId', 'w:abstractNum'],
+  ['w:pStyle', 'w:style'], ['w:rStyle', 'w:style'], ['w:tblStyle', 'w:style'], ['w:basedOn', 'w:style'], ['w:next', 'w:style'], ['w:link', 'w:style'], ['w:styleLink', 'w:style'], ['w:numStyleLink', 'w:style'], ['w:numId', 'w:num'], ['w:abstractNumId', 'w:abstractNum'],
 ])
 const gathered: ReadonlySet<string> = new Set([relationTypes.styles, relationTypes.numbering, relationTypes.settings, relationTypes.footnotes, relationTypes.endnotes])
 export const gathers = (type: string): boolean => gathered.has(type)

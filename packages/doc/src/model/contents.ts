@@ -2,6 +2,7 @@ import { isRefusal, refuse } from '@office/core'
 import { child, element, type Element } from '@office/ooxml'
 import { bookmarkOn, wholeOfParagraph } from './bookmarks.ts'
 import type { DocReader } from './doc.ts'
+import { drawnWords } from './drawn-words.ts'
 import { fieldRuns } from './field-results.ts'
 import { fieldsIn, type ContentsChoice, type LongField } from './fields.ts'
 import type { BlockId } from './ids.ts'
@@ -17,7 +18,7 @@ export function entriesFor(doc: DocReader, choice: ContentsChoice): readonly Ent
   return doc.blocks.flatMap((b) => {
     if (b.kind !== 'paragraph') return []
     const own = child(b.element, 'w:pPr'), style = sheet.style(valueOf(own, 'w:pStyle')), listed = named.get((style?.name ?? '').toLowerCase()), outline = doc.formatting.paragraph(b.element).outline, direct = valueOf(own, 'w:outlineLvl') !== undefined
-    const level = listed ?? (outline === undefined || (direct && !choice.outline) || outline + 1 < choice.from || outline + 1 > choice.to ? undefined : outline + 1), text = doc.inline(b.element).text.replaceAll('\uFFFC', '').replaceAll(/\s+/g, ' ').trim()
+    const level = listed ?? (outline === undefined || (direct && !choice.outline) || outline + 1 < choice.from || outline + 1 > choice.to ? undefined : outline + 1), text = drawnWords(doc, b.element).replaceAll(/\s+/g, ' ').trim()
     return level === undefined || text === '' ? [] : [{ block: b.id, level, label: doc.label(b.id)?.text ?? '', text }]
   })
 }

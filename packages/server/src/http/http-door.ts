@@ -11,7 +11,7 @@ import { peopleRoutes } from './people-routes.ts'
 import { signInRoutes } from './sign-in-routes.ts'
 
 const forAnybody = /^\/(mcp|\.well-known\/.*|oauth\/(register|token|revoke)|v1\/description)$/
-const headers = 'x-office-revision, x-office-generation, x-office-title, x-office-role, x-office-pages, content-disposition, mcp-session-id, mcp-protocol-version, www-authenticate'
+const headers = 'x-office-version, deprecation, sunset, x-office-revision, x-office-generation, x-office-title, x-office-role, x-office-pages, content-disposition, mcp-session-id, mcp-protocol-version, www-authenticate'
 export function httpDoor(doors: Doors, more: (app: Hono) => void): Hono {
   const app = new Hono()
   app.use('*', async (c: Context, next: Next) => {
@@ -33,7 +33,7 @@ export function httpDoor(doors: Doors, more: (app: Hono) => void): Hono {
     c.res.headers.set('access-control-allow-origin', open ? '*' : origin)
     if (!open) { c.res.headers.set('access-control-allow-credentials', 'true'); c.res.headers.append('vary', 'Origin') }
     c.res.headers.set('access-control-allow-methods', 'GET, POST, PUT, DELETE, OPTIONS')
-    c.res.headers.set('access-control-allow-headers', 'authorization, content-type, mcp-session-id, mcp-protocol-version, last-event-id')
+    c.res.headers.set('access-control-allow-headers', 'authorization, content-type, mcp-session-id, mcp-protocol-version, last-event-id, x-office-version')
     c.res.headers.set('access-control-expose-headers', headers)
     c.res.headers.set('access-control-max-age', '600')
   })

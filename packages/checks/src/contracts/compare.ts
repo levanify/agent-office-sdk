@@ -49,6 +49,7 @@ export function compare(was: SavedContract, is: SavedContract): readonly Change[
   for (const name of Object.keys(is.actions)) if (own(was.actions, name) === undefined) actions(name, 'wording', 'is new', 'test with agents')
   for (const [type, list] of Object.entries(was.edits)) for (const edit of list) ofEdit(type, edit, own(is.edits, type)?.find((e) => e.name === edit.name), edits)
   for (const word of was.refusals) if (!is.refusals.includes(word)) about('refusals')(word, 'words', 'is never answered any more')
+  for (const version of was.speaks) if (!is.speaks.includes(version)) about('versions')(version, 'gone', 'is not spoken any more')
   for (const address of was.addresses) if (!is.addresses.includes(address)) about('addresses')(address, 'gone', 'does not answer any more')
   all(takesDifferently(was.browser.sends, is.browser.sends), 'the browser sends', about('browser'))
   all(givesDifferently(was.browser.hears, is.browser.hears), 'the browser hears', about('browser'))

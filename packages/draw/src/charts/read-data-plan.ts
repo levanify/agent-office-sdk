@@ -1,4 +1,4 @@
-import { blockOf, kindNames, marker, titles, type DataBlock } from './data-formulas.ts'
+import { blockOf, kindNames, marker, titles, typedIn, type DataBlock } from './data-formulas.ts'
 import type { Average, DataPlan, Given, PlanKind, SourceRun } from './data-plan.ts'
 import type { Value } from './chart-spec.ts'
 import { letters } from './table-layout.ts'
@@ -37,7 +37,7 @@ export function readBlock(at: CellsShown, top: number): ReadBlock | undefined {
   const rows = Array.from({ length: count }, (_, i) => first + i), start = 2 + levels.length + (levels.length > 1 ? 1 : 0)
   const given = (s: Source, column: number, ref: RegExp): Given => {
     const cells = own ? rows.map((r) => at(r, column)) : [], c = letters(column)
-    return { name: s.name, values: cells.map((x) => (x?.formula === undefined ? x?.value ?? null : null)), formats: cells.map((x) => x?.format), run: runOf(s, own ? `-COUNT($${c}$${first}:$${c}$${first + count - 1})` : undefined, cells.map((x) => ref.exec(x?.formula ?? '')?.[1])) }
+    return { name: s.name, values: cells.map((x) => (x?.formula === undefined ? x?.value ?? null : ref === textRef ? typedIn(x.formula) : null)), formats: cells.map((x) => x?.format), run: runOf(s, own ? `-COUNT($${c}$${first}:$${c}$${first + count - 1})` : undefined, cells.map((x) => ref.exec(x?.formula ?? '')?.[1])) }
   }
   const named = (): PlanKind | undefined => {
     switch (kind) {

@@ -1,5 +1,5 @@
 import { mayOpen, plainParagraph, type Bullet, type FontKey, type LineSpacing, type Paragraph, type TabStop, type TextRun } from '@office/draw'
-import { child, childrenOf, numberAt, type Element } from '@office/ooxml'
+import { child, childrenOf, numberAt, shareAt, type Element } from '@office/ooxml'
 import { inkIn, inkOf, isColour, type Ink, type Palette } from '../model/colour.ts'
 import { fillIn, readFill } from '../model/read-fill.ts'
 import { readReference } from '../model/relations.ts'
@@ -50,7 +50,7 @@ const keepsColour = (settings: Element): boolean => childrenOf(child(child(setti
 
 export function textRun(text: string, settings: Element, around: TextAround): TextRun {
   const linked = child(settings, 'a:hlinkClick'), link = linkIn(settings, around), ink = linked !== undefined && !keepsColour(settings) ? { colour: around.palette.colours.get('hlink') ?? '#0563C1', opacity: 1 } : colourOf(settings, around), size = sizeOf(settings)
-  const highlight = inkIn(child(settings, 'a:highlight'), around.palette), raise = (numberAt(settings, 'baseline') ?? 0) / 100_000, spacing = (numberAt(settings, 'spc') ?? 0) / 100, kern = numberAt(settings, 'kern') ?? 0, { cap, strike } = settings.attributes
+  const highlight = inkIn(child(settings, 'a:highlight'), around.palette), raise = shareAt(settings, 'baseline') ?? 0, spacing = (numberAt(settings, 'spc') ?? 0) / 100, kern = numberAt(settings, 'kern') ?? 0, { cap, strike } = settings.attributes
   if (hasOutline(child(settings, 'a:ln'))) around.note('Text with an outline is drawn without it')
   if ((child(settings, 'a:effectLst')?.children.length ?? 0) > 0) around.note('Text with a shadow or a glow is drawn without it')
   return {
@@ -70,8 +70,8 @@ function shownText(run: Run, around: TextAround): string {
   return run.text
 }
 const spacingOf = (holder: Element | undefined): LineSpacing | undefined => {
-  const percent = numberAt(child(holder, 'a:spcPct'), 'val'), exact = numberAt(child(holder, 'a:spcPts'), 'val')
-  return percent !== undefined ? { kind: 'percent', value: percent / 1000 } : exact !== undefined ? { kind: 'exactly', value: exact / 100 } : undefined
+  const share = shareAt(child(holder, 'a:spcPct'), 'val'), exact = numberAt(child(holder, 'a:spcPts'), 'val')
+  return share !== undefined ? { kind: 'percent', value: Math.round(share * 10_000_000) / 100_000 } : exact !== undefined ? { kind: 'exactly', value: exact / 100 } : undefined
 }
 const aligns: ReadonlyMap<string, Paragraph['align']> = new Map([['ctr', 'center'], ['r', 'right'], ['just', 'justify'], ['justLow', 'justify'], ['dist', 'distributed'], ['thaiDist', 'distributed']])
 const turnedRound: ReadonlyMap<string, Paragraph['align']> = new Map([['left', 'right'], ['right', 'left']])
@@ -84,9 +84,9 @@ function bulletOf(settings: Element, first: TextRun, number: { readonly scheme: 
   if (text === undefined || text === '') return undefined
   if (pictured) around.note('A bullet that is a picture is drawn as a dot')
   if (numbered?.exact === false) around.note('Numbers in a local numbering style are drawn as 1, 2, 3')
-  const face = child(settings, 'a:buFont')?.attributes['typeface'], own = child(settings, 'a:buClr'), percent = numberAt(child(settings, 'a:buSzPct'), 'val'), exact = numberAt(child(settings, 'a:buSzPts'), 'val')
+  const face = child(settings, 'a:buFont')?.attributes['typeface'], own = child(settings, 'a:buClr'), share = shareAt(child(settings, 'a:buSzPct'), 'val'), exact = numberAt(child(settings, 'a:buSzPts'), 'val')
   const name = face === undefined ? first.font.family : face.startsWith('+mj') ? around.fonts.heading : face.startsWith('+mn') || face === '' ? around.fonts.body : face, colour = own === undefined ? undefined : own.children.flatMap((c) => (typeof c !== 'string' && isColour(c) ? [inkOf(c, around.palette).colour] : []))[0]
-  return { text, font: { family: name, bold: numbered !== undefined && first.font.bold, italic: numbered !== undefined && first.font.italic }, size: exact !== undefined ? exact / 100 : first.size * (percent ?? 100_000) / 100_000, colour: colour ?? first.colour }
+  return { text, font: { family: name, bold: numbered !== undefined && first.font.bold, italic: numbered !== undefined && first.font.italic }, size: exact !== undefined ? exact / 100 : first.size * (share ?? 1), colour: colour ?? first.colour }
 }
 
 export function paragraphsFor(body: Element, layers: readonly Element[], around: TextAround): readonly Paragraph[] {

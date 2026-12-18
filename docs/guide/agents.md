@@ -11,7 +11,7 @@ On your own server, use its address in place of `http://localhost:4100`.
 
 ## Get a key
 
-Open Settings in the app. Under Agents, type a name and make the key. Copy it, because it is shown once. It lasts 90 days. You can end it on the same page. A key can be for reading only.
+Open Settings in the app. Under Agents and apps, type a name and make the key. Copy it, because it is shown once. It lasts 90 days. You can end it on the same page. A key can be for reading only.
 
 Keep it out of code and chats. Here it is in a variable:
 
@@ -42,6 +42,7 @@ Apps that can sign in by themselves need only the address. They open a page of t
 | `undo` | Takes back a change, or everything one request did |
 | `download` | Gives a link to the Office file, a PDF, a picture or a CSV |
 | `upload`, `open`, `restore`, `merge`, `share`, `delete` | What they say |
+| `decide` | Suggests a choice in a review, or makes it if a person has handed the review over |
 
 `GET /v1/description` describes all of them, and each edit with an example. MCP gives the same through its list of tools. `fetch` with `"what": "edits"` lists the edits of one file.
 
@@ -56,6 +57,17 @@ The `changeId` begins with the generation, which is `g1-` on a new server, and h
 A refusal has a short reason that does not change, such as `not_found`, and a sentence for people. Use the reason in code.
 
 `share`, `delete` and copies that show someone new content may answer `waiting_for_approval`, with an address. A person has to open it and say yes.
+
+## When a draft and the file disagree
+
+`merge` answers `needs_review` with a `reviewUrl` if a draft and the file changed the same number. Nothing goes in until every place is decided.
+
+1. Read the open places with `fetch`. Give it the address of the review as `id`, or the ID of the file with `"what": "draft"` and the `draft`. A place without a `choice` is open.
+2. `youMay` in the reply says what your `decide` does. `suggest`: your choice is kept beside the place, and a person decides. `decide`: a person has pressed "Let the agent decide" on the page of the review, and your choice counts.
+3. Send `decide` with the ID of the draft as `id`, the `item`, one of its `choices`, and `why`. If you cannot tell, send `cannot_tell` as the choice. A person then decides that place.
+4. Call `merge` again when nothing is open.
+
+The handover holds for this one merge. It ends when somebody changes the draft, takes it back, or the draft is merged or closed. If the numbers in the file change, read the places again: they have new items. Nobody but a person on our page can hand a review over, and it never covers approvals. The history shows who decided each place, the agent's reason, and who handed it over.
 
 ## Example 1: a spreadsheet over HTTP
 

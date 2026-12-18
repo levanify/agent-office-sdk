@@ -26,7 +26,10 @@ export function placeOf(doc: DocReader, address: string): Place | undefined {
 }
 export function shownAt(doc: DocReader, place: Place): string | undefined {
   const [first = '', ...rest] = placesIn(place), at = blockIn(doc, place)
-  if (at !== undefined) return at.element.name === 'w:body' ? 'the document' : describe(doc, at.id, at.element)
+  if (at !== undefined) {
+    const said = at.element.name === 'w:body' ? 'the document' : describe(doc, at.id, at.element)
+    return first !== 'gap' ? said : `the place ${rest.at(-1) === 'start' ? 'at the start of' : 'after'} ${said}`
+  }
   if (first === 'title') return 'the title'
   if (first === 'style') return `the style ${styleSaid(doc.formatting.sheet.style(rest.join('/'))?.name ?? rest.join('/'))}`
   return first === 'part' ? 'the settings of the document' : undefined

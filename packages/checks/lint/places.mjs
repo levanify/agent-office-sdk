@@ -6,6 +6,8 @@ const types = `(${[...layers[2], ...layers[3]].join('|')})`
 export const engines = new Set([...layers[0], ...layers[1], ...layers[2], ...layers[3]])
 const actionKinds = ['reads', 'readsParts', 'writes', 'finds', 'makes', 'undoes', 'personOnly', 'needsPerson']
 const place = (path, holds, runs, uses, more = {}) => ({ path, pattern: new RegExp(`^${path.replaceAll('.', '\\.').replace('{type}', types).replaceAll('*', '[a-z0-9-]+')}(\\.hot|\\.data|\\.cases|\\.test)?\\.tsx?$`), folder: path.replace(/^packages\/(\w+|\{type\})\/src\//, '').replace(/(\/?\*)+$/, ''), holds, runs, uses, ...more })
+const checked = ['access', 'beside-chat', 'charts', 'contracts', 'deck-editor', 'decks', 'doc-editor', 'documents', 'engines', 'factory', 'rules', 'search', 'served', 'server', 'sheet-editor', 'speed']
+export const libraries = new Set(['@hono/node-server', '@modelcontextprotocol/sdk', '@napi-rs/canvas', '@supabase/supabase-js', 'fflate', 'harfbuzzjs', 'hono', 'jose', 'linebreak', 'pdfkit', 'pg', 'react', 'react-dom', 'stripe', 'vitest', 'ws', 'zod'])
 export const places = [
   place('packages/core/src/maths/*', 'numbers that come out the same everywhere', 'anywhere', []),
   place('packages/core/src/define/*', 'the functions that make an edit, an action, a type or a schema. Only they may make something that lives as long as the program', 'anywhere', []),
@@ -63,7 +65,9 @@ export const places = [
   place('app/src/web/chat/main', 'where the page of the example chat begins', 'browser', 'all', { page: true }),
   { pattern: /^packages\/\w+\/src\/(editor\/)?public\.ts$/, path: 'packages/*/src/public', folder: 'public', holds: 'what other packages and customers may use', runs: 'anywhere', uses: 'all' },
   { pattern: /^packages\/\w+\/src\/(editor\/)?public\.docs\.ts$/, path: 'packages/*/src/public.docs', folder: 'public', holds: 'one sentence for each thing we offer. The build writes it above the type, where a customer sees it', runs: 'anywhere', uses: [] },
-  { pattern: /^(packages\/checks|app|plugin)\/src\/[a-z0-9/-]+(\.cases|\.test)?\.tsx?$/, path: 'packages/checks, app, plugin', folder: '', holds: 'tests against real files, our own app, the Claude plugin', runs: 'anywhere', uses: 'all', loose: true },
+  { pattern: new RegExp(`^packages/checks/src/(${checked.join('|')})/[a-z0-9-]+(\\.cases|\\.test|\\.data)?\\.tsx?$`), path: 'packages/checks', folder: '', holds: `tests against real files and the whole server, under one of these subjects: ${checked.join(', ')}`, runs: 'anywhere', uses: 'all', loose: true },
+  { pattern: /^app\/(vite\.config\.mjs|src\/(server|web|web\/chat)\/[a-z0-9-]+(\.cases|\.test|\.data)?\.tsx?)$/, path: 'app', folder: '', holds: 'our own app, and the example chat', runs: 'anywhere', uses: 'all', loose: true },
+  { pattern: /^packages\/server\/src\/(live\/ws|pictures\/pdfkit|store\/db\/pg)\.d\.ts$/, path: 'packages/server/src/*.d', folder: '', holds: 'the types of one library that has none of its own', runs: 'server', uses: [], loose: true },
   { pattern: /^packages\/checks\/factory\/([a-z0-9-]+\/)*[a-z0-9-]+(\.data|\.test)?\.ts$/, path: 'packages/checks/factory', folder: '', holds: 'the software factory: reports, the closed place, the gate, the record of mistakes, the nightly run and the drill', runs: 'anywhere', uses: 'all', loose: true },
 ]
 export const find = (file) => places.find((p) => p.pattern.test(file))

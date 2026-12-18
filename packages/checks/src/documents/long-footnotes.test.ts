@@ -18,7 +18,7 @@ describe('footnotes that go on to the next page', () => {
   beforeAll(async () => { fonts = await loadFonts((file) => readFile(new URL(file, fontFolder))) })
   const opened = (blocks: readonly { readonly paragraph: string }[], notes: readonly (readonly [string, string])[], body = ''): OpenArtifact<DocReader, Doc> => {
     const file = new OpenArtifact<DocReader, Doc>(doc, body === '' ? startWith([{ edit: 'insertBlocks', where: 'start', blocks: [...blocks] }]) : doc.save(readDocument(documentWith(body), 'Notes').doc))
-    notes.forEach(([place, text], i) => { did(file, [{ edit: 'addNote', kind: 'footnote', at: place, text }], contextFrom(`n${i}`)) })
+    notes.forEach(([place, text], i) => { did(file, [{ edit: 'addFootnote', at: place, text }], contextFrom(`n${i}`)) })
     return file
   }
   const linesOn = (all: DocumentPages, page: number): readonly Line[] => flat(all.page(page)?.instructions ?? []).flatMap((i) => (i.kind === 'glyphs' ? [{ text: i.text, y: i.glyphs[0]?.y ?? 0 }] : []))
@@ -63,12 +63,13 @@ describe('footnotes that go on to the next page', () => {
     inside(all, pages)
     everyOnce(pages, 'N', 120)
     everyOnce(pages, 'T', 6)
+    expect(new Set((pages[0] ?? []).filter((l) => l.text.includes('N')).map((l) => l.y)).size).toBeLessThan((pages[0] ?? []).filter((l) => l.text.includes('N')).length)
   })
   it('W05 finds the caret in every part of a footnote that stands on several pages', () => {
-    const file = opened([{ paragraph: 'Main' }], [['paragraph 1', long('N', 100)]]), { all } = laid(file), block = all.linesOn(0).find((l) => l.part === 'notes')?.block
+    const words = 'The quick brown fox jumps over the lazy dog and runs on to the river. '.repeat(250), file = opened([{ paragraph: 'Main' }], [['paragraph 1', words]]), { all } = laid(file), block = all.linesOn(0).find((l) => l.part === 'notes')?.block
     if (block === undefined) throw new Error('The note has no paragraph')
     const on = Array.from({ length: all.count }, (_, page) => all.linesOn(page).filter((l) => l.block === block))
-    expect(on.every((l) => l.length > 0)).toBe(true)
+    expect([all.count > 2, on.every((l) => l.length > 0)]).toEqual([true, true])
     for (const [page, lines] of on.entries()) for (const l of [lines[0], lines.at(-1)]) expect(all.caretAt({ block, offset: (l?.from ?? 0) + 1 })?.page).toBe(page)
     const [last] = on[0]?.slice(-1) ?? []
     expect(all.pageOf(block)).toBe(0)

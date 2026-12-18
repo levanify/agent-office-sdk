@@ -2,13 +2,15 @@ import { defineEdit, isRefusal, refuse } from '@office/core'
 import { elementsOf, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import type { Doc, DocReader } from '../../model/doc.ts'
-import { changeSaid, trackedChanges } from '../../model/change-list.ts'
+import { changeSaid, trackedChanges, type ChangeThere } from '../../model/change-list.ts'
 import { Making } from '../../model/making.ts'
 import { At } from '../../model/targets.ts'
 import { stepsBetween } from '../../model/text-steps.ts'
+import { withoutMoves } from '../../model/tracked-moves.ts'
 import { settledBlocks, type Judge } from '../../model/tracked.ts'
 import { asSteps } from '../undo/put-back.ts'
 
+const moveOf = ({ kind, move, by, when }: ChangeThere): string | undefined => (kind !== 'move-from' && kind !== 'move-to' ? undefined : move === undefined ? `by ${by} ${when}` : `named ${move}`)
 export const reviewChanges = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'reviewChanges',
   says: 'Accepts or rejects tracked changes: all of them, those of one author, or some',
@@ -21,11 +23,12 @@ export const reviewChanges = defineEdit<DocReader, Doc>()({
       if (isRefusal(some)) return some
       for (const c of some) picked.add(c.element)
     }
-    const wanted = (input.changes === 'all' ? all : all.filter((c) => picked.has(c.element))).filter((c) => input.by === undefined || c.by === input.by), moves = new Set(wanted.filter((c) => c.kind === 'move-from' || c.kind === 'move-to').map((c) => `${c.by} ${c.when}`))
-    const chosen = new Set([...wanted, ...all.filter((c) => (c.kind === 'move-from' || c.kind === 'move-to') && moves.has(`${c.by} ${c.when}`))].map((c) => c.element)), judge: Judge = (e) => (chosen.has(e) ? (input.accept ? 'accept' : 'reject') : undefined)
+    const wanted = (input.changes === 'all' ? all : all.filter((c) => picked.has(c.element))).filter((c) => input.by === undefined || c.by === input.by), moves = new Set(wanted.flatMap((c) => moveOf(c) ?? []))
+    const chosen = new Set([...wanted, ...all.filter((c) => moves.has(moveOf(c) ?? ''))].map((c) => c.element)), judge: Judge = (e) => (chosen.has(e) ? (input.accept ? 'accept' : 'reject') : undefined)
     if (chosen.size === 0) return refuse('invalid', input.by === undefined ? 'There are no tracked changes there' : `There are no changes by ${input.by} there`)
+    const ended = new Set(all.flatMap((c) => (c.move !== undefined && moves.has(moveOf(c) ?? '') ? [c.move] : [])))
     return making.steps(doc.stories.flatMap((story) => {
-      const before = story.blocks, after = elementsOf({ name: 'x', attributes: {}, children: settledBlocks(before, judge) })
+      const before = story.blocks, after = elementsOf({ name: 'x', attributes: {}, children: withoutMoves(settledBlocks(before, judge), ended) })
       return stepsBetween(doc, before, after)
     }), chosen.size)
   },

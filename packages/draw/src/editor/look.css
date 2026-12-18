@@ -20,7 +20,7 @@
 .ao-press[data-look="danger"] { padding: 0 14px; background: var(--bad); color: #fff; height: 32px; }
 .ao-press[data-look="danger"]:hover:not(:disabled) { background: #93190f; }
 .ao-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.ao-bar { display: flex; align-items: center; gap: 2px; padding: 4px 8px; min-height: 40px; border-bottom: 1px solid var(--line); background: var(--paper); overflow-x: auto; scrollbar-width: none; }
+.ao-bar { display: flex; align-items: center; gap: 2px; padding: 4px 8px; min-height: 40px; border-bottom: 1px solid var(--line); background: var(--paper); flex-wrap: wrap; row-gap: 4px; }
 .ao-bar-gap { width: 1px; height: 18px; margin: 0 6px; background: var(--line); flex: none; }
 .ao-over { position: fixed; inset: auto; margin: 4px 0 0; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); box-shadow: var(--lift); position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; max-height: 70vh; overflow: auto; color: var(--ink); font: var(--text); }
 .ao-at-point { position-area: none; margin: 0; }
@@ -45,7 +45,7 @@ textarea.ao-input { height: auto; padding: 8px 10px; resize: vertical; }
 .ao-question::backdrop { background: rgb(20 23 31 / 32%); }
 .ao-question h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
 .ao-question-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-.ao-panel { display: flex; flex-direction: column; width: 300px; min-height: 0; border-inline-start: 1px solid var(--line); background: var(--paper); overflow: auto; }
+.ao-panel { display: flex; flex-direction: column; flex: none; width: 300px; min-height: 0; border-inline-start: 1px solid var(--line); background: var(--paper); overflow: auto; }
 .ao-panel-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 8px 10px 14px; font-weight: 600; position: sticky; top: 0; background: inherit; z-index: 1; }
 .ao-panel-part { display: flex; flex-direction: column; gap: 10px; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
 .ao-empty { padding: 24px 14px; color: var(--ink-3); text-align: center; }
@@ -93,3 +93,42 @@ textarea.ao-input { height: auto; padding: 8px 10px; resize: vertical; }
 .ao-chart-grid input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
 .ao-chart-grid .ao-press { height: 24px; min-width: 24px; padding: 0; color: var(--ink-3); }
 .ao-chart-grid .ao-press .ao-icon { width: 12px; height: 12px; }
+.ao-panel-room { display: contents; }
+.ao-bar-part { display: flex; align-items: center; gap: 1px; }
+.ao-bar-more, .ao-bar-more [data-until] { display: none; }
+.ao-status-word { display: inline-flex; align-items: center; gap: 6px; margin-inline-end: auto; padding: 0; border: 0; background: transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ao-status-word[data-kind="warn"] { color: var(--warn); }
+.ao-notice { color: var(--ink); }
+.ao-zoom { display: flex; align-items: center; flex: none; }
+.ao-zoom .ao-press { height: 24px; min-width: 24px; padding: 0 4px; font-size: 12px; }
+.ao-kept-text { margin: 10px 0 0; padding: 8px 10px; border-radius: var(--radius-s); background: var(--desk); font: var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 30vh; overflow: auto; }
+.ao-list > .ao-jump { margin-inline: -8px; width: calc(100% + 16px); }
+.ao-jump { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; flex: 1; min-width: 0; width: 100%; padding: 5px 8px; border: 0; border-radius: var(--radius-s); background: transparent; text-align: start; }
+.ao-panel-part > .ao-jump { margin-inline: -8px; width: calc(100% + 16px); }
+.ao-jump:hover:not(:disabled) { background: var(--hover); }
+.ao-jump b { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ao-jump span { grid-column: 1 / -1; color: var(--ink-2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ao-jump em { grid-row: 1; grid-column: 2; color: var(--ink-3); font-style: normal; font-size: 12px; font-variant-numeric: tabular-nums; }
+.ao-thread { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); }
+.ao-thread[data-open="no"] { opacity: .7; }
+.ao-link-words { padding: 0; border: 0; background: transparent; color: var(--accent); font-weight: 550; }
+.ao-said-by { position: relative; }
+.ao-said-by .ao-press { position: absolute; inset: -5px -4px auto auto; height: 24px; min-width: 24px; opacity: 0; color: var(--ink-3); }
+.ao-said-by:hover .ao-press, .ao-said-by:focus-within .ao-press { opacity: 1; }
+.ao-said-by p { margin: 2px 0 0; white-space: pre-wrap; }
+.ao-status .ao-press { height: 24px; font-size: 12px; }
+.ao-drop-files { display: grid; place-items: center; gap: 2px; margin-block: 12px; padding: 32px 16px; border: 1px dashed var(--line-2); border-radius: var(--radius); color: var(--ink-2); }
+.ao-drop-files:hover { background: var(--desk); }
+.ao-drop-files b { color: var(--accent); font-weight: 600; }
+.ao-find-file { align-items: end; }
+.ao-find-file .ao-field { flex: 1; }
+.ao-thread blockquote { margin: 0; padding-inline-start: 10px; border-inline-start: 2px solid var(--line-2); color: var(--ink-2); }
+.ao-thread a { color: var(--accent); overflow-wrap: anywhere; }
+.ao-halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+.ao-halves .ao-press { height: 28px; justify-content: center; }
+.ao-pair > .ao-sides { flex-wrap: nowrap; }
+.ao-pair > .ao-sides .ao-press { height: 34px; padding: 0 8px; white-space: nowrap; }
+.ao-stack { display: flex; flex-direction: column; gap: 12px; }
+.ao-status { flex: none; height: 32px; border-top: 1px solid var(--line); background: #f7f8fa; display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-width: 0; padding: 0 8px 0 14px; color: var(--ink-2); font-size: 12px; }
+.ao-list { display: flex; flex-direction: column; margin: 0; list-style: none; }
+.ao-list:not(.ao-panel-part) { padding: 0; }

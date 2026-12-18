@@ -163,7 +163,7 @@ export class Evaluation {
   }
   #put(node: CellNode, state: State, value: Scalar): void { node.state = state; node.value = value }
   #before(node: CellNode): Before { return this.#was.get(node) ?? { state: node.state, value: node.value, relies: node.relies } }
-  readonly offer = (node: CellNode, its: Omit<OfferedResult, 'sheet' | 'row' | 'column'>): void => { if (its.value === undefined) this.#answers.delete(node.name); else this.#offered.set(node.name, its) }
+  readonly offer = ({ sheet, row, column, ...its }: OfferedResult): void => { const name = `${sheet}/${row}/${column}`; if (its.value === undefined) this.#answers.delete(name); else this.#offered.set(name, its) }
   readonly savedAnswer = (node: CellNode): Omit<OfferedResult, 'sheet' | 'row' | 'column'> | undefined => { const answer = this.#answers.get(node.name); return answer?.state !== 'saved' || node.state !== 'saved' ? undefined : answer }
   #takeOffered(node: CellNode): void {
     const offered = this.#offered.get(node.name)

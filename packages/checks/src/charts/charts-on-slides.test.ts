@@ -1,10 +1,11 @@
-import { isRefusal, replay, type Refusal } from '@office/core'
+import { isRefusal, type Refusal, type Undo as StepBack } from '@office/core'
 import { deck as deckType, emptyDeck, readDeck, shapesOn, writeDeck, type Deck } from '@office/deck'
 import { chartSays, openChart, shelfContext, type Chart, type ChartFiles, type ChartSays } from '@office/draw'
 import { OfficePackage } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
+import { putBack } from './put-back.ts'
 
-type Undo = () => void
+interface Undo { (): Undo }
 interface Slides {
   readonly deck: Deck
   readonly ask: (name: string, input: object) => Refusal | Undo
@@ -17,12 +18,16 @@ interface Slides {
 }
 function opened(deck: Deck): Slides {
   const context = shelfContext()
+  const taking = (done: Pick<StepBack<Deck>, 'edit' | 'recorded'>): Undo => () => {
+    const step = deckType.inverses.find((i) => i.name === done.edit)
+    if (step === undefined) throw new Error(`Nothing takes back ${done.edit}`)
+    return taking(putBack(step, deck, done.recorded))
+  }
   const ask = (name: string, input: object): Refusal | Undo => {
     const ready = deckType.listed(name)?.prepare(deck, input, context), done = ready === undefined || isRefusal(ready) ? ready : ready.run(deck)
     if (done === undefined) throw new Error(`There is no ${name}`)
     if (isRefusal(done)) return done
-    const step = deckType.inverses.find((i) => i.name === done.edit)
-    return () => { if (step !== undefined) replay(step, deck, done.recorded) }
+    return taking(done)
   }
   const run = (name: string, input: object): Undo => {
     const done = ask(name, input)
@@ -50,6 +55,7 @@ function withChart(kind = 'column', given: object = data): Slides {
   slides.run('addChart', { on: 'Slide 1', kind, name: 'Growth', title: 'Growth', data: given })
   return slides
 }
+const numbers = (slides: Slides): readonly number[] => { const { plot } = slides.chart().spec; return plot.kind === 'axes' ? plot.groups.flatMap((g) => g.series.map((s) => s.number)) : [] }
 const cells = (files: ChartFiles): string => { const pack = OfficePackage.open(files.workbook ?? new Uint8Array()); return pack.paths.filter((p) => /sheet\d+\.xml$|sharedStrings/.test(p)).map((p) => pack.text(p) ?? '').join('') }
 
 describe('charts on slides', () => {
@@ -69,6 +75,36 @@ describe('charts on slides', () => {
     expect(slides.again().says().columns).toEqual(['Label', 'Margin', 'Devices'])
     slides.run('removeSeries', { chart: one, series: 'Margin' })
     expect(slides.ask('removeSeries', { chart: one, series: 'Devices' })).toHaveProperty('refused')
+  })
+  it('K01 gives each series of a new chart a number of its own, and takes none from outside', () => {
+    const series = data.series.map((s) => ({ name: 'Same', values: s.values }))
+    expect(numbers(withChart('column', { labels: data.labels, series }))).toEqual([0, 1, 2])
+    for (const number of [0, 1]) expect(withChart().ask('addChart', { on: 'Slide 1', kind: 'column', name: 'Other', data: { labels: data.labels, series: data.series.map((s) => ({ ...s, number })) } })).toMatchObject({ refused: 'invalid' })
+    const slides = withChart(), seen = new Set(numbers(slides))
+    for (const step of [() => slides.run('addSeries', { chart: one, data: { series: [{ name: 'Cloud', values: [1, 2, 3] }] } }), () => slides.run('setChartData', { chart: one, data: { ...data, series: [...data.series, ...data.series] } })]) {
+      step()
+      expect(new Set(numbers(slides)).size).toBe(numbers(slides).length)
+      for (const n of numbers(slides)) seen.add(n)
+    }
+    expect(seen.size).toBeGreaterThan(3)
+  })
+  it('K02 refuses a series that was removed, and never gives its number to another while something still knows it, also after undo and reopening', () => {
+    const slides = withChart(), last = (of: Slides): number => Math.max(...numbers(of)), more = { chart: one, data: { series: [{ name: 'More', values: [1, 2, 3] }] } }
+    slides.run('removeSeries', { chart: one, series: 'Margin' })
+    expect(slides.ask('setSeries', { chart: one, series: 'Margin', colour: 'FF0000' })).toHaveProperty('refused')
+    expect(slides.ask('setSeries', { chart: one, series: 3, colour: 'FF0000' })).toHaveProperty('refused')
+    const reopened = slides.again()
+    reopened.run('addSeries', more)
+    expect(last(reopened)).toBe(3)
+    const undo = slides.run('addSeries', more), taken = last(slides)
+    const again = undo()
+    expect(JSON.stringify(slides.chart().spec)).not.toContain('More')
+    slides.run('addSeries', more)
+    expect(last(slides)).toBe(taken)
+    const before = slides.saved()
+    expect(() => again()).toThrow('was refused')
+    expect(slides.saved()).toEqual(before)
+    expect(new Set(numbers(slides.again())).size).toBe(numbers(slides).length)
   })
   it('H05 turns columns into a pie without losing the other series, and back', () => {
     const slides = withChart()

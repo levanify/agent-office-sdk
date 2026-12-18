@@ -1,1 +1,3 @@
-export const plainWords = (message: string): string => message.replace(/\s*(?:Add|Say|Send) "\w+": true[^.]*\.?/g, '').replace(/ with (?:setSensitivityTable|protectSheet)/g, '').replace(/: [a-z]+[A-Z]\w*$/, '').trim()
+import { plainMessage } from '@office/draw/editor'
+
+export const plainWords = (message: string): string => plainMessage(message).replace(/: [a-z]+[A-Z]\w*$/, '')

@@ -9,12 +9,13 @@ import { keepsFolder } from './gate/before.ts'
 import { someOf, tryDamages, type Tried } from './nightly/damage.ts'
 import { damagesSince, earlierNights, inShort, isQuiet, keepNight, reportsOf, runStep, type Done } from './nightly/night.ts'
 import { steps } from './nightly/steps.data.ts'
+import { today } from './reports/form.ts'
 
 const { values } = parseArgs({ options: { only: { type: 'string' }, since: { type: 'string' }, damage: { type: 'string', default: '20' }, 'damage-minutes': { type: 'string', default: '60' }, list: { type: 'boolean', default: false } } })
 const only = values.only?.split(','), chosen = steps.filter((step) => only === undefined || only.includes(step.name)), say = (text: string): void => { process.stdout.write(`${text}\n`) }
 if (values.list) { for (const step of steps) say(`${step.name.padEnd(22)} ${step.does}${step.needs.length === 0 ? '' : ` (needs ${step.needs.join(', ')})`}`); process.exit() }
 
-const repository = fileURLToPath(new URL('../../../', import.meta.url)), day = new Date().toISOString().slice(0, 10), folder = join(keepsFolder(repository), 'nightly', day), git = (...args: readonly string[]): Promise<string> => must('git', args, { in: repository })
+const repository = fileURLToPath(new URL('../../../', import.meta.url)), day = today(), folder = join(keepsFolder(repository), 'nightly', day), git = (...args: readonly string[]): Promise<string> => must('git', args, { in: repository })
 const commit = (await git('rev-parse', 'HEAD')).trim(), unsaved = (await git('status', '--porcelain')).split('\n').filter((line) => line !== '').length, earlier = await earlierNights(repository), since = values.since ?? earlier.at(-1)?.commit ?? 'HEAD~1', quiet = isQuiet()
 await mkdir(folder, { recursive: true })
 

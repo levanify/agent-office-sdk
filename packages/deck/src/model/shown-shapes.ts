@@ -4,6 +4,7 @@ import { toPoints } from './ids.ts'
 import { onSlide, outline, readTransform, transformOf } from './position.ts'
 import { aboutShape, isShape, shownChoice, treeRoot } from './shape-tree.ts'
 import { placeholderOf } from './shapes.ts'
+import { isCovered } from './table-cells.ts'
 import { tableIn } from './table-ids.ts'
 import { bodyText } from './text-body.ts'
 import { timingOf } from './timing.ts'
@@ -15,7 +16,7 @@ const usualSize = 18, largestInherited = 60, lineHeight = 1.5, thinLine = 2
 function textReach(body: Element | undefined, width: number, height: number, size: number): Reach {
   const text = bodyText(body)
   if (text === '') return { across: 0, down: 0 }
-  const largest = Math.max(...[...everyElement(body ?? { name: '', attributes: {}, children: [] })].flatMap((e) => { const own = numberAt(e, 'sz'); return own === undefined ? [] : [own / 100] }), 0) || size
+  const own = Math.max(...[...everyElement(body ?? { name: '', attributes: {}, children: [] })].flatMap((e) => { const points = numberAt(e, 'sz'); return points === undefined ? [] : [points / 100] }), 0), largest = own === 0 ? size : own
   const settings = child(body, 'a:bodyPr'), lines = text.split(/[\n\v]/), wide = settings?.attributes['wrap'] === 'none', turned = !['horz', undefined].includes(settings?.attributes['vert'])
   const along = Math.max(1, turned ? height : width), long = wide ? Math.max(...lines.map((l) => l.length)) * largest : 0, deep = lines.reduce((sum, l) => sum + (wide ? 1 : Math.ceil(l.length * largest / along) + 1), 0) * largest * lineHeight
   return turned ? { across: Math.max(0, deep - width), down: Math.max(0, long - height) } : { across: Math.max(0, long - width), down: Math.max(0, deep - height) }
@@ -49,7 +50,6 @@ export function isPartlyShown(shape: Element, groups: readonly Element[], size: 
   return inside.length === 0 ? isWhollyShown(shape, groups, size, moved) : !isHiddenShape(shape) && inside.some((s) => isPartlyShown(s, [...groups, shape], size, moved))
 }
 
-export const isCovered = (cell: Element): boolean => flagAt(cell, 'hMerge') === true || flagAt(cell, 'vMerge') === true
 const hasWords = (cell: Element): boolean => bodyText(child(cell, 'a:txBody')) !== ''
 export const isSilent = (e: Element): boolean => e.name === 'a:tc' && isCovered(e) && hasWords(e)
 const emptied = (cell: Element): Element => mapElements(cell, (e) => (e.name !== 'a:p' ? e : withChildren(e, e.children.filter((c) => isElement(c) && (c.name === 'a:pPr' || c.name === 'a:endParaRPr')))))

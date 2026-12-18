@@ -2,16 +2,17 @@ import { KeptXml, listOf, record } from '@office/core'
 import { child, elementsOf, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import type { DocReader } from './doc.ts'
+import { drawnWords } from './drawn-words.ts'
 import { fieldSeats, withResults } from './field-results.ts'
 import { BlockId, markOf } from './ids.ts'
 import { fieldName, fieldWords, wrappers } from './inline.ts'
 import { changeRuns } from './inline-tree.ts'
 import { numberText } from './number-text.ts'
 import { shownToAll } from './shown-to-all.ts'
-import { keptXml } from './steps.ts'
+import { Anchored, keptXml } from './steps.ts'
 import { idOf, valueOf, wholeOf } from './tree.ts'
 
-export const SettledBlocks = record({ blocks: listOf(record({ block: BlockId, xml: KeptXml })), shown: z.literal('to all').optional() })
+export const SettledBlocks = record({ blocks: listOf(record({ block: BlockId, xml: KeptXml })), shown: z.literal('to all').optional(), anchors: listOf(Anchored).optional() })
 export type SettledBlocks = z.infer<typeof SettledBlocks>
 export const lostReference = 'Error! Reference source not found.'
 const formats: ReadonlyMap<string, string> = new Map([['ARABIC', 'decimal'], ['ROMAN', 'upperRoman'], ['roman', 'lowerRoman'], ['ALPHABETIC', 'upperLetter'], ['alphabetic', 'lowerLetter']])
@@ -93,11 +94,11 @@ function noteNumbers(doc: DocReader): ReadonlyMap<Element, string> | undefined {
   return out
 }
 function textBetween(doc: DocReader, { paragraph, from, to }: Bookmark, results: ReadonlyMap<Element, string>): string {
-  const before = doc.inline(paragraph).text, seats = fieldSeats(paragraph).filter((f) => results.has(f.start))
-  if (seats.length === 0) return before.slice(from, to).replaceAll('\uFFFC', '')
-  const next = withResults(paragraph, results), after = doc.inline(next).text, shift = after.length - before.length
+  const seats = fieldSeats(paragraph).filter((f) => results.has(f.start))
+  if (seats.length === 0) return drawnWords(doc, paragraph, from, to)
+  const next = withResults(paragraph, results), shift = doc.inline(next).text.length - doc.inline(paragraph).text.length
   const marks = bookmarksOf(next), name = marks.find((m) => m[0] === 'start' && m[3] === from), end = name === undefined ? undefined : marks.find((m) => m[0] === 'end' && m[1] === name[1])
-  return after.slice(from, end?.[3] ?? (to === undefined ? undefined : to + shift)).replaceAll('\uFFFC', '')
+  return drawnWords(doc, next, from, end?.[3] ?? (to === undefined ? undefined : to + shift))
 }
 const isShown = (doc: DocReader, block: BlockId, xml: KeptXml): boolean => shownToAll(doc, [{ kind: 'instead', of: block, was: markOf(''), xml }])
 export interface SettledNumbers { readonly before: SettledBlocks; readonly after: SettledBlocks; readonly count: number }

@@ -6,6 +6,7 @@ import { same } from '../changing/same.ts'
 
 const sides = ['left', 'right', 'top', 'bottom', 'diagonal'] as const
 const fields = (value: object): ReadonlyMap<string, unknown> => new Map<string, unknown>(Object.entries(value))
+interface Plain { readonly numberFormat: string; readonly font: object; readonly fill: string; readonly borders: string; readonly alignment: unknown; readonly locked: boolean; readonly hidden: boolean }
 export class Looks {
   readonly #gave: WorkbookReader
   readonly #came: WorkbookReader
@@ -20,19 +21,19 @@ export class Looks {
   }
   readonly changed = (mine: CellStyle, was: number, now: number): CellStyle => {
     const before = this.#plain(this.#gave, this.#gave.style(was)), after = this.#plain(this.#came, this.#came.style(now)), next = this.#came.style(now), out = new Map(fields(mine))
-    for (const [name, its] of after) {
-      if (same(before.get(name), its)) continue
-      const value = fields(next).get(name), old = before.get(name), here = out.get(name)
-      out.set(name, name === 'font' && typeof value === 'object' && value !== null && typeof here === 'object' && here !== null && its instanceof Map && old instanceof Map ? Object.fromEntries([...fields(here), ...[...fields(value)].filter(([part]) => !same(old.get(part), its.get(part)))]) : value)
-    }
+    for (const [name, its] of fields(after)) if (name !== 'font' && !same(fields(before).get(name), its)) out.set(name, fields(next).get(name))
+    const letters = new Map(fields(mine.font)), lettersBefore = fields(before.font)
+    for (const [name, its] of fields(after.font)) if (!same(lettersBefore.get(name), its)) { letters.set(name, fields(next.font).get(name)); if (name === 'name') letters.delete('scheme') }
+    for (const name of lettersBefore.keys()) if (fields(after.font).get(name) === undefined) letters.delete(name)
+    out.set('font', Object.fromEntries([...letters].filter(([, value]) => value !== undefined)))
     return CellStyle.parse(Object.fromEntries([...out].filter(([, value]) => value !== undefined)))
   }
-  #plain(book: WorkbookReader, { numberFormat, font, fill, borders, alignment, locked, hidden }: CellStyle): ReadonlyMap<string, unknown> {
+  #plain(book: WorkbookReader, { numberFormat, font, fill, borders, alignment, locked, hidden }: CellStyle): Plain {
     const { scheme: _scheme, colour, ...letters } = font, ink = this.#colour(book, colour) ?? this.#colour(book, Colour.parse({ theme: 1 }))
-    return new Map<string, unknown>([
-      ['numberFormat', numberFormat], ['font', new Map<string, unknown>([...fields(letters), ['colour', ink]])], ['fill', fill.pattern === 'none' ? 'none' : fill.pattern === 'solid' ? `solid ${this.#colour(book, fill.colour) ?? ''}` : `${fill.pattern} ${this.#colour(book, fill.colour) ?? ''} ${this.#colour(book, fill.back) ?? ''}`],
-      ['borders', this.#borders(book, borders)], ['alignment', alignment], ['locked', locked], ['hidden', hidden],
-    ])
+    return {
+      numberFormat, font: { ...letters, colour: ink }, fill: fill.pattern === 'none' ? 'none' : fill.pattern === 'solid' ? `solid ${this.#colour(book, fill.colour) ?? ''}` : `${fill.pattern} ${this.#colour(book, fill.colour) ?? ''} ${this.#colour(book, fill.back) ?? ''}`,
+      borders: this.#borders(book, borders), alignment, locked, hidden,
+    }
   }
   #colour(book: WorkbookReader, colour: Colour | undefined): string | undefined { return plainColour(colour, book.theme)?.toUpperCase() }
   #borders(book: WorkbookReader, borders: Borders): string {

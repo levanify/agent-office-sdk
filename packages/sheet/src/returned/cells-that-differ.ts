@@ -1,5 +1,4 @@
 import { contentOf } from '../changing/recording.ts'
-import { pivotBoxes } from '../changing/pivots.ts'
 import { same } from '../changing/same.ts'
 import type { CellWas, Content } from '../changing/step.ts'
 import { storeFormula } from '../calculator/formula-text.ts'
@@ -55,10 +54,10 @@ function contentFrom(taking: Taking, cell: Cell | undefined, { came }: SheetPair
   return { formula: storeFormula({ kind, parts, area: kind === 'dynamic' ? undefined : area }), result: { state: 'missing' } }
 }
 interface Change { readonly was: CellWas; readonly linked: boolean }
-export function takeCells(taking: Taking, pair: SheetPair, compared: Compared): void {
+export function takeCells(taking: Taking, pair: SheetPair, compared: Compared, pivots: readonly Box[]): void {
   const here = taking.mine.reader.sheet(pair.mine), before = taking.gave.reader.sheet(pair.gave), now = taking.came.sheet(pair.came)
   if (here === undefined || before === undefined || now === undefined) return
-  const pivots = pivotBoxes(taking.mine.reader, here), links = new Map(taking.mine.reader.margin.links.map((l) => [l.at.toString(), l])), styles: CellStyle[] = [], numbers = new Map<string, number>(), changes: Change[] = []
+  const links = new Map(taking.mine.reader.margin.links.map((l) => [l.at.toString(), l])), styles: CellStyle[] = [], numbers = new Map<string, number>(), changes: Change[] = []
   const styleNumber = (style: CellStyle): number => { const key = JSON.stringify(style), known = numbers.get(key); if (known !== undefined) return known; styles.push(style); numbers.set(key, styles.length - 1); return styles.length - 1 }
   for (const spot of spotsIn(before, now)) {
     const row = here.rows.keyAt(spot.row), column = here.columns.keyAt(spot.column)

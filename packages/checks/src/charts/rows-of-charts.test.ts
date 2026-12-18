@@ -1,4 +1,5 @@
 import { isRefusal } from '@office/core'
+import { OfficePackage } from '@office/ooxml'
 import { chartSays, openChart, shelfContext, type ChartSays } from '@office/draw'
 import { chartsRead, emptyWorkbook, readWorkbook, sheet, writeWorkbook, type Workbook } from '@office/sheet'
 import { describe, expect, it } from 'vitest'
@@ -39,6 +40,25 @@ describe('the rows of a chart on a sheet', () => {
     run(book, 'deleteColumns', { columns: ['Sheet1!A:B'] })
     run(book, 'setHidden', { rows: ['Sheet1!3:3'], hidden: true })
     expect(rows(book)).toEqual([['2021 Q1', '1'], ['Q3', '3']])
+    expect(again(book)).toEqual(rows(book))
+  })
+  it('H02 is a football field again after its low and high were out of order while the file was closed', () => {
+    const book = filled([['', 'Low', 'High'], ['Trading', 1, 9], ['Deals', 2, 10]])
+    add(book, 'football_field', { labels: 'Sheet1!A2:A3', series: [{ name: 'Low', values: 'Sheet1!B2:B3' }, { name: 'High', values: 'Sheet1!C2:C3' }] })
+    const right = rows(book)
+    run(book, 'setCells', { at: 'Sheet1!C3', values: [[-4]] })
+    const { book: next, notes } = readWorkbook(writeWorkbook(book, { copy: 'full', now: context.now }).bytes, { title: 'Charts', zone: 'UTC' })
+    expect({ sheets: next.sheets.length, notes, rows: rows(next) }).toEqual({ sheets: 1, notes: [], rows: rows(book) })
+    run(next, 'setCells', { at: 'Sheet1!C3', values: [[10]] })
+    expect(rows(next)).toEqual(right)
+  })
+  it('H02 says in the saved file which row is out of order, also when the labels were typed', () => {
+    const book = filled([[1, 9], [2, 10]])
+    add(book, 'football_field', { labels: ['The "best" case', 'Worst'], series: [{ name: 'Low', values: 'Sheet1!A1:A2' }, { name: 'High', values: 'Sheet1!B1:B2' }] })
+    expect(again(book)).toEqual(rows(book))
+    run(book, 'setCells', { at: 'Sheet1!B1', values: [[-4]] })
+    const pack = OfficePackage.open(writeWorkbook(book, { copy: 'full', now: context.now }).bytes), chart = pack.paths.filter((p) => p.startsWith('xl/charts/')).map((p) => pack.text(p)).join('')
+    expect(chart).toContain('Low, middle and high are not in order: The "best" case')
     expect(again(book)).toEqual(rows(book))
   })
   it('H03 shows every size of a bubble when only the sizes got more rows', () => {

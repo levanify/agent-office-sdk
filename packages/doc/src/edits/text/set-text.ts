@@ -3,10 +3,11 @@ import { z } from 'zod'
 import { runsFor } from '../../model/content-blocks.ts'
 import { RunInput } from '../../model/content-input.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
-import { insertAt, joinedRuns } from '../../model/inline-tree.ts'
+import { joinedRuns } from '../../model/inline-tree.ts'
 import { Making } from '../../model/making.ts'
-import { At, keepsLinks, lostLinks, stretchOf, textAt, TextPart } from '../../model/targets.ts'
-import { cleanText, lookAt, replacedText } from '../../model/text-changes.ts'
+import { putAt } from '../../model/outside-revisions.ts'
+import { At, keepsLinks, lostLinks, stretchAt, textAt, TextPart } from '../../model/targets.ts'
+import { cleanText, lookAt } from '../../model/text-changes.ts'
 import { rewritten, spreadOver, stepsBetween } from '../../model/text-steps.ts'
 import { idOf } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
@@ -18,7 +19,7 @@ export const setText = defineEdit<DocReader, Doc>()({
   resolve: (doc, input, context) => {
     const place = textAt(doc, input.at)
     if (isRefusal(place)) return place
-    const stretch = stretchOf(place.text, input.part), making = new Making(doc, context, doc.storyOf(place.id)?.path)
+    const stretch = stretchAt(place, input.part), making = new Making(doc, context, doc.storyOf(place.id)?.path)
     if (isRefusal(stretch)) return stretch
     const plain = typeof input.text === 'string' ? cleanText(input.text) : ''
     let after = rewritten(doc, place.paragraphs, stretch, plain, making.block)
@@ -28,7 +29,7 @@ export const setText = defineEdit<DocReader, Doc>()({
       if (input.text.some((r) => 'text' in r && r.text.includes('\n'))) return refuse('invalid', 'Runs stay in one paragraph. Use insertBlocks for more paragraphs')
       const runs = runsFor(making, input.text, lookAt(old, start.from, stretch.to > stretch.from), id)
       if (isRefusal(runs)) return runs
-      after = after.map((p) => (idOf(p) === id ? joinedRuns(insertAt(replacedText(p, start.from, start.from, ''), start.from, runs)) : p))
+      after = after.map((p) => (idOf(p) === id ? joinedRuns(putAt(p, start.from, runs)) : p))
     }
     const lost = lostLinks(doc, place.paragraphs, after)
     return keepsLinks(lost, input.linksMayGo) ?? making.steps([...stepsBetween(doc, place.paragraphs, after), ...lost])

@@ -1,5 +1,5 @@
 import { power } from '@office/core'
-import { attribute, child, elementsOf, numberAt, type Element } from '@office/ooxml'
+import { attribute, child, elementsOf, numberAt, shareAt, type Element } from '@office/ooxml'
 import type { Surroundings } from './inherit.ts'
 import { presetColours } from './preset-colours.data.ts'
 
@@ -26,7 +26,7 @@ function fromHsl([hue, full, light]: Triple): Triple {
 const around = (n: number): number => ((n % 1) + 1) % 1
 
 function changed(rgb: Triple, change: Element): Triple {
-  const [hue, full, light] = toHsl(rgb), raw = numberAt(change, 'val') ?? 100_000, share = raw / 100_000
+  const [hue, full, light] = toHsl(rgb), turn = (numberAt(change, 'val') ?? 100_000) / 21_600_000, share = shareAt(change, 'val') ?? 1
   switch (change.name) {
     case 'a:lumMod': return fromHsl([hue, full, near(light * share)])
     case 'a:lumOff': return fromHsl([hue, full, near(light + share)])
@@ -35,8 +35,8 @@ function changed(rgb: Triple, change: Element): Triple {
     case 'a:satOff': return fromHsl([hue, near(full + share), light])
     case 'a:sat': return fromHsl([hue, near(share), light])
     case 'a:hueMod': return fromHsl([around(hue * share), full, light])
-    case 'a:hueOff': return fromHsl([around(hue + raw / 21_600_000), full, light])
-    case 'a:hue': return fromHsl([around(raw / 21_600_000), full, light])
+    case 'a:hueOff': return fromHsl([around(hue + turn), full, light])
+    case 'a:hue': return fromHsl([around(turn), full, light])
     case 'a:comp': return fromHsl([around(hue + 0.5), full, light])
     case 'a:shade': return each(rgb, (n) => curved(linear(n) * share))
     case 'a:tint': return each(rgb, (n) => curved(1 - (1 - linear(n)) * share))
@@ -50,7 +50,7 @@ function changed(rgb: Triple, change: Element): Triple {
     default: return rgb
   }
 }
-const pick = (e: Element, name: string): number => (numberAt(e, name) ?? 0) / 100_000
+const pick = (e: Element, name: string): number => shareAt(e, name) ?? 0
 function base(e: Element, palette: Palette, holder: Ink | undefined): Ink {
   const val = attribute(e, 'val') ?? '', ink = (colour: string): Ink => ({ colour: hexOf(parts(colour)), opacity: 1 })
   switch (e.name) {
@@ -68,7 +68,7 @@ export function inkOf(e: Element, palette: Palette, holder?: Ink): Ink {
   const from = base(e, palette, holder)
   let rgb = parts(from.colour), { opacity } = from
   for (const change of elementsOf(e)) {
-    const share = (numberAt(change, 'val') ?? 100_000) / 100_000
+    const share = shareAt(change, 'val') ?? 1
     if (change.name === 'a:alpha') opacity = near(share)
     else if (change.name === 'a:alphaMod') opacity = near(opacity * share)
     else if (change.name === 'a:alphaOff') opacity = near(opacity + share)

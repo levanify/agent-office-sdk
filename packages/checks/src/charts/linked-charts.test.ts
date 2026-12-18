@@ -1,9 +1,10 @@
-import { Address, ArtifactId, isRefusal, replay, type Context, type Refusal } from '@office/core'
+import { Address, ArtifactId, isRefusal, type Context, type Refusal } from '@office/core'
 import { deck as deckType, emptyDeck } from '@office/deck'
 import { chartsRead as chartsInText, doc as docType, emptyDocument } from '@office/doc'
 import { chartSays, openChart, shelfContext, type ChartSays, type HasCharts, type Link } from '@office/draw'
 import { chartsRead, emptyWorkbook, sheet as sheetType, valueAt } from '@office/sheet'
 import { describe, expect, it } from 'vitest'
+import { putBack } from './put-back.ts'
 
 const artifact = 'a_model', years = ['2023', '2024', '2025']
 interface Shown { readonly ask: (name: string, input: object) => Refusal | (() => void); readonly run: (name: string, input: object) => () => void; readonly says: (chart: string) => ChartSays; readonly links: () => readonly Link[] }
@@ -36,7 +37,7 @@ function inDeck(linked: Context['linked']): Shown {
     const done = ready.run(deck)
     if (isRefusal(done)) return done
     const back = deckType.inverses.find((i) => i.name === done.edit)
-    return () => { if (back !== undefined) replay(back, deck, done.recorded) }
+    return () => { if (back !== undefined) putBack(back, deck, done.recorded) }
   })
   for (let i = 0; i < 2; i++) file.run('addSlide', { layout: 'Title Only', where: 'end' })
   return file
@@ -50,7 +51,7 @@ function inBook(linked: Context['linked']): Shown {
     const done = ready.run(book)
     if (isRefusal(done)) return done
     const back = sheetType.inverses.find((i) => i.name === done.edit)
-    return () => { if (back !== undefined) replay(back, book, done.recorded) }
+    return () => { if (back !== undefined) putBack(back, book, done.recorded) }
   })
 }
 function inDocument(linked: Context['linked']): Shown {
@@ -62,7 +63,7 @@ function inDocument(linked: Context['linked']): Shown {
     const done = ready.run(text)
     if (isRefusal(done)) return done
     const back = docType.inverses.find((i) => i.name === done.edit)
-    return () => { if (back !== undefined) replay(back, text, done.recorded) }
+    return () => { if (back !== undefined) putBack(back, text, done.recorded) }
   })
 }
 const files = [

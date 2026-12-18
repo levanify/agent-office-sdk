@@ -16,7 +16,10 @@ import { Keeper } from '../artifacts/keeper.ts'
 import { Looks } from '../artifacts/marks.ts'
 import { registryOf, type Served } from '../artifacts/open-file.ts'
 import { onTheSpot, Workbench, type Painter, type Workshop } from '../artifacts/workbench.ts'
+import { oldVersions, type OldVersion } from '../contract/old-versions.ts'
 import { Contract } from '../contract/published.ts'
+import { Versions } from '../contract/versions.ts'
+import { WhoUses } from '../contract/who-uses.ts'
 import { isKnownOrigin } from '../http/caller.ts'
 import type { Doors } from '../http/doors.ts'
 import { httpDoor } from '../http/http-door.ts'
@@ -26,6 +29,7 @@ import { mcpRoutes } from '../mcp/mcp-door.ts'
 import { CommitUnknown, Database } from '../store/db/connection.ts'
 import { sharesOf } from '../store/db/fair-line.ts'
 import { addressesOf } from '../store/db/migrate.ts'
+import type { Use } from '../store/version-use.ts'
 import { filesOnDisk } from '../store/db/stored-file.ts'
 import { after, every } from './lifetime.ts'
 import { listenOn, type Listening, type Where } from './listening.ts'
@@ -42,6 +46,7 @@ export interface ServerOptions {
   readonly server?: string
   readonly leaseSeconds?: number
   readonly version?: string
+  readonly oldVersions?: readonly OldVersion[]
   readonly now?: () => Date
   readonly painter?: Painter
   readonly workshop?: Workshop
@@ -59,6 +64,7 @@ export interface Office {
   readonly licence: LicenceWatch | undefined
   readonly act: (key: string, name: ActionName, input: unknown) => Promise<Reply | Refusal>
   readonly listen: (where: Where) => Promise<Listening>
+  readonly stillInUse: () => Promise<readonly Use[]>
   readonly close: () => Promise<void>
 }
 const idle = 10 * 60_000
@@ -70,8 +76,9 @@ export function createServer(options: ServerOptions): Office {
   const quietly = (go: () => Promise<unknown>) => (): void => { go().catch(report) }, wake = quietly(() => care.run())
   const accessChanged = (organisation: string): void => { rooms.accessChanged(organisation) }, settings = new Settings(database, accessChanged)
   const desk: Desk = { handlers: allHandlers(), problems: (name, reply) => contract.check(name, reply), database, keeper, looks: new Looks(), origin, accessChanged, folderChanged: accessChanged, wake }
+  const versions = new Versions(options.oldVersions ?? oldVersions, now), whoUses = new WhoUses(database, versions, now)
   const doors: Doors = {
-    desk, signIn, settings, contract, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database, options.internalHosts ?? [], now), ownApplications: new OwnApplications(database, origin, now), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now, database)), tickets: rooms.tickets, pace, addressHeader: options.addressHeader, version: options.version ?? '0.1.0',
+    desk, signIn, settings, contract, versions, whoUses, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database, options.internalHosts ?? [], now), ownApplications: new OwnApplications(database, origin, now), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now, database)), tickets: rooms.tickets, pace, addressHeader: options.addressHeader, version: options.version ?? '0.1.0',
     mayTryAgain: (error) => error instanceof CommitUnknown,
   }
   const http = httpDoor(doors, (app) => { mcpRoutes(doors)(app); options.morePages?.(app) })
@@ -95,6 +102,7 @@ export function createServer(options: ServerOptions): Office {
   return {
     signIn, settings, keeper, rooms, care, http, licence, act: (key, name, input) => perform(desk, { key }, name, input),
     listen: async (where) => { await licence?.keepTime(); const its = await listenOn(http, rooms, (from) => isKnownOrigin(doors, from), { addressHeader: options.addressHeader, ...where }); listening.add(its); return its },
+    stillInUse: () => whoUses.stillInUse(),
     close: () => (closing ??= close()),
   }
 }

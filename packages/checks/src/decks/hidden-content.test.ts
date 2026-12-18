@@ -11,7 +11,7 @@ const odd = (change: (xml: string) => string, slide = 1, from = start): TryDeck 
   expect(slideText(changed, slide)).not.toBe(slideText(bytes, slide))
   return new TryDeck(saveSnapshot(readDeck(changed).deck), { linked })
 }
-const hides = (xml: string): string => xml.replace(/(<p:cNvPr id="2" name="Title 1")/, '$1 hidden="1"')
+const hides = (xml: string): string => xml.replace(/(<p:cNvPr id="\d+" name="Title 1")/, '$1 hidden="1"')
 const copies = (deck: DeckReader, role: Role = 'viewer'): readonly Uint8Array[] => [snapshotFor(deck, role), writeDeck(deck, { copy: 'clean' }).bytes]
 const holds = (deck: DeckReader, text: string, role: Role = 'viewer'): readonly boolean[] => copies(deck, role).map((bytes) => partsWith(bytes, text).length > 0)
 const pictureIn = (deck: DeckReader): string => deck.paths.flatMap((path) => { const part = deck.part(path); return part?.content.kind === 'bytes' && part.type.startsWith('image/') ? [Buffer.from(part.content.bytes).toString('base64')] : [] }).join()

@@ -1,3 +1,4 @@
+import { contractVersion } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
 import type { Door } from './door.ts'
 import { LiveLine } from './live-line.ts'
@@ -14,7 +15,7 @@ export class LibraryLine {
   readonly watch = (): void => {
     if (this.#life !== undefined) return
     const life = new Lifetime(), line: LiveLine = new LiveLine({
-      door: this.#door, life, ticket: this.#ticket, hello: (ticket) => ({ kind: 'watch', ticket }), failed: this.rest, waitsForAnswer: () => !this.#connected,
+      door: this.#door, life, ticket: this.#ticket, hello: (ticket) => ({ kind: 'watch', version: contractVersion, ticket }), failed: this.rest, waitsForAnswer: () => !this.#connected,
       moved: (state) => { this.#connected = state === 'connected' },
       heard: (message) => {
         if (message.kind === 'watching') { line.welcomed(); this.#changed([]) } else if (message.kind === 'files') this.#changed(message.workspaces)

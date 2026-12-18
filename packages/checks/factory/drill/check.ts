@@ -1,9 +1,7 @@
 import type { Place } from '../closed/fresh-copy.ts'
 import type { Allowed } from '../closed/run-closed.ts'
-import type { Before } from '../gate/before.ts'
 import { lintProblems, newProblems, typeProblems } from '../gate/code-problems.ts'
-import { broken, neverPassed } from '../gate/nothing-broke.ts'
-import { runTests } from '../gate/test-results.ts'
+import { fileOf, runTests } from '../gate/test-results.ts'
 import type { Fault } from './faults.data.ts'
 import { hiddenCase, plant, putHiddenCases } from './plant.ts'
 
@@ -20,11 +18,11 @@ export async function shownByTheirCases(place: Place, { faults, allowed, workers
   }
   return wrong
 }
-export async function noticedBefore(place: Place, before: Before, { faults, allowed, workers, tell }: Wanted): Promise<readonly string[]> {
-  for (const fault of faults) await plant(place, fault)
-  const types = newProblems(before.types, await typeProblems(place)), lint = newProblems(before.lint, await lintProblems(place)), worse = broken(before.tests, await runTests(place, { files: 'all', leaveOut: neverPassed(before.tests), workers, allowed }))
-  const again = await runTests(place, { files: [...new Set(worse.map((name) => name.split(' > ')[0] ?? name))], workers: 1, allowed })
-  const noticed = [...[...types, ...lint].map((p) => `${p.file}: ${p.says}`), ...worse.filter((name) => again.get(name)?.state !== 'passed')]
-  tell(`${[...before.tests.values()].filter((r) => r.state === 'passed').length} cases passed before. With all faults planted at once, ${noticed.length} of the checks notice something`)
-  return noticed
+export async function noticedBefore(planted: Place, healthy: Place, { faults, allowed, workers, tell }: Wanted): Promise<readonly string[]> {
+  for (const fault of faults) await plant(planted, fault)
+  const types = newProblems(await typeProblems(healthy), await typeProblems(planted)), lint = newProblems(await lintProblems(healthy), await lintProblems(planted))
+  const sick = [...await runTests(planted, { files: 'all', workers, allowed })], fails = sick.filter(([, r]) => r.state !== 'passed').map(([name]) => name), files = [...new Set(fails.map(fileOf))]
+  tell(`${sick.length - fails.length} cases pass with all faults planted at once. ${files.length} files with others are run again, without the faults and with them`)
+  const without = await runTests(healthy, { files, workers: 1, allowed }), again = await runTests(planted, { files, workers: 1, allowed })
+  return [...[...types, ...lint].map((p) => `${p.file}: ${p.says}`), ...[...without].filter(([name, r]) => r.state === 'passed' && again.get(name)?.state !== 'passed').map(([name]) => `${name}: ${(again.get(name)?.says ?? 'it is gone').split('\n')[0]?.slice(0, 200) ?? ''}`)]
 }

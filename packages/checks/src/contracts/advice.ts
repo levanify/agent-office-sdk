@@ -26,6 +26,7 @@ export const hurts = {
   actions: 'every agent, and every application that uses the API',
   edits: 'agents and applications that make this edit',
   refusals: 'applications that act on this word',
+  versions: 'customers whose integration speaks it',
   browser: 'people whose page is still from the last release',
   recorded: 'everyone: their history would not open any more',
   addresses: 'everyone who saved this address',

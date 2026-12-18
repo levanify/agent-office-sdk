@@ -109,9 +109,9 @@ describe('drawing charts', () => {
   it('H01 refuses a chart without any number, and draws one point and 10,000 points', () => {
     expect(look('column', { labels: ['A'], series: [{ name: 'One', values: [5] }] }).bars).toHaveLength(1)
     expect(addChart.prepare(new ChartShelf('deck'), { on: 'page', kind: 'line', data: { labels: ['A', 'B'], series: [{ name: 'One', values: [null, null] }] } }, shelfContext())).toMatchObject({ refused: 'no_numbers' })
-    const many = Array.from({ length: 10_000 }, (_, i) => (i * 37) % 1_000), started = performance.now(), { drawn } = look('line', { labels: many.map((_, i) => i), series: [{ name: 'One', values: many }] })
+    const many = Array.from({ length: 10_000 }, (_, i) => (i * 37) % 1_000), started = process.threadCpuUsage(), { drawn } = look('line', { labels: many.map((_, i) => i), series: [{ name: 'One', values: many }] })
     expect(drawn.instructions.length).toBeGreaterThan(0)
-    expect(performance.now() - started).toBeLessThan(5_000)
+    expect(process.threadCpuUsage(started).user / 1_000).toBeLessThan(3_000)
   })
   it('H14 draws every kind of chart it can make without leaving anything out', () => {
     const table = { labels: ['A', 'B', 'C'], series: [{ name: 'Low', values: [1, 2, 3] }, { name: 'High', values: [4, 5, 6] }] }, dots = { points: [{ name: 'One', x: [1, 2], y: [3, 4] }] }, sized = { points: [{ name: 'One', x: [1, 2], y: [3, 4], size: [5, 6] }] }

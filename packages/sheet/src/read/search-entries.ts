@@ -1,18 +1,22 @@
-import { shownValue } from '../model/cell.ts'
+import { shownValue, type Cell } from '../model/cell.ts'
 import { placeOfRows } from '../model/place.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { boxName } from './places.ts'
 
 export interface Entry { readonly place: string; readonly shownAt: string; readonly title: string; readonly text: string; readonly role: 'viewer' | 'commenter' | 'editor' }
 const longest = 4_000
+function searchable(cell: Cell): string | number | undefined {
+  const value = shownValue(cell)
+  return (typeof value === 'string' && value.trim() !== '') || (typeof value === 'number' && cell.formula === undefined && cell.spilledFrom === undefined) ? value : undefined
+}
 export function searchEntries(book: WorkbookReader): readonly Entry[] {
   const found: Entry[] = []
   for (const sheet of book.sheets) {
     const rows: { readonly at: number; readonly entry: Entry }[] = []
     for (const [row, line] of sheet.filledRows) {
-      const at = sheet.rows.positionOf(row), words = [...line].flatMap(([column, cell]) => { const value = shownValue(cell); return typeof value === 'string' && value.trim() !== '' ? [{ column: sheet.columns.positionOf(column) ?? 0, value }] : [] }).sort((a, b) => a.column - b.column)
+      const at = sheet.rows.positionOf(row), words = [...line].flatMap(([column, cell]) => { const value = searchable(cell); return value === undefined ? [] : [{ column: sheet.columns.positionOf(column) ?? 0, value }] }).sort((a, b) => a.column - b.column), says = words.some((w) => typeof w.value === 'string')
       const [first] = words, last = words.at(-1)
-      if (at === undefined || first === undefined || last === undefined) continue
+      if (!says || at === undefined || first === undefined || last === undefined) continue
       const box = { fromRow: at, toRow: at, fromColumn: first.column, toColumn: last.column }
       rows.push({ at, entry: { place: placeOfRows(sheet.id, row), shownAt: boxName({ sheet, box, whole: 'cells' }), title: sheet.name, text: words.map((w) => w.value).join(' | ').slice(0, longest), role: 'viewer' } })
     }

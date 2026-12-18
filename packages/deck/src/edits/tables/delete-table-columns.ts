@@ -15,7 +15,7 @@ export const deleteTableColumns = defineEdit<DeckReader, Deck>()({
     if (isRefusal(place)) return place
     const now = gridOf(place.table).length
     if (input.columns.some((n) => n > now)) return refuse('invalid', `That table has ${now} columns`)
-    return gone.size === now ? refuse('invalid', 'That would remove every column. Delete the table instead') : changes(deck, tableChanges(place, withoutColumns(place.table, gone)))
+    return gone.size === now ? refuse('invalid', 'That would remove every column. Delete the table instead') : changes(deck, tableChanges(deck, place, withoutColumns(place.table, gone)))
   },
   example: { table: 'Slide 1/Table 3', columns: [2] },
 })

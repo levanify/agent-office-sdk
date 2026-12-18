@@ -24,7 +24,7 @@ async function build(which: Built, folder: string): Promise<'done' | 'another bu
   const making = `${folder}-${randomUUID()}`, env = { ...process.env, OFFICE_PAGE: which === 'app' ? 'app' : 'chat', NODE_ENV: which === 'chat-while-developing' ? 'development' : 'production' }
   const no = await promisify(execFile)(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', making, '--logLevel', 'error'], { cwd: join(root, 'app'), env }).then(() => undefined, (error: unknown) => report(error))
   if (no !== undefined) return no.message.includes('Found another Vite build process') ? 'another build is running' : no
-  await rename(making, folder).catch(async (error: unknown) => { await rm(making, { recursive: true, force: true }); if (!await isThere(folder)) throw error })
+  await rename(making, folder).catch(async (error: unknown) => { const why = report(error); await rm(making, { recursive: true, force: true }); if (!await isThere(folder)) throw why })
   return 'done'
 }
 export async function builtPage(which: Built): Promise<string> {

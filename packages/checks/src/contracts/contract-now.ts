@@ -1,8 +1,8 @@
 import { fileURLToPath } from 'node:url'
-import { FromBrowser, FromServer } from '@office/core'
+import { contractVersion, FromBrowser, FromServer } from '@office/core'
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
-import { Contract, createServer, describeAll, joinedTypes, registryOf } from '@office/server'
+import { Contract, createServer, describeAll, joinedTypes, oldVersions, registryOf } from '@office/server'
 import { sheet } from '@office/sheet'
 import { z } from 'zod'
 import { componentsNow } from './components.ts'
@@ -20,7 +20,7 @@ async function addresses(): Promise<readonly string[]> {
   return all
 }
 export async function contractNow(): Promise<SavedContract> {
-  const described = z.looseObject({}).parse(describeAll(new Contract(), 'now', registryOf(await joinedTypes(fonts))))
+  const described = z.looseObject({}).parse(describeAll(new Contract(), 'now', registryOf(await joinedTypes(fonts)), [...oldVersions.map((o) => o.version), contractVersion]))
   return Saved.parse(JSON.parse(JSON.stringify({
     ...described, browser: { sends: shape(FromBrowser), hears: shape(FromServer) }, addresses: await addresses(), components: componentsNow(),
     recorded: { spreadsheet: recorded(...sheet.edits, ...sheet.inverses), deck: recorded(...deck.edits, ...deck.inverses), document: recorded(...doc.edits, ...doc.inverses) },

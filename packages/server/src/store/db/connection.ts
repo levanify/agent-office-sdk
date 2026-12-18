@@ -2,6 +2,7 @@ import { Pool, type PoolClient } from 'pg'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { FairLine, type Shares } from './fair-line.ts'
+import { Use } from '../version-use.ts'
 import type { Ask, Query, Tell, Value, Values } from './table.ts'
 
 export interface Addresses { readonly app: string; readonly door: string; readonly work: string }
@@ -88,6 +89,9 @@ export class Database {
     return this.#within(this.#door, (client) => run(transaction(client)))
   }
   cleanUp(): Promise<void> { return this.#within(this.#work, async (client) => { await client.query('select door.clean_up()') }) }
+  whoUses(days: number): Promise<readonly Use[]> {
+    return this.#within(this.#work, async (client) => z.array(Use).parse((await client.query({ text: 'select * from door.who_uses($1)', values: [days] })).rows))
+  }
   letGo(server: string): Promise<void> { return this.#within(this.#work, async (client) => { await client.query({ text: 'select door.let_go($1)', values: [server] }) }) }
   nextJob(kinds: readonly string[]): Promise<Taken | undefined> {
     return this.#within(this.#work, async (client) => {

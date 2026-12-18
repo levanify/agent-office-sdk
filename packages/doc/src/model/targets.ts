@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { describe, locate, type Spot } from './address.ts'
 import type { DocReader } from './doc.ts'
 import { paragraphsIn } from './flow.ts'
-import { BlockId } from './ids.ts'
+import { BlockId, markOf } from './ids.ts'
 import { keptBlocks, keptXml, markOfTree, type Step } from './steps.ts'
 import { idOf, valueOf } from './tree.ts'
 
@@ -45,14 +45,23 @@ export function blocksAt(doc: DocReader, addresses: readonly string[]): NonEmpty
   const inside = [...all.values()].find((b) => (doc.storyOf(b.id)?.pathTo(b.id) ?? []).some((e) => idOf(e) !== b.id && all.has(idOf(e) ?? '')))
   return inside === undefined ? some([...all.values()]) ?? refuse('invalid', 'Name at least one block') : refuse('invalid', `${describe(doc, inside.id, inside.element)} is inside a table that is named as well`)
 }
-export interface TextPlace { readonly id: BlockId; readonly holder: Element; readonly paragraphs: NonEmpty<Element>; readonly text: string }
+export interface TextPlace { readonly id: BlockId; readonly holder: Element; readonly paragraphs: NonEmpty<Element>; readonly text: string; readonly words: Stretch | undefined }
 export function textAt(doc: DocReader, address: string): TextPlace | Invalid {
   const at = found(doc, address)
   if (isRefusal(at)) return at
   const { element } = at, paragraphs = some(element.name === 'w:p' ? [element] : element.name === 'w:tc' || element.name === 'w:footnote' || element.name === 'w:endnote' ? [...paragraphsIn(elementsOf(element))] : [])
   if (paragraphs === undefined) return refuse('invalid', element.name === 'w:tbl' ? `${address} is a table. Name a cell, such as "${address} B2"` : `${address} holds no text of its own`)
   if (element.name === 'w:tc' && elementsOf(element).some((c) => c.name === 'w:tbl')) return refuse('invalid', `${address} holds a table. Name a paragraph in it`)
-  return { id: at.id, holder: element, paragraphs, text: paragraphs.map((p) => doc.inline(p).text).join('\n') }
+  const text = paragraphs.map((p) => doc.inline(p).text).join('\n'), { words } = at.spot
+  return words !== undefined && markOf(text) !== words.was ? haveChanged : { id: at.id, holder: element, paragraphs, text, words }
+}
+const haveChanged = refuse('invalid', 'The words there have changed since. Read that paragraph again')
+interface AtWords { readonly before?: string | undefined; readonly behind?: string | undefined; readonly offset?: number | undefined }
+export function offsetAt(doc: DocReader, { element, spot }: FoundBlock, { before, behind, offset }: AtWords, side: 'from' | 'to' = 'to'): number | Invalid {
+  const { text } = doc.inline(element), find = before ?? behind, words = find === undefined ? spot.words : stretchOf(text, { find })
+  if (isRefusal(words)) return words
+  if (find === undefined && spot.words !== undefined && markOf(text) !== spot.words.was) return haveChanged
+  return offsetIn(text, words?.[side] ?? offset ?? text.length)
 }
 export interface Stretch { readonly from: number; readonly to: number }
 const halves = (text: string, at: number): boolean => /^[\uDC00-\uDFFF]/.test(text.slice(at, at + 1)) && /[\uD800-\uDBFF]$/.test(text.slice(0, at))
@@ -60,14 +69,15 @@ export function offsetIn(text: string, at: number): number | Invalid {
   if (at > text.length) return refuse('invalid', `That paragraph has ${text.length} letters`)
   return halves(text, at) ? refuse('invalid', `Offset ${at} is in the middle of one sign, such as an emoji. Take ${at - 1} or ${at + 1}`) : at
 }
-export function stretchOf(text: string, part: TextPart | undefined, words?: Stretch): Stretch | Invalid {
-  const found = stretchSaid(text, part, words)
+export const stretchAt = ({ text, words }: TextPlace, part: TextPart | undefined): Stretch | Invalid => stretchOf(text, part ?? words)
+export function stretchOf(text: string, part: TextPart | undefined): Stretch | Invalid {
+  const found = stretchSaid(text, part)
   if (isRefusal(found)) return found
   const from = offsetIn(text, found.from), to = offsetIn(text, found.to)
   return isRefusal(from) ? from : isRefusal(to) ? to : found
 }
-function stretchSaid(text: string, part: TextPart | undefined, words: Stretch | undefined): Stretch | Invalid {
-  if (part === undefined) return words ?? { from: 0, to: text.length }
+function stretchSaid(text: string, part: TextPart | undefined): Stretch | Invalid {
+  if (part === undefined) return { from: 0, to: text.length }
   if ('from' in part) return part.to >= part.from && part.to <= text.length ? { from: part.from, to: part.to } : refuse('invalid', `That text has ${text.length} letters`)
   const starts: number[] = []
   for (let at = text.indexOf(part.find); at >= 0; at = text.indexOf(part.find, at + part.find.length)) starts.push(at)

@@ -325,7 +325,7 @@ Three of them need more than the edit. Sending twice (A07) starts in 1.5, locks 
 | T13 | Give the same result through MCP, the API and the client | Success, refusal, a conflict, a repeated call, a reply that is too long | Rule | 4.5 |
 | T14 | Download a file | Office, PDF, picture and CSV, an old revision, a very large file, an expired link, a link passed to someone else | Rule | 4.3 |
 | T15 | Create from an uploaded file | Wrong type, damaged file, too large, the same upload sent twice, an upload address used twice | Rule | 4.3 |
-| T16 | Wait for a person to widen access, delete or choose a number | Approved, declined, ignored, approved twice, used for another file, the request or the file changed after approval, access lost while waiting, a file that gives orders | Rule | 4.3 |
+| T16 | Wait for a person to widen access, delete or choose a number | Approved, declined, ignored, approved twice, used for another file, the request or the file changed after approval, access lost while waiting, a file that gives orders. And when a person lets the agent decide one merge: an agent without it, one given by a viewer, new numbers afterwards, a changed draft, another merge, access lost, taken back, undone, two agents at once, an agent that cannot tell | Rule | 4.3 |
 | T17 | Recover a deleted file | Links to it, its history, a name used again, after 30 days | Rule | 4.3 |
 | T18 | Keep replies short enough to read | 50,000 changed results, a very large sheet, a lost reply | Rule | 4.3 |
 | T19 | Never find text that was deleted | Deleted and shared within a second, replaced by other text, a delayed job, jobs out of order | Rule | 4.2 |

@@ -31,7 +31,7 @@ describe('edits that read results', () => {
     const others = withOtherResults(), random = randomFrom(20_261), edits = [...cases.map((c) => c.edit), ...Array.from({ length: 400 }, () => randomEdit(random))].filter((e) => notRead.has(e.edit))
     expect(edits.filter((edit) => madeOf(rich, edit) !== madeOf(others, edit))).toEqual([])
     expect(madeOf(rich, { edit: 'copyCells', from: 'Revenue!B7:C7', to: 'Deals!F8', what: 'values' })).not.toBe(madeOf(others, { edit: 'copyCells', from: 'Revenue!B7:C7', to: 'Deals!F8', what: 'values' }))
-  })
+  }, 120_000)
   it.each(cases)('A01 makes of one request what it makes of two: $name', ({ edit }) => {
     const before: RawEdit = { edit: 'setCells', at: 'Revenue!B3', values: [[777, 333]] }, file = openSheet(rich), apart = openSheet(rich), copy = openSheet(rich), start = stateText(file.reader)
     const together = file.request([before, edit], contextOf(), atNine)

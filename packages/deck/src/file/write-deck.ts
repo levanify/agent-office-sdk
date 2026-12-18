@@ -11,7 +11,7 @@ import { readReference, referenceTo, referencesIn, relationTypes, type PartRelat
 import type { SlideEntry } from '../model/slides.ts'
 import { cleanPart, cleanPictures, cleanRoot } from './clean-copy.ts'
 import { ownSettings, ownText, ownTree } from './own-data.ts'
-import { contentTypes, rootPart } from './read-deck.ts'
+import { contentTypes, rootPart, saysSame } from './read-deck.ts'
 
 export interface WriteChoice { readonly copy: 'full' | 'clean'; readonly fits?: readonly TextFit[] | undefined; readonly cut?: PictureCutter | undefined }
 const sectionsUri = '{521415D9-36F7-43E2-AB2F-B90AF26B5E84}', sectionsName = 'http://schemas.microsoft.com/office/powerpoint/2010/main'
@@ -121,7 +121,6 @@ function withTitle(part: Part, title: string): Part {
 
 const relationsTree = (path: string, relations: readonly PartRelation[]): Element => element('Relationships', { xmlns: 'http://schemas.openxmlformats.org/package/2006/relationships' }, relations.map((r) =>
   element('Relationship', { Id: r.id, Type: r.type, Target: r.external ? r.target : path === '' ? r.target : relativePath(path, r.target), TargetMode: r.external ? 'External' : undefined })))
-const sameRelations = (a: readonly PartRelation[], b: readonly PartRelation[]): boolean => a.length === b.length && a.every((r, i) => { const s = b[i]; return s !== undefined && r.id === s.id && r.type === s.type && r.target === s.target })
 
 function declaredTypes(deck: DeckReader, written: ReadonlyMap<string, Part>, files: readonly string[]): Uint8Array {
   const before = deck.part(contentTypes), original = before?.content.kind === 'bytes' ? before.content.bytes : undefined
@@ -162,8 +161,8 @@ export function writeDeck(deck: DeckReader, choice: WriteChoice = { copy: 'full'
     if (part === undefined || path === contentTypes) continue
     const { bytes, relations } = writtenPart(part)
     if (path !== rootPart) files.set(path, bytes)
-    const before = deck.part(path)
-    if (before?.relationsFile !== undefined && sameRelations(relations, before.relations)) files.set(relationsPath(path), before.relationsFile)
+    const before = deck.part(path)?.relationsFile
+    if (before !== undefined && saysSame(path, before, relations)) files.set(relationsPath(path), before)
     else if (relations.length > 0) files.set(relationsPath(path), bytesOfText(writeXml(relationsTree(path, relations))))
   }
   files.set(contentTypes, declaredTypes(deck, parts, [...files.keys()]))

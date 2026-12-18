@@ -210,7 +210,7 @@ function touchesOfOne(deck: DeckReader, change: DeckChange): readonly Touch[] {
       return [{ writes: where, what: piece === 'position' || piece === 'look' ? 'format' : 'content' }]
     }
     case 'slidePiece': return [{ writes: join(change.slide, change.piece), what: 'format' }]
-    case 'addShape': return [{ uses: join(change.slide), what: 'existence' }, ...(change.group === undefined ? [] : [{ uses: join(change.slide, change.group), what: 'existence' as const }]), ...seatTouches([change.slide], change), ...[boxOf(readKept(change.xml))].flatMap((box) => (box === undefined ? [] : [{ writes: join(change.slide, 'box', box), what: 'meaning' as const }]))]
+    case 'addShape': return [{ uses: join(change.slide, 'shapes'), what: 'existence' }, ...(change.group === undefined ? [] : [{ uses: join(change.slide, change.group), what: 'existence' as const }]), ...seatTouches([change.slide], change), ...[boxOf(readKept(change.xml))].flatMap((box) => (box === undefined ? [] : [{ writes: join(change.slide, 'box', box), what: 'meaning' as const }]))]
     case 'removeShape': return familyOf(deck, change.slide, change.shape).map((id) => ({ writes: join(change.slide, id), what: 'existence' }))
     case 'moveShape': return [{ writes: join(change.slide, change.shape, 'order'), what: 'format' }, ...(change.group === undefined ? [] : [{ uses: join(change.slide, change.group), what: 'existence' as const }]), ...seatTouches([change.slide], change)]
     case 'addSlide': return [{ writes: join(change.entry.id), what: 'existence' }, ...seatTouches([], change)]

@@ -1,6 +1,6 @@
 import { ArtifactId, isRefusal, type Role } from '@office/core'
 import { changed, changeFor, copy, differences, endings, guarded, openSnapshot, read, readDeck, readOffice, saveSnapshot, searchEntries, snapshotFor, writeDeck, writeOffice, type DeckReader } from '@office/deck'
-import { OfficePackage, textOfBytes } from '@office/ooxml'
+import { checkPackage, OfficePackage, textOfBytes } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
 import { asFile, changedFile, filled, partsWith, reopened, TryDeck } from './try-deck.ts'
 import { slideText, withSlide } from './known-decks.ts'
@@ -22,9 +22,29 @@ describe('files', () => {
     const before = OfficePackage.open(first), after = OfficePackage.open(asFile(file.deck))
     expect(after.paths.filter((path) => textOfBytes(before.bytes(path) ?? new Uint8Array()) !== textOfBytes(after.bytes(path) ?? new Uint8Array()))).toHaveLength(1)
   })
+  it('D11 saves the notes and the chart that were added to a slide of somebody else', () => {
+    const file = new TryDeck(saveSnapshot(readDeck(asFile(new TryDeck(start).deck)).deck))
+    file.does({ edit: 'setNotes', slide: 'Slide 2', text: 'Say it' }, { edit: 'setText', at: 'Slide 3/TextBox 4', text: 'x' }, { edit: 'addChart', on: 'Slide 2', kind: 'column', title: 'New', data: { labels: ['1'], series: [{ name: 'A', values: [1] }] } })
+    const again = reopened(file.deck), notes = read(again, { what: 'content', place: 'Slide 2/Notes', after: undefined, limit: 9, role: 'editor' })
+    expect([isRefusal(notes) ? notes.message : notes.text?.map((t) => t.text), checkPackage(OfficePackage.open(asFile(file.deck)))]).toEqual([['Say it'], []])
+  })
   it('F04 refuses damaged files and files of another kind with words', () => {
     const good = asFile(new TryDeck(start).deck), cut = changedFile(good, (path, text) => (path === 'ppt/presentation.xml' ? text.slice(0, 300) : text))
     for (const bytes of [new Uint8Array(), new TextEncoder().encode('%PDF-1.7'), good.slice(0, 900), cut]) expect(readOffice(bytes, 'x.pptx')).toMatchObject({ refused: 'invalid' })
+  })
+  it('F01 opens and saves each kind of file that it offers, and gives a viewer one without macros', () => {
+    const good = asFile(new TryDeck(start).deck), from = 'application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml', office = 'application/vnd.openxmlformats-officedocument.presentationml', macros = 'application/vnd.ms-powerpoint'
+    const kinds: readonly (readonly [string, string, string])[] = [['pptx', from, 'pptx'], ['potx', `${office}.template.main+xml`, 'potx'], ['ppsx', `${office}.slideshow.main+xml`, 'ppsx'], ['pptm', `${macros}.presentation.macroEnabled.main+xml`, 'pptx'], ['potm', `${macros}.template.macroEnabled.main+xml`, 'potx'], ['ppsm', `${macros}.slideshow.macroEnabled.main+xml`, 'ppsx']]
+    expect([...endings].sort()).toEqual(kinds.map(([ending]) => ending).sort())
+    for (const [ending, type, plain] of kinds) {
+      const bytes = changedFile(good, (path, text) => (path === '[Content_Types].xml' ? text.replace(from, type) : text)), arrived = readOffice(bytes, `x.${ending}`)
+      if (isRefusal(arrived)) throw new Error(`${ending}: ${arrived.message}`)
+      const deck = openSnapshot(arrived.snapshot), full = writeOffice(deck, { copy: 'full', format: 'office', place: undefined }), clean = writeOffice(openSnapshot(snapshotFor(deck, 'viewer')), { copy: 'clean', format: 'office', place: undefined })
+      if (isRefusal(full) || isRefusal(clean)) throw new Error('It was not written')
+      expect([full.ending, clean.ending, readDeck(clean.bytes).deck.slides.length]).toEqual([ending, plain, 3])
+      expect([all(full.bytes).includes(type), clean.type.includes('macroEnabled'), all(clean.bytes).includes('macroEnabled')]).toEqual([true, false, false])
+    }
+    expect(readOffice(changedFile(good, (path, text) => (path === '[Content_Types].xml' ? text.replace(from, `${macros}.addin.macroEnabled.main+xml`) : text)), 'x.ppam')).toMatchObject({ refused: 'invalid' })
   })
   it('F05 keeps parts and content that we do not know, also when the slide changes', () => {
     const odd = withSlide(asFile(new TryDeck(start).deck), 1, (xml) => xml.replace('</p:cSld>', '<p:extLst><p:ext uri="{11111111-2222-4333-8444-555555555555}"><n:new xmlns:n="urn:new" a="1"><n:in>kept</n:in></n:new></p:ext></p:extLst></p:cSld>'))

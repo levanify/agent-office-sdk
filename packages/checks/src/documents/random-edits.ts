@@ -28,6 +28,7 @@ export class RandomEdits {
   #length(doc: DocReader, at: string): number { const b = doc.blocks.find((x) => `paragraph ${x.number}` === at && x.kind === 'paragraph'); return b === undefined ? 3 : doc.inline(b.element).text.length }
   #style(): unknown { return this.#of([{ bold: true }, { italic: false, size: 14 }, { colour: this.#of(colours) }, { raised: 'super' }, { font: 'Georgia', underline: true }, { bold: null, size: null }, { highlight: '#FFFF00', capitals: 'small' }]) }
   #look(): unknown { return this.#of([{ align: 'justified' }, { spaceBefore: 12, spaceAfter: 0 }, { bullet: this.#of(bullets) }, { lineSpacing: 1.5, indent: 20 }, { keepWithNext: true, startOnNewPage: true }, { fill: { theme: 'light2' }, lineBelow: { width: 1 } }, { align: null, indent: null }]) }
+  #quoted(doc: DocReader, at: string): string { const b = doc.blocks.find((x) => `paragraph ${x.number}` === at && x.kind === 'paragraph'), found = b === undefined ? [] : [...doc.inline(b.element).text.matchAll(/[\p{L}\p{N}]{3,}/gu)].map((m) => m[0]), word = found[this.#whole(found.length)]; return word === undefined || this.#maybe(0.2) ? at : `${at} "${word}"` }
   #grid(): readonly (readonly string[])[] { const wide = 1 + this.#whole(4); return Array.from({ length: 1 + this.#whole(4) }, () => Array.from({ length: wide }, () => this.#of(words))) }
 
   #data(): unknown {
@@ -69,7 +70,7 @@ export class RandomEdits {
       () => ({ edit: 'setPageNumbers', ...this.#of([{ look: 'i' }, { start: 5 }, { section: 'section 2', look: 'A', start: null }, { look: '1', start: null }]) }), () => ({ edit: 'addFootnote', at: p, offset: this.#whole(this.#length(doc, p) + 1), text: this.#text() }),
       () => ({ edit: 'setFootnote', footnote: `footnote ${1 + this.#whole(2)}`, text: this.#maybe() ? null : 'Other text' }), () => ({ edit: 'addCaption', at: this.#maybe() ? table : 'picture 1', text: this.#text().replaceAll('\n', ' ') }),
       () => ({ edit: 'addReference', at: p, to: this.#of([this.#paragraph(doc), table, 'picture 1', 'footnote 1']), show: this.#of([undefined, 'text', 'number', 'page', 'whole']) }), () => ({ edit: 'insertContents', where: this.#where(doc), from: 1, to: 1 + this.#whole(4) }), () => ({ edit: 'updateContents', ...(this.#maybe() ? { to: 2 } : {}) }),
-      () => ({ edit: 'reviewChanges', changes: this.#of(['all', ['change 1'], ['change 2', 'change 3'], [p]]), accept: this.#maybe() }), () => ({ edit: 'rename', title: `Title ${this.#whole(9)}` }), () => ({ edit: 'addComment', at: p, text: 'A remark & a question' }), () => ({ edit: 'updateLinks', links: 'all' }), () => ({ edit: 'removeLink', at: p }),
+      () => ({ edit: 'reviewChanges', changes: this.#of(['all', ['change 1'], ['change 2', 'change 3'], [p]]), accept: this.#maybe() }), () => ({ edit: 'rename', title: `Title ${this.#whole(9)}` }), () => ({ edit: 'addComment', at: this.#quoted(doc, p), text: 'A remark & a question' }), () => ({ edit: 'setText', at: this.#quoted(doc, p), text: this.#text(), linksMayGo: this.#maybe() }), () => ({ edit: 'updateLinks', links: 'all' }), () => ({ edit: 'removeLink', at: p }),
     ]
     return wellFormed(this.#of(all)())
   }

@@ -1,6 +1,6 @@
 import type { FileHost, PersonHere, RawEdit } from '@office/core'
 import { ParagraphCache, type FontBook } from '@office/draw'
-import { Followers, Lifetime, LinkStates, nothingHasKeys, oncePerFrame, pointIn, scrollTo, scrolledTo, takeKeys, watchSize, writingElsewhere } from '@office/draw/editor'
+import { Followers, Lifetime, LinkStates, NamesShown, nothingHasKeys, oncePerFrame, plainMessage, pointIn, scrollTo, scrolledTo, takeKeys, watchSize, writingElsewhere } from '@office/draw/editor'
 import { child, type Element } from '@office/ooxml'
 import { findPlace } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
@@ -22,6 +22,7 @@ import { addSlide } from './raw-edits.ts'
 import { Rehearsal } from './rehearsal.ts'
 import { SlideWriting } from './slide-writing.ts'
 import { leastZoom, mostZoom, scrollForZoom, scrollToSee, stageOf, toSlide, zoomOf, type Stage } from './stage.ts'
+import { placeInDeck } from './place-in-deck.ts'
 import { StripList } from './strip-list.ts'
 import { StripPictures } from './strip-pictures.ts'
 import type { Cells, Choice } from './states/choosing.ts'
@@ -45,6 +46,7 @@ export class DeckView {
   readonly strip: StripPictures
   readonly list: StripList
   readonly links: LinkStates
+  readonly tags = new NamesShown()
   readonly #facts = new FactsShown(this)
   readonly #paintOn: PaintOn
   #lifetime = new Lifetime()
@@ -84,7 +86,7 @@ export class DeckView {
     this.pages = new PageDrawings(new ParagraphCache(fonts))
     this.strip = new StripPictures(this)
     this.list = new StripList(this)
-    this.links = new LinkStates(host, () => { this.list.tell(); this.followers.tell('state'); this.ask() })
+    this.links = new LinkStates(host, (at) => placeInDeck(host.view().reader, at), () => { this.list.tell(); this.followers.tell('state'); this.ask() })
     const { reader, version } = host.view(), found = place === undefined ? undefined : findPlace(reader, place)
     this.#state = deckEditor.start(found?.slide.id ?? reader.slides[0]?.id ?? '')
     if (found?.shape !== undefined) this.#state = deckEditor.step(this.#state, { kind: 'choose', with: { kind: 'shapes', shapes: [found.shape.id] } })
@@ -134,6 +136,7 @@ export class DeckView {
     this.pictures.begin(lifetime, () => this.deck, this.fonts, () => { this.strip.changed(); this.ask() })
     this.strip.begin(lifetime)
     this.links.begin(lifetime, root.ownerDocument)
+    this.tags.begin(lifetime, this.host, this.ask)
     if (this.#scroller !== undefined) {
       lifetime.until(watchSize(this.#scroller, this.#ask))
       lifetime.listen<HTMLElementEventMap, 'wheel'>(this.#scroller, 'wheel', (event) => { if (event.ctrlKey || event.metaKey) { event.preventDefault(); this.setZoom(this.zoom * Math.exp(-event.deltaY / 300), this.#scroller === undefined ? undefined : pointIn(this.#scroller, event)) } }, { passive: false })
@@ -145,7 +148,7 @@ export class DeckView {
     lifetime.until(this.fonts.whenLate(this.#drawAgain))
     return () => { this.#writing?.close(); this.host.release(); lifetime.close() }
   }
-  readonly #drawAgain = (): void => { if (!this.#lifetime.open) return; this.pages.forget(); this.strip.forget(); this.followers.tell('state'); this.ask() }
+  readonly #drawAgain = (): void => { if (!this.#lifetime.open) return; this.#preview = undefined; this.pages.forget(); this.strip.forget(); this.followers.tell('state'); this.ask() }
   #wantFonts(): void {
     const names = new Set<string>(), { deck } = this
     for (const path of deck.paths) if (/theme\d*\.xml$/.test(path)) JSON.stringify(deck.tree(path), (key, value: unknown) => { if (key === 'typeface' && typeof value === 'string' && value !== '' && !value.startsWith('+')) names.add(value); return value })
@@ -322,4 +325,3 @@ export class DeckView {
   readonly hoverOn = (id: string | undefined): void => { if (this.#hover === id) return; this.#hover = id; this.ask() }
   readonly spot = (id: string): ShapeSpot | undefined => spotOf(this.page, id)
 }
-export const plainMessage = (message: string): string => message.replace(/\s*(?:Add|Say|Send) "\w+": true[^.]*\.?/g, '').trim()
