@@ -11,7 +11,7 @@ import { peopleRoutes } from './people-routes.ts'
 import { signInRoutes } from './sign-in-routes.ts'
 
 const forAnybody = /^\/(mcp|\.well-known\/.*|oauth\/(register|token|revoke)|v1\/description)$/
-const headers = 'x-office-revision, x-office-generation, x-office-title, x-office-role, content-disposition, mcp-session-id, mcp-protocol-version, www-authenticate'
+const headers = 'x-office-revision, x-office-generation, x-office-title, x-office-role, x-office-pages, content-disposition, mcp-session-id, mcp-protocol-version, www-authenticate'
 export function httpDoor(doors: Doors, more: (app: Hono) => void): Hono {
   const app = new Hono()
   app.use('*', async (c: Context, next: Next) => {

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { Press, usePart, usePartOfFile, useRead } from '@office/draw/editor'
+import { Chosen, Part, Press, Tick, usePart, usePartOfFile, useRead, Written } from '@office/draw/editor'
 import { quotedSheet, writeBox } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import { addressesOf } from './command-edits.ts'
-import { Chosen, Part, Tick, Written, type Open } from './panel-fields.tsx'
+import type { Open } from './panel-fields.tsx'
 import { setPageSetup } from './raw-edits.ts'
 
 const papers = [{ value: 'A4', says: 'A4', number: 9 }, { value: 'A3', says: 'A3', number: 8 }, { value: 'A5', says: 'A5', number: 11 }, { value: 'letter', says: 'Letter', number: 1 }, { value: 'legal', says: 'Legal', number: 5 }, { value: 'tabloid', says: 'Tabloid', number: 3 }] as const
@@ -27,7 +27,7 @@ export function PagePanel({ view }: Open): ReactNode {
     return { areas: page.printAreas.flatMap((area) => { const box = boxIn(sheet, area); return box === undefined ? [] : [writeBox(box)] }), repeatRows: lines(page.repeatRows, 'rows'), repeatColumns: lines(page.repeatColumns, 'columns') }
   }), { areas } = written
   const fit = page.fitWide !== undefined || page.fitTall !== undefined, whole = (text: string): number => Math.max(0, Math.min(1_000, Math.round(Number(text)))), heads = { header: headingWords(page.header), footer: headingWords(page.footer) }
-  const heading = (of: 'header' | 'footer', says: string): ReactNode => <div className="ao-thirds" role="group" aria-label={says}>{(['left', 'centre', 'right'] as const).map((side) => <Written key={side} says={`${says}, ${side}`} value={heads[of][side]} off={off} onDone={(text) => { set({ [of]: { ...heads[of], [side]: text } }, says) }} />)}</div>
+  const heading = (of: 'header' | 'footer', says: string): ReactNode => <div className="ao-stack" role="group" aria-label={says}>{(['left', 'centre', 'right'] as const).map((side) => <Written key={side} says={`${says}, ${side}`} value={heads[of][side]} off={off} onDone={(text) => { set({ [of]: { ...heads[of], [side]: text } }, says) }} />)}</div>
   const repeat = (of: 'repeatRows' | 'repeatColumns', says: string, hint: string): ReactNode => <Written says={says} hint={hint} value={written[of]} off={off} onDone={(text) => { set({ [of]: text.trim() === '' ? null : `${name}${text.trim().includes(':') ? text.trim() : `${text.trim()}:${text.trim()}`}` }, says) }} />
   return <>
     <Part title="What to print">

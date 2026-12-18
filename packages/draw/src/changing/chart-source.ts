@@ -3,7 +3,7 @@ import { UserText, isRefusal, refuse, type Context, type LinkedRange, type Linke
 import type { Wrong } from '../charts/chart.ts'
 import type { Data, RowLabels, Value } from '../charts/chart-spec.ts'
 import type { CellBlock, ChartReader } from '../charts/has-charts.ts'
-import type { NewData, NewDots, NewSeries } from '../charts/new-data.ts'
+import { withoutNumbers, type Cells, type NewData, type NewDots, type NewSeries } from '../charts/new-data.ts'
 import { cellText, onlyNumbers, tableFrom } from '../charts/table-from-cells.ts'
 import { Link, LinkId } from '../model/margin.ts'
 
@@ -30,7 +30,7 @@ const linkedBlock = (range: LinkedRange): CellBlock => ({
   values: range.rows.map((r) => r.map(said)), formats: range.rows.map((r) => r.map(() => range.format)), rowKeys: undefined, columnKeys: undefined,
   old: range.old ? 1 : 0, missing: range.rows.reduce((sum, r) => sum + r.filter((v) => v.kind === 'missing').length, 0), from: () => undefined,
 })
-interface Given extends Data { readonly texts: readonly (string | null)[]; readonly keys?: readonly number[] | undefined }
+interface Given extends Data { readonly cells?: Cells; readonly texts: readonly (string | null)[]; readonly keys?: readonly number[] | undefined }
 export class Gathering {
   readonly #charts: ChartReader
   readonly #context: Context
@@ -58,8 +58,9 @@ export class Gathering {
     if (isRefusal(block)) return block
     const height = block.values.length, width = block.values[0]?.length ?? 0
     if (height > 1 && width > 1) return refuse('invalid', `"${given}" has ${height} rows and ${width} columns. Values come from one row or one column`)
+    if (format !== undefined && this.#source.file === undefined) return refuse('invalid', `"${given}" brings its own number format, and the chart follows it. Leave "format" out here and set the number format of the cells`)
     const codes = block.formats.flat(), values = block.values.flat(), own = codes.find((f, i) => f !== undefined && typeof values[i] === 'number')
-    return { values, format: format ?? own, from: block.from(0, 0, height - 1, width - 1), texts: values.map((v, i) => cellText(v, codes[i])), keys: height === 1 && width > 1 ? block.columnKeys : block.rowKeys }
+    return { values, cells: { address: given, waits: block.values.some((r, i) => r.some((_, j) => block.waits?.(i, j) === true)) }, format: format ?? own, from: block.from(0, 0, height - 1, width - 1), texts: values.map((v, i) => cellText(v, codes[i])), keys: height === 1 && width > 1 ? block.columnKeys : block.rowKeys }
   }
   #link(range: LinkedRange): Link {
     return Link.parse({ id: LinkId.parse(`l_${this.#context.ids.next().replace(/[^0-9A-Za-z]/g, '')}`), at: this.#at, kind: 'embeds', artifact: range.artifact, address: range.address, revision: range.revision, mark: range.mark, value: null, shown: '', ...(range.format === undefined ? {} : { format: range.format }), state: 'current' })
@@ -94,8 +95,9 @@ export function gather(charts: ChartReader, context: Context, source: ChartSourc
   if (source.range !== undefined) {
     const block = to.block(source.range)
     if (isRefusal(block)) return block
-    const read = tableFrom(block, source.seriesIn)
+    const read = tableFrom(block, source.seriesIn, source.range)
     ignored = read.textsIgnored
+    if (read.data.series.length === 0) return withoutNumbers([{ cells: { address: source.range, waits: false } }])
     return done(read.rowKeys === undefined || read.data.kind !== 'table' ? read.data : { ...read.data, keys: read.rowKeys })
   }
   if (source.points !== undefined) {
@@ -104,7 +106,7 @@ export function gather(charts: ChartReader, context: Context, source: ChartSourc
       const name = nameFrom(to, p.name), x = to.values(p.x), y = to.values(p.y, p.format), size = p.size === undefined ? undefined : to.values(p.size), label = p.texts === undefined ? undefined : to.values(p.texts)
       for (const part of [name, x, y, size, label]) if (isRefusal(part)) return part
       if (isRefusal(name) || isRefusal(x) || isRefusal(y) || isRefusal(size) || isRefusal(label)) return refuse('invalid', 'Those points cannot be read')
-      series.push({ name, keys: y.keys ?? x.keys, x: numbers(x), y: numbers(y), size: size === undefined ? undefined : numbers(size), texts: label === undefined ? undefined : { texts: label.texts, from: label.from } })
+      series.push({ name, cells: y.cells, keys: y.keys ?? x.keys, x: numbers(x), y: numbers(y), size: size === undefined ? undefined : numbers(size), texts: label === undefined ? undefined : { texts: label.texts, from: label.from } })
     }
     return done({ kind: 'dots', series })
   }
@@ -116,7 +118,7 @@ export function gather(charts: ChartReader, context: Context, source: ChartSourc
     if (isRefusal(name)) return name
     if (isRefusal(values)) return values
     if (values.keys !== undefined && values.keys.length > (keys?.length ?? 0)) keys = values.keys
-    series.push({ name, values: numbers(values) })
+    series.push({ name, cells: values.cells, values: numbers(values) })
   }
   return done({ kind: 'table', labels, series, keys: series.every((s) => s.values.values.length === keys?.length) ? keys : undefined })
 }

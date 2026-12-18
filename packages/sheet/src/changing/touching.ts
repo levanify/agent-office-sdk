@@ -4,7 +4,7 @@ import { areaIn, boxIn, compact, crosses } from '../model/boxes.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { shownValue, type Cell, type Formula, type Reference, type Scalar } from '../model/cell.ts'
 import { mostColumns, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
-import { blockAt, coveredBy, layoutOf, reach, unit, type SheetLayout } from '../model/meaning.ts'
+import { blockAt, coveredBy, layoutIn, reach, unit, type SheetLayout } from '../model/meaning.ts'
 import { placeOfArea, placeOfCell, placeOfNumbers } from '../model/place.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { addedUp, referencesOf, totalsOver } from './totals.ts'
@@ -88,7 +88,7 @@ export class Touches {
   }
   readonly #words = (sheet: SheetReader, list: readonly { readonly row: number; readonly column: number; readonly words: readonly Scalar[] }[]): void => {
     if (list.length === 0) return
-    const layout = layoutOf(this.#book, sheet), boxes: Box[] = []
+    const layout = layoutIn(this.#book, sheet), boxes: Box[] = []
     for (const { row, column, words } of list) boxes.push(...meaningOf(layout, row, column, words))
     this.boxes(sheet, boxes, 'writes', 'meaning')
   }

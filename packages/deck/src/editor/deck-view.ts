@@ -10,6 +10,7 @@ import { placeholderOf } from '../model/shapes.ts'
 import type { SlideEntry } from '../model/slides.ts'
 import { tableIn } from '../model/table-ids.ts'
 import { DeckPictures } from './deck-pictures.ts'
+import { lengthUnit } from './lengths.ts'
 import { draggedTo, drawnBox, type DragGround, type Dragged } from './dragged-to.ts'
 import { FactsShown, type Facts } from './facts-shown.ts'
 import { stopsOf, type Stops } from './guides.ts'
@@ -138,14 +139,15 @@ export class DeckView {
     this.#hostChanged()
     this.#ask()
     this.#wantFonts()
+    lifetime.until(this.fonts.whenLate(this.#drawAgain))
     return () => { this.#writing?.close(); this.host.release(); lifetime.close() }
   }
+  readonly #drawAgain = (): void => { if (!this.#lifetime.open) return; this.pages.forget(); this.strip.forget(); this.followers.tell('state'); this.ask() }
   #wantFonts(): void {
     const names = new Set<string>(), { deck } = this
     for (const path of deck.paths) if (/theme\d*\.xml$/.test(path)) JSON.stringify(deck.tree(path), (key, value: unknown) => { if (key === 'typeface' && typeof value === 'string' && value !== '' && !value.startsWith('+')) names.add(value); return value })
-    const again = (): void => { if (!this.#lifetime.open) return; this.pages.forget(); this.strip.forget(); this.followers.tell('state'); this.ask() }
     const report = (): void => { this.say('We could not load every font of this deck. Some text is drawn with another font') }
-    this.fonts.want([...names]).then(again, report)
+    this.fonts.want([...names]).then(this.#drawAgain, report)
   }
   readonly canvas = (element: HTMLCanvasElement): (() => void) => { this.#canvas = element; return () => { this.#canvas = undefined } }
   readonly marks = (element: HTMLCanvasElement): (() => void) => { this.#marks = element; return () => { this.#marks = undefined } }
@@ -175,6 +177,8 @@ export class DeckView {
   readonly choose = (shapes: readonly string[]): void => { this.send({ kind: 'choose', with: { kind: 'shapes', shapes } }) }
   readonly write = (shape: string, cell?: { readonly row: string; readonly column: string }): SlideWriting | undefined => {
     if (!this.canEdit) { this.say('You can look at this file, and not change it'); return undefined }
+    const holder = this.host.view().held.get(this.addressOf(shape))
+    if (holder !== undefined && holder.connection !== this.host.view().me?.connection) { this.say(`${holder.name} is typing here`); return undefined }
     const cells: Cells | undefined = cell === undefined ? undefined : { from: cell, to: cell }
     this.send({ kind: 'write', at: cell === undefined ? this.addressOf(shape) : `${this.addressOf(shape)}/${cell.row}/${cell.column}`, shape, cells })
     return this.#writing
@@ -238,7 +242,7 @@ export class DeckView {
     const { chosen, choice, page } = this, reach = 6 / (this.#stage?.scale ?? 1), element = choice.shapes[0] === undefined ? undefined : this.elementOf(choice.shapes[0])
     const known = this.#stops, stops = page === undefined ? { x: [], y: [] } : known?.page === page && known.shapes === choice.shapes ? known.stops : stopsOf(page, this.deck.size, new Set(choice.shapes))
     if (page !== undefined) this.#stops = { page, shapes: choice.shapes, stops }
-    return { slide: choice.slide, spots: chosen, stops, reach, table: tableIn(element), picture: element === undefined || pictureOf(child(element, 'p:blipFill')) === undefined ? undefined : child(element, 'p:blipFill') }
+    return { slide: choice.slide, spots: chosen, stops, reach, unit: lengthUnit(navigator.language), table: tableIn(element), picture: element === undefined || pictureOf(child(element, 'p:blipFill')) === undefined ? undefined : child(element, 'p:blipFill') }
   }
   readonly drawing = (): ReturnType<typeof drawnBox> | undefined => { const drag = dragOf(this.#state); return drag?.held.kind === 'draw' ? drawnBox(drag, drag.held.what, this.ground.stops, this.ground.reach) : undefined }
   readonly drop = (): void => {
@@ -267,7 +271,7 @@ export class DeckView {
     this.#writing?.fileChanged()
   }
   #hold(attempt: number, at: string): void {
-    const place = at.split('/').slice(0, 2).join('/'), taken = (person: PersonHere | undefined): void => { if (person !== undefined) this.send({ kind: 'taken', attempt, message: `${person.name} is typing here`, text: this.#writing?.writer.drop()?.text ?? '' }) }
+    const place = at.split('/').slice(0, 2).join('/'), taken = (person: PersonHere | undefined): void => { if (person === undefined) return; const message = `${person.name} is typing here`, text = this.#writing?.writer.drop()?.text ?? ''; this.send({ kind: 'taken', attempt, message, text }); if (text === '') this.say(message) }
     const report = (): void => { this.say('We cannot ask whether somebody else is typing here') }
     this.host.hold(place).then(taken, report)
   }

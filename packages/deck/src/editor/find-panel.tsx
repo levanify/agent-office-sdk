@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
-import { IconPress, Press, usePart, useRead } from '@office/draw/editor'
+import { Empty, Entry, IconPress, Press, Tick, usePart, useRead } from '@office/draw/editor'
 import { foundIn, type Match } from './deck-checks.ts'
-import { Empty, Entry, Tick, type Open } from './panel-fields.tsx'
+import type { Open } from './panel-fields.tsx'
 import { replaceText } from './raw-edits.ts'
 import { Places } from './review-panels.tsx'
 

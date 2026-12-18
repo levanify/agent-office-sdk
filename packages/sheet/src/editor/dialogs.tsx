@@ -1,11 +1,13 @@
 import { useState, type ReactNode } from 'react'
-import { Press, Question, usePart, useRead } from '@office/draw/editor'
+import { Chosen, Entry, Press, Question, Tick, usePart, useRead } from '@office/draw/editor'
 import { columnLetters, writeBox } from '../model/address.ts'
 import { addressOfBox, dataBox, hasHeadings } from './command-edits.ts'
 import { pasteHere } from './copying.ts'
 import { functionHelp } from './function-help.data.ts'
+import { FileLinkDialog, OutsideDialog, SourceDialog } from './file-dialogs.tsx'
 import { ChartDialog, GoalDialog, LinkDialog } from './further-dialogs.tsx'
-import { Chosen, Entry, Tick, type Open } from './panel-fields.tsx'
+import { CalculationDialog, ProtectDialog, SensitivityDialog } from './model-dialogs.tsx'
+import type { Open } from './panel-fields.tsx'
 import { setSize, sort, type LineKind, type PasteHow } from './raw-edits.ts'
 import { shownText } from './read-aloud.ts'
 import type { DialogName } from './sheet-view.ts'
@@ -61,6 +63,12 @@ function Dialog({ view, name }: Open & { readonly name: DialogName }): ReactNode
     case 'goalSeek': return <GoalDialog view={view} />
     case 'link': return <LinkDialog view={view} />
     case 'chart': return <ChartDialog view={view} />
+    case 'sensitivity': return <SensitivityDialog view={view} />
+    case 'calculation': return <CalculationDialog view={view} />
+    case 'protect': return <ProtectDialog view={view} />
+    case 'fileLink': return <FileLinkDialog view={view} />
+    case 'outside': return <OutsideDialog view={view} />
+    case 'source': return <SourceDialog view={view} />
   }
 }
 export function Dialogs({ view }: Open): ReactNode {

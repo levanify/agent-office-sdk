@@ -22,5 +22,5 @@ export async function pagesToPdf(pages: Pages, fonts: FontBook, { title, author,
     painter.draw(page.instructions)
   }
   document.end()
-  return { bytes: await written, notExact: [...notExact, ...pictureNotes(names, pictures)] }
+  return { bytes: await written, notExact: [...notExact, ...pictureNotes(names, pictures), ...painter.notes] }
 }

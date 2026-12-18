@@ -12,6 +12,7 @@ import { gripsOf } from './grips.ts'
 import type { LaidPages } from './page-source.ts'
 import { picturesOnPage } from './pictures-on-page.ts'
 import { cellsIn, cellsOnPage } from './table-places.ts'
+import { textIn } from './stretch-edits.ts'
 
 type Put = (page: number, frame: Frame, how: (context: CanvasRenderingContext2D, at: Frame) => void) => void
 interface Sheet { readonly view: DocView; readonly desk: Desk; readonly laid: LaidPages; readonly from: number; readonly to: number; readonly put: Put }
@@ -88,6 +89,7 @@ function margin(sheet: Sheet): void {
   for (const c of comments) {
     const spot = c.open ? readSpot(c.at) : undefined
     if (spot?.words !== undefined) stretch(sheet, spot.block, spot.words.from, spot.words.to, (context, at) => { filled(colours.comment)(context, at); under(colours.commentLine, [], 1)(context, at) })
+    else if (spot !== undefined && c.id === sheet.view.commentShown) stretch(sheet, spot.block, 0, textIn(doc, spot.block).length, filled(colours.comment))
   }
   for (const l of links) {
     const home = blockIn(doc, placeFrom(l.id)), piece = home?.element.name !== 'w:p' ? [] : doc.inline(home.element).pieces.filter((x) => x.control !== undefined && child(child(x.control, 'w:sdtPr'), 'w:tag')?.attributes['w:val'] === `office:${l.id}`), [first] = piece, last = piece.at(-1)

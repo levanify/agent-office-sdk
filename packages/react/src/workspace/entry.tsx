@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Connection } from '../connection/connection.ts'
 import { webDoor } from '../connection/door.ts'
 import { ConnectionContext, useOffice } from '../hooks/use-office.ts'
-import { openersFor } from './openers.tsx'
+import { openersFor } from './openers.ts'
 import { Workspace, type WorkspaceProps } from './workspace.tsx'
 
 export default function WorkspaceInside(props: WorkspaceProps): ReactNode {

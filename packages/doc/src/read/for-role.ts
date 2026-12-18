@@ -1,5 +1,5 @@
 import { frozen, type ArtifactId, type Recorded, type Role, type StoredEdit } from '@office/core'
-import { Margin } from '@office/draw'
+import { Margin, type PictureCutter } from '@office/draw'
 import { z } from 'zod'
 import { shownDoc } from '../file/shown-doc.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
@@ -8,13 +8,13 @@ import type { Part } from '../model/parts.ts'
 import { SettledBlocks } from '../model/reference-numbers.ts'
 import { Steps } from '../model/steps.ts'
 
-export interface CopyOf { readonly role: Role; readonly from: ArtifactId }
+export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter | undefined }
 export interface Guarded { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
 export const changes = (role: Role): boolean => role === 'editor' || role === 'owner'
-export const snapshotFor = (doc: DocReader, role: Role): Uint8Array => saveSnapshot(changes(role) ? doc : shownDoc(doc, role === 'commenter' ? doc.margin.comments : []))
+export const snapshotFor = (doc: DocReader, role: Role, cut?: PictureCutter): Uint8Array => saveSnapshot(changes(role) ? doc : shownDoc(doc, role === 'commenter' ? doc.margin.comments : [], cut))
 
-export function copy(doc: DocReader, { role, from }: CopyOf): Uint8Array {
-  if (!changes(role)) return saveSnapshot(shownDoc(doc, []))
+export function copy(doc: DocReader, { role, from, cut }: CopyOf): Uint8Array {
+  if (!changes(role)) return saveSnapshot(shownDoc(doc, [], cut))
   const { links, sources, comments } = doc.margin, originals = new Map(doc.paths.flatMap((path) => { const bytes = doc.original(path); return bytes === undefined ? [] : [[path, bytes] as const] }))
   const parts = new Map(doc.paths.flatMap((path): readonly (readonly [string, Part])[] => { const part = doc.part(path), tree = doc.tree(path); return part === undefined ? [] : [[path, tree === undefined ? part : { ...part, content: { kind: 'tree', tree } }]] }))
   return saveSnapshot(new Doc({ title: doc.title, savedTitle: doc.savedTitle, main: doc.main, parts, originals, margin: new Margin({ links, sources, comments: comments.map((c) => ({ ...c, from: c.from ?? from })) }) }))

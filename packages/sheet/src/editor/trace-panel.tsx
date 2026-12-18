@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { Press, usePart, usePartOfFile, useRead } from '@office/draw/editor'
-import { Empty, Part, type Open } from './panel-fields.tsx'
+import { Empty, Part, Press, usePart, usePartOfFile, useRead } from '@office/draw/editor'
+import type { Open } from './panel-fields.tsx'
 import { oneCell, sameSpot } from './states/choosing.ts'
 import { stepHere, stepNow, type Step, type StepNow } from './trace-step.ts'
 import type { Traced } from './tracing.ts'

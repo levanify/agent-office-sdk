@@ -100,10 +100,14 @@ export class OpenedPicture<Image> implements ShownPicture<Image> {
   }
 }
 async function metafile(bytes: Uint8Array, fonts: FontBook, words: PictureTools<unknown>['words']): Promise<MetafileDrawing | undefined> {
-  const read = (): MetafileDrawing | undefined => readMetafile(bytes, { fonts, decode: words }), first = read(), faces = (): readonly unknown[] => (first?.families ?? []).map((family) => fonts.face({ family, bold: false, italic: false })), before = faces()
-  if (first === undefined || before.length === 0) return first
-  await fonts.want(first.families)
-  return faces().every((face, i) => face === before[i]) ? first : read()
+  const read = (): MetafileDrawing | undefined => readMetafile(bytes, { fonts, decode: words })
+  let drawing = read()
+  for (let last = -1; drawing !== undefined && drawing.families.length > 0 && last !== fonts.arrived;) {
+    last = fonts.arrived
+    await fonts.want(drawing.families)
+    if (last !== fonts.arrived) drawing = read()
+  }
+  return drawing
 }
 export async function openAnyPicture<Image>(given: Uint8Array, tools: PictureTools<Image>, fonts: FontBook): Promise<OpenedPicture<Image> | undefined> {
   const bytes = unpackedPicture(given), kind = bytes === undefined ? undefined : pictureKind(bytes)

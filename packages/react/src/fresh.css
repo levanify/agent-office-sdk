@@ -1,0 +1,2 @@
+.ao { all: initial; visibility: inherit; pointer-events: inherit; color-scheme: light; }
+.ao :where(:not(svg, svg *)) { all: revert; }

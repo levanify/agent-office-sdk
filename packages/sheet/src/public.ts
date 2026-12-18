@@ -1,7 +1,7 @@
 import { defineType } from '@office/core'
 import { addComment, citeSource, deleteComment, editComment, removeLink, removeSource, replyToComment, resolveComment, putMarginBack } from '@office/draw'
 import { startCalculating } from './calculator/calculate.ts'
-import { putResults, settleWorkbook } from './calculator/settle.ts'
+import { joinedResults, putResults, settleWorkbook, startFrom } from './calculator/settle.ts'
 import { chartEdits, chartInverses } from './changing/chart-edits.ts'
 import { goalSeek } from './edits/calculation/goal-seek.ts'
 import { recalculate } from './edits/calculation/recalculate.ts'
@@ -55,6 +55,7 @@ import { openSnapshot, saveSnapshot } from './file/snapshot.ts'
 import type { Workbook } from './model/open-workbook.ts'
 import type { WorkbookReader } from './model/workbook.ts'
 
+const readResults: ReadonlySet<string> = new Set(chartEdits().map((e) => e.name))
 export const sheet = defineType<WorkbookReader, Workbook>()({
   name: 'spreadsheet', inverses: [putBack, putMarginBack, ...chartInverses()],
   edits: [
@@ -64,7 +65,7 @@ export const sheet = defineType<WorkbookReader, Workbook>()({
     replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet,
   ],
   empty: (title) => saveSnapshot(emptyWorkbook(title)), open: (snapshot) => { const book = openSnapshot(snapshot); startCalculating(book); return book }, save: saveSnapshot, begin: (book) => { book.takeAsked(); book.beginBatch() }, overlaps: (book, a, b) => book.overlaps(a, b),
-  settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }), putResults,
+  settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }), putResults, startFrom, midway: { neededBy: (edit) => readResults.has(edit), joined: joinedResults },
 })
 export { emptyWorkbook, openSnapshot, saveSnapshot }
 export { chartsRead, chartsWritten } from './changing/book-charts.ts'

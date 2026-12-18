@@ -1,8 +1,9 @@
 import { isRefusal, refuse, type Change, type FromBrowser, type Refusal } from '@office/core'
-import { needs, notThere } from '../access/roles.ts'
+import { mayChangeDraft, needs, notThere } from '../access/roles.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import type { OpenFile } from '../artifacts/open-file.ts'
 import { guardFor, save, someoneElse, someoneHolds } from '../artifacts/save.ts'
+import { draft } from '../store/draft.ts'
 import { request } from '../store/request.ts'
 import { sent } from '../store/sent.ts'
 import { freshId, printOfContent } from '../store/together/transaction.ts'
@@ -17,6 +18,8 @@ export async function saveLive(work: Work, at: Place, asked: Asked, ended: Refus
   const { role, held, row } = opened, no = needs(role, 'commenter')
   if (role === undefined || no !== undefined) return no ?? notThere()
   if (who.only_reads) return refuse('not_allowed', `${who.app_name} was connected for reading only`)
+  const its = at.branch === 'main' ? undefined : await work.tx.one(draft.one, { id: at.branch }), shut = its === undefined ? undefined : mayChangeDraft(its)
+  if (shut !== undefined) return shut
   if (row.gone) return refuse('deleted', 'This file is in the bin')
   if (!asked.changeId.startsWith(`${who.generation}-`)) return refuse('went_back', 'We went back to an earlier state since this was begun. Please load the file again')
   const print = printOfContent({ at: at.artifact, branch: at.branch, edits: asked.edits }), there = await work.tx.one(sent.one, { app: who.app, changeId: asked.changeId })
@@ -39,6 +42,7 @@ export async function saveLive(work: Work, at: Place, asked: Asked, ended: Refus
   if (isRefusal(change)) return change
   const wrong = await checkNewLinks(work, opened, before)
   if (wrong !== undefined) return wrong
+  if (its !== undefined) await work.tx.tell(draft.put, { id: its.id, state: 'private' })
   await work.tx.tell(sent.add, { app: who.app, changeId: asked.changeId, print, did: JSON.stringify({ change: change.id, file: row.id, branch: at.branch, revision: change.revision }) })
   return { change, before: false, file: held.file }
 }

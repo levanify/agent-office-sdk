@@ -1,4 +1,5 @@
 import type { Element } from '@office/ooxml'
+import { chartFacts, type ChartFacts } from '@office/draw/editor'
 import { toPoints } from '../model/ids.ts'
 import { shapesOn } from '../model/shapes.ts'
 import { wordsOf } from '../read/shape-words.ts'
@@ -6,7 +7,6 @@ import { gridOf, rowsOf } from '../model/table-cells.ts'
 import { tableIn } from '../model/table-ids.ts'
 import type { CellBox } from './chosen-cells.ts'
 import { cellBox } from './command-edits.ts'
-import { chartFacts, type ChartFacts } from './chart-facts.ts'
 import type { DeckView } from './deck-view.ts'
 import { layoutNames, shapeFacts, slideFacts, themeColoursOf, type ShapeFacts, type SlideFacts, type ThemeColour } from './shape-facts.ts'
 

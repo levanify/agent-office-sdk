@@ -1,6 +1,7 @@
+import type { PictureCutter } from '@office/draw'
 import { child, element, elementsOf, isElement, readXml, relationsPath, relativePath, withAttributes, withChild, withChildren, without, OfficePackage, bytesOfText, textOfBytes, writeXml, type Element } from '@office/ooxml'
 import type { DeckReader } from '../model/deck.ts'
-import { treeOf, treePart, withTree, writtenPart, type Part } from '../model/parts.ts'
+import { bytesPart, treeOf, treePart, withTree, writtenPart, type Part } from '../model/parts.ts'
 import { order } from '../model/order.data.ts'
 import { positioned } from '../model/moving.ts'
 import { putPiece } from '../model/pieces.ts'
@@ -8,11 +9,11 @@ import { withScale, type TextFit } from '../model/read-body.ts'
 import { changeShape } from '../model/shape-tree.ts'
 import { readReference, referenceTo, referencesIn, relationTypes, type PartRelation } from '../model/relations.ts'
 import type { SlideEntry } from '../model/slides.ts'
-import { cleanPart, cleanRoot } from './clean-copy.ts'
+import { cleanPart, cleanPictures, cleanRoot } from './clean-copy.ts'
 import { ownSettings, ownText, ownTree } from './own-data.ts'
 import { contentTypes, rootPart } from './read-deck.ts'
 
-export interface WriteChoice { readonly copy: 'full' | 'clean'; readonly fits?: readonly TextFit[] | undefined }
+export interface WriteChoice { readonly copy: 'full' | 'clean'; readonly fits?: readonly TextFit[] | undefined; readonly cut?: PictureCutter | undefined }
 const sectionsUri = '{521415D9-36F7-43E2-AB2F-B90AF26B5E84}', sectionsName = 'http://schemas.microsoft.com/office/powerpoint/2010/main'
 
 function slideNumbers(slides: readonly SlideEntry[]): ReadonlyMap<string, number> {
@@ -68,7 +69,7 @@ function withoutDeadJumps(tree: Element, gone: (path: string) => boolean): Eleme
 }
 
 function composed(deck: DeckReader, choice: WriteChoice): ReadonlyMap<string, Part> {
-  const made = new Map<string, Part>(), written = new Map<string, Part>(), numbers = slideNumbers(deck.slides), here = new Set<string>(deck.slides.map((s) => s.path)), fits = new Map<string, readonly TextFit[]>(deck.slides.map((s) => [s.path, (choice.fits ?? []).filter((f) => f.slide === s.id)]))
+  const pictures = cleanPictures(choice.cut), made = new Map<string, Part>(), written = new Map<string, Part>(), numbers = slideNumbers(deck.slides), here = new Set<string>(deck.slides.map((s) => s.path)), fits = new Map<string, readonly TextFit[]>(deck.slides.map((s) => [s.path, (choice.fits ?? []).filter((f) => f.slide === s.id)]))
   const main = deck.part(deck.main), clean = choice.copy === 'clean', core = deck.related(rootPart, 'core-properties')
   if (main === undefined) throw new Error('This deck has no main part')
   const mainPart = withTree(main, mainTree(deck, numbers))
@@ -80,13 +81,15 @@ function composed(deck: DeckReader, choice: WriteChoice): ReadonlyMap<string, Pa
   } else for (const [path, part] of ownParts(deck, mainPart, (id) => numbers.get(id) ?? 0)) made.set(path, part)
   const slideKind = (path: string): boolean => /presentationml\.slide\+xml/.test(deck.part(path)?.type ?? ''), gone = (path: string): boolean => slideKind(path) && !here.has(path) && (clean || deck.part(path)?.loose !== true)
   const finished = (path: string): Part | undefined => {
+    const picture = pictures.made.get(path)
+    if (picture !== undefined) return bytesPart(picture.type, picture.bytes)
     const first = made.get(path) ?? deck.part(path)
     if (first === undefined || (clean && path !== deck.main && made.has(path))) return first
     const titled = path === core && !clean && deck.title !== deck.savedTitle ? withTitle(first, deck.title) : first
     const linksAway = titled.relations.some((r) => gone(r.target)) || (titled.content.kind === 'tree' && referencesIn(titled.content.tree).some((r) => gone(r.target)))
     const part = linksAway ? withTree(titled, withoutDeadJumps(treeOf(titled), gone)) : titled, texts = fits.get(path) ?? []
     const fitted = texts.length === 0 ? part : withTree(part, withFits(treeOf(part), texts))
-    return clean ? cleanPart(fitted, deck) : fitted
+    return clean ? cleanPart(fitted, deck, pictures) : fitted
   }
   const waiting = [rootPart]
   for (let path = waiting.pop(); path !== undefined; path = waiting.pop()) {

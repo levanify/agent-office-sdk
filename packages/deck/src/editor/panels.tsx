@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Panel, usePart } from '@office/draw/editor'
-import { ChartPanel } from './chart-panel.tsx'
+import { Charted } from './charted.tsx'
 import { ChecksPanel } from './checks-panel.tsx'
 import type { PanelName } from './deck-view.ts'
 import { FindPanel } from './find-panel.tsx'
@@ -21,7 +21,7 @@ function Format({ view }: Open): ReactNode {
 function Inside({ view, name }: Open & { readonly name: PanelName }): ReactNode {
   switch (name) {
     case 'format': return <Format view={view} />
-    case 'chart': return <ChartPanel view={view} />
+    case 'chart': return <Charted view={view} />
     case 'comments': return <CommentsPanel view={view} />
     case 'sources': return <SourcesPanel view={view} />
     case 'links': return <LinksPanel view={view} />

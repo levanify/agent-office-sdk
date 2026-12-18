@@ -68,7 +68,7 @@ describe('working out only what changed', () => {
       if (made.calculator.loops().length > 0 !== loops) continue
       if (look().some((cell) => cell?.spilledFrom !== undefined && cell.result?.state === 'missing')) continue
       const shown = answers(look)
-      made.book.putNames(made.book.names)
+      made.book.putCalculation(made.book.calculation)
       made.settle()
       const sizedByItself = loops && look().some((cell) => { const value = shownValue(cell); return typeof value === 'object' && value?.error === '#SPILL!' || cell?.spilledFrom !== undefined && cell.result?.state === 'missing' })
       if (sizedByItself) { expect(look().every((cell, i) => cell?.formula === undefined || cell.result?.state !== 'calculated' || isSame(shownValue(cell), shown[i]))).toBe(true); continue }

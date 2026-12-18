@@ -10,6 +10,6 @@ export class EditContext {
   fresh(): Context {
     this.#lacked = false
     const missing = (): undefined => { this.#lacked = true; return undefined }
-    return { ids: { next: () => freshId(16) }, author: this.#author, authorName: this.#name, now: new Date().toISOString(), linked: missing, upload: missing }
+    return { ids: { next: () => freshId(16) }, author: this.#author, authorName: this.#name, now: new Date().toISOString(), linked: missing, upload: missing, leaveToServer: missing }
   }
 }

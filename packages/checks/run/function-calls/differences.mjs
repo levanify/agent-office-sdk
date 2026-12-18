@@ -25,6 +25,7 @@ export const differences = [
   { names: ['LINEST'], why: 'For points exactly on a line the errors are 0 but for the last digits, and F is 0 divided by almost 0', when: (formula, we) => formula.includes('S26:X26') && (Math.abs(we) < 1e-12 || we > 1e25) },
   { names: ['RATE', 'IRR', 'XIRR'], within: 1e-7 },
   { names: ['YIELD'], within: 1e-6 },
+  { names: ['YIELD'], why: 'LibreOffice gives up when the yield is below zero. The price worked out by hand from our yield is the price that was given', when: (_, we, they) => typeof we === 'number' && we < 0 && isError(they) },
   { names: ['IPMT', 'PPMT', 'CUMIPMT', 'CUMPRINC', 'PMT', 'DB', 'VDB'], within: 1e-9 },
   { names: ['NPER', 'NPV', 'MIRR', 'XNPV', 'XIRR', 'IRR', 'RATE'], why: 'Both give an error, of another kind: LibreOffice says #VALUE! or #NUM! where Excel divides by zero or passes on the error in the list', when: (_, we, they) => isError(we) && isError(they) },
   { names: ['NPV', 'MIRR', 'IRR'], why: 'LibreOffice counts TRUE and FALSE in a range, and reads no typed text', when: (formula) => /C1:C10|"5"/.test(formula) },

@@ -60,3 +60,35 @@ textarea.ao-input { height: auto; padding: 8px 10px; resize: vertical; }
 @keyframes ao-blink { 50% { opacity: 0; } }
 .ao-other-caret { position: absolute; z-index: 2; width: 2px; margin-inline-start: -1px; pointer-events: none; }
 .ao-other-caret span { position: absolute; inset-block-end: 100%; inset-inline-start: 0; padding: 0 5px; border-radius: 4px 4px 4px 0; color: #fff; font-size: 11px; line-height: 16px; white-space: nowrap; }
+.ao-quiet { color: var(--ink-3); font-size: 12px; }
+.ao-tick { display: flex; align-items: center; gap: 8px; min-height: 27px; padding: 0 10px; border-radius: var(--radius-s); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ao-tick:hover { background: var(--hover); }
+.ao-tick input { accent-color: var(--accent); flex: none; margin: 0; }
+.ao-panel-title { margin: 0; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.ao-panel-part p { margin: 0; overflow-wrap: anywhere; }
+.ao-panel-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+.ao-panel-part .ao-tick, .ao-question .ao-tick { padding-inline: 2px; }
+.ao-row { display: flex; align-items: center; gap: 6px; min-height: 28px; }
+.ao-row > :first-child:not(button) { margin-inline-end: auto; }
+.ao-row > .ao-link-words { margin-inline-end: auto; }
+.ao-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.ao-boxed { height: 32px; width: 100%; border: 1px solid var(--line-2); background-color: var(--paper); }
+.ao-field .ao-input { width: 100%; }
+.ao-sides { display: flex; flex-wrap: wrap; gap: 6px; }
+.ao-sides .ao-press { height: 28px; padding: 0 9px; }
+.ao-writing { display: flex; flex-direction: column; gap: 8px; }
+.ao-thirds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ao-unit { position: relative; display: block; }
+.ao-unit > i { position: absolute; inset: 0 9px auto auto; line-height: 32px; color: var(--ink-3); font-style: normal; font-size: 12px; pointer-events: none; }
+.ao-unit:has(> i) > .ao-input { padding-inline-end: 30px; }
+.ao-chart-data { display: flex; flex-direction: column; gap: 10px; }
+.ao-chart-grid { max-height: 280px; overflow: auto; border: 1px solid var(--line-2); border-radius: var(--radius-s); }
+.ao-chart-grid table { border-collapse: separate; border-spacing: 0; min-width: 100%; }
+.ao-chart-grid :is(td, th) { padding: 0; border-inline-end: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper); font-weight: 400; text-align: start; }
+.ao-chart-grid th { position: sticky; top: 0; z-index: 1; background: var(--desk); font-weight: 550; }
+.ao-chart-grid th > span { display: block; padding: 0 7px; white-space: nowrap; }
+.ao-chart-grid input { width: 100%; min-width: 72px; height: 27px; padding: 0 7px; border: 0; background: transparent; font-weight: inherit; }
+.ao-chart-grid input[data-number="yes"] { text-align: end; font-variant-numeric: tabular-nums; }
+.ao-chart-grid input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ao-chart-grid .ao-press { height: 24px; min-width: 24px; padding: 0; color: var(--ink-3); }
+.ao-chart-grid .ao-press .ao-icon { width: 12px; height: 12px; }

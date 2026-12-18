@@ -1,0 +1,68 @@
+import { spawnSync } from 'node:child_process'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { createServer } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { scratchDatabase, startLocalDatabase, startServer } from '@office/server'
+import { chromium } from 'playwright-core'
+import { makeExampleFiles } from './example-files.mjs'
+
+const [pictures] = process.argv.slice(2), root = fileURLToPath(new URL('../../../', import.meta.url)), folder = await mkdtemp(join(tmpdir(), 'deck-served-')), appFolder = join(folder, 'app'), mod = process.platform === 'darwin' ? 'Meta' : 'Control'
+if (spawnSync(process.execPath, [join(root, 'app/node_modules/vite/bin/vite.js'), 'build', '--outDir', appFolder, '--emptyOutDir', '--logLevel', 'error'], { cwd: join(root, 'app'), stdio: 'inherit' }).status !== 0) { await rm(folder, { recursive: true, force: true }); process.exit(1) }
+const local = await startLocalDatabase(), database = await scratchDatabase(local.owner, local.password, () => undefined)
+const port = await new Promise((done) => { const probe = createServer(); probe.listen(0, () => { const { port: free } = probe.address(); probe.close(() => done(free)) }) })
+const { office, address, firstLink } = await startServer({ database: { owner: database.owner, password: database.password }, files: join(folder, 'files'), address: `http://localhost:${port}`, port, host: 'localhost', server: 'deck-served', appFolder })
+const browser = await chromium.launch({ channel: 'chrome', headless: true }), reported = []
+let problems = 0, shots = 0
+const test = (ok, text) => { if (!ok) problems++; console.log(`  ${ok ? 'passes ' : 'PROBLEM'}  ${text}`) }
+async function windowOf(name, storageState) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 860 }, storageState, locale: 'en-GB', permissions: ['clipboard-read', 'clipboard-write'] }), page = await context.newPage()
+  page.setDefaultTimeout(8_000); page.on('pageerror', (e) => reported.push(`${name}: ${e.message}`))
+  return page
+}
+const act = (page, action, input) => page.evaluate(async ([name, body]) => (await fetch(`/v1/${name}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).json(), [action, input])
+const picture = async (page, title) => { if (pictures !== undefined) await page.screenshot({ path: `${pictures}/${String(++shots).padStart(2, '0')}-${title}.png` }) }
+const ready = async (page) => { await page.locator('.ao-slide-keys').waitFor(); await page.waitForTimeout(900); await page.waitForFunction(() => document.querySelector('.ao-status-word')?.textContent === 'Ready', undefined, { timeout: 8_000 }).catch(() => undefined) }
+const place = async (page, x, y) => { const box = await page.locator('.ao-slide-area').boundingBox(), scale = Math.min((box.width - 56) / 960, (box.height - 72) / 540); return [box.x + (box.width - 960 * scale) / 2 + x * scale, box.y + (box.height - 540 * scale) / 2 + y * scale] }
+const drawn = async (page) => { const close = page.getByRole('button', { name: 'Close', exact: true }); if (await close.count() > 0) await close.first().click(); await page.locator('.ao-slide-keys').focus(); for (let i = 0; i < 3; i++) await page.keyboard.press('Escape'); await page.evaluate(() => document.activeElement?.blur()); await page.mouse.move(700, 5); await page.waitForTimeout(700); const box = await page.locator('.ao-slide-area').boundingBox(); return page.screenshot({ clip: box }) }
+async function scenario(name, go) { console.log(name); try { await go() } catch (error) { test(false, String(error).slice(0, 500)) } }
+try {
+  const one = await windowOf('one')
+  await one.goto(firstLink); await one.getByRole('textbox').first().waitFor()
+  await one.getByLabel('Email address').first().fill('ada@example.test'); await one.getByLabel('Your name').first().fill('Ada'); await one.getByLabel('Password').first().fill('a long password for trying'); await one.getByRole('button', { name: 'Make the account' }).click()
+  await one.getByLabel('Name of the organisation').fill('Example Company'); await one.getByRole('button', { name: 'Continue' }).click(); await one.waitForTimeout(1_200)
+  const { deck, model, edit, good } = await makeExampleFiles((name, input) => act(one, name, input)), url = (await act(one, 'open', { id: deck })).url, two = await windowOf('two', await one.context().storageState())
+  const words = async () => JSON.stringify(await good('fetch', { id: deck, what: 'content' }))
+  await one.goto(url); await two.goto(url); await ready(one); await ready(two); await picture(one, 'opened')
+  const same = async (what) => { await ready(one); await ready(two); const a = await drawn(one), b = await drawn(two); test(a.equals(b), `${what}: both windows draw the same slide`); await one.reload(); await ready(one); const n = await two.locator('.ao-slide-count').textContent(); while (await one.locator('.ao-slide-count').textContent() !== n) { await one.locator('.ao-slide-keys').focus(); await one.keyboard.press('PageDown'); await one.waitForTimeout(60) } test((await drawn(one)).equals(a), 'and so does the file opened again from the server') }
+  await scenario('E03 two windows on one deck', async () => {
+    for (const p of [one, two]) { await p.locator('.ao-slide-keys').focus(); await p.keyboard.press('PageDown') }
+    const [x, y] = await place(one, 300, 300), [toX, toY] = await place(one, 420, 310); await one.mouse.move(x, y); await one.mouse.down(); await one.mouse.move(toX, toY, { steps: 8 })
+    await two.getByRole('button', { name: 'Text box' }).click(); await two.mouse.click(...await place(two, 60, 500)); await two.keyboard.type('Typed in the second window'); await two.waitForTimeout(500); await picture(one, 'two-at-once'); await one.mouse.up(); await ready(two); await ready(one)
+    test((await words()).includes('Typed in the second window'), 'the text of the second window is on the server'); await same('after a drag and typing at the same moment')
+  })
+  await scenario('D12 a picture is put in, cropped and replaced', async () => {
+    const bytes = await one.screenshot({ clip: { x: 0, y: 0, width: 320, height: 180 } }), file = { name: 'shot.png', mimeType: 'image/png', buffer: bytes }
+    await one.getByRole('button', { name: 'Picture', exact: true }).first().click(); await one.locator('input[type=file]').first().setInputFiles(file); await ready(one); await one.waitForTimeout(600); await picture(one, 'picture'); await one.keyboard.press(`${mod}+1`); await one.getByRole('button', { name: 'Crop', exact: true }).click(); await picture(one, 'crop'); await one.keyboard.press('Enter')
+    const left = one.getByRole('textbox', { name: 'Off the left %' }); await left.fill('25'); await left.press('Enter'); await ready(one); await picture(one, 'cropped'); await same('a picture with a crop')
+  })
+  await scenario('L09 a number from a spreadsheet', async () => {
+    for (const p of [one, two]) { await p.locator('.ao-slide-keys').focus(); await p.keyboard.press('PageDown') }
+    await one.mouse.dblclick(...await place(one, 560, 180)); await one.keyboard.press('Escape'); await one.getByRole('button', { name: 'Links, sources and checks' }).click(); await one.getByRole('menuitem', { name: /spreadsheet/ }).click()
+    await one.getByRole('textbox', { name: 'Find a spreadsheet' }).fill('Halden'); await one.getByRole('button', { name: 'Find', exact: true }).click(); await one.getByRole('combobox', { name: 'Spreadsheet' }).waitFor(); await one.getByRole('textbox', { name: /Cell for a number/ }).fill('Model!C4'); await picture(one, 'link-dialog'); await one.getByRole('button', { name: 'Link', exact: true }).click(); await ready(one); await picture(one, 'linked')
+    test((await words()).includes('412.5'), 'the number is in the deck'); await edit(model, [{ edit: 'setCells', at: 'Assumptions!B5', values: [[500]] }]); await one.waitForTimeout(2_500); await picture(one, 'link-old')
+    const changed = one.getByRole('button', { name: /linked number/ }); test(await changed.count() === 1, 'the page says that the number has changed'); if (await changed.count() === 1) { await changed.click(); await picture(one, 'links-panel'); await one.getByRole('button', { name: /^Update/ }).first().click(); await ready(one); test((await words()).includes('500'), 'the new number comes after Update') } await same('a linked number')
+  })
+  await scenario('E05 offline and back', async () => {
+    await one.context().setOffline(true); await one.waitForTimeout(400); await one.locator('.ao-slide-keys').focus(); await one.keyboard.press('Tab'); await one.keyboard.press('ArrowDown'); await one.keyboard.press('ArrowDown'); await one.waitForTimeout(1_500); await picture(one, 'offline'); test(await one.getByText(/Offline\./).count() > 0, 'the page says that it is offline')
+    await one.context().setOffline(false); await one.waitForTimeout(6_000); await ready(one); await same('after coming back')
+  })
+  await scenario('D12 shapes go from one deck to another', async () => {
+    await one.locator('.ao-slide-keys').focus(); await one.keyboard.press('Tab'); await one.keyboard.press(`${mod}+c`); await one.waitForTimeout(200); const other = (await good('create', { type: 'deck', title: 'Another deck', changeId: 'g1-other-1' })).id; await one.goto((await act(one, 'open', { id: other })).url); await ready(one); await one.locator('.ao-slide-keys').focus(); await one.keyboard.press(`${mod}+v`); await one.waitForTimeout(1_500); await ready(one); await picture(one, 'from-another-deck')
+    test(await one.getByText('A change was not saved').count() === 0, 'nothing was refused'); test(JSON.stringify(await good('fetch', { id: other, what: 'outline' })).includes('What the company is worth'), 'the shape is in the other deck')
+  })
+  test(reported.length === 0, reported.length === 0 ? 'the pages reported no error' : reported.slice(0, 3).join(' | ').slice(0, 500))
+} finally { await browser.close(); await office.close(); await database.drop(); await rm(folder, { recursive: true, force: true }) }
+console.log(problems === 0 ? 'deck through the server: no problems' : `deck through the server: ${problems} problems`)
+process.exitCode = problems === 0 ? 0 : 1

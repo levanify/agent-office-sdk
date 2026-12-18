@@ -40,6 +40,7 @@ function cellsIn(ground: Ground, box: Box): readonly (Cell | undefined)[] {
 }
 const sameContent = (a: Cell | undefined, b: Cell | undefined): boolean => a === b || (a?.typed ?? null) === (b?.typed ?? null) && a?.formula === b?.formula && a?.style === b?.style
 export function takeCopy(view: SheetView, cut: boolean): { readonly text: string; readonly html: string } | undefined {
+  if (view.drawing !== undefined) { const taken = view.drawings.take(cut), name = view.drawings.chosen?.drawing.name ?? ''; return taken === undefined ? undefined : { text: name, html: tableOfCells(taken.clip, [[{ text: name, css: '', value: undefined, format: 'General', rows: 1, columns: 1 }]]) } }
   const { choice } = view.state
   if (choice.picks.length > 1) { view.say('Select one block of cells to copy'); return undefined }
   const box = withinUsed(view.ground, wholeMerges(view.ground, boxOfPick(currentPick(choice))))
@@ -63,6 +64,7 @@ function select(view: SheetView, from: Box, rows: number, columns: number): void
 }
 export function pasteClip(view: SheetView, clip: Clip, how: PasteHow): void {
   if (!view.canEdit) { view.say('You can look at this file, and not change it'); return }
+  if (view.drawings.put(clipIn(clip.html))) return
   const { copied } = view, pick = currentPick(view.state.choice), target = boxOfPick(pick), from = copied !== undefined && clipIn(clip.html) === copied.id ? view.book.sheet(copied.sheet) : undefined
   if (copied === undefined || from === undefined) { pasteOutside(view, clip, target, how); return }
   const source = currentPick(choiceOfKeys(from, copied.keys)), box = wholeMerges(view.measured(from).ground, boxOfPick(source)), rows = box.toRow - box.fromRow + 1, columns = box.toColumn - box.fromColumn + 1, here = { ...target, toRow: target.fromRow, toColumn: target.fromColumn }

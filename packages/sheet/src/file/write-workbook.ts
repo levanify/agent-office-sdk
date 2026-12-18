@@ -10,6 +10,8 @@ import { writeCalculation } from './calculation-settings.ts'
 import { sameScalar } from './cell-values.ts'
 import { ChangedPackage, sameBytes } from './changed-package.ts'
 import { refreshed, type Plotted } from './chart-caches.ts'
+import { chartDataIn } from './chart-data-found.ts'
+import { withChartData } from './chart-data-sheet.ts'
 import { cleanBook } from './clean-copy.ts'
 import { blankPackage } from './empty-workbook.ts'
 import { writeNames } from './names.ts'
@@ -36,11 +38,13 @@ export interface Written { readonly bytes: Uint8Array; readonly notCurrent: read
 export function writeWorkbook(book: WorkbookReader, how: HowToWrite): Written {
   const leaving = whatLeaves(book, how.copy), clean = how.copy === 'clean' || how.copy === 'numbers', original = clean ? undefined : book.keptPart(originalFile)
   const normal = book.styles[0] ?? plainStyle(), source = original === undefined ? blankPackage(normal, blankTheme(book.theme.colours, book.theme.major, book.theme.minor)) : OfficePackage.open(original)
-  const writer = new WorkbookWriter(clean ? cleanBook(book, how.copy === 'clean') : book, readPackage(source, { title: book.title, zone: book.calculation.zone }), leaving, original !== undefined, how.now)
+  const base = readPackage(source, { title: book.title, zone: book.calculation.zone }), data = chartDataIn(base.book), derived = how.copy === 'numbers' ? book : withChartData(book, leaving.cell, data.known)
+  const writer = new WorkbookWriter(clean ? cleanBook(derived, how.copy === 'clean') : derived, base, leaving, { own: original !== undefined, when: how.now, charts: data.charts })
   const changed = writer.write(clean)
   return { bytes: changed === undefined && original !== undefined ? original : changed ?? source.save(1), notCurrent: leaving.notCurrent }
 }
 
+interface Basis { readonly own: boolean; readonly when: string; readonly charts: ReadonlyMap<string, Drawing> }
 class WorkbookWriter {
   readonly #now: WorkbookReader
   readonly #base: Opened
@@ -58,14 +62,14 @@ class WorkbookWriter {
   readonly #chartsBefore: ReadonlyMap<string, Drawing>
   #mark: number | undefined
   #formulasMoved = false
-  constructor(now: WorkbookReader, base: Opened, leaving: Leaving, own: boolean, when: string) {
+  constructor(now: WorkbookReader, base: Opened, leaving: Leaving, { own, when, charts }: Basis) {
     const { file } = base, textsPath = file.one(file.workbook, 'sharedStrings')
     this.#now = now
     this.#base = base
     this.#leaving = leaving
     this.#own = own
     this.#when = when
-    this.#chartsBefore = new Map(base.book.sheets.flatMap((s) => s.parts.drawings).flatMap((d) => (d.kind === 'chart' && d.part !== undefined ? [[d.part, d] as const] : [])))
+    this.#chartsBefore = charts
     this.#out = new ChangedPackage(file)
     this.#texts = new SharedTexts(textsPath === undefined ? undefined : file.text(textsPath), base.texts)
     this.#styles = new StyleWriter(base.styleTree, base.styles, now.styles, own)

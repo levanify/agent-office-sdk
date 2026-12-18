@@ -7,6 +7,7 @@ import { symbolLetters } from './symbol-letters.data.ts'
 export interface ShapedPiece { readonly face: FontFace; readonly glyphs: readonly ShapedGlyph[]; readonly missing: string }
 export interface Shaping { readonly rightToLeft?: boolean; readonly kerning?: boolean }
 export interface OwnFont extends FontFile { readonly bytes: Uint8Array }
+export interface TextToShow { readonly key: FontKey; readonly letters: string }
 type Read = (file: string) => Promise<Uint8Array>
 
 const symbols = 'DejaVu Sans', sans = 'Liberation Sans'
@@ -19,16 +20,37 @@ export async function loadFonts(read: Read, only?: readonly string[]): Promise<F
   return book
 }
 
+export async function fontsAsNeeded(read: Read): Promise<FontBook> { return new FontBook(await import('harfbuzzjs'), read, true) }
+
+const rounds = 5
 export class FontBook {
   readonly #hb: Harfbuzz
   readonly #read: Read
+  readonly #asNeeded: boolean
+  readonly #coming = new Set<Promise<void>>()
+  readonly #whenLate = new Set<() => void>()
+  #trouble: unknown
+  #arrived = 0
   readonly #faces = new Map<string, FontFace>()
   readonly #asked = new Map<string, FontFace>()
   readonly #loading = new Map<string, Promise<void>>()
   readonly #own = new Map<string, string>()
-  constructor(hb: Harfbuzz, read: Read) { this.#hb = hb; this.#read = read }
+  constructor(hb: Harfbuzz, read: Read, asNeeded = false) { this.#hb = hb; this.#read = read; this.#asNeeded = asNeeded }
 
+  get arrived(): number { return this.#arrived }
+  readonly whenLate = (listener: () => void): (() => void) => { this.#whenLate.add(listener); return () => { this.#whenLate.delete(listener) } }
+  readonly wantFor = async (texts: readonly TextToShow[]): Promise<void> => {
+    for (let round = 0; round < rounds; round++) {
+      for (const { key } of texts) this.#askFor({ ...key, family: this.standIn(key.family).family })
+      if (this.#faces.size === 0 && this.#coming.size === 0) this.#askFor({ family: sans, bold: false, italic: false })
+      if (this.#faces.size > 0) for (const { key, letters } of texts) this.shape(letters, key)
+      if (this.#coming.size === 0) return
+      await Promise.all(this.#coming)
+    }
+    if (this.#faces.size === 0) throw new Error('The fonts did not arrive', { cause: this.#trouble })
+  }
   readonly want = async (families: readonly string[]): Promise<void> => {
+    if (this.#asNeeded) { await Promise.all(this.#coming); return }
     const wanted = new Set([sans, symbols, ...families.map((f) => this.standIn(f).family)])
     await Promise.all(fontFiles.filter((f) => wanted.has(f.family)).map((f) => this.#load(f)))
   }
@@ -48,9 +70,10 @@ export class FontBook {
     const name = `${key.family}|${key.bold ? 'b' : ''}${key.italic ? 'i' : ''}`, known = this.#asked.get(name)
     if (known !== undefined) return known
     const { family } = this.standIn(key.family), { bold, italic } = key
-    const found = this.#faces.get(nameOf({ family, bold, italic })) ?? this.#faces.get(nameOf({ family, bold, italic: false })) ?? this.#faces.get(nameOf({ family, bold: false, italic: false })) ?? this.#faces.get(nameOf({ family: sans, bold, italic })) ?? this.#faces.values().next().value
+    const exact = this.#faces.get(nameOf({ family, bold, italic })), isComing = exact === undefined && this.#askFor({ family, bold, italic })
+    const found = exact ?? this.#faces.get(nameOf({ family, bold, italic: false })) ?? this.#faces.get(nameOf({ family, bold: false, italic: false })) ?? this.#faces.get(nameOf({ family: sans, bold, italic })) ?? this.#faces.values().next().value
     if (found === undefined) throw new Error('No font is loaded')
-    if (this.#faces.has(nameOf({ family, bold: false, italic: false }))) this.#asked.set(name, found)
+    if (!isComing && this.#faces.has(nameOf({ family, bold: false, italic: false }))) this.#asked.set(name, found)
     return found
   }
   readonly shape = (text: string, key: FontKey, { rightToLeft = false, kerning = false }: Shaping = {}): readonly ShapedPiece[] => {
@@ -87,9 +110,18 @@ export class FontBook {
   #fallback(code: number, key: FontKey): FontFace | undefined {
     for (const family of [symbols, sans]) for (const bold of [key.bold, false]) {
       const face = this.#faces.get(nameOf({ family, bold, italic: false }))
+      if (face === undefined && this.#askFor({ family, bold, italic: false })) return undefined
       if (face !== undefined && face.glyphOf(code) !== 0) return face
     }
     return undefined
+  }
+  #askFor(key: FontKey): boolean {
+    const name = nameOf(key), report = (error: unknown): void => { this.#trouble = error }, file = this.#asNeeded && !this.#faces.has(name) ? fontFiles.find((f) => nameOf(f) === name) : undefined
+    if (file === undefined) return false
+    if (this.#loading.has(name)) return true
+    const coming = this.#load(file).then(() => { for (const listener of this.#whenLate) listener() }, (error: unknown) => { this.#loading.delete(name); report(error) }).finally(() => { this.#coming.delete(coming) })
+    this.#coming.add(coming)
+    return true
   }
   readonly #load = async (file: FontFile): Promise<void> => {
     const name = nameOf(file), known = this.#loading.get(name)
@@ -101,6 +133,7 @@ export class FontBook {
   #put({ family, bold, italic, squeeze }: FontFile, bytes: Uint8Array): void {
     this.#faces.set(nameOf({ family, bold, italic }), new FontFace(this.#hb, { family, bold, italic }, bytes, squeeze))
     this.#asked.clear()
+    this.#arrived++
   }
 }
 const nameOf = (key: FontKey): string => `${key.family}|${key.bold ? 'b' : ''}${key.italic ? 'i' : ''}`

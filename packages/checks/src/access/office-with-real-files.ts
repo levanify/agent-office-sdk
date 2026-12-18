@@ -1,0 +1,13 @@
+import { joinedTypes, picturePainter, type Office, type ServerOptions } from '@office/server'
+import { makePlace, openOffice, type Place } from '../server/test-office.ts'
+
+export const fontFolder = new URL('../../../draw/fonts/', import.meta.url)
+export interface RealOffice { readonly place: Place; readonly office: Office; readonly origin: string; readonly noted: readonly unknown[]; readonly clock: { ahead: number }; readonly close: () => Promise<void> }
+export async function realOffice(wishes: Partial<ServerOptions> = {}): Promise<RealOffice> {
+  const place = await makePlace(), first = openOffice(place), { port } = await first.listen({ port: 0 }), noted: unknown[] = [], clock = { ahead: 0 }
+  await first.close()
+  const origin = `http://127.0.0.1:${port}`
+  const office = openOffice(place, { types: await joinedTypes(fontFolder), painter: await picturePainter(fontFolder), origin, report: (error) => { noted.push(error) }, now: () => new Date(Date.now() + clock.ahead), ...wishes })
+  await office.listen({ port })
+  return { place, office, origin, noted, clock, close: async () => { await office.close(); await place.drop() } }
+}

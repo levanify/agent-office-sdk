@@ -1,6 +1,6 @@
 import { LocalCopy, refuse, UserText, type ArtifactType, type Attempt, type Change, type FileHost, type FileKind, type FileView, type FromServer, type Lost, type PersonHere, type RawEdit, type Role } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
-import type { Comment, HasMargin } from '@office/draw'
+import type { Comment, HasMargin, Source } from '@office/draw'
 import { CatchUp } from './catch-up.ts'
 import { EditContext } from './edit-context.ts'
 import { report, type Failure } from './failure.ts'
@@ -9,18 +9,22 @@ import { LiveLine, type LineState } from './live-line.ts'
 import { OwnSteps } from './own-steps.ts'
 import type { Snapshot, Wire } from './wire.ts'
 
+export interface CitedPage { readonly id: string; readonly page: number | undefined }
 export type Ended = 'no_access' | 'deleted' | 'unreadable'
 export interface WorkView<Reader> extends FileView<Reader> {
   readonly kind: FileKind
   readonly line: LineState
   readonly ended: Ended | undefined
   readonly toAsk: readonly Lost[]
+  readonly source: CitedPage | undefined
   readonly comments: readonly Comment[]
+  readonly sources: readonly Source[]
   readonly addressOf: (anchor: string) => string | undefined
 }
 export interface WorkHost<Reader> extends FileHost<Reader> {
   readonly view: () => WorkView<Reader>
   readonly goTo: (place: string) => void
+  readonly showSource: (source: CitedPage | undefined) => void
   readonly typeAgain: (lost: Lost) => Attempt | undefined
   readonly settled: () => Promise<void>
   readonly refresh: () => void
@@ -33,6 +37,8 @@ export interface FileParts<Reader, Writer extends Reader> {
   readonly kind: FileKind
   readonly snapshot: Snapshot
   readonly me: PersonHere
+  readonly serverDoes: ReadonlySet<string> | undefined
+  readonly toReview: (address: string) => void
   readonly openFile: (id: string, place?: string) => void
   readonly othersChanged: () => void
   readonly placed: (place: string) => void
@@ -40,6 +46,7 @@ export interface FileParts<Reader, Writer extends Reader> {
 }
 
 const mostSeldom = 120
+const uploaded = 'up_'
 
 export class FileConnection<Reader extends HasMargin, Writer extends Reader> implements WorkHost<Reader> {
   readonly #parts: FileParts<Reader, Writer>
@@ -62,6 +69,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #notices: readonly { readonly id: string; readonly message: string }[] = []
   #noticed = 0
   #goTo: { readonly place: string; readonly turn: number } | undefined
+  #source: CitedPage | undefined
   #place: string | undefined
   #placeSent: string | undefined
   #placing = false
@@ -78,7 +86,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#catchUp = new CatchUp(() => this.#wire.snapshot(parts.id), (failure) => { this.#failed(failure) }, (snapshot, saved, later) => { this.#reload(snapshot, saved, later) })
     this.#steps = new OwnSteps({
       settled: () => this.settled(), undo: (change) => this.#wire.calls.act('undo', { of: [change] }),
-      tell: (message) => { this.#tell(message) }, changed: () => { this.#changed() },
+      tell: (message) => { this.#tell(message) }, toReview: parts.toReview, changed: () => { this.#changed() },
     })
     this.#line = new LiveLine({
       door: parts.wire.door, life: this.#life, ticket: parts.wire.ticket,
@@ -107,14 +115,16 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   readonly release = (): void => { this.#holds.release() }
   readonly here = (place: string): void => {
     this.#place = place
-    this.#parts.placed(this.#copy.reader.addressOf(UserText.parse(place)) ?? place)
+    this.#parts.placed(this.#addressOf(place))
     if (this.#placing) return
     this.#placing = true
     this.#life.after(mostSeldom, () => { this.#placing = false; this.#sayPlace() })
   }
   readonly ask: FileHost<Reader>['ask'] = (action, input, reply) => this.#wire.calls.ask(action, input, reply)
   readonly sendFile: FileHost<Reader>['sendFile'] = (file) => this.#wire.sendFile(file)
-  readonly openFile = (id: string, place?: string): void => { this.#parts.openFile(id, place) }
+  readonly canDo = (edit: string): boolean => this.#parts.serverDoes?.has(edit) ?? true
+  readonly openFile = (id: string, place?: string): void => { if (id.startsWith(uploaded)) this.showSource({ id, page: this.#pageOf(id) }); else this.#parts.openFile(id, place) }
+  readonly showSource = (source: CitedPage | undefined): void => { this.#source = source; this.#changed() }
   readonly goTo = (place: string): void => { this.#goTo = { place: this.#copy.reader.anchorFor(place) ?? place, turn: (this.#goTo?.turn ?? 0) + 1 }; this.#changed() }
   readonly forget = (id: string): void => {
     this.#lost = this.#lost.filter((lost) => String(lost.turn) !== id)
@@ -132,6 +142,14 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#letGo()
   }
 
+  #addressOf(place: string): string {
+    const { reader } = this.#copy, end = place.lastIndexOf('/')
+    return reader.addressOf(UserText.parse(place)) ?? (end < 0 ? undefined : reader.addressOf(UserText.parse(place.slice(0, end)))) ?? place
+  }
+  #pageOf(upload: string): number | undefined {
+    const cited = this.#copy.reader.margin.sources.filter((source) => source.upload === upload), here = cited.find((source) => source.at === this.#place)
+    return (here ?? cited.find((source) => source.page !== undefined))?.page
+  }
   #change(make: (changeId: string) => ReturnType<LocalCopy<Reader, Writer>['again']>, otherwise?: () => void): Attempt | undefined {
     if (this.#ended !== undefined) return { index: 0, refusal: refuse('not_allowed', 'This file is closed') }
     if (this.#role === 'viewer') return { index: 0, refusal: refuse('not_allowed', 'You can look at this file, and not change it') }
@@ -256,10 +274,10 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #look(): WorkView<Reader> {
     const { reader } = this.#copy, waiting = this.#copy.waiting.length, connected = this.#state === 'connected', may = this.#role !== 'viewer' && this.#ended === undefined && connected
     return {
-      id: this.#parts.id, kind: this.#parts.kind, reader, comments: reader.margin.comments, addressOf: (anchor) => reader.addressOf(UserText.parse(anchor)), version: this.#copy.version, revision: this.#copy.revision, title: this.#title, role: this.#role,
+      id: this.#parts.id, kind: this.#parts.kind, reader, comments: reader.margin.comments, sources: reader.margin.sources, addressOf: (anchor) => reader.addressOf(UserText.parse(anchor)), version: this.#copy.version, revision: this.#copy.revision, title: this.#title, role: this.#role,
       me: this.#people.find((p) => p.connection === this.#connection) ?? this.#parts.me, people: this.#people.filter((p) => p.connection !== this.#connection),
       held: this.#holds.others, waiting, connected, line: this.#state, ended: this.#ended, canUndo: may && this.#steps.canUndo, canRedo: may && this.#steps.canRedo,
-      lost: [], toAsk: this.#lost, notices: this.#notices, goTo: this.#goTo,
+      lost: [], toAsk: this.#lost, source: this.#source, notices: this.#notices, goTo: this.#goTo,
     }
   }
 }

@@ -26,13 +26,13 @@ export class OpenArtifact<Reader, Writer extends Reader> {
       if (edit === undefined) return refuse('invalid', `A ${this.#type.name} has no edit called ${raw.edit}`)
       const { edit: _name, ...input } = raw
       return edit.prepare(this.#state, input, context)
-    })
+    }, { midway: true })
   }
   accept(edits: readonly StoredEdit[], settle: SettleContext | undefined, guard: Guard = {}, from: 'person' | 'undo' = 'person', startsFrom: readonly unknown[] = []): Recorded | Attempt {
     return this.#together(edits, settle, guard, (stored) => {
       const step = from === 'person' ? this.#type.listed(stored.edit) : this.#type.step(stored.edit)
       return step === undefined ? refuse('invalid', `A ${this.#type.name} has no edit called ${stored.edit}`) : step.confirm(this.#state, stored.recorded)
-    }, startsFrom)
+    }, { startsFrom })
   }
   replay(recorded: Pick<Recorded, 'edits' | 'results'>): void {
     for (const stored of recorded.edits) replay(this.#step(stored.edit), this.#state, stored.recorded)
@@ -53,22 +53,27 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     if (step === undefined) throw new Error(`A ${this.#type.name} has no edit called ${name}`)
     return step
   }
-  #together<T extends { readonly edit: string }>(edits: readonly T[], settle: SettleContext | undefined, guard: Guard, prepare: (edit: T) => Prepared<Writer> | Refusal, startsFrom: readonly unknown[] = []): Recorded | Attempt {
-    const done: StoredEdit[] = [], undo: StoredEdit[] = [], touched: Touch[] = []
+  #together<T extends { readonly edit: string }>(edits: readonly T[], settle: SettleContext | undefined, guard: Guard, prepare: (edit: T) => Prepared<Writer> | Refusal, { startsFrom = [], midway = false }: { readonly startsFrom?: readonly unknown[]; readonly midway?: boolean }): Recorded | Attempt {
+    const done: StoredEdit[] = [], undo: StoredEdit[] = [], touched: Touch[] = [], early: Settled[] = [], needs = midway ? this.#type.midway : undefined
+    let behind = false
     for (const [index, edit] of edits.entries()) {
+      if (settle !== undefined && behind && needs?.neededBy(edit.edit) === true) { early.push(this.settle({ ...settle, fresh: 'no' })); behind = false }
       const prepared = prepare(edit)
       const refused = isRefusal(prepared) ? prepared : guard.allow?.(prepared.touches, prepared.edit, index)
       const result = isRefusal(prepared) || refused !== undefined ? refused : prepared.run(this.#state)
       if (isRefusal(prepared) || result === undefined || isRefusal(result)) {
+        const results = early.length === 0 ? undefined : needs?.joined(this.#state, early).before
         for (const back of undo) replay(this.#step(back.edit), this.#state, back.recorded)
+        if (results !== undefined) this.#type.putResults(this.#state, results)
         return { refusal: isRefusal(result) ? result : refuse('invalid', 'Nothing was done'), index }
       }
       done.push({ edit: prepared.edit, version: prepared.version, recorded: prepared.recorded })
       undo.unshift(stored(result))
       touched.push(...prepared.touches)
+      behind = true
     }
     if (settle !== undefined) for (const results of startsFrom) if (results !== undefined) this.#type.startFrom?.(this.#state, results)
-    const settled = settle === undefined ? { after: undefined, before: undefined, count: 0 } : this.settle(settle)
+    const last = settle === undefined ? { after: undefined, before: undefined, count: 0 } : this.settle(settle), settled = early.length === 0 || needs === undefined ? last : needs.joined(this.#state, [...early, last])
     return { edits: done, undo, touched, results: settled.after, resultsBefore: settled.before, moved: settled.count }
   }
 }

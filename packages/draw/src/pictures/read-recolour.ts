@@ -1,4 +1,4 @@
-import { child, elementsOf, numberAt, type Element } from '@office/ooxml'
+import { child, elementsOf, everyElement, numberAt, type Element } from '@office/ooxml'
 import type { Recolouring } from '../model/drawing.ts'
 
 export interface PictureLook { readonly recolour: readonly Recolouring[]; readonly opacity: number; readonly notes: readonly string[] }
@@ -34,6 +34,11 @@ export function pictureLook(blip: Element | undefined, inkOf: InkOf): PictureLoo
     }
   }
   return { recolour, opacity: Math.min(1, Math.max(0, opacity)), notes }
+}
+const effects: ReadonlySet<string> = new Set(['a:outerShdw', 'a:innerShdw', 'a:prstShdw', 'a:glow', 'a:softEdge', 'a:reflection', 'a:scene3d', 'a:sp3d'])
+export function effectNotes(look: Element | undefined): readonly string[] {
+  if (look !== undefined) for (const e of everyElement(look)) if (effects.has(e.name)) return ['A picture with a shadow, a glow or another effect is drawn without it']
+  return []
 }
 export interface Cut { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
 export interface OldPictureLook { readonly recolour: readonly Recolouring[]; readonly crop: Cut | undefined }

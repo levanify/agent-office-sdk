@@ -2,8 +2,10 @@ import type { FontBook } from '@office/draw'
 import { openPicture, type Lifetime, type OpenPicture } from '@office/draw/editor'
 import type { DocReader } from '../model/doc.ts'
 
+const crossedBox = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200" preserveAspectRatio="none"><path d="M0 0H300V200H0Z" fill="#f1f2f6"/><path d="M1 1H299V199H1ZL299 199M299 1L1 199" fill="none" stroke="#b9bfcc" stroke-width="1.5"/></svg>'
+
 export class DocPictures {
-  readonly #pictures = new Map<string, OpenPicture | 'opening' | 'broken'>()
+  readonly #pictures = new Map<string, OpenPicture | 'opening'>()
   #doc: (() => DocReader) | undefined
   #fonts: FontBook | undefined
   #changed: () => void = () => undefined
@@ -23,13 +25,13 @@ export class DocPictures {
     if (its === undefined || fonts === undefined) return undefined
     this.#pictures.set(media, 'opening')
     const settle = (opened: OpenPicture | undefined): void => {
-      if (this.#lifetime?.open !== true) { opened?.close(); return }
-      this.#pictures.set(media, opened ?? 'broken')
+      if (opened === undefined || this.#lifetime?.open !== true) { opened?.close(); return }
+      this.#pictures.set(media, opened)
       this.#epoch++
       this.#changed()
     }
-    const report = (): void => { settle(undefined); console.warn('A picture of this document could not be drawn') }
-    openPicture(its.bytes, fonts).then(settle, report)
+    const report = (): undefined => { console.warn('A picture of this document could not be drawn'); return undefined }, cross = new TextEncoder().encode(crossedBox)
+    openPicture(its.bytes, fonts).catch(report).then(async (opened) => { settle(opened ?? await openPicture(cross, fonts)) }).catch(report)
     return undefined
   }
 }

@@ -1,6 +1,6 @@
 import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, some } from '@office/core'
 import { z } from 'zod'
-import { drawingAt } from '../../changing/placing-drawings.ts'
+import { drawingAt, whyKeptAsItIs } from '../../changing/placing-drawings.ts'
 import { saysNo } from '../../changing/refusing.ts'
 import { whyProtected } from '../../changing/writing.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
@@ -25,7 +25,7 @@ export const deleteShapes = defineEdit<WorkbookReader, Workbook>()({
   },
   check: (book, { shapes }) => {
     for (const id of shapes) {
-      const found = drawingWithId(book, id), no = found === undefined ? refuse('deleted', 'A drawing is not there any more') : saysNo(whyProtected(found.sheet, 'objects', 'deleting drawings'))
+      const found = drawingWithId(book, id), no = found === undefined ? refuse('deleted', 'A drawing is not there any more') : whyKeptAsItIs(found.drawing) ?? saysNo(whyProtected(found.sheet, 'objects', 'deleting drawings'))
       if (no !== undefined) return no
     }
     return undefined

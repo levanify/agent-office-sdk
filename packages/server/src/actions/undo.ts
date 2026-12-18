@@ -39,17 +39,22 @@ async function inFolders(work: Work, found: readonly { readonly id: string; read
   const gone = new Set((await work.tx.all(folderChange.undone, { ids: found.map((f) => f.id) })).map((u) => u.undoes))
   return found.filter((f) => !gone.has(f.id)).map((f) => ({ id: f.id, workspace: f.workspace_id, revision: f.revision, made: madeBy(f.before, f.after) }))
 }
+async function mayOpenAll(work: Work, files: readonly string[]): Promise<boolean> {
+  for (const file of new Set(files)) if (isRefusal(await work.about(file))) return false
+  return true
+}
 async function gather(work: Work, of: readonly string[]): Promise<{ readonly files: readonly InFile[]; readonly folders: readonly InFolder[] } | Refusal> {
   const [whole] = of.filter((id) => id.startsWith('q_'))
   if (whole !== undefined) {
     if (of.length > 1) return refuse('invalid', 'Name one request, or several changes')
-    await work.tx.tell(request.close, { id: whole })
-    const found = await work.tx.all(changes.ofRequest, { request: whole }), gone = await undoneAlready(work, found.map((f) => f.id))
-    return { files: found.filter((f) => !gone.has(f.id)).map((f) => ({ id: f.id, file: f.artifact_id, revision: f.revision })), folders: await inFolders(work, await work.tx.all(folderChange.ofRequest, { request: whole })) }
+    const isMine = await work.tx.tell(request.close, { id: whole }) === 1, found = await work.tx.all(changes.ofRequest, { request: whole }), inside = await work.tx.all(folderChange.ofRequest, { request: whole })
+    if ((!isMine && found.length + inside.length === 0) || !await mayOpenAll(work, found.map((f) => f.artifact_id))) return notThere()
+    const gone = await undoneAlready(work, found.map((f) => f.id))
+    return { files: found.filter((f) => !gone.has(f.id)).map((f) => ({ id: f.id, file: f.artifact_id, revision: f.revision })), folders: await inFolders(work, inside) }
   }
   const files = await work.tx.all(changes.find, { ids: of }), inside = await work.tx.all(folderChange.find, { ids: of }), known = new Set([...files, ...inside].map((c) => c.id))
   if (of.some((id) => id.startsWith('k_'))) return refuse('unsupported', 'This changed who has access. Use share to change it back')
-  if (of.some((id) => !known.has(id) && id !== nothingChanged)) return notThere()
+  if (of.some((id) => !known.has(id) && id !== nothingChanged) || !await mayOpenAll(work, files.map((f) => f.artifact_id))) return notThere()
   if (files.some((f) => f.branch !== 'main')) return refuse('invalid', 'This change is in a draft. Edit the draft, or close it with merge')
   const gone = await undoneAlready(work, of), [again] = gone
   if (again !== undefined) return refuse('invalid', `${again} was taken back already`)
@@ -83,7 +88,7 @@ async function takeBack(work: Work, call: Call, asked: InFile, with_: ReadonlySe
   return save(work, opened, {
     author: { ...authorOf(call), request: inRequest, changeId: `${call.changeId}/${asked.id}` }, says: `Took back: ${change.says}`, undoes: [change.id],
     make: (its2, _context, settle) => {
-      if (standing(its2.after(asked.revision)).length > 0) return its2.file.accept(change.recorded.undo, settle, guard, 'undo')
+      if (standing(its2.after(asked.revision)).length > 0) return its2.file.accept(change.recorded.undo, settle, guard, 'undo', [change.recorded.resultsBefore])
       for (const e of change.recorded.undo) { const no = guard.allow?.(change.recorded.touched, e.edit, 0); if (no !== undefined) return no }
       const back = exactly(change)
       its2.file.replay(back)
@@ -108,7 +113,7 @@ async function reviewed(work: Work, call: Call, input: Input, why: Refusal): Pro
     for (const { id: which, revision } of latest) {
       const change = main.held.changeAt(revision)
       if (change === undefined) return notThere()
-      const made = await save(work, branch, { author: { ...authorOf(call), changeId: `${call.changeId}/${which}` }, says: `Took back: ${change.says}`, undoes: [change.id], make: (held, _context, settle) => held.file.accept(change.recorded.undo, settle, {}, 'undo') })
+      const made = await save(work, branch, { author: { ...authorOf(call), changeId: `${call.changeId}/${which}` }, says: `Took back: ${change.says}`, undoes: [change.id], make: (held, _context, settle) => held.file.accept(change.recorded.undo, settle, {}, 'undo', [change.recorded.resultsBefore]) })
       if (isRefusal(made)) return why
     }
   }

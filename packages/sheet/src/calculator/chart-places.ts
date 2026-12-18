@@ -1,0 +1,22 @@
+import type { PlacesOf } from '@office/draw'
+import { columnLetters, quotedSheet } from '../model/address.ts'
+import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import { boxesOf, seenPlaces, shownReference } from './chart-cells.ts'
+
+const at = (row: number, column: number): string => `$${columnLetters(column)}$${row}`
+export const placeIn = (sheet: SheetReader, fromRow: number, fromColumn: number, toRow = fromRow, toColumn = fromColumn): string => `${quotedSheet(sheet.name)}!${at(fromRow, fromColumn)}${fromRow === toRow && fromColumn === toColumn ? '' : `:${at(toRow, toColumn)}`}`
+function runsIn(places: readonly number[]): readonly (readonly [number, number])[] {
+  const runs: [number, number][] = []
+  for (const p of places) { const last = runs.at(-1); if (last !== undefined && last[1] === p - 1) last[1] = p; else runs.push([p, p]) }
+  return runs
+}
+export function placesOf(book: WorkbookReader, text: string, onlyVisible: boolean): PlacesOf | undefined {
+  const parts = boxesOf(book, text)?.map(({ sheet, box }) => {
+    const { rows, columns, hiddenRows, hiddenColumns } = seenPlaces(sheet, box, onlyVisible)
+    const hidden = [...runsIn(hiddenRows).map(([a, b]) => placeIn(sheet, a, box.fromColumn, b, box.toColumn)), ...runsIn(hiddenColumns).map(([a, b]) => placeIn(sheet, box.fromRow, a, box.toRow, b))]
+    return { cells: rows.map((r) => columns.map((c) => placeIn(sheet, r, c))), hidden, across: rows.length === 1 && columns.length > 1 }
+  })
+  if (parts === undefined || parts.length === 0) return undefined
+  const hidden = parts.flatMap((p) => p.hidden), down = parts.length === 1 || (!parts.some((p) => p.across) && parts.some((p) => p.cells.length > 1))
+  return { all: shownReference(text, book), hidden: hidden.length === 0 ? undefined : hidden.join(','), cells: down ? parts.flatMap((p) => p.cells) : [parts.flatMap((p) => p.cells.flat())] }
+}

@@ -1,0 +1,24 @@
+import { useState, type ReactNode } from 'react'
+import type { FileHost } from '@office/core'
+import type { FontBook } from '@office/draw'
+import type { DocReader } from '../model/doc.ts'
+import { ContextMenus } from './context-menus.tsx'
+import { DeskArea } from './desk-area.tsx'
+import { DeskPaint } from './desk-paint.ts'
+import { Dialogs } from './dialogs.tsx'
+import { DocView } from './doc-view.ts'
+import { Panels } from './panels.tsx'
+import { Questions } from './questions-shown.tsx'
+import { StatusLine } from './status-line.tsx'
+import { Toolbar } from './toolbar.tsx'
+
+export interface DocumentEditorInput { readonly host: FileHost<DocReader>; readonly fonts: FontBook; readonly place?: string }
+function Opened({ host, fonts, place }: DocumentEditorInput): ReactNode {
+  const [view] = useState(() => new DocView(host, fonts, new DeskPaint(), place)), { root } = view
+  return <div ref={root} className="ao ao-doc">
+    <Toolbar view={view} />
+    <div className="ao-doc-middle"><DeskArea view={view} /><Panels view={view} /></div>
+    <StatusLine view={view} /><ContextMenus view={view} /><Dialogs view={view} /><Questions view={view} />
+  </div>
+}
+export function DocumentEditor({ host, fonts, place }: DocumentEditorInput): ReactNode { return <Opened key={host.view().id} host={host} fonts={fonts} {...(place === undefined ? {} : { place })} /> }

@@ -70,6 +70,7 @@ class Stopped extends Error {
 }
 const strongest = (a: How, b: How): How => (a === 'save' || b === 'save' ? 'save' : a === 'source' || b === 'source' ? 'source' : 'look')
 const kept = 400
+const nameOf = ({ artifact: id, branch }: Pick<Wanted, 'artifact' | 'branch'>): string => `${id}/${branch}`
 
 export class Keeper {
   readonly world: World
@@ -108,11 +109,11 @@ export class Keeper {
   }
 
   async #turn<T>(open: Opener, wanted: readonly Wanted[], apart: WorkedOut, run: (work: Work) => Promise<T | Refusal>): Promise<T | Refusal | NeedMore | NeedsWorker | Again> {
-    const names = [...new Set(wanted.map((w) => `${w.artifact}/${w.branch}`))].sort(), release = await this.#queue(names)
+    const all = [...new Set(wanted.map(nameOf))].sort(), names = all.some((name) => this.#queues.has(name)) ? await this.#visible(open, wanted) : all, release = await this.#queue(names)
     const done: Saved[] = [], afterwards: (() => void)[] = []
     try {
       const result = await open(async (tx, asking) => {
-        const answer = await run(await this.#prepare(tx, asking, wanted, apart, { did: (saved) => { done.push(saved) }, later: (go) => { afterwards.push(go) } })).catch((error: unknown) => {
+        const answer = await run(await this.#prepare(tx, asking, wanted, new Set(names), apart, { did: (saved) => { done.push(saved) }, later: (go) => { afterwards.push(go) } })).catch((error: unknown) => {
           if (error instanceof NeedsWorker && done.length > 0 && done.every((s) => s.change.recorded.edits.length === 0)) return error
           throw error
         })
@@ -133,6 +134,11 @@ export class Keeper {
     } finally { release() }
   }
 
+  async #visible(open: Opener, wanted: readonly Wanted[]): Promise<readonly string[]> {
+    const roles = new Map<string, number | null>()
+    const isSystem = await open(async (tx, { who }) => { for (const { artifact: id } of wanted) roles.set(id, (await tx.one(artifact.one, { id }))?.role ?? null); return who === undefined })
+    return [...new Set(wanted.filter((w) => isSystem || roles.get(w.artifact) !== null).map(nameOf))].sort()
+  }
   async #queue(names: readonly string[]): Promise<() => void> {
     const releases: (() => void)[] = []
     for (const name of names) {
@@ -145,14 +151,14 @@ export class Keeper {
     return () => { for (const release of releases) release() }
   }
 
-  async #prepare(tx: Transaction, asking: Asking, wanted: readonly Wanted[], apart: WorkedOut, keep: { readonly did: (saved: Saved) => void; readonly later: (go: () => void) => void }): Promise<Work> {
-    const files = new Map<string, Opened>(), hows = new Map<string, How>(), asked = new Set<string>()
-    for (const w of wanted) { hows.set(w.artifact, strongest(hows.get(w.artifact) ?? 'look', w.branch === 'main' || w.how === 'look' ? w.how : 'source')); asked.add(`${w.artifact}/${w.branch}`) }
-    for (const [id, how] of [...hows].sort(([a], [b]) => (a < b ? -1 : 1))) if (how !== 'look') await tx.tell(how === 'save' ? artifact.hold : artifact.keepStill, { id })
-    for (const name of [...asked].sort()) {
-      const [id = '', branch = 'main'] = name.split('/')
-      const row = await tx.one(artifact.one, { id })
-      if (row === undefined) continue
+  async #prepare(tx: Transaction, asking: Asking, wanted: readonly Wanted[], queued: ReadonlySet<string>, apart: WorkedOut, keep: { readonly did: (saved: Saved) => void; readonly later: (go: () => void) => void }): Promise<Work> {
+    const files = new Map<string, Opened>(), hows = new Map<string, How>(), asked = new Map(wanted.map((w) => [nameOf(w), w])), everything = asking.who === undefined
+    for (const w of wanted) hows.set(w.artifact, strongest(hows.get(w.artifact) ?? 'look', w.branch === 'main' || w.how === 'look' ? w.how : 'source'))
+    const shut = new Set<string>()
+    for (const [id, how] of [...hows].sort(([a], [b]) => (a < b ? -1 : 1))) if (how !== 'look' && await tx.tell(how === 'save' ? artifact.hold : artifact.keepStill, { id, everything }) === 0) shut.add(id)
+    for (const [name, { artifact: id, branch }] of [...asked].sort(([a], [b]) => (a < b ? -1 : 1))) {
+      const row = shut.has(id) || !queued.has(name) ? undefined : await tx.one(artifact.one, { id })
+      if (row === undefined || (!everything && row.role === null)) continue
       const opened = await this.#sync(tx, asking.organisation, row, branch)
       if (opened !== undefined) files.set(name, opened)
     }
@@ -175,7 +181,7 @@ export class Keeper {
       openNew: async (id, branch) => {
         const row = await tx.one(artifact.one, { id }), opened = row === undefined ? undefined : await this.#sync(tx, asking.organisation, row, branch)
         if (opened === undefined) return notThere()
-        asked.add(`${id}/${branch}`)
+        asked.set(nameOf({ artifact: id, branch }), { artifact: id, branch, how: 'save' })
         files.set(`${id}/${branch}`, opened)
         if (branch === 'main') hows.set(id, 'save')
         return opened

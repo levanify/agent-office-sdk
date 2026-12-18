@@ -6,7 +6,7 @@ import type { Area, Cell, Result } from './cell.ts'
 import { whyNoComment } from './comment-place.ts'
 import { addressOfDrawing } from './drawing-place.ts'
 import { inheritedStyle } from './inherited-style.ts'
-import { layoutOf, type SheetLayout } from './meaning.ts'
+import { KeptLayout, type SheetLayout } from './meaning.ts'
 import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from './ids.ts'
 import { PlaceIndex, areaName, readAreaName } from './place.ts'
 import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
@@ -32,10 +32,11 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly #places = new PlaceIndex((id) => this.#sheets.find((s) => s.id === id))
   #cells: { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[] = []
   #everything = true
+  #naming = false
   #hiding = false
   #changedHere: boolean
   #calculator: object | undefined
-  readonly #layouts = new Map<SheetId, SheetLayout>()
+  readonly #layouts = new Map<SheetId, KeptLayout>()
   #asked: 'day' | 'random' | undefined
   constructor(start: WorkbookStart) {
     this.#title = start.title
@@ -62,7 +63,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   get keptPaths(): readonly string[] { return [...this.#kept.keys()] }
   get changedHere(): boolean { return this.#changedHere }
   get calculator(): object | undefined { return this.#calculator }
-  get settled(): boolean { return this.#cells.length === 0 && !this.#everything && !this.#hiding }
+  get settled(): boolean { return this.#cells.length === 0 && !this.#everything && !this.#naming && !this.#hiding }
   readonly askFresh = (what: 'day' | 'random'): void => { this.#asked = what }
   readonly takeAsked = (): 'day' | 'random' | undefined => { const asked = this.#asked; this.#asked = undefined; return asked }
   readonly calculateWith = (calculator: object): void => { this.#calculator = calculator }
@@ -107,29 +108,29 @@ export class Workbook implements WorkbookReader, WritesMargin {
     const box = this.boxOf(sheet, { fromRow, fromColumn, toRow, toColumn })
     return box === undefined ? undefined : `${quotedSheet(sheet.name)}!${writeBox(box, named.whole)}`
   }
-  readonly layoutOf = (sheet: SheetReader): SheetLayout => { const known = this.#layouts.get(sheet.id) ?? layoutOf(this, sheet); this.#layouts.set(sheet.id, known); return known }
+  readonly layoutOf = (sheet: SheetReader): SheetLayout => { const known = this.#layouts.get(sheet.id) ?? new KeptLayout(this, sheet); this.#layouts.set(sheet.id, known); return known.now(this, sheet) }
   readonly overlaps = (a: Place | Gap, b: Place): boolean => this.#places.overlaps(a, b)
 
   readonly rename = (title: string): string => { const before = this.#title; this.#title = title; return before }
   readonly numberOfStyle = (style: CellStyle): number => this.#styles.numberFor(style)
   readonly putCell = (sheet: SheetId, row: RowKey, column: ColumnKey, next: Cell | undefined): Cell | undefined => {
-    const here = this.#must(sheet), before = here.putCell(row, column, next)
+    const here = this.#writesIn(sheet, row), before = here.putCell(row, column, next)
     this.#cells.push({ sheet, row, column })
     if (fillsBlock(before) || fillsBlock(next)) this.#everything = true
     this.#changedHere = true
     return before
   }
   readonly putResult = (sheet: SheetId, row: RowKey, column: ColumnKey, result: Result | undefined): Result | undefined => {
-    const here = this.#must(sheet), before = here.cell(row, column)
+    const here = this.#writesIn(sheet, row), before = here.cell(row, column)
     if (before !== undefined) here.putCell(row, column, { ...before, result: before.formula === undefined && before.spilledFrom === undefined ? undefined : result })
     return before?.result
   }
   readonly putSpill = (sheet: SheetId, row: RowKey, column: ColumnKey, from: Cell['spilledFrom'], result: Result | undefined): void => {
-    const here = this.#must(sheet), before = here.cell(row, column), inherited = inheritedStyle(here, row, column), bare = before === undefined || before.style === inherited
+    const here = this.#writesIn(sheet, row), before = here.cell(row, column), inherited = inheritedStyle(here, row, column), bare = before === undefined || before.style === inherited
     here.putCell(row, column, from === undefined && result === undefined && bare ? undefined : { rich: undefined, formula: undefined, style: inherited, ...before, typed: null, result, spilledFrom: from })
   }
   readonly putSpillArea = (sheet: SheetId, row: RowKey, column: ColumnKey, area: Area | undefined): void => {
-    const here = this.#must(sheet), before = here.cell(row, column)
+    const here = this.#writesIn(sheet, row), before = here.cell(row, column)
     if (before?.formula?.kind === 'dynamic') here.putCell(row, column, { ...before, formula: { ...before.formula, area } })
   }
   readonly putPart = <Name extends SheetPartName>(sheet: SheetId, name: Name, next: SheetParts[Name]): SheetParts[Name] => {
@@ -153,18 +154,20 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly beginBatch = (): void => { this.#seen = new SeenHere(this.#sheets.map(({ id, name }) => ({ id, name }))) }
   readonly name = (made: Made): void => { this.#seen?.name(made) }
   readonly putSheets = (next: readonly Sheet[]): readonly Sheet[] => { const before = this.#sheets; this.#sheets = next; this.moved(); return before }
-  readonly putNames = (next: readonly DefinedName[]): readonly DefinedName[] => { const before = this.#names; this.#names = next; this.moved(); return before }
+  readonly putNames = (next: readonly DefinedName[]): readonly DefinedName[] => { const before = this.#names; this.#names = next; this.renamed(); return before }
   readonly putCalculation = (next: Calculation): Calculation => { const before = this.#calculation; this.#calculation = next; this.moved(); return before }
   readonly putKept = (path: string, next: Uint8Array | undefined): Uint8Array | undefined => {
     const before = this.#kept.get(path)
     if (next === undefined) this.#kept.delete(path); else this.#kept.set(path, next)
     return before
   }
-  readonly moved = (): void => { this.#layouts.clear(); this.#everything = true; this.#changedHere = true; this.#places.clear() }
+  readonly renamed = (): void => { this.#layouts.clear(); this.#naming = true; this.#changedHere = true; this.#places.clear() }
+  readonly moved = (): void => { this.renamed(); this.#everything = true }
   readonly takeTouched = (): Touched => {
-    const touched = { cells: this.#cells, everything: this.#everything, hiding: this.#hiding }
+    const touched = { cells: this.#cells, everything: this.#everything, naming: this.#naming, hiding: this.#hiding }
     this.#cells = []
     this.#everything = false
+    this.#naming = false
     this.#hiding = false
     return touched
   }
@@ -175,9 +178,16 @@ export class Workbook implements WorkbookReader, WritesMargin {
     return sheet
   }
   #must(id: SheetId): Sheet {
+    this.#layouts.delete(id)
+    return this.#there(id)
+  }
+  #writesIn(id: SheetId, row: RowKey): Sheet {
+    this.#layouts.get(id)?.changed(row)
+    return this.#there(id)
+  }
+  #there(id: SheetId): Sheet {
     const sheet = this.sheet(id)
     if (sheet === undefined) throw new Error('That sheet is not in this workbook')
-    this.#layouts.delete(id)
     return sheet
   }
 }

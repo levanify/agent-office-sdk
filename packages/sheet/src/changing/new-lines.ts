@@ -1,6 +1,6 @@
 import { placeFrom, type NonEmpty, type Touch } from '@office/core'
 import { mostColumns, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
-import { coveredBy, layoutOf, unit } from '../model/meaning.ts'
+import { coveredBy, layoutIn, unit } from '../model/meaning.ts'
 import { placeOfCell, placeOfColumns, placeOfRows } from '../model/place.ts'
 import type { LineSize } from '../model/sheet-parts.ts'
 import { tableBoxes } from '../model/table-area.ts'
@@ -56,7 +56,7 @@ export function openingRows(book: WorkbookReader, id: SheetId, before: RowKey, w
     for (const column of filled) for (const row of [above, below]) if (row !== undefined) touches.uses(placeOfCell(id, row, column), 'meaning')
   }
   if (sheet !== undefined && gap !== undefined && writes.some((w) => typeof w.content.typed === 'string' && unit.test(w.content.typed))) {
-    const { from, to } = coveredBy(layoutOf(book, sheet), gap.at)
+    const { from, to } = coveredBy(layoutIn(book, sheet), gap.at)
     touches.boxes(sheet, [{ fromRow: from, toRow: to, fromColumn: 1, toColumn: mostColumns }], 'writes', 'meaning')
   }
   touches.formulas(id, comingIn(writes).flatMap((c) => c.formula ?? []))

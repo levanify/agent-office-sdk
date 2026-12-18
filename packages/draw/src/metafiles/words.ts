@@ -51,7 +51,7 @@ export class Words {
   readonly draw = (text: string, { font, size, underline, strike, colour, opacity }: WordLook, { matrix, across, down, steps }: WordPlace): DrawnWords => {
     if (text === '' || !(size > 0) || size > 1e5) return nothing
     const shown = text.slice(0, 32_000).replace(/[\r\n\t]/g, ' '), pieces = this.#fonts.shape(shown, font), starts: number[] = [], own = pieces.reduce((sum, p) => sum + p.glyphs.reduce((w, g) => w + g.advance, 0), 0) * size, missing = pieces.map((p) => p.missing).join(''), why = this.#fonts.note(font.family)
-    for (const letter of missing) if (letter.trim() !== '') this.#missing.add(letter)
+    if (missing !== '' && this.#missing.size < 12) for (const letter of shown) if (letter.trim() !== '' && missing.includes(letter.charAt(0))) this.#missing.add(letter)
     if (why !== undefined) this.#out.note(why)
     let sum = 0
     if (steps !== undefined) for (let i = 0; i < shown.length; i++) { starts.push(sum); sum += steps[i] ?? 0 }

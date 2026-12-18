@@ -149,6 +149,7 @@ function record(gdi: Gdi, objects: ObjectShelf, what: number, size: number, r: B
     case 0x228: case 0x12b: { const region = objects.get(r.whole16()), brush = what === 0x12b ? look.brush : objects.get(r.whole16()); if (region?.kind === 'region' && brush?.kind === 'brush') gdi.fillRegion(region, brush); return }
     case 0x108: case 0x20a: if (r.whole16() !== 0) gdi.out.note('Words in a metafile that are spread out are drawn closer together'); return
     case 0x419: case 0x548: case 0x12a: case 0x429: gdi.out.note('A part of a metafile of a rare kind is not drawn'); return
+    case 0x103: { const mode = r.whole16(); if (mode > 1 && mode < 7) gdi.out.note('A metafile that says its own measure can be drawn at another size'); return }
     case 0x149: if (r.whole16() === 1) gdi.out.note('A metafile that is laid out from right to left is drawn from left to right')
   }
 }

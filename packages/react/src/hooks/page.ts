@@ -10,12 +10,31 @@ export function startDownload(address: string): void {
   link.click()
   link.remove()
 }
+export function saveText(name: string, text: string): void {
+  const address = URL.createObjectURL(new Blob([text], { type: 'application/json' })), link = document.createElement('a')
+  link.href = address
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(address)
+}
+export const showsFile = (file: Blob, page: number | undefined) => (frame: HTMLIFrameElement | null): (() => void) | undefined => {
+  if (frame === null) return undefined
+  const address = URL.createObjectURL(file)
+  frame.src = page === undefined ? address : `${address}#page=${page}`
+  return () => { URL.revokeObjectURL(address) }
+}
+export function openBeside(file: Blob, page: number | undefined): void {
+  const address = URL.createObjectURL(file)
+  window.open(page === undefined ? address : `${address}#page=${page}`, '_blank', 'noopener')
+}
 export interface ArrivalWords { readonly key: string | undefined; readonly invite: string | undefined; readonly email: string | undefined }
 export function arrivalWords(): ArrivalWords {
   const words = new URLSearchParams(window.location.hash.slice(1))
   return { key: words.get('key') ?? undefined, invite: words.get('invite') ?? undefined, email: words.get('email') ?? undefined }
 }
 export const forgetArrivalWords = (): void => { if (window.location.hash !== '') window.history.replaceState(null, '', window.location.pathname + window.location.search) }
+export const hereAfterSignIn = (): string => window.location.pathname + window.location.search
+export const loadPageAgain = (): void => { window.location.reload() }
 export const originOf = (server: string): string => new URL(server, window.location.href).origin
 export const chooseAll = (field: HTMLInputElement | null): void => { field?.focus(); field?.select() }
 

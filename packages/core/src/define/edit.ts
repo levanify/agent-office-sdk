@@ -30,6 +30,7 @@ export interface Context {
   readonly linked: (artifact: string, address: string) => LinkedRange | undefined
   readonly upload: (id: string) => { readonly bytes: Uint8Array; readonly type: string; readonly name: string } | undefined
   readonly source?: (artifact: string, revision: number) => unknown
+  readonly leaveToServer?: () => void
 }
 
 export interface EditDefinition<Reader, Writer extends Reader, Name extends string, Input, Stored, Reason extends string> {

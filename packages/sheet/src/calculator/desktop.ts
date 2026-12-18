@@ -28,6 +28,7 @@ export class Desktop implements Workplace {
   readonly #daily = new Set<CellNode>()
   readonly #drawing = new Set<CellNode>()
   readonly #minding = new Set<CellNode>()
+  readonly #naming = new Set<CellNode>()
   #cells: Cells
   #programs: Programs
   #names: Names
@@ -49,12 +50,15 @@ export class Desktop implements Workplace {
     this.#daily.clear()
     this.#drawing.clear()
     this.#minding.clear()
+    this.#naming.clear()
     return this.#programs
   }
   get programs(): Programs { return this.#programs }
   get daily(): ReadonlySet<CellNode> { return this.#daily }
   get drawing(): ReadonlySet<CellNode> { return this.#drawing }
   get mindingRows(): ReadonlySet<CellNode> { return this.#minding }
+  get usingNames(): ReadonlySet<CellNode> { return new Set([...this.#naming, ...this.#minding]) }
+  readonly readNamesAgain = (): void => { this.#names = new Names(this.#book, this.#cells, this.#programs) }
   get moment(): Moment | undefined { return this.#moment }
   set moment(next: Moment | undefined) { this.#moment = next }
   #here(): CellNode {
@@ -81,7 +85,7 @@ export class Desktop implements Workplace {
     if (this.#drawer !== here) { this.#drawer = here; this.#draws = 0 }
     return drawn(this.#book.calculation.random, here.name, this.#draws++)
   }
-  readonly forgetCell = (node: CellNode): void => { this.#daily.delete(node); this.#drawing.delete(node); this.#minding.delete(node) }
+  readonly forgetCell = (node: CellNode): void => { this.#daily.delete(node); this.#drawing.delete(node); this.#minding.delete(node); this.#naming.delete(node) }
   readonly startCell = (): void => { this.#drawer = undefined }
   readonly read = (range: Range, down: number, right: number): Scalar => {
     const node = range.cell > 0 ? this.#cells.node(range.cell) : this.#cells.at(range.sheet, range.fromRow + down, range.fromColumn + right)
@@ -151,6 +155,7 @@ export class Desktop implements Workplace {
     try { return run() } finally { this.#lambdas-- }
   }
   readonly named = (name: string, words: SheetWords | undefined): Value | undefined => {
+    this.#naming.add(this.#here())
     if (words?.book !== undefined) return this.onlyExcelKnows()
     const on = words === undefined ? this.sheet : this.#cells.numberNamed(words.first), found = this.#names.find(name, on)
     if (found === undefined) return undefined
@@ -161,12 +166,14 @@ export class Desktop implements Workplace {
     return this.deeper(() => pattern.run({ references, words: undefined }))
   }
   readonly tableNamed = (name: string, words: TableWords): Value => {
+    this.#naming.add(this.#here())
     const { at } = this.#here(), found = this.#names.table(name, at)
     if (found === undefined) return failures.reference
     const box = tableBox(found.on, found.table, words, found.sheet === at.sheet ? at.row : undefined)
     return 'error' in box ? box : this.range(found.sheet, box.fromRow, box.fromColumn, box.toRow, box.toColumn)
   }
   readonly spotNamed = (text: string, words: SheetWords | undefined): Value => {
+    this.#naming.add(this.#here())
     if (words?.book !== undefined) return this.onlyExcelKnows()
     const box = readSpot(text)?.box, from = words === undefined ? this.sheet : this.#cells.numberNamed(words.first), last = words?.last === undefined ? from : this.#cells.numberNamed(words.last)
     if (box === undefined || from === undefined || last === undefined) return failures.reference
@@ -174,6 +181,7 @@ export class Desktop implements Workplace {
     return only === undefined ? failures.reference : ranges.length === 1 ? only : new Several(ranges)
   }
   readonly rangeNamed = (address: string, style: 'A1' | 'R1C1'): Value => {
+    this.#naming.add(this.#here())
     const { at } = this.#here(), text = address.trim()
     if (text.includes('[') && text.includes(']') && text.includes('!')) return this.onlyExcelKnows()
     if (style === 'A1' && text.length > 1 && text.endsWith('#')) return this.spilledFrom(this.rangeNamed(text.slice(0, -1), style))
@@ -205,7 +213,7 @@ export class Desktop implements Workplace {
     this.#minding.add(this.#here())
     return factsOf(this.#book, this.#sheetAt(range.sheet), range.fromRow + down, range.fromColumn + right)
   }
-  readonly sheetName = (sheet: number): string => this.#sheetAt(sheet).name
+  readonly sheetName = (sheet: number): string => { this.#naming.add(this.#here()); return this.#sheetAt(sheet).name }
   #sheetAt(number: number): SheetReader {
     const sheet = this.#cells.sheet(number)
     if (sheet === undefined) throw new Error('There is no such sheet')

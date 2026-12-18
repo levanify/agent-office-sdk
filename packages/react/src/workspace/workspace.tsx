@@ -21,11 +21,15 @@ export function Workspace({ files, ownApp }: WorkspaceProps): ReactNode {
   const { session } = useConnection(), office = useOffice(), signed = useStore(session)
   switch (signed.state) {
     case 'asking': return <div className="ao-shell"><main className="ao-main"><Waiting says="Getting your files" lines={8} /></main></div>
-    case 'unreachable': return <div className="ao-shell"><main className="ao-main"><Nothing title="The server cannot be reached"><Trouble failure={signed.failure} onAgain={() => { void session.again() }} /></Nothing></main></div>
-    case 'in': return <Inside me={signed.me} files={files} ownApp={ownApp} />
-    case 'choosing': return <div className="ao-shell ao-door"><ChooseOrganisation arrival={signed.arrival} /></div>
-    case 'out': return <div className="ao-shell ao-door">{ownApp ? <SignIn again={signed.again} /> : <Nothing title="You are not signed in">{office.settings.signIn === undefined ? <p>Sign in to this site again</p> : <Press says="Sign in" look="main" onPress={office.renew} />}</Nothing>}</div>
+    case 'in': return <Kept me={signed.me} files={files} ownApp={ownApp} />
+    case 'unreachable': return <Kept me={signed.was} files={files} ownApp={ownApp}><Nothing title="The server cannot be reached"><Trouble failure={signed.failure} onAgain={() => { void session.again() }} /></Nothing></Kept>
+    case 'choosing': return <Kept me={signed.was} files={files} ownApp={ownApp}><ChooseOrganisation arrival={signed.arrival} /></Kept>
+    case 'out': return <Kept me={signed.was} files={files} ownApp={ownApp}>{ownApp ? <SignIn again={signed.was !== undefined} /> : <div className="ao-sign-in"><h1>{signed.was === undefined ? 'You are not signed in' : 'Your session has ended'}</h1>{signed.was === undefined ? null : <p className="ao-hint">What you typed is kept here, and is saved after you sign in.</p>}{office.settings.signIn === undefined ? <p className="ao-hint">Sign in to this site again</p> : <Press says="Sign in" look="main" onPress={office.renew} />}</div>}</Kept>
   }
+}
+function Kept({ me, files, ownApp, children }: WorkspaceProps & { readonly me: Me | undefined; readonly children?: ReactNode }): ReactNode {
+  const waits = children !== undefined
+  return <>{me === undefined ? null : <div className="ao-kept" inert={waits}><Inside key={me.person.id} me={me} files={files} ownApp={ownApp} /></div>}{waits ? <div className="ao-door" data-over={me === undefined ? undefined : 'yes'}>{children}</div> : null}</>
 }
 function Inside({ me, files, ownApp }: { readonly me: Me; readonly files: boolean; readonly ownApp: boolean }): ReactNode {
   const office = useOffice(), { screen, recent } = useOfficeView(), [rail, setRail] = useState<boolean | undefined>(undefined), here = screen.at === 'file' ? screen.id : undefined

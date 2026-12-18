@@ -1,11 +1,11 @@
-import { canDraw, naturalSize, layoutText, drawText, linearPaint, patternFill, plainParagraph, radialPaint, rectangle, type Frame, type Instruction, type ParagraphCache } from '@office/draw'
+import { canDraw, naturalSize, layoutText, drawText, linearPaint, patternFill, plainParagraph, radialPaint, rectangle, type Frame, type Instruction, type ParagraphCache, type Tile } from '@office/draw'
 import type { DeckReader } from '../model/deck.ts'
 import { pictureSize } from '../model/picture-size.ts'
 import type { Fill } from '../model/read-fill.ts'
 
 export interface Painting { readonly deck: Pick<DeckReader, 'media'>; readonly cache: ParagraphCache; readonly note: (text: string) => void; readonly of: string }
 export const owned = (of: string): { readonly of?: string } => (of === '' ? {} : { of })
-const mostTiles = 3_000
+const mostTiles = 3_000, widestJoined = 1_024
 type Pictured = Extract<Fill, { readonly kind: 'picture' }>
 
 export function labelledFrame(label: string, frame: Frame, { cache, of }: Pick<Painting, 'cache' | 'of'>): readonly Instruction[] {
@@ -17,9 +17,9 @@ function tiled({ media, opacity, recolour, tiles }: Pictured, frame: Frame, { de
   if (media === undefined || size === undefined || tiles === undefined) return []
   const look = { opacity, ...(recolour.length === 0 ? {} : { recolour }), ...owned(of) }, exact = { width: size.across === 1 ? frame.width : size.width * tiles.across, height: size.down === 1 ? frame.height : size.height * tiles.down }, count = exact.width <= 0 || exact.height <= 0 ? Infinity : frame.width / exact.width * (frame.height / exact.height)
   if (count === Infinity) return [{ kind: 'picture', media, frame, ...look }]
-  const larger = lines !== undefined && count > mostTiles ? Math.ceil(Math.sqrt(count / mostTiles)) : 1, width = exact.width * larger, height = exact.height * larger, across = tiles.align.endsWith('r') ? 1 : tiles.align === 't' || tiles.align === 'ctr' || tiles.align === 'b' ? 0.5 : 0, down = tiles.align.startsWith('b') ? 1 : ['l', 'ctr', 'r'].includes(tiles.align) ? 0.5 : 0
+  const joined = lines === undefined ? Math.max(1, Math.floor(widestJoined / Math.max(1, size.across, size.down))) : 1, most = mostTiles * joined * joined, larger = count > most ? Math.ceil(Math.sqrt(count / most)) : 1, width = exact.width * larger, height = exact.height * larger, across = tiles.align.endsWith('r') ? 1 : tiles.align === 't' || tiles.align === 'ctr' || tiles.align === 'b' ? 0.5 : 0, down = tiles.align.startsWith('b') ? 1 : ['l', 'ctr', 'r'].includes(tiles.align) ? 0.5 : 0
   if (larger > 1) note('A fill of very many small tiles is drawn with larger tiles')
-  const place = { x: frame.x + tiles.x + (frame.width - width) * across, y: frame.y + tiles.y + (frame.height - height) * down, width, height }, { flip } = tiles, tile = { frame: place, ...(flip === 'x' || flip === 'y' || flip === 'xy' ? { flip } : {}) }
+  const place = { x: frame.x + tiles.x + (frame.width - width) * across, y: frame.y + tiles.y + (frame.height - height) * down, width, height }, { flip } = tiles, tile: Tile = flip === 'x' || flip === 'y' || flip === 'xy' ? { frame: place, flip } : { frame: place }
   return [{ kind: 'picture', media, frame, tile, ...look }]
 }
 export function picture(fill: Pictured, path: string | undefined, frame: Frame, painting: Painting): readonly Instruction[] {

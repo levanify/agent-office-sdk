@@ -1,4 +1,5 @@
 import { shownValue, type Cell } from './cell.ts'
+import type { RowKey } from './ids.ts'
 import type { SheetReader, WorkbookReader } from './workbook.ts'
 
 export const unit = /\b(in|usd|eur|gbp|jpy|cny|us\$|[$€£¥])\s*(usd |eur |\$|€|£|¥)?\s*(thousands?|millions?|billions?|mn|mm|bn|m|k)\b|\b(thousands|millions|billions)\b|%|\b(bps|bp|usd|eur|gbp|jpy|cny|per cent|percent)\b|\((k|m|mm|mn|bn)\)/i
@@ -21,13 +22,9 @@ function kindOf(book: WorkbookReader, cells: readonly (readonly [number, Cell])[
   if (likes.includes('number') || years.length === 1 && !likes.includes('date') || years.some((y, i) => i > 0 && Math.abs(y - (years[i - 1] ?? y)) > 1)) return 'body'
   return filled.length === 1 && likes[0] === 'text' ? 'label' : 'heading'
 }
-export function layoutOf(book: WorkbookReader, sheet: SheetReader): SheetLayout {
-  const kinds = new Map<number, RowKind>()
-  for (const [row, line] of sheet.filledRows) {
-    const at = sheet.rows.positionOf(row)
-    if (at !== undefined) kinds.set(at, kindOf(book, [...line].map(([column, cell]) => [sheet.columns.positionOf(column) ?? 0, cell])))
-  }
-  for (const { area, headings } of sheet.parts.tables) { const at = sheet.rows.positionOf(area.fromRow); if (headings && at !== undefined) kinds.set(at, 'heading') }
+const kindAt = (book: WorkbookReader, sheet: SheetReader, row: RowKey): RowKind => kindOf(book, [...(sheet.cellsIn(row) ?? [])].map(([column, cell]) => [sheet.columns.positionOf(column) ?? 0, cell]))
+const headingRows = (sheet: SheetReader): readonly RowKey[] => sheet.parts.tables.flatMap(({ area, headings }) => (headings ? [area.fromRow] : []))
+function blocksFrom(kinds: ReadonlyMap<number, RowKind>): SheetLayout {
   const rows = [...kinds].filter(([, kind]) => kind !== 'blank').sort(([a], [b]) => a - b), blocks: Block[] = []
   let open: Block | undefined
   for (const [at, kind] of rows) {
@@ -38,6 +35,33 @@ export function layoutOf(book: WorkbookReader, sheet: SheetReader): SheetLayout 
   }
   if (open !== undefined) blocks.push(open)
   return { blocks, kinds, labels: rows.filter(([at, kind]) => kind === 'label' && !blocks.some((b) => b.top <= at && at <= b.bottom)).map(([at]) => at) }
+}
+function allKinds(book: WorkbookReader, sheet: SheetReader): Map<number, RowKind> {
+  const kinds = new Map<number, RowKind>()
+  for (const row of sheet.filledRows.keys()) { const at = sheet.rows.positionOf(row); if (at !== undefined) kinds.set(at, kindAt(book, sheet, row)) }
+  for (const row of headingRows(sheet)) { const at = sheet.rows.positionOf(row); if (at !== undefined) kinds.set(at, 'heading') }
+  return kinds
+}
+export const layoutOf = (book: WorkbookReader, sheet: SheetReader): SheetLayout => blocksFrom(allKinds(book, sheet))
+export class KeptLayout {
+  readonly #kinds: Map<number, RowKind>
+  readonly #stale = new Set<RowKey>()
+  #layout: SheetLayout
+  constructor(book: WorkbookReader, sheet: SheetReader) { this.#kinds = allKinds(book, sheet); this.#layout = blocksFrom(this.#kinds) }
+  readonly changed = (row: RowKey): void => { this.#stale.add(row) }
+  readonly now = (book: WorkbookReader, sheet: SheetReader): SheetLayout => {
+    const headings = new Set(this.#stale.size === 0 ? [] : headingRows(sheet))
+    let same = true
+    for (const row of this.#stale) {
+      const at = sheet.rows.positionOf(row), kind = headings.has(row) ? 'heading' : kindAt(book, sheet, row)
+      if (at === undefined || (this.#kinds.get(at) ?? 'blank') === kind) continue
+      this.#kinds.set(at, kind)
+      same = false
+    }
+    this.#stale.clear()
+    if (!same) this.#layout = blocksFrom(this.#kinds)
+    return this.#layout
+  }
 }
 export const layoutIn = (book: WorkbookReader, sheet: SheetReader): SheetLayout => book.layoutOf?.(sheet) ?? layoutOf(book, sheet)
 export const blockAt = (layout: SheetLayout, row: number): Block | undefined => layout.blocks.find((b) => b.top <= row && row <= b.bottom)

@@ -1,6 +1,6 @@
 declare module 'pdfkit' {
   interface PdfGradient { stop(at: number, colour: string, opacity?: number): PdfGradient }
-  interface PdfImage { readonly width: number; readonly height: number }
+  interface PdfImage { readonly width: number; readonly height: number; readonly obj: { end(): void } | null; embed(document: PDFDocument): void }
   interface PdfReference { readonly id: number }
   interface EmbeddedFont {
     readonly id: string

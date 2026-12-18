@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { Panel, usePart } from '@office/draw/editor'
 import { ChecksPanel } from './checks-panel.tsx'
 import { CommentsPanel } from './comments-panel.tsx'
+import { DrawingPanel } from './drawing-panel.tsx'
+import { FilesPanel } from './files-panel.tsx'
 import { FindPanel } from './find-panel.tsx'
 import { FormatPanel } from './format-panel.tsx'
 import { pressedInPanel } from './grid-keys.ts'
@@ -10,9 +12,10 @@ import { PagePanel } from './page-panel.tsx'
 import type { Open } from './panel-fields.tsx'
 import { InputPanel, RulesPanel } from './rules-panel.tsx'
 import type { PanelName } from './sheet-view.ts'
+import { TablesPanel } from './tables-panel.tsx'
 import { TracePanel } from './trace-panel.tsx'
 
-const titles: Readonly<Record<PanelName, string>> = { format: 'Format cells', rules: 'Conditional formats', input: 'Rules for typing', names: 'Names', find: 'Find and replace', comments: 'Comments and notes', trace: 'Trace a cell', checks: 'Check the sheet', page: 'Page setup' }
+const titles: Readonly<Record<PanelName, string>> = { format: 'Format cells', rules: 'Conditional formats', input: 'Rules for typing', names: 'Names', find: 'Find and replace', comments: 'Comments and notes', trace: 'Trace a cell', checks: 'Check the sheet', page: 'Page setup', drawing: 'Chart or picture', tables: 'Tables', files: 'Links and sources' }
 function Inside({ view, name }: Open & { readonly name: PanelName }): ReactNode {
   switch (name) {
     case 'format': return <FormatPanel view={view} />
@@ -23,6 +26,9 @@ function Inside({ view, name }: Open & { readonly name: PanelName }): ReactNode 
     case 'comments': return <CommentsPanel view={view} />
     case 'trace': return <TracePanel view={view} />
     case 'checks': return <ChecksPanel view={view} />
+    case 'drawing': return <DrawingPanel view={view} />
+    case 'tables': return <TablesPanel view={view} />
+    case 'files': return <FilesPanel view={view} />
     case 'page': return <PagePanel view={view} />
   }
 }

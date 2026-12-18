@@ -1,53 +1,75 @@
-import { defineEdit, isRefusal, listOf, placeFrom, record } from '@office/core'
+import { Amount, defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
 import { z } from 'zod'
 import { loadFormula } from '../../calculator/formula-text.ts'
 import { hereOf, within } from '../../changing/edit-parts.ts'
-import { formatRuleWith } from '../../changing/follow-parts.ts'
-import { RuleInput, ruleFrom } from '../../changing/format-rule-input.ts'
-import { RangeAddress } from '../../changing/inputs.ts'
+import { formatRuleWith, rebased } from '../../changing/follow-parts.ts'
+import { hasNoLook, lookMissing, RuleInput, ruleFrom } from '../../changing/format-rule-input.ts'
+import { RangeAddress, SheetName } from '../../changing/inputs.ts'
+import { amount } from '../../changing/lasting.ts'
 import { seedFrom } from '../../changing/new-keys.ts'
-import { saysNo } from '../../changing/refusing.ts'
+import { missing, saysNo } from '../../changing/refusing.ts'
 import { whyNotWorkedOut } from '../../changing/rule-input.ts'
 import { rulesWithout } from '../../changing/rules-without.ts'
 import { Touches } from '../../changing/touching.ts'
-import { locate } from '../../changing/where.ts'
+import { locate, locateSheet } from '../../changing/where.ts'
 import { whyProtected } from '../../changing/writing.ts'
-import { Area } from '../../model/cell.ts'
+import { boxIn } from '../../model/boxes.ts'
+import { Area, type StoredFormula } from '../../model/cell.ts'
 import { RuleId, SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { FormatRule } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
+const inOrder = (rules: readonly FormatRule[]): readonly FormatRule[] => rules.toSorted((a, b) => a.priority - b.priority)
+const formulasIn = (rules: readonly FormatRule[]): readonly (StoredFormula | undefined)[] => rules.flatMap((r) => [...r.formulas, ...r.stops.map((s) => s.value)])
 export const setConditionalFormats = defineEdit<WorkbookReader, Workbook>()({
-  name: 'setConditionalFormats', version: 1, role: 'editor', says: 'Colour cells, or mark them with bars or icons, depending on what they hold. These rules take the place of the ones in that range',
+  name: 'setConditionalFormats', version: 1, role: 'editor', says: 'Colour cells, or mark them with bars or icons, depending on what they hold. These rules take the place of the ones in that range, or of the one rule you name',
   input: z.strictObject({
-    range: RangeAddress, rules: z.array(RuleInput).max(100).nullable().describe('In order, the most important first. null takes all rules away'),
+    range: RangeAddress.optional().describe('The cells. Left out only with "only", and then the rule keeps its cells'), rules: z.array(RuleInput).max(100).nullable().optional().describe('In order, the most important first. null takes all rules away'),
     keepOthers: z.boolean().optional().describe('Say true to put these above the rules that are there already, and to keep those'),
+    only: z.strictObject({ sheet: SheetName, rule: z.int().min(1).describe('Its number on the sheet, 1 for the most important') }).optional().describe('Change only this rule. With "rules", one rule takes its place, and null deletes it. A rule without a "look" keeps the look it had. Without "rules", the rule stays as it is'),
+    place: z.int().min(1).optional().describe('With "only": its new number on the sheet, 1 for the most important'),
   }),
-  stored: record({ sheet: SheetId, area: Area, rules: listOf(FormatRule), keepOthers: z.boolean() }),
+  stored: record({ sheet: SheetId, area: Area, rules: listOf(FormatRule), keepOthers: z.boolean(), only: record({ id: RuleId, areas: listOf(Area), gone: z.boolean(), place: Amount.optional() }).optional() }),
   refuses: ['deleted', 'not_allowed', 'unsupported'],
-  resolve: (book, { range, rules, keepOthers = false }, { ids }) => {
-    const at = locate(book, range), seed = seedFrom(ids)
+  resolve: (book, { range, rules, keepOthers = false, only, place }, { ids }) => {
+    const on = only === undefined ? undefined : locateSheet(book, only.sheet), one = on === undefined || isRefusal(on) ? undefined : inOrder(on.parts.formatRules)[(only?.rule ?? 0) - 1], [kept] = one?.areas ?? []
+    if (isRefusal(on)) return on
+    if (on !== undefined && (one === undefined || kept === undefined)) return refuse('invalid', `${on.name} has ${on.parts.formatRules.length} rules, so there is no rule ${only?.rule ?? 0}`)
+    if (only === undefined && (range === undefined || rules === undefined || place !== undefined)) return refuse('invalid', 'Give "range" and "rules", or "only" with the number of one rule')
+    if (only !== undefined && rules !== undefined && rules !== null && rules.length !== 1) return refuse('invalid', 'One rule can only become one rule')
+    const asked = range === undefined ? undefined : locate(book, range), was = on === undefined || kept === undefined ? undefined : boxIn(on, kept), at = asked ?? (on === undefined || kept === undefined || was === undefined ? undefined : { sheet: on, area: kept, box: was, whole: 'cells' as const }), seed = seedFrom(ids)
     if (isRefusal(at)) return at
+    if (at === undefined) return refuse('invalid', 'The cells of that rule are gone')
+    if (on !== undefined && on.id !== at.sheet.id) return refuse('invalid', 'A rule stays on its sheet. Make a new one on the other sheet')
     const first = Math.min(1, ...at.sheet.parts.formatRules.map((r) => r.priority)) - (rules?.length ?? 0), made: FormatRule[] = []
     for (const [i, rule] of (rules ?? []).entries()) {
-      const next = ruleFrom({ book, at, id: RuleId.parse(`e_${seed}f${i}`), priority: first + i }, rule)
+      const next = ruleFrom({ book, at, id: one?.id ?? RuleId.parse(`e_${seed}f${i}`), priority: one?.priority ?? first + i }, rule)
       if (isRefusal(next)) return next
-      made.push(next)
+      const bare = next.style !== undefined || hasNoLook.has(next.kind)
+      if (!bare && one === undefined) return lookMissing()
+      made.push(bare || one?.style === undefined ? next : FormatRule.parse({ ...next, style: one.style }))
     }
-    return { sheet: at.sheet.id, area: at.area, rules: made, keepOthers }
+    return { sheet: at.sheet.id, area: at.area, rules: made, keepOthers, ...(one === undefined ? {} : { only: { id: one.id, areas: range === undefined ? one.areas : [at.area], gone: rules === null, ...(place === undefined ? {} : { place: amount(place) }) } }) }
   },
-  check: (book, { sheet, area, rules }) => within(hereOf(book, sheet, area), 'That range', (here) => saysNo(whyProtected(here.sheet, 'formatCells', 'changing formats')) ?? whyNotWorkedOut(book, rules.flatMap((r) => [...r.formulas, ...r.stops.map((s) => s.value)]))),
-  touches: (book, { sheet, area, rules }) => {
+  check: (book, { sheet, area, rules, only }) => within(hereOf(book, sheet, area), 'That range', (here) => (only === undefined || here.sheet.parts.formatRules.some((r) => r.id === only.id) ? saysNo(whyProtected(here.sheet, 'formatCells', 'changing formats')) ?? whyNotWorkedOut(book, formulasIn(rules)) : missing('That rule'))),
+  touches: (book, { sheet, area, rules, only }) => {
     const here = hereOf(book, sheet, area), touches = new Touches(book)
-    if (here !== undefined) touches.boxes(here.sheet, [here.box], 'writes', 'format')
-    touches.formulas(sheet, rules.flatMap((r) => [...r.formulas, ...r.stops.flatMap((s) => s.value ?? [])]).map(loadFormula))
+    if (here !== undefined) touches.boxes(here.sheet, only === undefined ? [here.box] : [...only.areas, ...here.sheet.parts.formatRules.find((r) => r.id === only.id)?.areas ?? []].flatMap((a) => boxIn(here.sheet, a) ?? []), 'writes', 'format')
+    touches.formulas(sheet, formulasIn(rules).flatMap((f) => (f === undefined ? [] : [loadFormula(f)])))
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },
-  apply: (book, { sheet, area, rules, keepOthers }) => undoable(book, (to) => {
-    const here = hereOf(book, sheet, area), { formatRules } = to.sheet(sheet).parts
-    if (here !== undefined) to.part(sheet, 'formatRules', [...rules, ...(keepOthers ? formatRules : rulesWithout(to, sheet, formatRules, here.box, formatRuleWith))])
+  apply: (book, { sheet, area, rules, keepOthers, only }) => undoable(book, (to) => {
+    const here = hereOf(book, sheet, area), { formatRules } = to.sheet(sheet).parts, old = only === undefined ? undefined : formatRules.find((r) => r.id === only.id), [next] = rules
+    if (here === undefined) return
+    if (only === undefined) { to.part(sheet, 'formatRules', [...rules, ...(keepOthers ? formatRules : rulesWithout(to, sheet, formatRules, here.box, formatRuleWith))]); return }
+    if (old === undefined) return
+    const [corner] = old.areas, was = corner === undefined ? undefined : boxIn(here.sheet, corner), by = { rows: here.box.fromRow - (was?.fromRow ?? here.box.fromRow), columns: here.box.fromColumn - (was?.fromColumn ?? here.box.fromColumn) }
+    const changed = only.gone ? [] : [{ ...(next ?? formatRuleWith(old, (f) => (f === undefined ? undefined : rebased(f, by, to.book, here.sheet)))), areas: only.areas, priority: old.priority }]
+    if (only.place === undefined) { to.part(sheet, 'formatRules', formatRules.flatMap((r) => (r.id === only.id ? changed : [r]))); return }
+    const others = inOrder(formatRules.filter((r) => r.id !== only.id)), all = [...others.slice(0, only.place - 1), ...changed, ...others.slice(only.place - 1)]
+    to.part(sheet, 'formatRules', all.map((r, i) => (r.priority === i + 1 ? r : { ...r, priority: amount(i + 1) })))
   }),
   example: { range: 'Revenue!D3:D7', rules: [{ when: 'value', is: 'lessThan', value: 0.12, look: { fill: '#FFC7CE', colour: '#9C0006' } }] },
 })

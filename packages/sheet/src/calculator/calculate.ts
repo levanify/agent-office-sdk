@@ -3,7 +3,7 @@ import type { Area, Result, Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import type { Touched, WorkbookReader } from '../model/workbook.ts'
-import { failures } from '../values/value.ts'
+import { failures, isFailure } from '../values/value.ts'
 import { agree, sameScalar } from './agreeing.ts'
 import { resultOf, steps, type CellNode } from './cell-node.ts'
 import { load, type LineReading } from './cells.ts'
@@ -15,6 +15,7 @@ import { momentIn, type Moment } from './today.ts'
 import { Workings } from './workings.ts'
 
 export interface PlacedCell { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }
+export interface StartingValue extends PlacedCell { readonly value: Scalar }
 export interface Spilled { readonly from: { readonly row: RowKey; readonly column: ColumnKey } | undefined; readonly area: Area | undefined }
 export interface MovedResult extends PlacedCell { readonly before: Result | undefined; readonly after: Result | undefined; readonly spill: { readonly before: Spilled; readonly after: Spilled } | undefined }
 export interface Difference extends PlacedCell { readonly saved: Scalar; readonly calculated: Scalar }
@@ -31,6 +32,7 @@ export class Calculator {
   #workings: Workings
   #behind: readonly PlacedCell[] = []
   #unsure: readonly PlacedCell[] = []
+  #starts: readonly StartingValue[] = []
   #restart = false
   constructor(book: Workbook, readsLines: LineReading = 'from an index') {
     this.#book = book
@@ -48,8 +50,9 @@ export class Calculator {
   readonly fallBehind = (touched: Touched, cells: readonly PlacedCell[], unsure: readonly PlacedCell[], spilled: boolean): void => {
     this.#unsure = [...this.#unsure, ...unsure]
     this.#behind = [...this.#behind, ...touched.cells, ...cells]
-    if (touched.everything || spilled) this.#restart = true
+    if (touched.everything || touched.naming || spilled) this.#restart = true
   }
+  readonly startFrom = (values: readonly StartingValue[]): void => { this.#starts = [...this.#starts, ...values] }
 
   readonly recalculate = ({ touched, now, fresh }: Request): readonly MovedResult[] => {
     const day = this.#momentFor(now, fresh), dayMoved = day?.serial !== this.#workings.desk.moment?.serial
@@ -64,10 +67,18 @@ export class Calculator {
     for (const node of this.#changedMeanwhile(touched.cells)) for (const near of [node, ...this.#workings.spills.needing(node)]) seeds.add(near)
     const quiet = this.#quietly()
     for (const node of this.#differing) if (node.kind === 'spilling') seeds.add(node)
+    if (touched.naming) { this.#workings.desk.readNamesAgain(); for (const node of this.#workings.desk.usingNames) seeds.add(node) }
     if (touched.hiding) for (const node of this.#workings.desk.mindingRows) seeds.add(node)
     if (dayMoved) for (const node of this.#workings.desk.daily) seeds.add(node)
+    const starts = this.#startingValues()
+    for (const [node, value] of starts) if (this.#evaluation.loops.has(node) && isFailure(node.value) && !isFailure(value)) seeds.add(node)
     if (seeds.size === 0 && quiet.size === 0 && this.#differing.size === 0) return []
-    return this.#incrementally(seeds, quiet)
+    return this.#incrementally(seeds, quiet, starts, touched.naming && touched.cells.length === 0)
+  }
+  #startingValues(): ReadonlyMap<CellNode, Scalar> {
+    const starts = this.#book.calculation.loops ? this.#starts : []
+    this.#starts = []
+    return new Map(starts.flatMap(({ sheet, row, column, value }) => { const node = this.#workings.cells.keyed(sheet, row, column, false); return node?.calculates === true ? [[node, value]] : [] }))
   }
   #momentFor(now: string, fresh: Request['fresh']): Moment | undefined {
     const { day, date1904 } = this.#book.calculation, { moment } = this.#workings.desk
@@ -149,11 +160,13 @@ export class Calculator {
     this.#workings = new Workings(this.#book, this.#evaluation, this.#readsLines, this.#workings.desk)
     const { calculating, orphans } = this.#workings
     for (const node of calculating) if (reliant.has(node.name)) node.relies = true
+    this.#evaluation.starts = this.#startingValues()
     this.#evaluate('rebuilding', calculating, onlyMoved, { draws })
+    this.#evaluation.starts = new Map()
     this.#workTables('rebuilding', calculating, draws)
     return this.#written(orphans, (was, node) => was.state === node.state && agree(was.value, node.value))
   }
-  #incrementally(seeds: ReadonlySet<CellNode>, quiet: ReadonlySet<CellNode>): readonly MovedResult[] {
+  #incrementally(seeds: ReadonlySet<CellNode>, quiet: ReadonlySet<CellNode>, starts: ReadonlyMap<CellNode, Scalar> = new Map(), quietLoops = false): readonly MovedResult[] {
     const { ripple } = this.#workings, real = new Set<CellNode>(), silent = new Set<CellNode>(), differing = new Set(this.#differing)
     const { loops } = this.#evaluation, unsure = new Set(this.#unsure.flatMap((c) => this.#workings.cells.keyed(c.sheet, c.row, c.column, false) ?? [])), certain = (node: CellNode): boolean => silent.has(node) && (!unsure.has(node) || loops.has(node))
     this.#differing.clear()
@@ -163,7 +176,9 @@ export class Calculator {
     const nodes = [...real, ...silent].filter((n) => n.calculates)
     this.#workings.reads.begin(new Set([...real].filter((n) => !n.calculates)))
     this.#keepTables(nodes, silent)
-    this.#evaluate('editing', nodes, false)
+    this.#evaluation.starts = starts
+    this.#evaluate('editing', nodes, quietLoops)
+    this.#evaluation.starts = new Map()
     this.#workTables('editing', [...real], false)
     for (const [node, was] of this.#evaluation.before) if (certain(node) && (!agree(was.value, node.value) || was.state === 'calculated' && node.state !== 'calculated')) { node.value = was.value; node.state = was.state }
     this.#evaluation.remember([...silent].filter((n) => n.calculates))

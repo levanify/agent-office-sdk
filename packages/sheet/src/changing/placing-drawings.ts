@@ -16,6 +16,7 @@ export function drawingAt(book: WorkbookReader, address: string, wanted: (drawin
   const names = book.sheets.flatMap((s) => s.parts.drawings.filter(wanted).map((d) => `${s.name}!${d.name === '' ? d.id : d.name}`))
   return refuse('invalid', names.length === 0 ? `There is no ${what} in this workbook` : `There is no ${what} called "${address}". There are: ${names.slice(0, 20).join(', ')}`)
 }
+export const whyKeptAsItIs = ({ kind, kept, name }: Drawing): Refusal<'not_allowed'> | undefined => (kind === 'kept' && kept === undefined ? refuse('not_allowed', `${name} is an embedded object or a control that is kept as it is in the file. It is shown and cannot be changed`) : undefined)
 export interface Corner { readonly sheet: SheetReader; readonly from: Drawing['anchor']['from'] }
 export function cornerAt(book: WorkbookReader, address: string, right = 0, down = 0): Corner | Refusal<'invalid' | 'deleted' | 'not_allowed'> {
   const place = locate(book, address)

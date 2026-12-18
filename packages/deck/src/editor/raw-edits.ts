@@ -48,16 +48,6 @@ export const replaceText = (find: string, replacement: string, how: { readonly i
 export const setHyperlink = (at: string, to: string | null, how: { readonly part?: Part; readonly whole?: boolean; readonly tip?: string } = {}): RawEdit => ({ edit: 'setHyperlink', at, to, ...how })
 
 export const addChart = (on: string, kind: string, data: unknown, title: string, place: Partial<Box> = {}): RawEdit => ({ edit: 'addChart', on, kind, data, ...(title === '' ? {} : { title }), ...rounded({ ...place }) })
-export const setChartData = (chart: string, data: unknown): RawEdit => ({ edit: 'setChartData', chart, data })
-export const addSeries = (chart: string, what: Readonly<Record<string, unknown>>): RawEdit => ({ edit: 'addSeries', chart, ...what })
-export const removeSeries = (chart: string, series: number): RawEdit => ({ edit: 'removeSeries', chart, series })
-export const moveSeries = (chart: string, series: number, to: number): RawEdit => ({ edit: 'moveSeries', chart, series, to })
-export const setSeries = (chart: string, series: number | 'all', to: Readonly<Record<string, unknown>>): RawEdit => ({ edit: 'setSeries', chart, series, ...to })
-export const setAxis = (chart: string, axis: string, to: Readonly<Record<string, unknown>>): RawEdit => ({ edit: 'setAxis', chart, axis, ...to })
-export const setFinanceParts = (chart: string, to: Readonly<Record<string, unknown>>): RawEdit => ({ edit: 'setFinanceParts', chart, ...to })
-export const setChartText = (chart: string, to: Readonly<Record<string, unknown>>): RawEdit => ({ edit: 'setChartText', chart, ...to })
-export const setChartStyle = (chart: string, to: Readonly<Record<string, unknown>>): RawEdit => ({ edit: 'setChartStyle', chart, ...to })
-export const copyChart = (chart: string, to: string): RawEdit => ({ edit: 'copyChart', chart, to })
 
 export const linkTo = (at: string, from: { readonly artifact: string; readonly address: string; readonly format?: string }, part?: Part): RawEdit => ({ edit: 'linkTo', at, ...from, ...within(part) })
 export const updateLinks = (links: readonly string[] | 'all'): RawEdit => ({ edit: 'updateLinks', links })

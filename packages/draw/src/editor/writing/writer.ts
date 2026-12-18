@@ -68,6 +68,8 @@ export class Writer {
   readonly field = (element: HTMLTextAreaElement): (() => void) => {
     this.#field = element
     const own = new Lifetime()
+    own.listen<HTMLElementEventMap, 'focus'>(element, 'focus', () => { this.#focusChanged(true) })
+    own.listen<HTMLElementEventMap, 'blur'>(element, 'blur', () => { this.#focusChanged(false) })
     own.listen<HTMLElementEventMap, 'beforeinput'>(element, 'beforeinput', (event) => {
       if (event.inputType !== 'historyUndo' && event.inputType !== 'historyRedo') return
       event.preventDefault()
@@ -77,9 +79,10 @@ export class Writer {
     return () => { own.close(); this.#field = undefined }
   }
   readonly takeKeys = (): void => { takeKeys(this.#field) }
-  readonly focusChanged = (on: boolean): void => {
+  readonly #focusChanged = (on: boolean): void => {
     if (!on) { this.#composing = false; this.settle() }
     this.#focused = on
+    if (on && this.#field !== undefined) fillField(this.#field, this.#shown)
     this.followers.tell('state')
     this.host.changed()
   }

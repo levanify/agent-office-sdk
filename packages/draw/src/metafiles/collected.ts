@@ -1,6 +1,7 @@
 import type { Instruction } from '../model/drawing.ts'
 import { mostPixels, repeatedPixels, type Pixels } from '../pictures/pixels.ts'
 import { tidy } from './affine.ts'
+import { soundMark } from './sound-marks.ts'
 
 export interface ClipPart { readonly path: string; readonly evenOdd: boolean }
 export type Clip = readonly ClipPart[]
@@ -51,7 +52,11 @@ export class Collected {
     if (this.full) { this.note(tooMuch); return }
     const last = this.#runs.at(-1), run = last !== undefined && last.clip === clip ? last : new Run(clip)
     if (run !== last) { this.#runs.push(run); for (const { path } of clip) this.#letters += path.length }
-    for (const mark of marks) { run.add(mark); this.#marks++; this.#letters += cost(mark) }
+    for (const given of marks) {
+      const mark = soundMark(given)
+      if (mark === undefined) { this.note('A part of a damaged metafile lies too far away and is not drawn'); continue }
+      run.add(mark); this.#marks++; this.#letters += cost(mark)
+    }
   }
   readonly allows = (width: number, height: number): boolean => {
     this.#pixels += width * height

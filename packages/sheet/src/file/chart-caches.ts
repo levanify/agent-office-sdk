@@ -11,8 +11,8 @@ export function plottedIn(text: string): Plotted | undefined {
 }
 const shown = (value: Scalar): string => (value === null ? '' : typeof value === 'object' ? value.error : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : String(value))
 function freshCache(holder: Element, values: readonly Scalar[]): Element {
-  const numbers = holder.name === 'c:numRef', name = numbers ? 'c:numCache' : 'c:strCache', old = child(holder, name), format = child(old, 'c:formatCode')
-  const points = values.flatMap((v, idx) => (v === null || (numbers && typeof v !== 'number') ? [] : [{ idx, v }])).map(({ idx, v }) => childrenOf(old, 'c:pt').find((p) => numberAt(p, 'idx') === idx && textOf(p) === shown(v)) ?? element('c:pt', { idx }, [element('c:v', {}, [shown(v)])]))
+  const numbers = holder.name === 'c:numRef', name = numbers ? 'c:numCache' : 'c:strCache', old = child(holder, name), format = child(old, 'c:formatCode'), held = new Map(childrenOf(old, 'c:pt').map((p) => [numberAt(p, 'idx'), p]))
+  const points = values.flatMap((v, idx) => (v === null || (numbers && typeof v !== 'number') ? [] : [{ idx, v }])).map(({ idx, v }) => { const p = held.get(idx); return p !== undefined && textOf(p) === shown(v) ? p : element('c:pt', { idx }, [element('c:v', {}, [shown(v)])]) })
   const cache = element(name, {}, [numbers ? format ?? element('c:formatCode', {}, ['General']) : undefined, element('c:ptCount', { val: values.length }), ...points])
   return withChildren(holder, [...elementsOf(holder).filter((c) => c.name === 'c:f'), cache, ...elementsOf(holder).filter((c) => c.name === 'c:extLst')])
 }

@@ -1,9 +1,11 @@
 import { lazy, Suspense, type ReactNode } from 'react'
+import { report } from '../connection/failure.ts'
 import { useAddress } from '../hooks/use-address.ts'
 import { useOffice, useStaysOpen } from '../hooks/use-office.ts'
+import { OldPage } from './old-page.tsx'
 
 export interface OfficeWorkspaceProps { readonly files?: boolean; readonly ownApp?: boolean }
-const Inside = lazy(() => import('./entry.tsx'))
+const Inside = lazy(() => import('./entry.tsx').catch((error: unknown) => report(error, () => ({ default: OldPage }))))
 export function OfficeWorkspace({ files, ownApp }: OfficeWorkspaceProps): ReactNode {
   const office = useOffice()
   useStaysOpen(office)

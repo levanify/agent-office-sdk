@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { sizeOfDrawing } from '../../changing/geometry.ts'
 import { CellAddress } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
-import { cornerAt, drawingAt, units } from '../../changing/placing-drawings.ts'
+import { cornerAt, drawingAt, units, whyKeptAsItIs } from '../../changing/placing-drawings.ts'
 import { saysNo } from '../../changing/refusing.ts'
 import { locate } from '../../changing/where.ts'
 import { whyProtected } from '../../changing/writing.ts'
@@ -41,7 +41,7 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
   check: (book, { shape, anchor }) => {
     const found = drawingWithId(book, shape)
     if (found === undefined || found.sheet.rows.positionOf(anchor.from.row) === undefined || found.sheet.columns.positionOf(anchor.from.column) === undefined) return refuse('deleted', 'The drawing, or the cell for it, is not there any more')
-    return saysNo(whyProtected(found.sheet, 'objects', 'moving drawings'))
+    return whyKeptAsItIs(found.drawing) ?? saysNo(whyProtected(found.sheet, 'objects', 'moving drawings'))
   },
   touches: (_book, { shape }) => [{ writes: placeFrom(shape), what: 'format' }],
   apply: (book, { shape, anchor, name, about }) => undoable(book, (to) => {

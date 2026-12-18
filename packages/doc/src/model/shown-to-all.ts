@@ -1,3 +1,4 @@
+import { showsPictureOrHides } from '@office/draw'
 import { elementsOf, everyElement, type Element } from '@office/ooxml'
 import { nothingToHide, opensOutside, settingStays, typeStays } from './clean-tree.ts'
 import type { DocReader } from './doc.ts'
@@ -17,7 +18,7 @@ export function shownToAll(doc: DocReader, steps: readonly Step[]): boolean {
     ...(doc.part(path)?.relations ?? []).filter(stays).map((r) => r.id), ...steps.flatMap((s) => (s.kind === 'relation' && s.path === path && s.to !== null && stays(s.to) ? [String(s.id)] : s.kind === 'part' && s.path === path ? (s.part?.relations ?? []).filter(stays).map((r) => String(r.id)) : [])),
   ])
   const known = new Map<string, ReadonlySet<string>>()
-  const open = (path: string, e: Element): boolean => { const ids = known.get(path) ?? relations(path); known.set(path, ids); return nothingToHide(doc, e, ids) }
+  const open = (path: string, e: Element): boolean => { const ids = known.get(path) ?? relations(path); known.set(path, ids); return nothingToHide(doc, e, ids) && ![...everyElement(e)].some(showsPictureOrHides) }
   const seen = new Set<string>(), made = new Set<string>()
   const beside = (id: BlockId): boolean => {
     const story = doc.storyOf(id)
@@ -31,7 +32,7 @@ export function shownToAll(doc: DocReader, steps: readonly Step[]): boolean {
       case 'instead': return beside(step.of) && make(pathOf(step.of), [readKept(step.xml)])
       case 'take': return step.ids.every(beside)
       case 'put': return beside(step.after ?? step.inside) && beside(step.inside) && make(pathOf(step.inside), readBlocks(step.xml))
-      case 'part': return step.part === null || (typeStays(step.part.type) && step.part.relations.every(stays) && (step.part.xml === undefined ? step.part.type.startsWith('image/') : textOfPart.test(step.part.type) ? make(step.path, [readKept(step.part.xml)]) : !vanishes(readKept(step.part.xml))))
+      case 'part': return step.part === null || (typeStays(step.part.type) && step.part.relations.every(stays) && step.part.xml !== undefined && ( textOfPart.test(step.part.type) ? make(step.path, [readKept(step.part.xml)]) : !vanishes(readKept(step.part.xml))))
       case 'relation': return (step.to === null || stays(step.to)) && (added.has(step.path) || typeStays(doc.part(step.path)?.type))
       case 'slot': {
         const tree = doc.tree(step.path), old = tree === undefined ? undefined : elementsOf(tree).find((e) => keyOf(e) === step.key), next = step.xml === null ? undefined : readKept(step.xml)

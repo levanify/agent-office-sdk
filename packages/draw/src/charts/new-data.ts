@@ -1,8 +1,9 @@
 import { refuse, type Refusal } from '@office/core'
 import type { Data, Name, RowLabels, Rows, Value } from './chart-spec.ts'
 
-export interface NewSeries { readonly name?: Name | undefined; readonly values: Data }
-export interface NewDots { readonly name?: Name | undefined; readonly keys?: readonly number[] | undefined; readonly x: Data; readonly y: Data; readonly size?: Data | undefined; readonly texts?: { readonly texts: readonly (string | null)[]; readonly from?: string | undefined } | undefined }
+export interface Cells { readonly address: string; readonly waits: boolean }
+export interface NewSeries { readonly name?: Name | undefined; readonly values: Data; readonly cells?: Cells | undefined }
+export interface NewDots { readonly name?: Name | undefined; readonly keys?: readonly number[] | undefined; readonly x: Data; readonly y: Data; readonly size?: Data | undefined; readonly cells?: Cells | undefined; readonly texts?: { readonly texts: readonly (string | null)[]; readonly from?: string | undefined } | undefined }
 export interface NewTable { readonly kind: 'table'; readonly labels: RowLabels; readonly series: readonly NewSeries[]; readonly keys?: readonly number[] | undefined }
 export type NewData = NewTable | { readonly kind: 'dots'; readonly series: readonly NewDots[] }
 
@@ -11,24 +12,30 @@ const padded = (values: readonly Value[], count: number): readonly Value[] => Ar
 export const isNumber = (v: Value): boolean => typeof v === 'number' && Number.isFinite(v)
 export const paddedData = (data: Data, count: number): Data => ({ ...data, values: padded(data.values, count), formats: data.formats?.filter(([i]) => i < count) })
 
+export const hasNumbers = (values: Data, cells: Cells | undefined): boolean => cells?.waits === true || values.values.some(isNumber)
+export function withoutNumbers(all: readonly { readonly name?: Name | undefined; readonly cells?: Cells | undefined }[]): Refusal<'no_numbers'> {
+  const places = [...new Set(all.flatMap((s) => (s.cells === undefined ? [] : [s.cells.address])))], said = places.slice(0, 3).join(', '), [only] = all
+  if (places.length > 0) return refuse('no_numbers', `${said}${places.length > 3 ? ` and ${places.length - 3} more` : ''} ${places.length === 1 ? 'holds' : 'hold'} no numbers and no formulas, so there is nothing to draw. Check the cells, or fill them first`)
+  return refuse('no_numbers', all.length === 1 && only?.name !== undefined && only.name.text !== '' ? `${only.name.text} has no numbers` : 'There are no numbers to draw')
+}
 export function checkedData(data: NewData): NewData | Refusal<'no_numbers' | 'different_lengths' | 'invalid'> {
   if (data.series.length === 0) return refuse('no_numbers', 'A chart needs at least one series')
   if (data.kind === 'dots') {
     for (const s of data.series) {
       if (s.x.values.length !== s.y.values.length || (s.size !== undefined && s.size.values.length !== s.y.values.length)) return refuse('different_lengths', `${s.name?.text ?? 'A series'} has ${s.x.values.length} values for x and ${s.y.values.length} for y. Each point needs both`)
-      if (!s.y.values.some(isNumber)) return refuse('no_numbers', `${s.name?.text ?? 'A series'} has no numbers`)
+      if (!hasNumbers(s.y, s.cells)) return withoutNumbers([s])
     }
     return { kind: 'dots', series: data.series.map((s) => ({ ...s, x: paddedData(s.x, s.x.values.length), y: paddedData(s.y, s.y.values.length), name: cleanName(s.name) })) }
   }
   const count = data.series.reduce((most, s) => Math.max(most, s.values.values.length), 0), labelled = Math.max(0, ...data.labels.levels.map((l) => l.length))
-  if (!data.series.some((s) => s.values.values.some(isNumber))) return refuse('no_numbers', 'There are no numbers to draw')
+  if (!data.series.some((s) => hasNumbers(s.values, s.cells))) return withoutNumbers(data.series)
   if (labelled > count && data.series.every((s) => s.values.values.length < labelled)) return refuse('different_lengths', `There are ${labelled} labels and ${count} values in each series`)
   if (labelled > 0 && labelled < count) return refuse('different_lengths', `There are ${labelled} labels and ${count} values in each series`)
   const short = data.series.find((s) => s.values.values.length !== count)
   if (short !== undefined) return refuse('different_lengths', `${short.name?.text ?? 'A series'} has ${short.values.values.length} values and another has ${count}`)
   const levels = data.labels.levels.map((l) => padded(l, count)), empty = levels.every((l) => l.every((v) => v === null))
   const labels: RowLabels = empty && data.labels.from === undefined ? { kind: 'none', levels: [] } : { ...data.labels, levels }
-  return { ...data, labels, series: data.series.map((s) => ({ name: cleanName(s.name), values: paddedData(s.values, count) })) }
+  return { ...data, labels, series: data.series.map((s) => ({ name: cleanName(s.name), cells: s.cells, values: paddedData(s.values, count) })) }
 }
 const cleanName = (name: Name | undefined): Name | undefined => (name === undefined || (name.text.trim() === '' && name.from === undefined) ? undefined : name)
 

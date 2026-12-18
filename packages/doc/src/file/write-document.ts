@@ -1,3 +1,4 @@
+import type { PictureCutter } from '@office/draw'
 import { bytesOfText, canonicalXml, child, element, OfficePackage, readXml, textOfBytes, withChildren, writeXml, type Element, type Node } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { withMarks, type Mark } from '../model/marks.ts'
@@ -16,13 +17,13 @@ import { WrittenParts } from './written-parts.ts'
 import { commentKinds, withoutComments, writeComments } from './write-comments.ts'
 
 export type { PageOf }
-export interface WriteChoice { readonly copy: 'full' | 'clean'; readonly pageOf?: PageOf }
+export interface WriteChoice { readonly copy: 'full' | 'clean'; readonly pageOf?: PageOf; readonly cut?: PictureCutter }
 export interface WrittenDocument { readonly bytes: Uint8Array; readonly macros: boolean }
 const coreRelation = 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties'
 const extensions: ReadonlyMap<string, string> = new Map([['rels', 'application/vnd.openxmlformats-package.relationships+xml'], ['xml', 'application/xml'], ['png', 'image/png'], ['jpeg', 'image/jpeg'], ['jpg', 'image/jpeg'], ['gif', 'image/gif'], ['emf', 'image/x-emf'], ['wmf', 'image/x-wmf'], ['svg', 'image/svg+xml'], ['bin', 'application/vnd.openxmlformats-officedocument.oleObject']])
 const extensionOf = (path: string): string => path.slice(path.lastIndexOf('.') + 1).toLowerCase()
 
-export function writeDocument(doc: DocReader, { copy, pageOf }: WriteChoice = { copy: 'full' }): WrittenDocument {
+export function writeDocument(doc: DocReader, { copy, pageOf, cut }: WriteChoice = { copy: 'full' }): WrittenDocument {
   const written = new WrittenParts(new Map(doc.paths.flatMap((path): readonly (readonly [string, Part])[] => { const part = doc.part(path); return part === undefined ? [] : [[path, part]] })))
   const marks: Mark[] = []
   let gone: ReadonlySet<string> = new Set()
@@ -43,7 +44,7 @@ export function writeDocument(doc: DocReader, { copy, pageOf }: WriteChoice = { 
   }
   const parts = written.all, numbers = pageOf === undefined ? undefined : pageNumbers(doc, pageOf)
   const trees = new Map([...parts].flatMap(([path]) => { const tree = doc.tree(path); return tree === undefined ? [] : [[path, marked(tree, marks, gone, path === doc.main ? numbers : undefined)] as const] }))
-  const ready = copy === 'clean' ? cleanParts(doc, trees) : new Map([...parts].map(([path, part]): readonly [string, Part] => { const tree = trees.get(path); return [path, tree === undefined ? part : { ...part, content: { kind: 'tree', tree } }] }))
+  const ready = copy === 'clean' ? cleanParts(doc, trees, 'file', cut) : new Map([...parts].map(([path, part]): readonly [string, Part] => { const tree = trees.get(path); return [path, tree === undefined ? part : { ...part, content: { kind: 'tree', tree } }] }))
   const numbered = withWholeNumbers(withoutLooseNotes(doc, new Map([...ready].flatMap(([path, part]) => { const tree = treeIn(part); return tree === undefined ? [] : [[path, withoutIds(tree)] as const] }))))
   const changed = new Set<string>(), done = new Map<string, Part>()
   for (const [path, part] of ready) {

@@ -6,26 +6,26 @@ import { cropOf, type Crop } from '../model/picture.ts'
 import type { Element } from '@office/ooxml'
 import { snapBox, snapPoint, unionOf, type GuideLine, type Stops } from './guides.ts'
 import { frameOf, shareOf } from './handles.ts'
+import { inUnit, type LengthUnit } from './lengths.ts'
 import type { ShapeSpot } from './page-drawings.ts'
 import { copyShapes, cropPicture, hundredth, setPosition, setTableLayout } from './raw-edits.ts'
 import type { Dragging, Held, Point } from './states/dragging.ts'
 
-export interface DragGround { readonly slide: string; readonly spots: readonly ShapeSpot[]; readonly stops: Stops; readonly reach: number; readonly table?: Element | undefined; readonly picture?: Element | undefined }
+export interface DragGround { readonly slide: string; readonly spots: readonly ShapeSpot[]; readonly stops: Stops; readonly reach: number; readonly unit: LengthUnit; readonly table?: Element | undefined; readonly picture?: Element | undefined }
 export interface Dragged { readonly edits: readonly RawEdit[]; readonly says: string; readonly lines: readonly GuideLine[]; readonly copyBy?: Point; readonly frame?: ShapePosition; readonly words?: string }
 const least = 4, upright = (degrees: number): number => ((degrees % 360) + 360) % 360
 const at = (slide: string, spot: ShapeSpot): string => `${slide}/${spot.id}`
 const place = ({ x, y, width, height, rotation, flipH, flipV }: ShapePosition): ShapePosition => ({ x, y, width, height, rotation, flipH, flipV })
-const points = (n: number): string => String(Math.round(n * 10) / 10)
 
 export function straight({ from, to }: Pick<Dragging, 'from' | 'to'>): Point {
   const x = to.x - from.x, y = to.y - from.y
   return Math.abs(x) >= Math.abs(y) ? { x, y: 0 } : { x: 0, y }
 }
-function moved(drag: Dragging, { slide, spots, stops, reach }: DragGround): Dragged {
+function moved(drag: Dragging, { slide, spots, stops, reach, unit }: DragGround): Dragged {
   const frame = frameOf(spots), by = drag.keep ? straight(drag) : { x: drag.to.x - drag.from.x, y: drag.to.y - drag.from.y }
   if (frame === undefined) return { edits: [], says: '', lines: [] }
   const box = outline(frame), snap = drag.free ? { x: 0, y: 0, lines: [] } : snapBox(stops, { ...box, x: box.x + by.x, y: box.y + by.y }, reach), x = hundredth(by.x + (drag.keep && by.x === 0 ? 0 : snap.x)), y = hundredth(by.y + (drag.keep && by.y === 0 ? 0 : snap.y))
-  const ids = spots.map((s) => at(slide, s)), words = `${points(box.x + x)}, ${points(box.y + y)}`
+  const ids = spots.map((s) => at(slide, s)), words = `${inUnit(box.x + x, unit)}, ${inUnit(box.y + y, unit)} ${unit.sign}`
   if (x === 0 && y === 0) return { edits: [], says: '', lines: snap.lines, words }
   return drag.centred ? { edits: [copyShapes(ids, slide, { moveX: x, moveY: y })], says: 'Copy', lines: snap.lines, copyBy: { x, y }, words } : { edits: [setPosition(ids, { moveX: x, moveY: y })], says: 'Move', lines: snap.lines, words }
 }
@@ -51,7 +51,7 @@ const placing = (slide: string, spots: readonly ShapeSpot[], next: (spot: ShapeS
   const to = next(s), { rotation, flipH, flipV, ...box } = place(to)
   return same(to, s.position) ? [] : [setPosition([at(slide, s)], { ...box, ...(s.turns && Math.abs(rotation - s.position.rotation) > 0.005 ? { rotation } : {}), ...(flipH === s.position.flipH ? {} : { flipH }), ...(flipV === s.position.flipV ? {} : { flipV }) })]
 })
-function sized(drag: Dragging, corner: Extract<Held, { readonly kind: 'size' }>['corner'], { slide, spots, stops, reach }: DragGround): Dragged {
+function sized(drag: Dragging, corner: Extract<Held, { readonly kind: 'size' }>['corner'], { slide, spots, stops, reach, unit }: DragGround): Dragged {
   const frame = frameOf(spots), [only] = spots, [ax, ay] = shareOf(corner)
   if (frame === undefined || only === undefined) return { edits: [], says: '', lines: [] }
   const ratio = drag.keep !== (spots.every((s) => s.kind === 'picture') && ax !== 0.5 && ay !== 0.5), how = { ratio, centred: drag.centred }, by = { x: drag.to.x - drag.from.x, y: drag.to.y - drag.from.y }
@@ -62,7 +62,7 @@ function sized(drag: Dragging, corner: Extract<Held, { readonly kind: 'size' }>[
     lines = snap.lines
   }
   const whole = next, position = (s: ShapeSpot): ShapePosition => (spots.length === 1 ? { ...whole, flipH: s.position.flipH, flipV: s.position.flipV } : scaledWithin(s.position, frame, whole))
-  return { edits: placing(slide, spots, position), says: 'Resize', lines, words: `${points(next.width)} × ${points(next.height)}` }
+  return { edits: placing(slide, spots, position), says: 'Resize', lines, words: `${inUnit(next.width, unit)} × ${inUnit(next.height, unit)} ${unit.sign}` }
 }
 function turned(drag: Dragging, { slide, spots }: DragGround): Dragged {
   const frame = frameOf(spots)
@@ -70,7 +70,7 @@ function turned(drag: Dragging, { slide, spots }: DragGround): Dragged {
   const mx = frame.x + frame.width / 2, my = frame.y + frame.height / 2, angle = ({ x, y }: Point): number => (Math.atan2(y - my, x - mx) * 180) / Math.PI, wanted = upright(frame.rotation + angle(drag.to) - angle(drag.from)), step = drag.keep ? 15 : 45, close = Math.round(wanted / step) * step
   const rotation = upright(drag.keep || !drag.free && Math.abs(close - wanted) < 2.5 ? close : Math.round(wanted)), by = rotation - frame.rotation
   const next = (s: ShapeSpot): ShapePosition => { const { x, y, width, height } = s.position, [cx, cy] = turnedPoint(x + width / 2, y + height / 2, mx, my, by); return { ...s.position, x: cx - width / 2, y: cy - height / 2, rotation: upright(s.position.rotation + by) } }
-  return { edits: placing(slide, spots, next), says: 'Turn', lines: [], words: `${points(rotation)}°` }
+  return { edits: placing(slide, spots, next), says: 'Turn', lines: [], words: `${Math.round(rotation)}°` }
 }
 const onAngle = (from: Point, to: Point): Point => { const long = Math.hypot(to.x - from.x, to.y - from.y), angle = (Math.round((Math.atan2(to.y - from.y, to.x - from.x) * 4) / Math.PI) * Math.PI) / 4; return { x: from.x + Math.cos(angle) * long, y: from.y + Math.sin(angle) * long } }
 function endMoved(drag: Dragging, end: 'start' | 'end', { slide, spots, stops, reach }: DragGround): Dragged {
@@ -93,11 +93,11 @@ export function croppedShares(drag: Dragging, corner: Extract<Held, { readonly k
   const left = (ax === 0) !== position.flipH, top = (ay === 0) !== position.flipV, byX = ax === 0.5 ? 0 : (ax === 0 ? lx : -lx) / wide, byY = ay === 0.5 ? 0 : (ay === 0 ? ly : -ly) / high, within = (n: number, other: number): number => Math.round(Math.max(Math.min(0, n < 0 ? 0 : n), Math.min(n, most - other)) * 10_000) / 10_000
   return { left: left && ax !== 0.5 ? within(before.left + byX, before.right) : before.left, right: !left && ax !== 0.5 ? within(before.right + byX, before.left) : before.right, top: top && ay !== 0.5 ? within(before.top + byY, before.bottom) : before.top, bottom: !top && ay !== 0.5 ? within(before.bottom + byY, before.top) : before.bottom }
 }
-function lineMoved(drag: Dragging, held: Extract<Held, { readonly kind: 'line' }>, { slide, table }: DragGround): Dragged {
+function lineMoved(drag: Dragging, held: Extract<Held, { readonly kind: 'line' }>, { slide, table, unit }: DragGround): Dragged {
   if (table === undefined) return { edits: [], says: '', lines: [] }
   const columns = held.of === 'columns', sizes = columns ? columnWidths(table) : rowHeights(table), by = columns ? drag.to.x - drag.from.x : drag.to.y - drag.from.y, now = sizes[held.index] ?? 0, beside = sizes[held.index + 1], within = Math.max(8 - now, beside === undefined || !columns ? by : Math.min(by, beside - 8))
   const next = sizes.map((size, i) => hundredth(i === held.index ? size + within : columns && i === held.index + 1 ? size - within : size))
-  return { edits: Math.abs(within) < 0.01 ? [] : [setTableLayout(`${slide}/${held.table}`, columns ? { columnWidths: next, mayBeWider: true } : { rowHeights: next })], says: columns ? 'Column width' : 'Row height', lines: [], words: points(now + within) }
+  return { edits: Math.abs(within) < 0.01 ? [] : [setTableLayout(`${slide}/${held.table}`, columns ? { columnWidths: next, mayBeWider: true } : { rowHeights: next })], says: columns ? 'Column width' : 'Row height', lines: [], words: `${inUnit(now + within, unit)} ${unit.sign}` }
 }
 export function draggedTo(drag: Dragging, ground: DragGround): Dragged {
   const nothing: Dragged = { edits: [], says: '', lines: [] }, { held } = drag

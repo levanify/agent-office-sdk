@@ -3,7 +3,7 @@ import { surfaceOf } from '@office/draw/editor'
 import { markStretch } from '../model/link-fields.ts'
 import { placeholderType } from '../model/inherit.ts'
 import { placeholderOf } from '../model/shapes.ts'
-import type { ShapePosition } from '../model/position.ts'
+import { outline, type ShapePosition } from '../model/position.ts'
 import { boxOfCells, cellsIn } from './chosen-cells.ts'
 import type { DeckView } from './deck-view.ts'
 import type { GuideLine } from './guides.ts'
@@ -145,7 +145,7 @@ export class MarksPaint {
     if (drag?.held.kind === 'around' && drag.began) this.#around(context, stage, drag.from, drag.to)
     const drawing = view.drawing()
     if (drawing !== undefined && drag?.began === true && drag.held.kind === 'draw') { this.#shape(context, stage, drag.held.what, drawing.position); paintGuides(context, stage, drawing.lines) }
-    if (dragged?.words !== undefined && drag !== undefined) { const at = toScreen(stage, drag.to); badge(context, { x: at.x, y: at.y + 18 }, dragged.words) }
+    if (dragged?.words !== undefined && drag !== undefined) { const at = toScreen(stage, drag.to); badge(context, beneath(stage, drag.held.kind === 'move' ? dragged.frame ?? frameOf(spots) : undefined) ?? { x: at.x, y: at.y + 18 }, dragged.words) }
   }
   #choice(view: DeckView, context: Context, stage: Stage, spots: readonly ShapeSpot[], by: Point | undefined): void {
     const frame = frameOf(spots), { cells } = view.choice, { writing } = view, [only] = spots
@@ -214,4 +214,5 @@ export class MarksPaint {
     context.restore()
   }
 }
+const beneath = (stage: Stage, frame: ShapePosition | undefined): Point | undefined => { if (frame === undefined) return undefined; const { x, y, width, height } = outline(frame); return toScreen(stage, { x: x + width / 2, y: y + height + 12 / stage.scale }) }
 const middleOfTop = (frame: ShapePosition): Point => { const [a, b] = cornersOf(frame); return a === undefined || b === undefined ? frame : { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 } }

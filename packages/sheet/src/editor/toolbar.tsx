@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { BarGap, Choice, Colours, IconPress, Menu, isApple, usePart, usePartOfFile, useRead, type MenuItem } from '@office/draw/editor'
 import { command, run, type CommandName } from './commands.ts'
-import { refont, restyle } from './command-edits.ts'
+import { recolour, refont, restyle } from './command-edits.ts'
 import { shownKeys } from './grid-keys.ts'
 import { itemsOf } from './menu-choices.ts'
 import { fontNames, fontSizes, numberFormats } from './number-formats.data.ts'
@@ -24,8 +24,8 @@ function Looks({ view }: Open): ReactNode {
     <span className="ao-bar-part" data-until="4"><Choice says="Font" value={font.name} options={names.map((n) => ({ value: n, says: n }))} off={off} width={112} onChoose={(name) => { refont(view, { name }, 'Change the font') }} />
     <Choice says="Font size" value={String(font.size)} options={sizes.map((n) => ({ value: String(n), says: String(n) }))} off={off} width={56} onChoose={(size) => { refont(view, { size: Number(size) }, 'Change the font size') }} /></span>
     <Do view={view} name="bold" /><Do view={view} name="italic" /><Do view={view} name="underline" /><span className="ao-bar-part" data-until="1"><Do view={view} name="strike" /></span>
-    <Colours says="Text colour" icon="textColour" value={ink} none="Automatic" off={off} theme={theme} onChoose={(colour) => { refont(view, { colour }, 'Text colour') }} />
-    <Colours says="Fill colour" icon="fill" value={paper} none="No fill" off={off} theme={theme} onChoose={(fill) => { restyle(view, { fill }, 'Fill colour') }} />
+    <Colours says="Text colour" icon="textColour" value={ink} none="Automatic" off={off} theme={theme} onChoose={(colour) => { recolour(view, 'font', colour) }} />
+    <Colours says="Fill colour" icon="fill" value={paper} none="No fill" off={off} theme={theme} onChoose={(fill) => { recolour(view, 'fill', fill) }} />
     <Menu says="Borders" icon="borders" off={off} items={lines.map(({ says, borders }) => ({ says, onPress: () => { restyle(view, { borders }, says) } }))} />
     <span className="ao-bar-part" data-until="3"><BarGap /><Menu says="Align" icon={style.alignment.across === 'center' ? 'alignCentre' : style.alignment.across === 'right' ? 'alignRight' : 'alignLeft'} off={off} items={itemsOf(view, { style, canEdit }, ['left', 'centre', 'right'])} />
     <Menu says="Up, down and indent" icon={style.alignment.down === 'top' ? 'top' : style.alignment.down === 'center' ? 'middle' : 'bottom'} off={off} items={itemsOf(view, { style, canEdit }, ['top', 'middle', 'bottom', 'line', 'indent', 'outdent'])} /></span>
@@ -46,9 +46,9 @@ export function Toolbar({ view }: Open): ReactNode {
   const still = frozenRows > 0 || frozenColumns > 0
   return <div className="ao-bar ao-sheet-bar" role="toolbar" aria-label="Formatting" onMouseDown={keep}>
     <History view={view} /><BarGap /><Looks view={view} /><BarGap />
-    <Menu says="Insert and delete" shown="Insert" items={itemsOf(view, look, ['insertRows', 'insertColumns', 'insertCellsDown', 'insertCellsRight', 'line', 'deleteRows', 'deleteColumns', 'deleteCellsUp', 'deleteCellsLeft', 'line', 'chart', 'link', 'comment'])} />
-    <Menu says="Formulas" shown="Formulas" items={itemsOf(view, look, ['total', 'functions', 'names', 'line', 'trace', 'checks', 'goalSeek', 'line', 'fixReferences', 'freeReferences', 'recalculate'])} />
-    <Menu says="Data" shown="Data" items={itemsOf(view, look, ['sortUp', 'sortDown', 'sortMore', 'filter', 'line', 'rules', 'input', 'line', 'groupRows', 'ungroupRows', 'groupColumns', 'ungroupColumns', 'line', 'clear', 'clearFormats', 'clearAll'])} />
+    <Menu says="Insert and delete" shown="Insert" items={itemsOf(view, look, ['insertRows', 'insertColumns', 'insertCellsDown', 'insertCellsRight', 'line', 'deleteRows', 'deleteColumns', 'deleteCellsUp', 'deleteCellsLeft', 'line', 'chart', 'table', 'link', 'comment', 'fileLink', 'source'])} />
+    <Menu says="Formulas" shown="Formulas" items={itemsOf(view, look, ['total', 'functions', 'names', 'line', 'trace', 'checks', 'line', 'goalSeek', 'sensitivity', 'calculation', 'line', 'fixReferences', 'freeReferences', 'recalculate'])} />
+    <Menu says="Data" shown="Data" items={itemsOf(view, look, ['sortUp', 'sortDown', 'sortMore', 'filter', 'line', 'rules', 'input', 'files', 'protect', 'line', 'groupRows', 'ungroupRows', 'groupColumns', 'ungroupColumns', 'line', 'clear', 'clearFormats', 'clearAll'])} />
     <Menu says="View" shown="View" items={[...itemsOf(view, look, still ? ['unfreeze'] : ['freezeHere', 'freezeRow', 'freezeColumn']), { ...show('Grid lines', gridLines, { gridLines: !gridLines }), lineAbove: true }, show('Headings', headings, { headings: !headings }), show('Formulas in place of results', formulas, { formulas: !formulas }), { says: 'Page breaks', on: breaks, onPress: () => { view.showBreaks(!breaks) } }, ...itemsOf(view, look, ['line', 'page', 'zoomIn', 'zoomOut'])]} />
     <BarGap /><Do view={view} name="find" /><Do view={view} name="format" />
     <span className="ao-bar-more"><Menu says="More" icon="more" items={moved.flatMap(({ until, names }, i) => itemsOf(view, look, names).map((item, k) => ({ ...item, until, ...(i > 0 && k === 0 ? { lineAbove: true } : {}) })))} /></span>

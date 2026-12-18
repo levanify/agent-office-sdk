@@ -5,6 +5,7 @@ import { arrowValues, growthFrom } from './growth-arrow.ts'
 import type { ChartSpec, Data, Finance, Straight, Value } from './chart-spec.ts'
 
 const at = (data: Data | undefined, i: number): number | undefined => { const v = data?.values[i]; return typeof v === 'number' ? v : undefined }
+const broken = (v: Value | undefined): boolean => typeof v === 'string' && v.startsWith('#')
 export type BridgePart = keyof Extract<Finance, { readonly kind: 'bridge' }>['parts']
 export interface BridgeValues { readonly parts: Readonly<Record<BridgePart, readonly Value[]>>; readonly texts: readonly (string | null)[]; readonly misses: readonly { readonly row: number; readonly says: number; readonly adds: number }[] }
 
@@ -45,12 +46,12 @@ export function fieldValues(low: Data, high: Data, middle: Data | undefined): Fi
   return { base: of((r) => r.low), lower: of((r) => (r.middle ?? r.high) - r.low), upper: of((r) => (r.middle === undefined ? null : r.high - r.middle)), tail: of(() => most * 0.15), lowTexts: rows.map((r) => (r.low === undefined || r.high === undefined ? null : formatNumber(r.low, low.format ?? format).text)), texts: rows.map((r) => (r.low === undefined || r.high === undefined ? null : formatNumber(r.high, format).text)) }
 }
 export function totalValues(lines: readonly Data[], count: number): readonly Value[] {
-  return Array.from({ length: count }, (_, i) => { const all = lines.map((d) => at(d, i)).filter((v) => v !== undefined); return all.length === 0 ? null : Number(all.reduce((sum, v) => sum + v, 0).toPrecision(15)) })
+  return Array.from({ length: count }, (_, i) => { const all = lines.map((d) => at(d, i)).filter((v) => v !== undefined); return all.length === 0 || lines.some((d) => broken(d.values[i])) ? null : Number(all.reduce((sum, v) => sum + v, 0).toPrecision(15)) })
 }
 
 export function straightValue(values: readonly Value[]): number | undefined {
   const all = values.filter((v) => typeof v === 'number')
-  return all.length === 0 ? undefined : Number((all.reduce((sum, v) => sum + v, 0) / all.length).toPrecision(15))
+  return all.length === 0 || values.some(broken) ? undefined : Number((all.reduce((sum, v) => sum + v, 0) / all.length).toPrecision(15))
 }
 const close = (a: Value | undefined, b: Value | undefined): boolean => (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b)) : (a ?? null) === (b ?? null) || ((a ?? 0) === 0 && (b ?? 0) === 0))
 const equal = (a: readonly Value[], b: readonly Value[]): boolean => (a.length > b.length ? a : b).every((_, i) => close(a[i], b[i]))

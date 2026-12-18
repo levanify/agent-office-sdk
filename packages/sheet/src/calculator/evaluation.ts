@@ -25,6 +25,7 @@ export class Evaluation {
   readonly #onlyExcelCells = new Set<CellNode>()
   readonly #loops = new Set<CellNode>()
   #given: ReadonlyMap<CellNode, Scalar> = new Map()
+  #starts: ReadonlyMap<CellNode, Scalar> = new Map()
   #desk: Desktop | undefined
   #settings: Calculation
   #path: CellNode[] = []
@@ -50,6 +51,7 @@ export class Evaluation {
   readonly begin = (mood: Mood, settings: Calculation, quietLoops: boolean, draws = false): void => { this.#mood = mood; this.#draws = draws; this.#settings = settings; this.#quietLoops = quietLoops; this.#was = new Map(); this.#round++ }
   get given(): ReadonlyMap<CellNode, Scalar> { return this.#given }
   set given(next: ReadonlyMap<CellNode, Scalar>) { this.#given = next }
+  set starts(next: ReadonlyMap<CellNode, Scalar>) { this.#starts = next }
   readonly recall = (was: ReadonlyMap<CellNode, Before>): void => { this.#was = new Map(was) }
   readonly forgetAnswer = (node: CellNode): void => { this.#answers.delete(node.name) }
   readonly finish = (node: CellNode): void => { if (node.step === steps.waiting) this.#compute(node) }
@@ -84,7 +86,10 @@ export class Evaluation {
     node.looped = false
     this.#path.push(node)
     this.#stack.push(node)
-    if (!this.#was.has(node)) this.#was.set(node, { state: node.state, value: node.value, relies: node.relies })
+    if (this.#was.has(node)) return
+    this.#was.set(node, { state: node.state, value: node.value, relies: node.relies })
+    const start = this.#starts.get(node)
+    if (start !== undefined) node.value = start
   }
   #compute(node: CellNode): void {
     this.#enter(node)

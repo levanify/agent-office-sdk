@@ -147,7 +147,7 @@ export class Recording {
     if (same(to, next)) return
     sheet.rename(next.name)
     sheet.show(next.visibility)
-    this.book.moved()
+    this.book.renamed()
     this.#back.push({ do: 'self', sheet: id, from: next, to })
   }
   readonly addSheet = (sheet: Sheet, after: SheetId | null): void => {

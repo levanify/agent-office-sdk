@@ -5,6 +5,7 @@ import type { Door } from './door.ts'
 import { unreadable } from './failure.ts'
 
 export interface Snapshot { readonly bytes: Uint8Array; readonly revision: number; readonly title: string; readonly role: Role }
+export interface SourceFile { readonly file: Blob; readonly title: string; readonly pages: number | undefined }
 export interface Chosen { readonly name: string; readonly size: number; readonly bytes: () => Promise<Uint8Array> }
 
 const Headers = z.object({ revision: z.string(), generation: z.string(), title: z.string(), role: z.enum(roles) })
@@ -21,6 +22,11 @@ export class Wire {
     this.calls.heardGeneration(said.data.generation)
     return { bytes: await answer.bytes(), revision: Number(said.data.revision), title: decodeURIComponent(said.data.title), role: said.data.role }
   }
+  readonly source = async (id: string): Promise<SourceFile> => {
+    const answer = await this.calls.send({ method: 'GET', path: `/v1/sources/${encodeURIComponent(id)}` }), pages = answer.header('x-office-pages')
+    return { file: new Blob([new Uint8Array(await answer.bytes())], { type: answer.header('content-type') ?? '' }), title: decodeURIComponent(answer.header('x-office-title') ?? ''), pages: pages === undefined ? undefined : Number(pages) }
+  }
+  readonly edits = async (id: string): Promise<ReadonlySet<string>> => new Set((await this.calls.act('fetch', { id, what: 'edits' })).edits?.map(({ name }) => name))
   readonly font = async (file: string): Promise<Uint8Array> => (await this.calls.send({ method: 'GET', path: `/fonts/${encodeURIComponent(file)}` })).bytes()
   readonly sendFile = async (file: Chosen, into?: string): Promise<string> => {
     const { uploadId, url, arrived } = await this.calls.act('upload', { name: file.name, size: file.size, ...(into === undefined ? {} : { in: into }) })

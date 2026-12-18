@@ -123,7 +123,7 @@ export class Sheet implements SheetReader {
   }
 }
 
-export interface Touched { readonly cells: readonly { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[]; readonly everything: boolean; readonly hiding: boolean }
+export interface Touched { readonly cells: readonly { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[]; readonly everything: boolean; readonly naming: boolean; readonly hiding: boolean }
 export interface WorkbookStart {
   readonly title: string
   readonly sheets: readonly Sheet[]

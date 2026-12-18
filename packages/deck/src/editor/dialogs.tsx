@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import { chartKinds, type ChartKind } from '@office/draw'
-import { Press, Question, usePart } from '@office/draw/editor'
-import { chartKindNames, firstNumbers } from './chart-kinds.data.ts'
+import { chartKindNames, Chosen, Entry, firstNumbers, Press, Question, usePart } from '@office/draw/editor'
 import type { DeckView, DialogName } from './deck-view.ts'
 import { FileLinkDialog } from './file-link-dialog.tsx'
 import { linkTargetOf } from './link-target.ts'
-import { Chosen, Entry, type Open } from './panel-fields.tsx'
+import type { Open } from './panel-fields.tsx'
 import { placeInMiddle } from './placing.ts'
 import { addChart, citeSource, setHyperlink, setSlide } from './raw-edits.ts'
 

@@ -31,7 +31,7 @@ export function drawDrawings(metrics: SheetMetrics, seen: Frame): DrawnDrawings 
   for (const drawing of metrics.sheet.parts.drawings) {
     const frame = frameOfDrawing(drawing, metrics)
     if (frame === undefined || frame.width <= 0 || frame.height <= 0 || frame.x > seen.x + seen.width || frame.x + frame.width < seen.x || frame.y > seen.y + seen.height || frame.y + frame.height < seen.y) continue
-    if (drawing.kind === 'picture' && drawing.part !== undefined && canDraw(metrics.book.keptPart(drawing.part))) {
+    if (drawing.kind !== 'chart' && drawing.part !== undefined && canDraw(metrics.book.keptPart(drawing.part))) {
       const look = metrics.pictureLooks.of(drawing, () => themeOf(metrics.book))
       instructions.push(drawnPicture(drawing.part, frame, look, drawing.id))
       notExact.push(...look.notes)

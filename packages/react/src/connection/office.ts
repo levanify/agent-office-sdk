@@ -1,4 +1,5 @@
-import type { Connection } from './connection.ts'
+import type { Connection, TakenBack } from './connection.ts'
+import { Failure } from './failure.ts'
 import { Store } from './store.ts'
 
 export type Screen =
@@ -35,6 +36,18 @@ export class Office {
     if (place !== undefined) this.#asked.set(id, place)
     this.#store.put({ tabs: tabs.includes(id) ? tabs : [...tabs, id], screen: { at: 'file', id }, recent: [id, ...recent.filter((r) => r !== id)].slice(0, kept), marked: new Set([...marked].filter((m) => m !== id)) })
     this.#connection?.arrive(id)
+  }
+  readonly offer = (id: string, place?: string): void => {
+    const now = this.#store.view()
+    if (now.screen.at !== 'file') { this.open(id, place); return }
+    if (now.screen.id === id) return
+    if (place !== undefined) this.#asked.set(id, place)
+    this.#store.put({ ...now, tabs: now.tabs.includes(id) ? now.tabs : [...now.tabs, id], marked: new Set([...now.marked, id]) })
+    this.#connection?.arriveLater(id)
+  }
+  readonly takeBack = async (request: string): Promise<TakenBack> => {
+    if (this.#connection === undefined) throw new Failure('not_ready', 'The workspace is not on this page yet')
+    return this.#connection.takeBack([request], 'everything from this request')
   }
   readonly close = (id: string): void => {
     const { tabs, screen, marked, recent } = this.#store.view(), at = tabs.indexOf(id), rest = tabs.filter((t) => t !== id)

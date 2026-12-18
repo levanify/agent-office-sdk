@@ -3,7 +3,8 @@ import { Amount, type SettleContext, type Settled } from '@office/core'
 import { Area, Scalar, type Result } from '../model/cell.ts'
 import { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Workbook } from '../model/open-workbook.ts'
-import { calculatorOf, type MovedResult, type PlacedCell, type Spilled } from './calculate.ts'
+import type { WorkbookReader } from '../model/workbook.ts'
+import { calculatorOf, type MovedResult, type PlacedCell, type Spilled, type StartingValue } from './calculate.ts'
 
 const Letter = z.enum(['c', 's', 'm', 'o', 'x', '-', '?'])
 const RecordedCell = z.union([z.tuple([RowKey, ColumnKey, Letter]), z.tuple([RowKey, ColumnKey, Letter, Scalar])])
@@ -51,6 +52,31 @@ export function settleWorkbook(book: Workbook, { now, fresh }: SettleContext): S
   if (moved.length === 0 && seed === drawn) return undefined
   const random = (n: Amount): { readonly random?: Amount } => seed === drawn ? {} : { random: n }
   return { after: { ...random(drawn), sheets: recorded(moved, 'after', typed) }, before: { ...random(seed), sheets: recorded(moved, 'before', typed) }, count: moved.length }
+}
+export function joinedResults(book: WorkbookReader, all: readonly Settled[]): Settled {
+  const told = (which: 'before' | 'after') => all.flatMap((s) => (s[which] === undefined ? [] : [RecordedResults.parse(s[which])])), first = new Map<string, RecordedCell>(), firstSpill = new Map<string, RecordedSpill>(), places = new Map<string, PlacedCell>(), spills = new Set<string>()
+  for (const { sheets } of told('before')) for (const { sheet, cells, spills: areas } of sheets) {
+    for (const cell of cells) { const [row, column] = cell, place = { sheet, row, column }, key = keyOf(place); places.set(key, place); if (!first.has(key)) first.set(key, cell) }
+    for (const s of areas ?? []) { const key = keyOf({ sheet, row: s.row, column: s.column }); spills.add(key); if (!firstSpill.has(key)) firstSpill.set(key, s) }
+  }
+  const now = (key: string, { sheet, row, column }: PlacedCell): readonly [RecordedCell, RecordedSpill | undefined] | undefined => {
+    const on = book.sheet(sheet), cell = on?.cell(row, column), spilling = spills.has(key)
+    if (on === undefined || (cell === undefined ? !spilling : cell.formula === undefined && cell.spilledFrom === undefined)) return undefined
+    return [written(row, column, cell?.result), spilling ? spilled(row, column, { from: cell?.spilledFrom, area: cell?.formula?.area }) : undefined]
+  }
+  const gathered = (of: (key: string, place: PlacedCell) => readonly [RecordedCell, RecordedSpill | undefined] | undefined): readonly RecordedSheet[] => {
+    const all = [...places].flatMap(([key, place]) => { const found = of(key, place); return found === undefined ? [] : [{ sheet: place.sheet, cell: found[0], spill: found[1] }] })
+    return [...new Set(all.map((a) => a.sheet))].map((sheet) => { const here = all.filter((a) => a.sheet === sheet), areas = here.flatMap((a) => a.spill ?? []); return { sheet, cells: here.map((a) => a.cell), ...(areas.length === 0 ? {} : { spills: areas }) } })
+  }
+  const seeds = told('before').flatMap((r) => r.random ?? []), random = (n: Amount | undefined): { readonly random?: Amount } => (n === undefined ? {} : { random: n })
+  if (places.size === 0 && seeds.length === 0) return { after: undefined, before: undefined, count: 0 }
+  return {
+    after: { ...random(seeds.length === 0 ? undefined : book.calculation.random), sheets: gathered(now) }, before: { ...random(seeds[0]), sheets: gathered((key) => { const cell = first.get(key); return cell === undefined ? undefined : [cell, firstSpill.get(key)] }) }, count: places.size,
+  }
+}
+export function startFrom(book: Workbook, results: unknown): void {
+  const starts = RecordedResults.parse(results).sheets.flatMap(({ sheet, cells }) => cells.flatMap((cell): readonly StartingValue[] => { const [row, column] = cell, was = readBack(cell); return was?.state === 'calculated' || was?.state === 'saved' ? [{ sheet, row, column, value: was.value }] : [] }))
+  calculatorOf(book)?.startFrom(starts)
 }
 export function putResults(book: Workbook, results: unknown): void {
   const { random, sheets } = RecordedResults.parse(results), places: PlacedCell[] = [], unsure: PlacedCell[] = []

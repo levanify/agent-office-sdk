@@ -40,7 +40,7 @@ export const restore = (): Carried => carry(actions.restore, {
     const guard = guardFor(opened, role, (touches) => someoneHolds(held, touches, call.connection))
     const change = await save(work, opened, {
       author: authorOf(call), says: `Went back to version ${to}`, undoes: back.filter((c) => c.recorded.edits.length > 0).map((c) => ChangeId.parse(c.id)),
-      make: (its, _context, settle) => its.file.accept(still.flatMap((c) => c.recorded.undo), settle, guard, 'undo'),
+      make: (its, _context, settle) => its.file.accept(still.flatMap((c) => c.recorded.undo), settle, guard, 'undo', still.map((c) => c.recorded.resultsBefore)),
     })
     if (isRefusal(change)) return change
     return (await confirmNumbers(work, call, opened, before)) ?? finished(change.id, change.revision)

@@ -1,6 +1,6 @@
 import type { IconName } from '@office/draw/editor'
 import { breakHere, capitals, copyByMenu, deleteChosen, lines, makeList, merge, moveParagraphs, numberFrom, pasteByMenu, plain, raise, size, turn } from './command-edits.ts'
-import type { DialogName, DocView, PanelName } from './doc-view.ts'
+import type { DocView, PanelName } from './doc-view.ts'
 import type { Look } from './look.ts'
 import { deleteBlocks, setParagraphStyle, updateContents } from './raw-edits.ts'
 
@@ -10,8 +10,6 @@ export interface Command { readonly says: string; readonly icon?: IconName; read
 const align = (view: DocView, to: 'left' | 'centre' | 'right' | 'justified'): void => { view.restyleParagraphs({ align: to }, 'Align text') }
 const style = (view: DocView, named: string): void => { view.edit([setParagraphStyle(view.chosenParagraphs, { named })], `Style ${named}`) }
 const open = (view: DocView, panel: PanelName): void => { if (view.panel !== panel) view.openPanel(panel) }
-const dialog = (name: DialogName) => (view: DocView): void => { view.openDialog(name) }
-const toggle = (panel: PanelName) => (view: DocView): void => { view.openPanel(panel) }
 export const commands = {
   undo: { says: 'Undo', icon: 'undo', keys: ['Mod+Z'], needs: 'nothing', run: (view: DocView) => { view.turnBack('undo') } },
   redo: { says: 'Redo', icon: 'redo', keys: ['Mod+Shift+Z', 'Mod+Y'], needs: 'nothing', run: (view: DocView) => { view.turnBack('redo') } },
@@ -50,32 +48,32 @@ export const commands = {
   moveDown: { says: 'Move down', keys: ['Alt+Shift+ArrowDown'], needs: 'text', run: (view: DocView) => { moveParagraphs(view, 1) } },
   pageBreak: { says: 'Page break', icon: 'pageBreak', keys: ['Mod+Enter'], needs: 'body', run: (view: DocView) => { breakHere(view, 'page') } },
   columnBreak: { says: 'Column break', keys: ['Mod+Shift+Enter'], needs: 'body', run: (view: DocView) => { breakHere(view, 'column') } },
-  sectionBreak: { says: 'Section break', needs: 'body', run: dialog('section') },
-  table: { says: 'Table', icon: 'table', needs: 'edit', run: dialog('table') },
-  picture: { says: 'Picture', icon: 'picture', needs: 'edit', run: dialog('picture') },
-  footnote: { says: 'Footnote', keys: ['Mod+Alt+F'], needs: 'body', run: dialog('footnote') },
-  reference: { says: 'Reference', needs: 'edit', run: dialog('reference') },
-  caption: { says: 'Caption', needs: 'edit', run: dialog('caption') },
-  contents: { says: 'Table of contents', needs: 'body', run: dialog('contents') },
+  sectionBreak: { says: 'Section break', needs: 'body', run: (view: DocView) => { view.openDialog('section') } },
+  table: { says: 'Table', icon: 'table', needs: 'edit', run: (view: DocView) => { view.openDialog('table') } },
+  picture: { says: 'Picture', icon: 'picture', needs: 'edit', run: (view: DocView) => { view.openDialog('picture') } },
+  footnote: { says: 'Footnote', keys: ['Mod+Alt+F'], needs: 'body', run: (view: DocView) => { view.openDialog('footnote') } },
+  reference: { says: 'Reference', needs: 'edit', run: (view: DocView) => { view.openDialog('reference') } },
+  caption: { says: 'Caption', needs: 'edit', run: (view: DocView) => { view.openDialog('caption') } },
+  contents: { says: 'Table of contents', needs: 'body', run: (view: DocView) => { view.openDialog('contents') } },
   updateContents: { says: 'Update the table of contents', needs: 'edit', run: (view: DocView) => { view.edit([updateContents()], 'Update the table of contents') } },
-  special: { says: 'Special sign', needs: 'edit', run: dialog('special') },
-  webLink: { says: 'Link', icon: 'link', keys: ['Mod+K'], needs: 'edit', run: dialog('link') },
-  fileLink: { says: 'Number from a spreadsheet', icon: 'sheet', needs: 'edit', uses: 'linkTo', run: dialog('numberLink') },
-  source: { says: 'Source of this', icon: 'source', needs: 'edit', uses: 'citeSource', run: dialog('source') },
+  special: { says: 'Special sign', needs: 'edit', run: (view: DocView) => { view.openDialog('special') } },
+  webLink: { says: 'Link', icon: 'link', keys: ['Mod+K'], needs: 'edit', run: (view: DocView) => { view.openDialog('link') } },
+  fileLink: { says: 'Number from a spreadsheet', icon: 'sheet', needs: 'edit', uses: 'linkTo', run: (view: DocView) => { view.openDialog('numberLink') } },
+  source: { says: 'Source of this', icon: 'source', needs: 'edit', uses: 'citeSource', run: (view: DocView) => { view.openDialog('source') } },
   comment: { says: 'Comment', icon: 'comment', keys: ['Mod+Alt+M'], needs: 'nothing', run: (view: DocView) => { open(view, 'comments') } },
-  outline: { says: 'Outline', icon: 'menu', needs: 'nothing', run: toggle('outline') },
-  links: { says: 'Linked numbers', icon: 'link', needs: 'nothing', run: toggle('links') },
-  sources: { says: 'Sources', icon: 'source', needs: 'nothing', run: toggle('sources') },
-  changes: { says: 'Tracked changes', icon: 'history', needs: 'nothing', run: toggle('changes') },
-  checks: { says: 'Check the document', icon: 'check', needs: 'nothing', run: toggle('checks') },
-  notes: { says: 'Footnotes', needs: 'nothing', run: toggle('notes') },
+  outline: { says: 'Outline', icon: 'menu', needs: 'nothing', run: (view: DocView) => { view.openPanel('outline') } },
+  links: { says: 'Linked numbers', icon: 'link', needs: 'nothing', run: (view: DocView) => { view.openPanel('links') } },
+  sources: { says: 'Sources', icon: 'source', needs: 'nothing', run: (view: DocView) => { view.openPanel('sources') } },
+  changes: { says: 'Tracked changes', icon: 'history', needs: 'nothing', run: (view: DocView) => { view.openPanel('changes') } },
+  checks: { says: 'Check the document', icon: 'check', needs: 'nothing', run: (view: DocView) => { view.openPanel('checks') } },
+  notes: { says: 'Footnotes', needs: 'nothing', run: (view: DocView) => { view.openPanel('notes') } },
   find: { says: 'Find and replace', icon: 'search', keys: ['Mod+F'], needs: 'nothing', run: (view: DocView) => { open(view, 'find') } },
-  styles: { says: 'Styles', needs: 'nothing', run: toggle('styles') },
-  paragraph: { says: 'Paragraph', icon: 'settings', needs: 'nothing', run: toggle('paragraph') },
-  page: { says: 'Page and sections', needs: 'nothing', run: toggle('page') },
-  edges: { says: 'Header, footer and page numbers', needs: 'nothing', run: toggle('edges') },
-  tableLook: { says: 'Table', icon: 'table', needs: 'table', run: toggle('table') },
-  pictureLook: { says: 'Picture', icon: 'picture', needs: 'picture', run: toggle('picture') },
+  styles: { says: 'Styles', needs: 'nothing', run: (view: DocView) => { view.openPanel('styles') } },
+  paragraph: { says: 'Paragraph', icon: 'settings', needs: 'nothing', run: (view: DocView) => { view.openPanel('paragraph') } },
+  page: { says: 'Page and sections', needs: 'nothing', run: (view: DocView) => { view.openPanel('page') } },
+  edges: { says: 'Header, footer and page numbers', needs: 'nothing', run: (view: DocView) => { view.openPanel('edges') } },
+  tableLook: { says: 'Table', icon: 'table', needs: 'table', run: (view: DocView) => { view.openPanel('table') } },
+  pictureLook: { says: 'Picture', icon: 'picture', needs: 'picture', run: (view: DocView) => { view.openPanel('picture') } },
   rowAbove: { says: 'Insert rows above', needs: 'cells', run: (view: DocView) => { lines(view, 'rows', 'before') } },
   rowBelow: { says: 'Insert rows below', needs: 'cells', run: (view: DocView) => { lines(view, 'rows', 'after') } },
   columnLeft: { says: 'Insert columns left', needs: 'cells', run: (view: DocView) => { lines(view, 'columns', 'before') } },

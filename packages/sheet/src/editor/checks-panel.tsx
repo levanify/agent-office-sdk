@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { Press, usePart, usePartOfFile, useRead } from '@office/draw/editor'
+import { Chosen, Empty, Part, Press, usePart, usePartOfFile, useRead } from '@office/draw/editor'
 import { quotedSheet } from '../model/address.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import { Chosen, Empty, Jump, Part, type Open } from './panel-fields.tsx'
+import { Jump, type Open } from './panel-fields.tsx'
 import { findingKinds, findingsIn, runsOf, type Finding, type FindingKind } from './sheet-checks.ts'
 import { slowly, type Slow } from './slowly.ts'
 

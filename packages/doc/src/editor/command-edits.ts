@@ -43,11 +43,11 @@ export function lines(view: DocView, of: 'rows' | 'columns', how: 'before' | 'af
   const [from, to, all] = of === 'rows' ? [table.fromRow, table.toRow, table.rows] : [table.fromColumn, table.toColumn, table.columns], count = to - from + 1
   if (how === 'delete') {
     if (count === all) { view.edit([deleteBlocks([table.table])], 'Delete a table'); return }
-    const list = Array.from({ length: count }, (_, i) => from + i)
+    const list = Array.from({ length: count }, (_, i) => from + i + 1)
     view.edit([of === 'rows' ? deleteTableRows(table.table, list) : deleteTableColumns(table.table, list)], of === 'rows' ? count > 1 ? 'Delete rows' : 'Delete a row' : count > 1 ? 'Delete columns' : 'Delete a column')
     return
   }
-  const before = how === 'before' ? from : to + 1
+  const before = how === 'before' ? from + 1 : to + 2
   view.edit([of === 'rows' ? insertTableRows(table.table, before, count) : insertTableColumns(table.table, before, count)], of === 'rows' ? 'Insert rows' : 'Insert columns')
 }
 export function merge(view: DocView): void { const { table } = view.look; if (table !== undefined) view.edit([mergeTableCells(table.table, table.address, table.many)], table.many ? 'Merge cells' : 'Split cells') }

@@ -1,5 +1,5 @@
-import { drawChart, openChart, type Instruction } from '@office/draw'
-import { at, child, element, elementsOf, everyElement, mapElements, type Element } from '@office/ooxml'
+import { canDraw, drawChart, oldPictures, openChart, type Instruction } from '@office/draw'
+import { at, child, element, elementsOf, everyElement, mapElements, textOfBytes, type Element } from '@office/ooxml'
 import { toUnits } from '../model/ids.ts'
 import type { ShapePosition } from '../model/position.ts'
 import { kindOfRelation, readReference } from '../model/relations.ts'
@@ -34,7 +34,18 @@ export function diagramGroup(shown: Element, work: PageWork): Element | undefine
   return element('p:grpSp', {}, [element('p:grpSpPr', {}, [transform]), ...elementsOf(renamed).filter((e) => e.name === 'p:sp' || e.name === 'p:pic' || e.name === 'p:cxnSp' || e.name === 'p:grpSp')])
 }
 export const objectPicture = (shown: Element): Element | undefined => { const data = at(shown, 'a:graphic', 'a:graphicData'); return data === undefined ? undefined : everyElement(data).find((e) => e.name === 'p:pic') }
+function oldObjectPicture(shown: Element, { width, height }: ShapePosition, of: string, { deck, around }: PageWork): readonly Instruction[] | undefined {
+  const data = at(shown, 'a:graphic', 'a:graphicData'), shape = data === undefined ? undefined : everyElement(data).find((e) => e.name === 'p:oleObj')?.attributes['spid']
+  for (const { type, target, external } of shape === undefined ? [] : deck.part(around.path)?.relations ?? []) {
+    const part = external || kindOfRelation(type) !== 'vmlDrawing' ? undefined : deck.part(target), text = part?.content.kind === 'bytes' ? textOfBytes(part.content.bytes) : '', found = oldPictures(text).find((p) => p.shape === shape), media = part?.relations.find((r) => r.id === found?.relation)?.target
+    if (found === undefined || media === undefined || !canDraw(deck.media(media)?.bytes)) continue
+    return [{ kind: 'picture', media, frame: { x: 0, y: 0, width, height }, ...(found.crop === undefined ? {} : { crop: found.crop }), ...(found.recolour.length === 0 ? {} : { recolour: found.recolour }), ...owned(of) }]
+  }
+  return undefined
+}
 export function unknownFrame(shown: Element, position: ShapePosition, of: string, work: PageWork): readonly Instruction[] {
+  const old = oldObjectPicture(shown, position, of, work)
+  if (old !== undefined) return old
   const kind = dataKind(shown), label = kind.includes('diagram') ? 'Diagram' : kind.includes('ole') ? 'Embedded object' : 'Object'
   return standIn(label, `${label === 'Object' ? 'An object of an unknown kind' : label === 'Diagram' ? 'A diagram without its own drawing' : 'An embedded object without a picture'} is not drawn, and a frame stands in its place`, position, of, work)
 }

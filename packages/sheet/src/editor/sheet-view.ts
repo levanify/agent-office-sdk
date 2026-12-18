@@ -14,6 +14,7 @@ import { groundOf, wholeMerges, type Ground } from './ground.ts'
 import { firstShown, stepTo, turnWithin, type Direction } from './moves.ts'
 import { suggestionsAt, wordsIn, type Suggestion } from './formula-words.ts'
 import { extentOf, frameOnScreen, panesOf, scrollToShow, type Panes } from './panes.ts'
+import { DrawingsHere } from './drawings-here.ts'
 import { placeOfField, type FieldPlace } from './field-place.ts'
 import { NamedCells } from './named-cells.ts'
 import { ReadAloud } from './read-aloud.ts'
@@ -26,8 +27,8 @@ import { boxOfPick, currentPick, oneCell, type Choice, type Pick, type Spot } fr
 import { fieldOf, questionShown, sheetEditor, type EditorEvent, type SheetEditor, type Sent } from './states/sheet-editor.ts'
 import type { Begin, Typing } from './states/typing.ts'
 
-export type PanelName = 'format' | 'rules' | 'input' | 'names' | 'find' | 'comments' | 'trace' | 'checks' | 'page'
-export type DialogName = 'goalSeek' | 'sort' | 'link' | 'functions' | 'pasteSpecial' | 'size' | 'chart'
+export type PanelName = 'format' | 'rules' | 'input' | 'names' | 'find' | 'comments' | 'trace' | 'checks' | 'page' | 'drawing' | 'tables' | 'files'
+export type DialogName = 'goalSeek' | 'sort' | 'link' | 'functions' | 'pasteSpecial' | 'size' | 'chart' | 'sensitivity' | 'calculation' | 'protect' | 'fileLink' | 'outside' | 'source'
 export interface MenuShown { readonly of: 'cells' | 'rows' | 'columns' | 'tab' | 'filter' | 'list' | 'drawing'; readonly x: number; readonly y: number; readonly id: string }
 export interface Copied { readonly id: string; readonly sheet: SheetId; readonly keys: ChoiceKeys; readonly cut: boolean; readonly cells: readonly (Cell | undefined)[] }
 interface Kept { readonly choice: Choice; readonly x: number; readonly y: number; readonly zoom: number }
@@ -76,6 +77,7 @@ export class SheetView {
   readonly pageFonts = new PageFonts()
   readonly read = new ReadAloud(this)
   readonly totals = new ChoiceTotals(this)
+  readonly drawings = new DrawingsHere(this)
   readonly #names = new NamedCells()
   #suggested: { readonly field: Typing | undefined; readonly by: object; readonly found: Suggested | undefined } | undefined
   #suggest: { readonly text: string; readonly index: number; readonly closed: boolean } = { text: '', index: 0, closed: false }
@@ -154,12 +156,14 @@ export class SheetView {
     this.#ask()
     lifetime.until(this.pageFonts.close)
     this.#wantFonts()
+    lifetime.until(this.fonts.whenLate(this.#remeasure))
     return () => { this.host.release(); lifetime.close() }
   }
   #wantFonts(): void {
     const report = (): void => { this.say('We could not load every font of this file. Some text is drawn with another font') }
-    this.fonts.want([...new Set(this.book.styles.map((s) => s.font.name))]).then(() => { if (!this.#lifetime.open) return; this.#measured.clear(); this.followers.tell('state'); this.ask() }, report)
+    this.fonts.want([...new Set(this.book.styles.map((s) => s.font.name))]).then(this.#remeasure, report)
   }
+  readonly #remeasure = (): void => { if (!this.#lifetime.open) return; this.#measured.clear(); this.followers.tell('state'); this.ask() }
   readonly canvas = (element: HTMLCanvasElement): (() => void) => { this.#canvas = element; return () => { this.#canvas = undefined } }
   readonly scroller = (element: HTMLDivElement): (() => void) => { this.#scroller = element; return () => { this.#scroller = undefined } }
   readonly spacer = (element: HTMLDivElement): (() => void) => { this.#spacer = element; return () => { this.#spacer = undefined } }

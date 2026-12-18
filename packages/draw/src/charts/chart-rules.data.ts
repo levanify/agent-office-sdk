@@ -39,6 +39,7 @@ export const uris = {
   ours: '{4C1D0E52-7C1B-4B57-9B4B-0A8D5F2E7A10}',
   labelRange: '{02D57815-91ED-43cb-92C2-25804820EDAC}',
   labels: '{CE6537A1-D6FC-4f65-9D91-7224C49458BB}',
+  gaps: '{56B9EC1D-385E-4148-901F-78D8002777C0}',
   unique: '{C3380CC4-5D6E-409C-BE32-E72D297353CC}',
 } as const
 export const ourNamespace = 'https://agentoffice.dev/chart/2026'

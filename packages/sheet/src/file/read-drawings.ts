@@ -30,10 +30,10 @@ export function readDrawings(text: string, relations: readonly Relation[], numbe
 function readOne(tree: Element, anchor: Element, relations: ReadonlyMap<string, Relation>, id: string): Drawing {
   const size = child(anchor, 'xdr:ext'), place = child(anchor, 'xdr:pos'), kind = localName(anchor.name), edit = attribute(anchor, 'editAs') ?? 'twoCell'
   const from = kind === 'absoluteAnchor' ? { row: rowKey(1), column: columnKey(1), right: Number(attribute(place, 'x') ?? 0), down: Number(attribute(place, 'y') ?? 0) } : corner(child(anchor, 'xdr:from'))
-  const picture = child(anchor, 'xdr:pic'), chart = elementsOf(anchor).filter((c) => c.name === 'xdr:graphicFrame').flatMap((f) => [...everyElement(f)]).find((e) => e.name === 'c:chart')
+  const picture = child(anchor, 'xdr:pic'), instead = child(child(child(anchor, 'mc:AlternateContent'), 'mc:Fallback'), 'xdr:pic'), chart = elementsOf(anchor).filter((c) => c.name === 'xdr:graphicFrame').flatMap((f) => [...everyElement(f)]).find((e) => e.name === 'c:chart')
   let about: Element | undefined, blip: Element | undefined
   for (const e of everyElement(anchor)) { if (about === undefined && e.name === 'xdr:cNvPr') about = e; if (blip === undefined && e.name === 'a:blip') blip = e }
-  const part = relations.get((picture === undefined ? attribute(chart, 'r:id') : attribute(blip, 'r:embed')) ?? '')
+  const part = relations.get((picture === undefined && (instead === undefined || chart !== undefined) ? attribute(chart, 'r:id') : attribute(blip, 'r:embed')) ?? '')
   return Drawing.parse({
     id, anchor: {
       from, ...(kind === 'twoCellAnchor' ? { to: corner(child(anchor, 'xdr:to')) } : { width: Number(attribute(size, 'cx') ?? 0), height: Number(attribute(size, 'cy') ?? 0) }),

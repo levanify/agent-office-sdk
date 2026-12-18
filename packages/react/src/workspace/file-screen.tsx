@@ -8,6 +8,7 @@ import { AskName } from '../controls/ask-name.tsx'
 import { Face } from '../controls/face.tsx'
 import { KindIcon } from '../controls/kind-icon.tsx'
 import { Nothing, Trouble, Waiting } from '../controls/loads.tsx'
+import { loadPageAgain } from '../hooks/page.ts'
 import { useConnection, useOffice } from '../hooks/use-office.ts'
 import { usePart, useStore } from '../hooks/use-store.ts'
 import { useTitle } from '../hooks/use-title.ts'
@@ -15,11 +16,12 @@ import { CommentsPanel } from '../review/comments-panel.tsx'
 import { Downloads } from '../review/downloads.tsx'
 import { HistoryPanel } from '../review/history-panel.tsx'
 import { LostQuestion } from '../review/lost-question.tsx'
+import { SourcesPanel, SourceShown } from '../review/sources-panel.tsx'
 import { Sharing } from '../controls/sharing.tsx'
 import { FileStatus } from './file-status.tsx'
 
 type AddressOf = (anchor: string) => string | undefined
-type Beside = 'comments' | 'history'
+type Beside = 'comments' | 'history' | 'sources'
 const endings: Readonly<Record<Ended, { readonly title: string; readonly text: string }>> = {
   no_access: { title: 'You cannot open this file any more', text: 'Its owner changed who has access. Ask them if you need it' },
   deleted: { title: 'This file is in the bin', text: 'Somebody moved it there. Its owner can bring it back for 30 days' },
@@ -31,20 +33,21 @@ export function FileScreen({ id }: { readonly id: string }): ReactNode {
   const connection = useConnection(), office = useOffice(), now = useStore(connection.file(id))
   switch (now.state) {
     case 'opening': return <div className="ao-file"><Waiting says="Opening the file" lines={10} /></div>
-    case 'failed': return <div className="ao-file"><Nothing title="This file cannot be opened"><Trouble failure={now.failure} onAgain={() => { connection.again(id) }} /><Press says="Close it" onPress={() => { office.close(id) }} /></Nothing></div>
+    case 'failed': return <div className="ao-file"><Nothing title="This file cannot be opened"><Trouble failure={now.failure} onAgain={now.failure.reason === 'old_page' ? undefined : () => { connection.again(id) }} />{now.failure.reason === 'old_page' ? <Press says="Load the page again" look="main" onPress={loadPageAgain} /> : null}<Press says="Close it" onPress={() => { office.close(id) }} /></Nothing></div>
     case 'open': return <OpenFile id={id} opened={now.opened} />
   }
 }
 function OpenFile({ id, opened }: { readonly id: string; readonly opened: Opened }): ReactNode {
-  const { host, editor } = opened, office = useOffice(), place = usePart(office.places, (places) => places[id]), [beside, setBeside] = useState<Beside | undefined>(undefined), { ended, notices } = useStore(host)
-  const toggle = (which: Beside) => (): void => { setBeside(beside === which ? undefined : which) }, leave = (): void => { setBeside(undefined) }
+  const { host, editor } = opened, office = useOffice(), place = usePart(office.places, (places) => places[id]), [beside, setBeside] = useState<Beside | undefined>(undefined), { ended, notices, source } = useStore(host)
+  const toggle = (which: Beside) => (): void => { host.showSource(undefined); setBeside(beside === which ? undefined : which) }, leave = (): void => { setBeside(undefined) }
   return <div className="ao-file">
-    <FileHead id={id} host={host} place={place} beside={beside} onComments={toggle('comments')} onHistory={toggle('history')} />
+    <FileHead id={id} host={host} place={place} beside={source === undefined ? beside : undefined} onToggle={toggle} />
     {notices.length === 0 ? null : <ul className="ao-notices">{notices.map((notice) => <li key={notice.id} role="alert"><span>{notice.message}</span><IconPress says="Close this message" icon="close" onPress={() => { host.forget(notice.id) }} /></li>)}</ul>}
     <div className="ao-file-body">
       <div className="ao-editor">{ended === undefined ? editor() : <Nothing title={endings[ended].title}><p>{endings[ended].text}</p><Press says="Close it" look="plain" onPress={() => { office.close(id) }} /></Nothing>}</div>
-      {beside === 'comments' ? <CommentsPanel host={host} place={place} onClose={leave} /> : null}
+      {source === undefined ? <>{beside === 'comments' ? <CommentsPanel host={host} place={place} onClose={leave} /> : null}
       {beside === 'history' ? <FileHistory host={host} onClose={leave} /> : null}
+        {beside === 'sources' ? <SourcesPanel host={host} place={place} onClose={leave} /> : null}</> : <SourceShown source={source} onClose={() => { host.showSource(undefined) }} />}
     </div>
     <LostQuestion host={host} />
   </div>
@@ -57,9 +60,9 @@ function atPlace({ name, place }: PersonHere, addressOf: AddressOf): string {
   const address = place === undefined ? undefined : addressOf(place)
   return address === undefined ? name : `${name}, at ${address}. Go there`
 }
-interface Head { readonly id: string; readonly host: WorkHost<HasMargin>; readonly place: string | undefined; readonly beside: Beside | undefined; readonly onComments: () => void; readonly onHistory: () => void }
-function FileHead({ id, host, place, beside, onComments, onHistory }: Head): ReactNode {
-  const { library, follow } = useConnection(), { role, people, kind, comments, addressOf } = useStore(host), { title } = useTitle(id), [asking, setAsking] = useState<'name' | 'share' | undefined>(undefined), entry = { id, kind, title }
+interface Head { readonly id: string; readonly host: WorkHost<HasMargin>; readonly place: string | undefined; readonly beside: Beside | undefined; readonly onToggle: (which: Beside) => () => void }
+function FileHead({ id, host, place, beside, onToggle }: Head): ReactNode {
+  const { library, follow } = useConnection(), { role, people, kind, comments, sources, addressOf } = useStore(host), { title } = useTitle(id), [asking, setAsking] = useState<'name' | 'share' | undefined>(undefined), entry = { id, kind, title }
   const open = comments.filter((comment) => comment.open).length, leave = (): void => { setAsking(undefined) }
   return <header className="ao-file-head">
     <KindIcon kind={kind} />
@@ -67,8 +70,9 @@ function FileHead({ id, host, place, beside, onComments, onHistory }: Head): Rea
     <FileStatus host={host} />
     <span className="ao-spread" />
     <Here people={people} addressOf={addressOf} onGo={(person) => { if (person.place !== undefined) host.goTo(person.place) }} />
-    {atLeast(role, 'commenter') ? <span className="ao-counted"><IconPress says={open === 0 ? 'Comments' : `Comments, ${open} open`} icon="comment" on={beside === 'comments'} onPress={onComments} />{open === 0 ? null : <small aria-hidden="true">{open}</small>}</span> : null}
-    {atLeast(role, 'editor') ? <IconPress says="History" icon="history" on={beside === 'history'} onPress={onHistory} /> : null}
+    {atLeast(role, 'commenter') ? <span className="ao-counted"><IconPress says={open === 0 ? 'Comments' : `Comments, ${open} open`} icon="comment" on={beside === 'comments'} onPress={onToggle('comments')} />{open === 0 ? null : <small aria-hidden="true">{open}</small>}</span> : null}
+    {atLeast(role, 'editor') ? <IconPress says="History" icon="history" on={beside === 'history'} onPress={onToggle('history')} /> : null}
+    {kind === 'spreadsheet' && sources.length > 0 ? <IconPress says="Sources" icon="source" on={beside === 'sources'} onPress={onToggle('sources')} /> : null}
     <Downloads id={id} kind={kind} full={atLeast(role, 'editor')} place={place} />
     {role === 'owner' ? <Press says="Share" icon="share" look="plain" onPress={() => { setAsking('share') }} /> : null}
     {asking === 'name' ? <AskName title="Rename" label="Name" initialName={title} go="Rename" onName={async (name) => { follow(await library.rename(entry, name, ''), () => undefined) }} onLeave={leave} /> : null}

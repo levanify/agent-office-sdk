@@ -57,7 +57,7 @@ export const scenarios = [
     const strip = hand.page.locator('.ao-strip'), slides = () => hand.page.evaluate(() => globalThis.host.server().slides.map((s) => s.id)), before = await slides()
     await strip.getByRole('option').nth(0).click(); await hand.page.keyboard.press('Alt+ArrowDown'); await hand.calm(); const moved = await slides(); test(moved[1] === before[0], 'Alt and down move a slide down')
     const one = await strip.getByRole('option').nth(2).boundingBox(); await strip.getByRole('option').nth(0).hover(); await hand.page.mouse.down(); await hand.page.mouse.move(one.x + 60, one.y + 70, { steps: 8 }); await picture('strip-drag'); await hand.page.mouse.up(); await hand.calm(); test((await slides())[2] === moved[0], 'a drag moves a slide to the end')
-    await strip.press('Enter'); test((await slides()).length === 4, 'Enter adds a slide'); await hand.settled(); await strip.focus(); await strip.press('Shift+ArrowUp'); await strip.press('Delete'); await hand.calm(); test((await slides()).length === 2, 'two chosen slides are deleted'); await hand.press('Mod+z'); test((await slides()).length === 4, 'and come back'); await hand.settled()
+    await strip.press('Enter'); await hand.calm(); test((await slides()).length === 4, 'Enter adds a slide'); await hand.settled(); await strip.focus(); await strip.press('Shift+ArrowUp'); await strip.press('Delete'); await hand.calm(); test((await slides()).length === 2, 'two chosen slides are deleted'); await hand.press('Mod+z'); test((await slides()).length === 4, 'and come back'); await hand.settled()
     await picture('strip')
   } },
   { name: 'D12 new things from the toolbar', async go(hand, test, picture) {

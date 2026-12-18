@@ -1,7 +1,7 @@
-import { actions, atLeast, isRefusal, refuse, type Change, type RawEdit, type Refusal } from '@office/core'
-import { needs, notThere } from '../access/roles.ts'
+import { actions, isRefusal, refuse, type Change, type RawEdit, type Refusal } from '@office/core'
+import { mayChangeDraft, mayOpenDraft, needs, notThere } from '../access/roles.ts'
 import { movingThings } from '../access/location.ts'
-import type { About, Opened, Work } from '../artifacts/keeper.ts'
+import type { Opened, Work } from '../artifacts/keeper.ts'
 import { partsOfFile, type ReliedOn } from '../artifacts/marks.ts'
 import { guardFor, resolvedAt, save, someoneElse, someoneHolds, type Author } from '../artifacts/save.ts'
 import { draft } from '../store/draft.ts'
@@ -17,10 +17,6 @@ import { editAnswer } from './showing.ts'
 interface Input { readonly id: string; readonly draft?: string | undefined; readonly baseRevision: number; readonly edits: readonly { readonly edit: string; readonly [field: string]: unknown }[]; readonly changeId: string; readonly request: string; readonly seen: readonly string[]; readonly reliedOn?: readonly string[] | undefined }
 
 export const authorOf = (call: Call): Author => ({ via: call.via, connection: call.connection, request: call.request, changeId: call.changeId })
-export function mayOpenDraft(its: { readonly mine: boolean; readonly state: string } | undefined, opened: About): Refusal | undefined {
-  if (its === undefined || (!its.mine && (its.state === 'private' || its.state === 'closed')) || opened.role === undefined || !atLeast(opened.role, 'editor')) return notThere()
-  return undefined
-}
 const isOwn = (call: Call, change: Change): boolean => change.by === call.who.person_id && (change.session === call.connection || (call.via === 'web' && change.session.split(':')[0] === call.who.session_id))
 async function target(work: Work, call: Call, input: Input): Promise<Opened | Refusal> {
   if (input.draft === undefined) return work.file(input.id, 'main', 'save')
@@ -29,10 +25,12 @@ async function target(work: Work, call: Call, input: Input): Promise<Opened | Re
     if (isRefusal(main)) return main
     const no = mayOpenDraft(its, main)
     if (no !== undefined || its === undefined) return no ?? notThere()
-    if (its.state === 'merged' || its.state === 'closed') return refuse('invalid', `This draft was ${its.state}`)
-    if (!its.mine) return refuse('not_allowed', 'Only its author can change a draft')
+    const inDraft = await work.tx.one(draftFile.one, { draft: its.id, artifact: input.id })
+    if (inDraft === undefined && !its.mine) return notThere()
+    const shut = mayChangeDraft(its)
+    if (shut !== undefined) return shut
     await work.tx.tell(draft.put, { id: its.id, state: 'private' })
-    if (await work.tx.one(draftFile.one, { draft: its.id, artifact: input.id }) === undefined) { await work.tx.tell(draftFile.add, { draft: its.id, artifact: input.id, began: main.held.revision }); return work.openNew(input.id, its.id) }
+    if (inDraft === undefined) { await work.tx.tell(draftFile.add, { draft: its.id, artifact: input.id, began: main.held.revision }); return work.openNew(input.id, its.id) }
     return work.file(input.id, its.id, 'save')
   }
   const main = work.file(input.id, 'main', 'source')

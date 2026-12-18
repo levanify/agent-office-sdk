@@ -55,7 +55,7 @@ export function grown(position: ShapePosition, ready: ReadyText | undefined, fra
 
 function seesThrough(photo: Fill | undefined, fill: Fill, { deck }: PageWork): boolean {
   const media = photo?.kind !== 'picture' || fill.kind !== 'none' || photo.media === undefined ? undefined : deck.media(photo.media)
-  return media !== undefined && (media.type === 'image/svg+xml' || media.type === 'image/gif' || media.type === 'image/png' && media.bytes[25] !== 2 && media.bytes[25] !== 0)
+  return media !== undefined && (/svg|emf|wmf/.test(media.type) || media.type === 'image/gif' || media.type === 'image/png' && media.bytes[25] !== 2 && media.bytes[25] !== 0)
 }
 
 export interface ShapeAsk { readonly shape: Element; readonly groups: readonly Element[]; readonly of: string; readonly prompts?: boolean }

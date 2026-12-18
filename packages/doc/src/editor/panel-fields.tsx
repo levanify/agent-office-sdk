@@ -26,8 +26,9 @@ export interface Pick<Value extends string> { readonly value: Value; readonly sa
 export function Chosen<Value extends string>({ says, value, options, off, onChoose }: { readonly says: string; readonly value: Value; readonly options: readonly Pick<Value>[]; readonly off?: boolean; readonly onChoose: (value: Value) => void }): ReactNode {
   return <label className="ao-field">{says}<select className="ao-choice ao-boxed" value={value} disabled={off} onChange={(event) => { const found = options.find((o) => o.value === event.currentTarget.value); if (found !== undefined) onChoose(found.value) }}>{options.map((o) => <option key={o.value} value={o.value}>{o.says}</option>)}</select></label>
 }
+export const withCapital = (text: string): string => text.slice(0, 1).toUpperCase() + text.slice(1)
 export function Jump({ view, at, title, says, shown }: Open & { readonly at: string; readonly title: string; readonly says: string; readonly shown?: string }): ReactNode {
-  return <button type="button" className="ao-jump" onClick={() => { view.goToPlace(at) }}><b>{title}</b><span>{says}</span>{shown === undefined ? null : <em>{shown}</em>}</button>
+  return <button type="button" className="ao-jump" onClick={() => { view.goToPlace(at) }}><b>{withCapital(title)}</b><span>{says}</span>{shown === undefined ? null : <em>{shown}</em>}</button>
 }
 export function Empty({ children }: { readonly children: ReactNode }): ReactNode { return <p className="ao-empty">{children}</p> }
 export function Writing({ says, button, initialText, off, rows, onSave }: { readonly says: string; readonly button: string; readonly initialText?: string; readonly off: boolean; readonly rows?: number; readonly onSave: (text: string) => boolean }): ReactNode {

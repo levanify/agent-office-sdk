@@ -1,12 +1,11 @@
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
-import { needs, notThere } from '../access/roles.ts'
+import { mayOpenDraft, needs, notThere } from '../access/roles.ts'
 import { NeedsDraft, NeedsPerson, type Work } from '../artifacts/keeper.ts'
 import { approval } from '../store/approval.ts'
 import { draft } from '../store/draft.ts'
 import { draftFile } from '../store/draft-file.ts'
 import { reviewItem } from '../store/review-item.ts'
 import { freshId } from '../store/together/transaction.ts'
-import { mayOpenDraft } from './edit.ts'
 import { carry, type Answer, type Call, type Carried } from './handler.ts'
 
 interface Input { readonly id: string; readonly item: string; readonly choice: string; readonly changeId: string }

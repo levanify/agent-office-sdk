@@ -1,9 +1,10 @@
+import { showsPictureOrHides, ShownPictures, type PictureCutter } from '@office/draw'
 import { child, element, elementsOf, everyElement, isElement, withAttributes, withChildren, type Element, type Node } from '@office/ooxml'
 import type { DeckReader } from '../model/deck.ts'
 import { putPiece } from '../model/pieces.ts'
 import { treeOf, treePart, withTree, type Part } from '../model/parts.ts'
 import { ownId } from '../model/names.ts'
-import { kindOfRelation, readReference, relationTypes, type PartRelation } from '../model/relations.ts'
+import { kindOfRelation, readReference, referenceTo, relationTypes, type PartRelation } from '../model/relations.ts'
 import { aboutShape } from '../model/shape-tree.ts'
 
 const allowed = /^image\/|\.presentationml\.(presentation|slide|slideLayout|slideMaster|slideshow|template|tableStyles)(\.main)?\+xml$|\.drawingml\.(chart|diagram\w+)\+xml$|\.theme(Override)?\+xml$|ms-office\.(chartex|chartstyle|chartcolorstyle|drawingml\.diagramDrawing)\+xml$|ms-powerpoint\.(presentation|slideshow|template)\.macroEnabled\.main\+xml$/
@@ -15,7 +16,7 @@ export const mayGo = (type: string): boolean => allowed.test(type)
 
 const mayStay = (e: Element): boolean => !leftOut.has(e.name) && (!e.name.endsWith(':ext') || e.attributes['uri'] === undefined || keptExtensions.has(e.attributes['uri']))
 const openKinds: ReadonlySet<string> = new Set(['image', 'slide', 'chart', 'slideLayout'])
-export const isClean = (tree: Element): boolean => [...everyElement(tree)].every((e) => mayStay(e) && e.name !== 'mc:AlternateContent' && e.name !== 'p:oleObj' && Object.entries(e.attributes).every(([name, value]) => {
+export const isClean = (tree: Element): boolean => [...everyElement(tree)].every((e) => mayStay(e) && !showsPictureOrHides(e) && e.name !== 'mc:AlternateContent' && e.name !== 'p:oleObj' && Object.entries(e.attributes).every(([name, value]) => {
   const r = name.startsWith('r:') ? readReference(value) : undefined
   return r === undefined || (r.external ? kindOfRelation(r.type) === 'hyperlink' && openTo.test(r.target) : openKinds.has(kindOfRelation(r.type)))
 }))
@@ -59,12 +60,20 @@ function cleaned(root: Element, deck: DeckReader): Element {
 }
 const hasTarget = (e: Element): boolean => [...everyElement(e)].some((x) => Object.entries(x.attributes).some(([name, value]) => name.startsWith('r:') && readReference(value) !== undefined))
 
-export function cleanPart(part: Part, deck: DeckReader): Part | undefined {
+const isPicture = (type: string): boolean => type.startsWith('image/')
+const bytesAt = (deck: DeckReader, value: string): Uint8Array | undefined => { const r = readReference(value), its = r === undefined || r.external ? undefined : deck.part(r.target)?.content; return its?.kind === 'bytes' ? its.bytes : undefined }
+const numbersOf = (tree: Element): ReadonlySet<string> => new Set([...everyElement(tree)].flatMap((e) => (e.name.endsWith(':cNvPr') ? [e.attributes['id'] ?? ''] : [])))
+function withoutLostTiming(tree: Element): Element {
+  const here = numbersOf(tree)
+  return withChildren(tree, tree.children.filter((c) => !isElement(c) || c.name !== 'p:timing' || [...everyElement(c)].every((e) => e.attributes['spid'] === undefined || here.has(e.attributes['spid']))))
+}
+export const cleanPictures = (cut?: PictureCutter): ShownPictures => new ShownPictures('ppt/media', cut)
+export function cleanPart(part: Part, deck: DeckReader, pictures: ShownPictures): Part | undefined {
   if (!mayGo(part.type)) return undefined
   const type = part.type.replace(/^application\/vnd\.ms-powerpoint\.(\w+)\.macroEnabled\.main\+xml$/, 'application/vnd.openxmlformats-officedocument.presentationml.$1.main+xml')
   if (!part.type.endsWith('xml') || part.type === 'image/svg+xml') return { ...part, type, relations: [] }
   const tree = treeOf(part), still = tree.name === 'p:sld' ? withChildren(tree, tree.children.filter((c) => !isElement(c) || c.name !== 'p:timing' || !hasTarget(c))) : tree
-  const next = withTree(part, cleaned(still, deck)), relations = next.relations.filter((r) => r.referenced || (!r.external && kindOfRelation(r.type) !== 'slide' && mayGo(deck.part(r.target)?.type ?? '')))
+  const shown = pictures.shown(cleaned(still, deck), (value) => bytesAt(deck, value), (path) => referenceTo(relationTypes.image, path)), next = withTree(part, tree.name === 'p:sld' ? withoutLostTiming(shown) : shown), relations = next.relations.filter((r) => r.referenced || (!r.external && kindOfRelation(r.type) !== 'slide' && !isPicture(deck.part(r.target)?.type ?? '') && mayGo(deck.part(r.target)?.type ?? '')))
   return { ...next, type, relations, content: next.content.kind === 'tree' ? { ...next.content, original: undefined } : next.content }
 }
 export function cleanRoot(deck: DeckReader): { readonly root: Part; readonly core: Part; readonly corePath: string } {

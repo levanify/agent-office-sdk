@@ -1,3 +1,4 @@
+import type { PictureCutter } from '@office/draw'
 import { refuse, type Refusal } from '@office/core'
 import { BrokenXml, NotAnOfficeFile } from '@office/ooxml'
 import type { DeckReader } from '../model/deck.ts'
@@ -28,8 +29,8 @@ const forms: readonly { readonly says: string; readonly type: string; readonly e
   { says: 'slideshow.macroEnabled', type: 'application/vnd.ms-powerpoint.slideshow.macroEnabled.12', ending: 'ppsm' }, { says: 'presentationml.template', type: 'application/vnd.openxmlformats-officedocument.presentationml.template', ending: 'potx' },
   { says: 'presentationml.slideshow', type: 'application/vnd.openxmlformats-officedocument.presentationml.slideshow', ending: 'ppsx' },
 ]
-export function writeOffice(deck: DeckReader, { copy, format, fits }: { readonly copy: 'full' | 'clean' | 'numbers'; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly fits?: readonly TextFit[] }): Left | Refusal {
+export function writeOffice(deck: DeckReader, { copy, format, fits, cut }: { readonly copy: 'full' | 'clean' | 'numbers'; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly fits?: readonly TextFit[]; readonly cut?: PictureCutter }): Left | Refusal {
   if (format === 'csv') return refuse('invalid', 'A deck cannot be a csv file. Ask for office, pdf or png')
   const full = copy === 'full', main = deck.part(deck.main)?.type ?? '', said = full ? main : main.replace(/vnd\.ms-powerpoint\.(\w+)\.macroEnabled/, 'presentationml.$1'), { type, ending } = forms.find((f) => said.includes(f.says)) ?? { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', ending: 'pptx' }
-  return { bytes: writeDeck(deck, { copy: full ? 'full' : 'clean', fits }).bytes, type, ending, notCurrent: notCurrent(deck) }
+  return { bytes: writeDeck(deck, { copy: full ? 'full' : 'clean', fits, cut }).bytes, type, ending, notCurrent: notCurrent(deck) }
 }

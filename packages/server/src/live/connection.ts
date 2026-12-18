@@ -1,4 +1,4 @@
-import { FromBrowser, isRefusal, placeFrom, type Change, type FromServer, type PersonHere, type Refusal, type Role } from '@office/core'
+import { atLeast, FromBrowser, isRefusal, placeFrom, type Change, type FromServer, type PersonHere, type Refusal, type Role } from '@office/core'
 import { z } from 'zod'
 import type { Opened } from '../artifacts/keeper.ts'
 import type { OpenFile } from '../artifacts/open-file.ts'
@@ -103,11 +103,12 @@ export class Connection {
   heard(change: Change, file: OpenFile): void {
     const role = this.#role
     if (this.#unsure > 0 || role === undefined || change.revision <= this.#revision) return
+    if (this.#here?.branch !== 'main' && this.#here?.who.person_id !== change.by) { this.unsure(); return }
     const turn = this.#turns.get(change.changeId), recorded = file.changeFor(change.recorded, role)
     this.#turns.delete(change.changeId)
     if (recorded === 'open it again') { this.close('restored'); return }
     this.#revision = change.revision
-    this.say({ kind: 'changed', change: { ...change, recorded }, ...(turn === undefined ? {} : { yours: turn }) })
+    this.say({ kind: 'changed', change: shownTo(role, { ...change, recorded }), ...(turn === undefined ? {} : { yours: turn }) })
   }
   async #change(here: Here, message: Extract<FromBrowser, { readonly kind: 'change' }>, ended: Refusal | undefined): Promise<void> {
     this.#turns.set(message.changeId, message.turn)
@@ -118,8 +119,8 @@ export class Connection {
       this.say({ kind: 'refused', turn: message.turn, reason: answer.refused, message: answer.message })
     } else if (answer.before) {
       this.#turns.delete(message.changeId)
-      const recorded = answer.file.changeFor(answer.change.recorded, this.#role ?? 'viewer')
-      if (recorded !== 'open it again') this.say({ kind: 'changed', change: { ...answer.change, recorded }, yours: message.turn })
+      const role = this.#role ?? 'viewer', recorded = answer.file.changeFor(answer.change.recorded, role)
+      if (recorded !== 'open it again') this.say({ kind: 'changed', change: shownTo(role, { ...answer.change, recorded }), yours: message.turn })
     }
   }
   async #hold(here: Here, turn: number, text: string): Promise<void> {
@@ -128,4 +129,5 @@ export class Connection {
     this.say({ kind: 'refused', turn, reason: answer.reason, message: answer.message, place: text, ...(answer.by === undefined ? {} : { by: answer.by }) })
   }
 }
+const shownTo = (role: Role, change: Change): Change => (atLeast(role, 'editor') ? change : { ...change, says: '', undoes: [] })
 function readText(text: string): unknown { try { return Json.parse(JSON.parse(text)) } catch (error) { throw new Error('A browser sent something that is not JSON', { cause: error }) } }

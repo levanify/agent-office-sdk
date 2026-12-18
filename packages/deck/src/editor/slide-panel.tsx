@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Colours, Press, usePart } from '@office/draw/editor'
-import { Chosen, Empty, Part, Tick, Written, type Open } from './panel-fields.tsx'
+import { Chosen, Colours, Empty, Part, Press, Tick, usePart, Written } from '@office/draw/editor'
+import type { Open } from './panel-fields.tsx'
 import { setBackground, setFooter, setSlide } from './raw-edits.ts'
 import { inkFor, useTheme } from './theme-ink.ts'
 

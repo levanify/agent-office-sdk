@@ -41,7 +41,7 @@ export function pressed(view: SheetView, event: Keys): void {
   const field = fieldOf(view.state)
   if (field !== undefined) { fieldKeys(view, event, field); return }
   if (view.state.doing.kind === 'dragging') { if (event.key === 'Escape') take(event, () => { view.send({ kind: 'cancel' }) }); return }
-  if (view.drawing !== undefined && drawingKeys(view, event, view.drawing)) return
+  if (view.drawing !== undefined && drawingKeys(view, event)) return
   gridKeys(view, event)
 }
 const everywhere: readonly CommandName[] = ['find', 'undo', 'redo']
@@ -54,10 +54,14 @@ export function pressedInPanel(view: SheetView, event: KeyboardEvent<HTMLElement
   event.preventDefault()
   run(view, name)
 }
-function drawingKeys(view: SheetView, event: Keys, id: string): boolean {
+function drawingKeys(view: SheetView, event: Keys): boolean {
   if (event.key === 'Escape') { take(event, () => { view.chooseDrawing(undefined) }); return true }
+  const way = arrows[event.key], mod = event.ctrlKey || event.metaKey, by = mod ? 1 : 8
+  if (way !== undefined && !event.shiftKey && !event.altKey) { take(event, () => { if (view.canEdit) view.drawings.nudge(way === 'left' ? -by : way === 'right' ? by : 0, way === 'up' ? -by : way === 'down' ? by : 0) }); return true }
+  if (event.key === 'Enter' && !mod) { take(event, () => { if (view.panel !== 'drawing') view.openPanel('drawing') }); return true }
+  if (mod && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'd') { take(event, () => { if (view.canEdit) view.drawings.duplicate() }); return true }
   if (event.key !== 'Delete' && event.key !== 'Backspace') return false
-  take(event, () => { if (view.edit([{ edit: 'deleteShapes', sheet: view.sheet.name, shapes: [id] }], 'Delete a drawing')) view.chooseDrawing(undefined) })
+  take(event, () => { if (view.canEdit) view.drawings.remove(); else view.say('You can look at this file, and not change it') })
   return true
 }
 function page(view: SheetView, from: Spot, way: 1 | -1, across: boolean): Spot {

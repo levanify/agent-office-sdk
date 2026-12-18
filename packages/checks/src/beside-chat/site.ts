@@ -1,0 +1,85 @@
+import { mkdtemp, rm } from 'node:fs/promises'
+import { createServer } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { scratchDatabase, startLocalDatabase, startServer, type ScratchDatabase, type StartOptions, type Started } from '@office/server'
+import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core'
+import { startExampleChat } from '../../../../app/src/server/example-chat.ts'
+import { OfficeKey } from '../../../../app/src/server/example-people.ts'
+import { Browser as Visitor } from '../server/browser.ts'
+import { company, type Caller, type Company } from '../server/test-office.ts'
+import { builtPage } from './built-pages.ts'
+
+export async function freePort(): Promise<number> {
+  const server = createServer()
+  await new Promise<void>((go) => { server.listen(0, '127.0.0.1', go) })
+  const at = server.address()
+  await new Promise<void>((go) => { server.close(() => { go() }) })
+  return typeof at === 'object' && at !== null ? at.port : 0
+}
+async function ownDatabase(): Promise<ScratchDatabase> {
+  const owner = process.env['OFFICE_TEST_DATABASE'], there = owner === undefined ? await startLocalDatabase() : { owner, password: decodeURIComponent(new URL(owner).password) }
+  return scratchDatabase(there.owner, there.password, () => undefined)
+}
+export interface Window { readonly page: Page; readonly context: BrowserContext; readonly problems: readonly string[] }
+export interface Size { readonly width: number; readonly height: number }
+const usual: Size = { width: 1280, height: 800 }
+
+export class Site {
+  readonly address: string
+  readonly database: ScratchDatabase
+  readonly #options: StartOptions
+  readonly #folder: string
+  readonly #chrome: Browser
+  readonly #closing: (() => Promise<void>)[] = []
+  #started: Started | undefined
+  #acme: Company | undefined
+  private constructor(options: StartOptions, folder: string, database: ScratchDatabase, chrome: Browser) { this.#options = options; this.#folder = folder; this.database = database; this.#chrome = chrome; this.address = options.address }
+
+  static async open(wishes: Partial<StartOptions> = {}): Promise<Site> {
+    const [appFolder, database, chrome, folder, port] = await Promise.all([builtPage('app'), ownDatabase(), chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] }), mkdtemp(join(tmpdir(), 'beside-chat-')), freePort()])
+    const site = new Site({ address: `http://localhost:${port}`, port, host: '127.0.0.1', files: join(folder, 'files'), appFolder, database: { owner: database.owner, password: database.password }, report: (error) => { process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`) }, tell: () => undefined, ...wishes }, folder, database, chrome)
+    await site.start()
+    return site
+  }
+  get office(): Started['office'] { if (this.#started === undefined) throw new Error('The server is stopped'); return this.#started.office }
+  get firstLink(): string { return this.#started?.firstLink ?? '' }
+  get acme(): Company { if (this.#acme === undefined) throw new Error('Make the company first'); return this.#acme }
+  async found(): Promise<Company> { this.#acme = await company(this.office, 'acme'); return this.#acme }
+  async start(more: Partial<StartOptions> = {}): Promise<void> { this.#started = await startServer({ ...this.#options, ...more }) }
+  async stop(): Promise<void> { await this.#started?.office.close(); this.#started = undefined }
+
+  async window(size = usual, options: { readonly clipboard?: boolean } = {}): Promise<Window> {
+    const context = await this.#chrome.newContext({ viewport: size, ...(options.clipboard === true ? { permissions: ['clipboard-read', 'clipboard-write'] } : {}) }), page = await context.newPage(), problems: string[] = []
+    page.setDefaultTimeout(12_000)
+    page.on('pageerror', (error) => { problems.push(error.stack ?? error.message) })
+    page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()) })
+    return { page, context, problems }
+  }
+  async as(who: Caller, path = '/', size = usual): Promise<Window> {
+    const made = await this.window(size, { clipboard: true })
+    await made.context.addCookies([{ name: 'office', value: who.key, url: this.address }])
+    await made.page.goto(this.address + path)
+    return made
+  }
+  visitor(who: Caller): { readonly send: (method: string, path: string, body?: unknown) => ReturnType<Visitor['send']> } {
+    const visitor = new Visitor(this.address)
+    return { send: (method, path, body) => visitor.send(method, path, body, { cookie: `office=${who.key}` }) }
+  }
+  async signingKey(name = 'Example chat'): Promise<OfficeKey> { return OfficeKey.parse((await this.visitor(this.acme.boss).send('POST', '/v1/signing-keys', { name })).json) }
+  async chat(person = { id: 'user-7', name: 'Nia', email: 'nia@customer.test' }, pause?: () => Promise<void>): Promise<string> {
+    const port = await freePort(), key = await this.signingKey(), address = `http://localhost:${port}`
+    await this.stop()
+    await this.start({ alsoFrom: [...(this.#options.alsoFrom ?? []), address] })
+    const chat = await startExampleChat({ office: this.address, key, port, folder: await builtPage('chat'), person, ...(pause === undefined ? {} : { pause }), report: () => undefined })
+    this.#closing.push(chat.close)
+    return chat.address
+  }
+  async close(): Promise<void> {
+    await this.#chrome.close()
+    for (const close of this.#closing) await close()
+    await this.stop()
+    await this.database.drop()
+    await rm(this.#folder, { recursive: true, force: true })
+  }
+}

@@ -7,6 +7,7 @@ import { changeDigits } from './more-digits.ts'
 import { withinUsed } from './ground.ts'
 import { deleteCells, deleteColumns, deleteRows, fillCells, insertCells, insertColumns, insertRows, setFilter, setGroup, setHidden, setSheetView, setStyle, sort, type StyleChange } from './raw-edits.ts'
 import { boxOfPick, currentPick, isInside, isOneCell, type Pick } from './states/choosing.ts'
+import { inkSaid } from './rule-ink.ts'
 import type { SheetView } from './sheet-view.ts'
 
 export const addressesOf = (view: SheetView): readonly string[] => view.state.choice.picks.map((pick) => view.addressOf(pick))
@@ -15,6 +16,7 @@ const linesOf = (view: SheetView, of: 'rows' | 'columns'): readonly string[] => 
 const count = (box: Box, of: 'rows' | 'columns'): number => (of === 'rows' ? box.toRow - box.fromRow : box.toColumn - box.fromColumn) + 1
 
 export const restyle = (view: SheetView, style: StyleChange, says: string): void => { view.edit(addressesOf(view).map((range) => setStyle(range, style)), says) }
+export const recolour = (view: SheetView, of: 'font' | 'fill', colour: string | null): void => { const ink = colour === null ? null : inkSaid(view.book, colour); restyle(view, of === 'fill' ? { fill: ink } : { font: { colour: ink } }, of === 'fill' ? 'Fill colour' : 'Text colour') }
 export const refont = (view: SheetView, font: StyleChange, says: string): void => { restyle(view, { font }, says) }
 export function digits(view: SheetView, by: 1 | -1): void {
   const { style, cell } = view.look, value = shownValue(cell)
@@ -97,3 +99,4 @@ export function quickTotals(view: SheetView): readonly RawEdit[] {
   return [{ edit: 'setCells', at: addressOfBox(view, { fromRow: at.fromRow, toRow: at.fromRow, fromColumn: at.fromColumn, toColumn: at.fromColumn }), values: formulas }]
 }
 export const withSheet = (view: SheetView, text: string): string => { const plain = text.trim().replaceAll('$', ''); return readSpot(plain)?.sheet === undefined ? `${quotedSheet(view.sheet.name)}!${plain}` : plain }
+export const placeSaid = (view: SheetView, text: string): string => (view.book.names.some((n) => n.name.toLowerCase() === text.toLowerCase()) ? text : withSheet(view, text))

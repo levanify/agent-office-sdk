@@ -1,5 +1,5 @@
-import type { MouseEvent } from 'react'
-import { wordAround } from '@office/draw/editor'
+import type { MouseEvent, PointerEvent } from 'react'
+import { openLink, wordAround } from '@office/draw/editor'
 import type { Point } from '@office/draw/editor'
 import { gripAt } from './grips.ts'
 import type { DocView } from './doc-view.ts'
@@ -17,6 +17,7 @@ type Near = Pick<MouseEvent, 'clientX' | 'clientY'>
 const inside = ({ frame }: PictureHere, { x, y }: Point): boolean => x >= frame.x && x <= frame.x + frame.width && y >= frame.y && y <= frame.y + frame.height
 export class DeskPointer {
   readonly #view: DocView
+  #held = false
   constructor(view: DocView) { this.#view = view }
   #point(event: Near): Point | undefined { const { live } = this.#view; return live === undefined ? undefined : pointOnPage(live, this.#view.inScroller(event)) }
   #picture(at: Point): PictureHere | undefined { return picturesOnPage(this.#view.pages, at.page).findLast((p) => inside(p, at)) }
@@ -31,18 +32,22 @@ export class DeskPointer {
     if (border === undefined || id === undefined) return undefined
     return { drag: { kind: 'column', table: border.table, page: at.page, column: border.column, widths: widthsIn(doc, border.table), room: roomAt(doc, id).width, from: border.x, by: 0 }, cursor: 'col-resize' }
   }
+  readonly grab = (event: PointerEvent<HTMLElement>): void => {
+    const view = this.#view, at = this.#point(event), started = event.button !== 0 || at === undefined || event.detail > 1 || questionShown(view.state) !== undefined || this.#onBars(event) ? undefined : this.#drag(event, at)
+    this.#held = started !== undefined
+    if (started === undefined) return
+    view.writing.writer.settle()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    view.send({ kind: 'drag', drag: started.drag })
+  }
+  #onBars(event: Near): boolean { const { x, y } = this.#view.inScroller(event), { live } = this.#view; return live === undefined || x > live.width || y > live.height }
+  readonly letGo = (): void => { const { drag } = this.#view.state; this.#view.send({ kind: 'drop' }); if (drag !== undefined) this.#let(drag) }
+  readonly lost = (): void => { this.#held = false; this.#view.send({ kind: 'drop' }) }
   readonly down = (event: MouseEvent<HTMLElement>): void => {
-    const view = this.#view, at = this.#point(event), { currentTarget: room } = event, page = room.ownerDocument.defaultView
-    if (event.button !== 0 || page === null || questionShown(view.state) !== undefined || event.nativeEvent.offsetX > room.clientWidth + room.scrollLeft) return
-    view.say(undefined)
-    const started = at === undefined || event.detail > 1 ? undefined : this.#drag(event, at)
-    if (started !== undefined) {
-      event.preventDefault()
-      view.writing.writer.settle()
-      view.send({ kind: 'drag', drag: started.drag })
-      this.#follow(page)
-      return
-    }
+    const view = this.#view, at = this.#point(event)
+    if (event.button !== 0 || questionShown(view.state) !== undefined || this.#onBars(event)) return
+    if (view.notice !== undefined) view.say(undefined)
+    if (this.#held) { event.preventDefault(); view.takeKeys(); return }
     const picture = at === undefined || event.shiftKey ? undefined : this.#picture(at)
     if (picture !== undefined) {
       event.preventDefault()
@@ -54,21 +59,8 @@ export class DeskPointer {
     }
     if (view.state.picture !== undefined) view.send({ kind: 'choosePicture', picture: undefined })
     const spot = at === undefined ? undefined : view.writing.text().spotAt(at), link = spot === undefined ? undefined : linkAt(view.doc, spot)
-    if (link !== undefined && (event.metaKey || event.ctrlKey || !view.canEdit)) { event.preventDefault(); this.#openLink(link.to, page); return }
+    if (link !== undefined && (event.metaKey || event.ctrlKey || !view.canEdit)) { event.preventDefault(); if (/^(?:https?|mailto|tel):/i.test(link.target)) openLink(link.target); else view.goToBookmark(link.target); return }
     view.writing.down(event)
-  }
-  #openLink(to: string, page: Window): void {
-    if (/^(?:https?|mailto|tel):/i.test(to)) { page.open(to, '_blank', 'noopener,noreferrer'); return }
-    this.#view.goToBookmark(to)
-  }
-  #follow(page: Window): void {
-    const view = this.#view, life = view.lifetime.child()
-    life.listen<WindowEventMap, 'mousemove'>(page, 'mousemove', (event) => {
-      const at = this.#point(event), { drag } = view.state
-      if (drag === undefined) { life.close(); return }
-      if (at !== undefined && at.page === drag.page) view.send({ kind: 'dragOn', with: { kind: 'to', x: at.x, y: at.y, free: event.shiftKey } })
-    })
-    life.listen<WindowEventMap, 'mouseup'>(page, 'mouseup', () => { const { drag } = view.state; life.close(); view.send({ kind: 'drop' }); if (drag !== undefined) this.#let(drag) })
   }
   #let(drag: Dragging): void {
     const view = this.#view, near = (n: number): number => Math.round(n * 10) / 10
@@ -77,8 +69,9 @@ export class DeskPointer {
     if (drag.kind === 'move') { if (Math.hypot(now.x - was.x, now.y - was.y) >= 1) view.edit([setPosition([drag.picture], { x: near(now.x), y: near(now.y) })], 'Move a picture'); return }
     if (Math.abs(now.width - was.width) + Math.abs(now.height - was.height) >= 0.5) view.edit([setPosition([drag.picture], { width: near(now.width), height: near(now.height) })], 'Change the size of a picture')
   }
-  readonly move = (event: MouseEvent<HTMLElement>): void => {
-    const { currentTarget: room } = event, at = this.#point(event)
+  readonly move = (event: PointerEvent<HTMLElement>): void => {
+    const { currentTarget: room } = event, at = this.#point(event), { drag: held } = this.#view.state
+    if (held !== undefined) { if (at?.page === held.page) this.#view.send({ kind: 'dragOn', with: { kind: 'to', x: at.x, y: at.y, free: event.shiftKey } }); return }
     if (event.buttons !== 0 || at === undefined) return
     const drag = this.#drag(event, at)?.cursor, cursor = drag ?? (this.#picture(at) !== undefined ? 'default' : this.#onLink(at, event) ? 'pointer' : '')
     if (room.style.cursor !== cursor) room.style.cursor = cursor

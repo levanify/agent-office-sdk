@@ -7,9 +7,13 @@ const Organisation = giving({ id: z.string(), name: z.string() })
 const Someone = giving({ id: z.string(), name: z.string(), email: z.string(), colour: z.string() })
 const MeReply = giving({ person: Someone, organisation: Organisation, administrator: z.boolean(), generation: z.string(), mcp: z.string().optional(), myFiles: z.string().optional(), notice: z.string().optional() })
 const ArrivalReply = giving({ arrival: z.string().optional(), organisations: z.array(Organisation) })
-const PeopleReply = giving({ people: z.array(giving({ ...Someone.shape, administrator: z.boolean().optional() })), teams: z.array(Organisation), members: z.array(giving({ team_id: z.string(), person_id: z.string() })) })
+const PeopleReply = giving({ people: z.array(giving({ ...Someone.shape, administrator: z.boolean().optional() })), teams: z.array(Organisation), members: z.array(giving({ team_id: z.string(), person_id: z.string() })), left: z.array(giving({ id: z.string(), name: z.string(), email: z.string() })).default([]) })
 const AccessReply = giving({ restricted: z.boolean().optional(), people: z.array(giving({ id: z.string(), name: z.string(), email: z.string().optional(), kind: z.string().optional(), role: z.enum(roles), from: z.string().optional() })) })
 const KeysReply = giving({ keys: z.array(giving({ id: z.string(), name: z.string(), kind: z.string().optional(), onlyReads: z.boolean(), startedAt: z.string().optional(), endsAt: z.string().optional(), thisOne: z.boolean().optional() })) })
+const WaysReply = giving({ with: z.array(giving({ name: z.string(), title: z.string(), address: z.string() })) })
+const SigningKeysReply = giving({ keys: z.array(giving({ id: z.string(), name: z.string(), madeBy: z.string(), madeAt: z.string() })) })
+const NewSigningKey = giving({ id: z.string(), algorithm: z.string(), issuer: z.string(), audience: z.string(), privateKey: z.string().optional() })
+const OwnerlessReply = giving({ files: z.array(giving({ id: z.string(), title: z.string() })) })
 const NewKeyReply = giving({ key: z.string() })
 const InvitesReply = giving({ invites: z.array(giving({ id: z.string(), email: z.string(), administrator: z.boolean(), endsAt: z.string().optional(), usedAt: z.string().optional() })) })
 const InviteReply = giving({ url: z.string() })
@@ -22,6 +26,10 @@ export type Arrival = z.infer<typeof ArrivalReply>
 export type People = z.infer<typeof PeopleReply>
 export type Access = z.infer<typeof AccessReply>
 export type Key = z.infer<typeof KeysReply>['keys'][number]
+export type Way = z.infer<typeof WaysReply>['with'][number]
+export type SigningKey = z.infer<typeof SigningKeysReply>['keys'][number]
+export type NewSigningKey = z.infer<typeof NewSigningKey>
+export type Ownerless = z.infer<typeof OwnerlessReply>['files'][number]
 export type Invite = z.infer<typeof InvitesReply>['invites'][number]
 export interface ApprovalShown { readonly id: string; readonly state: string; readonly says: string; readonly askedBy: string | undefined; readonly app: string | undefined; readonly items: readonly { readonly name: string; readonly detail: string }[] }
 export type { Role }
@@ -52,6 +60,13 @@ export class PersonPages {
   readonly keys = async (): Promise<readonly Key[]> => (await this.#get('/v1/keys', KeysReply)).keys
   readonly makeKey = async (name: string, onlyReads: boolean): Promise<string> => (await this.#post('/v1/keys', { name, onlyReads }, NewKeyReply)).key
   readonly endKey = async (id: string): Promise<void> => { await this.#calls.send({ method: 'DELETE', path: `/v1/keys/${encodeURIComponent(id)}` }) }
+  readonly signingKeys = async (): Promise<readonly SigningKey[]> => (await this.#get('/v1/signing-keys', SigningKeysReply)).keys
+  readonly makeSigningKey = (name: string): Promise<NewSigningKey> => this.#post('/v1/signing-keys', { name }, NewSigningKey)
+  readonly endSigningKey = async (id: string): Promise<void> => { await this.#calls.send({ method: 'DELETE', path: `/v1/signing-keys/${encodeURIComponent(id)}` }) }
+  readonly letBack = async (person: string): Promise<void> => { await this.#post(`/v1/people/${encodeURIComponent(person)}/back`, {}, Done) }
+  readonly ownerless = async (): Promise<readonly Ownerless[]> => (await this.#get('/v1/ownerless', OwnerlessReply)).files
+  readonly giveOwner = async (id: string, person: string): Promise<void> => { await this.#post(`/v1/ownerless/${encodeURIComponent(id)}`, { person }, Done) }
+  readonly ways = async (): Promise<readonly Way[]> => (await this.#get('/v1/sign-in', WaysReply)).with
   readonly invites = async (): Promise<readonly Invite[]> => (await this.#get('/v1/invites', InvitesReply)).invites
   readonly invite = async (email: string, administrator: boolean): Promise<string> => (await this.#post('/v1/invites', { email, administrator }, InviteReply)).url
   readonly endInvite = async (id: string): Promise<void> => { await this.#calls.send({ method: 'DELETE', path: `/v1/invites/${encodeURIComponent(id)}` }) }

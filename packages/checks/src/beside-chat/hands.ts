@@ -1,0 +1,28 @@
+import type { Page } from 'playwright-core'
+import { expect } from 'vitest'
+import { z } from 'zod'
+import { listIn, type Caller } from '../server/test-office.ts'
+
+const Any = z.record(z.string(), z.unknown())
+export async function until<T>(read: () => Promise<T>, expected: unknown, seconds = 10): Promise<void> {
+  const end = Date.now() + seconds * 1_000
+  for (;;) {
+    const now = await read()
+    try { expect(now).toEqual(expected); return } catch (error) { if (Date.now() > end) throw error }
+    await new Promise((go) => { setTimeout(go, 60) })
+  }
+}
+export const cellsOf = async (who: Caller, id: string, place: string): Promise<readonly unknown[]> => listIn(await who.read(id, { place }), 'cells', z.array(Any)).map((row) => row.map((cell) => cell['value']))
+export async function toCell(page: Page, place: string): Promise<void> {
+  const box = page.getByLabel('Go to a cell or a name')
+  await box.fill(place)
+  await box.press('Enter')
+}
+export class Gate {
+  #open: (() => void) | undefined
+  readonly wait = (): Promise<void> => new Promise((go) => { this.#open = go })
+  async pass(): Promise<void> { await until(() => Promise.resolve(this.#open !== undefined), true); this.#open?.(); this.#open = undefined }
+}
+export const tabs = (page: Page): Promise<readonly string[]> => page.getByRole('navigation', { name: 'Open files' }).locator('.ao-open-name').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label') ?? one.textContent ?? ''))
+export const isShown = (page: Page): Promise<string> => page.locator('.ao-open-tab[data-here="yes"]').innerText()
+export const saved = async (page: Page): Promise<void> => { await page.getByRole('status', { name: 'Everything is saved on the server' }).waitFor() }

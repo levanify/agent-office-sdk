@@ -20,6 +20,7 @@ export interface TypeDefinition<Name extends string, Reader, Writer extends Read
   readonly settle: (state: Writer, context: SettleContext) => Settled | undefined
   readonly putResults: (state: Writer, results: unknown) => void
   readonly startFrom?: (state: Writer, results: unknown) => void
+  readonly midway?: { readonly neededBy: (edit: string) => boolean; readonly joined: (state: Reader, all: readonly Settled[]) => Settled }
   readonly begin?: (state: Writer) => void
 }
 export interface SettleContext {

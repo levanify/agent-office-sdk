@@ -18,7 +18,7 @@ export function WritingField({ writer, says, mayWrite, onKeys }: Open): ReactNod
   const press = (event: KeyboardEvent<HTMLTextAreaElement>): void => { if (event.nativeEvent.isComposing || onKeys?.(event) !== true) writer.pressed(event) }
   return <>
     <textarea ref={field} className="ao-writing-field" style={mark === undefined ? undefined : { left: mark.x, top: mark.y, height: mark.height }} aria-label={says} aria-multiline="true" readOnly={!mayWrite} spellCheck={false} autoComplete="off" autoCorrect="off" autoCapitalize="off" rows={1}
-      onKeyDown={press} onInput={writer.fieldChanged} onSelect={writer.selected} onCompositionStart={writer.composeBegan} onCompositionEnd={writer.composeEnded} onFocus={() => { writer.focusChanged(true) }} onBlur={() => { writer.focusChanged(false) }} onCopy={(event) => { take(event, false) }} onCut={(event) => { take(event, mayWrite) }} onPaste={paste} />
+      onKeyDown={press} onInput={writer.fieldChanged} onSelect={writer.selected} onCompositionStart={writer.composeBegan} onCompositionEnd={writer.composeEnded} onCopy={(event) => { take(event, false) }} onCut={(event) => { take(event, mayWrite) }} onPaste={paste} />
     {mayWrite ? <Caret writer={writer} /> : null}
   </>
 }

@@ -10,14 +10,20 @@ import type { TextStyleInput } from '../model/style-input.ts'
 import { deskEdge, deskOf, frameOnDesk, heldAt, leastZoom, mostZoom, pagesSeen, pixelsPerPoint, scrollForHeld, scrollToShow, type Desk, type Held } from './desk.ts'
 import { DocPictures } from './doc-pictures.ts'
 import { DocWriting } from './doc-writing.ts'
+import { edgesOf } from './edge-facts.ts'
+import { OutlineFacts } from './outline-facts.ts'
 import { LookReader, type Look } from './look-reader.ts'
 import { MarginMarks } from './margin-marks.ts'
+import { bookmarkSpot } from './link-target.ts'
+import { pictureSpot } from './pictures-on-page.ts'
 import { PageSource, sizesOf, type LaidPages } from './page-source.ts'
 import { ParagraphOrder, type Flow } from './paragraph-order.ts'
+import { wordsLost } from './words-lost.ts'
 import { putFiles } from './put-files.ts'
 import { setList, setParagraphStyle, setTableCells } from './raw-edits.ts'
 import { documentEditor, questionShown, type DocumentEditing, type EditingEvent } from './states/document-editor.ts'
 import { reached, spotAfter, type After } from './stretch-edits.ts'
+import { StyleNames, type StyleFacts } from './style-names.ts'
 import { styleEdits } from './style-edits.ts'
 
 export type PanelName = 'styles' | 'paragraph' | 'outline' | 'find' | 'comments' | 'changes' | 'links' | 'sources' | 'checks' | 'page' | 'edges' | 'table' | 'picture' | 'notes'
@@ -39,6 +45,9 @@ export class DocView {
   readonly #source: PageSource
   readonly #order = new ParagraphOrder()
   readonly #looks = new LookReader()
+  readonly #names = new StyleNames()
+  readonly #outline = new OutlineFacts()
+  #notExact: readonly string[] = []
   #lifetime = new Lifetime()
   #ask: () => void = () => undefined
   #state: DocumentEditing = documentEditor.start(undefined)
@@ -59,6 +68,7 @@ export class DocView {
   #anchors: readonly Anchor[] = []
   #keep = false
   #wish: { readonly kind: 'to'; readonly x: number; readonly y: number } | { readonly kind: 'spot'; readonly spot: Spot } | { readonly kind: 'held'; readonly held: Held } | undefined
+  #comment: string | undefined
   #found: readonly Found[] = []
   #foundNow = -1
   #going = false
@@ -79,6 +89,11 @@ export class DocView {
   get desk(): Desk | undefined { return this.#desk }
   get live(): Desk | undefined { return this.#desk === undefined || this.#scroller === undefined ? this.#desk : { ...this.#desk, ...scrolledTo(this.#scroller) } }
   get pages(): LaidPages { return this.#source.pages(this.doc, this.writing.typing, this.#lastSeen) }
+  get styles(): StyleFacts { return this.#names.read(this.doc.formatting.sheet) }
+  get pageNumbers(): ReadonlyMap<string, string> { return this.#outline.numbers(this) }
+  get headingNow(): string | undefined { return this.#outline.headingAt(this) }
+  get notExact(): readonly string[] { return this.#notExact }
+  get commentShown(): string | undefined { return this.#comment }
   get laidOut(): boolean { return this.#source.done }
   get #lastSeen(): number { return this.#desk === undefined ? 1 : pagesSeen(this.#desk).at(-1)?.index ?? 0 }
   get panel(): PanelName | undefined { return this.#panel }
@@ -116,14 +131,15 @@ export class DocView {
     lifetime.listen<DocumentEventMap, 'visibilitychange'>(root.ownerDocument, 'visibilitychange', this.#ask)
     this.#hostChanged()
     this.#ask()
-    this.#wantFonts()
+    this.#wantFonts(lifetime)
     if (nothingHasKeys()) this.takeKeys()
     return () => { this.host.release(); lifetime.close() }
   }
-  #wantFonts(): void {
+  #wantFonts(lifetime: Lifetime): void {
     const { formatting } = this.doc, names = new Set<string>([formatting.sheet.theme.major.latin, formatting.sheet.theme.minor.latin].filter((n) => n !== ''))
     for (const path of this.doc.paths) if (/(?:document|styles|numbering|fontTable)\.xml$/.test(path)) JSON.stringify(this.doc.tree(path), (key, value: unknown) => { if (/^w:(?:ascii|hAnsi|cs|eastAsia)$/.test(key) && typeof value === 'string' && value !== '') names.add(value); return value })
-    const again = (): void => { if (!this.#lifetime.open) return; this.#source.forget(); this.#looks.forget(); this.followers.tell('state'); this.ask() }, report = (): void => { this.say('We could not load every font of this document. Some text is drawn with another font') }
+    const again = (): void => { if (!lifetime.open) return; this.#source.forget(); this.#looks.forget(); this.followers.tell('state'); this.ask() }, report = (): void => { this.say('We could not load every font of this document. Some text is drawn with another font') }
+    lifetime.until(this.fonts.whenLate(again))
     this.fonts.want([...names]).then(again, report)
   }
   readonly canvas = (element: HTMLCanvasElement): (() => void) => { this.#canvas = element; return () => { this.#canvas = undefined } }
@@ -187,6 +203,8 @@ export class DocView {
     this.#paint.pages(this, this.#canvas, desk, laid)
     this.#paint.marks(this, this.#marks, desk, laid)
     this.#anchors = this.#anchorsNow(desk)
+    const more = pagesSeen(desk).flatMap((p) => laid.page(p.index)?.notExact ?? []).filter((says) => !this.#notExact.includes(says))
+    if (more.length > 0) this.#notExact = [...new Set([...this.#notExact, ...more])]
     this.#pageNow = pagesSeen({ ...desk, y: desk.y + desk.height / 3, height: 1 })[0]?.index ?? pagesSeen(desk)[0]?.index ?? 0
     this.margin.place(this, desk, laid)
     this.writing.writer.drawn()
@@ -242,10 +260,21 @@ export class DocView {
   readonly #hostChanged = (): void => {
     const view = this.host.view()
     if (view.version !== this.#version) { this.#version = view.version; this.#keep = true; this.writing.writer.fileChanged(); const { picture } = this.#state; if (picture !== undefined && blockIn(view.reader, placeFrom(picture)) === undefined) this.send({ kind: 'choosePicture', picture: undefined }) }
-    for (const { turn, says, message } of view.lost) if (!this.#state.questions.some((q) => q.kind === 'lost' && q.turn === turn)) this.send({ kind: 'ask', question: { kind: 'lost', turn, says, message } })
+    for (const { turn, says, message, edits } of view.lost) if (!this.#state.questions.some((q) => q.kind === 'lost' && q.turn === turn)) this.send({ kind: 'ask', question: { kind: 'lost', turn, says, message, text: wordsLost(edits) } })
     if (view.goTo !== undefined && view.goTo.turn !== this.#went) { this.#went = view.goTo.turn; this.goToPlace(view.goTo.place) }
     this.followers.tell('state')
     this.ask()
+  }
+  readonly showComment = (comment: string | undefined): void => { this.#comment = comment; if (this.#panel !== 'comments') this.openPanel('comments'); else this.followers.tell('state'); this.ask() }
+  readonly chooseNear = ({ address, block }: { readonly address: string; readonly block: string }): void => { const spot = pictureSpot(this.doc, address); this.writing.writer.choose(spot ?? { block, at: 0 }); this.send({ kind: 'choosePicture', picture: address }) }
+  readonly goToBookmark = (target: string): void => { const spot = bookmarkSpot(this.doc, target); if (spot === undefined) this.say('That place is not in the file any more'); else this.choose({ from: spot, to: spot }) }
+  readonly goToNote = (note: string): void => { const id = readBlockId(note), e = id === undefined ? undefined : this.doc.find(id), first = e === undefined ? undefined : firstParagraph(e); if (first !== undefined) this.choose({ from: { block: first, at: 0 }, to: { block: first, at: 0 } }) }
+  readonly enterEdge = (kind: 'header' | 'footer', pages: 'others' | 'first' | 'even'): void => { const { first } = edgesOf(this.doc, this.look.section)[kind][pages]; if (first !== undefined) this.choose({ from: { block: first, at: 0 }, to: { block: first, at: 0 } }) }
+  readonly backToBody = (): void => {
+    const page = this.#desk?.pages[this.#pageNow], line = page === undefined ? undefined : this.pages.linesOn(page.index).find((l) => l.part === 'body'), block = line?.block ?? this.body.ids[0]
+    if (block !== undefined) this.writing.writer.choose({ block, at: line?.from ?? 0 })
+    this.ask()
+    this.takeKeys()
   }
   readonly hold = (block: string): void => {
     const id = readBlockId(block)
@@ -301,7 +330,7 @@ export class DocView {
   readonly putFiles = (files: readonly File[], spot?: Spot): void => { putFiles(this, files, spot) }
   readonly showFound = (found: readonly Found[], now: number): void => { this.#found = found; this.#foundNow = now; this.ask() }
   readonly say = (notice: string | undefined): void => { this.#notice = notice; this.followers.tell('state') }
-  readonly openPanel = (panel: PanelName | undefined): void => { this.#panel = panel === this.#panel ? undefined : panel; this.followers.tell('state'); if (this.#panel === undefined) this.takeKeys() }
+  readonly openPanel = (panel: PanelName | undefined): void => { this.#panel = panel === this.#panel ? undefined : panel; if (this.#panel !== 'find') this.#found = []; if (this.#panel !== 'comments') this.#comment = undefined; this.ask(); this.followers.tell('state'); if (this.#panel === undefined) this.takeKeys() }
   readonly openDialog = (dialog: DialogName | undefined): void => { this.writing.writer.settle(); this.#dialog = dialog; this.followers.tell('state'); if (dialog === undefined) this.takeKeys() }
   readonly openMenu = (menu: MenuShown | undefined): void => { this.#menu = menu; this.followers.tell('state'); if (menu === undefined) this.takeKeys() }
   readonly pagePoint = (at: { readonly x: number; readonly y: number }): { readonly x: number; readonly y: number } => (this.#scroller === undefined ? at : onPage(this.#scroller, at))

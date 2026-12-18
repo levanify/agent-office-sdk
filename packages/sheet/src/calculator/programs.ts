@@ -25,10 +25,17 @@ export const bindsWords = (tree: Tree): boolean => {
     case 'call': return tree.name === 'LET' || tree.name === 'LAMBDA' || tree.inputs.some(bindsWords)
   }
 }
+interface Prepared { readonly pattern: Pattern | undefined; readonly references: readonly Reference[]; readonly text: string }
 export class Patterns {
+  readonly #prepared = new WeakMap<Formula, Prepared>()
   readonly #known = new Map<string, { readonly pattern: Pattern | undefined }>()
   readonly find = (key: string): { readonly pattern: Pattern | undefined } | undefined => this.#known.get(key)
   readonly keep = (key: string, pattern: Pattern | undefined): void => { this.#known.set(key, { pattern }) }
+  readonly prepared = (formula: Formula, make: () => Prepared): Prepared => {
+    const known = this.#prepared.get(formula) ?? make()
+    this.#prepared.set(formula, known)
+    return known
+  }
 }
 export class Programs {
   readonly #cells: Cells
@@ -45,9 +52,9 @@ export class Programs {
     return made
   }
   program(formula: Formula, node: CellNode): Program {
-    const references = referencesIn(formula).map((r) => this.reference(r, node.at.sheet))
+    const { pattern, text, references: written } = this.#patterns.prepared(formula, () => ({ pattern: formula.kind === 'data_table' ? undefined : this.pattern(formula), references: referencesIn(formula), text: programText(formula) })), references = written.map((r) => this.reference(r, node.at.sheet))
     for (const value of references) for (const range of value instanceof Range ? [value] : value instanceof Several ? value.ranges : []) this.#link(range, node)
-    return { pattern: formula.kind === 'data_table' ? undefined : this.pattern(formula), references, text: programText(formula) }
+    return { pattern, references, text }
   }
   #link(range: Range, node: CellNode): void {
     if (range.cell > 0) this.#cells.node(range.cell)?.addUser(node)

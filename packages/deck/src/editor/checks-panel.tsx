@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { Press, usePartOfFile } from '@office/draw/editor'
+import { Empty, Part, Press, usePartOfFile } from '@office/draw/editor'
 import { findingKinds, slideFindings, type Finding, type FindingKind } from './deck-checks.ts'
-import { Empty, Part, type Open } from './panel-fields.tsx'
+import type { Open } from './panel-fields.tsx'
 import { Places } from './review-panels.tsx'
 import { slowly } from './slowly.ts'
 

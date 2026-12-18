@@ -22,7 +22,7 @@ function cleanPlot(plot: Plot): Plot {
     }
   }
 }
-const recomputed = (lines: NonEmpty<Group>, number: number, values: readonly Value[]): NonEmpty<Group> => each(lines, (g) => ({ ...g, series: each(g.series, (s) => (s.number === number ? { ...s, values: { ...s.values, values, from: undefined, formats: undefined } } : s)) }))
+const recomputed = (lines: NonEmpty<Group>, number: number, values: readonly Value[], format: string | undefined): NonEmpty<Group> => each(lines, (g) => ({ ...g, series: each(g.series, (s) => (s.number === number ? { ...s, values: { ...s.values, values, format: format ?? s.values.format, from: undefined, formats: undefined } } : s)) }))
 
 export function settled(spec: ChartSpec): Chart | Refusal<Wrong> {
   const numbers = new Set(seriesOf(spec).map((s) => s.number)), straights = spec.straights.filter((s) => numbers.has(s.series)).map((s) => (s.averageOf === undefined || numbers.has(s.averageOf) ? s : { series: s.series }))
@@ -31,10 +31,10 @@ export function settled(spec: ChartSpec): Chart | Refusal<Wrong> {
   if (plot.kind === 'axes') {
     const count = plot.rows.keys.length
     for (const s of straights) {
-      const lines = linesOf({ plot }), level = s.averageOf === undefined ? lines.find((l) => l.number === s.series)?.values.values.find((v) => v !== null) : straightValue(lines.find((l) => l.number === s.averageOf)?.values.values ?? [])
-      plot = { ...plot, groups: recomputed(plot.groups, s.series, Array.from({ length: count }, () => level ?? null)) }
+      const lines = linesOf({ plot }), of = lines.find((l) => l.number === s.averageOf)?.values, level = s.averageOf === undefined ? lines.find((l) => l.number === s.series)?.values.values.find((v) => v !== null) : straightValue(of?.values ?? [])
+      plot = { ...plot, groups: recomputed(plot.groups, s.series, Array.from({ length: count }, () => level ?? null), of?.format) }
     }
-    if (finance?.kind === 'stacked_totals') plot = { ...plot, groups: recomputed(plot.groups, finance.total, totalValues(stackedLines({ plot }), count)) }
+    if (finance?.kind === 'stacked_totals') plot = { ...plot, groups: recomputed(plot.groups, finance.total, totalValues(stackedLines({ plot }), count), stackedLines({ plot })[0]?.format) }
     if (finance?.kind === 'growth') { const own = plot, given = givenLines({ ...spec, finance, straights, plot }); plot = { ...plot, groups: each(plot.groups, (g) => ({ ...g, series: each(g.series, (s) => (s.number === finance.arrow ? arrowAgain(s, own, finance, given) : s)) })) } }
   }
   const next = usualNext({ plot }), done = { ...spec, plot }

@@ -8,8 +8,8 @@ export const Artifact = z.object({
 export type Artifact = z.infer<typeof Artifact>
 
 export const artifact = defineTable('artifact', {
-  hold: { run: sql`select from artifact where id = ${given('id')} for no key update` },
-  keepStill: { run: sql`select from artifact where id = ${given('id')} for share` },
+  hold: { run: sql`select from artifact where id = ${given('id')} and (${given('everything')} or role_on(id) is not null) for no key update` },
+  keepStill: { run: sql`select from artifact where id = ${given('id')} and (${given('everything')} or role_on(id) is not null) for share` },
   one: { gives: Artifact, run: sql`select id, workspace_id, type, folder_id, title, revision, restricted, moved_in, gone, made_by, first_from, searched_to, server, server_number, coalesce(server_until > now(), false) as server_live, settled_on::text as settled_on, role_on(id) as role from artifact where id = ${given('id')}` },
   revisions: { gives: z.object({ id: z.string(), revision: count, gone: z.boolean() }), run: sql`select id, revision, gone from artifact where id = any (${given('ids')}) order by id for share` },
   saved: { run: sql`update artifact set revision = ${given('revision')}, changed_at = now(), server = ${given('server')}, server_number = ${given('number')}, server_until = now() + make_interval(secs => ${given('lease')}), settled_on = coalesce(${given('settled')}::date, settled_on) where id = ${given('id')} and revision = ${given('before')}` },

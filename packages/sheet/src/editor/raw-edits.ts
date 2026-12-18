@@ -1,4 +1,5 @@
 import type { RawEdit } from '@office/core'
+import type { chartKindNames } from '@office/draw/editor'
 import type { Typed } from './typed-text.ts'
 
 export type Written = Typed['value'] | { readonly kind: 'skip' }
@@ -35,7 +36,7 @@ export interface SortBy { readonly column: string; readonly descending: boolean 
 export const sort = (range: string, by: readonly SortBy[], headings: boolean): RawEdit => ({ edit: 'sort', range, by, headings })
 export interface FilterAsk { readonly column: string; readonly values?: readonly string[] | undefined; readonly blanks?: boolean | undefined; readonly conditions?: readonly { readonly is: string; readonly value: string }[] | undefined; readonly both?: boolean | undefined; readonly top?: number | undefined }
 export const setFilter = (range: string, columns: readonly FilterAsk[] | null): RawEdit => ({ edit: 'setFilter', range, columns })
-export const setHyperlink = (at: string, to: { readonly to: string } | { readonly place: string } | null): RawEdit => ({ edit: 'setHyperlink', at, ...(to ?? { to: null }) })
+export const setHyperlink = (at: string, to: StyleChange | null): RawEdit => ({ edit: 'setHyperlink', at, ...(to ?? { to: null }) })
 export const setNote = (cell: string, text: string | null): RawEdit => ({ edit: 'setNote', cell, text })
 export const addComment = (at: string, text: string): RawEdit => ({ edit: 'addComment', at, text })
 export const setPageSetup = (sheet: string, setup: StyleChange): RawEdit => ({ edit: 'setPageSetup', sheet, ...setup })
@@ -43,10 +44,25 @@ export const recalculate = (): RawEdit => ({ edit: 'recalculate' })
 export const replyToComment = (comment: string, text: string): RawEdit => ({ edit: 'replyToComment', comment, text })
 export const resolveComment = (comment: string, open: boolean): RawEdit => ({ edit: 'resolveComment', comment, open })
 export const deleteComment = (comment: string): RawEdit => ({ edit: 'deleteComment', comment })
-export const goalSeek = (cell: string, value: number, input: string): RawEdit => ({ edit: 'goalSeek', cell, value, input })
-export const chartKindNames = [
-  { value: 'column', says: 'Columns' }, { value: 'stacked_column', says: 'Stacked columns' }, { value: 'percent_column', says: 'Columns to 100%' }, { value: 'bar', says: 'Bars' }, { value: 'stacked_bar', says: 'Stacked bars' }, { value: 'line', says: 'Lines' }, { value: 'area', says: 'Area' }, { value: 'stacked_area', says: 'Stacked area' },
-  { value: 'pie', says: 'Pie' }, { value: 'doughnut', says: 'Doughnut' }, { value: 'combo', says: 'Columns and a line' }, { value: 'bridge', says: 'Bridge' }, { value: 'football_field', says: 'Football field' }, { value: 'stacked_with_totals', says: 'Stacked columns with totals' }, { value: 'growth_line', says: 'Columns with growth' },
-] as const
-export type ChartKindName = (typeof chartKindNames)[number]['value']
-export const addChart = (on: string, kind: ChartKindName, data: { readonly range: string; readonly seriesIn: 'rows' | 'columns' }, title: string): RawEdit => ({ edit: 'addChart', on, kind, data, ...(title === '' ? {} : { title }) })
+type To = StyleChange
+export const editComment = (comment: string, text: string): RawEdit => ({ edit: 'editComment', comment, text })
+export const goalSeek = (result: string, wanted: number, input: string): RawEdit => ({ edit: 'goalSeek', result, wanted, input })
+export const setConditionalFormats = (to: To): RawEdit => ({ edit: 'setConditionalFormats', ...to })
+export const setInputRule = (to: To): RawEdit => ({ edit: 'setInputRule', ...to })
+export const setSensitivityTable = (to: To): RawEdit => ({ edit: 'setSensitivityTable', ...to })
+export const setTable = (to: To): RawEdit => ({ edit: 'setTable', ...to })
+export const removeTable = (table: string): RawEdit => ({ edit: 'removeTable', table })
+export const protectSheet = (sheet: string, to: To): RawEdit => ({ edit: 'protectSheet', sheet, ...to })
+export const setCalculation = (to: To): RawEdit => ({ edit: 'setCalculation', ...to })
+export const setOutsideLinks = (workbook: string, become: 'values' | { readonly artifact: string }): RawEdit => ({ edit: 'setOutsideLinks', workbook, become })
+export const replaceText = (to: To): RawEdit => ({ edit: 'replaceText', ...to })
+export const linkTo = (at: string, artifact: string, address: string): RawEdit => ({ edit: 'linkTo', at, artifact, address })
+export const updateLinks = (links: 'all' | readonly string[]): RawEdit => ({ edit: 'updateLinks', links })
+export const removeLink = (at: string): RawEdit => ({ edit: 'removeLink', at })
+export const citeSource = (at: string, to: To): RawEdit => ({ edit: 'citeSource', at, ...to })
+export const removeSource = (at: string): RawEdit => ({ edit: 'removeSource', at })
+export const deleteShapes = (sheet: string, shapes: readonly string[]): RawEdit => ({ edit: 'deleteShapes', sheet, shapes })
+export const placeOnSheet = (shape: string, to: To): RawEdit => ({ edit: 'placeOnSheet', shape, ...to })
+export const copyChart = (chart: string, to: string): RawEdit => ({ edit: 'copyChart', chart, to })
+export type ChartKindName = keyof typeof chartKindNames
+export const addChart = (on: string, kind: ChartKindName, data: unknown, title: string): RawEdit => ({ edit: 'addChart', on, kind, data, ...(title === '' ? {} : { title }) })

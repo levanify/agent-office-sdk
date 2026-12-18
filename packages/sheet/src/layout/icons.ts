@@ -13,6 +13,7 @@ export function iconOf(value: number, limits: readonly number[], rule: FormatRul
   const found = icons[rule.reversed === true ? icons.length - 1 - at : at]
   return found === undefined ? undefined : { shape: found[0], colour: found[1] }
 }
+export const iconsNamed = (name: string): readonly Icon[] => (iconSets.get(name) ?? []).map(([shape, colour]) => ({ shape, colour }))
 const round = (radius: number): string => `M${8 - radius} 8C${8 - radius} ${8 - radius * 0.5523} ${8 - radius * 0.5523} ${8 - radius} 8 ${8 - radius}C${8 + radius * 0.5523} ${8 - radius} ${8 + radius} ${8 - radius * 0.5523} ${8 + radius} 8C${8 + radius} ${8 + radius * 0.5523} ${8 + radius * 0.5523} ${8 + radius} 8 ${8 + radius}C${8 - radius * 0.5523} ${8 + radius} ${8 - radius} ${8 + radius * 0.5523} ${8 - radius} 8Z`
 function slice(quarters: number): string {
   let path = 'M8 8L8 2'

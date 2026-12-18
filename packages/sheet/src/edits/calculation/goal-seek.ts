@@ -28,10 +28,11 @@ export const goalSeek = defineEdit<WorkbookReader, Workbook>()({
   }),
   stored: record({ input: Cell, found: Amount, result: Cell, wanted: Amount, linksMayGo: z.boolean().optional() }),
   refuses: ['deleted', 'not_allowed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'not_connected', 'unknown_number', 'not_found'],
-  resolve: (book, { result, wanted, input, close = Math.max(1e-9, Math.abs(wanted) * 1e-6), from = Number.NEGATIVE_INFINITY, to = Number.POSITIVE_INFINITY, tries = 200, linksMayGo }) => {
+  resolve: (book, { result, wanted, input, close = Math.max(1e-9, Math.abs(wanted) * 1e-6), from = Number.NEGATIVE_INFINITY, to = Number.POSITIVE_INFINITY, tries = 200, linksMayGo }, { leaveToServer }) => {
     const goal = locateCell(book, result), source = locateCell(book, input), calculator = calculatorOf(book)
     if (isRefusal(goal)) return goal
     if (isRefusal(source)) return source
+    if (calculator === undefined) leaveToServer?.()
     if (calculator?.settled !== true) return refuse('invalid', 'Send goalSeek by itself. It starts from the numbers as they are, and an edit before it in the same batch has changed them')
     const at = { sheet: goal.sheet.id, row: goal.area.fromRow, column: goal.area.fromColumn }, into = { sheet: source.sheet.id, row: source.area.fromRow, column: source.area.fromColumn }
     const here = goal.sheet.cell(at.row, at.column), there = source.sheet.cell(into.row, into.column), start = shownValue(there) ?? 0, name = nameOf(goal.sheet, goal.box)

@@ -5,7 +5,7 @@ import type { ChangedPlace, CitedFile, CopyOf, Difference, GuardedPart, PlacedLi
 export interface OpenFile {
   readonly type: FileKind
   readonly request: (edits: readonly RawEdit[], context: Context, settle: SettleContext, guard?: Guard) => Recorded | Attempt
-  readonly accept: (edits: readonly StoredEdit[], settle: SettleContext, guard?: Guard, from?: 'person' | 'undo') => Recorded | Attempt
+  readonly accept: (edits: readonly StoredEdit[], settle: SettleContext, guard?: Guard, from?: 'person' | 'undo', startsFrom?: readonly unknown[]) => Recorded | Attempt
   readonly replay: (recorded: Pick<Recorded, 'edits' | 'results'>) => void
   readonly takeBack: (recorded: Pick<Recorded, 'undo' | 'resultsBefore'>) => void
   readonly clashes: (mine: readonly Touch[], theirs: readonly Touch[]) => boolean
@@ -48,7 +48,7 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
     return {
       type: type.name,
       request: (edits, context, settle, guard) => file.request(edits, context, settle, guard),
-      accept: (edits, settle, guard, from) => file.accept(edits, settle, guard, from),
+      accept: (edits, settle, guard, from, startsFrom) => file.accept(edits, settle, guard, from, startsFrom),
       replay: (recorded) => { file.replay(recorded) },
       takeBack: (recorded) => { file.takeBack(recorded) },
       clashes: (mine, theirs) => file.clashes(mine, theirs),

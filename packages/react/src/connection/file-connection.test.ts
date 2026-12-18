@@ -193,9 +193,9 @@ class SmallServer {
   }
 }
 type Open = FileConnection<Reader, Page>
-async function open(server: SmallServer, id: string, name = id): Promise<Open> {
+async function open(server: SmallServer, id: string, name = id, toReview: (address: string) => void = () => undefined): Promise<Open> {
   const door = server.doorFor(id, name), wire = new Wire(door, new Calls(door, new Lifetime(), () => undefined), () => Promise.resolve('t'))
-  return new FileConnection({ type: page, wire, id: 'a_1', kind: 'spreadsheet', snapshot: await wire.snapshot('a_1'), me: { id, name, colour: '#000', connection: '' }, openFile: () => undefined, othersChanged: () => undefined, placed: () => undefined, titled: () => undefined })
+  return new FileConnection({ type: page, wire, id: 'a_1', kind: 'spreadsheet', snapshot: await wire.snapshot('a_1'), me: { id, name, colour: '#000', connection: '' }, openFile: () => undefined, serverDoes: undefined, toReview, othersChanged: () => undefined, placed: () => undefined, titled: () => undefined })
 }
 const ready = (file: Open): Promise<void> => until(() => file.view().connected, 'connected')
 const type = (file: Open, key: string, value: number): void => { file.edit([{ edit: 'write', key, value }], `Wrote ${value} in ${key}`) }
@@ -357,7 +357,7 @@ describe('a file in the browser', () => {
     viewer.close()
   })
   it('E08 does not undo over the work of someone else', async () => {
-    const server = new SmallServer(), ana = await open(server, 'ana'), ben = await open(server, 'ben')
+    const led: string[] = [], server = new SmallServer(), ana = await open(server, 'ana', 'ana', (address) => { led.push(address) }), ben = await open(server, 'ben')
     await Promise.all([ready(ana), ready(ben)])
     type(ana, 'a', 5)
     await same(server, ana, ben)
@@ -365,7 +365,7 @@ describe('a file in the browser', () => {
     await same(server, ana, ben)
     await ana.undo()
     expect(shown(ana, 'a')).toBe(6)
-    expect(ana.view().notices.length).toBe(1)
+    expect(led.length).toBe(1)
     expect(ana.view().canRedo).toBe(false)
     ana.close()
     ben.close()

@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
-import { Press, Question, usePart } from '@office/draw/editor'
+import { Chosen, Entry, Press, Question, setChartData, usePart } from '@office/draw/editor'
 import type { DeckView } from './deck-view.ts'
 import { numberPlaceOf } from './link-target.ts'
-import { Chosen, Entry, type Open } from './panel-fields.tsx'
-import { addChart, linkTo, setChartData } from './raw-edits.ts'
+import type { Open } from './panel-fields.tsx'
+import { addChart, linkTo } from './raw-edits.ts'
 
 const Found = z.object({ results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })) })
 interface FileFound { readonly id: string; readonly title: string }

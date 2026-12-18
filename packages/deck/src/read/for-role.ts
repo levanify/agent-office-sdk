@@ -1,5 +1,5 @@
 import { frozen, type ArtifactId, type KeptXml, type Recorded, type Role, type StoredEdit } from '@office/core'
-import { Margin } from '@office/draw'
+import { Margin, type PictureCutter } from '@office/draw'
 import { z } from 'zod'
 import { isClean, mayGo } from '../file/clean-copy.ts'
 import { partsInUse, shownDeck } from '../file/shown-deck.ts'
@@ -11,13 +11,13 @@ import { notesOf } from '../model/notes.ts'
 import { readKept } from '../model/parts.ts'
 import { kindOfRelation, referencesIn } from '../model/relations.ts'
 
-export interface CopyOf { readonly role: Role; readonly from: ArtifactId }
+export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter | undefined }
 export interface Guarded { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
 const changes = (role: Role): boolean => role === 'editor' || role === 'owner'
-export const snapshotFor = (deck: DeckReader, role: Role): Uint8Array => saveSnapshot(changes(role) ? deck : shownDeck(deck, role === 'commenter' ? deck.margin.comments : []))
+export const snapshotFor = (deck: DeckReader, role: Role, cut?: PictureCutter): Uint8Array => saveSnapshot(changes(role) ? deck : shownDeck(deck, role === 'commenter' ? deck.margin.comments : [], cut))
 
-export function copy(deck: DeckReader, { role, from }: CopyOf): Uint8Array {
-  if (!changes(role)) return saveSnapshot(shownDeck(deck, []))
+export function copy(deck: DeckReader, { role, from, cut }: CopyOf): Uint8Array {
+  if (!changes(role)) return saveSnapshot(shownDeck(deck, [], cut))
   const { links, sources, comments } = deck.margin
   return saveSnapshot(new Deck({
     title: deck.title, savedTitle: deck.savedTitle, main: deck.main, sections: deck.sections, slides: deck.slides.map((s) => (notesOf(deck, s.path) === '' ? s : { ...s, notesFrom: s.notesFrom ?? from })),
@@ -39,7 +39,7 @@ function isWhole(changes: readonly DeckChange[]): boolean {
 function isOpen(change: DeckChange): boolean {
   switch (change.kind) {
     case 'shapePiece': case 'slidePiece': case 'addShape': return isClean(readKept(change.xml))
-    case 'addPart': return openFolder.test(change.path) && mayGo(change.type) && change.relations.every((r) => !r.external && kindOfRelation(r.type) === 'slideLayout') && (change.xml === undefined || isClean(readKept(change.xml)))
+    case 'addPart': return openFolder.test(change.path) && change.xml !== undefined && mayGo(change.type) && change.relations.every((r) => !r.external && kindOfRelation(r.type) === 'slideLayout') && isClean(readKept(change.xml))
     case 'copyPart': case 'dropPart': case 'partXml': case 'relate': return false
     case 'title': case 'removeShape': case 'moveShape': case 'addSlide': case 'removeSlide': case 'moveSlide': case 'setSections': case 'link': case 'source': return true
   }

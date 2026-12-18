@@ -2,14 +2,15 @@ import { defineStates } from '@office/core'
 import type { Box } from '../../model/address.ts'
 import { sameSpot, type Spot } from './choosing.ts'
 
+export interface Edge { readonly x: -1 | 0 | 1; readonly y: -1 | 0 | 1 }
 export type Dragging =
   | { readonly kind: 'select'; readonly from: Spot; readonly to: Spot }
   | { readonly kind: 'fill'; readonly of: Box; readonly to: Spot }
   | { readonly kind: 'move'; readonly of: Box; readonly from: Spot; readonly to: Spot; readonly copy: boolean }
   | { readonly kind: 'size'; readonly of: 'rows' | 'columns'; readonly line: number; readonly began: number; readonly now: number; readonly size: number }
-  | { readonly kind: 'object'; readonly id: string; readonly began: Spot; readonly now: Spot; readonly resize: boolean }
+  | { readonly kind: 'object'; readonly id: string; readonly began: Spot; readonly now: Spot; readonly edge: Edge; readonly keep: boolean }
 export type DraggingEvent =
-  | { readonly kind: 'over'; readonly spot: Spot; readonly copy?: boolean }
+  | { readonly kind: 'over'; readonly spot: Spot; readonly copy?: boolean; readonly keep?: boolean }
   | { readonly kind: 'along'; readonly now: number }
 
 export function fillBox({ of, to }: Extract<Dragging, { readonly kind: 'fill' }>): { readonly box: Box; readonly way: 'down' | 'up' | 'right' | 'left' } | undefined {
@@ -33,7 +34,7 @@ export const dragging = defineStates({
     if (event.kind === 'along') return drag.kind === 'size' && drag.now !== event.now ? { ...drag, now: event.now } : drag
     switch (drag.kind) {
       case 'size': return drag
-      case 'object': return sameSpot(drag.now, event.spot) ? drag : { ...drag, now: event.spot }
+      case 'object': return sameSpot(drag.now, event.spot) && drag.keep === (event.keep ?? false) ? drag : { ...drag, now: event.spot, keep: event.keep ?? false }
       case 'move': return sameSpot(drag.to, event.spot) && drag.copy === (event.copy ?? false) ? drag : { ...drag, to: event.spot, copy: event.copy ?? false }
       case 'select': case 'fill': return sameSpot(drag.to, event.spot) ? drag : { ...drag, to: event.spot }
     }

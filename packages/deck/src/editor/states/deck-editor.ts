@@ -38,7 +38,7 @@ export const writingAt = (s: DeckEditor): string | undefined => (s.doing.kind ==
 function lose(s: DeckEditor, why: 'locked' | 'deleted', message: string, text: string): DeckEditor {
   if (s.doing.kind !== 'writing') return s
   const back = { ...s, doing: looking }
-  return text === '' && why === 'deleted' ? back : { ...back, made: s.made + 1, questions: [...s.questions, { id: s.made + 1, kind: 'notSaved', at: s.doing.at, text, why, message }] }
+  return text === '' ? back : { ...back, made: s.made + 1, questions: [...s.questions, { id: s.made + 1, kind: 'notSaved', at: s.doing.at, text, why, message }] }
 }
 function moved(s: DeckEditor, { choice, writing, message, text }: Extract<EditorEvent, { readonly kind: 'moved' }>): DeckEditor {
   const here = sameChoice(s.choice, choice) ? s : { ...s, choice }, { doing } = here

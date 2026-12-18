@@ -4,17 +4,17 @@ import type { PageDrawn } from '../layout/things-on-page.ts'
 import { locate, picturesIn } from '../model/address.ts'
 import { readBlockId } from '../model/ids.ts'
 import type { DocReader } from '../model/doc.ts'
-import { drawingSeat } from '../model/drawing-place.ts'
+import { drawingSeat, turnedBy } from '../model/drawing-place.ts'
 import { cropOf, drawingAt, type Crop } from '../model/picture-tree.ts'
 import type { LaidPages } from './page-source.ts'
 
 export type PictureHere = PageDrawn
-export interface PictureFacts { readonly address: string; readonly number: string; readonly picture: boolean; readonly width: number; readonly height: number; readonly crop: Crop; readonly description: string; readonly floats: boolean; readonly turns: boolean; readonly locked: boolean }
+export interface PictureFacts { readonly address: string; readonly number: string; readonly picture: boolean; readonly width: number; readonly height: number; readonly crop: Crop; readonly description: string; readonly floats: boolean; readonly turns: boolean; readonly locked: boolean; readonly rotation: number; readonly mirrored: boolean }
 export function pictureFacts(doc: DocReader, address: string): PictureFacts | undefined {
   const at = locate(doc, address) === undefined ? undefined : drawingAt(doc, address)
   if (at === undefined || isRefusal(at)) return undefined
-  const seat = drawingSeat(at.drawing), named = elementsOf(elementsOf(at.drawing)[0] ?? at.drawing).find((e) => e.name === 'wp:docPr')
-  return { address, number: at.number, picture: at.picture !== undefined, width: at.box.width, height: at.box.height, crop: at.picture === undefined ? { left: 0, top: 0, right: 0, bottom: 0 } : cropOf(at.picture), description: named?.attributes['descr'] ?? '', floats: seat.floats, turns: seat.turns && !seat.locked.turn, locked: seat.locked.size }
+  const seat = drawingSeat(at.drawing), { rotation, flipH } = turnedBy(at.drawing, {}), named = elementsOf(elementsOf(at.drawing)[0] ?? at.drawing).find((e) => e.name === 'wp:docPr')
+  return { address, number: at.number, picture: at.picture !== undefined, width: at.box.width, height: at.box.height, crop: at.picture === undefined ? { left: 0, top: 0, right: 0, bottom: 0 } : cropOf(at.picture), description: named?.attributes['descr'] ?? '', floats: seat.floats, turns: seat.turns && !seat.locked.turn, locked: seat.locked.size, rotation, mirrored: flipH }
 }
 export const picturesOnPage = (laid: LaidPages, page: number): readonly PictureHere[] => laid.drawingsOn(page)
 const holds = (node: Element, drawing: Element): boolean => { for (const e of everyElement(node)) if (e === drawing) return true; return false }

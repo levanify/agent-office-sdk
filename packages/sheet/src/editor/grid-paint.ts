@@ -13,6 +13,7 @@ import { frameInPane, type Pane, type Panes } from './panes.ts'
 import type { SheetView } from './sheet-view.ts'
 import { boxOfPick, currentPick } from './states/choosing.ts'
 import { fillBox, movedBox } from './states/dragging.ts'
+import { gripsOf, reshaped } from './reshaping.ts'
 import { fieldOf } from './states/sheet-editor.ts'
 
 type Context = CanvasRenderingContext2D
@@ -194,13 +195,15 @@ function paintBreaks(context: Context, view: SheetView, panes: Panes, pane: Pane
 function paintDrawingFrame(context: Context, view: SheetView, panes: Panes, pane: Pane): void {
   const placed = view.measured().marks.drawings.find((d) => d.drawing.id === view.drawing)
   if (placed === undefined) return
-  const { doing } = view.state, drag = doing.kind === 'dragging' && doing.drag.kind === 'object' ? doing.drag : undefined, dx = drag === undefined ? 0 : drag.now.column - drag.began.column, dy = drag === undefined ? 0 : drag.now.row - drag.began.row
-  const f = placed.frame, frame = { x: pane.x + f.x * panes.scale + (drag?.resize === true ? 0 : dx), y: pane.y + f.y * panes.scale + (drag?.resize === true ? 0 : dy), width: f.width * panes.scale + (drag?.resize === true ? dx : 0), height: f.height * panes.scale + (drag?.resize === true ? dy : 0) }
+  const { doing } = view.state, drag = doing.kind === 'dragging' && doing.drag.kind === 'object' ? doing.drag : undefined
+  const f = drag === undefined ? placed.frame : reshaped(placed.frame, { edge: drag.edge, keep: drag.keep, x: (drag.now.column - drag.began.column) / panes.scale, y: (drag.now.row - drag.began.row) / panes.scale }), frame = { x: pane.x + f.x * panes.scale, y: pane.y + f.y * panes.scale, width: f.width * panes.scale, height: f.height * panes.scale }
   ring(context, { x: frame.x - 1, y: frame.y - 1, width: frame.width + 2, height: frame.height + 2 }, colours.accent, 1.5, panes.sharpness)
-  const x = frame.x + frame.width, y = frame.y + frame.height
+  if (!view.canEdit) return
   context.fillStyle = colours.paper
-  context.fillRect(x - 4, y - 4, 8, 8)
-  ring(context, { x: x - 4, y: y - 4, width: 8, height: 8 }, colours.accent, 1.5, panes.sharpness)
+  for (const { x, y } of gripsOf(frame)) {
+    context.fillRect(x - 4, y - 4, 8, 8)
+    ring(context, { x: x - 4, y: y - 4, width: 8, height: 8 }, colours.accent, 1.5, panes.sharpness)
+  }
 }
 function paintStill({ context, width, height, sharpness }: Surface, { heads, still }: Panes): void {
   context.fillStyle = colours.still

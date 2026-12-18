@@ -1,5 +1,5 @@
 import { KeptXml } from '@office/core'
-import { Margin } from '@office/draw'
+import { isHiddenObject, Margin, ShownPictures, type PictureCutter } from '@office/draw'
 import { attribute, child, element, elementsOf, everyElement, mapElements, readXml, textOf, textOfBytes, withAttributes, withChildren, writeXml, type Element, type Node } from '@office/ooxml'
 import type { StoredFormula } from '../model/cell.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
@@ -9,10 +9,15 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { FormulaReads } from './formula-reads.ts'
 
 const webLink = /^(https?:|mailto:)/i, chartParts: ReadonlySet<string> = new Set(['mc:AlternateContent', 'c:date1904', 'c:lang', 'c:roundedCorners', 'c:style', 'c:clrMapOvr', 'c:chart', 'c:spPr', 'c:txPr'])
-const notShown: ReadonlySet<string> = new Set(['c:extLst', 'a:extLst', 'a:blipFill', 'c:pivotSource', 'c:pivotFmts', 'a:hlinkClick', 'a:hlinkHover'])
+const notShown: ReadonlySet<string> = new Set(['a:extLst', 'a:blipFill', 'c:pivotSource', 'c:pivotFmts', 'a:hlinkClick', 'a:hlinkHover'])
 const pathLike = /[\\/].*\.\w{2,5}$|^[A-Za-z]:\\|^\\\\/
 const keptOf = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
-const withoutHidden = (e: Element): Element => withChildren(e, e.children.flatMap((c): readonly Node[] => (typeof c === 'string' ? [c] : notShown.has(c.name) ? [] : [withoutHidden(c)])))
+const shownExtras: ReadonlySet<string> = new Set(['c15:datalabelsRange', 'c15:showDataLabelsRange', 'c16r3:dataDisplayOptions16'])
+function shownExtensions(list: Element): readonly Node[] {
+  const kept = elementsOf(list).flatMap((e) => { const inside = elementsOf(e).filter((c) => shownExtras.has(c.name) && !textOf(child(c, 'c15:f')).includes('[')); return inside.length === 0 ? [] : [withChildren(e, inside)] })
+  return kept.length === 0 ? [] : [withChildren(list, kept)]
+}
+const withoutHidden = (e: Element): Element => withChildren(e, e.children.flatMap((c): readonly Node[] => (typeof c === 'string' ? [c] : c.name === 'c:extLst' ? shownExtensions(c) : notShown.has(c.name) ? [] : [withoutHidden(c)])))
 
 export function cleanChart(tree: Element): Element {
   const shown = withoutHidden(withChildren(tree, elementsOf(tree).filter((c) => chartParts.has(c.name) && (c.name !== 'mc:AlternateContent' || writeXml(c, false).includes('c14:style')))))
@@ -25,7 +30,12 @@ export function cleanChart(tree: Element): Element {
 const outsideText = (formula: string): boolean => formula.includes('[')
 const asTyped = (ref: Element): Element => { const numbers = ref.name === 'c:numRef', cache = child(ref, numbers ? 'c:numCache' : 'c:strCache'); return withChildren(element(numbers ? 'c:numLit' : 'c:strLit'), cache === undefined ? [element('c:ptCount', { val: 0 })] : elementsOf(cache)) }
 
-function cleanDrawing(drawing: Drawing, book: WorkbookReader): readonly Drawing[] {
+function cleanPicture(kept: KeptXml, part: string, read: (path: string) => Uint8Array | undefined, pictures: ShownPictures): KeptXml | undefined {
+  const tree = pictures.shown(withoutHidden(readXml(kept)), (value) => read(value.slice(value.indexOf(':') + 1)), (path) => `image:${path}`)
+  for (const e of everyElement(tree)) if ((attribute(e, 'macro') ?? '') !== '' || e.name.startsWith('mc:') || Object.entries(e.attributes).some(([name, value]) => name.startsWith('r:') && value !== `image:${part}`)) return undefined
+  return keptOf(tree)
+}
+function cleanDrawing(drawing: Drawing, book: WorkbookReader, pictures: ShownPictures): readonly Drawing[] {
   const { kept: _kept, chart: _chart, overlay: _overlay, part: _part, about, ...rest } = drawing, said = about === undefined || pathLike.test(about) ? {} : { about }, bytes = drawing.part === undefined ? undefined : book.keptPart(drawing.part)
   if (drawing.kind === 'chart') {
     const text = drawing.chart ?? (bytes === undefined ? undefined : textOfBytes(bytes))
@@ -38,12 +48,12 @@ function cleanDrawing(drawing: Drawing, book: WorkbookReader): readonly Drawing[
   return [{ ...rest, ...said, kept: keptOf(mapElements(tree, (e) => (e.name === 'xdr:cNvPr' ? withAttributes(e, { descr: undefined, title: undefined }) : e))) }]
 }
 
-function cleanParts(sheet: SheetReader, book: WorkbookReader, reads: FormulaReads, formulas: boolean): SheetParts {
+function cleanParts(sheet: SheetReader, book: WorkbookReader, reads: FormulaReads, formulas: boolean, pictures: ShownPictures): SheetParts {
   const { parts } = sheet, outside = (f: StoredFormula | undefined): boolean => f !== undefined && reads.of(loadFormula(f), sheet).outside
   const tables = parts.tables.map((t) => Table.parse({ ...t, part: undefined, filter: t.filter === undefined ? undefined : { ...t.filter, kept: undefined }, columns: t.columns.map((c) => ({ ...c, formula: formulas && !outside(c.formula) ? c.formula : undefined, totalFormula: formulas && !outside(c.totalFormula) ? c.totalFormula : undefined })) }))
   return {
     ...parts, notes: [], tables, filter: parts.filter === null ? null : { area: parts.filter.area, columns: parts.filter.columns }, protection: parts.protection === null ? null : { allowed: parts.protection.allowed },
-    links: parts.links.filter((l) => l.inside || webLink.test(l.to)), drawings: parts.drawings.flatMap((d) => cleanDrawing(d, book)), sparklines: parts.sparklines.filter((s) => !outside(s.source)),
+    links: parts.links.filter((l) => l.inside || webLink.test(l.to)), drawings: parts.drawings.filter((d) => d.kept === undefined || ![...everyElement(readXml(d.kept))].some(isHiddenObject)).flatMap((d) => cleanDrawing(d, book, pictures)), sparklines: parts.sparklines.filter((s) => !outside(s.source)),
     inputRules: parts.inputRules.filter((r) => !outside(r.first) && !outside(r.second)).map((r) => InputRule.parse(r)),
     formatRules: parts.formatRules.filter((r) => !r.formulas.some(outside) && !r.stops.some((s) => outside(s.value))).map((r) => FormatRule.parse({ ...r, kept: undefined })),
   }
@@ -73,13 +83,13 @@ function wordsIn(text: string): readonly string[] {
   }
 }
 
-export function cleanBook(book: WorkbookReader, formulas: boolean): WorkbookReader {
-  const reads = new FormulaReads(book), said = namesSaid(book, formulas)
-  const sheets = book.sheets.map((sheet): SheetReader => ({ id: sheet.id, name: sheet.name, visibility: sheet.visibility, rows: sheet.rows, columns: sheet.columns, rowSizes: sheet.rowSizes, columnSizes: sheet.columnSizes, parts: cleanParts(sheet, book, reads, formulas), part: undefined, cell: sheet.cell, cellsIn: sheet.cellsIn, filledRows: sheet.filledRows, used: sheet.used }))
+export function cleanBook(book: WorkbookReader, formulas: boolean, cut?: PictureCutter): WorkbookReader {
+  const pictures = new ShownPictures('xl/media', cut), reads = new FormulaReads(book), said = namesSaid(book, formulas)
+  const sheets = book.sheets.map((sheet): SheetReader => ({ id: sheet.id, name: sheet.name, visibility: sheet.visibility, rows: sheet.rows, columns: sheet.columns, rowSizes: sheet.rowSizes, columnSizes: sheet.columnSizes, parts: cleanParts(sheet, book, reads, formulas, pictures), part: undefined, cell: sheet.cell, cellsIn: sheet.cellsIn, filledRows: sheet.filledRows, used: sheet.used }))
   const names = book.names.filter((n) => (said.has(n.name.toLowerCase()) || (formulas && !n.hidden)) && !reads.of(loadFormula(n.means), sheets.find((s) => s.id === n.sheet) ?? sheets[0] ?? emptySheet(book)).outside).map(({ name, sheet, means, hidden }) => (sheet === undefined ? { name, means, hidden } : { name, sheet, means, hidden }))
   return {
     kind: 'sheet', title: book.title, sheets, sheet: (id) => sheets.find((s) => s.id === id), sheetNamed: (name) => { const wanted = name.toLowerCase(); return sheets.find((s) => s.name.toLowerCase() === wanted) }, styles: book.styles, style: book.style, names, calculation: book.calculation, outside: [],
-    theme: book.theme, unknownParts: [], keptPart: (path) => (path.startsWith('xl/media/') ? book.keptPart(path) : undefined), keptPaths: [], changedHere: true, originalDoubt: book.originalDoubt, seen: book.seen, overlaps: book.overlaps, margin: new Margin(), calculator: undefined, anchorFor: book.anchorFor, addressOf: book.addressOf,
+    theme: book.theme, unknownParts: [], keptPart: (path) => pictures.made.get(path)?.bytes, keptPaths: [...pictures.made.keys()], changedHere: true, originalDoubt: book.originalDoubt, seen: book.seen, overlaps: book.overlaps, margin: new Margin(), calculator: undefined, anchorFor: book.anchorFor, addressOf: book.addressOf,
   }
 }
 function emptySheet(book: WorkbookReader): SheetReader {

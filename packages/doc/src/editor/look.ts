@@ -1,3 +1,4 @@
+import { styleSays } from './style-names.ts'
 import type { TextRun } from '@office/draw'
 import { textsIn, type SeatedText } from '../layout/draw-strips.ts'
 import type { ShownParagraph } from '../layout/shown-paragraph.ts'
@@ -20,7 +21,7 @@ export const plainLook: Readonly<TextLook> = { font: 'Calibri', size: 11, bold: 
 export function stripOf(pages: LaidPages, block: string, page: number): SeatedText | undefined {
   const parts = pages.parts(page)
   if (parts === undefined) return undefined
-  for (const list of [parts.body, parts.notes, parts.header, parts.footer]) for (const seated of textsIn(list)) if (seated.strip.block === block) return seated
+  for (const seated of textsIn([...parts.body, ...parts.notes, ...parts.header, ...parts.footer])) if (seated.strip.block === block) return seated
   return undefined
 }
 export function textLookOf({ paragraph: { runs, empty }, segments }: ShownParagraph, at: number, some: boolean): TextLook {
@@ -34,7 +35,7 @@ export function textLookOf({ paragraph: { runs, empty }, segments }: ShownParagr
 export function paragraphLookOf(doc: DocReader, block: string, { format, style }: ShownParagraph): ParagraphLook {
   const id = readBlockId(block), label = id === undefined ? undefined : doc.label(id)
   return {
-    align: alignments[format.align], style, list: label === undefined ? undefined : /[\p{L}\p{N}]/u.test(label.text) && label.level.format !== 'bullet' ? 'numbers' : 'bullet', level: (format.list?.level ?? 0) + 1, before: format.before, after: format.after,
+    align: alignments[format.align], style: style === undefined ? undefined : styleSays(doc.formatting.sheet.style(style)?.name ?? style), list: label === undefined ? undefined : /[\p{L}\p{N}]/u.test(label.text) && label.level.format !== 'bullet' ? 'numbers' : 'bullet', level: (format.list?.level ?? 0) + 1, before: format.before, after: format.after,
     line: format.lineRule === 'auto' ? Math.round(format.line * 100) / 100 : { points: format.line }, indent: format.left, firstLine: format.first, rightToLeft: format.rightToLeft, keepNext: format.keepNext, keepLines: format.keepLines, newPage: format.pageBreakBefore, fill: format.fill, heading: format.outline === undefined ? undefined : format.outline + 1,
   }
 }

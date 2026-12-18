@@ -1,10 +1,10 @@
 import { each, isRefusal, refuse, some, type Refusal } from '@office/core'
 import { ruleOf, seriesOf, type Chart, type Wrong } from './chart.ts'
-import type { ChartSpec, Data, Dots, Group, GroupKind, Line, Name, Plot, Source, Stack } from './chart-spec.ts'
+import type { ChartSpec, Dots, Group, GroupKind, Line, Plot, Source, Stack } from './chart-spec.ts'
 import { noMarker, plainLabels, quiet, secondAxes, withFormat, drawnLine, type House } from './defaults.ts'
 import { axesAfter, countOf, derivedNumbers, readsPosition, regrouped, settled } from './derived.ts'
 import { newDots, newGroup, newLine } from './new-chart.ts'
-import { paddedData, isNumber, type NewDots } from './new-data.ts'
+import { hasNumbers, paddedData, withoutNumbers, type NewDots, type NewSeries } from './new-data.ts'
 import { words } from './looks.ts'
 import { straightValue } from './finance-data.ts'
 
@@ -23,14 +23,14 @@ export function seated(plot: AxesPlot, line: Line, like: { readonly kind: GroupK
 }
 export const stackFor = (plot: AxesPlot, kind: GroupKind): Stack => (kind === 'line' ? 'none' : plot.groups.find((g) => g.kind === kind)?.stack ?? 'none')
 
-export function withSeries(chart: Chart, added: { readonly name?: Name | undefined; readonly values: Data }, place: SeriesPlace, source: Source): Chart | Refusal<Wrong> {
+export function withSeries(chart: Chart, added: NewSeries, place: SeriesPlace, source: Source): Chart | Refusal<Wrong> {
   const { spec } = chart, { plot } = spec, held = movesNumbers(spec, source)
   if (held !== undefined) return held
   if (plot.kind === 'dots') return refuse('needs_data', 'A scatter chart needs x and y for the new series')
   if (spec.finance?.kind === 'bridge' || spec.finance?.kind === 'football_field') return refuse('not_that_kind', 'A bridge or a football field has its own series. Change its data instead')
   const count = plot.rows.keys.length, given = added.values.values.length
   if (given > count) return refuse('different_lengths', `The new series has ${given} values and the chart has ${count} rows. Change the data of the whole chart instead`)
-  if (!added.values.values.some(isNumber)) return refuse('no_numbers', 'The new series has no numbers')
+  if (!hasNumbers(added.values, added.cells)) return withoutNumbers([added])
   const values = withFormat(paddedData(added.values, count)), number = spec.nextSeries, base = { ...spec, source, nextSeries: number + 1 }
   if (plot.kind === 'pie' || plot.kind === 'rings') {
     if (place.kind !== undefined || place.on !== undefined) return refuse('kinds_cannot_mix', 'A pie cannot share a chart with another kind')
@@ -50,7 +50,7 @@ export function withDots(chart: Chart, added: NewDots, house: House, source: Sou
   if (held !== undefined) return held
   if (plot.kind !== 'dots') return refuse('not_that_kind', 'Only a scatter chart takes x and y')
   if (added.x.values.length !== added.y.values.length || (added.size !== undefined && added.size.values.length !== added.y.values.length)) return refuse('different_lengths', `There are ${added.x.values.length} values for x and ${added.y.values.length} for y. Each point needs both`)
-  if (!added.y.values.some(isNumber)) return refuse('no_numbers', 'The new series has no numbers')
+  if (!hasNumbers(added.y, added.cells)) return withoutNumbers([added])
   if (plot.sized !== (added.size !== undefined)) return refuse('needs_data', plot.sized ? 'A bubble chart needs a size for each point' : 'A scatter chart has no sizes')
   const dots: Dots = newDots(added, spec.nextSeries, plot.sized, house.size - 1)
   return settled({ ...spec, source, nextSeries: spec.nextSeries + 1, nextRow: Math.max(spec.nextRow, dots.keys.length), plot: { ...plot, series: [...plot.series, dots] } })

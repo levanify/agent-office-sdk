@@ -14,7 +14,7 @@ const Look = z.strictObject({
   border: LineInput, numberFormat: z.string().min(1).max(255),
 }).partial().describe('How a cell looks when the rule holds, such as {"fill":"#FFC7CE","colour":"#9C0006"}')
 const End = z.union([z.enum(['min', 'max']), z.strictObject({ at: z.enum(['num', 'percent', 'percentile']), value: z.number() }), z.strictObject({ formula: z.string() })]).describe('min, max, {"at":"num","value":10}, {"at":"percentile","value":50}, or {"formula":"=$B$1"}')
-const looked = { look: Look, stop: z.boolean().optional().describe('Say true so that the rules after this one are not tried where it holds') } as const
+const looked = { look: Look.optional(), stop: z.boolean().optional().describe('Say true so that the rules after this one are not tried where it holds') } as const
 export const RuleInput = z.discriminatedUnion('when', [
   z.strictObject({ when: z.literal('formula'), formula: z.string().min(2).describe('True or false for the first cell of the range, such as =$B3>$B$7'), ...looked }),
   z.strictObject({ when: z.literal('value'), is: z.enum(comparisons), value: Limit, and: Limit.optional(), ...looked }),
@@ -80,10 +80,12 @@ function about(making: Making, rule: RuleInput): Readonly<Record<string, unknown
     }
   }
 }
+export const hasNoLook: ReadonlySet<FormatRule['kind']> = new Set(['colorScale', 'dataBar', 'iconSet'])
+export const lookMissing = (): Refusal<'invalid'> => refuse('invalid', 'Say in "look" what the rule changes, such as {"fill":"#FFC7CE"}')
 export function ruleFrom(making: Making, rule: RuleInput): FormatRule | Wrong {
   const parts = about(making, rule), look = 'look' in rule ? rule.look : undefined, wrong = look?.numberFormat === undefined ? undefined : whyNotFormat(look.numberFormat)
   if (isRefusal(parts)) return parts
   if (wrong !== undefined) return wrong
-  if (look !== undefined && Object.values(look).every((v) => v === undefined)) return refuse('invalid', 'Say in "look" what the rule changes, such as {"fill":"#FFC7CE"}')
+  if (look !== undefined && Object.values(look).every((v) => v === undefined)) return lookMissing()
   return FormatRule.parse({ formulas: [], stops: [], ...parts, id: making.id, areas: [making.at.area], priority: making.priority, stop: 'stop' in rule && rule.stop === true, ...(look === undefined ? {} : { style: lookOf(look) }) })
 }

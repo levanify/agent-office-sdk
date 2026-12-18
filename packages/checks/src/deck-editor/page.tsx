@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { loadFonts } from '@office/draw'
+import { fontsAsNeeded } from '@office/draw'
 import { deck, readDeck, saveSnapshot, type Deck, type DeckReader } from '@office/deck'
 import { DeckEditor } from '@office/deck/editor'
 import { PageHost } from '../sheet-editor/page-host.ts'
@@ -7,13 +7,14 @@ import { shapesSaid } from './said-slides.ts'
 import { longDeck, smallDeck } from './made-decks.ts'
 
 const bytesOf = async (path: string): Promise<Uint8Array> => new Uint8Array(await (await fetch(path)).arrayBuffer())
-const fonts = await loadFonts((file) => bytesOf(`/fonts/${file}`), ['Carlito', 'Liberation Sans'])
+const fonts = await fontsAsNeeded((file) => bytesOf(`/fonts/${file}`))
+await fonts.wantFor([{ key: { family: 'Liberation Sans', bold: false, italic: false }, letters: 'a' }])
 let count = 0
 async function snapshotOf(what: string): Promise<Uint8Array> {
   if (what === 'empty') return deck.empty('Plan')
   if (what === 'small') return smallDeck()
   if (what === 'long') return longDeck(150)
-  return saveSnapshot(readDeck(await bytesOf(`/file/${encodeURIComponent(what)}`), { title: 'File' }).deck)
+  return saveSnapshot(readDeck(await bytesOf(what.startsWith('reference/') ? `/${what.split('/').map(encodeURIComponent).join('/')}` : `/file/${encodeURIComponent(what)}`), 'File').deck)
 }
 function show(snapshot: Uint8Array, place?: string): void {
   const element = document.getElementById('root')

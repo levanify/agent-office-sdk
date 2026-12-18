@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react'
-import { Colours, IconPress, Press, usePart, usePartOfFile, useRead } from '@office/draw/editor'
-import { addressesOf, refont, restyle } from './command-edits.ts'
+import { Chosen, Colours, IconPress, Part, Press, Tick, usePart, usePartOfFile, useRead, Written } from '@office/draw/editor'
+import { addressesOf, recolour, refont, restyle } from './command-edits.ts'
 import { run } from './commands.ts'
 import { borderSides, fontNames, lineNames, numberCodes, numberFormats } from './number-formats.data.ts'
-import { Chosen, Part, Tick, Written, type Open } from './panel-fields.tsx'
+import type { Open } from './panel-fields.tsx'
 import { setStyle } from './raw-edits.ts'
+import { inkSaid } from './rule-ink.ts'
 import { shownText } from './read-aloud.ts'
 
 const across = [{ value: 'general', says: 'Automatic' }, { value: 'left', says: 'Left' }, { value: 'center', says: 'Centre' }, { value: 'right', says: 'Right' }, { value: 'fill', says: 'Repeat to fill the cell' }, { value: 'justify', says: 'Both sides' }, { value: 'centerContinuous', says: 'Centre across the selection' }, { value: 'distributed', says: 'Spread out' }] as const
@@ -13,7 +14,7 @@ const under = [{ value: 'none', says: 'None' }, { value: 'single', says: 'Single
 const raised = [{ value: 'none', says: 'On the line' }, { value: 'superscript', says: 'Raised' }, { value: 'subscript', says: 'Lowered' }] as const
 function BorderPart({ view }: Open): ReactNode {
   const [kind, setKind] = useState<(typeof lineNames)[number]['value']>('thin'), [colour, setColour] = useState<string>('#000000')
-  const theme = usePartOfFile(view.host, (file) => file.reader.theme.colours), off = !usePart(view.followers, 'state', () => view.canEdit), put = (says: string, side: string, line: string | null): void => { view.edit(addressesOf(view).map((range) => setStyle(range, { borders: { [side]: line === null ? null : { kind: line, colour } } })), says) }
+  const theme = usePartOfFile(view.host, (file) => file.reader.theme.colours), off = !usePart(view.followers, 'state', () => view.canEdit), put = (says: string, side: string, line: string | null): void => { view.edit(addressesOf(view).map((range) => setStyle(range, { borders: { [side]: line === null ? null : { kind: line, colour: inkSaid(view.book, colour) } } })), says) }
   return <Part title="Borders">
     <div className="ao-pair"><Chosen says="Line" value={kind} options={lineNames} off={off} onChoose={setKind} /><div className="ao-field">Colour<Colours says="Colour of the line" icon="line" value={colour} off={off} theme={theme} onChoose={(c) => { if (c !== null) setColour(c) }} /></div></div>
     <div className="ao-sides">{borderSides.map(({ side, says }) => <Press key={side} says={says} look="plain" off={off} onPress={() => { put(`Borders: ${says.toLowerCase()}`, side, kind) }} />)}<Press says="None" look="plain" off={off} onPress={() => { put('No borders', 'all', null) }} /></div>
@@ -40,8 +41,8 @@ export function FormatPanel({ view }: Open): ReactNode {
       <Written says="Name" value={font.name} off={off} suggestions={fontNames} onDone={(name) => { if (name.trim() !== '') refont(view, { name: name.trim() }, 'Change the font') }} />
       <div className="ao-pair"><Written says="Size" kind="number" value={String(font.size)} off={off} onDone={(text) => { const size = Math.round(Number(text) * 2) / 2; if (size >= 1 && size <= 409) refont(view, { size }, 'Change the font size') }} /><Chosen says="Place" value={font.raised} options={raised} off={off} onChoose={(to) => { refont(view, { raised: to }, 'Raise or lower') }} /></div>
       <Chosen says="Underline" value={font.underline} options={under} off={off} onChoose={(underline) => { refont(view, { underline }, 'Underline') }} />
-      <div className="ao-row"><span>Colour</span><Colours says="Text colour" icon="textColour" value={ink} none="Automatic" off={off} theme={theme} onChoose={(colour) => { refont(view, { colour }, 'Text colour') }} /></div>
-      <div className="ao-row"><span>Fill</span><Colours says="Fill colour" icon="fill" value={paper} none="No fill" off={off} theme={theme} onChoose={(to) => { restyle(view, { fill: to }, 'Fill colour') }} /></div>
+      <div className="ao-row"><span>Colour</span><Colours says="Text colour" icon="textColour" value={ink} none="Automatic" off={off} theme={theme} onChoose={(colour) => { recolour(view, 'font', colour) }} /></div>
+      <div className="ao-row"><span>Fill</span><Colours says="Fill colour" icon="fill" value={paper} none="No fill" off={off} theme={theme} onChoose={(to) => { recolour(view, 'fill', to) }} /></div>
     </Part>
     <BorderPart view={view} />
     <Part title="Protection"><Tick says="Locked" on={style.locked} off={off} onTurn={(locked) => { restyle(view, { locked }, 'Lock cells') }} /><Tick says="Hide the formula" on={style.hidden} off={off} onTurn={(hidden) => { restyle(view, { hidden }, 'Hide formulas') }} /><p className="ao-quiet">These matter only while the sheet is protected</p></Part>

@@ -5,8 +5,9 @@ import { SheetId } from '../model/ids.ts'
 import { Workbook } from '../model/open-workbook.ts'
 import { SheetParts, emptyParts, protections } from '../model/sheet-parts.ts'
 import { plainStyle, StyleTable } from '../model/style.ts'
-import { OutsideBook, Sheet, type Theme } from '../model/workbook.ts'
+import { OutsideBook, Sheet, type Theme, type WorkbookStart } from '../model/workbook.ts'
 import { doubtIn, readCalculation } from './calculation-settings.ts'
+import { foundChartData } from './chart-data-found.ts'
 import { readColumnSizes } from './column-sizes.ts'
 import { readFilter } from './filters.ts'
 import { readFormatRules } from './format-rules.ts'
@@ -18,6 +19,7 @@ import { OpenedFile, relationKind } from './opened-file.ts'
 import { readPage, readProtection } from './page-setup.ts'
 import { ownedByModel } from './part-kinds.data.ts'
 import { readCells, spillingMarks } from './read-cells.ts'
+import { withPreviews } from './object-previews.ts'
 import { readDrawings, withChart } from './read-drawings.ts'
 import { FormulaReader } from './read-formulas.ts'
 import { readStyles, type FileStyles } from './read-styles.ts'
@@ -35,12 +37,15 @@ import { firstStyles } from './write-styles.ts'
 import { slicesNamed, slicesOf, treesNamed, type Sliced } from './xml-slices.ts'
 
 export const originalFile = 'original.xlsx'
-export interface Opened { readonly book: Workbook; readonly notes: readonly string[]; readonly file: OpenedFile; readonly workbook: Sliced; readonly sheets: ReadonlyMap<SheetId, Sliced>; readonly texts: readonly FileText[]; readonly styles: FileStyles; readonly styleTree: Element }
+export interface Opened { readonly book: Workbook; readonly start: WorkbookStart; readonly notes: readonly string[]; readonly file: OpenedFile; readonly workbook: Sliced; readonly sheets: ReadonlyMap<SheetId, Sliced>; readonly texts: readonly FileText[]; readonly styles: FileStyles; readonly styleTree: Element }
 export interface ReadOptions { readonly title: string; readonly zone: string }
 
 export function readWorkbook(bytes: Uint8Array, options: ReadOptions): { readonly book: Workbook; readonly notes: readonly string[] } {
-  const { book, notes } = readPackage(OfficePackage.open(bytes), options, bytes)
-  return { book, notes }
+  const { book, notes, start } = readPackage(OfficePackage.open(bytes), options, bytes), found = foundChartData(book), said = [...notes, ...found.notes]
+  if (found.sheets.size === 0) return { book, notes: said }
+  const sheets = start.sheets.filter((s) => !found.sheets.has(s.id))
+  for (const sheet of sheets) if (sheet.parts.drawings.some((d) => found.drawings.has(d.id))) sheet.putPart('drawings', sheet.parts.drawings.map((d) => found.drawings.get(d.id) ?? d))
+  return { book: new Workbook({ ...start, sheets }), notes: said }
 }
 
 export function readPackage(parts: OfficePackage, options: ReadOptions, original?: Uint8Array): Opened {
@@ -75,9 +80,9 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     inside.push(...unknownInSheet(sheet.part, sliced))
   }
   const unreadable = [...formulas.unreadable].map(([name, count]) => `${name}: ${count} formulas that cannot be read`)
-  const book = new Workbook({ ...about, names: names.names, unknownParts: [...unknownInFile(file), ...inside, ...unreadable], margin: new Margin({ comments, links: [], sources: [] }) })
+  const start: WorkbookStart = { ...about, names: names.names, unknownParts: [...unknownInFile(file), ...inside, ...unreadable], margin: new Margin({ comments, links: [], sources: [] }) }, book = new Workbook(start)
   for (const sheet of sheets) if (sheet.parts.drawings.some((d) => d.kind === 'chart')) sheet.putPart('drawings', sheet.parts.drawings.map((d) => withChart(file, book, d)))
-  return { book, notes: notesOn(file, book, unreadable), file, workbook, sheets: slices, texts, styles, styleTree }
+  return { book, start, notes: notesOn(file, book, unreadable), file, workbook, sheets: slices, texts, styles, styleTree }
 }
 
 function readTables(file: OpenedFile, sheet: Sheet, formulas: FormulaReader): void {
@@ -93,7 +98,7 @@ function readParts(file: OpenedFile, sliced: Sliced, sheet: Sheet, number: numbe
   const parts = SheetParts.parse({
     merges: readMerges(source), links: readLinks(source, file.parts.relations(path)), inputRules: readInputRules(source), formatRules: readFormatRules(source), tables: sheet.parts.tables, filter: readFilter(source.one('autoFilter')) ?? null,
     notes: notes === undefined ? [] : readNotes(notes, theme), view: readView(source), page: readPage(source, names.print.get(sheet.id) ?? { areas: [], rows: undefined, columns: undefined }), protection: readProtection(source, protections, keptXml),
-    drawings: drawn === undefined || drawing === undefined ? [] : readDrawings(drawn, file.parts.relations(drawing), number), sparklines: readSparklines(source), ...readSizes(source), ...given('oldFormulaRules', usesOldRules(source)),
+    drawings: withPreviews(file, path, drawn === undefined || drawing === undefined ? [] : readDrawings(drawn, file.parts.relations(drawing), number), number), sparklines: readSparklines(source), ...readSizes(source), ...given('oldFormulaRules', usesOldRules(source)),
   })
   for (const name of ['merges', 'links', 'inputRules', 'formatRules', 'filter', 'notes', 'view', 'page', 'protection', 'drawings', 'sparklines', 'standardWidth', 'standardHeight', 'oldFormulaRules'] as const) sheet.putPart(name, parts[name])
   return said === undefined ? [] : readThreads(said, sheet.id, people)

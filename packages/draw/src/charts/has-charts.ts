@@ -16,6 +16,7 @@ export interface CellBlock {
   readonly columnKeys: readonly number[] | undefined
   readonly old: number
   readonly missing: number
+  readonly waits?: ((row: number, column: number) => boolean) | undefined
   readonly from: (top: number, left: number, bottom: number, right: number) => string | undefined
 }
 export interface ChartReader {

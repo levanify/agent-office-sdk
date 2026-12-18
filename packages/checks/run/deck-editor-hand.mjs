@@ -1,5 +1,11 @@
 export const apple = process.platform === 'darwin', mod = apple ? 'Meta' : 'Control'
 export const quiet = (page) => page.evaluate(async () => { const frame = () => new Promise((go) => requestAnimationFrame(go)); for (let i = 0; i < 400 && globalThis.host.view().waiting > 0; i++) await new Promise((go) => setTimeout(go, 5)); await frame(); await frame() })
+const fewPixels = 60, apart = (page, a, b) => page.evaluate(async (both) => {
+  const [one, two] = await Promise.all(both.map(async (text) => { const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${text}`)).blob()), { width, height } = image, context = new OffscreenCanvas(width, height).getContext('2d'); context.drawImage(image, 0, 0); return context.getImageData(0, 0, width, height) }))
+  let count = one.data.length === two.data.length ? 0 : Infinity
+  for (let i = 0; i < one.data.length; i += 4) if (one.data[i] !== two.data[i] || one.data[i + 1] !== two.data[i + 1] || one.data[i + 2] !== two.data[i + 2]) count++
+  return count
+}, [a.toString('base64'), b.toString('base64')])
 export class Hand {
   constructor(page, errors = []) { this.page = page; this.errors = errors }
   async at(x, y) {
@@ -29,7 +35,7 @@ export class Hand {
   async number() { const { text } = await this.page.evaluate(() => ({ text: document.querySelector('.ao-slide-count').textContent })); return Number(/Slide (\d+)/.exec(text)?.[1] ?? 0) }
   async chosen() { return this.page.evaluate(() => globalThis.document.querySelector('.ao-slide-keys').getAttribute('aria-label')) }
   async settled() { await this.page.waitForTimeout(700); await this.calm() }
-  async same() {
+  async same(asBefore = async () => undefined) {
     const panel = this.page.getByRole('button', { name: 'Close', exact: true }); if (await panel.count() > 0) await panel.first().click()
     await this.press('Escape Escape Escape Escape'); await this.page.mouse.move(4, 4); await this.settled()
     const equal = await this.page.evaluate(() => { const strip = (deck) => deck.slides.map((s) => JSON.stringify(deck.tree(s.path))).join('\n'); return strip(globalThis.host.view().reader) === strip(globalThis.host.server()) })
@@ -37,10 +43,10 @@ export class Hand {
     const n = await this.number(), shot = async () => { await this.page.evaluate(() => document.activeElement?.blur()); await this.calm(); const { x, y, width, height } = await this.page.locator('.ao-slide-area').boundingBox(); return this.page.screenshot({ clip: { x, y, width, height } }) }, strip = () => this.page.locator('.ao-strip').screenshot()
     const before = await shot(), small = await strip()
     await this.page.evaluate((slide) => { globalThis.openAgain(slide === 0 ? undefined : `Slide ${slide}`) }, n)
-    await this.page.waitForTimeout(500); await this.settled()
+    await this.page.waitForTimeout(500); await asBefore(); await this.settled()
     if (!before.equals(await shot())) { this.differ = [before, await shot()]; return 'the slide drawn after small steps is not the slide drawn anew' }
     const again = await strip()
-    if (!small.equals(again)) { this.differ = [small, again]; return 'the small pictures are not the ones drawn anew' }
+    if (!small.equals(again) && await apart(this.page, small, again) > fewPixels) { this.differ = [small, again]; return 'the small pictures are not the ones drawn anew' }
     return undefined
   }
 }

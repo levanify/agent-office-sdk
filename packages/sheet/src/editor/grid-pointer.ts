@@ -10,15 +10,16 @@ import { addressOfBox } from './command-edits.ts'
 import { selectAll } from './commands.ts'
 import { hitAt, spotNear, type Hit, type Panes } from './panes.ts'
 import { copyCells, fillCells, moveCells, setGroup, setSize } from './raw-edits.ts'
+import { edgeAt, edgeCursor, inside, isInsideEdge, reshaped } from './reshaping.ts'
 import type { SheetView } from './sheet-view.ts'
 import { boxOfPick, currentPick, isInside, sameSpot, type Spot } from './states/choosing.ts'
-import { fillBox, movedBox, sizedTo, type Dragging } from './states/dragging.ts'
+import { fillBox, movedBox, sizedTo, type Dragging, type Edge } from './states/dragging.ts'
 import { fieldOf, questionShown } from './states/sheet-editor.ts'
 import { mayPoint } from './states/typing.ts'
 
 type Press = PointerEvent<HTMLElement>
 interface Point { readonly x: number; readonly y: number }
-type Grip = { readonly kind: 'fill' } | { readonly kind: 'move' } | { readonly kind: 'button' } | { readonly kind: 'list' } | { readonly kind: 'object'; readonly id: string; readonly resize: boolean } | { readonly kind: 'group'; readonly group: Group; readonly of: 'rows' | 'columns' } | { readonly kind: 'plain' }
+type Grip = { readonly kind: 'fill' } | { readonly kind: 'move' } | { readonly kind: 'button' } | { readonly kind: 'list' } | { readonly kind: 'object'; readonly id: string; readonly edge: Edge } | { readonly kind: 'group'; readonly group: Group; readonly of: 'rows' | 'columns' } | { readonly kind: 'plain' }
 type Going = { readonly kind: 'drag' } | { readonly kind: 'point'; readonly from: Spot; readonly whole: 'cells' | 'rows' | 'columns' } | undefined
 const inFrame = ({ x, y }: Point, f: Frame, more = 0): boolean => x >= f.x - more && x <= f.x + f.width + more && y >= f.y - more && y <= f.y + f.height + more
 const oneBox = ({ row, column }: Spot): { readonly fromRow: number; readonly toRow: number; readonly fromColumn: number; readonly toColumn: number } => ({ fromRow: row, toRow: row, fromColumn: column, toColumn: column })
@@ -39,7 +40,7 @@ export class GridPointer {
     }
     if (hit.kind !== 'cell') return { kind: 'plain' }
     const placed = [...view.measured().marks.drawings].reverse().find((d) => { const f = this.#onScreen(panes, d.frame, hit.spot); return inFrame(at, f, view.drawing === d.drawing.id ? 5 : 0) })
-    if (placed !== undefined) { const f = this.#onScreen(panes, placed.frame, hit.spot); return { kind: 'object', id: placed.drawing.id, resize: view.drawing === placed.drawing.id && Math.abs(at.x - f.x - f.width) < 7 && Math.abs(at.y - f.y - f.height) < 7 } }
+    if (placed !== undefined) { const f = this.#onScreen(panes, placed.frame, hit.spot); return { kind: 'object', id: placed.drawing.id, edge: view.canEdit && view.drawing === placed.drawing.id ? edgeAt(f, at.x, at.y, 7) ?? inside : inside } }
     const button = view.measured().marks.filters.get(`${hit.spot.row}:${hit.spot.column}`), cell = view.frameOf(wholeMerges(ground, oneBox(hit.spot)))
     if (button !== undefined && cell !== undefined && inFrame(at, buttonFrame(cell))) return { kind: 'button' }
     if (!view.canEdit || fieldOf(state) !== undefined) return { kind: 'plain' }
@@ -82,7 +83,7 @@ export class GridPointer {
   }
   #begin(at: Point, hit: Extract<Hit, { readonly kind: 'cell' | 'row' | 'column' }>, grip: Grip, extend: boolean, add: boolean): Dragging | undefined {
     const view = this.#view, { choice } = view.state, pick = currentPick(choice), { rows, columns } = view.ground
-    if (grip.kind === 'object') { view.chooseDrawing(grip.id); return view.canEdit ? { kind: 'object', id: grip.id, began: { row: at.y, column: at.x }, now: { row: at.y, column: at.x }, resize: grip.resize } : undefined }
+    if (grip.kind === 'object') { view.chooseDrawing(grip.id); return view.canEdit ? { kind: 'object', id: grip.id, began: { row: at.y, column: at.x }, now: { row: at.y, column: at.x }, edge: grip.edge, keep: false } : undefined }
     if (hit.kind === 'cell') {
       if (grip.kind === 'fill') return { kind: 'fill', of: wholeMerges(view.ground, boxOfPick(pick)), to: { row: boxOfPick(pick).toRow, column: boxOfPick(pick).toColumn } }
       if (grip.kind === 'move' && !extend && !add) return { kind: 'move', of: wholeMerges(view.ground, boxOfPick(pick)), from: hit.spot, to: hit.spot, copy: false }
@@ -108,7 +109,7 @@ export class GridPointer {
     if (panes === undefined) return
     if (this.#going === undefined) { this.#over(at, sheet, panes); return }
     this.#last = at
-    this.#goOn(at, event.altKey || event.ctrlKey)
+    this.#goOn(at, event.altKey || event.ctrlKey, event.shiftKey)
     const outside = at.x < panes.heads.x || at.y < panes.heads.y || at.x > panes.width || at.y > panes.height, { doing } = view.state
     if (outside && this.#pulling === undefined && !(doing.kind === 'dragging' && (doing.drag.kind === 'size' || doing.drag.kind === 'object'))) this.#pulling = view.lifetime.every(40, () => { this.#pull(event.altKey) })
     else if (!outside) { this.#pulling?.(); this.#pulling = undefined }
@@ -121,7 +122,7 @@ export class GridPointer {
     this.#goOn(at, copy)
   }
   #wholeLines(): 'rows' | 'columns' | 'cells' { const { whole } = this.#going?.kind === 'point' ? this.#going : currentPick(this.#view.state.choice); return whole === 'rows' || whole === 'columns' ? whole : 'cells' }
-  #goOn(at: Point, copy: boolean): void {
+  #goOn(at: Point, copy: boolean, keep = false): void {
     const view = this.#view, { panes, ground } = view, { doing } = view.state
     if (panes === undefined || this.#going === undefined) return
     const inside = { x: Math.max(panes.heads.x, Math.min(at.x, panes.width - 1)), y: Math.max(panes.heads.y, Math.min(at.y, panes.height - 1)) }, spot = spotNear(panes, inside.x, inside.y), lines = this.#wholeLines(), far = lines === 'rows' ? { row: spot.row, column: ground.columns } : lines === 'columns' ? { row: ground.rows, column: spot.column } : spot
@@ -129,7 +130,7 @@ export class GridPointer {
     if (doing.kind !== 'dragging') return
     const { drag } = doing
     if (drag.kind === 'size') view.send({ kind: 'dragOn', with: { kind: 'along', now: drag.of === 'rows' ? at.y : at.x } })
-    else if (drag.kind === 'object') view.send({ kind: 'dragOn', with: { kind: 'over', spot: { row: at.y, column: at.x } } })
+    else if (drag.kind === 'object') view.send({ kind: 'dragOn', with: { kind: 'over', spot: { row: at.y, column: at.x }, keep } })
     else view.send({ kind: 'dragOn', with: { kind: 'over', spot: drag.kind === 'select' ? far : spot, copy } })
   }
   readonly up = (event: Press): void => {
@@ -169,15 +170,13 @@ export class GridPointer {
     return cell?.formula === undefined && (box.fromRow !== box.toRow || box.fromColumn !== box.toColumn || typeof cell?.typed === 'string' && /\d|^(mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(cell.typed) || typeof cell?.typed === 'number' && /[dy]/i.test(this.#view.book.style(cell.style).numberFormat.replace(/"[^"]*"/g, '')))
   }
   #placeObject(drag: Extract<Dragging, { readonly kind: 'object' }>, panes: Panes): void {
-    const view = this.#view, placed = view.measured().marks.drawings.find((d) => d.drawing.id === drag.id), dx = (drag.now.column - drag.began.column) / panes.scale, dy = (drag.now.row - drag.began.row) / panes.scale
-    if (placed === undefined || Math.abs(dx) + Math.abs(dy) < 1.5) return
-    const { frame } = placed, x = Math.max(0, frame.x + (drag.resize ? 0 : dx)), y = Math.max(0, frame.y + (drag.resize ? 0 : dy)), width = Math.max(12, frame.width + (drag.resize ? dx : 0)), height = Math.max(12, frame.height + (drag.resize ? dy : 0)), cell = panes.metrics.spotAt(x, y)
-    view.edit([{ edit: 'placeOnSheet', shape: drag.id, at: addressOfBox(view, oneBox(cell)), right: x - panes.metrics.columns.start(cell.column), down: y - panes.metrics.rows.start(cell.row), width, height }], drag.resize ? 'Resize a drawing' : 'Move a drawing')
+    const placed = this.#view.measured().marks.drawings.find((d) => d.drawing.id === drag.id), x = (drag.now.column - drag.began.column) / panes.scale, y = (drag.now.row - drag.began.row) / panes.scale
+    if (placed !== undefined && Math.abs(x) + Math.abs(y) >= 1.5) this.#view.drawings.place(drag.id, reshaped(placed.frame, { edge: drag.edge, keep: drag.keep, x, y }), isInsideEdge(drag.edge) ? 'Move a drawing' : 'Resize a drawing')
   }
   #fold(of: 'rows' | 'columns', group: Group): void { this.#view.edit([setGroup(of, addressOfBox(this.#view, of === 'rows' ? { fromRow: group.from, toRow: group.to, fromColumn: 1, toColumn: 1 } : { fromRow: 1, toRow: 1, fromColumn: group.from, toColumn: group.to }, of), { closed: !group.folded })], group.folded ? 'Open a group' : 'Close a group') }
   #over(at: Point, sheet: HTMLElement, panes: Panes): void {
     const hit = hitAt(panes, at.x, at.y), grip = this.#grip(at, hit), typing = fieldOf(this.#view.state) !== undefined
-    sheet.style.cursor = hit.kind === 'row' || hit.kind === 'column' ? (hit.edge !== undefined && !typing && this.#view.canEdit ? (hit.kind === 'row' ? 'row-resize' : 'col-resize') : 'default') : hit.kind !== 'cell' || grip.kind === 'button' || grip.kind === 'list' ? 'default' : grip.kind === 'fill' ? 'crosshair' : grip.kind === 'move' ? 'move' : grip.kind === 'object' ? (grip.resize ? 'nwse-resize' : 'move') : 'cell'
+    sheet.style.cursor = hit.kind === 'row' || hit.kind === 'column' ? (hit.edge !== undefined && !typing && this.#view.canEdit ? (hit.kind === 'row' ? 'row-resize' : 'col-resize') : 'default') : hit.kind !== 'cell' || grip.kind === 'button' || grip.kind === 'list' ? 'default' : grip.kind === 'fill' ? 'crosshair' : grip.kind === 'move' ? 'move' : grip.kind === 'object' ? edgeCursor(grip.edge) : 'cell'
     this.#view.explain(hit.kind === 'cell' && grip.kind !== 'button' ? explain(this.#view, hit.spot) : undefined)
   }
   readonly left = (): void => { this.#view.explain(undefined) }
@@ -186,6 +185,7 @@ export class GridPointer {
     if (panes === undefined || at.x > panes.width || at.y > panes.height) return
     const hit = hitAt(panes, at.x, at.y), grip = this.#grip(at, hit)
     if (hit.kind === 'cell' && grip.kind === 'fill') { this.#fillToEnd(); return }
+    if (grip.kind === 'object' && view.panel !== 'drawing') view.openPanel('drawing')
     if (hit.kind === 'cell' && grip.kind !== 'object' && grip.kind !== 'button' && fieldOf(view.state) === undefined) view.typeIn(undefined, 'cell')
     if ((hit.kind === 'row' || hit.kind === 'column') && hit.edge !== undefined && view.canEdit) {
       const of = hit.kind === 'row' ? 'rows' : 'columns', picked = boxOfPick(currentPick(view.state.choice)), many = currentPick(view.state.choice).whole === of

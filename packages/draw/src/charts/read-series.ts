@@ -1,8 +1,8 @@
 import { child, childrenOf, type Element } from '@office/ooxml'
-import { isOn, numberIn, others } from './assembled.ts'
+import { isOn, numberIn, others, valueOf } from './assembled.ts'
 import type { Dots, Line, PointStyle, RowLabels } from './chart-spec.ts'
 import { putExtension } from './extensions.ts'
-import { uris } from './chart-rules.data.ts'
+import { limits, uris } from './chart-rules.data.ts'
 import { readCellTexts, readSeriesLabels } from './read-labels.ts'
 import { readLabels, readName, readNumbers, readTexts, type Doubts } from './read-data.ts'
 import { labelData } from './write-data.ts'
@@ -17,7 +17,7 @@ export function rawSeries(group: Element, doubts: Doubts): readonly RawSeries[] 
 }
 const taken = ['c:idx', 'c:order', 'c:tx', 'c:spPr', 'c:marker', 'c:dPt', 'c:dLbls', 'c:cat', 'c:val', 'c:xVal', 'c:yVal', 'c:bubbleSize', 'c:smooth'] as const
 function common(raw: RawSeries, keys: readonly number[], shared: Element | undefined): Omit<Line, 'values' | 'ownLabels'> {
-  const { e, number } = raw, texts = readCellTexts(child(e, 'c:extLst')), own = child(e, 'c:dLbls') ?? shared
+  const { e, number } = raw, said = readCellTexts(child(e, 'c:extLst')), texts = said === undefined || said.texts.length <= keys.length ? said : { ...said, texts: said.texts.slice(0, keys.length) }, own = child(e, 'c:dLbls') ?? shared
   const labels = own === undefined ? undefined : readSeriesLabels(own, number, keys, texts), rest = others(e, ...taken)
   return {
     number, name: readName(child(e, 'c:tx')), look: child(e, 'c:spPr'), marker: child(e, 'c:marker'), smooth: isOn(e, 'c:smooth') ?? false,
@@ -39,5 +39,10 @@ export function readDots(raw: RawSeries, keys: readonly number[], shared: Elemen
 }
 export const pointCount = (e: Element, doubts: Doubts): number => {
   const datas = [readNumbers(child(e, 'c:val'), doubts), readNumbers(child(e, 'c:yVal'), doubts), readNumbers(child(e, 'c:xVal'), doubts) ?? readTexts(child(e, 'c:xVal'), doubts), readNumbers(child(e, 'c:bubbleSize'), doubts)]
-  return datas.reduce((most, d) => Math.max(most, d?.values.length ?? 0), 0)
+  const saved = datas.reduce((most, d) => Math.max(most, d?.values.length ?? 0), 0)
+  return saved > 0 ? saved : styledPoints(e)
+}
+function styledPoints(e: Element): number {
+  const marks = [...childrenOf(e, 'c:dPt'), ...childrenOf(child(e, 'c:dLbls'), 'c:dLbl')].map((p) => Number(valueOf(p, 'c:idx') ?? -1) + 1), texts = readCellTexts(child(e, 'c:extLst'))?.texts.length ?? 0
+  return marks.reduce((most, n) => (Number.isInteger(n) && n <= limits.points ? Math.max(most, n) : most), texts)
 }

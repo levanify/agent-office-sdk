@@ -12,13 +12,14 @@ export const onlyNumbers = (values: readonly Value[]): readonly Value[] => value
 export function flipped(block: CellBlock): CellBlock {
   const height = block.values.length, width = block.values[0]?.length ?? 0
   const turn = <T>(table: readonly (readonly T[])[], none: T): readonly (readonly T[])[] => Array.from({ length: width }, (_, c) => Array.from({ length: height }, (_, r) => table[r]?.[c] ?? none))
-  return { ...block, values: turn<Value>(block.values, null), formats: turn<string | undefined>(block.formats, undefined), rowKeys: block.columnKeys, columnKeys: block.rowKeys, from: (top, left, bottom, right) => block.from(left, top, right, bottom) }
+  return { ...block, values: turn<Value>(block.values, null), formats: turn<string | undefined>(block.formats, undefined), rowKeys: block.columnKeys, columnKeys: block.rowKeys, waits: (row, column) => block.waits?.(column, row) === true, from: (top, left, bottom, right) => block.from(left, top, right, bottom) }
 }
 interface Shape { readonly heading: boolean; readonly labels: number }
 const isDate = (block: CellBlock, r: number, c: number): boolean => { const code = block.formats[r]?.[c]; return code !== undefined && typeof block.values[r]?.[c] === 'number' && isDateFormat(readFormat(code)) }
 export function shapeOf(block: CellBlock): Shape {
   const { values } = block, width = values[0]?.length ?? 0, top = values[0] ?? [], body = values.slice(1), corner = top[0] ?? null
-  const textual = (c: number, rows: readonly (readonly Value[])[]): boolean => rows.length > 0 && rows.every((r) => isBlank(r[c] ?? null) || isText(r[c] ?? null)) && rows.some((r) => isText(r[c] ?? null))
+  const waitsIn = (c: number): boolean => values.some((_, r) => block.waits?.(r, c) === true)
+  const textual = (c: number, rows: readonly (readonly Value[])[]): boolean => rows.length > 0 && !waitsIn(c) && rows.every((r) => isBlank(r[c] ?? null) || isText(r[c] ?? null)) && rows.some((r) => isText(r[c] ?? null))
   const dated = (c: number): boolean => body.length > 1 && body.every((r, i) => isBlank(r[c] ?? null) || isDate(block, i + 1, c) || yearly(r[c] ?? null)) && body.some((r) => !isBlank(r[c] ?? null))
   const words = top.slice(1).length > 0 && top.slice(1).every((v) => isText(v) || isBlank(v)) && top.some(isText)
   const years = body.length > 0 && (isBlank(corner) || isText(corner)) && top.slice(1).length > 0 && top.slice(1).every((v, i) => yearly(v) || isDate(block, 0, i + 1) || isText(v)) && (textual(0, body) || dated(0))
@@ -38,7 +39,7 @@ function moreAcross(block: CellBlock): boolean {
   return columns > rows
 }
 export interface FromCells { readonly data: NewData; readonly textsIgnored: number; readonly rowKeys: readonly number[] | undefined }
-export function tableFrom(block: CellBlock, seriesIn: SeriesIn | undefined): FromCells {
+export function tableFrom(block: CellBlock, seriesIn: SeriesIn | undefined, address = ''): FromCells {
   const across = seriesIn === undefined ? moreAcross(block) : seriesIn === 'rows'
   const turned = across ? flipped(block) : block, { heading, labels: count } = shapeOf(turned), start = heading ? 1 : 0, last = turned.values.length - 1
   const levels = Array.from({ length: count }, (_, i) => column(turned, i, start)), [first] = levels, numeric = count === 1 && first !== undefined && first.values.some((v) => typeof v === 'number') && first.values.every((v) => v === null || typeof v === 'number')
@@ -48,8 +49,8 @@ export function tableFrom(block: CellBlock, seriesIn: SeriesIn | undefined): Fro
   const series = Array.from({ length: (turned.values[0]?.length ?? 0) - count }, (_, i): NewSeries => {
     const c = i + count, data = column(turned, c, start), head = turned.values[0]?.[c] ?? null, code = turned.formats[0]?.[c]
     textsIgnored += data.values.filter(isText).length
-    return { name: heading && !isBlank(head) ? headingName(head, code, turned.from(0, c, 0, c)) : undefined, values: { ...data, values: onlyNumbers(data.values) } }
-  }).filter((s, _, all) => s.values.values.some((v) => v !== null) || all.length === 1)
+    return { name: heading && !isBlank(head) ? headingName(head, code, turned.from(0, c, 0, c)) : undefined, values: { ...data, values: onlyNumbers(data.values) }, cells: { address, waits: data.values.some((_, r) => turned.waits?.(r + start, c) === true) } }
+  }).filter((s, _, all) => s.cells?.waits === true || s.values.values.some((v) => v !== null) || all.length === 1)
   return { data: { kind: 'table', labels, series }, textsIgnored, rowKeys: turned.rowKeys?.slice(start) }
 }
 export const cellText = (value: Value, format: string | undefined): string | null => (value === null || value === '' ? null : typeof value === 'number' ? formatNumber(value, format ?? 'General').text : value)

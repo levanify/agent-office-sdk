@@ -26,7 +26,9 @@ function findingsOn(deck: DeckReader, pages: PageDrawings, entry: SlideEntry, sl
     if (spot.groups.length === 0 && (x >= width || y >= height || x + wide <= 0 || y + high <= 0)) out.push({ kind: 'outside', at, slide, title: spot.name, says: 'Nobody sees it, because it is beside the slide' })
   }
   for (const link of deck.margin.links) if (link.at.startsWith(`${entry.id}/`) && link.state !== 'current' && link.state !== 'not_checked_yet') out.push({ kind: 'link', at: link.at.split('/t_')[0] ?? link.at, slide, title: names.get(link.at.split('/').slice(0, 2).join('/')) ?? 'A link', says: link.state === 'gone' ? `${link.address} is gone, so it keeps the last number` : `${link.address} has changed since` })
-  for (const { at, numbers } of withoutSource(deck, [entry])) out.push({ kind: 'source', at, slide, title: names.get(at.split('/').slice(0, 2).join('/')) ?? 'A shape', says: short(numbers.join(', ')) })
+  const unsourced = new Map<string, readonly string[]>()
+  for (const { at, numbers } of withoutSource(deck, [entry])) { const shape = at.split('/').slice(0, 2).join('/'); unsourced.set(shape, [...(unsourced.get(shape) ?? []), ...numbers]) }
+  for (const [at, numbers] of unsourced) out.push({ kind: 'source', at, slide, title: names.get(at) ?? 'A shape', says: short(numbers.join(', ')) })
   return out
 }
 export interface Match { readonly at: string; readonly slide: number; readonly title: string; readonly says: string; readonly from: number; readonly count: number }

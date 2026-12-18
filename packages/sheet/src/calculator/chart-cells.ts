@@ -56,10 +56,16 @@ export type LeavingCell = (sheet: SheetId, row: number, column: number, cell: Ce
 interface Reading { readonly onlyVisible: boolean; readonly leaving?: LeavingCell | undefined }
 export const isHidden = (sheet: SheetReader, row: RowKey | undefined, column: ColumnKey | undefined): boolean =>
   (row !== undefined && sheet.rowSizes.get(row)?.hidden === true) || (column !== undefined && sheet.columnSizes.get(column)?.hidden === true)
+export interface SeenPlaces { readonly none: boolean; readonly rows: readonly number[]; readonly columns: readonly number[]; readonly hiddenRows: readonly number[]; readonly hiddenColumns: readonly number[] }
+export function seenPlaces(sheet: SheetReader, box: Box, onlyVisible: boolean): SeenPlaces {
+  const places = (first: number, last: number): readonly number[] => Array.from({ length: last - first + 1 }, (_, i) => first + i), rows = places(box.fromRow, box.toRow), columns = places(box.fromColumn, box.toColumn), chosen = onlyVisible && (rows.length > 1 || columns.length > 1)
+  const hiddenRows = chosen ? rows.filter((r) => isHidden(sheet, sheet.rows.keyAt(r), undefined)) : [], hiddenColumns = chosen ? columns.filter((c) => isHidden(sheet, undefined, sheet.columns.keyAt(c))) : []
+  if (hiddenRows.length === rows.length || hiddenColumns.length === columns.length) return { none: true, rows, columns, hiddenRows: [], hiddenColumns: [] }
+  const goneRows = new Set(hiddenRows), goneColumns = new Set(hiddenColumns)
+  return { none: false, rows: hiddenRows.length === 0 ? rows : rows.filter((r) => !goneRows.has(r)), columns: hiddenColumns.length === 0 ? columns : columns.filter((c) => !goneColumns.has(c)), hiddenRows, hiddenColumns }
+}
 function oneBlock(book: WorkbookReader, sheet: SheetReader, box: Box, from: CellBlock['from'], { onlyVisible, leaving }: Reading): CellBlock {
-  const places = (first: number, last: number): readonly number[] => Array.from({ length: last - first + 1 }, (_, i) => first + i), allRows = places(box.fromRow, box.toRow), allColumns = places(box.fromColumn, box.toColumn), chosen = onlyVisible && (allRows.length > 1 || allColumns.length > 1)
-  const seenRows = chosen ? allRows.filter((r) => !isHidden(sheet, sheet.rows.keyAt(r), undefined)) : allRows, seenColumns = chosen ? allColumns.filter((c) => !isHidden(sheet, undefined, sheet.columns.keyAt(c))) : allColumns
-  const none = seenRows.length === 0 || seenColumns.length === 0, atRows = none ? allRows : seenRows, atColumns = none ? allColumns : seenColumns, rows = atRows.map((r) => sheet.rows.keyAt(r)), columns = atColumns.map((c) => sheet.columns.keyAt(c))
+  const { none, rows: atRows, columns: atColumns } = seenPlaces(sheet, box, onlyVisible), rows = atRows.map((r) => sheet.rows.keyAt(r)), columns = atColumns.map((c) => sheet.columns.keyAt(c))
   const cells = rows.map((row, i) => columns.map((column, j) => {
     const cell = none || row === undefined || column === undefined ? undefined : sheet.cell(row, column)
     return cell === undefined || leaving === undefined ? cell : leaving(sheet.id, atRows[i] ?? 0, atColumns[j] ?? 0, cell)
@@ -68,6 +74,7 @@ function oneBlock(book: WorkbookReader, sheet: SheetReader, box: Box, from: Cell
     values: cells.map((r) => r.map(valueOf)), formats: cells.map((r) => r.map((c) => (c === undefined ? undefined : book.style(c.style).numberFormat))),
     rowKeys: rows.map((k) => k ?? 0), columnKeys: columns.map((k) => k ?? 0), from,
     old: all.filter((c) => c?.result?.state === 'may_be_old' || c?.result?.state === 'out_of_date').length, missing: all.filter((c) => c?.result?.state === 'missing').length,
+    waits: (row, column) => { const cell = cells[row]?.[column]; return cell?.formula !== undefined && (cell.result === undefined || cell.result.state === 'missing') },
   }
 }
 export function blockOf(book: WorkbookReader, sheet: SheetReader, box: Box): CellBlock {
@@ -78,9 +85,13 @@ export function blockOf(book: WorkbookReader, sheet: SheetReader, box: Box): Cel
     return storeFormula({ kind: 'plain', parts: [{ sheet: sheet.id, lastSheet: undefined, shape, area: { fromRow, toRow, fromColumn, toColumn }, fixed }], area: undefined }).text
   }, { onlyVisible: false })
 }
-export function cellsOf(book: WorkbookReader, text: string, reading: Reading): CellBlock | undefined {
+export function boxesOf(book: WorkbookReader, text: string): readonly { readonly sheet: SheetReader; readonly box: Box }[] | undefined {
   const parts = plottedBy(book, text)?.map((p) => ({ sheet: p.sheet, box: clipped(p) })), total = parts?.reduce((sum, { box }) => sum + (box.toRow - box.fromRow + 1) * (box.toColumn - box.fromColumn + 1), 0) ?? 0
-  if (parts === undefined || total > mostCells) return undefined
+  return total > mostCells ? undefined : parts
+}
+export function cellsOf(book: WorkbookReader, text: string, reading: Reading): CellBlock | undefined {
+  const parts = boxesOf(book, text)
+  if (parts === undefined) return undefined
   const [first, ...rest] = parts.map(({ sheet, box }) => oneBlock(book, sheet, box, () => undefined, reading))
   if (first === undefined || rest.length === 0) return first
   const down = [first, ...rest].every((b) => b.values[0]?.length === 1) && [first, ...rest].some((b) => b.values.length > 1)

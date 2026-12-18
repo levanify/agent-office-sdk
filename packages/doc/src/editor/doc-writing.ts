@@ -111,7 +111,7 @@ export class DocWriting implements WritingHost {
     if (table !== undefined) {
       const next = cellBeside(doc, table, back ? -1 : 1)
       if (next !== undefined) this.chooseInside(next)
-      else if (!back && this.#view.edit([insertTableRows(table.table, table.rows)], 'Insert a row')) { const now = tableAround(doc, this.writer.over), made = now === undefined ? undefined : cellBeside(doc, now, 1); if (made !== undefined) this.chooseInside(made) }
+      else if (!back && this.#view.edit([insertTableRows(table.table, table.rows + 1)], 'Insert a row')) { const now = tableAround(doc, this.writer.over), made = now === undefined ? undefined : cellBeside(doc, now, 1); if (made !== undefined) this.chooseInside(made) }
       return true
     }
     if (look.paragraph.list !== undefined && (!this.writer.nothingChosen || this.writer.state.head.at === 0)) { this.#view.level(back ? -1 : 1); return true }

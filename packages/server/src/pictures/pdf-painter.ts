@@ -12,7 +12,8 @@ export class PdfPainter {
   readonly #document: PDFDocument
   readonly #fonts: FontBook
   readonly #pictures: ReadyPictures
-  readonly #opened = new Map<ReadyPicture, PdfImage>()
+  readonly #opened = new Map<ReadyPicture, PdfImage | undefined>()
+  readonly #notes = new Set<string>()
   #around: ReadyPicture | undefined
   #alpha = 1
   constructor(document: PDFDocument, fonts: FontBook, pictures: ReadyPictures) {
@@ -20,6 +21,7 @@ export class PdfPainter {
     this.#fonts = fonts
     this.#pictures = pictures
   }
+  get notes(): ReadonlySet<string> { return this.#notes }
   readonly draw = (instructions: readonly Instruction[]): void => {
     for (const instruction of instructions) {
       switch (instruction.kind) {
@@ -71,7 +73,7 @@ export class PdfPainter {
     if (stroke === undefined) return
     const { colour, width, dash, cap, join, opacity } = stroke
     this.#document.path(path).lineWidth(width).lineCap(cap ?? 'butt').lineJoin(join ?? 'miter').strokeOpacity(this.#alpha * (opacity ?? 1))
-    if (dash !== undefined && dash.some((d) => d > 0)) this.#document.dash([...dash]); else this.#document.undash()
+    if (dash !== undefined && dash.some((d) => d > 0)) this.#document.dash(dash.map((d) => Math.max(0.001, d))); else this.#document.undash()
     this.#document.stroke(colour)
   }
   #paint(paint: Paint): PdfColour {
@@ -81,9 +83,23 @@ export class PdfPainter {
     return made
   }
   #image(picture: ReadyPicture): PdfImage | undefined {
-    const known = this.#opened.get(picture), bytes = known === undefined ? inPdfKind(picture) : undefined, made = known ?? (bytes === undefined ? undefined : this.#document.openImage(bytes))
-    if (made !== undefined) this.#opened.set(picture, made)
+    if (this.#opened.has(picture)) return this.#opened.get(picture)
+    const bytes = inPdfKind(picture), made = bytes === undefined ? undefined : this.#embedded(bytes)
+    this.#opened.set(picture, made)
     return made
+  }
+  #embedded(bytes: Uint8Array): PdfImage | undefined {
+    let image: PdfImage | undefined
+    try {
+      image = this.#document.openImage(bytes)
+      image.embed(this.#document)
+      return image
+    } catch (problem) {
+      if (!(problem instanceof Error)) throw problem
+      image?.obj?.end()
+      this.#notes.add('A damaged picture is left out of the PDF')
+      return undefined
+    }
   }
   #drawing(picture: ReadyPicture, mark: Instruction, opacity: number): void {
     const around = this.#around, before = this.#alpha

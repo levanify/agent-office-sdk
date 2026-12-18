@@ -1,16 +1,17 @@
 import type { ReactNode } from 'react'
-import { Colours, IconPress, Press, usePart } from '@office/draw/editor'
+import { Amount, Chosen, Colours, IconPress, Part, Press, Tick, usePart, WritingBox, type Pick } from '@office/draw/editor'
 import { restyle, reparagraph } from './command-edits.ts'
 import { command, mayRun, run, type CommandName } from './commands.ts'
 import type { ChosenShape } from './look.ts'
 import { useLength } from './lengths.ts'
-import { Amount, Chosen, Part, Tick, Writing, type Open, type Pick } from './panel-fields.tsx'
+import type { Open } from './panel-fields.tsx'
 import { cropPicture, setPosition, setShapeStyle, type Placing } from './raw-edits.ts'
 import type { ArrowEnd, Dash } from './shape-facts.ts'
 import { inkFor, useTheme } from './theme-ink.ts'
 
 const dashes: readonly Pick<Dash>[] = [{ value: 'solid', says: 'Solid' }, { value: 'dashed', says: 'Dashed' }, { value: 'dotted', says: 'Dotted' }, { value: 'dashDot', says: 'Dash and dot' }, { value: 'longDash', says: 'Long dashes' }]
 const arrows: readonly Pick<ArrowEnd>[] = [{ value: 'none', says: 'None' }, { value: 'arrow', says: 'Arrow' }, { value: 'open', says: 'Open arrow' }, { value: 'stealth', says: 'Sharp arrow' }, { value: 'circle', says: 'Circle' }, { value: 'diamond', says: 'Diamond' }]
+const orders = [{ name: 'front', says: 'To the front' }, { name: 'forward', says: 'Forward' }, { name: 'back', says: 'To the back' }, { name: 'backward', says: 'Backward' }] as const
 export function Keys({ view, names }: Open & { readonly names: readonly CommandName[] }): ReactNode {
   const look = usePart(view.followers, 'state', () => view.look)
   return names.map((name) => { const { says, icon } = command(name), off = !mayRun(look, command(name)); return icon === undefined ? <Press key={name} says={says} look="plain" off={off} onPress={() => { run(view, name) }} /> : <IconPress key={name} says={says} icon={icon} off={off} onPress={() => { run(view, name) }} /> })
@@ -25,8 +26,8 @@ function Place({ view }: Open): ReactNode {
     <div className="ao-pair"><Amount says="Width" unit={sign} value={long(across)} off={noSize} least={0} onDone={(n) => { set({ width: n * points }, 'Resize') }} /><Amount says="Height" unit={sign} value={long(down)} off={noSize} least={0} onDone={(n) => { set({ height: n * points }, 'Resize') }} /></div>
     <div className="ao-pair"><Amount says="Turned" unit="°" value={same((s) => s.position.rotation)} off={noTurn} onDone={(n) => { set({ rotation: n }, 'Turn') }} /><div className="ao-sides"><Press says="Flip across" look="plain" off={noTurn} onPress={() => { set({ flipH: !first.position.flipH }, 'Flip') }} /><Press says="Flip down" look="plain" off={noTurn} onPress={() => { set({ flipV: !first.position.flipV }, 'Flip') }} /></div></div>
     <div className="ao-row ao-tools" role="group" aria-label="Line up"><Keys view={view} names={['edgeLeft', 'edgeCentre', 'edgeRight', 'edgeTop', 'edgeMiddle', 'edgeBottom']} /></div>
-    <div className="ao-row ao-tools"><Keys view={view} names={['spreadAcross', 'spreadDown']} /></div>
-    <div className="ao-row ao-tools"><Keys view={view} names={['front', 'forward', 'backward', 'back']} /></div>
+    {shapes.length > 2 ? <div className="ao-row ao-tools"><Keys view={view} names={['spreadAcross', 'spreadDown']} /></div> : null}
+    <div className="ao-halves">{orders.map(({ says, name }) => <Press key={name} says={says} look="plain" off={!canEdit} onPress={() => { run(view, name) }} />)}</div>
   </Part>
 }
 function Looks({ view }: Open): ReactNode {
@@ -72,6 +73,6 @@ function PicturePart({ view }: Open): ReactNode {
 function About({ view }: Open): ReactNode {
   const description = usePart(view.followers, 'state', () => view.facts.shape?.description), { shapes, canEdit } = usePart(view.followers, 'state', () => view.look), [only] = shapes
   if (description === undefined || shapes.length !== 1 || only === undefined) return null
-  return <Part title="What it shows"><Writing key={`${only.id} ${description}`} says="Say it for people who cannot see it" button="Save" initialText={description} off={!canEdit} onSave={(text) => view.edit([setShapeStyle(view.addresses, { description: text })], 'Describe a shape')} /></Part>
+  return <Part title="What it shows"><WritingBox key={`${only.id} ${description}`} says="Say it for people who cannot see it" button="Save" initialText={description} off={!canEdit} onSave={(text) => view.edit([setShapeStyle(view.addresses, { description: text })], 'Describe a shape')} /></Part>
 }
 export function ShapePanel({ view }: Open): ReactNode { return <><PicturePart view={view} /><Place view={view} /><Looks view={view} /><TextPart view={view} /><About view={view} /></> }

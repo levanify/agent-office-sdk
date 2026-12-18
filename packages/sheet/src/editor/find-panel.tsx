@@ -1,7 +1,8 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
-import { IconPress, Press, usePart, usePartOfFile } from '@office/draw/editor'
+import { Chosen, Empty, Entry, IconPress, Press, Tick, usePart, usePartOfFile } from '@office/draw/editor'
 import { findIn, matchFrom, mostMatches, replacing, type Match, type Matches, type Wanted } from './finding.ts'
-import { Chosen, Empty, Entry, Jump, Tick, type Open } from './panel-fields.tsx'
+import { Jump, type Open } from './panel-fields.tsx'
+import { replaceText } from './raw-edits.ts'
 import { slowly } from './slowly.ts'
 import { oneCell } from './states/choosing.ts'
 
@@ -20,6 +21,11 @@ export function FindPanel({ view }: Open): ReactNode {
   }
   const swap = (all: boolean): void => {
     search((now) => {
+      if (all && now.count > mostMatches && !wanted.wholeCell) {
+        const places = where === 'sheet' ? { in: [view.sheet.name] } : {}
+        if (view.edit([replaceText({ find: wanted.text, replacement: by, matchCase: wanted.sameCase, formulas: 'change', ...places })], `Replace ${wanted.text}`)) { setSaid('Replaced everywhere in texts and formulas. Numbers stay as they are'); search((after) => { setIndex(0); go(after.list[0]) }) }
+        return
+      }
       const { active } = view.state.choice, sheet = view.sheet.id, one = now.list.find((m) => m.sheet === sheet && m.at.row === active.row && m.at.column === active.column) ?? now.list[0], edits = replacing(view.book, all ? now.list : one === undefined ? [] : [one], wanted, by)
       if (edits.length === 0) { setSaid('Nothing to replace. Results of formulas are not typed text'); return }
       if (view.edit(edits, all ? `Replace ${wanted.text}` : 'Replace in one cell')) { setSaid(`${edits.length} ${edits.length === 1 ? 'cell' : 'cells'} replaced`); search((after) => { const next = after.list.findIndex((m) => m.sheet === sheet && (m.at.row > active.row || m.at.row === active.row && m.at.column > active.column)); setIndex(Math.max(0, next)); if (!all) go(after.list[Math.max(0, next)]) }) }
@@ -37,6 +43,6 @@ export function FindPanel({ view }: Open): ReactNode {
       {said === undefined ? null : <p className="ao-quiet" role="status">{said}</p>}{wanted.inside === 'shown' ? <p className="ao-quiet">Only what was typed can be replaced</p> : null}
     </div>
     <div className="ao-panel-part">{current !== undefined && current.version !== version ? <p className="ao-quiet">The file has changed since. Press Enter to find again</p> : null}{current === undefined ? <Empty>Press Enter to find</Empty> : <div className="ao-list">{current.list.slice(0, most).map((m) => <Jump key={`${m.sheet} ${m.at.row} ${m.at.column}`} view={view} sheet={m.sheet} at={m.at} says={m.typed} {...(m.typed === m.shown ? {} : { shown: m.shown })} />)}</div>}
-      {current !== undefined && current.count > most ? <p className="ao-quiet">These are the first {most}.{current.count > mostMatches ? ` Replace all changes ${counted(mostMatches)} at a time` : ''}</p> : null}</div>
+      {current !== undefined && current.count > most ? <p className="ao-quiet">These are the first {most}.{current.count > mostMatches && wanted.wholeCell ? ` Replace all changes ${counted(mostMatches)} at a time` : ''}</p> : null}</div>
   </>
 }

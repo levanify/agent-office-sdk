@@ -4,8 +4,7 @@ import type { PastChange } from '../connection/papers.ts'
 import { Loads, Wrong } from '../controls/loads.tsx'
 import { Sure } from '../controls/sure.tsx'
 import { agoFrom, dayOf, timeOf, useNow } from '../hooks/moment.ts'
-import { screenAt } from '../hooks/use-address.ts'
-import { useConnection, useOffice } from '../hooks/use-office.ts'
+import { useConnection } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
 import { Compare } from './compare.tsx'
 import { grouped, isByAgent, wordsOf, type HistoryGroup } from './history-groups.ts'
@@ -13,10 +12,10 @@ import { grouped, isByAgent, wordsOf, type HistoryGroup } from './history-groups
 interface Shown { readonly id: string; readonly revision: number; readonly mayChange: boolean; readonly onGoTo: (place: string) => void; readonly onClose: () => void }
 interface Comparing { readonly from: number; readonly to: number | undefined; readonly title: string }
 export function HistoryPanel({ id, revision, mayChange, onGoTo, onClose }: Shown): ReactNode {
-  const { papers, follow, say } = useConnection(), source = papers.history.of(id), office = useOffice(), work = useWork(), now = useNow()
+  const { papers, follow, say, takeBack: goBack } = useConnection(), source = papers.history.of(id), work = useWork(), now = useNow()
   const [comparing, setComparing] = useState<Comparing | undefined>(undefined), [open, setOpen] = useState<string | undefined>(undefined), [back, setBack] = useState<number | undefined>(undefined)
   if (comparing !== undefined) return <Compare id={id} {...comparing} onGoTo={onGoTo} onBack={() => { setComparing(undefined) }} onClose={onClose} />
-  const takeBack = (of: readonly string[], what: string): void => { work.run(async () => { const done = await papers.undo(of); follow(done, () => { if (done.review !== undefined) office.show(screenAt(done.review).screen); say(done.review === undefined ? `Took back: ${what}` : 'Others have changed some of it since. Decide what goes back') }); await source.refresh() }) }
+  const takeBack = (of: readonly string[], what: string): void => { work.run(async () => { await goBack(of, what); await source.refresh() }) }
   const versions = (group: HistoryGroup): readonly MenuItem[] => [
     { says: 'See what changed', onPress: () => { setComparing({ from: group.from, to: group.to, title: `${group.by}, ${agoFrom(group.at, now)}` }) } },
     { says: 'Compare with the current version', off: group.to === revision, onPress: () => { setComparing({ from: group.to, to: undefined, title: `Version ${group.to} and the current one` }) } },

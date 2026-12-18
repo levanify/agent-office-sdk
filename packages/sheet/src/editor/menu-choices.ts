@@ -28,6 +28,7 @@ function tabItems(view: SheetView, id: string): readonly MenuItem[] {
     { says: 'Hide', off: off || alone, onPress: () => { if (view.edit([setSheetView(sheet.name, { hidden: true })], 'Hide a sheet')) beside() } },
     ...tabColours.map(([says, colour], i): MenuItem => ({ says: `${says} tab`, off, lineAbove: i === 0, onPress: () => { view.edit([setSheetView(sheet.name, { tabColour: colour })], 'Colour a tab') } })),
     { says: 'No colour', off, onPress: () => { view.edit([setSheetView(sheet.name, { tabColour: null })], 'Remove the colour of a tab') } },
+    { says: sheet.parts.protection === null ? 'Protect' : 'Take the protection off', off, lineAbove: true, onPress: () => { view.showSheet(sheet.id); view.openDialog('protect') } },
     { says: 'Delete', icon: 'bin', danger: true, lineAbove: true, off: off || alone, onPress: () => { view.edit([deleteSheet(sheet.name)], 'Delete a sheet') } },
   ]
 }
@@ -36,14 +37,18 @@ function listItems(view: SheetView): readonly MenuItem[] {
   if (choices === undefined) return [{ says: 'We cannot read the choices of this list', off: true, onPress: () => undefined }]
   return [...new Set(choices)].map((text) => ({ says: text, onPress: () => { view.edit([setCells(view.addressOf(pick), [[readTyped(text, readingAt(view.book, view.sheet, active)).value]])], 'Choose from a list') } }))
 }
+function drawingItems(view: SheetView): readonly MenuItem[] {
+  const off = !view.canEdit, isChart = view.drawings.chosen?.drawing.kind === 'chart'
+  return [{ says: isChart ? 'Change the chart' : 'Size and description', icon: isChart ? 'chart' : 'settings', onPress: () => { if (view.panel !== 'drawing') view.openPanel('drawing') } }, ...(isChart ? [{ says: 'Duplicate', icon: 'duplicate', off, onPress: () => { view.drawings.duplicate() } } as const] : []), { says: 'Delete', icon: 'bin', danger: true, lineAbove: true, off, onPress: () => { view.drawings.remove() } }]
+}
 export function itemsFor(view: SheetView, menu: MenuShown): readonly MenuItem[] {
   switch (menu.of) {
-    case 'cells': return itemsOf(view, view.look, [...clips, 'insertCellsDown', 'insertCellsRight', 'deleteCellsUp', 'deleteCellsLeft', 'clear', 'line', 'comment', 'link', 'line', 'sortUp', 'sortDown', 'filter', 'line', 'trace', 'format'])
+    case 'cells': return itemsOf(view, view.look, [...clips, 'insertCellsDown', 'insertCellsRight', 'deleteCellsUp', 'deleteCellsLeft', 'clear', 'line', 'comment', 'link', 'source', 'line', 'sortUp', 'sortDown', 'filter', 'line', 'rules', 'input', 'trace', 'format'])
     case 'rows': return itemsOf(view, view.look, [...clips, 'insertRows', 'deleteRows', 'clear', 'line', 'size', 'hideRows', 'showRows', 'line', 'groupRows', 'ungroupRows', 'line', 'format'])
     case 'columns': return itemsOf(view, view.look, [...clips, 'insertColumns', 'deleteColumns', 'clear', 'line', 'size', 'hideColumns', 'showColumns', 'line', 'groupColumns', 'ungroupColumns', 'line', 'sortUp', 'sortDown', 'format'])
     case 'tab': return tabItems(view, menu.id)
     case 'list': return listItems(view)
-    case 'drawing': return [{ says: 'Delete', icon: 'bin', danger: true, off: !view.canEdit, onPress: () => { if (view.edit([{ edit: 'deleteShapes', sheet: view.sheet.name, shapes: [menu.id] }], 'Delete a drawing')) view.chooseDrawing(undefined) } }]
+    case 'drawing': return drawingItems(view)
     case 'filter': return []
   }
 }

@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react'
-import { Press, Question, usePart, usePartOfFile } from '@office/draw/editor'
+import { chartKindNames, Chosen, Entry, Press, Question, usePart, usePartOfFile } from '@office/draw/editor'
+import { chartKinds } from '@office/draw'
 import { columnLetters, readSpot, writeBox } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import { shownValue } from '../model/cell.ts'
-import { addressOfBox, dataBox, withSheet } from './command-edits.ts'
-import { Chosen, Entry, type Open } from './panel-fields.tsx'
-import { addChart, chartKindNames, goalSeek, setHyperlink, type ChartKindName } from './raw-edits.ts'
+import { addressOfBox, dataBox, placeSaid, withSheet } from './command-edits.ts'
+import type { Open } from './panel-fields.tsx'
+import { addChart, goalSeek, setHyperlink, type ChartKindName } from './raw-edits.ts'
 import { boxOfPick, currentPick, isInside, isOneCell } from './states/choosing.ts'
 
 const close = (view: Open['view']): void => { view.openDialog(undefined) }
@@ -15,22 +16,22 @@ export function GoalDialog({ view }: Open): ReactNode {
   const [result, setResult] = useState(() => { const { column, row } = view.state.choice.active; return `${columnLetters(column)}${row}` }), [wanted, setWanted] = useState(''), [input, setInput] = useState(''), number = Number(wanted.replaceAll(',', '').replace(/%$/, '')) / (wanted.trim().endsWith('%') ? 100 : 1), ready = oneCellIn(result) && oneCellIn(input) && wanted.trim() !== '' && Number.isFinite(number)
   const go = (): void => { close(view); view.edit([goalSeek(withSheet(view, result), number, withSheet(view, input))], `Find ${input.toUpperCase()} for ${result.toUpperCase()}`) }
   return <Question title="Find an input for a result" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Find it" look="main" off={!ready} onPress={go} /></>}>
-    <div className="ao-stack"><Entry says="Make the result in" value={result} onChange={setResult} /><Entry says="Equal to" value={wanted} hint="1,000" onChange={setWanted} /><Entry says="By changing the number in" value={input} hint="B3" onChange={setInput} /><p className="ao-quiet">The search starts from the number that is there now. If it does not settle, nothing changes</p></div>
+    <div className="ao-stack"><Entry says="Make the result in" value={result} onChange={setResult} /><Entry says="Equal to" value={wanted} hint="1,000" onChange={setWanted} /><Entry says="By changing the number in" value={input} hint="B3" onChange={setInput} /><p className="ao-quiet">The search starts from the number that is there now. It may take a moment. If no number fits, we say so, and nothing changes</p></div>
   </Question>
 }
 export function LinkDialog({ view }: Open): ReactNode {
-  const [old] = useState(() => view.sheet.parts.links.find((l) => { const box = boxIn(view.sheet, l.area); return box !== undefined && isInside(box, view.state.choice.active) })), [kind, setKind] = useState<'web' | 'inside'>(old?.inside === true ? 'inside' : 'web'), [to, setTo] = useState<string>(old?.to ?? '')
+  const [old] = useState(() => view.sheet.parts.links.find((l) => { const box = boxIn(view.sheet, l.area); return box !== undefined && isInside(box, view.state.choice.active) })), [kind, setKind] = useState<'web' | 'inside'>(old?.inside === true ? 'inside' : 'web'), [to, setTo] = useState<string>(old?.to ?? ''), [tip, setTip] = useState<string>(old?.tip ?? '')
   const address = usePart(view.followers, 'state', () => view.addressOf(currentPick(view.state.choice))), target = to.trim(), web = /^[a-z][a-z\d+.-]*:/i.test(target) ? target : target.includes('@') && !target.includes('/') ? `mailto:${target}` : `https://${target}`
-  const go = (): void => { close(view); view.edit([setHyperlink(address, kind === 'web' ? { to: web } : { place: withSheet(view, target) })], 'Add a link') }
+  const go = (): void => { close(view); view.edit([setHyperlink(address, { ...(kind === 'web' ? { to: web } : { place: placeSaid(view, target) }), ...(tip.trim() === '' ? {} : { tip: tip.trim() }) })], 'Add a link') }
   return <Question title={old === undefined ? 'Add a link' : 'Change the link'} onLeave={() => { close(view) }} buttons={<>{cancel(view)}{old === undefined ? null : <Press says="Remove the link" look="plain" onPress={() => { close(view); view.edit([setHyperlink(address, null)], 'Remove a link') }} />}<Press says="Save" look="main" off={target === ''} onPress={go} /></>}>
-    <div className="ao-stack"><Chosen says="Leads to" value={kind} options={[{ value: 'web', says: 'A web page or an email address' }, { value: 'inside', says: 'A place in this file' }]} onChoose={setKind} /><Entry says={kind === 'web' ? 'Address' : 'Cells or a name'} value={to} hint={kind === 'web' ? 'example.com' : 'Revenue!B12'} onChange={setTo} /></div>
+    <div className="ao-stack"><Chosen says="Leads to" value={kind} options={[{ value: 'web', says: 'A web page or an email address' }, { value: 'inside', says: 'A place in this file' }]} onChoose={setKind} /><Entry says={kind === 'web' ? 'Address' : 'Cells or a name'} value={to} hint={kind === 'web' ? 'example.com' : 'Revenue!B12'} onChange={setTo} /><Entry says="Shown when somebody points at it" value={tip} onChange={setTip} /></div>
   </Question>
 }
 export function ChartDialog({ view }: Open): ReactNode {
   const [box] = useState(() => (isOneCell(view.state.choice) ? dataBox(view) : boxOfPick(currentPick(view.state.choice)))), [range, setRange] = useState(() => writeBox(box)), [kind, setKind] = useState<ChartKindName>('column'), [title, setTitle] = useState(''), [series, setSeries] = useState<'columns' | 'rows'>(() => (box.toColumn - box.fromColumn >= box.toRow - box.fromRow ? 'rows' : 'columns'))
   const numbers = usePartOfFile(view.host, () => Array.from({ length: Math.min(200, box.toRow - box.fromRow + 1) }, (_, r) => box.fromRow + r).some((row) => Array.from({ length: Math.min(50, box.toColumn - box.fromColumn + 1) }, (_, c) => box.fromColumn + c).some((column) => typeof shownValue(view.ground.cellAt(row, column)) === 'number')))
-  const go = (): void => { const at = { row: box.fromRow, column: Math.min(view.ground.columns, box.toColumn + 2) }; close(view); view.edit([addChart(addressOfBox(view, { fromRow: at.row, toRow: at.row, fromColumn: at.column, toColumn: at.column }), kind, { range: withSheet(view, range), seriesIn: series }, title.trim())], 'Add a chart') }
+  const go = (): void => { const at = { row: box.fromRow, column: Math.min(view.ground.columns, box.toColumn + 2) }; const had = new Set(view.sheet.parts.drawings.map((d) => d.id)); close(view); if (view.edit([addChart(addressOfBox(view, { fromRow: at.row, toRow: at.row, fromColumn: at.column, toColumn: at.column }), kind, { range: withSheet(view, range), seriesIn: series }, title.trim())], 'Add a chart')) { view.chooseDrawing(view.sheet.parts.drawings.find((d) => !had.has(d.id))?.id); if (view.panel !== 'drawing') view.openPanel('drawing') } }
   return <Question title="Add a chart" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Add" look="main" off={readSpot(range)?.box === undefined} onPress={go} /></>}>
-    <div className="ao-stack"><Entry says="Cells with the labels and the numbers" value={range} onChange={setRange} /><div className="ao-pair"><Chosen says="Kind" value={kind} options={chartKindNames} onChoose={setKind} /><Chosen says="Each series is in" value={series} options={[{ value: 'rows', says: 'A row' }, { value: 'columns', says: 'A column' }]} onChoose={setSeries} /></div><Entry says="Title" value={title} hint="Revenue grew every year" onChange={setTitle} />{numbers ? null : <p className="ao-quiet">There are no numbers in these cells yet</p>}</div>
+    <div className="ao-stack"><Entry says="Cells with the labels and the numbers" value={range} onChange={setRange} /><div className="ao-pair"><Chosen says="Kind" value={kind} options={chartKinds.map((value) => ({ value, says: chartKindNames[value] }))} onChoose={setKind} /><Chosen says="Each series is in" value={series} options={[{ value: 'rows', says: 'A row' }, { value: 'columns', says: 'A column' }]} onChoose={setSeries} /></div><Entry says="Title" value={title} hint="Revenue grew every year" onChange={setTitle} />{numbers ? null : <p className="ao-quiet">There are no numbers in these cells yet</p>}</div>
   </Question>
 }
