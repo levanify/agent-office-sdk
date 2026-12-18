@@ -1,4 +1,4 @@
-import type { Address, ArtifactId, ArtifactType, CameBack, CellReply, FileKind, LinkedRange, Place, Recorded, Refusal, Returning, Role, StoredEdit } from '@office/core'
+import type { Address, ArtifactId, ArtifactType, CameBack, CellReply, ChangesAsked, FileKind, LinkedRange, Place, Recorded, Refusal, Returning, Role, StoredEdit, WhatChanged } from '@office/core'
 import type { Pages, PictureCutter } from '@office/draw'
 
 export type ReadKind = 'outline' | 'content' | 'comments' | 'trace'
@@ -21,7 +21,6 @@ export interface CitedFile { readonly file: string; readonly page: number | unde
 export type Copy = 'full' | 'clean' | 'numbers'
 export interface NotCurrent { readonly place: string; readonly state: 'may_be_old' | 'out_of_date' | 'missing'; readonly lastKnown?: string | number | boolean | null }
 export interface Written { readonly bytes: Uint8Array; readonly type: string; readonly ending: string; readonly notCurrent: readonly NotCurrent[] }
-export interface ChangedPlace { readonly place: Place; readonly shownAt: string; readonly now?: CellReply; readonly text?: string; readonly error?: string }
 export interface Difference { readonly place: string; readonly before?: CellReply; readonly after?: CellReply; readonly textBefore?: string; readonly textAfter?: string }
 export interface GuardedPart { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
 export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter; readonly title?: string }
@@ -44,7 +43,7 @@ export interface ServedType<Reader, Writer extends Reader> {
   readonly links: (reader: Reader) => readonly PlacedLink[]
   readonly linksShown: (reader: Reader, place: string | undefined) => readonly PlacedLink[]
   readonly cites: (reader: Reader) => readonly CitedFile[]
-  readonly changed: (reader: Reader, recorded: Recorded, first: ReadonlySet<string>) => readonly ChangedPlace[]
+  readonly changed: (reader: Reader, recorded: Recorded, asked: ChangesAsked) => WhatChanged
   readonly differences: (before: Reader, after: Reader) => readonly Difference[]
   readonly guarded: (reader: Reader) => readonly GuardedPart[]
   readonly copy: (reader: Reader, of: CopyOf) => Uint8Array

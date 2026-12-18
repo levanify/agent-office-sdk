@@ -13,6 +13,7 @@ import { Writes } from './writes.ts'
 const Written = z.looseObject({ writes: Writes }), Placed = z.looseObject({ pasted: Pasted }), Replaced = z.looseObject({ sheets: listOf(record({ sheet: SheetId, writes: Writes })) })
 const Ranged = z.looseObject({ sheet: SheetId, area: Area }), Looked = z.looseObject({ change: z.looseObject({ borders: z.unknown().optional() }) }), Linked = z.looseObject({ links: listOf(Link) })
 
+const apart: ReadonlySet<Step['do']> = new Set(['cells', 'results', 'rowSizes', 'columnSizes'])
 type Pair<T> = readonly [T, T]
 const cut = <T>(all: readonly T[]): Pair<readonly T[]> | undefined => (all.length < 2 ? undefined : [all.slice(0, all.length >> 1), all.slice(all.length >> 1)])
 const withList = <T>(list: readonly T[], make: (some: readonly T[]) => unknown): Pair<unknown> | undefined => { const two = cut(list); return two === undefined ? undefined : [make(two[0]), make(two[1])] }
@@ -43,7 +44,9 @@ function halfOfStep(step: Step): Pair<Step> | undefined {
   return undefined
 }
 function halfOfSteps(recorded: unknown): Pair<unknown> | undefined {
-  const { steps } = Steps.parse(recorded), [only] = steps, whole = withList(steps, (some) => ({ steps: some }))
+  const { steps } = Steps.parse(recorded), [only] = steps
+  if (!steps.every((s) => apart.has(s.do))) return undefined
+  const whole = withList(steps, (some) => ({ steps: some }))
   if (whole !== undefined || only === undefined) return whole
   const two = halfOfStep(only)
   return two === undefined ? undefined : [{ steps: [two[0]] }, { steps: [two[1]] }]

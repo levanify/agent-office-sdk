@@ -1,4 +1,4 @@
-import { atLeast, ChangeId, isRefusal, placesIn, refuse, RequestId, Revision, standing, UserText, type Attempt, type Change, type Context, type Guard, type LinkedRange, type RawEdit, type Recorded, type Refusal, type Role, type SettleContext, type StoredEdit, type Unsettled, type Touch, Address, ArtifactId } from '@office/core'
+import { atLeast, ChangeId, isRefusal, namesInShort, placesIn, refuse, RequestId, Revision, standing, UserText, type Attempt, type Change, type Context, type Guard, type LinkedRange, type RawEdit, type Recorded, type Refusal, type Role, type SettleContext, type StoredEdit, type Unsettled, type Touch, Address, ArtifactId } from '@office/core'
 import { artifact } from '../store/artifact.ts'
 import { change as changes } from '../store/change.ts'
 import { draftFile } from '../store/draft-file.ts'
@@ -38,17 +38,18 @@ export const guardFor = (opened: Opened, role: Role, judge: (touches: readonly T
     return atLeast(role, needs) ? judge(touches) : refuse('not_allowed', `${edit} needs the role ${needs}`)
   },
 })
-const firstPlace = (held: HeldFile, touches: readonly Touch[]): string => {
-  const touch = touches.find((t) => 'writes' in t) ?? touches[0]
-  const place = touch === undefined ? undefined : 'writes' in touch ? touch.writes : 'uses' in touch ? touch.uses : 'joins' in touch ? touch.joins : undefined
+function placeInWords(held: HeldFile, touch: Touch): string {
+  const place = 'writes' in touch ? touch.writes : 'uses' in touch ? touch.uses : 'joins' in touch ? touch.joins : undefined
   return place === undefined ? 'this place' : held.file.shownAt(place) ?? placesIn(place).at(-1) ?? 'this place'
 }
+const mostNamed = 5
 export function someoneElse(held: HeldFile, touches: readonly Touch[], after: number, leaveOut: (change: Change) => boolean): Refusal | undefined {
-  for (const other of [...standing(held.after(after))].reverse()) {
-    if (other.recorded.touched.length === 0 || leaveOut(other) || !held.file.clashes(touches, other.recorded.touched)) continue
-    return refuse('changed_since', `${other.byName} has changed ${firstPlace(held, touches.filter((t) => held.file.clashes([t], other.recorded.touched)))} since, in version ${other.revision}${other.says === '' ? '' : `: ${other.says}`}`)
-  }
-  return undefined
+  const others = [...standing(held.after(after))].reverse().filter((other) => other.recorded.touched.length > 0 && !leaveOut(other) && held.file.clashes(touches, other.recorded.touched)).slice(0, mostNamed)
+  if (others.length === 0) return undefined
+  return refuse('changed_since', others.map((other) => {
+    const clashing = touches.filter((t) => held.file.clashes([t], other.recorded.touched)), written = clashing.filter((t) => 'writes' in t), places = [...new Set((written.length > 0 ? written : clashing).map((t) => placeInWords(held, t)))]
+    return `${other.byName} has changed ${places.length === 0 ? 'this place' : namesInShort(places)} since, in version ${other.revision}${other.says === '' ? '' : `: ${other.says}`}`
+  }).join('. '))
 }
 export function someoneHolds(held: HeldFile, touches: readonly Touch[], connection: string): Refusal | undefined {
   for (const hold of held.holds.values()) if (hold.connection !== connection && held.file.clashes(touches, [{ uses: hold.place, what: 'content' }])) return refuse('locked', `${hold.name} is typing in ${held.file.shownAt(hold.place) ?? 'this place'}`)

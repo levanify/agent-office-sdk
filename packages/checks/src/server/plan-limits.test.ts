@@ -13,7 +13,7 @@ describe('V06 a server with plans', () => {
   const rowsOf = async (its: Company, table: string): Promise<number> => Number((await place.database.ask(`select count(*)::int as n from ${table} where organisation_id = $1`, [its.id]))[0]?.['n'])
   const used = async (its: Company): Promise<unknown> => (await place.database.ask('select used from agent_work where organisation_id = $1', [its.id]))[0]?.['used'] ?? 0
   const change = (its: Company, what: string): Promise<unknown> => place.database.ask(`update plan set ${what} where organisation_id = $1`, [its.id])
-  beforeAll(async () => { place = await makePlace(); office = open() })
+  beforeAll(async () => { place = await makePlace(); office = open() }, 60_000)
   afterAll(async () => { await office.close(); await place.drop() })
 
   async function bothAtOnce(table: string, its: Company, first: () => Promise<unknown>, second: () => Promise<unknown>): Promise<readonly [unknown, unknown]> {
@@ -114,6 +114,7 @@ describe('V06 a server with plans', () => {
     const looping = await company(office, 'looping'), quiet = await company(office, 'quiet'), agent = await agentOf(looping.boss), { port } = await office.listen({ port: 0 })
     await change(looping, 'agent_work = null')
     const asks = (its: Caller): Promise<Response> => fetch(`http://127.0.0.1:${port}/v1/search`, { method: 'POST', headers: { authorization: `Bearer ${its.key}`, 'content-type': 'application/json' }, body: '{"query":"plan"}' })
+    expect((await asks(agent)).status).toBe(200)
     const answers = await Promise.all(Array.from({ length: 120 }, () => asks(agent)))
     const tooMany = answers.filter((answer) => answer.status === 429)
     expect(answers.filter((answer) => answer.status === 200).length).toBeLessThanOrEqual(80)

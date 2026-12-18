@@ -1,10 +1,11 @@
 import { isRefusal } from '@office/core'
 import type { Letter, Office, Plan } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
 import { changing, goesLive, puts } from './live-person.ts'
 import { pausedAfter, waitsOrEnds } from './pausing.ts'
 import { PaymentCompany } from './payment-company.ts'
-import { agentOf, comesBack, company, good, joins, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, comesBack, company, good, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
 const day = 86_400_000, planOf = (name: string): Plan => ({ name, files: null, people: null, agentWork: null, requests: null })
 const line = (text: string) => [{ edit: 'insertLine', after: 'start', line: { text } }]
@@ -20,7 +21,7 @@ describe('a trial and what comes after it', () => {
   const looks = async (its: Company, at = office): Promise<void> => { await at.plans.look(its.id); await at.plans.run() }
   const inDatabase = async (its: Company): Promise<unknown> => (await place.database.ask('select o.closed_for, l.name as plan, l.ends_at is not null as ends from organisation o join plan l on l.organisation_id = o.id where o.id = $1', [its.id]))[0]
   const ended = { refused: 'not_allowed', message: saying('ended on') }, shut = { refused: 'no_session' }
-  beforeAll(async () => { place = await makePlace(); office = open() })
+  beforeAll(async () => { place = await makePlace(); office = open() }, 60_000)
   afterAll(async () => { await office.close(); await place.drop() })
   const starts = async (name: string): Promise<{ readonly its: Company; readonly boss: Caller; readonly id: string }> => { const its = await company(office, name); return { its, boss: its.boss, id: await its.boss.note('Plan', ['one'], its.shared) } }
 
@@ -45,8 +46,7 @@ describe('a trial and what comes after it', () => {
     good(await again.send('download', { id, format: 'office' }))
   })
   it('V07 saves a typed letter that arrived before the end, and refuses the one after it on the open page', async () => {
-    const { its, boss, id } = await starts('live'), person = goesLive(office, boss, id), { revision } = await person.next('welcome'), [first] = await boss.do('fetch', { id, what: 'outline' }).then((r) => JSON.stringify(r).match(/l_\w+/g) ?? [])
-    if (first === undefined) throw new Error('The note has a line')
+    const { its, boss, id } = await starts('live'), person = goesLive(office, boss, id), { revision } = await person.next('welcome'), [first = ''] = listIn(await boss.read(id), 'text', z.object({ id: z.string() })).map((l) => l.id)
     const pause = await pausedAfter(place, 'insert', 'change', `new.organisation_id = '${its.id}'`)
     person.say(changing(1, revision, [puts(first, 'in time')]))
     await pause.reached()
@@ -108,7 +108,7 @@ describe('a trial and what comes after it', () => {
     later(1)
     await looks(its)
     await looks(its)
-    expect(mine()).toMatchObject([{ which: 'first', to: ['boss@forgotten.test'], text: saying('15 April 2027') }])
+    expect(mine()).toMatchObject([{ which: 'first', to: ['boss@forgotten.test'], text: saying(new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(clock.now.getTime() + 30 * day)) }])
     later(23)
     await looks(its)
     expect(mine().map((l) => l.which)).toEqual(['first', 'last'])
@@ -141,9 +141,8 @@ describe('a trial and what comes after it', () => {
     expect(reported.some((e) => e instanceof Error && e.message === 'The payment company did not answer')).toBe(true)
     expect(await boss.lines(id)).toEqual(['one'])
     pays.saysNothing(false)
-    pays.whenClosed = (organisation) => { if (organisation === its.id) pays.sells(organisation, planOf('at the last moment')) }
+    pays.isPaidRightAfterClosing(its.id, planOf('at the last moment'))
     await looks(its)
-    pays.whenClosed = undefined
     expect(await inDatabase(its)).toEqual({ closed_for: null, plan: 'at the last moment', ends: false })
     await boss.edit(id, line('paid in the second after the look'))
   })

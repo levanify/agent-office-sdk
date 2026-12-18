@@ -3,6 +3,7 @@ import { storeFormula } from '../calculator/formula-text.ts'
 import { quotedSheet } from '../model/address.ts'
 import { shownValue, type Cell } from '../model/cell.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import { withoutNoise } from '../values/rounding.ts'
 import { cellReply } from './cell-reply.ts'
 import { cellName } from './places.ts'
 
@@ -11,7 +12,7 @@ const isEmpty = (cell: Cell | undefined): boolean => cell === undefined || cell.
 function sameContent(a: Cell | undefined, b: Cell | undefined): boolean {
   if (a === b || isEmpty(a) && isEmpty(b)) return true
   if (a === undefined || b === undefined || isEmpty(a) !== isEmpty(b) || (a.formula === undefined) !== (b.formula === undefined)) return false
-  const same = JSON.stringify(shownValue(a)) === JSON.stringify(shownValue(b)) && doubt(a) === doubt(b)
+  const same = JSON.stringify(withoutNoise(shownValue(a))) === JSON.stringify(withoutNoise(shownValue(b))) && doubt(a) === doubt(b)
   return same && (a.formula === undefined || b.formula === undefined || a.formula === b.formula || storeFormula(a.formula).text === storeFormula(b.formula).text)
 }
 const doubt = (cell: Cell): string => (cell.result?.state === 'calculated' || cell.result?.state === 'saved' ? 'worked out' : cell.result?.state ?? 'typed')

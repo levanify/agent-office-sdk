@@ -81,7 +81,7 @@ describe('the server over HTTP', () => {
     expect((await stranger.get(field(first, 'url'))).status).toBe(404)
     const second = await act(web, 'download', { id, format: 'office' }), asking = await act(web, 'delete', { id }), approval = field(asking, 'approvalUrl').split('/').at(-1) ?? ''
     expect((await web.get(`/v1/approvals/${approval}`)).json).toMatchObject({ state: 'waiting', askedBy: 'Boss', items: holding({ name: 'From a file' }) })
-    await act(web, 'decide', { id: approval, item: approval, choice: 'approve' })
+    await act(web, 'decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }] })
     expect((await stranger.get(field(second, 'url'))).status).toBe(404)
   })
   it('P09 invites, lists, makes administrators and removes, and an invitation works once for one address', async () => {

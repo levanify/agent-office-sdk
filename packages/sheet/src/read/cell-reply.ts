@@ -9,10 +9,8 @@ export function cellAt({ sheet, row, column }: Spot): Cell | undefined {
   const r = sheet.rows.keyAt(row), c = sheet.columns.keyAt(column)
   return r === undefined || c === undefined ? undefined : sheet.cell(r, c)
 }
-export function shownText(book: WorkbookReader, cell: Cell | undefined): string {
-  const value = shownValue(cell)
-  return cell === undefined || value === null ? '' : typeof value === 'object' ? value.error : formatNumber(value, book.style(cell.style).numberFormat, { date1904: book.calculation.date1904 }).text
-}
+export const textOf = (book: WorkbookReader, value: Scalar, cell: Cell): string => (value === null ? '' : typeof value === 'object' ? value.error : formatNumber(value, book.style(cell.style).numberFormat, { date1904: book.calculation.date1904 }).text)
+export const shownText = (book: WorkbookReader, cell: Cell | undefined): string => (cell === undefined ? '' : textOf(book, shownValue(cell), cell))
 export const formulaText = (book: WorkbookReader, { sheet, row, column }: Spot, cell: Cell): string | undefined => (cell.formula === undefined ? undefined : `=${writeFormula(cell.formula, { book, sheet, row, column })}`)
 const said = (value: Scalar): Pick<CellReply, 'value' | 'error'> => (value !== null && typeof value === 'object' ? { error: value.error } : { value })
 const last = (value: Scalar): Pick<CellReply, 'lastKnown'> => ({ lastKnown: value !== null && typeof value === 'object' ? value.error : value })

@@ -11,7 +11,7 @@ describe('a file that comes back from Office', () => {
 
   it('F11 F08 opens what was changed in Excel as a draft, and merges it with what others did meanwhile', async () => {
     const { boss, mia, acme } = files, id = await sheetWith(boss, 'Plan', plan, acme.shared), bytes = await given(boss, id)
-    await mia.edit(id, [{ edit: 'insertRows', before: 'Sheet1!2', values: [['LATAM', 5]] }, { edit: 'setCells', at: 'Sheet1!B5', values: [[71]] }])
+    await mia.edit(id, [{ edit: 'insertRows', before: 'Sheet1!2', values: [['LATAM', 5]] }, { edit: 'setCells', at: 'Sheet1!B4', values: [[71]] }])
     const back = good(await sendBack(boss, 'xlsx', inOffice(bytes, typed(100, 130)))), draft = idIn(back, 'draft')
     expect(back).toMatchObject({ status: 'done', id, type: 'spreadsheet', existed: true, reviewUrl: saying(id) })
     expect(await cellsIn(mia, id, 'Sheet1!B2:B6')).toEqual([[5], [100], [250], [71], [426]])

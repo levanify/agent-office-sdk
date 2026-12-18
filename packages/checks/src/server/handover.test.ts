@@ -150,7 +150,7 @@ describe('letting an agent decide one merge', () => {
       expect(new Set(told.map((t) => ('status' in t ? t['status'] : t.refused)))).toEqual(new Set(['done', 'invalid']))
       expect(lineIn(await clashesOf(mia, its.id, its.draft))).toMatchObject({ choice: first === 0 ? 'draft' : 'main', decidedWhy: `I am ${first}` })
     }
-    const its = await inReview(here, 'Twice'), changeId = agent.changeId(), call = () => agent.send('decide', { id: its.draft, item: its.line, choice: 'draft', why: 'Once', changeId })
+    const its = await inReview(here, 'Twice'), changeId = agent.changeId(), call = () => agent.send('decide', { id: its.draft, decisions: [{ item: its.line, choice: 'draft', why: 'Once' }], changeId })
     good(await handsOver(mia, its))
     expect(await call()).toMatchObject({ status: 'done' })
     expect(await call()).toMatchObject({ status: 'done' })

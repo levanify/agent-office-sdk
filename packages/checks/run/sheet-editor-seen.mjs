@@ -41,7 +41,7 @@ const lettersOutside = async (page) => {
   await goTo(page, 'E7'); await look('the formula bar', '.ao-formula', '6')
   await goTo(page, 'D6'); const here = await page.evaluate(() => globalThis.host.lastHere); await goTo(page, 'A1')
   await page.evaluate(([who, at]) => { globalThis.host.others([{ ...who, place: at }], [[at, who]]) }, [{ id: 'u_ben', name: 'Ben', colour: '#c2410c', connection: 'ben' }, here])
-  await goTo(page, 'D6'); await page.keyboard.type('73914'); await page.locator('dialog').waitFor(); await page.waitForTimeout(400); await look('a question with an amount', 'dialog', '9')
+  await goTo(page, 'D6'); await page.keyboard.insertText('73914'); await page.locator('dialog').waitFor(); await page.waitForTimeout(400); await look('a question with an amount', 'dialog', '9')
 }
 
 const inFrames = async (page) => {

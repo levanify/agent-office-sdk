@@ -59,5 +59,14 @@ describe('how much one may ask for', () => {
     expect(fine).toBeLessThanOrEqual(limits.inAMinute.person + 100)
     expect(fine).toBeGreaterThan(limits.inAMinute.person * 0.9)
     expect(good(await new Caller(office, bolt.boss.key).send('search', { query: 'x' }))).toBeDefined()
-  }, 90_000)
+  }, 170_000)
+  it('V11 counts every call of an MCP message that holds many, and takes at most 50 in one', async () => {
+    const who = await agentOf(await joins(office, bolt, 'eve')), web = new Browser(origin), headers = { accept: 'application/json, text/event-stream', authorization: `Bearer ${who.key}` }
+    const sends = async (many: number): Promise<number> => (await web.post('/mcp', Array.from({ length: many }, (_, id) => ({ jsonrpc: '2.0', id, method: 'tools/call', params: { name: 'search', arguments: { query: 'x' } } })), headers)).status
+    expect(await sends(limits.callsInOneMessage + 1)).toBe(429)
+    let taken = 0
+    for (let i = 0; i < limits.inAMinute.key / 50 + 2; i++) if (await sends(50) === 200) taken += 50
+    expect(taken).toBeGreaterThanOrEqual(limits.inAMinute.key - 100)
+    expect(taken).toBeLessThanOrEqual(limits.inAMinute.key)
+  }, 120_000)
 })

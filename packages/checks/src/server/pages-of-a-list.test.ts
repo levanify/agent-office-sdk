@@ -61,7 +61,7 @@ describe('lists that are longer than one page', () => {
     await mia.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'theirs' } }])
     expect(await merge()).toMatchObject({ status: 'needs_review' })
     expect(await marks()).toEqual([draft])
-    for (const { item } of listIn(await boss.do('fetch', { id, what: 'draft', draft }), 'clashes', z.object({ item: z.string() }))) await boss.do('decide', { id: draft, item, choice: 'draft' })
+    for (const { item } of listIn(await boss.do('fetch', { id, what: 'draft', draft }), 'clashes', z.object({ item: z.string() }))) await boss.do('decide', { id: draft, decisions: [{ item, choice: 'draft' }] })
     expect(await merge()).toMatchObject({ status: 'merged' })
     expect(await marks()).toEqual([undefined])
   })

@@ -58,10 +58,10 @@ describe('two organisations at work on one server in the same moment', () => {
     expect([await seenBy(ann), await seenBy(agent), await seenBy(there)]).toEqual([[mine], [mine], [other]])
     for (const [who, id] of [[ann, other], [agent, other], [there, mine]] as const) expect(await who.send('fetch', { id })).toMatchObject({ refused: 'not_found' })
     const waits = good(await agent.send('delete', { id: mine, changeId: agent.changeId() })), approval = idIn(waits, 'approvalUrl').split('/').at(-1) ?? ''
-    expect(await there.send('decide', { id: approval, item: approval, choice: 'approve', changeId: there.changeId() })).toMatchObject({ refused: 'not_found' })
+    expect(await there.send('decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }], changeId: there.changeId() })).toMatchObject({ refused: 'not_found' })
     good(await its.office.settings.removePerson(acme.boss.key, good(await its.office.settings.me(ann.key)).person.id))
     for (const who of [ann, agent]) expect(await who.send('fetch', { id: mine })).toMatchObject({ refused: 'no_session' })
-    expect(await ann.send('decide', { id: approval, item: approval, choice: 'approve', changeId: ann.changeId() })).toMatchObject({ refused: 'no_session' })
+    expect(await ann.send('decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }], changeId: ann.changeId() })).toMatchObject({ refused: 'no_session' })
     expect(await seenBy(there)).toEqual([other])
     expect(isRefusal(await acme.boss.send('fetch', { id: other }))).toBe(true)
   }, 60_000)

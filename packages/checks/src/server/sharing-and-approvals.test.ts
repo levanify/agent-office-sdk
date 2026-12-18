@@ -15,8 +15,8 @@ describe('sharing, approvals and the bin', () => {
     expect(await dan.send('fetch', { id })).toMatchObject({ refused: 'not_found' })
     const changeId = agent.changeId(), input = { id, change: { kind: 'give', to: emailOf(acme, 'dan'), role: 'viewer' }, changeId }, asked = await agent.send('share', input), approval = idIn(good(asked), 'approvalUrl').split('/').at(-1) ?? ''
     expect(asked).toMatchObject({ status: 'waiting_for_approval' })
-    expect(await agent.send('decide', { id: approval, item: approval, choice: 'approve', changeId: agent.changeId() })).toMatchObject({ refused: 'not_allowed' })
-    expect(await dan.send('decide', { id: approval, item: approval, choice: 'approve', changeId: dan.changeId() })).toMatchObject({ refused: 'not_found' })
+    expect(await agent.send('decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }], changeId: agent.changeId() })).toMatchObject({ refused: 'not_allowed' })
+    expect(await dan.send('decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }], changeId: dan.changeId() })).toMatchObject({ refused: 'not_found' })
     expect(await dan.send('fetch', { id })).toMatchObject({ refused: 'not_found' })
     expect((await agent.do('fetch', { id: approval, what: 'approval' }))['approval']).toBe('waiting')
     expect(await acme.boss.approve(asked)).toMatchObject({ status: 'done' })

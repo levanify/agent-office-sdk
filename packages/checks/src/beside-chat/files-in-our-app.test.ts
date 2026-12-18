@@ -86,7 +86,7 @@ describe('working in a file in our own app', () => {
     await ben.edit(id, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[65]] }])
     await boss.send('merge', { id, draft, baseRevision: 2, changeId: boss.changeId() })
     const items = listIn(await boss.do('fetch', { id, what: 'draft', draft }), 'clashes', z.object({ item: z.string() }))
-    for (const { item } of items) await agent.do('decide', { id: draft, item, choice: 'draft', why: 'It matches the contract' })
+    for (const { item } of items) await agent.do('decide', { id: draft, decisions: [{ item, choice: 'draft', why: 'It matches the contract' }] })
     const { page, context } = await site.as(boss, `/review/${id}?draft=${draft}`), clash = page.locator('.ao-clashes > li').first()
     await clash.getByText('When the draft began').waitFor()
     const words = await clash.innerText()

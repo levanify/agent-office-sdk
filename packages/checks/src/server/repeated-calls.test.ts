@@ -47,7 +47,7 @@ describe('a call that arrives again', () => {
     },
     delete: { 'a file, which a person confirms': async () => ({ id: await acme.boss.note('Going', ['x'], acme.shared) }) },
     share: { 'a file, which a person confirms': async () => ({ id: await acme.boss.note('Shared', ['x'], acme.shared), change: { kind: 'restrict', on: true } }) },
-    decide: { 'yes': async () => { const id = idIn(await acme.boss.do('delete', { id: await acme.boss.note('Agreed', ['x'], acme.shared) }), 'approvalUrl').split('/').at(-1); return { id, item: id, choice: 'approve' } } },
+    decide: { 'yes': async () => { const id = idIn(await acme.boss.do('delete', { id: await acme.boss.note('Agreed', ['x'], acme.shared) }), 'approvalUrl').split('/').at(-1); return { id, decisions: [{ item: id, choice: 'approve' }] } } },
     merge: { 'a draft': async () => { const id = await acme.boss.note('Merged', ['x'], acme.shared); return { id, draft: idIn(await acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'y' } }], { draft: 'new' }), 'draft'), baseRevision: 1 } } },
     upload: { 'a file': () => Promise.resolve({ name: 'a.notes', size: 1 }) },
   }

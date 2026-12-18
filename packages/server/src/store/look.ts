@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { count, defineTable, given, sql } from './db/table.ts'
 
-export const Marks = z.array(z.object({ file: z.string(), revision: z.number(), marks: z.record(z.string(), z.string()) }).readonly()).readonly()
+export const Marks = z.array(z.object({ file: z.string(), revision: z.number(), marks: z.record(z.string(), z.string()), own: z.array(z.string()).readonly().optional() }).readonly()).readonly()
 export type Marks = z.infer<typeof Marks>
 export const Look = z.object({ number: count, after: z.array(z.number()).readonly(), marks: Marks }).readonly()
 export type Look = z.infer<typeof Look>

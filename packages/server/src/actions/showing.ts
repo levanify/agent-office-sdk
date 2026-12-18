@@ -1,33 +1,27 @@
-import { type Change, type Place } from '@office/core'
-import { fileOf, type ReliedOn } from '../artifacts/marks.ts'
+import { placeFrom, type Change, type ChangedPlace, type Place } from '@office/core'
+import { dependentsOf, withDependents } from '../artifacts/linked-numbers.ts'
+import { fileOf } from '../artifacts/marks.ts'
 import type { HeldFile } from '../artifacts/held.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
-import type { ChangedPlace } from '../artifacts/served-type.ts'
 import type { Marks } from '../store/look.ts'
 import type { Answer } from './handler.ts'
 
-const most = 100
-export const marksOf = (held: HeldFile, places: Iterable<Place>): Marks => {
+const most = 40
+const marksAt = (held: HeldFile, places: Iterable<string>): Readonly<Record<string, string>> => {
   const marks: Record<string, string> = {}
-  for (const place of places) { const mark = held.file.markOf(place); if (mark !== undefined) marks[place] = mark }
-  return [{ file: fileOf(held.key.artifact, held.key.branch), revision: held.revision, marks }]
+  for (const place of places) { const mark = held.file.markOf(placeFrom(place)); if (mark !== undefined) marks[place] = mark }
+  return marks
 }
-export function whatChanged(held: HeldFile, change: Change, relied: ReliedOn | undefined): { readonly body: { readonly changes: readonly unknown[]; readonly errors: readonly unknown[]; readonly moved: number; readonly notes?: readonly string[] }; readonly marks: Marks } {
-  const known = new Set(relied?.get(fileOf(held.key.artifact, held.key.branch))?.keys() ?? []), all = held.file.changed(change.recorded, known)
-  const first: ChangedPlace[] = [], rest: ChangedPlace[] = []
-  for (const c of all) (known.has(c.place) || c.error !== undefined ? first : rest).push(c)
-  const shown = [...first, ...rest].slice(0, most)
-  return {
-    body: {
-      changes: shown.map((c) => ({ place: c.shownAt, ...(c.now === undefined ? {} : { now: c.now }), ...(c.text === undefined ? {} : { text: c.text }) })),
-      errors: all.filter((c) => c.error !== undefined).slice(0, most).map((c) => ({ place: c.shownAt, error: c.error })), moved: change.recorded.moved,
-      ...(all.length > most ? { notes: [`${all.length - most} more places changed. Use fetch to see them`] } : {}),
-    },
-    marks: marksOf(held, shown.map((c) => c.place)),
+export const marksOf = (held: HeldFile, places: Iterable<Place>): Marks => [{ file: fileOf(held.key.artifact, held.key.branch), revision: held.revision, marks: marksAt(held, places) }]
+const entry = ({ shownAt, was, now, text, wrote }: ChangedPlace): unknown => ({ place: shownAt, ...(was === undefined ? {} : { was }), ...(now === undefined ? {} : { now }), ...(text === undefined ? {} : { text }), ...(wrote === undefined ? {} : { wrote }) })
+export interface Had { readonly read: ReadonlySet<string>; readonly fitting: ReadonlyMap<string, string> }
+export interface Also { readonly id: string; readonly place: string }
+export async function editAnswer(work: Work, { row, held, draft }: Opened, change: Change, { read, fitting }: Had, alsoChanged: readonly Also[]): Promise<Answer> {
+  const { places, errors, notes, moved, notWritten } = held.file.changed(change.recorded, { read, most }), now = marksAt(held, fitting.keys()), again = [...fitting].flatMap(([place, mark]) => ((now[place] ?? '') === mark ? [] : [[place, now[place] ?? ''] as const]))
+  const marks: Marks = [{ file: fileOf(held.key.artifact, held.key.branch), revision: held.revision, marks: { ...marksAt(held, places.map((c) => c.place)), ...Object.fromEntries(again) }, own: again.map(([place]) => place).filter((p) => !notWritten.has(p)) }]
+  const body = {
+    status: 'done', change: change.id, revision: change.revision, ...(draft === undefined ? {} : { draft: draft.draft_id }), ...(moved === undefined ? {} : { moved }), changes: places.map(entry), errors, alsoChanged,
+    ...(draft === undefined ? withDependents(await dependentsOf(work, held)) : {}), ...(notes.length === 0 ? {} : { notes }),
   }
-}
-export async function editAnswer(work: Work, opened: Opened, change: Change, relied: ReliedOn | undefined, alsoChanged: readonly { readonly id: string; readonly place: string }[]): Promise<Answer> {
-  const held = opened.held.revision === change.revision ? opened.held : await work.version(opened, change.revision)
-  const { body, marks } = whatChanged(held, change, relied)
-  return { body: { status: 'done', change: change.id, revision: change.revision, ...(opened.draft === undefined ? {} : { draft: opened.draft.draft_id }), alsoChanged, ...body }, marks, did: { change: change.id, file: opened.row.id, branch: opened.held.key.branch, revision: change.revision, ...(alsoChanged.length === 0 ? {} : { alsoChanged }) } }
+  return { body, marks, did: { file: row.id, branch: held.key.branch, body, marks } }
 }

@@ -6,13 +6,13 @@ import { z } from 'zod'
 import { company, good, idIn, joins, listIn, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Cell = z.looseObject({ value: z.unknown() }), Text = z.looseObject({ text: z.string() })
-const Clash = z.looseObject({ item: z.string(), shownAt: z.string().optional(), place: z.string(), why: z.string(), choices: z.array(z.string()), choice: z.string().optional(), main: z.unknown(), draft: z.unknown(), merged: z.unknown() })
+const Clash = z.looseObject({ item: z.string(), shownAt: z.string().optional(), place: z.string(), why: z.string(), choices: z.array(z.string()), choice: z.string().optional(), main: z.unknown().optional(), draft: z.unknown().optional(), merged: z.unknown().optional() })
 export type Clash = z.infer<typeof Clash>
 export type Files = Awaited<ReturnType<typeof openFiles>>
 export async function openFiles() {
   const place: Place = await makePlace(), types = await joinedTypes(fontFolder), first = openOffice(place), { port } = await first.listen({ port: 0 })
   await first.close()
-  const office: Office = openOffice(place, { types, origin: `http://127.0.0.1:${port}`, workshop: fileWorkers(fontFolder) })
+  const office: Office = openOffice(place, { types, origin: `http://127.0.0.1:${port}`, workshop: fileWorkers(fontFolder, () => undefined) })
   await office.listen({ port })
   const acme: Company = await company(office, 'acme'), mia = await joins(office, acme, 'mia', 'editor')
   return { place, office, acme, boss: acme.boss, mia, close: async () => { await office.close(); await place.drop() } }
@@ -51,7 +51,7 @@ export async function settles(who: Caller, id: string, draft: string, choose: (c
   for (let turn = 0; turn < 10; turn++) {
     const reply = good(await merges(who, id, draft))
     if (reply['status'] !== 'needs_review') return reply
-    for (const clash of (await clashesIn(who, id, draft)).filter((c) => c.choice === undefined)) await who.do('decide', { id: draft, item: clash.item, choice: choose(clash) })
+    for (const clash of (await clashesIn(who, id, draft)).filter((c) => c.choice === undefined)) await who.do('decide', { id: draft, decisions: [{ item: clash.item, choice: choose(clash) }] })
   }
   throw new Error('The review does not end')
 }

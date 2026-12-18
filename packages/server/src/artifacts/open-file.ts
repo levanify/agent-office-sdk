@@ -1,6 +1,6 @@
 import { OpenArtifact, type ArtifactType, type Attempt, type CameBack, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Returning, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch } from '@office/core'
 import type { Pages, PictureCutter } from '@office/draw'
-import type { ChangedPlace, CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, Written, Copy } from './served-type.ts'
+import type { CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, Written, Copy } from './served-type.ts'
 
 export interface OpenFile {
   readonly type: FileKind
@@ -23,7 +23,7 @@ export interface OpenFile {
   readonly links: (role?: Role) => readonly PlacedLink[]
   readonly linksShown: (role: Role, place: string | undefined) => readonly PlacedLink[]
   readonly cites: () => readonly CitedFile[]
-  readonly changed: (recorded: Recorded, first: ReadonlySet<string>) => readonly ChangedPlace[]
+  readonly changed: (recorded: Recorded, asked: ChangesAsked) => WhatChanged
   readonly differences: (after: Uint8Array) => readonly Difference[]
   readonly guarded: () => readonly GuardedPart[]
   readonly copy: (of: CopyOf) => Uint8Array
@@ -70,7 +70,7 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       links: (role = 'owner') => type.links(shownTo(role)),
       linksShown: (role, place) => type.linksShown(shownTo(role), place),
       cites: () => type.cites(file.reader),
-      changed: (recorded, first) => type.changed(file.reader, recorded, first),
+      changed: (recorded, asked) => type.changed(file.reader, recorded, asked),
       differences: (after) => type.differences(file.reader, new OpenArtifact<Reader, Writer>(type.core, after).reader),
       guarded: () => type.guarded(file.reader),
       copy: (of) => type.copy(file.reader, of),

@@ -28,7 +28,7 @@ function hiddenRuns(doc: DocReader, root: Element): IsHidden {
   const inRows = new Set([...everyElement(root)].filter(isHiddenRow).flatMap((row) => [...everyElement(row)].filter(isRun)))
   return (run, paragraph) => inRows.has(run) || (paragraph !== undefined && doc.formatting.run(run, paragraph).hidden)
 }
-function isUnusedEdge(doc: DocReader, e: Element): boolean {
+export function isUnusedEdge(doc: DocReader, e: Element): boolean {
   if (e.name !== 'w:headerReference' && e.name !== 'w:footerReference') return false
   return e.attributes['w:type'] === 'first' ? !doc.sections.some((s) => switchOf(s.properties, 'w:titlePg') === true) : e.attributes['w:type'] === 'even' && !evenPages(doc)
 }

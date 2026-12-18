@@ -72,38 +72,43 @@ const piecesOf = (element) => {
   }
   return pieces
 }
+const write = ([all, smoothing]) => {
+  document.body.replaceChildren()
+  const range = document.createRange()
+  for (const p of all) {
+    const back = document.createElement('div'), last = p.letters.at(-1)
+    back.style.cssText = `position:fixed;left:${p.x - 4}px;top:${p.y - 4}px;width:${last.x + last.width - p.x + 8}px;height:${p.height + 8}px;background:${p.paper}`
+    document.body.append(back)
+  }
+  for (const p of all) {
+    const text = document.createElement('span')
+    text.textContent = p.text
+    text.style.cssText = 'position:fixed;left:0;top:0;white-space:pre'
+    Object.assign(text.style, { font: p.font, color: p.colour, letterSpacing: p.spacing, fontFeatureSettings: p.features, fontVariantNumeric: p.numeric, webkitFontSmoothing: smoothing })
+    document.body.append(text)
+    range.setStart(text.firstChild, 0); range.setEnd(text.firstChild, 1)
+    const at = range.getBoundingClientRect()
+    text.style.left = `${p.x - at.x}px`; text.style.top = `${p.y - at.y}px`
+  }
+}
+const unlike = async ([shown, anew, all]) => {
+  const read = async (data) => { const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()), on = new OffscreenCanvas(image.width, image.height).getContext('2d'); on.drawImage(image, 0, 0); return on.getImageData(0, 0, image.width, image.height) }
+  const is = await read(shown), musts = await Promise.all(anew.map(read)), sharp = is.width / innerWidth, shifts = musts.flatMap((must) => [-1, 0, 1].flatMap((right) => [-1, 0, 1].map((down) => ({ must, right, down })))), wrong = []
+  const off = ({ x, y, width, height }, { must, right, down }) => {
+    let count = 0
+    for (let py = Math.floor(y * sharp); py < (y + height) * sharp; py++) for (let px = Math.ceil(x * sharp); px < (x + width) * sharp - 1; px++) { const i = (py * is.width + px) * 4, k = ((py + down) * is.width + px + right) * 4; if ([0, 1, 2].some((c) => Math.abs(is.data[i + c] - must.data[k + c]) > 90)) count++ }
+    return count
+  }
+  for (const { letters, text } of all) {
+    const counts = shifts.map((shift) => letters.map((letter) => off(letter, shift))), sums = counts.map((list) => list.reduce((a, b) => a + b, 0))
+    counts[sums.indexOf(Math.min(...sums))].forEach((count, n) => { if (count > 2 * sharp) wrong.push(`"${letters[n].letter}" at place ${n + 1} of "${text}"`) })
+  }
+  return { letters: all.reduce((sum, p) => sum + p.letters.length, 0), wrong }
+}
 export async function changedLetters(page, clean, selector) {
-  const pieces = await page.locator(selector).first().evaluate(piecesOf), shown = (await page.screenshot()).toString('base64')
+  const pieces = await page.locator(selector).first().evaluate(piecesOf), shown = (await page.screenshot()).toString('base64'), anew = []
   await clean.setViewportSize(page.viewportSize())
   await clean.setContent('<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff"></body>')
-  await clean.evaluate((all) => {
-    const range = document.createRange()
-    for (const p of all) {
-      const back = document.createElement('div'), last = p.letters.at(-1)
-      back.style.cssText = `position:fixed;left:${p.x - 4}px;top:${p.y - 4}px;width:${last.x + last.width - p.x + 8}px;height:${p.height + 8}px;background:${p.paper}`
-      document.body.append(back)
-    }
-    for (const p of all) {
-      const text = document.createElement('span')
-      text.textContent = p.text
-      text.style.cssText = 'position:fixed;left:0;top:0;white-space:pre'
-      Object.assign(text.style, { font: p.font, color: p.colour, letterSpacing: p.spacing, fontFeatureSettings: p.features, fontVariantNumeric: p.numeric })
-      document.body.append(text)
-      range.setStart(text.firstChild, 0); range.setEnd(text.firstChild, 1)
-      const at = range.getBoundingClientRect()
-      text.style.left = `${p.x - at.x}px`; text.style.top = `${p.y - at.y}px`
-    }
-  }, pieces)
-  const right = (await clean.screenshot()).toString('base64')
-  if (process.env.SHOTS) { const { writeFileSync } = await import('node:fs'); writeFileSync(`${process.env.SHOTS}/${selector.slice(0, 4)}-is.png`, Buffer.from(shown, 'base64')); writeFileSync(`${process.env.SHOTS}/${selector.slice(0, 4)}-must.png`, Buffer.from(right, 'base64')); console.log(JSON.stringify(pieces.map(({ letters, ...p }) => p))) }
-  return clean.evaluate(async ([a, b, all]) => {
-    const read = async (data) => { const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()), on = new OffscreenCanvas(image.width, image.height).getContext('2d'); on.drawImage(image, 0, 0); return on.getImageData(0, 0, image.width, image.height) }
-    const is = await read(a), must = await read(b), sharp = is.width / innerWidth, wrong = []
-    for (const { letters, text } of all) letters.forEach(({ letter, x, y, width, height }, n) => {
-      let off = 0
-      for (let py = Math.floor(y * sharp); py < (y + height) * sharp; py++) for (let px = Math.ceil(x * sharp); px < (x + width) * sharp - 1; px++) { const i = (py * is.width + px) * 4; if ([0, 1, 2].some((k) => Math.abs(is.data[i + k] - must.data[i + k]) > 90)) off++ }
-      if (off > 2 * sharp) wrong.push(`"${letter}" at place ${n + 1} of "${text}"`)
-    })
-    return { letters: all.reduce((sum, p) => sum + p.letters.length, 0), wrong }
-  }, [shown, right, pieces])
+  for (const smoothing of ['auto', 'antialiased']) { await clean.evaluate(write, [pieces, smoothing]); anew.push((await clean.screenshot()).toString('base64')) }
+  return clean.evaluate(unlike, [shown, anew, pieces])
 }

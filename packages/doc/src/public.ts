@@ -78,7 +78,7 @@ export type { BlockCaret, BlockPlace, PageFrame, PageLine, PagePart, PageRange, 
 export type { PageCell, PageDrawn } from './layout/things-on-page.ts'
 export type { Typing } from './layout/typing.ts'
 export { countsPages } from './read/content.ts'
-export { changed, type ChangedPlace } from './read/changed-places.ts'
+export { changed } from './read/changed-places.ts'
 export { differences, type Difference } from './read/differences.ts'
 export { changeFor, copy, guarded, signedBy, snapshotFor, type CopyOf, type Guarded } from './read/for-role.ts'
 export { links, linksShown, type LinkIn } from './read/links-in.ts'

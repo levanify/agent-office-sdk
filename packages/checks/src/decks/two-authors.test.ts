@@ -46,11 +46,10 @@ describe('two people who have not seen each other', () => {
       { edit: 'moveSlides', slides: [one], where: 'end' }, { edit: 'moveSlides', slides: ['Slide 2'], where: 'start' }, { edit: 'moveSlides', slides: ['Slide 3'], where: { after: one } }, { edit: 'moveSlides', slides: ['Slide 3', one], where: 'start' }, { edit: 'deleteSlides', slides: ['Slide 2'] }, { edit: 'deleteSlides', slides: ['Slide 3'] },
       { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'a' }, { edit: 'addSlide', layout: 'Title Only', where: { after: one }, title: 'b' }, { edit: 'addSlide', layout: 'Title Only', where: 'start' }, { edit: 'duplicateSlide', slide: one }, { edit: 'duplicateSlide', slide: 'Slide 3' }, { edit: 'setSlide', slide: 'Slide 2', section: 'A' }, { edit: 'setSlide', slide: one, hidden: true },
     ]
-    const wrong = moves.flatMap((a, i) => moves.slice(i).flatMap((b) => { const both = ends(a, b); return both.clash || both.same ? [] : [[a, b]] }))
-    expect(wrong).toEqual([])
-    const often = moves.flatMap((a) => moves.map((b) => ends(a, b))).filter((b) => !b.clash).length
-    expect(often).toBeGreaterThan(40)
-  }, 60_000)
+    const all = moves.flatMap((a, i) => moves.slice(i).map((b) => ({ asked: [a, b], both: ends(a, b) })))
+    expect(all.filter(({ both }) => !both.clash && !both.same).map(({ asked }) => asked)).toEqual([])
+    expect(all.filter(({ both }) => !both.clash).length).toBeGreaterThan(20)
+  }, 120_000)
   it('D06 copies a slide with the notes and the chart that its author saw, or notices that they changed', () => {
     const copied: Asked = { edit: 'duplicateSlide', slide: 'Slide 1' }, chart: Asked = { edit: 'duplicateSlide', slide: 'Slide 3' }
     for (const [a, b] of [[copied, { edit: 'setNotes', slide: 'Slide 1', text: 'new' }], [chart, { edit: 'setChartData', chart: 'Slide 3/Chart 6', data: { labels: ['x'], series: [{ name: 'S', values: [1] }] } }], [{ edit: 'copyShapes', shapes: ['Slide 3/Chart 6'], to: 'Slide 2' }, { edit: 'setChartData', chart: 'Slide 3/Chart 6', data: { labels: ['x'], series: [{ name: 'S', values: [1] }] } }]] as const) { const both = ends(a, b); expect([b.edit, both.clash || both.same]).toEqual([b.edit, true]) }

@@ -57,7 +57,7 @@ export async function editFolders(work: Work, call: Call, id: string, base: numb
   })
   if (isRefusal(done)) return done
   work.later(() => { call.desk.folderChanged(call.who.organisation_id, id) })
-  const body = { status: 'done', change, revision: done.revision, moved: 0, changes: [], alsoChanged: [], errors: [], ...(done.made === undefined ? {} : { made: done.made }) }
+  const body = { status: 'done', change, revision: done.revision, changes: [], alsoChanged: [], errors: [], ...(done.made === undefined ? {} : { made: done.made }) }
   return { body, did: { body } }
 }
 interface Made { readonly revision: number; readonly made?: readonly { readonly as: string; readonly id: string; readonly place: string }[] }

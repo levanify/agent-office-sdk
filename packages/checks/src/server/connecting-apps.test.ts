@@ -112,7 +112,7 @@ describe('agents that connect over MCP', () => {
     expect((await tool(key, 'open', { id })).structuredContent).toMatchObject({ url: `${origin}/files/${id}` })
     const asked = await tool(key, 'delete', { id, changeId: 'g1-c4' }), url = String(asked.structuredContent['approvalUrl']), approval = url.split('/').at(-1) ?? ''
     expect((await web.get(`/v1/approvals/${approval}`)).json).toMatchObject({ askedBy: 'Ann', app: 'Claude <b>', state: 'waiting' })
-    expect((await web.post('/v1/decide', { id: approval, item: approval, choice: 'approve', changeId: 'g1-d1' })).json).toMatchObject({ status: 'done' })
+    expect((await web.post('/v1/decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }], changeId: 'g1-d1' })).json).toMatchObject({ status: 'done' })
     expect((await tool(key, 'delete', { id, changeId: 'g1-c4' })).structuredContent).toMatchObject({ status: 'done' })
     const ben = await joins(office, acme, 'ben', 'viewer'), personal = await office.signIn.askFor(ben.key, { app: 'key', appName: 'Own key', kind: 'agent', onlyReads: false, resource: '', days: 1 })
     if ('refused' in personal) throw new Error(personal.message)

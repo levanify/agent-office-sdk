@@ -11,7 +11,7 @@ const RecordedCell = z.union([z.tuple([RowKey, ColumnKey, Letter]), z.tuple([Row
 const RecordedSpill = z.strictObject({ row: RowKey, column: ColumnKey, from: z.strictObject({ row: RowKey, column: ColumnKey }).optional(), area: Area.optional() })
 const RecordedMoment = z.strictObject({ to: UserText.nullable(), from: UserText.nullable() })
 export const RecordedResults = z.strictObject({ random: Amount.optional(), moment: RecordedMoment.optional(), sheets: z.array(z.strictObject({ sheet: SheetId, cells: z.array(RecordedCell), spills: z.array(RecordedSpill).optional() })) })
-type RecordedCell = z.infer<typeof RecordedCell>
+export type RecordedCell = z.infer<typeof RecordedCell>
 type RecordedSpill = z.infer<typeof RecordedSpill>
 interface RecordedSheet { readonly sheet: SheetId; readonly cells: readonly RecordedCell[]; readonly spills?: readonly RecordedSpill[] }
 
@@ -26,7 +26,7 @@ function written(row: RowKey, column: ColumnKey, result: Result | undefined): Re
   }
 }
 const scalar = (value: z.input<typeof Scalar>): z.infer<typeof Scalar> => typeof value === 'number' ? Amount.parse(value) : Scalar.parse(value)
-function readBack([, , letter, value = null]: RecordedCell): Result | undefined {
+export function readBack([, , letter, value = null]: RecordedCell): Result | undefined {
   switch (letter) {
     case '-': case '?': return undefined
     case 'x': return { state: 'missing' }

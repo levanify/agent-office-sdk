@@ -38,9 +38,13 @@ function tableOrName(book: WorkbookReader, said: string): Spotted | undefined {
   const box = reference === undefined || sheet === undefined || formula?.parts.length !== 1 ? undefined : boxIn(sheet, reference.area)
   return sheet === undefined || box === undefined || reference === undefined ? undefined : { sheet, box, whole: reference.shape === 'rows' || reference.shape === 'columns' ? reference.shape : 'cells' }
 }
+export function placeOfSpot({ sheet, box, whole }: Spotted): Place | undefined {
+  const area = areaIn(sheet, box)
+  return area === undefined ? undefined : placeOfArea(sheet.id, area, whole)
+}
 export function placeAt(book: WorkbookReader, address: string): Place | undefined {
-  const spot = spotAt(book, address), area = spot === undefined ? undefined : areaIn(spot.sheet, spot.box)
-  return spot === undefined || area === undefined ? undefined : placeOfArea(spot.sheet.id, area, spot.whole)
+  const spot = spotAt(book, address)
+  return spot === undefined ? undefined : placeOfSpot(spot)
 }
 export function shownAt(book: WorkbookReader, place: Place): string | undefined {
   const direct = book.addressOf(UserText.parse(place))

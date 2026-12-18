@@ -6,7 +6,7 @@ import { agentOf, company, good, idIn, joins, listIn, makePlace, numberIn, openO
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Clash = z.looseObject({ item: z.string(), place: z.string(), choices: z.array(z.string()), choice: z.string().optional() })
 const upTo = (n: number): readonly number[] => Array.from({ length: n }, (_, i) => i + 1)
 const clashesOf = async (who: Caller, id: string, draft: string) => listIn(await who.do('fetch', { id, what: 'draft', draft, limit: 500 }), 'clashes', Clash)
-const decides = async (who: Caller, id: string, draft: string): Promise<void> => { for (const { item, choices: [choice = ''] } of (await clashesOf(who, id, draft)).filter((c) => c.choice === undefined)) await who.do('decide', { id: draft, item, choice }) }
+const decides = async (who: Caller, id: string, draft: string): Promise<void> => { for (const { item, choices: [choice = ''] } of (await clashesOf(who, id, draft)).filter((c) => c.choice === undefined)) await who.do('decide', { id: draft, decisions: [{ item, choice }] }) }
 describe('what a merge asks and what a draft holds', () => {
   let place: Place, office: Office, acme: Company, mia: Caller
   beforeAll(async () => { place = await makePlace(); office = openOffice(place); acme = await company(office, 'acme'); mia = await joins(office, acme, 'mia', 'editor') }, 60_000)
@@ -18,7 +18,7 @@ describe('what a merge asks and what a draft holds', () => {
     await mia.edit(source, upTo(70).map((n) => ({ edit: 'setLine', at: `L${n}`, to: { number: n + 1_000 } })))
     expect(await merge()).toMatchObject({ status: 'needs_review' })
     const all = await clashesOf(boss, id, draft)
-    for (const { item } of all.slice(0, -1)) await boss.do('decide', { id: draft, item, choice: 'draft' })
+    for (const { item } of all.slice(0, -1)) await boss.do('decide', { id: draft, decisions: [{ item, choice: 'draft' }] })
     expect(await merge()).toMatchObject({ status: 'needs_review' })
     await decides(boss, id, draft)
     for (const n of upTo(12)) {
@@ -71,7 +71,7 @@ describe('what a merge of a spreadsheet asks', () => {
     await mia.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[ours]] }])
     expect(await merge()).toMatchObject({ status: 'needs_review' })
     const all = await clashesOf(boss, id, draft)
-    for (const { item } of all.slice(0, -1)) await boss.do('decide', { id: draft, item, choice: 'draft' })
+    for (const { item } of all.slice(0, -1)) await boss.do('decide', { id: draft, decisions: [{ item, choice: 'draft' }] })
     expect(await merge()).toMatchObject({ status: 'needs_review' })
     await decides(boss, id, draft)
     await mia.edit(id, [{ edit: 'setCells', at: 'Sheet1!C30', values: [['=$A$1*$B$1+1000/0']] }])

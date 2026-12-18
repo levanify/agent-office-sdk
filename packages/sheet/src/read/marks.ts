@@ -7,7 +7,7 @@ import { boxOfReference } from '../calculator/formula-reference.ts'
 import { headingsAbove, labelOf, layoutIn, rowsWithUnits, unitsOver } from '../model/meaning.ts'
 import { placeOfCell } from '../model/place.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import { digits15 } from '../values/rounding.ts'
+import { withoutNoise } from '../values/rounding.ts'
 import { CellCounts, eachFilled } from './cell-counts.ts'
 import { spotIn } from './places.ts'
 
@@ -17,7 +17,6 @@ function print(text: string): string {
   return [a ^ b >>> 16, b ^ c >>> 13, c ^ a >>> 11].map((n) => (n >>> 0).toString(36).padStart(7, '0')).join('')
 }
 const mostInputs = 10_000
-const withoutNoise = (value: ReturnType<typeof shownValue>): ReturnType<typeof shownValue> => (typeof value === 'number' ? digits15(value) : value)
 export class Marks {
   readonly #book: WorkbookReader
   readonly #cited: readonly { readonly at: string; readonly says: string }[]

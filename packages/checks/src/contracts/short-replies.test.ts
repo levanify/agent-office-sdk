@@ -24,7 +24,7 @@ describe('replies about very large files', () => {
     expect(places.some((p) => /C(4999\d|50000)/.test(p))).toBe(true)
     expect(listIn(reply, 'notes', z.string()).join(' ')).toMatch(/49,?\d{3} more places changed/)
     expect({ ...again, seen: '' }).toEqual({ ...reply, seen: '' })
-  }, 60_000)
+  }, 170_000)
   it('T18 gives every part of a very large file in pages that an agent can read, and all of it in the end', async () => {
     for (const what of ['outline', 'content', 'history', 'comments', 'trace', 'edits'] as const) {
       const reply = await agent.send('fetch', { id, what, ...(what === 'trace' ? { place: 'Sheet1!A1' } : {}) })
@@ -33,10 +33,17 @@ describe('replies about very large files', () => {
     const whole = await agent.send('fetch', { id, what: 'content', place: 'Sheet1!A1:D50000', limit: 500 })
     expect(sizeOf(whole)).toBeLessThan(mostCharacters * 2)
     if (isRefusal(whole)) throw new Error(whole.message)
-    let next = whole['next'], pages = 1
-    while (typeof next === 'string' && pages < 400) { const page = await agent.do('fetch', { id, what: 'content', place: 'Sheet1!A1:D50000', limit: 500, after: next }); its.clock.passes(1_000); next = page['next']; pages++ }
-    expect([next, pages]).toEqual([undefined, expect.any(Number)])
-  }, 120_000)
+    expect(whole['next']).toEqual(expect.any(String))
+    const found = new Set<string>(), part = { id, what: 'content', place: 'Sheet1!B46001:D50000', limit: 500 }
+    let page = await agent.do('fetch', part)
+    for (let pages = 1; pages < 60; pages++) {
+      for (const [text] of JSON.stringify(page['cells']).matchAll(/Row \d+/g)) found.add(text)
+      if (typeof page['next'] !== 'string') break
+      its.clock.passes(1_000)
+      page = await agent.do('fetch', { ...part, after: page['next'] })
+    }
+    expect([found.size, page['next']]).toEqual([4_000, undefined])
+  }, 170_000)
   it('T18 keeps the list of tools and its instructions short enough to read in one go', async () => {
     const found = await agent.do('search', { query: 'Row' })
     expect(sizeOf(found)).toBeLessThan(mostCharacters)

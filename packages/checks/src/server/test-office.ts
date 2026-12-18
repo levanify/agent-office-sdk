@@ -58,7 +58,7 @@ export class Caller {
   }
   async approve(reply: Reply | Refusal): Promise<Reply | Refusal> {
     const url = idIn(good(reply), 'approvalUrl'), id = url.split('/').at(-1) ?? ''
-    return this.send('decide', { id, item: id, choice: 'approve', changeId: this.changeId() })
+    return this.send('decide', { id, decisions: [{ item: id, choice: 'approve' }], changeId: this.changeId() })
   }
 }
 export function textsIn(reply: Reply): readonly string[] {

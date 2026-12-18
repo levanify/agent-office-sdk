@@ -28,6 +28,7 @@ function updatedCharts(file: HasCharts, named: readonly Link[], all: boolean, ol
   }
   return steps
 }
+const saysTheSame = (now: Link, before: Link | undefined): boolean => before !== undefined && before.state === 'current' && now.mark === before.mark && now.shown === before.shown && now.value === before.value && now.format === before.format && now.confirmedBy === before.confirmedBy
 export function updatedLinks(file: HasMargin, { links, oldIsFine }: z.infer<typeof UpdateInput>, context: Context, charted?: HasCharts): UpdatedLinks | Stopped {
   const named = links === 'all' ? file.margin.links : links.flatMap((at) => linksAt(file, at)), lost = links === 'all' ? undefined : links.find((at) => linksAt(file, at).length === 0), next: Link[] = []
   if (lost !== undefined) return refuse('deleted', `There is no linked number at ${lost}`)
@@ -40,5 +41,6 @@ export function updatedLinks(file: HasMargin, { links, oldIsFine }: z.infer<type
     if (isRefusal(made)) return made
     next.push({ ...made, kind: link.kind })
   }
-  return next.length + steps.length === 0 ? refuse('missing_number', 'There is no linked number here whose source you can open') : { links: next, ...(steps.length === 0 ? {} : { charts: steps }) }
+  const before = new Map(file.margin.links.map((l) => [l.id, l])), moved = { links: next.filter((l) => !saysTheSame(l, before.get(l.id))), charts: steps.filter((s) => s.links.some((l) => l.link === undefined || !saysTheSame(l.link, before.get(l.id)))) }, { links: newer, charts } = moved.links.length + moved.charts.length === 0 ? { links: next, charts: steps } : moved
+  return next.length + steps.length === 0 ? refuse('missing_number', 'There is no linked number here whose source you can open') : { links: newer, ...(charts.length === 0 ? {} : { charts }) }
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { cameBack, formulas, openSheet, shown } from '../changing/on-the-rich-workbook.ts'
 import { doing } from '../changing/trying-edits.ts'
 import { madeFile, opened, rewritten, written } from '../file/made-file.ts'
+import { arrive } from '../file/office-file.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
 import { brought } from './trying-uploads.ts'
 
@@ -28,6 +29,11 @@ describe('a file that another program than Excel saved', () => {
     const { start } = plan(`<row r="1"><c r="A1"><f>SUM('Plan 2:Costs!C3)</f><v>7</v></c><c r="B1"><f>SUM(B2:B3)</f></c></row><row r="2"><c r="B2"><v>1</v></c></row>`)
     doing(start, { edit: 'setCells', at: 'Plan!B3', values: [[4]] })
     expect(shown(start, 'Plan!B1')).toEqual([5])
+  })
+  it.each([['</sheetData>', ''], ['<sheetData>', ''], ['</row>', ''], ['</c>', ''], ['</worksheet>', ''], ['<row r="1">', '']])('F08 refuses a damaged file that lost %s, and does not read it as an empty one', (from, to) => {
+    const { mine, gave } = plan('<row r="1"><c r="A1"><v>1</v></c><c r="B1"><v>2</v></c></row>'), came = rewritten(gave, (text) => text.replace(from, to))
+    expect(cameBack({ mine, gave, came, name: 'Book.xlsx', now: '2026-12-19T10:00:00.000Z', ids: { next: () => 'x1' } })).toMatchObject({ refused: 'invalid' })
+    expect(arrive(came, 'Book.xlsx')).toMatchObject({ refused: 'invalid' })
   })
   it('F11 leaves a comment of somebody else where it is, and says so', () => {
     const { start } = plan('<row r="1"><c r="A1"><v>1</v></c></row>')

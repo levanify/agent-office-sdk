@@ -14,6 +14,7 @@ import { upload } from './actions/upload.ts'
 
 export * from './define/ids.ts'
 export * from './define/place.ts'
+export * from './define/what-changed.ts'
 export * from './define/refusal.ts'
 export { defineEdit, defineEditLike, defineInverse, editThrough, inverseThrough, undoWith, type AnyStep, type Context, type Edit, type EditDefinition, type EditRole, type InputOf, type Inverse, type LinkedRange, type LinkedValue, type ListedEdit, type ListedInverse, type Prepared, type Through, type Undo } from './define/edit.ts'
 export * from './define/type.ts'

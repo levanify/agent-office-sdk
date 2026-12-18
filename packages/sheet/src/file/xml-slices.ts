@@ -4,6 +4,17 @@ export interface Slice { readonly name: string; readonly text: string }
 export interface Sliced { readonly open: string; readonly children: readonly Slice[]; readonly close: string }
 
 const cutOff = (): never => { throw new BrokenXml('The file ends too early') }
+const unpaired = (name: string): never => { throw new BrokenXml(`<${name}> is not closed where it should be`) }
+function isPaired(text: string, name: string): boolean {
+  if (text.includes('<![CDATA[')) return true
+  let open = 0
+  for (const [tag] of text.matchAll(new RegExp(`<(?:/${name}\\s*|${name}(?:\\s[^>]*)?)>`, 'g'))) {
+    if (tag.charCodeAt(1) === 47) open--
+    else if (tag.charCodeAt(tag.length - 2) !== 47) open++
+    if (open < 0 || open > 1) return false
+  }
+  return open === 0
+}
 function behind(text: string, mark: string, from: number): number {
   const at = text.indexOf(mark, from)
   return at < 0 ? cutOff() : at + mark.length
@@ -50,8 +61,11 @@ export function slicesOf(text: string): Sliced {
     if (tag > at) children.push({ name: '', text: text.slice(at, Math.min(tag, end)) })
     if (tag >= end) break
     const child = nameAt(text, tag), last = child === 'sheetData' ? text.lastIndexOf('</sheetData>') : -1
-    const to = last > tag ? last + 12 : elementEnd(text, tag)
-    children.push({ name: child, text: text.slice(tag, to) })
+    if (child.startsWith('/')) return unpaired(child.slice(1))
+    const to = last > tag ? last + 12 : elementEnd(text, tag), inside = text.slice(tag, to)
+    if (to > end) return cutOff()
+    if (child === 'sheetData') for (const part of ['c', 'row']) if (!isPaired(inside, part)) return unpaired(part)
+    children.push({ name: child, text: inside })
     at = to
   }
   return { open: text.slice(0, open), children, close: text.slice(end) }

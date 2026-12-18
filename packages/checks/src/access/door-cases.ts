@@ -38,7 +38,7 @@ export const writing: Readonly<Record<Exclude<ActionName, keyof typeof readsByNa
     ...[...all, folder, workspace].flatMap((id) => [{ kind: 'give', to: 'everyone', role: 'viewer' }, { kind: 'remove', from: 'everyone' }, { kind: 'restrict', on: false }, { kind: 'move', to: workspace }].map((change) => ({ id, change }))), { id: file, change: { kind: 'move', to: workspace } }, { id: file, change: { kind: 'move', to: folder } }, { id: file, change: { kind: 'give', to: book, role: 'viewer' } },
   ],
   delete: ({ all, folder, workspace, draft }) => [...all, folder, workspace, draft].map((id) => ({ id })),
-  decide: ({ approval, draft, items, book }) => [{ id: approval, item: approval, choice: 'approve' }, { id: approval, item: approval, choice: 'decline' }, ...items.flatMap((item) => [{ id: draft, item, choice: 'draft' }, { id: book, item, choice: 'main' }]), { id: book, item: approval, choice: 'approve' }],
+  decide: ({ approval, draft, items, book }) => [{ id: approval, decisions: [{ item: approval, choice: 'approve' }] }, { id: approval, decisions: [{ item: approval, choice: 'decline' }] }, ...items.flatMap((item) => [{ id: draft, decisions: [{ item, choice: 'draft' }] }, { id: book, decisions: [{ item, choice: 'main' }] }]), { id: book, decisions: [{ item: approval, choice: 'approve' }] }],
 }
 
 const get = (path: string): Sent => ({ method: 'GET', path }), post = (path: string, body: unknown): Sent => ({ method: 'POST', path, body }), form = (path: string, fields: Readonly<Record<string, string>>): Sent => ({ method: 'POST', path, form: fields }), remove = (path: string): Sent => ({ method: 'DELETE', path })

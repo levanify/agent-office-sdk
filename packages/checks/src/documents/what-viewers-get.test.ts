@@ -100,9 +100,9 @@ describe('what a viewer of a document can reach', () => {
     for (const role of everyone) expect(changeFor(done, role, file.reader)).toBe('open it again')
   })
   it('P11 asks for a new copy when somebody changes a footnote or a header that nobody is shown', () => {
-    const mark = (look: string): string => `<w:r>${look === '' ? '' : `<w:rPr>${look}</w:rPr>`}<w:footnoteReference w:id="2"/></w:r>`, told = (file: OpenDocument, edit: RawEdit): string => { const done = does(file, edit); return JSON.stringify(changeFor(done, 'viewer', file.reader)) }
+    const told = (file: OpenDocument, edit: RawEdit): string => { const done = does(file, edit); return JSON.stringify(changeFor(done, 'viewer', file.reader)) }
     const writes = (file: DocReader, part: string): RawEdit => ({ edit: 'setText', at: file.stories.filter((s) => s.path.includes(part)).flatMap((s) => [...everyElement(s.container)]).filter((e) => e.name === 'w:p').at(-1)?.attributes['k'] ?? '', text: 'SECRET' }), again = '"open it again"'
-    const noted = (look: string): OpenDocument => from(p(run('ABC'), mark(look)) + p(run('Last'))), [seen, unseen, loose] = [noted(''), noted(gone), noted('')]
+    const noted = (): OpenDocument => { const file = from(p(run('ABC')) + p(run('Last'))); does(file, { edit: 'addFootnote', at: 'paragraph 1', text: 'A note' }); return file }, seen = noted(), loose = noted(), unseen = new OpenArtifact<DocReader, Doc>(doc, hiddenNumber(noted().save(), 'w:r'))
     expect(told(seen, writes(seen.reader, 'footnotes'))).toContain('SECRET')
     expect(told(unseen, writes(unseen.reader, 'footnotes'))).toBe(again)
     does(loose, { edit: 'setText', at: 'paragraph 1', text: 'Without' })
@@ -123,10 +123,10 @@ describe('what a viewer of a document can reach', () => {
     expect(told({ edit: 'addComment', at: 'paragraph 1 "SECRET"', text: 'Open' }, 'commenter')).toBe('"open it again"')
   })
 })
-const hiddenNumber = (bytes: Uint8Array): Uint8Array => {
+const hiddenNumber = (bytes: Uint8Array, what = 'w:sdt'): Uint8Array => {
   const full = openSnapshot(bytes), at = full.blocks[0]?.id
   if (at === undefined) throw new Error('No paragraph')
-  full.change(at, (e) => ({ ...e, children: e.children.map((c) => (typeof c === 'string' || c.name !== 'w:sdt' ? c : hiddenRuns(c))) }))
+  full.change(at, (e) => ({ ...e, children: e.children.map((c) => (typeof c === 'string' || c.name !== what ? c : hiddenRuns(c))) }))
   return saveSnapshot(full)
 }
 const hiddenRuns = (e: ElementLike): ElementLike => (e.name === 'w:r' ? { ...e, children: [{ name: 'w:rPr', attributes: {}, children: [{ name: 'w:vanish', attributes: {}, children: [] }] }, ...e.children.filter((c) => typeof c === 'string' || c.name !== 'w:rPr')] } : { ...e, children: e.children.map((c) => (typeof c === 'string' ? c : hiddenRuns(c))) })

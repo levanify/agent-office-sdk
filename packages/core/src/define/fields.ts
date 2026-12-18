@@ -48,6 +48,9 @@ export const staleNumbers = {
   notCheckable: z.int().optional().describe('How many numbers here come from files that you may not open, so we cannot say whether they are current'),
 }
 
+export const dependents = z.array(giving({ id, title: z.string(), type, revision: z.int(), numbers: z.int().describe('How many of its linked numbers are not current') })).optional()
+  .describe('Files that show numbers of this one which are different now. Bring each up to date with edit: its id, its revision as baseRevision, and [{"edit":"updateLinks","links":"all"}]')
+
 export const at = z.string().min(1).max(2_000).describe('Such as Revenue!C12, or an ID')
 export const rawEdit = z.looseObject({ edit: z.string().max(60) })
 export const moving = z.union([

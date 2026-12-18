@@ -21,7 +21,7 @@ describe('the actions over HTTP', () => {
   }, 60_000)
   afterAll(async () => { await office.close(); await place.drop() })
   const decideAll = async (who: Caller, id: string, draft: string, choice: string): Promise<void> => {
-    for (const { item, choices } of listIn(await who.do('fetch', { id, what: 'draft', draft }), 'clashes', z.looseObject({ item: z.string(), choices: z.array(z.string()) }))) await who.do('decide', { id: draft, item, choice: choices.includes(choice) ? choice : choices[0] ?? choice })
+    for (const { item, choices } of listIn(await who.do('fetch', { id, what: 'draft', draft }), 'clashes', z.looseObject({ item: z.string(), choices: z.array(z.string()) }))) await who.do('decide', { id: draft, decisions: [{ item, choice: choices.includes(choice) ? choice : choices[0] ?? choice }] })
   }
 
   it('T10 undoes a change, and the undo itself, and makes a draft when somebody has changed the same place since', async () => {
@@ -68,9 +68,9 @@ describe('the actions over HTTP', () => {
     expect(status.ben()).toBe(404)
     const asked = await agent.do('share', give), approval = idIn(asked, 'approvalUrl').split('/').at(-1) ?? ''
     expect(asked).toMatchObject({ status: 'waiting_for_approval' })
-    expect(await agent.send('decide', { id: approval, item: approval, choice: 'approve', changeId: agent.changeId() })).toMatchObject({ refused: 'not_allowed' })
+    expect(await agent.send('decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }], changeId: agent.changeId() })).toMatchObject({ refused: 'not_allowed' })
     expect([status.agent(), (await ben.send('fetch', { id, what: 'content' }))]).toMatchObject([403, { refused: 'not_found' }])
-    await boss.do('decide', { id: approval, item: approval, choice: 'approve' })
+    await boss.do('decide', { id: approval, decisions: [{ item: approval, choice: 'approve' }] })
     expect(await agent.do('share', give)).toMatchObject({ status: 'done' })
     expect(await ben.lines(id)).toEqual(['only mine'])
     expect(await ben.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'x' } }])).toMatchObject({ refused: 'not_allowed' })

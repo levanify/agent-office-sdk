@@ -3,6 +3,7 @@ import { elementsOf, type Element } from '@office/ooxml'
 import { readSpot } from '../model/address.ts'
 import { nothingToHide, opensOutside, typeStays } from '../model/clean-tree.ts'
 import { Doc, type DocReader } from '../model/doc.ts'
+import { isReached } from '../model/reached-stories.ts'
 import { cleanParts } from './clean-copy.ts'
 import { withoutLooseNotes } from './loose-notes.ts'
 import { placeOfComment, shownAnchor } from './shown-anchors.ts'
@@ -19,8 +20,8 @@ export function hidesNothing(doc: DocReader): boolean {
 export function isPlainPlace(doc: DocReader, at: Comment['at']): boolean {
   const block = readSpot(at)?.block, story = block === undefined ? undefined : doc.storyOf(block)
   if (block === undefined || story === undefined || doc.addressOf(at) === undefined) return false
-  const known = knownIn(doc, story.path)
-  return story.around(block).every((b) => nothingToHide(doc, b, known))
+  const known = knownIn(doc, story.path), inMain = knownIn(doc, doc.main)
+  return isReached(doc, block, (b) => nothingToHide(doc, b, inMain)) && story.around(block).every((b) => nothingToHide(doc, b, known))
 }
 export function shownDoc(doc: DocReader, comments: readonly Comment[], cut?: PictureCutter, title = doc.title): Doc {
   const parts = cleanParts(doc, treesOf(doc), 'screen', cut, title), start = { title, savedTitle: title, main: doc.main, parts, originals: new Map() }, shown = new Doc({ ...start, margin: new Margin() })

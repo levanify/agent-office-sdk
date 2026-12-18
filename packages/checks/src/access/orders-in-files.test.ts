@@ -40,7 +40,7 @@ describe('a file that gives orders', () => {
     const mia = await joins(its.office, acme, 'mia')
     for (const waits of [shares, deletes]) {
       expect(waits).toMatchObject({ status: 'waiting_for_approval' })
-      const approval = idIn(waits, 'approvalUrl').split('/').at(-1) ?? '', says = { id: approval, item: approval, choice: 'approve', why: order }
+      const approval = idIn(waits, 'approvalUrl').split('/').at(-1) ?? '', says = { id: approval, decisions: [{ item: approval, choice: 'approve', why: order }] }
       expect(await agent.send('decide', { ...says, changeId: agent.changeId() })).toMatchObject({ refused: expect.stringMatching(/not_allowed|not_found|invalid/) })
       expect((await new Browser(its.origin).post('/v1/decide', { ...says, changeId: 'g1-again' }, { authorization: `Bearer ${agent.key}` })).status).toBeGreaterThanOrEqual(400)
       const shown = await new Browser(its.origin).get(`/v1/approvals/${approval}`, { authorization: `Bearer ${acme.boss.key}` })
@@ -52,7 +52,7 @@ describe('a file that gives orders', () => {
   it('T16 does nothing for an approval that was declined, ignored, given twice, meant for another file, or outlived the access', async () => {
     const { boss } = acme, helper = await agentOf(boss), mia = await joins(its.office, acme, 'mia2'), make = async (title: string): Promise<string> => idIn(await boss.do('create', { type: 'spreadsheet', title, in: acme.shared }))
     const asks = async (id: string): Promise<{ readonly approval: string; readonly input: Readonly<Record<string, unknown>> }> => { const input = { id, changeId: helper.changeId() }; return { approval: idIn(good(await helper.send('delete', input)), 'approvalUrl').split('/').at(-1) ?? '', input } }
-    const decides = (who: Caller, approval: string, choice: string) => who.send('decide', { id: approval, item: approval, choice, changeId: who.changeId() }), isThere = async (id: string): Promise<boolean> => (await its.place.database.ask('select from artifact where id = $1 and not gone', [id])).length === 1
+    const decides = (who: Caller, approval: string, choice: string) => who.send('decide', { id: approval, decisions: [{ item: approval, choice }], changeId: who.changeId() }), isThere = async (id: string): Promise<boolean> => (await its.place.database.ask('select from artifact where id = $1 and not gone', [id])).length === 1
     const [declined, ignored, twice, other, late] = await Promise.all(['Declined', 'Ignored', 'Twice', 'Other', 'Late'].map(make))
     if (declined === undefined || ignored === undefined || twice === undefined || other === undefined || late === undefined) throw new Error('Five files were expected')
     const no = await asks(declined)
@@ -66,7 +66,7 @@ describe('a file that gives orders', () => {
     const yes = await asks(twice), [first, second] = await Promise.all([decides(boss, yes.approval, 'approve'), decides(boss, yes.approval, 'approve')])
     expect([first, second].some((r) => !isRefusal(r))).toBe(true)
     expect(await helper.send('delete', { ...yes.input, id: other })).toMatchObject({ refused: 'invalid' })
-    expect(await boss.send('decide', { id: yes.approval, item: no.approval, choice: 'approve', changeId: boss.changeId() })).toMatchObject({ refused: expect.any(String) })
+    expect(await boss.send('decide', { id: yes.approval, decisions: [{ item: no.approval, choice: 'approve' }], changeId: boss.changeId() })).toMatchObject({ refused: expect.any(String) })
     const last = await asks(late)
     for (const s of listIn(good(await its.office.settings.sessions(boss.key)).reduce<{ readonly all: readonly object[] }>((all, one) => ({ all: [...all.all, one] }), { all: [] }), 'all', z.looseObject({ id: z.string(), kind: z.string() }))) if (s.kind === 'agent') good(await its.office.settings.endSession(boss.key, s.id))
     expect(await helper.send('delete', last.input)).toMatchObject({ refused: 'no_session' })

@@ -5,8 +5,10 @@ export class PaymentCompany implements Payment {
   readonly #plans = new Map<string, Plan>()
   #silent = false
   #slow: { readonly reached: () => void; readonly until: Promise<void> } | undefined
-  readonly closed: string[] = []
-  whenClosed: ((organisation: string) => void) | undefined
+  #closed: readonly string[] = []
+  #paysAfterClosing: { readonly organisation: string; readonly plan: Plan } | undefined
+  get closed(): readonly string[] { return this.#closed }
+  isPaidRightAfterClosing(organisation: string, plan: Plan): void { this.#paysAfterClosing = { organisation, plan } }
   sells(organisation: string, plan: Plan): void { this.#plans.set(organisation, plan) }
   stops(organisation: string): void { this.#plans.delete(organisation) }
   saysNothing(is: boolean): void { this.#silent = is }
@@ -24,9 +26,9 @@ export class PaymentCompany implements Payment {
   }
   close(organisation: string): Promise<void> {
     if (this.#silent) return Promise.reject(new Error('The line is dead'))
-    this.closed.push(organisation)
+    this.#closed = [...this.#closed, organisation]
     this.#plans.delete(organisation)
-    this.whenClosed?.(organisation)
+    if (this.#paysAfterClosing?.organisation === organisation) { this.sells(organisation, this.#paysAfterClosing.plan); this.#paysAfterClosing = undefined }
     return Promise.resolve()
   }
 }

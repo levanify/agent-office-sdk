@@ -5,7 +5,7 @@ import { addressToApprove } from './address.ts'
 import type { Answer, Call, Did } from './handler.ts'
 
 const blanks = (name: ActionName, input: unknown): Answer['body'] => {
-  if (name === 'edit') return { moved: 0, changes: [], alsoChanged: [], errors: [] }
+  if (name === 'edit') return { changes: [], alsoChanged: [], errors: [] }
   if (name === 'create') { const given = typeof input === 'object' && input !== null ? { ...input } : {}; return { type: 'type' in given ? given.type : 'document', in: 'in' in given ? given.in : 'My files', existed: false } }
   return {}
 }

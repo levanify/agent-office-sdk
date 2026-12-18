@@ -30,4 +30,4 @@ export async function inReview({ boss, mia, acme }: Reviewing, title: string): P
   const items = await clashesOf(mia, id, draft)
   return { id, draft, line: lineIn(items).item, merge, items }
 }
-export const chooses = (who: Caller, draft: string, item: string, choice: string, why?: string): Promise<Reply | Refusal> => who.send('decide', { id: draft, item, choice, changeId: who.changeId(), ...(why === undefined ? {} : { why }) })
+export const chooses = (who: Caller, draft: string, item: string, choice: string, why?: string): Promise<Reply | Refusal> => who.send('decide', { id: draft, decisions: [{ item, choice }], changeId: who.changeId(), ...(why === undefined ? {} : { why }) })

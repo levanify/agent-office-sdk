@@ -1,6 +1,7 @@
-import { isRefusal } from '@office/core'
+import { isRefusal, placeFrom } from '@office/core'
 import { artifact } from '../store/artifact.ts'
 import { link } from '../store/link.ts'
+import type { HeldFile } from './held.ts'
 import type { Work } from './keeper.ts'
 import { paperOf } from './paper.ts'
 import { asOfToday, type Author } from './save.ts'
@@ -11,6 +12,7 @@ export interface LinkedNumber { readonly link: PlacedLink; readonly state: LinkS
 export interface MovedNumber { readonly place: string; readonly state: string; readonly lastKnown?: string; readonly now?: string; readonly from: string }
 export interface NotCurrentLinks { readonly moved: readonly MovedNumber[]; readonly notCheckable: number }
 
+const mostDependents = 20
 async function fromOne(work: Work, id: string, source: string, links: readonly PlacedLink[], author: Author): Promise<readonly LinkedNumber[]> {
   const its = await work.tx.one(artifact.one, { id: source })
   if (its === undefined || its.role === null) return links.map((l) => ({ link: l, state: 'not_visible_to_you', from: 'Another file that you cannot open' }))
@@ -37,3 +39,13 @@ export async function notCurrentLinks(work: Work, id: string, links: readonly Pl
     notCheckable: all.filter((n) => n.state === 'not_visible_to_you').length,
   }
 }
+export interface Dependent { readonly id: string; readonly title: string; readonly type: string; readonly revision: number; readonly numbers: number }
+export async function dependentsOf(work: Work, held: HeldFile): Promise<readonly Dependent[]> {
+  const rows = await work.tx.all(link.from, { source: held.key.artifact }), marks = new Map([...new Set(rows.map((r) => r.source_place))].map((p) => [p, held.file.markOf(placeFrom(p))])), found: Dependent[] = []
+  for (const [id, its] of Map.groupBy(rows.filter((r) => marks.get(r.source_place) !== r.mark), (r) => r.artifact_id)) {
+    const row = await work.tx.one(artifact.one, { id })
+    if (row !== undefined && row.role !== null && !row.gone) found.push({ id, title: row.title, type: row.type, revision: row.revision, numbers: its.length })
+  }
+  return found.toSorted((a, b) => b.numbers - a.numbers).slice(0, mostDependents)
+}
+export const withDependents = (all: readonly Dependent[]): { readonly dependents?: readonly Dependent[] } => (all.length === 0 ? {} : { dependents: all })

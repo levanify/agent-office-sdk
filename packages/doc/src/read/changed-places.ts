@@ -1,4 +1,5 @@
-import { placeFrom, type Place, type Recorded } from '@office/core'
+import { namesInShort, placeFrom, type ChangedPlace, type ChangesAsked, type Place, type Recorded, type WhatChanged } from '@office/core'
+import { movedLinks } from '@office/draw'
 import { elementsOf } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { readBlocks, readKept, Steps } from '../model/steps.ts'
@@ -6,17 +7,18 @@ import { idOf } from '../model/tree.ts'
 import { shorter, textOfBlock } from './block-words.ts'
 import { blockIn, placeAt, shownAt } from './places.ts'
 
-export interface ChangedPlace { readonly place: Place; readonly shownAt: string; readonly text?: string }
-const added = (doc: DocReader, recorded: Recorded): readonly Place[] => recorded.edits.flatMap((e) => {
-  const read = Steps.safeParse(e.recorded)
-  return !read.success ? [] : read.data.steps.flatMap((s) => (s.kind === 'put' ? readBlocks(s.xml) : s.kind === 'part' && s.part?.xml !== undefined && /\.(header|footer)\+xml$/.test(s.part.type) ? elementsOf(readKept(s.part.xml)) : [])).flatMap((b) => placeAt(doc, idOf(b)) ?? [])
-})
-export function changed(doc: DocReader, recorded: Recorded): readonly ChangedPlace[] {
-  const written = recorded.touched.flatMap((t) => ('writes' in t && t.what !== 'meaning' ? [t.writes] : []))
-  const places = new Map<string, ChangedPlace>()
-  for (const place of [...written, ...added(doc, recorded)]) {
-    const home = blockIn(doc, place), at = shownAt(doc, place), own = home === undefined ? place : placeFrom(doc.placeOf(home.id)), text = home === undefined || home.element.name === 'w:body' || home.element.name === 'w:sectPr' ? '' : shorter(textOfBlock(doc, home.element), 300)
-    if (at !== undefined) places.set(own, { place: own, shownAt: at, ...(text === '' ? {} : { text }) })
+const stepsIn = (edits: Recorded['edits']) => edits.flatMap((e) => { const read = Steps.safeParse(e.recorded); return read.success ? read.data.steps : [] })
+const linksIn = (edits: Recorded['edits']) => stepsIn(edits).flatMap((s) => (s.kind === 'link' ? [s] : []))
+const added = (doc: DocReader, recorded: Recorded): readonly Place[] =>
+  stepsIn(recorded.edits).flatMap((s) => (s.kind === 'put' ? readBlocks(s.xml) : s.kind === 'part' && s.part?.xml !== undefined && /\.(header|footer)\+xml$/.test(s.part.type) ? elementsOf(readKept(s.part.xml)) : [])).flatMap((b) => placeAt(doc, idOf(b)) ?? [])
+const asWritten = 80
+export function changed(doc: DocReader, recorded: Recorded, { most }: ChangesAsked): WhatChanged {
+  const { moved, all, notes } = movedLinks(linksIn(recorded.edits), linksIn(recorded.undo)), onlyLinks = recorded.edits.every((e) => e.edit === 'updateLinks'), places = new Map<string, ChangedPlace>()
+  const homeOf = (place: Place): Place => { const home = blockIn(doc, place); return home === undefined ? place : placeFrom(doc.placeOf(home.id)) }, homes = new Set(onlyLinks ? all.map((l) => homeOf(placeFrom(l.id))) : [])
+  for (const place of [...recorded.touched.flatMap((t) => ('writes' in t && t.what !== 'meaning' ? [t.writes] : [])), ...added(doc, recorded)]) {
+    const home = blockIn(doc, place), at = shownAt(doc, place), own = homeOf(place), text = home === undefined || home.element.name === 'w:body' || home.element.name === 'w:sectPr' ? '' : shorter(textOfBlock(doc, home.element), asWritten)
+    if (at !== undefined && !homes.has(own)) places.set(own, { place: own, shownAt: at, ...(text === '' ? {} : { text }), wrote: true })
   }
-  return [...places.values()]
+  const found = [...moved.flatMap(({ link, was }): readonly ChangedPlace[] => { const at = doc.addressOf(link.at); return at === undefined ? [] : [{ place: homeOf(placeFrom(link.id)), shownAt: at, was, text: link.shown }] }), ...places.values()]
+  return { places: found.slice(0, most), errors: [], notWritten: new Set(), notes: [...notes, ...(found.length > most ? [`${found.length - most} more places changed: ${namesInShort(found.slice(most).map((f) => f.shownAt))}`] : [])] }
 }

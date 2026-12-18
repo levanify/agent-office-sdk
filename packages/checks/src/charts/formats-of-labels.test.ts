@@ -1,4 +1,4 @@
-import { ArtifactId, isRefusal, type Context } from '@office/core'
+import { Address, ArtifactId, isRefusal, type Context } from '@office/core'
 import { deck as deckType, emptyDeck, readDeck, writeDeck } from '@office/deck'
 import { chartsRead as chartsInText, doc as docType, emptyDocument, readDocument, writeDocument } from '@office/doc'
 import { chartSays, drawChart, loadFonts, openChart, plainTheme, shelfContext, type Chart, type FontBook, type HasCharts, type Instruction } from '@office/draw'
@@ -23,7 +23,7 @@ function model(): { readonly book: Workbook; readonly run: Run; readonly linked:
   run('setStyle', { range: 'Sheet1!B2:E2', numberFormat: '0.0' })
   run('setStyle', { range: 'Sheet1!B3:C3', numberFormat: '0.0%' })
   run('setStyle', { range: 'Sheet1!D3:E3', numberFormat: '0.0"x"' })
-  const linked: Context['linked'] = (id, address) => { const value = id === artifact ? valueAt(book, address) : undefined; return value === undefined ? undefined : { ...value, artifact: ArtifactId.parse(id), address: value.at, revision: 1 } }
+  const linked: Context['linked'] = (id, address) => { const value = id === artifact ? valueAt(book, address) : undefined; return value === undefined ? undefined : { ...value, artifact: ArtifactId.parse(id), address: Address.parse(address), revision: 1 } }
   return { book, run, linked }
 }
 interface Opened { readonly run: Run; readonly charts: () => HasCharts['charts']; readonly again: () => HasCharts['charts']; readonly bytes: () => Uint8Array }

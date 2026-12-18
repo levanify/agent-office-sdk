@@ -1,14 +1,16 @@
-import { isRefusal, placeFrom, refuse, type Refusal } from '@office/core'
+import { isRefusal, namesInShort, placeFrom, refuse, type Refusal } from '@office/core'
 import { artifact } from '../store/artifact.ts'
 import { look, type Look, type Marks } from '../store/look.ts'
+import type { HeldFile } from './held.ts'
 import { NeedMore, type Wanted, type Work } from './keeper.ts'
 
 interface Known extends Look { readonly behind: bigint }
 export interface Relied { readonly mark: string; readonly revision: number }
-export interface Moved { readonly file: string; readonly place: string; readonly shownAt: string }
+export interface Moved { readonly file: string; readonly place: string; readonly shownAt: string; readonly since: number }
 export type ReliedOn = ReadonlyMap<string, ReadonlyMap<string, Relied>>
 export interface Basis { readonly request: string; readonly seen: readonly string[]; readonly reliedOn: readonly string[] | undefined }
 
+const named = 4
 const bit = (n: number): bigint => 1n << BigInt(n)
 const numberIn = (token: string, request: string): number | undefined => {
   const [its, n, more] = token.split('.')
@@ -18,6 +20,15 @@ export const tokenOf = (request: string, number: number): string => `${request}.
 export const partsOfFile = (file: string): Wanted => { const [id = '', branch = 'main'] = file.split('#'); return { artifact: id, branch, how: 'source' } }
 export const fileOf = (id: string, branch: string): string => (branch === 'main' ? id : `${id}#${branch}`)
 
+const markNow = (held: HeldFile, place: string): string => held.file.markOf(placeFrom(place)) ?? ''
+async function whoMoved(work: Work, held: HeldFile, places: readonly Moved[], request: string): Promise<string> {
+  const from = Math.min(...places.map((p) => p.since))
+  await work.reach(held, from)
+  const others = held.after(from).filter((c) => c.requestId !== request || c.via === 'system' || c.via === 'merge'), uses = places.filter((p) => p.place !== '').map((p) => ({ uses: placeFrom(p.place), what: 'content' as const }))
+  const direct = others.filter((c) => held.file.clashes(uses, c.recorded.touched)), by = direct.length > 0 ? direct : others
+  if (by.length === 0) return ', through your own edits'
+  return `: ${by.slice(-named).map((c) => `${c.via === 'system' ? 'Agent Office' : c.byName} in version ${c.revision}${c.says === '' ? '' : ` (${c.says})`}`).join(', ')}${direct.length > 0 ? '' : ', by changing what it is worked out from'}`
+}
 export class Looks {
   readonly #known = new Map<string, readonly Known[]>()
 
@@ -48,27 +59,34 @@ export class Looks {
     if (named.some((n) => !by.has(n))) return refuse('invalid', 'We never gave out this "seen"')
     const reached = named.reduce((sum, n) => sum | bit(n) | (by.get(n)?.behind ?? 0n), 0n)
     const counted = basis.reliedOn === undefined ? all : all.filter((l) => named.includes(l.number))
-    const found = new Map<string, Map<string, Relied>>(), newest = new Map<string, readonly Known[]>()
+    const found = new Map<string, Map<string, Relied>>(), newest = new Map<string, readonly { readonly look: Known; readonly isOwn: boolean }[]>(), twice: string[] = []
     const isReached = (l: Known): boolean => (reached & bit(l.number)) !== 0n
     for (const l of [...counted].sort((a, b) => b.number - a.number)) for (const part of l.marks) {
-      const places = found.get(part.file) ?? new Map<string, Relied>()
+      const places = found.get(part.file) ?? new Map<string, Relied>(), own = new Set(part.own)
       found.set(part.file, places)
       for (const [place, mark] of Object.entries(part.marks)) {
-        const name = `${part.file} ${place}`, later = newest.get(name) ?? []
-        if (later.some((k) => (k.behind & bit(l.number)) !== 0n && (basis.reliedOn !== undefined || isReached(k) || !isReached(l)))) continue
+        const name = `${part.file} ${place}`, later = newest.get(name) ?? [], isOwn = own.has(place)
+        if (later.some((k) => (k.look.behind & bit(l.number)) !== 0n && (basis.reliedOn !== undefined || isReached(k.look) || !isReached(l) || k.isOwn))) continue
         const had = places.get(place)
-        if (had !== undefined && had.mark !== mark) return refuse('changed_since', `You have seen ${place} in ${part.file} twice, and it was not the same. Read it again, or name the reply you mean in "reliedOn"`)
-        newest.set(name, [...later, l])
+        if (had !== undefined && had.mark !== mark) { if (!isOwn) twice.push(`${this.#shownAt(work, part.file, place)} in ${part.file}`); continue }
+        newest.set(name, [...later, { look: l, isOwn }])
         if (had === undefined) places.set(place, { mark, revision: part.revision })
       }
     }
-    return found
+    return twice.length === 0 ? found : refuse('changed_since', `You have seen ${namesInShort([...new Set(twice)])} twice, and it was not the same. Send the "seen" of the last reply you have, read it again, or name the reply you mean in "reliedOn"`)
   }
-  async stillFits(work: Work, relied: ReliedOn): Promise<Refusal | undefined> {
-    const [first] = await this.changed(work, relied)
-    if (first === undefined) return undefined
-    const about = await work.about(partsOfFile(first.file).artifact), isOpen = !isRefusal(about) && about.role !== undefined
-    return refuse('changed_since', `${isOpen ? first.shownAt : 'Something'} in ${first.file} has changed since you read it. Read it again, or name in "reliedOn" only the replies that this edit depends on`)
+  #shownAt(work: Work, file: string, place: string): string { const { artifact: id, branch } = partsOfFile(file); return work.opened(id, branch)?.held.file.shownAt(placeFrom(place)) ?? 'something' }
+  fitting(held: HeldFile, places: ReadonlyMap<string, Relied> | undefined): ReadonlyMap<string, string> {
+    return new Map([...places ?? []].filter(([place, r]) => r.revision === held.revision || markNow(held, place) === r.mark).map(([place, r]) => [place, r.mark]))
+  }
+  async stillFits(work: Work, relied: ReliedOn, request: string): Promise<Refusal | undefined> {
+    const moved = await this.changed(work, relied), said: string[] = []
+    for (const [file, places] of Map.groupBy(moved, (m) => m.file)) {
+      const { artifact: id, branch } = partsOfFile(file), about = await work.about(id), opened = work.opened(id, branch), names = [...new Set(places.map((p) => p.shownAt))]
+      if (isRefusal(about) || about.role === undefined || opened === undefined) { said.push(`Something in ${file} has changed since you read it`); continue }
+      said.push(`${namesInShort(names)} in "${about.row.title}" (${file}) ${names.length === 1 ? 'has' : 'have'} changed since you read ${names.length === 1 ? 'it' : 'them'}${await whoMoved(work, opened.held, places, request)}`)
+    }
+    return said.length === 0 ? undefined : refuse('changed_since', `${said.join('. ')}. Read again what changed, or name in "reliedOn" only the replies that this edit depends on`)
   }
   async changed(work: Work, relied: ReliedOn): Promise<readonly Moved[]> {
     const ids = [...new Set([...relied.keys()].map((f) => partsOfFile(f).artifact))]
@@ -76,14 +94,14 @@ export class Looks {
     const moved: Moved[] = [], missing: Wanted[] = []
     for (const [file, places] of relied) {
       const { artifact: id, branch } = partsOfFile(file), row = now.get(id), opened = work.opened(id, branch)
-      if (row === undefined || row.gone) { moved.push({ file, place: '', shownAt: 'Something' }); continue }
+      if (row === undefined || row.gone) { moved.push({ file, place: '', since: 0, shownAt: 'Something' }); continue }
       const changedPlaces = [...places].filter(([, r]) => branch !== 'main' || r.revision !== row.revision)
       if (changedPlaces.length === 0) continue
-      if (opened === undefined && work.asked(id, branch)) { moved.push({ file, place: '', shownAt: 'Something' }); continue }
+      if (opened === undefined && work.asked(id, branch)) { moved.push({ file, place: '', since: 0, shownAt: 'Something' }); continue }
       if (opened === undefined) { missing.push({ artifact: id, branch, how: 'source' }); continue }
       for (const [text, r] of changedPlaces) {
         const place = placeFrom(text)
-        if (opened.held.revision !== r.revision && opened.held.file.markOf(place) !== r.mark) moved.push({ file, place: text, shownAt: opened.held.file.shownAt(place) ?? 'Something that was deleted' })
+        if (opened.held.revision !== r.revision && markNow(opened.held, text) !== r.mark) moved.push({ file, place: text, since: r.revision, shownAt: opened.held.file.shownAt(place) ?? 'Something that was deleted' })
       }
     }
     if (missing.length > 0) throw new NeedMore(missing)

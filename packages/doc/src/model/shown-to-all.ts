@@ -4,14 +4,15 @@ import { readSpot } from './address.ts'
 import { nothingToHide, opensOutside, settingStays, typeStays } from './clean-tree.ts'
 import type { DocReader } from './doc.ts'
 import type { BlockId } from './ids.ts'
+import { isReached, noteMarks } from './reached-stories.ts'
 import { keyOf, readKept, type Step } from './steps.ts'
 import { idsIn } from './story.ts'
 import { idOf } from './tree.ts'
 
 const vanishes = (e: Element): boolean => [...everyElement(e)].some((x) => x.name === 'w:vanish')
-const edges: ReadonlySet<string> = new Set(['w:headerReference', 'w:footerReference']), marks: ReadonlySet<string> = new Set(['w:footnoteReference', 'w:endnoteReference']), notes: ReadonlyMap<string, string> = new Map([['w:footnote', 'w:footnoteReference'], ['w:endnote', 'w:endnoteReference']])
+const edges: ReadonlySet<string> = new Set(['w:headerReference', 'w:footerReference']), marks: ReadonlySet<string> = new Set(['w:footnoteReference', 'w:endnoteReference'])
 const named = (blocks: readonly Element[]): ReadonlySet<string> => new Set(blocks.flatMap((b) => [...everyElement(b)]).flatMap((e) => [...(marks.has(e.name) ? [`${e.name} ${e.attributes['w:id'] ?? ''}`] : []), ...Object.entries(e.attributes).flatMap(([name, value]) => (name.startsWith('r:') ? [`${edges.has(e.name) ? 'edge' : 'relation'} ${value}`] : []))]))
-const notesIn = (blocks: readonly Element[]): readonly string[] => blocks.flatMap((b) => [...everyElement(b)]).flatMap((e) => { const mark = notes.get(e.name); return mark === undefined ? [] : [`${mark} ${e.attributes['w:id'] ?? ''}`] })
+const notesIn = (blocks: readonly Element[]): readonly string[] => blocks.flatMap((b) => [...everyElement(b)]).flatMap((e) => { const mark = noteMarks.get(e.name); return mark === undefined ? [] : [`${mark} ${e.attributes['w:id'] ?? ''}`] })
 function usesTheSame(doc: DocReader, steps: readonly Step[]): boolean {
   const there = steps.flatMap((s) => (s.kind === 'instead' ? [s.of] : s.kind === 'take' ? s.ids : [])).flatMap((id) => doc.find(id) ?? []), next = steps.flatMap((s) => (s.kind === 'instead' ? [doc.treeOf(s)] : s.kind === 'put' ? elementsOf(doc.treeOf(s)) : s.kind === 'part' && s.part?.xml !== undefined ? [readKept(s.part.xml)] : []))
   const before = named(there), after = named(next), brought = new Set([...notesIn(next), ...steps.flatMap((s) => (s.kind === 'relation' && s.to !== null ? [`edge ${s.id}`, `relation ${s.id}`] : []))]), taken = new Set(notesIn(there))
@@ -34,6 +35,7 @@ export function shownToAll(doc: DocReader, steps: readonly Step[]): boolean {
   const beside = (id: BlockId): boolean => {
     const story = doc.storyOf(id)
     if (story === undefined) return made.has(id)
+    if (!isReached(doc, id, (b) => open(doc.main, b))) return false
     return (id === story.id ? story.blocks.slice(0, 2) : story.around(id)).every((b) => { const key = idOf(b) ?? ''; if (seen.has(key)) return true; seen.add(key); return open(story.path, b) })
   }
   const pathOf = (id: BlockId): string => doc.storyOf(id)?.path ?? doc.main

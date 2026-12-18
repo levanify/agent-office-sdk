@@ -23,7 +23,7 @@ describe('what an agent suggests in a review', () => {
       expect(await merge()).toMatchObject({ status: 'needs_review' })
       expect((await clashesOf(mia, id, draft)).map((i) => i.suggests)).toEqual(shown.map(() => 'draft'))
       expect(await boss.lines(id)).toEqual(['12', '20'])
-      for (const { item, suggests: side = '' } of shown) await mia.do('decide', { id: draft, item, choice: side })
+      for (const { item, suggests: side = '' } of shown) await mia.do('decide', { id: draft, decisions: [{ item, choice: side }] })
       expect(await merge()).toMatchObject({ status: 'merged' })
       expect(await boss.lines(id)).toEqual(['11', '20'])
     }
@@ -43,7 +43,7 @@ describe('what an agent suggests in a review', () => {
     const now = (await clashesOf(mia, id, draft)).find((i) => i.item === line)
     expect([now?.suggests, now?.suggestsWhy]).toEqual(['draft', undefined])
     expect(await chooses(agent, draft, line, 'merged')).toMatchObject({ refused: 'invalid' })
-    await mia.do('decide', { id: draft, item: line, choice: 'main' })
+    await mia.do('decide', { id: draft, decisions: [{ item: line, choice: 'main' }] })
     expect(await chooses(agent, draft, line, 'draft')).toMatchObject({ refused: 'invalid' })
     expect((await clashesOf(mia, id, draft)).find((i) => i.item === line)?.choice).toBe('main')
   })
