@@ -41,7 +41,7 @@ export const copyCells = defineEdit<WorkbookReader, Workbook>()({
   check: (book, { from, area, pasted, frozen, oldIsFine, bring }) => within(hereOf(book, from, area), 'The cells to copy', (here) => saysNo(whyNotArrive(book, here, pasted, bring) ?? (frozen ? whyNotFrozen(here.sheet, copiedSpots(here), oldIsFine === true) : undefined) ?? whyNotWrite(book, pasted.sheet, [...pasted.writes, ...(pasted.looks?.cells ?? [])], { linksMayGo: pasted.linksMayGo === true || pasted.writes.length === 0 }))),
   touches: (book, { from, area, pasted, bring }) => {
     const touches = new Touches(book), here = hereOf(book, from, area), sheet = book.sheet(pasted.sheet)
-    if (here !== undefined) { touches.boxes(here.sheet, [here.box], 'uses', 'content'); touches.boxes(here.sheet, [here.box], 'uses', 'meaning') }
+    if (here !== undefined) for (const what of ['content', 'meaning', 'existence'] as const) touches.boxes(here.sheet, [here.box], 'uses', what)
     touches.contents(pasted.sheet, pasted.writes.map((w) => coming(w.row, w.column, w.content)))
     if (sheet !== undefined) touches.looks(sheet, pasted.looks)
     if (sheet !== undefined && bring !== undefined) { const boxes = bring.blocks.flatMap((b) => boxIn(sheet, b) ?? []); touches.boxes(sheet, boxes, 'writes', 'format'); if (bring.notes) touches.notes(sheet, boxes) }

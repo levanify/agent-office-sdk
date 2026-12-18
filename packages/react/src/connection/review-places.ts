@@ -19,6 +19,10 @@ export interface ReviewPlace {
   readonly suggests: Side | undefined
   readonly suggestedBy: string | undefined
   readonly suggestsWhy: string | undefined
+  readonly cannotTell: boolean
+  readonly decidedBy: string | undefined
+  readonly decidedByAgent: boolean
+  readonly decidedWhy: string | undefined
   readonly choice: Side | undefined
   readonly decided: boolean
   readonly items: readonly { readonly item: string; readonly choices: readonly Side[] }[]
@@ -36,14 +40,15 @@ export function reviewed(clashes: readonly Clash[], differences: readonly Differ
     const here = clashes.filter((clash) => clash.place === place), [first] = here, change = changes.get(place)
     if (first === undefined) return []
     const items = here.map((clash) => ({ item: clash.item, choices: choicesOf(clash) }))
-    const leading = here.find(offersBoth), both = leading !== undefined, from = leading ?? first
+    const leading = here.find(offersBoth), both = leading !== undefined, from = leading ?? first, unsure = here.find((clash) => clash.suggests === 'cannot_tell' && clash.choice === undefined)
     return [{
       place, both, items, why: [...new Set((both ? [from] : here).map(({ why }) => why))],
       before: shown(from.before) ?? (change === undefined ? undefined : shown(change.before, change.textBefore)),
       main: shown(from.main) ?? now.get(place)?.main,
       draft: shown(from.draft) ?? (change === undefined ? now.get(place)?.draft : shown(change.after, change.textAfter)),
       merged: shown(here.find((clash) => clash.merged !== undefined)?.merged),
-      changedBy: from.changedBy, changedAt: from.changedAt, suggests: isSide(from.suggests), suggestedBy: from.suggestedBy, suggestsWhy: from.suggestsWhy, choice: isSide(from.choice), decided: here.every((clash) => clash.choice !== undefined),
+      changedBy: from.changedBy, changedAt: from.changedAt, 
+      suggests: isSide(from.suggests), suggestedBy: (unsure ?? from).suggestedBy, suggestsWhy: (unsure ?? from).suggestsWhy, cannotTell: unsure !== undefined, decidedBy: from.decidedBy, decidedByAgent: from.decidedVia === 'agent', decidedWhy: from.decidedWhy, choice: isSide(from.choice), decided: here.every((clash) => clash.choice !== undefined),
     }]
   })
 }

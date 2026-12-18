@@ -7,14 +7,14 @@ import { asOfToday } from '../artifacts/save.ts'
 import type { PlacedLink, ReadKind, ReadPart, Trace } from '../artifacts/served-type.ts'
 import { approval } from '../store/approval.ts'
 import { draft } from '../store/draft.ts'
-import { reviewItem } from '../store/review-item.ts'
 import { person } from '../store/person.ts'
 import { snapshot } from '../store/snapshot.ts'
 import { sourceFile } from '../store/source-file.ts'
 import { link } from '../store/link.ts'
 import type { Marks } from '../store/look.ts'
 import { artifact } from '../store/artifact.ts'
-import { addressToApprove } from './address.ts'
+import { addressedBy, addressToApprove } from './address.ts'
+import { readDraft } from './draft-reading.ts'
 import { authorOf } from './edit.ts'
 import { editListing } from './edit-listing.ts'
 import { readFolder } from './folder-reading.ts'
@@ -76,13 +76,6 @@ async function approvalState(work: Work, call: Call, id: string): Promise<Answer
   const its = await work.tx.one(approval.one, { id })
   return its === undefined ? notThere() : { body: { id, type: 'document', what: 'approval', revision: 0, approval: its.state, ...(its.state === 'waiting' ? { approvalUrl: addressToApprove(call.desk.origin, id) } : {}) } }
 }
-async function waitingIn(work: Work, opened: About, input: Input): Promise<Answer['body'] | Refusal> {
-  if (input.draft === undefined) return refuse('invalid', 'Name the "draft"')
-  const its = await work.tx.one(draft.one, { id: input.draft }), no = mayOpenDraft(its, opened)
-  if (no !== undefined) return no
-  const items = (await work.tx.all(reviewItem.of, { draft: input.draft })).filter((i) => i.artifact_id === input.id)
-  return { title: opened.row.title, clashes: items.map((i) => ({ ...i.shown, item: i.id, place: i.shown_at, why: i.why, ...(i.choice === null ? {} : { choice: i.choice }), ...(i.suggestion === null ? {} : { suggests: i.suggestion.choice, suggestsWhy: i.suggestion.why, suggestedBy: i.suggestion.by }) })) }
-}
 interface Reading { readonly part: ReadPart; readonly links: readonly PlacedLink[]; readonly revision: number; readonly marks: Marks }
 async function reading(work: Work, about: About, input: Input, what: ReadKind): Promise<Reading | Refusal> {
   const { role, row, draft: its } = about, branch = its?.draft_id ?? 'main', revision = input.revision ?? now(about), isNow = revision === now(about), ask = { what, place: input.place, after: input.after, limit: input.limit, role: role ?? 'viewer' }
@@ -106,12 +99,12 @@ async function readingOf(work: Work, about: About, input: Input, what: ReadKind)
   const { part: { marks: _, sources: steps, comments, ...part }, links, revision, marks } = found
   return { revision, marks, body: { ...part, ...(comments === undefined ? {} : { comments: await named(work, comments) }), ...(what === 'trace' ? { sources: await sources(work, about.row.id, links, steps ?? [], input.place) } : {}) } }
 }
-async function found(work: Work, about: About, role: Role, input: Input): Promise<Found | Refusal> {
+async function found(work: Work, call: Call, about: About, role: Role, input: Input): Promise<Found | Refusal> {
   const here = (body: Answer['body'] | Refusal): Found | Refusal => (isRefusal(body) ? body : { revision: now(about), body })
   switch (input.what) {
     case 'items': return refuse('invalid', 'This is a file. Only a workspace or a folder has items')
     case 'approval': return refuse('invalid', 'Name the ID of the approval')
-    case 'draft': return here(await waitingIn(work, about, input))
+    case 'draft': return here(await readDraft(work, call, about, input.draft))
     case 'edits': return here(editListing(about.type, input.place))
     case 'history': return here(needs(role, 'editor') ?? await history(work, about, input))
     case 'comparison': return comparison(work, about, input)
@@ -121,9 +114,14 @@ async function found(work: Work, about: About, role: Role, input: Input): Promis
   }
 }
 const readsNow: ReadonlySet<Input['what']> = new Set<Input['what']>(['content', 'outline', 'comments', 'trace'])
+function fromAddress(origin: string, input: Input): Input {
+  const at = addressedBy(origin, input.id)
+  return at === undefined ? input : { ...input, ...at, what: at.draft === undefined || input.what !== 'outline' ? input.what : 'draft' }
+}
 export const fetch = (): Carried => carry(actions.fetch, {
   wants: (input: Input, isOpen) => (input.revision === undefined && readsNow.has(input.what) && isOpen(input.id, input.draft ?? 'main') ? [{ artifact: input.id, branch: input.draft ?? 'main', how: 'look' as const }] : []),
-  run: async (work, call, input: Input) => {
+  run: async (work, call, asked: Input) => {
+    const input = fromAddress(call.desk.origin, asked)
     if (input.id.startsWith('p_')) return approvalState(work, call, input.id)
     if (input.id.startsWith('w_') || input.id.startsWith('f_')) return readFolder(work, call, input)
     const branch = await branchOf(work, input)
@@ -132,7 +130,7 @@ export const fetch = (): Carried => carry(actions.fetch, {
     if (isRefusal(about)) return about
     const { role, row } = about
     if (role === undefined || (row.gone && role !== 'owner')) return notThere()
-    const answer = await found(work, about, role, input)
+    const answer = await found(work, call, about, role, input)
     return isRefusal(answer) ? answer : { body: { id: row.id, type: row.type, what: input.what, title: row.title, revision: answer.revision, ...answer.body }, marks: answer.marks ?? [] }
   },
 })

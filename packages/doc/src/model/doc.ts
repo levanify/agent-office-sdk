@@ -1,4 +1,4 @@
-import { Amount, UserText, type Place } from '@office/core'
+import { Amount, UserText, type KeptXml, type Place } from '@office/core'
 import { applyChartStep, Margin, type ChartStep, type HasMargin, type Link, type LinkId, type Media, type Source, type SourceId, type WritesMargin } from '@office/draw'
 import { canonicalXml, elementsOf, everyElement, readXml, textOfBytes, withChildren, type Element, type Relation } from '@office/ooxml'
 import { addressOf, anchorFor, readFootnotes } from './address.ts'
@@ -43,6 +43,7 @@ export interface DocReader extends HasMargin {
   readonly label: (id: BlockId) => ListLabel | undefined
   readonly labels: ReadonlyMap<BlockId, ListLabel>
   readonly resources: number
+  readonly treeOf: (step: Readonly<Kept>) => Element
   readonly rowIsOpen: (row: Element, known: string, look: () => boolean) => boolean
   readonly part: (path: string) => Part | undefined
   readonly tree: (path: string) => Element | undefined
@@ -66,6 +67,7 @@ export interface DocStart {
 const storyNames: ReadonlySet<string> = new Set(['w:document', 'w:hdr', 'w:ftr', 'w:footnotes', 'w:endnotes'])
 const nothing: Readonly<Holds> = { fields: false, bookmarks: false, notes: false, objects: false }
 const objects: ReadonlySet<string> = new Set(['w:drawing', 'w:pict', 'w:object'])
+interface Kept { readonly xml: KeptXml }
 interface Seat { readonly inside: BlockId; readonly after: BlockId | null }
 const lasting = <T,>(version: number, value: T) => ({ version, value })
 
@@ -84,6 +86,7 @@ export class Doc implements DocReader, WritesMargin {
   readonly #charts = new WeakMap<Part, Element>()
   readonly #users = new Users()
   #recording: Step[] | undefined
+  readonly #kept = new Map<string, Element>()
   #numbers: Numbers | undefined
   #formatting: { readonly version: number; readonly from: readonly (Element | undefined)[]; readonly value: Formatting } | undefined
   readonly #inside = new WeakMap<Element, readonly Element[]>()
@@ -164,6 +167,12 @@ export class Doc implements DocReader, WritesMargin {
     this.#holds.set(block, made)
     return made
   }
+  readonly treeOf = (step: Readonly<Kept>): Element => {
+    const known = this.#kept.get(step.xml) ?? readKept(step.xml)
+    if (this.#kept.size > 20_000) this.#kept.clear()
+    this.#kept.set(step.xml, known)
+    return known
+  }
   readonly rowIsOpen = (row: Element, known: string, look: () => boolean): boolean => {
     const { formatting } = this, seen = this.#openRows.get(row)
     if (seen?.formatting === formatting && seen.known === known) return true
@@ -200,7 +209,7 @@ export class Doc implements DocReader, WritesMargin {
     const outer = this.#recording, mine: Step[] = []
     this.#numbers ??= this.#count()
     this.#recording = mine
-    try { change() } catch (error) { this.#recording = undefined; failed([...mine]); throw error } finally { this.#recording = outer }
+    try { change() } catch (error) { this.#recording = undefined; failed([...mine]); throw error } finally { this.#recording = outer; this.#kept.clear() }
     return mine
   }
   readonly settle = (): SettledNumbers | undefined => {

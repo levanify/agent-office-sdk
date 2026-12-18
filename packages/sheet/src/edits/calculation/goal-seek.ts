@@ -33,7 +33,7 @@ export const goalSeek = defineEdit<WorkbookReader, Workbook>()({
     if (isRefusal(goal)) return goal
     if (isRefusal(source)) return source
     if (calculator === undefined) leaveToServer?.()
-    if (calculator?.settled !== true) return refuse('invalid', 'Send goalSeek by itself. It starts from the numbers as they are, and an edit before it in the same batch has changed them')
+    if (calculator?.settled !== true) return refuse('invalid', 'goalSeek starts from the numbers as they are, and some of them are not calculated yet')
     const at = { sheet: goal.sheet.id, row: goal.area.fromRow, column: goal.area.fromColumn }, into = { sheet: source.sheet.id, row: source.area.fromRow, column: source.area.fromColumn }
     const here = goal.sheet.cell(at.row, at.column), there = source.sheet.cell(into.row, into.column), start = shownValue(there) ?? 0, name = nameOf(goal.sheet, goal.box)
     if (here?.formula === undefined) return refuse('invalid', `${name} holds no formula, so nothing moves it`)

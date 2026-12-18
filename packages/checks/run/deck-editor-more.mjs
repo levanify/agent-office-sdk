@@ -23,6 +23,12 @@ export const moreScenarios = [
     await begin(hand); await hand.type('שלום abc'); await hand.press('Home'); await hand.type('1'); await picture('right-to-left'); test(await words(hand) === '1שלום abc', `the words stand in their order (${JSON.stringify(await words(hand))})`)
     await hand.press('Mod+a'); await hand.type('عربي'); await hand.press('Backspace'); await hand.type(''); test(await words(hand) === 'عرب', `Backspace takes the last letter (${await words(hand)})`)
   } },
+  { name: 'D12 the keys after a dialog', async go(hand, test) {
+    const { page } = hand, dialog = async () => { await hand.button('Table'); await page.locator('dialog[open]').waitFor() }, holds = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '')
+    await hand.click(160, 240); await dialog(); await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click(); await hand.calm(); await page.waitForTimeout(60); await hand.press('ArrowRight'); test((await hand.one('Plum')).x === 101, 'they go back to the chosen shape')
+    await dialog(); await page.evaluate(async () => { [...document.querySelectorAll('dialog[open] button')].find((b) => b.textContent === 'Cancel').click(); for (let i = 0; i < 50 && document.querySelector('dialog[open]') !== null; i++) await Promise.resolve(); document.querySelector('.ao-desk textarea:not(.ao-slide-keys)').focus() })
+    const at = await holds(); await page.waitForTimeout(100); test(at !== '' && await holds() === at, `a field that was clicked at once keeps them (${at}, then ${await holds()})`)
+  } },
   { name: 'D12 zoom and scroll', async go(hand, test, picture) {
     const { page } = hand, fits = await page.getByRole('button', { name: 'Zoom', exact: true }).innerText()
     await hand.item('Zoom', '200%'); const place = async (x, y) => { const box = await page.locator('.ao-slide-area').boundingBox(), at = await page.locator('.ao-slide-scroll').evaluate((e) => ({ left: e.scrollLeft, top: e.scrollTop })); return [box.x + 28 + x * 8 / 3 - at.left, box.y + 36 + y * 8 / 3 - at.top] }

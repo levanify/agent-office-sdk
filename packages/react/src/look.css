@@ -20,7 +20,7 @@
 .ao-kind[data-kind="spreadsheet"] { color: var(--sheet); }
 .ao-kind[data-kind="deck"] { color: var(--deck); }
 .ao-kind[data-kind="document"] { color: var(--doc); }
-.ao-face { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 600; letter-spacing: .02em; } .ao-face[data-light="yes"] { color: #14171f; }
+.ao-face { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 600; letter-spacing: .02em; }
 .ao-mark { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
 
 .ao-waiting { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
@@ -174,6 +174,7 @@ button.ao-title:hover { background: var(--hover); }
 .ao-asked, .ao-doubts { max-height: 260px; margin: 12px 0 0; padding: 0; overflow: auto; list-style: none; }
 .ao-asked li { display: flex; flex-direction: column; padding: 8px 0; border-top: 1px solid var(--line); } .ao-asked b { font-weight: 500; } .ao-asked span { color: var(--ink-2); }
 .ao-doubts li { padding: 4px 0; } .ao-doubts b { font-weight: 500; }
+dialog.ao-question:focus-visible { outline: none; }
 .ao-question p { margin: 0 0 8px; }
 .ao-page { max-width: 720px; margin: 0 auto; padding: 36px 28px 64px; } .ao-page.ao-wide { max-width: 980px; }
 .ao-page h1 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -.01em; } .ao-page p { margin: 0 0 8px; color: var(--ink-2); }
@@ -181,6 +182,7 @@ button.ao-title:hover { background: var(--hover); }
 .ao-page-buttons { display: flex; flex-wrap: wrap; gap: 8px; flex: none; } .ao-page > .ao-page-buttons, .ao-asked ~ .ao-page-buttons { margin: 20px 0; }
 .ao-part { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); } .ao-part h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
 .ao-to-copy { display: flex; align-items: center; gap: 8px; margin: 10px 0; } .ao-to-copy code { flex: 1; min-width: 0; padding: 7px 10px; border-radius: var(--radius-s); background: var(--desk); font: var(--mono); overflow-wrap: anywhere; user-select: all; }
+.ao-handed { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 10px 12px; border-radius: var(--radius); background: var(--desk); } .ao-handed p { flex: 1; min-width: 0; margin: 0; } .ao-handed b { color: var(--ink); } .ao-handed > svg, .ao-handed > .ao-press { flex: none; }
 .ao-clashes { margin: 0; padding: 0; list-style: none; }
 .ao-clashes > li { padding: 14px 10px; border-bottom: 1px solid var(--line); }
 .ao-clashes header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; } .ao-clashes header input { margin: 0; align-self: center; accent-color: var(--accent); } .ao-clashes header span { color: var(--ink-2); } .ao-clashes header small { margin-inline-start: auto; color: var(--ink-3); }

@@ -1,4 +1,4 @@
-import { rectangle, type Frame, type Instruction, type ParagraphCache } from '@office/draw'
+import { mayOpen, rectangle, type Frame, type Instruction, type ParagraphCache } from '@office/draw'
 import { at, child, type Element } from '@office/ooxml'
 import { inkIn, paletteOf } from '../model/colour.ts'
 import type { DeckReader } from '../model/deck.ts'
@@ -37,7 +37,7 @@ function frameOf(shown: Element, groups: readonly Element[], of: string, work: P
 function linkOver(shape: Element, position: ShapePosition, { deck }: PageWork): readonly Instruction[] {
   const reference = readReference(child(aboutShape(shape), 'a:hlinkClick')?.attributes['r:id'])
   if (reference === undefined) return []
-  const number = deck.slides.findIndex((s) => s.path === reference.target) + 1, { x, y, width, height } = outline(position), to = reference.external ? reference.target : number > 0 ? `#${number}` : undefined
+  const number = deck.slides.findIndex((s) => s.path === reference.target) + 1, { x, y, width, height } = outline(position), to = reference.external ? (mayOpen(reference.target) ? reference.target : undefined) : number > 0 ? `#${number}` : undefined
   return to === undefined ? [] : [{ kind: 'link', frame: { x, y, width, height }, to }]
 }
 const isHidden = (shape: Element): boolean => { const about = aboutShape(shape); return about?.attributes['hidden'] === '1' || about?.attributes['hidden'] === 'true' }

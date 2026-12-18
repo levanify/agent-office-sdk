@@ -1,0 +1,7 @@
+import { expect, it } from 'vitest'
+import { seriesFrom } from './series.ts'
+
+it('S19 goes on in capitals when the list is in capitals', () => {
+  const next = seriesFrom([{ value: 'MON', kind: 'number' }], false)
+  expect([1, 2].map((step) => next?.(step))).toEqual(['TUE', 'WED'])
+})

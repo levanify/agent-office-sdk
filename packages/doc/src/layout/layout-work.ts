@@ -8,11 +8,13 @@ import type { ListLabel } from '../model/numbering.ts'
 import type { ShownParagraph } from './shown-paragraph.ts'
 import type { Filled, Queue } from './fill-column.ts'
 import type { KnownTable } from './kept-rows.ts'
+import type { Foot } from './note-area.ts'
 import type { BlockStrips, Carry, PlacedStrip, RowStrip, Stack, Strip } from './strips.ts'
 import type { Typed } from './typing.ts'
 
 export interface PagePlaced extends PlacedStrip { readonly flow: number }
-export interface PageParts { readonly body: readonly PagePlaced[]; readonly notes: readonly PlacedStrip[]; readonly header: readonly PlacedStrip[]; readonly footer: readonly PlacedStrip[]; readonly rules: readonly { readonly x: number; readonly y: number }[] }
+export interface NoteRule { readonly x: number; readonly y: number; readonly width: number }
+export interface PageParts { readonly body: readonly PagePlaced[]; readonly notes: readonly PagePlaced[]; readonly header: readonly PlacedStrip[]; readonly footer: readonly PlacedStrip[]; readonly rules: readonly NoteRule[] }
 export interface Whereabouts { readonly page: string; readonly section: string; readonly sectionPages: string }
 export interface FieldValues { readonly at: (block: BlockId | undefined) => Whereabouts; readonly pages: () => string; readonly pageOf: (bookmark: string) => string | undefined }
 export interface KnownParagraph { readonly from: unknown; readonly inside: StyleLayers; readonly byKey: Kept<string, ShownParagraph> }
@@ -42,7 +44,7 @@ export interface KnownBlock {
   readonly words: string
   readonly made: BlockStrips
 }
-export interface KnownFill { readonly how: string; readonly rest: Strip | undefined; readonly strips: readonly (Strip | undefined)[]; readonly notes: string; readonly filled: FilledPage; readonly by: number }
+export interface KnownFill { readonly how: string; readonly rest: Strip | undefined; readonly feet: readonly Foot[]; readonly strips: readonly (Strip | undefined)[]; readonly notes: readonly Foot[]; readonly filled: FilledPage; readonly by: number }
 export interface FilledPage { readonly columns: readonly Filled[]; readonly queue: Queue; readonly ended: 'page' | undefined; readonly looked: number }
 export interface KnownEdge { readonly formatting: Formatting; readonly rules: LayoutRules; readonly labels: ReadonlyMap<BlockId, ListLabel>; readonly resources: number; readonly stack: Stack }
 export interface DrawnPage { readonly parts: PageParts; readonly drawing: PageDrawing }

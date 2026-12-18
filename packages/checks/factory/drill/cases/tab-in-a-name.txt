@@ -1,0 +1,8 @@
+import { readXml, writeXml } from '@office/ooxml'
+import { expect, it } from 'vitest'
+
+it('F05 keeps a tab in an attribute', () => {
+  const root = { name: 'a', attributes: { title: 'one\ttwo' }, children: [] }
+  expect(writeXml(root, false)).toBe('<a title="one&#9;two"/>')
+  expect(readXml(writeXml(root)).attributes['title']).toBe('one\ttwo')
+})

@@ -33,6 +33,7 @@ export interface Saying { readonly id: number; readonly message: string }
 const keyOf = ({ person, organisation }: Me): string => `${person.id} ${organisation.id}`
 const shortly = 7_000
 const everySoOften = 20_000
+const whileAgentDecides = 3_000
 const beforeGoing = 1_500
 const toFinishSaving = 15_000
 
@@ -149,6 +150,7 @@ export class Connection {
     const watching = new Lifetime()
     this.#watching = watching
     watching.every(everySoOften, () => { if (document.visibilityState === 'visible' && !this.#line.connected) this.#freshen([]) })
+    watching.every(whileAgentDecides, () => { if (document.visibilityState === 'visible') void this.papers.followAgent() })
     watching.listen<DocumentEventMap, 'visibilitychange'>(document, 'visibilitychange', () => { this.#watchLibrary() })
     watching.until(this.#line.rest)
     watching.listen<WindowEventMap, 'focus'>(window, 'focus', () => { if (this.#office.settings.signIn === undefined && this.session.view().state === 'out') this.signedInAgain(); else if (!this.#line.connected) this.#freshen([]) })

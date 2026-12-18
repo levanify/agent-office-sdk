@@ -4,11 +4,11 @@ import { pageShape, type PageShape } from '../model/measures.ts'
 import { numberText } from '../model/number-text.ts'
 import { valueOf, wholeOf } from '../model/tree.ts'
 import type { DocReader } from '../model/doc.ts'
-import { fillColumn, isEmpty, type Column, type Filled, type NoteRoom, type Queue } from './fill-column.ts'
+import { fillColumn, hasText, isEmpty, type Column, type Filled, type Queue } from './fill-column.ts'
 import { keptFill } from './kept-fills.ts'
 import type { FilledPage, LayoutMemory } from './layout-work.ts'
+import { sameFeet, type Foot, type NoteArea } from './note-area.ts'
 import type { StripSource } from './strip-source.ts'
-import type { PlacedStrip } from './strips.ts'
 
 export interface Region { readonly columns: readonly { readonly x: number; readonly width: number; readonly filled: Filled }[]; readonly top: number; readonly height: number; readonly line: boolean }
 export interface LaidPage { readonly section: Section; readonly shape: PageShape; readonly top: number; readonly bottom: number; readonly regions: readonly Region[]; readonly number: number; readonly label: string; readonly first: boolean; readonly empty: boolean; readonly limits: readonly string[] }
@@ -18,7 +18,7 @@ export interface Plan {
   readonly memory: LayoutMemory
   readonly stripsFor: (section: Section, width: number) => StripSource
   readonly edges: (section: Section, shape: PageShape, first: boolean, number: number) => EdgeRoom
-  readonly notes: (width: number) => NoteRoom
+  readonly notes: (width: number) => NoteArea
 }
 interface Open { readonly section: Section; readonly shape: PageShape; readonly room: EdgeRoom; readonly regions: readonly Region[]; readonly y: number; readonly used: number; readonly number: number; readonly first: boolean; readonly limits: readonly string[] }
 
@@ -36,11 +36,11 @@ function limitsOf(properties: Element): readonly string[] {
     ...(turned === 'lrTb' ? [] : ['Text that runs from top to bottom is drawn from left to right']), ...(child(properties, 'w:lnNumType') === undefined ? [] : ['Line numbers are not drawn']),
   ]
 }
-const placedIn = (region: Region): readonly PlacedStrip[] => region.columns.flatMap((c) => c.filled.placed)
-const closed = ({ section, shape, room, regions, number, first, limits }: Open): LaidPage => ({ section, shape, top: room.top, bottom: room.bottom, regions, number, label: numberText(number, numbersOf(section.properties).look), first, empty: regions.every((r) => placedIn(r).length === 0), limits })
+const isBlank = ({ columns }: Region): boolean => columns.every(({ filled }) => filled.placed.length === 0 && filled.feet === undefined)
+const closed = ({ section, shape, room, regions, number, first, limits }: Open): LaidPage => ({ section, shape, top: room.top, bottom: room.bottom, regions, number, label: numberText(number, numbersOf(section.properties).look), first, empty: regions.every(isBlank), limits })
 
 interface Page { readonly shape: PageShape; readonly room: number; readonly fresh: boolean; readonly gap: boolean; readonly later: boolean; readonly balanced: boolean }
-function fillPage(queue: Queue, { shape, room, fresh, gap, later, balanced }: Page, notes: NoteRoom): FilledPage {
+function fillPage(queue: Queue, { shape, room, fresh, gap, later, balanced }: Page, notes: NoteArea): FilledPage {
   let looked = queue.at + 1
   const fill = (limit: number): Omit<FilledPage, 'looked'> => {
     const columns: Filled[] = []
@@ -63,7 +63,7 @@ function fillPage(queue: Queue, { shape, room, fresh, gap, later, balanced }: Pa
 }
 
 export function* paginate({ doc: { sections }, memory, stripsFor, edges, notes }: Plan): Generator<LaidPage, undefined> {
-  let open: Open | undefined, last = 0
+  let open: Open | undefined, last = 0, carried: readonly Foot[] = []
   const begin = (section: Section, shape: PageShape, limits: readonly string[], number: number, first: boolean): Open => {
     const room = edges(section, shape, first, number)
     last = number
@@ -72,7 +72,7 @@ export function* paginate({ doc: { sections }, memory, stripsFor, edges, notes }
   for (const [i, section] of sections.entries()) {
     const shape = shownShape(section.properties), limits = limitsOf(section.properties), width = shape.columns[0]?.width ?? 400, kind = i === 0 ? 'nextPage' : startOf(section.properties), { start } = numbersOf(section.properties)
     const joins = open !== undefined && (kind === 'continuous' || kind === 'nextColumn') && open.shape.width === shape.width && open.shape.height === shape.height
-    let queue: Queue = { strips: stripsFor(section, width), at: 0, rest: undefined }, page: Open, begun = !joins
+    let queue: Queue = { strips: stripsFor(section, width), at: 0, rest: undefined, feet: carried }, page: Open, begun = !joins
     if (joins && open !== undefined) page = open
     else {
       const wanted = start ?? last + 1, odd = kind === 'oddPage' || kind === 'evenPage', right = !odd || (wanted % 2 === 1) === (kind === 'oddPage')
@@ -80,19 +80,19 @@ export function* paginate({ doc: { sections }, memory, stripsFor, edges, notes }
       if (!right && i > 0) yield closed(begin(section, shape, limits, wanted, false))
       page = begin(section, shape, limits, right ? wanted : wanted + 1, true)
     }
-    const after = sections[i + 1], balanced = shape.columns.length > 1 && after !== undefined && startOf(after.properties) === 'continuous', noteRoom = notes(width)
+    const after = sections[i + 1], balanced = shape.columns.length > 1 && after !== undefined && startOf(after.properties) === 'continuous', area = notes(width), goesOnAfter = after !== undefined && Math.abs((shownShape(after.properties).columns[0]?.width ?? 400) - width) < 0.05
     let natural = false
     open = page
     for (;;) {
       const top: number = page.y, fresh: boolean = page.regions.length === 0, how: Page = { shape, room: page.room.bottom - page.used - top, fresh, gap: begun || !natural, later: !joins, balanced }
-      const key = `${how.room}/${shape.columns.length}/${how.fresh ? 1 : 0}${how.gap ? 1 : 0}${how.later ? 1 : 0}${balanced ? 1 : 0}`, done = keptFill(memory, queue, key, noteRoom, () => fillPage(queue, how, noteRoom)), filled = done.columns
-      const progress = done.queue.at > queue.at || done.queue.rest !== queue.rest
+      const key = `${how.room}/${area.separator(false)}/${area.separator(true)}/${shape.columns.length}/${how.fresh ? 1 : 0}${how.gap ? 1 : 0}${how.later ? 1 : 0}${balanced ? 1 : 0}`, done = keptFill(memory, queue, key, area, () => fillPage(queue, how, area)), filled = done.columns
+      const progress = done.queue.at > queue.at || done.queue.rest !== queue.rest || !sameFeet(done.queue.feet, queue.feet)
       let x = shape.left
       const columns = filled.map((f, n) => { const at = x, own = shape.columns[n]; x += (own?.width ?? width) + (own?.after ?? 0); return { x: at, width: own?.width ?? width, filled: f } })
       const height = filled.reduce((most, f) => Math.max(most, f.height), 0)
-      open = page = { ...page, regions: [...page.regions, { columns, top, height, line: shape.line }], y: top + height, used: page.used + filled.reduce((most, f) => Math.max(most, noteRoom.heightOf(f.notes)), 0) }
+      open = page = { ...page, regions: [...page.regions, { columns, top, height, line: shape.line }], y: top + height, used: page.used + filled.reduce((most, f) => Math.max(most, f.feet?.height ?? 0), 0) }
       ;({ queue } = done)
-      if (isEmpty(queue)) { if (done.ended === 'page' && after !== undefined) { yield closed(page); open = undefined } break }
+      if (isEmpty(queue) || (!hasText(queue) && goesOnAfter)) { carried = queue.feet; if ((done.ended === 'page' || carried.length > 0) && after !== undefined) { yield closed(page); open = undefined } break }
       natural = done.ended !== 'page'
       begun = !natural
       if (!progress && fresh) { queue = { ...queue, at: queue.at + 1, rest: undefined }; if (isEmpty(queue)) break }

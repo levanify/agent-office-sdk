@@ -12,7 +12,7 @@ import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from './
 import { PlaceIndex, areaName, readAreaName } from './place.ts'
 import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
 import type { CellStyle, StyleTable } from './style.ts'
-import { Sheet, type Calculation, type DefinedName, type Made, type OutsideBook, type Seen, type SheetReader, type Theme, type Touched, type WorkbookReader, type WorkbookStart } from './workbook.ts'
+import { Sheet, type Calculation, type DefinedName, type Made, type OfferedResult, type OutsideBook, type Seen, type SheetReader, type Theme, type Touched, type WorkbookReader, type WorkbookStart } from './workbook.ts'
 
 export interface Found { readonly sheet: SheetReader; readonly box: Box; readonly area: Area; readonly whole: Spot['whole'] }
 
@@ -36,6 +36,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   #naming = false
   #hiding = false
   #merging = false
+  #offered: readonly OfferedResult[] = []
   #changedHere: boolean
   #calculator: object | undefined
   readonly #layouts = new Map<SheetId, KeptLayout>()
@@ -66,7 +67,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   get keptPaths(): readonly string[] { return [...this.#kept.keys()] }
   get changedHere(): boolean { return this.#changedHere }
   get calculator(): object | undefined { return this.#calculator }
-  get settled(): boolean { return this.#cells.length === 0 && !this.#everything && !this.#naming && !this.#hiding && !this.#merging }
+  get settled(): boolean { return this.#cells.length === 0 && !this.#everything && !this.#naming && !this.#hiding && !this.#merging && this.#offered.length === 0 }
   readonly askFresh = (what: 'day' | 'random'): void => { this.#asked = what }
   readonly takeAsked = (): 'day' | 'random' | undefined => { const asked = this.#asked; this.#asked = undefined; return asked }
   readonly calculateWith = (calculator: object): void => { this.#calculator = calculator }
@@ -167,13 +168,15 @@ export class Workbook implements WorkbookReader, WritesMargin {
   }
   readonly renamed = (): void => { this.#layouts.clear(); this.freshCharts.forget(); this.#naming = true; this.#changedHere = true; this.#places.clear() }
   readonly moved = (): void => { this.renamed(); this.#everything = true }
+  readonly offer = (results: readonly OfferedResult[]): void => { this.#offered = [...this.#offered, ...results] }
   readonly takeTouched = (): Touched => {
-    const touched = { cells: this.#cells, everything: this.#everything, naming: this.#naming, hiding: this.#hiding, merging: this.#merging }
+    const touched = { cells: this.#cells, everything: this.#everything, naming: this.#naming, hiding: this.#hiding, merging: this.#merging, offered: this.#offered }
     this.#cells = []
     this.#everything = false
     this.#naming = false
     this.#hiding = false
     this.#merging = false
+    this.#offered = []
     return touched
   }
   #lines(id: SheetId): Sheet {

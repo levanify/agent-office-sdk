@@ -46,7 +46,7 @@ describe('files made to break something', () => {
   afterAll(async () => { await its.close() })
   const arrives = async (ending: Ending, bytes: Uint8Array): Promise<Reply | Refusal> => acme.boss.send('create', { type: types[ending], title: 'Odd', from: await sends(acme.boss, `odd.${ending}`, bytes), changeId: acme.boss.changeId() })
   const partsOf = (bytes: Uint8Array): readonly Packed[] => { const pack = OfficePackage.open(bytes); return pack.paths.map((p) => packed(p, pack.bytes(p) ?? '')) }
-  const main = { xlsx: 'xl/worksheets/sheet1.xml', pptx: 'ppt/slides/slide1.xml', docx: 'word/document.xml' } as const
+  const mainIn = (ending: 'xlsx' | 'pptx' | 'docx'): string => OfficePackage.open(good[ending]).paths.find((p) => /^(xl\/worksheets|ppt\/slides|word)\/(sheet1|slide[^/]*|document)\.xml$/.test(p)) ?? ''
   const bombs: readonly (readonly [string, (parts: readonly Packed[], path: string) => Uint8Array])[] = [
     ['one part of 1.4 GB', (parts, path) => zipOf(parts.map((p) => (p.name === path ? packed(path, spaces(1_400)) : p)))],
     ['one part of 1.4 GB that says it has ten bytes', (parts, path) => zipOf(parts.map((p) => (p.name === path ? { ...packed(path, spaces(1_400)), says: 10 } : p)))],
@@ -56,14 +56,14 @@ describe('files made to break something', () => {
   ]
   it.each(bombs)('V11 refuses a file with %s, while everybody else goes on working', async (_name, make) => {
     for (const ending of ['xlsx', 'pptx', 'docx'] as const) {
-      const from = performance.now(), answer = await arrives(ending, make(partsOf(good[ending]), main[ending])), took = performance.now() - from
+      const from = performance.now(), answer = await arrives(ending, make(partsOf(good[ending]), mainIn(ending))), took = performance.now() - from
       expect([ending, isRefusal(answer) ? answer.refused : 'taken']).toEqual([ending, expect.stringMatching(/^(invalid|too_large)$/)])
       expect(took).toBeLessThan(12_000)
     }
     expect([...its.noted, ...told]).toEqual([])
   }, 60_000)
   it('V11 reads nothing that a file asks for from this computer, and refuses words that stand for other words', async () => {
-    for (const ending of ['xlsx', 'pptx', 'docx'] as const) for (const path of [main[ending], '[Content_Types].xml', '_rels/.rels']) {
+    for (const ending of ['xlsx', 'pptx', 'docx'] as const) for (const path of [mainIn(ending), '[Content_Types].xml', '_rels/.rels']) {
       const pack = OfficePackage.open(good[ending]), answer = await arrives(ending, zipOf(partsOf(good[ending]).map((p) => (p.name === path ? packed(path, asksForMore(textOfBytes(pack.bytes(path) ?? bytesOfText('')))) : p))))
       expect([ending, path, isRefusal(answer) ? answer.refused : 'taken']).toEqual([ending, path, 'invalid'])
     }
@@ -93,6 +93,8 @@ describe('files made to break something', () => {
     const id = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Texts' })), texts = ['=cmd|\' /C calc\'!A0', '+1+1', '-2+3', '@SUM(1)', '\t=1', '\r=1', '\n=1', ' =1', '＝1', '"=1', ';=1', 'x,=1']
     await acme.boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: texts.map((text) => [{ kind: 'text', text }]) }])
     const csv = textOfBytes(await bytesAt(await acme.boss.do('download', { id, format: 'csv', place: 'Sheet1' })))
-    expect(csv.split(/[,;\r\n]+/).filter((field) => /^"*\s*[=+@＝-]/.test(field))).toEqual([])
+const fields = csv.match(/"(?:[^"]|"")*"|[^,\r\n]+/g) ?? []
+    expect(fields).toHaveLength(texts.length)
+    expect(fields.filter((field) => /^[\uFEFF"]*[=+@\-\t\r\n＝]/.test(field))).toEqual([])
   })
 })

@@ -1,0 +1,45 @@
+import { cp, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { run } from '../../factory/closed/programs.ts'
+import { ourRepository } from './small-repository.ts'
+
+const long = (name: string): string => `export function ${name}(cells: readonly number[]): number {\n  let most = 0\n  for (const cell of cells) if (cell > most) most = cell * 2 - 1\n  return cells.length === 0 ? -1 : most + cells.length\n}\n`
+const wrong: Readonly<Record<string, string>> = {
+  'packages/sheet/src/model/said.ts': '// explains itself\nexport const a = 1\n', 'packages/sheet/src/model/NOTES.md': 'What I did today\n', 'packages/sheet/src/helpers/thing.ts': 'export const b = 1\n',
+  'packages/sheet/src/model/most.ts': long('most'), 'packages/sheet/src/model/largest.ts': long('largest'),
+}
+describe('the rules of the codebase', () => {
+  let folder: string
+  const node = async (...args: readonly string[]): Promise<readonly [number, string]> => { const { code, out } = await run(process.execPath, args, { in: folder }); return [code, out] }
+  const exceptions = (until: string): Promise<void> => writeFile(join(folder, 'exceptions.json'), JSON.stringify([{ file: 'packages/sheet/src/model/said.ts', rule: 'no-comments', why: 'x', until }]))
+  beforeAll(async () => {
+    folder = await realpath(await mkdtemp(join(tmpdir(), 'own-rules-')))
+    for (const path of ['packages/checks/lint', 'packages/checks/run/lint.mjs', '.oxlintrc.json', 'package.json', 'tsconfig.json', 'tsconfig.server.json']) await cp(join(ourRepository, path), join(folder, path), { recursive: true })
+    for (const part of ['app', 'plugin']) await mkdir(join(folder, part))
+    await symlink(join(ourRepository, 'node_modules'), join(folder, 'node_modules'))
+    for (const [path, text] of Object.entries(wrong)) { await mkdir(dirname(join(folder, path)), { recursive: true }); await writeFile(join(folder, path), text) }
+    await exceptions('2999-01-01')
+  })
+  afterAll(async () => { await rm(folder, { recursive: true, force: true }) })
+
+  it('M06 refuses a stray note and a file with no place', async () => {
+    const [code, out] = await node('packages/checks/run/lint.mjs', 'packages/sheet/src')
+    expect(code).toBe(1)
+    expect(out).toMatch(/NOTES\.md:1 \[known-place\]/)
+    expect(out).toMatch(/helpers\/thing\.ts:1 \[known-place\]/)
+    expect(out).not.toContain('said.ts:1 [no-comments]')
+  })
+  it('M06 refuses a comment when its exception has ended, and says that it ended', async () => {
+    await exceptions('2026-01-01')
+    const [code, out] = await node('packages/checks/run/lint.mjs', 'packages/sheet/src/model/said.ts')
+    expect([code, out.includes('ended on 2026-01-01')]).toEqual([1, true])
+  })
+  it('M06 reports a function that looks copied, and does not refuse it', async () => {
+    const [code, out] = await node('packages/checks/lint/twins.mjs', 'packages/sheet/src', '--list')
+    expect(code).toBe(0)
+    expect(out).toMatch(/1 functions written more than once[\s\S]*most|largest/)
+    expect((await node('packages/checks/run/lint.mjs', 'packages/sheet/src/model/most.ts'))[1]).not.toContain('largest')
+  })
+})

@@ -1,0 +1,8 @@
+import { readXml } from '@office/ooxml'
+import { expect, it } from 'vitest'
+import { seatsOf } from './table-grid.ts'
+
+it('W03 counts the columns that a row leaves out at its start', () => {
+  const row = readXml('<w:tr xmlns:w="urn:w"><w:trPr><w:gridBefore w:val="2"/></w:trPr><w:tc><w:p/></w:tc><w:tc><w:p/></w:tc></w:tr>')
+  expect(seatsOf(row, 0).map((s) => s.column)).toEqual([2, 3])
+})

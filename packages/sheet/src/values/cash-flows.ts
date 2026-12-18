@@ -1,4 +1,4 @@
-import { power } from '@office/core'
+import { exponent, logarithm, power } from '@office/core'
 import type { ErrorValue } from '../model/cell.ts'
 import { lastSerial } from './dates.ts'
 import type { Desk } from './desk.ts'
@@ -53,12 +53,12 @@ export function worthOnFirstDay({ amounts, days }: DatedFlows, rate: number): nu
 const mostHalvings = 100, narrow = 1e-8
 const step = 0.02, farthest = 12, exact = 1e-13
 function nearestRate(guess: number, gap: (rate: number) => number): number | undefined {
-  const middle = Math.log1p(guess), at = (place: number): number => gap(Math.expm1(place)), positive = at(middle) > 0
+  const middle = logarithm(1 + guess), at = (place: number): number => gap(exponent(place) - 1), positive = at(middle) > 0
   for (let away = step; away < farthest + Math.abs(middle); away += step) for (const side of [1, -1]) {
     let near = middle + side * (away - step), far = middle + side * away
     if (Math.abs(far) > farthest || at(far) > 0 === positive) continue
     for (let i = 0; i < mostHalvings; i++) { const half = near + (far - near) / 2; if (at(half) > 0 === positive) near = half; else far = half }
-    return Math.expm1(far)
+    return exponent(far) - 1
   }
   return undefined
 }

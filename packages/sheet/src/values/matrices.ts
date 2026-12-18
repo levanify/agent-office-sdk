@@ -1,6 +1,6 @@
 import type { ErrorValue } from '../model/cell.ts'
 import type { Desk } from './desk.ts'
-import { largest } from './extremes.ts'
+import { largest } from '../model/extremes.ts'
 import { failures, isFailure, type Block } from './value.ts'
 
 export type Matrix = readonly (readonly number[])[]

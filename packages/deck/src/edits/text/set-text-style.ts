@@ -15,7 +15,7 @@ export const setTextStyle = defineEdit<DeckReader, Deck>()({
     const place = textAt(deck, input.at)
     if (isRefusal(place)) return place
     const stretch = stretchOf(place.body, input.part, place.found.mark)
-    return isRefusal(stretch) ? stretch : changes([bodyChange(place, changeRuns(place.body, stretch, (settings) => withTextStyle(settings, input.style)))])
+    return isRefusal(stretch) ? stretch : changes(deck, [bodyChange(place, changeRuns(place.body, stretch, (settings) => withTextStyle(settings, input.style)))])
   },
   example: { at: 'Slide 1/Title 1', style: { bold: true, colour: { theme: 'accent1' } } },
 })

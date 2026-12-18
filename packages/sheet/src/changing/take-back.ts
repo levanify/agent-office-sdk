@@ -87,6 +87,8 @@ function back(to: Recording, step: Step): void {
     case 'title': to.title(step.to); return
     case 'comments': to.comments(margin(book.margin.comments, step.items, (v) => Comment.parse(v))); return
     case 'citedLinks': to.citedLinks(margin(book.margin.links, step.items, (v) => Link.parse(v))); return
+    case 'results': to.results(step.sheet, step.cells); return
+    case 'kept': to.kept(step.path, step.to); return
     case 'sources': to.sources(margin(book.margin.sources, step.items, (v) => Source.parse(v))); return
   }
 }

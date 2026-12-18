@@ -42,7 +42,7 @@ export function deviation(numbers: Numbers | ErrorValue, of: 'sample' | 'populat
   const found = variance(numbers, of)
   return typeof found === 'number' ? Math.sqrt(found) : found
 }
-export const firstFailure = (...blocks: readonly Block[]): ErrorValue | undefined => { for (const block of blocks) { const { values, rest } = block.filled, found = values.find(isFailure) ?? rest; if (found !== undefined && isFailure(found)) return found } return undefined }
+export const firstFailure = (...blocks: readonly Block[]): ErrorValue | undefined => { for (const block of blocks) { const { values, rest } = block.filled, found = values.find(isFailure) ?? rest; if (isFailure(found)) return found } return undefined }
 export interface Pairs { readonly xs: Numbers; readonly ys: Numbers }
 export function pairsIn(desk: Desk, givenXs: Block, givenYs: Block): Pairs | ErrorValue {
   const problem = firstFailure(givenXs, givenYs), repeated = givenXs.filled.rest !== null && givenYs.filled.rest !== null, xs = repeated ? spelledOut(desk, givenXs) : givenXs, ys = repeated ? spelledOut(desk, givenYs) : givenYs

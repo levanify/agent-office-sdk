@@ -2,7 +2,7 @@ import { Amount, UserText } from '@office/core'
 import type { Area, Result, Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Workbook } from '../model/open-workbook.ts'
-import type { Touched, WorkbookReader } from '../model/workbook.ts'
+import type { OfferedResult, Touched, WorkbookReader } from '../model/workbook.ts'
 import { failures, isFailure } from '../values/value.ts'
 import { agree, sameScalar } from './agreeing.ts'
 import { resultOf, steps, type CellNode } from './cell-node.ts'
@@ -78,8 +78,10 @@ export class Calculator {
       this.#book.takeTouched()
       return this.#rebuild(touched.cells.length === 0, true)
     }
+    const offered = touched.offered.flatMap((o) => { const node = this.#workings.cells.keyed(o.sheet, o.row, o.column, false); if (node === undefined) return []; this.#evaluation.offer(node, o); return [node] })
     if (touched.everything || this.#restart) return this.#rebuild(touched.cells.length === 0)
     const seeds = this.#replaced(touched.cells)
+    for (const node of offered) seeds.add(node)
     for (const node of this.#changedMeanwhile(touched.cells)) for (const near of [node, ...this.#workings.spills.needing(node)]) seeds.add(near)
     const quiet = this.#quietly()
     for (const node of this.#differing) if (node.kind === 'spilling') seeds.add(node)
@@ -93,6 +95,7 @@ export class Calculator {
     if (seeds.size === 0 && quiet.size === 0 && this.#differing.size === 0) return []
     return this.#incrementally(seeds, quiet, starts, touched.naming && touched.cells.length === 0)
   }
+  readonly savedAnswer = ({ sheet, row, column }: PlacedCell): Pick<OfferedResult, 'value' | 'reads'> | undefined => { const node = this.#workings.cells.keyed(sheet, row, column, false); return node === undefined ? undefined : this.#evaluation.savedAnswer(node) }
   #startingValues(): ReadonlyMap<CellNode, Scalar> {
     const starts = this.#book.calculation.loops ? this.#starts : []
     this.#starts = []

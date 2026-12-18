@@ -1,0 +1,16 @@
+import { expect, it } from 'vitest'
+import { onSlide, outline } from '../../model/position.ts'
+import { ownPosition } from '../../model/moving.ts'
+import { surroundings } from '../../model/inherit.ts'
+import { TryDeck } from '../../../../checks/src/decks/try-deck.ts'
+
+it('D08 leaves the same room between shapes when one of them is turned', () => {
+  const file = new TryDeck()
+  file.does({ edit: 'addSlide', layout: 'Blank', where: 'end' })
+  for (const [x, width, height, rotation] of [[40, 60, 40, 0], [200, 120, 20, 90], [500, 60, 40, 0]] as const) file.does({ edit: 'addShape', slide: 'Slide 1', kind: 'rect', position: { x, y: 200, width, height, rotation } })
+  file.does({ edit: 'arrangeShapes', shapes: file.names(1).map((name) => `Slide 1/${name}`), distribute: 'across' })
+  const path = file.deck.slides[0]?.path, around = path === undefined ? undefined : surroundings(file.deck, path)
+  const boxes = file.shapes(1).flatMap((s) => { const own = around === undefined ? undefined : ownPosition(around, s.element); return own === undefined ? [] : [outline(onSlide(own, s.groups))] }), [a, b, c] = boxes
+  expect(boxes).toHaveLength(3)
+  expect((b?.x ?? 0) - (a?.x ?? 0) - (a?.width ?? 0)).toBeCloseTo((c?.x ?? 0) - (b?.x ?? 0) - (b?.width ?? 0), 1)
+})

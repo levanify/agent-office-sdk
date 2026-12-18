@@ -58,6 +58,8 @@ function touch(book: WorkbookReader, touches: Touches, step: Step): void {
     case 'calculation': touches.writes(placeFrom('calculation'), 'content'); return
     case 'outside': touches.writes(placeFrom('outside'), 'content'); return
     case 'title': touches.writes(placeFrom('title'), 'content'); return
+    case 'results': for (const { row, column } of step.cells) touches.uses(placeOfCell(step.sheet, row, column), 'content'); return
+    case 'kept': touches.writes(placeFrom(`kept/${step.path}`), 'content'); return
     case 'comments': case 'citedLinks': case 'sources': for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? 'margin'), 'content'); return
   }
 }

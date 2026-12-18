@@ -13,7 +13,7 @@ import { boxName, cellName, notThere, spotAt } from './places.ts'
 
 export interface TraceStep { readonly place: string; readonly from: string; readonly depth?: number; readonly value?: string; readonly link?: string }
 export interface TraceAsk { readonly place: string | undefined; readonly after: string | undefined; readonly limit: number }
-const deepest = 60, mostInRange = 2_000
+const deepest = 60, mostInRange = 2_000, mostEmpty = 10_000
 interface Cited { readonly from: string; readonly link?: string }
 interface Reach { readonly sheet: SheetReader; readonly box: Box }
 
@@ -96,6 +96,10 @@ export function traceOf(book: WorkbookReader, { place, after, limit }: TraceAsk)
     return { sources: all.slice(from, end), ...(end < all.length ? { next: String(end) } : {}) }
   }
   const tracing = new Tracing(book, end + 1), { sheet, box } = spot
-  for (let row = box.fromRow; row <= box.toRow; row++) for (let column = box.fromColumn; column <= box.toColumn; column++) tracing.cell(sheet, row, column, 0)
+  if (cellsIn(box) <= mostEmpty) { for (let row = box.fromRow; row <= box.toRow; row++) for (let column = box.fromColumn; column <= box.toColumn; column++) tracing.cell(sheet, row, column, 0) }
+  else for (let row = box.fromRow; row <= Math.min(box.toRow, sheet.used.rows) && !tracing.full; row++) {
+    const key = sheet.rows.keyAt(row), filled = [...(key === undefined ? [] : sheet.cellsIn(key) ?? [])].map(([column]) => sheet.columns.positionOf(column) ?? 0)
+    for (const column of filled.filter((c) => c >= box.fromColumn && c <= box.toColumn).toSorted((a, b) => a - b)) tracing.cell(sheet, row, column, 0)
+  }
   return { sources: tracing.steps.slice(from, end), ...(tracing.steps.length > end ? { next: String(end) } : {}) }
 }

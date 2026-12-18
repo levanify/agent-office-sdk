@@ -23,7 +23,7 @@ export const replacePicture = defineEdit<DeckReader, Deck>()({
     const { slide, shape } = place, fill = child(shape.element, 'p:blipFill'), around = surroundings(deck, slide.path), own = around === undefined ? undefined : ownPosition(around, shape.element)
     if (fill === undefined || own === undefined || around === undefined) return refuse('invalid', `"${shape.name}" is not a picture`)
     const media = placeMedia(deck, next.bytes, next.type), now = onSlide(own, shape.groups), { frame } = intoBox(next, now, false)
-    return changes([
+    return changes(deck, [
       ...media.changes, pieceChange(slide.id, shape.id, 'picture', withCrop(withOtherPicture(fill, media.path), noCrop)), ...movedShapes(slide.id, around, new Map([[shape.id, { ...now, ...frame }]])),
       ...(input.description === undefined ? [] : [pieceChange(slide.id, shape.id, 'about', ...describedPiece(shape.element, input.description))]),
     ])

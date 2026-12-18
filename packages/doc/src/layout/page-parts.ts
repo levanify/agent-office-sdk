@@ -15,7 +15,7 @@ function sameStrip(a: Strip, b: Strip): boolean {
   if (a.kind === 'text') return b.kind === 'text' && a.text === b.text && a.laid === b.laid && a.line === b.line && a.left === b.left && a.lead === b.lead && a.height === b.height && a.opens === b.opens && a.closes === b.closes && a.dress?.to === b.dress?.to
   return b.kind === 'row' && a.height === b.height && a.cells.length === b.cells.length && a.cells.every((c, i) => { const d = b.cells[i]; return d !== undefined && c.x === d.x && c.width === d.width && c.fill === d.fill && JSON.stringify(c.lines) === JSON.stringify(d.lines) && samePlaced(c.inside, d.inside) })
 }
-export const sameParts = (a: PageParts, b: PageParts): boolean => samePlaced(a.body, b.body) && samePlaced(a.notes, b.notes) && samePlaced(a.header, b.header) && samePlaced(a.footer, b.footer) && a.rules.length === b.rules.length
+export const sameParts = (a: PageParts, b: PageParts): boolean => samePlaced(a.body, b.body) && samePlaced(a.notes, b.notes) && samePlaced(a.header, b.header) && samePlaced(a.footer, b.footer) && a.rules.length === b.rules.length && a.rules.every((r, i) => r.x === b.rules[i]?.x && r.y === b.rules[i].y && r.width === b.rules[i].width)
 
 function floatsOn(page: LaidPage, placed: readonly PlacedStrip[], behind: boolean): readonly Instruction[] {
   return [...textsIn(placed)].flatMap((seated) => seated.strip.floats.flatMap((f) => { if (f.behind !== behind) return []; const { x, y } = frameOfFloat(page, seated, f); return f.draw(x, y) }))
@@ -29,7 +29,7 @@ function frameAround(doc: DocReader, { section, shape }: LaidPage): readonly Ins
 }
 export function drawParts(doc: DocReader, page: LaidPage, { body, notes, header, footer, rules }: PageParts): readonly Instruction[] {
   const edges = [...header, ...footer], all = [...edges, ...body], between = page.regions.flatMap((r) => (r.line ? r.columns.slice(1).map((c, i): Instruction => { const left = r.columns[i], x = ((left?.x ?? 0) + (left?.width ?? 0) + c.x) / 2; return { kind: 'path', path: `M${x} ${r.top}V${r.top + r.height}`, stroke: { colour: '#000000', width: 0.5 } } }) : []))
-  return [...floatsOn(page, all, true), ...drawStrips(edges, 0, 0), ...drawStrips(body, 0, 0), ...between, ...rules.map(({ x, y }): Instruction => ({ kind: 'path', path: rectangle(x, y, 144, 0.5), fill: { kind: 'solid', colour: '#000000' } })), ...drawStrips(notes, 0, 0), ...frameAround(doc, page), ...floatsOn(page, all, false)]
+  return [...floatsOn(page, all, true), ...drawStrips(edges, 0, 0), ...drawStrips(body, 0, 0), ...between, ...rules.map(({ x, y, width }): Instruction => ({ kind: 'path', path: rectangle(x, y, width, 0.5), fill: { kind: 'solid', colour: '#000000' } })), ...drawStrips(notes, 0, 0), ...frameAround(doc, page), ...floatsOn(page, all, false)]
 }
 function addNotes(placed: readonly PlacedStrip[], add: (why: string) => void): void {
   for (const { strip } of placed) {

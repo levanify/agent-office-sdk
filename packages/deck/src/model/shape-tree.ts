@@ -1,6 +1,8 @@
-import { at, child, elementsOf, isElement, withAttributes, type Element } from '@office/ooxml'
+import { at, bytesOfText, child, element, elementsOf, isElement, withAttributes, type Element } from '@office/ooxml'
+import { contentMark } from './encoding.ts'
 import { ShapeId } from './ids.ts'
 import { ownId } from './names.ts'
+import { spotBetween } from './spot-between.ts'
 import { withTableIds, type KnownTable } from './table-ids.ts'
 
 const shapeNames: readonly string[] = ['p:sp', 'p:grpSp', 'p:graphicFrame', 'p:cxnSp', 'p:pic', 'p:contentPart', 'mc:AlternateContent']
@@ -42,6 +44,7 @@ export function mapTree(slide: Element, change: (tree: Element) => Element): Ele
 }
 
 export interface Seat { readonly group: ShapeId | undefined; readonly after: ShapeId | undefined }
+export interface SeatBetween { readonly group?: ShapeId | undefined; readonly after?: ShapeId | undefined; readonly before?: ShapeId | 'end' | undefined }
 export interface Seated { readonly element: Element; readonly id: ShapeId; readonly seat: Seat; readonly groups: readonly Element[] }
 export function everyShape(slide: Element | undefined): readonly Seated[] {
   const found: Seated[] = []
@@ -59,6 +62,7 @@ export function everyShape(slide: Element | undefined): readonly Seated[] {
   if (root !== undefined) walk(root, undefined, [])
   return found
 }
+export const treeWith = (...shapes: readonly Element[]): Element => element('p:sld', {}, [element('p:cSld', {}, [element('p:spTree', {}, shapes)])])
 export const seated = (slide: Element | undefined, id: ShapeId): Seated | undefined => everyShape(slide).find((s) => s.id === id)
 export const shapeAt = (slide: Element | undefined, id: ShapeId): Element | undefined => seated(slide, id)?.element
 
@@ -73,19 +77,25 @@ export function changeShape(slide: Element, id: ShapeId, change: (e: Element) =>
   }
   return mapTree(slide, walk)
 }
-export function seatShape(slide: Element, seat: Seat, shape: Element): Element {
+export function seatShape(slide: Element, seat: SeatBetween, shape: Element): Element {
   const into = (parent: Element): Element => {
-    const before = seat.after === undefined ? -1 : parent.children.findIndex((c) => isElement(c) && c.attributes[ownId] === seat.after)
-    const first = parent.children.findIndex((c) => isElement(c) && (isShape(c) || c.name === 'p:extLst'))
-    const last = parent.children.findLastIndex((c) => isElement(c) && c.name !== 'p:extLst')
-    const spot = seat.after === undefined ? (first < 0 ? parent.children.length : first) : (before < 0 ? last : before) + 1
+    const shapes = shapeElements(parent), place = spotBetween(shapes.map((s) => s.attributes[ownId]), seat.after, seat.before, shape.attributes[ownId] ?? ''), next = place === undefined ? undefined : shapes[place]
+    const spot = next === undefined ? parent.children.findLastIndex((c) => isElement(c) && c.name !== 'p:extLst') + 1 : parent.children.indexOf(next)
     return { ...parent, children: [...parent.children.slice(0, spot), shape, ...parent.children.slice(spot)] }
   }
   return seat.group === undefined ? mapTree(slide, into) : changeShape(slide, seat.group, into)
 }
 export const topOf = (slide: Element | undefined): ShapeId | undefined => { const last = shapeElements(treeRoot(slide)).at(-1); return last === undefined ? undefined : idOfShape(last) }
-export const freeNumber = (slide: Element | undefined): number => {
-  let most = 1
-  for (const s of everyShape(slide)) { const number = Number(numberOfShape(s.element)); if (Number.isFinite(number)) most = Math.max(most, number) }
-  return most + 1
+export function numberFor(id: string, taken: Element | undefined): number {
+  const used = new Set(everyShape(taken).map((s) => numberOfShape(s.element)))
+  for (let turn = 0; ; turn++) {
+    const number = 10_000_000 + Number.parseInt(contentMark(bytesOfText(`${id}/${turn}`)).slice(0, 8), 16) % 2_000_000_000
+    if (!used.has(String(number))) return number
+  }
+}
+export function freeName(slide: Element | undefined, kind: string, beside = 0): string {
+  const shapes = everyShape(slide), used = new Set(shapes.map((s) => / (\d+)$/.exec(aboutShape(s.element)?.attributes['name'] ?? '')?.[1]))
+  let number = shapes.length + 1
+  for (let left = beside; used.has(String(number)) || left-- > 0;) number++
+  return `${kind} ${number}`
 }

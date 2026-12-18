@@ -1,0 +1,6 @@
+import { expect, it } from 'vitest'
+import { askedWords } from './asked-words.ts'
+
+it('T08 reads a number of millions as one number', () => {
+  expect(askedWords('1,234,567').map((w) => w.says)).toEqual(['1234567'])
+})

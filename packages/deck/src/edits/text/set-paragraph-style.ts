@@ -21,7 +21,7 @@ export const setParagraphStyle = defineEdit<DeckReader, Deck>()({
     const stretch = stretchOf(place.body, input.part, place.found.mark), { style } = input
     if (isRefusal(stretch)) return stretch
     const marked = style.bullet !== undefined && style.bullet !== null && style.bullet !== 'none' && placeholderOf(place.shape.element) === undefined
-    return changes([bodyChange(place, changeParagraphs(place.body, stretch, (settings) => {
+    return changes(deck, [bodyChange(place, changeParagraphs(place.body, stretch, (settings) => {
       const next = withParagraphStyle(settings, style), level = Number(next.attributes['lvl'] ?? 0) + 1
       return marked && next.attributes['marL'] === undefined && next.attributes['indent'] === undefined ? withAttributes(next, { marL: toUnits(18 * level), indent: toUnits(-18) }) : next
     }))])

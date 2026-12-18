@@ -51,7 +51,7 @@ export const addChart = (on: string, kind: string, data: unknown, title: string,
 
 export const linkTo = (at: string, from: { readonly artifact: string; readonly address: string; readonly format?: string }, part?: Part): RawEdit => ({ edit: 'linkTo', at, ...from, ...within(part) })
 export const updateLinks = (links: readonly string[] | 'all'): RawEdit => ({ edit: 'updateLinks', links })
-export const removeLink = (at: string): RawEdit => ({ edit: 'removeLink', at })
+export const removeLink = (at: string): RawEdit => ({ edit: 'removeLink', at, oldIsFine: true })
 export const addComment = (at: string, text: string): RawEdit => ({ edit: 'addComment', at, text })
 export const replyToComment = (comment: string, text: string): RawEdit => ({ edit: 'replyToComment', comment, text })
 export const editComment = (comment: string, text: string): RawEdit => ({ edit: 'editComment', comment, text })

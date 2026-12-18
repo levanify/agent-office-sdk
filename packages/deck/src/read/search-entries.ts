@@ -1,4 +1,4 @@
-import { hidesNothing, shownDeck } from '../file/shown-deck.ts'
+import { hidesNothing, isShownPlace, shownDeck } from '../file/shown-deck.ts'
 import { slideAddress } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { outlineTitle } from '../model/slide-title.ts'
@@ -18,4 +18,4 @@ function textsOf(deck: DeckReader): readonly Entry[] {
     return slideText(deck, slide, 'editor').filter((t) => t.text.trim() !== '').map((t): Entry => ({ place: t.id, shownAt: t.place, title: title === '' ? shownAt : title, text: t.text.slice(0, longest), role: t.id === `${slide.id}/notes` ? 'editor' : 'viewer' }))
   })
 }
-const remarksOf = (deck: DeckReader): readonly Entry[] => deck.margin.comments.map((c): Entry => ({ place: c.id, shownAt: deck.addressOf(c.at) ?? '', title: 'Comment', text: [c.text, ...c.replies.map((r) => r.text)].join(' | ').slice(0, longest), role: 'commenter' }))
+const remarksOf = (deck: DeckReader): readonly Entry[] => deck.margin.comments.map((c): Entry => ({ place: c.id, shownAt: deck.addressOf(c.at) ?? '', title: 'Comment', text: [c.text, ...c.replies.map((r) => r.text)].join(' | ').slice(0, longest), role: isShownPlace(deck, c.at) ? 'commenter' : 'editor' }))

@@ -1,6 +1,8 @@
-import { UserText, type CommentId } from '@office/core'
+import { KeptXml, UserText, type CommentId } from '@office/core'
+import { bytesOfText, textOfBytes } from '@office/ooxml'
 import type { Comment, Link, LinkId, Source, SourceId } from '@office/draw'
 import type { Run } from '../model/axis.ts'
+import { calculatorOf } from '../calculator/calculate.ts'
 import { storeFormula } from '../calculator/formula-text.ts'
 import type { Cell } from '../model/cell.ts'
 import { index, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
@@ -176,6 +178,15 @@ export class Recording {
   readonly comments = (changes: readonly (readonly [CommentId, Comment | undefined])[]): void => { this.#margin(changes, this.book.margin.putComment, (items) => ({ do: 'comments', items })) }
   readonly citedLinks = (changes: readonly (readonly [LinkId, Link | undefined])[]): void => { this.#margin(changes, this.book.margin.putLink, (items) => ({ do: 'citedLinks', items })) }
   readonly sources = (changes: readonly (readonly [SourceId, Source | undefined])[]): void => { this.#margin(changes, this.book.margin.putSource, (items) => ({ do: 'sources', items })) }
+  readonly results = (sheet: SheetId, cells: Extract<Step, { readonly do: 'results' }>['cells']): void => {
+    const was = cells.map(({ row, column }) => { const { value, reads } = calculatorOf(this.book)?.savedAnswer({ sheet, row, column }) ?? {}; return { row, column, ...(value === undefined ? {} : { value: lastingScalar(value) }), ...(reads === undefined ? {} : { reads: UserText.parse(reads) }) } })
+    this.book.offer(cells.map(({ row, column, value, reads }) => ({ sheet, row, column, value, reads })))
+    this.#back.push({ do: 'results', sheet, cells: was })
+  }
+  readonly kept = (path: UserText, next: KeptXml | undefined): void => {
+    const before = this.book.putKept(path, next === undefined ? undefined : bytesOfText(next))
+    this.#back.push({ do: 'kept', path, ...(next === undefined ? {} : { from: next }), ...(before === undefined ? {} : { to: KeptXml.parse(textOfBytes(before)) }) })
+  }
   #withoutSpill(sheet: Sheet, row: RowKey, column: ColumnKey): void {
     const area = this.#exact ? undefined : sheet.cell(row, column)?.formula?.area, box = area === undefined ? undefined : boxIn(sheet, area)
     for (let at = box?.fromRow ?? 1; at <= (box?.toRow ?? 0); at++) {

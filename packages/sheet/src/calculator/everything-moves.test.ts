@@ -8,7 +8,7 @@ import { TableId } from '../model/ids.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { startCalculating } from './calculate.ts'
-import { putResults, settleWorkbook } from './settle.ts'
+import { catchUp, putResults, settleWorkbook } from './settle.ts'
 import { WorkedWorkbook } from './worked-workbook.ts'
 import { writeCell, writtenWorkbook, type WrittenCell } from './written-workbook.ts'
 
@@ -36,10 +36,14 @@ function changeFrom(random: Random): Change {
   ]
   const typed = kind < 5, [sheet, address] = random(6) === 0 ? ['T', pick(['B2', 'B3', 'A3', 'B4'], 'B2')] : random(8) === 0 ? ['U', input()] : random(6) === 0 ? ['S', pick(['F2', 'F3', 'G7', 'G8', 'H6'], 'F2')] : ['S', typed && random(2) === 0 ? input() : cell()]
   const content: WrittenCell | undefined = sheet === 'T' && address === 'A3' ? pick(['fig', 'pear'], 'fig') : typed || sheet !== 'S' || /[FGH]/.test(address) ? random(6) + random(3) / 3 : kind === 5 ? undefined : kind === 6 ? 'x' : pick(formulas, '=1')
+  const numberFormat = UserText.parse(pick(['0.0', '0', 'General', '0.00%'], '0.0'))
   return (book) => {
-    const found = book.find(`${sheet}!${address}`), old = found?.sheet.cell(found.area.fromRow, found.area.fromColumn)
-    writeCell(book, sheet, address, content)
-    return () => { if (found !== undefined) book.putCell(found.sheet.id, found.area.fromRow, found.area.fromColumn, old) }
+    const found = book.find(`${sheet}!${address}`)
+    if (found === undefined) throw new Error(`There is no ${address}`)
+    const { sheet: { id }, area: { fromRow: row, fromColumn: column } } = found, old = found.sheet.cell(row, column)
+    if (kind === 11 && old !== undefined) book.putCell(id, row, column, { ...old, style: book.numberOfStyle({ ...book.style(0), numberFormat }) })
+    else { writeCell(book, sheet, address, content); const now = found.sheet.cell(row, column); if (now !== undefined) book.putCell(id, row, column, { ...now, style: old?.style ?? 0 }) }
+    return () => { book.putCell(id, row, column, old) }
   }
 }
 const cellsOf = (book: WorkbookReader): readonly Cell[] => book.sheets.flatMap((sheet) => [...sheet.filledRows].sort(([a], [b]) => a - b).flatMap(([, line]) => [...line].sort(([a], [b]) => a - b).map(([, cell]) => cell)))
@@ -60,6 +64,7 @@ describe('everything that can move at once', () => {
       book.putCalculation(book.calculation)
       settleWorkbook(book, now)
       for (let i = 0; i < 40; i++) {
+        catchUp(book)
         const change = changeFrom(random), before = answers(book), takeBack = change(book), settled = settleWorkbook(book, now)
         if (calculator.loops().length > 0 || random(4) === 0) {
           takeBack()

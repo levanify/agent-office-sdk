@@ -7,7 +7,7 @@ import type { Allowed } from '../closed/run-closed.ts'
 import { Entry, isKnownKind, owes } from '../mistakes/entry.ts'
 import { readRecord } from '../mistakes/record.ts'
 import { crashed, type Report } from '../reports/form.ts'
-import { resultsBefore } from './before.ts'
+import { resultsBefore, type Before } from './before.ts'
 import { judgePaths, needsChrome } from './by-path.ts'
 import { changedCases } from './cases.ts'
 import { readChange, type Change, type ChangedFile } from './change.ts'
@@ -16,11 +16,11 @@ import { answerFrom, askPerson, named, note, refuse, type Finding, type Verdict 
 import { judgePrevention } from './prevention.ts'
 import { judgeProof } from './proof.ts'
 import { entriesFolder, judgedByItsCases, mayBeAdded } from './protected.data.ts'
-import { judgeWhatBroke } from './nothing-broke.ts'
+import { judgeWhatBroke, neverPassed } from './nothing-broke.ts'
 import { runTests } from './test-results.ts'
 import { judgeWithModels } from './with-models.ts'
 
-export interface Asked { readonly repository: string; readonly base: string; readonly change: string; readonly report?: Report; readonly rule?: string; readonly models?: string; readonly whole?: boolean; readonly database?: boolean; readonly workers?: number; readonly sameAs?: string; readonly tell?: (line: string) => void }
+export interface Asked { readonly repository: string; readonly base: string; readonly change: string; readonly report?: Report; readonly rule?: string; readonly models?: string; readonly whole?: boolean; readonly database?: boolean; readonly workers?: number; readonly before?: Before; readonly tell?: (line: string) => void }
 
 const isCase = ({ path }: ChangedFile): boolean => judgedByItsCases.test(path), isSource = (file: ChangedFile): boolean => !isCase(file) && !file.path.startsWith('packages/checks/')
 const apply = (place: Place, patch: string): Promise<string> => must('git', ['apply', '--whitespace=nowarn', '-'], { in: place.folder, says: patch })
@@ -46,7 +46,7 @@ async function lendCases(from: Place, to: Place, files: readonly ChangedFile[]):
 
 async function judgeRunning(asked: Asked, { patch, files }: Change, places: { readonly base: Place; readonly changed: Place; readonly lent: Place }, allowed: Allowed): Promise<readonly Finding[]> {
   const { repository, report, rule, whole = true, workers = 3, models, tell = () => undefined } = asked, { base, changed, lent } = places, findings: Finding[] = []
-  const commit = (await must('git', ['rev-parse', `${asked.sameAs ?? asked.base}^{commit}`], { in: repository })).trim(), so = (said: readonly Finding[]): boolean => { findings.push(...said); return findings.some((f) => f.weight === 'refuse') }
+  const commit = (await must('git', ['rev-parse', `${asked.base}^{commit}`], { in: repository })).trim(), so = (said: readonly Finding[]): boolean => { findings.push(...said); return findings.some((f) => f.weight === 'refuse') }
   await apply(changed, patch)
   if (so(await oldCasesKept(base, changed, files))) return findings
   const entry = await entryOf(changed, files)
@@ -60,7 +60,7 @@ async function judgeRunning(asked: Asked, { patch, files }: Change, places: { re
   await lendCases(changed, lent, files)
   if (so(judgeProof({ entry, reportSaysCrash: report === undefined || crashed(report), known, base: await runTests(lent, { files: cases, workers, allowed }), changed: await runTests(changed, { files: cases, workers, allowed }) }))) return findings
   tell('everything as it was before')
-  const before = await resultsBefore({ repository, commit, place: base, workers, allowed })
+  const before = asked.before ?? await resultsBefore({ repository, commit, place: base, workers, allowed })
   tell('types and lint')
   const types = newProblems(before.types, await typeProblems(changed)), lint = newProblems(before.lint, await lintProblems(changed))
   if (so([...sorry('the types', types), ...sorry('lint', lint)])) return findings
@@ -73,7 +73,7 @@ async function judgeRunning(asked: Asked, { patch, files }: Change, places: { re
   const earlier = (await readRecord(repository)).map((kept) => kept.entry)
   if (so(await judgePrevention({ entry, owes: owes(entry, report?.serious !== undefined && report.serious !== null, earlier), base, changed, withRule: rule !== undefined }))) return findings
   tell(whole ? 'every case' : 'the cases that depend on the change')
-  const sources = files.filter((f) => f.how !== 'removed' && /\.tsx?$/.test(f.path)).map((f) => f.path), after = await runTests(changed, { files: whole ? 'all' : sources, related: !whole, workers, allowed }), compared = whole ? before.tests : new Map([...before.tests].filter(([name]) => after.has(name)))
+  const sources = files.filter((f) => f.how !== 'removed' && /\.tsx?$/.test(f.path)).map((f) => f.path), after = await runTests(changed, { files: whole ? 'all' : sources, related: !whole, leaveOut: neverPassed(before.tests), workers, allowed }), compared = whole ? before.tests : new Map([...before.tests].filter(([name]) => after.has(name)))
   if (so(await judgeWhatBroke({ base, changed, before: compared, after, allowed }))) return findings
   if (models !== undefined) so(await judgeWithModels(base, changed, models))
   const chrome = needsChrome(files)

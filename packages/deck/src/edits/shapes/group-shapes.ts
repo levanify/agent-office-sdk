@@ -17,14 +17,14 @@ export const groupShapes = defineEdit<DeckReader, Deck>()({
     if (surround === undefined || found.some((s) => s.slide.id !== slide.id)) return refuse('invalid', 'Those shapes are on different slides')
     const [first, ...rest] = found.map((f) => f.shape), list: DeckChange[] = []
     if (first === undefined) return refuse('invalid', 'Name at least one shape')
-    if (input.group) { const made = grouped(slide.id, surround, [first, ...rest], context); return isRefusal(made) ? made : changes(made) }
+    if (input.group) { const made = grouped(slide.id, surround, [first, ...rest], context); return isRefusal(made) ? made : changes(deck, made) }
     if (found.some((a) => found.some((b) => a !== b && a.shape.groups.includes(b.shape.element)))) return refuse('invalid', 'One of those groups is inside another. Take them apart one after the other')
     for (const shape of [first, ...rest]) {
       const apart = ungrouped(slide.id, surround, shape)
       if (isRefusal(apart)) return apart
       list.push(...apart)
     }
-    return changes(list)
+    return changes(deck, list)
   },
   example: { shapes: ['Slide 1/Group 5'], group: false },
 })

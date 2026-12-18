@@ -67,9 +67,9 @@ describe('what a viewer gets', () => {
   })
   it('P11 sends a viewer the change itself, or asks for a new copy when it may hold something hidden', () => {
     const file = from(hidden), open = sample()
-    expect(changeFor(does(open, { edit: 'setText', at: 'paragraph 4', text: 'Plain' }), 'viewer')).toMatchObject({ undo: [] })
-    expect(changeFor(does(file, { edit: 'setTextStyle', at: 'paragraph 1', style: { bold: true } }), 'viewer')).toBe('open it again')
-    expect(changeFor(does(open, { edit: 'addComment', at: 'paragraph 4', text: 'Only for some' }), 'viewer')).toMatchObject({ edits: [] })
+    expect(changeFor(does(open, { edit: 'setText', at: 'paragraph 4', text: 'Plain' }), 'viewer', open.reader)).toMatchObject({ undo: [] })
+    expect(changeFor(does(file, { edit: 'setTextStyle', at: 'paragraph 1', style: { bold: true } }), 'viewer', file.reader)).toBe('open it again')
+    expect(changeFor(does(open, { edit: 'addComment', at: 'paragraph 4', text: 'Only for some' }), 'viewer', open.reader)).toMatchObject({ edits: [] })
   })
   it('P10 remembers which document a comment was first written in, and leaves it out of a copy by a viewer', () => {
     const file = sample(), where = ArtifactId.parse('a_first')

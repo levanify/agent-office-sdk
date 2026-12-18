@@ -1,5 +1,5 @@
 import type { Context } from '@office/core'
-import { child, element, elementsOf, isElement, mapElements, withAttributes, withChild, withChildren, without, type Element } from '@office/ooxml'
+import { child, element, elementsOf, isElement, withAttributes, withChild, withChildren, without, type Element } from '@office/ooxml'
 import { carryParts, ownedBy, withFreshIds, withoutJumps } from './carry.ts'
 import type { DeckChange } from './changes.ts'
 import type { DeckReader } from './deck.ts'
@@ -10,27 +10,27 @@ import { withItsNames } from './names.ts'
 import { order } from './order.data.ts'
 import { keptXml, withRenamedTargets } from './parts.ts'
 import { onSlide, transformOf } from './position.ts'
+import { everyShape, idOfShape, isShape, numberFor, numberOfShape, treeWith } from './shape-tree.ts'
 import { placeholderOf, type ShapeView } from './shapes.ts'
 import { marginCopies } from './slide-copy.ts'
 import type { SlideEntry } from './slides.ts'
 import { styleLayers } from './text-layers.ts'
 
-export function renumbered(shape: Element, start: number): { readonly shape: Element; readonly next: number } {
-  const numbers = new Map<string, string>()
-  let next = start
-  const named = mapElements(shape, (e) => {
-    if (e.name !== 'p:cNvPr') return e
-    const before = e.attributes['id'] ?? '', number = numbers.get(before) ?? String(next++)
-    numbers.set(before, number)
-    return withAttributes(e, { id: number })
-  })
-  const tied = mapElements(named, (e) => (e.name !== 'p:cNvCxnSpPr' ? e : withChildren(e, e.children.flatMap((c) => {
-    if (!isElement(c) || (c.name !== 'a:stCxn' && c.name !== 'a:endCxn')) return [c]
-    const to = numbers.get(c.attributes['id'] ?? '')
-    return to === undefined ? [] : [withAttributes(c, { id: to })]
-  }))))
-  return { shape: tied, next }
+function renumbered(shapes: readonly Element[], on: Element | undefined): readonly Element[] {
+  const numbers = new Map<string, string>(), own = new Map<string, string>()
+  for (const s of everyShape(treeWith(...shapes))) { const number = String(numberFor(s.id, on)), before = numberOfShape(s.element); own.set(s.id, number); if (!numbers.has(before)) numbers.set(before, number) }
+  const walk = (e: Element, shape: { readonly id: string; readonly before: string }): Element => {
+    const id = isShape(e) ? idOfShape(e) : undefined, within = id === undefined ? shape : { id, before: numberOfShape(e) }
+    const tied = e.children.filter((c) => !isElement(c) || !isTie(c) || numbers.has(c.attributes['id'] ?? ''))
+    const next = withChildren(e, tied.map((c) => (isElement(c) ? walk(c, within) : c)))
+    if (isTie(e)) return withAttributes(next, { id: numbers.get(e.attributes['id'] ?? '') })
+    if (e.name !== 'p:cNvPr') return next
+    const before = e.attributes['id'] ?? ''
+    return withAttributes(next, { id: before === within.before ? own.get(within.id) : numberFor(`${within.id}/${before}`, on) })
+  }
+  return shapes.map((s) => walk(s, { id: '', before: '' }))
 }
+const isTie = (e: Element): boolean => e.name === 'a:stCxn' || e.name === 'a:endCxn'
 function freed(surround: Surroundings, shape: Element): Element {
   if (placeholderOf(shape) === undefined) return shape
   const chain = chainOf(surround, shape), body = child(shape, 'p:txBody'), own = ownPosition(surround, shape)
@@ -49,19 +49,19 @@ function freed(surround: Surroundings, shape: Element): Element {
 }
 
 export interface CopyPlace { readonly slide: SlideEntry; readonly surround: Surroundings; readonly moveX: number; readonly moveY: number; readonly keepBoxes: boolean }
-export function copiedShapes(deck: DeckReader, source: DeckReader, from: Surroundings, sourceSlide: SlideEntry, shapes: readonly ShapeView[], to: CopyPlace, start: { readonly number: number; readonly after: ShapeId | undefined }, context: Pick<Context, 'ids'>): readonly DeckChange[] {
-  const list: DeckChange[] = []
-  let { number, after } = start
-  for (const shape of shapes) {
-    const own = ownPosition(from, shape.element), free = to.keepBoxes ? shape.element : freed(from, shape.element), name = from.slide
-    const there = own === undefined ? free : positionedAt(free, shape, own, to), named = withItsNames(there, name), fresh = withFreshIds(source === deck ? named : withoutJumps(named), context)
-    const carried = carryParts(source, deck, ownedBy(fresh.tree), context), numbered = renumbered(withRenamedTargets(fresh.tree, carried.renamed), number)
-    number = numbered.next
-    list.push(...carried.changes, { kind: 'addShape', slide: to.slide.id, after, xml: keptXml(numbered.shape) }, ...marginCopies(source, `${sourceSlide.id}/${shape.id}`, `${to.slide.id}/${fresh.named.get(shape.id) ?? ''}`, fresh.named, context))
-    for (const inner of fresh.named) if (inner[0] !== shape.id) list.push(...marginCopies(source, `${sourceSlide.id}/${inner[0]}`, `${to.slide.id}/${inner[1]}`, fresh.named, context))
+export function copiedShapes(deck: DeckReader, source: DeckReader, from: Surroundings, sourceSlide: SlideEntry, shapes: readonly ShapeView[], to: CopyPlace, top: ShapeId | undefined, context: Pick<Context, 'ids'>): readonly DeckChange[] {
+  const made = shapes.map((shape) => {
+    const own = ownPosition(from, shape.element), free = to.keepBoxes ? shape.element : freed(from, shape.element)
+    const there = own === undefined ? free : positionedAt(free, shape, own, to), named = withItsNames(there, from.slide), fresh = withFreshIds(source === deck ? named : withoutJumps(named), context), carried = carryParts(source, deck, ownedBy(fresh.tree), context)
+    return { shape, fresh, carried, tree: withRenamedTargets(fresh.tree, carried.renamed) }
+  })
+  const numbered = renumbered(made.map((m) => m.tree), to.surround.slide)
+  let after = top
+  return made.flatMap(({ shape, fresh, carried, tree }, i): readonly DeckChange[] => {
+    const added: DeckChange = { kind: 'addShape', slide: to.slide.id, after, xml: keptXml(numbered[i] ?? tree) }
     after = fresh.named.get(shape.id) ?? after
-  }
-  return list
+    return [...carried.changes, added, ...[...fresh.named].flatMap(([was, id]) => marginCopies(source, `${sourceSlide.id}/${was}`, `${to.slide.id}/${id}`, fresh.named, context))]
+  })
 }
 function positionedAt(shape: Element, view: ShapeView, own: NonNullable<ReturnType<typeof ownPosition>>, to: CopyPlace): Element {
   const now = onSlide(own, view.groups), transform = transformOf(shape)

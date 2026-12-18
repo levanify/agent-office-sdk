@@ -1,8 +1,8 @@
-import { hidesNothing, shownDoc } from '../file/shown-doc.ts'
 import type { DocReader } from '../model/doc.ts'
 import { headingPath, headingsOf } from '../model/headings.ts'
 import { wordsIn } from './block-words.ts'
 import { everyEntry, type TextEntry } from './content.ts'
+import { readerFor } from './for-role.ts'
 
 export interface Entry { readonly place: string; readonly shownAt: string; readonly title: string; readonly text: string; readonly role: 'viewer' | 'commenter' | 'editor' }
 const longest = 4_000
@@ -13,10 +13,10 @@ function titled(doc: DocReader): (e: TextEntry) => string {
   return (e) => { const own = under.get(e.id.split('/')[0] ?? ''); return own === undefined || own === '' || own.startsWith('k_') ? e.place : own }
 }
 export function searchEntries(doc: DocReader): readonly Entry[] {
-  const shown = hidesNothing(doc) ? doc : shownDoc(doc, []), texts = [...everyEntry(shown)].filter((t) => wordsIn(t.text) !== ''), known = new Map(texts.map((t) => [t.id, t.text])), title = titled(doc)
-  const entry = (t: TextEntry, role: Entry['role'], place = t.id): Entry => ({ place, shownAt: t.place, title: title(t), text: t.text.slice(0, longest), role })
+  const shown = readerFor(doc, 'commenter'), texts = [...everyEntry(shown)].filter((t) => wordsIn(t.text) !== ''), known = new Map(texts.map((t) => [t.id, t.text])), title = titled(shown), full = shown === doc ? title : titled(doc)
+  const entry = (t: TextEntry, role: Entry['role'], place = t.id): Entry => ({ place, shownAt: t.place, title: (role === 'editor' ? full : title)(t), text: t.text.slice(0, longest), role })
   return [
     ...texts.map((t) => entry(t, 'viewer')), ...(shown === doc ? [] : [...everyEntry(doc)].filter((t) => wordsIn(t.text) !== '' && known.get(t.id) !== t.text).map((t) => entry(t, 'editor', `${t.id}/all`))),
-    ...doc.margin.comments.map((c): Entry => ({ place: c.id, shownAt: doc.addressOf(c.at) ?? '', title: 'Comment', text: [c.text, ...c.replies.map((r) => r.text)].join(' | ').slice(0, longest), role: 'commenter' })),
+    ...shown.margin.comments.map((c): Entry => ({ place: c.id, shownAt: shown.addressOf(c.at) ?? '', title: 'Comment', text: [c.text, ...c.replies.map((r) => r.text)].join(' | ').slice(0, longest), role: 'commenter' })),
   ]
 }

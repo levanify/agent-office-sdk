@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { defineEdit, isRefusal, refuse } from '@office/core'
+import { mayOpen } from '@office/draw'
 import { child, element, withChild, withChildren, without, isElement, type Element } from '@office/ooxml'
 import type { DeckChange } from '../../model/changes.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
@@ -12,13 +13,12 @@ import { changeRuns } from '../../model/text-body.ts'
 import { stretchOf, TextPart } from '../../model/text-part.ts'
 import { asChanges } from '../undo/put-back.ts'
 
-const safe = /^(https?:\/\/|mailto:|tel:)[^\s]+$/i
 export const setHyperlink = defineEdit<DeckReader, Deck>()({
   ...asChanges, name: 'setHyperlink', role: 'editor', refuses: ['deleted'],
   says: 'Makes words, or a whole shape, lead to a web page, an email address or another slide. null removes the link',
   input: z.strictObject({ at: At, part: TextPart.optional(), to: z.string().min(1).max(4_000).nullable().describe('https://..., mailto:..., or a slide such as "Slide 4"'), tip: z.string().max(255).optional(), whole: z.boolean().optional().describe('The shape itself, and not its text') }),
   resolve: (deck, input) => {
-    const jump = input.to === null || safe.test(input.to) ? undefined : /^(slide\s+\d+|p_\w+)$/i.test(input.to) ? slideAt(deck, input.to) : refuse('invalid', 'A link leads to a web page, an email address, a telephone number or a slide. Others could run something')
+    const jump = input.to === null || mayOpen(input.to) ? undefined : /^(slide\s+\d+|p_\w+)$/i.test(input.to) ? slideAt(deck, input.to) : refuse('invalid', 'A link leads to a web page, an email address, a telephone number or a slide. Others could run something')
     if (isRefusal(jump)) return jump
     const link = (name: string): Element | undefined => (input.to === null ? undefined : element(name, jump === undefined ? { 'r:id': referenceTo(relationTypes.hyperlink, input.to, true), tooltip: input.tip } : { 'r:id': referenceTo(relationTypes.slide, jump.path), action: 'ppaction://hlinksldjump', tooltip: input.tip }))
     const shape = shapeAtAddress(deck, input.at)
@@ -28,14 +28,14 @@ export const setHyperlink = defineEdit<DeckReader, Deck>()({
       const about = readPiece(shape.shape.element, 'about'), next = link('a:hlinkClick')
       const changed = withChildren(about, about.children.map((c) => (!isElement(c) ? c : withChildren(c, c.children.map((d) => (!isElement(d) || d.name !== 'p:cNvPr' ? d : next === undefined ? without(d, 'a:hlinkClick') : withChild(d, next, order.about)))))))
       const change: DeckChange = { kind: 'shapePiece', slide: shape.slide.id, shape: shape.shape.id, piece: 'about', xml: keptXml(changed) }
-      return changes([change])
+      return changes(deck, [change])
     }
     const place = textAt(deck, input.at)
     if (isRefusal(place)) return place
     const stretch = stretchOf(place.body, input.part, place.found.mark), next = link('a:hlinkClick')
     if (isRefusal(stretch)) return stretch
     if (stretch.from === stretch.to) return refuse('invalid', 'There is no text there to make into a link')
-    return changes([bodyChange(place, changeRuns(place.body, stretch, (settings) => (next === undefined ? without(settings, 'a:hlinkClick') : withChild(child(settings, 'a:hlinkClick') === undefined ? settings : without(settings, 'a:hlinkClick'), next, order.runSettings))))])
+    return changes(deck, [bodyChange(place, changeRuns(place.body, stretch, (settings) => (next === undefined ? without(settings, 'a:hlinkClick') : withChild(child(settings, 'a:hlinkClick') === undefined ? settings : without(settings, 'a:hlinkClick'), next, order.runSettings))))])
   },
   example: { at: 'Slide 1/Title 1', to: 'https://example.com/report' },
 })

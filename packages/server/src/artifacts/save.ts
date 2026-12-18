@@ -3,6 +3,7 @@ import { artifact } from '../store/artifact.ts'
 import { change as changes } from '../store/change.ts'
 import { draftFile } from '../store/draft-file.ts'
 import { job } from '../store/job.ts'
+import type { Decided } from '../store/review-item.ts'
 import { upload } from '../store/upload.ts'
 import { workspace } from '../store/workspace.ts'
 import { freshId } from '../store/together/transaction.ts'
@@ -20,6 +21,7 @@ export interface Plan {
   readonly says: string
   readonly undoes?: readonly string[]
   readonly relied?: unknown
+  readonly decided?: readonly Decided[]
   readonly make: (held: HeldFile, context: Context, settle: SettleContext) => Recorded | Attempt | Refusal
 }
 export const snapshotEvery = 200
@@ -121,7 +123,7 @@ async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<
   work.did(held, change)
   await work.tx.tell(changes.add, {
     artifact: row.id, branch: held.key.branch, revision, id: change.id, changeId: change.changeId, via: change.via, connection: change.session, request: change.requestId, undoes: change.undoes, says: change.says, at: change.at, moved: recorded.moved,
-    recorded: packed(recorded), relied: plan.relied === undefined ? null : JSON.stringify(plan.relied),
+    recorded: packed(recorded), relied: plan.relied === undefined ? null : JSON.stringify(plan.relied), decided: plan.decided === undefined ? null : JSON.stringify(plan.decided),
   })
   const saved = draft === undefined
     ? await work.tx.tell(artifact.saved, { id: row.id, revision, before, server: work.world.server, lease: work.world.leaseSeconds, number: held.number, settled: settledOn })

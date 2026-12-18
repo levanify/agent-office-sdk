@@ -12,7 +12,7 @@ export type Part = NonNullable<Fetched['outline']>[number]
 type CellShown = NonNullable<Fetched['cells']>[number][number]
 export interface Content { readonly text: readonly { readonly place: string; readonly text: string; readonly kind?: string | undefined }[]; readonly rows: readonly { readonly key: string; readonly cells: readonly { readonly key: string; readonly shown: CellShown }[] }[]; readonly more: boolean }
 export interface Comparison { readonly differences: readonly Difference[]; readonly more: boolean }
-export interface Draft { readonly id: string; readonly title: string | undefined; readonly revision: number; readonly places: readonly ReviewPlace[] }
+export interface Draft { readonly id: string; readonly title: string | undefined; readonly revision: number; readonly places: readonly ReviewPlace[]; readonly state: Fetched['draftState']; readonly mayDecide: boolean; readonly handedOver: Fetched['handedOver']; readonly alsoIn: NonNullable<Fetched['alsoIn']> }
 export interface Approval { readonly state: string; readonly title: string | undefined }
 export interface DownloadReady { readonly url: string | undefined; readonly approval: string | undefined; readonly copy: string; readonly notCurrent: ReplyOf<'download'>['notCurrent'] }
 export type DownloadFormat = 'office' | 'pdf' | 'png' | 'csv' | 'original'
@@ -48,6 +48,8 @@ export class Papers {
     return { url: reply.url, ...outcomeOf(reply.approvalUrl), copy: reply.copy, notCurrent: reply.notCurrent }
   }
   readonly decide = async (id: string, item: string, choice: string): Promise<string> => (await this.#wire.calls.act('decide', { id, item, choice })).status
+  readonly letAgentDecide = (draft: string, isOn: boolean): Promise<string> => this.decide(draft, draft, isOn ? 'agent' : 'person')
+  readonly followAgent = (): Promise<void> => this.draft.refresh((key) => { const now = this.draft.of(key).view(); return now.state === 'ready' && now.value.handedOver !== undefined })
   readonly merge = async (id: string, draft: string, baseRevision: number, close: boolean): Promise<Merged> => {
     const reply = await this.#wire.calls.act('merge', { id, draft, baseRevision, close })
     return { ...outcomeOf(reply.approvalUrl), status: reply.status }
@@ -73,7 +75,7 @@ export class Papers {
   }
   async #draft(file: string, draft: string): Promise<Draft> {
     const reply = await this.#wire.calls.act('fetch', { id: file, what: 'draft', draft, limit: 500 }), { clashes = [] } = reply
-    return { id: draft, title: reply.title, revision: reply.revision, places: clashPlaces(clashes).length === 0 ? reviewed(clashes, [], new Map()) : await this.#sides(file, draft, clashes) }
+    return { id: draft, title: reply.title, revision: reply.revision, state: reply.draftState, mayDecide: reply.youMay === 'decide', handedOver: reply.handedOver, alsoIn: reply.alsoIn ?? [], places: clashPlaces(clashes).length === 0 ? reviewed(clashes, [], new Map()) : await this.#sides(file, draft, clashes) }
   }
   async #sides(file: string, draft: string, clashes: readonly Clash[]): Promise<readonly ReviewPlace[]> {
     const { differences } = await this.#compare(file, 0, undefined, draft), changed = new Set(differences.map((d) => d.place)), wanted = clashPlaces(clashes).slice(0, mostPlaces)

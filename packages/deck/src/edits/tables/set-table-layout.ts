@@ -39,7 +39,7 @@ export const setTableLayout = defineEdit<DeckReader, Deck>()({
       list.push(...style.changes)
       settings = withChild(settings, element('a:tableStyleId', {}, [style.id]), order.tableSettings)
     }
-    return changes([...list, ...tableChanges(place, settings === child(next, 'a:tblPr') ? next : withChild(next, settings, order.table))])
+    return changes(deck, [...list, ...tableChanges(place, settings === child(next, 'a:tblPr') ? next : withChild(next, settings, order.table))])
   },
   example: { table: 'Slide 1/Table 3', columnWidths: [160, 120], bandedRows: true, style: 'Light Style 1 - Accent 1' },
 })

@@ -1,6 +1,6 @@
 import type { Scalar } from '../model/cell.ts'
 import type { Desk } from '../values/desk.ts'
-import { largest } from '../values/extremes.ts'
+import { largest } from '../model/extremes.ts'
 import { Block, Range, Several, failures, type Value } from '../values/value.ts'
 
 const mostCells = 4_000_000

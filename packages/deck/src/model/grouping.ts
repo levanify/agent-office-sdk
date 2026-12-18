@@ -9,7 +9,7 @@ import { newGroup } from './new-shape.ts'
 import { keptXml } from './parts.ts'
 import { around, groupPosition, outline, outOfGroup, plain, transformOf } from './position.ts'
 import { pieceChange } from './shape-changes.ts'
-import { everyShape, freeNumber, idOfShape, numberOfShape, shapeElements } from './shape-tree.ts'
+import { everyShape, freeName, numberFor, idOfShape, numberOfShape, shapeElements } from './shape-tree.ts'
 import { placeholderOf, type ShapeView } from './shapes.ts'
 import { newShapeId } from './targets.ts'
 import { withoutShapes, timingOf } from './timing.ts'
@@ -28,8 +28,8 @@ export function grouped(slide: SlideId, surround: Surroundings, shapes: NonEmpty
   if (fixed !== undefined) return refuse('invalid', `"${fixed.name}" cannot join a group, as in PowerPoint`)
   const positions = shapes.map((s) => ownPosition(surround, s.element)), boxes = positions.flatMap((p) => (p === undefined ? [] : [outline(p)]))
   if (boxes.length !== shapes.length) return refuse('invalid', 'One of those shapes has no position')
-  const chosen = new Set(shapes.map((s) => s.id)), inOrder = everyShape(surround.slide).filter((s) => chosen.has(s.id)), top = inOrder.at(-1), number = freeNumber(surround.slide), id = newShapeId(context)
-  const made = newGroup({ id, number, name: `Group ${number - 1}`, position: plain(around(boxes)) }, [])
+  const chosen = new Set(shapes.map((s) => s.id)), inOrder = everyShape(surround.slide).filter((s) => chosen.has(s.id)), top = inOrder.at(-1), id = newShapeId(context)
+  const made = newGroup({ id, number: numberFor(id, surround.slide), name: freeName(surround.slide, 'Group'), position: plain(around(boxes)) }, [])
   return [
     { kind: 'addShape', slide, group, after: top?.id, xml: keptXml(made) },
     ...inOrder.map((s, i): DeckChange => ({ kind: 'moveShape', slide, shape: s.id, group: id, after: inOrder[i - 1]?.id })),

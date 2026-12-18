@@ -3,7 +3,7 @@ import { Unreadable } from './formula-tokens.ts'
 export const tableRows = ['all', 'headers', 'data', 'totals', 'this row'] as const
 export type TableRows = (typeof tableRows)[number]
 export interface TableWords { readonly rows: readonly TableRows[]; readonly from: string | undefined; readonly to: string | undefined }
-export const wholeTable: TableWords = { rows: [], from: undefined, to: undefined }
+export const wholeTable: Readonly<TableWords> = { rows: [], from: undefined, to: undefined }
 
 const plain = (text: string): string => text.replace(/'(.)/g, '$1'), escaped = (name: string): string => name.replace(/['[\]#@]/g, "'$&")
 const isRows = (text: string): TableRows | undefined => { const wanted = text.trim().toLowerCase(); return tableRows.find((r) => `#${r}` === wanted) }

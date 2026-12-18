@@ -85,14 +85,17 @@ class Fold {
     return found === undefined || more.length > 0 || found.sheet.id !== this.#sheet.id || found.box.fromColumn !== found.box.toColumn || found.box.fromRow !== block.first || found.box.toRow !== found.box.fromRow + plan.count - 1 ? undefined : found.box.fromColumn
   }
   #keys({ plan }: ReadBlock): readonly number[] | undefined {
-    let keys: readonly number[] | undefined
+    let keys: readonly number[] | undefined, most = 0
     for (const g of [...plan.given, ...plan.labels]) {
       if (g.run === undefined) continue
       const { all, cells } = g.run, places = this.#placesOf(all)
       if (places === undefined) return undefined
       const at = cells.map((c) => (c === undefined || c.includes('#REF!') ? -1 : places.indexOf(c))), firm = at.filter((i) => i >= 0)
       if (cells.some((c, i) => c !== undefined && !c.includes('#REF!') && at[i] === -1) || firm.some((n, i) => i > 0 && n <= (firm[i - 1] ?? 0))) return undefined
-      keys ??= at.map((i, row) => (i < 0 ? goneRows + row : places.keys[i] ?? 0))
+      const filled = cells.filter((c) => c !== undefined).length
+      if (filled <= most) continue
+      most = filled
+      keys = at.map((i, row) => (i < 0 ? goneRows + row : places.keys[i] ?? 0))
     }
     return keys ?? Array.from({ length: plan.count }, (_, i) => i)
   }

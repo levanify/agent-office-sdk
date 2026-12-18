@@ -22,7 +22,7 @@ export const cropPicture = defineEdit<DeckReader, Deck>()({
     const before = cropOf(fill), after = { left: input.left ?? before.left, top: input.top ?? before.top, right: input.right ?? before.right, bottom: input.bottom ?? before.bottom }
     if (after.left + after.right >= 0.999 || after.top + after.bottom >= 0.999) return refuse('invalid', 'Nothing of the picture would be left')
     if (before.left + before.right >= 0.999 || before.top + before.bottom >= 0.999) return refuse('invalid', 'Nothing of this picture is left to crop')
-    return changes([pieceChange(slide.id, shape.id, 'picture', withCrop(fill, after)), ...movedShapes(slide.id, around, new Map([[shape.id, croppedFrame(onSlide(own, shape.groups), before, after)]]))])
+    return changes(deck, [pieceChange(slide.id, shape.id, 'picture', withCrop(fill, after)), ...movedShapes(slide.id, around, new Map([[shape.id, croppedFrame(onSlide(own, shape.groups), before, after)]]))])
   },
   example: { picture: 'Slide 1/Picture 2', left: 0.1, right: 0.1 },
 })

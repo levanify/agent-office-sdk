@@ -59,7 +59,8 @@ textarea.ao-input { height: auto; padding: 8px 10px; resize: vertical; }
 .ao-caret { position: absolute; z-index: 2; width: 2px; margin-inline-start: -1px; background: var(--ink); pointer-events: none; animation: ao-blink 1.06s steps(1) 40; }
 @keyframes ao-blink { 50% { opacity: 0; } }
 .ao-other-caret { position: absolute; z-index: 2; width: 2px; margin-inline-start: -1px; pointer-events: none; }
-.ao-other-caret span { position: absolute; inset-block-end: 100%; inset-inline-start: 0; padding: 0 5px; border-radius: 4px 4px 4px 0; color: #fff; font-size: 11px; line-height: 16px; white-space: nowrap; }
+.ao-other-caret span { position: absolute; inset-block-end: 100%; inset-inline-start: 0; padding: 0 5px; border-radius: 4px 4px 4px 0; color: #fff; font-size: 11px; line-height: 16px; white-space: nowrap; animation: ao-leave .2s 3s forwards; }
+@keyframes ao-leave { to { opacity: 0; } }
 .ao-quiet { color: var(--ink-3); font-size: 12px; }
 .ao-tick { display: flex; align-items: center; gap: 8px; min-height: 27px; padding: 0 10px; border-radius: var(--radius-s); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ao-tick:hover { background: var(--hover); }

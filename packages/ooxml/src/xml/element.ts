@@ -25,6 +25,11 @@ export function numberAt(parent: Element | undefined, name: string): number | un
   const value = Number(text)
   return Number.isFinite(value) ? value : undefined
 }
+export function shareIn(said: string): number | undefined {
+  const [, digits, percent] = /^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(%?)\s*$/.exec(said) ?? []
+  return digits === undefined ? undefined : Number(digits) / (percent === '%' ? 100 : 100_000)
+}
+export const shareAt = (parent: Element | undefined, name: string): number | undefined => { const said = parent?.attributes[name]; return said === undefined ? undefined : shareIn(said) }
 export function flagAt(parent: Element | undefined, name: string): boolean | undefined {
   const text = parent?.attributes[name]
   return text === undefined ? undefined : text === '1' || text === 'true' || text === 'on'

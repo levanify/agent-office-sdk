@@ -1,11 +1,12 @@
 import { ShownPictures, type PictureCutter } from '@office/draw'
-import { bytesOfText, element, elementsOf, everyElement, readXml, textOfBytes, withChildren, writeXml, type Element, type Relation } from '@office/ooxml'
+import { bytesOfText, canonicalXml, element, elementsOf, everyElement, readXml, textOfBytes, withChildren, writeXml, type Element, type Relation } from '@office/ooxml'
 import { cleanTree, opensOutside, settingStays, typeStays, type CleanFor } from '../model/clean-tree.ts'
 import type { DocReader } from '../model/doc.ts'
 import { contentTypes, relationTypes, type Part } from '../model/parts.ts'
 import { acceptAll, settled } from '../model/tracked.ts'
 import { idOf, isOn } from '../model/tree.ts'
-import { reached } from './pruned-parts.ts'
+import { withoutLooseNotes } from './loose-notes.ts'
+import { pruned, reached } from './pruned-parts.ts'
 import { withoutComments } from './write-comments.ts'
 
 export function cleanParts(doc: DocReader, trees: ReadonlyMap<string, Element>, use: CleanFor = 'file', cut?: PictureCutter): ReadonlyMap<string, Part> {
@@ -15,7 +16,7 @@ export function cleanParts(doc: DocReader, trees: ReadonlyMap<string, Element>, 
     const part = doc.part(path)
     if (part === undefined || path === '' || !stays(path) || isPicture(part.type)) continue
     const relations = part.relations.filter((r) => (r.external ? opensOutside(r) : stays(r.target))), known = new Set(relations.map((r) => r.id)), type = path === doc.main ? contentTypes.document : part.type
-    const tree = trees.get(path) ?? (part.type.endsWith('xml') && part.content.kind === 'bytes' ? readXml(textOfBytes(part.content.bytes)) : undefined)
+    const tree = trees.get(path) ?? (part.type.endsWith('xml') && part.content.kind === 'bytes' ? readXml(canonicalXml(textOfBytes(part.content.bytes))) : undefined)
     if (tree === undefined) { out.set(path, { ...part, type, relations }); continue }
     const links: Relation[] = relations.filter((r) => r.external || !isPicture(doc.part(r.target)?.type ?? '')), given = new Map<string, string>()
     const read = (id: string): Uint8Array | undefined => { const r = relations.find((x) => x.id === id && !x.external), its = r === undefined ? undefined : doc.part(r.target)?.content; return its?.kind === 'bytes' ? its.bytes : undefined }
@@ -26,8 +27,10 @@ export function cleanParts(doc: DocReader, trees: ReadonlyMap<string, Element>, 
   for (const [path, { bytes, type }] of pictures.made) out.set(path, { type, relations: [], content: { kind: 'bytes', bytes } })
   out.set('', { type: '', relations: [{ id: 'rId1', type: relationTypes.document, target: doc.main, external: false }, { id: 'rId2', type: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties', target: 'docProps/core.xml', external: false }], content: { kind: 'bytes', bytes: new Uint8Array() } })
   out.set('docProps/core.xml', { type: contentTypes.core, relations: [], content: { kind: 'bytes', bytes: bytesOfText(writeXml(coreProperties(doc.title))) } })
-  const seen = reached(out)
-  return new Map([...out].filter(([path]) => seen.has(path)))
+  const cleaned = new Map([...out].flatMap(([path, part]) => (part.content.kind === 'tree' ? [[path, part.content.tree] as const] : [])))
+  for (const [path, tree] of withoutLooseNotes(doc, cleaned, 'all')) { const part = out.get(path); if (part !== undefined && tree !== cleaned.get(path)) out.set(path, { ...part, content: { kind: 'tree', tree } }) }
+  const used = pruned(out, new Set(out.keys())), seen = reached(used)
+  return new Map([...used].filter(([path]) => seen.has(path)))
 }
 const isPicture = (type: string): boolean => type.startsWith('image/')
 export const coreProperties = (title: string): Element => element('cp:coreProperties', { 'xmlns:cp': 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties', 'xmlns:dc': 'http://purl.org/dc/elements/1.1/', 'xmlns:dcterms': 'http://purl.org/dc/terms/', 'xmlns:xsi': 'http://www.w3.org/2001/XMLSchema-instance' }, [element('dc:title', {}, [title])])

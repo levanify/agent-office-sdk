@@ -19,7 +19,7 @@ class Placed {
   run(from: string | undefined, before: readonly number[]): Run | undefined {
     const block = this.block(from), height = block?.values.length ?? 0, width = block?.values[0]?.length ?? 0
     if (block === undefined || height === 0 || width === 0 || (height > 1 && width > 1)) return undefined
-    const across = height === 1 && (width > 1 || (block.columnKeys?.[0] !== undefined && block.columnKeys[0] === before[0]))
+    const across = height === 1 && (width > 1 || (block.columnKeys?.[0] !== undefined && block.columnKeys[0] === before[0] && block.rowKeys?.[0] !== before[0]))
     return { values: block.values.flat(), formats: block.formats.flat(), keys: across ? block.columnKeys : block.rowKeys, across }
   }
   text(from: string | undefined): string | undefined {
@@ -51,12 +51,12 @@ class Moved {
     return points.flatMap((p) => { const key = this.key(p.key); return key === undefined || !there.has(key) ? [] : [{ ...p, key }] })
   }
   data(data: Data, run: Run | undefined, numbers = true): Data {
-    const place = new Map(this.keys.map((key, i) => [key, i])), values = run === undefined ? this.#spread(data.values) : numbers ? onlyNumbers(run.values) : run.values
+    const place = new Map(this.keys.map((key, i) => [key, i])), values = run === undefined ? this.spread(data.values) : numbers ? onlyNumbers(run.values) : run.values
     if (run !== undefined) return { ...data, values, ...formatsIn(run, data.format) }
     const formats = data.formats?.flatMap(([i, code]): readonly (readonly [number, string])[] => { const at = place.get(this.#next.get(this.#before[i] ?? -1) ?? -1); return at === undefined || typeof values[at] !== 'number' ? [] : [[at, code]] })
     return { ...data, values, formats: formats === undefined || formats.length === 0 ? undefined : formats }
   }
-  #spread(values: readonly Value[]): readonly Value[] {
+  spread<V extends Value>(values: readonly V[]): readonly (V | null)[] {
     const old = new Map(this.#before.map((key, i) => [this.#next.get(key) ?? -1, values[i] ?? null]))
     return this.keys.map((key) => old.get(key) ?? null)
   }
@@ -67,12 +67,15 @@ function labelsWith(labels: Labels | undefined, placed: Placed, moved: Moved, co
   const run = placed.run(labels.cells?.from, moved.keys)
   return { ...labels, points: moved.held(labels.points, count), cells: labels.cells === undefined ? undefined : run === undefined ? { ...labels.cells, texts: labels.cells.texts.slice(0, count) } : { ...labels.cells, texts: run.values.map((v, i) => cellText(v, run.formats[i])).slice(0, count) } }
 }
-const liesAcross = (block: CellBlock, values: Run | undefined, levels: number): boolean => values?.across ?? (block.values.length === levels && block.values[0]?.length !== levels)
+function liesAcross({ values: cells }: CellBlock, values: Run | undefined, levels: number): boolean {
+  const down = cells[0]?.length === levels, across = cells.length === levels
+  return down === across ? values?.across === true : across
+}
 function rowLabels(labels: RowLabels, placed: Placed, values: Run | undefined, moved: Moved): RowLabels {
   if (labels.kind === 'none') return labels
   if (labels.kind === 'levels') {
     const block = placed.block(labels.from)
-    if (block === undefined) return labels
+    if (block === undefined) return { ...labels, levels: labels.levels.map((level) => moved.spread(level)) }
     const down = !liesAcross(block, values, labels.levels.length), depth = down ? block.values[0]?.length ?? 1 : block.values.length
     const at = (row: number, level: number): string | null => (down ? cellText(block.values[row]?.[level] ?? null, block.formats[row]?.[level]) : cellText(block.values[level]?.[row] ?? null, block.formats[level]?.[row]))
     return { ...labels, levels: Array.from({ length: depth }, (_, level) => moved.keys.map((__, row) => at(row, depth - 1 - level))) }
@@ -94,6 +97,12 @@ function followingFormats(before: ChartSpec, { spec }: Chart): ChartSpec | undef
 }
 
 const longest = (runs: readonly (Run | undefined)[]): readonly number[] | undefined => runs.reduce<readonly number[] | undefined>((most, r) => (r?.keys !== undefined && r.keys.length > (most?.length ?? 0) ? r.keys : most), undefined)
+function sameRows(runs: readonly (Run | undefined)[], before: readonly number[], opening: boolean): readonly number[] | undefined {
+  const long = longest(runs), others = runs.flatMap((r) => (r?.keys === undefined || (r.keys.length === long?.length && r.keys[0] === long[0] && r.keys.at(-1) === long.at(-1)) ? [] : [r.keys]))
+  if (long === undefined || opening || others.length === 0 || before.every((key, i) => key === i)) return long
+  const there = new Set(before), kept = (keys: readonly number[]): number => keys.reduce((sum, key) => sum + (there.has(key) ? 1 : 0), 0)
+  return rowKeys(others.reduce((best, keys) => (kept(keys) > kept(best) ? keys : best), long), long)
+}
 function labelKeys(labels: RowLabels, placed: Placed, before: readonly number[], values: Run | undefined): readonly number[] | undefined {
   if (labels.kind === 'none') return undefined
   if (labels.kind !== 'levels') return placed.run(labels.from, before)?.keys
@@ -106,7 +115,7 @@ function rowKeys(values: readonly number[] | undefined, labels: readonly number[
   return [...values, ...labels.slice(values.length).map((key, i) => (used.has(key) ? top + i : key))]
 }
 function dotsWith(s: Dots, placed: Placed, opening: boolean): Dots {
-  const x = placed.run(s.x.from, s.keys), y = placed.run(s.y.from, s.keys), size = placed.run(s.size?.from, s.keys), texts = placed.run(s.labels?.cells?.from, s.keys), moved = new Moved(s.keys, rowKeys(longest([y, x]), longest([size, texts])) ?? s.keys, opening)
+  const x = placed.run(s.x.from, s.keys), y = placed.run(s.y.from, s.keys), size = placed.run(s.size?.from, s.keys), texts = placed.run(s.labels?.cells?.from, s.keys), moved = new Moved(s.keys, rowKeys(sameRows([y, x], s.keys, opening), longest([size, texts])) ?? s.keys, opening)
   const count = y?.values.length ?? moved.keys.length
   return {
     ...s, keys: moved.keys, name: placed.name(s.name), x: moved.data(s.x, x), y: moved.data(s.y, y), size: s.size === undefined ? undefined : moved.data(s.size, size), points: moved.held(s.points, count), labels: labelsWith(s.labels, placed, moved, count),
@@ -137,7 +146,7 @@ export function withCells(chart: Chart, cells: CellsAt, house: House, opening = 
   }
   if (rows === undefined) return spec.plot.kind === 'dots' ? done(settled({ ...spec, plot: { ...spec.plot, series: each(spec.plot.series, (s) => dotsWith(s, placed, opening)) }, nextRow: dotsOf(spec).some((s) => placed.run(s.y.from, s.keys)?.keys === undefined) ? spec.nextRow : 0 })) : { chart, broken: undefined }
   const own = finance?.kind === 'bridge' ? [finance.steps] : finance?.kind === 'football_field' ? [finance.low, ...(finance.middle === undefined ? [] : [finance.middle]), finance.high] : undefined
-  const sources = own ?? linesOf(spec).map((l) => l.values), runs = sources.map((d) => placed.run(d.from, rows.keys)), placing = runs.find((r) => r !== undefined), long = longest(runs), found = own !== undefined && long !== undefined ? long : rowKeys(long, labelKeys(rows.labels, placed, rows.keys, placing)), moved = new Moved(rows.keys, found ?? rows.keys, opening), labels = rowLabels(rows.labels, placed, placing, moved)
+  const sources = own ?? linesOf(spec).map((l) => l.values), runs = sources.map((d) => placed.run(d.from, rows.keys)), placing = runs.find((r) => r !== undefined), long = sameRows(runs, rows.keys, opening), found = own !== undefined && long !== undefined ? long : rowKeys(long, labelKeys(rows.labels, placed, rows.keys, placing)), moved = new Moved(rows.keys, found ?? rows.keys, opening), labels = rowLabels(rows.labels, placed, placing, moved)
   const line = (s: Line): Line => {
     const run = own === undefined ? placed.run(s.values.from, rows.keys) : undefined, count = run?.values.length ?? moved.keys.length
     return { ...s, name: placed.name(s.name), values: own === undefined ? moved.data(s.values, run) : s.values, points: moved.held(s.points, count), labels: labelsWith(s.labels, placed, moved, count) }

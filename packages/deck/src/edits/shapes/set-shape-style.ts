@@ -24,7 +24,7 @@ export const setShapeStyle = defineEdit<DeckReader, Deck>()({
       if (look.textBox !== undefined) list.push(pieceChange(slide.id, shape.id, 'text', withTextFit(bodyOrEmpty(shape.element), look.textBox)))
       if (look.description !== undefined) list.push(pieceChange(slide.id, shape.id, 'about', ...describedPiece(shape.element, look.description)))
     }
-    return changes(list)
+    return changes(deck, list)
   },
   example: { shapes: ['Slide 1/Title 1'], look: { fill: { theme: 'accent1', lighter: 0.8 }, line: { colour: { theme: 'accent1' }, width: 1 } } },
 })

@@ -12,4 +12,5 @@ export const protectedPlaces: readonly Protected[] = [
 export const entriesFolder = 'packages/checks/factory/mistakes/entries/'
 export const mayBeAdded = [/^packages\/checks\/src\/(?!contracts\/|speed\/|factory\/)[a-z0-9/-]+\.ts$/, /^packages\/checks\/factory\/mistakes\/entries\/[a-z0-9-]+\.json$/] as const
 export const judgedByItsCases = /^(packages|app|plugin)\/.*\.(test|cases)\.tsx?$/
+export const testsThatDriveChrome = 'packages/checks/src/beside-chat/'
 export const onlyChromeCanTell = [/^packages\/\w+\/src\/editor\//, /^packages\/react\//, /^app\/src\/web\//] as const

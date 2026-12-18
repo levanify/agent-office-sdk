@@ -4,6 +4,7 @@ import type { DocReader } from './doc.ts'
 import { cutField } from './fields.ts'
 import { paragraphsIn } from './flow.ts'
 import type { BlockId } from './ids.ts'
+import { idsIn } from './story.ts'
 import { keptXml, markOfTree, type Step } from './steps.ts'
 import { instead, putting, type FoundBlock, type Invalid, type Seat } from './targets.ts'
 import { drop, idOf, put, withId, withProperties } from './tree.ts'
@@ -52,14 +53,45 @@ export function removing(doc: DocReader, blocks: readonly FoundBlock[], next: ()
   if (taken.length > 0) steps.push({ kind: 'take', ids: taken })
   return [...steps, ...fillers(doc, gone, next)]
 }
-function fillers(doc: DocReader, gone: ReadonlySet<BlockId>, next: () => BlockId): readonly Step[] {
+function inOrder(doc: DocReader, ids: readonly BlockId[]): readonly BlockId[] {
+  const order = new Map<BlockId, number>()
+  for (const story of new Set(ids.flatMap((id) => doc.storyOf(id) ?? []))) for (const id of idsIn(story.container)) order.set(id, order.size)
+  return [...ids].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
+}
+export function moving(doc: DocReader, blocks: readonly FoundBlock[], seat: Seat, next: () => BlockId): readonly Step[] {
+  const whole = wholeBlocks(doc, blocks), within = whole.some((id) => (doc.storyOf(seat.inside)?.pathTo(seat.inside) ?? []).some((e) => idOf(e) === id)), going = inOrder(doc, within ? blocks.map((b) => b.id) : whole), gone = new Set(going), steps: Step[] = []
+  const siblings = elementsOf(doc.find(seat.inside) ?? doc.body.container), before = siblings.slice(0, siblings.findIndex((e) => idOf(e) === seat.after) + 1), behind = before.findLast((e) => { const id = idOf(e); return id !== undefined && !gone.has(id) }), moved = new Map<BlockId, Element>()
+  for (const id of going) {
+    const e = doc.find(id), section = e?.name === 'w:p' ? sectionIn(e) : undefined
+    if (e === undefined) continue
+    moved.set(id, e)
+    if (section === undefined || (isEmptyParagraph(e) && seat.inside === doc.body.id)) continue
+    const bare = withProperties(e, 'w:pPr', (s) => drop(s, 'w:sectPr')), step = instead(doc, bare), home = doc.storyOf(id)?.pathTo(id).at(-2), at = doc.blockAt(id) ?? 0, above = doc.blocks[at - 1]
+    const ends = home === undefined && above !== undefined && above.kind === 'paragraph' && !gone.has(above.id) && sectionIn(above.element) === undefined && doc.storyOf(above.id)?.pathTo(above.id).length === 1 ? instead(doc, withProperties(above.element, 'w:pPr', (s) => put(s, section))) : undefined
+    steps.push(ends ?? putting({ inside: (home === undefined ? undefined : idOf(home)) ?? doc.body.id, after: id }, [withProperties(bareParagraph(next()), 'w:pPr', (s) => put(s, section))]), ...(step === undefined ? [] : [step]))
+    moved.set(id, bare)
+  }
+  let after = behind === undefined ? null : idOf(behind) ?? null, run: readonly BlockId[] = []
+  const flush = (): void => { if (run.length > 0) { steps.push({ kind: 'move', ids: run, inside: seat.inside, after }); after = run.at(-1) ?? after } run = [] }
+  for (const e of separated(doc, { inside: seat.inside, after }, [...moved.values()], next, gone)) {
+    const id = idOf(e)
+    if (id === undefined) continue
+    if (moved.has(id)) { run = [...run, id]; continue }
+    flush()
+    steps.push(putting({ inside: seat.inside, after }, [e]))
+    after = id
+  }
+  flush()
+  return [...steps, ...fillers(doc, gone, next, { inside: seat.inside, after: behind === undefined ? null : idOf(behind) ?? null })]
+}
+function fillers(doc: DocReader, gone: ReadonlySet<BlockId>, next: () => BlockId, to?: Seat): readonly Step[] {
   const steps: Step[] = [], seen = new Set<BlockId>()
   for (const id of gone) {
     const story = doc.storyOf(id), parent = story?.pathTo(id).at(-2) ?? story?.container, inside = story === undefined || parent === undefined ? undefined : idOf(parent) ?? story.id
     if (parent === undefined || inside === undefined || seen.has(inside) || wraps.has(parent.name)) continue
     seen.add(inside)
     const left = elementsOf(parent).filter((c) => /^w:(p|tbl|sdt|customXml)$/.test(c.name) && !gone.has(idOf(c) ?? id)), last = left.at(-1)
-    if (last !== undefined && (last.name !== 'w:tbl')) continue
+    if ((last !== undefined && last.name !== 'w:tbl') || (to?.inside === inside && (last === undefined || idOf(last) === to.after))) continue
     const seat: Seat = { inside, after: last === undefined ? null : idOf(last) ?? null }
     steps.push(putting(seat, [bareParagraph(next(), elementsOf(parent).findLast((c) => c.name === 'w:p'))]))
   }

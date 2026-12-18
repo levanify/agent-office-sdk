@@ -15,7 +15,7 @@ import { wholeTable, type TableWords } from './table-words.ts'
 export interface PlacedTable { readonly table: Table; readonly on: SheetReader; readonly sheet: number }
 export interface Reach { readonly ranges: readonly Range[]; readonly text: string; readonly wanders: boolean }
 type Spot = CellNode['at']
-const deepestNames = 20, nowhere: Reach = { ranges: [], text: '', wanders: false }
+const deepestNames = 20, nowhere: Readonly<Reach> = { ranges: [], text: '', wanders: false }
 const spanOf = ({ sheet, fromRow, fromColumn, toRow, toColumn }: Range): string => `${sheet}:${fromRow}:${fromColumn}:${toRow}:${toColumn}`
 export class Names {
   readonly #cells: Cells

@@ -1,7 +1,7 @@
-import { frozen, type ArtifactId, type Recorded, type Role, type StoredEdit } from '@office/core'
-import { chartSigners, Margin, type PictureCutter } from '@office/draw'
+import { frozen, UserText, type ArtifactId, type Recorded, type Role, type StoredEdit } from '@office/core'
+import { chartSigners, Margin, MarginChange, Source, type PictureCutter } from '@office/draw'
 import { z } from 'zod'
-import { shownDoc } from '../file/shown-doc.ts'
+import { hidesNothing, isPlainPlace, shownDoc } from '../file/shown-doc.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
 import { Doc, type DocReader } from '../model/doc.ts'
 import type { Part } from '../model/parts.ts'
@@ -11,7 +11,9 @@ import { Steps } from '../model/steps.ts'
 export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter | undefined }
 export interface Guarded { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
 export const changes = (role: Role): boolean => role === 'editor' || role === 'owner'
-export const snapshotFor = (doc: DocReader, role: Role, cut?: PictureCutter): Uint8Array => saveSnapshot(changes(role) ? doc : shownDoc(doc, role === 'commenter' ? doc.margin.comments : [], cut))
+const shownTo = (doc: DocReader, role: Role, cut?: PictureCutter): Doc => shownDoc(doc, role === 'commenter' ? doc.margin.comments : [], cut)
+export const readerFor = (doc: DocReader, role: Role): DocReader => (changes(role) || hidesNothing(doc) ? doc : shownTo(doc, role))
+export const snapshotFor = (doc: DocReader, role: Role, cut?: PictureCutter): Uint8Array => saveSnapshot(changes(role) ? doc : shownTo(doc, role, cut))
 
 export function copy(doc: DocReader, { role, from, cut }: CopyOf): Uint8Array {
   if (!changes(role)) return saveSnapshot(shownDoc(doc, [], cut))
@@ -21,15 +23,35 @@ export function copy(doc: DocReader, { role, from, cut }: CopyOf): Uint8Array {
 }
 export const guarded = (doc: DocReader): readonly Guarded[] => doc.margin.comments.map((c) => ({ place: doc.addressOf(c.at) ?? '', what: 'comment', role: 'commenter', from: c.from }))
 
-const aboutComments: ReadonlySet<string> = new Set(['addComment', 'replyToComment', 'editComment', 'resolveComment', 'deleteComment', 'putMarginBack']), aboutSources: ReadonlySet<string> = new Set(['citeSource', 'removeSource'])
-export function changeFor(recorded: Recorded, role: Role): Recorded | 'open it again' {
+const aboutComments: ReadonlySet<string> = new Set(['addComment', 'replyToComment', 'editComment', 'resolveComment', 'deleteComment'])
+const Placed = z.looseObject({ at: UserText }), Cited = z.looseObject({ source: Source })
+function marginFor(edit: StoredEdit, role: Role, after: DocReader): StoredEdit | 'open it again' | 'nothing' {
+  const plain = (at: UserText): boolean => isPlainPlace(after, at)
+  if (edit.edit === 'citeSource') { const its = Cited.safeParse(edit.recorded); return its.success && plain(its.data['source'].at) ? edit : 'open it again' }
+  if (edit.edit === 'putMarginBack') {
+    const its = MarginChange.safeParse(edit.recorded)
+    if (!its.success) return 'open it again'
+    const left = role === 'viewer' ? { ...its.data, comments: undefined } : its.data
+    return [...left.comments ?? [], ...left.links ?? [], ...left.sources ?? []].every((x) => x.to === null || plain(x.to.at)) && (left.texts ?? []).length === 0 ? { ...edit, recorded: left } : 'open it again'
+  }
+  if (role === 'viewer') return 'nothing'
+  const its = edit.edit === 'addComment' ? Placed.safeParse(edit.recorded) : undefined
+  return its === undefined || (its.success && plain(its.data['at'])) ? edit : 'open it again'
+}
+const inMargin: ReadonlySet<string> = new Set([...aboutComments, 'putMarginBack', 'citeSource', 'removeSource'])
+export function changeFor(recorded: Recorded, role: Role, after: DocReader): Recorded | 'open it again' {
   if (changes(role)) return recorded
   const edits: StoredEdit[] = [], results = recorded.results === undefined ? undefined : SettledBlocks.safeParse(recorded.results)
   if (results !== undefined && (!results.success || results.data.shown !== 'to all')) return 'open it again'
   for (const edit of recorded.edits) {
-    if (role === 'viewer' && aboutComments.has(edit.edit)) continue
-    const read = aboutComments.has(edit.edit) || aboutSources.has(edit.edit) ? undefined : Steps.safeParse(edit.recorded)
-    if (read !== undefined && (!read.success || read.data.shown !== 'to all')) return 'open it again'
+    if (inMargin.has(edit.edit)) {
+      const its = edit.edit === 'removeSource' ? edit : marginFor(edit, role, after)
+      if (its === 'open it again') return its
+      if (its !== 'nothing') edits.push(its)
+      continue
+    }
+    const read = Steps.safeParse(edit.recorded)
+    if (!read.success || read.data.shown !== 'to all') return 'open it again'
     edits.push(edit)
   }
   return frozen({ ...recorded, edits, undo: [], resultsBefore: undefined })

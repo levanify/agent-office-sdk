@@ -8,7 +8,7 @@ import { newTableFrame } from '../../model/new-shape.ts'
 import { keptXml } from '../../model/parts.ts'
 import { ShapeName } from '../../model/place-input.ts'
 import { plain } from '../../model/position.ts'
-import { freeNumber, topOf } from '../../model/shape-tree.ts'
+import { freeName, numberFor, topOf } from '../../model/shape-tree.ts'
 import { bareCell, mapCells, newColumn, newRow } from '../../model/table-cells.ts'
 import { Texts, withCellStyle, writtenCells } from '../../model/table-edit.ts'
 import { styleNamed } from '../../model/table-styles.ts'
@@ -38,12 +38,12 @@ export const addTable = defineEdit<DeckReader, Deck>()({
       element('a:tblGrid', {}, shares.map((s) => newColumn(toUnits((input.position.width * s) / all), context))),
       ...Array.from({ length: rows }, () => newRow(toUnits(height / rows), Array.from({ length: columns }, () => bareCell(undefined)), context)),
     ])
-    const tree = deck.tree(slide.path), number = freeNumber(tree), id = newShapeId(context), written = writtenCells(deck, { slide, shape: { id }, table }, { top: 0, left: 0, bottom: rows - 1, right: columns - 1 }, input.content ?? [], context)
+    const tree = deck.tree(slide.path), id = newShapeId(context), written = writtenCells(deck, { slide, shape: { id }, table }, { top: 0, left: 0, bottom: rows - 1, right: columns - 1 }, input.content ?? [], context)
     if (isRefusal(written)) return written
     const numbers = numberColumns((input.content ?? []).map((row) => row.map((said) => (typeof said === 'string' ? said : said === null ? '' : '0'))), input.headingRow ? 1 : 0)
     const filled = mapCells(written.table, (cell, _row, column) => (numbers[column] === true ? withCellStyle(cell, { paragraph: { align: 'right' } }) : cell))
-    const frame = newTableFrame({ id, number, name: input.name ?? `Table ${number - 1}`, description: input.description, position: plain({ ...input.position, height }) }, filled)
-    return changes([...style.changes, { kind: 'addShape', slide: slide.id, after: topOf(tree), xml: keptXml(frame) }, ...written.linked])
+    const frame = newTableFrame({ id, number: numberFor(id, tree), name: input.name ?? freeName(tree, 'Table'), description: input.description, position: plain({ ...input.position, height }) }, filled)
+    return changes(deck, [...style.changes, { kind: 'addShape', slide: slide.id, after: topOf(tree), xml: keptXml(frame) }, ...written.linked])
   },
   example: { slide: 'Slide 1', position: { x: 60, y: 140, width: 600 }, content: [['In millions', '2026'], ['Revenue', '120']], style: 'Medium Style 2 - Accent 1', headingRow: true, bandedRows: true, totalRow: false, firstColumn: false },
 })

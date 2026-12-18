@@ -99,9 +99,10 @@ export class TextPlaces {
     }
     const all = this.#on(line.page).filter((l) => l.part === line.part && !l.repeated && (l.flow - line.flow) * by > 0), flow = by > 0 ? all[0]?.flow : all.at(-1)?.flow
     if (flow !== undefined) return firstLine(all.filter((l) => l.flow === flow), undefined, x, by)
-    if (line.part !== 'body') return undefined
-    for (let page = line.page + by; page >= 0 && page < this.#pages.length; page += by) {
-      const there = this.#on(page).filter((l) => l.part === 'body' && !l.repeated), next = by > 0 ? there[0]?.flow : there.at(-1)?.flow
+    if (line.part === 'header' || line.part === 'footer') return undefined
+    const far = line.part === 'notes' ? 1 : this.#pages.length
+    for (let page = line.page + by; page >= 0 && page < this.#pages.length && Math.abs(page - line.page) <= far; page += by) {
+      const there = this.#on(page).filter((l) => l.part === line.part && !l.repeated), next = by > 0 ? there[0]?.flow : there.at(-1)?.flow
       if (next !== undefined) return firstLine(there.filter((l) => l.flow === next), undefined, x, by)
     }
     return undefined

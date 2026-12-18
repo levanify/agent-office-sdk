@@ -25,7 +25,7 @@ export const deleteShapes = defineEdit<DeckReader, Deck>()({
       const fitted = withFittedGroups(left, everyShape(left).filter((s) => touched.has(s.id)).map((s) => s.id), surround)
       list.push(...timingChange(slide.id, surround.slide, gone), ...untiedFrom(slide.id, left, gone), ...tops.map((s) => ({ kind: 'removeShape', slide: slide.id, shape: s.id }) as const), ...positionChanges(slide.id, left, fitted))
     }
-    return changes(list)
+    return changes(deck, list)
   },
   example: { shapes: ['Slide 1/Title 1'] },
 })

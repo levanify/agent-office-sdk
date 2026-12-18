@@ -7,7 +7,7 @@ import { areasIn, refsOf, type View } from './places.ts'
 import { writtenFormula } from './read-formulas.ts'
 import { readRuleStyle, type RuleLook } from './read-styles.ts'
 import { extensions, given, type SheetSource } from './sheet-source.ts'
-import { largest } from '../values/extremes.ts'
+import { largest } from '../model/extremes.ts'
 
 const kinds: ReadonlySet<string> = new Set(['expression', 'cellIs', 'top10', 'aboveAverage', 'duplicateValues', 'uniqueValues', 'containsText', 'notContainsText', 'beginsWith', 'endsWith', 'containsBlanks', 'notContainsBlanks', 'containsErrors', 'notContainsErrors', 'timePeriod', 'colorScale', 'dataBar', 'iconSet'])
 const named = (parent: Element | undefined, name: string): Element | undefined => (parent === undefined ? undefined : elementsOf(parent).find((c) => localName(c.name) === name))

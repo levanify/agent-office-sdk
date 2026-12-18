@@ -1,7 +1,13 @@
 import { isNotForAll, Margin, type Comment, type PictureCutter } from '@office/draw'
 import { everyElement } from '@office/ooxml'
+import { placeAt } from '../model/address.ts'
+import { cellPlace } from '../model/cells.ts'
 import { Deck, type DeckReader } from '../model/deck.ts'
+import { marksIn } from '../model/link-fields.ts'
 import { bytesPart, withTree, type Part } from '../model/parts.ts'
+import { bodyIn } from '../model/shape-body.ts'
+import { isCovered, isPartlyShown, movedNumbers, showsAll } from '../model/shown-shapes.ts'
+import { tableIn } from '../model/table-ids.ts'
 import { cleanPart, cleanPictures, cleanRoot } from './clean-copy.ts'
 import { contentTypes, rootPart } from './read-deck.ts'
 import { targetsOf } from './write-deck.ts'
@@ -20,7 +26,16 @@ function reached(deck: DeckReader, start: readonly string[], show: (path: string
 export function partsInUse(deck: DeckReader): ReadonlyMap<string, Part> {
   return reached(deck, [rootPart, ...deck.paths.filter((path) => path === contentTypes || deck.part(path)?.loose === true)], deck.part)
 }
-export const hidesNothing = (deck: DeckReader): boolean => deck.slides.every((s) => { const tree = deck.tree(s.path); return tree === undefined || ![...everyElement(tree)].some(isNotForAll) })
+export const hidesNothing = (deck: DeckReader): boolean => deck.slides.every((s) => { const tree = deck.tree(s.path); return tree === undefined || (![...everyElement(tree)].some(isNotForAll) && showsAll(tree, deck.size)) })
+export function isShownPlace(deck: DeckReader, anchor: string): boolean {
+  const place = placeAt(deck, anchor), tree = place === undefined ? undefined : deck.tree(place.slide.path)
+  if (place === undefined || tree === undefined || place.notes) return false
+  const { shape, cell, mark } = place
+  if (shape === undefined) return true
+  if (!isPartlyShown(shape.element, shape.groups, deck.size, movedNumbers(tree))) return false
+  const table = cell === undefined ? undefined : tableIn(shape.shown), at = table === undefined || cell === undefined ? undefined : cellPlace(table, cell)
+  return (cell === undefined || (at !== undefined && !isCovered(at.element))) && (mark === undefined || marksIn(bodyIn(shape, cell)).includes(mark))
+}
 export function shownDeck(deck: DeckReader, comments: readonly Comment[], cut?: PictureCutter): Deck {
   const pictures = cleanPictures(cut)
   const { root, core, corePath } = cleanRoot(deck), made = new Map<string, Part>([[rootPart, root], [corePath, core]])
@@ -29,5 +44,6 @@ export function shownDeck(deck: DeckReader, comments: readonly Comment[], cut?: 
     return own ?? (part === undefined ? undefined : cleanPart(tree === undefined ? part : withTree(part, tree), deck, pictures))
   })
   const { links, sources } = deck.margin, slides = deck.slides.map(({ id, path, number, section }) => ({ id, path, number, section }))
-  return new Deck({ title: deck.title, savedTitle: deck.title, main: deck.main, slides, sections: deck.sections, parts, margin: new Margin({ links, sources, comments }) })
+  const isShown = (x: { readonly at: string }): boolean => isShownPlace(deck, x.at)
+  return new Deck({ title: deck.title, savedTitle: deck.title, main: deck.main, slides, sections: deck.sections, parts, margin: new Margin({ links: links.filter(isShown), sources: sources.filter(isShown), comments: comments.filter(isShown) }) })
 }

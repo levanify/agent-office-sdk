@@ -6,7 +6,7 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import type { SpotKeys } from './choice-keys.ts'
 import { atOnce, slowly, type Slow } from './slowly.ts'
 import { Uses, numberOfCell, type Reader, type Scan } from './waiting-marks.ts'
-import { largest } from '../values/extremes.ts'
+import { largest } from '../model/extremes.ts'
 
 type Cells = ReadonlyMap<SheetId, ReadonlySet<number>>
 interface Own { readonly cells: Cells }

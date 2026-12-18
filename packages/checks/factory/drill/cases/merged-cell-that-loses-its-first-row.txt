@@ -1,0 +1,11 @@
+import { expect, it } from 'vitest'
+import { filled } from '../../../checks/src/decks/try-deck.ts'
+import { tableRows } from '../read/shape-words.ts'
+
+it('D09 keeps the text of a merged cell when the first of its rows goes', () => {
+  const file = filled()
+  file.does({ edit: 'mergeTableCells', table: 'Slide 2/Table 2', cells: 'A2:A3', merge: true })
+  file.does({ edit: 'deleteTableRows', table: 'Slide 2/Table 2', rows: [2] })
+  const table = file.shapes(2).find((s) => s.kind === 'table')
+  expect(JSON.stringify(table === undefined ? [] : tableRows(table))).toContain('2026')
+})

@@ -11,16 +11,16 @@ export type Screen =
   | { readonly at: 'review'; readonly file: string; readonly draft: string }
   | { readonly at: 'approval'; readonly id: string }
   | { readonly at: 'settings' }
-export interface OfficeView { readonly tabs: readonly string[]; readonly screen: Screen; readonly marked: ReadonlySet<string>; readonly recent: readonly string[] }
+export interface OfficeView { readonly tabs: readonly string[]; readonly screen: Screen; readonly marked: ReadonlySet<string>; readonly recent: readonly string[]; readonly cameFrom: Screen }
 export interface Selection { readonly file: string; readonly place: string; readonly revision: number }
 export interface OfficeSettings { readonly server: string; readonly token?: string | undefined; readonly signIn?: (() => Promise<string>) | undefined }
 
-const kept = 4
+const kept = 4, lists: ReadonlySet<Screen['at']> = new Set(['files', 'search', 'bin', 'shared'])
 const isSame = (a: Screen, b: Screen): boolean => JSON.stringify(a) === JSON.stringify(b)
 
 export class Office {
   readonly settings: OfficeSettings
-  readonly #store = new Store<OfficeView>({ tabs: [], screen: { at: 'files' }, marked: new Set(), recent: [] })
+  readonly #store = new Store<OfficeView>({ tabs: [], screen: { at: 'files' }, marked: new Set(), recent: [], cameFrom: { at: 'files' } })
   readonly #asked = new Map<string, string>()
   readonly places = new Store<Readonly<Record<string, string>>>({})
   #token: string | undefined
@@ -32,9 +32,9 @@ export class Office {
   readonly token = (): string | undefined => this.#token
 
   readonly open = (id: string, place?: string): void => {
-    const { tabs, marked, recent } = this.#store.view()
+    const { tabs, marked, recent, screen, cameFrom } = this.#store.view()
     if (place !== undefined) this.#asked.set(id, place)
-    this.#store.put({ tabs: tabs.includes(id) ? tabs : [...tabs, id], screen: { at: 'file', id }, recent: [id, ...recent.filter((r) => r !== id)].slice(0, kept), marked: new Set([...marked].filter((m) => m !== id)) })
+    this.#store.put({ tabs: tabs.includes(id) ? tabs : [...tabs, id], screen: { at: 'file', id }, recent: [id, ...recent.filter((r) => r !== id)].slice(0, kept), marked: new Set([...marked].filter((m) => m !== id)), cameFrom: lists.has(screen.at) ? screen : cameFrom })
     this.#connection?.arrive(id)
   }
   readonly offer = (id: string, place?: string): void => {
@@ -50,12 +50,12 @@ export class Office {
     return this.#connection.takeBack([request], 'everything from this request')
   }
   readonly close = (id: string): void => {
-    const { tabs, screen, marked, recent } = this.#store.view(), at = tabs.indexOf(id), rest = tabs.filter((t) => t !== id)
+    const now = this.#store.view(), { tabs, screen, marked, recent } = now, at = tabs.indexOf(id), rest = tabs.filter((t) => t !== id)
     if (at < 0) return
     const next = rest[Math.min(at, rest.length - 1)]
     this.#asked.delete(id)
     const left = recent.filter((r) => r !== id)
-    this.#store.put({ tabs: rest, recent: next === undefined || left.includes(next) ? left : [next, ...left].slice(0, kept), marked: new Set([...marked].filter((m) => m !== id)), screen: screen.at !== 'file' || screen.id !== id ? screen : next === undefined ? { at: 'files' } : { at: 'file', id: next } })
+    this.#store.put({ ...now, tabs: rest, recent: next === undefined || left.includes(next) ? left : [next, ...left].slice(0, kept), marked: new Set([...marked].filter((m) => m !== id)), screen: screen.at !== 'file' || screen.id !== id ? screen : next === undefined ? now.cameFrom : { at: 'file', id: next } })
     this.#connection?.leave(id)
   }
   readonly signIn = (token: string): void => { this.#token = token; this.#connection?.signedInAgain() }

@@ -12,7 +12,7 @@ export class BlocksOnPages {
   has(page: number, block: BlockId): boolean {
     const { blocksIn } = this.#memory
     return this.#pages[page]?.regions.some((r) => r.columns.some(({ filled }) => {
-      const known = blocksIn.get(filled), ids = known ?? new Set([...textsIn(filled.placed)].flatMap(({ strip }) => (strip.block === undefined ? [] : [strip.block])))
+      const known = blocksIn.get(filled), ids = known ?? new Set([...textsIn([...filled.placed, ...(filled.feet?.placed ?? [])])].flatMap(({ strip }) => (strip.block === undefined ? [] : [strip.block])))
       if (known === undefined) blocksIn.set(filled, ids)
       return ids.has(block)
     })) === true

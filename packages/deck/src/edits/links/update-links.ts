@@ -14,7 +14,7 @@ export const updateLinks = defineEdit<DeckReader, Deck>()({
     const next = updatedLinks(deck, input, context, deck)
     if (isRefusal(next)) return refuse('invalid', next.message)
     const { links, charts = [] } = next
-    return changes([...changedFields(deck, links, (body, mark, link) => showInField(body, mark, link.shown)), ...links.map((link) => ({ kind: 'link', id: link.id, link }) as const), ...charts.map((step) => ({ kind: 'chart', step }) as const)], links.length + charts.length)
+    return changes(deck, [...changedFields(deck, links, (body, mark, link) => showInField(body, mark, link.shown)), ...links.map((link) => ({ kind: 'link', id: link.id, link }) as const), ...charts.map((step) => ({ kind: 'chart', step }) as const)], links.length + charts.length)
   },
   example: { links: 'all' },
 })

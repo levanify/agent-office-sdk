@@ -6,6 +6,12 @@ import { fileOf, runTests, type Results } from './test-results.ts'
 const passed = (results: Results, name: string): boolean => results.get(name)?.state === 'passed'
 export const broken = (before: Results, after: Results): readonly string[] => [...before.keys()].filter((name) => passed(before, name) && !passed(after, name))
 
+export function neverPassed(before: Results): ReadonlySet<string> {
+  const files = new Set([...before.keys()].map(fileOf))
+  for (const [name, { state }] of before) if (state === 'passed') files.delete(fileOf(name))
+  return files
+}
+
 interface Wanted { readonly base: Place; readonly changed: Place; readonly before: Results; readonly after: Results; readonly allowed: Allowed }
 export async function judgeWhatBroke({ base, changed, before, after, allowed }: Wanted): Promise<readonly Finding[]> {
   const worse = broken(before, after), files = [...new Set(worse.map(fileOf))], could = [...before.values()].filter((r) => r.state === 'passed').length, notHere = [...new Set([...before].filter(([, r]) => r.state === 'could not run').map(([name]) => fileOf(name)))]

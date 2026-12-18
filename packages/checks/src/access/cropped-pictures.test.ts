@@ -16,11 +16,11 @@ function halfRedHalfBlue(): Uint8Array {
   head.writeUInt32BE(side, 0); head.writeUInt32BE(side, 4); head.set([8, 2, 0, 0, 0], 8)
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('tEXt', Buffer.from(`Author\0${secret}`)), chunk('IDAT', deflateSync(rows)), chunk('IEND', Buffer.alloc(0)), Buffer.from(secret)])
 }
-const cut = '<a:srcRect r="50000"/>', about = (id: number, more = ''): string => `id="${id}" name="C:\\deals\\${pathWord}.png" descr="${pathWord}.png"${more}`
+const cut = '<a:srcRect r="50000"/>', sameCut = '<a:srcRect r="50%"/>', about = (id: number, more = ''): string => `id="${id}" name="C:\\deals\\${pathWord}.png" descr="${pathWord}.png"${more}`
 const a = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"', r = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
 const look = (kind: string): string => `<${kind}:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1270000" cy="1270000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></${kind}:spPr>`
 const picture = (kind: string, id: number, more = '', crop = cut): string => `<${kind}:pic><${kind}:nvPicPr><${kind}:cNvPr ${about(id, more)}/><${kind}:cNvPicPr/>${kind === 'p' ? '<p:nvPr/>' : ''}</${kind}:nvPicPr><${kind}:blipFill><a:blip r:embed="rIdP"/>${crop}<a:stretch><a:fillRect/></a:stretch></${kind}:blipFill>${look(kind)}</${kind}:pic>`
-const drawn = (id: number, more = ''): string => `<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="1270000" cy="1270000"/><wp:docPr ${about(id, more)}/><a:graphic ${a}><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">${picture('pic', id).replace('<pic:pic>', `<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" ${r}>`)}</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`
+const drawn = (id: number, more = '', crop = cut): string => `<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="1270000" cy="1270000"/><wp:docPr ${about(id, more)}/><a:graphic ${a}><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">${picture('pic', id, '', crop).replace('<pic:pic>', `<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" ${r}>`)}</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`
 const put = (pack: OfficePackage, path: string, change: (text: string) => string): void => { const bytes = pack.bytes(path); if (bytes === undefined) throw new Error(`There is no ${path}`); pack.setBytes(path, bytesOfText(change(textOfBytes(bytes)))) }
 function withPicture(pack: OfficePackage, folder: string, part: string): void {
   pack.setBytes(`${folder}/media/image1.png`, halfRedHalfBlue(), 'image/png')
@@ -34,19 +34,19 @@ describe('a picture from which somebody cut something away', () => {
   const redSquare = (): Uint8Array => { const head = Buffer.alloc(13); head.writeUInt32BE(side / 2, 0); head.writeUInt32BE(side, 4); head.set([8, 2, 0, 0, 0], 8); return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(Buffer.concat(Array.from({ length: side }, () => Buffer.concat([Buffer.from([0]), ...Array.from({ length: side / 2 }, () => Buffer.from([255, 0, 0]))]))))), chunk('IEND', Buffer.alloc(0))]) }
   beforeAll(async () => {
     its = await realOffice(); acme = await company(its.office, 'acme'); vic = await joins(its.office, acme, 'vic')
-    const { boss } = acme, paper = OfficePackage.open(documentWith(`<w:p><w:r><w:t>Before</w:t></w:r></w:p>${drawn(7)}${drawn(8, ` hidden="1" title="${hiddenWord}"`)}`))
+    const { boss } = acme, paper = OfficePackage.open(documentWith(`<w:p><w:r><w:t>Before</w:t></w:r></w:p>${drawn(7)}${drawn(9, '', sameCut)}${drawn(8, ` hidden="1" title="${hiddenWord}"`)}`))
     withPicture(paper, 'word', 'word/document.xml')
     const blankDeck = idIn(await boss.do('create', { type: 'deck', title: 'plain' }))
     await boss.edit(blankDeck, [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'One' }])
     const slides = OfficePackage.open(await bytesAt(await boss.do('download', { id: blankDeck, format: 'office' }))), slide = slides.paths.find((p) => /^ppt\/slides\/[^/]+\.xml$/.test(p)) ?? ''
     withPicture(slides, 'ppt', slide)
-    put(slides, slide, (text) => text.replace('</p:spTree>', `${picture('p', 70)}${picture('p', 71, ' hidden="1"')}<p:sp><p:nvSpPr><p:cNvPr id="72" name="Note" hidden="1"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>${look('p')}<p:txBody><a:bodyPr/><a:p><a:r><a:t>${hiddenWord}</a:t></a:r></a:p></p:txBody></p:sp></p:spTree>`))
+    put(slides, slide, (text) => text.replace('</p:spTree>', `${picture('p', 70)}${picture('p', 73, '', sameCut)}${picture('p', 71, ' hidden="1"')}<p:sp><p:nvSpPr><p:cNvPr id="72" name="Note" hidden="1"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>${look('p')}<p:txBody><a:bodyPr/><a:p><a:r><a:t>${hiddenWord}</a:t></a:r></a:p></p:txBody></p:sp></p:spTree>`))
     const blankBook = idIn(await boss.do('create', { type: 'spreadsheet', title: 'plain' }))
     await boss.edit(blankBook, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['x', 1]] }, { edit: 'addChart', on: 'Sheet1!D4', kind: 'column', title: 'T', data: { range: 'A1:B1' } }])
     const book = OfficePackage.open(await bytesAt(await boss.do('download', { id: blankBook, format: 'office' }))), drawing = book.paths.find((p) => /^xl\/drawings\/drawing\d+\.xml$/.test(p)) ?? ''
     withPicture(book, 'xl', drawing)
     const anchored = (inside: string): string => `<xdr:oneCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>1</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="1270000" cy="1270000"/>${inside.replaceAll('r:embed', `${r} r:embed`)}<xdr:clientData/></xdr:oneCellAnchor>`
-    put(book, drawing, (text) => text.replace('</xdr:wsDr>', `${anchored(picture('xdr', 70))}${anchored(picture('xdr', 71, ' hidden="1"'))}</xdr:wsDr>`))
+    put(book, drawing, (text) => text.replace('</xdr:wsDr>', `${anchored(picture('xdr', 70))}${anchored(picture('xdr', 73, '', sameCut))}${anchored(picture('xdr', 71, ' hidden="1"'))}</xdr:wsDr>`))
     const made = async (type: string, name: string, pack: OfficePackage): Promise<string> => { const id = idIn(await boss.do('create', { type, title: type, from: await sends(boss, name, pack.save()) })); await sharesWith(boss, id, emailOf(acme, 'vic'), 'viewer'); return id }
     files = { document: await made('document', 'a.docx', paper), deck: await made('deck', 'a.pptx', slides), spreadsheet: await made('spreadsheet', 'a.xlsx', book) }
   }, 120_000)

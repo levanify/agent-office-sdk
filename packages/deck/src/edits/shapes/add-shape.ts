@@ -8,7 +8,7 @@ import { keptXml } from '../../model/parts.ts'
 import { PlaceInput, ShapeName } from '../../model/place-input.ts'
 import { presetNames } from '../../model/preset-names.data.ts'
 import { LookInput, withWholeLook } from '../../model/shape-look.ts'
-import { freeNumber, topOf } from '../../model/shape-tree.ts'
+import { freeName, numberFor, topOf } from '../../model/shape-tree.ts'
 import { ParagraphStyleInput, TextStyleInput, withParagraphStyle, withTextStyle } from '../../model/style-input.ts'
 import { At, changes, newShapeId, slideAt } from '../../model/targets.ts'
 import { bodyText, changeParagraphs, changeRuns, plainText, replaceWhole } from '../../model/text-body.ts'
@@ -25,8 +25,8 @@ export const addShape = defineEdit<DeckReader, Deck>()({
   resolve: (deck, input, context) => {
     const slide = slideAt(deck, input.slide)
     if (isRefusal(slide)) return slide
-    const tree = deck.tree(slide.path), number = freeNumber(tree), isLine = lines.includes(input.kind)
-    const start = { id: newShapeId(context), number, name: input.name ?? `${isLine ? 'Straight Connector' : names.get(input.kind) ?? 'Shape'} ${number - 1}`, description: input.look?.description, position: input.position }
+    const tree = deck.tree(slide.path), id = newShapeId(context), isLine = lines.includes(input.kind)
+    const start = { id, number: numberFor(id, tree), name: input.name ?? freeName(tree, isLine ? 'Straight Connector' : names.get(input.kind) ?? 'Shape'), description: input.look?.description, position: input.position }
     const made = input.kind === 'text' ? newTextBox(start) : isLine ? newLine(start, input.kind) : newPresetShape(start, input.kind), shape = input.look === undefined ? made : withWholeLook(made, input.look)
     const { textStyle, paragraphStyle } = input
     const full = child(shape, 'p:txBody') === undefined ? shape : withBody(shape, (body) => {
@@ -34,7 +34,7 @@ export const addShape = defineEdit<DeckReader, Deck>()({
       const styled = textStyle === undefined ? said : changeRuns(said, all, (s) => withTextStyle(s, textStyle))
       return paragraphStyle === undefined ? styled : changeParagraphs(styled, all, (s) => withParagraphStyle(s, paragraphStyle))
     })
-    return changes([{ kind: 'addShape', slide: slide.id, after: topOf(tree), xml: keptXml(full) }])
+    return changes(deck, [{ kind: 'addShape', slide: slide.id, after: topOf(tree), xml: keptXml(full) }])
   },
   example: { slide: 'Slide 1', kind: 'rect', position: { x: 60, y: 120, width: 240, height: 80, rotation: 0, flipH: false, flipV: false }, text: 'EBITDA up 18%', look: { fill: { theme: 'accent1', lighter: 0.8 }, line: 'none' }, textStyle: { colour: { theme: 'dark1' }, size: 18 } },
 })

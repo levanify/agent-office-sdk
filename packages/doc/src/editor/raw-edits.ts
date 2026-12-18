@@ -47,7 +47,7 @@ export const updateContents = (how: { readonly contents?: string; readonly from?
 export const reviewChanges = (changes: 'all' | readonly string[], accept: boolean, by?: string): RawEdit => said('reviewChanges', { changes, accept, by })
 export const linkTo = (at: string, artifact: string, address: string, part?: Reach, format?: string): RawEdit => said('linkTo', { at, artifact, address, part, format })
 export const updateLinks = (links: 'all' | readonly string[]): RawEdit => said('updateLinks', { links })
-export const removeLink = (at: string): RawEdit => said('removeLink', { at })
+export const removeLink = (at: string): RawEdit => said('removeLink', { at, oldIsFine: true })
 export const addComment = (at: string, text: string): RawEdit => said('addComment', { at, text })
 export const replyToComment = (comment: string, text: string): RawEdit => said('replyToComment', { comment, text })
 export const editComment = (comment: string, text: string): RawEdit => said('editComment', { comment, text })

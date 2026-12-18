@@ -18,7 +18,7 @@ export const moveSlides = defineEdit<DeckReader, Deck>()({
     const section = sectionAfter(deck, after)
     let last = after
     const moves = slides.map((slide): DeckChange => { const change = { kind: 'moveSlide', slide: slide.id, after: last } as const; last = slide.id; return change })
-    return changes([...moves, ...(slides.every((s) => s.section === section) ? [] : [{ kind: 'setSections' as const, sections: deck.sections, slides: slides.map((s) => ({ slide: s.id, section })) }])])
+    return changes(deck, [...moves, ...(slides.every((s) => s.section === section) ? [] : [{ kind: 'setSections' as const, sections: deck.sections, slides: slides.map((s) => ({ slide: s.id, section })) }])])
   },
   example: { slides: ['Slide 1'], where: 'end' },
 })

@@ -1,8 +1,8 @@
 import { frozen, type ArtifactId, type KeptXml, type Recorded, type Role, type StoredEdit } from '@office/core'
-import { chartSigners, isHiddenObject, Margin, type PictureCutter } from '@office/draw'
+import { chartSigners, Margin, type PictureCutter } from '@office/draw'
 import { z } from 'zod'
 import { isClean, mayGo } from '../file/clean-copy.ts'
-import { partsInUse, shownDeck } from '../file/shown-deck.ts'
+import { isShownPlace, partsInUse, shownDeck } from '../file/shown-deck.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
 import { slideAddress } from '../model/address.ts'
 import { DeckChanges, type DeckChange } from '../model/changes.ts'
@@ -10,7 +10,8 @@ import { Deck, type DeckReader } from '../model/deck.ts'
 import { notesOf } from '../model/notes.ts'
 import { readKept } from '../model/parts.ts'
 import { kindOfRelation, referencesIn } from '../model/relations.ts'
-import { everyShape } from '../model/shape-tree.ts'
+import { showsAll } from '../model/shown-shapes.ts'
+import { ShapesSeen, shapesNamed } from './seen-before.ts'
 
 export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter | undefined }
 export interface Guarded { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
@@ -46,20 +47,28 @@ function isOpen(change: DeckChange): boolean {
   }
 }
 const withoutOrigin = (change: DeckChange): DeckChange => { if (change.kind !== 'addSlide') return change; const { notesFrom: _from, ...entry } = change.entry; return { ...change, entry } }
-const touchesHidden = (deck: DeckReader, change: DeckChange): boolean => {
-  if (change.kind !== 'shapePiece' && change.kind !== 'addShape' && change.kind !== 'removeShape' && change.kind !== 'moveShape') return false
-  const named = new Set<string>([...('shape' in change ? [change.shape] : []), ...('group' in change && change.group !== undefined ? [change.group] : []), ...('after' in change && change.after !== undefined ? [change.after] : [])])
-  return (change.kind === 'shapePiece' && change.piece === 'about') || everyShape(deck.tree(deck.slide(change.slide)?.path ?? '')).some((s) => named.has(s.id) && (isHiddenObject(s.element) || s.groups.some(isHiddenObject)))
+function staysSeen(deck: DeckReader, seen: ShapesSeen, change: DeckChange): boolean {
+  if (change.kind === 'shapePiece' && change.piece === 'about') return false
+  if (change.kind === 'slidePiece' && change.piece === 'timing' && !seen.showsSlide(change.slide)) return false
+  if (change.kind === 'addPart' && change.xml !== undefined && !showsAll(readKept(change.xml), deck.size)) return false
+  return !('slide' in change) || shapesNamed(change).every((id) => seen.isSeen(change.slide, id))
 }
-export function changeFor(recorded: Recorded, role: Role, deck?: DeckReader): Recorded | 'open it again' {
+const InComment = z.looseObject({ comment: z.string() }), AtPlace = z.looseObject({ at: z.string() }), OfSource = z.looseObject({ source: AtPlace })
+function commentIsSeen(deck: DeckReader, recorded: unknown): boolean {
+  const on = InComment.safeParse(recorded), own = AtPlace.safeParse(recorded), at = on.success ? deck.margin.comments.find((c) => c.id === on.data.comment)?.at : own.success ? own.data.at : undefined
+  return at !== undefined && isShownPlace(deck, at)
+}
+const marginIsSeen = (deck: DeckReader) => (change: DeckChange): boolean => (change.kind === 'link' ? change.link === undefined || isShownPlace(deck, change.link.at) : change.kind === 'source' ? change.source === undefined || isShownPlace(deck, change.source.at) : true)
+export function changeFor(recorded: Recorded, role: Role, deck: DeckReader): Recorded | 'open it again' {
   if (changes(role)) return recorded
-  const edits: StoredEdit[] = []
+  const edits: StoredEdit[] = [], seen = new ShapesSeen(deck, recorded)
   for (const edit of recorded.edits) {
     if (edit.edit === 'setNotes' || role === 'viewer' && aboutComments.has(edit.edit)) continue
-    if (aboutComments.has(edit.edit) || edit.edit === 'citeSource' || edit.edit === 'removeSource') { edits.push(edit); continue }
+    if (aboutComments.has(edit.edit)) { if (edit.edit === 'deleteComment' || commentIsSeen(deck, edit.recorded)) edits.push(edit); continue }
+    if (edit.edit === 'citeSource' || edit.edit === 'removeSource') { const named = OfSource.safeParse(edit.recorded); if (!named.success || isShownPlace(deck, named.data.source.at)) edits.push(edit); continue }
     const read = DeckChanges.safeParse(edit.recorded)
-    if (!read.success || !read.data.changes.every(isOpen) || (deck !== undefined && read.data.changes.some((c) => touchesHidden(deck, c))) || !isWhole(read.data.changes)) return 'open it again'
-    edits.push({ ...edit, recorded: { ...read.data, changes: read.data.changes.map(withoutOrigin) } })
+    if (!read.success || !read.data.changes.every((c) => isOpen(c) && staysSeen(deck, seen, c)) || !isWhole(read.data.changes)) return 'open it again'
+    edits.push({ ...edit, recorded: { ...read.data, changes: read.data.changes.filter(marginIsSeen(deck)).map(withoutOrigin) } })
   }
   return frozen({ ...recorded, edits, undo: [], resultsBefore: undefined })
 }

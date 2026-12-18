@@ -1,9 +1,8 @@
 import { isRefusal, type Place, type Refusal, type Role } from '@office/core'
-import { hidesNothing, shownDoc } from '../file/shown-doc.ts'
 import { readSpot } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
 import { contentOf, type Content, type TextEntry } from './content.ts'
-import { changes } from './for-role.ts'
+import { readerFor } from './for-role.ts'
 import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry, type PageNumbers } from './outline.ts'
 import { placeAt, placeOf } from './places.ts'
@@ -31,7 +30,7 @@ const marksOf = (doc: DocReader, places: readonly (Place | undefined)[]): Readon
 const blockOf = (doc: DocReader, id: string | undefined): Place | undefined => placeAt(doc, id?.split('/')[0])
 
 export function read(full: DocReader, ask: ReadAsk, pages?: PageNumbers): DocumentPart | Refusal {
-  const doc = changes(ask.role) || ask.what === 'comments' || hidesNothing(full) ? full : shownDoc(full, [])
+  const doc = readerFor(full, ask.role)
   switch (ask.what) {
     case 'outline': {
       const all = outlineOf(doc, ask.place, pages)

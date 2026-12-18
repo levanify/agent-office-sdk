@@ -15,7 +15,7 @@ export const duplicateSlide = defineEdit<DeckReader, Deck>()({
     const source = opened instanceof Deck ? opened : deck, slide = slideAt(source, input.slide)
     if (isRefusal(slide)) return slide
     const after = input.where === undefined ? (source === deck ? slide.id : afterWhat(deck, 'end')) : afterWhat(deck, input.where)
-    return isRefusal(after) ? after : changes(copiedSlide(deck, source, slide, after, context))
+    return isRefusal(after) ? after : changes(deck, copiedSlide(deck, source, slide, after, context))
   },
   example: { slide: 'Slide 1' },
 })

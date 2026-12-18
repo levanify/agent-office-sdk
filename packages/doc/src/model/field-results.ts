@@ -1,4 +1,4 @@
-import { child, element, elementsOf, withChildren, type Element } from '@office/ooxml'
+import { child, element, elementsOf, withAttributes, withChildren, type Element } from '@office/ooxml'
 import { wrappers } from './inline.ts'
 import { nodesAt } from './inline-tree.ts'
 import { runOf } from './text-changes.ts'
@@ -23,9 +23,10 @@ export function fieldSeats(p: Element): readonly FieldSeat[] {
   simple(p)
   return out
 }
-export function withResults(p: Element, results: ReadonlyMap<Element, string>): Element {
+export function withResults(p: Element, results: ReadonlyMap<Element, string>, again = false): Element {
   const seats = fieldSeats(p).filter((f) => results.has(f.start)), drops = new Set(seats.flatMap((f) => f.results.slice(1))), swaps = new Map(seats.flatMap((f) => { const first = f.results[0]; return first === undefined || f.end === undefined ? [] : [[first, results.get(f.start) ?? ''] as const] }))
   const ends = new Map(seats.flatMap((f) => (f.end !== undefined && f.results.length === 0 ? [[f.end, { text: results.get(f.start) ?? '', separated: f.separated }] as const] : [])))
+  const asked = (start: Element): Element => (again && results.has(start) ? withAttributes(start, { 'w:dirty': 'true' }) : start)
   const inRun = (run: Element): readonly Element[] => {
     const look = child(run, 'w:rPr'), out: Element[] = []
     let nodes: Element[] = []
@@ -35,13 +36,13 @@ export function withResults(p: Element, results: ReadonlyMap<Element, string>): 
       if (node === look || drops.has(node)) continue
       if (swap !== undefined) { nodes.push(...elementsOf(runOf(swap, undefined))); continue }
       if (end !== undefined) { flush(); if (!end.separated) out.push(withChildren(run, [...(look === undefined ? [] : [look]), element('w:fldChar', { 'w:fldCharType': 'separate' })])); out.push(runOf(end.text, look)) }
-      nodes.push(node)
+      nodes.push(asked(node))
     }
     flush()
     return out
   }
   const inside = (parent: Element): Element => withChildren(parent, elementsOf(parent).flatMap((c) => {
-    if (c.name === 'w:fldSimple' && results.has(c)) return [withChildren(c, [runOf(results.get(c) ?? '', child(child(c, 'w:r'), 'w:rPr'))])]
+    if (c.name === 'w:fldSimple' && results.has(c)) return [withChildren(asked(c), [runOf(results.get(c) ?? '', child(child(c, 'w:r'), 'w:rPr'))])]
     return c.name === 'w:r' ? inRun(c) : wrappers.has(c.name) ? [inside(c)] : [c]
   }))
   return seats.length === 0 ? p : inside(p)

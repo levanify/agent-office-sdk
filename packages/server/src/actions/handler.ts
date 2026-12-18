@@ -37,7 +37,7 @@ export type IsOpen = (artifact: string, branch: string) => boolean
 export interface Handler<Input> {
   readonly wants?: (input: Input, isOpen: IsOpen) => readonly Wanted[]
   readonly run: (work: Work, call: Call, input: Input) => Promise<Answer | Refusal>
-  readonly suggest?: (work: Work, call: Call, input: Input) => Promise<Answer | Refusal>
+  readonly byAgent?: (work: Work, call: Call, input: Input) => Promise<Answer | Refusal>
   readonly asDraft?: (work: Work, call: Call, input: Input, why: Refusal) => Promise<Answer | Refusal>
   readonly again?: (work: Work, call: Call, input: Input, did: Did) => Promise<Answer | Refusal>
 }
@@ -71,7 +71,7 @@ async function confirmed(work: Work, call: Call, run: (call: Call) => Promise<An
 }
 const onlyAPerson = (): Refusal => refuse('not_allowed', 'Only a person can do this, on our own page')
 export function carry<K extends ActionKind, I extends z.ZodObject, O extends z.ZodObject>(action: Action<K, I, O> & ActionParts<I, O>, handler: Handler<NoInfer<z.output<I>>>): Carried {
-  const run = async (work: Work, call: Call, input: z.output<I>): Promise<Answer | Refusal> => (action.kind === 'person_only' && call.who.kind !== 'web' ? handler.suggest?.(work, call, input) ?? onlyAPerson() : handler.run(work, call, input))
+  const run = async (work: Work, call: Call, input: z.output<I>): Promise<Answer | Refusal> => (action.kind === 'person_only' && call.who.kind !== 'web' ? handler.byAgent?.(work, call, input) ?? onlyAPerson() : handler.run(work, call, input))
   return {
     kind: action.kind,
     read: (raw) => {

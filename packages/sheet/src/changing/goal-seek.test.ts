@@ -22,4 +22,9 @@ it.each<readonly [string, (file: OpenSheet) => void]>([
   const book = openSnapshot(file.save())
   expect([valueAt(book, 'Plan!A2'), valueAt(book, 'Plan!A3')]).toEqual([expect.closeTo(0.8, 9), expect.closeTo(80, 6)])
 })
-it('N12 an input is not looked for behind another edit of the same batch', () => { expect(ask(openSheet(start), number, seek)).toHaveProperty('refusal.refused', 'invalid') })
+it('N12 an input is looked for from what the edits before it in the same batch made', () => {
+  const file = openSheet(start)
+  done(ask(file, { edit: 'setCells', at: 'Plan!A1', values: [[200]] }, seek))
+  const book = openSnapshot(file.save())
+  expect([valueAt(book, 'Plan!A2'), valueAt(book, 'Plan!A3')]).toEqual([expect.closeTo(0.4, 9), expect.closeTo(80, 6)])
+})

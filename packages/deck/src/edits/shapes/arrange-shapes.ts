@@ -51,7 +51,7 @@ export const arrangeShapes = defineEdit<DeckReader, Deck>()({
       list.push(...movedShapes(slide.id, surround, next))
     }
     if (input.order !== undefined) list.push(...reordered(slide.id, surround.slide, new Set(shapes.map((s) => s.shape.id)), input.order))
-    return changes(list)
+    return changes(deck, list)
   },
   example: { shapes: ['Slide 1/Title 1'], align: 'centre', order: 'front' },
 })

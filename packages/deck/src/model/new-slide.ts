@@ -6,7 +6,7 @@ import { order } from './order.data.ts'
 import { replaced } from './pieces.ts'
 import { withChangedText } from './read-body.ts'
 import { placeholderOf } from './shapes.ts'
-import { freeNumber, shapeElements, treeRoot } from './shape-tree.ts'
+import { freeName, numberFor, shapeElements, treeRoot } from './shape-tree.ts'
 import { newShapeId } from './targets.ts'
 import { changeParagraphs, emptyBody, paragraphText, plainText, replaceWhole } from './text-body.ts'
 
@@ -31,12 +31,12 @@ export function withLevels(body: Element, text: string): Element {
   return next
 }
 
-export function placeholderFrom(source: Element, number: number, context: Pick<Context, 'ids'>): Element | undefined {
+export function placeholderFrom(source: Element, on: Element | undefined, beside: number, context: Pick<Context, 'ids'>): Element | undefined {
   const ph = placeholderOf(source)
   if (ph === undefined) return undefined
-  const type = placeholderType(ph)
-  return element('p:sp', { [ownId]: newShapeId(context) }, [
-    element('p:nvSpPr', {}, [element('p:cNvPr', { id: number, name: `${names.get(type) ?? 'Placeholder'} ${number - 1}` }), element('p:cNvSpPr', {}, [element('a:spLocks', { noGrp: '1' })]), element('p:nvPr', {}, [element('p:ph', { type: ph.attributes['type'], orient: ph.attributes['orient'], sz: ph.attributes['sz'], idx: ph.attributes['idx'] })])]),
+  const type = placeholderType(ph), id = newShapeId(context)
+  return element('p:sp', { [ownId]: id }, [
+    element('p:nvSpPr', {}, [element('p:cNvPr', { id: numberFor(id, on), name: freeName(on, names.get(type) ?? 'Placeholder', beside) }), element('p:cNvSpPr', {}, [element('a:spLocks', { noGrp: '1' })]), element('p:nvPr', {}, [element('p:ph', { type: ph.attributes['type'], orient: ph.attributes['orient'], sz: ph.attributes['sz'], idx: ph.attributes['idx'] })])]),
     element('p:spPr'), emptyBody('p:txBody'),
   ])
 }
@@ -52,7 +52,7 @@ export function slideFromLayout(layout: Element, content: SlideContent, neighbou
   for (const source of shapeElements(treeRoot(layout))) {
     const ph = placeholderOf(source), type = ph === undefined ? undefined : placeholderType(ph)
     if (type === undefined || (isFoot(type) && footFrom(neighbour, type) === undefined)) continue
-    const shape = placeholderFrom(source, shapes.length + 2, context)
+    const shape = placeholderFrom(source, undefined, shapes.length, context)
     if (shape === undefined) continue
     if (isFoot(type)) { const like = child(footFrom(neighbour, type), 'p:txBody'); shapes.push(like === undefined ? shape : replaced(shape, ['p:txBody'], [like], order.shape)); continue }
     const text = isTitle(type) ? content.title : content.texts?.[boxes]
@@ -78,9 +78,9 @@ export function ontoLayout(slide: Element, before: Element | undefined, after: E
     return about(shape)
   }
   const tree = treeRoot(slide)
-  let number = freeNumber(slide)
+  let more = 0
   const kept = (tree?.children ?? []).flatMap((c) => { if (typeof c === 'string' || (c.name !== 'p:sp' && c.name !== 'p:pic' && c.name !== 'p:graphicFrame')) return [c]; const next = matched(c); return next === undefined ? [] : [next] })
-  const added = targets.filter((t) => !taken.has(t)).flatMap((t) => { const shape = placeholderFrom(t, number++, context); return shape === undefined ? [] : [shape] })
+  const added = targets.filter((t) => !taken.has(t)).flatMap((t) => { const shape = placeholderFrom(t, slide, more++, context); return shape === undefined ? [] : [shape] })
   const end = kept.findIndex((c) => typeof c !== 'string' && c.name === 'p:extLst')
   const children = end < 0 ? [...kept, ...added] : [...kept.slice(0, end), ...added, ...kept.slice(end)]
   return withChildren(slide, slide.children.map((c) => (typeof c === 'string' || c.name !== 'p:cSld' ? c : withChildren(c, c.children.map((t) => (typeof t === 'string' || t.name !== 'p:spTree' ? t : withChildren(t, children)))))))

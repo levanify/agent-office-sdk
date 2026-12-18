@@ -16,7 +16,7 @@ export const setText = defineEdit<DeckReader, Deck>()({
     const stretch = stretchOf(place.body, input.part, place.found.mark)
     if (isRefusal(stretch)) return stretch
     const text = plainText(input.text), body = input.part === undefined && place.found.mark === undefined ? replaceWhole(place.body, text) : replaceStretch(place.body, stretch, text), lost = lostLinks(deck, place.found, place.body, body)
-    return keepsLinks(lost, input.linksMayGo) ?? changes([bodyChange(place, body), ...lost])
+    return keepsLinks(lost, input.linksMayGo) ?? changes(deck, [bodyChange(place, body), ...lost])
   },
   example: { at: 'Slide 1/Title 1', text: 'Revenue grew 12%' },
 })

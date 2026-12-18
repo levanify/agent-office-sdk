@@ -103,6 +103,8 @@ export function rowFor(making: Making, cells: readonly CellInput[], plans: reado
   return withId(element('w:tr', {}, [settings, ...made]), making.block())
 }
 export function tableFor(making: Making, input: TableInput, room: number): Element | Invalid {
+  const tooMany = making.cells(input.content.length * input.content.reduce((most, r) => Math.max(most, r.length), 0))
+  if (tooMany !== undefined) return tooMany
   const plans = columnPlans(input, room), width = plans.reduce((sum, p) => sum + p.width, 0), { sheet } = making.doc.formatting
   const style = input.style !== undefined ? making.named(input.style, 'table') : sheet.named('Finance Table', 'table')?.id ?? sheet.named('Table Grid', 'table')?.id
   if (isRefusal(style)) return style

@@ -1,4 +1,4 @@
-import { child, elementsOf, isElement, numberAt, withAttributes, withChildren, type Element, type Node } from '@office/ooxml'
+import { at, child, elementsOf, isElement, shareIn, withAttributes, withChildren, type Element, type Node } from '@office/ooxml'
 import { pictureKind, typeOfKind } from './picture-kind.ts'
 import { unpackedPicture } from './unpacked-picture.ts'
 import { withoutMetadata } from './without-metadata.ts'
@@ -11,10 +11,24 @@ const whole: Readonly<Cut> = { left: 0, top: 0, right: 0, bottom: 0 }, sides = [
 const nothing = (): Uint8Array => Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 11, 73, 68, 65, 84, 120, 156, 99, 96, 0, 2, 0, 0, 5, 0, 1, 122, 94, 171, 63, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130])
 
 const fileLike = /[\\/].*\.\w{2,5}$|^[A-Za-z]:\\|^\\\\|^file:|\.(?:png|jpe?g|gif|bmp|tiff?|webp|svg|[ew]mf|heic|pdf|psd)$/i
-const officeCut = (e: Element | undefined): Cut => { const part = (name: string): number => (numberAt(e, name) ?? 0) / 100_000; return { left: part('l'), top: part('t'), right: part('r'), bottom: part('b') } }
-const numberIn = (said: string | undefined): number => { const n = Number.parseFloat(said ?? '0'); return Number.isFinite(n) ? n : 0 }
-const oldPart = (said: string | undefined): number => { const n = numberIn(said); return said?.endsWith('f') === true ? n / 65_536 : said?.endsWith('%') === true ? n / 100 : n }
-const oldCut = (e: Element): Cut => ({ left: oldPart(e.attributes['cropleft']), top: oldPart(e.attributes['croptop']), right: oldPart(e.attributes['cropright']), bottom: oldPart(e.attributes['cropbottom']) })
+type Sides = Readonly<Record<(typeof sides)[number], string>>
+type PartIn = (said: string) => number | undefined
+const officeSides: Sides = { left: 'l', top: 't', right: 'r', bottom: 'b' }, oldSides: Sides = { left: 'cropleft', top: 'croptop', right: 'cropright', bottom: 'cropbottom' }
+const oldPart: PartIn = (said) => {
+  const [, digits, unit] = /^\s*(-?(?:\d+(?:\.\d*)?|\.\d+))\s*(f|%)?\s*$/.exec(said) ?? []
+  return digits === undefined ? undefined : Number(digits) / (unit === 'f' ? 65_536 : unit === '%' ? 100 : 1)
+}
+function cutIn(e: Element | undefined, names: Sides, partIn: PartIn): Cut | undefined {
+  const part = (side: (typeof sides)[number]): number | undefined => { const said = e?.attributes[names[side]]; return said === undefined ? 0 : partIn(said) }
+  const left = part('left'), top = part('top'), right = part('right'), bottom = part('bottom')
+  return left === undefined || top === undefined || right === undefined || bottom === undefined ? undefined : { left, top, right, bottom }
+}
+function beyondShape(cut: Cut, spread: Cut): Cut | undefined {
+  const across = 1 - spread.left - spread.right, down = 1 - spread.top - spread.bottom, wide = 1 - cut.left - cut.right, high = 1 - cut.top - cut.bottom
+  if (across <= 0 || down <= 0 || wide <= 0 || high <= 0) return undefined
+  const lost = (side: number, whole: number, part: number): number => Math.max(0, -side) / whole * part
+  return { left: cut.left + lost(spread.left, across, wide), top: cut.top + lost(spread.top, down, high), right: cut.right + lost(spread.right, across, wide), bottom: cut.bottom + lost(spread.bottom, down, high) }
+}
 const isWhole = (cut: Cut): boolean => sides.every((s) => Math.abs(cut[s]) < 1e-5)
 export const coveredOf = (cut: Cut): { readonly inside: Cut; readonly rest: Cut } => {
   const inside = { left: Math.max(0, cut.left), top: Math.max(0, cut.top), right: Math.max(0, cut.right), bottom: Math.max(0, cut.bottom) }, across = Math.max(1e-6, 1 - inside.left - inside.right), down = Math.max(1e-6, 1 - inside.top - inside.bottom)
@@ -41,16 +55,21 @@ export class ShownPictures {
   constructor(folder: string, cut?: PictureCutter) { this.#folder = folder; this.#cut = cut }
   get made(): ReadonlyMap<string, PicturePart> { return this.#made }
 
-  of(bytes: Uint8Array, cut: Cut = whole): Placed {
-    const known = this.#known.get(bytes) ?? new Map<string, Placed>(), key = sides.map((s) => cut[s]).join(), there = known.get(key)
+  of(bytes: Uint8Array): Placed { return this.#of(bytes, whole) }
+  #of(bytes: Uint8Array, cut: Cut | undefined): Placed {
+    const known = this.#known.get(bytes) ?? new Map<string, Placed>(), key = cut === undefined ? 'unknown' : sides.map((s) => cut[s]).join(), there = known.get(key)
     this.#known.set(bytes, known)
     if (there !== undefined) return there
-    const placed = this.#place(bytes, cut)
+    const placed = cut === undefined ? this.#put(nothing(), whole) : this.#place(bytes, cut)
     known.set(key, placed)
     return placed
   }
   #place(given: Uint8Array, cut: Cut): Placed {
-    const bytes = unpackedPicture(given) ?? given, { inside, rest } = coveredOf(cut), isCut = !isWhole(inside), ready = isCut ? undefined : withoutMetadata(bytes), shown = ready ?? this.#cut?.(given, inside) ?? nothing(), kind = pictureKind(shown) ?? 'png'
+    const bytes = unpackedPicture(given) ?? given, { inside, rest } = coveredOf(cut), isCut = !isWhole(inside), ready = isCut ? undefined : withoutMetadata(bytes), shown = ready ?? this.#cut?.(given, inside) ?? nothing()
+    return this.#put(shown, rest)
+  }
+  #put(shown: Uint8Array, rest: Cut): Placed {
+    const kind = pictureKind(shown) ?? 'png'
     const path = `${this.#folder}/picture${this.#made.size + 1}.${kind === 'jpeg' ? 'jpg' : kind}`
     this.#made.set(path, { bytes: shown, type: typeOfKind(kind) })
     return { path, rest: isWhole(rest) ? whole : rest }
@@ -61,10 +80,13 @@ export class ShownPictures {
       if (isNameOfObject(e.name)) return named(e)
       if (e.name === 'a:blip') return this.#blip(e, whole, read, refer).blip
       if (e.name === 'v:imagedata' || e.name === 'v:fill') return this.#old(e, read, refer)
-      const blip = child(e, 'a:blip'), source = child(e, 'a:srcRect')
-      if (blip === undefined || source === undefined) return e.name.startsWith('v:') && fileLike.test(e.attributes['alt'] ?? '') ? withAttributes(e, { alt: undefined }) : e
-      const made = this.#blip(blip, officeCut(source), read, refer), { rest } = made, part = (n: number): string | undefined => (n === 0 ? undefined : String(Math.round(n * 100_000)))
-      return withChildren(e, e.children.map((c) => (c === blip ? made.blip : c === source ? { ...source, attributes: withAttributes({ ...source, attributes: {} }, { l: part(rest.left), t: part(rest.top), r: part(rest.right), b: part(rest.bottom) }).attributes } : c)))
+      const blip = child(e, 'a:blip'), source = child(e, 'a:srcRect'), fill = at(e, 'a:stretch', 'a:fillRect')
+      if (blip === undefined || (source === undefined && fill === undefined)) return e.name.startsWith('v:') && fileLike.test(e.attributes['alt'] ?? '') ? withAttributes(e, { alt: undefined }) : e
+      const said = cutIn(source, officeSides, shareIn), spread = cutIn(fill, officeSides, shareIn), spills = spread === undefined || sides.some((s) => spread[s] < 0), cut = said === undefined || spread === undefined ? undefined : spills ? beyondShape(said, spread) : said
+      const made = this.#blip(blip, cut, read, refer), { rest } = made, part = (n: number): string | undefined => (n === 0 ? undefined : String(Math.round(n * 100_000)))
+      const cutSource = source === undefined ? undefined : { ...source, attributes: withAttributes({ ...source, attributes: {} }, { l: part(rest.left), t: part(rest.top), r: part(rest.right), b: part(rest.bottom) }).attributes }
+      const within = fill === undefined || !spills ? fill : withAttributes(fill, spread === undefined ? { l: undefined, t: undefined, r: undefined, b: undefined } : Object.fromEntries(sides.filter((s) => spread[s] < 0).map((s) => [officeSides[s], undefined])))
+      return withChildren(e, e.children.map((c) => (c === blip ? made.blip : c === source && cutSource !== undefined ? cutSource : within !== undefined && within !== fill && isElement(c) && c.name === 'a:stretch' ? withChildren(c, c.children.map((d) => (d === fill ? within : d))) : c)))
     }
     const walk = (e: Element): Element => {
       const next = one(e), done = next !== e && (e.name === 'a:blip' || child(next, 'a:blip') !== undefined), children = next.children.flatMap((c): readonly Node[] => (!isElement(c) ? [c] : isHiddenObject(c) ? [] : done && c.name === 'a:blip' ? [c] : [walk(c)]))
@@ -72,12 +94,12 @@ export class ShownPictures {
     }
     return walk(tree)
   }
-  #blip(blip: Element, cut: Cut, read: (reference: string) => Uint8Array | undefined, refer: (path: string) => string): { readonly blip: Element; readonly rest: Cut } {
-    const bytes = read(blip.attributes['r:embed'] ?? ''), placed = bytes === undefined ? undefined : this.of(bytes, cut)
+  #blip(blip: Element, cut: Cut | undefined, read: (reference: string) => Uint8Array | undefined, refer: (path: string) => string): { readonly blip: Element; readonly rest: Cut } {
+    const bytes = read(blip.attributes['r:embed'] ?? ''), placed = bytes === undefined ? undefined : this.#of(bytes, cut)
     return { blip: withChildren(withAttributes(blip, { 'r:embed': placed === undefined ? undefined : refer(placed.path), 'r:link': undefined }), blip.children.filter((c) => !isElement(c) || c.name !== 'a:extLst')), rest: placed?.rest ?? whole }
   }
   #old(e: Element, read: (reference: string) => Uint8Array | undefined, refer: (path: string) => string): Element {
-    const name = ['r:id', 'r:embed', 'o:relid', 'r:pict'].find((n) => e.attributes[n] !== undefined), bytes = name === undefined ? undefined : read(e.attributes[name] ?? ''), placed = bytes === undefined ? undefined : this.of(bytes, oldCut(e)), part = (n: number): string | undefined => (n === 0 ? undefined : String(n))
+    const name = ['r:id', 'r:embed', 'o:relid', 'r:pict'].find((n) => e.attributes[n] !== undefined), bytes = name === undefined ? undefined : read(e.attributes[name] ?? ''), placed = bytes === undefined ? undefined : this.#of(bytes, cutIn(e, oldSides, oldPart)), part = (n: number): string | undefined => (n === 0 ? undefined : String(n))
     const { rest } = placed ?? { rest: whole }
     return withAttributes(e, { 'r:href': undefined, 'o:href': undefined, 'o:title': undefined, src: undefined, ...(name === undefined ? {} : { [name]: placed === undefined ? undefined : refer(placed.path) }), cropleft: part(rest.left), croptop: part(rest.top), cropright: part(rest.right), cropbottom: part(rest.bottom) })
   }

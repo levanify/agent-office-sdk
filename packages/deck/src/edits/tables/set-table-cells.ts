@@ -18,7 +18,7 @@ export const setTableCells = defineEdit<DeckReader, Deck>()({
     const written = input.content === undefined ? { table: place.table, lost: [], linked: [] } : writtenCells(deck, place, range, input.content, context)
     if (isRefusal(written)) return written
     const next = style === undefined ? written.table : mapCells(written.table, (cell, y, x) => (y < range.top || y > range.bottom || x < range.left || x > range.right || (isCovered(cell) && style.borders === undefined && style.fill === undefined) ? cell : withCellStyle(cell, style)))
-    return keepsLinks(written.lost, input.linksMayGo) ?? changes([...tableChanges(place, next), ...written.lost, ...written.linked])
+    return keepsLinks(written.lost, input.linksMayGo) ?? changes(deck, [...tableChanges(place, next), ...written.lost, ...written.linked])
   },
   example: { table: 'Slide 1/Table 3', cells: 'A1:B1', content: [['Year', 'EBITDA']], style: { text: { bold: true } } },
 })

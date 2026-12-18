@@ -1,4 +1,4 @@
-import { plainParagraph, type Bullet, type FontKey, type LineSpacing, type Paragraph, type TabStop, type TextRun } from '@office/draw'
+import { mayOpen, plainParagraph, type Bullet, type FontKey, type LineSpacing, type Paragraph, type TabStop, type TextRun } from '@office/draw'
 import { child, childrenOf, numberAt, type Element } from '@office/ooxml'
 import { inkIn, inkOf, isColour, type Ink, type Palette } from '../model/colour.ts'
 import { fillIn, readFill } from '../model/read-fill.ts'
@@ -42,7 +42,7 @@ const underlineOf = (name: string | undefined): TextRun['underline'] => (name ==
 function linkIn(settings: Element, around: TextAround): string | undefined {
   const reference = readReference(child(settings, 'a:hlinkClick')?.attributes['r:id'])
   if (reference === undefined) return undefined
-  if (reference.external) return reference.target
+  if (reference.external) return mayOpen(reference.target) ? reference.target : undefined
   const number = around.numberOf(reference.target)
   return number === undefined ? undefined : `#${number}`
 }

@@ -1,0 +1,6 @@
+import { expect, it } from 'vitest'
+import { numbersIn } from './unsourced.ts'
+
+it('L06 takes no year for a number without a source', () => {
+  expect(numbersIn('Founded in 1987, listed in 2004, with 310 shops')).toEqual(['310'])
+})

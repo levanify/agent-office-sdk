@@ -1,0 +1,6 @@
+import { expect, it } from 'vitest'
+import { numberText } from './number-text.ts'
+
+it('W02 writes a plain number where there is no circled one', () => {
+  expect([1, 20, 21, 30].map((n) => numberText(n, 'decimalEnclosedCircle'))).toEqual(['①', '⑳', '21', '30'])
+})

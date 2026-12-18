@@ -34,7 +34,7 @@ export const merge = (): Carried => carry(actions.merge, {
   again: (_work, call, input, did) => Promise.resolve(did['status'] === 'needs_review' ? { body: { status: 'needs_review', reviewUrl: addressToReview(call.desk.origin, input.id, input.draft) } } : { body: { ...did } }),
 })
 async function mergeAll(work: Work, call: Call, its: DraftRow, parts: readonly Part[], input: Input): Promise<Answer | Refusal> {
-  const { open, going, toReview } = await compared(work, call, its, parts)
+  const { open, going, decided, toReview } = await compared(work, call, its, parts)
   if (open > 0) return await toReview() ?? { body: { status: 'needs_review', reviewUrl: addressToReview(call.desk.origin, input.id, its.id) }, did: { status: 'needs_review' } }
   const several = parts.length > 1, together = several ? freshId('q') : call.request, done: { readonly id: string; readonly file: string; readonly revision: number }[] = []
   if (several) await work.tx.tell(request.addClosed, { id: together })
@@ -42,7 +42,7 @@ async function mergeAll(work: Work, call: Call, its: DraftRow, parts: readonly P
     const before = await placedLinks(work, part.main.row.id), edits = going.get(part.main.row.id) ?? []
     if (edits.length === 0) continue
     const change = await save(work, part.main, {
-      author: { ...authorOf(call), via: 'merge', request: together, changeId: `${call.changeId}/${part.main.row.id}` }, says: its.why === '' ? 'Merged a draft' : its.why,
+      author: { ...authorOf(call), via: 'merge', request: together, changeId: `${call.changeId}/${part.main.row.id}` }, says: its.why === '' ? 'Merged a draft' : its.why, decided: decided.get(part.main.row.id) ?? [],
       make: (held, _context, settle) => held.file.accept(edits, settle, { allow: (touches) => someoneHolds(held, touches, call.connection) }, 'undo'),
     })
     if (isRefusal(change)) return change

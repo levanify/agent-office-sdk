@@ -7,7 +7,7 @@ import { agoFrom, dayOf, timeOf, useNow } from '../hooks/moment.ts'
 import { useConnection } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
 import { Compare } from './compare.tsx'
-import { grouped, isByAgent, wordsOf, type HistoryGroup } from './history-groups.ts'
+import { decisionOf, grouped, isByAgent, wordsOf, type HistoryGroup } from './history-groups.ts'
 
 interface Shown { readonly id: string; readonly revision: number; readonly mayChange: boolean; readonly onGoTo: (place: string) => void; readonly onClose: () => void }
 interface Comparing { readonly from: number; readonly to: number | undefined; readonly title: string }
@@ -47,5 +47,5 @@ export function HistoryPanel({ id, revision, mayChange, onGoTo, onClose }: Shown
   </Panel>
 }
 function Part({ change, mayChange, off, onBack }: { readonly change: PastChange; readonly mayChange: boolean; readonly off: boolean; readonly onBack: () => void }): ReactNode {
-  return <li><span>{wordsOf(change.says)}</span>{mayChange ? <Press says="Take back" off={off} onPress={onBack} /> : null}</li>
+  return <li><span>{wordsOf(change.says)}{(change.decisions ?? []).map((one) => <small key={`${one.place} ${one.choice}`}>{decisionOf(one)}</small>)}</span>{mayChange ? <Press says="Take back" off={off} onPress={onBack} /> : null}</li>
 }

@@ -1,6 +1,6 @@
 import type { FileHost, PersonHere, RawEdit } from '@office/core'
 import type { FontBook } from '@office/draw'
-import { fillField, Followers, Lifetime, LinkStates, nothingHasKeys, oncePerFrame, onPage, PageFonts, readField, type Scrolled, scrolledTo, scrollTo, takeKeys, watchSize, writeField } from '@office/draw/editor'
+import { fillField, Followers, Lifetime, LinkStates, nothingHasKeys, oncePerFrame, onPage, PageFonts, readField, type Scrolled, scrolledTo, scrollTo, takeKeys, watchSize, writeField, writingElsewhere } from '@office/draw/editor'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
 import type { Cell } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -383,7 +383,7 @@ export class SheetView {
   readonly say = (notice: string | undefined): void => { this.#notice = notice; this.followers.tell('state') }
   readonly openPanel = (panel: PanelName | undefined): void => { this.#panel = panel === this.#panel ? undefined : panel; this.followers.tell('state'); if (this.#panel === undefined) this.takeKeys() }
   readonly openDialog = (dialog: DialogName | undefined): void => { this.#dialog = dialog; this.followers.tell('state'); if (dialog === undefined) this.keysAfterDialog() }
-  readonly keysAfterDialog = (): void => { this.#lifetime.frame(() => { if (this.#dialog === undefined && questionShown(this.#state) === undefined) this.takeKeys() }) }
+  readonly keysAfterDialog = (): void => { this.#lifetime.frame(() => { if (this.#dialog === undefined && questionShown(this.#state) === undefined && !writingElsewhere(this.#field)) this.takeKeys() }) }
   readonly openMenu = (menu: MenuShown | undefined): void => { this.#menu = menu; this.#hover = undefined; this.followers.tell('state'); if (menu === undefined) this.takeKeys() }
   readonly rename = (sheet: SheetId | undefined): void => { this.#renaming = sheet; this.followers.tell('state'); if (sheet === undefined) this.takeKeys() }
   readonly keepCopied = (copied: Copied | undefined): void => { this.#copied = copied; this.followers.tell('state'); this.ask() }

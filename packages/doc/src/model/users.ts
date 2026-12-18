@@ -7,6 +7,7 @@ const named: ReadonlyMap<string, string> = new Map([
   ...['w:pStyle', 'w:rStyle', 'w:tblStyle', 'w:basedOn', 'w:next', 'w:link', 'w:styleLink', 'w:numStyleLink'].map((name) => [name, 'w:style'] as const), ['w:numId', 'w:num'], ['w:abstractNumId', 'w:abstractNum'],
 ])
 const gathered: ReadonlySet<string> = new Set([relationTypes.styles, relationTypes.numbering, relationTypes.settings, relationTypes.footnotes, relationTypes.endnotes])
+export const gathers = (type: string): boolean => gathered.has(type)
 export function namesIn(elements: readonly Element[]): Counts {
   const counts = new Map<string, number>(), one = (key: string): void => { counts.set(key, (counts.get(key) ?? 0) + 1) }
   for (const top of elements) for (const e of everyElement(top)) {

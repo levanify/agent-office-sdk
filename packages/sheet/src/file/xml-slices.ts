@@ -1,15 +1,23 @@
-import { namespaceOf, readXml, writeXml, type Element } from '@office/ooxml'
+import { BrokenXml, namespaceOf, readXml, writeXml, type Element } from '@office/ooxml'
 
 export interface Slice { readonly name: string; readonly text: string }
 export interface Sliced { readonly open: string; readonly children: readonly Slice[]; readonly close: string }
 
+const cutOff = (): never => { throw new BrokenXml('The file ends too early') }
+function behind(text: string, mark: string, from: number): number {
+  const at = text.indexOf(mark, from)
+  return at < 0 ? cutOff() : at + mark.length
+}
 function tagEnd(text: string, from: number): number {
+  if (text.startsWith('<!--', from)) return behind(text, '-->', from)
+  if (text.startsWith('<![CDATA[', from)) return behind(text, ']]>', from)
+  if (text.startsWith('<?', from)) return behind(text, '?>', from)
   for (let i = from; i < text.length; i++) {
     const c = text.charCodeAt(i)
     if (c === 62) return i + 1
-    if (c === 34 || c === 39) i = text.indexOf(text.charAt(i), i + 1)
+    if (c === 34 || c === 39) i = behind(text, text.charAt(i), i + 1) - 1
   }
-  return text.length
+  return cutOff()
 }
 function nameAt(text: string, tag: number): string {
   let i = tag + 1
@@ -20,10 +28,11 @@ export function elementEnd(text: string, start: number): number {
   let i = tagEnd(text, start), deep = text.charCodeAt(i - 2) === 47 ? 0 : 1
   while (deep > 0) {
     const tag = text.indexOf('<', i)
-    if (tag < 0) return text.length
+    if (tag < 0) return cutOff()
+    const next = text.charCodeAt(tag + 1)
     i = tagEnd(text, tag)
-    if (text.charCodeAt(tag + 1) === 47) deep--
-    else if (text.charCodeAt(i - 2) !== 47) deep++
+    if (next === 47) deep--
+    else if (next !== 33 && next !== 63 && text.charCodeAt(i - 2) !== 47) deep++
   }
   return i
 }
@@ -31,9 +40,11 @@ export function elementEnd(text: string, start: number): number {
 export function slicesOf(text: string): Sliced {
   let start = text.indexOf('<')
   while (text.charCodeAt(start + 1) === 63 || text.charCodeAt(start + 1) === 33) start = text.indexOf('<', tagEnd(text, start))
+  if (start < 0) return cutOff()
   const name = nameAt(text, start), open = tagEnd(text, start), close = `</${name}>`
   if (text.charCodeAt(open - 2) === 47) return { open: `${text.slice(0, open - 2).trimEnd()}>`, children: [], close }
   const children: Slice[] = [], end = text.lastIndexOf('</')
+  if (end < open || !text.startsWith(`</${name}`, end) || !text.slice(end + name.length + 2).trimStart().startsWith('>')) return cutOff()
   for (let at = open; at < end;) {
     const tag = text.indexOf('<', at)
     if (tag > at) children.push({ name: '', text: text.slice(at, Math.min(tag, end)) })

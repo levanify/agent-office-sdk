@@ -1,4 +1,4 @@
-import { isRefusal, OpenArtifact, type RawEdit, type Recorded } from '@office/core'
+import { OpenArtifact, type RawEdit, type Recorded } from '@office/core'
 import { doc, type Doc, type DocReader } from '@office/doc'
 import { contextFrom, did, settling, type OpenDocument } from './sample-document.ts'
 
@@ -22,5 +22,5 @@ export function undoneAfter(start: Uint8Array, first: readonly RawEdit[], second
   if (mine === undefined) return { kind: 'refused', reason: 'changed_since' }
   return 'refusal' in mine ? { kind: 'refused', reason: mine.refusal.refused } : { kind: 'undone', file }
 }
-export const textOf = (file: Pick<OpenDocument, 'reader'>): readonly string[] => file.reader.blocks.map((b) => (b.kind === 'paragraph' ? file.reader.inline(b.element).text : '[table]'))
-export { isRefusal }
+export const startWith = (edits: readonly RawEdit[]): Uint8Array => { const file = new OpenArtifact<DocReader, Doc>(doc, doc.empty('Start')); for (const [i, edit] of edits.entries()) did(file, [edit], contextFrom(`s${i}x`)); return file.save() }
+export const linesOf = (file: Pick<OpenDocument, 'reader'>): readonly string[] => file.reader.blocks.map((b) => (b.kind === 'paragraph' ? file.reader.inline(b.element).text : '[table]'))

@@ -1,6 +1,6 @@
 import { placeFrom, type NonEmpty, type Touch } from '@office/core'
 import type { Box } from '../model/address.ts'
-import { cellsIn, contains, crosses, meet, shifted } from '../model/boxes.ts'
+import { cellsIn, contains, crosses, shifted } from '../model/boxes.ts'
 import type { SheetId } from '../model/ids.ts'
 import { boxIn } from '../model/boxes.ts'
 import { placeOfCell } from '../model/place.ts'
@@ -63,8 +63,8 @@ function partlyCovered(sheet: SheetReader, target: Box): WhyNot<'would_split'> |
 export function shiftTouches(book: WorkbookReader, id: SheetId, hole: Box, side: Side): NonEmpty<Touch> {
   const sheet = book.sheet(id), touches = new Touches(book)
   if (sheet === undefined) return [{ uses: placeFrom(id), what: 'existence' }]
-  const { reach } = shiftWay(hole, side), used = usedBox(sheet), touched = meet(reach, { ...used, toRow: Math.max(used.toRow, hole.toRow), toColumn: Math.max(used.toColumn, hole.toColumn) }) ?? hole
-  for (const way of ['writes', 'uses'] as const) touches.boxes(sheet, [touched], way, 'existence')
+  const { reach } = shiftWay(hole, side)
+  for (const way of ['writes', 'uses'] as const) touches.boxes(sheet, [reach], way, 'existence')
   if (side === 'up' || side === 'left') for (const total of totalsOver(book, sheet, [hole])) touches.joins(placeOfCell(total.sheet, total.row, total.column))
   return touches.done({ writes: placeFrom(id), what: 'existence' })
 }

@@ -49,7 +49,7 @@ describe('long chains of edits', () => {
       expect(file.save()).toEqual(after)
       if (step % 5 === 0) { const again = reopened(file.deck); expect([idsAndNames(again), asFile(again)]).toEqual([idsAndNames(file.deck), asFile(file.deck)]) }
       expect(differences(file.deck, openSnapshot(after))).toEqual([])
-      const seen = changeFor(change, 'viewer')
+      const seen = changeFor(change, 'viewer', file.deck)
       if (seen === 'open it again') viewer.file = new TryDeck(snapshotFor(file.deck, 'viewer'))
       else viewer.file.shared.replay(seen)
       expect(textOf(viewer.file)).toBe(textOf(file))

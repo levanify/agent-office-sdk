@@ -1,4 +1,4 @@
-import type { z } from 'zod'
+import { z } from 'zod'
 import type { MustBeReadonly, MustBeRecordable } from './recordable.ts'
 import type { Touch } from './place.ts'
 import type { Address, Amount, ArtifactId, NonEmpty, UserText } from './ids.ts'
@@ -165,13 +165,21 @@ function parts<Reader, Writer extends Reader, Name extends string, Stored, Reaso
   return { name: d.name, version: d.version, stored: d.stored, confirm, again: (file, recorded) => d.apply(file, d.stored.parse(recorded)), own: (recorded) => frozen(d.stored.parse(recorded)) }
 }
 
+const tooMuch = (): Refusal<'invalid'> => refuse('invalid', 'That is more than one edit can hold. Send it in several smaller ones')
+function orTooMuch<T>(resolve: () => T): T | Refusal<'invalid'> {
+  try { return resolve() } catch (error) {
+    if (error instanceof z.ZodError && error.issues.every((i) => i.code === 'too_big')) return tooMuch()
+    throw error
+  }
+}
+
 export function defineEdit<Reader, Writer extends Reader>() {
   return <const Name extends string, Input, Stored, const Reason extends string = never>(d: EditDefinition<Reader, Writer, Name, Input, Stored, Reason>): Edit<Reader, Writer, Name, Input, Stored> => {
     const step = parts<Reader, Writer, Name, Stored, Reason>(d)
     return new FinishedEdit(step, d, (state, raw, context) => {
       const input = d.input.safeParse(raw)
       if (!input.success) return refuse('invalid', problemWith(input.error))
-      const resolved = d.resolve(state, input.data, context)
+      const resolved = orTooMuch(() => d.resolve(state, input.data, context))
       return isRefusal(resolved) ? resolved : step.confirm(state, resolved)
     })
   }

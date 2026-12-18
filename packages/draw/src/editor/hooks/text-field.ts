@@ -26,3 +26,4 @@ export function takeKeys(element: HTMLElement | undefined): void {
   if (element instanceof HTMLTextAreaElement) element.setSelectionRange(element.selectionStart, element.selectionEnd)
 }
 export const nothingHasKeys = (): boolean => document.activeElement === null || document.activeElement === document.body
+export const writingElsewhere = (element: HTMLElement | undefined): boolean => { const { activeElement: active } = document; return active !== element && (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) }

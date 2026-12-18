@@ -1,6 +1,6 @@
-import type { LineSpacing, Paragraph, TabStop, TextRun } from '@office/draw'
+import { mayOpen, type LineSpacing, type Paragraph, type TabStop, type TextRun } from '@office/draw'
 import { child, type Element } from '@office/ooxml'
-import { fieldName, fieldWords, type Field, type Piece } from '../model/inline.ts'
+import { fieldName, fieldWords, pageAskedFor, type Field, type Piece } from '../model/inline.ts'
 import type { BlockId } from '../model/ids.ts'
 import type { ListLabel } from '../model/numbering.ts'
 import type { ParagraphFormat } from '../model/paragraph-format.ts'
@@ -34,12 +34,12 @@ function fieldShown(field: Field, stored: string, { values }: LayoutWork, block:
     case 'NUMPAGES': return values.pages()
     case 'SECTIONPAGES': return values.at(block).sectionPages
     case 'SECTION': return values.at(block).section
-    case 'PAGEREF': return stored === '?' || stored === '' ? values.pageOf(fieldWords(field.code)[1] ?? '') ?? '?' : stored
+    case 'PAGEREF': { const to = pageAskedFor(field) ?? (stored === '?' || stored === '' ? fieldWords(field.code)[1] : undefined); return (to === undefined ? undefined : values.pageOf(to)) ?? (stored === '' ? '?' : stored) }
     default: return stored
   }
 }
 const live: ReadonlySet<string> = new Set(['PAGE', 'NUMPAGES', 'SECTIONPAGES', 'SECTION', 'PAGEREF'])
-const sameField = (a: Piece | undefined, b: Piece): boolean => a?.field !== undefined && a.field.code === b.field?.code && a.field.simple === b.field.simple
+const sameField = (a: Piece | undefined, b: Piece): boolean => a?.field !== undefined && a.field.start === b.field?.start
 
 export function keyOf(p: Element, label: ListLabel | undefined, work: LayoutWork): string {
   const inline = work.doc.inline(p), notes = inline.pieces.filter((x) => x.kind === 'note').map((x) => work.noteNumbers.get(noteKey(x.node)) ?? '').join()
@@ -74,7 +74,7 @@ function build(p: Element, label: ListLabel | undefined, work: LayoutWork): Show
     const look = looks.get(piece.run) ?? formatting.run(piece.run, p, inside)
     looks.set(piece.run, look)
     if (look.hidden) return
-    const url = piece.link === undefined ? undefined : doc.relation(work.path, piece.link.attributes['r:id']), link = url?.external === true ? url.target : undefined
+    const url = piece.link === undefined ? undefined : doc.relation(work.path, piece.link.attributes['r:id']), link = url?.external === true && mayOpen(url.target) ? url.target : undefined
     if ((piece.kind === 'page' || piece.kind === 'column') && work.path !== doc.main) return
     if (piece.kind === 'page' || piece.kind === 'column') { breaks.push({ at, kind: piece.kind }); write('\v', look, piece); return }
     if (piece.kind === 'note') { const id = noteKey(piece.node); notes.push({ at, id }); write(work.noteNumbers.get(id) ?? '', look, piece); return }

@@ -21,7 +21,7 @@ export const setBackground = defineEdit<DeckReader, Deck>()({
     const media = picture === undefined ? undefined : placeMedia(deck, picture.bytes, picture.type)
     const fill = media !== undefined ? stretchedPicture('a:blipFill', media.path) : background === null || (typeof background === 'object' && 'upload' in background) ? undefined : fillElement(background)
     const xml = keptXml(element('piece', {}, fill === undefined ? [] : [element('p:bg', {}, [element('p:bgPr', {}, [fill, element('a:effectLst')])])]))
-    return changes([...(media?.changes ?? []), ...slides.map((s) => ({ kind: 'slidePiece', slide: s.id, piece: 'background', xml }) as const)])
+    return changes(deck, [...(media?.changes ?? []), ...slides.map((s) => ({ kind: 'slidePiece', slide: s.id, piece: 'background', xml }) as const)])
   },
   example: { slides: ['Slide 1'], background: { theme: 'light2' } },
 })

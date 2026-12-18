@@ -50,7 +50,7 @@ describe('what a page loads, and when', () => {
     await opened(page)
     const withDeck = await loads()
     expect(chat.fonts).toEqual([])
-    expect(chat.code).toBeLessThan(180_000)
+    expect(chat.code).toBeLessThan(110_000)
     expect(withSheet.fonts.length).toBeGreaterThan(0)
     expect(withSheet.fonts.length).toBeLessThanOrEqual(3)
     expect(withSheet.code).toBeGreaterThan(chat.code)

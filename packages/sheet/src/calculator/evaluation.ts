@@ -1,5 +1,5 @@
 import type { Scalar } from '../model/cell.ts'
-import type { Calculation } from '../model/workbook.ts'
+import type { Calculation, OfferedResult } from '../model/workbook.ts'
 import { Block, Range, failures, type Value } from '../values/value.ts'
 import { sameScalar } from './agreeing.ts'
 import { steps, type CellNode, type State } from './cell-node.ts'
@@ -22,6 +22,7 @@ export class Evaluation {
   readonly #blocks = new Map<CellNode, Block>()
   readonly #cramped = new Map<CellNode, Block>()
   readonly #answers = new Map<string, Answer>()
+  readonly #offered = new Map<string, Omit<OfferedResult, 'sheet' | 'row' | 'column'>>()
   readonly #drawn = new Map<string, Answer>()
   readonly #onlyExcelCells = new Set<CellNode>()
   readonly #loops = new Set<CellNode>()
@@ -162,10 +163,20 @@ export class Evaluation {
   }
   #put(node: CellNode, state: State, value: Scalar): void { node.state = state; node.value = value }
   #before(node: CellNode): Before { return this.#was.get(node) ?? { state: node.state, value: node.value, relies: node.relies } }
+  readonly offer = (node: CellNode, its: Omit<OfferedResult, 'sheet' | 'row' | 'column'>): void => { if (its.value === undefined) this.#answers.delete(node.name); else this.#offered.set(node.name, its) }
+  readonly savedAnswer = (node: CellNode): Omit<OfferedResult, 'sheet' | 'row' | 'column'> | undefined => { const answer = this.#answers.get(node.name); return answer?.state !== 'saved' || node.state !== 'saved' ? undefined : answer }
+  #takeOffered(node: CellNode): void {
+    const offered = this.#offered.get(node.name)
+    if (offered?.value === undefined) return
+    this.#offered.delete(node.name)
+    const reads = this.#reads?.fingerprint(node) ?? ''
+    if (offered.reads === undefined || offered.reads === reads) this.#answers.set(node.name, { reads, state: 'saved', value: offered.value })
+  }
   #askExcel(node: CellNode): void {
     const was = this.#before(node)
     this.#blocks.delete(node)
     this.#onlyExcelCells.add(node)
+    this.#takeOffered(node)
     if (this.#mood === 'opening') {
       if (was.state === 'none') this.#put(node, 'missing', null)
       else this.#put(node, was.state === 'calculated' && node.kind !== 'data table' ? 'saved' : was.state, was.value)

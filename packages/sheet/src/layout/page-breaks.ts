@@ -5,8 +5,10 @@ import type { Lines } from './lines.ts'
 export interface Span { readonly from: number; readonly to: number }
 export interface SheetPage { readonly rows: Span; readonly columns: Span }
 export interface Repeated { readonly rows: Span | undefined; readonly columns: Span | undefined }
+export class TooMuchToDraw extends Error {}
 export interface Room { readonly width: number; readonly height: number }
 
+const mostPages = 20_000, mostCells = 5_000_000, longOf = ({ from, to }: Span): number => to - from + 1
 function split(lines: Lines, { from, to }: Span, room: number, breaks: ReadonlySet<number>, repeated: Span | undefined): readonly Span[] {
   const spans: Span[] = [], again = repeated === undefined ? 0 : lines.end(repeated.to) - lines.start(repeated.from)
   for (let start = from; start <= to;) {
@@ -25,6 +27,8 @@ function split(lines: Lines, { from, to }: Span, room: number, breaks: ReadonlyS
 }
 export function pagesFor(area: Box, page: Page, rows: Lines, columns: Lines, room: Room, scale: number, repeated: Repeated, breaks: { readonly rows: ReadonlySet<number>; readonly columns: ReadonlySet<number> }): readonly SheetPage[] {
   const down = split(rows, { from: area.fromRow, to: area.toRow }, room.height / scale, breaks.rows, repeated.rows), across = split(columns, { from: area.fromColumn, to: area.toColumn }, room.width / scale, breaks.columns, repeated.columns)
+  if (down.length * across.length > mostPages) throw new TooMuchToDraw(`This would take ${down.length * across.length} pages. Choose a smaller range`)
+  if (down.reduce((most, d) => Math.max(most, longOf(d)), 0) * across.reduce((most, a) => Math.max(most, longOf(a)), 0) > mostCells) throw new TooMuchToDraw('There are too many cells on one page. Choose a smaller range')
   return page.overThenDown ? down.flatMap((d) => across.map((a) => ({ rows: d, columns: a }))) : across.flatMap((a) => down.map((d) => ({ rows: d, columns: a })))
 }
 export function scaleThatFits(area: Box, page: Page, rows: Lines, columns: Lines, room: Room, repeated: Repeated): number {

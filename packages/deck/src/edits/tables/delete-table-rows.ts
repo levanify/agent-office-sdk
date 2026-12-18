@@ -15,7 +15,7 @@ export const deleteTableRows = defineEdit<DeckReader, Deck>()({
     if (isRefusal(place)) return place
     const now = rowsOf(place.table).length
     if (input.rows.some((n) => n > now)) return refuse('invalid', `That table has ${now} rows`)
-    return gone.size === now ? refuse('invalid', 'That would remove every row. Delete the table instead') : changes(tableChanges(place, withoutRows(place.table, gone)))
+    return gone.size === now ? refuse('invalid', 'That would remove every row. Delete the table instead') : changes(deck, tableChanges(place, withoutRows(place.table, gone)))
   },
   example: { table: 'Slide 1/Table 3', rows: [2] },
 })

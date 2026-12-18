@@ -21,9 +21,11 @@ export const insertTableRows = defineEdit<DocReader, Doc>()({
     const now = rowsOf(at.element).length, count = Math.max(input.count ?? 1, input.content?.length ?? 0), making = new Making(doc, context, doc.storyOf(at.id)?.path)
     if (input.before > now + 1) return refuse('invalid', `That table has ${now} rows`)
     if (now + count > 32_767) return refuse('invalid', 'Word allows at most 32,767 rows in a table')
+    const tooMany = making.cells(count * columnCount(at.element))
+    if (tooMany !== undefined) return tooMany
     const rows = newRows(at.element, input.before - 1, count, making.block)
     if (input.content === undefined) return making.steps(rowsPut(doc, at, input.before - 1, rows))
-    const written = writtenInto(making, onlyRows(at.element, rows), { top: 0, bottom: count - 1, left: 0, right: columnCount(at.element) - 1 }, input.content, undefined)
+    const written = writtenInto(making, onlyRows(at.element, rows), { top: 0, bottom: count - 1, left: 0, right: columnCount(at.element) - 1 }, input.content, undefined, input.before - 1)
     return isRefusal(written) ? written : making.steps(rowsPut(doc, at, input.before - 1, rowsOf(written)))
   },
   example: { table: 'table 1', before: 2, content: [['2024', '98']] },

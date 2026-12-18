@@ -1,13 +1,24 @@
 import { showsPictureOrHides } from '@office/draw'
 import { elementsOf, everyElement, type Element } from '@office/ooxml'
+import { readSpot } from './address.ts'
 import { nothingToHide, opensOutside, settingStays, typeStays } from './clean-tree.ts'
 import type { DocReader } from './doc.ts'
 import type { BlockId } from './ids.ts'
-import { keyOf, readBlocks, readKept, type Step } from './steps.ts'
+import { keyOf, readKept, type Step } from './steps.ts'
 import { idsIn } from './story.ts'
 import { idOf } from './tree.ts'
 
 const vanishes = (e: Element): boolean => [...everyElement(e)].some((x) => x.name === 'w:vanish')
+const edges: ReadonlySet<string> = new Set(['w:headerReference', 'w:footerReference']), marks: ReadonlySet<string> = new Set(['w:footnoteReference', 'w:endnoteReference']), notes: ReadonlyMap<string, string> = new Map([['w:footnote', 'w:footnoteReference'], ['w:endnote', 'w:endnoteReference']])
+const named = (blocks: readonly Element[]): ReadonlySet<string> => new Set(blocks.flatMap((b) => [...everyElement(b)]).flatMap((e) => [...(marks.has(e.name) ? [`${e.name} ${e.attributes['w:id'] ?? ''}`] : []), ...Object.entries(e.attributes).flatMap(([name, value]) => (name.startsWith('r:') ? [`${edges.has(e.name) ? 'edge' : 'relation'} ${value}`] : []))]))
+const notesIn = (blocks: readonly Element[]): readonly string[] => blocks.flatMap((b) => [...everyElement(b)]).flatMap((e) => { const mark = notes.get(e.name); return mark === undefined ? [] : [`${mark} ${e.attributes['w:id'] ?? ''}`] })
+function usesTheSame(doc: DocReader, steps: readonly Step[]): boolean {
+  const there = steps.flatMap((s) => (s.kind === 'instead' ? [s.of] : s.kind === 'take' ? s.ids : [])).flatMap((id) => doc.find(id) ?? []), next = steps.flatMap((s) => (s.kind === 'instead' ? [doc.treeOf(s)] : s.kind === 'put' ? elementsOf(doc.treeOf(s)) : s.kind === 'part' && s.part?.xml !== undefined ? [readKept(s.part.xml)] : []))
+  const before = named(there), after = named(next), brought = new Set([...notesIn(next), ...steps.flatMap((s) => (s.kind === 'relation' && s.to !== null ? [`edge ${s.id}`, `relation ${s.id}`] : []))]), taken = new Set(notesIn(there))
+  const stay = new Set(next.flatMap(idsIn)), gone = new Set(there.flatMap(idsIn).filter((id) => !stay.has(id))), released = new Set(steps.flatMap((s) => ((s.kind === 'link' && s.link === null) || (s.kind === 'source' && s.source === null) ? [String(s.id)] : [])))
+  return [...after].every((x) => before.has(x) || brought.has(x)) && [...before].every((x) => after.has(x) || x.startsWith('relation ') || taken.has(x)) &&
+    [...doc.margin.links, ...doc.margin.sources].every((x) => { const block = readSpot(x.at)?.block; return block === undefined || !gone.has(block) || released.has(x.id) })
+}
 const textOfPart = /\.(header|footer|footnotes|endnotes)\+xml$/
 
 export function shownToAll(doc: DocReader, steps: readonly Step[]): boolean {
@@ -27,20 +38,25 @@ export function shownToAll(doc: DocReader, steps: readonly Step[]): boolean {
   }
   const pathOf = (id: BlockId): string => doc.storyOf(id)?.path ?? doc.main
   const make = (path: string, blocks: readonly Element[]): boolean => { for (const b of blocks) for (const id of idsIn(b)) made.add(id); return blocks.every((b) => open(path, b)) }
+  const holds = (at: string): boolean => { const block = readSpot(at)?.block; return block !== undefined && (made.has(block) || beside(block)) }
   const isShown = (step: Step): boolean => {
     switch (step.kind) {
-      case 'instead': return beside(step.of) && make(pathOf(step.of), [readKept(step.xml)])
+      case 'instead': return beside(step.of) && make(pathOf(step.of), [doc.treeOf(step)])
       case 'take': return step.ids.every(beside)
-      case 'put': return beside(step.after ?? step.inside) && beside(step.inside) && make(pathOf(step.inside), readBlocks(step.xml))
-      case 'part': return step.part === null || (typeStays(step.part.type) && step.part.relations.every(stays) && step.part.xml !== undefined && ( textOfPart.test(step.part.type) ? make(step.path, [readKept(step.part.xml)]) : !vanishes(readKept(step.part.xml))))
-      case 'relation': return (step.to === null || stays(step.to)) && (added.has(step.path) || typeStays(doc.part(step.path)?.type))
+      case 'move': return beside(step.after ?? step.inside) && beside(step.inside) && step.ids.every((id) => beside(id) && pathOf(id) === pathOf(step.inside))
+      case 'put': return beside(step.after ?? step.inside) && beside(step.inside) && make(pathOf(step.inside), elementsOf(doc.treeOf(step)))
+      case 'part': return step.part === null ? step.shared === undefined : (typeStays(step.part.type) && step.part.relations.every(stays) && step.part.xml !== undefined && ( textOfPart.test(step.part.type) ? make(step.path, [readKept(step.part.xml)]) : !vanishes(readKept(step.part.xml))))
+      case 'relation': return (step.to === null ? step.shared === undefined : stays(step.to)) && (added.has(step.path) || typeStays(doc.part(step.path)?.type))
       case 'slot': {
+        if (step.xml === null && step.shared !== undefined) return false
         const tree = doc.tree(step.path), old = tree === undefined ? undefined : elementsOf(tree).find((e) => keyOf(e) === step.key), next = step.xml === null ? undefined : readKept(step.xml)
-        return typeStays(doc.part(step.path)?.type) && (step.path !== doc.related('settings') || settingStays(step.key)) && [old, next].every((e) => e === undefined || !vanishes(e))
+        return typeStays(doc.part(step.path)?.type) && (step.path !== doc.related('settings') || (settingStays(step.key) && step.key !== 'w:evenAndOddHeaders')) && [old, next, step.path === doc.related('styles') ? tree : undefined].every((e) => e === undefined || !vanishes(e))
       }
-      case 'link': case 'source': case 'title': return true
+      case 'link': return step.link === null || holds(step.link.at)
+      case 'source': return step.source === null || holds(step.source.at)
+      case 'title': return true
       case 'chart': return false
     }
   }
-  return steps.every(isShown)
+  return usesTheSame(doc, steps) && steps.every(isShown)
 }

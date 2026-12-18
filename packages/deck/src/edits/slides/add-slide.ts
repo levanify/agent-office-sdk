@@ -24,7 +24,7 @@ export const addSlide = defineEdit<DeckReader, Deck>()({
     const made = slideFromLayout(tree, input, neighbour === undefined ? undefined : deck.tree(neighbour.path), context)
     if ((input.texts?.length ?? 0) > made.boxes) return refuse('invalid', `"${layout.name}" has ${made.boxes} boxes for text, and there are ${input.texts?.length ?? 0} texts`)
     if (input.title !== undefined && !made.title) return refuse('invalid', `"${layout.name}" has no title`)
-    return changes([addingPart(path, treePart(slideType, made.tree, [layoutRelation(layout.path)])), addingSlide(deck, id, after), ...(input.notes === undefined || input.notes === '' ? [] : newNotes(deck, path, 'rIdNotes1', input.notes, context))])
+    return changes(deck, [addingPart(path, treePart(slideType, made.tree, [layoutRelation(layout.path)])), addingSlide(deck, id, after), ...(input.notes === undefined || input.notes === '' ? [] : newNotes(deck, path, 'rIdNotes1', input.notes, context))])
   },
   example: { layout: 'Title and Content', where: 'end', title: 'Summary', texts: ['Revenue grew 12%\nMargins held'] },
 })

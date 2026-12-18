@@ -1,5 +1,5 @@
 import { Amount, isRefusal, refuse, UserText, type Context, type Refusal } from '@office/core'
-import { LinkId, linkFrom, type LinkedNumber } from '@office/draw'
+import { LinkId, linkFrom, mayOpen, type LinkedNumber } from '@office/draw'
 import { element, elementsOf, type Element } from '@office/ooxml'
 import { writeSpot } from './address.ts'
 import { base64 } from './base64.ts'
@@ -19,8 +19,8 @@ import { runOf } from './text-changes.ts'
 
 type SlotKind = 'styles' | 'numbering' | 'settings'
 type PartKind = 'styles' | 'numbering' | 'settings' | 'footnotes' | 'header' | 'footer'
-const safe = /^(https?:\/\/|mailto:|tel:)/i
 const relationName = (path: string, type: string, target: string): SlotKey => SlotKey.parse(`r${sharedName(`${path} ${type} ${target}`)}`)
+const mostCells = 60_000
 const nobody = Amount.parse(0)
 const plainName = (name: string): string => name.trim().toLowerCase().replaceAll(/\s+/g, ' ')
 
@@ -28,6 +28,7 @@ export class Making {
   readonly doc: DocReader
   readonly context: Context
   #path: string
+  #cells = 0
   readonly #before: Step[] = []
   readonly #after: Step[] = []
   readonly #changed = new Map<BlockId, Element>()
@@ -46,6 +47,10 @@ export class Making {
     return { steps, ...(count === undefined ? {} : { count: Amount.parse(count) }), ...(shownToAll(this.doc, steps) ? { shown: 'to all' } : {}) }
   }
   readonly block = (): BlockId => newBlockId(this.context)
+  readonly cells = (more: number): Invalid | undefined => {
+    this.#cells += more
+    return this.#cells <= mostCells ? undefined : refuse('invalid', `That adds ${this.#cells} table cells, and one edit can add ${mostCells} at most. Make the table with its first rows, and add the others with insertTableRows`)
+  }
   readonly number = (): string => `x${fresh(this.context)}`
   readonly later = (step: Step): void => { this.#after.push(step) }
   readonly before = (step: Step): void => { this.#before.push(step) }
@@ -96,12 +101,11 @@ export class Making {
     return refuse('invalid', `There is no style "${name}". There are: ${sheet.all.filter((s) => s.kind === kind && s.shown).map((s) => s.name).slice(0, 40).join(', ')}`)
   }
   readonly list = (kind: ListKind): string => {
-    const bullets = typeof kind === 'string' || 'sign' in kind, definition = `d${hashOf(JSON.stringify(kind)).toString(36)}`, { numbering } = this.doc.formatting
-    const use = bullets ? `u${definition}` : `u${fresh(this.context)}`
-    if (bullets && numbering.has(use)) return use
-    const known = bullets ? undefined : this.#numbered.get(definition)
+    const bullets = typeof kind === 'string' || 'sign' in kind, look = hashOf(JSON.stringify(kind)).toString(36), { numbering } = this.doc.formatting, known = bullets ? undefined : this.#numbered.get(look)
     if (known !== undefined) return known
-    if (!bullets) this.#numbered.set(definition, use)
+    const definition = bullets ? `d${look}` : `d${fresh(this.context)}`, use = `u${definition}`
+    if (bullets && numbering.has(use)) return use
+    if (!bullets) this.#numbered.set(look, use)
     if (!this.#hasDefinition(definition)) this.needs('numbering', listDefinition(kind, definition, this.theme))
     this.needs('numbering', listUse(use, definition, bullets ? new Map() : new Map([[0, typeof kind === 'object' && 'numbers' in kind ? kind.from ?? 1 : 1]])))
     return use
@@ -120,7 +124,7 @@ export class Making {
     return use
   }
   readonly hyperlink = (to: string, runs: readonly Element[]): Element | Invalid => {
-    if (safe.test(to)) return element('w:hyperlink', { 'r:id': this.relate(relationTypes.hyperlink, to, true), 'w:history': '1' }, runs)
+    if (mayOpen(to)) return element('w:hyperlink', { 'r:id': this.relate(relationTypes.hyperlink, to, true), 'w:history': '1' }, runs)
     return refuse('invalid', 'A link leads to a web page (https://), an email address (mailto:), a telephone number (tel:) or a place in this document. Others could run something')
   }
   readonly linked = ({ artifact, address, format, oldIsFine }: LinkedNumber, look: Element | undefined, block: BlockId): Element | Refusal<'invalid'> => {

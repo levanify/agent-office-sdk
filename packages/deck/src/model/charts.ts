@@ -12,7 +12,7 @@ import { newChartFrame } from './new-shape.ts'
 import { bytesPart, keptXml, readKept, treePart } from './parts.ts'
 import { onSlide, plain, readTransform, transformOf } from './position.ts'
 import { readReference, referenceTo, relationTypes, targetIn } from './relations.ts'
-import { changeShape, freeNumber, numberOfShape, shapeAt, topOf } from './shape-tree.ts'
+import { changeShape, freeName, numberFor, numberOfShape, shapeAt, topOf } from './shape-tree.ts'
 import { chartReference, placeholderOf, textBodyOf, type ShapeView } from './shapes.ts'
 import { newShapeId, shapeAtAddress, slideAt } from './targets.ts'
 import { bodyText } from './text-body.ts'
@@ -26,7 +26,7 @@ const beside = (chart: Element): Beside => ({ workbook: targetIn(child(chart, 'c
 const partIn = (frame: Element): string | undefined => { const r = readReference(chartReference(frame)); return r === undefined || r.external ? undefined : r.target }
 const pointingAt = (chart: Element, name: string, id: string): Element => withChildren(chart, chart.children.map((c) => (isElement(c) && c.name === name ? withAttributes(c, { 'r:id': id }) : c)))
 const sameBytes = (a: Uint8Array, b: Uint8Array): boolean => a === b || (a.length === b.length && a.every((x, i) => x === b[i]))
-const amount = (n: number): Amount => Amount.parse(n)
+const amount = (n: number): Amount => Amount.parse(n), seenTop = 'office:above'
 
 export class DeckCharts implements ChartWriter<string> {
   readonly #deck: Deck
@@ -60,9 +60,9 @@ export class DeckCharts implements ChartWriter<string> {
     if (isRefusal(box)) return box
     const { width, height } = deck.size, whole = box?.frame ?? { x: width * 0.06, y: height * 0.24, width: width * 0.88, height: height * 0.66 }
     const place = { x: wanted.x ?? whole.x, y: wanted.y ?? whole.y, width: wanted.width ?? whole.width, height: wanted.height ?? whole.height }
-    const id = box?.shape.id ?? newShapeId(context), number = box === undefined ? freeNumber(tree) : Number(numberOfShape(box.shape.element)), name = wanted.name ?? `Chart ${number - 1}`
-    const frame = newChartFrame({ id, number, name, description: undefined, position: plain(place) }, element('c:chart', { 'r:id': referenceTo(relationTypes.chart, this.#freePath('charts/chart', id, 'xml')) }), box?.placeholder)
-    return { at: UserText.parse(`${slide.id}/${id}`), within: UserText.parse(slide.id), name: UserText.parse(name), x: amount(place.x), y: amount(place.y), width: amount(place.width), height: amount(place.height), kept: keptXml(frame) }
+    const id = box?.shape.id ?? newShapeId(context), number = box === undefined ? numberFor(id, tree) : Number(numberOfShape(box.shape.element)), name = wanted.name ?? freeName(tree, 'Chart')
+    const frame = newChartFrame({ id, number, name, description: undefined, position: plain(place) }, element('c:chart', { 'r:id': referenceTo(relationTypes.chart, this.#freePath('charts/chart', id, 'xml')) }), box?.placeholder), top = topOf(tree)
+    return { at: UserText.parse(`${slide.id}/${id}`), within: UserText.parse(slide.id), name: UserText.parse(name), x: amount(place.x), y: amount(place.y), width: amount(place.width), height: amount(place.height), kept: keptXml(box !== undefined || top === undefined ? frame : withAttributes(frame, { [seenTop]: top })) }
   }
   #emptyBox(address: string): { readonly shape: ShapeView; readonly placeholder: Element; readonly frame: Pick<ReturnType<typeof readTransform>, 'x' | 'y' | 'width' | 'height'> } | Refusal<'invalid'> {
     const place = shapeAtAddress(this.#deck, address)
@@ -105,10 +105,10 @@ export class DeckCharts implements ChartWriter<string> {
   readonly add = (seat: ChartSeat, files: ChartFiles): KeptXml | undefined => {
     const deck = this.#deck, slide = deck.slide(SlideId.parse(seat.within)), tree = slide === undefined ? undefined : deck.tree(slide.path)
     if (slide === undefined || tree === undefined || seat.kept === undefined) return undefined
-    const id = ShapeId.parse(seat.at.split('/')[1]), was = shapeAt(tree, id), frame = readKept(seat.kept), path = partIn(frame)
+    const id = ShapeId.parse(seat.at.split('/')[1]), was = shapeAt(tree, id), kept = readKept(seat.kept), top = ShapeId.safeParse(kept.attributes[seenTop]), frame = withAttributes(kept, { [seenTop]: undefined }), path = partIn(frame)
     if (path === undefined) return undefined
     this.#write(path, id, files)
-    if (was === undefined) applyChanges(deck, { changes: [{ kind: 'addShape', slide: slide.id, after: topOf(tree), xml: seat.kept }] })
+    if (was === undefined) applyChanges(deck, { changes: [{ kind: 'addShape', slide: slide.id, ...(top.success ? { after: top.data, before: 'end' as const } : { after: topOf(tree) }), xml: keptXml(frame) }] })
     else deck.putTree(slide.path, changeShape(tree, id, () => frame))
     return was === undefined ? undefined : keptXml(was)
   }

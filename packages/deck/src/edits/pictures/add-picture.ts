@@ -11,7 +11,7 @@ import { ShapeName } from '../../model/place-input.ts'
 import { plain } from '../../model/position.ts'
 import { ownPosition } from '../../model/moving.ts'
 import { pieceChange } from '../../model/shape-changes.ts'
-import { freeNumber, numberOfShape, topOf } from '../../model/shape-tree.ts'
+import { freeName, numberFor, numberOfShape, topOf } from '../../model/shape-tree.ts'
 import { placeholderOf, textBodyOf } from '../../model/shapes.ts'
 import { At, changes, newShapeId, shapeAtAddress, slideAt } from '../../model/targets.ts'
 import { bodyText } from '../../model/text-body.ts'
@@ -28,19 +28,19 @@ export const addPicture = defineEdit<DeckReader, Deck>()({
     const picture = uploadedPicture(context, input.upload), slide = slideAt(deck, input.at)
     if (isRefusal(slide)) return slide
     if (isRefusal(picture)) return picture
-    const media = placeMedia(deck, picture.bytes, picture.type), tree = deck.tree(slide.path), number = freeNumber(tree), natural = picture
+    const media = placeMedia(deck, picture.bytes, picture.type), tree = deck.tree(slide.path), id = newShapeId(context), natural = picture
     if (input.at.includes('/') || input.at.startsWith('s_')) {
       const place = shapeAtAddress(deck, input.at), around = surroundings(deck, slide.path)
       if (isRefusal(place)) return place
       const ph = placeholderOf(place.shape.element), frame = around === undefined ? undefined : ownPosition(around, place.shape.element)
       if (ph === undefined || place.shape.element.name !== 'p:sp' || bodyText(textBodyOf(place.shape.element)) !== '' || frame === undefined) return refuse('invalid', `"${place.shape.name}" is not an empty box of the layout. Name the slide instead`)
       const fitted = intoBox(natural, frame, ph.attributes['type'] === 'pic'), made = newPicture({ id: place.shape.id, number: Number(numberOfShape(place.shape.element)), name: place.shape.name, description: input.description, position: plain(fitted.frame) }, withCrop(stretchedPicture('p:blipFill', media.path), fitted.crop))
-      return changes([...media.changes, pieceChange(slide.id, place.shape.id, 'all', withPlaceholder(made, ph))])
+      return changes(deck, [...media.changes, pieceChange(slide.id, place.shape.id, 'all', withPlaceholder(made, ph))])
     }
     const { width, height } = deck.size, shrink = Math.min(1, width / natural.width, height / natural.height), given = input.position
     const across = given?.width ?? (given?.height === undefined ? natural.width * shrink : (natural.width * given.height) / natural.height), down = given?.height ?? (given?.width === undefined ? natural.height * shrink : (natural.height * given.width) / natural.width)
-    const shape = newPicture({ id: newShapeId(context), number, name: input.name ?? `Picture ${number - 1}`, description: input.description, position: plain({ x: given?.x ?? (width - across) / 2, y: given?.y ?? (height - down) / 2, width: across, height: down }) }, stretchedPicture('p:blipFill', media.path))
-    return changes([...media.changes, { kind: 'addShape', slide: slide.id, after: topOf(tree), xml: keptXml(shape) }])
+    const shape = newPicture({ id, number: numberFor(id, tree), name: input.name ?? freeName(tree, 'Picture'), description: input.description, position: plain({ x: given?.x ?? (width - across) / 2, y: given?.y ?? (height - down) / 2, width: across, height: down }) }, stretchedPicture('p:blipFill', media.path))
+    return changes(deck, [...media.changes, { kind: 'addShape', slide: slide.id, after: topOf(tree), xml: keptXml(shape) }])
   },
   example: { at: 'Slide 1', upload: 'u_logo', description: 'The company logo', position: { x: 60, y: 60, width: 120 } },
 })

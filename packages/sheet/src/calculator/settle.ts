@@ -98,7 +98,6 @@ export function putResults(book: Workbook, results: unknown): void {
       places.push({ sheet, row, column })
       if (cell[2] === '?') {
         unsure.push({ sheet, row, column })
-        if (spill !== undefined && book.sheet(sheet)?.cell(row, column)?.spilledFrom !== undefined) book.putSpill(sheet, row, column, spill.from, undefined)
         if (spill !== undefined) book.putSpillArea(sheet, row, column, spill.area)
         continue
       }

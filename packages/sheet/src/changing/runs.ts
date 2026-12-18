@@ -2,7 +2,7 @@ import type { LastingNumberOf } from '@office/core'
 import { z } from 'zod'
 import { runsOf, type Axis, type AxisReader, type Run } from '../model/axis.ts'
 import { ColumnKey, RowKey } from '../model/ids.ts'
-import { largest } from '../values/extremes.ts'
+import { largest } from '../model/extremes.ts'
 
 export const RowRuns = z.lazy(() => runsOf(RowKey))
 export const ColumnRuns = z.lazy(() => runsOf(ColumnKey))

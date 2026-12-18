@@ -22,7 +22,7 @@ export const linkTo = defineEdit<DeckReader, Deck>()({
     const number = numberShown(context, anchorOf({ slide: place.slide, shape: place.shape, ...(found.cell === undefined ? {} : { cell: found.cell }) }), asked)
     if (isRefusal(number)) return number
     const next = putInside(body, stretch, number.field)
-    return next === undefined ? refuse('invalid', 'A linked number stands in one paragraph') : changes([bodyChange(place, next), ...lostLinks(deck, found, body, next), number.change])
+    return next === undefined ? refuse('invalid', 'A linked number stands in one paragraph') : changes(deck, [bodyChange(place, next), ...lostLinks(deck, found, body, next), number.change])
   },
   example: { at: 'Slide 1/Title 1', part: { from: 0, to: 0 }, artifact: 'a_1', address: 'Model!C12' },
 })

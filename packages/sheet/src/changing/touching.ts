@@ -44,7 +44,7 @@ export class Touches {
     if (sheet === undefined) return
     const at = list.flatMap((c) => { const row = sheet.rows.positionOf(c.row), column = sheet.columns.positionOf(c.column); return row === undefined || column === undefined ? [] : [{ ...c, at: { fromRow: row, toRow: row, fromColumn: column, toColumn: column }, was: sheet.cell(c.row, c.column) }] })
     this.boxes(sheet, at.map((c) => c.at), 'writes', 'content')
-    this.tables(sheet, (box) => at.some((c) => c.at.fromRow === box.toRow + 1 && c.at.fromColumn >= box.fromColumn && c.at.fromColumn <= box.toColumn))
+    this.tables(sheet, (box) => at.some((c) => crosses(c.at, { ...box, toRow: box.fromRow }) || crosses(c.at, { ...box, fromRow: box.toRow + 1, toRow: box.toRow + 1 }) || crosses(c.at, { ...box, fromColumn: box.toColumn + 1, toColumn: box.toColumn + 1 })))
     this.boxes(sheet, at.filter(counts).map((c) => c.at), 'uses', 'meaning')
     this.#comeOrGo(sheet, at.filter((c) => counts(c) !== counts(c.was) || spills(c) || spills(c.was)).map((c) => c.at))
     this.formulas(id, at.flatMap((c) => (c.formula === undefined ? [] : [c.formula])))

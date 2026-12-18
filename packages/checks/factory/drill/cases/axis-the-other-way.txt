@@ -1,0 +1,8 @@
+import { expect, it } from 'vitest'
+import { numberScale } from './scale.ts'
+
+it('H06 turns a log axis round as it turns an ordinary one', () => {
+  const places = (log: number | undefined): readonly number[] => { const scale = numberScale({ least: 1, most: 1000, every: undefined, minorEvery: undefined, log, backwards: true }, { least: 1, most: 1000 }, 5); return [scale.place(1), scale.place(1000)] }
+  expect(places(undefined)).toEqual([1, 0])
+  expect(places(10)).toEqual([1, 0])
+})

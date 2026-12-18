@@ -1,6 +1,6 @@
 import type { FileHost, PersonHere, RawEdit } from '@office/core'
 import { ParagraphCache, type FontBook } from '@office/draw'
-import { Followers, Lifetime, LinkStates, nothingHasKeys, oncePerFrame, pointIn, scrollTo, scrolledTo, takeKeys, watchSize } from '@office/draw/editor'
+import { Followers, Lifetime, LinkStates, nothingHasKeys, oncePerFrame, pointIn, scrollTo, scrolledTo, takeKeys, watchSize, writingElsewhere } from '@office/draw/editor'
 import { child, type Element } from '@office/ooxml'
 import { findPlace } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
@@ -314,7 +314,7 @@ export class DeckView {
   readonly say = (notice: string | undefined): void => { this.#notice = notice; this.followers.tell('state') }
   readonly openPanel = (panel: PanelName | undefined): void => { this.#panel = panel === this.#panel ? undefined : panel; this.followers.tell('state'); if (this.#panel === undefined) this.takeKeys() }
   readonly openDialog = (dialog: DialogName | undefined): void => { this.#dialog = dialog; this.followers.tell('state'); if (dialog === undefined) this.keysAfterDialog() }
-  readonly keysAfterDialog = (): void => { this.#lifetime.frame(() => { if (this.#dialog === undefined) this.takeKeys() }) }
+  readonly keysAfterDialog = (): void => { this.#lifetime.frame(() => { if (this.#dialog === undefined && questionShown(this.#state) === undefined && !writingElsewhere(this.#keys)) this.takeKeys() }) }
   readonly openMenu = (menu: MenuShown | undefined): void => { this.#menu = menu; this.followers.tell('state'); if (menu === undefined) this.takeKeys() }
   readonly keepCopied = (copied: Copied | undefined): void => { this.#copied = copied; this.followers.tell('state'); this.ask() }
   readonly present = (slide: string | undefined): void => { this.#presenting = slide; this.followers.tell('state'); if (slide === undefined) this.takeKeys() }

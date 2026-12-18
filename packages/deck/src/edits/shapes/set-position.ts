@@ -38,7 +38,7 @@ export const setPosition = defineEdit<DeckReader, Deck>()({
       if (table !== undefined && resizes) tables.push(pieceChange(slide.id, shape.id, 'table', resizedTable(table, now.width === 0 ? 1 : width / now.width, now.height === 0 ? 1 : height / now.height)))
     }
     const moved = [...bySlide].flatMap(([slide, next]) => { const around = surroundings(deck, slide.path); return around === undefined ? [] : movedShapes(slide.id, around, next) })
-    return changes([...moved, ...tables])
+    return changes(deck, [...moved, ...tables])
   },
   example: { shapes: ['Slide 1/Title 1'], x: 60, y: 40, width: 600 },
 })

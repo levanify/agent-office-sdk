@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { Amount, KeptXml, UserText, listOf, record, type Gap, type Moment, type Place } from '@office/core'
 import { Margin, type HasMargin, type MarginReader, type WritesMargin } from '@office/draw'
 import { Axis, type AxisReader } from './axis.ts'
-import { StoredFormula, type Cell } from './cell.ts'
+import { StoredFormula, type Cell, type Scalar } from './cell.ts'
 import { SheetId, columnKey, mostColumns, mostRows, rowKey, type ColumnKey, type RowKey } from './ids.ts'
 import type { FreshCharts } from './fresh-charts.ts'
 import type { SheetLayout } from './meaning.ts'
@@ -126,7 +126,8 @@ export class Sheet implements SheetReader {
   }
 }
 
-export interface Touched { readonly cells: readonly { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[]; readonly everything: boolean; readonly naming: boolean; readonly hiding: boolean; readonly merging: boolean }
+export interface OfferedResult { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey; readonly value: Scalar | undefined; readonly reads: string | undefined }
+export interface Touched { readonly cells: readonly { readonly sheet: SheetId; readonly row: RowKey; readonly column: ColumnKey }[]; readonly everything: boolean; readonly naming: boolean; readonly hiding: boolean; readonly merging: boolean; readonly offered: readonly OfferedResult[] }
 export interface WorkbookStart {
   readonly title: string
   readonly sheets: readonly Sheet[]

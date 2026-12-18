@@ -1,0 +1,6 @@
+import { expect, it } from 'vitest'
+import { numberIn } from './typed-number.ts'
+
+it('N18 reads a negative mixed fraction', () => {
+  expect(['-1 1/2', '-3 1/4', '1 1/2'].map((text) => numberIn(text))).toEqual([-1.5, -3.25, 1.5])
+})

@@ -42,7 +42,6 @@ describe('opening and closing many files', () => {
     const before = await held(chrome)
     await turn(page, 40)
     const after = await held(chrome)
-    process.stderr.write(JSON.stringify([before, after]))
     expect(after.nodes - before.nodes).toBeLessThan(200)
     expect(after.listeners - before.listeners).toBeLessThan(40)
     expect(after.megabytes - before.megabytes).toBeLessThan(4)

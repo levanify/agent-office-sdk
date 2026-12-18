@@ -22,7 +22,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
 
   get behind(): boolean { return this.#type.midway?.behind(this.#state) === true }
   request(edits: readonly RawEdit[], context: Context, settle: SettleContext | undefined, guard: Guard = {}, results: 'up to date' | 'behind' = 'up to date'): Recorded | Attempt {
-    this.#type.begin?.(this.#state)
+    this.#type.begin?.(this.#state, 'said')
     return this.#together(edits, settle, guard, (raw) => {
       const edit = this.#type.listed(raw.edit)
       if (edit === undefined) return refuse('invalid', `A ${this.#type.name} has no edit called ${raw.edit}`)
@@ -32,6 +32,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     }, { midway: (raw) => this.#type.listed(raw.edit)?.results === 'read' })
   }
   accept(edits: readonly StoredEdit[], settle: SettleContext | undefined, guard: Guard = {}, from: 'person' | 'undo' = 'person', startsFrom: readonly unknown[] = []): Recorded | Attempt {
+    this.#type.begin?.(this.#state, 'stored')
     return this.#together(edits, settle, guard, (stored) => {
       const step = from === 'person' ? this.#type.listed(stored.edit) : this.#type.step(stored.edit)
       return step === undefined ? refuse('invalid', `A ${this.#type.name} has no edit called ${stored.edit}`) : step.confirm(this.#state, stored.recorded)
@@ -67,28 +68,33 @@ export class OpenArtifact<Reader, Writer extends Reader> {
   #together<T extends { readonly edit: string }>(edits: readonly T[], settle: SettleContext | undefined, guard: Guard, prepare: (edit: T) => Prepared<Writer> | Refusal, { startsFrom = [], midway = () => false }: { readonly startsFrom?: readonly unknown[]; readonly midway?: (edit: T) => boolean }): Recorded | Attempt {
     const takenBack = (results: unknown): void => { for (const back of undo) replay(this.#step(back.edit), this.#state, back.recorded); if (results !== undefined) this.#type.putResults(this.#state, results) }
     const done: StoredEdit[] = [], undo: StoredEdit[] = [], touched: Touch[] = [], early: Settled[] = [], joined = (all: readonly Settled[]): Settled | undefined => this.#type.midway?.joined(this.#state, all)
-    for (const [index, edit] of edits.entries()) {
-      if (settle !== undefined && index > 0 && this.behind && midway(edit)) early.push(this.settle({ ...settle, fresh: 'no' }))
-      const prepared = prepare(edit)
-      const refused = isRefusal(prepared) ? prepared : guard.allow?.(prepared.touches, prepared.edit, index)
-      const result = isRefusal(prepared) || refused !== undefined ? refused : prepared.run(this.#state)
-      if (isRefusal(prepared) || result === undefined || isRefusal(result)) {
-        takenBack(early.length === 0 ? undefined : joined(early)?.before)
-        return { refusal: isRefusal(result) ? result : refuse('invalid', 'Nothing was done'), index }
+    try {
+      for (const [index, edit] of edits.entries()) {
+        if (settle !== undefined && index > 0 && this.behind && midway(edit)) early.push(this.settle({ ...settle, fresh: 'no' }))
+        const prepared = prepare(edit)
+        const refused = isRefusal(prepared) ? prepared : guard.allow?.(prepared.touches, prepared.edit, index)
+        const result = isRefusal(prepared) || refused !== undefined ? refused : prepared.run(this.#state)
+        if (isRefusal(prepared) || result === undefined || isRefusal(result)) {
+          takenBack(early.length === 0 ? undefined : joined(early)?.before)
+          return { refusal: isRefusal(result) ? result : refuse('invalid', 'Nothing was done'), index }
+        }
+        done.push({ edit: prepared.edit, version: prepared.version, recorded: prepared.recorded })
+        undo.unshift(stored(result))
+        touched.push(...prepared.touches)
       }
-      done.push({ edit: prepared.edit, version: prepared.version, recorded: prepared.recorded })
-      undo.unshift(stored(result))
-      touched.push(...prepared.touches)
+      if (settle !== undefined) for (const results of startsFrom) if (results !== undefined) this.#type.startFrom?.(this.#state, results)
+      const last = settle === undefined ? { after: undefined, before: undefined, count: 0 } : this.settle(settle), settled = early.length === 0 ? last : joined([...early, last]) ?? last
+      if (settle?.atMost !== undefined && (last.unfinished === true || early.some((e) => e.unfinished === true))) {
+        takenBack(settled.before)
+        return { refusal: early.length === 0 ? tooMuch() : tooMuchTogether(), index: 0, ...(early.length === 0 ? { unsettled: { edits: done, undo, touched, startsFrom: startsFrom.filter((results) => results !== undefined) } } : {}) }
+      }
+      return { edits: done, undo, touched, results: settled.after, resultsBefore: settled.before, moved: settled.count }
+    } catch (error) {
+      takenBack(early.length === 0 ? undefined : joined(early)?.before)
+      throw error
     }
-    if (settle !== undefined) for (const results of startsFrom) if (results !== undefined) this.#type.startFrom?.(this.#state, results)
-    const last = settle === undefined ? { after: undefined, before: undefined, count: 0 } : this.settle(settle), settled = early.length === 0 ? last : joined([...early, last]) ?? last
-    if (settle?.atMost !== undefined && (last.unfinished === true || early.some((e) => e.unfinished === true))) {
-      takenBack(settled.before)
-      return { refusal: early.length === 0 ? tooMuch : tooMuchTogether, index: 0, ...(early.length === 0 ? { unsettled: { edits: done, undo, touched, startsFrom: startsFrom.filter((results) => results !== undefined) } } : {}) }
-    }
-    return { edits: done, undo, touched, results: settled.after, resultsBefore: settled.before, moved: settled.count }
   }
 }
-const tooMuch = refuse('too_large', 'These formulas need more work than we can do here. Use smaller ranges, or fewer of them at a time')
-const tooMuchTogether = refuse('too_large', 'Some of these changes use results of the others, and those take too long to work out in one request. Send the changes one at a time')
+const tooMuch = (): Refusal => refuse('too_large', 'These formulas need more work than we can do here. Use smaller ranges, or fewer of them at a time')
+const tooMuchTogether = (): Refusal => refuse('too_large', 'Some of these changes use results of the others, and those take too long to work out in one request. Send the changes one at a time')
 const stored = (undo: Undo<never>): StoredEdit => ({ edit: undo.edit, version: undo.version, recorded: undo.recorded })

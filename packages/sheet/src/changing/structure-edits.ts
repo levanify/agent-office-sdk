@@ -6,6 +6,7 @@ import { shownValue } from '../model/cell.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { OpenSheet } from './on-the-rich-workbook.ts'
+import { headingText } from './put-writes.ts'
 import type { Random } from './random-edits.ts'
 import { doing, made } from './trying-edits.ts'
 
@@ -13,7 +14,7 @@ const months = { A1: 'Item', A2: 10, A3: 20, B2: 1 } as const
 export const structured = (): OpenSheet => doing(made({
   Data: { A1: 'Price', B1: 'Qty', C1: 'Value', A2: 10, B2: 3, C2: 1, A3: 20, B3: 4, C3: 2, F2: 5, F5: 'x', H1: '=SUM(Deals[Price])', H2: '=SUM(Deals[[Qty]:[Value]])', H3: '=SUM(Deals)', H4: '=SUM(Jan:Mar!A2:A6)', H5: '=SUM(Prices)', H6: '=SUM(A2:A6)', J1: '=SEQUENCE(2)', J5: '=SUM(J1#)' },
   Jan: months, Feb: months, Mar: months,
-  List: { A1: 'Name', B1: 'Amount', C1: 'Rate', A2: 'a', B2: 1, C2: 5, A3: 'b', B3: 2, C3: 6, A4: 'c', B4: 3, C4: 7, A5: 'd', B5: 4, C5: 8, E1: '=SUBTOTAL(9,B2:B5)', E2: '=SUBTOTAL(109,C2:C5)', E3: '=SUM(Jan:Mar!A2)' },
+  List: { A1: 'Name', B1: 'Amount', C1: 'Rate', A2: 'a', B2: 1, C2: 5, A3: 'b', B3: 2, C3: 6, A4: 'c', B4: 3, C4: 7, A5: 'd', B5: 4, C5: 8, E1: '=SUM(B2:B5)', E2: '=SUBTOTAL(109,C2:C5)', E3: '=SUM(Jan:Mar!A2)' },
 }, { Prices: 'Data!$A$2:$A$6' }),
 { edit: 'setTable', name: 'Deals', range: 'Data!A1:C3' }, { edit: 'mergeCells', range: 'Data!F2:G2', how: 'merge' }, { edit: 'setFilter', range: 'List!A1:C5', columns: [{ column: 'Amount', conditions: [{ is: 'greaterThan', value: 1 }] }] })
 
@@ -39,20 +40,21 @@ export function structureEdit(random: Random, book: WorkbookReader): RawEdit {
   return pick(said)()
 }
 
-const sheetView = (book: WorkbookReader, sheet: SheetReader): unknown => {
+type Kept = 'all' | 'file' | 'both orders'
+const sheetView = (book: WorkbookReader, sheet: SheetReader, kept: Kept): unknown => {
   const { parts } = sheet, spot = (area: Parameters<typeof boxIn>[1]): string => { const box = boxIn(sheet, area); return box === undefined ? 'gone' : writeBox(box) }, spots = (areas: readonly Parameters<typeof boxIn>[1][]): string => areas.map(spot).sort().join(' ')
   const cells = [...sheet.filledRows].flatMap(([key, line]) => [...line].flatMap(([column, cell]) => {
     const row = sheet.rows.positionOf(key), at = sheet.columns.positionOf(column), shown = shownValue(cell)
     return row === undefined || at === undefined || shown === null && cell.formula === undefined ? [] : [`${columnLetters(at)}${String(row).padStart(5, '0')} ${JSON.stringify(shown)} ${cell.formula === undefined ? '' : writeFormula(cell.formula, { book, sheet, row, column: at })}`]
   })).sort()
   return {
-    name: sheet.name, cells, merges: spots(parts.merges), links: parts.links.map((l) => `${spot(l.area)} ${l.to}`).sort(), rules: parts.formatRules.map((r) => spots(r.areas)).sort(), notes: parts.notes.map((n) => `${spot({ fromRow: n.row, toRow: n.row, fromColumn: n.column, toColumn: n.column })} ${n.text}`).sort(),
+    name: sheet.name, cells, merges: spots(parts.merges), links: parts.links.map((l) => `${spot(l.area)} ${l.to}`).sort(), rules: kept === 'both orders' ? [] : parts.formatRules.map((r) => spots(r.areas)).sort(), notes: parts.notes.filter((n) => kept === 'all' || !/until it is calculated again/.test(n.text)).map((n) => `${spot({ fromRow: n.row, toRow: n.row, fromColumn: n.column, toColumn: n.column })} ${n.text}`).sort(),
     tables: parts.tables.map((t) => `${t.name} ${spot(t.area)} ${t.columns.map((c) => `${c.name}:${sheet.columns.positionOf(c.column)}`).join(',')} ${t.filter?.columns.map((c) => sheet.columns.positionOf(c.column)).join(',') ?? ''}`).sort(),
-    filter: parts.filter === null ? '' : `${spot(parts.filter.area)} ${parts.filter.columns.map((c) => sheet.columns.positionOf(c.column)).join(',')}`, hidden: [...sheet.rowSizes].flatMap(([key, size]) => (size.hidden === true ? [`${sheet.rows.positionOf(key)}${size.filtered === true ? ' by a filter' : ''}`] : [])).sort(),
+    filter: parts.filter === null ? '' : `${spot(parts.filter.area)} ${parts.filter.columns.map((c) => sheet.columns.positionOf(c.column)).join(',')}`, hidden: [...sheet.rowSizes].flatMap(([key, size]) => (size.hidden === true ? [`${sheet.rows.positionOf(key)}${size.filtered === true && kept === 'all' ? ' by a filter' : ''}`] : [])).sort(),
   }
 }
-export const plainView = (book: WorkbookReader): readonly unknown[] => book.sheets.map((sheet) => sheetView(book, sheet))
+export const plainView = (book: WorkbookReader, kept: Kept = 'all'): readonly unknown[] => book.sheets.map((sheet) => sheetView(book, sheet, kept))
 export const lostColumns = (book: WorkbookReader): readonly string[] => book.sheets.flatMap((sheet) => tableBoxes(sheet).flatMap(({ table, box }) => table.columns.flatMap(({ name, column }, i) => {
-  const heading = sheet.rows.keyAt(box.fromRow), cell = heading === undefined ? undefined : sheet.cell(heading, column), right = sheet.columns.positionOf(column) === box.fromColumn + i && (!table.headings || String(cell === undefined ? null : shownValue(cell)) === name)
+  const heading = sheet.rows.keyAt(box.fromRow), cell = heading === undefined ? undefined : sheet.cell(heading, column), right = sheet.columns.positionOf(column) === box.fromColumn + i && (!table.headings || headingText(cell) === name)
   return right ? [] : [`${table.name}[${name}]`]
 })))

@@ -4,7 +4,7 @@ import { Deck, type DeckReader } from '../../model/deck.ts'
 import { surroundings } from '../../model/inherit.ts'
 import { carriedTableStyles } from '../../model/table-styles.ts'
 import { copiedShapes } from '../../model/shape-copy.ts'
-import { freeNumber, topOf } from '../../model/shape-tree.ts'
+import { topOf } from '../../model/shape-tree.ts'
 import { At, changes, shapesAt, slideAt } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
@@ -24,7 +24,7 @@ export const copyShapes = defineEdit<DeckReader, Deck>()({
     const same = source === deck && slide.id === first.id, sameLayout = source === deck && from.layoutPath === surround.layoutPath, shift = same ? 14 : 0
     const place = { slide, surround, moveX: input.moveX ?? shift, moveY: input.moveY ?? shift, keepBoxes: sameLayout }
     const styles = source === deck ? [] : carriedTableStyles(deck, source, shapes.map((s) => s.shape.shown))
-    return changes([...styles, ...copiedShapes(deck, source, from, first, shapes.map((s) => s.shape), place, { number: freeNumber(surround.slide), after: topOf(surround.slide) }, context)])
+    return changes(deck, [...styles, ...copiedShapes(deck, source, from, first, shapes.map((s) => s.shape), place, topOf(surround.slide), context)])
   },
   example: { shapes: ['Slide 1/Title 1'], to: 'Slide 1', moveX: 20, moveY: 20 },
 })

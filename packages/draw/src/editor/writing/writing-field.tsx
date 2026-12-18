@@ -28,5 +28,5 @@ function Caret({ writer }: { readonly writer: Writer }): ReactNode {
 }
 export interface OtherCaretShown { readonly key: string; readonly name: string; readonly colour: string; readonly frame: Frame }
 export function OtherCarets({ carets }: { readonly carets: readonly OtherCaretShown[] }): ReactNode {
-  return carets.map(({ key, name, colour, frame }) => <div key={key} className="ao-other-caret" style={{ left: frame.x, top: frame.y, height: frame.height, background: colour }}><span style={{ background: colour }}>{name}</span></div>)
+  return carets.map(({ key, name, colour, frame }) => <div key={key} className="ao-other-caret" style={{ left: frame.x, top: frame.y, height: frame.height, background: colour }}><span key={`${frame.x} ${frame.y}`} style={{ background: colour }}>{name}</span></div>)
 }

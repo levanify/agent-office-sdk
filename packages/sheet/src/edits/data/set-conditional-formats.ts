@@ -20,7 +20,7 @@ import type { Workbook } from '../../model/open-workbook.ts'
 import { FormatRule } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
-import { smallest } from '../../values/extremes.ts'
+import { smallest } from '../../model/extremes.ts'
 
 const inOrder = (rules: readonly FormatRule[]): readonly FormatRule[] => rules.toSorted((a, b) => a.priority - b.priority)
 const formulasIn = (rules: readonly FormatRule[]): readonly (StoredFormula | undefined)[] => rules.flatMap((r) => [...r.formulas, ...r.stops.map((s) => s.value)])

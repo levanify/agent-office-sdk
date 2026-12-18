@@ -8,6 +8,13 @@ export function placeOfBlock(doc: DocReader, id: BlockId): Place {
   const story = doc.storyOf(id), above = (story?.pathTo(id) ?? []).flatMap((e) => idOf(e) ?? [])
   return placeFrom([...(story === undefined || story.path === doc.main || id === story.id ? [] : [story.id]), ...(above.length === 0 ? [id] : above)].join('/'))
 }
+export function holderOf(doc: DocReader, id: BlockId): BlockId {
+  const story = doc.storyOf(id), above = story?.pathTo(id).at(-2)
+  return (above === undefined ? undefined : idOf(above)) ?? story?.id ?? id
+}
+export const gapPlace = (holder: BlockId, after: BlockId | null): Place => placeFrom(`gap/${holder}/${after ?? 'start'}`)
+export const partPlace = (path: string): Place => placeFrom(`part/${path}`)
+export const slotPlace = (path: string, key: string): Place => (key.startsWith('w:style/') ? stylePlace(key.slice(8)) : placeFrom(`part/${path}/${key}`))
 export const stylePlace = (id: string): Place => placeFrom(`style/${id}`)
 export const titlePlace = (): Place => placeFrom('title')
 export const sectionPlace = (id: BlockId): Place => placeFrom(`section/${id}`)

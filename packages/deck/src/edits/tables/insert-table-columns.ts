@@ -21,9 +21,9 @@ export const insertTableColumns = defineEdit<DeckReader, Deck>()({
     if (grid.length + count > 75) return refuse('invalid', 'A table has at most 75 columns')
     const x = positionIn({ shapes: [place.shape.element], type: undefined })?.x ?? 0, width = toPoints(numberAt(grid[Math.max(0, before - 1)], 'w') ?? 914_400)
     const table = withInsertedColumns(place.table, before, count, x + widthOf(place.table) + width * count > deck.size.width ? 'squeeze' : 'grow', context)
-    if (input.content === undefined) return changes(tableChanges(place, table))
+    if (input.content === undefined) return changes(deck, tableChanges(place, table))
     const written = writtenCells(deck, { ...place, table }, { top: 0, bottom: rowsOf(table).length - 1, left: before, right: before + count - 1 }, input.content, context)
-    return isRefusal(written) ? written : changes([...tableChanges(place, written.table), ...written.linked])
+    return isRefusal(written) ? written : changes(deck, [...tableChanges(place, written.table), ...written.linked])
   },
   example: { table: 'Slide 1/Table 3', before: 2, content: [['Margin'], ['18%']] },
 })

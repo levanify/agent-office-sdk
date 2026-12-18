@@ -5,7 +5,7 @@ import { shownValue } from '../model/cell.ts'
 import type { Sparkline } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { CellLooks } from './cell-looks.ts'
-import { largest, smallest } from '../values/extremes.ts'
+import { largest, smallest } from '../model/extremes.ts'
 
 const most = 5000
 function valuesOf(line: Sparkline, book: WorkbookReader, sheet: SheetReader): readonly (number | undefined)[] {

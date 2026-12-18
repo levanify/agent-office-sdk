@@ -33,4 +33,11 @@ describe('the places of a draft that need a decision', () => {
     expect(unknown?.merged).toBeUndefined()
     expect([known?.both, known?.main?.cell, known?.draft?.cell, known?.merged?.cell]).toEqual([false, typed(20), typed(30), typed(40)])
   })
+  it('T16 shows who decided a place, and where an agent could not tell', () => {
+    const [byAgent] = reviewed([relied, { ...both, choice: 'draft', decidedBy: 'Claude, for Ben', decidedVia: 'agent', decidedWhy: 'It is signed' }], [], new Map())
+    expect(byAgent).toMatchObject({ choice: 'draft', decided: false, decidedBy: 'Claude, for Ben', decidedByAgent: true, decidedWhy: 'It is signed' })
+    const [open] = reviewed([{ ...relied, suggests: 'cannot_tell', suggestedBy: 'Claude, for Ben', suggestsWhy: 'No source' }, both], [], new Map())
+    expect(open).toMatchObject({ cannotTell: true, suggestedBy: 'Claude, for Ben', suggestsWhy: 'No source', decided: false })
+    expect(open?.suggests).toBeUndefined()
+  })
 })

@@ -33,7 +33,7 @@ export const setSlide = defineEdit<DeckReader, Deck>()({
       if (isRefusal(sections)) return sections
       list.push(...sections)
     }
-    return list.length === 0 ? refuse('invalid', 'Say what should change: layout, hidden or section') : changes(list)
+    return list.length === 0 ? refuse('invalid', 'Say what should change: layout, hidden or section') : changes(deck, list)
   },
   example: { slide: 'Slide 1', hidden: true, section: 'Appendix' },
 })

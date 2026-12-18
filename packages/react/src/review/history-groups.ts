@@ -21,6 +21,10 @@ export function wordsOf(says: string | undefined): string {
     return `${at === 0 ? `${words.slice(0, 1).toUpperCase()}${words.slice(1)}` : words}${times === 1 ? '' : `, ${times} times`}`
   }).join(', ')
 }
+export function decisionOf({ place, choice, by, why, handedOverBy }: NonNullable<PastChange['decisions']>[number]): string {
+  const took = `${place}: ${by} ${choice === 'main' ? 'kept what was in the file' : 'took the draft'}`
+  return handedOverBy === undefined ? took : `${took}${why === undefined ? '' : `, because: ${why}`}. Handed over by ${handedOverBy}`
+}
 function groupOf(changes: readonly PastChange[]): HistoryGroup | undefined {
   const newest = changes[0], oldest = changes.at(-1)
   if (newest === undefined || oldest === undefined) return undefined

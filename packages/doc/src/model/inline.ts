@@ -1,7 +1,8 @@
 import { child, elementsOf, textOf, type Element } from '@office/ooxml'
+import { isOn } from './tree.ts'
 
 export type PieceKind = 'text' | 'tab' | 'line' | 'page' | 'column' | 'object' | 'note' | 'mark'
-export interface Field { readonly code: string; readonly simple: boolean }
+export interface Field { readonly code: string; readonly simple: boolean; readonly start: Element }
 export interface Around {
   readonly link: Element | undefined
   readonly control: Element | undefined
@@ -43,7 +44,7 @@ function symbolOf(node: Element): string {
   return Number.isInteger(code) && code > 0 && code < 0x10000 && (code < 0xd800 || code > 0xdfff) ? String.fromCharCode(code) : ''
 }
 
-interface OpenField { readonly code: string; readonly result: boolean; readonly from: number }
+interface OpenField { readonly start: Element; readonly code: string; readonly result: boolean; readonly from: number }
 const nothing: Readonly<Around> = { link: undefined, control: undefined, inserted: undefined, deleted: undefined, field: undefined }
 
 export function readInline(p: Element): Inline {
@@ -51,7 +52,7 @@ export function readInline(p: Element): Inline {
   let at = 0, text = ''
   const push = (kind: PieceKind, shown: string, run: Element | undefined, node: Element, around: Around): void => {
     const open = fields.at(-1), hidden = around.deleted !== undefined, length = hidden ? 0 : shown.length
-    pieces.push({ ...around, field: open === undefined ? around.field : { code: open.code, simple: false }, kind, text: shown, from: at, to: at + length, run, node })
+    pieces.push({ ...around, field: open === undefined ? around.field : { code: open.code, simple: false, start: open.start }, kind, text: shown, from: at, to: at + length, run, node })
     at += length
     if (!hidden) text += shown
   }
@@ -59,9 +60,9 @@ export function readInline(p: Element): Inline {
     for (const node of elementsOf(run)) {
       if (node.name === 'w:fldChar') {
         const kind = node.attributes['w:fldCharType'], open = fields.at(-1)
-        if (kind === 'begin') fields.push({ code: '', result: false, from: pieces.length })
+        if (kind === 'begin') fields.push({ start: node, code: '', result: false, from: pieces.length })
         else if (kind === 'separate' && open !== undefined) fields.splice(-1, 1, { ...open, result: true })
-        else if (kind === 'end') { fields.pop(); if (open !== undefined && open.from === pieces.length && !fields.some((f) => !f.result)) pieces.push({ ...around, field: { code: open.code, simple: false }, kind: 'mark', text: '', from: at, to: at, run, node }) }
+        else if (kind === 'end') { fields.pop(); if (open !== undefined && open.from === pieces.length && !fields.some((f) => !f.result)) pieces.push({ ...around, field: { code: open.code, simple: false, start: open.start }, kind: 'mark', text: '', from: at, to: at, run, node }) }
         continue
       }
       const open = fields.at(-1)
@@ -90,7 +91,8 @@ function aroundWith(c: Element, around: Around): Around {
   if (deletes.has(c.name)) return { ...around, deleted: c }
   if (c.name === 'w:hyperlink') return { ...around, link: c }
   if (c.name === 'w:sdt') return { ...around, control: c }
-  return c.name === 'w:fldSimple' ? { ...around, field: { code: c.attributes['w:instr'] ?? '', simple: true } } : around
+  return c.name === 'w:fldSimple' ? { ...around, field: { code: c.attributes['w:instr'] ?? '', simple: true, start: c } } : around
 }
 export const fieldWords = (code: string): readonly string[] => [...code.matchAll(/"((?:[^"\\]|\\.)*)"|(\S+)/g)].map((m) => m[1] ?? m[2] ?? '')
+export const pageAskedFor = ({ code, start }: Pick<Field, 'code' | 'start'>): string | undefined => (fieldName(code) !== 'PAGEREF' || isOn(start.attributes['w:fldLock'] ?? '0') || /\\p\b|\\#|\\\*\s*(?!MERGEFORMAT|CHARFORMAT)/i.test(code) ? undefined : fieldWords(code)[1])
 export const fieldName = (code: string): string => (fieldWords(code)[0] ?? '').toUpperCase()

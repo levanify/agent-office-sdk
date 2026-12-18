@@ -1,0 +1,14 @@
+import { bytesOfText, OfficePackage } from '@office/ooxml'
+import { expect, it } from 'vitest'
+import { withCopyRecord } from './copy-record.ts'
+import { madeFile, partIn } from '../../../sheet/src/file/made-file.ts'
+
+it('F09 gives the mark of a copy a number that no property of the file has', () => {
+  const own = '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="3" name="Client"><vt:lpwstr>Ana</vt:lpwstr></property></Properties>'
+  const file = OfficePackage.open(madeFile({ sheets: [{}] }))
+  file.setBytes('docProps/custom.xml', bytesOfText(own))
+  file.relate('', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties', 'docProps/custom.xml')
+  const numbers = [...partIn(withCopyRecord(file.save(), 'g_0123456789abcdef'), 'docProps/custom.xml').matchAll(/pid="(\d+)"/g)].map(([, n]) => n)
+  expect(numbers).toHaveLength(2)
+  expect(new Set(numbers).size).toBe(2)
+})

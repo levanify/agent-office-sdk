@@ -3,7 +3,7 @@ import { count, defineTogether, given, sql } from '../db/table.ts'
 
 export const Found = z.object({ id: z.string(), type: z.string(), title: z.string(), place: z.string().nullable(), shown_at: z.string().nullable(), text: z.string().nullable(), score: count }).readonly()
 export type Found = z.infer<typeof Found>
-export const finding = defineTogether(['artifact', 'search_entry', 'folder', 'grant', 'team_member'], {
+export const finding = defineTogether(['artifact', 'search_entry', 'search_word', 'folder', 'grant', 'team_member'], {
   find: { gives: Found, run: sql`with recursive within as (select id from folder where id = ${given('where')} union select f.id from folder f join within w on f.parent_id = w.id),
       mine as materialized (select a.id, a.type, a.title, a.title_words, a.revision = a.searched_to as fresh, v.role from artifact a join visible() v on v.artifact_id = a.id where not a.gone
         and (${given('where')}::text is null or a.workspace_id = ${given('where')} or a.id = ${given('where')} or a.folder_id in (select id from within)) and (${given('type')}::text is null or a.type = ${given('type')})),
@@ -11,10 +11,12 @@ export const finding = defineTogether(['artifact', 'search_entry', 'folder', 'gr
       asked as materialized (select n, says, own, own || (select coalesce(string_agg('(' || q::text || ')', ' | '), '')::tsquery from unnest(same) x, lateral (values (phraseto_tsquery('english', x)), (phraseto_tsquery('simple', x))) y (q) where numnode(q) > 0) as words
         from said, lateral (select phraseto_tsquery('english', translate(says, '/_-–—&', '      ')) || phraseto_tsquery('simple', translate(says, '/_-–—&', '      ')) || (select coalesce(string_agg(quote_literal(x) || ':*', ' | '), '')::tsquery from unnest(begins) x) as own) z),
       named_exactly as materialized (select a.n, m.id, 0.9 as fits from asked a join mine m on m.title_words @@ a.words),
-      told_exactly as materialized (select a.n, e.artifact_id as id, e.place, length(e.text) as size, case when e.words @@ a.own then 1 else 0.9 end as fits from asked a join search_entry e on e.words @@ a.words join mine m on m.id = e.artifact_id and m.fresh and e.role <= m.role),
-      unknown as materialized (select n, says, case when says ~ '^[[:alnum:]]{3,}$' then (quote_literal(says) || ':*')::tsquery else ''::tsquery end as begins from asked where length(says) > 2 and n not in (select n from named_exactly) and n not in (select n from told_exactly)),
-      named as (select * from named_exactly union all select a.n, m.id, 0.7 from unknown a join mine m on m.title_words @@ a.begins or a.says <% m.title),
-      told as materialized (select * from told_exactly union all select a.n, e.artifact_id, e.place, length(e.text), 0.7 from unknown a join search_entry e on e.words @@ a.begins or a.says <% (e.title || ' ' || e.text) join mine m on m.id = e.artifact_id and m.fresh and e.role <= m.role),
+      told_exactly as materialized (select a.n, e.artifact_id as id, e.place, e.size, e.fits from asked a cross join lateral door.places_with(a.own, a.words) e join mine m on m.id = e.artifact_id and m.fresh and e.role <= m.role),
+      unknown as materialized (select n, says, (case when says ~ '^[[:alnum:]]+$' then quote_literal(says) || ':*' else '' end)::tsquery || (select coalesce(string_agg(quote_literal(w.found), ' | '), '')::tsquery
+          from door.words_like(a.says) w) as near
+        from asked a where length(says) > 2 and n not in (select n from named_exactly) and n not in (select n from told_exactly)),
+      named as (select * from named_exactly union all select a.n, m.id, 0.7 from unknown a join mine m on m.title_words @@ a.near),
+      told as materialized (select * from told_exactly union all select a.n, e.artifact_id, e.place, e.size, 0.7 from unknown a cross join lateral door.places_with(a.near, a.near) e join mine m on m.id = e.artifact_id and m.fresh and e.role <= m.role),
       rare as (select n, ln(2 + (select count(*) from mine) * 10.0 / count(*)) as weight from (select n from named union all select n from told) x group by n),
       spots as (select id, place, max(size) as size from told group by id, place union all select distinct id, null, 0 from named),
       pairs as (select id, place, n, max(fits) as fits from (select id, place, n, fits from told union all select s.id, s.place, d.n, d.fits from named d join spots s on s.id = d.id) x group by id, place, n),

@@ -8,6 +8,7 @@ import type { DeckChange, DeckChanges } from './changes.ts'
 import type { DeckReader } from './deck.ts'
 import { SlideId, ShapeId } from './ids.ts'
 import { marksIn } from './link-fields.ts'
+import { withNeighbours } from './neighbours.ts'
 import { order } from './order.data.ts'
 import { keptXml } from './parts.ts'
 import { replaced } from './pieces.ts'
@@ -89,5 +90,5 @@ const clean = (text: string): string => text.replace(/[^0-9A-Za-z]/g, '')
 export const newShapeId = (context: Pick<Context, 'ids'>): ShapeId => ShapeId.parse(`s_${clean(context.ids.next())}`)
 export const newSlideId = (context: Pick<Context, 'ids'>): SlideId => SlideId.parse(`p_${clean(context.ids.next())}`)
 export const newName = (context: Pick<Context, 'ids'>): string => clean(context.ids.next())
-export const changes = (list: readonly DeckChange[], count?: number): DeckChanges => ({ changes: list, ...(count === undefined ? {} : { count: Amount.parse(count) }) })
+export const changes = (deck: DeckReader, list: readonly DeckChange[], count?: number): DeckChanges => ({ changes: withNeighbours(deck, list), ...(count === undefined ? {} : { count: Amount.parse(count) }) })
 export const path = (text: string): UserText => UserText.parse(text)

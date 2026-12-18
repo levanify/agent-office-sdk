@@ -59,6 +59,11 @@ async function newPerson(link, { name, email }) {
 async function asPerson(page, action, input) {
   return page.evaluate(async ([name, body]) => { const reply = await fetch(`/v1/${name}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return reply.json() }, [action, input])
 }
+const agentKeys = []
+async function asAgent(action, input) {
+  agentKeys[now] ??= (await pages[now].evaluate(async () => (await fetch('/v1/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Claude', onlyReads: false }) })).json())).key
+  return (await fetch(`${address}/v1/${action}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${agentKeys[now]}` }, body: JSON.stringify(input) })).json()
+}
 let turn = 0, now = 0
 const changeId = () => `g1-drive-${turn++}`
 async function putIn(page, file) {
@@ -93,7 +98,7 @@ const steps = {
   picture: async (file) => { await mkdir(join(resolve(file), '..'), { recursive: true }); await page().screenshot({ path: file }); say(resolve(file)) },
   text: async () => say(await page().locator('body').innerText()),
   errors: () => say(reported.length === 0 ? 'The page reported nothing' : reported.join('\n')),
-  agent: async (words) => { const [, action, input] = /^(\S+)\s*(.*)$/s.exec(words); say(JSON.stringify(await asPerson(page(), action, input === '' ? {} : JSON.parse(withIds(input))), null, 1)) },
+  agent: async (words) => { const [, action, input] = /^(\S+)\s*(.*)$/s.exec(words); say(JSON.stringify(await asAgent(action, input === '' ? {} : JSON.parse(withIds(input))), null, 1)) },
   edit: async (words) => { const [, name, edits] = /^(\S+)\s*(.*)$/s.exec(words); say(JSON.stringify(await made.edit(made[name] ?? name, JSON.parse(withIds(edits)))).slice(0, 600)) },
   people: async (n) => { now = Number(n) - 1; pages[now] ??= await second() },
 }

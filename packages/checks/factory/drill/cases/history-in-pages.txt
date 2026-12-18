@@ -1,0 +1,15 @@
+import { afterAll, beforeAll, expect, it } from 'vitest'
+import { z } from 'zod'
+import type { Office } from '@office/server'
+import { company, listIn, makePlace, openOffice, type Company, type Place } from '../../../checks/src/server/test-office.ts'
+
+let place: Place, office: Office, acme: Company
+beforeAll(async () => { place = await makePlace(); office = openOffice(place); acme = await company(office, 'acme') }, 60_000)
+afterAll(async () => { await office.close(); await place.drop() })
+it('T09 shows every change once when the history is read in pages', async () => {
+  const id = await acme.boss.note('Pages', ['a'], acme.shared), seen: number[] = [], whole = async (more: object) => acme.boss.do('fetch', { id, what: 'history', ...more })
+  for (const text of ['b', 'c', 'd', 'e']) await acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text } }])
+  const revisions = (reply: Awaited<ReturnType<typeof whole>>): readonly number[] => listIn(reply, 'changes', z.looseObject({ revision: z.number() })).map((c) => c.revision)
+  for (let reply = await whole({ limit: 2 }); ; reply = await whole({ limit: 2, after: reply['next'] })) { seen.push(...revisions(reply)); if (typeof reply['next'] !== 'string') break }
+  expect(seen).toEqual(revisions(await whole({ limit: 50 })))
+})
