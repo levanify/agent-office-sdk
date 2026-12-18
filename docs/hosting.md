@@ -28,8 +28,8 @@ The service is one container. It needs three things around it, and all three are
 
 ## Stage 1: everything on this Mac
 
-- `pnpm drive` starts the database, storage, sign-in, server and app. No account is needed, apart from the OpenAI key for agent work.
-- Docker is already installed. The first start downloads [Supabase's local version](https://supabase.com/docs/guides/local-development/cli/getting-started), so I ask you before that.
+- `pnpm start` starts the database, storage, sign-in, server and app, and keeps your files. [guide/run-it.md](guide/run-it.md) has the steps. `pnpm drive` does the same with invented files, and removes everything at the end.
+- No account is needed. The server has its own sign-in, and Postgres runs in Docker. Supabase's local version turned out not to be needed.
 - Units 0.1 to 5.1 need nothing else. Only connecting Claude or ChatGPT needs a public address.
 
 ## Stage 2: our hosted service
