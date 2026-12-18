@@ -1,0 +1,94 @@
+import { z } from 'zod'
+
+interface Shape {
+  readonly type?: string | readonly string[] | undefined
+  readonly description?: string | undefined
+  readonly enum?: readonly unknown[] | undefined
+  readonly const?: unknown
+  readonly pattern?: string | undefined
+  readonly minimum?: number | undefined
+  readonly maximum?: number | undefined
+  readonly items?: Shape | undefined
+  readonly anyOf?: readonly Shape[] | undefined
+  readonly oneOf?: readonly Shape[] | undefined
+  readonly properties?: Readonly<Record<string, Shape>> | undefined
+  readonly required?: readonly string[] | undefined
+  readonly additionalProperties?: boolean | Shape | undefined
+  readonly prefixItems?: readonly Shape[] | undefined
+}
+const Shape: z.ZodType<Shape> = z.lazy(() => z.looseObject({
+  type: z.union([z.string(), z.array(z.string())]).optional(), description: z.string().optional(), enum: z.array(z.unknown()).optional(), const: z.unknown().optional(), pattern: z.string().optional(), minimum: z.number().optional(), maximum: z.number().optional(), items: Shape.optional(),
+  anyOf: z.array(Shape).optional(), oneOf: z.array(Shape).optional(), properties: z.record(z.string(), Shape).optional(), required: z.array(z.string()).optional(), additionalProperties: z.union([z.boolean(), Shape]).optional(), prefixItems: z.array(Shape).optional(),
+}))
+export interface Described { readonly name: string; readonly takes: z.ZodType }
+export interface InWords { readonly takes: ReadonlyMap<string, string>; readonly shared: Readonly<Record<string, string>> }
+const worthAName = 45, farthest = 1_000_000
+const shapeOf = (takes: z.ZodType): Shape => Shape.parse(z.toJSONSchema(takes, { io: 'input', unrepresentable: 'any', reused: 'inline' }))
+const partsOf = (s: Shape): readonly (readonly [string, Shape])[] => [
+  ...Object.entries(s.properties ?? {}), ...[...s.anyOf ?? [], ...s.oneOf ?? [], ...s.prefixItems ?? []].map((x) => ['', x] as const), ...(s.items === undefined ? [] : [['one', s.items] as const]), ...(typeof s.additionalProperties === 'object' ? [['each', s.additionalProperties] as const] : []),
+]
+const limits = ({ minimum, maximum }: Shape): string => {
+  const from = minimum !== undefined && Math.abs(minimum) < farthest ? minimum : undefined, to = maximum !== undefined && Math.abs(maximum) < farthest ? maximum : undefined
+  return from === undefined && to === undefined ? '' : ` ${from ?? ''}..${to ?? ''}`
+}
+const fieldName = (name: string): string => (/^[A-Za-z_]\w*$/.test(name) ? name : JSON.stringify(name))
+const called = (field: string): string => `${field.slice(0, 1).toUpperCase()}${field.slice(1).replace(/ies$/, 'y').replace(/([^s])s$/, '$1')}`
+
+class Writing {
+  readonly #names = new Map<string, string>()
+  readonly #texts = new Map<string, string>()
+  constructor(all: readonly Shape[]) {
+    const seen = new Map<string, { count: number; readonly fields: Map<string, number>; readonly shape: Shape }>()
+    const look = (shape: Shape, field: string): void => {
+      const key = JSON.stringify(shape), had = seen.get(key) ?? { count: 0, fields: new Map<string, number>(), shape }
+      had.count++
+      if (field !== '') had.fields.set(field, (had.fields.get(field) ?? 0) + 1)
+      seen.set(key, had)
+      if (had.count === 1) for (const [name, part] of partsOf(shape)) look(part, name === '' || name === 'one' || name === 'each' ? field : name)
+    }
+    for (const shape of all) for (const [name, part] of partsOf(shape)) look(part, name)
+    const taken = new Set<string>()
+    for (const [key, { count, fields, shape }] of seen) {
+      if (count < 2 || this.#written(shape).length < worthAName) continue
+      const [most = 'value'] = [...fields].sort((a, b) => b[1] - a[1]).map(([name]) => name), base = called(most)
+      let name = base
+      for (let n = 2; taken.has(name); n++) name = `${base}${n}`
+      taken.add(name)
+      this.#names.set(key, name)
+    }
+  }
+  get shared(): Readonly<Record<string, string>> { return Object.fromEntries(this.#texts) }
+  of(shape: Shape): string {
+    const key = JSON.stringify(shape), name = this.#names.get(key)
+    if (name === undefined) return this.#written(shape)
+    if (!this.#texts.has(name)) { this.#texts.set(name, ''); this.#texts.set(name, this.#written(shape)) }
+    return name
+  }
+  #written(shape: Shape): string { return `${this.#bare(shape)}${shape.description === undefined ? '' : ` /* ${shape.description} */`}` }
+  #bare(s: Shape): string {
+    const either = s.anyOf ?? s.oneOf
+    if (either !== undefined) return [...new Set(either.map((x) => this.of(x)))].join(' | ')
+    if (s.const !== undefined) return JSON.stringify(s.const)
+    if (s.enum !== undefined) return s.enum.map((x) => JSON.stringify(x)).join(' | ')
+    if (s.prefixItems !== undefined) return `[${s.prefixItems.map((x) => this.of(x)).join(', ')}]`
+    if (typeof s.type === 'object') return s.type.map((type) => this.#bare({ ...s, type })).join(' | ')
+    switch (s.type) {
+      case 'array': { const one = s.items === undefined ? 'any' : this.of(s.items); return / /.test(one) && !one.startsWith('{') ? `(${one})[]` : `${one}[]` }
+      case 'object': return this.fields(s)
+      case 'integer': return `whole number${limits(s)}`
+      case 'number': return `number${limits(s)}`
+      case 'string': return s.pattern !== undefined && s.description === undefined ? `string like ${s.pattern}` : 'string'
+      case undefined: return 'any'
+      default: return s.type
+    }
+  }
+  fields({ properties, required = [], additionalProperties: more }: Shape): string {
+    const rest = typeof more === 'object' ? [`[name]: ${this.of(more)}`] : []
+    const all = [...Object.entries(properties ?? {}).map(([name, shape]) => `${fieldName(name)}${required.includes(name) ? '' : '?'}: ${this.of(shape)}`), ...rest]
+    return all.length === 0 ? '{}' : `{ ${all.join(', ')} }`
+  }
+}
+export function takesInWords(edits: readonly Described[]): InWords {
+  const shapes = edits.map((e) => [e.name, shapeOf(e.takes)] as const), writing = new Writing(shapes.map(([, s]) => s)), takes = new Map(shapes.map(([name, s]) => [name, writing.of(s)]))
+  return { takes, shared: writing.shared }
+}

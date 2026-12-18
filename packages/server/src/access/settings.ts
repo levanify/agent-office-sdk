@@ -63,9 +63,7 @@ export class Settings {
       return { until: untilGone(at) }
     })
   }
-  move(key: string): Promise<{ readonly organisation: string; readonly restricted: boolean; readonly from: Date | undefined } | Refusal> {
-    return this.#sees(key, onlyAdministrator, async (tx, who) => ({ organisation: who.organisation, restricted: (await tx.one(artifact.anyRestricted, {}))?.any === true, from: (await tx.one(moveOut.one, {}))?.goes_from }))
-  }
+  movesFrom(key: string): Promise<{ readonly from: Date | undefined } | Refusal> { return this.#sees(key, onlyAdministrator, async (tx) => ({ from: (await tx.one(moveOut.one, {}))?.goes_from })) }
   askToMove(key: string, code: string, at: Date): Promise<{ readonly from: Date } | Refusal> {
     return this.#as(key, onlyAdministrator, async (tx) => {
       const its = keyInCode(code)

@@ -27,6 +27,7 @@ describe('letting an agent decide one merge', () => {
     await decidesAll(agent, its, 'draft', 'It matches the signed contract')
     expect(await boss.lines(its.id)).toEqual(['12', '20'])
     expect(lineIn(await clashesOf(mia, its.id, its.draft))).toMatchObject({ choice: 'draft', decidedBy: 'Claude, for boss', decidedVia: 'agent', decidedWhy: 'It matches the signed contract', handedOverBy: 'mia' })
+    expect(await agent.send('undo', { of: [its.draft], changeId: agent.changeId() })).toMatchObject({ refused: 'unsupported' })
     expect(await its.merge(agent)).toMatchObject({ status: 'merged' })
     expect(await boss.lines(its.id)).toEqual(['11', '20'])
     const [merged] = await merges(mia, its.id)

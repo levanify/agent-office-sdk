@@ -57,6 +57,7 @@ async function gather(work: Work, call: Call, of: readonly string[]): Promise<{ 
   }
   const files = await work.tx.all(changes.find, { ids: of }), inside = (await work.tx.all(folderChange.find, { ids: of })).filter((c) => c.open), known = new Set([...files, ...inside].map((c) => c.id))
   if (of.some((id) => id.startsWith('k_'))) return refuse('unsupported', 'This changed who has access. Use share to change it back')
+  if (of.some((id) => id.startsWith('d_'))) return refuse('unsupported', 'This was a choice in the review of a draft. Until the merge, a person can choose anew. After it, take back the merge')
   if (of.some((id) => !known.has(id) && id !== nothingChanged) || !await mayOpenAll(work, files.map((f) => f.artifact_id))) return notThere()
   if (files.some((f) => f.branch !== 'main')) return refuse('invalid', 'This change is in a draft. Edit the draft, or close it with merge')
   const [again] = await undone(files, inside)

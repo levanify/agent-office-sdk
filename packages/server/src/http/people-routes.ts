@@ -1,5 +1,6 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { Hono, type Context } from 'hono'
+import { movesText } from './moving-pages.ts'
 import { z } from 'zod'
 import { answered, readAs, refused } from './answers.ts'
 import { keyOf } from './caller.ts'
@@ -10,9 +11,9 @@ const NewKey = z.strictObject({ name: word.min(1), onlyReads: z.boolean() }), Ne
 const NewSigningKey = z.strictObject({ name: word, publicKey: z.union([z.string().max(10_000), z.record(z.string(), z.unknown())]).optional() })
 const NewWorkspace = z.strictObject({ name: word, zone: word.default('UTC') }), Named = z.strictObject({ name: word }), TeamMember = z.strictObject({ person: word, on: z.boolean() }), NewOwner = z.strictObject({ person: word })
 
-function noticeFor({ desk: { keeper } }: Doors, organisation: string, administrator: boolean, planEndsAt: Date | null): { readonly notice?: string } {
-  const notice = keeper.world.right.notice({ organisation, administrator, plan_ends_at: planEndsAt })
-  return notice === undefined ? {} : { notice }
+function noticeFor({ desk: { keeper } }: Doors, organisation: string, administrator: boolean, planEndsAt: Date | null, movesFrom: Date | undefined): { readonly notice?: string } {
+  const all = [keeper.world.right.notice({ organisation, administrator, plan_ends_at: planEndsAt }), movesFrom === undefined ? undefined : movesText(organisation, movesFrom)].filter((one) => one !== undefined)
+  return all.length === 0 ? {} : { notice: all.join('. ') }
 }
 export function peopleRoutes(doors: Doors): Hono {
   const app = new Hono(), { settings, signIn, origin } = doors
@@ -23,7 +24,7 @@ export function peopleRoutes(doors: Doors): Hono {
   const taking = async <A, T>(c: Context, schema: z.ZodType<A>, run: (key: string, asked: A) => Promise<T | Refusal>, show?: (value: T) => unknown): Promise<Response> =>
     as(c, async (key) => { const asked = await readAs(c, schema); return isRefusal(asked) ? asked : run(key, asked) }, show)
 
-  app.get('/v1/me', (c) => as(c, settings.me.bind(settings), ({ planEndsAt, ...me }) => ({ ...me, mcp: `${origin}/mcp`, ...noticeFor(doors, me.organisation.name, me.administrator, planEndsAt) })))
+  app.get('/v1/me', (c) => as(c, settings.me.bind(settings), ({ planEndsAt, movesFrom, ...me }) => ({ ...me, mcp: `${origin}/mcp`, ...noticeFor(doors, me.organisation.name, me.administrator, planEndsAt, movesFrom) })))
   app.post('/v1/organisation/delete', (c) => taking(c, Named, (key, { name }) => settings.deleteOrganisation(key, name, doors.now()), ({ until }) => ({ status: 'done', until: until.toISOString(), bringBack: `${origin}/sign-in` })))
   app.get('/v1/people', (c) => as(c, async (key) => {
     const people = await settings.people(key), teams = await settings.teams(key)

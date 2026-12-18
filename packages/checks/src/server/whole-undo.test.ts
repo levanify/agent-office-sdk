@@ -68,7 +68,7 @@ describe('an undo is one whole', () => {
     for (const of of [idIn(moved, 'change'), idIn(moved, 'request')]) expect(await undoes(noa, [of])).toEqual(unknown)
     expect([await namesIn(boss, from), await namesIn(boss, to)]).toEqual([[], ['Everybody', 'Only some']])
     good(await noa.approve(await noa.send('delete', { id: to, changeId: noa.changeId() })))
-    expect(await boss.tryEdit(secret, [{ edit: 'rename', title: 'Other' }])).toMatchObject({ refused: 'deleted' })
+    expect(await namesIn(boss, acme.shared)).toContain('Only some')
     await noa.do('restore', { id: to, baseRevision: 0 })
     expect([await namesIn(noa, to), await namesIn(boss, to)]).toEqual([['Everybody'], ['Everybody', 'Only some']])
   })
