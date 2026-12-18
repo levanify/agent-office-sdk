@@ -13,7 +13,7 @@ describe('order, crashes and several servers', () => {
   const revisions = async (id: string): Promise<readonly number[]> => (await place.database.ask("select revision::int as r from change where artifact_id = $1 and branch = 'main' order by revision", [id])).map((r) => Number(r['r']))
   const add = (who: Caller, id: string, text: string, changeId = who.changeId()) => who.tryEdit(id, [{ edit: 'insertLine', after: 'start', line: { text } }], { changeId })
 
-  it('E08 gives many edits at the same moment one order without gaps', async () => {
+  it('E01 gives many edits at the same moment one order without gaps', async () => {
     const id = await acme.boss.note('Crowd', [], acme.shared), people = await Promise.all(numbers(6).map((n) => joins(office, acme, `p${n}`, 'editor')))
     const done = await Promise.all(people.flatMap((who, p) => numbers(8).map((n) => add(who, id, `${p}/${n}`))))
     const saved = done.filter((d) => !isRefusal(d)), lines = await acme.boss.lines(id)
@@ -28,7 +28,14 @@ describe('order, crashes and several servers', () => {
     expect(new Set(all.map((a) => (isRefusal(a) ? a.message : a['change']))).size).toBe(1)
     expect([await acme.boss.lines(id), await revisions(id)]).toEqual([['once'], [1]])
   })
-  it.each([1, 2, 3])('E09 loses nothing that was confirmed when the database drops connections at any moment (seed %i)', async (seed) => {
+  it('T07 knows a call again when the caller has read the file once more before repeating it', async () => {
+    const id = await acme.boss.note('Read again', [], acme.shared), changeId = acme.boss.changeId(), first = await add(acme.boss, id, 'once', changeId)
+    await add(acme.boss, id, 'later')
+    expect(await add(acme.boss, id, 'once', changeId)).toMatchObject({ status: 'done', change: isRefusal(first) ? '' : first['change'] })
+    expect(await add(acme.boss, id, 'something else', changeId)).toMatchObject({ refused: 'invalid' })
+    expect(await acme.boss.lines(id)).toEqual(['later', 'once'])
+  })
+  it.each([1, 2, 3])('E06 loses nothing that was confirmed when the database drops connections at any moment (seed %i)', async (seed) => {
     const id = await acme.boss.note(`Cut off ${seed}`, [], acme.shared), wire = await breakingWire(place.database.owner, seed, 60), cutOff = openOffice({ ...place, database: { ...place.database, owner: wire.owner } }, { ...quiet, server: `cut off ${seed}` }), boss = acme.boss.on(cutOff)
     await place.database.ask('update artifact set server_until = null where id = $1', [id])
     const confirmed: string[] = []
@@ -45,7 +52,7 @@ describe('order, crashes and several servers', () => {
     expect(fromDisk).toEqual(inMemory)
     expect(await revisions(id)).toEqual(numbers(inMemory.length).map((n) => n + 1))
   }, 60_000)
-  it('E10 never lets two servers save the same version, and hands a file over when one is gone', async () => {
+  it('E13 never lets two servers save the same version, and hands a file over when one is gone', async () => {
     const other = openOffice(place, { ...quiet, server: 'other' }), id = await acme.boss.note('Two servers', ['a'], acme.shared), there = acme.boss.on(other)
     expect(await add(there, id, 'b')).toMatchObject({ refused: 'moved' })
     expect(await there.lines(id)).toEqual(['a'])
@@ -58,7 +65,7 @@ describe('order, crashes and several servers', () => {
     expect(await acme.boss.lines(id)).toEqual(await there.lines(id))
     await other.close()
   }, 60_000)
-  it('E11 opens a long history from a snapshot, the same as it was', async () => {
+  it('E07 opens a long history from a snapshot, the same as it was', async () => {
     const id = await acme.boss.note('Long', [0], acme.shared)
     for (const n of numbers(205)) await acme.boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { number: n } }])
     await office.care.run()

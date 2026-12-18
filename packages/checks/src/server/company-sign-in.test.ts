@@ -23,6 +23,9 @@ describe('signing in with the service of a company', () => {
     return web.get(there.headers.get('location') ?? '')
   }
 
+  it('P01 tells the sign-in page which services there are, before anybody has signed in', async () => {
+    expect((await new Browser(origin).get('/v1/sign-in')).json).toEqual({ with: [{ name: 'acme', title: 'Acme sign-in', address: `${origin}/sign-in/with/acme` }] })
+  })
   it('P08 lets in a person whom the service names, and knows them again by their ID, not by their address', async () => {
     const invite = good(await office.settings.invite(acme.boss.key, 'zoe@acme.test', false)), web = new Browser(origin)
     service.isUsedBy({ sub: 'id-1', email: 'zoe@acme.test', email_verified: true, name: 'Zoe' })

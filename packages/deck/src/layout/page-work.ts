@@ -5,6 +5,7 @@ import type { DeckReader } from '../model/deck.ts'
 import type { Surroundings } from '../model/inherit.ts'
 import type { TextAround, ThemeFonts } from './paragraphs.ts'
 import type { Painting } from './paint-fill.ts'
+import type { KnownShape } from './placed-shape.ts'
 
 export interface PageWork {
   readonly deck: DeckReader
@@ -14,6 +15,7 @@ export interface PageWork {
   readonly cache: ParagraphCache
   readonly slideNumber: number
   readonly note: (text: string) => void
+  readonly known?: KnownShape | undefined
 }
 export const themeFonts = (theme: Element | undefined): ThemeFonts => {
   const face = (kind: string): string | undefined => { const name = at(theme, 'a:themeElements', 'a:fontScheme', kind, 'a:latin')?.attributes['typeface']; return name === '' ? undefined : name }

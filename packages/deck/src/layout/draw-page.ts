@@ -2,7 +2,6 @@ import { rectangle, type Frame, type Instruction, type ParagraphCache } from '@o
 import { at, child, type Element } from '@office/ooxml'
 import { inkIn, paletteOf } from '../model/colour.ts'
 import type { DeckReader } from '../model/deck.ts'
-import type { ShapeId } from '../model/ids.ts'
 import { surroundings, type Surroundings } from '../model/inherit.ts'
 import { onSlide, outline, readTransform, transformOf, type ShapePosition } from '../model/position.ts'
 import { fillIn, readFill, type Fill } from '../model/read-fill.ts'
@@ -14,12 +13,12 @@ import type { SlideEntry } from '../model/slides.ts'
 import { tableIn } from '../model/table-ids.ts'
 import { diagramGroup, drawChartFrame, objectPicture, unknownFrame } from './draw-frame.ts'
 import { drawShape, matrixOf } from './draw-shape.ts'
-import { drawTable, type DrawnCell } from './draw-table.ts'
+import { drawTable } from './draw-table.ts'
 import { filled, owned } from './paint-fill.ts'
 import { paintingFor, themeFonts, type PageWork } from './page-work.ts'
-import type { LaidText } from './shape-text.ts'
+import type { KnownShape, PlacedShape } from './placed-shape.ts'
 
-export interface PlacedShape { readonly id: ShapeId | undefined; readonly place: string; readonly position: ShapePosition; readonly instructions: readonly Instruction[]; readonly text?: LaidText | undefined; readonly cells?: readonly DrawnCell[] | undefined }
+export type { PlacedShape } from './placed-shape.ts'
 export interface DrawnPage { readonly background: readonly Instruction[]; readonly behind: readonly PlacedShape[]; readonly shapes: readonly PlacedShape[]; readonly notExact: readonly string[] }
 
 function frameOf(shown: Element, groups: readonly Element[], of: string, work: PageWork): Omit<PlacedShape, 'id' | 'place'> | undefined {
@@ -47,6 +46,8 @@ function shapesIn(parent: Element, groups: readonly Element[], fixed: string | u
     const shown = shownChoice(shape), id = idOfShape(shape), place = fixed ?? (id === undefined ? '' : `${slide}/${id}`)
     if (shown === undefined || isHidden(shape) || (!own && placeholderOf(shown) !== undefined)) return []
     if (shown.name === 'p:grpSp') return shapesIn(shown, [...groups, shown], fixed, work, slide, own)
+    const before = own && id !== undefined ? work.known?.(id, shape, groups) : undefined
+    if (before !== undefined) return [before]
     const drawn = shown.name === 'p:graphicFrame' ? frameOf(shown, groups, place, work) : drawShape({ shape: shown, groups, of: place }, work)
     return drawn === undefined ? [] : [{ id, place, ...drawn, instructions: [...drawn.instructions, ...linkOver(shape, drawn.position, work)] }]
   })
@@ -60,10 +61,10 @@ function backgroundOf(tree: Element | undefined, around: Surroundings, work: Pag
 }
 const shows = (tree: Element | undefined): boolean => tree?.attributes['showMasterSp'] !== '0' && tree?.attributes['showMasterSp'] !== 'false'
 
-export function drawPage(deck: DeckReader, entry: SlideEntry, cache: ParagraphCache): DrawnPage | undefined {
+export function drawPage(deck: DeckReader, entry: SlideEntry, cache: ParagraphCache, known?: KnownShape): DrawnPage | undefined {
   const around = surroundings(deck, entry.path), number = deck.numberOf(entry.id)
   if (around === undefined || number === undefined) return undefined
-  const notes = new Set<string>(), first = Number(around.main?.attributes['firstSlideNum'] ?? 1), work: PageWork = { deck, around, palette: paletteOf(around), fonts: themeFonts(around.theme), cache, slideNumber: number - 1 + first, note: (text) => { notes.add(text) } }
+  const notes = new Set<string>(), first = Number(around.main?.attributes['firstSlideNum'] ?? 1), work: PageWork = { deck, around, palette: paletteOf(around), fonts: themeFonts(around.theme), cache, slideNumber: number - 1 + first, note: (text) => { notes.add(text) }, known }
   const frame: Frame = { x: 0, y: 0, ...deck.size }, fill = backgroundOf(around.slide, around, work) ?? backgroundOf(around.layout, around, work) ?? backgroundOf(around.master, around, work) ?? { kind: 'solid', ink: { colour: '#FFFFFF', opacity: 1 } }
   const background = [{ kind: 'path', path: rectangle(0, 0, frame.width, frame.height), fill: { kind: 'solid', colour: '#FFFFFF' } } as const, ...filled(rectangle(0, 0, frame.width, frame.height), frame, fill, 0, paintingFor(work, ''))]
   const from = (tree: Element | undefined): readonly PlacedShape[] => { const root = treeRoot(tree); return root === undefined ? [] : shapesIn(root, [], '', work, '', false) }

@@ -40,7 +40,7 @@ describe('files that are hard to read', () => {
     await expect(create('dies.txt')).rejects.toThrow()
     await stillWorks()
   }, 60_000)
-  it('E09 lets others edit while two files keep both workers busy', async () => {
+  it('R05 lets others edit while two files keep both workers busy', async () => {
     const id = await ben.note('Meanwhile', ['a'], acme.shared), hard = Promise.all([create('endless.txt'), create('endless.txt')]), took: number[] = []
     for (let n = 0; n < 20; n++) { const from = performance.now(); await ben.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: `${n}` } }]); took.push(performance.now() - from) }
     expect((await hard).every((r) => isRefusal(r) && r.refused === 'too_large')).toBe(true)

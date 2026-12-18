@@ -28,14 +28,16 @@ export const holding = (part: object): unknown => expect.arrayContaining([expect
 export const anyText = (): unknown => expect.any(String)
 export const listIn = <T>(reply: Reply, field: string, one: z.ZodType<T>): readonly T[] => z.array(one).parse(reply[field] ?? [])
 
+type Carrier = (key: string, name: ActionName, input: Readonly<Record<string, unknown>>) => Promise<Reply | Refusal>
 export class Caller {
+  readonly #carry: Carrier
   readonly office: Office
   readonly key: string
   readonly #turns = { next: 0 }
-  constructor(office: Office, key: string) { this.office = office; this.key = key }
+  constructor(office: Office, key: string, carry: Carrier = office.act) { this.office = office; this.key = key; this.#carry = carry }
   on(office: Office): Caller { return new Caller(office, this.key) }
   changeId(): string { return `g1-${this.key.slice(-8)}-${this.#turns.next++}-${Math.random().toString(36).slice(2)}` }
-  send(name: ActionName, input: Readonly<Record<string, unknown>>): Promise<Reply | Refusal> { return this.office.act(this.key, name, input) }
+  send(name: ActionName, input: Readonly<Record<string, unknown>>): Promise<Reply | Refusal> { return this.#carry(this.key, name, input) }
   async do(name: ActionName, input: Readonly<Record<string, unknown>>): Promise<Reply> { return good(await this.send(name, ['search', 'fetch', 'download', 'open'].includes(name) ? input : { changeId: this.changeId(), ...input })) }
   async read(id: string, more: Readonly<Record<string, unknown>> = {}): Promise<Reply> { return this.do('fetch', { id, what: 'content', ...more }) }
   async lines(id: string, more: Readonly<Record<string, unknown>> = {}): Promise<readonly string[]> { return textsIn(await this.read(id, more)) }
