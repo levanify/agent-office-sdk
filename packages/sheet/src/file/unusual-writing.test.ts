@@ -13,6 +13,8 @@ const sheetXml = (file: OpenSheet): string => partIn(written(file.reader).bytes,
 const spillMarks = '<metadata xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:xda="http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray"><metadataTypes count="1"><metadataType name="XLDAPR" minSupportedVersion="120000" cellMeta="1"/></metadataTypes><cellMetadata count="1"><bk><rc t="1" v="0"/></bk></cellMetadata></metadata>'
 
 describe('files that other programs write in their own way', () => {
+  it.each([['in row 0', '<row r="0"><c r="A0"><v>41</v></c></row>'], ['below the last row', '<row r="1048577"><c r="A1048577"><v>41</v></c></row>'], ['behind the last column', '<row r="9"><c r="XFE9"><f>1+1</f></c></row>'], ['twice', '<row r="9"><c r="A9"><v>41</v></c><c r="A9"><v>42</v></c></row>']])('F04 refuses a file with a cell %s, because its content would be lost', (_, rows) => { expect(() => opened(madeFile({ sheets: [{ rows }] }))).toThrow(/^A cell stands/) })
+  it('F04 opens a file with an empty cell at a place that a sheet does not have', () => { expect(valueAt(opened(madeFile({ sheets: [{ rows: '<row r="0"><c r="A0"/></row><row r="1"><c r="A1"><v>7</v></c></row>' }] })), 'A1')).toBe(7) })
   it.each([
     ['sheetData', { sheets: [{ after: '<sheetData><row r="9"><c r="A9"><v>9</v></c></row></sheetData>' }] }], ['hyperlinks', { sheets: [{ after: '<hyperlinks/><hyperlinks/>' }] }],
     ['sheets', { sheets: [{}], workbook: { after: '<sheets/>' } }], ['definedNames', { sheets: [{}], workbook: { after: '<definedNames/><definedNames/>' } }],
