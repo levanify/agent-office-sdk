@@ -29,6 +29,7 @@ import { whatLeaves, type Copy, type Leaving, type NotCurrent } from './what-lea
 import { writeCells } from './write-cells.ts'
 import { writeEverybody, writeSheetComments } from './write-comments.ts'
 import { drawingMeaning, linkedIds, withRelations, writeDrawings, type DrawingLinks } from './write-drawings.ts'
+import { writePivots } from './write-pivots.ts'
 import { touchProperties, withSpilling, writeTitle } from './write-properties.ts'
 import { sameMeaning, writeSheet } from './write-sheet.ts'
 import { StyleWriter } from './write-styles.ts'
@@ -86,7 +87,7 @@ class WorkbookWriter {
     this.#chooseCharts()
     for (const [i, sheet] of this.#now.sheets.entries()) this.#sheet(sheet, i + 1)
     this.#everybody()
-    const sheetsChanged = this.#workbook()
+    const sheetsChanged = this.#workbook(clean)
     this.#lists()
     if (!this.#out.changed) return undefined
     if (this.#formulasMoved || sheetsChanged) this.#out.keepRelations(file.workbook, (r) => !r.type.endsWith('/calcChain') && !r.type.endsWith('/volatileDependencies'))
@@ -226,7 +227,7 @@ class WorkbookWriter {
     for (const sheet of this.#now.sheets) for (const t of threadsOn({ book: this.#now, sheet })) for (const s of t.said) people.set(s.by, s.byName)
     if (people.size > 0) writeEverybody(people, this.#base.file.workbook, this.#base.file, this.#out)
   }
-  #workbook(): boolean {
+  #workbook(clean: boolean): boolean {
     const { file, workbook, book } = this.#base, out = this.#out, order = orderOf('s:CT_Workbook'), old = childrenOf(treesNamed(workbook, 'sheets')[0], 'sheet'), entries = new Map(book.sheets.map((s, i): readonly [SheetId, Element | undefined] => [s.id, this.#own ? old[i] : undefined]))
     let last = largest(old.map((e) => numberAt(e, 'sheetId') ?? 0), 0), next = workbook
     const sheets = this.#now.sheets.map((s) => {
@@ -248,6 +249,10 @@ class WorkbookWriter {
     if (this.#own && this.#now.outside.length === 0 && book.outside.length > 0) {
       next = replaced(next, ['externalReferences'], [], order)
       out.keepRelations(file.workbook, (r) => !r.type.endsWith('/externalLink'))
+    }
+    if (!clean) {
+      const caches = writePivots(this.#now, this.#parts, out, file.workbook, treesNamed(next, 'pivotCaches')[0])
+      if (caches !== undefined) next = replaced(next, ['pivotCaches'], [sliceOf(caches)], order)
     }
     if (next !== workbook) out.write(file.workbook, joined(next))
     return changed
