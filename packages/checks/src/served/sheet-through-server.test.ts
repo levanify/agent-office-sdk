@@ -104,6 +104,13 @@ describe('a spreadsheet on the real server', () => {
       await who.do('undo', { of: [idIn(cleared, 'change')] })
       expect(await count('Sheet1!N4')).toMatchObject({ value: 2 })
       expect(await stateOf(who)).toContain('Region in ["East"]')
+      const calculated = { ...change, dateWindow: null, showAs: 'value', expression: { name: 'Half', scope: 'group', formula: '[Sales]/2' } }
+      const done = await who.edit(id, [calculated])
+      expect(await count('Sheet1!I4')).toMatchObject({ value: 10.5 })
+      expect(await stateOf(other)).toContain('Half (group) ([Sales]/2)')
+      expect(await other.tryEdit(id, [{ ...calculated, expression: { ...calculated.expression, formula: '[Half]+1' } }])).toMatchObject({ refused: 'invalid' })
+      await other.do('undo', { of: [idIn(done, 'change')] })
+      expect(await count('Sheet1!I4')).toMatchObject({ value: 21 })
     }
   })
   it('S01 makes a spreadsheet, edits it and reads each value with its state', async () => {
