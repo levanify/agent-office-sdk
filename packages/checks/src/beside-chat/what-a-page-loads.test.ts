@@ -68,6 +68,21 @@ describe('what a page loads, and when', () => {
     expect(problems.filter((problem) => !problem.includes('401'))).toEqual([])
     await context.close()
   })
+  it.each(kinds)('U09 does not say that a $type is offline while its live connection is still on the way, and says so when it is lost', async (kind) => {
+    const boss = site.acme.boss.on(site.office), id = await makes(boss, kind, `Line ${kind.type}`), { page, context } = await site.as(boss, '/bin'), waiting = { open: (): void => undefined }, opens = new Promise<void>((go) => { waiting.open = go })
+    await page.routeWebSocket(/\/live$/, async (line) => { await opens; line.connectToServer() })
+    await page.goto(`${site.address}/files/${id}`)
+    const word = page.locator('.ao-status-word').first(), editor = page.locator('.ao-status')
+    await editor.waitFor()
+    expect(await word.innerText()).not.toContain('Offline')
+    waiting.open()
+    await saved(page)
+    expect(await word.innerText()).toBe('Ready')
+    await page.routeWebSocket(/\/live$/, (line) => line.close())
+    await context.setOffline(true)
+    await until(async () => (await word.innerText()).startsWith('Offline'), true)
+    await context.close()
+  })
   it.each(kinds)('U09 looks right when a font arrives late in a $type, the same as when it is opened again', async (kind) => {
     const boss = site.acme.boss.on(site.office), id = await makes(boss, kind, `Fonts ${kind.type}`), late = await site.as(boss, '/bin'), { page } = late, waiting = { open: (): void => undefined }
     const arrives = new Promise<void>((go) => { waiting.open = go }), asked: string[] = []
