@@ -156,3 +156,27 @@ it('S11 F02 reopens an editable pair, refreshes both, then removes each native d
   expect(OfficePackage.open(value(preserved.exportOffice()).bytes).text(path)).toContain('custom="unowned"')
   for (const session of [book, returned, second, preserved]) session.dispose()
 })
+it('S11 groups dates by year and quarter, orders by subtotal and keeps drill-through aligned on refresh and undo', () => {
+  const { book, host } = budget()
+  value(book.edit([{ edit: 'setCells', at: 'Sheet1!B2', values: [[45292], [45383], [45412], [45658]] }]))
+  value(book.edit([{ ...pivot, columnDates: 'quarter', rowOrder: 'largest' }]))
+  const amounts = () => value(value(book.range('Summary!B3:F7')).read()).cells.map((line) => line.map((cell) => cell.state === 'empty' ? null : cell.value))
+  expect(amounts()).toEqual([
+    ['Region', '2024 Q1', '2024 Q2', '2025 Q1', 'Grand Total'],
+    ['East', null, 16, null, 16], ['(blank)', null, null, 8, 8], ['West', 5, null, null, 5], ['Grand Total', 5, 16, 8, 29],
+  ])
+  expect(value(book.pivotRows('Summary!D4')).rows.map((row) => row.place)).toEqual(['Sheet1!C3', 'Sheet1!C4'])
+  expect(book.exportOffice()).toMatchObject({ refused: 'unsupported' })
+  const restored = workbooks.open(value(book.save()), host)
+  expect(value(restored.pivots())[0]).toMatchObject({ columnDates: 'quarter', rowOrder: 'largest', state: 'current' })
+  value(book.edit([{ edit: 'setCells', at: 'Sheet1!C2', values: [[19]] }]))
+  value(book.edit([{ edit: 'setPivot', at: pivot.at }]))
+  expect(amounts()[1]).toEqual(['West', 19, null, null, 19])
+  value(book.undo())
+  expect(amounts()[1]?.[0]).toBe('East')
+  value(restored.edit([{ edit: 'setPivot', at: pivot.at, columnDates: 'year', rowOrder: 'smallest' }]))
+  expect(value(restored.pivotRows('Summary!C4')).rows[0]?.place).toBe('Sheet1!C2')
+  expect(restored.edit([{ edit: 'setPivot', at: pivot.at, rowDates: 'month' }])).toMatchObject({ refused: 'invalid' })
+  restored.dispose()
+  book.dispose()
+})
