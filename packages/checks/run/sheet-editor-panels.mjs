@@ -93,11 +93,20 @@ export function panelChecks({ test, quiet, goTo, keys, received, keptCells, seen
     await page.evaluate(() => { globalThis.host.edit([{ edit: 'setSheetView', sheet: 'Model', fromRight: false, frozenRows: 0 }], 'x') }); await goTo(page, 'A1048576'); await zoomed('Zoom in', 9); const said = (await words()).join(), row = Number(/[\d,]+/.exec(said)?.[0].replaceAll(',', '')); test(row > 100_000 && row < 1_048_576, `A sheet that is too tall for the zoom says where it ends: ${said}`)
     await goTo(page, 'A1048576'); await page.waitForTimeout(200); const last = await seen('-r1048576c'); test(last <= row + 1, `No row is drawn that nobody can scroll to: the last one is ${last}`); await page.locator('.ao-status-more').click(); await quiet(page); await page.waitForTimeout(200); test(await seen() === 1_048_576 && (await words()).length === 0, 'One click shows the last row')
   }
+  async function stillTabs(page) {
+    const before = page.viewportSize(), names = ['One more sheet', 'And another sheet', 'A sheet with a long name']; await page.evaluate((all) => { globalThis.host.edit(all.map((name) => ({ edit: 'addSheet', name })), 'x') }, names); await page.setViewportSize({ width: 900, height: before.height }); await settled(page); await goTo(page, 'C7'); await keys(page, 'Shift+ArrowRight Shift+ArrowRight'); await quiet(page)
+    const seen = await page.evaluate(async () => {
+      globalThis.host.answerAfter(80); const all = {}, look = () => { (all[document.querySelector('.ao-status-word').textContent] ??= new Set()).add(Math.round(document.querySelector('.ao-tabs').getBoundingClientRect().width * 10) / 10) }, frame = () => new Promise((go) => requestAnimationFrame(go))
+      for (let i = 0; i < 30; i++) { if (i % 10 === 0) globalThis.host.edit([{ edit: 'setCells', at: 'Model!J20', values: [[i]] }], 'x'); await frame(); look() }
+      return Object.entries(all).map(([word, widths]) => [word, [...widths]])
+    })
+    test(seen.length > 1 && new Set(seen.flatMap(([, widths]) => widths)).size === 1, `U08 The sheet tabs keep their width while a change is saved: ${seen.map(([word, widths]) => `${word} ${widths.join(' and ')}`).join(', ')}`); await page.setViewportSize(before)
+  }
   async function chartPlace(page) {
     const here = () => page.evaluate(() => globalThis.host.lastHere); await goTo(page, 'C7'); await page.waitForTimeout(250); const cells = await here()
     await page.evaluate(() => { globalThis.host.other([{ edit: 'addChart', on: 'Model!J4', kind: 'column', data: { series: [{ name: 'Revenue', values: 'Model!C7:H7' }] } }]) }); await settled(page); const [{ id }] = await parts(page, 'drawings'), grid = await page.locator('.ao-grid').boundingBox(), press = { x: grid.x + 874 + 200, y: grid.y + 86 + 100 }
     await page.mouse.click(press.x, press.y); await page.waitForTimeout(250); test(await here() === id, 'U05 A chosen chart is the place where the person is'); await goTo(page, 'C7'); await page.waitForTimeout(250); test(await here() === cells, 'and a cell is again when one is chosen')
     await page.evaluate((place) => { globalThis.host.others([{ id: 'u_ben', name: 'Ben', colour: '#c2410c', connection: 'ben', place }]) }, id); await settled(page); const colour = await page.evaluate(([x, y]) => { const canvas = document.querySelector('.ao-grid canvas'), box = canvas.getBoundingClientRect(), sharp = canvas.width / box.width, { data } = canvas.getContext('2d').getImageData(Math.round((x - box.x) * sharp) - 4, Math.round((y - box.y) * sharp), 8, 1); for (let i = 0; i < data.length; i += 4) if (data[i] === 0xc2 && data[i + 1] === 0x41) return true; return false }, [grid.x + 874, press.y]); test(colour, 'The chart that Ben has chosen has a frame in his colour')
   }
-  return { rules, typingRules, charts, model, living, percentages, keysBack, reach, chartPlace, mod }
+  return { rules, typingRules, charts, model, living, percentages, keysBack, reach, stillTabs, chartPlace, mod }
 }
