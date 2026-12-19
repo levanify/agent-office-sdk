@@ -10,7 +10,7 @@ The baseline has 94 implemented, 56 partial and 256 missing operations. The sepa
 
 ## Current work
 
-The original 241-capability record and the expanded 406-feature scope are separate. Follow the working ledger for implementation and verification. R1–R4 have focused evidence below. Continue SH-62 by comparing the two-variable grid with direct calculations and adding named scenarios. Native Office save and reimport remain open.
+The original 241-capability record and the expanded 406-feature scope are separate. Follow the working ledger for implementation and verification. R1–R4 have focused evidence below. Continue SH-41 with fixed array regions, then linked chart and cited document workflows. Native Office save and reimport remain open.
 
 ### R1 · F11 · 206f1c6 → 9eee9ea
 
@@ -137,3 +137,28 @@ The lookup functions and values/reshape now implement CHOOSECOLS, CHOOSEROWS, EX
 ### Release regression · 5b681ef and the revised search
 
 The full run passed 6,390 of 6,392 checks, with types, lint, rules and known gaps green. G05 detected different work for hidden data and missing data. R07 exited during the idle editor test. The revised 043 builds a lookup for the permitted IDs before the text search and filters inside the scan. The function avoids a primary-key walk through hidden matches. No access or timing assertion changed. The focused run passed 11 of 11 including both prior failures and search p95 at 124 ms with 99 of 100 in the top five. The editor failure did not recur and its cause is unconfirmed.
+
+
+### F1 · SH-33 and SH-38 · Spill metadata · dc4645b → cf4e88e
+
+A native Excel comparison produced eight false spill errors for VLOOKUP and HLOOKUP. The original test repeated the same wrong code. A five-cell XLSX in read-cells.test.ts first inverted both expected errors. After changing rich-errors.ts to use [Excel spill code 8](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-xlsx/7a27b5fb-48a8-4a1c-b67a-2ca5edc07514), all 22 reader cases passed. The unchanged saved Mac Excel workbook now matches 15,748 of 15,756 calls. DATEDIF, IRR, XIRR, two COUPDAYS results, TYPE, a tiny TREND residual and CONCAT remain different. The XIRR fixture has a tested mathematical root of 10% while Excel returned nearly zero. Keep the distinction visible.
+
+The functions runner and function-calls/reshape.mjs add a separate 98-call comparison via `node packages/checks/run/functions.mjs reshape --workbook <path>`. The original saved comparison still produces identical output. LibreOffice agreed on seven calls, differed on a multi-cell FORMULATEXT and returned #NAME? on 90 reshape calls. This does not establish Excel parity. Native recalculation and saved evidence are outstanding.
+
+### S4 · SH-61 and SH-62 · Payments and scenarios · b134749 → 521406b
+
+The scenario-session, sheet-through-server and scenario-editor checks cover Goal Seek and named cases. A bounded monthly payment solve found principal 2,100 for payment 175 over 12 periods at zero interest. Both HTTP and MCP refused 300 under the 3,000 limit, preserved the prior solve and undid back to 1,200. The typed session also exported and reopened the accepted result. Chrome exercised Goal Seek and undo.
+
+The sheet scenario edit, part changes, step inverses, model, outline, workbook session, tables panel and XLSX reader and writer now capture, compare, restore and remove named inputs. Two-variable results match direct arithmetic. Deleting one input column marked the table and its report out of date. Undo recovered the report. Viewer and sheet protection checks refused writes. Chrome passed capture, comparison after another edit, restore, undo and removal. The focused run passed 42 checks and the final SDK file passed six. The server examples passed too.
+
+Numeric cases with names up to 32 characters survived SDK XLSX reimport. A foreign scenario with a comment originally allowed a row shift that could retarget its inputs. The workbook now includes such scenarios in its existing unsupported-content check, preserving them for Excel while still allowing unrelated value edits. Other input types require a numbers-only export or case removal. No desktop re-save proof. The contract check showed zero breaks and nine changes for human review.
+
+### Packaging · 90305d4
+
+Built eight package archives and an ARM64 server bundle locally and recorded SHA-256 digests. The installed consumer passed Node, DOM, React, SVG, Office reopen, undo and events. The server passed 70 smoke, 21 backup and restore and five installation guide checks. This run predates named scenarios and the spill fix.
+
+The full 90305d4 run passed rules, types, lint, known gaps and 6,409 of 6,410 tests. Search and idle editor tests passed. N02 failed at seed 14, edit 18. A two-sheet regression in names-changed.test.ts reproduced stale FORMULATEXT after a rename without a numeric change. Registering the sheet name dependency in calculator/facts.ts fixed both cases. All 17 focused checks passed at eb7beb4.
+
+### F1 · SH-40 · Seeded matrix generation
+
+RANDARRAY uses the calculator's supplied random stream. setCalculation accepts a bounded integer seed. The new generated-matrices cases first failed on both shapes. Workbook-session and sheet-through-server showed that the scalar draw cache dropped five cells of a six-value spill on undo and when resetting a seed. Evaluation now regenerates matrix draws deterministically. All 705 checks in seven files passed, including explicit refresh, undo, SDK XLSX export and reopen and HTTP/MCP seed reuse. The 4,000,000 cell block budget and worksheet dimensions apply. Native Excel can recalculate with different values. Independent desktop proof and editor controls are outstanding. The public contract comparison now reports 11 changes requiring review and zero breaking changes.

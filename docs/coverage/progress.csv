@@ -31,14 +31,14 @@ SH-29,Table design,S2,Implemented,unassessed,unassessed,unassessed,unassessed,un
 SH-30,Table formulas,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-31,Basic totals,F1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F1,Resolve remaining native discrepancies and test platform settings during rolling upgrades
 SH-32,Conditions and dates,F1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F1,Resolve remaining native discrepancies and test platform settings during rolling upgrades
-SH-33,Index and key matching,F1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F1,Resolve remaining native discrepancies and test platform settings during rolling upgrades
+SH-33,Index and key matching,F1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F1 F1 spill metadata,Resolve remaining native discrepancies and test platform settings during rolling upgrades
 SH-34,Dynamic arrays,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests,"Run Excel reference workbook, test structural edits and browser recovery"
 SH-35,Query expressions,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-36,Local functions and folds,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-37,Scoped names,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-38,Spill blockers,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests,"Run Excel reference workbook, test structural edits and browser recovery"
+SH-38,Spill blockers,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests F1 spill metadata,"Run Excel reference workbook, test structural edits and browser recovery"
 SH-39,Spill references,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests,"Run Excel reference workbook, test structural edits and browser recovery"
-SH-40,Generated matrices,F1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-40,Generated matrices,F1,Partially implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 seeded matrices,Verify editor controls and Excel recalculation and measure large matrix limits
 SH-41,Fixed array regions,F1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-42,Cash flows and returns,F2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-43,Units and complex numbers,F3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
@@ -59,8 +59,8 @@ SH-57,Chart-only tabs,C1,Missing,unassessed,unassessed,unassessed,unassessed,una
 SH-58,Bins and quartiles,C2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-59,Inline trends,S2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-60,Fits and error bars,C1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-SH-61,Goal seek,S4,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-62,Sensitivity grids and scenarios,S4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-61,Goal seek,S4,Implemented,implemented,partial,partial,partial,partial,partial,partial,S4 payments,"Verify denied, retried and stale requests, measure solver limits and confirm the workbook in Excel"
+SH-62,Sensitivity grids and scenarios,S4,Partially implemented,partial,partial,partial,partial,partial,partial,partial,S4 scenarios,Verify concurrent changes and native Excel round trips. Extend nonnumeric cases and case management
 SH-63,Shared edits,L1,Implemented,partial,unassessed,unassessed,partial,partial,unassessed,unassessed,R4 I1,"Verify chart refresh across changes, role limits, stale inputs and revised delegation"
 SH-64,Cell discussions,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-65,Plain notes,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
