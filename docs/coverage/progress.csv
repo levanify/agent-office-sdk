@@ -32,12 +32,12 @@ SH-30,Table formulas,S2,Implemented,unassessed,unassessed,unassessed,unassessed,
 SH-31,Basic totals,F1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F1,Resolve remaining native discrepancies and test platform settings during rolling upgrades
 SH-32,Conditions and dates,F1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F1,Resolve remaining native discrepancies and test platform settings during rolling upgrades
 SH-33,Index and key matching,F1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F1,Resolve remaining native discrepancies and test platform settings during rolling upgrades
-SH-34,Dynamic arrays,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-34,Dynamic arrays,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests,"Run Excel reference workbook, test structural edits and browser recovery"
 SH-35,Query expressions,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-36,Local functions and folds,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-37,Scoped names,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-38,Spill blockers,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-39,Spill references,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-38,Spill blockers,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests,"Run Excel reference workbook, test structural edits and browser recovery"
+SH-39,Spill references,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests,"Run Excel reference workbook, test structural edits and browser recovery"
 SH-40,Generated matrices,F1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-41,Fixed array regions,F1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-42,Cash flows and returns,F2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
@@ -52,9 +52,9 @@ SH-50,Date buckets and drill,S4,Missing,partial,partial,partial,partial,blocked,
 SH-51,Rank and cumulative measures,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Add parent hierarchy measures, native export and broader subtotal comparisons"
 SH-52,Shared slicers,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Test shared state with changing chart extents and a linked deck, support native Excel slicers"
 SH-53,Time window control,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Add period handles, 1904 fixtures and native Excel timelines"
-SH-54,Calculated pivot members,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-54,Calculated pivot members,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Add derived members, native exchange and independent calculation fixtures"
 SH-55,Editable charts,C1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-SH-56,Pivot-driven plots,S4,Missing,partial,unassessed,partial,partial,partial,unassessed,unassessed,I1 S4,Replace fixed chart range with pivot layout binding and test changing member counts
+SH-56,Pivot-driven plots,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,I1 S4,"Test multi-chart bindings and empty datasets, support native Excel PivotCharts"
 SH-57,Chart-only tabs,C1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-58,Bins and quartiles,C2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-59,Inline trends,S2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend

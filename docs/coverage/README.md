@@ -10,7 +10,7 @@ The baseline has 94 implemented, 56 partial and 256 missing operations. The sepa
 
 ## Current work
 
-The original 241-capability record and the expanded 406-feature scope are separate. Follow the working ledger for implementation and verification. R1–R4 have focused evidence below. Continue SH-54 with calculated measures and SH-56 with chart ranges that follow the pivot dimensions. Native Office save and reimport remain open.
+The original 241-capability record and the expanded 406-feature scope are separate. Follow the working ledger for implementation and verification. R1–R4 have focused evidence below. Continue SH-62 by comparing the two-variable grid with direct calculations and adding named scenarios. Native Office save and reimport remain open.
 
 ### R1 · F11 · 206f1c6 → 9eee9ea
 
@@ -119,3 +119,17 @@ The native-boundaries test reproduced the wrong straight-line switch over a frac
 The pivot-session test and sheet-through-server now exercise setPivot, pivot-report, pivot-measures, pivot-status, outline and the typed workbook session. The 43 focused tests passed. These cover member types, ties, running totals, shares, zero denominators, cross-year inclusive dates, paged contributors, HTTP and MCP, undo, save and reopen. In Chrome, pivot-editor exercised the panel and pivot-analysis, including changing and clearing the shared member selection and date window. One pivot owns both filters. A second pivot follows its stable cell identity. An obstructed refresh leaves both reports unchanged.
 
 The range chart reflects selected data, but its fixed extent may include totals after a range shrinks. Native export refuses shared filters, date groups and projected measures. Static values remain available separately. Neither native slicer round trips nor hierarchy calculations are proven.
+
+### Search · T07 / P11 · 5b681ef
+
+Migration 043 matches indexed entries within the organisation, then checks membership in the visible files. The remaining role and freshness checks are unchanged. The test database returned identical results for 12 queries over 10,000 files. Two runs with the old plan took 3,196 and 3,161 ms in total. The new plan took 790 and 800 ms. The search and separation suites passed all nine tests. The search benchmark found 99 of 100 in the first five with 118 ms p95.
+
+### S4 · SH-54 SH-56 · through 30c93b7
+
+The formula parser, pivot-formula, pivot-expression, pivot-report, pivot-status and trace now distinguish arithmetic over each source row from arithmetic over each subtotal. Only source fields may be referenced, and every input appears in the trace. A computed margin survived a field rename and a snapshot reopen. There is no general calculated member hierarchy.
+
+The chart-step and table-from-cells code resizes an existing chart on refresh, using the pivot body without totals. setPivot stores the chart ID and checks both updates before writing. chart-edits and delete-shapes require detaching before changing the source or deleting. One chart can follow each pivot. Selecting no plottable rows requires detaching. The pivot-session and sheet-through-server tests passed 28 cases. Another 75 checks included swapped axes and chart persistence. Chrome passed creation, drill, refresh, shared filtering, clearing, chart resizing and a calculated measure. The [agent guide](../guide/agents.md#analyze-a-table) example passed in the workbook-session test, including numbers-only export. Native chart and calculated measure export remain blocked.
+
+### F1 array tests · SH-34 SH-38 SH-39
+
+The lookup functions and values/reshape now implement CHOOSECOLS, CHOOSEROWS, EXPAND, WRAPCOLS and WRAPROWS. The 81 focused checks included an XLSX round trip followed by an input change. AREAS and FORMULATEXT passed a further 66 focused checks, including a formula edit that leaves the value unchanged. The spill and transport suites passed 25 checks including a blocked SORT/UNIQUE/FILTER result, clearing, resize, dependent dimensions and sum, and undo. Counts overlap. The local LibreOffice comparison returned #NAME? on all 90 additional reshape calls. The 15,756 saved Excel calls predate these additions. Neither is native evidence for the new functions.
