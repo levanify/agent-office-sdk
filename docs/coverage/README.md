@@ -194,3 +194,19 @@ The contract check at 4363a9b counted zero breaking differences and 214 manual r
 ### Cross-edit checks · 4057e82 → 4363a9b
 
 The full suite at 4057e82 passed 6,422 of 6,425 checks. All three failures named setScenario. The shared spreadsheet success and refusal fixtures now include scenarios and fixed arrays. The document collaboration probe showed the original paragraph refused with locked while a fresh entry could be created after undo under a different ID. The test now distinguishes those cases.
+
+### Verification · 76ab4f6
+
+The 383 cross-edit fixtures passed. The full check reported 6464 passed (6464). Eight packages built. The separate Linux ARM64 bundle contained 7,041 application and dependency files. The independent Node, DOM and React workbook consumer passed. The installation, backup and user-guide tests passed 70, 21 and 5 checks respectively. These results predate L1 and the new document and deck sessions.
+
+### L1 · DO-60 and DO-67 · Tracked suggestions
+
+The document setText and setTextStyle edits originally refused the tracked option. The new model/tracked-text.ts uses each request's author, time and IDs. The Review panel suggests insertions, replacements, deletions, bold and italics. In tracked-authoring.test.ts, the second author’s deletion was rejected independently, the first author’s insertion accepted and bold reverted in an imported DOCX. Chrome passed the three W07 workflows, including the original ten-change document. Existing fields, overlapping changes and cross-paragraph suggestions are restricted. Desktop Word verification remains open.
+
+The previous DOCX reopen test for DO-49 and the quarterly reporting trial used sendBack without asNew. A failing ID assertion showed the server correctly recognized its own export. That did not prove import. The shared importCopy fixture in changed-in-office.ts now requires distinct IDs. Fresh XLSX, PPTX and DOCX imports passed, including source updates and review by HTTP and MCP. The document and registry run passed 139 tests in nine files before the SDK refactor.
+
+### K1 and K2 · DO-67, SL-55, SL-56 and SH-83
+
+The core local session now owns revision events, atomic edit batches, undo, redo and disposal. The public documents and decks factories support creation, snapshots, Office import and export, inspection, comparison and rendered pages. The engine tests passed nine cases, including an invalid second edit that rolled back the entire batch. The archive consumer installed the workbook alone first. A second offline install added doc and deck. The standalone TypeScript test rejected malformed document and slide input and a document-only command on a deck. Node imported both Office files and reviewed a suggestion. This is a local SDK for bytes supplied by the caller. Remote sessions, role checks at the service boundary and full parity remain separate.
+
+For BO-01, RT-01 and PD-01, format-availability.test.ts verifies that unsupported file creation is absent from MCP discovery and refused over both transports. These negative cases are no evidence of board, records or PDF editing.

@@ -141,14 +141,14 @@ DO-56,API templates,D5,Partially implemented,unassessed,unassessed,unassessed,un
 DO-57,Coauthoring,L1,Implemented,partial,unassessed,unassessed,partial,partial,unassessed,unassessed,R4 I1,"Verify chart refresh across changes, role limits, stale inputs and revised delegation"
 DO-58,Range comments,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-59,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-DO-60,Track changes,L1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-60,Track changes,L1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,L1 tracked text,"Test native Word, revision overlap, fields, protected runs and changes across paragraphs"
 DO-61,Semantic comparison,R3,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R3,Group related changes and align independently authored documents
 DO-62,Multi-copy reconciliation,L2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 DO-63,Offline replay,L2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 DO-64,Roles,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-65,Protected files,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-66,Signature workflow,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-DO-67,DOCX exchange,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-67,DOCX exchange,X1,Implemented,partial,partial,partial,partial,partial,partial,partial,K1 L1 D4 I1,Verify desktop Word and full format matrix
 DO-68,DOC reader,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-69,DOC writer,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-70,ODT exchange,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
@@ -209,8 +209,8 @@ SL-51,Coauthoring,L1,Implemented,partial,unassessed,unassessed,partial,partial,u
 SL-52,Slide discussions,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-53,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-54,Rights management,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SL-55,PowerPoint import,X2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-SL-56,PPTX generation,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-55,PowerPoint import,X2,Partially implemented,partial,unassessed,partial,partial,partial,partial,partial,K1 I1 DC03,Verify native desktop editing and advanced PowerPoint import fidelity
+SL-56,PPTX generation,X1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,K1 I1 DC03,Verify native desktop editing and advanced PowerPoint import fidelity
 SL-57,Notes fidelity,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-58,Transition fidelity,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-59,Animation fidelity,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
@@ -221,7 +221,7 @@ SL-63,Direct PDF,T4,Implemented,partial,unassessed,unassessed,unassessed,unasses
 SL-64,Still images,T4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-65,Movie render,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-66,Alt text and reading sequence,T2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-BO-01,Infinite workspace,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-01,Infinite workspace,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,K2 negative only,Implement provider. Verify full lifecycle including permissions and export before enabling creation
 BO-02,Containers,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 BO-03,Swimlanes,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 BO-04,Groups and alignment,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
@@ -272,7 +272,7 @@ BO-48,Direct PDF,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassess
 BO-49,PowerPoint output,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 BO-50,PDF and PowerPoint import,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 BO-51,CSV extracts,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-RT-01,Contact data,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-01,Contact data,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,K2 negative only,Implement provider. Verify full lifecycle including permissions and export before enabling creation
 RT-02,Numeric and date fields,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 RT-03,Choice fields,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 RT-04,Rating and toggle,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
@@ -335,7 +335,7 @@ RT-60,Iteration,A5,Missing,unassessed,unassessed,unassessed,unassessed,unassesse
 RT-61,JavaScript steps,A5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 RT-62,HTTP delivery,A5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 RT-63,Connector delivery,A5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-PD-01,Open and render,P1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+PD-01,Open and render,P1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,K2 negative only,Implement provider. Verify full lifecycle including permissions and export before enabling creation
 PD-02,Page previews,P1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 PD-03,Page navigation,P1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 PD-04,Text search,P1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
