@@ -18,7 +18,7 @@ import type { Marks } from '../store/look.ts'
 import { addressedBy, addressToApprove } from './address.ts'
 import { readDraft } from './draft-reading.ts'
 import { authorOf } from './edit.ts'
-import { editListing } from './edit-listing.ts'
+import { editListing, operationsOf } from './edit-listing.ts'
 import { readFolder } from './folder-reading.ts'
 import { carry, type Answer, type Call, type Carried } from './handler.ts'
 import { history, type Paged } from './past.ts'
@@ -27,7 +27,7 @@ import { branchOf } from './which-draft.ts'
 
 const heavy = 500_000, mostStale = 40
 interface Found { readonly revision: number; readonly body: Answer['body']; readonly marks?: Marks; readonly isOnlyALook?: true }
-interface Input extends Paged { readonly id: string; readonly what: 'outline' | 'content' | 'picture' | 'view' | 'comments' | 'history' | 'comparison' | 'trace' | 'dependents' | 'edits' | 'items' | 'draft' | 'approval'; readonly place?: string | undefined; readonly places?: readonly string[] | undefined; readonly only?: SourceKind | undefined; readonly draft?: string | undefined; readonly revision?: number | undefined; readonly since?: number | undefined }
+interface Input extends Paged { readonly id: string; readonly what: 'outline' | 'content' | 'picture' | 'view' | 'comments' | 'history' | 'comparison' | 'trace' | 'dependents' | 'edits' | 'capabilities' | 'items' | 'draft' | 'approval'; readonly place?: string | undefined; readonly places?: readonly string[] | undefined; readonly only?: SourceKind | undefined; readonly draft?: string | undefined; readonly revision?: number | undefined; readonly since?: number | undefined }
 
 const oldEnough = (about: About, revision: number): Refusal | undefined =>
   needs(about.role, 'editor') ?? (revision > now(about) || revision < 0 ? refuse('invalid', `The file is at version ${now(about)}`) : about.draft !== undefined && revision !== now(about) ? refuse('unsupported', 'Only the latest version of a draft can be read') : undefined)
@@ -142,6 +142,7 @@ async function found(work: Work, call: Call, about: About, role: Role, input: In
     case 'items': return refuse('invalid', 'This is a file. Only a workspace or a folder has items')
     case 'approval': return refuse('invalid', 'Name the ID of the approval')
     case 'draft': return here(await readDraft(work, call, about, input))
+    case 'capabilities': return here(operationsOf(about.type, role, call.who.only_reads || about.row.gone, about.draft !== undefined, input.place, input.after, input.limit))
     case 'edits': {
       const listed = editListing(about.type, input.place)
       return isRefusal(listed) ? listed : here({ ...listed, capabilities: { ...about.type.capabilities, endings: about.type.endings } })
@@ -162,10 +163,48 @@ function fromAddress(origin: string, input: Input): Input {
 }
 interface Continuation { readonly scope: string; readonly after: string; readonly expires: number }
 const traceMemory = 16 * 1024 * 1024
-export const fetch = (traces = new Map<string, Continuation>()): Carried => carry(actions.fetch, {
+function continuations() {
+  const memory = new Map<string, Continuation>()
+  function cursor(token: string | undefined, scope: string): string | Refusal | undefined {
+    if (token === undefined) return undefined
+    const prior = memory.get(token)
+    if (prior === undefined || prior.scope !== scope || prior.expires <= Date.now()) return refuse('changed_since', 'This list changed or expired. Read it again from the beginning')
+    return prior.after
+  }
+  function continuing(scope: string, input: Answer['body'], marks: Marks = []): Answer | Refusal {
+    const { next, ...body } = input, trace = body['what'] === 'trace'
+    if (typeof next !== 'string') return { body: trace ? { ...body, complete: true } : body, marks }
+    if (next.length > traceMemory) return refuse('too_large', 'The trace is too large to continue. Trace a smaller area')
+    const token = freshKey('trace'), time = Date.now()
+    let held = next.length
+    for (const [key, entry] of memory) { if (entry.expires <= time) memory.delete(key); else held += entry.after.length }
+    for (const [key, entry] of memory) {
+      if (held <= traceMemory && memory.size < 500) break
+      held -= entry.after.length
+      memory.delete(key)
+    }
+    memory.set(token, { scope, after: next, expires: time + 300_000 })
+    return { body: { ...body, ...(trace ? { complete: false, stopped: body['stopped'] ?? 'page_limit' } : {}), next: token }, marks }
+  }
+  return { cursor, continuing }
+}
+export const fetch = ({ cursor, continuing } = continuations()): Carried => carry(actions.fetch, {
   wants: (input: Input, isOpen) => (input.revision === undefined && readsNow.has(input.what) && isOpen(input.id, input.draft ?? 'main') ? [{ artifact: input.id, branch: input.draft ?? 'main', how: 'look' as const }] : []),
   run: async (work, call, asked: Input) => {
     const input = fromAddress(call.desk.origin, asked)
+    if (input.what === 'capabilities') {
+      if (input.revision !== undefined || input.since !== undefined || input.only !== undefined || input.places !== undefined) return refuse('invalid', 'Capabilities describe current access. Supply a file ID or installed kind and optionally one operation in place')
+      const installed = work.world.types.get(input.id)
+      if (installed !== undefined) {
+        if (input.draft !== undefined) return refuse('invalid', 'Use a file ID to inspect a draft')
+        const scope = JSON.stringify([input.what, call.who.organisation_id, call.who.session_id, call.who.person_id, input.id, input.place])
+        const after = cursor(input.after, scope)
+        if (isRefusal(after)) return after
+        const page = operationsOf(installed, undefined, call.who.only_reads, false, input.place, after, input.limit)
+        return isRefusal(page) ? page : continuing(scope, { id: input.id, type: installed.name, what: input.what, revision: 0, ...page })
+      }
+      if (!input.id.startsWith('a_')) return refuse('unsupported', 'Choose an installed file kind or an accessible file ID')
+    }
     if (input.id.startsWith('p_')) return approvalState(work, call, input.id)
     if (input.id.startsWith('w_') || input.id.startsWith('f_')) return readFolder(work, call, input)
     const branch = await branchOf(work, input)
@@ -174,25 +213,13 @@ export const fetch = (traces = new Map<string, Continuation>()): Carried => carr
     if (isRefusal(about)) return about
     const { role, row } = about
     if (role === undefined || (row.gone && role !== 'owner')) return notThere()
-    if (input.what === 'trace') {
-      const scope = JSON.stringify([call.who.organisation_id, call.who.session_id, call.who.person_id, role, input.id, branch, input.revision ?? now(about), input.place, input.only])
-      const prior = input.after === undefined ? undefined : traces.get(input.after)
-      if (input.after !== undefined && (prior === undefined || prior.scope !== scope || prior.expires <= Date.now())) return refuse('changed_since', 'The trace changed or expired. Restart without after')
-      const answer = await found(work, call, about, role, { ...input, after: prior?.after })
+    if (input.what === 'trace' || input.what === 'capabilities') {
+      const scope = JSON.stringify([input.what, call.who.organisation_id, call.who.session_id, call.who.person_id, role, input.id, branch, input.revision ?? now(about), input.place, input.only])
+      const after = cursor(input.after, scope)
+      if (isRefusal(after)) return after
+      const answer = await found(work, call, about, role, { ...input, after })
       if (isRefusal(answer)) return answer
-      const { next, ...part } = answer.body, body = { id: row.id, type: row.type, what: input.what, title: row.title, revision: answer.revision, ...part }
-      if (typeof next !== 'string') return { body: { ...body, complete: true }, marks: answer.marks ?? [] }
-      if (next.length > traceMemory) return refuse('too_large', 'The trace is too large to continue. Trace a smaller area')
-      const token = freshKey('trace'), time = Date.now()
-      let held = next.length
-      for (const [key, entry] of traces) { if (entry.expires <= time) traces.delete(key); else held += entry.after.length }
-      for (const [key, entry] of traces) {
-        if (held <= traceMemory && traces.size < 500) break
-        held -= entry.after.length
-        traces.delete(key)
-      }
-      traces.set(token, { scope, after: next, expires: time + 300_000 })
-      return { body: { ...body, complete: false, stopped: part['stopped'] ?? 'page_limit', next: token }, marks: answer.marks ?? [] }
+      return continuing(scope, { id: row.id, type: row.type, what: input.what, title: row.title, revision: answer.revision, ...answer.body }, answer.marks)
     }
     const answer = await found(work, call, about, role, input)
     return isRefusal(answer) ? answer : { body: { id: row.id, type: row.type, what: input.what, title: row.title, revision: answer.revision, ...answer.body }, marks: answer.marks ?? [], ...(answer.isOnlyALook === true ? { isOnlyALook: true } : {}) }

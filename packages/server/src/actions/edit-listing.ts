@@ -1,6 +1,7 @@
-import { refuse, type Refusal } from '@office/core'
+import { refuse, type Refusal, type Role } from '@office/core'
 import { z } from 'zod'
 import type { EditListing, Served } from '../artifacts/open-file.ts'
+import { needs } from '../access/roles.ts'
 import type { Answer } from './handler.ts'
 import { folderEdits } from './folder-edits.ts'
 import { takesInWords } from './takes-in-words.ts'
@@ -20,3 +21,16 @@ const fromType = (e: EditListing): Listed => ({ name: e.name, does: `${e.says}${
 export const editListing = (type: Served, names: string | undefined): Answer['body'] | Refusal => listing([...type.edits.filter((e) => e.isSaid && e.name !== renaming.name).map(fromType), renaming], names)
 export const commonEdits = (type: Served): readonly Listed[] => type.edits.filter((e) => e.isSaid && type.common.includes(e.name)).map(fromType)
 export const folderListing = (names: string | undefined): Answer['body'] | Refusal => listing(Object.entries(folderEdits).map(([name, e]) => ({ name, ...e })), names)
+
+export function operationsOf(type: Served, role: Role | undefined, onlyReads: boolean, draft: boolean, name: string | undefined, after: string | undefined, limit: number): Answer['body'] | Refusal {
+  const registered = type.edits.map((e) => e.name === renaming.name ? { ...e, input: renaming.takes, example: renaming.example, says: renaming.does } : e)
+  const all = registered.filter((e) => e.isSaid && (name === undefined || name === e.name || name === type.name + '.' + e.name)).toSorted((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
+  if (name !== undefined && all.length !== 1) return refuse('invalid', 'Choose one operation ID from the list of capabilities for this file')
+  const start = Number(after ?? 0), page = all.slice(start, start + limit)
+  const operations = page.map((e) => ({
+    id: type.name + '.' + e.name, name: e.name, version: e.version, action: 'edit', does: e.says, role: e.role, refuses: e.refuses,
+    permission: onlyReads || draft && e.name === renaming.name ? 'denied' : role === undefined ? 'requires_file' : needs(role, e.role) === undefined ? 'allowed' : 'denied',
+    ...(name === undefined ? {} : { schema: z.toJSONSchema(e.input, { io: 'input' }), example: e.example }),
+  }))
+  return { operations, capabilities: { ...type.capabilities, endings: type.endings }, ...(start + page.length < all.length ? { next: String(start + page.length) } : {}) }
+}

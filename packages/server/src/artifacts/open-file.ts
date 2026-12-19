@@ -42,7 +42,7 @@ export interface OpenFile {
   readonly overWhatIsThere: (edit: StoredEdit) => StoredEdit | undefined
   readonly without: (lost: ReadonlySet<string>, now: string) => OpenFile
 }
-export interface EditListing { readonly name: string; readonly says: string; readonly role: EditRole; readonly refuses: readonly string[]; readonly input: ArtifactType<string, never, never>['edits'][number]['input']; readonly example: unknown; readonly isSaid: boolean }
+export interface EditListing { readonly version: number; readonly name: string; readonly says: string; readonly role: EditRole; readonly refuses: readonly string[]; readonly input: ArtifactType<string, never, never>['edits'][number]['input']; readonly example: unknown; readonly isSaid: boolean }
 export interface Served {
   readonly capabilities: Readonly<Record<'office' | 'pages' | 'view' | 'links' | 'citations' | 'values', boolean>>
   readonly name: FileKind
@@ -117,7 +117,7 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
   }
   return Object.freeze({
     name: type.name, common: type.common, capabilities, endings: type.endings ?? [], readOffice: type.readOffice ?? noOffice, cameBack: type.cameBack, wentIn: type.wentIn ?? (() => undefined), trail: type.trail ?? (() => (at: Place) => ({ at, hasMoved: false })), open,
-    edits: type.core.edits.map((e) => ({ name: e.name, says: e.says, role: e.role, refuses: e.refuses, input: e.input, example: readyToSend(e.name, e.example), isSaid: true })),
+    edits: type.core.edits.map((e) => ({ name: e.name, version: e.version, says: e.says, role: e.role, refuses: e.refuses, input: e.input, example: readyToSend(e.name, e.example), isSaid: true })),
     records: [...type.core.edits, ...type.core.inverses].flatMap((s) => [s, ...s.older].map((o) => `${s.name} ${o.version}`)),
     empty: (title: string) => type.core.empty(title),
   })
