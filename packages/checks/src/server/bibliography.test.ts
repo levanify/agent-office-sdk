@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
-import { given, openFiles, sendBack, textsOf } from './changed-in-office.ts'
+import { given, openFiles, importCopy, textsOf } from './changed-in-office.ts'
 import { overHttp } from './over-http.ts'
 import { overMcp } from './over-mcp.ts'
-import { agentOf, good, idIn } from './test-office.ts'
+import { agentOf, idIn } from './test-office.ts'
 
 it('W01 L05 cites one source twice, changes the author and title once, reopens DOCX and undoes the change across transports', async () => {
   const files = await openFiles(), { boss, acme, origin } = files
@@ -23,7 +23,7 @@ it('W01 L05 cites one source twice, changes the author and title once, reopens D
     expect(after).toContain('Costs fell. (A. Ng, 2026)')
     expect(after.filter((line) => line.includes('Final results'))).toHaveLength(1)
     expect(after.join(' ')).not.toContain('Q3 results')
-    const copy = idIn(good(await sendBack(boss, 'docx', await given(boss, id))))
+    const copy = await importCopy(boss, id, 'docx', await given(boss, id), acme.shared)
     expect(await textsOf(boss, copy)).toEqual(after)
     await mcp.edit(copy, [{ ...source, citeAt: ['paragraph 2'] }])
     expect(await textsOf(boss, copy)).toEqual(before)

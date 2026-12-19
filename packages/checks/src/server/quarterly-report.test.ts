@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { OfficePackage } from '@office/ooxml'
-import { cellsIn, clashesIn, given, merges, openFiles, sendBack, sheetWith, textsOf } from './changed-in-office.ts'
+import { cellsIn, clashesIn, given, merges, openFiles, importCopy, sheetWith, textsOf } from './changed-in-office.ts'
 import { good, idIn, numberIn } from './test-office.ts'
 
 it('E09 L05 S11 reviews a quarterly pivot, chart and two linked reports together, publishes once and undoes the publication', async () => {
@@ -46,10 +46,9 @@ it('E09 L05 S11 reviews a quarterly pivot, chart and two linked reports together
     const exported = OfficePackage.open(workbook)
     expect(exported.paths).toContain('xl/pivotTables/pivotTable1.xml')
     expect(exported.paths.some((path) => path.startsWith('xl/charts/chart'))).toBe(true)
-    const reopened = async (kind: 'xlsx' | 'pptx' | 'docx', bytes: Uint8Array) => idIn(good(await sendBack(boss, kind, bytes)))
-    expect(await cellsIn(boss, await reopened('xlsx', workbook), 'Sheet1!J5')).toEqual([[total]])
-    expect(await textsOf(boss, await reopened('pptx', slides))).toContain('Sales ' + total)
-    expect(await textsOf(boss, await reopened('docx', report))).toContain('Quarterly sales ' + total)
+    expect(await cellsIn(boss, await importCopy(boss, model, 'xlsx', workbook, acme.shared), 'Sheet1!J5')).toEqual([[total]])
+    expect(await textsOf(boss, await importCopy(boss, deck, 'pptx', slides, acme.shared))).toContain('Sales ' + total)
+    expect(await textsOf(boss, await importCopy(boss, memo, 'docx', report, acme.shared))).toContain('Quarterly sales ' + total)
     await boss.do('undo', { of: [idIn(merged, 'change')] })
     expect(await cellsIn(mia, model, 'Sheet1!C2')).toEqual([[18]])
     expect(await cellsIn(mia, model, 'Sheet1!J5')).toEqual([[null]])

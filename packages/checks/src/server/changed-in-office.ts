@@ -32,6 +32,11 @@ const kinds = { xlsx: 'spreadsheet', pptx: 'deck', docx: 'document' } as const
 export async function sendBack(who: Caller, ending: keyof typeof kinds, bytes: Uint8Array, more: Readonly<Record<string, unknown>> = {}): Promise<Reply | Refusal> {
   return who.send('create', { type: kinds[ending], title: 'Sent back', from: await sent(who, `Sent back.${ending}`, bytes), changeId: who.changeId(), ...more })
 }
+export async function importCopy(who: Caller, original: string, ending: keyof typeof kinds, bytes: Uint8Array, folder: string): Promise<string> {
+  const copy = idIn(good(await sendBack(who, ending, bytes, { in: folder, asNew: true })))
+  expect(copy).not.toBe(original)
+  return copy
+}
 export function inOffice(bytes: Uint8Array, change: (text: string, path: string) => string): Uint8Array {
   const parts = OfficePackage.open(bytes)
   let changed = 0
