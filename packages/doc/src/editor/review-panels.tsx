@@ -2,10 +2,10 @@ import { useState, type ReactNode } from 'react'
 import type { Comment } from '@office/draw'
 import { IconPress, inFileOrder, Press, usePart, usePartOfFile, useRead, type LinkState, type PlaceSaid } from '@office/draw/editor'
 import { trackedChanges } from '../model/change-list.ts'
-import { anchorHere } from './link-target.ts'
+import { anchorHere, wordsHere } from './link-target.ts'
 import { Chosen, Empty, Part, Tick, Writing, type Open } from './panel-fields.tsx'
 import { placeInDocument } from './place-in-document.ts'
-import { addComment, deleteComment, editComment, removeLink, removeSource, replyToComment, resolveComment, reviewChanges, updateLinks } from './raw-edits.ts'
+import { addComment, deleteComment, editComment, removeLink, removeSource, replyToComment, resolveComment, reviewChanges, setText, setTextStyle, updateLinks } from './raw-edits.ts'
 
 const when = (moment: string): string => { const at = new Date(moment); return Number.isNaN(at.getTime()) ? '' : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(at) }
 const short = (text: string): string => (text.length > 60 ? `${text.slice(0, 58)}...` : text)
@@ -64,9 +64,26 @@ const kinds = { insert: 'Added', delete: 'Deleted', 'move-from': 'Moved away', '
 export function ChangesPanel({ view }: Open): ReactNode {
   const all = useRead(view.host, ({ reader }) => trackedChanges(reader).map(({ number, kind, by, when: at, block, text }) => ({ number, kind, by, at, block: String(block), text }))), canEdit = usePart(view.followers, 'state', () => view.canEdit), [by, setBy] = useState<string>(everyone)
   const authors = [...new Set(all.map((c) => c.by))], author = authors.includes(by) ? by : everyone, shown = all.filter((c) => author === everyone || c.by === author), every = (accept: boolean): void => { view.edit([reviewChanges('all', accept, author === everyone ? undefined : author)], accept ? 'Accept the changes' : 'Refuse the changes') }
-  if (all.length === 0) return <Empty>No tracked changes in this document</Empty>
+  const selection = usePart(view.followers, 'state', () => JSON.stringify(view.over))
+  const here = wordsHere(view, false), selected = here.from !== here.to
+  const propose = (text: string): boolean => view.edit([setText(here.block, text, { from: here.from, to: here.to }, true)], 'Suggest a change')
+  const suggestStyle = (style: { readonly bold: true } | { readonly italic: true }): void => {
+    view.edit([setTextStyle(here.block, style, { from: here.from, to: here.to }, undefined, true)], 'Suggest formatting')
+  }
+  const compose = !canEdit ? null : <Part title="Suggest a change">
+    {view.over.from.block !== view.over.to.block ? <p>Select text in one paragraph</p> : <>
+      <Writing key={selection + here.words} says={selected ? 'Replacement text' : 'Text to insert'} button={selected ? 'Suggest replacement' : 'Suggest insertion'} off={false} onSave={propose} />
+      {selected ? <div className="ao-row">
+        <Press says="Suggest bold" look="plain" onPress={() => { suggestStyle({ bold: true }) }} />
+        <Press says="Suggest italics" look="plain" onPress={() => { suggestStyle({ italic: true }) }} />
+      </div> : null}
+      {selected ? <Press says="Suggest deletion"  look="plain" onPress={() => { propose('') }} /> : null}
+    </>}
+  </Part>
+  if (all.length === 0) return <>{compose}<Empty>No tracked changes in this document</Empty></>
   return <>
-    <Part title={all.length === 1 ? 'One tracked change' : `${all.length} tracked changes`}><p className="ao-quiet">They were made in Word. The text shows the document as if they were accepted</p>
+    {compose}
+    <Part title={all.length === 1 ? 'One tracked change' : `${all.length} tracked changes`}><p className="ao-quiet">The text shows the document as if they were accepted</p>
       {authors.length > 1 ? <Chosen says="By" value={author} options={[everyone, ...authors].map((value) => ({ value, says: value === '' ? 'Somebody' : value }))} onChoose={setBy} /> : null}
       {canEdit ? <div className="ao-sides"><Press says="Accept all" look="main" onPress={() => { every(true) }} /><Press says="Refuse all" look="plain" onPress={() => { every(false) }} /></div> : null}</Part>
     <div className="ao-panel-part">{shown.slice(0, most).map((c) => <div key={`${c.number} ${c.block} ${c.text.slice(0, 20)}`} className="ao-thread" data-change={c.kind}>

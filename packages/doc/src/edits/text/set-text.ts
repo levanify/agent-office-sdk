@@ -10,19 +10,28 @@ import { putAt } from '../../model/outside-revisions.ts'
 import { At, stretchAt, textAt, TextPart } from '../../model/targets.ts'
 import { cleanText, lookAt } from '../../model/text-changes.ts'
 import { rewritten, spreadOver, stepsBetween } from '../../model/text-steps.ts'
+import { trackedText } from '../../model/tracked-text.ts'
 import { idOf } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 
 export const setText = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'setText',
-  says: 'Replaces the text of a paragraph, a table cell or a footnote, or a part of it. The new text looks like what it replaces. A new line begins a paragraph. Runs can carry their own look, or a linked number',
-  input: z.strictObject({ at: At, text: z.union([z.string().max(1_000_000), z.array(RunInput).min(1).max(2_000)]), part: TextPart.optional(), linksMayGo: z.boolean().optional() }),
+  says: 'Replaces the text of a paragraph, a table cell or a footnote, or a part of it. The new text looks like what it replaces. A new line begins a paragraph. Set tracked to true to suggest a plain text change for review. Runs can carry their own look, or a linked number',
+  input: z.strictObject({ at: At, text: z.union([z.string().max(1_000_000), z.array(RunInput).min(1).max(2_000)]), part: TextPart.optional(), tracked: z.boolean().optional().describe('Record an insertion, deletion or replacement in one paragraph with the current author. Use reviewChanges to accept or reject it'), linksMayGo: z.boolean().optional() }),
   resolve: (doc, input, context) => {
     const place = textAt(doc, input.at)
     if (isRefusal(place)) return place
     const stretch = stretchAt(place, input.part), making = new Making(doc, context, doc.storyOf(place.id)?.path)
     if (isRefusal(stretch)) return stretch
     const plain = typeof input.text === 'string' ? cleanText(input.text) : ''
+    if (input.tracked === true) {
+      const [part, more] = spreadOver(doc, place.paragraphs, stretch), p = place.paragraphs[part?.index ?? 0]
+      if (typeof input.text !== 'string' || part === undefined || more !== undefined || p === undefined) return refuse('invalid', 'Track plain text in one paragraph at a time')
+      const changed = trackedText(p, part, plain, context)
+      if (isRefusal(changed)) return changed
+      const lost = linksReplaced(doc, { before: [p], after: [changed], linksMayGo: false, later: context.later })
+      return isRefusal(lost) ? lost : making.steps([...stepsBetween(doc, [p], [changed]), ...lost])
+    }
     let after = rewritten(doc, place.paragraphs, stretch, plain, making.block)
     if (typeof input.text !== 'string') {
       const [start] = spreadOver(doc, place.paragraphs, stretch), old = place.paragraphs[start?.index ?? 0] ?? place.paragraphs[0], id = idOf(old)

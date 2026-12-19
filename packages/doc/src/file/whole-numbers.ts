@@ -5,7 +5,7 @@ const owners: ReadonlyMap<string, readonly [string, string]> = new Map<string, r
   ['w:footnote', ['footnote', 'w:id']], ['w:footnoteReference', ['footnote', 'w:id']], ['w:endnote', ['endnote', 'w:id']], ['w:endnoteReference', ['endnote', 'w:id']],
   ['w:bookmarkStart', ['bookmark', 'w:id']], ['w:bookmarkEnd', ['bookmark', 'w:id']], ['wp:docPr', ['drawing', 'id']], ['pic:cNvPr', ['picture', 'id']], ['w:id', ['control', 'w:val']],
   ['w:commentRangeStart', ['comment', 'w:id']], ['w:commentRangeEnd', ['comment', 'w:id']], ['w:commentReference', ['comment', 'w:id']], ['w:comment', ['comment', 'w:id']],
-  ['w:ins', ['change', 'w:id']], ['w:del', ['change', 'w:id']],
+  ['w:ins', ['change', 'w:id']], ['w:del', ['change', 'w:id']], ['w:rPrChange', ['change', 'w:id']],
 ])
 const whole = /^-?\d+$/
 

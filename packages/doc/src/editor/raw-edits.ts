@@ -7,8 +7,8 @@ export type Beside = 'start' | 'end' | { readonly after: string } | { readonly b
 const said = (edit: string, fields: Change): RawEdit => ({ edit, ...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)) })
 
 export const rename = (title: string): RawEdit => said('rename', { title })
-export const setText = (at: string, text: string | readonly Change[], part?: Reach): RawEdit => said('setText', { at, text, part })
-export const setTextStyle = (at: string, style: Change, part?: Reach, named?: string): RawEdit => said('setTextStyle', { at, style, part, named })
+export const setText = (at: string, text: string | readonly Change[], part?: Reach, tracked?: boolean): RawEdit => said('setText', { at, text, part, tracked })
+export const setTextStyle = (at: string, style: Change, part?: Reach, named?: string, tracked?: boolean): RawEdit => said('setTextStyle', { at, style, part, named, tracked })
 export const setParagraphStyle = (at: readonly string[], how: { readonly named?: string; readonly clear?: boolean; readonly style?: Change }): RawEdit => said('setParagraphStyle', { at, ...how })
 export const replaceText = (find: string, replacement: string, how: { readonly in?: readonly string[]; readonly matchCase?: boolean; readonly wholeWords?: boolean }): RawEdit => said('replaceText', { find, replacement, ...how })
 export const setHyperlink = (at: string, to: string | null, part?: Reach): RawEdit => said('setHyperlink', { at, to, part })
