@@ -153,6 +153,45 @@ describe('a spreadsheet on the real server', () => {
     await mcp.do('undo', { of: [idIn(clear, 'change')] })
     expect((await values(http))[0]?.[0]).toBe('#SPILL!')
   })
+  it('N12 E03 finds the same principal for a monthly payment over HTTP and MCP, refuses an impossible target and undoes only the accepted solve', async () => {
+    const agent = await agentOf(acme.boss), http = overHttp(agent, origin).caller, mcp = overMcp(agent, origin)
+    const id = idIn(await http.do('create', { type: 'spreadsheet', title: 'Payments' }))
+    await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[1200, '=PMT(0,12,-A1)']] }])
+    const seek = { edit: 'goalSeek', input: 'Sheet1!A1', result: 'Sheet1!B1', wanted: 175, from: 0, to: 3000, close: 1e-9, tries: 80 }
+    const values = async (caller: Caller) => listIn(await caller.read(id, { place: 'Sheet1!A1:B1' }), 'cells', z.array(Any))[0]?.map((cell) => cell['value'])
+    const solved = []
+    for (const [send, read] of [[http, mcp], [mcp, http]] as const) {
+      const done = await send.edit(id, [seek]), answer = await values(read)
+      expect(answer).toEqual([expect.closeTo(2100, 6), expect.closeTo(175, 8)])
+      solved.push(answer)
+      expect(await send.tryEdit(id, [{ ...seek, wanted: 300 }])).toMatchObject({ refused: 'not_found' })
+      expect(await values(read)).toEqual(answer)
+      await read.do('undo', { of: [idIn(done, 'change')] })
+      expect(await values(send)).toEqual([1200, 100])
+    }
+    expect(solved[0]).toEqual(solved[1])
+  })
+  it('S15 E03 shares a named scenario between HTTP and MCP and protects its stored inputs', async () => {
+    const agent = await agentOf(acme.boss), http = overHttp(agent, origin).caller, mcp = overMcp(agent, origin)
+    const id = idIn(await http.do('create', { type: 'spreadsheet', title: 'Plan' }))
+    await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[10, 3, '=A1*B1']] }])
+    const target = { edit: 'setScenario', sheet: 'Sheet1', name: 'Base' }
+    await mcp.edit(id, [{ ...target, action: 'capture', inputs: ['Sheet1!A1', 'Sheet1!B1'] }])
+    await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[20, 5]] }])
+    const outline = listIn(await mcp.read(id, { what: 'outline' }), 'outline', Any)
+    expect(outline.map((item) => item['title'])).toContain('Scenario · Base · changed · saved 10 · now 20')
+    const total = async () => listIn(await http.read(id, { place: 'Sheet1!C1' }), 'cells', z.array(Any))[0]?.[0]?.['value']
+    const restore = { ...target, action: 'restore' }
+    const viewer = await agentOf(acme.boss, true)
+    expect(await overHttp(viewer, origin).caller.tryEdit(id, [restore])).toMatchObject({ refused: 'not_allowed' })
+    const done = await mcp.edit(id, [restore])
+    expect(await total()).toBe(30)
+    await http.do('undo', { of: [idIn(done, 'change')] })
+    expect(await total()).toBe(100)
+    await http.edit(id, [{ edit: 'protectSheet', sheet: 'Sheet1', on: true }])
+    expect(await mcp.tryEdit(id, [restore])).toMatchObject({ refused: 'not_allowed' })
+    expect(await total()).toBe(100)
+  })
   it('S01 makes a spreadsheet, edits it and reads each value with its state', async () => {
     const id = await budget(acme.boss, 'Budget'), read = await acme.boss.read(id, { place: 'Sheet1!A1:B4' })
     expect(read['range']).toBe('Sheet1!A1:B4')
