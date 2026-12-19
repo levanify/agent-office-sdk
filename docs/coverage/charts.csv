@@ -12,7 +12,7 @@ TC10,Line and rotated profile,SL-32 SL-33 SH-55,1067,unassessed,,unverified
 TC11,Combination,SL-32 SL-33 SH-55,1068,unassessed,,unverified
 TC12,Pie and doughnut,SL-32 SL-33 SH-55,1069,unassessed,,unverified
 TC13,Scatter,SL-32 SL-33 SH-55,1070,partial,linked-charts.test.ts scatter refresh,unverified
-TC14,Bubble,SL-32 SL-33 SH-55,1071,partial,linked-charts.test.ts and linked-bubbles.test.ts plus Chrome preview,unverified
+TC14,Bubble,SL-32 SL-33 SH-55,1071,partial,"marks-and-identity.test.ts, linked-bubbles.test.ts, deck-through-server.mjs and chart-refresh.mjs. Stable linked ID column, duplicate names, sort, preview revision, PPTX and undo",unverified
 TC15,Gantt or project timeline,SL-32 SL-33 SH-55,1072,export experiment,chart-specimens.mjs grouped shapes and source column charts,unverified
 CP01,Butterfly and tornado,SL-32 SL-33 SH-55,1082,unassessed,,unverified
 CP02,Football field,SL-32 SL-33 SH-55,1083,unassessed,,unverified
@@ -39,7 +39,7 @@ Workflow 4,Run the reporting cycle,SL-32 SL-33 SH-55,1117,unassessed,,unverified
 Binding 1,"Categories, lines, bars, areas, pies, tables",SL-32 SL-33 SH-55,1121,unassessed,,unverified
 Binding 2,Bridge,SL-32 SL-33 SH-55,1122,unassessed,,unverified
 Binding 3,Mekko,SL-32 SL-33 SH-55,1123,unassessed,,unverified
-Binding 4,XY and bubble,SL-32 SL-33 SH-55,1124,unassessed,,unverified
+Binding 4,XY and bubble,SL-32 SL-33 SH-55,1124,partial,"marks-and-identity.test.ts, linked-bubbles.test.ts, deck-through-server.mjs and chart-refresh.mjs. Stable linked ID column, duplicate names, sort, preview revision, PPTX and undo",unverified
 Binding 5,Intervals and stocks,SL-32 SL-33 SH-55,1125,unassessed,,unverified
 Binding 6,Timeline,SL-32 SL-33 SH-55,1126,unassessed,,unverified
 Binding 7,Derived objects,SL-32 SL-33 SH-55,1127,unassessed,,unverified
@@ -56,7 +56,7 @@ Office 3,Editable PowerPoint shapes or a mixed composition,SL-32 SL-33 SH-55,114
 Office 4,Static rendition,SL-32 SL-33 SH-55,1148,unassessed,,unverified
 DC01,Inventory and export experiments,SL-32 SL-33 SH-55,1162,partial,chart-specimens.mjs and LibreOffice PDF rendering,unverified
 DC02,First complete linked chart,SL-32 SL-33 SH-55,1163,partial,linked-bubbles.test.ts and deck-through-server.mjs,unverified
-DC03,Persistent bindings,SL-32 SL-33 SH-55,1164,unassessed,,unverified
+DC03,Persistent bindings,SL-32 SL-33 SH-55,1164,partial,"marks-and-identity.test.ts, linked-bubbles.test.ts, deck-through-server.mjs and chart-refresh.mjs. Stable linked ID column, duplicate names, sort, preview revision, PPTX and undo",unverified
 DC04,Chart model and editing surface,SL-32 SL-33 SH-55,1165,unassessed,,unverified
 DC05,Finance and annotations,SL-32 SL-33 SH-55,1166,unassessed,,unverified
 DC06,Mekko and analytical plots,SL-32 SL-33 SH-55,1167,unassessed,,unverified

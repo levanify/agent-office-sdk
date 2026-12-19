@@ -10,7 +10,7 @@ The baseline has 94 implemented, 56 partial and 256 missing operations. The sepa
 
 ## Current work
 
-The original 241-capability record and the expanded 406-feature scope are separate. Follow the working ledger for implementation and verification. R1–R4 have focused evidence below. Next test DC03 stable point keys, shared revisions and refresh after row sorting. Continue the source permission checks and the independent board, record and PDF identity proofs. Native Office save and reimport remain open.
+The original 241-capability record and the expanded 406-feature scope are separate. Follow the working ledger for implementation and verification. R1–R4 have focused evidence below. Next test DC03 source replacement, expansion of linked ranges and automatic refresh. Continue the source permission checks and the independent board, record and PDF identity proofs. Native Office save and reimport remain open.
 
 ### R1 · F11 · 206f1c6 → 9eee9ea
 
@@ -182,3 +182,15 @@ All eight package archives and the ARM64 bundle built locally. The installed con
 ### D4 · DO-49 · Publication citations
 
 The new setBibliographySource edit uses source keys on Word content controls. The Insert menu and public operation support author-year and bracketed-key styles. Two paragraphs cite one source. Updating its author and title changed both citations and the one entry. Reopening the downloaded DOCX in the SDK preserved the controls, and citing the same source in the same paragraph did not duplicate it. Cross-transport undo restored the original. Chrome passed the insert, server and redrawing check. Eight tests passed across bibliography, examples, source tracing and document editor inputs. This is limited to body paragraphs. The source key and formatted entry travel in the document. Word's own bibliography manager, structured source browsing and deletion are outstanding. Use the existing citeSource operation for provenance.
+
+### DC03 · SL-32 and SL-33 · ccb4be5 → c29ea68 and 1280244 → bced1f2
+
+The chart source, link feeds, chart refresh and Decks point dialog now support an optional ID range for each linked group. A source revision supplied after preview must still match. The first test rejected both input fields. The repaired engine refused blank and duplicate IDs. A sheet sort, size change and refresh moved a red point and its custom label together between two companies with identical names. The HTTP and MCP test checked their individual indices inside a downloaded PPTX before, after and on undo. Chrome previewed the IDs. This covers an explicit ID range, without growth, automatic remapping or a native PowerPoint save.
+
+The chart refresh benchmark in packages/checks/run/chart-refresh.mjs writes and reopens decks containing 1, 10 and 100 three-point charts. One run with 100 charts sharing five ranges took 1,000 provider reads and 327,000 serialized bytes before correction. Scope reuse to the same update, source, address and prior revision. After correction, shared reads were 5 for all three counts. Separate sources took 5, 50 and 500 reads. For 100 charts the shared result was 1,635 bytes, 247.4 ms refresh and 48.7 ms export. Separate sources took 163,500 bytes, 175 ms refresh and 48.7 ms export. The measurement includes provider serialization and excludes network and drawing. It establishes no timing threshold. All 56 focused tests passed including a read after access was removed. Large sparse and dense rendering, frame and input timings remain open.
+
+The contract check at 4363a9b counted zero breaking differences and 214 manual reviews. Of these, 203 point to the same new ids feed value on different history paths. The old reader lacks this role. A reader-first release and migration checks remain outstanding. No approvals were recorded for contract changes.
+
+### Cross-edit checks · 4057e82 → 4363a9b
+
+The full suite at 4057e82 passed 6,422 of 6,425 checks. All three failures named setScenario. The shared spreadsheet success and refusal fixtures now include scenarios and fixed arrays. The document collaboration probe showed the original paragraph refused with locked while a fresh entry could be created after undo under a different ID. The test now distinguishes those cases.
