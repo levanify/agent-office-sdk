@@ -29,13 +29,13 @@ function plainNumbers({ finance }: ChartSpec): (n: number) => number {
 }
 export function linksInKind(file: HasCharts, at: string, before: ChartSpec, after: ChartSpec, newLabels: boolean, mayLose: boolean | undefined): ChartStep['links'] | Refusal<'would_lose'> {
   const links = linksOf(file, at), from = before.plot.kind === 'dots', to = after.plot.kind === 'dots', first = seriesOf(before)[0]?.number ?? nobody, number = plainNumbers(before), there = new Set(seriesOf(after).map((s) => s.number)), derived = derivedNumbers(after), here = (n: number): number => { const next = number(n); return there.has(next) && !derived.has(next) ? next : nobody }
-  if (from && !to && mayLose !== true && links.some((l) => l.feeds?.part === 'texts')) return refuse('would_lose', 'The labels of the points come from cells of another file, and would no longer follow them. Send "mayLose": true if that is fine')
+  if (from && !to && mayLose !== true && links.some((l) => l.feeds?.part === 'texts' || l.feeds?.part === 'ids')) return refuse('would_lose', 'The labels or IDs of the points come from cells of another file, and would no longer follow them. Send "mayLose": true if that is fine')
   const all = [...there].map((n) => Amount.parse(n))
   return changedLinks(links, (said) => {
     const feeds = numbered(said, here), { part } = feeds
     if (from === to) return (part === 'labels' || part === 'outer') && newLabels ? undefined : part === 'table' && newLabels ? { ...feeds, part: 'columns' } : part === 'size' && after.plot.kind === 'dots' && !after.plot.sized ? undefined : feeds
     if (to) return part === 'labels' ? { ...feeds, part: 'x', series: all } : part === 'values' ? { ...feeds, part: 'y' } : part === 'outer' ? undefined : feeds
     if (part === 'x') return newLabels || !feeds.series.includes(Amount.parse(first)) ? undefined : { ...feeds, part: 'labels', series: [] }
-    return part === 'y' ? { ...feeds, part: 'values' } : part === 'size' || part === 'texts' ? undefined : part === 'table' && newLabels ? { ...feeds, part: 'columns' } : feeds
+    return part === 'y' ? { ...feeds, part: 'values' } : part === 'size' || part === 'texts' || part === 'ids' ? undefined : part === 'table' && newLabels ? { ...feeds, part: 'columns' } : feeds
   })
 }

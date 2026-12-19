@@ -11,7 +11,7 @@ import { Link, LinkFeeds, LinkId } from '../model/margin.ts'
 export const Values = z.union([z.string().min(1).max(2_000).describe('A range, such as Revenue!B2:F2'), z.array(z.union([z.number(), z.string().max(2_000), z.null()])).max(100_000)]).describe('Numbers, or the cells that hold them. null leaves a gap')
 const Format = z.string().min(1).max(255).optional().describe('An Excel number format, such as 0.0%')
 const SeriesSource = z.strictObject({ name: z.string().max(2_000).optional().describe('A name, or = and a cell, such as =Revenue!B1'), values: Values, format: Format })
-const PointsSource = z.strictObject({ name: z.string().max(2_000).optional(), x: Values, y: Values, size: Values.optional(), texts: Values.optional().describe('A label for each point'), format: Format })
+const PointsSource = z.strictObject({ name: z.string().max(2_000).optional(), ids: z.string().min(1).max(2_000).optional().describe('Linked range of unique, permanent point IDs in this group. Keep labels and colours with these IDs when rows move'), x: Values, y: Values, size: Values.optional(), texts: Values.optional().describe('A label for each point'), format: Format })
 export const ChartSource = z.strictObject({
   range: z.string().min(1).max(2_000).optional().describe('A table of labels and numbers, such as Revenue!A1:F6. Its headings become the names'),
   seriesIn: z.enum(['columns', 'rows']).optional(),
@@ -19,6 +19,7 @@ export const ChartSource = z.strictObject({
   outerLabels: z.array(Values).min(1).max(7).optional().describe('More levels of labels, the outermost first, such as years above quarters. null repeats what is before it'),
   series: z.array(SeriesSource).min(1).max(255).optional(),
   points: z.array(PointsSource).min(1).max(255).optional().describe('For a scatter or bubble chart'),
+  sourceRevision: z.number().int().nonnegative().optional().describe('Require the revision of the linked spreadsheet seen in preview'),
   artifact: z.string().max(200).optional().describe('The ID of the spreadsheet that the ranges are in, when it is another file'),
   labelFormat: Format,
   oldIsFine: z.boolean().optional().describe('Say true only when a person has confirmed that numbers which are out of date, or may be old, may be used'),
@@ -36,19 +37,29 @@ interface Fed { readonly part: LinkFeeds['part']; readonly series?: number; read
 const fedBy = ({ part, series, level }: Fed): LinkFeeds => LinkFeeds.parse({ part, series: series === undefined ? [] : [series], ...(level === undefined ? {} : { level }) })
 const withName = (feeds: LinkFeeds, { rows, format }: LinkedRange): LinkFeeds => { const value = rows[0]?.[0]; return feeds.part === 'name' && value !== undefined ? { ...feeds, names: [UserText.parse(cellText(said(value), format) ?? '')] } : feeds }
 const mostShown = 12
+export function pointIds(values: readonly Value[]): readonly UserText[] | Refusal<'invalid'> {
+  const ids: UserText[] = []
+  for (const value of values) {
+    if (value === null || String(value).trim() === '') return refuse('invalid', 'Every point needs a non-empty ID')
+    ids.push(UserText.parse(String(value)))
+  }
+  return new Set(ids).size === ids.length ? ids : refuse('invalid', 'Each point ID must be unique within a group')
+}
 export class Gathering {
   readonly #charts: ChartReader
   readonly #context: Context
-  readonly #source: Pick<ChartSource, 'artifact' | 'oldIsFine'>
+  readonly #source: Pick<ChartSource, 'artifact' | 'oldIsFine' | 'sourceRevision'>
   readonly #at: UserText
   readonly #links: Link[] = []
   #missing = 0
-  constructor(charts: ChartReader, context: Context, source: Pick<ChartSource, 'artifact' | 'oldIsFine'>, at: UserText) { this.#charts = charts; this.#context = context; this.#source = source; this.#at = at }
+  constructor(charts: ChartReader, context: Context, source: Pick<ChartSource, 'artifact' | 'oldIsFine' | 'sourceRevision'>, at: UserText) { this.#charts = charts; this.#context = context; this.#source = source; this.#at = at }
   get links(): readonly Link[] { return this.#links }
   get missing(): number { return this.#missing }
   block(address: string, feeds?: LinkFeeds, ownFormat?: string, found?: LinkedRange): CellBlock | Refusal<Wrong | 'unconfirmed'> {
     const { artifact } = this.#source, linked = found ?? (artifact === undefined ? undefined : this.#context.linked(artifact, address))
     if (linked === 'gone' || artifact !== undefined && linked === undefined) return refuse('invalid', `"${address}" cannot be read in that file. It is not there, or you cannot open it`)
+    const expected = this.#source.sourceRevision ?? this.#links[0]?.revision
+    if (linked !== undefined && expected !== undefined && linked.revision !== expected) return refuse('invalid', 'The spreadsheet revision changed. Preview the ranges again')
     const block = linked === undefined ? this.#charts.cells(address, this.#context) : linkedBlock(linked)
     if (block === undefined) return refuse('invalid', `"${address}" is a range of cells, and this file has none. Give the ID of the spreadsheet as "artifact", or give the numbers themselves`)
     if (isRefusal(block)) return block
@@ -56,7 +67,11 @@ export class Gathering {
     if (block.old > 0 && this.#source.oldIsFine !== true) return refuse('unconfirmed', `A number in "${address}" is out of date or may be old. A person has to confirm that it still holds`, undefined, [old])
     if (block.old > 0) this.#context.letStand?.(old)
     this.#missing += block.missing
-    if (linked !== undefined) this.#links.push(this.#link(linked, feeds, ownFormat))
+    if (linked !== undefined) {
+      const ids = feeds?.part === 'ids' ? pointIds(block.values.flat()) : undefined
+      if (isRefusal(ids)) return ids
+      this.#links.push(this.#link(linked, ids === undefined || feeds === undefined ? feeds : { ...feeds, names: ids }, ownFormat))
+    }
     return block
   }
   values(given: z.infer<typeof Values>, format?: string, feeds?: Fed): Given | Refusal<Wrong | 'unconfirmed'> {
@@ -99,6 +114,7 @@ export function gather(charts: ChartReader, context: Context, source: ChartSourc
   let ignored = 0
   const numbers = ({ values, from, format, formats }: Data): Data => { ignored += texts(values) - texts(onlyNumbers(values)); return { values: onlyNumbers(values), from, format, formats } }
   const done = (data: NewData): Gathered => ({ data, links: to.links, missing: to.missing, ignored })
+  if (source.sourceRevision !== undefined && source.artifact === undefined) return refuse('invalid', 'A source revision requires a linked spreadsheet')
   if (ways !== 1) return refuse('invalid', 'Give one of these: "range", or "labels" with "series", or "points"')
   if (source.range !== undefined) {
     const block = to.block(source.range)
@@ -115,6 +131,12 @@ export function gather(charts: ChartReader, context: Context, source: ChartSourc
       const fed = (part: LinkFeeds['part']): Fed => ({ part, series: i }), name = nameFrom(to, p.name, i), x = to.values(p.x, undefined, fed('x')), y = to.values(p.y, p.format, fed('y')), size = p.size === undefined ? undefined : to.values(p.size, undefined, fed('size')), label = p.texts === undefined ? undefined : to.values(p.texts, undefined, fed('texts'))
       for (const part of [name, x, y, size, label]) if (isRefusal(part)) return part
       if (isRefusal(name) || isRefusal(x) || isRefusal(y) || isRefusal(size) || isRefusal(label)) return refuse('invalid', 'Those points cannot be read')
+      if (p.ids !== undefined) {
+        if (source.artifact === undefined || [p.x, p.y, p.size, p.texts].some((v) => v !== undefined && typeof v !== 'string')) return refuse('invalid', 'Point IDs need linked ranges for every role')
+        const ids = to.values(p.ids, undefined, fed('ids'))
+        if (isRefusal(ids)) return ids
+        if (ids.values.length !== y.values.length || label !== undefined && label.values.length !== ids.values.length) return refuse('different_lengths', 'Give one ID and, when linked, one label per point')
+      }
       series.push({ name, cells: y.cells, keys: y.keys ?? x.keys, x: numbers(x), y: numbers(y), size: size === undefined ? undefined : numbers(size), texts: label === undefined ? undefined : { texts: label.texts, from: label.from } })
     }
     return done({ kind: 'dots', series })

@@ -19,6 +19,7 @@ export function linkedWords(files: ChartFiles | undefined, { feeds }: Link): str
     case 'x': return pick([2])
     case 'y': return pick([3])
     case 'size': return pick([4])
+    case 'ids': return inShort(feeds.names ?? [])
     case 'texts': return pick([1])
   }
 }

@@ -12,7 +12,7 @@ export type Comment = z.infer<typeof Comment>
 
 export const LinkedAmount = z.union([Amount, UserText, z.null()])
 export const LinkFeeds = record({
-  part: z.enum(['table', 'columns', 'labels', 'outer', 'name', 'values', 'x', 'y', 'size', 'texts']), series: listOf(Amount), across: z.boolean().optional(), level: Amount.optional(), names: listOf(UserText).optional(),
+  part: z.enum(['table', 'columns', 'labels', 'outer', 'name', 'values', 'x', 'y', 'size', 'texts', 'ids']), series: listOf(Amount), across: z.boolean().optional(), level: Amount.optional(), names: listOf(UserText).optional(),
 })
 export type LinkFeeds = z.infer<typeof LinkFeeds>
 export const Link = record({

@@ -7,7 +7,7 @@ import type { NewData, NewDots, NewSeries } from '../charts/new-data.ts'
 import { formatsOf, type Formats } from '../charts/formats-of-values.ts'
 import { cellText, onlyNumbers, tableFrom } from '../charts/table-from-cells.ts'
 import type { Link } from '../model/margin.ts'
-import { Gathering } from './chart-source.ts'
+import { Gathering, pointIds } from './chart-source.ts'
 import { chartAt, chartStep, dataOf, linksOf, type ChartReason, type ChartStep } from './chart-step.ts'
 import { calledOther, isAnother, newestOf, sourceOfLink } from './following.ts'
 import { fieldRoles } from './links-after.ts'
@@ -55,6 +55,11 @@ function read(held: Held, link: Link, block: CellBlock): { readonly held: Held; 
     return { held: { numbers, data: { ...data, series, labels: feeds.part === 'table' && table.labels.kind !== 'none' ? table.labels : data.labels } }, link: named(table.series.map((s) => s.name?.text)) }
   }
   const { values, texts, look } = inLine(block, link.ownFormat), put = (before: Data | undefined): Data => ({ ...before, ...look, values: onlyNumbers(values) })
+  if (feeds.part === 'ids') {
+    if (block.values.length > 1 && block.values.some((row) => row.length > 1)) return otherShape(link)
+    const ids = pointIds(values)
+    return isRefusal(ids) ? ids : { held, link: named(ids) }
+  }
   if (feeds.part === 'name') {
     const again = <S extends NewSeries | NewDots>(s: S, i: number): S => (place(i) < 0 ? s : { ...s, name: renamed(s.name, texts[0] ?? undefined, feeds.names?.[0]) })
     return { link: named([texts[0] ?? undefined]), held: { numbers, data: data.kind === 'dots' ? { ...data, series: data.series.map(again) } : { ...data, series: data.series.map(again) } } }
@@ -81,6 +86,7 @@ export function updatedChart(file: HasCharts, at: string, context: Context, oldI
   const all = linksOf(file, at), name = file.charts.seatOf(at)?.name ?? 'the chart'
   for (const link of all) {
     const now = newestOf(context, link)
+    if (now !== undefined && now !== 'gone' && links.some((l) => l.artifact === link.artifact && l.revision !== now.revision)) return refuse('invalid', 'The spreadsheet revision changed during refresh. Try again')
     if (now === 'gone') return refuse('no_numbers', `The cells behind it, ${link.address}, are gone from their file. Use setChartData to say what the chart shows now`)
     if (now !== undefined && isAnother(link, now, all)) { if (oldIsFine !== true) return calledOther(name, now); context.letStand?.({ place: name, value: '', why: 'other_labels' }) }
     const to = new Gathering(file.charts, context, { artifact: link.artifact, oldIsFine }, found.at), block = to.block(sourceOfLink(link), undefined, undefined, now)
@@ -89,6 +95,21 @@ export function updatedChart(file: HasCharts, at: string, context: Context, oldI
     if (isRefusal(next)) return next
     held = next.held
     if (fresh !== undefined) links.push({ ...next.link, address: fresh.address, revision: fresh.revision, mark: fresh.mark, state: 'current', ...(fresh.confirmedBy === undefined ? {} : { confirmedBy: fresh.confirmedBy }) })
+  }
+  const plot = chart.spec.plot
+  if (held.data.kind === 'dots' && plot.kind === 'dots') {
+    const series = [...held.data.series]
+    let nextKey = chart.spec.nextRow
+    for (const link of links) {
+      const feeds = link.feeds
+      if (feeds?.part !== 'ids') continue
+      const i = held.numbers.findIndex((n) => feeds.series.some((number) => number === n))
+      const group = series[i], old = plot.series[i], ids = feeds.names, prior = all.find((l) => l.id === link.id)?.feeds?.names
+      if (group === undefined || old === undefined || prior?.length !== old.keys.length || ids?.length !== group.y.values.length || group.texts !== undefined && group.texts.texts.length !== ids.length) return otherShape(link)
+      const byId = new Map(prior.map((id, j) => [id, old.keys[j]]))
+      series[i] = { ...group, keys: ids.map((id) => byId.get(id) ?? nextKey++) }
+    }
+    held = { ...held, data: { kind: 'dots', series } }
   }
   if (losesNumber(before.data, held.data)) return refuse('no_numbers', 'A cell that gave the chart a number is now empty or holds an error. Repair the source, or use setChartData to say what the chart shows now')
   const next = withData(chart, held.data, found.house, found.source)
