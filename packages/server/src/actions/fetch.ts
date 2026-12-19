@@ -12,7 +12,7 @@ import type { PlacedLink, ReadKind, ReadPart } from '../artifacts/served-type.ts
 import { approval } from '../store/approval.ts'
 import { person } from '../store/person.ts'
 import { snapshot } from '../store/snapshot.ts'
-import { sourceFile } from '../store/source-file.ts'
+import { sourceFor } from '../artifacts/source-files.ts'
 import type { Marks } from '../store/look.ts'
 import { addressedBy, addressToApprove } from './address.ts'
 import { readDraft } from './draft-reading.ts'
@@ -73,10 +73,11 @@ async function view(work: Work, call: Call, about: About, role: Role, { place, s
   const { made, revision: at } = seen
   return { revision: at, body: { mayEdit, view: made.view, ...await staleIn(work, call, intoOf(about), made.links) }, marks: [{ file: fileOf(about.row.id, about.draft?.draft_id ?? 'main'), revision: at, marks: made.marks }] }
 }
-async function sourceOf(work: Work, from: string): Promise<{ readonly id?: string; readonly from?: string }> {
+async function sourceOf(work: Work, from: string): Promise<{ readonly id?: string; readonly from?: string } | Refusal> {
   const id = /\bup_\w+/.exec(from)?.[0]
   if (id === undefined) return {}
-  const its = await work.tx.one(sourceFile.one, { id })
+  const its = await sourceFor(work, id)
+  if (isRefusal(its)) return its
   return its === undefined ? { from: from.replace(id, 'a file that you cannot open') } : { id, from: from.replace(id, `"${its.name}"`) }
 }
 async function sources(work: Work, call: Call, about: About, revision: number, all: readonly PlacedLink[], steps: readonly TraceStep[]): Promise<readonly unknown[] | Refusal> {
@@ -85,7 +86,9 @@ async function sources(work: Work, call: Call, about: About, revision: number, a
   const numbers = new Map((await linkedNumbers(work, into, all, authorOf(call))).map((n) => [n.link.id, n])), out: unknown[] = []
   for (const { link, kind, at, ...step } of steps) {
     const its = link === undefined ? undefined : numbers.get(link)
-    out.push(its === undefined ? { ...step, ...await sourceOf(work, step.from), ...(at === undefined ? undefined : typed.get(at)), ...(kind === undefined ? {} : { state: kind }) } : tracedLink(its, step.depth))
+    const source = its === undefined ? await sourceOf(work, step.from) : {}
+    if (isRefusal(source)) return source
+    out.push(its === undefined ? { ...step, ...source, ...(at === undefined ? undefined : typed.get(at)), ...(kind === undefined ? {} : { state: kind }) } : tracedLink(its, step.depth))
   }
   return out
 }

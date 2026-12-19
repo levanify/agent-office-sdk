@@ -3,9 +3,9 @@ import { notThere, roleFrom } from '../access/roles.ts'
 import { restOf, stillStands } from '../access/still-stands.ts'
 import { paperOf } from '../artifacts/paper.ts'
 import { asOfToday } from '../artifacts/save.ts'
+import { sourceFor } from '../artifacts/source-files.ts'
 import { export_ } from '../store/export.ts'
 import { request } from '../store/request.ts'
-import { sourceFile } from '../store/source-file.ts'
 import { upload } from '../store/upload.ts'
 import { freshId, printOf, type Entered } from '../store/together/transaction.ts'
 import type { Desk } from './handler.ts'
@@ -32,9 +32,9 @@ export function snapshotOf(desk: Desk, key: string, id: string): Promise<Snapsho
 }
 export interface SourceSent { readonly name: string; readonly type: string; readonly pages: number | null; readonly bytes: Uint8Array }
 export function giveSource(desk: Desk, key: string, id: string): Promise<SourceSent | Refusal> {
-  return unlessShut(() => desk.database.as(key, async (tx, who): Promise<SourceSent | Refusal> => {
-    const its = who.resource === '' ? await tx.one(sourceFile.one, { id }) : undefined
-    return its === undefined ? notThere() : { name: its.name, type: its.type, pages: its.pages, bytes: await desk.keeper.world.files.get(who.organisation_id, its.path) }
+  return unlessShut(() => desk.keeper.work(openerFor(desk, key), [], async (work): Promise<SourceSent | Refusal> => {
+    const { who, organisation } = work.asking, its = who?.resource === '' ? await sourceFor(work, id) : undefined
+    return its === undefined || isRefusal(its) ? its ?? notThere() : { name: its.name, type: its.type, pages: its.pages, bytes: await work.world.files.get(organisation, its.path) }
   }))
 }
 const mayArrive = ({ keeper: { world: { right } } }: Desk, who: Entered): Refusal | undefined => right.refusal(right.arrival(), who)

@@ -3,11 +3,24 @@ import { sourceFile, type SourceFileRow } from '../store/source-file.ts'
 import { sourceUse } from '../store/source-use.ts'
 import { upload } from '../store/upload.ts'
 import type { Work } from './keeper.ts'
+import { paperOf } from './paper.ts'
 import type { CitedFile } from './served-type.ts'
 
 const nowhere = ({ shownAt }: CitedFile): Refusal => refuse('not_allowed', `The file that is cited at ${shownAt} is not here, or you cannot open it`)
+export async function sourceFor(work: Work, id: string): Promise<SourceFileRow | Refusal | undefined> {
+  const its = await work.tx.one(sourceFile.one, { id })
+  if (its === undefined || its.wherever) return its
+  for (const { artifact } of await work.tx.all(sourceUse.readIn, { source: id })) {
+    const about = await work.about(artifact)
+    if (isRefusal(about) || about.role === undefined) continue
+    const { role } = about, shown = await work.apart('cites', `${artifact} ${role}`, async () => { const of = await paperOf(work, about); return { takes: { of, role }, revision: of.revision } })
+    if (isRefusal(shown)) return shown
+    if (shown.made.includes(id)) return its
+  }
+  return undefined
+}
 async function kept(work: Work, id: string): Promise<SourceFileRow | Refusal | undefined> {
-  const there = await work.tx.one(sourceFile.one, { id })
+  const there = await sourceFor(work, id)
   if (there !== undefined) return there
   const sent = await work.tx.one(upload.one, { id })
   if (sent === undefined) return undefined

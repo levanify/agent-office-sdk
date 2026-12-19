@@ -69,6 +69,41 @@ describe('things that are kept and used later', () => {
     expect(await office.signIn.invitation(key)).toBeUndefined()
     expect(isRefusal(await office.signIn.acceptInvite(arrival, key))).toBe(true)
   }, 300_000)
+  it('L09 opens a filing that only a hidden sheet or slide cites for its editors, and for viewers again once it is shown', async () => {
+    const viewer = await joins(real.office, acme, 'vera'), its = await idOf(viewer)
+    const added = async (type: string, edits: readonly Readonly<Record<string, unknown>>[]): Promise<string> => {
+      const id = idIn(await boss.do('create', { type, title: `With a hidden ${type}` }))
+      await boss.edit(id, edits)
+      for (const [to, role] of [[its, 'viewer'], [await idOf(ben), 'editor']] as const) await sharesWith(boss, id, to, role)
+      return id
+    }
+    const layout = 'Title Only', where = 'end', book = await added('spreadsheet', [{ edit: 'addSheet', name: 'Deal' }]), deck = await added('deck', [{ edit: 'addSlide', layout, where, title: 'One' }, { edit: 'addSlide', layout, where, title: 'Two' }])
+    const places = [
+      { id: book, at: 'Deal!C2', elsewhere: 'Sheet1!C2', hides: (hidden: boolean) => ({ edit: 'setSheetView', sheet: 'Deal', hidden }) },
+      { id: deck, at: 'Slide 2/Title 1', elsewhere: 'Slide 1/Title 1', hides: (hidden: boolean) => ({ edit: 'setSlide', slide: 'Slide 2', hidden }) },
+    ]
+    for (const { id, at, elsewhere, hides } of places) {
+      const pdf = await sends(boss, 'Target.pdf', filing(2)), cite = (place: string) => ({ edit: 'citeSource', at: place, upload: pdf, quote: '60', page: 1 }), seen = async (): Promise<readonly boolean[]> => [await isOpen(viewer, pdf), await isOpen(ben, pdf)]
+      await boss.edit(id, [cite(at)])
+      expect([at, await seen()]).toEqual([at, [true, true]])
+      await boss.edit(id, [hides(true)])
+      expect([at, await seen()]).toEqual([at, [false, true]])
+      const own = idIn(await viewer.do('create', { type: 'spreadsheet', title: 'Own' })), look = await viewer.read(own)
+      expect(await viewer.send('edit', { id: own, baseRevision: numberIn(look), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], edits: cites(pdf, 'Sheet1!A1'), changeId: viewer.changeId() })).toMatchObject({ refused: 'not_allowed' })
+      await boss.edit(id, [cite(elsewhere)])
+      expect([at, await seen()]).toEqual([at, [true, true]])
+      await boss.do('undo', { of: [idIn(await boss.edit(id, [hides(false)]), 'change')] })
+      expect([at, await seen()]).toEqual([at, [true, true]])
+    }
+  }, 600_000)
+  it('P03 keeps no file that it sends in a cache on the way', async () => {
+    const id = await book(), pdf = await sends(boss, 'Filing.pdf', filing(2)), download = idIn(await boss.do('download', { id, format: 'office' }), 'url'), headers = { authorization: `Bearer ${boss.key}` }
+    await boss.edit(id, cites(pdf))
+    for (const url of [download, `${real.origin}/v1/sources/${pdf}`, `${real.origin}/v1/files/${id}/snapshot`]) {
+      const answer = await fetch(url, { headers })
+      expect([url, answer.status, answer.headers.get('cache-control')?.includes('no-store')]).toEqual([url, 200, true])
+    }
+  }, 300_000)
   it('V03 does not run an edit that waited for a yes while the licence ended', async () => {
     const other = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Plan' })), id = await book()
     await boss.edit(other, cell('A1', 100))

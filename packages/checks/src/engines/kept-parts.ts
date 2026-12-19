@@ -91,7 +91,7 @@ export function changesOf(before: Uint8Array, after: Uint8Array): readonly Chang
   }
   return found
 }
-const bare = (element: string): string => element.replace(/\[[^\]]*\]/g, '').replace(/#[\d.]+/g, '')
+export const bare = (element: string): string => element.replace(/\[[^\]]*\]/g, '').replace(/#[\d.]+/g, '')
 const inside = (c: Changed, name: string): string => { const steps = c.element.split('/'), at = steps.findLastIndex((step) => bare(step) === name); return at < 0 ? `${c.part} none ${c.element}` : `${c.part} ${steps.slice(0, at + 1).join('/')}` }
 export function notAllowed(changes: readonly Changed[], may: readonly May[]): readonly Changed[] {
   const ones = new Map<May, string>()

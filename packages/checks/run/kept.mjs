@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { joinedTypes } from '../../server/src/public.ts'
-import { inWords } from '../src/engines/kept-parts.ts'
+import { bare, inWords } from '../src/engines/kept-parts.ts'
+import { judged } from '../src/engines/single-edits.data.ts'
 import { keptBy } from '../src/engines/single-edits.ts'
 import { gained, validate } from './valid.mjs'
 
@@ -21,7 +22,8 @@ for (const [i, path] of files.entries()) {
   try { kept = keptBy(types.get(kinds[path.slice(path.lastIndexOf('.') + 1)]), new Uint8Array(readFileSync(join(folder, path))), basename(path)) } catch (error) { kept = `threw ${names ? error.message : error.name}`; if (error.name !== 'NotAnOfficeFile') { bad++; add(`THREW ${names ? String(error.stack).split('\n').slice(0, 2).join(' ') : error.name}`, file) } }
   if (typeof kept === 'string') { why.set(kept, (why.get(kept) ?? 0) + 1); continue }
   opened++
-  for (const [n, { touching, lost, faults, written }] of kept.entries()) {
+  for (const [n, { touching, lost: changes, faults, written }] of kept.entries()) {
+    const lost = changes.filter((one) => !judged.some((j) => j.file === basename(path) && j.element.test(bare(one.element))))
     if (asked !== undefined) {
       const its = `${i}-${n}${path.slice(path.lastIndexOf('.'))}`
       writeFileSync(join(asked.before, its), readFileSync(join(folder, path)))

@@ -10,7 +10,8 @@ const properties: readonly May[] = [{ part: /^docProps\/core\.xml$/, element: /^
 const sheet = /^xl\/worksheets\/[^/]+\.xml$/, aCell: readonly May[] = [...signature, ...properties,
   { part: sheet, element: /^worksheet\/sheetData\/row$/, what: /^added$/ }, { part: sheet, element: /^worksheet\/sheetData\/row\/c$/, what: /^added$/ },
 ]
-const inWord: readonly May[] = [...signature, { part: /^docProps\/core\.xml$/, element: /^coreProperties\/modified$/ }, { part: /^word\/comments\.xml$/, element: /^comments\/comment$/, what: /^moved$/ }, { part: /^word\/media\//, element: /^$/, what: /^part gone$/ }, { part: /^word\/_rels\/document\.xml\.rels$/, element: /^Relationships\/image$/, what: /^gone$/ }]
+const tabInRun: May = { part: /^word\/document\.xml$/, element: /\/p\/r\/tab$/, what: /^added$/, inOne: 'p' }
+const inWord: readonly May[] = [...signature, { part: /^word\/document\.xml$/, element: /\/lastRenderedPageBreak$/, what: /^gone$/ }, { part: /^docProps\/core\.xml$/, element: /^coreProperties\/modified$/ }, { part: /^word\/comments\.xml$/, element: /^comments\/comment$/, what: /^moved$/ }, { part: /^word\/media\//, element: /^$/, what: /^part gone$/ }, { part: /^word\/_rels\/document\.xml\.rels$/, element: /^Relationships\/image$/, what: /^gone$/ }]
 const marks: May = { part: story, element: /\/p\/(?:bookmark|commentRange)(?:Start|End)$/, what: /^moved$/, inOne: 'p' }, contents: May = { part: story, element: /\/p\/hyperlink\/r(?:\/(?:fldChar|t))?$/ }
 const run = /\/p\/(?:(?:hyperlink|ins|sdt|sdtContent|smartTag|fldSimple)\/)*r(?:\/(?:t|rPr|rPr\/rFonts|commentReference))?$/
 export const mayChange: Readonly<Record<Touching, readonly May[]>> = {
@@ -21,7 +22,12 @@ export const mayChange: Readonly<Record<Touching, readonly May[]>> = {
   'the words of a shape': [...inDeck, { part: slide, element: /\/txBody\/p(?:\/(?:r|br)(?:\/t)?)?$/, inOne: 'sp' }, { part: slide, element: /\/sp\/spPr\/xfrm\/(?:ext|off)$/, what: /^attribute c?[xy]$/, inOne: 'sp' }, fitted],
   'the place of a shape': [...inDeck, { part: slide, element: /\/(?:sp|pic|graphicFrame|grpSp)\/(?:(?:spPr|grpSpPr)\/)?xfrm(?:\/off)?$/, what: /^(?:added|attribute [xy])$/ }, { part: slide, element: /\/cxnSp\/spPr\/xfrm(?:\/(?:off|ext))?$/, what: /^attribute (?:c?[xy]|flip[HV])$/ }, fitted],
   'a new slide': [...inDeck, { part: /^ppt\/slides\/(?:_rels\/)?[^/]+$|^customXml\/(?:_rels\/)?[^/]+$/, element: /^/, what: /^part added$/ }, { part: /^ppt\/_rels\/presentation\.xml\.rels$/, element: /^Relationships\/(?:slide|customXml)$/, what: /^added$/ }, { part: /^ppt\/presentation\.xml$/, element: /\/sldIdLst(?:\/sldId)?$/, what: /^added$/ }],
-  'the words of a paragraph': [...inWord, marks, contents, { part: story, element: run, inOne: 'p' }],
-  'the look of words': [...inWord, marks, contents, { part: story, element: run, inOne: 'p' }, { part: story, element: /\/p\/(?:pPr|(?:.*\/)?rPr)(?:\/(?:rPr|b|bCs))*$/, what: /^(?:added|attribute val)$/, inOne: 'p' }],
+  'the words of a paragraph': [...inWord, tabInRun, marks, contents, { part: story, element: run, inOne: 'p' }],
+  'the look of words': [...inWord, tabInRun, marks, contents, { part: story, element: run, inOne: 'p' }, { part: story, element: /\/p\/(?:pPr|(?:.*\/)?rPr)(?:\/(?:rPr|b|bCs))*$/, what: /^(?:added|attribute val)$/, inOne: 'p' }],
   'a new paragraph': [...inWord, { part: story, element: /\/body\/p$/, what: /^(?:added|attribute rsid\w*)$/ }, { part: story, element: /\/body\/p\/r$/, what: /^added$/ }],
 }
+export const judged: readonly { readonly file: string; readonly element: RegExp; readonly why: string }[] = [
+  { file: 'test10.docx', element: /(?:^Relationships|\/p)\/hyperlink/, why: 'The word that was replaced is the whole paragraph, with its link' },
+  { file: 'A4.docx', element: /\/r\/rPr\/(?:b|bCs)$/, why: 'The replaced word was half bold. The new one looks like its first letter' },
+  { file: 'leading-equals.xlsx', element: /\/f$/, why: 'The formulas in the file begin with =, which Excel never writes' },
+]

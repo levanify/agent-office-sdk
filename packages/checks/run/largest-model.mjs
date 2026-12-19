@@ -4,7 +4,7 @@ import { setFlagsFromString } from 'node:v8'
 import { runInNewContext } from 'node:vm'
 import { OpenArtifact } from '@office/core'
 import { readWorkbook, saveSnapshot, sheet, writeWorkbook } from '@office/sheet'
-import { Calculator, startCalculating } from '../../sheet/src/calculator/calculate.ts'
+import { startCalculating } from '../../sheet/src/calculator/calculate.ts'
 import { columnLetters } from '../../sheet/src/model/address.ts'
 
 // node packages/checks/run/largest-model.mjs [how many models, the largest first]
@@ -22,7 +22,7 @@ const least = (go) => Math.min(...[1, 2, 3].map(() => worked(go)[1])), part = (l
 const files = readdirSync(folder).filter((name) => name.endsWith('.xlsx') && !name.startsWith('~')).map((name) => ({ bytes: new Uint8Array(readFileSync(new URL(name, folder))) })).map((file) => ({ ...file, cells: readWorkbook(file.bytes, { title: 'Model', zone: 'UTC' }).book.sheets.reduce((sum, s) => sum + [...s.filledRows].reduce((n, [, row]) => n + row.size, 0), 0) })).toSorted((a, b) => b.cells - a.cells)
 const rows = [], over = []
 for (const { bytes, cells } of files.slice(0, count)) {
-  const megabytes = holds(bytes), [opened, first] = worked(() => readWorkbook(bytes, { title: 'Model', zone: 'UTC' }).book), read = least(() => readWorkbook(bytes, { title: 'Model', zone: 'UTC' })), calculate = least(() => new Calculator(opened)), file = new OpenArtifact(sheet, saveSnapshot(opened)), own = ownWork(() => readWorkbook(bytes, { title: 'Model', zone: 'UTC' }))
+  const megabytes = holds(bytes), [opened, first] = worked(() => readWorkbook(bytes, { title: 'Model', zone: 'UTC' }).book), read = least(() => readWorkbook(bytes, { title: 'Model', zone: 'UTC' })), [calculator, start] = worked(() => startCalculating(opened)), calculate = least(() => calculator.recalculate({ touched: { cells: [], everything: true, moved: new Set(), offered: [] }, now, fresh: 'no' })), file = new OpenArtifact(sheet, saveSnapshot(opened)), own = ownWork(() => readWorkbook(bytes, { title: 'Model', zone: 'UTC' }))
   const inputs = file.reader.sheets.flatMap((s) => [...s.filledRows].flatMap(([row, all]) => [...all].flatMap(([column, cell]) => (typeof cell.typed === 'number' && cell.formula === undefined && cell.spilledFrom === undefined ? [[s.name, row, column, cell.typed]] : []))))
   let made = 0
   const context = { ids: { next: () => `k${(++made).toString(36)}` }, author: 'u_me', now, linked: () => undefined, upload: () => undefined }, edits = [], backs = [], refused = []
@@ -34,7 +34,7 @@ for (const { bytes, cells } of files.slice(0, count)) {
     backs.push(worked(() => file.takeBack(done))[1])
   }
   const [, save] = worked(() => writeWorkbook(file.reader, { copy: 'full', now })), is = { read, calculate, edit: part(edits, 0.95), megabytes }
-  rows.push({ cells, inputs: inputs.length, 'read first': first, read, 'read, without the system': own, calculate, 'edit, half under': part(edits, 0.5), 'edit, 95 of 100 under': is.edit, 'slowest edit': part(edits, 1), 'take back, 95 of 100 under': part(backs, 0.95), refused: refused.length, save, megabytes })
+  rows.push({ cells, inputs: inputs.length, 'read first': first, read, 'read, without the system': own, 'calculate first': start, calculate, 'edit, half under': part(edits, 0.5), 'edit, 95 of 100 under': is.edit, 'slowest edit': part(edits, 1), 'take back, 95 of 100 under': part(backs, 0.95), refused: refused.length, save, megabytes })
   for (const [what, limit] of Object.entries(limits)) if (!(is[what] <= limit)) over.push(`${what} ${is[what].toFixed(0)}, and the limit is ${limit}`)
 }
 console.table(rows.map((row) => Object.fromEntries(Object.entries(row).map(([what, n]) => [what, Math.round(n)]))))

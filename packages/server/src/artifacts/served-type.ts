@@ -1,4 +1,4 @@
-import type { Address, ArtifactId, ArtifactType, CameBack, CellReply, ChangesAsked, Context, FileKind, LinkedRange, Place, Recorded, Refusal, Returning, Role, StoredEdit, WhatChanged } from '@office/core'
+import type { Address, ArtifactId, ArtifactType, CameBack, CellReply, ChangesAsked, Context, FileKind, LinkedRange, Place, RawEdit, Recorded, Refusal, Returning, Role, StoredEdit, WhatChanged } from '@office/core'
 import type { Pages, PictureCutter, SeenPart, SourceKind, TraceStep } from '@office/draw'
 
 export type ReadKind = 'outline' | 'content' | 'comments' | 'trace'
@@ -45,6 +45,7 @@ export interface ServedType<Reader, Writer extends Reader> {
   readonly links: (reader: Reader) => readonly PlacedLink[]
   readonly linksShown: (reader: Reader, place: string | undefined) => readonly PlacedLink[]
   readonly cites: (reader: Reader) => readonly CitedFile[]
+  readonly leftAsItWas?: (reader: Reader, edits: readonly RawEdit[]) => readonly string[]
   readonly changed: (reader: Reader, recorded: Recorded, asked: ChangesAsked) => WhatChanged
   readonly differences: (before: Reader, after: Reader) => readonly Difference[]
   readonly guarded: (reader: Reader) => readonly GuardedPart[]

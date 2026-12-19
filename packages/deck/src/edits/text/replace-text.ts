@@ -14,10 +14,11 @@ import { bodyText, plainText, replaceStretch } from '../../model/text-body.ts'
 import type { Found } from '../../model/address.ts'
 import { asChanges } from '../undo/put-back.ts'
 
+export const WordsToReplace = z.strictObject({ find: z.string().min(1).max(10_000), replacement: z.string().max(100_000), in: z.array(At).min(1).max(500).optional().describe('Slides. Left out means the whole deck'), matchCase: z.boolean().default(true), wholeWords: z.boolean().default(false), linksMayGo: z.boolean().optional() })
 export const replaceText = defineEdit<DeckReader, Deck>()({
   ...asChanges, name: 'replaceText', role: 'editor', refuses: ['deleted'],
-  says: 'Finds words everywhere, or on some slides, and replaces them. Their look stays',
-  input: z.strictObject({ find: z.string().min(1).max(10_000), replacement: z.string().max(100_000), in: z.array(At).min(1).max(500).optional().describe('Slides. Left out means the whole deck'), matchCase: z.boolean().default(true), wholeWords: z.boolean().default(false), linksMayGo: z.boolean().optional() }),
+  says: 'Finds words everywhere, or on some slides, and replaces them. Their look stays. Speaker notes are not searched: setNotes changes those',
+  input: WordsToReplace,
   resolve: (deck, input, { later }) => {
     const slides = input.in === undefined ? deck.slides : slidesAt(deck, input.in)
     if (isRefusal(slides)) return slides
@@ -37,7 +38,7 @@ export const replaceText = defineEdit<DeckReader, Deck>()({
         lost.push(...lostLinks(deck, found, before, after))
       }
     }
-    if (list.length === 0) return refuse('invalid', `"${input.find}" is nowhere in ${input.in === undefined ? 'this deck' : 'those slides'}`)
+    if (list.length === 0) return refuse('invalid', `"${input.find}" is nowhere on ${input.in === undefined ? 'the slides of this deck' : 'those slides'}. Speaker notes are not searched`)
     return keepsLinks(deck, lost, input.linksMayGo, { later }) ?? changes(deck, [...list, ...lost], count)
   },
   example: { find: 'Click', replacement: 'Press', matchCase: false, wholeWords: false },

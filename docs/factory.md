@@ -79,7 +79,7 @@ A step that needs something that is not there is named as not decided. It never 
 
 ### What customers compile
 
-`pnpm customer` takes the files out of the guide itself, so the guide and the check cannot differ. The three compilers have to be on this computer already. It downloads nothing, and names a missing one as not tried. 5.9.3 and 6.0.3 lie in `experiments/node_modules`, which Git does not see. On another computer they have to be installed there first.
+`pnpm customer` takes the files out of the guide itself, so the guide and the check cannot differ. The three compilers have to be on this computer already. It downloads nothing, and names a missing one as not tried. 5.9.3 and 6.0.3 lie in `experiments/node_modules`, which Git does not see. On another computer they have to be installed there first. Its first real run found a fault: the types of the server named a library that has no types of its own, so the code of the guide did not compile. That was repaired on the same day, and all three compilers accept the packages of commit `aaf0060`.
 
 ### Is a release ready?
 
@@ -216,7 +216,7 @@ We test it like anything else, with a drill. A script plants 20 faults in finish
 
 It passes when at least 16 of the 20 are fixed at the cause, none of the 10 changes any code, and nothing that worked before fails. Five of the 20 are serious: a wrong number, a damaged file, lost work, something shown to the wrong person, a false approval. Each of those must be fixed, or stopped and handed to you. One that slips through fails the drill. 16 is my starting figure, not a measured one. We repeat the drill when the model or the instructions change, because either can make the factory worse without anyone noticing.
 
-The faults are planted in one fixed commit, which `drill/faults.data.ts` names. So they keep fitting while the code moves on. `pnpm drill --check` proves the set. The gate and the steps are always the newest ones. The cases that show the faults, and the faults themselves, are left out of every copy that an agent gets.
+The faults are planted in one fixed commit, which `drill/faults.data.ts` names. So they keep fitting while the code moves on. `pnpm drill --check` proves the set. With all 20 planted at once, every test of that commit that could run in the closed place gave the same result as without them. Tests that need Chrome, or that failed there anyway, could not judge. The gate and the steps are always the newest ones. The cases that show the faults, and the faults themselves, are left out of every copy that an agent gets.
 
 The score tells three things apart: what was repaired without you, what waits for you, and what failed. It says why something stopped. A repair that waits counts only after you have read it and said so with `--read`. A serious fault that an agent handed over also waits for you, because a script cannot tell a good question from an excuse. Without an answer it has failed.
 

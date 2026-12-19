@@ -24,7 +24,8 @@ export interface OpenFile {
   readonly marks: () => (place: Place) => string | undefined
   readonly links: (role?: Role) => readonly PlacedLink[]
   readonly linksShown: (role: Role, place: string | undefined) => readonly PlacedLink[]
-  readonly cites: () => readonly CitedFile[]
+  readonly cites: (role?: Role) => readonly CitedFile[]
+  readonly leftAsItWas: (edits: readonly RawEdit[]) => readonly string[]
   readonly changed: (recorded: Recorded, asked: ChangesAsked) => WhatChanged
   readonly differences: (after: Uint8Array) => readonly Difference[]
   readonly guarded: () => readonly GuardedPart[]
@@ -86,7 +87,8 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       marks: () => type.marks(file.reader),
       links: (role = 'owner') => type.links(shownTo(role)),
       linksShown: (role, place) => type.linksShown(shownTo(role), place),
-      cites: () => type.cites(file.reader),
+      cites: (role = 'owner') => type.cites(shownTo(role)),
+      leftAsItWas: (edits) => type.leftAsItWas?.(file.reader, edits) ?? [],
       changed: (recorded, asked) => type.changed(file.reader, recorded, asked),
       differences: (after) => type.differences(file.reader, new OpenArtifact<Reader, Writer>(type.core, after).reader),
       guarded: () => type.guarded(file.reader),

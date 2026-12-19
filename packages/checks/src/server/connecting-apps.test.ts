@@ -36,9 +36,9 @@ describe('agents that connect over MCP', () => {
   const register = async (redirects: readonly string[]): Promise<Page> => new Browser(origin).post('/oauth/register', { client_name: 'Claude <b>', redirect_uris: redirects, token_endpoint_auth_method: 'none' })
   const ask = (client: string, challenge: string, more: Readonly<Record<string, string>> = {}): string => `/oauth/authorize?${new URLSearchParams({ response_type: 'code', client_id: client, redirect_uri: comesBackTo, code_challenge: challenge, code_challenge_method: 'S256', state: 's 1', resource: `${origin}/mcp`, ...more }).toString()}`
   const exchange = (fields: Readonly<Record<string, string>>): Promise<Page> => new Browser(origin).post('/oauth/token', new URLSearchParams(fields))
-  const connect = async (button = 'Let it read and change files') => {
+  const connect = async (button = 'Let it read and change files', by = web) => {
     const client = z.object({ client_id: z.string() }).parse((await register([comesBackTo])).json).client_id, { verifier, challenge } = pair()
-    const page = await web.get(ask(client, challenge)), back = new URL((await web.submit(page, button)).headers.get('location') ?? ''), code = back.searchParams.get('code') ?? ''
+    const page = await by.get(ask(client, challenge)), back = new URL((await by.submit(page, button)).headers.get('location') ?? ''), code = back.searchParams.get('code') ?? ''
     return { client, verifier, page, back, code, tokens: () => exchange({ grant_type: 'authorization_code', code, client_id: client, redirect_uri: comesBackTo, code_verifier: verifier }) }
   }
 
@@ -88,6 +88,20 @@ describe('agents that connect over MCP', () => {
     const third = await connect(), last = Tokens.parse((await third.tokens()).json)
     await new Browser(origin).post('/oauth/revoke', new URLSearchParams({ token: last.refresh_token }))
     expect((await call(last.access_token, 'tools/list')).status).toBe(401)
+  })
+  it('P03 connects no app any more once the session that was asked has ended, neither with the yes nor with the code', async () => {
+    const other = new Browser(origin)
+    await other.post('/arrive', new URLSearchParams({ email, password }))
+    const { tokens } = await connect('Let it only read', other), still = await connect('Let it only read', other)
+    expect((await still.tokens()).status).toBe(200)
+    await other.post('/sign-out', {})
+    expect((await tokens()).json).toMatchObject({ error: 'invalid_grant' })
+    const ben = await joins(office, acme, 'bea', 'viewer'), asked = await office.signIn.askFor(ben.key, { app: 'key', appName: 'Own key', kind: 'agent', onlyReads: true, resource: '', days: 1 })
+    if ('refused' in asked) throw new Error(asked.message)
+    const its = await office.settings.sessions(ben.key), [only] = 'refused' in its ? [] : its
+    await office.settings.endSession(ben.key, only?.id ?? '')
+    expect(await office.signIn.arrived(asked.arrival)).toBeUndefined()
+    expect(await office.signIn.start(asked.arrival, asked.says.print)).toMatchObject({ refused: 'changed_since' })
   })
   it('T13 offers thirteen tools that say what they do, what they risk, and how the common edits look', async () => {
     const key = Tokens.parse((await (await connect()).tokens()).json).access_token, hello = result(await call(key, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } }))

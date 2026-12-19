@@ -29,6 +29,7 @@ export interface Tasks {
   readonly read: Task<{ readonly of: Paper; readonly ask: ReadAsk }, PartRead>
   readonly compare: Task<{ readonly before: Paper; readonly after: Paper }, readonly Difference[]>
   readonly links: Task<{ readonly of: Paper; readonly shown?: { readonly role: Role; readonly place: string | undefined } }, readonly PlacedLink[]>
+  readonly cites: Task<{ readonly of: Paper; readonly role: Role }, readonly string[]>
   readonly whoWrote: Task<{ readonly of: Paper; readonly left: readonly Sought[]; readonly undone: readonly string[]; readonly newestFirst: readonly WrittenChange[] }, Looked>
   readonly entries: Task<{ readonly of: Paper }, readonly PrintedEntry[]>
   readonly marks: Task<{ readonly of: Paper; readonly places: readonly string[] }, Readonly<Record<string, Placed>>>
@@ -83,6 +84,7 @@ export class Workbench {
       return isRefusal(part) ? part : { part: { ...part, marks: new Map(Object.entries(marksIn(file, part.marks.keys())).map(([place, mark]) => [placeFrom(place), mark])) }, links: file.linksShown(ask.role, ask.place) }
     },
     links: ({ of, shown }) => (shown === undefined ? this.#opened(of).links() : this.#opened(of).linksShown(shown.role, shown.place)),
+    cites: ({ of, role }) => this.#opened(of).cites(role).map((c) => c.file),
     whoWrote: ({ of, newestFirst, ...rest }) => whoWrote(this.#opened(of), this.#type(of.type).trail, rest, newestFirst),
     calculate: ({ of, unsettled, settle }) => {
       const { edits, undo, touched } = unsettled, { after, before, count, meant = [] } = this.#opened(of).settledWith(unsettled, settle)

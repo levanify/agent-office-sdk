@@ -26,11 +26,11 @@ class Chain {
   readonly #people: readonly Caller[]
   readonly #ids: { readonly model: string; readonly deck: string; readonly memo: string; readonly second: string }
   readonly #turns: Turns
-  readonly #ever = new Map<string, Set<string>>()
+  readonly #ever = new Map<string, ReadonlySet<string>>()
   readonly #done: { readonly who: Caller; readonly change: string }[] = []
   readonly #counts = new Map<string, number>()
   #number = 1000
-  #now: ReadonlyMap<string, string> = new Map()
+  #now: ReadonlyMap<string, readonly string[]> = new Map()
   #sheets = 1
   private constructor(files: Files, people: readonly Caller[], ids: Chain['ids'], turns: Turns) { this.#files = files; this.#people = people; this.#ids = ids; this.#turns = turns }
   get ids(): { readonly model: string; readonly deck: string; readonly memo: string; readonly second: string } { return this.#ids }
@@ -54,13 +54,13 @@ class Chain {
     return isRefusal(said) ? [] : listIn(said, 'cells', z.array(Cell)).map((row) => row.map((c) => c.value ?? null))
   }
   async #table(): Promise<Table | undefined> {
-    const found: Table[] = [], truth = new Map<string, string>()
+    const found: Table[] = [], truth = new Map<string, readonly string[]>()
     for (const sheet of sheets) {
       const cells: Values = await this.#cellsOn(sheet), heads = cells.flatMap((row, r) => row.flatMap((value, c) => (value === 'Item' && row.includes('First') && row.includes('Second') ? [{ r, names: c }] : [])))
       for (const { r, names } of heads) {
         const c = cells[r]?.indexOf('First') ?? -1, second = cells[r]?.indexOf('Second') ?? -1, rows = cells.flatMap((row, i) => { const label = row[names]; return i > r && typeof label === 'string' && label.startsWith('Item ') ? [{ item: label.slice(5), row: i }] : [] })
         found.push({ sheet, names, column: c, second, head: r, rows })
-        for (const { item, row } of rows) for (const [name, column] of [['First', c], ['Second', second]] as const) { const value = cells[row]?.[column]; if (typeof value === 'number') truth.set(`Item ${item} ${name}`, plain(value)) }
+        for (const { item, row } of rows) for (const [name, column] of [['First', c], ['Second', second]] as const) { const value = cells[row]?.[column]; if (typeof value === 'number') { const label = `Item ${item} ${name}`; truth.set(label, [...truth.get(label) ?? [], plain(value)]) } }
       }
     }
     this.#now = truth
@@ -68,7 +68,7 @@ class Chain {
   }
   async #look(): Promise<Table | undefined> {
     const table = await this.#table()
-    for (const [label, value] of this.#now) this.#ever.set(label, (this.#ever.get(label) ?? new Set<string>()).add(value))
+    for (const [label, values] of this.#now) this.#ever.set(label, new Set([...this.#ever.get(label) ?? [], ...values]))
     return table
   }
   async #shown(): Promise<readonly Seen[]> {
@@ -82,12 +82,12 @@ class Chain {
   }
   #wrongIn(seen: readonly Seen[], isUpdated: boolean): string | undefined {
     for (const { label, shown, state } of seen) {
-      const now = this.#now.get(label), says = `${label} shows ${shown} and is called ${state}, and the model says ${now ?? 'nothing'}`
+      const now = this.#now.get(label), says = `${label} shows ${shown} and is called ${state}, and the model says ${now?.join(' and ') ?? 'nothing'}`
       if (missing.has(shown) !== (state === 'gone')) return `${says}. Missing and gone are not the same`
       if (!['current', 'changed', 'gone'].includes(state)) return says
       if (state === 'gone') { this.#counted(now === undefined ? 'gone' : 'gone, though its label has a number'); continue }
       if (this.#ever.get(label)?.has(shown) !== true) return `${says}. That number never stood beside its label`
-      if (state === 'current' && shown !== now && now !== undefined) return `${says}. It is called current`
+      if (state === 'current' && now?.includes(shown) !== true) return `${says}. It is called current, in ${JSON.stringify([...this.#now])}`
       if (isUpdated) this.#counted(state === 'current' ? 'right after an update' : 'left for a person after an update')
     }
     return undefined

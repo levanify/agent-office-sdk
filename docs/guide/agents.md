@@ -41,7 +41,7 @@ In a chat app that supports [MCP Apps](https://github.com/modelcontextprotocol/e
 
 It shows new changes within a few seconds and asks for them only while it can be seen. If somebody else changed the same place while the person was typing, it asks which of the two should stay. Those who may only look get nothing to change.
 
-**Whose name a change carries.** A change made in the chat goes through the chat app with the key or the sign-in of the person who connected it. The history names that person and the chat app, such as "Claude, for Ana Silva". The standard gives the server no way to tell whether the person typed it or the agent sent it. A change in the full editor has only the person's name.
+**Whose name a change carries.** A change made in the chat goes through the chat app with the key or the sign-in of the person who connected it. The history shows it as "An agent for Ana Silva", also when she typed it herself, because the standard gives the server no way to tell the two apart. A change in the full editor has only her name.
 
 A chat app without MCP Apps gets the same answer as text, with a link. One that supports a part of it loses only the rest: without `openLinks`, for example, the person gets the address to copy. We have tested this with a host of our own that uses the official library, and not yet in Claude or another chat app.
 

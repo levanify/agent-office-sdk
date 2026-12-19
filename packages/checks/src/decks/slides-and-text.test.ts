@@ -1,8 +1,8 @@
 import { isRefusal } from '@office/core'
 import { slideText, withSlide } from './known-decks.ts'
-import { notesOf, openSnapshot, read, readDeck, saveSnapshot, shapesOn, type DeckReader } from '@office/deck'
+import { leftAsItWas, notesOf, openSnapshot, read, readDeck, saveSnapshot, shapesOn, type DeckReader } from '@office/deck'
 import { describe, expect, it } from 'vitest'
-import { asFile, filled, partsWith, reopened, TryDeck } from './try-deck.ts'
+import { asFile, filled, partsWith, reopened, TryDeck, type Asked } from './try-deck.ts'
 
 const start = filled().save(), saying = (text: string): unknown => expect.stringContaining(text)
 const texts = (deck: DeckReader, place: string): readonly string[] => { const part = read(deck, { what: 'content', place, after: undefined, limit: 100, role: 'editor' }); if (isRefusal(part)) throw new Error(part.message); return (part.text ?? []).map((t) => t.text) }
@@ -24,6 +24,14 @@ describe('slides', () => {
     file.does({ edit: 'duplicateSlide', slide: 'Slide 4' }, { edit: 'setChartData', chart: 'Slide 5/Chart 6', data: { labels: ['only'], series: [{ name: 'Services', values: [7] }] } })
     const charts = ['Slide 4/Chart 6', 'Slide 5/Chart 6'].map((at) => texts(reopened(file.deck), at)[0] ?? '')
     expect(charts.map((c) => [c.includes('131'), c.includes('only')])).toEqual([[true, false], [false, true]])
+  })
+  it('D06 says which speaker notes still hold the words that were replaced on the slides', () => {
+    const file = new TryDeck(start), left = (...edits: readonly Asked[]): number => { file.does(...edits); return leftAsItWas(file.deck, edits).length }, wants = { edit: 'replaceText', find: 'Second', replacement: 'Next' }
+    expect(file.tries({ edit: 'replaceText', find: 'slowly', replacement: 'calmly' })).toMatchObject({ refused: 'invalid' })
+    expect(left(wants)).toBe(0)
+    file.does({ edit: 'setNotes', slide: 'Slide 1', text: 'Point at the First one' })
+    expect([left({ edit: 'replaceText', find: 'first', replacement: 'Main', matchCase: false, in: ['Slide 1'] }), left({ edit: 'replaceText', find: 'Round', replacement: 'First', in: ['Slide 3'] })]).toEqual([1, 0])
+    expect(left({ edit: 'replaceText', find: 'Main', replacement: 'Best' }, { edit: 'replaceText', find: 'Best', replacement: 'First' }, { edit: 'setNotes', slide: 'Slide 1', text: 'Done' })).toBe(0)
   })
   it('D06 takes away a jump to a slide that was deleted, and undo brings it back', () => {
     const file = new TryDeck(start)

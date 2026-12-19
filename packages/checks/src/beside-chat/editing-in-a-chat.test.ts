@@ -1,7 +1,7 @@
 import { scheduler } from 'node:timers/promises'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { agentOf, emailOf, holding, idIn, joins, listIn, saying, type Caller } from '../server/test-office.ts'
+import { agentOf, emailOf, holding, idIn, joins, listIn, type Caller } from '../server/test-office.ts'
 import { ChatApp, everything, type Shown } from './chat-app.ts'
 import { memo, model, slides } from './chat-files.ts'
 import { cellsOf, Gate, until } from './hands.ts'
@@ -22,7 +22,7 @@ describe('changing a file inside a chat app', () => {
   }, 900_000)
   afterAll(async () => { await chat.close(); await site.close() })
 
-  it('T23 saves a number that a person types, in the full editor too, and the history names them and the app', async () => {
+  it('T23 saves a number that a person types, in the full editor too, and the history names them and says that it came through an agent', async () => {
     const [id, shown] = await fresh(), editor = await site.as(boss, `/files/${id}`)
     await editor.page.getByRole('grid').waitFor()
     await types(shown, 'F6', '1,100')
@@ -30,8 +30,8 @@ describe('changing a file inside a chat app', () => {
     await cell(shown, 'F6').and(shown.view.getByLabel('F6 1,100')).waitFor()
     await shown.view.getByLabel('F8 577').waitFor()
     expect(await cellsOf(boss, id, 'Sheet1!F6:F8')).toEqual([[1100], [-523], [577]])
-    const mine = await historyOf(boss, id)
-    expect(mine[0]).toMatchObject({ via: 'agent', by: saying('acme') })
+    await until(() => editor.page.getByRole('gridcell', { name: '1,100', exact: true }).count(), 1)
+    expect((await historyOf(boss, id))[0]).toMatchObject({ via: 'agent', by: 'boss' })
     expect(shown.asked).toEqual([])
     expect(shown.problems).toEqual([])
     await editor.context.close()
