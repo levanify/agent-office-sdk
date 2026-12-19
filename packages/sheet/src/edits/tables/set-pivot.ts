@@ -1,7 +1,8 @@
-import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
+import { defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
 import { z } from 'zod'
 import { CellAddress } from '../../changing/inputs.ts'
 import { amount, lastingScalar, words } from '../../changing/lasting.ts'
+import { filterOwner } from '../../model/pivot-status.ts'
 import { pivotReport } from '../../model/pivot-report.ts'
 import { putWrites } from '../../changing/put-writes.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
@@ -19,6 +20,7 @@ import { placeOfArea, placeOfTable } from '../../model/place.ts'
 import { aggregations, Pivot, pivotGrouping } from '../../model/sheet-parts.ts'
 import { tableBoxes } from '../../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../../model/workbook.ts'
+import type { Recording } from '../../changing/recording.ts'
 import { undoable } from '../undo/put-back.ts'
 
 const field = z.string().min(1).max(255).optional()
@@ -42,18 +44,61 @@ function output(sheet: SheetReader, area: Area, cells: readonly (readonly Scalar
   return writes
 }
 
+const Change = record({ sheet: SheetId, old: Pivot.optional(), next: Pivot.optional(), writes: Writes })
+type Change = z.infer<typeof Change>
+const linkedTo = (book: WorkbookReader, sheet: SheetId, area: Area) => book.sheets.flatMap((target) =>
+  (target.parts.pivots ?? []).filter(({ filtersFrom: link }) => link?.sheet === sheet && link.row === area.fromRow && link.column === area.fromColumn).map((pivot) => ({ target, pivot })))
+
+function checkOutput(book: WorkbookReader, { sheet: id, old, next, writes }: Change) {
+  const sheet = book.sheet(id), area = old?.area ?? next?.area
+  if (sheet === undefined || area === undefined) return missing('The destination')
+  if (!same(old, atAnchor(sheet, area))) return refuse('changed_since', 'Read the changed pivot before editing it')
+  const blocked = whyNotWrite(book, id, writes, { replacing: old })
+  if (blocked !== undefined) return saysNo(blocked)
+  const previous = old === undefined ? undefined : boxIn(sheet, old.area)
+  if (next === undefined) return undefined
+  const box = boxIn(sheet, next.area)
+  if (box === undefined || tableById(book, next.source, next.table) === undefined) return missing('The source or destination')
+  if (tableBoxes(sheet).some((table) => crosses(table.box, box))) return refuse('in_the_way', 'Move the pivot outside the data table')
+  for (const { row, column } of writes) {
+    const cell = sheet.cell(row, column), r = sheet.rows.positionOf(row), c = sheet.columns.positionOf(column)
+    if (r === undefined || c === undefined) return missing('A pivot cell')
+    if (previous !== undefined && contains(previous, { fromRow: r, toRow: r, fromColumn: c, toColumn: c })) continue
+    if (cell !== undefined && (cell.typed !== null || cell.formula !== undefined || cell.spilledFrom !== undefined)) return refuse('in_the_way', 'The pivot would cover another value. Clear the destination or choose another cell')
+  }
+  return undefined
+}
+function applyOutput(to: Recording, { sheet, old, next, writes }: Change): void {
+  const pivots = (to.sheet(sheet).parts.pivots ?? []).filter((p) => old === undefined || !matches(p.area, old.area))
+  if (next !== undefined) pivots.push(next)
+  to.part(sheet, 'pivots', pivots.length === 0 ? undefined : pivots)
+  putWrites(to, sheet, writes)
+}
+
 export const setPivot = defineEdit<WorkbookReader, Workbook>()({
-  name: 'setPivot', version: 1, role: 'editor', says: 'Summarize a named table by two fields. Give just the top left cell to refresh, or remove to clear the summary',
-  input: z.strictObject({ ...pivotGrouping, dateWindow: windowOfDates, filter: selection, at: CellAddress, source: field, rows: field, columns: field, values: field, aggregate: z.enum(aggregations).optional(), remove: z.boolean().optional() }),
-  stored: record({ sheet: SheetId, old: Pivot.optional(), next: Pivot.optional(), writes: Writes }),
+  name: 'setPivot', version: 1, role: 'editor', says: 'Summarize a named table by two fields. Refresh by top left cell. Link filtersFrom to another pivot on the same table or use null to detach',
+  input: z.strictObject({ ...pivotGrouping, filtersFrom: CellAddress.nullable().optional(), dateWindow: windowOfDates, filter: selection, at: CellAddress, source: field, rows: field, columns: field, values: field, aggregate: z.enum(aggregations).optional(), remove: z.boolean().optional() }),
+  stored: record({ sheet: SheetId, old: Pivot.optional(), next: Pivot.optional(), writes: Writes, linked: listOf(Change).optional() }),
   refuses: [...writeReasons, 'too_large', 'in_the_way', 'changed_since'],
-  resolve: (book, { at, source, rows, columns, values, aggregate, remove, rowDates, columnDates, rowOrder, showAs, filter, dateWindow }) => {
+  resolve: (book, { at, source, rows, columns, values, aggregate, remove, rowDates, columnDates, rowOrder, showAs, filter, dateWindow, filtersFrom }) => {
     const found = locateCell(book, at)
     if (isRefusal(found)) return found
-    const { sheet, area, box } = found, old = atAnchor(sheet, area)
+    const { sheet, area } = found, old = atAnchor(sheet, area)
+    const followers = old === undefined ? [] : linkedTo(book, sheet.id, area)
+    if (followers.length > 0 && remove) return refuse('in_the_way', 'Detach the pivots that use these filters before removing this pivot')
     if (remove) return old === undefined ? missing('The pivot') : { sheet: sheet.id, old, writes: output(sheet, old.area, []) }
     const from = source === undefined ? old === undefined ? undefined : tableById(book, old.source, old.table) : tableNamed(book, source)
     if (from === undefined) return source === undefined && old !== undefined ? missing('The source table') : refuse('invalid', 'Name an existing source table')
+    let link = filtersFrom === null ? undefined : old?.filtersFrom
+    if (typeof filtersFrom === 'string') {
+      const anchor = locateCell(book, filtersFrom)
+      if (isRefusal(anchor)) return anchor
+      link = { sheet: anchor.sheet.id, row: anchor.area.fromRow, column: anchor.area.fromColumn }
+    }
+    const owner = link === undefined ? undefined : filterOwner(book, link)?.pivot
+    if (link !== undefined && (owner === undefined || owner === old || owner.table !== from.table.id || owner.source !== from.sheet.id || followers.length > 0)) return refuse('invalid', 'Link directly to a different independent pivot on the same table')
+    if (link !== undefined && (filter !== undefined || dateWindow !== undefined)) return refuse('invalid', 'Change the filters on the linked pivot or detach first')
+    if (followers.length > 0 && old?.table !== from.table.id) return refuse('invalid', 'Detach the other pivots before changing the source')
     const select = (name: string | undefined, previous: ColumnKey | undefined) => name === undefined ? from.table.id === old?.table ? previous : undefined : from.table.columns.find((c) => c.name.toLowerCase() === name.toLowerCase())?.column
     const row = select(rows, old?.rows), column = select(columns, old?.columns), value = select(values, old?.values)
     if (row === undefined || column === undefined || value === undefined || row === column) return refuse('invalid', 'Select distinct row and column headings and a value field in the source table')
@@ -66,43 +111,63 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
     if (dateWindow !== undefined && dateWindow !== null && (dateField === undefined || dateWindow.from > dateWindow.through)) return refuse('invalid', 'Choose an existing date field and an end date on or after the start')
     const dates = dateWindow === undefined ? from.table.id === old?.table ? old.dateWindow : undefined : dateWindow === null || dateField === undefined ? undefined : { column: dateField, from: words(dateWindow.from), through: words(dateWindow.through) }
     const fields = {
-      ...(dates === undefined ? {} : { dateWindow: dates }),
-      ...(filtered === undefined || members === undefined ? {} : { filter: { column: filtered, members } }),
+      ...(link === undefined ? {} : { filtersFrom: link }),
+      ...(link !== undefined || dates === undefined ? {} : { dateWindow: dates }),
+      ...(link !== undefined || filtered === undefined || members === undefined ? {} : { filter: { column: filtered, members } }),
       ...(display === undefined || display === 'value' ? {} : { showAs: display }),
       ...(groupRows === undefined || groupRows === 'none' ? {} : { rowDates: groupRows }),
       ...(groupColumns === undefined || groupColumns === 'none' ? {} : { columnDates: groupColumns }),
       ...(order === undefined || order === 'label' ? {} : { rowOrder: order }),
       rows: row, columns: column, values: value, aggregate: aggregate ?? old?.aggregate ?? 'sum' }
-    const report = pivotReport(from, fields, book.calculation.date1904)
-    if (isRefusal(report)) return report
-    const target = areaIn(sheet, { ...box, toRow: box.fromRow + report.cells.length - 1, toColumn: box.fromColumn + (report.cells[0]?.length ?? 0) - 1 })
-    if (target === undefined) return refuse('in_the_way', 'The pivot extends beyond the worksheet')
-    const next = { ...fields, table: from.table.id, source: from.sheet.id, area: target }
-    const writes = [...output(sheet, target, report.cells), ...old === undefined ? [] : output(sheet, old.area, [], target)]
-    return { sheet: sheet.id, old, next, writes }
+    const update = (targetSheet: SheetReader, previous: Pivot | undefined, next: Pivot, selection: Pivot) => {
+      const report = pivotReport(from, { ...next, filter: selection.filter, dateWindow: selection.dateWindow }, book.calculation.date1904)
+      if (isRefusal(report)) return report
+      const start = boxIn(targetSheet, next.area)
+      if (start === undefined) return missing('A linked pivot')
+      const target = areaIn(targetSheet, { ...start, toRow: start.fromRow + report.cells.length - 1, toColumn: start.fromColumn + (report.cells[0]?.length ?? 0) - 1 })
+      if (target === undefined) return refuse('in_the_way', 'The pivot extends beyond the worksheet')
+      const writes = [...output(targetSheet, target, report.cells), ...previous === undefined ? [] : output(targetSheet, previous.area, [], target)]
+      return { sheet: targetSheet.id, old: previous, next: { ...next, area: target }, writes }
+    }
+    const next = { ...fields, table: from.table.id, source: from.sheet.id, area }
+    const primary = update(sheet, old, next, owner ?? next)
+    if (isRefusal(primary) || followers.length === 0) return primary
+    const linked: Change[] = []
+    for (const { target, pivot } of followers) {
+      const change = update(target, pivot, pivot, next)
+      if (isRefusal(change)) return change
+      linked.push(change)
+    }
+    return { ...primary, linked }
   },
-  check: (book, { sheet: id, old, next, writes }) => {
-    const sheet = book.sheet(id), area = old?.area ?? next?.area
-    if (sheet === undefined || area === undefined) return missing('The destination')
-    if (!same(old, atAnchor(sheet, area))) return refuse('changed_since', 'Read the changed pivot before editing it')
-    const blocked = whyNotWrite(book, id, writes, { replacing: old })
-    if (blocked !== undefined) return saysNo(blocked)
-    const previous = old === undefined ? undefined : boxIn(sheet, old.area)
-    if (next === undefined) return undefined
-    const box = boxIn(sheet, next.area)
-    if (box === undefined || tableById(book, next.source, next.table) === undefined) return missing('The source or destination')
-    if (tableBoxes(sheet).some((table) => crosses(table.box, box))) return refuse('in_the_way', 'Move the pivot outside the data table')
-    for (const { row, column } of writes) {
-      const cell = sheet.cell(row, column), r = sheet.rows.positionOf(row), c = sheet.columns.positionOf(column)
-      if (r === undefined || c === undefined) return missing('A pivot cell')
-      if (previous !== undefined && contains(previous, { fromRow: r, toRow: r, fromColumn: c, toColumn: c })) continue
-      if (cell !== undefined && (cell.typed !== null || cell.formula !== undefined || cell.spilledFrom !== undefined)) return refuse('in_the_way', 'The pivot would cover another value. Clear the destination or choose another cell')
+  check: (book, change) => {
+    const { old, sheet, linked = [], next } = change
+    if (old !== undefined && linkedTo(book, sheet, old.area).length !== linked.length) return refuse('changed_since', 'Read the new pivot links before changing these filters')
+    if (next?.filtersFrom !== undefined && filterOwner(book, next.filtersFrom) === undefined) return missing('The linked pivot')
+    const reserved = new Map<SheetId, Set<string>>()
+    for (const item of [change, ...linked]) {
+      const why = checkOutput(book, item)
+      if (why !== undefined) return why
+      if (linked.length === 0) continue
+      const used = reserved.get(item.sheet) ?? new Set<string>()
+      for (const { row, column } of item.writes) {
+        const spot = row + ',' + column
+        if (used.has(spot)) return refuse('in_the_way', 'The linked pivot results would overlap')
+        used.add(spot)
+      }
+      reserved.set(item.sheet, used)
     }
     return undefined
   },
-  touches: (book, { sheet, writes, next }) => {
+  touches: (book, { sheet, writes, next, linked = [] }) => {
     const touches = new Touches(book)
     touches.contents(sheet, writes.map((w) => coming(w.row, w.column, w.content)))
+    for (const item of linked) {
+      touches.uses(placeFrom(item.sheet), 'existence')
+      touches.contents(item.sheet, item.writes.map((w) => coming(w.row, w.column, w.content)))
+    }
+    const owner = next?.filtersFrom === undefined ? undefined : filterOwner(book, next.filtersFrom)
+    if (owner !== undefined && next?.filtersFrom !== undefined) touches.uses(placeOfArea(next.filtersFrom.sheet, owner.pivot.area), 'content')
     const source = next === undefined ? undefined : tableById(book, next.source, next.table)
     if (source !== undefined) {
       touches.uses(placeOfArea(source.sheet.id, source.table.area), 'content')
@@ -110,11 +175,9 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
     }
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },
-  apply: (book, { sheet, old, next, writes }) => undoable(book, (to) => {
-    const pivots = (to.sheet(sheet).parts.pivots ?? []).filter((p) => old === undefined || !matches(p.area, old.area))
-    if (next !== undefined) pivots.push(next)
-    to.part(sheet, 'pivots', pivots.length === 0 ? undefined : pivots)
-    putWrites(to, sheet, writes)
+  apply: (book, change) => undoable(book, (to) => {
+    applyOutput(to, change)
+    for (const item of change.linked ?? []) applyOutput(to, item)
   }),
   example: { at: 'Summary!B2', source: 'Sales', rows: 'Region', columns: 'Quarter', values: 'Revenue', aggregate: 'sum' },
 })

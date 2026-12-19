@@ -68,7 +68,7 @@ export const pivotDisplays = ['value', 'runningTotal', 'shareOfRow', 'shareOfCol
 const selection = record({ column: ColumnKey, members: listOf(z.union([Amount, UserText, z.boolean(), z.null()])) })
 export const pivotGrouping = { showAs: z.enum(pivotDisplays).optional(), rowDates: z.enum(dateGroups).optional(), columnDates: z.enum(dateGroups).optional(), rowOrder: z.enum(pivotOrders).optional() } as const
 export const Pivot = record({
-  ...pivotGrouping, filter: selection.optional(), dateWindow: record({ column: ColumnKey, from: UserText, through: UserText }).optional(),
+  ...pivotGrouping, filtersFrom: record({ sheet: SheetId, row: RowKey, column: ColumnKey }).optional(), filter: selection.optional(), dateWindow: record({ column: ColumnKey, from: UserText, through: UserText }).optional(),
   area: Area, source: SheetId, table: TableId, rows: ColumnKey, columns: ColumnKey, values: ColumnKey, aggregate: z.enum(aggregations),
 })
 export type Pivot = z.infer<typeof Pivot>

@@ -10,6 +10,7 @@ import { pivotReport, type PivotReport } from './pivot-report.ts'
 
 export const mostCacheCells = 500_000
 export interface PivotInfo extends Pick<Pivot, 'rowDates' | 'columnDates' | 'rowOrder' | 'showAs'> {
+  readonly filtersFrom?: string
   readonly dateWindow?: { readonly field: string | undefined; readonly from: string; readonly through: string }
   readonly filter?: { readonly field: string | undefined; readonly members: readonly (string | number | boolean | null)[] }
   readonly at: string
@@ -24,11 +25,22 @@ export interface PivotInfo extends Pick<Pivot, 'rowDates' | 'columnDates' | 'row
 const same = (a: Scalar, b: Scalar): boolean => a === b || typeof a === 'object' && a !== null && typeof b === 'object' && b !== null && a.error === b.error
 
 interface Inspection { readonly info: PivotInfo; readonly report?: PivotReport }
-function inspect(book: WorkbookReader, sheet: SheetReader, pivot: Pivot): Inspection {
+export function filterOwner(book: WorkbookReader, link: NonNullable<Pivot['filtersFrom']>) {
+  const sheet = book.sheet(link.sheet)
+  const pivot = sheet?.parts.pivots?.find(({ area }) => area.fromRow === link.row && area.fromColumn === link.column)
+  if (sheet === undefined || pivot === undefined || pivot.filtersFrom !== undefined) return undefined
+  const box = boxIn(sheet, pivot.area)
+  if (box === undefined) return undefined
+  return { pivot, at: `${quotedSheet(sheet.name)}!${writeBox({ ...box, toRow: box.fromRow, toColumn: box.fromColumn })}` }
+}
+function inspect(book: WorkbookReader, sheet: SheetReader, stored: Pivot): Inspection {
+  const owner = stored.filtersFrom === undefined ? undefined : filterOwner(book, stored.filtersFrom)
+  const pivot = owner === undefined ? stored : { ...stored, filter: owner.pivot.filter, dateWindow: owner.pivot.dateWindow }
   const box = boxIn(sheet, pivot.area), source = book.sheet(pivot.source), table = source?.parts.tables.find((t) => t.id === pivot.table)
   const at = box === undefined ? quotedSheet(sheet.name) : `${quotedSheet(sheet.name)}!${writeBox({ ...box, toRow: box.fromRow, toColumn: box.fromColumn })}`
   const field = (id: ColumnKey) => table?.columns.find((column) => column.column === id)?.name
   const info = {
+    ...(stored.filtersFrom === undefined ? {} : { filtersFrom: owner?.at ?? 'Missing pivot' }),
     ...(pivot.dateWindow === undefined ? {} : { dateWindow: { field: field(pivot.dateWindow.column), from: pivot.dateWindow.from, through: pivot.dateWindow.through } }),
     ...(pivot.showAs === undefined ? {} : { showAs: pivot.showAs }),
     ...(pivot.filter === undefined ? {} : { filter: { field: field(pivot.filter.column), members: pivot.filter.members } }),
@@ -36,7 +48,7 @@ function inspect(book: WorkbookReader, sheet: SheetReader, pivot: Pivot): Inspec
     ...(pivot.columnDates === undefined ? {} : { columnDates: pivot.columnDates }),
     ...(pivot.rowOrder === undefined ? {} : { rowOrder: pivot.rowOrder }),
     at, source: table?.name, rows: field(pivot.rows), columns: field(pivot.columns), values: field(pivot.values), aggregate: pivot.aggregate }
-  if (source === undefined || table === undefined || box === undefined) return { info: { ...info, state: 'unavailable' } }
+  if (source === undefined || table === undefined || box === undefined || stored.filtersFrom !== undefined && (owner?.pivot.table !== stored.table || owner.pivot.source !== stored.source)) return { info: { ...info, state: 'unavailable' } }
   const report = pivotReport({ sheet: source, table }, pivot, book.calculation.date1904), data = tableBox(source, table)
   if (isRefusal(report) || data === undefined) return { info: { ...info, state: 'unavailable' } }
   const matches = report.cells.length === box.toRow - box.fromRow + 1 && report.cells.every((line, i) => {
@@ -49,6 +61,7 @@ function inspect(book: WorkbookReader, sheet: SheetReader, pivot: Pivot): Inspec
   if (!matches) return { info: { ...info, state: 'stale' } }
   const count = data.lastData - data.firstData + 1
   const current = { ...info, state: 'current' } as const
+  if (pivot.filtersFrom !== undefined) return { report, info: { ...current, nativeProblem: 'Native shared filters are not available' } }
   if (pivot.dateWindow !== undefined || pivot.filter !== undefined || pivot.showAs !== undefined) return { report, info: { ...current, nativeProblem: 'Native filters and derived measures are not available' } }
   if (pivot.rowDates !== undefined || pivot.columnDates !== undefined) return { report, info: { ...current, nativeProblem: 'Native date groups are not available' } }
   if (pivot.rowOrder !== undefined) return { report, info: { ...current, nativeProblem: 'Native subtotal ordering is not available' } }
