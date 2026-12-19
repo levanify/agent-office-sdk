@@ -59,6 +59,8 @@ describe('a merge of two sides', () => {
     ['two new lines that reach one total', [{ edit: 'setCells', at: 'Detail!C3', values: [['=SUM(B2:B4)']] }], [{ edit: 'insertRows', before: 'Detail!3', values: [['LATAM', 5, 6]] }, { edit: 'insertRows', before: 'Detail!4', values: [['APAC', 7, 8]] }]],
     ['a formula that runs in a circle after the merge', [{ edit: 'setCells', at: 'Plan!B6', values: [['=100/B7']] }], [{ edit: 'fillCells', range: 'Plan!B6:C8', direction: 'down' }]],
     ['an error that is another one after the merge', [{ edit: 'setCells', at: 'Plan!C3', values: [['=B4+1']] }, { edit: 'setCells', at: 'Plan!B6', values: [['=100/B7']] }], [{ edit: 'deleteColumns', columns: 'Plan!B:B' }, { edit: 'fillCells', range: 'Plan!B6:C8', direction: 'down' }, { edit: 'setCells', at: 'Plan!C6', values: [['=100/C5']] }]],
+    ['numbers put in between cells that the other side empties', [{ edit: 'clearCells', range: 'Detail!B4:C5', what: 'content' }], [{ edit: 'insertRows', before: 'Detail!5', values: [['APAC', 54, 36]] }]],
+    ['a name written before the row was moved away', [{ edit: 'insertColumns', before: 'Plan!C', count: 1 }], [{ edit: 'setCells', at: 'Plan!A4', values: [['Other']] }, { edit: 'moveCells', from: 'Plan!A4:C4', to: 'Plan!A10' }]],
   ])('E09 E14 the review ends and says what both come to: %s', (_says, ours, theirs) => {
     for (const seed of [1, 2, 3, 4, 5, 6]) expect(tried(type, { before: baseSheet(type), ours, theirs }, randomFrom(seed * 7_919)).faults).toEqual([])
   })

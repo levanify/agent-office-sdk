@@ -116,7 +116,7 @@ function notAsDrafted({ main, branch }: Clashing, tried: Recorded): readonly Not
   })
 }
 export function movedByBoth({ main, branch, context }: Clashing, { pieces: edits, agreed }: Pick<Fitting, 'pieces' | 'agreed'>, now: string, movers: ReadonlyMap<string, Change>): readonly Found[] {
-  if (movers.size === 0 || edits.length === 0) return []
+  if (edits.every((e) => e.theirs.length === 0)) return []
   let meant: readonly Touch[] = []
   const changes = [...new Set(edits.flatMap((e) => e.theirs))], tried = main.file.accept(edits.map((e) => e.edit), { now, fresh: 'no' }, { meant: (touches) => { meant = touches; return undefined } }, 'undo')
   if ('refusal' in tried) return []

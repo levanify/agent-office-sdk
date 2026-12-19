@@ -28,7 +28,7 @@ export const clearCells = defineEdit<WorkbookReader, Workbook>()({
   touches: (book, { sheet, area, what }) => {
     const here = hereOf(book, sheet, area), touches = new Touches(book)
     if (here !== undefined) {
-      if (what === 'content' || what === 'everything') { touches.contents(sheet, clearing(here).map((s) => coming(s.row, s.column, undefined))); touches.boxes(here.sheet, [here.box], 'writes', 'content') }
+      if (what === 'content' || what === 'everything') { touches.contents(sheet, clearing(here).map((s) => coming(s.row, s.column, undefined))); touches.boxes(here.sheet, [here.box], 'writes', 'content'); touches.boxes(here.sheet, [here.box], 'uses', 'existence') }
       if (what === 'formats' || what === 'everything') { touches.boxes(here.sheet, [here.box], 'writes', 'format'); touches.boxes(here.sheet, [here.box], 'writes', 'meaning') }
       if (what === 'notes' || what === 'everything') touches.notes(here.sheet, [here.box])
       if (what === 'hyperlinks') touches.boxes(here.sheet, [here.box], 'writes', 'format')
