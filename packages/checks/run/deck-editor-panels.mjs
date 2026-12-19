@@ -34,6 +34,36 @@ export const panelScenarios = [
     const more = hand.page.getByLabel('2024', { exact: true }); test(await more.count() === 0, 'no finance parts for a plain chart'); await hand.button('Add a series'); await hand.page.getByLabel('Series 3, row 1', { exact: true }).fill('5'); await hand.button('Use these numbers'); test((await last()).data.series.length === 3, 'a new series')
     await hand.button('Delete the series'); test((await last()).edit === 'removeSeries', 'a series goes'); await picture('chart-end')
   } },
+  { name: 'D12 private presenter', async go(hand, test, picture) {
+    const page = hand.page, notes = page.getByLabel('Notes for the speaker')
+    await notes.fill('Private reminder for sales')
+    await notes.blur()
+    await hand.calm()
+    const opened = page.context().waitForEvent('page', { timeout: 5000 })
+    await hand.button('Presenter view')
+    const audience = await opened
+    await page.getByText('Private reminder for sales', { exact: true }).last().waitFor()
+    await audience.getByLabel('Slide 1', { exact: true }).waitFor()
+    test(!(await audience.locator('body').innerText()).includes('Private reminder'), 'the audience receives no notes')
+    await picture('private')
+    await hand.button('Pause timer')
+    const time = await page.getByLabel('Elapsed time').textContent()
+    await hand.button('Next slide')
+    await audience.getByLabel('Slide 2', { exact: true }).waitFor()
+    await audience.keyboard.press('ArrowLeft')
+    await audience.getByLabel('Slide 1', { exact: true }).waitFor()
+    await hand.button('Black screen')
+    test(await audience.locator('canvas').isHidden(), 'blanking hides the audience canvas')
+    await page.waitForTimeout(1100)
+    test(await page.getByLabel('Elapsed time').textContent() === time, 'paused time is unchanged')
+    await hand.button('Resume timer')
+    await hand.button('Show slide')
+    test(await audience.locator('canvas').isVisible(), 'the audience can see the current slide again')
+    const done = audience.waitForEvent('close')
+    await hand.button('End show')
+    await done
+    test(await page.getByLabel('Elapsed time').count() === 0, 'ending the show closes both views')
+  } },
   { name: 'D12 presenting', async go(hand, test, picture) {
     await hand.press('Mod+Enter'); await hand.page.waitForTimeout(500); await picture('present'); test(await hand.page.evaluate(() => document.fullscreenElement !== null), 'it fills the screen'); const at = () => hand.page.locator('.ao-present').getAttribute('aria-label')
     await hand.page.keyboard.press(' '); await hand.page.waitForTimeout(200); test(await at() === 'Slide 2', 'space goes on'); await picture('present-2'); await hand.page.keyboard.press('ArrowLeft'); test(await at() === 'Slide 1', 'left goes back'); await hand.page.keyboard.press('End'); test(await at() === 'Slide 3', 'End'); await hand.page.keyboard.press('ArrowRight'); test(await at() === 'End of the slides', 'then the end'); await hand.page.keyboard.press('ArrowLeft'); await hand.page.keyboard.press('b'); await hand.page.keyboard.press('b'); await hand.page.keyboard.press('Escape'); await hand.page.waitForTimeout(400); test(await hand.page.locator('.ao-present').count() === 0 && await hand.number() === 3, 'Escape leaves at the slide that was shown')
