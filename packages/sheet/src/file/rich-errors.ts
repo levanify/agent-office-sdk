@@ -18,7 +18,7 @@ export function richErrors(file: OpenedFile, metadata: Element | undefined): Rea
   for (const [i, block] of childrenOf(at(metadata, 'valueMetadata'), 'bk').entries()) {
     const record = childrenOf(block, 'rc').find((rc) => numberAt(rc, 't') === kind + 1)
     const code = entries[numberAt(record, 'v') ?? -1]
-    if (code === '13' || code === '2') errors.set(i + 1, { error: code === '13' ? '#CALC!' : '#SPILL!' })
+    if (code === '13' || code === '8') errors.set(i + 1, { error: code === '13' ? '#CALC!' : '#SPILL!' })
   }
   return errors
 }
