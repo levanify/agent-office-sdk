@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Spot, Stretch } from '../states/writing.ts'
+import type { Words } from './covered-words.ts'
 import { Writer, type WritingHost } from './writer.ts'
 import type { WrittenText } from './written-text.ts'
 
@@ -41,6 +42,9 @@ class Page implements WritingHost {
   readonly enter = (): undefined => undefined
   readonly tab = (): boolean => false
   readonly erase = (): boolean => false
+  #gone: readonly Words[] = []
+  readonly lose = (words: Words): void => { this.#gone = [...this.#gone, words] }
+  readonly lostIn = (): readonly Words[] => this.#gone
   readonly copied = (_over: Stretch, text: string): { readonly text: string; readonly html: string } => ({ text, html: '' })
   readonly paste = ({ text }: { readonly text: string }): void => { this.writer.write(text) }
   readonly undo = (): void => undefined
@@ -102,6 +106,15 @@ describe('the clipboard answers later', () => {
     expect(taken?.erase()).toBe(true)
     expect([...page.lines.values()]).toEqual(['So the  fell', 'and rose', 'again in May'])
     expect(writer.words).toBe('and')
+  })
+  it('L03 copies no number that is lost, and cuts it all the same', () => {
+    const page = new Page(), { writer } = page
+    writer.choose(at('a', 0), at('b', 3))
+    page.lose({ from: 4, to: 10 })
+    const taken = writer.taken()
+    expect(taken?.clip.text).toBe('The [number missing] fell\nand')
+    expect(taken?.erase()).toBe(true)
+    expect([...page.lines.values()].join('|')).not.toContain('margin')
   })
   it('W09 leaves words that somebody has changed since', () => {
     const page = new Page(), { writer } = page

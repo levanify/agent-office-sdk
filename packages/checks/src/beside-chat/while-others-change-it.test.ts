@@ -51,6 +51,46 @@ describe('what a person decides about a file while others change it', () => {
     await until(shown, ['80', '20', '40', '140', '40'])
     await context.close()
   }, 180_000)
+  it('L03 N02 a number whose source is deleted is in no picture of a deck or document, nor in what is copied, read aloud or shown to an audience', async () => {
+    const source = await model('Debt of the year'), links = { artifact: source, address: 'Sheet1!B1' }
+    const made = async (type: string, title: string, first: object, second: readonly object[]): Promise<string> => {
+      const id = idIn(await boss.do('create', { type, title, in: acme.shared }))
+      for (const edits of [[first], second]) { const look = await boss.read(id); good(await boss.send('edit', { id, changeId: boss.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], baseRevision: edits === second ? 1 : 0, edits })) }
+      return id
+    }
+    const deck = await made('deck', 'Debt in slides', { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Debt of DEBT now' }, [{ edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: 'DEBT' }, ...links }, { edit: 'addChart', on: 'Slide 1', kind: 'column', name: 'Growth', data: { artifact: source, range: 'Sheet1!A1:B2' } }])
+    const memo = await made('document', 'Debt in words', { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Debt of DEBT now' }] }, [{ edit: 'linkTo', at: 'paragraph 1', part: { find: 'DEBT' }, ...links }])
+    const copied = (page: Page): Promise<readonly string[]> => page.evaluate(() => { const into = new DataTransfer(); document.activeElement?.dispatchEvent(new ClipboardEvent('copy', { clipboardData: into, bubbles: true, cancelable: true })); return ['text/plain', 'text/html'].map((kind) => (into.getData(kind).replace(/<[^>]*>/g, '')).trim()) })
+    const bars = (page: Page, where: string): Promise<number> => page.locator(where).first().evaluate((canvas) => {
+      const context = canvas instanceof HTMLCanvasElement ? canvas.getContext('2d') : null, { data } = context?.getImageData(0, 0, context.canvas.width, context.canvas.height) ?? { data: new Uint8ClampedArray() }
+      let found = 0
+      for (let i = 0; i < data.length; i += 4) if ((data[i] ?? 0) < 50 && (data[i + 1] ?? 0) > 60 && (data[i + 1] ?? 0) < 100 && (data[i + 2] ?? 0) > 100 && (data[i + 2] ?? 0) < 150) found++
+      return found
+    })
+    const slides = await site.as(boss, `/files/${deck}`), words = await site.as(boss, `/files/${memo}`), onSlide = (): Promise<string> => slides.page.getByRole('list', { name: 'On this slide' }).evaluate((list) => list.textContent)
+    await until(onSlide, expect.stringMatching(/Debt of 60 now[^]*60/))
+    await until(() => bars(slides.page, '.ao-strip canvas').then((n) => n > 0), true)
+    await words.page.locator('.ao-doc-desk').click({ position: { x: 300, y: 200 } })
+    await words.page.keyboard.press('ControlOrMeta+a')
+    await until(() => copied(words.page), ['Debt of 60 now', 'Debt of 60 now'])
+    const gone = good(await boss.edit(source, [{ edit: 'deleteRows', rows: 'Sheet1!1:2' }]))
+    await until(onSlide, expect.stringContaining('Debt of [number missing] now'))
+    expect(await onSlide()).not.toContain('60')
+    await until(() => bars(slides.page, '.ao-strip canvas'), 0)
+    await until(() => copied(words.page), ['Debt of [number missing] now', 'Debt of [number missing] now'])
+    await slides.page.getByRole('textbox', { name: 'Slide 1' }).focus()
+    await slides.page.keyboard.press('Tab')
+    await until(() => copied(slides.page), ['Debt of [number missing] now', 'Debt of [number missing] now'])
+    await slides.page.getByRole('button', { name: 'Present' }).click()
+    await slides.page.getByRole('document', { name: 'Slide 1' }).waitFor()
+    await until(() => bars(slides.page, '.ao-present canvas'), 0)
+    good(await boss.send('undo', { of: [idIn(gone, 'change')], changeId: boss.changeId() }))
+    await until(() => bars(slides.page, '.ao-present canvas').then((n) => n > 0), true)
+    await slides.page.keyboard.press('Escape')
+    await until(onSlide, expect.stringMatching(/Debt of 60 now[^]*60/))
+    await slides.context.close()
+    await words.context.close()
+  }, 180_000)
   it('U01 P02 takes away what only an editor may see when a person may only look from now on', async () => {
     const id = await model('Looked at')
     await boss.approve(await boss.send('share', { id, change: { kind: 'restrict', on: true }, changeId: boss.changeId() }))

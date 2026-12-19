@@ -1,5 +1,5 @@
 import { child, type Element } from '@office/ooxml'
-import type { Stretch } from '@office/draw/editor'
+import { covered, uncovered, type Stretch, type Words } from '@office/draw/editor'
 import type { DocReader } from '../model/doc.ts'
 import { cellsOf, rowsOf } from '../model/flow.ts'
 import { readBlockId } from '../model/ids.ts'
@@ -25,9 +25,10 @@ const cssOf = ({ bold, italic, underline, strike, colour, highlight, raised, siz
   typeof highlight === 'string' ? `background-color:${highlight}` : '', raised === 'super' ? 'vertical-align:super' : raised === 'sub' ? 'vertical-align:sub' : '', typeof size === 'number' ? `font-size:${size}pt` : '', typeof font === 'string' ? `font-family:'${font.replace(/['"\\]/g, '')}'` : '',
 ].filter((x) => x !== '').join(';')
 
-function paragraphHtml(doc: DocReader, p: Element, from: number, to: number): string {
+export interface Copying { readonly doc: DocReader; readonly lostIn: (block: string) => readonly Words[] }
+function paragraphHtml({ doc, lostIn }: Copying, p: Element, from: number, to: number): string {
   const { formatting } = doc, usual = formatting.run(undefined, p), path = doc.storyOf(readBlockId(idOf(p)) ?? doc.body.id)?.path ?? doc.main, runs = doc.inline(p).pieces.flatMap((piece): readonly string[] => {
-    const text = piece.deleted !== undefined ? '' : piece.text.slice(Math.max(0, from - piece.from), Math.max(0, to - piece.from)).replaceAll('\uFFFC', '')
+    const text = piece.deleted !== undefined ? '' : covered(piece.text, lostIn(idOf(p) ?? ''), piece.from).slice(Math.max(0, from - piece.from), Math.max(0, to - piece.from)).replaceAll('\uFFFC', '')
     if (text === '') return []
     const look = ownLook(formatting.run(piece.run, p), usual), css = cssOf(look), target = piece.link === undefined ? undefined : doc.relation(path, piece.link.attributes['r:id']), words = escaped(text).replaceAll('\v', '<br>').replaceAll('\t', '<span style="white-space:pre">\t</span>')
     const span = `<span data-ao-text="${escaped(JSON.stringify(look))}"${css === '' ? '' : ` style="${escaped(css)}"`}>${words}</span>`
@@ -39,22 +40,22 @@ function paragraphHtml(doc: DocReader, p: Element, from: number, to: number): st
   const inner = `<${tag} data-ao-paragraph="${escaped(JSON.stringify(look))}"${style === undefined || style.standard ? '' : ` data-ao-style="${escaped(style.name)}"`} style="${css}">${runs === '' ? '<br>' : runs}</${tag}>`
   return label === undefined ? inner : `<${numbered ? 'ol' : 'ul'}><li>${inner}</li></${numbered ? 'ol' : 'ul'}>`
 }
-const whole = (doc: DocReader, p: Element): string => paragraphHtml(doc, p, 0, Number.MAX_SAFE_INTEGER)
-function tableHtml(doc: DocReader, table: Element, area?: InTable): string {
+const whole = (source: Copying, p: Element): string => paragraphHtml(source, p, 0, Number.MAX_SAFE_INTEGER)
+function tableHtml(source: Copying, table: Element, area?: InTable): string {
   const rows = area === undefined ? rowsOf(table).map((row) => cellsOf(row)) : allSeats(table).slice(area.fromRow, area.toRow + 1).map((row) => row.filter((s) => s.column <= area.toColumn && s.column + s.wide > area.fromColumn).map((s) => s.cell))
-  return `<table border="1" style="border-collapse:collapse">${rows.map((cells) => `<tr>${cells.map((cell) => `<td>${cell.children.flatMap((c) => (typeof c === 'string' || c.name !== 'w:p' && c.name !== 'w:tbl' ? [] : doc.paragraphsOf(c))).map((p) => whole(doc, p)).join('')}</td>`).join('')}</tr>`).join('')}</table>`
+  return `<table border="1" style="border-collapse:collapse">${rows.map((cells) => `<tr>${cells.map((cell) => `<td>${cell.children.flatMap((c) => (typeof c === 'string' || c.name !== 'w:p' && c.name !== 'w:tbl' ? [] : source.doc.paragraphsOf(c))).map((p) => whole(source, p)).join('')}</td>`).join('')}</tr>`).join('')}</table>`
 }
-export function copiedHtml(doc: DocReader, flow: Flow | undefined, over: Stretch, area: InTable | undefined): string {
+export function copiedHtml(source: Copying, flow: Flow | undefined, over: Stretch, area: InTable | undefined): string {
   if (flow === undefined) return ''
-  const inner = area?.many === true ? cellsHtml(doc, area) : stretchHtml(doc, flow, over)
-  return `<div data-ao="document">${inner}</div>`
+  const inner = area?.many === true ? cellsHtml(source, area) : stretchHtml(source, flow, over)
+  return `<div data-ao="document">${uncovered(inner)}</div>`
 }
-function cellsHtml(doc: DocReader, area: InTable): string { const id = readBlockId(area.table), table = id === undefined ? undefined : doc.find(id); return table === undefined ? '' : tableHtml(doc, table, area) }
-function stretchHtml(doc: DocReader, flow: Flow, over: Stretch): string {
-  const tables = new Map(wholeBlocks(doc, flow, over).flatMap((block) => { const id = readBlockId(block), e = id === undefined ? undefined : doc.find(id); return e?.name === 'w:tbl' ? doc.paragraphsOf(e).flatMap((p) => { const own = idOf(p); return own === undefined ? [] : [[own, e] as const] }) : [] })), done = new Set<Element>()
+function cellsHtml(source: Copying, area: InTable): string { const id = readBlockId(area.table), table = id === undefined ? undefined : source.doc.find(id); return table === undefined ? '' : tableHtml(source, table, area) }
+function stretchHtml(source: Copying, flow: Flow, over: Stretch): string {
+  const { doc } = source, tables = new Map(wholeBlocks(doc, flow, over).flatMap((block) => { const id = readBlockId(block), e = id === undefined ? undefined : doc.find(id); return e?.name === 'w:tbl' ? doc.paragraphsOf(e).flatMap((p) => { const own = idOf(p); return own === undefined ? [] : [[own, e] as const] }) : [] })), done = new Set<Element>()
   return reached(doc, flow, over).map((r) => {
     const id = readBlockId(r.block), p = id === undefined ? undefined : doc.find(id), table = tables.get(id ?? doc.body.id)
-    if (table !== undefined) { if (done.has(table)) return ''; done.add(table); return tableHtml(doc, table) }
-    return p === undefined ? '' : paragraphHtml(doc, p, r.from, r.to)
+    if (table !== undefined) { if (done.has(table)) return ''; done.add(table); return tableHtml(source, table) }
+    return p === undefined ? '' : paragraphHtml(source, p, r.from, r.to)
   }).join('')
 }

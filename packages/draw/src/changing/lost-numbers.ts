@@ -1,4 +1,4 @@
-import { type Refusal, isRefusal, UserText } from '@office/core'
+import { type Refusal, isRefusal } from '@office/core'
 import { withData } from '../charts/change-data.ts'
 import { makeChart } from '../charts/chart.ts'
 import type { Data } from '../charts/chart-spec.ts'
@@ -7,7 +7,6 @@ import type { Link } from '../model/margin.ts'
 import { chartAt, chartStep, dataOf, linksOf, type ChartReason, type ChartStep } from './chart-step.ts'
 import { heldData } from './linked-charts.ts'
 
-export const lostNumber = UserText.parse('[number missing]')
 const ofNumbers: ReadonlySet<string | undefined> = new Set(['columns', 'table', 'values', 'x', 'y', 'size', undefined])
 const emptied = (data: Data): Data => ({ ...data, values: data.values.map(() => null) })
 export function withoutLost(file: HasCharts, at: string, isLost: (link: Link) => boolean): ChartStep | Refusal<ChartReason> | undefined {

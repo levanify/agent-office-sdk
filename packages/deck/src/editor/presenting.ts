@@ -11,7 +11,7 @@ export const presentedOn = (view: DeckView, slide: string) => (canvas: HTMLCanva
   const lifetime = new Lifetime(), painter = new PagePainter<Path2D, CanvasImageSource>({ path: (path) => new Path2D(path), picture: view.pictures.picture }, view.fonts)
   let last: readonly unknown[] = []
   const paint = (): void => {
-    const { deck, pages, pictures } = view, entry = deck.slides.find((s) => s.id === slide), surface = surfaceOf(canvas), page = entry === undefined ? undefined : pages.page(deck, entry)
+    const { deck, shown, pictures } = view, entry = deck.slides.find((s) => s.id === slide), surface = surfaceOf(canvas), page = entry === undefined ? undefined : shown.page(entry)
     if (surface === undefined) return
     const { context, width, height } = surface, key = [page, pictures.epoch, width, height], { size } = deck, scale = Math.min(width / size.width, height / size.height)
     if (key.length === last.length && key.every((x, i) => x === last[i])) return

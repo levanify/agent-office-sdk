@@ -21,7 +21,7 @@ function wordsOf(spot: ShapeSpot, all: readonly ShapeSpot[]): string {
 export function clipOf(view: DeckView): Clip | undefined {
   const { chosen, choice, host } = view, { id, revision } = host.view()
   if (chosen.length === 0) return undefined
-  const text = chosen.map((s) => wordsOf(s, view.page?.spots ?? [])).filter((t) => t !== '').join('\n')
+  const { entry } = view, spots = entry === undefined ? [] : view.shown.page(entry)?.spots ?? [], text = chosen.map((s) => wordsOf(spots.find((x) => x.id === s.id) ?? s, spots)).filter((t) => t !== '').join('\n')
   return { text: text === '' ? chosen.map((s) => s.name).join('\n') : text, html: `<div ${mark}="${escaped([id, revision, choice.slide, ...choice.shapes].join(' '))}">${text.split('\n').map((l) => `<p>${escaped(l)}</p>`).join('')}</div>` }
 }
 export function copy(view: DeckView, cut: boolean): Clip | undefined {

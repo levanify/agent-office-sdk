@@ -39,9 +39,9 @@ export class StripPictures {
     for (const [canvas, one] of this.#shown) if (this.#paint(canvas, one)) { this.#later(rest); return }
   }
   #paint(canvas: HTMLCanvasElement, { slide, painted }: Shown): boolean {
-    const { deck, pages, pictures, fonts, host } = this.#view, entry = deck.slides.find((s) => s.id === slide), { width } = scrolledTo(canvas), { version } = host.view(), { epoch } = pictures
-    if (entry === undefined || width === 0 || (painted !== undefined && painted.epoch === epoch && painted.width === width && (painted.version === version || (pages.isReady(deck, entry) && pages.page(deck, entry) === painted.page)))) return false
-    const page = pages.page(deck, entry), surface = surfaceOf(canvas)
+    const { deck, shown, pictures, fonts } = this.#view, entry = deck.slides.find((s) => s.id === slide), { width } = scrolledTo(canvas), { version } = shown, { epoch } = pictures
+    if (entry === undefined || width === 0 || (painted !== undefined && painted.epoch === epoch && painted.width === width && (painted.version === version || (shown.isReady(entry) && shown.page(entry) === painted.page)))) return false
+    const page = shown.page(entry), surface = surfaceOf(canvas)
     if (surface === undefined) return false
     this.#shown.set(canvas, { slide, painted: { page, version, epoch, width } })
     const { context } = surface, scale = width / deck.size.width

@@ -1,6 +1,6 @@
 import type { RawEdit } from '@office/core'
 import type { Frame, Matrix } from '@office/draw'
-import { Lifetime, Writer, WritingPointer, besideWords, samePlace, writtenIn, type Clip, type Draft, type Erasing, type OverLink, type Spot, type Stretch, type WritingHost, type WrittenText } from '@office/draw/editor'
+import { Lifetime, Writer, WritingPointer, besideWords, samePlace, writtenIn, type Clip, type Draft, type Erasing, type OverLink, type Spot, type Stretch, type Words, type WritingHost, type WrittenText } from '@office/draw/editor'
 import type { LaidText } from '../layout/shape-text.ts'
 import { bodyText } from '../model/text-body.ts'
 import type { DeckView } from './deck-view.ts'
@@ -11,7 +11,7 @@ import { inverted, joined, onMatrix } from './matrix.ts'
 import { toScreen } from './stage.ts'
 import type { Point } from './states/dragging.ts'
 import type { Typed } from './states/questions.ts'
-import { overLinks, type OverLinks } from './linked-text.ts'
+import { overLinks, stretchAt, type OverLinks } from './linked-text.ts'
 import { TypedDraft } from './typed-draft.ts'
 
 type Style = Readonly<Record<string, unknown>>
@@ -163,6 +163,10 @@ export class SlideWriting implements WritingHost {
     const { head } = this.writer.state, { laid } = this
     if (!this.writer.nothingChosen || !what.endsWith('Before') || head.at !== 0 || laid?.paragraphs[Number(head.block)]?.bullet === undefined) return false
     return this.#view.edit([setParagraphStyle(this.at, { bullet: 'none' }, this.part)], 'Remove the bullet')
+  }
+  readonly lostIn = (block: string): readonly Words[] => {
+    const { laid, paragraphs } = this, starts = offsetOf(paragraphs, { block, at: 0 })
+    return laid === undefined ? [] : this.#view.links.all.flatMap((link) => { const over = link.state === 'gone' ? stretchAt(laid.body, this.at, link) : undefined; return over === undefined ? [] : [{ from: over.from - starts, to: over.to - starts }] })
   }
   readonly copied = (_over: Stretch, text: string): Clip => ({ text: text.replace(/\v/g, '\n'), html: text.split('\n').map((line) => `<p>${escaped(line).replace(/\v/g, '<br>')}</p>`).join('') })
   readonly paste = (clip: Clip, files: readonly File[]): void => { if (clip.text === '' && files.length > 0) { this.#view.putFiles(files); return } this.writer.write(clip.text.replace(/\r\n?/g, '\n').replace(/\n$/, '')) }

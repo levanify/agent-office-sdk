@@ -10,6 +10,7 @@ import { fits, followed, remember, shifted, stillThere, type Remembered } from '
 import { goFrom, stepFrom, type Going, type WordStop } from './going.ts'
 import { meaningOf, type Erasing, type KeyPress } from './keys.ts'
 import { wholeLetter, withoutLastMark } from './steps.ts'
+import { covered, uncovered, type Words } from './covered-words.ts'
 import { stretchOf, textBetween, type Point, type WrittenText } from './written-text.ts'
 
 export interface WritingHost {
@@ -27,6 +28,7 @@ export interface WritingHost {
   readonly enter: (over: Stretch) => Spot | undefined
   readonly tab: (back: boolean) => boolean
   readonly erase: (what: Erasing) => boolean
+  readonly lostIn: (block: string) => readonly Words[]
   readonly copied: (over: Stretch, text: string) => Clip
   readonly paste: (clip: Clip, files: readonly File[]) => void
   readonly undo: () => void
@@ -305,6 +307,10 @@ export class Writer {
     const held = this.#held()
     return (clip) => { const over = held(); if (over === undefined) return false; this.choose(over.from, over.to); this.paste(clip, []); return true }
   }
-  readonly copy = (): Clip | undefined => { this.settle(); if (this.nothingChosen) return undefined; return this.host.copied(this.over, this.words) }
+  readonly copy = (): Clip | undefined => { this.settle(); if (this.nothingChosen) return undefined; return this.host.copied(this.over, this.#saidWords()) }
+  #saidWords(): string {
+    const { over: { from, to }, text } = this
+    return uncovered(textBetween({ textOf: (block) => covered(text.textOf(block) ?? '', this.host.lostIn(block)), beside: text.beside }, from, to))
+  }
   readonly paste = (clip: Clip, files: readonly File[]): void => { if (!this.host.mayWrite()) return; this.settle(); this.host.paste(clip, files) }
 }

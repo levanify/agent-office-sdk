@@ -20,7 +20,7 @@ export const inOrder = (text: Pick<WrittenText, 'order'>, a: Spot, b: Spot): num
 export function stretchOf(text: Pick<WrittenText, 'order'>, { anchor, head }: { readonly anchor: Spot; readonly head: Spot }): { readonly from: Spot; readonly to: Spot } {
   return inOrder(text, anchor, head) <= 0 ? { from: anchor, to: head } : { from: head, to: anchor }
 }
-export function textBetween(text: WrittenText, from: Spot, to: Spot): string {
+export function textBetween(text: Pick<WrittenText, 'textOf' | 'beside'>, from: Spot, to: Spot): string {
   if (from.block === to.block) return (text.textOf(from.block) ?? '').slice(from.at, to.at)
   const parts = [(text.textOf(from.block) ?? '').slice(from.at)]
   for (let block = text.beside(from.block, 1); block !== undefined; block = text.beside(block, 1)) {

@@ -25,6 +25,7 @@ import { SlideWriting } from './slide-writing.ts'
 import { leastZoom, mostZoom, scrollForZoom, scrollToSee, stageOf, toSlide, zoomOf, type Stage } from './stage.ts'
 import { placeInDeck } from './place-in-deck.ts'
 import { StripList } from './strip-list.ts'
+import { ShownDeck } from './shown-deck.ts'
 import { StripPictures } from './strip-pictures.ts'
 import type { Cells, Choice } from './states/choosing.ts'
 import { deckEditor, dragOf, questionShown, type DeckEditor, type EditorEvent } from './states/deck-editor.ts'
@@ -48,6 +49,7 @@ export class DeckView {
   readonly strip: StripPictures
   readonly list: StripList
   readonly links: LinkStates
+  readonly shown: ShownDeck
   readonly tags = new NamesShown()
   readonly #facts = new FactsShown(this)
   readonly #paintOn: PaintOn
@@ -86,10 +88,12 @@ export class DeckView {
     this.host = host
     this.fonts = fonts
     this.#paintOn = paintOn
-    this.pages = new PageDrawings(new ParagraphCache(fonts))
+    const cache = new ParagraphCache(fonts)
+    this.pages = new PageDrawings(cache)
+    this.shown = new ShownDeck(this, cache)
     this.strip = new StripPictures(this)
     this.list = new StripList(this)
-    this.links = new LinkStates(host, (at) => placeInDeck(host.view().reader, at), () => { this.list.tell(); this.followers.tell('state'); this.ask() })
+    this.links = new LinkStates(host, (at) => placeInDeck(host.view().reader, at), () => { this.list.tell(); this.strip.changed(); this.followers.tell('state'); this.ask() })
     const { reader, version } = host.view(), found = place === undefined ? undefined : findPlace(reader, place)
     this.#state = deckEditor.start(found?.slide.id ?? reader.slides[0]?.id ?? '')
     if (found?.shape !== undefined) this.#state = deckEditor.step(this.#state, { kind: 'choose', with: { kind: 'shapes', shapes: [found.shape.id] } })
@@ -153,7 +157,7 @@ export class DeckView {
     lifetime.until(this.fonts.whenLate(this.#drawAgain))
     return () => { this.#writing?.close(); lifetime.close() }
   }
-  readonly #drawAgain = (): void => { if (!this.#lifetime.open) return; this.#preview = undefined; this.pages.forget(); this.strip.forget(); this.followers.tell('state'); this.ask() }
+  readonly #drawAgain = (): void => { if (!this.#lifetime.open) return; this.#preview = undefined; this.pages.forget(); this.shown.forget(); this.strip.forget(); this.followers.tell('state'); this.ask() }
   #wantFonts(): void {
     const names = new Set<string>(), { deck } = this
     for (const path of deck.paths) if (/theme\d*\.xml$/.test(path)) JSON.stringify(deck.tree(path), (key, value: unknown) => { if (key === 'typeface' && typeof value === 'string' && value !== '' && !value.startsWith('+')) names.add(value); return value })

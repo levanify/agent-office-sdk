@@ -1,11 +1,12 @@
 import { placeFrom, type RawEdit } from '@office/core'
 import type { Frame } from '@office/draw'
-import { Writer, WritingPointer, besideWords, copiedCellsIn, samePlace, tableInHtml, type Clip, type Erasing, type Point, type Spot, type Stretch, type WritingHost, type WrittenText } from '@office/draw/editor'
+import { Writer, WritingPointer, besideWords, copiedCellsIn, samePlace, tableInHtml, type Clip, type Erasing, type Point, type Spot, type Stretch, type Words, type WritingHost, type WrittenText } from '@office/draw/editor'
 import type { TextStyleInput } from '../model/style-input.ts'
 import { readBlockId } from '../model/ids.ts'
 import { copiedHtml } from './copy-html.ts'
 import type { DocView } from './doc-view.ts'
 import { frameOnDesk, pointOnPage } from './desk.ts'
+import { lostWords } from './linked-words.ts'
 import type { TextLook } from './look.ts'
 import type { Typing } from './page-source.ts'
 import { cellsToPaste } from './pasted-cells.ts'
@@ -144,7 +145,8 @@ export class DocWriting implements WritingHost {
     this.writer.choose({ block: before, at: textIn(doc, before).length })
     return true
   }
-  readonly copied = (over: Stretch, text: string): Clip => ({ text: text.replace(/\v/g, '\n').replaceAll('\uFFFC', ''), html: copiedHtml(this.#view.doc, this.#view.flowOf(over.from.block), over, this.#view.look.table) })
+  readonly lostIn = (block: string): readonly Words[] => lostWords(this.#view.doc, this.#view.links.all, block)
+  readonly copied = (over: Stretch, text: string): Clip => ({ text: text.replace(/\v/g, '\n').replaceAll('\uFFFC', ''), html: copiedHtml({ doc: this.#view.doc, lostIn: this.lostIn }, this.#view.flowOf(over.from.block), over, this.#view.look.table) })
   readonly paste = (clip: Clip, files: readonly File[]): void => {
     const { over } = this.writer, flow = this.#view.flowOf(over.from.block)
     if (flow === undefined) return
