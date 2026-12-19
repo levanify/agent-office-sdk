@@ -47,7 +47,7 @@ Neither is enough alone: on TAG-Bench, standard text-to-SQL and RAG baselines go
 
 - **Notion** stores permissions as metadata on every text span. A permission change patches the metadata and skips re-embedding. https://www.notion.com/blog/two-years-of-vector-search-at-notion. Search results also quoted a help page saying that permissions are checked at query time and connected-source changes appear within about an hour; I could not open that text (unverified).
 - **Glean** copies source permissions and group memberships, then evaluates them at query time. It warns against flattening groups into user lists, because those lists go stale. https://developers.glean.com/libraries/indexing-sdk/permissions
-- **Microsoft** attaches an access list to each connected item. Connector permission changes used to wait for a daily full crawl by default; they now take roughly 2–3 hours. https://learn.microsoft.com/copilot/improve/release-notes. A user in more than 2,049 external groups gets unpredictable results, and above 10,000 queries fail. https://learn.microsoft.com/graph/connecting-external-content-external-groups
+- **Microsoft** attaches an access list to each connected item. Connector permission changes used to wait for a daily full crawl by default; they now take roughly 2 to 3 hours. https://learn.microsoft.com/copilot/improve/release-notes. A user in more than 2,049 external groups gets unpredictable results, and above 10,000 queries fail. https://learn.microsoft.com/graph/connecting-external-content-external-groups
 
 These delays come from copying permissions between systems. With grants and entries in one database, a revocation applies to the next query (inference).
 
@@ -100,7 +100,7 @@ Move to a service when several applications must share the same rules, customers
 - Cloudflare AI Search and OpenAI file search leave little room for per-artifact access lists (inference). Cloudflare Vectorize also caps a filter at 2,048 bytes. https://developers.cloudflare.com/vectorize/reference/metadata-filtering/
 - Vespa and Elastic add a second system to tune (inference). Vespa's enterprise plan starts at $20,000/month. https://vespa.ai/pricing/. Algolia and Typesense were not assessed in depth.
 - Neon's `pg_search` is closed to new projects. https://neon.com/docs/changelog/2026-04-03
-- Exit route: Neon's vector extension keeps pgvector's types and SQL, and its text extension uses standard `tsvector`. Elsewhere, `pg_textsearch` offers BM25 under the Postgres licence for versions 17–19, but must be preloaded, which a managed host may not allow. https://github.com/timescale/pg_textsearch
+- Exit route: Neon's vector extension keeps pgvector's types and SQL, and its text extension uses standard `tsvector`. Elsewhere, `pg_textsearch` offers BM25 under the Postgres licence for versions 17 to 19, but must be preloaded, which a managed host may not allow. https://github.com/timescale/pg_textsearch
 
 ## 5. Is a graph database needed?
 
