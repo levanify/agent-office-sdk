@@ -1,4 +1,5 @@
-import { defineType } from '@office/core'
+import { defineType, type InputOf } from '@office/core'
+import { WorkbookFactory } from './sdk/workbook-session.ts'
 import { addComment, citeSource, deleteComment, editComment, removeLink, removeSource, replyToComment, resolveComment, putMarginBack } from '@office/draw'
 import { startCalculating } from './calculator/calculate.ts'
 import { settlingFirst } from './changing/settling-first.ts'
@@ -58,14 +59,17 @@ import { openSnapshot, saveSnapshot } from './file/snapshot.ts'
 import type { Workbook } from './model/open-workbook.ts'
 import type { WorkbookReader } from './model/workbook.ts'
 
-export const sheet = defineType<WorkbookReader, Workbook>()({
-  name: 'spreadsheet', inverses: [putBack, putMarginBack, ...chartInverses()],
-  edits: [
+const registered = () => [
     confirmResults, goalSeek, recalculate, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, replaceText, setHyperlink, setNote, setReferences,
     deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, linkTo, updateLinks, deleteName, setName, deleteRows,
     insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, addComment,
     replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet,
-  ],
+  ]
+type Command<E> = E extends { readonly name: string } ? { readonly edit: E['name'] } & InputOf<E> : never
+export type WorkbookEdit = Command<ReturnType<typeof registered>[number]>
+export const sheet = defineType<WorkbookReader, Workbook>()({
+  name: 'spreadsheet', inverses: [putBack, putMarginBack, ...chartInverses()],
+  edits: registered(),
   empty: (title) => saveSnapshot(emptyWorkbook(title)), open: (snapshot) => { const book = openSnapshot(snapshot); startCalculating(book); return book }, save: saveSnapshot, begin: (book, edits) => { book.takeAsked(); catchUp(book); if (edits === 'said') book.beginBatch() }, overlaps: (book, a, b) => book.overlaps(a, b),
   settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }), putResults, startFrom, midway: { behind: (book) => !settledNow(book), joined: joinedResults, putEarlier, settlingFirst },
 })
@@ -101,3 +105,6 @@ export { whyNotTyped } from './changing/why-not-typed.ts'
 export { trailOf, wentIn } from './changing/went.ts'
 export { withoutNumbers } from './changing/lost-numbers.ts'
 export { valueAt, type ValueAt } from './read/values-at.ts'
+
+export const workbooks = new WorkbookFactory<WorkbookEdit>(sheet)
+export type { WorkbookEvent, WorkbookHost, WorkbookRange, WorkbookSession } from './sdk/workbook-session.ts'

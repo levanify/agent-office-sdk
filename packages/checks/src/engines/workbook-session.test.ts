@@ -15,7 +15,7 @@ function success<T>(value: T | Refusal): T {
 }
 it('U01 S10 edits a named range, renders the result, reopens Office bytes and undoes one batch', async () => {
   const session = workbooks.create('Budget', host()), changes: string[] = []
-  const stop = session.subscribe((event) => { changes.push(`${event.kind} ${event.revision}`) })
+  const stop = session.onChange((event) => { changes.push(`${event.kind} ${event.revision}`) })
   success(session.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [[2, 3, '=A1*B1']] }, { edit: 'setName', name: 'Inputs', means: 'Sheet1!A1:B1' }]))
   const inputs = success(session.range('Inputs')), total = success(session.range('Sheet1!C1'))
   expect(success(total.read()).cells).toMatchObject([[{ value: 6 }]])
