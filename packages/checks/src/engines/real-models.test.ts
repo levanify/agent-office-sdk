@@ -17,6 +17,12 @@ describe('the check of the real models', () => {
     expect(notAsKnown(saved(6, 5), known)).toHaveLength(2)
     expect(notAsKnown(known, known.map((d) => ({ ...d, ours: 'another' })))).toEqual([expect.stringContaining('another way')])
   })
+  it('N01 counts the name of the file without its folder apart, and only when the sheet is the same', () => {
+    const named = (path: string) => comparedWithSaved({ hash: 'made' }, writtenWorkbook({ sheets: { One: { A1: { formula: '=CELL("filename",A1)', saved: path } } } })), folder = 'C:\\Users\\somebody\\'
+    expect(named(`${folder}[Old name.xlsx]One`)).toMatchObject({ counts: { 'the title, without the folder': 1 }, different: [] })
+    expect(named(`${folder}[Old name.xlsx]Two`).different).toHaveLength(1)
+    expect(named('One').different).toHaveLength(1)
+  })
   it('N02 compares with a full calculation after each change, with names, changing references, INDIRECT, circles and undo', () => {
     const totals: Record<string, number> = {}
     for (const seed of [1, 2, 3, 4]) {

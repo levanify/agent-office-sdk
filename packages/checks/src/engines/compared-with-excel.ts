@@ -18,6 +18,11 @@ export function judged(ours: Scalar, excel: Scalar, format: string, date1904: bo
   if (ours.toPrecision(14) === excel.toPrecision(14) || Math.abs(ours - excel) <= 5e-15 * Math.abs(excel)) return asText(ours, format, date1904) === asText(excel, format, date1904) ? 'same to 14 digits' : 'different: another text in the cell'
   return Math.abs(ours - excel) < 1e-10 * Math.abs(excel) ? 'different: after 10 digits' : 'different: another number'
 }
+const placeOfFile = /^(.*)(\[[^\]]+\])([^\]]+)$/
+function isTitleWithoutFolder(ours: Scalar, excel: Scalar): boolean {
+  const [, folder, title, sheet] = placeOfFile.exec(String(ours)) ?? [], [, , saved, itsSheet] = placeOfFile.exec(String(excel)) ?? []
+  return folder === '' && title !== undefined && saved !== undefined && sheet === itsSheet
+}
 const hashOfResult = (model: string, cell: string, value: Scalar): string => hashOf(`${model} ${cell} ${errorIn(value) ?? (typeof value === 'number' ? value.toPrecision(14) : `${typeof value} ${JSON.stringify(value)}`)}`)
 export function comparedWithSaved({ hash }: Pick<ModelFile, 'hash'>, book: Workbook): ComparedModel {
   const before = new Map<string, Result>(), counts: Record<string, number> = {}, different: DifferentCell[] = [], add = (kind: string): void => { counts[kind] = (counts[kind] ?? 0) + 1 }
@@ -30,8 +35,10 @@ export function comparedWithSaved({ hash }: Pick<ModelFile, 'hash'>, book: Workb
     if (node.state !== 'calculated') { add('only Excel can tell'); continue }
     const kind = judged(node.value, saved.value, book.style(cell?.style ?? 0).numberFormat, book.calculation.date1904)
     if (kind === 'identical' || kind === 'same to 14 digits') { add(kind); continue }
+    const functions = cell?.formula === undefined ? ['(spilled)'] : [...new Set(tokensOf(cell.formula).flatMap((t) => (t.kind === 'word' && t.called ? [t.text] : [])))]
+    if (functions.includes('CELL') && isTitleWithoutFolder(node.value, saved.value)) { add('the title, without the folder'); continue }
     add('different')
-    different.push({ cell: place, ours: hashOfResult(hash, place, node.value), kind, functions: cell?.formula === undefined ? ['(spilled)'] : [...new Set(tokensOf(cell.formula).flatMap((t) => (t.kind === 'word' && t.called ? [t.text] : [])))] })
+    different.push({ cell: place, ours: hashOfResult(hash, place, node.value), kind, functions })
   }
   return { filled: cells.all.length, counts, different }
 }
