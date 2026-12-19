@@ -1,6 +1,8 @@
 import { writtenWorkbook, type WrittenBook } from '../calculator/written-workbook.ts'
 import { hashed } from '../values/hashing.ts'
+import type { Recorded } from '@office/core'
 import { atNine, calculated, contextOf, done, openSheet, type OpenSheet } from './on-the-rich-workbook.ts'
+import { seenText } from './seen-text.ts'
 import { stateText } from './state-text.ts'
 
 export type Asked = Readonly<Record<string, unknown>> & { readonly edit: string }
@@ -22,4 +24,14 @@ export function undone(file: OpenSheet, edit: Asked): boolean {
 export function bothClash(start: OpenSheet, one: Asked, other: Asked): readonly boolean[] {
   const bytes = start.save(), [a, b] = [one, other].map((edit, i) => done(openSheet(bytes).request([edit], contextOf(`u_${i + 1}`, `w${i}x`), atNine)))
   return a === undefined || b === undefined ? [] : [openSheet(bytes).clashes(a.touched, b.touched), openSheet(bytes).clashes(b.touched, a.touched)]
+}
+export function unlikeOrders(start: OpenSheet, ones: readonly Asked[], others: readonly Asked[]): readonly string[] {
+  const bytes = start.save(), asked = (edits: readonly Asked[], n: number): readonly (readonly [string, Recorded])[] => edits.flatMap((edit) => { const tried = openSheet(bytes).request([edit], contextOf(`u_${n}`, `w${n}x`), atNine); return 'refusal' in tried ? [] : [[JSON.stringify(edit), tried] as const] })
+  const second = asked(others, 2), reading = openSheet(bytes)
+  const ends = (order: readonly Recorded[]): string | undefined => { const copy = openSheet(bytes); return order.some((change) => 'refusal' in copy.accept(change.edits, atNine)) ? undefined : seenText(copy.reader) }
+  return asked(ones, 1).flatMap(([one, first]) => second.flatMap(([other, then]) => {
+    if (reading.clashes(first.touched, then.touched) || reading.clashes(then.touched, first.touched)) return []
+    const here = ends([first, then]), there = ends([then, first])
+    return here === undefined || there === undefined || here === there ? [] : [`${one} and ${other}`]
+  }))
 }

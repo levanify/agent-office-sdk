@@ -41,9 +41,3 @@ export function writesFrom(book: WorkbookReader, values: readonly (readonly Cell
 export const keysDown = (sheet: SheetReader, from: number, count: number): readonly (RowKey | undefined)[] => Array.from({ length: count }, (_, i) => sheet.rows.keyAt(from + i))
 export const keysAcross = (sheet: SheetReader, from: number, count: number): readonly (ColumnKey | undefined)[] => Array.from({ length: count }, (_, i) => sheet.columns.keyAt(from + i))
 export const widthOf = (values: readonly (readonly unknown[])[]): number => values.reduce((most, line) => Math.max(most, line.length), 0)
-export function filledNow(sheet: SheetReader, writes: readonly { readonly row: RowKey; readonly column: ColumnKey }[]): ReadonlySet<string> {
-  return new Set(writes.flatMap(({ row, column }) => {
-    const cell = sheet.cell(row, column)
-    return cell === undefined || cell.typed === null && cell.formula === undefined && cell.spilledFrom === undefined ? [] : [`${sheet.rows.positionOf(row) ?? 0}/${sheet.columns.positionOf(column) ?? 0}`]
-  }))
-}

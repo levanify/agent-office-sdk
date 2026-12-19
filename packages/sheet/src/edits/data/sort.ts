@@ -35,7 +35,7 @@ export const sort = defineEdit<WorkbookReader, Workbook>()({
   check: (book, { sheet, area, order, by, oldIsFine = false }) => within(hereOf(book, sheet, area), 'That range', (here) => (rowsIn(order).some((r) => here.sheet.rows.positionOf(r) === undefined) ? refuse('deleted', 'A row of this range is not there any more. Sort it again') : saysNo(whyNotSort(book, here, by, oldIsFine)))),
   touches: (book, { sheet, area }) => {
     const here = hereOf(book, sheet, area), touches = new Touches(book)
-    if (here !== undefined) { touches.notes(here.sheet, [here.box]); for (const what of ['content', 'format', 'meaning'] as const) touches.boxes(here.sheet, [here.box], 'writes', what) }
+    if (here !== undefined) { touches.notes(here.sheet, [here.box]); touches.linksAndRules(here.sheet, [here.box]); for (const what of ['content', 'format', 'meaning'] as const) touches.boxes(here.sheet, [here.box], 'writes', what) }
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },
   apply: (book, { sheet, area, order }) => undoable(book, (to) => { const here = hereOf(book, sheet, area); if (here !== undefined) sortInto(to, sheet, here.box, rowsIn(order)) }),

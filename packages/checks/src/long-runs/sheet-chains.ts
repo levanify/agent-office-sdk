@@ -66,7 +66,7 @@ export function runUndoChain(turns: Turns, length: number, start: SheetStart): S
   return { made, refused, wrong: undefined }
 }
 
-const asked = (file: OpenSheet, edit: RawEdit, author: string): Recorded | undefined => { const done = file.request([edit], contextOf(author, `${author.replace('_', '')}x`), atNine); return 'refusal' in done ? undefined : done }
+const asked = (file: OpenSheet, edit: RawEdit, author: string, step: number): Recorded | undefined => { const done = file.request([edit], contextOf(author, `${author.replace('_', '')}s${step}x`), atNine); return 'refusal' in done ? undefined : done }
 export function runStructureChain(turns: Turns, length: number, start: SheetStart): SheetRan {
   const random = randomOver(turns), file = openSheet(start.bytes), known = new Set(start.faults)
   let made = 0, refused = 0
@@ -74,7 +74,7 @@ export function runStructureChain(turns: Turns, length: number, start: SheetStar
   for (const step of turns.steps(length)) {
     const bytes = file.save(), before = openSheet(bytes), edit = structureEdit(random, file.reader)
     turns.say(text(edit))
-    const change = asked(file, edit, `s${step}`)
+    const change = asked(file, edit, 'u_1', step)
     if (change === undefined) { refused++; if (!sameFile(file.save(), bytes)) return wrong('A refused edit changed the file'); continue }
     made++
     const happened = { edit, change, before, after: file }, unsaid = [...unsaidWrites(happened), ...lostElsewhere(happened)], overlaps = newOverlaps(happened)
@@ -89,10 +89,10 @@ const orderIsTheirs = (one: RawEdit, other: RawEdit): boolean => [one.edit, othe
 export function runTwoOnASheet(turns: Turns, length: number, start: SheetStart): SheetRan {
   const random = randomOver(turns), file = openSheet(start.bytes)
   let made = 0, refused = 0, apart = 0
-  for (const _ of turns.steps(length)) {
+  for (const step of turns.steps(length)) {
     const bytes = file.save(), one = structureEdit(random, file.reader), other = structureEdit(random, file.reader)
     turns.say(text([one, other]))
-    const first = asked(openSheet(bytes), one, 'u_1'), second = asked(openSheet(bytes), other, 'u_2')
+    const first = asked(openSheet(bytes), one, 'u_1', step), second = asked(openSheet(bytes), other, 'u_2', step)
     if (first === undefined) { refused++; continue }
     made++
     if ('refusal' in file.accept(first.edits, atNine)) return { made, refused, wrong: 'An edit that was accepted is refused on a copy' }

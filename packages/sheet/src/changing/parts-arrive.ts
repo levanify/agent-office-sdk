@@ -1,5 +1,5 @@
 import type { Box } from '../model/address.ts'
-import { areaIn, boxIn, contains, meet, shifted } from '../model/boxes.ts'
+import { areaIn, boxIn, contains, crosses, meet, shifted } from '../model/boxes.ts'
 import type { Area, Cell, StoredFormula } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import { RuleId } from '../model/ids.ts'
@@ -32,6 +32,10 @@ export function whyNotArrive(book: WorkbookReader, { sheet: from, box: source }:
   const staying = (): readonly Held[] => targets.reduce((held, target) => (bring?.notes === true ? overwritten(held, target) : held.filter((h) => h.kind !== 'merge' || !contains(target, h.box))), heldOn(there))
   const hidden = bring?.notes === true ? undefined : coming.flatMap((m) => [...filledIn(there, m)].filter(({ row, column, at }) => (at.row !== m.fromRow || at.column !== m.fromColumn) && isFilled(there.cell(row, column))))[0]
   return whyNoRoom(there, writes, coming, staying) ?? (hidden === undefined ? undefined : { reason: 'covered', message: `${spotName(there, hidden)} is filled, and the merged cell that is copied would cover it. Empty it first` })
+}
+export function bringsAreas({ sheet, box: source }: Here, whole: boolean): boolean {
+  const { merges, formatRules, inputRules, links } = sheet.parts, near = (area: Area): boolean => { const box = boxIn(sheet, area); return box !== undefined && crosses(box, source) }
+  return merges.some(near) || formatRules.some((r) => r.areas.some(near)) || whole && (inputRules.some((r) => r.areas.some(near)) || links.some((l) => near(l.area)))
 }
 export function partsArrive(to: Recording, { from, to: onto, source, rows, columns, seed = 'm' }: Arriving, what: { readonly rules: boolean; readonly notes: boolean } = { rules: true, notes: true }): void {
   const here = to.sheet(from), there = to.sheet(onto), { parts } = here, target = shifted(source, rows, columns)

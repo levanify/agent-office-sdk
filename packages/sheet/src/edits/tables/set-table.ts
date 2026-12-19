@@ -8,6 +8,7 @@ import { mayGo } from '../../changing/cited-again.ts'
 import { MayGo } from '../../changing/links-may-go.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
 import { shapeOf, type TableShape, nextTableName, putTable, putTotals, columnHeaded, shownHeading, tableById, TableLook, tableNamed, tableReasons, totalKinds, whyNotTable, whyNoTotals } from '../../changing/table-shape.ts'
+import { newEdges } from '../../changing/table-growth.ts'
 import { coming, Touches } from '../../changing/touching.ts'
 import { locate } from '../../changing/where.ts'
 import { whyNotWrite } from '../../changing/writing.ts'
@@ -79,7 +80,8 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
     touches.contents(id, [...cleared, ...headed].flatMap((box) => spotsIn(sheet, box)).map((s) => coming(s.row, s.column, undefined)))
     if (total !== undefined && totals !== undefined) touches.contents(id, spotsIn(sheet, total).map((s) => coming(s.row, s.column, { typed: lastingScalar(0) })))
     if (area !== undefined) { touches.boxes(sheet, [shape.data], 'uses', 'existence'); touches.boxes(sheet, [{ ...shape.data, toRow: shape.data.fromRow }], 'writes', 'content') }
-    if (known !== undefined && sides.some((side) => shape.whole[side] !== known.box[side])) touches.writes(placeOfTable(id, own), 'meaning')
+    const reshaped = known === undefined || sides.some((side) => shape.whole[side] !== known.box[side])
+    if (reshaped) { touches.boxes(sheet, newEdges(shape.whole, known?.box, total !== undefined), 'uses', 'content'); if (known !== undefined) touches.writes(placeOfTable(id, own), 'meaning') }
     if (known !== undefined) touches[known.table.name === name ? 'uses' : 'writes'](placeOfTable(id, own), 'existence')
     if (known?.table.filter !== undefined && (area !== undefined || !filter)) for (const [row, size] of sheet.rowSizes) { const at = sheet.rows.positionOf(row); if (size.filtered === true && at !== undefined && at >= known.box.fromRow && at <= known.box.toRow) touches.writes(placeOfRows(id, row), 'format') }
     return touches.done({ uses: placeFrom(id), what: 'existence' })

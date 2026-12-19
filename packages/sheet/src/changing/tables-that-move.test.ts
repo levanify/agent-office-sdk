@@ -18,6 +18,19 @@ describe('a table keeps its columns when it moves', () => {
     expect(table?.filter?.columns.map((c) => c.column)).toEqual(table?.columns.filter((c) => c.name === 'Qty').map((c) => c.column))
     expect(faultsOf(file)).toEqual([])
   })
+  it('E03 two people notice it when a table that one of them makes larger reaches the cell of the other', () => {
+    const cell = (at: string): Asked => ({ edit: 'setCells', at: `S!${at}`, values: [[7]] }), wider: Asked = { edit: 'setTable', table: 'Deals', range: 'S!A1:C4' }, fresh: Asked = { edit: 'setTable', range: 'S!A1:B3' }
+    for (const at of ['A5', 'C5', 'D4']) expect([at, bothClash(deals(), wider, cell(at))]).toEqual([at, [true, true]])
+    for (const at of ['A6', 'E2', 'D5']) expect([at, bothClash(deals(), wider, cell(at))]).toEqual([at, [false, false]])
+    expect([bothClash(made({ S: { A1: 'Price', B1: 'Qty' } }), fresh, cell('C2')), bothClash(made({ S: { A1: 'Price', B1: 'Qty' } }), fresh, cell('D2'))]).toEqual([[true, true], [false, false]])
+  })
+  it('E03 two people notice it when a table that grows with a new row or column reaches the cell of the other', () => {
+    const cells = (at: string, ...values: readonly (readonly unknown[])[]): Asked => ({ edit: 'setCells', at: `S!${at}`, values }), row = cells('A4', [30]), column = cells('D2', [5]), block = cells('A4', [30, 1, 2, 3], [40, 1, 2, 3])
+    for (const [one, reached, free] of [[row, ['A5', 'C5', 'D4'], ['A6', 'D2', 'B4', 'E1']], [column, ['E1', 'E3', 'D4'], ['F2', 'A4', 'D3', 'A5']], [block, ['A6', 'E2', 'D6', 'E5'], ['A7', 'F2']]] as const) {
+      for (const at of reached) expect([one.edit, at, bothClash(deals(), one, cells(at, [7]))]).toEqual([one.edit, at, [true, true]])
+      for (const at of free) expect([one.edit, at, bothClash(deals(), one, cells(at, [7]))]).toEqual([one.edit, at, [false, false]])
+    }
+  })
   it('S11 lands on no part of another table, a merged cell or a filter', () => {
     const file = holdings(deals())
     expect(refusedFor(file, { edit: 'moveCells', from: 'S!A1:C3', to: 'S!E2' })).toBe('in_the_way')

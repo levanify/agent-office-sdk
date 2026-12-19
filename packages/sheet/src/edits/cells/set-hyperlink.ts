@@ -46,7 +46,8 @@ export const setHyperlink = defineEdit<WorkbookReader, Workbook>()({
   },
   check: (book, { sheet, area, shows }) => within(hereOf(book, sheet, area), 'That cell', (here) => saysNo(whyProtected(here.sheet, 'insertHyperlinks', 'changing links') ?? (shows === undefined ? undefined : whyNotWrite(book, sheet, [{ row: area.fromRow, column: area.fromColumn }])))),
   touches: (book, { sheet, area, shows }): NonEmpty<Touch> => {
-    const touches = new Touches(book)
+    const touches = new Touches(book), here = hereOf(book, sheet, area)
+    if (here !== undefined) touches.linksAndRules(here.sheet, [here.box])
     if (shows !== undefined) touches.contents(sheet, [coming(area.fromRow, area.fromColumn, { typed: shows })])
     return [{ writes: placeOfArea(sheet, area), what: 'format' }, ...touches.done({ uses: placeOfCell(sheet, area.fromRow, area.fromColumn), what: 'existence' })]
   },

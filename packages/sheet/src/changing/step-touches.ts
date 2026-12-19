@@ -23,6 +23,10 @@ function styled(touches: Touches, sheet: SheetReader | undefined, areas: readonl
   touches.boxes(sheet, boxes, 'writes', 'format')
   if (numbers) touches.boxes(sheet, boxes, 'writes', 'meaning')
 }
+function attached(touches: Touches, sheet: SheetReader | undefined, areas: readonly Area[]): void {
+  styled(touches, sheet, areas, false)
+  if (sheet !== undefined) touches.linksAndRules(sheet, areas.flatMap((area) => boxIn(sheet, area) ?? []))
+}
 const areasOf = <T>(items: readonly Swap<T>[], areas: (item: T) => readonly Area[]): readonly Area[] => items.flatMap(({ from, to }) => [...(from === undefined ? [] : areas(from)), ...(to === undefined ? [] : areas(to))])
 const cellArea = ({ row, column }: { readonly row: Area['fromRow']; readonly column: Area['fromColumn'] }): Area => ({ fromRow: row, toRow: row, fromColumn: column, toColumn: column })
 const part = (sheet: SheetId, name: string): ReturnType<typeof placeFrom> => placeFrom(`${sheet}/${name}`)
@@ -53,9 +57,9 @@ function touch(book: WorkbookReader, touches: Touches, step: Step): void {
     case 'rowSizes': for (const { row } of step.items) touches.writes(placeOfRows(step.sheet, row), 'format'); return
     case 'columnSizes': for (const { column } of step.items) touches.writes(placeOfColumns(step.sheet, column), 'format'); return
     case 'merges': styled(touches, sheet, areasOf(step.items, (area) => [area]), false); for (const area of areasOf(step.items, (a) => [a])) touches.writes(placeOfArea(step.sheet, area), 'existence'); return
-    case 'links': styled(touches, sheet, areasOf(step.items, (l) => [l.area]), false); return
-    case 'inputRules': styled(touches, sheet, areasOf(step.items, (r) => r.areas), false); for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? step.sheet), 'content'); return
-    case 'formatRules': styled(touches, sheet, areasOf(step.items, (r) => r.areas), false); return
+    case 'links': attached(touches, sheet, areasOf(step.items, (l) => [l.area])); return
+    case 'inputRules': attached(touches, sheet, areasOf(step.items, (r) => r.areas)); for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? step.sheet), 'content'); return
+    case 'formatRules': attached(touches, sheet, areasOf(step.items, (r) => r.areas)); return
     case 'tables': for (const swap of step.items) table(touches, step.sheet, swap); return
     case 'notes': for (const { from, to } of step.items) { const note = from ?? to; if (note !== undefined) { touches.writes(placeOfNote(step.sheet, note.row, note.column), 'content'); touches.uses(placeOfCell(step.sheet, note.row, note.column), 'existence') } } return
     case 'drawings': for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? step.sheet), comesOrGoes({ from, to }) ? 'existence' : 'format'); return

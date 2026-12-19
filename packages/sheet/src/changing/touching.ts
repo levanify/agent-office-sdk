@@ -14,6 +14,7 @@ import type { Home, Reached } from '../model/kept-reach.ts'
 import { reachOf } from './reach-of-formulas.ts'
 import type { Content } from './step.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
+import { Arriving, edgesClosed, readByGrowth } from './table-growth.ts'
 import type { Looks } from './paste.ts'
 
 export interface Coming { readonly row: RowKey; readonly column: ColumnKey; readonly typed: Scalar; readonly formula: Formula | undefined; readonly spilledFrom?: Cell['spilledFrom'] }
@@ -36,7 +37,9 @@ export class Touches {
       if (area !== undefined) this[way](placeOfArea(sheet.id, area), what)
     }
   }
-  readonly notes = (sheet: SheetReader, boxes: readonly Box[]): void => { for (const box of boxes) { const area = areaIn(sheet, box); if (area !== undefined) this.writes(placeOfNotes(sheet.id, area), 'content') } }
+  readonly notes = (sheet: SheetReader, boxes: readonly Box[], way: 'writes' | 'uses' = 'writes'): void => { this.#attached(sheet, boxes, way, 'content') }
+  readonly linksAndRules = (sheet: SheetReader, boxes: readonly Box[], way: 'writes' | 'uses' = 'writes'): void => { this.#attached(sheet, boxes, way, 'format') }
+  readonly #attached = (sheet: SheetReader, boxes: readonly Box[], way: 'writes' | 'uses', what: What): void => { for (const box of boxes) { const area = areaIn(sheet, box); if (area !== undefined) this[way](placeOfNotes(sheet.id, area), what) } }
   readonly tables = (sheet: SheetReader, where: (box: Box) => boolean): void => { for (const { table, box } of tableBoxes(sheet)) if (where(box)) for (const what of ['existence', 'meaning'] as const) this.uses(placeOfTable(sheet.id, table.id), what) }
   done(otherwise: Touch): NonEmpty<Touch> {
     const seen = new Map(this.#found.map((t) => [JSON.stringify(t), t]))
@@ -50,7 +53,7 @@ export class Touches {
     this.boxes(sheet, at.map((c) => c.at), 'writes', 'content')
     if (at.length < list.length) this.formulas(id, list.flatMap((c) => (c.formula === undefined || sheet.rows.positionOf(c.row) !== undefined && sheet.columns.positionOf(c.column) !== undefined ? [] : [c.formula])))
     this.tables(sheet, (box) => at.some((c) => crosses(c.at, { ...box, toRow: box.fromRow }) || crosses(c.at, { ...box, fromRow: box.toRow + 1, toRow: box.toRow + 1 }) || crosses(c.at, { ...box, fromColumn: box.toColumn + 1, toColumn: box.toColumn + 1 })))
-    this.boxes(sheet, filledByGrowth(sheet, at.filter((c) => c.typed !== null || c.formula !== undefined).map((c) => c.at)), 'uses', 'content')
+    if (sheet.parts.tables.length > 0) this.boxes(sheet, readByGrowth(sheet, new Arriving(sheet, list.map((c) => ({ ...c, filled: c.typed !== null || c.formula !== undefined })))), 'uses', 'content')
     this.boxes(sheet, at.filter(counts).map((c) => c.at), 'uses', 'meaning')
     this.#comeOrGo(sheet, at.filter((c) => counts(c) !== counts(c.was) || spills(c) || spills(c.was)).map((c) => c.at))
     this.formulas(id, at.flatMap((c) => (c.formula === undefined ? [] : [c.formula])))
@@ -119,15 +122,12 @@ export class Touches {
       if (isWord(shownValue(cell))) words.push({ row, column: at, words: [shownValue(cell)] })
     }
     for (const box of compact(doomed)) { const area = areaIn(sheet, box); if (area !== undefined) this.writes(placeOfArea(id, area, way), 'existence') }
+    this.boxes(sheet, edgesClosed(sheet, doomed, way), 'uses', 'content')
     this.#comeOrGo(sheet, numbers)
     for (const { formula, ...cell } of formulas) this.#added(id, [formula], cell)
     this.#words(sheet, words)
   }
 }
-const filledByGrowth = (sheet: SheetReader, boxes: readonly Box[]): readonly Box[] => tableBoxes(sheet).flatMap(({ table, box }) => [
-  ...(table.headings ? boxes.filter((b) => b.fromColumn > box.toColumn && b.fromRow > box.fromRow && b.toRow <= box.toRow + 1).map((b) => ({ ...b, fromRow: box.fromRow, toRow: box.fromRow })) : []),
-  ...(!table.totals && boxes.some((b) => crosses(b, { ...box, fromRow: box.toRow + 1, toRow: box.toRow + 1 })) ? table.columns.flatMap((c) => { const at = c.formula === undefined ? undefined : sheet.columns.positionOf(c.column); return at === undefined ? [] : [{ fromRow: box.toRow + 1, toRow: box.toRow + 1, fromColumn: at, toColumn: at }] }) : []),
-])
 const underTables = (sheet: SheetReader, boxes: readonly Box[]): readonly Box[] => tableBoxes(sheet).flatMap(({ table, box }) => (table.totals ? [] : boxes.flatMap((b) => { const part = meet(b, { ...box, fromRow: box.toRow + 1, toRow: box.toRow + 1 }); return part === undefined ? [] : [{ ...part, fromRow: box.toRow, toRow: box.toRow }] })))
 export function closing(book: WorkbookReader, sheet: SheetId, boxes: readonly Box[], way: 'rows' | 'columns'): NonEmpty<Touch> {
   const touches = new Touches(book)

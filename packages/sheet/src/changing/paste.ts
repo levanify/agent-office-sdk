@@ -16,7 +16,7 @@ import { Write } from './writes.ts'
 import { MayGo } from './links-may-go.ts'
 import type { Spot } from './writing.ts'
 import { growTables, putWrites } from './put-writes.ts'
-import { filledNow } from './writes.ts'
+import { Arriving } from './table-growth.ts'
 
 export const Styled = record({ row: RowKey, column: ColumnKey, style: Index })
 export const Looks = record({ styles: listOf(CellStyle), cells: listOf(Styled) })
@@ -52,10 +52,10 @@ export function shiftedContent(book: WorkbookReader, cell: Cell | undefined, spo
   return wrong ?? { formula: storeFormula(formula) }
 }
 export function paste(to: Recording, { sheet, writes, looks, linksStay }: Pasted): void {
-  const before = filledNow(to.sheet(sheet), writes), numbers = (looks?.styles ?? []).map(to.book.numberOfStyle)
+  const arriving = Arriving.of(to.sheet(sheet), writes), numbers = (looks?.styles ?? []).map(to.book.numberOfStyle)
   for (const { row, column, style } of looks?.cells ?? []) { const number = numbers[style]; if (number !== undefined) to.style(sheet, row, column, number) }
   putWrites(to, sheet, writes, linksStay)
-  growTables(to, sheet, writes, before)
+  growTables(to, sheet, arriving)
 }
 export const fits = (source: Box, target: Box): { readonly down: number; readonly across: number } => {
   const from = sizeOf(source), to = sizeOf(target)

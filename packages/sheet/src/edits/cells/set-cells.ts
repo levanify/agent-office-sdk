@@ -4,10 +4,11 @@ import { CellAddress, LinksMayGo, Values } from '../../changing/inputs.ts'
 import { mayGo, writtenOn } from '../../changing/cited-again.ts'
 import { MayGo } from '../../changing/links-may-go.ts'
 import { growTables, putWrites } from '../../changing/put-writes.ts'
+import { Arriving } from '../../changing/table-growth.ts'
 import { coming, Touches } from '../../changing/touching.ts'
 import { locateCell } from '../../changing/where.ts'
 import { saysNo } from '../../changing/refusing.ts'
-import { filledNow, keysAcross, keysDown, widthOf, writesFrom, Writes } from '../../changing/writes.ts'
+import { keysAcross, keysDown, widthOf, writesFrom, Writes } from '../../changing/writes.ts'
 import { whyNotWrite, writeReasons } from '../../changing/writing.ts'
 import { SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
@@ -32,9 +33,9 @@ export const setCells = defineEdit<WorkbookReader, Workbook>()({
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },
   apply: (book, { sheet, writes }) => undoable(book, (to) => {
-    const before = filledNow(to.sheet(sheet), writes)
+    const arriving = Arriving.of(to.sheet(sheet), writes)
     putWrites(to, sheet, writes)
-    growTables(to, sheet, writes, before)
+    growTables(to, sheet, arriving)
   }),
   example: { at: 'Revenue!C12', values: [['Services', 120], [{ kind: 'date', date: '2026-12-31' }, '=C10*2']] },
 })

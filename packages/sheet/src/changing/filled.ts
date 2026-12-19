@@ -1,7 +1,7 @@
 import { isDateFormat, readFormat } from '@office/draw'
 import { isRefusal, refuse, type RawEdit, type Refusal } from '@office/core'
 import type { Box } from '../model/address.ts'
-import { boxIn, contains } from '../model/boxes.ts'
+import { boxIn, contains, span } from '../model/boxes.ts'
 import type { Cell } from '../model/cell.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { Side } from './shift-cells.ts'
@@ -15,7 +15,6 @@ import type { Write } from './writes.ts'
 import type { Spot } from './writing.ts'
 
 const most = 2_000_000
-const span = (from: number, to: number): readonly number[] => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 const isBlank = (cell: Cell | undefined): boolean => cell === undefined || cell.typed === null && cell.formula === undefined && cell.spilledFrom === undefined
 export function filledWith(book: WorkbookReader, sheet: SheetReader, box: Box, direction: Side, mode: 'copy' | 'series', from: number | undefined, later?: readonly RawEdit[]): Pasted | Refusal<'invalid' | 'unsupported'> {
   const down = direction === 'down' || direction === 'up', backwards = direction === 'up' || direction === 'left', lines = down ? span(box.fromRow, box.toRow) : span(box.fromColumn, box.toColumn), others = down ? span(box.fromColumn, box.toColumn) : span(box.fromRow, box.toRow)

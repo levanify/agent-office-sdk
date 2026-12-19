@@ -1,17 +1,17 @@
 import { placeFrom, type NonEmpty, type Touch } from '@office/core'
 import type { Box } from '../model/address.ts'
-import { cellsIn, contains, crosses, shifted } from '../model/boxes.ts'
+import { boxIn, cellsIn, contains, crosses, shifted } from '../model/boxes.ts'
 import type { SheetId } from '../model/ids.ts'
-import { boxIn } from '../model/boxes.ts'
 import { placeOfCell } from '../model/place.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { whyNotShift } from './holds-positions.ts'
 import { heldOn, overwritten, whyTogether, type Held } from './kept-apart.ts'
 import { pivotBoxes } from './pivots.ts'
-import { shiftWay, type Side, type Way } from './shift-cells.ts'
+import { moveWay, shiftWay, type Side, type Way } from './shift-cells.ts'
 import { blocksOf, type ShiftReason } from './splitting.ts'
 import { reachOf } from './reach-of-formulas.ts'
+import { edgesMoved } from './table-growth.ts'
 import { Touches } from './touching.ts'
 import { nameOf, type WhyNot } from './writing.ts'
 
@@ -63,14 +63,17 @@ function partlyCovered(sheet: SheetReader, target: Box): WhyNot<'would_split'> |
 export function shiftTouches(book: WorkbookReader, id: SheetId, hole: Box, side: Side): NonEmpty<Touch> {
   const sheet = book.sheet(id), touches = new Touches(book)
   if (sheet === undefined) return [{ uses: placeFrom(id), what: 'existence' }]
-  const { reach } = shiftWay(hole, side)
+  const { reach, range } = shiftWay(hole, side)
+  touches.boxes(sheet, edgesMoved(sheet, (box) => range(box, 'range'), true), 'uses', 'content')
   for (const way of ['writes', 'uses'] as const) touches.boxes(sheet, [reach], way, 'existence')
   if (side === 'up' || side === 'left') for (const total of reachOf(book).totalsOver(sheet.id, [hole])) touches.joins(placeOfCell(total.sheet, total.row, total.column))
   return touches.done({ writes: placeFrom(id), what: 'existence' })
 }
 export function moveTouches(book: WorkbookReader, from: SheetReader, to: SheetReader, source: Box, rows: number, columns: number): NonEmpty<Touch> {
   const touches = new Touches(book), target = shifted(source, rows, columns)
-  for (const way of ['writes', 'uses'] as const) { touches.boxes(from, [source], way, 'existence'); touches.boxes(to, [target], way, 'existence') }
+  for (const how of ['writes', 'uses'] as const) { touches.boxes(from, [source], how, 'existence'); touches.boxes(to, [target], how, 'existence') }
+  const elsewhere = from.id !== to.id, way = moveWay(source, rows, columns, elsewhere)
+  touches.boxes(to, edgesMoved(from, elsewhere ? way.whole : (box) => way.range(box, 'range'), !elsewhere), 'uses', 'content')
   for (const total of [...reachOf(book).totalsOver(from.id, [source]), ...reachOf(book).totalsOver(to.id, [target])]) touches.joins(placeOfCell(total.sheet, total.row, total.column))
   return touches.done({ writes: placeFrom(from.id), what: 'existence' })
 }

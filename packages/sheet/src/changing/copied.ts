@@ -1,7 +1,7 @@
 import { isRefusal, refuse, type RawEdit, type Refusal } from '@office/core'
 import { joinedText, storeFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
-import { areaIn, boxIn, crosses, shifted } from '../model/boxes.ts'
+import { areaIn, boxIn, crosses, shifted, span } from '../model/boxes.ts'
 import { type Area, type Cell, type Formula, type FormulaPart, type Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -25,7 +25,6 @@ function clipped({ sheet, box, whole }: Located): Box {
   const { rows, columns } = sheet.used
   return whole === 'rows' ? { ...box, toColumn: Math.max(1, columns) } : whole === 'columns' ? { ...box, toRow: Math.max(1, rows) } : box
 }
-const span = (from: number, to: number): readonly number[] => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 const styleAt = (sheet: SheetReader, { row, column }: Spot): number => sheet.cell(row, column)?.style ?? inheritedStyle(sheet, row, column)
 
 export function copied(book: WorkbookReader, from: Located, to: Located, asked: CopyAsked, later?: readonly RawEdit[]): Copied | Refusal<'invalid' | 'unsupported'> {

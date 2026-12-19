@@ -1,7 +1,7 @@
 import type { RawEdit } from '@office/core'
 import { writeFormula } from '../calculator/formula-text.ts'
-import { columnLetters, readSpot, writeBox } from '../model/address.ts'
-import { boxIn } from '../model/boxes.ts'
+import { columnLetters, readSpot, writeBox, type Box } from '../model/address.ts'
+import { boxIn, cellsIn, span } from '../model/boxes.ts'
 import { shownValue } from '../model/cell.ts'
 import { readAreaName } from '../model/place.ts'
 import { boxAt } from '../model/source-pieces.ts'
@@ -63,10 +63,16 @@ const sheetView = (book: WorkbookReader, sheet: SheetReader, kept: Kept): unknow
     filter: parts.filter === null ? '' : `${spot(parts.filter.area)} ${parts.filter.columns.map((c) => sheet.columns.positionOf(c.column)).join(',')}`, hidden: [...sheet.rowSizes].flatMap(([key, size]) => (size.hidden === true ? [`${sheet.rows.positionOf(key)}${size.filtered === true && kept === 'all' ? ' by a filter' : ''}`] : [])).sort(),
   }
 }
-const marginView = ({ margin }: WorkbookReader, shown: (at: string) => string): unknown => ({
-  comments: margin.comments.map((c) => `${shown(c.at)} ${c.text}`).sort(), links: margin.links.map((l) => `${shown(l.at)} ${l.address}`).sort(), sources: margin.sources.map((s) => `${shown(s.at)} ${s.id.replace(/(?<=.)x.*$/, '')}`).sort(),
-})
-export const plainView = (book: WorkbookReader, kept: Kept = 'all'): readonly unknown[] => [...book.sheets.map((sheet) => sheetView(book, sheet, kept)), ...(kept === 'file' ? [] : [marginView(book, (at) => { const sheet = book.sheets.find((s) => s.id === readAreaName(at)?.sheet), box = sheet === undefined ? undefined : boxAt(sheet, at); return sheet === undefined || box === undefined ? 'gone' : `${sheet.name}!${writeBox(box)}` })])]
+const cellsOf = (box: Box): readonly string[] => (cellsIn(box) > 2_000 ? [writeBox(box)] : span(box.fromRow, box.toRow).flatMap((row) => span(box.fromColumn, box.toColumn).map((column) => `${columnLetters(column)}${row}`)))
+function marginView(book: WorkbookReader, kept: Kept): unknown {
+  const shown = (at: string, named: (box: Box) => readonly string[]): readonly string[] => { const sheet = book.sheets.find((s) => s.id === readAreaName(at)?.sheet), box = sheet === undefined ? undefined : boxAt(sheet, at); return sheet === undefined || box === undefined ? ['gone'] : named(box).map((name) => `${sheet.name}!${name}`) }
+  const whole = (at: string): readonly string[] => shown(at, (box) => [writeBox(box)]), { comments, links, sources } = book.margin
+  return {
+    comments: comments.flatMap((c) => whole(c.at).map((at) => `${at} ${c.text}`)).sort(), links: links.flatMap((l) => whole(l.at).map((at) => `${at} ${l.address}`)).sort(),
+    sources: sources.flatMap((s) => (kept === 'both orders' ? shown(s.at, cellsOf) : whole(s.at)).map((at) => `${at} ${s.id.replace(/(?<=.)x.*$/, '')}`)).sort(),
+  }
+}
+export const plainView = (book: WorkbookReader, kept: Kept = 'all'): readonly unknown[] => [...book.sheets.map((sheet) => sheetView(book, sheet, kept)), ...(kept === 'file' ? [] : [marginView(book, kept)])]
 export const lostColumns = (book: WorkbookReader): readonly string[] => book.sheets.flatMap((sheet) => tableBoxes(sheet).flatMap(({ table, box }) => table.columns.flatMap(({ name, column }, i) => {
   const heading = sheet.rows.keyAt(box.fromRow), cell = heading === undefined ? undefined : sheet.cell(heading, column), right = sheet.columns.positionOf(column) === box.fromColumn + i && (!table.headings || headingText(cell) === name)
   return right ? [] : [`${table.name}[${name}]`]

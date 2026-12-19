@@ -8,8 +8,9 @@ const resultText = (result: Cell['result'], results: Results): unknown => (resul
 const cellText = (results: Results, book: WorkbookReader, { typed, rich, formula, result, spilledFrom, style }: Cell): unknown => ({ typed, rich, formula: formula === undefined ? undefined : storeFormula(formula), result: resultText(result, results), spilledFrom, style: book.style(style) })
 const sizeText = (book: WorkbookReader, { style, ...size }: LineSize): unknown => ({ ...size, style: style === undefined ? undefined : book.style(style) })
 const byKey = (a: readonly [number, unknown], b: readonly [number, unknown]): number => a[0] - b[0]
+const byCell = (one: SheetReader['parts']['notes'][number], other: SheetReader['parts']['notes'][number]): number => (one.row === other.row ? one.column - other.column : one.row - other.row)
 const sheetText = (results: Results, book: WorkbookReader, sheet: SheetReader): unknown => ({
-  id: sheet.id, name: sheet.name, visibility: sheet.visibility, parts: sheet.parts, rows: sheet.rows.runs, columns: sheet.columns.runs,
+  id: sheet.id, name: sheet.name, visibility: sheet.visibility, parts: { ...sheet.parts, notes: [...sheet.parts.notes].sort(byCell) }, rows: sheet.rows.runs, columns: sheet.columns.runs,
   rowSizes: [...sheet.rowSizes].sort(byKey).map(([key, size]) => [key, sizeText(book, size)]), columnSizes: [...sheet.columnSizes].sort(byKey).map(([key, size]) => [key, sizeText(book, size)]),
   cells: [...sheet.filledRows].sort(byKey).map(([row, line]) => [row, [...line].sort(byKey).map(([column, cell]) => [column, cellText(results, book, cell)])]),
 })

@@ -12,6 +12,7 @@ export const meet = (a: Box, b: Box): Box | undefined => {
 export const crosses = (a: Box, b: Box): boolean => meet(a, b) !== undefined
 export const shifted = (box: Box, rows: number, columns: number): Box => ({ fromRow: box.fromRow + rows, toRow: box.toRow + rows, fromColumn: box.fromColumn + columns, toColumn: box.toColumn + columns })
 export const sizeOf = (box: Box): { readonly rows: number; readonly columns: number } => ({ rows: box.toRow - box.fromRow + 1, columns: box.toColumn - box.fromColumn + 1 })
+export const span = (from: number, to: number): readonly number[] => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 export const cellsIn = (box: Box): number => (box.toRow - box.fromRow + 1) * (box.toColumn - box.fromColumn + 1)
 export function minus(box: Box, hole: Box): readonly Box[] {
   const cut = meet(box, hole)

@@ -1,6 +1,6 @@
 import { loadFormula, moveFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
-import { boxIn } from '../model/boxes.ts'
+import { boxIn, span } from '../model/boxes.ts'
 import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Table } from '../model/sheet-parts.ts'
@@ -10,8 +10,8 @@ import type { SheetReader } from '../model/workbook.ts'
 import { generalText } from '../values/reading.ts'
 import { words } from './lasting.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
-import { besideTable, fitsApart } from './kept-apart.ts'
 import type { Recording } from './recording.ts'
+import { growthOf, type Arriving } from './table-growth.ts'
 import { renameHeadings } from './table-words.ts'
 import { lookFormats } from './values.ts'
 import type { Write } from './writes.ts'
@@ -63,32 +63,14 @@ function putHeadings(to: Recording, id: SheetId, writes: readonly Write[]): void
 export const headingText = (cell: Cell | undefined): string => asText(shownValue(cell)).trim()
 
 const changeTable = (to: Recording, id: SheetId, next: Table): void => { to.part(id, 'tables', to.sheet(id).parts.tables.map((t) => (t.id === next.id ? next : t))) }
-const empty = (sheet: SheetReader, row: number, from: number, last: number, but: ReadonlySet<string>): boolean => {
-  const key = sheet.rows.keyAt(row)
-  for (const [column, cell] of key === undefined ? [] : sheet.cellsIn(key) ?? []) {
-    const at = sheet.columns.positionOf(column) ?? 0
-    if (at >= from && at <= last && !but.has(`${row}/${at}`) && (cell.typed !== null || cell.formula !== undefined || cell.spilledFrom !== undefined)) return false
-  }
-  return true
-}
-export function growTables(to: Recording, id: SheetId, writes: readonly Write[], wasFilled: ReadonlySet<string>): void {
+export function growTables(to: Recording, id: SheetId, arriving: Arriving): void {
   const sheet = to.sheet(id)
-  if (sheet.parts.tables.length === 0) return
-  const filled = new Set(writes.flatMap(({ row, column, content }) => (content.typed === undefined && content.formula === undefined ? [] : [`${sheet.rows.positionOf(row) ?? 0}/${sheet.columns.positionOf(column) ?? 0}`])))
-  for (const { id: tableId } of sheet.parts.tables) {
-    for (;;) {
-      const table = sheet.parts.tables.find((t) => t.id === tableId), here = table === undefined ? undefined : tableBox(sheet, table)
-      if (table === undefined || here === undefined) break
-      const { box } = here, under = box.toRow + 1, beside = box.toColumn + 1, fits = (next: Box): boolean => fitsApart({ kind: 'table', box: next }, besideTable(sheet, table.name))
-      const down = !table.totals && span(box.fromColumn, box.toColumn).some((c) => filled.has(`${under}/${c}`) && !wasFilled.has(`${under}/${c}`)) && empty(sheet, under, box.fromColumn, box.toColumn, filled) && fits({ ...box, toRow: under })
-      if (down) { growDown(to, id, table, under); continue }
-      const right = span(box.fromRow, box.toRow).some((r) => filled.has(`${r}/${beside}`) && !wasFilled.has(`${r}/${beside}`)) && span(box.fromRow, box.toRow).every((r) => empty(sheet, r, beside, beside, filled)) && fits({ ...box, toColumn: beside })
-      if (!right) break
-      growRight(to, id, table, beside)
-    }
+  for (const { id: tableId } of sheet.parts.tables) for (;;) {
+    const table = sheet.parts.tables.find((t) => t.id === tableId), here = table === undefined ? undefined : tableBox(sheet, table), next = table === undefined || here === undefined ? undefined : growthOf(sheet, table, here.box, arriving).next
+    if (table === undefined || next === undefined) break
+    if (next.way === 'down') growDown(to, id, table, next.line.fromRow); else growRight(to, id, table, next.line.fromColumn)
   }
 }
-const span = (from: number, last: number): readonly number[] => Array.from({ length: last - from + 1 }, (_, i) => from + i)
 function growDown(to: Recording, id: SheetId, table: Table, row: number): void {
   const key = to.sheet(id).rows.keyAt(row)
   if (key === undefined) return

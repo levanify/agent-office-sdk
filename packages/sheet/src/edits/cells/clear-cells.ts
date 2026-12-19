@@ -32,6 +32,7 @@ export const clearCells = defineEdit<WorkbookReader, Workbook>()({
       if (what === 'formats' || what === 'everything') { touches.boxes(here.sheet, [here.box], 'writes', 'format'); touches.boxes(here.sheet, [here.box], 'writes', 'meaning') }
       if (what === 'notes' || what === 'everything') touches.notes(here.sheet, [here.box])
       if (what === 'hyperlinks') touches.boxes(here.sheet, [here.box], 'writes', 'format')
+      if (what === 'hyperlinks' || what === 'formats' || what === 'everything') touches.linksAndRules(here.sheet, [here.box])
     }
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },
