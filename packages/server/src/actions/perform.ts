@@ -1,15 +1,18 @@
 import { isRefusal, refuse, type ActionName, type Refusal } from '@office/core'
 import { NeedsDraft, NeedsPerson, type Opener, type Work } from '../artifacts/keeper.ts'
 import { changesFiles } from '../access/licence-rule.ts'
+import { notThere } from '../access/roles.ts'
+import { stillStands } from '../access/still-stands.ts'
 import { whyShut } from '../access/why-shut.ts'
 import { tokenOf } from '../artifacts/marks.ts'
 import { approval } from '../store/approval.ts'
 import { job } from '../store/job.ts'
 import { plan } from '../store/plan.ts'
 import { request } from '../store/request.ts'
+import type { DidBefore } from '../store/rests-on.ts'
 import { sent } from '../store/sent.ts'
 import { freshId, printOfContent, type Entered } from '../store/together/transaction.ts'
-import type { Answer, Call, Desk, Did, Envelope, Ready } from './handler.ts'
+import type { Answer, Call, Desk, Envelope, Ready } from './handler.ts'
 import { Confirmations } from './confirmations.ts'
 import { waitingAgain, waitingFor } from './waiting.ts'
 
@@ -52,7 +55,7 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
   if (isRefusal(ready)) return ready
   const { right } = desk.keeper.world, arrival = right.arrival()
   const open = openerFor(desk, caller.key), print = printOfContent({ name, wish: ready.wish })
-  const within = (carryOut: (work: Work, call: Call) => Promise<Answer | Refusal>) => desk.keeper.work(open, ready.wants(desk.keeper.isOpen), async (work): Promise<Reply | Refusal> => {
+  const within = (carryOut: (work: Work, call: Call) => Promise<Answer | Refusal>) => desk.keeper.work(open, ready.wants(desk.keeper.isOpenFor(desk.database.holderOf(caller.key)?.person)), async (work): Promise<Reply | Refusal> => {
     const { who } = work.asking
     if (who === undefined) return noSession()
     const no = mayCall(ready, kind, who, caller.door ?? '')
@@ -70,7 +73,7 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
     await countWork(0)
     const answer = before === undefined ? await carryOut(work, call) : await repeat(work, call, name, ready, before.did)
     if (isRefusal(answer)) return answer
-    if (kind !== 'reads' && before === undefined) await work.tx.tell(sent.add, { app: who.app, changeId, request: its.id, print, did: JSON.stringify(answer.did ?? {}) })
+    if (kind !== 'reads' && before === undefined) await work.tx.tell(sent.add, { app: who.app, changeId, request: its.id, print, did: JSON.stringify(answer.did ?? { rests: [] }) })
     await desk.looks.keep(work, its.id, its.number, numbers, answer.marks ?? [])
     if (answer.isOnlyALook !== true) await countWork(1)
     const reply = { ...answer.body, request: its.id, seen: tokenOf(its.id, its.number), generation: who.generation }, problems = desk.problems(name, reply)
@@ -79,7 +82,12 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
   })
   return unlessShut(async () => {
     try { return await within((work, call) => ready.run(work, call)) } catch (error) {
-      if (error instanceof NeedsPerson) return within((work, call) => ask(work, call, name, ready.input, print, error, undefined))
+      if (error instanceof NeedsPerson) {
+        const { based } = error, before = ready.envelope.changeId === undefined ? await desk.database.as(caller.key, (tx) => tx.one(approval.same, { action: name, print, based })) : undefined
+        if (before?.state === 'waiting') return within((_work, call) => Promise.resolve({ body: waitingFor(call, before.id, name, ready.input) }))
+        if (before?.state === 'approved') return within((work, call) => ready.run(work, { ...call, approved: { id: before.id, based } }))
+        return within((work, call) => ask(work, call, name, ready.input, print, error, undefined))
+      }
       if (!(error instanceof NeedsDraft)) throw error
       const { refusal } = error
       try { return await within((work, call) => ready.asDraft(work, call, refusal)) } catch (again) {
@@ -89,14 +97,17 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
     }
   })
 }
-async function repeat(work: Work, call: Call, name: ActionName, ready: Ready, did: Did): Promise<Answer | Refusal> {
-  const { approval: waits } = did
-  return typeof waits === 'string' ? waitingAgain(work, call, waits, name, ready.input, (did2) => ready.again(work, call, did2)) : ready.again(work, call, did)
+async function repeat(work: Work, call: Call, name: ActionName, ready: Ready, before: DidBefore): Promise<Answer | Refusal> {
+  const { approval: waits } = before, again = async (did: DidBefore): Promise<Answer | Refusal> => {
+    const { rests } = did
+    return rests === undefined ? refuse('invalid', 'This was done already') : await stillStands(work.tx, rests) ? ready.again(work, call, { ...did, rests }) : notThere()
+  }
+  return typeof waits === 'string' ? waitingAgain(work, call, waits, name, ready.input, again) : again(before)
 }
 async function ask(work: Work, call: Call, name: ActionName, input: unknown, print: string, needs: NeedsPerson, instead: Refusal | undefined): Promise<Answer> {
   const id = freshId('p')
-  await work.tx.tell(approval.add, { id, request: call.request, action: name, asked: JSON.stringify(input), print, shows: JSON.stringify(needs.shows), based: needs.based, instead: instead === undefined ? null : JSON.stringify(instead) })
-  return { body: waitingFor(call, id, name, input), did: { approval: id } }
+  await work.tx.tell(approval.add, { id, request: call.request, action: name, asked: JSON.stringify(input), print, shows: JSON.stringify(needs.shows), based: needs.based, instead: instead === undefined ? null : JSON.stringify(instead), rests: JSON.stringify(needs.rests) })
+  return { body: waitingFor(call, id, name, input), did: { approval: id, rests: [] } }
 }
 export const careFor = (work: Work, what: 'refresh links' | 'refresh search' | 'save a snapshot', about: string): Promise<number> => work.tx.tell(job.care, { id: freshId('j'), what, about, seconds: 0 })
 export const whoCalls = (desk: Desk, caller: Caller): Promise<Entered | Refusal> => unlessShut<Entered | Refusal>(() => desk.database.as(caller.key, (_tx, who) => Promise.resolve(who.resource === '' || who.resource === caller.door ? who : noSession())))

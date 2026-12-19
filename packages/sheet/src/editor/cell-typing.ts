@@ -3,7 +3,7 @@ import { fillField, nothingHasKeys, plainMessage, readField, takeKeys, writeFiel
 import { placeOfCell } from '../model/place.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import { wordsOfCell } from './cell-words.ts'
-import { keysOfSpot, spotOfKeys } from './choice-keys.ts'
+import { choiceOfKeys, keysOfSpot, spotOfKeys } from './choice-keys.ts'
 import { suggestionsAt, wordsIn, type Suggestion } from './formula-words.ts'
 import { holdWords, wordsNow, type HeldWords } from './held-words.ts'
 import { stepTo, type Direction } from './moves.ts'
@@ -152,7 +152,7 @@ export class CellTyping {
     one?.leaves(sent)
     this.#drafts.delete(sent.draft)
     view.send({ kind: 'saved', id: sent.id })
-    if ('notice' in made) view.say(made.notice)
+    if ('notice' in made) view.say(made.notice); else if (sent.everywhere !== undefined && writesMore(home, sent)) view.mentionRules(view.sheetOf(sent.sheet), choiceOfKeys(home, sent.everywhere))
   }
   readonly keep = ({ id, sent }: Extract<Question, { readonly kind: 'doubt' }>): void => {
     const view = this.#view, { sheet, cell, text, draft } = sent, home = view.book.sheets.find((s) => s.id === sheet), at = home === undefined ? undefined : spotOfKeys(home, cell)

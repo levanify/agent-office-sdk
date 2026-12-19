@@ -28,6 +28,10 @@ export function addressOf(c: Context, { addressHeader }: Doors): string {
 export function asksTooMuch(c: Context, doors: Doors): boolean {
   const key = bearerOf(c) ?? cookieKey(c, doors), holder = key === undefined ? undefined : doors.desk.database.holderOf(key), { pace } = doors
   if (key !== undefined && !pace.isWithin('key', key)) return true
-  if (holder === undefined) return !pace.isWithin('addressWithoutKey', addressOf(c, doors))
-  return ![pace.isWithin('person', `${holder.organisation} ${holder.person}`), pace.isWithin('organisation', holder.organisation, 1, holder.requests)].every((is) => is)
+  if (key === undefined || holder === undefined) {
+    if (key !== undefined) pace.owes(key)
+    return !pace.isWithin('addressWithoutKey', addressOf(c, doors))
+  }
+  const count = pace.withWhatWasOwed(key)
+  return ![pace.isWithin('person', `${holder.organisation} ${holder.person}`, count), pace.isWithin('organisation', holder.organisation, count, holder.requests)].every((is) => is)
 }

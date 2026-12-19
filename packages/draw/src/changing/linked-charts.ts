@@ -9,7 +9,7 @@ import { cellText, onlyNumbers, tableFrom } from '../charts/table-from-cells.ts'
 import type { Link } from '../model/margin.ts'
 import { Gathering } from './chart-source.ts'
 import { chartAt, chartStep, dataOf, linksOf, type ChartReason, type ChartStep } from './chart-step.ts'
-import { sourceOfLink } from './linking.ts'
+import { calledOther, isAnother, newestOf, sourceOfLink } from './following.ts'
 import { fieldRoles } from './links-after.ts'
 
 const ownRoles = (count: number): readonly number[] => (count === 3 ? [fieldRoles.low, fieldRoles.middle, fieldRoles.high] : count === 2 ? [fieldRoles.low, fieldRoles.high] : [0])
@@ -78,8 +78,12 @@ export function updatedChart(file: HasCharts, at: string, context: Context, oldI
   const chart = dataOf(found), links: Link[] = []
   const before = heldData(chart.spec)
   let held = before
-  for (const link of linksOf(file, at)) {
-    const to = new Gathering(file.charts, context, { artifact: link.artifact, oldIsFine }, found.at), block = to.block(sourceOfLink(link))
+  const all = linksOf(file, at), name = file.charts.seatOf(at)?.name ?? 'the chart'
+  for (const link of all) {
+    const now = newestOf(context, link)
+    if (now === 'gone') return refuse('no_numbers', `The cells behind it, ${link.address}, are gone from their file. Use setChartData to say what the chart shows now`)
+    if (now !== undefined && isAnother(link, now, all)) { if (oldIsFine !== true) return calledOther(name, now); context.letStand?.({ place: name, value: '', why: 'other_labels' }) }
+    const to = new Gathering(file.charts, context, { artifact: link.artifact, oldIsFine }, found.at), block = to.block(sourceOfLink(link), undefined, undefined, now)
     if (isRefusal(block)) return block
     const next = read(held, link, block), [fresh] = to.links
     if (isRefusal(next)) return next

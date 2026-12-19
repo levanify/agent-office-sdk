@@ -1,3 +1,4 @@
+import { setTimeout } from 'node:timers/promises'
 import { isRefusal, type RawEdit, type Refusal } from '@office/core'
 import { writeDeck, openSnapshot as openDeck } from '@office/deck'
 import { openSnapshot as openDocument, writeDocument } from '@office/doc'
@@ -16,36 +17,44 @@ const png = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAAD
 
 export interface Look { readonly request: string; readonly seen: readonly string[]; readonly baseRevision: number }
 export interface Ready { readonly id: string; readonly edit: RawEdit; readonly done: readonly string[] }
+const renamed = (edits: readonly RawEdit[], names: ReadonlyMap<string, string>): readonly RawEdit[] => RawEdits.parse(JSON.parse([...names].reduce((now, [from, to]) => now.replaceAll(`"${from}"`, `"${to}"`), JSON.stringify(edits))))
+async function patiently(asks: () => Promise<Reply | Refusal>): Promise<Reply | Refusal> {
+  for (let tries = 0; ; tries++) { const reply = await asks(); if (tries === 20 || !isRefusal(reply) || reply.refused !== 'again') return reply; await setTimeout(500) }
+}
 export class EveryEdit {
   readonly #files: Files
   readonly #ids: ReadonlyMap<number, string>
   readonly #names: ReadonlyMap<string, string>
+  readonly #pictures: ReadonlyMap<Caller, ReadonlyMap<string, string>>
   readonly trials: readonly Trial[]
   readonly missing: readonly string[]
-  constructor(files: Files, all: readonly Trial[], missing: readonly string[], ids: ReadonlyMap<number, string>, names: ReadonlyMap<string, string>) { this.#files = files; this.trials = all; this.missing = missing; this.#ids = ids; this.#names = names }
-  #here(edits: readonly RawEdit[], comment: string | undefined): readonly RawEdit[] {
-    const text = [...this.#names].reduce((now, [from, to]) => now.replaceAll(`"${from}"`, `"${to}"`), JSON.stringify(edits))
-    return RawEdits.parse(JSON.parse(text)).map((e) => (comment !== undefined && 'comment' in e ? { ...e, comment } : e))
+  constructor(files: Files, all: readonly Trial[], missing: readonly string[], ids: ReadonlyMap<number, string>, names: ReadonlyMap<string, string>, pictures: ReadonlyMap<Caller, ReadonlyMap<string, string>>) { this.#pictures = pictures; this.#files = files; this.trials = all; this.missing = missing; this.#ids = ids; this.#names = names }
+  #here(edits: readonly RawEdit[], comment: string | undefined): readonly RawEdit[] { return renamed(edits, this.#names).map((e) => (comment !== undefined && 'comment' in e ? { ...e, comment } : e)) }
+  ask(who: Caller, id: string, basis: Look, edit: RawEdit, changeId = who.changeId()): Promise<Reply | Refusal> {
+    return patiently(() => who.send('edit', { id, ...basis, edits: renamed([edit], this.#pictures.get(who) ?? new Map()), changeId }))
   }
   async ready(trial: Trial): Promise<Ready> {
     const { mia } = this.#files, id = this.#ids.get(trial.start) ?? '', done: string[] = []
-    if (trial.before.length > 0) done.push(idIn(await mia.edit(id, this.#here(trial.before, undefined)), 'change'))
+    if (trial.before.length > 0) done.push(idIn(await mia.edit(id, renamed(this.#here(trial.before, undefined), this.#pictures.get(mia) ?? new Map())), 'change'))
     const comment = 'comment' in trial.edit ? listIn(await mia.do('fetch', { id, what: 'comments' }), 'comments', z.looseObject({ id: z.string() })).at(-1)?.id : undefined, [edit = trial.edit] = this.#here([trial.edit], comment)
     return { id, edit, done }
   }
 }
 export async function everyEditOf(files: Files, kind: Kind): Promise<EveryEdit> {
-  const { boss, acme } = files, { starts, all, missing } = trials[kind](), ids = new Map<number, string>(), model = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Source', in: acme.shared }))
+  const { boss, mia, acme } = files, { starts, all, missing } = trials[kind](), ids = new Map<number, string>(), model = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Source', in: acme.shared }))
   await boss.edit(model, [{ edit: 'addSheet', name: 'Model' }, { edit: 'setCells', at: 'Model!C12', values: [[48.2]] }])
-  const names = new Map([['a_1', model], ['u_logo', await sent(boss, 'logo.png', png)], ['u_other', await sent(boss, 'other.png', png)]])
-  for (const [i, start] of starts.entries()) ids.set(i, idIn(await boss.do('create', { type: kind, title: `Every ${kind} ${i}`, in: acme.shared, from: await sent(boss, `Every ${i}.${endings[kind]}`, written_[kind](start)) })))
+  const pictures = new Map<Caller, ReadonlyMap<string, string>>()
+  for (const who of [boss, mia]) pictures.set(who, new Map([['u_logo', await sent(who, 'logo.png', png)], ['u_other', await sent(who, 'other.png', png)]]))
+  for (const [i, start] of starts.entries()) {
+    const from = await sent(boss, `Every ${i}.${endings[kind]}`, written_[kind](start)), changeId = boss.changeId()
+    ids.set(i, idIn(good(await patiently(() => boss.send('create', { type: kind, title: `Every ${kind} ${i}`, in: acme.shared, from, changeId })))))
+  }
   const seen = new Set<string>()
-  return new EveryEdit(files, all.filter((t) => !seen.has(t.edit.edit) && seen.add(t.edit.edit).size > 0), missing, ids, names)
+  return new EveryEdit(files, all.filter((t) => !seen.has(t.edit.edit) && seen.add(t.edit.edit).size > 0), missing, ids, new Map([['a_1', model]]), pictures)
 }
 export async function look(who: Caller, id: string): Promise<Look> { const reply = await who.do('fetch', { id, what: 'outline' }); return { request: idIn(reply, 'request'), seen: [idIn(reply, 'seen')], baseRevision: numberIn(reply) } }
-export const asks = (who: Caller, id: string, basis: Look, edit: RawEdit, changeId = who.changeId()): Promise<Reply | Refusal> => who.send('edit', { id, ...basis, edits: [edit], changeId })
 export async function takesBack(who: Caller, changes: readonly string[]): Promise<string | undefined> {
-  for (const change of changes) { const back = await who.send('undo', { of: [change], changeId: who.changeId() }); if (isRefusal(back)) return back.message; if (back['status'] !== 'done') return `It ${String(back['status'])}` }
+  for (const change of changes) { const changeId = who.changeId(), back = await patiently(() => who.send('undo', { of: [change], changeId })); if (isRefusal(back)) return back.message; if (back['status'] !== 'done') return `It ${String(back['status'])}` }
   return undefined
 }
 const sheetIn = (text: string): string | undefined => /"(Revenue|Deals|Model)[!"]/.exec(text)?.[1], slideIn = (text: string): string | undefined => /"(Slide \d)/.exec(text)?.[1]
@@ -61,3 +70,8 @@ export function withoutItsTarget(kind: Kind, edit: RawEdit): RawEdit | undefined
 }
 export const answered = (reply: Reply | Refusal): string => (isRefusal(reply) ? `refused, ${reply.refused}: ${reply.message}` : String(reply['status']))
 export const isDone = (reply: Reply | Refusal): reply is Reply => !isRefusal(reply) && good(reply)['status'] === 'done'
+export function spoiled(edit: RawEdit, input: z.ZodType): readonly (readonly [string, RawEdit])[] {
+  const { edit: name, ...fields } = edit, refuses = (given: object): boolean => !input.safeParse(given).success
+  const missing = Object.keys(fields).map((field) => [field, Object.fromEntries(Object.entries(fields).filter(([f]) => f !== field))] as const), wrong = Object.keys(fields).map((field) => [field, { ...fields, [field]: { nonsense: true } }] as const)
+  return [...missing, ...wrong, ['nonsense', { ...fields, nonsense: 1 }] as const].filter(([, given]) => refuses(given)).map(([field, given]) => [field, { ...given, edit: name }])
+}

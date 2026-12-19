@@ -31,7 +31,7 @@ export async function runStep(repository: string, step: Step, folder: string, da
   if (missing.length > 0) return { step, state: 'not run', minutes: 0, measures: [], why: `It needs ${missing.join(' and ')}` }
   const from = Date.now(), { code, out, tookTooLong } = await run(process.execPath, commandOn(day, step), { in: repository, minutes: step.minutes }), minutes = Math.round((Date.now() - from) / 6_000) / 10
   await writeFile(log, out)
-  const state = code === 0 ? 'passed' : code === 2 && step.measures === true ? 'not decided' : 'FAILED', last = out.trim().split('\n').slice(-12).join('\n').slice(-1_500)
+  const state = code === 0 ? 'passed' : code === 2 && (step.measures === true || step.mayNotDecide === true) ? 'not decided' : 'FAILED', last = out.trim().split('\n').slice(-12).join('\n').slice(-1_500)
   return { step, state, minutes, measures: step.measures !== true ? [] : step.speaksOfModels === true ? withoutWords(step.name, measuresIn(step.name, out)) : measuresIn(step.name, out), why: state === 'passed' ? '' : tookTooLong ? `It was stopped after ${step.minutes} minutes` : step.speaksOfModels === true ? `Its words may speak of licensed models, so they stay in ${log}` : last }
 }
 

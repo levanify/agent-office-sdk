@@ -26,6 +26,7 @@ export interface DeckReader extends HasCharts<string> {
   readonly tree: (path: string) => Element | undefined
   readonly related: (path: string, kind: string) => string | undefined
   readonly media: (path: string) => Media | undefined
+  readonly copied: () => Deck
 }
 export interface DeckStart {
   readonly title: string
@@ -89,6 +90,11 @@ export class Deck implements DeckReader, WritesCharts<string> {
   readonly anchorFor = (address: string): UserText | undefined => anchorFor(this, address)
   readonly addressOf = (anchor: UserText): string | undefined => addressOf(this, anchor)
 
+  readonly copied = (): Deck => {
+    const copy = new Deck({ title: this.#title, savedTitle: this.savedTitle, main: this.main, slides: this.#slides, sections: this.#sections, parts: this.#parts, margin: new Margin(this.margin.stored) })
+    for (const [path, known] of this.#trees) copy.#trees.set(path, known)
+    return copy
+  }
   readonly rename = (title: string): string => { const before = this.#title; this.#title = title; return before }
   readonly putSlides = (next: readonly SlideEntry[]): readonly SlideEntry[] => { const before = this.#slides; this.#slides = next; return before }
   readonly putSections = (next: readonly Section[]): readonly Section[] => { const before = this.#sections; this.#sections = next; return before }

@@ -11,11 +11,13 @@ export const noLayers: Readonly<StyleLayers> = { paragraph: {}, run: {} }
 export class Formatting {
   readonly sheet: StyleSheet
   readonly numbering: Numbering
+  readonly looks: readonly (Element | undefined)[]
   readonly #styles = new Map<string, PartialParagraph>()
   readonly #paragraphs = new WeakMap<Element, { readonly inside: StyleLayers; readonly format: ParagraphFormat }>()
   readonly #runs = new WeakMap<Element, PartialRun>()
   readonly #inTables = new Map<string, StyleLayers>()
   constructor(styles: Element | undefined, numbers: Element | undefined, theme: Element | undefined) {
+    this.looks = [styles, numbers, theme]
     this.sheet = new StyleSheet(styles, readTheme(theme))
     this.numbering = new Numbering(numbers, this.sheet)
   }

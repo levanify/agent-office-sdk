@@ -48,24 +48,25 @@ function newMaster(deck: DeckReader, context: Pick<Context, 'ids'>): { readonly 
   ] }
 }
 const changeBody = (tree: Element, change: (body: Element) => Element): Element => mapTree(tree, (root) => withChildren(root, root.children.map((c) => (isElement(c) && isNotesBody(c) ? replaced(c, ['p:txBody'], [change(child(c, 'p:txBody') ?? emptyBody('p:txBody'))], order.shape) : c))))
-export const withNotesText = (tree: Element, text: string): Element => withNoteIds(changeBody(tree, (body) => replaceWhole(body, plainText(text))))
+export const withNotesText = (tree: Element, said: string | Element): Element => withNoteIds(changeBody(tree, (body) => (typeof said === 'string' ? replaceWhole(body, plainText(said)) : said)))
 
 export function notesChanges(deck: DeckReader, slidePath: string, said: string | ((body: Element) => Element), context: Pick<Context, 'ids'>): readonly DeckChange[] {
   const change = typeof said === 'string' ? (body: Element): Element => replaceWhole(body, plainText(said)) : said
   const path = deck.related(slidePath, 'notesSlide'), tree = path === undefined ? undefined : deck.tree(path), shape = notesShape(tree)
-  if (path === undefined || tree === undefined) return newNotes(deck, slidePath, freeRelation(deck, slidePath), bodyText(change(emptyBody('p:txBody'))), context)
+  if (path === undefined || tree === undefined) return newNotes(deck, slidePath, freeRelation(deck, slidePath), change(emptyBody('p:txBody')), context)
   const body = child(shape, 'p:txBody')
   if (body !== undefined && areNamed(body)) return paragraphChanges(UserText.parse(path), body, change(body), context)
   const number = 1 + Math.max(1, ...shapeElements(treeRoot(tree)).map((s) => Number(at(s, 'p:nvSpPr', 'p:cNvPr')?.attributes['id'] ?? 1)))
   const here = shape !== undefined ? tree : mapTree(tree, (root) => withChildren(root, [...root.children.filter((c) => !isElement(c) || c.name !== 'p:extLst'), box(number, `Notes Placeholder ${number - 1}`, 'body', 1, [54, 390, 432, 300], [element('a:p')]), ...root.children.filter((c) => isElement(c) && c.name === 'p:extLst')]))
   return [{ kind: 'partXml', path: UserText.parse(path), xml: keptXml(withNoteIds(changeBody(here, change))) }]
 }
-export function newNotes(deck: DeckReader, slidePath: string, relationId: string, text: string, context: Pick<Context, 'ids'>): readonly DeckChange[] {
+export const notesBody = (deck: Pick<DeckReader, 'related' | 'tree'>, slidePath: string): Element | undefined => { const path = deck.related(slidePath, 'notesSlide'); return path === undefined ? undefined : child(notesShape(deck.tree(path)), 'p:txBody') }
+export function newNotes(deck: DeckReader, slidePath: string, relationId: string, said: string | Element, context: Pick<Context, 'ids'>): readonly DeckChange[] {
   const known = deck.related(deck.main, 'notesMaster') ?? targetIn(at(deck.tree(deck.main), 'p:notesMasterIdLst', 'p:notesMasterId'))
   const master = known === undefined ? newMaster(deck, context) : { path: known, changes: [] }, next = `ppt/notesSlides/notes-${newName(context)}.xml`
   const imageIdx = known === undefined ? 2 : phIndex(deck.tree(known), 'sldImg'), bodyIdx = known === undefined ? 3 : phIndex(deck.tree(known), 'body')
   const sheet = element('p:notes', roots, [element('p:cSld', {}, [element('p:spTree', {}, [...emptyGroup(), box(2, 'Slide Image Placeholder 1', 'sldImg', imageIdx, undefined, undefined), box(3, 'Notes Placeholder 2', 'body', bodyIdx, undefined, [element('a:p')])])]), element('p:clrMapOvr', {}, [element('a:masterClrMapping')])])
-  return [...master.changes, addingPart(next, treePart(`${kinds}presentationml.notesSlide+xml`, withNotesText(sheet, text), [relation('rId1', relationTypes.notesMaster, master.path), relation('rId2', relationTypes.slide, slidePath)])), { kind: 'relate', path: UserText.parse(slidePath), relation: UserText.parse(relationId), type: UserText.parse(relationTypes.notes), target: UserText.parse(next) }]
+  return [...master.changes, addingPart(next, treePart(`${kinds}presentationml.notesSlide+xml`, withNotesText(sheet, said), [relation('rId1', relationTypes.notesMaster, master.path), relation('rId2', relationTypes.slide, slidePath)])), { kind: 'relate', path: UserText.parse(slidePath), relation: UserText.parse(relationId), type: UserText.parse(relationTypes.notes), target: UserText.parse(next) }]
 }
 function phIndex(tree: Element | undefined, type: string): number | undefined {
   const ph = shapeElements(treeRoot(tree)).map(placeholderOf).find((p) => p !== undefined && placeholderType(p) === type), index = Number(ph?.attributes['idx'])

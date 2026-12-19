@@ -1,5 +1,6 @@
 import { isRefusal, refuse, type ArtifactId, type CameBack, type Place, type Refusal, type Role, type Recorded, type SettleContext, type Unsettled } from '@office/core'
 import type { Cut, GridCell, Pages, PictureCutter, SeenPart } from '@office/draw'
+import { faultsOfFile, isSigned, withoutSignature, type Fault } from '@office/ooxml'
 import { freshId, printOfContent } from '../store/together/transaction.ts'
 import { unpacked } from './held.ts'
 import type { OpenFile, Registry } from './open-file.ts'
@@ -9,7 +10,7 @@ import type { CitedFile, Copy, Difference, PlacedLink, ReadAsk, ReadPart, Search
 
 export interface Paper { readonly name: string; readonly title: string; readonly type: string; readonly from: number; readonly revision: number; readonly snapshot: Uint8Array; readonly changes: readonly Uint8Array[] }
 export interface PrintedEntry extends SearchEntry { readonly print: string }
-export interface Begun { readonly snapshot: Uint8Array; readonly notes: readonly string[]; readonly entries: readonly PrintedEntry[]; readonly links: readonly PlacedLink[]; readonly cites: readonly CitedFile[] }
+export interface Begun { readonly snapshot: Uint8Array; readonly notes: readonly string[]; readonly entries: readonly PrintedEntry[]; readonly links: readonly PlacedLink[]; readonly cites: readonly CitedFile[]; readonly signed: boolean }
 export type Beginning =
   | { readonly kind: 'empty'; readonly title: string }
   | { readonly kind: 'office'; readonly bytes: Uint8Array; readonly name: string }
@@ -28,8 +29,8 @@ export interface Tasks {
   readonly compare: Task<{ readonly before: Paper; readonly after: Paper }, readonly Difference[]>
   readonly entries: Task<{ readonly of: Paper }, readonly PrintedEntry[]>
   readonly marks: Task<{ readonly of: Paper; readonly places: readonly string[] }, Readonly<Record<string, Placed>>>
-  readonly write: Task<{ readonly of: Paper; readonly how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined } }, Written & WithLinks>
-  readonly pdf: Task<{ readonly of: Paper; readonly place: string | undefined }, WithLinks & { readonly bytes: Uint8Array }>
+  readonly write: Task<{ readonly of: Paper; readonly how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined } }, Written & WithLinks & { readonly faults: readonly Fault[] }>
+  readonly pdf: Task<{ readonly of: Paper; readonly place: string | undefined }, WithLinks & { readonly bytes: Uint8Array; readonly notExact: readonly string[] }>
   readonly picture: Task<{ readonly of: Paper; readonly place: string | undefined; readonly index: number; readonly role: Role }, Picture>
   readonly view: Task<{ readonly of: Paper; readonly place: string | undefined; readonly role: Role }, PartSeen>
   readonly calculate: Task<{ readonly of: Paper; readonly unsettled: Unsettled; readonly settle: SettleContext }, Recorded>
@@ -45,7 +46,7 @@ export interface Workshop {
 export interface Painter {
   readonly cut?: (bytes: Uint8Array, cut: Cut) => Promise<Uint8Array | undefined>
   readonly picture: (pages: Pages, index: number) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
-  readonly pdf: (pages: Pages, title: string) => Promise<{ readonly bytes: Uint8Array } | Refusal>
+  readonly pdf: (pages: Pages, title: string) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
   readonly forChat: (pages: Pages) => Promise<{ readonly drawing: string; readonly notExact: readonly string[] } | Refusal>
 }
 
@@ -80,13 +81,15 @@ export class Workbench {
     marks: ({ of, places }) => placedIn(this.#opened(of), places),
     write: async ({ of, how }) => {
       const made = await this.#withCuts((cut) => this.#opened(of).writeOffice({ ...how, cut, title: of.title }))
-      return isRefusal(made) ? made : { ...made, links: this.#opened(of).linksShown('viewer', how.place) }
+      if (isRefusal(made) || how.format !== 'office') return isRefusal(made) ? made : { ...made, links: this.#opened(of).linksShown('viewer', how.place), faults: [] }
+      const bytes = withoutSignature(made.bytes)
+      return { ...made, bytes, links: this.#opened(of).linksShown('viewer', how.place), faults: faultsOfFile(bytes) }
     },
     pdf: async ({ of, place }) => {
       const pages = this.#opened(of).pages(place, of.title)
       if (isRefusal(pages)) return pages
       const made = await this.#painter?.pdf(pages, of.title) ?? noPictures()
-      return isRefusal(made) ? made : { bytes: made.bytes, links: this.#opened(of).linksShown('viewer', place) }
+      return isRefusal(made) ? made : { bytes: made.bytes, notExact: made.notExact, links: this.#opened(of).linksShown('viewer', place) }
     },
     picture: async ({ of, place, index, role }) => {
       const file = this.#opened(of), pages = file.pages(place, of.title)
@@ -134,9 +137,9 @@ export class Workbench {
   async #begin(name: string, from: Beginning, now: string): Promise<Begun | Refusal> {
     const type = this.#type(name), content = from.kind === 'empty' ? { snapshot: type.empty(from.title), notes: [] } : from.kind === 'copy' ? { snapshot: await this.#withCuts((cut) => this.#opened(from.of).copy({ role: from.role, from: from.from, cut, title: from.title })), notes: [] } : this.#read(name, from)
     if (isRefusal(content)) return content
-    const file = type.open(content.snapshot)
-    file.settle({ now, fresh: 'day' })
-    return { snapshot: file.save(), notes: content.notes, entries: printed(file.searchEntries()), links: file.links(), cites: file.cites() }
+    const file = type.open(content.snapshot), signed = from.kind === 'office' && isSigned(from.bytes)
+    if (!signed) file.settle({ now, fresh: 'day' })
+    return { snapshot: file.save(), notes: content.notes, entries: printed(file.searchEntries()), links: file.links(), cites: file.cites(), signed }
   }
   #read(type: string, { bytes, name }: Extract<Beginning, { readonly kind: 'office' }>): { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal { return this.#readable(() => this.#type(type).readOffice(bytes, name)) }
   #readable<T>(read: () => T): T | Refusal {

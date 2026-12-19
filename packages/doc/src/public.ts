@@ -67,7 +67,7 @@ export const doc = defineType<DocReader, Doc>()({
     linkTo, updateLinks, removeLink, addComment, replyToComment, editComment, resolveComment, deleteComment, citeSource, removeSource, ...newCharts(), ...chartEdits(),
   ],
   empty: (title) => saveSnapshot(emptyDocument(title)), open: openSnapshot, save: saveSnapshot, overlaps: overlapping,
-  settle: (state) => state.settle(), putResults: (state, results) => { const settled = SettledBlocks.safeParse(results); if (settled.success) state.putSettled(settled.data) },
+  settle: (state) => state.settle(), putResults: (state, results) => { const settled = SettledBlocks.safeParse(results); if (settled.success) state.putSettled(settled.data) }, takesBack: 'results first',
 })
 export { readDocument, type ReadDocument } from './file/read-document.ts'
 export { writeDocument, type WriteChoice, type WrittenDocument } from './file/write-document.ts'
@@ -81,6 +81,7 @@ export { countsPages } from './read/content.ts'
 export { changed } from './read/changed-places.ts'
 export { differences, type Difference } from './read/differences.ts'
 export { changeFor, copy, guarded, signedBy, snapshotFor, type CopyOf, type Guarded } from './read/for-role.ts'
+export { fitsNoMore, type TooBig } from './read/fits-no-more.ts'
 export { links, linksShown, type LinkIn } from './read/links-in.ts'
 export { markOf } from './read/marks.ts'
 export type { OutlineEntry, PageNumbers } from './read/outline.ts'

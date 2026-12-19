@@ -1,39 +1,41 @@
-import { addAll } from '../model/extremes.ts'
 import { NumberFormats } from '@office/draw'
-import { putOnClipboard, readClipboard, rememberCopy, tableInHtml, type Clip, type HtmlCell } from '@office/draw/editor'
-import type { RawEdit } from '@office/core'
-import { quotedSheet, writeBox, type Box } from '../model/address.ts'
-import { compact } from '../model/boxes.ts'
-import { shownValue, type Cell } from '../model/cell.ts'
+import { putOnClipboard, readClipboard, rememberCopy, tableInHtml, type Clip } from '@office/draw/editor'
+import { namesInShort } from '@office/core'
+import { columnLetters, quotedSheet, writeBox, type Box } from '../model/address.ts'
+import { doubtWords, shownValue, type Cell, type Doubt } from '../model/cell.ts'
 import { sameWork } from './held-words.ts'
 import { choiceOfKeys, keysOfChoice } from './choice-keys.ts'
-import { clipIn, rowsOfText, tableOfCells, textOfRows, type ClipCell } from './clipboard-text.ts'
+import { clipIn, tableOfCells, textOfRows, type ClipCell } from './clipboard-text.ts'
 import { addressOfBox } from './command-edits.ts'
 import { wholeMerges, withinUsed, type Ground } from './ground.ts'
-import { changeOfCss, cssOfStyle } from './clipboard-styles.ts'
-import { copyCells, moveCells, setCells, setStyle, type PasteHow } from './raw-edits.ts'
+import { cssOfStyle } from './clipboard-styles.ts'
+import { comingInTable, comingInText, landingOf } from './pasting.ts'
+import { copyCells, moveCells, type PasteHow } from './raw-edits.ts'
 import { boxOfPick, currentPick, oneCell, sameChoice, type Choice } from './states/choosing.ts'
 import type { SheetView } from './sheet-view.ts'
-import { readTyped, type Typed } from '../changing/typed-text.ts'
 import { readingAt } from './cell-words.ts'
 
 const mostCells = 400_000
 function clipOf(view: SheetView, box: Box, id: string): { readonly text: string; readonly html: string } {
-  const { ground, book } = view, { metrics } = view.measured(), formats = new NumberFormats({ date1904: book.calculation.date1904 }), rows: (ClipCell | undefined)[][] = [], texts: string[][] = []
+  const { ground, book } = view, { metrics } = view.measured(), formats = new NumberFormats({ date1904: book.calculation.date1904 }), rows: (ClipCell | undefined)[][] = [], texts: string[][] = [], shown: number[] = []
+  const waits = (r: number, c: number): boolean => { const row = view.sheet.rows.keyAt(r), column = view.sheet.columns.keyAt(c); return row !== undefined && column !== undefined && view.waiting.mayWait(view.sheet.id, row, column) }
   for (let row = box.fromRow; row <= box.toRow; row++) {
     if (!ground.shownRow(row)) continue
     const cells: (ClipCell | undefined)[] = [], line: string[] = []
     for (let column = box.fromColumn; column <= box.toColumn; column++) {
       if (!ground.shownColumn(column)) continue
-      const merge = ground.mergeAt({ row, column }), cell = ground.cellAt(row, column), { style } = metrics.looks.look(metrics.looks.styleOf(row, column, cell)), value = shownValue(cell), text = value === null ? '' : typeof value === 'object' ? value.error : formats.show(value, style.numberFormat).text
+      const merge = ground.mergeAt({ row, column }), cell = ground.cellAt(row, column), { style } = metrics.looks.look(metrics.looks.styleOf(row, column, cell)), value = shownValue(cell), state = doubtOf(cell) ?? (cell !== undefined && (cell.formula !== undefined || cell.spilledFrom !== undefined) && waits(row, column) ? 'out_of_date' : undefined), plain = value === null ? '' : typeof value === 'object' ? value.error : formats.show(value, style.numberFormat).text, text = state === undefined ? plain : state === 'missing' ? '#N/A' : `${plain.trim()} (${doubtWords[state]})`
       line.push(text)
-      cells.push(merge !== undefined && (merge.fromRow !== row || merge.fromColumn !== column) ? undefined : { text, css: cssOfStyle(style, metrics.looks.colour), value: value === null || typeof value === 'object' ? undefined : value, format: style.numberFormat, rows: merge === undefined ? 1 : Math.min(merge.toRow, box.toRow) - row + 1, columns: merge === undefined ? 1 : Math.min(merge.toColumn, box.toColumn) - column + 1 })
+      cells.push(merge !== undefined && (merge.fromRow !== row || merge.fromColumn !== column) ? undefined : { text, css: cssOfStyle(style, metrics.looks.colour), value: value === null || typeof value === 'object' ? undefined : value, format: style.numberFormat, state, rows: merge === undefined ? 1 : Math.min(merge.toRow, box.toRow) - row + 1, columns: merge === undefined ? 1 : Math.min(merge.toColumn, box.toColumn) - column + 1 })
     }
     rows.push(cells)
     texts.push(line)
+    shown.push(row)
   }
-  return { text: textOfRows(texts), html: tableOfCells(id, rows) }
+  const columns = Array.from({ length: box.toColumn - box.fromColumn + 1 }, (_, i) => box.fromColumn + i).filter(ground.shownColumn).map(columnLetters)
+  return { text: textOfRows(texts), html: tableOfCells(id, rows, { file: view.host.view().id, sheet: quotedSheet(view.sheet.name), rows: shown, columns }) }
 }
+const doubtOf = (cell: Cell | undefined): Doubt | undefined => (cell?.result === undefined || cell.result.state === 'calculated' || cell.result.state === 'saved' ? undefined : cell.result.state)
 function cellsIn(ground: Ground, box: Box): readonly (Cell | undefined)[] {
   const cells: (Cell | undefined)[] = []
   for (let row = box.fromRow; row <= box.toRow; row++) for (let column = box.fromColumn; column <= box.toColumn; column++) cells.push(ground.cellAt(row, column))
@@ -64,9 +66,9 @@ export function pasteHere(view: SheetView, how: PasteHow, since = view.begun.sin
   readClipboard().then((clip) => { if (isSame()) pasteClip(view, clip, how, since); else view.say('You went on to other cells, so nothing was pasted. Paste again') }, report)
 }
 const address = (sheet: string, box: Box, whole: 'cells' | 'rows' | 'columns' | 'sheet'): string => `${quotedSheet(sheet)}!${writeBox(box, whole === 'sheet' ? 'rows' : whole)}`
-function select(view: SheetView, from: Box, rows: number, columns: number): void {
-  const at = { row: from.fromRow, column: from.fromColumn }, to = { row: Math.min(view.ground.rows, from.fromRow + rows - 1), column: Math.min(view.ground.columns, from.fromColumn + columns - 1) }, choice: Choice = { ...oneCell(at), picks: [{ from: at, to, whole: 'cells' }] }
-  view.send({ kind: 'choose', with: { kind: 'replace', choice } })
+function landsOn(view: SheetView, from: Box, rows: number, columns: number): Choice {
+  const at = { row: from.fromRow, column: from.fromColumn }, to = { row: Math.min(view.ground.rows, from.fromRow + rows - 1), column: Math.min(view.ground.columns, from.fromColumn + columns - 1) }
+  return { ...oneCell(at), picks: [{ from: at, to, whole: 'cells' }] }
 }
 export function pasteClip(view: SheetView, clip: Clip, how: PasteHow, since = view.begun.since): void {
   if (!view.canEdit) { view.say('You can look at this file, and not change it'); return }
@@ -83,12 +85,12 @@ export function pasteClip(view: SheetView, clip: Clip, how: PasteHow, since = vi
   }
   if (copied.cut) {
     const whole = source.whole === 'rows' || source.whole === 'columns' ? source.whole : 'cells'
-    if (view.edit([moveCells(address(from.name, box, source.whole), addressOfBox(view, whole === 'rows' ? { ...here, toColumn: view.ground.columns, fromColumn: 1 } : whole === 'columns' ? { ...here, fromRow: 1, toRow: view.ground.rows } : here, whole))], 'Move cells', { since })) { view.keepCopied(undefined); select(view, target, rows, columns) }
+    if (view.edit([moveCells(address(from.name, box, source.whole), addressOfBox(view, whole === 'rows' ? { ...here, toColumn: view.ground.columns, fromColumn: 1 } : whole === 'columns' ? { ...here, fromRow: 1, toRow: view.ground.rows } : here, whole))], 'Move cells', { since, lands: landsOn(view, target, rows, columns) })) view.keepCopied(undefined)
     return
   }
   const turned = how.swap === true, high = turned ? columns : rows, wide = turned ? rows : columns, tall = target.toRow - target.fromRow + 1, across = target.toColumn - target.fromColumn + 1, many = pick.whole === 'cells' && tall % high === 0 && across % wide === 0
   const lines = source.whole === 'rows' || source.whole === 'columns' ? source.whole : undefined, to = lines !== undefined ? addressOfBox(view, lines === 'rows' ? { ...here, fromColumn: 1 } : { ...here, fromRow: 1 }, 'cells') : addressOfBox(view, many ? target : here), hidden = anyHidden(view, from.id, box)
-  if (view.edit([copyCells(address(from.name, lines === undefined ? box : withinUsed(view.measured(from).ground, box), 'cells'), to, { ...how, ...(hidden ? { visibleOnly: true } : {}) })], pasteSays(how), { since })) select(view, target, many ? tall : high, many ? across : wide)
+  view.edit([copyCells(address(from.name, lines === undefined ? box : withinUsed(view.measured(from).ground, box), 'cells'), to, { ...how, ...(hidden ? { visibleOnly: true } : {}) })], pasteSays(how), { since, lands: landsOn(view, target, many ? tall : high, many ? across : wide) })
 }
 const pasteSays = ({ what, swap }: PasteHow): string => (swap === true ? 'Paste with rows and columns swapped' : what === 'values' ? 'Paste values' : what === 'formats' ? 'Paste formats' : what === 'formulas' ? 'Paste formulas' : 'Paste')
 function anyHidden(view: SheetView, id: string, box: Box): boolean {
@@ -97,31 +99,12 @@ function anyHidden(view: SheetView, id: string, box: Box): boolean {
   for (let row = box.fromRow; row <= box.toRow; row++) if (!ground.shownRow(row)) return true
   return false
 }
-interface Coming { readonly value: Typed['value'] | { readonly kind: 'skip' }; readonly style: Readonly<Record<string, unknown>> | undefined }
-function comingFrom(cell: HtmlCell | undefined, typed: (text: string) => Typed): Coming {
-  if (cell === undefined) return { value: { kind: 'skip' }, style: undefined }
-  const known = cell.kept?.value, own = cell.kept?.format, { value, format } = typed(cell.text), change = changeOfCss(cell.style), code = own ?? change['numberFormat'] ?? format
-  const shown = typeof known === 'string' ? (readsAsMore(known) ? { kind: 'text' as const, text: known } : known) : known ?? value
-  return { value: shown, style: code === undefined ? change : { ...change, numberFormat: code } }
-}
-const readsAsMore = (text: string): boolean => /^[='+-]/.test(text)
-function pasteOutside(view: SheetView, clip: Clip, target: Box, { what = 'everything', swap }: PasteHow, since: number): void {
-  const table = clip.html === '' ? undefined : tableInHtml(clip.html), reading = { ...readingAt(view.book, view.sheet, { row: target.fromRow, column: target.fromColumn }), format: 'General' }, typed = (text: string): Typed => { const read = readTyped(text, reading); return what === 'values' && typeof read.value === 'string' && read.value.startsWith('=') ? { value: { kind: 'text', text } } : read }
-  const plain = table === undefined ? rowsOfText(clip.text).map((row) => row.map((text): Coming => { const { value, format } = typed(text); return { value, style: format === undefined ? undefined : { numberFormat: format } } })) : table.map((row) => Array.from(row, (cell) => comingFrom(cell, typed)))
-  const width = plain.reduce((n, row) => Math.max(n, row.length), 0), skip: Coming = { value: { kind: 'skip' }, style: undefined }, square = plain.map((row) => Array.from({ length: width }, (_, i) => row[i] ?? skip)), cells = swap === true ? Array.from({ length: width }, (_, c) => square.map((row) => row[c] ?? skip)) : square, first = cells[0]
-  if (first === undefined || width === 0 || clip.text === '' && table === undefined) { view.say('There is nothing on the clipboard to paste'); return }
-  const one = cells.length === 1 && first.length === 1, box = one ? withinUsed(view.ground, target) : { ...target, toRow: target.fromRow + cells.length - 1, toColumn: target.fromColumn + first.length - 1 }, at = addressOfBox(view, { ...box, toRow: box.fromRow, toColumn: box.fromColumn }), edits: RawEdit[] = []
-  const filled = one ? Array.from({ length: box.toRow - box.fromRow + 1 }, () => Array.from({ length: box.toColumn - box.fromColumn + 1 }, () => first[0] ?? skip)) : cells
-  if (what !== 'formats') edits.push(setCells(at, filled.map((row) => row.map((cell) => cell.value))))
-  if (what === 'everything' || what === 'formats') addAll(edits, stylesOf(filled, box, (b) => addressOfBox(view, b)))
-  if (view.edit(edits, 'Paste', { since })) select(view, box, filled.length, filled[0]?.length ?? 1)
-}
-function stylesOf(cells: readonly (readonly Coming[])[], at: Box, name: (box: Box) => string): readonly RawEdit[] {
-  const styles = new Map<string, Readonly<Record<string, unknown>>>(), boxes = new Map<string, Box[]>()
-  for (const [r, row] of cells.entries()) for (const [c, { style }] of row.entries()) {
-    if (style === undefined || Object.keys(style).length === 0) continue
-    const key = JSON.stringify(style), spot = { fromRow: at.fromRow + r, toRow: at.fromRow + r, fromColumn: at.fromColumn + c, toColumn: at.fromColumn + c }, known = boxes.get(key)
-    if (known === undefined) { styles.set(key, style); boxes.set(key, [spot]) } else known.push(spot)
-  }
-  return [...styles].flatMap(([key, style]) => compact(boxes.get(key) ?? []).map((box) => setStyle(name(box), style)))
+function pasteOutside(view: SheetView, clip: Clip, target: Box, how: PasteHow, since: number): void {
+  const { book, sheet } = view, table = clip.html === '' ? undefined : tableInHtml(clip.html, { onlyShown: how.visibleOnly === true }), reading = { ...readingAt(book, sheet, { row: target.fromRow, column: target.fromColumn }), format: 'General' }
+  const coming = table === undefined ? comingInText(clip.text, reading, how) : comingInTable(table, reading, how), one = coming.length === 1 && coming[0]?.length === 1, made = landingOf(book, sheet, one ? withinUsed(view.ground, target) : target, coming, how)
+  if (made === undefined || clip.text === '' && table === undefined) { view.say('There is nothing on the clipboard to paste'); return }
+  if (made.missing > 0) { view.refuse(pasteSays(how), `${made.missing === 1 ? 'One of these cells has' : `${made.missing} of these cells have`} no result yet, so there is no number to paste. Nothing was changed. Wait until it is calculated, and copy again`); return }
+  const sending = { since, lands: landsOn(view, target, made.rows, made.columns) }
+  if (made.old.length > 0) view.confirm({ says: pasteSays(how), yes: 'Paste anyway', message: `${made.old.length === 1 ? 'One of these numbers is' : `${made.old.length} of these numbers are`} not up to date: ${namesInShort(made.old)}. After the paste nothing would show that`, edits: made.edits, ...sending })
+  else if (view.edit(made.edits, pasteSays(how), sending) && table === undefined && how.visibleOnly === true) view.say('The clipboard holds only text, which does not say what was hidden. Everything was pasted')
 }

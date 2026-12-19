@@ -12,6 +12,7 @@ import { teamMember } from '../store/team-member.ts'
 import { artifact } from '../store/artifact.ts'
 import { workspace } from '../store/workspace.ts'
 import { ending } from '../store/together/ending.ts'
+import { stillStands } from './still-stands.ts'
 import { approvalShown } from '../store/together/approval-shown.ts'
 import { sharing } from '../store/together/sharing.ts'
 import { DoorShut, freshId, freshKey, printOf, type Database, type Entered, type Transaction } from '../store/together/transaction.ts'
@@ -139,7 +140,7 @@ export class Settings {
       return true
     })
   }
-  approval(key: string, id: string) { return this.#sees(key, onlyWeb, async (tx) => await tx.one(approvalShown.one, { id }) ?? notThere()) }
+  approval(key: string, id: string) { return this.#sees(key, onlyWeb, async (tx) => { const its = await tx.one(approvalShown.one, { id }); return its !== undefined && await stillStands(tx, its.rests) ? its : notThere() }) }
   access(key: string, id: string) {
     return this.#sees(key, () => undefined, async (tx) => {
       const file = id.startsWith('a_') ? await tx.one(artifact.one, { id }) : undefined, space = await tx.one(workspace.one, { id: file?.workspace_id ?? id }), no = needs(roleFrom(file === undefined ? space?.role : file.role), 'editor')

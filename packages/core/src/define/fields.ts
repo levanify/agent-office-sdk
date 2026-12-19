@@ -41,10 +41,14 @@ export type CellReply = z.infer<typeof cell>
 
 export const linkState = ['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet'] as const
 export const traceState = [...linkState, 'cited', 'no_source', 'calculated'] as const
+export const stateWords: Readonly<Record<string, string>> = {
+  may_be_old: 'may be old', out_of_date: 'is out of date', missing: 'is missing', changed: 'is not what its source says now', gone: 'comes from a place that is not there any more', not_checked_yet: 'has not been checked yet',
+}
 export const staleNumbers = {
   notCurrent: z.array(giving({
     place: z.string(), state: word([...linkState, 'may_be_old', 'out_of_date', 'missing']).describe('changed: its source says something else now, which updateLinks brings in. gone: its source is not there any more. The others are results that could not be calculated'),
     lastKnown: plain.optional().describe('What stands here'), now: z.string().optional().describe('What the source says now'), from: z.string().optional(),
+    formulaRemoved: z.boolean().optional().describe('Its formula was left out of this copy, as it could hide the missing number'),
   })).describe('Numbers in it that are old, missing or not what their source says now. Say so to whoever gets them'),
   notCheckable: z.int().optional().describe('How many numbers here come from files that you may not open, so we cannot say whether they are current'),
 }

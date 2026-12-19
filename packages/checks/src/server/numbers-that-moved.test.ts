@@ -24,15 +24,18 @@ describe('what leaves a file whose source has moved on', () => {
     expect(staleIn(await agent.does('fetch', { id: deck, what: 'content', place: 'Slide 1/Title 1' }))).toMatchObject([{ ...value, from: saying('Sheet1!B9 in "Model"') }])
     expect(listIn(await agent.does('fetch', { id: deck, what: 'trace', place: 'Slide 1' }), 'sources', Stale.partial({ lastKnown: true })).map((s) => [s.state, s['value'], s.now])).toEqual([['changed', '13.74', '15.69'], ['current', '142.00', undefined]])
   }, 60_000)
-  it('F11 T07 says in a search that a file shows numbers which have moved on, until they are updated', async () => {
-    const found = async (who: WorkingAgent) => listIn(await who.does('search', { query: 'Value per share net debt', type: 'deck' }), 'results', z.looseObject({ id: z.string(), notCurrent: z.number().optional() })).find((r) => r.id === deck)?.notCurrent
-    expect(await found(agent)).toBe(1)
+  it('F11 T07 says in a search how many numbers of a file are known to be old, and counts those apart that nobody compared yet', async () => {
+    const Hit = z.looseObject({ id: z.string(), notCurrent: z.number().optional(), notCompared: z.number().optional() })
+    const found = async () => { const hit = listIn(await agent.does('search', { query: 'Value per share net debt', type: 'deck' }), 'results', Hit).find((r) => r.id === deck); return [hit?.notCurrent, hit?.notCompared] }
+    await expect.poll(found, { timeout: 60_000 }).toEqual([1, undefined])
     agent.knows(deck, Number((await agent.reads(deck))['revision']))
     await agent.edits(deck, [{ edit: 'updateLinks', links: 'all' }])
-    expect(await found(agent)).toBeUndefined()
+    await expect.poll(found, { timeout: 60_000 }).toEqual([undefined, undefined])
+    await office.its.place.database.ask(`update link set checked_to = checked_to - 1 where artifact_id = '${deck}'`)
+    expect(await found()).toEqual([undefined, 2])
     await agent.edits(source, [{ edit: 'setCells', at: 'Sheet1!B3', values: [[340]] }])
-    expect(await found(agent)).toBeGreaterThan(0)
-  }, 60_000)
+    await expect.poll(found, { timeout: 60_000 }).toEqual([1, undefined])
+  }, 170_000)
   it('T07 takes every place that an outline offers, also where numbers come from', async () => {
     const memo = await agent.makes('document', 'Memo', [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Value', named: 'Heading 1' }, { paragraph: 'It grew by 12%.' }] }])
     for (const id of [source, deck, memo]) for (const { place } of listIn(await agent.does('fetch', { id, what: 'outline' }), 'outline', z.object({ place: z.string() }))) {

@@ -1,0 +1,14 @@
+{
+  "mistake": "Two fields with the same code that stood next to each other were taken for one, and the second showed no page number",
+  "kind": "unlike-office",
+  "startedIn": "packages/doc/src/model/inline.ts",
+  "couldHaveStopped": "types",
+  "serious": null,
+  "case": {
+    "file": "packages/checks/src/documents/fields-and-lists.test.ts",
+    "name": "W05 draws two fields that stand next to each other twice",
+    "failedWith": "AssertionError: expected 'See: 1Result' to contain 'See: 11'"
+  },
+  "prevention": null,
+  "commit": "0a1d449"
+}

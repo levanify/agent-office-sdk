@@ -7,15 +7,15 @@ import { workspace } from '../store/workspace.ts'
 import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { closest } from './closest.ts'
-import { explain, type Answer, type Call } from './handler.ts'
+import { answered, explain, type Answer, type Call } from './handler.ts'
 
 const name = z.string().min(1).max(100), folderId = z.string().startsWith('f_')
 const where = z.string().nullable().optional()
 export const folderEdits = {
-  addFolder: { does: 'Makes a folder', takes: z.strictObject({ name, in: where, as: z.string().optional() }), example: { name: 'Models' } },
-  renameFolder: { does: 'Gives a folder another name', takes: z.strictObject({ id: folderId, name }), example: { id: 'f_1', name: 'Old models' } },
-  moveItems: { does: 'Moves files and folders into another folder of this workspace. Without "in", to the top', takes: z.strictObject({ ids: z.array(z.string()).min(1).max(500), in: where }), example: { ids: ['a_1', 'f_2'], in: 'f_3' } },
-  removeEmptyFolder: { does: 'Removes a folder that has nothing in it', takes: z.strictObject({ id: folderId }), example: { id: 'f_1' } },
+  addFolder: { does: 'Makes a folder', takes: z.strictObject({ name, in: where, as: z.string().optional() }), example: { edit: 'addFolder', name: 'Models' } },
+  renameFolder: { does: 'Gives a folder another name', takes: z.strictObject({ id: folderId, name }), example: { edit: 'renameFolder', id: 'f_1', name: 'Old models' } },
+  moveItems: { does: 'Moves files and folders into another folder of this workspace. Without "in", to the top', takes: z.strictObject({ ids: z.array(z.string()).min(1).max(500), in: where }), example: { edit: 'moveItems', ids: ['a_1', 'f_2'], in: 'f_3' } },
+  removeEmptyFolder: { does: 'Removes a folder that has nothing in it', takes: z.strictObject({ id: folderId }), example: { edit: 'removeEmptyFolder', id: 'f_1' } },
 } as const
 
 export async function editFolders(work: Work, call: Call, id: string, base: number, edits: readonly RawEdit[]): Promise<Answer | Refusal> {
@@ -58,7 +58,7 @@ export async function editFolders(work: Work, call: Call, id: string, base: numb
   if (isRefusal(done)) return done
   work.later(() => { call.desk.folderChanged(call.who.organisation_id, id) })
   const body = { status: 'done', change, revision: done.revision, changes: [], alsoChanged: [], errors: [], ...(done.made === undefined ? {} : { made: done.made }) }
-  return { body, did: { body } }
+  return answered(body, [{ id, role: 'editor' }])
 }
 interface Made { readonly revision: number; readonly made?: readonly { readonly as: string; readonly id: string; readonly place: string }[] }
-const wrong = (edit: keyof typeof folderEdits, error: z.ZodError): Refusal => refuse('invalid', `${explain(error, Object.keys(folderEdits[edit].takes.shape))}. The right form is like ${JSON.stringify({ edit, ...folderEdits[edit].example })}`)
+const wrong = (edit: keyof typeof folderEdits, error: z.ZodError): Refusal => refuse('invalid', `${explain(error, Object.keys(folderEdits[edit].takes.shape))}. The right form is like ${JSON.stringify(folderEdits[edit].example)}`)

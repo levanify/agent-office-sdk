@@ -9,6 +9,7 @@ import type { Doors } from './doors.ts'
 
 const word = z.string().max(300), Signed = z.strictObject({ message: z.string().max(8_000) })
 const Known = z.strictObject({ email: word, password: word }), New = z.strictObject({ key: word, email: word, name: word.min(1), password: word })
+const Trial = z.strictObject({ email: word, name: word, password: word, organisation: word }), Opened = z.strictObject({ key: word })
 const Chosen = z.strictObject({ arrival: word, organisation: word }), Founded = z.strictObject({ arrival: word, name: word })
 
 export function signInRoutes(doors: Doors): Hono {
@@ -23,10 +24,24 @@ export function signInRoutes(doors: Doors): Hono {
     const arriving = isRefusal(made) && isInvite ? await withPassword(c, doors, email, password) : made
     return arrived(c, isRefusal(arriving) ? made : isInvite ? await withInvite(doors, arriving, key) : arriving)
   })
+  app.post('/sign-in/trial', async (c) => {
+    const asked = await readAs(c, Trial), { trials, pace } = doors
+    if (isRefusal(asked)) return answered(c, asked)
+    if (trials === undefined) return answered(c, refuse('not_allowed', 'This server has no trials. Ask an administrator for an invitation'))
+    if (!pace.isWithin('trialsFromOneAddress', addressOf(c, doors)) || !pace.isWithin('trialsFromEverybody', '')) return answered(c, refuse('too_many', 'Too many tries. Wait a minute'))
+    return answered(c, await trials.ask(asked))
+  })
+  app.post('/sign-in/trial/open', async (c) => {
+    const asked = await readAs(c, Opened)
+    if (isRefusal(asked)) return answered(c, asked)
+    if (!doors.pace.isWithin('newAccountsFromOneAddress', addressOf(c, doors))) return answered(c, refuse('too_many', 'Too many tries. Wait a minute'))
+    const opened = await doors.trials?.open(asked.key) ?? refuse('not_allowed', 'This server has no trials. Ask an administrator for an invitation')
+    return answered(c, isRefusal(opened) ? opened : await foundOne(c, doors, opened.arriving.arrival, opened.organisation))
+  })
   app.post('/sign-in/organisation', async (c) => { const asked = await readAs(c, Chosen); return answered(c, isRefusal(asked) ? asked : await intoOrganisation(c, doors, asked.arrival, asked.organisation)) })
   app.post('/sign-in/back', async (c) => { const asked = await readAs(c, Chosen); return answered(c, isRefusal(asked) ? asked : await broughtBack(c, doors, asked.arrival, asked.organisation)) })
   app.post('/sign-in/found', async (c) => { const asked = await readAs(c, Founded); return answered(c, isRefusal(asked) ? asked : await foundOne(c, doors, asked.arrival, asked.name)) })
-  app.get('/v1/sign-in', (c) => c.json({ with: doors.openIds.map(({ provider: { name, title } }) => ({ name, title, address: `${doors.origin}/sign-in/with/${name}` })) }))
+  app.get('/v1/sign-in', (c) => c.json({ with: doors.openIds.map(({ provider: { name, title } }) => ({ name, title, address: `${doors.origin}/sign-in/with/${name}` })), ...(doors.trials === undefined ? {} : { trial: { days: doors.trials.days } }) }))
   app.post('/v1/sign-in', async (c) => {
     const asked = await readAs(c, Signed)
     if (isRefusal(asked)) return answered(c, asked)

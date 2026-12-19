@@ -7,6 +7,7 @@ import { StoredFormula, type Cell, type Scalar } from './cell.ts'
 import { SheetId, type TableId, columnKey, mostColumns, mostRows, rowKey, type ColumnKey, type RowKey } from './ids.ts'
 import type { FixedBlock } from './fixed-blocks.ts'
 import type { FreshCharts } from './fresh-charts.ts'
+import type { KeptReach } from './kept-reach.ts'
 import type { SheetLayout } from './meaning.ts'
 import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
 import { FixedColour, type CellStyle, type StyleTable } from './style.ts'
@@ -74,6 +75,7 @@ export interface WorkbookReader extends HasMargin {
   readonly overlaps: (a: Place | Gap, b: Place) => boolean
   readonly layoutOf?: (sheet: SheetReader) => SheetLayout
   readonly freshCharts?: FreshCharts
+  readonly reachWith?: (make: () => KeptReach) => KeptReach
 }
 
 interface Used { readonly rows: number; readonly columns: number }

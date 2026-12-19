@@ -1,7 +1,7 @@
 import type { Axis } from '../model/axis.ts'
 import type { Box } from '../model/address.ts'
 import type { Area, Formula, FormulaPart, Reference, StoredFormula } from '../model/cell.ts'
-import { loadFormula, storeFormula } from '../calculator/formula-text.ts'
+import { joinedText, loadFormula, storeFormula } from '../calculator/formula-text.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import { areaIn, boxIn } from '../model/boxes.ts'
@@ -59,14 +59,6 @@ export function followFormula(formula: Formula, home: SheetId, follow: Follow, n
 export function onOther(reference: Reference, from: SheetReader, to: SheetReader): Reference {
   const box = boxIn(from, reference.area), area = box === undefined ? undefined : areaIn(to, box), was = reference.area
   return area === undefined || area.fromRow === was.fromRow && area.toRow === was.toRow && area.fromColumn === was.fromColumn && area.toColumn === was.toColumn ? reference : { ...reference, area }
-}
-export function joinedText(parts: readonly FormulaPart[]): readonly FormulaPart[] {
-  const out: FormulaPart[] = []
-  for (const part of parts) {
-    const before = out.at(-1)
-    if (typeof part === 'string' && typeof before === 'string') out[out.length - 1] = before + part; else out.push(part)
-  }
-  return out
 }
 export function followStored(stored: StoredFormula, home: SheetId, follow: Follow): StoredFormula {
   if (!stored.text.includes('`')) return stored

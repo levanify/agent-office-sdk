@@ -58,6 +58,7 @@ export interface FileParts<Reader, Writer extends Reader> {
 
 const mostSeldom = 120
 const uploaded = 'up_'
+const pageIn = (place: string | undefined): number | undefined => { const [, page] = /^page (\d+)$/.exec(place ?? '') ?? []; return page === undefined ? undefined : Number(page) }
 
 export class FileConnection<Reader extends HasMargin, Writer extends Reader> implements WorkHost<Reader> {
   readonly #parts: FileParts<Reader, Writer>
@@ -165,7 +166,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     try { return await this.#wire.sendFile(file) } finally { this.#sending--; this.#changed() }
   }
   readonly canDo = (edit: string): boolean => this.#parts.serverDoes?.has(edit) ?? true
-  readonly openFile = (id: string, place?: string): void => { if (id.startsWith(uploaded)) this.showSource({ id, page: this.#pageOf(id) }); else this.#parts.openFile(id, place) }
+  readonly openFile = (id: string, place?: string): void => { if (id.startsWith(uploaded)) this.showSource({ id, page: pageIn(place) }); else this.#parts.openFile(id, place) }
   readonly showSource = (source: CitedPage | undefined): void => { this.#source = source; this.#changed() }
   readonly goTo = (place: string): void => { this.#goTo = { place: this.#copy.reader.anchorFor(place) ?? place, turn: (this.#goTo?.turn ?? 0) + 1 }; this.#changed() }
   readonly forget = (id: string): void => {
@@ -212,10 +213,6 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
       if (address !== undefined) return address
     }
     return place
-  }
-  #pageOf(upload: string): number | undefined {
-    const cited = this.#copy.reader.margin.sources.filter((source) => source.upload === upload), here = cited.find((source) => source.at === this.#place)
-    return (here ?? cited.find((source) => source.page !== undefined))?.page
   }
   #make(edits: readonly RawEdit[], says: string, since: number): string | Attempt {
     return this.#change((changeId) => this.#copy.edit(edits, this.#context.fresh(), changeId, says, since), (changeId) => { this.#work.add(changeId, edits, says, since, this.#copy.waiting.map((w) => w.changeId)) })

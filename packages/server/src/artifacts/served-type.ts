@@ -18,11 +18,13 @@ export interface SearchEntry { readonly place: string; readonly shownAt: string;
 export interface PlacedLink { readonly id: string; readonly shownAt: string; readonly artifact: ArtifactId; readonly address: Address; readonly sourcePlace: Place; readonly revision: number; readonly mark: string; readonly shown: string }
 export interface CitedFile { readonly file: string; readonly page: number | undefined; readonly shownAt: string }
 export type Copy = 'full' | 'clean' | 'numbers'
-export interface NotCurrent { readonly place: string; readonly state: 'may_be_old' | 'out_of_date' | 'missing'; readonly lastKnown?: string | number | boolean | null }
+export interface NotCurrent { readonly place: string; readonly state: 'may_be_old' | 'out_of_date' | 'missing'; readonly lastKnown?: string | number | boolean | null; readonly formulaRemoved?: true; readonly noted?: boolean }
 export interface Written { readonly bytes: Uint8Array; readonly type: string; readonly ending: string; readonly notCurrent: readonly NotCurrent[] }
 export interface Difference { readonly place: string; readonly before?: CellReply; readonly after?: CellReply; readonly textBefore?: string; readonly textAfter?: string }
 export interface GuardedPart { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
 export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter; readonly title?: string }
+export interface Happened { readonly id: string; readonly revision: number; readonly undoes: readonly string[]; readonly ways: string }
+export type TrailOf = (happened: readonly Happened[], way?: 'on' | 'back') => (place: Place, since: number) => Place | undefined
 export type SourceValue = Omit<LinkedRange, 'artifact' | 'address' | 'revision'>
 
 export interface ServedType<Reader, Writer extends Reader> {
@@ -54,6 +56,8 @@ export interface ServedType<Reader, Writer extends Reader> {
   readonly halvesOf?: (reader: Reader, edit: StoredEdit) => readonly StoredEdit[] | undefined
   readonly whatIsLeft?: (reader: Reader, edit: StoredEdit) => StoredEdit | undefined
   readonly overWhatIsThere?: (reader: Reader, edit: StoredEdit) => StoredEdit | undefined
+  readonly wentIn?: (recorded: Recorded) => string | undefined
+  readonly trail?: TrailOf
   readonly signedBy?: (edits: readonly StoredEdit[]) => readonly string[]
   readonly changeFor: (recorded: Recorded, role: Role, reader: Reader) => Recorded | 'open it again'
 }

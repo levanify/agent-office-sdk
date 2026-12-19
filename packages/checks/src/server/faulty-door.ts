@@ -1,0 +1,68 @@
+import { connectionHeader } from '@office/core'
+import type { Office } from '@office/server'
+import type { Answered, Door, Heard, Line } from '../../../react/src/connection/door.ts'
+import { offline } from '../../../react/src/connection/failure.ts'
+import { seeded } from './breaking-wire.ts'
+
+export interface Faults { readonly lost: number; readonly doubled: number; readonly cut: number; readonly delay: number }
+export const noFaults: Faults = { lost: 0, doubled: 0, cut: 0, delay: 2 }
+export const pause = (milliseconds: number): Promise<void> => new Promise((go) => { setTimeout(go, milliseconds) })
+const sentChange = /"kind":"change".*?"changeId":"([^"]+)"/, asked = /"changeId":"([^"]+)"/
+class FaultyLine {
+  readonly #heard: Heard
+  readonly #rolls: () => number
+  readonly #faults: () => Faults
+  readonly #ended: (line: FaultyLine) => void
+  readonly #to: ReturnType<Office['rooms']['connect']>
+  readonly #order = { up: Promise.resolve(), down: Promise.resolve() }
+  #isOpen = true
+  constructor(office: Office, heard: Heard, rolls: () => number, faults: () => Faults, ended: (line: FaultyLine) => void) {
+    this.#heard = heard
+    this.#rolls = rolls
+    this.#faults = faults
+    this.#ended = ended
+    this.#to = office.rooms.connect({ send: (text) => { this.#carry('down', () => { heard.said(text) }) }, close: () => { this.#later('down', () => { this.cut() }) } })
+    this.#later('down', heard.opened)
+  }
+  readonly send = (text: string): void => { this.#carry('up', () => { this.#to.said(text) }) }
+  readonly cut = (): void => { if (!this.#isOpen) return; this.close(); this.#heard.ended() }
+  readonly close = (): void => { if (!this.#isOpen) return; this.#isOpen = false; this.#to.end(); this.#ended(this) }
+  #later(way: 'up' | 'down', go: () => void): void { const wait = this.#rolls() * this.#faults().delay; this.#order[way] = this.#order[way].then(() => pause(wait)).then(() => { if (this.#isOpen) go() }) }
+  #carry(way: 'up' | 'down', go: () => void): void {
+    const { lost, doubled, cut } = this.#faults(), roll = this.#rolls()
+    if (roll < cut) { this.#later(way, this.cut); return }
+    if (roll < cut + lost) return
+    this.#later(way, go)
+    if (roll < cut + lost + doubled) this.#later(way, go)
+  }
+}
+export class FaultyDoor implements Door {
+  readonly sent = new Set<string>()
+  readonly counts = { calls: 0, lostCalls: 0, lines: 0 }
+  readonly #key: string
+  readonly #where: () => Office
+  readonly #faults: () => Faults
+  readonly #rolls: () => number
+  readonly #lines = new Set<FaultyLine>()
+  constructor(key: string, seed: number, where: () => Office, faults: () => Faults) { this.#key = key; this.#rolls = seeded(seed); this.#where = where; this.#faults = faults }
+  cut(): void { for (const line of this.#lines) line.cut() }
+  readonly ask: Door['ask'] = async ({ method, path, body, type = 'application/json', connection }): Promise<Answered> => {
+    const { cut, delay } = this.#faults(), roll = this.#rolls()
+    this.counts.calls++
+    if (path === '/v1/edit' && typeof body === 'string') this.#notes(asked.exec(body))
+    await pause(this.#rolls() * delay)
+    if (roll < cut) { this.counts.lostCalls++; throw offline() }
+    const headers = { authorization: `Bearer ${this.#key}`, ...(body === undefined ? {} : { 'content-type': type }), ...(connection === undefined ? {} : { [connectionHeader]: connection }) }
+    const answer = await this.#where().http.fetch(new Request(`http://localhost:4100${path}`, { method, headers, ...(body === undefined ? {} : { body: typeof body === 'string' ? body : new Uint8Array(body) }) }), {}), bytes = new Uint8Array(await answer.arrayBuffer())
+    if (roll < 2 * cut) { this.counts.lostCalls++; throw offline() }
+    return { status: answer.status, header: (name) => answer.headers.get(name) ?? undefined, text: () => Promise.resolve(new TextDecoder().decode(bytes)), bytes: () => Promise.resolve(bytes) }
+  }
+  readonly dial = (_path: string, heard: Heard): Line => {
+    const line = new FaultyLine(this.#where(), heard, this.#rolls, this.#faults, (ended) => { this.#lines.delete(ended) })
+    this.counts.lines++
+    this.#lines.add(line)
+    return { send: (text) => { this.#notes(sentChange.exec(text)); line.send(text) }, close: line.close }
+  }
+  readonly whenBack = (): (() => void) => () => undefined
+  #notes(found: RegExpExecArray | null): void { if (found?.[1] !== undefined) this.sent.add(found[1]) }
+}

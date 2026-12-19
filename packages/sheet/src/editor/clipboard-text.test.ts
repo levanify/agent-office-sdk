@@ -16,3 +16,9 @@ it('S19 writes a table that keeps the exact number, its format and no page code'
   expect(html).toContain('1,235 &lt;b&gt;')
   expect(clipIn(html)).toBe('k1')
 })
+it('S19 a number that is not up to date carries its state, and no program gets it as a plain number', () => {
+  const html = tableOfCells('k1', [[{ text: '1,235 (out of date)', css: '', value: 1234.56, format: 'General', state: 'out_of_date', rows: 1, columns: 1 }]])
+  expect(html).toContain('data-ao-state="out_of_date"')
+  expect(html).toContain('>1,235 (out of date)<')
+  expect(html).not.toContain('x:num')
+})

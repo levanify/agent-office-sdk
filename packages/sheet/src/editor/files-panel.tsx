@@ -30,7 +30,7 @@ export function FilesPanel({ view }: Open): ReactNode {
     <Part title="Sources"><p className="ao-quiet">Say where a number comes from. The source stays with its cell</p><div className="ao-sides"><Press says="Add a source for the chosen cell" look="plain" off={off} onPress={() => { view.openDialog('source') }} /></div>
       {sources.length === 0 ? <Empty>No sources yet</Empty> : sources.slice(0, most).map((s) => <div key={s.id} className="ao-thread">
         <div className="ao-row"><button type="button" className="ao-link-words" disabled={s.place === gone} onClick={() => { view.goToPlace(s.at) }}>{s.place}</button><IconPress says="Remove this source" icon="bin" off={off} onPress={() => { view.edit([removeSource(s.id)], 'Remove a source') }} /></div>
-        {s.web === undefined ? null : <p><a href={s.web} target="_blank" rel="noreferrer">{s.web}</a></p>}{s.upload === undefined ? null : <p><button type="button" className="ao-link-words" onClick={() => { view.host.openFile(s.upload ?? '') }}>An uploaded file</button>{s.page === undefined ? '' : `, page ${s.page}`}</p>}
+        {s.web === undefined ? null : <p><a href={s.web} target="_blank" rel="noreferrer">{s.web}</a></p>}{s.upload === undefined ? null : <p><button type="button" className="ao-link-words" onClick={() => { view.host.openFile(s.upload ?? '', s.page === undefined ? undefined : `page ${s.page}`) }}>An uploaded file</button>{s.page === undefined ? '' : `, page ${s.page}`}</p>}
         {s.quote === undefined ? null : <blockquote>{s.quote}</blockquote>}{s.note === undefined ? null : <p>{s.note}</p>}<time className="ao-quiet" dateTime={s.when}>{when(s.when)}</time>
       </div>)}{sources.length > most ? <p className="ao-quiet">And {sources.length - most} more</p> : null}</Part>
   </>

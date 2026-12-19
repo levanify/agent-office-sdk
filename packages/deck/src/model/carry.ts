@@ -1,4 +1,4 @@
-import { UserText, type Context } from '@office/core'
+import { UserText, type ArtifactId, type Context } from '@office/core'
 import { element, elementsOf, isElement, mapElements, withAttributes, withChild, withChildren, type Element } from '@office/ooxml'
 import { addingPart, type DeckChange } from './changes.ts'
 import type { DeckReader } from './deck.ts'
@@ -7,7 +7,7 @@ import { layoutsOf } from './inherit.ts'
 import type { ShapeId } from './ids.ts'
 import { ownId } from './names.ts'
 import { order } from './order.data.ts'
-import { bytesPart, keptXml, treeOf, treePart, withRenamedTargets, type Part } from './parts.ts'
+import { bytesPart, isEmbedded, keptXml, treeOf, treePart, withRenamedTargets, type Part } from './parts.ts'
 import { kindOfRelation, readReference, referenceTo, referencesIn, relationTypes } from './relations.ts'
 import { isShape } from './shape-tree.ts'
 import { newName, newShapeId } from './targets.ts'
@@ -29,7 +29,7 @@ export function placeMedia(deck: DeckReader, bytes: Uint8Array, type: string, en
 }
 
 export interface Carried { readonly changes: readonly DeckChange[]; readonly renamed: ReadonlyMap<string, string> }
-export function carryParts(source: DeckReader, target: DeckReader, paths: readonly string[], context: Pick<Context, 'ids'>): Carried {
+export function carryParts(source: DeckReader, target: DeckReader, paths: readonly string[], context: Pick<Context, 'ids'>, origin?: ArtifactId): Carried {
   const renamed = new Map<string, string>(), changes: DeckChange[] = [], same = source === target
   const carry = (path: string): void => {
     const part = source.part(path)
@@ -45,7 +45,7 @@ export function carryParts(source: DeckReader, target: DeckReader, paths: readon
     renamed.set(path, next)
     for (const to of inside) carry(to)
     if (same) changes.push({ kind: 'copyPart', from: UserText.parse(path), path: UserText.parse(next), renamed: inside.flatMap((from) => { const to = renamed.get(from); return to === undefined ? [] : [{ from: UserText.parse(from), to: UserText.parse(to) }] }) })
-    else changes.push(addingPart(next, { ...part, relations: part.relations.map((r) => ({ ...r, target: r.external ? r.target : renamed.get(r.target) ?? r.target })), content: part.content.kind === 'bytes' ? part.content : { kind: 'tree', tree: withRenamedTargets(part.content.tree, renamed), original: undefined } }))
+    else changes.push(addingPart(next, { ...part, from: isEmbedded(part) ? part.from ?? origin : undefined, relations: part.relations.map((r) => ({ ...r, target: r.external ? r.target : renamed.get(r.target) ?? r.target })), content: part.content.kind === 'bytes' ? part.content : { kind: 'tree', tree: withRenamedTargets(part.content.tree, renamed), original: undefined } }))
   }
   for (const path of paths) carry(path)
   return { changes, renamed }

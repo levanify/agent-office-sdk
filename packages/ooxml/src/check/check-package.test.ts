@@ -81,4 +81,10 @@ describe('our own check of an Office file', () => {
     expect(checkPackage(packed(changed), packed(faulty)).every((f) => f.part === 'xl/worksheets/sheet2.xml')).toBe(true)
     expect(checkPackage(packed(changed), packed(faulty)).length).toBeGreaterThan(0)
   })
+  it('F09 sees one more fault of a kind that the same part already had, and one that went to another part', () => {
+    const merged = (n: number): string => `<mergeCells count="${n + 1}"><mergeCell ref="D1:E2"/>${'<mergeCell wide="1" ref="G7:H8"/>'.repeat(n)}`, sheet = whole['xl/worksheets/sheet1.xml'] ?? '', other = `<worksheet ${main}><sheetData/><mergeCells count="1"><mergeCell wide="1" ref="G7:H8"/></mergeCells></worksheet>`
+    const having = (n: number): Readonly<Record<string, string>> => ({ ...whole, 'xl/worksheets/sheet1.xml': sheet.replace('<mergeCells count="1"><mergeCell ref="D1:E2"/>', merged(n).replace('</mergeCells>', '')) })
+    const gained = (now: Readonly<Record<string, string>>, before: Readonly<Record<string, string>>): readonly string[] => checkPackage(packed(now), packed(before)).filter((f) => f.kind === 'unknown attribute').map((f) => f.part)
+    expect([gained(having(1), having(1)), gained(having(2), having(1)), gained({ ...whole, 'xl/worksheets/sheet2.xml': other }, having(1))]).toEqual([[], ['xl/worksheets/sheet1.xml'], ['xl/worksheets/sheet2.xml']])
+  })
 })

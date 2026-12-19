@@ -1,0 +1,14 @@
+{
+  "mistake": "When one edit of a request stopped with a fault, the edits before it stayed in the file",
+  "kind": "broken-undo",
+  "startedIn": "packages/core/src/changes/open-artifact.ts",
+  "couldHaveStopped": "test",
+  "serious": null,
+  "case": {
+    "file": "packages/core/src/changes/open-artifact.test.ts",
+    "name": "E01 does the same for edits that somebody else has prepared",
+    "failedWith": "AssertionError: expected [ 'first', 'second' ] to deeply equal [ 'first' ]"
+  },
+  "prevention": null,
+  "commit": "0a1d449"
+}

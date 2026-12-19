@@ -1,12 +1,11 @@
 import { columnLetters, quotedSheet } from '../model/address.ts'
-import { shownValue, type Cell, type Result, type Scalar } from '../model/cell.ts'
+import { doubtWords, shownValue, type Cell, type Doubt, type Result, type Scalar } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { affectedCells, cellAt, notCurrent, type Affected, type FormulaCell } from './affected-cells.ts'
 import { FormulaReads } from './formula-reads.ts'
 
 export type Copy = 'full' | 'clean' | 'numbers' | 'refresh'
-export type Doubt = 'may_be_old' | 'out_of_date' | 'missing'
 export interface NotCurrent { readonly sheet: SheetId; readonly place: string; readonly state: Doubt; readonly lastKnown: Scalar | undefined; readonly formulaRemoved: boolean; readonly noted: boolean }
 export interface CellNote { readonly row: number; readonly column: number; readonly text: string }
 export interface Leaving {
@@ -18,13 +17,12 @@ export interface Leaving {
 export const mostNotes = 2_000
 
 const missing = { error: '#N/A' } as const
-const words: Readonly<Record<Doubt, string>> = { may_be_old: 'may be old', out_of_date: 'out of date', missing: 'missing' }
 const doubtOf = (result: Result | undefined): Doubt => (result === undefined || result.state === 'calculated' || result.state === 'saved' ? 'may_be_old' : result.state)
 export const shownText = (value: Scalar): string => (value === null ? '' : typeof value === 'object' ? value.error : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : String(value))
 export function markedValue(cell: Cell): Scalar {
   if (!notCurrent(cell)) return shownValue(cell)
   const doubt = doubtOf(cell.result)
-  return doubt === 'missing' ? missing : `${shownText(shownValue(cell))} (${words[doubt]})`
+  return doubt === 'missing' ? missing : `${shownText(shownValue(cell))} (${doubtWords[doubt]})`
 }
 const valueOnly = (cell: Cell, value: Scalar): Cell => ({ ...cell, typed: value, formula: undefined, result: undefined, spilledFrom: undefined })
 const failed = (cell: Cell): Cell => ({ ...cell, typed: null, rich: undefined, result: { state: 'saved', value: missing } })
@@ -88,7 +86,7 @@ function onlyNumbers(book: WorkbookReader): Leaving {
     const row = sheet.rows.positionOf(rowKey), column = sheet.columns.positionOf(columnKey)
     if (row === undefined || column === undefined || !notCurrent(cell)) continue
     const state = doubtOf(cell.result)
-    list.push({ sheet: sheet.id, place: place(book, sheet.id, row, column), state, lastKnown: state === 'missing' ? undefined : shownValue(cell), formulaRemoved: cell.formula !== undefined, noted: false })
+    list.push({ sheet: sheet.id, place: place(book, sheet.id, row, column), state, lastKnown: state === 'missing' ? undefined : shownValue(cell), formulaRemoved: false, noted: false })
   }
   return { cell: (_sheet, _row, _column, cell) => (cell.formula === undefined && cell.spilledFrom === undefined ? cell : valueOnly(cell, markedValue(cell))), notes: new Map(), notCurrent: list, recalculate: false }
 }

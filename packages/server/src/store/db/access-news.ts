@@ -1,0 +1,58 @@
+import { Pool, type PoolClient } from 'pg'
+
+interface Heard { readonly changed: (organisation: string) => void; readonly hearsAgain: () => void; readonly report: (error: unknown) => void }
+type Hearing = { readonly state: 'deaf' } | { readonly state: 'hearing'; readonly client: PoolClient; readonly knownAt: number }
+const patience = 2_500
+
+export class AccessNews {
+  readonly #pool: Pool
+  readonly #heard: Heard
+  #hearing: Hearing = { state: 'deaf' }
+  #work: Promise<void> | undefined
+  #isClosed = false
+  constructor(address: string, heard: Heard) {
+    this.#heard = heard
+    this.#pool = new Pool({ connectionString: address, max: 1, connectionTimeoutMillis: 5_000, query_timeout: patience })
+  }
+  isDeaf(): boolean { return this.#hearing.state !== 'hearing' || performance.now() - this.#hearing.knownAt > patience }
+  listen(): Promise<void> {
+    if (this.#isClosed) return Promise.resolve()
+    return this.#work ??= (this.#hearing.state === 'hearing' ? this.#ask(this.#hearing.client) : this.#connect()).finally(() => { this.#work = undefined })
+  }
+  async #ask(client: PoolClient): Promise<void> {
+    const knownAt = performance.now()
+    try {
+      await client.query('select 1')
+      if (this.#isWith(client)) this.#hearing = { state: 'hearing', client, knownAt }
+    } catch (error) {
+      if (this.#isWith(client)) this.#lost(client)
+      throw error
+    }
+  }
+  async close(): Promise<void> {
+    this.#isClosed = true
+    await this.#work?.catch(this.#heard.report)
+    if (this.#hearing.state === 'hearing') this.#lost(this.#hearing.client)
+    await this.#pool.end()
+  }
+  async #connect(): Promise<void> {
+    let client: PoolClient | undefined
+    try {
+      client = await this.#pool.connect()
+      const its = client, knownAt = performance.now(), { report } = this.#heard
+      its.on('error', (error) => { if (this.#isWith(its)) { this.#lost(its); report(error) } })
+      its.on('notification', ({ payload }) => { if (payload !== undefined) this.#heard.changed(payload) })
+      await its.query('listen office_access')
+      this.#hearing = { state: 'hearing', client: its, knownAt }
+    } catch (error) {
+      client?.release(true)
+      throw error
+    }
+    this.#heard.hearsAgain()
+  }
+  #isWith(client: PoolClient): boolean { return this.#hearing.state === 'hearing' && this.#hearing.client === client }
+  #lost(client: PoolClient): void {
+    this.#hearing = { state: 'deaf' }
+    client.release(true)
+  }
+}

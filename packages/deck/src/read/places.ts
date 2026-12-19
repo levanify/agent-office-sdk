@@ -10,7 +10,7 @@ export function placeOf(deck: DeckReader, address: string): Place | undefined {
 }
 const settled = (place: string): string => {
   const [slide = '', shape, third = '', ...rest] = place.split('/')
-  if (shape?.startsWith('s_') !== true) return shape === 'notes' ? place : slide
+  if (shape?.startsWith('s_') !== true) return shape === 'notes' ? `${slide}/notes` : slide
   const inside = third === 'table' || third === 'text' ? rest : [third, ...rest], [first = '', second = ''] = inside
   return [slide, shape, ...(first.startsWith('w_') && second.startsWith('g_') ? inside.slice(0, 3) : first.startsWith('t_') ? [first] : [])].join('/')
 }

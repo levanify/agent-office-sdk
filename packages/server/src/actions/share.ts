@@ -1,5 +1,6 @@
 import { actions, isRefusal, refuse, type Refusal, type Role } from '@office/core'
 import { needs, notThere, rankOf, roleFrom } from '../access/roles.ts'
+import { restOf } from '../access/still-stands.ts'
 import type { Crossing } from '../artifacts/crossing.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
 import { accessChange } from '../store/access-change.ts'
@@ -9,7 +10,7 @@ import { workspace } from '../store/workspace.ts'
 import { sharing, type Reader } from '../store/together/sharing.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { newReadersSee } from './confirm.ts'
-import { carry, type Answer, type Call, type Carried } from './handler.ts'
+import { answered, carry, type Answer, type Call, type Carried } from './handler.ts'
 
 type Moving = { readonly kind: 'give'; readonly to: string; readonly role: Role } | { readonly kind: 'remove'; readonly from: string } | { readonly kind: 'restrict'; readonly on: boolean } | { readonly kind: 'move'; readonly to: string }
 interface Input { readonly id: string; readonly change: Moving; readonly changeId: string }
@@ -64,7 +65,7 @@ async function carryOut(work: Work, input: Input, opened: Opened | undefined): P
   await work.tx.tell(artifact.toWorkspace, { id, workspace: to.id })
   return `Move it to the workspace "${to.name}"`
 }
-const changed = (before: readonly Reader[], after: readonly Reader[]): readonly Crossing[] => {
+const changed = (before: readonly Reader[], after: readonly Reader[]): readonly Pick<Crossing, 'name' | 'detail'>[] => {
   const was = new Map(before.map((r) => [r.id, r.role])), now = new Map(after.map((r) => [r.id, r.role]))
   const gets = after.filter((r) => was.get(r.id) !== r.role).map((r) => ({ name: whoIs(r), detail: was.has(r.id) ? `will be ${String(roleFrom(r.role))} instead of ${String(roleFrom(was.get(r.id)))}` : `will be ${String(roleFrom(r.role))}. They cannot open it today` }))
   return [...gets, ...before.filter((r) => !now.has(r.id)).map((r) => ({ name: whoIs(r), detail: 'will not be able to open it any more' }))]
@@ -86,13 +87,12 @@ export const share = (): Carried => carry(actions.share, {
     const after = await readers(), items = changed(before, after), had = new Map(before.map((r) => [r.id, r.role])), more = new Set(after.filter((r) => r.role > (had.get(r.id) ?? 0)).map((r) => r.id))
     const seen = more.size === 0 ? [] : opened === undefined ? await crossingIn(work, input.id, more) : await newReadersSee(work, opened, more)
     if (isRefusal(seen)) return seen
-    call.confirmations.ask({ says: `${says}: "${opened?.row.title ?? space?.name ?? ''}"`, items: [...items, ...seen], belongsTo: input.id })
+    call.confirmations.ask({ says: `${says}: "${opened?.row.title ?? space?.name ?? ''}"`, items: [...items, ...seen], belongsTo: input.id, rests: [opened === undefined ? { id: input.id, role: 'editor' } : restOf(opened)] })
     const id = freshId('k')
     await work.tx.tell(accessChange.add, { id, about: input.id, approval: call.approved?.id ?? null, what: JSON.stringify({ ...input.change, people: items }) })
     work.later(() => { call.desk.accessChanged(call.who.organisation_id) })
     return finished(id)
   },
-  again: (_work, _call, _input, did) => Promise.resolve(finished(String(did['change']))),
 })
 async function crossingIn(work: Work, id: string, people: ReadonlySet<string>): Promise<readonly Crossing[] | Refusal> {
   const all: Crossing[] = [], files = await work.tx.all(sharing.inWorkspace, { workspace: id })
@@ -101,8 +101,8 @@ async function crossingIn(work: Work, id: string, people: ReadonlySet<string>): 
     const opened = work.file(file.id, 'main', 'source')
     const found = isRefusal(opened) ? opened : await newReadersSee(work, opened, people)
     if (isRefusal(found)) return found
-    all.push(...found.map((f) => ({ ...f, name: `${file.title}, ${f.name}` })))
+    all.push(...found.map((f) => ({ ...f, name: `${file.title}, ${f.name}`, files: [...f.files, file.id] })))
   }
   return all
 }
-const finished = (change: string): Answer => ({ body: { status: 'done', change }, did: { change } })
+const finished = (change: string): Answer => answered({ status: 'done', change }, [])

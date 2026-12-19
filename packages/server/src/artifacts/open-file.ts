@@ -1,6 +1,6 @@
 import { isRefusal, OpenArtifact, refuse, type ArtifactType, type Attempt, type CameBack, type Change, type ChangesAsked, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Returning, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch, type WhatChanged } from '@office/core'
 import type { Pages, PictureCutter, SeenPart } from '@office/draw'
-import type { CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, Written, Copy } from './served-type.ts'
+import type { CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, TrailOf, Written, Copy } from './served-type.ts'
 
 export interface OpenFile {
   readonly type: FileKind
@@ -40,15 +40,18 @@ export interface OpenFile {
   readonly whatIsLeft: (edit: StoredEdit) => StoredEdit | undefined
   readonly overWhatIsThere: (edit: StoredEdit) => StoredEdit | undefined
 }
-export interface EditListing { readonly name: string; readonly says: string; readonly role: EditRole; readonly refuses: readonly string[]; readonly input: ArtifactType<string, never, never>['edits'][number]['input']; readonly example: unknown }
+export interface EditListing { readonly name: string; readonly says: string; readonly role: EditRole; readonly refuses: readonly string[]; readonly input: ArtifactType<string, never, never>['edits'][number]['input']; readonly example: unknown; readonly isSaid: boolean }
 export interface Served {
   readonly name: FileKind
   readonly common: readonly string[]
   readonly endings: readonly string[]
   readonly edits: readonly EditListing[]
+  readonly records: readonly string[]
   readonly empty: (title: string) => Uint8Array
   readonly open: (snapshot: Uint8Array) => OpenFile
   readonly cameBack: ((how: Returning) => CameBack | Refusal) | undefined
+  readonly wentIn: (recorded: Recorded) => string | undefined
+  readonly trail: TrailOf
   readonly readOffice: (bytes: Uint8Array, name: string) => { readonly snapshot: Uint8Array; readonly notes: readonly string[] } | Refusal
 }
 export type Registry = ReadonlyMap<string, Served>
@@ -100,9 +103,12 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
     }
   }
   return Object.freeze({
-    name: type.name, common: type.common, endings: type.endings, readOffice: type.readOffice, cameBack: type.cameBack, open,
-    edits: type.core.edits.map((e) => ({ name: e.name, says: e.says, role: e.role, refuses: e.refuses, input: e.input, example: e.example })),
+    name: type.name, common: type.common, endings: type.endings, readOffice: type.readOffice, cameBack: type.cameBack, wentIn: type.wentIn ?? (() => undefined), trail: type.trail ?? (() => (place: Place) => place), open,
+    edits: type.core.edits.map((e) => ({ name: e.name, says: e.says, role: e.role, refuses: e.refuses, input: e.input, example: readyToSend(e.name, e.example), isSaid: true })),
+    records: [...type.core.edits, ...type.core.inverses].flatMap((s) => [s, ...s.older].map((o) => `${s.name} ${o.version}`)),
     empty: (title: string) => type.core.empty(title),
   })
 }
+export const saying = (types: readonly Served[], isSaid: (type: string, edit: string) => boolean): readonly Served[] => types.map((t) => ({ ...t, edits: t.edits.map((e) => ({ ...e, isSaid: isSaid(t.name, e.name) })) }))
+const readyToSend = (edit: string, example: unknown): unknown => ({ edit, ...(typeof example === 'object' ? example : {}) })
 export const registryOf = (types: readonly Served[]): Registry => new Map(types.map((t) => [t.name, t]))

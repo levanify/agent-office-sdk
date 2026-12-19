@@ -1,6 +1,6 @@
 import type { Cell } from '../model/cell.ts'
 import { wholeMerges } from './ground.ts'
-import { saysRule } from './input-rules.ts'
+import { InputRules } from '../calculator/input-rules.ts'
 import type { SheetView } from './sheet-view.ts'
 import type { Spot } from './states/choosing.ts'
 
@@ -14,7 +14,7 @@ export function reasonsAt(view: SheetView, { row, column }: Spot): readonly stri
   if (waits) says.push('Something this cell uses has just changed. The new result is on its way') ; else if (state !== undefined) says.push(state)
   if (note !== undefined) says.push(`${note.by === '' ? '' : `${note.by}: `}${note.text}`)
   for (const comment of marks.comments.get(key) ?? []) says.push(`${comment.byName}: ${comment.text}${comment.replies.length === 0 ? '' : ` (${comment.replies.length} more)`}`)
-  if (rule?.promptText !== undefined && rule.promptHidden !== true) says.push(`${rule.promptTitle === undefined ? '' : `${rule.promptTitle}: `}${rule.promptText}`); else if (rule !== undefined && rule.kind !== 'list') says.push(saysRule(book, sheet, rule, { row, column }))
+  if (rule?.promptText !== undefined && rule.promptHidden !== true) says.push(`${rule.promptTitle === undefined ? '' : `${rule.promptTitle}: `}${rule.promptText}`); else if (rule !== undefined && rule.kind !== 'list') says.push(`This cell takes ${new InputRules(book, sheet).says(rule, { row, column })}`)
   for (const link of sheet.parts.links) { const from = sheet.rows.positionOf(link.area.fromRow), to = sheet.rows.positionOf(link.area.toRow), left = sheet.columns.positionOf(link.area.fromColumn), right = sheet.columns.positionOf(link.area.toColumn); if (from !== undefined && to !== undefined && left !== undefined && right !== undefined && row >= from && row <= to && column >= left && column <= right) says.push(link.tip ?? `Link to ${link.to}`) }
   return says
 }

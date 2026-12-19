@@ -27,6 +27,7 @@ export class Connection {
   #revision = 0
   #place: string | undefined
   #unsure = 0
+  #later: readonly FromServer[] = []
   #queue: Promise<void> = Promise.resolve()
   #waiting = 0
   readonly #number: string
@@ -46,13 +47,18 @@ export class Connection {
     this.#queue = this.#queue.then(() => this.#hear(text, arrival)).catch((error: unknown) => { report(error); this.end() }).finally(() => { this.#waiting-- })
   }
   settled(): Promise<void> { return this.#queue }
+  tell(message: FromServer): void {
+    if (this.#unsure === 0 && !this.#rooms.isDeaf()) { this.say(message); return }
+    this.#later = [...this.#later, message]
+    if (this.#unsure === 0) this.unsure()
+  }
   say(message: FromServer): void { if (!this.#closed) this.#line.send(JSON.stringify(message)) }
   close(why: Extract<FromServer, { readonly kind: 'closed' }>['why']): void { this.say({ kind: 'closed', why }); this.end() }
-  end(): void {
+  end(lastHeard = this.#rooms.now): void {
     if (this.#closed) return
     this.#closed = true
     this.#line.close()
-    this.#rooms.left(this, this.#here)
+    this.#rooms.left(this, this.#here, lastHeard)
   }
 
   async #hear(text: string, arrival: Arrival): Promise<void> {
@@ -118,10 +124,11 @@ export class Connection {
     const no = await this.#rooms.look(here.key, here.artifact, here.branch, (opened, _who, missed) => {
       this.#unsure -= sure
       if (this.#unsure === 0 && (opened.role !== this.#role || opened.row.title !== this.#title || opened.held.revision !== this.#revision)) this.#welcome(opened, missed?.filter((c) => c.revision > this.#revision))
+      if (this.#unsure === 0) { const later = this.#later; this.#later = []; for (const message of later) this.say(message) }
     }, this.#revision)
     if (isRefusal(no)) this.#shut(no)
   }
-  #shut(no: Refusal): void { this.close(no.refused === 'moved' || no.refused === 'again' ? 'maintenance' : no.refused === 'deleted' ? 'deleted' : 'no_access') }
+  #shut(no: Refusal): void { this.close(['moved', 'again', 'took_too_long'].includes(no.refused) ? 'maintenance' : no.refused === 'deleted' ? 'deleted' : 'no_access') }
   #welcome(opened: Opened, missed: readonly Change[] | undefined): void {
     const { here } = this, { role, row, held } = opened
     if (here === undefined || role === undefined) return
@@ -141,7 +148,7 @@ export class Connection {
   heard(change: Change, file: OpenFile): void {
     const role = this.#role, here = this.#here
     if (this.#unsure > 0 || role === undefined || here === undefined || change.revision <= this.#revision) return
-    if (here.branch !== 'main' && here.who.person_id !== change.by) { this.unsure(); return }
+    if ((this.#rooms.isDeaf() && change.session !== here.id) || (here.branch !== 'main' && here.who.person_id !== change.by)) { this.unsure(); return }
     const turn = change.session === here.id ? this.#turns.get(change.changeId) : undefined, recorded = file.changeFor(change.recorded, role)
     if (turn !== undefined) this.#turns.delete(change.changeId)
     if (recorded === 'open it again') { this.close('restored'); return }

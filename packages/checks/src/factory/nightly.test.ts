@@ -4,7 +4,8 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { freshCopy, removeCopy, type Place } from '../../factory/closed/fresh-copy.ts'
 import { damagesIn, someOf, tryDamages } from '../../factory/nightly/damage.ts'
-import { measuresIn, worse, type Night } from '../../factory/nightly/measures.ts'
+import { whyNoBaseline } from '../../factory/nightly/last-release.ts'
+import { measuresIn, worse, worseThanRelease, type Night } from '../../factory/nightly/measures.ts'
 import { commandOn, damagesSince, inShort, lacking, reportsOf, runStep, type Done } from '../../factory/nightly/night.ts'
 import { steps, type Step } from '../../factory/nightly/steps.data.ts'
 import { readReport } from '../../factory/reports/form.ts'
@@ -33,6 +34,15 @@ describe('what gets worse slowly', () => {
   it('M07 compares no times of a busy computer, and still compares sizes', () => {
     expect(worse([night(20, 1200)], night(60, 1400, false)).map((w) => w.unit)).toEqual(['kB'])
     expect(worse([night(20, 1200, false)], night(60, 1200)).map((w) => w.unit)).toEqual([])
+  })
+  it('M07 compares with the last release too, so that a slow change of many nights is noticed', () => {
+    expect(worseThanRelease(night(20, 1200), night(30, 1300)).map((w) => [w.name, w.was, w.now, w.since])).toEqual([['speed: one edit', 20, 30, 'the last release'], ['speed: the page', 1200, 1300, 'the last release']])
+    expect([worseThanRelease(undefined, night(30, 1300)), worseThanRelease(night(20, 1200), night(21, 1201)), worseThanRelease(night(20, 1200, false), night(30, 1200))]).toEqual([[], [], []])
+  })
+  it('M07 keeps as a release only a whole and quiet night of committed code', () => {
+    const one: Step = { name: 'types', does: 'x', command: ['x'], minutes: 1, needs: [] }, done = (state: Done['state']): readonly Done[] => [{ step: one, state, minutes: 1, why: '', measures: [] }]
+    expect(whyNoBaseline({ done: done('passed'), steps: [one], unsaved: 0, quiet: true })).toEqual([])
+    expect([whyNoBaseline({ done: done('not run'), steps: [one], unsaved: 0, quiet: true }), whyNoBaseline({ done: [], steps: [one], unsaved: 0, quiet: true }), whyNoBaseline({ done: done('passed'), steps: [one], unsaved: 2, quiet: false })].map((why) => why.length)).toEqual([1, 1, 2])
   })
 })
 

@@ -1,4 +1,4 @@
-import { KeptXml } from '@office/core'
+import { KeptXml, type ArtifactId } from '@office/core'
 import { bytesOfText, canonicalXml, isElement, readXml, textOfBytes, withChildren, writeXml, type Element } from '@office/ooxml'
 import { withDeclaredNames, withoutOwn } from './names.ts'
 import { changeReferences, idsUsed, readReference, referenceTo, type PartRelation } from './relations.ts'
@@ -6,7 +6,7 @@ import { changeReferences, idsUsed, readReference, referenceTo, type PartRelatio
 export type PartContent =
   | { readonly kind: 'bytes'; readonly bytes: Uint8Array }
   | { readonly kind: 'tree'; readonly tree: Element; readonly original: Uint8Array | undefined }
-export interface Part { readonly type: string; readonly relations: readonly PartRelation[]; readonly content: PartContent; readonly loose: boolean; readonly relationsFile?: Uint8Array }
+export interface Part { readonly type: string; readonly relations: readonly PartRelation[]; readonly content: PartContent; readonly loose: boolean; readonly relationsFile?: Uint8Array; readonly from?: ArtifactId | undefined }
 
 export const keptXml = (tree: Element): KeptXml => KeptXml.parse(writeXml(tree, false))
 export const readKept = (xml: KeptXml): Element => readXml(xml)
@@ -25,6 +25,7 @@ const withReferences = (tree: Element, relations: readonly PartRelation[]): Elem
 export const treeOf = (part: Part): Element => (part.content.kind === 'tree' ? part.content.tree : withReferences(namedTree(part.content.bytes), part.relations))
 
 export const bytesPart = (type: string, bytes: Uint8Array, relations: readonly PartRelation[] = [], relationsFile?: Uint8Array): Part => ({ type, relations, content: { kind: 'bytes', bytes }, loose: false, ...(relationsFile === undefined ? {} : { relationsFile }) })
+export const isEmbedded = (part: Part): boolean => part.content.kind === 'bytes' && !part.type.endsWith('xml') && !/^(image|audio|video)\//.test(part.type)
 export const treePart = (type: string, tree: Element, relations: readonly PartRelation[] = []): Part => ({ type, relations, content: { kind: 'tree', tree, original: undefined }, loose: false })
 export function withTree(part: Part, tree: Element): Part {
   if (part.content.kind === 'tree') return { ...part, content: { ...part.content, tree } }
@@ -43,7 +44,7 @@ export function withRenamedTargets(tree: Element, renamed: ReadonlyMap<string, s
 }
 export function copyOfPart(part: Part, renamed: ReadonlyMap<string, string>): Part {
   const relations = part.relations.map((r) => ({ ...r, target: r.external ? r.target : renamed.get(r.target) ?? r.target }))
-  return { type: part.type, loose: false, relations, content: part.content.kind === 'bytes' ? part.content : { kind: 'tree', tree: withRenamedTargets(part.content.tree, renamed), original: undefined } }
+  return { type: part.type, loose: false, relations, from: part.from, content: part.content.kind === 'bytes' ? part.content : { kind: 'tree', tree: withRenamedTargets(part.content.tree, renamed), original: undefined } }
 }
 
 export interface WrittenPart { readonly bytes: Uint8Array; readonly relations: readonly PartRelation[] }

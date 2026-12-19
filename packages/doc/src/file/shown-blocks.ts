@@ -4,14 +4,13 @@ import { codeForAll, placeForAll } from '../model/field-codes.ts'
 import type { Formatting } from '../model/formatting.ts'
 import { finishedRun } from '../model/run-format.ts'
 import { fieldParts, type FieldParts } from '../model/shown-fields.ts'
+import type { CleanFor, ShownBlock, ShownMemory, Uses } from '../model/shown-memory.ts'
 import { idAttribute, setting, valueOf, wholeOf } from '../model/tree.ts'
 import { inTheText, isSeparator, isUnseenMath, withinCells, type Within } from '../model/what-is-drawn.ts'
 import { relationForAll } from './names-in-copies.ts'
 
-export type CleanFor = 'file' | 'screen'
-export interface Asked { readonly formatting: Formatting; readonly names: AllowedNames; readonly known: ReadonlySet<string>; readonly use: CleanFor; readonly pictures: (tree: Element) => Element }
-export interface Uses { readonly styles: ReadonlySet<string>; readonly lists: ReadonlySet<string>; readonly labels: ReadonlySet<string>; readonly places: ReadonlySet<string>; readonly marks: boolean }
-export interface ShownBlocks { readonly nodes: readonly Element[]; readonly uses: Uses }
+export interface Asked { readonly formatting: Formatting; readonly names: AllowedNames; readonly known: ReadonlySet<string>; readonly use: CleanFor; readonly pictures: (tree: Element) => Element; readonly memory: ShownMemory }
+export interface ShownStory { readonly tree: Element | undefined; readonly uses: Uses }
 
 const around: ReadonlySet<string> = new Set(['w:hyperlink', 'w:fldSimple', 'w:sdt', 'm:oMath', 'm:oMathPara']), outOfWay: ReadonlySet<string> = new Set(['w:smartTag', 'w:customXml'])
 const words: ReadonlySet<string> = new Set(['w:t', 'w:instrText', 'm:t']), separating: ReadonlySet<string> = new Set(['w:rPr', 'w:separator', 'w:continuationSeparator'])
@@ -47,7 +46,8 @@ class BlockFilter {
   readonly lists = new Set<string>()
   readonly labels = new Set<string>()
   readonly places = new Set<string>()
-  marks = false
+  #marks = false
+  get marks(): boolean { return this.#marks }
   constructor(roots: readonly Element[], asked: Asked) {
     this.#asked = asked
     this.#seen = look(roots, asked.formatting)
@@ -70,8 +70,8 @@ class BlockFilter {
       case 'w:object': return [element('w:pict', {}, this.many(elementsOf(e).filter((c) => c.name !== 'o:OLEObject'), e))]
       case 'w:ffData': return [withChildren(e, elementsOf(e).flatMap((c) => (c.name === 'w:ddList' ? [chosenOnly(c)] : c.name === 'w:checkBox' ? [c] : [])))]
       case 'w:pStyle': case 'w:rStyle': case 'w:tblStyle': if (this.#asked.formatting.sheet.style(e.attributes['w:val']) === undefined) return []; break
-      case 'w:bookmarkStart': this.marks = true; return [withAttributes(e, { 'w:name': placeForAll(e.attributes['w:name'] ?? '') })]
-      case 'w:bookmarkEnd': this.marks = true; return [e]
+      case 'w:bookmarkStart': this.#marks = true; return [withAttributes(e, { 'w:name': placeForAll(e.attributes['w:name'] ?? '') })]
+      case 'w:bookmarkEnd': this.#marks = true; return [e]
       
       case 'mc:AlternateContent': return this.#choice(e)
     }
@@ -118,7 +118,29 @@ class BlockFilter {
     return { name: p.name, attributes: kept, children: [...(properties.length === 0 ? [] : [element('w:pPr', {}, properties)]), ...inside] }
   }
 }
-export function shownBlocks(roots: readonly Element[], asked: Asked): ShownBlocks {
-  const filter = new BlockFilter(roots, asked), nodes = filter.many(roots, undefined).flatMap((e) => asked.names.clean(asked.pictures(e)) ?? []), { styles, lists, labels, places, marks } = filter
-  return { nodes, uses: { styles, lists, labels, places, marks } }
+const usesOf = ({ styles, lists, labels, places, marks }: Uses): Uses => ({ styles, lists, labels, places, marks })
+export function allUses(uses: readonly Uses[]): Uses {
+  const all = (of: (u: Uses) => ReadonlySet<string>): ReadonlySet<string> => { const out = new Set<string>(); for (const u of uses) for (const x of of(u)) out.add(x); return out }
+  return { styles: all((u) => u.styles), lists: all((u) => u.lists), labels: all((u) => u.labels), places: all((u) => u.places), marks: uses.some((u) => u.marks) }
+}
+const standsAlone = (block: Element): boolean => { for (const e of everyElement(block)) { if (e.name === 'w:fldChar') return false; for (const name in e.attributes) if (name.startsWith('r:')) return false } return true }
+function standingAlone(blocks: readonly Element[], asked: Asked): ReadonlySet<Element> {
+  const alone = new Set<Element>(), { memory, use } = asked
+  let open = 0
+  for (const block of blocks) {
+    if (open === 0 && (memory.has(use, block) || standsAlone(block))) { alone.add(block); continue }
+    for (const e of everyElement(block)) if (e.name === 'w:fldChar') open = Math.max(0, open + (e.attributes['w:fldCharType'] === 'begin' ? 1 : e.attributes['w:fldCharType'] === 'end' ? -1 : 0))
+  }
+  return alone
+}
+function shownAlone(block: Element, asked: Asked): ShownBlock {
+  const { looks } = asked.formatting
+  return asked.memory.block(asked.use, block, looks, () => { const filter = new BlockFilter([block], asked); return { looks, nodes: filter.one(block).flatMap((e) => asked.names.clean(asked.pictures(e)) ?? []), uses: usesOf(filter) } })
+}
+export function shownStory(root: Element, asked: Asked): ShownStory {
+  const container = root.name === 'w:document' ? child(root, 'w:body') : root, blocks = container === undefined ? [] : elementsOf(container), alone = standingAlone(blocks, asked), rest = new BlockFilter(blocks.filter((b) => !alone.has(b)), asked)
+  if (container === undefined) return { tree: undefined, uses: usesOf(rest) }
+  const bare = withChildren(container, []), [hull] = rest.one(container === root ? bare : withChildren(root, root.children.map((c) => (c === container ? bare : c)))), tree = hull === undefined ? undefined : asked.names.clean(asked.pictures(hull)), uses: Uses[] = []
+  const nodes = blocks.flatMap((block) => { if (!alone.has(block)) return rest.one(block).flatMap((e) => asked.names.clean(asked.pictures(e)) ?? []); const its = shownAlone(block, asked); uses.push(its.uses); return its.nodes })
+  return { tree: tree === undefined ? undefined : container === root ? withChildren(tree, nodes) : withChildren(tree, tree.children.map((c) => (typeof c !== 'string' && c.name === 'w:body' ? withChildren(c, nodes) : c))), uses: allUses([...uses, usesOf(rest)]) }
 }

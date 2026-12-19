@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { keyInCode } from '../access/move-code.ts'
 import { freshKey, printOf } from '../store/db/fresh.ts'
 import { beginCopying, CannotMove, closeForGood, keepSecrets, openAgain, readingOut, type MovingRow, type Source } from '../store/db/moving-out.ts'
-import { outsideListIn } from '../store/db/outside-list.ts'
+import { outsideListIn, type OutsidePlace } from '../store/db/outside-list.ts'
 import { travels, type Travels } from '../store/db/travelling.data.ts'
 import { archiveFile, keysFile, Paths, withPaths, type Begin, type End, type KeysInside, type KeysOutside, type Rows, type StoredFile } from './move-files.ts'
 import { ArchiveWriter, freshLock, piecesIn, sealedFor, type Kind } from './sealed-archive.ts'
@@ -119,5 +119,5 @@ export async function moveOut({ owner, files, organisation, to }: MoveOutOptions
   }
 }
 export const stayHere = (owner: string, organisation: string): Promise<void> => openAgain(owner, organisation)
-export const finishMove = ({ owner, outsideList, organisation, receipt }: { readonly owner: string; readonly outsideList: string; readonly organisation: string; readonly receipt: string }): Promise<string> =>
-  closeForGood(owner, organisation, receipt, (at) => outsideListIn(outsideList).write('moved', organisation, at))
+export const finishMove = ({ owner, outside, organisation, receipt }: { readonly owner: string; readonly outside: OutsidePlace; readonly organisation: string; readonly receipt: string }): Promise<string> =>
+  closeForGood(owner, organisation, receipt, outsideListIn(outside))

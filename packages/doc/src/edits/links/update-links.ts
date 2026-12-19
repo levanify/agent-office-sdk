@@ -12,7 +12,7 @@ export const updateLinks = defineEdit<DocReader, Doc>()({
   input: UpdateInput,
   resolve: (doc, input, context) => {
     const next = updatedLinks(doc, input, context, chartsRead(doc)), making = new Making(doc, context)
-    if (isRefusal(next)) return refuse('invalid', next.message)
+    if (isRefusal(next)) return refuse('invalid', next.message, undefined, next.old)
     const shown = next.links.filter((link) => showLink(making, link))
     const charts = next.charts ?? [], count = shown.length + charts.length
     return count === 0 ? refuse('invalid', 'Those linked numbers are not in the text any more') : making.steps([...shown.map((link) => ({ kind: 'link', id: link.id, link }) as const), ...charts.map((step) => ({ kind: 'chart', step }) as const)], count)

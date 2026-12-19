@@ -21,17 +21,19 @@ function heldAtZero(axis: Axis, seen: Extent | undefined): Axis {
   if (seen.least > 0) return axis.least === undefined && (axis.most === undefined || axis.most > 0) ? { ...axis, least: 0 } : axis
   return axis.most === undefined && (axis.least === undefined || axis.least < 0) ? { ...axis, most: 0 } : axis
 }
-function openedAtZero(axis: Axis, extent: () => Extent | undefined): Axis {
-  const seen = axis.least === 0 || axis.most === 0 ? extent() : undefined
-  if (seen === undefined) return axis
-  if (axis.least === 0 && seen.least < 0) return { ...axis, least: undefined }
-  return axis.most === 0 && seen.most > 0 ? { ...axis, most: undefined } : axis
+const extentIn = (plot: Plot | undefined, on: On): Extent | undefined => (plot?.kind !== 'axes' || plot[on] === undefined ? undefined : valueExtent(plot, on, false, asGaps))
+export function withNothingCut(after: Plot, before: Plot | undefined): Plot {
+  return onFilled(after, (axis, extent, on) => {
+    const seen = axis.least === 0 || axis.most === 0 ? extent() : undefined
+    if (seen === undefined) return axis
+    if (axis.least === 0 && seen.least < 0) return (extentIn(before, on)?.least ?? 0) < 0 ? axis : { ...axis, least: undefined }
+    return axis.most === 0 && seen.most > 0 && (extentIn(before, on)?.most ?? 0) <= 0 ? { ...axis, most: undefined } : axis
+  })
 }
-export const withNothingCut = (plot: Plot): Plot => onFilled(plot, openedAtZero)
 export function fromZero(after: Plot, before?: Plot): Plot {
   const open = new Set<On>()
   if (before !== undefined) onFilled(before, (axis, extent, on) => { const seen = extent(), isSet = axis.least !== undefined || axis.most !== undefined; if (axis.least !== 0 && axis.most !== 0 && (isSet || (seen !== undefined && liesCloseTogether(seen)))) open.add(on); return axis })
-  return onFilled(withNothingCut(after), (axis, seen, on) => (open.has(on) ? axis : heldAtZero(axis, seen())))
+  return onFilled(withNothingCut(after, before), (axis, seen, on) => (open.has(on) ? axis : heldAtZero(axis, seen())))
 }
 export function withPlot(chart: Chart | Refusal<Wrong>, change: (plot: Plot) => Plot): Chart | Refusal<Wrong> {
   if (isRefusal(chart)) return chart

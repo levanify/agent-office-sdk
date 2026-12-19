@@ -6,7 +6,7 @@ import type { FrameLocator, Page } from 'playwright-core'
 import { z } from 'zod'
 import type { Caller } from '../server/test-office.ts'
 import { hostPage, sandboxPage, strictest } from './chat-pages.data.ts'
-import { freePort, type Site, type Size, type Window } from './site.ts'
+import type { Site, Size, Window } from './site.ts'
 
 type Wire = NonNullable<Transport['onmessage']> extends (message: infer Message, ...more: never) => void ? Message : never
 type Asked = Parameters<NonNullable<AppBridge['oncalltool']>>[0]
@@ -25,10 +25,11 @@ const asWire = z.custom<Wire>((given) => typeof given === 'object' && given !== 
 const Meta = z.looseObject({ ui: z.looseObject({ resourceUri: z.string().startsWith('ui://') }) })
 export const said = (result: CallToolResult): Readonly<Record<string, unknown>> => z.record(z.string(), z.unknown()).parse(result.structuredContent)
 
-async function serving(page: string, rules: string | undefined, port: number): Promise<Server> {
-  const server = createServer((request, response) => { response.writeHead(request.url === '/favicon.ico' ? 404 : 200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...(rules === undefined ? {} : { 'content-security-policy': rules }) }).end(page) })
-  await new Promise<void>((go) => { server.listen(port, '127.0.0.1', go) })
-  return server
+interface Serving { readonly server: Server; readonly address: string }
+async function serving(page: () => string, rules: string | undefined): Promise<Serving> {
+  const server = createServer((request, response) => { response.writeHead(request.url === '/favicon.ico' ? 404 : 200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...(rules === undefined ? {} : { 'content-security-policy': rules }) }).end(page()) })
+  await new Promise<void>((go) => { server.listen(0, '127.0.0.1', go) })
+  return { server, address: `http://localhost:${z.object({ port: z.number() }).parse(server.address()).port}` }
 }
 
 export interface Shown extends Window {
@@ -50,16 +51,16 @@ export class ChatApp {
   readonly html: string
   private constructor(site: Site, client: Client, servers: readonly Server[], host: string, html: string) { this.#site = site; this.client = client; this.#servers = servers; this.#host = host; this.html = html }
   static async connect(site: Site, who: Caller): Promise<ChatApp> {
-    const client = new Client({ name: 'a-chat-app', version: '1.0.0' }), [hostPort, sandboxPort] = [await freePort(), await freePort()], host = `http://localhost:${hostPort}`, sandbox = `http://localhost:${sandboxPort}`
+    const client = new Client({ name: 'a-chat-app', version: '1.0.0' }), host: Serving = await serving(() => hostPage(sandbox.address), undefined), sandbox: Serving = await serving(() => sandboxPage(host.address), strictest)
     await client.connect(new StreamableHTTPClientTransport(new URL(`${site.address}/mcp`), { requestInit: { headers: { authorization: `Bearer ${who.key}` } } }))
     const open = (await client.listTools()).tools.find(({ name }) => name === 'open'), { contents: [page] } = Resource.parse(await client.readResource({ uri: Meta.parse(open?._meta).ui.resourceUri }))
-    return new ChatApp(site, client, [await serving(hostPage(sandbox), undefined, hostPort), await serving(sandboxPage(host), strictest, sandboxPort)], host, page?.text ?? '')
+    return new ChatApp(site, client, [host.server, sandbox.server], host.address, page?.text ?? '')
   }
   readonly call = async (name: string, args: Readonly<Record<string, unknown>>): Promise<CallToolResult> => await this.client.callTool({ name, arguments: { ...args } })
   async show(input: Readonly<Record<string, unknown>>, wishes: Wishes = {}): Promise<Shown> {
     const { can = everything, context = { theme: 'light' }, size = { width: 924, height: 1000 }, answers = (_: Asked, go: () => Promise<CallToolResult>) => go(), twice = false } = wishes
     const window = await this.#site.window(size), { page } = window, asked: string[] = [], opened: string[] = [], written: string[] = [], calls: Asked[] = [], sizes: Shown['sizes'][number][] = []
-    page.on('request', ({ url }) => { const to = url(); if (!to.startsWith('data:') && !/\/(sandbox\.html)?$/.test(to)) asked.push(to) })
+    page.on('request', (request) => { const to = request.url(); if (!to.startsWith('data:') && !/\/(sandbox\.html)?$/.test(to)) asked.push(to) })
     const result = await this.call('open', input), bridge = new AppBridge(null, { name: 'a-chat-app', version: '1.0.0' }, can, { hostContext: context }), wire = await wired(page, twice)
     if (can.serverTools !== undefined) bridge.oncalltool = async (params) => { calls.push(params); return answers(params, async () => await this.call(params.name, params.arguments ?? {})) }
     if (can.openLinks !== undefined) bridge.onopenlink = ({ url }) => { opened.push(url); return Promise.resolve({}) }

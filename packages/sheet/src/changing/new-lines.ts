@@ -11,7 +11,7 @@ import type { Recording } from './recording.ts'
 import { fillColumns } from './put-writes.ts'
 import { coming, Touches, type Coming } from './touching.ts'
 import type { Write } from './writes.ts'
-import { totalsOver } from './totals.ts'
+import { reachOf } from './reach-of-formulas.ts'
 
 const beside = (above: LineSize | undefined, below: LineSize | undefined): LineSize | undefined => {
   if (above === undefined) return undefined
@@ -53,7 +53,7 @@ export function openingRows(book: WorkbookReader, id: SheetId, before: RowKey, w
     const { above, below, at } = gap, filled = [...new Set(numbers(writes).map((w) => w.column))], places = filled.map((c) => sheet.columns.positionOf(c) ?? 0)
     touches.tables(sheet, (box) => box.fromRow < at && box.toRow + 1 >= at)
     touches.opens(above === undefined ? 'start' : placeOfRows(id, above), below === undefined ? 'end' : placeOfRows(id, below))
-    for (const total of totalsOver(book, sheet, places.map((c) => ({ fromRow: at - 1, toRow: at, fromColumn: c, toColumn: c })), 'across')) touches.joins(placeOfCell(total.sheet, total.row, total.column))
+    for (const total of reachOf(book).totalsOver(sheet.id, places.map((c) => ({ fromRow: at - 1, toRow: at, fromColumn: c, toColumn: c })), 'across')) touches.joins(placeOfCell(total.sheet, total.row, total.column))
     for (const column of filled) for (const row of [above, below]) if (row !== undefined) touches.uses(placeOfCell(id, row, column), 'meaning')
   }
   if (sheet !== undefined && gap !== undefined && writes.some((w) => namesUnit(w.content.typed))) {
@@ -69,7 +69,7 @@ export function openingColumns(book: WorkbookReader, id: SheetId, before: Column
     const { left, right, at } = gap, filled = [...new Set(numbers(writes).map((w) => w.row))], places = filled.map((r) => sheet.rows.positionOf(r) ?? 0)
     touches.tables(sheet, (box) => box.fromColumn < at && box.toColumn + 1 >= at)
     touches.opens(left === undefined ? 'start' : placeOfColumns(id, left), right === undefined ? 'end' : placeOfColumns(id, right))
-    for (const total of totalsOver(book, sheet, places.map((r) => ({ fromRow: r, toRow: r, fromColumn: at - 1, toColumn: at })), 'across')) touches.joins(placeOfCell(total.sheet, total.row, total.column))
+    for (const total of reachOf(book).totalsOver(sheet.id, places.map((r) => ({ fromRow: r, toRow: r, fromColumn: at - 1, toColumn: at })), 'across')) touches.joins(placeOfCell(total.sheet, total.row, total.column))
     for (const row of filled) for (const column of [left, right]) if (column !== undefined) touches.uses(placeOfCell(id, row, column), 'meaning')
   }
   touches.formulas(id, comingIn(writes).flatMap((c) => c.formula ?? []))

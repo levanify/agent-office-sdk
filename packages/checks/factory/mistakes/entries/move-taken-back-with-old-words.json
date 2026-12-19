@@ -1,0 +1,14 @@
+{
+  "mistake": "A move was recorded as a block taken out and put in again, so taking it back also took back what others had written in the block since",
+  "kind": "broken-undo",
+  "startedIn": "packages/doc/src/edits/blocks/move-blocks.ts",
+  "couldHaveStopped": "types",
+  "serious": "lost work",
+  "case": {
+    "file": "packages/checks/src/documents/two-people.test.ts",
+    "name": "E08 takes back a move, and keeps what was written in the paragraph since",
+    "failedWith": "AssertionError: expected [ 'Alpha', 'Beta' ] to deeply equal [ 'UPDATED', 'Beta' ]"
+  },
+  "prevention": null,
+  "commit": "0a1d449"
+}

@@ -1,6 +1,6 @@
 import { Amount, UserText, type KeptXml, type Place } from '@office/core'
 import { applyChartStep, Margin, type ChartStep, type HasMargin, type Link, type LinkId, type Media, type Source, type SourceId, type WordsThere, type WritesMargin } from '@office/draw'
-import { canonicalXml, elementsOf, everyElement, readXml, textOfBytes, withChildren, type Element, type Relation } from '@office/ooxml'
+import { canonicalXml, elementsOf, everyElement, readXml, textOf, textOfBytes, withChildren, type Element, type Relation } from '@office/ooxml'
 import { addressOf, anchorFor, readFootnotes } from './address.ts'
 import { base64 } from './base64.ts'
 import { whyNoComment } from './blocks-fit.ts'
@@ -13,11 +13,13 @@ import { PartPath, SlotKey, type BlockId } from './ids.ts'
 import { readInline, type Inline } from './inline.ts'
 import { countedLists, type CountedLists } from './list-labels.ts'
 import type { ListLabel } from './numbering.ts'
-import { referenceNumbers, settledNumbers, type Numbers, type SettledBlocks, type SettledNumbers } from './reference-numbers.ts'
+import { contentsNow, settledContents, type Contents } from './contents-now.ts'
+import { referenceNumbers, settledNumbers, type Numbers, type SettledBlocks, type SettledNumbers, type SettledStretch } from './reference-numbers.ts'
 import { relationTypes, treeIn, type Part } from './parts.ts'
 import { neighboursAt } from './neighbours.ts'
 import { holderOf, placeOfBlock } from './places.ts'
-import { KeptBytes, keptBlocks, keptXml, keyOf, markOfTree, readKept, type CarryStep, type Neighbours, type Step } from './steps.ts'
+import { KeptBytes, keptBlocks, keptXml, keyOf, markOfTree, readBlocks, readKept, type CarryStep, type Neighbours, type Step } from './steps.ts'
+import { ShownMemory } from './shown-memory.ts'
 import { Story, type StoryReader } from './story.ts'
 import { add, idOf, sameTree } from './tree.ts'
 import { Users } from './users.ts'
@@ -33,6 +35,7 @@ export interface DocReader extends HasMargin {
   readonly sections: readonly Section[]
   readonly footnotes: readonly BlockId[]
   readonly formatting: Formatting
+  readonly memory: ShownMemory
   readonly paths: readonly string[]
   readonly body: StoryReader
   readonly stories: readonly StoryReader[]
@@ -56,7 +59,8 @@ export interface DocReader extends HasMargin {
   readonly media: (path: string) => Media | undefined
   readonly chart: (path: string) => Element | undefined
 }
-export interface Holds { readonly fields: boolean; readonly bookmarks: boolean; readonly notes: boolean; readonly objects: boolean }
+export interface Holds { readonly fields: boolean; readonly bookmarks: boolean; readonly notes: boolean; readonly objects: boolean; readonly contents: boolean }
+interface Calculated { readonly numbers: Numbers; readonly contents: Contents }
 export interface DocStart {
   readonly title: string
   readonly savedTitle: string
@@ -64,10 +68,11 @@ export interface DocStart {
   readonly parts: ReadonlyMap<string, Part>
   readonly originals: ReadonlyMap<string, Uint8Array>
   readonly margin: Margin
+  readonly memory?: ShownMemory
 }
 
 const storyNames: ReadonlySet<string> = new Set(['w:document', 'w:hdr', 'w:ftr', 'w:footnotes', 'w:endnotes'])
-const nothing: Readonly<Holds> = { fields: false, bookmarks: false, notes: false, objects: false }
+const nothing: Readonly<Holds> = { fields: false, bookmarks: false, notes: false, objects: false, contents: false }
 const objects: ReadonlySet<string> = new Set(['w:drawing', 'w:pict', 'w:object'])
 interface Kept { readonly xml: KeptXml }
 interface Seat { readonly inside: BlockId; readonly after: BlockId | null }
@@ -80,6 +85,7 @@ export class Doc implements DocReader, WritesMargin {
   readonly savedTitle: string
   #title: string
   #version = 0
+  readonly memory: ShownMemory
   readonly #parts: Map<string, Part>
   readonly #originals: ReadonlyMap<string, Uint8Array>
   readonly #stories = new Map<string, Story>()
@@ -89,7 +95,7 @@ export class Doc implements DocReader, WritesMargin {
   readonly #users = new Users()
   #recording: Step[] | undefined
   readonly #kept = new Map<string, Element>()
-  #numbers: Numbers | undefined
+  #calculated: Calculated | undefined
   readonly #stood = new Map<BlockId, Element>()
   #formatting: { readonly version: number; readonly from: readonly (Element | undefined)[]; readonly value: Formatting } | undefined
   readonly #inside = new WeakMap<Element, readonly Element[]>()
@@ -97,6 +103,7 @@ export class Doc implements DocReader, WritesMargin {
   #blocks: { readonly version: number; readonly value: readonly Block[] } | undefined
   #paragraphs: { readonly version: number; readonly value: readonly Element[] } | undefined
   #counted: { readonly version: number; readonly value: Numbers } | undefined
+  #listed: { readonly version: number; readonly value: Contents } | undefined
   #listed: CountedLists | undefined
   #sections: { readonly version: number; readonly value: readonly Section[] } | undefined
   #footnotes: { readonly version: number; readonly value: readonly BlockId[] } | undefined
@@ -106,6 +113,7 @@ export class Doc implements DocReader, WritesMargin {
     this.savedTitle = start.savedTitle
     this.main = start.main
     this.margin = start.margin
+    this.memory = start.memory ?? new ShownMemory()
     this.#parts = new Map(start.parts)
     this.#originals = start.originals
     for (const [path, part] of start.parts) this.#tell(path, part)
@@ -162,10 +170,10 @@ export class Doc implements DocReader, WritesMargin {
   readonly holds = (block: Element): Holds => {
     const known = this.#holds.get(block)
     if (known !== undefined) return known
-    let { fields, bookmarks, notes, objects: drawn } = nothing
-    if (block.name === 'w:tbl') for (const part of elementsOf(block)) { const own = this.holds(part); fields ||= own.fields; bookmarks ||= own.bookmarks; notes ||= own.notes; drawn ||= own.objects }
-    else for (const e of everyElement(block)) if (e.name === 'w:fldChar' || e.name === 'w:fldSimple') fields = true; else if (e.name === 'w:bookmarkStart') bookmarks = true; else if (e.name.endsWith('noteReference')) notes = true; else if (objects.has(e.name)) drawn = true
-    const made = fields || bookmarks || notes || drawn ? { fields, bookmarks, notes, objects: drawn } : nothing
+    let { fields, bookmarks, notes, objects: drawn, contents } = nothing
+    if (block.name === 'w:tbl') for (const part of elementsOf(block)) { const own = this.holds(part); fields ||= own.fields; bookmarks ||= own.bookmarks; notes ||= own.notes; drawn ||= own.objects; contents ||= own.contents }
+    else for (const e of everyElement(block)) if (e.name === 'w:fldChar' || e.name === 'w:fldSimple') fields = true; else if (e.name === 'w:bookmarkStart') bookmarks = true; else if (e.name.endsWith('noteReference')) notes = true; else if (objects.has(e.name)) drawn = true; else if (e.name === 'w:instrText' && /\bTOC\b/i.test(textOf(e))) contents = true
+    const made = fields || bookmarks || notes || drawn ? { fields, bookmarks, notes, objects: drawn, contents } : nothing
     this.#holds.set(block, made)
     return made
   }
@@ -205,31 +213,42 @@ export class Doc implements DocReader, WritesMargin {
   readonly rename = (title: string): void => { const before = this.#title; this.#title = title; this.#did({ kind: 'title', title: UserText.parse(before) }) }
   readonly record = (change: () => void, failed: (back: readonly Step[]) => void = () => undefined): readonly Step[] => {
     const outer = this.#recording, mine: Step[] = []
-    this.#numbers ??= this.#count()
+    this.#calculated ??= { numbers: this.#count(), contents: this.#contents() }
     this.#recording = mine
     try { change() } catch (error) { this.#recording = undefined; failed([...mine]); throw error } finally { this.#recording = outer; this.#kept.clear() }
     return mine
   }
   readonly settle = (): SettledNumbers | undefined => {
-    const settled = this.#numbers === undefined ? undefined : settledNumbers(this, this.#numbers, this.#count(), this.#stood)
+    const was = this.#calculated, numbers = was === undefined ? undefined : settledNumbers(this, was.numbers, this.#count(), this.#stood), anchors = numbers === undefined ? [] : this.putSettled(numbers.after)
+    const contents = was === undefined ? undefined : settledContents(this, was.contents, this.#contents())
+    this.#calculated = undefined
     this.#stood.clear()
-    if (settled === undefined) { this.#numbers = undefined; return undefined }
-    const anchors = this.putSettled(settled.after)
-    return anchors.length === 0 ? settled : { ...settled, before: { ...settled.before, anchors } }
+    if (contents !== undefined) anchors.unshift(...this.putSettled(contents.after))
+    if (numbers === undefined && contents === undefined) return undefined
+    const blocks = { before: [...(contents?.before.blocks ?? []), ...(numbers?.before.blocks ?? [])], after: [...(numbers?.after.blocks ?? []), ...(contents?.after.blocks ?? [])] }
+    return { before: { ...contents?.before, blocks: blocks.before, ...(anchors.length === 0 ? {} : { anchors }) }, after: { ...contents?.after, blocks: blocks.after }, count: blocks.after.length + (contents?.after.stretches?.length ?? 0) }
   }
-  readonly putSettled = ({ blocks, anchors = [] }: SettledBlocks): readonly Anchor[] => {
+  readonly putSettled = ({ blocks, anchors = [], stretches = [], first }: SettledBlocks): Anchor[] => {
     const before: Anchor[] = [], put = (anchor: Anchor): void => { const had = setAnchor(this.margin, anchor); if (had !== undefined) before.push(had) }
+    if (first === 'stretches') stretches.forEach(this.#stretch)
     for (const { block, xml } of blocks) {
       const next = readKept(xml), now = this.find(block)
       if (now === undefined || markOfTree(now) !== markOfTree(next)) continue
       anchorsAfter(this, now, next).moved.forEach(put)
       this.storyOf(block)?.change(block, () => [next])
     }
+    if (first === undefined) stretches.forEach(this.#stretch)
     anchors.forEach(put)
-    this.#numbers = undefined
+    this.#calculated = undefined
     this.#stood.clear()
     this.#version++
     return before
+  }
+  readonly #stretch = ({ gone: [at, ...rest], xml }: SettledStretch): void => {
+    const story = at === undefined ? undefined : this.storyOf(at), holder = at === undefined ? undefined : story?.pathTo(at).at(-2) ?? story?.container, beside = holder === undefined ? [] : elementsOf(holder).map(idOf), from = beside.indexOf(at)
+    if (at === undefined || story === undefined || rest.some((id, i) => beside[from + i + 1] !== id)) return
+    for (const id of rest) story.change(id, () => [])
+    story.change(at, () => readBlocks(xml))
   }
   readonly change = (id: BlockId, change: (e: Element) => Element): void => {
     const story = this.#must(this.storyOf(id)), before = story.find(id)
@@ -340,6 +359,10 @@ export class Doc implements DocReader, WritesMargin {
   #count(): Numbers {
     if (this.#counted?.version !== this.#version) this.#counted = lasting(this.#version, referenceNumbers(this))
     return this.#counted.value
+  }
+  #contents(): Contents {
+    if (this.#listed?.version !== this.#version) this.#listed = lasting(this.#version, contentsNow(this))
+    return this.#listed.value
   }
 }
 const sharing = (before: unknown, next: unknown, users: number) => (before === undefined ? { shared: Amount.parse(users) } : next === undefined ? { shared: Amount.parse(0) } : {})

@@ -2,7 +2,8 @@ import { z } from 'zod'
 import { isOurCopy } from './known-copy.ts'
 
 const KeptValue = z.union([z.number(), z.string(), z.boolean()])
-export interface KeptCell { readonly value: z.infer<typeof KeptValue> | undefined; readonly format: string | undefined }
+const KeptState = z.enum(['may_be_old', 'out_of_date', 'missing'])
+export interface KeptCell { readonly state: z.infer<typeof KeptState> | undefined; readonly value: z.infer<typeof KeptValue> | undefined; readonly format: string | undefined }
 export interface HtmlCell { readonly text: string; readonly style: ReadonlyMap<string, string>; readonly rows: number; readonly columns: number; readonly kept: KeptCell | undefined }
 const copied = ['font-weight', 'font-style', 'text-decoration-line', 'text-decoration', 'color', 'background-color', 'background', 'text-align', 'vertical-align', 'font-size', 'font-family', 'white-space', 'mso-number-format', 'border-top', 'border-bottom', 'border-left', 'border-right'] as const
 
@@ -30,13 +31,20 @@ function textOf(cell: Element): string {
 }
 function keptIn(cell: Element): KeptCell | undefined {
   const said = cell.getAttribute('data-ao-value'), value = said === null ? undefined : valueIn(said)
-  return value === undefined && said !== null ? undefined : { value, format: cell.getAttribute('data-ao-format') ?? undefined }
+  return value === undefined && said !== null ? undefined : { value, format: cell.getAttribute('data-ao-format') ?? undefined, state: KeptState.safeParse(cell.getAttribute('data-ao-state')).data }
 }
 function valueIn(said: string): KeptCell['value'] {
   const refuse = (): undefined => undefined
   try { return KeptValue.safeParse(JSON.parse(said)).data } catch { return refuse() }
 }
-export function tableInHtml(html: string): readonly (readonly (HtmlCell | undefined)[])[] | undefined {
+const isHidden = (element: Element): boolean => /(^|;)\s*display\s*:\s*none/i.test(element.getAttribute('style') ?? '')
+function hiddenColumns(table: HTMLTableElement): ReadonlySet<number> {
+  const hidden = new Set<number>()
+  let at = 0
+  for (const column of table.querySelectorAll<HTMLTableColElement>('col')) for (let n = 0; n < Math.max(1, column.span); n++) { if (isHidden(column)) hidden.add(at); at++ }
+  return hidden
+}
+export function tableInHtml(html: string, { onlyShown = false }: { readonly onlyShown?: boolean } = {}): readonly (readonly (HtmlCell | undefined)[])[] | undefined {
   const page = new DOMParser().parseFromString(html, 'text/html'), table = page.querySelector('table')
   if (table === null) return undefined
   const isOurs = isOurCopy(table.getAttribute('data-ao-clip') ?? ''), rules = rulesIn(page), grid: (HtmlCell | undefined)[][] = []
@@ -51,5 +59,7 @@ export function tableInHtml(html: string): readonly (readonly (HtmlCell | undefi
       column += columns
     }
   }
-  return grid
+  if (!onlyShown) return grid
+  const lines = [...table.rows], columns = hiddenColumns(table)
+  return grid.filter((_, row) => { const line = lines[row]; return line === undefined || !isHidden(line) }).map((row) => Array.from(row).filter((_, column) => !columns.has(column)))
 }

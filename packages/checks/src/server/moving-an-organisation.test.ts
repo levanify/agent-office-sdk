@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { archiveFile, finishMove, forgetMovedIn, keysFile, moveIn, moveOut, newMoveKey, openMovedIn, People, peopleFile, stayHere, staysBehind, travels, type MovedIn, type Office } from '@office/server'
+import { archiveFile, finishMove, forgetMovedIn, keysFile, moveIn, moveOut, newMoveKey, openMovedIn, People, peopleFile, stayHere, staysBehind, travels, type MovedIn, type Office, type OutsidePlace } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { fillEveryKind } from '../access/both-filled.ts'
 import { Browser } from './browser.ts'
@@ -14,8 +14,8 @@ interface Filled { readonly its: Company; readonly ben: Caller; readonly cleo: C
 
 describe('moving an organisation', () => {
   let here: Place, there: Place, office: Office, next: Office, outside: string
-  const gone = (which: string): string => join(outside, `${which}.txt`)
-  const opens = (): void => { office = openOffice(here, { outsideList: gone('here') }); next = openOffice(there, { outsideList: gone('there') }) }
+  const gone = (which: string): OutsidePlace => ({ list: join(outside, `${which}.txt`), number: join(outside, `${which}-last`) })
+  const opens = (): void => { office = openOffice(here, { outside: gone('here') }); next = openOffice(there, { outside: gone('there') }) }
   const folder = (): Promise<string> => mkdtemp(join(outside, 'move-'))
   const asks = async ({ its }: Filled, code = own.code): Promise<void> => { good(await office.settings.askToMove(its.boss.key, code, new Date())); await here.database.ask('update move_out set goes_from = now() where organisation_id = $1', [its.id]) }
   const goesOut = ({ its }: Filled, to: string) => moveOut({ owner: here.database.owner, files: here.folder, organisation: its.id, to })
@@ -35,8 +35,8 @@ describe('moving an organisation', () => {
     return person.id
   }
   const reads = async (from: string): Promise<Extract<MovedIn, { readonly waitsFor: 'opening' }>> => { const done = await comesIn(from); if (done.waitsFor !== 'opening') throw new Error('The list is not filled in'); return done }
-  const finishes = ({ its }: Filled, receipt: string): Promise<string> => finishMove({ owner: here.database.owner, outsideList: gone('here'), organisation: its.id, receipt })
-  const starts = (from: string, { its }: Filled, opening: string) => openMovedIn({ owner: there.database.owner, from, organisation: its.id, opening, outsideList: gone('there') })
+  const finishes = ({ its }: Filled, receipt: string): Promise<string> => finishMove({ owner: here.database.owner, outside: gone('here'), organisation: its.id, receipt })
+  const starts = (from: string, { its }: Filled, opening: string) => openMovedIn({ owner: there.database.owner, from, organisation: its.id, opening, outside: gone('there') })
   const arrives = (email: string, at = next) => at.signIn.arrive({ issuer: 'https://own', subject: email, email, emailChecked: true, name: 'New name' })
   const signsIn = async (email: string, key: string): Promise<Caller> => {
     const { arrival } = await arrives(email), id = await next.signIn.acceptInvite(arrival, key)
@@ -222,7 +222,7 @@ describe('moving an organisation', () => {
     await approves(from, all)
     const { receipt } = await reads(from)
     await next.close()
-    next = openOffice(there, { outsideList: gone('there') })
+    next = openOffice(there, { outside: gone('there') })
     await next.listen({ port: 0 })
     await next.plans.look(its.id)
     await next.plans.run()
@@ -236,7 +236,7 @@ describe('moving an organisation', () => {
     await here.database.ask('drop function stops()')
     await here.database.ask('update organisation set closed_at = null, closed_for = null where id = $1', [its.id])
     await office.close()
-    office = openOffice(here, { outsideList: gone('here') })
+    office = openOffice(here, { outside: gone('here') })
     await office.listen({ port: 0 })
     expect(await ben.on(office).send('fetch', { id: plan, what: 'content' })).toMatchObject(shut)
     const opening = await finishes(all, receipt)
@@ -263,16 +263,16 @@ describe('moving an organisation', () => {
     const done = await back()
     if (done.waitsFor !== 'opening') throw new Error('The list is not filled in')
     await office.close()
-    office = openOffice(here, { outsideList: gone('here') })
+    office = openOffice(here, { outside: gone('here') })
     await office.listen({ port: 0 })
-    const opening = await finishMove({ owner: there.database.owner, outsideList: gone('there'), organisation: its.id, receipt: done.receipt })
-    const [first] = (await openMovedIn({ owner: here.database.owner, from, organisation: its.id, opening, outsideList: gone('here') })).filter((l) => l.email === 'boss@own.test')
+    const opening = await finishMove({ owner: there.database.owner, outside: gone('there'), organisation: its.id, receipt: done.receipt })
+    const [first] = (await openMovedIn({ owner: here.database.owner, from, organisation: its.id, opening, outside: gone('here') })).filter((l) => l.email === 'boss@own.test')
     const { arrival } = await arrives('boss@own.test', office), id = await office.signIn.acceptInvite(arrival, first?.key ?? '')
     expect(id).toBe(its.id)
     const boss = new Caller(office, good(await office.signIn.start(arrival, good(await office.signIn.choose(arrival, its.id)).print)).key)
     expect(await boss.lines(plan)).toEqual(['The second plan', '5'])
     await office.close()
-    office = openOffice(here, { outsideList: gone('here') })
+    office = openOffice(here, { outside: gone('here') })
     await office.listen({ port: 0 })
     expect(await boss.on(office).lines(plan)).toEqual(['The second plan', '5'])
   }, 180_000)

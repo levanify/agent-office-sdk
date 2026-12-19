@@ -6,6 +6,7 @@ import { runsOf } from '../model/axis.ts'
 import { ColumnKey, Index, RowKey, SheetId } from '../model/ids.ts'
 import { CellLink, Drawing, Filter, FormatRule, InputRule, Note, Page, Protection, SheetParts, Sparkline, Table, View } from '../model/sheet-parts.ts'
 import { CellStyle } from '../model/style.ts'
+import { wentFields } from './went.ts'
 import { Calculation, DefinedName, OutsideBook, visibilities } from '../model/workbook.ts'
 
 export const Content = record({ typed: Scalar.optional(), rich: RichText.optional(), formula: StoredFormula.optional(), result: Result.optional(), spilledFrom: record({ row: RowKey, column: ColumnKey }).optional() })
@@ -49,6 +50,7 @@ export const Step = z.lazy(() => z.discriminatedUnion('do', [
   record({ do: z.literal('results'), sheet: SheetId, cells: listOf(record({ row: RowKey, column: ColumnKey, value: Scalar.optional(), reads: UserText.optional() })) }),
   record({ do: z.literal('kept'), path: UserText, from: KeptXml.optional(), to: KeptXml.optional() }),
   record({ do: z.literal('sources'), items: listOf(swapOf(Source)) }),
+  record({ do: z.literal('went'), ...wentFields }),
 ]))
 export type Step = z.infer<typeof Step>
 export const Steps = record({ steps: listOf(Step) })

@@ -24,4 +24,13 @@ describe('marks of very many cells', () => {
     for (let row = 1; row <= 500; row++) expect(markNow(placeFrom(placeAt(file.reader, `Many!A${row * 40}`) ?? ''))).toBeDefined()
     expect(performance.now() - each).toBeLessThan(20_000)
   }, 400_000)
+  it('L03 says the same of cells that were deleted and came back, however their rows and columns are kept', () => {
+    const file = openSheet(calculated())
+    done(file.request([{ edit: 'addSheet', name: 'Back' }, { edit: 'setCells', at: 'Back!A1', values: Array.from({ length: 12 }, (_, row) => Array.from({ length: 12 }, (_2, column) => row * column + 1)) }], contextOf(), atNine))
+    const places = ['Back!2:3', 'Back!B:C', 'Back!A1:L12', 'Back!A2:L2', 'Back!C3'].map((address) => placeFrom(placeAt(file.reader, address) ?? '')), was = places.map((place) => markOf(file.reader, place))
+    for (const gone of [{ edit: 'deleteRows', rows: 'Back!2:3' }, { edit: 'deleteColumns', columns: 'Back!B:C' }, { edit: 'clearCells', range: 'Back!A2:L4' }]) {
+      file.takeBack(done(file.request([gone], contextOf(), atNine)))
+      expect(places.map((place) => markOf(file.reader, place)), gone.edit).toEqual(was)
+    }
+  })
 })

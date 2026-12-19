@@ -2,11 +2,15 @@ import { spawn } from 'node:child_process'
 import { createReadStream, createWriteStream } from 'node:fs'
 import { pipeline } from 'node:stream/promises'
 
-export interface PostgresTools { readonly program: string; readonly first: readonly string[] }
+export interface PostgresTools { readonly program: string; readonly first: readonly string[]; readonly settings?: Readonly<Record<string, string>> }
 export const toolsInContainer = (container = 'agent-office-db'): PostgresTools => ({ program: 'docker', first: ['exec', '--interactive', container] })
 
-async function carryOut({ program, first }: PostgresTools, args: readonly string[], file: { readonly from: string } | { readonly to: string }): Promise<void> {
-  const tool = spawn(program, [...first, ...args], { stdio: ['pipe', 'pipe', 'pipe'] }), said: string[] = []
+export function toolsBesideUs(owner: string): PostgresTools {
+  const { hostname, port, password } = new URL(owner)
+  return { program: 'env', first: [], settings: { PGHOST: hostname, PGPORT: port === '' ? '5432' : port, PGPASSWORD: decodeURIComponent(password) } }
+}
+async function carryOut({ program, first, settings }: PostgresTools, args: readonly string[], file: { readonly from: string } | { readonly to: string }): Promise<void> {
+  const tool = spawn(program, [...first, ...args], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, ...settings } }), said: string[] = []
   tool.stderr.setEncoding('utf8').on('data', (text: string) => { said.push(text) })
   const ended = new Promise<void>((done, failed) => {
     tool.once('error', failed)

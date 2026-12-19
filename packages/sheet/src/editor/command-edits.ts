@@ -61,7 +61,7 @@ export function fillFrom(view: SheetView, way: 'down' | 'right'): void {
   const pick = currentPick(view.state.choice), box = boxOfPick(pick), one = way === 'down' ? box.fromRow === box.toRow : box.fromColumn === box.toColumn
   const whole = one ? (way === 'down' ? { ...box, fromRow: Math.max(1, box.fromRow - 1) } : { ...box, fromColumn: Math.max(1, box.fromColumn - 1) }) : box
   if (one && (way === 'down' ? box.fromRow : box.fromColumn) === 1) return
-  view.edit([fillCells(addressOfBox(view, whole), way, 'copy', 1)], way === 'down' ? 'Fill down' : 'Fill right')
+  view.edit([fillCells(addressOfBox(view, whole), way, 'copy', 1)], way === 'down' ? 'Fill down' : 'Fill right', { lands: view.state.choice })
 }
 export function freeze(view: SheetView, at: { readonly rows: number; readonly columns: number }): void { view.edit([setSheetView(view.sheet.name, { frozenRows: at.rows, frozenColumns: at.columns })], at.rows === 0 && at.columns === 0 ? 'Unfreeze panes' : 'Freeze panes') }
 export function dataBox(view: SheetView): Box { return isOneCell(view.state.choice) ? regionAround(view.ground, view.state.choice.active) : withinUsed(view.ground, boxOfPick(currentPick(view.state.choice))) }

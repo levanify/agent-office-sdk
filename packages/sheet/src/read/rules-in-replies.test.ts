@@ -1,0 +1,22 @@
+import { expect, it } from 'vitest'
+import { atNine, calculated, contextOf, done, openSheet, type OpenSheet } from '../changing/on-the-rich-workbook.ts'
+import { changedPlaces } from './changed-places.ts'
+
+const context = contextOf()
+const notesOf = (file: OpenSheet, edit: object & { readonly edit: string }): readonly string[] => { const recorded = done(file.request([edit], context)); file.settle(atNine); return changedPlaces(file.reader, recorded, { read: new Set(), most: 20 }).notes }
+const ruled = (rule: object): OpenSheet => { const file = openSheet(calculated()); done(file.request([{ edit: 'setInputRule', range: 'Revenue!P1:P9', rule }], context)); return file }
+it('S25 tells an agent that a number it wrote breaks the rule of its cell, and what the cell takes', () => {
+  const notes = notesOf(ruled({ allow: 'formula', formula: '=P1>0' }), { edit: 'setCells', at: 'Revenue!P1', values: [[-1], [5], [-2]] }).join(' ')
+  expect(notes).toContain('Revenue!P1')
+  expect(notes).toContain('Revenue!P3')
+  expect(notes).toContain('P3>0')
+  expect(notes).not.toContain('Revenue!P2')
+})
+it('S25 tells it for a copy and for a result too, and keeps quiet when nothing breaks a rule', () => {
+  const file = ruled({ allow: 'wholeNumber', is: 'between', value: 1, and: 10 })
+  expect(notesOf(file, { edit: 'setCells', at: 'Revenue!P1', values: [[3]] })).toEqual([])
+  expect(notesOf(file, { edit: 'setCells', at: 'Revenue!P2', values: [['=P1*5']] }).join(' ')).toContain('Revenue!P2')
+  expect(notesOf(file, { edit: 'setCells', at: 'Revenue!R1', values: [[70]] })).toEqual([])
+  expect(notesOf(file, { edit: 'copyCells', from: 'Revenue!R1', to: 'Revenue!P5', what: 'values' }).join(' ')).toContain('Revenue!P5')
+  expect(notesOf(file, { edit: 'setStyle', range: 'Revenue!P5', font: { bold: true } })).toEqual([])
+})

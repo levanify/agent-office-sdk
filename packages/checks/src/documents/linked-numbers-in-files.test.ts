@@ -42,8 +42,9 @@ describe('a linked number in a file that Word saved', () => {
     expect(words(file)).toEqual(['Net debt 48.2USD', 'Last48.2'])
     const { links } = file.reader.margin, tags = JSON.stringify(file.reader.blocks.map((b) => b.element)).match(/office:l_\w+/g) ?? []
     expect(links).toHaveLength(2)
-    expect([...tags].sort()).toEqual(links.map((l) => `office:${l.id}`).sort())
-    expect(links.map((l) => file.reader.addressOf(l.at)?.slice(0, 11)).sort()).toEqual(['paragraph 1', 'paragraph 2'])
+    expect(new Set(tags)).toEqual(new Set(links.map((l) => `office:${l.id}`)))
+    expect(tags).toHaveLength(2)
+    expect(new Set(links.map((l) => file.reader.addressOf(l.at)?.slice(0, 11)))).toEqual(new Set(['paragraph 1', 'paragraph 2']))
     does(file, { edit: 'removeLink', at: 'paragraph 2' })
     expect(file.reader.margin.links).toHaveLength(1)
     expect(JSON.stringify(file.reader.blocks[1]?.element)).not.toContain('office:l_')

@@ -1,7 +1,7 @@
 import { plan } from '../store/plan.ts'
 import { ending, type Held } from '../store/together/ending.ts'
 import type { Database, OutsideList, Taken, Transaction } from '../store/together/transaction.ts'
-import { letterFor, type Letter } from './letters.ts'
+import { letterFor } from './letters.ts'
 import { days, isOver, locksAt, nextStep, type Ended } from './next-step.ts'
 import type { Payment, Plan, PlanOptions } from './plans.ts'
 
@@ -47,7 +47,7 @@ export class Looking {
     if (payment === undefined || held.plan === null) return 'the same'
     const paid = await this.#planOf(payment, organisation)
     if (paid !== undefined) return this.#goesOn(tx, organisation, held, paid)
-    if (held.closed_at !== null) return isOver(held.closed_at, now()) ? this.#goes(tx, organisation) : 'the same'
+    if (held.closed_at !== null) return isOver(held.closed_at, now()) ? this.#goes(tx) : 'the same'
     if (held.ends_at === null) { await tx.tell(ending.endPlan, { at: now() }); return 'the same' }
     const ended: Ended = { endsAt: held.ends_at, firstLetterAt: orUndefined(held.first_letter_at), lastLetterAt: orUndefined(held.last_letter_at) }
     switch (nextStep(ended, now())) {
@@ -63,7 +63,7 @@ export class Looking {
       await this.#answerOf((signal) => payment.close(organisation, signal))
       if (await this.#planOf(payment, organisation) !== undefined) throw new Error(`The payment company still has a plan for ${organisation}, which is closed`)
     }
-    return closedAt !== null && isOver(closedAt, this.#its.now()) ? this.#goes(tx, organisation) : 'the same'
+    return closedAt !== null && isOver(closedAt, this.#its.now()) ? this.#goes(tx) : 'the same'
   }
   async #goesOn(tx: Transaction, organisation: string, held: Held, { name, files, people, agentWork, requests }: Plan): Promise<'the same' | 'changed'> {
     await tx.tell(plan.put, { organisation, name, files, people, agentWork, requests, waits: false, endsAt: null })
@@ -71,7 +71,7 @@ export class Looking {
     await tx.tell(ending.reopen, { organisation, at: this.#its.now() })
     return 'changed'
   }
-  async #write(tx: Transaction, organisation: string, { name }: Held, which: Letter['which'], ended: Ended): Promise<'the same'> {
+  async #write(tx: Transaction, organisation: string, { name }: Held, which: 'first' | 'last', ended: Ended): Promise<'the same'> {
     const { options, origin, now } = this.#its, at = now(), to = (await tx.all(ending.administrators, {})).map(({ email }) => email)
     if (options?.letters === undefined || to.length === 0) return 'the same'
     const locks = locksAt(which === 'first' ? { ...ended, firstLetterAt: at } : { ...ended, lastLetterAt: at })
@@ -86,10 +86,8 @@ export class Looking {
     await tx.tell(ending.close, { why: 'ended', at: this.#its.now() })
     return 'changed'
   }
-  async #goes(tx: Transaction, organisation: string): Promise<'goes'> {
-    const at = this.#its.now()
-    await this.#its.outside?.write('deleted', organisation, at)
-    await tx.tell(ending.beginDeleting, { at })
+  async #goes(tx: Transaction): Promise<'goes'> {
+    await tx.tell(ending.beginDeleting, { at: this.#its.now() })
     return 'goes'
   }
   #planOf(payment: Payment, organisation: string): Promise<Plan | undefined> { return this.#answerOf((signal) => payment.planOf(organisation, signal)) }

@@ -6,9 +6,16 @@ import { arrivalWords, forgetArrivalWords, hereAfterSignIn } from '../hooks/page
 import { useConnection } from '../hooks/use-office.ts'
 import { useStore } from '../hooks/use-store.ts'
 import { useWork } from '../hooks/use-work.ts'
+import { AskForTrial, OpenTrial } from './trial.tsx'
 
 const shortest = 12
 export function SignIn({ again, why }: { readonly again: boolean; readonly why: string | undefined }): ReactNode {
+  const { ways } = useConnection(), known = useStore(ways), [trial, setTrial] = useState(() => arrivalWords().trial), [wants, setWants] = useState(false), days = known.state === 'ready' && !again ? known.value.trial?.days : undefined
+  if (trial !== undefined) return <OpenTrial word={trial} onLeave={() => { setTrial(undefined) }} />
+  if (wants && days !== undefined) return <AskForTrial days={days} onLeave={() => { setWants(false) }} />
+  return <WithAccount again={again} why={why} onTrial={days === undefined ? undefined : () => { setWants(true) }} />
+}
+function WithAccount({ again, why, onTrial }: { readonly again: boolean; readonly why: string | undefined; readonly onTrial: (() => void) | undefined }): ReactNode {
   const { session, ways } = useConnection(), known = useStore(ways), [words] = useState(arrivalWords), [isNew, setNew] = useState(words.key !== undefined || words.invite !== undefined), work = useWork()
   const [email, setEmail] = useState(words.email ?? ''), [password, setPassword] = useState(''), [name, setName] = useState(''), [key, setKey] = useState(words.key ?? words.invite ?? '')
   const linked = words.key !== undefined || words.invite !== undefined, joins = !isNew && words.invite !== undefined
@@ -26,7 +33,7 @@ export function SignIn({ again, why }: { readonly again: boolean; readonly why: 
     <p className="ao-brand"><Icon name="sheet" />Agent Office</p>
     <h1>{isNew ? 'Make your account' : joins ? 'Sign in to join' : again ? 'Sign in again' : 'Sign in'}</h1>
     {why !== undefined && !isNew ? <p className="ao-hint">{why}.</p> : again && !isNew ? <p className="ao-hint">Your session has ended. What you typed is kept here, and is saved after you sign in.</p> : null}
-    {known.state === 'ready' && known.value.length > 0 && words.key === undefined ? <><div className="ao-ways">{known.value.map((way) => <Company key={way.name} way={way} invite={words.invite} again={again} />)}</div><p className="ao-or">or</p></> : null}
+    {known.state === 'ready' && known.value.with.length > 0 && words.key === undefined ? <><div className="ao-ways">{known.value.with.map((way) => <Company key={way.name} way={way} invite={words.invite} again={again} />)}</div><p className="ao-or">or</p></> : null}
     {isNew && !linked ? <Labelled says="Key from your invitation or from the server"><input className="ao-input" value={key} required autoComplete="off" onChange={(event) => { setKey(event.currentTarget.value) }} /></Labelled> : null}
     <Labelled says="Email address"><input className="ao-input" type="email" required autoComplete="username" value={email} onChange={(event) => { setEmail(event.currentTarget.value) }} /></Labelled>
     {isNew ? <Labelled says="Your name"><input className="ao-input" required maxLength={300} autoComplete="name" value={name} onChange={(event) => { setName(event.currentTarget.value) }} /></Labelled> : null}
@@ -34,6 +41,7 @@ export function SignIn({ again, why }: { readonly again: boolean; readonly why: 
     <Wrong failure={work.failure} />
     <button type="submit" className="ao-press" data-look="main" disabled={work.busy}>{isNew ? 'Make the account' : 'Sign in'}</button>
     <Press says={isNew ? 'I have an account already' : 'I have a key or an invitation'} onPress={() => { setNew(!isNew); work.clear() }} />
+    {onTrial === undefined || linked ? null : <Press says="New here? Start a trial" onPress={onTrial} />}
   </form>
 }
 function Company({ way, invite, again }: { readonly way: Way; readonly invite: string | undefined; readonly again: boolean }): ReactNode {

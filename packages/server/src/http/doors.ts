@@ -4,6 +4,7 @@ import type { OwnApplications } from '../access/own-application.ts'
 import type { Pace } from '../access/pace.ts'
 import type { Settings } from '../access/settings.ts'
 import type { SignIn } from '../access/sign-in.ts'
+import type { Trials } from '../access/trials.ts'
 import type { SingleUse } from '../access/single-use.ts'
 import type { Desk } from '../actions/handler.ts'
 import type { Registry } from '../artifacts/open-file.ts'
@@ -14,6 +15,7 @@ import type { WhoUses } from '../access/who-uses.ts'
 export interface Doors {
   readonly desk: Desk
   readonly signIn: SignIn
+  readonly trials: Trials | undefined
   readonly settings: Settings
   readonly apps: ConnectedApps
   readonly ownApplications: OwnApplications

@@ -76,6 +76,7 @@ function touch(book: WorkbookReader, touches: Touches, step: Step): void {
     case 'kept': touches.writes(placeFrom(`kept/${step.path}`), 'content'); return
     case 'comments': touches.take(marginTouches(book, { comments: backTo(step.items.filter(({ from, to }) => !same({ ...from, at: '' }, { ...to, at: '' }))) })); for (const { from, to } of step.items) for (const c of [from, to]) if (c !== undefined) touches.uses(placeFrom(c.at), 'existence'); return
     case 'citedLinks': touches.take(marginTouches(book, { links: backTo(step.items) })); return
+    case 'went': return
     case 'sources': touches.take(marginTouches(book, { sources: backTo(step.items) })); return
   }
 }

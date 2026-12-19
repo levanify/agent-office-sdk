@@ -696,6 +696,8 @@ Charts live in `draw`, which cannot import `sheet`, yet a chart carries a small 
 
 **How we test it.** A script makes thousands of random chains of up to 30 chart edits, the situation you described. At least half start from charts that Office made, because editing an existing chart is where damage usually happens. Each file is saved, reopened and checked after every edit, because someone may download it at any step. Microsoft's validator reads every step of the fixed chains, and the last step of the random ones with a sample of the steps between. A sample is opened in PowerPoint, Excel and Word. When a chain fails, the script finds the shortest version that still fails, and we keep it as a permanent test. The details are in [unit 2.3](build-units.md#23-charts-your-review).
 
+`node packages/checks/run/long.mjs chart-uploaded-deck --seed 1 --steps 10000` plays long random chains of chart edits: on charts that we made and on uploaded ones, by one author and by two at once. Without a name it lists all runs. The tests run a few fixed seeds of each.
+
 **Known limits of charts.**
 
 - **LibreOffice shows one number format for all labels of an axis.** Years marked `2025A` and `2026E` stay numbers with a format for each point, as Office writes them. Our own pictures and PDFs show each mark. LibreOffice gives every year the first mark, so a forecast looks like an actual figure there.
@@ -709,7 +711,7 @@ Charts live in `draw`, which cannot import `sheet`, yet a chart carries a small 
 - **An average line over another average line**, saved on a sheet, comes back as an average of the numbers below both.
 - **A very large chart takes longer to edit.** With 30,000 points on a sheet one edit takes about a second. Charts with a few hundred points take milliseconds.
 - **We draw what the settings in the file say, as Excel does, also where the picture is poor.** An automatic value axis starts above zero, under columns too, when the smallest number is at least five sixths of the largest. That is [Microsoft's rule](https://mskb.pkisolutions.com/kb/214075). When Excel would do that to a new column, bar or area chart of ours, we write a minimum of 0 into it. Other charts start at zero by themselves and get no minimum.
-- **A minimum of 0 hides a negative number typed in Excel later.** Excel keeps the minimum, so it draws no column for it. When the file is opened here, or the number is changed here, the minimum goes away. A 0 that a person asked for looks the same in the file, and goes away too.
+- **A minimum of 0 hides a negative number typed in Excel later.** Excel keeps the minimum, so it draws no column for it. We then draw the same when the file is opened here. When the number is typed here, the minimum goes away. A 0 that a person asked for looks the same in the file, and goes away too.
 - **Blank cells and `#N/A` follow [Excel's own pictures](https://peltiertech.com/plot-blank-cells-na-in-excel-charts/), kind by kind.** For example, a stacked line or area always drops to zero. There is no setting in Excel for a gap there. Older versions of Excel, and LibreOffice, also drop a plain area to zero where the setting says "gap".
 
 We do not know these for certain, because no public source shows them:

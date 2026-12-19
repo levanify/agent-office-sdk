@@ -1,0 +1,14 @@
+{
+  "mistake": "When another range of a chart had more rows, a typed number of the chart moved to the row beside it",
+  "kind": "wrong-place",
+  "startedIn": "packages/draw/src/charts/placed-cells.ts",
+  "couldHaveStopped": "test",
+  "serious": "a wrong number",
+  "case": {
+    "file": "packages/checks/src/charts/rows-of-charts.test.ts",
+    "name": "H16 keeps a typed number with its row when a range elsewhere has more rows",
+    "failedWith": "AssertionError: expected [ '9', 'missing', 'missing' ] to deeply equal [ '8', '9', 'missing' ]"
+  },
+  "prevention": null,
+  "commit": "0a1d449"
+}

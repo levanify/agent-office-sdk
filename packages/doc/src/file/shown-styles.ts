@@ -2,7 +2,7 @@ import { child, childrenOf, elementsOf, withAttributes, withChildren, type Eleme
 import { isStandardStyle } from '../model/document-names.ts'
 import type { Formatting } from '../model/formatting.ts'
 import { valueOf } from '../model/tree.ts'
-import type { Uses } from './shown-blocks.ts'
+import type { Uses } from '../model/shown-memory.ts'
 
 export interface Kept { readonly styles: ReadonlySet<string>; readonly lists: ReadonlySet<string>; readonly counters: ReadonlySet<string>; readonly labels: ReadonlySet<string> }
 

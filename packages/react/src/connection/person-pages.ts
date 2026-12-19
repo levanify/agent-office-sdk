@@ -12,7 +12,7 @@ const PlanReply = giving({ plan: z.string().optional(), endsAt: z.string().optio
 const PeopleReply = giving({ people: z.array(giving({ ...Someone.shape, administrator: z.boolean().optional() })), teams: z.array(Organisation), members: z.array(giving({ team_id: z.string(), person_id: z.string() })), left: z.array(giving({ id: z.string(), name: z.string(), email: z.string() })).default([]) })
 const AccessReply = giving({ restricted: z.boolean().optional(), people: z.array(giving({ id: z.string(), name: z.string(), email: z.string().optional(), kind: z.string().optional(), role: z.enum(roles), from: z.string().optional() })) })
 const KeysReply = giving({ keys: z.array(giving({ id: z.string(), name: z.string(), kind: z.string().optional(), onlyReads: z.boolean(), startedAt: z.string().optional(), endsAt: z.string().optional(), thisOne: z.boolean().optional() })) })
-const WaysReply = giving({ with: z.array(giving({ name: z.string(), title: z.string(), address: z.string() })) })
+const WaysReply = giving({ with: z.array(giving({ name: z.string(), title: z.string(), address: z.string() })), trial: giving({ days: z.number() }).optional() })
 const SigningKeysReply = giving({ keys: z.array(giving({ id: z.string(), name: z.string(), madeBy: z.string(), madeAt: z.string() })) })
 const NewSigningKey = giving({ id: z.string(), algorithm: z.string(), issuer: z.string(), audience: z.string(), privateKey: z.string().optional() })
 const OwnerlessReply = giving({ files: z.array(giving({ id: z.string(), title: z.string() })) })
@@ -29,7 +29,9 @@ export type PlanAndUse = z.infer<typeof PlanReply>
 export type People = z.infer<typeof PeopleReply>
 export type Access = z.infer<typeof AccessReply>
 export type Key = z.infer<typeof KeysReply>['keys'][number]
-export type Way = z.infer<typeof WaysReply>['with'][number]
+export type Ways = z.infer<typeof WaysReply>
+export type Way = Ways['with'][number]
+export interface WantsTrial { readonly email: string; readonly name: string; readonly password: string; readonly organisation: string }
 export type SigningKey = z.infer<typeof SigningKeysReply>['keys'][number]
 export type NewSigningKey = z.infer<typeof NewSigningKey>
 export type Ownerless = z.infer<typeof OwnerlessReply>['files'][number]
@@ -51,6 +53,8 @@ export class PersonPages {
   readonly ticket = async (): Promise<string> => (await this.#post('/v1/ticket', {}, giving({ ticket: z.string() }))).ticket
   readonly signIn = (email: string, password: string): Promise<Arrival> => this.#arrive('/sign-in', { email, password })
   readonly begin = (key: string, email: string, name: string, password: string): Promise<Arrival> => this.#arrive('/sign-in/new', { key, email, name, password })
+  readonly askForTrial = async (wants: WantsTrial): Promise<void> => { await this.#post('/sign-in/trial', { ...wants }, Done) }
+  readonly openTrial = async (key: string): Promise<void> => { await this.#post('/sign-in/trial/open', { key }, Done) }
   readonly choose = async (organisation: string): Promise<void> => { await this.#post('/sign-in/organisation', { arrival: this.#came(), organisation }, Done) }
   readonly bringBack = async (organisation: string): Promise<void> => { await this.#post('/sign-in/back', { arrival: this.#came(), organisation }, Done) }
   readonly found = async (name: string): Promise<void> => { await this.#post('/sign-in/found', { arrival: this.#came(), name }, Done) }
@@ -71,7 +75,7 @@ export class PersonPages {
   readonly letBack = async (person: string): Promise<void> => { await this.#post(`/v1/people/${encodeURIComponent(person)}/back`, {}, Done) }
   readonly ownerless = async (): Promise<readonly Ownerless[]> => (await this.#get('/v1/ownerless', OwnerlessReply)).files
   readonly giveOwner = async (id: string, person: string): Promise<void> => { await this.#post(`/v1/ownerless/${encodeURIComponent(id)}`, { person }, Done) }
-  readonly ways = async (): Promise<readonly Way[]> => (await this.#get('/v1/sign-in', WaysReply)).with
+  readonly ways = (): Promise<Ways> => this.#get('/v1/sign-in', WaysReply)
   readonly invites = async (): Promise<readonly Invite[]> => (await this.#get('/v1/invites', InvitesReply)).invites.filter((invite) => invite.usedAt === undefined)
   readonly invite = async (email: string, administrator: boolean): Promise<string> => (await this.#post('/v1/invites', { email, administrator }, InviteReply)).url
   readonly endInvite = async (id: string): Promise<void> => { await this.#calls.send({ method: 'DELETE', path: `/v1/invites/${encodeURIComponent(id)}` }) }

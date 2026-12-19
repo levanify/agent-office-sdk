@@ -22,7 +22,7 @@ export async function readOutside(url: URL, internalHosts: readonly string[]): P
   if (first === undefined) return unreachable(host)
   if (!isInternal && !found.every(({ address }) => isOutside(address))) return refuse('not_allowed', `${host} is inside a private network, and we only read addresses that everybody can reach`)
   return new Promise((done) => {
-    const no = (): void => { done(unreachable(host)) }
+    const no = (error?: Error): void => { done(error?.name === 'TimeoutError' ? refuse('took_too_long', `${host} did not answer within ${patience / 1_000} seconds. Try again`) : unreachable(host)) }
     const asked = request({ host: first.address, servername: hostname, port: port === '' ? 443 : Number(port), path: `${pathname}${search}`, agent: false, signal: AbortSignal.timeout(patience), headers: { host, accept: 'application/json' } }, (answer) => {
       const parts: Uint8Array[] = [], isJson = /^application\/(?:[\w.-]+\+)?json\b/.test(answer.headers['content-type'] ?? '')
       let size = 0

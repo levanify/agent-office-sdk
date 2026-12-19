@@ -30,7 +30,7 @@ export function unusedEdges(sections: readonly Element[], evenPages: boolean): R
   const now = new Map<string, Element>(), used = new Set<Element>(), all: Element[] = []
   for (const section of sections) {
     for (const e of elementsOf(section)) if (edges.has(e.name)) { now.set(`${e.name} ${pagesOf(e)}`, e); all.push(e) }
-    for (const e of now.values()) if (pagesOf(e) === 'default' || (pagesOf(e) === 'first' ? switchOf(section, 'w:titlePg') === true : evenPages)) used.add(e)
+    for (const e of now.values()) if (pagesOf(e) === 'default' || (pagesOf(e) === 'first' ? switchOf(section, 'w:titlePg') === true : pagesOf(e) === 'even' && evenPages)) used.add(e)
   }
   return new Set(all.filter((e) => !used.has(e)))
 }

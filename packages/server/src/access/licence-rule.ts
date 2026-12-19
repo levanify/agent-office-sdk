@@ -41,5 +41,5 @@ export function noticeText(licence: Licence, { state, clock, time }: Standing, n
   return state === 'ending' ? `The licence of ${customer} goes until ${last}. After that, files can be opened and downloaded, and not changed. ${renew}` : undefined
 }
 
-const stops: ReadonlySet<ActionName> = new Set<ActionName>(['create', 'upload', 'edit', 'undo', 'merge'])
-export const changesFiles = (name: ActionName, input: unknown): boolean => stops.has(name) || (name === 'restore' && typeof input === 'object' && input !== null && 'revision' in input && input.revision !== undefined)
+const stops: ReadonlySet<string> = new Set<ActionName>(['create', 'upload', 'edit', 'undo', 'merge'])
+export const changesFiles = (name: string, input: unknown): boolean => stops.has(name) || (name === 'restore' && typeof input === 'object' && input !== null && 'revision' in input && input.revision !== undefined)

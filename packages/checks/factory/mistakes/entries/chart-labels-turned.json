@@ -1,0 +1,14 @@
+{
+  "mistake": "Two levels of chart labels were read across instead of down when one row was left to see",
+  "kind": "wrong-place",
+  "startedIn": "packages/draw/src/charts/placed-cells.ts",
+  "couldHaveStopped": "test",
+  "serious": null,
+  "case": {
+    "file": "packages/checks/src/charts/rows-of-charts.test.ts",
+    "name": "H03 keeps two levels of labels when one row is left to see",
+    "failedWith": "AssertionError: expected [ [ '', '2' ], [ 'Q2', 'missing' ] ] to deeply equal [ [ 'Q2', '2' ] ]"
+  },
+  "prevention": null,
+  "commit": "0a1d449"
+}

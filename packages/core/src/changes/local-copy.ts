@@ -3,6 +3,7 @@ import type { Refusal } from '../define/refusal.ts'
 import type { Context, RawEdit } from '../define/edit.ts'
 import { OpenArtifact, type Attempt } from './open-artifact.ts'
 import type { Change, Recorded, StoredEdit } from './change.ts'
+import { OldNumbers } from './old-numbers.ts'
 
 export interface Waiting { readonly turn: number; readonly base: number; readonly changeId: string; readonly recorded: Recorded; readonly says: string; readonly results: 'same' | 'behind' }
 export interface Lost { readonly turn: number; readonly changeId: string; readonly edits: readonly StoredEdit[]; readonly says: string; readonly reason: string; readonly message: string }
@@ -25,7 +26,9 @@ export class LocalCopy<Reader, Writer extends Reader> {
   get waiting(): readonly Waiting[] { return this.#waiting }
 
   edit(edits: readonly RawEdit[], context: Context, changeId: string, says: string, since = this.#revision): Waiting | Attempt {
-    return this.#wait(this.#file.request(edits, context, undefined, {}, this.#waiting.some((w) => w.results === 'behind') ? 'behind' : 'up to date'), changeId, says, since)
+    const old = new OldNumbers(edits, () => undefined), results = this.#waiting.some((w) => w.results === 'behind') ? 'behind' : 'up to date'
+    const recorded = old.through(context, (asked, its) => this.#file.request(asked, its, undefined, {}, results))
+    return this.#wait(recorded, changeId, `${says}${old.saidBy(context.authorName ?? 'somebody')}`, since)
   }
   again(edits: readonly StoredEdit[], changeId: string, says: string): Waiting | Attempt {
     return this.#wait(this.#file.accept(edits, undefined), changeId, says, this.#revision)

@@ -3,7 +3,7 @@ import { changeMargin, Margin, MarginChange } from '@office/draw'
 import { elementsOf, type Element } from '@office/ooxml'
 import type { ShownDoc } from '../file/shown-doc.ts'
 import { readSpot } from '../model/address.ts'
-import { applySteps } from '../model/apply-steps.ts'
+import { applySteps, checkSteps } from '../model/apply-steps.ts'
 import { base64 } from '../model/base64.ts'
 import { Doc, type DocReader } from '../model/doc.ts'
 import { PartPath, SlotKey, type BlockId } from '../model/ids.ts'
@@ -18,15 +18,15 @@ export function partsOf(doc: DocReader): ReadonlyMap<string, Part> {
   return new Map(doc.paths.flatMap((path): readonly (readonly [string, Part])[] => { const part = doc.part(path), tree = doc.tree(path); return part === undefined ? [] : [[path, tree === undefined ? part : { ...part, content: { kind: 'tree', tree } }]] }))
 }
 export function beforeIt(after: DocReader, { undo, resultsBefore }: Pick<Recorded, 'undo' | 'resultsBefore'>): Doc | undefined {
-  const { comments, links, sources } = after.margin, before = new Doc({ title: after.title, savedTitle: after.savedTitle, main: after.main, parts: partsOf(after), originals: new Map(), margin: new Margin({ comments, links, sources }) }), results = resultsBefore === undefined ? undefined : SettledBlocks.safeParse(resultsBefore)
+  const { comments, links, sources } = after.margin, before = new Doc({ title: after.title, savedTitle: after.savedTitle, main: after.main, parts: partsOf(after), originals: new Map(), margin: new Margin({ comments, links, sources }), memory: after.memory }), results = resultsBefore === undefined ? undefined : SettledBlocks.safeParse(resultsBefore)
+  if (results?.success === false) return undefined
+  if (results !== undefined) before.putSettled(results.data)
   for (const { edit, recorded } of undo) {
     const margin = edit === 'putMarginBack' ? MarginChange.safeParse(recorded) : undefined, steps = edit === 'putBack' ? Steps.safeParse(recorded) : undefined
     if (margin?.success === true) changeMargin(before, margin.data)
-    else if (steps?.success === true) applySteps(before, steps.data)
+    else if (steps?.success === true && checkSteps(before, steps.data) === undefined) applySteps(before, steps.data)
     else return undefined
   }
-  if (results?.success === false) return undefined
-  if (results !== undefined) before.putSettled(results.data)
   return before
 }
 
@@ -80,21 +80,21 @@ function slotsCompared(path: PartPath, before: Element, after: Element): readonl
   }
   return sameTree(made, after) ? steps : undefined
 }
-interface Steplist { readonly first: readonly Step[]; readonly then: readonly Step[]; readonly last: readonly Step[] }
+interface Steplist { readonly first: readonly Step[]; readonly blocks: readonly Step[]; readonly last: readonly Step[] }
 function partCompared(path: PartPath, one: Part | undefined, two: Part | undefined, before: DocReader, after: DocReader): Steplist | typeof again {
-  if (two === undefined) return { first: [], then: [], last: [{ kind: 'part', path, part: null }] }
-  if (one === undefined) return { first: [whole(path, two)], then: [], last: [] }
+  if (two === undefined) return { first: [], blocks: [], last: [{ kind: 'part', path, part: null }] }
+  if (one === undefined) return { first: [whole(path, two)], blocks: [], last: [] }
   const ids = new Map(two.relations.map((r) => [r.id, r])), had = new Map(one.relations.map((r) => [r.id, r])), gone = one.relations.filter((r) => !ids.has(r.id)), relations = two.relations.filter((r) => JSON.stringify(storedRelation(r)) !== JSON.stringify(had.has(r.id) ? storedRelation(had.get(r.id) ?? r) : undefined))
-  const related = { first: relations.map((r): Step => ({ kind: 'relation', path, id: SlotKey.parse(r.id), to: storedRelation(r) })), last: gone.map((r): Step => ({ kind: 'relation', path, id: SlotKey.parse(r.id), to: null })) }, all: Steplist = { first: [whole(path, two)], then: [], last: [] }
-  if (one.type !== two.type) return path === after.main ? again : all
-  if (one.content.kind === 'bytes' || two.content.kind === 'bytes') return one.content.kind === 'bytes' && two.content.kind === 'bytes' && sameBytes(one.content.bytes, two.content.bytes) ? { ...related, then: [] } : all
+  const related = { first: relations.map((r): Step => ({ kind: 'relation', path, id: SlotKey.parse(r.id), to: storedRelation(r) })), last: gone.map((r): Step => ({ kind: 'relation', path, id: SlotKey.parse(r.id), to: null })) }, all = (): Steplist => ({ first: [whole(path, two)], blocks: [], last: [] })
+  if (one.type !== two.type) return path === after.main ? again : all()
+  if (one.content.kind === 'bytes' || two.content.kind === 'bytes') return one.content.kind === 'bytes' && two.content.kind === 'bytes' && sameBytes(one.content.bytes, two.content.bytes) ? { ...related, blocks: [] } : all()
   const story = before.story(path), now = after.story(path)
   if (story !== undefined && now !== undefined) {
     const old = before.tree(path), next = after.tree(path), hull = (tree: Element): Element => ({ ...tree, children: tree.children.filter((c) => typeof c === 'string' || (c.name !== 'w:body' && !named(c))) })
-    return story.id === now.id && old !== undefined && next !== undefined && sameTree(hull(old), hull(next)) && sameLook(story.container, now.container) ? { ...related, then: blocksCompared(story.id, story.container, now.container) } : path === after.main ? again : all
+    return story.id === now.id && old !== undefined && next !== undefined && sameTree(hull(old), hull(next)) && sameLook(story.container, now.container) ? { ...related, blocks: blocksCompared(story.id, story.container, now.container) } : path === after.main ? again : all()
   }
   const slots = one.content.tree === two.content.tree ? [] : slotsCompared(path, one.content.tree, two.content.tree)
-  return slots === undefined ? all : { first: [...related.first, ...slots], then: [], last: related.last }
+  return slots === undefined ? all() : { first: [...related.first, ...slots], blocks: [], last: related.last }
 }
 function marginCompared(before: DocReader, after: DocReader, changed: ReadonlySet<BlockId>): { readonly steps: readonly Step[]; readonly comments: NonNullable<MarginChange['comments']> } {
   const isSame = (a: { readonly at: string }, b: { readonly at: string }): boolean => { const block = readSpot(b.at)?.block; return (a === b || JSON.stringify(a) === JSON.stringify(b)) && (block === undefined || !changed.has(block)) }
@@ -110,18 +110,18 @@ function marginCompared(before: DocReader, after: DocReader, changed: ReadonlySe
   }
 }
 export function seenChanges(recorded: Recorded, before: ShownDoc, after: ShownDoc): Recorded | typeof again {
-  const first: Step[] = [], then: Step[] = [], last: Step[] = []
+  const first: Step[] = [], blocks: Step[] = [], last: Step[] = []
   if (before.doc.main !== after.doc.main) return again
   for (const path of new Set([...before.doc.paths, ...after.doc.paths])) {
     const found = partCompared(PartPath.parse(path), before.doc.part(path), after.doc.part(path), before.doc, after.doc)
     if (found === again) return again
     first.push(...found.first)
-    then.push(...found.then)
+    blocks.push(...found.blocks)
     last.unshift(...found.last)
   }
-  const steps: Step[] = [...first.filter((s) => s.kind === 'part'), ...first.filter((s) => s.kind !== 'part'), ...then, ...last.filter((s) => s.kind !== 'part'), ...last.filter((s) => s.kind === 'part')]
+  const steps: Step[] = [...first.filter((s) => s.kind === 'part'), ...first.filter((s) => s.kind !== 'part'), ...blocks, ...last.filter((s) => s.kind !== 'part'), ...last.filter((s) => s.kind === 'part')]
   if (before.doc.title !== after.doc.title) steps.push({ kind: 'title', title: UserText.parse(after.doc.title) })
-  const changed = new Set(then.flatMap((s) => (s.kind === 'instead' ? [s.of] : s.kind === 'take' ? s.ids : s.kind === 'put' ? idsOf(elementsOf(after.doc.treeOf(s))) : []))), margin = marginCompared(before.doc, after.doc, changed)
+  const changed = new Set(blocks.flatMap((s) => (s.kind === 'instead' ? [s.of] : s.kind === 'take' ? s.ids : s.kind === 'put' ? idsOf(elementsOf(after.doc.treeOf(s))) : []))), margin = marginCompared(before.doc, after.doc, changed)
   steps.push(...margin.steps)
   if (after.uncut.size > 0) { const said = JSON.stringify(steps); if ([...after.uncut].some((name) => said.includes(name))) return again }
   const edits: readonly StoredEdit[] = [...(steps.length === 0 ? [] : [{ edit: 'putBack', version: 1, recorded: { steps } }]), ...(margin.comments.length === 0 ? [] : [{ edit: 'putMarginBack', version: 1, recorded: { comments: margin.comments } }])]

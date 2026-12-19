@@ -2,6 +2,8 @@ import { placeFrom, some, type NonEmpty, type Touch } from '@office/core'
 import { chartStepTouches } from '@office/draw'
 import { elementsOf, type Element } from '@office/ooxml'
 import { chartsRead } from './charts.ts'
+import { contentsThere } from './contents-lines.ts'
+import { listsStyleOf } from './contents.ts'
 import type { DocReader } from './doc.ts'
 import { bookmarkPlace, bookmarksUsed, lostAndMade } from './lost-contents.ts'
 import { afterNow } from './neighbours.ts'
@@ -69,8 +71,17 @@ function namesNeeded(doc: DocReader, step: Step): readonly Touch[] {
     ...[...bookmarksUsed(next)].flatMap((name): readonly Touch[] => (linked?.has(name) === true ? [] : [{ uses: bookmarkPlace(name), what: 'existence' }])),
   ]
 }
+const contentsPlace = 'contents'
+function contentsTouched(doc: DocReader, steps: readonly Step[]): readonly Touch[] {
+  const there = contentsThere(doc)
+  if (there.length === 0) return []
+  const inside = new Set(there.flatMap((c) => c.paragraphs).map(idOf)), last = new Set(there.map((c) => c.paragraphs.at(-1)).map((p) => (p === undefined ? undefined : idOf(p)))), levelOf = (p: Element): boolean => doc.formatting.paragraph(p).outline !== undefined || there.some((c) => listsStyleOf(doc, c.code, p))
+  const written = steps.flatMap((s) => (s.kind === 'instead' ? [s.of] : s.kind === 'take' || s.kind === 'move' ? s.ids : s.kind === 'put' && s.after !== null && !last.has(s.after) ? [s.after] : [])).filter((id) => inside.has(id))
+  const rests = steps.some((s) => (s.kind === 'slot' ? /^w:(style|num|abstractNum)\//.test(s.key) : [...(s.kind === 'instead' ? [doc.treeOf(s), doc.find(s.of)] : s.kind === 'put' ? elementsOf(doc.treeOf(s)) : s.kind === 'take' || s.kind === 'move' ? s.ids.map((id) => doc.find(id)) : [])].some((e) => e !== undefined && doc.paragraphsOf(e).some(levelOf))))
+  return [...written.map((id): Touch => ({ writes: placeFrom(`${contentsPlace}/${id}`), what: 'meaning' })), ...(rests ? [{ uses: placeFrom(contentsPlace), what: 'meaning' } as const] : [])]
+}
 export function touchesOf(doc: DocReader, { steps }: Steps): NonEmpty<Touch> {
   const made = new Set(steps.flatMap((s) => (s.kind === 'put' ? elementsOf(doc.treeOf(s)).flatMap(idsIn) : s.kind === 'part' && s.part?.xml !== undefined ? idsIn(doc.treeOf({ xml: s.part.xml })) : [])).filter((id) => doc.storyOf(id) === undefined))
-  const stays = staysUsed(doc, steps), { lost, made: named } = lostAndMade(doc, steps), all = [...steps.filter((s) => !stays(s)).flatMap((s) => [...touchesOfOne(doc, s, made), ...namesNeeded(doc, s)]), ...[...lost, ...named].map((place): Touch => ({ writes: place, what: 'existence' }))]
+  const stays = staysUsed(doc, steps), { lost, made: named } = lostAndMade(doc, steps), all = [...steps.filter((s) => !stays(s)).flatMap((s) => [...touchesOfOne(doc, s, made), ...namesNeeded(doc, s)]), ...[...lost, ...named].map((place): Touch => ({ writes: place, what: 'existence' })), ...contentsTouched(doc, steps)]
   return some([...new Map(all.map((t) => [JSON.stringify(t), t])).values()]) ?? [{ uses: titlePlace(), what: 'existence' }]
 }

@@ -1,3 +1,4 @@
+import type { OldNumber } from '@office/core'
 import { loadFormula, writeFormula } from '../calculator/formula-text.ts'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
 import { boxIn, cellsIn, contains, crosses } from '../model/boxes.ts'
@@ -15,7 +16,7 @@ import type { Content } from './step.ts'
 export type WriteReason = 'deleted' | 'not_allowed' | 'part_of_array' | 'part_of_sensitivity' | 'covered' | 'pivot' | 'linked'
 export const pasteReasons = ['deleted', 'not_allowed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'unsupported', 'unconfirmed', 'missing_number', 'in_the_way'] as const
 export const writeReasons = ['deleted', 'not_allowed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'unsupported', 'unconfirmed', 'missing_number'] as const
-export interface WhyNot<R extends string = WriteReason> { readonly reason: R; readonly message: string }
+export interface WhyNot<R extends string = WriteReason> { readonly reason: R; readonly message: string; readonly old?: readonly OldNumber[] }
 export interface Spot { readonly row: RowKey; readonly column: ColumnKey }
 
 export const nameOf = (sheet: SheetReader, box: Box): string => `${quotedSheet(sheet.name)}!${writeBox(box)}`

@@ -129,7 +129,7 @@ export class Making {
   }
   readonly linked = ({ artifact, address, format, oldIsFine }: LinkedNumber, look: Element | undefined, block: BlockId): Element | Refusal<'invalid'> => {
     const id = LinkId.parse(`l_${fresh(this.context)}`), link = linkFrom(this.context, { id, at: writeSpot({ block, inside: id }), artifact, address, format, oldIsFine })
-    if (isRefusal(link)) return refuse('invalid', link.message)
+    if (isRefusal(link)) return refuse('invalid', link.message, undefined, link.old)
     this.#after.push({ kind: 'link', id, link })
     return linkControl(id, this.number(), link.shown, look)
   }

@@ -11,7 +11,7 @@ import { Library, outcomeOf, type Outcome } from './library.ts'
 import type { Office } from './office.ts'
 import { LibraryLine } from './library-line.ts'
 import { Papers } from './papers.ts'
-import { PersonPages, type Access, type ApprovalShown, type Invite, type Key, type Me, type Ownerless, type People, type PlanAndUse, type SigningKey, type Way } from './person-pages.ts'
+import { PersonPages, type Access, type ApprovalShown, type Invite, type Key, type Me, type Ownerless, type People, type PlanAndUse, type SigningKey, type Ways } from './person-pages.ts'
 import { Scope, type Resource, type Shelf } from './resource.ts'
 import { Session } from './session.ts'
 import { isSaved, standing, type Finished } from './standing.ts'
@@ -52,7 +52,7 @@ export class Connection {
   readonly invites: Resource<readonly Invite[]>
   readonly signingKeys: Resource<readonly SigningKey[]>
   readonly ownerless: Resource<readonly Ownerless[]>
-  readonly ways: Resource<readonly Way[]>
+  readonly ways: Resource<Ways>
   readonly sources: Shelf<SourceFile>
   readonly access: Shelf<Access>
   readonly approvals: Shelf<readonly ApprovalShown[]>

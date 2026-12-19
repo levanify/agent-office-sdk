@@ -9,6 +9,7 @@ import { checkDocument } from './document-rules.ts'
 import { checkAnchors, checkShapeIds } from './drawing-rules.ts'
 import { OrderCheck } from './element-order.ts'
 import { found, type Fault, type Found } from './fault.ts'
+import { gainedFaults } from './gained-faults.ts'
 import { checkRelations, checkUsed, relationName } from './package-relations.ts'
 import { checkWorkbook } from './workbook-rules.ts'
 
@@ -58,13 +59,12 @@ function faultsIn(pkg: OfficePackage, unchanged: (path: string) => boolean): rea
   if (/presentationml|ms-powerpoint/.test(type)) return [...faults, ...checkDeck(pkg, main, parts.at)]
   return /wordprocessingml|ms-word/.test(type) ? [...faults, ...checkDocument(pkg, main, parts.at)] : [...faults, { part: main, ...found('wrong content type', main, 'This is no workbook, deck or document') }]
 }
-const keyOf = (f: Fault): string => `${f.kind}|${f.part}|${f.place}|${f.message.replace(/\. \d+ times$/, '')}`
 export function checkPackage(pkg: OfficePackage, before?: OfficePackage): readonly Fault[] {
   if (before === undefined) return faultsIn(pkg, () => false)
   const same = new Map<string, boolean>()
   const unchanged = (path: string): boolean => { const known = same.get(path) ?? sameBytes(pkg.bytes(path), before.bytes(path)); same.set(path, known); return known }
   const now = faultsIn(pkg, unchanged)
   if (now.length === 0) return now
-  const had = new Set(faultsIn(before, () => false).map(keyOf))
-  return now.filter((f) => !had.has(keyOf(f)))
+  const { fresh, spread } = gainedFaults(now, faultsIn(before, () => false))
+  return [...fresh, ...spread]
 }

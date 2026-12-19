@@ -117,7 +117,7 @@ export class WorkerPool implements Workshop {
       case 'failed': throw new Error(`The work "${name}" failed in a worker. The report before this says why`)
       case 'died': throw new Error(`A worker died during the work "${name}"`, { cause: ended.error })
       case 'starting': report(new Error(`A worker was not ready after ${secondsToStart} seconds. This computer has too much to do`)); return refuse('again', 'This server is very busy at the moment. Try again in a minute')
-      case 'stopped': return ended.by === 'closing' ? refuse('again', 'This server is stopping. Try again in a minute') : refuse('too_large', `This file is too large or too complicated for this server. We stopped after ${ended.by === 'time' ? `${seconds} seconds` : `${megabytes} MB of memory`}. Split it into smaller files, and try again`)
+      case 'stopped': return ended.by === 'closing' ? refuse('again', 'This server is stopping. Try again in a minute') : ended.by === 'time' ? refuse('took_too_long', `This took longer than ${seconds} seconds, so we stopped, and nothing was changed. The server may be busy at the moment. Try again. If this happens again, split the file into smaller ones`) : refuse('too_large', `This file is too large or too complicated for this server. We stopped after ${megabytes} MB of memory. Split it into smaller files, and try again`)
     }
   }
   readonly close = async (): Promise<void> => {

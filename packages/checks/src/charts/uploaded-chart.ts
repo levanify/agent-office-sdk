@@ -83,6 +83,10 @@ export const chartIn = {
   text: (chart: object = {}, linked?: Context['linked']): ChartAtWork => started(inText, chart, linked),
   sheet: (chart: object = {}, linked?: Context['linked']): ChartAtWork => started(onSheet, chart, linked),
 } as const
+const standing = <Reader, Writer extends Reader>(kind: Kind<Reader, Writer>, file: Uint8Array, name: string): ChartAtWork => atWork({ ...kind, names: [name] }, kind.type.save(kind.read(file)), shelfContext(undefined))
+export const chartInFile = {
+  deck: (file: Uint8Array, name: string): ChartAtWork => standing(inDeck, file, name), text: (file: Uint8Array, name: string): ChartAtWork => standing(inText, file, name), sheet: (file: Uint8Array, name: string): ChartAtWork => standing(onSheet, file, name),
+} as const
 export const inXml = (change: (text: string) => string): Alter => (pack, chart) => { const before = pack.text(chart) ?? '', next = change(before); if (next === before) throw new Error('Nothing in the chart was changed'); pack.setBytes(chart, new TextEncoder().encode(next)) }
 export const inWorkbook = (change: (book: OfficePackage) => void): Alter => (pack, chart) => {
   const path = pack.relations(chart).find((r) => r.type.endsWith('/package'))?.target, book = path === undefined ? undefined : pack.bytes(path)

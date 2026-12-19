@@ -1,0 +1,13 @@
+import type { LongRun } from './frame.ts'
+
+type Named = Readonly<Record<string, LongRun>>
+const groups: Readonly<Record<string, () => Promise<Named>>> = {
+  sheet: async () => (await import('./sheet-runs.ts')).sheetRuns,
+  deck: async () => (await import('./deck-runs.ts')).deckRuns,
+  doc: async () => (await import('./doc-runs.ts')).docRuns,
+  chart: async () => (await import('./chart-runs.ts')).chartRuns,
+  merge: async () => (await import('./merge-runs.ts')).mergeRuns,
+  server: async () => (await import('./server-runs.ts')).serverRuns,
+}
+export const listRuns = async (): Promise<Named> => Object.assign({}, ...await Promise.all(Object.values(groups).map((group) => group())))
+export async function findRun(name: string): Promise<LongRun | undefined> { return (await groups[name.split('-')[0] ?? '']?.())?.[name] }

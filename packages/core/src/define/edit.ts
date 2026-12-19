@@ -4,7 +4,7 @@ import type { Touch } from './place.ts'
 import type { Address, Amount, ArtifactId, NonEmpty, UserText } from './ids.ts'
 import { fixed } from './fixed.ts'
 import { problemWith } from './input-problem.ts'
-import { frozen, isRefusal, refuse, type Refusal } from './refusal.ts'
+import { frozen, isRefusal, refuse, type OldNumber, type Refusal } from './refusal.ts'
 import { unbroken, type OlderShape } from './older-shape.ts'
 
 export type EditRole = 'commenter' | 'editor'
@@ -24,16 +24,18 @@ export interface LinkedRange {
   readonly shown: readonly (readonly string[])[]
   readonly old: boolean
 }
+export interface OtherFile { readonly file: unknown; readonly allMayEdit: (artifact: string) => boolean }
 export interface Context {
   readonly ids: { readonly next: () => string }
   readonly author: string
   readonly authorName?: string
   readonly isOwner?: boolean
   readonly now: string
-  readonly linked: (artifact: string, address: string) => LinkedRange | undefined
+  readonly linked: (artifact: string, address: string, since?: number) => LinkedRange | 'gone' | undefined
   readonly upload: (id: string) => Uint8Array | undefined
-  readonly source?: (artifact: string, revision: number) => unknown
+  readonly source?: (artifact: string, revision: number) => OtherFile | undefined
   readonly leaveToServer?: () => void
+  readonly letStand?: (old: OldNumber) => void
   readonly later?: readonly RawEdit[]
 }
 export interface RawEdit { readonly edit: string; readonly [field: string]: unknown }

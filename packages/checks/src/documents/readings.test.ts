@@ -65,10 +65,12 @@ describe('what a viewer gets', () => {
     expect(openSnapshot(snapshotFor(file.reader, 'commenter')).margin.comments.map((c) => c.text)).toEqual(['Why?'])
     expect(searchEntries(file.reader).filter((e) => e.text.includes('secret')).map((e) => e.role)).toEqual(['editor'])
   })
-  it('P11 sends a viewer the change itself, or asks for a new copy when it may hold something hidden', () => {
+  it('P11 sends a viewer what changed in the words that are shown, and nothing else', () => {
     const file = from(hidden), open = sample()
     expect(changeFor(does(open, { edit: 'setText', at: 'paragraph 4', text: 'Plain' }), 'viewer', open.reader)).toMatchObject({ undo: [] })
-    expect(changeFor(does(file, { edit: 'setTextStyle', at: 'paragraph 1', style: { bold: true } }), 'viewer', file.reader)).toBe('open it again')
+    const styled = JSON.stringify(changeFor(does(file, { edit: 'setTextStyle', at: 'paragraph 1', style: { bold: true } }), 'viewer', file.reader))
+    expect(styled).toContain('w:b')
+    expect(['secret', '10%', 'Ann'].filter((x) => styled.includes(x))).toEqual([])
     expect(changeFor(does(open, { edit: 'addComment', at: 'paragraph 4', text: 'Only for some' }), 'viewer', open.reader)).toMatchObject({ edits: [] })
   })
   it('P10 remembers which document a comment was first written in, and leaves it out of a copy by a viewer', () => {

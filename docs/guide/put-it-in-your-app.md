@@ -2,18 +2,18 @@
 
 The workspace is a React component. It shows files with tabs, editors, comments, history and sharing, next to whatever your app has, such as a chat. It talks to our server, which you run yourself. See [run-it.md](run-it.md).
 
-You need React 19.2 or newer and a bundler, such as Vite.
+This page builds a small app from an empty folder: our server, your own server that signs people in, a first spreadsheet, and a page that shows it beside a chat. You need Node 22.23 or newer, pnpm 10 and Docker.
 
 ## Get the packages
 
 The packages are not on npm yet. They are archives, made in this repository with:
 
-```sh
+```
 pnpm --filter @office/app build
 node packaging/packages.mjs
 ```
 
-Copy `packaging/dist/archives` into your project. Your own code needs two of the packages, and those need the others. Because they do not come from npm, pnpm has to be told where the others are, in `pnpm-workspace.yaml`:
+Make an empty folder, and copy `packaging/dist/archives` into it, with its name. All commands from here on are for that folder. Because the packages do not come from npm, pnpm has to be told where they are. Save this as `pnpm-workspace.yaml`:
 
 ```yaml
 overrides:
@@ -25,7 +25,7 @@ overrides:
   "@office/doc": file:archives/office-doc-0.1.0.tgz
 ```
 
-This is `package.json`:
+Save this as `package.json`:
 
 ```json
 {
@@ -49,11 +49,44 @@ This is `package.json`:
 }
 ```
 
-Then run `pnpm install`. Leave out `@office/server` if you run the server as a container.
+Save this as `tsconfig.json`:
 
-## Run the server from your own code
+```json
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "module": "nodenext",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node", "vite/client"]
+  }
+}
+```
 
-You need an empty Postgres 16 database, and its owner. This is the whole server:
+Then:
+
+```sh
+pnpm install
+```
+
+## Run our server
+
+If you run our container, skip this part. Set `OFFICE_OTHER_ADDRESSES=http://localhost:4300` in its `.env`, and write the address of your container, such as `http://localhost:4100`, wherever this page has `http://localhost:4200`.
+
+The server needs an empty Postgres 16 database. Choose your own password in place of `choose-a-password`. Save this as `.env`:
+
+```
+DATABASE_PASSWORD=choose-a-password
+```
+
+```sh
+docker run --detach --name customer-database --env POSTGRES_USER=office_owner --env POSTGRES_DB=office --env POSTGRES_PASSWORD=choose-a-password --publish 127.0.0.1:55433:5432 --volume customer-database:/var/lib/postgresql/data postgres:16
+```
+
+This is the whole server. Save this as `office.ts`:
 
 ```ts
 import { startServer } from '@office/server'
@@ -75,34 +108,43 @@ process.once('SIGTERM', () => {
 })
 ```
 
-`address` is what the browser uses. `alsoFrom` lists the addresses of your own pages. Without it the browser may not talk to the server from there. `firstLink` is there until the first account is made. Open it once, and make an account and an organisation.
+Start it in a terminal window of its own, and leave it running:
 
-`startServer` also takes `signInWith`, `appFolder`, `licence` and `report`. It serves our own app too, at its address.
+```sh
+node --env-file=.env office.ts
+```
+
+It prints a link. Open it once, and make an account and an organisation.
+
+`address` is what the browser uses. `alsoFrom` lists the addresses of your own pages. Without it the browser may not talk to the server from there. `startServer` also takes `signInWith`, `appFolder`, `licence`, `record` and `report`. It serves our own app too, at its address.
 
 ## Sign people in
 
 Your users do not need another password. Your own server says who they are.
 
-1. An administrator of the organisation makes a signing key. It asks for an email address and a password:
+An administrator of the organisation makes a signing key. The command asks for the email address and the password of the account that you have just made:
 
 ```sh
 pnpm exec office-signing-key http://localhost:4200 ./office-key.json "Customer app"
 ```
 
+With the container, the same command is in the folder of the bundle: `node tools/signing-key.mjs http://localhost:4100 ./office-key.json "Customer app"`. Copy `office-key.json` into this folder then.
+
 `office-key.json` can sign in as anybody in the organisation. Keep it on your server, and out of your repository.
 
-2. Your server signs a short message about the person who is signed in to your app, and gets a token for it. This is a whole small server. In your app, only `officeToken` matters:
+Your server signs a short message about the person who is signed in to your app, and gets a token for it. Save this as `office-token.ts`:
 
 ```ts
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { createServer } from 'node:http'
 import { importPKCS8, SignJWT } from 'jose'
 
+export const office = 'http://localhost:4200'
+export interface Person { id: string; name: string; email: string }
 const { id, algorithm, issuer, audience, privateKey } = JSON.parse(await readFile('office-key.json', 'utf8'))
-const key = await importPKCS8(privateKey, algorithm), office = 'http://localhost:4200'
+const key = await importPKCS8(privateKey, algorithm)
 
-async function officeToken(person: { id: string; name: string; email: string }): Promise<string> {
+export async function officeToken(person: Person): Promise<string> {
   const message = await new SignJWT({ name: person.name, email: person.email })
     .setProtectedHeader({ alg: algorithm, kid: id })
     .setIssuer(issuer).setAudience(audience).setSubject(person.id).setJti(randomUUID())
@@ -112,6 +154,15 @@ async function officeToken(person: { id: string; name: string; email: string }):
   const { token } = await answer.json()
   return token
 }
+```
+
+A person who comes for the first time becomes a member of the organisation, with a space for own files. `setSubject` is your own ID of the person and must never change. Give an email address only if you have checked it. A message works once and for at most five minutes. If your app has several customers, make an organisation and a key for each.
+
+The page asks your server for that token. In your app, take the person from your own session. Here it is always Nia. Save this as `app-server.ts`:
+
+```ts
+import { createServer } from 'node:http'
+import { officeToken } from './office-token.ts'
 
 createServer((request, response) => {
   const signedIn = { id: 'user-7', name: 'Nia', email: 'nia@customer.example' }
@@ -123,15 +174,68 @@ createServer((request, response) => {
 }).listen(4301, '127.0.0.1')
 ```
 
-A person who comes for the first time becomes a member of the organisation, with a space for own files. `setSubject` is your own ID of the person and must never change. Give an email address only if you have checked it. A message works once and for at most five minutes. If your app has several customers, make an organisation and a key for each.
+Start it in a terminal window of its own, and leave it running:
+
+```sh
+node app-server.ts
+```
+
+## Make the first spreadsheet
+
+Usually an agent or a person makes files. Here a script does it for Nia. Save this as `first-file.ts`:
+
+```ts
+import { randomUUID } from 'node:crypto'
+import { office, officeToken } from './office-token.ts'
+
+const token = await officeToken({ id: 'user-7', name: 'Nia', email: 'nia@customer.example' })
+async function act(action: string, input: object) {
+  const answer = await fetch(`${office}/v1/${action}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(input) })
+  if (!answer.ok) throw new Error(await answer.text())
+  return answer.json()
+}
+const { id } = await act('create', { type: 'spreadsheet', title: 'Budget', changeId: `g1-${randomUUID()}` })
+const { revision, request, seen } = await act('fetch', { id })
+await act('edit', {
+  id, changeId: `g1-${randomUUID()}`, baseRevision: revision, request, seen: [seen],
+  edits: [{ edit: 'setCells', at: 'A1', values: [['Region', 'Budget'], ['North', 120], ['South', 80], ['Total', '=SUM(B2:B3)']] }],
+})
+console.log(`http://localhost:4300/?file=${id}`)
+```
+
+Run it, and keep the address that it prints:
+
+```sh
+node first-file.ts
+```
 
 ## Show the workspace
+
+The page has an element that takes everything. Save this as `index.html`:
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Customer app</title>
+  </head>
+  <body>
+    <div id="page"></div>
+    <script type="module" src="/page.tsx"></script>
+  </body>
+</html>
+```
+
+Save this as `page.tsx`:
 
 ```tsx
 import { ArtifactCard, OfficeProvider, OfficeWorkspace } from '@office/react'
 import '@office/react/look.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Ask } from './ask.tsx'
 import './page.css'
 
 async function signIn(): Promise<string> {
@@ -149,6 +253,7 @@ if (page !== null) {
           <section className="chat">
             <p>The budget is ready.</p>
             {file === null ? null : <ArtifactCard id={file} kind="spreadsheet" title="Budget" />}
+            <Ask send={(text) => { console.log(text) }} />
           </section>
           <OfficeWorkspace files={false} />
         </div>
@@ -158,31 +263,7 @@ if (page !== null) {
 }
 ```
 
-with this in `page.css`:
-
-```css
-body { margin: 0; }
-.beside { display: grid; grid-template-columns: 320px 1fr; height: 100dvh; }
-.chat { padding: 16px; font: 15px/1.5 system-ui, sans-serif; }
-```
-
-and, while you develop, this in `vite.config.ts`, so that the page reaches your server:
-
-```ts
-import { defineConfig } from 'vite'
-
-export default defineConfig({ server: { port: 4300, strictPort: true, proxy: { '/office-token': 'http://127.0.0.1:4301' } } })
-```
-
-- `signIn` is called when there is no token yet and when the old one has ended. You can also give a first `token`. Without `token` the browser notes one refused request at the start. That is normal.
-- The workspace fills the element around it. Give that element a height.
-- `files={false}` leaves out the list of files at the side. Files open as tabs.
-- `ArtifactCard` opens a file when it is clicked. `kind` is `spreadsheet`, `deck` or `document`, and `place` goes to a range, a slide or a heading.
-- Your page stays small. The editors load when a file is opened.
-
-## Tell your chat what the person looks at
-
-Inside `OfficeProvider` there are two hooks:
+Your chat wants to know what the person looks at. Inside `OfficeProvider` there are two hooks for that. Save this as `ask.tsx`:
 
 ```tsx
 import { useOffice, useOfficeNow } from '@office/react'
@@ -197,7 +278,46 @@ export function Ask({ send }: { send: (text: string) => void }) {
 }
 ```
 
-`office.open(id, place)` opens a file. `office.offer(id, place)` is for a file that the agent has just changed: it opens the file, or only marks its tab while the person works in another one. `now.open` has the IDs of the open files, and `now.shown` is the one in front.
+Save this as `page.css`:
+
+```css
+body { margin: 0; }
+.beside { display: grid; grid-template-columns: 320px 1fr; height: 100dvh; }
+.chat { padding: 16px; font: 15px/1.5 system-ui, sans-serif; }
+```
+
+While you develop, the page has to reach your server. Save this as `vite.config.ts`:
+
+```ts
+import { defineConfig } from 'vite'
+
+export default defineConfig({ server: { port: 4300, strictPort: true, proxy: { '/office-token': 'http://127.0.0.1:4301' } } })
+```
+
+See that the types fit:
+
+```sh
+pnpm exec tsc
+```
+
+Start the page in a terminal window of its own, and leave it running:
+
+```sh
+pnpm exec vite
+```
+
+Now open the address that `first-file.ts` has printed, and click the card "Budget". The spreadsheet opens beside the chat, and you can type in it.
+
+- `signIn` is called when there is no token yet and when the old one has ended. You can also give a first `token`. Without `token` the browser notes one refused request at the start. That is normal.
+- The workspace fills the element around it. Give that element a height.
+- `files={false}` leaves out the list of files at the side. Files open as tabs.
+- `ArtifactCard` opens a file when it is clicked. `kind` is `spreadsheet`, `deck` or `document`, and `place` goes to a range, a slide or a heading.
+- Your page stays small. The editors load when a file is opened.
+- `office.open(id, place)` opens a file. `office.offer(id, place)` is for a file that the agent has just changed: it opens the file, or only marks its tab while the person works in another one. `now.open` has the IDs of the open files, and `now.shown` is the one in front.
+
+For your users, `pnpm exec vite build` makes the page as plain files in `dist`. Serve them with your own server, which also has to answer `/office-token`.
+
+To begin again from nothing, stop the three programs and remove the database with `docker rm --force customer-database` and `docker volume rm customer-database`. **This deletes every file in it.** Delete the folders `files` and `files-record` and the file `office-key.json` too.
 
 ## Let your agent work in the files
 

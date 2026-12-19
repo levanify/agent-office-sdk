@@ -1,4 +1,4 @@
-import type { Context } from '@office/core'
+import type { ArtifactId, Context } from '@office/core'
 import { child, element, elementsOf, isElement, withAttributes, withChild, withChildren, without, type Element } from '@office/ooxml'
 import { carryParts, ownedBy, withFreshIds, withoutJumps } from './carry.ts'
 import type { DeckChange } from './changes.ts'
@@ -49,10 +49,10 @@ function freed(surround: Surroundings, shape: Element): Element {
 }
 
 export interface CopyPlace { readonly slide: SlideEntry; readonly surround: Surroundings; readonly moveX: number; readonly moveY: number; readonly keepBoxes: boolean }
-export function copiedShapes(deck: DeckReader, source: DeckReader, from: Surroundings, sourceSlide: SlideEntry, shapes: readonly ShapeView[], to: CopyPlace, top: ShapeId | undefined, context: Pick<Context, 'ids'>): readonly DeckChange[] {
+export function copiedShapes(deck: DeckReader, source: DeckReader, from: Surroundings, sourceSlide: SlideEntry, shapes: readonly ShapeView[], to: CopyPlace, top: ShapeId | undefined, context: Pick<Context, 'ids'>, origin?: ArtifactId): readonly DeckChange[] {
   const made = shapes.map((shape) => {
     const own = ownPosition(from, shape.element), free = to.keepBoxes ? shape.element : freed(from, shape.element)
-    const there = own === undefined ? free : positionedAt(free, shape, own, to), named = withItsNames(there, from.slide), fresh = withFreshIds(source === deck ? named : withoutJumps(named), context), carried = carryParts(source, deck, ownedBy(fresh.tree), context)
+    const there = own === undefined ? free : positionedAt(free, shape, own, to), named = withItsNames(there, from.slide), fresh = withFreshIds(source === deck ? named : withoutJumps(named), context), carried = carryParts(source, deck, ownedBy(fresh.tree), context, origin)
     return { shape, fresh, carried, tree: withRenamedTargets(fresh.tree, carried.renamed) }
   })
   const numbered = renumbered(made.map((m) => m.tree), to.surround.slide)

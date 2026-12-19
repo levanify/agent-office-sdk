@@ -11,7 +11,7 @@ import { heldOn, overwritten, whyTogether, type Held } from './kept-apart.ts'
 import { pivotBoxes } from './pivots.ts'
 import { shiftWay, type Side, type Way } from './shift-cells.ts'
 import { blocksOf, type ShiftReason } from './splitting.ts'
-import { totalsOver } from './totals.ts'
+import { reachOf } from './reach-of-formulas.ts'
 import { Touches } from './touching.ts'
 import { nameOf, type WhyNot } from './writing.ts'
 
@@ -65,12 +65,12 @@ export function shiftTouches(book: WorkbookReader, id: SheetId, hole: Box, side:
   if (sheet === undefined) return [{ uses: placeFrom(id), what: 'existence' }]
   const { reach } = shiftWay(hole, side)
   for (const way of ['writes', 'uses'] as const) touches.boxes(sheet, [reach], way, 'existence')
-  if (side === 'up' || side === 'left') for (const total of totalsOver(book, sheet, [hole])) touches.joins(placeOfCell(total.sheet, total.row, total.column))
+  if (side === 'up' || side === 'left') for (const total of reachOf(book).totalsOver(sheet.id, [hole])) touches.joins(placeOfCell(total.sheet, total.row, total.column))
   return touches.done({ writes: placeFrom(id), what: 'existence' })
 }
 export function moveTouches(book: WorkbookReader, from: SheetReader, to: SheetReader, source: Box, rows: number, columns: number): NonEmpty<Touch> {
   const touches = new Touches(book), target = shifted(source, rows, columns)
   for (const way of ['writes', 'uses'] as const) { touches.boxes(from, [source], way, 'existence'); touches.boxes(to, [target], way, 'existence') }
-  for (const total of [...totalsOver(book, from, [source]), ...totalsOver(book, to, [target])]) touches.joins(placeOfCell(total.sheet, total.row, total.column))
+  for (const total of [...reachOf(book).totalsOver(from.id, [source]), ...reachOf(book).totalsOver(to.id, [target])]) touches.joins(placeOfCell(total.sheet, total.row, total.column))
   return touches.done({ writes: placeFrom(from.id), what: 'existence' })
 }

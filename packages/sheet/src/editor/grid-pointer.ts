@@ -6,13 +6,14 @@ import { wholeMerges } from './ground.ts'
 import { buttonFrame, listFrame } from './grid-paint.ts'
 import { groupsIn, type Group } from './head-paint.ts'
 import { openList, pointAt } from './grid-keys.ts'
+import type { Box } from '../model/address.ts'
 import { addressOfBox } from './command-edits.ts'
 import { selectAll } from './commands.ts'
 import { hitAt, spotNear, type Hit, type Panes } from './panes.ts'
 import { copyCells, fillCells, moveCells, setGroup, setSize } from './raw-edits.ts'
 import { edgeAt, edgeCursor, inside, isInsideEdge, reshaped } from './reshaping.ts'
 import type { SheetView } from './sheet-view.ts'
-import { boxOfPick, currentPick, isInside, sameSpot, type Spot } from './states/choosing.ts'
+import { boxOfPick, currentPick, isInside, sameSpot, type Choice, type Spot } from './states/choosing.ts'
 import { fillBox, movedBox, sizedTo, type Dragging, type Edge } from './states/dragging.ts'
 import { fieldOf, questionShown } from './states/sheet-editor.ts'
 import { mayPoint } from './states/typing.ts'
@@ -163,12 +164,13 @@ export class GridPointer {
       if (filled === undefined) return
       const whole = { fromRow: Math.min(drag.of.fromRow, filled.box.fromRow), toRow: Math.max(drag.of.toRow, filled.box.toRow), fromColumn: Math.min(drag.of.fromColumn, filled.box.fromColumn), toColumn: Math.max(drag.of.toColumn, filled.box.toColumn) }, down = filled.way === 'down' || filled.way === 'up'
       const from = down ? drag.of.toRow - drag.of.fromRow + 1 : drag.of.toColumn - drag.of.fromColumn + 1
-      if (view.edit([fillCells(addressOfBox(view, whole), filled.way, this.#goesOn(drag.of) ? 'series' : 'copy', from)], 'Fill cells', begun)) view.send({ kind: 'choose', with: { kind: 'replace', choice: { active: view.state.choice.active, picks: [{ from: { row: whole.fromRow, column: whole.fromColumn }, to: { row: whole.toRow, column: whole.toColumn }, whole: 'cells' }], current: 0 } } })
+      view.edit([fillCells(addressOfBox(view, whole), filled.way, this.#goesOn(drag.of) ? 'series' : 'copy', from)], 'Fill cells', { ...begun, lands: this.#filledWith(whole) })
     } else if (drag.kind === 'move') {
       const to = movedBox(drag)
       if (to.fromRow === drag.of.fromRow && to.fromColumn === drag.of.fromColumn || to.toRow > ground.rows || to.toColumn > ground.columns) return
       const { whole } = currentPick(view.state.choice), lines = whole === 'sheet' ? 'rows' : whole, from = addressOfBox(view, drag.of, lines), at = lines === 'cells' ? addressOfBox(view, oneBox({ row: to.fromRow, column: to.fromColumn })) : addressOfBox(view, { ...to, toRow: to.fromRow, toColumn: to.fromColumn }, lines)
-      if (view.edit([drag.copy ? copyCells(from, at) : moveCells(from, at)], drag.copy ? 'Copy cells' : 'Move cells', begun)) view.send({ kind: 'choose', with: { kind: 'pick', at: { row: to.fromRow, column: to.fromColumn }, to: { row: to.toRow, column: to.toColumn }, whole } })
+      const first = { row: to.fromRow, column: to.fromColumn }
+      view.edit([drag.copy ? copyCells(from, at) : moveCells(from, at)], drag.copy ? 'Copy cells' : 'Move cells', { ...begun, lands: { active: first, picks: [{ from: first, to: { row: to.toRow, column: to.toColumn }, whole }], current: 0 } })
     } else this.#placeObject(drag, panes, begun)
   }
   #goesOn(box: { readonly fromRow: number; readonly toRow: number; readonly fromColumn: number; readonly toColumn: number }): boolean {
@@ -203,8 +205,9 @@ export class GridPointer {
     if (beside === undefined) return
     let last = box.toRow + 1
     while (last < ground.used.rows && ground.filled(last + 1, beside)) last++
-    if (view.edit([fillCells(addressOfBox(view, { ...box, toRow: last }), 'down', this.#goesOn(box) ? 'series' : 'copy', box.toRow - box.fromRow + 1)], 'Fill down')) view.send({ kind: 'choose', with: { kind: 'replace', choice: { active: view.state.choice.active, picks: [{ from: { row: box.fromRow, column: box.fromColumn }, to: { row: last, column: box.toColumn }, whole: 'cells' }], current: 0 } } })
+    view.edit([fillCells(addressOfBox(view, { ...box, toRow: last }), 'down', this.#goesOn(box) ? 'series' : 'copy', box.toRow - box.fromRow + 1)], 'Fill down', { lands: this.#filledWith({ ...box, toRow: last }) })
   }
+  #filledWith(box: Box): Choice { return { active: this.#view.state.choice.active, picks: [{ from: { row: box.fromRow, column: box.fromColumn }, to: { row: box.toRow, column: box.toColumn }, whole: 'cells' }], current: 0 } }
   readonly menu = (event: MouseEvent<HTMLElement>): void => {
     const view = this.#view, { panes } = view, at = pointIn(event.currentTarget, event)
     event.preventDefault()

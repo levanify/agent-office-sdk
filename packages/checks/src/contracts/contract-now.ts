@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { contractVersion, FromBrowser, FromServer } from '@office/core'
 import { deck } from '@office/deck'
 import { doc } from '@office/doc'
-import { Contract, createServer, describeAll, joinedTypes, oldVersions, registryOf } from '@office/server'
+import { addressesIn, Contract, createServer, describeAll, joinedTypes, namesIn, oldVersions, registryOf } from '@office/server'
 import { sheet } from '@office/sheet'
 import { z } from 'zod'
 import { componentsNow } from './components.ts'
@@ -15,7 +15,7 @@ const recorded = (...steps: readonly Kept[]): unknown => Object.fromEntries(step
 
 async function addresses(): Promise<readonly string[]> {
   const office = createServer({ database: { owner: 'postgres://nobody@127.0.0.1:1/nothing', password: 'none' }, files: fileURLToPath(fonts), origin: 'http://127.0.0.1', types: [], report: () => undefined })
-  const all = [...new Set(office.http.routes.filter((r) => r.method !== 'ALL' || r.path === '/mcp').map((r) => `${r.method} ${r.path}`))].toSorted()
+  const all = addressesIn(office.http)
   await office.close()
   return all
 }
@@ -26,3 +26,6 @@ export async function contractNow(): Promise<SavedContract> {
     recorded: { spreadsheet: recorded(...sheet.edits, ...sheet.inverses), deck: recorded(...deck.edits, ...deck.inverses), document: recorded(...doc.edits, ...doc.inverses) },
   })))
 }
+export const namesNow = (now: SavedContract): readonly string[] => namesIn(now, {
+  addresses: now.addresses, records: new Map(Object.entries(now.recorded).map(([type, steps]) => [type, Object.entries(steps).flatMap(([name, { version, older = {} }]) => [...Object.keys(older), String(version)].map((v) => `${name} ${v}`))])),
+})

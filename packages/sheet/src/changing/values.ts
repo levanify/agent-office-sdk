@@ -1,5 +1,6 @@
 import { refuse, type Refusal } from '@office/core'
 import type { Scalar } from '../model/cell.ts'
+import { typedNumber } from '../model/digits.ts'
 import { serialFor } from '../values/dates.ts'
 import type { CellValue } from './inputs.ts'
 
@@ -8,10 +9,11 @@ export type Said = { readonly kind: 'skip' } | { readonly kind: 'clear' } | { re
 const longest = 32_767
 export const lookFormats: Readonly<Record<Exclude<Look, 'text'>, string>> = { date: 'yyyy-mm-dd', dateTime: 'yyyy-mm-dd hh:mm', time: 'hh:mm' }
 
+const asTyped = (value: number): number => (Number.isInteger(value) ? typedNumber(String(value)) : value)
 const textSaid = (value: string, look?: Look): Said | Refusal<'invalid'> => (value.length > longest ? refuse('invalid', `A cell holds at most ${longest} characters. This text has ${value.length}`) : { kind: 'value', value, ...(look === undefined ? {} : { look }) })
 export function said(value: CellValue, date1904: boolean): Said | Refusal<'invalid'> {
   if (value === null || value === '') return { kind: 'clear' }
-  if (typeof value === 'number') return Number.isFinite(value) ? { kind: 'value', value: value === 0 ? 0 : value } : refuse('invalid', 'That is not a number that Excel can hold')
+  if (typeof value === 'number') return Number.isFinite(value) ? { kind: 'value', value: value === 0 ? 0 : asTyped(value) } : refuse('invalid', 'That is not a number that Excel can hold')
   if (typeof value === 'boolean') return { kind: 'value', value }
   if (typeof value === 'string') return value.startsWith('=') && value.length > 1 ? { kind: 'formula', text: value } : textSaid(value)
   switch (value.kind) {

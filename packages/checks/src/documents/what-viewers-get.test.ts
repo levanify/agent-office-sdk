@@ -3,6 +3,7 @@ import { changeFor, doc, openSnapshot, readDocument, saveSnapshot, searchEntries
 import { everyElement } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
 import { everythingReached } from './everything-reached.ts'
+import { viewerDiffers } from './run-edits.ts'
 import { contextFrom, did, type OpenDocument } from './sample-document.ts'
 import { documentWith } from './tracked-document.ts'
 
@@ -77,7 +78,7 @@ describe('what a viewer of a document can reach', () => {
     const seen = openSnapshot(snapshotFor(file.reader, 'commenter'))
     expect([shows(file), shows(file, 'commenter')]).toEqual([false, false])
     expect(seen.margin.sources.map((s) => [s.web, seen.addressOf(s.at)]).toSorted(byName)).toEqual([['https://example.com/kept', 'paragraph 1'], ['https://example.com/seen', 'paragraph 2 "Seen"']])
-    expect(seen.margin.comments.map((c) => [c.text, seen.addressOf(c.at)]).toSorted(byName)).toEqual([['And this?', 'paragraph 2 "Seen"'], ['Is this right?', 'paragraph 2']])
+    expect(seen.margin.comments.map((c) => [c.text, seen.addressOf(c.at)]).toSorted(byName)).toEqual([['And this?', 'paragraph 2 "Seen"']])
     expect(seen.margin.links.map((l) => l.shown)).toEqual(['48.2'])
   })
   it('P11 L06 forgets a linked number that is hidden', () => {
@@ -93,34 +94,38 @@ describe('what a viewer of a document can reach', () => {
     expect(file.reader.blocks.slice(1).map((b) => file.reader.inline(b.element).text)).toEqual([expect.stringContaining('Our deal terms'), 'Our deal SECRETterms', 'See Our deal terms', 'Last'])
     for (const role of everyone) expect(shows(file, role)).toBe(false)
   })
-  it.each([['shown again', gone, '', [false, true]], ['hidden', '', gone, [true, false]]])('P11 asks for a new copy when a review leaves words %s', (_how, now, old, seen) => {
-    const file = from(p(run('Open '), run('SECRET', `${now}<w:rPrChange w:id="1" w:author="Ann" w:date="2026-11-03T09:00:00Z"><w:rPr>${old}</w:rPr></w:rPrChange>`)) + p(run('Last'))), first = shows(file)
+  it.each([['shown again', gone, '', [false, true]], ['hidden', '', gone, [true, false]]])('P11 sends only what a viewer may see when a review leaves words %s', (_how, now, old, seen) => {
+    const file = from(p(run('Open '), run('SECRET', `${now}<w:rPrChange w:id="1" w:author="Ann" w:date="2026-11-03T09:00:00Z"><w:rPr>${old}</w:rPr></w:rPrChange>`)) + p(run('Last'))), first = shows(file), start = file.save()
     const done = does(file, { edit: 'reviewChanges', changes: 'all', accept: false })
     expect([first, shows(file)]).toEqual(seen)
-    for (const role of everyone) expect(changeFor(done, role, file.reader)).toBe('open it again')
+    for (const role of ['viewer', 'commenter'] as const) {
+      const told = changeFor(done, role, file.reader)
+      expect(JSON.stringify(told).includes('SECRET')).toBe(seen[1])
+      expect(viewerDiffers(openSnapshot(start), file.reader, told, role)).toBeUndefined()
+    }
   })
-  it('P11 asks for a new copy when somebody changes a footnote or a header that nobody is shown', () => {
+  it('P11 sends nothing when somebody changes a footnote or a header that nobody is shown', () => {
     const told = (file: OpenDocument, edit: RawEdit): string => { const done = does(file, edit); return JSON.stringify(changeFor(done, 'viewer', file.reader)) }
-    const writes = (file: DocReader, part: string): RawEdit => ({ edit: 'setText', at: file.stories.filter((s) => s.path.includes(part)).flatMap((s) => [...everyElement(s.container)]).filter((e) => e.name === 'w:p').at(-1)?.attributes['k'] ?? '', text: 'SECRET' }), again = '"open it again"'
+    const writes = (file: DocReader, part: string): RawEdit => ({ edit: 'setText', at: file.stories.filter((s) => s.path.includes(part)).flatMap((s) => [...everyElement(s.container)]).filter((e) => e.name === 'w:p').at(-1)?.attributes['k'] ?? '', text: 'SECRET' }), nothing = (said: string): void => { expect(said).toContain('"edits":[]'); expect(said).not.toContain('SECRET') }
     const noted = (): OpenDocument => { const file = from(p(run('ABC')) + p(run('Last'))); does(file, { edit: 'addFootnote', at: 'paragraph 1', text: 'A note' }); return file }, seen = noted(), loose = noted(), unseen = new OpenArtifact<DocReader, Doc>(doc, hiddenNumber(noted().save(), 'w:r'))
     expect(told(seen, writes(seen.reader, 'footnotes'))).toContain('SECRET')
-    expect(told(unseen, writes(unseen.reader, 'footnotes'))).toBe(again)
+    nothing(told(unseen, writes(unseen.reader, 'footnotes')))
     does(loose, { edit: 'setText', at: 'paragraph 1', text: 'Without' })
-    expect(told(loose, writes(loose.reader, 'footnotes'))).toBe(again)
+    nothing(told(loose, writes(loose.reader, 'footnotes')))
     const first = from(p(run('ABC')) + p(run('Last')))
     does(first, { edit: 'setHeaderFooter', kind: 'header', pages: 'first', content: [{ paragraph: 'Was here' }] })
     const full = openSnapshot(first.save()), last = full.sections.at(-1)
     if (last === undefined) throw new Error('No section')
     expect(told(first, writes(full, 'header'))).toContain('SECRET')
     full.change(last.id, (e) => ({ ...e, children: e.children.map((c) => (typeof c === 'string' || c.name !== 'w:sectPr' ? c : withoutTitlePage(c))).filter((c) => typeof c === 'string' || c.name !== 'w:titlePg') }))
-    expect(told(new OpenArtifact<DocReader, Doc>(doc, saveSnapshot(full)), writes(full, 'header'))).toBe(again)
+    nothing(told(new OpenArtifact<DocReader, Doc>(doc, saveSnapshot(full)), writes(full, 'header')))
   })
-  it('P11 asks for a new copy when a live change names a hidden place', () => {
+  it('P11 says nothing of a hidden place in a live change', () => {
     const body = p(run('Seen and '), run('SECRET', gone)) + p(run('Far')) + p(run('Last')), told = (edit: RawEdit, role: Role = 'viewer'): string => { const file = from(body), recorded = does(file, edit); return JSON.stringify(changeFor(recorded, role, file.reader)) }
     expect(told({ edit: 'citeSource', at: 'paragraph 1 "SECRET"', web: 'https://example.com/', note: 'SECRET' })).not.toContain('SECRET')
     expect(told({ edit: 'citeSource', at: 'paragraph 3', web: 'https://example.com/open' })).toContain('example.com/open')
     expect(told({ edit: 'addComment', at: 'paragraph 3', text: 'Open' }, 'commenter')).toContain('Open')
-    expect(told({ edit: 'addComment', at: 'paragraph 1 "SECRET"', text: 'Open' }, 'commenter')).toBe('"open it again"')
+    expect(told({ edit: 'addComment', at: 'paragraph 1 "SECRET"', text: 'Open' }, 'commenter')).toContain('"edits":[]')
   })
 })
 const hiddenNumber = (bytes: Uint8Array, what = 'w:sdt'): Uint8Array => {

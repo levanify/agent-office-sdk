@@ -22,8 +22,8 @@ if (values.agent === undefined) {
 const { ran, answer } = await letAgentWork(place, { command: values.agent, minutes: Number(values.minutes), pass: values.pass }), { patch } = await readChange({ repository, base: commit, change: place.folder })
 await removeCopy(place)
 await mkdir(folder, { recursive: true })
-for (const [name, text] of Object.entries({ 'change.patch': patch, 'answer.md': answer, 'agent.log': ran.out })) await writeFile(join(folder, name), text)
+for (const [name, text] of Object.entries({ 'base.txt': commit, 'change.patch': patch, 'answer.md': answer, 'agent.log': ran.out })) await writeFile(join(folder, name), text)
 const verdict = await judge({ repository, base: commit, change: join(folder, 'change.patch'), report, workers: Number(values.workers), tell: (line) => process.stderr.write(`  ${line}\n`) })
 await writeFile(join(folder, 'verdict.json'), `${JSON.stringify(verdict, undefined, 2)}\n`)
-process.stdout.write(`${answer.trim()}\n\n${inWords(verdict)}${verdict.answer === 'nothing changed' ? '' : `The change: ${join(folder, 'change.patch')}\n`}`)
+process.stdout.write(`${answer.trim()}\n\n${inWords(verdict)}${verdict.answer === 'nothing changed' ? '' : `The change: ${join(folder, 'change.patch')}\nA second look: pnpm second-look ${path} --agent "..."\n`}`)
 process.exitCode = ['accepted', 'nothing changed'].includes(verdict.answer) ? 0 : 3

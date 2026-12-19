@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { PersonId, UserText, isRefusal, refuse, type Context, type LinkedRange, type LinkedValue, type Refusal } from '@office/core'
+import { type Context, isRefusal, type LinkedRange, type LinkedValue, type OldNumber, PersonId, type Refusal, refuse, UserText } from '@office/core'
 import type { Wrong } from '../charts/chart.ts'
 import type { Data, RowLabels, Value } from '../charts/chart-spec.ts'
 import type { CellBlock, ChartReader } from '../charts/has-charts.ts'
@@ -35,6 +35,7 @@ interface Given extends Data { readonly cells?: Cells; readonly texts: readonly 
 interface Fed { readonly part: LinkFeeds['part']; readonly series?: number; readonly level?: number }
 const fedBy = ({ part, series, level }: Fed): LinkFeeds => LinkFeeds.parse({ part, series: series === undefined ? [] : [series], ...(level === undefined ? {} : { level }) })
 const withName = (feeds: LinkFeeds, { rows, format }: LinkedRange): LinkFeeds => { const value = rows[0]?.[0]; return feeds.part === 'name' && value !== undefined ? { ...feeds, names: [UserText.parse(cellText(said(value), format) ?? '')] } : feeds }
+const mostShown = 12
 export class Gathering {
   readonly #charts: ChartReader
   readonly #context: Context
@@ -45,13 +46,15 @@ export class Gathering {
   constructor(charts: ChartReader, context: Context, source: Pick<ChartSource, 'artifact' | 'oldIsFine'>, at: UserText) { this.#charts = charts; this.#context = context; this.#source = source; this.#at = at }
   get links(): readonly Link[] { return this.#links }
   get missing(): number { return this.#missing }
-  block(address: string, feeds?: LinkFeeds, ownFormat?: string): CellBlock | Refusal<Wrong | 'unconfirmed'> {
-    const { artifact } = this.#source, linked = artifact === undefined ? undefined : this.#context.linked(artifact, address)
-    if (artifact !== undefined && linked === undefined) return refuse('invalid', `"${address}" cannot be read in that file. It is not there, or you cannot open it`)
+  block(address: string, feeds?: LinkFeeds, ownFormat?: string, found?: LinkedRange): CellBlock | Refusal<Wrong | 'unconfirmed'> {
+    const { artifact } = this.#source, linked = found ?? (artifact === undefined ? undefined : this.#context.linked(artifact, address))
+    if (linked === 'gone' || artifact !== undefined && linked === undefined) return refuse('invalid', `"${address}" cannot be read in that file. It is not there, or you cannot open it`)
     const block = linked === undefined ? this.#charts.cells(address, this.#context) : linkedBlock(linked)
     if (block === undefined) return refuse('invalid', `"${address}" is a range of cells, and this file has none. Give the ID of the spreadsheet as "artifact", or give the numbers themselves`)
     if (isRefusal(block)) return block
-    if (block.old > 0 && this.#source.oldIsFine !== true) return refuse('unconfirmed', `A number in "${address}" is out of date or may be old. A person has to confirm that it still holds`)
+    const old: OldNumber = { place: address, value: block.values.flat().slice(0, mostShown).map((v) => String(v ?? '')).join(', '), ...(artifact === undefined ? {} : { artifact }) }
+    if (block.old > 0 && this.#source.oldIsFine !== true) return refuse('unconfirmed', `A number in "${address}" is out of date or may be old. A person has to confirm that it still holds`, undefined, [old])
+    if (block.old > 0) this.#context.letStand?.(old)
     this.#missing += block.missing
     if (linked !== undefined) this.#links.push(this.#link(linked, feeds, ownFormat))
     return block

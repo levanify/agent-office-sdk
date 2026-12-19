@@ -1,4 +1,16 @@
 name: office-server
+x-office: &office
+  depends_on:
+    database: { condition: service_healthy }
+  environment:
+    OFFICE_ADDRESS: ${OFFICE_ADDRESS:-http://localhost:${OFFICE_PORT:-4100}}
+    OFFICE_DATABASE: postgres://office_owner@database:5432/office
+    OFFICE_DATABASE_PASSWORD_FILE: /secrets/database-password
+    OFFICE_OTHER_ADDRESSES: ${OFFICE_OTHER_ADDRESSES:-}
+    OFFICE_SIGN_IN_FILE: ${OFFICE_SIGN_IN_FILE:-}
+    OFFICE_LICENCE_FILE: ${OFFICE_LICENCE_FILE:-}
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: ["ALL"]
 services:
   secrets:
     image: office-server:0.1.0
@@ -22,22 +34,19 @@ services:
       timeout: 3s
       retries: 60
   server:
+    <<: *office
     image: office-server:0.1.0
     restart: unless-stopped
-    depends_on:
-      database: { condition: service_healthy }
     ports: ["${OFFICE_LISTEN:-127.0.0.1}:${OFFICE_PORT:-4100}:4100"]
-    environment:
-      OFFICE_ADDRESS: ${OFFICE_ADDRESS:-http://localhost:${OFFICE_PORT:-4100}}
-      OFFICE_DATABASE: postgres://office_owner@database:5432/office
-      OFFICE_DATABASE_PASSWORD_FILE: /secrets/database-password
-      OFFICE_OTHER_ADDRESSES: ${OFFICE_OTHER_ADDRESSES:-}
-      OFFICE_SIGN_IN_FILE: ${OFFICE_SIGN_IN_FILE:-}
-      OFFICE_LICENCE_FILE: ${OFFICE_LICENCE_FILE:-}
-    volumes: ["files:/data/files", "secrets:/secrets:ro", "./settings:/settings:ro"]
-    security_opt: ["no-new-privileges:true"]
-    cap_drop: ["ALL"]
+    volumes: ["files:/data", "${OFFICE_RECORD:-record}:/record", "secrets:/secrets:ro", "./settings:/settings:ro"]
+  tools:
+    <<: *office
+    image: office-tools:0.1.0
+    profiles: ["tools"]
+    tmpfs: ["/var/lib/postgresql/data"]
+    volumes: ["files:/data", "${OFFICE_RECORD:-record}:/record", "secrets:/secrets:ro", "./settings:/settings:ro", "./backups:/backups"]
 volumes:
   database:
   files:
+  record:
   secrets:

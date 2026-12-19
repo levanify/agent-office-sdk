@@ -13,7 +13,7 @@ import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { addressOfFile } from './address.ts'
 import { comeBack, nothingChanged, type AsNew, type CameFrom } from './coming-back.ts'
-import { carry, type Answer, type Call, type Carried } from './handler.ts'
+import { answered, carry, type Answer, type Call, type Carried } from './handler.ts'
 
 interface Input { readonly type: 'spreadsheet' | 'deck' | 'document' | 'folder'; readonly title: string; readonly in?: string | undefined; readonly from?: string | undefined; readonly cameFrom?: CameFrom | undefined; readonly asNew?: boolean | undefined; readonly changeId: string }
 interface Content extends Start { readonly also: readonly string[]; readonly origin: string | null; readonly original: { readonly path: string; readonly name: string } | undefined }
@@ -53,7 +53,7 @@ async function makeFolder(work: Work, call: Call, input: Input, at: Location): P
   if (made !== undefined) work.later(() => { call.desk.folderChanged(call.who.organisation_id, at.workspace) })
   const its = await work.tx.one(folder.one, { id })
   const body = { status: 'done', change: made ?? nothingChanged, id, type: 'folder', revision: its?.moved_in ?? 0, in: at.folder ?? at.workspace, url: addressOfFile(call.desk.origin, id), existed: made === undefined }
-  return { body, did: { body } }
+  return answered(body, [{ id: at.workspace, role: 'editor' }])
 }
 export const create = (): Carried => carry(actions.create, {
   run: async (work, call, input: Input) => {
@@ -73,7 +73,6 @@ export const create = (): Carried => carry(actions.create, {
     await begin(work, id, content, content.original)
     work.later(() => { call.desk.folderChanged(call.who.organisation_id, at.workspace) })
     const body = { status: 'done', change, id, type: input.type, revision: 0, in: at.folder ?? at.workspace, url: addressOfFile(call.desk.origin, id), existed: false, ...(notes.length === 0 ? {} : { notes }) }
-    return { body, did: { body } }
+    return answered(body, [{ id, role: 'editor' }])
   },
-  again: (_work, _call, _input, did) => Promise.resolve(typeof did['body'] === 'object' && did['body'] !== null ? { body: { ...did['body'] } } : notThere()),
 })

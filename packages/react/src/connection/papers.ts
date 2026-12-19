@@ -2,7 +2,7 @@ import type { Scope, Shelf } from './resource.ts'
 import type { ReplyOf } from './calls.ts'
 import { outcomeOf, type Outcome } from './library.ts'
 import { Failure, report } from './failure.ts'
-import { clashPlaces, reviewed, type Clash, type ReviewPlace, type Shown, type SidesNow } from './review-places.ts'
+import { clashPlaces, heldPlace, reviewed, type Clash, type HeldPlace, type ReviewPlace, type Shown, type SidesNow } from './review-places.ts'
 import type { Wire } from './wire.ts'
 
 type Fetched = ReplyOf<'fetch'>
@@ -13,15 +13,19 @@ type CellShown = NonNullable<Fetched['cells']>[number][number]
 export interface Content { readonly text: readonly { readonly place: string; readonly text: string; readonly kind?: string | undefined }[]; readonly rows: readonly { readonly key: string; readonly cells: readonly { readonly key: string; readonly shown: CellShown }[] }[]; readonly more: boolean }
 export interface Comparison { readonly differences: readonly Difference[]; readonly more: boolean }
 interface Sides { readonly of: string; readonly differences: readonly Difference[]; readonly now: ReadonlyMap<string, SidesNow> }
-export interface Draft { readonly id: string; readonly title: string | undefined; readonly fileRevision: number; readonly places: readonly ReviewPlace[]; readonly state: Fetched['draftState']; readonly mayDecide: boolean; readonly handedOver: Fetched['handedOver']; readonly alsoIn: NonNullable<Fetched['alsoIn']>; readonly notes: readonly string[]; readonly sides: Sides | undefined }
+export interface Draft { readonly id: string; readonly title: string | undefined; readonly revision: number; readonly fileRevision: number; readonly places: readonly ReviewPlace[]; readonly state: Fetched['draftState']; readonly mayDecide: boolean; readonly handedOver: Fetched['handedOver']; readonly alsoIn: NonNullable<Fetched['alsoIn']>; readonly notes: readonly string[]; readonly sides: Sides | undefined }
+export interface HeldPlaces { readonly places: readonly HeldPlace[]; readonly next: string | undefined }
 export interface Approval { readonly state: string; readonly title: string | undefined }
-export interface DownloadReady { readonly url: string | undefined; readonly approval: string | undefined; readonly copy: string; readonly notCurrent: ReplyOf<'download'>['notCurrent']; readonly notCheckable: number; readonly more: boolean }
+type Outdated = NonNullable<ReplyOf<'download'>['notCurrent']>[number]
+export interface DownloadReady { readonly url: string | undefined; readonly list: string | undefined; readonly approval: string | undefined; readonly copy: string | undefined; readonly notCurrent: readonly Outdated[]; readonly notCheckable: number; readonly more: boolean; readonly notExact: readonly string[]; readonly notes: readonly string[] }
 export type DownloadFormat = 'office' | 'pdf' | 'png' | 'csv' | 'original'
 export interface Merged extends Outcome { readonly status: string; readonly notes: readonly string[] }
 
 const pages = 5
 const together = 6
 const mostPlaces = 200
+const heldAtOnce = 200
+const oldNumbersAtOnce = 500
 
 const wordsOf = ({ shown, error, value, lastKnown }: CellShown): string => String(shown ?? error ?? value ?? lastKnown ?? 'empty')
 export class Papers {
@@ -29,6 +33,8 @@ export class Papers {
   readonly history: Shelf<readonly PastChange[]>
   readonly draft: Shelf<Draft>
   readonly comparison: Shelf<Comparison>
+  readonly inDraft: Shelf<Comparison>
+  readonly held: Shelf<HeldPlaces>
   readonly outline: Shelf<readonly Part[]>
   readonly content: Shelf<Content>
   constructor(wire: Wire, scope: Scope) {
@@ -37,17 +43,19 @@ export class Papers {
     this.content = scope.shelf((key) => { const [id = '', , ...place] = key.split(' '); return this.#content(id, place.join(' ')) })
     this.history = scope.shelf((id) => this.#history(id))
     this.draft = scope.shelf((key) => { const [file = '', draft = ''] = key.split(' '); return this.#draft(file, draft) }, true)
+    this.held = scope.shelf((key) => { const [file = '', draft = '', , , item = '', after = '0'] = key.split(' '); return this.#held(file, draft, item, after) })
+    this.inDraft = scope.shelf((key) => { const [file = '', draft = ''] = key.split(' '); return this.#compare(file, 0, undefined, draft) })
     this.comparison = scope.shelf((key) => { const [file = '', from, to] = key.split(' '); return this.#compare(file, Number(from), Number(to)) })
   }
-  readonly forget = (file: string): void => { for (const shelf of [this.outline, this.content, this.history, this.draft, this.comparison]) shelf.clear((key) => key.split(' ')[0] === file) }
+  readonly forget = (file: string): void => { for (const shelf of [this.outline, this.content, this.history, this.draft, this.comparison, this.inDraft, this.held]) shelf.clear((key) => key.split(' ')[0] === file) }
   readonly restore = async (id: string, revision: number, baseRevision: number): Promise<Outcome> => outcomeOf((await this.#wire.calls.act('restore', { id, revision, baseRevision })).approvalUrl)
   readonly undo = async (of: readonly string[]): Promise<Outcome & { readonly review: string | undefined }> => {
     const reply = await this.#wire.calls.act('undo', { of: [...of] })
     return { ...outcomeOf(reply.approvalUrl), review: reply.reviewUrl }
   }
   readonly download = async (id: string, format: DownloadFormat, more: { readonly numbersOnly?: boolean; readonly revision?: number; readonly place?: string }): Promise<DownloadReady> => {
-    const reply = await this.#wire.calls.act('download', { id, format, ...more })
-    return { url: reply.url, ...outcomeOf(reply.approvalUrl), copy: reply.copy, notCurrent: reply.notCurrent, notCheckable: reply.notCheckable ?? 0, more: reply.next !== undefined }
+    const reply = await this.#wire.calls.act('download', { id, format, limit: oldNumbersAtOnce, ...more })
+    return { url: reply.url, list: reply.listUrl, ...outcomeOf(reply.approvalUrl), copy: reply.copy, notCurrent: reply.notCurrent ?? [], notCheckable: reply.notCheckable ?? 0, more: reply.next !== undefined, notExact: reply.notExact ?? [], notes: reply.notes ?? [] }
   }
   readonly decide = async (id: string, decisions: readonly { readonly item: string; readonly choice: string }[]): Promise<void> => { await this.#wire.calls.act('decide', { id, decisions: [...decisions] }) }
   readonly letAgentDecide = (draft: string, isOn: boolean): Promise<void> => this.decide(draft, [{ item: draft, choice: isOn ? 'agent' : 'person' }])
@@ -78,9 +86,13 @@ export class Papers {
   async #draft(file: string, draft: string): Promise<Draft> {
     const reply = await this.#wire.calls.act('fetch', { id: file, what: 'draft', draft, limit: 500 }), { clashes = [] } = reply, sides = clashPlaces(clashes).length === 0 ? undefined : await this.#sides(file, draft, clashes, `${reply.fileRevision ?? ''} ${reply.revision}`)
     return {
-      id: draft, title: reply.title, fileRevision: reply.fileRevision ?? reply.revision, state: reply.draftState, mayDecide: reply.youMay === 'decide', handedOver: reply.handedOver, alsoIn: reply.alsoIn ?? [], notes: reply.notes ?? [], sides,
+      id: draft, title: reply.title, revision: reply.revision, fileRevision: reply.fileRevision ?? reply.revision, state: reply.draftState, mayDecide: reply.youMay === 'decide', handedOver: reply.handedOver, alsoIn: reply.alsoIn ?? [], notes: reply.notes ?? [], sides,
       places: sides === undefined ? reviewed(clashes, [], new Map()) : reviewed(clashes, sides.differences, sides.now),
     }
+  }
+  async #held(id: string, draft: string, place: string, after: string): Promise<HeldPlaces> {
+    const { clashes = [], next } = await this.#wire.calls.act('fetch', { id, what: 'draft', draft, place, after, limit: heldAtOnce })
+    return { places: clashes.map(heldPlace), next }
   }
   async #sides(file: string, draft: string, clashes: readonly Clash[], versions: string): Promise<Sides> {
     const of = [versions, ...clashes.map(({ item }) => item)].join(' '), before = this.draft.of(`${file} ${draft}`).view()

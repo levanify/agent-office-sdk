@@ -9,7 +9,7 @@ import { Uses, numberOfCell, type Reader, type Scan } from './waiting-marks.ts'
 import { largest } from '../model/extremes.ts'
 
 type Cells = ReadonlyMap<SheetId, ReadonlySet<number>>
-interface Own { readonly cells: Cells }
+interface Own { readonly cells: Cells; readonly sought?: true }
 interface Changed { readonly sheet: SheetId; readonly cell: number }
 interface Work { readonly kind: 'follow' | 'scan' | 'users'; readonly go: () => Slow<void> }
 const nothing = { unsure: 0, formulas: 0 } as const
@@ -47,6 +47,7 @@ export class WaitingCells {
   get formulas(): Scan { return this.#scan ?? nothing }
   get count(): number { let n = 0; for (const { cells } of this.#own) for (const set of cells.values()) n += set.size; return n }
   readonly isWaiting = (sheet: SheetId, row: RowKey, column: ColumnKey): boolean => this.#own.some(({ cells }) => cells.get(sheet)?.has(numberOfCell(row, column)) === true)
+  readonly mayWait = (sheet: SheetId, row: RowKey, column: ColumnKey): boolean => this.#own.some((own) => own.sought === true) || this.isWaiting(sheet, row, column)
   readonly findUsers = (book: WorkbookReader, sheet: SheetId, { row, column }: SpotKeys, done: (users: readonly Reader[]) => void): void => {
     const uses = this.#uses
     this.#add({ kind: 'users', *go() { done(row === undefined || column === undefined ? [] : yield* uses.direct(book, { sheet, cell: numberOfCell(row, column) })) } })
@@ -75,7 +76,7 @@ export class WaitingCells {
   }
   readonly made = (book: WorkbookReader, edits: readonly RawEdit[], before: Cells | undefined): void => {
     if (before !== undefined) { this.#own = [...this.#own, { cells: before }]; this.#tell(); return }
-    const empty: Own = { cells: new Map() }, changed = changedBy(book, edits), { book: known = book, uses, replace } = { book: this.#book, uses: this.#uses, replace: this.#replace }
+    const empty: Own = { cells: new Map(), sought: true }, changed = changedBy(book, edits), { book: known = book, uses, replace } = { book: this.#book, uses: this.#uses, replace: this.#replace }
     this.#own = [...this.#own, empty]
     this.#add({ kind: 'follow', *go() { replace(empty, yield* uses.after(known, changed)) } })
   }

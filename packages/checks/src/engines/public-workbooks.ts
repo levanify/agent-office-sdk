@@ -29,9 +29,10 @@ const near = (a: Scalar, b: Scalar): boolean => {
 const calledIn = (formula: Parameters<typeof tokensOf>[0]): readonly string[] => [...new Set(tokensOf(formula).flatMap((t) => (t.kind === 'word' && t.called ? [t.text.toUpperCase().replace(/^_XLFN\.(?:_XLWS\.)?/, '')] : [])))]
 const openedBook = (bytes: Uint8Array, title: string): Workbook | undefined => { try { return readWorkbook(bytes, { title, zone: 'UTC' }).book } catch { return undefined } }
 export async function comparedWithExcel(path: string): Promise<PublicWorkbook | 'not opened' | 'not by Excel'> {
-  const bytes = new Uint8Array(await readFile(path)), book = openedBook(bytes, path)
-  if (book === undefined) return 'not opened'
+  const bytes = new Uint8Array(await readFile(path))
   if (!savedByExcel(bytes)) return 'not by Excel'
+  const book = openedBook(bytes, path)
+  if (book === undefined) return 'not opened'
   const saved = new Map(book.sheets.flatMap((sheet) => [...sheet.filledRows].flatMap(([row, cells]) => [...cells].flatMap(([column, cell]) => (cell.result === undefined ? [] : [[`${sheet.id}/${row}/${column}`, cell.result] as const])))))
   const { workings: { cells } } = startCalculating(book)
   return { name: path, cells: [...cells.all].flatMap((node): readonly Compared[] => {

@@ -2,6 +2,7 @@ import { Change, isRefusal, type Context, type RawEdit, type Recorded, type Stor
 import type { Served } from './open-file.ts'
 import { HeldFile } from './held.ts'
 import { movedByBoth, moversOf, whatFits, type Choice, type Clashing, type Found } from './merged-parts.ts'
+import { printOfContent } from '../store/together/transaction.ts'
 import type { Piece } from './pieces.ts'
 
 export const now = '2026-12-19T09:00:00', settle = { now, fresh: 'no' } as const
@@ -33,13 +34,14 @@ export class Copy {
 }
 export interface Answered { readonly found: Found; readonly choice: string }
 export interface Merged { readonly answers: readonly Answered[]; readonly pieces: readonly Piece[] }
+const asks = ({ why, marks, sides: { main, draft, merged: both } }: Found): string => printOfContent({ why, marks, main, draft, merged: both })
 export function merged(main: Copy, branch: Copy, choose: (found: Found) => Choice): Merged {
   const sides: Clashing = { main: main.held, branch: branch.held, context: contextFor('merge', 'm') }, theirs = main.held.after(0), movers = moversOf(main.held, theirs), answers = new Map<string, Answered>()
   const edits = branch.held.after(0).flatMap((c) => c.recorded.edits.map((edit): Piece => ({ edit, theirs, own: c.recorded.touched })))
   for (let turn = 0; turn < 20; turn++) {
     const open: Answered[] = [], shown = new Set<string>()
     const put = (found: Found): string | undefined => {
-      const known = answers.get(found.place)
+      const before = answers.get(found.place), known = before !== undefined && asks(before.found) === asks(found) ? before : undefined
       shown.add(found.place)
       if (known === undefined && !open.some((o) => o.found.place === found.place)) open.push({ found, choice: choose(found) })
       return known?.choice

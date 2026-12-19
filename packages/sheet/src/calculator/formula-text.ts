@@ -94,14 +94,20 @@ export function storeFormula(formula: Formula): StoredFormula {
 }
 export const loadFormula = ({ kind, text, area }: StoredFormula): Formula => ({ kind, parts: readStored(text), area })
 
-export function moveFormula(formula: Formula, by: { readonly rows: number; readonly columns: number }, where: { readonly book: WorkbookReader; readonly from: SheetReader; readonly to: SheetReader }): Formula {
-  const parts: FormulaPart[] = []
-  for (const part of formula.parts) {
-    const on = typeof part === 'string' || part.sheet === undefined ? undefined : where.book.sheet(part.sheet)
-    const next = typeof part === 'string' ? part : moveReference(part, by, on ?? where.from, on ?? where.to) ?? '#REF!', before = parts.at(-1)
-    if (typeof next === 'string' && typeof before === 'string') parts[parts.length - 1] = before + next
-    else parts.push(next)
+export function joinedText(parts: readonly FormulaPart[]): readonly FormulaPart[] {
+  const out: FormulaPart[] = []
+  for (const part of parts) {
+    const before = out.at(-1)
+    if (typeof part === 'string' && typeof before === 'string') out[out.length - 1] = before + part; else out.push(part)
   }
+  return out
+}
+export function moveFormula(formula: Formula, by: { readonly rows: number; readonly columns: number }, where: { readonly book: WorkbookReader; readonly from: SheetReader; readonly to: SheetReader }): Formula {
+  const parts = joinedText(formula.parts.map((part): FormulaPart => {
+    if (typeof part === 'string') return part
+    const on = part.sheet === undefined ? undefined : where.book.sheet(part.sheet)
+    return moveReference(part, by, on ?? where.from, on ?? where.to) ?? '#REF!'
+  }))
   return { ...formula, parts, area: formula.area === undefined ? undefined : movedArea(formula.area, by, where) }
 }
 function movedArea(area: Area, by: { readonly rows: number; readonly columns: number }, { from, to }: { readonly from: SheetReader; readonly to: SheetReader }): Area | undefined {

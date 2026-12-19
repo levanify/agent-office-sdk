@@ -64,7 +64,7 @@ A step that needs something that is not there is named as not decided. It never 
 
 ### The record of mistakes
 
-`packages/checks/factory/mistakes/entries` holds one file for each mistake. The first ones come from the history of this repository. A script put the new cases of a commit on the code before it, and only cases that failed there and pass after it were taken.
+`packages/checks/factory/mistakes/entries` holds one file for each mistake. The first ones come from the history of this repository. Ten came from commits `7d9f92e` and `0a1d449`. A script put the new cases of a commit on the code before it, and only cases that failed there and pass after it were taken. They have no prevention yet, because they were repaired before this rule existed. They count as the first of their kind, so the next one of the same kind must bring its prevention. These kinds have one now: broken undo, missing permission, left behind, wrong place, unlike Office, wrong order.
 
 ## From report to fix
 

@@ -9,7 +9,7 @@ import { ShapeId, SlideId } from './ids.ts'
 import { surroundings } from './inherit.ts'
 import { ownPosition } from './moving.ts'
 import { newChartFrame } from './new-shape.ts'
-import { bytesPart, keptXml, readKept, treeOf, treePart, writtenPart } from './parts.ts'
+import { bytesPart, keptXml, readKept, treeOf, treePart, writtenPart, type Part } from './parts.ts'
 import { onSlide, plain, readTransform, transformOf } from './position.ts'
 import { kindOfRelation, readReference, referenceTo, referencesIn, relationTypes, targetIn, type PartRelation } from './relations.ts'
 import { changeShape, freeName, numberFor, numberOfShape, shapeAt, topOf } from './shape-tree.ts'
@@ -87,12 +87,16 @@ export class DeckCharts implements ChartWriter<string> {
     for (let n = 2; this.#deck.part(path) !== undefined; n++) path = `${name}-${n}.${ending}`
     return path
   }
+  #writtenIn(book: Uint8Array): Part['from'] {
+    for (const path of this.#deck.paths) { const part = this.#deck.part(path); if (part?.from !== undefined && part.content.kind === 'bytes' && sameBytes(part.content.bytes, book)) return part.from }
+    return undefined
+  }
   #write(path: string, id: string, files: ChartFiles): void {
     const deck = this.#deck, before = deck.tree(path), old = before === undefined ? { workbook: undefined, overlay: undefined } : beside(before)
     let xml = files.xml
     if (files.workbook !== undefined) {
       const at = old.workbook ?? this.#freePath('embeddings/workbook', id, 'xlsx'), part = deck.part(at)
-      if (part?.content.kind !== 'bytes' || !sameBytes(part.content.bytes, files.workbook)) deck.putPart(at, part === undefined ? bytesPart(partTypes.workbook, files.workbook) : { ...part, content: { kind: 'bytes', bytes: files.workbook } })
+      if (part?.content.kind !== 'bytes' || !sameBytes(part.content.bytes, files.workbook)) deck.putPart(at, part === undefined ? { ...bytesPart(partTypes.workbook, files.workbook), from: this.#writtenIn(files.workbook) } : { ...part, content: { kind: 'bytes', bytes: files.workbook } })
       xml = pointingAt(xml, 'c:externalData', pointerIn(before, 'c:externalData') ?? referenceTo(relationTypes.chartWorkbook, at))
     } else if (old.workbook !== undefined) deck.putPart(old.workbook, undefined)
     if (files.overlay !== undefined) {

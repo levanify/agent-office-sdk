@@ -22,7 +22,7 @@ type Asking = { readonly kind: 'rename'; readonly entry: Entry } | { readonly ki
 export function FolderInside({ path }: { readonly path: readonly Entry[] }): ReactNode {
   const { library, prepare, follow, say, finished } = useConnection(), office = useOffice(), me = useMe(), [space] = path, here = path.at(-1), fixed = me?.onlyReads === true
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set()), [asking, setAsking] = useState<Asking | undefined>(undefined), [over, setOver] = useState(false)
-  const moments = useMoments(), order = useStore(library.order), work = useWork(), move = useMoving(), uploads = useUploads((ids) => { const [only, another] = ids; if (only !== undefined && another === undefined) office.open(only) })
+  const moments = useMoments(), order = useStore(library.order), work = useWork(), move = useMoving(), uploads = useUploads((id, draft) => { if (draft === undefined) office.open(id); else office.show({ at: 'review', file: id, draft }) })
   if (space === undefined || here === undefined) return null
   const take = (files: readonly File[]): void => {
     const good = files.filter((file) => kindOfName(file.name) !== undefined)
@@ -72,7 +72,7 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
       <span className="ao-page-buttons">{here.kind === 'workspace' && here.id !== me?.myFiles ? <Press says="Share" icon="share" look="plain" onPress={() => { setAsking({ kind: 'share' }) }} /> : null}{fixed ? null : <NewMenu into={here.id} onFiles={take} />}</span>
     </header>
     <Wrong failure={work.failure} />
-    {uploads.sending.length === 0 ? null : <ul className="ao-sending" aria-label="Files being sent">{uploads.sending.map((file) => <li key={file.name} data-failed={file.failure === undefined ? undefined : 'yes'}><span>{file.name}</span><span>{file.failure?.message ?? 'Sending and reading'}</span></li>)}{uploads.sending.every((file) => file.failure !== undefined) ? <li><Press says="Close this list" onPress={uploads.clear} /></li> : null}</ul>}
+    {uploads.sending.length + uploads.back.length === 0 ? null : <ul className="ao-sending" aria-label="Files being sent">{uploads.sending.map((file) => <li key={file.name} data-failed={file.failure === undefined ? undefined : 'yes'}><span>{file.name}</span><span>{file.failure?.message ?? 'Sending and reading'}</span></li>)}{uploads.back.map(({ name, file, draft }) => <li key={draft}><span>{name}</span><span>Came back with changes, which wait as a draft</span><Press says="Look at the changes" look="plain" onPress={() => { office.show({ at: 'review', file, draft }) }} /></li>)}{uploads.sending.every((file) => file.failure !== undefined) ? <li><Press says="Close this list" onPress={uploads.clear} /></li> : null}</ul>}
     <Loads from={library.inside.of(here.id)} says="Getting the files" lines={8}>{({ entries, more }) => {
       const sorted = inOrder(entries, order), picked = sorted.filter((e) => chosen.has(e.id))
       if (sorted.length === 0) return <Nothing title="Nothing in here yet">{fixed ? null : <p>Drop Excel, PowerPoint, Word or CSV files here, or make a new one</p>}</Nothing>

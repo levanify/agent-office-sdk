@@ -10,19 +10,21 @@ export class TryDeck {
   readonly #file: OpenArtifact<DeckReader, Deck>
   readonly #linked: LinkedNumber | undefined
   readonly #others: ReadonlyMap<string, DeckReader>
+  readonly #shared: ReadonlySet<string>
   readonly #names: string
   #made = 0
-  constructor(snapshot: Uint8Array = saveSnapshot(emptyDeck('Tried')), { linked, others = new Map(), names = 't' }: { readonly names?: string; readonly linked?: LinkedNumber; readonly others?: ReadonlyMap<string, DeckReader> } = {}) {
+  constructor(snapshot: Uint8Array = saveSnapshot(emptyDeck('Tried')), { linked, others = new Map(), shared = new Set(), names = 't' }: { readonly shared?: ReadonlySet<string>; readonly names?: string; readonly linked?: LinkedNumber; readonly others?: ReadonlyMap<string, DeckReader> } = {}) {
     this.#file = new OpenArtifact(deckType, snapshot)
     this.#linked = linked
     this.#others = others
     this.#names = names
+    this.#shared = shared
   }
   get deck(): DeckReader { return this.#file.reader }
   get shared(): OpenArtifact<DeckReader, Deck> { return this.#file }
   readonly context = (): Context => ({
     ids: { next: () => `${this.#names}${++this.#made}n` }, author: 'u_1', authorName: 'Ann', now: '2026-12-19T09:00:00.000Z', upload: (id) => (id === 'u_gone' ? undefined : picture),
-    linked: (id, address) => (this.#linked === undefined ? undefined : { artifact: ArtifactId.parse(id), address: Address.parse(address), rows: [[{ kind: 'number', number: Amount.parse(this.#linked.number) }]], shown: [[this.#linked.shown]], format: this.#linked.format, revision: 2, mark: this.#linked.mark, old: false }), source: (id) => this.#others.get(id),
+    linked: (id, address) => (this.#linked === undefined ? undefined : { artifact: ArtifactId.parse(id), address: Address.parse(address), rows: [[{ kind: 'number', number: Amount.parse(this.#linked.number) }]], shown: [[this.#linked.shown]], format: this.#linked.format, revision: 2, mark: this.#linked.mark, old: false }), source: (id) => { const file = this.#others.get(id); return file === undefined ? undefined : { file, allMayEdit: (from) => this.#shared.has(from) } },
   })
   save(): Uint8Array { return this.#file.save() }
   tries(...edits: readonly Asked[]): Recorded | Refusal {

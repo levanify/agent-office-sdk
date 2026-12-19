@@ -6,6 +6,7 @@ import type { Cell } from '../model/cell.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { Side } from './shift-cells.ts'
 import { lastingScalar } from './lasting.ts'
+import { BecameValues } from './became-values.ts'
 import { LookList, shiftedContent, type Pasted, type Taken } from './paste.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import { seriesFrom, type Next, type Seed } from './series.ts'
@@ -24,7 +25,7 @@ export function filledWith(book: WorkbookReader, sheet: SheetReader, box: Box, d
   const seeds = from ?? (firstBlank < 0 || mode === 'copy' ? 1 : firstBlank)
   if (seeds < 1 || firstBlank === 0) return refuse('invalid', `The ${down ? 'row' : 'column'} to fill from is empty. The range begins with the cells to fill from`)
   if (seeds >= ordered.length) return refuse('invalid', 'The range has nothing left to fill. It holds the cells to fill from, and the cells to fill')
-  const writes: Write[] = [], looks = new LookList(), style = (s: Spot): number => sheet.cell(s.row, s.column)?.style ?? inheritedStyle(sheet, s.row, s.column)
+  const writes: Write[] = [], looks = new LookList(), values = new BecameValues(book), style = (s: Spot): number => sheet.cell(s.row, s.column)?.style ?? inheritedStyle(sheet, s.row, s.column)
   const filling = ordered.slice(0, seeds), [near = 0] = filling, far = filling.at(-1) ?? near, lead = { from: Math.min(near, far), to: Math.max(near, far) }, seedBox = down ? { ...box, fromRow: lead.from, toRow: lead.to } : { ...box, fromColumn: lead.from, toColumn: lead.to }
   const taken: Taken = { box: seedBox, has: (s) => { const at = boxIn(sheet, { fromRow: s.row, toRow: s.row, fromColumn: s.column, toColumn: s.column }); return at !== undefined && contains(seedBox, at) } }
   for (const other of others) {
@@ -35,13 +36,13 @@ export function filledWith(book: WorkbookReader, sheet: SheetReader, box: Box, d
       const cell = sheet.cell(source.spot.row, source.spot.column), by = line - source.line, was = sheet.cell(target.row, target.column)
       if (style(source.spot) !== style(target)) looks.add(book, target, style(source.spot))
       if (next !== undefined && cell?.formula === undefined) { writes.push({ ...target, content: { typed: lastingScalar(next(i + 1)) } }); continue }
-      const made = shiftedContent(book, cell, source.spot, { by: down ? { rows: by, columns: 0 } : { rows: 0, columns: by }, from: sheet, to: sheet, taken })
+      const made = shiftedContent(book, cell, source.spot, { by: down ? { rows: by, columns: 0 } : { rows: 0, columns: by }, from: sheet, to: sheet, taken, values })
       if (isRefusal(made)) return made
       if (!isBlank(cell) || !isBlank(was)) writes.push({ ...target, content: made })
     }
   }
   const found = looks.looks
-  return { sheet: sheet.id, writes, ...(found === undefined ? {} : { looks: found }) }
+  return { sheet: sheet.id, writes, ...values.taken, ...(found === undefined ? {} : { looks: found }) }
 }
 function seriesOf(book: WorkbookReader, sheet: SheetReader, spots: readonly (Spot | undefined)[]): Next | undefined {
   const seeds = spots.map((s): Seed | undefined => {

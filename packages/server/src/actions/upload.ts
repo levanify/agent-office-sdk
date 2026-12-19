@@ -10,7 +10,7 @@ import { carry, type Answer, type Call, type Carried } from './handler.ts'
 interface Input { readonly name: string; readonly size: number; readonly in?: string | undefined; readonly changeId: string }
 const mostBytes = limits.bytes.upload
 const answer = (call: Call, id: string, key: string): Answer => ({
-  body: { uploadId: id, url: `${call.desk.origin}/v1/uploads/${id}?key=${key}`, expires: new Date(Date.now() + 10 * 60_000).toISOString(), arrived: false }, did: { upload: id },
+  body: { uploadId: id, url: `${call.desk.origin}/v1/uploads/${id}?key=${key}`, expires: new Date(Date.now() + 10 * 60_000).toISOString(), arrived: false }, did: { upload: id, rests: [] },
 })
 export const upload = (): Carried => carry(actions.upload, {
   run: async (work: Work, call: Call, input: Input): Promise<Answer | Refusal> => {

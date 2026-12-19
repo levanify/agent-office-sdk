@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Validation;
@@ -16,7 +17,10 @@ foreach (var path in Directory.EnumerateFiles("/files", "*", SearchOption.AllDir
             ".pptx" or ".potx" => PresentationDocument.Open(path, false),
             _ => WordprocessingDocument.Open(path, false),
         };
-        var faults = validator.Validate(file).GroupBy(e => $"{e.Id} {e.Part?.ContentType} {e.Node?.LocalName}").Select(g => new { rule = g.Key, count = g.Count(), where = g.First().Path?.XPath, says = g.First().Description }).ToArray();
+        var faults = validator.Validate(file)
+            .Select(e => new { rule = $"{e.Id} {e.Node?.LocalName}", part = e.Part?.Uri.OriginalString ?? "", at = Regex.Replace(e.Path?.XPath ?? "", @"\[\d+\]", ""), where = e.Path?.XPath, says = e.Description })
+            .GroupBy(e => (e.rule, e.part, e.at))
+            .Select(g => new { g.Key.rule, g.Key.part, g.Key.at, count = g.Count(), g.First().where, g.First().says }).ToArray();
         Console.WriteLine(JsonSerializer.Serialize(new { file = Path.GetRelativePath("/files", path), faults }));
     }
     catch (Exception e)

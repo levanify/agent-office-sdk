@@ -1,10 +1,11 @@
-import { refuse, UserText, type Place, type Refusal } from '@office/core'
+import { refuse, UserText, type LastingNumberOf, type Place, type Refusal } from '@office/core'
+import type { AxisReader } from '../model/axis.ts'
 import { columnLetters, quotedSheet, readSpot, writeBox, type Box, type Spot } from '../model/address.ts'
 import { areaIn, boxIn } from '../model/boxes.ts'
 import { mostColumns, mostRows, type SheetId } from '../model/ids.ts'
 import { isHiddenDrawing } from '../file/clean-copy.ts'
 import { loadFormula, referencesIn } from '../calculator/formula-text.ts'
-import { placeOfArea, readAreaName } from '../model/place.ts'
+import { placeOfArea, readAreaName, type Lines } from '../model/place.ts'
 import { drawingsCalled } from '../model/drawing-place.ts'
 import { tableBox } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -20,8 +21,12 @@ export function spotIn(book: WorkbookReader, place: string): Spotted | undefined
   const named = readAreaName(place), sheet = book.sheets.find((s) => s.id === named?.sheet)
   if (named === undefined || sheet === undefined) return undefined
   if (named.whole === 'sheet') return { sheet, box: filledBox(sheet), whole: 'sheet' }
-  const fromRow = named.rows === undefined ? 1 : sheet.rows.positionOf(named.rows.from), toRow = named.rows === undefined ? mostRows : sheet.rows.positionOf(named.rows.to), fromColumn = named.columns === undefined ? 1 : sheet.columns.positionOf(named.columns.from), toColumn = named.columns === undefined ? mostColumns : sheet.columns.positionOf(named.columns.to)
-  return fromRow === undefined || toRow === undefined || fromColumn === undefined || toColumn === undefined ? undefined : { sheet, whole: named.whole, box: { fromRow: Math.min(fromRow, toRow), toRow: Math.max(fromRow, toRow), fromColumn: Math.min(fromColumn, toColumn), toColumn: Math.max(fromColumn, toColumn) } }
+  const rows = named.rows === undefined ? { from: 1, to: mostRows } : stillThere(sheet.rows, named.rows), columns = named.columns === undefined ? { from: 1, to: mostColumns } : stillThere(sheet.columns, named.columns)
+  return rows === undefined || columns === undefined ? undefined : { sheet, whole: named.whole, box: { fromRow: rows.from, toRow: rows.to, fromColumn: columns.from, toColumn: columns.to } }
+}
+function stillThere<Name extends 'RowKey' | 'ColumnKey'>(axis: AxisReader<Name>, { from, to }: Lines<LastingNumberOf<Name>>): { readonly from: number; readonly to: number } | undefined {
+  const turned = (axis.orderOf(from) ?? 0) > (axis.orderOf(to) ?? 0), first = axis.nearest(turned ? to : from, 'down'), last = axis.nearest(turned ? from : to, 'up'), top = first === undefined ? undefined : axis.positionOf(first), end = last === undefined ? undefined : axis.positionOf(last)
+  return top === undefined || end === undefined || top > end ? undefined : { from: top, to: end }
 }
 export function spotAt(book: WorkbookReader, address: string): Spotted | undefined {
   const byPlace = spotIn(book, address), alone = book.sheetNamed(address) ?? book.sheets.find((s) => s.id === address)

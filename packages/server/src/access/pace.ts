@@ -14,4 +14,10 @@ export class Pace {
     this.#spent.set(name, spent)
     return spent <= most
   }
+  owes(key: string): void { this.isWithin('key', `${key} of somebody`, 1, Infinity) }
+  withWhatWasOwed(key: string): number {
+    const name = `key ${key} of somebody`, owed = this.#spent.get(name) ?? 0
+    this.#spent.delete(name)
+    return owed + 1
+  }
 }

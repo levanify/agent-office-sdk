@@ -1,6 +1,8 @@
 import type { PoolClient } from 'pg'
 import { z } from 'zod'
 import { onceConnected } from './connected.ts'
+import type { OutsideList } from './outside-list.ts'
+import { writeOutside } from './taken-away.ts'
 import { changedOnTheWay, type Travels } from './travelling.data.ts'
 
 type WhyNot = 'how' | 'not_here' | 'here_already' | 'not_asked' | 'not_yet' | 'still_working' | 'closed' | 'has_moved' | 'not_moving' | 'no_archive' | 'wrong_receipt' | 'wrong_code' | 'damaged' | 'other_version' | 'not_approved' | 'list' | 'no_administrator' | 'waits_elsewhere'
@@ -38,13 +40,13 @@ export const openAgain = (owner: string, organisation: string): Promise<void> =>
   await client.query({ text: 'update move_out set archive = null, opening = null, receipt = null where organisation_id = $1', values: [organisation] })
   await client.query({ text: 'select door.reopen($1, now())', values: [organisation] })
 })
-export const closeForGood = (owner: string, organisation: string, receipt: string, writeOutside: (at: Date) => Promise<void>): Promise<string> => onceConnected(owner, async (client) => {
+export const closeForGood = (owner: string, organisation: string, receipt: string, outside: OutsideList): Promise<string> => onceConnected(owner, async (client) => {
   const its = await standing(client, organisation)
   if (its.opening === null || its.receipt === null || (its.closed_for !== 'copying' && its.closed_for !== 'moved')) throw new CannotMove('no_archive', `There is no finished archive of ${its.name}. Make it first`)
   if (its.receipt !== receipt.trim()) throw new CannotMove('wrong_receipt', 'This is not the receipt of the last archive. The new server shows it after it has read that archive completely. Nothing was changed')
-  if (its.closed_for !== 'moved') await writeOutside(new Date())
   for (const text of ['update session set ended_at = now() where organisation_id = $1 and ended_at is null', 'update signing_key set ended_at = now() where organisation_id = $1 and ended_at is null', 'update upload set ends_at = now() where organisation_id = $1 and ends_at > now()',
     'update export set ends_at = now() where organisation_id = $1 and ends_at > now()', 'update invite set ends_at = now() where organisation_id = $1 and used_at is null and ends_at > now()', "update organisation set closed_at = case when closed_for = 'moved' then closed_at else now() end, closed_for = 'moved' where id = $1"]) await client.query({ text, values: [organisation] })
+  await writeOutside(client, outside)
   return its.opening
 })
 

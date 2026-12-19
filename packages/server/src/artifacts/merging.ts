@@ -7,7 +7,7 @@ import type { Opened, Work } from './keeper.ts'
 import type { Moved, ReliedOn } from './marks.ts'
 import { contextFor, zonedNow } from './save.ts'
 import { partsOfFile } from './marks.ts'
-import { cellAt, changedBy, movedByBoth, moversOf, whatFits, withRest, type Clashing, type Found, type Item } from './merged-parts.ts'
+import { cellAt, changedBy, movedByBoth, moversOf, whatFits, withRest, type Clashing, type Found, type Item, type Result } from './merged-parts.ts'
 import type { Piece } from './pieces.ts'
 
 const Relied = z.array(z.tuple([z.string(), z.array(z.tuple([z.string(), z.object({ mark: z.string(), revision: z.number() })]))]))
@@ -31,8 +31,9 @@ export function askedIn({ held }: Opened, began: number, kept: ReadonlyMap<strin
       return choice
     },
     items: () => {
-      const all = [...items.values()], before = held.asOf(began, () => all.map(({ found }) => cellAt(held, found.at)))
-      return all.map(({ found: { place, shownAt, why, sides }, id, based, choice }, i) => ({ id, place, shownAt, why, based, choice, sides: { ...sides, before: before[i] } }))
+      const all = [...items.values()], places = new Set(all.flatMap(({ found: { at, rest = [] } }) => [at, ...rest.map((r) => r.at)])), before = held.asOf(began, () => new Map([...places].map((at) => [at, cellAt(held, at)])))
+      const result = ({ shownAt, why, sides, at }: Found): Result => ({ shownAt, why, sides: { ...sides, before: before.get(at) } })
+      return all.map(({ found, id, based, choice }) => ({ id, place: found.place, based, choice, ...result(found), rest: (found.rest ?? []).map(result) }))
     },
   }
 }
@@ -41,7 +42,9 @@ export async function tryMerge(work: Work, main: Opened, branch: Opened, kept: R
   const sides: Clashing = { main: held, branch: branch.held, context: contextFor(work, main.role, now, new Map(), { file: () => undefined, upload: () => undefined }) }, asks = branch.draft?.asks ?? []
   const fitting = whatFits(sides, edits, asks, now, put)
   for (const { place, shownAt, why } of asks) if (!fitting.met.has(place)) put({ place: `asked ${place}`, at: place, shownAt, why, sides: { choices: ['draft'], main: cellAt(held, place), draft: cellAt(branch.held, place) } })
-  const reliedOn = (await stale(await reliedIn(work, branch))).filter((m) => partsOfFile(m.file).branch === 'main').map((moved): Found => {
+  const gone: Moved[] = []
+  for (const relied of await reliedIn(work, branch)) gone.push(...await stale(relied))
+  const reliedOn = [...new Map(gone.map((m) => [`${m.file} ${m.place}`, m])).values()].filter((m) => partsOfFile(m.file).branch === 'main').map((moved): Found => {
     const place = placeFrom(moved.place), isHere = moved.file === main.row.id, source = isHere ? held : work.opened(moved.file)?.held, by = isHere ? movers.get(place) : undefined
     return { place: `relied ${moved.file} ${moved.place}`, ...(isHere ? { at: place } : {}), shownAt: isHere ? moved.shownAt : inAnotherFile, why: 'The draft was made from this, and it has changed since', sides: { choices: ['draft'], ...(isHere ? {} : { elsewhere: [{ file: partsOfFile(moved.file).artifact, shownAt: moved.shownAt }] }), ...(source === undefined ? {} : { main: cellAt(source, place) }), ...(isHere ? { draft: cellAt(branch.held, place) } : {}), ...changedBy(by) }, marks: source?.file.markOf(place) }
   })
@@ -49,12 +52,13 @@ export async function tryMerge(work: Work, main: Opened, branch: Opened, kept: R
   for (const found of movedByBoth(sides, fitting, now, movers)) put(found)
   return { items: items(), edits: fitting.pieces.map((p) => p.edit) }
 }
-async function reliedIn(work: Work, branch: Opened): Promise<ReliedOn> {
-  const all = new Map<string, Map<string, { readonly mark: string; readonly revision: number }>>()
-  for (const { relied } of await work.tx.all(changeRows.reliedIn, { branch: branch.held.key.branch, artifact: branch.row.id })) for (const [file, places] of Relied.parse(relied ?? [])) {
-    const its = all.get(file) ?? new Map<string, { readonly mark: string; readonly revision: number }>()
-    all.set(file, its)
-    for (const [place, mark] of places) its.set(place, mark)
+interface Read { readonly mark: string; readonly revision: number }
+async function reliedIn(work: Work, branch: Opened): Promise<readonly ReliedOn[]> {
+  const stands = new Set<string>(standing(branch.held.after(0)).map((c) => c.id)), layers: Map<string, Map<string, Read>>[] = []
+  for (const { id, relied } of await work.tx.all(changeRows.reliedIn, { branch: branch.held.key.branch, artifact: branch.row.id })) if (stands.has(id)) for (const [file, places] of Relied.parse(relied ?? [])) for (const [place, read] of places) {
+    const free = layers.find((l) => [undefined, read.mark].includes(l.get(file)?.get(place)?.mark)) ?? new Map<string, Map<string, Read>>()
+    if (!layers.includes(free)) layers.push(free)
+    free.set(file, (free.get(file) ?? new Map<string, Read>()).set(place, read))
   }
-  return all
+  return layers
 }

@@ -19,7 +19,9 @@ async function kept(work: Work, id: string): Promise<SourceFileRow | Refusal | u
   await work.tx.tell(sourceFile.add, row)
   return row
 }
-export async function keepSources(work: Work, artifact: string, cited: readonly CitedFile[], before: ReadonlySet<string>): Promise<Refusal | undefined> {
+export async function keepSources(work: Work, { artifact, branch }: { readonly artifact: string; readonly branch: string }, cited: readonly CitedFile[], earlier: readonly CitedFile[]): Promise<Refusal | undefined> {
+  const before = new Set(earlier.map(citedAs)), now = new Set(cited.map((c) => c.file)), sources = [...new Set(earlier.map((c) => c.file))].filter((file) => !now.has(file))
+  if (sources.length > 0) await work.tx.tell(sourceUse.noLonger, { artifact, branch, sources })
   for (const its of cited) {
     const { file, page } = its
     if (before.has(citedAs(its))) continue
@@ -35,11 +37,11 @@ export async function keepSources(work: Work, artifact: string, cited: readonly 
     const { name, pages } = source
     if (page !== undefined && pages === null) return refuse('unsupported', `We cannot count the pages of "${name}", so cite it without a page`)
     if (page !== undefined && page > (pages ?? 0)) return refuse('invalid', `"${name}" has ${pages} pages, so there is no page ${page}`)
-    await work.tx.tell(sourceUse.add, { source: file, artifact })
+    await work.tx.tell(sourceUse.cite, { source: file, artifact, branch })
   }
   return undefined
 }
-export const citedAs = ({ file, page }: CitedFile): string => `${file} ${page ?? ''}`
+const citedAs = ({ file, page }: CitedFile): string => `${file} ${page ?? ''}`
 export async function copySources(work: Work, artifact: string, cited: readonly CitedFile[]): Promise<void> {
-  for (const file of new Set(cited.map((c) => c.file))) if (!file.startsWith('a_') && await work.tx.one(sourceFile.one, { id: file }) !== undefined) await work.tx.tell(sourceUse.add, { source: file, artifact })
+  for (const file of new Set(cited.map((c) => c.file))) if (!file.startsWith('a_') && await work.tx.one(sourceFile.one, { id: file }) !== undefined) await work.tx.tell(sourceUse.cite, { source: file, artifact, branch: 'main' })
 }

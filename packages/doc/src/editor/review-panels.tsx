@@ -55,7 +55,7 @@ export function SourcesPanel({ view }: Open): ReactNode {
     <Part title="Sources"><p className="ao-quiet">Say where a number or a statement comes from. It stays with the words, and is not printed</p>{canEdit ? <div className="ao-sides"><Press says="Add a source" look="plain" off={!view.can('citeSource')} onPress={() => { view.openDialog('source') }} /></div> : null}</Part>
     {sources.length === 0 ? <Empty>No sources yet</Empty> : <div className="ao-panel-part">{sources.map((s) => <div key={s.id} className="ao-thread">
       <div className="ao-row"><button type="button" className="ao-link-words" disabled={s.gone} onClick={() => { view.goToPlace(s.at) }}>{s.said}</button>{canEdit ? <IconPress says="Remove this source" icon="bin" onPress={() => { view.edit([removeSource(s.id)], 'Remove a source') }} /> : null}</div>
-      {s.web === undefined ? null : <p><a href={s.web} target="_blank" rel="noreferrer">{s.web}</a></p>}{s.upload === undefined ? null : <p><button type="button" className="ao-link-words" onClick={() => { view.host.openFile(s.upload ?? '') }}>An uploaded file</button>{s.page === undefined ? '' : `, page ${s.page}`}</p>}
+      {s.web === undefined ? null : <p><a href={s.web} target="_blank" rel="noreferrer">{s.web}</a></p>}{s.upload === undefined ? null : <p><button type="button" className="ao-link-words" onClick={() => { view.host.openFile(s.upload ?? '', s.page === undefined ? undefined : `page ${s.page}`) }}>An uploaded file</button>{s.page === undefined ? '' : `, page ${s.page}`}</p>}
       {s.quote === undefined ? null : <blockquote>{s.quote}</blockquote>}{s.note === undefined ? null : <p>{s.note}</p>}<time className="ao-quiet" dateTime={s.when}>{when(s.when)}</time>
     </div>)}</div>}
   </>

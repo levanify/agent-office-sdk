@@ -1,10 +1,12 @@
-import { isRefusal, type Refusal } from '@office/core'
+import { isRefusal, placeFrom, type Refusal } from '@office/core'
+import { saysTheSame } from '@office/draw'
 import { link } from '../store/link.ts'
 import { job } from '../store/job.ts'
 import { freshId } from '../store/together/transaction.ts'
 import type { PlacedLink } from './served-type.ts'
 import type { Opened, Work } from './keeper.ts'
 import { paperOf } from './paper.ts'
+import { trailOf } from './trails.ts'
 
 export async function keepLinks(work: Work, opened: Opened): Promise<void> {
   await writeLinks(work, opened.row.id, opened.held.file.links())
@@ -22,11 +24,13 @@ const isNew = (now: PlacedLink, before: { readonly source_id: string; readonly s
 export async function checkLinks(work: Work, id: string): Promise<Refusal | undefined> {
   const all = await work.tx.all(link.from, { source: id }), source = await work.about(id), isThere = !isRefusal(source) && !source.row.gone
   if (all.length === 0) return undefined
-  const read = isThere ? await work.apart('marks', id, async () => { const of = await paperOf(work, source); return { takes: { of, places: [...new Set(all.map((l) => l.source_place))] }, revision: of.revision } }) : undefined
+  const trail = isThere ? await trailOf(work, source, Math.min(...all.map((l) => l.source_revision))) : undefined
+  const places = new Map(all.flatMap((l) => { const at = trail?.follow(placeFrom(l.source_place), l.source_revision); return at === undefined ? [] : [[l, at] as const] }))
+  const read = isThere ? await work.apart('marks', id, async () => { const of = await paperOf(work, source); return { takes: { of, places: [...new Set(places.values())] }, revision: of.revision } }) : undefined
   if (isRefusal(read)) return read
   for (const l of all) {
-    const mark = read?.made[l.source_place]?.mark, state = mark === undefined ? 'gone' : mark === l.mark ? 'current' : 'changed', revision = read?.revision ?? l.checked_to
-    if (l.state !== state || l.checked_to !== revision) await work.tx.tell(link.checked, { artifact: l.artifact_id, id: l.link_id, source: id, state, revision, mark: l.mark })
+    const now = read?.made[places.get(l) ?? ''], state = now === undefined || now.isEmpty ? 'gone' : saysTheSame(l.mark, now.mark) ? 'current' : 'changed', address = now?.at ?? l.address, revision = read?.revision ?? l.checked_to
+    if (l.state !== state || l.checked_to !== revision || l.address !== address) await work.tx.tell(link.checked, { artifact: l.artifact_id, id: l.link_id, source: id, state, address, revision, mark: l.mark })
   }
   return undefined
 }

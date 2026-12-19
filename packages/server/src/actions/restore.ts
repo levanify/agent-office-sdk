@@ -9,10 +9,10 @@ import { change as changes } from '../store/change.ts'
 import { folder } from '../store/folder.ts'
 import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
-import { confirmNumbers, placedLinks } from './confirm.ts'
+import { confirmNumbers, endsSignature, placedLinks } from './confirm.ts'
 import { authorOf } from './edit.ts'
-import { carry, type Call, type Carried } from './handler.ts'
-import { doneBefore, doneWith, knownBefore } from './showing.ts'
+import { answered, carry, type Call, type Carried } from './handler.ts'
+import { doneWith, knownBefore } from './showing.ts'
 
 interface Input { readonly id: string; readonly revision?: number | undefined; readonly baseRevision: number; readonly changeId: string }
 async function outOfBin(work: Work, call: Call, workspace: string, id: string) {
@@ -20,7 +20,7 @@ async function outOfBin(work: Work, call: Call, workspace: string, id: string) {
   if (isRefusal(done)) return done
   work.later(() => { call.desk.folderChanged(call.who.organisation_id, workspace) })
   const body = { status: 'done', change }
-  return { body, did: { body } }
+  return answered(body, [])
 }
 const mostBack = 5_000
 async function reachedAll(work: Work, held: HeldFile, to: number): Promise<number> {
@@ -53,10 +53,9 @@ export const restore = (): Carried => carry(actions.restore, {
     const judge = (touches: readonly Touch[]): Refusal | undefined => someoneHolds(held, touches, call.connection), guard = guardFor(opened, role, judge)
     const change = await save(work, opened, {
       author: authorOf(call), says: `Went back to version ${to}`, undoes: since.filter((c) => c.recorded.edits.length > 0).map((c) => ChangeId.parse(c.id)),
-      judge, make: (its, _context, settle) => its.file.accept(back, settle, guard, 'undo', since.toReversed().map((c) => c.recorded.resultsBefore)),
+      judge, endsSignature: endsSignature(call), make: (its, _context, settle) => its.file.accept(back, settle, guard, 'undo', since.toReversed().map((c) => c.recorded.resultsBefore)),
     })
     if (isRefusal(change)) return change
-    return (await confirmNumbers(work, call, opened, before)) ?? doneWith(work, [{ opened, changes: [change], had }], { status: 'done', change: change.id, revision: change.revision }, {})
+    return (await confirmNumbers(work, call, opened, before)) ?? doneWith(work, [{ opened, changes: [change], had }], { status: 'done', change: change.id, revision: change.revision })
   },
-  again: (_work, _call, _input, did) => Promise.resolve(doneBefore(did)),
 })

@@ -1,6 +1,6 @@
 import { actions, type ActionName } from '@office/core'
 import type { Entered } from '../access/sign-in.ts'
-import { commonEdits } from '../actions/edit-listing.ts'
+import { commonEdits, renaming } from '../actions/edit-listing.ts'
 import type { Doors } from '../http/doors.ts'
 import { addressOfView } from './file-view.ts'
 import { toolWords } from './tools.data.ts'
@@ -11,8 +11,8 @@ export interface Tool { readonly name: ActionName; readonly inputSchema: z.infer
 export const toolNames = (who: Entered): readonly ActionName[] => Object.values(z.enum(['search', 'fetch', 'download', 'open', 'upload', 'create', 'edit', 'undo', 'restore', 'merge', 'share', 'delete', 'decide']).enum).filter((name) => !who.only_reads || actions[name].kind === 'reads')
 
 function editsInWords(doors: Doors): string {
-  const each = [...doors.types].map(([name, type]) => `${name}: ${commonEdits(type).map((e) => `${e.does}: ${JSON.stringify({ edit: e.name, ...(typeof e.example === 'object' ? e.example : {}) })}`).join('; ')}`)
-  return `\nCommon edits, by the kind of file.\n${each.join('\n')}\nEvery file: ${JSON.stringify({ edit: 'rename', title: 'Budget 2027' })}. For all others, call fetch with what: "edits".`
+  const each = [...doors.types].map(([name, type]) => `${name}: ${commonEdits(type).map((e) => `${e.does}: ${JSON.stringify(e.example)}`).join('; ')}`)
+  return `\nCommon edits, by the kind of file.\n${each.join('\n')}\nEvery file: ${JSON.stringify(renaming.example)}. For all others, call fetch with what: "edits".`
 }
 export function toolList(doors: Doors, who: Entered): readonly Tool[] {
   const view = doors.inChat === undefined ? undefined : addressOfView(doors.inChat)

@@ -27,10 +27,10 @@ export function openBeside(file: Blob, page: number | undefined): void {
   const address = URL.createObjectURL(file)
   window.open(page === undefined ? address : `${address}#page=${page}`, '_blank', 'noopener')
 }
-export interface ArrivalWords { readonly key: string | undefined; readonly invite: string | undefined; readonly email: string | undefined }
+export interface ArrivalWords { readonly key: string | undefined; readonly invite: string | undefined; readonly email: string | undefined; readonly trial: string | undefined }
 export function arrivalWords(): ArrivalWords {
   const words = new URLSearchParams(window.location.hash.slice(1))
-  return { key: words.get('key') ?? undefined, invite: words.get('invite') ?? undefined, email: words.get('email') ?? undefined }
+  return { key: words.get('key') ?? undefined, invite: words.get('invite') ?? undefined, email: words.get('email') ?? undefined, trial: words.get('trial') ?? undefined }
 }
 export const forgetArrivalWords = (): void => { if (window.location.hash !== '') window.history.replaceState(null, '', window.location.pathname + window.location.search) }
 export const hereAfterSignIn = (): string => window.location.pathname + window.location.search

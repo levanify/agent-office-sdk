@@ -17,6 +17,7 @@ import { stopsOf, type Stops } from './guides.ts'
 import { spotOf } from './hit-shape.ts'
 import { aboutSpot, chosenSpots, firstText, textLookOf, type Look } from './look.ts'
 import { putBackground, putFiles, putInstead } from './put-files.ts'
+import type { PastedCells } from './pasted-cells.ts'
 import { PageDrawings, type ShapeSpot, type SlidePage } from './page-drawings.ts'
 import { addSlide } from './raw-edits.ts'
 import { Rehearsal } from './rehearsal.ts'
@@ -69,6 +70,7 @@ export class DeckView {
   #dialog: DialogName | undefined
   #menu: MenuShown | undefined
   #copied: Copied | undefined
+  #pasted: PastedCells | undefined
   #notice: string | undefined
   #notesShown = true
   #writing: SlideWriting | undefined
@@ -105,6 +107,7 @@ export class DeckView {
   get dialog(): DialogName | undefined { return this.#dialog }
   get menu(): MenuShown | undefined { return this.#menu }
   get copied(): Copied | undefined { return this.#copied }
+  get pasted(): PastedCells | undefined { return this.#pasted }
   get notesShown(): boolean { return this.#notesShown }
   get notice(): string | undefined { return this.#notice }
   get writing(): SlideWriting | undefined { return this.#writing }
@@ -174,7 +177,7 @@ export class DeckView {
     const { doing } = after
     if (doing.kind !== 'writing' && before.doing.kind === 'writing' || doing.kind === 'writing' && before.doing.kind === 'writing' && doing.attempt !== before.doing.attempt) { this.#writing?.close(); this.#writing = undefined }
     if (doing.kind === 'writing' && (before.doing.kind !== 'writing' || before.doing.attempt !== doing.attempt)) this.#writing = new SlideWriting(this, doing.at, doing.attempt)
-    if (after.choice !== before.choice) { this.list.tell(); this.#notice = undefined; this.#awaited = undefined; this.#index = Math.max(0, this.deck.slides.findIndex((s) => s.id === after.choice.slide)) }
+    if (after.choice !== before.choice) { this.list.tell(); this.#notice = undefined; if (event.kind !== 'moved') { this.#awaited = undefined; this.#pasted = undefined } this.#index = Math.max(0, this.deck.slides.findIndex((s) => s.id === after.choice.slide)) }
     if (after.choice.slide !== before.choice.slide) { this.list.reveal(after.choice.slide); this.#wish = { x: 0, y: 0 } }
     if (questionShown(after) !== undefined) this.#menu = undefined
     this.followers.tell('state')
@@ -285,6 +288,7 @@ export class DeckView {
   }
   readonly edit = (edits: readonly RawEdit[], says: string, typed?: Typed, link?: OverLink): boolean => {
     if (edits.length === 0) return true
+    this.#pasted = undefined
     const message = (typed === undefined ? this.host.edit(edits, says) : typed.draft.send(edits, says))?.refusal.message
     if (message === undefined) return true
     if (typed !== undefined) this.send({ kind: 'stop' })
@@ -294,10 +298,17 @@ export class DeckView {
     else { typed?.draft.cancel(); this.send({ kind: 'ask', question: { kind: 'refused', says, message: plainMessage(message), at } }) }
     return false
   }
-  readonly editNew = (edits: readonly RawEdit[], says: string): boolean => {
+  readonly showPasted = (pasted: PastedCells | undefined): void => { this.#pasted = pasted; this.followers.tell('state'); this.ask() }
+  readonly putPasted = (pasted: PastedCells, edits: readonly RawEdit[], says: string, typed: Typed, isNew: boolean): boolean => {
+    if (!(isNew ? this.editNew(edits, says, typed, pasted) : this.edit(edits, says, typed))) return false
+    this.showPasted(pasted)
+    return true
+  }
+  readonly editNew = (edits: readonly RawEdit[], says: string, typed?: Typed, pasted?: PastedCells): boolean => {
     const awaited = { slide: this.choice.slide, shapes: new Set(this.page?.spots.map((s) => s.id)), slides: new Set<string>(this.deck.slides.map((s) => s.id)) }
-    if (!this.edit(edits, says)) return false
+    if (!this.edit(edits, says, typed)) return false
     this.#awaited = awaited
+    this.#pasted = pasted
     this.#takeNew()
     return true
   }
@@ -305,7 +316,13 @@ export class DeckView {
     const awaited = this.#awaited
     if (awaited === undefined) return
     const slide = this.deck.slides.find((s) => !awaited.slides.has(s.id)), shapes = awaited.slide === this.choice.slide ? this.page?.spots.filter((s) => !awaited.shapes.has(s.id)) ?? [] : [], least = Math.min(...shapes.map((s) => s.groups.length))
-    if (slide !== undefined) { this.#awaited = undefined; this.showSlide(slide.id) } else if (shapes.length > 0) { this.#awaited = undefined; this.choose(shapes.filter((s) => s.groups.length === least).map((s) => s.id)) }
+    if (slide !== undefined) { this.#awaited = undefined; this.showSlide(slide.id) } else if (shapes.length > 0) {
+      const { pasted } = this, mine = shapes.filter((s) => s.groups.length === least && (pasted === undefined || pasted.arrived(s.id))).map((s) => s.id)
+      if (mine.length === 0) return
+      this.#awaited = undefined
+      this.choose(mine)
+      if (pasted !== undefined) this.showPasted(pasted)
+    }
   }
   readonly writingChanged = (): void => { this.followers.tell('state'); this.ask() }
   readonly turnBack = (way: 'undo' | 'redo'): void => { const report = (): void => { this.say(way === 'undo' ? 'We could not undo that' : 'We could not do that again') }; this.#writing?.writer.settle(); this.host[way]().catch(report) }

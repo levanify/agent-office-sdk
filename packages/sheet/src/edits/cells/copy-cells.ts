@@ -6,8 +6,9 @@ import { words } from '../../changing/lasting.ts'
 import { mayGo, writtenOn } from '../../changing/cited-again.ts'
 import { seedFrom } from '../../changing/new-keys.ts'
 import { partsArrive, whyNotArrive } from '../../changing/parts-arrive.ts'
-import { copied, copiedSpots } from '../../changing/copied.ts'
-import { paste, Pasted, whyNotFrozen } from '../../changing/paste.ts'
+import { usesTaken, whyNotTaken } from '../../changing/became-values.ts'
+import { copied } from '../../changing/copied.ts'
+import { paste, Pasted } from '../../changing/paste.ts'
 import { saysNo } from '../../changing/refusing.ts'
 import { coming, Touches } from '../../changing/touching.ts'
 import { locate } from '../../changing/where.ts'
@@ -35,16 +36,17 @@ export const copyCells = defineEdit<WorkbookReader, Workbook>()({
     if (isRefusal(made)) return made
     const whole = what === 'everything' || what === 'formats', plain = input.swap !== true && input.combine === undefined && input.skipBlanks !== true && input.visibleOnly !== true
     return {
-      from: source.sheet.id, area: source.area, frozen: what === 'values' || input.combine !== undefined, pasted: { ...made.pasted, ...mayGo(book, input.linksMayGo, writtenOn(target.sheet, made.pasted.writes), later) }, ...(input.oldIsFine === true ? { oldIsFine: true } : {}),
+      from: source.sheet.id, area: source.area, frozen: made.pasted.taken !== undefined, pasted: { ...made.pasted, ...mayGo(book, input.linksMayGo, writtenOn(target.sheet, made.pasted.writes), later) }, ...(input.oldIsFine === true ? { oldIsFine: true } : {}),
       ...(whole && plain && !made.onItself ? { bring: { seed: words(seedFrom(ids)), rules: true, notes: what === 'everything', blocks: made.blocks } } : {}),
     }
   },
-  check: (book, { from, area, pasted, frozen, oldIsFine, bring }) => within(hereOf(book, from, area), 'The cells to copy', (here) => saysNo(whyNotArrive(book, here, pasted, bring) ?? (frozen ? whyNotFrozen(here.sheet, copiedSpots(here), oldIsFine === true) : undefined) ?? whyNotWrite(book, pasted.sheet, [...pasted.writes, ...(pasted.looks?.cells ?? [])], { linksMayGo: pasted.writes.length === 0 ? true : pasted.linksMayGo }))),
+  check: (book, { from, area, pasted, frozen, oldIsFine, bring }) => within(hereOf(book, from, area), 'The cells to copy', (here) => saysNo(whyNotArrive(book, here, pasted, bring) ?? whyNotTaken(book, pasted.taken ?? (frozen ? [{ sheet: from, area }] : undefined), oldIsFine === true) ?? whyNotWrite(book, pasted.sheet, [...pasted.writes, ...(pasted.looks?.cells ?? [])], { linksMayGo: pasted.writes.length === 0 ? true : pasted.linksMayGo }))),
   touches: (book, { from, area, pasted, bring }) => {
     const touches = new Touches(book), here = hereOf(book, from, area), sheet = book.sheet(pasted.sheet)
     if (here !== undefined) for (const what of ['content', 'meaning', 'existence'] as const) touches.boxes(here.sheet, [here.box], 'uses', what)
     touches.contents(pasted.sheet, pasted.writes.map((w) => coming(w.row, w.column, w.content)))
     if (sheet !== undefined) touches.looks(sheet, pasted.looks)
+    usesTaken(touches, book, pasted.taken)
     if (sheet !== undefined && bring !== undefined) { const boxes = bring.blocks.flatMap((b) => boxIn(sheet, b) ?? []); touches.boxes(sheet, boxes, 'writes', 'format'); if (bring.notes) touches.notes(sheet, boxes) }
     return touches.done({ uses: placeFrom(from), what: 'existence' })
   },

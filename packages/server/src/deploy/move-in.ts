@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { ownMigrations } from '../store/db/migrate.ts'
 import { forgetArrived, isHere, linksFor, loadRows, openArrived, type Arriving, type Batch, type Coming, type Link } from '../store/db/moving-in.ts'
 import { CannotMove } from '../store/db/moving-out.ts'
-import { outsideListIn } from '../store/db/outside-list.ts'
+import { outsideListIn, type OutsidePlace } from '../store/db/outside-list.ts'
 import { filesOnDisk, type FileStore } from '../store/db/stored-file.ts'
 import { ifThere } from './backup.ts'
 import { archiveFile, Begin, End, KeysInside, KeysOutside, keysFile, People, peopleFile, Rows, StoredFile } from './move-files.ts'
@@ -86,7 +86,7 @@ class Unpacking {
   }
 }
 function writtenIn(list: string): unknown {
-  try { return JSON.parse(list) } catch (error) { throw new CannotMove('list', `${peopleFile} cannot be read: ${error instanceof Error ? error.message : String(error)}. Look for a quotation mark or a comma that is missing. If you delete the file, the next call writes a new one`) }
+  try { return z.unknown().parse(JSON.parse(list)) } catch (error) { throw new CannotMove('list', `${peopleFile} cannot be read: ${error instanceof Error ? error.message : String(error)}. Look for a quotation mark or a comma that is missing. If you delete the file, the next call writes a new one`) }
 }
 export async function moveIn({ owner, files, from, privateKey }: MoveInOptions): Promise<MovedIn> {
   const keys = await readKeys(from, privateKey), { begin, people: there } = await lookInside(from, keys), list = join(from, peopleFile), ours = await ownMigrations(), { organisation } = begin
@@ -109,9 +109,8 @@ export async function moveIn({ owner, files, from, privateKey }: MoveInOptions):
   return answer
 }
 const emailsIn = async (from: string): Promise<ReadonlyMap<string, string>> => new Map(People.parse(JSON.parse(await readFile(join(from, peopleFile), 'utf8'))).people.flatMap((p) => (p.signsInAs === null ? [] : [[p.person, p.signsInAs]])))
-export async function openMovedIn({ owner, from, organisation, opening, outsideList }: { readonly owner: string; readonly from: string; readonly organisation: string; readonly opening: string; readonly outsideList: string }): Promise<readonly Link[]> {
-  const outside = outsideListIn(outsideList), wasHere = (await outside.lastOfEach()).some((e) => e.organisation === organisation && e.what !== 'back')
-  await openArrived(owner, organisation, opening, async (at) => { if (wasHere) await outside.write('back', organisation, at) })
+export async function openMovedIn({ owner, from, organisation, opening, outside }: { readonly owner: string; readonly from: string; readonly organisation: string; readonly opening: string; readonly outside: OutsidePlace }): Promise<readonly Link[]> {
+  await openArrived(owner, organisation, opening, outsideListIn(outside))
   return linksFor(owner, organisation, await emailsIn(from))
 }
 export async function forgetMovedIn({ owner, files, organisation }: { readonly owner: string; readonly files: string; readonly organisation: string }): Promise<void> {

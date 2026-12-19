@@ -9,7 +9,9 @@ import { each } from './follow-parts.ts'
 import { words } from './lasting.ts'
 import { splitSources } from './links-go.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
+import { columnRuns } from './new-keys.ts'
 import type { Recording } from './recording.ts'
+import { runsInOrder } from './sorting.ts'
 
 const onlyOwnRow = (formula: Formula, home: SheetId, row: RowKey): boolean => formula.parts.every((p) => typeof p === 'string' || (p.sheet ?? home) === home && p.area.fromRow === row && p.area.toRow === row && !p.fixed.fromRow || p.fixed.fromRow && p.fixed.toRow)
 function keepBorders(to: Recording, style: number, under: number): number {
@@ -33,6 +35,8 @@ export function sortInto(to: Recording, id: SheetId, box: Box, order: readonly R
   }
   splitSources(to, id, (one) => rowsOf(one, box))
   followRows(to, id, landing, new Set<number>(columns))
+  const across = columnRuns(sheet.columns, [[box.fromColumn, box.toColumn]])
+  if (landing.size > 0) to.went({ sheet: id, onto: id, sorted: true, parts: [{ from: { rows: runsInOrder([...landing.keys()]), columns: across }, to: { rows: runsInOrder([...landing.values()]), columns: across } }] })
 }
 function moved(to: Recording, sheet: SheetReader, cell: Cell, { row, by }: { readonly row: RowKey; readonly by: number }): Cell {
   if (cell.formula === undefined) return cell

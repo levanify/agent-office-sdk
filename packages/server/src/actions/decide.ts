@@ -1,24 +1,41 @@
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
-import { notThere } from '../access/roles.ts'
+import { changesFiles } from '../access/licence-rule.ts'
+import { needs, notThere } from '../access/roles.ts'
+import { stillStands } from '../access/still-stands.ts'
 import { NeedsDraft, NeedsPerson, type Work } from '../artifacts/keeper.ts'
+import { endSignature } from '../artifacts/save.ts'
 import { approval } from '../store/approval.ts'
 import type { DraftRow } from '../store/draft.ts'
 import { request } from '../store/request.ts'
 import { cannotTell, reviewItem, type ByAgent, type ReviewItem, type Suggestion } from '../store/review-item.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { addressToReview } from './address.ts'
+import { nothingChanged } from './coming-back.ts'
 import { comesFrom } from './draft-reading.ts'
+import { authorOf } from './edit.ts'
 import { handoverOf, underReview, whoDecides } from './handing-over.ts'
-import { carry, type Answer, type Call, type Carried } from './handler.ts'
+import { answered, carry, type Answer, type Call, type Carried } from './handler.ts'
 import { agentFor } from './past.ts'
 
 interface Decision { readonly item: string; readonly choice: string; readonly why?: string | undefined }
 interface Input { readonly id: string; readonly decisions: readonly Decision[]; readonly changeId: string }
-const finished = (change: string): Answer => ({ body: { status: 'done', change }, did: { change } })
+const signature = 'signature'
+async function endsIt(work: Work, call: Call, { id, decisions }: Input): Promise<Answer | Refusal> {
+  const [only, ...others] = decisions, opened = work.file(id, 'main', 'save')
+  if (isRefusal(opened)) return opened
+  const no = needs(opened.role, 'editor')
+  if (no !== undefined) return no
+  if (only?.item !== signature || only.choice !== 'end' || others.length > 0) return refuse('invalid', `For a signed file, send one decision: the item "${signature}" with the choice "end"`)
+  if (opened.row.gone) return refuse('deleted', 'This file is in the bin')
+  if (opened.row.signature !== 'holds') return finished(nothingChanged)
+  const change = await endSignature(work, opened, authorOf(call))
+  return isRefusal(change) ? change : finished(change.id)
+}
+const finished = (change: string): Answer => answered({ status: 'done', change }, [])
 
 async function approve(work: Work, call: Call, input: Input, find: (action: string) => Carried | undefined): Promise<Answer | Refusal> {
   const its = await work.tx.one(approval.one, { id: input.id })
-  if (its === undefined) return notThere()
+  if (its === undefined || !await stillStands(work.tx, its.rests)) return notThere()
   if (its.state !== 'waiting') return refuse('invalid', its.state === 'expired' ? 'This has waited for more than 24 hours. Ask again' : `This was ${its.state} already`)
   const [only, ...others] = input.decisions
   if (only?.item !== its.id || others.length > 0) return refuse('invalid', 'For an approval, send one decision with the same ID as its item')
@@ -30,11 +47,13 @@ async function approve(work: Work, call: Call, input: Input, find: (action: stri
   if ((await work.tx.one(request.open, { id: its.request_id }))?.open !== true) return refuse('request_closed', 'The request that this belongs to was taken back, so nothing can be added to it')
   const ready = find(its.action)?.read(its.asked)
   if (ready === undefined || isRefusal(ready)) return refuse('changed_since', 'This cannot be done any more. Ask again')
+  const { right } = work.world, ended = changesFiles(its.action, ready.input) ? right.refusal(right.arrival(), call.who) : undefined
+  if (ended !== undefined) return ended
   const asked: Call = { ...call, request: its.request_id, seen: ready.envelope.seen ?? [], changeId: ready.envelope.changeId ?? call.changeId, connection: its.session_id, via: its.session_id === call.who.session_id ? 'web' : 'agent', approved: { id: its.id, based: its.based_on } }
   try {
     const answer = await (its.instead === null ? ready.run(work, asked) : ready.asDraft(work, asked, refuse(its.instead.refused, its.instead.message)))
     if (isRefusal(answer)) return answer
-    if (await work.tx.tell(approval.decide, { id: its.id, state: 'approved', did: JSON.stringify(answer.did ?? {}) }) !== 1) throw new Error('This was decided twice')
+    if (await work.tx.tell(approval.decide, { id: its.id, state: 'approved', did: JSON.stringify(answer.did ?? { rests: [] }) }) !== 1) throw new Error('This was decided twice')
     const change = answer.body['change']
     return finished(typeof change === 'string' ? change : its.id)
   } catch (error) {
@@ -71,8 +90,8 @@ async function inReview(work: Work, { id, decisions }: Input, more: readonly str
   })
   return isRefusal(chosen) ? chosen : { its, chosen }
 }
-const decided = (draft: string, count: number): Answer => ({ body: { status: 'done', change: draft, decided: count }, did: { change: draft, decided: count } })
-const suggested = (call: Call, file: string, draft: string, count: number): Answer => ({ body: { status: 'suggested', reviewUrl: addressToReview(call.desk.origin, file, draft), decided: count }, did: { file, draft, decided: count } })
+const decided = (draft: string, count: number): Answer => answered({ status: 'done', change: draft, decided: count }, [])
+const suggested = (call: Call, file: string, draft: string, count: number): Answer => answered({ status: 'suggested', reviewUrl: addressToReview(call.desk.origin, file, draft), decided: count }, [{ id: file, draft, role: 'editor' }])
 const wholeOf = ({ id, decisions }: Input): Decision | undefined => decisions.find((d) => d.item === id)
 async function choose(work: Work, input: Input): Promise<Answer | Refusal> {
   const whole = wholeOf(input)
@@ -89,6 +108,7 @@ const mayNotChoose = ({ item, why }: Chosen, isHanded: boolean): Refusal | undef
 }
 async function fromAgent(work: Work, call: Call, input: Input): Promise<Answer | Refusal> {
   if (input.id.startsWith('p_')) return refuse('not_allowed', 'Only a person can approve or decline, on our own page')
+  if (input.id.startsWith('a_')) return refuse('not_allowed', 'Only a person can end a signature. Send your edit, and the person is asked')
   if (wholeOf(input) !== undefined) return refuse('not_allowed', 'Only a person can hand a review over or take it back, on our own page')
   const found = await inReview(work, input, [cannotTell])
   if (isRefusal(found)) return found
@@ -109,7 +129,6 @@ async function fromAgent(work: Work, call: Call, input: Input): Promise<Answer |
   return first === undefined ? decided(its.id, count) : suggested(call, first.artifact_id, its.id, count)
 }
 export const decideWith = (find: (action: string) => Carried | undefined): Carried => carry(actions.decide, {
-  run: (work: Work, call: Call, input: Input) => (input.id.startsWith('p_') ? approve(work, { ...call, changeId: call.changeId === '' ? freshId('x') : call.changeId }, input, find) : choose(work, input)),
+  run: (work: Work, call: Call, input: Input) => (input.id.startsWith('a_') ? endsIt(work, call, input) : input.id.startsWith('p_') ? approve(work, { ...call, changeId: call.changeId === '' ? freshId('x') : call.changeId }, input, find) : choose(work, input)),
   byAgent: fromAgent,
-  again: (_work, call, _input, did) => Promise.resolve(typeof did['draft'] === 'string' && typeof did['file'] === 'string' ? suggested(call, did['file'], did['draft'], Number(did['decided'])) : { body: { status: 'done', ...did } }),
 })

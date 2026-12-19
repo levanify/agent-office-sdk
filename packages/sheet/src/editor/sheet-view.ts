@@ -2,6 +2,7 @@ import type { Draft, FileHost, RawEdit } from '@office/core'
 import type { FontBook } from '@office/draw'
 import { Followers, Lifetime, LinkStates, NamesShown, oncePerFrame, onPage, PageFonts, plainMessage, type Scrolled, scrolledTo, scrollTo, takeKeys, watchSize, writingElsewhere } from '@office/draw/editor'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
+import { rulesBroken } from '../calculator/input-rules.ts'
 import type { Cell } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { InputRule, SheetParts } from '../model/sheet-parts.ts'
@@ -29,6 +30,8 @@ import { mayPoint } from './states/typing.ts'
 export type PanelName = 'format' | 'rules' | 'input' | 'names' | 'find' | 'comments' | 'trace' | 'checks' | 'page' | 'drawing' | 'tables' | 'files'
 export type DialogName = 'goalSeek' | 'sort' | 'link' | 'functions' | 'pasteSpecial' | 'size' | 'chart' | 'sensitivity' | 'calculation' | 'protect' | 'fileLink' | 'outside' | 'source'
 export interface Begun { readonly since: number; readonly shape: string }
+interface Asks { readonly says: string; readonly yes: string; readonly message: string; readonly edits: readonly RawEdit[] }
+interface Sending extends Partial<Begun> { readonly lands?: Choice | undefined }
 export interface MenuShown extends MenuAsked { readonly since: number }
 interface MenuAsked { readonly of: 'cells' | 'rows' | 'columns' | 'tab' | 'filter' | 'list' | 'drawing'; readonly x: number; readonly y: number; readonly id: string }
 export interface Copied { readonly id: string; readonly sheet: SheetId; readonly keys: ChoiceKeys; readonly cut: boolean; readonly cells: readonly (Cell | undefined)[] }
@@ -297,14 +300,23 @@ export class SheetView {
     if (attempt === undefined) this.waiting.made(this.book, edits, before)
     return attempt?.refusal.message
   }
-  readonly edit = (edits: readonly RawEdit[], says: string, { since = this.begun.since, shape = this.#shape }: Partial<Begun> = {}): boolean => {
+  readonly edit = (edits: readonly RawEdit[], says: string, { since = this.begun.since, shape = this.#shape, lands }: Sending = {}): boolean => {
     if (shape !== this.#shape) { this.refuse(says, 'Rows, columns or sheets have moved since you opened this, so its cells may not be the ones you mean. Nothing was changed. Look at the cells, and do it again'); return false }
     const message = this.request(edits, says, { since })
-    if (message === undefined) { this.takeKeys(); return true }
+    if (message === undefined) { if (lands !== undefined) this.#landed(lands); this.takeKeys(); return true }
     const allows = /"(\w+)": true/.exec(message)?.[1]
-    if (allows !== undefined && !edits.some((e) => e[allows] === true)) this.send({ kind: 'ask', question: { kind: 'confirm', says, yes: 'Do it anyway', message: plainMessage(message), edits: edits.map((e) => ({ ...e, [allows]: true })), begun: this.begun } })
+    if (allows !== undefined && !edits.some((e) => e[allows] === true)) this.confirm({ says, yes: 'Do it anyway', message: plainMessage(message), edits: edits.map((e) => ({ ...e, [allows]: true })), lands })
     else this.refuse(says, plainMessage(message))
     return false
+  }
+  readonly confirm = ({ lands, since = this.begun.since, ...asks }: Asks & Sending): void => { this.send({ kind: 'ask', question: { ...asks, kind: 'confirm', begun: { since, shape: this.#shape, lands } } }) }
+  #landed(lands: Choice): void {
+    this.send({ kind: 'choose', with: { kind: 'replace', choice: lands } })
+    this.mentionRules(this.sheet, lands)
+  }
+  readonly mentionRules = (sheet: SheetReader, choice: Choice): void => {
+    const broken = rulesBroken(this.book, choice.picks.map((pick) => ({ sheet, box: boxOfPick(pick) })))
+    if (broken !== undefined) this.say(broken.message)
   }
   readonly agree = ({ id, edits, says, begun }: Extract<Question, { readonly kind: 'confirm' }>): void => { this.send({ kind: 'answered', id }); this.edit(edits, says, begun) }
   readonly refuse = (says: string, message: string): void => { this.send({ kind: 'ask', question: { kind: 'refused', says, message } }) }

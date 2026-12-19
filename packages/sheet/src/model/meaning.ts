@@ -113,12 +113,12 @@ export function headingsAbove(sheet: SheetReader, layout: SheetLayout, row: numb
     return value === null || typeof value === 'object' ? [] : [String(value)]
   })
 }
-export function labelOf(sheet: SheetReader, row: number): string | undefined {
+export function labelOf(sheet: SheetReader, row: number, besides?: number): string | undefined {
   const key = sheet.rows.keyAt(row), line = key === undefined ? undefined : sheet.cellsIn(key)
   let first: { readonly at: number; readonly text: string } | undefined
   for (const [column, cell] of line ?? []) {
     const value = shownValue(cell), at = sheet.columns.positionOf(column)
-    if (typeof value === 'string' && value.trim() !== '' && at !== undefined && (first === undefined || at < first.at)) first = { at, text: value }
+    if (typeof value === 'string' && value.trim() !== '' && at !== undefined && at !== besides && (first === undefined || at < first.at)) first = { at, text: value }
   }
   return first?.text
 }

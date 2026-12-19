@@ -1,0 +1,51 @@
+export interface PlainElement { readonly name: string; readonly attributes: ReadonlyMap<string, string>; readonly children: readonly PlainNode[]; readonly print: string }
+export type PlainNode = PlainElement | string
+
+const entities: ReadonlyMap<string, string> = new Map([['lt', '<'], ['gt', '>'], ['amp', '&'], ['quot', '"'], ['apos', "'"]])
+const read = (text: string): string => (text.includes('&') ? text.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (all, name: string) => (name.startsWith('#') ? String.fromCodePoint(name[1] === 'x' ? Number.parseInt(name.slice(2), 16) : Number(name.slice(1))) : entities.get(name) ?? all)) : text)
+const inValue = (text: string): string => read(text.replace(/\r\n|[\r\n\t]/g, ' '))
+type Names = ReadonlyMap<string, string>
+const full = (name: string, names: Names, element: boolean): string => {
+  const at = name.indexOf(':')
+  if (at < 0) return element ? `${names.get('') ?? ''}|${name}` : name
+  const prefix = name.slice(0, at)
+  return `${prefix === 'xml' ? 'xml' : names.get(prefix) ?? `unknown prefix ${prefix}`}|${name.slice(at + 1)}`
+}
+const lists: ReadonlySet<string> = new Set(['Ignorable', 'MustUnderstand', 'Requires', 'ProcessContent'].flatMap((n) => [n, `http://schemas.openxmlformats.org/markup-compatibility/2006|${n}`]))
+const meant = (name: string, value: string, names: Names): string => (lists.has(name) ? value.split(/\s+/).filter(Boolean).map((p) => names.get(p) ?? `unknown prefix ${p}`).toSorted().join(' ') : value)
+const printed = (name: string, attributes: ReadonlyMap<string, string>, children: readonly PlainNode[]): string =>
+  `<${name}${[...attributes].toSorted(([a], [b]) => (a < b ? -1 : 1)).map(([n, v]) => ` ${n}=${JSON.stringify(v)}`).join('')}>${children.map((c) => (typeof c === 'string' ? JSON.stringify(c) : c.print)).join('')}</>`
+
+interface Open { readonly tag: string; readonly name: string; readonly names: Names; readonly attributes: ReadonlyMap<string, string>; readonly children: PlainNode[] }
+const token = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<!DOCTYPE[^>]*>|<\/([^\s>]+)\s*>|<([^\s/>]+)((?:\s+[^\s=]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|[^<]+/gy
+function opened(tag: string, text: string, outside: Names): Open {
+  const raw = [...text.matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => [m[1] ?? '', inValue(m[2] ?? m[3] ?? '')] as const)
+  const own = raw.filter(([n]) => n === 'xmlns' || n.startsWith('xmlns:')), names = own.length === 0 ? outside : new Map([...outside, ...own.map(([n, v]) => [n.slice(6), v] as const)])
+  return { tag, name: full(tag, names, true), names, attributes: new Map(raw.filter(([n]) => n !== 'xmlns' && !n.startsWith('xmlns:')).map(([n, v]) => { const its = full(n, names, false); return [its, meant(its, v, names)] })), children: [] }
+}
+const closed = ({ name, attributes, children }: Open): PlainElement => ({ name, attributes, children, print: printed(name, attributes, children) })
+function addText(open: Open, text: string): void {
+  const last = open.children.at(-1)
+  if (typeof last === 'string') open.children[open.children.length - 1] = last + text
+  else open.children.push(text)
+}
+export function plainXml(bytes: Uint8Array): PlainElement | undefined {
+  const wide = (bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff), text = new TextDecoder(wide ? (bytes[0] === 0xff ? 'utf-16le' : 'utf-16be') : 'utf-8').decode(bytes).replaceAll('\r\n', '\n')
+  const top: Open = { tag: '', name: '', names: new Map(), attributes: new Map(), children: [] }, stack: Open[] = [top]
+  let at = 0
+  for (const m of text.matchAll(token)) {
+    at = m.index + m[0].length
+    const here = stack.at(-1) ?? top, [all, data, end, tag, attributes, alone] = m
+    if (end !== undefined) {
+      if (here === top || here.tag !== end) return undefined
+      stack.pop()
+      ;(stack.at(-1) ?? top).children.push(closed(here))
+    } else if (tag !== undefined) {
+      const next = opened(tag, attributes ?? '', here.names)
+      if (alone === '/') here.children.push(closed(next)); else stack.push(next)
+    } else if (data !== undefined) addText(here, data)
+    else if (!all.startsWith('<') && (here !== top || all.trim() !== '')) addText(here, read(all))
+  }
+  const [root, ...more] = top.children
+  return at !== text.length || stack.length > 1 || more.length > 0 || typeof root === 'string' ? undefined : root
+}

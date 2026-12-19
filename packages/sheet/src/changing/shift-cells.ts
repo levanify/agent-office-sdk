@@ -9,6 +9,8 @@ import { followMargin } from './follow-margin.ts'
 import { followFormulas, followPlaces, followStoredFormulas, type FollowParts, type Regions } from './follow-parts.ts'
 import { splitSources } from './links-go.ts'
 import type { Recording } from './recording.ts'
+import { columnRuns, rowRuns } from './new-keys.ts'
+import type { Went } from './went.ts'
 
 type Shape = Reference['shape']
 export interface Way {
@@ -18,6 +20,7 @@ export interface Way {
   readonly whole: (box: Box) => Box | 'gone' | undefined
   readonly pieces: (box: Box) => readonly Box[]
   readonly torn: (box: Box) => readonly Box[]
+  readonly areas: readonly { readonly from: Box; readonly to: Box | undefined }[]
 }
 export type Side = 'down' | 'right' | 'up' | 'left'
 
@@ -27,6 +30,7 @@ function across(way: Way): Way {
   const back = (box: Box | 'gone' | undefined): Box | 'gone' | undefined => (box === undefined || box === 'gone' ? box : turned(box))
   return {
     reach: turned(way.reach), range: (box, shape) => back(way.range(turned(box), shape)), whole: (box) => back(way.whole(turned(box))), pieces: (box) => way.pieces(turned(box)).map(turned), torn: (box) => way.torn(turned(box)).map(turned),
+    areas: way.areas.map(({ from, to }) => ({ from: turned(from), to: to === undefined ? undefined : turned(to) })),
     cell: (row, column) => { const at = way.cell(column, row); return typeof at === 'string' ? at : { row: at.column, column: at.row } },
   }
 }
@@ -34,6 +38,7 @@ function opening(hole: Box, last: number): Way {
   const count = hole.toRow - hole.fromRow + 1, reach = { ...hole, toRow: last }, within = (box: Box): boolean => box.fromColumn >= hole.fromColumn && box.toColumn <= hole.toColumn
   const moved = (box: Box): Box => ({ ...box, fromRow: box.fromRow >= hole.fromRow ? box.fromRow + count : box.fromRow, toRow: Math.min(last, box.toRow + count) })
   return {
+    areas: [...(hole.toRow < last ? [{ from: { ...reach, toRow: last - count }, to: { ...reach, fromRow: hole.fromRow + count } }] : []), { from: { ...reach, fromRow: Math.max(hole.fromRow, last - count + 1) }, to: undefined }],
     reach, torn: (box) => (within(box) ? [box] : apart(box, reach)), cell: (row, column) => (row < hole.fromRow || column < hole.fromColumn || column > hole.toColumn ? 'same' : { row: row + count, column }),
     range: (box) => (within(box) && box.toRow >= hole.fromRow ? moved(box) : undefined),
     whole: (box) => (within(box) && box.toRow >= hole.fromRow ? moved(box) : undefined),
@@ -47,6 +52,7 @@ function closingUp(hole: Box, last: number): Way {
     return next.fromRow > next.toRow ? 'gone' : next
   }
   return {
+    areas: [{ from: hole, to: undefined }, ...(hole.toRow < last ? [{ from: { ...reach, fromRow: hole.toRow + 1 }, to: { ...reach, toRow: last - count } }] : [])],
     reach, torn: (box) => (within(box) ? [box] : apart(box, reach)), cell: (row, column) => (row < hole.fromRow || column < hole.fromColumn || column > hole.toColumn ? 'same' : row <= hole.toRow ? 'gone' : { row: row - count, column }),
     range: (box) => (within(box) && box.toRow >= hole.fromRow ? moved(box) : undefined),
     whole: (box) => (within(box) && box.toRow >= hole.fromRow ? moved(box) : undefined),
@@ -70,7 +76,7 @@ export function moveWay(source: Box, rows: number, columns: number, elsewhere: b
     return undefined
   }
   return {
-    torn: (box) => apart(box, source), reach: elsewhere ? source : { fromRow: Math.min(source.fromRow, target.fromRow), toRow: Math.max(source.toRow, target.toRow), fromColumn: Math.min(source.fromColumn, target.fromColumn), toColumn: Math.max(source.toColumn, target.toColumn) },
+    areas: [{ from: source, to: target }], torn: (box) => apart(box, source), reach: elsewhere ? source : { fromRow: Math.min(source.fromRow, target.fromRow), toRow: Math.max(source.toRow, target.toRow), fromColumn: Math.min(source.fromColumn, target.fromColumn), toColumn: Math.max(source.toColumn, target.toColumn) },
     cell: (row, column) => {
       const at = { fromRow: row, toRow: row, fromColumn: column, toColumn: column }
       return contains(source, at) ? { row: row + rows, column: column + columns } : !elsewhere && contains(target, at) ? 'gone' : 'same'
@@ -114,4 +120,6 @@ export function shiftCells(to: Recording, { from, to: onto, way }: Shifting): vo
   followStoredFormulas(to, parts)
   followPlaces(to, parts)
   followMargin(to, parts)
+  const block = (on: SheetReader, box: Box): NonNullable<Went['parts'][number]['from']> => ({ rows: rowRuns(on.rows, [[box.fromRow, box.toRow]]), columns: columnRuns(on.columns, [[box.fromColumn, box.toColumn]]) })
+  to.went({ sheet: from, onto, parts: way.areas.map((area) => ({ from: block(sheet, area.from), ...(area.to === undefined ? {} : { to: block(target, area.to) }) })) })
 }

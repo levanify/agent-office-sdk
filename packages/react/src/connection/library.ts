@@ -11,6 +11,7 @@ export type Order = 'name' | 'newest'
 export interface Known extends Entry { readonly parent: string | undefined }
 export interface Listing { readonly entries: readonly Entry[]; readonly more: boolean }
 export interface Found extends Entry { readonly place: string | undefined; readonly text: string | undefined }
+export interface Uploaded { readonly id: string | undefined; readonly draft: string | undefined; readonly notes: readonly string[] }
 export interface Outcome { readonly approval: string | undefined }
 export const outcomeOf = (address: string | undefined): Outcome => ({ approval: address === undefined ? undefined : decodeURIComponent(address.split('/').at(-1) ?? '') })
 
@@ -78,14 +79,14 @@ export class Library {
     await this.refresh()
     return made.id
   }
-  readonly upload = async (file: Chosen, into: string | undefined): Promise<{ readonly id: string | undefined; readonly notes: readonly string[] }> => {
+  readonly upload = async (file: Chosen, into: string | undefined): Promise<Uploaded> => {
     const kind = kindOfName(file.name)
     if (kind === undefined) throw new Failure('unsupported', `${file.name} is not an Excel, PowerPoint, Word or CSV file`)
     const from = await this.#wire.sendFile(file, into), title = file.name.replace(/\.[^.]+$/, '')
     const made = await this.#wire.calls.act('create', { type: kind, title, from, ...(into === undefined ? {} : { in: into }) })
-    if (made.id !== undefined) this.#note([{ id: made.id, kind, title, parent: made.in }])
+    if (made.id !== undefined && !made.existed) this.#note([{ id: made.id, kind, title, parent: made.in }])
     await this.refresh()
-    return { id: made.id, notes: made.notes ?? [] }
+    return { id: made.id, draft: made.draft, notes: made.notes ?? [] }
   }
   readonly copy = async (entry: Entry, into: string | undefined): Promise<Outcome> => {
     const kind = fileKinds.find((k) => k === entry.kind)

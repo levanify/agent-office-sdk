@@ -18,6 +18,7 @@ import { partSteps } from './part-steps.ts'
 import { same } from './same.ts'
 import type { CellWas, Content, SizeWas, Step, Swap } from './step.ts'
 import { swapsBack } from './swaps.ts'
+import { backwards, type Went } from './went.ts'
 import { nameKind, outsideKind } from './list-kinds.ts'
 
 export interface CellContent { readonly typed: Cell['typed']; readonly rich?: Cell['rich'] | undefined; readonly formula?: Cell['formula'] | undefined; readonly result?: Cell['result'] | undefined; readonly spilledFrom?: Cell['spilledFrom'] }
@@ -188,6 +189,7 @@ export class Recording {
     const before = this.book.putKept(path, next === undefined ? undefined : bytesOfText(next))
     this.#back.push({ do: 'kept', path, ...(next === undefined ? {} : { from: next }), ...(before === undefined ? {} : { to: KeptXml.parse(textOfBytes(before)) }) })
   }
+  readonly went = ({ sheet, onto, sorted, parts }: Went): void => { this.#back.push({ do: 'went', ...backwards({ sheet, onto, ...(sorted === undefined ? {} : { sorted }), parts }) }) }
   #withoutSpill(sheet: Sheet, row: RowKey, column: ColumnKey): void {
     const area = this.#exact ? undefined : sheet.cell(row, column)?.formula?.area, box = area === undefined ? undefined : boxIn(sheet, area)
     for (let at = box?.fromRow ?? 1; at <= (box?.toRow ?? 0); at++) {

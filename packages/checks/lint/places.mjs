@@ -6,7 +6,7 @@ const types = `(${[...layers[2], ...layers[3]].join('|')})`
 export const engines = new Set([...layers[0], ...layers[1], ...layers[2], ...layers[3]])
 const actionKinds = ['reads', 'readsParts', 'writes', 'finds', 'makes', 'undoes', 'personOnly', 'needsPerson']
 const place = (path, holds, runs, uses, more = {}) => ({ path, pattern: new RegExp(`^${path.replaceAll('.', '\\.').replace('{type}', types).replaceAll('*', '[a-z0-9-]+')}(\\.hot|\\.data|\\.cases|\\.test)?\\.tsx?$`), folder: path.replace(/^packages\/(\w+|\{type\})\/src\//, '').replace(/(\/?\*)+$/, ''), holds, runs, uses, ...more })
-const checked = ['access', 'beside-chat', 'charts', 'contracts', 'deck-editor', 'decks', 'doc-editor', 'documents', 'engines', 'factory', 'rules', 'search', 'served', 'server', 'sheet-editor', 'speed']
+const checked = ['access', 'beside-chat', 'charts', 'contracts', 'deck-editor', 'decks', 'doc-editor', 'documents', 'engines', 'factory', 'long-runs', 'rules', 'search', 'served', 'server', 'sheet-editor', 'speed']
 export const libraries = new Set(['@hono/node-server', '@modelcontextprotocol/client', '@modelcontextprotocol/ext-apps', '@modelcontextprotocol/sdk', '@napi-rs/canvas', '@supabase/supabase-js', 'fflate', 'harfbuzzjs', 'hono', 'jose', 'linebreak', 'pdfkit', 'pg', 'react', 'react-dom', 'stripe', 'vitest', 'ws', 'zod'])
 export const places = [
   place('packages/core/src/maths/*', 'numbers that come out the same everywhere', 'anywhere', []),
@@ -79,7 +79,7 @@ export const places = [
 export const find = (file) => places.find((p) => p.pattern.test(file))
 export const isTest = (file) => /\.(cases|test)\.tsx?$/.test(file)
 export const isEditor = (file) => /\/src\/editor\/public\.ts$/.test(file)
-const notes = /^((README|AGENTS|CLAUDE)\.md|(packages\/\w+|app|plugin)\/README\.md|packages\/draw\/src\/editor\/writing\/README\.md|packages\/checks\/factory\/steps\.md|docs\/[\w/-]+\.md|plugin\/skills\/[\w/-]+\.md)$/
+const notes = /^((README|AGENTS|CLAUDE)\.md|(packages\/\w+|app|plugin)\/README\.md|packages\/draw\/src\/editor\/writing\/README\.md|packages\/checks\/factory\/(steps|second-look)\.md|docs\/[\w/-]+\.md|plugin\/skills\/[\w/-]+\.md)$/
 const vague = /(^|\/)(utils?|helpers?|common|misc|shared|types|constants|base|manager|services?|lib|index|temp|new|old)(\/|\.|$)/
 /** Judged by its path alone, before anyone opens it. */
 export function judgePath(file) {

@@ -7,9 +7,10 @@ import { proposedWording, type ProposedWording } from './proposed-wording.ts'
 
 export type Choice = 'main' | 'draft' | 'both'
 export interface Elsewhere { readonly file: string; readonly shownAt: string }
-export interface Sides { readonly choices: readonly Choice[]; readonly before?: CellReply | undefined; readonly main?: CellReply | undefined; readonly draft?: CellReply | undefined; readonly merged?: CellReply | undefined; readonly elsewhere?: readonly Elsewhere[] | undefined; readonly comesFrom?: string; readonly changedBy?: string; readonly changedAt?: string }
-export interface Item { readonly id: string; readonly place: string; readonly shownAt: string; readonly why: string; readonly sides: Sides; readonly based: string; readonly choice: string | undefined }
-export interface Found extends Omit<Item, 'id' | 'based' | 'choice'> { readonly at?: Place; readonly marks?: unknown }
+export interface Sides { readonly choices: readonly Choice[]; readonly before?: CellReply | undefined; readonly main?: CellReply | undefined; readonly draft?: CellReply | undefined; readonly merged?: CellReply | undefined; readonly elsewhere?: readonly Elsewhere[] | undefined; readonly comesFrom?: readonly string[]; readonly changedBy?: string; readonly changedAt?: string }
+export interface Result { readonly shownAt: string; readonly why: string; readonly sides: Sides }
+export interface Item extends Result { readonly id: string; readonly place: string; readonly based: string; readonly choice: string | undefined; readonly rest: readonly Result[] }
+export interface Found extends Result { readonly place: string; readonly at?: Place; readonly marks?: unknown; readonly rest?: readonly Found[] }
 const placesOf = (touches: readonly Touch[]): readonly Place[] => touches.flatMap((t) => placeIn(t) ?? [])
 export const changedBy = (change: Change | undefined) => (change === undefined ? {} : { changedBy: change.byName, changedAt: change.at })
 
@@ -88,7 +89,7 @@ export function withRest(kind: string, all: readonly Found[]): readonly Found[] 
   const rest = all.slice(singly), [first] = rest
   if (first === undefined || rest.length === 1) return all
   const here = rest.filter((f) => f.sides.elsewhere === undefined), names = here.slice(0, 8).map((f) => f.shownAt).join(', ')
-  return [...all.slice(0, singly), { place: `rest ${kind}`, shownAt: `${rest.length} more places${names === '' ? '' : `: ${names}${rest.length > 8 ? ' and others' : ''}`}`, why: first.why, sides: { choices: ['draft'], elsewhere: rest.flatMap((f) => f.sides.elsewhere ?? []) }, marks: rest.map(({ place, marks, sides }) => ({ place, marks, sides })) }]
+  return [...all.slice(0, singly), { place: `rest ${kind}`, shownAt: `${rest.length} more places${names === '' ? '' : `: ${names}${rest.length > 8 ? ' and others' : ''}`}`, why: first.why, sides: { choices: ['draft'], elsewhere: rest.flatMap((f) => f.sides.elsewhere ?? []), comesFrom: [...new Set(rest.flatMap((f) => f.sides.comesFrom ?? []))] }, rest, marks: rest.map(({ place, marks, sides }) => ({ place, marks, sides })) }]
 }
 const everything = (): ChangesAsked => ({ read: new Set(), most: Number.POSITIVE_INFINITY, each: true })
 export function moversOf(main: HeldFile, changes: readonly Change[]): ReadonlyMap<string, Change> {

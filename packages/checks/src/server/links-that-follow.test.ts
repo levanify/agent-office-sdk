@@ -1,0 +1,45 @@
+import { isRefusal } from '@office/core'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
+import { idIn, listIn } from './test-office.ts'
+import { agentsOffice, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
+
+type Edits = Parameters<WorkingAgent['edits']>[1]
+const Said = z.looseObject({ text: z.string() }), Step = z.looseObject({ place: z.string(), value: z.string().optional(), state: z.string(), from: z.string() })
+const regions: Edits = [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Region', 'Revenue', 'Cost', 'Profit'], ['North', 120, 70, '=B2-C2'], ['East', 100, 50, '=B3-C3'], ['South', 80, 30, '=B4-C4'], ['West', 60, 20, '=B5-C5'], [null, null, null, null], ['Total', '=SUM(B2:B5)', '=SUM(C2:C5)', '=SUM(D2:D5)']] }]
+const shows = (model: string): Edits => [
+  { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'North REV and PROFIT, total TOTAL' },
+  { edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: 'REV' }, artifact: model, address: 'Sheet1!B2' },
+  { edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: 'PROFIT' }, artifact: model, address: 'Sheet1!D2' },
+  { edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: 'TOTAL' }, artifact: model, address: 'Sheet1!B7' },
+]
+interface Pair { readonly model: string; readonly deck: string; readonly moves: (edits: Edits) => Promise<string>; readonly undoes: (change: string) => Promise<string>; readonly says: () => Promise<string>; readonly states: () => Promise<readonly string[]>; readonly updates: () => Promise<string> }
+const ascending = { edit: 'sort', range: 'Sheet1!A1:D5', by: [{ column: 'Revenue' }] }
+
+describe('a linked number after its model was rearranged', () => {
+  let office: AgentsOffice, agent: WorkingAgent
+  beforeAll(async () => { office = await agentsOffice(); agent = await office.agentFor(office.acme.boss) }, 200_000)
+  afterAll(async () => { await office.close() })
+  async function pair(): Promise<Pair> {
+    const model = await agent.makes('spreadsheet', 'Model', regions, { in: office.acme.shared }), deck = await agent.makes('deck', 'Deck', shows(model), { in: office.acme.shared })
+    const says = async () => listIn(await agent.reads(deck, 'Slide 1/Title 1'), 'text', Said).map((t) => t.text).join(' ')
+    return {
+      model, deck, says, moves: async (edits) => idIn(await agent.edits(model, edits), 'change'), undoes: async (change) => { const done = await agent.does('undo', { of: [change] }); await agent.reads(model); return idIn(done, 'change') },
+      states: async () => listIn(await agent.does('fetch', { id: deck, what: 'trace', only: 'linked' }), 'sources', Step).map((s) => s.state),
+      updates: async () => { await agent.reads(deck); const done = await agent.triesEdits(deck, [{ edit: 'updateLinks', links: 'all' }]); return isRefusal(done) ? `${done.refused}: ${done.message}` : says() },
+    }
+  }
+  const asLinked = 'North 120 and 50, total 360'
+
+  it('L02 follows the number and not its place when rows are sorted, when that is undone, and when it is done again', async () => {
+    const { moves, undoes, updates, states } = await pair(), sorted = await moves([ascending])
+    expect(await states()).toEqual(['current', 'current', 'current'])
+    expect(await updates()).toBe(asLinked)
+    const undone = await undoes(sorted)
+    expect(await updates()).toBe(asLinked)
+    await undoes(undone)
+    expect(await updates()).toBe(asLinked)
+    await moves([{ edit: 'setCells', at: 'Sheet1!B5', values: [[125]] }])
+    expect(await updates()).toBe('North 125 and 55, total 365')
+  }, 120_000)
+})

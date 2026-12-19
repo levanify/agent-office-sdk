@@ -6,7 +6,7 @@ import { linkedTouches, putLinks, whyNotLinked } from '../../changing/linked-cel
 import { mayGo } from '../../changing/cited-again.ts'
 import { MayGo } from '../../changing/links-may-go.ts'
 import { cellsOfReader, linksInstead, outsideNamed, readersOf, stillUsed } from '../../changing/outside-books.ts'
-import { frozenContent, whyNotFrozen } from '../../changing/paste.ts'
+import { BecameValues, whyNotFrozen } from '../../changing/became-values.ts'
 import { putWrites } from '../../changing/put-writes.ts'
 import { saysNo } from '../../changing/refusing.ts'
 import { coming, Touches } from '../../changing/touching.ts'
@@ -33,8 +33,8 @@ export const setOutsideLinks = defineEdit<WorkbookReader, Workbook>()({
     const readers = readersOf(book, outside), links = become === 'values' ? [] : linksInstead(context, readers, become.artifact, oldIsFine)
     if (isRefusal(links)) return links
     if (readers.length === 0) return refuse('nothing_to_change', `No cell uses ${outside.name} any more`)
-    const values = become === 'values' ? book.sheets.flatMap((sheet) => {
-      const writes = readers.filter((r) => r.sheet.id === sheet.id).flatMap((r) => cellsOfReader(r).map((s) => { const cell = sheet.cell(s.row, s.column); return { ...s, content: cell === undefined ? {} : frozenContent(book, cell) ?? {} } }))
+    const kept = new BecameValues(book), values = become === 'values' ? book.sheets.flatMap((sheet) => {
+      const writes = readers.filter((r) => r.sheet.id === sheet.id).flatMap((r) => cellsOfReader(r).map((s) => ({ ...s, content: kept.content(sheet, s) })))
       return writes.length === 0 ? [] : [{ sheet: sheet.id, writes }]
     }) : []
     return { outside, values, links, oldIsFine, linksMayGo: mayGo(book, linksMayGo, readers.map((r) => ({ sheet: r.sheet, box: everyCell })), context.later).linksMayGo ?? false }

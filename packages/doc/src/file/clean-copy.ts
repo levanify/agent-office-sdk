@@ -4,11 +4,12 @@ import type { DocReader } from '../model/doc.ts'
 import { allowedInDocuments } from '../model/document-names.ts'
 import { contentTypes, relationTypes, type Part } from '../model/parts.ts'
 import { evenPages } from '../model/section-changes.ts'
+import type { CleanFor, Uses } from '../model/shown-memory.ts'
 import { acceptAll, settled } from '../model/tracked.ts'
 import { isSeparator, noteMarks, unusedEdges } from '../model/what-is-drawn.ts'
 import { pathForAll, relationForAll } from './names-in-copies.ts'
 import { pruned, reached } from './pruned-parts.ts'
-import { shownBlocks, type CleanFor, type Uses } from './shown-blocks.ts'
+import { allUses, shownStory } from './shown-blocks.ts'
 import { keptLooks, shownNumbering, shownSettings, shownStyles } from './shown-styles.ts'
 
 const allowed = /^image\/|\.wordprocessingml\.(document\.main|styles|numbering|settings|footnotes|endnotes|header|footer)\+xml$|\.drawingml\.(chart|chartshapes|diagram\w+)\+xml$|\.theme(Override)?\+xml$|ms-office\.(chartex|chartstyle|chartcolorstyle|drawingml\.diagramDrawing)\+xml$|ms-word\.document\.macroEnabled\.main\+xml$/
@@ -27,7 +28,7 @@ class CleanCopy {
   readonly #names = allowedInDocuments()
   readonly #uses: Uses[] = []
   readonly out = new Map<string, Part>()
-  constructor(doc: DocReader, trees: ReadonlyMap<string, Element>, { use, cut }: CopyAsked) { this.#doc = doc; this.#trees = trees; this.#use = use; this.#pictures = new ShownPictures('word/media', cut) }
+  constructor(doc: DocReader, trees: ReadonlyMap<string, Element>, { use, cut }: CopyAsked) { this.#doc = doc; this.#trees = trees; this.#use = use; this.#pictures = new ShownPictures('word/media', cut, doc.memory.pictures) }
   #stays(path: string): boolean { return allowed.test(this.#doc.part(path)?.type ?? '') }
   #opened(part: Part): Opened {
     const relations = part.relations.filter((r) => (r.external ? opensOutside(r) : this.#stays(r.target)))
@@ -42,7 +43,7 @@ class CleanCopy {
   story(path: string | undefined, change: (tree: Element) => Element = (tree) => tree): Element | undefined {
     const part = path === undefined ? undefined : this.#doc.part(path), root = path === undefined ? undefined : this.#trees.get(path), [accepted] = root === undefined ? [] : settled(root, acceptAll)
     if (path === undefined || part === undefined || accepted === undefined || !this.#stays(path)) return undefined
-    const { known, pictures, links } = this.#opened(part), { nodes: [tree], uses } = shownBlocks([change(accepted)], { formatting: this.#doc.formatting, names: this.#names, known, use: this.#use, pictures })
+    const { known, pictures, links } = this.#opened(part), { tree, uses } = shownStory(change(accepted), { formatting: this.#doc.formatting, names: this.#names, known, use: this.#use, pictures, memory: this.#doc.memory })
     this.#uses.push(uses)
     if (tree !== undefined) this.#put(path, part, links, tree)
     return tree
@@ -58,10 +59,7 @@ class CleanCopy {
     const tree = root === undefined ? undefined : this.#names.clean(pictures(named(withoutUnseenTitles(change(root)))))
     if (tree !== undefined) this.#put(path, part, links, tree)
   }
-  get uses(): Uses {
-    const all = (of: (u: Uses) => ReadonlySet<string>): ReadonlySet<string> => new Set(this.#uses.flatMap((u) => [...of(u)]))
-    return { styles: all((u) => u.styles), lists: all((u) => u.lists), labels: all((u) => u.labels), places: all((u) => u.places), marks: this.#uses.some((u) => u.marks) }
-  }
+  get uses(): Uses { return allUses(this.#uses) }
   get uncut(): ReadonlySet<string> { return new Set([...this.#pictures.uncut].flatMap((path) => [path, pictureRelation(path)])) }
   addPictures(): void { for (const [path, { bytes, type }] of this.#pictures.made) this.out.set(path, { type, relations: [], content: { kind: 'bytes', bytes } }) }
 }
@@ -70,12 +68,12 @@ const without = (e: Element, gone: (c: Element) => boolean): Element => {
   const children = e.children.flatMap((c): readonly Node[] => (typeof c === 'string' ? [c] : gone(c) ? [] : [without(c, gone)]))
   return children.length === e.children.length && children.every((c, i) => c === e.children[i]) ? e : withChildren(e, children)
 }
-function withoutLooseMarks(parts: Map<string, Part>, places: ReadonlySet<string>): void {
-  for (const [path, part] of parts) {
-    if (part.content.kind !== 'tree') continue
+function withoutLooseMarks(parts: ReadonlyMap<string, Part>, places: ReadonlySet<string>): ReadonlyMap<string, Part> {
+  return new Map([...parts].flatMap(([path, part]): readonly (readonly [string, Part])[] => {
+    if (part.content.kind !== 'tree') return []
     const gone = new Set([...everyElement(part.content.tree)].filter((e) => e.name === 'w:bookmarkStart' && !places.has(e.attributes['w:name'] ?? '')).map((e) => e.attributes['w:id'] ?? '')), tree = without(part.content.tree, (e) => (e.name === 'w:bookmarkStart' && !places.has(e.attributes['w:name'] ?? '')) || (e.name === 'w:bookmarkEnd' && gone.has(e.attributes['w:id'] ?? '')))
-    if (tree !== part.content.tree) parts.set(path, { ...part, content: { kind: 'tree', tree } })
-  }
+    return tree === part.content.tree ? [] : [[path, { ...part, content: { kind: 'tree', tree } }]]
+  }))
 }
 
 export const cleanParts = (doc: DocReader, trees: ReadonlyMap<string, Element>, use: CleanFor = 'file', cut?: PictureCutter, title = doc.title): ReadonlyMap<string, Part> => cleanCopy(doc, trees, { use, cut, title }).parts
@@ -94,7 +92,7 @@ export function cleanCopy(doc: DocReader, trees: ReadonlyMap<string, Element>, a
   copy.other(settings, shownSettings)
   for (const path of [doc.main, styles, numbering, settings, ...doc.stories.map((s) => s.path)]) done.add(path ?? '')
   for (const path of doc.paths) if (!done.has(path)) copy.other(path)
-  if (uses.marks) withoutLooseMarks(copy.out, uses.places)
+  if (uses.marks) for (const [path, part] of withoutLooseMarks(copy.out, uses.places)) copy.out.set(path, part)
   copy.addPictures()
   const { out } = copy
   out.set('', { type: '', relations: [{ id: 'rId1', type: relationTypes.document, target: pathForAll(doc.main), external: false }, { id: 'rId2', type: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties', target: 'docProps/core.xml', external: false }], content: { kind: 'bytes', bytes: new Uint8Array() } })

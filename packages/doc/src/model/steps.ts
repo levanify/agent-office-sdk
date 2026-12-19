@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { Amount, CommentId, KeptXml, UserText, lastingText, listOf, record, type LastingTextSchema } from '@office/core'
 import { ChartStep, Link, LinkId, Source, SourceId } from '@office/draw'
-import { elementsOf, mapElements, readXml, writeXml, type Element } from '@office/ooxml'
+import { elementsOf, mapElements, readXml, withChildren, writeXml, type Element } from '@office/ooxml'
 import { fieldSeats, withResults } from './field-results.ts'
 import { BlockId, markOf, PartPath, SlotKey, TextMark, TextOffset } from './ids.ts'
 
@@ -36,11 +36,16 @@ export const Steps = record({ steps: listOf(Step), count: Amount.optional(), sho
 export type Steps = z.infer<typeof Steps>
 
 export const keptXml = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
+export const ownMark = '_TocH'
 export function markOfTree(e: Element): TextMark {
   const text = writeXml(e, false)
-  return markOf(text.includes('<w:fld') ? writeXml(mapElements(e, withoutOwnResults), false) : text)
+  return markOf(text.includes('<w:fld') || text.includes(ownMark) ? writeXml(mapElements(e, withoutOwn), false) : text)
 }
-const withoutOwnResults = (p: Element): Element => (p.name === 'w:p' ? withResults(p, new Map(fieldSeats(p).filter((f) => /^\s*(SEQ|REF|NOTEREF)\s/i.test(f.code)).map((f) => [f.start, '']))) : p)
+function withoutOwn(p: Element): Element {
+  if (p.name !== 'w:p') return p
+  const marks = new Set(elementsOf(p).filter((e) => e.name === 'w:bookmarkStart' && e.attributes['w:name']?.startsWith(ownMark) === true).map((e) => e.attributes['w:id'])), plain = marks.size === 0 ? p : withChildren(p, p.children.filter((c) => typeof c === 'string' || (c.name !== 'w:bookmarkStart' && c.name !== 'w:bookmarkEnd') || !marks.has(c.attributes['w:id'])))
+  return withResults(plain, new Map(fieldSeats(plain).filter((f) => /^\s*(SEQ|REF|NOTEREF)\s/i.test(f.code)).map((f) => [f.start, ''])))
+}
 export const readKept = (xml: KeptXml): Element => readXml(xml)
 export const keptBlocks = (blocks: readonly Element[]): KeptXml => keptXml({ name: 'blocks', attributes: {}, children: blocks })
 export const readBlocks = (xml: KeptXml): readonly Element[] => elementsOf(readXml(xml))

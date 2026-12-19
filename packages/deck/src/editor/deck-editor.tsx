@@ -8,6 +8,7 @@ import { DeckView } from './deck-view.ts'
 import { Dialogs } from './dialogs.tsx'
 import { NotesBox } from './notes-box.tsx'
 import { Panels } from './panels.tsx'
+import { PasteWays } from './paste-ways.tsx'
 import { Present } from './present.tsx'
 import { Questions } from './questions-shown.tsx'
 import { SlideArea } from './slide-area.tsx'
@@ -21,7 +22,7 @@ function Opened({ host, fonts, place }: DeckEditorInput): ReactNode {
   const [view] = useState(() => new DeckView(host, fonts, new SlidePaint(), place)), id = useId(), { root } = view
   return <div ref={root} className="ao ao-deck" onKeyDown={(event) => { goRound(event, view.takeKeys) }}>
     <Toolbar view={view} />
-    <div className="ao-deck-middle"><SlideStrip view={view} id={id} /><div className="ao-desk"><SlideArea view={view} /><NotesBox view={view} /></div><Panels view={view} /></div>
+    <div className="ao-deck-middle"><SlideStrip view={view} id={id} /><div className="ao-desk"><SlideArea view={view} /><PasteWays view={view} /><NotesBox view={view} /></div><Panels view={view} /></div>
     <StatusLine view={view} /><ContextMenus view={view} /><Dialogs view={view} /><Questions view={view} /><Present view={view} />
   </div>
 }

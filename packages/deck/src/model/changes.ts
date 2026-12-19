@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Amount, KeptXml, UserText, listOf, placeFrom, record, refuse, some, type NonEmpty, type Refusal, type Touch } from '@office/core'
+import { Amount, ArtifactId, KeptXml, UserText, listOf, placeFrom, record, refuse, some, type NonEmpty, type Refusal, type Touch } from '@office/core'
 import { elementsOf, type Element } from '@office/ooxml'
 import { ChartStep, Link, LinkId, Source, SourceId, applyChartStep, chartStepTouches, whyNotChartStep } from '@office/draw'
 import { placeAt } from './address.ts'
@@ -33,7 +33,7 @@ export const DeckChange = z.discriminatedUnion('kind', [
   record({ kind: z.literal('moveSlide'), slide: SlideId, ...slideSeat }),
   record({ kind: z.literal('setSections'), sections: listOf(Section), slides: listOf(record({ slide: SlideId, section: UserText.optional() })) }),
   record({ kind: z.literal('relate'), path: UserText, relation: UserText, type: UserText, target: UserText.optional() }),
-  record({ kind: z.literal('addPart'), path: UserText, type: UserText, relations: Relations, xml: KeptXml.optional(), base64: KeptBytes.optional() }),
+  record({ kind: z.literal('addPart'), path: UserText, type: UserText, relations: Relations, xml: KeptXml.optional(), base64: KeptBytes.optional(), from: ArtifactId.optional() }),
   record({ kind: z.literal('copyPart'), from: UserText, path: UserText, renamed: listOf(record({ from: UserText, to: UserText })) }),
   record({ kind: z.literal('dropPart'), path: UserText }),
   record({ kind: z.literal('link'), id: LinkId, link: Link.optional() }),
@@ -43,7 +43,9 @@ export const DeckChange = z.discriminatedUnion('kind', [
   record({ kind: z.literal('chart'), step: ChartStep }),
 ])
 export type DeckChange = z.infer<typeof DeckChange>
-export const DeckChanges = record({ changes: listOf(DeckChange), count: Amount.optional() })
+export const Stayed = z.enum(['notes', 'books', 'hidden', 'cropped'])
+export type Stayed = z.infer<typeof Stayed>
+export const DeckChanges = record({ changes: listOf(DeckChange), count: Amount.optional(), stayed: listOf(Stayed).optional() })
 export type DeckChanges = z.infer<typeof DeckChanges>
 
 const pathOf = (deck: DeckReader, slide: SlideId): string => {
@@ -130,7 +132,8 @@ function applyOne(deck: Deck, change: Exclude<DeckChange, { readonly kind: 'drop
     case 'addPart': {
       if (deck.part(change.path) !== undefined) return []
       const relations = change.relations
-      deck.putPart(change.path, change.xml === undefined ? bytesPart(change.type, fromBase64(change.base64 ?? ''), relations) : treePart(change.type, readKept(change.xml), relations))
+      const part = change.xml === undefined ? bytesPart(change.type, fromBase64(change.base64 ?? ''), relations) : treePart(change.type, readKept(change.xml), relations)
+      deck.putPart(change.path, change.from === undefined ? part : { ...part, from: change.from })
       return [{ kind: 'dropPart', path: change.path }]
     }
     case 'copyPart': {
@@ -159,7 +162,7 @@ function applyOne(deck: Deck, change: Exclude<DeckChange, { readonly kind: 'drop
 }
 export function addingPart(path: string, part: Part): DeckChange {
   const relations = part.relations.map((r) => ({ id: UserText.parse(r.id), type: UserText.parse(r.type), target: UserText.parse(r.target), external: r.external, referenced: r.referenced }))
-  const common = { kind: 'addPart', path: UserText.parse(path), type: UserText.parse(part.type), relations } as const
+  const common = { kind: 'addPart', path: UserText.parse(path), type: UserText.parse(part.type), relations, ...(part.from === undefined ? {} : { from: part.from }) } as const
   return part.content.kind === 'bytes' ? { ...common, base64: KeptBytes.parse(base64(part.content.bytes)) } : { ...common, xml: keptXml(part.content.tree) }
 }
 export function applyChanges(deck: Deck, all: DeckChanges): DeckChanges {

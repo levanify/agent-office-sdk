@@ -241,6 +241,10 @@ export class Calculator {
     const { cells } = this.workings, from = cells.keyed(input.sheet, input.row, input.column, true), to = cells.keyed(result.sheet, result.row, result.column, true), trials = this.#trials()
     return from === undefined || to === undefined || !trials.reaches(from, to) ? 'apart' : trials.run([from], reachedFrom(this.#workings.ripple, [from]), [to], (attempt) => work((value) => { attempt([value]); return resultOf(to) }))
   }
+  readonly suppose = <T>(input: PlacedCell, value: Scalar, work: () => T): T | undefined => {
+    const from = this.workings.cells.keyed(input.sheet, input.row, input.column, true), reached = from === undefined ? [] : reachedFrom(this.#workings.ripple, [from])
+    return from === undefined ? undefined : this.#trials().run([from], reached, reached, (attempt) => { attempt([value]); return work() })
+  }
   #keepTables(nodes: readonly CellNode[], silent: ReadonlySet<CellNode>): void {
     const given = new Map(this.#evaluation.given)
     for (const node of nodes) if (node.kind === 'data table') { if (silent.has(node) && node.state === 'calculated') given.set(node, node.value); else given.delete(node) }

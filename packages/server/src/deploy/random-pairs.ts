@@ -17,7 +17,7 @@ export function baseSheet(type: Served): Uint8Array {
   if (!start.edits({ edit: 'renameSheet', sheet: 'Sheet1', name: 'Plan' }) || !start.edits({ edit: 'setCells', at: 'Plan!A1', values: heading }, { edit: 'addSheet', name: 'Detail' }, { edit: 'setCells', at: 'Detail!A1', values: details }, { edit: 'setName', name: 'Rate', means: 'Detail!C2' })) throw new Error('The first file cannot be made')
   return start.held.file.save()
 }
-function editFrom(random: Random): RawEdit {
+export function editFrom(random: Random): RawEdit {
   const pick = <T>(list: readonly T[]): T => { const one = list[random(list.length)]; if (one === undefined) throw new Error('An empty list'); return one }
   const sheet = pick(['Plan', 'Plan', 'Detail']), most = sheet === 'Plan' ? 8 : 6, row = (): number => 2 + random(most - 1), letter = (): string => pick(['B', 'C']), cell = (): string => `${sheet}!${letter()}${row()}`, number = (): number => 1 + random(60)
   const first = row(), last = Math.min(most, first + random(2)), said: readonly (() => RawEdit)[] = [

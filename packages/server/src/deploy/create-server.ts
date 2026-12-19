@@ -8,6 +8,7 @@ import { limits } from '../access/limits.data.ts'
 import { Pace } from '../access/pace.ts'
 import { OwnApplications } from '../access/own-application.ts'
 import { Settings } from '../access/settings.ts'
+import { Trials } from '../access/trials.ts'
 import { SignIn } from '../access/sign-in.ts'
 import { RightToChange } from '../access/right-to-change.ts'
 import { allHandlers } from '../actions/handlers.ts'
@@ -17,11 +18,13 @@ import { Keeper } from '../artifacts/keeper.ts'
 import { Looks } from '../artifacts/marks.ts'
 import { registryOf, type Served } from '../artifacts/open-file.ts'
 import { onTheSpot, Workbench, type Painter, type Workshop } from '../artifacts/workbench.ts'
+import { namesIn } from '../contract/announced.ts'
 import { oldVersions, type OldVersion } from '../contract/old-versions.ts'
 import { Contract } from '../contract/published.ts'
 import { daysThatCount, Versions } from '../contract/versions.ts'
 import { WhoUses } from '../access/who-uses.ts'
 import { isKnownOrigin } from '../http/caller.ts'
+import { addressesIn, describeAll } from '../http/description.ts'
 import type { Doors } from '../http/doors.ts'
 import { httpDoor } from '../http/http-door.ts'
 import { Care } from '../jobs/care.ts'
@@ -30,11 +33,12 @@ import { Looking } from '../plans/looking.ts'
 import { beginTrial, type PlanOptions } from '../plans/plans.ts'
 import { Rooms } from '../live/rooms.ts'
 import { mcpRoutes } from '../mcp/mcp-door.ts'
-import { CommitUnknown, Database } from '../store/db/connection.ts'
+import { CommitUnknown, Database, NotConnected } from '../store/db/connection.ts'
 import { sharesOf } from '../store/db/fair-line.ts'
+import { AccessNews } from '../store/db/access-news.ts'
 import { addressesOf } from '../store/db/migrate.ts'
 import type { Use } from '../store/together/transaction.ts'
-import { outsideListIn } from '../store/db/outside-list.ts'
+import { outsideListIn, type OutsidePlace } from '../store/db/outside-list.ts'
 import { filesOnDisk } from '../store/db/stored-file.ts'
 import { after, every } from './lifetime.ts'
 import { listenOn, type Listening, type Where } from './listening.ts'
@@ -60,7 +64,7 @@ export interface ServerOptions {
   readonly inChat?: string
   readonly licence?: Licence
   readonly plans?: PlanOptions
-  readonly outsideList?: string
+  readonly outside?: OutsidePlace
 }
 export interface Office {
   readonly signIn: SignIn
@@ -70,6 +74,7 @@ export interface Office {
   readonly care: Care
   readonly plans: { readonly look: (organisation: string) => Promise<void>; readonly run: () => Promise<number> }
   readonly http: Hono
+  readonly able: () => readonly string[]
   readonly licence: LicenceWatch | undefined
   readonly act: (key: string, name: ActionName, input: unknown) => Promise<Reply | Refusal>
   readonly listen: (where: Where) => Promise<Listening>
@@ -79,25 +84,27 @@ export interface Office {
 const idle = 10 * 60_000
 
 export function createServer(options: ServerOptions): Office {
-  const { report, origin, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options, database = new Database(addressesOf(options.database.owner, options.database.password), report, sharesOf(options.database.connections ?? limits.atOnce.transactions, limits.shareOfTransactions))
+  const { report, origin, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options, outside = options.outside === undefined ? undefined : outsideListIn(options.outside), at = addressesOf(options.database.owner, options.database.password), database = new Database(at, report, sharesOf(options.database.connections ?? limits.atOnce.transactions, limits.shareOfTransactions), outside)
   const types = registryOf(options.types), licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now), workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)), files = filesOnDisk(options.files), keeper = new Keeper({ types, workshop, right: new RightToChange(licence, now), files, server: options.server ?? randomBytes(8).toString('hex'), leaseSeconds, now, report })
-  const contract = new Contract(), care = new Care(database, keeper), signIn = new SignIn(database, options.plans === undefined ? undefined : beginTrial(options.plans, now)), pace = new Pace(now), rooms = new Rooms(keeper, database, pace), listening = new Set<Listening>()
+  const contract = new Contract(), care = new Care(database, keeper), signIn = new SignIn(database, options.plans === undefined ? undefined : beginTrial(options.plans, now)), pace = new Pace(now), rooms: Rooms = new Rooms(keeper, database, pace, () => news.isDeaf()), news = new AccessNews(at.work, { changed: (organisation) => { rooms.accessChanged(organisation) }, hearsAgain: () => { rooms.askAll() }, report }), listening = new Set<Listening>()
   const quietly = (go: () => Promise<unknown>) => (): void => { go().catch(report) }, accessChanged = (organisation: string): void => { rooms.accessChanged(organisation) }
-  const looking = new Looking({ database, options: options.plans, outside: options.outsideList === undefined ? undefined : outsideListIn(options.outsideList), origin, now, after, removeFiles: files.removeAll, accessChanged }), lane = new Lane({ database, kinds: looking.kinds, one: looking.carryOut, report })
+  const looking = new Looking({ database, options: options.plans, outside, origin, now, after, removeFiles: files.removeAll, accessChanged }), lane = new Lane({ database, kinds: looking.kinds, one: looking.carryOut, report })
   const wake = quietly(() => care.run()), wakeLane = quietly(() => lane.run()), settings = new Settings(database, accessChanged)
   const desk: Desk = { handlers: allHandlers(), problems: (name, reply) => contract.check(name, reply), database, keeper, looks: new Looks(), origin, agentWorkOfAllTrials: options.plans?.agentWorkOfAllTrials ?? null, accessChanged, folderChanged: accessChanged, wake }
   const versions = new Versions(options.oldVersions ?? oldVersions, now), whoUses = new WhoUses(database, now)
+  const letters = options.plans?.letters, trials = options.plans === undefined || letters === undefined ? undefined : new Trials({ database, signIn, origin, days: options.plans.trial.days, send: letters, report })
   const doors: Doors = {
-    desk, signIn, settings, inChat: options.inChat, contract, versions, whoUses, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database, options.internalHosts ?? [], now), ownApplications: new OwnApplications(database, origin, now), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now, database)), tickets: rooms.tickets, pace, addressHeader: options.addressHeader, version: options.version ?? '0.1.0',
-    mayTryAgain: (error) => error instanceof CommitUnknown,
+    desk, signIn, trials, settings, inChat: options.inChat, contract, versions, whoUses, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database, options.internalHosts ?? [], now), ownApplications: new OwnApplications(database, origin, now), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now, database)), tickets: rooms.tickets, pace, addressHeader: options.addressHeader, version: options.version ?? '0.1.0',
+    mayTryAgain: (error) => error instanceof CommitUnknown || error instanceof NotConnected,
   }
   const http = httpDoor(doors, (app) => { mcpRoutes(doors)(app); options.morePages?.(app) })
-  const keepTime = quietly(async () => licence?.keepTime()), clean = quietly(() => care.clean())
+  const listenToOthers = quietly(() => news.listen()), keepTime = quietly(async () => licence?.keepTime()), clean = quietly(() => care.clean())
   const stops = [
-    keeper.follow((saved) => { rooms.saved(saved); wake() }), every(2_000, wake), every(2_000, wakeLane), after(60_000, clean), every(3_600_000, clean), every(10 * 60_000, keepTime), every(1_000, () => { rooms.tick() }), every((leaseSeconds * 1_000) / 3, quietly(() => rooms.checkAll())),
+    keeper.follow((saved) => { rooms.saved(saved); wake() }), every(2_000, wake), every(2_000, wakeLane), after(60_000, clean), every(3_600_000, clean), every(10 * 60_000, keepTime), every(1_000, () => { rooms.tick() }), every(1_000, listenToOthers), every((leaseSeconds * 1_000) / 3, quietly(() => rooms.checkAll())),
     every(60_000, () => { keeper.tidy(Date.now() - idle, (name) => rooms.isOpen(name)) }),
   ]
   keepTime()
+  listenToOthers()
   const close = async (): Promise<void> => {
     for (const stop of stops) stop()
     rooms.close()
@@ -106,6 +113,7 @@ export function createServer(options: ServerOptions): Office {
     await keeper.close()
     await database.letGo(keeper.world.server).catch(report)
     await workshop.close()
+    await news.close()
     await database.close()
   }
   let closing: Promise<void> | undefined
@@ -113,6 +121,7 @@ export function createServer(options: ServerOptions): Office {
     signIn, settings, keeper, rooms, care, plans: { look: async (organisation) => { await looking.ask(organisation); wakeLane() }, run: () => lane.run() }, http, licence, act: (key, name, input) => perform(desk, { key }, name, input),
     listen: async (where) => { await licence?.keepTime(); await looking.closeAgain(); const its = await listenOn(http, rooms, (from) => isKnownOrigin(doors, from), { addressHeader: options.addressHeader, ...where }); listening.add(its); return its },
     stillInUse: () => database.whoUses(daysThatCount),
+    able: () => namesIn(describeAll(contract, '', types, versions.all, () => true), { addresses: addressesIn(http), records: new Map([...types].map(([name, its]) => [name, its.records])) }),
     close: () => (closing ??= close()),
   }
 }

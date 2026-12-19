@@ -8,6 +8,7 @@ import { whyNoComment } from './comment-place.ts'
 import { addressOfDrawing } from './drawing-place.ts'
 import { FreshCharts } from './fresh-charts.ts'
 import { inheritedStyle } from './inherited-style.ts'
+import type { KeptReach } from './kept-reach.ts'
 import { KeptLayout, type SheetLayout } from './meaning.ts'
 import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from './ids.ts'
 import { PlaceIndex, areaName, readAreaName } from './place.ts'
@@ -41,6 +42,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   #calculator: object | undefined
   readonly #layouts = new Map<SheetId, KeptLayout>()
   readonly freshCharts = new FreshCharts()
+  #reach: KeptReach | undefined
   #asked: 'day' | 'random' | undefined
   constructor(start: WorkbookStart) {
     this.#title = start.title
@@ -114,6 +116,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
     return box === undefined ? undefined : `${quotedSheet(sheet.name)}!${writeBox(box, named.whole)}`
   }
   readonly layoutOf = (sheet: SheetReader): SheetLayout => { const known = this.#layouts.get(sheet.id) ?? new KeptLayout(this, sheet); this.#layouts.set(sheet.id, known); return known.now(this, sheet) }
+  readonly reachWith = (make: () => KeptReach): KeptReach => this.#reach ??= make()
   readonly overlaps = (a: Place | Gap, b: Place): boolean => this.#places.overlaps(a, b)
 
   readonly rename = (title: string): string => { const before = this.#title; this.#title = title; return before }
@@ -121,6 +124,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly putCell = (sheet: SheetId, row: RowKey, column: ColumnKey, next: Cell | undefined): Cell | undefined => {
     const here = this.#writesIn(sheet, row), before = here.putCell(row, column, next)
     this.#cells.push({ sheet, row, column })
+    if (before?.formula !== next?.formula) this.#reach?.changed({ sheet, row, column })
     if (before?.style !== next?.style) this.#movedBeside.add('looks')
     if (fillsBlock(before) || fillsBlock(next)) this.#everything = true
     this.#changedHere = true
@@ -140,7 +144,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
     if (before?.formula?.kind === 'dynamic') here.putCell(row, column, { ...before, formula: { ...before.formula, area } })
   }
   readonly putPart = <Name extends SheetPartName>(sheet: SheetId, name: Name, next: SheetParts[Name]): SheetParts[Name] => {
-    if (name === 'tables') this.#everything = true
+    if (name === 'tables') { this.#everything = true; this.#reach?.linesMoved() }
     if (name === 'merges') this.#movedBeside.add('merges')
     if (name === 'standardWidth') this.#movedBeside.add('widths')
     this.#changedHere = true
@@ -177,7 +181,8 @@ export class Workbook implements WorkbookReader, WritesMargin {
     if (next === undefined) this.#kept.delete(path); else this.#kept.set(path, next)
     return before
   }
-  readonly renamed = (): void => { this.#layouts.clear(); this.freshCharts.forget(); this.#movedBeside.add('names'); this.#changedHere = true; this.#places.clear() }
+  readonly renamed = (): void => { this.#reach = undefined; this.#sheetsMoved() }
+  #sheetsMoved(): void { this.#layouts.clear(); this.freshCharts.forget(); this.#movedBeside.add('names'); this.#changedHere = true; this.#places.clear() }
   readonly moved = (): void => { this.renamed(); this.#everything = true }
   readonly offer = (results: readonly OfferedResult[]): void => { this.#offered = [...this.#offered, ...results] }
   readonly takeTouched = (): Touched => {
@@ -191,7 +196,9 @@ export class Workbook implements WorkbookReader, WritesMargin {
   #lines(id: SheetId): Sheet {
     const sheet = this.#must(id)
     this.#seen?.keep(sheet)
-    this.moved()
+    this.#reach?.linesMoved()
+    this.#sheetsMoved()
+    this.#everything = true
     return sheet
   }
   #must(id: SheetId): Sheet {

@@ -5,27 +5,31 @@ import type { Entry, Outcome } from '../connection/library.ts'
 import { useConnection } from '../hooks/use-office.ts'
 
 export interface Sending { readonly name: string; readonly failure: Failure | undefined }
-export interface Uploads { readonly sending: readonly Sending[]; readonly send: (files: readonly File[], into: string | undefined) => void; readonly clear: () => void }
+export interface CameBack { readonly name: string; readonly file: string; readonly draft: string }
+export interface Uploads { readonly sending: readonly Sending[]; readonly back: readonly CameBack[]; readonly send: (files: readonly File[], into: string | undefined) => void; readonly clear: () => void }
 const together = 3
 
-export function useUploads(onSent: (ids: readonly string[]) => void): Uploads {
-  const { library, say } = useConnection(), [sending, setSending] = useState<readonly Sending[]>([])
-  const one = async (file: File, into: string | undefined): Promise<string | undefined> => {
+interface Sent { readonly name: string; readonly id: string; readonly draft: string | undefined }
+export function useUploads(onOne: (id: string, draft: string | undefined) => void): Uploads {
+  const { library, say } = useConnection(), [sending, setSending] = useState<readonly Sending[]>([]), [back, setBack] = useState<readonly CameBack[]>([])
+  const one = async (file: File, into: string | undefined): Promise<Sent | undefined> => {
     const made = await library.upload({ name: file.name, size: file.size, bytes: async () => new Uint8Array(await file.arrayBuffer()) }, into)
     setSending((now) => now.filter((s) => s.name !== file.name))
     for (const note of made.notes) say(`${file.name}: ${note}`)
-    return made.id
+    return made.id === undefined ? undefined : { name: file.name, id: made.id, draft: made.draft }
   }
   const all = async (files: readonly File[], into: string | undefined): Promise<void> => {
-    let ids: readonly string[] = []
-    for (let at = 0; at < files.length; at += together) ids = [...ids, ...(await Promise.all(files.slice(at, at + together).map((file) => one(file, into).catch((error: unknown) => { report(error, (failure) => { setSending((now) => now.map((s) => s.name === file.name ? { ...s, failure } : s)) }); return undefined })))).filter((id) => id !== undefined)]
-    onSent(ids)
+    let sent: readonly Sent[] = []
+    for (let at = 0; at < files.length; at += together) sent = [...sent, ...(await Promise.all(files.slice(at, at + together).map((file) => one(file, into).catch((error: unknown) => { report(error, (failure) => { setSending((now) => now.map((s) => s.name === file.name ? { ...s, failure } : s)) }); return undefined })))).filter((one) => one !== undefined)]
+    const [first, another] = sent
+    if (first !== undefined && another === undefined) onOne(first.id, first.draft)
+    else setBack((now) => [...now, ...sent.flatMap(({ name, id, draft }) => draft === undefined ? [] : [{ name, file: id, draft }])])
   }
   const send = (files: readonly File[], into: string | undefined): void => {
     setSending((now) => [...now.filter((s) => s.failure === undefined), ...files.map(({ name }) => ({ name, failure: undefined }))])
     void all(files, into)
   }
-  return { sending, send, clear: () => { setSending((now) => now.filter((s) => s.failure === undefined)) } }
+  return { sending, back, send, clear: () => { setBack([]); setSending((now) => now.filter((s) => s.failure === undefined)) } }
 }
 
 export function useMoving(): (entries: readonly Entry[], into: Entry, from: string, to: string) => Promise<void> {

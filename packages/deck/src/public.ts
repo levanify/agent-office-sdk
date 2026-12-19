@@ -71,6 +71,7 @@ export { readOffice, writeOffice, type Arrived, type Left } from './file/office-
 export { deckPages } from './layout/pages.ts'
 export { textFits } from './layout/text-fits.ts'
 export { changed } from './read/changed-places.ts'
+export { fitsNoMore, type Misfit } from './read/fits-no-more.ts'
 export { differences, type Difference } from './read/differences.ts'
 export { changeFor, copy, guarded, signedBy, snapshotFor, type CopyOf, type Guarded } from './read/for-role.ts'
 export { links, linksShown, type LinkIn } from './read/links-in.ts'

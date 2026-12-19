@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { isRefusal, type ActionName, type Refusal } from '@office/core'
 import { expect } from 'vitest'
 import { z } from 'zod'
-import { createServer, scratchDatabase, startLocalDatabase, type Office, type Reply, type ScratchDatabase, type ServerOptions } from '@office/server'
+import { createServer, scratchDatabase, startLocalDatabase, toolsInContainer, type Office, type PostgresTools, type Reply, type ScratchDatabase, type ServerOptions } from '@office/server'
 import { notes } from './notes-served.ts'
 
 export interface Place { readonly database: ScratchDatabase; readonly folder: string; readonly drop: () => Promise<void> }
@@ -12,6 +12,7 @@ export async function testDatabase(): Promise<{ readonly owner: string; readonly
   const owner = process.env['OFFICE_TEST_DATABASE']
   return owner === undefined ? startLocalDatabase() : { owner, password: decodeURIComponent(new URL(owner).password) }
 }
+export const toolsOfTests = (): PostgresTools => toolsInContainer(process.env['OFFICE_TEST_CONTAINER'])
 export async function makePlace(): Promise<Place> {
   const { owner, password } = await testDatabase(), database = await scratchDatabase(owner, password, () => undefined), folder = await mkdtemp(join(tmpdir(), 'office-'))
   return { database, folder, drop: async () => { await database.drop(); await rm(folder, { recursive: true, force: true }) } }

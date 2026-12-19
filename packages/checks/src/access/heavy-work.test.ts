@@ -37,7 +37,7 @@ describe('formulas that take very long', () => {
       const edit = agent.tryEdit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values }])
       for (let i = 0; i < 5; i++) if (!isRefusal(await bolt.boss.send('fetch', { id: other, what: 'content' }))) answers++
       const done = await edit
-      if (isRefusal(done)) expect(done.refused).toBe('too_large')
+      if (isRefusal(done)) expect(done.refused).toMatch(/^(too_large|took_too_long)$/)
     })
     expect(answers).toBe(5)
     expect(stop).toBeLessThan(10_000)

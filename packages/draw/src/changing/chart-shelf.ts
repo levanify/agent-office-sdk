@@ -1,4 +1,4 @@
-import { Amount, UserText, refuse, type Context, type LinkedRange, type Refusal } from '@office/core'
+import { Amount, UserText, refuse, type Context, type Refusal } from '@office/core'
 import { letters } from '../charts/table-layout.ts'
 import { cellsIn } from '../charts/table-place.ts'
 import { plainTheme, type ChartTheme } from '../charts/theme-colours.ts'
@@ -45,7 +45,7 @@ export class ChartShelf implements WritesCharts<string> {
   }
 }
 const size = (n: number): ChartSeat['x'] => Amount.parse(n)
-export function shelfContext(linked: (artifact: string, address: string) => LinkedRange | undefined = () => undefined): Context {
+export function shelfContext(linked: Context['linked'] = () => undefined): Context {
   let count = 0
   return { ids: { next: () => { count++; return String(count).padStart(8, '0') } }, author: 'u_1', now: '2026-12-18T00:00:00.000Z', linked, upload: () => undefined }
 }

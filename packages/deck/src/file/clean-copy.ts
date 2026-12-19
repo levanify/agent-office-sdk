@@ -53,11 +53,13 @@ const modelOf = (data: Element): Element | undefined => [...everyElement(data)].
 export class CleanCopy {
   readonly #deck: DeckReader
   readonly #pictures: ShownPictures
+  readonly #leavesWhole: boolean
   readonly #names = allowedInDecks()
   readonly #designs: ReadonlySet<string>
-  constructor(deck: DeckReader, cut?: PictureCutter) {
+  constructor(deck: DeckReader, cut?: PictureCutter | 'left whole') {
     this.#deck = deck
-    this.#pictures = new ShownPictures('ppt/media', cut)
+    this.#pictures = new ShownPictures('ppt/media', cut === 'left whole' ? undefined : cut)
+    this.#leavesWhole = cut === 'left whole'
     const used = deck.slides.flatMap((s) => deck.related(s.path, 'slideLayout') ?? []), layouts = used.length > 0 ? used : layoutsOf(deck).slice(0, 1).map((l) => l.path)
     this.#designs = new Set([...layouts, ...layouts.flatMap((path) => deck.related(path, 'slideMaster') ?? [])])
   }
@@ -73,7 +75,7 @@ export class CleanCopy {
     if (!allowed.test(part.type)) return undefined
     const type = formOf(part.type)?.plain ?? part.type
     if (!isTree(part)) return { ...part, type, relations: [] }
-    const shown = this.#finished(this.#pictures.shown(this.#drawn(treeOf(part), path), this.#bytes, (to) => referenceTo(relationTypes.image, to)))
+    const drawn = this.#drawn(treeOf(part), path), shown = this.#finished(this.#leavesWhole ? drawn : this.#pictures.shown(drawn, this.#bytes, (to) => referenceTo(relationTypes.image, to)))
     if (shown === undefined) return undefined
     const next = withTree(part, shown), relations = next.relations.filter((r) => r.referenced || (!r.external && kindOfRelation(r.type) !== 'slide' && !isPicture(this.#deck.part(r.target)?.type ?? '') && this.#mayGo(r.target, r.type)))
     return { ...next, type, relations, content: next.content.kind === 'tree' ? { ...next.content, original: undefined } : next.content }

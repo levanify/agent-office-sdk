@@ -1,5 +1,4 @@
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
-import { z } from 'zod'
 import { mayOpenDraft, notThere } from '../access/roles.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
 import { linksInside, withNewest } from '../artifacts/numbers-inside.ts'
@@ -12,14 +11,13 @@ import { reviewItem } from '../store/review-item.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { sharing } from '../store/together/sharing.ts'
 import { addressToReview } from './address.ts'
-import { confirmNumbers, placedLinks } from './confirm.ts'
+import { confirmNumbers, endsSignature, placedLinks } from './confirm.ts'
 import { authorOf } from './edit.ts'
-import { carry, type Answer, type Call, type Carried } from './handler.ts'
+import { answered, carry, type Answer, type Call, type Carried } from './handler.ts'
 import { confirmedIn } from './draft-links.ts'
 import { agreedAt, compared, partsOf, type Part } from './reviewing.ts'
-import { doneBefore, doneWith, knownBefore, type Moving } from './showing.ts'
+import { doneWith, knownBefore, type Moving } from './showing.ts'
 
-const NotesBefore = z.object({ notes: z.array(z.string()).default([]) })
 interface Input { readonly id: string; readonly draft: string; readonly baseRevision: number; readonly close: boolean; readonly changeId: string }
 export const merge = (): Carried => carry(actions.merge, {
   wants: (input: Input) => [{ artifact: input.id, branch: 'main', how: 'save' as const }],
@@ -39,11 +37,10 @@ export const merge = (): Carried => carry(actions.merge, {
     if (isRefusal(parts)) return parts
     return parts.isWhole ? mergeAll(work, call, its, parts.parts, input) : agreed(work, call, its, parts.parts, input)
   },
-  again: (_work, call, input, did) => Promise.resolve(did['status'] === 'needs_review' ? reviewed(call, input, NotesBefore.parse(did).notes) : doneBefore(did)),
 })
 const waitsFor = { others: 'You agreed to your part. This draft also changes another file that you cannot open or may not edit. Everything is saved together when somebody who may edit that file agrees too', source: 'You agreed to your part. The draft shows a number that has to be confirmed by somebody who may open the file that it comes from. Everything is saved together when they merge it' } as const
 const isMine = ({ main }: Part): boolean => main.agreed === undefined
-const reviewed = (call: Call, { id, draft: its }: Input, notes: readonly string[] = []): Answer => ({ body: { status: 'needs_review', reviewUrl: addressToReview(call.desk.origin, id, its), ...(notes.length === 0 ? {} : { notes }) }, did: { status: 'needs_review', notes } })
+const reviewed = (call: Call, { id, draft: its }: Input, notes: readonly string[] = []): Answer => answered({ status: 'needs_review', reviewUrl: addressToReview(call.desk.origin, id, its), ...(notes.length === 0 ? {} : { notes }) }, [{ id, draft: its, role: 'editor' }])
 async function agrees(work: Work, call: Call, its: DraftRow, parts: readonly Part[], input: Input, waits: string): Promise<Answer | Refusal> {
   if (call.who.kind !== 'web') return refuse('not_allowed', 'This draft also changes another file that you cannot open or may not edit, so a person agrees to their part on our own page')
   for (const { main, branch } of parts.filter(isMine)) await work.tx.tell(reviewItem.agree, { id: freshId('i'), draft: its.id, artifact: main.row.id, based: agreedAt(branch.held.revision) })
@@ -67,7 +64,7 @@ async function mergeAll(work: Work, call: Call, its: DraftRow, parts: readonly P
     const had = await knownBefore(work, call, part.main)
     const change = await save(work, part.main, {
       author: { ...authorOf(call), via: 'merge', request: together, changeId: `${call.changeId}/${part.main.row.id}` }, says: !goesIn ? `Kept the file, and took nothing from a draft${its.why === '' ? '' : `: ${its.why}`}` : its.why === '' ? 'Merged a draft' : its.why, decided: chosen,
-      judge: (touches) => someoneHolds(part.main.held, touches, call.connection),
+      judge: (touches) => someoneHolds(part.main.held, touches, call.connection), endsSignature: endsSignature(call),
       make: (held, context, settle) => held.file.accept(withNewest(held, edits, inside, context, settle).edits, settle, { allow: (touches) => someoneHolds(held, touches, call.connection) }, 'undo'),
     })
     if (isRefusal(change)) return change
@@ -80,7 +77,7 @@ async function mergeAll(work: Work, call: Call, its: DraftRow, parts: readonly P
   const status = done.some((d) => d.goesIn) ? 'merged' : 'closed', [first] = done
   await work.tx.tell(draft.put, { id: its.id, state: status })
   if (first === undefined) return finished({ status })
-  return doneWith(work, moving, { status, change: several ? together : first.id, revision: done.find((d) => d.file === input.id)?.revision ?? input.baseRevision }, {})
+  return doneWith(work, moving, { status, change: several ? together : first.id, revision: done.find((d) => d.file === input.id)?.revision ?? input.baseRevision })
 }
 async function mayConfirm(work: Work, its: DraftRow, parts: readonly Part[], shown: ReadonlyMap<string, ReadonlyMap<string, string>>): Promise<boolean> {
   for (const { main, branch } of parts) {
@@ -93,4 +90,4 @@ async function mayConfirm(work: Work, its: DraftRow, parts: readonly Part[], sho
   return true
 }
 const showsWhatWasReviewed = ({ held }: Opened, reviewed: ReadonlyMap<string, string> = new Map()): boolean => { const now = new Map(held.file.links().map((l) => [l.id, l.shown])); return [...reviewed].every(([id, shown]) => now.get(id) === shown) }
-const finished = (body: Answer['body']): Answer => ({ body, did: { body } })
+const finished = (body: Answer['body']): Answer => answered(body, [])

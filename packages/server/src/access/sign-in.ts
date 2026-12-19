@@ -10,7 +10,7 @@ export interface Confirmed { readonly issuer: string; readonly subject: string; 
 export interface Arriving { readonly arrival: string; readonly organisations: readonly { readonly id: string; readonly name: string }[] }
 export interface Started { readonly key: string; readonly endsAt: Date }
 export type Founded = (tx: Transaction, organisation: string) => Promise<void>
-const local = 'local'
+const local = 'local', taken = 'There is an account with this email address. Sign in with it'
 const firstOf = <T>(row: T | undefined): T => { if (row === undefined) throw new Error('The database gave nothing back'); return row }
 async function orRefuse<T>(go: () => Promise<T>, reasons: Readonly<Record<string, string>>): Promise<T | Refusal> {
   try { return await go() } catch (error) {
@@ -42,7 +42,11 @@ export class SignIn {
     if (password.length < 12) return refuse('invalid', 'A password needs at least 12 characters')
     const subject = freshId('p'), hashed = await hashPassword(password)
     const made = await orRefuse(() => this.#database.atTheDoor((tx) => tx.tell(door.setPassword, { key, email, subject, salt: hashed.salt, hash: hashed.hash })),
-      { not_found: 'This link was used already, or it has ended', taken: 'There is an account with this email address. Sign in with it' })
+      { not_found: 'This link was used already, or it has ended', taken })
+    return isRefusal(made) ? made : this.arrive({ issuer: local, subject, email, emailChecked: true, name })
+  }
+  async signUp({ email, name, subject, salt, hash }: { readonly email: string; readonly name: string; readonly subject: string; readonly salt: string; readonly hash: string }): Promise<Arriving | Refusal> {
+    const made = await orRefuse(() => this.#database.atTheDoor((tx) => tx.tell(door.signUp, { email, subject, salt, hash })), { taken })
     return isRefusal(made) ? made : this.arrive({ issuer: local, subject, email, emailChecked: true, name })
   }
   closed(arrival: string): Promise<readonly ClosedOne[]> { return this.#database.atTheDoor((tx) => tx.all(ending.closedOf, { arrival })) }

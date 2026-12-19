@@ -1,27 +1,15 @@
-import type { Recorded } from '@office/core'
-import { BlockId, type DocReader } from '@office/doc'
+import { OpenArtifact, type Recorded } from '@office/core'
+import { BlockId, doc, type Doc, type DocReader } from '@office/doc'
 import { elementsOf, everyElement, withChildren, writeXml, type Element } from '@office/ooxml'
 
 interface Stands { readonly above: readonly string[]; readonly beside: string; readonly own: string }
 const idIn = (e: Element): string | undefined => { const id = BlockId.safeParse(e.attributes['k']); return id.success ? id.data : undefined }
-const fieldEnds: ReadonlySet<string> = new Set(['begin', 'separate', 'end'])
-function withoutResults(p: Element): Element {
-  let waiting = 0, inside = 0
-  const keep = (e: Element): readonly Element[] => {
-    const kind = e.name === 'w:fldChar' ? e.attributes['w:fldCharType'] ?? '' : ''
-    if (fieldEnds.has(kind)) { if (kind === 'begin') waiting++; else if (kind === 'separate') inside++; else { waiting--; inside = Math.min(inside, waiting) } return [e] }
-    if (e.name === 'w:fldSimple') return [withChildren(e, [])]
-    if (e.name === 'w:t' && inside > 0) return []
-    return [e.name === 'w:t' ? e : withChildren(e, e.children.flatMap((c): readonly (Element | string)[] => (typeof c === 'string' ? [c] : keep(c))))]
-  }
-  return keep(p)[0] ?? p
-}
 const shallow = (e: Element): Element => withChildren(e, e.children.flatMap((c): readonly (Element | string)[] => (typeof c === 'string' ? [c] : idIn(c) !== undefined ? [] : [shallow(c)])))
 function standing(doc: DocReader): ReadonlyMap<string, Stands> {
   const out = new Map<string, Stands>()
   const walk = (e: Element, above: readonly string[], left: string): void => {
     const id = idIn(e), here = id === undefined ? above : [...above, id]
-    if (id !== undefined) out.set(id, { above, beside: left, own: writeXml(shallow(withoutResults(e)), false) })
+    if (id !== undefined) out.set(id, { above, beside: left, own: writeXml(shallow(e), false) })
     let last = ''
     for (const c of elementsOf(e)) { walk(c, here, last); last = idIn(c) ?? last }
   }
@@ -40,7 +28,9 @@ function keysOf(place: string, was: ReadonlyMap<string, Stands>): readonly strin
   return whole.has(first) ? [place] : [last, ...at.filter((id) => id.startsWith('k_') && !was.has(id)).map((id) => `made/${id}`)]
 }
 
-export function leftUnsaid(before: DocReader, after: DocReader, { touched }: Recorded): readonly string[] {
+export function leftUnsaid(start: Uint8Array, { edits, touched }: Recorded): readonly string[] {
+  const file = new OpenArtifact<DocReader, Doc>(doc, start), before = doc.open(start), after = file.reader
+  file.replay({ edits, results: undefined })
   const writes = new Map<string, Set<string>>(), was = standing(before), now = standing(after), out: string[] = []
   for (const t of touched) if ('writes' in t) { for (const key of keysOf(t.writes, was)) writes.set(key, (writes.get(key) ?? new Set()).add(t.what)) }
   const wrote = (ids: readonly string[], ...how: readonly string[]): boolean => ids.some((id) => how.some((h) => writes.get(id)?.has(h)))

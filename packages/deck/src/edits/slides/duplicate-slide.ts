@@ -1,21 +1,26 @@
 import { z } from 'zod'
-import { defineEdit, isRefusal, refuse } from '@office/core'
-import { Deck, type DeckReader } from '../../model/deck.ts'
+import { defineEdit, isRefusal } from '@office/core'
+import { otherDeck, taken } from '../../file/other-deck.ts'
+import type { Deck, DeckReader } from '../../model/deck.ts'
+import { notesBody, notesOf } from '../../model/notes.ts'
 import { copiedSlide } from '../../model/slide-copy.ts'
-import { afterWhat, At, changes, slideAt, Where } from '../../model/targets.ts'
+import { afterWhat, At, changes, slideAt, Where, withStayed } from '../../model/targets.ts'
 import { asChanges } from '../undo/put-back.ts'
 
 export const duplicateSlide = defineEdit<DeckReader, Deck>()({
   ...asChanges, name: 'duplicateSlide', role: 'editor', refuses: ['deleted'],
-  says: 'Copies a slide with its charts, pictures, notes and animations. Also from another deck, then without its notes: it takes the layout with the same name here, or brings its own',
+  says: 'Copies a slide with its charts, pictures, notes and animations. Also from another deck: it takes the layout with the same name here, or brings its own. Notes, hidden shapes and the workbook behind a chart come along if everybody who edits this deck may edit that one, else the reply says what stayed',
   input: z.strictObject({ slide: At, where: Where.optional().describe('Left out means right after it, or at the end for a slide of another deck'), from: z.strictObject({ artifact: z.string().min(1), revision: z.int().min(0) }).optional() }),
   resolve: (deck, input, context) => {
-    const opened = input.from === undefined ? deck : context.source?.(input.from.artifact, input.from.revision)
-    if (input.from !== undefined && !(opened instanceof Deck)) return refuse('invalid', 'That version of the deck cannot be opened. Read that deck again, and send its revision')
-    const source = opened instanceof Deck ? opened : deck, slide = slideAt(source, input.slide)
+    const other = input.from === undefined ? undefined : otherDeck(input.from, context)
+    if (isRefusal(other)) return other
+    const slide = slideAt(other?.deck ?? deck, input.slide)
     if (isRefusal(slide)) return slide
-    const after = input.where === undefined ? (source === deck ? slide.id : afterWhat(deck, 'end')) : afterWhat(deck, input.where)
-    return isRefusal(after) ? after : changes(deck, copiedSlide(deck, source, slide, after, context))
+    const after = input.where === undefined ? (other === undefined ? slide.id : afterWhat(deck, 'end')) : afterWhat(deck, input.where)
+    if (isRefusal(after)) return after
+    if (other === undefined) return changes(deck, copiedSlide(deck, deck, slide, after, context))
+    const { deck: source, artifact, stayed } = taken(other, slide), body = stayed.includes('notes') || notesOf(other.deck, slide.path) === '' ? undefined : notesBody(other.deck, slide.path)
+    return withStayed(changes(deck, copiedSlide(deck, source, slide, after, context, { artifact, notes: body === undefined ? undefined : { body, from: slide.notesFrom ?? artifact } })), stayed)
   },
   example: { slide: 'Slide 1' },
 })

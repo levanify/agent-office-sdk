@@ -78,7 +78,7 @@ async function build(name, types) {
   }
   for (const folder of extra[name] ?? []) await cp(join(root, from, folder), join(to, folder), { recursive: true })
   if (name === 'server') {
-    for (const part of ['index.html', 'assets']) await cp(join(root, 'app/dist', part), join(to, 'app', part), { recursive: true })
+    for (const part of ['index.html', 'in-chat.html', 'assets']) await cp(join(root, 'app/dist', part), join(to, 'app', part), { recursive: true })
     await cp(join(root, 'packaging/signing-key.mjs'), join(to, 'bin/signing-key.mjs'))
   }
   await cp(join(root, from, 'README.md'), join(to, 'README.md'))
@@ -87,7 +87,7 @@ async function build(name, types) {
   await checkPaths(to)
 }
 
-if (!await exists(join(root, 'app/dist/index.html'))) throw new Error('The app is not built yet. Run pnpm --filter @office/app build first')
+if (!await exists(join(root, 'app/dist/in-chat.html'))) throw new Error('The app is not built yet. Run pnpm --filter @office/app build first')
 for (const part of ['packages', 'types', 'archives']) await rm(join(out, part), { recursive: true, force: true })
 await mkdir(join(out, 'archives'), { recursive: true })
 await writeFile(join(out, 'THIRD-PARTY-LICENCES.txt'), await thirdParty(root))

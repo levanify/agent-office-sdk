@@ -10,7 +10,8 @@ import { layoutIn } from '../model/meaning.ts'
 import { placeFromCorner, placeOfArea, placeOfCell, placeOfNotes, placeOfNumbers, placeOfTable } from '../model/place.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import { Reach, totalsOver, type Home, type Reached } from './totals.ts'
+import type { Home, Reached } from '../model/kept-reach.ts'
+import { reachOf } from './reach-of-formulas.ts'
 import type { Content } from './step.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import type { Looks } from './paste.ts'
@@ -72,7 +73,7 @@ export class Touches {
   }
   readonly #comeOrGo = (sheet: SheetReader, boxes: readonly Box[]): void => {
     const list = compact(boxes)
-    for (const total of totalsOver(this.#book, sheet, [...list, ...underTables(sheet, list)])) this.joins(placeOfCell(total.sheet, total.row, total.column))
+    for (const total of reachOf(this.#book).totalsOver(sheet.id, [...list, ...underTables(sheet, list)])) this.joins(placeOfCell(total.sheet, total.row, total.column))
     for (const box of list) { const area = areaIn(sheet, box); if (area !== undefined) this.writes(placeOfNumbers(sheet.id, area), 'meaning') }
   }
   readonly #added = (home: SheetId, formulas: readonly Formula[], cell?: Pick<Coming, 'row' | 'column'>): void => {
@@ -81,7 +82,7 @@ export class Touches {
       for (const box of compact(boxes)) { const area = areaIn(sheet, box); if (area !== undefined) this.uses(placeOfNumbers(sheet.id, area), 'meaning') }
     }
   }
-  readonly #addedIn = (formulas: readonly Formula[], home: Home): readonly Reached[] => { const reach = new Reach(this.#book); return formulas.flatMap((formula) => reach.added(formula, home)) }
+  readonly #addedIn = (formulas: readonly Formula[], home: Home): readonly Reached[] => { const reach = reachOf(this.#book); return formulas.flatMap((formula) => reach.added(formula, home)) }
   readonly #boxesOf = (references: readonly Reached[]): readonly { readonly sheet: SheetReader; readonly boxes: readonly Box[] }[] => {
     const found = new Map<SheetId, Box[]>()
     for (const { on, area } of references) {
@@ -91,7 +92,7 @@ export class Touches {
     return [...found].flatMap(([on, boxes]) => { const sheet = this.#book.sheet(on); return sheet === undefined ? [] : [{ sheet, boxes }] })
   }
   readonly formulas = (home: SheetId, formulas: readonly Formula[]): void => {
-    const reach = formulas.length === 0 ? undefined : new Reach(this.#book), reads = reach === undefined ? [] : formulas.flatMap((formula) => reach.all(formula, { sheet: home }))
+    const reach = formulas.length === 0 ? undefined : reachOf(this.#book), reads = reach === undefined ? [] : formulas.flatMap((formula) => reach.all(formula, { sheet: home }))
     if (reach !== undefined) for (const place of new Set(formulas.flatMap(reach.mentioned))) this.uses(place, 'existence')
     for (const { sheet = home, lastSheet, area, shape } of formulas.flatMap(referencesIn)) if (lastSheet !== undefined) { this.uses(placeFrom(lastSheet), 'existence'); this.uses(placeFromCorner(sheet, area, shape === 'rows' || shape === 'columns' ? shape : 'cells'), 'existence') }
     for (const { on, area, shape } of reads) { const sheet = this.#book.sheet(on); if (sheet === undefined || boxIn(sheet, area) === undefined) this.uses(placeOfArea(on, area, shape === 'rows' || shape === 'columns' ? shape : 'cells'), 'existence') }

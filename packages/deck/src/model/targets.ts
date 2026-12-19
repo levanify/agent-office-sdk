@@ -5,7 +5,7 @@ import { element, type Element } from '@office/ooxml'
 import { anchorOf, findPlace, shapeAddress, slideAddress, type Anchor, type Found } from './address.ts'
 import { cellPlace } from './cells.ts'
 import { bodyIn } from './shape-body.ts'
-import type { DeckChange, DeckChanges } from './changes.ts'
+import type { DeckChange, DeckChanges, Stayed } from './changes.ts'
 import type { DeckReader } from './deck.ts'
 import { SlideId, ShapeId } from './ids.ts'
 import { marksIn } from './link-fields.ts'
@@ -103,4 +103,5 @@ export const newShapeId = (context: Pick<Context, 'ids'>): ShapeId => ShapeId.pa
 export const newSlideId = (context: Pick<Context, 'ids'>): SlideId => SlideId.parse(`p_${clean(context.ids.next())}`)
 export const newName = (context: Pick<Context, 'ids'>): string => clean(context.ids.next())
 export const changes = (deck: DeckReader, list: readonly DeckChange[], count?: number): DeckChanges => ({ changes: withNeighbours(deck, list), ...(count === undefined ? {} : { count: Amount.parse(count) }) })
+export const withStayed = (made: DeckChanges, stayed: readonly Stayed[]): DeckChanges => (stayed.length === 0 ? made : { ...made, stayed })
 export const path = (text: string): UserText => UserText.parse(text)

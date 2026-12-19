@@ -16,10 +16,10 @@ export async function startOf(work: Work, workspace: string, type: string, which
   })
   return isRefusal(begun) ? begun : { ...begun.made, on: now.slice(0, 10) }
 }
-export async function begin(work: Work, id: string, { snapshot: bytes, entries, links, cites, on }: Start, original: { readonly path: string; readonly name: string } | undefined): Promise<void> {
+export async function begin(work: Work, id: string, { snapshot: bytes, entries, links, cites, signed, on }: Start, original: { readonly path: string; readonly name: string } | undefined): Promise<void> {
   const path = await work.world.files.put(work.asking.organisation, id, bytes)
   await work.tx.tell(snapshot.add, { artifact: id, revision: 0, path, size: bytes.length })
-  await work.tx.tell(artifact.began, { id, on, original: original?.path ?? null, name: original?.name ?? null })
+  await work.tx.tell(artifact.began, { id, on: signed ? null : on, original: original?.path ?? null, name: original?.name ?? null, signature: signed ? 'holds' : 'none' })
   await writeLinks(work, id, links)
   await copySources(work, id, cites)
   await firstEntries(work, id, 0, entries)

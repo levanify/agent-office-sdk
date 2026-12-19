@@ -8,10 +8,14 @@ export type ByAgent = z.infer<typeof ByAgent>
 export const Decided = z.object({ place: z.string(), choice: z.string(), choices: z.array(z.string()), person: z.string(), agent: ByAgent.optional() }).readonly()
 export type Decided = z.infer<typeof Decided>
 export const cannotTell = 'cannot_tell'
-export const ReviewItem = z.object({ id: z.string(), artifact_id: z.string(), place: z.string(), shown_at: z.string(), why: z.string(), shown: z.looseObject({ choices: z.array(z.string()) }), based_on: z.string(), choice: z.string().nullable(), suggestion: Suggestion.nullable(), decided_by: z.string().nullable(), by_agent: ByAgent.nullable() }).readonly()
+const Shown = z.looseObject({ choices: z.array(z.string()) })
+export const Held = z.object({ number: z.number(), shown_at: z.string(), why: z.string(), shown: Shown }).readonly()
+export type Held = z.infer<typeof Held>
+export const ReviewItem = z.object({ id: z.string(), artifact_id: z.string(), place: z.string(), shown_at: z.string(), why: z.string(), shown: Shown, based_on: z.string(), holds: z.number(), choice: z.string().nullable(), suggestion: Suggestion.nullable(), decided_by: z.string().nullable(), by_agent: ByAgent.nullable() }).readonly()
 export type ReviewItem = z.infer<typeof ReviewItem>
 export const reviewItem = defineTable('review_item', {
-  of: { gives: ReviewItem, run: sql`select id, artifact_id, place, shown_at, why, shown, based_on, choice, suggestion, decided_by, by_agent from review_item where draft_id = ${given('draft')} order by artifact_id, place` },
+  of: { gives: ReviewItem, run: sql`select id, artifact_id, place, shown_at, why, shown - 'rest' as shown, coalesce(jsonb_array_length(shown -> 'rest'), 0) as holds, based_on, choice, suggestion, decided_by, by_agent from review_item where draft_id = ${given('draft')} order by artifact_id, place` },
+  rest: { gives: Held, run: sql`select one.number::int as number, one.its ->> 'shownAt' as shown_at, one.its ->> 'why' as why, one.its -> 'sides' as shown from review_item i cross join lateral jsonb_array_elements(i.shown -> 'rest') with ordinality one (its, number) where i.id = ${given('id')} and i.draft_id = ${given('draft')} and i.artifact_id = ${given('artifact')} and one.number > ${given('after')} order by one.number limit ${given('most')}` },
   put: { run: sql`insert into review_item (id, draft_id, artifact_id, place, shown_at, why, shown, based_on) values (${given('id')}, ${given('draft')}, ${given('artifact')}, ${given('place')}, ${given('shownAt')}, ${given('why')}, ${given('shown')}::jsonb, ${given('based')})
     on conflict (organisation_id, id) do update set shown_at = excluded.shown_at, shown = excluded.shown` },
   choose: { run: sql`update review_item set choice = ${given('choice')}, decided_by = me(), decided_at = now(), by_agent = null where id = ${given('id')} and draft_id = ${given('draft')}` },

@@ -1,5 +1,6 @@
 import { formatNumber, isDateFormat, readFormat } from '@office/draw'
 import type { Scalar } from '../model/cell.ts'
+import { typedNumber } from '../model/digits.ts'
 
 export interface Reading { readonly format: string; readonly date1904: boolean; readonly dayFirst: boolean; readonly year: number }
 export interface Typed { readonly value: number | string | boolean | null | { readonly kind: 'text'; readonly text: string }; readonly format?: string }
@@ -52,7 +53,7 @@ function readNumber(text: string): Typed | undefined {
   const m = /^(?:([+-])\s*)?(?:([$€£¥₩₹]|S\$|US\$|HK\$)\s*)?([+-])?((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(e[+-]?\d+)?\s*(%|[$€£¥₩₹])?$/i.exec(inner)
   if (m === null || round !== null && (m[1] ?? m[3]) !== undefined || m[2] !== undefined && m[6] !== undefined) return undefined
   const digits = m[4] ?? '', grouped = digits.includes(','), percent = m[6] === '%', money = m[2] ?? (percent ? undefined : m[6])
-  const size = Number(digits.replaceAll(',', '') + (m[5] ?? '')), value = (round !== null) !== ((m[1] ?? m[3]) === '-') ? -size : size
+  const size = typedNumber(digits.replaceAll(',', '') + (m[5] ?? '')), value = (round !== null) !== ((m[1] ?? m[3]) === '-') ? -size : size
   if (!Number.isFinite(value)) return undefined
   const decimals = /\.\d/.test(digits) ? '.00' : ''
   if (percent) return { value: Number((value / 100).toPrecision(15)), format: `0${decimals}%` }

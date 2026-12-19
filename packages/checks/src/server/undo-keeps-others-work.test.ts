@@ -20,6 +20,6 @@ describe('taking back something new that another person has worked in', () => {
     const made = idIn(await boss.edit(id, [mine]), 'change')
     await mia.edit(id, [theirs])
     expect(await undoes(boss, made)).toMatchObject({ status: 'needs_review' })
-    expect(JSON.stringify(await boss.do('fetch', { id, what: 'content' }))).toContain('Mia was here')
+    expect(JSON.stringify(await boss.do('fetch', { id, what: 'content', place: theirs.at }))).toContain('Mia was here')
   }, 60_000)
 })

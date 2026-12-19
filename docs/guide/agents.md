@@ -1,6 +1,6 @@
 # Agents
 
-An agent works in the same files as people. It has the rights of the person who gave it a key, and never more. Each change has its name on it and can be undone.
+An agent works in the same files as people. It has the rights of the person who gave it a key, and never more. Each change has its name on it. `undo` takes back what it did to the content of files and to folders. Changes to who has access are taken back with `share`, a choice in a review can be made anew until the merge, and what is in a draft is changed in the draft.
 
 There are two doors to the same actions:
 
@@ -45,7 +45,7 @@ Apps that can sign in by themselves need only the address. They open a page of t
 | `upload`, `restore`, `merge`, `share`, `delete` | What they say |
 | `decide` | Suggests a choice in a review, or makes it if a person has handed the review over |
 
-`GET /v1/description` describes all of them, and each edit with an example. MCP gives the same through its list of tools. `fetch` with `"what": "edits"` lists the edits of one file. Name some in `place`, and you get what each takes, written like a TypeScript type, with an example. Definitions that several edits use stand once, in `shared`.
+`GET /v1/description` describes all of them, and each edit with an example. The list of tools that MCP gives describes the same actions, but only the most common edits. For the others, over both doors, `fetch` with `"what": "edits"` lists the edits of one file. Name some in `place`, and you get what each takes, written like a TypeScript type, with an example. An example is one whole edit, as it stands in `edits`. Put the places and IDs of your file into it. Definitions that several edits use stand once, in `shared`.
 
 ## How an edit works
 
@@ -70,7 +70,10 @@ The `changeId` begins with the generation, which is `g1-` on a new server, and h
 
 A refusal has a short reason that does not change, such as `not_found`, and a sentence for people. Use the reason in code.
 
-`share`, `delete` and copies that show someone new content may answer `waiting_for_approval`, with an address. A person has to open it and say yes.
+`share`, `delete` and copies that show someone new content may answer `waiting_for_approval`, with an address. A person has to open it and say yes. Two more wait for a person, because nobody could see afterwards that a number was old:
+
+- An edit with `"oldIsFine": true`. That is a person's word and not yours. The page lists each old number, and the person's yes makes the edit. Send the same call with the same `changeId` to see what it did.
+- A CSV in which numbers are not current. After the yes, call `download` again.
 
 ## When a linked number moves on
 
@@ -79,7 +82,7 @@ A number in a deck or a document that is linked to a model stays as it is until 
 1. Change the model. `dependents` in the reply names the decks and documents that show old numbers now. It names only files that you may open.
 2. For each of them, send `edit` with `{ "edit": "updateLinks", "links": "all" }`. The reply lists each number that is different, with its old and its new value, and nothing else.
 
-You cannot overlook an old number: the content, the outline, a picture and a download list them in `notCurrent`, and a search result says how many the file has. `notCheckable` counts numbers from files that you may not open. We cannot say whether those are current.
+You cannot overlook an old number: the content, the outline, a picture and a download list them in `notCurrent`. A search result counts them: `notCurrent` those that are known to be old, and `notCompared` those whose source was changed and that nobody has compared yet. They may be right. `notCheckable` counts numbers from files that you may not open. We cannot say whether those are current.
 
 Before a file goes out, ask for the numbers that nobody can check:
 
@@ -89,9 +92,22 @@ office fetch '{ "id": "'$ID'", "what": "trace", "only": "no_source" }' | jq -c '
 
 Without `only`, the trace lists all numbers with a link, with a source or with neither, in the order of the file.
 
+## What a download says about itself
+
+| Field | What it holds |
+| --- | --- |
+| `notCurrent` | Numbers that are old or missing in this copy, and whether their formula was left out |
+| `listUrl` | All of these as a second file, where the copy cannot say it itself: with a CSV, and with a workbook in which a cell got no note. Give both |
+| `notExact` | What a PDF or a picture shows only approximately, such as a font that the server does not have |
+| `notes` | That this is the file as it was uploaded, or how a copy of a draft comes back |
+
 ## Work in a draft
 
 Send `"draft": "new"` with the first `edit`. The reply has the ID of the draft. Send it as `draft`, beside the ID of the file, with `fetch`, `edit`, `download` and `open`. A draft has no older versions to read. A downloaded draft has "(draft)" in its name, and the replies name the draft, so that nobody takes it for the file. `merge` puts it into the file.
+
+An Office copy of a draft does not find its way back into the draft. If somebody changes it and uploads it, it becomes a new file. To go on in Office, merge first and then download the file.
+
+To write over a linked number or one with a source, name the new source in the same call, with `citeSource` or `linkTo` behind the edit. If the link may go, say `"linksMayGo": true`.
 
 ## When a draft and the file disagree
 

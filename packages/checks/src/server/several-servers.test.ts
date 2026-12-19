@@ -79,6 +79,22 @@ describe('several servers on one database', () => {
     expect([lines, revisions]).toEqual([['the last one'], numbers(12).map((n) => n + 1)])
     expect(waited).toBeLessThan((lease + 2) * 1_000)
   }, 60_000)
+  it('E13 refuses a server that wakes up in a file that another one has taken, before that one has saved anything', async () => {
+    const [one, two] = await Promise.all([starts('seven'), starts('eight')]), { id, line } = await begins('Woken early')
+    const sleeper = await getsIn(one, id, 0)
+    one.process.kill('SIGSTOP')
+    const awake = await getsIn(two, id, 0), { length } = sleeper.person.heard
+    expect(await place.database.ask('select server, revision::int as revision from artifact where id = $1', [id])).toEqual([{ server: 'eight', revision: 1 }])
+    one.process.kill('SIGCONT')
+    sleeper.person.say(changing(1, sleeper.revision, [puts(line, 'from one')]))
+    await answer(sleeper.person, length, ['refused', 'closed'])
+    const late = await overHttp(acme.boss, one.origin).caller.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'late' } }])
+    expect(isRefusal(late) && late.refused).toBe('moved')
+    expect(await acme.boss.lines(id)).toEqual(['a'])
+    awake.person.say(changing(1, awake.revision, [puts(line, 'from two')]))
+    await answer(awake.person, 0, ['changed'])
+    expect(await acme.boss.lines(id)).toEqual(['from two'])
+  }, 60_000)
   it('E13 lets a server that was asleep for too long save nothing in a file that another one has taken', async () => {
     const [one, two] = await Promise.all([starts('five'), starts('six')]), { id, line } = await begins('Asleep')
     const sleeper = await getsIn(one, id, 0)

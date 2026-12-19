@@ -8,6 +8,7 @@ export const kinds: Readonly<Record<string, string>> = {
   'broken-undo': 'Undo, redo or a replay gave another file',
   'left-behind': 'A link, picture, formula or mark did not follow when something moved',
   'screen-and-server-differ': 'The screen and the server gave two answers',
+  'wrong-place': 'A value or a label went to the row, column or place of another one',
   'lost-in-the-file': 'Something was lost or damaged on the way into or out of an Office file',
   'wrong-order': 'Messages or events that came in another order gave another result',
   'wrong-limit': 'The first, the last or the empty case was treated like the others',

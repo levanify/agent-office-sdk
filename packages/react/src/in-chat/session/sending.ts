@@ -55,7 +55,7 @@ export class Sending {
     if (told.kind === 'done') { this.#done(number, told); await look(); return }
     if (told.kind === 'unreached') { this.#asks(number, { kind: 'failed', message: noAnswer, again: true }); return }
     if (told.message.includes('linksMayGo')) { this.#asks(number, { kind: 'link' }); return }
-    if (!moved.includes(told.code)) { this.#asks(number, { kind: 'failed', message: told.message, again: told.code === 'again' || told.code === 'server' || told.code === 'locked' }); return }
+    if (!moved.includes(told.code)) { this.#asks(number, { kind: 'failed', message: told.message, again: told.code === 'again' || told.code === 'took_too_long' || told.code === 'server' || told.code === 'locked' }); return }
     const isFresh = await look(), { stage } = view(), now = stage.kind === 'shown' ? standing(stage.look.part, typed.spot) : undefined
     if (!isFresh || stage.kind !== 'shown' || now === undefined) { this.#asks(number, notHere); return }
     if (now.text !== typed.before) { this.#asks(number, { kind: 'changed', now: now.shown }); return }

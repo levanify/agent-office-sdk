@@ -132,6 +132,21 @@ A restore opens first for us alone. A script goes through the list, reports ever
 | How do people pay? | On pages that a payment company hosts, such as Stripe. No card number reaches us |
 | What does it cost? | Your decision, after the first people have tried it |
 
+**Trials are a setting of our app, and off without it.** `OFFICE_TRIAL_FILE` names a file with the limits and the service that sends letters. A copy that needs a licence refuses to start with it, so a customer who runs the server themselves never has a sign-up page by accident.
+
+```json
+{
+  "days": 14, "files": 20, "people": 3, "agentWork": 200, "requests": 600,
+  "agentWorkOfAllTrials": 20000,
+  "letters": { "address": "https://mail.example.com/emails", "from": "Agent Office <office@example.com>", "secret": "…" }
+}
+```
+
+- `agentWork` is for one organisation and one day, `agentWorkOfAllTrials` for all trials together and one day, and `requests` for one minute. `null` means without a limit, except for `agentWorkOfAllTrials`.
+- The server sends `{ "from", "to", "subject", "text" }` to the address, with the secret as a bearer token. `"letters": "print"` writes each letter to the terminal instead, to try it on this Mac: `OFFICE_TRIAL_FILE=trial.json pnpm start`.
+- **An account is made only after the person opens the link in the letter.** The link works once, for one day. So nobody can take the address of somebody else. The page says the same whether an address has an account or not, and only the letter tells. One address gets at most one letter in ten minutes.
+- Not tried yet: a real service for letters. Not built yet: payment. Without a payment company, a trial that has ended can be read and downloaded, and nothing is deleted.
+
 **Limits live in one place.** A plan is a short list of numbers. The refusal names the limit, and no feature knows which plan an organisation has. The count goes up in the same database transaction as the work itself. So when two people each make the 20th file at the same moment, one of them is refused.
 
 **Payment messages can come late, twice or in the wrong order.** [Stripe says so itself](https://docs.stripe.com/webhooks). So a message is only a hint to look. It puts a job in the queue for that customer, and one job at a time asks the payment company for the plan as it is now, and stores that. One at a time matters: if two asked at once, the slower one could write down the older answer last. If a message came while a job was running, the job runs once more.

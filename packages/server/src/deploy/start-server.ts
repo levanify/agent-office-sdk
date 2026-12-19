@@ -5,14 +5,21 @@ import { isRefusal } from '@office/core'
 import { readLicence, type Licence } from '../access/licence.ts'
 import { migrate, OtherDatabase } from '../store/db/migrate.ts'
 import { appPages, fontPages } from './app-pages.ts'
+import { saying } from '../artifacts/open-file.ts'
+import { nameOfEdit, type Announced } from '../contract/announced.ts'
 import { CannotStart } from './cannot-start.ts'
 import { createServer, type Office, type ServerOptions } from './create-server.ts'
 import { joinedTypes } from './joined-types.ts'
+import { mustKeep, ownList, promisesAt, writeDown, type PromisePlace } from './kept-promises.ts'
 import { every } from './lifetime.ts'
+import { recordOf } from './record.ts'
+import { catchUp } from '../store/db/taken-away.ts'
 import { WorkerPool, type PoolOptions } from './worker-pool.ts'
 
 export interface LicenceFile { readonly file: string; readonly publicKey: string }
-export interface StartOptions extends Pick<ServerOptions, 'database' | 'files' | 'signInWith' | 'alsoFrom' | 'addressHeader' | 'server' | 'plans' | 'outsideList'> {
+export interface StartOptions extends Pick<ServerOptions, 'database' | 'files' | 'signInWith' | 'alsoFrom' | 'addressHeader' | 'server' | 'plans'> {
+  readonly record?: string
+  readonly announced?: Announced
   readonly address: string
   readonly port: number
   readonly host?: string
@@ -33,10 +40,11 @@ const reasons: ReadonlyMap<string, string> = new Map([
   ['28P01', 'The database does not accept this password'], ['28000', 'The database does not let this user in'], ['3D000', 'This database does not exist yet. Make it first, and give it to the user in the address'], ['42501', 'The user of the database has too few rights. It has to own the database, and may make other users'],
   ['EADDRINUSE', 'Another program uses this port already. Choose another one, or stop that program'],
 ])
+const codeOf = (error: unknown): string => typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : error instanceof Error && error.cause !== undefined ? codeOf(error.cause) : ''
 async function orSay<T>(what: Promise<T>): Promise<T> {
   return what.catch((error: unknown) => {
     if (error instanceof OtherDatabase) throw new CannotStart(`${error.message}. Start the version that ran with this database before, or restore a backup into an empty one`, { cause: error })
-    const why = typeof error === 'object' && error !== null && 'code' in error ? reasons.get(String(error.code)) : undefined
+    const why = reasons.get(codeOf(error))
     throw why === undefined ? error : new CannotStart(why, { cause: error })
   })
 }
@@ -57,14 +65,20 @@ async function ourApp(): Promise<string | undefined> {
   return (await readdir(folder).catch(orNothing)).includes('index.html') ? folder : undefined
 }
 const viewInChat = async (app: string): Promise<string | undefined> => ((await readdir(app).catch(orNothing)).includes('in-chat.html') ? readFile(join(app, 'in-chat.html'), 'utf8') : undefined)
-export async function startServer({ address, port, host, appFolder, licence: given, report = toTheLog, tell = toTheLog, ...options }: StartOptions): Promise<Started> {
+export async function startServer({ address, port, host, appFolder, record, announced, licence: given, report = toTheLog, tell = toTheLog, ...options }: StartOptions): Promise<Started> {
   const origin = new URL(address).origin, fontFolder = new URL('../../../draw/fonts/', import.meta.url), licence = given === undefined ? undefined : await licenceIn(given), app = appFolder ?? await ourApp(), inChat = app === undefined ? undefined : await viewInChat(app)
-  await mayWrite(options.files)
+  const { folder, outside, announced: beside } = recordOf({ files: options.files, record }), place: PromisePlace = { owner: options.database.owner, beside }
+  for (const its of [options.files, folder]) await mayWrite(its)
   await orSay(migrate(options.database.owner, options.database.password))
-  const office = createServer({
-    outsideList: join(options.files, 'gone.txt'), ...options, report, origin, types: await joinedTypes(fontFolder), workshop: fileWorkers(fontFolder, report), ...(licence === undefined ? {} : { licence }), ...(inChat === undefined ? {} : { inChat }),
+  const { again, doubts } = await catchUp(options.database.owner, outside)
+  if (again.access + again.files > 0) tell(`The database was older than the record in ${folder}. Access that was taken away since was taken away again (${again.access} changes), and files that were deleted for good were deleted again (${again.files})`)
+  if (doubts.some((doubt) => doubt !== 'end not known')) tell(`The record in ${folder} is not whole, so a part of it begins anew now. Make a backup today: a restore of an older one cannot know everything that was taken away since`)
+  const promises = await promisesAt(place, announced ?? await ownList()), types = await joinedTypes(fontFolder), office = createServer({
+    ...options, outside, report, origin, types: promises.size === 0 ? types : saying(types, (type, edit) => promises.has(nameOfEdit(type, edit))), workshop: fileWorkers(fontFolder, report), ...(licence === undefined ? {} : { licence }), ...(inChat === undefined ? {} : { inChat }),
     morePages: (http) => { fontPages(fontFolder)(http); if (app !== undefined) appPages(app)(http) },
   })
+  try { mustKeep(promises, office.able()) } catch (error) { await office.close(); throw error }
+  await writeDown(place, promises)
   await orSay(office.listen({ port, ...(host === undefined ? {} : { host }) })).catch(async (error: unknown) => { await office.close(); throw error })
   const remind = (): void => { const notice = office.licence?.notice(true); if (notice !== undefined) tell(notice) }
   remind()

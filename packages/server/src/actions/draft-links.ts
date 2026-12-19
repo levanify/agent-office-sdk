@@ -1,4 +1,5 @@
 import { refuse, type Refusal } from '@office/core'
+import { restOf } from '../access/still-stands.ts'
 import { whoCannot, type Crossing, type WasConfirmed } from '../artifacts/crossing.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
 import { artifact } from '../store/artifact.ts'
@@ -28,8 +29,8 @@ export async function draftLinks(work: Work, call: Call, main: Opened, branch: O
     if (isCovered(sentBefore, source, people.map((p) => p.id))) continue
     const its = await work.tx.one(artifact.one, { id: source })
     if (its === undefined || its.role === null || ((its.restricted || needs === 'to own it') && its.role < 4)) return refuse('not_allowed', `The draft shows ${where} from a file whose owner has to agree to this`)
-    items.push({ name, detail: `${detail} "${its.title}". ${await whoCannot(work, main, source, people.map((p) => p.name))}` })
+    items.push({ name, detail: `${detail} "${its.title}". ${await whoCannot(work, main, source, people.map((p) => p.name))}`, files: [source] })
   }
-  if (items.length > 0) call.confirmations.ask({ says: `Send a draft of "${main.row.title}" for review that shows numbers from another file`, items, belongsTo: main.row.id })
+  if (items.length > 0) call.confirmations.ask({ says: `Send a draft of "${main.row.title}" for review that shows numbers from another file`, items, belongsTo: main.row.id, rests: [restOf(main)] })
   return [...confirmed].map(([source, people]) => ({ source, people }))
 }

@@ -1,7 +1,7 @@
-import { appendFile, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Office } from '@office/server'
+import { outsideListIn, type Office, type OutsidePlace } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { fillEveryKind } from '../access/both-filled.ts'
@@ -14,7 +14,8 @@ const shut = { refused: 'closed' }
 
 describe('deleting an organisation', () => {
   let place: Place, office: Office, outside: string
-  const open = (): Office => openOffice(place, { outsideList: join(outside, 'gone.txt') })
+  const gone = (): OutsidePlace => ({ list: join(outside, 'gone.txt'), number: join(outside, 'last') })
+  const open = (): Office => openOffice(place, { outside: gone() })
   const arrives = (name: string, where: string) => office.signIn.arrive({ issuer: 'https://test', subject: `${name}@${where}`, email: `${name}@${where}.test`, emailChecked: true, name })
   const asks = async (its: Company, who = its.boss, name = 'acme') => office.settings.deleteOrganisation(who.key, name, new Date())
   const daysPass = (its: Company, days: number): Promise<unknown> => place.database.ask('update organisation set closed_at = closed_at - make_interval(days => $2) where id = $1', [its.id, days])
@@ -110,9 +111,9 @@ describe('deleting an organisation', () => {
     expect(await foundAnywhere(place, [its.id, ...words])).toEqual([])
   }, 60_000)
   it('V09 deletes it again when an older state of the database comes back', async () => {
-    const { its } = await filled('acme'), entry = { what: 'deleted', organisation: its.id, at: new Date().toISOString() }
+    const { its } = await filled('acme'), entry = { what: 'deleted', organisation: its.id, about: its.id, whose: null, role: null, at: new Date().toISOString() } as const
     await office.close()
-    await appendFile(join(outside, 'gone.txt'), `${JSON.stringify(entry)}\n`)
+    await outsideListIn(gone()).add([entry], { number: 0, print: '' })
     office = open()
     await office.listen({ port: 0 })
     expect(await its.boss.on(office).send('search', { query: 'Zirkonium' })).toMatchObject(shut)

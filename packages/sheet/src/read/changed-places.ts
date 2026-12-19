@@ -1,5 +1,6 @@
 import { namesInShort, type CellReply, type ChangedPlace, type ChangesAsked, type Place, type Recorded, type WhatChanged } from '@office/core'
 import { whereItShows } from '@office/draw'
+import { rulesBroken } from '../calculator/input-rules.ts'
 import { readBack, RecordedResults, type RecordedCell } from '../calculator/settle.ts'
 import type { Box } from '../model/address.ts'
 import { cellsIn, compact, contains } from '../model/boxes.ts'
@@ -48,9 +49,14 @@ export function changedPlaces(book: WorkbookReader, recorded: Recorded, { read, 
   const more = rest.length + left.length + Math.max(0, other.length - mostRanges), where = rangesOf([...rest, ...left])
   return {
     places: found, moved: recorded.moved, errors: errors.slice(0, most),
-    notes: more === 0 ? [] : [`${more} more places changed, by less than these or where you had read nothing: ${namesInShort(where.map(boxName))}. Read them before you say what they hold`],
+    notes: [...(more === 0 ? [] : [`${more} more places changed, by less than these or where you had read nothing: ${namesInShort(where.map(boxName))}. Read them before you say what they hold`]), ...rulesNow(book, recorded)],
     notWritten: new Set(reads.filter((r) => moved.some((m) => m.sheet === r.sheet && contains(r.box, boxAt(m.row, m.column)))).map((r) => r.place)),
   }
+}
+function rulesNow(book: WorkbookReader, { touched }: Recorded): readonly string[] {
+  const written = new Set(touched.flatMap((t) => ('writes' in t && t.what === 'content' ? [t.writes] : [])))
+  const broken = rulesBroken(book, [...written].flatMap((place) => { const spot = spotIn(book, place); return spot?.whole === 'cells' ? [spot] : [] }))
+  return broken === undefined ? [] : [broken.message]
 }
 interface Cellish { readonly sheet: SheetReader; readonly row: number; readonly column: number }
 function writtenBy(book: WorkbookReader, areas: readonly Spotted[], room: number): { readonly places: readonly ChangedPlace[]; readonly left: readonly Cellish[] } {

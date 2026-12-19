@@ -12,7 +12,9 @@ import type { ListLabel } from './numbering.ts'
 import { Anchored, keptXml } from './steps.ts'
 import { idOf, valueOf, wholeOf } from './tree.ts'
 
-export const SettledBlocks = record({ blocks: listOf(record({ block: BlockId, xml: KeptXml })), shown: z.literal('to all').optional(), anchors: listOf(Anchored).optional() })
+const SettledStretch = record({ gone: listOf(BlockId), xml: KeptXml })
+export type SettledStretch = z.infer<typeof SettledStretch>
+export const SettledBlocks = record({ blocks: listOf(record({ block: BlockId, xml: KeptXml })), shown: z.literal('to all').optional(), anchors: listOf(Anchored).optional(), stretches: listOf(SettledStretch).optional(), first: z.literal('stretches').optional() })
 export type SettledBlocks = z.infer<typeof SettledBlocks>
 export const lostReference = 'Error! Reference source not found.'
 const formats: ReadonlyMap<string, string> = new Map([['ARABIC', 'decimal'], ['ROMAN', 'upperRoman'], ['roman', 'lowerRoman'], ['ALPHABETIC', 'upperLetter'], ['alphabetic', 'lowerLetter']])

@@ -8,7 +8,7 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { clearing } from './clearing.ts'
 import type { Here } from './edit-parts.ts'
 import { heldOn, whyTogether } from './kept-apart.ts'
-import { whyNotFrozen } from './paste.ts'
+import { whyNotFrozen } from './became-values.ts'
 import { putWrites } from './put-writes.ts'
 import type { Recording } from './recording.ts'
 import type { Located } from './where.ts'
@@ -27,6 +27,14 @@ export function existingTable(sheet: SheetReader, spot: Spot): Existing | undefi
   const comma = formula.parts.findIndex((p) => typeof p === 'string' && p.includes(',')), input = (from: number, to: number): Reference | undefined => formula.parts.slice(from, to).find((p) => typeof p !== 'string')
   return { box: block.box, area: block.area, inputs: { row: input(0, comma), column: input(comma, formula.parts.length) } }
 }
+const withEdges = (results: Box): Box => ({ ...results, fromRow: results.fromRow - 1, fromColumn: results.fromColumn - 1 })
+export function tableWith(sheet: SheetReader, spot: Spot): Existing | Refusal<'invalid'> | undefined {
+  const own = existingTable(sheet, spot), at = boxIn(sheet, { fromRow: spot.row, toRow: spot.row, fromColumn: spot.column, toColumn: spot.column })
+  if (own !== undefined || at === undefined) return own
+  const [one, other] = heldOn(sheet).filter((h) => h.kind === 'data_table' && contains(withEdges(h.box), at)), first = one === undefined ? undefined : areaIn(sheet, one.box)
+  if (one !== undefined && other !== undefined) return refuse('invalid', `${nameOf(sheet, at)} is on the edge of two sensitivity tables. Name a result instead: one has ${nameOf(sheet, one.box)}, the other ${nameOf(sheet, other.box)}`)
+  return first === undefined ? undefined : existingTable(sheet, { row: first.fromRow, column: first.fromColumn })
+}
 export function tableFormula(book: WorkbookReader, sheet: SheetReader, inputs: Inputs): Formula | Refusal<'invalid'> {
   const said = (r: Reference | undefined): string => { const box = r === undefined ? undefined : boxIn(sheet, r.area); return box === undefined ? '' : writeBox(box) }
   const read = readFormula(`=TABLE(${said(inputs.row)},${said(inputs.column)})`, { book, sheet })
@@ -38,7 +46,7 @@ export function inputCell(book: WorkbookReader, home: SheetReader, address: stri
   if (found.sheet.id !== home.id) return refuse('other_sheet', `Excel needs the input on the same sheet as the table. Put a cell on ${home.name} that the model uses, and name that one`)
   return { sheet: undefined, lastSheet: undefined, shape: 'cell', area: found.area, fixed: { fromRow: false, fromColumn: false, toRow: false, toColumn: false } }
 }
-export const insideTable = (sheet: SheetReader, results: Box, input: Reference | undefined): boolean => { const at = input === undefined ? undefined : boxIn(sheet, input.area); return at !== undefined && contains({ ...results, fromRow: results.fromRow - 1, fromColumn: results.fromColumn - 1 }, at) }
+export const insideTable = (sheet: SheetReader, results: Box, input: Reference | undefined): boolean => { const at = input === undefined ? undefined : boxIn(sheet, input.area); return at !== undefined && contains(withEdges(results), at) }
 export function resultsIn({ sheet, box, whole }: Located): Area | Refusal<'invalid'> {
   const { rows, columns } = sizeOf(box), inside = { ...box, fromRow: box.fromRow + 1, fromColumn: box.fromColumn + 1 }, area = rows < 2 || columns < 2 ? undefined : areaIn(sheet, inside)
   if (whole !== 'cells' || area === undefined) return refuse('invalid', 'The range holds the inputs along the top and down the left, the formula, and the results. So it needs at least two rows and two columns, such as Revenue!B20:F26')

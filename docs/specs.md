@@ -96,7 +96,7 @@ Eleven edits put content into cells: `setCells`, `fillCells`, `copyCells`, `move
 | Is covered by a merged cell | Refused, with the address of the cell that shows |
 | Is inside a pivot table | Refused |
 | Is a heading of a table | It becomes text, two equal headings get a number, and formulas that use the name follow |
-| Holds a linked number, or a source | Refused, unless the edit says that the link may go |
+| Holds a linked number, or a source | Refused, unless the same call names where the new number comes from, with a `citeSource` or `linkTo` behind the edit, or the edit says that the link may go with `linksMayGo`. One rule for every edit that writes, also in decks and documents |
 | Is locked on a protected sheet | Refused as `not_allowed` |
 | Would get a formula that we cannot calculate | Refused, also when it is copied or filled. The message says which function |
 
@@ -125,10 +125,10 @@ Written once, in `draw`, and used wherever they apply.
 
 | Edit | Input | Also refused when | Proves |
 | --- | --- | --- | --- |
-| `setText` | Place, part of the text, new text | It would remove a linked number without saying so | D07, W01 |
+| `setText` | Place, part of the text, new text | It would remove a linked number or a source, and neither says so nor names the new one in the same call | D07, W01 |
 | `setTextStyle` | Place, part of the text, font, size, colour, bold, raised and so on. Also for part of the text in a cell, such as a footnote mark | | D07, W01 |
 | `setParagraphStyle` | Paragraphs, alignment, spacing, bullets, level, named style. In documents also: keep with the next one, keep its lines together, start on a new page | The named style does not exist | D07, W02, W04 |
-| `replaceText` | Text to find, replacement, where, match case | It would change a formula or a linked number, unless asked to. In cells, as in [the table above](#what-may-be-written-where) | S01, D07, W01 |
+| `replaceText` | Text to find, replacement, where, match case | It would change a formula, unless asked to, or a linked number, unless it says so or names the new source in the same call. In cells, as in [the table above](#what-may-be-written-where) | S01, D07, W01 |
 | `setHyperlink` | Place, address or place in the file. Works on cells too | The address could run code | S28, D07, W01 |
 | `addPicture` | Position, picture, description for screen readers | The file is not a picture, or is too large | D10 |
 | `replacePicture` | Picture, new picture | The file is not a picture, or is too large | D10 |
@@ -166,7 +166,7 @@ Charts are moved, resized and deleted with `setPosition` and `deleteShapes`, lik
 
 | Edit | Input | Also refused when | Proves |
 | --- | --- | --- | --- |
-| `setCells` | Top left cell, values and formulas. A cell that cites a source keeps the rule of linked numbers: writing over it needs `linksMayGo`, or a `citeSource` for the new number in the same call | [The table above](#what-may-be-written-where) says so | S01, N12, N14 |
+| `setCells` | Top left cell, values and formulas | [The table above](#what-may-be-written-where) says so | S01, N12, N14 |
 | `setNote` | Cell, text, or none. Excel's old kind of comment, without replies | | S26 |
 | `clearCells` | Range, what to clear | As for `setCells` | S01 |
 | `copyCells` | Range, where to. Everything, values, formulas or formats. Optional: rows and columns swapped, skip blanks, only visible cells, or add, subtract, multiply or divide what is there. Formulas shift as in Excel. Values copied onto themselves freeze formulas, and the old formula stays in the history and the trace | As for `setCells`. A frozen result is missing, or it is out of date or may be old and a person has not confirmed it | S19, S23 |
@@ -198,7 +198,7 @@ Charts are moved, resized and deleted with `setPosition` and `deleteShapes`, lik
 | `setFilter` | Range or table, conditions, or none. Each table has its own filter, and the rest of the sheet has one | The sheet's own filter is somewhere else, unless told to replace it | S13 |
 | `setConditionalFormats` | Range, rules in order | A rule uses something we cannot calculate | S14 |
 | `setInputRule` | Range, then a list to choose from (typed, cells, a name or a formula), or a limit on numbers, dates, times or length, or a formula that must be true. Help text, and whether a wrong input is stopped, warned about or only mentioned | The cells with the choices are not a single row or column. A formula uses something we cannot calculate | S25 |
-| `setSensitivityTable` | Which table, or none to make a new one. Then range, row input, column input, or remove. The table is named by its ID or by any cell in it, so a new range is never mistaken for a second table. Result cells that no longer belong to it become empty, or keep their last numbers if asked to | An input is on another sheet, which Excel does not allow. The new range would cover filled cells, unless confirmed. A number that is to be kept is missing, or it is out of date or may be old and a person has not confirmed it | S15 |
+| `setSensitivityTable` | Which table, or none to make a new one. Then range, row input, column input, or remove. The table is named by any cell in it, a result or a cell of its edges, so a new range is never mistaken for a second table. It has no ID, because Excel gives it none. A cell on the edge of two tables is refused, with a result of each. Result cells that no longer belong to it become empty, or keep their last numbers if asked to | An input is on another sheet, which Excel does not allow. The new range would cover filled cells, unless confirmed. A number that is to be kept is missing, or it is out of date or may be old and a person has not confirmed it | S15 |
 | `setPageSetup` | Sheet, print area, size, scale, breaks, repeated rows, and text at the top and bottom of each page, such as "Confidential", the page number or the date | | S16 |
 | `setCalculation` | Circular formulas on or off, limits, time zone for dates, and Excel's own setting for when it calculates. Here we always calculate, and keep that setting for Excel | | N10, N16 |
 | `recalculate` | For this moment, which moves `TODAY` and `NOW`, with new random numbers, or both. Its own step in the history. Excel draws new random numbers at [every calculation](https://support.microsoft.com/en-us/excel/functions/rand-function). Here they would then move under everyone's hands, so they move only when asked. When we compare with Excel, they move as they do there | | N25 |

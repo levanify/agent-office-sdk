@@ -4,7 +4,7 @@ import { writeBox, type Box } from '../model/address.ts'
 import { FormatRuleForm } from './format-rule-form.tsx'
 import { draftOf } from './format-draft.ts'
 import { IconSet } from './icon-set.tsx'
-import { saysLimit } from './input-rules.ts'
+import { InputRules } from '../calculator/input-rules.ts'
 import { InputRuleForm } from './input-rule-form.tsx'
 import type { Open } from './panel-fields.tsx'
 import { setConditionalFormats, setInputRule } from './raw-edits.ts'
@@ -44,7 +44,7 @@ export function RulesPanel({ view }: Open): ReactNode {
 }
 export function InputPanel({ view }: Open): ReactNode {
   const on = usePart(view.followers, 'state', () => view.sheet.id), off = !usePart(view.followers, 'state', () => view.canEdit), [form, setForm] = useState<string>(), rules = useRead(view.host, () => view.sheetOf(on).parts.inputRules), chosen = rules.find((r) => r.id === form)
-  const list = useRead(view.host, ({ reader }) => { const sheet = view.sheetOf(on); return rules.map((rule): Listed => { const boxes = boxesOf(sheet, rule.areas); return { key: rule.id, boxes, says: rule.kind === 'none' ? 'Takes anything, and shows help' : `Takes ${saysLimit(reader, sheet, rule, cornerOf(boxes))}` } }) })
+  const list = useRead(view.host, ({ reader }) => { const sheet = view.sheetOf(on); return rules.map((rule): Listed => { const boxes = boxesOf(sheet, rule.areas); return { key: rule.id, boxes, says: rule.kind === 'none' ? 'Takes anything, and shows help' : `Takes ${new InputRules(reader, sheet).says(rule, cornerOf(boxes))}` } }) })
   const remove = (key: string): void => { const rule = inputNumber(view.sheet, key); if (rule !== undefined) view.edit([setInputRule({ only: { sheet: view.sheet.name, rule }, rule: null })], 'Delete a rule for typing') }
   if (form !== undefined && (form === 'new' || chosen !== undefined)) return <InputRuleForm key={`${on} ${form}`} view={view} initialRule={chosen} onDone={() => { setForm(undefined) }} />
   return <>

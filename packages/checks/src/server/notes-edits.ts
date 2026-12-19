@@ -16,8 +16,8 @@ export function lineAt(file: NotesReader, at: string): LineId | Refusal<'deleted
 function contentOf(given: z.infer<typeof Given>, context: Context): Content | Refusal<'invalid'> {
   if ('text' in given) return { kind: 'text', text: UserText.parse(given.text) }
   if ('number' in given) return { kind: 'number', number: Amount.parse(given.number) }
-  const found = context.linked(given.from, given.address), value = found?.rows[0]?.[0]
-  if (found === undefined || value?.kind !== 'number') return refuse('invalid', 'There is no number to link to at this place')
+  const found = context.linked(given.from, given.address), value = found === 'gone' ? undefined : found?.rows[0]?.[0]
+  if (found === undefined || found === 'gone' || value?.kind !== 'number') return refuse('invalid', 'There is no number to link to at this place')
   return { kind: 'linked', number: value.number, source: { artifact: found.artifact, address: LastingPlace.parse(given.address), place: LastingPlace.parse(found.mark.split('|')[0]), at: Amount.parse(found.revision), mark: LastingMark.parse(found.mark) } }
 }
 const there = (file: NotesReader, id: LineId): Refusal<'deleted'> | undefined => (file.lines.has(id) ? undefined : refuse('deleted', 'This line was deleted'))

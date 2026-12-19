@@ -5,6 +5,7 @@ import { artifact, type Artifact } from '../store/artifact.ts'
 import { change as changes } from '../store/change.ts'
 import { draftFile, type DraftFile } from '../store/draft-file.ts'
 import { person } from '../store/person.ts'
+import type { RestsOn } from '../store/rests-on.ts'
 import { snapshot } from '../store/snapshot.ts'
 import { sharing } from '../store/together/sharing.ts'
 import { isClash, type Entered, type FileStore, type Transaction } from '../store/together/transaction.ts'
@@ -32,6 +33,7 @@ export interface Apart<K extends TaskName> { readonly made: Tasks[K]['gives']; r
 export interface Asking { readonly organisation: string; readonly who: Entered | undefined }
 export type Opener = <T>(run: (tx: Transaction, asking: Asking) => Promise<T>) => Promise<T>
 export interface Saved { readonly key: FileKey; readonly change: Change; readonly held: HeldFile }
+export type IsOpen = (artifact: string, branch: string) => boolean
 export interface Work {
   readonly tx: Transaction
   readonly asking: Asking
@@ -40,7 +42,7 @@ export interface Work {
   readonly about: (id: string, branch?: string) => Promise<About | Refusal>
   readonly workedOut: <K extends TaskName>(name: K, which: string) => Apart<K> | Refusal | undefined
   readonly apart: <K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>) => Promise<Apart<K> | Refusal>
-  readonly isOpen: (id: string, branch: string) => boolean
+  readonly isOpen: IsOpen
   readonly opened: (id: string, branch?: string) => Opened | undefined
   readonly asked: (id: string, branch?: string) => boolean
   readonly needed: (wanted: readonly Wanted[]) => void
@@ -63,7 +65,8 @@ export interface Shows { readonly says: string; readonly items: readonly { reado
 export class NeedsPerson extends Error {
   readonly shows: Shows
   readonly based: string
-  constructor(shows: Shows, based: string) { super('A person has to say yes first'); this.shows = shows; this.based = based }
+  readonly rests: RestsOn
+  constructor(shows: Shows, based: string, rests: RestsOn) { super('A person has to say yes first'); this.shows = shows; this.based = based; this.rests = rests }
 }
 export class NeedsDraft extends Error {
   readonly refusal: Refusal
@@ -97,6 +100,9 @@ export class Keeper {
     for (const [name, held] of this.#open) if (held.usedAt < olderThan && !this.#queues.has(name) && !stays(name)) this.#open.delete(name)
   }
   readonly isOpen = (artifact: string, branch: string): boolean => { for (const { key } of this.#open.values()) if (key.artifact === artifact && key.branch === branch) return true; return false }
+  isOpenFor(person: string | undefined): IsOpen {
+    return (artifact, branch) => person !== undefined && [...this.#open.values()].some((held) => held.key.artifact === artifact && held.key.branch === branch && held.wasOpenedBy(person))
+  }
   heldAt(name: string): HeldFile | undefined { return this.#open.get(name) }
   get openFiles(): number { return this.#open.size }
 
@@ -178,6 +184,7 @@ export class Keeper {
       const opened = await this.#sync(tx, asking.organisation, row, branch, agreed)
       if (opened === undefined) continue
       files.set(name, opened)
+      if (asking.who !== undefined) opened.held.openedBy(asking.who.person_id)
       if (asked.get(name)?.how === 'save') covered.push(`${name}@${row.moved_in}@${opened.held.revision}`)
     }
     const at = (id: string, branch = 'main'): Opened | undefined => files.get(`${id}/${branch}`)

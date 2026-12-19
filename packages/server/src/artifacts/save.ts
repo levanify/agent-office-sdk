@@ -1,4 +1,4 @@
-import { atLeast, ChangeId, isRefusal, namesInShort, placesIn, refuse, RequestId, Revision, standing, UserText, type Attempt, type Change, type Context, type Guard, type LinkedRange, type RawEdit, type Recorded, type Refusal, type Role, type SettleContext, type StoredEdit, type Unsettled, type Touch, Address, ArtifactId } from '@office/core'
+import { atLeast, ChangeId, isRefusal, namesInShort, placeFrom, placesIn, refuse, RequestId, Revision, standing, UserText, type Attempt, type Change, type Context, type Guard, type LinkedRange, type RawEdit, type Recorded, type Refusal, type Role, type SettleContext, type StoredEdit, type Unsettled, type Touch, Address, ArtifactId } from '@office/core'
 import { artifact } from '../store/artifact.ts'
 import { change as changes } from '../store/change.ts'
 import { draftFile } from '../store/draft-file.ts'
@@ -6,24 +6,28 @@ import { job } from '../store/job.ts'
 import type { Decided } from '../store/review-item.ts'
 import { upload } from '../store/upload.ts'
 import { workspace } from '../store/workspace.ts'
+import { sharing } from '../store/together/sharing.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { limits } from '../access/limits.data.ts'
-import { packed, type HeldFile } from './held.ts'
+import { nameOfFile, packed, type HeldFile } from './held.ts'
 import { NeedMore, type About, type Opened, type Wanted, type Work } from './keeper.ts'
 import { keepLinks } from './links.ts'
 import { paperOf } from './paper.ts'
 import { keepSearch } from './entries.ts'
-import { citedAs, keepSources } from './source-files.ts'
+import { keepSources } from './source-files.ts'
+import { packedWays, trailOf, type Trail } from './trails.ts'
 
 export interface Author { readonly via: Change['via']; readonly connection: string; readonly request: string; readonly changeId: string }
 export type Judge = (touches: readonly Touch[]) => Refusal | undefined
 export interface Plan {
   readonly author: Author
-  readonly says: string
+  readonly says: string | (() => string)
   readonly undoes?: readonly string[]
   readonly relied?: unknown
   readonly decided?: readonly Decided[]
   readonly judge: Judge | undefined
+  readonly endsSignature: (opened: Opened) => Refusal | undefined
+  readonly makesAgain?: boolean
   readonly make: (held: HeldFile, context: Context, settle: SettleContext) => Recorded | Attempt | Refusal
 }
 export const snapshotEvery = 200
@@ -77,23 +81,25 @@ export function someoneHolds(held: HeldFile, touches: readonly Touch[], connecti
   return undefined
 }
 
-interface Lacks { readonly file: (id: string, branch: string) => void; readonly upload: (id: string) => void }
+interface Lacks { readonly file: (id: string, branch: string) => void; readonly upload: (id: string) => void; readonly allMayEdit?: (id: string) => boolean; readonly trail?: (source: Opened) => Trail | undefined }
 interface Beside { readonly draft: string; readonly files: ReadonlySet<string> }
 export function contextFor(work: Work, role: Role | undefined, now: string, brought: ReadonlyMap<string, Uint8Array | undefined>, lacks: Lacks, beside: Beside = { draft: 'main', files: new Set() }): Context {
   const { who } = work.asking
   const opened = (id: string): Opened | undefined => {
     const branch = beside.files.has(id) ? beside.draft : 'main', source = work.opened(id, branch)
     if (source === undefined && !work.asked(id, branch)) lacks.file(id, branch)
-    return source?.role === undefined || source.row.gone ? undefined : source
+    return source?.role === undefined ? undefined : source
   }
   return {
     ids: { next: () => freshId('x').slice(2) }, author: who?.person_id ?? 'Agent Office', authorName: who?.person ?? 'Agent Office', isOwner: role === 'owner', now,
     upload: (id) => { if (!brought.has(id)) lacks.upload(id); return brought.get(id) },
-    linked: (id, address): LinkedRange | undefined => {
-      const source = opened(id), value = source?.held.file.valueAt(address)
-      return source === undefined || value === undefined ? undefined : { ...value, artifact: ArtifactId.parse(id), address: Address.parse(address), revision: source.draft === undefined ? source.held.revision : source.row.revision }
+    linked: (id, address, since): LinkedRange | 'gone' | undefined => {
+      const source = opened(id), trail = source === undefined ? undefined : lacks.trail?.(source)
+      if (source === undefined) return undefined
+      const at = since === undefined || trail === undefined ? address : trail.follow(placeFrom(address), since), value = at === undefined || source.row.gone ? undefined : source.held.file.valueAt(at)
+      return value === undefined ? 'gone' : { ...value, mark: trail?.asLinked(value.mark) ?? value.mark, artifact: ArtifactId.parse(id), address: Address.parse(value.at ?? address), revision: source.draft?.began_at ?? source.held.revision }
     },
-    source: (id, revision) => { const its = opened(id); return its?.role === undefined || its.draft !== undefined || its.held.revision !== revision ? undefined : its.held.file.shownTo(its.role) },
+    source: (id, revision) => { const its = opened(id); return its?.role === undefined || its.row.gone || its.draft !== undefined || its.held.revision !== revision ? undefined : { file: its.held.file.shownTo(its.role), allMayEdit: lacks.allMayEdit ?? (() => false) } },
   }
 }
 
@@ -113,17 +119,20 @@ async function calculated(work: Work, opened: Opened, unsettled: Unsettled, sett
   const { held } = opened, done = await work.apart('calculate', which, async () => ({ takes: { of: await paperOf(work, opened, held.revision), unsettled, settle: { ...settle, atMost: limits.work.apart } }, revision: held.revision }))
   return isRefusal(done) ? done : judged(held, done.made, judge)
 }
-async function made(work: Work, opened: Opened, now: string, { make, judge }: Pick<Plan, 'make' | 'judge'>): Promise<Recorded | Refusal> {
-  const { held, row, role, draft } = opened, which = `${row.id}/${held.key.branch}@${held.revision} ${role ?? ''}`, there = work.workedOut('calculate', which), settle = { now, fresh: 'no' } as const, brought = new Map<string, Uint8Array | undefined>()
-  if (there !== undefined) return isRefusal(there) ? there : judged(held, there.made, judge)
+async function made(work: Work, opened: Opened, now: string, { make, judge, makesAgain = false }: Pick<Plan, 'make' | 'judge' | 'makesAgain'>): Promise<Recorded | Refusal> {
+  const { held, row, role, draft } = opened, which = `${row.id}/${held.key.branch}@${held.revision} ${role ?? ''}`, there = work.workedOut('calculate', which), settle = { now, fresh: 'no' } as const, brought = new Map<string, Uint8Array | undefined>(), everybody = new Map<string, boolean>(), trails = new Map<string, Trail>()
+  const result = there === undefined ? undefined : isRefusal(there) ? there : () => judged(held, there.made, judge)
+  if (result !== undefined && (isRefusal(result) || !makesAgain)) return isRefusal(result) ? result : result()
   const beside = draft === undefined ? undefined : { draft: draft.draft_id, files: new Set((await work.tx.all(draftFile.of, { draft: draft.draft_id })).map((f) => f.artifact_id)) }
   for (;;) {
-    const files: Wanted[] = [], uploads = new Set<string>(), lacks: Lacks = { file: (id, branch) => { files.push({ artifact: id, branch, how: 'source' }) }, upload: (id) => { uploads.add(id) } }
+    const files: Wanted[] = [], uploads = new Set<string>(), asked = new Set<string>(), followed = new Map<string, Opened>(), trail = (source: Opened): Trail | undefined => { const name = nameOfFile(source.held.key); if (!trails.has(name)) followed.set(name, source); return trails.get(name) }, allMayEdit = (id: string): boolean => { const known = everybody.get(id); if (known === undefined) asked.add(id); return known ?? false }, lacks: Lacks = { allMayEdit, trail, file: (id, branch) => { files.push({ artifact: id, branch, how: 'source' }) }, upload: (id) => { uploads.add(id) } }
     const tried = make(opened.held, contextFor(work, opened.role, now, brought, lacks, beside), { ...settle, atMost: spot })
-    if (files.length === 0 && uploads.size === 0) return isRefusal(tried) || !('refusal' in tried) ? tried : tried.unsettled === undefined ? numbered(tried) : calculated(work, opened, tried.unsettled, settle, which, judge)
+    if (files.length === 0 && uploads.size === 0 && asked.size === 0 && followed.size === 0) return isRefusal(tried) || !('refusal' in tried) ? tried : tried.unsettled === undefined ? numbered(tried) : result === undefined ? calculated(work, opened, tried.unsettled, settle, which, judge) : result()
     if (!isRefusal(tried) && !('refusal' in tried)) opened.held.file.takeBack(tried)
     if (files.length > 0) throw new NeedMore(files)
     for (const id of uploads) brought.set(id, await bytesOf(work, id))
+    for (const [name, source] of followed) trails.set(name, await trailOf(work, source, 0))
+    for (const id of asked) everybody.set(id, (await work.tx.all(sharing.cannotRead, { artifact: row.id, source: id, role: 3 })).length === 0)
   }
 }
 export function resolvedAt(held: HeldFile, base: number, edits: readonly RawEdit[], context: Context, settle: SettleContext): readonly StoredEdit[] | Attempt {
@@ -141,17 +150,17 @@ export async function claim(work: Work, { row, held }: Opened): Promise<Refusal 
   held.owned(isOurs ? row.server_number : row.server_number + 1)
   return undefined
 }
-async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<Plan, 'make' | 'judge'>, settledOn: string | null): Promise<Change> {
+async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<Plan, 'make' | 'judge' | 'endsSignature'>, settledOn: string | null): Promise<Change> {
   const { held, draft, row, agreed } = opened, { who } = work.asking, before = held.revision, revision = before + 1
   if (who === undefined) throw new Error('A change needs somebody who makes it')
   const change: Change = {
     id: ChangeId.parse(freshId('h')), revision: Revision.parse(revision), changeId: plan.author.changeId, by: agreed?.id ?? who.person_id, byName: agreed?.name ?? who.person, via: plan.author.via, session: plan.author.connection, at: work.world.now().toISOString(),
-    requestId: RequestId.parse(plan.author.request), undoes: (plan.undoes ?? []).map((id) => ChangeId.parse(id)), says: UserText.parse(plan.says), recorded,
+    requestId: RequestId.parse(plan.author.request), undoes: (plan.undoes ?? []).map((id) => ChangeId.parse(id)), says: UserText.parse(worded(plan.says)), recorded,
   }
   work.did(held, change)
   await work.tx.tell(changes.add, {
     artifact: row.id, branch: held.key.branch, revision, id: change.id, changeId: change.changeId, person: agreed?.id ?? null, via: change.via, connection: change.session, request: change.requestId, undoes: change.undoes, says: change.says, at: change.at, moved: recorded.moved,
-    recorded: packed(recorded), relied: plan.relied === undefined ? null : JSON.stringify(plan.relied), decided: plan.decided === undefined ? null : JSON.stringify(plan.decided), edited: recorded.edits.length > 0,
+    recorded: packed(recorded), relied: plan.relied === undefined ? null : JSON.stringify(plan.relied), decided: plan.decided === undefined ? null : JSON.stringify(plan.decided), edited: recorded.edits.length > 0, went: packedWays(opened.type.wentIn(recorded)),
   })
   const saved = draft === undefined
     ? await work.tx.tell(artifact.saved, { id: row.id, revision, before, server: work.world.server, lease: work.world.leaseSeconds, number: held.number, settled: settledOn })
@@ -175,7 +184,7 @@ async function settleDay(work: Work, opened: Opened, by: By, now: string): Promi
 }
 export async function freshen(work: Work, { row, draft }: About, by: By): Promise<boolean> {
   const now = await zonedNow(work, row.workspace_id)
-  if (draft !== undefined || row.gone || !isDue(row, now.slice(0, 10))) return false
+  if (draft !== undefined || row.gone || row.signature === 'holds' || !isDue(row, now.slice(0, 10))) return false
   const held = work.file(row.id, 'main', 'save')
   if (isRefusal(held) || !isOld(held, now.slice(0, 10)) || await claim(work, held) !== undefined) return false
   await settleDay(work, held, by, now)
@@ -187,15 +196,27 @@ export async function asOfToday(work: Work, id: string, branch: string, author: 
   const about = await work.about(id, branch)
   return isRefusal(about) || !await freshen(work, about, () => Promise.resolve(author)) ? about : work.about(id, branch)
 }
+const ending = 'This ended the digital signature that the file came with'
+const worded = (says: Plan['says']): string => (typeof says === 'string' ? says : says())
+export async function endSignature(work: Work, opened: Opened, author: Author): Promise<Change | Refusal> {
+  const taken = await claim(work, opened)
+  if (taken !== undefined) return taken
+  const change = await write(work, opened, { edits: [], undo: [], touched: [], results: undefined, resultsBefore: undefined, moved: 0 }, { author, says: ending }, null)
+  await work.tx.tell(artifact.signatureEnded, { id: opened.row.id })
+  return change
+}
 export async function save(work: Work, opened: Opened, plan: Plan): Promise<Change | Refusal> {
   const { held, row, draft } = opened, now = await zonedNow(work, opened.row.workspace_id), today = now.slice(0, 10)
   const taken = await claim(work, opened)
   if (taken !== undefined) return taken
-  if (draft === undefined && isOld(opened, today)) await settleDay(work, opened, () => Promise.resolve(plan.author), now)
-  const cited = new Set(held.file.cites().map(citedAs)), recorded = await made(work, opened, now, plan)
+  const isWhole = draft === undefined && row.signature === 'holds'
+  if (draft === undefined && !isWhole && isOld(opened, today)) await settleDay(work, opened, () => Promise.resolve(plan.author), now)
+  const cited = held.file.cites(), recorded = await made(work, opened, now, plan)
   if (isRefusal(recorded)) return recorded
-  const change = await write(work, opened, recorded, plan, draft === undefined ? today : null)
-  const no = await keepSources(work, row.id, held.file.cites(), cited)
+  const ends = isWhole && recorded.edits.length > 0, change = await write(work, opened, recorded, ends ? { ...plan, says: () => `${worded(plan.says)}. ${ending}` } : plan, draft === undefined && !isWhole ? today : null), shut = ends ? plan.endsSignature(opened) : undefined
+  if (shut !== undefined) return shut
+  if (ends) await work.tx.tell(artifact.signatureEnded, { id: row.id })
+  const no = await keepSources(work, held.key, held.file.cites(), cited)
   if (no !== undefined) return no
   if (draft === undefined) {
     await keepLinks(work, opened)

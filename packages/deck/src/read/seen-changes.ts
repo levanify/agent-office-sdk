@@ -1,9 +1,9 @@
 import { frozen, UserText, type Recorded, type Role, type StoredEdit } from '@office/core'
-import { Margin, MarginChange, type StoredMargin } from '@office/draw'
+import { MarginChange, type StoredMargin } from '@office/draw'
 import { CleanCopy } from '../file/clean-copy.ts'
 import { isShownPlace, sectionsForAll } from '../file/shown-deck.ts'
 import { addingPart, applyChanges, checkChanges, DeckChanges, type DeckChange } from '../model/changes.ts'
-import { Deck, type DeckReader } from '../model/deck.ts'
+import type { Deck, DeckReader } from '../model/deck.ts'
 import type { SlideId } from '../model/ids.ts'
 import { treePart } from '../model/parts.ts'
 import { kindOfRelation } from '../model/relations.ts'
@@ -13,9 +13,8 @@ import { goesAlone, slideCompared } from './shapes-compared.ts'
 const inMargin: ReadonlySet<string> = new Set(['addComment', 'replyToComment', 'editComment', 'resolveComment', 'deleteComment', 'citeSource', 'removeSource', 'putMarginBack'])
 const again = 'open it again', parts = ['comments', 'links', 'sources'] as const
 
-function beforeIt(after: DeckReader, undo: readonly StoredEdit[]): Deck | undefined {
-  const { comments, links, sources } = after.margin, paths = after.paths.flatMap((path) => { const part = after.part(path); return part === undefined ? [] : [[path, part] as const] })
-  const before = new Deck({ title: after.title, savedTitle: after.savedTitle, main: after.main, slides: after.slides, sections: after.sections, parts: new Map(paths), margin: new Margin({ comments, links, sources }) })
+export function beforeIt(after: DeckReader, undo: readonly StoredEdit[]): Deck | undefined {
+  const before = after.copied()
   for (const step of undo) {
     const margin = step.edit === 'putMarginBack' ? MarginChange.safeParse(step.recorded) : undefined, changes = step.edit === 'putBack' ? DeckChanges.safeParse(step.recorded) : undefined
     if (margin?.success === true && margin.data.texts === undefined) {

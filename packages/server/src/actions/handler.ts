@@ -1,8 +1,9 @@
 import { isRefusal, refuse, type Action, type ActionName, type ActionKind, type ActionParts, type Refusal } from '@office/core'
 import { z } from 'zod'
 import type { Looks } from '../artifacts/marks.ts'
-import type { Keeper, Wanted, Work } from '../artifacts/keeper.ts'
-import type { Marks } from '../store/look.ts'
+import type { IsOpen, Keeper, Wanted, Work } from '../artifacts/keeper.ts'
+import { Marks } from '../store/look.ts'
+import type { DidBefore, RestsOn } from '../store/rests-on.ts'
 import type { Database, Entered } from '../store/together/transaction.ts'
 import { closest } from './closest.ts'
 import { Confirmations } from './confirmations.ts'
@@ -32,9 +33,11 @@ export interface Call {
   readonly approved: { readonly id: string; readonly based: string } | undefined
   readonly confirmations: Confirmations
 }
-export type Did = { readonly [name: string]: unknown }
+export type Did = { readonly rests: RestsOn; readonly [name: string]: unknown }
 export interface Answer { readonly body: { readonly [field: string]: unknown }; readonly marks?: Marks; readonly did?: Did; readonly isOnlyALook?: true }
-export type IsOpen = (artifact: string, branch: string) => boolean
+export const answered = (body: Answer['body'], rests: RestsOn): Answer => ({ body, did: { body, rests } })
+const Before = z.object({ body: z.looseObject({}).readonly(), marks: Marks.default([]) })
+export function doneBefore(did: DidBefore): Answer | Refusal { const its = Before.safeParse(did); return its.success ? its.data : refuse('invalid', 'This was done already') }
 export interface Handler<Input> {
   readonly wants?: (input: Input, isOpen: IsOpen) => readonly Wanted[]
   readonly run: (work: Work, call: Call, input: Input) => Promise<Answer | Refusal>
@@ -83,7 +86,7 @@ export function carry<K extends ActionKind, I extends z.ZodObject, O extends z.Z
         envelope: { changeId, request, seen }, input, wish, wants: (isOpen) => handler.wants?.(input, isOpen) ?? [],
         run: (work, call) => confirmed(work, call, (its) => run(work, its, input)),
         asDraft: (work, call, why) => confirmed(work, call, (its) => handler.asDraft?.(work, its, input, why) ?? Promise.resolve(why)),
-        again: (work, call, did) => handler.again?.(work, call, input, did) ?? Promise.resolve(refuse('invalid', 'This was done already')),
+        again: (work, call, did) => handler.again?.(work, call, input, did) ?? Promise.resolve(doneBefore(did)),
       }
     },
   }

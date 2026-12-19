@@ -1,17 +1,17 @@
 import { isRefusal, refuse, type Refusal, type Role } from '@office/core'
-import { notThere, rankOf } from '../access/roles.ts'
+import { notThere, roleFrom } from '../access/roles.ts'
+import { restOf, stillStands } from '../access/still-stands.ts'
 import { paperOf } from '../artifacts/paper.ts'
 import { asOfToday } from '../artifacts/save.ts'
-import { artifact } from '../store/artifact.ts'
 import { export_ } from '../store/export.ts'
 import { request } from '../store/request.ts'
 import { sourceFile } from '../store/source-file.ts'
 import { upload } from '../store/upload.ts'
-import { freshId, printOf } from '../store/together/transaction.ts'
+import { freshId, printOf, type Entered } from '../store/together/transaction.ts'
 import type { Desk } from './handler.ts'
 import { openerFor, unlessShut } from './perform.ts'
 
-export interface SnapshotSent { readonly bytes: Uint8Array; readonly revision: number; readonly title: string; readonly role: Role; readonly generation: string }
+export interface SnapshotSent { readonly bytes: Uint8Array; readonly revision: number; readonly title: string; readonly role: Role; readonly generation: string; readonly signed: boolean }
 export interface FileSent { readonly bytes: Uint8Array; readonly name: string; readonly type: string }
 const ended = (): Refusal => refuse('not_found', 'This address was used already, or it has ended. Ask for a new one')
 const orEnded = <T>(answer: T | Refusal): T | Refusal => (isRefusal(answer) && (answer.refused === 'no_session' || answer.refused === 'closed') ? ended() : answer)
@@ -27,7 +27,7 @@ export function snapshotOf(desk: Desk, key: string, id: string): Promise<Snapsho
     if (role === undefined) return notThere()
     if (row.gone) return refuse('deleted', 'This file is in the bin')
     const sent = await work.apart('send', role, async () => { const of = await paperOf(work, about); return { takes: { of, role }, revision: of.revision } })
-    return isRefusal(sent) ? sent : { bytes: sent.made, revision: sent.revision, title: row.title, role, generation: who.generation }
+    return isRefusal(sent) ? sent : { bytes: sent.made, revision: sent.revision, title: row.title, role, generation: who.generation, signed: row.signature === 'holds' }
   }))
 }
 export interface SourceSent { readonly name: string; readonly type: string; readonly pages: number | null; readonly bytes: Uint8Array }
@@ -37,16 +37,19 @@ export function giveSource(desk: Desk, key: string, id: string): Promise<SourceS
     return its === undefined ? notThere() : { name: its.name, type: its.type, pages: its.pages, bytes: await desk.keeper.world.files.get(who.organisation_id, its.path) }
   }))
 }
+const mayArrive = ({ keeper: { world: { right } } }: Desk, who: Entered): Refusal | undefined => right.refusal(right.arrival(), who)
 export async function sizeToArrive(desk: Desk, id: string, key: string): Promise<number | Refusal> {
-  return orEnded(await unlessShut(() => desk.database.withAddress(key, async (tx) => {
+  return orEnded(await unlessShut(() => desk.database.withAddress(key, async (tx, who) => {
     const its = await tx.one(upload.byKey, { id, print: printOf(key) })
-    return its?.usable === true ? its.size : ended()
+    return its?.usable === true ? mayArrive(desk, who) ?? its.size : ended()
   })))
 }
 export async function takeUpload(desk: Desk, id: string, key: string, bytes: Uint8Array): Promise<true | Refusal> {
   return orEnded(await unlessShut(() => desk.database.withAddress(key, async (tx, who): Promise<true | Refusal> => {
     const its = await tx.one(upload.byKey, { id, print: printOf(key) })
     if (its?.usable !== true) return ended()
+    const no = mayArrive(desk, who)
+    if (no !== undefined) return no
     if (its.size !== bytes.length) return refuse('invalid', `This file has ${bytes.length} bytes, and ${its.size} were announced`)
     await tx.tell(upload.arrived, { id, path: await desk.keeper.world.files.put(who.organisation_id, 'uploads', bytes) })
     return true
@@ -56,8 +59,7 @@ export async function giveExport(desk: Desk, id: string, key: string): Promise<F
   return orEnded(await unlessShut(() => desk.database.withAddress(key, async (tx, who): Promise<FileSent | Refusal> => {
     const its = await tx.one(export_.byKey, { id, print: printOf(key) })
     if (its?.usable !== true) return ended()
-    const file = await tx.one(artifact.one, { id: its.artifact_id })
-    if (file === undefined || file.gone || (file.role ?? 0) < Math.min(its.role, rankOf('editor'))) return notThere()
+    if (!await stillStands(tx, [restOf({ row: { id: its.artifact_id }, role: roleFrom(its.role), draft: its.draft_id === null ? undefined : { draft_id: its.draft_id } })])) return notThere()
     if (await tx.tell(export_.used, { id }) !== 1) return ended()
     return { bytes: await desk.keeper.world.files.get(who.organisation_id, its.path), name: its.name, type: its.type }
   })))

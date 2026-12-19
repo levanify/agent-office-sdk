@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { cellsIn, clashesIn, eitherSide, merges, openFiles, settles, sheetWith, type Clash, type Files } from './changed-in-office.ts'
+import type { Reply } from '@office/server'
 import { agentOf, good, idIn, listIn, saying, type Caller } from './test-office.ts'
 
 const model = [['$ in millions', 'FY25', 'FY26'], ['Rent', 10, 12], ['Travel', 20, 18], ['Costs', '=SUM(B2:B3)', '=SUM(C2:C3)'], ['Price', 4, 5], ['Volume', 100, 110], ['Revenue', '=B5*B6', '=C5*C6']]
@@ -76,6 +77,16 @@ describe('the cases of a merge that have a name', () => {
     expect(clashes.filter((c) => c.place.includes('4')).map((c) => [c.why, c.main])).toContainEqual([saying('The draft was made from this'), value(35)])
     expect((await cellsIn(mia, id, 'Sheet1!A1:A9')).flat()).not.toContain('Costs are $30 million')
   })
+  it('E14 keeps what the first sentence was written from when the second one was written from the new total', async () => {
+    const id = await start('Two sentences'), agent = await agentOf(boss), total = { place: 'Sheet1!A4:C4' }, look = await agent.read(id, total)
+    const writes = async (basis: Reply, at: string, text: string, draft: string, request: string) => good(await agent.send('edit', { id, draft, changeId: agent.changeId(), request, seen: [idIn(basis, 'seen')], reliedOn: [idIn(basis, 'seen')], baseRevision: draft === 'new' ? basis['revision'] : 1, edits: [set(at, [text])] }))
+    const one = await writes(look, 'A9', 'Costs are $30 million', 'new', idIn(look, 'request')), draft = idIn(one, 'draft')
+    await mia.edit(id, [set('B2', [15])])
+    const again = await agent.read(id, total)
+    await writes(again, 'A10', 'Costs rose to $35 million', draft, idIn(again, 'request'))
+    const clashes = await asked(id, draft)
+    expect(clashes.filter((c) => c.place.includes('4')).map((c) => [c.why, c.main])).toContainEqual([saying('The draft was made from this'), value(35)])
+  })
   it('E19 shows a line in millions that meets a heading changed to thousands as plain text', async () => {
     const id = await start('Heading'), draft = await drafts(boss, id, [{ edit: 'insertRows', before: 'Sheet1!3', values: [['Food', 5, 6]] }])
     await mia.edit(id, [set('A1', ['$ in thousands'])])
@@ -101,11 +112,16 @@ describe('the cases of a merge that have a name', () => {
     good(await mia.send('undo', { of: [idIn(merged, 'change')], changeId: mia.changeId() }))
     expect(await cellsIn(mia, id, 'Sheet1!B2:B4')).toEqual([[13], [20], [33]])
   })
-  it('E14 asks about a new row inside rows that the draft deletes, and not about what the draft itself deleted', async () => {
-    const id = await start('Deleted rows'), draft = await drafts(boss, id, [{ edit: 'deleteRows', rows: 'Sheet1!2:3' }])
-    await mia.edit(id, [set('B5', [7]), { edit: 'insertRows', before: 'Sheet1!3', values: [['Food', 5, 6]] }])
-    const clashes = await asked(id, draft)
-    expect(clashes.filter((c) => c.why.includes('This is new in the file')).map((c) => c.place)).toEqual(['Sheet1!A3', 'Sheet1!B3', 'Sheet1!C3'])
+  it('E14 asks about a new row inside a range that the draft clears, never about what the draft itself deleted, and keeps a new row between deleted ones', async () => {
+    const isNew = (c: Clash): boolean => c.why.includes('This is new in the file'), food = { edit: 'insertRows', before: 'Sheet1!3', values: [['Food', 5, 6]] }, names = async (id: string) => (await cellsIn(boss, id, 'Sheet1!A1:A7')).flat()
+    const deleted = await start('Deleted rows'), deletes = await drafts(boss, deleted, [{ edit: 'deleteRows', rows: 'Sheet1!2:3' }])
+    await mia.edit(deleted, [set('B5', [7]), food])
+    expect((await asked(deleted, deletes)).filter(isNew)).toEqual([])
+    await settles(boss, deleted, deletes, eitherSide('draft'))
+    expect((await names(deleted)).slice(0, 3)).toEqual(['$ in millions', 'Food', 'Costs'])
+    const cleared = await start('Cleared range'), clears = await drafts(boss, cleared, [{ edit: 'clearCells', range: 'Sheet1!A2:C3' }])
+    await mia.edit(cleared, [food])
+    expect((await asked(cleared, clears)).filter(isNew).map((c) => c.place)).toEqual(['Sheet1!A3', 'Sheet1!B3', 'Sheet1!C3'])
   })
   it('E14 shows every place where a block of the draft meets numbers of others, and takes the rest of the block either way', async () => {
     const id = await start('A block'), draft = await drafts(boss, id, [set('B2', [11, 13], [21, 19])])

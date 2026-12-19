@@ -1,11 +1,10 @@
 import type { Place } from '@office/core'
-import { storeFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
 import { crosses, sizeOf } from '../model/boxes.ts'
-import { shownValue, type Cell } from '../model/cell.ts'
+import { shownValue, type Cell, type Formula } from '../model/cell.ts'
+import type { ColumnKey, RowKey } from '../model/ids.ts'
 import { boxOfReference } from '../calculator/formula-reference.ts'
 import { blockAt, headingsAbove, labelOf, layoutIn, unitsBeside, unitsOver } from '../model/meaning.ts'
-import { placeOfCell } from '../model/place.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { withoutNoise } from '../model/digits.ts'
 import { CellCounts, eachFilled } from './cell-counts.ts'
@@ -33,10 +32,11 @@ export class Marks {
     const spot = spotIn(this.#book, place)
     if (spot === undefined) return undefined
     const { sheet, box } = spot, { rows, columns } = sizeOf(box)
-    if (rows === 1 && columns === 1) return `${place}|${print(JSON.stringify([this.#cell(sheet, box.fromRow, box.fromColumn), this.#unitsAt(sheet, box.fromRow)]))}`
-    const filled: string[] = [], layout = layoutIn(this.#book, sheet)
-    eachFilled(sheet, box, (_cell, row, column) => { filled.push(this.#cell(sheet, row, column)) })
-    return `${place}|${print(JSON.stringify([rows, columns, filled, [...unitsOver(layout, box), ...unitsBeside(layout, box)]]))}`
+    if (rows === 1 && columns === 1) return `${place}|${print(JSON.stringify([this.#cell(sheet, box.fromRow, box.fromColumn), this.#unitsAt(sheet, box.fromRow)]))}|${this.#called(sheet, box)}`
+    const spots: { readonly row: number; readonly column: number }[] = [], layout = layoutIn(this.#book, sheet)
+    eachFilled(sheet, box, (_cell, row, column) => { spots.push({ row, column }) })
+    const filled = spots.sort((a, b) => a.row - b.row || a.column - b.column).map(({ row, column }) => `${row - box.fromRow}/${column - box.fromColumn} ${this.#cell(sheet, row, column)}`)
+    return `${place}|${print(JSON.stringify([rows, columns, filled, [...unitsOver(layout, box), ...unitsBeside(layout, box)]]))}|${this.#called(sheet, box)}`
   }
   #cell(sheet: SheetReader, row: number, column: number): string {
     const key = `${sheet.id}/${row}/${column}`, made = this.#said.get(key) ?? this.#make(sheet, row, column)
@@ -57,9 +57,19 @@ export class Marks {
     const rowKey = sheet.rows.keyAt(row), columnKey = sheet.columns.keyAt(column), cell = rowKey === undefined || columnKey === undefined ? undefined : sheet.cell(rowKey, columnKey), layout = layoutIn(this.#book, sheet)
     if (rowKey === undefined || columnKey === undefined) return ''
     return JSON.stringify([
-      placeOfCell(sheet.id, rowKey, columnKey), withoutNoise(shownValue(cell)), cell?.result?.state ?? 'typed', cell?.formula === undefined ? '' : storeFormula(cell.formula).text, cell === undefined ? '' : this.#book.style(cell.style).numberFormat,
+      withoutNoise(shownValue(cell)), cell?.result?.state ?? 'typed', cell?.formula === undefined ? '' : this.#reads(sheet, cell.formula, rowKey, columnKey), cell === undefined ? '' : this.#book.style(cell.style).numberFormat,
       headingsAbove(sheet, layout, row, column), this.#labelIn(sheet, row), this.#origins(sheet, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }), cell === undefined ? '' : this.#inputs(sheet, cell),
     ])
+  }
+  #called(sheet: SheetReader, box: Box): string {
+    const layout = layoutIn(this.#book, sheet), { fromRow, fromColumn } = box, toRow = Math.min(box.toRow, sheet.used.rows), toColumn = Math.min(box.toColumn, sheet.used.columns)
+    const own = (row: number): string => { const key = sheet.rows.keyAt(row), column = fromColumn === box.toColumn ? sheet.columns.keyAt(fromColumn) : undefined, label = this.#labelIn(sheet, row); return key !== undefined && column !== undefined && shownValue(sheet.cell(key, column)) === label ? labelOf(sheet, row, fromColumn) ?? '' : label }
+    const rows = Array.from({ length: Math.max(0, toRow - fromRow + 1) }, (_, i) => own(fromRow + i)), columns = Array.from({ length: Math.max(0, toColumn - fromColumn + 1) }, (_, i) => headingsAbove(sheet, layout, fromRow, fromColumn + i))
+    return [rows, columns].map((names) => print(JSON.stringify(names).toLowerCase().replace(/\s+/g, ' '))).join('.')
+  }
+  #reads(home: SheetReader, formula: Formula, row: RowKey, column: ColumnKey): string {
+    const own = (key: number, its: number): number | 'own' => (key === its ? 'own' : key)
+    return JSON.stringify(formula.parts.map((part) => (typeof part === 'string' || (part.sheet ?? home.id) !== home.id ? part : [part.shape, part.fixed.fromRow, part.fixed.toRow, part.fixed.fromColumn, part.fixed.toColumn, own(part.area.fromRow, row), own(part.area.toRow, row), own(part.area.fromColumn, column), own(part.area.toColumn, column)])))
   }
   #inputs(home: SheetReader, cell: Cell): readonly unknown[] {
     return (cell.formula?.parts ?? []).flatMap((part): readonly unknown[] => {

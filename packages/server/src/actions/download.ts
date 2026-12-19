@@ -1,10 +1,13 @@
 import { actions, isRefusal, refuse, type Refusal } from '@office/core'
 import { needs, notThere, rankOf } from '../access/roles.ts'
 import type { About, Work } from '../artifacts/keeper.ts'
+import { restOf } from '../access/still-stands.ts'
 import { markedCopy } from '../artifacts/given-copies.ts'
 import { paperOf } from '../artifacts/paper.ts'
 import { notCurrentLinks } from '../artifacts/linked-numbers.ts'
 import type { Copy, NotCurrent, PlacedLink } from '../artifacts/served-type.ts'
+import { doubtsToConfirm, listOfDoubts, type Doubt } from '../artifacts/doubt-list.ts'
+import { whyNotGiven } from '../artifacts/sound-file.ts'
 import { asOfToday } from '../artifacts/save.ts'
 import { artifact } from '../store/artifact.ts'
 import { export_ } from '../store/export.ts'
@@ -14,19 +17,28 @@ import { carry, type Carried } from './handler.ts'
 import { branchOf, nameOfCopy } from './which-draft.ts'
 
 interface Input { readonly id: string; readonly format: 'office' | 'pdf' | 'png' | 'csv' | 'original'; readonly place?: string | undefined; readonly numbersOnly: boolean; readonly revision?: number | undefined; readonly draft?: string | undefined; readonly limit: number; readonly after?: string | undefined }
-interface Made { readonly bytes: Uint8Array; readonly type: string; readonly name: string; readonly notCurrent: readonly NotCurrent[]; readonly links: readonly PlacedLink[]; readonly revision: number }
+interface Made { readonly bytes: Uint8Array; readonly type: string; readonly name: string; readonly notCurrent: readonly NotCurrent[]; readonly links: readonly PlacedLink[]; readonly revision: number; readonly notExact?: readonly string[] }
+const ofADraft = 'This is a copy of a draft. If somebody changes it and uploads it, it becomes a new file, and no change of this one. To go on in Office, merge the draft first, and then download the file'
+const asUploaded = 'This is the file as it was uploaded, without what was changed here since. Excel and other programs show its results as they were saved'
+const mostNotes = 200
+const doubtOf = ({ place, state, lastKnown, formulaRemoved }: NotCurrent): Doubt => ({ place, state, ...(lastKnown === undefined ? {} : { lastKnown }), ...(formulaRemoved === true ? { formulaRemoved } : {}) })
 
 async function make(work: Work, about: About, input: Input, copy: Copy): Promise<Made | Refusal> {
   const { row, type, draft: its } = about, { place, format } = input, revision = input.revision ?? its?.revision ?? row.revision, title = nameOfCopy(about)
-  if (format === 'original') {
+  const isAsSigned = row.signature === 'holds' && its === undefined && format === 'office' && copy === 'full'
+  if (format === 'original' || isAsSigned) {
     const { original: path = null, original_name: name = null } = await work.tx.one(artifact.original, { id: row.id }) ?? {}
     if (path === null) return refuse('not_found', 'This file was not uploaded, so there is no original')
-    return { bytes: await work.world.files.get(work.asking.organisation, path), type: 'application/octet-stream', name: name ?? `${row.title}.${type.endings[0] ?? 'bin'}`, notCurrent: [], links: [], revision }
+    const arrived = await work.apart('write', 'original', async () => ({ takes: { of: { ...await paperOf(work, about, 0), title }, how: { copy: 'full', format: 'office', place: undefined } }, revision: 0 }))
+    if (isRefusal(arrived)) return arrived
+    return { bytes: await work.world.files.get(work.asking.organisation, path), type: 'application/octet-stream', name: isAsSigned ? `${title}.${arrived.made.ending}` : name ?? `${row.title}.${type.endings[0] ?? 'bin'}`, notCurrent: arrived.made.notCurrent.map(({ place: at, state, lastKnown }) => ({ place: at, state, ...(lastKnown === undefined ? {} : { lastKnown }) })), links: [], revision }
   }
   const gather = async () => ({ ...await paperOf(work, about, revision), title })
   if (format === 'office' || format === 'csv') {
     const written = await work.apart('write', copy, async () => ({ takes: { of: await gather(), how: { copy, format, place } }, revision }))
     if (isRefusal(written)) return written
+    const no = await whyNotGiven(work, about, { copy, revision: written.revision, faults: written.made.faults })
+    if (no !== undefined) return no
     const bytes = format === 'csv' || type.cameBack === undefined || its !== undefined ? written.made.bytes : await markedCopy(work, { artifact: row.id, revision: written.revision, copy }, written.made.bytes)
     return { ...written.made, bytes, name: `${title}.${written.made.ending}`, revision: written.revision }
   }
@@ -35,7 +47,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
     return isRefusal(printed) ? printed : { ...printed.made, type: 'application/pdf', name: `${title}.${format}`, notCurrent: [], revision: printed.revision }
   }
   const drawn = await work.apart('picture', '', async () => ({ takes: { of: await gather(), place, index: 0, role: 'viewer' }, revision }))
-  return isRefusal(drawn) ? drawn : { bytes: drawn.made.bytes, type: 'image/png', name: `${title}.${format}`, notCurrent: [], links: drawn.made.links, revision: drawn.revision }
+  return isRefusal(drawn) ? drawn : { bytes: drawn.made.bytes, type: 'image/png', name: `${title}.${format}`, notExact: drawn.made.notExact, notCurrent: [], links: drawn.made.links, revision: drawn.revision }
 }
 export const download = (): Carried => carry(actions.download, {
   run: async (work, call, input: Input) => {
@@ -50,10 +62,22 @@ export const download = (): Carried => carry(actions.download, {
     if (input.revision !== undefined && input.revision > row.revision) return refuse('invalid', `The file is at version ${row.revision}`)
     const copy: Copy = input.numbersOnly ? 'numbers' : rankOf(role) >= 3 ? 'full' : 'clean', made = await make(work, opened, input, copy)
     if (isRefusal(made)) return made
-    const linked = await notCurrentLinks(work, row.id, made.links, authorOf(call), branch === 'main' ? undefined : branch), old = [...linked.moved, ...made.notCurrent]
-    const id = freshId('e'), key = freshKey('ek'), { revision } = made, path = await work.world.files.put(work.asking.organisation, 'exports', made.bytes)
-    const ends = await work.tx.one(export_.add, { id, artifact: row.id, revision, format: input.format, copy, role: rankOf(role), name: made.name, type: made.type, path, size: made.bytes.length, print: printOf(key) })
-    const from = Number(input.after ?? 0), shown = old.slice(from, from + input.limit), next = from + input.limit < old.length ? { next: String(from + input.limit) } : {}
-    return { body: { status: 'ready', url: `${call.desk.origin}/v1/downloads/${id}?key=${key}`, expires: ends?.ends_at.toISOString() ?? '', copy, revision, ...(branch === 'main' ? {} : { draft: branch }), notCurrent: shown, ...(linked.notCheckable === 0 ? {} : { notCheckable: linked.notCheckable }), ...next } }
+    const linked = await notCurrentLinks(work, row.id, made.links, authorOf(call), branch === 'main' ? undefined : branch), old: readonly Doubt[] = [...linked.moved, ...made.notCurrent.map(doubtOf)], { revision, notExact = [] } = made
+    if (input.format === 'csv' && old.length > 0) {
+      call.confirmations.ask({ says: `Give out "${nameOfCopy(opened)}" as a CSV, in which ${old.length === 1 ? 'one number is' : `${old.length} numbers are`} not current. A CSV has no notes that could say so`, items: doubtsToConfirm(old), belongsTo: { id: row.id, branch, revision }, rests: [restOf(opened)] })
+      if (call.approved === undefined) return { body: {} }
+    }
+    const give = async (bytes: Uint8Array, name: string, type: string): Promise<{ readonly url: string; readonly expires: string }> => {
+      const id = freshId('e'), key = freshKey('ek'), path = await work.world.files.put(work.asking.organisation, 'exports', bytes)
+      const ends = await work.tx.one(export_.add, { id, artifact: row.id, draft: branch === 'main' ? null : branch, revision, format: input.format, copy, role: rankOf(role), name, type, path, size: bytes.length, print: printOf(key) })
+      return { url: `${call.desk.origin}/v1/downloads/${id}?key=${key}`, expires: ends?.ends_at.toISOString() ?? '' }
+    }
+    const from = Number(input.after ?? 0), shown = old.slice(from, from + input.limit), next = from + input.limit < old.length ? { next: String(from + input.limit) } : {}, needsList = old.length > 0 && (input.format === 'csv' || input.format === 'office' && row.type === 'spreadsheet' && (linked.moved.length > 0 || made.notCurrent.some((n) => n.noted !== true)))
+    const list = needsList ? { listUrl: (await give(listOfDoubts(old), `${nameOfCopy(opened)}, numbers that are not current.csv`, 'text/csv; charset=utf-8')).url } : {}
+    const notes = input.format === 'original' ? [asUploaded] : input.format === 'office' && branch !== 'main' && opened.type.cameBack !== undefined ? [ofADraft] : []
+    return { body: {
+      status: 'ready', ...await give(made.bytes, made.name, made.type), copy, revision, ...(branch === 'main' ? {} : { draft: branch }), notCurrent: shown, ...(linked.notCheckable === 0 ? {} : { notCheckable: linked.notCheckable }),
+      ...list, ...(notExact.length === 0 ? {} : { notExact: notExact.slice(0, mostNotes) }), ...(notes.length === 0 ? {} : { notes }), ...next,
+    } }
   },
 })

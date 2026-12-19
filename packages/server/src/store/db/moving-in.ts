@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { onceConnected } from './connected.ts'
+import type { OutsideList } from './outside-list.ts'
+import { writeOutside } from './taken-away.ts'
 import { freshId, freshKey, printOf } from './fresh.ts'
 import { CannotMove, plainColumns, rowText } from './moving-out.ts'
 import { travels, type Travels } from './travelling.data.ts'
@@ -55,16 +57,16 @@ export const linksFor = (owner: string, organisation: string, emails: ReadonlyMa
   }
   return links
 })
-export const openArrived = (owner: string, organisation: string, opening: string, writeOutside: (at: Date) => Promise<void>): Promise<void> => onceConnected(owner, async (client) => {
+export const openArrived = (owner: string, organisation: string, opening: string, outside: OutsideList): Promise<void> => onceConnected(owner, async (client) => {
   const Print = z.object({ closed_for: z.string().nullable(), opening_print: z.string() }), [row] = (await client.query({ text: 'select o.closed_for, m.opening_print from organisation o join move_in m on m.organisation_id = o.id where o.id = $1 for update of o', values: [organisation] })).rows
   if (row === undefined) throw new CannotMove('not_here', `No archive of ${organisation} was read on this server`)
   const its = Print.parse(row)
   if (its.opening_print !== printOf(opening.trim())) throw new CannotMove('wrong_code', 'This is not the opening code. The old server shows it after it has closed. Nothing was changed')
   if (its.closed_for === null) return
   if (its.closed_for !== 'arriving') throw new CannotMove('closed', 'This organisation is closed for another reason. Nothing was changed')
-  await writeOutside(new Date())
   await client.query({ text: 'select door.reopen($1, now())', values: [organisation] })
   await client.query({ text: 'update move_in set opened_at = now() where organisation_id = $1', values: [organisation] })
+  await writeOutside(client, outside)
 })
 export const forgetArrived = (owner: string, organisation: string): Promise<void> => onceConnected(owner, async (client) => {
   const { rowCount } = await client.query({ text: "update organisation set closed_for = 'deleting' where id = $1 and closed_for = 'arriving'", values: [organisation] })

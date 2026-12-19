@@ -11,7 +11,7 @@ import { asSteps } from '../undo/put-back.ts'
 const level = z.int().min(1).max(9)
 export const updateContents = defineEdit<DocReader, Doc>()({
   ...asSteps, name: 'updateContents',
-  says: 'Writes a table of contents again from the headings that there are now, or with other levels',
+  says: 'Gives a table of contents other levels, or writes all of it anew. It follows its headings by itself, so a changed heading needs no edit here',
   input: z.strictObject({ contents: At.optional().describe('Such as "contents 2". Left out if there is only one'), from: level.optional(), to: level.optional() }),
   resolve: (doc, input, context) => {
     const at = contentsAt(doc, input.contents), making = new Making(doc, context)

@@ -3,7 +3,7 @@ import { CannotStart } from './cannot-start.ts'
 import { localFolder, startLocalDatabase } from './local-database.ts'
 import { startServer, type StartOptions, type Started } from './start-server.ts'
 
-export interface LocalOptions extends Pick<StartOptions, 'signInWith' | 'alsoFrom' | 'report' | 'appFolder'> { readonly port?: number }
+export interface LocalOptions extends Pick<StartOptions, 'signInWith' | 'alsoFrom' | 'report' | 'appFolder' | 'plans'> { readonly port?: number }
 
 const otherState = ({ message, migration }: OtherDatabase): string => `${message}. This happens when the code has changed since, also with a local database from earlier the same day.
 

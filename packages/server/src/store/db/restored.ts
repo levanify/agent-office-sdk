@@ -1,6 +1,8 @@
 import { Pool, type PoolClient } from 'pg'
 import { z } from 'zod'
+import type { Since } from './outside-list.ts'
 import { count } from './table.ts'
+import { takeAwayAgain } from './taken-away.ts'
 
 const Count = z.object({ count }), Text = z.object({ text: z.string() }), Access = z.object({ access: z.unknown() })
 const counted = (rows: readonly unknown[]): number => Count.parse(rows[0]).count
@@ -35,6 +37,11 @@ export const putInPlace = (owner: string, standby: Standby, stamp: string): Prom
   await client.query('commit')
   return isThere ? before : undefined
 })
+export const dropBefore = (owner: string): Promise<readonly string[]> => within(beside(owner, 'postgres'), async (client) => {
+  const { rows } = await client.query({ text: "select datname as text from pg_database where starts_with(datname, $1) and right(datname, 14) ~ '^[0-9]{14}$' and length(datname) = length($1) + 14", values: [`${nameIn(owner)}_before_`] }), names = rows.map((r) => Text.parse(r).text)
+  for (const name of names) await client.query(`drop database "${name}" with (force)`)
+  return names
+})
 export const migrationsIn = (owner: string): Promise<readonly string[]> => within(owner, async (client) => (await client.query('select name as text from migration order by name')).rows.map((r) => Text.parse(r).text))
 export const generationIn = (owner: string): Promise<string> => within(owner, async (client) => Text.parse((await client.query('select generation as text from installation')).rows[0]).text)
 
@@ -64,16 +71,19 @@ const handedOut = [
   'update arrival set ends_at = now() where ends_at > now()', 'update code set ends_at = now() where ends_at > now()', 'update invite set ends_at = now() where used_at is null and ends_at > now()', 'delete from first_use where used_at is null', 'delete from single_use', 'delete from sent',
   'update job set done_at = now(), dropped = true where done_at is null and session_id is not null', 'update job set taken_until = null, claim = null where done_at is null and not exists (select from job o where o.organisation_id = job.organisation_id and o.what = job.what and o.about = job.about and o.id <> job.id and o.done_at is null)', 'update artifact set server_until = null where server_until is not null',
 ] as const
-export interface Closed { readonly sessions: number; readonly takenAgain: number; readonly withoutAdministrator: readonly string[] }
-export const closeRestored = (owner: string, generation: string, accessSince: unknown): Promise<Closed> => within(owner, async (client) => {
+export interface Closed { readonly sessions: number; readonly takenAgain: number; readonly filesDeletedAgain: number; readonly withoutAdministrator: readonly string[] }
+export const closeRestored = (owner: string, generation: string, accessSince: unknown, { entries, last }: Pick<Since, 'entries' | 'last'>): Promise<Closed> => within(owner, async (client) => {
   await client.query('begin')
   await client.query({ text: 'update installation set generation = $1', values: [generation] })
-  let sessions = 0, again = 0
+  let sessions = 0
   for (const [i, text] of handedOut.entries()) { const { rowCount } = await client.query(text); if (i === 0) sessions = rowCount ?? 0 }
+  const { access, files } = await takeAwayAgain(client, entries)
+  let again = access
+  if (last !== undefined) await client.query({ text: 'update installation set outside_number = $1, outside_print = $2 where outside_number <= $1', values: [last.number, last.print] })
   await client.query('alter table member disable trigger keep_administrator')
   if (accessSince !== undefined) for (const text of takenAgain) again += (await client.query({ text, values: [JSON.stringify(accessSince)] })).rowCount ?? 0
   await client.query('alter table member enable trigger keep_administrator')
   const nobody = (await client.query('select name as text from organisation o where not door.has_administrator(o.id) order by name')).rows.map((r) => Text.parse(r).text)
   await client.query('commit')
-  return { sessions, takenAgain: again, withoutAdministrator: nobody }
+  return { sessions, takenAgain: again, filesDeletedAgain: files, withoutAdministrator: nobody }
 })

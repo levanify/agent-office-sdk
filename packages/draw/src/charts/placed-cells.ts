@@ -134,7 +134,7 @@ function emptied(spec: ChartSpec): ChartSpec {
 export function withCells(chart: Chart, cells: CellsAt, house: House, opening = false): FromCells {
   const placed = new Placed(cells), spec = titled(chart.spec, placed), rows = rowsOf(spec), { finance } = spec
   const done = (next: Chart | { readonly message: string }): FromCells => {
-    if (!('message' in next)) { const followed = withFollowedFormats(chart.spec, next.spec), again = followed === next.spec ? next : makeChart(followed); const whole = withPlot(isRefusal(again) ? next : again, withNothingCut); return { chart: isRefusal(whole) ? next : whole, broken: undefined } }
+    if (!('message' in next)) { const followed = withFollowedFormats(chart.spec, next.spec), again = followed === next.spec ? next : makeChart(followed); const whole = withPlot(isRefusal(again) ? next : again, (plot) => withNothingCut(plot, chart.spec.plot)); return { chart: isRefusal(whole) ? next : whole, broken: undefined } }
     const bare = settled(emptied(spec))
     return { chart: isRefusal(bare) ? chart : bare, broken: next.message }
   }

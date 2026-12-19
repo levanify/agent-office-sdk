@@ -1,5 +1,5 @@
 import { OpenArtifact, type RawEdit, type Role } from '@office/core'
-import { changeFor, doc, documentPages, openSnapshot, read, snapshotFor, writeDocument, writeOffice, type Doc, type DocReader } from '@office/doc'
+import { changeFor, doc, documentPages, openSnapshot, snapshotFor, writeDocument, writeOffice, type Doc, type DocReader } from '@office/doc'
 import { bytesOfText, elementsOf, withAttributes, type Element } from '@office/ooxml'
 import { loadFonts } from '@office/draw'
 import { readFile } from 'node:fs/promises'

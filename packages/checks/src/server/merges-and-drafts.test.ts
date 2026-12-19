@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { fileWorkers, joinedTypes, type Office } from '@office/server'
 import { agentOf, company, good, idIn, joins, listIn, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
-const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Clash = z.looseObject({ item: z.string(), place: z.string(), choices: z.array(z.string()), choice: z.string().optional() })
+const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Clash = z.looseObject({ item: z.string(), place: z.string(), choices: z.array(z.string()), choice: z.string().optional(), holds: z.number().optional(), before: z.unknown().optional(), main: z.unknown().optional(), draft: z.unknown().optional(), merged: z.unknown().optional() })
+type Clash = z.infer<typeof Clash>
 const upTo = (n: number): readonly number[] => Array.from({ length: n }, (_, i) => i + 1)
 const clashesOf = async (who: Caller, id: string, draft: string) => listIn(await who.do('fetch', { id, what: 'draft', draft, limit: 500 }), 'clashes', Clash)
 const decides = async (who: Caller, id: string, draft: string): Promise<void> => { for (const { item, choices: [choice = ''] } of (await clashesOf(who, id, draft)).filter((c) => c.choice === undefined)) await who.do('decide', { id: draft, decisions: [{ item, choice }] }) }
@@ -70,7 +71,16 @@ describe('what a merge of a spreadsheet asks', () => {
     const draft = idIn(await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[theirs]] }], { draft: 'new' }), 'draft'), merge = async () => good(await boss.send('merge', { id, draft, baseRevision: 1, changeId: boss.changeId() }))
     await mia.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[ours]] }])
     expect(await merge()).toMatchObject({ status: 'needs_review' })
-    const all = await clashesOf(boss, id, draft)
+    const all = await clashesOf(boss, id, draft), [whole] = all.filter((c) => c.holds !== undefined), read: Clash[] = []
+    for (let after: unknown = '0'; typeof after === 'string';) {
+      const page = await boss.do('fetch', { id, what: 'draft', draft, place: whole?.item, after, limit: 4 })
+      read.push(...listIn(page, 'clashes', Clash))
+      after = page['next']
+    }
+    expect([all.length, whole?.holds, read.length]).toEqual([21, 10, 10])
+    expect([...all.filter((c) => c !== whole), ...read].map((c) => c.place).sort()).toEqual(upTo(30).map((n) => `Sheet1!C${n}`).sort())
+    for (const { before, main, draft: drafted, merged } of read) for (const side of [before, main, drafted, merged]) expect(side).toMatchObject(expect.anything())
+    expect(await mia.send('fetch', { id, what: 'draft', draft, place: 'i_nothing' })).toMatchObject({ refused: 'not_found' })
     for (const { item } of all.slice(0, -1)) await boss.do('decide', { id: draft, decisions: [{ item, choice: 'draft' }] })
     expect(await merge()).toMatchObject({ status: 'needs_review' })
     await decides(boss, id, draft)

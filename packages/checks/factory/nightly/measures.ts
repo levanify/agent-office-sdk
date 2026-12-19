@@ -19,12 +19,19 @@ export function measuresIn(step: string, out: string): readonly Measure[] {
 const middle = (values: readonly number[]): number => [...values].sort((a, b) => a - b)[values.length >> 1] ?? Number.NaN
 const enough: Readonly<Record<Unit, { readonly times: number; readonly more: number }>> = { ms: { times: 1.25, more: 5 }, kB: { times: 1.05, more: 20 }, MB: { times: 1.1, more: 1 }, bytes: { times: 1.05, more: 20_000 } }
 
-export interface Worse { readonly name: string; readonly was: number; readonly now: number; readonly unit: Unit; readonly since: 'the last nights' | 'the first night' }
+export interface Worse { readonly name: string; readonly was: number; readonly now: number; readonly unit: Unit; readonly since: 'the last nights' | 'the first night' | 'the last release' }
 export function worse(earlier: readonly Night[], tonight: Night): readonly Worse[] {
   return tonight.measures.flatMap(({ name, value, unit }): readonly Worse[] => {
     const before = earlier.filter((night) => unit !== 'ms' || night.quiet).flatMap((night) => night.measures.filter((m) => m.name === name && m.unit === unit).map((m) => m.value)), { times, more } = enough[unit]
     if (before.length === 0 || unit === 'ms' && !tonight.quiet) return []
     const last = middle(before.slice(-5)), first = middle(before.slice(0, 3)), grew = (was: number, factor: number): boolean => value > was * factor && value - was > more
     return grew(last, times) ? [{ name, was: last, now: value, unit, since: 'the last nights' }] : grew(first, times * 1.1) ? [{ name, was: first, now: value, unit, since: 'the first night' }] : []
+  })
+}
+export function worseThanRelease(release: Night | undefined, tonight: Night): readonly Worse[] {
+  if (release === undefined) return []
+  return tonight.measures.flatMap(({ name, value, unit }): readonly Worse[] => {
+    const was = release.measures.find((m) => m.name === name && m.unit === unit)?.value, { times, more } = enough[unit]
+    return was === undefined || unit === 'ms' && !(tonight.quiet && release.quiet) || value <= was * times || value - was <= more ? [] : [{ name, was, now: value, unit, since: 'the last release' }]
   })
 }

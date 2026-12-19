@@ -1,9 +1,11 @@
-import { UserText, type Context } from '@office/core'
+import { UserText, type ArtifactId, type Context } from '@office/core'
 import { LinkId, SourceId } from '@office/draw'
+import type { Element } from '@office/ooxml'
 import { carryLayout, carryParts, ownedBy, withFreshIds, withoutJumps } from './carry.ts'
 import { addingPart, type DeckChange } from './changes.ts'
 import type { DeckReader } from './deck.ts'
 import type { SlideId } from './ids.ts'
+import { newNotes } from './notes.ts'
 import { treePart, withRenamedTargets } from './parts.ts'
 import { kindOfRelation, relationTypes } from './relations.ts'
 import type { SlideEntry } from './slides.ts'
@@ -28,19 +30,22 @@ export function marginCopies(source: DeckReader, from: string, to: string, named
 }
 
 const dropped: readonly string[] = ['slideLayout', 'notesSlide', 'comments', 'slide']
-export function copiedSlide(deck: DeckReader, source: DeckReader, slide: SlideEntry, after: SlideId | 'start' | 'end', context: Pick<Context, 'ids'>): readonly DeckChange[] {
+export interface NotesAlong { readonly body: Element; readonly from: ArtifactId }
+export interface Origin { readonly artifact: ArtifactId; readonly notes: NotesAlong | undefined }
+export function copiedSlide(deck: DeckReader, source: DeckReader, slide: SlideEntry, after: SlideId | 'start' | 'end', context: Pick<Context, 'ids'>, origin?: Origin): readonly DeckChange[] {
   const part = source.part(slide.path), before = source.tree(slide.path), layout = source.related(slide.path, 'slideLayout')
   if (part === undefined || before === undefined) throw new Error('That slide has no content')
   const here = deck === source, id = newSlideId(context), path = pathForSlide(id), fresh = withFreshIds(here ? before : withoutJumps(before), context)
   const target = layout === undefined || here ? { path: layout, changes: [] } : carryLayout(source, deck, layout, context)
   const beside = part.relations.filter((r) => !r.referenced && !dropped.includes(kindOfRelation(r.type)) && !r.type.startsWith('http://schemas.microsoft.com/office/2018/10/relationships/comments'))
-  const carried = carryParts(source, deck, [...ownedBy(fresh.tree), ...beside.filter((r) => !r.external).map((r) => r.target)], context)
+  const carried = carryParts(source, deck, [...ownedBy(fresh.tree), ...beside.filter((r) => !r.external).map((r) => r.target)], context, origin?.artifact)
   const relations = [...(target.path === undefined ? [] : [layoutRelation(target.path)]), ...beside.map((r, i) => ({ ...r, id: `rIdKept${i + 1}`, target: r.external ? r.target : carried.renamed.get(r.target) ?? r.target }))]
   const notesPath = here ? source.related(slide.path, 'notesSlide') : undefined, notesCopy = notesPath === undefined ? undefined : UserText.parse(`ppt/notesSlides/notes-${newName(context)}.xml`)
   const withNotes = notesCopy === undefined ? relations : [...relations, { id: 'rIdNotes1', type: relationTypes.notes, target: notesCopy, external: false, referenced: false }]
   return [
-    ...target.changes, ...carried.changes, addingPart(path, treePart(part.type, withRenamedTargets(fresh.tree, carried.renamed), withNotes)), addingSlide(deck, id, after, here ? slide.notesFrom : undefined),
+    ...target.changes, ...carried.changes, addingPart(path, treePart(part.type, withRenamedTargets(fresh.tree, carried.renamed), withNotes)), addingSlide(deck, id, after, here ? slide.notesFrom : origin?.notes?.from),
     ...(notesPath === undefined || notesCopy === undefined ? [] : [{ kind: 'copyPart' as const, from: UserText.parse(notesPath), path: notesCopy, renamed: [{ from: slide.path, to: UserText.parse(path) }] }]),
+    ...(origin?.notes === undefined ? [] : newNotes(deck, path, 'rIdNotes1', withoutJumps(origin.notes.body), context)),
     ...marginCopies(source, slide.id, id, fresh.named, context),
   ]
 }

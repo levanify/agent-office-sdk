@@ -70,6 +70,8 @@ export const StoredCell = record({
 })
 export type StoredCell = z.infer<typeof StoredCell>
 
+export type Doubt = Exclude<Result['state'], 'calculated' | 'saved'>
+export const doubtWords: Readonly<Record<Doubt, string>> = { may_be_old: 'may be old', out_of_date: 'out of date', missing: 'missing' }
 export const isError = (value: Scalar): boolean => typeof value === 'object' && value !== null
 export const shownValue = (cell: Cell | undefined): Scalar => {
   if (cell === undefined) return null

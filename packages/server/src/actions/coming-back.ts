@@ -10,8 +10,9 @@ import { draftFile } from '../store/draft-file.ts'
 import { givenCopy, type GivenCopy } from '../store/given-copy.ts'
 import { freshId, printOf } from '../store/together/transaction.ts'
 import { addressOfFile, addressToReview } from './address.ts'
+import { endsSignature } from './confirm.ts'
 import { authorOf } from './edit.ts'
-import type { Answer, Call } from './handler.ts'
+import { answered, type Answer, type Call } from './handler.ts'
 
 export const nothingChanged = 'h_nothing'
 export interface CameFrom { readonly id: string; readonly revision: number; readonly copy?: GivenCopy['copy'] | undefined }
@@ -41,13 +42,13 @@ async function marked(work: Work, type: FileKind, came: Uint8Array): Promise<Ori
   if (gone) return { becomesNew: [`"${title}", which this file came from, is in the bin. So it became a new file`] }
   return needs(about.role, 'editor') === undefined ? { about, copy } : { becomesNew: [`This file came from "${title}", which you can open but not change. So it became a new file`] }
 }
-function answered(call: Call, { row, type }: About, its: { readonly change: string; readonly draft?: string; readonly notes: readonly string[] }): Answer {
+function tells(call: Call, { row, type }: About, its: { readonly change: string; readonly draft?: string; readonly notes: readonly string[] }): Answer {
   const { origin } = call.desk
   const body = {
     status: 'done', change: its.change, id: row.id, type: type.name, revision: row.revision, in: row.folder_id ?? row.workspace_id, url: addressOfFile(origin, row.id), existed: true,
     ...(its.draft === undefined ? {} : { draft: its.draft, reviewUrl: addressToReview(origin, row.id, its.draft) }), ...(its.notes.length === 0 ? {} : { notes: its.notes }),
   }
-  return { body, did: { body } }
+  return answered(body, [{ id: row.id, role: 'editor', ...(its.draft === undefined ? {} : { draft: its.draft }) }])
 }
 const marksOf = (file: OpenFile, revision: number, artifact: string, places: readonly Place[], markOf = file.marks()): unknown => [[artifact, places.flatMap((place) => { const mark = markOf(place); return mark === undefined ? [] : [[place, { mark, revision }]] })]]
 
@@ -59,20 +60,20 @@ async function asDraft(work: Work, call: Call, { about, copy }: Origin, told: Ca
   const branch = await work.openNew(artifact, id)
   if (isRefusal(branch)) return branch
   const relied = marksOf(branch.held.file, copy.revision, artifact, told.twins)
-  const made = await save(work, branch, { author: authorOf(call), says, relied, judge: undefined, make: ({ file }, _context, settle) => file.accept(told.edits, settle, guardFor(branch, about.role ?? 'viewer', () => undefined), 'undo') })
-  return isRefusal(made) ? made : answered(call, about, { change: made.id, draft: id, notes })
+  const made = await save(work, branch, { author: authorOf(call), says, relied, judge: undefined, endsSignature: endsSignature(call), make: ({ file }, _context, settle) => file.accept(told.edits, settle, guardFor(branch, about.role ?? 'viewer', () => undefined), 'undo') })
+  return isRefusal(made) ? made : tells(call, about, { change: made.id, draft: id, notes })
 }
 export async function comeBack(work: Work, call: Call, type: FileKind, upload: Upload, said: CameFrom | undefined): Promise<Answer | AsNew | Refusal> {
   const { files } = work.world, { organisation, who } = work.asking, came = await files.get(organisation, upload.path), from = said === undefined ? await marked(work, type, came) : await named(work, said)
   if (isRefusal(from) || 'becomesNew' in from) return from
   const { about, copy } = from, { row } = about, cameAs = printOf(came), before = await work.tx.one(draft.ofUpload, { artifact: row.id, cameAs })
   if (about.type.name !== type) return refuse('invalid', `"${row.title}" is a ${about.type.name}, so a ${type} cannot have come from it`)
-  if (before !== undefined) return answered(call, about, before.state === 'merged' ? { change: nothingChanged, notes: ['This same file came back before, and what it changed went in then. Nothing was changed now'] } : { change: nothingChanged, draft: before.id, notes: ['This same file is here already. Its draft waits'] })
+  if (before !== undefined) return tells(call, about, before.state === 'merged' ? { change: nothingChanged, notes: ['This same file came back before, and what it changed went in then. Nothing was changed now'] } : { change: nothingChanged, draft: before.id, notes: ['This same file is here already. Its draft waits'] })
   const told = await work.apart('comeBack', upload.id, async () => ({
     takes: { of: await paperOf(work, about, copy.revision), gave: await files.get(organisation, copy.path), came, name: upload.name, now: await zonedNow(work, row.workspace_id), who: { person: who?.person_id ?? '', isOwner: about.role === 'owner' } }, revision: copy.revision,
   }))
   if (isRefusal(told)) return told
   const { made } = told
   if (made.edits.length + made.asks.length > 0) return asDraft(work, call, from, made, cameAs, made.notes)
-  return answered(call, about, { change: nothingChanged, notes: [`Nothing in this file was changed since it was downloaded as version ${copy.revision}`, ...made.notes] })
+  return tells(call, about, { change: nothingChanged, notes: [`Nothing in this file was changed since it was downloaded as version ${copy.revision}`, ...made.notes] })
 }

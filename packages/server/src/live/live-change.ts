@@ -19,6 +19,7 @@ export async function saveLive(work: Work, at: Place, asked: Asked, arrival: Arr
   const { role, held, row } = opened, no = needs(role, 'commenter')
   if (role === undefined || no !== undefined) return no ?? notThere()
   if (who.only_reads) return refuse('not_allowed', `${who.app_name} was connected for reading only`)
+  if (who.kind !== 'web') return refuse('not_allowed', `${who.app_name} changes files with the action edit, where history tells its changes from those of a person`)
   const its = at.branch === 'main' ? undefined : await work.tx.one(draft.one, { id: at.branch }), shut = its === undefined ? undefined : mayChangeDraft(its)
   if (shut !== undefined) return shut
   if (row.gone) return refuse('deleted', 'This file is in the bin')
@@ -40,7 +41,7 @@ export async function saveLive(work: Work, at: Place, asked: Asked, arrival: Arr
   await work.tx.tell(request.add, { id: inRequest })
   const own = (c: Change): boolean => c.session === at.connection
   const judge = (touches: readonly Touch[]): Refusal | undefined => someoneHolds(held, touches, at.connection) ?? someoneElse(held, touches, asked.baseRevision, own), guard = guardFor(opened, role, judge)
-  const change = await save(work, opened, { author: { via: 'web', connection: at.connection, request: inRequest, changeId: asked.changeId }, says: (asked.says ?? '').slice(0, 300), judge, make: (its, _context, settle) => its.file.accept(asked.edits, settle, guard) })
+  const change = await save(work, opened, { author: { via: 'web', connection: at.connection, request: inRequest, changeId: asked.changeId }, says: (asked.says ?? '').slice(0, 300), judge, endsSignature: () => refuse('not_allowed', 'This file is digitally signed, and a change ends the signature. A person has to agree to that first'), make: (its, _context, settle) => its.file.accept(asked.edits, settle, guard) })
   if (isRefusal(change)) return change
   const wrong = await checkNewLinks(work, opened, before)
   if (wrong !== undefined) return wrong

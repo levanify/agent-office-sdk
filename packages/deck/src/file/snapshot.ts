@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ArtifactId } from '@office/core'
 import { bytesOfText, packFiles, readXml, textOfBytes, unpackFiles, writeXml, type PackedFile } from '@office/ooxml'
 import { Margin, StoredMargin } from '@office/draw'
 import { sortedMargin } from './own-data.ts'
@@ -7,7 +8,7 @@ import type { Part } from '../model/parts.ts'
 import { Section, SlideEntry } from '../model/slides.ts'
 
 const StoredPart = z.object({
-  path: z.string(), type: z.string(), form: z.enum(['bytes', 'tree']), loose: z.boolean(),
+  path: z.string(), type: z.string(), form: z.enum(['bytes', 'tree']), loose: z.boolean(), from: ArtifactId.optional(),
   relations: z.array(z.object({ id: z.string(), type: z.string(), target: z.string(), external: z.boolean(), referenced: z.boolean() })).readonly(),
 })
 const Snapshot = z.object({
@@ -22,7 +23,7 @@ export function saveSnapshot(deck: DeckReader): Uint8Array {
     const part = deck.settled(path)
     if (part === undefined) continue
     const { content } = part, squeeze = !empty.test(part.type), name = String(parts.length)
-    parts.push({ path, type: part.type, form: content.kind, loose: part.loose, relations: part.relations.map((r) => ({ id: r.id, type: r.type, target: r.target, external: r.external, referenced: r.referenced })) })
+    parts.push({ path, type: part.type, form: content.kind, loose: part.loose, ...(part.from === undefined ? {} : { from: part.from }), relations: part.relations.map((r) => ({ id: r.id, type: r.type, target: r.target, external: r.external, referenced: r.referenced })) })
     files.push({ path: `now/${name}`, bytes: content.kind === 'bytes' ? content.bytes : bytesOfText(writeXml(content.tree, false)), squeeze })
     if (content.kind === 'tree' && content.original !== undefined) files.push({ path: `first/${name}`, bytes: content.original, squeeze })
     if (part.relationsFile !== undefined) files.push({ path: `links/${name}`, bytes: part.relationsFile, squeeze })
@@ -35,7 +36,7 @@ export function openSnapshot(bytes: Uint8Array): Deck {
   const parts = new Map(state.parts.map((stored, i): readonly [string, Part] => {
     const now = files.get(`now/${i}`) ?? new Uint8Array(), relationsFile = files.get(`links/${i}`)
     return [stored.path, {
-      type: stored.type, relations: stored.relations, loose: stored.loose, ...(relationsFile === undefined ? {} : { relationsFile }),
+      type: stored.type, relations: stored.relations, loose: stored.loose, ...(stored.from === undefined ? {} : { from: stored.from }), ...(relationsFile === undefined ? {} : { relationsFile }),
       content: stored.form === 'bytes' ? { kind: 'bytes', bytes: now } : { kind: 'tree', tree: readXml(textOfBytes(now)), original: files.get(`first/${i}`) },
     }]
   }))

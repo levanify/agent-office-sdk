@@ -6,7 +6,7 @@ import { artifact } from '../store/artifact.ts'
 import { folder } from '../store/folder.ts'
 import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
-import { carry, type Answer, type Call, type Carried } from './handler.ts'
+import { answered, carry, type Answer, type Call, type Carried } from './handler.ts'
 
 interface Input { readonly id: string; readonly changeId: string }
 interface Going { readonly workspace: string; readonly stamps: readonly string[]; readonly isFolder: boolean }
@@ -28,12 +28,11 @@ export const delete_ = (): Carried => carry(actions.delete, {
     const its = await going(work, input.id)
     if (isRefusal(its)) return its
     const items = await work.tx.all(folders.named, { ids: its.stamps.map((s) => s.split('@')[0] ?? '') })
-    call.confirmations.ask({ says: 'Move this to the bin, where it stays for 30 days', items: items.map((i) => ({ name: i.title, detail: i.type })), belongsTo: its.stamps })
+    call.confirmations.ask({ says: 'Move this to the bin, where it stays for 30 days', items: items.map((i) => ({ name: i.title, detail: i.type, files: i.type === 'folder' ? [] : [i.id] })), belongsTo: its.stamps, rests: [{ id: its.isFolder ? its.workspace : input.id, role: 'editor' }] })
     const change = freshId('h'), done = await movingThings(() => work.tx.one(folders.bin, { workspace: its.workspace, approved: its.stamps, folder: its.isFolder, change, request: call.request }))
     if (isRefusal(done)) return done
     work.later(() => { call.desk.folderChanged(call.who.organisation_id, its.workspace); call.desk.accessChanged(call.who.organisation_id) })
     return finished(change)
   },
-  again: (_work, _call, _input, did) => Promise.resolve(finished(String(did['change']))),
 })
-const finished = (change: string): Answer => ({ body: { status: 'done', change }, did: { change } })
+const finished = (change: string): Answer => answered({ status: 'done', change }, [])

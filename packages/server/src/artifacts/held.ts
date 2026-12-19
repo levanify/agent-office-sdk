@@ -18,6 +18,7 @@ export class HeldFile {
   readonly key: FileKey
   readonly file: OpenFile
   readonly #holds = new Map<string, Hold>()
+  readonly #openedBy = new Set<string>()
   #changes: Change[] = []
   #revision: number
   #number = -1
@@ -35,6 +36,8 @@ export class HeldFile {
   after(revision: number): readonly Change[] { return this.#changes.slice(Math.max(0, this.#changes.length - (this.#revision - revision))) }
   changeAt(revision: number): Change | undefined { return this.#changes[revision - this.oldest - 1] }
 
+  wasOpenedBy(person: string): boolean { return this.#openedBy.has(person) }
+  openedBy(person: string): void { this.#openedBy.add(person) }
   use(now: number): void { this.#usedAt = now }
   owned(number: number): void { if (number !== this.#number) this.#holds.clear(); this.#number = number }
   hold(id: string, hold: Hold): void { this.#holds.set(id, hold) }

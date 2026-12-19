@@ -1,0 +1,14 @@
+{
+  "mistake": "The file for a viewer still held the address of a link whose words were no longer there",
+  "kind": "missing-permission",
+  "startedIn": "packages/doc/src/file/clean-copy.ts",
+  "couldHaveStopped": "test",
+  "serious": "something shown to the wrong person",
+  "case": {
+    "file": "packages/checks/src/documents/what-viewers-get.test.ts",
+    "name": "P11 forgets the link of words that are no longer there",
+    "failedWith": "AssertionError: expected true to be false // Object.is equality"
+  },
+  "prevention": null,
+  "commit": "0a1d449"
+}

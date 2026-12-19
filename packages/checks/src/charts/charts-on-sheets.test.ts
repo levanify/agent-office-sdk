@@ -72,6 +72,25 @@ describe('charts on a sheet', () => {
     expect(next.xml()).toContain('<c:v>987</c:v>')
     expect(next.xml()).not.toContain('<c:v>150</c:v>')
   })
+  it('H06 shows a number below zero that is typed into a chart of ours that starts at zero, and saves it so', () => {
+    const file = newBook(), least = (at: Book): number | undefined => { const { plot } = at.chart().spec; return plot.kind === 'axes' ? plot.first.y.least : undefined }
+    file.run('setCells', { at: 'Sheet1!B2', values: [[90], [95], [100]] })
+    file.add('column', { range: 'Sheet1!A1:B4' })
+    expect([least(file), least(file.again())]).toEqual([0, 0])
+    const back = file.run('setCells', { at: 'Sheet1!B3', values: [[-5]] })
+    expect([least(file), least(file.again())]).toEqual([undefined, undefined])
+    back()
+    expect([least(file), least(file.again())]).toEqual([0, 0])
+  })
+  it('H14 keeps a minimum of zero that stands in a file beside a number below zero, because Excel does', () => {
+    const file = newBook()
+    file.run('setCells', { at: 'Sheet1!B2', values: [[90], [-5], [100]] })
+    file.add('column', { range: 'Sheet1!A1:B4' })
+    file.run('setAxis', { chart: 'Sheet1!Chart 1', axis: 'values', least: 0 })
+    file.run('setCells', { at: 'Sheet1!B2', values: [[80]] })
+    expect(file.says().notes.join()).toContain('Some numbers lie outside the value axis, which was set to start at 0')
+    expect(file.again().says().notes).toEqual(file.says().notes)
+  })
   it('H09 leaves a chart that nobody changed as it is, byte for byte', () => {
     const file = newBook()
     file.add('bar', whole)

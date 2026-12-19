@@ -5,7 +5,7 @@ import { loadFonts } from '@office/draw'
 import { decks, picturePainter, spreadsheets, type Office, type Reply } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { agentOf, company, good, holding, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, company, emailOf, good, holding, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Text = z.looseObject({ place: z.string(), text: z.string(), kind: z.string() })
 describe('a deck on the real server', () => {
@@ -113,18 +113,36 @@ describe('a deck on the real server', () => {
     expect((await vic.do('search', { query: 'secret' }))['results']).toEqual([])
     expect(await com.tryEdit(id, [{ edit: 'setText', at: 'Slide 1/Title 1', text: 'x' }])).toMatchObject({ refused: 'not_allowed' })
   })
+  it('T04 says in the reply that a text no longer fits', async () => {
+    const id = await pitch(acme.boss, 'Too much'), done = await acme.boss.edit(id, [{ edit: 'setText', at: 'Slide 1/Title 1', text: 'Revenue grew in every region. '.repeat(170) }])
+    expect(done['errors']).toEqual([{ place: 'Slide 1/Title 1', error: 'Text does not fit its height' }])
+    expect((await acme.boss.edit(id, [{ edit: 'setText', at: 'Slide 1/Title 1', text: 'Short' }]))['errors']).toEqual([])
+  })
   it('T10 finds words on a slide, and names the place', async () => {
     const id = await pitch(acme.boss, 'Searched')
     await acme.boss.edit(id, [{ edit: 'setText', at: 'Slide 2/Title 1', text: 'Wintergreen forecast' }])
     expect((await acme.boss.do('search', { query: 'Wintergreen' }))['results']).toEqual(holding({ id, place: 'Slide 2/Title 1' }))
   })
-  it('P12 brings a slide from another deck that the person may open, without its notes, and nothing from one they may not', async () => {
+  it('P12 brings a slide from another deck that the person may open, with its notes where everybody may see them, and nothing from one they may not', async () => {
     const source = await pitch(acme.boss, 'Source of slides'), ed = await joins(office, acme, 'ed', 'editor'), to = idIn(await ed.do('create', { type: 'deck', title: 'Taking' })), closed = idIn(await acme.boss.do('create', { type: 'deck', title: 'Closed' }))
     await acme.boss.edit(source, [{ edit: 'setNotes', slide: 'Slide 1', text: 'secret plan' }])
     await acme.boss.edit(closed, [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Closed words' }])
     const taken = numberIn(await ed.read(source))
     await ed.edit(to, [{ edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: source, revision: taken } }])
-    expect(await texts(ed, to)).toEqual(['Revenue grew 12%'])
+    expect(await texts(ed, to, { place: 'Slide 1' })).toEqual(['Revenue grew 12%', 'secret plan'])
+    const ben = await joins(office, acme, 'bo'), shared = idIn(await ed.do('create', { type: 'deck', title: 'Both edit' })), ask = async (id: string, role: string): Promise<Reply | Refusal> => ed.send('share', { id, change: { kind: 'give', to: emailOf(acme, 'bo'), role }, changeId: ed.changeId() })
+    good(await ed.approve(await ask(shared, 'editor')))
+    const without = await ed.edit(shared, [{ edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: source, revision: taken } }])
+    expect([await texts(ben, shared, { place: 'Slide 1' }), JSON.stringify(without)]).toEqual([['Revenue grew 12%'], saying('Copied without the speaker notes')])
+    expect(await ask(to, 'editor')).toMatchObject({ refused: 'not_allowed', message: saying('speaker note at Slide 1/Notes') })
+    expect(await ben.send('fetch', { id: to })).toMatchObject({ refused: 'not_found' })
+    expect(await ed.approve(await ask(to, 'viewer'))).toMatchObject({ status: 'done' })
+    expect(await texts(ben, to)).toEqual(['Revenue grew 12%'])
+    await acme.boss.edit(source, [{ edit: 'addChart', on: 'Slide 1', kind: 'column', title: 'Growth', data: { labels: ['2024', '2025'], series: [{ name: 'Services', values: [100, 112] }] } }])
+    const mine = idIn(await acme.boss.do('create', { type: 'deck', title: 'Mine' }))
+    await acme.boss.edit(mine, [{ edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: source, revision: numberIn(await acme.boss.read(source)) } }])
+    const waits = await acme.boss.do('share', { id: mine, change: { kind: 'give', to: emailOf(acme, 'bo'), role: 'editor' }, changeId: acme.boss.changeId() }), asked = JSON.stringify(await acme.boss.do('fetch', { id: idIn(waits, 'approvalUrl').split('/').at(-1) ?? '', what: 'approval' }))
+    expect([asked.includes('The speaker note at Slide 1/Notes'), asked.includes('The workbook at Slide 1/Chart')]).toEqual([true, true])
     const words = (from: string, revision: number): Promise<Reply | Refusal> => ed.tryEdit(to, [{ edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: from, revision } }])
     expect(await words(source, taken - 1)).toMatchObject({ refused: 'invalid' })
     expect(await words(closed, 2)).toMatchObject({ refused: 'invalid' })

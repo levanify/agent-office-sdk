@@ -48,8 +48,10 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     if (recorded.results !== undefined) this.#type.putResults(this.#state, recorded.results)
   }
   takeBack(recorded: Pick<Recorded, 'undo' | 'resultsBefore'>): void {
+    const putResults = (): void => { if (recorded.resultsBefore !== undefined) this.#type.putResults(this.#state, recorded.resultsBefore) }, first = this.#type.takesBack === 'results first'
+    if (first) putResults()
     for (const stored of recorded.undo) this.#replay(stored)
-    if (recorded.resultsBefore !== undefined) this.#type.putResults(this.#state, recorded.resultsBefore)
+    if (!first) putResults()
   }
   clashes(mine: readonly Touch[], theirs: readonly Touch[]): boolean {
     const overlap = this.#type.overlapIn(this.#state)
@@ -73,7 +75,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     replay(step, this.#state, newest.recorded)
   }
   #together<T extends { readonly edit: string }>(edits: readonly T[], settle: SettleContext | undefined, guard: Guard, prepare: (edit: T, index: number, settled: Reader | undefined) => Prepared<Writer> | Refusal, { startsFrom = [], first, always = false }: { readonly startsFrom?: readonly unknown[]; readonly first?: (() => void) | undefined; readonly always?: boolean }): Recorded | Attempt {
-    const takenBack = (results: unknown): void => { for (const back of undo) this.#replay(back); if (results !== undefined) this.#type.putResults(this.#state, results) }
+    const takenBack = (results: unknown): void => { this.takeBack({ undo, resultsBefore: results }) }
     const done: StoredEdit[] = [], undo: StoredEdit[] = [], touched: Touch[] = [], early: Settled[] = [], joined = (all: readonly Settled[]): Settled | undefined => this.#type.midway?.joined(this.#state, all)
     const settleNow = first ?? (settle === undefined || startsFrom.length > 0 ? undefined : (): void => { if (this.behind) early.push(this.settle({ ...settle, fresh: 'no' })) })
     try {

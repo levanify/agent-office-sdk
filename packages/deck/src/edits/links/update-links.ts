@@ -12,7 +12,7 @@ export const updateLinks = defineEdit<DeckReader, Deck>()({
   input: UpdateInput,
   resolve: (deck, input, context) => {
     const next = updatedLinks(deck, input, context, deck)
-    if (isRefusal(next)) return refuse('invalid', next.message)
+    if (isRefusal(next)) return refuse('invalid', next.message, undefined, next.old)
     const { charts = [] } = next, { changes: shown, reached: links } = changedFields(deck, next.links, (body, mark, link) => showInField(body, mark, link.shown)), [lost] = input.links === 'all' ? [] : next.links.filter((l) => !links.includes(l))
     if (lost !== undefined) return refuse('deleted', `The number of ${lost.address} is not on a slide any more. Remove the link ${lost.id}, or link the number again`)
     if (links.length + charts.length === 0) return refuse('invalid', 'No linked number here can be updated')

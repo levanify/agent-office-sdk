@@ -47,6 +47,7 @@ export class Session {
   }
   readonly signIn = async (email: string, password: string): Promise<void> => { await this.#arrived(await this.#pages.signIn(email, password)) }
   readonly begin = async (key: string, email: string, name: string, password: string): Promise<void> => { await this.#arrived(await this.#pages.begin(key, email, name, password)) }
+  readonly openTrial = async (key: string): Promise<void> => { this.#begin(); await this.#pages.openTrial(key); await this.again() }
   readonly choose = async (organisation: string): Promise<void> => { this.#begin(); await this.#pages.choose(organisation); await this.again() }
   readonly bringBack = async (organisation: string): Promise<void> => { this.#begin(); await this.#pages.bringBack(organisation); await this.again() }
   readonly found = async (name: string): Promise<void> => { this.#begin(); await this.#pages.found(name); await this.again() }

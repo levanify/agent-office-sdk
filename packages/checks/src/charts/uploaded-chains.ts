@@ -1,6 +1,7 @@
-import { faultsIn, seededNumbers, type Chart } from '@office/draw'
+import { faultsIn, type Chart } from '@office/draw'
 import { checkPackage } from '@office/ooxml'
 import type { Recorded } from '@office/core'
+import { turnsFrom, type Turns } from '../long-runs/turns.ts'
 import { Choices, nextStep } from './chart-chains.ts'
 import { bookOf, formulasIn, inCells, linkedOutside, namedParts, notesIn, outside, withNotes, withTables } from './foreign-parts.ts'
 import { linesOf } from './points-of-series.ts'
@@ -87,17 +88,17 @@ function wrongIn(work: ChartAtWork, before: Before, harmless: boolean, where: Wh
 }
 const differ = (a: string, b: string): string => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return `${a.slice(Math.max(0, i - 160), i + 200)}\n  and\n${b.slice(Math.max(0, i - 160), i + 200)}` }
 
-export function runUploadedChain(seed: number, length: number, where: Where): UploadedRan {
-  const c = new Choices(seededNumbers(seed)), said: string[] = [], refused: string[] = [], undo: { readonly back: () => unknown; readonly was: string }[] = []
+export function runUploadedChain(from: Turns | number, length: number, where: Where): UploadedRan {
+  const turns = turnsFrom(from), c = new Choices(turns.next), refused: string[] = [], undo: { readonly back: () => unknown; readonly was: string }[] = []
   let work = started(c, where), both = 0, clashed = 0
-  const ended = (why?: string): UploadedRan => ({ steps: undo.length, both, clashed, refused, wrong: why === undefined ? undefined : `${why}\n${said.slice(-5).join('\n')}` })
+  const ended = (why?: string): UploadedRan => ({ steps: undo.length, both, clashed, refused, wrong: why === undefined ? undefined : `${why}\n${turns.said.slice(-5).join('\n')}` })
   const first = wrongIn(work, lookedAt(work), true, where)
   if (first !== undefined) return ended(`At the start: ${first}`)
-  for (let i = 0; i < length; i++) {
+  for (const i of turns.steps(length)) {
     if (c.chance(0.3)) {
       const edits = [chosenStep(c, work, where, i), chosenStep(c, work, where, i + 1)] as const, made = edits.map((all): Recorded | undefined => { const twin = work.twin(), [only, ...more] = all; if (only === undefined || more.length > 0) return undefined; const done = twin.ask(only.edit, only.input); return 'refused' in done ? undefined : done.recorded }), [mine, theirs] = made
       if (mine !== undefined && theirs !== undefined) {
-        said.push(`two at once: ${texts(edits)}`)
+        turns.say(`two at once: ${texts(edits)}`)
         const ways = [[mine, theirs], [theirs, mine]].map((order) => { const twin = work.twin(), met = order.map((r) => twin.also(r)); return { twin, met: met.find((m) => m !== undefined) } }), [one, other] = ways
         if (one === undefined || other === undefined || one.met !== undefined || other.met !== undefined) clashed++
         else {
@@ -111,7 +112,7 @@ export function runUploadedChain(seed: number, length: number, where: Where): Up
     }
     for (const { edit, input, harmless } of chosenStep(c, work, where, i)) {
       const before = lookedAt(work), was = namedParts(work.pack()), done = work.ask(edit, input)
-      said.push(`${edit} ${texts(input)}`)
+      turns.say(`${edit} ${texts(input)}`)
       if ('refused' in done) { refused.push(`${edit}: ${done.refused}: ${done.message}`); break }
       undo.push({ back: done.undo, was })
       const why = wrongIn(work, before, harmless, where)

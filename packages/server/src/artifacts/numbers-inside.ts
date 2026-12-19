@@ -30,7 +30,7 @@ export function otherNumbers({ main }: Sides, inside: readonly PlacedLink[], sho
     const merged = shown.get(l.id), ours = now.get(l.id)
     return merged === undefined || merged === l.shown ? [] : [{
       place: `number ${l.id}`, shownAt: l.shownAt, why: 'This number comes from another file of the draft, and after the merge it is another one than the draft shows', marks: l.mark,
-      sides: { choices: ['draft'], comesFrom: l.artifact, ...(ours === undefined ? {} : { main: { state: 'calculated', value: ours } }), draft: { state: 'calculated', value: l.shown }, merged: { state: 'calculated', value: merged } },
+      sides: { choices: ['draft'], comesFrom: [l.artifact], ...(ours === undefined ? {} : { main: { state: 'calculated', value: ours } }), draft: { state: 'calculated', value: l.shown }, merged: { state: 'calculated', value: merged } },
     }]
   })
 }

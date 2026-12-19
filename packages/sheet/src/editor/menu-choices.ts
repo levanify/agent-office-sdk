@@ -2,7 +2,7 @@ import { isApple, type MenuItem } from '@office/draw/editor'
 import { readingAt } from './cell-words.ts'
 import { command, isThere, run, type CommandName } from './commands.ts'
 import { shownKeys } from './grid-keys.ts'
-import { choicesOf } from './input-rules.ts'
+import { InputRules } from '../calculator/input-rules.ts'
 import { copySheet, deleteSheet, setCells, setSheetView } from './raw-edits.ts'
 import type { Look, MenuShown, SheetView } from './sheet-view.ts'
 import { oneCell } from './states/choosing.ts'
@@ -33,7 +33,7 @@ function tabItems(view: SheetView, id: string): readonly MenuItem[] {
   ]
 }
 function listItems(view: SheetView, { since }: MenuShown): readonly MenuItem[] {
-  const { active } = view.state.choice, rule = view.listAt(active), choices = rule === undefined ? undefined : choicesOf(view.book, view.sheet, rule), [pick] = oneCell(active).picks
+  const { active } = view.state.choice, rule = view.listAt(active), choices = rule === undefined ? undefined : new InputRules(view.book, view.sheet).choices(rule, active), [pick] = oneCell(active).picks
   if (choices === undefined) return [{ says: 'We cannot read the choices of this list', off: true, onPress: () => undefined }]
   return [...new Set(choices)].map((text) => ({ says: text, onPress: () => { view.edit([setCells(view.addressOf(pick), [[readTyped(text, readingAt(view.book, view.sheet, active)).value]])], 'Choose from a list', { since }) } }))
 }

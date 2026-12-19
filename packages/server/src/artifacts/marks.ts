@@ -3,6 +3,7 @@ import { artifact } from '../store/artifact.ts'
 import { look, type Look, type Marks } from '../store/look.ts'
 import type { HeldFile } from './held.ts'
 import { NeedMore, type Wanted, type Work } from './keeper.ts'
+import { printOfContent } from '../store/together/transaction.ts'
 
 interface Known extends Look { readonly behind: bigint }
 export interface Relied { readonly mark: string; readonly revision: number }
@@ -75,6 +76,12 @@ export class Looks {
     }
     return twice.length === 0 ? found : refuse('changed_since', `You have seen ${namesInShort([...new Set(twice)])} twice, and it was not the same. Send the "seen" of the last reply you have, read it again, or name the reply you mean in "reliedOn"`)
   }
+  async renamedSince(work: Work, basis: Basis, id: string): Promise<Refusal | undefined> {
+    const all = await this.#all(work, basis.request), named = this.numbers(basis.request, basis.reliedOn ?? basis.seen), about = await work.about(id)
+    if (isRefusal(named) || isRefusal(about)) return isRefusal(named) ? named : undefined
+    const reached = all.filter((l) => named.some((n) => n === l.number || ((all.find((k) => k.number === n)?.behind ?? 0n) & bit(l.number)) !== 0n)), seen = reached.toReversed().flatMap((l) => l.marks).find((part) => part.file === id)?.named
+    return seen === undefined || seen === printOfContent(about.row.title) ? undefined : refuse('changed_since', `It is called "${about.row.title}" since you read it. Read it again`)
+  }
   #shownAt(work: Work, file: string, place: string): string { const { artifact: id, branch } = partsOfFile(file); return work.opened(id, branch)?.held.file.shownAt(placeFrom(place)) ?? 'something' }
   fitting(held: HeldFile, places: ReadonlyMap<string, Relied> | undefined): ReadonlyMap<string, string> {
     const markNow = marksNow(held)
@@ -110,6 +117,11 @@ export class Looks {
     return moved
   }
   async keep(work: Work, request: string, number: number, after: readonly number[], marks: Marks): Promise<void> {
-    await work.tx.tell(look.add, { request, number, after, marks: JSON.stringify(marks) })
+    const named: Marks[number][] = []
+    for (const part of marks) {
+      const about = part.named === undefined && partsOfFile(part.file).branch === 'main' ? await work.about(part.file) : undefined
+      named.push(about === undefined || isRefusal(about) ? part : { ...part, named: printOfContent(about.row.title) })
+    }
+    await work.tx.tell(look.add, { request, number, after, marks: JSON.stringify(named) })
   }
 }

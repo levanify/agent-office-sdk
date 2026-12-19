@@ -2,23 +2,24 @@ import { cp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { makeBackup, restoreBackup, type Office, type Restored } from '@office/server'
-import { agentOf, comesBack, company, emailOf, good, joins, makePlace, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
+import { makeBackup, restoreBackup, type Office, type OutsidePlace, type Restored } from '@office/server'
+import { agentOf, comesBack, company, emailOf, good, joins, makePlace, openOffice, saying, toolsOfTests, type Caller, type Company, type Place } from './test-office.ts'
 
 const numbers = (n: number): readonly number[] => Array.from({ length: n }, (_, i) => i)
 const here = (who: Caller | undefined): Caller => { if (who === undefined) throw new Error('This person does not get in'); return who }
 describe('a backup and its restore', () => {
-  let place: Place, first: Office, acme: Company, ben: Caller, eve: Caller, id: string, made: string, backup: string, home: Place, kept: readonly string[]
+  let place: Place, first: Office, acme: Company, ben: Caller, eve: Caller, id: string, made: string, backup: string, home: Place, kept: readonly string[], outside: OutsidePlace
   const open: Office[] = [], befores: string[] = []
-  const starts = (at: Place): Office => { const office = openOffice(at); open.push(office); return office }
+  const starts = (at: Place): Office => { const office = openOffice(at, { outside }); open.push(office); return office }
   const restores = async (from = backup): Promise<Restored> => {
-    const { owner, password } = home.database, done = await restoreBackup({ owner, password, files: home.folder, generationFile: `${place.folder}-more/generation`, from })
+    const { owner, password } = home.database, done = await restoreBackup({ owner, password, files: home.folder, outside, generationFile: `${place.folder}-more/generation`, from, tools: toolsOfTests() })
     if (done.before !== undefined) befores.push(done.before.database)
     return done
   }
   const content = async (who: Caller): Promise<readonly string[]> => (await who.lines(id)).filter((l) => !l.startsWith('during'))
   beforeAll(async () => {
     place = await makePlace()
+    outside = { list: `${place.folder}-more/record/taken-away.txt`, number: `${place.folder}-more/last` }
     first = starts(place)
     acme = await company(first, 'acme')
     ben = await joins(first, acme, 'ben', 'editor')
@@ -34,7 +35,7 @@ describe('a backup and its restore', () => {
     home = { ...place, folder: `${place.folder}-more/files`, database: { ...place.database, owner: target.toString() } }
     backup = `${place.folder}-more/backup`
     const typing = numbers(30).map((n) => ben.tryEdit(id, [{ edit: 'insertLine', after: 'start', line: { text: `during ${n}` } }]))
-    await makeBackup({ owner: place.database.owner, files: place.folder, to: backup })
+    await makeBackup({ owner: place.database.owner, files: place.folder, to: backup, tools: toolsOfTests() })
     await Promise.all(typing)
   }, 60_000)
   afterAll(async () => {
@@ -78,7 +79,7 @@ describe('a backup and its restore', () => {
   }, 60_000)
   it('V10 makes no backup while a file that the database mentions is gone, names it, and makes one when it is back', async () => {
     const [{ path }] = z.tuple([z.object({ path: z.string() })]).rest(z.unknown()).parse(await place.database.ask('select path from snapshot order by path')), at = join(place.folder, path), to = `${place.folder}-more/later`
-    const makes = () => makeBackup({ owner: place.database.owner, files: place.folder, to })
+    const makes = () => makeBackup({ owner: place.database.owner, files: place.folder, to, tools: toolsOfTests() })
     await rename(at, `${at}-away`)
     await expect(makes()).rejects.toMatchObject({ reason: 'incomplete', message: saying(path) })
     await expect(restores(to)).rejects.toMatchObject({ reason: 'no_backup' })
@@ -106,7 +107,7 @@ describe('a backup and its restore', () => {
     await writeFile(at, bytes)
     await expect(restores(damaged)).rejects.toMatchObject({ reason: 'damaged' })
     await expect(restores(join(damaged, 'files'))).rejects.toMatchObject({ reason: 'no_backup' })
-    await expect(makeBackup({ owner: place.database.owner, files: place.folder, to: backup })).rejects.toMatchObject({ reason: 'not_empty' })
+    await expect(makeBackup({ owner: place.database.owner, files: place.folder, to: backup, tools: toolsOfTests() })).rejects.toMatchObject({ reason: 'not_empty' })
     const office = starts(home)
     expect(await content(here(await comesBack(office, acme, 'boss', 'acme')))).toEqual(kept)
     await office.close()

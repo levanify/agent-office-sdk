@@ -2,6 +2,8 @@ import { Pool, type PoolClient } from 'pg'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { FairLine, type Shares } from './fair-line.ts'
+import type { OutsideList } from './outside-list.ts'
+import { writeOutside } from './taken-away.ts'
 import type { Ask, Query, Tell, Value, Values } from './table.ts'
 
 export interface Addresses { readonly app: string; readonly door: string; readonly work: string }
@@ -42,6 +44,7 @@ const said = (error: unknown): { readonly code: string; readonly message: string
 export const isClash = (error: unknown): boolean => ['40P01', '40001', '23505'].includes(said(error).code)
 const explained = (error: unknown): unknown => (said(error).code === 'P0001' ? new DoorShut(said(error).message) : error)
 export class CommitUnknown extends Error {}
+export class NotConnected extends Error {}
 
 const nameOf = (text: string): string => createHash('sha256').update(text).digest('base64url').slice(0, 40)
 const ordered = <Name extends string>(query: Query<Name>, values: Values<Name>): readonly Value[] => query.names.map((name) => values[name])
@@ -59,15 +62,18 @@ export class Database {
   readonly #work: Pool
   readonly #report: (error: unknown) => void
   readonly #line: FairLine
+  readonly #outside: OutsideList | undefined
+  readonly #taking = new Set<PoolClient>()
   readonly #holders = new Map<string, Holder>()
   #closed = false
-  constructor(at: Addresses, report: (error: unknown) => void, shares: Shares) {
+  constructor(at: Addresses, report: (error: unknown) => void, shares: Shares, outside?: OutsideList) {
+    this.#outside = outside
     this.#line = new FairLine(shares)
     this.#report = report
     const open = (connectionString: string, max: number): Pool => {
       const pool = new Pool({ connectionString, max, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 15_000 })
       const lost = (error: Error): void => { if (!this.#closed) report(error) }, alreadyReported = (): void => undefined
-      pool.on('connect', (client) => { client.on('error', lost) })
+      pool.on('connect', (client) => { client.on('error', lost); client.on('notice', ({ message }) => { if (message === 'taken_away') this.#taking.add(client) }) })
       pool.on('error', alreadyReported)
       return pool
     }
@@ -121,11 +127,12 @@ export class Database {
     for (const oldest of this.#holders.keys()) { if (this.#holders.size <= mostHolders) break; this.#holders.delete(oldest) }
   }
   async #within<T>(pool: Pool, run: (client: PoolClient) => Promise<T>): Promise<T> {
-    const client = await pool.connect(), report = this.#report
+    const client = await pool.connect().catch((error: unknown) => { throw new NotConnected('The database gave no connection, so nothing was begun', { cause: error }) }), report = this.#report
     let broken = false, ending = false
     try {
       await client.query('begin')
       const result = await run(client)
+      if (this.#outside !== undefined && this.#taking.has(client)) await writeOutside(client, this.#outside)
       ending = true
       await client.query('commit')
       return result
@@ -134,6 +141,7 @@ export class Database {
       await client.query('rollback').catch((second: unknown) => { broken = true; report(second) })
       throw error
     } finally {
+      this.#taking.delete(client)
       client.release(broken)
     }
   }

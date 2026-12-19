@@ -6,14 +6,14 @@ import { markOf, textOffset } from '../model/ids.ts'
 import { nodesAt } from '../model/inline-tree.ts'
 
 type Anchor = Comment['at']
-export function shownAnchor(doc: DocReader, shown: DocReader, at: Anchor): Anchor | undefined {
+export function shownAnchor(doc: DocReader, shown: DocReader, at: Anchor, whole: 'every word' | 'some words'): Anchor | undefined {
   const spot = readSpot(at), before = spot === undefined ? undefined : doc.find(spot.block), after = spot === undefined ? undefined : shown.find(spot.block)
   if (spot === undefined || before === undefined || after === undefined || shown.addressOf(at) === undefined) return undefined
   if (spot.drawing !== undefined || spot.inside !== undefined) return at
   const had = textOfBlock(doc, before), has = textOfBlock(shown, after)
   if (spot.words !== undefined && markOf(had) !== spot.words.was) return undefined
-  if (had === has || spot.words === undefined) return had === has ? at : undefined
-  const there = new Set([...everyElement(after)]), { from, to } = spot.words, nodes = nodesAt(before)
+  if (had === has || spot.words === undefined) return had === has || (whole === 'some words' && has.trim() !== '') ? at : undefined
+  const there = new Set(everyElement(after)), { from, to } = spot.words, nodes = nodesAt(before)
   let start = 0, size = 0
   for (const [i, { node, at: here }] of nodes.entries()) {
     const next = nodes[i + 1]?.at ?? had.length, isThere = there.has(node)

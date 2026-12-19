@@ -1,0 +1,14 @@
+{
+  "mistake": "Shapes that were copied together got new numbers one by one, so a connector between them lost both ends",
+  "kind": "left-behind",
+  "startedIn": "packages/deck/src/model/shape-copy.ts",
+  "couldHaveStopped": "test",
+  "serious": null,
+  "case": {
+    "file": "packages/checks/src/decks/two-authors.test.ts",
+    "name": "D08 keeps a connector between the copies of the shapes that it joined",
+    "failedWith": "AssertionError: expected [] to deeply equal [ '901/3', '902/1' ]"
+  },
+  "prevention": null,
+  "commit": "0a1d449"
+}

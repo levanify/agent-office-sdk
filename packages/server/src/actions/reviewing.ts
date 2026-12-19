@@ -6,6 +6,7 @@ import { withRest } from '../artifacts/merged-parts.ts'
 import { askedIn, tryMerge } from '../artifacts/merging.ts'
 import { linksInside, otherNumbers, withNewest } from '../artifacts/numbers-inside.ts'
 import { contextFor, zonedNow } from '../artifacts/save.ts'
+import { trailOf, type Trail } from '../artifacts/trails.ts'
 import { draft, type Confirmed, type DraftRow } from '../store/draft.ts'
 import { draftFile, type DraftFile } from '../store/draft-file.ts'
 import { reviewItem, type Decided, type ReviewItem } from '../store/review-item.ts'
@@ -52,22 +53,26 @@ const choicesOf = (kept: readonly ReviewItem[], file: string): ReadonlyMap<strin
 const decisionIn = (its: ReviewItem | undefined): readonly Decided[] => (its === undefined || its.choice === null || its.decided_by === null ? [] : [{ place: its.shown_at, choice: its.choice, choices: its.shown.choices, person: its.decided_by, ...(its.by_agent === null ? {} : { agent: its.by_agent }) }])
 async function review(work: Work, its: DraftRow, files: readonly string[], items: readonly InFile[]): Promise<void> {
   await work.tx.tell(reviewItem.remove, { draft: its.id, files, keep: items.map((i) => i.id) })
-  for (const i of items) await work.tx.tell(reviewItem.put, { id: i.id, draft: its.id, artifact: i.file, place: i.place, shownAt: i.shownAt, why: i.why, shown: JSON.stringify(i.sides), based: i.based })
+  for (const i of items) await work.tx.tell(reviewItem.put, { id: i.id, draft: its.id, artifact: i.file, place: i.place, shownAt: i.shownAt, why: i.why, shown: JSON.stringify(i.rest.length === 0 ? i.sides : { ...i.sides, rest: i.rest }), based: i.based })
   await work.tx.tell(draft.put, { id: its.id, state: 'review' })
 }
 interface Between { readonly found: readonly { readonly file: string; readonly item: Item }[]; readonly shown: ReadonlyMap<string, ReadonlyMap<string, string>> }
 async function numbersBetween(work: Work, parts: readonly Part[], going: ReadonlyMap<string, readonly StoredEdit[]>, kept: readonly ReviewItem[]): Promise<Between> {
-  const files = new Set(parts.map((p) => p.main.row.id)), found: { readonly file: string; readonly item: Item }[] = [], shown = new Map<string, ReadonlyMap<string, string>>(), tried: { readonly main: Opened; readonly made: Recorded }[] = []
+  const files = new Set(parts.map((p) => p.main.row.id)), found: { readonly file: string; readonly item: Item }[] = [], shown = new Map<string, ReadonlyMap<string, string>>(), tried: { readonly main: Opened; readonly made: Recorded }[] = [], trails = new Map<string, Trail>()
   if (files.size < 2) return { found, shown }
+  for (const { main } of parts) trails.set(main.row.id, await trailOf(work, main, 0))
   try {
     for (const { main, branch } of parts) {
-      const file = main.row.id, sides = { main: main.held, branch: branch.held }, inside = linksInside(sides, files), now = await zonedNow(work, main.row.workspace_id), settle = { now, fresh: 'no' } as const, context = contextFor(work, main.role, now, new Map(), { file: () => undefined, upload: () => undefined })
+      const file = main.row.id, sides = { main: main.held, branch: branch.held }, inside = linksInside(sides, files), now = await zonedNow(work, main.row.workspace_id), settle = { now, fresh: 'no' } as const, context = contextFor(work, main.role, now, new Map(), { file: () => undefined, upload: () => undefined, trail: (source) => trails.get(source.row.id) })
       const newest = withNewest(main.held, going.get(file) ?? [], inside, context, settle), asked = askedIn(main, branch.draft?.began_at ?? 0, choicesOf(kept, file))
       for (const other of withRest('numbers', otherNumbers(sides, inside, newest.shown))) asked.put(other)
       found.push(...asked.items().map((item) => ({ file, item })))
       shown.set(file, newest.shown)
       const made = newest.edits.length === 0 ? undefined : main.held.file.accept(newest.edits, settle, {}, 'undo')
-      if (made !== undefined && !('refusal' in made)) tried.push({ main, made })
+      if (made === undefined || 'refusal' in made) continue
+      tried.push({ main, made })
+      const ways = main.type.wentIn(made)
+      if (ways !== undefined) trails.set(file, await trailOf(work, main, 0, [{ id: file, revision: main.held.revision + 1, undoes: [], ways }]))
     }
   } finally { for (const { main, made } of tried.toReversed()) main.held.file.takeBack(made) }
   return { found, shown }

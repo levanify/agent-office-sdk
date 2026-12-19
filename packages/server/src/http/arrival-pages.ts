@@ -53,7 +53,9 @@ export function arrivalPages(doors: Doors): Hono {
   app.get('/sign-in/with/:name', async (c) => {
     const openId = doors.openIds.find((o) => o.provider.name === c.req.param('name'))
     if (openId === undefined) return page(c, 'There is nothing here', html`<p>This way of signing in is not set up.</p>`, { status: 404 })
-    const { url, state } = await openId.begin(nextFrom(c.req.query('next')), c.req.query('invite'))
+    const next = nextFrom(c.req.query('next')), begun = await openId.begin(next, c.req.query('invite'))
+    if (isRefusal(begun)) return signInPage(c, doors, next, begun)
+    const { url, state } = begun
     setCookie(c, going, state, { httpOnly: true, secure, sameSite: 'Lax', path: '/sign-in/back', maxAge: 600 })
     return c.redirect(url, 302)
   })

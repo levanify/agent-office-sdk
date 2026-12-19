@@ -10,8 +10,11 @@ export const download = reads({
   input: taking({ id, format: z.enum(['office', 'pdf', 'png', 'csv', 'original']), place: z.string().max(2_000).optional(), numbersOnly: z.boolean().default(false), revision: version.optional(), draft: id.optional().describe('This draft instead of the file. "(draft)" stands in the name of what you get'), ...page, ...basis }),
   reply: giving({
     status: word(['ready', 'waiting_for_approval']), url: z.string().optional(), expires: z.string().optional(), approvalUrl: z.string().optional(),
-    copy: word(['full', 'clean', 'numbers']), revision: z.int(), draft: id.optional().describe('It is this draft, and not the file. Say so to whoever gets it'),
-    notCurrent: staleNumbers.notCurrent, notCheckable: staleNumbers.notCheckable,
+    copy: word(['full', 'clean', 'numbers']).optional(), revision: z.int().optional(), draft: id.optional().describe('It is this draft, and not the file. Say so to whoever gets it'),
+    notCurrent: z.optional(staleNumbers.notCurrent), notCheckable: staleNumbers.notCheckable,
+    listUrl: z.string().optional().describe('All numbers in it that are not current, as a second file. It belongs to the first one, so give both'),
+    notExact: z.array(z.string()).max(200).optional().describe('What a PDF or a picture shows only approximately. Say so to whoever gets it'),
+    notes: z.array(z.string()).max(10).optional(),
     next, ...answer,
-  }).meta(forms('status', { ready: ['url', 'expires'], waiting_for_approval: ['approvalUrl'] }, ['draft?', 'notCheckable?', 'next?'])),
+  }).meta(forms('status', { ready: ['url', 'expires', 'copy', 'revision', 'notCurrent', 'draft?', 'notCheckable?', 'listUrl?', 'notExact?', 'notes?', 'next?'], waiting_for_approval: ['approvalUrl'] })),
 })

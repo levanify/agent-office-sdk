@@ -1,0 +1,14 @@
+{
+  "mistake": "An empty paragraph whose end is hidden took the height of a line between two tables",
+  "kind": "unlike-office",
+  "startedIn": "packages/doc/src/layout/stack.ts",
+  "couldHaveStopped": "test",
+  "serious": null,
+  "case": {
+    "file": "packages/checks/src/documents/pages.test.ts",
+    "name": "W04 gives no height to an empty paragraph whose end is hidden, as between two tables, and keeps the last one",
+    "failedWith": "AssertionError: expected 57.798828124999986 to be close to 24, received difference is 33.798828124999986, but expected 0.0005"
+  },
+  "prevention": null,
+  "commit": "7d9f92e"
+}

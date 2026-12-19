@@ -20,7 +20,7 @@ interface At { readonly artifact: string; readonly branch: string; readonly key:
 export interface NoHold { readonly refused: string; readonly message: string; readonly by?: string }
 type Then = (opened: Opened, who: Entered, missed: readonly Change[] | undefined) => void
 interface Left { readonly at: number; readonly room: string; readonly connection: string; readonly person: string }
-const ticketLasts = 60, afterLeaving = 10_000, mostMissed = 500
+const ticketLasts = 60, afterLeaving = 9_000, mostMissed = 500
 
 export class Rooms {
   readonly tickets: SingleUse<string>
@@ -31,7 +31,8 @@ export class Rooms {
   #left: readonly Left[] = []
   #number = 0
   readonly pace: Pace
-  constructor(keeper: Keeper, database: Database, pace: Pace) { this.#keeper = keeper; this.#database = database; this.pace = pace; this.tickets = new SingleUse(database, 'live ticket', ticketLasts, z.string()) }
+  readonly isDeaf: () => boolean
+  constructor(keeper: Keeper, database: Database, pace: Pace, isDeaf: () => boolean) { this.isDeaf = isDeaf; this.#keeper = keeper; this.#database = database; this.pace = pace; this.tickets = new SingleUse(database, 'live ticket', ticketLasts, z.string()) }
 
   get world(): World { return this.#keeper.world }
   get now(): number { return this.#keeper.world.now().getTime() }
@@ -124,19 +125,20 @@ export class Rooms {
     const room = roomOf(here), hold = this.#keeper.heldAt(room)?.letGo(id)
     if (hold !== undefined) this.#holding(room, hold, undefined)
   }
-  left(connection: Connection, here: At | undefined): void {
+  left(connection: Connection, here: At | undefined, at: number): void {
     this.#every.delete(connection)
     if (here === undefined) return
     const name = roomOf(here), there = this.#rooms.get(name)
     if (there?.delete(connection) !== true) return
     if (there.size === 0) this.#rooms.delete(name)
-    this.#left = [...this.#left, { at: this.world.now().getTime(), room: name, connection: here.id, person: here.who.person_id }]
+    this.#left = [...this.#left, { at, room: name, connection: here.id, person: here.who.person_id }]
     this.#tell(name, undefined)
   }
 
   accessChanged(organisation: string): void {
     for (const connection of this.#every) if (connection.organisation === organisation) connection.unsure()
   }
+  askAll(): void { for (const connection of this.#every) connection.unsure() }
   tick(): void {
     const { now } = this
     for (const left of this.#left) if (now - left.at >= afterLeaving) this.#drop(left)
@@ -151,13 +153,13 @@ export class Rooms {
     for (const [id, hold] of held?.holds ?? []) if (hold.connection === left.connection) { held?.letGo(id); this.#holding(left.room, hold, undefined) }
   }
   #holding(room: string, hold: Hold, by: PersonHere | undefined): void {
-    for (const connection of this.#in(room)) if (connection.here?.id !== hold.connection) connection.say({ kind: 'holding', place: hold.place, ...(by === undefined ? {} : { by }) })
+    for (const connection of this.#in(room)) if (connection.here?.id !== hold.connection) connection.tell({ kind: 'holding', place: hold.place, ...(by === undefined ? {} : { by }) })
   }
   #in(room: string): readonly Connection[] { return [...this.#rooms.get(room) ?? []] }
   #people(room: string): readonly PersonHere[] { return this.#in(room).flatMap((c) => c.person ?? []) }
   #tell(room: string, except: Connection | undefined): void {
     const people = this.#people(room)
-    for (const connection of this.#in(room)) if (connection !== except) connection.say({ kind: 'people', people })
+    for (const connection of this.#in(room)) if (connection !== except) connection.tell({ kind: 'people', people })
   }
 }
 const roomOf = (at: At): string => nameOfFile({ organisation: at.who.organisation_id, artifact: at.artifact, branch: at.branch })

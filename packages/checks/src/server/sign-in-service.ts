@@ -14,11 +14,13 @@ export class SignInService {
   #who: Somebody = { sub: '1', email: 'x@acme.test', email_verified: true, name: 'X' }
   #spoils: Spoils = {}
   #issuer = ''
+  #isSilent = false
   constructor() {
     this.#server = createServer((request, response) => {
       const url = new URL(request.url ?? '/', this.issuer), parts: Buffer[] = []
       request.on('data', (part: Buffer) => { parts.push(part) })
       request.on('end', () => {
+        if (this.#isSilent) return
         const { status, body, location } = this.#answer(url, new URLSearchParams(Buffer.concat(parts).toString('utf8')))
         response.writeHead(status, { 'content-type': 'application/json', ...(location === undefined ? {} : { location }) }).end(JSON.stringify(body ?? {}))
       })
@@ -26,6 +28,7 @@ export class SignInService {
   }
   get issuer(): string { return this.#issuer }
   isUsedBy(who: Somebody): void { this.#who = who }
+  saysNothing(isSilent: boolean): void { this.#isSilent = isSilent }
   spoil(spoils: Spoils): void { this.#spoils = spoils }
   async start(): Promise<void> {
     await new Promise<void>((go) => { this.#server.listen(0, '127.0.0.1', go) })

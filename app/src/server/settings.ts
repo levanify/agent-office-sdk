@@ -1,10 +1,12 @@
 import { CannotStart, type StartOptions } from '@office/server'
 import { z } from 'zod'
+import { tell } from './run.ts'
+import { trialIn } from './trial.ts'
 
 export type Environment = Readonly<Record<string, string | undefined>>
 export type ReadFile = (path: string) => Promise<string>
 
-const names = ['OFFICE_ADDRESS', 'OFFICE_DATABASE', 'OFFICE_DATABASE_PASSWORD', 'OFFICE_DATABASE_PASSWORD_FILE', 'OFFICE_FILES', 'OFFICE_HOST', 'OFFICE_LICENCE_FILE', 'OFFICE_OTHER_ADDRESSES', 'OFFICE_PORT', 'OFFICE_SERVER_NAME', 'OFFICE_SIGN_IN_FILE'] as const
+const names = ['OFFICE_ADDRESS', 'OFFICE_DATABASE', 'OFFICE_DATABASE_PASSWORD', 'OFFICE_DATABASE_PASSWORD_FILE', 'OFFICE_FILES', 'OFFICE_HOST', 'OFFICE_LICENCE_FILE', 'OFFICE_OTHER_ADDRESSES', 'OFFICE_PORT', 'OFFICE_RECORD', 'OFFICE_SERVER_NAME', 'OFFICE_SIGN_IN_FILE', 'OFFICE_TRIAL_FILE'] as const
 type Name = (typeof names)[number]
 const isOrigin = (text: string): boolean => URL.canParse(text) && /^https?:$/.test(new URL(text).protocol) && new URL(text).href === `${new URL(text).origin}/`
 const address = 'It is like https://office.example.com, with nothing after the name'
@@ -28,9 +30,11 @@ export async function readSettings(environment: Environment, readFile: ReadFile,
   if (!Number.isInteger(port) || port < 1 || port > 65_535) throw new CannotStart(`OFFICE_PORT is "${given('OFFICE_PORT') ?? ''}". It is a number from 1 to 65535, such as 4100`)
   const fromFile = await fileAt('OFFICE_DATABASE_PASSWORD_FILE'), password = (fromFile ?? needed('OFFICE_DATABASE_PASSWORD', 'It is the password of the database. Or put the password in a file, and set OFFICE_DATABASE_PASSWORD_FILE to its path')).trim()
   if (password === '') throw new CannotStart('The file that OFFICE_DATABASE_PASSWORD_FILE names is empty. Put the password of the database in it')
+  const trial = await fileAt('OFFICE_TRIAL_FILE')
+  if (trial !== undefined && publicKey !== undefined) throw new CannotStart('This copy of the software is for one customer, and has no trials. Leave out OFFICE_TRIAL_FILE')
   return {
     address: new URL(origin).origin, port, host: given('OFFICE_HOST') ?? '127.0.0.1', files: needed('OFFICE_FILES', 'It is the folder where the server keeps the files, such as /data/files'), database: { owner: databaseAt(needed('OFFICE_DATABASE', exampleDatabase), password), password },
-    alsoFrom: others.map((other) => new URL(other).origin), signInWith: providersIn(await fileAt('OFFICE_SIGN_IN_FILE')), ...(given('OFFICE_SERVER_NAME') === undefined ? {} : { server: needed('OFFICE_SERVER_NAME', '') }), ...licenceFrom(await fileAt('OFFICE_LICENCE_FILE'), publicKey),
+    ...(given('OFFICE_RECORD') === undefined ? {} : { record: needed('OFFICE_RECORD', '') }), alsoFrom: others.map((other) => new URL(other).origin), signInWith: providersIn(await fileAt('OFFICE_SIGN_IN_FILE')), ...(given('OFFICE_SERVER_NAME') === undefined ? {} : { server: needed('OFFICE_SERVER_NAME', '') }), ...licenceFrom(await fileAt('OFFICE_LICENCE_FILE'), publicKey), ...(trial === undefined ? {} : { plans: trialIn(trial, tell) }),
   }
 }
 
