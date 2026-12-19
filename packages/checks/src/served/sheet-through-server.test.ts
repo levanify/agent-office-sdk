@@ -5,16 +5,19 @@ import { picturePainter, spreadsheets, type Office, type Reply } from '@office/s
 import { readWorkbook } from '@office/sheet'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
+import { overHttp } from '../server/over-http.ts'
+import { askMcp, overMcp } from '../server/over-mcp.ts'
 import { agentOf, company, good, holding, idIn, joins, listIn, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from '../server/test-office.ts'
 
 const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Any = z.record(z.string(), z.unknown())
 describe('a spreadsheet on the real server', () => {
-  let place: Place, office: Office, acme: Company
+  let place: Place, office: Office, acme: Company, origin: string
   beforeAll(async () => {
     place = await makePlace()
     const fonts = await loadFonts((file) => readFile(new URL(file, fontFolder))), first = openOffice(place), { port } = await first.listen({ port: 0 })
     await first.close()
-    office = openOffice(place, { types: [spreadsheets(fonts)], painter: await picturePainter(fontFolder), origin: `http://127.0.0.1:${port}` })
+    origin = `http://127.0.0.1:${port}`
+    office = openOffice(place, { types: [spreadsheets(fonts)], painter: await picturePainter(fontFolder), origin })
     await office.listen({ port })
     acme = await company(office, 'acme')
   }, 60_000)
@@ -39,6 +42,30 @@ describe('a spreadsheet on the real server', () => {
     expect(found['capabilities']).toEqual({ office: true, pages: true, view: true, links: true, citations: true, values: true, endings: ['xlsx', 'xlsm', 'xltx', 'csv', 'tsv'] })
     expect(found['edits']).toMatchObject([{ name: 'setCells' }])
     expect(await agent.send('fetch', { id, what: 'edits', place: 'unregistered' })).toMatchObject({ refused: 'invalid' })
+  })
+  it('S11 E03 discovers, creates, retries, protects and undoes a pivot over HTTP and MCP', async () => {
+    const agent = await agentOf(acme.boss), http = overHttp(agent, origin).caller, mcp = overMcp(agent, origin)
+    const viewer = await agentOf(acme.boss, true)
+    for (const [who, other] of [[http, mcp], [mcp, http]] as const) {
+      const id = idIn(await who.do('create', { type: 'spreadsheet', title: 'Quarterly' }))
+      await who.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Region', 'Quarter', 'Sales'], ['East', 'Q1', 10], ['East', 'Q2', 11], ['West', 'Q2', 20]] }])
+      await who.edit(id, [{ edit: 'setTable', name: 'Deals', range: 'Sheet1!A1:C4' }])
+      const look = await who.do('fetch', { id, what: 'edits', place: 'setPivot' })
+      expect(look['edits']).toMatchObject([{ name: 'setPivot' }])
+      expect(look['capabilities']).toMatchObject({ office: true, pages: true })
+      const edits = [{ edit: 'setPivot', source: 'Deals', at: 'Sheet1!F1', rows: 'Region', columns: 'Quarter', values: 'Sales' }]
+      expect(await overHttp(viewer, origin).caller.tryEdit(id, edits)).toMatchObject({ refused: 'not_allowed' })
+      const input = { id, changeId: who.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], baseRevision: numberIn(look), edits }
+      const denied = await askMcp(origin, viewer.key, 'tools/call', { name: 'edit', arguments: input })
+      expect(denied.json).toMatchObject({ error: { code: -32602, message: saying('There is no tool called edit') } })
+      const made = good(await who.send('edit', input))
+      expect(good(await other.send('edit', input))['change']).toBe(idIn(made, 'change'))
+      const total = async () => listIn(await other.read(id, { place: 'Sheet1!I4' }), 'cells', z.array(Any))[0]?.[0]
+      expect(await total()).toMatchObject({ value: 41 })
+      expect(await other.tryEdit(id, [{ edit: 'setCells', at: 'Sheet1!I4', values: [[0]] }])).toMatchObject({ refused: 'pivot' })
+      await other.do('undo', { of: [idIn(made, 'change')] })
+      expect(await total()).toMatchObject({ state: 'empty' })
+    }
   })
   it('S01 makes a spreadsheet, edits it and reads each value with its state', async () => {
     const id = await budget(acme.boss, 'Budget'), read = await acme.boss.read(id, { place: 'Sheet1!A1:B4' })
