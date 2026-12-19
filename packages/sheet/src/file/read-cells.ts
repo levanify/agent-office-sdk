@@ -1,5 +1,5 @@
 import { attribute, at, BrokenXml, childrenOf, numberAt, readXml, SheetRows, type Element } from '@office/ooxml'
-import type { Cell, Formula, Result, Scalar } from '../model/cell.ts'
+import type { Cell, ErrorValue, Formula, Result, Scalar } from '../model/cell.ts'
 import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import { LineSize } from '../model/sheet-parts.ts'
@@ -10,7 +10,7 @@ import { areaOf, boxIn, sizeOf } from './places.ts'
 import { readFormulaTag, tableText, type FormulaReader } from './read-formulas.ts'
 import { readText, type FileText } from './rich-text.ts'
 
-export interface CellSource { readonly texts: readonly FileText[]; readonly theme: Theme; readonly spilling: ReadonlySet<number>; readonly date1904: boolean; readonly formulas: FormulaReader }
+export interface CellSource { readonly texts: readonly FileText[]; readonly theme: Theme; readonly spilling: ReadonlySet<number>; readonly errors: ReadonlyMap<number, ErrorValue>; readonly date1904: boolean; readonly formulas: FormulaReader }
 export function spillingMarks(metadata: Element | undefined): ReadonlySet<number> {
   const kinds = childrenOf(at(metadata, 'metadataTypes'), 'metadataType').map((t) => attribute(t, 'name'))
   return new Set(childrenOf(at(metadata, 'cellMetadata'), 'bk').flatMap((bk, i) => (childrenOf(bk, 'rc').some((rc) => kinds[(numberAt(rc, 't') ?? 0) - 1] === 'XLDAPR') ? [i + 1] : [])))
@@ -34,7 +34,10 @@ function valueOf(rows: SheetRows, source: CellSource): Seen | undefined {
     case 's': { const t = source.texts[Number(text)]; return { value: t?.text ?? '', rich: t?.rich } }
     case 'str': case 'inlineStr': return { value: readEscaped(text), rich: undefined }
     case 'b': return { value: text.trim() === '1' || text.trim() === 'true', rich: undefined }
-    case 'e': return { value: errorIn(text.trim()), rich: undefined }
+    case 'e': {
+      const mark = source.errors.size === 0 ? undefined : tagNumber(rows.text.slice(rows.from, rows.tagEnd), 'vm')
+      return { value: source.errors.get(mark ?? 0) ?? errorIn(text.trim()), rich: undefined }
+    }
     case 'd': return { value: numberInDate(text.trim(), source.date1904) ?? readEscaped(text), rich: undefined }
     default: {
       const n = text.trim() === '' ? Number.NaN : Number(text)

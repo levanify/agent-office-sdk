@@ -23,6 +23,7 @@ export const prefixes: ReadonlyMap<string, string> = new Map([
   ['http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac', 'x14ac'],
   ['http://schemas.microsoft.com/office/spreadsheetml/2010/11/main', 'x15'],
   ['http://schemas.microsoft.com/office/spreadsheetml/2015/02/main', 'x16r2'],
+  ['http://schemas.microsoft.com/office/spreadsheetml/2017/richdata', 'xlrd'],
   ['http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray', 'xda'],
   ['http://schemas.microsoft.com/office/excel/2006/main', 'xm'],
   ['http://schemas.microsoft.com/office/spreadsheetml/2014/revision', 'xr'],

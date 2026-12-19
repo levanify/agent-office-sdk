@@ -20,6 +20,7 @@ import { readNotes } from './notes.ts'
 import { OpenedFile, relationKind } from './opened-file.ts'
 import { readPage, readProtection } from './page-setup.ts'
 import { ownedByModel } from './part-kinds.data.ts'
+import { richErrors } from './rich-errors.ts'
 import { readCells, spillingMarks } from './read-cells.ts'
 import { withPreviews } from './object-previews.ts'
 import { readDrawings, withChart } from './read-drawings.ts'
@@ -70,7 +71,8 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
   const about = { title: options.title, sheets, styles: new StyleTable(styles.styles), calculation, outside, theme, kept, changedHere: false, originalDoubt: doubtIn(calcPr) }
   const draft = new Workbook({ ...about, names: [], unknownParts: [], margin: new Margin() }), formulas = new FormulaReader(draft)
   const defined = slicesNamed(workbook, 'definedNames')[0], names = readNames(defined === undefined ? [] : slicesOf(defined.text).children, sheets, sheets[0], formulas)
-  const metadata = file.one(file.workbook, 'sheetMetadata'), source = { texts, theme, spilling: spillingMarks(metadata === undefined ? undefined : file.tree(metadata)), date1904: calculation.date1904, formulas }
+  const path = file.one(file.workbook, 'sheetMetadata'), metadata = path === undefined ? undefined : file.tree(path)
+  const source = { texts, theme, spilling: spillingMarks(metadata), errors: richErrors(file, metadata), date1904: calculation.date1904, formulas }
   const slices = new Map<SheetId, Sliced>(), people = new Map(file.related(file.workbook, 'person').flatMap((r) => [...peopleIn(file.tree(r.target))])), comments: Comment[] = [], inside: string[] = []
   for (const sheet of sheets) readTables(file, sheet, formulas)
   for (const [i, sheet] of sheets.entries()) {
