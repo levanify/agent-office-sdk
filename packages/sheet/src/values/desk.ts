@@ -6,6 +6,7 @@ export interface Desk {
   readonly sheet: number
   readonly row: number
   readonly column: number
+  readonly plainFormula: boolean
   readonly legacyTextArguments: boolean
   readonly macRoman: boolean
   readonly date1904: boolean
