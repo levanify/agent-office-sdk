@@ -33,6 +33,7 @@ describe('finding places in ten thousand files', () => {
   it('T07 finds the right place among the first five for at least ninety of a hundred finance questions, and 95 of 100 within half a second', async () => {
     const { missed, took } = await missedOf(questions)
     expect(missed.length, missed.join(', ')).toBeLessThanOrEqual(5)
+    process.stdout.write(`Search in 10,000 files: ${took.length - missed.length} of ${took.length} in the first five, p95 ${Math.round(took[94] ?? 0)} ms\n`)
     const waitingForEachProcessor = Math.max(1, (loadavg()[0] ?? 1) / availableParallelism())
     expect(took[94]).toBeLessThan(500 * waitingForEachProcessor)
   }, 170_000)
