@@ -13,7 +13,7 @@ const markAt = (file: NotesReader, place: Place): string | undefined => {
 const Signed = z.object({ remark: z.object({ by: z.string() }) })
 const ranks = { viewer: 1, commenter: 2, editor: 3, owner: 4 } as const
 const remarksFor = (file: NotesReader, rank: number) => [...file.remarks.values()].filter((r) => rank >= (r.secret ? 3 : 2))
-const notesType: ServedType<NotesReader, Notes> = {
+export const notesType: ServedType<NotesReader, Notes> = {
   name: 'document', core: notesCore, withoutNumbers: () => [], common: ['setLine', 'insertLine'], endings: ['txt'],
   readOffice: (bytes, name) => {
     const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes)
