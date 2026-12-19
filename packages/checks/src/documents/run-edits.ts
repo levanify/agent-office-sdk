@@ -20,13 +20,16 @@ export function viewerDiffers(start: DocReader, after: DocReader, told: ReturnTy
   const mine = seen(viewer.reader), right = seen(doc.open(snapshotFor(after, role)))
   return mine === right ? undefined : difference(new TextEncoder().encode(right), new TextEncoder().encode(mine))
 }
+export const contentsFound = (d: DocReader): string => d.contentsFields.map((f) => `${f.code}: ${f.paragraphs.map((x) => `${x.attributes['k'] ?? ''}${d.paragraphs.includes(x) ? '' : ' of before'}`).join(' ')}`).join('\n')
 export type Finished = { readonly refused: string } | Ran
 export function runEdits(start: Uint8Array, edits: readonly RawEdit[], context: Context, known: ReadonlySet<string> = new Set()): Finished {
   const file = new OpenArtifact<DocReader, Doc>(doc, start), before = file.save(), recorded = file.request(edits, context, settling)
   if ('refusal' in recorded) return { refused: same(file.save(), before) ? recorded.refusal.message : `A refused edit changed the file: ${difference(before, file.save())}` }
   const after = file.save(), now = doc.open(after), was = doc.open(start), told = changeFor(recorded, 'viewer', now), written = writeDocument(file.reader, { copy: 'full' }).bytes, finish = (wrong: string | undefined): Ran => ({ after, recorded, wrong, file: written, told })
   if (!same(saveSnapshot(now), after)) return finish(`Saved and opened again, it is different: ${difference(after, saveSnapshot(now))}`)
+  if (contentsFound(file.reader) !== contentsFound(now)) return finish(`The tables of contents are others than in the file: ${contentsFound(file.reader)}\n  instead of\n${contentsFound(now)}`)
   file.takeBack(recorded)
+  if (contentsFound(file.reader) !== contentsFound(was)) return finish(`After an undo the tables of contents are others than in the file: ${contentsFound(file.reader)}\n  instead of\n${contentsFound(was)}`)
   if (!same(file.save(), before)) return finish(`Undo gave something else: ${difference(before, file.save())}`)
   file.replay(recorded)
   if (!same(file.save(), after)) return finish(`Redo gave something else: ${difference(after, file.save())}`)

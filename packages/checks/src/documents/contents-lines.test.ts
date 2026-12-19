@@ -1,7 +1,8 @@
 import type { RawEdit } from '@office/core'
-import { doc, read, readDocument, writeDocument } from '@office/doc'
+import { doc, openSnapshot, read, readDocument, saveSnapshot, writeDocument, type BlockId, type Doc } from '@office/doc'
 import { checkPackage, OfficePackage, writeXml } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
+import { contentsFound } from './run-edits.ts'
 import { contextFrom, did, openedFrom, settling, type OpenDocument } from './sample-document.ts'
 import { documentWith } from './tracked-document.ts'
 import { bothOrders, linesOf, startWith } from './two-authors.ts'
@@ -112,5 +113,20 @@ describe('the lines of a table of contents', () => {
     const before = file.save(), done = did(file, [{ edit: 'deleteBlocks', blocks: [retail] }], contextFrom('x'))
     file.takeBack(done)
     expect(file.save()).toEqual(before)
+  })
+})
+
+describe('a table of contents of another program, with lines that hold no field', () => {
+  const run = (inside: string): string => `<w:r>${inside}</w:r>`, mark = (kind: string): string => run(`<w:fldChar w:fldCharType="${kind}"/>`), p = (inside: string): string => `<w:p>${inside}</w:p>`, words = (text: string): string => run(`<w:t>${text}</w:t>`)
+  const body = [p(words('Before')), p(`${mark('begin')}${run('<w:instrText> TOC \\o "1-3" </w:instrText>')}${mark('separate')}${words('One')}`), p(words('Two')), p(words('Three')), p(mark('end')), p(words('After'))].join('')
+  const changes: Readonly<Record<string, (file: Doc, id: (n: number) => BlockId) => void>> = {
+    'a line is taken out': (file, id) => { file.take([id(2)]) }, 'a line is changed': (file, id) => { file.change(id(2), (e) => ({ ...e, children: [] })) }, 'a line is put in': (file, id) => { const line = file.find(id(5)); file.take([id(5)]); if (line !== undefined) file.put(file.body.id, id(2), [line]) },
+    'a line goes to the end': (file, id) => { file.move([id(2)], file.body.id, id(5)) }, 'text before it goes': (file, id) => { file.take([id(0)]) }, 'text after it goes': (file, id) => { file.take([id(5)]) }, 'its end goes': (file, id) => { file.take([id(4)]) },
+  }
+  for (const [says, change] of Object.entries(changes)) it(`W06 is found as in a file that is opened again after ${says}`, () => {
+    const { doc: file } = readDocument(documentWith(body), 'Uploaded'), ids = file.blocks.map((b) => b.id), id = (n: number): BlockId => { const found = ids[n]; if (found === undefined) throw new Error('No such paragraph'); return found }
+    expect(contentsFound(file).split(' ').length).toBeGreaterThan(5)
+    change(file, id)
+    expect(contentsFound(file)).toBe(contentsFound(openSnapshot(saveSnapshot(file))))
   })
 })

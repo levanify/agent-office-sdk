@@ -3,7 +3,7 @@ import { z } from 'zod'
 import * as offered from '../public.ts'
 import { reads } from './action.ts'
 import { defineEdit, defineInverse, undoWith, type Inverse } from './edit.ts'
-import { lastingId, listOf, record } from './ids.ts'
+import { idIn, lastingId, listOf, record } from './ids.ts'
 import { placeFrom } from './place.ts'
 import type { MustBeReadonly, MustBeRecordable } from './recordable.ts'
 import { isRefusal } from './refusal.ts'
@@ -77,5 +77,11 @@ describe('what defines an edit, an action and a type', () => {
     const loose: readonly [Refuses<In<'cache'>>, Refuses<In<'bytes'>>, Refuses<In<'at'>>, Refuses<In<'all'>>, Refuses<In<'seen'>>, Refuses<In<'inside'>>] = [true, true, true, true, true, true]
     const fine: readonly [Refuses<{ readonly cache: Readonly<Record<string, number>> }>, Refuses<{ readonly all: ReadonlyMap<string, readonly number[]> }>, unknown extends MustBeRecordable<Rows> ? false : true] = [false, false, false]
     expect([...loose, ...fine]).toEqual([true, true, true, true, true, true, false, false, false])
+  })
+})
+describe('reading an ID', () => {
+  for (const text of ['r_1', 'r_a0Z', 'r_', 'r_a-b', 'r_1\n', ' r_1', 'x_1', 'R_1', '', 'r_é', 'r_1 r_2']) it(`F12 takes ${JSON.stringify(text)} exactly when the schema takes it`, () => {
+    const read = RowId.safeParse(text)
+    expect(idIn(RowId, 'r_', text)).toBe(read.success ? read.data : undefined)
   })
 })

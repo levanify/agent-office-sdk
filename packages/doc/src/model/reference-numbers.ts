@@ -59,6 +59,7 @@ function foundIn(doc: DocReader): Found {
   return { places, bookmarks }
 }
 function seriesNumbers(doc: DocReader, places: readonly Place[]): Numbers {
+  if (!places.some((p) => p.name === 'SEQ')) return new Map()
   const { paragraphs } = doc, out = new Map<string, string>(), counts = new Map<string, number>(), since = new Map<string, number>(), order = new Map(paragraphs.map((p, i) => [p, i])), heading = new Map<Element, number>()
   if (places.some((x) => x.seat.code.includes('\\s'))) for (const p of paragraphs) { const at = doc.formatting.paragraph(p).outline; if (at !== undefined) heading.set(p, at + 1) }
   for (const { key, paragraph, name, words } of places) {

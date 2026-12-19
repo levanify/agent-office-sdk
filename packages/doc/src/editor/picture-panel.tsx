@@ -13,7 +13,7 @@ function ChartPart({ view, chart, off }: Open & { readonly chart: string; readon
 }
 const edges = [['left', 'Left'], ['right', 'Right'], ['top', 'Top'], ['bottom', 'Bottom']] as const
 export function PicturePanel({ view }: Open): ReactNode {
-  const { picture, chart, canEdit } = usePart(view.followers, 'state', () => view.look), facts = useRead(view.host, ({ reader }) => (picture === undefined ? undefined : pictureFacts(reader, picture)))
+  const { picture, chart, canEdit } = usePart(view.followers, 'state', () => view.lookShown), facts = useRead(view.host, ({ reader }) => (picture === undefined ? undefined : pictureFacts(reader, picture)))
   if (picture === undefined || facts === undefined) return <Empty>Click a picture or a chart first</Empty>
   const off = !canEdit, still = off || facts.locked, set = (how: Readonly<Record<string, unknown>>, says: string): void => { view.edit([setPosition([picture], how)], says) }
   return <>

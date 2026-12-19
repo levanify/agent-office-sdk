@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import { lastingId, lastingNumber, lastingText, trusted, type LastingIdSchema, type LastingNumberOf, type LastingNumberSchema, type LastingTextSchema } from '@office/core'
+import { idIn, lastingId, lastingNumber, lastingText, trusted, type LastingIdSchema, type LastingNumberOf, type LastingNumberSchema, type LastingTextSchema } from '@office/core'
 
 export const BlockId: LastingIdSchema<'BlockId', 'k_'> = lastingId('BlockId', 'k_')
 export type BlockId = z.infer<typeof BlockId>
@@ -15,10 +15,7 @@ export const TextOffset: LastingNumberSchema<'TextOffset'> = lastingNumber('Text
 export type TextOffset = LastingNumberOf<'TextOffset'>
 export const textOffset = trusted(TextOffset)
 
-export const readBlockId = (text: string | undefined): BlockId | undefined => {
-  const read = text === undefined ? undefined : BlockId.safeParse(text)
-  return read?.success === true ? read.data : undefined
-}
+export const readBlockId = (text: string | undefined): BlockId | undefined => idIn(BlockId, 'k_', text)
 export const blockNumbered = (n: number): BlockId => BlockId.parse(`k_${n.toString(36)}`)
 
 export function hashOf(text: string): number {

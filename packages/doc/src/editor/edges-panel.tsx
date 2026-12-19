@@ -8,7 +8,7 @@ const onPages = [{ value: 'others', says: 'Usual pages' }, { value: 'first', say
 type Pages = (typeof onPages)[number]['value']
 const places = [{ value: 'left', says: 'Left' }, { value: 'centre', says: 'Centre' }, { value: 'right', says: 'Right' }] as const
 export function EdgesPanel({ view }: Open): ReactNode {
-  const { section, canEdit } = usePart(view.followers, 'state', () => view.look), facts = useRead(view.host, ({ reader }) => edgesOf(reader, section)), [all, setAll] = useState(true), [pages, setPages] = useState<Pages>('others'), [align, setAlign] = useState<(typeof places)[number]['value']>('right'), where = all || facts.count === 1 ? 'all' : `section ${section}`, off = !canEdit
+  const { section, canEdit } = usePart(view.followers, 'state', () => view.lookShown), facts = useRead(view.host, ({ reader }) => edgesOf(reader, section)), [all, setAll] = useState(true), [pages, setPages] = useState<Pages>('others'), [align, setAlign] = useState<(typeof places)[number]['value']>('right'), where = all || facts.count === 1 ? 'all' : `section ${section}`, off = !canEdit
   const write = (kind: 'header' | 'footer', content: readonly Readonly<Record<string, unknown>>[] | null, says: string): void => { if (view.edit([setHeaderFooter(where, kind, pages, content)], says) && content !== null) view.enterEdge(kind, pages) }
   const part = (kind: 'header' | 'footer', title: string): ReactNode => {
     const there: EdgeSaid = facts[kind][pages], name = kind === 'header' ? 'the header' : 'the footer'

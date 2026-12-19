@@ -35,6 +35,6 @@ function Inside({ view, name }: Open & { readonly name: PanelName }): ReactNode 
   }
 }
 export function Panels({ view }: Open): ReactNode {
-  const name = usePart(view.followers, 'state', () => view.panel), chart = usePart(view.followers, 'state', () => view.look.chart)
+  const name = usePart(view.followers, 'state', () => view.panel), chart = usePart(view.followers, 'state', () => view.lookShown.chart)
   return name === undefined ? null : <div data-round="bar" className="ao-panel-room" onKeyDown={(event) => { pressedInPanel(view, event) }}><Panel title={name === 'picture' && chart ? 'Chart' : titles[name]} onClose={() => { view.openPanel(undefined) }}><Inside key={name} view={view} name={name} /></Panel></div>
 }

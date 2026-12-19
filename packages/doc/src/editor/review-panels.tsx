@@ -26,7 +26,7 @@ function Thread({ view, comment, shown }: Open & { readonly comment: Comment & P
   </article>
 }
 export function CommentsPanel({ view }: Open): ReactNode {
-  const { words, block, picture } = usePart(view.followers, 'state', () => view.look), comments = useRead(view.host, ({ reader }) => inFileOrder(reader.margin.comments, (at) => placeInDocument(reader, at))), chosen = usePart(view.followers, 'state', () => view.commentShown), [closed, setClosed] = useState(false), may = usePartOfFile(view.host, (v) => v.role !== 'viewer'), shown = comments.filter((c) => c.open || closed || c.id === chosen).toSorted((a, b) => Number(b.id === chosen) - Number(a.id === chosen))
+  const { words, block, picture } = usePart(view.followers, 'state', () => view.lookShown), comments = useRead(view.host, ({ reader }) => inFileOrder(reader.margin.comments, (at) => placeInDocument(reader, at))), chosen = usePart(view.followers, 'state', () => view.commentShown), [closed, setClosed] = useState(false), may = usePartOfFile(view.host, (v) => v.role !== 'viewer'), shown = comments.filter((c) => c.open || closed || c.id === chosen).toSorted((a, b) => Number(b.id === chosen) - Number(a.id === chosen))
   const on = picture !== undefined ? 'this picture' : words.trim() === '' ? 'this paragraph' : `"${short(words.trim())}"`
   return <>
     {may ? <Part title={`Comment on ${on}`}><Writing key={`${block} ${words}`} says="Write a comment" button="Comment" off={false} onSave={(text) => view.edit([addComment(anchorHere(view), text)], 'Comment')} /></Part> : null}

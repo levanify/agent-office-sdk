@@ -32,9 +32,21 @@ export const inField = (opening: readonly Element[], lines: readonly Element[], 
     return begins.length + finishes.length === 0 ? p : withChildren(p, [...(settings === undefined ? [] : [settings]), ...begins, ...content(p), ...finishes])
   })
 export const paragraphsOf = ({ opening, closing, tail }: ContentsLines, lines: readonly Element[]): readonly Element[] => (tail === undefined ? inField(opening, lines, [closing]) : [...inField(opening, lines, []), tail])
-export const contentsThere = (doc: DocReader): readonly { readonly code: string; readonly paragraphs: readonly Element[] }[] => {
-  const all = doc.paragraphs
-  return all.some((p) => doc.holds(p).contents) ? fieldsIn(all).filter((f) => f.ended && f.name === 'TOC' && !/\\c\s/i.test(f.code)).map((f) => ({ code: f.code, paragraphs: f.paragraphs.flatMap((id) => doc.find(id) ?? []) })) : []
+export interface ContentsField { readonly code: string; readonly paragraphs: readonly Element[] }
+export interface ContentsThere { readonly blocks: readonly Element[]; readonly from: number; readonly to: number; readonly fields: readonly ContentsField[] }
+export function contentsIn(doc: DocReader): ContentsThere {
+  const all = doc.paragraphs, { blocks } = doc.body
+  const fields = all.some((p) => doc.holds(p).contents) ? fieldsIn(all).filter((f) => f.ended && f.name === 'TOC' && !/\\c\s/i.test(f.code)).map((f) => ({ code: f.code, paragraphs: f.paragraphs.flatMap((id) => doc.find(id) ?? []) })) : []
+  const inside = new Set(fields.flatMap((f) => f.paragraphs)), holds = (b: Element): boolean => doc.paragraphsOf(b).some((p) => inside.has(p))
+  return { blocks, from: inside.size === 0 ? 0 : blocks.findIndex(holds), to: inside.size === 0 ? -1 : blocks.findLastIndex(holds), fields }
+}
+export function contentsAfter(doc: DocReader, before: ContentsThere): ContentsThere {
+  const { blocks } = doc.body, { blocks: had, from, to, fields } = before, most = Math.min(had.length, blocks.length), holdsFields = (b: Element): boolean => doc.holds(b).fields
+  let start = 0, end = 0
+  while (start < most && had[start] === blocks[start]) start++
+  while (end < most - start && had[had.length - 1 - end] === blocks[blocks.length - 1 - end]) end++
+  const moved = had.length - end <= from ? blocks.length - had.length : 0, isApart = start > to || had.length - end <= from
+  return !isApart || had.slice(start, had.length - end).some(holdsFields) || blocks.slice(start, blocks.length - end).some(holdsFields) ? contentsIn(doc) : { blocks, from: from + moved, to: to + moved, fields }
 }
 export const leadsTo = (p: Element): string | undefined => { const seat = fieldSeats(p).find((f) => fieldName(f.code) === 'PAGEREF'); return (seat === undefined ? undefined : fieldWords(seat.code)[1]) ?? [...everyElement(p)].find((e) => e.name === 'w:hyperlink')?.attributes['w:anchor'] }
 export function linesAlone(shape: ContentsLines): ContentsLines {
@@ -42,7 +54,7 @@ export function linesAlone(shape: ContentsLines): ContentsLines {
   return lead.length === 0 ? shape : { ...shape, lines: lead }
 }
 export interface FollowedContents { readonly holder: Element; readonly paragraphs: readonly BlockId[]; readonly lines: ReadonlySet<BlockId> }
-export const followedContents = (doc: DocReader): readonly FollowedContents[] => contentsThere(doc).flatMap(({ paragraphs }) => {
+export const followedContents = (doc: DocReader): readonly FollowedContents[] => doc.contentsFields.flatMap(({ paragraphs }) => {
   const whole = linesIn(doc, paragraphs)
   return whole === undefined ? [] : [{ holder: whole.holder, paragraphs: paragraphs.flatMap((p) => idOf(p) ?? []), lines: new Set(linesAlone(whole).lines.flatMap((p) => idOf(p) ?? [])) }]
 })

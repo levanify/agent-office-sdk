@@ -120,6 +120,8 @@ export class DocView {
   get canSay(): boolean { return this.host.view().role !== 'viewer' }
   get zoom(): number { return this.#zoom === 'fit' ? this.#fits(1) : this.#zoom }
   get look(): Look { return this.#looks.read(this) }
+  get lookShown(): Look { return this.#looks.shown(this) }
+  get isLaid(): boolean { return this.#desk === undefined || this.#source.has(this.doc, this.writing.typing) }
   readonly can = (edit: string): boolean => this.host.canDo?.(edit) ?? true
   readonly flowOf = (block: string): Flow | undefined => this.#order.flowOf(this.doc, block)
   get body(): Flow { return this.#order.body(this.doc) }
@@ -222,6 +224,7 @@ export class DocView {
     this.margin.place(this, desk, laid)
     this.writing.writer.drawn()
     this.#sayHere()
+    if (this.#looks.wasLate()) this.followers.tell('state')
     this.followers.tell('frame')
     if (!this.#source.done) this.#goOn()
   }

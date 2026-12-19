@@ -16,10 +16,10 @@ export class PageSource {
   #before: DocumentPages | undefined
   constructor(fonts: FontBook) { this.#fonts = fonts }
   get done(): boolean { return this.#now?.pages.done ?? false }
+  readonly has = (doc: DocReader, typing: Typing | undefined): boolean => this.#now?.doc === doc && this.#now.version === doc.version && this.#now.typing === typing
   readonly forget = (): void => { this.#now = undefined; this.#before = undefined }
   readonly pages = (doc: DocReader, typing: Typing | undefined, lastSeen: number): LaidPages => {
-    const known = this.#now
-    if (known?.doc === doc && known.version === doc.version && known.typing === typing) return known.pages
+    if (this.#now !== undefined && this.has(doc, typing)) return this.#now.pages
     const pages = layOutInSteps(doc, this.#fonts, this.#before, typing), end = performance.now() + atOnce
     this.#now = { doc, version: doc.version, typing, pages }
     this.#before = pages

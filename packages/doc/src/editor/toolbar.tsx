@@ -10,7 +10,7 @@ import { setParagraphStyle } from './raw-edits.ts'
 import { inkFor } from './style-names.ts'
 
 function Do({ view, name }: Open & { readonly name: CommandName }): ReactNode {
-  const look = usePart(view.followers, 'state', () => view.look), known = command(name), { says, icon, on } = known, keys = shownKeys(name, isApple())
+  const look = usePart(view.followers, 'state', () => view.lookShown), known = command(name), { says, icon, on } = known, keys = shownKeys(name, isApple())
   return <IconPress says={keys === undefined ? says : `${says} (${keys})`} icon={icon ?? 'more'} {...(on === undefined ? {} : { on: on(look) })} off={!mayRun(look, known)} onPress={() => { run(view, name) }} />
 }
 function History({ view }: Open): ReactNode {
@@ -18,11 +18,11 @@ function History({ view }: Open): ReactNode {
   return <><IconPress says={`Undo (${shownKeys('undo', apple) ?? ''})`} icon="undo" off={!canUndo && !typing} onPress={() => { run(view, 'undo') }} /><IconPress says={`Redo (${shownKeys('redo', apple) ?? ''})`} icon="redo" off={!canRedo} onPress={() => { run(view, 'redo') }} /></>
 }
 function StyleChoice({ view }: Open): ReactNode {
-  const { paragraph: { style }, canEdit } = usePart(view.followers, 'state', () => view.look), { names } = usePart(view.followers, 'state', () => view.styles), standard = names[0] ?? 'Normal', now = style ?? standard, all = names.includes(now) ? names : [now, ...names]
+  const { paragraph: { style }, canEdit } = usePart(view.followers, 'state', () => view.lookShown), { names } = usePart(view.followers, 'state', () => view.styles), standard = names[0] ?? 'Normal', now = style ?? standard, all = names.includes(now) ? names : [now, ...names]
   return <Choice says="Style" value={now} options={all.map((n) => ({ value: n, says: n }))} off={!canEdit} width={124} onChoose={(named) => { view.edit([setParagraphStyle(view.chosenParagraphs, { named })], `Style ${named}`) }} />
 }
 function Looks({ view }: Open): ReactNode {
-  const look = usePart(view.followers, 'state', () => view.look), { text, canEdit } = look, off = !canEdit, names = [...new Set([text.font, ...fontNames])], sizes = [...new Set<number>([Math.round(text.size * 10) / 10, ...fontSizes])].sort((a, b) => a - b), facts = usePart(view.followers, 'state', () => view.styles)
+  const look = usePart(view.followers, 'state', () => view.lookShown), { text, canEdit } = look, off = !canEdit, names = [...new Set([text.font, ...fontNames])], sizes = [...new Set<number>([Math.round(text.size * 10) / 10, ...fontSizes])].sort((a, b) => a - b), facts = usePart(view.followers, 'state', () => view.styles)
   return <>
     <span className="ao-bar-part" data-until="4"><Choice says="Font" value={text.font} options={names.map((n) => ({ value: n, says: n }))} off={off} width={112} onChoose={(font) => { restyle(view, { font }, { font }, 'Change the font') }} />
       <Choice says="Font size" value={String(Math.round(text.size * 10) / 10)} options={sizes.map((n) => ({ value: String(n), says: String(n) }))} off={off} width={58} onChoose={(n) => { restyle(view, { size: Number(n) }, { size: Number(n) }, 'Change the font size') }} /></span>
@@ -33,7 +33,7 @@ function Looks({ view }: Open): ReactNode {
   </>
 }
 function Paragraphs({ view }: Open): ReactNode {
-  const look = usePart(view.followers, 'state', () => view.look), { paragraph: { align, line }, canEdit } = look, off = !canEdit, icon = align === 'centre' ? 'alignCentre' : align === 'right' ? 'alignRight' : align === 'left' ? 'alignLeft' : 'justify'
+  const look = usePart(view.followers, 'state', () => view.lookShown), { paragraph: { align, line }, canEdit } = look, off = !canEdit, icon = align === 'centre' ? 'alignCentre' : align === 'right' ? 'alignRight' : align === 'left' ? 'alignLeft' : 'justify'
   const spacing: readonly MenuItem[] = [...lineSpacings.map((n) => ({ says: n === 1 ? 'Single' : String(n), on: line === n, onPress: () => { view.restyleParagraphs({ lineSpacing: n }, 'Line spacing') } })), { says: 'More about this paragraph', lineAbove: true, onPress: () => { if (view.panel !== 'paragraph') view.openPanel('paragraph') } }]
   const signs: readonly MenuItem[] = bulletLooks.map(({ value, says }) => ({ says, onPress: () => { makeList(view, { sign: value }, 'bullet', false) } })), numbers: readonly MenuItem[] = [...numberLooks.map(({ value, says }) => ({ says, onPress: () => { makeList(view, { numbers: value }, 'numbers', false) } })), ...itemsOf(view, look, ['restart', 'continue']).map((item, i) => ({ ...item, lineAbove: i === 0 }))]
   return <>
@@ -43,7 +43,7 @@ function Paragraphs({ view }: Open): ReactNode {
 }
 const moved = [{ until: 2, names: ['left', 'centre', 'right', 'justify', 'line', 'bullets', 'numbers', 'line'] }, { until: 1, names: ['outdent', 'indent', 'paragraph'] }] as const
 export function Toolbar({ view }: Open): ReactNode {
-  const look = usePart(view.followers, 'state', () => view.look), keep = (event: MouseEvent): void => { if (!(event.target instanceof HTMLSelectElement) && !(event.target instanceof HTMLInputElement)) event.preventDefault() }
+  const look = usePart(view.followers, 'state', () => view.lookShown), keep = (event: MouseEvent): void => { if (!(event.target instanceof HTMLSelectElement) && !(event.target instanceof HTMLInputElement)) event.preventDefault() }
   return <div data-round="bar" className="ao-bar ao-doc-bar" role="toolbar" aria-label="Editing" onMouseDown={keep}>
     {look.canEdit ? <><History view={view} /><BarGap /><StyleChoice view={view} /><Looks view={view} /><Paragraphs view={view} />
       <span className="ao-bar-more"><Menu says="More" icon="more" items={moved.flatMap(({ until, names }) => itemsOf(view, look, names).map((item) => ({ ...item, until })))} /></span><BarGap /></> : null}

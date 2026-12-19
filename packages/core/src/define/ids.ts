@@ -17,6 +17,11 @@ export function lastingId<const Name extends string, const Prefix extends `${Let
 export function lastingId(name: string, prefix: string): z.ZodType<string, string> {
   return z.string().regex(new RegExp(`^${prefix}[0-9A-Za-z]+$`), `Not a ${name}`)
 }
+const idShape = /^[a-z]_[0-9A-Za-z]+$/
+export function idIn<Name extends string, const Prefix extends `${Letter}_`>(schema: LastingIdSchema<Name, Prefix>, prefix: Prefix, text: string | undefined): LastingIdOf<Name, Prefix> | undefined
+export function idIn(_schema: unknown, prefix: string, text: string | undefined): string | undefined {
+  return text?.startsWith(prefix) === true && idShape.test(text) ? text : undefined
+}
 export function lastingText<const Name extends string>(name: Name, most?: number, shape?: RegExp): LastingTextSchema<Name>
 export function lastingText(name: string, most = 10_000_000, shape?: RegExp): z.ZodType<string, string> {
   return shape === undefined ? z.string().max(most) : z.string().max(most).regex(shape, `Not a ${name}`)

@@ -1,5 +1,5 @@
 import { child, childrenOf, element, everyElement, type Element } from '@office/ooxml'
-import { contentsThere, leadsTo, linesAlone, linesIn, marksAround, paragraphsOf, type ContentsLines } from './contents-lines.ts'
+import { leadsTo, linesAlone, linesIn, marksAround, paragraphsOf, type ContentsLines } from './contents-lines.ts'
 import { emptyLine, entriesFor, marksOn, type Entry } from './contents.ts'
 import type { DocReader } from './doc.ts'
 import { fieldRuns, fieldSeats, saidBy } from './field-results.ts'
@@ -17,7 +17,7 @@ interface Line extends Entry { readonly marks: readonly string[] }
 interface Listing { readonly code: string; readonly paragraphs: readonly Element[]; readonly lines: readonly Line[] }
 export type Contents = readonly Listing[]
 export function contentsNow(doc: DocReader): Contents {
-  const all = contentsThere(doc), byCode = new Map([...new Set(all.map((c) => c.code))].map((code) => [code, entriesFor(doc, readContentsCode(code)).map((e): Line => ({ ...e, marks: marksOn(doc.find(e.block)) }))]))
+  const all = doc.contentsFields, byCode = new Map([...new Set(all.map((c) => c.code))].map((code) => [code, entriesFor(doc, readContentsCode(code)).map((e): Line => ({ ...e, marks: marksOn(doc.find(e.block)) }))]))
   return all.map((c) => ({ ...c, lines: byCode.get(c.code) ?? [] }))
 }
 function listedBefore(was: Contents, { code, paragraphs }: Listing): readonly Line[] | undefined {

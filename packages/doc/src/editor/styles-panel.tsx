@@ -8,7 +8,7 @@ import { styleLook, characterStyles } from './style-look.ts'
 import { inkFor } from './style-names.ts'
 
 export function StylesPanel({ view }: Open): ReactNode {
-  const facts = usePart(view.followers, 'state', () => view.styles), { paragraph, text, canEdit, chosen } = usePart(view.followers, 'state', () => view.look), now = paragraph.style ?? facts.names[0] ?? 'Normal', [name, setName] = useState(''), look = useRead(view.host, ({ reader }) => styleLook(reader, now)), words = useRead(view.host, ({ reader }) => characterStyles(reader)), off = !canEdit || look === undefined
+  const facts = usePart(view.followers, 'state', () => view.styles), { paragraph, text, canEdit, chosen } = usePart(view.followers, 'state', () => view.lookShown), now = paragraph.style ?? facts.names[0] ?? 'Normal', [name, setName] = useState(''), look = useRead(view.host, ({ reader }) => styleLook(reader, now)), words = useRead(view.host, ({ reader }) => characterStyles(reader)), off = !canEdit || look === undefined
   const change = (how: Readonly<Record<string, unknown>>): void => { view.edit([setNamedStyle(now, how)], `Change the style ${now}`) }, sample = { text: { font: text.font, size: text.size, bold: text.bold, italic: text.italic, colour: text.colour }, style: { align: paragraph.align, spaceBefore: paragraph.before, spaceAfter: paragraph.after, lineSpacing: paragraph.line } }
   const make = (): void => { const wanted = name.trim(); if (view.edit([setNamedStyle(wanted, { basedOn: facts.own.includes(now) ? now : null, ...sample }), setParagraphStyle(view.chosenParagraphs, { named: wanted })], `Make the style ${wanted}`)) setName('') }
   return <>

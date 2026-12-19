@@ -7,7 +7,7 @@ import { PasteWays } from './paste-ways.tsx'
 
 const whereSaid = { body: 'Document', edge: 'Header or footer', note: 'Footnote' } as const
 function Writes({ view }: Open): ReactNode {
-  const { where, canEdit, picture } = usePart(view.followers, 'state', () => view.look), { writer } = view.writing, { typeOverLink, keepLink } = view.drafts, link = usePart(view.followers, 'state', () => view.drafts.overLink), x = usePart(view.followers, 'frame', () => view.writing.cardAt?.x), y = usePart(view.followers, 'frame', () => view.writing.cardAt?.y)
+  const { where, canEdit, picture } = usePart(view.followers, 'state', () => view.lookShown), { writer } = view.writing, { typeOverLink, keepLink } = view.drafts, link = usePart(view.followers, 'state', () => view.drafts.overLink), x = usePart(view.followers, 'frame', () => view.writing.cardAt?.x), y = usePart(view.followers, 'frame', () => view.writing.cardAt?.y)
   return <div className="ao-doc-over" data-picture={picture === undefined ? 'no' : 'yes'}><WritingField writer={writer} says={picture === undefined ? whereSaid[where] : 'Picture'} mayWrite={canEdit} onKeys={(event) => pressed(view, event)} />{link === undefined || x === undefined || y === undefined ? null : <LinkCard link={link} at={{ x, y }} onOver={typeOverLink} onKeep={keepLink} />}</div>
 }
 function Others({ view }: Open): ReactNode { const carets = usePart(view.followers, 'frame', () => view.margin.carets); return <div className="ao-doc-over"><OtherCarets carets={carets} /></div> }
@@ -16,7 +16,7 @@ function Marks({ view }: Open): ReactNode {
   return <div className="ao-doc-over">{marks.map((m) => <button key={m.key} type="button" className="ao-margin-mark" style={{ transform: `translate(${m.x}px, ${m.y}px)` }} title={`${m.by}: ${m.says}`} aria-label={m.comments.length === 1 ? `Comment by ${m.by}` : `${m.comments.length} comments`} onClick={() => { view.showComment(m.comments[0]) }}><Icon name="comment" />{m.comments.length > 1 ? m.comments.length : null}</button>)}</div>
 }
 function EdgeBar({ view }: Open): ReactNode {
-  const { where, canEdit } = usePart(view.followers, 'state', () => view.look)
+  const { where, canEdit } = usePart(view.followers, 'state', () => view.lookShown)
   return where === 'edge' ? <div className="ao-edge-bar" role="group" aria-label="Header and footer"><span>Header and footer</span>{canEdit ? <Press says="Settings" onPress={() => { if (view.panel !== 'edges') view.openPanel('edges') }} /> : null}<Press says="Back to the text" look="main" onPress={view.backToBody} /></div> : null
 }
 export function DeskArea({ view }: Open): ReactNode {

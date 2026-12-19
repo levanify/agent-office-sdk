@@ -13,6 +13,7 @@ import { PartPath, SlotKey, type BlockId } from './ids.ts'
 import { readInline, type Inline } from './inline.ts'
 import { countedLists, type CountedLists } from './list-labels.ts'
 import type { ListLabel } from './numbering.ts'
+import { contentsAfter, contentsIn, type ContentsField, type ContentsThere } from './contents-lines.ts'
 import { contentsNow, settledContents, type Contents } from './contents-now.ts'
 import { referenceNumbers, settledNumbers, type Numbers, type SettledBlocks, type SettledNumbers, type SettledStretch } from './reference-numbers.ts'
 import { relationTypes, treeIn, type Part } from './parts.ts'
@@ -32,6 +33,7 @@ export interface DocReader extends HasMargin {
   readonly version: number
   readonly blocks: readonly Block[]
   readonly paragraphs: readonly Element[]
+  readonly contentsFields: readonly ContentsField[]
   readonly sections: readonly Section[]
   readonly footnotes: readonly BlockId[]
   readonly formatting: Formatting
@@ -107,6 +109,7 @@ export class Doc implements DocReader, WritesMargin {
   #resources = 0
   #blocks: { readonly version: number; readonly value: readonly Block[] } | undefined
   #paragraphs: { readonly version: number; readonly value: readonly Element[] } | undefined
+  #contentsThere: { readonly version: number; readonly value: ContentsThere } | undefined
   #counted: { readonly version: number; readonly value: Numbers } | undefined
   #contentsThen: { readonly version: number; readonly value: Contents } | undefined
   #listed: CountedLists | undefined
@@ -143,6 +146,10 @@ export class Doc implements DocReader, WritesMargin {
   get paragraphs(): readonly Element[] {
     if (this.#paragraphs?.version !== this.#version) this.#paragraphs = lasting(this.#version, this.blocks.flatMap((b) => this.paragraphsOf(b.element)))
     return this.#paragraphs.value
+  }
+  get contentsFields(): readonly ContentsField[] {
+    if (this.#contentsThere?.version !== this.#version) this.#contentsThere = lasting(this.#version, this.#contentsThere === undefined ? contentsIn(this) : contentsAfter(this, this.#contentsThere.value))
+    return this.#contentsThere.value.fields
   }
   get resources(): number { return this.#resources }
   get labels(): ReadonlyMap<BlockId, ListLabel> {

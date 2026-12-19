@@ -5,7 +5,7 @@ import { questionShown } from './states/document-editor.ts'
 
 const titles = { refused: 'That text could not be saved', never: 'That text cannot stand there', locked: 'Somebody else is typing here', deleted: 'That paragraph is gone' } as const
 export function Questions({ view }: { readonly view: DocView }): ReactNode {
-  const asked = usePart(view.followers, 'state', () => questionShown(view.state)), canEdit = usePart(view.followers, 'state', () => view.look.canEdit)
+  const asked = usePart(view.followers, 'state', () => questionShown(view.state)), canEdit = usePart(view.followers, 'state', () => view.lookShown.canEdit)
   if (asked === undefined) return null
   const { id } = asked, leave = (): void => { if (asked.kind === 'lost') view.host.forget(String(asked.turn)); view.drafts.leave(id); view.send({ kind: 'answered', id }) }, agree = (): void => { if (asked.kind !== 'confirm') return; view.send({ kind: 'answered', id }); view.drafts.agree(id, asked.edits, asked.says) }, again = (): void => { view.send({ kind: 'answered', id }); view.drafts.again(id) }
   const typed = asked.kind === 'notSaved' || asked.kind === 'lost' ? asked.text : '', report = (): void => { view.say('We could not copy. Choose the words and copy them with the keys') }, copy = (): void => { putOnClipboard({ text: typed, html: '' }).then(leave, report) }

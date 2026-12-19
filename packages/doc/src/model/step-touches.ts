@@ -2,7 +2,6 @@ import { placeFrom, some, type NonEmpty, type Touch } from '@office/core'
 import { chartStepTouches } from '@office/draw'
 import { elementsOf, type Element } from '@office/ooxml'
 import { chartsRead } from './charts.ts'
-import { contentsThere } from './contents-lines.ts'
 import { listsStyleOf } from './contents.ts'
 import type { DocReader } from './doc.ts'
 import type { BlockId } from './ids.ts'
@@ -79,7 +78,7 @@ function namesNeeded(doc: DocReader, step: Step): readonly Touch[] {
 }
 const contentsPlace = 'contents'
 function contentsTouched(doc: DocReader, steps: readonly Step[]): readonly Touch[] {
-  const there = contentsThere(doc)
+  const there = doc.contentsFields
   if (there.length === 0) return []
   const inside = new Set(there.flatMap((c) => c.paragraphs).map(idOf)), levelOf = (p: Element): boolean => doc.formatting.paragraph(p).outline !== undefined || there.some((c) => listsStyleOf(doc, c.code, p))
   const written = steps.flatMap((s) => [...(s.kind === 'instead' ? [s.of] : s.kind === 'take' || s.kind === 'move' ? s.ids : []), ...((s.kind === 'put' || s.kind === 'move') && s.after !== null ? [s.after] : [])]).filter((id) => inside.has(id))

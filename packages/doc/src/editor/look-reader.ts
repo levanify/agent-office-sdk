@@ -13,7 +13,14 @@ const plainParagraph: Readonly<ParagraphLook> = { align: 'left', style: undefine
 export class LookReader {
   #key: readonly unknown[] = []
   #known: Look | undefined
+  #isLate = false
   readonly forget = (): void => { this.#key = []; this.#known = undefined }
+  readonly shown = (view: DocView): Look => {
+    if (this.#known === undefined || view.isLaid) return this.read(view)
+    this.#isLate = true
+    return this.#known
+  }
+  readonly wasLate = (): boolean => { const late = this.#isLate; this.#isLate = false; return late }
   readonly read = (view: DocView): Look => {
     const { writer, nextLook } = view.writing, { canEdit, canSay, doc } = view, { anchor, head, draft } = writer.state, { picture } = view.state, key = [doc, doc.version, anchor, head, draft, nextLook, canEdit, canSay, picture, view.laidOut], known = this.#known
     if (known !== undefined && key.length === this.#key.length && key.every((x, i) => x === this.#key[i])) return known
