@@ -33,6 +33,13 @@ describe('a spreadsheet on the real server', () => {
   const send = (who: Caller, id: string, look: Reply, edits: readonly object[], base = numberIn(look)): Promise<Reply | Refusal> =>
     who.send('edit', { id, changeId: who.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], reliedOn: [idIn(look, 'seen')], baseRevision: base, edits })
 
+  it('U01 exposes file capabilities alongside edit schemas to a read-only agent', async () => {
+    const id = await budget(acme.boss, 'Discover'), agent = await agentOf(acme.boss, true)
+    const found = await agent.do('fetch', { id, what: 'edits', place: 'setCells' })
+    expect(found['capabilities']).toEqual({ office: true, pages: true, view: true, links: true, citations: true, values: true, endings: ['xlsx', 'xlsm', 'xltx', 'csv', 'tsv'] })
+    expect(found['edits']).toMatchObject([{ name: 'setCells' }])
+    expect(await agent.send('fetch', { id, what: 'edits', place: 'unregistered' })).toMatchObject({ refused: 'invalid' })
+  })
   it('S01 makes a spreadsheet, edits it and reads each value with its state', async () => {
     const id = await budget(acme.boss, 'Budget'), read = await acme.boss.read(id, { place: 'Sheet1!A1:B4' })
     expect(read['range']).toBe('Sheet1!A1:B4')
