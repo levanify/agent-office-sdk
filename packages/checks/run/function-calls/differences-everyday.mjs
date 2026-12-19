@@ -9,7 +9,8 @@ export const everydayDifferences = [
   { names: ['MROUND'], why: 'Microsoft documents #NUM! for a number and a multiple of different signs, and 6.0 for MROUND(6.05,0.1)', when: (formula) => formula === 'MROUND(5,-2)' || formula === 'MROUND(6.05,0.1)' },
   { names: ['VLOOKUP'], why: 'Microsoft documents #REF! for a column outside the table. Excel does not find the text "4" among numbers', when: (formula) => /^VLOOKUP\((4,V1:W12,3|"4",.*)\)$/.test(formula) },
   { names: ['OFFSET'], why: 'Microsoft documents #REF! for a place outside the sheet, and takes a height below zero', when: (_, we, they) => they === '#VALUE!' && we !== '#VALUE!' },
-  { names: ['CONCATENATE'], why: 'In LibreOffice TRUE is 1 in a text, and a long or very small number is written in another way', when: (formula) => /TRUE|T3|E\+20|1E-10|123456789012345678/.test(formula) },
+  { names: ['CONCATENATE'], why: 'Excel for Mac 16.118 saved the full digits here. LibreOffice uses scientific notation', when: (formula, we, they) => formula === 'CONCATENATE(123456789012345*1000+678)' && we === '123456789012346000' && they === '1.23456789012346E+017' },
+  { names: ['CONCATENATE'], why: 'In LibreOffice TRUE is 1 in a text, and a long or very small number is written in another way', when: (formula) => /TRUE|T3|E\+20|1E-10/.test(formula) },
   { names: ['EXACT', 'LEFT', 'RIGHT'], why: 'In LibreOffice TRUE is 1 in a text', when: (formula) => /TRUE|T3/.test(formula) },
   { names: ['MONTH', 'YEAR'], why: 'Day 0 is in January 1900 in Excel, and in December 1899 in LibreOffice', when: (formula) => /\((0|T4)\)/.test(formula) },
 ]
