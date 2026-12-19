@@ -18,6 +18,7 @@ export async function scratchDatabase(owner: string, password: string, report: (
   await migrate(address.toString(), password)
   const pool = new Pool({ connectionString: address.toString(), max: 2 })
   pool.on('error', report)
+  pool.on('connect', (client) => { client.on('error', report) })
   return {
     owner: address.toString(), password,
     ask: async (text, values = []) => (await pool.query({ text, values })).rows.map((r) => Row.parse(r)),

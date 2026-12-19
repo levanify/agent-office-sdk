@@ -5,17 +5,18 @@ import { Face } from '../controls/face.tsx'
 import { Loads, Wrong } from '../controls/loads.tsx'
 import { Sure } from '../controls/sure.tsx'
 import { ToCopy } from '../controls/to-copy.tsx'
+import { personSays } from '../controls/whom.ts'
 import { useConnection } from '../hooks/use-office.ts'
 import { useStore } from '../hooks/use-store.ts'
 import { useWork } from '../hooks/use-work.ts'
 
 export function People({ me }: { readonly me: Me }): ReactNode {
-  const { people, pages } = useConnection(), work = useWork(), [leaving, setLeaving] = useState<{ readonly id: string; readonly name: string; readonly email: string } | undefined>(undefined)
+  const { people, pages } = useConnection(), work = useWork(), [leaving, setLeaving] = useState<{ readonly id: string; readonly name: string; readonly email?: string | undefined } | undefined>(undefined)
   return <section className="ao-part">
     <h2>People in {me.organisation.name}</h2><Wrong failure={work.failure} />
     <Loads from={people} says="Getting the people">{(all) => <ul className="ao-people">{all.people.map((person) => <li key={person.id}><Face name={person.name} colour={person.colour} /><span className="ao-who"><b>{person.name}{person.id === me.person.id ? ' (you)' : ''}</b><small>{person.email}</small></span>{person.administrator === true ? <span className="ao-hint">Administrator</span> : null}
       {person.id === me.person.id ? null : <Menu says={`More for ${person.name}`} icon="more" items={[{ says: person.administrator === true ? 'Not an administrator any more' : 'Make administrator', off: work.busy, onPress: () => { work.run(async () => { await pages.setAdministrator(person.id, person.administrator !== true); await people.refresh() }) } }, { says: 'Remove from the organisation', danger: true, lineAbove: true, onPress: () => { setLeaving(person) } }]} />}</li>)}</ul>}</Loads>
-    {leaving === undefined ? null : <Sure title={`Remove ${leaving.name} (${leaving.email})?`} go="Remove" danger onYes={async () => { await pages.removePerson(leaving.id); await people.refresh() }} onLeave={() => { setLeaving(undefined) }}><p>They lose access at once, and their sessions and keys end. What they made stays.</p></Sure>}
+    {leaving === undefined ? null : <Sure title={`Remove ${personSays(leaving)}?`} go="Remove" danger onYes={async () => { await pages.removePerson(leaving.id); await people.refresh() }} onLeave={() => { setLeaving(undefined) }}><p>They lose access at once, and their sessions and keys end. What they made stays.</p></Sure>}
   </section>
 }
 export function Teams(): ReactNode {
@@ -56,6 +57,6 @@ export function Ownerless(): ReactNode {
   const all = known.value.people
   return <section className="ao-part">
     <h2>Files without an owner</h2><p>Their owner left. Give each one to somebody, who can then share it.</p><Wrong failure={work.failure} />
-    <ul className="ao-people">{files.value.map((file) => <li key={file.id}><span className="ao-who"><b>{file.title}</b></span><Menu says={`Give ${file.title} to somebody`} shown="Give to" items={all.map((person) => ({ says: `${person.name} (${person.email})`, off: work.busy, onPress: () => { work.run(async () => { await pages.giveOwner(file.id, person.id); await ownerless.refresh() }) } }))} /></li>)}</ul>
+    <ul className="ao-people">{files.value.map((file) => <li key={file.id}><span className="ao-who"><b>{file.title}</b></span><Menu says={`Give ${file.title} to somebody`} shown="Give to" items={all.map((person) => ({ says: personSays(person), off: work.busy, onPress: () => { work.run(async () => { await pages.giveOwner(file.id, person.id); await ownerless.refresh() }) } }))} /></li>)}</ul>
   </section>
 }

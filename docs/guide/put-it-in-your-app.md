@@ -144,8 +144,8 @@ export interface Person { id: string; name: string; email: string }
 const { id, algorithm, issuer, audience, privateKey } = JSON.parse(await readFile('office-key.json', 'utf8'))
 const key = await importPKCS8(privateKey, algorithm)
 
-export async function officeToken(person: Person): Promise<string> {
-  const message = await new SignJWT({ name: person.name, email: person.email })
+export async function officeToken(person: Person, agent?: { name: string; onlyReads: boolean }): Promise<string> {
+  const message = await new SignJWT({ name: person.name, email: person.email, agent })
     .setProtectedHeader({ alg: algorithm, kid: id })
     .setIssuer(issuer).setAudience(audience).setSubject(person.id).setJti(randomUUID())
     .setIssuedAt().setExpirationTime('1m').sign(key)
@@ -321,20 +321,15 @@ To begin again from nothing, stop the three programs and remove the database wit
 
 ## Let your agent work in the files
 
-Give the agent a key of its own for each person. Your server makes it once, with a token from `officeToken`, and keeps it:
+Give the agent a key of its own for each person. Your server asks for it in the message that it signs, and keeps it. Name the agent, and say whether it may only read:
 
 ```ts
-async function agentKey(token: string): Promise<string> {
-  const answer = await fetch('http://localhost:4200/v1/keys', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
-    body: JSON.stringify({ name: 'Assistant', onlyReads: false }),
-  })
-  if (!answer.ok) throw new Error(await answer.text())
-  const { key } = await answer.json()
-  return key
-}
+import { officeToken, type Person } from './office-token.ts'
+
+const agentKey = (person: Person): Promise<string> => officeToken(person, { name: 'Assistant', onlyReads: false })
 ```
+
+The key is good for 90 days. It ends at once when you end the signing key. Only your server can ask for it: the token of a person can neither make a key nor connect an app, so nobody in a browser can give themselves more time than you allowed.
 
 The agent then works with the rights of that person, its changes carry its own name, and the person sees each of them as it happens. Do not give it the token of the person: its work would look like the person's own. The person can end the key in Settings. [agents.md](agents.md) has the actions.
 

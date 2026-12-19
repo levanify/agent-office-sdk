@@ -21,6 +21,7 @@ import { myFiles } from './location.ts'
 import { needs, notThere, roleFrom } from './roles.ts'
 import { freshPair, readPublicKey, type GivenKey } from './signing-key.ts'
 import { untilGone } from './why-closed.ts'
+import { addressesFor } from './who-sees-addresses.ts'
 import { whyShut } from './why-shut.ts'
 
 type Run<T> = (tx: Transaction, who: Entered) => Promise<T | Refusal>
@@ -87,7 +88,12 @@ export class Settings {
       return { id }
     })
   }
-  people(key: string) { return this.#sees(key, () => undefined, (tx) => tx.all(sharing.people, {})) }
+  people(key: string) {
+    return this.#sees(key, () => undefined, async (tx, who) => {
+      const all = await tx.all(sharing.people, {}), withAddress = await addressesFor(tx, who.session_id) === 'shown'
+      return all.map(({ email, ...its }) => (withAddress ? { ...its, email } : its))
+    })
+  }
   invites(key: string) { return this.#sees(key, onlyAdministrator, (tx) => tx.all(invite.all, {})) }
   invite(key: string, email: string, administrator: boolean): Promise<{ readonly id: string; readonly key: string } | Refusal> {
     return this.#as(key, onlyAdministrator, async (tx) => {
@@ -142,13 +148,14 @@ export class Settings {
   }
   approval(key: string, id: string) { return this.#sees(key, onlyWeb, async (tx) => { const its = await tx.one(approvalShown.one, { id }); return its !== undefined && await stillStands(tx, its.rests) ? its : notThere() }) }
   access(key: string, id: string) {
-    return this.#sees(key, () => undefined, async (tx) => {
+    return this.#sees(key, () => undefined, async (tx, who) => {
       const file = id.startsWith('a_') ? await tx.one(artifact.one, { id }) : undefined, space = await tx.one(workspace.one, { id: file?.workspace_id ?? id }), no = needs(roleFrom(file === undefined ? space?.role : file.role), 'editor')
       if (no !== undefined) return no
       const names = new Map([...await tx.all(sharing.people, {}), ...await tx.all(team.all, {})].map((x) => [x.id, x])), about = [{ id, from: undefined }, ...(file === undefined || file.restricted ? [] : [{ id: file.workspace_id, from: space === undefined || space.role === null ? 'its workspace' : space.name }])]
+      const withAddress = await addressesFor(tx, who.session_id) === 'shown'
       const found = await Promise.all(about.map(async ({ id: on, from }) => (await tx.all(grant.on, { about: on })).map((g) => {
         const whose = g.person_id ?? g.team_id ?? 'everyone', its = names.get(whose)
-        return { id: whose, name: its?.name ?? 'Everyone in the organisation', kind: g.person_id !== null ? 'person' : g.team_id !== null ? 'team' : 'everyone', role: roleFrom(g.role) ?? 'viewer', ...(its !== undefined && 'email' in its ? { email: its.email } : {}), ...(from === undefined ? {} : { from }) }
+        return { id: whose, name: its?.name ?? 'Everyone in the organisation', kind: g.person_id !== null ? 'person' : g.team_id !== null ? 'team' : 'everyone', role: roleFrom(g.role) ?? 'viewer', ...(withAddress && its !== undefined && 'email' in its ? { email: its.email } : {}), ...(from === undefined ? {} : { from }) }
       })))
       return { restricted: file?.restricted === true, people: found.flat() }
     })

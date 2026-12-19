@@ -73,8 +73,8 @@ describe('a customer signs its own people in', () => {
     expect((await web.post('/v1/signing-keys', { name: 'x', publicKey: 'hello' }, bearer(acme.boss.key))).status).toBe(400)
     expect((await place.database.ask("select count(*)::int as n from signing_key where public_key like '%PRIVATE%'"))).toEqual([{ n: 0 }])
   })
-  it('P03 ends every session of a key with the key, also that of an agent the person connected', async () => {
-    const short = await makeKey(acme, 'Short'), token = await enters(messageFrom(short)), agent = z.object({ key: z.string() }).parse((await web.post('/v1/keys', { name: 'Agent', onlyReads: false }, bearer(token))).json).key
+  it('P03 ends every session of a key with the key, also that of an agent that the customer’s server asked for', async () => {
+    const short = await makeKey(acme, 'Short'), token = await enters(messageFrom(short)), agent = await enters(messageFrom(short, { agent: { name: 'Agent', onlyReads: false } }))
     expect((await web.get('/v1/me', bearer(agent))).status).toBe(200)
     expect((await web.get('/v1/signing-keys', bearer(acme.boss.key))).text).toContain(short.id)
     expect((await web.send('DELETE', `/v1/signing-keys/${short.id}`, undefined, bearer(acme.boss.key))).status).toBe(200)

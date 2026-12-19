@@ -5,11 +5,11 @@ import type { AgentDoor } from './example-agent.ts'
 export const OfficeKey = z.object({ id: z.string(), algorithm: z.literal('EdDSA'), issuer: z.string(), audience: z.string(), privateKey: z.string() })
 export type OfficeKey = z.infer<typeof OfficeKey>
 export interface Person { readonly id: string; readonly name: string; readonly email: string }
-const Token = z.object({ token: z.string() }), MadeKey = z.object({ key: z.string() }), Me = z.object({ generation: z.string() })
+const Token = z.object({ token: z.string() }), Me = z.object({ generation: z.string() })
 
 const coded = (value: unknown): string => Buffer.from(JSON.stringify(value)).toString('base64url')
-function signed({ id, algorithm, issuer, audience, privateKey }: OfficeKey, { id: sub, name, email }: Person): string {
-  const now = Math.floor(Date.now() / 1_000), text = `${coded({ alg: algorithm, kid: id, typ: 'JWT' })}.${coded({ iss: issuer, aud: audience, sub, name, email, jti: randomUUID(), iat: now, exp: now + 60 })}`
+function signed({ id, algorithm, issuer, audience, privateKey }: OfficeKey, { id: sub, name, email }: Person, agent?: string): string {
+  const now = Math.floor(Date.now() / 1_000), text = `${coded({ alg: algorithm, kid: id, typ: 'JWT' })}.${coded({ iss: issuer, aud: audience, sub, name, email, ...(agent === undefined ? {} : { agent: { name: agent, onlyReads: false } }), jti: randomUUID(), iat: now, exp: now + 60 })}`
   return `${text}.${sign(null, Buffer.from(text), privateKey).toString('base64url')}`
 }
 export class ExamplePeople {
@@ -17,7 +17,7 @@ export class ExamplePeople {
   readonly #key: OfficeKey
   readonly #agents = new Map<string, Promise<AgentDoor>>()
   constructor(office: string, key: OfficeKey) { this.#office = office; this.#key = key }
-  async tokenFor(person: Person): Promise<string> { return Token.parse(await this.#ask('/v1/sign-in', { message: signed(this.#key, person) })).token }
+  async tokenFor(person: Person, agent?: string): Promise<string> { return Token.parse(await this.#ask('/v1/sign-in', { message: signed(this.#key, person, agent) })).token }
   agentOf(person: Person): Promise<AgentDoor> {
     const known = this.#agents.get(person.id) ?? this.#makeAgent(person).catch((error: unknown) => { this.#agents.delete(person.id); throw error })
     this.#agents.set(person.id, known)
@@ -25,7 +25,7 @@ export class ExamplePeople {
   }
   readonly forgetAgentOf = (person: Person): void => { this.#agents.delete(person.id) }
   async #makeAgent(person: Person): Promise<AgentDoor> {
-    const token = await this.tokenFor(person), { key } = MadeKey.parse(await this.#ask('/v1/keys', { name: 'Example agent', onlyReads: false }, token)), { generation } = Me.parse(await this.#ask('/v1/me', undefined, token))
+    const key = await this.tokenFor(person, 'Example agent'), { generation } = Me.parse(await this.#ask('/v1/me', undefined, key))
     return { office: this.#office, key, generation }
   }
   async #ask(path: string, body: unknown, token?: string): Promise<unknown> {

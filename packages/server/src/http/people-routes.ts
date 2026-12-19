@@ -36,7 +36,7 @@ export function peopleRoutes(doors: Doors): Hono {
   app.get('/v1/people', (c) => as(c, async (key) => {
     const people = await settings.people(key), teams = await settings.teams(key)
     return isRefusal(people) ? people : isRefusal(teams) ? teams : { people, teams }
-  }, ({ people, teams }) => ({ people: people.filter((p) => p.left_at === null).map(({ id, name, email, colour, administrator }) => ({ id, name, email, colour, administrator })), left: people.filter((p) => p.left_at !== null).map(({ id, name, email }) => ({ id, name, email })), teams: teams.teams, members: teams.members })))
+  }, ({ people, teams }) => ({ people: people.filter((p) => p.left_at === null).map(({ joined_at: _joined, left_at: _left, ...its }) => its), left: people.filter((p) => p.left_at !== null).map(({ id, name, ...its }) => ({ id, name, ...('email' in its ? { email: its.email } : {}) })), teams: teams.teams, members: teams.members })))
   app.post('/v1/people/:id', (c) => taking(c, Administrator, (key, { administrator }) => settings.setAdministrator(key, c.req.param('id'), administrator)))
   app.delete('/v1/people/:id', (c) => as(c, (key) => settings.removePerson(key, c.req.param('id'))))
   app.post('/v1/people/:id/back', (c) => as(c, (key) => settings.letBack(key, c.req.param('id'))))

@@ -15,3 +15,9 @@ it('P05 takes an email address or a name that only one has, and leaves what nobo
   expect(called('deals', all)).toEqual({ is: 'one', to: 't_2' })
   expect(called('new@else.test', all)).toEqual({ is: 'one', to: 'new@else.test' })
 })
+it('P05 shows a name alone when the server keeps the address to itself, and leaves a typed address to the server', () => {
+  const unseen = thoseToShareWith({ people: [{ id: 'u_1', name: 'Ada', colour: '#000000' }], teams: [] })
+  expect(unseen[0]?.says).toBe('Ada')
+  expect(called('Ada', unseen)).toEqual({ is: 'one', to: 'u_1' })
+  expect(called('ada@here.test', unseen)).toEqual({ is: 'one', to: 'ada@here.test' })
+})

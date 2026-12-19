@@ -83,7 +83,7 @@ export class SignIn {
     return orRefuse(() => this.#database.atTheDoor(async (tx) => {
         const { key } = firstOf(await tx.one(door.askFor, { web, ...wants }))
         return { arrival: key, says: firstOf(await tx.one(door.arrived, { arrival: key })) }
-      }), { no_session: 'Sign in again' })
+      }), { no_session: 'Sign in again', only_in_our_app: 'Only a person who is signed in to our own app can make a key or connect an app. If your own server signs people in, let it ask for the key of an agent in the message that it signs' })
   }
   async firstKey(): Promise<string | undefined> { return (await this.#database.atTheDoor((tx) => tx.one(door.firstKey, {})))?.key ?? undefined }
 }

@@ -1280,6 +1280,17 @@ Every check is itself tested. We break something on purpose and confirm that the
 - The OpenAI key stays on the server. The licensed test models are never sent to OpenAI, committed or published.
 - Every request is checked on the server, whatever the browser claims.
 - Each change records the person, the app and whether an agent made it.
+- Only a person who is signed in to our own app can make a key or connect an app. A customer's own server asks for the key of an agent in the message that it signs. Its users and agents can do neither.
+- Only people who are signed in to our own app see the email addresses of others. A customer's users, and agents, get names and IDs. They can still share by typing an address. Until a person has said yes, the answer is the same whether the address exists or not.
+
+**Known limits of the server.**
+
+- **Invitations.** We send no emails from here, so an administrator gets the link of each invitation and passes it on. They could open it themselves and be the person they invited. Company sign-in closes this.
+- **Search takes longer when there is more to look through.** It also reads the matching rows of files that the person may not see, and leaves them out. Somebody who measures many searches could learn that a name exists somewhere, but not where.
+- **The history of a folder counts files.** The number may include files that the reader may not see. Their names are not shown.
+- **Limits on how often something may be asked count fixed minutes.** At the turn of a minute, twice the number can pass within a short time.
+- **Original properties of an uploaded file** stay in the full copy, which editors get. The clean copy does not have them, but in a clean deck the path of a linked source stays.
+- **Sharing by address tells something in the end.** When a customer's user has said yes, the file is shared, or the answer is that nobody has this address. If it is shared, the person has access, and the sharing is recorded.
 
 ## 16. What I need from you
 

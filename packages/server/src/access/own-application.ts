@@ -7,7 +7,7 @@ import { DoorShut, type Database } from '../store/together/transaction.ts'
 import type { Started } from './sign-in.ts'
 import { whyShut } from './why-shut.ts'
 
-const Claims = z.looseObject({ sub: z.string().min(1).max(255), name: z.string().trim().min(1).max(200), email: z.union([z.email().max(254), z.literal('')]).default(''), iat: z.number(), exp: z.number(), jti: z.string().min(1).max(255).optional() })
+const Claims = z.looseObject({ sub: z.string().min(1).max(255), name: z.string().trim().min(1).max(200), email: z.union([z.email().max(254), z.literal('')]).default(''), iat: z.number(), exp: z.number(), jti: z.string().min(1).max(255).optional(), agent: z.strictObject({ name: z.string().trim().min(1).max(200), onlyReads: z.boolean() }).optional() })
 const oldest = 5 * 60, tolerance = 30
 const notSigned = 'This message is not signed with a key that we know. Put the ID of your signing key into its header, as "kid"'
 const unknownKey = (): Refusal => refuse('not_allowed', notSigned)
@@ -26,10 +26,10 @@ export class OwnApplications {
     const payload = await this.#checked(message, key)
     if (isRefusal(payload)) return payload
     const claims = Claims.safeParse(payload)
-    if (!claims.success) return refuse('invalid', `The message needs "sub", your own ID of the person, "name", and "email" if there is one. ${claims.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('. ')}`)
-    const { sub, name, email, iat, exp, jti } = claims.data, until = new Date((Math.min(exp, iat + oldest) + 2 * tolerance) * 1_000)
+    if (!claims.success) return refuse('invalid', `The message needs "sub", your own ID of the person, "name", and "email" if there is one. For the key of an agent it also needs "agent", with "name" and "onlyReads". ${claims.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('. ')}`)
+    const { sub, name, email, iat, exp, jti, agent } = claims.data, until = new Date((Math.min(exp, iat + oldest) + 2 * tolerance) * 1_000)
     try {
-      const made = await this.#database.atTheDoor((tx) => tx.one(door.enterSigned, { key: which, subject: sub, email, name, once: jti ?? null, until }))
+      const made = await this.#database.atTheDoor((tx) => tx.one(door.enterSigned, { key: which, subject: sub, email, name, once: jti ?? null, until, agent: agent?.name ?? null, onlyReads: agent?.onlyReads === true }))
       if (made === undefined) throw new Error('The database gave nothing back')
       return { key: made.key, endsAt: made.ends_at }
     } catch (error) {
