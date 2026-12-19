@@ -27,7 +27,7 @@ export const answers: Readonly<Record<string, Answers>> = {
   ] },
   'E18 rows in one total': { turned: 'draft', pairs: [
     '+3:Food,5,6 | +3:Food,5,6 | ?B6 ?C6 | B7=70 C7=87', '+3:Food,5,6 | +4:Tools,1,2 | ?B6 ?C6 | B7=66 C7=83', '+3:Food,5,6 | B2=11 | !B6 | B6=66 C6=81', 'B2=11 | +3:Food,5,6 | !B6 | B6=66 C6=81', 'B4=31 | +3:Food,5,6 | !B6 | B5=31 B6=66', '+3:Food,5,6 | +8:Extra,1,2 | | B6=65 A10=Revenue B10=400',
-    '+3 | B3=21 | | B4=21 B6=61', 'B3=21 | +3 | | B4=21 B6=61', '+3 | +8 | | A4=Travel A10=Revenue', '+8:Extra,1,2 | +9:Other,3,4 | | A8=Extra A10=Other B11=340', '+3:Food,5,6 | C7=120 | | C8=120 C9=600 C10=519',
+    '+3 | B3=21 | | B4=21 B6=61', 'B3=21 | +3 | | B4=21 B6=61', '+3 | +8 | | A4=Travel A10=Revenue', '+3 | +3 | | A5=Travel B7=60', '+8:Extra,1,2 | +9:Other,3,4 | | A8=Extra A10=Other B11=340', '+3:Food,5,6 | C7=120 | | C8=120 C9=600 C10=519',
   ] },
   'E09 columns': { turned: 'draft', pairs: [
     '+C | C2=13 | | D2=13 D5=76', 'C2=13 | +C | | D2=13 D5=76', '-C | B2=11 | | B2=11 B5=61', '-C | C2=13 | !C2 | B2=10', 'C2=13 | -C | ?C:C | B2=10 B5=60', '+B | C2=13 | | C2=10 D2=13', '+C | +D | | B2=10 D2=12 F2=2', '+B | B2=11 | | C2=11 C5=61',

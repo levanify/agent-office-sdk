@@ -42,9 +42,10 @@ export function picturesIn(doc: DocReader, p: Element, block: BlockId): readonly
   })
 }
 
+const isSeparator = (doc: DocReader, id: BlockId): boolean => { const [note] = doc.storyOf(id)?.pathTo(id) ?? []; return note !== undefined && (note.name === 'w:footnote' || note.name === 'w:endnote') && (note.attributes['w:type'] ?? 'normal') !== 'normal' }
 export function locate(doc: DocReader, address: string): Spot | undefined {
   const text = address.trim(), direct = readSpot(text)
-  if (direct !== undefined) return doc.find(direct.block) === undefined ? undefined : direct
+  if (direct !== undefined) return doc.find(direct.block) === undefined || isSeparator(doc, direct.block) ? undefined : direct
   const quoted = /^([^"“]+)["“](.+)["”]$/s.exec(text)
   if (quoted !== null) {
     const outer = locate(doc, quoted[1] ?? ''), words = quoted[2] ?? '', p = outer === undefined ? undefined : doc.find(outer.block)

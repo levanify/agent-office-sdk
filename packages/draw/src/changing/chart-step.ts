@@ -30,8 +30,8 @@ export function chartAt(file: HasCharts, address: string): FoundChart | Refusal<
   return { at, files, chart: opened.chart, house: file.charts.house(at), onSheet, source: onSheet ? { kind: 'placed' } : ownData(opened.chart).spec.source, fresh: file.charts.fresh }
 }
 const rowsShown = ({ spec }: Chart, series: number): readonly number[] => (spec.plot.kind === 'dots' ? spec.plot.series.find((s) => s.number === series)?.keys ?? [] : spec.plot.rows.keys)
-export function hiddenRows(file: HasCharts, { at, chart, onSheet }: FoundChart, series: number): ReadonlySet<number> {
-  const files = onSheet ? file.charts.files(at) : undefined, opened = files === undefined ? undefined : openChart(files)
+export function hiddenRows(file: HasCharts, { at, files: whole, chart, onSheet }: FoundChart, series: number): ReadonlySet<number> {
+  const files = onSheet ? file.charts.files(at) : undefined, opened = files === undefined || files === whole ? undefined : openChart(files)
   if (opened?.kind !== 'editable') return new Set()
   const seen = new Set(rowsShown(opened.chart, series))
   return new Set(rowsShown(chart, series).filter((key) => !seen.has(key)))

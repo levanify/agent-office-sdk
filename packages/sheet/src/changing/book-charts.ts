@@ -25,7 +25,7 @@ function seenCharts(book: WorkbookReader, editing = false): ChartReader<string> 
   }
   const files = (at: string): ChartFiles | undefined => { const found = drawingWithId(book, at); return found === undefined ? undefined : chartNow(book, found.drawing)?.files }
   const held = (at: string): ChartFiles | undefined => { const found = drawingWithId(book, at); return found === undefined ? undefined : heldChart(found.drawing) }
-  const whole = (at: string): ChartFiles | undefined => { const files = held(at); return files === undefined ? undefined : fresh(files) }
+  const whole = (at: string): ChartFiles | undefined => { const found = drawingWithId(book, at); return found === undefined ? undefined : chartNow(book, found.drawing, 'whole')?.files }
   const house = (): House => sheetHouse(book)
   const fresh = (files: ChartFiles): ChartFiles => freshChart(book, files, { whole: true }).files
   const cells = (address: string): CellBlock | Refusal<'invalid'> => {

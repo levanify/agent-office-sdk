@@ -57,6 +57,15 @@ describe('the cases of a merge that have a name', () => {
     await settles(boss, id, draft, eitherSide(side))
     expect((await cellsIn(mia, id, 'Sheet1!A1:B6')).find(([name]) => name === 'Costs')).toEqual(['Costs', side === 'draft' ? 40 : total])
   })
+  it('E18 shows a row that both added inside a total of a total once for every total that counts it twice', async () => {
+    const id = await sheetWith(boss, 'Nested', [['', 'FY25'], ['Rent', 10], ['Travel', 20], ['Offices', '=SUM(B2:B3)'], ['Staff', 100], ['All costs', '=SUM(B4:B5)']], files.acme.shared), food = { edit: 'insertRows', before: 'Sheet1!3', values: [['Food', 5]] }
+    const draft = await drafts(boss, id, [food])
+    await mia.edit(id, [food])
+    const clashes = await asked(id, draft)
+    expect([at(clashes, 'B5').length, at(clashes, 'B7').length]).toEqual([1, 1])
+    expect(await settles(boss, id, draft, eitherSide('main'))).toMatchObject({ status: 'closed' })
+    expect(await cellsIn(boss, id, 'Sheet1!B2:B7')).toEqual([[10], [5], [20], [35], [100], [135]])
+  })
   it('E14 shows that a sentence of the draft was written from a total that has changed, also after its author read the file again', async () => {
     const id = await start('A sentence'), agent = await agentOf(boss), look = await agent.read(id, { place: 'Sheet1!A4:C4' })
     const draft = idIn(good(await agent.send('edit', { id, draft: 'new', changeId: agent.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], reliedOn: [idIn(look, 'seen')], baseRevision: look['revision'], edits: [set('A9', ['Costs are $30 million'])] })), 'draft')

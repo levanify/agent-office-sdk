@@ -32,7 +32,11 @@ export class FileCalls {
     if (answer.kind !== 'answered') return { kind: 'unreached' }
     const result = ToolResult.safeParse(answer.result)
     if (!result.success) return { kind: 'unreached' }
-    if (result.data.isError === true) { const no = Refused.safeParse(result.data.structuredContent); return no.success ? { kind: 'refused', code: no.data.error.refused, message: no.data.error.message } : { kind: 'refused', code: 'unknown', message: wordsOf(result.data) } }
+    if (result.data.isError === true) {
+      const no = Refused.safeParse(result.data.structuredContent)
+      if (no.data?.error.refused === 'request_closed') this.#basis = undefined
+      return no.success ? { kind: 'refused', code: no.data.error.refused, message: no.data.error.message } : { kind: 'refused', code: 'unknown', message: wordsOf(result.data) }
+    }
     const reply = form.safeParse(result.data.structuredContent), basis = Basis.safeParse(result.data.structuredContent)
     if (basis.success) this.#basis = basis.data
     return reply.success ? { kind: 'done', reply: reply.data } : { kind: 'unreached' }

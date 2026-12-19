@@ -11,7 +11,7 @@ export class EditsAcrossParts implements EditSource {
   constructor(next: () => number) { this.#next = next; this.#usual = new RandomEdits(next) }
   #of<T>(all: readonly [T, ...(readonly T[])]): T { return all[Math.floor(this.#next() * all.length)] ?? all[0] }
   #anywhere(doc: DocReader): string {
-    const [body = [], ...others] = [...doc.stories].sort((a, b) => Number(b.path === doc.main) - Number(a.path === doc.main)).map((s) => [...everyElement(s.container)].flatMap((e) => { const id = BlockId.safeParse(e.attributes['k']); return e.name === 'w:p' && id.success ? [id.data] : [] }))
+    const [body = [], ...others] = [...doc.stories].sort((a, b) => Number(b.path === doc.main) - Number(a.path === doc.main)).map((s) => s.blocks.filter((b) => b.attributes['w:type'] === undefined).flatMap((b) => [...everyElement(b)]).flatMap((e) => { const id = BlockId.safeParse(e.attributes['k']); return e.name === 'w:p' && id.success ? [id.data] : [] }))
     const from = others.length > 0 && this.#next() < 0.5 ? others.flat() : body
     return from[Math.floor(this.#next() * from.length)] ?? 'paragraph 1'
   }

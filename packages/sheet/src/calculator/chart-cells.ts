@@ -1,7 +1,7 @@
 import { KeptXml, isRefusal } from '@office/core'
 import { chartFiles, openChart, saveChart, withCells, type CellBlock, type ChartFiles, type ChartTheme, type ChartValue, type House } from '@office/draw'
 import { attribute, child, everyElement, mapElements, readXml, textOf, withChildren, writeXml, type Element } from '@office/ooxml'
-import type { ChartNow } from '../model/fresh-charts.ts'
+import type { ChartNow, Reach } from '../model/fresh-charts.ts'
 import type { Box } from '../model/address.ts'
 import { LastingFormula, shownValue, type Cell, type FormulaPart, type StoredFormula } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
@@ -113,9 +113,14 @@ export function freshChart(book: WorkbookReader, files: ChartFiles, { opening = 
   return { files: saveChart(chart, { files, chart: opened.chart }), broken }
 }
 export const heldChart = ({ chart, overlay }: Drawing): ChartFiles | undefined => (chart === undefined ? undefined : chartFiles({ xml: chart, ...(overlay === undefined ? {} : { overlay }) }))
-export function chartNow(book: WorkbookReader, drawing: Drawing): ChartNow | undefined {
-  const work = (): ChartNow | undefined => { const files = heldChart(drawing); return files === undefined ? undefined : freshChart(book, files) }
-  return book.freshCharts === undefined ? work() : book.freshCharts.of(drawing, work)
+const hidesSomething = (book: WorkbookReader): boolean => book.sheets.some(({ rowSizes, columnSizes }) => [...rowSizes.values(), ...columnSizes.values()].some((size) => size.hidden === true))
+export function chartNow(book: WorkbookReader, drawing: Drawing, reach: Reach = 'shown'): ChartNow | undefined {
+  const work = (): ChartNow | undefined => {
+    if (reach === 'shown' && !hidesSomething(book)) return chartNow(book, drawing, 'whole')
+    const files = heldChart(drawing)
+    return files === undefined ? undefined : freshChart(book, files, { whole: reach === 'whole' })
+  }
+  return book.freshCharts === undefined ? work() : book.freshCharts.of(drawing, reach, work)
 }
 const keptText = (e: Element): KeptXml => KeptXml.parse(writeXml(e, false))
 export const chartHeld = ({ xml, overlay }: ChartFiles): Pick<Drawing, 'chart' | 'overlay'> => ({ chart: keptText(xml), overlay: overlay === undefined ? undefined : keptText(overlay) })

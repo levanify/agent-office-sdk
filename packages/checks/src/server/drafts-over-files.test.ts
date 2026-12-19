@@ -143,7 +143,7 @@ describe('a draft over several files', () => {
       const [number] = (await clashesIn(mia, deck, draft)).filter((c) => c.why.includes('another file of the draft'))
       expect(number).toBeDefined()
       expect(JSON.stringify(number)).not.toContain('17')
-      expect(await mia.send('decide', { id: draft, decisions: [{ item: number?.item ?? '', choice: 'draft' }] })).toMatchObject({ refused: 'not_allowed' })
+      expect(await mia.send('decide', { id: draft, decisions: [{ item: number?.item ?? '', choice: 'draft' }], changeId: mia.changeId() })).toMatchObject({ refused: 'not_allowed' })
       expect(JSON.stringify(await mia.do('fetch', { id: deck, what: 'draft', draft }))).not.toContain('mia agreed')
       good(await boss.tryEdit(model, [set('B2', 13)], { draft, baseRevision: 1 }))
       expect(await merges(mia, deck, draft)).toMatchObject({ refused: 'not_found' })

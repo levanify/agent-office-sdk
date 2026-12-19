@@ -26,7 +26,7 @@ export interface Viewing {
 export type ViewingEvent =
   | { readonly kind: 'shown'; readonly look: Look } | { readonly kind: 'said'; readonly says: string; readonly mayTry: boolean } | { readonly kind: 'turning'; readonly on: boolean } | { readonly kind: 'behind'; readonly on: boolean }
   | { readonly kind: 'choose'; readonly spot: string | undefined } | { readonly kind: 'begin'; readonly spot: string; readonly text: string; readonly before: string } | { readonly kind: 'type'; readonly text: string } | { readonly kind: 'cancel' }
-  | { readonly kind: 'send'; readonly number: number } | { readonly kind: 'asks'; readonly number: number; readonly question: Question } | { readonly kind: 'again'; readonly number: number } | { readonly kind: 'settled'; readonly number: number; readonly change?: string | undefined }
+  | { readonly kind: 'send'; readonly number: number } | { readonly kind: 'asks'; readonly number: number; readonly question: Question } | { readonly kind: 'again'; readonly number: number; readonly look: Look; readonly before: string } | { readonly kind: 'settled'; readonly number: number; readonly change?: string | undefined }
   | { readonly kind: 'tell'; readonly says: Said | undefined } | { readonly kind: 'undone' }
 
 const begun: Viewing = { stage: { kind: 'starting' }, chosen: undefined, field: undefined, waiting: [], done: [], says: undefined, isTurning: false, isBehind: false }
@@ -53,7 +53,7 @@ export const viewing = defineStates({
       case 'cancel': return { ...state, field: undefined }
       case 'send': return field === undefined ? state : { ...state, field: undefined, waiting: [...waiting, { ...field, number: event.number }] }
       case 'asks': return { ...state, waiting: waiting.map((w) => (w.number === event.number ? { ...w, asks: event.question } : w)) }
-      case 'again': return { ...state, waiting: waiting.map((w) => (w.number === event.number ? { ...w, asks: undefined } : w)) }
+      case 'again': return { ...state, waiting: waiting.map((w) => (w.number === event.number ? { ...w, look: event.look, before: event.before, asks: undefined } : w)) }
       case 'settled': return { ...state, waiting: waiting.filter((w) => w.number !== event.number), done: event.change === undefined ? state.done : [...state.done, event.change] }
       case 'undone': return { ...state, done: state.done.slice(0, -1) }
       case 'tell': return { ...state, says: event.says }
