@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package.json THIRD-PARTY-LICENCES.txt ./
 COPY node_modules ./node_modules
 COPY server ./server
-RUN install -d -o node -g node /data /data/files /record /secrets
+RUN chmod -R a+rX /app && install -d -o node -g node /data /data/files /record /secrets
 USER node
 EXPOSE 4100
 HEALTHCHECK --interval=5s --timeout=3s --start-period=60s --retries=5 CMD ["node", "-e", "fetch('http://127.0.0.1:' + process.env.OFFICE_PORT + '/health').then((answer) => process.exit(answer.ok ? 0 : 1), () => process.exit(1))"]
