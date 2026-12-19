@@ -11,7 +11,7 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { SheetMetrics } from '../layout/sheet-metrics.ts'
 import type { Explained } from './explaining.ts'
 import { CellTyping } from './cell-typing.ts'
-import { choiceOfKeys, drawingOfPlace, keysOfChoice, keysOfSpot, orderOfPlace, pickOfPlace, placeOfPick, startAt } from './choice-keys.ts'
+import { choiceOfKeys, drawingOfPlace, keysOfChoice, keysOfSpot, orderOfPlace, pickOfPlace, placeOfKeys, placeOfPick, startAt } from './choice-keys.ts'
 import { groundOf, wholeMerges, type Ground } from './ground.ts'
 import { firstShown, stepTo, turnWithin, type Direction } from './moves.ts'
 import { shapeOf } from './held-words.ts'
@@ -265,8 +265,8 @@ export class SheetView {
     this.followers.tell('frame')
   }
   #sayHere(): void {
-    const place = this.drawings.chosen?.drawing.id ?? placeOfPick(this.sheet, currentPick(this.#state.choice))
-    if (place === undefined || place === this.#here || fieldOf(this.#state) !== undefined) return
+    const typing = fieldOf(this.#state), place = typing === undefined ? this.drawings.chosen?.drawing.id ?? placeOfPick(this.sheet, currentPick(this.#state.choice)) : placeOfKeys(this.sheetOf(typing.sheet), typing.cell)
+    if (place === undefined || place === this.#here) return
     this.#here = place
     this.host.here(place)
   }

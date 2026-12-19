@@ -5,7 +5,7 @@ import { orderOfPlace } from './choice-keys.ts'
 import type { Open } from './panel-fields.tsx'
 import { removeLink, removeSource, setOutsideLinks, updateLinks } from './raw-edits.ts'
 
-const states: Readonly<Record<LinkState, string>> = { current: 'Up to date', changed: 'The number has changed', gone: 'Its source is gone', not_checked_yet: 'Not checked yet', not_visible_to_you: 'You may not open its file' }
+const states: Readonly<Record<LinkState, string>> = { current: 'Up to date', changed: 'The number has changed', gone: 'Its source has no number now', not_checked_yet: 'Not checked yet', not_visible_to_you: 'You may not open its file' }
 const when = (moment: string): string => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(moment))
 const gone = 'Its place is gone', most = 200
 function Outside({ view, off }: Open & { readonly off: boolean }): ReactNode {

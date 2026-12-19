@@ -35,7 +35,7 @@ export interface MenuShown { readonly of: 'text' | 'picture'; readonly x: number
 export interface Found { readonly block: string; readonly from: number; readonly to: number }
 export interface PaintOn { readonly pages: (view: DocView, canvas: HTMLCanvasElement, desk: Desk, laid: LaidPages) => void; readonly marks: (view: DocView, canvas: HTMLCanvasElement, desk: Desk, laid: LaidPages) => void }
 interface Anchor { readonly block: string; readonly y: number; readonly caret: boolean }
-const slice = 7
+const slice = 7, paragraphOf = (place: string): string => place.slice(0, place.lastIndexOf('/at_'))
 
 export class DocView {
   readonly host: FileHost<DocReader>
@@ -242,8 +242,8 @@ export class DocView {
     this.#lifetime.frame(step)
   }
   #sayHere(): void {
-    const place = this.writing.writer.draft === undefined ? this.writing.hereSaid : undefined
-    if (place === undefined || place === this.#here) return
+    const place = this.writing.hereSaid, { draft } = this.writing.writer
+    if (place === undefined || place === this.#here || (draft !== undefined && paragraphOf(place) === paragraphOf(this.#here))) return
     this.#here = place
     this.host.here(place)
   }

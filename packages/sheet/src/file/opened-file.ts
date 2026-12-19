@@ -1,6 +1,7 @@
 import { canonicalXml, checkWhole, NotAnOfficeFile, OfficePackage, readXml, type Element, type Relation } from '@office/ooxml'
 
 const kindOf = (relation: Relation): string => relation.type.slice(relation.type.lastIndexOf('/') + 1)
+const standOnce: ReadonlySet<string> = new Set(['sheets', 'definedNames', 'sheetData', 'mergeCells', 'dataValidations', 'hyperlinks', 'drawing', 'legacyDrawing', 'tableParts'])
 export class OpenedFile {
   readonly parts: OfficePackage
   readonly workbook: string
@@ -20,7 +21,7 @@ export class OpenedFile {
     const raw = this.parts.text(path)
     if (raw === undefined) return undefined
     const text = canonicalXml(raw)
-    checkWhole(text)
+    checkWhole(text, standOnce)
     this.#texts.set(path, text)
     return text
   }

@@ -1,9 +1,8 @@
 import type { Draft, NotTaken } from '@office/core'
 import { fillField, nothingHasKeys, plainMessage, readField, takeKeys, writeField } from '@office/draw/editor'
-import { placeOfCell } from '../model/place.ts'
 import type { SheetReader } from '../model/workbook.ts'
 import { wordsOfCell } from './cell-words.ts'
-import { choiceOfKeys, keysOfSpot, spotOfKeys } from './choice-keys.ts'
+import { choiceOfKeys, keysOfSpot, placeOfKeys, spotOfKeys } from './choice-keys.ts'
 import { suggestionsAt, wordsIn, type Suggestion } from './formula-words.ts'
 import { holdWords, wordsNow, type HeldWords } from './held-words.ts'
 import { stepTo, type Direction } from './moves.ts'
@@ -128,10 +127,10 @@ export class CellTyping {
   }
 
   #draft(now: Typed): void {
-    const { attempt, field } = now, view = this.#view, home = view.sheetOf(field.sheet), { row, column } = field.cell, was = wordsOfCell(view.book, home, field.at)
-    if (row === undefined || column === undefined) return
+    const { attempt, field } = now, view = this.#view, home = view.sheetOf(field.sheet), place = placeOfKeys(home, field.cell), was = wordsOfCell(view.book, home, field.at)
+    if (place === undefined) return
     const refused = (why: NotTaken): void => { this.#refused(attempt, one, why) }, finish = (): void => { const { doing } = view.state; if (!this.#composing && doing.kind === 'typing' && doing.attempt === attempt) this.finish() }
-    const one = new Drafted(view.host.begin({ place: placeOfCell(home.id, row, column), was, finish, refused }), holdWords(view.book, home, was), this.#held(now))
+    const one = new Drafted(view.host.begin({ place, was, finish, refused }), holdWords(view.book, home, was), this.#held(now))
     this.#drafts.set(attempt, one)
   }
   #refused(attempt: number, one: Drafted, { reason, message, by }: NotTaken): void {

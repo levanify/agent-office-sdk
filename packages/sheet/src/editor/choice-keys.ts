@@ -2,7 +2,7 @@ import { UserText } from '@office/core'
 import type { PlaceInFile } from '@office/draw/editor'
 import type { Area } from '../model/cell.ts'
 import { drawingsCalled, drawingWithId, type DrawingPlace } from '../model/drawing-place.ts'
-import { areaName, readAreaName } from '../model/place.ts'
+import { areaName, placeOfCell, readAreaName } from '../model/place.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { oneCell, type Choice, type ChoiceKeys, type Pick, type Spot, type SpotKeys } from './states/choosing.ts'
 
@@ -29,6 +29,7 @@ export function choiceOfKeys(sheet: SheetReader, { active, picks: [first, ...res
   const at = near(sheet, active, 'down'), one = moved(first)
   return { active: at, picks: [one, ...rest.map(moved)], current }
 }
+export const placeOfKeys = (sheet: SheetReader, { row, column }: SpotKeys): string | undefined => (row === undefined || column === undefined ? undefined : placeOfCell(sheet.id, row, column))
 export function placeOfPick(sheet: SheetReader, pick: Pick): string | undefined {
   const a = keysOfSpot(sheet, pick.from), b = keysOfSpot(sheet, pick.to)
   if (a.row === undefined || a.column === undefined || b.row === undefined || b.column === undefined) return undefined
