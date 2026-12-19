@@ -55,3 +55,19 @@ The native-boundaries tests, calculator reference tables, dates, logic, statisti
 ### F1 · N05 · 0c0d6df and character-set implementation
 
 Calculation settings, formula dependencies, CHAR and CODE, editor choices, snapshot schema and the functions runner changed. The default is Windows 1252. With --character-set mac-roman the same saved Excel for Mac workbook gave 15,712 matches and 44 differences. The 59 character differences are explained by the selected platform. The 1,100 focused tests passed including isolated workbook selection, snapshot, replay and undo. Types and lint passed. The contract reports zero breaks and three review items for stored characterSet in setCalculation and the before and after settings in putBack. Older owners cannot read those changes. Hold distribution and mixed-version use. Next work covers text conversion, financial and array behavior, then the package consumer.
+
+### F1 · N05 and N24 · 0872195 and 3547d57
+
+The saved Mac Excel replay now agrees on 15,735 of 15,756 calls. Rounding, text conversions and external sheet names account for the improvement since abdca36. The calculator selection passed 696 tests. There are still 21 differences and no TODAY or NOW calls in this fixture. A separate nesting test expected a reference error even when the lookup key was absent. Excel returned error type 7 for the missing key and type 4 for the present key with a bad column. Both expectations now run in the 28 passing nesting and native-boundary cases. The contract comparison flags three reverse compatibility reviews for the new character set in recorded edits and undo.
+
+### R4 · C09 · 39ec7a8
+
+The finance workflow exposed a difference in the comparison fingerprint across transports. Review IDs now follow the existing opaque ID convention. The focused transport and review cases passed. The separate checkout run could not use the database owned by this checkout or all of the private reference files. Discard its result for release purposes and run the full suite in the main checkout.
+
+### K1 · SH-83 · 6a2a796 → 91a654a and d0a1453
+
+The sheet entry point and sdk/workbook-session.ts now expose local sessions, typed edits, stable range handles, recalculation, snapshot comparison, Office exchange, undo, redo and disposal. Three workbook-session cases passed, including 40 listener lifetimes, failed-batch rollback and a selected row moving and being deleted. After building the eight archives, node packaging/workbook-consumer.mjs installed four in isolation, compiled a valid customer and rejected a misspelled operation and a bad address type. Node, Chrome DOM and React agreed on the SVG and the total of 15. Reopening the XLSX preserved 15 and undo restored 6. The browser used 12 keyed React mounts. The local session trusts its host. Remote authorization, retry, cross-file proposals, other file types and memory budgets remain open.
+
+### K2 · SH-83 and SH-73 · 1af088d → 6a4642f and 12f48cd → b2443a4
+
+Core fileFormats drives React creation, labels, upload filtering and the Office format lists. ServedType permits absent providers. Two capabilities cases verify all 15 extensions and a provider-free fixture. An authorized read-only agent can inspect registered capabilities in fetch with what set to edits. The 14 tests in capabilities and sheet-through-server passed. The eight archives built and the isolated workbook consumer passed again. Contract comparison reported zero breaks and three review items from F1. Extension recognition alone cannot establish Office fidelity. Live client negotiation, transport parity for discovery, new engines and replay across versions still need evidence.

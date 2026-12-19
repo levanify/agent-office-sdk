@@ -71,7 +71,7 @@ SH-69,Workbook structure rules,S2,Missing,unassessed,unassessed,unassessed,unass
 SH-70,Tab protection,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-71,Cell permissions,S2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-72,Encrypted workbooks,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SH-73,XLSX exchange,X1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R1,Qualify sparse input confirmation with native Excel and large multi-page selections
+SH-73,XLSX exchange,X1,Implemented,partial,unassessed,partial,partial,partial,unassessed,unassessed,R1 K1 K2,Qualify sparse input confirmation with native Excel and large multi-page selections
 SH-74,XLS reader,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-75,XLS writer,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-76,CSV and TSV,X2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
@@ -81,13 +81,13 @@ SH-79,ODS exchange,X2,Missing,unassessed,unassessed,unassessed,unassessed,unasse
 SH-80,PDF printing,X1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,X1,Calibrate per-fixture tolerances against repeated approved native PDF exports
 SH-81,VBA execution,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-82,Action capture,K3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SH-83,Scripted workflows,K1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,CHAT,Expand beyond selected values and text and verify remote client behavior
+SH-83,Scripted workflows,K1,Implemented,partial,partial,partial,partial,partial,unassessed,unassessed,CHAT K1 K2,Verify remote replay and multi-file review with typed clients and compare discovery across transports
 DO-01,Font attributes,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-02,Text decorations,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-03,Paragraph positioning,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-04,Line spacing,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-05,Paragraph frames,D1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-DO-06,Text replacement,D1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,CHAT,Expand beyond selected values and text and verify remote client behavior
+DO-06,Text replacement,D1,Implemented,partial,partial,unassessed,unassessed,unassessed,unassessed,unassessed,CHAT,Expand beyond selected values and text and verify remote client behavior
 DO-07,Selection counts,D1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-08,Spelling and grammar,D1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-09,Tab leaders,D1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
@@ -158,7 +158,7 @@ DO-73,PDF creation,X1,Implemented,partial,unassessed,unassessed,unassessed,unass
 SL-01,Slide order and duplication,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-02,Canvas dimensions,T1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-03,Slide backgrounds,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SL-04,Undo and redo,T1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,CHAT,Expand beyond selected values and text and verify remote client behavior
+SL-04,Undo and redo,T1,Implemented,partial,partial,unassessed,unassessed,unassessed,unassessed,unassessed,CHAT,Expand beyond selected values and text and verify remote client behavior
 SL-05,Theme editing,T1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-06,Master editing,T1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-07,Skipped slides,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
