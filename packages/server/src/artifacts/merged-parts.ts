@@ -104,10 +104,12 @@ function labelsOver({ file }: HeldFile, meant: readonly Touch[], moved: readonly
   })
 }
 interface NotDrafted { readonly place: Place; readonly shownAt: string; readonly says: string | undefined; readonly now: CellReply | undefined; readonly isGone: boolean }
+const areasOf = ({ touched }: Recorded): readonly Place[] => [...new Set(touched.flatMap((t) => ('writes' in t && (t.what === 'content' || t.what === 'existence') ? [t.writes] : [])))]
+const contentsIn = ({ file }: HeldFile, areas: readonly Place[]): ReadonlyMap<Place, string> => new Map(areas.flatMap((p) => [...file.contentIn(p)]))
 const saidAt = ({ file }: HeldFile, place: Place): string | undefined => file.contentIn(place).get(place)
-function notAsDrafted({ main, branch }: Clashing, { touched, edits }: Recorded): readonly NotDrafted[] {
-  const places = [...new Set(touched.flatMap((t) => ('writes' in t && (t.what === 'content' || t.what === 'existence') ? [t.writes] : [])))], drafted = new Map(places.flatMap((p) => [...branch.file.contentIn(p)])), merged = new Map(places.flatMap((p) => [...main.file.contentIn(p)]))
-  return [...new Set([...merged.keys(), ...drafted.keys(), ...edits.flatMap(main.file.cellsWritten)])].flatMap((place) => {
+function notAsDrafted({ main, branch }: Clashing, tried: Recorded): readonly NotDrafted[] {
+  const areas = areasOf(tried), drafted = contentsIn(branch, areas), merged = contentsIn(main, areas)
+  return [...new Set([...merged.keys(), ...drafted.keys(), ...tried.edits.flatMap(main.file.cellsWritten)])].flatMap((place) => {
     const says = merged.get(place) ?? saidAt(main, place)
     return says === (drafted.get(place) ?? saidAt(branch, place)) ? [] : [{ place, says, isGone: main.file.shownAt(place) === undefined, shownAt: main.file.shownAt(place) ?? branch.file.shownAt(place) ?? 'a place that was deleted', now: cellAt(main, place) }]
   })
@@ -118,8 +120,9 @@ export function movedByBoth({ main, branch, context }: Clashing, { pieces: edits
   const changes = [...new Set(edits.flatMap((e) => e.theirs))], tried = main.file.accept(edits.map((e) => e.edit), { now, fresh: 'no' }, { meant: (touches) => { meant = touches; return undefined } }, 'undo')
   if ('refusal' in tried) return []
   const { places, errors } = main.file.changed(tried, everything()), labels = labelsOver(main, meant, places, changes), failing = errors.map(({ place, error }) => { const at = main.file.placeOf(place); return { shownAt: place, error, at, now: cellAt(main, at) } })
-  const apart = notAsDrafted({ main, branch, context }, tried)
+  const apart = notAsDrafted({ main, branch, context }, tried), after = contentsIn(main, areasOf(tried))
   main.file.takeBack(tried)
+  const unseen = [...contentsIn(main, areasOf(tried)).keys()].filter((place) => branch.file.shownAt(place) === undefined && !after.has(place))
   const odd = apart.filter(({ place, says, isGone }) => !agreed.has(place) && (isGone || says !== saidAt(main, place)))
   const shownApart = new Set<Place>([...odd.map((o) => o.place), ...agreed])
   const had = new Set(branch.after(0).flatMap((c) => branch.file.changed(c.recorded, everything()).errors.map((e) => branch.file.placeOf(e.place))))
@@ -129,5 +132,6 @@ export function movedByBoth({ main, branch, context }: Clashing, { pieces: edits
   return [...withRest('labels', labels.map(({ place, at, shownAt, now: merged, other }) => ({ place: `label ${place}`, at, shownAt, why: `${other.byName} has put numbers under these words, in version ${other.revision}, and the merge changes what the words say`, sides: { ...sidesOf(at, merged), ...changedBy(other) }, marks: other.id }))),
     ...withRest('both', both.map((c) => ({ place: c.place, at: c.place, shownAt: c.shownAt, why: 'Both sides changed what this comes to', sides: sidesOf(c.place, c.now) }))),
     ...withRest('odd', odd.map((c) => ({ place: `odd ${c.place}`, at: c.place, shownAt: c.shownAt, why: c.isGone ? 'The draft wrote this where a row or a column is not there any more. It does not go in' : 'After the merge, this is neither what the file says now nor what the draft says', sides: sidesOf(c.place, c.now) }))),
+    ...withRest('unseen', unseen.map((place) => ({ place: `unseen ${place}`, at: place, shownAt: main.file.shownAt(place) ?? 'a new place', why: 'This is new in the file, inside a place that the draft empties or takes away. It goes too', sides: sidesOf(place, undefined) }))),
     ...withRest('errors', wrong.map(({ at, shownAt, error, now: merged }) => ({ place: `error ${at ?? shownAt}`, ...(at === undefined ? {} : { at }), shownAt, why: 'After the merge, this has an error', sides: sidesOf(at, merged), marks: error })))]
 }

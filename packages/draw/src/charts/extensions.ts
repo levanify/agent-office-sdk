@@ -39,20 +39,20 @@ export function declared(tree: Element, extra: readonly (readonly [string, strin
     return uri === undefined ? [] : [[`xmlns:${prefix}`, uri]]
   }))
   const inside = (e: Element): Element => {
-    let changed = false
-    const children = e.children.map((c) => { if (typeof c === 'string') return c; const next = isExtension(c) ? { ...c, attributes: { ...c.attributes, ...named(prefixesUsed(c)) } } : inside(c); if (next !== c) changed = true; return next })
-    return changed ? { ...e, children } : e
+    const children = e.children.map((c) => (typeof c === 'string' ? c : isExtension(c) ? { ...c, attributes: { ...c.attributes, ...named(prefixesUsed(c)) } } : inside(c)))
+    return children.some((c, i) => c !== e.children[i]) ? { ...e, children } : e
   }
   return { ...inside(tree), attributes: { ...Object.fromEntries(always.map(([prefix, uri]) => [`xmlns:${prefix}`, uri])), ...named(prefixesUsed(tree, isExtension)), ...tree.attributes } }
 }
-export function unnamedPrefix(tree: Element, root: Element): string | undefined {
-  const look = (e: Element, known: ReadonlySet<string>): string | undefined => {
-    const own = Object.keys(e.attributes).filter((n) => n.startsWith('xmlns:')), here = own.length === 0 ? known : new Set([...known, ...own.map((n) => n.slice(6))])
-    for (const prefix of prefixesUsed({ ...e, children: [] })) if (!here.has(prefix)) return prefix
-    for (const c of e.children) { const found = typeof c === 'string' ? undefined : look(c, here); if (found !== undefined) return found }
-    return undefined
+export function carryingNames(tree: Element): Element {
+  const known = new Map(Object.entries(tree.attributes).flatMap(([n, uri]) => (n.startsWith('xmlns:') && !always.some(([prefix]) => n === `xmlns:${prefix}`) ? [[n.slice(6), uri] as const] : [])))
+  if (known.size === 0) return tree
+  const foreign = (e: Element): boolean => isExtension(e) || known.has(prefixOf(e.name) ?? '') || Object.keys(e.attributes).some((n) => known.has(prefixOf(n) ?? ''))
+  const inside = (e: Element): Element => {
+    const children = e.children.map((c) => (typeof c === 'string' ? c : foreign(c) ? { ...c, attributes: { ...Object.fromEntries([...prefixesUsed(c)].sort().flatMap((prefix) => { const uri = known.get(prefix); return uri === undefined ? [] : [[`xmlns:${prefix}`, uri]] })), ...c.attributes } } : inside(c)))
+    return children.some((c, i) => c !== e.children[i]) ? { ...e, children } : e
   }
-  return look(tree, new Set(Object.keys(root.attributes).flatMap((n) => (n.startsWith('xmlns:') ? [n.slice(6)] : []))))
+  return inside(tree)
 }
 export interface Plain { readonly tree: Element; readonly prefixes: readonly (readonly [string, string])[]; readonly clash: boolean }
 export function undeclared(tree: Element): Plain {

@@ -24,9 +24,11 @@ export const withNotes = (wanted: readonly number[] = [1, 2, 3, 4, 5, 6]): Alter
 export const notesIn = (text: string): readonly string[] => [...text.matchAll(/<\w+:own [^>]*n="(\d)"/g)].map((m) => m[1] ?? '').toSorted()
 export const bookOf = (files: { readonly workbook?: Uint8Array | undefined }): OfficePackage | undefined => (files.workbook === undefined ? undefined : OfficePackage.open(files.workbook))
 export const formulasIn = (book: OfficePackage | undefined): readonly string[] => [...(book?.text(sheet) ?? '').matchAll(/<c r="([A-Z]+\d+)"[^>]*>\s*<f>([^<]*)<\/f>/g)].map((m) => `${m[1] ?? ''}=${m[2] ?? ''}`)
+const declaration = / xmlns:(\w+)="[^"]*"/g
+const namesApart = (text: string): string => `${[...new Set([...text.matchAll(declaration)].flatMap(([said, prefix = '']) => (text.includes(`<${prefix}:`) || text.includes(` ${prefix}:`) ? [said] : [])))].toSorted().join('')}\n${text.replace(declaration, '')}`
 const withoutIds = (pack: OfficePackage, path: string, text: string): string => pack.relations(path).reduce((all, r) => all.replaceAll(`"${r.id}"`, `"${r.target}"`), text)
 export const namedParts = (pack: OfficePackage): string => pack.paths.toSorted().map((path) => {
   const text = /\.(?:xml|rels)$/.test(path) ? pack.text(path) : undefined
   if (text === undefined) return `${path} ${pack.bytes(path)?.length ?? 0}`
-  return `${path}\n${path.endsWith('.rels') ? [...text.matchAll(/ (?:Type|Target|TargetMode)="[^"]*"/g)].map((m) => m[0]).toSorted().join('') : withoutIds(pack, path, canonicalXml(text))}`
+  return `${path}\n${path.endsWith('.rels') ? [...text.matchAll(/ (?:Type|Target|TargetMode)="[^"]*"/g)].map((m) => m[0]).toSorted().join('') : withoutIds(pack, path, namesApart(canonicalXml(text)))}`
 }).join('\n')

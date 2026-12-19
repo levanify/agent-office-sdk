@@ -23,7 +23,7 @@ export const finding = defineTogether(['artifact', 'search_entry', 'search_word'
       rare as (select n, ln(2 + (select count(*) from mine) * 10.0 / count(*)) as weight from (select n from named union all select n from told) x group by n),
       spots as (select id, place, max(size) as size from told group by id, place union all select distinct id, null, 0 from named),
       pairs as (select id, place, n, max(fits) as fits from (select id, place, n, fits from told union all select s.id, s.place, d.n, d.fits from named d join spots s on s.id = d.id) x group by id, place, n),
-      best as (select p.id, p.place, sum(p.fits * r.weight) - least(max(s.size), 2000) / 10000.0 - case when p.place is null then 0.01 else 0 end as score from pairs p join rare r using (n) join spots s on s.id = p.id and s.place is not distinct from p.place group by p.id, p.place
+      best as (select p.id, p.place, sum(p.fits * r.weight) - least(max(s.size), 2000) / 10000.0 - case when p.place is null then 0.01 else 0 end as score from pairs p join rare r using (n) join spots s on s.id = p.id and coalesce(s.place, '') = coalesce(p.place, '') group by p.id, p.place
         order by score desc, p.id, p.place nulls first offset ${given('skip')} limit ${given('limit')})
     select b.id, m.type, m.title, b.place, e.shown_at, case when e.text is null then null else left(case when e.title = '' then e.text else e.title || ': ' || e.text end, 300) end as text, b.score, l.*
       from best b join mine m on m.id = b.id left join search_entry e on e.artifact_id = b.id and e.place = b.place left join lateral lately(b.id) l on true order by b.score desc, b.id, b.place nulls first` },

@@ -3,7 +3,7 @@ import type { Token } from './formula-tokens.ts'
 export interface LocalWord { readonly isLocal: boolean; readonly known: ReadonlySet<string> }
 interface Opened { readonly makes: 'let' | 'lambda' | undefined; readonly known: ReadonlySet<string>; readonly input: number; readonly coming: string | undefined }
 const nothing: ReadonlySet<string> = new Set()
-const outside: Opened = { makes: undefined, known: nothing, input: 0, coming: undefined }
+const outside: Readonly<Opened> = { makes: undefined, known: nothing, input: 0, coming: undefined }
 const isMark = (t: Token | undefined, text: string): boolean => t?.kind === 'mark' && t.text === text
 const maker = (t: Token | undefined): Opened['makes'] => (t?.kind !== 'word' || !t.called || t.sheet !== undefined ? undefined : t.text.toUpperCase() === 'LET' ? 'let' : t.text.toUpperCase() === 'LAMBDA' ? 'lambda' : undefined)
 function wordOf(t: Token): string | undefined {
@@ -20,8 +20,8 @@ export function localWords(tokens: readonly Token[]): readonly LocalWord[] {
     if (isMark(t, '(') || isMark(t, '{')) open.push({ ...outside, makes: isMark(t, '(') ? maker(before) : undefined, known: here.known })
     else if (isMark(t, ')') || isMark(t, '}')) open.pop()
     else if (isMark(t, ',') && here.makes !== undefined) {
-      const ready = here.coming !== undefined && (here.makes === 'lambda' || here.input % 2 === 1)
-      open[open.length - 1] = { makes: here.makes, input: here.input + 1, known: ready && here.coming !== undefined ? new Set([...here.known, here.coming]) : here.known, coming: ready ? undefined : here.coming }
+      const ready = here.makes === 'lambda' || here.input % 2 === 1 ? here.coming : undefined
+      open[open.length - 1] = { makes: here.makes, input: here.input + 1, known: ready === undefined ? here.known : new Set([...here.known, ready]), coming: ready === undefined ? here.coming : undefined }
     }
     const word = wordOf(t), makes = word !== undefined && here.makes !== undefined && (here.makes === 'lambda' || here.input % 2 === 0) && (isMark(before, '(') || isMark(before, ',')) && isMark(after, ',')
     if (makes) open[open.length - 1] = { ...here, coming: word }

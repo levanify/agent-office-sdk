@@ -49,3 +49,8 @@ export async function losesTheAnswerTo(owner: string, statement: string): Promis
   }, () => { counted.breaks++; counted.mended = true })
   return { ...its, breaks: () => counted.breaks, mend: () => { counted.mended = true } }
 }
+export async function stopsAfter(owner: string, sent: number): Promise<BreakingWire> {
+  const counted = { sent: 0, breaks: 0, mended: false }
+  const its = await wire(owner, () => ({ said: () => (!counted.mended && ++counted.sent > sent ? 'is cut' : 'goes') }), () => { counted.breaks++ })
+  return { ...its, breaks: () => counted.breaks, mend: () => { counted.mended = true } }
+}

@@ -10,8 +10,8 @@ import { Saved, type SavedContract } from './saved-contract.ts'
 
 const fonts = new URL('../../../draw/fonts/', import.meta.url)
 const shape = (schema: z.ZodType): unknown => z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' })
-interface Kept { readonly name: string; readonly version: number; readonly stored: z.ZodType }
-const recorded = (...steps: readonly Kept[]): unknown => Object.fromEntries(steps.map((s) => [s.name, { version: s.version, stored: shape(s.stored) }]))
+interface Kept { readonly name: string; readonly version: number; readonly stored: z.ZodType; readonly older: readonly Omit<Kept, 'name' | 'older'>[] }
+const recorded = (...steps: readonly Kept[]): unknown => Object.fromEntries(steps.map((s) => [s.name, { version: s.version, stored: shape(s.stored), ...(s.older.length > 0 ? { older: Object.fromEntries(s.older.map((o) => [String(o.version), shape(o.stored)])) } : {}) }]))
 
 async function addresses(): Promise<readonly string[]> {
   const office = createServer({ database: { owner: 'postgres://nobody@127.0.0.1:1/nothing', password: 'none' }, files: fileURLToPath(fonts), origin: 'http://127.0.0.1', types: [], report: () => undefined })

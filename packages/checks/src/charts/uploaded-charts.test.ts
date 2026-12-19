@@ -5,6 +5,8 @@ import { chartIn, inWorkbook, inXml, type ChartAtWork } from './uploaded-chart.t
 
 const chartPaths = (pack: OfficePackage): readonly string[] => pack.paths.filter((p) => /\/charts\/chart[^/]*\.xml$/.test(p))
 const related = (work: ChartAtWork, chart = 0): readonly (readonly [string, string])[] => { const pack = work.pack(), path = chartPaths(pack)[chart]; return path === undefined ? [] : pack.relations(path).map((r) => [r.type.slice(r.type.lastIndexOf('/') + 1), r.external ? r.target : `${r.target.slice(r.target.lastIndexOf('.') + 1)} ${String(pack.has(r.target))}`]) }
+const byKind = (list: ReturnType<typeof related>): ReturnType<typeof related> => list.toSorted(([a], [b]) => a.localeCompare(b))
+const refusal = (asked: ReturnType<ChartAtWork['ask']>): string => ('refused' in asked ? `${asked.refused}: ${asked.message}` : 'It was done')
 const xmlOf = (work: ChartAtWork, chart = 0): string => { const pack = work.pack(); return pack.text(chartPaths(pack)[chart] ?? '') ?? '' }
 const bookIn = (work: ChartAtWork): OfficePackage => OfficePackage.open(work.files().workbook ?? new Uint8Array())
 const cellIn = (work: ChartAtWork, at: string): string | undefined => new RegExp(`<c r="${at}"[^>]*?(?:/>|>.*?</c>)`).exec(bookIn(work).text('xl/worksheets/sheet1.xml') ?? '')?.[0]
@@ -20,7 +22,7 @@ describe('charts that somebody uploaded', () => {
   })
   it('H09 H13 asks before it changes a cell whose workbook and chart no longer agree, and then keeps the old cells', () => {
     const work = chartIn.deck().altered(formula), before = bookIn(work).text('xl/worksheets/sheet1.xml')
-    expect(work.ask('removeSeries', { series: 'A' })).toMatchObject({ refused: 'would_lose', message: expect.stringContaining('Sheet1!B2') })
+    expect(refusal(work.ask('removeSeries', { series: 'A' }))).toMatch(/^would_lose: .*Sheet1!B2/)
     const { undo } = work.run('setChartData', { data: { labels: ['a', 'b'], series: [{ name: 'A', values: [1, 2] }] } }), xml = writeXml(work.files().xml, false)
     expect([bookIn(work).text('xl/worksheets/sheet1.xml'), xml.includes("'Chart data'!$B$2:$B$3"), xml.includes('Sheet1!')]).toEqual([before, true, false])
     expect([undo(), cellIn(work, 'B2')]).toEqual([undefined, expect.stringContaining('2*50')])
@@ -36,7 +38,7 @@ describe('charts that somebody uploaded', () => {
     const { undo } = work.run('setChartText', { title: 'New' })
     expect([related(work), xmlOf(work).includes('<c:autoUpdate val="1"/>')]).toEqual([link, true])
     expect([undo(), related(work), related(work.again())]).toEqual([undefined, link, link])
-    expect(work.ask('setSeries', { series: 'B', name: 'Costs' })).toMatchObject({ refused: 'would_lose', message: expect.stringContaining('outside this file') })
+    expect(refusal(work.ask('setSeries', { series: 'B', name: 'Costs' }))).toMatch(/^would_lose: .*outside this file/)
     const replaced = work.run('setChartData', { data: { labels: ['a'], series: [{ name: 'A', values: [1] }] } })
     expect(related(work)).toEqual([['package', 'xlsx true']])
     expect([replaced.undo(), related(work)]).toEqual([undefined, link])
@@ -82,11 +84,11 @@ describe('charts that somebody uploaded', () => {
       inXml((text) => text.replace(/<c:spPr>.*?<\/c:spPr>/, `<c:spPr><a:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></a:blipFill></c:spPr>`))(pack, chart)
     })
     const own = [['chartStyle', 'xml true'], ['image', 'png true'], ['package', 'xlsx true']]
-    expect([...related(work)].toSorted()).toEqual(own)
+    expect(byKind(related(work))).toEqual(own)
     const { undo } = work.run('copyChart', work.name.startsWith('Slide') ? { to: 'Slide 1' } : { where: 'end' })
-    expect([...related(work, 0)].toSorted()).toEqual(own)
-    expect([...related(work, 1)].toSorted()).toEqual(own)
-    expect([undo(), [...related(work)].toSorted()]).toEqual([undefined, own])
+    expect(byKind(related(work, 0))).toEqual(own)
+    expect(byKind(related(work, 1))).toEqual(own)
+    expect([undo(), byKind(related(work))]).toEqual([undefined, own])
   })
   it('H10 gives a copy on a sheet the style of the chart', () => {
     const work = chartIn.sheet().altered((pack, chart) => { pack.setBytes('xl/charts/style1.xml', new TextEncoder().encode('<cs:chartStyle xmlns:cs="http://schemas.microsoft.com/office/drawing/2012/chartStyle" id="102"/>'), 'application/vnd.ms-office.chartstyle+xml'); pack.relate(chart, 'http://schemas.microsoft.com/office/2011/relationships/chartStyle', 'xl/charts/style1.xml') })

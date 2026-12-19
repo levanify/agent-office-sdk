@@ -37,7 +37,7 @@ const checked = (spec: ChartSpec): Chart => {
 }
 const placed = ({ from, values }: Data): { readonly from: string | undefined; readonly values: readonly Value[] } => ({ from, values })
 const placesIn = (spec: ChartSpec): readonly Shown[] => {
-  const { plot } = spec, labels = plot.kind === 'dots' ? undefined : plot.rows.labels, all: { readonly from: string | undefined; readonly values: readonly Value[] }[] = [...(labels === undefined ? [] : [{ from: labels.from, values: labels.levels.length === 1 ? labels.levels[0] ?? [] : [] }])]
+  const { plot } = spec, labels = plot.kind === 'dots' ? undefined : plot.rows.labels, all: { readonly from: string | undefined; readonly values: readonly Value[] }[] = labels === undefined ? [] : [{ from: labels.from, values: labels.levels.length === 1 ? labels.levels[0] ?? [] : [] }]
   for (const s of seriesOf(spec)) all.push({ from: s.name?.from, values: [s.name?.text ?? null] }, { from: s.labels?.cells?.from, values: s.labels?.cells?.texts ?? [] }, ...('keys' in s ? [placed(s.x), placed(s.y), ...(s.size === undefined ? [] : [placed(s.size)])] : [placed(s.values)]))
   return all.flatMap(({ from, values }) => (from === undefined ? [] : [{ from, values }]))
 }
@@ -45,7 +45,7 @@ const placesIn = (spec: ChartSpec): readonly Shown[] => {
 export type Replacing = 'all_numbers' | 'a_part'
 interface Before { readonly files: ChartFiles; readonly chart: Chart | undefined }
 interface Booked { readonly spec: ChartSpec; readonly workbook: Uint8Array | undefined }
-const outsideSays = 'The numbers of this chart are in a workbook outside this file. Use setChartData to give it numbers of its own', plainSource: TableSource = { kind: 'table', sheet: 'Sheet1', row: 1, column: 1 }
+const outsideSays = 'The numbers of this chart are in a workbook outside this file. Use setChartData to give it numbers of its own', plainSource: Readonly<TableSource> = { kind: 'table', sheet: 'Sheet1', row: 1, column: 1 }
 const disagrees = ({ cell, held, shown }: Disagreement): Refusal<'would_lose'> => refuse('would_lose', `${cell} in the workbook of this chart holds ${String(held ?? 'nothing')}, and the chart shows ${String(shown ?? 'nothing')}. Use setChartData to say what the chart shows now. The workbook then keeps its cells, and the chart gets a sheet of its own`)
 function booked(spec: ChartSpec, source: TableSource, before: Before | undefined, replacing: Replacing): Booked | Refusal<'would_lose'> {
   const bytes = before?.files.workbook, old = before?.chart?.spec, was = old?.source.kind === 'table' ? old.source : undefined, isOutside = bytes === undefined && pointer(spec, 'c:externalData', 'r:id') !== undefined

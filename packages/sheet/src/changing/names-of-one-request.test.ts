@@ -1,16 +1,15 @@
 import type { RawEdit } from '@office/core'
+import { z } from 'zod'
 import { describe, expect, it } from 'vitest'
 import { calculated, contextOf, atNine, done, formulas, openSheet, shown, type OpenSheet } from './on-the-rich-workbook.ts'
 import { everyEdit } from './every-edit.data.ts'
 import { stateText } from './state-text.ts'
 import { doing, made } from './trying-edits.ts'
 
+const Anything = z.record(z.string(), z.unknown())
 const rich = calculated()
 const inOne = (bytes: Uint8Array, edits: readonly RawEdit[]): OpenSheet => { const file = openSheet(bytes); done(file.request(edits, contextOf(), atNine)); return file }
-const saying = (input: unknown, change: (text: string) => string): Readonly<Record<string, unknown>> => {
-  const parsed: unknown = JSON.parse(JSON.stringify(input), (_, value: unknown) => (typeof value === 'string' ? change(value) : value))
-  return typeof parsed === 'object' && parsed !== null ? Object.fromEntries(Object.entries(parsed)) : {}
-}
+const saying = (input: Readonly<Record<string, unknown>>, change: (text: string) => string): Readonly<Record<string, unknown>> => Anything.parse(JSON.parse(change(JSON.stringify(input))))
 const renamed: RawEdit = { edit: 'renameSheet', sheet: 'Revenue', name: 'Takings' }
 const outcome = (requests: readonly (readonly RawEdit[])[]): string => {
   const file = openSheet(rich), context = contextOf(), answers = requests.map((edits) => file.request(edits, context, atNine)), refused = answers.find((a) => 'refusal' in a)
@@ -58,7 +57,7 @@ describe('the names that a request gives', () => {
   })
   it.each(everyEdit.filter(({ edit }) => edit !== 'renameSheet'))('S09 A01 $edit may say the new name and the old name of a sheet that the same request renames', ({ edit, inputs }) => {
     for (const input of inputs) {
-      const next = (name: string): RawEdit => ({ ...saying(input, (text) => text.replace(/\bRevenue(?=!|$)/g, name)), edit }), apart = outcome([[renamed], [next('Takings')]])
+      const next = (name: string): RawEdit => ({ ...saying(input, (text) => text.replace(/\bRevenue(?=!|")/g, name)), edit }), apart = outcome([[renamed], [next('Takings')]])
       expect([edit, input, outcome([[renamed, next('Takings')]])]).toEqual([edit, input, apart])
       expect([edit, input, outcome([[renamed, next('Revenue')]]).split(' at ')[0]]).toEqual([edit, input, apart.split(' at ')[0]])
     }

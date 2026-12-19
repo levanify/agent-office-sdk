@@ -1,4 +1,4 @@
-import { OpenArtifact, type ArtifactType, type Attempt, type CameBack, type ChangesAsked, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Returning, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch, type WhatChanged } from '@office/core'
+import { isRefusal, OpenArtifact, type ArtifactType, type Attempt, type CameBack, type Change, type ChangesAsked, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Returning, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch, type WhatChanged } from '@office/core'
 import type { Pages, PictureCutter } from '@office/draw'
 import type { CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, Written, Copy } from './served-type.ts'
 
@@ -31,6 +31,7 @@ export interface OpenFile {
   readonly snapshotFor: (role: Role, cut?: PictureCutter, title?: string) => Uint8Array
   readonly shownTo: (role: Role) => unknown
   readonly changeFor: (recorded: Recorded, role: Role) => Recorded | 'open it again'
+  readonly inNewestShape: (change: Change) => Change
   readonly signedBy: (edits: readonly StoredEdit[]) => readonly string[]
   readonly contentIn: (place: Place) => ReadonlyMap<Place, string>
   readonly cellsWritten: (edit: StoredEdit) => readonly Place[]
@@ -51,6 +52,10 @@ export interface Served {
 }
 export type Registry = ReadonlyMap<string, Served>
 
+function newestOf(newest: (stored: StoredEdit) => StoredEdit | Refusal, change: Change): Change {
+  const each = (stored: StoredEdit): StoredEdit => { const now = newest(stored); if (isRefusal(now)) throw new Error(now.message); return now }, { edits, undo } = change.recorded, now = { edits: edits.map(each), undo: undo.map(each) }
+  return now.edits.every((e, i) => e === edits[i]) && now.undo.every((e, i) => e === undo[i]) ? change : { ...change, recorded: { ...change.recorded, ...now } }
+}
 export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Writer>): Served {
   const open = (snapshot: Uint8Array): OpenFile => {
     const file = new OpenArtifact<Reader, Writer>(type.core, snapshot), shownTo = (role: Role): Reader => (role === 'editor' || role === 'owner' ? file.reader : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role)).reader)
@@ -83,6 +88,7 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       snapshotFor: (role, cut, title) => type.snapshotFor(file.reader, role, cut, title),
       shownTo,
       changeFor: (recorded, role) => type.changeFor(recorded, role, file.reader),
+      inNewestShape: (change) => newestOf(type.core.inNewestShape, change),
       signedBy: (edits) => type.signedBy?.(edits) ?? [],
       contentIn: (place) => type.contentIn?.(file.reader, place) ?? new Map<Place, string>(),
       cellsWritten: (edit) => type.cellsWritten?.(file.reader, edit) ?? [],

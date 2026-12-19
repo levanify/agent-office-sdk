@@ -1,5 +1,5 @@
 import type { ArtifactType, Settled, SettleContext } from '../define/type.ts'
-import { replay, type AnyStep, type Context, type Prepared, type RawEdit, type Undo } from '../define/edit.ts'
+import { replay, type Context, type Prepared, type RawEdit, type Undo } from '../define/edit.ts'
 import { clash, type Touch } from '../define/place.ts'
 import { isRefusal, refuse, type Refusal } from '../define/refusal.ts'
 import type { Recorded, StoredEdit } from './change.ts'
@@ -38,15 +38,17 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     this.#type.begin?.(this.#state, 'stored')
     return this.#together(edits, settle, guard, (stored, _index, settled) => {
       const step = from === 'person' ? this.#type.listed(stored.edit) : this.#type.step(stored.edit)
-      return step === undefined ? refuse('invalid', `A ${this.#type.name} has no edit called ${stored.edit}`) : step.confirm(this.#state, stored.recorded, settled)
+      if (step === undefined) return refuse('invalid', `A ${this.#type.name} has no edit called ${stored.edit}`)
+      const newest = this.#type.inNewestShape(stored)
+      return isRefusal(newest) ? newest : step.confirm(this.#state, newest.recorded, settled)
     }, { startsFrom })
   }
   replay(recorded: Pick<Recorded, 'edits' | 'results'>): void {
-    for (const stored of recorded.edits) replay(this.#step(stored.edit), this.#state, stored.recorded)
+    for (const stored of recorded.edits) this.#replay(stored)
     if (recorded.results !== undefined) this.#type.putResults(this.#state, recorded.results)
   }
   takeBack(recorded: Pick<Recorded, 'undo' | 'resultsBefore'>): void {
-    for (const stored of recorded.undo) replay(this.#step(stored.edit), this.#state, stored.recorded)
+    for (const stored of recorded.undo) this.#replay(stored)
     if (recorded.resultsBefore !== undefined) this.#type.putResults(this.#state, recorded.resultsBefore)
   }
   clashes(mine: readonly Touch[], theirs: readonly Touch[]): boolean {
@@ -63,13 +65,15 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     return settled
   }
 
-  #step(name: string): AnyStep<Reader, Writer> {
-    const step = this.#type.step(name)
-    if (step === undefined) throw new Error(`A ${this.#type.name} has no edit called ${name}`)
-    return step
+  #replay(stored: StoredEdit): void {
+    const step = this.#type.step(stored.edit)
+    if (step === undefined) throw new Error(`A ${this.#type.name} has no edit called ${stored.edit}`)
+    const newest = this.#type.inNewestShape(stored)
+    if (isRefusal(newest)) throw new Error(newest.message)
+    replay(step, this.#state, newest.recorded)
   }
   #together<T extends { readonly edit: string }>(edits: readonly T[], settle: SettleContext | undefined, guard: Guard, prepare: (edit: T, index: number, settled: Reader | undefined) => Prepared<Writer> | Refusal, { startsFrom = [], first, always = false }: { readonly startsFrom?: readonly unknown[]; readonly first?: (() => void) | undefined; readonly always?: boolean }): Recorded | Attempt {
-    const takenBack = (results: unknown): void => { for (const back of undo) replay(this.#step(back.edit), this.#state, back.recorded); if (results !== undefined) this.#type.putResults(this.#state, results) }
+    const takenBack = (results: unknown): void => { for (const back of undo) this.#replay(back); if (results !== undefined) this.#type.putResults(this.#state, results) }
     const done: StoredEdit[] = [], undo: StoredEdit[] = [], touched: Touch[] = [], early: Settled[] = [], joined = (all: readonly Settled[]): Settled | undefined => this.#type.midway?.joined(this.#state, all)
     const settleNow = first ?? (settle === undefined || startsFrom.length > 0 ? undefined : (): void => { if (this.behind) early.push(this.settle({ ...settle, fresh: 'no' })) })
     try {

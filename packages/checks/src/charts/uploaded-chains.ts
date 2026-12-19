@@ -13,7 +13,7 @@ const rowNames = ['Asia', 'Europe', 'Africa', 'Arctic', 'Oceania', 'America', 'P
 const some = <T>(c: Choices, all: readonly T[], least: number): readonly T[] => all.map((value) => ({ value, at: c.whole(0, 1_000_000) })).sort((a, b) => a.at - b.at).slice(0, c.whole(least, all.length)).map((x) => x.value)
 const xmlOf = (work: ChartAtWork): string => { const pack = work.pack(); return pack.text(pack.paths.find((p) => /\/charts\/chart[^/]*\.xml$/.test(p)) ?? '') ?? '' }
 const isLinked = (work: ChartAtWork): boolean => { const pack = work.pack(); return pack.paths.some((p) => /\/charts\/chart[^/]*\.xml$/.test(p) && pack.relations(p).some((r) => r.target === outside && r.external)) }
-const texts = (value: unknown): string => JSON.stringify(value) ?? ''
+const texts = (value: unknown): string => JSON.stringify(value)
 
 const labelled = (chart: Chart): readonly { readonly mark: string; readonly row: string }[] => {
   const { plot } = chart.spec, names = plot.kind === 'dots' ? [] : plot.rows.labels.levels[0] ?? [], keys = plot.kind === 'dots' ? [] : plot.rows.keys

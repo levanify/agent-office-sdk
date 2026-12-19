@@ -51,7 +51,7 @@ function dateIn(text: string): CsvValue | undefined {
   if (real?.year !== year || real.month !== month || real.day !== day || hours > 23 || minutes > 59 || seconds > 59) return undefined
   return m[4] === undefined ? { value: serial, format: 'yyyy-mm-dd' } : { value: serial + (hours * 3600 + minutes * 60 + seconds) / daily, format: m[6] === undefined ? 'yyyy-mm-dd hh:mm' : 'yyyy-mm-dd hh:mm:ss' }
 }
-const ours: DecimalMark = { mark: '.', grouping: true }, active = /^[=+\-@\t\r\n＝＋－＠]/
+const ours: Readonly<DecimalMark> = { mark: '.', grouping: true }, active = /^[=+\-@\t\r\n＝＋－＠]/
 export const readsAsValue = (text: string, mark = ours): boolean => valueOf(text.trim(), mark) !== undefined
 const isGuarded = (text: string): boolean => { const inside = text.replace(/^'+/, ''); return inside !== text && (active.test(inside) || readsAsValue(inside)) }
 export const guardedText = (text: string): string => (active.test(text) || isGuarded(text) ? `'${text}` : text)

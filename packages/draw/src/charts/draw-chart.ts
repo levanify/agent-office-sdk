@@ -51,7 +51,7 @@ function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): 
     if (series?.labels === undefined) return []
     const dots = 'keys' in series ? series : undefined, key = dots === undefined ? (plot.kind === 'dots' ? undefined : plot.rows.keys[m.row]) : dots.keys[m.row], values = 'keys' in series ? series.y : series.values
     const category = dots !== undefined ? shownAt(dots.x, m.row, spec.from1904) : texts[m.row] ?? ''
-    const ready = key === undefined ? undefined : labels.ready({ series, name: nameOf(series, list.indexOf(series)), key, row: m.row, category, value: values, blank: spec.blanks === 'zero' && plot.kind !== 'dots' ? 0 : undefined, size: dots?.size, place: m.place, usual: m.usual }, series.labels)
+    const ready = key === undefined ? undefined : labels.ready({ series, name: nameOf(series, list.indexOf(series)), key, row: m.row, category, value: values, blank: spec.blanks === 'zero' ? 0 : undefined, size: dots?.size, place: m.place, usual: m.usual }, series.labels)
     return ready === undefined ? [] : labels.draw(ready)
   })
 }

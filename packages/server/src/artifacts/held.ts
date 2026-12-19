@@ -40,7 +40,7 @@ export class HeldFile {
   hold(id: string, hold: Hold): void { this.#holds.set(id, hold) }
   letGo(id: string): Hold | undefined { const hold = this.#holds.get(id); this.#holds.delete(id); return hold }
 
-  catchUp(change: Change): void { this.file.replay(change.recorded); this.done(change) }
+  catchUp(saved: Change): void { const change = this.file.inNewestShape(saved); this.file.replay(change.recorded); this.done(change) }
   done(change: Change): void {
     if (change.revision !== this.#revision + 1) throw new Error(`Change ${change.revision} does not follow ${this.#revision}`)
     this.#changes.push(change)
@@ -52,7 +52,7 @@ export class HeldFile {
     this.file.takeBack(last.recorded)
     this.#revision -= 1
   }
-  remember(earlier: readonly Change[]): void { this.#changes = [...earlier, ...this.#changes] }
+  remember(earlier: readonly Change[]): void { this.#changes = [...earlier.map(this.file.inNewestShape), ...this.#changes] }
   forget(keep: number): void { if (this.#changes.length > keep * 2) this.#changes = this.#changes.slice(-keep) }
   asOf<T>(revision: number, look: () => T): T {
     const later = this.after(revision)

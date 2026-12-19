@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { freshCopy, removeCopy, type Place } from '../../factory/closed/fresh-copy.ts'
 import { damagesIn, someOf, tryDamages } from '../../factory/nightly/damage.ts'
 import { measuresIn, worse, type Night } from '../../factory/nightly/measures.ts'
-import { damagesSince, inShort, lacking, reportsOf, runStep, type Done } from '../../factory/nightly/night.ts'
+import { commandOn, damagesSince, inShort, lacking, reportsOf, runStep, type Done } from '../../factory/nightly/night.ts'
 import { steps, type Step } from '../../factory/nightly/steps.data.ts'
 import { readReport } from '../../factory/reports/form.ts'
 import { isThere } from '../../factory/closed/if-there.ts'
@@ -54,11 +54,15 @@ describe('the nightly run', () => {
     expect(await run('setInterval(() => {}, 1000)', { minutes: 0.02 })).toMatchObject({ state: 'FAILED', why: 'It was stopped after 0.02 minutes' })
   })
   it('M08 writes no words about a licensed model into a report', async () => {
-    const failed = await runStep(ourRepository, step('console.log("Revenue of a client 48.2 ms"); process.exit(1)', { speaksOfModels: true, measures: true }), folder, '2026-12-19'), plain = await runStep(ourRepository, step('console.log("expected 2 to be 3"); process.exit(1)'), folder, '2026-12-19'), [secret, open] = reportsOf('2026-12-19', [failed, plain], [], [])
+    const failed = await runStep(ourRepository, step('console.log(["Revenue of a cli", "ent 48.2 ms"].join("")); process.exit(1)', { speaksOfModels: true, measures: true }), folder, '2026-12-19'), plain = await runStep(ourRepository, step('console.log("expected 2 to be 3"); process.exit(1)'), folder, '2026-12-19'), [secret, open] = reportsOf('2026-12-19', [failed, plain], [], [])
     expect(JSON.stringify([secret, failed.measures])).not.toContain('client')
     expect(failed.measures.map((m) => m.value)).toEqual([48.2])
     expect(open?.sender === 'product' ? '' : open?.happened).toContain('expected 2 to be 3')
     expect(await readFile(join(folder, 'tried.log'), 'utf8')).toContain('expected 2 to be 3')
+  })
+  it('M07 starts each night with seeds of its own, and names them in the report', () => {
+    const chains = steps.find((one) => one.name === 'doc-chains'), [first, second] = ['2026-12-19', '2026-12-20'].map((day) => (chains === undefined ? '' : commandOn(day, chains).join(' ')))
+    expect([first, second]).toEqual([expect.stringContaining('--seed 20261219 '), expect.stringContaining('--seed 20261220 ')])
   })
   it('M07 names what a step lacks, and does not call it passed', async () => {
     expect(await lacking(folder, ['the licensed models', 'the public workbooks'])).toEqual(['the licensed models', 'the public workbooks'])

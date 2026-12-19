@@ -37,8 +37,10 @@ function ofEdit(type: string, was: SavedEdit, is: SavedEdit | undefined, tell: T
 function ofStep(type: string, name: string, was: SavedStep, is: SavedStep | undefined, tell: Tell): void {
   const at = `${type} ${name}`
   if (is === undefined) { tell(at, 'record', 'cannot be read any more'); return }
-  if (was.version !== is.version) { tell(at, 'record', `was recorded as version ${was.version}, and only version ${is.version} can be read`); return }
-  for (const d of cannotRead(was.stored, is.stored)) tell(`${at}${d.place}`, d.fault === 'unclear' ? 'unclear' : 'record', d.why)
+  const still = was.version === is.version ? is.stored : own(is.older ?? {}, String(was.version))
+  if (still === undefined) { tell(at, 'record', `was recorded as version ${was.version}, and only ${[...Object.keys(is.older ?? {}), is.version].join(', ')} can be read`); return }
+  for (const version of Object.keys(was.older ?? {})) if (own(is.older ?? {}, version) === undefined) tell(at, 'record', `does not read version ${version} any more`)
+  for (const d of cannotRead(was.stored, still)) tell(`${at}${d.place}`, d.fault === 'unclear' ? 'unclear' : 'record', d.why)
   for (const d of cannotRead(is.stored, was.stored)) tell(`${at}${d.place}`, 'back', `the last release cannot read this: ${d.why}`, 'needs approval')
 }
 

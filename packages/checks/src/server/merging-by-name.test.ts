@@ -33,7 +33,7 @@ describe('the cases of a merge that have a name', () => {
     await mia.edit(id, [set('B2', [0])])
     const clashes = await asked(id, draft)
     expect(at(clashes, 'D2').map((c) => c.merged)).toContainEqual(expect.objectContaining({ error: '#DIV/0!' }))
-    expect(await cellsIn(mia, id, 'Sheet1!D2')).toEqual([[null]])
+    expect(await cellsIn(mia, id, 'Sheet1!B2:D2')).toEqual([[0, 12]])
   })
   it('E14 looks again when the file, or the draft, moves on during the review', async () => {
     const id = await start('Moves on'), draft = await drafts(boss, id, [set('B2', [11])])
@@ -64,7 +64,7 @@ describe('the cases of a merge that have a name', () => {
     await agent.read(id, { place: 'Sheet1!A4:C4' })
     const clashes = await asked(id, draft)
     expect(clashes.filter((c) => c.place.includes('4')).map((c) => [c.why, c.main])).toContainEqual([saying('The draft was made from this'), value(35)])
-    expect(await cellsIn(mia, id, 'Sheet1!A9')).toEqual([[null]])
+    expect((await cellsIn(mia, id, 'Sheet1!A1:A9')).flat()).not.toContain('Costs are $30 million')
   })
   it('E19 shows a line in millions that meets a heading changed to thousands as plain text', async () => {
     const id = await start('Heading'), draft = await drafts(boss, id, [{ edit: 'insertRows', before: 'Sheet1!3', values: [['Food', 5, 6]] }])

@@ -89,7 +89,7 @@ function otherWayRound(type: Served, { before, ours, theirs }: Pair, outcome: Me
 interface Four { readonly b: Seen | undefined; readonly m: Seen | undefined; readonly d: Seen | undefined; readonly r: Seen | undefined }
 function wantedAt(over: readonly Answered[], { b, m, d, r }: Four): readonly (string | undefined)[] {
   const chose = (side: string): boolean => over.some((a) => a.choice === side)
-  if (over.some((a) => /this is neither what|It does not go in/.test(a.found.why) || (a.choice === 'draft' && a.found.why.includes('moves along') && r?.content === m?.content))) return [r?.content]
+  if (over.some((a) => /this is neither what|It does not go in|It goes too/.test(a.found.why) || (a.choice === 'draft' && a.found.why.includes('moves along') && r?.content === m?.content))) return [r?.content]
   if (d?.content === b?.content) return chose('draft') ? [m?.content, d?.content] : [m?.content]
   if (m?.content === b?.content || m?.content === d?.content) return chose('main') ? [d?.content, m?.content] : [d?.content]
   return over.some((a) => a.found.sides.choices.length > 1 || a.choice === 'main') ? [m?.content, d?.content] : []

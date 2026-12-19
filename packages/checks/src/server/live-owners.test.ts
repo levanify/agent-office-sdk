@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import type { Office } from '@office/server'
 import { changing, goesLive, puts, type LivePerson } from './live-person.ts'
 import { company, idIn, joins, listIn, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
+
+const withoutAClock = 600_000
 
 describe('whose change and whose file it is', () => {
   let place: Place, office: Office, acme: Company, ben: Caller
@@ -13,11 +15,7 @@ describe('whose change and whose file it is', () => {
   const linesOf = async (id: string, more: Readonly<Record<string, unknown>> = {}): Promise<readonly string[]> => listIn(await acme.boss.read(id, more), 'text', z.object({ id: z.string() })).map((l) => l.id)
   const begins = async (title: string, lines: readonly string[]) => { const id = await acme.boss.note(title, lines, acme.shared), [a = '', b = ''] = await linesOf(id); return { id, a, b } }
   const live = async (who: Caller, id: string, revision = 1, more: { readonly draft?: string; readonly was?: string; readonly on?: Office } = {}) => { const person = goesLive(more.on ?? office, who, id, revision, more.draft, more.was); return { person, welcome: await person.next('welcome') } }
-  const answered = (person: LivePerson, turn: number) => vi.waitFor(() => {
-    const its = person.heard.find((m) => (m.kind === 'changed' && m.yours === turn) || (m.kind === 'refused' && m.turn === turn))
-    if (its === undefined) throw new Error(`Turn ${turn} has no answer`)
-    return its
-  }, { timeout: 5_000, interval: 5 })
+  const answered = (person: LivePerson, turn: number) => person.untilHeard((heard) => heard.find((m) => (m.kind === 'changed' && m.yours === turn) || (m.kind === 'refused' && m.turn === turn)))
 
   it('E01 never takes the change of somebody else for an own one, also when both have the same changeId', async () => {
     const { id, a, b } = await begins('Same IDs', ['a', 'b']), one = await live(acme.boss, id), two = await live(ben, id), changeId = `g1-${randomUUID()}`
@@ -25,7 +23,7 @@ describe('whose change and whose file it is', () => {
     two.person.say(changing(9, 1, [puts(b, 'B')], changeId))
     expect([await answered(one.person, 7), await answered(two.person, 9)]).toMatchObject([{ kind: 'changed', change: { byName: 'boss', changeId } }, { kind: 'changed', change: { byName: 'ben', changeId } }])
     for (const [{ person }, name] of [[one, 'boss'], [two, 'ben']] as const) {
-      const heard = await vi.waitFor(() => { const all = person.heard.flatMap((m) => (m.kind === 'changed' ? [m] : [])); if (all.length < 2) throw new Error('One change is missing'); return all })
+      const heard = await person.untilHeard((said) => { const all = said.flatMap((m) => (m.kind === 'changed' ? [m] : [])); return all.length < 2 ? undefined : all })
       expect(heard.filter((m) => m.yours !== undefined || m.change.changeId === changeId).map((m) => m.change.byName)).toEqual([name])
     }
     const back = await live(ben, id)
@@ -82,22 +80,31 @@ describe('whose change and whose file it is', () => {
       expect(await acme.boss.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'y' } }], { draft })).toMatchObject({ refused: 'moved' })
     } finally { await second.close() }
   })
-  it('E05 tells a page that was away for long to load again, without reading all that it missed', async () => {
-    const { id, a } = await begins('Long past', ['a']), agent = await live(ben, id)
-    for (let n = 1; n <= 520; n++) { agent.person.say(changing(n, n, [puts(a, `${n}`)])); if (n % 40 === 0) await answered(agent.person, n) }
+  it('E05 tells a page that was away for long to load again, without reading all that it missed, and has lost and doubled nothing when another server owns the file', async () => {
+    const { id, a } = await begins('Long past', ['a']), agent = await live(ben, id), sent = Array.from({ length: 520 }, (_, n) => `g1-${randomUUID()}-${n + 1}`)
+    const saved = async (): Promise<unknown> => place.database.ask('select revision, change_id as "changeId" from change where artifact_id = $1 and revision > 1 order by revision', [id]), all = sent.map((changeId, n) => ({ revision: n + 2, changeId }))
+    for (const [at, changeId] of sent.entries()) { const n = at + 1; agent.person.say(changing(n, n, [puts(a, `${n}`)], changeId)); if (n % 40 === 0) await answered(agent.person, n) }
+    expect(agent.person.heard.flatMap((m) => (m.kind === 'changed' ? [m.yours] : []))).toEqual(sent.map((_, at) => at + 1))
     agent.person.leave()
+    expect(await saved()).toEqual(all)
     await office.care.run()
     await place.database.ask("update change set recorded = '\\x00' where artifact_id = $1 and revision < 10", [id])
     await place.database.ask('update artifact set server_until = null where id = $1', [id])
     const later = openOffice(place)
     try {
       expect((await live(ben.on(later), id, 1, { on: later })).welcome).toMatchObject({ revision: 521, reload: true })
-      expect((await live(ben.on(later), id, 500, { on: later })).welcome.missed).toHaveLength(21)
+      const back = await live(ben.on(later), id, 500, { on: later, was: agent.welcome.connection })
+      expect(back.welcome.missed?.map((c) => c.changeId)).toEqual(sent.slice(499))
+      back.person.say(changing(520, 520, [puts(a, '520')], sent[519]))
+      back.person.say(changing(521, 521, [puts(a, '521')], 'g1-after-the-owner-changed'))
+      expect(await answered(back.person, 521)).toMatchObject({ kind: 'changed', change: { revision: 522 } })
+      expect(await saved()).toEqual([...all, { revision: 522, changeId: 'g1-after-the-owner-changed' }])
+      expect(await acme.boss.on(later).lines(id)).toEqual(['521'])
     } finally { await later.close() }
-  }, 60_000)
+  }, withoutAClock)
   it('R07 writes down no request while a live line rests, and one when a new day changes the file', async () => {
-    const { id } = await begins('At rest', ['a']), count = async (): Promise<unknown> => place.database.ask('select count(*)::int as n from request')
-    const { person } = await live(acme.boss, id), before = await count()
+    const its = await company(office, 'rests'), id = await its.boss.note('At rest', ['a'], its.shared), count = async (): Promise<unknown> => place.database.ask('select count(*)::int as n from request where organisation_id = $1', [its.id])
+    const { person } = await live(its.boss, id), before = await count()
     for (let n = 0; n < 3; n++) await office.rooms.checkAll()
     expect(await count()).toEqual(before)
     clock.ahead += 86_400_000

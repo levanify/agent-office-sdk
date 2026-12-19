@@ -5,6 +5,7 @@ import type { Address, Amount, ArtifactId, NonEmpty, UserText } from './ids.ts'
 import { fixed } from './fixed.ts'
 import { problemWith } from './input-problem.ts'
 import { frozen, isRefusal, refuse, type Refusal } from './refusal.ts'
+import { unbroken, type OlderShape } from './older-shape.ts'
 
 export type EditRole = 'commenter' | 'editor'
 export type LinkedValue =
@@ -44,6 +45,7 @@ export interface EditDefinition<Reader, Writer extends Reader, Name extends stri
   readonly says: string
   readonly input: z.ZodType<Input>
   readonly stored: z.ZodType<Stored> & MustBeRecordable<Stored> & MustBeReadonly<Stored>
+  readonly older?: readonly OlderShape[]
   readonly refuses: readonly Reason[]
   readonly resolve: (state: Reader, input: Input, context: Context) => Stored | Refusal<'invalid' | NoInfer<Reason>>
   readonly check: (state: Reader, edit: Stored) => Refusal<NoInfer<Reason>> | undefined
@@ -93,6 +95,7 @@ interface StepParts<Reader, Writer> {
   readonly name: string
   readonly version: number
   readonly stored: z.ZodType
+  readonly older: readonly OlderShape[]
   readonly confirm: Confirm<Reader, Writer>
   readonly again: (file: Writer, recorded: unknown) => Undo<Writer>
   readonly own: (recorded: unknown) => unknown
@@ -101,6 +104,7 @@ class Step<Reader, Writer> {
   readonly name: string
   readonly version: number
   readonly stored: z.ZodType
+  readonly older: readonly OlderShape[]
   readonly confirm: Confirm<Reader, Writer>
   readonly #again: (file: Writer, recorded: unknown) => Undo<Writer>
   readonly #own: (recorded: unknown) => unknown
@@ -108,6 +112,7 @@ class Step<Reader, Writer> {
     this.name = parts.name
     this.version = parts.version
     this.stored = fixed(parts.stored)
+    this.older = fixed(unbroken(parts))
     this.confirm = parts.confirm
     this.#again = parts.again
     this.#own = parts.own
@@ -155,7 +160,7 @@ export type ListedEdit<Reader, Writer> = Step<Reader, Writer> & Pick<FinishedEdi
 export type ListedInverse<Reader, Writer> = Step<Reader, Writer> & { readonly kind: 'inverse' }
 export type InputOf<E> = E extends { readonly [types]: { readonly input: infer I } } ? I : never
 
-type Judged<Reader, Writer extends Reader, Name extends string, Stored, Reason extends string> = Pick<EditDefinition<Reader, Writer, Name, never, Stored, Reason>, 'name' | 'version' | 'stored' | 'refuses' | 'check' | 'touches' | 'apply'>
+type Judged<Reader, Writer extends Reader, Name extends string, Stored, Reason extends string> = Pick<EditDefinition<Reader, Writer, Name, never, Stored, Reason>, 'name' | 'version' | 'stored' | 'older' | 'refuses' | 'check' | 'touches' | 'apply'>
 
 function parts<Reader, Writer extends Reader, Name extends string, Stored, Reason extends string>(d: Judged<Reader, Writer, Name, Stored, Reason>): StepParts<Reader, Writer> {
   const confirm = (state: Reader, recorded: unknown, settled = state): Prepared<Writer> | Refusal => {
@@ -164,7 +169,7 @@ function parts<Reader, Writer extends Reader, Name extends string, Stored, Reaso
     const said = frozen(stored.data)
     return d.check(settled, said) ?? new PreparedEdit<Writer>(d.name, d.version, said, d.touches(state, said), (file) => d.check(file, said) ?? d.apply(file, said))
   }
-  return { name: d.name, version: d.version, stored: d.stored, confirm, again: (file, recorded) => d.apply(file, d.stored.parse(recorded)), own: (recorded) => frozen(d.stored.parse(recorded)) }
+  return { name: d.name, version: d.version, stored: d.stored, older: d.older ?? [], confirm, again: (file, recorded) => d.apply(file, d.stored.parse(recorded)), own: (recorded) => frozen(d.stored.parse(recorded)) }
 }
 
 const tooMuch = (): Refusal<'invalid'> => refuse('invalid', 'That is more than one edit can hold. Send it in several smaller ones')
@@ -196,7 +201,7 @@ const preparedThrough = <Writer, OwnWriter>(ready: Prepared<OwnWriter>, write: (
   new PreparedEdit<Writer>(ready.edit, ready.version, ready.recorded, ready.touches, (file) => { const undo = ready.run(write(file)); return isRefusal(undo) ? undo : sameUndo<Writer, OwnWriter>(undo) })
 function partsThrough<Reader, Writer extends Reader, OwnReader, OwnWriter>(step: Step<OwnReader, OwnWriter>, through: Through<Reader, Writer, OwnReader, OwnWriter>): StepParts<Reader, Writer> {
   return {
-    name: step.name, version: step.version, stored: step.stored, own: (recorded) => Step.own(step, recorded), again: (file, recorded) => sameUndo<Writer, OwnWriter>(replay(step, through.write(file), recorded)),
+    name: step.name, version: step.version, stored: step.stored, older: step.older, own: (recorded) => Step.own(step, recorded), again: (file, recorded) => sameUndo<Writer, OwnWriter>(replay(step, through.write(file), recorded)),
     confirm: (state, recorded, settled) => {
       const own = through.read(state), ready = step.confirm(own, recorded, settled === undefined ? own : through.read(settled))
       return isRefusal(ready) ? ready : preparedThrough(ready, through.write)

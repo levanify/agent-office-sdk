@@ -4,7 +4,7 @@ import type { z } from 'zod'
 import { orderOf } from './assembled.ts'
 import { base64, fromBase64 } from './base64.ts'
 import { Packed, type ChartFiles } from './chart-files.ts'
-import { unnamedPrefix } from './extensions.ts'
+import { carryingNames } from './extensions.ts'
 import { kindRules } from './chart-rules.data.ts'
 import { byPlace, byRow, marksGone, rowsIn, type RowsOfSeries } from './marks-by-row.ts'
 
@@ -54,7 +54,7 @@ const wholeChart = (e: Element): readonly Piece[] => [{ at: UserText.parse(whole
 function piecesBetween(before: Element, after: Element): readonly Piece[] {
   if (!sameRoot(before, after)) return wholeChart(after)
   const found: Piece[] = []
-  for (const piece of differences(before, after, '')) { if (piece === whole || (piece.xml !== undefined && unnamedPrefix(readXml(piece.xml), before) !== undefined)) return wholeChart(after); found.push(piece) }
+  for (const piece of differences(before, after, '')) { if (piece === whole) return wholeChart(after); found.push(piece) }
   return same({ ...withPieces(before, found), attributes: after.attributes }, after) ? found : wholeChart(after)
 }
 
@@ -63,7 +63,7 @@ const numberOf = (e: Element): number => Number(attribute(child(e, 'c:idx'), 'va
 function placed(parent: Element, added: readonly Element[], group: string | undefined): Element {
   if (added.length === 0) return parent
   const order = parent.name === 'c:plotArea' ? ['c:dTable', 'c:spPr', 'c:extLst'] : rankIn(parent.name, group), ranks = new Map(order.map((name, i) => [name, i])), rank = (e: Element): number => ranks.get(e.name) ?? -1
-  const waiting = added.toSorted((a, b) => rank(a) - rank(b) || (a.name === b.name ? numberOf(a) - numberOf(b) : 0)), list: Element[] = []
+  const waiting = added.toSorted((a, b) => (rank(a) === rank(b) && a.name === b.name ? numberOf(a) - numberOf(b) : rank(a) - rank(b))), list: Element[] = []
   let at = 0
   const isFirst = (e: Element): boolean => parent.name === 'c:plotArea' && e.name === 'c:layout'
   for (const e of elementsOf(parent)) {
@@ -95,7 +95,7 @@ function withPieces(tree: Element, pieces: readonly Piece[]): Element {
 
 const sameBytes = (a: Uint8Array | undefined, b: Uint8Array | undefined): boolean => a === b || (a !== undefined && b !== undefined && a.length === b.length && a.every((n, i) => n === b[i]))
 const sameTree = (a: Element | undefined, b: Element | undefined): boolean => a === b || (a !== undefined && b !== undefined && same(a, b))
-const named = (before: Element, after: Element): readonly Piece[] => (before === after ? [] : piecesBetween(byRow(before, rowsIn(before)), byRow(after, rowsIn(after))))
+const named = (before: Element, after: Element): readonly Piece[] => (before === after ? [] : piecesBetween(byRow(carryingNames(before), rowsIn(before)), byRow(carryingNames(after), rowsIn(after))))
 export function changeBetween(before: ChartFiles, after: ChartFiles): ChartChange {
   const workbook = !sameBytes(before.workbook, after.workbook), overlay = !sameTree(before.overlay, after.overlay)
   return {

@@ -1,5 +1,5 @@
 import { drawChart, plainTheme, type FontBook, type Frame } from '@office/draw'
-import { chartFor, colourOf, grids, hasOwnColours, randomDrawing, type Cell, type Drawing, type Limits } from './random-charts.ts'
+import { chartFor, colourOf, grids, hasOwnColours, isLined, randomDrawing, type Cell, type Drawing, type Limits } from './random-charts.ts'
 import { corners, readAxis, seenIn, type DrawnPath, type DrawnText, type Place, type ReadAxis, type Seen } from './drawn-marks.ts'
 
 export interface Proof { readonly seed: number; readonly said: string; readonly wrong: readonly string[]; readonly refused: string | undefined; readonly measured: boolean }
@@ -65,7 +65,7 @@ function labelFaults(seen: Seen, marks: readonly Mark[], far: (text: DrawnText, 
   return [...wrong, ...left.map((t) => `the label ${t.text} at ${Math.round(t.x)}, ${Math.round(t.y)} has no mark`)]
 }
 
-interface Sheet { readonly d: Drawing; readonly seen: Seen; readonly frame: Frame; readonly flat: boolean; readonly scales: readonly (Measured | undefined)[]; readonly along: (row: number) => number }
+interface Sheet { readonly d: Drawing; readonly seen: Seen; readonly frame: Frame; readonly flat: boolean; readonly scales: readonly (Measured | undefined)[]; readonly along: (row: number) => number; readonly widest: number }
 const middle = (at: number, from: number, to: number): boolean => at >= Math.min(from, to) - near && at <= Math.max(from, to) + near
 function barFaults({ d, seen, frame, flat, scales, along }: Sheet, only: readonly number[]): { readonly wrong: readonly string[]; readonly marks: readonly Mark[] } {
   const wrong: string[] = [], marks: Mark[] = [], parts = partsOf(d, true), { log } = d.values, slot = (flat ? frame.height : frame.width) / d.rows
@@ -95,7 +95,7 @@ function lineFaults(name: string, { d, seen, frame }: Sheet, i: number, spots: r
   const wrong: string[] = [], pieces: Spot[][] = [[]], own: readonly DrawnPath[] = seen.paths.filter((p) => p.stroke === colourOf(i) && p.clip !== undefined)
   for (const s of spots) if (s === 'gap') pieces.push([]); else pieces.at(-1)?.push(s)
   const wanted = pieces.filter((p) => p.length > 1), drawn = own.flatMap((p) => corners(p.path))
-  if (wanted.length !== drawn.length || wanted.some((w, n) => w.length !== drawn[n]?.length || w.some((p, k) => { const at = drawn[n]?.[k]; return at === undefined || !same(at, p) }))) wrong.push(`${name} ${i + 1} goes through ${JSON.stringify(drawn).slice(0, 300)}, and not through ${JSON.stringify(wanted).slice(0, 300)}`)
+  if (isLined(d) && (wanted.length !== drawn.length || wanted.some((w, n) => w.length !== drawn[n]?.length || w.some((p, k) => { const at = drawn[n]?.[k]; return at === undefined || !same(at, p) })))) wrong.push(`${name} ${i + 1} goes through ${JSON.stringify(drawn).slice(0, 300)}, and not through ${JSON.stringify(wanted).slice(0, 300)}`)
   const all = pieces.flat(), marks = all.filter((p) => inside(p, frame, edge)).map((p) => ({ value: p.value, at: p, sure: inside(p, frame, -edge) && p !== all.at(-1) })), dots = seen.paths.filter((p) => p.fill === colourOf(i) && p.clip === undefined).map((p) => ({ x: p.box.x + p.box.width / 2, y: p.box.y + p.box.height / 2 }))
   if (d.markers && d.kind !== 'combo' && marks.some((m) => m.sure && !dots.some((dot) => same(dot, m.at)))) wrong.push(`a marker of ${name} ${i + 1} is missing`)
   if (dots.some((dot) => !marks.some((m) => same(dot, m.at)))) wrong.push(`${name} ${i + 1} has a marker where it has no point`)
@@ -115,26 +115,26 @@ function areaFaults({ d, seen, scales, along }: Sheet, i: number): { readonly wr
   }
   return { wrong, marks }
 }
-function bubbleFaults({ d, seen, frame }: Sheet, i: number, spots: readonly (Spot | 'gap')[], sizes: readonly number[]): { readonly wrong: readonly string[]; readonly marks: readonly Mark[] } {
-  const wrong: string[] = [], most = Math.max(...d.sizes.flat()), widest = Math.min(frame.width, frame.height) / 8, shown = spots.flatMap((s, row) => (s === 'gap' || (sizes[row] ?? 0) <= 0 ? [] : [{ s, r: Math.sqrt((sizes[row] ?? 0) / most) * widest }])), drawn = seen.paths.filter((p) => p.fill === colourOf(i))
+function bubbleFaults({ d, seen, frame, widest }: Sheet, i: number, spots: readonly (Spot | 'gap')[], sizes: readonly number[]): { readonly wrong: readonly string[]; readonly marks: readonly Mark[] } {
+  const wrong: string[] = [], most = Math.max(...d.sizes.flat()), shown = spots.flatMap((s, row) => (s === 'gap' || (sizes[row] ?? 0) <= 0 ? [] : [{ s, r: Math.sqrt((sizes[row] ?? 0) / most) * widest }])), drawn = seen.paths.filter((p) => p.fill === colourOf(i))
   for (const { s, r } of shown) if (inside(s, frame, -edge) && !drawn.some(({ box }) => same({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, s) && Math.abs(box.width / 2 - r) < near)) wrong.push(`the bubble ${s.value} of series ${i + 1} is missing or has another size`)
   if (drawn.length > shown.filter(({ s }) => inside(s, frame, edge)).length) wrong.push(`series ${i + 1} has a bubble too many`)
-  return { wrong, marks: shown.filter(({ s }) => inside(s, frame, edge)).map(({ s }) => ({ value: s.value, at: s, sure: inside(s, frame, -edge) })) }
+  return { wrong, marks: shown.filter(({ s }) => inside(s, frame, edge)).map(({ s, r }) => ({ value: s.value, at: { x: s.x + r + 2, y: s.y }, sure: inside(s, frame, -edge) })) }
 }
 
-function measuredFaults(d: Drawing, seen: Seen, frame: Frame): { readonly wrong: readonly string[]; readonly measured: boolean } {
+function measuredFaults(d: Drawing, seen: Seen, frame: Frame, share: number): { readonly wrong: readonly string[]; readonly measured: boolean } {
   const flat = d.kind.endsWith('bar'), dots = d.kind === 'scatter' || d.kind === 'bubble', areas = d.kind.endsWith('area'), percent = d.kind.startsWith('percent'), wrong: string[] = [], bottom = frame.y + frame.height, right = frame.x + frame.width
   const yAxis = readAxis(seen, 'y', !flat), xAxis = readAxis(seen, 'x', false), zAxis = readAxis(seen, 'z', true), y = measure(yAxis, d.values, flat ? frame.x : frame.y, flat ? right : bottom), x = measure(xAxis, d.across, frame.x, right), z = measure(zAxis, {}, frame.y, bottom)
   if (y === undefined || (dots && x === undefined) || (d.kind === 'combo' && d.second && z === undefined)) return { wrong, measured: false }
   const bars = d.kind === 'column' || d.kind === 'bar' || /_(column|bar)$/.test(d.kind), parts = partsOf(d, bars), fits = (log: number | undefined) => (v: number): boolean => log === undefined || v > 0
   const along = (row: number): number => { const at = (row + 0.5) / d.rows, turned = d.turnedRound ? 1 - at : at; return flat ? bottom - turned * frame.height : frame.x + turned * frame.width }
-  const scales = d.series.map((_, i) => (d.kind === 'combo' && i === 1 && d.second ? z : y)), sheet: Sheet = { d, seen, frame, flat, scales, along }, reach = (some: readonly Parts[], isLine: boolean): readonly number[] => some.flat().flatMap((p) => (typeof p === 'string' ? [] : isLine ? [p.to] : d.values.log === undefined ? [p.from, p.to] : [p.to])).filter(fits(d.values.log))
+  const scales = d.series.map((_, i) => (d.kind === 'combo' && i === 1 && d.second ? z : y)), sheet: Sheet = { d, seen, frame, flat, scales, along, widest: Math.min(frame.width, frame.height) / 8 * share / 100 }, reach = (some: readonly Parts[], isLine: boolean): readonly number[] => some.flat().flatMap((p) => (typeof p === 'string' ? [] : isLine ? [p.to] : d.values.log === undefined ? [p.from, p.to] : [p.to])).filter(fits(d.values.log))
   if (dots) {
     const points = d.series.map((s, i) => s.map((v, row) => ({ v: said(v, d, false), x: d.x[i]?.[row] ?? 0, row }))), kept = points.flat().filter((p) => typeof p.v === 'number')
     wrong.push(...axisFaults('y', yAxis, d.values, kept.flatMap((p) => (typeof p.v === 'number' ? [p.v] : [])).filter(fits(d.values.log)), y, frame.height, false), ...axisFaults('x', xAxis, d.across, kept.map((p) => p.x).filter(fits(d.across.log)), x ?? y, 0, false))
     const all = points.map((list, i) => { const spots = list.flatMap((p): readonly (Spot | 'gap')[] => (p.v === 'passed' ? (d.kind === 'bubble' ? ['gap'] : []) : p.v === 'gap' || !fits(d.values.log)(p.v) || !fits(d.across.log)(p.x) ? ['gap'] : [{ x: (x ?? y).place(p.x), y: y.place(p.v), value: p.v}])); return d.kind === 'bubble' ? bubbleFaults(sheet, i, spots, d.sizes[i] ?? []) : lineFaults('series', sheet, i, spots) })
-    const far = (t: DrawnText, at: Place): boolean => Math.abs(t.y - low - at.y) > 3 || t.x < at.x || t.x - at.x > t.width / 2 + 8 + (d.kind === 'bubble' ? Math.min(frame.width, frame.height) / 8 : 0)
-    return { wrong: [...wrong, ...all.flatMap((a) => a.wrong), ...labelFaults(seen, all.flatMap((a) => a.marks), far)], measured: true }
+    const begins = { ...seen, texts: seen.texts.map((t) => ({ ...t, x: t.x - t.width / 2 })) }, far = (t: DrawnText, at: Place): boolean => Math.abs(t.y - low - at.y) > 3 || (d.kind === 'bubble' ? Math.abs(t.x - at.x) > 1 : t.x < at.x || t.x - at.x > 8)
+    return { wrong: [...wrong, ...all.flatMap((a) => a.wrong), ...labelFaults(begins, all.flatMap((a) => a.marks), far)], measured: true }
   }
   const lineAt = (i: number): readonly (Spot | 'gap')[] => (partsOf(d, false)[i] ?? []).flatMap((p, row): readonly (Spot | 'gap')[] => (p === 'passed' ? [] : p === 'gap' || ((i === 0 || !d.second || d.kind !== 'combo') && !fits(d.values.log)(p.to)) ? ['gap'] : [{ x: d.kind === 'combo' && d.second ? frame.x + (row + 0.5) / d.rows * frame.width : along(row), y: (scales[i] ?? y).place(p.to), value: p.value}]))
   if (d.kind === 'combo') {
@@ -160,8 +160,8 @@ export function prove(seed: number, fonts: FontBook, change?: Partial<Drawing>):
   if (!seen.numbers.every((n) => Number.isFinite(n) && Math.abs(n) < 1e10)) wrong.push(`a coordinate is ${String(seen.numbers.find((n) => !Number.isFinite(n) || Math.abs(n) >= 1e10))}`)
   const room = 60, loose = seen.paths.find((p) => p.clip === undefined && !(inside(p.box, whole, room) && inside({ x: p.box.x + p.box.width, y: p.box.y + p.box.height }, whole, room)))
   if (loose !== undefined && wrong.length === 0) wrong.push(`drawn outside the chart, and not cut off: ${loose.path.slice(0, 200)}`)
-  const isBubble = d.kind === 'bubble', clip = seen.paths.find((p) => p.clip !== undefined)?.clip, frame = isBubble ? betweenLines(seen) : clip === undefined ? undefined : { x: clip.x + 1, y: clip.y + 1, width: clip.width - 2, height: clip.height - 2 }
+  const isBubble = d.kind === 'bubble', clip = seen.paths.find((p) => p.clip !== undefined)?.clip, frame = isBubble || d.kind === 'scatter' ? betweenLines(seen) : clip === undefined ? undefined : { x: clip.x + 1, y: clip.y + 1, width: clip.width - 2, height: clip.height - 2 }
   if (clip !== undefined && !isBubble && !(inside(clip, whole, 10) && inside({ x: clip.x + clip.width, y: clip.y + clip.height }, whole, 10))) wrong.push(`the plot stands outside the chart: ${JSON.stringify(clip)}`)
-  const closer = wrong.length > 0 || frame === undefined || !hasOwnColours(d) ? { wrong: [], measured: false } : measuredFaults(d, seen, frame)
+  const closer = wrong.length > 0 || frame === undefined || !hasOwnColours(d) ? { wrong: [], measured: false } : measuredFaults(d, seen, frame, chart.spec.plot.kind === 'dots' ? chart.spec.plot.scale ?? 100 : 100)
   return { seed, said: about, wrong: [...wrong, ...closer.wrong], refused: undefined, measured: closer.measured }
 }

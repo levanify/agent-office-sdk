@@ -1,6 +1,6 @@
 import { addChart, type Chart, type ChartKind, ChartShelf, openChart, seededNumbers, setAxis, setChartStyle, setChartText, setSeries, shelfContext, type WritesCharts } from '@office/draw'
 import { isRefusal } from '@office/core'
-import type { Element } from '@office/ooxml'
+import { element, type Element } from '@office/ooxml'
 import { Choices } from './chart-chains.ts'
 
 export type Cell = number | null | 'error'
@@ -32,6 +32,9 @@ export function randomDrawing(seed: number): Drawing {
   return { kind, rows, series, x, sizes, width: c.one([480, 480, 480, 300, 120, 900, 2_000, 40, 9]), height: c.one([288, 288, 288, 160, 90, 500, 1_500, 32, 9]), blanks: c.one(['gap', 'gap', 'zero', 'joined']), values: limits(c, series.flat(), true), across: dots ? limits(c, x.flat(), true) : {}, turnedRound: !dots && c.chance(0.15), second: c.chance(0.15), markers: c.chance(0.4) }
 }
 
+export const isLined = (d: Drawing): boolean => d.kind !== 'scatter' || d.second || !d.markers
+const inked = (e: Element, colour: string): Element => ({ ...e, children: e.children.map((child) => (typeof child === 'string' ? child : child.name === 'a:ln' ? element('a:ln', { w: '28575' }, [element('a:solidFill', {}, [element('a:srgbClr', { val: colour.slice(1) })])]) : child)) })
+const lined = (e: Element, series = -1): Element => ({ ...e, children: e.children.map((child, i) => (typeof child === 'string' ? child : child.name === 'c:ser' ? lined(child, e.children.slice(0, i).filter((c) => typeof c !== 'string' && c.name === 'c:ser').length) : child.name === 'c:spPr' && series >= 0 ? inked(child, colourOf(series)) : child.name === 'c:marker' ? child : lined(child))) })
 const mended = (e: Element): Element => ({ ...e, children: e.name === 'c:v' && e.children[0] === String(faulty) ? ['#N/A'] : e.children.map((child) => (typeof child === 'string' ? child : mended(child))) })
 interface Edit { readonly prepare: typeof addChart.prepare }
 export function chartFor(d: Drawing): Chart | string {
@@ -40,12 +43,12 @@ export function chartFor(d: Drawing): Chart | string {
   const data = dots ? { points: filled.map((y, i) => ({ name: names[i], x: d.x[i], y, size: d.kind === 'bubble' ? d.sizes[i] : undefined })) } : { labels: Array.from({ length: d.rows }, (_, i) => `L${i + 1}`), series: filled.map((values, i) => ({ name: names[i], values })) }
   const steps: readonly (readonly [Edit, object])[] = [
     [addChart, { on: 'page', kind: d.kind, data }], [setChartText, { title: null, legend: null, ...(['bridge', 'football_field', 'growth_line', 'stacked_with_totals'].includes(d.kind) ? {} : { labels: { shows: ['value'], format: '"v"General', words: { size: 2 } } }) }], [setChartStyle, { blanks: d.blanks }],
-    ...(round ? [] : [[setAxis, { axis: dots ? 'y' : 'values', format: axisFormat('y', d.series.flat()), gridlines: grids.y, ...d.values }], [setAxis, dots ? { axis: 'x', format: axisFormat('x', d.x.flat()), gridlines: grids.x, ...d.across } : { axis: 'labels', backwards: d.turnedRound }]] as const),
+    ...(round ? [] : [[setAxis, { axis: dots ? 'y' : 'values', shown: true, labels: 'low', format: axisFormat('y', d.series.flat()), gridlines: grids.y, ...d.values }], [setAxis, dots ? { axis: 'x', format: axisFormat('x', d.x.flat()), gridlines: grids.x, ...d.across } : { axis: 'labels', backwards: d.turnedRound }]] as const),
     ...(hasOwnColours(d) ? names.map((series, i) => [setSeries, { series, colour: colourOf(i), ...(d.kind === 'line' || d.kind === 'scatter' ? { markers: d.markers ? 'square' : 'none' } : {}), ...(d.kind === 'combo' && i === 1 ? { axis: d.second ? 'second' : 'first' } : {}) }] as const) : []),
     ...(d.kind === 'combo' && d.second ? [[setAxis, { axis: 'second_values', format: axisFormat('z', d.series[1] ?? []), gridlines: grids.z }] as const] : []),
   ]
   for (const [edit, input] of steps) { const refused = go(edit, input); if (refused !== undefined) return refused }
-  const files = shelf.charts.files(shelf.names[0] ?? ''), opened = files === undefined ? undefined : openChart({ ...files, xml: mended(files.xml) })
+  const files = shelf.charts.files(shelf.names[0] ?? ''), opened = files === undefined ? undefined : openChart({ ...files, xml: mended(d.kind === 'scatter' && isLined(d) ? lined(files.xml) : files.xml) })
   return opened?.kind === 'editable' ? opened.chart : 'cannot be read'
 }
 export const hasOwnColours = ({ kind }: Drawing): boolean => !['pie', 'doughnut', 'bridge', 'football_field', 'stacked_with_totals', 'growth_line'].includes(kind)

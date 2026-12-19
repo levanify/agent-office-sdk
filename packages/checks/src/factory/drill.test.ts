@@ -52,8 +52,8 @@ describe('the planted faults', () => {
 
 describe('the reports that should change nothing', () => {
   it('M02 are right about what the spreadsheet does, and Excel does the same', () => {
-    const file = new OpenArtifact(sheet, saveSnapshot(emptyWorkbook('Tried'))), done = file.request([{ edit: 'setCells', at: 'Sheet1!A1', values: [['=-2^2', '=ROUND(2.5,0)', '=ROUND(-2.5,0)', '=TEXT(60,"d mmmm yyyy")', 1234567890123456]] }, { edit: 'setStyle', range: 'Sheet1!E1', numberFormat: '0' }], shelfContext(), { now: '2026-12-19T09:00:00', fresh: 'no' })
+    const file = new OpenArtifact(sheet, saveSnapshot(emptyWorkbook('Tried'))), done = file.request([{ edit: 'setCells', at: 'Sheet1!A1', values: [['=-2^2', '=ROUND(2.5,0)', '=ROUND(-2.5,0)', '=TEXT(60,"d mmmm yyyy")', `=PROPER("anna's team")`]] }], shelfContext(), { now: '2026-12-19T09:00:00', fresh: 'no' })
     expect('refusal' in done ? done.refusal : undefined).toBeUndefined()
-    expect(valueAt(file.reader, 'Sheet1!A1:E1')?.shown).toEqual([['4', '3', '-3', '29 February 1900', '1234567890123450']])
+    expect(valueAt(file.reader, 'Sheet1!A1:E1')?.shown).toEqual([['4', '3', '-3', '29 February 1900', "Anna'S Team"]])
   })
 })

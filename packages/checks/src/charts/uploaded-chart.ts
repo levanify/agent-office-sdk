@@ -12,7 +12,7 @@ interface Kind<Reader, Writer extends Reader> {
   readonly read: (bytes: Uint8Array) => Writer
   readonly write: (reader: Reader) => Uint8Array
   readonly charts: (reader: Reader) => Pick<HasCharts['charts'], 'find' | 'files'>
-  readonly names: readonly [string, ...string[]]
+  readonly names: readonly [string, ...(readonly string[])]
   readonly ready: readonly RawEdit[]
   readonly place: object
 }

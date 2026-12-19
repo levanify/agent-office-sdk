@@ -9,7 +9,7 @@ import { keepsFolder } from '../gate/before.ts'
 import { idFrom, type Report } from '../reports/form.ts'
 import { damagesIn, type Damage, type Tried } from './damage.ts'
 import { measuresIn, Night, worse, type Measure, type Worse } from './measures.ts'
-import { seeds, type Needs, type Step } from './steps.data.ts'
+import { seed, seeds, type Needs, type Step } from './steps.data.ts'
 
 export type State = 'passed' | 'FAILED' | 'not decided' | 'not run'
 export interface Done { readonly step: Step; readonly state: State; readonly minutes: number; readonly why: string; readonly measures: readonly Measure[] }
@@ -24,11 +24,12 @@ export async function lacking(repository: string, needs: readonly Needs[]): Prom
   return missing
 }
 const withoutWords = (step: string, measures: readonly Measure[]): readonly Measure[] => measures.map((m) => ({ ...m, name: `${step}: the measure ${createHash('sha256').update(m.name).digest('hex').slice(0, 8)}, whose words stay in the log` }))
-const threeSeeds = (day: string): string => [1, 2, 3].map((n) => String(Number(day.replaceAll('-', '')) * 10 + n)).join(',')
+const numberOf = (day: string): number => Number(day.replaceAll('-', '')), fillIn = (word: string, day: string): string => (word === seeds ? [1, 2, 3].map((n) => String(numberOf(day) * 10 + n)).join(',') : word === seed ? String(numberOf(day)) : word)
+export const commandOn = (day: string, { command }: Step): readonly string[] => command.map((word) => fillIn(word, day))
 export async function runStep(repository: string, step: Step, folder: string, day: string): Promise<Done> {
   const missing = await lacking(repository, step.needs), log = join(folder, `${step.name}.log`)
   if (missing.length > 0) return { step, state: 'not run', minutes: 0, measures: [], why: `It needs ${missing.join(' and ')}` }
-  const from = Date.now(), { code, out, tookTooLong } = await run(process.execPath, step.command.map((word) => (word === seeds ? threeSeeds(day) : word)), { in: repository, minutes: step.minutes }), minutes = Math.round((Date.now() - from) / 6_000) / 10
+  const from = Date.now(), { code, out, tookTooLong } = await run(process.execPath, commandOn(day, step), { in: repository, minutes: step.minutes }), minutes = Math.round((Date.now() - from) / 6_000) / 10
   await writeFile(log, out)
   const state = code === 0 ? 'passed' : code === 2 && step.measures === true ? 'not decided' : 'FAILED', last = out.trim().split('\n').slice(-12).join('\n').slice(-1_500)
   return { step, state, minutes, measures: step.measures !== true ? [] : step.speaksOfModels === true ? withoutWords(step.name, measuresIn(step.name, out)) : measuresIn(step.name, out), why: state === 'passed' ? '' : tookTooLong ? `It was stopped after ${step.minutes} minutes` : step.speaksOfModels === true ? `Its words may speak of licensed models, so they stay in ${log}` : last }
@@ -54,7 +55,7 @@ export async function damagesSince(repository: string, since: string, commit: st
 const fromRun = (day: string, did: string, expected: string, happened: string): Report => ({ id: idFrom(day, did), sender: 'nightly run', did, expected, happened, crashed: false, serious: null, file: null, fromOutside: false, lookedAt: true })
 export function reportsOf(day: string, done: readonly Done[], slower: readonly Worse[], unnoticed: readonly Tried[]): readonly Report[] {
   return [
-    ...done.filter((d) => d.state === 'FAILED').map(({ step, why }) => fromRun(day, `Nightly step ${step.name}: node ${step.command.join(' ')}`, step.does, why === '' ? 'It failed and said nothing' : why)),
+    ...done.filter((d) => d.state === 'FAILED').map(({ step, why }) => fromRun(day, `Nightly step ${step.name}: node ${commandOn(day, step).join(' ')}`, step.does, why === '' ? 'It failed and said nothing' : why)),
     ...(slower.length === 0 ? [] : [fromRun(day, 'Nightly measures compared with earlier nights', 'Nothing gets slower or larger', slower.slice(0, 20).map((w) => `${w.name}: ${w.was} ${w.unit}, now ${w.now} ${w.unit}, since ${w.since}`).join('\n').slice(0, 3_900))]),
     ...(unnoticed.length === 0 ? [] : [fromRun(day, 'Nightly damage done to the code on purpose', 'A case notices each damage', unnoticed.map(({ damage: d }) => `${d.file}:${d.line} with ${d.now} in place of ${d.was.slice(0, 80)}`).join('\n').slice(0, 3_900))]),
   ]

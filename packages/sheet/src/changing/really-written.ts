@@ -3,10 +3,11 @@ import { columnLetters, type Box } from '../model/address.ts'
 import { boxIn, contains, crosses } from '../model/boxes.ts'
 import type { Area, Cell } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
-import { placeOfArea, placeOfCell, placeOfNote, placeOfRows, placeOfTable } from '../model/place.ts'
+import { placeOfArea, placeOfCell, placeOfNote, placeOfRows, placeOfTable, readAreaName } from '../model/place.ts'
+import { largest } from '../model/extremes.ts'
+import { tableBoxes } from '../model/table-area.ts'
 import { boxAt } from '../model/source-pieces.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import { spotAt } from '../read/places.ts'
 import { heldOn, whyTogether, type Held } from './kept-apart.ts'
 import type { OpenSheet } from './on-the-rich-workbook.ts'
 
@@ -64,14 +65,18 @@ export function unsaidWrites({ edit, change, before, after }: Happened): readonl
 }
 
 interface Named { readonly sheet: SheetId; readonly box: Box }
+function namedAt(book: WorkbookReader, said: string): Named | undefined {
+  const table = book.sheets.flatMap((sheet) => tableBoxes(sheet).flatMap(({ table: { name }, box }) => (name.toLowerCase() === said.toLowerCase() ? [{ sheet: sheet.id, box }] : [])))[0], at = book.anchorFor(said), alone = book.sheetNamed(said), sheet = at === undefined ? undefined : book.sheets.find((s) => s.id === readAreaName(at)?.sheet), box = at === undefined || sheet === undefined ? undefined : boxAt(sheet, at)
+  return table ?? (alone !== undefined ? { sheet: alone.id, box: { fromRow: 1, fromColumn: 1, toRow: alone.used.rows, toColumn: alone.used.columns } } : sheet === undefined || box === undefined ? undefined : { sheet: sheet.id, box })
+}
 const sizedBy = (edit: RawEdit, book: WorkbookReader): { readonly rows: number; readonly columns: number } => {
-  const values: unknown = edit['values'], from = typeof edit['from'] === 'string' ? spotAt(book, edit['from'])?.box : undefined
-  if (Array.isArray(values)) return { rows: values.length, columns: Math.max(1, ...values.map((v: unknown) => (Array.isArray(v) ? v.length : 1))) }
+  const values: unknown = edit['values'], from = typeof edit['from'] === 'string' ? namedAt(book, edit['from'])?.box : undefined
+  if (Array.isArray(values)) return { rows: values.length, columns: largest(values.map((v: unknown) => (Array.isArray(v) ? v.length : 1)), 1) }
   return from === undefined ? { rows: 1, columns: 1 } : { rows: from.toRow - from.fromRow + 1, columns: from.toColumn - from.fromColumn + 1 }
 }
 function namedBy(edit: RawEdit, book: WorkbookReader): readonly Named[] {
   const { rows, columns } = sizedBy(edit, book)
-  return Object.values(edit).flatMap((value) => { const spot = typeof value === 'string' ? spotAt(book, value) ?? spotAt(book, `${value}:${value.slice(value.lastIndexOf('!') + 1)}`) : undefined; return spot === undefined ? [] : [{ sheet: spot.sheet.id, box: { ...spot.box, toRow: Math.max(spot.box.toRow, spot.box.fromRow + rows - 1), toColumn: Math.max(spot.box.toColumn, spot.box.fromColumn + columns - 1) } }] })
+  return Object.values(edit).flatMap((value) => { const spot = typeof value === 'string' ? namedAt(book, value) ?? namedAt(book, `${value}:${value.slice(value.lastIndexOf('!') + 1)}`) : undefined; return spot === undefined ? [] : [{ sheet: spot.sheet, box: { ...spot.box, toRow: Math.max(spot.box.toRow, spot.box.fromRow + rows - 1), toColumn: Math.max(spot.box.toColumn, spot.box.fromColumn + columns - 1) } }] })
 }
 const numbersIn = (book: WorkbookReader): ReadonlyMap<string, number> => {
   const found = new Map<string, number>()

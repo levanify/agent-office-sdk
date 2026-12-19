@@ -18,6 +18,7 @@ export class LivePerson {
   readonly #line: Line
   #waiting: readonly ((message: FromServer) => boolean)[] = []
   #read = 0
+  #atNext: readonly (() => void)[] = []
   constructor(open: (hear: (text: string) => void) => Line) { this.#line = open((text) => { this.#hear(FromServer.parse(JSON.parse(text))) }) }
   get heard(): readonly FromServer[] { return this.#heard }
   say(message: FromBrowser): void { this.#line.send(JSON.stringify(message)) }
@@ -32,8 +33,18 @@ export class LivePerson {
       this.#waiting = [...this.#waiting, (message) => { const found = pick(message); if (found !== undefined) resolve(found); return found !== undefined }]
     })
   }
+  async untilHeard<T>(find: (heard: readonly FromServer[]) => T | undefined): Promise<T> {
+    for (;;) {
+      const found = find(this.#heard)
+      if (found !== undefined) return found
+      await new Promise<void>((go) => { this.#atNext = [...this.#atNext, go] })
+    }
+  }
   #hear(message: FromServer): void {
     this.#heard.push(message)
+    const waiting = this.#atNext
+    this.#atNext = []
+    for (const go of waiting) go()
     const first = this.#waiting.find((isFor) => isFor(message))
     if (first === undefined) return
     this.#waiting = this.#waiting.filter((w) => w !== first)
