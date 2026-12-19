@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { bytesOfText, escapeText, OfficePackage, packFiles } from '@office/ooxml'
 import { fileFormula, readFormula } from '../../sheet/src/calculator/formula-text.ts'
+import { tokensIn } from '../../sheet/src/calculator/formula-tokens.ts'
 import { functionNames } from '../../sheet/src/calculator/function-list.ts'
 import { functionCells } from '../../sheet/src/calculator/function-cells.data.ts'
 import { startCalculating } from '../../sheet/src/calculator/calculate.ts'
@@ -81,7 +82,8 @@ function fromExcel(path) {
   const answered = new Uint8Array(readFileSync(path)), by = /<(?:\w+:)?Application>([^<]*)</.exec(OfficePackage.open(answered).text('docProps/app.xml') ?? '')?.[1] ?? 'an unknown program'
   if (!/^Microsoft (?:Macintosh )?Excel$/.test(by)) throw new Error(`Excel did not save ${path}. It was ${by}, so these are not the answers of Excel`)
   const calls = (file) => { const { book } = readWorkbook(file, { title: 'Calls', zone: 'UTC' }), [sheet] = book.sheets; return all.map((_, i) => { const its = sheet.cell(i + 1, 26)?.formula; return its === undefined ? 'nothing' : formulaText(its, { sheet, book, row: i + 1, column: 26 }) }) }
-  const [asked, has] = [calls(bytes), calls(answered)], moved = asked.filter((f, i) => f !== has[i]).length
+  const canonical = (formula) => JSON.stringify(tokensIn(formula).map((token) => token.kind === 'number' ? Number(token.text) : token))
+  const [asked, has] = [calls(bytes), calls(answered)], moved = asked.filter((f, i) => f !== has[i] && canonical(f) !== canonical(has[i])).length
   if (moved > 0) throw new Error(`${moved} of ${all.length} calls in ${path} are not the ones that this version asks. Make the workbook again with --workbook and the same --seed`)
   return answered
 }
