@@ -9,6 +9,8 @@ import { Dialogs } from './dialogs.tsx'
 import { NotesBox } from './notes-box.tsx'
 import { Panels } from './panels.tsx'
 import { PasteWays } from './paste-ways.tsx'
+import { beginShow, Presenter, type Showing } from './presenter.tsx'
+import { PresentationSession } from './presentation-session.ts'
 import { Present } from './present.tsx'
 import { Questions } from './questions-shown.tsx'
 import { SlideArea } from './slide-area.tsx'
@@ -17,13 +19,15 @@ import { SlideStrip } from './slide-strip.tsx'
 import { StatusLine } from './status-line.tsx'
 import { Toolbar } from './toolbar.tsx'
 
-export interface DeckEditorInput { readonly host: FileHost<DeckReader>; readonly fonts: FontBook; readonly place?: string }
-function Opened({ host, fonts, place }: DeckEditorInput): ReactNode {
+export interface DeckEditorInput { readonly host: FileHost<DeckReader>; readonly fonts: FontBook; readonly place?: string; readonly presentation?: PresentationSession }
+function Opened({ host, fonts, place, presentation }: DeckEditorInput): ReactNode {
+  const [local] = useState(() => new PresentationSession()), session = presentation ?? local, [show, update] = useState<Showing>()
   const [view] = useState(() => new DeckView(host, fonts, new SlidePaint(), place)), id = useId(), { root } = view
   return <div ref={root} className="ao ao-deck" onKeyDown={(event) => { goRound(event, view.takeKeys) }}>
-    <Toolbar view={view} />
+    <Toolbar view={view} onPresent={() => { beginShow(view, session, update) }} />
+    {show === undefined ? null : <Presenter view={view} session={session} show={show} />}
     <div className="ao-deck-middle"><SlideStrip view={view} id={id} /><div className="ao-desk"><SlideArea view={view} /><PasteWays view={view} /><NotesBox view={view} /></div><Panels view={view} /></div>
     <StatusLine view={view} /><ContextMenus view={view} /><QuestionRoom keysAfterwards={view.keysAfterQuestion}><Dialogs view={view} /><Questions view={view} /></QuestionRoom><Present view={view} />
   </div>
 }
-export function DeckEditor({ host, fonts, place }: DeckEditorInput): ReactNode { return <Opened key={host.view().id} host={host} fonts={fonts} {...(place === undefined ? {} : { place })} /> }
+export function DeckEditor(input: DeckEditorInput): ReactNode { return <Opened key={input.host.view().id} {...input} /> }

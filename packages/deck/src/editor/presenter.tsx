@@ -1,0 +1,65 @@
+import { useState, type ReactNode } from 'react'
+import { isRefusal } from '@office/core'
+import { audienceWindow, Lifetime, Press, usePartOfFile, type Audience } from '@office/draw/editor'
+import { notesOf } from '../model/notes.ts'
+import type { DeckView } from './deck-view.ts'
+import type { PresentationSession, ShowCommand, ShowState } from './presentation-session.ts'
+import { presentedOn } from './presenting.ts'
+
+export interface Showing { readonly audience: Audience; readonly state: ShowState; readonly leave: () => void }
+export function beginShow(view: DeckView, session: PresentationSession, update: (show: Showing | undefined) => void): void {
+  const slides = view.deck.slides.filter((s) => view.deck.tree(s.path)?.attributes['show'] !== '0').map((s) => String(s.id))
+  const first = slides.includes(view.choice.slide) ? view.choice.slide : slides[0]
+  if (first === undefined || !view.canEdit) { view.say('Choose a visible slide in a deck you can edit'); return }
+  const leave = (): void => { const current = session.read(); if (!isRefusal(current)) session.send({ action: 'exit', revision: current.revision }) }
+  const audience = audienceWindow((key) => {
+    const current = session.read()
+    if (isRefusal(current)) return
+    const action = key === 'Escape' ? 'exit' : current.black ? 'show' : key === 'b' || key === '.' ? 'black' : key === 'ArrowLeft' || key === 'PageUp' ? 'previous' : 'next'
+    session.send({ action, revision: current.revision })
+  }, leave, () => { view.say('The audience window could not enter full screen') })
+  if (audience === undefined) { view.say('Allow the audience window to start Presenter view'); return }
+  let last = first
+  const life = new Lifetime(), detach = view.lifetime.until(life.close)
+  life.follow(view.host.subscribe, () => {
+    const current = view.deck.slides.filter((s) => view.deck.tree(s.path)?.attributes['show'] !== '0')
+    if (!view.canEdit || current.length !== slides.length || current.some((s, i) => s.id !== slides[i])) leave()
+  })
+  const release = session.begin(slides, first, (state) => {
+    if (state === undefined) { detach(); audience.close(); update(undefined); if (view.lifetime.open && view.deck.slides.some((s) => s.id === last)) view.showSlide(last); return }
+    last = state.slide
+    audience.show(view.deck.slides.findIndex((s) => s.id === last) + 1, state.black, presentedOn(view, last))
+    update({ state, audience, leave })
+  })
+  life.until(release)
+}
+const time = (ms: number): string => Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0')
+function Elapsed({ audience, view }: { readonly audience: Audience; readonly view: DeckView }): ReactNode {
+  const [elapsed, tick] = useState(0)
+  const [timer] = useState(() => () => view.lifetime.every(250, () => { tick(audience.elapsed()) }))
+  return <output ref={timer} aria-label="Elapsed time">{time(elapsed)}</output>
+}
+export function Presenter({ view, session, show }: { readonly view: DeckView; readonly session: PresentationSession; readonly show: Showing }): ReactNode {
+  const { state, audience, leave } = show
+  const [paused, pause] = useState(false)
+  const role = usePartOfFile(view.host, (f) => f.role), current = view.deck.slides.find((s) => s.id === state.slide)
+  const move = (action: Exclude<ShowCommand['action'], 'jump'>): void => { session.send({ action, revision: state.revision }) }
+  const number = (slide: string): number => view.deck.slides.findIndex((s) => s.id === slide) + 1
+  return <div className="ao-presenter" role="dialog" aria-label="Presenter view" onKeyDown={(event) => { event.stopPropagation(); if (event.key === 'Escape') leave() }}>
+    <div className="ao-row"><strong>Presenter view</strong><Elapsed view={view} audience={audience} />
+      <Press says={paused ? 'Resume timer' : 'Pause timer'} look="plain" onPress={() => { audience.pause(!paused); pause(!paused) }} />
+      <Press says="End show" look="plain" onPress={leave} />
+    </div>
+    <div className="ao-preview-pair">
+      <div><h3>Slide {number(state.slide)}{state.black ? ' · Black screen' : ''}</h3><canvas ref={presentedOn(view, state.slide)} /></div>
+      <div>{state.next === undefined ? <h3>Last slide</h3> : <><h3>Next · Slide {number(state.next)}</h3><canvas ref={presentedOn(view, state.next)} /></>}</div>
+    </div>
+    <div className="ao-row">
+      <Press says="Previous slide" off={state.previous === undefined} look="plain" onPress={() => { move('previous') }} />
+      <Press says="Next slide" off={state.next === undefined} look="main" onPress={() => { move('next') }} />
+      <Press says={state.black ? 'Show slide' : 'Black screen'} look="plain" onPress={() => { move(state.black ? 'show' : 'black') }} />
+    </div>
+    <section><h3>Speaker notes</h3><p>{current !== undefined && (role === 'owner' || role === 'editor') ? notesOf(view.deck, current.path) : ''}</p></section>
+    <small>Share only the Audience window. Click inside it to enter full screen.</small>
+  </div>
+}

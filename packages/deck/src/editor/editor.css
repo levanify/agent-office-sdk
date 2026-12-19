@@ -54,3 +54,11 @@
 .ao-present { position: fixed; z-index: 50; inset: 0; background: #000; cursor: none; outline: none !important; }
 .ao-present canvas { display: block; width: 100%; height: 100%; }
 .ao-present p { margin: 0; padding-top: 12px; text-align: center; color: #9aa1b2; }
+.ao-presenter { position: fixed; inset: 0; z-index: 51; display: flex; flex-direction: column; gap: 16px; padding: 24px; background: #f5f6f8; color: #212832; overflow: auto; }
+.ao-presenter .ao-row { gap: 12px; }
+.ao-presenter output { margin-left: auto; font: 24px ui-monospace, monospace; }
+.ao-presenter .ao-preview-pair { display: grid; gap: 24px; grid-template-columns: 3fr 2fr; }
+.ao-presenter canvas { background: black; display: block; width: 100%; aspect-ratio: 16 / 9; }
+.ao-presenter h3 { margin: 0 0 8px; font-size: 15px; }
+.ao-presenter section { background: white; padding: 18px; flex: 1; }
+.ao-presenter p { font-size: 21px; line-height: 1.5; white-space: pre-wrap; }

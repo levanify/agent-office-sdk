@@ -42,7 +42,7 @@ function Looks({ view }: Open): ReactNode {
   </>
 }
 const moved = [{ until: 2, names: ['left', 'centre', 'right', 'justify', 'bullets', 'numbers', 'indent', 'outdent'] }] as const
-export function Toolbar({ view }: Open): ReactNode {
+export function Toolbar({ view, onPresent }: Open & { readonly onPresent: () => void }): ReactNode {
   const look = usePart(view.followers, 'state', () => view.look), slides = usePart(view.followers, 'state', () => view.look.slides)
   const keep = (event: MouseEvent): void => { if (!(event.target instanceof HTMLSelectElement) && !(event.target instanceof HTMLInputElement)) event.preventDefault() }
   const arrange: readonly MenuItem[] = itemsOf(view, look, ['front', 'forward', 'backward', 'back', 'line', 'group', 'ungroup', 'line', 'edgeLeft', 'edgeCentre', 'edgeRight', 'edgeTop', 'edgeMiddle', 'edgeBottom', 'line', 'spreadAcross', 'spreadDown', 'line', 'duplicate', 'delete'])
@@ -52,6 +52,7 @@ export function Toolbar({ view }: Open): ReactNode {
     <Menu says="Links, sources and checks" shown="Review" items={itemsOf(view, look, ['webLink', 'fileLink', 'source', 'comment', 'line', 'links', 'sources', 'checks'])} /></span>
     <BarGap /><Do view={view} name="find" /><Do view={view} name="format" />
     <span className="ao-bar-end"><span className="ao-bar-more"><Menu says="More" icon="more" items={moved.flatMap(({ until, names }) => itemsOf(view, look, names).map((item) => ({ ...item, until })))} /></span>
+    {look.canEdit ? <IconPress says="Presenter view" icon="deck" off={slides === 0} onPress={onPresent} /> : null}
     <Press says="Present" icon="play" look="plain" off={slides === 0} onPress={() => { run(view, 'present') }} /></span>
   </div>
 }
