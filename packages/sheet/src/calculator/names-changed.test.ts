@@ -56,3 +56,12 @@ describe('names and sheets that change', () => {
     }
   }, 180_000)
 })
+
+it('N02 updates FORMULATEXT when a referenced sheet is renamed and the formula result does not change', () => {
+  const made = new WorkedWorkbook({ sheets: { S: { A1: '=Other!A1*2', B1: '=FORMULATEXT(A1)' }, Other: { A1: 5 } } })
+  made.settle()
+  expect(made.values('A1', 'B1')).toEqual([10, '=Other!A1*2'])
+  rename(made, 1, 'Old plan')
+  made.settle()
+  expect(made.values('A1', 'B1')).toEqual([10, "='Old plan'!A1*2"])
+})
