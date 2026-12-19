@@ -12,7 +12,6 @@ import { Reads } from './reads.ts'
 import { Ripple } from './ripple.ts'
 import { Spills } from './spills.ts'
 import { Standing } from './standing.ts'
-import { tableEdges } from './table-plan.ts'
 
 export class Workings {
   readonly cells: Cells
@@ -46,7 +45,7 @@ export class Workings {
       if (node.kind === 'typed') node.value = this.desk.precise(node, node.value)
       if (node.kind !== 'shown') continue
       const from = cell?.spilledFrom, owner = from === undefined ? undefined : this.cells.keyed(node.at.sheetId, from.row, from.column, false)
-      if (owner === undefined || owner.kind !== 'block' && owner.kind !== 'spilling' && owner.kind !== 'data table' || this.#leftOver(node, owner)) { node.kind = 'typed'; node.value = null; node.state = 'none'; orphans.push(node); continue }
+      if (owner === undefined || !this.#fills(owner) || this.#leftOver(node, owner)) { node.kind = 'typed'; node.value = null; node.state = 'none'; orphans.push(node); continue }
       node.owner = owner
       owner.addUser(node)
       if (owner.kind === 'data table') { node.kind = 'data table'; continue }
@@ -56,6 +55,7 @@ export class Workings {
     for (const [owner, all] of followers) this.spills.adopt(owner, all)
     return orphans
   }
+  #fills(owner: CellNode): boolean { const formula = this.cells.cellOf(owner)?.formula; return formula !== undefined && formula.kind !== 'plain' }
   #leftOver(node: CellNode, owner: CellNode): boolean {
     const area = owner.kind === 'spilling' ? undefined : this.cells.cellOf(owner)?.formula?.area, sheet = this.cells.sheet(node.at.sheet), box = area === undefined || sheet === undefined ? undefined : boxIn(sheet, area)
     return box !== undefined && (node.at.row < box.fromRow || node.at.row > box.toRow || node.at.column < box.fromColumn || node.at.column > box.toColumn)
@@ -63,7 +63,6 @@ export class Workings {
   #link(node: CellNode, formula: Formula): void {
     node.program = this.desk.programs.program(formula, node)
     this.standing.link(node, this.desk.names)
-    if (node.kind === 'data table') for (const range of tableEdges(this.cells, node)) this.cells.watched(range.sheet)?.watch(range).add(node)
   }
   readonly asking = (kind: BesideCells): readonly CellNode[] => [...(kind === 'merges' ? this.spills.owners : []), ...this.desk.asking(kind), ...this.standing.asking(kind)]
   readNamesAgain(): readonly CellNode[] {

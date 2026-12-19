@@ -4,7 +4,7 @@ import type { CellNode } from './cell-node.ts'
 import type { Cells } from './cells.ts'
 import type { Names, Reach } from './names.ts'
 import type { Ripple } from './ripple.ts'
-import { inputsAt, isWorkable, planOf, reachedFrom } from './table-plan.ts'
+import { inputsAt, isWorkable, planOf, reachedFrom, tableEdges } from './table-plan.ts'
 
 export interface Tried { readonly ranges: readonly Range[]; readonly asked: ReadonlySet<BesideCells> }
 export const untold = (): Tried => ({ ranges: [], asked: new Set() })
@@ -14,7 +14,7 @@ export class Standing {
   readonly #reached = new Map<CellNode, Reach>()
   readonly #tried = new Map<CellNode, Tried>()
   readonly #asking = new Map<BesideCells, Set<CellNode>>()
-  readonly #tables = new Set<CellNode>()
+  readonly #tables = new Map<CellNode, readonly Range[]>()
   readonly #moving = new Set<CellNode>()
   #relinked = new Set<CellNode>()
   readonly #wandering = new Map<CellNode, boolean>()
@@ -33,11 +33,11 @@ export class Standing {
     const relinked = this.#relinked
     this.#relinked = new Set()
     if (relinked.size > 0 && this.#moving.size > 0) this.#forgetAbout(relinked)
-    return [...this.#tables].filter(this.mayReadMore)
+    return [...this.#tables.keys()].filter(this.mayReadMore)
   }
   #forgetAbout(relinked: ReadonlySet<CellNode>): void {
     const known = new Map<string, boolean>()
-    for (const table of this.#tables) {
+    for (const table of this.#tables.keys()) {
       const inputs = inputsAt(this.#cells, table), key = inputs.map((n) => n.name).join(), meets = known.get(key) ?? reachedFrom(this.#ripple, inputs).some((n) => relinked.has(n))
       known.set(key, meets)
       if (!meets) continue
@@ -55,7 +55,7 @@ export class Standing {
   readonly link = (node: CellNode, names: Names): void => {
     const pattern = node.program?.pattern
     this.#relinked.add(node)
-    if (node.kind === 'data table') this.#tables.add(node)
+    if (node.kind === 'data table') { const edges = tableEdges(this.#cells, node); this.#tables.set(node, edges); this.#watch(node, edges) }
     if (node.kind === 'spilling') this.#moving.add(node)
     for (const kind of pattern?.asks ?? []) this.#mayAsk(kind, node)
     if (pattern === undefined || pattern.mentions.length === 0 && !pattern.pointsElsewhere) return
@@ -66,7 +66,7 @@ export class Standing {
     this.#watch(node, reach.ranges)
   }
   readonly unlink = (node: CellNode): void => {
-    this.#leave(node, [...(this.#reached.get(node)?.ranges ?? []), ...this.triedBy(node)])
+    this.#leave(node, [...(this.#reached.get(node)?.ranges ?? []), ...this.triedBy(node), ...(this.#tables.get(node) ?? [])])
     for (const nodes of this.#asking.values()) nodes.delete(node)
     this.#tables.delete(node)
     this.#moving.delete(node)
