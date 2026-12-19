@@ -19,6 +19,9 @@ import { randomInputs } from './function-calls/random-inputs.mjs'
 // Writes a workbook with thousands of calls and no results, lets LibreOffice work it out and compares. --workbook keeps it, so that Excel can work it out. --answers reads such a file instead of asking LibreOffice. --cases writes the answers from outside into calculator/<subject>-cases.data.ts, and with --answers into calculator/excel-cases.data.ts.
 // A person with Excel does this: --workbook calls.xlsx, open it in Excel, calculate, save, and then --answers calls.xlsx --cases. Only a file that Excel itself saved is taken, with the same calls in the same places.
 const asked = process.argv.slice(2), flag = (name) => { const at = asked.indexOf(name); return at < 0 ? undefined : asked.splice(at, 2)[1] }, has = (name) => { const at = asked.indexOf(name); return at >= 0 && asked.splice(at, 1).length > 0 }
+const characterSet = flag('--character-set') ?? 'windows-1252'
+if (!['mac-roman', 'windows-1252'].includes(characterSet)) throw new Error('Choose mac-roman or windows-1252 for --character-set')
+console.log(`CHAR and CODE use ${characterSet}`)
 const answersFrom = flag('--answers'), keepWorkbook = flag('--workbook'), seed = Number(flag('--seed') ?? 20_261_219), showAll = has('--all'), writeCases = has('--cases')
 const office = '/Applications/LibreOffice.app/Contents/MacOS/soffice', folder = new URL('./function-calls/', import.meta.url), formulaColumn = 'Z', closeEnough = 1e-12
 const subjects = []
@@ -60,7 +63,7 @@ const plain = (value) => typeof value === 'object' && value !== null ? value.err
 const valuesIn = (book) => { const [sheet] = book.sheets; return all.map((_, i) => plain(shownValue(sheet.cell(i + 1, 26)))) }
 function ours(bytes) {
   const { book } = readWorkbook(bytes, { title: 'Calls', zone: 'UTC' })
-  book.putCalculation({ ...book.calculation, day: '2026-12-19T10:30:00' })
+  book.putCalculation({ ...book.calculation, characterSet, day: '2026-12-19T10:30:00' })
   const { workings: { cells } } = startCalculating(book), [sheet] = book.sheets, found = new Map()
   for (const node of cells.all) if (node.at.column === 26) found.set(node.at.row, node.state === 'calculated' || node.state === 'typed' ? plain(node.value) : `not worked out (${node.state})`)
   return all.map((_, i) => found.get(i + 1) ?? plain(shownValue(sheet.cell(i + 1, 26))))

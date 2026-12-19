@@ -14,6 +14,7 @@ export function stampOf(book: WorkbookReader, kind: BesideCells, { node, ranges,
   const each = (say: (sheet: SheetReader, range: Range) => string): string => ranges.map((range) => { const sheet = sheetAt(range.sheet); return sheet === undefined ? '' : say(sheet, range) }).join(';')
   const facts = (sheet: SheetReader, { fromRow, fromColumn }: Range) => factsOf(book, sheet, fromRow, fromColumn, () => undefined)
   switch (kind) {
+    case 'character set': return book.calculation.characterSet ?? 'windows-1252'
     case 'day': return `${moment?.serial}`
     case 'draws': return `${book.calculation.random}`
     case 'names': return [book.title, ...book.sheets.map((s) => s.name)].join('|')

@@ -15,7 +15,9 @@ import { FixedColour, type CellStyle, type StyleTable } from './style.ts'
 export const visibilities = ['visible', 'hidden', 'veryHidden'] as const
 export const DefinedName = record({ name: UserText, sheet: SheetId.optional(), means: StoredFormula, hidden: z.boolean(), note: UserText.optional() })
 export type DefinedName = z.infer<typeof DefinedName>
+export const characterSet = z.enum(['windows-1252', 'mac-roman'])
 export const Calculation = record({
+  characterSet: characterSet.optional(),
   mode: z.enum(['auto', 'autoNoTable', 'manual']), loops: z.boolean(), loopCount: Amount, loopChange: Amount, precisionAsShown: z.boolean(), date1904: z.boolean(), zone: UserText, day: UserText.optional(), moment: UserText.optional(), random: Amount,
 })
 export type Calculation = z.infer<typeof Calculation>
