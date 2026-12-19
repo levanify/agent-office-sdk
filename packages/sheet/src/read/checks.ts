@@ -1,3 +1,4 @@
+import { boxIn } from '../model/boxes.ts'
 import { tokensIn, Unreadable } from '../calculator/formula-tokens.ts'
 import { boxOfReference } from '../calculator/formula-reference.ts'
 import { shownValue, type Cell, type Formula } from '../model/cell.ts'
@@ -61,9 +62,10 @@ export function withoutSource(book: WorkbookReader, only?: SheetId): readonly Un
   for (const sheet of book.sheets) {
     if (only !== undefined && sheet.id !== only) continue
     const { kinds } = layoutIn(book, sheet)
+    const derived = (sheet.parts.pivots ?? []).flatMap((pivot) => boxIn(sheet, pivot.area) ?? [])
     for (const [row, line] of sortedLines(sheet)) for (const [column, cell] of line) {
       const place = cellName(sheet, row, column), inside = cell.formula === undefined ? [] : numbersIn(cell.formula)
-      if (cited.at(sheet, row, column).length > 0) continue
+      if (cited.at(sheet, row, column).length > 0 || derived.some((area) => row >= area.fromRow && row <= area.toRow && column >= area.fromColumn && column <= area.toColumn)) continue
       if (cell.formula === undefined && typeof cell.typed === 'number' && !(kinds.get(row) === 'heading' && headingLike(book, cell) !== 'number')) found.push({ sheet: sheet.id, row, column, place, kind: 'no_source', says: 'A typed number without a source', value: String(cell.typed) })
       for (const value of inside) found.push({ sheet: sheet.id, row, column, place, kind: 'number_in_formula', says: 'A number typed inside a formula', value })
     }

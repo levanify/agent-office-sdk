@@ -1,0 +1,73 @@
+import { isRefusal, refuse, type Refusal } from '@office/core'
+import { quotedSheet, writeBox } from './address.ts'
+import { boxIn } from './boxes.ts'
+import { shownValue, type Scalar } from './cell.ts'
+import type { ColumnKey, RowKey } from './ids.ts'
+import type { Pivot } from './sheet-parts.ts'
+import { tableBox } from './table-area.ts'
+import type { SheetReader, WorkbookReader } from './workbook.ts'
+import { pivotReport, type PivotReport } from './pivot-report.ts'
+
+export const mostCacheCells = 500_000
+export interface PivotInfo {
+  readonly at: string
+  readonly source: string | undefined
+  readonly rows: string | undefined
+  readonly columns: string | undefined
+  readonly values: string | undefined
+  readonly aggregate: Pivot['aggregate']
+  readonly state: 'current' | 'stale' | 'unavailable'
+  readonly nativeProblem?: string
+}
+const same = (a: Scalar, b: Scalar): boolean => a === b || typeof a === 'object' && a !== null && typeof b === 'object' && b !== null && a.error === b.error
+
+interface Inspection { readonly info: PivotInfo; readonly report?: PivotReport }
+function inspect(book: WorkbookReader, sheet: SheetReader, pivot: Pivot): Inspection {
+  const box = boxIn(sheet, pivot.area), source = book.sheet(pivot.source), table = source?.parts.tables.find((t) => t.id === pivot.table)
+  const at = box === undefined ? quotedSheet(sheet.name) : `${quotedSheet(sheet.name)}!${writeBox({ ...box, toRow: box.fromRow, toColumn: box.fromColumn })}`
+  const field = (id: ColumnKey) => table?.columns.find((column) => column.column === id)?.name
+  const info = { at, source: table?.name, rows: field(pivot.rows), columns: field(pivot.columns), values: field(pivot.values), aggregate: pivot.aggregate }
+  if (source === undefined || table === undefined || box === undefined) return { info: { ...info, state: 'unavailable' } }
+  const report = pivotReport({ sheet: source, table }, pivot), data = tableBox(source, table)
+  if (isRefusal(report) || data === undefined) return { info: { ...info, state: 'unavailable' } }
+  const matches = report.cells.length === box.toRow - box.fromRow + 1 && report.cells.every((line, i) => {
+    const row = sheet.rows.keyAt(box.fromRow + i)
+    return row !== undefined && line.length === box.toColumn - box.fromColumn + 1 && line.every((expected, j) => {
+      const column = sheet.columns.keyAt(box.fromColumn + j)
+      return column !== undefined && same(shownValue(sheet.cell(row, column)), expected)
+    })
+  })
+  if (!matches) return { info: { ...info, state: 'stale' } }
+  const count = data.lastData - data.firstData + 1
+  const current = { ...info, state: 'current' } as const
+  if (count < 1) return { report, info: { ...current, nativeProblem: 'The table has no data rows' } }
+  if (count * table.columns.length > mostCacheCells) return { report, info: { ...current, nativeProblem: 'The source exceeds 500,000 cache cells' } }
+  if (report.ambiguousBlank) return { report, info: { ...current, nativeProblem: 'A field contains both a blank and the text (blank)' } }
+  return { report, info: current }
+}
+
+export const pivotsOn = (book: WorkbookReader, sheet: SheetReader): readonly PivotInfo[] => (sheet.parts.pivots ?? []).map((pivot) => inspect(book, sheet, pivot).info)
+
+export interface PivotMembers {
+  readonly source: SheetReader
+  readonly rows: readonly RowKey[]
+  readonly column: number
+  readonly info: PivotInfo
+}
+export class PivotLookup {
+  readonly #reports = new Map<Pivot, Inspection>()
+  readonly #book: WorkbookReader
+  constructor(book: WorkbookReader) { this.#book = book }
+  members(sheet: SheetReader, row: number, column: number): PivotMembers | Refusal | undefined {
+    for (const pivot of sheet.parts.pivots ?? []) {
+      const box = boxIn(sheet, pivot.area)
+      if (box === undefined || row < box.fromRow + 2 || row > box.toRow || column <= box.fromColumn || column > box.toColumn) continue
+      const inspected = this.#reports.get(pivot) ?? inspect(this.#book, sheet, pivot)
+      this.#reports.set(pivot, inspected)
+      const { report, info } = inspected, source = this.#book.sheet(pivot.source), field = source?.columns.positionOf(pivot.values)
+      if (report === undefined || source === undefined || field === undefined) return refuse('unconfirmed', `Refresh the pivot at ${info.at} before tracing source rows`)
+      return { source, column: field, info, rows: report.sources[row - box.fromRow - 2]?.[column - box.fromColumn - 1] ?? [] }
+    }
+    return undefined
+  }
+}

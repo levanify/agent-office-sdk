@@ -1,6 +1,7 @@
 import type { PictureCutter } from '@office/draw'
 import { fileFormats, refuse, type Refusal } from '@office/core'
 import { BrokenXml, bytesOfText, NotAnOfficeFile } from '@office/ooxml'
+import { pivotsOn } from '../model/pivot-status.ts'
 import type { Scalar } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
@@ -31,7 +32,13 @@ export function arrive(bytes: Uint8Array, name: string): Arrived | Refusal {
 const plain = (value: Scalar): string | number | boolean | null => (value !== null && typeof value === 'object' ? value.error : value)
 const listed = (all: readonly NotCurrent[], only?: SheetId): Left['notCurrent'] => all.filter((n) => only === undefined || n.sheet === only).map(({ place, state, lastKnown, formulaRemoved, noted, confirmable }) => ({ place, state, noted, ...(confirmable === true ? { confirmable } : {}), ...(lastKnown === undefined ? {} : { lastKnown: plain(lastKnown) }), ...(formulaRemoved ? { formulaRemoved } : {}) }))
 
-export function leaveAsOffice(book: WorkbookReader, copy: Copy, now: string, cut?: PictureCutter, title?: string): Left {
+export function leaveAsOffice(book: WorkbookReader, copy: Copy, now: string, cut?: PictureCutter, title?: string): Left | Refusal {
+  if (copy === 'full' || copy === 'refresh') for (const sheet of book.sheets) {
+    for (const pivot of pivotsOn(book, sheet)) {
+      if (pivot.state !== 'current') return refuse('unconfirmed', `Refresh or remove the pivot at ${pivot.at} before exporting, or choose a numbers-only copy`)
+      if (pivot.nativeProblem !== undefined) return refuse('unsupported', `Cannot save a native pivot at ${pivot.at}. ${pivot.nativeProblem}. Choose a numbers-only copy to keep the displayed values`)
+    }
+  }
   const { bytes, kind, notCurrent } = writeWorkbook(book, { copy, now, cut, title })
   return { bytes, ...fileKinds.get(kind ?? '') ?? ordinaryFile, notCurrent: listed(notCurrent) }
 }

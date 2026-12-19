@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { SheetId } from '../model/ids.ts'
-import { namesInShort, refuse, type Refusal } from '@office/core'
+import { isRefusal, namesInShort, refuse, type Refusal } from '@office/core'
+import { PivotLookup } from '../model/pivot-status.ts'
 import { placeOfCell } from '../model/place.ts'
 import { asTheyStand, fromLink, fromNowhere, isAskedFor, sourceInWords, type SourceKind, type TraceStep } from '@office/draw'
 import { calculatorOf } from '../calculator/calculate.ts'
@@ -22,6 +23,7 @@ const address = { sheet: SheetId, row: z.int(), column: z.int(), depth: z.int() 
 const Pending = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('cell'), ...address }),
   z.object({ kind: z.literal('range'), ...address, toRow: z.int(), toColumn: z.int() }),
+  z.object({ kind: z.literal('pivot'), ...address, offset: z.int().nonnegative() }),
   z.object({ kind: z.literal('end'), id: z.string() }),
 ])
 const Step = z.object({ place: z.string(), from: z.string(), kind: z.enum(['linked', 'cited', 'no_source', 'calculated']).optional(), value: z.string().optional(), at: z.string().optional(), link: z.string().optional(), depth: z.int().optional() })
@@ -40,9 +42,10 @@ class Tracing {
   readonly #most: number
   readonly #done = new Set<string>()
   readonly #way = new Set<string>()
+  readonly #pivots: PivotLookup
   readonly #reads: FormulaReads
   readonly #isAsked: (step: TraceStep) => boolean
-  constructor(book: WorkbookReader, most: number, only: SourceKind | undefined) { this.#book = book; this.#most = most; this.#isAsked = isAskedFor(only); this.#reads = new FormulaReads(book); this.#cited = new CitedCells(book, citedIn(book)) }
+  constructor(book: WorkbookReader, most: number, only: SourceKind | undefined) { this.#book = book; this.#pivots = new PivotLookup(book); this.#most = most; this.#isAsked = isAskedFor(only); this.#reads = new FormulaReads(book); this.#cited = new CitedCells(book, citedIn(book)) }
   read({ sheet, box }: Reach, after: string | undefined): Page | Refusal {
     if (after !== undefined) {
       const cursor = Cursor.parse(JSON.parse(after))
@@ -76,7 +79,14 @@ class Tracing {
         const on = this.#book.sheet(task.sheet)
         if (on === undefined) return refuse('changed_since', 'A sheet in this trace is gone. Start again')
         if (task.kind === 'cell') this.#cell(on, task.row, task.column, task.depth)
-        else this.#range({ sheet: on, box: { fromRow: task.row, fromColumn: task.column, toRow: task.toRow, toColumn: task.toColumn } }, task.depth)
+        else if (task.kind === 'pivot') {
+          const members = this.#pivots.members(on, task.row, task.column)
+          if (members === undefined || isRefusal(members)) return refuse('changed_since', 'A pivot changed. Start the trace again')
+          const key = members.rows[task.offset], row = key === undefined ? undefined : members.source.rows.positionOf(key)
+          if (row === undefined) return refuse('changed_since', 'A source row changed. Start the trace again')
+          if (task.offset + 1 < members.rows.length) this.#pending.push({ ...task, offset: task.offset + 1 })
+          this.#cell(members.source, row, members.column, task.depth + 1)
+        } else this.#range({ sheet: on, box: { fromRow: task.row, fromColumn: task.column, toRow: task.toRow, toColumn: task.toColumn } }, task.depth)
       }
     }
     while (this.#pending.at(-1)?.kind === 'end') { const task = this.#pending.pop(); if (task?.kind === 'end') this.#way.delete(task.id) }
@@ -91,6 +101,18 @@ class Tracing {
     const id = cellAt(sheet, row, column) ?? place
     if (this.#way.has(id)) { add({ from: 'A circle: this number depends on itself', kind: 'calculated' }); return }
     const cited = this.#cited.at(sheet, row, column)
+    const members = this.#pivots.members(sheet, row, column)
+    if (members !== undefined) {
+      for (const c of cited) add(c)
+      if (isRefusal(members)) { add({ from: members.message, kind: 'calculated' }); return }
+      const { info, rows } = members
+      add({ from: `Pivot · ${info.aggregate} of ${info.values ?? ''} · ${rows.length} source rows`, kind: 'calculated' })
+      if (rows.length > 0) {
+        this.#way.add(id)
+        this.#pending.push({ kind: 'end', id }, { kind: 'pivot', sheet: sheet.id, row, column, depth, offset: 0 })
+      }
+      return
+    }
     if (cell?.formula === undefined) { for (const c of cited) add(c); if (cited.length === 0) add(ending(cell, cellAt(sheet, row, column))); return }
     if (this.#done.has(id)) { add({ from: 'Shown above', kind: 'calculated' }); return }
     this.#done.add(id)
@@ -127,7 +149,7 @@ class Tracing {
       for (const [columnKey, cell] of line ?? []) {
         const column = sheet.columns.positionOf(columnKey)
         if (column === undefined || column < box.fromColumn || column > box.toColumn) continue
-        if (cell.formula !== undefined) worked.push([row, column])
+        if (cell.formula !== undefined || this.#pivots.members(sheet, row, column) !== undefined) worked.push([row, column])
         else if (typeof cell.typed === 'number') { if (this.#cited.at(sheet, row, column).length > 0) cited.push([row, column]); else typed++ }
       }
     }

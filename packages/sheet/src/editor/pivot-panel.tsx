@@ -1,10 +1,12 @@
+import { isRefusal } from '@office/core'
+import { rowsBehind, type PivotPage } from '../read/pivot-rows.ts'
+import { writeBox } from '../model/address.ts'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Part, Press, usePart, useRead } from '@office/draw/editor'
-import { quotedSheet, writeBox } from '../model/address.ts'
-import { boxIn } from '../model/boxes.ts'
+import { pivotsOn } from '../model/pivot-status.ts'
 import { aggregations, type Table } from '../model/sheet-parts.ts'
 import { withSheet } from './command-edits.ts'
-import { useEditAsOpened, type Open } from './panel-fields.tsx'
+import { Jump, useEditAsOpened, type Open } from './panel-fields.tsx'
 import { setPivot } from './raw-edits.ts'
 
 const words = { sum: 'Sum', count: 'Count filled cells', min: 'Minimum', max: 'Maximum', average: 'Average' } as const
@@ -29,31 +31,42 @@ function Fields({ view, table }: Open & { readonly table: Table }): ReactNode {
   </>
 }
 
+function SourceRows({ view }: Open): ReactNode {
+  const [cell, setCell] = useState(''), [page, setPage] = useState<PivotPage>({})
+  const data = useRead(view.host, ({ reader, version }) => cell === '' ? undefined : rowsBehind(reader, version, withSheet(view, cell), { ...page, limit: 10 }))
+  const next = data === undefined || isRefusal(data) ? undefined : data.next
+  return <>
+    <Entry says="Trace pivot result" value={cell} onChange={(at) => { setCell(at.trim()); setPage({}) }} />
+    {data === undefined ? null : isRefusal(data) ? <p>{data.message}</p> : <>
+      <p>{data.total} source rows</p>
+      {data.rows.map(({ sheet, row, place, column, position }) => <Jump key={row} view={view} sheet={sheet} at={{ row: position, column }} says="Source" here={place} />)}
+      {next === undefined ? null : <Press says="Next rows" onPress={() => { setPage({ after: next }) }} />}
+    </>}
+    {page.after === undefined ? null : <Press says="First rows" onPress={() => { setPage({}) }} />}
+  </>
+}
+
 export function PivotPanel({ view }: Open): ReactNode {
   const [source, setSource] = useState('')
   const allowed = usePart(view.followers, 'state', () => view.canEdit && view.can('setPivot'))
   const { tables, pivots } = useRead(view.host, ({ reader }) => {
     const sheets = reader.sheets.filter((sheet) => sheet.visibility === 'visible')
     const tables = sheets.flatMap((sheet) => sheet.parts.tables)
-    const pivots = sheets.flatMap((sheet) => (sheet.parts.pivots ?? []).flatMap((pivot) => {
-      const box = boxIn(sheet, pivot.area)
-      if (box === undefined) return []
-      const at = `${quotedSheet(sheet.name)}!${writeBox({ ...box, toRow: box.fromRow, toColumn: box.fromColumn })}`
-      const table = tables.find((t) => t.id === pivot.table)
-      return [{ at, name: table?.name, aggregate: pivot.aggregate }]
-    }))
+    const pivots = sheets.flatMap((sheet) => pivotsOn(reader, sheet))
     return { tables, pivots }
   })
   const table = tables.find((t) => t.id === source) ?? tables[0]
   if (!allowed || table === undefined && pivots.length === 0) return null
   return <Part title="Pivot tables">
-    {pivots.map(({ at, name, aggregate }) => <div key={at}>
+    {pivots.map(({ at, source: name, aggregate, state, nativeProblem }) => <div key={at}>
       <p>{name ?? 'Missing source'} · {words[aggregate]} · {at}</p>
+      <p role="status">{state === 'current' ? nativeProblem ?? 'Pivot is current' : state === 'stale' ? 'Source changed. Refresh this pivot.' : 'Check the source and fields before refreshing.'}</p>
       <div className="ao-panel-buttons">
         <Press says="Refresh pivot" off={name === undefined} onPress={() => { view.edit([setPivot({ at })], 'Refresh pivot') }} />
         <Press says="Remove pivot" onPress={() => { view.edit([setPivot({ at, remove: true })], 'Remove pivot') }} />
       </div>
     </div>)}
+    {pivots.length === 0 ? null : <SourceRows view={view} />}
     {table === undefined ? null : <>
       <Chosen says="Source table" options={tables.map((t) => ({ value: String(t.id), says: t.name }))} value={String(table.id)} onChoose={setSource} />
       <Fields key={table.id} view={view} table={table} />

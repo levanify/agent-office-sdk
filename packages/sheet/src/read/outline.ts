@@ -6,6 +6,7 @@ import { headingsAbove, layoutIn } from '../model/meaning.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { cornerUnder } from '../model/sheet-grid.ts'
+import { pivotsOn } from '../model/pivot-status.ts'
 import { writeFormula, loadFormula } from '../calculator/formula-text.ts'
 import { chartWords } from './chart-words.ts'
 import { checksOf } from './checks.ts'
@@ -33,7 +34,10 @@ function ofSheet(book: WorkbookReader, sheet: SheetReader): readonly OutlineEntr
   })
   const tables = tableBoxes(sheet).map(({ table, box }): OutlineEntry => ({ place: boxName({ sheet, box, whole: 'cells' }), id: table.id, title: shorter(`Table ${table.name}: ${table.columns.map((c) => c.name).join(', ')}`) }))
   const drawings = parts.drawings.map((drawing) => ofDrawing(book, { sheet, drawing }))
-  return [whole, ...blocks, ...tables, ...drawings]
+  const pivots = pivotsOn(book, sheet).map(({ at, state, source, rows, columns, aggregate, values }) => ({
+    place: at, title: shorter(`Pivot · ${state} · ${source ?? 'Missing source'} · ${aggregate} of ${values ?? '?'} by ${rows ?? '?'} and ${columns ?? '?'}`),
+  }))
+  return [whole, ...blocks, ...tables, ...pivots, ...drawings]
 }
 function ofDrawing(book: WorkbookReader, { sheet, drawing }: DrawingPlace): OutlineEntry {
   const from = cornerUnder(book, sheet, drawing), row = sheet.rows.positionOf(from.row) ?? 1, column = sheet.columns.positionOf(from.column) ?? 1

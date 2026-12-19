@@ -1,5 +1,6 @@
 import { isRefusal, OpenArtifact, refuse, type ArtifactType, type Attempt, type Context, type Place, type RawEdit, type Recorded, type Refusal } from '@office/core'
 import type { FontBook, Pages } from '@office/draw'
+import { pivotsOn, type PivotInfo } from '../model/pivot-status.ts'
 import type { CellValue } from '../changing/inputs.ts'
 import { arrive, leaveAsOffice, type Left } from '../file/office-file.ts'
 import { openSnapshot } from '../file/snapshot.ts'
@@ -9,6 +10,7 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import { contentOf, type Content } from '../read/content.ts'
 import { differencesOf, type Difference } from '../read/differences.ts'
 import { boxName, cellName, placeAt, spotIn } from '../read/places.ts'
+import { rowsBehind, type PivotPage, type PivotRows } from '../read/pivot-rows.ts'
 import { pagesAt } from '../read/shown-pages.ts'
 
 type Engine = ArtifactType<'spreadsheet', WorkbookReader, Workbook>
@@ -55,6 +57,14 @@ export class WorkbookSession<Edit extends RawEdit> {
     for (const listener of listeners) listener({ kind: 'disposed', revision: this.#revision, recalculated: 0 })
   }
   save(): Uint8Array | Refusal { return this.#open?.save() ?? closed() }
+  pivotRows(address: string, page?: PivotPage): PivotRows | Refusal {
+    return this.#open === undefined ? closed() : rowsBehind(this.#open.reader, this.#revision, address, page)
+  }
+  pivots(): readonly PivotInfo[] | Refusal {
+    if (this.#open === undefined) return closed()
+    const book = this.#open.reader
+    return book.sheets.flatMap((sheet) => pivotsOn(book, sheet))
+  }
   exportOffice(copy: Copy = 'full'): Left | Refusal {
     if (this.#open === undefined || this.#host === undefined) return closed()
     const { now, cut } = this.#host.context()

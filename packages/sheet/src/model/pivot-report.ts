@@ -1,14 +1,17 @@
 import { refuse, type Refusal } from '@office/core'
 import { lower } from '@office/draw'
-import { shownValue, type Scalar } from '../model/cell.ts'
-import type { ColumnKey, RowKey } from '../model/ids.ts'
-import type { Pivot } from '../model/sheet-parts.ts'
-import { tableBox } from '../model/table-area.ts'
-import type { TableHere } from './table-shape.ts'
+import { shownValue, type Scalar } from './cell.ts'
+import type { ColumnKey, RowKey } from './ids.ts'
+import type { Pivot, Table } from './sheet-parts.ts'
+import { tableBox } from './table-area.ts'
+import type { SheetReader } from './workbook.ts'
+
+interface TableHere { readonly table: Table; readonly sheet: SheetReader }
 
 type Label = number | string | boolean | null
 type Measure = Pivot['aggregate']
 export interface PivotReport {
+  readonly ambiguousBlank: boolean
   readonly cells: readonly (readonly Scalar[])[]
   readonly sources: readonly (readonly (readonly RowKey[])[])[]
 }
@@ -95,5 +98,5 @@ export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot,
     cells.push([label === grand ? 'Grand Total' : labelOf(label), ...groups.map((group) => group?.value(aggregate) ?? null)])
     sources.push(groups.map((group) => group?.rows ?? []))
   }
-  return { cells, sources }
+  return { cells, sources, ambiguousBlank: [left, top].some((labels) => labels.has(null) && labels.has('(blank)')) }
 }

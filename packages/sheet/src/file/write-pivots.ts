@@ -1,3 +1,4 @@
+import { mostCacheCells } from '../model/pivot-status.ts'
 import { lower } from '@office/draw'
 import { attribute, childrenOf, element, withChildren, writeXml, type Element } from '@office/ooxml'
 import { writeBox } from '../model/address.ts'
@@ -48,7 +49,7 @@ function shared(values: readonly Scalar[]): Element {
 }
 function cacheFor(out: ChangedPackage, source: SheetReader, table: Table, id: number): Cache | undefined {
   const box = tableBox(source, table)
-  if (box === undefined || box.lastData < box.firstData || (box.lastData - box.firstData + 1) * table.columns.length > 500_000) return undefined
+  if (box === undefined || box.lastData < box.firstData || (box.lastData - box.firstData + 1) * table.columns.length > mostCacheCells) return undefined
   const columns = new Map<ColumnKey, Dictionary>()
   for (const field of table.columns) columns.set(field.column, new Dictionary())
   const records: Element[] = []

@@ -1,3 +1,4 @@
+import { isRefusal } from '@office/core'
 import { BrokenXml, OfficePackage } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
 import { atNine, calculated, contextOf, done, openSheet, type OpenSheet } from '../changing/on-the-rich-workbook.ts'
@@ -52,8 +53,10 @@ describe('files that other programs write in their own way', () => {
   for (const [main, full, clean] of [['application/vnd.ms-excel.sheet.macroEnabled.main+xml', 'xlsm', 'xlsx'], ['application/vnd.openxmlformats-officedocument.spreadsheetml.template.main+xml', 'xltx', 'xlsx'], ['application/vnd.ms-excel.template.macroEnabled.main+xml', 'xltm', 'xlsx'], [undefined, 'xlsx', 'xlsx']] as const) it(`F05 a file leaves as the kind that it says it is: ${full}`, () => {
     const file = loaded({ sheets: [{ name: 'S', rows: '<row r="1"><c r="A1"><v>1</v></c></row>' }], ...(main === undefined ? {} : { workbook: { type: main } }) })
     asked(file, { edit: 'setCells', at: 'S!A1', values: [[2]] })
-    const left = leaveAsOffice(file.reader, 'full', '2026-12-19T00:00:00Z'), inside = OfficePackage.open(left.bytes).contentType('xl/workbook.xml') ?? ''
-    expect([left.ending, leaveAsOffice(file.reader, 'clean', '2026-12-19T00:00:00Z').ending]).toEqual([full, clean])
+    const left = leaveAsOffice(file.reader, 'full', '2026-12-19T00:00:00Z'), plain = leaveAsOffice(file.reader, 'clean', '2026-12-19T00:00:00Z')
+    if (isRefusal(left) || isRefusal(plain)) throw new Error('Expected both formats to export')
+    const inside = OfficePackage.open(left.bytes).contentType('xl/workbook.xml') ?? ''
+    expect([left.ending, plain.ending]).toEqual([full, clean])
     expect(inside.replace('.main+xml', '')).toBe(left.type.replace('.12', ''))
   })
   for (const [says, tag, inputs] of [['the only input', 'del1="1" r1="A1"', 'TABLE(,#REF!)'], ['the first of two', 'dt2D="1" dtr="1" del1="1" r1="A1" r2="A2"', 'TABLE(#REF!,A2)'], ['the second of two', 'dt2D="1" dtr="1" r1="A1" r2="A2" del2="true"', 'TABLE(A1,#REF!)'], ['an input that is not said', 'dtr="1" del1="1"', 'TABLE(#REF!,)']] as const) it(`S15 a sensitivity table without its input shows no number: ${says}`, () => {
