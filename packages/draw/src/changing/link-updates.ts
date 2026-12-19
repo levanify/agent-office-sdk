@@ -16,8 +16,13 @@ export const UpdatedLinks = record({ links: listOf(Link), charts: listOf(ChartSt
 export type UpdatedLinks = z.infer<typeof UpdatedLinks>
 export const updateReasons = ['deleted', 'missing_number', 'unconfirmed'] as const
 type Stopped = Refusal<(typeof updateReasons)[number] | 'invalid'>
-function updatedCharts(file: HasCharts, named: readonly Link[], all: boolean, oldIsFine: boolean | undefined, context: Context): readonly ChartStep[] | Stopped {
-  const steps: ChartStep[] = []
+function updatedCharts(file: HasCharts, named: readonly Link[], all: boolean, oldIsFine: boolean | undefined, original: Context): readonly ChartStep[] | Stopped {
+  const steps: ChartStep[] = [], values = new Map<string, ReturnType<Context['linked']>>()
+  const context: Context = { ...original, linked: (id, address, since) => {
+    const key = JSON.stringify([id, address, since])
+    if (!values.has(key)) values.set(key, original.linked(id, address, since))
+    return values.get(key)
+  } }
   for (const at of new Set(named.filter((l) => l.kind === 'embeds').map((l) => l.at))) {
     const links = file.margin.links.filter((l) => l.kind === 'embeds' && l.at === at), [first] = links
     if (all && file.charts.files(at) === undefined) continue
