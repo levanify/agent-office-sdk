@@ -15,9 +15,9 @@ const folder = await mkdtemp(join(tmpdir(), 'office-workbook-'))
 const run = async (...args) => (await promisify(execFile)('pnpm', args, { cwd: folder, maxBuffer: 8e6 })).stdout
 const write = (name, data) => writeFile(join(folder, name), data)
 
-async function install() {
+async function install(extra = []) {
   const overrides = {}
-  for (const name of ['sheet', 'core', 'draw', 'ooxml']) {
+  for (const name of ['sheet', 'core', 'draw', 'ooxml', ...extra]) {
     const archive = 'office-' + name + '-0.1.0.tgz'
     await cp(join(here, 'dist/archives', archive), join(folder, archive))
     overrides['@office/' + name] = 'file:' + archive
@@ -29,7 +29,21 @@ async function install() {
   await write('tsconfig.json', JSON.stringify(config))
   await run('install', '--offline', '--ignore-scripts')
   await cp(join(folder, 'node_modules/@office/draw/fonts'), join(folder, 'public/fonts'), { recursive: true })
+  if (extra.length > 0) await cp(join(here, 'publications.ts'), join(folder, 'publications.ts'))
   await run('exec', 'tsc')
+  if (extra.length > 0) {
+    await write('invalid.ts', [
+      "import type { DocumentEdit } from '@office/doc'",
+      "import type { DeckEdit } from '@office/deck'",
+      "const badText: DocumentEdit = { edit: 'setText', at: 'paragraph 1', text: 'New', tracked: 1 }",
+      "const badSlide: DeckEdit = { edit: 'addSlide', where: false }",
+      "const wrongFile: DeckEdit = { edit: 'reviewChanges', changes: 'all', accept: true }",
+    ].join('\n'))
+    const errors = await run('exec', 'tsc').then(() => '', (error) => error.stdout)
+    for (const line of [3, 4, 5]) ok(errors.includes('invalid.ts(' + line + ','), 'Expected type error on line ' + line + '\n' + errors)
+    await rm(join(folder, 'invalid.ts'))
+    return
+  }
   await write('invalid.ts', "import type { WorkbookEdit } from '@office/sheet'\nconst wrong: WorkbookEdit = { edit: 'setCells', at: 1, values: [[1]] }\nconst unknown: WorkbookEdit = { edit: 'setCellz' }\n")
   const errors = await run('exec', 'tsc').then(() => '', (error) => error.stdout)
   for (const line of [2, 3]) ok(errors.includes('invalid.ts(' + line + ','), 'Expected type error on line ' + line + '\n' + errors)
@@ -65,5 +79,8 @@ try {
   match(svg, /<path /)
   deepStrictEqual(numbers, { before: 2, after: 15, reopened: 15, undone: 6, events: ['edit 1', 'undo 2'] })
   await inBrowser(result)
+  await install(['doc', 'deck'])
+  await run('exec', 'node', '--experimental-strip-types', 'publications.ts')
+  process.stdout.write('Document and deck consumers passed Office import, review, save, undo, redo and edit type checks.\n')
   process.stdout.write('Node, DOM and React agree on the calculated total, SVG, Office round trip, undo and events.\n')
 } finally { await rm(folder, { recursive: true, force: true }) }
