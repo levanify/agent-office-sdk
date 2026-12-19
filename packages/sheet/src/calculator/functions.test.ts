@@ -20,6 +20,8 @@ const cases: { readonly [name: string]: readonly Case[] } = {
   EXPAND: [['SUM(EXPAND(A1:B3,4,3,1))', 72], ['EXPAND(A1:B3,1)', '#VALUE!']],
   WRAPCOLS: [['SUM(WRAPCOLS(A1:A3,2,1))', 7], ['WRAPCOLS(A1:B3,2)', '#VALUE!']],
   WRAPROWS: [['SUM(WRAPROWS(A1:A3,2,1))', 7], ['WRAPROWS(A1:A3,0)', '#NUM!']],
+  AREAS: [['AREAS(A1:A3)', 1], ['AREAS((A1:B1,B2:B3))', 2]],
+  FORMULATEXT: [['FORMULATEXT(A1)', '#N/A']],
   ABS: [['ABS(-2.5)', 2.5], ['ABS("-3")', 3], ['ABS(D1)', 0], ['ABS(A4)', '#VALUE!'], ['ABS(TRUE)', 1]],
   AVERAGE: [['AVERAGE(A1:A5)', 2], ['AVERAGE(1,"3")', 2], ['AVERAGE(D1:D3)', '#DIV/0!'], ['AVERAGE(TRUE,3)', 2]],
   AVERAGEIF: [['AVERAGEIF(A1:A3,">1")', 2.5], ['AVERAGEIF(A1:A3,">1",B1:B3)', 25], ['AVERAGEIF(A1:A3,">9")', '#DIV/0!']],

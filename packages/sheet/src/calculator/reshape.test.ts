@@ -22,3 +22,9 @@ it('N05 refuses bad indices, matrix wrapping, shrinking, nonpositive widths and 
   const book = worked({ A1: '=CHOOSECOLS({1,2},0)', A2: '=CHOOSEROWS({1;2},-3)', A3: '=WRAPROWS(SEQUENCE(2,2),3)', A4: '=WRAPCOLS(1,0)', A5: '=EXPAND({1,2},1,1)', A6: '=EXPAND(1,1,16385)' })
   expect(book.values('A1', 'A2', 'A3', 'A4', 'A5', 'A6')).toEqual(['#VALUE!', '#VALUE!', '#VALUE!', '#NUM!', '#VALUE!', '#NUM!'])
 })
+it('N05 counts disjoint areas and reads the top-left formula, including a same-value formula update', () => {
+  const book = worked({ A1: '=2+3', A2: 4, A3: '=1/0', C1: '=AREAS((A1:B2,A3,B3))', C2: '=AREAS(A1:A3)', C3: '=FORMULATEXT(A1:A2)', C4: '=FORMULATEXT(A2)', C5: '=FORMULATEXT(A3)' })
+  expect(book.values('C1', 'C2', 'C3', 'C4', 'C5')).toEqual([3, 1, '=2+3', '#N/A', '=1/0'])
+  book.type({ A1: '=1+4' })
+  expect(book.value('C3')).toBe('=1+4')
+})
