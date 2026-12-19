@@ -33,6 +33,27 @@ describe('what a person is told before a file leaves', () => {
     return { page, context, came, picture: async (name: string) => { if (pictures !== undefined) await page.screenshot({ path: `${pictures}/${name}.png` }) } }
   }
 
+  it('F11 confirms only the 500 inputs on the reviewed page and leaves input 501 and its dependent stale', async () => {
+    const made = idIn(await boss.do('create', { type: 'spreadsheet', title: '501 inputs', in: acme.shared }))
+    await boss.edit(made, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[10]] }, { edit: 'setCells', at: 'Sheet1!B1', values: Array.from({ length: 501 }, () => ['=$A$1*2']) }, { edit: 'setCells', at: 'Sheet1!B502', values: [['=SUM(B1:B501)']] }])
+    const bytes = inOffice(await given(boss, made), (text) => text.replaceAll('<f>$A$1*2</f>', '<f>FDS("price",$A$1)</f>'))
+    const id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Review inputs', in: acme.shared, from: await sent(boss, 'Inputs.xlsx', bytes), asNew: true }))
+    await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[11]] }])
+    const { page, context, came } = await opens(id, 'Excel file')
+    try {
+      const dialog = page.getByRole('dialog')
+      await dialog.getByText('Sheet1!B500', { exact: true }).waitFor()
+      expect(await dialog.getByRole('listitem').count()).toBe(500)
+      const changed = page.waitForResponse((r) => r.url().endsWith('/v1/edit'))
+      await dialog.getByRole('button', { name: 'They still hold' }).click()
+      await changed
+      const left = await boss.do('download', { id, format: 'office' })
+      expect(listIn(left, 'notCurrent', z.object({ place: z.string() })).map((item) => item.place)).toEqual(['Sheet1!B501', 'Sheet1!B502'])
+      await dialog.getByText('Sheet1!B501', { exact: true }).waitFor()
+      expect(await dialog.getByRole('checkbox').count()).toBe(1)
+      expect(came).toHaveLength(0)
+    } finally { await context.close() }
+  }, 120_000)
   it('F11 asks before a csv with old numbers leaves, shows every one of them, and gives the list along', async () => {
     const { page, context, came, picture } = await opens(prices, 'This sheet as CSV'), asked = page.getByRole('dialog')
     for (const n of rows) await asked.getByText(`Sheet1!C${n}`, { exact: true }).waitFor()
