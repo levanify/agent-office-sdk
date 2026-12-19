@@ -1,5 +1,6 @@
 import type { Cut, PictureCutter } from '@office/core'
-import { at, child, elementsOf, isElement, shareIn, withAttributes, withChildren, type Element, type Node } from '@office/ooxml'
+import { at, child, isElement, shareIn, withAttributes, withChildren, type Element, type Node } from '@office/ooxml'
+import { isHiddenObject } from '../model/hidden-object.ts'
 import { pictureKind, typeOfKind } from './picture-kind.ts'
 import { unpackedPicture } from './unpacked-picture.ts'
 import { withoutMetadata } from './without-metadata.ts'
@@ -37,14 +38,6 @@ export const coveredOf = (cut: Cut): { readonly inside: Cut; readonly rest: Cut 
   return { inside, rest: { left: Math.min(0, cut.left) / across, top: Math.min(0, cut.top) / down, right: Math.min(0, cut.right) / across, bottom: Math.min(0, cut.bottom) / down } }
 }
 
-const oldObject = /^v:(?:shape|rect|oval|line|group|roundrect|image|polyline|arc|curve)$/
-const isSaidHidden = (e: Element): boolean => e.attributes['hidden'] === '1' || e.attributes['hidden'] === 'true' || /visibility:\s*hidden/.test(e.attributes['style'] ?? '')
-export function isHiddenObject(e: Element): boolean {
-  if (oldObject.test(e.name)) return isSaidHidden(e)
-  if (e.name === 'w:drawing') return elementsOf(e).some((c) => isSaidHidden(c) || elementsOf(c).some((d) => d.name === 'wp:docPr' && isSaidHidden(d)))
-  if (e.name === 'w:pict') { const drawn = elementsOf(e).filter((c) => oldObject.test(c.name)); return drawn.length > 0 && drawn.every(isSaidHidden) }
-  return elementsOf(e).some((c) => c.name.endsWith(':cNvPr') && isSaidHidden(c) || /:nv\w+Pr$/.test(c.name) && elementsOf(c).some((d) => d.name.endsWith(':cNvPr') && isSaidHidden(d)))
-}
 const isNameOfObject = (name: string): boolean => name.endsWith(':cNvPr') || name === 'wp:docPr'
 function named(e: Element): Element {
   const { name, descr, title } = e.attributes, changes = { ...(fileLike.test(name ?? '') ? { name: 'Picture' } : {}), ...(fileLike.test(descr ?? '') ? { descr: undefined } : {}), ...(fileLike.test(title ?? '') ? { title: undefined } : {}) }

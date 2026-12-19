@@ -2,15 +2,19 @@ import { useState, type ReactNode } from 'react'
 import { Press, usePart } from '@office/draw/editor'
 import { addressOfBox } from './command-edits.ts'
 import { GridPointer } from './grid-pointer.ts'
+import { letHold } from './old-numbers.ts'
 import { ReaderCopy } from './reader-copy.tsx'
 import { setHidden } from './raw-edits.ts'
 import type { SheetView } from './sheet-view.ts'
 import { CellText } from './typing-field.tsx'
 
 interface Open { readonly view: SheetView }
+function StillHolds({ view, old, since }: Open & { readonly old: string | undefined; readonly since: number }): ReactNode {
+  return old === undefined ? null : <Press says="This number still holds" look="main" onPress={() => { view.explain(undefined); letHold(view, [old], since); view.takeKeys() }} />
+}
 function Explained({ view }: Open): ReactNode {
   const hover = usePart(view.followers, 'state', () => view.hover)
-  return hover === undefined ? null : <div className="ao-explained" role="tooltip" style={{ left: hover.x, top: hover.y }}>{hover.says.map((says) => <p key={says}>{says}</p>)}</div>
+  return hover === undefined ? null : <div className="ao-explained" role={hover.old === undefined ? 'tooltip' : 'group'} aria-label={hover.old === undefined ? undefined : 'About this cell'} data-asks={hover.old === undefined ? undefined : true} style={{ left: hover.x, top: hover.y }} onPointerLeave={() => { view.explain(undefined) }}>{hover.says.map((says) => <p key={says}>{says}</p>)}<StillHolds view={view} old={hover.old} since={hover.since} /></div>
 }
 function AllHidden({ view }: Open): ReactNode {
   const of = usePart(view.followers, 'frame', () => (view.measured().metrics.rows.total === 0 ? 'rows' : view.measured().metrics.columns.total === 0 ? 'columns' : undefined))

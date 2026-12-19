@@ -1,3 +1,4 @@
+import type { Explained } from './explaining.ts'
 import type { Draft, FileHost, RawEdit } from '@office/core'
 import type { FontBook } from '@office/draw'
 import { Followers, Lifetime, LinkStates, NamesShown, oncePerFrame, onPage, PageFonts, plainMessage, type Scrolled, scrolledTo, scrollTo, takeKeys, watchSize, writingElsewhere } from '@office/draw/editor'
@@ -68,7 +69,7 @@ export class SheetView {
   #menu: MenuShown | undefined
   #copied: Copied | undefined
   #drawing: string | undefined
-  #hover: { readonly x: number; readonly y: number; readonly says: readonly string[] } | undefined
+  #hover: Explained | undefined
   #wish: { readonly x: number; readonly y: number } | undefined
   #here = ''
   #went = 0
@@ -107,7 +108,7 @@ export class SheetView {
   get menu(): MenuShown | undefined { return this.#menu }
   get copied(): Copied | undefined { return this.#copied }
   get drawing(): string | undefined { return this.#drawing }
-  get hover(): { readonly x: number; readonly y: number; readonly says: readonly string[] } | undefined { return this.#hover }
+  get hover(): Explained | undefined { return this.#hover }
   get notice(): string | undefined { return this.#notice }
   get panes(): Panes | undefined { return this.#panes }
   get renaming(): SheetId | undefined { return this.#renaming }
@@ -329,8 +330,8 @@ export class SheetView {
   readonly rename = (sheet: SheetId | undefined): void => { this.#renaming = sheet; this.followers.tell('state'); if (sheet === undefined) this.takeKeys() }
   readonly keepCopied = (copied: Copied | undefined): void => { this.#copied = copied; this.followers.tell('state'); this.ask() }
   readonly chooseDrawing = (id: string | undefined): void => { if (this.#drawing === id) return; this.#drawing = id; this.followers.tell('state'); this.ask() }
-  readonly explain = (hover: { readonly x: number; readonly y: number; readonly says: readonly string[] } | undefined): void => {
-    if (hover === this.#hover || hover !== undefined && this.#hover?.x === hover.x && this.#hover.y === hover.y && this.#hover.says.join() === hover.says.join()) return
+  readonly explain = (hover: Explained | undefined): void => {
+    if (hover === this.#hover || hover !== undefined && this.#hover?.x === hover.x && this.#hover.y === hover.y && this.#hover.old === hover.old && this.#hover.says.join() === hover.says.join()) return
     this.#hover = hover
     this.followers.tell('state')
   }

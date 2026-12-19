@@ -1,8 +1,8 @@
 import { child, elementsOf, localName, numberAt, type Element } from '@office/ooxml'
 import { blend, childFill, linePart, shadeOf, type ChartTheme, type Shade } from '../charts/theme-colours.ts'
 import type { Frame, Instruction } from '../model/drawing.ts'
-import { effectNotes } from '../pictures/read-recolour.ts'
-import { isHiddenObject } from '../pictures/shown-pictures.ts'
+import { effectNotes } from '../model/effect-notes.ts'
+import { isHiddenObject } from '../model/hidden-object.ts'
 import { rectangle } from '../text/draw-line.ts'
 import { geometryIn } from './geometry-in.ts'
 import { drawnLine, readLineForm, strokeOf } from './line-form.ts'
@@ -35,7 +35,7 @@ const inPart = ({ colour, opacity }: Shade, part: string): Shade => { const chan
 function oneShape(shape: Element, at: Placement, work: ShapeWork, around: Element | undefined): readonly Instruction[] {
   const look = partOf(shape, 'spPr'), style = partOf(shape, 'style'), own = childFill(look), { width, height } = at, geometry = geometryIn(look, width, height)
   if (geometry === undefined) work.note('A shape of an unknown kind is drawn as a rectangle')
-  for (const text of effectNotes(look)) work.note(text)
+  for (const text of effectNotes(look, 'A shape')) work.note(text)
   const paths = geometry?.paths ?? [{ path: rectangle(0, 0, width, height), fill: 'norm', stroke: true }], isOpen = localName(shape.name) === 'cxnSp' || paths.every((p) => p.fill === 'none')
   const fill = isOpen ? undefined : shadeIn(own?.name === 'a:grpFill' ? around : own, child(style, 'a:fillRef'), work, 'A shape')
   const line = linePart(look), usual = child(style, 'a:lnRef'), ink = shadeIn(childFill(line), usual, work, 'A line'), form = readLineForm(line, officeWidths[(numberAt(usual, 'idx') ?? 0) - 1]), stroke = ink === undefined ? undefined : strokeOf(form, ink)

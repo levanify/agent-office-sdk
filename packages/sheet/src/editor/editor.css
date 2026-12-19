@@ -42,7 +42,9 @@
 .ao-all-hidden { position: absolute; z-index: 3; inset: 30% 0 auto; display: grid; gap: 12px; justify-items: center; color: var(--ink-2); }
 .ao-all-hidden p { margin: 0; }
 .ao-explained { position: absolute; z-index: 3; max-width: 300px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--paper); box-shadow: var(--lift); pointer-events: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ao-explained[data-asks] { pointer-events: auto; }
 .ao-explained p { margin: 0; }
+.ao-explained p + button { margin-top: 8px; }
 .ao-explained p + p { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
 .ao-sheet-foot { flex: none; display: flex; align-items: stretch; height: 32px; border-top: 1px solid var(--line); background: #f7f8fa; }
 .ao-tabs { display: flex; align-items: center; min-width: 120px; flex: 0 1 auto; padding-inline-start: 6px; }

@@ -187,7 +187,7 @@ export class GridPointer {
     sheet.style.cursor = hit.kind === 'row' || hit.kind === 'column' ? (hit.edge !== undefined && !typing && this.#view.canEdit ? (hit.kind === 'row' ? 'row-resize' : 'col-resize') : 'default') : hit.kind !== 'cell' || grip.kind === 'button' || grip.kind === 'list' ? 'default' : grip.kind === 'fill' ? 'crosshair' : grip.kind === 'move' ? 'move' : grip.kind === 'object' ? edgeCursor(grip.edge) : 'cell'
     this.#view.explain(hit.kind === 'cell' && grip.kind !== 'button' ? explain(this.#view, hit.spot) : undefined)
   }
-  readonly left = (): void => { this.#view.explain(undefined) }
+  readonly left = ({ relatedTarget }: PointerEvent<HTMLElement>): void => { if (!(relatedTarget instanceof Element) || relatedTarget.closest('.ao-explained') === null) this.#view.explain(undefined) }
   readonly twice = (event: MouseEvent<HTMLElement>): void => {
     const view = this.#view, { panes } = view, at = pointIn(event.currentTarget, event)
     if (panes === undefined || at.x > panes.width || at.y > panes.height) return

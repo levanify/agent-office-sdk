@@ -52,7 +52,7 @@ try {
   const { said: invited } = await old.good('/v1/invites', { cookie: boss.cookie, body: { email: 'ben@example.com', administrator: false } })
   await old.good('/sign-in/new', { body: { key: new URLSearchParams(new URL(invited.url).hash.slice(1)).get('invite'), email: 'ben@example.com', name: 'Ben', password } })
   const made = []
-  for (const [type, { edits, shows }] of Object.entries(kinds)) { const { id } = await its.overHttp('create', { type, title: `A ${type}`, changeId: its.changeId() }); await old.changes(its.overHttp, its, id, edits); made.push({ id, shows, type }) }
+  for (const [type, { edits, shows }] of Object.entries(kinds)) { const { id } = await its.overHttp('create', { type, title: `A ${type}`, changeId: its.changeId() }); const first = await old.changes(its.overHttp, its, id, edits); check(`the old server makes a ${type}`, first.status === 'done', first); made.push({ id, shows, type }) }
   const secret = (await its.overHttp('create', { type: 'document', title: 'Away for good', changeId: its.changeId() })).id, [kept] = made
   for (const id of [kept.id, secret]) await goesThrough(boss, 'share', { id, change: { kind: 'give', to: 'ben@example.com', role: 'viewer' } })
   check('Ben can open what was shared with him', await isOpenTo(await comes(old, 'ben'), kept.id) && await isOpenTo(await comes(old, 'ben'), secret))

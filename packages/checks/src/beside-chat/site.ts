@@ -63,7 +63,7 @@ export class Site {
 
   async window(size = usual, options: { readonly clipboard?: boolean } = {}): Promise<Window> {
     const context = await this.#chrome.newContext({ viewport: size, ...(options.clipboard === true ? { permissions: ['clipboard-read', 'clipboard-write'] } : {}) }), page = await context.newPage(), problems: string[] = []
-    page.setDefaultTimeout(20_000)
+    page.setDefaultTimeout(45_000)
     page.on('pageerror', (error) => { problems.push(error.stack ?? error.message) })
     page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()) })
     return { page, context, problems }

@@ -7,13 +7,13 @@ const spreadsheet: Prepared = {
   type: 'spreadsheet',
   edits: [
     { edit: 'renameSheet', sheet: 'Sheet1', name: 'Revenue' }, ...['Costs', 'Deals'].map((name) => ({ edit: 'addSheet', name })),
-    { edit: 'setCells', at: 'Revenue!A1', values: [['Revenue by year', 'Devices', 'Services', 'Margin', 'Cloud'], ['2022', 40, 20, 0.1, 5], ['2023', 42, 26, 0.12, 9], ['2024', 45, 34, 0.14, 15], ['2025', 47, 39, 0.11, 24], ['2026', 52, 41, 0.16, 33], ['2027', 55, 44, 0.17, 41]] },
+    { edit: 'setCells', at: 'Revenue!A1', values: [['Revenue by year', 'Devices', 'Services', 'Margin', 'Cloud'], ['2022', 40, 20, 0.1, 5], ['2023', 42, 26, 0.12, 9], ['2024', '=E4*2', 34, 0.14, 15], ['2025', 47, 39, 0.11, 24], ['2026', 52, 41, 0.16, 33], ['2027', 55, 44, 0.17, 41]] },
     { edit: 'setCells', at: 'Revenue!A8', values: [['Report', 10], ['Other', 60], ['More', 5, 5], ['Rest', 1, 2], ['Total', '=SUM(B3:B11)', '=SUM(C3:C11)', '=B3*2']] }, { edit: 'setCells', at: 'Revenue!A15', values: [['Team', '2025', '2026'], ['Sales', 4, 5], ['Service', 6, 7]] },
     { edit: 'setCells', at: 'Revenue!J2', values: [['=B12', 10, 20], [30, null, null], [40, null, null]] }, { edit: 'setCells', at: 'Deals!A1', values: [['Name', 'Price'], ['Ash', 3], ['Birch', 7]] }, { edit: 'setTable', range: 'Deals!A1:B3', name: 'Deals' }, { edit: 'setName', name: 'Rate', means: 'Revenue!D3' },
     { edit: 'addChart', on: 'Revenue!H2', kind: 'column', name: 'Chart 1', data: { range: 'Revenue!A1:D6' } }, { edit: 'addChart', on: 'Revenue!H20', kind: 'bridge', name: 'Bridge', data: { labels: ['2023', '2024', '2025'], series: steps } }, { edit: 'addChart', on: 'Revenue!H40', kind: 'column', name: 'Logo', data: { range: 'Revenue!A1:B6' } },
   ],
   remark: { edit: 'addComment', at: 'Revenue!A3', text: 'Is this all?' },
-  before: { updateLinks: [{ edit: 'linkTo', at: 'Revenue!B8', artifact: 'a_1', address: 'Model!C12' }], removeLink: [{ edit: 'linkTo', at: 'Revenue!B8', artifact: 'a_1', address: 'Model!C12' }], removeSource: [{ edit: 'citeSource', at: 'Revenue!B9', web }] },
+  before: { confirmResults: [{ edit: 'setCells', at: 'Revenue!E4', values: [[16]] }], updateLinks: [{ edit: 'linkTo', at: 'Revenue!B8', artifact: 'a_1', address: 'Model!C12' }], removeLink: [{ edit: 'linkTo', at: 'Revenue!B8', artifact: 'a_1', address: 'Model!C12' }], removeSource: [{ edit: 'citeSource', at: 'Revenue!B9', web }] },
 }
 const deck: Prepared = {
   type: 'deck',

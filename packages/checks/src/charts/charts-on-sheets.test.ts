@@ -91,7 +91,7 @@ describe('charts on a sheet', () => {
       if (found?.kind !== 'editable') throw new Error('The chart cannot be read')
       return drawChart(found.chart, { x: 0, y: 0, width: 480, height: 288 }, fonts, plainTheme(), on).instructions.filter((i) => i.kind === 'path' && i.path.startsWith('M0 0H480'))
     }
-    expect(area([], 'sheet')).toMatchObject([{ fill: { colour: '#FFFFFF' } }, { stroke: { width: 0.75 } }])
+    expect(area([], 'sheet')).toMatchObject([{ fill: { colour: '#FFFFFF' }, stroke: { colour: '#898989', width: 0.75 } }])
     expect(area([], 'page')).toEqual([])
     expect(area([element('c:spPr', {}, [element('a:noFill'), element('a:ln', {}, [element('a:noFill')])])], 'sheet')).toEqual([])
   })

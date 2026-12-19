@@ -4,7 +4,7 @@ export const kinds = {
   spreadsheet: {
     edits: [{ edit: 'setCells', at: 'A1', values: [['Region', 'Revenue'], ['North', 120], ['South', 80], ['Total', '=SUM(B2:B3)']] }], shows: '200', instead: [{ edit: 'setCells', at: 'B2', values: [[170]] }], then: '250', part: 'xl/workbook.xml',
   },
-  deck: { edits: [{ edit: 'addSlide', layout: 'Title and Content', position: 'end', title: 'Outlook', texts: ['Margins held'] }], shows: 'Margins held', instead: [{ edit: 'replaceText', find: 'Margins', replacement: 'Profits' }], then: 'Profits held', part: 'ppt/presentation.xml' },
+  deck: { edits: [{ edit: 'addSlide', layout: 'Title and Content', where: 'end', title: 'Outlook', texts: ['Margins held'] }], shows: 'Margins held', instead: [{ edit: 'replaceText', find: 'Margins', replacement: 'Profits' }], then: 'Profits held', part: 'ppt/presentation.xml' },
   document: { edits: [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Margins held' }] }], shows: 'Margins held', instead: [{ edit: 'replaceText', find: 'Margins', replacement: 'Profits' }], then: 'Profits held', part: 'word/document.xml' },
 }
 export const holds = (reply, text) => JSON.stringify([reply.cells, reply.text]).includes(text)

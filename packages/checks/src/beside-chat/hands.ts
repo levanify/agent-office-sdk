@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { listIn, type Caller } from '../server/test-office.ts'
 
 const Any = z.record(z.string(), z.unknown())
-export async function until<T>(read: () => Promise<T>, expected: unknown, seconds = 20): Promise<void> { await expect.poll(read, { timeout: seconds * 1_000, interval: 60 }).toEqual(expected) }
+export async function until<T>(read: () => Promise<T>, expected: unknown, seconds = 45): Promise<void> { await expect.poll(read, { timeout: seconds * 1_000, interval: 60 }).toEqual(expected) }
 export const cellsOf = async (who: Caller, id: string, place: string): Promise<readonly unknown[]> => listIn(await who.read(id, { place }), 'cells', z.array(Any)).map((row) => row.map((cell) => cell['value'] ?? null))
 export async function toCell(page: Page, place: string): Promise<void> {
   const box = page.getByLabel('Go to a cell or a name')

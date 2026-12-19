@@ -3,9 +3,10 @@ import { readingAt } from './cell-words.ts'
 import { command, isThere, run, type CommandName } from './commands.ts'
 import { shownKeys } from './grid-keys.ts'
 import { InputRules } from '../calculator/input-rules.ts'
+import { letHold, mayHold } from './old-numbers.ts'
 import { copySheet, deleteSheet, setCells, setSheetView } from './raw-edits.ts'
 import type { Look, MenuShown, SheetView } from './sheet-view.ts'
-import { oneCell } from './states/choosing.ts'
+import { boxOfPick, oneCell } from './states/choosing.ts'
 import { readTyped } from '../changing/typed-text.ts'
 
 export function itemsOf(view: SheetView, { style, canEdit }: Pick<Look, 'style' | 'canEdit'>, asked: readonly (CommandName | 'line')[]): readonly MenuItem[] {
@@ -41,11 +42,15 @@ function drawingItems(view: SheetView): readonly MenuItem[] {
   const off = !view.canEdit, isChart = view.drawings.chosen?.drawing.kind === 'chart'
   return [{ says: isChart ? 'Change the chart' : 'Size and description', icon: isChart ? 'chart' : 'settings', onPress: () => { if (view.panel !== 'drawing') view.openPanel('drawing') } }, ...(isChart ? [{ says: 'Duplicate', icon: 'duplicate', off, onPress: () => { view.drawings.duplicate() } } as const] : []), { says: 'Delete', icon: 'bin', danger: true, lineAbove: true, off, onPress: () => { view.drawings.remove() } }]
 }
+function holdItems(view: SheetView, { since }: MenuShown): readonly MenuItem[] {
+  const picks = view.canEdit ? view.state.choice.picks.map((pick) => ({ pick, count: mayHold(view, [boxOfPick(pick)]).length })).filter(({ count }) => count > 0) : [], count = picks.reduce((sum, p) => sum + p.count, 0)
+  return count === 0 ? [] : [{ says: count === 1 ? 'This number still holds' : `These ${new Intl.NumberFormat('en').format(count)} numbers still hold`, icon: 'check', onPress: () => { letHold(view, picks.map(({ pick }) => view.addressOf(pick)), since) } }]
+}
 export function itemsFor(view: SheetView, menu: MenuShown): readonly MenuItem[] {
   switch (menu.of) {
-    case 'cells': return itemsOf(view, view.look, [...clips, 'insertCellsDown', 'insertCellsRight', 'deleteCellsUp', 'deleteCellsLeft', 'clear', 'line', 'comment', 'link', 'source', 'line', 'sortUp', 'sortDown', 'filter', 'line', 'rules', 'input', 'trace', 'format'])
-    case 'rows': return itemsOf(view, view.look, [...clips, 'insertRows', 'deleteRows', 'clear', 'line', 'size', 'hideRows', 'showRows', 'line', 'groupRows', 'ungroupRows', 'line', 'format'])
-    case 'columns': return itemsOf(view, view.look, [...clips, 'insertColumns', 'deleteColumns', 'clear', 'line', 'size', 'hideColumns', 'showColumns', 'line', 'groupColumns', 'ungroupColumns', 'line', 'sortUp', 'sortDown', 'format'])
+    case 'cells': return [...holdItems(view, menu), ...itemsOf(view, view.look, [...clips, 'insertCellsDown', 'insertCellsRight', 'deleteCellsUp', 'deleteCellsLeft', 'clear', 'line', 'comment', 'link', 'source', 'line', 'sortUp', 'sortDown', 'filter', 'line', 'rules', 'input', 'trace', 'format'])]
+    case 'rows': return [...holdItems(view, menu), ...itemsOf(view, view.look, [...clips, 'insertRows', 'deleteRows', 'clear', 'line', 'size', 'hideRows', 'showRows', 'line', 'groupRows', 'ungroupRows', 'line', 'format'])]
+    case 'columns': return [...holdItems(view, menu), ...itemsOf(view, view.look, [...clips, 'insertColumns', 'deleteColumns', 'clear', 'line', 'size', 'hideColumns', 'showColumns', 'line', 'groupColumns', 'ungroupColumns', 'line', 'sortUp', 'sortDown', 'format'])]
     case 'tab': return tabItems(view, menu.id)
     case 'list': return listItems(view, menu)
     case 'drawing': return drawingItems(view)

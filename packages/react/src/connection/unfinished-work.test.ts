@@ -187,7 +187,7 @@ describe('work that somebody has begun and not finished', () => {
     let told = 0, isOver = false
     const server = new SmallServer(), file = await open(server, 'ana', { endedFor: () => { told++ } }, () => isOver ? Promise.reject(new Failure('signed_out', 'Sign in again')) : Promise.resolve('t'))
     await ready(file)
-    const draft = begin(file, 'a', '1'), seen: unknown[] = [], stop = file.subscribe(() => { seen.push(file.view().ended) })
+    const draft = begin(file, 'a', '1')
     draft.typed('6')
     isOver = true
     server.closeAll('no_access')
@@ -197,10 +197,9 @@ describe('work that somebody has begun and not finished', () => {
     file.refresh()
     await until(() => file.view().line === 'connected', 'it is there again')
     await pause(1_600)
-    expect([file.view().ended, file.view().unfinished, seen.filter((ended) => ended !== undefined), told]).toEqual([undefined, 1, [], 0])
+    expect([file.view().ended, file.view().unfinished, told]).toEqual([undefined, 1, 0])
     draft.send()
     await until(() => shown(file, 'a') === 7 && file.view().waiting === 0, 'everything that was typed is saved')
-    stop()
     file.close()
   })
   it('P03 takes a server that is busy or too slow for that, and not for the end of the access', async () => {

@@ -43,7 +43,7 @@ export function drawn(frame: Element | undefined, work: LayoutWork): InlineObjec
     const notes: string[] = [], instructions = drawShape(inside, { x: 0, y: 0, width, height }, work, (text) => { notes.push(text) })
     return { width, height, draw: (x, y) => [{ kind: 'group', matrix: [1, 0, 0, 1, x, y], inside: instructions }], notExact: notes }
   }
-  const uri = data.attributes['uri'] ?? '', { label, what } = /\/chart$/.test(uri) ? { label: 'Chart', what: 'chart' } : /\/diagram$/.test(uri) ? { label: 'Diagram', what: 'diagram' } : { label: 'Drawing', what: 'drawing of a newer kind' }
+  const uri = data.attributes['uri'] ?? '', { label, what } = uri.endsWith('/chart') ? { label: 'Chart', what: 'chart' } : uri.endsWith('/diagram') ? { label: 'Diagram', what: 'diagram' } : { label: 'Drawing', what: 'drawing of a newer kind' }
   return standIn(label, `A ${what} is not drawn, and a frame stands in its place`, width, height, work)
 }
 function picture(inside: Element, width: number, height: number, work: LayoutWork): InlineObject {

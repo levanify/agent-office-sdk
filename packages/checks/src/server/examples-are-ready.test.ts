@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { sent } from './changed-in-office.ts'
 import { filesForExamples, type Prepared } from './files-for-examples.ts'
 import { agentOf, idIn, listIn } from './test-office.ts'
-import { withOtherWorkbook, withTrackedChanges } from './uploaded-for-examples.ts'
+import { withTrackedChanges, withWhatOnlyExcelKnows } from './uploaded-for-examples.ts'
 import { agentsOffice, WorkingAgent, type AgentsOffice } from './working-agent.ts'
 
 const Listed = z.looseObject({ name: z.string(), example: z.looseObject({ edit: z.string() }) }), Remark = z.looseObject({ id: z.string() }), Edits = z.array(z.looseObject({ edit: z.string() }))
@@ -21,8 +21,11 @@ describe('the example that an agent is given for each edit', () => {
   const withIds = (edits: readonly RawEdit[], ids: Readonly<Record<string, string>>): readonly RawEdit[] => Edits.parse(JSON.parse(Object.entries(ids).reduce((text, [from, to]) => text.replaceAll(`"${from}"`, JSON.stringify(to)), JSON.stringify(edits))))
   async function refusedIn({ type, edits, before, remark }: Prepared): Promise<readonly string[]> {
     const ids = { a_1: source, u_logo: logo }, id = await agent.makes(type, type, withIds(edits, ids)), refused: string[] = []
-    const uploaded = async (edit: string, ending: string, bytes: Uint8Array): Promise<readonly [string, string]> => [edit, idIn(await agent.does('create', { type, title: 'Uploaded', asNew: true, from: await sent(office.acme.boss, `Uploaded.${ending}`, bytes) }))]
-    const elsewhere = new Map(type === 'deck' ? [] : [await (type === 'document' ? uploaded('reviewChanges', 'docx', withTrackedChanges()) : uploaded('setOutsideLinks', 'xlsx', withOtherWorkbook(await agent.bytesOf(await agent.does('download', { id, format: 'office' })))))])
+    const uploaded = async (names: readonly string[], ending: string, bytes: Uint8Array): Promise<readonly (readonly [string, string])[]> => {
+      const its = idIn(await agent.does('create', { type, title: 'Uploaded', asNew: true, from: await sent(office.acme.boss, `Uploaded.${ending}`, bytes) }))
+      return names.map((name) => [name, its])
+    }
+    const elsewhere = new Map(type === 'deck' ? [] : await (type === 'document' ? uploaded(['reviewChanges'], 'docx', withTrackedChanges()) : uploaded(['setOutsideLinks', 'confirmResults'], 'xlsx', withWhatOnlyExcelKnows(await agent.bytesOf(await agent.does('download', { id, format: 'office' }))))))
     await agent.edits(id, [remark])
     const all = { ...ids, m_1: listIn(await agent.does('fetch', { id, what: 'comments' }), 'comments', Remark)[0]?.id ?? '' }
     const names = listIn(await agent.does('fetch', { id, what: 'edits' }), 'edits', z.looseObject({ name: z.string() })).map((e) => e.name)
