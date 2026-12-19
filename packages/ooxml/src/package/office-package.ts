@@ -31,6 +31,9 @@ function wide(bytes: Uint8Array): string {
   return parts.join('')
 }
 
+const typesPath = '[Content_Types].xml', typesSpace = 'http://schemas.openxmlformats.org/package/2006/content-types', bare = (name: string): string => name.slice(name.indexOf(':') + 1)
+const withoutPrefix = (types: Element): Element => (types.name.includes(':') ? { ...types, name: bare(types.name), attributes: { xmlns: typesSpace }, children: types.children.map((t) => (typeof t === 'string' ? t : { ...t, name: bare(t.name) })) } : types)
+
 export class OfficePackage {
   readonly #parts: Map<string, Uint8Array>
   readonly #trees = new Map<string, Element>()
@@ -51,7 +54,7 @@ export class OfficePackage {
     }
     const files = unpacked()
     const parts = new Map(Object.entries(files).flatMap(([name, data]) => { const path = name.replaceAll('\\', '/').replace(/^\/+/, ''); return leadsOut(path) ? [] : [[path, data]] }))
-    if (!parts.has('[Content_Types].xml')) throw new NotAnOfficeFile('This is not an Office file')
+    if (!parts.has(typesPath)) throw new NotAnOfficeFile('This is not an Office file')
     return new OfficePackage(parts)
   }
   get paths(): readonly string[] { return [...this.#parts.keys()] }
@@ -68,7 +71,7 @@ export class OfficePackage {
     if (known !== undefined) return known
     const text = this.text(path)
     if (text === undefined) return undefined
-    const tree = readXml(text)
+    const tree = path === typesPath ? withoutPrefix(readXml(text)) : readXml(text)
     this.#trees.set(path, tree)
     return tree
   }
@@ -80,7 +83,7 @@ export class OfficePackage {
     })
   }
   contentType(path: string): string | undefined {
-    const types = this.xml('[Content_Types].xml')
+    const types = this.xml(typesPath)
     if (types === undefined) return undefined
     const own = elementsOf(types).find((t) => t.name === 'Override' && (t.attributes['PartName'] ?? '').toLowerCase() === `/${path}`.toLowerCase())
     const ending = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
@@ -103,8 +106,8 @@ export class OfficePackage {
     const own = relationsPath(path)
     this.#parts.delete(own)
     this.#trees.delete(own)
-    const types = this.xml('[Content_Types].xml')
-    if (types !== undefined) this.setXml('[Content_Types].xml', { ...types, children: types.children.filter((t) => typeof t === 'string' || t.attributes['PartName'] !== `/${path}`) })
+    const types = this.xml(typesPath)
+    if (types !== undefined) this.setXml(typesPath, { ...types, children: types.children.filter((t) => typeof t === 'string' || t.attributes['PartName'] !== `/${path}`) })
   }
   setRelations(path: string, relations: readonly Relation[]): void {
     const own = relationsPath(path)
@@ -128,12 +131,12 @@ export class OfficePackage {
   }
   copy(): OfficePackage { return new OfficePackage(this.#parts) }
   save(level: 0 | 1 | 6 = 6): Uint8Array {
-    const first = ['[Content_Types].xml', '_rels/.rels'], order = [...first.filter((p) => this.#parts.has(p)), ...[...this.#parts.keys()].filter((p) => !first.includes(p))]
+    const first = [typesPath, '_rels/.rels'], order = [...first.filter((p) => this.#parts.has(p)), ...[...this.#parts.keys()].filter((p) => !first.includes(p))]
     return zipSync(Object.fromEntries(order.flatMap((path) => { const bytes = this.#parts.get(path); return bytes === undefined ? [] : [[path, bytes]] })), { level, mtime: '1980-01-01T00:00:00' })
   }
   #declare(path: string, contentType: string): void {
     if (this.contentType(path) === contentType) return
-    const types = this.xml('[Content_Types].xml') ?? element('Types', { xmlns: 'http://schemas.openxmlformats.org/package/2006/content-types' })
-    this.setXml('[Content_Types].xml', { ...types, children: [...types.children.filter((t) => typeof t === 'string' || t.attributes['PartName'] !== `/${path}`), element('Override', { PartName: `/${path}`, ContentType: contentType })] })
+    const types = this.xml(typesPath) ?? element('Types', { xmlns: typesSpace })
+    this.setXml(typesPath, { ...types, children: [...types.children.filter((t) => typeof t === 'string' || t.attributes['PartName'] !== `/${path}`), element('Override', { PartName: `/${path}`, ContentType: contentType })] })
   }
 }

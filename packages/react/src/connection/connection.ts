@@ -14,7 +14,7 @@ import { Papers } from './papers.ts'
 import { PersonPages, type Access, type ApprovalShown, type Invite, type Key, type Me, type Ownerless, type People, type PlanAndUse, type SigningKey, type Way } from './person-pages.ts'
 import { Scope, type Resource, type Shelf } from './resource.ts'
 import { Session } from './session.ts'
-import { isSaved } from './standing.ts'
+import { isSaved, standing, type Finished } from './standing.ts'
 import { Store } from './store.ts'
 import { Wire, type Snapshot, type SourceFile } from './wire.ts'
 
@@ -59,13 +59,13 @@ export class Connection {
   readonly toApprove: Store<readonly ToApprove[]>
   readonly sayings: Store<readonly Saying[]>
   readonly leaving: Store<readonly Leaving[]>
+  readonly kept: Store<ReadonlyMap<string, readonly Kept[]>>
   readonly #scope = new Scope()
   readonly #office: Office
   readonly #openers: Openers
   readonly #life = new Lifetime()
   readonly #line: LibraryLine
   readonly #attempts = new Map<Store<FileState>, object>()
-  readonly #carried = new Map<string, readonly Kept[]>()
   readonly #files = new Map<string, Store<FileState>>()
   readonly #finishing = new Map<string, object>()
   #said = 0
@@ -86,6 +86,7 @@ export class Connection {
     this.toApprove = this.#scope.store<readonly ToApprove[]>([])
     this.sayings = this.#scope.store<readonly Saying[]>([])
     this.leaving = this.#scope.store<readonly Leaving[]>([])
+    this.kept = this.#scope.store<ReadonlyMap<string, readonly Kept[]>>(new Map())
     this.library = new Library(this.wire, this.#scope)
     this.papers = new Papers(this.wire, this.#scope)
     this.#line = new LibraryLine(door, this.pages.ticket, (workspaces) => { this.#freshen(workspaces) })
@@ -153,12 +154,13 @@ export class Connection {
   readonly prepare = (kind: FileKind): void => { this.#openers[kind]().catch((error: unknown) => { report(error, () => undefined) }) }
   readonly handOver = (id: string): void => { void this.#hostOf(id)?.finish() }
   readonly finished = async (id: string): Promise<void> => {
-    const end = await this.#hostOf(id)?.finish()
-    if (end?.done === false) throw new Failure('unsaved', end.why)
+    const end = await this.#hostOf(id)?.finish() ?? this.#standing(id)
+    if (!end.done) throw new Failure('unsaved', end.why)
   }
   readonly leave = (id: string): void => {
-    const host = this.#hostOf(id), ask = (why: string): void => { this.leaving.put([...this.leaving.view().filter((one) => one.id !== id), { id, title: host?.view().title ?? '', why }]) }
+    const host = this.#hostOf(id), ask = (why: string): void => { this.leaving.put([...this.leaving.view().filter((one) => one.id !== id), { id, title: this.#titleOf(id), why }]) }, left = this.#standing(id)
     if (this.#finishing.has(id)) { ask('Your last changes are still being saved'); return }
+    if (!left.done) { ask(left.why); return }
     const finished = host?.finish()
     if (host === undefined || finished === undefined || isSaved(host.view())) { this.leaveAnyway(id); return }
     const leaving = {}
@@ -178,11 +180,12 @@ export class Connection {
     this.stay(id)
     this.#hostOf(id)?.close()
     this.#files.delete(id)
-    this.#carried.delete(id)
+    this.forgetKept(id)
     this.#office.drop(id)
   }
   readonly revisionOf = (id: string): number | undefined => this.#hostOf(id)?.view().revision
-  readonly isUnsaved = (id: string): boolean => { const host = this.#hostOf(id); return host !== undefined && !isSaved(host.view()) }
+  readonly isUnsaved = (id: string): boolean => { const host = this.#hostOf(id); return this.kept.view().has(id) || host !== undefined && !isSaved(host.view()) }
+  readonly forgetKept = (id: string): void => { if (this.kept.view().has(id)) this.kept.put(new Map([...this.kept.view()].filter(([of]) => of !== id))) }
   readonly signedInAgain = (): void => { void this.session.again() }
 
   readonly wake = (): void => {
@@ -228,6 +231,9 @@ export class Connection {
     if (host !== undefined) life.follow(host.subscribe, look)
     look()
   }
+  #keep(id: string, words: readonly Kept[]): void { if (words.length > 0) this.kept.put(new Map([...this.kept.view(), [id, words]])) }
+  #titleOf(id: string): string { return this.#hostOf(id)?.view().title ?? this.library.entry(id)?.title ?? '' }
+  #standing(id: string): Finished { return standing({ waiting: 0, unfinished: 0, connected: false, isRefused: false, kept: this.kept.view().get(id) ?? [], says: this.#titleOf(id) }) ?? { done: true } }
   #hostOf(id: string): WorkHost<HasMargin> | undefined { const now = this.#files.get(id)?.view(); return now?.state === 'open' ? now.opened.host : undefined }
 
   #watchLibrary(): void { if (document.visibilityState === 'hidden') this.#line.rest(); else if (this.#watching !== undefined && this.session.me !== undefined) this.#line.watch() }
@@ -238,7 +244,7 @@ export class Connection {
   }
   #openAll(): void { for (const id of this.#office.view().tabs) if (this.file(id).view().state !== 'open') void this.#open(id, this.file(id)) }
   async #open(id: string, file: Store<FileState>): Promise<void> {
-    const attempt = {}, kept = this.#carried.get(id) ?? [], current = (): boolean => this.#attempts.get(file) === attempt && this.#files.get(id) === file && file.view().state !== 'open'
+    const attempt = {}, current = (): boolean => this.#attempts.get(file) === attempt && this.#files.get(id) === file && file.view().state !== 'open'
     if (this.#attempts.has(file)) return
     this.#attempts.set(file, attempt)
     try {
@@ -253,10 +259,10 @@ export class Connection {
       this.library.learn({ id, kind, title: about.title ?? snapshot.title })
       const [open, serverDoes] = await Promise.all([this.#openers[kind](), this.#editsOf(kind, id)])
       if (!current()) return
-      const { person } = me, opened = await open({ wire: this.wire, serverDoes, toReview: this.toReview, toApprove: (address, left) => { this.follow(outcomeOf(address), () => undefined, left) }, id, kind, snapshot: { ...snapshot, title: about.title ?? snapshot.title }, me: { id: person.id, name: person.name, colour: person.colour, connection: '' }, openFile: this.#office.open, othersChanged: () => { this.#office.mark(id) }, kept, mayLess: (words) => { this.#carried.set(id, words); this.again(id) }, onlyReads: () => this.session.me?.onlyReads === true, stopped: () => { void this.session.look() }, endedFor: () => { this.#forget(id) }, placed: (place) => { this.#office.placed(id, place) }, titled: (title) => { this.library.learn({ id, kind, title }) } })
+      const { person } = me, opened = await open({ wire: this.wire, serverDoes, toReview: this.toReview, toApprove: (address, left) => { this.follow(outcomeOf(address), () => undefined, left) }, id, kind, snapshot: { ...snapshot, title: about.title ?? snapshot.title }, me: { id: person.id, name: person.name, colour: person.colour, connection: '' }, openFile: this.#office.open, othersChanged: () => { this.#office.mark(id) }, kept: this.kept.view().get(id) ?? [], mayLess: (words) => { this.#keep(id, words); this.again(id) }, onlyReads: () => this.session.me?.onlyReads === true, stopped: () => { void this.session.look() }, endedFor: () => { this.#forget(id) }, placed: (place) => { this.#office.placed(id, place) }, titled: (title) => { this.library.learn({ id, kind, title }) } })
       if (!current()) { opened.host.close(); return }
-      this.#carried.delete(id)
       file.put({ state: 'open', opened })
+      this.forgetKept(id)
       this.#toPlace(id, opened)
     } catch (error) {
       report(error, (failure) => { if (current()) file.put({ state: 'failed', failure: failureFrom(failure) }) })
@@ -292,7 +298,6 @@ export class Connection {
     this.calls.forgetPerson()
     for (const id of this.#files.keys()) this.#hostOf(id)?.close()
     this.#files.clear()
-    this.#carried.clear()
     this.#serverDoes.clear()
     this.#scope.clear()
     this.#office.clear()

@@ -1,5 +1,5 @@
 import { Lifetime } from '@office/draw/editor'
-import { failureFrom, type Failure } from './failure.ts'
+import { failureFrom, isUnreached, type Failure } from './failure.ts'
 import { Store } from './store.ts'
 
 export type Loaded<T> = { readonly state: 'loading' } | { readonly state: 'ready'; readonly value: T } | { readonly state: 'failed'; readonly failure: Failure }
@@ -29,7 +29,7 @@ export class Resource<T> {
     const round = ++this.#round
     const next = await this.#load().then((value): Loaded<T> => ({ state: 'ready', value }), (error: unknown): Loaded<T> => report(error))
     const now = this.#store.view()
-    if (round !== this.#round || (next.state === 'failed' && next.failure.reason === 'offline' && now.state === 'ready')) return
+    if (round !== this.#round || (next.state === 'failed' && isUnreached(next.failure) && now.state === 'ready')) return
     this.#store.put(next)
   }
 }

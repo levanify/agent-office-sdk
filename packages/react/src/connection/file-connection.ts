@@ -3,7 +3,7 @@ import { Drafts, Lifetime, type Kept } from '@office/draw/editor'
 import type { Comment, HasMargin, Source } from '@office/draw'
 import { CatchUp } from './catch-up.ts'
 import { EditContext } from './edit-context.ts'
-import { report, type Failure } from './failure.ts'
+import { isPassing, report, type Failure } from './failure.ts'
 import { Holds } from './holds.ts'
 import { LiveLine, type LineState } from './live-line.ts'
 import { OwnSteps } from './own-steps.ts'
@@ -12,7 +12,7 @@ import { standing, type Finished } from './standing.ts'
 import type { Snapshot, Wire } from './wire.ts'
 
 export interface CitedPage { readonly id: string; readonly page: number | undefined }
-export type Ended = 'no_access' | 'deleted' | 'unreadable'
+export type Ended = 'checking' | 'no_access' | 'deleted' | 'unreadable'
 export interface WorkView<Reader> extends FileView<Reader> {
   readonly kind: FileKind
   readonly line: LineState
@@ -73,7 +73,8 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   readonly #drafts: Drafts
   readonly #work: ServerWork
   #state: LineState = 'connecting'
-  #ended: Ended | undefined
+  #ended: Exclude<Ended, 'checking'> | undefined
+  #isHidden = false
   #title: string
   #role: Role
   #people: readonly PersonHere[] = []
@@ -199,7 +200,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   }
 
   #sayAddress(): void {
-    const at = this.#place === undefined || this.#ended !== undefined ? undefined : this.#addressOf(this.#place)
+    const at = this.#place === undefined || !this.#isOpen ? undefined : this.#addressOf(this.#place)
     if (at === undefined || at === this.#placeAt) return
     this.#placeAt = at
     this.#parts.placed(at)
@@ -220,7 +221,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     return this.#change((changeId) => this.#copy.edit(edits, this.#context.fresh(), changeId, says, since), (changeId) => { this.#work.add(changeId, edits, says, since, this.#copy.waiting.map((w) => w.changeId)) })
   }
   #change(make: (changeId: string) => ReturnType<LocalCopy<Reader, Writer>['again']>, otherwise?: (changeId: string) => void): string | Attempt {
-    if (this.#ended !== undefined) return { index: 0, refusal: refuse('not_allowed', 'This file is closed') }
+    if (!this.#isOpen) return { index: 0, refusal: refuse('not_allowed', 'This file is closed') }
     if (this.#may === 'viewer') return { index: 0, refusal: refuse('not_allowed', 'You can look at this file, and not change it') }
     const changeId = this.#wire.calls.freshChangeId(), made = make(changeId)
     if ('refusal' in made) {
@@ -256,6 +257,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     if (this.#role !== message.role && atLeast(this.#role, message.role)) { this.#parts.mayLess(this.#allKept()); return }
     this.#connection = message.connection
     this.#lastConnection = message.connection
+    this.#isHidden = false
     this.#title = message.title
     this.#parts.titled(message.title)
     const isSameRole = this.#role === message.role
@@ -305,23 +307,31 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     for (const change of later) this.#take(change)
     this.#changed()
   }
+  get #isOpen(): boolean { return this.#ended === undefined && !this.#isHidden }
   get #may(): Role { return this.#parts.onlyReads() ? 'viewer' : this.#role }
   #closed(why: Extract<FromServer, { readonly kind: 'closed' }>['why']): void {
     if (why === 'maintenance' || why === 'moved') { this.#holds.lineLost(); this.#line.closedBy(why) } else if (why === 'restored') this.#line.dial()
     else if (why === 'deleted') this.#end(why)
-    else this.#wire.ticket().then(() => { this.#end(why); this.#changed() }).catch((error: unknown) => { report(error, (failure) => { this.#failed(failure) }) })
+    else { this.#hide(); this.#wire.ticket().then(() => { this.#end(why); this.#changed() }).catch((error: unknown) => { report(error, (failure) => { this.#failed(failure) }) }) }
   }
-  #end(why: Ended): void {
+  #hide(): void {
+    if (!this.#isOpen) return
+    this.#drafts.finish()
+    this.#kept = [...this.#kept, ...this.#drafts.giveBack()]
+    this.#isHidden = true
+    this.#parts.endedFor()
+  }
+  #end(why: Exclude<Ended, 'checking'>): void {
     if (this.#ended !== undefined) return
     this.#kept = this.#allKept()
     this.#ended = why
     this.#stop()
-    if (why !== 'unreadable') this.#parts.endedFor()
+    if (why !== 'unreadable' && !this.#isHidden) this.#parts.endedFor()
   }
   #failed(failure: Failure): void {
-    if (failure.reason === 'offline' || failure.reason === 'maintenance' || failure.reason === 'server') { this.#moved('offline'); this.#line.dial(); return }
+    if (isPassing(failure)) { this.#moved('offline'); this.#line.dial(); return }
     if (failure.reason === 'signed_out') { this.#moved('offline'); return }
-    this.#end(failure.reason === 'unreadable' ? 'unreadable' : 'no_access')
+    this.#end(failure.reason === 'deleted' ? 'deleted' : ['not_allowed', 'not_found'].includes(failure.reason) ? 'no_access' : 'unreadable')
     this.#changed()
   }
   #moved(state: LineState): void {
@@ -353,12 +363,12 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#letFinish()
   }
   #look(): WorkView<Reader> {
-    const { reader } = this.#copy, connected = this.#state === 'connected', isOpen = this.#ended === undefined, may = this.#may !== 'viewer' && isOpen && connected
+    const { reader } = this.#copy, connected = this.#state === 'connected', isOpen = this.#isOpen, isLive = this.#ended === undefined, may = this.#may !== 'viewer' && isOpen && connected
     return {
       id: this.#parts.id, kind: this.#parts.kind, reader, version: this.#copy.version, revision: this.#copy.revision, title: this.#title, role: this.#may, hasRole: this.#role,
       me: this.#people.find((p) => p.connection === this.#connection) ?? this.#parts.me, people: isOpen ? this.#people.filter((p) => p.connection !== this.#connection) : [], held: this.#holds.others,
-      waiting: isOpen ? this.#copy.waiting.length + this.#work.waiting.length + this.#steps.running + this.#sending : 0, unfinished: isOpen ? this.#drafts.unfinished + this.#lost.length : 0,
-      connected, line: this.#state, ended: this.#ended, kept: this.#kept, canUndo: may && this.#steps.canUndo, canRedo: may && this.#steps.canRedo,
+      waiting: isLive ? this.#copy.waiting.length + this.#work.waiting.length + this.#steps.running + this.#sending : 0, unfinished: isLive ? this.#drafts.unfinished + this.#lost.length : 0,
+      connected, line: this.#state, ended: this.#ended ?? (isOpen ? undefined : 'checking'), kept: isLive && !isOpen ? this.#allKept() : this.#kept, canUndo: may && this.#steps.canUndo, canRedo: may && this.#steps.canRedo,
       lost: [], toAsk: isOpen ? this.#lost : [], source: isOpen ? this.#source : undefined, notices: this.#notices, goTo: this.#goTo,
       comments: isOpen ? reader.margin.comments : [], sources: isOpen ? reader.margin.sources : [], addressOf: (anchor) => isOpen ? reader.addressOf(UserText.parse(anchor)) : undefined,
     }

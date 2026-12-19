@@ -6,11 +6,11 @@ export async function model(who: Caller, title = 'Group budget 2027', into?: str
   await who.edit(id, [
     { edit: 'setCells', at: 'Sheet1!B2', values: [['Group budget'], ['In millions of dollars']] },
     { edit: 'setCells', at: 'Sheet1!B5', values: [['', ...years], ['Revenue', 812, 874, 931, 1004, 1092, 1180], ['Cost of sales', ...columns.map((c, i) => (i < 3 ? [-402, -428, -447][i] ?? 0 : `=-ROUND(${c}6*0.475,0)`))], ['Gross profit', ...columns.map((c) => `=${c}6+${c}7`)], ['Staff', -188, -197, -205, -216, -231, -244], ['Other costs', -71, -74, -80, -83, -88, -92], ['Operating profit', ...columns.map((c) => `=SUM(${c}8:${c}10)`)], [], ['Gross margin', ...columns.map((c) => `=${c}8/${c}6`)], ['Operating margin', ...columns.map((c) => `=${c}11/${c}6`)]] },
-    { edit: 'setStyle', range: 'Sheet1!B2', bold: true, size: 16 }, { edit: 'setStyle', range: 'Sheet1!B3', colour: '#6B7280' },
-    { edit: 'setStyle', range: 'Sheet1!B5:H5', bold: true, fill: '#14304F', colour: '#FFFFFF' }, { edit: 'setStyle', range: 'Sheet1!C5:H5', align: 'right' },
-    { edit: 'setStyle', range: 'Sheet1!C6:H11', numberFormat: '#,##0;(#,##0)' }, { edit: 'setStyle', range: `Sheet1!C13:H${lastRow}`, numberFormat: '0.0%', colour: '#4B5563' },
-    { edit: 'setStyle', range: 'Sheet1!B8:H8', bold: true }, { edit: 'setStyle', range: 'Sheet1!B11:H11', bold: true, fill: '#EAF0F7' }, { edit: 'setStyle', range: 'Sheet1!C6:H6', colour: '#1F5EFF' },
-    { edit: 'setColumnWidth', columns: 'Sheet1!A:A', width: 3 }, { edit: 'setColumnWidth', columns: 'Sheet1!B:B', width: 22 }, ...extra,
+    { edit: 'setStyle', range: 'Sheet1!B2', font: { bold: true, size: 16 } }, { edit: 'setStyle', range: 'Sheet1!B3', font: { colour: '#6B7280' } },
+    { edit: 'setStyle', range: 'Sheet1!B5:H5', font: { bold: true, colour: '#FFFFFF' }, fill: '#14304F' }, { edit: 'setStyle', range: 'Sheet1!C5:H5', alignment: { across: 'right' } },
+    { edit: 'setStyle', range: 'Sheet1!C6:H11', numberFormat: '#,##0;(#,##0)' }, { edit: 'setStyle', range: `Sheet1!C13:H${lastRow}`, numberFormat: '0.0%', font: { colour: '#4B5563' } },
+    { edit: 'setStyle', range: 'Sheet1!B8:H8', font: { bold: true } }, { edit: 'setStyle', range: 'Sheet1!B11:H11', font: { bold: true }, fill: '#EAF0F7' }, { edit: 'setStyle', range: 'Sheet1!C6:H6', font: { colour: '#1F5EFF' } },
+    { edit: 'setSize', columns: 'Sheet1!A:A', size: 18 }, { edit: 'setSize', columns: 'Sheet1!B:B', size: 130 }, ...extra,
   ])
   return id
 }

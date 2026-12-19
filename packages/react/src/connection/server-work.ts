@@ -1,6 +1,6 @@
 import type { RawEdit } from '@office/core'
 import type { Calls, ReplyOf } from './calls.ts'
-import { report, type Failure } from './failure.ts'
+import { isUnreached, report, type Failure } from './failure.ts'
 
 export interface ServerWorkParts {
   readonly calls: Calls
@@ -11,7 +11,6 @@ export interface ServerWorkParts {
   readonly failed: (changeId: string, says: string, failure: Pick<Failure, 'reason' | 'message'>) => void
 }
 interface Job { readonly changeId: string; readonly edits: readonly RawEdit[]; readonly says: string; readonly base: number; readonly after: ReadonlySet<string>; readonly moved: boolean }
-const triesAgain: ReadonlySet<string> = new Set(['offline', 'maintenance'])
 const changedMeanwhile = { reason: 'changed_since', message: 'The file changed before this could be saved. Look at it again, and do it once more' } as const
 
 export class ServerWork {
@@ -50,8 +49,9 @@ export class ServerWork {
     this.#asking = undefined
     if (!this.#jobs.includes(job)) return
     if (answer instanceof Error) {
-      if (triesAgain.has(answer.reason)) this.look()
-      if (triesAgain.has(answer.reason) || answer.reason === 'signed_out') return
+      const again = isUnreached(answer) || answer.reason === 'maintenance'
+      if (again) this.look()
+      if (again || answer.reason === 'signed_out') return
       this.#drop(job)
       failed(changeId, says, answer)
       this.lost(changeId)

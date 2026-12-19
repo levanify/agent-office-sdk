@@ -15,7 +15,7 @@ import { useTitle } from '../hooks/use-title.ts'
 import { CommentsPanel } from '../review/comments-panel.tsx'
 import { Downloads } from '../review/downloads.tsx'
 import { HistoryPanel } from '../review/history-panel.tsx'
-import { KeptWords } from '../review/kept-words.tsx'
+import { KeptWithout, KeptWords } from '../review/kept-words.tsx'
 import { LostNotice } from '../review/lost-notice.tsx'
 import { SourcesPanel, SourceShown } from '../review/sources-panel.tsx'
 import { Sharing } from '../controls/sharing.tsx'
@@ -24,6 +24,7 @@ import { FileStatus } from './file-status.tsx'
 type AddressOf = (anchor: string) => string | undefined
 type Beside = 'comments' | 'history' | 'sources'
 const endings: Readonly<Record<Ended, { readonly title: string; readonly text: string }>> = {
+  checking: { title: 'Looking whether you can still open this file', text: 'The connection was ended. The file comes back by itself if you can still open it' },
   no_access: { title: 'You cannot open this file any more', text: 'Its owner changed who has access. Ask them if you need it' },
   deleted: { title: 'This file is in the bin', text: 'Somebody moved it there. Its owner can bring it back for 30 days' },
   unreadable: { title: 'This page is out of date', text: 'Reload it to get the current version' },
@@ -33,8 +34,8 @@ const facesShown = 4
 export function FileScreen({ id }: { readonly id: string }): ReactNode {
   const connection = useConnection(), office = useOffice(), now = useStore(connection.file(id))
   switch (now.state) {
-    case 'opening': return <div className="ao-file"><Waiting says="Opening the file" lines={10} /></div>
-    case 'failed': return <div className="ao-file"><Nothing title="This file cannot be opened"><Trouble failure={now.failure} onAgain={now.failure.reason === 'old_page' ? undefined : () => { connection.again(id) }} />{now.failure.reason === 'old_page' ? <Press says="Load the page again" look="main" onPress={loadPageAgain} /> : null}<Press says="Close it" onPress={() => { office.close(id) }} /></Nothing></div>
+    case 'opening': return <div className="ao-file"><KeptWithout id={id} /><Waiting says="Opening the file" lines={10} /></div>
+    case 'failed': return <div className="ao-file"><Nothing title="This file cannot be opened"><Trouble failure={now.failure} onAgain={now.failure.reason === 'old_page' ? undefined : () => { connection.again(id) }} />{now.failure.reason === 'old_page' ? <Press says="Load the page again" look="main" onPress={loadPageAgain} /> : null}<KeptWithout id={id} /><Press says="Close it" onPress={() => { office.close(id) }} /></Nothing></div>
     case 'open': return <OpenFile id={id} opened={now.opened} />
   }
 }

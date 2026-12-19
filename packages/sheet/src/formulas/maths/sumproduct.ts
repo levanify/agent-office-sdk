@@ -8,10 +8,10 @@ export const sumproduct = defineFunction({
   calculate: (_, arrays) => {
     const [first] = arrays
     if (first === undefined || arrays.some((a) => a.rows !== first.rows || a.columns !== first.columns)) return failures.value
-    const rows = largest(arrays.map((a) => a.filled.rows), 0), columns = largest(arrays.map((a) => a.filled.columns), 0)
+    const alone = first.rows === 1 && first.columns === 1, rows = largest(arrays.map((a) => a.filled.rows), 0), columns = largest(arrays.map((a) => a.filled.columns), 0)
     const product = (r: number, c: number): number | ErrorValue => {
       let result = 1
-      for (let i = 0; i < arrays.length; i++) { const value = arrays[i]?.at(r, c) ?? null; if (isFailure(value)) return value; result *= typeof value === 'number' ? value : 0 }
+      for (let i = 0; i < arrays.length; i++) { const value = arrays[i]?.at(r, c) ?? null; if (isFailure(value)) return value; if (alone && typeof value === 'string') return failures.value; result *= typeof value === 'number' ? value : 0 }
       return result
     }
     let total = 0

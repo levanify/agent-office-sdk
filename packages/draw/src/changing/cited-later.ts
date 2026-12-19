@@ -7,7 +7,7 @@ const addressesStay: ReadonlySet<string> = new Set([
 ])
 const placesMove = ({ edit, text }: RawEdit): boolean => !addressesStay.has(edit) || edit === 'setText' && typeof text === 'string' && text.includes('\n')
 const citing: ReadonlySet<string> = new Set(['citeSource', 'linkTo'])
-const Cites = z.object({ at: z.string(), part: z.object({ find: z.string() }).optional().catch(undefined) })
+const Cites = z.object({ at: z.string(), part: z.looseObject({ find: z.string().optional() }).optional() })
 const quoted = /["“](.+)["”]$/s
 export function citedLater(later: readonly RawEdit[] = [], stillLinked: readonly Pick<Link, 'shown'>[] = []): readonly string[] {
   const moves = later.findIndex(placesMove)

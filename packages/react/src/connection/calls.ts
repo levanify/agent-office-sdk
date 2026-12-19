@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { actions, refuse, type ActionName } from '@office/core'
 import type { Lifetime } from '@office/draw/editor'
 import type { Answered, Asked, Door } from './door.ts'
-import { Failure, failureFrom, unreadable } from './failure.ts'
+import { Failure, failureFrom, isUnreached, unreadable } from './failure.ts'
 import { Described, fitted } from './older-server.ts'
 
 type Definition<Name extends ActionName> = (typeof actions)[Name]
@@ -20,7 +20,7 @@ const pauses: readonly number[] = [400, 1_200, 3_000]
 const mayBeOlder: readonly string[] = ['invalid', 'not_found', 'unsupported']
 const letters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 const worthAnotherTry: readonly number[] = [502, 503, 504]
-const reasonOf = (status: number): string => status === 401 ? 'signed_out' : status === 403 || status === 404 ? 'not_allowed' : status === 503 ? 'maintenance' : status >= 500 ? 'server' : 'invalid'
+const reasonOf = (status: number): string => status === 401 ? 'signed_out' : status === 403 || status === 404 ? 'not_allowed' : status === 503 ? 'maintenance' : status === 504 ? 'no_answer' : status >= 500 ? 'server' : 'invalid'
 const messageOf = (status: number): string => status === 401 ? 'Sign in again to go on' : status === 403 || status === 404 ? 'You have no access to this, or it does not exist' : status === 503 ? 'The server is being looked after. Try again in a moment' : status >= 500 ? 'The server had a problem with this. Nothing was changed that you were not told about' : 'The server refused this'
 
 export function readJson(text: string): unknown {
@@ -67,7 +67,7 @@ export class Calls {
     for (const pause of pauses) {
       const answer = await ask().catch((error: unknown) => {
         const failure = failureFrom(error)
-        if (failure.reason !== 'offline') throw failure
+        if (!isUnreached(failure)) throw failure
         return undefined
       })
       if (answer !== undefined && !worthAnotherTry.includes(answer.status)) return answer

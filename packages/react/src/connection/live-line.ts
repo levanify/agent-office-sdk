@@ -2,7 +2,7 @@ import { FromServer, type FromBrowser } from '@office/core'
 import type { Lifetime } from '@office/draw/editor'
 import { readJson } from './calls.ts'
 import type { Door, Line } from './door.ts'
-import { report, unreadable, type Failure } from './failure.ts'
+import { isPassing, report, unreadable, type Failure } from './failure.ts'
 
 export type LineState = 'connecting' | 'connected' | 'offline' | 'maintenance'
 export interface LiveParts {
@@ -55,7 +55,7 @@ export class LiveLine {
   }
   #noTicket(failure: Failure): void {
     if (failure.reason === 'maintenance') this.#lost('maintenance')
-    else if (failure.reason === 'offline' || failure.reason === 'server') this.#lost('offline')
+    else if (isPassing(failure)) this.#lost('offline')
     else this.#parts.failed(failure)
   }
   send(message: FromBrowser): void {

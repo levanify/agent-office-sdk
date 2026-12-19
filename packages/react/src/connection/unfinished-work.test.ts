@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { NotTaken } from '@office/core'
+import { Failure, offline } from './failure.ts'
 import type { Finished } from './standing.ts'
 import { open, pause, ready, same, shown, SmallServer, type, until, type Open } from './small-server-cases.ts'
 
@@ -163,6 +164,39 @@ describe('work that somebody has begun and not finished', () => {
     expect([kept.map(({ text }) => text), people.length, comments.length, sources.length, held.size, unfinished, told]).toEqual([['7'], 0, 0, 0, 0, 0, 1])
     file.forgetKept()
     expect(await file.finish()).toEqual({ done: true })
+  })
+  it('P03 empties the page as soon as it hears that access has ended, also when nobody can be asked why', async () => {
+    let told = 0, answering = true
+    const server = new SmallServer(), file = await open(server, 'ana', { endedFor: () => { told++ } }, () => answering ? Promise.resolve('t') : Promise.reject(offline()))
+    await ready(file)
+    begin(file, 'a', '1').typed('7')
+    answering = false
+    server.closeAll('no_access')
+    await until(() => file.view().ended !== undefined, 'the page is empty')
+    const { ended, kept, people, comments, sources } = file.view()
+    expect([ended, kept.map(({ text }) => text), people.length, comments.length, sources.length, told]).toEqual(['checking', ['7'], 0, 0, 0, 1])
+    expect(file.edit([{ edit: 'write', key: 'a', value: 8 }], 'Wrote 8')?.refusal.refused).toBe('not_allowed')
+    expect(whyOf(await file.finish())).toContain('not saved')
+    answering = true
+    await until(() => file.view().ended === undefined, 'it was only the session, and the file is there again')
+    await until(() => shown(file, 'a') === 7 && file.view().waiting === 0, 'what was typed is saved after all')
+    expect([file.view().kept, server.changes.length, told]).toEqual([[], 1, 1])
+    file.close()
+  })
+  it('P03 takes a server that is busy or too slow for that, and not for the end of the access', async () => {
+    for (const reason of ['again', 'too_many', 'took_too_long', 'server']) {
+      let no: Failure | undefined
+      const server = new SmallServer(), file = await open(server, 'ana', {}, () => no === undefined ? Promise.resolve('t') : Promise.reject(no))
+      await ready(file)
+      no = new Failure(reason, 'Not now')
+      server.cut()
+      await until(() => file.view().line === 'offline', 'it is offline')
+      await pause(300)
+      expect([reason, file.view().ended]).toEqual([reason, undefined])
+      no = undefined
+      await ready(file)
+      file.close()
+    }
   })
   it('R02 ends every draft once, as a saved number or as words given back, whatever the line does', async () => {
     let seed = 23

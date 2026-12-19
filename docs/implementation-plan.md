@@ -708,6 +708,16 @@ Charts live in `draw`, which cannot import `sheet`, yet a chart carries a small 
 - **Marks on single points belong to their row.** If somebody else deletes the row at the same moment, marking its point is refused.
 - **An average line over another average line**, saved on a sheet, comes back as an average of the numbers below both.
 - **A very large chart takes longer to edit.** With 30,000 points on a sheet one edit takes about a second. Charts with a few hundred points take milliseconds.
+- **We draw what the settings in the file say, as Excel does, also where the picture is poor.** An automatic value axis starts above zero, under columns too, when the smallest number is at least five sixths of the largest. That is [Microsoft's rule](https://mskb.pkisolutions.com/kb/214075). When Excel would do that to a new column, bar or area chart of ours, we write a minimum of 0 into it. Other charts start at zero by themselves and get no minimum.
+- **A minimum of 0 hides a negative number typed in Excel later.** Excel keeps the minimum, so it draws no column for it. When the file is opened here, or the number is changed here, the minimum goes away. A 0 that a person asked for looks the same in the file, and goes away too.
+- **Blank cells and `#N/A` follow [Excel's own pictures](https://peltiertech.com/plot-blank-cells-na-in-excel-charts/), kind by kind.** For example, a stacked line or area always drops to zero. There is no setting in Excel for a gap there. Older versions of Excel, and LibreOffice, also drop a plain area to zero where the setting says "gap".
+
+We do not know these for certain, because no public source shows them:
+
+- whether errors other than `#N/A` look like `#N/A`. We draw them the same
+- how many steps Excel puts on the axis of a very small chart, and so which round number an automatic axis starts at there. Our notes for agents say "about"
+- which labels Excel leaves out around a pie with very many slices. We move them apart, and leave out those of the smallest slices when there is no more room
+- how far Excel moves the category names away from the label under a negative column. We leave just enough room for the label
 
 ## 7. Documents
 

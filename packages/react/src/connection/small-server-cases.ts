@@ -28,6 +28,7 @@ export class SmallServer {
   #held = new Map<string, { readonly by: Caller; readonly turn: number }>()
   #up = true
   #busy = false
+  #says: Answered | 'nothing' | undefined
   #down: 'away' | 'maintenance' | undefined
   #role: Role = 'editor'
   readonly #wait: () => number
@@ -50,6 +51,7 @@ export class SmallServer {
   get held(): readonly string[] { return [...this.#held.keys()] }
   cut(): void { const all = this.#callers; this.#callers = []; this.#held.clear(); for (const c of all) c.heard.ended() }
   goAway(how: 'away' | 'maintenance'): void { this.#up = false; this.#down = how; this.cut() }
+  answerOnly(says: 'nothing' | readonly [number, string] | undefined): void { this.#says = says === undefined || says === 'nothing' ? says : answer(says[0], JSON.stringify({ error: { refused: says[1], message: `It says ${says[1]}` } })) }
   comeBack(): void { this.#up = true }
   closeAll(why: 'no_access' | 'deleted' | 'maintenance' | 'moved' | 'restored'): void { for (const c of this.#callers) this.#say(c, { kind: 'closed', why }) }
   become(role: Role): void { this.#role = role }
@@ -57,7 +59,7 @@ export class SmallServer {
 
   doorFor(id: string, name: string): Door {
     return {
-      ask: async (asked) => { await pause(this.#wait()); if (!this.#up) { if (this.#down === 'away') throw offline(); return answer(503, '{"refused":"maintenance","message":"Back soon"}') } const made = this.#answer(asked, id, name); await pause(this.#wait() * 3); return made },
+      ask: async (asked) => { await pause(this.#wait()); if (this.#says === 'nothing') throw offline(); if (this.#says !== undefined) return this.#says; if (!this.#up) { if (this.#down === 'away') throw offline(); return answer(503, '{"refused":"maintenance","message":"Back soon"}') } const made = this.#answer(asked, id, name); await pause(this.#wait() * 3); return made },
       dial: (_path, heard) => {
         const number = ++this.#numbers
         let open = true
@@ -158,8 +160,8 @@ export class SmallServer {
 }
 
 export type Open = FileConnection<Reader, Page>
-export async function open(server: SmallServer, id: string, more: Partial<FileParts<Reader, Page>> = {}): Promise<Open> {
-  const door = server.doorFor(id, id), wire = new Wire(door, new Calls(door, new Lifetime(), () => undefined), () => Promise.resolve('t'))
+export async function open(server: SmallServer, id: string, more: Partial<FileParts<Reader, Page>> = {}, ticket: () => Promise<string> = () => Promise.resolve('t')): Promise<Open> {
+  const door = server.doorFor(id, id), wire = new Wire(door, new Calls(door, new Lifetime(), () => undefined), ticket)
   const nothing = (): void => undefined
   return new FileConnection<Reader, Page>({ type: page, wire, id: 'a_1', kind: 'spreadsheet', snapshot: await wire.snapshot('a_1'), me: { id, name: id, colour: '#000', connection: '' }, openFile: nothing, serverDoes: undefined, toReview: nothing, toApprove: nothing, othersChanged: nothing, placed: nothing, titled: nothing, mayLess: nothing, endedFor: nothing, onlyReads: () => false, stopped: nothing, kept: [], ...more })
 }

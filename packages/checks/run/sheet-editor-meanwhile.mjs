@@ -159,7 +159,7 @@ export function meanwhileChecks({ test, open, mod }) {
       test(await cell(page, 'Sheet1', 1, 1) === 900 && await asked(page) !== '', `The number of the other person stays: ${await cell(page, 'Sheet1', 1, 1)}, "${await asked(page)}"`)
     }],
     ['S11 a cell changes while its list of choices is open', async (page) => {
-      await other(page, typed('Sheet1!A1', 'Low'), { edit: 'setInputRule', range: 'Sheet1!A1', rule: { allow: 'list', choices: ['Low', 'Base', 'High'] } }); await goTo(page, 'A1'); await page.keyboard.press('Alt+ArrowDown'); await page.getByRole('menuitem', { name: 'Base' }).waitFor()
+      await other(page, typed('Sheet1!A1', 'Low'), { edit: 'setInputRule', range: 'Sheet1!A1', rule: { allow: 'list', from: ['Low', 'Base', 'High'] } }); await goTo(page, 'A1'); await page.keyboard.press('Alt+ArrowDown'); await page.getByRole('menuitem', { name: 'Base' }).waitFor()
       await other(page, typed('Sheet1!A1', 'High')); await page.waitForTimeout(60); await page.getByRole('menuitem', { name: 'Base' }).click(); await settled(page)
       test(await cell(page, 'Sheet1', 1, 1) === 'High' && await asked(page) !== '', `The choice of the other person stays: ${await cell(page, 'Sheet1', 1, 1)}, "${await asked(page)}"`)
     }],
@@ -175,7 +175,7 @@ export function meanwhileChecks({ test, open, mod }) {
       test(all[line - 1] === 'owl' && all.filter((t) => t.startsWith('cat')).length === 2, `"Replace" changes no cell that was not shown: ${shown}, ${all}`)
     }],
     ['S15 a note is written while somebody else changes it', async (page) => {
-      await other(page, { edit: 'setNote', at: 'Sheet1!A1', text: 'First' }); await goTo(page, 'A1'); await page.keyboard.press('Shift+F2'); const box = page.getByLabel('Write a note'); await box.fill('Mine'); await other(page, { edit: 'setNote', at: 'Sheet1!A1', text: 'Theirs' }); await page.waitForTimeout(80)
+      await other(page, { edit: 'setNote', cell: 'Sheet1!A1', text: 'First' }); await goTo(page, 'A1'); await page.keyboard.press('Shift+F2'); const box = page.getByLabel('Write a note'); await box.fill('Mine'); await other(page, { edit: 'setNote', cell: 'Sheet1!A1', text: 'Theirs' }); await page.waitForTimeout(80)
       const stays = await box.inputValue(); test(stays === 'Mine', `What is half written stays: ${stays}`); if (stays !== 'Mine') await box.fill('Mine'); await page.getByRole('button', { name: 'Save the note' }).click(); await settled(page)
       const note = await page.evaluate(() => JSON.stringify(globalThis.host.server().sheetNamed('Sheet1').parts.notes ?? null)); test(note.includes('Theirs') && await asked(page) !== '', `The other note stays until the person knows: "${await asked(page)}"`)
     }],

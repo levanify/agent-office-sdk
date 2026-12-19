@@ -1,6 +1,6 @@
 import { connectionHeader } from '@office/core'
 import { Lifetime } from '@office/draw/editor'
-import { offline } from './failure.ts'
+import { noAnswer, offline } from './failure.ts'
 
 export interface Asked { readonly method: 'GET' | 'POST' | 'PUT' | 'DELETE'; readonly path: string; readonly body?: string | Uint8Array; readonly type?: string; readonly connection?: string | undefined }
 export interface Answered { readonly status: number; readonly header: (name: string) => string | undefined; readonly text: () => Promise<string>; readonly bytes: () => Promise<Uint8Array> }
@@ -23,7 +23,7 @@ export function webDoor(server: string, token: () => string | undefined): Door {
         method, credentials: ours ? 'include' : 'omit', signal: AbortSignal.timeout(longest),
         headers: { ...(key === undefined ? {} : { authorization: `Bearer ${key}` }), ...(body === undefined ? {} : { 'content-type': type }), ...(connection === undefined || !ours ? {} : { [connectionHeader]: connection }) },
         ...(body === undefined ? {} : { body: typeof body === 'string' ? body : new Uint8Array(body) }),
-      }).catch(() => { throw offline() })
+      }).catch((error: unknown) => { throw error instanceof DOMException && error.name === 'TimeoutError' ? noAnswer() : offline() })
       return { status: answer.status, header: (name) => answer.headers.get(name) ?? undefined, text: () => answer.text(), bytes: async () => new Uint8Array(await answer.arrayBuffer()) }
     },
     dial: (path, heard) => {
