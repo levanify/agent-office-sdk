@@ -78,6 +78,12 @@ describe('a spreadsheet on the real server', () => {
       expect(await stateOf(who)).toContain('Pivot · current')
       await other.do('undo', { of: [idIn(made, 'change')] })
       expect(await total()).toMatchObject({ state: 'empty' })
+      await who.edit(id, [{ edit: 'setCells', at: 'Sheet1!B2', values: [[45292], [45383], [45412]] }])
+      await other.edit(id, [{ ...edits[0], edit: 'setPivot', columnDates: 'quarter', rowOrder: 'largest' }])
+      expect(await stateOf(who)).toContain('columns by quarter · largest first')
+      const header = listIn(await who.read(id, { place: 'Sheet1!G2:H2' }), 'cells', z.array(Any))[0]
+      expect(header?.map((cell) => cell['value'])).toEqual(['2024 Q1', '2024 Q2'])
+      expect(await total()).toMatchObject({ value: 41 })
     }
   })
   it('S01 makes a spreadsheet, edits it and reads each value with its state', async () => {

@@ -62,7 +62,11 @@ export const LineSize = record({ size: Amount.optional(), hidden: z.boolean(), f
 export type LineSize = z.infer<typeof LineSize>
 
 export const aggregations = ['sum', 'count', 'average', 'min', 'max'] as const
+export const dateGroups = ['none', 'month', 'quarter', 'year'] as const
+export const pivotOrders = ['label', 'largest', 'smallest'] as const
+export const pivotGrouping = { rowDates: z.enum(dateGroups).optional(), columnDates: z.enum(dateGroups).optional(), rowOrder: z.enum(pivotOrders).optional() } as const
 export const Pivot = record({
+  ...pivotGrouping,
   area: Area, source: SheetId, table: TableId, rows: ColumnKey, columns: ColumnKey, values: ColumnKey, aggregate: z.enum(aggregations),
 })
 export type Pivot = z.infer<typeof Pivot>

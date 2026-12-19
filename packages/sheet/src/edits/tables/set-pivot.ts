@@ -16,7 +16,7 @@ import type { Area, Scalar } from '../../model/cell.ts'
 import { SheetId, type ColumnKey } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { placeOfArea, placeOfTable } from '../../model/place.ts'
-import { aggregations, Pivot } from '../../model/sheet-parts.ts'
+import { aggregations, Pivot, pivotGrouping } from '../../model/sheet-parts.ts'
 import { tableBoxes } from '../../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
@@ -42,10 +42,10 @@ function output(sheet: SheetReader, area: Area, cells: readonly (readonly Scalar
 
 export const setPivot = defineEdit<WorkbookReader, Workbook>()({
   name: 'setPivot', version: 1, role: 'editor', says: 'Summarize a named table by two fields. Give just the top left cell to refresh, or remove to clear the summary',
-  input: z.strictObject({ at: CellAddress, source: field, rows: field, columns: field, values: field, aggregate: z.enum(aggregations).optional(), remove: z.boolean().optional() }),
+  input: z.strictObject({ ...pivotGrouping, at: CellAddress, source: field, rows: field, columns: field, values: field, aggregate: z.enum(aggregations).optional(), remove: z.boolean().optional() }),
   stored: record({ sheet: SheetId, old: Pivot.optional(), next: Pivot.optional(), writes: Writes }),
   refuses: [...writeReasons, 'too_large', 'in_the_way', 'changed_since'],
-  resolve: (book, { at, source, rows, columns, values, aggregate, remove }) => {
+  resolve: (book, { at, source, rows, columns, values, aggregate, remove, rowDates, columnDates, rowOrder }) => {
     const found = locateCell(book, at)
     if (isRefusal(found)) return found
     const { sheet, area, box } = found, old = atAnchor(sheet, area)
@@ -55,8 +55,13 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
     const select = (name: string | undefined, previous: ColumnKey | undefined) => name === undefined ? from.table.id === old?.table ? previous : undefined : from.table.columns.find((c) => c.name.toLowerCase() === name.toLowerCase())?.column
     const row = select(rows, old?.rows), column = select(columns, old?.columns), value = select(values, old?.values)
     if (row === undefined || column === undefined || value === undefined || row === column) return refuse('invalid', 'Select distinct row and column headings and a value field in the source table')
-    const fields = { rows: row, columns: column, values: value, aggregate: aggregate ?? old?.aggregate ?? 'sum' }
-    const report = pivotReport(from, fields)
+    const groupRows = rowDates ?? old?.rowDates, groupColumns = columnDates ?? old?.columnDates, order = rowOrder ?? old?.rowOrder
+    const fields = {
+      ...(groupRows === undefined || groupRows === 'none' ? {} : { rowDates: groupRows }),
+      ...(groupColumns === undefined || groupColumns === 'none' ? {} : { columnDates: groupColumns }),
+      ...(order === undefined || order === 'label' ? {} : { rowOrder: order }),
+      rows: row, columns: column, values: value, aggregate: aggregate ?? old?.aggregate ?? 'sum' }
+    const report = pivotReport(from, fields, book.calculation.date1904)
     if (isRefusal(report)) return report
     const target = areaIn(sheet, { ...box, toRow: box.fromRow + report.cells.length - 1, toColumn: box.fromColumn + (report.cells[0]?.length ?? 0) - 1 })
     if (target === undefined) return refuse('in_the_way', 'The pivot extends beyond the worksheet')

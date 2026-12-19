@@ -1,5 +1,5 @@
 import { refuse, type Refusal } from '@office/core'
-import { lower } from '@office/draw'
+import { calendarOf, lower } from '@office/draw'
 import { shownValue, type Scalar } from './cell.ts'
 import type { ColumnKey, RowKey } from './ids.ts'
 import type { Pivot, Table } from './sheet-parts.ts'
@@ -59,8 +59,15 @@ class Group {
   }
 }
 
+export function groupedDate(value: Label, bucket: Pivot['rowDates'], date1904: boolean): Label | undefined {
+  if (value === null || bucket === undefined || bucket === 'none') return value
+  if (typeof value !== 'number' || value < 0 || !Number.isFinite(value)) return undefined
+  const { year, month } = calendarOf(value, date1904)
+  if (year > 9999) return undefined
+  return bucket === 'year' ? year : bucket === 'quarter' ? `${year} Q${Math.ceil(month / 3)}` : `${year}-${String(month).padStart(2, '0')}`
+}
 type Axis = Label | symbol
-export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot, 'rows' | 'columns' | 'values' | 'aggregate'>): PivotReport | Refusal<'deleted' | 'invalid' | 'too_large' | 'unconfirmed'> {
+export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot, 'rows' | 'columns' | 'values' | 'aggregate' | 'rowDates' | 'columnDates' | 'rowOrder'>, date1904: boolean): PivotReport | Refusal<'deleted' | 'invalid' | 'too_large' | 'unconfirmed'> {
   const source = tableBox(sheet, table), { rows, columns, values, aggregate } = definition
   const title = (column: ColumnKey) => table.columns.find((field) => field.column === column)?.name
   const heading = title(rows), topName = title(columns), measure = title(values)
@@ -74,8 +81,10 @@ export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot,
     const at = (column: ColumnKey) => sheet.cell(row, column)
     const x = at(rows), y = at(columns), amount = at(values)
     if ([x, y, amount].some((cell) => cell?.result !== undefined && cell.result.state !== 'calculated' && cell.result.state !== 'saved')) return refuse('unconfirmed', 'Recalculate or confirm the pivot source before refreshing')
-    const a = shownValue(x), b = shownValue(y), amountValue = shownValue(amount)
-    if (a !== null && typeof a === 'object' || b !== null && typeof b === 'object') return refuse('invalid', 'Fix error values in the pivot row and column fields')
+    const leftValue = shownValue(x), topValue = shownValue(y), amountValue = shownValue(amount)
+    if (leftValue !== null && typeof leftValue === 'object' || topValue !== null && typeof topValue === 'object') return refuse('invalid', 'Fix error values in the pivot row and column fields')
+    const a = groupedDate(leftValue, definition.rowDates, date1904), b = groupedDate(topValue, definition.columnDates, date1904)
+    if (a === undefined || b === undefined) return refuse('invalid', 'Group dates only in fields containing Excel date numbers or blanks')
     const r = key(a), c = key(b)
     if (!left.has(r)) left.set(r, a)
     if (!top.has(c)) top.set(c, b)
@@ -90,7 +99,14 @@ export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot,
       }
     }
   }
-  const labels = [...left.values()].sort(compare), headers = [...top.values()].sort(compare)
+  const order = (a: Label, b: Label): number => {
+    if (definition.rowOrder === undefined || definition.rowOrder === 'label') return compare(a, b)
+    const x = grid.get(key(a))?.get(grand)?.value(aggregate), y = grid.get(key(b))?.get(grand)?.value(aggregate)
+    if (typeof x !== 'number') return typeof y === 'number' ? 1 : compare(a, b)
+    if (typeof y !== 'number') return -1
+    return x === y ? compare(a, b) : definition.rowOrder === 'largest' ? y - x : x - y
+  }
+  const labels = [...left.values()].sort(order), headers = [...top.values()].sort(compare)
   const cells: Scalar[][] = [[`${aggregate} of ${measure}`, topName, ...headers.map(() => null)], [heading, ...headers.map(labelOf), 'Grand Total']], sources: (readonly RowKey[])[][] = []
   for (const label of [...labels, grand] as const) {
     const line = grid.get(label === grand ? grand : key(label))

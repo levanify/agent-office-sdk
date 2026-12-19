@@ -31,6 +31,24 @@ try {
   await total(null)
   await page.evaluate(() => globalThis.host.undo())
   await total(44)
+  await press('Remove pivot')
+  await total(null)
+  await page.evaluate(() => globalThis.host.other([{ edit: 'setCells', at: 'Sheet1!B2', values: [[45292], [45383], [45412]] }]))
+  await page.getByLabel('Group column dates').selectOption('quarter')
+  await page.getByLabel('Order rows by').selectOption('largest')
+  await page.getByLabel('Top left cell').fill('G4')
+  await press('Create pivot')
+  await page.getByText('Someone changed this since you began').waitFor()
+  await total(null)
+  await page.getByText('Close', { exact: true }).click()
+  await press('Create pivot')
+  await total(44)
+  const member = await page.evaluate(() => {
+    const sheet = globalThis.host.server().sheets[0]
+    return [sheet.cell(sheet.rows.keyAt(5), sheet.columns.keyAt(8)).typed, sheet.cell(sheet.rows.keyAt(6), sheet.columns.keyAt(7)).typed]
+  })
+  deepStrictEqual(member, ['2024 Q1', 'East'])
+  await page.getByText('Native date groups are not available').waitFor()
   deepStrictEqual(errors, [])
-  process.stdout.write('Chrome passed pivot creation, refresh, removal and undo.\n')
+  process.stdout.write('Chrome passed pivot creation, drill-through, refresh, removal, undo, date grouping and subtotal order.\n')
 } finally { await server.close() }

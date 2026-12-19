@@ -4,16 +4,20 @@ import { writeBox } from '../model/address.ts'
 import { useState, type ReactNode } from 'react'
 import { Chosen, Entry, Part, Press, usePart, useRead } from '@office/draw/editor'
 import { pivotsOn } from '../model/pivot-status.ts'
-import { aggregations, type Table } from '../model/sheet-parts.ts'
+import { aggregations, dateGroups, pivotOrders, type Table } from '../model/sheet-parts.ts'
 import { withSheet } from './command-edits.ts'
 import { Jump, useEditAsOpened, type Open } from './panel-fields.tsx'
 import { setPivot } from './raw-edits.ts'
 
+const periods = { none: 'Original values', month: 'Month', quarter: 'Quarter', year: 'Year' } as const
+const ordering = { label: 'Label', largest: 'Largest subtotal first', smallest: 'Smallest subtotal first' } as const
 const words = { sum: 'Sum', count: 'Count filled cells', min: 'Minimum', max: 'Maximum', average: 'Average' } as const
 function Fields({ view, table }: Open & { readonly table: Table }): ReactNode {
   const edit = useEditAsOpened(view)
   const fields = table.columns.map((c) => ({ value: String(c.column), says: c.name }))
   const [row, setRow] = useState(fields[0]?.value ?? ''), [column, setColumn] = useState(fields[1]?.value ?? ''), [amount, setAmount] = useState(fields[2]?.value ?? fields[0]?.value ?? '')
+  const [rowDates, setRowDates] = useState<(typeof dateGroups)[number]>('none'), [columnDates, setColumnDates] = useState<(typeof dateGroups)[number]>('none')
+  const [rowOrder, setRowOrder] = useState<(typeof pivotOrders)[number]>('label')
   const [aggregate, setAggregate] = useState<(typeof aggregations)[number]>('sum')
   const [at, setAt] = useState(() => {
     const { row, column } = view.state.choice.active
@@ -26,8 +30,11 @@ function Fields({ view, table }: Open & { readonly table: Table }): ReactNode {
     <Chosen says="Column field" options={fields} value={column} onChoose={setColumn} />
     <Chosen says="Value field" options={fields} value={amount} onChoose={setAmount} />
     <Chosen says="Summarize by" options={aggregations.map((value) => ({ value, says: words[value] }))} value={aggregate} onChoose={setAggregate} />
+    <Chosen says="Group row dates" options={dateGroups.map((value) => ({ value, says: periods[value] }))} value={rowDates} onChoose={setRowDates} />
+    <Chosen says="Group column dates" options={dateGroups.map((value) => ({ value, says: periods[value] }))} value={columnDates} onChoose={setColumnDates} />
+    <Chosen says="Order rows by" options={pivotOrders.map((value) => ({ value, says: ordering[value] }))} value={rowOrder} onChoose={setRowOrder} />
     <Entry says="Top left cell" value={at} onChange={setAt} />
-    <Press says="Create pivot" look="main" off={off} onPress={() => { edit([setPivot({ at: withSheet(view, at), source: table.name, rows: name(row), columns: name(column), values: name(amount), aggregate })], 'Create pivot') }} />
+    <Press says="Create pivot" look="main" off={off} onPress={() => { edit([setPivot({ at: withSheet(view, at), source: table.name, rows: name(row), columns: name(column), values: name(amount), aggregate, rowDates, columnDates, rowOrder })], 'Create pivot') }} />
   </>
 }
 

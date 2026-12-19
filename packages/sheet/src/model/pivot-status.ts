@@ -9,7 +9,7 @@ import type { SheetReader, WorkbookReader } from './workbook.ts'
 import { pivotReport, type PivotReport } from './pivot-report.ts'
 
 export const mostCacheCells = 500_000
-export interface PivotInfo {
+export interface PivotInfo extends Pick<Pivot, 'rowDates' | 'columnDates' | 'rowOrder'> {
   readonly at: string
   readonly source: string | undefined
   readonly rows: string | undefined
@@ -26,9 +26,13 @@ function inspect(book: WorkbookReader, sheet: SheetReader, pivot: Pivot): Inspec
   const box = boxIn(sheet, pivot.area), source = book.sheet(pivot.source), table = source?.parts.tables.find((t) => t.id === pivot.table)
   const at = box === undefined ? quotedSheet(sheet.name) : `${quotedSheet(sheet.name)}!${writeBox({ ...box, toRow: box.fromRow, toColumn: box.fromColumn })}`
   const field = (id: ColumnKey) => table?.columns.find((column) => column.column === id)?.name
-  const info = { at, source: table?.name, rows: field(pivot.rows), columns: field(pivot.columns), values: field(pivot.values), aggregate: pivot.aggregate }
+  const info = {
+    ...(pivot.rowDates === undefined ? {} : { rowDates: pivot.rowDates }),
+    ...(pivot.columnDates === undefined ? {} : { columnDates: pivot.columnDates }),
+    ...(pivot.rowOrder === undefined ? {} : { rowOrder: pivot.rowOrder }),
+    at, source: table?.name, rows: field(pivot.rows), columns: field(pivot.columns), values: field(pivot.values), aggregate: pivot.aggregate }
   if (source === undefined || table === undefined || box === undefined) return { info: { ...info, state: 'unavailable' } }
-  const report = pivotReport({ sheet: source, table }, pivot), data = tableBox(source, table)
+  const report = pivotReport({ sheet: source, table }, pivot, book.calculation.date1904), data = tableBox(source, table)
   if (isRefusal(report) || data === undefined) return { info: { ...info, state: 'unavailable' } }
   const matches = report.cells.length === box.toRow - box.fromRow + 1 && report.cells.every((line, i) => {
     const row = sheet.rows.keyAt(box.fromRow + i)
@@ -40,6 +44,8 @@ function inspect(book: WorkbookReader, sheet: SheetReader, pivot: Pivot): Inspec
   if (!matches) return { info: { ...info, state: 'stale' } }
   const count = data.lastData - data.firstData + 1
   const current = { ...info, state: 'current' } as const
+  if (pivot.rowDates !== undefined || pivot.columnDates !== undefined) return { report, info: { ...current, nativeProblem: 'Native date groups are not available' } }
+  if (pivot.rowOrder !== undefined) return { report, info: { ...current, nativeProblem: 'Native subtotal ordering is not available' } }
   if (count < 1) return { report, info: { ...current, nativeProblem: 'The table has no data rows' } }
   if (count * table.columns.length > mostCacheCells) return { report, info: { ...current, nativeProblem: 'The source exceeds 500,000 cache cells' } }
   if (report.ambiguousBlank) return { report, info: { ...current, nativeProblem: 'A field contains both a blank and the text (blank)' } }
