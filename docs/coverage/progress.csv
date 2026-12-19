@@ -1,6 +1,6 @@
 ID,Feature,Work,Baseline,Implementation,UI,SDK,Persistence,Export,HTTP,MCP,Evidence,Next
 SH-01,Sheet copies and order,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-02,"Insert, remove and move grid axes",S1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-02,"Insert, remove and move grid axes",S1,Partially implemented,partial,unassessed,partial,unassessed,unassessed,partial,partial,K2 objects,"Check column operations, moves, deletion, undo and Office copy identity"
 SH-03,Autofit and sizing,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-04,Cell spans,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-05,Frozen panes and hiding,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
@@ -40,8 +40,8 @@ SH-38,Spill blockers,F1,Implemented,partial,unassessed,partial,partial,partial,p
 SH-39,Spill references,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests,"Run Excel reference workbook, test structural edits and browser recovery"
 SH-40,Generated matrices,F1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,F1 seeded matrices,Verify native Excel recalculation and measure large matrix limits
 SH-41,Fixed array regions,F1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,F1 fixed arrays,Measure large fixed ranges and verify legacy formulas in desktop Excel and permission changes during editing
-SH-42,Cash flows and returns,F2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-43,Units and complex numbers,F3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-42,Cash flows and returns,F2,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F2 coupon dates,Verify further schedules and IRR error inputs against native Excel and keep XIRR residual checks
+SH-43,Units and complex numbers,F3,Missing,partial,unassessed,unassessed,partial,partial,partial,partial,F3 engineering,Compare the 299 probes in Excel and extend the complex families and extremes
 SH-44,Reusable functions,F1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-45,Cycle convergence,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-46,Trace and watch,R2,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R2,"Test arbitrary graph traversal, sparse memory limits, watch lists and CLI"
@@ -81,7 +81,7 @@ SH-79,ODS exchange,X2,Missing,unassessed,unassessed,unassessed,unassessed,unasse
 SH-80,PDF printing,X1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,X1,Calibrate per-fixture tolerances against repeated approved native PDF exports
 SH-81,VBA execution,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-82,Action capture,K3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SH-83,Scripted workflows,K1,Implemented,partial,partial,partial,partial,partial,unassessed,unassessed,CHAT K1 K2,Verify remote replay and multi-file review with typed clients and compare discovery across transports
+SH-83,Scripted workflows,K1,Implemented,partial,partial,partial,partial,partial,partial,partial,CHAT K1 K2 K2 catalog K2 objects,Add typed remote control and full property and verb coverage for each provider
 DO-01,Font attributes,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-02,Text decorations,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-03,Paragraph positioning,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
@@ -200,9 +200,9 @@ SL-42,Audio,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,un
 SL-43,Video,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-44,Trimming and cues,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-45,Narration capture,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SL-46,Audience view,T4,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SL-47,Speaker notes,T4,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SL-48,Presenter controls,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-46,Audience view,T4,Implemented,partial,partial,partial,unassessed,unassessed,unassessed,unassessed,T4 presenter K2 objects,"Verify consent, remote control, resume and expiry with a live editor host"
+SL-47,Speaker notes,T4,Implemented,partial,partial,partial,unassessed,unassessed,partial,partial,T4 presenter K2 objects,"Verify consent, remote control, resume and expiry with a live editor host"
+SL-48,Presenter controls,T4,Missing,partial,partial,partial,unassessed,unassessed,unassessed,unassessed,T4 presenter K2 objects,"Verify consent, remote control, resume and expiry with a live editor host"
 SL-49,Pointer and ink,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-50,Timed playback,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-51,Coauthoring,L1,Implemented,partial,unassessed,unassessed,partial,partial,unassessed,unassessed,R4 I1,"Verify chart refresh across changes, role limits, stale inputs and revised delegation"

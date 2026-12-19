@@ -210,3 +210,27 @@ The previous DOCX reopen test for DO-49 and the quarterly reporting trial used s
 The core local session now owns revision events, atomic edit batches, undo, redo and disposal. The public documents and decks factories support creation, snapshots, Office import and export, inspection, comparison and rendered pages. The engine tests passed nine cases, including an invalid second edit that rolled back the entire batch. The archive consumer installed the workbook alone first. A second offline install added doc and deck. The standalone TypeScript test rejected malformed document and slide input and a document-only command on a deck. Node imported both Office files and reviewed a suggestion. This is a local SDK for bytes supplied by the caller. Remote sessions, role checks at the service boundary and full parity remain separate.
 
 For BO-01, RT-01 and PD-01, format-availability.test.ts verifies that unsupported file creation is absent from MCP discovery and refused over both transports. These negative cases are no evidence of board, records or PDF editing.
+
+### Customer gate · 656cf4b → dd17619
+
+The customer run recorded 6,468 passes and one C05 failure across 506 files. The original 241 lines split into 85 proven, one open, 71 requiring Office and 84 awaiting the owner. The contract test found the SDK used an unpublished refusal for empty batches and missing undo history. The new workbook-session.test.ts case also failed. Core changes/local-session.ts now returns invalid as the service does. All 11 cases in the two session files and contracts/one-word.test.ts passed after the fix. This focused result does not replace the customer run.
+
+### T4 presenter · SL-46, SL-47 and SL-48 · de66fe8 → 9cf21e4
+
+In deck/src/editor, PresentationSession controls the show started by the presenter, with visible slide IDs and ordered revisions. Presenter, toolbar and draw/editor/hooks/audience-window.ts split the speaker display from the audience canvas. The three editor harnesses now use openFixture so the browser can open windows. Chrome passed both D12 trials including privacy, blanking, pause, end, full screen and navigation. W07 review and spreadsheet keys passed. presentation-session.test.ts rejected hidden slides, stale commands and control outside an active show. The control channel is local to the host. Remote authorization, reconnection, expiry and multi-monitor verification are open.
+
+### K2 catalog and K2 objects · SH-02, SH-83 and SL-47 · 2146d08 → 0660112
+
+Use fetch with what=capabilities, an installed kind or file ID, and optionally one operation ID in place. The server uses the edit registry and the service rename validator, which limits titles to 255 characters. The earlier engine schema said 500. Operation access describes role and read-only restrictions. Validation, live state and approval checks still apply at execution. Use what=object with a file ID and an optional place for stable cell addresses, values, formats or visible text. The sheet, document and deck readers also serve local SDK calls. Server cursors expire and are bound to the caller, query and file revision.
+
+The 31 tests in seven files covered both transports, the three SDKs, large replies and access. In inspect-objects.test.ts the same ID resolved to A3 after insertion above A2. Notes were visible to the editor and absent for the viewer. The contract reported zero breaks and 217 reviews. The approval file is unchanged. Object projections still need authored and inherited details, links, providers and available verbs for each subtype.
+
+### F2 coupon dates · SH-42 · 82b446f → 7524687
+
+The same saved Mac Excel workbook now matched 15,752 of 15,756 answers. Calculator cases and formulas/finance cover IRR with errors in the range and COUPDAYS with a nominal end date beyond February. Formulas/information/type.ts and calculator/desktop.ts preserve arrays in dynamic formulas and intersect ranges in plain formulas. Four tests failed before the fixes and the full pair of calculator test files passed 668 cases afterwards. DATEDIF, XIRR, TREND and CONCAT each still differ once. The XIRR solver has an independent residual check. No Windows or fresh Excel claim.
+
+### F3 engineering · SH-43 · f61ba68 → fb955df
+
+The sheet formula registry, help and values modules now support CONVERT and ten complex-number functions. Formula and server tests first failed 12 cases, then passed all 64 including recalculation through HTTP and MCP and a fresh XLSX import. The separate engineering.mjs reference workbook contains 299 calls. LibreOffice matched 216, the harness classified 62 as known differences and 21 others differed. These involve incompatible units, force constants, zero phase, mixed suffixes and signed zero. Verify against Excel before claiming parity. See the Microsoft [unit list](https://support.microsoft.com/en-us/excel/functions/convert-function) and [complex input rules](https://support.microsoft.com/en-us/excel/functions/complex-function).
+
+Next run the full checks, rebuild the packages, extend F3 with complex logarithms, powers and roots, and bind a presenter session to explicit host consent. Preserve the customer release hold.
