@@ -20,7 +20,8 @@ export function judged(ours: Scalar, excel: Scalar, format: string, date1904: bo
 }
 const placeOfFile = /^(.*)(\[[^\]]+\])([^\]]+)$/
 function isTitleWithoutFolder(ours: Scalar, excel: Scalar): boolean {
-  const [, folder, title, sheet] = placeOfFile.exec(String(ours)) ?? [], [, , saved, itsSheet] = placeOfFile.exec(String(excel)) ?? []
+  if (typeof ours !== 'string' || typeof excel !== 'string') return false
+  const [, folder, title, sheet] = placeOfFile.exec(ours) ?? [], [, , saved, itsSheet] = placeOfFile.exec(excel) ?? []
   return folder === '' && title !== undefined && saved !== undefined && sheet === itsSheet
 }
 const hashOfResult = (model: string, cell: string, value: Scalar): string => hashOf(`${model} ${cell} ${errorIn(value) ?? (typeof value === 'number' ? value.toPrecision(14) : `${typeof value} ${JSON.stringify(value)}`)}`)
