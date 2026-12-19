@@ -83,6 +83,15 @@ export const everyRefusal: readonly RefusalCases[] = [
   { edit: 'setInputRule', proves: 'S25', cases: {
     invalid: { input: { ...locked.deleted, rule: null } }, not_allowed: { input: { ...locked.not_allowed, rule: null } }, unsupported: { input: { range: 'Revenue!B16', rule: { allow: 'formula', formula: '=WEBSERVICE("x")=1' } } }, not_a_line: { input: { range: 'Revenue!B16', rule: { allow: 'list', from: 'Deals!A2:B4' } } },
   } },
+  { edit: 'setScenario', proves: 'S21', cases: {
+    invalid: { input: { sheet: 'Model', name: 'Rates', action: 'capture', inputs: ['Model!B1', 'Model!B1'] } },
+    deleted: { input: { sheet: 'Model', name: 'No rates', action: 'restore' } },
+  } },
+  { edit: 'setArrayFormula', proves: 'N05', cases: {
+    invalid: { input: { range: 'Revenue!A1:B5001', formula: '=1' } },
+    would_cover: { input: { range: 'Revenue!A1:C4', formula: '=1' } },
+    not_allowed: { input: { range: 'Input!D1:F3', formula: '=1' } },
+  } },
   { edit: 'setSensitivityTable', proves: 'S15', cases: {
     invalid: { input: { table: 'Gone!A1', remove: true } }, not_allowed: { input: { range: 'Input!D1:F3', rowInput: 'A2' } }, other_sheet: { input: { range: 'Model!H1:J4', rowInput: 'Deals!B2' } }, in_the_way: { input: { range: 'Deals!B2:D4', rowInput: 'H9', mayCover: open } }, would_cover: { input: { range: 'Revenue!A1:C4', rowInput: 'B8' } }, part_of_array: { input: { range: 'Revenue!G2:H3', rowInput: 'B8', mayCover: open } },
     covered: { input: { range: 'Revenue!E1:G3', rowInput: 'B8', mayCover: open } }, pivot: { input: { range: "'Q1 Notes'!E2:G4", rowInput: 'A3', mayCover: open }, in: 'pivot' }, linked: { input: { range: 'Revenue!A7:B9', rowInput: 'B3', mayCover: open } },
