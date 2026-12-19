@@ -57,6 +57,14 @@ export const scenarios = [
     await hand.pick('Kind', 'line'); test((await hand.last()).edit === 'setSeries', 'its kind changes'); const cell = hand.page.locator('.ao-chart-grid tbody tr').first().locator('input').nth(1); await cell.fill('22'); await hand.button('Use these numbers'); const said = await hand.last(); test(said.edit === 'setChartData' && JSON.stringify(said.data).includes('22'), 'and its numbers'); await hand.field('Title', 'Sales'); test((await hand.last()).edit === 'setChartText', 'and its title'); await hand.settled(); await picture('chart-changed')
     const charts = async () => (await hand.texts()).filter((t) => t === '\uFFFC').length, before = await charts(); await hand.button('Duplicate'); await hand.settled(); test(await charts() === before + 1, 'a copy stands below it'); await hand.button('Delete'); await hand.settled(); test((await hand.texts()).filter((t) => t === '\uFFFC').length === before, 'and can be deleted')
   } },
+  { name: 'W01 publication citation', async go(hand, test, picture) {
+    await hand.click(1, 7)
+    await hand.item('Insert', 'Publication citation')
+    for (const [name, value] of [['Source key', 'report'], ['Author', 'K. Lee'], ['Year', '2026'], ['Publication title', 'Regional results']]) await hand.page.getByRole('textbox', { name, exact: true }).fill(value)
+    await picture('citation')
+    await hand.button('Save citation')
+    test((await hand.last()).edit === 'setBibliographySource', 'cites a publication in the selected paragraph')
+  } },
   { name: 'W09 footnote, caption and reference', async go(hand, test, picture) {
     await hand.click(1, 12); await hand.item('Insert', 'Footnote'); await hand.page.getByRole('textbox', { name: 'What it says' }).fill('Before tax'); await hand.button('Add'); test((await hand.last()).edit === 'addFootnote', 'a footnote'); await hand.item('Insert', 'Caption'); await hand.page.getByRole('textbox', { name: 'What it says' }).fill('Sales by segment'); await hand.button('Add'); test((await hand.texts()).some((t) => t.includes('Sales by segment')), 'a caption')
     await hand.click(1, 7); await hand.item('Insert', 'Reference'); await picture('reference'); await hand.button('Add'); test((await hand.last()).edit === 'addReference', 'a reference'); await hand.item('Review', 'Footnotes'); await picture('notes'); const box = hand.page.getByRole('textbox', { name: 'Footnote 1' }); await box.fill('Before all taxes'); await hand.page.locator('.ao-thread').first().getByRole('button', { name: 'Save' }).click(); await hand.calm(); test((await hand.last()).edit === 'setFootnote', 'a footnote is changed in the panel')
