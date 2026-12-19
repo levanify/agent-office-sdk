@@ -160,3 +160,9 @@ it('N05 S10 creates, reopens and replaces a fixed array as one region and refuse
   copy.dispose()
   book.dispose()
 })
+it('C05 U01 refuses empty actions with the same invalid result as the service and leaves history alone', () => {
+  const session = workbooks.create('Empty', host())
+  for (const reply of [session.edit([]), session.undo(), session.redo()]) expect(reply).toMatchObject({ refused: 'invalid' })
+  expect(session.revision).toBe(0)
+  session.dispose()
+})
