@@ -19,7 +19,7 @@ interface InFile extends Item { readonly file: string }
 export interface Compared { readonly open: number; readonly going: ReadonlyMap<string, readonly StoredEdit[]>; readonly decided: ReadonlyMap<string, readonly Decided[]>; readonly shown: ReadonlyMap<string, ReadonlyMap<string, string>>; readonly toReview: () => Promise<Refusal | undefined> }
 
 export interface ReviewedVersion { readonly id: string; readonly revision: number; readonly fileRevision: number }
-export const reviewOf = (draft: string, versions: readonly ReviewedVersion[]): string => printOfContent([draft, versions.toSorted((a, b) => a.id < b.id ? -1 : a.id === b.id ? 0 : 1)])
+export const reviewOf = (draft: string, versions: readonly ReviewedVersion[]): string => `rv_${printOfContent([draft, versions.toSorted((a, b) => a.id < b.id ? -1 : a.id === b.id ? 0 : 1)])}`
 export const agreedPlace = 'agreed'
 export const agreedAt = (revision: number): string => `version ${revision}`
 export interface Parts { readonly parts: readonly Part[]; readonly isWhole: boolean }

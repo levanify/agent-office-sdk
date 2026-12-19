@@ -64,7 +64,7 @@ describe('what an agent reads of a spreadsheet', () => {
     edit(file, 'setCells', { at: 'Revenue!G9', values: [[0.125]] })
     const before = copyOf(file.reader)
     edit(file, 'setStyle', { range: 'Revenue!G9', numberFormat: '0.0%' })
-    expect(differencesOf(before, file.reader)).toContainEqual(expect.objectContaining({ place: 'Revenue!G9', category: 'format', before: expect.objectContaining({ value: 0.125, shown: '0.125' }), after: expect.objectContaining({ value: 0.125, shown: '12.5%' }) }))
+    expect(differencesOf(before, file.reader)).toMatchObject([{ place: 'Revenue!G9', category: 'format', before: { value: 0.125, shown: '0.125' }, after: { value: 0.125, shown: '12.5%' } }])
     const percent = copyOf(file.reader)
     edit(file, 'setStyle', { range: 'Revenue!G9', font: { bold: true } })
     expect(differencesOf(percent, file.reader)).toMatchObject([{ place: 'Revenue!G9', category: 'style' }])
