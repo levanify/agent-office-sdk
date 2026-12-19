@@ -17,7 +17,7 @@ export const DefinedName = record({ name: UserText, sheet: SheetId.optional(), m
 export type DefinedName = z.infer<typeof DefinedName>
 export const characterSet = z.enum(['windows-1252', 'mac-roman'])
 export const Calculation = record({
-  characterSet: characterSet.optional(),
+  characterSet: characterSet.optional(), legacyCalcId: Amount.optional(),
   mode: z.enum(['auto', 'autoNoTable', 'manual']), loops: z.boolean(), loopCount: Amount, loopChange: Amount, precisionAsShown: z.boolean(), date1904: z.boolean(), zone: UserText, day: UserText.optional(), moment: UserText.optional(), random: Amount,
 })
 export type Calculation = z.infer<typeof Calculation>

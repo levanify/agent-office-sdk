@@ -38,6 +38,15 @@ const without = (from: Numbers, direction: Numbers, amount: number): Numbers => 
 export function fitLine(ys: Numbers, variables: readonly Numbers[], through: 'anywhere' | 'zero'): Fit {
   const centre = (list: Numbers): number => through === 'zero' ? 0 : mean(list), middleY = centre(ys), middles = variables.map(centre)
   const target = ys.map((y) => y - middleY), columns = variables.map((x, i) => x.map((v) => v - (middles[i] ?? 0)))
+  const [x] = columns
+  if (columns.length === 1 && x !== undefined && dot(x, x) > 0) {
+    const xx = dot(x, x), slope = dot(x, target) / xx, residual = without(target, x, slope)
+    const freedom = ys.length - (through === 'zero' ? 1 : 2), unexplained = dot(residual, residual), noise = freedom > 0 ? unexplained / freedom : 0, middleX = middles[0] ?? 0
+    return {
+      slopes: [slope], intercept: middleY - slope * middleX, explained: slope * slope * xx, unexplained, freedom,
+      slopeErrors: [Math.sqrt(noise / xx)], interceptError: Math.sqrt(noise * (1 / ys.length + middleX * middleX / xx)),
+    }
+  }
   const directions: { readonly at: number; readonly unit: Numbers; readonly share: ReadonlyMap<number, number>; readonly amount: number }[] = []
   let rest: Numbers = target, open: readonly { readonly at: number; readonly left: Numbers; readonly size: number; readonly share: ReadonlyMap<number, number> }[] = columns.map((column, at) => ({ at, left: column, size: Math.sqrt(dot(column, column)), share: new Map<number, number>() }))
   while (open.length > 0) {

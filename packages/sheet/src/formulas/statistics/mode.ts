@@ -8,7 +8,8 @@ export const mode = defineFunction({
     const counts = new Map<number, number>()
     for (const input of inputs) {
       const single = input instanceof Range && input.single
-      const problem = eachValue(desk, input, (value) => {
+      const problem = eachValue(desk, input, (value, inside) => {
+        if (!inside && typeof value === 'string' && desk.legacyTextArguments) return failures.value
         if (typeof value === 'number') counts.set(value, (counts.get(value) ?? 0) + 1)
         return isFailure(value) ? value : single && value === null ? failures.value : undefined
       })

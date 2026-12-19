@@ -70,6 +70,7 @@ export class Desktop implements Workplace {
   get sheet(): number { return this.#here().at.sheet }
   get row(): number { return this.#here().at.row }
   get column(): number { return this.#here().at.column }
+  get legacyTextArguments(): boolean { return this.#book.calculation.legacyCalcId !== undefined }
   get macRoman(): boolean { this.#ask('character set'); return this.#book.calculation.characterSet === 'mac-roman' }
   get date1904(): boolean { return this.#book.calculation.date1904 }
   get textIsZero(): boolean { return this.#cells.sheet(this.sheet)?.parts.oldFormulaRules === true }
