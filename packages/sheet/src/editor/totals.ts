@@ -1,7 +1,6 @@
-import type { Lifetime, Stop } from '@office/draw/editor'
+import { type Lifetime, type Stop, slowly, type Slow } from '@office/draw/editor'
 import { countedValue } from '../calculator/shown-digits.ts'
 import type { SheetReader } from '../model/workbook.ts'
-import { slowly, type Slow } from './slowly.ts'
 import type { SheetView } from './sheet-view.ts'
 import { boxOfPick, isInside, type Choice } from './states/choosing.ts'
 

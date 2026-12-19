@@ -50,7 +50,7 @@ export class SheetMetrics {
     this.objects.changed()
     this.#answers.changed()
     this.dress.changed()
-    this.pictures.changed(what === 'everything')
+    this.pictures.changed()
     if (what === 'everything') this.#merges = new Merges(this.sheet)
     if (what !== 'cells') this.#columns = this.#measureColumns()
     this.#rows = this.#heights.now(this.#columns, this.#merges)

@@ -26,6 +26,8 @@ export const Theme = record({ colours: listOf(FixedColour), major: UserText, min
 export type Theme = z.infer<typeof Theme>
 
 export interface RowsTouched { readonly turn: number; readonly sizes: boolean; readonly rows: readonly RowKey[] | undefined }
+export interface SheetMoment { readonly turn: number; readonly axes: string }
+export interface ColumnsTouched { readonly now: SheetMoment; readonly columns: readonly ColumnKey[] | undefined }
 export interface SheetReader {
   readonly id: SheetId
   readonly name: string
@@ -43,6 +45,7 @@ export interface SheetReader {
   readonly maySpillTo?: (row?: RowKey, column?: ColumnKey) => boolean
   readonly fixedBlocks?: () => readonly FixedBlock[]
   readonly rowsTouched?: (since: number | undefined) => RowsTouched
+  readonly columnsTouched?: (since: SheetMoment | undefined) => ColumnsTouched
 }
 export interface Made { readonly as: string; readonly kind: 'rows' | 'columns' | 'sheet' | 'other'; readonly sheet: SheetId | undefined; readonly id: string; readonly row?: RowKey; readonly column?: ColumnKey }
 export interface Seen {
@@ -92,6 +95,7 @@ export class Sheet implements SheetReader {
   readonly #spilling = new Map<string, { readonly row: RowKey; readonly column: ColumnKey }>()
   #turn = 0
   #touched: Map<RowKey, number> | undefined
+  readonly #touchedColumns = new Map<ColumnKey, number>()
   #sized = 0
   #used: Used | undefined
   #axes = ''
@@ -121,9 +125,19 @@ export class Sheet implements SheetReader {
     const touched = this.#touched ??= new Map<RowKey, number>(), turn = this.#turn
     return { turn, sizes: since === undefined || this.#sized > since, rows: since === undefined ? undefined : since === turn ? [] : [...touched].flatMap(([row, at]) => (at > since ? [row] : [])) }
   }
-  #touch(row: RowKey): void { this.#touched?.set(row, ++this.#turn) }
+  readonly columnsTouched = (since: SheetMoment | undefined): ColumnsTouched => {
+    this.#touched ??= new Map<RowKey, number>()
+    const now = { turn: this.#turn, axes: this.#axesNow }
+    return { now, columns: since?.axes === now.axes ? [...this.#touchedColumns].flatMap(([column, at]) => (at > since.turn ? [column] : [])) : undefined }
+  }
+  #touch(row: RowKey, column?: ColumnKey): void {
+    if (this.#touched === undefined) return
+    this.#touched.set(row, ++this.#turn)
+    if (column !== undefined) this.#touchedColumns.set(column, this.#turn)
+  }
+  get #axesNow(): string { return `${this.rows.changes} ${this.columns.changes}` }
   get used(): { readonly rows: number; readonly columns: number } {
-    const axes = `${this.rows.changes} ${this.columns.changes}`
+    const axes = this.#axesNow
     if (this.#used !== undefined && this.#axes === axes) return this.#used
     let rows = 0, columns = 0
     for (const [row, cells] of this.#cells) {
@@ -135,13 +149,13 @@ export class Sheet implements SheetReader {
   }
   #reaches(row: RowKey, column: ColumnKey, more: boolean): void {
     const used = this.#used, at = this.rows.positionOf(row) ?? 0, across = this.columns.positionOf(column) ?? 0
-    if (used === undefined || this.#axes !== `${this.rows.changes} ${this.columns.changes}`) return
+    if (used === undefined || this.#axes !== this.#axesNow) return
     if (more) this.#used = { ...used, rows: Math.max(used.rows, at), columns: Math.max(used.columns, across) }
     else if (at >= used.rows || across >= used.columns) this.#used = undefined
   }
   readonly putCell = (row: RowKey, column: ColumnKey, next: Cell | undefined): Cell | undefined => {
     const cells = this.#cells.get(row), before = cells?.get(column)
-    this.#touch(row)
+    this.#touch(row, column)
     if (next?.formula?.kind === 'dynamic') this.#spilling.set(`${row} ${column}`, { row, column }); else if (before?.formula?.kind === 'dynamic') this.#spilling.delete(`${row} ${column}`)
     if ((before === undefined) !== (next === undefined)) this.#reaches(row, column, next !== undefined)
     if (next !== undefined) { if (cells === undefined) this.#cells.set(row, new Map([[column, next]])); else cells.set(column, next) }

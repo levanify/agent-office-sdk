@@ -1,3 +1,4 @@
+import type { Slow } from '@office/draw/editor'
 import { calculatorOf } from '../calculator/calculate.ts'
 import { writeBox } from '../model/address.ts'
 import type { Cell, Formula } from '../model/cell.ts'
@@ -5,7 +6,6 @@ import { isError, shownValue } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { boxOfReference } from '../calculator/formula-reference.ts'
-import type { Slow } from './slowly.ts'
 import type { Spot } from './states/choosing.ts'
 
 export const findingKinds = ['error', 'old', 'differs', 'typedNumber'] as const

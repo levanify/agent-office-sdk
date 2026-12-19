@@ -19,10 +19,10 @@ async function scroll() {
   const served = await servePage()
   try {
     const { page } = await served.open('busy', { width: 1440, height: 900 })
-    const changes = 50, ways = { 'up and down': (i) => { document.querySelector('.ao-grid-scroll').scrollTop += 137 + i % 3 }, 'while another person changes a cell in view ten times a second': (i) => { document.querySelector('.ao-grid-scroll').scrollTop += 137; if (i % 6 === 0) globalThis.host.other([{ edit: 'setCells', at: `Sheet1!B${Math.round(document.querySelector('.ao-grid-scroll').scrollTop / 20) + 12}`, values: [[i]] }]) } }
+    const ways = { 'up and down': (i) => { document.querySelector('.ao-grid-scroll').scrollTop += 137 + i % 3 }, 'while another person changes a cell in view ten times a second': (i) => { document.querySelector('.ao-grid-scroll').scrollTop += 137; if (i % 6 === 0) globalThis.host.other([{ edit: 'setCells', at: `Sheet1!B${Math.round(document.querySelector('.ao-grid-scroll').scrollTop / 20) + 12}`, values: [[i]] }]) } }
     for (const slower of [1, 4]) for (const [name, way] of Object.entries(ways)) {
-      const allowed = slower === 4 && name !== 'up and down' ? 3 * changes : 0, begin = async () => { await page.evaluate(() => { document.querySelector('.ao-grid-scroll').scrollTop = 0 }); await pause(500) }
-      const { verdict, says } = await framesJudged(page, () => gapsInSteps(page, way), { allowed, slower, begin }), all = `${name}, with ${slower === 1 ? 'the whole processor' : 'a quarter of the processor'}: ${says}`
+      const allowed = slower === 4 && name !== 'up and down' ? 30 : 0, begin = async () => { await page.evaluate(() => { document.querySelector('.ao-grid-scroll').scrollTop = 0 }); await pause(500) }
+      const { verdict, says } = await framesJudged(page, () => gapsInSteps(page, way), { allowed, slower, begin, startWithin: slower === 1 ? 50 : 100 }), all = `${name}, with ${slower === 1 ? 'the whole processor' : 'a quarter of the processor'}: ${says}`
       if (verdict === 'not decided') unsure(`${all}. The computer was busy with something else (${load()})`); else test(verdict === 'good', all)
     }
   } finally { await served.close() }
@@ -88,7 +88,7 @@ const things = { small: 'A small model', large: '100,000 cells', busy: '100,000 
 const versions = {
   ours: undefined, same: undefined,
   everywhere: { file: 'grid-paint.ts', from: 'paintHeads(context, view, panes)', to: 'paintHeads(context, view, panes)\n    drawnAgain(() => { for (const pane of panes.list) within(context, pane.frame, () => { paintChoice(context, view, panes, pane) }) })', end: 'function drawnAgain(once) { const until = performance.now() + 0.9; while (performance.now() < until) once() }' },
-  charts: { file: 'layout/chart-pictures.ts', from: 'const made = this.#make(drawing, frame)', to: 'chartTwice(() => this.#make(drawing, frame))\n    const made = this.#make(drawing, frame)', end: 'function chartTwice(make) { make(); make() }' },
+  charts: { file: 'layout/drawn-objects.ts', from: 'const made = this.#make(drawing, frame)', to: 'chartTwice(() => this.#make(drawing, frame))\n    const made = this.#make(drawing, frame)', end: 'function chartTwice(make) { make(); make() }' },
 }
 async function mainBranch() {
   const root = fileURLToPath(new URL('../../../', import.meta.url)), folder = `${await realpath(await mkdtemp(join(tmpdir(), 'sheet-main-')))}/`, archive = join(folder, 'main.tar')

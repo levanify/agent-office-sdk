@@ -1,7 +1,7 @@
+import type { Slow } from '@office/draw/editor'
 import type { Area, Cell, Formula } from '../model/cell.ts'
 import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import type { Slow } from './slowly.ts'
 
 const wide = 2 ** 20, rowsInBlock = 256, mostBlocks = 64, perStep = 400
 export const numberOfCell = (row: RowKey, column: ColumnKey): number => row * wide + column

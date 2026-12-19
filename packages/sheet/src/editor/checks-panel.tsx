@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import { Chosen, Empty, Part, Press, usePart, usePartOfFile, useRead } from '@office/draw/editor'
+import { Chosen, Empty, Part, Press, usePart, usePartOfFile, useRead, slowly, type Slow } from '@office/draw/editor'
 import { quotedSheet, writeBox } from '../model/address.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { Jump, type Open } from './panel-fields.tsx'
 import { confirmResults } from './raw-edits.ts'
 import { findingKinds, findingsIn, runsOf, type Finding, type FindingKind, type Run } from './sheet-checks.ts'
-import { slowly, type Slow } from './slowly.ts'
 
 const titles: Readonly<Record<FindingKind, string>> = { error: 'Errors', old: 'Results that are not current', differs: 'Formulas unlike their neighbours', typedNumber: 'Numbers typed in formulas' }
 const most = 100

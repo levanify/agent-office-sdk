@@ -1,3 +1,4 @@
+import type { Slow } from '@office/draw/editor'
 import { addAll } from '../model/extremes.ts'
 import { NumberFormats } from '@office/draw'
 import type { RawEdit } from '@office/core'
@@ -7,7 +8,6 @@ import type { SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { readingAt, wordsOfCell } from './cell-words.ts'
 import { setCells } from './raw-edits.ts'
-import type { Slow } from './slowly.ts'
 import type { Spot } from './states/choosing.ts'
 import { readTyped } from '../changing/typed-text.ts'
 

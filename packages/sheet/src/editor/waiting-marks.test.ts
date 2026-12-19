@@ -1,8 +1,8 @@
+import { atOnce } from '@office/draw/editor'
 import { expect, it } from 'vitest'
 import { writeCell, writtenWorkbook } from '../calculator/written-workbook.ts'
 import { columnLetters, readSpot } from '../model/address.ts'
 import type { Workbook } from '../model/open-workbook.ts'
-import { atOnce } from './slowly.ts'
 import { WaitingCells } from './waiting-cells.ts'
 import { Uses, keysOfNumber, numberOfCell } from './waiting-marks.ts'
 

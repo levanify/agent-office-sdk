@@ -1,5 +1,5 @@
 import { cpus, loadavg } from 'node:os'
-import { missedFrames, verdictOn } from '../src/sheet-editor/shown-frames.ts'
+import { afterTheStart, missedFrames, verdictOn } from '../src/sheet-editor/shown-frames.ts'
 import { shownWhile } from './shown-by-chrome.mjs'
 
 export const busy = () => loadavg()[0] > cpus().length / 2
@@ -26,15 +26,15 @@ export async function gapsDuring(page, work) {
   return page.evaluate(() => globalThis.gapsUntilNow())
 }
 
-export async function framesJudged(page, go, { allowed = 0, slower = 1, begin = async () => undefined, changes } = {}) {
+export async function framesJudged(page, go, { allowed = 0, slower = 1, begin = async () => undefined, changes, startWithin } = {}) {
   const blank = await page.context().newPage(), tries = []
   const quiet = async () => { await blank.bringToFront(); await slowedBy(blank, slower); const gaps = await gapsInSteps(blank, () => undefined, null); await page.bringToFront(); return missedFrames(gaps) === 0 }
   try {
     for (let n = 0; n < 4 && (tries.at(-1)?.verdict ?? 'not decided') === 'not decided'; n++) {
       await slowedBy(page, slower)
       await begin()
-      const before = await quiet(), { value: gaps, shown, dropped } = await shownWhile(page, go), after = await quiet(), missed = missedFrames(gaps), made = changes === undefined ? gaps.length : Math.max(changes, shown + dropped)
-      tries.push({ verdict: verdictOn({ made, shown, missed, allowed, calm: before && after && !busy() }), says: `${missed} of ${gaps.length} pictures missed${allowed === 0 ? '' : ` where ${allowed} are allowed`}, Chrome says that it showed ${shown}${changes === undefined ? '' : ` and dropped ${dropped}`}, the longest took ${Math.max(...gaps).toFixed(0)} ms` })
+      const before = await quiet(), { value, shown, dropped } = await shownWhile(page, go), after = await quiet(), { startedLate, gaps } = afterTheStart(value, startWithin), missed = missedFrames(gaps), made = changes === undefined ? gaps.length : Math.max(changes, shown + dropped)
+      tries.push({ verdict: verdictOn({ made, shown, missed, allowed, calm: before && after && !busy(), startedLate }), says: `${startWithin === undefined ? '' : `the first picture after a pause within ${startWithin} ms: ${value[0].toFixed(0)} ms, then `}${missed} of ${gaps.length} pictures missed${allowed === 0 ? '' : ` where ${allowed} are allowed`}, Chrome says that it showed ${shown}${changes === undefined ? '' : ` and dropped ${dropped}`}, the longest took ${Math.max(...gaps).toFixed(0)} ms` })
     }
   } finally { await blank.close(); await slowedBy(page, 1) }
   return tries.at(-1)

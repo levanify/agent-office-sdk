@@ -5,7 +5,7 @@ import { shownValue, type Cell, type Formula, type Scalar, type StoredFormula } 
 import type { SheetId } from '../model/ids.ts'
 import type { FormatRule } from '../model/sheet-parts.ts'
 import { FixedColour, type Borders, type CellStyle, type Fill } from '../model/style.ts'
-import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import type { SheetMoment, SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { serialOf } from '../values/typed-number.ts'
 import { insideOf, joinedBorders } from './borders.ts'
 import type { CellLooks } from './cell-looks.ts'
@@ -37,15 +37,23 @@ export class Rules {
   readonly #known = new Map<number, RuleLook | undefined>()
   readonly #styles = new Map<CellStyle, Map<string, CellStyle>>()
   readonly #doubts = new Set<string>()
+  #seen: SheetMoment | undefined
   constructor(book: WorkbookReader, sheet: SheetReader, looks: CellLooks, ask: Asker) {
     this.#book = book
     this.#sheet = sheet
     this.#looks = looks
     this.#ask = ask
     this.#ready = this.#prepare()
+    this.#seen = sheet.columnsTouched?.(undefined).now
   }
   get doubts(): readonly string[] { return [...this.#doubts] }
-  readonly changed = (): void => { this.#values.clear(); this.#limits.clear(); this.#known.clear(); this.#doubts.clear(); this.#ready = this.#prepare() }
+  readonly changed = (): void => {
+    this.#limits.clear()
+    this.#known.clear()
+    this.#doubts.clear()
+    this.#ready = this.#prepare()
+    this.#forgetValues()
+  }
   readonly at = (row: number, column: number, cell: Cell | undefined, style: CellStyle): RuleLook | undefined => {
     if (this.#ready.length === 0) return undefined
     const key = row * wide + column
@@ -53,6 +61,11 @@ export class Rules {
     const look = this.#work(row, column, cell, style)
     this.#known.set(key, look)
     return look
+  }
+  #forgetValues(): void {
+    const touched = this.#sheet.columnsTouched?.(this.#seen), places = touched?.columns?.map((column) => this.#sheet.columns.positionOf(column) ?? 0), boxes = new Map(this.#ready.map((r) => [r.rule, r.boxes]))
+    this.#seen = touched?.now
+    for (const rule of this.#values.keys()) if (places === undefined || boxes.get(rule)?.every((box) => places.every((at) => at < box.fromColumn || at > box.toColumn)) !== true) this.#values.delete(rule)
   }
   #prepare(): readonly Ready[] {
     return this.#sheet.parts.formatRules.map((rule): Ready => ({ rule, boxes: rule.areas.flatMap((area) => boxIn(this.#sheet, area) ?? []), formulas: rule.formulas.map(loadFormula), stops: rule.stops.map((s) => s.value) })).filter((r) => r.boxes.length > 0).sort((a, b) => a.rule.priority - b.rule.priority)

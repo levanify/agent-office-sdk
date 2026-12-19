@@ -14,11 +14,19 @@ const aliasesIn = (root) => [
   { find: /^@office\/draw\/look\.css$/, replacement: `${root}packages/draw/src/editor/look.css` }, { find: /^@office\/(\w+)\/editor\.css$/, replacement: `${root}packages/$1/src/editor/editor.css` },
   { find: /^@office\/(\w+)\/editor$/, replacement: `${root}packages/$1/src/editor/public.ts` }, { find: /^@office\/(\w+)$/, replacement: `${root}packages/$1/src/public.ts` },
 ]
-const planted = ({ file, from: right, to: wrong, end = '' }) => ({ name: 'planted', enforce: 'pre', transform(code, id) {
-  if (!id.endsWith(file.includes('/') ? `/${file}` : `/editor/${file}`)) return null
-  if (!code.includes(right)) throw new Error(`Nothing to change in ${file}: ${right}`)
-  return { code: `${code.replace(right, wrong)}\n${end}`, map: null }
-} })
+const planted = ({ file, from: right, to: wrong, end = '' }) => {
+  let found = false
+  return {
+    name: 'planted', enforce: 'pre', transform(code, id) {
+      if (!id.endsWith(file.includes('/') ? `/${file}` : `/editor/${file}`)) return null
+      if (!code.includes(right)) throw new Error(`Nothing to change in ${file}: ${right}`)
+      found = true
+      return { code: `${code.replace(right, wrong)}\n${end}`, map: null }
+    },
+    buildEnd(error) { if (error === undefined && !found) throw new Error(`The page has no file ${file}, so no mistake was planted`) },
+  }
+}
+process.env.NODE_ENV = 'production'
 export async function servePage(mistake, type = 'sheet', { readable = false, at: place = root } = {}) {
   const folder = await mkdtemp(join(tmpdir(), 'sheet-editor-')), out = join(folder, 'out')
   await writeFile(join(folder, 'index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><title>Sheet</title><style>html,body,#root{height:100%;margin:0}</style><div id="root"></div><script type="module" src="./begin.js"></script></html>`)

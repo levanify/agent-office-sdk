@@ -1,5 +1,5 @@
 import { UserText } from '@office/core'
-import type { SeenLink } from '@office/draw/editor'
+import { type SeenLink, atOnce } from '@office/draw/editor'
 import { expect, it } from 'vitest'
 import { writeCell, writtenWorkbook } from '../calculator/written-workbook.ts'
 import { shownValue, type Scalar } from '../model/cell.ts'
@@ -8,7 +8,6 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import { placeAt } from '../read/places.ts'
 import { valueAt } from '../read/values-at.ts'
 import { LostCells } from './lost-cells.ts'
-import { atOnce } from './slowly.ts'
 import { Uses } from './waiting-marks.ts'
 
 type Source = Pick<SeenLink, 'state' | 'at'>

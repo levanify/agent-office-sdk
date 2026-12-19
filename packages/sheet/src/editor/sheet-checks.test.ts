@@ -1,10 +1,10 @@
+import { atOnce } from '@office/draw/editor'
 import { expect, it } from 'vitest'
 import { writtenWorkbook, type WrittenCell } from '../calculator/written-workbook.ts'
 import { atNine, contextOf, done, openSheet } from '../changing/on-the-rich-workbook.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
 import { columnLetters } from '../model/address.ts'
 import { findingsIn, runsOf } from './sheet-checks.ts'
-import { atOnce } from './slowly.ts'
 
 function found(cells: { readonly [address: string]: WrittenCell }): readonly string[] {
   const book = writtenWorkbook({ sheets: { One: cells } }), [sheet] = book.sheets

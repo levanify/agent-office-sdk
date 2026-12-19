@@ -1,9 +1,8 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Chosen, Empty, Entry, IconPress, Press, Tick, usePart, usePartOfFile } from '@office/draw/editor'
+import { Chosen, Empty, Entry, IconPress, Press, Tick, usePart, usePartOfFile, slowly } from '@office/draw/editor'
 import { findIn, matchFrom, mostMatches, replacing, type Match, type Matches, type Wanted } from './finding.ts'
 import { Jump, type Open } from './panel-fields.tsx'
 import { replaceText } from './raw-edits.ts'
-import { slowly } from './slowly.ts'
 import { oneCell } from './states/choosing.ts'
 
 const most = 200

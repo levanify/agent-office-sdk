@@ -1,7 +1,7 @@
+import { atOnce } from '@office/draw/editor'
 import { expect, it } from 'vitest'
 import { writtenWorkbook } from '../calculator/written-workbook.ts'
 import { findIn, matchFrom, replaced, replacing, type Wanted } from './finding.ts'
-import { atOnce } from './slowly.ts'
 
 const wanted = (text: string, more: Partial<Wanted> = {}): Wanted => ({ text, inside: 'typed', sameCase: false, wholeCell: false, ...more })
 const book = () => writtenWorkbook({ sheets: { One: { B2: 'Net sales', A1: 'sales', C2: 120, D2: { formula: '=SUM(C2)', saved: 120 } }, Two: { A1: 'Sales' } } })

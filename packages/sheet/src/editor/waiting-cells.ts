@@ -1,10 +1,9 @@
 import type { RawEdit } from '@office/core'
-import type { Lifetime, Stop } from '@office/draw/editor'
+import { type Lifetime, type Stop, atOnce, slowly, type Slow } from '@office/draw/editor'
 import type { SpotKeys } from './states/choosing.ts'
 import { readSpot } from '../model/address.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
-import { atOnce, slowly, type Slow } from './slowly.ts'
 import { Uses, numberOfCell, type Reader, type Scan } from './waiting-marks.ts'
 import { largest } from '../model/extremes.ts'
 

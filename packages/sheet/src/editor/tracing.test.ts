@@ -1,6 +1,6 @@
+import { atOnce } from '@office/draw/editor'
 import { expect, it } from 'vitest'
 import { writeCell, writtenWorkbook } from '../calculator/written-workbook.ts'
-import { atOnce } from './slowly.ts'
 import { inputsOf, tracedUsers } from './tracing.ts'
 import { Uses, numberOfCell } from './waiting-marks.ts'
 

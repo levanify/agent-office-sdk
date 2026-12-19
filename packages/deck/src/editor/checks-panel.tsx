@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { Empty, Part, Press, usePartOfFile } from '@office/draw/editor'
+import { Empty, Part, Press, usePartOfFile, slowly } from '@office/draw/editor'
 import { findingKinds, slideFindings, type Finding, type FindingKind } from './deck-checks.ts'
 import type { Open } from './panel-fields.tsx'
 import { Places } from './review-panels.tsx'
-import { slowly } from './slowly.ts'
 
 const titles: Readonly<Record<FindingKind, string>> = { text: 'Text that does not fit', link: 'Links that are not current', source: 'Numbers without a source', outside: 'Beside the slide' }
 const most = 100

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { missedFrames, verdictOn } from './shown-frames.ts'
+import { afterTheStart, missedFrames, verdictOn } from './shown-frames.ts'
 
 const beat = 1_000 / 60, onTime = (count: number): readonly number[] => Array.from({ length: count }, () => beat)
 describe('how the pictures of a second are counted', () => {
@@ -12,6 +12,13 @@ describe('how the pictures of a second are counted', () => {
   it('K30 counts many pictures that are each a little late', () => {
     expect(missedFrames(Array.from({ length: 300 }, () => 20))).toBe(60)
     expect(missedFrames(Array.from({ length: 300 }, () => 24))).toBe(132)
+  })
+  it('K30 gives the first picture after a pause its own limit, and every later one none', () => {
+    const judged = (gaps: readonly number[]): string => { const { startedLate, gaps: rest } = afterTheStart(gaps, 50); return verdictOn({ made: rest.length, shown: rest.length, missed: missedFrames(rest), allowed: 0, calm: true, startedLate }) }
+    expect(judged([45, ...onTime(299)])).toBe('good')
+    expect(judged([51, ...onTime(299)])).toBe('bad')
+    expect(judged([beat, 45, ...onTime(298)])).toBe('bad')
+    expect(afterTheStart([45, beat], undefined)).toEqual({ startedLate: false, gaps: [45, beat] })
   })
   it('K31 decides nothing when Chrome says that it showed fewer pictures than were made', () => {
     const all = { made: 300, shown: 300, missed: 0, allowed: 0, calm: true }
