@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { fileKinds, fileKindForName, fileFormats } from '@office/core'
 import { joinedTypes, serve } from '@office/server'
 import { expect, it } from 'vitest'
@@ -38,4 +39,13 @@ it('U01 an engine without Office or page providers cannot advertise or serve tho
   expect(file.cites()).toEqual([])
   expect(file.valueAt('unknown')).toBeUndefined()
   expect(file.save()).toEqual(type.empty('Test'))
+})
+
+it('U01 T16 publishes a serializable input schema for every public edit', async () => {
+  for (const type of await joinedTypes(fontFolder)) {
+    for (const edit of type.edits.filter((e) => e.isSaid)) {
+      const schema = z.toJSONSchema(edit.input, { io: 'input' })
+      expect(JSON.stringify(schema), type.name + '.' + edit.name).toContain('"$schema"')
+    }
+  }
 })
