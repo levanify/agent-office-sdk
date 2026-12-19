@@ -33,7 +33,7 @@ function whatMoved({ opened: { held }, changes, had: { read, fitting } }: Moving
   const marks: Marks = [{ file: fileOf(held.key.artifact, held.key.branch), revision: held.revision, marks: { ...marksAt(held, all.map((p) => p.place)), ...Object.fromEntries(again) }, own: again.map(([place]) => place).filter((p) => !notWritten.has(p)) }]
   return { entries: all.map(entry), errors: [...errors.values()], notes: each.flatMap((e) => e.notes), moved: more.length === 0 ? only?.moved : undefined, marks }
 }
-export async function doneWith(work: Work, all: readonly Moving[], body: Answer['body'], did: Did): Promise<Answer> {
+export async function doneWith(work: Work, all: readonly Moving[], body: Answer['body'], did: Did, also: readonly string[] = []): Promise<Answer> {
   const each = all.map((m) => ({ file: m.opened.row, ...whatMoved(m) })), several = each.length > 1, moved = several ? undefined : each[0]?.moved, notes = each.flatMap(({ file, notes: its }) => its.map((n) => (several ? `${file.title}: ${n}` : n)))
   const ofFile = <Item extends object>(pick: (e: (typeof each)[number]) => readonly Item[]): readonly object[] => each.flatMap((e) => pick(e).map((item) => (several ? { id: e.file.id, ...item } : item)))
   const changes = ofFile((e) => e.entries), errors = ofFile((e) => e.errors), left = Math.max(0, changes.length - mostInAll) + Math.max(0, errors.length - mostInAll), said = [...(left === 0 ? [] : [`${left} more places are not listed here. Read the files before you say what they hold`]), ...notes].slice(0, mostNotes)

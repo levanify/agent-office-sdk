@@ -4,9 +4,13 @@ import type { Opened, Work } from '../artifacts/keeper.ts'
 import { link } from '../store/link.ts'
 import type { Call } from './handler.ts'
 
-export const placedLinks = async (work: Work, id: string): Promise<ReadonlyMap<string, string>> => new Map((await work.tx.all(link.into, { artifact: id })).map((l) => [l.link_id, `${l.source_id} ${l.mark}`]))
-export async function confirmNumbers(work: Work, call: Call, opened: Opened, before: ReadonlyMap<string, string>): Promise<Refusal | undefined> {
-  const now = await placedLinks(work, opened.row.id), fresh = new Set([...now].filter(([id, its]) => before.get(id) !== its).map(([id]) => id))
+export interface LinkBefore { readonly says: string; readonly shown: string | undefined }
+export async function placedLinks(work: Work, { row, held }: Opened): Promise<ReadonlyMap<string, LinkBefore>> {
+  const all = await work.tx.all(link.into, { artifact: row.id }), shown = new Map(all.length === 0 ? [] : held.file.links().map((l) => [l.id, l.shown]))
+  return new Map(all.map((l) => [l.link_id, { says: `${l.source_id} ${l.mark}`, shown: shown.get(l.link_id) }]))
+}
+export async function confirmNumbers(work: Work, call: Call, opened: Opened, before: ReadonlyMap<string, LinkBefore>): Promise<Refusal | undefined> {
+  const now = await placedLinks(work, opened), fresh = new Map([...now].filter(([id, { says }]) => before.get(id)?.says !== says).map(([id]) => [id, before.get(id)?.shown]))
   if (fresh.size === 0) return undefined
   const items = await unconfirmed(work, opened, fresh)
   if (isRefusal(items)) return items

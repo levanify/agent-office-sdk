@@ -24,4 +24,4 @@ export interface Desk {
   readonly sheetName: (sheet: number) => string
   readonly sheetCount: number
 }
-export interface CellFacts { readonly formula: string | undefined; readonly isTotal: boolean; readonly rowHidden: 'no' | 'by hand' | 'by a filter'; readonly format: string; readonly columnWidth: number; readonly locked: boolean }
+export interface CellFacts { readonly isFormula: boolean; readonly isTotal: boolean; readonly rowHidden: 'no' | 'by hand' | 'by a filter'; readonly format: string; readonly columnWidth: number; readonly locked: boolean }

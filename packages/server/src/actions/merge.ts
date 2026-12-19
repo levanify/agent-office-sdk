@@ -40,7 +40,7 @@ async function mergeAll(work: Work, call: Call, its: DraftRow, parts: readonly P
   const several = parts.length > 1, together = several ? freshId('q') : call.request, done: { readonly id: string; readonly file: string; readonly revision: number; readonly goesIn: boolean }[] = [], moving: Moving[] = []
   if (several) await work.tx.tell(request.addClosed, { id: together })
   for (const part of parts) {
-    const before = await placedLinks(work, part.main.row.id), edits = going.get(part.main.row.id) ?? [], chosen = decided.get(part.main.row.id) ?? [], goesIn = edits.length > 0
+    const before = await placedLinks(work, part.main), edits = going.get(part.main.row.id) ?? [], chosen = decided.get(part.main.row.id) ?? [], goesIn = edits.length > 0
     if (!goesIn && chosen.length === 0) continue
     const had = await knownBefore(work, call, part.main)
     const change = await save(work, part.main, {

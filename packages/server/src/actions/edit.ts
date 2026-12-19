@@ -83,7 +83,7 @@ export const edit = (): Carried => carry(actions.edit, {
     const stale = await call.desk.looks.stillFits(work, relied, call.request)
     if (stale !== undefined) return stale
     await work.reach(held, base)
-    const links = await placedLinks(work, row.id)
+    const links = await placedLinks(work, opened)
     let others = new ChangedByOthers(held, base, (c) => isOwn(call, c))
     const guard = guardFor(opened, role, (touches) => { others.meets(touches); return someoneHolds(held, touches, call.connection) })
     const judge = (touches: readonly Touch[]): Refusal | undefined => { others.meets(touches); return someoneHolds(held, touches, call.connection) ?? others.refusal }

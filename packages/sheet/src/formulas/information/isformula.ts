@@ -5,7 +5,7 @@ import { Block } from '../../values/value.ts'
 export const isformula = defineFunction({
   name: 'ISFORMULA', takes: ['range'], errors: 'swallowed',
   calculate: (desk, of) => {
-    const { rows, columns } = desk.extent(of), found = made(desk, rows, columns, (r, c) => desk.about(of, r, c).formula !== undefined)
+    const { rows, columns } = desk.extent(of), found = made(desk, rows, columns, (r, c) => desk.about(of, r, c).isFormula)
     return of.single ? found.at(0, 0) : new Block(of.rows, of.columns, found.values, { rows, columns, rest: false })
   },
 })

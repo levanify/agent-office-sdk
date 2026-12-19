@@ -147,7 +147,9 @@ export const undo = (): Carried => carry(actions.undo, {
     const inRequest = freshId('q'), with_ = new Set(all.files.map((f) => f.id)), done: string[] = [], moving: Moving[] = []
     await work.tx.tell(request.addClosed, { id: inRequest })
     for (const [file, its] of byFile) {
-      const before = await placedLinks(work, file), opened = work.file(file, 'main', 'save'), had = isRefusal(opened) ? undefined : await knownBefore(work, call, opened), changed: Change[] = []
+      const opened = work.file(file, 'main', 'save')
+      if (isRefusal(opened)) return opened
+      const before = await placedLinks(work, opened), had = await knownBefore(work, call, opened), changed: Change[] = []
       for (const f of its) {
         const change = await takeBack(work, call, f, with_, inRequest)
         if (change === undefined) continue
@@ -155,9 +157,9 @@ export const undo = (): Carried => carry(actions.undo, {
         done.push(change.id)
         changed.push(change)
       }
-      const shut = isRefusal(opened) ? opened : await confirmNumbers(work, call, opened, before)
+      const shut = await confirmNumbers(work, call, opened, before)
       if (shut !== undefined) return shut
-      if (!isRefusal(opened) && had !== undefined && changed.length > 0) moving.push({ opened, changes: changed, had })
+      if (changed.length > 0) moving.push({ opened, changes: changed, had })
     }
     for (const [workspace, its] of [...Map.groupBy(all.folders, (f) => f.workspace)].sort(([a], [b]) => (a < b ? -1 : 1))) {
       const change = freshId('h'), moved = await movingThings(() => work.tx.one(folders.undo, { workspace, which: its.map((f) => f.revision), change, request: inRequest }))

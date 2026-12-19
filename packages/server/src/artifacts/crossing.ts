@@ -6,8 +6,8 @@ import type { Opened, Work } from './keeper.ts'
 export interface Crossing { readonly name: string; readonly detail: string }
 const listed = (names: readonly string[]): string => (names.length > 8 ? `${names.slice(0, 8).join(', ')} and ${names.length - 8} more` : names.join(', '))
 
-export async function unconfirmed(work: Work, opened: Opened, ids: ReadonlySet<string> | undefined, people?: ReadonlySet<string>): Promise<readonly Crossing[] | Refusal> {
-  const found = (await work.tx.all(sharing.unreadableSources, { artifact: opened.row.id })).filter((l) => (ids === undefined || ids.has(l.link_id)) && (people === undefined || people.has(l.person_id)))
+export async function unconfirmed(work: Work, opened: Opened, before: ReadonlyMap<string, string | undefined> | undefined, people?: ReadonlySet<string>): Promise<readonly Crossing[] | Refusal> {
+  const found = (await work.tx.all(sharing.unreadableSources, { artifact: opened.row.id })).filter((l) => (before === undefined || before.has(l.link_id)) && (people === undefined || people.has(l.person_id)))
   const shown = new Map(opened.held.file.links().map((l) => [l.id, l])), by = new Map<string, { readonly source: string; readonly names: readonly string[] }>()
   for (const l of found) {
     by.set(l.link_id, { source: l.source_id, names: [...(by.get(l.link_id)?.names ?? []), l.name] })
@@ -17,8 +17,8 @@ export async function unconfirmed(work: Work, opened: Opened, ids: ReadonlySet<s
     const its = await work.tx.one(artifact.one, { id: source })
     if (its === undefined || its.role === null) return refuse('not_allowed', 'This shows a number from a file that you cannot open. Somebody who can open it has to do this')
     if (its.restricted && its.role < 4) return refuse('not_allowed', `"${its.title}" is restricted to some people. Only its owner can show numbers from it to others`)
-    const link = shown.get(id)
-    out.push({ name: link === undefined ? 'A number' : `${link.shownAt}: ${link.shown}`, detail: `From ${link?.address ?? 'a place'} in "${its.title}". ${listed(names)} cannot open that file, and will see this number` })
+    const link = shown.get(id), was = before?.get(id)
+    out.push({ name: link === undefined ? 'A number' : `${link.shownAt}: ${was === undefined || was === link.shown ? '' : `${was} becomes `}${link.shown}`, detail: `From ${link?.address ?? 'a place'} in "${its.title}". ${listed(names)} cannot open that file, and will see this number` })
   }
   return out
 }
