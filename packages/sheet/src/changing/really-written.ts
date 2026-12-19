@@ -39,7 +39,7 @@ function onSheet(book: WorkbookReader, later: WorkbookReader, sheet: SheetReader
   for (const spot of new Map([...cellsOf(sheet), ...cellsOf(now)].map((s) => [s.join('/'), s])).values()) {
     const was = sheet.cell(...spot), is = stays(spot) ? now.cell(...spot) : undefined, at = placeOfCell(id, ...spot)
     if (different(constant(was), constant(is))) add('content', spot, { writes: at, what: 'content' })
-    if (stays(spot) && was !== undefined && is !== undefined && different(book.style(was.style), later.style(is.style))) add('look', spot, { writes: at, what: 'format' })
+    if (stays(spot) && was !== undefined && is !== undefined && different({ ...book.style(was.style), quoted: undefined }, { ...later.style(is.style), quoted: undefined })) add('look', spot, { writes: at, what: 'format' })
   }
   const areas = (on: SheetReader) => (list: readonly Area[]): readonly (Box | undefined)[] => list.map((area) => boxIn(on, area)), kinds: readonly (readonly [string, (on: SheetReader) => ReturnType<typeof spread>])[] = [
     ['merge', (on) => spread(on, on.parts.merges, (m) => areas(on)([m]), () => 'merged')], ['hyperlink', (on) => spread(on, on.parts.links, (l) => areas(on)([l.area]), (l) => l.to)],

@@ -5,6 +5,7 @@ import { FixedColour } from './style.ts'
 
 export const errorCodes = ['#NULL!', '#DIV/0!', '#VALUE!', '#REF!', '#NAME?', '#NUM!', '#N/A', '#GETTING_DATA', '#SPILL!', '#CALC!', '#FIELD!', '#BLOCKED!', '#UNKNOWN!', '#BUSY!', '#CONNECT!'] as const
 export type ErrorCode = (typeof errorCodes)[number]
+export const errorsInFiles: ReadonlySet<ErrorCode> = new Set(['#NULL!', '#DIV/0!', '#VALUE!', '#REF!', '#NAME?', '#NUM!', '#N/A', '#GETTING_DATA'])
 export const ErrorValue = record({ error: z.enum(errorCodes) })
 export type ErrorValue = z.infer<typeof ErrorValue>
 export const Scalar = z.union([Amount, UserText, z.boolean(), z.null(), ErrorValue])

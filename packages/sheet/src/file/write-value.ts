@@ -1,9 +1,8 @@
 import { escapeText } from '@office/ooxml'
-import { shownValue, type Cell, type ErrorCode } from '../model/cell.ts'
+import { errorsInFiles, shownValue, type Cell } from '../model/cell.ts'
 import { writeEscaped } from './escaped-text.ts'
 import type { SharedTexts } from './shared-texts.ts'
 
-const errorsInFiles: ReadonlySet<ErrorCode> = new Set(['#NULL!', '#DIV/0!', '#VALUE!', '#REF!', '#NAME?', '#NUM!', '#N/A', '#GETTING_DATA'])
 export const longestText = 32_767
 export interface WrittenValue { readonly type: string | undefined; readonly value: string | undefined }
 export function valueOf(cell: Cell, texts: SharedTexts): WrittenValue {

@@ -1,6 +1,6 @@
 import { Amount, UserText, trusted } from '@office/core'
 import type { z } from 'zod'
-import type { Result, Scalar } from '../model/cell.ts'
+import { errorsInFiles, type Result, type Scalar } from '../model/cell.ts'
 import type { Content } from './step.ts'
 
 type LastingScalar = NonNullable<Content['typed']> | null
@@ -8,6 +8,7 @@ type LastingResult = NonNullable<Content['result']>
 export const amount: (n: number) => z.infer<typeof Amount> = trusted(Amount)
 export const words = (text: string): UserText => UserText.parse(text)
 export const lastingScalar = (value: Scalar): LastingScalar => (typeof value === 'number' ? amount(value) : typeof value === 'string' ? words(value) : value)
+export const writtenDown = (value: Scalar): LastingScalar => (typeof value === 'object' && value !== null && !errorsInFiles.has(value.error) ? { error: '#VALUE!' } : lastingScalar(value))
 export function lastingResult(result: Result): LastingResult {
   switch (result.state) {
     case 'calculated': case 'saved': return { state: result.state, value: lastingScalar(result.value) }

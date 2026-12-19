@@ -6,7 +6,7 @@ import type { Box } from '../model/address.ts'
 import { Area, type Cell, type Result, type Scalar } from '../model/cell.ts'
 import { SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import { lastingScalar } from './lasting.ts'
+import { lastingScalar, writtenDown } from './lasting.ts'
 import type { Content } from './step.ts'
 import type { Touches } from './touching.ts'
 import { spotName, type Spot, type WhyNot } from './writing.ts'
@@ -24,7 +24,7 @@ export class BecameValues {
     if (cell === undefined) return {}
     if (cell.result === undefined) return { ...(cell.typed === null ? {} : { typed: lastingScalar(cell.typed) }), ...(cell.rich === undefined ? {} : { rich: cell.rich }) }
     const value = valueOf(cell.result)
-    return value === undefined ? {} : { typed: lastingScalar(value ?? 0) }
+    return value === undefined ? {} : { typed: writtenDown(value ?? 0) }
   }
   readonly value = (sheet: SheetReader, spot: Spot): Scalar => {
     const kept = sheet.cell(spot.row, spot.column), cell = kept === undefined ? undefined : this.#counted(sheet, spot, kept)
