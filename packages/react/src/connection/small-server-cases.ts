@@ -25,6 +25,7 @@ export class SmallServer {
   #keeps = 0
   #callers: readonly Caller[] = []
   #numbers = 0
+  readonly #watchers = new Set<number>()
   #held = new Map<string, { readonly by: Caller; readonly turn: number }>()
   #up = true
   #busy = false
@@ -60,6 +61,7 @@ export class SmallServer {
   comeBack(): void { this.#up = true }
   closeAll(why: 'no_access' | 'deleted' | 'maintenance' | 'moved' | 'restored'): void { for (const c of this.#callers) this.#say(c, { kind: 'closed', why }) }
   become(role: Role): void { this.#role = role }
+  filesChanged(workspace: string): void { for (const c of this.#callers) if (this.#watchers.has(c.number)) this.#say(c, { kind: 'files', workspaces: [workspace] }) }
   hiccup(): void { for (const c of this.#callers) { const last = this.#changes.at(-1); if (last !== undefined) { this.#say(c, { kind: 'changed', change: last }); this.#say(c, { kind: 'changed', change: last }) } } }
 
   doorFor(id: string, name: string): Door {
@@ -92,7 +94,7 @@ export class SmallServer {
   #say(caller: Caller, message: FromServer): void { const text = JSON.stringify(message); this.#soon(() => { if (!this.#loses() && this.#callers.some((c) => c.number === caller.number)) caller.heard.said(text) }, -caller.number) }
   #hear(caller: Caller, message: FromBrowser): void {
     switch (message.kind) {
-      case 'watch': return
+      case 'watch': this.#watchers.add(caller.number); this.#say(caller, { kind: 'watching' }); return
       case 'hello': {
         const me = { ...caller, connection: message.connection ?? `s:${caller.number}` }
         this.#callers = this.#callers.map((c) => c.number === caller.number ? me : c)
