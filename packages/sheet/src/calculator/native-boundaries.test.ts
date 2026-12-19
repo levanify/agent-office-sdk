@@ -62,3 +62,14 @@ it('N05 checks empty inputs, the last search position and external workbook qual
   const book = worked({ A1: '=SEARCH("",D1)', A2: '=SEARCH("","a",2)', A3: '=SEARCH("","a")', A4: '=PERCENTRANK(D5:D8,3)', A5: '=ADDRESS(2,3,1,FALSE,"[Book1]Sheet1")', A6: '=ADDRESS(2,3,1,FALSE,"[Book 1]Sheet1")' })
   expect(book.values('A1', 'A2', 'A3', 'A4', 'A5', 'A6')).toEqual(['#VALUE!', '#VALUE!', 1, '#N/A', '[Book1]Sheet1!R2C3', "'[Book 1]Sheet1'!R2C3"])
 })
+
+it('N05 reports zero residual error for exact linear data without discarding a small real deviation', () => {
+  const book = worked({ A1: 1, A2: 4, A3: 7, A4: 10, A5: 13, A6: 16, B1: 0, B2: 1.5, B3: 3, B4: 4.5, B5: 6, B6: 7.5, C1: '=INDEX(LINEST(A1:A6,B1:B6,TRUE,TRUE),2,2)', C2: '=INDEX(LINEST(A1:A6,B1:B6,TRUE,TRUE),3,2)', C3: '=INDEX(LINEST(A1:A6,B1:B6,TRUE,TRUE),4,1)' })
+  expect(book.values('C1', 'C2', 'C3')).toEqual([0, 0, '#NUM!'])
+  book.type({ A4: 10.000000000001 })
+  expect(book.value('C2')).toBeGreaterThan(0)
+})
+it('N05 distinguishes a zero depreciation factor from an omitted last argument', () => {
+  const book = worked({ A1: '=VDB(2400,300,10,0,1,,TRUE)', A2: '=VDB(2400,300,10,0,1)', A3: '=VDB(2400,300,10,0,1,0,TRUE)' })
+  expect(book.values('A1', 'A2', 'A3')).toEqual([0, 480, 0])
+})
