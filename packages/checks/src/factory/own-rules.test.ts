@@ -42,6 +42,16 @@ describe('the rules of the codebase', () => {
     const [code, out] = await node('packages/checks/run/lint.mjs', 'packages/sheet/src/model/said.ts')
     expect([code, out.includes('ended on 2026-01-01')]).toEqual([1, true])
   })
+  it('M06 allows only the listed internal import in a check', async () => {
+    const file = 'packages/checks/src/engines/try.ts'
+    await mkdir(dirname(join(folder, file)), { recursive: true })
+    await writeFile(join(folder, file), "import '../../../sheet/src/model/said.ts'\nimport '../../../sheet/src/model/most.ts'\n")
+    await writeFile(join(folder, 'exceptions.json'), JSON.stringify([{ file, rule: 'import-map', imports: ['../../../sheet/src/model/said.ts'], reason: 'Read a fixture', until: '2999-01-01' }]))
+    const [code, out] = await node('packages/checks/run/lint.mjs', file)
+    expect(code).toBe(1)
+    expect(out).not.toContain('try.ts:1 [import-map]')
+    expect(out).toContain('try.ts:2 [import-map]')
+  })
   it('M06 reports a function that looks copied, and does not refuse it', async () => {
     const [code, out] = await node('packages/checks/lint/twins.mjs', 'packages/sheet/src', '--list')
     expect(code).toBe(0)
