@@ -57,6 +57,30 @@ export const scenarios = [
     await hand.pick('Kind', 'line'); test((await hand.last()).edit === 'setSeries', 'its kind changes'); const cell = hand.page.locator('.ao-chart-grid tbody tr').first().locator('input').nth(1); await cell.fill('22'); await hand.button('Use these numbers'); const said = await hand.last(); test(said.edit === 'setChartData' && JSON.stringify(said.data).includes('22'), 'and its numbers'); await hand.field('Title', 'Sales'); test((await hand.last()).edit === 'setChartText', 'and its title'); await hand.settled(); await picture('chart-changed')
     const charts = async () => (await hand.texts()).filter((t) => t === '\uFFFC').length, before = await charts(); await hand.button('Duplicate'); await hand.settled(); test(await charts() === before + 1, 'a copy stands below it'); await hand.button('Delete'); await hand.settled(); test((await hand.texts()).filter((t) => t === '\uFFFC').length === before, 'and can be deleted')
   } },
+  { name: 'W07 propose formatting', async go(hand, test, picture) {
+    await hand.choose(1, 0, 7)
+    await hand.item('Review', 'Tracked changes')
+    await hand.button('Suggest italics')
+    await hand.calm()
+    test((await hand.last()).tracked === true, 'formatting is proposed for review')
+    await picture('format-proposed')
+    await hand.button('Accept all')
+    await hand.calm()
+    test((await hand.last()).edit === 'reviewChanges', 'the reviewer can accept it')
+  } },
+  { name: 'W07 suggest replacement and reverse', async go(hand, test, picture) {
+    const before = await hand.texts()
+    await hand.choose(1, 0, 7)
+    await hand.item('Review', 'Tracked changes')
+    await hand.page.getByRole('textbox', { name: 'Replacement text' }).fill('Revised')
+    await hand.button('Suggest replacement')
+    await hand.calm()
+    test((await hand.texts())[0].startsWith('Revised'), 'proposed text appears in the paragraph')
+    await picture('tracked')
+    await hand.button('Refuse all')
+    await hand.calm()
+    test((await hand.texts())[0] === before[0], 'rejecting the replacement restores the paragraph')
+  } },
   { name: 'W01 publication citation', async go(hand, test, picture) {
     await hand.click(1, 7)
     await hand.item('Insert', 'Publication citation')
