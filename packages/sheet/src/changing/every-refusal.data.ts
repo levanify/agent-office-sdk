@@ -61,6 +61,10 @@ export const everyRefusal: readonly RefusalCases[] = [
   { edit: 'setHidden', proves: 'S08', cases: { invalid: { input: { rows: 'Gone!1:1', hidden: true } }, not_allowed: { input: { columns: 'Input!A:A', hidden: true } } } },
   { edit: 'setGroup', proves: 'S08', cases: { invalid: { input: { rows: 'Gone!1:1', level: 1 } }, not_allowed: { input: { rows: 'Input!1:1', level: 1 } }, too_deep: { input: { rows: 'Revenue!3:4', level: 8 } } } },
   { edit: 'setStyle', proves: 'S07', cases: { invalid: { input: { ...locked.deleted, font: { bold: true } } }, not_allowed: { input: { range: 'Revenue!B3', font: { bold: true } }, first: { edit: 'protectSheet', sheet: 'Revenue', on: true } } } },
+  { edit: 'setPivot', proves: 'S11', cases: {
+    in_the_way: { input: { at: 'Revenue!B3', source: 'Deals', rows: 'Company', columns: 'Units', values: 'Value' } },
+    deleted: { input: { at: 'Deals!G9', remove: true } }, invalid: { input: { at: 'Deals!G9', source: 'Missing' } },
+  } },
   { edit: 'setTable', proves: 'S11', cases: {
     deleted: { input: { table: 'Gone', name: 'x' } }, not_allowed: { input: { range: 'Input!A1:B2', name: 'Locked' } }, in_the_way: { input: { range: 'Deals!C3:F5', name: 'Second' } }, heading: { input: { table: 'Deals', headings: false } }, bad_name: { input: { table: 'Deals', name: 'A1' } }, name_taken: { input: { table: 'Deals', name: 'Rate' } },
   } },

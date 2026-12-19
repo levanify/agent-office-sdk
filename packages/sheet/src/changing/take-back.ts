@@ -8,7 +8,7 @@ import { LineSize } from '../model/sheet-parts.ts'
 import type { CellStyle } from '../model/style.ts'
 import { Sheet } from '../model/workbook.ts'
 import { Comment, Link, Source } from '@office/draw'
-import { drawingKind, formatRuleKind, inputRuleKind, linkKind, mergeKind, nameKind, noteKind, outsideKind, readCalculation, readFilter, readPage, readProtection, readView, sparklineKind, tableKind } from './list-kinds.ts'
+import { drawingKind, formatRuleKind, inputRuleKind, linkKind, mergeKind, nameKind, noteKind, outsideKind, readCalculation, readFilter, readPage, readProtection, readView, sparklineKind, pivotKind, tableKind } from './list-kinds.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import { Recording, sizeWas, type CellContent } from './recording.ts'
 import { below } from './runs.ts'
@@ -64,6 +64,11 @@ function back(to: Recording, step: Step): void {
     case 'links': to.part(step.sheet, 'links', withSwaps(to.sheet(step.sheet).parts.links, step.items, linkKind)); return
     case 'inputRules': to.part(step.sheet, 'inputRules', withSwaps(to.sheet(step.sheet).parts.inputRules, step.items, inputRuleKind)); return
     case 'formatRules': to.part(step.sheet, 'formatRules', withSwaps(to.sheet(step.sheet).parts.formatRules, step.items, formatRuleKind)); return
+    case 'pivots': {
+      const next = withSwaps(to.sheet(step.sheet).parts.pivots ?? [], step.items, pivotKind)
+      to.part(step.sheet, 'pivots', next.length === 0 ? undefined : next)
+      return
+    }
     case 'tables': to.part(step.sheet, 'tables', withSwaps(to.sheet(step.sheet).parts.tables, step.items, tableKind)); return
     case 'notes': to.part(step.sheet, 'notes', withSwaps(to.sheet(step.sheet).parts.notes, step.items, noteKind)); return
     case 'drawings': to.part(step.sheet, 'drawings', withSwaps(to.sheet(step.sheet).parts.drawings, step.items, drawingKind)); return

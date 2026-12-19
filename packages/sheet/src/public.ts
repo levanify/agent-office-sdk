@@ -51,6 +51,7 @@ import { renameSheet } from './edits/sheets/rename-sheet.ts'
 import { setPageSetup } from './edits/sheets/set-page-setup.ts'
 import { setSheetView } from './edits/sheets/set-sheet-view.ts'
 import { removeTable } from './edits/tables/remove-table.ts'
+import { setPivot } from './edits/tables/set-pivot.ts'
 import { setTable } from './edits/tables/set-table.ts'
 import { putBack } from './edits/undo/put-back.ts'
 import { cameBackTo } from './returned/came-back.ts'
@@ -62,7 +63,7 @@ import type { WorkbookReader } from './model/workbook.ts'
 const registered = () => [
     confirmResults, goalSeek, recalculate, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, replaceText, setHyperlink, setNote, setReferences,
     deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, linkTo, updateLinks, deleteName, setName, deleteRows,
-    insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, addComment,
+    insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, setPivot, addComment,
     replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet,
   ]
 type Command<E> = E extends { readonly name: string } ? { readonly edit: E['name'] } & InputOf<E> : never

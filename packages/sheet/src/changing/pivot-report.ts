@@ -1,0 +1,98 @@
+import { refuse, type Refusal } from '@office/core'
+import { lower } from '@office/draw'
+import { shownValue, type Scalar } from '../model/cell.ts'
+import type { ColumnKey, RowKey } from '../model/ids.ts'
+import type { Pivot } from '../model/sheet-parts.ts'
+import { tableBox } from '../model/table-area.ts'
+import type { TableHere } from './table-shape.ts'
+
+type Label = number | string | boolean | null
+type Measure = Pivot['aggregate']
+export interface PivotReport {
+  readonly cells: readonly (readonly Scalar[])[]
+  readonly sources: readonly (readonly (readonly RowKey[])[])[]
+}
+const mostOutput = 10_000, mostInput = 100_000
+const key = (label: Label): Label => typeof label === 'string' ? lower(label) : label
+const labelOf = (label: Label): Label => label ?? '(blank)'
+const rank = (v: Label): number => v === null ? 3 : typeof v === 'number' ? 0 : typeof v === 'string' ? 1 : 2
+function compare(a: Label, b: Label): number {
+  const byKind = rank(a) - rank(b)
+  if (byKind !== 0) return byKind
+  const first = key(a), second = key(b)
+  return first === null || second === null || first === second ? 0 : first < second ? -1 : 1
+}
+
+class Group {
+  readonly #rows: RowKey[] = []
+  get rows(): readonly RowKey[] { return this.#rows }
+  #count = 0
+  #filled = 0
+  #sum = 0
+  #correction = 0
+  #min = Infinity
+  #max = -Infinity
+  #error: Scalar = null
+  add(row: RowKey, value: Scalar): void {
+    this.#rows.push(row)
+    if (value !== null) this.#filled++
+    if (typeof value === 'object' && value !== null) this.#error ??= value
+    if (typeof value !== 'number') return
+    this.#count++
+    const total = this.#sum + value
+    this.#correction += Math.abs(value) > Math.abs(this.#sum) ? this.#sum - total + value : value - total + this.#sum
+    this.#sum = total
+    this.#min = Math.min(this.#min, value)
+    this.#max = Math.max(this.#max, value)
+  }
+  value(aggregate: Measure): Scalar {
+    if (aggregate === 'count') return this.#filled
+    if (this.#error !== null) return this.#error
+    if (this.#count === 0) return null
+    if (aggregate === 'min') return this.#min
+    if (aggregate === 'max') return this.#max
+    const total = this.#sum + this.#correction
+    return Number.isFinite(total) ? aggregate === 'sum' ? total : total / this.#count : { error: '#NUM!' }
+  }
+}
+
+type Axis = Label | symbol
+export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot, 'rows' | 'columns' | 'values' | 'aggregate'>): PivotReport | Refusal<'deleted' | 'invalid' | 'too_large' | 'unconfirmed'> {
+  const source = tableBox(sheet, table), { rows, columns, values, aggregate } = definition
+  const heading = table.columns.find((field) => field.column === rows)?.name
+  if (source === undefined || heading === undefined || ![columns, values].every((id) => table.columns.some((field) => field.column === id))) return refuse('deleted', 'A pivot field was removed. Select its replacement by name')
+  if (source.lastData - source.firstData + 1 > mostInput) return refuse('too_large', 'Use at most 100,000 pivot input rows')
+  const grand = Symbol('total')
+  const left = new Map<Label, Label>(), top = new Map<Label, Label>(), grid = new Map<Axis, Map<Axis, Group>>()
+  for (let index = source.firstData; index <= source.lastData; index++) {
+    const row = sheet.rows.keyAt(index)
+    if (row === undefined) return refuse('deleted', 'A source row was deleted')
+    const at = (column: ColumnKey) => sheet.cell(row, column)
+    const x = at(rows), y = at(columns), amount = at(values)
+    if ([x, y, amount].some((cell) => cell?.result !== undefined && cell.result.state !== 'calculated' && cell.result.state !== 'saved')) return refuse('unconfirmed', 'Recalculate or confirm the pivot source before refreshing')
+    const a = shownValue(x), b = shownValue(y), amountValue = shownValue(amount)
+    if (a !== null && typeof a === 'object' || b !== null && typeof b === 'object') return refuse('invalid', 'Fix error values in the pivot row and column fields')
+    const r = key(a), c = key(b)
+    if (!left.has(r)) left.set(r, a)
+    if (!top.has(c)) top.set(c, b)
+    if ((left.size + 2) * (top.size + 2) > mostOutput) return refuse('too_large', 'Use at most 10,000 pivot output cells')
+    for (const across of [r, grand] as const) {
+      const line = grid.get(across) ?? new Map<Axis, Group>()
+      grid.set(across, line)
+      for (const down of [c, grand] as const) {
+        const group = line.get(down) ?? new Group()
+        group.add(row, amountValue)
+        line.set(down, group)
+      }
+    }
+  }
+  const labels = [...left.values()].sort(compare), headers = [...top.values()].sort(compare)
+  const cells: Scalar[][] = [[heading, ...headers.map(labelOf), 'Grand Total']], sources: (readonly RowKey[])[][] = []
+  for (const label of [...labels, grand] as const) {
+    const line = grid.get(label === grand ? grand : key(label))
+    const groups = [...headers.map((column) => line?.get(key(column))), line?.get(grand)]
+    cells.push([label === grand ? 'Grand Total' : labelOf(label), ...groups.map((group) => group?.value(aggregate) ?? null)])
+    sources.push(groups.map((group) => group?.rows ?? []))
+  }
+  return { cells, sources }
+}

@@ -5,7 +5,7 @@ import { boxIn, cellsIn, contains, crosses } from '../model/boxes.ts'
 import type { Area } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import { holdsCells, noCellsText } from '../model/holds-cells.ts'
-import type { Protection } from '../model/sheet-parts.ts'
+import type { Pivot, Protection } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { boxAt } from '../model/source-pieces.ts'
 import { mustStay, type MayGo } from './links-may-go.ts'
@@ -60,9 +60,9 @@ export function whyNameTooLong(book: WorkbookReader, renamed: SheetReader, name:
   return undefined
 }
 
-export interface WriteRules { readonly linksMayGo?: MayGo | undefined }
+export interface WriteRules { readonly replacing?: Pivot | undefined; readonly linksMayGo?: MayGo | undefined }
 export const missingSheet: Readonly<WhyNot<'deleted'>> = { reason: 'deleted', message: 'That sheet is not there any more. Read the file again' }
-export function whyNotWrite(book: WorkbookReader, id: SheetId, spots: readonly (Spot & { readonly content?: Content | undefined })[], { linksMayGo = false }: WriteRules = {}): WhyNot | undefined {
+export function whyNotWrite(book: WorkbookReader, id: SheetId, spots: readonly (Spot & { readonly content?: Content | undefined })[], { replacing, linksMayGo = false }: WriteRules = {}): WhyNot | undefined {
   const sheet = book.sheet(id)
   if (sheet === undefined) return missingSheet
   const boxes: Box[] = [], keys = new Set<string>(), none = whyNoCells(book, sheet)
@@ -77,11 +77,14 @@ export function whyNotWrite(book: WorkbookReader, id: SheetId, spots: readonly (
   }
   const locked = whyLocked(book, sheet, spots)
   if (locked !== undefined) return locked
-  const merges = sheet.parts.merges.flatMap((m) => boxIn(sheet, m) ?? []), pivots = pivotBoxes(book, sheet)
+  const merges = sheet.parts.merges.flatMap((m) => boxIn(sheet, m) ?? []), pivots = pivotBoxes(book, sheet, replacing)
   for (const [i, box] of boxes.entries()) {
     const merge = merges.find((m) => contains(m, box)), spot = spots[i]
     if (merge !== undefined && (merge.fromRow !== box.fromRow || merge.fromColumn !== box.fromColumn)) return { reason: 'covered', message: `${nameOf(sheet, box)} is covered by a merged cell. Write to ${nameOf(sheet, { ...merge, toRow: merge.fromRow, toColumn: merge.fromColumn })}, which is the one that shows` }
-    if (pivots.some((p) => contains(p, box))) return { reason: 'pivot', message: `${nameOf(sheet, box)} is inside a pivot table, which only Excel can change` }
+    if (pivots.some((p) => contains(p, box))) {
+      const ours = sheet.parts.pivots?.some((pivot) => { const target = boxIn(sheet, pivot.area); return target !== undefined && contains(target, box) })
+      return { reason: 'pivot', message: `${nameOf(sheet, box)} is inside a pivot table${ours ? '. Change its source or refresh the pivot table' : ', which only Excel can change'}` }
+    }
     const block = spot === undefined ? undefined : blockOf(sheet, spot)
     if (block !== undefined && !allIn(block.box, keys) && !(spot?.content?.formula?.kind === block.kind && same(spot.content.formula.area, block.area))) return block.kind === 'data_table'
       ? { reason: 'part_of_sensitivity', message: `${nameOf(sheet, box)} is a result of the sensitivity table ${nameOf(sheet, block.box)}. Change the whole table with setSensitivityTable` }

@@ -1,4 +1,6 @@
 import { attribute, everyElement, readXml, relationsPath, resolvePath, textOfBytes, type Element } from '@office/ooxml'
+import { boxIn } from '../model/boxes.ts'
+import type { Pivot } from '../model/sheet-parts.ts'
 import { readSpot, type Box } from '../model/address.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 
@@ -7,7 +9,11 @@ function tree(book: WorkbookReader, path: string): Element | undefined {
   return bytes === undefined ? undefined : readXml(textOfBytes(bytes))
 }
 const named = (e: Element, name: string): readonly Element[] => [...everyElement(e)].filter((x) => x.name === name || x.name.endsWith(`:${name}`))
-export function pivotBoxes(book: WorkbookReader, sheet: SheetReader): readonly Box[] {
+export function pivotBoxes(book: WorkbookReader, sheet: SheetReader, replacing?: Pivot): readonly Box[] {
+  const ours = sheet.parts.pivots?.flatMap((pivot) => pivot.area.fromRow === replacing?.area.fromRow && pivot.area.fromColumn === replacing.area.fromColumn ? [] : boxIn(sheet, pivot.area) ?? []) ?? []
+  return [...ours, ...importedPivots(book, sheet)]
+}
+function importedPivots(book: WorkbookReader, sheet: SheetReader): readonly Box[] {
   if (sheet.part === undefined || !book.keptPaths.some((p) => p.includes('pivotTable'))) return []
   const { part } = sheet, relations = tree(book, relationsPath(part))
   return (relations === undefined ? [] : named(relations, 'Relationship')).filter((r) => attribute(r, 'Type')?.endsWith('/pivotTable') === true).flatMap((r) => {

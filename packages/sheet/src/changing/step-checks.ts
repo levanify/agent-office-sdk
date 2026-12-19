@@ -10,7 +10,7 @@ const gone = (message: string): Why => ({ reason: 'deleted', message }), there =
 function areasBack(step: Step): readonly Area[] {
   switch (step.do) {
     case 'merges': return step.items.flatMap(({ to }) => to ?? [])
-    case 'links': case 'tables': return step.items.flatMap(({ to }) => to?.area ?? [])
+    case 'links': case 'pivots': case 'tables': return step.items.flatMap(({ to }) => to?.area ?? [])
     case 'inputRules': case 'formatRules': return step.items.flatMap(({ to }) => to?.areas ?? [])
     case 'sparklines': return step.items.flatMap(({ to }) => to?.at ?? [])
     case 'notes': return step.items.flatMap(({ to }) => (to === undefined ? [] : [{ fromRow: to.row, toRow: to.row, fromColumn: to.column, toColumn: to.column }]))

@@ -19,7 +19,7 @@ it('S11 S02 groups duplicate and blank keys, refreshes across row insertion and 
   const { book, host } = budget()
   value(book.edit([pivot]))
   const target = value(book.range('Summary!B2:E6'))
-  const amounts = () => value(target.read()).cells.map((row) => row.map((cell) => cell.value))
+  const amounts = () => value(target.read()).cells.map((row) => row.map((cell) => cell.state === 'empty' ? null : cell.value))
   const first = [['Region', 'Q1', 'Q2', 'Grand Total'], ['East', 16, null, 16], ['West', null, 5, 5], ['(blank)', null, 8, 8], ['Grand Total', 16, 13, 29]]
   expect(amounts()).toEqual(first)
   expect(book.edit([{ edit: 'setCells', at: 'Summary!C3', values: [[77]] }])).toMatchObject({ refused: 'pivot' })
@@ -31,7 +31,7 @@ it('S11 S02 groups duplicate and blank keys, refreshes across row insertion and 
   value(book.undo())
   expect(amounts()).toEqual(first)
   value(again.edit([{ edit: 'setPivot', at: pivot.at, remove: true }]))
-  expect(value(value(again.range('Summary!E6')).read()).cells[0]?.[0]?.value).toBeNull()
+  expect(value(value(again.range('Summary!E6')).read()).cells[0]?.[0]).toEqual({ state: 'empty' })
   value(again.undo())
   expect(value(value(again.range('Summary!E6')).read()).cells[0]?.[0]?.value).toBe(47)
   book.dispose()

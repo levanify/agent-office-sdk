@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { Amount, ArtifactId, KeptXml, UserText, lastingId, listOf, record, type LastingIdSchema } from '@office/core'
 import { Area, FontChange, StoredFormula } from './cell.ts'
-import { ColumnKey, RowKey, RuleId, TableId } from './ids.ts'
+import { ColumnKey, RowKey, RuleId, SheetId, TableId } from './ids.ts'
 import { Borders, Colour, Fill } from './style.ts'
 
 export const DrawingId: LastingIdSchema<'DrawingId', 'g_'> = lastingId('DrawingId', 'g_')
@@ -61,8 +61,14 @@ export type Sparkline = z.infer<typeof Sparkline>
 export const LineSize = record({ size: Amount.optional(), hidden: z.boolean(), filtered: z.boolean().optional(), level: Amount, folded: z.boolean(), style: Amount.optional() })
 export type LineSize = z.infer<typeof LineSize>
 
+export const aggregations = ['sum', 'count', 'average', 'min', 'max'] as const
+export const Pivot = record({
+  area: Area, source: SheetId, table: TableId, rows: ColumnKey, columns: ColumnKey, values: ColumnKey, aggregate: z.enum(aggregations),
+})
+export type Pivot = z.infer<typeof Pivot>
+
 export const SheetParts = record({
-  merges: listOf(Area), links: listOf(CellLink), inputRules: listOf(InputRule), formatRules: listOf(FormatRule), tables: listOf(Table), filter: Filter.nullable(),
+  merges: listOf(Area), links: listOf(CellLink), inputRules: listOf(InputRule), formatRules: listOf(FormatRule), tables: listOf(Table), pivots: listOf(Pivot).optional(), filter: Filter.nullable(),
   notes: listOf(Note), view: View, page: Page, protection: Protection.nullable(), drawings: listOf(Drawing), sparklines: listOf(Sparkline),
   standardWidth: Amount, standardHeight: Amount, oldFormulaRules: z.boolean().optional(),
 })

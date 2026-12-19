@@ -60,6 +60,7 @@ function touch(book: WorkbookReader, touches: Touches, step: Step): void {
     case 'links': attached(touches, sheet, areasOf(step.items, (l) => [l.area])); return
     case 'inputRules': attached(touches, sheet, areasOf(step.items, (r) => r.areas)); for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? step.sheet), 'content'); return
     case 'formatRules': attached(touches, sheet, areasOf(step.items, (r) => r.areas)); return
+    case 'pivots': for (const area of areasOf(step.items, (pivot) => [pivot.area])) touches.writes(placeOfArea(step.sheet, area), 'content'); return
     case 'tables': for (const swap of step.items) table(touches, step.sheet, swap); return
     case 'notes': for (const { from, to } of step.items) { const note = from ?? to; if (note !== undefined) { touches.writes(placeOfNote(step.sheet, note.row, note.column), 'content'); touches.uses(placeOfCell(step.sheet, note.row, note.column), 'existence') } } return
     case 'drawings': for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? step.sheet), comesOrGoes({ from, to }) ? 'existence' : 'format'); return
