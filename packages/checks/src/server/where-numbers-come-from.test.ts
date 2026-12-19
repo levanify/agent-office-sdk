@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { listIn } from './test-office.ts'
+import { idIn, listIn } from './test-office.ts'
 import { agentsOffice, model, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
 const Step = z.looseObject({ place: z.string(), from: z.string(), value: z.string().optional(), state: z.string().optional() }), web = 'https://example.com/report'
@@ -14,6 +14,16 @@ describe('where the numbers of a file come from', () => {
   afterAll(async () => { await office.close() })
   const traced = async (id: string, more: Readonly<Record<string, unknown>> = {}) => listIn(await agent.does('fetch', { id, what: 'trace', ...more }), 'sources', Step).map((s) => [s.place, s.value, s.state])
 
+  it('L05 binds an incomplete trace to the inspected revision and the requested filter', async () => {
+    const boss = office.acme.boss, id = await agent.makes('spreadsheet', 'Trace pages', [{ edit: 'setCells', at: 'Sheet1!A1', values: [[1], [2], [3]] }])
+    const ask = { id, what: 'trace', place: 'Sheet1!A1:A3', limit: 1 }, page = await boss.do('fetch', ask)
+    expect(page).toMatchObject({ complete: false, stopped: 'page_limit', sources: [{ place: 'Sheet1!A1' }] })
+    const after = idIn(page, 'next')
+    expect(await boss.do('fetch', { ...ask, after })).toMatchObject({ sources: [{ place: 'Sheet1!A2' }] })
+    expect(await boss.send('fetch', { ...ask, only: 'cited', after })).toMatchObject({ refused: 'changed_since' })
+    await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A3', values: [[4]] }])
+    expect(await boss.send('fetch', { ...ask, after })).toMatchObject({ refused: 'changed_since' })
+  })
   it('L05 L06 says it the same way in spreadsheets, decks and documents, in the order of the file, and lists only the unsourced ones when asked', async () => {
     const book = await agent.makes('spreadsheet', 'Book', [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Net debt', null], ['Tax', 0.21], ['Growth', 0.12], ['Half', '=B3/2']] }, { edit: 'linkTo', at: 'Sheet1!B1', artifact: source, address: 'Sheet1!B5' }, { edit: 'citeSource', at: 'Sheet1!B2', web }])
     const deck = await agent.makes('deck', 'Deck', [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Net debt DEBT' }, { edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: 'DEBT' }, artifact: source, address: 'Sheet1!B5' }, { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Tax 21%' }, { edit: 'citeSource', at: 'Slide 2/Title 1', web }, { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Growth 12%' }])
