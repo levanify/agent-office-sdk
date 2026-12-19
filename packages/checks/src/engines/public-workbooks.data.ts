@@ -22,7 +22,6 @@ const inOldFiles: readonly Explained[] = [
 ]
 export const explained: readonly Explained[] = [
   ...inOldFiles,
-  { file: '47804.xlsx', formula: /^CELL\("width"/, why: 'The width of an empty column follows the digits of Verdana on the Mac that saved it' },
   { file: '61495-test.xlsm', formula: /TEXT\(TEST!A[12],"00[.,]00"\)/, why: 'A German Excel saved it, where the comma stands before the decimals of a number format and the point between thousands' },
   { file: 'FormulaEvalTestData_Copy.xlsx', formula: /^ADDRESS\(2,3,3,TRUE,"\[Book1\]Sheet1"\)$/, why: 'Excel 2007 left out the quotes that Microsoft documents and Excel writes now' },
   { file: 'FormulaEvalTestData_Copy.xlsx', formula: /^FV\(B20,C20,D20,E20,F20\)$/, why: 'Two numbers of 13 digits are taken from each other, and the last digits that stay depend on the order of the steps' },
