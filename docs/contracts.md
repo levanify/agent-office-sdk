@@ -123,13 +123,15 @@ How it works:
 
 - **In the repository,** `packages/server/src/contract/announced.json` holds every name that was announced, with its day: edits, actions, what they take and answer, and addresses. It also holds what the server can do and does not mention yet. It is empty until the first version is published. `pnpm contract --release 2027-01-15` writes the day of a release into it. The check of every change refuses a list that lost a name or changed a day since the last commit, and a program that lacks a name on the list.
 - **Beside every server,** the same names are kept in the table `announced` and in `announced.txt` in the folder of the record. At each start the server puts the three lists together. If its own program lacks one of the names, it does not start, and says which. Otherwise it writes the whole list to both places.
-- An edit that is not announced is carried out and not listed: not among the tools, not in the description, and not in the message that names the edits there are. New inputs and actions are on the list too, and are not held back yet.
+- An edit that is not announced is carried out and not listed: not among the tools, not in the description, and not in the message that names the edits there are.
 
 [Unit 4.6](build-units.md#46-stable-contracts) builds it, and 5.2 tries it: something new is announced and used, the release goes back, and the customer uses it again.
 
 An agent may add to a contract. It cannot change what has been released, and it cannot mark its own change as safe.
 
 **What the random test covers.** It changes names, types, limits, lists, words, nested objects and alternatives. An independent library then tries real values against both versions, 159,138 of them. Before our script compares anything, it reads the whole description and checks that it knows every word in it. If it meets something it does not understand, it says "a person must look", and never "safe". That order matters: two reviewers found changes that the earlier version had simply skipped, and called safe. Random tries cannot prove that it is always right. They can only fail to show that it is wrong.
+
+**Known limit: new actions and new inputs are not held back.** Only a new edit stays unmentioned until it is announced. A new action, or a new input of an action or of an edit, is on the list from the first day too, but agents and apps see it in the same release that brings it. If that release has to go back, they may have used something that the older program does not know. It then refuses the call, and does nothing.
 
 **What the script misses today.** Reviewers got several changes past it, such as a private field that belongs to no kind of reply. They are in [known-gaps.md](known-gaps.md), and unit 0.1 has to notice them all.
 

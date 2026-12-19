@@ -30,7 +30,7 @@ async function kept(work: Work, id: string): Promise<SourceFileRow | Refusal | u
   if (isRefusal(counted)) return counted
   const row = { id, name, type: 'application/pdf', size, pages: counted.made, path }
   await work.tx.tell(sourceFile.add, row)
-  return row
+  return { ...row, wherever: true }
 }
 export async function keepSources(work: Work, { artifact, branch }: { readonly artifact: string; readonly branch: string }, cited: readonly CitedFile[], earlier: readonly CitedFile[]): Promise<Refusal | undefined> {
   const before = new Set(earlier.map(citedAs)), now = new Set(cited.map((c) => c.file)), sources = [...new Set(earlier.map((c) => c.file))].filter((file) => !now.has(file))

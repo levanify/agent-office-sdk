@@ -53,6 +53,11 @@ describe('what an agent reads is short, in order and complete', () => {
     await agent.edits(book, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[11], [22]] }])
     for (const id of [deckId, memo]) expect(listIn(await agent.edits(id, [{ edit: 'updateLinks', links: 'all' }]), 'changes', Changed).map((c) => [c.was, c.text])).toEqual([['10', '11'], ['20', '22']])
   }, 60_000)
+  it('T18 says in one line when the notes of a slide still hold the words that were replaced', async () => {
+    const id = await agent.makes('deck', 'Notes', [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Outlook for 2025' }, { edit: 'setNotes', slide: 'Slide 1', text: 'The 2025 harvest' }]), swap = (find: string, replacement: string) => ({ edit: 'replaceText', find, replacement })
+    expect((await agent.edits(id, [swap('2025', '2026')]))['notes']).toEqual([saying('Slide 1')])
+    expect((await agent.edits(id, [swap('2026', '2027')]))['notes']).toBeUndefined()
+  }, 60_000)
   it('T18 says an empty cell in one word', async () => {
     const { cells } = await agent.reads(id('spreadsheet'), 'Sheet1!B1:C2')
     expect(cells).toEqual([[{ state: 'empty' }, { state: 'empty' }], [{ state: 'typed', value: '2026' }, { state: 'typed', value: 'Remark' }]])

@@ -1118,9 +1118,10 @@ A person shares a workspace or a single artifact with a person, a team or everyo
 | A file that arrived and was not used yet | The person who sent it |
 | An approval | The session that asked, the files it shows, the plan, the licence and 24 hours |
 | The reply of a finished call | Every file that it speaks of, with the role that was needed then, and their drafts. At most the editor role counts, so a file that was passed on to another owner still answers |
-| A PDF that a file cites | Cited in the file now: everyone who may read the file. Cited in a draft: whoever may open that draft. Cited only in an older version: its editors. Whoever sent the PDF always may open it |
+| A PDF that a file cites | Cited in the file now, at a place that the reader gets: everyone who may read the file. Cited only in what viewers do not get, such as a hidden shape or hidden text: its editors. A hidden sheet or slide is in what viewers get, so its citations open for them. Cited in a draft: whoever may open that draft. Cited only in an older version: its editors. Whoever sent the PDF always may open it |
 | An entry of the search | The role on the file, and its newest version |
 | An invitation | The administrator who made it is still one |
+| The ten minutes in which a person connects an app | The browser session that began it, also when the app exchanges its code |
 
 A download holds the version that was asked for, so a later change to the file does not end its address. `packages/checks/src/access/stored-list.ts` is the list as a table. Its test makes each thing, takes each reason away, and expects a refusal that tells nothing. Whatever we keep from now on gets a line there.
 

@@ -225,7 +225,7 @@ Charts are moved, resized and deleted with `setPosition` and `deleteShapes`, lik
 | `groupShapes` | Shapes, group or ungroup | Only one shape, shapes on different slides, or a box that belongs to the layout | D08 |
 | `copyShapes` | Shapes, where to: a slide, also of another deck. Position | The target cannot hold one of them | D08, L07 |
 | `deleteShapes` | Shapes | | D08, D11 |
-| `setNotes` | Slide, text | | D11 |
+| `setNotes` | Slide, text. `replaceText` does not search the notes. It says so, and names the slides whose notes still hold the words | | D11 |
 | `setFooter` | Slides, number, date, text | Neither the layout nor the master has a place for it | D07 |
 | `setBackground` | Slides, colour or picture, or the layout's own | The file is not a picture | D03 |
 

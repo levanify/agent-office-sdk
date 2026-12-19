@@ -1,9 +1,9 @@
 import { isRefusal, type RawEdit } from '@office/core'
 import { foundWords } from '@office/draw'
-import { WordsToReplace } from '../edits/text/replace-text.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { notesOf } from '../model/notes.ts'
 import { slidesAt } from '../model/targets.ts'
+import { WordsToReplace } from '../model/words-to-replace.ts'
 
 export function leftAsItWas(deck: DeckReader, edits: readonly RawEdit[]): readonly string[] {
   return edits.flatMap(({ edit, ...given }) => {

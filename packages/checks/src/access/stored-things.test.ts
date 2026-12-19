@@ -75,7 +75,7 @@ describe('things that are kept and used later', () => {
     const viewer = await joins(real.office, acme, 'vera'), its = await idOf(viewer), bens = await idOf(ben), arrives = async (type: string, name: string, bytes: Uint8Array): Promise<string> => idIn(await boss.do('create', { type, title: name, asNew: true, from: await sends(boss, name, bytes) }))
     const plain = idIn(await boss.do('create', { type: 'deck', title: 'Plain' })), layout = 'Title Only', where = 'end'
     await boss.edit(plain, [{ edit: 'addSlide', layout, where, title: 'One' }, { edit: 'addSlide', layout, where, title: 'Two' }, { edit: 'addShape', slide: 'Slide 1', kind: 'rect', position: { x: 60, y: 300, width: 100, height: 60 }, text: 'Not shown' }, { edit: 'setSlide', slide: 'Slide 2', hidden: true }])
-    const deck = await arrives('deck', 'Pitch.pptx', changedFile(await bytesAt(await boss.do('download', { id: plain, format: 'office' })), (path, text) => (path === 'ppt/slides/slide1.xml' ? text.replace(/name="Rectangle 2"/, '$& hidden="1"') : text)))
+    const deck = await arrives('deck', 'Pitch.pptx', changedFile(await bytesAt(await boss.do('download', { id: plain, format: 'office' })), (_path, text) => text.replace('name="Rectangle 2"', '$& hidden="1"')))
     const report = await arrives('document', 'Report.docx', documentWith('<w:p><w:r><w:t>Seen</w:t></w:r></w:p><w:p><w:r><w:rPr><w:vanish/></w:rPr><w:t>Not shown</w:t></w:r></w:p>')), sheets = await book()
     await boss.edit(sheets, [{ edit: 'addSheet', name: 'Deal' }, { edit: 'setSheetView', sheet: 'Deal', hidden: true }])
     for (const id of [deck, report, sheets]) { await sharesWith(boss, id, its, 'viewer'); if (id !== sheets) await sharesWith(boss, id, bens, 'editor') }
