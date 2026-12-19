@@ -5,7 +5,7 @@ import { readColour, writeColour } from './colours.ts'
 import { fitsOnPages } from './page-setup.ts'
 import type { View } from './places.ts'
 import { given, type SheetSource } from './sheet-source.ts'
-import { fileWidth, shownWidth } from '../model/column-width.ts'
+import { fileWidth, shownOfPixels, shownWidth } from '../model/column-width.ts'
 
 export function readView(source: SheetSource): ViewPart {
   const view = child(source.one('sheetViews'), 'sheetView'), pane = child(view, 'pane'), frozen = (attribute(pane, 'state') ?? '').startsWith('frozen')
@@ -39,12 +39,12 @@ export function writeSheetProperties({ sheet }: View, old: Element | undefined):
   return next.children.length === 0 && Object.keys(next.attributes).length === 0 ? [] : [next]
 }
 
-const pixels = 7, edge = 5
+const edge = 5
 export const usesOldRules = (source: SheetSource): true | undefined => (flagAt(source.one('sheetPr'), 'transitionEvaluation') === true ? true : undefined)
-export function readSizes(source: SheetSource): { readonly standardWidth: number; readonly standardHeight: number } {
+export function readSizes(source: SheetSource, pixels: number): { readonly standardWidth: number; readonly standardHeight: number } {
   const e = source.one('sheetFormatPr'), width = numberAt(e, 'defaultColWidth'), chars = numberAt(e, 'baseColWidth') ?? 8
   const usual = Math.ceil((chars * pixels + edge) / 8) * 8
-  return { standardWidth: width === undefined ? shownWidth(usual / pixels) : shownWidth(width), standardHeight: numberAt(e, 'defaultRowHeight') ?? 15 }
+  return { standardWidth: width === undefined ? shownOfPixels(usual, pixels) : shownWidth(width), standardHeight: numberAt(e, 'defaultRowHeight') ?? 15 }
 }
 export function outlineLevels({ sheet }: View): { readonly rows: number; readonly columns: number } {
   let rows = 0, columns = 0

@@ -1,3 +1,4 @@
+import { digitOf } from '../model/column-width.ts'
 import { addAll } from '../model/extremes.ts'
 import { Margin, type Comment } from '@office/draw'
 import { attribute, child, childrenOf, NotAnOfficeFile, OfficePackage, readXml, relationsPath, withoutChoices, type Element } from '@office/ooxml'
@@ -101,7 +102,7 @@ function readParts(file: OpenedFile, sliced: Sliced, sheet: Sheet, number: numbe
   const parts = SheetParts.parse({
     merges: readMerges(source), links: readLinks(source, file.parts.relations(path)), inputRules: readInputRules(source), formatRules: readFormatRules(source), tables: sheet.parts.tables, filter: readFilter(source.one('autoFilter')) ?? null,
     notes: notes === undefined ? [] : readNotes(notes, theme), view: readView(source), page: readPage(source, names.print.get(sheet.id) ?? { areas: [], rows: undefined, columns: undefined }), protection: readProtection(source, protections, keptXml),
-    drawings: withPreviews(file, path, drawn === undefined || drawing === undefined ? [] : readDrawings(drawn, file.parts.relations(drawing), number), number), sparklines: readSparklines(source), ...readSizes(source), ...given('oldFormulaRules', usesOldRules(source)),
+    drawings: withPreviews(file, path, drawn === undefined || drawing === undefined ? [] : readDrawings(drawn, file.parts.relations(drawing), number), number), sparklines: readSparklines(source), ...readSizes(source, digitOf((styles.styles[0] ?? plainStyle()).font)), ...given('oldFormulaRules', usesOldRules(source)),
   })
   for (const name of ['merges', 'links', 'inputRules', 'formatRules', 'filter', 'notes', 'view', 'page', 'protection', 'drawings', 'sparklines', 'standardWidth', 'standardHeight', 'oldFormulaRules'] as const) sheet.putPart(name, parts[name])
   return said === undefined ? [] : readThreads(said, sheet.id, people)
