@@ -12,10 +12,17 @@ const same = (a: Uint8Array, b: Uint8Array): boolean => Buffer.compare(a, b) ===
 const numberAt = (step: number): LinkedNumber => ({ number: step, shown: `${step}.0`, mark: `q|${step}` })
 const newFaults = (start: TryDeck): ((file: TryDeck['deck']) => readonly string[]) => { const before = new Set(wrongIn(start.deck)); return (deck) => wrongIn(deck).filter((fault) => !before.has(fault)) }
 
+function readNotes(file: TryDeck): void {
+  for (const { path, id } of file.deck.slides) {
+    const change = file.deck.related(path, 'notesSlide') === undefined ? undefined : file.tries({ edit: 'setNotes', slide: id, text: 'read' })
+    if (change !== undefined && !isRefusal(change)) file.shared.takeBack(change)
+  }
+}
 export function runDeckChain(turns: Turns, length: number, start: Uint8Array): DeckRan {
   const dice = new Dice(turns.next), linked = { ...numberAt(5) }, file = new TryDeck(start, { linked }), viewer = { file: new TryDeck(snapshotFor(openSnapshot(start), 'viewer')) }, faultsOf = newFaults(file)
   let done = 0, refused = 0
   const wrong = (why: string): DeckRan => ({ done, refused, wrong: why })
+  readNotes(file)
   for (const step of turns.steps(length)) {
     Object.assign(linked, numberAt(step))
     const before = file.save(), asked = nextEdit(file, dice)
