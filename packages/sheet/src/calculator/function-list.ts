@@ -1,3 +1,4 @@
+import { engineering } from './engineering.ts'
 import type { SheetFunction } from '../values/define-function.ts'
 import { month } from '../formulas/dates/month.ts'
 import { today } from '../formulas/dates/today.ts'
@@ -244,6 +245,7 @@ import { type } from '../formulas/information/type.ts'
 import { errorType } from '../formulas/information/error-type.ts'
 
 const functions: readonly SheetFunction[] = [
+  ...engineering,
   month,
   today,
   year,
