@@ -27,5 +27,5 @@ export function declineBetween(asset: Asset, from: number, to: number, factor: n
   if (cost < salvage) return may === 'only decline' || from >= 1 ? 0 : (cost - salvage) * Math.min(to - from, 1)
   if (may === 'only decline') return declined(asset, to, rate) - declined(asset, from, rate)
   const whole = Math.floor(from), owned = cost - fastest(asset, whole, rate), part = (from - whole) * Math.max(owned * rate, (owned - salvage) / (life - whole))
-  return fastest({ cost: owned - part, salvage, life: life - whole }, to - from, rate)
+  return fastest({ cost: owned - part, salvage, life: life - from }, to - from, rate)
 }
