@@ -75,13 +75,15 @@ describe('the workspace behind its screens', () => {
   it('G07 shows a file that somebody adds after the workspace was away from the page for a while', async () => {
     const it = new SmallOffice(), list = it.connection.library.inside.of('w_1'), shows = (title: string): boolean => { const now = list.view(); return now.state === 'ready' && now.value.entries.some((entry) => entry.title === title) }
     for (const person of ['ben', 'cem']) {
-      const leaves = it.office.wake(), unseen = list.subscribe(idle)
+      const leaves = it.office.wake(), life = new Lifetime()
+      life.follow(list.subscribe, idle)
       await until(() => shows('Private to ana') || shows('Private to ben'), 'the list is there')
       await pause(50)
       it.becomes(person)
       it.server.filesChanged('w_1')
       await until(() => shows(`Private to ${person}`), `the file of ${person} is in the list`)
-      unseen()
+      expect(shows('Private to ana')).toBe(false)
+      life.close()
       leaves()
       await pause(1_700)
     }

@@ -201,6 +201,7 @@ export class Connection {
     watching.until(this.#line.rest)
     watching.listen<WindowEventMap, 'focus'>(window, 'focus', () => { if (this.#office.settings.signIn === undefined && this.session.view().state === 'out') this.signedInAgain(); else { void this.session.look(); if (!this.#line.connected) this.#freshen([]) } })
     this.#guardWork()
+    this.#watchLibrary()
     void this.session.who()
     this.#openAll()
   }
