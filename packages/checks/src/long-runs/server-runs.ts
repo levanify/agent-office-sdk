@@ -20,7 +20,7 @@ import { structured, structureEdit } from '../../../sheet/src/changing/structure
 import { faultsIn, written } from '../../../sheet/src/file/made-file.ts'
 import type { LongRun, Opened } from './frame.ts'
 
-const textOf = (bytes: Uint8Array): string => Buffer.from(bytes).toString('latin1')
+const atOnce = 8, textOf = (bytes: Uint8Array): string => Buffer.from(bytes).toString('latin1')
 const writes = (row: number, value: string): RawEdit => ({ edit: 'setCells', at: `'Jan'!K${row}`, values: [[value]] })
 export const smallStory: SmallStory = {
   together: [[writes(31, 'ann-one'), writes(32, 'ben-one')], [writes(33, 'ann-two'), writes(34, 'ben-two')]], byServer: writes(35, 'server-one'), last: writes(36, 'ben-last'),
@@ -45,7 +45,10 @@ const five = <Reader extends HasMargin, Writer extends Reader>(make: () => Playe
 const everyFault = async (): Promise<Opened> => {
   const servers = await Servers.start(), every = await EveryFault.count(servers, sheets(), smallStory)
   return {
-    play: async (turns) => { const one = every.cases[(turns.seed - 1) % every.cases.length]; if (one === undefined) throw new Error('No message was sent'); turns.say(EveryFault.says(one)); return { wrong: await every.play(one), counts: { cases: 1 } } },
+    play: async ({ seed }) => {
+      const first = ((seed - 1) * atOnce) % every.cases.length, some = every.cases.slice(first, first + atOnce), wrong = (await Promise.all(some.map((one) => every.play(one)))).filter((found) => found !== undefined)
+      return { wrong: some.length === 0 ? 'No message was sent' : wrong.length === 0 ? undefined : wrong.join('\n'), counts: { cases: some.length, of: seed === 1 ? every.cases.length : 0 } }
+    },
     close: () => servers.close(),
   }
 }
@@ -57,7 +60,7 @@ export const serverRuns = {
   'server-sheet': { proves: 'E01', says: says('workbook'), length: 60, opens: five(sheets) },
   'server-deck': { proves: 'E01', says: says('deck'), length: 60, opens: five(decks) },
   'server-doc': { proves: 'E01', says: says('document'), length: 60, opens: five(documents) },
-  'server-every-fault': { proves: 'E01', says: 'Two browsers play one small story of six changes and one undo. Chain by chain, each message is lost, sent twice or cut off, or another server takes the file at that moment. Every change is there once in the end', length: 1, opens: everyFault },
+  'server-every-fault': { proves: 'E01', says: 'Two browsers play one small story of six changes and one undo. Eight files in a chain, and in each one message is lost, sent twice or cut off, or another server takes the file at that moment. Every change is there once in the end', length: 1, opens: everyFault },
   'server-folders': { proves: 'G02', says: 'Five people make, move, rename, remove and undo folders at the same moment. Each step is compared with the accepted changes done one after another, no folder is inside itself, and no file is lost', length: 40, opens: folders },
   'server-merges': { proves: 'E09', says: 'A draft over a model and a deck is merged while the server stops after any message to its database, and somebody else changes one of the files before and after. All of it goes in or nothing, and the same call again finishes it', length: 4, opens: stopped },
   'server-links': { proves: 'L02', says: 'Twenty linked numbers of one model stand in a deck, a document and a second model. Two people and an agent type, sort, fill, cut, insert, delete, undo, restore and merge in the model. After each step every number shown is one that stood beside its own label, is called current only when it still does, and is missing only when it is called gone', length: 40, opens: linked },

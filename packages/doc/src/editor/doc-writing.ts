@@ -1,6 +1,6 @@
 import { placeFrom, type RawEdit } from '@office/core'
 import type { Frame } from '@office/draw'
-import { Writer, WritingPointer, besideWords, samePlace, type Clip, type Erasing, type Point, type Spot, type Stretch, type WritingHost, type WrittenText } from '@office/draw/editor'
+import { Writer, WritingPointer, besideWords, copiedCellsIn, samePlace, tableInHtml, type Clip, type Erasing, type Point, type Spot, type Stretch, type WritingHost, type WrittenText } from '@office/draw/editor'
 import type { TextStyleInput } from '../model/style-input.ts'
 import { readBlockId } from '../model/ids.ts'
 import { copiedHtml } from './copy-html.ts'
@@ -8,6 +8,7 @@ import type { DocView } from './doc-view.ts'
 import { frameOnDesk, pointOnPage } from './desk.ts'
 import type { TextLook } from './look.ts'
 import type { Typing } from './page-source.ts'
+import { cellsToPaste } from './pasted-cells.ts'
 import { pasted } from './pasting.ts'
 import type { Flow } from './paragraph-order.ts'
 import { deleteBlocks, insertTableRows, setList, setText, setTextStyle } from './raw-edits.ts'
@@ -148,6 +149,8 @@ export class DocWriting implements WritingHost {
     const { over } = this.writer, flow = this.#view.flowOf(over.from.block)
     if (flow === undefined) return
     if (files.length > 0 && clip.html === '') { this.#view.putFiles(files); return }
+    const cells = cellsToPaste(this.#view, copiedCellsIn(clip.html), tableInHtml(clip.html), over)
+    if (cells !== undefined) { cells.begin(); return }
     const made = pasted(this.#view.doc, flow, over, clip)
     if (made === undefined) { this.writer.write(clip.text.replace(/\r\n?/g, '\n').replace(/\n$/, '')); return }
     const spot = this.#save(over, made, 'Paste', clip.text)

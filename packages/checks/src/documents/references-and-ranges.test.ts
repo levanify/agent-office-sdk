@@ -70,6 +70,15 @@ describe('comments on words', () => {
     did(uploaded, [{ edit: 'addComment', at: 'paragraph 2', text: 'A third' }], contextFrom('o'))
     expect(said(again(uploaded))).toEqual(['A third', 'And this', 'Check this'])
   })
+  it('M01 leaves the comments of an uploaded file as they are, also where the file lists them in another order than the page', () => {
+    const file = open(start), part = 'word/comments.xml'
+    did(file, [comment, { edit: 'addComment', at: 'paragraph 2', text: 'And this' }], contextFrom('n'))
+    const pack = OfficePackage.open(writeDocument(file.reader).bytes), [first = '', second = ''] = textOfBytes(pack.bytes(part) ?? new Uint8Array()).match(/<w:comment .*?<\/w:comment>/gs) ?? []
+    const turned = textOfBytes(pack.bytes(part) ?? new Uint8Array()).replace(`${first}${second}`, `${second}<!-- kept -->${first}`)
+    pack.setBytes(part, bytesOfText(turned))
+    const uploaded = open(doc.save(readDocument(pack.save(), 'Turned').doc))
+    expect(textOfBytes(OfficePackage.open(writeDocument(uploaded.reader).bytes).bytes(part) ?? new Uint8Array())).toBe(turned)
+  })
   it('M01 keeps a comment on its words when their paragraph is split, after the file was saved and opened again', () => {
     let file = open(start)
     did(file, [comment], contextFrom('a'))

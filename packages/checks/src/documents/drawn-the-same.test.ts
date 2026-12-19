@@ -22,6 +22,8 @@ describe('what a viewer sees of a document', () => {
     ['a row that stays whole', `${lines(48)}${table(row(cell(lines(8)), '<w:cantSplit w:val="on"/>'))}`, 'Line 7'],
     ['a canvas beside its old drawing', p(either(canvas, old)), '#FF0000'],
     ['a drawing that stands in the second place', p(either(old, filled)), '#FF0000'],
+    ['an embedded file beside its newer drawing', p(either(`<w:object>${old.slice(8, -9)}</w:object>`, `<w:object>${filled}</w:object>`)), '#FF0000'],
+    ['an embedded file with only a newer drawing', p(`<w:r><w:object>${filled}</w:object></w:r>`), '#FF0000'],
     ['a frame for a drawing of a kind that nobody knows', p(`<w:r>${drawing('http://schemas.openxmlformats.org/drawingml/2006/lockedCanvas', '<lc:lockedCanvas xmlns:lc="http://schemas.openxmlformats.org/drawingml/2006/lockedCanvas"/>')}</w:r>`), 'Drawing'],
   ])('P11 P04 is %s, drawn as it is for an editor', (_what, body, shows) => {
     const file = from(body).reader, before = drawn(file)

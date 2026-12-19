@@ -593,12 +593,20 @@ Four Excel habits explain every difference we met. The real engine includes them
 Three more details need care:
 
 - `TODAY` uses the day the file was last saved during tests, in the place where it was saved.
-- `CELL("filename")` returns a path on someone else's computer, so we keep the saved text.
+- `CELL("filename")` gives the title of our file and the sheet, as in `[Model.xlsx]Sheet1`, and never a folder. The text that Excel saved holds a path on someone else's computer, so we work it out again as the file opens, and with it every result that rests on it.
 - Circular loops start from the saved values, as in Excel.
 
 The real engine is held to a stricter rule. A result must be identical, or agree to 14 digits **and** show the same text in its cell. Where Excel has exactly zero, we must too. Anything else goes on a list with a reason, and a person reads that list. Today 102 results from the throwaway test would be on it.
 
 **Three functions are really a piece of the calculator.** `LET` and `LAMBDA` need names that live inside a formula, and results that spill need room for their neighbours. They are built first, with their own checks, before the functions that use them.
+
+**Known limits of what viewers get of a spreadsheet.**
+
+- **Live changes for viewers are still filtered by a list of what to take away.** They are the editor's change without what we know to be hidden. In documents and decks they are worked out from what the viewer sees before and after. Until spreadsheets do the same, something of a new kind could get through.
+- **Charts and shapes that we keep without editing them** are cleaned with a list of what to take away as well, not built from a list of what may be in them.
+- **Results that only Excel can work out, and that rest on the place of the file,** such as `CELL("filename")` or `INFO`, show as missing.
+- **A file that is shared under another title** still gives its own title in `CELL("filename")`.
+- **An editor who downloads the original file** gets the path that was saved in it.
 
 **Functions.** The first version calculates 235: the 35 in your models and 200 more that finance teams commonly use. That list is a promise. A function leaves it only if you agree. Anything else keeps Excel's saved result and is marked as saved or out of date. [formula-coverage.md](formula-coverage.md) lists them all, and explains how each is checked.
 
@@ -766,6 +774,11 @@ The new work is page layout: lines, pages, headers, footers, footnotes, and tabl
 - **A row or column inserted at a line between two cells** gets that line on both sides, because both cells carry it.
 - **Headers and footers** that we make put their page number at the right margin, also after the margins change. LibreOffice does not know such a tab and keeps the old place. Uploaded headers, and those made before 19 December 2026, keep their fixed tabs.
 - **One edit writes at most 60,000 table cells.** More is refused before anything changes.
+- **A field whose code runs over several paragraphs,** with another field inside that code, is drawn with a piece of the code that Word does not show.
+- **Two SmartArt diagrams in one part of a file** are not told apart for a viewer. What a viewer gets of a diagram is not limited to the words of the drawing, as it is in a deck.
+- **Headers and footers that no page uses** still go out to viewers. So does text that is cut off, covered, beside the page or in the colour of what is behind it, and so do the names of the fonts. Nobody sees any of it on the page, but somebody who looks into the file can read it.
+- **A comment on words that another edit splits** stays with the first part of them.
+- **Text that somebody added in a row which is itself a tracked insertion** goes when that row is rejected.
 
 ## 8. Links and tracing
 

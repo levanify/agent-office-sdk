@@ -67,7 +67,7 @@ class BlockFilter {
       case 'w:footnote': case 'w:endnote': if (isSeparator(e)) return [this.#separator(e)]; break
       case 'w:instrText': { const its = this.#fields.codes.get(e); if (its === undefined) return []; this.#uses(its.place, its.style); return [withChildren(e, [its.code])] }
       case 'w:sdt': if (isOwnControl(e) && (this.#asked.use === 'file' || this.#losesWords(e))) return this.#bare(e); break
-      case 'w:object': return [element('w:pict', {}, this.many(elementsOf(e).filter((c) => c.name !== 'o:OLEObject'), e))]
+      case 'w:object': if (child(e, 'w:drawing') !== undefined) return this.many(elementsOf(e).filter((c) => c.name === 'w:drawing'), e); return [element('w:pict', {}, this.many(elementsOf(e).filter((c) => c.name !== 'o:OLEObject'), e))]
       case 'w:ffData': return [withChildren(e, elementsOf(e).flatMap((c) => (c.name === 'w:ddList' ? [chosenOnly(c)] : c.name === 'w:checkBox' ? [c] : [])))]
       case 'w:pStyle': case 'w:rStyle': case 'w:tblStyle': if (this.#asked.formatting.sheet.style(e.attributes['w:val']) === undefined) return []; break
       case 'w:bookmarkStart': this.#marks = true; return [withAttributes(e, { 'w:name': placeForAll(e.attributes['w:name'] ?? '') })]

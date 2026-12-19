@@ -44,12 +44,13 @@ export class OfficePackage {
     let size = 0, count = 0
     const unpacked = (): ReturnType<typeof unzipSync> => {
       try {
-        return unzipSync(bytes, { filter: (file) => {
+        unzipSync(bytes, { filter: (file) => {
           size += file.originalSize
           count++
           if (size > limits.unpacked || count > limits.files) throw new NotAnOfficeFile('This file is too large when it is unpacked')
-          return !file.name.endsWith('/')
+          return false
         } })
+        return unzipSync(bytes, { filter: (file) => !file.name.endsWith('/') })
       } catch (error) { throw error instanceof NotAnOfficeFile ? error : new NotAnOfficeFile('This file is damaged and cannot be unpacked', { cause: error }) }
     }
     const files = unpacked()

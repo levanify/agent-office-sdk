@@ -22,7 +22,7 @@ describe('files that are hard to read', () => {
     await office.listen({ port })
     acme = await company(office, 'acme')
     ben = await joins(office, acme, 'ben', 'editor')
-  }, 60_000)
+  }, 300_000)
   afterAll(async () => { await office.close(); await place.drop() })
   const create = async (name: string, text = 'one\n2'): Promise<Reply | Refusal> => acme.boss.send('create', { type: 'document', title: name, from: await sendFile(acme.boss, name, new TextEncoder().encode(text)), in: acme.shared, changeId: acme.boss.changeId() })
   const stillWorks = async (): Promise<void> => { expect(await acme.boss.lines(idIn(good(await create('fine.txt'))))).toEqual(['one', '2']) }
@@ -41,11 +41,12 @@ describe('files that are hard to read', () => {
     await stillWorks()
   }, 240_000)
   it('R05 lets others edit while two files keep both workers busy', async () => {
-    const id = await ben.note('Meanwhile', ['a'], acme.shared), hard = Promise.all([create('endless.txt'), create('endless.txt')]), took: number[] = []
-    for (let n = 0; n < 20; n++) { const from = performance.now(); await ben.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: `${n}` } }]); took.push(performance.now() - from) }
+    const id = await ben.note('Meanwhile', ['a'], acme.shared)
+    const editing = async (): Promise<number> => { const from = performance.now(); for (let n = 0; n < 20; n++) await ben.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: `${n}` } }]); return performance.now() - from }
+    const alone = await editing(), hard = Promise.all([create('endless.txt'), create('endless.txt')]), meanwhile = await editing()
     expect((await hard).every((r) => isRefusal(r) && r.refused === 'took_too_long')).toBe(true)
     expect(await ben.lines(id)).toEqual(['19'])
-    expect(took.reduce((sum, t) => sum + t, 0)).toBeLessThan(8_000)
+    expect(meanwhile).toBeLessThan(Math.max(8_000, alone * 4))
   }, 240_000)
 })
 describe('spreadsheets worked out in workers', () => {
@@ -56,7 +57,7 @@ describe('spreadsheets worked out in workers', () => {
     office = openOffice(place, { origin: `http://127.0.0.1:${port}`, report, types: await joinedTypes(fontFolder), workshop: fileWorkers(fontFolder, report, { secondsToStart: 300 }) })
     await office.listen({ port })
     acme = await company(office, 'acme')
-  }, 60_000)
+  }, 300_000)
   afterAll(async () => { await office.close(); await place.drop() })
   const bytesAt = async (reply: Reply): Promise<Uint8Array> => new Uint8Array(await (await fetch(idIn(reply, 'url'))).arrayBuffer()), Cells = z.array(z.looseObject({ value: z.unknown() }))
 

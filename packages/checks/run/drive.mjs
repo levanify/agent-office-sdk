@@ -90,8 +90,9 @@ async function putIn(page, file) {
 let made
 const withIds = (text) => text.replace(/\$(folder|model|deck|report)\b/g, (word, name) => made?.[name] ?? word), page = () => pages[now]
 async function second() {
-  const first = pages[0], link = await first.evaluate(async (email) => (await (await fetch('/v1/invites', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, administrator: false }) })).json()).url, people[1].email)
-  const page = await newPerson(link, people[1])
+  const first = pages[0], reply = await first.evaluate(async (email) => (await (await fetch('/v1/invites', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, administrator: false }) })).json()), people[1].email)
+  if (reply.url === undefined) throw new Error(`The invitation was refused: ${JSON.stringify(reply)}`)
+  const page = await newPerson(reply.url, people[1])
   await page.waitForTimeout(1_000)
   for (const id of made === undefined ? [] : [made.model, made.deck, made.report]) {
     const asked = await asPerson(first, 'share', { id, change: { kind: 'give', to: people[1].email, role: 'editor' }, changeId: changeId() })

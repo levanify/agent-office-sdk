@@ -10,6 +10,7 @@ const states = {
 } as const
 export const saysState = (cell: Cell | undefined): string | undefined => (cell?.formula === undefined || cell.result === undefined ? undefined : states[cell.result.state])
 const canStand = (view: SheetView, { row, column }: Spot): boolean => mayHold(view, [{ fromRow: row, toRow: row, fromColumn: column, toColumn: column }]).length > 0
+const roomToAsk = 150
 export interface Explained { readonly x: number; readonly y: number; readonly says: readonly string[]; readonly old?: string; readonly since: number }
 export function reasonsAt(view: SheetView, { row, column }: Spot): readonly string[] {
   const { sheet, book, waiting } = view, { marks, ground } = view.measured(), key = `${row}:${column}`, says: string[] = [], cell = ground.cellAt(row, column), r = sheet.rows.keyAt(row), c = sheet.columns.keyAt(column), note = marks.notes.get(key), rule = view.listAt({ row, column })
@@ -28,5 +29,7 @@ export function explain(view: SheetView, spot: Spot): Explained | undefined {
   if (says.length === 0) return undefined
   const frame = view.frameOf(wholeMerges(view.ground, { fromRow: first.row, toRow: first.row, fromColumn: first.column, toColumn: first.column }))
   const old = view.canEdit && canStand(view, first), { since } = view.begun
-  return frame === undefined ? undefined : { x: frame.x + frame.width + (old ? 0 : 6), y: frame.y, says, since, ...(old ? { old: view.addressOf({ from: first, to: first, whole: 'cells' }) } : {}) }
+  if (frame === undefined) return undefined
+  const hasRoom = frame.y + frame.height + roomToAsk < (view.panes?.height ?? 0)
+  return { ...(old && hasRoom ? { x: frame.x, y: frame.y + frame.height } : { x: frame.x + frame.width + (old ? 0 : 6), y: frame.y }), says, since, ...(old ? { old: view.addressOf({ from: first, to: first, whole: 'cells' }) } : {}) }
 }

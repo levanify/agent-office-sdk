@@ -10,7 +10,7 @@ import { withNamespaces } from './namespaces.ts'
 import { commentsIn, numberedComments, numberOfComment, textOfComment, treeOfRelated } from './read-comments.ts'
 
 export interface WrittenComments { readonly kind: 'same' | 'none' | 'new'; readonly comments?: Part; readonly extended?: Part; readonly marks: readonly Mark[]; readonly gone: ReadonlySet<string> }
-const told = (list: readonly Comment[]): string => JSON.stringify(list.map(({ at: _at, from: _from, ...rest }) => rest))
+const told = (list: readonly Comment[]): string => JSON.stringify(list.toSorted((a, b) => (a.id < b.id ? -1 : 1)).map(({ at: _at, from: _from, ...rest }) => rest))
 
 export function writeComments(doc: DocReader, comments: readonly Comment[]): WrittenComments {
   const places = placesOfComments(doc), before = commentsIn(doc, places)

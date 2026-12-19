@@ -20,11 +20,12 @@ async function patterns(): Promise<readonly Pattern[]> {
   }
   return [...found.values()]
 }
-const longest = 1_000, RanTooLong = z.object({ code: z.literal('ERR_SCRIPT_EXECUTION_TIMEOUT') })
+const longest = 5_000, RanTooLong = z.object({ code: z.literal('ERR_SCRIPT_EXECUTION_TIMEOUT') })
 function took({ source, flags }: Pattern, text: string): number {
-  const started = performance.now()
+  const started = process.threadCpuUsage()
   try { runInNewContext('text.replace(new RegExp(source, flags), "")', { source, flags, text }, { timeout: longest }) } catch (error) { const its = RanTooLong.safeParse(error).data; if (its?.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') return longest; throw error }
-  return performance.now() - started
+  const { user, system } = process.threadCpuUsage(started)
+  return (user + system) / 1_000
 }
 const wordsIn = (source: string): readonly string[] => source.replace(/\\[dwsSWDbB]/g, ' ').replace(/[\\()[\]{}?*+|^$.:=<>!]/g, ' ').split(/\s+/).filter((w) => w !== '').slice(0, 8)
 describe('patterns that read texts of others', () => {

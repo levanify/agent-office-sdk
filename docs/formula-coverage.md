@@ -45,7 +45,7 @@ This list is my judgement of what finance models use. It is not measured, so it 
 
 ## Group 3: everything else
 
-Excel has about 500 functions, and we will not calculate all of them in the first version. `CHOOSECOLS` is one we leave out. Unit 0.2 makes the full list from Microsoft's documentation, with one of three marks for each: calculated, kept, or planned. Known limits stand beside each function, such as "`CELL` keeps a file path as saved". It stays in the repository, so a customer can look up any function, and a script compares it with the code.
+Excel has about 500 functions, and we will not calculate all of them in the first version. `CHOOSECOLS` is one we leave out. Unit 0.2 makes the full list from Microsoft's documentation, with one of three marks for each: calculated, kept, or planned. Known limits stand beside each function, such as "`CELL` gives the title of the file and never a path". It stays in the repository, so a customer can look up any function, and a script compares it with the code.
 
 After the first version we move functions up from this group in the order customers need them. Each release after that adds at least one group of them, until every function that needs no outside data is calculated.
 
@@ -71,7 +71,7 @@ Excel is the judge, and it is installed on this Mac. A few functions have no fix
 | Fixed result | 230 | Must match Excel's answer |
 | Depends on the date or time | `TODAY` `NOW` | Must match when given the moment Excel calculated |
 | Random | `RAND` `RANDBETWEEN` | Stays within its limits. In the comparison it moves whenever Excel's does. In the product it moves [only when someone asks](specs.md#spreadsheet-edits), and a recorded number never moves |
-| Depends on the computer | `CELL` | Matches Excel where it describes the cell. A file path is kept as saved |
+| Depends on the computer | `CELL` | Matches Excel where it describes the cell. For the place of the file it gives our title and never a folder |
 
 | Test | What it covers | Size |
 | --- | --- | --- |

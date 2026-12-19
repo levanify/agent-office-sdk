@@ -30,6 +30,11 @@ export const keptScenarios = [
   { name: 'K37 keys right after the menu', async go(hand, test) {
     await hand.choose(1, 0, 7); await hand.page.mouse.click(...await hand.at(1, 3), { button: 'right' }); test(await hand.page.getByRole('menuitem', { name: 'Copy' }).locator('visible=true').first().evaluate((item) => { item.click(); return document.activeElement.className }) === 'ao-writing-field', 'the text has the keys at once')
   } },
+  { name: 'L11 a late refusal in words for people', async go(hand, test, picture) {
+    const at = (await hand.texts()).findIndex((t) => t.startsWith('Net debt is')) + 1; await hand.other([{ edit: 'setText', at: await hand.page.evaluate((paragraph) => globalThis.idOf(paragraph), at), text: 'Net debt is low', linksMayGo: true }]); await hand.calm()
+    await hand.page.evaluate((paragraph) => { const { host } = globalThis; host.online(false); host.edit([{ edit: 'deleteBlocks', blocks: [globalThis.idOf(paragraph)] }], 'Delete a paragraph'); host.otherUndoes(); host.online(true) }, at); await hand.page.locator('dialog').waitFor(); await picture('refused-late')
+    const words = await hand.page.locator('dialog').textContent(); test(words.includes('This would remove a linked number') && !words.includes('linksMayGo'), `nothing in it is meant for agents (${words})`); await hand.button('Close')
+  } },
   { name: 'L11 typing over a linked number', async go(hand, test, picture) {
     const at = (await hand.texts()).findIndex((t) => t.startsWith('Net debt is')) + 1, links = () => hand.page.evaluate(() => globalThis.host.view().reader.margin.links.length), card = hand.page.locator('.ao-link-card'); await hand.page.evaluate(() => { document.querySelector('.ao-doc-scroll').scrollTop = 500 }); await hand.settled(); await hand.click(at, 14)
     await hand.page.keyboard.type('7'); await card.waitFor(); await picture('over-link'); test(/comes from another file, Model!C12\. Type over it and it no longer updates\./.test(await card.textContent()), 'the first letter asks, in plain words'); await hand.page.keyboard.type('1'); await hand.page.waitForTimeout(1_200); test(await hand.text(at) === 'Net debt is 48.2 million.' && await links() === 1 && await card.isVisible(), 'typing goes on, and nothing is sent before the answer')

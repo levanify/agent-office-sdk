@@ -38,8 +38,8 @@ async function keepWhatIsReached(folder, entries) {
     if (reached.has(file)) continue
     if (!await exists(file)) throw new Error(`${relative(out, file)} is needed and is not in the package`)
     reached.add(file)
-    if (!/\.(js|d\.ts)$/.test(file)) continue
-    for (const [, , to] of (await readFile(file, 'utf8')).matchAll(/(?:\bfrom|\bimport|new URL\(|<reference path=)\s*\(?\s*(['"])(\.{1,2}\/[^'"]+)\1/g)) {
+    if (!/\.(js|css|d\.ts)$/.test(file)) continue
+    for (const [, , to] of (await readFile(file, 'utf8')).matchAll(/(?:\bfrom|\bimport|new URL\(|<reference path=|\burl\()\s*\(?\s*(['"])(\.{1,2}\/[^'"]+)\1/g)) {
       const at = resolve(dirname(file), to)
       if (!to.endsWith('/')) open.push(file.endsWith('.d.ts') ? at.replace(/(?<!\.d)\.(js|css)$/, (end) => (end === '.js' ? '.d.ts' : '.css.d.ts')) : at)
     }

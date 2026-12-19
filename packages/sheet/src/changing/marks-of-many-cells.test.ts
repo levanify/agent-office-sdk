@@ -18,7 +18,7 @@ describe('marks of very many cells', () => {
     done(file.request([{ edit: 'setCells', at: 'Many!A1', values: Array.from({ length: rows }, (_, row) => line(row)) }], contextOf(), atNine))
     file.settle(atNine)
     const place = placeAt(file.reader, `Many!A1:T${rows}`), from = performance.now(), mark = markOf(file.reader, placeFrom(place ?? ''))
-    expect(mark).toMatch(/\|.{21}$/)
+    expect(mark).toMatch(/^[^|]+\|[0-9a-z]{21}\|[0-9a-z]{21}\.[0-9a-z]{21}$/)
     expect(performance.now() - from).toBeLessThan(20_000)
     const each = performance.now(), markNow = marks(file.reader)
     for (let row = 1; row <= 500; row++) expect(markNow(placeFrom(placeAt(file.reader, `Many!A${row * 40}`) ?? ''))).toBeDefined()

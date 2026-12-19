@@ -3,7 +3,7 @@ import { doc } from '@office/doc'
 import { sheet } from '@office/sheet'
 import { z } from 'zod'
 import { openFiles, type Files } from './changed-in-office.ts'
-import { look, spoiled, takesBack, withoutItsTarget, type Answer, type EveryEdit } from './every-edit-among-people.ts'
+import { look, spoiled, takesBack, withoutItsTarget, type Answer, type EveryEdit, type Look } from './every-edit-among-people.ts'
 import { goesLive } from './live-person.ts'
 import { agentOf, joins, type Caller } from './test-office.ts'
 import { Typist } from './typist.ts'
@@ -52,10 +52,11 @@ export async function besideOthers({ boss, mia, files }: People, every: EveryEdi
   return { wrong, ...found }
 }
 export async function withoutItsRole({ boss, mia, vic, cole }: People, every: EveryEdit): Promise<readonly string[]> {
-  const wrong: string[] = [], roles = new Map<string, string>(types[every.kind].edits.map((e) => [e.name, e.role])), reads = await agentOf(mia, true)
+  const wrong: string[] = [], roles = new Map<string, string>(types[every.kind].edits.map((e) => [e.name, e.role])), reads = await agentOf(mia, true), looks = new Map<string, Look>()
+  const looked = async (who: Caller, id: string): Promise<Look> => { const key = `${who.key} ${id}`, its = looks.get(key) ?? await look(who, id); looks.set(key, its); return its }
   for (const trial of every.trials) {
     const { id, edit, done } = await every.ready(trial), basis = await look(vic, id), comments = roles.get(edit.edit) === 'commenter'
-    for (const who of [vic, reads]) { const reply = await every.ask(who, id, await look(who, id), edit); if (reply.is === 'done' || reply.why !== 'not_allowed') wrong.push(`${edit.edit} by a ${who === vic ? 'viewer' : 'reading agent'}: ${reply.says}`) }
+    for (const who of [vic, reads]) { const reply = await every.ask(who, id, await looked(who, id), edit); if (reply.is === 'done' || reply.why !== 'not_allowed') wrong.push(`${edit.edit} by a ${who === vic ? 'viewer' : 'reading agent'}: ${reply.says}`) }
     const reply = await every.ask(cole, id, await look(cole, id), edit)
     if (comments ? reply.is === 'refused' && reply.why !== 'not_yours' : reply.is === 'done' || reply.why !== 'not_allowed' || !reply.message.includes('editor')) wrong.push(`${edit.edit} by a commenter: ${reply.says}`)
     if (reply.is === 'done') { const left = await takesBack(cole, [reply.change]); if (left !== undefined) wrong.push(`${edit.edit} by a commenter stays: ${left}`) } else if ((await look(vic, id)).baseRevision !== basis.baseRevision) wrong.push(`${edit.edit} changed something`)

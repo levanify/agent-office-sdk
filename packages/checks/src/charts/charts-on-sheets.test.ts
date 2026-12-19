@@ -85,7 +85,7 @@ describe('charts on a sheet', () => {
   it('H14 draws a white area and a grey frame for a chart on a sheet whose file does not say how its area looks, and follows a file that does', () => {
     const file = newBook()
     file.add('column', whole)
-    const { files } = chartsRead(file.book).charts, held = files(String(chartsRead(file.book).charts.find('Sheet1!Chart 1')))
+    const { charts } = chartsRead(file.book), at = charts.find('Sheet1!Chart 1'), held = isRefusal(at) ? undefined : charts.files(at)
     const area = (looks: readonly Element[], on: 'sheet' | 'page'): readonly unknown[] => {
       const found = held === undefined ? undefined : openChart({ ...held, xml: { ...held.xml, children: [...held.xml.children.filter((c) => typeof c === 'string' || c.name !== 'c:spPr'), ...looks] } })
       if (found?.kind !== 'editable') throw new Error('The chart cannot be read')

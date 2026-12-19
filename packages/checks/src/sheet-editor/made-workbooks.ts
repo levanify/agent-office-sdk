@@ -1,5 +1,6 @@
 import { OpenArtifact, type Context, type RawEdit } from '@office/core'
-import { sheet } from '@office/sheet'
+import { saveSnapshot, sheet } from '@office/sheet'
+import { writtenWorkbook } from '../../../sheet/src/calculator/written-workbook.ts'
 
 type Value = string | number | boolean | null
 const now = '2026-12-19T00:00:00Z'
@@ -30,6 +31,9 @@ export function smallModel(): Uint8Array {
     [{ edit: 'addSheet', name: 'Deals' }, { edit: 'addSheet', name: 'Notes' }],
     [{ edit: 'setCells', at: 'Deals!A1', values: deals }, { edit: 'setCells', at: 'Notes!A1', values: [['Wrapped text goes over several lines when the column is narrow', 1], ['Merged heading', null], [0.125, 46000]] }, { edit: 'setStyle', range: 'Notes!A1', alignment: { wrap: true } }, { edit: 'mergeCells', range: 'Notes!A2:C2', how: 'merge' }, { edit: 'setStyle', range: 'Notes!A2:C2', alignment: { across: 'centre' }, fill: { theme: 'accent1' } }, { edit: 'setStyle', range: 'Notes!B3', numberFormat: 'd mmm yyyy' }],
   ])
+}
+export function addInSheet(): Uint8Array {
+  return saveSnapshot(writtenWorkbook({ sheets: { Plan: { A1: 1, A2: 2, A3: 3, B1: { formula: '=_xll.PRICE(A1)', saved: 5 }, B2: { formula: '=_xll.PRICE(A2)', saved: 8 }, B3: { formula: '=_xll.PRICE(A3)' }, C1: { formula: '=B1*2', saved: 11 } } } }))
 }
 const letterOf = (column: number): string => String.fromCharCode(64 + column)
 export function largeSheet(rows: number, columns: number, more: readonly (readonly RawEdit[])[] = []): Uint8Array {

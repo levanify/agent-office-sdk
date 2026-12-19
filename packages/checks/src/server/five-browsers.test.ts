@@ -29,7 +29,7 @@ describe('several people, real connections and two servers', () => {
   it('E01 keeps every change once, whichever message is cut off or comes as another server takes the file', async () => {
     const every = await EveryFault.count(servers, sheets(), smallStory), wrong: string[] = []
     expect(every.cases.length).toBeGreaterThan(60)
-    for (const one of every.cases.filter((_, i) => i % 11 === 0)) { const found = await every.play(one); if (found !== undefined) wrong.push(found) }
+    wrong.push(...(await Promise.all(every.cases.filter((_, i) => i % 11 === 0).map((one) => every.play(one)))).filter((found) => found !== undefined))
     expect(wrong).toEqual([])
   }, 900_000)
   it('G02 never puts a folder inside itself and loses no file, while five people move, rename, remove and undo folders at once', async () => {

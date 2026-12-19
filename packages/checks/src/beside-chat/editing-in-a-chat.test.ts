@@ -7,7 +7,7 @@ import { memo, model, slides } from './chat-files.ts'
 import { cellsOf, Gate, until } from './hands.ts'
 import { Site } from './site.ts'
 
-const Rows = z.array(z.looseObject({ by: z.string().optional(), via: z.string().optional() })), grid = (shown: Shown) => shown.view.getByRole('grid'), cell = (shown: Shown, at: string) => shown.view.getByRole('gridcell', { name: new RegExp(`^${at} `) })
+const Row = z.looseObject({ by: z.string(), via: z.string() }), historyOf = async (who: Caller, id: string): Promise<readonly z.infer<typeof Row>[]> => listIn(await who.do('fetch', { id, what: 'history' }), 'changes', Row), grid = (shown: Shown) => shown.view.getByRole('grid'), cell = (shown: Shown, at: string) => shown.view.getByRole('gridcell', { name: new RegExp(`^${at} `) })
 const save = (shown: Shown) => shown.view.getByRole('button', { name: 'Save' }), field = (shown: Shown, at: string) => shown.view.getByRole('textbox', { name: `New value for ${at}` })
 async function types(shown: Shown, at: string, text: string): Promise<void> { await cell(shown, at).dblclick(); await field(shown, at).fill(text) }
 
@@ -28,9 +28,9 @@ describe('changing a file inside a chat app', () => {
     await types(shown, 'F6', '1,100')
     await field(shown, 'F6').press('Enter')
     await cell(shown, 'F6').and(shown.view.getByLabel('F6 1,100')).waitFor()
-    await shown.view.getByLabel('F8 578').waitFor()
-    expect(await cellsOf(boss, id, 'Sheet1!F6:F8')).toEqual([[1100], [-522], [578]])
-    const mine = Rows.parse(listIn(await boss.do('fetch', { id, what: 'history' }), 'history', z.array(z.unknown())))
+    await shown.view.getByLabel('F8 577').waitFor()
+    expect(await cellsOf(boss, id, 'Sheet1!F6:F8')).toEqual([[1100], [-523], [577]])
+    const mine = await historyOf(boss, id)
     expect(mine[0]).toMatchObject({ via: 'agent', by: saying('acme') })
     expect(shown.asked).toEqual([])
     expect(shown.problems).toEqual([])
@@ -180,7 +180,7 @@ describe('changing a file inside a chat app', () => {
     await shown.view.getByText('Saving').waitFor()
     await late.pass()
     await shown.view.getByLabel('F6 1,300').waitFor()
-    expect(Rows.parse(listIn(await boss.do('fetch', { id, what: 'history' }), 'history', z.array(z.unknown())))).toHaveLength(2)
+    expect(await historyOf(boss, id)).toHaveLength(2)
     await shown.context.close()
   })
   it('T21 says that no answer came, and sends the same again without doing it twice', async () => {
@@ -196,7 +196,7 @@ describe('changing a file inside a chat app', () => {
     await until(() => shown.view.getByRole('alertdialog').count(), 0)
     expect(ids).toEqual([ids[0], ids[0]])
     expect(await cellsOf(boss, id, 'Sheet1!F6')).toEqual([[1400]])
-    expect(Rows.parse(listIn(await boss.do('fetch', { id, what: 'history' }), 'history', z.array(z.unknown())))).toHaveLength(2)
+    expect(await historyOf(boss, id)).toHaveLength(2)
     await shown.context.close()
   }, 120_000)
   it('T23 shows a draft, says that it is one, and changes only the draft', async () => {

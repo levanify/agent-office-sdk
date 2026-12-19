@@ -42,9 +42,14 @@ const seen = async (its, { id }) => { const { cells, text, revision } = await it
 async function makes(its, version) {
   const made = []
   for (const [type, { edits, shows, instead, then }] of Object.entries(kinds)) {
-    const { id } = await its.overHttp('create', { type, title: `${type} of ${version.name}`, changeId: its.changeId() }), first = await changes(its.overHttp, its, id, edits), second = await changes(its.overHttp, its, id, instead)
+    const { id } = await its.overHttp('create', { type, title: `${type} of ${version.name}`, changeId: its.changeId() }), first = await changes(its.overHttp, its, id, edits), links = type === 'document'
+    if (links) {
+      const linked = await changes(its.overHttp, its, id, [{ edit: 'linkTo', at: 'paragraph 1', part: { from: 0, to: 0 }, artifact: made[0].id, address: 'Sheet1!B4' }])
+      check(`${version.name} shows the total of a spreadsheet in a document`, linked.status === 'done' && holds(await its.overHttp('fetch', { id, what: 'content' }), '250'), linked)
+    }
+    const second = await changes(its.overHttp, its, id, instead)
     check(`${version.name} makes and edits a ${type}`, first.status === 'done' && second.status === 'done', [first, second])
-    made.push({ id, type, edits, shows, instead, then, change: second.change })
+    made.push({ id, type, shows, instead, then, links, change: second.change })
   }
   return made
 }
@@ -55,6 +60,7 @@ async function goesOn(its, version, files) {
     const again = await changes(its.overHttp, its, id, instead), now = await its.overHttp('fetch', { id, what: 'content' })
     check(`${version.name} edits the ${type}`, again.status === 'done' && holds(now, then), again)
     one.change = again.change
+    if (one.links) { const updated = await changes(its.overHttp, its, id, [{ edit: 'updateLinks', links: 'all' }]); check(`${version.name} brings the number in the document up to date`, updated.status === 'done' || /already|up to date|nothing/i.test(updated.message ?? ''), updated) }
     const office = await file(its, id, 'office')
     check(`${version.name} gives out the ${type} as an Office file`, office.subarray(0, 2).toString() === 'PK', office.length)
     one.last = await seen(its, one)

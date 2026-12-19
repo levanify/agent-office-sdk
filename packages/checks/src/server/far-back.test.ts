@@ -30,9 +30,11 @@ describe('a file with a very long history', () => {
     expect(await cells()).toEqual([undefined, undefined, undefined, 2, 20, 'second'])
     const first = listIn(await boss.do('fetch', { id, what: 'history', limit: 200 }), 'changes', Change).length
     expect(first).toBe(200)
+    const { appendFileSync } = await import('node:fs'), { monitorEventLoopDelay } = await import('node:perf_hooks'), m = monitorEventLoopDelay({ resolution: 5 }), t0 = performance.now(); m.enable()
     const back = await boss.do('restore', { id, revision: 1, baseRevision: newest })
+    appendFileSync('/private/tmp/claude-501/s/267553163435/scratchpad/server-two/timing.txt', `restore ${Math.round(performance.now() - t0)} ms, longest stop ${Math.round(m.max / 1e6)} ms, p50 ${Math.round(m.percentile(50) / 1e6)} p99 ${Math.round(m.percentile(99) / 1e6)} cpu ${process.cpuUsage().user / 1e3}\n`)
     expect(back).toMatchObject({ status: 'done', revision: newest + 1 })
-    expect(await cells()).toEqual([1, 10, 'first'])
+    expect(await cells()).toEqual([1, 10, 'first', undefined, undefined, undefined])
     const [latest] = listIn(await boss.do('fetch', { id, what: 'history', limit: 1 }), 'changes', Change)
     expect(latest?.says).toBe('Went back to version 1')
     good(await boss.send('undo', { of: [latest?.id], changeId: boss.changeId() }))

@@ -18,6 +18,7 @@ import { MarginMarks } from './margin-marks.ts'
 import { bookmarkSpot } from './link-target.ts'
 import { pictureSpot } from './pictures-on-page.ts'
 import { placeInDocument } from './place-in-document.ts'
+import type { PastedCells } from './pasted-cells.ts'
 import { PageSource, sizesOf, type LaidPages } from './page-source.ts'
 import { ParagraphOrder, type Flow } from './paragraph-order.ts'
 import { wordsLost } from './words-lost.ts'
@@ -65,6 +66,7 @@ export class DocView {
   #dialog: DialogName | undefined
   #menu: MenuShown | undefined
   #notice: string | undefined
+  #pasted: PastedCells | undefined
   #version: number
   #own = false
   #went = 0
@@ -106,6 +108,8 @@ export class DocView {
   get dialog(): DialogName | undefined { return this.#dialog }
   get menu(): MenuShown | undefined { return this.#menu }
   get notice(): string | undefined { return this.#notice }
+  get pasted(): PastedCells | undefined { return this.#pasted?.isHere === true ? this.#pasted : undefined }
+  readonly showPasted = (pasted: PastedCells | undefined): void => { this.#pasted = pasted; this.followers.tell('state'); this.ask() }
   get found(): readonly Found[] { return this.#found }
   get foundNow(): number { return this.#foundNow }
   get pageNow(): number { return this.#pageNow }
@@ -268,8 +272,8 @@ export class DocView {
 
   readonly #hostChanged = (): void => {
     const view = this.host.view()
-    if (view.version !== this.#version) { this.#version = view.version; this.#keep = true; this.writing.writer.fileChanged(); const { picture } = this.#state; if (picture !== undefined && blockIn(view.reader, placeFrom(picture)) === undefined) this.send({ kind: 'choosePicture', picture: undefined }) }
-    for (const { turn, says, message, edits } of view.lost) if (!this.#state.questions.some((q) => q.kind === 'lost' && q.turn === turn)) this.send({ kind: 'ask', question: { kind: 'lost', turn, says, message, text: wordsLost(edits) } })
+    if (view.version !== this.#version) { this.#version = view.version; this.#keep = true; const { pasted } = this; this.writing.writer.fileChanged(); pasted?.fileChanged(); const { picture } = this.#state; if (picture !== undefined && blockIn(view.reader, placeFrom(picture)) === undefined) this.send({ kind: 'choosePicture', picture: undefined }) }
+    for (const { turn, says, message, edits } of view.lost) if (!this.#state.questions.some((q) => q.kind === 'lost' && q.turn === turn)) this.send({ kind: 'ask', question: { kind: 'lost', turn, says, message: plainMessage(message), text: wordsLost(edits) } })
     if (view.goTo !== undefined && view.goTo.turn !== this.#went) { this.#went = view.goTo.turn; this.goToPlace(view.goTo.place) }
     this.followers.tell('state')
     this.ask()
@@ -287,6 +291,7 @@ export class DocView {
   }
   readonly changes = (): void => { this.#own = true }
   #request(edits: readonly RawEdit[], says: string): string | undefined {
+    this.#pasted = undefined
     this.#own = true
     return this.host.edit(edits, says)?.refusal.message
   }
@@ -307,6 +312,7 @@ export class DocView {
   readonly turnBack = (way: 'undo' | 'redo'): void => {
     const report = (): void => { this.say(way === 'undo' ? 'That could not be undone' : 'That could not be done again') }, seen = (): void => { this.reveal(this.writing.writer.state.head) }
     this.writing.writer.settle()
+    this.#pasted = undefined
     this.#own = true
     this.host[way]().then(seen).catch(report)
   }

@@ -69,13 +69,15 @@ async function follow() {
 }
 async function seesIt(address) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true }), page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), wrong = [], logged = []
+  page.setDefaultTimeout(120_000)
+  page.on('response', (answer) => { if (answer.status() >= 400) logged.push(`${answer.status()} ${answer.url()}`) })
   page.on('pageerror', (error) => { wrong.push(error.message) })
   page.on('console', (line) => { logged.push(line.text()) })
   try {
     await page.goto(address)
     await page.locator('.chat').getByText('Budget', { exact: true }).click()
     const grid = page.locator('.beside canvas').first()
-    await grid.waitFor({ timeout: 60_000 })
+    await grid.waitFor()
     await wait(1_000)
     await grid.click({ position: { x: 120, y: 200 } })
     await page.keyboard.type('Typed by Nia')
@@ -86,6 +88,8 @@ async function seesIt(address) {
     check('the page has no errors', wrong.length === 0, wrong)
     check('the chat learns what is selected', logged.some((text) => /at revision \d+$/.test(text)), logged.slice(-3))
     if (process.env.GUIDE_PICTURE !== undefined) await page.screenshot({ path: process.env.GUIDE_PICTURE })
+  } catch (error) {
+    throw new Error(`${error.message}\nThe page says: ${(await page.locator('body').innerText()).slice(0, 500)}\n${[...wrong, ...logged].slice(-5).join('\n')}`)
   } finally { await browser.close() }
 }
 
@@ -102,6 +106,7 @@ try {
   check('the installed package has the view inside a chat, in one piece', shown.mimeType.startsWith('text/html') && shown.text.length > 10_000 && !/<(script|link)[^>]+(src|href)=/.test(shown.text), [shown.mimeType, shown.text.length])
 } catch (error) {
   check(error instanceof Error ? error.message : String(error), false)
+  for (const { command, text } of running) say(`--- ${command}\n${text.slice(-1500)}`)
 } finally {
   for (const { child } of running) { try { process.kill(-child.pid, 'SIGTERM') } catch (error) { if (error.code !== 'ESRCH') throw error } }
   if (ours.container !== undefined) { await run(`docker rm --force ${ours.container}`); await run('docker volume rm customer-database') }

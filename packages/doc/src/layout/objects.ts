@@ -17,7 +17,7 @@ const nothing: Readonly<InlineObject> = { width: 0, height: 0, draw: () => [], n
 
 const standIn = (label: string, why: string, width: number, height: number, work: LayoutWork): InlineObject => ({ width, height, draw: frameAt((frame) => emptyFrame(label, frame, work), width, height), notExact: [why] })
 
-const drawingOf = (node: Element): Element | undefined => (node.name === 'w:drawing' ? node : node.name === 'mc:AlternateContent' ? firstElement(child(node, 'mc:Choice'), 'w:drawing') ?? firstElement(child(node, 'mc:Fallback'), 'w:drawing') : undefined)
+const drawingOf = (node: Element): Element | undefined => (node.name === 'w:drawing' ? node : node.name === 'w:object' ? child(node, 'w:drawing') : node.name === 'mc:AlternateContent' ? firstElement(child(node, 'mc:Choice'), 'w:drawing') ?? firstElement(child(node, 'mc:Fallback'), 'w:drawing') : undefined)
 const mathWords = (e: Element, isHidden: (run: Element) => boolean): string => (e.name === 'm:t' ? textOf(e) : isUnseenMath(e) || (e.name === 'm:r' && isHidden(e)) ? '' : elementsOf(e).map((c) => mathWords(c, isHidden)).join(''))
 export const isUnseen = (node: Element): boolean => { const drawing = drawingOf(node); return isHiddenObject(drawing ?? node) }
 export function inlineObject(node: Element, work: LayoutWork, isHidden: (run: Element) => boolean): InlineObject {

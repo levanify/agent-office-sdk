@@ -20,7 +20,7 @@ export const moveBlocks = (blocks: readonly string[], where: Beside): RawEdit =>
 export const setList = (paragraphs: readonly string[], how: { readonly list?: 'none' | 'bullet' | Change; readonly level?: number; readonly continues?: string; readonly restartAt?: number }): RawEdit => said('setList', { paragraphs, ...how })
 export const setNamedStyle = (name: string, how: Change): RawEdit => said('setNamedStyle', { name, ...how })
 export const addTable = (where: Beside, rows: readonly (readonly string[])[], more: Change = {}): RawEdit => said('addTable', { where, content: rows, ...more })
-export const setTableCells = (table: string, cells: string, how: { readonly content?: readonly (readonly string[])[]; readonly style?: Change }): RawEdit => said('setTableCells', { table, cells, ...how })
+export const setTableCells = (table: string, cells: string, how: { readonly content?: readonly (readonly unknown[])[]; readonly style?: Change }): RawEdit => said('setTableCells', { table, cells, ...how })
 export const insertTableRows = (table: string, before: number, count = 1): RawEdit => said('insertTableRows', { table, before, count })
 export const insertTableColumns = (table: string, before: number, count = 1): RawEdit => said('insertTableColumns', { table, before, count })
 export const deleteTableRows = (table: string, rows: readonly number[]): RawEdit => said('deleteTableRows', { table, rows })

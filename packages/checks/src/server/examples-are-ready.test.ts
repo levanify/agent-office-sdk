@@ -3,17 +3,18 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { sent } from './changed-in-office.ts'
 import { filesForExamples, type Prepared } from './files-for-examples.ts'
-import { agentOf, idIn, listIn } from './test-office.ts'
+import { agentOf, idIn, listIn, type Caller } from './test-office.ts'
 import { withTrackedChanges, withWhatOnlyExcelKnows } from './uploaded-for-examples.ts'
 import { agentsOffice, WorkingAgent, type AgentsOffice } from './working-agent.ts'
 
 const Listed = z.looseObject({ name: z.string(), example: z.looseObject({ edit: z.string() }) }), Remark = z.looseObject({ id: z.string() }), Edits = z.array(z.looseObject({ edit: z.string() }))
 const atOnce = 8, png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAFUlEQVR4nGNQ8I/HihgGu4RC/H9sCAD6W0HxCqz0nwAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0))
 describe('the example that an agent is given for each edit', () => {
-  let office: AgentsOffice, agent: WorkingAgent, source: string, logo: string
+  let office: AgentsOffice, key: Caller, agent: WorkingAgent, source: string, logo: string
   beforeAll(async () => {
     office = await agentsOffice()
-    agent = new WorkingAgent(await agentOf(office.acme.boss))
+    key = await agentOf(office.acme.boss)
+    agent = new WorkingAgent(key)
     source = await agent.makes('spreadsheet', 'Model', [{ edit: 'renameSheet', sheet: 'Sheet1', name: 'Model' }, { edit: 'setCells', at: 'Model!C12', values: [[48.2]] }])
     logo = await sent(office.acme.boss, 'logo.png', png)
   }, 100_000)
@@ -31,7 +32,9 @@ describe('the example that an agent is given for each edit', () => {
     const names = listIn(await agent.does('fetch', { id, what: 'edits' }), 'edits', z.looseObject({ name: z.string() })).map((e) => e.name)
     const listed = listIn(await agent.does('fetch', { id, what: 'edits', place: names.join(' ') }), 'edits', Listed)
     const refusal = async ({ name, example }: z.infer<typeof Listed>): Promise<readonly string[]> => {
-      const reply = await agent.triesEdits(elsewhere.get(name) ?? id, withIds([...before[name] ?? [], example], all), name === 'rename' ? {} : { draft: 'new' })
+      const file = elsewhere.get(name) ?? id, task = new WorkingAgent(key)
+      await task.does('fetch', { id: file, what: 'outline' })
+      const reply = await task.triesEdits(file, withIds([...before[name] ?? [], example], all), name === 'rename' ? {} : { draft: 'new' })
       return isRefusal(reply) ? [`${name}: ${reply.message}`] : []
     }
     for (let i = 0; i < listed.length; i += atOnce) refused.push(...(await Promise.all(listed.slice(i, i + atOnce).map(refusal))).flat())

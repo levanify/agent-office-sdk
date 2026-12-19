@@ -105,10 +105,10 @@ class Chain {
     return this.#by(`types ${value} into ${cell}`, goes([{ edit: 'setCells', at: cell, values: [[value]] }]))
   }
   #sorted({ sheet, column, second, head, rows }: Table): Step {
-    const last = rows.at(-1)?.row ?? head + 1, by = this.#pick([column - 1, column, second]), direction = this.#pick(['ascending', 'descending']), how = this.#below(6), end = Math.max(column, second)
+    const last = rows.at(-1)?.row ?? head + 1, by = this.#pick([column - 1, column, second]), descending = this.#below(2) === 1, how = this.#below(6), end = Math.max(column, second)
     const [from, to, left, right] = how === 0 ? [head + 1, last, column, column] : how === 1 ? [head + 2, Math.max(head + 3, last - 1), column - 1, end] : [head + 1, last, column - 1, end], key = left === right ? column : by
     const range = `${at({ sheet, row: from, column: left })}:${letter(right)}${to + 1}`
-    return this.#by(`sorts ${range} by ${letter(key)}, ${direction}`, (who) => who.tryEdit(this.#ids.model, [{ edit: 'sort', range, by: [{ column: letter(key), direction }], headings: false }]))
+    return this.#by(`sorts ${range} by ${letter(key)}${descending ? ', the largest first' : ''}`, (who) => who.tryEdit(this.#ids.model, [{ edit: 'sort', range, by: [{ column: letter(key), descending }], headings: false }]))
   }
   #shifted({ sheet, column, head, rows }: Table): Step {
     const one = rows[this.#below(rows.length)]?.row ?? head + 1, how = this.#below(6), left = letter(column - 1), right = letter(column + 1), line = `${sheet}!${left}${one + 1}:${right}${one + 1}`
@@ -140,7 +140,7 @@ class Chain {
     const { boss } = this.#files, { model } = this.#ids, inDraft = this.#sorted(table), line = table.rows[this.#below(table.rows.length)], value = ++this.#number, range = `${at({ ...table, row: table.head + 1, column: table.column - 1 })}:${letter(Math.max(table.column, table.second))}${(table.rows.at(-1)?.row ?? 1) + 1}`
     return {
       says: `A draft sorts ${range}, meanwhile ${value} is typed, and the draft is merged (${inDraft.says} is left out)`, goes: async () => {
-        const made = await boss.tryEdit(model, [{ edit: 'sort', range, by: [{ column: letter(table.column), direction: 'descending' }], headings: false }], { draft: 'new' })
+        const made = await boss.tryEdit(model, [{ edit: 'sort', range, by: [{ column: letter(table.column), descending: true }], headings: false }], { draft: 'new' })
         if (isRefusal(made)) return made
         if (line !== undefined) await boss.tryEdit(model, [{ edit: 'setCells', at: at({ ...table, row: line.row }), values: [[value]] }])
         await this.#look()
@@ -163,6 +163,8 @@ class Chain {
       if (table === undefined || table.rows.length === 0) { const back = this.#older(); this.#turns.say(back.says); await back.goes(); continue }
       const steps = this.#below(6) === 0 ? [this.#next(table), this.#typed(table)] : [this.#next(table)], done = await Promise.all(steps.map((s) => s.goes()))
       done.forEach((reply, i) => { this.#counted(isRefusal(reply) ? 'steps refused' : 'steps'); this.#turns.say(`${steps[i]?.says ?? ''}${isRefusal(reply) ? `: ${reply.message}` : ''}`) })
+      const said = done.find((reply) => isRefusal(reply) && reply.message.includes('The right form is'))
+      if (said !== undefined) return `A step is not written as the edit wants it: ${JSON.stringify(said)}`
       await this.#look()
       const before = this.#wrongIn(await this.#shown(), false)
       if (before !== undefined) return `Before an update: ${before}`

@@ -3,6 +3,7 @@ import { Icon, LinkCard, OtherCarets, Press, WritingField, usePart } from '@offi
 import { DeskPointer } from './desk-pointer.ts'
 import { pressed } from './doc-keys.ts'
 import type { Open } from './panel-fields.tsx'
+import { PasteWays } from './paste-ways.tsx'
 
 const whereSaid = { body: 'Document', edge: 'Header or footer', note: 'Footnote' } as const
 function Writes({ view }: Open): ReactNode {
@@ -24,6 +25,6 @@ export function DeskArea({ view }: Open): ReactNode {
     <canvas ref={canvas} className="ao-doc-picture" aria-hidden="true" /><canvas ref={marks} className="ao-doc-picture" aria-hidden="true" />
     <div ref={scroller} className="ao-doc-scroll" onScroll={view.ask} onPointerDown={pointer.grab} onMouseDown={pointer.down} onPointerMove={pointer.move} onPointerUp={pointer.letGo} onPointerCancel={pointer.lost} onContextMenu={pointer.menu}
       onDragOver={(event) => { if (event.dataTransfer.types.includes('Files')) event.preventDefault() }} onDrop={(event) => { event.preventDefault(); pointer.dropped([...event.dataTransfer.files], event) }}><div ref={spacer} /></div>
-    <Others view={view} /><Writes view={view} /><Marks view={view} /><EdgeBar view={view} />
+    <Others view={view} /><Writes view={view} /><Marks view={view} /><EdgeBar view={view} /><PasteWays view={view} />
   </div>
 }

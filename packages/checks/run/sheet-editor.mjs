@@ -6,6 +6,7 @@ import { servePage } from './sheet-editor-page.mjs'
 import { cellReader, cellsOf } from './sheet-editor-picture.mjs'
 import { panelChecks } from './sheet-editor-panels.mjs'
 import { meanwhileChecks } from './sheet-editor-meanwhile.mjs'
+import { oldNumbers } from './sheet-editor-old.mjs'
 
 const only = process.argv[2], apple = process.platform === 'darwin', mod = apple ? 'Meta' : 'Control'
 let problems = 0, planted
@@ -296,6 +297,7 @@ const groups = {
   files: async () => { console.log('Real workbooks, only counted'); await files() },
   mistakes: async () => { console.log('Planted mistakes'); await plantedMistakes() },
   widths: async () => { console.log('Widths'); await widths() },
+  old: async () => { console.log('Old numbers that only Excel can work out'); await open('addIn', oldNumbers({ test, goTo, quiet })) },
   meanwhile: async () => { console.log('What somebody began, while another person changes the file'); await meanwhileChecks({ test, open, mod })(process.argv[3]) },
   together: async () => { console.log('Other people, waiting and no connection'); await open('small', together); await early(served) },
 }

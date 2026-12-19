@@ -10,7 +10,7 @@ import { CellText } from './typing-field.tsx'
 
 interface Open { readonly view: SheetView }
 function StillHolds({ view, old, since }: Open & { readonly old: string | undefined; readonly since: number }): ReactNode {
-  return old === undefined ? null : <Press says="This number still holds" look="main" onPress={() => { view.explain(undefined); letHold(view, [old], since); view.takeKeys() }} />
+  return old === undefined ? null : <Press says={`The number in ${old.slice(old.lastIndexOf('!') + 1)} still holds`} look="main" onPress={() => { view.explain(undefined); letHold(view, [old], since); view.takeKeys() }} />
 }
 function Explained({ view }: Open): ReactNode {
   const hover = usePart(view.followers, 'state', () => view.hover)
