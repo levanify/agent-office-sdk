@@ -159,6 +159,21 @@ describe('what a person decides about a file while others change it', () => {
     expect(await now.getByText('61').count()).toBe(0)
     await context.close()
   })
+  it('E09 reaches change 501 and another file without a conflict before merging a draft', async () => {
+    const id = await model('Large review'), second = await model('Also reviewed')
+    const draft = idIn(await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!C1', values: Array.from({ length: 501 }, (_, i) => [i + 1]) }], { draft: 'new' }), 'draft')
+    await boss.edit(second, set('C1', 'Second change'), { draft, baseRevision: 0 })
+    const { page, context } = await site.as(boss, `/review/${id}?draft=${draft}`)
+    try {
+      const review = page.getByRole('region', { name: 'What this draft changes' })
+      await review.waitFor()
+      expect(await review.getByRole('button', { name: 'Show more changes' }).count()).toBe(1)
+      await review.getByRole('button', { name: 'Show more changes' }).click()
+      await review.getByText('Sheet1!C501', { exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Also reviewed' }).click()
+      await review.getByText('Second change').waitFor()
+    } finally { await context.close() }
+  }, 90_000)
   it('C05 puts in a draft that has more versions of its own than the file', async () => {
     const id = await model('Long draft'), draft = idIn(await boss.edit(id, set('B1', 70), { draft: 'new' }), 'draft')
     for (const place of ['C1', 'C2', 'C3']) await boss.edit(id, set(place, place), { draft })

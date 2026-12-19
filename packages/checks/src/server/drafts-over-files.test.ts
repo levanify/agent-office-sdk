@@ -35,6 +35,15 @@ describe('a draft over several files', () => {
     good(await boss.send('undo', { of: [idIn(merged, 'change')], changeId: boss.changeId() }))
     expect([await textsOf(mia, deck), await cellsIn(mia, model, 'Sheet1!B4')]).toEqual([['Costs are X'], [[10]]])
   })
+  it('E14 includes conflict-free draft files and refuses to merge after another reviewed file changes', async () => {
+    const { model, deck, draft } = await both('Reviewed together')
+    const page = await boss.do('fetch', { id: deck, what: 'draft', draft })
+    expect(page).toMatchObject({ alsoIn: [{ id: model, open: 0, revision: 1, fileRevision: 1 }] })
+    await boss.edit(model, [set('D9', 77)])
+    const reply = await boss.send('merge', { id: deck, draft, baseRevision: 1, review: page['review'], changeId: boss.changeId() })
+    expect(reply).toMatchObject({ refused: 'changed_since' })
+    expect(await textsOf(boss, deck)).toEqual(['Costs are X'])
+  })
   it('E14 shows the number that nobody has seen when somebody else worked in the model beside the draft', async () => {
     const { model, deck, draft } = await both('Beside')
     await mia.edit(model, [set('B3', 5)])

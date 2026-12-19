@@ -59,6 +59,19 @@ describe('what an agent reads of a spreadsheet', () => {
       expect(mark(file, 'Revenue!B3'), JSON.stringify(input)).not.toBe(before)
     }
   })
+  it('E09 distinguishes number formats and text styling even when the underlying value is unchanged', () => {
+    const file = openSheet(rich)
+    edit(file, 'setCells', { at: 'Revenue!G9', values: [[0.125]] })
+    const before = copyOf(file.reader)
+    edit(file, 'setStyle', { range: 'Revenue!G9', numberFormat: '0.0%' })
+    expect(differencesOf(before, file.reader)).toContainEqual(expect.objectContaining({ place: 'Revenue!G9', category: 'format', before: expect.objectContaining({ value: 0.125, shown: '0.125' }), after: expect.objectContaining({ value: 0.125, shown: '12.5%' }) }))
+    const percent = copyOf(file.reader)
+    edit(file, 'setStyle', { range: 'Revenue!G9', font: { bold: true } })
+    expect(differencesOf(percent, file.reader)).toMatchObject([{ place: 'Revenue!G9', category: 'style' }])
+    const bold = copyOf(file.reader)
+    edit(file, 'setStyle', { range: 'Revenue!G9', font: { bold: true } })
+    expect(differencesOf(bold, file.reader)).toEqual([])
+  })
   it('E09 differences name what changed by where it stands now, also after rows moved', () => {
     const file = openSheet(rich), before = copyOf(file.reader)
     edit(file, 'insertRows', { before: 'Revenue!3', count: 1 })
