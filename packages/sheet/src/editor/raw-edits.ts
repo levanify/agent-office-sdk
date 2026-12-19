@@ -50,6 +50,7 @@ export const editComment = (comment: string, text: string): RawEdit => ({ edit: 
 export const goalSeek = (result: string, wanted: number, input: string): RawEdit => ({ edit: 'goalSeek', result, wanted, input })
 export const setConditionalFormats = (to: To): RawEdit => ({ edit: 'setConditionalFormats', ...to })
 export const setInputRule = (to: To): RawEdit => ({ edit: 'setInputRule', ...to })
+export const setArrayFormula = (to: To): RawEdit => ({ edit: 'setArrayFormula', ...to })
 export const setSensitivityTable = (to: To): RawEdit => ({ edit: 'setSensitivityTable', ...to })
 export const setScenario = (to: To): RawEdit => ({ edit: 'setScenario', ...to })
 export const setPivot = (to: To): RawEdit => ({ edit: 'setPivot', ...to })

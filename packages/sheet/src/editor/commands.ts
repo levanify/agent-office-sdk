@@ -116,6 +116,7 @@ export const commands = {
   fileLink: { says: 'Number from another file', needs: 'linkTo', run: (v: SheetView) => { v.openDialog('fileLink') } },
   source: { says: 'Source of this number', needs: 'citeSource', icon: 'source', run: (v: SheetView) => { v.openDialog('source') } },
   files: { says: 'Links and sources', looksOnly: true, run: (v: SheetView) => { v.openPanel('files') } },
+  fixedArray: { says: 'Fixed array formula', needs: 'setArrayFormula', run: (v: SheetView) => { v.openDialog('fixedArray') } },
   sensitivity: { says: 'Sensitivity table', needs: 'setSensitivityTable', run: (v: SheetView) => { v.openDialog('sensitivity') } },
   calculation: { says: 'How this file calculates', needs: 'setCalculation', run: (v: SheetView) => { v.openDialog('calculation') } },
   protect: { says: 'Protect this sheet', needs: 'protectSheet', run: (v: SheetView) => { v.openDialog('protect') } },

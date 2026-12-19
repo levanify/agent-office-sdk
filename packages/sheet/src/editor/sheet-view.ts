@@ -30,7 +30,7 @@ import { fieldOf, questionShown, sheetEditor, type EditorEvent, type SheetEditor
 import { mayPoint } from './states/typing.ts'
 
 export type PanelName = 'format' | 'rules' | 'input' | 'names' | 'find' | 'comments' | 'trace' | 'checks' | 'page' | 'drawing' | 'tables' | 'files'
-export type DialogName = 'goalSeek' | 'sort' | 'link' | 'functions' | 'pasteSpecial' | 'size' | 'chart' | 'sensitivity' | 'calculation' | 'protect' | 'fileLink' | 'outside' | 'source'
+export type DialogName = 'fixedArray' | 'goalSeek' | 'sort' | 'link' | 'functions' | 'pasteSpecial' | 'size' | 'chart' | 'sensitivity' | 'calculation' | 'protect' | 'fileLink' | 'outside' | 'source'
 export interface Begun { readonly since: number; readonly shape: string }
 interface Asks { readonly says: string; readonly yes: string; readonly message: string; readonly edits: readonly RawEdit[] }
 interface Sending extends Partial<Begun> { readonly lands?: Choice | undefined }

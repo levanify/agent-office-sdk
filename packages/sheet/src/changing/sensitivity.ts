@@ -3,7 +3,8 @@ import { readFormula } from '../calculator/formula-text.ts'
 import { quotedSheet, writeBox, type Box } from '../model/address.ts'
 import { areaIn, boxIn, contains, crosses, sizeOf } from '../model/boxes.ts'
 import type { Area, Formula, Reference } from '../model/cell.ts'
-import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
+import { putFormulaBlock } from './formula-block.ts'
+import type { SheetId } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { clearing } from './clearing.ts'
 import type { Here } from './edit-parts.ts'
@@ -70,9 +71,5 @@ export function whyNotTable(book: WorkbookReader, sheet: SheetReader, { old, nex
 export function putTable(to: Recording, id: SheetId, { old, next, formula, kept }: { readonly old: Here | undefined; readonly next: Here | undefined; readonly formula: Formula | undefined; readonly kept: Parameters<typeof putWrites>[2] }): void {
   if (old !== undefined) putWrites(to, id, spotsIn(old.sheet, old.box).map((s) => ({ ...s, content: {} })))
   putWrites(to, id, kept)
-  const first = next === undefined ? undefined : areaIn(next.sheet, next.box)
-  if (next === undefined || formula === undefined || first === undefined) return
-  const spots = spotsIn(next.sheet, next.box), from: { readonly row: RowKey; readonly column: ColumnKey } = { row: first.fromRow, column: first.fromColumn }
-  putWrites(to, id, spots.map((s) => ({ ...s, content: {} })))
-  for (const { row, column } of spots) to.content(id, row, column, row === from.row && column === from.column ? { typed: null, formula: { ...formula, area: first }, result: { state: 'missing' } } : { typed: null, result: { state: 'missing' }, spilledFrom: from })
+  if (next !== undefined && formula !== undefined) putFormulaBlock(to, next, formula)
 }

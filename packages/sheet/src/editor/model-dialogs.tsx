@@ -5,13 +5,30 @@ import { protections } from '../model/sheet-parts.ts'
 import { dataBox, withSheet } from './command-edits.ts'
 import { chosenCells } from './cells-entry.tsx'
 import { useEditAsOpened, type Open } from './panel-fields.tsx'
-import { protectSheet, setCalculation, setSensitivityTable } from './raw-edits.ts'
+import { protectSheet, setArrayFormula, setCalculation, setSensitivityTable } from './raw-edits.ts'
 import { sensitivityAt } from './sensitivity-here.ts'
 import { isOneCell } from './states/choosing.ts'
 
 const close = (view: Open['view']): void => { view.openDialog(undefined) }
 const cancel = (view: Open['view']): ReactNode => <Press says="Cancel" look="plain" onPress={() => { close(view) }} />
 const isCell = (text: string): boolean => { const box = readSpot(text.trim().replaceAll('$', ''))?.box; return box !== undefined && box.fromRow === box.toRow && box.fromColumn === box.toColumn }
+export function FixedArrayDialog({ view }: Open): ReactNode {
+  const edit = useEditAsOpened(view)
+  const [range, setRange] = useState(() => chosenCells(view)), [text, setText] = useState('='), [cover, setCover] = useState(false)
+  const formula = text.trim(), valid = range.trim() !== '' && formula.startsWith('=') && formula.length > 1
+  const go = (): void => {
+    close(view)
+    edit([setArrayFormula({ range: withSheet(view, range.trim()), formula, mayCover: cover })], 'Set fixed array formula')
+  }
+  return <Question title="Fixed array formula" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Apply array" look="main" off={!valid} onPress={go} /></>}>
+    <div className="ao-stack">
+      <Entry says="Result range" value={range} onChange={setRange} hint="C1:D2" />
+      <Entry says="Array formula" value={text} onChange={setText} hint="=A1:B2*2" />
+      <Tick says="Replace existing cell values" on={cover} onTurn={setCover} />
+      <p className="ao-quiet">A fixed array fills the selected rectangle. To change or clear it, select the whole array.</p>
+    </div>
+  </Question>
+}
 export function SensitivityDialog({ view }: Open): ReactNode {
   const edit = useEditAsOpened(view)
   const [old] = useState(() => sensitivityAt(view)), [cells, setCells] = useState(() => old?.cells ?? (isOneCell(view.state.choice) ? writeBox(dataBox(view)) : chosenCells(view))), [across, setAcross] = useState(old?.across ?? ''), [down, setDown] = useState(old?.down ?? ''), [keep, setKeep] = useState(true)
@@ -25,14 +42,16 @@ export function SensitivityDialog({ view }: Open): ReactNode {
 }
 const whenExcel = [{ value: 'auto', says: 'After every change' }, { value: 'autoNoTable', says: 'After every change, but not sensitivity tables' }, { value: 'manual', says: 'Only when asked' }] as const
 const letterSets = [{ value: 'windows-1252', says: 'Windows (1252)' }, { value: 'mac-roman', says: 'Mac Roman' }] as const
-interface Calculating { readonly characterSet: 'windows-1252' | 'mac-roman'; readonly mode: 'auto' | 'autoNoTable' | 'manual'; readonly loops: boolean; readonly count: string; readonly change: string; readonly zone: string }
-function startOf({ book }: Open['view']): Calculating { const { mode, loops, loopCount, loopChange, zone } = book.calculation; return { characterSet: book.calculation.characterSet ?? 'windows-1252', mode, loops, count: String(loopCount), change: String(loopChange), zone } }
+interface Calculating { readonly seed: string; readonly characterSet: 'windows-1252' | 'mac-roman'; readonly mode: 'auto' | 'autoNoTable' | 'manual'; readonly loops: boolean; readonly count: string; readonly change: string; readonly zone: string }
+function startOf({ book }: Open['view']): Calculating { const { mode, loops, loopCount, loopChange, zone } = book.calculation; return { seed: String(book.calculation.random), characterSet: book.calculation.characterSet ?? 'windows-1252', mode, loops, count: String(loopCount), change: String(loopChange), zone } }
 export function CalculationDialog({ view }: Open): ReactNode {
   const now = useRead(view.host, ({ reader }) => reader.calculation), [draft, setDraft] = useState(() => startOf(view)), { mode, loops, count, change, zone } = draft, set = (to: Partial<typeof draft>): void => { setDraft({ ...draft, ...to }) }
-  const times = Number(count), least = Number(change), ready = Number.isInteger(times) && times >= 1 && times <= 32_767 && least >= 0 && least <= 1_000 && zone.trim() !== ''
-  const go = (): void => { const to = { ...(draft.characterSet === (now.characterSet ?? 'windows-1252') ? {} : { characterSet: draft.characterSet }), ...(mode === now.mode ? {} : { inExcel: mode }), ...(loops === now.loops ? {} : { loops }), ...(times === now.loopCount ? {} : { loopCount: times }), ...(least === now.loopChange ? {} : { loopChange: least }), ...(zone.trim() === now.zone ? {} : { zone: zone.trim() }) }; close(view); if (Object.keys(to).length > 0) view.edit([setCalculation(to)], 'Change how the file calculates') }
+  const times = Number(count), least = Number(change), ready = /^\d+$/.test(draft.seed) && Number(draft.seed) <= 4_294_967_295 && Number.isInteger(times) && times >= 1 && times <= 32_767 && least >= 0 && least <= 1_000 && zone.trim() !== ''
+  const go = (): void => { const to = { ...(Number(draft.seed) === now.random ? {} : { seed: Number(draft.seed) }), ...(draft.characterSet === (now.characterSet ?? 'windows-1252') ? {} : { characterSet: draft.characterSet }), ...(mode === now.mode ? {} : { inExcel: mode }), ...(loops === now.loops ? {} : { loops }), ...(times === now.loopCount ? {} : { loopCount: times }), ...(least === now.loopChange ? {} : { loopChange: least }), ...(zone.trim() === now.zone ? {} : { zone: zone.trim() }) }; close(view); if (Object.keys(to).length > 0) view.edit([setCalculation(to)], 'Change how the file calculates') }
   return <Question title="How this file calculates" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Save" look="main" off={!ready} onPress={go} /></>}>
     <div className="ao-stack"><Tick says="Formulas may go in a circle" on={loops} onTurn={(on) => { set({ loops: on }) }} />{loops ? <div className="ao-pair"><Entry says="Rounds at most" value={count} onChange={(text) => { set({ count: text }) }} /><Entry says="Stop below a move of" value={change} onChange={(text) => { set({ change: text }) }} /></div> : null}
+      <Entry says="Random seed" value={draft.seed} onChange={(seed) => { set({ seed }) }} />
+      <p className="ao-quiet">Use the same whole number from 0 to 4,294,967,295 to repeat random values here. Excel draws its own values.</p>
       <Chosen says="Character set for CHAR and CODE" value={draft.characterSet} options={letterSets} onChoose={(next) => { set({ characterSet: next }) }} />
       <Entry says="Time zone of today and now" value={zone} hint="Asia/Singapore" onChange={(text) => { set({ zone: text }) }} /><Chosen says="In Excel, calculate" value={mode} options={whenExcel} onChoose={(next) => { set({ mode: next }) }} /><p className="ao-quiet">Here every result is always kept up to date</p></div>
   </Question>
