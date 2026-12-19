@@ -6,6 +6,8 @@ export const sourceOfLink = (link: Cited): string => { const [place, print] = li
 export const newestOf = ({ linked }: Pick<Context, 'linked'>, link: Pick<Link, 'artifact' | 'mark' | 'address' | 'revision'>): ReturnType<Context['linked']> => linked(link.artifact, sourceOfLink(link), link.revision)
 const behindPlace = (mark: string): string => mark.slice(Math.max(0, mark.indexOf('|')))
 export const saysTheSame = (mark: string, now: string): boolean => behindPlace(mark) === behindPlace(now)
+const withoutItsName = (mark: string): string => mark.split('|', 2).join('|')
+export const readsTheSame = (mark: string, now: string): boolean => withoutItsName(mark) === withoutItsName(now)
 
 const placeIn = (mark: string): string => mark.split('|')[0] ?? ''
 interface Called { readonly rows: string; readonly columns: string }

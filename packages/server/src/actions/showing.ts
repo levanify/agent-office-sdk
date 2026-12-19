@@ -1,4 +1,5 @@
 import { isRefusal, placeFrom, type Change, type ChangedPlace, type Place } from '@office/core'
+import { readsTheSame } from '@office/draw'
 import { restOf, restsOnFiles } from '../access/still-stands.ts'
 import { dependentsSaid, everyDependent } from '../artifacts/linked-numbers.ts'
 import { fileOf, type ReliedOn } from '../artifacts/marks.ts'
@@ -29,7 +30,7 @@ export async function knownBefore(work: Work, call: Call, opened: Opened): Promi
 function whatMoved({ opened: { held }, changes, had: { read, fitting } }: Moving) {
   const each = changes.map((c) => held.file.changed(c.recorded, { read, most })), changed = new Map<string, ChangedPlace>(), errors = new Map(each.flatMap((e) => [...Map.groupBy(e.errors, (x) => x.place)])), notWritten = new Set(each.flatMap((e) => [...e.notWritten]))
   for (const p of each.flatMap((e) => e.places)) { const key = p.link ?? p.place, was = changed.get(key)?.was ?? p.was; changed.set(key, { ...p, ...(was === undefined ? {} : { was }) }) }
-  const now = marksAt(held, fitting.keys()), again = [...fitting].flatMap(([place, mark]) => ((now[place] ?? '') === mark ? [] : [[place, now[place] ?? ''] as const])), [only, ...more] = each, all = [...changed.values()]
+  const now = marksAt(held, fitting.keys()), again = [...fitting].flatMap(([place, mark]) => (readsTheSame(mark, now[place] ?? '') ? [] : [[place, now[place] ?? ''] as const])), [only, ...more] = each, all = [...changed.values()]
   const marks: Marks = [{ file: fileOf(held.key.artifact, held.key.branch), revision: held.revision, marks: { ...marksAt(held, all.map((p) => p.place)), ...Object.fromEntries(again) }, own: again.map(([place]) => place).filter((p) => !notWritten.has(p)) }]
   return { entries: all.map(entry), errors: [...errors.values()].flat(), notes: each.flatMap((e) => e.notes), moved: more.length === 0 ? only?.moved : undefined, marks }
 }

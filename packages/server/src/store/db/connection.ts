@@ -1,7 +1,8 @@
-import { Pool, type PoolClient } from 'pg'
+import type { Pool, PoolClient } from 'pg'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { FairLine, type Shares } from './fair-line.ts'
+import { openPool } from './open-pool.ts'
 import type { OutsideList } from './outside-list.ts'
 import { writeOutside } from './taken-away.ts'
 import type { Ask, Query, Tell, Value, Values } from './table.ts'
@@ -71,10 +72,8 @@ export class Database {
     this.#line = new FairLine(shares)
     this.#report = report
     const open = (connectionString: string, max: number): Pool => {
-      const pool = new Pool({ connectionString, max, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 15_000 })
-      const lost = (error: Error): void => { if (!this.#closed) report(error) }, alreadyReported = (): void => undefined
-      pool.on('connect', (client) => { client.on('error', lost); client.on('notice', ({ message }) => { if (message === 'taken_away') this.#taking.add(client) }) })
-      pool.on('error', alreadyReported)
+      const pool = openPool({ connectionString, max, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 15_000 }, (error) => { if (!this.#closed) report(error) })
+      pool.on('connect', (client) => { client.on('notice', ({ message }) => { if (message === 'taken_away') this.#taking.add(client) }) })
       return pool
     }
     this.#app = open(at.app, shares.all)

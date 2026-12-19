@@ -155,7 +155,7 @@ class Chain {
   }
   async #updates(): Promise<void> {
     const who = this.#people[this.#below(this.#people.length)] ?? this.#files.boss
-    for (const id of [this.#ids.deck, this.#ids.memo, this.#ids.second]) { const done = await who.tryEdit(id, [{ edit: 'updateLinks', links: 'all' }]); this.#counted(isRefusal(done) ? 'updates refused' : 'updates') }
+    for (const id of [this.#ids.deck, this.#ids.memo, this.#ids.second]) { const done = await who.tryEdit(id, [{ edit: 'updateLinks', links: 'all' }]); this.#counted(isRefusal(done) ? 'updates refused' : 'updates'); if (isRefusal(done)) this.#turns.say(`An update was refused: ${done.refused}: ${done.message}`) }
   }
   async play(length: number): Promise<string | undefined> {
     for (const _ of this.#turns.steps(length)) {
@@ -163,7 +163,7 @@ class Chain {
       if (table === undefined || table.rows.length === 0) { const back = this.#older(); this.#turns.say(back.says); await back.goes(); continue }
       const steps = this.#below(6) === 0 ? [this.#next(table), this.#typed(table)] : [this.#next(table)], done = await Promise.all(steps.map((s) => s.goes()))
       done.forEach((reply, i) => { this.#counted(isRefusal(reply) ? 'steps refused' : 'steps'); this.#turns.say(`${steps[i]?.says ?? ''}${isRefusal(reply) ? `: ${reply.message}` : ''}`) })
-      const said = done.find((reply) => isRefusal(reply) && reply.message.includes('The right form is'))
+      const said = done.find((reply) => isRefusal(reply) && reply.message.includes('is not known in'))
       if (said !== undefined) return `A step is not written as the edit wants it: ${JSON.stringify(said)}`
       await this.#look()
       const before = this.#wrongIn(await this.#shown(), false)

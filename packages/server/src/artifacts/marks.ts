@@ -1,4 +1,5 @@
 import { isRefusal, namesInShort, placeFrom, refuse, type Refusal } from '@office/core'
+import { readsTheSame } from '@office/draw'
 import { artifact } from '../store/artifact.ts'
 import { look, type Look, type Marks } from '../store/look.ts'
 import type { HeldFile } from './held.ts'
@@ -69,7 +70,7 @@ export class Looks {
         const name = `${part.file} ${place}`, later = newest.get(name) ?? [], isOwn = own.has(place)
         if (later.some((k) => (k.look.behind & bit(l.number)) !== 0n && (basis.reliedOn !== undefined || isReached(k.look) || !isReached(l) || k.isOwn))) continue
         const had = places.get(place)
-        if (had !== undefined && had.mark !== mark) { if (!isOwn) twice.push(`${this.#shownAt(work, part.file, place)} in ${part.file}`); continue }
+        if (had !== undefined && !readsTheSame(had.mark, mark)) { if (!isOwn) twice.push(`${this.#shownAt(work, part.file, place)} in ${part.file}`); continue }
         newest.set(name, [...later, { look: l, isOwn }])
         if (had === undefined) places.set(place, { mark, revision: part.revision })
       }
@@ -85,7 +86,7 @@ export class Looks {
   #shownAt(work: Work, file: string, place: string): string { const { artifact: id, branch } = partsOfFile(file); return work.opened(id, branch)?.held.file.shownAt(placeFrom(place)) ?? 'something' }
   fitting(held: HeldFile, places: ReadonlyMap<string, Relied> | undefined): ReadonlyMap<string, string> {
     const markNow = marksNow(held)
-    return new Map([...places ?? []].filter(([place, r]) => r.revision === held.revision || markNow(place) === r.mark).map(([place, r]) => [place, r.mark]))
+    return new Map([...places ?? []].filter(([place, r]) => r.revision === held.revision || readsTheSame(r.mark, markNow(place))).map(([place, r]) => [place, r.mark]))
   }
   async stillFits(work: Work, relied: ReliedOn, request: string): Promise<Refusal | undefined> {
     const moved = await this.changed(work, relied), said: string[] = []
@@ -110,7 +111,7 @@ export class Looks {
       const markNow = marksNow(opened.held)
       for (const [text, r] of changedPlaces) {
         const place = placeFrom(text)
-        if (opened.held.revision !== r.revision && markNow(text) !== r.mark) moved.push({ file, place: text, since: r.revision, shownAt: opened.held.file.shownAt(place) ?? 'Something that was deleted' })
+        if (opened.held.revision !== r.revision && !readsTheSame(r.mark, markNow(text))) moved.push({ file, place: text, since: r.revision, shownAt: opened.held.file.shownAt(place) ?? 'Something that was deleted' })
       }
     }
     if (missing.length > 0) throw new NeedMore(missing)

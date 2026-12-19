@@ -6,7 +6,7 @@ import { areaName, readAreaName } from '../model/place.ts'
 
 const blockFields = () => record({ rows: runsOf(RowKey), columns: runsOf(ColumnKey) })
 export const wentFields = () => ({ sheet: SheetId, onto: SheetId, sorted: z.literal(true).optional(), parts: listOf(record({ from: blockFields().optional(), to: blockFields().optional() })) })
-export const Went = record(wentFields())
+export const Went = z.lazy(() => record(wentFields()))
 export type Went = z.infer<typeof Went>
 type Part = Went['parts'][number]
 

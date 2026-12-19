@@ -1,8 +1,8 @@
-import { Pool, type PoolClient } from 'pg'
 import { readdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 import { createHash } from 'node:crypto'
+import { withClient } from './connected.ts'
 import type { Addresses } from './connection.ts'
 
 const folderOf = (): string => fileURLToPath(new URL('../../../migrations/', import.meta.url))
@@ -18,15 +18,10 @@ export function addressesOf(owner: string, password: string): Addresses {
   const of = (account: string): string => { const at = new URL(owner); at.username = account; at.password = password; return at.toString() }
   return { app: of('office_app'), door: of('office_door'), work: of('office_work') }
 }
-async function connected<T>(address: string, run: (client: PoolClient) => Promise<T>): Promise<T> {
-  const pool = new Pool({ connectionString: address, max: 1 })
-  const client = await pool.connect()
-  try { return await run(client) } finally { client.release(); await pool.end() }
-}
 export async function makeAccounts(owner: string, password: string): Promise<void> {
   const general = new URL(owner)
   general.pathname = '/postgres'
-  await connected(general.toString(), async (client) => {
+  await withClient(general.toString(), async (client) => {
     await client.query('begin')
     await client.query("select pg_advisory_xact_lock(hashtext('office accounts'))")
     const there = z.array(z.object({ rolname: z.string() })).parse((await client.query("select rolname from pg_roles where rolname like 'office\\_%'")).rows).map((r) => r.rolname)
@@ -39,7 +34,7 @@ export async function makeAccounts(owner: string, password: string): Promise<voi
 export const ownMigrations = async (): Promise<readonly string[]> => (await readdir(folderOf())).filter((f) => /^\d{3}-[a-z-]+\.sql$/.test(f)).sort()
 export async function migrate(owner: string, password: string): Promise<readonly string[]> {
   await makeAccounts(owner, password)
-  return connected(owner, async (client) => {
+  return withClient(owner, async (client) => {
     await client.query("select pg_advisory_lock(hashtext('office migrations'))")
     await client.query('create table if not exists migration (name text primary key, print text not null, at timestamptz not null default now())')
     const done = new Map(z.array(Done).parse((await client.query('select name, print from migration')).rows).map((d) => [d.name, d.print]))

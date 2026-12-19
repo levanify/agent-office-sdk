@@ -1,34 +1,30 @@
-import { Pool, type PoolClient } from 'pg'
 import { z } from 'zod'
+import { withClient } from './connected.ts'
 import type { Since } from './outside-list.ts'
 import { count } from './table.ts'
 import { takeAwayAgain } from './taken-away.ts'
 
 const Count = z.object({ count }), Text = z.object({ text: z.string() }), Access = z.object({ access: z.unknown() })
 const counted = (rows: readonly unknown[]): number => Count.parse(rows[0]).count
-async function within<T>(address: string, run: (client: PoolClient) => Promise<T>): Promise<T> {
-  const pool = new Pool({ connectionString: address, max: 1 }), client = await pool.connect()
-  try { return await run(client) } finally { client.release(true); await pool.end() }
-}
 const beside = (owner: string, name: string): string => { const at = new URL(owner); at.pathname = `/${name}`; return at.toString() }
 const nameIn = (owner: string): string => new URL(owner).pathname.slice(1)
 
 export interface Standby { readonly owner: string; readonly name: string }
 export async function emptyDatabaseBeside(owner: string, stamp: string): Promise<Standby> {
   const name = `${nameIn(owner)}_restored_${stamp}`
-  await within(beside(owner, 'postgres'), (client) => client.query(`create database "${name}"`))
+  await withClient(beside(owner, 'postgres'), (client) => client.query(`create database "${name}"`))
   return { owner: beside(owner, name), name }
 }
-export const dropStandby = (owner: string, { name }: Standby): Promise<unknown> => within(beside(owner, 'postgres'), (client) => client.query(`drop database if exists "${name}" with (force)`))
+export const dropStandby = (owner: string, { name }: Standby): Promise<unknown> => withClient(beside(owner, 'postgres'), (client) => client.query(`drop database if exists "${name}" with (force)`))
 export const stateOf = (owner: string): Promise<'not there' | 'empty' | 'in use' | 'free'> => {
   const name = nameIn(owner)
-  return within(beside(owner, 'postgres'), async (client) => {
+  return withClient(beside(owner, 'postgres'), async (client) => {
     if (counted((await client.query({ text: 'select count(*) from pg_database where datname = $1', values: [name] })).rows) === 0) return 'not there'
     if (counted((await client.query({ text: "select count(*) from pg_stat_activity where datname = $1 and usename like 'office\\_%'", values: [name] })).rows) > 0) return 'in use'
-    return within(owner, async (its) => (counted((await its.query("select count(*) from pg_tables where schemaname = 'public' and tablename = 'installation'")).rows) === 0 ? 'empty' : 'free'))
+    return withClient(owner, async (its) => (counted((await its.query("select count(*) from pg_tables where schemaname = 'public' and tablename = 'installation'")).rows) === 0 ? 'empty' : 'free'))
   })
 }
-export const putInPlace = (owner: string, standby: Standby, stamp: string): Promise<string | undefined> => within(beside(owner, 'postgres'), async (client) => {
+export const putInPlace = (owner: string, standby: Standby, stamp: string): Promise<string | undefined> => withClient(beside(owner, 'postgres'), async (client) => {
   const name = nameIn(owner), before = `${name}_before_${stamp}`
   await client.query('begin')
   const isThere = counted((await client.query({ text: 'select count(*) from pg_database where datname = $1', values: [name] })).rows) > 0
@@ -37,15 +33,15 @@ export const putInPlace = (owner: string, standby: Standby, stamp: string): Prom
   await client.query('commit')
   return isThere ? before : undefined
 })
-export const dropBefore = (owner: string): Promise<readonly string[]> => within(beside(owner, 'postgres'), async (client) => {
+export const dropBefore = (owner: string): Promise<readonly string[]> => withClient(beside(owner, 'postgres'), async (client) => {
   const { rows } = await client.query({ text: "select datname as text from pg_database where starts_with(datname, $1) and right(datname, 14) ~ '^[0-9]{14}$' and length(datname) = length($1) + 14", values: [`${nameIn(owner)}_before_`] }), names = rows.map((r) => Text.parse(r).text)
   for (const name of names) await client.query(`drop database "${name}" with (force)`)
   return names
 })
-export const migrationsIn = (owner: string): Promise<readonly string[]> => within(owner, async (client) => (await client.query('select name as text from migration order by name')).rows.map((r) => Text.parse(r).text))
-export const generationIn = (owner: string): Promise<string> => within(owner, async (client) => Text.parse((await client.query('select generation as text from installation')).rows[0]).text)
+export const migrationsIn = (owner: string): Promise<readonly string[]> => withClient(owner, async (client) => (await client.query('select name as text from migration order by name')).rows.map((r) => Text.parse(r).text))
+export const generationIn = (owner: string): Promise<string> => withClient(owner, async (client) => Text.parse((await client.query('select generation as text from installation')).rows[0]).text)
 
-export const accessIn = (owner: string): Promise<unknown> => within(owner, async (client) => Access.parse((await client.query(`select jsonb_build_object(
+export const accessIn = (owner: string): Promise<unknown> => withClient(owner, async (client) => Access.parse((await client.query(`select jsonb_build_object(
   'members', (select coalesce(jsonb_agg(jsonb_build_object('o', organisation_id, 'p', person_id, 'admin', administrator, 'gone', left_at)), '[]') from member),
   'grants', (select coalesce(jsonb_agg(jsonb_build_object('o', organisation_id, 'at', coalesce(workspace_id, artifact_id), 'whom', coalesce(person_id, team_id, 'everyone'), 'role', role)), '[]') from "grant"),
   'places', (select coalesce(jsonb_agg(x), '[]') from (select organisation_id as o, id, restricted from artifact union all select organisation_id, id, false from workspace) x),
@@ -72,7 +68,7 @@ const handedOut = [
   'update job set done_at = now(), dropped = true where done_at is null and session_id is not null', 'update job set taken_until = null, claim = null where done_at is null and not exists (select from job o where o.organisation_id = job.organisation_id and o.what = job.what and o.about = job.about and o.id <> job.id and o.done_at is null)', 'update artifact set server_until = null where server_until is not null',
 ] as const
 export interface Closed { readonly sessions: number; readonly takenAgain: number; readonly filesDeletedAgain: number; readonly withoutAdministrator: readonly string[] }
-export const closeRestored = (owner: string, generation: string, accessSince: unknown, { entries, last }: Pick<Since, 'entries' | 'last'>): Promise<Closed> => within(owner, async (client) => {
+export const closeRestored = (owner: string, generation: string, accessSince: unknown, { entries, last }: Pick<Since, 'entries' | 'last'>): Promise<Closed> => withClient(owner, async (client) => {
   await client.query('begin')
   await client.query({ text: 'update installation set generation = $1', values: [generation] })
   let sessions = 0
