@@ -28,6 +28,7 @@ export class Session {
 
   readonly who = (): Promise<Me | undefined> => {
     if (this.me !== undefined) return Promise.resolve(this.me)
+    if (this.#around.isRenewing()) return Promise.resolve(undefined)
     this.#asking ??= this.#ask()
     return this.#asking
   }
