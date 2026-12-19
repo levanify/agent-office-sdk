@@ -92,6 +92,26 @@ describe('marks, links and series keep to what they belong to', () => {
     expect(/<c:plus><c:numRef><c:f>Sheet1!\$C\$2:\$C\$4<\/c:f>/.test(after)).toBe(true)
     if (before !== undefined) expect([/Sheet1!\$B\$2/.test(after), after.includes("'Chart data'!$B$2:$B$4")]).toEqual([false, true])
   })
+  it('H03 reads each shared range once per refresh and checks access again on the next edit', () => {
+    const source = new Source([[1, 10], [2, 11], [3, 12]])
+    let reads = 0, allowed = true
+    const data = { artifact, points: [{ name: 'A', x: 'S!A1:A3', y: 'S!B1:B3' }] }
+    const work = chartIn.deck({ kind: 'scatter', data }, (id, address) => {
+      reads++
+      return allowed ? source.linked(id, address) : undefined
+    })
+    work.run('addChart', { on: 'Slide 1', kind: 'scatter', name: 'Chart 2', data })
+    reads = 0
+    source.set([[1, 50], [2, 11], [3, 12]])
+    update(work)
+    expect(reads).toBe(2)
+    for (const n of [1, 2]) expect(work.says(n).rows[0]?.at(-1)).toBe('50')
+    allowed = false
+    source.set([[1, 70], [2, 11], [3, 12]])
+    expect(work.ask('updateLinks', { links: [work.name] })).toHaveProperty('refused')
+    expect(reads).toBeGreaterThan(2)
+    expect(work.says().rows[0]?.at(-1)).toBe('50')
+  })
   it('H03 H05 keeps an annotated bubble with its company ID when duplicate names move and prices change', () => {
     const source = new Source([['n', 'Acme', 2, 3, 4], ['s', 'Acme', 4, 5, 6]])
     const data = { artifact, sourceRevision: 1, points: [{ name: 'A', ids: 'S!A1:A2', texts: 'S!B1:B2', x: 'S!C1:C2', y: 'S!D1:D2', size: 'S!E1:E2' }] }
