@@ -15,6 +15,21 @@ import { resultOfFormula } from './worked-workbook.ts'
 const cells = { A1: 1, A2: 2, A3: 3, A4: 'x', A5: true, B1: 10, B2: 20, B3: 30, B4: '4', C1: 'ann', C2: 'Bob', C3: 'Cy' }
 type Case = readonly [formula: string, result: string | number | boolean]
 const cases: { readonly [name: string]: readonly Case[] } = {
+  CONVERT: [
+    ['CONVERT(36,"km/h","m/s")', 10], ['CONVERT(5,"m/s","km/hr")', 18], ['CONVERT(3,"km^2","m2")', 3000000], ['CONVERT(2,"m3","L")', 2000],
+    ['CONVERT(1,"Mibyte","bit")', 8388608], ['CONVERT(212,"F","C")', 100], ['CONVERT(32,"F","C")', 0], ['CONVERT(1,"kg","g")', 1000],
+    ['CONVERT(1,"Kg","g")', '#N/A'], ['CONVERT(10,"m","s")', '#N/A'], ['CONVERT(1,"ft","m")', 0.3048], ['CONVERT(1,"","s")', '#N/A'],
+  ],
+  COMPLEX: [['COMPLEX(0,-1)', '-i'], ['COMPLEX(2,1,"j")', '2+j'], ['COMPLEX(0,0)', '0'], ['COMPLEX(3,2,"I")', '#VALUE!']],
+  IMABS: [['IMABS("3-4j")', 5], ['IMABS("1+2I")', '#NUM!'], ['IMABS("1+-i")', '#NUM!']],
+  IMREAL: [['IMREAL("-2.5e+2-3e-2i")', -250], ['IMREAL("i")', 0], ['IMREAL(42)', 42]],
+  IMAGINARY: [['IMAGINARY("-j")', -1], ['IMAGINARY("3.5-2e-2j")', -0.02], ['IMAGINARY("4")', 0]],
+  IMCONJUGATE: [['IMCONJUGATE("-2-3j")', '-2+3j'], ['IMCONJUGATE("i")', '-i']],
+  IMSUM: [['IMSUM("i","-i")', '0'], ['IMSUM("2+j",3,"-4j")', '5-3j'], ['IMSUM(A1:A3,"i")', '6+i'], ['IMSUM("i","j")', '#NUM!']],
+  IMPRODUCT: [['IMPRODUCT("3+4i",IMCONJUGATE("3+4i"))', '25'], ['IMPRODUCT("j","j")', '-1'], ['IMPRODUCT(2,"3-2i")', '6-4i']],
+  IMSUB: [['IMSUB("3+i","1-i")', '2+2i'], ['IMSUB("4","j")', '4-j']],
+  IMDIV: [['IMDIV("3+4i","i")', '4-3i'], ['IMDIV("1","0")', '#NUM!'], ['IMDIV("2+j","2+j")', '1']],
+  IMARGUMENT: [['IMARGUMENT("1")', 0], ['IMARGUMENT("0")', '#DIV/0!']],
   CHOOSECOLS: [['SUM(CHOOSECOLS(A1:B3,-1,1,-1))', 126], ['CHOOSECOLS(A1:B3,3)', '#VALUE!']],
   CHOOSEROWS: [['SUM(CHOOSEROWS(A1:B3,-1,1))', 44], ['CHOOSEROWS(A1:B3,0)', '#VALUE!']],
   EXPAND: [['SUM(EXPAND(A1:B3,4,3,1))', 72], ['EXPAND(A1:B3,1)', '#VALUE!']],
