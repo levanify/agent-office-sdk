@@ -44,6 +44,26 @@ try {
   await waitForInput(30)
   await page.evaluate(() => globalThis.host.undo())
   await waitForInput(20)
+  const openFormula = async (label) => {
+    await press('Formulas')
+    await page.getByText(label, { exact: true }).click()
+  }
+  await openFormula('How this file calculates')
+  await page.getByLabel('Random seed').fill('37')
+  await press('Save')
+  await page.waitForFunction(() => globalThis.host.server().calculation.random === 37)
+  const fixed = async (formula, result) => {
+    await openFormula('Fixed array formula')
+    await page.getByLabel('Result range').fill('E1:F1')
+    await page.getByLabel('Array formula', { exact: true }).fill(formula)
+    await press('Apply array')
+    await page.waitForFunction((value) => {
+      const sheet = globalThis.host.server().sheets[0]
+      return sheet.cell(sheet.rows.keyAt(1), sheet.columns.keyAt(6))?.result?.value === value
+    }, result)
+  }
+  await fixed('=A1:B1*2', 10)
+  await fixed('=A1:B1*3', 15)
   deepStrictEqual(errors, [])
-  process.stdout.write('Chrome passed capture, compare, restore, undo and removal of a two-input scenario, plus Goal Seek and undo.\n')
+  process.stdout.write('Chrome passed capture, compare, restore, undo and removal of a two-input scenario, Goal Seek and undo, changing the random seed and replacing a fixed array.\n')
 } finally { await server.close() }

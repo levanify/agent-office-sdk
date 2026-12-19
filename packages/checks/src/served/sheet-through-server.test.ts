@@ -153,6 +153,37 @@ describe('a spreadsheet on the real server', () => {
     await mcp.do('undo', { of: [idIn(clear, 'change')] })
     expect((await values(http))[0]?.[0]).toBe('#SPILL!')
   })
+  it('N05 E03 restores a replaced formula and its calculated value in the same undo', async () => {
+    const agent = await agentOf(acme.boss), http = overHttp(agent, origin).caller
+    const id = idIn(await http.do('create', { type: 'spreadsheet', title: 'Restore' }))
+    const write = (formula: string) => http.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[formula]] }])
+    await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!B1', values: [['=A1+1']] }])
+    await write('=2*7')
+    const changed = await write('=3*9')
+    await http.do('undo', { of: [idIn(changed, 'change')] })
+    expect((await http.read(id, { place: 'Sheet1!A1:B1' }))['cells']).toEqual([[{ state: 'calculated', formula: '=2*7', value: 14 }, { state: 'calculated', formula: '=A1+1', value: 15 }]])
+  })
+  it('N05 S10 replaces a fixed matrix over MCP, refuses edits to one result and undoes the change through HTTP', async () => {
+    const agent = await agentOf(acme.boss), http = overHttp(agent, origin).caller, mcp = overMcp(agent, origin)
+    const id = idIn(await http.do('create', { type: 'spreadsheet', title: 'Matrix' }))
+    const fixed = { edit: 'setArrayFormula', range: 'Sheet1!C1:D2', formula: '=A1:B2*2' }
+    await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[1, 2], [3, 4]] }, fixed])
+    const read = async (caller: Caller) => listIn(await caller.read(id, { place: fixed.range }), 'cells', z.array(Any)).flat().map((c) => c['value'])
+    expect(await read(mcp)).toEqual([2, 4, 6, 8])
+    const viewer = await agentOf(acme.boss, true)
+    const look = await mcp.do('fetch', { id, what: 'edits', place: 'setArrayFormula' })
+    expect(look['edits']).toMatchObject([{ name: 'setArrayFormula' }])
+    expect(await overHttp(viewer, origin).caller.tryEdit(id, [fixed])).toMatchObject({ refused: 'not_allowed' })
+    const input = { id, changeId: mcp.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], baseRevision: numberIn(look), edits: [{ ...fixed, formula: '=A1:B2*3' }] }
+    const denied = await askMcp(origin, viewer.key, 'tools/call', { name: 'edit', arguments: input })
+    expect(denied.json).toMatchObject({ error: { code: -32602, message: saying('There is no tool called edit') } })
+    expect(await http.tryEdit(id, [{ edit: 'setCells', at: 'Sheet1!D1', values: [[0]] }])).toMatchObject({ refused: 'part_of_array' })
+    const changed = good(await mcp.send('edit', input))
+    expect(good(await http.send('edit', input))['change']).toBe(idIn(changed, 'change'))
+    expect(await read(http)).toEqual([3, 6, 9, 12])
+    await http.do('undo', { of: [idIn(changed, 'change')] })
+    expect(await read(mcp)).toEqual([2, 4, 6, 8])
+  })
   it('N05 E03 redraws a generated matrix over MCP and reproduces the original seed over HTTP', async () => {
     const agent = await agentOf(acme.boss), http = overHttp(agent, origin).caller, mcp = overMcp(agent, origin)
     const id = idIn(await http.do('create', { type: 'spreadsheet', title: 'Seeded inputs' }))
