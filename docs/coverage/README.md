@@ -11,3 +11,11 @@ The baseline has 94 implemented, 56 partial and 256 missing operations. The sepa
 ## Current work
 
 R1 (F11, SH-68 and SH-73) comes first, then R2 (SH-46), R3 and R4. Reproduce selection of 500 inputs in a workbook with 501 eligible inputs. Verify signed notes, revision checks, undo and the remaining stale input.
+
+### R1 · F11 · 206f1c6 → 9eee9ea
+
+The generated XLSX in `what-a-download-says.test.ts` reproduced confirmation of input 501. After the repair only 500 inputs received approval. B501 and B502 remained stale. The sheet calculator, confirmation edit and writer, server edit and download actions, core fields and React papers and download dialog changed. All 22 focused tests passed, including `copies-to-refresh.test.ts` and `numbers-that-still-hold.test.ts`. Public compatibility passed. Inspection reuses a single export within a server process for up to 100,000 warnings. Larger lists use the original export path. Selection applies to the displayed page. Multi-page selections, issuing bytes only after review and native Excel evidence remain open.
+
+### R2 · L05 · 2e5d518 → d24e5ff
+
+The 61st dependency and 2,001st formula were omitted. The sheet read and trace panel, public fetch reply and server fetch now retain an ordered traversal and report a continuation, including for an empty filtered page. All 39 focused tests passed across `complete-trace.test.ts`, `sources-of-ranges.test.ts` and `where-numbers-come-from.test.ts`. Continuations are local to a server process, expire after five minutes and reject changed revisions and filter changes. The 4,096-visit budget does not yet limit initial collection of large sparse ranges. CLI, watch lists and a generated graph comparison remain open.

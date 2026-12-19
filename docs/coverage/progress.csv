@@ -44,7 +44,7 @@ SH-42,Cash flows and returns,F2,Implemented,unassessed,unassessed,unassessed,una
 SH-43,Units and complex numbers,F3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-44,Reusable functions,F1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-45,Cycle convergence,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-46,Trace and watch,R2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-46,Trace and watch,R2,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R2,"Test arbitrary graph traversal, sparse memory limits, watch lists and CLI"
 SH-47,Linked workbook refresh,F4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-48,Registered functions,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-49,Pivot definition,S3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
@@ -66,12 +66,12 @@ SH-64,Cell discussions,L1,Implemented,unassessed,unassessed,unassessed,unassesse
 SH-65,Plain notes,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-66,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-67,Disconnected edits,L2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-SH-68,Value provenance,L2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-68,Value provenance,L2,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R1,Qualify sparse input confirmation with native Excel and large multi-page selections
 SH-69,Workbook structure rules,S2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-70,Tab protection,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-71,Cell permissions,S2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-72,Encrypted workbooks,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SH-73,XLSX exchange,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-73,XLSX exchange,X1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R1,Qualify sparse input confirmation with native Excel and large multi-page selections
 SH-74,XLS reader,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-75,XLS writer,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-76,CSV and TSV,X2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
