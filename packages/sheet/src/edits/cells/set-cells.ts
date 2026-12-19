@@ -29,7 +29,7 @@ export const setCells = defineEdit<WorkbookReader, Workbook>()({
   check: (book, { sheet, writes, linksMayGo }) => saysNo(whyNotWrite(book, sheet, writes, { linksMayGo })),
   touches: (book, { sheet, writes }) => {
     const touches = new Touches(book)
-    touches.contents(sheet, writes.map((w) => coming(w.row, w.column, w.content)))
+    touches.contents(sheet, writes.map((w) => coming(w.row, w.column, w.content)), 'may grow')
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },
   apply: (book, { sheet, writes }) => undoable(book, (to) => {

@@ -1,10 +1,11 @@
 import type { Box } from '../model/address.ts'
-import { areaIn, boxIn, contains, crosses, meet, shifted } from '../model/boxes.ts'
+import { areaIn, boxIn, contains, meet, shifted } from '../model/boxes.ts'
 import type { Area, Cell, StoredFormula } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
 import { RuleId } from '../model/ids.ts'
 import { loadFormula, moveFormula, storeFormula } from '../calculator/formula-text.ts'
-import type { WorkbookReader } from '../model/workbook.ts'
+import { commentOn, commentStays } from '../model/comment-place.ts'
+import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { filledIn, type Here } from './edit-parts.ts'
 import { heldOn, overwritten, whyNoRoom, type Held } from './kept-apart.ts'
 import type { Pasted } from './paste.ts'
@@ -25,17 +26,23 @@ export function clearParts(to: Recording, id: SheetId, target: Box, what: { read
   to.part(id, 'links', each(parts.links, (link) => (out(link.area) ? undefined : link)))
   to.part(id, 'notes', each(parts.notes, (note) => (out({ fromRow: note.row, toRow: note.row, fromColumn: note.column, toColumn: note.column }) ? undefined : note)))
 }
+export function whyTwoRemarks(book: WorkbookReader, { sheet: from, box: source }: Here, there: SheetReader, rows: number, columns: number): WhyNot<'in_the_way'> | undefined {
+  for (const note of from.parts.notes) {
+    const row = from.rows.positionOf(note.row), column = from.columns.positionOf(note.column)
+    if (row === undefined || column === undefined || !contains(source, { fromRow: row, toRow: row, fromColumn: column, toColumn: column })) continue
+    const spot = { row: there.rows.keyAt(row + rows), column: there.columns.keyAt(column + columns) }, comment = spot.row === undefined || spot.column === undefined ? undefined : commentOn(book, { sheet: there.id, row: spot.row, column: spot.column })
+    if (spot.row !== undefined && spot.column !== undefined && comment !== undefined) return { reason: 'in_the_way', message: `A note comes along. ${commentStays(spotName(there, { row: spot.row, column: spot.column }), comment)}` }
+  }
+  return undefined
+}
 export function whyNotArrive(book: WorkbookReader, { sheet: from, box: source }: Here, { sheet, writes }: Pasted, bring: { readonly notes: boolean; readonly blocks: readonly Area[] } | undefined): WhyNot<'in_the_way' | 'covered'> | undefined {
   const there = book.sheet(sheet), targets = there === undefined ? [] : (bring?.blocks ?? []).flatMap((b) => boxIn(there, b) ?? []), merges = bring === undefined ? [] : from.parts.merges.flatMap((m) => boxIn(from, m) ?? []).filter((m) => contains(source, m))
   if (there === undefined) return undefined
   const coming = targets.flatMap((t) => merges.map((m) => shifted(m, t.fromRow - source.fromRow, t.fromColumn - source.fromColumn)))
   const staying = (): readonly Held[] => targets.reduce((held, target) => (bring?.notes === true ? overwritten(held, target) : held.filter((h) => h.kind !== 'merge' || !contains(target, h.box))), heldOn(there))
   const hidden = bring?.notes === true ? undefined : coming.flatMap((m) => [...filledIn(there, m)].filter(({ row, column, at }) => (at.row !== m.fromRow || at.column !== m.fromColumn) && isFilled(there.cell(row, column))))[0]
-  return whyNoRoom(there, writes, coming, staying) ?? (hidden === undefined ? undefined : { reason: 'covered', message: `${spotName(there, hidden)} is filled, and the merged cell that is copied would cover it. Empty it first` })
-}
-export function bringsAreas({ sheet, box: source }: Here, whole: boolean): boolean {
-  const { merges, formatRules, inputRules, links } = sheet.parts, near = (area: Area): boolean => { const box = boxIn(sheet, area); return box !== undefined && crosses(box, source) }
-  return merges.some(near) || formatRules.some((r) => r.areas.some(near)) || whole && (inputRules.some((r) => r.areas.some(near)) || links.some((l) => near(l.area)))
+  const remarks = bring?.notes === true ? targets.flatMap((t) => whyTwoRemarks(book, { sheet: from, box: source }, there, t.fromRow - source.fromRow, t.fromColumn - source.fromColumn) ?? [])[0] : undefined
+  return remarks ?? whyNoRoom(there, writes, coming, staying) ?? (hidden === undefined ? undefined : { reason: 'covered', message: `${spotName(there, hidden)} is filled, and the merged cell that is copied would cover it. Empty it first` })
 }
 export function partsArrive(to: Recording, { from, to: onto, source, rows, columns, seed = 'm' }: Arriving, what: { readonly rules: boolean; readonly notes: boolean } = { rules: true, notes: true }): void {
   const here = to.sheet(from), there = to.sheet(onto), { parts } = here, target = shifted(source, rows, columns)

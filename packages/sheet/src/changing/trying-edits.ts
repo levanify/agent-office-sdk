@@ -28,7 +28,7 @@ export function bothClash(start: OpenSheet, one: Asked, other: Asked): readonly 
 export function unlikeOrders(start: OpenSheet, ones: readonly Asked[], others: readonly Asked[]): readonly string[] {
   const bytes = start.save(), asked = (edits: readonly Asked[], n: number): readonly (readonly [string, Recorded])[] => edits.flatMap((edit) => { const tried = openSheet(bytes).request([edit], contextOf(`u_${n}`, `w${n}x`), atNine); return 'refusal' in tried ? [] : [[JSON.stringify(edit), tried] as const] })
   const second = asked(others, 2), reading = openSheet(bytes)
-  const ends = (order: readonly Recorded[]): string | undefined => { const copy = openSheet(bytes); return order.some((change) => 'refusal' in copy.accept(change.edits, atNine)) ? undefined : seenText(copy.reader) }
+  const ends = (order: readonly Recorded[]): string | undefined => { const copy = openSheet(bytes); return order.some((change) => 'refusal' in copy.accept(change.edits, atNine)) ? undefined : seenText(copy.reader, 'without looks') }
   return asked(ones, 1).flatMap(([one, first]) => second.flatMap(([other, then]) => {
     if (reading.clashes(first.touched, then.touched) || reading.clashes(then.touched, first.touched)) return []
     const here = ends([first, then]), there = ends([then, first])

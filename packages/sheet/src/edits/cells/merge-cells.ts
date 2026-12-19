@@ -23,7 +23,7 @@ export const mergeCells = defineEdit<WorkbookReader, Workbook>()({
   check: (book, { sheet, area, how, contentMayGo, linksMayGo }) => within(hereOf(book, sheet, area), 'That range', (here) => saysNo(whyNotMerge(book, here, how, { contentMayGo, linksMayGo }))),
   touches: (book, { sheet, area, how }) => {
     const here = hereOf(book, sheet, area), touches = new Touches(book)
-    if (here !== undefined) { touches.boxes(here.sheet, [here.box, ...mergesOver(here)], 'writes', 'format'); touches.boxes(here.sheet, emptiedBy(here, how), 'writes', 'content'); if (how !== 'split') touches.contents(sheet, mergeSpots(here, how).map((s) => coming(s.row, s.column, undefined))) }
+    if (here !== undefined) { touches.boxes(here.sheet, [here.box, ...mergesOver(here)], 'writes', 'format'); touches.boxes(here.sheet, emptiedBy(here, how), 'writes', 'content'); if (how === 'across') touches.boxes(here.sheet, [here.box], 'uses', 'existence'); if (how !== 'split') touches.contents(sheet, mergeSpots(here, how).map((s) => coming(s.row, s.column, undefined))) }
     return touches.done({ uses: placeFrom(sheet), what: 'existence' })
   },
   apply: (book, { sheet, area, how }) => undoable(book, (to) => { const here = hereOf(book, sheet, area); if (here !== undefined) { if (how === 'split') splitIn(to, sheet, here.box); else mergeInto(to, here, how) } }),

@@ -9,6 +9,7 @@ import { keptSize } from './kept-size.ts'
 import { amount } from './lasting.ts'
 import type { Recording } from './recording.ts'
 import { fillColumns } from './put-writes.ts'
+import { namesAdded, wantedHeading } from './heading-names.ts'
 import { edgesOpened } from './table-growth.ts'
 import { coming, Touches, type Coming } from './touching.ts'
 import type { Write } from './writes.ts'
@@ -65,12 +66,13 @@ export function openingRows(book: WorkbookReader, id: SheetId, before: RowKey, w
   touches.formulas(id, comingIn(writes).flatMap((c) => c.formula ?? []))
   return touches.done({ uses: placeFrom(id), what: 'existence' })
 }
-export function openingColumns(book: WorkbookReader, id: SheetId, before: ColumnKey, writes: readonly Write[]): NonEmpty<Touch> {
+export function openingColumns(book: WorkbookReader, id: SheetId, before: ColumnKey, columns: readonly ColumnKey[], writes: readonly Write[]): NonEmpty<Touch> {
   const touches = new Touches(book), sheet = book.sheet(id), gap = sheet === undefined ? undefined : columnGap(sheet, before)
   if (sheet !== undefined && gap !== undefined) {
     const { left, right, at } = gap, filled = [...new Set(numbers(writes).map((w) => w.row))], places = filled.map((r) => sheet.rows.positionOf(r) ?? 0)
     touches.tables(sheet, (box) => box.fromColumn < at && box.toColumn + 1 >= at)
     touches.boxes(sheet, edgesOpened(sheet, at, 'columns'), 'uses', 'content')
+    for (const { table, box } of tableBoxes(sheet)) if (at > box.fromColumn && at <= box.toColumn) touches.headings(table, namesAdded(table, columns.map((column) => { const own = writes.find((w) => w.row === table.area.fromRow && w.column === column); return own === undefined || !table.headings ? '' : wantedHeading(own.content) })).flatMap((given) => given.tried))
     touches.opens(left === undefined ? 'start' : placeOfColumns(id, left), right === undefined ? 'end' : placeOfColumns(id, right))
     for (const total of reachOf(book).totalsOver(sheet.id, places.map((r) => ({ fromRow: r, toRow: r, fromColumn: at - 1, toColumn: at })), 'across')) touches.joins(placeOfCell(total.sheet, total.row, total.column))
     for (const row of filled) for (const column of [left, right]) if (column !== undefined) touches.uses(placeOfCell(id, row, column), 'meaning')

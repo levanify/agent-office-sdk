@@ -7,15 +7,17 @@ import { shownValue, type Cell, type Formula, type Scalar } from '../model/cell.
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import { isWord, meaningOf } from '../model/meaning-of-words.ts'
 import { layoutIn } from '../model/meaning.ts'
-import { placeFromCorner, placeOfArea, placeOfCell, placeOfNotes, placeOfNumbers, placeOfTable } from '../model/place.ts'
+import { placeFromCorner, placeOfArea, placeOfCell, placeOfHeading, placeOfNotes, placeOfNumbers, placeOfTable } from '../model/place.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { Home, Reached } from '../model/kept-reach.ts'
 import { reachOf } from './reach-of-formulas.ts'
 import type { Content } from './step.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
-import { Arriving, edgesClosed, readByGrowth } from './table-growth.ts'
+import { Arriving, edgesClosed, growthsBy, tablesBeside } from './table-growth.ts'
 import type { Looks } from './paste.ts'
+import { headingText, namesAdded, namesWritten, wantedHeading } from './heading-names.ts'
+import type { Table } from '../model/sheet-parts.ts'
 
 export interface Coming { readonly row: RowKey; readonly column: ColumnKey; readonly typed: Scalar; readonly formula: Formula | undefined; readonly spilledFrom?: Cell['spilledFrom'] }
 export const coming = (row: RowKey, column: ColumnKey, content: Content | undefined): Coming => ({ row, column, typed: content?.typed ?? null, formula: content?.formula === undefined ? undefined : loadFormula(content.formula), spilledFrom: content?.spilledFrom })
@@ -46,14 +48,24 @@ export class Touches {
     return some([...seen.values()]) ?? [otherwise]
   }
 
-  readonly contents = (id: SheetId, list: readonly Coming[]): void => {
+  readonly headings = (table: Table, names: readonly string[], way: 'writes' | 'uses' = 'writes'): void => { for (const name of names) this[way](placeOfHeading(table.id, name), 'content') }
+  readonly contents = (id: SheetId, list: readonly Coming[], tables: 'stay' | 'may grow' = 'stay'): void => {
     const sheet = this.#book.sheet(id)
     if (sheet === undefined) return
     const at = list.flatMap((c) => { const row = sheet.rows.positionOf(c.row), column = sheet.columns.positionOf(c.column); return row === undefined || column === undefined ? [] : [{ ...c, at: { fromRow: row, toRow: row, fromColumn: column, toColumn: column }, was: sheet.cell(c.row, c.column) }] })
     this.boxes(sheet, at.map((c) => c.at), 'writes', 'content')
     if (at.length < list.length) this.formulas(id, list.flatMap((c) => (c.formula === undefined || sheet.rows.positionOf(c.row) !== undefined && sheet.columns.positionOf(c.column) !== undefined ? [] : [c.formula])))
     this.tables(sheet, (box) => at.some((c) => crosses(c.at, { ...box, toRow: box.fromRow }) || crosses(c.at, { ...box, fromRow: box.toRow + 1, toRow: box.toRow + 1 }) || crosses(c.at, { ...box, fromColumn: box.toColumn + 1, toColumn: box.toColumn + 1 })))
-    if (sheet.parts.tables.length > 0) this.boxes(sheet, readByGrowth(sheet, new Arriving(sheet, list.map((c) => ({ ...c, filled: c.typed !== null || c.formula !== undefined })))), 'uses', 'content')
+    if (tables === 'stay') for (const table of tablesBeside(sheet, at.filter((c) => c.typed !== null || c.formula !== undefined).map((c) => c.at))) this.writes(placeOfTable(id, table), 'meaning')
+    for (const table of sheet.parts.tables) {
+      const written = new Map(table.headings ? list.flatMap((c) => (c.row === table.area.fromRow ? [[c.column, wantedHeading(c)] as const] : [])) : [])
+      for (const [column, { tried }] of namesWritten(table, written)) this.headings(table, [...tried, ...table.columns.flatMap((c) => (c.column === column ? [c.name] : []))])
+    }
+    if (tables === 'may grow' && sheet.parts.tables.length > 0) for (const { table, read, columns } of growthsBy(sheet, new Arriving(sheet, list.map((c) => ({ ...c, filled: c.typed !== null || c.formula !== undefined }))))) {
+      this.boxes(sheet, read, 'uses', 'content')
+      const wanted = columns.map((column) => { const own = list.find((c) => c.row === table.area.fromRow && c.column === column); return table.headings ? own === undefined ? headingText(sheet.cell(table.area.fromRow, column)) : wantedHeading(own) : '' })
+      this.headings(table, namesAdded(table, wanted).flatMap((given) => given.tried), 'uses')
+    }
     this.boxes(sheet, at.filter(counts).map((c) => c.at), 'uses', 'meaning')
     this.#comeOrGo(sheet, at.filter((c) => counts(c) !== counts(c.was) || spills(c) || spills(c.was)).map((c) => c.at))
     this.formulas(id, at.flatMap((c) => (c.formula === undefined ? [] : [c.formula])))
@@ -123,6 +135,7 @@ export class Touches {
     }
     for (const box of compact(doomed)) { const area = areaIn(sheet, box); if (area !== undefined) this.writes(placeOfArea(id, area, way), 'existence') }
     this.boxes(sheet, edgesClosed(sheet, doomed, way), 'uses', 'content')
+    if (way === 'columns') for (const table of sheet.parts.tables) this.headings(table, table.columns.flatMap((c) => { const at = sheet.columns.positionOf(c.column) ?? 0; return doomed.some((d) => at >= d.fromColumn && at <= d.toColumn) ? [c.name] : [] }))
     this.#comeOrGo(sheet, numbers)
     for (const { formula, ...cell } of formulas) this.#added(id, [formula], cell)
     this.#words(sheet, words)

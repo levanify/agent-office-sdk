@@ -1,13 +1,12 @@
 import { loadFormula, moveFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
 import { boxIn, span } from '../model/boxes.ts'
-import { shownValue, type Cell, type Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
 import type { Table } from '../model/sheet-parts.ts'
 import type { CellStyle } from '../model/style.ts'
-import { freeHeading, tableBox, tableBoxes, uniqueName } from '../model/table-area.ts'
+import { tableBox, tableBoxes } from '../model/table-area.ts'
 import type { SheetReader } from '../model/workbook.ts'
-import { generalText } from '../values/reading.ts'
+import { headingText, namesAdded, namesWritten, wantedHeading } from './heading-names.ts'
 import { words } from './lasting.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import type { Recording } from './recording.ts'
@@ -18,7 +17,6 @@ import type { Write } from './writes.ts'
 import type { Spot } from './writing.ts'
 import { linksGo } from './links-go.ts'
 
-const asText = (value: Scalar): string => (value === null ? '' : typeof value === 'number' ? generalText(value) : typeof value === 'boolean' ? (value ? 'TRUE' : 'FALSE') : typeof value === 'object' ? value.error : value)
 function styleFor(to: Recording, id: SheetId, { row, column, look, content }: Write): number | undefined {
   const sheet = to.sheet(id), number = sheet.cell(row, column)?.style ?? inheritedStyle(sheet, row, column), style = to.book.style(number)
   const next: CellStyle = look === 'text' ? { ...style, quoted: true }
@@ -42,16 +40,12 @@ const boxesOf = (sheet: SheetReader, spots: readonly Spot[]): readonly Box[] => 
 const headingsIn = (sheet: SheetReader): ReadonlySet<string> => new Set(sheet.parts.tables.flatMap((t) => (t.headings ? t.columns.map((c) => `${t.area.fromRow}/${c.column}`) : [])))
 function putHeadings(to: Recording, id: SheetId, writes: readonly Write[]): void {
   for (const table of to.sheet(id).parts.tables) {
-    const own = new Map(table.headings ? writes.flatMap((w) => (w.row === table.area.fromRow && table.columns.some((c) => c.column === w.column) ? [[w.column, w.content] as const] : [])) : [])
+    const own = new Map(table.headings ? writes.flatMap((w) => (w.row === table.area.fromRow && table.columns.some((c) => c.column === w.column) ? [[w.column, wantedHeading(w.content)] as const] : [])) : []), renamed = new Map<string, string>()
     if (own.size === 0) continue
-    const taken: string[] = table.columns.filter((c) => !own.has(c.column)).map((c) => c.name), renamed = new Map<string, string>()
-    const columns = table.columns.map((c) => {
-      const content = own.get(c.column)
-      if (content === undefined) return c
-      const wanted = content.formula === undefined ? asText(content.typed ?? null).trim() : '', name = wanted === '' ? freeHeading(taken) : uniqueName(wanted, taken)
-      taken.push(name)
-      to.content(id, table.area.fromRow, c.column, { typed: name })
-      if (name === c.name) return c
+    const given = namesWritten(table, own), columns = table.columns.map((c) => {
+      const name = given.get(c.column)?.name
+      if (name !== undefined) to.content(id, table.area.fromRow, c.column, { typed: name })
+      if (name === undefined || name === c.name) return c
       renamed.set(c.name, name)
       return { ...c, name: words(name) }
     })
@@ -60,8 +54,6 @@ function putHeadings(to: Recording, id: SheetId, writes: readonly Write[]): void
     renameHeadings(to, table.name, renamed)
   }
 }
-export const headingText = (cell: Cell | undefined): string => asText(shownValue(cell)).trim()
-
 const changeTable = (to: Recording, id: SheetId, next: Table): void => { to.part(id, 'tables', to.sheet(id).parts.tables.map((t) => (t.id === next.id ? next : t))) }
 export function growTables(to: Recording, id: SheetId, arriving: Arriving): void {
   const sheet = to.sheet(id)
@@ -78,9 +70,9 @@ function growDown(to: Recording, id: SheetId, table: Table, row: number): void {
   fillColumns(to, id, table, [key])
 }
 function growRight(to: Recording, id: SheetId, table: Table, column: number): void {
-  const sheet = to.sheet(id), key = sheet.columns.keyAt(column), names = table.columns.map((c) => c.name)
+  const sheet = to.sheet(id), key = sheet.columns.keyAt(column)
   if (key === undefined) return
-  const said = table.headings ? headingText(sheet.cell(table.area.fromRow, key)) : '', name = said === '' ? freeHeading(names) : uniqueName(said, names)
+  const [given] = namesAdded(table, [table.headings ? headingText(sheet.cell(table.area.fromRow, key)) : '']), name = given?.name ?? ''
   changeTable(to, id, { ...table, area: { ...table.area, toColumn: key }, columns: [...table.columns, { column: key, name: words(name) }], ...(table.filter === undefined ? {} : { filter: { ...table.filter, area: { ...table.filter.area, toColumn: key } } }) })
   if (table.headings) to.content(id, table.area.fromRow, key, { typed: name })
 }
@@ -104,12 +96,8 @@ export function headColumns(to: Recording, id: SheetId, columns: readonly Column
   for (const { table, box } of tableBoxes(sheet)) {
     const own = columns.filter((c) => { const at = sheet.columns.positionOf(c) ?? 0; return at > box.fromColumn && at < box.toColumn })
     if (own.length === 0) continue
-    const names = table.columns.map((c) => c.name.toString()), added = own.map((column) => {
-      const said = table.headings ? headingText(sheet.cell(table.area.fromRow, column)) : '', name = said === '' ? freeHeading(names) : uniqueName(said, names)
-      names.push(name)
-      if (table.headings) to.content(id, table.area.fromRow, column, { typed: name })
-      return { column, name: words(name) }
-    })
+    const given = namesAdded(table, own.map((column) => (table.headings ? headingText(sheet.cell(table.area.fromRow, column)) : ''))), added = own.map((column, i) => ({ column, name: words(given[i]?.name ?? '') }))
+    if (table.headings) for (const { column, name } of added) to.content(id, table.area.fromRow, column, { typed: name })
     const at = (key: ColumnKey): number => sheet.columns.positionOf(key) ?? 0
     changeTable(to, id, { ...table, columns: [...table.columns, ...added].sort((a, b) => at(a.column) - at(b.column)) })
   }

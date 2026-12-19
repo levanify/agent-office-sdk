@@ -5,7 +5,7 @@ import { CellAddress, LinksMayGo, RangeAddress } from '../../changing/inputs.ts'
 import { mayGo } from '../../changing/cited-again.ts'
 import { MayGo } from '../../changing/links-may-go.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
-import { partsArrive } from '../../changing/parts-arrive.ts'
+import { partsArrive, whyTwoRemarks } from '../../changing/parts-arrive.ts'
 import { linksGo } from '../../changing/links-go.ts'
 import { moveWay, shiftCells } from '../../changing/shift-cells.ts'
 import { moveTouches, whyNotMoveCells } from '../../changing/shift-checks.ts'
@@ -37,7 +37,7 @@ export const moveCells = defineEdit<WorkbookReader, Workbook>()({
     if (here === undefined || there === undefined) return missing('A cell of this move')
     const rows = there.box.fromRow - here.box.fromRow, columns = there.box.fromColumn - here.box.fromColumn, target = shifted(here.box, rows, columns), way = moveWay(here.box, rows, columns, from !== to)
     const own = (at: { readonly row: RowKey; readonly column: ColumnKey }): boolean => from === to && contains(here.box, { fromRow: here.sheet.rows.positionOf(at.row) ?? 0, toRow: here.sheet.rows.positionOf(at.row) ?? 0, fromColumn: here.sheet.columns.positionOf(at.column) ?? 0, toColumn: here.sheet.columns.positionOf(at.column) ?? 0 })
-    return saysNo(whyNotMoveCells(book, here.sheet, there.sheet, here.box, way, target) ?? whyLocked(book, here.sheet, spotsIn(here.sheet, here.box)) ?? whyNotWrite(book, to, spotsIn(there.sheet, target).filter((s) => !own(s)), { linksMayGo }))
+    return saysNo((from === to ? undefined : whyTwoRemarks(book, here, there.sheet, rows, columns)) ?? whyNotMoveCells(book, here.sheet, there.sheet, here.box, way, target) ?? whyLocked(book, here.sheet, spotsIn(here.sheet, here.box)) ?? whyNotWrite(book, to, spotsIn(there.sheet, target).filter((s) => !own(s)), { linksMayGo }))
   },
   touches: (book, { from, area, to, row, column }) => {
     const here = hereOf(book, from, area), there = hereOf(book, to, { fromRow: row, toRow: row, fromColumn: column, toColumn: column })

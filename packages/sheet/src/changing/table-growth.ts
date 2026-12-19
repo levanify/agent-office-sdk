@@ -1,6 +1,7 @@
 import type { Box } from '../model/address.ts'
-import { minus, span } from '../model/boxes.ts'
+import { crosses, minus, span } from '../model/boxes.ts'
 import type { Cell } from '../model/cell.ts'
+import type { ColumnKey } from '../model/ids.ts'
 import type { Table } from '../model/sheet-parts.ts'
 import { addAll } from '../model/extremes.ts'
 import { tableBoxes } from '../model/table-area.ts'
@@ -39,6 +40,7 @@ const under = (box: Box): Box => ({ ...box, fromRow: box.toRow + 1, toRow: box.t
 const beside = (box: Box): Box => ({ ...box, fromColumn: box.toColumn + 1, toColumn: box.toColumn + 1 })
 const edges = (box: Box, totals: boolean): readonly Box[] => [...(totals ? [] : [under(box)]), beside(box)]
 export const newEdges = (box: Box, was: Box | undefined, totals: boolean): readonly Box[] => edges(box, totals).flatMap((line) => (was === undefined ? [] : edges(was, totals)).reduce<readonly Box[]>((left, old) => left.flatMap((part) => minus(part, old)), [line]))
+export const tablesBeside = (sheet: SheetReader, boxes: readonly Box[]): readonly Table['id'][] => tableBoxes(sheet).flatMap(({ table, box }) => (edges(box, table.totals).some((line) => boxes.some((b) => crosses(line, b))) ? [table.id] : []))
 export const edgesOpened = (sheet: SheetReader, at: number, way: 'rows' | 'columns'): readonly Box[] => tableBoxes(sheet).flatMap(({ table, box }) => (way === 'rows' ? (table.totals || at !== box.toRow + 1 ? [] : [under(box)]) : at > box.fromColumn && at <= box.toColumn + 1 ? [beside(box)] : []))
 const firstLeft = (from: number, lines: readonly (readonly [number, number])[]): number => [...lines].sort(([a], [b]) => a - b).reduce((at, [first, last]) => (within(at, first, last) ? last + 1 : at), from)
 export const edgesClosed = (sheet: SheetReader, doomed: readonly Box[], way: 'rows' | 'columns'): readonly Box[] => tableBoxes(sheet).flatMap(({ table, box }) => {
@@ -59,14 +61,16 @@ export function growthOf(sheet: SheetReader, table: Table, box: Box, arriving: A
   }
   return { next: undefined, stopped }
 }
-export const readByGrowth = (sheet: SheetReader, arriving: Arriving): readonly Box[] => tableBoxes(sheet).flatMap(({ table, box }) => {
-  const read: Box[] = []
+export interface GrownTable { readonly table: Table; readonly read: readonly Box[]; readonly columns: readonly ColumnKey[] }
+export const growthsBy = (sheet: SheetReader, arriving: Arriving): readonly GrownTable[] => tableBoxes(sheet).map(({ table, box }) => {
+  const read: Box[] = [], columns: ColumnKey[] = []
   let now = box
   for (;;) {
     const { next, stopped } = growthOf(sheet, table, now, arriving)
     addAll(read, stopped)
-    if (next === undefined) return read
-    const { line } = next
+    if (next === undefined) return { table, read, columns }
+    const { line } = next, added = next.way === 'right' ? sheet.columns.keyAt(line.fromColumn) : undefined
+    if (added !== undefined) columns.push(added)
     if (next.way === 'right' && table.headings) read.push({ ...line, toRow: line.fromRow })
     if (next.way === 'down') for (const { column, formula } of table.columns) { const at = formula === undefined ? undefined : sheet.columns.positionOf(column); if (at !== undefined) read.push({ ...line, fromColumn: at, toColumn: at }) }
     addAll(read, newEdges(next.box, now, table.totals))

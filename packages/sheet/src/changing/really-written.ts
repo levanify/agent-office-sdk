@@ -85,13 +85,14 @@ const numbersIn = (book: WorkbookReader): ReadonlyMap<string, number> => {
 }
 export function lostElsewhere({ edit, before, after }: Happened): readonly string[] {
   if (namesByContent.has(edit.edit)) return []
-  const places = namedBy(edit, before.reader), was = numbersIn(before.reader), is = numbersIn(after.reader), spared = new Map<string, string[]>()
+  const places = namedBy(edit, before.reader), was = numbersIn(before.reader), is = numbersIn(after.reader), spared = new Map<string, string[]>(), asked = new Map<string, number>()
   for (const sheet of before.reader.sheets) for (const [row, line] of sheet.filledRows) for (const [column, cell] of line) {
     const now = after.reader.sheet(sheet.id), box = boxIn(sheet, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }), key = JSON.stringify(cell.typed)
-    if (cell.typed === null || cell.formula !== undefined || box === undefined || (is.get(key) ?? 0) >= (was.get(key) ?? 0) || places.some((p) => p.sheet === sheet.id && contains(p.box, box))) continue
+    if (cell.typed === null || cell.formula !== undefined || cell.spilledFrom !== undefined || box === undefined || (is.get(key) ?? 0) >= (was.get(key) ?? 0)) continue
+    if (places.some((p) => p.sheet === sheet.id && contains(p.box, box))) { asked.set(key, (asked.get(key) ?? 0) + 1); continue }
     if (now === undefined || now.rows.positionOf(row) === undefined || now.columns.positionOf(column) === undefined || different(constant(cell), constant(now.cell(row, column)))) spared.set(key, [...spared.get(key) ?? [], `${named(sheet, [row, column])} ${key}`])
   }
-  return [...spared.values()].flat()
+  return [...spared].flatMap(([key, spots]) => ((was.get(key) ?? 0) - (is.get(key) ?? 0) > (asked.get(key) ?? 0) ? spots : []))
 }
 const pairsOn = (book: WorkbookReader): readonly string[] => book.sheets.flatMap((sheet) => { const held = heldOn(sheet).filter((h) => h.kind !== 'spill'); return held.flatMap((one, i) => held.slice(i + 1).flatMap((other) => (crosses(one.box, other.box) && whyTogether(sheet, [one], [other]) !== undefined ? [`${sheet.name}: ${saidHeld(one)} over ${saidHeld(other)}`] : []))) })
 const saidHeld = ({ kind, name, box }: Held): string => `${kind} ${name ?? ''}${columnLetters(box.fromColumn)}${box.fromRow}:${columnLetters(box.toColumn)}${box.toRow}`

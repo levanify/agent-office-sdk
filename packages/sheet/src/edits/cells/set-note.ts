@@ -8,7 +8,7 @@ import { locateCell } from '../../changing/where.ts'
 import { spotName, whyProtected } from '../../changing/writing.ts'
 import { ColumnKey, RowKey, SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
-import { commentOn } from '../../model/comment-place.ts'
+import { commentOn, commentStays } from '../../model/comment-place.ts'
 import { placeOfCell, placeOfNote } from '../../model/place.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
@@ -21,7 +21,7 @@ export const setNote = defineEdit<WorkbookReader, Workbook>()({
   resolve: (book, { cell, text }, { author, authorName }) => { const found = locateCell(book, cell); return isRefusal(found) ? found : { sheet: found.sheet.id, row: found.area.fromRow, column: found.area.fromColumn, text: text === null ? null : words(text), by: words(authorName ?? author) } },
   check: (book, { sheet, row, column, text }) => within(hereOf(book, sheet, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }), 'That cell', (here) => {
     const comment = text === null ? undefined : commentOn(book, { sheet, row, column })
-    return saysNo<'not_allowed' | 'in_the_way'>(whyProtected(here.sheet, 'objects', 'changing notes') ?? (comment === undefined ? undefined : { reason: 'in_the_way', message: `${spotName(here.sheet, { row, column })} has the comment ${comment}, and Excel keeps either a note or a comment on a cell. Answer it with replyToComment, or delete it first with deleteComment` }))
+    return saysNo<'not_allowed' | 'in_the_way'>(whyProtected(here.sheet, 'objects', 'changing notes') ?? (comment === undefined ? undefined : { reason: 'in_the_way', message: commentStays(spotName(here.sheet, { row, column }), comment) }))
   }),
   touches: (_book, { sheet, row, column }) => [{ writes: placeOfNote(sheet, row, column), what: 'content' }, { uses: placeOfCell(sheet, row, column), what: 'existence' }],
   apply: (book, { sheet, row, column, text, by }) => undoable(book, (to) => {

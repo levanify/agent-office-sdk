@@ -12,7 +12,7 @@ import { whyNotShift } from '../../changing/holds-positions.ts'
 import { sheetComes } from '../../changing/sheet-spans.ts'
 import { SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
-import { placeOfName } from '../../model/place.ts'
+import { placeOfAllNotes, placeOfName } from '../../model/place.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
@@ -28,7 +28,7 @@ export const copySheet = defineEdit<WorkbookReader, Workbook>()({
     return { from, id: newSheetId(ids), name: words(name ?? freeName(book, book.sheet(from)?.name ?? sheet)), after, seed: words(seedFrom(ids)), ...(as === undefined ? {} : { as: words(as) }) }
   },
   check: (book, { from, name }) => { const on = book.sheet(from); return on === undefined ? missing('That sheet') : saysNo(whyNoCells(book, on) ?? whyNotName(book, name) ?? whyNotShift(book)) },
-  touches: (_book, { from, name, after }) => [{ uses: placeFrom(from), what: 'content' }, { uses: placeFrom(from), what: 'existence' }, { writes: placeOfName(name), what: 'content' }, sheetComes(after)],
+  touches: (_book, { from, name, after }) => [{ uses: placeFrom(from), what: 'content' }, { uses: placeOfAllNotes(from), what: 'content' }, { uses: placeOfAllNotes(from), what: 'format' }, { uses: placeFrom(from), what: 'existence' }, { writes: placeOfName(name), what: 'content' }, sheetComes(after)],
   apply: (book, { from, id, name, after, seed, as }) => undoable(book, (to) => { copyWhole(to, from, id, name, after, seed); if (as !== undefined) book.name({ as, kind: 'sheet', sheet: id, id }) }),
   example: { sheet: 'Revenue', name: 'Revenue copy' },
 })

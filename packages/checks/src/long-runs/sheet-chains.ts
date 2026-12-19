@@ -85,7 +85,7 @@ export function runStructureChain(turns: Turns, length: number, start: SheetStar
 }
 
 const ways = ({ edit }: RawEdit): string => /^(?:insert|delete)(Rows|Columns)$/.exec(edit)?.[1] ?? edit
-const orderIsTheirs = (one: RawEdit, other: RawEdit): boolean => [one.edit, other.edit].includes('copySheet') || /^(Rows|Columns)$/.test(ways(one)) && ways(one) === ways(other)
+const orderIsTheirs = (one: RawEdit, other: RawEdit): boolean => /^(Rows|Columns)$/.test(ways(one)) && ways(one) === ways(other)
 export function runTwoOnASheet(turns: Turns, length: number, start: SheetStart): SheetRan {
   const random = randomOver(turns), file = openSheet(start.bytes)
   let made = 0, refused = 0, apart = 0

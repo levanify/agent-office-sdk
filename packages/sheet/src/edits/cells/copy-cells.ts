@@ -5,7 +5,7 @@ import { LinksMayGo, OldIsFine, RangeAddress } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
 import { mayGo, writtenOn } from '../../changing/cited-again.ts'
 import { seedFrom } from '../../changing/new-keys.ts'
-import { bringsAreas, partsArrive, whyNotArrive } from '../../changing/parts-arrive.ts'
+import { partsArrive, whyNotArrive } from '../../changing/parts-arrive.ts'
 import { usesTaken, whyNotTaken } from '../../changing/became-values.ts'
 import { copied } from '../../changing/copied.ts'
 import { paste, Pasted } from '../../changing/paste.ts'
@@ -45,10 +45,10 @@ export const copyCells = defineEdit<WorkbookReader, Workbook>()({
     const touches = new Touches(book), here = hereOf(book, from, area), sheet = book.sheet(pasted.sheet)
     if (here !== undefined) for (const what of ['content', 'meaning', 'existence'] as const) touches.boxes(here.sheet, [here.box], 'uses', what)
     if (here !== undefined && bring !== undefined) { touches.linksAndRules(here.sheet, [here.box], 'uses'); if (bring.notes) touches.notes(here.sheet, [here.box], 'uses') }
-    touches.contents(pasted.sheet, pasted.writes.map((w) => coming(w.row, w.column, w.content)))
+    touches.contents(pasted.sheet, pasted.writes.map((w) => coming(w.row, w.column, w.content)), 'may grow')
     if (sheet !== undefined) touches.looks(sheet, pasted.looks)
     usesTaken(touches, book, pasted.taken)
-    if (sheet !== undefined && bring !== undefined) { const boxes = bring.blocks.flatMap((b) => boxIn(sheet, b) ?? []); touches.boxes(sheet, boxes, 'writes', 'format'); touches.linksAndRules(sheet, boxes); if (bring.notes) touches.notes(sheet, boxes); if (here !== undefined && bringsAreas(here, bring.notes)) touches.boxes(sheet, boxes, 'uses', 'existence') }
+    if (sheet !== undefined && bring !== undefined) { const boxes = bring.blocks.flatMap((b) => boxIn(sheet, b) ?? []); touches.boxes(sheet, boxes, 'writes', 'format'); touches.linksAndRules(sheet, boxes); if (bring.notes) touches.notes(sheet, boxes); touches.boxes(sheet, boxes, 'uses', 'existence') }
     return touches.done({ uses: placeFrom(from), what: 'existence' })
   },
   apply: (book, { from, area, pasted, bring }) => undoable(book, (to) => {

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { columnLetters, columnPosition, type Box } from '../model/address.ts'
 import type { ColumnKey } from '../model/ids.ts'
 import type { SheetReader } from '../model/workbook.ts'
-import { headingText } from './put-writes.ts'
+import { headingText } from './heading-names.ts'
 
 const compares = ['equal', 'notEqual', 'greaterThan', 'greaterThanOrEqual', 'lessThan', 'lessThanOrEqual'] as const
 export const FilterAsk = z.strictObject({

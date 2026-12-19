@@ -22,6 +22,7 @@ import { undoable } from '../undo/put-back.ts'
 
 const linkColour = 10, most = 1_000
 const isEmpty = (sheet: SheetReader, area: Area): boolean => { const cell = sheet.cell(area.fromRow, area.fromColumn); return cell === undefined || cell.typed === null && cell.formula === undefined && cell.spilledFrom === undefined }
+const mayShow = (sheet: SheetReader, area: Area): boolean => isEmpty(sheet, area) || sheet.cell(area.fromRow, area.fromColumn)?.spilledFrom !== undefined
 const looksLinked = ({ font }: CellStyle): boolean => font.underline === 'single' && font.colour !== undefined && 'theme' in font.colour && font.colour.theme === linkColour
 export const setHyperlink = defineEdit<WorkbookReader, Workbook>()({
   name: 'setHyperlink', version: 1, role: 'editor', says: 'Make cells lead to a web page, an email address or a place in this file. Say to: null to take the link away. An empty cell shows the address as its text',
@@ -56,7 +57,7 @@ export const setHyperlink = defineEdit<WorkbookReader, Workbook>()({
     if (here === undefined) return
     clearCellsIn(to, sheet, here.box, 'hyperlinks')
     if (link !== null) to.part(sheet, 'links', [...to.sheet(sheet).parts.links, CellLink.parse({ area, ...link })])
-    if (shows !== undefined && isEmpty(here.sheet, area)) putWrites(to, sheet, [{ row: area.fromRow, column: area.fromColumn, content: { typed: shows } }])
+    if (shows !== undefined && mayShow(here.sheet, area)) putWrites(to, sheet, [{ row: area.fromRow, column: area.fromColumn, content: { typed: shows } }])
     for (const { row, column } of spotsIn(here.sheet, here.box)) {
       const now = book.style(here.sheet.cell(row, column)?.style ?? 0), { font } = now
       if (link !== null) to.style(sheet, row, column, book.numberOfStyle({ ...now, font: { ...font, underline: 'single', colour: { theme: amount(linkColour) } } }))

@@ -20,8 +20,10 @@ export const placeOfColumns = (sheet: SheetId, from: ColumnKey, to: ColumnKey = 
 const layers = { numbers: '/numbers', notes: '/note' } as const
 export const placeOfNumbers = (sheet: SheetId, area: Area): Place => placeFrom(`${placeOfArea(sheet, area)}${layers.numbers}`)
 export const placeOfNotes = (sheet: SheetId, area: Area): Place => placeFrom(`${placeOfArea(sheet, area)}${layers.notes}`)
+export const placeOfAllNotes = (sheet: SheetId): Place => placeFrom(`${sheet}${layers.notes}`)
 export const placeOfNote = (sheet: SheetId, row: RowKey, column: ColumnKey): Place => placeOfNotes(sheet, { fromRow: row, toRow: row, fromColumn: column, toColumn: column })
 export const placeOfTable = (sheet: SheetId, table: TableId): Place => placeFrom(`${sheet}/tables/${table}`)
+export const placeOfHeading = (table: TableId, name: string): Place => placeFrom(`headings/${table}/${encodeURIComponent(name.toLowerCase())}`)
 export const placeOfDefined = (name: string): Place => placeFrom(`names/${name.toLowerCase()}`)
 
 export interface Lines<Key> { readonly from: Key; readonly to: Key }

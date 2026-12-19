@@ -91,7 +91,7 @@ export function followPlaces(to: Recording, follow: FollowParts): void {
   const { id, parts } = to.sheet(follow.sheet)
   const areaOf = (area: Area): Area | undefined => { const landed = follow.concerns(area) ? follow.lands(area, 'range') : 'same'; return landed === 'same' ? area : landed === 'gone' || landed.sheet !== id ? undefined : landed.area }
   to.part(id, 'merges', each(parts.merges, (area) => { const next = areaOf(area); return next === undefined || next.fromRow === next.toRow && next.fromColumn === next.toColumn ? undefined : next }))
-  to.part(id, 'links', each(parts.links, (link) => { const area = areaOf(link.area); return area === link.area ? link : area === undefined ? undefined : { ...link, area } }))
+  if (parts.links.some((l) => follow.concerns(l.area))) to.part(id, 'links', parts.links.flatMap((link) => (follow.concerns(link.area) ? follow.regions([link.area]).areas.map((area) => ({ ...link, area })) : [link])))
   to.part(id, 'tables', each(parts.tables, (table) => {
     const area = wholeArea(table.area, follow), columns = followColumns(table.columns, table.area, follow), filter = table.filter === undefined ? undefined : followFilter(table.filter, follow)
     return area === table.area && columns === table.columns && filter === table.filter ? table : area === undefined ? undefined : { ...table, area, columns, filter }

@@ -34,7 +34,7 @@ export const insertColumns = defineEdit<WorkbookReader, Workbook>()({
     const sheet = book.sheet(id), gap = sheet === undefined ? undefined : columnGap(sheet, before)
     return sheet === undefined || gap === undefined ? missing('The column to insert beside') : saysNo(whyNotOpen(book, sheet, 'columns', gap.at, columns.reduce((n, run) => n + run.count, 0)) ?? whyCovered(sheet, 'columns', gap.at, writes))
   },
-  touches: (book, { sheet, before, writes }) => openingColumns(book, sheet, before, writes),
+  touches: (book, { sheet, before, columns, writes }) => openingColumns(book, sheet, before, columnsIn(columns), writes),
   apply: (book, { sheet, before, columns, writes, as }) => undoable(book, (to) => {
     const keys = columnsIn(columns), [column] = keys
     openColumns(to, sheet, before, columns)

@@ -8,7 +8,7 @@ import { boxAt } from '../model/source-pieces.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { OpenSheet } from './on-the-rich-workbook.ts'
-import { headingText } from './put-writes.ts'
+import { headingText } from './heading-names.ts'
 import type { Random } from './random-edits.ts'
 import { doing, made } from './trying-edits.ts'
 

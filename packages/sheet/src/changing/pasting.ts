@@ -13,7 +13,7 @@ export function pasteCheck(book: WorkbookReader, { sheet, writes, looks, linksMa
 }
 export function pasteTouches(book: WorkbookReader, { sheet, writes, looks, taken }: Pasted): NonEmpty<Touch> {
   const touches = new Touches(book), here = book.sheet(sheet)
-  touches.contents(sheet, writes.map((w) => coming(w.row, w.column, w.content)))
+  touches.contents(sheet, writes.map((w) => coming(w.row, w.column, w.content)), 'may grow')
   if (here !== undefined) touches.looks(here, looks)
   usesTaken(touches, book, taken)
   return touches.done({ uses: placeFrom(sheet), what: 'existence' })
