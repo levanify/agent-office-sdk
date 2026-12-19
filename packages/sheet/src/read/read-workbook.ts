@@ -16,6 +16,8 @@ export interface SheetPart {
   readonly range?: string
   readonly comments?: readonly ReadComment[]
   readonly sources?: readonly TraceStep[]
+  readonly complete?: boolean
+  readonly stopped?: 'work_limit' | 'page_limit'
   readonly marks: ReadonlyMap<Place, string>
   readonly next?: string
 }

@@ -10,6 +10,7 @@ import { dependentsSaid, everyDependent, linkedNumbers, notCurrentLinks, type Li
 import { typedBy, type Typed } from '../artifacts/who-typed.ts'
 import type { PlacedLink, ReadKind, ReadPart } from '../artifacts/served-type.ts'
 import { approval } from '../store/approval.ts'
+import { freshKey } from '../store/together/transaction.ts'
 import { person } from '../store/person.ts'
 import { snapshot } from '../store/snapshot.ts'
 import { sourceFor } from '../artifacts/source-files.ts'
@@ -156,7 +157,9 @@ function fromAddress(origin: string, input: Input): Input {
   const at = addressedBy(origin, input.id)
   return at === undefined ? input : { ...input, ...at, what: at.draft === undefined || input.what !== 'outline' ? input.what : 'draft' }
 }
-export const fetch = (): Carried => carry(actions.fetch, {
+interface Continuation { readonly scope: string; readonly after: string; readonly expires: number }
+const traceMemory = 16 * 1024 * 1024
+export const fetch = (traces = new Map<string, Continuation>()): Carried => carry(actions.fetch, {
   wants: (input: Input, isOpen) => (input.revision === undefined && readsNow.has(input.what) && isOpen(input.id, input.draft ?? 'main') ? [{ artifact: input.id, branch: input.draft ?? 'main', how: 'look' as const }] : []),
   run: async (work, call, asked: Input) => {
     const input = fromAddress(call.desk.origin, asked)
@@ -168,6 +171,26 @@ export const fetch = (): Carried => carry(actions.fetch, {
     if (isRefusal(about)) return about
     const { role, row } = about
     if (role === undefined || (row.gone && role !== 'owner')) return notThere()
+    if (input.what === 'trace') {
+      const scope = JSON.stringify([call.who.organisation_id, call.who.session_id, call.who.person_id, role, input.id, branch, input.revision ?? now(about), input.place, input.only])
+      const prior = input.after === undefined ? undefined : traces.get(input.after)
+      if (input.after !== undefined && (prior === undefined || prior.scope !== scope || prior.expires <= Date.now())) return refuse('changed_since', 'The trace changed or expired. Restart without after')
+      const answer = await found(work, call, about, role, { ...input, after: prior?.after })
+      if (isRefusal(answer)) return answer
+      const { next, ...part } = answer.body, body = { id: row.id, type: row.type, what: input.what, title: row.title, revision: answer.revision, ...part }
+      if (typeof next !== 'string') return { body: { ...body, complete: true }, marks: answer.marks ?? [] }
+      if (next.length > traceMemory) return refuse('too_large', 'The trace is too large to continue. Trace a smaller area')
+      const token = freshKey('trace'), time = Date.now()
+      let held = next.length
+      for (const [key, entry] of traces) { if (entry.expires <= time) traces.delete(key); else held += entry.after.length }
+      for (const [key, entry] of traces) {
+        if (held <= traceMemory && traces.size < 500) break
+        held -= entry.after.length
+        traces.delete(key)
+      }
+      traces.set(token, { scope, after: next, expires: time + 300_000 })
+      return { body: { ...body, complete: false, stopped: part['stopped'] ?? 'page_limit', next: token }, marks: answer.marks ?? [] }
+    }
     const answer = await found(work, call, about, role, input)
     return isRefusal(answer) ? answer : { body: { id: row.id, type: row.type, what: input.what, title: row.title, revision: answer.revision, ...answer.body }, marks: answer.marks ?? [], ...(answer.isOnlyALook === true ? { isOnlyALook: true } : {}) }
   },

@@ -1,4 +1,6 @@
-import { namesInShort, type Refusal } from '@office/core'
+import { z } from 'zod'
+import { SheetId } from '../model/ids.ts'
+import { namesInShort, refuse, type Refusal } from '@office/core'
 import { placeOfCell } from '../model/place.ts'
 import { asTheyStand, fromLink, fromNowhere, isAskedFor, sourceInWords, type SourceKind, type TraceStep } from '@office/draw'
 import { calculatorOf } from '../calculator/calculate.ts'
@@ -15,12 +17,24 @@ import { CitedCells } from './cited-cells.ts'
 import { boxName, cellName, notThere, spotAt, spotIn } from './places.ts'
 
 export interface TraceAsk { readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly only?: SourceKind | undefined }
-const deepest = 60, mostInRange = 2_000, mostEmpty = 10_000
+const workLimit = 4096, mostEmpty = 10_000
+const address = { sheet: SheetId, row: z.int(), column: z.int(), depth: z.int() } as const
+const Pending = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('cell'), ...address }),
+  z.object({ kind: z.literal('range'), ...address, toRow: z.int(), toColumn: z.int() }),
+  z.object({ kind: z.literal('end'), id: z.string() }),
+])
+const Step = z.object({ place: z.string(), from: z.string(), kind: z.enum(['linked', 'cited', 'no_source', 'calculated']).optional(), value: z.string().optional(), at: z.string().optional(), link: z.string().optional(), depth: z.int().optional() })
+const Cursor = z.object({ pending: z.array(Pending), done: z.array(z.string()), way: z.array(z.string()), ready: z.array(Step), root: z.int() })
+interface Page { readonly sources: readonly TraceStep[]; readonly complete: boolean; readonly stopped?: 'work_limit' | 'page_limit'; readonly next?: string }
+
 interface Cited extends Pick<TraceStep, 'from' | 'kind' | 'link' | 'at'> { readonly shown?: string }
 interface Reach { readonly sheet: SheetReader; readonly box: Box }
 
 class Tracing {
   readonly #steps: TraceStep[] = []
+  readonly #pending: z.infer<typeof Pending>[] = []
+  #root = 0
   readonly #cited: CitedCells<Cited>
   readonly #book: WorkbookReader
   readonly #most: number
@@ -29,23 +43,62 @@ class Tracing {
   readonly #reads: FormulaReads
   readonly #isAsked: (step: TraceStep) => boolean
   constructor(book: WorkbookReader, most: number, only: SourceKind | undefined) { this.#book = book; this.#most = most; this.#isAsked = isAskedFor(only); this.#reads = new FormulaReads(book); this.#cited = new CitedCells(book, citedIn(book)) }
-  get steps(): readonly TraceStep[] { return this.#steps }
-  get full(): boolean { return this.#steps.length >= this.#most }
+  read({ sheet, box }: Reach, after: string | undefined): Page | Refusal {
+    if (after !== undefined) {
+      const cursor = Cursor.parse(JSON.parse(after))
+      this.#root = cursor.root
+      for (const item of cursor.pending) this.#pending.push(item)
+      for (const id of cursor.done) this.#done.add(id)
+      for (const id of cursor.way) this.#way.add(id)
+      for (const { place, from, kind, depth, link, value, at } of cursor.ready) this.#steps.push({ place, from, ...(kind === undefined ? {} : { kind }), ...(depth === undefined ? {} : { depth }), ...(link === undefined ? {} : { link }), ...(value === undefined ? {} : { value }), ...(at === undefined ? {} : { at }) })
+    }
+    const many = cellsIn(box), width = box.toColumn - box.fromColumn + 1
+    const sparse = many <= mostEmpty ? undefined : [...sheet.filledRows].flatMap(([r, line]) => {
+      const row = sheet.rows.positionOf(r)
+      if (row === undefined || row < box.fromRow || row > box.toRow) return []
+      return [...line.keys()].flatMap((c) => {
+        const column = sheet.columns.positionOf(c)
+        return column === undefined || column < box.fromColumn || column > box.toColumn ? [] : [(row - box.fromRow) * width + column - box.fromColumn]
+      })
+    }).sort((a, b) => a - b)
+    const roots = sparse?.length ?? many
+    let visited = 0
+    while (this.#steps.length < this.#most && visited < workLimit) {
+      const task = this.#pending.pop()
+      if (task?.kind === 'end') { this.#way.delete(task.id); continue }
+      if (task === undefined && this.#root >= roots) break
+      visited++
+      if (task === undefined) {
+        const offset = sparse?.[this.#root] ?? this.#root
+        this.#root++
+        this.#cell(sheet, box.fromRow + Math.floor(offset / width), box.fromColumn + offset % width, 0)
+      } else {
+        const on = this.#book.sheet(task.sheet)
+        if (on === undefined) return refuse('changed_since', 'A sheet in this trace is gone. Start again')
+        if (task.kind === 'cell') this.#cell(on, task.row, task.column, task.depth)
+        else this.#range({ sheet: on, box: { fromRow: task.row, fromColumn: task.column, toRow: task.toRow, toColumn: task.toColumn } }, task.depth)
+      }
+    }
+    while (this.#pending.at(-1)?.kind === 'end') { const task = this.#pending.pop(); if (task?.kind === 'end') this.#way.delete(task.id) }
+    const sources = this.#steps.slice(0, this.#most), ready = this.#steps.slice(this.#most)
+    if (ready.length === 0 && this.#root >= roots && this.#pending.length === 0) return { sources, complete: true }
+    return { sources, complete: false, stopped: sources.length === this.#most ? 'page_limit' : 'work_limit', next: JSON.stringify({ root: this.#root, pending: this.#pending, done: [...this.#done], way: [...this.#way], ready }) }
+  }
   #tell(step: TraceStep): void { if (this.#isAsked(step)) this.#steps.push(step) }
-  readonly cell = (sheet: SheetReader, row: number, column: number, depth: number): void => {
-    if (this.full) return
+  #cell(sheet: SheetReader, row: number, column: number, depth: number): void {
     const place = cellName(sheet, row, column), rowKey = sheet.rows.keyAt(row), columnKey = sheet.columns.keyAt(column), cell = rowKey === undefined || columnKey === undefined ? undefined : sheet.cell(rowKey, columnKey), value = cell === undefined ? '' : shownText(this.#book, cell)
     const add = (its: Cited): void => { this.#tell({ place, ...its, depth, ...(value === '' ? {} : { value }) }) }
-    if (this.#way.has(place)) { add({ from: 'A circle: this number depends on itself', kind: 'calculated' }); return }
+    const id = cellAt(sheet, row, column) ?? place
+    if (this.#way.has(id)) { add({ from: 'A circle: this number depends on itself', kind: 'calculated' }); return }
     const cited = this.#cited.at(sheet, row, column)
     if (cell?.formula === undefined) { for (const c of cited) add(c); if (cited.length === 0) add(ending(cell, cellAt(sheet, row, column))); return }
-    if (this.#done.has(place)) { add({ from: 'Shown above', kind: 'calculated' }); return }
-    this.#done.add(place)
+    if (this.#done.has(id)) { add({ from: 'Shown above', kind: 'calculated' }); return }
+    this.#done.add(id)
     add({ from: `Calculated: ${formulaText(this.#book, { sheet, row, column }, cell) ?? ''}`, kind: 'calculated' })
     for (const c of [...cited, ...this.#outside(sheet, cell)]) this.#tell({ place, ...c, depth: depth + 1 })
-    this.#way.add(place)
-    if (depth < deepest) for (const reach of this.#inputs(sheet, cell, row, column)) this.#range(reach, depth + 1)
-    this.#way.delete(place)
+    this.#way.add(id)
+    this.#pending.push({ kind: 'end', id })
+    for (const { sheet: input, box } of this.#inputs(sheet, cell, row, column).toReversed()) this.#pending.push({ kind: 'range', sheet: input.id, row: box.fromRow, column: box.fromColumn, toRow: box.toRow, toColumn: box.toColumn, depth: depth + 1 })
   }
   #outside(sheet: SheetReader, cell: Cell): readonly Cited[] {
     if (cell.formula === undefined) return []
@@ -63,10 +116,9 @@ class Tracing {
     return precedents(this.#book, sheet.id, rowKey, columnKey).flatMap(({ sheet: id, area }) => { const on = this.#book.sheet(id), box = on === undefined ? undefined : boxIn(on, area); return on === undefined || box === undefined ? [] : [{ sheet: on, box }] })
   }
   #range({ sheet, box }: Reach, depth: number): void {
-    if (cellsIn(box) === 1) { this.cell(sheet, box.fromRow, box.fromColumn, depth); return }
+    if (cellsIn(box) === 1) { this.#cell(sheet, box.fromRow, box.fromColumn, depth); return }
     const place = boxName({ sheet, box, whole: 'cells' }), worked: (readonly [number, number])[] = [], cited: (readonly [number, number])[] = []
     let typed = 0
-    if (this.full) return
     if (this.#done.has(place)) { this.#tell({ place, from: 'Shown above', kind: 'calculated', depth }); return }
     this.#done.add(place)
     const last = Math.min(box.toRow, sheet.used.rows)
@@ -80,7 +132,7 @@ class Tracing {
       }
     }
     this.#tell({ place, kind: typed === 0 ? 'calculated' : 'no_source', from: `A range with ${worked.length} formulas and ${typed + cited.length} typed numbers${typed === 0 ? '' : `, ${typed} of them without a source`}`, depth })
-    for (const [row, column] of [...cited, ...worked].slice(0, mostInRange)) this.cell(sheet, row, column, depth + 1)
+    for (const [row, column] of [...cited, ...worked].reverse()) this.#pending.push({ kind: 'cell', sheet: sheet.id, row, column, depth: depth + 1 })
   }
 }
 const citedIn = ({ margin: { links, sources } }: WorkbookReader): readonly (readonly [string, Cited])[] => [
@@ -110,18 +162,12 @@ function everyNumber(book: WorkbookReader, only: SourceKind | undefined, within:
   const typed = only === undefined || only === 'no_source' ? withoutSource(book, within?.id).map(({ sheet, row, column, place, says, value }) => ({ sheet, row, column, step: { place, ...placedOn(book, sheet, row, column), from: says, kind: 'no_source' as const, ...(value === undefined ? {} : { value }) } })) : [], order = new Map(book.sheets.map((s, i) => [s.id, i]))
   return asTheyStand([...cited, ...typed].filter((s) => within === undefined || s.sheet === within.id), (s) => [order.get(s.sheet) ?? 0, s.row, s.column]).map((s) => s.step)
 }
-export function traceOf(book: WorkbookReader, { place, after, limit, only }: TraceAsk): { readonly sources: readonly TraceStep[]; readonly next?: string } | Refusal {
+export function traceOf(book: WorkbookReader, { place, after, limit, only }: TraceAsk): Page | Refusal {
   const from = after === undefined ? 0 : Number(after), end = from + limit, spot = place === undefined ? undefined : spotAt(book, place)
   if (place !== undefined && spot === undefined) return notThere(book, place)
   if (spot === undefined || spot.whole !== 'cells') {
     const all = everyNumber(book, only, spot?.sheet)
-    return { sources: all.slice(from, end), ...(end < all.length ? { next: String(end) } : {}) }
+    return { sources: all.slice(from, end), complete: end >= all.length, ...(end < all.length ? { next: String(end), stopped: 'page_limit' } : {}) }
   }
-  const tracing = new Tracing(book, end + 1, only), { sheet, box } = spot
-  if (cellsIn(box) <= mostEmpty) { for (let row = box.fromRow; row <= box.toRow; row++) for (let column = box.fromColumn; column <= box.toColumn; column++) tracing.cell(sheet, row, column, 0) }
-  else for (let row = box.fromRow; row <= Math.min(box.toRow, sheet.used.rows) && !tracing.full; row++) {
-    const key = sheet.rows.keyAt(row), filled = [...(key === undefined ? [] : sheet.cellsIn(key) ?? [])].map(([column]) => sheet.columns.positionOf(column) ?? 0)
-    for (const column of filled.filter((c) => c >= box.fromColumn && c <= box.toColumn).toSorted((a, b) => a - b)) tracing.cell(sheet, row, column, 0)
-  }
-  return { sources: tracing.steps.slice(from, end), ...(tracing.steps.length > end ? { next: String(end) } : {}) }
+  return new Tracing(book, limit, only).read(spot, after)
 }

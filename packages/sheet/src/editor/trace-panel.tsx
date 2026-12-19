@@ -7,7 +7,8 @@ import type { Traced } from './tracing.ts'
 
 const most = 200
 function Cells({ view, list }: Open & { readonly list: readonly Traced[] }): ReactNode {
-  return <div className="ao-list">{list.slice(0, most).map((t) => <button key={t.address} type="button" className="ao-jump" onClick={() => { view.goTo(t.sheet, { from: { row: t.box.fromRow, column: t.box.fromColumn }, to: { row: t.box.toRow, column: t.box.toColumn }, whole: 'cells' }) }}><b>{t.address}</b><em>{t.shown === '' ? 'Empty' : t.shown}</em>{t.label === '' ? null : <span>{t.label}</span>}</button>)}{list.length > most ? <p className="ao-quiet">And {list.length - most} more</p> : null}</div>
+  const [shown, show] = useState(most)
+  return <div className="ao-list">{list.slice(0, shown).map((t) => <button key={t.address} type="button" className="ao-jump" onClick={() => { view.goTo(t.sheet, { from: { row: t.box.fromRow, column: t.box.fromColumn }, to: { row: t.box.toRow, column: t.box.toColumn }, whole: 'cells' }) }}><b>{t.address}</b><em>{t.shown === '' ? 'Empty' : t.shown}</em>{t.label === '' ? null : <span>{t.label}</span>}</button>)}{list.length > shown ? <Press says={`Show more (${list.length - shown} remaining)`} look="plain" onPress={() => { show(shown + most) }} /> : null}</div>
 }
 export function TracePanel({ view }: Open): ReactNode {
   const choice = usePart(view.followers, 'state', () => view.state.choice), sheet = usePart(view.followers, 'state', () => view.sheet.id), version = usePartOfFile(view.host, (v) => v.version), [trail, setTrail] = useState<readonly Step[]>([]), last = trail.at(-1)

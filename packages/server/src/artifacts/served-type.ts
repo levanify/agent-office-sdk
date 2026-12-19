@@ -11,6 +11,8 @@ export interface ReadPart {
   readonly text?: readonly { readonly place: string; readonly text: string; readonly id?: string; readonly kind?: string }[]
   readonly comments?: readonly Comment[]
   readonly sources?: readonly TraceStep[]
+  readonly complete?: boolean
+  readonly stopped?: 'work_limit' | 'page_limit'
   readonly marks: ReadonlyMap<Place, string>
   readonly next?: string
 }

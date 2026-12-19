@@ -15,7 +15,7 @@ describe('where the numbers of a file come from', () => {
   const traced = async (id: string, more: Readonly<Record<string, unknown>> = {}) => listIn(await agent.does('fetch', { id, what: 'trace', ...more }), 'sources', Step).map((s) => [s.place, s.value, s.state])
 
   it('L05 binds an incomplete trace to the inspected revision and the requested filter', async () => {
-    const boss = office.acme.boss, id = await agent.makes('spreadsheet', 'Trace pages', [{ edit: 'setCells', at: 'Sheet1!A1', values: [[1], [2], [3]] }])
+    const boss = office.acme.boss, id = await (await office.agentFor(boss)).makes('spreadsheet', 'Trace pages', [{ edit: 'setCells', at: 'Sheet1!A1', values: [[1], [2], [3]] }])
     const ask = { id, what: 'trace', place: 'Sheet1!A1:A3', limit: 1 }, page = await boss.do('fetch', ask)
     expect(page).toMatchObject({ complete: false, stopped: 'page_limit', sources: [{ place: 'Sheet1!A1' }] })
     const after = idIn(page, 'next')
