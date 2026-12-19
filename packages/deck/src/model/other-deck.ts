@@ -1,12 +1,12 @@
 import { ArtifactId, refuse, type Context, type Refusal } from '@office/core'
-import { everyElement, type Element } from '@office/ooxml'
-import type { Stayed } from '../model/changes.ts'
-import { Deck, type DeckReader } from '../model/deck.ts'
-import { embeddedIn } from '../model/embedded-files.ts'
-import { ownId } from '../model/names.ts'
-import { notesOf } from '../model/notes.ts'
-import { shapesOn, type ShapeView } from '../model/shapes.ts'
-import type { SlideEntry } from '../model/slides.ts'
+import { everyElement, textOf, type Element } from '@office/ooxml'
+import type { Stayed } from './changes.ts'
+import { Deck, type DeckReader } from './deck.ts'
+import { embeddedIn } from './embedded-files.ts'
+import { ownId } from './names.ts'
+import { notesOf } from './notes.ts'
+import { shapesOn, type ShapeView } from './shapes.ts'
+import type { SlideEntry } from './slides.ts'
 import { shownDeck } from './shown-deck.ts'
 
 export interface From { readonly artifact: string; readonly revision: number }
@@ -18,8 +18,8 @@ export function otherDeck(from: From, context: Context): OtherDeck | Refusal<'in
   return other?.file instanceof Deck ? { deck: other.file, artifact: ArtifactId.parse(from.artifact), allMayEdit: other.allMayEdit } : refuse('invalid', 'That version of the deck cannot be opened. Read that deck again, and send its revision')
 }
 
-const wordsIn = (shapes: readonly ShapeView[]): string => shapes.flatMap((s) => [...everyElement(s.shown)]).flatMap((e) => (e.name === 'a:t' ? e.children : [])).join('\n')
-const isCropped = (e: Element): boolean => e.name === 'a:srcRect' && Object.values(e.attributes).some((v) => v !== undefined && Number.parseFloat(v) > 0)
+const wordsIn = (shapes: readonly ShapeView[]): string => shapes.flatMap((s) => [...everyElement(s.shown)]).flatMap((e) => (e.name === 'a:t' ? [textOf(e)] : [])).join('\n')
+const isCropped = (e: Element): boolean => e.name === 'a:srcRect' && Object.values(e.attributes).some((v) => Number.parseFloat(v) > 0)
 
 export function taken(other: OtherDeck, slide: SlideEntry, shapes?: readonly ShapeView[]): Taken {
   const { deck, artifact, allMayEdit } = other, ids = shapes === undefined ? undefined : new Set<string>(shapes.map((s) => s.id))

@@ -29,7 +29,7 @@ export class Trials {
     try { await this.#write(email, wish) } catch (error) {
       report(error)
       await database.atTheDoor((tx) => tx.one(door.takeOnce, { print: turn, kind: 'asked' }))
-      return refuse('again', 'We could not send the letter. Try again in a few minutes')
+      return refuse('again', 'We could not send the email. Try again in a few minutes')
     }
     return true
   }

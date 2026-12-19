@@ -13,9 +13,11 @@ interface Seen { readonly part: string; readonly said: string }
 const gathered = /\/(styles|numbering|settings|footnotes|endnotes)\.xml$/, opened = (bytes: Uint8Array): OpenDocument => new OpenArtifact<DocReader, Doc>(doc, bytes)
 const inOneOrder = (path: string, tree: Element, alsoBlocks: boolean): Element => (gathered.test(path) || (alsoBlocks && tree.name === 'w:body') ? withChildren(tree, elementsOf(tree).toSorted((a, b) => (writeXml(a, false) < writeXml(b, false) ? -1 : 1))) : alsoBlocks && tree.name === 'w:document' ? withChildren(tree, elementsOf(tree).map((e) => inOneOrder(path, e, true))) : tree)
 const listed = (all: readonly unknown[]): string => all.map((x) => JSON.stringify(x)).toSorted((a, b) => (a < b ? -1 : 1)).join('\n')
+const isContentsLine = (e: Element): boolean => e.name === 'w:p' && /PAGEREF _Toc| TOC /.test(writeXml(e, false))
+const withoutLineIds = (e: Element): Element => (isContentsLine(e) ? { ...e, attributes: {} } : e.name === 'w:p' ? e : { ...e, children: e.children.map((c) => (typeof c === 'string' ? c : withoutLineIds(c))) })
 const seenIn = ({ reader }: OpenDocument, anyOrder: boolean): readonly Seen[] => [
   { part: 'title', said: reader.title }, { part: 'margin', said: [reader.margin.links, reader.margin.sources, reader.margin.comments.map((c) => ({ ...c, at: c.at.split(':')[0] }))].map(listed).join('\n') },
-  ...reader.paths.toSorted((a, b) => (a < b ? -1 : 1)).map((path): Seen => { const tree = reader.tree(path); return { part: path, said: `${listed(reader.part(path)?.relations ?? [])}\n${tree === undefined ? '' : writeXml(inOneOrder(path, tree, anyOrder), false)}` } }),
+  ...reader.paths.toSorted((a, b) => (a < b ? -1 : 1)).map((path): Seen => { const tree = reader.tree(path); return { part: path, said: `${listed(reader.part(path)?.relations ?? [])}\n${tree === undefined ? '' : writeXml(inOneOrder(path, anyOrder ? withoutLineIds(tree) : tree, anyOrder), false)}` } }),
 ]
 export function whereTheyDiffer(a: OpenDocument, b: OpenDocument, anyOrder = false): string | undefined {
   const one = seenIn(a, anyOrder), two = seenIn(b, anyOrder), found = one.find((s) => two.find((t) => t.part === s.part)?.said !== s.said) ?? two.find((t) => !one.some((s) => s.part === t.part))

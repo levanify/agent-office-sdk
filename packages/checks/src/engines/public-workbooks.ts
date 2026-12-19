@@ -7,6 +7,7 @@ import { functionNames } from '../../../sheet/src/calculator/function-list.ts'
 import { writeFormula } from '../../../sheet/src/calculator/formula-text.ts'
 import { tokensOf } from '../../../sheet/src/calculator/formula-tree.ts'
 import { readWorkbook } from '../../../sheet/src/file/read-workbook.ts'
+import { oldWorkbook } from './old-workbook.ts'
 
 export const sources = { 'Apache POI': 'apache-poi/test-data', 'Open XML SDK': 'open-xml-sdk/test', BetterOffice: 'betteroffice', Univer: 'univer', 'Univer workspace': 'univer-workspace' } as const
 export type Source = keyof typeof sources
@@ -33,14 +34,23 @@ export async function comparedWithExcel(path: string): Promise<PublicWorkbook | 
   if (!savedByExcel(bytes)) return 'not by Excel'
   const book = openedBook(bytes, path)
   if (book === undefined) return 'not opened'
-  const saved = new Map(book.sheets.flatMap((sheet) => [...sheet.filledRows].flatMap(([row, cells]) => [...cells].flatMap(([column, cell]) => (cell.result === undefined ? [] : [[`${sheet.id}/${row}/${column}`, cell.result] as const])))))
+  return { name: path, cells: comparedCells(book, new Map(book.sheets.flatMap((sheet) => [...sheet.filledRows].flatMap(([row, cells]) => [...cells].flatMap(([column, { result }]) => (result === undefined || result.state === 'missing' ? [] : [[`${sheet.id}/${row}/${column}`, result.value] as const]))))))}
+}
+export function comparedCells(book: Workbook, saved: ReadonlyMap<string, Scalar>): readonly Compared[] {
   const { workings: { cells } } = startCalculating(book)
-  return { name: path, cells: [...cells.all].flatMap((node): readonly Compared[] => {
+  return [...cells.all].flatMap((node): readonly Compared[] => {
     const formula = cells.cellOf(node)?.formula, excel = saved.get(node.name), sheet = book.sheets[node.at.sheet]
-    if (!node.calculates || formula === undefined || sheet === undefined || excel === undefined || excel.state === 'missing') return []
+    if (!node.calculates || formula === undefined || sheet === undefined || excel === undefined) return []
     const worked = node.state === 'calculated'
-    return [{ place: `${sheet.name} ${node.at.row}/${node.at.column}`, functions: calledIn(formula), formula: writeFormula(formula, { book, sheet, row: node.at.row, column: node.at.column }), excel: String(plain(excel.value)), ours: worked ? String(plain(node.value)) : node.state, is: !worked ? 'not worked out' : near(node.value, excel.value) ? 'same' : 'different' }]
-  }) }
+    return [{ place: `${sheet.name} ${node.at.row}/${node.at.column}`, functions: calledIn(formula), formula: writeFormula(formula, { book, sheet, row: node.at.row, column: node.at.column }), excel: String(plain(excel)), ours: worked ? String(plain(node.value)) : node.state, is: !worked ? 'not worked out' : near(node.value, excel) ? 'same' : 'different' }]
+  })
+}
+export async function comparedWithOldExcel(old: string, converted: string): Promise<PublicWorkbook | 'not opened' | 'not by Excel'> {
+  const its = oldWorkbook(new Uint8Array(await readFile(old)))
+  if (its === undefined || its.savedBy === '') return 'not by Excel'
+  const book = openedBook(new Uint8Array(await readFile(converted)), old)
+  if (book === undefined || book.sheets.some((sheet, i) => sheet.name !== its.sheets[i]?.name)) return 'not opened'
+  return { name: old, cells: comparedCells(book, new Map(book.sheets.flatMap((sheet, i) => [...its.sheets[i]?.results ?? []].map(([at, value]) => [`${sheet.id}/${at}`, typeof value === 'string' && /^#[A-Z0-9/!?]+$/.test(value) ? { error: value } : value] as const)))) }
 }
 
 const ours = new Set(functionNames()), moves = new Set(['NOW', 'TODAY', 'RAND', 'RANDBETWEEN'])

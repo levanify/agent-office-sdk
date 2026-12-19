@@ -12,7 +12,7 @@ const Capabilities = z.looseObject({ openLinks: some, serverTools: some, updateM
 export const Greeting = z.looseObject({ hostCapabilities: z.unknown().transform((given) => Capabilities.safeParse(given).data).optional(), hostContext: z.unknown().transform((given) => HostContext.safeParse(given).data).optional() })
 export type HostCapabilities = z.infer<typeof Capabilities>
 
-export const Message = z.looseObject({ jsonrpc: z.literal('2.0'), id: z.union([z.string(), z.number()]).optional(), method: z.string().optional(), params: z.unknown(), result: z.unknown(), error: z.looseObject({ message: word }).optional() })
+export const Message = z.looseObject({ jsonrpc: z.literal('2.0'), id: z.union([z.string(), z.number()]).optional(), method: z.string().optional(), params: z.unknown().optional(), result: z.unknown().optional(), error: z.looseObject({ message: word }).optional() })
 export const ToolInput = z.looseObject({ arguments: z.looseObject({ id: z.string(), place: z.string().optional(), draft: z.string().optional() }) })
 export const ToolResult = z.looseObject({ isError: z.boolean().optional(), structuredContent: z.looseObject({}).optional(), content: z.unknown().transform((given) => z.array(z.looseObject({ type: z.string(), text: word })).safeParse(given).data).optional() })
 export type ToolResult = z.infer<typeof ToolResult>

@@ -1,6 +1,6 @@
 import { AllowedNames, chartDecisions, diagramDecisions, drawingDecisions, newChartDecisions, textForAll, type NameDecisions } from '@office/ooxml'
 import { mayOpen } from '@office/draw'
-import { kindOfRelation, readReference } from '../model/relations.ts'
+import { kindOfRelation, readReference } from './relations.ts'
 
 const idLike = /^[-\w.:{}+]{1,64}$/, time = /^(?:-?\d+|indefinite|media)$/, towards = /^(?:[lrud]{1,2}|center)$/, number = /^\d{1,12}$/
 const formula = /^(?:[-+*/^%(),.\s\d]|#?ppt_[xywhcr]\b|\$|\b(?:abs|acos|asin|atan|ceil|cos|cosh|deg|exp|floor|if|ln|log|max|min|rad|rand|sin|sinh|sqrt|tan|tanh|pi|e|visible|hidden|none|solid|true|false|on|off|bold|normal|italic|inherit|auto|bg1|bg2|tx1|tx2)\b)*$/i

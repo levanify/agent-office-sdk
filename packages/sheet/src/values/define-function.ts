@@ -31,6 +31,7 @@ export interface FunctionDefinition<Takes extends readonly Take[], Again extends
   readonly gives?: 'one' | 'block' | 'range'
   readonly asks?: readonly BesideCells[]
   readonly looks?: 'elsewhere'
+  readonly needsExcel?: (said: readonly (Scalar | undefined)[]) => boolean
   readonly calculate: (desk: Desk, ...inputs: [...AllGiven<Takes>, ...Group<Again>]) => Value
 }
 export interface SheetFunction {
@@ -43,6 +44,7 @@ export interface SheetFunction {
   readonly gives: 'one' | 'block' | 'range'
   readonly asks: readonly BesideCells[]
   readonly looks: 'where its inputs say' | 'elsewhere'
+  readonly needsExcel: (said: readonly (Scalar | undefined)[]) => boolean
   readonly calculate: (desk: Desk, inputs: readonly unknown[]) => Value
 }
 const mostInputs = 255
@@ -53,7 +55,7 @@ export function defineFunction(d: AnyDefinition): SheetFunction {
   const again = d.again ?? [], open = d.takes.at(-1)?.endsWith('*') === true || again.length > 0
   return Object.freeze({
     name: d.name, takes: d.takes, again, least: d.least ?? d.takes.filter((t) => !/[?*]$/.test(t)).length + again.length, most: open ? mostInputs : d.takes.length,
-    errors: d.errors, gives: d.gives ?? 'one', asks: d.asks ?? [], looks: d.looks ?? 'where its inputs say',
+    errors: d.errors, gives: d.gives ?? 'one', asks: d.asks ?? [], looks: d.looks ?? 'where its inputs say', needsExcel: d.needsExcel ?? ((): boolean => false),
     calculate: (desk: Desk, inputs: readonly unknown[]): Value => d.calculate(desk, ...inputs),
   })
 }

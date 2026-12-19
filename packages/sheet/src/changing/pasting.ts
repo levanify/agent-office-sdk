@@ -7,7 +7,7 @@ import { saysNo } from './refusing.ts'
 import { coming, Touches } from './touching.ts'
 import { whyNotWrite, type WriteReason } from './writing.ts'
 
-export function pasteCheck(book: WorkbookReader, { sheet, writes, looks, linksMayGo, linksStay, taken }: Pasted, oldIsFine = false): Refusal<WriteReason | 'in_the_way'> | undefined {
+export function pasteCheck(book: WorkbookReader, { sheet, writes, looks, linksMayGo, linksStay, taken }: Pasted, oldIsFine = false): Refusal<WriteReason | 'in_the_way' | 'missing_number' | 'unconfirmed'> | undefined {
   const here = book.sheet(sheet)
   return saysNo(whyNotTaken(book, taken, oldIsFine) ?? (here === undefined ? undefined : whyNoRoom(here, writes, [], () => heldOn(here))) ?? whyNotWrite(book, sheet, writes, { linksMayGo: linksStay === true ? true : linksMayGo }) ?? whyNotWrite(book, sheet, looks?.cells ?? [], { linksMayGo: true }))
 }

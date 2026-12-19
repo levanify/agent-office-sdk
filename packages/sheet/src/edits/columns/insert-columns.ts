@@ -21,13 +21,13 @@ export const insertColumns = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ before: RangeAddress, values: Values.optional(), count: z.int().min(1).max(10_000).optional().describe('How many, when there is nothing to write in them'), as: As.optional() }),
   stored: record({ sheet: SheetId, before: ColumnKey, columns: ColumnRuns, writes: Writes, as: UserText.optional() }),
   refuses: openReasons,
-  resolve: (book, { before, values = [], count, as }, { ids }) => {
+  resolve: (book, { before, values = [], count, as }, { ids, later }) => {
     const found = locate(book, /![A-Za-z]{1,3}$/.test(before) ? `${before}:${before.slice(before.lastIndexOf('!') + 1)}` : before)
     if (isRefusal(found)) return found
     if (found.whole !== 'columns' && found.whole !== 'cells') return refuse('invalid', `Name the column to insert beside, such as Revenue!D:D, and not "${before}"`)
     const { sheet, area } = found, columns = newColumns(ids, sheet.columns, Math.max(widthOf(values), count ?? 1)), keys = columnsIn(columns), id = sheet.id
     const made = keys.map((column, i) => ({ as: i === 0 ? as ?? '' : '', kind: 'columns' as const, sheet: id, id: '', column }))
-    const writes = writesFrom(book, values, { sheet: id, rows: keysDown(sheet, 1, values.length), columns: keys, own: made[0], made })
+    const writes = writesFrom(book, values, { sheet: id, rows: keysDown(sheet, 1, values.length), columns: keys, own: made[0], made, later })
     return isRefusal(writes) ? writes : { sheet: id, before: area.fromColumn, columns, writes, ...(as === undefined ? {} : { as: words(as) }) }
   },
   check: (book, { sheet: id, before, columns, writes }) => {

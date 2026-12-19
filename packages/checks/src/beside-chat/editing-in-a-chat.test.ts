@@ -211,7 +211,7 @@ describe('changing a file inside a chat app', () => {
     await until(() => Promise.resolve(shown.opened), [`${site.address}/files/${id}?place=Sheet1%21F8`])
     await shown.view.getByRole('button', { name: 'Full screen' }).click()
     await shown.view.getByRole('button', { name: 'Back to the chat' }).waitFor()
-    expect(await shown.view.locator('.chat').evaluate('(all) => Math.abs(all.getBoundingClientRect().height - innerHeight) < 2')).toBe(true)
+    expect(await shown.view.locator('.chat').evaluate((all) => Math.abs(all.getBoundingClientRect().height - innerHeight) < 2)).toBe(true)
     expect(shown.calls).toEqual(holding({ name: 'fetch' }))
     await shown.context.close()
   })

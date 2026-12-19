@@ -129,7 +129,7 @@ describe('rows that a filter hides', () => {
     expect(rowsShown(doing(file, { edit: 'deleteColumns', columns: 'S!A:A' }), 3)).toEqual([1, 2, 3])
   })
   const two = (): OpenSheet => doing(deals(), { edit: 'setCells', at: 'S!E1', values: [['Group'], [5], [1]] }, { edit: 'setTable', name: 'Flags', range: 'S!E1:E3' }, { edit: 'setCells', at: 'S!G1', values: [['=SUBTOTAL(9,A2:A3)']] })
-  const over = (range: string, column: string, value: number): object & { readonly edit: string } => ({ edit: 'setFilter', range, columns: [{ column, conditions: [{ is: 'greaterThan', value }] }] }), off = (range: string): object & { readonly edit: string } => ({ edit: 'setFilter', range, columns: [] })
+  const over = (range: string, column: string, value: number): Asked => ({ edit: 'setFilter', range, columns: [{ column, conditions: [{ is: 'greaterThan', value }] }] }), off = (range: string): Asked => ({ edit: 'setFilter', range, columns: [] })
   it('S13 stay hidden while any of several filters hides them, in any order', () => {
     const one = over('Deals', 'Qty', 3), other = over('Flags', 'Group', 1)
     for (const order of [[one, other], [other, one]]) {

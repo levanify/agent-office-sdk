@@ -76,6 +76,11 @@ const nothing: Readonly<Holds> = { fields: false, bookmarks: false, notes: false
 const objects: ReadonlySet<string> = new Set(['w:drawing', 'w:pict', 'w:object'])
 interface Kept { readonly xml: KeptXml }
 interface Seat { readonly inside: BlockId; readonly after: BlockId | null }
+const mostRounds = 4
+function together(all: readonly SettledBlocks[]): SettledBlocks {
+  const anchors = all.flatMap((s) => s.anchors ?? []), stretches = all.flatMap((s) => s.stretches ?? []), first = all.find((s) => s.first !== undefined)?.first
+  return { blocks: all.flatMap((s) => s.blocks), ...(anchors.length === 0 ? {} : { anchors }), ...(stretches.length === 0 ? {} : { stretches }), ...(first === undefined ? {} : { first }) }
+}
 const lasting = <T,>(version: number, value: T) => ({ version, value })
 
 export class Doc implements DocReader, WritesMargin {
@@ -103,7 +108,7 @@ export class Doc implements DocReader, WritesMargin {
   #blocks: { readonly version: number; readonly value: readonly Block[] } | undefined
   #paragraphs: { readonly version: number; readonly value: readonly Element[] } | undefined
   #counted: { readonly version: number; readonly value: Numbers } | undefined
-  #listed: { readonly version: number; readonly value: Contents } | undefined
+  #contentsThen: { readonly version: number; readonly value: Contents } | undefined
   #listed: CountedLists | undefined
   #sections: { readonly version: number; readonly value: readonly Section[] } | undefined
   #footnotes: { readonly version: number; readonly value: readonly BlockId[] } | undefined
@@ -219,14 +224,24 @@ export class Doc implements DocReader, WritesMargin {
     return mine
   }
   readonly settle = (): SettledNumbers | undefined => {
-    const was = this.#calculated, numbers = was === undefined ? undefined : settledNumbers(this, was.numbers, this.#count(), this.#stood), anchors = numbers === undefined ? [] : this.putSettled(numbers.after)
-    const contents = was === undefined ? undefined : settledContents(this, was.contents, this.#contents())
+    let was = this.#calculated
+    const before: SettledBlocks[] = [], after: SettledBlocks[] = [], put = (settled: { readonly before: SettledBlocks; readonly after: SettledBlocks } | undefined): void => {
+      if (settled === undefined) return
+      const anchors = this.putSettled(settled.after)
+      after.push(settled.after)
+      before.unshift(anchors.length === 0 ? settled.before : { ...settled.before, anchors })
+    }
+    for (let round = 0; was !== undefined && round < mostRounds; round++) {
+      const done = after.length, numbers = this.#count()
+      put(settledNumbers(this, was.numbers, numbers, this.#stood))
+      const contents = this.#contents()
+      put(settledContents(this, was.contents, contents))
+      was = after.length === done ? undefined : { numbers, contents }
+    }
     this.#calculated = undefined
     this.#stood.clear()
-    if (contents !== undefined) anchors.unshift(...this.putSettled(contents.after))
-    if (numbers === undefined && contents === undefined) return undefined
-    const blocks = { before: [...(contents?.before.blocks ?? []), ...(numbers?.before.blocks ?? [])], after: [...(numbers?.after.blocks ?? []), ...(contents?.after.blocks ?? [])] }
-    return { before: { ...contents?.before, blocks: blocks.before, ...(anchors.length === 0 ? {} : { anchors }) }, after: { ...contents?.after, blocks: blocks.after }, count: blocks.after.length + (contents?.after.stretches?.length ?? 0) }
+    if (after.length === 0) return undefined
+    return { before: together(before), after: together(after), count: after.reduce((sum, { blocks, stretches = [] }) => sum + blocks.length + stretches.length, 0) }
   }
   readonly putSettled = ({ blocks, anchors = [], stretches = [], first }: SettledBlocks): Anchor[] => {
     const before: Anchor[] = [], put = (anchor: Anchor): void => { const had = setAnchor(this.margin, anchor); if (had !== undefined) before.push(had) }
@@ -361,8 +376,8 @@ export class Doc implements DocReader, WritesMargin {
     return this.#counted.value
   }
   #contents(): Contents {
-    if (this.#listed?.version !== this.#version) this.#listed = lasting(this.#version, contentsNow(this))
-    return this.#listed.value
+    if (this.#contentsThen?.version !== this.#version) this.#contentsThen = lasting(this.#version, contentsNow(this))
+    return this.#contentsThen.value
   }
 }
 const sharing = (before: unknown, next: unknown, users: number) => (before === undefined ? { shared: Amount.parse(users) } : next === undefined ? { shared: Amount.parse(0) } : {})

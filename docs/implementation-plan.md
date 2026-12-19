@@ -738,6 +738,8 @@ The new work is page layout: lines, pages, headers, footers, footnotes, and tabl
 - **Text in a text box of an uploaded file** is kept and drawn. It cannot be changed, and it moves only with the paragraph that holds the box.
 - **References that lead to each other in a circle**, and references that ask for the full number of a list whose level does not say it, keep the text that the file had.
 - **The rest of a long footnote** goes on a page of its own when the next section has columns of another width.
+- **A table of contents follows its headings** with every change, and its page numbers are right in the app and in the saved file. Lists of figures and tables do not follow. Neither does a table of contents that stands in a table cell, or that has other text in its paragraphs. Those wait for an update in Word.
+- **A reply says what does not fit any more** only when the edit made it so, and only in documents of up to 4,000 blocks: a table wider than the page, a picture cut off at its edge, and text that is higher than a row with a fixed height.
 - **Page references** with a chapter number, with "above" or "below", or with their own number format keep the text that the file had.
 - **The line between a cell and a larger merged cell beside it.** When both have one, the wider line is drawn, even if the other was asked for last.
 - **A row or column inserted at a line between two cells** gets that line on both sides, because both cells carry it.

@@ -1,5 +1,6 @@
 import { KeptXml, UserText, isRefusal, listOf, placeFrom, record, refuse, some, type NonEmpty, type Refusal, type Touch } from '@office/core'
 import { z } from 'zod'
+import { axisReply } from '../charts/axis-says.ts'
 import { ChartChange, changeBetween, marksLostRow, reachOf, withChange } from '../charts/chart-changes.ts'
 import { StoredChart, changedFiles, chartFiles, openChart, type ChartFiles, type Replacing } from '../charts/chart-files.ts'
 import { chartReasons, type Chart } from '../charts/chart.ts'
@@ -49,6 +50,26 @@ export function chartSigners(recorded: unknown): readonly string[] {
   const own = Signed.safeParse(recorded), changes = InChanges.safeParse(recorded), steps = InSteps.safeParse(recorded), charts = InCharts.safeParse(recorded)
   const inside = [...(changes.success ? changes.data.changes : []), ...(steps.success ? steps.data.steps : [])].flatMap((x) => x.step ?? [])
   return [...(own.success ? [own.data] : []), ...(charts.success ? charts.data.charts : []), ...inside].flatMap((s) => s.links.flatMap((l) => l.link?.confirmedBy ?? []))
+}
+const Stepped = z.looseObject({ step: z.unknown() }), InAny = z.looseObject({ changes: z.array(z.unknown()).optional(), steps: z.array(z.unknown()).optional(), charts: z.array(z.unknown()).optional() })
+function chartStepsIn(recorded: unknown): readonly ChartStep[] {
+  const own = ChartStep.safeParse(recorded), around = InAny.safeParse(recorded)
+  if (own.success) return [own.data]
+  return around.success ? [...(around.data.changes ?? []), ...(around.data.steps ?? []), ...(around.data.charts ?? [])].flatMap((one) => { const held = Stepped.safeParse(one), step = ChartStep.safeParse(held.success ? held.data.step : one); return step.success ? [step.data] : [] }) : []
+}
+export interface ChartInReply { readonly whole: ChartFiles; readonly shown: ChartFiles; readonly name: string }
+export function chartsIn(file: HasCharts): (at: string) => ChartInReply | undefined {
+  return (at) => { const whole = wholeChart(file.charts, at), shown = file.charts.files(at); return whole === undefined || shown === undefined ? undefined : { whole, shown, name: file.charts.seatOf(at)?.name ?? '' } }
+}
+export function chartReplies(undo: readonly { readonly recorded: unknown }[], find: (at: string) => ChartInReply | undefined): readonly string[] {
+  return [...Map.groupBy(undo.flatMap((u) => chartStepsIn(u.recorded)), (step) => step.at)].flatMap(([at, steps]) => {
+    const found = find(at)
+    return found === undefined ? [] : chartReply(steps.reduce((files, { change }) => withChange(files, change), found.whole), found.shown, found.name)
+  })
+}
+export function chartReply(before: ChartFiles, now: ChartFiles, name: string): readonly string[] {
+  const was = openChart(before), is = openChart(now)
+  return was.kind === 'kept' || is.kind === 'kept' ? [] : axisReply(was.chart.spec, is.chart.spec).map((note) => `${name === '' ? 'The chart' : name}: ${note}`)
 }
 export const oldLinks = (file: HasCharts, at: string): ChartStep['links'] => linksOf(file, at).map((l) => ({ id: l.id }))
 

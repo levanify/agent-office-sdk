@@ -14,6 +14,7 @@ function Mark({ path }: { readonly path: string }): ReactNode { return <svg clas
 function Foot({ session, look, viewing }: { readonly session: ChatSession; readonly look: Look; readonly viewing: Viewing }): ReactNode {
   const { type, part: { turns, further, name, notExact, grid }, old } = look, word = turnWords[type] ?? 'Page'
   const turn = (says: string, icon: IconName, place: string | undefined, needed: boolean): ReactNode => (!needed ? null : <button key={says} type="button" className="chat-press" data-look="icon" aria-label={says} title={says} disabled={place === undefined || viewing.isTurning} onClick={() => { if (place !== undefined) session.turnTo(place) }}><Icon name={icon} /></button>)
+  if (turns.of === 1 && old.length + notExact.length === 0 && !viewing.isBehind && arrows.every(([way]) => further[way] === undefined)) return null
   return (
     <footer className="chat-foot">
       <nav aria-label={`${word}s`}>{turn(`${word} before`, 'left', turns.before, turns.of > 1)}<span className="chat-turn" aria-live="polite">{grid === undefined ? `${word} ${turns.number}` : name.length > 28 ? `${name.slice(0, 27)}…` : name}{turns.of > 1 ? <span className="chat-soft">{grid === undefined ? ` of ${turns.of}` : ` ${turns.number} of ${turns.of}`}</span> : null}</span>{turn(`${word} after`, 'right', turns.after, turns.of > 1)}</nav>

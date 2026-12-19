@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import type { Reply } from '@office/server'
-import { isRefusal, LocalCopy, refuse, type Refusal } from '@office/core'
+import { isRefusal, LocalCopy, type Refusal } from '@office/core'
 import { doc } from '@office/doc'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { inOffice, sent } from './changed-in-office.ts'
-import { changing, goesLive } from './live-person.ts'
+import { goesLive } from './live-person.ts'
 import { good, idIn, listIn, matching, saying } from './test-office.ts'
 import { agentsOffice, type AgentsOffice, type WorkingAgent } from './working-agent.ts'
 
@@ -78,13 +78,14 @@ describe('a number that is out of date, kept as if it were certain', () => {
     expect((await page(ends)).shows).toMatchObject({ items: [{ name: saying('paragraph 1'), detail: saying('20') }] })
   }, 170_000)
   it('L01 keeps in the history that a person let an old number stand while working in the open file', async () => {
-    const { acme, its } = office, memo = await agent.makes('document', 'Letter', [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Price is PRICE' }] }])
+    const { acme, its } = office, memo = await (await office.agentFor(acme.boss)).makes('document', 'Letter', [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Price is PRICE' }] }])
     await acme.boss.edit(memo, [{ edit: 'linkTo', at: 'paragraph 1', part: { find: 'PRICE' }, artifact: prices, address: 'Sheet1!B1', oldIsFine: true }])
+    await acme.boss.edit(prices, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[13]] }])
     const answer = await fetch(`${its.origin}/v1/files/${memo}/snapshot`, { headers: { authorization: `Bearer ${acme.boss.key}` } }), person = goesLive(its.office, acme.boss, memo), { revision } = await person.next('welcome')
-    const copy = new LocalCopy(doc, new Uint8Array(await answer.arrayBuffer()), revision), nothing = (): Refusal => refuse('invalid', 'Nothing of another file is needed')
-    const made = copy.edit([{ edit: 'removeLink', at: 'paragraph 1', oldIsFine: true }], { ids: { next: () => randomUUID().replaceAll('-', '') }, author: 'me', authorName: 'boss', now: new Date().toISOString(), linked: nothing, upload: nothing }, 'g1-live', 'Unlink')
+    const copy = new LocalCopy(doc, new Uint8Array(await answer.arrayBuffer()), revision), nothing = (): undefined => undefined
+    const made = copy.edit([{ edit: 'removeLink', at: 'paragraph 1', oldIsFine: true }], { ids: { next: () => randomUUID().replaceAll('-', '') }, author: 'me', authorName: 'boss', now: new Date().toISOString(), linked: nothing, upload: nothing }, acme.boss.changeId(), 'Unlink')
     if ('refusal' in made) throw new Error(made.refusal.message)
-    person.say({ ...changing(made.turn, revision, made.recorded.edits), says: made.says })
+    person.say({ kind: 'change', turn: made.turn, baseRevision: revision, changeId: made.changeId, edits: made.recorded.edits, says: made.says })
     await person.next('changed')
     person.leave()
     expect(await newest(memo)).toMatchObject({ by: 'boss', says: matching(/^Unlink; old numbers that boss let stand: paragraph 1/) })

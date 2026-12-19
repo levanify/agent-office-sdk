@@ -1,15 +1,14 @@
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { z } from 'zod'
 import { agentOf, type Caller } from '../server/test-office.ts'
 import { ChatApp, type Shown } from './chat-app.ts'
 import { memo, model, slides } from './chat-files.ts'
 import { Site } from './site.ts'
 
 const pictures = process.env['OFFICE_PICTURES'], widths = [360, 600, 900] as const, themes = ['light', 'dark'] as const
-const Fit = z.object({ wide: z.boolean(), tall: z.boolean(), outside: z.array(z.string()) })
-const fits = async ({ view }: Shown): Promise<z.infer<typeof Fit>> => Fit.parse(await view.locator('html').evaluate(`(all) => ({ wide: all.scrollWidth <= innerWidth, tall: all.scrollHeight <= innerHeight + 1, outside: [...document.querySelectorAll('button:not(.chat-spot), h1')].filter((b) => { const r = b.getBoundingClientRect(); return r.right > innerWidth + 0.5 || r.left < -0.5 }).map((b) => b.textContent) })`))
+interface Fit { readonly isWide: boolean; readonly isTall: boolean; readonly outside: readonly (string | null)[] }
+const fits = async ({ view }: Shown): Promise<Fit> => view.locator('html').evaluate((all) => ({ isWide: all.scrollWidth <= innerWidth, isTall: all.scrollHeight <= innerHeight + 1, outside: [...document.querySelectorAll('button:not(.chat-spot), h1')].filter((b) => { const r = b.getBoundingClientRect(); return r.right > innerWidth + 0.5 || r.left < -0.5 }).map((b) => b.textContent) }))
 
 describe('how a file looks inside a chat app', () => {
   let site: Site, boss: Caller, chat: ChatApp
@@ -28,7 +27,8 @@ describe('how a file looks inside a chat app', () => {
     for (const { kind, place, id } of kinds) {
       const shown = await chat.show({ id, place }, { size: { width: width + 24, height: 900 }, context: { theme, availableDisplayModes: ['inline', 'fullscreen'] } })
       await shown.firstPicture()
-      await expect.poll(() => fits(shown), { timeout: 20_000 }).toEqual({ wide: true, tall: true, outside: [] })
+      await expect.poll(() => fits(shown), { timeout: 20_000 }).toEqual({ isWide: true, isTall: true, outside: [] })
+      expect(await shown.view.locator('.chat').evaluate((all) => getComputedStyle(all).backgroundColor)).toBe(theme === 'dark' ? 'rgb(27, 30, 36)' : 'rgb(255, 255, 255)')
       if (pictures !== undefined) await shown.page.screenshot({ path: join(pictures, `${kind}-${width}-${theme}.png`) })
       expect(shown.problems).toEqual([])
       await shown.context.close()

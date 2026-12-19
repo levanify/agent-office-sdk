@@ -1,0 +1,24 @@
+import { refuse, type RawEdit, type Refusal } from '@office/core'
+import { calledIn, type NotKnown } from '../calculator/error-flow.ts'
+import type { Formula } from '../model/cell.ts'
+import type { SheetId } from '../model/ids.ts'
+import type { WorkbookReader } from '../model/workbook.ts'
+
+export type RefusesFormula = (formula: Formula, home: SheetId) => Refusal<'unsupported'> | undefined
+function comingIn(later: readonly RawEdit[] | undefined): ReadonlySet<string> {
+  return new Set((later ?? []).flatMap((edit) => ((edit.edit === 'setName' || edit.edit === 'setTable') && typeof edit['name'] === 'string' ? [edit['name'].toLowerCase()] : [])))
+}
+function whyNot(book: WorkbookReader, { kind, name }: NotKnown): string {
+  switch (kind) {
+    case 'unknown function': case 'only Excel knows': return `We cannot calculate ${name} yet, so a formula with it is not written. Use other functions, or type the number`
+    case 'unknown name': return `There is no name or table called ${name}, so a formula with it is not written. Put words in quotes, such as "${name}", or make the name first with setName`
+    case 'other workbook': return `We do not calculate with ${book.outside.find((o) => `[${o.number}]` === name)?.name ?? 'another workbook'}, which is not here, so a formula with it is not written. Link to a file here with linkTo, or type the number`
+  }
+}
+export function refusingFormulas(book: WorkbookReader, later?: readonly RawEdit[]): RefusesFormula {
+  const coming = comingIn(later)
+  return (formula, home) => {
+    const no = calledIn(formula, book, home).find((c): c is NotKnown => c.kind !== 'function' && !(c.kind !== 'other workbook' && coming.has(c.name.toLowerCase())))
+    return no === undefined ? undefined : refuse('unsupported', whyNot(book, no))
+  }
+}

@@ -45,7 +45,7 @@ export function runOfficeChain(from: Turns | number, length: number, { where, fi
 }
 
 const longest = 30, places = ['deck', 'text', 'sheet'] as const
-export function runHalfFromOffice(seed: number, charts: readonly OfficeChart[]): { readonly start: string; readonly ran: Ran } {
-  const turn = Math.floor(seed / 2), chart = seed % 2 === 1 ? charts[turn % charts.length] : undefined, length = 1 + (seed * 17) % longest
-  return chart === undefined ? { start: 'ours', ran: runUploadedChain(seed, length, places[turn % places.length] ?? 'deck') } : { start: `${chart.path} ${chart.name}`, ran: runOfficeChain(seed, length, chart) }
+export function runHalfFromOffice(from: Turns | number, charts: readonly OfficeChart[]): { readonly start: string; readonly ran: Ran } {
+  const turns = turnsFrom(from), { seed } = turns, turn = Math.floor(seed / 2), chart = seed % 2 === 1 ? charts[turn % charts.length] : undefined, length = 1 + (seed * 17) % longest
+  return chart === undefined ? { start: 'ours', ran: runUploadedChain(turns, length, places[turn % places.length] ?? 'deck') } : { start: `${chart.path} ${chart.name}`, ran: runOfficeChain(turns, length, chart) }
 }

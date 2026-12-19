@@ -3,15 +3,14 @@ import { at, attribute, childrenOf, elementsOf, isElement, NotAnOfficeFile, Offi
 import { Margin } from '@office/draw'
 import { Deck } from '../model/deck.ts'
 import { SlideId, seedOf } from '../model/ids.ts'
+import { rootPart } from '../model/main-part.ts'
 import { bytesPart, withTree, type Part } from '../model/parts.ts'
 import { kindOfRelation, type PartRelation } from '../model/relations.ts'
 import { withShapeIds } from '../model/shape-tree.ts'
 import type { Section, SlideEntry } from '../model/slides.ts'
 import { readOwn, type OwnData } from './own-data.ts'
-import { formOf } from './deck-forms.ts'
+import { formOf } from '../model/deck-forms.ts'
 
-export const contentTypes = '[Content_Types].xml'
-export const rootPart = ''
 export interface OpenedDeck { readonly deck: Deck; readonly notes: readonly string[] }
 
 const related = (parts: ReadonlyMap<string, Part>, path: string, kind: string): string | undefined => parts.get(path)?.relations.find((r) => !r.external && kindOfRelation(r.type) === kind)?.target

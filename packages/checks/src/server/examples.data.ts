@@ -1,29 +1,39 @@
 import type { RawEdit } from '@office/core'
+import { madeFile, related, typed } from '../../../sheet/src/file/made-file.ts'
+import { documentWith, trackedBody } from '../documents/tracked-document.ts'
 
-export interface Prepared { readonly type: 'spreadsheet' | 'deck' | 'document'; readonly edits: readonly RawEdit[]; readonly remark: RawEdit; readonly before: Readonly<Record<string, readonly RawEdit[]>> }
+export interface Prepared { readonly type: 'spreadsheet' | 'deck' | 'document'; readonly edits: readonly RawEdit[]; readonly remark: RawEdit; readonly uploaded?: { readonly edit: string; readonly name: string; readonly bytes: () => Uint8Array }; readonly before: Readonly<Record<string, readonly RawEdit[]>> }
 const web = 'https://example.com/report', series = [{ name: 'Devices', values: [40, 42, 45] }, { name: 'Services', values: [20, 26, 34] }, { name: 'Cloud', values: [10, 18, 30] }], labels = ['2023', '2024', '2025'], steps = [{ name: 'Step', values: [40, -12, 30] }]
 const margin = { name: 'Margin', values: [0.2, 0.21, 0.24] }, withMargin = { labels, series: [...series, margin] }, place = { x: 60, y: 200, width: 300, height: 180 }
+const book = 'xl/externalLinks/externalLink1.xml', spaces = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+const withOtherWorkbook = (): Uint8Array => madeFile({
+  sheets: [{ name: 'Model', rows: '<row r="1"><c r="A1"><f>[1]Plan!A1*2</f><v>5</v></c></row>' }], types: typed(book, 'externalLink'),
+  workbook: { after: '<externalReferences><externalReference r:id="x1"/></externalReferences>', relations: related('x1', 'externalLink', 'externalLinks/externalLink1.xml') },
+  parts: { [book]: `<externalLink ${spaces}><externalBook r:id="rId1"><sheetNames><sheetName val="Plan"/></sheetNames></externalBook></externalLink>`, 'xl/externalLinks/_rels/externalLink1.xml.rels': '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/externalLinkPath" Target="Budget.xlsx" TargetMode="External"/>' },
+})
 const spreadsheet: Prepared = {
   type: 'spreadsheet',
   edits: [
     { edit: 'renameSheet', sheet: 'Sheet1', name: 'Revenue' }, ...['Costs', 'Deals'].map((name) => ({ edit: 'addSheet', name })),
-    { edit: 'setCells', at: 'Revenue!A1', values: [['Year', 'Devices', 'Services', 'Margin', 'Cloud'], ['2022', 40, 20, 0.1, 5], ['2023', 42, 26, 0.12, 9], ['2024', 45, 34, 0.14, 15], ['2025', 47, 39, 0.11, 24], ['2026', 52, 41, 0.16, 33], ['2027', 55, 44, 0.17, 41]] },
+    { edit: 'setCells', at: 'Revenue!A1', values: [['Revenue by year', 'Devices', 'Services', 'Margin', 'Cloud'], ['2022', 40, 20, 0.1, 5], ['2023', 42, 26, 0.12, 9], ['2024', 45, 34, 0.14, 15], ['2025', 47, 39, 0.11, 24], ['2026', 52, 41, 0.16, 33], ['2027', 55, 44, 0.17, 41]] },
     { edit: 'setCells', at: 'Revenue!A8', values: [['Report', 10], ['Other', 60], ['More', 5, 5], ['Rest', 1, 2], ['Total', '=SUM(B3:B11)', '=SUM(C3:C11)']] }, { edit: 'setCells', at: 'Revenue!A15', values: [['Team', '2025', '2026'], ['Sales', 4, 5], ['Service', 6, 7]] },
     { edit: 'setCells', at: 'Revenue!J2', values: [['=B12', 10, 20], [30, null, null], [40, null, null]] }, { edit: 'setCells', at: 'Deals!A1', values: [['Name', 'Price'], ['Ash', 3], ['Birch', 7]] }, { edit: 'setTable', range: 'Deals!A1:B3', name: 'Deals' }, { edit: 'setName', name: 'Rate', means: 'Revenue!D3' },
     { edit: 'addChart', on: 'Revenue!H2', kind: 'column', name: 'Chart 1', data: { range: 'Revenue!A1:D6' } }, { edit: 'addChart', on: 'Revenue!H20', kind: 'bridge', name: 'Bridge', data: { labels: ['2023', '2024', '2025'], series: steps } }, { edit: 'addChart', on: 'Revenue!H40', kind: 'column', name: 'Logo', data: { range: 'Revenue!A1:B6' } },
   ],
-  remark: { edit: 'addComment', at: 'Revenue!C12', text: 'Is this all?' },
-  before: { removeLink: [{ edit: 'linkTo', at: 'Revenue!B8', artifact: 'a_1', address: 'Model!C12' }], removeSource: [{ edit: 'citeSource', at: 'Revenue!B9', web }] },
+  remark: { edit: 'addComment', at: 'Revenue!A3', text: 'Is this all?' },
+  uploaded: { edit: 'setOutsideLinks', name: 'Linked.xlsx', bytes: withOtherWorkbook },
+  before: { updateLinks: [{ edit: 'linkTo', at: 'Revenue!B8', artifact: 'a_1', address: 'Model!C12' }], removeLink: [{ edit: 'linkTo', at: 'Revenue!B8', artifact: 'a_1', address: 'Model!C12' }], removeSource: [{ edit: 'citeSource', at: 'Revenue!B9', web }] },
 }
 const deck: Prepared = {
   type: 'deck',
   edits: [
     { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Click to read: up 12%' }, { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Second' }, { edit: 'addPicture', at: 'Slide 1', upload: 'u_logo', description: 'Logo', name: 'Picture 2', position: { x: 60, y: 60, width: 120 } },
-    { edit: 'addTable', slide: 'Slide 1', position: { x: 60, y: 140, width: 600 }, content: [['In millions', '2026', '2027'], ['Revenue', '120', '130'], ['Costs', '80', '82']], headingRow: true }, { edit: 'addChart', on: 'Slide 1', kind: 'column', name: 'Chart 1', data: { labels, series }, position: place },
-    { edit: 'addChart', on: 'Slide 1', kind: 'bridge', name: 'Bridge', data: { labels, series: steps }, position: place }, ...[1, 2].map((i) => ({ edit: 'addShape', slide: 'Slide 1', kind: 'rect', position: { x: 60 * i, y: 400, width: 40, height: 40 }, name: `Box ${i}` })), { edit: 'groupShapes', shapes: ['Slide 1/Box 1', 'Slide 1/Box 2'], group: true, name: 'Group 5' },
+    ...[1, 2].map((i) => ({ edit: 'addShape', slide: 'Slide 1', kind: 'rect', position: { x: 60 * i, y: 400, width: 40, height: 40 }, name: `Box ${i}` })), { edit: 'groupShapes', shapes: ['Slide 1/Box 1', 'Slide 1/Box 2'], group: true },
+    { edit: 'addTable', slide: 'Slide 1', name: 'Table 3', position: { x: 60, y: 140, width: 600 }, content: [['In millions', '2026', '2027'], ['Revenue', '120', '130'], ['Costs', '80', '82']], headingRow: true }, { edit: 'addChart', on: 'Slide 1', kind: 'column', name: 'Chart 1', data: { labels, series }, position: place },
+    { edit: 'addChart', on: 'Slide 1', kind: 'bridge', name: 'Bridge', data: { labels, series: steps }, position: place },
   ],
   remark: { edit: 'addComment', at: 'Slide 1/Title 1', text: 'Is this all?' },
-  before: { setSeries: [{ edit: 'setChartData', chart: 'Slide 1/Chart 1', data: withMargin }], removeLink: [{ edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: '12%' }, artifact: 'a_1', address: 'Model!C12' }], removeSource: [{ edit: 'citeSource', at: 'Slide 1/Title 1', web }] },
+  before: { updateLinks: [{ edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: '12%' }, artifact: 'a_1', address: 'Model!C12' }], setSeries: [{ edit: 'setChartData', chart: 'Slide 1/Chart 1', data: withMargin }], removeLink: [{ edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: '12%' }, artifact: 'a_1', address: 'Model!C12' }], removeSource: [{ edit: 'citeSource', at: 'Slide 1/Title 1', web }] },
 }
 const document: Prepared = {
   type: 'document',
@@ -32,9 +42,10 @@ const document: Prepared = {
     { edit: 'addFootnote', at: 'paragraph 3', behind: 'held', text: 'Before one-off items' }, { edit: 'addChart', where: { after: 'paragraph 3' }, kind: 'column', data: { labels, series: [...series, { name: 'Margin', values: [12, 14, 17] }] } },
   ],
   remark: { edit: 'addComment', at: 'paragraph 1', text: 'Is this all?' },
+  uploaded: { edit: 'reviewChanges', name: 'Changed.docx', bytes: () => documentWith(trackedBody) },
   before: {
     addSeries: [{ edit: 'removeSeries', chart: 'chart 1', series: 'Margin' }], setFinanceParts: [{ edit: 'deleteBlocks', blocks: ['chart 1'] }, { edit: 'addChart', where: { after: 'paragraph 3' }, kind: 'bridge', data: { labels, series: steps } }], updateContents: [{ edit: 'insertContents', where: 'start', from: 1, to: 3, title: 'Contents' }],
-    removeLink: [{ edit: 'linkTo', at: 'paragraph 1', part: { find: '12%' }, artifact: 'a_1', address: 'Model!C12' }], removeSource: [{ edit: 'citeSource', at: 'paragraph 1', web }],
+    updateLinks: [{ edit: 'linkTo', at: 'paragraph 1', part: { find: '12%' }, artifact: 'a_1', address: 'Model!C12' }], removeLink: [{ edit: 'linkTo', at: 'paragraph 1', part: { find: '12%' }, artifact: 'a_1', address: 'Model!C12' }], removeSource: [{ edit: 'citeSource', at: 'paragraph 1', web }],
   },
 }
 export const filesForExamples: readonly Prepared[] = [spreadsheet, deck, document]

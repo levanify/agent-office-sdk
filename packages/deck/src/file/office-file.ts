@@ -5,7 +5,7 @@ import type { DeckReader } from '../model/deck.ts'
 import type { TextFit } from '../model/read-body.ts'
 import { readDeck } from './read-deck.ts'
 import { saveSnapshot } from './snapshot.ts'
-import { formOf, usualForm, type DeckForm } from './deck-forms.ts'
+import { formOf, usualForm, type DeckForm } from '../model/deck-forms.ts'
 import { writeDeck } from './write-deck.ts'
 
 export interface Arrived { readonly snapshot: Uint8Array; readonly notes: readonly string[] }

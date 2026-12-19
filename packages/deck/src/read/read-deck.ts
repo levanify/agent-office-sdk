@@ -1,6 +1,6 @@
 import { isRefusal, placeFrom, type Place, type Refusal, type Role } from '@office/core'
 import type { SourceKind, TraceStep } from '@office/draw'
-import { hidesNothing, shownDeck } from '../file/shown-deck.ts'
+import { hidesNothing, shownDeck } from '../model/shown-deck.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { contentOf, seesNotes, type Content } from './content.ts'
 import { markOf } from './marks.ts'

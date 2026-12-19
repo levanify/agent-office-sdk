@@ -21,13 +21,13 @@ export const insertRows = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ before: RangeAddress, values: Values.optional(), count: z.int().min(1).max(100_000).optional().describe('How many, when there is nothing to write in them'), as: As.optional() }),
   stored: record({ sheet: SheetId, before: RowKey, rows: RowRuns, writes: Writes, as: UserText.optional() }),
   refuses: openReasons,
-  resolve: (book, { before, values = [], count, as }, { ids }) => {
+  resolve: (book, { before, values = [], count, as }, { ids, later }) => {
     const found = locate(book, before)
     if (isRefusal(found)) return found
     if (found.whole !== 'rows' && found.whole !== 'cells') return refuse('invalid', `Name the row to insert above, such as Revenue!14, and not "${before}"`)
     const { sheet, area } = found, rows = newRows(ids, sheet.rows, Math.max(values.length, count ?? 1)), keys = rowsIn(rows), id = sheet.id
     const made = keys.map((row, i) => ({ as: i === 0 ? as ?? '' : '', kind: 'rows' as const, sheet: id, id: '', row }))
-    const writes = writesFrom(book, values, { sheet: id, rows: keys, columns: keysAcross(sheet, 1, widthOf(values)), own: made[0], made })
+    const writes = writesFrom(book, values, { sheet: id, rows: keys, columns: keysAcross(sheet, 1, widthOf(values)), own: made[0], made, later })
     return isRefusal(writes) ? writes : { sheet: id, before: area.fromRow, rows, writes, ...(as === undefined ? {} : { as: words(as) }) }
   },
   check: (book, { sheet: id, before, rows, writes }) => {

@@ -16,7 +16,7 @@ import { undoable } from '../undo/put-back.ts'
 
 export const mergeCells = defineEdit<WorkbookReader, Workbook>()({
   name: 'mergeCells', version: 1, role: 'editor', says: 'Make one cell of several, or split it again. Only the first content stays',
-  input: z.strictObject({ range: RangeAddress, how: z.enum(['merge', 'across', 'split']).describe('across makes one cell of each row'), contentMayGo: z.boolean().optional().describe('Say true only when a person agreed that content is lost or moves'), linksMayGo: LinksMayGo }),
+  input: z.strictObject({ range: RangeAddress, how: z.enum(['merge', 'across', 'split']).describe('across makes one cell of each row'), contentMayGo: z.boolean().optional().describe('Say true if content in the other cells may be lost or move'), linksMayGo: LinksMayGo }),
   stored: record({ sheet: SheetId, area: Area, how: z.enum(['merge', 'across', 'split']), contentMayGo: z.boolean().optional(), linksMayGo: MayGo.optional() }),
   refuses: mergeReasons,
   resolve: (book, { range, how, contentMayGo, linksMayGo }, { later }) => { const found = locate(book, range); return isRefusal(found) ? found : { sheet: found.sheet.id, area: found.area, how, ...(contentMayGo === true ? { contentMayGo } : {}), ...mayGo(book, linksMayGo, [found], later) } },

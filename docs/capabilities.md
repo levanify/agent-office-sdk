@@ -92,6 +92,7 @@ Three of them need more than the edit. Sending twice (A07) starts in 1.5, locks 
 | F10 | Warn before an edit breaks something we cannot repair | Digital signatures, company rights management, macros that expect a layout | Rule | 1.4 |
 | F11 | Never let an old number look current in a download | With and without add-ins, a file that nobody changed here and that Excel saved without calculating, a branch that is taken only after an input changes, opened in Excel without the add-in, an input changed there, a total that depends on one, a formula that cannot go along, a cell that already has somebody's note or comment, a total inside `IFERROR`, `COUNT` or a lookup, three of them one after the other, a numbers-only copy, a PDF, a CSV, the same file coming back | Office | 4.4 |
 | F12 | Keep lists that other parts point into | Shared text and styles after many edits, sheets nobody touched, files with unusual name prefixes | File | 1.1 |
+| F13 | Say that the Office copy of a draft is only a copy | A copy of a draft that comes back changed, the file it belongs to, a draft that was closed meanwhile | Rule | 4.4 |
 
 ## Spreadsheet structure
 
@@ -224,6 +225,7 @@ Three of them need more than the edit. Sending twice (A07) starts in 1.5, locks 
 | L08 | End every trace at something a person can check | A source page, an add-in with its date, a typed number with its author, a number from an uploaded file, another workbook, a loop, a number inside a formula, a web page that has since changed, an old version | Rule | 2.5 |
 | L09 | Keep source filings and open them at the cited page | A 400-page PDF, a page that does not exist, a filing the reader may not open | Browser | 2.5 |
 | L10 | Ask before an update shows people something new | A published figure that became a forecast, a draft that another editor of the deck could open, a value that changes during the review, more readers since the approval, "update all", an agent | Rule | 4.3 |
+| L11 | Ask before typing over a linked number | One digit of it, a selection that holds it, an answer about an earlier source, leaving the text before answering | Browser | 2.5 |
 
 ## Working together
 
@@ -305,6 +307,7 @@ Three of them need more than the edit. Sending twice (A07) starts in 1.5, locks 
 | P10 | Treat anything that widens access as sharing | Moving to a wider workspace, copying a restricted file, copying a slide with notes into a deck where a viewer of the source is an editor, linking into a deck others can read, the same in a draft that is sent for review and then rejected, an agent trying each | Rule | 4.5 |
 | P11 | Send each person only what their role may see | Live changes, what an undo holds, the first copy a browser receives, error messages | Rule | 1.9 |
 | P12 | Copy only what the person may see | A viewer who copies a deck, a copied chart with its workbook, a pasted shape, a restored version, a merged draft | Rule | 4.5 |
+| P13 | Let an administrator make a signing key for an application and end it | Shown once, ended while the application is in use, a member without that right | Browser | 1.9 |
 
 ## Agents and search
 
@@ -332,6 +335,7 @@ Three of them need more than the edit. Sending twice (A07) starts in 1.5, locks 
 | T20 | Let an agent look up how to make an edit | Listing the edits of a file, asking for one, a wrong input that comes back with the right form | Rule | 4.3 |
 | T21 | Do nothing twice when a request is repeated | After a restart, a year later, creating and sharing too, the same ID with other content, the same ID from another person, after the person lost access, an upload address that has ended | Rule | 4.3 |
 | T22 | Follow the MCP Apps standard | Its own tests, a chat app that does not support it, one that supports part of it | Browser | 5.5 |
+| T23 | Let a person look and change small things inside a chat | A large model, the place that the answer is about, a draft, a viewer, the agent changing the same place, access that ends while it is open | Browser | 5.5 |
 
 ## Folders
 

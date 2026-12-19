@@ -42,4 +42,44 @@ describe('a linked number after its model was rearranged', () => {
     await moves([{ edit: 'setCells', at: 'Sheet1!B5', values: [[125]] }])
     expect(await updates()).toBe('North 125 and 55, total 365')
   }, 120_000)
+  const table = (rows: readonly (readonly unknown[])[]): Edits[number] => ({ edit: 'setCells', at: 'Sheet1!A1', values: [['Region', 'Revenue', 'Cost', 'Profit'], ...rows] })
+  const goesAlong: readonly (readonly [string, Edits])[] = [
+    ['rows are put in above it', [{ edit: 'insertRows', before: 'Sheet1!2', count: 2 }]],
+    ['a column is put in before it', [{ edit: 'insertColumns', before: 'Sheet1!B:B', count: 1 }]],
+    ['another row and another column are deleted', [{ edit: 'deleteRows', rows: 'Sheet1!1:1' }, { edit: 'insertRows', before: 'Sheet1!1', values: [['Region', 'Revenue', 'Cost', 'Profit']] }]],
+    ['the table is cut and pasted', [{ edit: 'moveCells', from: 'Sheet1!A1:D7', to: 'Sheet1!H20' }]],
+    ['the table is cut and pasted to another sheet', [{ edit: 'addSheet', name: 'Later' }, { edit: 'moveCells', from: 'Sheet1!A1:D7', to: 'Later!B2' }]],
+    ['cells are put in above it', [{ edit: 'insertCells', range: 'Sheet1!A1:D1', shift: 'down' }]],
+    ['cells above it are deleted', [{ edit: 'insertCells', range: 'Sheet1!A1:D3', shift: 'down' }, { edit: 'deleteCells', range: 'Sheet1!A1:D2', shift: 'up' }]],
+    ['its sheet is renamed and moved', [{ edit: 'addSheet', name: 'First' }, { edit: 'renameSheet', sheet: 'Sheet1', name: 'Regions' }, { edit: 'moveSheet', sheet: 'Regions', position: 2 }]],
+    ['rows with formulas are sorted twice', [{ edit: 'sort', range: 'Sheet1!A1:D5', by: [{ column: 'Profit' }] }, { edit: 'sort', range: 'Sheet1!A1:D5', by: [{ column: 'Region' }] }]],
+  ]
+  it.each(goesAlong)('L02 takes the same number when %s', async (_, edits) => {
+    const { moves, updates } = await pair()
+    await moves(edits)
+    expect(await updates()).toBe(asLinked)
+  }, 120_000)
+  const asksAPerson: readonly (readonly [string, Edits, string])[] = [
+    ['only the column of the numbers is sorted', [{ edit: 'sort', range: 'Sheet1!B2:B5', by: [{ column: 'B' }], headings: false }], 'North 120 and -10, total 360'],
+    ['the number is moved away from its labels', [{ edit: 'moveCells', from: 'Sheet1!B2', to: 'Sheet1!H20' }], asLinked],
+    ['the table is written anew in another order', [table([['South', 80, 30], ['East', 100, 50], ['North', 120, 70], ['West', 60, 20]])], asLinked],
+  ]
+  it.each(asksAPerson)('L02 leaves the number and names it when %s', async (_, edits, says) => {
+    const { moves, updates, deck, says: text } = await pair()
+    await moves(edits)
+    await agent.reads(deck)
+    const reply = await agent.edits(deck, [{ edit: 'updateLinks', links: 'all' }])
+    expect(await text()).toBe(says)
+    expect(JSON.stringify(reply['notes'])).toContain('other labels stand beside the cell now')
+    const asked = await agent.triesEdits(deck, [{ edit: 'updateLinks', links: ['Slide 1/Title 1'] }])
+    expect(isRefusal(asked) && asked.refused).toBe('unconfirmed')
+    await updates()
+  }, 120_000)
+  it('L02 takes a new number that was typed or filled into the same cell', async () => {
+    const { moves, updates } = await pair()
+    await moves([{ edit: 'fillCells', range: 'Sheet1!B2:C2', direction: 'right' }])
+    expect(await updates()).toBe('North 120 and 0, total 360')
+    await moves([{ edit: 'fillCells', range: 'Sheet1!B1:B3', direction: 'up', from: 1 }])
+    expect(await updates()).toBe('North 100 and -20, total 340')
+  }, 120_000)
 })

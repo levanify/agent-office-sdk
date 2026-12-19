@@ -51,7 +51,7 @@ describe('downloads that hold something a person has to know', () => {
     for (const format of ['pdf', 'png'] as const) expect((await agent.does('download', { id, format }))['notExact'], format).toEqual([saying('Papyrus')])
     expect(await agent.does('download', { id, format: 'office' })).not.toHaveProperty('notExact')
   }, 170_000)
-  it('F14 says that a changed office copy of a draft comes back as a new file, and how to change the draft instead', async () => {
+  it('F13 says that a changed office copy of a draft comes back as a new file, and how to change the draft instead', async () => {
     const draft = idIn(await agent.edits(prices, [{ edit: 'setCells', at: 'Sheet1!F1', values: [[1]] }], { draft: 'new' }), 'draft')
     expect(await agent.does('download', { id: prices, draft, format: 'office' })).toMatchObject({ notes: [saying('merge')] })
     expect(await agent.does('download', { id: prices, format: 'office' })).not.toHaveProperty('notes')

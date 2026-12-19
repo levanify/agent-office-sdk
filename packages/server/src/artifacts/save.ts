@@ -144,14 +144,27 @@ export function resolvedAt(held: HeldFile, base: number, edits: readonly RawEdit
   })
 }
 
+const isElsewhere = (work: Work, { server, server_live: isLive }: Opened['row']): boolean => isLive && server !== work.world.server
 export async function claim(work: Work, { row, held }: Opened): Promise<Refusal | undefined> {
   const { server, leaseSeconds } = work.world, isOurs = row.server === server
   if (!(isOurs && row.server_live) && await work.tx.tell(artifact.renew, { id: row.id, server, lease: leaseSeconds }) === 0) return refuse('moved', 'Another server has this file open just now. Try again in a moment')
   held.owned(isOurs ? row.server_number : row.server_number + 1)
   return undefined
 }
+async function mayWrite(work: Work, opened: Opened): Promise<Refusal | undefined> {
+  const { row, held } = opened
+  if (!isElsewhere(work, row)) return claim(work, opened)
+  held.beside(row.server_number, new Map(Object.entries(row.typing).filter(([, { branch }]) => branch === held.key.branch)))
+  return undefined
+}
+async function keepRevision(work: Work, { row, held, draft }: Opened, revision: number, settled: string | null): Promise<boolean> {
+  const before = revision - 1, { server, leaseSeconds: lease } = work.world, isBeside = isElsewhere(work, row)
+  if (isBeside) await work.tx.one(artifact.tellOwner, { file: nameOfFile(held.key) })
+  if (draft !== undefined) return await work.tx.tell(draftFile.saved, { draft: draft.draft_id, artifact: row.id, revision, before }) === 1
+  return await (isBeside ? work.tx.tell(artifact.savedBeside, { id: row.id, revision, before, number: held.number, settled }) : work.tx.tell(artifact.saved, { id: row.id, revision, before, server, lease, number: held.number, settled })) === 1
+}
 async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<Plan, 'make' | 'judge' | 'endsSignature'>, settledOn: string | null): Promise<Change> {
-  const { held, draft, row, agreed } = opened, { who } = work.asking, before = held.revision, revision = before + 1
+  const { held, row, agreed } = opened, { who } = work.asking, revision = held.revision + 1
   if (who === undefined) throw new Error('A change needs somebody who makes it')
   const change: Change = {
     id: ChangeId.parse(freshId('h')), revision: Revision.parse(revision), changeId: plan.author.changeId, by: agreed?.id ?? who.person_id, byName: agreed?.name ?? who.person, via: plan.author.via, session: plan.author.connection, at: work.world.now().toISOString(),
@@ -162,10 +175,7 @@ async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<
     artifact: row.id, branch: held.key.branch, revision, id: change.id, changeId: change.changeId, person: agreed?.id ?? null, via: change.via, connection: change.session, request: change.requestId, undoes: change.undoes, says: change.says, at: change.at, moved: recorded.moved,
     recorded: packed(recorded), relied: plan.relied === undefined ? null : JSON.stringify(plan.relied), decided: plan.decided === undefined ? null : JSON.stringify(plan.decided), edited: recorded.edits.length > 0, went: packedWays(opened.type.wentIn(recorded)),
   })
-  const saved = draft === undefined
-    ? await work.tx.tell(artifact.saved, { id: row.id, revision, before, server: work.world.server, lease: work.world.leaseSeconds, number: held.number, settled: settledOn })
-    : await work.tx.tell(draftFile.saved, { draft: draft.draft_id, artifact: row.id, revision, before })
-  if (saved !== 1) throw new Error('Another server saved this version')
+  if (!await keepRevision(work, opened, revision, settledOn)) throw new Error('Another server saved this version')
   return change
 }
 
@@ -199,7 +209,7 @@ export async function asOfToday(work: Work, id: string, branch: string, author: 
 const ending = 'This ended the digital signature that the file came with'
 const worded = (says: Plan['says']): string => (typeof says === 'string' ? says : says())
 export async function endSignature(work: Work, opened: Opened, author: Author): Promise<Change | Refusal> {
-  const taken = await claim(work, opened)
+  const taken = await mayWrite(work, opened)
   if (taken !== undefined) return taken
   const change = await write(work, opened, { edits: [], undo: [], touched: [], results: undefined, resultsBefore: undefined, moved: 0 }, { author, says: ending }, null)
   await work.tx.tell(artifact.signatureEnded, { id: opened.row.id })
@@ -207,7 +217,7 @@ export async function endSignature(work: Work, opened: Opened, author: Author): 
 }
 export async function save(work: Work, opened: Opened, plan: Plan): Promise<Change | Refusal> {
   const { held, row, draft } = opened, now = await zonedNow(work, opened.row.workspace_id), today = now.slice(0, 10)
-  const taken = await claim(work, opened)
+  const taken = await mayWrite(work, opened)
   if (taken !== undefined) return taken
   const isWhole = draft === undefined && row.signature === 'holds'
   if (draft === undefined && !isWhole && isOld(opened, today)) await settleDay(work, opened, () => Promise.resolve(plan.author), now)

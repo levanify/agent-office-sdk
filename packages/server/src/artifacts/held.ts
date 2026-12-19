@@ -40,6 +40,7 @@ export class HeldFile {
   openedBy(person: string): void { this.#openedBy.add(person) }
   use(now: number): void { this.#usedAt = now }
   owned(number: number): void { if (number !== this.#number) this.#holds.clear(); this.#number = number }
+  beside(number: number, holds: ReadonlyMap<string, Hold>): void { this.#holds.clear(); for (const [id, hold] of holds) this.#holds.set(id, hold); this.#number = number }
   hold(id: string, hold: Hold): void { this.#holds.set(id, hold) }
   letGo(id: string): Hold | undefined { const hold = this.#holds.get(id); this.#holds.delete(id); return hold }
 

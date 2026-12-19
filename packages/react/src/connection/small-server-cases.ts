@@ -31,6 +31,7 @@ export class SmallServer {
   #says: Answered | 'nothing' | undefined
   #down: 'away' | 'maintenance' | undefined
   #role: Role = 'editor'
+  #signed = false
   readonly #wait: () => number
   readonly #loses: () => boolean
   constructor(wait: () => number = () => 1, loses: () => boolean = () => false) { this.#wait = wait; this.#loses = loses }
@@ -119,8 +120,10 @@ export class SmallServer {
     }
   }
   clash(touches: readonly Touch[], place: string): boolean { return this.#file.clashes(touches, [{ uses: placeFrom(UserText.parse(place)), what: 'content' }]) }
+  sign(): void { this.#signed = true }
   #save(recorded: Recorded, changeId: string, by: Pick<Caller, 'id' | 'name'> & { readonly number?: number; readonly connection?: string | undefined }, turn?: number, undoes: readonly ChangeId[] = []): Change {
     const revision = this.#changes.length + 1
+    this.#signed = false
     const saved: Change = { id: ChangeId.parse(`h_${revision}`), revision: Revision.parse(revision), changeId, by: by.id, byName: by.name, via: 'web', session: by.connection ?? 's', at: settle.now, requestId: RequestId.parse('q_1'), undoes, says: '', recorded }
     this.#changes = [...this.#changes, saved]
     for (const c of this.#callers) this.#say(c, { kind: 'changed', change: saved, ...(c.number === by.number && turn !== undefined ? { yours: turn } : {}) })
@@ -130,7 +133,7 @@ export class SmallServer {
     const { values, total } = this.#file.reader
     return new TextEncoder().encode(JSON.stringify([[...values].filter(([key]) => this.#role !== 'viewer' || !key.startsWith('secret')), total]))
   }
-  #snapshot(): Answered { return answer(200, this.#bytes(), { 'x-office-revision': String(this.#changes.length), 'x-office-generation': 'g1', 'x-office-title': 'Plan', 'x-office-role': this.#role }) }
+  #snapshot(): Answered { return answer(200, this.#bytes(), { 'x-office-revision': String(this.#changes.length), 'x-office-generation': 'g1', 'x-office-title': 'Plan', 'x-office-role': this.#role, ...(this.#signed ? { 'x-office-signed': 'yes' } : {}) }) }
   #answer({ path, body, connection }: Asked, id: string, name: string): Answered {
     if (path.endsWith('/snapshot')) {
       const sent = this.#snapshot()
@@ -143,6 +146,7 @@ export class SmallServer {
     const changeId = asked.changeId ?? '', again = this.#changes.find((c) => c.changeId === changeId)
     if (again !== undefined) return answer(200, JSON.stringify({ status: 'done', change: again.id, revision: again.revision, moved: 0, changes: [], alsoChanged: [], errors: [], ...replied }))
     const isHeld = (touches: readonly Touch[]): Refusal | undefined => [...this.#held].some(([place, { by }]) => nameOf(this.#callers.find((c) => c.number === by.number) ?? by) !== connection && this.clash(touches, place)) ? refuse('locked', 'Somebody is typing here') : undefined
+    if (path === '/v1/decide') return answer(200, JSON.stringify({ status: 'done', change: this.#save({ edits: [], undo: [], touched: [], results: undefined, resultsBefore: undefined, moved: 0 }, changeId, { id, name, connection }).id, ...replied }))
     if (path === '/v1/edit') {
       const since = this.#changes.slice(asked.baseRevision)
       const made = this.#file.request(asked.edits ?? [], { ids: { next: () => 'x' }, author: id, now: settle.now, upload: () => undefined, linked: () => ({ artifact: z.custom<never>(() => true).parse('a_2'), address: z.custom<never>(() => true).parse('A1'), revision: 1, mark: 'm', format: undefined, rows: [[{ kind: 'number', number: Amount.parse(77) }]], shown: [['77']], old: false }) }, settle, { allow: (touches) => isHeld(touches) ?? (since.some((c) => this.#file.clashes(touches, c.recorded.touched)) ? refuse('changed_since', 'Someone changed this') : undefined) })

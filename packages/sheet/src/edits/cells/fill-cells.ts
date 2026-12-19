@@ -22,7 +22,7 @@ export const fillCells = defineEdit<WorkbookReader, Workbook>()({
   resolve: (book, { range, direction, mode = 'copy', from, linksMayGo, oldIsFine }, { later }) => {
     const found = locate(book, range)
     if (isRefusal(found)) return found
-    const pasted = filledWith(book, found.sheet, found.box, direction, mode, from)
+    const pasted = filledWith(book, found.sheet, found.box, direction, mode, from, later)
     return isRefusal(pasted) ? pasted : { pasted: { ...pasted, ...mayGo(book, linksMayGo, [found], later) }, ...(oldIsFine === true ? { oldIsFine } : {}) }
   },
   check: (book, { pasted, oldIsFine }) => pasteCheck(book, pasted, oldIsFine),

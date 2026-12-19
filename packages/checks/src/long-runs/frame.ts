@@ -4,7 +4,7 @@ import { Turns } from './turns.ts'
 export interface Chain { readonly seed: number; readonly length: number }
 export interface Ran { readonly wrong: string | undefined; readonly counts?: Readonly<Record<string, number>> }
 export interface Opened { readonly play: (turns: Turns, chain: Chain) => Ran | Promise<Ran>; readonly close?: () => Promise<void> }
-export interface LongRun { readonly proves: string; readonly says: string; readonly length: number; readonly numbers?: (seed: number) => () => number; readonly opens: () => Opened | Promise<Opened> }
+export interface LongRun { readonly proves: string; readonly says: string; readonly length: number; readonly seconds?: number; readonly numbers?: (seed: number) => () => number; readonly opens: () => Opened | Promise<Opened> }
 export interface Played extends Ran { readonly steps: readonly number[] }
 export interface Shorter { readonly steps: readonly number[]; readonly wrong: string; readonly said: readonly string[]; readonly tries: number }
 

@@ -8,6 +8,10 @@ const groups: Readonly<Record<string, () => Promise<Named>>> = {
   chart: async () => (await import('./chart-runs.ts')).chartRuns,
   merge: async () => (await import('./merge-runs.ts')).mergeRuns,
   server: async () => (await import('./server-runs.ts')).serverRuns,
+  planted: async () => (await import('./made-to-fail.ts')).plantedRuns,
 }
 export const listRuns = async (): Promise<Named> => Object.assign({}, ...await Promise.all(Object.values(groups).map((group) => group())))
-export async function findRun(name: string): Promise<LongRun | undefined> { return (await groups[name.split('-')[0] ?? '']?.())?.[name] }
+export async function findRuns(name: string): Promise<Named> {
+  const all = await groups[name.split('-')[0] ?? '']?.() ?? {}, one = all[name]
+  return one === undefined ? name in groups ? all : {} : { [name]: one }
+}

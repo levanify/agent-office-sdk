@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { createRequire, registerHooks } from 'node:module'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const { transformSync } = await import(createRequire(import.meta.resolve('vite')).resolve('rolldown/utils'))
+const vite = createRequire(new URL('../../../app/package.json', import.meta.url)).resolve('vite'), { transformSync } = await import(pathToFileURL(createRequire(vite).resolve('rolldown/utils')).href)
 registerHooks({ load: (url, context, next) => {
   if (url.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true }
   if (!url.endsWith('.tsx')) return next(url, context)

@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Office } from '@office/server'
+import { pause } from './faulty-door.ts'
 import { goesLive, type LivePerson } from './live-person.ts'
 import { SilentWire } from './silent-wire.ts'
 import { company, good, joins, makePlace, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
-const until = async (is: () => boolean): Promise<void> => { while (!is()) await new Promise((go) => { setTimeout(go, 20) }) }
+const until = async (is: () => boolean): Promise<void> => { while (!is()) await pause(20) }
 describe('two servers of one product', () => {
   let place: Place, one: Office, two: Office, acme: Company, wire: SilentWire
   beforeAll(async () => {

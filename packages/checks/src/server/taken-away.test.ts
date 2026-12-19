@@ -106,7 +106,7 @@ describe('what was taken away since a backup', () => {
     await office.close()
   }, 120_000)
   it('V10 is written outside first: while that does not work, nobody is told that it was done, and it was not', async () => {
-    const home = emptyComputer(), its = await copied((copy) => Promise.all([rm(copy.outside.list), mkdir(copy.outside.list)]))
+    const home = emptyComputer(), its = await copied(async (copy) => { await rm(copy.outside.list); await mkdir(copy.outside.list) })
     await restores(home, record, { keepAccessOfBackup: true })
     const office = starts(home, its), boss = await comesBack(office, acme, 'boss', 'acme'), id = good(await office.settings.me((await comesBack(office, acme, 'dan'))?.key ?? '')).person.id
     await expect(office.settings.removePerson(boss?.key ?? '', id)).rejects.toThrow()

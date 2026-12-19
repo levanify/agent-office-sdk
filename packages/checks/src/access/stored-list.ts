@@ -85,7 +85,8 @@ export const storedThings: readonly Stored[] = [
   } },
 ]
 
-export async function stageFor(real: RealOffice, company: Company, name: string): Promise<Stage> {
+export async function stageFor(real: RealOffice, whole: Company, name: string): Promise<Stage> {
+  const company = { ...whole, shared: good(await real.office.settings.addWorkspace(whole.boss.key, `Deal of ${name}`, 'UTC')).id }
   const { boss } = company, ben = await joins(real.office, company, name, 'editor'), file = idIn(await boss.do('create', { type: 'spreadsheet', title: secret, in: company.shared }))
   await boss.edit(file, cell('B2', 60))
   return { real, company, boss, ben, file }

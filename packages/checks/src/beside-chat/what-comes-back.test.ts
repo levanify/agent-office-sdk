@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Page } from 'playwright-core'
 import { given, inOffice, merges, sheetWith } from '../server/changed-in-office.ts'
 import { idIn, type Caller, type Company } from '../server/test-office.ts'
@@ -11,7 +11,7 @@ const filing = (pages: number): Uint8Array => new TextEncoder().encode(`%PDF-1.4
 describe('what comes back to the workspace, and what it stands on', () => {
   let site: Site, acme: Company, boss: Caller
   const plan = (title: string, first: number): Promise<string> => sheetWith(boss, title, [['Revenue', first], ['Costs', 20], ['Left', '=B1-B2']], acme.shared)
-  const changed = async (id: string, name: string, from: number, to: number) => ({ name, mimeType: xlsx, buffer: Buffer.from(inOffice(await given(boss, id), (text, path) => (path.includes('worksheets/') ? text.replace(`<v>${from}</v>`, `<v>${to}</v>`) : text))) })
+  const changed = async (id: string, name: string, from: number, to: number) => ({ name, mimeType: xlsx, buffer: Buffer.from(inOffice(await vi.waitFor(() => given(boss, id), { timeout: 90_000, interval: 2_000 }), (text, path) => (path.includes('worksheets/') ? text.replace(`<v>${from}</v>`, `<v>${to}</v>`) : text))) })
   const uploads = async (page: Page, files: readonly { readonly name: string; readonly mimeType: string; readonly buffer: Buffer }[]): Promise<void> => {
     await page.getByRole('button', { name: 'New', exact: true }).first().click()
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('menuitem', { name: 'Upload files' }).click()])
@@ -60,9 +60,9 @@ describe('what comes back to the workspace, and what it stands on', () => {
     const [title = '', body = ''] = [...JSON.stringify(await boss.read(id)).matchAll(/"place":"(Slide \d+\/[^"]+)"/g)].flatMap(([, place]) => place ?? []).slice(-2)
     await boss.edit(id, [{ edit: 'citeSource', at: title, upload, page: 3, quote: 'three' }, { edit: 'citeSource', at: body, upload, page: 9, quote: 'nine' }])
     const { page, context } = await site.as(boss, `/files/${id}`), source = page.getByRole('complementary', { name: 'Source', exact: true })
+    await page.getByRole('button', { name: 'Links, sources and checks' }).click()
+    await page.getByRole('menuitem', { name: 'Sources', exact: true }).click()
     for (const [quote, at] of [['nine', 9], ['three', 3]] as const) {
-      await page.getByRole('button', { name: 'Links, sources and checks' }).click()
-      await page.getByRole('menuitem', { name: 'Sources', exact: true }).click()
       await page.locator('.ao-thread').filter({ hasText: quote }).getByRole('button', { name: 'An uploaded file' }).click()
       await source.getByText(`Page ${at} of 12`).waitFor()
       expect(await source.locator('iframe').getAttribute('src')).toMatch(new RegExp(`#page=${at}$`))

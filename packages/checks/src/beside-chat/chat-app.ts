@@ -23,6 +23,8 @@ export interface Wishes {
 export const everything: McpUiHostCapabilities = { openLinks: {}, serverTools: {}, message: { text: {} }, updateModelContext: { text: {} }, logging: {} }
 const asWire = z.custom<Wire>((given) => typeof given === 'object' && given !== null && 'jsonrpc' in given), Resource = z.object({ contents: z.array(z.object({ text: z.string(), mimeType: z.literal('text/html;profile=mcp-app'), _meta: z.looseObject({ ui: z.looseObject({}) }) })).length(1) })
 const Meta = z.looseObject({ ui: z.looseObject({ resourceUri: z.string().startsWith('ui://') }) })
+const Styles = z.custom<NonNullable<McpUiHostContext['styles']>>((given) => typeof given === 'object' && given !== null && 'variables' in given)
+export const styled = (variables: Readonly<Record<string, string>>): NonNullable<McpUiHostContext['styles']> => Styles.parse({ variables })
 export const said = (result: CallToolResult): Readonly<Record<string, unknown>> => z.record(z.string(), z.unknown()).parse(result.structuredContent)
 
 interface Serving { readonly server: Server; readonly address: string }
@@ -83,7 +85,7 @@ export class ChatApp {
     await bridge.connect(wire)
     await page.evaluate('begin()')
     const view = page.frameLocator('#outer').frameLocator('iframe')
-    return { ...window, view, bridge, asked, opened, written, calls, sizes, firstPicture: async () => { await view.locator('.chat-drawing').first().waitFor(); while (!z.boolean().parse(await view.locator('.chat-drawing').first().evaluate('(image) => image.complete && image.naturalWidth > 0'))) await scheduler.wait(5); return Math.round(performance.now() - sentAt) } }
+    return { ...window, view, bridge, asked, opened, written, calls, sizes, firstPicture: async () => { await view.locator('.chat-drawing').first().waitFor(); while (!await view.locator('.chat-drawing').first().evaluate((image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0)) await scheduler.wait(5); return Math.round(performance.now() - sentAt) } }
   }
   async close(): Promise<void> { await this.client.close(); for (const server of this.#servers) { server.closeAllConnections(); await new Promise<void>((go) => { server.close(() => { go() }) }) } }
 }

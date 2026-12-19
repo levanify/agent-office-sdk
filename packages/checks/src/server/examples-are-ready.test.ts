@@ -1,7 +1,6 @@
 import { isRefusal, type RawEdit } from '@office/core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { trackedDocument } from '../documents/tracked-document.ts'
 import { sent } from './changed-in-office.ts'
 import { filesForExamples, type Prepared } from './examples.data.ts'
 import { good, idIn, listIn } from './test-office.ts'
@@ -19,12 +18,13 @@ describe('the example that an agent is given for each edit', () => {
   }, 100_000)
   afterAll(async () => { await office.close() })
   const withIds = (edits: readonly RawEdit[], ids: Readonly<Record<string, string>>): readonly RawEdit[] => Edits.parse(JSON.parse(Object.entries(ids).reduce((text, [from, to]) => text.replaceAll(`"${from}"`, JSON.stringify(to)), JSON.stringify(edits))))
-  async function refusedIn({ type, edits, before, remark }: Prepared): Promise<readonly string[]> {
-    const ids = { a_1: source, u_logo: logo }, id = await agent.makes(type, type, withIds(edits, ids)), noted = listIn(await agent.edits(id, [remark]), 'made', Remark).at(-1), all = { ...ids, m_1: noted?.id ?? '' }, refused: string[] = []
-    const changed = type === 'document' ? idIn(await agent.does('create', { type, title: 'Changed', from: await sent(office.acme.boss, 'Changed.docx', trackedDocument()) })) : id
+  async function refusedIn({ type, edits, before, remark, uploaded }: Prepared): Promise<readonly string[]> {
+    const ids = { a_1: source, u_logo: logo }, id = await agent.makes(type, type, withIds(edits, ids)), refused: string[] = []
+    await agent.edits(id, [remark])
+    const all = { ...ids, m_1: listIn(await agent.does('fetch', { id, what: 'comments' }), 'comments', Remark)[0]?.id ?? '' }, other = uploaded === undefined ? id : idIn(await agent.does('create', { type, title: uploaded.name, from: await sent(office.acme.boss, uploaded.name, uploaded.bytes()) }))
     const names = listIn(await agent.does('fetch', { id, what: 'edits' }), 'edits', z.looseObject({ name: z.string() })).map((e) => e.name)
     for (const { name, example } of listIn(await agent.does('fetch', { id, what: 'edits', place: names.join(' ') }), 'edits', Listed)) {
-      const file = name === 'reviewChanges' ? changed : id, reply = await agent.triesEdits(file, withIds([...before[name] ?? [], example], all), name === 'rename' ? {} : { draft: 'new' })
+      const file = name === uploaded?.edit ? other : id, reply = await agent.triesEdits(file, withIds([...before[name] ?? [], example], all), name === 'rename' ? {} : { draft: 'new' })
       if (isRefusal(reply)) refused.push(`${name}: ${reply.message}`)
     }
     return refused

@@ -58,6 +58,7 @@ export class Calculator {
     this.#behind = [...this.#behind, ...touched.cells, ...cells]
     if (touched.everything || touched.moved.has('names') || spilled) this.#restart = true
   }
+  readonly readAhead = (): void => { if (!this.settled) this.fallBehind(this.#book.touched, [], [], false) }
   readonly startFrom = (values: readonly StartingValue[], moment: MovedMoment | undefined): void => {
     this.#starts = [...this.#starts, ...values]
     if (moment !== undefined && moment.to !== null && moment.from === (this.#backTo ?? this.#book.calculation.moment ?? null)) this.#backTo = moment.to

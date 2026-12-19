@@ -17,14 +17,27 @@ function measuredIn(spec: ChartSpec): readonly Measured[] {
     return axis === undefined ? [] : [{ name: on === 'first' ? 'value axis' : 'second value axis', axis, seen: valueExtent(plot, on, false, blanks), percent: isPercent(plot, on), apart: false, filled: groups.some((g) => g.kind !== 'line'), format: groups[0]?.series[0].values.format }]
   })
 }
+function outside({ name, axis, seen, format }: Measured, from1904: boolean): readonly string[] {
+  const said = (v: number): string => shown(v, formatOf(axis.format, format), from1904), { least, most } = axis
+  if (seen === undefined || !((least !== undefined && seen.least < least) || (most !== undefined && seen.most > most))) return []
+  return [`Some numbers lie outside the ${name}, which was set to ${least === undefined ? '' : `start at ${said(least)}`}${least !== undefined && most !== undefined ? ' and ' : ''}${most === undefined ? '' : `end at ${said(most)}`}`]
+}
+export function axisReply(before: ChartSpec, now: ChartSpec): readonly string[] {
+  const was = measuredIn(before), known = new Set(was.flatMap((m) => outside(m, before.from1904)))
+  return measuredIn(now).flatMap((m) => {
+    const { name, axis, seen } = m, old = was.find((o) => o.name === name), held = old?.seen === undefined || seen === undefined || axis.log !== undefined ? undefined : old.axis
+    const below = held?.least === 0 && axis.least === undefined && (old?.seen?.least ?? -1) >= 0 && (seen?.least ?? 0) < 0, above = held?.most === 0 && axis.most === undefined && (old?.seen?.most ?? 1) <= 0 && (seen?.most ?? 0) > 0
+    return [...(below || above ? [`The ${name} ${below ? 'starts' : 'ends'} automatically now, and no longer at 0, because a number ${below ? 'below' : 'above'} 0 came in`] : []), ...outside(m, now.from1904).filter((note) => !known.has(note))]
+  })
+}
 export function axisNotes(spec: ChartSpec): readonly string[] {
-  return measuredIn(spec).flatMap(({ name, axis, seen, percent, apart, filled, format }) => {
+  return measuredIn(spec).flatMap((measured) => {
+    const { name, axis, seen, percent, apart, filled, format } = measured
     if (seen === undefined || axis.log !== undefined) return []
     const { least, most } = numberScale(axis, { extent: seen, percent, apart }, () => usualRoom), said = (v: number): string => shown(v, formatOf(axis.format, format), spec.from1904), notes: string[] = []
     const [word, at, fixed] = least > 0 ? ['starts', least, axis.least !== undefined] as const : ['ends', most, axis.most !== undefined] as const
     if (least > 0 || most < 0) notes.push(`The ${name} ${word} at ${fixed ? said(at) : `about ${said(at)}`}, not at 0, because ${fixed ? 'it was set so' : 'it is automatic and the numbers lie close together'}${filled ? `. The sizes of the marks do not compare the numbers. Set its "${least > 0 ? 'least' : 'most'}" to 0 for that` : ''}`)
-    if ((axis.least !== undefined && seen.least < axis.least) || (axis.most !== undefined && seen.most > axis.most)) notes.push(`Some numbers lie outside the ${name}, which was set to ${axis.least === undefined ? '' : `start at ${said(axis.least)}`}${axis.least !== undefined && axis.most !== undefined ? ' and ' : ''}${axis.most === undefined ? '' : `end at ${said(axis.most)}`}`)
-    return notes
+    return [...notes, ...outside(measured, spec.from1904)]
   })
 }
 

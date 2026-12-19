@@ -43,7 +43,7 @@ export function merged(main: Copy, branch: Copy, choose: (found: Found) => Choic
     const put = (found: Found): string | undefined => {
       const before = answers.get(found.place), known = before !== undefined && asks(before.found) === asks(found) ? before : undefined
       shown.add(found.place)
-      if (known === undefined && !open.some((o) => o.found.place === found.place)) open.push({ found, choice: choose(found) })
+      if (known === undefined && !open.some((o) => o.found.place === found.place)) open.push({ found, choice: before !== undefined && found.sides.choices.some((c) => c === before.choice) ? before.choice : choose(found) })
       return known?.choice
     }
     const fitting = whatFits(sides, edits, [], now, put)

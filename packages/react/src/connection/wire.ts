@@ -4,7 +4,7 @@ import type { Calls } from './calls.ts'
 import type { Door } from './door.ts'
 import { unreadable } from './failure.ts'
 
-export interface Snapshot { readonly bytes: Uint8Array; readonly revision: number; readonly title: string; readonly role: Role }
+export interface Snapshot { readonly bytes: Uint8Array; readonly revision: number; readonly title: string; readonly role: Role; readonly signed: boolean }
 export interface SourceFile { readonly file: Blob; readonly title: string; readonly pages: number | undefined }
 export interface Chosen { readonly name: string; readonly size: number; readonly bytes: () => Promise<Uint8Array> }
 
@@ -20,7 +20,7 @@ export class Wire {
     const said = Headers.safeParse({ revision: answer.header('x-office-revision'), generation: answer.header('x-office-generation'), title: answer.header('x-office-title') ?? '', role: answer.header('x-office-role') ?? 'viewer' })
     if (!said.success) throw unreadable()
     this.calls.heardGeneration(said.data.generation)
-    return { bytes: await answer.bytes(), revision: Number(said.data.revision), title: decodeURIComponent(said.data.title), role: said.data.role }
+    return { bytes: await answer.bytes(), revision: Number(said.data.revision), title: decodeURIComponent(said.data.title), role: said.data.role, signed: answer.header('x-office-signed') === 'yes' }
   }
   readonly source = async (id: string): Promise<SourceFile> => {
     const answer = await this.calls.send({ method: 'GET', path: `/v1/sources/${encodeURIComponent(id)}` }), pages = answer.header('x-office-pages')

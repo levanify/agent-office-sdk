@@ -16,14 +16,14 @@ export function AskForTrial({ days, onLeave }: { readonly days: number; readonly
   if (sentTo !== undefined) return <div className="ao-sign-in" role="status">
     <Brand />
     <h1>Look at your email</h1>
-    <p className="ao-hint">We have sent a letter to {sentTo}. Open the link in it, and your office is ready. The link works once, for one day.</p>
-    <p className="ao-hint">Nothing there after a few minutes? Look among the unwanted mail. You can ask for another letter after 10 minutes.</p>
+    <p className="ao-hint">We have sent an email to {sentTo}. Open the link in it, and your office is ready. The link works once, for one day.</p>
+    <p className="ao-hint">Nothing there after a few minutes? Look in your spam folder. You can ask for another one after 10 minutes.</p>
     <Press says="Back" onPress={onLeave} />
   </div>
   return <form className="ao-sign-in" onSubmit={submit}>
     <Brand />
     <h1>Start a trial</h1>
-    <p className="ao-hint">{days} days, without a payment card. Afterwards you can still open and download everything.</p>
+    <p className="ao-hint">{days} days with everything in it, and without a payment card.</p>
     <Labelled says="Email address"><input className="ao-input" type="email" required autoComplete="username" maxLength={300} value={email} onChange={(event) => { setEmail(event.currentTarget.value) }} /></Labelled>
     <Labelled says="Your name"><input className="ao-input" required maxLength={300} autoComplete="name" value={name} onChange={(event) => { setName(event.currentTarget.value) }} /></Labelled>
     <Labelled says="Password, at least 12 characters"><input className="ao-input" type="password" required minLength={12} maxLength={300} autoComplete="new-password" value={password} onChange={(event) => { setPassword(event.currentTarget.value) }} /></Labelled>

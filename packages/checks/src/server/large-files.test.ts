@@ -18,7 +18,7 @@ describe('files that are hard to read', () => {
   beforeAll(async () => {
     place = await makePlace()
     const report = (error: unknown): void => { told.push(String(error)) }, port = await portFor(place)
-    office = openOffice(place, { origin: `http://127.0.0.1:${port}`, report, workshop: new WorkerPool({ entry: new URL('./notes-worker.ts', import.meta.url), report, seconds: 10, megabytes: 128 }) })
+    office = openOffice(place, { origin: `http://127.0.0.1:${port}`, report, workshop: new WorkerPool({ entry: new URL('./notes-worker.ts', import.meta.url), report, seconds: 10, secondsToStart: 300, megabytes: 128 }) })
     await office.listen({ port })
     acme = await company(office, 'acme')
     ben = await joins(office, acme, 'ben', 'editor')
@@ -53,7 +53,7 @@ describe('spreadsheets worked out in workers', () => {
   beforeAll(async () => {
     place = await makePlace()
     const report = (error: unknown): void => { process.stderr.write(`${String(error)}\n`) }, port = await portFor(place)
-    office = openOffice(place, { origin: `http://127.0.0.1:${port}`, report, types: await joinedTypes(fontFolder), workshop: fileWorkers(fontFolder, report) })
+    office = openOffice(place, { origin: `http://127.0.0.1:${port}`, report, types: await joinedTypes(fontFolder), workshop: fileWorkers(fontFolder, report, { secondsToStart: 300 }) })
     await office.listen({ port })
     acme = await company(office, 'acme')
   }, 60_000)

@@ -115,7 +115,7 @@ export const edit = (): Carried => carry(actions.edit, {
     const shut = opened.draft === undefined ? await confirmNumbers(work, call, opened, links) : undefined
     if (shut !== undefined) return shut
     const asksAll = input.edits.some((e) => e.edit === 'updateLinks' && e['links'] === 'all')
-    return doneWith(work, [{ opened, changes: [change], had }], { status: 'done', change: change.id, revision: change.revision, ...(opened.draft === undefined ? {} : { draft: opened.draft.draft_id }), alsoChanged: also }, { notes: asksAll ? await keptAsTheyAre(work, held.file.links()) : [], files: also.map((a) => a.id) })
+    return doneWith(work, [{ opened, changes: [change], had }], { status: 'done', change: change.id, revision: change.revision, ...(opened.draft === undefined ? {} : { draft: opened.draft.draft_id }), alsoChanged: also }, { notes: asksAll ? await keptAsTheyAre(work, row.id, held.file.links(), authorOf(call), opened.draft?.draft_id) : [], files: also.map((a) => a.id) })
   },
 })
 function helped(refusal: Refusal, opened: Opened, edits: readonly RawEdit[]): Refusal {

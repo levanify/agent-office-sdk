@@ -32,7 +32,7 @@ export const copyCells = defineEdit<WorkbookReader, Workbook>()({
     const source = locate(book, input.from), target = locate(book, input.to), { what = 'everything' } = input
     if (isRefusal(source)) return source
     if (isRefusal(target)) return target
-    const made = copied(book, source, target, { ...input, what })
+    const made = copied(book, source, target, { ...input, what }, later)
     if (isRefusal(made)) return made
     const whole = what === 'everything' || what === 'formats', plain = input.swap !== true && input.combine === undefined && input.skipBlanks !== true && input.visibleOnly !== true
     return {

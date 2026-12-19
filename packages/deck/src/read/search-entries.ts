@@ -1,5 +1,5 @@
 import { partsOf } from '@office/core'
-import { hidesNothing, isShownPlace, shownDeck } from '../file/shown-deck.ts'
+import { hidesNothing, isShownPlace, shownDeck } from '../model/shown-deck.ts'
 import { slideAddress } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
 import { outlineTitle } from '../model/slide-title.ts'

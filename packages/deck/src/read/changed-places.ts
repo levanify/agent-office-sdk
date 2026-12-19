@@ -1,5 +1,5 @@
 import { namesInShort, placeFrom, type ChangedPlace, type ChangesAsked, type Recorded, type WhatChanged } from '@office/core'
-import { asTheyStand, movedLinks, whereItShows } from '@office/draw'
+import { asTheyStand, chartReplies, chartsIn, movedLinks, whereItShows } from '@office/draw'
 import { bodyIn } from '../model/shape-body.ts'
 import { placeAt } from '../model/address.ts'
 import { orderInDeck } from '../model/file-order.ts'
@@ -36,5 +36,5 @@ export function changed(deck: DeckReader, recorded: Recorded, { most }: ChangesA
   const places = new Set([...added(recorded), ...written].flatMap((p) => { const at = shownPlace(deck, p), whole = at === undefined ? undefined : withoutLink(at); return whole === undefined || homes.has(whole) ? [] : [placeFrom(whole)] }))
   const links = asTheyStand(moved, ({ link }) => orderInDeck(deck, link.at)).flatMap(({ link, was }): readonly ChangedPlace[] => { const at = deck.addressOf(link.at); return at === undefined ? [] : [{ place: placeFrom(link.at), shownAt: at, link: link.id, was, text: link.shown }] })
   const found = [...links, ...asTheyStand([...places], (place) => orderInDeck(deck, place)).flatMap((place): readonly ChangedPlace[] => { const at = shownAt(deck, place), text = shorter(textAt(deck, place), asWritten); return at === undefined ? [] : [{ place, shownAt: at, ...(text === '' ? {} : { text }), wrote: true }] })]
-  return { places: found.slice(0, most), errors: [], notWritten: new Set(), notes: [...stayedIn(recorded.edits), ...notes, ...(found.length > most ? [`${found.length - most} more places changed: ${namesInShort(found.slice(most).map((f) => f.shownAt))}`] : [])] }
+  return { places: found.slice(0, most), errors: [], notWritten: new Set(), notes: [...stayedIn(recorded.edits), ...notes, ...chartReplies(recorded.undo, chartsIn(deck)), ...(found.length > most ? [`${found.length - most} more places changed: ${namesInShort(found.slice(most).map((f) => f.shownAt))}`] : [])] }
 }

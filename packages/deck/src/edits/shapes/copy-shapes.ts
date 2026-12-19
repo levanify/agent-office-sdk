@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineEdit, isRefusal, refuse } from '@office/core'
-import { otherDeck, taken } from '../../file/other-deck.ts'
+import { otherDeck, taken } from '../../model/other-deck.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { surroundings } from '../../model/inherit.ts'
 import { carriedTableStyles } from '../../model/table-styles.ts'

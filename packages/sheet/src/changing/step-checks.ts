@@ -34,7 +34,7 @@ export function whyNotBack(book: WorkbookReader, steps: readonly Step[]): Why | 
       coming.add(step.sheet.id)
       continue
     }
-    if (!('sheet' in step)) continue
+    if (!('sheet' in step) || step.do === 'went') continue
     if (!sheets.has(step.sheet)) return gone('That sheet is not there any more')
     const sheet = book.sheet(step.sheet)
     if (step.do === 'sheetOut') {

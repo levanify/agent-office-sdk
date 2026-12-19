@@ -12,7 +12,8 @@ import { putWrites } from '../../changing/put-writes.ts'
 import { saysNo } from '../../changing/refusing.ts'
 import { coming, Touches } from '../../changing/touching.ts'
 import { formulaFrom, locate } from '../../changing/where.ts'
-import { cannotCalculate, Writes, type Write } from '../../changing/writes.ts'
+import { refusingFormulas } from '../../changing/new-formulas.ts'
+import { Writes, type Write } from '../../changing/writes.ts'
 import { spotName, whyNotWrite } from '../../changing/writing.ts'
 import { everyCell } from '../../model/boxes.ts'
 import { holdsCells } from '../../model/holds-cells.ts'
@@ -30,7 +31,7 @@ export const replaceText = defineEdit<WorkbookReader, Workbook>()({
   stored: record({ sheets: listOf(record({ sheet: SheetId, writes: Writes })), linksMayGo: MayGo.optional() }),
   refuses: ['deleted', 'not_allowed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'unsupported', 'would_change_formulas'],
   resolve: (book, { find, replacement, in: places, matchCase, wholeWords, formulas, linksMayGo }, { later }) => {
-    const where: Here[] = [], sheets = new Map<SheetId, Map<string, Write>>(), inFormulas: string[] = [], finding = { find, matchCase, wholeWords }
+    const where: Here[] = [], sheets = new Map<SheetId, Map<string, Write>>(), inFormulas: string[] = [], refused = refusingFormulas(book, later), finding = { find, matchCase, wholeWords }
     for (const place of places ?? []) { const found = locate(book, place); if (isRefusal(found)) return found; where.push(found) }
     if (places === undefined) addAll(where, book.sheets.filter((sheet) => holdsCells(book, sheet)).map((sheet) => ({ sheet, box: everyCell })))
     for (const { sheet, box } of where) for (const { row, column, at } of filledIn(sheet, box)) {
@@ -49,7 +50,7 @@ export const replaceText = defineEdit<WorkbookReader, Workbook>()({
       if (starts.length === 0 || formulas === 'leave') continue
       inFormulas.push(spotName(sheet, { row, column }))
       if (formulas === undefined) continue
-      const next = formulaFrom(book, replaced(text, starts, find.length, replacement), { sheet: sheet.id, row, column }), wrong = isRefusal(next) ? next : cannotCalculate(book, next)
+      const next = formulaFrom(book, replaced(text, starts, find.length, replacement), { sheet: sheet.id, row, column }), wrong = isRefusal(next) ? next : refused(next, sheet.id)
       if (wrong !== undefined) return refuse(wrong.refused, `${spotName(sheet, { row, column })} cannot be changed. ${wrong.message}`)
       if (!isRefusal(next)) put({ formula: storeFormula({ ...next, kind: cell.formula.kind === 'array' ? 'array' : next.kind, area: cell.formula.area }) })
     }

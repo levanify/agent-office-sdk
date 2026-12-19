@@ -65,7 +65,7 @@ describe('comments on words', () => {
     for (const [i, offset] of [4, 5].entries()) {
       file = again(file)
       did(file, [{ edit: 'splitParagraph', at: `paragraph ${i + 1}`, offset }], contextFrom(`s${i}`))
-      expect(file.reader.margin.comments.map((c) => file.reader.addressOf(c.at))).toEqual([`paragraph ${i + 2}`])
+      expect(file.reader.margin.comments.map((c) => file.reader.addressOf(c.at))).toEqual([`paragraph ${i + 2} "48.2"`])
       expect(around(file)).toBe('48.2')
     }
     expect(again(file).reader.margin.comments).toHaveLength(1)

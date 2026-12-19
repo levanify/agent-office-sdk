@@ -29,7 +29,7 @@ export async function customerProject(repository: string, packages: string, guid
   for (const name of needs) { const at = join(folder, 'node_modules', name); await mkdir(dirname(at), { recursive: true }); await symlink(await libraryFrom(repository, name), at) }
   const { compilerOptions } = Settings.parse(JSON.parse(settings.text)), files = guide.map((file) => file.name).filter((name) => /\.tsx?$/.test(name))
   for (const { name, text } of mistakes) await writeFile(join(folder, name), text)
-  for (const [name, options, only] of [['as the guide says', {}, files], ['as strict as ours', strictest, files], ...mistakes.map((file) => [file.name, {}, [file.name]] as const)] as const) await writeFile(join(folder, configOf(name)), JSON.stringify({ compilerOptions: { ...compilerOptions, ...options }, files: only }))
+  for (const [name, options, only] of [['as the guide says', {}, files], ['as strict as ours', strictest, files], ...mistakes.map((file) => [file.name, {}, [file.name]] as const)] as const) await writeFile(join(folder, configOf(name)), JSON.stringify({ compilerOptions: { ...compilerOptions, ...options, noEmit: true }, files: only }))
   return folder
 }
 const configOf = (name: string): string => `tsconfig.${name.replaceAll(/\W+/g, '-')}.json`

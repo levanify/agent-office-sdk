@@ -5,6 +5,7 @@ import { Block, LeftOut, Range, codeOf, failed, failures, isFailure } from '../.
 
 export const xlookup = defineFunction({
   name: 'XLOOKUP', takes: ['value', 'arrays', 'arrays', 'later?', 'number??', 'number??'], gives: 'block', errors: 'swallowed',
+  needsExcel: ([, , , , matching]) => matching === 3,
   calculate: (desk, wanted, among, results, instead, matching = 0, searching = 1) => {
     const from = searched(desk, among)
     if ('error' in from) return from

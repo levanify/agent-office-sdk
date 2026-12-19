@@ -1,5 +1,8 @@
 create or replace function role_on(which text) returns integer language sql stable as $$
-  select max(g.role) from my_grants() g where g.artifact_id = which or g.workspace_id = (select a.workspace_id from artifact a where a.id = which and not a.restricted) $$;
+  with mine as materialized (select g.workspace_id, g.artifact_id, g.role from my_grants() g), its as materialized (select a.workspace_id from artifact a where a.id = which and not a.restricted)
+  select max(m.role) from mine m where m.artifact_id = which or m.workspace_id = (select workspace_id from its) $$;
+create or replace function role_in(w text) returns integer language sql stable as $$
+  with mine as materialized (select g.workspace_id, g.role from my_grants() g) select max(m.role) from mine m where m.workspace_id = w $$;
 
 drop function door.places_with(tsquery, tsquery);
 grant create on schema door to office_gate;

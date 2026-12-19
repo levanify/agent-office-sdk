@@ -15,9 +15,13 @@
     "contract": "node packages/checks/run/contract.mjs",
     "report": "node packages/checks/factory/report.ts",
     "repair": "node packages/checks/factory/repair.ts",
+    "second-look": "node packages/checks/factory/second-look.ts",
+    "fails-first": "node packages/checks/factory/fails-first.ts",
     "gate": "node packages/checks/factory/gate.ts",
     "nightly": "node packages/checks/factory/nightly.ts",
     "drill": "node packages/checks/factory/drill.ts",
+    "customer": "node packages/checks/factory/customer.ts",
+    "ready": "node packages/checks/factory/release.ts",
     "database": "docker compose up -d --wait",
     "start": "node app/src/server/start.ts"
   },

@@ -1,4 +1,4 @@
-import type { LongRun } from './frame.ts'
+import type { LongRun, Opened } from './frame.ts'
 
 export const breaksAtThree: LongRun = {
   proves: 'M01', says: 'A run that fails on purpose when three large numbers came', length: 40,
@@ -12,3 +12,9 @@ export const breaksAtThree: LongRun = {
     return { wrong: undefined, counts: { large: seen.length } }
   } }),
 }
+const onlyAt = (bad: number, does: () => void) => (): Opened => ({ play: (turns, { seed, length }) => { for (const _ of turns.steps(length)) turns.next(); if (seed === bad) does(); return { wrong: undefined } } })
+export const plantedRuns = {
+  'planted-fault': breaksAtThree,
+  'planted-throw': { proves: 'M01', says: 'A run that throws at seed 2 on purpose', length: 2, opens: onlyAt(2, () => { throw new Error('It was thrown on purpose') }) },
+  'planted-hang': { proves: 'M01', says: 'A run that never ends at seed 2 on purpose', length: 2, seconds: 3, opens: onlyAt(2, () => { for (;;); }) },
+} as const satisfies Readonly<Record<string, LongRun>>

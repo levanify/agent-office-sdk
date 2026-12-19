@@ -1,113 +1,126 @@
-import type { Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { agentOf, idIn, type Caller } from '../server/test-office.ts'
-import { chatHost } from './chat-host.ts'
+import { ChatApp, said, styled, type Shown } from './chat-app.ts'
+import { model, slides } from './chat-files.ts'
 import { until } from './hands.ts'
-import { Site, type Size } from './site.ts'
+import { Site } from './site.ts'
 
-const Answer = z.object({ result: z.record(z.string(), z.unknown()) }), Contents = z.object({ contents: z.array(z.object({ text: z.string() })).length(1) }), Tools = z.object({ tools: z.array(z.looseObject({ name: z.string(), _meta: z.looseObject({ ui: z.looseObject({ resourceUri: z.string() }) }).optional() })) })
-const Text = z.object({ content: z.array(z.looseObject({ type: z.string(), text: z.string().optional() })), structuredContent: z.record(z.string(), z.unknown()) }), Sizes = z.array(z.object({ width: z.number(), height: z.number() }))
-const every = { openLinks: {}, serverTools: {} }, wide: Size = { width: 900, height: 900 }, small: Size = { width: 340, height: 700 }
+const hostile = '<img src=x onerror="document.title=1"><script>document.title=2</script>]]>&"\'', box = (shown: Shown): Promise<number> => shown.page.locator('#outer').evaluate((frame) => Math.round(frame.getBoundingClientRect().height))
+const colour = (shown: Shown, of: 'color' | 'backgroundColor'): Promise<string> => shown.view.locator('.chat').evaluate((all, name) => getComputedStyle(all)[name], of)
 
 describe('a file shown inside a chat app', () => {
-  let site: Site, boss: Caller, agent: Caller, sheet: string, deck: string, html: string
-  const mcp = async (method: string, params: unknown): Promise<Readonly<Record<string, unknown>>> => {
-    const reply = await fetch(`${site.address}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', authorization: `Bearer ${agent.key}` }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })
-    return Answer.parse(await reply.json()).result
-  }
-  const opens = (id: string) => mcp('tools/call', { name: 'open', arguments: { id } })
-  const shows = async (id: string, capabilities: object = every, context: object = { theme: 'light' }, size = wide, cancelled = false) => {
-    const window = await site.window(size), { page } = window, asked: string[] = []
-    page.on('request', (request) => { if (/^(http|ws)/.test(request.url()) && request.url() !== 'http://chat.test/') asked.push(request.url()) })
-    await page.exposeFunction('callServer', (params: unknown) => mcp('tools/call', params))
-    await page.route('http://chat.test/', (route) => route.fulfill({ contentType: 'text/html', body: chatHost }))
-    await page.goto('http://chat.test/')
-    await page.evaluate(`show(${JSON.stringify({ html, capabilities, context, input: { id }, result: await opens(id), cancelled })})`)
-    return { ...window, asked, view: page.frameLocator('#view') }
-  }
-  const host = (page: Page, what: string): Promise<unknown> => page.evaluate(`host.${what}`)
-  const tells = (page: Page, message: object): Promise<unknown> => page.evaluate(`tell(${JSON.stringify(message)})`)
-  const shown = (page: Page): Promise<number> => page.locator('#view').evaluate((frame) => Math.round(frame.getBoundingClientRect().height))
+  let site: Site, boss: Caller, agent: Caller, chat: ChatApp, sheet: string
   beforeAll(async () => {
     site = await Site.open()
     boss = (await site.found()).boss
     agent = await agentOf(boss)
-    sheet = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Budget' }))
-    await boss.edit(sheet, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Revenue', 100], ['Costs', -60]] }])
-    deck = idIn(await boss.do('create', { type: 'deck', title: 'Board' }))
-    await boss.edit(deck, [{ edit: 'addSlide', layout: 'Title and Content' }, { edit: 'addSlide', layout: 'Title and Content' }])
-    const tools = Tools.parse(await mcp('tools/list', {})).tools, address = tools.find(({ name }) => name === 'open')?._meta?.ui.resourceUri
-    html = Contents.parse(await mcp('resources/read', { uri: address })).contents[0]?.text ?? ''
-  }, 240_000)
-  afterAll(async () => { await site.close() })
+    sheet = await model(boss)
+    chat = await ChatApp.connect(site, agent)
+  }, 900_000)
+  afterAll(async () => { await chat.close(); await site.close() })
 
-  it('T22 shows a page of a file, turns to the next one, and opens the file, without any network of its own', async () => {
-    const { page, context, view, asked, problems } = await shows(deck)
-    await view.getByRole('img', { name: 'Board, page 1' }).waitFor()
-    await view.getByRole('button', { name: 'Page after' }).click()
-    await view.getByRole('img', { name: 'Board, page 2' }).waitFor()
-    await view.getByRole('button', { name: 'Page before' }).click()
-    await view.getByRole('img', { name: 'Board, page 1' }).waitFor()
-    await view.getByRole('button', { name: 'Open' }).click()
-    await until(() => host(page, 'opened'), [expect.stringContaining(deck)])
-    expect(asked).toEqual([])
-    expect(problems).toEqual([])
-    await context.close()
+  it('T22 is one page that loads nothing, under the strictest rules of the standard', async () => {
+    expect(chat.html.length).toBeLessThan(450_000)
+    expect(chat.html).not.toMatch(/<(script|link|img)[^>]+(src|href)=/)
+    const shown = await chat.show({ id: sheet })
+    await shown.firstPicture()
+    expect(shown.asked).toEqual([])
+    expect(shown.problems).toEqual([])
+    expect(await shown.view.locator('html').evaluate(() => fetch('https://example.com/').then(() => 'reached', () => 'refused'))).toBe('refused')
+    await shown.context.close()
   })
-  it('T22 follows the light and dark of the chat, also while it is open, and takes the height that it needs', async () => {
-    const { page, context, view } = await shows(sheet, every, { theme: 'dark', containerDimensions: { maxWidth: 876, maxHeight: 4000 } })
-    await view.getByRole('img', { name: 'Budget, page 1' }).waitFor()
-    const look = () => view.locator('body').evaluate((body) => getComputedStyle(body).backgroundColor)
-    expect(await look()).toBe('rgb(29, 35, 42)')
-    await until(async () => await shown(page) > 300, true)
-    const tall = await shown(page)
-    await tells(page, { method: 'ui/notifications/host-context-changed', params: { theme: 'light', styles: { variables: { '--color-text-primary': 'rgb(1, 2, 3)' } } } })
-    await until(look, 'rgb(255, 255, 255)')
-    expect(await view.locator('body').evaluate((body) => getComputedStyle(body).color)).toBe('rgb(1, 2, 3)')
-    await page.setViewportSize(small)
-    await until(async () => await shown(page) < tall, true)
-    expect(await view.locator('html').evaluate((all) => all.scrollWidth <= innerWidth)).toBe(true)
-    await context.close()
+  it('T22 follows the colours, the letters and the size of the chat app, also while it is open', async () => {
+    const shown = await chat.show({ id: sheet }, { context: { theme: 'dark', containerDimensions: { maxWidth: 900, maxHeight: 4_000 } } })
+    await shown.firstPicture()
+    expect(await colour(shown, 'backgroundColor')).toBe('rgb(27, 30, 36)')
+    await until(async () => await box(shown) > 300, true)
+    await shown.bridge.sendHostContextChange({ theme: 'light', safeAreaInsets: { top: 11, right: 0, bottom: 0, left: 0 }, styles: styled({ '--color-text-primary': 'rgb(1, 2, 3)', '--font-sans': 'Georgia, serif' }) })
+    await until(() => colour(shown, 'backgroundColor'), 'rgb(255, 255, 255)')
+    expect(await colour(shown, 'color')).toBe('rgb(1, 2, 3)')
+    expect(await shown.view.locator('.chat').evaluate((all) => `${getComputedStyle(all).fontFamily} ${getComputedStyle(all).paddingTop}`)).toBe('Georgia, serif 11px')
+    await shown.context.close()
   })
   it('T22 stays inside a small fixed place and scrolls there', async () => {
-    const { page, context, view } = await shows(sheet, every, { theme: 'light', containerDimensions: { width: 316, height: 220 } }, small)
-    await view.getByRole('img', { name: 'Budget, page 1' }).waitFor()
-    expect(await shown(page)).toBe(220)
-    expect(await view.getByRole('button').allInnerTexts()).toEqual(['Open'])
-    expect(await view.locator('main').evaluate((main) => main.scrollHeight > main.clientHeight)).toBe(true)
-    expect(await view.locator('html').evaluate((all) => all.scrollHeight <= innerHeight)).toBe(true)
-    await context.close()
+    const shown = await chat.show({ id: sheet }, { size: { width: 364, height: 700 }, context: { theme: 'light', containerDimensions: { width: 340, height: 300 } } })
+    await shown.firstPicture()
+    expect(await box(shown)).toBe(300)
+    expect(await shown.view.locator('[data-scrolls]').evaluate((part) => part.scrollHeight > part.clientHeight && part.clientHeight > 60)).toBe(true)
+    expect(await shown.view.locator('html').evaluate((all) => all.scrollHeight <= innerHeight && all.scrollWidth <= innerWidth)).toBe(true)
+    await shown.context.close()
   })
-  it('T22 says what it cannot do in a chat app that supports only a part, and gives the address instead', async () => {
-    const none = await shows(sheet, {})
-    await none.view.getByText('This app does not show files here').waitFor()
-    await none.view.getByText(`${site.address}/`).waitFor()
-    expect(await none.view.getByRole('button', { name: 'Open' }).count()).toBe(0)
-    expect(await host(none.page, 'heard')).not.toContain('tools/call')
+  it('T22 loses only the part that a chat app does not support, and gives the address instead', async () => {
+    const none = await chat.show({ id: sheet }, { can: {} })
+    await none.view.getByText('This chat app cannot show files here').waitFor()
+    await none.view.getByText(`${site.address}/files/${sheet}`).waitFor()
+    expect(await none.view.getByRole('button').count()).toBe(0)
     await none.context.close()
-    const noLinks = await shows(deck, { serverTools: {} })
-    await noLinks.view.getByRole('img', { name: 'Board, page 1' }).waitFor()
-    expect(await noLinks.view.getByText(`${site.address}/`).isVisible()).toBe(true)
-    await noLinks.context.close()
+    const some = await chat.show({ id: sheet }, { can: { serverTools: {} } })
+    await some.firstPicture()
+    await some.view.getByText(`${site.address}/files/${sheet}`).waitFor()
+    await some.view.getByRole('gridcell', { name: /^F6 / }).click()
+    expect(await some.view.getByRole('button', { name: /Open in Agent Office|Ask about|Full screen/ }).count()).toBe(0)
+    expect(await some.view.getByRole('button', { name: 'Change' }).count()).toBe(1)
+    await some.context.close()
   })
-  it('T22 says so when the person stopped it, and goes away in order', async () => {
-    const { page, context, view } = await shows(sheet, every, { theme: 'light' }, wide, true)
-    await view.getByText('This was stopped').waitFor()
-    await tells(page, { id: 'bye', method: 'ui/resource-teardown', params: { reason: 'The chat is closed' } })
-    await until(() => host(page, 'answers'), ['bye'])
-    expect(Sizes.parse(await host(page, 'sizes')).every(({ height }) => height > 0 && height < 400)).toBe(true)
-    await context.close()
+  it('T22 says so when the person stopped it', async () => {
+    const shown = await chat.show({ id: sheet }, { cancelled: 'You stopped this' })
+    await shown.view.getByText('You stopped this').waitFor()
+    expect(shown.calls).toEqual([])
+    await shown.context.close()
+  })
+  it('T22 waits for a chat app that begins late, and says when one never answers', async () => {
+    const late = await chat.show({ id: sheet }, { greets: () => new Promise((go) => setTimeout(go, 4_000)) })
+    await late.view.getByText('Opening the file').waitFor()
+    await late.firstPicture()
+    await late.context.close()
+    const never = await chat.show({ id: sheet }, { answers: () => new Promise(() => undefined) })
+    await never.view.getByText('The file cannot be reached just now').waitFor({ timeout: 70_000 })
+    await never.view.getByRole('button', { name: 'Try again' }).waitFor()
+    await never.context.close()
+  }, 120_000)
+  it('T22 makes nothing of a file into markup, a link or a program', async () => {
+    const id = await model(boss, hostile, undefined, [{ edit: 'setCells', at: 'Sheet1!B6', values: [[hostile]] }]), deck = await slides(boss, hostile)
+    await boss.edit(id, [{ edit: 'renameSheet', sheet: 'Sheet1', name: '<b>javascript' }])
+    await boss.edit(deck, [{ edit: 'setText', at: 'Slide 1/Title 1', text: hostile }])
+    for (const file of [id, deck]) {
+      const shown = await chat.show({ id: file })
+      await shown.firstPicture()
+      await shown.view.getByText('onerror').first().waitFor()
+      expect(await shown.view.locator('html').evaluate(() => [document.title, document.querySelectorAll('script').length, document.querySelectorAll('a, iframe, object, embed').length, [...document.images].every((i) => i.src.startsWith('data:image/svg+xml;base64,'))])).toEqual(['Agent Office', 1, 0, true])
+      expect([shown.asked, shown.problems]).toEqual([[], []])
+      await shown.context.close()
+    }
+    const shown = await chat.show({ id })
+    await shown.firstPicture()
+    await shown.view.getByRole('gridcell', { name: /^B6 / }).click()
+    await shown.view.getByRole('button', { name: 'Ask about B6' }).click()
+    await shown.view.getByRole('textbox').fill('What is this?')
+    await shown.view.getByRole('button', { name: 'Send' }).click()
+    await until(() => Promise.resolve(shown.written.length), 1)
+    expect(shown.written[0]).not.toContain('onerror')
+    await shown.context.close()
   })
   it('T22 gives a chat app without any of this the link in words, and a file of somebody else nothing', async () => {
-    const { content, structuredContent } = Text.parse(await opens(sheet)), url = z.string().parse(structuredContent['url'])
-    expect(content.map(({ text }) => text).join()).toContain(url)
+    const opened = await chat.call('open', { id: sheet }), url = z.string().parse(said(opened)['url'])
+    expect(JSON.stringify(opened.content)).toContain(url)
     const { page, context } = await site.as(boss, url.slice(site.address.length))
     await page.getByRole('grid').waitFor()
     await context.close()
-    const hidden = await shows('a_0000000000000000')
-    expect(await hidden.view.locator('#shown').innerText()).not.toContain('Opening')
+    const hidden = await chat.show({ id: 'a_0000000000000000' })
+    await hidden.view.getByRole('alert').waitFor()
     expect(await hidden.view.getByRole('img').count()).toBe(0)
+    expect(await hidden.view.getByRole('alert').innerText()).not.toMatch(/not_found|undefined/)
     await hidden.context.close()
   })
+  it('T23 shows a large model within a second, at the place that the answer is about, and reaches the rest', async () => {
+    const id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Large' })), rows = 20_000, wide = 20
+    for (let from = 0; from < rows; from += 5_000) await boss.edit(id, [{ edit: 'setCells', at: `Sheet1!A${from + 1}`, values: Array.from({ length: 5_000 }, (_, i) => Array.from({ length: wide }, (__, c) => (c % 4 === 3 ? `=SUM(A${from + i + 1}:C${from + i + 1})` : (from + i) * wide + c))) }])
+    await agent.edit(id, [{ edit: 'setCells', at: 'Sheet1!E15000', values: [[42]] }])
+    await (await chat.show({ id, place: 'Sheet1!E15000' })).firstPicture()
+    const times: number[] = []
+    for (let i = 0; i < 3; i++) { const shown = await chat.show({ id, place: `Sheet1!E${15_000 + i * 200}` }); times.push(await shown.firstPicture()); if (i === 0) { await shown.view.getByRole('gridcell', { name: 'E15000 42' }).waitFor(); await shown.view.getByRole('button', { name: 'Rows below' }).click(); await shown.view.getByRole('gridcell', { name: /^A1505\d / }).first().waitFor() } await shown.context.close() }
+    process.stdout.write(`first picture of 400,000 cells: ${times.join(', ')} ms\n`)
+    expect(Math.min(...times)).toBeLessThan(1_000)
+  }, 600_000)
 })

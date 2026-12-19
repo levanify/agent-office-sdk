@@ -66,7 +66,7 @@ export { shapesOn, shapeOn, type ShapeKind, type ShapeView } from './model/shape
 export { findPlace, placeAt, type Found } from './model/address.ts'
 export { layoutsOf, type LayoutChoice } from './model/inherit.ts'
 export { notesOf } from './model/notes.ts'
-export { endings } from './file/deck-forms.ts'
+export { endings } from './model/deck-forms.ts'
 export { readOffice, writeOffice, type Arrived, type Left } from './file/office-file.ts'
 export { deckPages } from './layout/pages.ts'
 export { textFits } from './layout/text-fits.ts'

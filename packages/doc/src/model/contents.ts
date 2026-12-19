@@ -1,6 +1,7 @@
 import { isRefusal, refuse } from '@office/core'
 import { child, element, type Element } from '@office/ooxml'
 import { bookmarkOn, wholeOfParagraph } from './bookmarks.ts'
+import { contentsThere } from './contents-lines.ts'
 import type { DocReader } from './doc.ts'
 import { drawnWords } from './drawn-words.ts'
 import { fieldRuns } from './field-results.ts'
@@ -15,9 +16,9 @@ import { setting, twips, valueOf, withId } from './tree.ts'
 export interface Entry { readonly block: BlockId; readonly level: number; readonly label: string; readonly text: string }
 export const listsStyleOf = (doc: DocReader, code: string, p: Element): boolean => { const name = (doc.formatting.sheet.style(valueOf(child(p, 'w:pPr'), 'w:pStyle'))?.name ?? '').toLowerCase(); return readContentsCode(code).styles.some(([listed]) => listed.toLowerCase() === name) }
 export function entriesFor(doc: DocReader, choice: ContentsChoice): readonly Entry[] {
-  const { sheet } = doc.formatting, named = new Map(choice.styles.map(([name, level]) => [name.toLowerCase(), level]))
+  const { sheet } = doc.formatting, named = new Map(choice.styles.map(([name, level]) => [name.toLowerCase(), level])), lines = new Set(contentsThere(doc).flatMap((c) => c.paragraphs))
   return doc.blocks.flatMap((b) => {
-    if (b.kind !== 'paragraph') return []
+    if (b.kind !== 'paragraph' || lines.has(b.element)) return []
     const own = child(b.element, 'w:pPr'), style = sheet.style(valueOf(own, 'w:pStyle')), listed = named.get((style?.name ?? '').toLowerCase()), outline = doc.formatting.paragraph(b.element).outline, direct = valueOf(own, 'w:outlineLvl') !== undefined
     const level = listed ?? (outline === undefined || (direct && !choice.outline) || outline + 1 < choice.from || outline + 1 > choice.to ? undefined : outline + 1), text = level === undefined ? '' : drawnWords(doc, b.element).replaceAll(/\s+/g, ' ').trim()
     return level === undefined || text === '' ? [] : [{ block: b.id, level, label: doc.label(b.id)?.text ?? '', text }]

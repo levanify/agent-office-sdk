@@ -11,7 +11,8 @@ import { ResultsTaken, type BecameValues } from './became-values.ts'
 import { lastingScalar } from './lasting.ts'
 import type { Recording } from './recording.ts'
 import type { Content } from './step.ts'
-import { cannotCalculate, Write } from './writes.ts'
+import type { RefusesFormula } from './new-formulas.ts'
+import { Write } from './writes.ts'
 import { MayGo } from './links-may-go.ts'
 import type { Spot } from './writing.ts'
 import { growTables, putWrites } from './put-writes.ts'
@@ -35,7 +36,7 @@ export class LookList {
   get looks(): Looks | undefined { return this.#cells.length === 0 ? undefined : { styles: this.#styles, cells: this.#cells } }
 }
 export interface Taken { readonly has: (spot: Spot) => boolean; readonly box: Box | undefined }
-export interface Shift { readonly by: { readonly rows: number; readonly columns: number }; readonly from: SheetReader; readonly to: SheetReader; readonly taken: Taken; readonly values: BecameValues }
+export interface Shift { readonly by: { readonly rows: number; readonly columns: number }; readonly from: SheetReader; readonly to: SheetReader; readonly taken: Taken; readonly values: BecameValues; readonly refused: RefusesFormula }
 const movedBox = ({ by, from, to, taken }: Shift, area: Area): Area | undefined => { const box = boxIn(from, area), part = box === undefined || taken.box === undefined ? undefined : meet(box, taken.box); return part === undefined ? undefined : areaIn(to, shifted(part, by.rows, by.columns)) }
 function followerContent(spot: Spot, owner: Spot, shift: Shift): Content {
   const { formula } = shift.from.cell(owner.row, owner.column) ?? {}, taken = shift.taken.has(owner), area = taken && formula?.kind === 'array' && formula.area !== undefined ? movedBox(shift, formula.area) : undefined
@@ -47,7 +48,7 @@ export function shiftedContent(book: WorkbookReader, cell: Cell | undefined, spo
   if (cell.formula === undefined) return { ...(cell.typed === null ? {} : { typed: lastingScalar(cell.typed) }), ...(cell.rich === undefined ? {} : { rich: cell.rich }) }
   if (cell.formula.kind === 'data_table') return shift.values.content(shift.from, spot)
   const { by, from, to } = shift, one = { fromRow: spot.row, toRow: spot.row, fromColumn: spot.column, toColumn: spot.column }, area = cell.formula.kind === 'array' ? movedBox(shift, cell.formula.area ?? one) ?? movedBox({ ...shift, taken: { ...shift.taken, box: boxIn(from, one) } }, one) : undefined
-  const formula = { ...moveFormula({ ...cell.formula, area: undefined }, by, { book, from, to }), area }, wrong = cannotCalculate(book, formula)
+  const formula = { ...moveFormula({ ...cell.formula, area: undefined }, by, { book, from, to }), area }, wrong = shift.refused(formula, to.id)
   return wrong ?? { formula: storeFormula(formula) }
 }
 export function paste(to: Recording, { sheet, writes, looks, linksStay }: Pasted): void {

@@ -129,6 +129,7 @@ const compares = { between: 'between', notBetween: 'not between', equal: 'equal 
 export function judgeTyped(book: WorkbookReader, sheet: SheetReader, spot: RuleSpot, offered: Offered): Judged | undefined {
   const rule = ruleAt(sheet, spot)
   if (rule === undefined || rule.silent === true || rule.kind === 'none') return undefined
+  calculatorOf(book)?.readAhead()
   const value = 'value' in offered ? offered.value : new InputRules(book, sheet).resultOf(offered.formula, spot), verdict = value === undefined ? 'unknown' : verdictOn(book, sheet, rule, spot, value)
   if (verdict === 'fits') return undefined
   if (verdict === 'unknown') return { kind: 'information', message: 'This cell has a rule for what may be typed. It could not be worked out here, so nothing was checked' }
@@ -148,7 +149,9 @@ export function rulesBroken(book: WorkbookReader, written: readonly Written[]): 
   const seen = new Set<string>(), broken: { readonly at: string; readonly takes: string }[] = []
   let judged = 0, unknown = 0, left = false
   for (const sheet of new Set(written.map((w) => w.sheet))) {
-    const rules = sheet.parts.inputRules.filter((rule) => rule.silent !== true && rule.kind !== 'none'), judge = new InputRules(book, sheet)
+    const rules = sheet.parts.inputRules.filter((rule) => rule.silent !== true && rule.kind !== 'none')
+    if (rules.length > 0) calculatorOf(book)?.readAhead()
+    const judge = new InputRules(book, sheet)
     for (const rule of rules) for (const area of rule.areas) for (const { box } of written.filter((w) => w.sheet === sheet)) {
       const its = boxIn(sheet, area), both = its === undefined ? undefined : meet(its, box)
       if (both === undefined) continue

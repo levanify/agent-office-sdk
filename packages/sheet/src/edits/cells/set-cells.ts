@@ -22,7 +22,7 @@ export const setCells = defineEdit<WorkbookReader, Workbook>()({
   resolve: (book, { at, values, linksMayGo }, { later }) => {
     const found = locateCell(book, at)
     if (isRefusal(found)) return found
-    const { sheet, box } = found, writes = writesFrom(book, values, { sheet: sheet.id, rows: keysDown(sheet, box.fromRow, values.length), columns: keysAcross(sheet, box.fromColumn, widthOf(values)) })
+    const { sheet, box } = found, writes = writesFrom(book, values, { sheet: sheet.id, rows: keysDown(sheet, box.fromRow, values.length), columns: keysAcross(sheet, box.fromColumn, widthOf(values)), later })
     return isRefusal(writes) ? writes : { sheet: sheet.id, writes, ...mayGo(book, linksMayGo, writtenOn(sheet, writes), later) }
   },
   check: (book, { sheet, writes, linksMayGo }) => saysNo(whyNotWrite(book, sheet, writes, { linksMayGo })),

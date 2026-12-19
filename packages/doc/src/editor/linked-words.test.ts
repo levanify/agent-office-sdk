@@ -11,7 +11,7 @@ const context: Context = { ids: { next: () => `h${(++made).toString(36).padStart
 const says = (file: OpenArtifact<DocReader, Doc>, edit: RawEdit): string | undefined => { const done = file.request([edit], context); return 'refusal' in done ? isRefusal(done.refusal) ? done.refusal.message : 'refused' : undefined }
 const textOf = (reader: DocReader): string => reader.paragraphs.slice(0, 1).map((p) => reader.inline(p).text).join('')
 describe('typing at a linked number', () => {
-  it('W13 asks exactly where the engine does not let the link go unasked', () => {
+  it('L11 asks exactly where the engine does not let the link go unasked', () => {
     const start = new OpenArtifact<DocReader, Doc>(doc, doc.empty('Plan'))
     expect(says(start, insertBlocks('start', [{ paragraph: [{ text: 'Net debt is ' }, { linked: { artifact: 'a_1', address: 'Model!C12' } }, { text: ' million' }] }]))).toBe(undefined)
     const saved = start.save(), { reader } = new OpenArtifact<DocReader, Doc>(doc, saved), block = reader.margin.links[0]?.at.split('/')[0] ?? '', answers = new Set<boolean>()

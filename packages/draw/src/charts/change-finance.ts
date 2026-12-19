@@ -4,6 +4,7 @@ import { linesOf, type Chart, type Wrong } from './chart.ts'
 import type { ChartSpec, Data, Finance, Rows, Source } from './chart-spec.ts'
 import type { House } from './defaults.ts'
 import { settled } from './derived.ts'
+import { fromZero, withPlot } from './from-zero.ts'
 import { bridge, countFrom, footballField } from './finance-chart.ts'
 import type { NewTable } from './new-data.ts'
 
@@ -46,7 +47,7 @@ export function withFinanceParts(chart: Chart, change: FinanceChange, house: Hou
   const count = chart.spec.plot.kind === 'axes' ? chart.spec.plot.rows.keys.length : 0, odd = [change.low, change.middle ?? undefined, change.high].find((d) => d !== undefined && d.values.length !== count)
   if (odd !== undefined) return refuse('different_lengths', `The football field has ${count} rows, and here are ${odd.values.length} values. Give one for each row`)
   switch (finance?.kind) {
-    case 'bridge': return change.totals === undefined ? chart : rebuilt(spec, { ...finance, totals: change.totals }, house)
+    case 'bridge': return change.totals === undefined ? chart : withPlot(rebuilt(spec, { ...finance, totals: change.totals }, house), (made) => fromZero(made, spec.plot))
     case 'football_field': return markers ? rebuilt(spec, { ...finance, low: change.low ?? finance.low, high: change.high ?? finance.high, middle: change.middle === null ? undefined : change.middle ?? finance.middle }, house) : chart
     case 'growth': {
       const { growth } = change

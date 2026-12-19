@@ -4,7 +4,7 @@ import { InputRule } from '../model/sheet-parts.ts'
 import { readFormula, storeFormula } from './formula-text.ts'
 import { InputRules, judgeTyped, rulesBroken, type Offered } from './input-rules.ts'
 import { worked, type WorkedWorkbook } from './worked-workbook.ts'
-import type { WrittenCell } from './written-workbook.ts'
+import { writeCell, type WrittenCell } from './written-workbook.ts'
 
 interface Rule { readonly on: string; readonly first?: string; readonly second?: string; readonly [more: string]: unknown }
 const boxOf = (made: WorkedWorkbook, address: string) => { const found = made.book.find(`S!${address}`); if (found === undefined) throw new Error(address); return found }
@@ -81,4 +81,12 @@ it('S25 counts the new values that break the rules of their cells', () => {
 it('S25 says a limit for the row it is about', () => {
   const made = ruled({}, { on: 'A1:A9', first: '=A1>B1' }), { sheet } = boxOf(made, 'A1'), [rule] = sheet.parts.inputRules
   expect(rule === undefined ? '' : new InputRules(made.book, sheet).says(rule, { row: 3, column: 1 })).toContain('A3>B3')
+})
+it('S25 judges by what stands in the cells now, also while the results of the last edits are still on their way', () => {
+  const made = ruled({ A1: 5, B1: 100 }, { on: 'A1:A9', first: '=A1<$B$1' }), { sheet, box } = boxOf(made, 'A1:A3')
+  writeCell(made.book, 'S', 'B1', 10); writeCell(made.book, 'S', 'A2', 50); writeCell(made.book, 'S', 'A1', 6)
+  expect(made.book.settled).toBe(false)
+  expect(typed(made, 'A4', 9, 11)).toEqual(['fits', 'stop'])
+  expect(rulesBroken(made.book, [{ sheet, box }])).toMatchObject({ count: 1 })
+  expect(made.book.settled).toBe(false)
 })

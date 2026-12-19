@@ -1,18 +1,18 @@
-import { isRefusal, refuse, type Refusal } from '@office/core'
+import { isRefusal, refuse, type RawEdit, type Refusal } from '@office/core'
 import { joinedText, storeFormula } from '../calculator/formula-text.ts'
 import type { Box } from '../model/address.ts'
 import { areaIn, boxIn, crosses, shifted } from '../model/boxes.ts'
 import { type Area, type Cell, type Formula, type FormulaPart, type Scalar } from '../model/cell.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import type { Here } from './edit-parts.ts'
 import { lastingScalar } from './lasting.ts'
 import { BecameValues } from './became-values.ts'
 import { fits, LookList, shiftedContent, type Pasted, type Shift, type Taken } from './paste.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import type { Content } from './step.ts'
 import type { Located } from './where.ts'
-import { cannotCalculate, type Write } from './writes.ts'
+import { refusingFormulas, type RefusesFormula } from './new-formulas.ts'
+import type { Write } from './writes.ts'
 import type { Spot } from './writing.ts'
 
 export interface CopyAsked { readonly what: 'everything' | 'values' | 'formulas' | 'formats'; readonly swap?: boolean | undefined; readonly skipBlanks?: boolean | undefined; readonly visibleOnly?: boolean | undefined; readonly combine?: Sum | undefined }
@@ -28,12 +28,12 @@ function clipped({ sheet, box, whole }: Located): Box {
 const span = (from: number, to: number): readonly number[] => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 const styleAt = (sheet: SheetReader, { row, column }: Spot): number => sheet.cell(row, column)?.style ?? inheritedStyle(sheet, row, column)
 
-export function copied(book: WorkbookReader, from: Located, to: Located, asked: CopyAsked): Copied | Refusal<'invalid' | 'unsupported'> {
+export function copied(book: WorkbookReader, from: Located, to: Located, asked: CopyAsked, later?: readonly RawEdit[]): Copied | Refusal<'invalid' | 'unsupported'> {
   const source = clipped(from), rows = span(source.fromRow, source.toRow).filter((r) => asked.visibleOnly !== true || !hiddenRow(from.sheet, r)), columns = span(source.fromColumn, source.toColumn).filter((c) => asked.visibleOnly !== true || !hiddenColumn(from.sheet, c))
   const taken = asked.swap === true ? { rows: columns, columns: rows } : { rows, columns }, size: Box = { fromRow: 1, fromColumn: 1, toRow: taken.rows.length, toColumn: taken.columns.length }, { down, across } = fits(size, clipped(to))
   if (rows.length === 0 || columns.length === 0) return refuse('invalid', 'All of those cells are hidden')
   if (rows.length * columns.length * down * across > most) return refuse('invalid', `That is more than ${most} cells. Copy a smaller range`)
-  const writes: Write[] = [], looks = new LookList(), values = new BecameValues(book), blocks: Area[] = [], takenRows = new Set(rows), takenColumns = new Set(columns)
+  const writes: Write[] = [], looks = new LookList(), values = new BecameValues(book), refused = refusingFormulas(book, later), blocks: Area[] = [], takenRows = new Set(rows), takenColumns = new Set(columns)
   const copying: Taken = { box: asked.visibleOnly === true ? undefined : source, has: (s) => takenRows.has(from.sheet.rows.positionOf(s.row) ?? 0) && takenColumns.has(from.sheet.columns.positionOf(s.column) ?? 0) }
   for (const d of span(0, down - 1)) for (const a of span(0, across - 1)) {
     const top = to.box.fromRow + d * taken.rows.length, left = to.box.fromColumn + a * taken.columns.length, rowKeys = taken.rows.map((_, i) => to.sheet.rows.keyAt(top + i)), columnKeys = taken.columns.map((_, i) => to.sheet.columns.keyAt(left + i))
@@ -47,7 +47,7 @@ export function copied(book: WorkbookReader, from: Located, to: Located, asked: 
       if (spot === undefined || asked.skipBlanks === true && isBlank(cell)) continue
       if (asked.what === 'everything' || asked.what === 'formats') { const look = styleAt(from.sheet, spot); if (look !== styleAt(to.sheet, { row, column })) looks.add(book, { row, column }, look) }
       if (asked.what === 'formats') continue
-      const by = { rows: top + i - r, columns: left + j - c }, made = asked.combine !== undefined ? combined({ book, values }, { sheet: from.sheet, spot }, { sheet: to.sheet, spot: { row, column } }, asked.combine) : asked.what === 'values' ? values.content(from.sheet, spot) : asked.swap === true ? turnedContent(book, cell, spot, { r, c, row: top + i, column: left + j }, { by, from: from.sheet, to: to.sheet, taken: { ...copying, box: undefined }, values }) : shiftedContent(book, cell, spot, { by, from: from.sheet, to: to.sheet, taken: copying, values })
+      const by = { rows: top + i - r, columns: left + j - c }, made = asked.combine !== undefined ? combined({ values, refused }, { sheet: from.sheet, spot }, { sheet: to.sheet, spot: { row, column } }, asked.combine) : asked.what === 'values' ? values.content(from.sheet, spot) : asked.swap === true ? turnedContent(book, cell, spot, { r, c, row: top + i, column: left + j }, { by, from: from.sheet, to: to.sheet, taken: { ...copying, box: undefined }, values, refused }) : shiftedContent(book, cell, spot, { by, from: from.sheet, to: to.sheet, taken: copying, values, refused })
       if (isRefusal(made)) return made
       if (made !== undefined && !(isEmpty(made) && isBlank(target))) writes.push({ row, column, content: made })
     }
@@ -61,12 +61,12 @@ const hiddenRow = (sheet: SheetReader, r: number): boolean => { const key = shee
 const hiddenColumn = (sheet: SheetReader, c: number): boolean => { const key = sheet.columns.keyAt(c); return key !== undefined && sheet.columnSizes.get(key)?.hidden === true }
 
 interface OneCell { readonly sheet: SheetReader; readonly spot: Spot }
-function combined({ book, values }: { readonly book: WorkbookReader; readonly values: BecameValues }, from: OneCell, to: OneCell, by: Sum): Content | undefined | Refusal<'unsupported'> {
+function combined({ values, refused }: { readonly values: BecameValues; readonly refused: RefusesFormula }, from: OneCell, to: OneCell, by: Sum): Content | undefined | Refusal<'unsupported'> {
   const value = values.value(from.sheet, from.spot) ?? 0, target = to.sheet.cell(to.spot.row, to.spot.column)
   if (typeof value !== 'number') return undefined
   if (target?.formula !== undefined) {
     const formula: Formula = { ...target.formula, kind: target.formula.kind === 'dynamic' ? 'dynamic' : 'plain', area: undefined, parts: joinedText(['(', ...target.formula.parts, `)${signs[by]}${value < 0 ? `(${value})` : value}`]) }
-    return cannotCalculate(book, formula) ?? { formula: storeFormula(formula) }
+    return refused(formula, to.sheet.id) ?? { formula: storeFormula(formula) }
   }
   const there = values.value(to.sheet, to.spot) ?? 0
   return typeof there === 'number' ? { typed: lastingScalar(worked(there, value, by)) } : undefined
@@ -93,5 +93,5 @@ function turnedContent(book: WorkbookReader, cell: Cell | undefined, spot: Spot,
     return area === undefined ? '#REF!' : { ...part, area }
   })
   const formula: Formula = { ...cell.formula, parts: joinedText(parts), area: cell.formula.kind === 'array' ? areaIn(to, { fromRow: turn.row, toRow: turn.row, fromColumn: turn.column, toColumn: turn.column }) : undefined }
-  return cannotCalculate(book, formula) ?? { formula: storeFormula(formula) }
+  return shift.refused(formula, to.id) ?? { formula: storeFormula(formula) }
 }

@@ -17,6 +17,7 @@ import { Downloads } from '../review/downloads.tsx'
 import { HistoryPanel } from '../review/history-panel.tsx'
 import { KeptWithout, KeptWords } from '../review/kept-words.tsx'
 import { LostNotice } from '../review/lost-notice.tsx'
+import { SignedNotice } from '../review/signed-notice.tsx'
 import { SourcesPanel, SourceShown } from '../review/sources-panel.tsx'
 import { Sharing } from '../controls/sharing.tsx'
 import { FileStatus } from './file-status.tsx'
@@ -46,6 +47,7 @@ function OpenFile({ id, opened }: { readonly id: string; readonly opened: Opened
   return <div className="ao-file">
     <FileHead id={id} host={host} place={place} beside={source === undefined ? beside : undefined} onToggle={toggle} />
     {notices.length === 0 ? null : <ul className="ao-notices">{notices.map((notice) => <li key={notice.id} role="alert"><span>{notice.message}</span><IconPress says="Close this message" icon="close" onPress={() => { host.forget(notice.id) }} /></li>)}</ul>}
+    <SignedNotice host={host} />
     <LostNotice host={host} />
     <KeptWords host={host} />
     <div className="ao-file-body">

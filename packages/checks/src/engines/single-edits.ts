@@ -12,6 +12,7 @@ const firstText = (file: File): { readonly place: string; readonly text: string 
   const read = file.read({ what: 'content', place: undefined, after: undefined, limit: 60, role: 'editor' })
   return isRefusal(read) ? undefined : read.text?.find((t) => t.text.trim() !== '' && t.kind !== 'notes' && t.kind !== 'table')
 }
+const firstWord = (text: string): string => /[\p{L}\p{N}]+/u.exec(text)?.[0] ?? text.trim()
 function inWorkbook(file: File): readonly Single[] {
   const read = file.read({ what: 'outline', place: undefined, after: undefined, limit: 400, role: 'editor' }), sheets = isRefusal(read) ? [] : (read.outline ?? []).filter((o) => o.id?.startsWith('w_') === true && !o.place.includes('!')).map((o) => o.place)
   const [first] = sheets
@@ -33,7 +34,7 @@ function inDeck(file: File): readonly Single[] {
 function inDocument(file: File): readonly Single[] {
   const text = firstText(file)
   return [...(text === undefined ? [] : [
-    { touching: 'the words of a paragraph' as const, edits: [{ edit: 'setText', at: text.place, text: 'Typed here' }] },
+    { touching: 'the words of a paragraph' as const, edits: [{ edit: 'setText', at: text.place, part: { find: firstWord(text.text) }, text: 'Typed here' }] },
     { touching: 'the look of words' as const, edits: [{ edit: 'setTextStyle', at: text.place, style: { bold: true } }] },
   ]), { touching: 'a new paragraph', edits: [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Added here' }] }] }]
 }

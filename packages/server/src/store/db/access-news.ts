@@ -2,7 +2,7 @@ import { Pool, type PoolClient } from 'pg'
 
 interface Heard { readonly changed: (organisation: string) => void; readonly hearsAgain: () => void; readonly report: (error: unknown) => void }
 type Hearing = { readonly state: 'deaf' } | { readonly state: 'hearing'; readonly client: PoolClient; readonly knownAt: number }
-const patience = 2_500
+const patience = 2_500, untilGivenUp = 10_000
 
 export class AccessNews {
   readonly #pool: Pool
@@ -12,7 +12,7 @@ export class AccessNews {
   #isClosed = false
   constructor(address: string, heard: Heard) {
     this.#heard = heard
-    this.#pool = new Pool({ connectionString: address, max: 1, connectionTimeoutMillis: 5_000, query_timeout: patience })
+    this.#pool = new Pool({ connectionString: address, max: 1, connectionTimeoutMillis: 5_000, query_timeout: untilGivenUp })
   }
   isDeaf(): boolean { return this.#hearing.state !== 'hearing' || performance.now() - this.#hearing.knownAt > patience }
   listen(): Promise<void> {
@@ -25,7 +25,7 @@ export class AccessNews {
       await client.query('select 1')
       if (this.#isWith(client)) this.#hearing = { state: 'hearing', client, knownAt }
     } catch (error) {
-      if (this.#isWith(client)) this.#lost(client)
+      this.#lost(client)
       throw error
     }
   }
@@ -40,7 +40,7 @@ export class AccessNews {
     try {
       client = await this.#pool.connect()
       const its = client, knownAt = performance.now(), { report } = this.#heard
-      its.on('error', (error) => { if (this.#isWith(its)) { this.#lost(its); report(error) } })
+      its.on('error', (error) => { this.#lost(its); report(error) })
       its.on('notification', ({ payload }) => { if (payload !== undefined) this.#heard.changed(payload) })
       await its.query('listen office_access')
       this.#hearing = { state: 'hearing', client: its, knownAt }
@@ -52,6 +52,7 @@ export class AccessNews {
   }
   #isWith(client: PoolClient): boolean { return this.#hearing.state === 'hearing' && this.#hearing.client === client }
   #lost(client: PoolClient): void {
+    if (!this.#isWith(client)) return
     this.#hearing = { state: 'deaf' }
     client.release(true)
   }

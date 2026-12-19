@@ -3,24 +3,21 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import './read-tsx.mjs'
-import { findRun, listRuns } from '../src/long-runs/all-runs.ts'
+import { findRuns, listRuns } from '../src/long-runs/all-runs.ts'
 import { makeShorter, playChain } from '../src/long-runs/frame.ts'
 
-// node packages/checks/run/long.mjs <run> [--seed 1] [--steps 10000] [--length 30] [--only 3,9] [--most 5]
-// Plays chain after chain, each from its own seed, until the steps are done. A chain that fails is made shorter, and it says how to play the short one again. Without a run it lists them.
-const { values, positionals: [name] } = parseArgs({ allowPositionals: true, options: { seed: { type: 'string', default: '1' }, steps: { type: 'string', default: '10000' }, length: { type: 'string' }, only: { type: 'string' }, most: { type: 'string', default: '5' }, 'shorten-minutes': { type: 'string', default: '5' }, inside: { type: 'boolean', default: false } } })
-const longest = 600_000, seed = Number(values.seed), steps = Number(values.steps), most = Number(values.most), say = (message) => process.stdout.write(`${JSON.stringify(message)}\n`)
-const isWhole = [seed, steps, most].every((n) => Number.isSafeInteger(n) && n >= 0), run = name === undefined ? undefined : await findRun(name)
-if (run === undefined || !isWhole) {
-  console.log(name === undefined ? 'Say which run:' : isWhole ? `There is no run called ${name}. There are:` : 'Say the seed, the steps and the most failures with whole numbers. The runs are:')
-  for (const [known, { says, length, proves }] of Object.entries(await listRuns())) console.log(`  ${known.padEnd(22)} ${proves}  ${says}. ${length} steps in a chain`)
-  process.exit(name === undefined ? 0 : 1)
-}
-const length = Number(values.length ?? run.length), only = values.only?.split(',').map(Number)
+// node packages/checks/run/long.mjs <run>... [--seed 1] [--steps 10000 | --chains 1000] [--length 30] [--only 3,9] [--most 5] [--night 20261219]
+// Plays chain after chain, each from its own seed, until the steps or the chains are done. A chain that fails is made shorter, and it says how to play the short one again.
+// `sheet`, `deck`, `doc`, `chart`, `merge` and `server` mean every run of that group. Without a run it lists them.
+// --night takes a day and begins at a seed of its own, 10,000 after that of the day before, so that each night plays new chains.
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { seed: { type: 'string' }, night: { type: 'string' }, steps: { type: 'string' }, chains: { type: 'string' }, length: { type: 'string' }, only: { type: 'string' }, most: { type: 'string', default: '5' }, 'shorten-minutes': { type: 'string', default: '5' }, inside: { type: 'boolean', default: false } } })
+const dayOf = (day) => Math.round((Date.UTC(Number(day.slice(0, 4)), Number(day.slice(4, 6)) - 1, Number(day.slice(6, 8))) - Date.UTC(2026, 0, 1)) / 86_400_000)
+const longest = 600, seed = values.night === undefined ? Number(values.seed ?? 1) : dayOf(values.night) * 10_000, most = Number(values.most), chains = Number(values.chains ?? Number.MAX_SAFE_INTEGER), steps = Number(values.steps ?? (values.chains === undefined ? 10_000 : Number.MAX_SAFE_INTEGER)), only = values.only?.split(',').map(Number)
+const say = (message) => process.stdout.write(`${JSON.stringify(message)}\n`), isWhole = [seed, steps, chains, most].every((n) => Number.isSafeInteger(n) && n >= 0)
 
-async function inside() {
+async function inside(run, length) {
   const opened = await run.opens()
-  for (let now = seed, done = 0, failed = 0; done < steps && failed < most; now++) {
+  for (let now = seed, done = 0, failed = 0; done < steps && failed < most && now - seed < chains; now++) {
     const chain = { seed: now, length }
     say({ begins: now })
     const { wrong, counts, steps: taken } = await playChain(run, opened, chain, only)
@@ -30,23 +27,25 @@ async function inside() {
     if (only !== undefined) break
   }
   await opened.close?.()
+  say({ seed: 0, worked: process.cpuUsage().user / 1e6 })
   process.exit(0)
 }
-async function watch() {
-  const told = { chains: 0, steps: 0, wrong: 0, last: seed - 1 }, sums = {}, from = Date.now()
-  const command = (at, left) => [...process.execArgv, '--disable-warning=ExperimentalWarning', fileURLToPath(import.meta.url), name, '--inside', '--seed', String(at), '--steps', String(left), '--length', String(length), '--most', String(most - told.wrong), '--shorten-minutes', values['shorten-minutes'], ...(only === undefined ? [] : ['--only', values.only])]
+async function watch(name, run, length) {
+  const told = { chains: 0, steps: 0, wrong: 0, last: seed - 1, worked: 0 }, sums = {}, from = Date.now()
+  const command = (at) => [...process.execArgv, '--disable-warning=ExperimentalWarning', fileURLToPath(import.meta.url), name, '--inside', '--seed', String(at), '--steps', String(steps - told.steps), '--chains', String(chains - (at - seed)), '--length', String(length), '--most', String(most - told.wrong), '--shorten-minutes', values['shorten-minutes'], ...(only === undefined ? [] : ['--only', values.only])]
   for (let at = seed, isOver = false; !isOver;) {
-    const child = spawn(process.execPath, command(at, steps - told.steps), { stdio: ['ignore', 'pipe', 'inherit'] }), state = { now: at, hung: false, timer: undefined }, ended = new Promise((go) => { child.on('close', go) })
-    const wait = () => { clearTimeout(state.timer); state.timer = setTimeout(() => { state.hung = true; child.kill('SIGKILL') }, longest) }
-    for (const stop of ['SIGINT', 'SIGTERM']) process.once(stop, () => { child.kill('SIGKILL'); process.exit(1) })
-    wait()
+    const child = spawn(process.execPath, command(at), { stdio: ['ignore', 'pipe', 'inherit'] }), state = { now: at, hung: 0, timer: undefined }, ended = new Promise((go) => { child.on('close', go) }), stops = () => { child.kill('SIGKILL'); process.exit(1) }
+    const wait = (seconds) => { clearTimeout(state.timer); state.timer = setTimeout(() => { state.hung = seconds; child.kill('SIGKILL') }, seconds * 1_000) }
+    for (const stop of ['SIGINT', 'SIGTERM']) process.on(stop, stops)
+    wait(longest)
     for await (const line of createInterface({ input: child.stdout })) {
       if (!line.startsWith('{"begins"') && !line.startsWith('{"seed"')) { console.log(line); continue }
-      const { begins, seed: played, steps: taken, counts = {}, wrong, shorter } = JSON.parse(line)
-      wait()
+      const { begins, seed: played, steps: taken, counts = {}, wrong, shorter, worked } = JSON.parse(line)
+      wait(begins === undefined ? longest : run.seconds ?? longest)
+      if (worked !== undefined) { told.worked += worked; continue }
       if (begins !== undefined) { state.now = begins; continue }
       if (shorter !== undefined) {
-        console.log(`  ${shorter.steps.length} steps are enough. Play them with: node packages/checks/run/long.mjs ${name} --seed ${played} --length ${length} --only ${shorter.steps.join(',')}\n  ${shorter.said.join('\n  ')}\n  ${shorter.wrong.split('\n').filter((line) => !shorter.said.includes(line)).join('\n').slice(0, 1_500)}\n`)
+        console.log(`  ${shorter.steps.length} steps are enough. Play them with: node packages/checks/run/long.mjs ${name} --seed ${played} --length ${length} --only ${shorter.steps.join(',')}\n  ${shorter.said.join('\n  ')}\n  ${shorter.wrong.split('\n').filter((part) => !shorter.said.includes(part)).join('\n').slice(0, 1_500)}\n`)
         continue
       }
       told.chains++; told.steps += taken; told.last = played
@@ -56,10 +55,28 @@ async function watch() {
     }
     clearTimeout(state.timer)
     const code = await ended
-    isOver = code === 0 || told.wrong >= most
-    if (code !== 0 && !(told.wrong >= most)) { told.wrong++; console.log(`${name}, seed ${state.now}: ${state.hung ? `nothing came for ${longest / 60_000} minutes` : `the program ended with ${code}`}`); at = state.now + 1; isOver = only !== undefined || told.wrong >= most }
+    for (const stop of ['SIGINT', 'SIGTERM']) process.off(stop, stops)
+    isOver = code === 0
+    if (code === 0) continue
+    told.wrong++
+    told.last = state.now
+    console.log(`${name}, seed ${state.now}: ${state.hung > 0 ? `nothing came for ${state.hung} seconds` : `the program ended with ${code}`}`)
+    at = state.now + 1
+    isOver = told.chains === 0 && state.now === seed && state.hung === 0 || only !== undefined || told.wrong >= most || at - seed >= chains
   }
-  console.log(`${name}: ${told.chains} chains with ${told.steps} steps from seed ${seed} to ${told.last}, ${told.wrong} wrong${Object.entries(sums).map(([what, n]) => `, ${what} ${n}`).join('')}, ${Math.round((Date.now() - from) / 1_000)} s. Go on with --seed ${told.last + 1}`)
-  process.exitCode = told.wrong === 0 && told.chains > 0 ? 0 : 1
+  console.log(`${name}: ${told.chains} chains with ${told.steps} steps from seed ${seed} to ${told.last}, ${told.wrong} wrong${Object.entries(sums).map(([what, n]) => `, ${what} ${n}`).join('')}, ${Math.round((Date.now() - from) / 1_000)} s, ${Math.round(told.worked)} s of work. Go on with --seed ${told.last + 1}`)
+  return told.wrong === 0 && told.chains > 0
 }
-await (values.inside ? inside() : watch())
+
+const asked = await Promise.all(positionals.map(findRuns)), missing = positionals.filter((_, i) => Object.keys(asked[i]).length === 0)
+if (positionals.length === 0 || missing.length > 0 || !isWhole) {
+  console.log(missing.length > 0 ? `There is no run called ${missing.join(' or ')}. There are:` : isWhole ? 'Say which run:' : 'Say the seed, the steps, the chains and the most failures with whole numbers. The runs are:')
+  for (const [known, { says, length, proves }] of Object.entries(await listRuns())) console.log(`  ${known.padEnd(22)} ${proves}  ${says}. ${length} steps in a chain`)
+  process.exit(positionals.length === 0 ? 0 : 1)
+}
+const results = []
+for (const [name, run] of asked.flatMap((group) => Object.entries(group))) {
+  const length = Number(values.length ?? run.length)
+  if (values.inside) await inside(run, length); else results.push(await watch(name, run, length))
+}
+process.exitCode = results.every(Boolean) ? 0 : 1

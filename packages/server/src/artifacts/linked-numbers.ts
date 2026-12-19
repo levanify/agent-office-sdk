@@ -14,7 +14,12 @@ export interface LinkedNumber { readonly link: PlacedLink; readonly state: LinkS
 export interface MovedNumber { readonly place: string; readonly state: string; readonly lastKnown?: string; readonly now?: string; readonly from: string }
 export interface NotCurrentLinks { readonly moved: readonly MovedNumber[]; readonly notCheckable: number }
 
-const mostDependents = 20
+const mostDependents = 20, mostNamed = 20
+const whyKept = {
+  changed: 'other labels stand beside the cell now, so it may be another number. Look at each with a trace, and link the right cell, or ask a person and name the link in updateLinks with "oldIsFine": true',
+  gone: 'the number is gone from its file, or the file is in the bin. Link another one, or type a number in its place',
+  not_visible_to_you: 'you may not open the file behind it',
+} as const
 async function fromOne(work: Work, id: string, source: string, links: readonly PlacedLink[], author: Author, draft: string | undefined): Promise<readonly LinkedNumber[]> {
   const its = await work.tx.one(artifact.one, { id: source })
   if (its === undefined || its.role === null) return links.map((l) => ({ link: l, state: 'not_visible_to_you', from: 'Another file that you cannot open' }))
@@ -33,12 +38,6 @@ async function fromOne(work: Work, id: string, source: string, links: readonly P
     return saysTheSame(l.mark, now.mark) ? { ...named(l, now.at), state: 'current' } : { ...named(l, now.at), state: 'changed', now: now.shown }
   })
 }
-export async function keptAsTheyAre(work: Work, links: readonly PlacedLink[]): Promise<readonly string[]> {
-  const shut = new Set<string>()
-  for (const source of new Set(links.map((l) => l.artifact))) { const its = await work.tx.one(artifact.one, { id: source }); if (its === undefined || its.role === null || its.gone) shut.add(source) }
-  const places = [...new Set(links.filter((l) => shut.has(l.artifact)).map((l) => l.shownAt))]
-  return places.length === 0 ? [] : [`Not updated, because the file behind it is in the bin or you may not open it: ${places.slice(0, mostDependents).join(', ')}${places.length > mostDependents ? ` and ${places.length - mostDependents} more` : ''}`]
-}
 export async function linkedNumbers(work: Work, id: string, links: readonly PlacedLink[], author: Author, draft?: string): Promise<readonly LinkedNumber[]> {
   const by = Map.groupBy(links, (l) => l.artifact), found = new Map<string, LinkedNumber>()
   for (const [source, its] of by) for (const one of await fromOne(work, id, source, its, author, draft)) found.set(one.link.id, one)
@@ -50,6 +49,13 @@ export async function notCurrentLinks(work: Work, id: string, links: readonly Pl
     moved: all.filter((n) => n.state !== 'current' && n.state !== 'not_visible_to_you').map(({ link: { shownAt, shown }, state, from, now }) => ({ place: shownAt, state, ...(shown === '' ? {} : { lastKnown: shown }), ...(now === undefined ? {} : { now }), from })),
     notCheckable: all.filter((n) => n.state === 'not_visible_to_you').length,
   }
+}
+export async function keptAsTheyAre(work: Work, id: string, links: readonly PlacedLink[], author: Author, draft: string | undefined): Promise<readonly string[]> {
+  const kept = (await linkedNumbers(work, id, links, author, draft)).filter((n) => n.state !== 'current' && n.state !== 'not_checked_yet')
+  return Object.entries(whyKept).flatMap(([state, why]) => {
+    const places = [...new Set(kept.filter((n) => n.state === state).map((n) => n.link.shownAt))]
+    return places.length === 0 ? [] : [`Not updated, because ${why}: ${places.slice(0, mostNamed).join(', ')}${places.length > mostNamed ? ` and ${places.length - mostNamed} more` : ''}`]
+  })
 }
 export interface Dependent { readonly id: string; readonly title: string; readonly type: string; readonly revision: number; readonly numbers: number }
 async function dependentsOn(work: Work, held: HeldFile): Promise<readonly Dependent[]> {

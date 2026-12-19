@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineEdit, isRefusal } from '@office/core'
-import { otherDeck, taken } from '../../file/other-deck.ts'
+import { otherDeck, taken } from '../../model/other-deck.ts'
 import type { Deck, DeckReader } from '../../model/deck.ts'
 import { notesBody, notesOf } from '../../model/notes.ts'
 import { copiedSlide } from '../../model/slide-copy.ts'

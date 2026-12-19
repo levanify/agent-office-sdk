@@ -9,7 +9,7 @@ import { missing, saysNo } from '../../changing/refusing.ts'
 import { sheetSaid } from '../../changing/sheet-inputs.ts'
 import { Touches } from '../../changing/touching.ts'
 import { formulaFrom } from '../../changing/where.ts'
-import { cannotCalculate } from '../../changing/writes.ts'
+import { refusingFormulas } from '../../changing/new-formulas.ts'
 import { loadFormula } from '../../calculator/formula-text.ts'
 import { readSpot } from '../../model/address.ts'
 import { StoredFormula } from '../../model/cell.ts'
@@ -30,12 +30,12 @@ export const setName = defineEdit<WorkbookReader, Workbook>()({
   input: z.strictObject({ name: z.string().min(1).max(300), means: z.string().min(1).max(8_000).describe('Cells such as Revenue!B3:B6, or a formula such as =0.05'), sheet: SheetName.optional().describe('Only for this sheet. Left out, the name works everywhere'), note: z.string().max(255).optional() }),
   stored: record({ name: UserText, sheet: SheetId.optional(), means: StoredFormula, note: UserText.optional() }),
   refuses: ['deleted', 'bad_name', 'name_taken', 'unsupported'],
-  resolve: (book, { name, means, sheet, note }) => {
+  resolve: (book, { name, means, sheet, note }, { later }) => {
     const id = sheet === undefined ? undefined : sheetSaid(book, sheet), address = !means.startsWith('='), home = isRefusal(id) ? undefined : id ?? book.sheets[0]?.id
     if (isRefusal(id)) return id
     if (home === undefined) return refuse('invalid', 'This workbook has no sheet')
     if (address && sheet === undefined && readSpot(means)?.sheet === undefined && readSpot(means) !== undefined && book.sheets.length > 1) return refuse('invalid', `Name the sheet as well, such as Revenue!${means}`)
-    const formula = formulaFrom(book, address ? `=${means}` : means, { sheet: home }), wrong = isRefusal(formula) ? formula : cannotCalculate(book, formula)
+    const formula = formulaFrom(book, address ? `=${means}` : means, { sheet: home }), wrong = isRefusal(formula) ? formula : refusingFormulas(book, later)(formula, home)
     if (isRefusal(formula)) return formula
     if (wrong !== undefined) return wrong
     const parts = formula.parts.map((p) => (typeof p === 'string' ? p : { ...p, sheet: p.sheet ?? home, ...(address ? { fixed: { fromRow: true, toRow: true, fromColumn: true, toColumn: true } } : {}) }))

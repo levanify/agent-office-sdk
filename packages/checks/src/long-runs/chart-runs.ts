@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { loadFonts } from '@office/draw'
 import type { hosts } from '../charts/chart-hosts.ts'
 import { prove } from '../charts/chart-proofs.ts'
-import { runOfficeChain } from '../charts/office-chains.ts'
+import { runHalfFromOffice } from '../charts/office-chains.ts'
 import { officeCharts, reference } from '../charts/office-charts.ts'
 import { runChain } from '../charts/run-chain.ts'
 import { runUploadedChain } from '../charts/uploaded-chains.ts'
@@ -17,12 +17,9 @@ const drawn = async (): Promise<Opened> => { const fonts = await loadFonts((file
 const office = async (): Promise<Opened> => {
   const { charts } = await officeCharts()
   if (charts.length === 0) throw new Error(`There are no charts that Office made in ${reference}`)
-  return { play: (turns, { seed, length }) => {
-    const chart = charts[seed % charts.length]
-    if (chart === undefined) throw new Error('There is no such chart')
-    turns.say(`${chart.path} ${chart.name}`)
-    const { wrong, steps, refused } = runOfficeChain(turns, length, chart)
-    return { wrong, counts: { done: steps, refused: refused.length } }
+  return { play: (turns) => {
+    const { start, ran: { wrong, steps, refused } } = runHalfFromOffice(turns, charts)
+    return { wrong: wrong === undefined ? undefined : `from ${start}: ${wrong}`, counts: { fromOffice: start === 'ours' ? 0 : 1, done: steps, refused: refused.length } }
   } }
 }
 export const chartRuns = {
@@ -33,6 +30,6 @@ export const chartRuns = {
   'chart-uploaded-deck': { proves: 'H13', says: 'Charts on slides with foreign parts, and two authors at once', length: 8, opens: uploaded('deck') },
   'chart-uploaded-doc': { proves: 'H13', says: 'The same in documents', length: 8, opens: uploaded('text') },
   'chart-uploaded-sheet': { proves: 'H13', says: 'The same on sheets', length: 8, opens: uploaded('sheet') },
-  'chart-office': { proves: 'H13', says: 'Chains of edits on charts that Office made, in public files of all three types, saved and opened at every step', length: 30, opens: office },
-  'chart-drawn': { proves: 'H14', says: 'Random charts, each measured against its own axes', length: 1, opens: drawn },
+  'chart-office': { proves: 'H11', says: 'Chains of up to 30 edits, every second one from a chart that Office made, out of the public files of all three types. Each step is saved and opened again', length: 30, opens: office },
+  'chart-drawn': { proves: 'H14', says: 'Random charts, each measured against its own axes', length: 1, seconds: 60, opens: drawn },
 } as const satisfies Readonly<Record<string, LongRun>>

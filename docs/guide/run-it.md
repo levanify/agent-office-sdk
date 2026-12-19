@@ -40,7 +40,7 @@ node packaging/image.mjs
 node packaging/bundle.mjs
 ```
 
-`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.0` and then looks at each file in it. It stops if one does not belong there. `bundle.mjs` puts both images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
+`packages.mjs` builds the packages and checks the licence of every library in them. `image.mjs` builds the image `office-server:0.1.0` and then looks at each file in it. It stops if one does not belong there. `image.mjs` also makes `office-tools:0.1.0`, the same program together with the tools of Postgres, for backups. `bundle.mjs` puts the images, the compose file, some tools and this guide into one archive. Its name ends in `arm64` or `amd64`, the kind of computer it is for.
 
 The image is made for the kind of computer you are on. For a server with an Intel or AMD processor, when you are on a Mac with an Apple processor, do this first:
 
@@ -65,7 +65,7 @@ docker load --input images.tar
 
 The last lines show the link that makes the first account.
 
-The first start makes a password for the database. It stays in a volume and is never shown. The data is in three volumes: `office-server_database`, `office-server_files` and `office-server_secrets`.
+The first start makes a password for the database. It stays in a volume and is never shown. The data is in four volumes: `office-server_database`, `office-server_files`, `office-server_secrets` and `office-server_record`.
 
 ### Settings
 
@@ -77,6 +77,7 @@ Write settings into a file called `.env` beside `compose.yaml`, one on each line
 | `OFFICE_PORT` | The port on this computer. Without it: 4100 |
 | `OFFICE_LISTEN` | Who can reach the port. Without it only this computer, `127.0.0.1`. With `0.0.0.0` the whole network |
 | `OFFICE_OTHER_ADDRESSES` | The addresses of your own pages that show our workspace, with commas between them |
+| `OFFICE_RECORD` | The folder for the [record of what was taken away](#the-record-of-what-was-taken-away). Put it on another disk |
 | `OFFICE_SIGN_IN_FILE` | The file for sign-in with a company account. See below |
 | `OFFICE_LICENCE_FILE` | The licence file. See below |
 
@@ -86,7 +87,7 @@ To let others in, put a web server with a certificate in front, such as Caddy or
 
 ### Without our container
 
-You can also run the server as a program, with your own Postgres 16. Set `OFFICE_DATABASE` to `postgres://office_owner@localhost:5432/office`, `OFFICE_DATABASE_PASSWORD` or `OFFICE_DATABASE_PASSWORD_FILE`, `OFFICE_FILES` to a folder, and `OFFICE_ADDRESS`. Then run `node app/src/server/serve.ts`. `OFFICE_HOST` says who can reach it, and is `127.0.0.1` without a setting.
+You can also run the server as a program, with your own Postgres 16. Set `OFFICE_DATABASE` to `postgres://office_owner@localhost:5432/office`, `OFFICE_DATABASE_PASSWORD` or `OFFICE_DATABASE_PASSWORD_FILE`, `OFFICE_FILES` to a folder, `OFFICE_RECORD` to a folder on another disk, and `OFFICE_ADDRESS`. Then run `node app/src/server/serve.ts`. `OFFICE_HOST` says who can reach it, and is `127.0.0.1` without a setting.
 
 The user in `OFFICE_DATABASE` has to own the database and needs the right `CREATEROLE`. It does not have to be a superuser. Give each installation a Postgres server of its own, because the names of the roles belong to the whole server. The server makes roles for itself and gives them the same password on the first start. If you change the password of the owner later, change it for `office_app`, `office_door` and `office_work` too.
 
@@ -102,35 +103,91 @@ The last line says how many checks were good. The tool needs Node 22 on the comp
 
 ## Update
 
-Make a backup first. Then load the new images, put the new `compose.yaml` in the place of the old one, and run `./start.sh`. The server brings the database up to date when it starts. People who have a file open are connected again by themselves. You cannot go back to an older version with the same data. To go back, restore the backup.
+1. Make a backup with `./backup.sh`.
+2. Unpack the new archive beside the old folder. Load its images with `docker load --input images.tar`.
+3. Copy `.env`, `settings` and `backups` from the old folder into the new one.
+4. Run `./start.sh` in the new folder. Keep the old folder for now.
+
+The data stays where it is, in the volumes. The server brings the database up to date when it starts. People who have a file open are connected again by themselves.
+
+### Go back to the version before
+
+If the new version does not work for you, go back without a backup, and nothing that people have done since is lost. In the old folder:
+
+```sh
+./start.sh
+```
+
+The old version reads and edits the files as the new one has left them. A part of the app that only the new version has is gone until you update again. After that, update as before: run `./start.sh` in the new folder.
+
+This works for **one version back**, the one that ran right before. We try it before every release: the old version makes files, the new one edits them and makes more, the old one reads every state of all of them, edits and undoes, and then the new one does the same. To go back further, or if the old version does not start, restore the backup. Then the work since the backup is lost.
+
+## The record of what was taken away
+
+A backup remembers who could get in on that day. If somebody has left since, a restore would let them in again. So the server keeps a record beside the database: a file with one line for each time that somebody lost access or a file was deleted for good. It holds IDs and times, and no names or content. A line is written there first and only then in the database. A restore reads it and takes everything away again before anyone can sign in.
+
+Without a setting, the record is in a volume of its own, `office-server_record`. It survives a broken database, and not a broken computer. **Put it on another disk or a network folder before you work with it.** Add this line to `.env`, and run `./start.sh`:
+
+```
+OFFICE_RECORD=/mnt/other-disk/office-record
+```
+
+If you change this later, run `./backup.sh` right after it. A new record knows nothing of the time before it.
+
+If the server cannot write the record, it does not take access away either, and says that it did not work. So the folder has to be there all the time.
 
 ## Back up
 
-These commands stop the server for a few seconds, so that the database and the files belong together.
-
 ```sh
-docker compose stop server
-docker compose exec -T database pg_dump --username office_owner --format custom office > office.dump
-docker compose run --rm --no-deps -T server tar -C /data -cf - files > files.tar
-docker compose start server
+./backup.sh
 ```
 
-Keep `office.dump` and `files.tar` together, on another computer. You need both. Keep your `.env` and the `settings` folder too.
+The server goes on while it runs. The backup is a new folder in `backups`, named after the day and the time. It has the database, every stored file and a list with a checksum for each. You can give it another name with `./backup.sh before-the-audit`.
+
+Copy the folder to another computer, with your `.env` and the folder `settings`. On Linux it belongs to user 1000, so copying needs `sudo`. It holds everything, also passwords in locked form.
+
+Do this every night, for example with `cron`. Delete old folders yourself.
 
 ## Restore
 
-Restore into a new, empty installation of the same version. Start it once, so that it makes its accounts in the database. Then:
+A restore works on this server and on a new, empty one. On a new one, unpack the archive and load the images first. Do not start it. Put the backup into the folder `backups`, and the record where `OFFICE_RECORD` says. Then:
 
 ```sh
-docker compose stop server
-docker compose exec -T database pg_restore --username office_owner --dbname office --clean --if-exists < office.dump
-docker compose run --rm --no-deps -T server tar -C /data -xf - < files.tar
-docker compose up --detach --wait
+./restore.sh backups/2026-12-19-020000
 ```
 
-The file `/data/files/gone.txt` lists the organisations that were deleted or have moved away. If the old installation still has it, copy its newest version back after the second command and before the last one. Otherwise somebody who was deleted since the backup comes back.
+It stops the server, looks at each file of the backup, and puts everything in place. It does not open the server. Read what it says, and then run `./start.sh`.
 
-Everybody signs in as before. Try a restore before you need one.
+- Everybody has to sign in again, agents have to be connected again, and nothing that waited for an approval can be approved any more.
+- Whoever has left or lost access since the backup stays out, and files that were deleted for good since are deleted again. If somebody got access back in the meantime, give it to them once more.
+- If something is wrong with the backup, it says so and changes nothing.
+- What was on this server before is kept beside it. When you are sure, delete it with `./restore.sh --forget-before`. Until then you need twice the space.
+
+### If it says that it does not know
+
+If the record is missing, cut off or from another installation, the restore stops, says what it cannot know, and changes nothing. Look for the right record first. If there is none, you can say yes:
+
+```sh
+./restore.sh backups/2026-12-19-020000 --open-without-knowing
+```
+
+Then people who have lost access since the backup may get in again. Before `./start.sh`, make a list of who has left since that day, and take their access away in Settings right after you start.
+
+It also asks when only the small note with the number of the last line is missing. The server keeps that note with its files, so on a new computer it is always missing. If the record was on another disk and the server wrote there until the end, it is complete, and you can say yes.
+
+### If you want everything as it was
+
+Somebody has deleted a file for good by mistake, and you want it back. The restore would delete it again. With `--as-it-was` it gives back all files and everybody's access from that day, also to people who have left since:
+
+```sh
+./restore.sh backups/2026-12-19-020000 --as-it-was
+```
+
+Try a restore on another computer before you need one.
+
+### Without our container
+
+Use `node app/src/server/backup.ts <new folder>` and `node app/src/server/restore.ts <folder>` with the same `OFFICE_` settings as for the server. They need `pg_dump` and `pg_restore` of Postgres 16, and the owner of the database needs the right `CREATEDB`. Stop the server yourself before a restore.
 
 ## Move an organisation here, or away
 
@@ -311,4 +368,5 @@ We have tried this with a test service of our own. We have not tried it with Mic
 - More than one server for the same data. Run one.
 - Email. The server sends none, so you pass on invitations and links yourself. Someone who forgets a password cannot set a new one.
 - A button for an administrator to say that the clock of the server is right.
-- Going back to an older version without a backup.
+- Going back more than one version without a backup.
+- Backups that hold only what is new. Each one is a whole copy.

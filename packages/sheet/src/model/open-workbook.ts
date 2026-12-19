@@ -185,8 +185,9 @@ export class Workbook implements WorkbookReader, WritesMargin {
   #sheetsMoved(): void { this.#layouts.clear(); this.freshCharts.forget(); this.#movedBeside.add('names'); this.#changedHere = true; this.#places.clear() }
   readonly moved = (): void => { this.renamed(); this.#everything = true }
   readonly offer = (results: readonly OfferedResult[]): void => { this.#offered = [...this.#offered, ...results] }
+  get touched(): Touched { return { cells: this.#cells, everything: this.#everything, moved: this.#movedBeside, offered: this.#offered } }
   readonly takeTouched = (): Touched => {
-    const touched = { cells: this.#cells, everything: this.#everything, moved: this.#movedBeside, offered: this.#offered }
+    const { touched } = this
     this.#cells = []
     this.#everything = false
     this.#movedBeside = new Set()

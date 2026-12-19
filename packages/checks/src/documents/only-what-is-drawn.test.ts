@@ -142,7 +142,7 @@ describe('a copy for others holds only what is drawn', () => {
     expect(seen).not.toContain('SECRET')
     expect(seen).toContain('Our words')
   })
-  it('W18 gives a picture its own name when another relation has that name', () => {
+  it('F09 gives a picture its own name when another relation has that name', () => {
     const pack = withPart(documentWith(p(run('Open'), picture('rIdPic')) + p(`<w:hyperlink r:id="rIdPicture1">${run('A link')}</w:hyperlink>`) + p(run('Last'))), 'word/media/image1.png', png, 'image/png', { id: 'rIdPic', kind: 'image' })
     const file = opened(pack), full = openSnapshot(file.save())
     full.relate(full.main, 'rIdPicture1', { type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink', target: 'https://example.com/', external: true })

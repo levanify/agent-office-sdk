@@ -26,6 +26,7 @@ Steps, each one argument. Without any, they are read from the keyboard or a pipe
   line <off|on>        takes the connection of this person away, or gives it back
   slow <ms>            answers everything this person asks that much later, slow 0 ends it
   move <x y x y ...>   presses the mouse at the first place, goes to the others and lets go at the last one
+  tab <n>              works in the first or the second tab of the same person
   saved                prints what the open file says about saving, such as Saved
   focus                prints what has the keyboard
 
@@ -77,6 +78,7 @@ async function asAgent(action, input) {
   agentKeys[now] ??= (await pages[now].evaluate(async () => (await fetch('/v1/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Claude', onlyReads: false }) })).json())).key
   return (await fetch(`${address}/v1/${action}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${agentKeys[now]}` }, body: JSON.stringify(input) })).json()
 }
+const tabs = new Map()
 let turn = 0, now = 0
 const changeId = () => `g1-drive-${turn++}`
 async function putIn(page, file) {
@@ -129,6 +131,13 @@ const steps = {
   },
   saved: async () => say((await page().locator('.ao-saved:visible').allInnerTexts()).join(', ') || 'No file is open'),
   focus: async () => say(await page().evaluate(() => { const on = document.activeElement; return on === null ? 'nothing' : `${on.tagName.toLowerCase()} ${on.getAttribute('aria-label') ?? on.textContent.slice(0, 60)}` })),
+  tab: async (n) => {
+    const own = tabs.get(now) ?? [pages[now]]
+    if (own[n - 1] === undefined) { const next = own[n - 1] = await own[0].context().newPage(); await next.goto(address) }
+    tabs.set(now, own)
+    pages[now] = own[n - 1]
+    await pages[now].bringToFront()
+  },
   people: async (n) => { now = Number(n) - 1; pages[now] ??= await second() },
 }
 async function take(line) {

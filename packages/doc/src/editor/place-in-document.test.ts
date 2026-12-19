@@ -19,7 +19,7 @@ it('W09 comments and sources say the words that they belong to', () => {
   const { reader } = opened([{ edit: 'addComment', at: 'picture 1', text: 'Which logo?' }, { edit: 'addComment', at: 'table 1', text: 'Last year?' }, { edit: 'addComment', at: 'paragraph 3 "widened"', text: 'Sure?' }, { edit: 'addComment', at: 'footnote 1', text: 'Which?' }, { edit: 'addComment', at: 'paragraph 1', text: 'All of it?' }])
   expect(inFileOrder(reader.margin.comments, (at) => placeInDocument(reader, at)).map((c) => c.said)).toEqual(['Revenue grew in the second quarter', expect.stringMatching(/^Margins widened to 18\.4% .*\u2026$/), 'Table 1', 'Picture 1', 'Footnote 1, Before one-off items'])
 })
-it('W11 the list of things to check names places as a person does', () => {
+it('L06 the list of things to check names places as a person does', () => {
   const titles = checksOf(opened([]).reader, []).flatMap((list) => list.places.map((p) => p.title))
   expect(titles).toContain('Table 1, B2')
   expect(titles.filter((t) => /\/|paragraph \d/i.test(t))).toEqual([])

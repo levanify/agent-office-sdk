@@ -1,7 +1,7 @@
 import type { ArtifactId, Recorded, Role, StoredEdit } from '@office/core'
 import { chartSigners, Margin, type PictureCutter } from '@office/draw'
 import { z } from 'zod'
-import { partsInUse, shownDeck } from '../file/shown-deck.ts'
+import { partsInUse, shownDeck } from '../model/shown-deck.ts'
 import { saveSnapshot } from '../file/snapshot.ts'
 import { shapeAddress, slideAddress } from '../model/address.ts'
 import { Deck, type DeckReader } from '../model/deck.ts'

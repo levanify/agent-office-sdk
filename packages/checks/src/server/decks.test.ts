@@ -142,7 +142,7 @@ describe('a deck on the real server', () => {
     const mine = idIn(await acme.boss.do('create', { type: 'deck', title: 'Mine' }))
     await acme.boss.edit(mine, [{ edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: source, revision: numberIn(await acme.boss.read(source)) } }])
     const waits = await acme.boss.do('share', { id: mine, change: { kind: 'give', to: emailOf(acme, 'bo'), role: 'editor' }, changeId: acme.boss.changeId() }), asked = JSON.stringify(await acme.boss.do('fetch', { id: idIn(waits, 'approvalUrl').split('/').at(-1) ?? '', what: 'approval' }))
-    expect([asked.includes('The speaker note at Slide 1/Notes'), asked.includes('The workbook at Slide 1/Chart')]).toEqual([true, true])
+    expect(asked).toMatch(/The speaker note at Slide 1\/Notes.*The workbook at Slide 1\/Chart/)
     const words = (from: string, revision: number): Promise<Reply | Refusal> => ed.tryEdit(to, [{ edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: from, revision } }])
     expect(await words(source, taken - 1)).toMatchObject({ refused: 'invalid' })
     expect(await words(closed, 2)).toMatchObject({ refused: 'invalid' })

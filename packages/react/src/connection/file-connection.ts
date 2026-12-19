@@ -18,6 +18,7 @@ export interface WorkView<Reader> extends FileView<Reader> {
   readonly line: LineState
   readonly ended: Ended | undefined
   readonly hasRole: Role
+  readonly signed: boolean
   readonly toAsk: readonly Lost[]
   readonly kept: readonly Kept[]
   readonly source: CitedPage | undefined
@@ -32,6 +33,7 @@ export interface WorkHost<Reader> extends FileHost<Reader> {
   readonly typeAgain: (lost: Lost) => Attempt | undefined
   readonly finish: () => Promise<Finished>
   readonly forgetKept: () => void
+  readonly endSignature: () => Promise<void>
   readonly refresh: () => void
   readonly close: () => void
 }
@@ -78,6 +80,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #isHidden = false
   #title: string
   #role: Role
+  #isSigned: boolean
   #people: readonly PersonHere[] = []
   #connection: string | undefined
   #lastConnection: string | undefined
@@ -100,6 +103,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#wire = parts.wire
     this.#title = parts.snapshot.title
     this.#role = parts.snapshot.role
+    this.#isSigned = parts.snapshot.signed
     this.#kept = parts.kept
     this.#copy = new LocalCopy(parts.type, parts.snapshot.bytes, parts.snapshot.revision)
     this.#context = new EditContext(parts.me.id, parts.me.name)
@@ -175,6 +179,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#changed()
   }
   readonly forgetKept = (): void => { this.#kept = []; this.#changed() }
+  readonly endSignature = async (): Promise<void> => { await this.#wire.calls.act('decide', { id: this.#parts.id, decisions: [{ item: 'signature', choice: 'end' }] }, this.#lastConnection) }
   readonly finish = (): Promise<Finished> => {
     this.#drafts.finish()
     return new Promise((go) => { this.#whenFinished = [...this.#whenFinished, go]; this.#letFinish() })
@@ -219,6 +224,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   }
   #change(make: (changeId: string) => ReturnType<LocalCopy<Reader, Writer>['again']>, otherwise?: (changeId: string) => void): string | Attempt {
     if (!this.#isOpen) return { index: 0, refusal: refuse('not_allowed', 'This file is closed') }
+    if (this.#isSigned) return { index: 0, refusal: refuse('not_allowed', 'This file is digitally signed, and a change ends the signature. Choose “Edit anyway” first') }
     if (this.#may === 'viewer') return { index: 0, refusal: refuse('not_allowed', 'You can look at this file, and not change it') }
     const changeId = this.#wire.calls.freshChangeId(), made = make(changeId)
     if ('refusal' in made) {
@@ -285,7 +291,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #takeIn(change: Change): void {
     if (this.#catchUp.running) { this.#catchUp.heard(change, this.#copy.waiting.find((w) => w.changeId === change.changeId)?.turn); return }
     if (change.revision > this.#copy.revision + 1) { this.#line.dial(); return }
-    if (change.revision > this.#copy.revision) { this.#add(this.#copy.take(change)); if (change.session !== this.#lastConnection) this.#parts.othersChanged() }
+    if (change.revision > this.#copy.revision) { this.#isSigned = false; this.#add(this.#copy.take(change)); if (change.session !== this.#lastConnection) this.#parts.othersChanged() }
     else if (this.#copy.waiting.some((w) => w.changeId === change.changeId)) this.#drop(change.changeId)
   }
   #drop(changeId: string): void {
@@ -300,12 +306,13 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     if (message.refused === 'not_allowed') this.#parts.stopped()
   }
   #reload(snapshot: Snapshot, saved: ReadonlySet<string>, later: readonly Change[]): void {
+    this.#isSigned = snapshot.signed
     this.#add(this.#copy.reload(snapshot.bytes, snapshot.revision, saved))
     for (const change of later) this.#take(change)
     this.#changed()
   }
   get #isOpen(): boolean { return this.#ended === undefined && !this.#isHidden }
-  get #may(): Role { return this.#parts.onlyReads() ? 'viewer' : this.#role }
+  get #may(): Role { return this.#isSigned || this.#parts.onlyReads() ? 'viewer' : this.#role }
   #closed(why: Extract<FromServer, { readonly kind: 'closed' }>['why']): void {
     if (why === 'maintenance' || why === 'moved') { this.#holds.lineLost(); this.#line.closedBy(why) } else if (why === 'restored') this.#line.dial()
     else if (why === 'deleted') this.#end(why)
@@ -362,7 +369,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #look(): WorkView<Reader> {
     const { reader } = this.#copy, connected = this.#state === 'connected', isOpen = this.#isOpen, isLive = this.#ended === undefined, may = this.#may !== 'viewer' && isOpen && connected
     return {
-      id: this.#parts.id, kind: this.#parts.kind, reader, version: this.#copy.version, revision: this.#copy.revision, title: this.#title, role: this.#may, hasRole: this.#role,
+      id: this.#parts.id, kind: this.#parts.kind, reader, version: this.#copy.version, revision: this.#copy.revision, title: this.#title, role: this.#may, hasRole: this.#role, signed: this.#isSigned,
       me: this.#people.find((p) => p.connection === this.#connection) ?? this.#parts.me, people: isOpen ? this.#people.filter((p) => p.connection !== this.#connection) : [], held: this.#holds.others,
       waiting: isLive ? this.#copy.waiting.length + this.#work.waiting.length + this.#steps.running + this.#sending : 0, unfinished: isLive ? this.#drafts.unfinished + this.#lost.length : 0,
       connected, line: this.#state, ended: this.#ended ?? (isOpen ? undefined : 'checking'), kept: isLive && !isOpen ? this.#allKept() : this.#kept, canUndo: may && this.#steps.canUndo, canRedo: may && this.#steps.canRedo,

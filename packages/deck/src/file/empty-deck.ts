@@ -9,7 +9,7 @@ import { emptyGroup } from '../model/new-slide.ts'
 import { financeStyle, officeStyle } from '../model/office-table-style.ts'
 import { bytesPart, treePart, type Part } from '../model/parts.ts'
 import { referenceTo, relationTypes, type PartRelation } from '../model/relations.ts'
-import { rootPart } from './read-deck.ts'
+import { rootPart } from '../model/main-part.ts'
 import { levels, masterBoxes, pageSize, templateLayouts, type TemplateBox, type TemplateLayout } from './template.data.ts'
 
 const kinds = 'application/vnd.openxmlformats-officedocument.'

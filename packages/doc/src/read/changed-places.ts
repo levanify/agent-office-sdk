@@ -1,6 +1,7 @@
 import { namesInShort, placeFrom, type ChangedPlace, type ChangesAsked, type Place, type Recorded, type WhatChanged } from '@office/core'
-import { asTheyStand, movedLinks, whereItShows } from '@office/draw'
+import { asTheyStand, chartReplies, chartsIn, movedLinks, whereItShows } from '@office/draw'
 import { elementsOf } from '@office/ooxml'
+import { chartsRead } from '../model/charts.ts'
 import type { DocReader } from '../model/doc.ts'
 import { orderInDocument } from '../model/file-order.ts'
 import { readBlocks, readKept, Steps } from '../model/steps.ts'
@@ -21,5 +22,5 @@ export function changed(doc: DocReader, recorded: Recorded, { most }: ChangesAsk
     if (at !== undefined && !homes.has(own)) places.set(own, { place: own, shownAt: at, ...(text === '' ? {} : { text }), wrote: true })
   }
   const found = [...asTheyStand(moved, ({ link }) => orderInDocument(doc, link.at)).flatMap(({ link, was }): readonly ChangedPlace[] => { const at = doc.addressOf(link.at); return at === undefined ? [] : [{ place: homeOf(placeFrom(link.id)), shownAt: at, link: link.id, was, text: link.shown }] }), ...asTheyStand([...places.values()], ({ place }) => orderInDocument(doc, place))]
-  return { places: found.slice(0, most), errors: [], notWritten: new Set(), notes: [...notes, ...(found.length > most ? [`${found.length - most} more places changed: ${namesInShort(found.slice(most).map((f) => f.shownAt))}`] : [])] }
+  return { places: found.slice(0, most), errors: [], notWritten: new Set(), notes: [...notes, ...chartReplies(recorded.undo, chartsIn(chartsRead(doc))), ...(found.length > most ? [`${found.length - most} more places changed: ${namesInShort(found.slice(most).map((f) => f.shownAt))}`] : [])] }
 }

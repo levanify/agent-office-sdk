@@ -9,6 +9,7 @@ import { placeOfCell } from '../model/place.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { withoutNoise } from '../model/digits.ts'
 import { cellAt, cellReply, textOf } from './cell-reply.ts'
+import { chartsMoved } from './chart-replies.ts'
 import { boxName, cellName, placeOfSpot, shownAt, spotIn, type Spotted } from './places.ts'
 
 interface Moved { readonly sheet: SheetReader; readonly row: number; readonly column: number; readonly place: Place; readonly cell: Cell; readonly was: Result | undefined; readonly rank: number; readonly size: number; readonly isWritten: boolean }
@@ -24,9 +25,10 @@ const rangesOf = (cells: readonly Cellish[]): readonly Spotted[] =>
   [...Map.groupBy(cells, (c) => c.sheet)].flatMap(([sheet, its]) => compact(its.map((c) => boxAt(c.row, c.column))).map((box) => ({ sheet, box, whole: 'cells' as const })))
 
 export function changedPlaces(book: WorkbookReader, recorded: Recorded, { read, most, each }: ChangesAsked): WhatChanged {
-  const written = [...new Set(recorded.touched.flatMap((t) => ('writes' in t && t.what !== 'meaning' ? [whereItShows(book.margin, t.writes)] : [])))], areas: Spotted[] = [], other: ChangedPlace[] = []
+  const written = [...new Set(recorded.touched.flatMap((t) => ('writes' in t && t.what !== 'meaning' ? [whereItShows(book.margin, t.writes)] : [])))], areas: Spotted[] = [], other: ChangedPlace[] = [], spots: Spotted[] = []
   for (const place of written) {
     const spot = spotIn(book, place), at = shownAt(book, place)
+    if (spot !== undefined) spots.push(spot)
     if (spot?.whole === 'cells') areas.push(spot); else if (at !== undefined) other.push({ place, shownAt: at, wrote: true })
   }
   const single = new Set(areas.filter((s) => cellsIn(s.box) === 1).map((s) => cellName(s.sheet, s.box.fromRow, s.box.fromColumn))), wide = bySheet(areas.filter((s) => cellsIn(s.box) > 1))
@@ -49,7 +51,7 @@ export function changedPlaces(book: WorkbookReader, recorded: Recorded, { read, 
   const more = rest.length + left.length + Math.max(0, other.length - mostRanges), where = rangesOf([...rest, ...left])
   return {
     places: found, moved: recorded.moved, errors: errors.slice(0, most),
-    notes: [...(more === 0 ? [] : [`${more} more places changed, by less than these or where you had read nothing: ${namesInShort(where.map(boxName))}. Read them before you say what they hold`]), ...rulesNow(book, recorded)],
+    notes: [...(more === 0 ? [] : [`${more} more places changed, by less than these or where you had read nothing: ${namesInShort(where.map(boxName))}. Read them before you say what they hold`]), ...rulesNow(book, recorded), ...chartsMoved(book, recorded, [...spots, ...rangesOf(moved)])],
     notWritten: new Set(reads.filter((r) => moved.some((m) => m.sheet === r.sheet && contains(r.box, boxAt(m.row, m.column)))).map((r) => r.place)),
   }
 }

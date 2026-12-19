@@ -5,7 +5,7 @@ const named = /^--(color|font|border-radius|border-width|shadow)-[a-z0-9-]+$/, r
 const sides = ['top', 'right', 'bottom', 'left'] as const
 export function dress(page: Document, { theme, styles, containerDimensions: room, safeAreaInsets: insets, displayMode }: HostContext): void {
   const { documentElement: root } = page, { style } = root, fonts = page.querySelector('#host-fonts')
-  if (theme !== undefined) { root.dataset['theme'] = theme; style.colorScheme = theme }
+  if (theme !== undefined) root.dataset['theme'] = theme
   for (const [name, value] of Object.entries(styles?.variables ?? {})) if (named.test(name) && typeof value === 'string' && !reaches.test(value)) style.setProperty(name, value)
   if (fonts !== null && styles?.css?.fonts !== undefined) fonts.textContent = styles.css.fonts
   for (const side of sides) style.setProperty(`--safe-${side}`, `${insets?.[side] ?? 0}px`)

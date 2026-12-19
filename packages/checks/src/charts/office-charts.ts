@@ -17,7 +17,7 @@ const asked = { what: 'content', place: undefined, after: undefined, limit: 1_00
 const ends: Readonly<Record<string, Where>> = { pptx: 'deck', docx: 'text', xlsx: 'sheet' }
 const whereOf = (path: string): Where | undefined => ends[path.slice(path.lastIndexOf('.') + 1).toLowerCase()]
 const named: Readonly<Record<Where, (file: Uint8Array) => readonly string[]>> = {
-  deck: (file) => showDeck(readDeck(file, 'Charts').deck, asked).text?.flatMap((t) => (t.kind === 'chart' ? [t.place] : [])) ?? [],
+  deck: (file) => { const shown = showDeck(readDeck(file, 'Charts').deck, asked); return 'refused' in shown ? [] : [...(shown.text ?? [])].flatMap((t) => (t.kind === 'chart' ? [t.place] : [])) },
   text: (file) => { const shown = showDocument(readDocument(file, 'Charts').doc, asked); return 'refused' in shown ? [] : [...(shown.text ?? [])].flatMap((t) => (t.kind === 'chart' ? [t.place] : [])) },
   sheet: (file) => { const { book } = readWorkbook(file, { title: 'Charts', zone: 'UTC' }), shown = readSheet(book, { ...asked, what: 'outline' }); return 'refused' in shown ? [] : (shown.outline ?? []).flatMap((o) => { const name = /^Chart (.+?)(?:: .*)?$/.exec(o.title ?? '')?.[1]; return name === undefined ? [] : [`${o.place.slice(0, o.place.lastIndexOf('!'))}!${name}`] }) },
 }

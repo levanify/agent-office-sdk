@@ -11,7 +11,7 @@ import type { Turns } from './turns.ts'
 export interface SheetRan { readonly made: number; readonly refused: number; readonly apart?: number; readonly wrong: string | undefined }
 export interface SheetStart { readonly bytes: Uint8Array; readonly faults?: readonly string[] }
 interface Step { readonly undo: readonly StoredEdit[]; readonly before: string }
-export const wholeNumbers = (factor: number) => (seed: number): (() => number) => { let state = seed * factor; return () => { state = (state * 48_271) % 2_147_483_647; return state } }
+export const wholeNumbers = (factor: number) => (seed: number): (() => number) => { let state = (seed * factor) % 2_147_483_647; return () => { state = (state * 48_271) % 2_147_483_647; return state } }
 const randomOver = ({ next }: Turns): Random => (most) => next() % most
 const text = (value: unknown): string => JSON.stringify(value) ?? ''
 export function firstDifference(a: string, b: string): string {

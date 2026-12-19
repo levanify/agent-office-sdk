@@ -31,7 +31,7 @@ class File {
 }
 const opened = (): File => { const file = new File(0); file.states.begin(file.lifetime, page()); return file }
 describe('is a linked number still the number of its source', () => {
-  it('W13 shows what the server found for this very link', async () => {
+  it('L11 shows what the server found for this very link', async () => {
     const file = opened()
     expect(file.state).toBe('not_checked_yet')
     await file.answers(answer('a_one', 'changed'))
@@ -39,14 +39,14 @@ describe('is a linked number still the number of its source', () => {
     expect(file.states.all[0]?.file).toBe('Budget')
     file.lifetime.close()
   })
-  it('W13 does not take the answer about the source before for the new source of the same cell', async () => {
+  it('L11 does not take the answer about the source before for the new source of the same cell', async () => {
     const file = opened()
     file.changes([link('a_two', 1)], 1)
     await file.answers(answer('a_one', 'current'))
     expect(file.state).toBe('not_checked_yet')
     file.lifetime.close()
   })
-  it('W13 does not call a number up to date before it was looked at, also when others were', async () => {
+  it('L11 does not call a number up to date before it was looked at, also when others were', async () => {
     const file = opened()
     await file.answers(answer('a_one', 'current'))
     expect(file.state).toBe('current')
@@ -54,7 +54,7 @@ describe('is a linked number still the number of its source', () => {
     expect(file.state).toBe('not_checked_yet')
     file.lifetime.close()
   })
-  it('W13 asks only when the server has what is on the page', () => {
+  it('L11 asks only when the server has what is on the page', () => {
     const file = new File(1)
     file.states.begin(file.lifetime, page())
     expect(file.asked).toBe(0)
