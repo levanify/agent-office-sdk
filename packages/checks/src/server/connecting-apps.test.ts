@@ -12,13 +12,14 @@ const comesBackTo = 'https://claude.ai/api/mcp/auth_callback'
 
 describe('agents that connect over MCP', () => {
   let place: Place, office: Office, acme: Company, web: Browser, origin: string
+  let ahead = 0
   const email = 'ann@acme.test', password = 'a long enough one'
   beforeAll(async () => {
     place = await makePlace()
     const first = openOffice(place), { port } = await first.listen({ port: 0 })
     await first.close()
     origin = `http://127.0.0.1:${port}`
-    office = openOffice(place, { origin, inChat: '<!doctype html><title>A file</title>' })
+    office = openOffice(place, { origin, now: () => new Date(Date.now() + ahead), inChat: '<!doctype html><title>A file</title>' })
     await office.listen({ port })
     acme = await company(office, 'acme')
     web = new Browser(origin)
@@ -69,6 +70,15 @@ describe('agents that connect over MCP', () => {
     const forged = await new Browser(origin).post('/oauth/decide', new URLSearchParams({ choice: 'allow', client, redirect: comesBackTo, arrival: 'ar_x', confirmed: 'x', challenge }), { origin: 'https://evil.test' })
     expect(forged.status).toBe(403)
     web = other
+  })
+  it('T12 reports the seconds left on a key using the server clock', async () => {
+    const { tokens } = await connect()
+    ahead = 30 * 60_000
+    try {
+      const { expires_in: left } = Tokens.parse((await tokens()).json)
+      expect(left).toBeGreaterThan(1700)
+      expect(left).toBeLessThanOrEqual(1800)
+    } finally { ahead = 0 }
   })
   it('T12 gives keys for one code once, only to the app that can prove it asked, and ends them when a code is used twice', async () => {
     const { client, back, code, tokens } = await connect()
