@@ -5,7 +5,7 @@ import type { Served } from '../artifacts/open-file.ts'
 import { Copy, merged } from '../artifacts/two-sides.ts'
 import { joinedTypes } from './joined-types.ts'
 import { answers, startOfEach } from './merge-answers.data.ts'
-import { baseSheet, faultIn } from './random-pairs.ts'
+import { baseSheet, faultIn, randomFrom, tried } from './random-pairs.ts'
 
 const typed = (text: string): string | number => (text.startsWith('=') || text === '' || Number.isNaN(Number(text)) ? text : Number(text))
 function editOf(said: string): RawEdit {
@@ -54,6 +54,14 @@ describe('a merge of two sides', () => {
     expect(isAsked ? turned.seen.length > 0 : shown(turned.seen, 2).length === 0).toBe(true)
   })
   it.each([2178, 2388, 2429, 2581, 3233, 6276, 8459])('E09 tells what was once lost without a word, or shown at the place it has only after the merge, in pair %i', (seed) => { expect(faultIn(type, baseSheet(type), seed)).toBeUndefined() })
+  it.each<readonly [string, readonly RawEdit[], readonly RawEdit[]]>([
+    ['a look leaves the file as it is after a sort', [{ edit: 'insertRows', before: 'Plan!3', values: [['APAC', 30, 1]] }], [{ edit: 'deleteColumns', columns: 'Plan!B:B' }, { edit: 'sort', range: 'Plan!A2:C4', headings: false, by: [{ column: 'B', descending: true }] }]],
+    ['two new lines that reach one total', [{ edit: 'setCells', at: 'Detail!C3', values: [['=SUM(B2:B4)']] }], [{ edit: 'insertRows', before: 'Detail!3', values: [['LATAM', 5, 6]] }, { edit: 'insertRows', before: 'Detail!4', values: [['APAC', 7, 8]] }]],
+    ['a formula that runs in a circle after the merge', [{ edit: 'setCells', at: 'Plan!B6', values: [['=100/B7']] }], [{ edit: 'fillCells', range: 'Plan!B6:C8', direction: 'down' }]],
+    ['an error that is another one after the merge', [{ edit: 'setCells', at: 'Plan!C3', values: [['=B4+1']] }, { edit: 'setCells', at: 'Plan!B6', values: [['=100/B7']] }], [{ edit: 'deleteColumns', columns: 'Plan!B:B' }, { edit: 'fillCells', range: 'Plan!B6:C8', direction: 'down' }, { edit: 'setCells', at: 'Plan!C6', values: [['=100/C5']] }]],
+  ])('E09 E14 the review ends and says what both come to: %s', (_says, ours, theirs) => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) expect(tried(type, { before: baseSheet(type), ours, theirs }, randomFrom(seed * 7_919)).faults).toEqual([])
+  })
   it('E09 E14 changes nothing that nobody was told, in any order, and gives what a full calculation gives', () => {
     const before = baseSheet(type)
     expect(Array.from({ length: 150 }, (_, i) => faultIn(type, before, 20_000 + i)).filter((f) => f !== undefined)).toEqual([])

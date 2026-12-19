@@ -44,12 +44,12 @@ function alsoIn(sides: Clashing, { writes, opens }: Meeting, shown: readonly Pla
   return `${goes.length === 0 ? '' : `. The same change of the draft also ${goes.join(' and ')}, which goes the same way`}${edit !== undefined && movers.has(edit) ? '. What is in the file now moves along if you take the draft' : ''}`
 }
 function clashOf(sides: Clashing, meeting: Meeting, wording: ProposedWording | undefined, edit: string | undefined): Found | undefined {
-  const { hits, writes } = meeting
+  const { hits, writes, opens } = meeting, goesAlong = edit !== undefined && movers.has(edit)
   const worst = Math.min(...hits.map((h) => rank[h.kind])), its = hits.filter((h) => rank[h.kind] === worst), [first] = its
   if (first === undefined) return undefined
   const { main, branch } = sides, { place, kind, other } = first, words = kind === 'meaning' && writes.length > 0 && !its.some((h) => writes.includes(h.place)) ? writes : its.map((h) => h.place), [at = place] = words
   return {
-    place: `${kind === 'content' || kind === 'asked' ? '' : `${kind} `}${place}${its.length === 1 && writes.every((p) => p === place) ? '' : ` ${printOfContent([its.map((h) => h.place), writes])}`}`, at, shownAt: namesOf(sides, words), why: `${whyOf(first)}${alsoIn(sides, meeting, words, edit)}`,
+    place: `${kind === 'content' || kind === 'asked' ? '' : `${kind} `}${place}${its.length === 1 && writes.every((p) => p === place) && opens.length === 0 && !goesAlong ? '' : ` ${printOfContent([its.map((h) => h.place), writes, opens, goesAlong])}`}`, at, shownAt: namesOf(sides, words), why: `${whyOf(first)}${alsoIn(sides, meeting, words, edit)}`,
     sides: { choices: ['main', 'draft', ...(wording === undefined ? [] : ['both'] as const)], main: cellAt(main, at), draft: cellAt(branch, at), ...(wording === undefined ? {} : { merged: { state: 'typed', value: wording.text } }), ...changedBy(other) }, marks: [kind, ...its.map((h) => [main.file.markOf(h.place) ?? null, branch.file.markOf(h.place) ?? null])],
   }
 }
@@ -121,16 +121,17 @@ export function movedByBoth({ main, branch, context }: Clashing, { pieces: edits
   const changes = [...new Set(edits.flatMap((e) => e.theirs))], tried = main.file.accept(edits.map((e) => e.edit), { now, fresh: 'no' }, { meant: (touches) => { meant = touches; return undefined } }, 'undo')
   if ('refusal' in tried) return []
   const { places, errors } = main.file.changed(tried, everything()), labels = labelsOver(main, meant, places, changes), failing = errors.map(({ place, error }) => { const at = main.file.placeOf(place); return { shownAt: place, error, at, now: cellAt(main, at) } })
-  const apart = notAsDrafted({ main, branch, context }, tried), after = contentsIn(main, areasOf(tried))
+  const apart = notAsDrafted({ main, branch, context }, tried), after = contentsIn(main, areasOf(tried)), listed = new Set(places.map((p) => p.place))
+  const unsettled = [...after].flatMap(([place, says]): readonly ChangedPlace[] => { const now = says.startsWith('=') && !listed.has(place) ? cellAt(main, place) : undefined; return now === undefined || now.state === 'calculated' ? [] : [{ place, shownAt: main.file.shownAt(place) ?? '', now, wrote: true }] })
   main.file.takeBack(tried)
   const gone = [...contentsIn(main, areasOf(tried)).keys()].filter((place) => branch.file.shownAt(place) === undefined && !after.has(place)), drafted = branch.asOf(0, () => new Set(gone.filter((place) => branch.file.shownAt(place) !== undefined)))
   const unseen = gone.filter((place) => !drafted.has(place))
   const odd = apart.filter(({ place, says, isGone }) => !agreed.has(place) && (isGone || says !== saidAt(main, place)))
   const shownApart = new Set<Place>([...odd.map((o) => o.place), ...agreed])
-  const had = new Set(branch.after(0).flatMap((c) => branch.file.changed(c.recorded, everything()).errors.map((e) => branch.file.placeOf(e.place))))
+  const had = new Map(branch.after(0).flatMap((c) => branch.file.changed(c.recorded, everything()).errors.map((e) => [branch.file.placeOf(e.place), e.error])))
   const isNewResult = ({ place, now: merged }: ChangedPlace): boolean => { const drafted = cellAt(branch, place); return !shownApart.has(place) && drafted?.formula !== undefined && drafted.value !== merged?.value }
-  const wrong = failing.filter((e) => !had.has(e.at) && cellAt(main, e.at)?.error !== e.error), failed = new Set(wrong.map((e) => e.at))
-  const both = [...new Map(places.filter((c) => c.now !== undefined && !failed.has(c.place) && (c.wrote === undefined ? movers.has(c.place) : isNewResult(c))).map((c) => [c.place, c])).values()]
+  const wrong = failing.filter((e) => had.get(e.at) !== e.error && cellAt(main, e.at)?.error !== e.error), failed = new Set(wrong.map((e) => e.at))
+  const both = [...new Map([...places, ...unsettled].filter((c) => c.now !== undefined && !failed.has(c.place) && (c.wrote === undefined ? movers.has(c.place) : isNewResult(c))).map((c) => [c.place, c])).values()]
   const sidesOf = (place: Place | undefined, merged: CellReply | undefined): Sides => ({ choices: ['draft'], main: cellAt(main, place), draft: cellAt(branch, place), merged, ...changedBy(place === undefined ? undefined : movers.get(place)) })
   return [...withRest('labels', labels.map(({ place, at, shownAt, now: merged, other }) => ({ place: `label ${place}`, at, shownAt, why: `${other.byName} has put numbers under these words, in version ${other.revision}, and the merge changes what the words say`, sides: { ...sidesOf(at, merged), ...changedBy(other) }, marks: other.id }))),
     ...withRest('both', both.map((c) => ({ place: `result ${c.place}`, at: c.place, shownAt: main.file.shownAt(c.place) ?? c.shownAt, why: 'Both sides changed what this comes to', sides: sidesOf(c.place, c.now) }))),
