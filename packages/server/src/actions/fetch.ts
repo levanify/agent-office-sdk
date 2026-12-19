@@ -41,7 +41,7 @@ async function comparison(work: Work, about: About, input: Input): Promise<Found
   const compared = await work.apart('compare', '', async () => ({ takes: { before: await paperOf(work, { ...about, draft: undefined }, from), after: await paperOf(work, about, to) }, revision: to }))
   if (isRefusal(compared)) return compared
   const { made: all, revision } = compared, skip = Number(input.after ?? 0)
-  return { revision, body: { differences: all.slice(skip, skip + input.limit), ...(all.length > skip + input.limit ? { next: String(skip + input.limit) } : {}) } }
+  return { revision, body: { differenceCount: all.length, differences: all.slice(skip, skip + input.limit), ...(all.length > skip + input.limit ? { next: String(skip + input.limit) } : {}) } }
 }
 async function picture(work: Work, call: Call, about: About, role: Role, input: Input): Promise<Found | Refusal> {
   const index = Number(input.after ?? 0), wanted = input.revision ?? now(about), no = wanted === now(about) ? undefined : oldEnough(about, wanted)

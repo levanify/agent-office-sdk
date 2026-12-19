@@ -10,7 +10,7 @@ import { reviewItem, type Held, type ReviewItem } from '../store/review-item.ts'
 import type { Answer, Call } from './handler.ts'
 import { handoverOf, type Handover } from './handing-over.ts'
 import { decisionBy } from './past.ts'
-import { agreedAt, agreedPlace, anotherFile } from './reviewing.ts'
+import { agreedAt, agreedPlace, anotherFile, reviewOf, type ReviewedVersion } from './reviewing.ts'
 
 function decision({ choice, decided_by: who, by_agent: agent }: ReviewItem, names: ReadonlyMap<string, string>): object {
   if (choice === null) return {}
@@ -43,6 +43,7 @@ export async function readDraft(work: Work, call: Call, opened: About, asked: As
   const its = await work.tx.one(draft.one, { id }), no = mayOpenDraft(its, opened), file = opened.row.id
   if (no !== undefined || its === undefined) return no ?? notThere()
   if (place !== undefined) return heldIn(work, opened, id, place, asked)
+  const versions: ReviewedVersion[] = []
   const all = await work.tx.all(reviewItem.of, { draft: id }), handed = await handoverOf(work, its), inFile = all.filter((i) => i.artifact_id === file), items = inFile.filter((i) => i.place !== agreedPlace), alsoIn: object[] = [], notes: string[] = []
   const names = new Map((await work.tx.all(person.some, { ids: [...new Set(inFile.flatMap((i) => [i.decided_by ?? [], i.by_agent?.handedBy ?? []].flat()))] })).map((p) => [p.id, p.name]))
   for (const { artifact_id: other, revision } of await work.tx.all(draftFile.of, { draft: id })) {
@@ -50,11 +51,16 @@ export async function readDraft(work: Work, call: Call, opened: About, asked: As
     if (by !== undefined && by !== null) notes.push(`${names.get(by) ?? 'Somebody'} agreed to what the draft does in this file`)
     const open = all.filter((i) => i.artifact_id === other && i.choice === null).length, about = other === file ? undefined : await work.about(other), isShut = about !== undefined && (isRefusal(about) || mayOpenDraft(its, about) !== undefined)
     if (isShut && !notes.includes(anotherFile)) notes.push(anotherFile)
-    if (about !== undefined && !isRefusal(about) && !isShut && open > 0) alsoIn.push({ id: other, title: about.row.title, open })
+    if (other === file) versions.push({ id: file, revision, fileRevision: opened.row.revision })
+    if (about !== undefined && !isRefusal(about) && !isShut) {
+      const pair = { id: other, revision, fileRevision: about.row.revision }
+      versions.push(pair)
+      alsoIn.push({ ...pair, title: about.row.title, open })
+    }
   }
   const open = await openTo(work, filesNamed(items))
   return {
-    title: opened.row.title, draft: id, draftState: its.state, fileRevision: opened.row.revision, ...part(call, its.state, handed), ...(handed === undefined ? {} : { handedOver: { by: handed.by, at: handed.at } }), ...(alsoIn.length === 0 ? {} : { alsoIn }), ...(notes.length === 0 ? {} : { notes }),
+    review: reviewOf(id, versions), title: opened.row.title, draft: id, draftState: its.state, fileRevision: opened.row.revision, ...part(call, its.state, handed), ...(handed === undefined ? {} : { handedOver: { by: handed.by, at: handed.at } }), ...(alsoIn.length === 0 ? {} : { alsoIn }), ...(notes.length === 0 ? {} : { notes }),
     clashes: items.map((i) => ({ ...shownTo(i, open), item: i.id, why: i.why, ...(i.holds === 0 ? {} : { holds: i.holds }), ...decision(i, names), ...(i.suggestion === null ? {} : { suggests: i.suggestion.choice, suggestsWhy: i.suggestion.why, suggestedBy: i.suggestion.by }) })),
   }
 }

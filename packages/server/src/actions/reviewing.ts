@@ -11,12 +11,15 @@ import { draft, type Confirmed, type DraftRow } from '../store/draft.ts'
 import { draftFile, type DraftFile } from '../store/draft-file.ts'
 import { reviewItem, type Decided, type ReviewItem } from '../store/review-item.ts'
 import { draftLinks, together } from './draft-links.ts'
+import { printOfContent } from '../store/together/transaction.ts'
 import type { Call } from './handler.ts'
 
 export interface Part { readonly main: Opened; readonly branch: Opened }
 interface InFile extends Item { readonly file: string }
 export interface Compared { readonly open: number; readonly going: ReadonlyMap<string, readonly StoredEdit[]>; readonly decided: ReadonlyMap<string, readonly Decided[]>; readonly shown: ReadonlyMap<string, ReadonlyMap<string, string>>; readonly toReview: () => Promise<Refusal | undefined> }
 
+export interface ReviewedVersion { readonly id: string; readonly revision: number; readonly fileRevision: number }
+export const reviewOf = (draft: string, versions: readonly ReviewedVersion[]): string => printOfContent([draft, versions.toSorted((a, b) => a.id < b.id ? -1 : a.id === b.id ? 0 : 1)])
 export const agreedPlace = 'agreed'
 export const agreedAt = (revision: number): string => `version ${revision}`
 export interface Parts { readonly parts: readonly Part[]; readonly isWhole: boolean }

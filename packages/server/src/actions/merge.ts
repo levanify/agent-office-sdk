@@ -15,10 +15,10 @@ import { confirmNumbers, endsSignature, placedLinks } from './confirm.ts'
 import { authorOf } from './edit.ts'
 import { answered, carry, type Answer, type Call, type Carried } from './handler.ts'
 import { confirmedIn } from './draft-links.ts'
-import { agreedAt, compared, partsOf, type Part } from './reviewing.ts'
+import { agreedAt, compared, partsOf, reviewOf, type Part } from './reviewing.ts'
 import { doneWith, knownBefore, type Moving } from './showing.ts'
 
-interface Input { readonly id: string; readonly draft: string; readonly baseRevision: number; readonly close: boolean; readonly changeId: string }
+interface Input { readonly review?: string | undefined; readonly id: string; readonly draft: string; readonly baseRevision: number; readonly close: boolean; readonly changeId: string }
 export const merge = (): Carried => carry(actions.merge, {
   wants: (input: Input) => [{ artifact: input.id, branch: 'main', how: 'save' as const }],
   run: async (work, call, input) => {
@@ -35,6 +35,10 @@ export const merge = (): Carried => carry(actions.merge, {
     if (input.baseRevision > opened.held.revision) return refuse('invalid', `The file is at version ${opened.held.revision}`)
     const parts = await partsOf(work, its)
     if (isRefusal(parts)) return parts
+    if (input.review !== undefined) {
+      const versions = parts.parts.filter(isMine).map(({ main, branch }) => ({ id: main.row.id, revision: branch.held.revision, fileRevision: main.held.revision }))
+      if (input.review !== reviewOf(its.id, versions)) return refuse('changed_since', 'A file in the draft changed. Review the current versions before merging')
+    }
     return parts.isWhole ? mergeAll(work, call, its, parts.parts, input) : agreed(work, call, its, parts.parts, input)
   },
 })
