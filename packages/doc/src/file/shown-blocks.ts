@@ -53,7 +53,14 @@ class BlockFilter {
     this.#seen = look(roots, asked.formatting)
     this.#fields = fieldParts(roots, (run) => this.#seen.hidden.has(run))
   }
-  many(children: readonly Node[], parent: Element | undefined): readonly Element[] { return children.flatMap((c) => (typeof c === 'string' || (words.has(c.name) && (parent === undefined || !isRun(parent))) ? [] : this.one(c))) }
+  many(children: readonly Node[], parent: Element | undefined): readonly Element[] {
+    const shown: Element[] = [], inRun = parent !== undefined && isRun(parent)
+    for (const c of children) {
+      if (typeof c === 'string' || (!inRun && words.has(c.name))) continue
+      for (const part of this.one(c)) shown.push(part)
+    }
+    return shown
+  }
   #losesWords(e: Element): boolean { return [...everyElement(e)].some((r) => this.#seen.hidden.has(r) || this.#fields.unseen.has(r)) }
   #bare(e: Element): readonly Element[] { return this.many(e.name === 'w:sdt' ? child(e, 'w:sdtContent')?.children ?? [] : e.children, e) }
   one(e: Element): readonly Element[] {
