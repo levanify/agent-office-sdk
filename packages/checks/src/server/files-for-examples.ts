@@ -13,7 +13,11 @@ const spreadsheet: Prepared = {
     { edit: 'addChart', on: 'Revenue!H2', kind: 'column', name: 'Chart 1', data: { range: 'Revenue!A1:D6' } }, { edit: 'addChart', on: 'Revenue!H20', kind: 'bridge', name: 'Bridge', data: { labels: ['2023', '2024', '2025'], series: steps } }, { edit: 'addChart', on: 'Revenue!H40', kind: 'column', name: 'Logo', data: { range: 'Revenue!A1:B6' } },
   ],
   remark: { edit: 'addComment', at: 'Revenue!A3', text: 'Is this all?' },
-  before: { confirmResults: [{ edit: 'setCells', at: 'Revenue!E4', values: [[16]] }], updateLinks: [{ edit: 'linkTo', at: 'Revenue!B8', artifact: 'a_1', address: 'Model!C12' }], removeLink: [{ edit: 'linkTo', at: 'Revenue!B8', artifact: 'a_1', address: 'Model!C12' }], removeSource: [{ edit: 'citeSource', at: 'Revenue!B9', web }] },
+  before: { setPivot: [
+    { edit: 'addSheet', name: 'Summary' },
+    { edit: 'setCells', at: 'Deals!D1', values: [['Region', 'Quarter', 'Revenue'], ['East', 'Q1', 10], ['West', 'Q2', 12]] },
+    { edit: 'setTable', range: 'Deals!D1:F3', name: 'Sales' },
+  ], confirmResults: [{ edit: 'setCells', at: 'Revenue!E4', values: [[16]] }], updateLinks: [{ edit: 'linkTo', at: 'Revenue!B8', artifact: 'a_1', address: 'Model!C12' }], removeLink: [{ edit: 'linkTo', at: 'Revenue!B8', artifact: 'a_1', address: 'Model!C12' }], removeSource: [{ edit: 'citeSource', at: 'Revenue!B9', web }] },
 }
 const deck: Prepared = {
   type: 'deck',
