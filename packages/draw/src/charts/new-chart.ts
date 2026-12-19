@@ -8,6 +8,7 @@ import { asColourElement, dotMarker } from './convert-series.ts'
 import { bridge, countFrom, footballField, totalLine, type Counter, type FinanceParts } from './finance-chart.ts'
 import { newArrow } from './growth-arrow.ts'
 import { settled } from './derived.ts'
+import { fromZero, withPlot } from './from-zero.ts'
 import { withFill, withLine, words } from './looks.ts'
 import { checkedData, isNumber, type NewData, type NewDots, type NewSeries, type NewTable } from './new-data.ts'
 
@@ -122,7 +123,7 @@ export function newChart(wanted: NewChart, house: House): Chart | Refusal<Wrong>
     look: house.background ? withLine(withFill(undefined, { theme: 'light1' }), { colour: 'none' }) : withLine(withFill(undefined, 'none'), { colour: 'none' }), words: chartWords(house),
     blanks: 'gap', onlyVisible: true, from1904: house.from1904 ?? false, source: wanted.source, straights: [], nextSeries: counter.next(), nextRow: nextRow(made.plot), keptOutside: wanted.keptOutside ?? [], keptInside: [], keptInPlot: [], prefixes: [],
   }
-  return settled(spec)
+  return wanted.kind === 'football_field' ? settled(spec) : withPlot(settled(spec), (plot) => fromZero(plot))
 }
 const nextRow = (plot: Plot): number => (plot.kind === 'dots' ? plot.series.reduce((most, s) => s.keys.reduce((m, k) => Math.max(m, k + 1), most), 0) : plot.rows.keys.reduce((most, k) => Math.max(most, k + 1), 0))
 function withArrow(made: Made, arrow: Line): Made | undefined {

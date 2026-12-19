@@ -120,6 +120,13 @@ describe('working in a file in our own app', () => {
     const history = page.getByRole('complementary', { name: 'History' })
     await history.getByRole('button', { name: /^Kept the file, and took nothing from a draft/ }).first().click()
     for (const place of ['Sheet1!B1', 'Sheet1!B2']) await history.getByText(`${place}: boss kept what was in the file`).waitFor()
+    expect(await history.getByRole('button', { name: 'Take back' }).count()).toBe(0)
+    await history.getByRole('button', { name: /^More for Kept the file/ }).click()
+    await page.getByRole('menuitem', { name: 'Go back to this version' }).waitFor()
+    expect(await page.getByRole('menuitem', { name: /^Take / }).count()).toBe(0)
+    await page.keyboard.press('Escape')
+    await history.getByRole('button', { name: /^Set cells/ }).first().click()
+    expect(await history.getByRole('button', { name: 'Take back' }).count()).toBeGreaterThan(0)
     await context.close()
   })
   it('C07 hides what an older server does not know yet, and keeps the rest', async () => {

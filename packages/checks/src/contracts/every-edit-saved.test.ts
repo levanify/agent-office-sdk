@@ -11,7 +11,13 @@ import { players } from './histories.ts'
 
 interface InOffice<Reader, Writer extends Reader> { readonly type: ArtifactType<string, Reader, Writer>; readonly shows: (reader: Reader) => string; readonly settle: SettleContext; readonly writes: (reader: Reader) => Uint8Array; readonly reads: (bytes: Uint8Array) => Reader }
 const asked = { after: undefined, limit: 1_000_000, role: 'owner' } as const, whats = ['outline', 'content', 'comments'] as const
-const said = (parts: unknown): string => JSON.stringify(parts, (name, value: unknown) => (name === 'marks' || name === 'id' || name === 'replyTo' ? undefined : value === 'saved' ? 'calculated' : Array.isArray(value) && name === 'comments' ? value.filter((c) => !JSON.stringify(c).includes('A place that was deleted')).toSorted((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)) : value))
+const Remarks = z.array(z.looseObject({ place: z.string(), text: z.string(), at: z.string() })), notFromOffice = new Set(['marks', 'id', 'replyTo'])
+const said = (parts: unknown): string => JSON.stringify(parts, (name, value: unknown) => {
+  if (notFromOffice.has(name)) return undefined
+  if (name === 'comments') return Remarks.parse(value).filter((c) => c.place !== 'A place that was deleted').map(({ place, text, at, ...more }) => [place, text, at, more]).toSorted((a, b) => (a.slice(0, 3).join(' ') < b.slice(0, 3).join(' ') ? -1 : 1))
+  if (typeof value !== 'string') return value
+  return name === 'state' && value === 'saved' ? 'calculated' : value.replaceAll(/\b[ks]_[0-9a-z]+(?:\/\w+)?/g, 'its place')
+})
 const saidBy = {
   spreadsheet: (book: WorkbookReader) => said(book.sheets.map((s) => whats.map((what) => readSheet(book, { ...asked, what, place: what === 'content' ? `'${s.name.replaceAll("'", "''")}'!A1:AZ400` : undefined })))),
   deck: (d: DeckReader) => said(whats.map((what) => showDeck(d, { ...asked, what, place: undefined }))),

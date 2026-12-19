@@ -36,7 +36,7 @@ export class Touches {
     }
   }
   readonly notes = (sheet: SheetReader, boxes: readonly Box[]): void => { for (const box of boxes) { const area = areaIn(sheet, box); if (area !== undefined) this.writes(placeOfNotes(sheet.id, area), 'content') } }
-  readonly tables = (sheet: SheetReader, where: (box: Box) => boolean): void => { for (const { table, box } of tableBoxes(sheet)) if (where(box)) this.uses(placeOfTable(sheet.id, table.id), 'existence') }
+  readonly tables = (sheet: SheetReader, where: (box: Box) => boolean): void => { for (const { table, box } of tableBoxes(sheet)) if (where(box)) for (const what of ['existence', 'meaning'] as const) this.uses(placeOfTable(sheet.id, table.id), what) }
   done(otherwise: Touch): NonEmpty<Touch> {
     const seen = new Map(this.#found.map((t) => [JSON.stringify(t), t]))
     return some([...seen.values()]) ?? [otherwise]

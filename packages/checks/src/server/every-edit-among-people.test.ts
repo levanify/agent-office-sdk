@@ -31,7 +31,7 @@ describe('every edit, with other people in the file', () => {
         const { id, edit, done } = await every.ready(trial), live = watcher.get(id) ?? goesLive(files.office, vic, id), typist = goesLive(files.office, mia, id)
         watcher.set(id, live)
         await typist.next('welcome')
-        const before = await look(boss, id), first = await asks(mia, id, before, edit)
+        const before = await look(boss, id), first = await asks(mia, id, await look(mia, id), edit)
         if (!isDone(first)) { said.push(`${edit.edit} FIRST ${answered(first)}`); continue }
         const { change } = await live.untilHeard((heard) => heard.filter((m) => m.kind === 'changed').find((m) => m.change.id === first['change']))
         const second = await asks(boss, id, before, edit)
@@ -49,7 +49,7 @@ describe('every edit, with other people in the file', () => {
         const deletes = withoutItsTarget(kind, edit)
         let gone = 'no target'
         if (deletes !== undefined) {
-          const old = await look(boss, id), deleted = await asks(mia, id, old, deletes)
+          const old = await look(boss, id), deleted = await asks(mia, id, await look(mia, id), deletes)
           if (!isDone(deleted)) gone = `CANNOT DELETE ${answered(deleted)}`
           else { const reply = await asks(boss, id, old, edit); gone = answered(reply); await takesBack(boss, [...(isDone(reply) ? [idIn(reply, 'change')] : []), idIn(deleted, 'change')]) }
         }

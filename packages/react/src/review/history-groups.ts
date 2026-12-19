@@ -3,6 +3,7 @@ import type { PastChange } from '../connection/papers.ts'
 export interface HistoryGroup { readonly key: string; readonly request: string | undefined; readonly changes: readonly PastChange[]; readonly by: string; readonly via: string | undefined; readonly at: string; readonly from: number; readonly to: number; readonly says: string }
 
 export const isByAgent = (via: string | undefined): boolean => via === 'agent' || via === 'application'
+export const canTakeBack = ({ edited = true }: PastChange): boolean => edited
 const soon = 10 * 60_000
 const together = (later: PastChange, earlier: PastChange): boolean => {
   if (later.by !== earlier.by || later.via !== earlier.via) return false

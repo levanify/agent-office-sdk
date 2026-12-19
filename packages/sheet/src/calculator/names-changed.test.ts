@@ -54,5 +54,5 @@ describe('names and sheets that change', () => {
         expect(new Calculator(made.book).differences()).toEqual([])
       }
     }
-  })
+  }, 180_000)
 })

@@ -51,7 +51,8 @@ async function agrees(work: Work, call: Call, its: DraftRow, parts: readonly Par
 }
 async function agreed(work: Work, call: Call, its: DraftRow, parts: readonly Part[], input: Input): Promise<Answer | Refusal> {
   const { open, toReview } = await compared(work, call, its, parts)
-  return open > 0 ? await toReview() ?? reviewed(call, input) : agrees(work, call, its, parts, input, waitsFor.others)
+  const no = open > 0 || its.state !== 'review' ? await toReview() : undefined
+  return no ?? (open > 0 ? reviewed(call, input) : agrees(work, call, its, parts, input, waitsFor.others))
 }
 async function mergeAll(work: Work, call: Call, its: DraftRow, parts: readonly Part[], input: Input): Promise<Answer | Refusal> {
   for (const part of parts) await freshen(work, part.main, () => Promise.resolve(authorOf(call)))

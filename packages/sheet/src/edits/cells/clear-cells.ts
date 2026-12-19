@@ -3,6 +3,8 @@ import { z } from 'zod'
 import { clearCellsIn, clearing } from '../../changing/clearing.ts'
 import { hereOf, within } from '../../changing/edit-parts.ts'
 import { LinksMayGo, RangeAddress } from '../../changing/inputs.ts'
+import { mayGo } from '../../changing/cited-again.ts'
+import { MayGo } from '../../changing/links-may-go.ts'
 import { saysNo } from '../../changing/refusing.ts'
 import { coming, Touches } from '../../changing/touching.ts'
 import { locate } from '../../changing/where.ts'
@@ -16,9 +18,9 @@ import { undoable } from '../undo/put-back.ts'
 export const clearCells = defineEdit<WorkbookReader, Workbook>()({
   name: 'clearCells', version: 1, role: 'editor', says: 'Empty cells. The cells stay where they are',
   input: z.strictObject({ range: RangeAddress, what: z.enum(['content', 'formats', 'notes', 'hyperlinks', 'everything']).optional().describe('content is the default, and keeps the look'), linksMayGo: LinksMayGo }),
-  stored: record({ sheet: SheetId, area: Area, what: z.enum(['content', 'formats', 'notes', 'hyperlinks', 'everything']), linksMayGo: z.boolean().optional() }),
+  stored: record({ sheet: SheetId, area: Area, what: z.enum(['content', 'formats', 'notes', 'hyperlinks', 'everything']), linksMayGo: MayGo.optional() }),
   refuses: writeReasons,
-  resolve: (book, { range, what = 'content', linksMayGo }) => { const found = locate(book, range); return isRefusal(found) ? found : { sheet: found.sheet.id, area: found.area, what, ...(linksMayGo === true ? { linksMayGo } : {}) } },
+  resolve: (book, { range, what = 'content', linksMayGo }, { later }) => { const found = locate(book, range); return isRefusal(found) ? found : { sheet: found.sheet.id, area: found.area, what, ...mayGo(book, linksMayGo, [found], later) } },
   check: (book, { sheet, area, what, linksMayGo }) => within(hereOf(book, sheet, area), 'That range', (here) => {
     const spots = clearing(here)
     return saysNo(what === 'content' || what === 'everything' ? whyNotWrite(book, sheet, spots, { linksMayGo }) : whyLocked(book, here.sheet, spots, what === 'formats' ? 'formatCells' : undefined))

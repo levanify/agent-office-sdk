@@ -4,6 +4,7 @@ import type { Axes, Axis, ChartSpec, Data, Dots, Finance, Group, Line, Plot, Row
 import { datesIn, usualAxes, withFormat, type House } from './defaults.ts'
 import { countFrom } from './finance-chart.ts'
 import { axesAfter, derivedNumbers, givenLines, movedData, readsPosition, regrouped, settled } from './derived.ts'
+import { fromZero, withPlot } from './from-zero.ts'
 import { financeAgain } from './change-finance.ts'
 import { withFollowedFormats } from './followed-formats.ts'
 import { movedFormats } from './formats-of-values.ts'
@@ -84,7 +85,7 @@ export function withData(chart: Chart, raw: NewData, house: House, source: Sourc
   }
   if (data.kind === 'dots') return refuse('not_that_kind', 'This kind needs labels and values, not x and y. Change its kind to scatter first')
   const { finance } = spec
-  if (finance?.kind === 'bridge' || finance?.kind === 'football_field') return financeAgain(spec, finance, financeFrom(data, plot.rows, spec, finance), house, source)
+  if (finance?.kind === 'bridge' || finance?.kind === 'football_field') return finance.kind === 'football_field' ? financeAgain(spec, finance, financeFrom(data, plot.rows, spec, finance), house, source) : withPlot(financeAgain(spec, finance, financeFrom(data, plot.rows, spec, finance), house, source), (made) => fromZero(made, plot))
   const all = merged(spec, plot.rows, givenLines(spec), data)
   if (isRefusal(all)) return all
   const base = { ...spec, source, nextSeries: all.nextSeries, nextRow: all.nextRow }, first = some(all.lines)
@@ -98,7 +99,7 @@ export function withData(chart: Chart, raw: NewData, house: House, source: Sourc
   if (groups === undefined) return refuse('no_numbers', 'A chart needs at least one series')
   const axes = axesAfter(plot, groups), usual = (): Axes => usualAxes(all.rows.labels, undefined, groups.some((g) => g.kind === 'bar'), true)
   const growth: Finance | undefined = finance?.kind === 'growth' ? ends(finance, plot.rows, all.rows) : finance
-  return settled(withFollowedFormats(spec, { ...base, finance: growth, plot: { kind: 'axes', rows: all.rows, groups, first: { ...axes.first, x: xAxisFor(axes.first.x, all.rows.labels, usual) }, second: axes.second === undefined ? undefined : { ...axes.second, x: xAxisFor(axes.second.x, all.rows.labels, usual) } } }))
+  return withPlot(settled(withFollowedFormats(spec, { ...base, finance: growth, plot: { kind: 'axes', rows: all.rows, groups, first: { ...axes.first, x: xAxisFor(axes.first.x, all.rows.labels, usual) }, second: axes.second === undefined ? undefined : { ...axes.second, x: xAxisFor(axes.second.x, all.rows.labels, usual) } } })), (made) => fromZero(made, plot))
 }
 const plainPoints = (line: Line | undefined): NonNullable<Line['labels']> => ({ gone: line?.labels?.gone ?? false, shows: line?.labels?.shows ?? [], place: line?.labels?.place, points: [], cells: undefined, kept: line?.labels?.kept ?? [] })
 export function ends(finance: Extract<Finance, { readonly kind: 'growth' }>, before: Rows, after: Rows): Finance {

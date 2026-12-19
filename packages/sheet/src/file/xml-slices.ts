@@ -5,17 +5,6 @@ export interface Slice { readonly name: string; readonly text: string }
 export interface Sliced { readonly open: string; readonly children: readonly Slice[]; readonly close: string }
 
 const unpaired = (name: string): never => { throw new BrokenXml(`<${name}> is not closed where it should be`) }
-function isPaired(text: string, name: string): boolean {
-  if (text.includes('<![CDATA[')) return true
-  let open = 0
-  for (const [tag] of text.matchAll(new RegExp(`<(?:/${name}\\s*|${name}(?:\\s[^>]*)?)>`, 'g'))) {
-    if (tag.charCodeAt(1) === 47) open--
-    else if (tag.charCodeAt(tag.length - 2) !== 47) open++
-    if (open < 0 || open > 1) return false
-  }
-  return open === 0
-}
-function readsWhole(text: string): boolean { try { readXml(text); return true } catch (problem) { if (problem instanceof BrokenXml) return false; throw problem } }
 function nameAt(text: string, tag: number): string {
   let i = tag + 1
   for (let c = text.charCodeAt(i); c > 32 && c !== 47 && c !== 62; c = text.charCodeAt(i)) i++
@@ -35,10 +24,9 @@ export function slicesOf(text: string): Sliced {
     if (tag >= end) break
     const child = nameAt(text, tag)
     if (child.startsWith('/')) return unpaired(child.slice(1))
-    const to = child === 'sheetData' ? sheetDataEnd(text, tag) : elementEnd(text, tag), inside = text.slice(tag, to)
+    const to = child === 'sheetData' ? sheetDataEnd(text, tag) : elementEnd(text, tag)
     if (to > end) return cutOff()
-    if (child === 'sheetData') { const apart = ['c', 'row'].find((part) => !isPaired(inside, part)); if (apart !== undefined && !readsWhole(inside)) return unpaired(apart) }
-    children.push({ name: child, text: inside })
+    children.push({ name: child, text: text.slice(tag, to) })
     at = to
   }
   return { open: text.slice(0, open), children, close: text.slice(end) }

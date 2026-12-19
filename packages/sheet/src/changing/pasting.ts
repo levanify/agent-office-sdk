@@ -8,7 +8,7 @@ import { whyNotWrite, type WriteReason } from './writing.ts'
 
 export function pasteCheck(book: WorkbookReader, { sheet, writes, looks, linksMayGo, linksStay }: Pasted): Refusal<WriteReason | 'in_the_way'> | undefined {
   const here = book.sheet(sheet)
-  return saysNo((here === undefined ? undefined : whyNoRoom(here, writes, [], () => heldOn(here))) ?? whyNotWrite(book, sheet, writes, { linksMayGo: linksMayGo === true || linksStay === true }) ?? whyNotWrite(book, sheet, looks?.cells ?? [], { linksMayGo: true }))
+  return saysNo((here === undefined ? undefined : whyNoRoom(here, writes, [], () => heldOn(here))) ?? whyNotWrite(book, sheet, writes, { linksMayGo: linksStay === true ? true : linksMayGo }) ?? whyNotWrite(book, sheet, looks?.cells ?? [], { linksMayGo: true }))
 }
 export function pasteTouches(book: WorkbookReader, { sheet, writes, looks }: Pasted): NonEmpty<Touch> {
   const touches = new Touches(book), here = book.sheet(sheet)

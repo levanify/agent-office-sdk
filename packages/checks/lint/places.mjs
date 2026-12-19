@@ -7,7 +7,7 @@ export const engines = new Set([...layers[0], ...layers[1], ...layers[2], ...lay
 const actionKinds = ['reads', 'readsParts', 'writes', 'finds', 'makes', 'undoes', 'personOnly', 'needsPerson']
 const place = (path, holds, runs, uses, more = {}) => ({ path, pattern: new RegExp(`^${path.replaceAll('.', '\\.').replace('{type}', types).replaceAll('*', '[a-z0-9-]+')}(\\.hot|\\.data|\\.cases|\\.test)?\\.tsx?$`), folder: path.replace(/^packages\/(\w+|\{type\})\/src\//, '').replace(/(\/?\*)+$/, ''), holds, runs, uses, ...more })
 const checked = ['access', 'beside-chat', 'charts', 'contracts', 'deck-editor', 'decks', 'doc-editor', 'documents', 'engines', 'factory', 'rules', 'search', 'served', 'server', 'sheet-editor', 'speed']
-export const libraries = new Set(['@hono/node-server', '@modelcontextprotocol/sdk', '@napi-rs/canvas', '@supabase/supabase-js', 'fflate', 'harfbuzzjs', 'hono', 'jose', 'linebreak', 'pdfkit', 'pg', 'react', 'react-dom', 'stripe', 'vitest', 'ws', 'zod'])
+export const libraries = new Set(['@hono/node-server', '@modelcontextprotocol/client', '@modelcontextprotocol/ext-apps', '@modelcontextprotocol/sdk', '@napi-rs/canvas', '@supabase/supabase-js', 'fflate', 'harfbuzzjs', 'hono', 'jose', 'linebreak', 'pdfkit', 'pg', 'react', 'react-dom', 'stripe', 'vitest', 'ws', 'zod'])
 export const places = [
   place('packages/core/src/maths/*', 'numbers that come out the same everywhere', 'anywhere', []),
   place('packages/core/src/define/*', 'the functions that make an edit, an action, a type or a schema. Only they may make something that lives as long as the program', 'anywhere', []),

@@ -2,9 +2,10 @@ import { defineEdit, isRefusal, refuse } from '@office/core'
 import { foundWords } from '@office/draw'
 import { elementsOf, type Element } from '@office/ooxml'
 import { z } from 'zod'
+import { linksReplaced } from '../../model/cited-again.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { paragraphsIn } from '../../model/flow.ts'
-import { At, found, insteadOf, keepsLinks, lostLinks } from '../../model/targets.ts'
+import { At, found, insteadOf } from '../../model/targets.ts'
 import { cleanText, replacedText } from '../../model/text-changes.ts'
 import { asSteps } from '../undo/put-back.ts'
 import { Making } from '../../model/making.ts'
@@ -28,8 +29,8 @@ export const replaceText = defineEdit<DocReader, Doc>()({
       next.push(words.reduceRight((now, { from, to }) => replacedText(now, from, to, text), p))
     }
     if (count === 0) return refuse('invalid', `"${input.find}" is nowhere in ${input.in === undefined ? 'this document' : 'those places'}`)
-    const lost = lostLinks(doc, before, next)
-    return keepsLinks(lost, input.linksMayGo) ?? new Making(doc, context).steps([...insteadOf(doc, next), ...lost], count)
+    const lost = linksReplaced(doc, { before, after: next, linksMayGo: input.linksMayGo, later: context.later })
+    return isRefusal(lost) ? lost : new Making(doc, context).steps([...insteadOf(doc, next), ...lost], count)
   },
   example: { find: 'second', replacement: 'third', matchCase: false, wholeWords: true },
 })

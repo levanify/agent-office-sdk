@@ -12,12 +12,13 @@ export interface PoolOptions {
   readonly report: (error: unknown) => void
   readonly workers?: number
   readonly seconds?: number
+  readonly secondsToStart?: number
   readonly megabytes?: number
   readonly mayWait?: number
 }
-interface Limits { readonly seconds: number; readonly megabytes: number; readonly report: (error: unknown) => void }
-type Ended<T> = Told<T> | { readonly kind: 'stopped'; readonly by: 'time' | 'memory' | 'closing' } | { readonly kind: 'died'; readonly error: unknown }
-const million = 1024 * 1024, lookEvery = 500, starting = 30
+interface Limits { readonly seconds: number; readonly secondsToStart: number; readonly megabytes: number; readonly report: (error: unknown) => void }
+type Ended<T> = Told<T> | { readonly kind: 'stopped'; readonly by: 'time' | 'memory' | 'closing' } | { readonly kind: 'died'; readonly error: unknown } | { readonly kind: 'starting' }
+const million = 1024 * 1024, lookEvery = 500, triesToStart = 10
 
 class Hand {
   readonly #worker: Worker
@@ -26,6 +27,7 @@ class Hand {
   readonly #ready: Promise<Ended<never> | Ready>
   #isGone = false
   #lastPaper = ''
+  #waitedToStart = 0
   constructor({ entry, gives }: PoolOptions, limits: Limits) {
     this.#limits = limits
     this.#worker = new Worker(entry, { workerData: gives, resourceLimits: { maxOldGenerationSizeMb: limits.megabytes } })
@@ -46,8 +48,8 @@ class Hand {
     const { promise, resolve } = Promise.withResolvers<Ended<Tasks[K]['gives']>>(), worker = this.#worker, { seconds, megabytes } = this.#limits
     this.#lastPaper = paperIn(takes)
     worker.ref()
-    const began = await this.#within(starting, this.#ready)
-    if (began.kind !== 'ready') return began
+    const began = await this.#started()
+    if (began.kind !== 'ready') { worker.unref(); return began }
     if (this.isGone) return { kind: 'died', error: new Error('This worker had ended before') }
     const stopLooking = every(lookEvery, () => { void this.#weigh(megabytes) })
     this.#end = resolve
@@ -59,6 +61,13 @@ class Hand {
     worker.off('message', resolve)
     worker.unref()
     return made
+  }
+  async #started(): Promise<Ended<never> | Ready> {
+    const { promise, resolve } = Promise.withResolvers<Ended<never>>(), stopClock = after(this.#limits.secondsToStart * 1000, () => { resolve({ kind: 'starting' }) })
+    const its = await Promise.race([this.#ready, promise])
+    stopClock()
+    if (its.kind === 'starting' && ++this.#waitedToStart >= triesToStart) await this.stop('closing')
+    return its
   }
   async #within<T>(seconds: number, its: Promise<T>): Promise<T> {
     const stopClock = after(seconds * 1000, () => { void this.stop('time') })
@@ -82,19 +91,19 @@ export class WorkerPool implements Workshop {
   readonly #line: FairLine
   #isClosed = false
   constructor(options: PoolOptions) {
-    const { seconds = 60, megabytes = 2048, report } = options
+    const { seconds = 60, secondsToStart = 30, megabytes = 2048, report } = options
     this.#options = options
     this.#line = new FairLine(sharesOf(options.workers ?? limits.atOnce.workers, limits.shareOfWorkers))
-    this.#limits = { seconds, megabytes, report }
+    this.#limits = { seconds, secondsToStart, megabytes, report }
   }
 
   readonly run = async <K extends TaskName>(name: K, takes: Tasks[K]['takes'], whose: readonly string[]): Promise<Tasks[K]['gives'] | Refusal> => {
-    const { mayWait = limits.atOnce.waitingForWorkers, report } = this.#options, { seconds, megabytes } = this.#limits, paper = paperIn(takes)
+    const { mayWait = limits.atOnce.waitingForWorkers } = this.#options, paper = paperIn(takes)
     if (this.#line.waiting() >= mayWait || this.#line.waiting(whose[0]) >= limits.atOnce.waitingForWorkersOfOneOrganisation) return refuse('again', 'This server is busy with many large files. Try again in a minute')
     const done = await this.#line.turn(whose)
-    try { return await this.#carryOut(name, takes, paper, { seconds, megabytes, report }) } finally { done() }
+    try { return await this.#carryOut(name, takes, paper, this.#limits) } finally { done() }
   }
-  async #carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes'], paper: string, { seconds, megabytes, report }: Limits): Promise<Tasks[K]['gives'] | Refusal> {
+  async #carryOut<K extends TaskName>(name: K, takes: Tasks[K]['takes'], paper: string, { seconds, secondsToStart, megabytes, report }: Limits): Promise<Tasks[K]['gives'] | Refusal> {
     if (this.#isClosed) return refuse('again', 'This server is stopping. Try again in a minute')
     const hand = this.#pick(paper)
     this.#busy.add(hand)
@@ -107,6 +116,7 @@ export class WorkerPool implements Workshop {
       case 'refused': return refuse(ended.refused, ended.message)
       case 'failed': throw new Error(`The work "${name}" failed in a worker. The report before this says why`)
       case 'died': throw new Error(`A worker died during the work "${name}"`, { cause: ended.error })
+      case 'starting': report(new Error(`A worker was not ready after ${secondsToStart} seconds. This computer has too much to do`)); return refuse('again', 'This server is very busy at the moment. Try again in a minute')
       case 'stopped': return ended.by === 'closing' ? refuse('again', 'This server is stopping. Try again in a minute') : refuse('too_large', `This file is too large or too complicated for this server. We stopped after ${ended.by === 'time' ? `${seconds} seconds` : `${megabytes} MB of memory`}. Split it into smaller files, and try again`)
     }
   }

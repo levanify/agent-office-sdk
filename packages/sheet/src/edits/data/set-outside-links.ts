@@ -3,6 +3,8 @@ import { Link } from '@office/draw'
 import { z } from 'zod'
 import { OldIsFine, LinksMayGo } from '../../changing/inputs.ts'
 import { linkedTouches, putLinks, whyNotLinked } from '../../changing/linked-cells.ts'
+import { mayGo } from '../../changing/cited-again.ts'
+import { MayGo } from '../../changing/links-may-go.ts'
 import { cellsOfReader, linksInstead, outsideNamed, readersOf, stillUsed } from '../../changing/outside-books.ts'
 import { frozenContent, whyNotFrozen } from '../../changing/paste.ts'
 import { putWrites } from '../../changing/put-writes.ts'
@@ -10,6 +12,7 @@ import { saysNo } from '../../changing/refusing.ts'
 import { coming, Touches } from '../../changing/touching.ts'
 import { Writes } from '../../changing/writes.ts'
 import { whyNotWrite } from '../../changing/writing.ts'
+import { everyCell } from '../../model/boxes.ts'
 import { SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { OutsideBook, type WorkbookReader } from '../../model/workbook.ts'
@@ -22,7 +25,7 @@ export const setOutsideLinks = defineEdit<WorkbookReader, Workbook>()({
     become: z.union([z.literal('values'), z.strictObject({ artifact: z.string().min(1).max(200).describe('The ID of the file here that takes its place') })]),
     oldIsFine: OldIsFine, linksMayGo: LinksMayGo,
   }),
-  stored: record({ outside: OutsideBook, values: listOf(record({ sheet: SheetId, writes: Writes })), links: listOf(Link), oldIsFine: z.boolean(), linksMayGo: z.boolean() }),
+  stored: record({ outside: OutsideBook, values: listOf(record({ sheet: SheetId, writes: Writes })), links: listOf(Link), oldIsFine: z.boolean(), linksMayGo: MayGo }),
   refuses: ['deleted', 'not_allowed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'unsupported', 'unconfirmed', 'missing_number', 'mixed', 'nothing_to_change'],
   resolve: (book, { workbook, become, oldIsFine = false, linksMayGo = false }, context) => {
     const outside = outsideNamed(book, workbook)
@@ -34,7 +37,7 @@ export const setOutsideLinks = defineEdit<WorkbookReader, Workbook>()({
       const writes = readers.filter((r) => r.sheet.id === sheet.id).flatMap((r) => cellsOfReader(r).map((s) => { const cell = sheet.cell(s.row, s.column); return { ...s, content: cell === undefined ? {} : frozenContent(book, cell) ?? {} } }))
       return writes.length === 0 ? [] : [{ sheet: sheet.id, writes }]
     }) : []
-    return { outside, values, links, oldIsFine, linksMayGo }
+    return { outside, values, links, oldIsFine, linksMayGo: mayGo(book, linksMayGo, readers.map((r) => ({ sheet: r.sheet, box: everyCell })), context.later).linksMayGo ?? false }
   },
   check: (book, { values, links, oldIsFine, linksMayGo }) => {
     for (const { sheet, writes } of values) {

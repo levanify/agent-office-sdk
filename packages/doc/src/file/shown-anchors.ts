@@ -11,8 +11,8 @@ export function shownAnchor(doc: DocReader, shown: DocReader, at: Anchor): Ancho
   if (spot === undefined || before === undefined || after === undefined || shown.addressOf(at) === undefined) return undefined
   if (spot.drawing !== undefined || spot.inside !== undefined) return at
   const had = textOfBlock(doc, before), has = textOfBlock(shown, after)
-  if (had === has) return at
-  if (spot.words === undefined || markOf(had) !== spot.words.was) return undefined
+  if (spot.words !== undefined && markOf(had) !== spot.words.was) return undefined
+  if (had === has || spot.words === undefined) return had === has ? at : undefined
   const there = new Set([...everyElement(after)]), { from, to } = spot.words, nodes = nodesAt(before)
   let start = 0, size = 0
   for (const [i, { node, at: here }] of nodes.entries()) {

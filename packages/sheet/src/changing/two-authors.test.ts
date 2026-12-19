@@ -102,3 +102,11 @@ describe('two people and a reference over several sheets', () => {
     ['two new sheets at the same place', three, { edit: 'addSheet', name: 'New', position: 2 }, { edit: 'addSheet', name: 'Other', position: 2 }], ['two sheets deleted', three, gone('Jan'), gone('Mar')], ['a formula that reads it, and a row below what it reads', plain, { edit: 'setCells', at: 'All!C1', values: [['=SUM(Jan:Mar!A3)']] }, row('Jan!5')],
   ] as const) it(`E03 do not ask: ${says}`, () => { expect(bothClash(start(), one, other)).toEqual(no) })
 })
+
+describe('one who changes the size of a table and one who works at its edge', () => {
+  const narrower: Asked = { edit: 'setTable', table: 'Deals', range: 'S!A1:A5' }
+  it('E03 R08 ask each other when the other opens a column in it, and not when he only adds it up', () => {
+    expect(bothClash(table('=SUM(Deals[Price])'), narrower, { edit: 'insertColumns', before: 'S!B', count: 1 })).toEqual(yes)
+    expect(bothClash(table('=SUM(Deals[Price])'), narrower, type('J9', '=ROWS(Deals[Price])'))).toEqual(no)
+  })
+})

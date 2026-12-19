@@ -7,6 +7,7 @@ import { asColourElement, asItWas, dotMarker, fillColour, lostPieces, mainColour
 import { dotAxes, legendAt, plainLabels, secondAxes, seriesColour, usualAxes, withFormat, type House } from './defaults.ts'
 import { derivedNumbers, movedData, readsPosition, settled } from './derived.ts'
 import { seated, stackFor } from './change-series.ts'
+import { fromZero, withPlot } from './from-zero.ts'
 import { newGroup, newLine } from './new-chart.ts'
 import { matched } from './change-data.ts'
 import { words } from './looks.ts'
@@ -55,7 +56,7 @@ export function withKind(chart: Chart, change: KindChange, house: House, source:
   const axes = plot.kind === 'axes' ? plot.first : usualAxes(plot.rows.labels, own[0].values.format, false, true), wasFlat = axes.x.side === 'left' || axes.x.side === 'right'
   const turned = (kind === 'bar') === wasFlat ? axes : kind === 'bar' ? flat(axes) : upright(axes), group = plot.kind === 'axes' && plot.groups.length === 1 && plot.groups[0].kind === kind ? { ...plot.groups[0], stack, overlap: newGroup(kind, stack, 'first', own).overlap, series: own } : newGroup(kind, stack, 'first', own)
   const lineBack = plot.kind === 'axes' ? plot.groups.flatMap((g) => g.series).filter((s) => straight.has(s.number)) : [], lineGroup = some(lineBack), legend = plot.kind === 'axes' ? (spec.finance === undefined || spec.finance.kind === 'growth' ? spec.legend : own.length > 1 ? spec.legend ?? legendAt('bottom') : undefined) : own.length > 1 ? spec.legend ?? legendAt('bottom') : undefined
-  return settled({ ...common, legend, plot: { kind: 'axes', rows: plot.rows, groups: lineGroup === undefined ? [group] : [group, newGroup('line', 'none', 'first', lineGroup)], first: asPercent(turned, stack === 'percent', percentBefore, own[0].values.format) } })
+  return withPlot(settled({ ...common, legend, plot: { kind: 'axes', rows: plot.rows, groups: lineGroup === undefined ? [group] : [group, newGroup('line', 'none', 'first', lineGroup)], first: asPercent(turned, stack === 'percent', percentBefore, own[0].values.format) } }), (made) => fromZero(made, plot))
 }
 function plainLines(spec: ChartSpec, derived: ReadonlySet<number>): readonly Line[] {
   const { finance } = spec, like = (data: Data, number: number, name: string): Line => ({ ...newLine({ name: { text: name }, values: data }, number, 'column') })
@@ -117,7 +118,7 @@ function fromDots(spec: ChartSpec, plot: Extract<Plot, { readonly kind: 'dots' }
     return { ...styled, values: movedLength(s.y, count) }
   })
   const legend = lines.length > 1 ? spec.legend ?? legendAt('bottom') : undefined, columns: ChartSpec = { ...spec, source: given === undefined ? spec.source : source, legend, nextRow: largest(rows.keys.map((k) => k + 1), spec.nextRow), plot: { kind: 'axes', rows, groups: [newGroup('column', 'none', 'first', lines)], first: usualAxes(rows.labels, first.y.format, false, true) } }
-  const chart = settled(columns)
+  const chart = to?.[0] === 'line' ? settled(columns) : withPlot(settled(columns), (made) => fromZero(made))
   return isRefusal(chart) ? chart : withKind(chart, change, house, source)
 }
 const movedLength = (data: Data, count: number): Data => (data.values.length === count ? data : { ...movedData(data, data.values.map((_, i) => i), Array.from({ length: count }, (_, i) => i)), from: data.from })
@@ -137,5 +138,5 @@ export function withSeriesKind(chart: Chart, number: number, to: { readonly kind
   const base: Extract<Plot, { readonly kind: 'axes' }> = others === undefined ? { ...plot, groups: [newGroup(kind, stack, 'first', [styled])], second: undefined, first: (kind === 'bar') === (plot.first.x.side === 'left') ? plot.first : kind === 'bar' ? flat(plot.first) : upright(plot.first) } : { ...plot, groups: others.some((g) => g.on === 'first') || on === 'first' ? others : each(others, (g) => ({ ...g, on: 'first' })) }
   const next = others === undefined ? base : seated({ ...base, second: base.second ?? (on === 'second' ? secondAxes(base.first, line.values.format) : undefined) }, styled, { kind, stack, on })
   if (isRefusal(next)) return next
-  return settled({ ...spec, straights, plot: next.groups.some((g) => g.on === 'first') ? next : { ...next, first: next.second ?? next.first, groups: each(next.groups, (g) => ({ ...g, on: 'first' })) } })
+  return withPlot(settled({ ...spec, straights, plot: next.groups.some((g) => g.on === 'first') ? next : { ...next, first: next.second ?? next.first, groups: each(next.groups, (g) => ({ ...g, on: 'first' })) } }), (made) => fromZero(made, plot))
 }

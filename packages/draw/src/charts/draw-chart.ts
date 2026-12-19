@@ -51,7 +51,7 @@ function labelsFor(spec: ChartSpec, drawn: readonly Drawn[], { labels }: Pens): 
     if (series?.labels === undefined) return []
     const dots = 'keys' in series ? series : undefined, key = dots === undefined ? (plot.kind === 'dots' ? undefined : plot.rows.keys[m.row]) : dots.keys[m.row], values = 'keys' in series ? series.y : series.values
     const category = dots !== undefined ? shownAt(dots.x, m.row, spec.from1904) : texts[m.row] ?? ''
-    const ready = key === undefined ? undefined : labels.ready({ series, name: nameOf(series, list.indexOf(series)), key, row: m.row, category, value: values, blank: spec.blanks === 'zero' ? 0 : undefined, size: dots?.size, place: m.place, usual: m.usual }, series.labels)
+    const ready = key === undefined ? undefined : labels.ready({ series, name: nameOf(series, list.indexOf(series)), key, row: m.row, category, value: values, blank: 0, size: dots?.size, place: m.place, usual: m.usual }, series.labels)
     return ready === undefined ? [] : labels.draw(ready)
   })
 }
@@ -73,7 +73,7 @@ function trendsOf(plot: Plot, space: PlotSpace, blanks: Blanks): readonly Trende
   if (plot.kind === 'pie' || plot.kind === 'rings') return []
   if (plot.kind === 'dots') {
     const { across, scale } = space.first
-    return plot.series.map((s) => ({ kept: s.kept, curved: scale.log || across?.log === true, spots: s.keys.flatMap((_, i) => dotAt(s, i, blanks) ?? []), placed: (p) => (across === undefined || (across.log && p.x <= 0) || (scale.log && p.y <= 0) ? undefined : { x: across.place(p.x), y: scale.place(p.y) }) }))
+    return plot.series.map((s) => ({ kept: s.kept, curved: scale.log || across?.log === true, spots: s.keys.flatMap((_, i) => { const dot = dotAt(s, i, blanks); return typeof dot === 'string' ? [] : [dot] }), placed: (p) => (across === undefined || (across.log && p.x <= 0) || (scale.log && p.y <= 0) ? undefined : { x: across.place(p.x), y: scale.place(p.y) }) }))
   }
   return plot.groups.flatMap((g) => g.series.map((s): Trended => { const { categories, scale } = sideOf(g, space); return { kept: s.kept, curved: scale.log, spots: (categories?.order ?? []).flatMap((row) => { const y = numberAt(s.values, row); return y === undefined ? [] : [{ x: categories?.centre(row) ?? 0, y }] }), placed: (p) => (scale.log && p.y <= 0 ? undefined : { x: p.x, y: scale.place(p.y) }) } }))
 }

@@ -151,7 +151,7 @@ async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<
   work.did(held, change)
   await work.tx.tell(changes.add, {
     artifact: row.id, branch: held.key.branch, revision, id: change.id, changeId: change.changeId, person: agreed?.id ?? null, via: change.via, connection: change.session, request: change.requestId, undoes: change.undoes, says: change.says, at: change.at, moved: recorded.moved,
-    recorded: packed(recorded), relied: plan.relied === undefined ? null : JSON.stringify(plan.relied), decided: plan.decided === undefined ? null : JSON.stringify(plan.decided),
+    recorded: packed(recorded), relied: plan.relied === undefined ? null : JSON.stringify(plan.relied), decided: plan.decided === undefined ? null : JSON.stringify(plan.decided), edited: recorded.edits.length > 0,
   })
   const saved = draft === undefined
     ? await work.tx.tell(artifact.saved, { id: row.id, revision, before, server: work.world.server, lease: work.world.leaseSeconds, number: held.number, settled: settledOn })

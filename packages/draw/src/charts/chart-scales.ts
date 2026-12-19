@@ -8,29 +8,35 @@ import { bounded, extentOf, type Extent } from './scale.ts'
 
 export interface Stacked { readonly from: number; readonly to: number }
 export const numberAt = (data: Data | undefined, i: number): number | undefined => { const v = data?.values[i]; return typeof v === 'number' ? v : undefined }
-export interface Blanks { readonly empty: ChartSpec['blanks']; readonly error: ChartSpec['blanks'] }
+export interface Blanks { readonly shown: ChartSpec['blanks']; readonly errorsToo: boolean }
+export type Missing = 'gap' | 'joined' | 'zero'
 export function blanksOf({ blanks, keptInside }: ChartSpec): Blanks {
   const asBlank = valueOf(child(extensionIn(keptInside, uris.gaps), 'c16r3:dataDisplayOptions16'), 'c16r3:dispNaAsBlank')
-  return { empty: blanks, error: asBlank === '1' ? blanks : 'joined' }
+  return { shown: blanks, errorsToo: asBlank === '1' }
 }
-const shownAs = (data: Data | undefined, i: number, blanks: Blanks): ChartSpec['blanks'] => (typeof data?.values[i] === 'string' ? blanks.error : blanks.empty)
-export const numberOrZero = (data: Data | undefined, i: number, blanks: Blanks): number | undefined => numberAt(data, i) ?? (shownAs(data, i, blanks) === 'zero' ? 0 : undefined)
-export const isJoined = (data: Data | undefined, i: number, blanks: Blanks): boolean => numberAt(data, i) === undefined && shownAs(data, i, blanks) === 'joined'
+export const isError = (data: Data | undefined, i: number, { errorsToo }: Blanks): boolean => typeof data?.values[i] === 'string' && !errorsToo
+export function missingIn(kind: Group['kind'], stacked: boolean, failed: boolean, { shown }: Blanks): Missing {
+  if (kind === 'column' || kind === 'bar') return shown === 'zero' && (stacked || !failed) ? 'zero' : 'gap'
+  if (stacked) return 'zero'
+  if (kind === 'area') return shown === 'gap' ? 'gap' : 'zero'
+  return failed ? 'joined' : shown
+}
 export interface Dot { readonly x: number; readonly y: number }
-export function dotAt(s: Dots, row: number, blanks: Blanks): Dot | undefined {
-  const x = numberAt(s.x, row) ?? (s.x.values.some((v) => typeof v === 'number') ? undefined : row + 1), y = numberOrZero(s.y, row, blanks)
-  return x === undefined || y === undefined ? undefined : { x, y }
+export function dotAt(s: Dots, row: number, blanks: Blanks): Dot | 'gap' | 'joined' {
+  const x = numberAt(s.x, row) ?? (s.x.values.some((v) => typeof v === 'number') ? undefined : row + 1), y = numberAt(s.y, row), missing = missingIn('line', false, isError(s.y, row, blanks), blanks)
+  if (y === undefined && missing !== 'zero') return missing
+  return x === undefined ? 'gap' : { x, y: y ?? 0 }
 }
-export function stackOf(group: Group, count: number, blanks: Blanks): ReadonlyMap<number, readonly (Stacked | undefined)[]> {
-  const bars = group.kind === 'column' || group.kind === 'bar', out = new Map<number, (Stacked | undefined)[]>(group.series.map((s) => [s.number, []]))
+export function stackOf(group: Group, count: number, blanks: Blanks): ReadonlyMap<number, readonly (Stacked | 'gap' | 'joined')[]> {
+  const bars = group.kind === 'column' || group.kind === 'bar', out = new Map<number, (Stacked | 'gap' | 'joined')[]>(group.series.map((s) => [s.number, []]))
   for (let i = 0; i < count; i++) {
     const most = group.stack === 'percent' ? group.series.reduce((top, s) => Math.max(top, Math.abs(numberAt(s.values, i) ?? 0)), 0) : 1, unit = most === 0 ? 1 : most
     const whole = group.stack === 'percent' ? group.series.reduce((sum, s) => sum + Math.abs(numberAt(s.values, i) ?? 0) / unit, 0) : 1
     let up = 0, down = 0
     for (const s of group.series) {
-      const given = numberOrZero(s.values, i, blanks), v = (given ?? 0) / unit / (whole === 0 ? 1 : whole), below = bars && v < 0, from = group.stack === 'none' ? 0 : below ? down : up, to = bounded(from + v)
+      const given = numberAt(s.values, i), missing = missingIn(group.kind, group.stack !== 'none', isError(s.values, i, blanks), blanks), v = (given ?? 0) / unit / (whole === 0 ? 1 : whole), below = bars && v < 0, from = group.stack === 'none' ? 0 : below ? down : up, to = bounded(from + v)
       if (group.stack !== 'none') { if (below) down = to; else up = to }
-      out.get(s.number)?.push(given === undefined ? undefined : { from, to })
+      out.get(s.number)?.push(given === undefined && missing !== 'zero' ? missing : { from, to })
     }
   }
   return out
@@ -39,7 +45,7 @@ export function valueExtent(plot: Extract<Plot, { readonly kind: 'axes' }>, on: 
   const count = plot.rows.keys.length, seen: number[] = []
   for (const g of plot.groups) {
     if (g.on !== on) continue
-    for (const list of stackOf(g, count, blanks).values()) for (const s of list) if (s !== undefined) { seen.push(s.to); if (g.kind !== 'line' && !log) seen.push(s.from) }
+    for (const list of stackOf(g, count, blanks).values()) for (const s of list) if (typeof s !== 'string') seen.push(s.to)
   }
   return extentOf(log ? seen.filter((v) => v > 0) : seen)
 }

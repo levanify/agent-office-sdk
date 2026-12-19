@@ -20,10 +20,15 @@ export function extentOf(values: Iterable<number>): Extent | undefined {
   for (const v of values) { if (v < least) least = v; if (v > most) most = v }
   return least > most ? undefined : { least, most }
 }
+const isFlatIn = ({ least, most }: Extent): boolean => most / 2 - least / 2 <= Math.max(-least, most) * equal
+export function liesCloseTogether({ least, most }: Extent): boolean {
+  const [near, far] = most <= 0 ? [-most, -least] : [least, most]
+  return near > 0 && !isFlatIn({ least, most }) && tidy(near / far) >= tidy(5 / 6)
+}
 interface Ends extends Extent { readonly isLeastFixed: boolean; readonly isMostFixed: boolean }
 function withMargins({ least, most, isLeastFixed, isMostFixed }: Ends, apart: boolean): Extent {
   if (most <= 0 && least < 0) { const other = withMargins({ least: -most, most: -least, isLeastFixed: isMostFixed, isMostFixed: isLeastFixed }, apart); return { least: -other.most, most: -other.least } }
-  const isFlat = most / 2 - least / 2 <= Math.max(-least, most) * equal, isFromZero = isFlat || (!isLeastFixed && least >= 0 && tidy(least / most) < tidy(5 / 6)), start = isFromZero ? 0 : least
+  const isFlat = isFlatIn({ least, most }), isFromZero = isFlat || (!isLeastFixed && least >= 0 && !liesCloseTogether({ least, most })), start = isFromZero ? 0 : least
   if (isFlat && most === 0) return { least, most: 1 }
   return { least: isLeastFixed ? least : start - (isFromZero ? 0 : bounded(most - least) * (least > 0 && !apart ? 0.5 : margin)), most: isMostFixed ? most : most + (most * margin - start * margin) }
 }

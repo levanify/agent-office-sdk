@@ -2,6 +2,7 @@ import { defineEdit, isRefusal, record } from '@office/core'
 import { z } from 'zod'
 import { filledWith } from '../../changing/filled.ts'
 import { LinksMayGo, RangeAddress } from '../../changing/inputs.ts'
+import { mayGo } from '../../changing/cited-again.ts'
 import { paste, Pasted } from '../../changing/paste.ts'
 import { pasteCheck, pasteTouches } from '../../changing/pasting.ts'
 import { locate } from '../../changing/where.ts'
@@ -18,11 +19,11 @@ export const fillCells = defineEdit<WorkbookReader, Workbook>()({
   }),
   stored: record({ pasted: Pasted }),
   refuses: pasteReasons,
-  resolve: (book, { range, direction, mode = 'copy', from, linksMayGo }) => {
+  resolve: (book, { range, direction, mode = 'copy', from, linksMayGo }, { later }) => {
     const found = locate(book, range)
     if (isRefusal(found)) return found
     const pasted = filledWith(book, found.sheet, found.box, direction, mode, from)
-    return isRefusal(pasted) ? pasted : { pasted: { ...pasted, ...(linksMayGo === true ? { linksMayGo } : {}) } }
+    return isRefusal(pasted) ? pasted : { pasted: { ...pasted, ...mayGo(book, linksMayGo, [found], later) } }
   },
   check: (book, { pasted }) => pasteCheck(book, pasted),
   touches: (book, { pasted }) => pasteTouches(book, pasted),

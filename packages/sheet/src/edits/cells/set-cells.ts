@@ -1,7 +1,8 @@
 import { defineEdit, isRefusal, placeFrom, record } from '@office/core'
 import { z } from 'zod'
-import { citedAgain } from '../../changing/cited-again.ts'
 import { CellAddress, LinksMayGo, Values } from '../../changing/inputs.ts'
+import { mayGo, writtenOn } from '../../changing/cited-again.ts'
+import { MayGo } from '../../changing/links-may-go.ts'
 import { growTables, putWrites } from '../../changing/put-writes.ts'
 import { coming, Touches } from '../../changing/touching.ts'
 import { locateCell } from '../../changing/where.ts'
@@ -16,13 +17,13 @@ import { undoable } from '../undo/put-back.ts'
 export const setCells = defineEdit<WorkbookReader, Workbook>()({
   name: 'setCells', version: 1, role: 'editor', says: 'Write values and formulas, beginning at one cell and going right and down',
   input: z.strictObject({ at: CellAddress, values: Values, linksMayGo: LinksMayGo }),
-  stored: record({ sheet: SheetId, writes: Writes, linksMayGo: z.boolean().optional() }),
+  stored: record({ sheet: SheetId, writes: Writes, linksMayGo: MayGo.optional() }),
   refuses: writeReasons,
-  resolve: (book, { at, values, linksMayGo }, { later = [] }) => {
+  resolve: (book, { at, values, linksMayGo }, { later }) => {
     const found = locateCell(book, at)
     if (isRefusal(found)) return found
     const { sheet, box } = found, writes = writesFrom(book, values, { sheet: sheet.id, rows: keysDown(sheet, box.fromRow, values.length), columns: keysAcross(sheet, box.fromColumn, widthOf(values)) })
-    return isRefusal(writes) ? writes : { sheet: sheet.id, writes, ...(linksMayGo === true || citedAgain(book, sheet, writes, later) ? { linksMayGo: true } : {}) }
+    return isRefusal(writes) ? writes : { sheet: sheet.id, writes, ...mayGo(book, linksMayGo, writtenOn(sheet, writes), later) }
   },
   check: (book, { sheet, writes, linksMayGo }) => saysNo(whyNotWrite(book, sheet, writes, { linksMayGo })),
   touches: (book, { sheet, writes }) => {

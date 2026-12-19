@@ -97,11 +97,11 @@ describe('a draft over several files', () => {
 
   describe('with two people who may each edit only one of the files', () => {
     let anna: Caller
-    const shares = async (id: string, name: string, change: Readonly<Record<string, unknown>>): Promise<void> => { const asked = await boss.send('share', { id, change: { to: emailOf(files.acme, name), ...change }, changeId: boss.changeId() }); good('status' in asked && asked.status === 'waiting_for_approval' ? await boss.approve(asked) : asked) }
+    const shares = async (id: string, name: string, role?: string): Promise<void> => { const who = emailOf(files.acme, name), asked = await boss.send('share', { id, change: role === undefined ? { kind: 'remove', from: who } : { kind: 'give', to: who, role }, changeId: boss.changeId() }); good('status' in asked && asked['status'] === 'waiting_for_approval' ? await boss.approve(asked) : asked) }
     beforeAll(async () => { anna = await joins(files.office, files.acme, 'anna') })
     const sent = async (title: string) => {
       const its = await both(title, finance)
-      await shares(its.model, 'anna', { kind: 'give', role: 'editor' })
+      await shares(its.model, 'anna', 'editor')
       await mia.edit(its.deck, [{ edit: 'setText', at: 'Slide 1/Title 1', text: 'Costs were X' }])
       good(await boss.approve(await merges(boss, its.deck, its.draft)))
       await mia.do('decide', { id: its.draft, decisions: (await clashesIn(mia, its.deck, its.draft)).map((c) => ({ item: c.item, choice: 'draft' })) })
@@ -127,7 +127,7 @@ describe('a draft over several files', () => {
     it('E09 saves nothing when the one who agreed first may not edit the file any more', async () => {
       const its = await sent('Role lost')
       good(await merges(anna, its.model, its.draft))
-      await shares(its.model, 'anna', { kind: 'give', role: 'viewer' })
+      await shares(its.model, 'anna', 'viewer')
       expect(good(await merges(mia, its.deck, its.draft))).toMatchObject(waits)
       await nothingWentIn(its)
       expect(await merges(anna, its.model, its.draft)).toMatchObject({ refused: 'not_found' })
@@ -148,6 +148,18 @@ describe('a draft over several files', () => {
       good(await boss.tryEdit(model, [set('B2', 13)], { draft, baseRevision: 1 }))
       expect(await merges(mia, deck, draft)).toMatchObject({ refused: 'not_found' })
       await nothingWentIn(its)
+    })
+    it('E09 lets others finish a draft whose author may not edit one of its files any more', async () => {
+      const model = await modelIn('Author left, model', finance), deck = await deckIn('Author left, deck')
+      await shares(model, 'mia', 'editor')
+      const draft = idIn(await mia.edit(model, [set('B2', 12)], { draft: 'new' }), 'draft')
+      await mia.edit(deck, [{ edit: 'setText', at: 'Slide 1/Title 1', text: 'Costs went up' }], { draft, baseRevision: 0 })
+      await shares(model, 'mia')
+      expect(await boss.send('fetch', { id: model, what: 'draft', draft })).toMatchObject({ refused: 'not_found' })
+      expect(good(await merges(mia, deck, draft))).toMatchObject(waits)
+      expect(await textsOf(boss, deck)).toEqual(['Costs are X'])
+      expect(good(await merges(boss, model, draft))).toMatchObject({ status: 'merged' })
+      expect([await textsOf(mia, deck), await cellsIn(boss, model, 'Sheet1!B4')]).toEqual([['Costs went up'], [[12]]])
     })
     it('T16 does not let an agent agree to a part', async () => {
       const its = await sent('By an agent')

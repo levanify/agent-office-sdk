@@ -1,12 +1,13 @@
 import { defineEdit, isRefusal, refuse } from '@office/core'
 import { z } from 'zod'
 import { writtenInto } from '../../model/cell-writing.ts'
+import { linksReplaced } from '../../model/cited-again.ts'
 import { CellInput, CellLook } from '../../model/content-input.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
 import { areaNamed, tableAt } from '../../model/table-changes.ts'
 import { allSeats } from '../../model/table-grid.ts'
-import { At, insteadOf, keepsLinks, lostLinks } from '../../model/targets.ts'
+import { At, insteadOf } from '../../model/targets.ts'
 import { asSteps } from '../undo/put-back.ts'
 
 export const setTableCells = defineEdit<DocReader, Doc>()({
@@ -21,8 +22,8 @@ export const setTableCells = defineEdit<DocReader, Doc>()({
     if (input.content === undefined && input.style === undefined) return refuse('invalid', 'Say what should change: content or style')
     const next = writtenInto(making, at.element, area, input.content, input.style)
     if (isRefusal(next)) return next
-    const before = allSeats(at.element).flat().map((s) => s.cell), after = allSeats(next).flat().map((s) => s.cell), lost = lostLinks(doc, [at.element], [next])
-    return keepsLinks(lost, input.linksMayGo) ?? making.steps([...insteadOf(doc, after.filter((cell, i) => cell !== before[i])), ...lost])
+    const before = allSeats(at.element).flat().map((s) => s.cell), after = allSeats(next).flat().map((s) => s.cell), lost = linksReplaced(doc, { before: [at.element], after: [next], linksMayGo: input.linksMayGo, later: context.later })
+    return isRefusal(lost) ? lost : making.steps([...insteadOf(doc, after.filter((cell, i) => cell !== before[i])), ...lost])
   },
   example: { table: 'table 1', cells: 'A1:B1', content: [['Year', 'EBITDA']], style: { style: { bold: true }, fill: { theme: 'light2' } } },
 })

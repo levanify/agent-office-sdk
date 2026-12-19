@@ -44,9 +44,10 @@ function changedAxis(axis: Axis, change: AxisChange, upright: boolean, house: Ho
   const kept = [['c:noMultiLvlLbl', change.levels === undefined || axis.kind !== 'labels' ? undefined : change.levels === 'one'] as const, ['c:tickLblSkip', axis.kind !== 'labels' ? undefined : change.labelEvery] as const]
     .reduce((list, [name, val]) => (val === undefined ? list : putKept(list, name, val ?? undefined)), axis.kept)
   const sized = change.size === undefined ? axis.words : withWords(axis.words, { size: change.size }), words = change.turned === undefined ? sized : withWords(sized, { turned: change.turned ?? 0 })
+  const limit = (asked: number | null | undefined, before: number | undefined): number | undefined => (asked === undefined && typeof change.log === 'number' && before !== undefined && before <= 0 ? undefined : given(asked, before))
   const unit = change.unit === undefined ? axis.unit : change.unit === null ? undefined : { size: change.unit, label: axis.unit?.label }
   return {
-    ...axis, kept: dates && change.every === null ? kept.filter((e) => e.name !== 'c:majorTimeUnit') : kept, words, log, least: given(change.least, axis.least), most: given(change.most, axis.most), every: given(change.every, axis.every), minorEvery: given(change.minorEvery, axis.minorEvery),
+    ...axis, kept: dates && change.every === null ? kept.filter((e) => e.name !== 'c:majorTimeUnit') : kept, words, log, least: limit(change.least, axis.least), most: limit(change.most, axis.most), every: given(change.every, axis.every), minorEvery: given(change.minorEvery, axis.minorEvery),
     format: change.format === undefined ? axis.format : change.format === null ? { code: axis.format?.code ?? 'General', linked: true } : { code: change.format, linked: false },
     title: titleWith(axis.title, change.title, (text) => axisTitle(text, size, upright), retitled), hidden: change.shown === undefined ? axis.hidden : !change.shown, labels: change.labels ?? axis.labels, backwards: change.backwards ?? axis.backwards,
     unit: unit === undefined || change.unitShown === undefined ? unit : { ...unit, label: change.unitShown ? element('c:dispUnitsLbl') : undefined }, crosses: change.crosses ?? axis.crosses, grid: gridFor(change.gridlines, axis.grid), minorGrid: gridFor(change.minorGridlines, axis.minorGrid), marks: change.marks ?? axis.marks,

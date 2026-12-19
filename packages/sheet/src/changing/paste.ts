@@ -12,6 +12,7 @@ import { lastingScalar } from './lasting.ts'
 import type { Recording } from './recording.ts'
 import type { Content } from './step.ts'
 import { cannotCalculate, Write } from './writes.ts'
+import { MayGo } from './links-may-go.ts'
 import { spotName, type Spot, type WhyNot } from './writing.ts'
 import { growTables, putWrites } from './put-writes.ts'
 import { filledNow } from './writes.ts'
@@ -19,7 +20,7 @@ import { filledNow } from './writes.ts'
 export const Styled = record({ row: RowKey, column: ColumnKey, style: Index })
 export const Looks = record({ styles: listOf(CellStyle), cells: listOf(Styled) })
 export type Looks = z.infer<typeof Looks>
-export const Pasted = record({ sheet: SheetId, writes: listOf(Write), looks: Looks.optional(), linksMayGo: z.boolean().optional(), linksStay: z.boolean().optional() })
+export const Pasted = record({ sheet: SheetId, writes: listOf(Write), looks: Looks.optional(), linksMayGo: MayGo.optional(), linksStay: z.boolean().optional() })
 export type Pasted = z.infer<typeof Pasted>
 
 export class LookList {

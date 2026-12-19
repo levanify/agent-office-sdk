@@ -9,6 +9,7 @@ import { contentOf, type Recording } from './recording.ts'
 import { loadContent } from './take-back.ts'
 import { whyLinked, whyNotWrite, whyProtected, type Spot, type WhyNot, type WriteReason } from './writing.ts'
 import { linksGo } from './links-go.ts'
+import type { MayGo } from './links-may-go.ts'
 
 export const mergeReasons = ['deleted', 'not_allowed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'unsupported', 'unconfirmed', 'missing_number', 'would_lose', 'in_the_way'] as const
 const blocks = (box: Box, how: 'merge' | 'across' | 'split'): readonly Box[] => (how === 'across' ? Array.from({ length: box.toRow - box.fromRow + 1 }, (_, i) => ({ ...box, fromRow: box.fromRow + i, toRow: box.fromRow + i })) : [box])
@@ -20,7 +21,7 @@ export const emptiedBy = ({ sheet, box }: Here, how: 'merge' | 'across' | 'split
   return first === undefined || first.at.row === b.fromRow && first.at.column === b.fromColumn ? minus(b, corner) : [b]
 }))
 
-export function whyNotMerge(book: WorkbookReader, here: Here, how: 'merge' | 'across' | 'split', { contentMayGo, linksMayGo }: { readonly contentMayGo?: boolean | undefined; readonly linksMayGo?: boolean | undefined }): WhyNot<WriteReason | 'would_lose' | 'in_the_way'> | undefined {
+export function whyNotMerge(book: WorkbookReader, here: Here, how: 'merge' | 'across' | 'split', { contentMayGo, linksMayGo }: { readonly contentMayGo?: boolean | undefined; readonly linksMayGo?: MayGo | undefined }): WhyNot<WriteReason | 'would_lose' | 'in_the_way'> | undefined {
   const { sheet, box } = here, locked = sheet.parts.protection === null ? undefined : whyProtected({ ...sheet, parts: { ...sheet.parts, protection: { allowed: [] } } }, 'formatCells', 'merging cells')
   if (locked !== undefined || how === 'split') return locked
   if ((how === 'across' || box.fromRow === box.toRow) && box.fromColumn === box.toColumn) return { reason: 'in_the_way', message: 'One cell alone cannot be merged. Name several' }
@@ -29,7 +30,7 @@ export function whyNotMerge(book: WorkbookReader, here: Here, how: 'merge' | 'ac
   if (apart !== undefined) return apart
   const lost = mergeSpots(here, how)
   if (lost.length > 0 && contentMayGo !== true) return { reason: 'would_lose', message: `${lost.length} filled cells would lose their content, or move to the first cell. Ask a person, and then add "contentMayGo": true` }
-  return whyNotWrite(book, sheet.id, lost, { linksMayGo }) ?? (linksMayGo === true ? undefined : whyLinked(book, sheet, emptiedBy(here, how)))
+  return whyNotWrite(book, sheet.id, lost, { linksMayGo }) ?? whyLinked(book, sheet, emptiedBy(here, how), linksMayGo)
 }
 export const mergesOver = ({ sheet, box }: Here): readonly Box[] => sheet.parts.merges.flatMap((m) => { const b = boxIn(sheet, m); return b !== undefined && crosses(b, box) ? [b] : [] })
 export function splitIn(to: Recording, id: SheetId, box: Box): void {

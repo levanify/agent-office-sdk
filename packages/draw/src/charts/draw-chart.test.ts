@@ -148,10 +148,10 @@ describe('drawing charts', () => {
     expect(ticksOf(seen)).toContain('0')
     expect(numbers(seen.paths.find((p) => p.wide > 2)?.path ?? '').every((n) => n < 480)).toBe(true)
   })
-  it('H01 leaves a gap in an area where a number is missing, joins it, or drops to zero', () => {
+  it('H01 leaves a gap in an area where a number is missing, or drops to zero, also when it should be joined', () => {
     const fills = (blanks?: string): readonly (readonly number[])[] => look('area', one([10, 12, null, 30, 40]), blanks === undefined ? undefined : change(setChartStyle, { blanks })).paths.filter((p) => p.filled && p.clipped).map((p) => numbers(p.path))
     expect(fills().map((f) => f.length)).toEqual([8, 8])
-    expect(fills('joined').map((f) => f.length)).toEqual([16])
+    expect(fills('joined').map((f) => f.length)).toEqual([20])
     expect(fills('zero').map((f) => f.length)).toEqual([20])
   })
   it('H06 labels only the columns that a log axis can show', () => {

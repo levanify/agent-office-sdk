@@ -29,7 +29,7 @@ export function drawAxis(axis: DrawnAxis, { frame }: PlotSpace, whole: Frame, wo
     const line = horizontal ? `M${frame.x} ${frame.y + frame.height - axis.stands * frame.height}H${frame.x + frame.width}` : `M${frame.x + axis.stands * frame.width} ${frame.y}V${frame.y + frame.height}`
     out.push(...paths(`${line}${marks(axis, frame, axis.minor, own.minorMarks, tickLength / 2)}${marks(axis, frame, axis.ticks, own.marks, tickLength)}`, stroke))
   }
-  const start = 4 + (own.marks === 'out' || own.marks === 'cross' ? tickLength : 0), outer = band.rowHeight === 0 ? 0 : band.rowHeight + 4, middle = band.depth - outer
+  const start = 4 + axis.clear + (own.marks === 'out' || own.marks === 'cross' ? tickLength : 0), outer = band.rowHeight === 0 ? 0 : band.rowHeight + 4, middle = band.depth - outer
   const base = horizontal ? frame.y + frame.height - axis.labelsAt * frame.height : frame.x + axis.labelsAt * frame.width
   for (const { at: t, written } of band.labels) {
     if (t < -1e-9 || t > 1 + 1e-9) continue

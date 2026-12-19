@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { Amount, UserText, isRefusal, refuse, some, type Context, type NonEmpty, type Refusal } from '@office/core'
+import { Amount, UserText, isRefusal, refuse, some, type Context, type NonEmpty, type RawEdit, type Refusal } from '@office/core'
+import { citedLater, eachCitedAgain, linksAgain } from '@office/draw'
 import { element, type Element } from '@office/ooxml'
 import { anchorOf, findPlace, shapeAddress, slideAddress, type Anchor, type Found } from './address.ts'
 import { cellPlace } from './cells.ts'
@@ -88,7 +89,13 @@ export function lostLinks(deck: DeckReader, place: Anchor, before: Element | und
   const here = anchorOf({ slide: place.slide, ...(place.shape === undefined ? {} : { shape: place.shape }), ...(place.cell === undefined ? {} : { cell: place.cell }) }), gone = marksIn(before).filter((m) => !marksIn(after).includes(m))
   return deck.margin.links.filter((l) => l.kind === 'derived_from' && (l.at === here || gone.some((m) => l.at === `${here}/${m}`))).map((l) => ({ kind: 'link', id: l.id }))
 }
-export const keepsLinks = (lost: readonly DeckChange[], may: boolean | undefined): Invalid | undefined => (lost.length > 0 && may !== true ? refuse('invalid', 'This would remove a linked number. Send "linksMayGo": true if the link may go') : undefined)
+const holderOf = (anchor: string): string => anchor.split('/').filter((part) => !part.startsWith('t_')).join('/')
+export function keepsLinks(deck: DeckReader, lost: readonly DeckChange[], may: boolean | undefined, { linked = [], later }: { readonly linked?: readonly DeckChange[]; readonly later?: readonly RawEdit[] | undefined }): Invalid | undefined {
+  if (lost.length === 0 || may === true) return undefined
+  const gone = lost.flatMap((c) => (c.kind === 'link' ? deck.margin.links.filter((l) => l.id === c.id).map((l) => holderOf(l.at)) : [])), cited = citedLater(later).flatMap((at) => deck.anchorFor(at) ?? [])
+  const again = [...linked.flatMap((c) => (c.kind === 'link' && c.link !== undefined ? [c.link.at] : [])), ...cited].map(holderOf)
+  return eachCitedAgain(gone, again, (lostAt, at) => lostAt === at) ? undefined : refuse('invalid', linksAgain)
+}
 
 const clean = (text: string): string => text.replace(/[^0-9A-Za-z]/g, '')
 export const newShapeId = (context: Pick<Context, 'ids'>): ShapeId => ShapeId.parse(`s_${clean(context.ids.next())}`)

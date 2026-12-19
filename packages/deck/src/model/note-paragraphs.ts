@@ -18,7 +18,7 @@ export const areNamed = (body: Element): boolean => { const all = paragraphsOf(b
 function changeParagraphList(tree: Element, change: (all: readonly Element[]) => readonly Element[]): Element {
   const shape = notesShape(tree)
   const within = (body: Element): Element => { const first = body.children.findIndex((c) => isElement(c) && c.name === 'a:p'); return first < 0 ? body : withChildren(body, [...body.children.slice(0, first), ...change(paragraphsOf(body)), ...body.children.slice(first).filter((c) => !isElement(c) || c.name !== 'a:p')]) }
-  return mapTree(tree, (root) => withChildren(root, root.children.map((c) => (c !== shape || shape === undefined ? c : withChildren(shape, shape.children.map((b) => (isElement(b) && b.name === 'p:txBody' ? within(b) : b)))))))
+  return mapTree(tree, (root) => withChildren(root, root.children.map((c) => (!isElement(c) || c !== shape ? c : withChildren(c, c.children.map((b) => (isElement(b) && b.name === 'p:txBody' ? within(b) : b)))))))
 }
 export function withNoteIds(tree: Element): Element {
   const used = new Set(paragraphsIn(tree).flatMap((p) => idOf(p) ?? []))

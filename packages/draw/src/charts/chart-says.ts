@@ -1,3 +1,4 @@
+import { axisNotes, missingNotes } from './axis-says.ts'
 import { leftOutOnLog } from './change-axis.ts'
 import type { Chart } from './chart.ts'
 import { drawnAs } from './chart.ts'
@@ -16,9 +17,8 @@ const told = (s: Line | Dots, i: number, from1904: boolean): string => { const d
 const orMissing = (text: string): string => (text === '' ? 'missing' : text)
 function notesOn(chart: Chart, parts: ReadonlySet<number>): readonly string[] {
   const { spec } = chart, { plot, finance } = spec, notes: string[] = [], keys = plot.kind === 'dots' ? [] : plot.rows.keys, list = shownSeries(spec).filter((s) => !parts.has(s.number)), name = (key: number): string => (plot.kind === 'dots' ? '' : labelTextsOf(plot.rows.labels, keys.indexOf(key), spec.from1904))
-  const gaps = list.reduce((sum, s) => sum + ('keys' in s ? s.y.values : s.values.values).filter((v) => v === null).length, 0), errors = list.reduce((sum, s) => sum + ('keys' in s ? s.y.values : s.values.values).filter((v) => typeof v === 'string').length, 0), below = leftOutOnLog(chart)
-  if (gaps > 0) notes.push(`${gaps} ${gaps === 1 ? 'number is' : 'numbers are'} missing, and shown as ${spec.blanks === 'zero' ? 'zero' : spec.blanks === 'joined' ? 'a line across the gap' : 'a gap'}`)
-  if (errors > 0) notes.push(`${errors} ${errors === 1 ? 'value is an error' : 'values are errors'}`)
+  const below = leftOutOnLog(chart)
+  notes.push(...missingNotes(spec, list), ...axisNotes(spec))
   if (below > 0) notes.push(`${below} ${below === 1 ? 'point is' : 'points are'} zero or less, and cannot be shown on a log scale`)
   if (plot.kind === 'pie' && plot.notShown.length > 0) notes.push(`A pie shows one series. ${plot.notShown.length} more ${plot.notShown.length === 1 ? 'is' : 'are'} kept and not shown`)
   if (plot.kind === 'axes' && plot.second !== undefined) notes.push(`On the second axis: ${shownSeries(spec).flatMap((s, i) => (plot.groups.some((g) => g.on === 'second' && g.series.some((x) => x.number === s.number)) ? [nameOf(s, i)] : [])).join(', ')}`)

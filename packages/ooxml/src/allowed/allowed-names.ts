@@ -11,7 +11,7 @@ interface AllowedElement { readonly kinds: ReadonlyMap<string, string>; readonly
 
 const ownWords = '#', own: Readonly<Record<string, string>> = { 'mc:AlternateContent': 'mc:AlternateContent', 'mc:Choice': 'mc:Choice Requires=p', 'mc:Fallback': 'mc:Fallback' }
 const looks: Readonly<Record<string, RegExp>> = {
-  n: /^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?(?:%|mm|cm|in|pt|pc|pi)?$/i, b: /^(?:[01tf]|true|false|on|off|)$/, h: /^(?:[0-9a-f]{0,16}|auto)$/i, g: /^\{?[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\}?$/i, d: /^\d{4}-\d\d-\d\d(?:T[\d:.]+)?(?:Z|[-+]\d\d:\d\d)?$/,
+  n: /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?(?:%|mm|cm|in|pt|pc|pi)?$/i, b: /^(?:[01tf]|true|false|on|off|)$/, h: /^(?:[0-9a-f]{0,16}|auto)$/i, g: /^\{?[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\}?$/i, d: /^\d{4}-\d\d-\d\d(?:T[\d:.]+)?(?:Z|[-+]\d\d:\d\d)?$/,
 }
 const prefixesAreKnown = (said: string): boolean => said.split(/\s+/).every((p) => p === '' || knownSpaces.has(p))
 function fits(kind: string, value: string): boolean {

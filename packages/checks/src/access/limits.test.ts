@@ -8,12 +8,13 @@ import type { Office } from '@office/server'
 
 const slowest = (times: readonly number[]): number => Math.max(...times)
 describe('how much one may ask for', () => {
+  const started = new Date()
   let place: Place, office: Office, acme: Company, bolt: Company, origin: string
   beforeAll(async () => {
     place = await makePlace()
     const first = openOffice(place), { port } = await first.listen({ port: 0 })
     await first.close()
-    origin = `http://127.0.0.1:${port}`; office = openOffice(place, { origin }); await office.listen({ port })
+    origin = `http://127.0.0.1:${port}`; office = openOffice(place, { origin, now: () => started }); await office.listen({ port })
     acme = await company(office, 'acme'); bolt = await company(office, 'bolt')
   }, 600_000)
   afterAll(async () => { await office.close(); await place.drop() })
@@ -54,12 +55,9 @@ describe('how much one may ask for', () => {
   }, 600_000)
   it('V11 adds up all keys of one person', async () => {
     const who = await joins(office, bolt, 'dana'), keys = [who, ...await Promise.all(Array.from({ length: 4 }, () => agentOf(who)))], web = new Browser(origin)
-    const began = Date.now()
     let fine = 0
     for (let i = 0; i < Math.ceil(limits.inAMinute.person / 100) + 15; i++) fine += (await Promise.all(Array.from({ length: 100 }, (_, n) => web.get('/v1/me', { authorization: `Bearer ${(keys[n % keys.length] ?? who).key}` })))).filter((p) => p.status === 200).length
-    const minutes = Math.floor(Date.now() / 60_000) - Math.floor(began / 60_000) + 1
-    expect(fine).toBeLessThanOrEqual(limits.inAMinute.person * minutes)
-    expect(fine).toBeGreaterThan(limits.inAMinute.person * 0.9)
+    expect(fine).toBe(limits.inAMinute.person)
     expect(good(await new Caller(office, bolt.boss.key).send('search', { query: 'x' }))).toBeDefined()
   }, 600_000)
   it('V11 counts every call of an MCP message that holds many, and takes at most 50 in one', async () => {

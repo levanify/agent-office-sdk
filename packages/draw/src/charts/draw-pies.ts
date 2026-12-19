@@ -30,15 +30,19 @@ function asked(s: Slice, place: string): Asked {
   return { ...p, across: c > 0.2 ? 'start' : c < -0.2 ? 'end' : 'middle', down: n > 0.6 ? 'start' : n < -0.6 ? 'end' : 'middle' }
 }
 interface Placed { readonly slice: Slice; readonly label: ReadyLabel; readonly outside: boolean }
+function roomFor<T extends { readonly p: Placed; readonly height: number }>(side: readonly T[], most: number): readonly T[] {
+  let left = most
+  const kept = new Set(side.toSorted((a, b) => b.p.slice.share - a.p.slice.share).filter(({ height }, i) => { if (i > 0 && left < height) { left = 0; return false } left -= height; return true }))
+  return side.filter((s) => kept.has(s))
+}
 function spread(list: readonly Placed[], frame: Frame): readonly Placed[] {
   const out: Placed[] = []
   for (const right of [true, false]) {
-    const side = list.filter((p) => p.outside && !p.label.moved && (p.label.at.x >= p.slice.x) === right).map((p) => ({ p, height: p.label.written.height, top: p.label.at.y - p.label.written.height * (p.label.at.down === 'start' ? 0 : p.label.at.down === 'middle' ? 0.5 : 1) })).sort((a, b) => a.top - b.top)
-    const needed = side.reduce((sum, { height }) => sum + height, 0), squeezed = Math.min(1, (frame.height - (side.at(-1)?.height ?? 0)) / Math.max(1, needed - (side.at(-1)?.height ?? 0)))
+    const side = roomFor(list.filter((p) => p.outside && !p.label.moved && (p.label.at.x >= p.slice.x) === right).map((p) => ({ p, height: p.label.written.height, top: p.label.at.y - p.label.written.height * (p.label.at.down === 'start' ? 0 : p.label.at.down === 'middle' ? 0.5 : 1) })).sort((a, b) => a.top - b.top), frame.height)
     let floor = frame.y
-    const tops = side.map(({ top, height }) => { const t = Math.max(top, floor); floor = t + height * squeezed; return t })
+    const tops = side.map(({ top, height }) => { const t = Math.max(top, floor); floor = t + height; return t })
     let ceiling = frame.y + frame.height
-    for (let i = side.length - 1; i >= 0; i--) { const height = side[i]?.height ?? 0; tops[i] = Math.min(tops[i] ?? 0, ceiling - height); ceiling = (tops[i] ?? 0) + height * (1 - squeezed) }
+    for (let i = side.length - 1; i >= 0; i--) { const height = side[i]?.height ?? 0; ceiling = Math.min(tops[i] ?? 0, ceiling - height); tops[i] = ceiling }
     side.forEach(({ p, height, top }, i) => {
       const { slice, label } = p, y = (tops[i] ?? 0) + height / 2, beside = Math.sqrt(Math.max(0, (slice.outer + 4) * (slice.outer + 4) - (y - slice.y) * (y - slice.y))), isMoved = Math.abs((tops[i] ?? 0) - top) > height / 4
       out.push({ ...p, label: { ...label, at: isMoved ? { x: slice.x + (right ? 1 : -1) * Math.max(Math.abs(label.at.x - slice.x), beside), y, across: right ? 'start' : 'end', down: 'middle' } : { ...label.at, y, down: 'middle' } } })

@@ -8,7 +8,7 @@ import type { Making } from './making.ts'
 import { linesAsked, withSharedLines } from './shared-lines.ts'
 import { withTextStyle } from './style-input.ts'
 import { mapCells, mapRows, withContent, type Area } from './table-changes.ts'
-import { allSeats, columnLetters, seatsOf } from './table-grid.ts'
+import { columnLetters, seatsOf, startOf } from './table-grid.ts'
 import type { Invalid } from './targets.ts'
 import { cleanText, lookAt, replacedText, restyled, restyledMark } from './text-changes.ts'
 import { rewritten } from './text-steps.ts'
@@ -42,12 +42,6 @@ export function lookedCell(making: Making, cell: Element, look: CellLook): Eleme
     inside.push(styled === undefined ? p : restyledMark(restyled(p, 0, making.doc.inline(p).text.length, styled), styled))
   }
   return withProperties(withContent(cell, inside), 'w:tcPr', (p) => cellSettings(making, p, look))
-}
-function startOf(table: Element, row: number, column: number): number | undefined {
-  const rows = allSeats(table)
-  let at = row
-  while (at >= 0 && rows[at]?.find((s) => s.column === column)?.merge === 'goes-on') at--
-  return at < 0 ? undefined : at
 }
 export function writtenInto(making: Making, table: Element, area: Area, content: readonly (readonly CellInput[])[] | undefined, look: CellLook | undefined, above = 0): Element | Invalid {
   const rows = area.bottom - area.top + 1, columns = area.right - area.left + 1, widest = (content ?? []).reduce((most, r) => Math.max(most, r.length), 0)

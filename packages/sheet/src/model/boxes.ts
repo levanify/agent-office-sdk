@@ -1,7 +1,9 @@
 import type { Box } from './address.ts'
 import type { Area } from './cell.ts'
+import { mostColumns, mostRows } from './ids.ts'
 import type { SheetReader } from './workbook.ts'
 
+export const everyCell = { fromRow: 1, toRow: mostRows, fromColumn: 1, toColumn: mostColumns } as const
 export const contains = (outer: Box, inner: Box): boolean => outer.fromRow <= inner.fromRow && outer.toRow >= inner.toRow && outer.fromColumn <= inner.fromColumn && outer.toColumn >= inner.toColumn
 export const meet = (a: Box, b: Box): Box | undefined => {
   const box = { fromRow: Math.max(a.fromRow, b.fromRow), fromColumn: Math.max(a.fromColumn, b.fromColumn), toRow: Math.min(a.toRow, b.toRow), toColumn: Math.min(a.toColumn, b.toColumn) }

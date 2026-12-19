@@ -222,7 +222,7 @@ export class Doc implements DocReader, WritesMargin {
     for (const { block, xml } of blocks) {
       const next = readKept(xml), now = this.find(block)
       if (now === undefined || markOfTree(now) !== markOfTree(next)) continue
-      anchorsAfter(this, now, next).forEach(put)
+      anchorsAfter(this, now, next).moved.forEach(put)
       this.storyOf(block)?.change(block, () => [next])
     }
     anchors.forEach(put)
@@ -305,7 +305,9 @@ export class Doc implements DocReader, WritesMargin {
   }
   readonly rewrite = (id: BlockId, next: Element): void => {
     const before = this.find(id)
-    if (before !== undefined) anchorsAfter(this, before, next).forEach(this.putAnchor)
+    const { moved, lost } = before === undefined ? { moved: [], lost: [] } : anchorsAfter(this, before, next)
+    moved.forEach(this.putAnchor)
+    for (const id of lost) this.putSource(id, undefined)
     this.change(id, () => next)
   }
   readonly putSource = (id: SourceId, next: Source | undefined): void => { this.#did({ kind: 'source', id, source: this.margin.putSource(id, next) ?? null }) }

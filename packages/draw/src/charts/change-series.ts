@@ -3,6 +3,7 @@ import { ruleOf, seriesOf, type Chart, type Wrong } from './chart.ts'
 import type { ChartSpec, Dots, Group, GroupKind, Line, Plot, Source, Stack } from './chart-spec.ts'
 import { noMarker, plainLabels, quiet, secondAxes, withFormat, drawnLine, type House } from './defaults.ts'
 import { axesAfter, countOf, derivedNumbers, readsPosition, regrouped, settled } from './derived.ts'
+import { fromZero, withPlot } from './from-zero.ts'
 import { newDots, newGroup, newLine } from './new-chart.ts'
 import { hasNumbers, paddedData, withoutNumbers, type NewDots, type NewSeries } from './new-data.ts'
 import { words } from './looks.ts'
@@ -41,7 +42,7 @@ export function withSeries(chart: Chart, added: NewSeries, place: SeriesPlace, s
   const like = plot.groups.find((g) => g.kind === kind && g.on === on)?.series.find((s) => !derived.has(s.number))?.labels, drawn = { kind, stack }
   const line: Line = { ...newLine({ name: added.name, values }, number, kind === 'line' ? 'line' : kind === 'area' ? 'area' : stack === 'none' ? kind : `stacked ${kind}`), labels: like === undefined || like.points.length > 0 && like.shows.length === 0 ? undefined : { ...like, points: [], cells: undefined, place: like.place !== undefined && !ruleOf(drawn).places.includes(like.place) ? undefined : like.place } }
   const next = seated(plot, line, { kind, stack, on })
-  return isRefusal(next) ? next : settled({ ...base, plot: totalsLast(spec, next) })
+  return isRefusal(next) ? next : withPlot(settled({ ...base, plot: totalsLast(spec, next) }), (made) => fromZero(made, plot))
 }
 const totalsLast = (spec: ChartSpec, plot: AxesPlot): AxesPlot => ({ ...plot, groups: each(plot.groups, (g) => { const total = spec.finance?.kind === 'stacked_totals' ? spec.finance.total : -1, line = g.series.find((s) => s.number === total), rest = some(g.series.filter((s) => s !== line)); return line === undefined || rest === undefined ? g : { ...g, series: [...rest, line] } }) })
 
@@ -84,7 +85,7 @@ export function withoutSeries(chart: Chart, number: number, source: Source): Cha
   const held = movesNumbers(spec, source)
   if (held !== undefined) return held
   const next = plotWithout(plot, number)
-  return next === undefined ? refuse('last_series', 'It is the last series. Delete the chart instead') : settled({ ...spec, source, plot: next })
+  return next === undefined ? refuse('last_series', 'It is the last series. Delete the chart instead') : withPlot(settled({ ...spec, source, plot: next }), (made) => fromZero(made, plot))
 }
 export function plotWithout(plot: Plot, number: number): Plot | undefined {
   const keeps = <S extends Line | Dots>(s: S): boolean => s.number !== number

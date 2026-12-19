@@ -8,7 +8,7 @@ import { functionHelp } from './function-help.data.ts'
 import { FileLinkDialog, OutsideDialog, SourceDialog } from './file-dialogs.tsx'
 import { ChartDialog, GoalDialog, LinkDialog } from './further-dialogs.tsx'
 import { CalculationDialog, ProtectDialog, SensitivityDialog } from './model-dialogs.tsx'
-import { useEditAsOpened, type Open } from './panel-fields.tsx'
+import { useBegun, useEditAsOpened, type Open } from './panel-fields.tsx'
 import { setSize, sort, type LineKind, type PasteHow } from './raw-edits.ts'
 import { shownText } from './read-aloud.ts'
 import type { DialogName } from './sheet-view.ts'
@@ -42,7 +42,7 @@ function FunctionsDialog({ view }: Open): ReactNode {
 const parts = [{ value: 'everything', says: 'Everything' }, { value: 'values', says: 'Values' }, { value: 'formulas', says: 'Formulas' }, { value: 'formats', says: 'Formats' }] as const
 const sums = [{ value: 'none', says: 'Nothing' }, { value: 'add', says: 'Add' }, { value: 'subtract', says: 'Subtract' }, { value: 'multiply', says: 'Multiply' }, { value: 'divide', says: 'Divide' }] as const
 function PasteDialog({ view }: Open): ReactNode {
-  const [{ since }] = useState(() => view.begun), [what, setWhat] = useState<(typeof parts)[number]['value']>('everything'), [sum, setSum] = useState<(typeof sums)[number]['value']>('none'), [skipBlanks, setSkip] = useState(false), [swap, setSwap] = useState(false), [visibleOnly, setVisible] = useState(false)
+  const { since } = useBegun(view), [what, setWhat] = useState<(typeof parts)[number]['value']>('everything'), [sum, setSum] = useState<(typeof sums)[number]['value']>('none'), [skipBlanks, setSkip] = useState(false), [swap, setSwap] = useState(false), [visibleOnly, setVisible] = useState(false)
   const how: PasteHow = { what, ...(sum === 'none' ? {} : { combine: sum }), ...(skipBlanks ? { skipBlanks } : {}), ...(swap ? { swap } : {}), ...(visibleOnly ? { visibleOnly } : {}) }
   return <Question title="Paste" onLeave={() => { close(view) }} buttons={<>{cancel(view)}<Press says="Paste" look="main" onPress={() => { close(view); pasteHere(view, how, since) }} /></>}>
     <div className="ao-pair"><Chosen says="What to paste" value={what} options={parts} onChoose={setWhat} /><Chosen says="With the numbers already there" value={sum} options={sums} onChoose={setSum} /></div>

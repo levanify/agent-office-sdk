@@ -48,6 +48,16 @@ const made: readonly (readonly [string, RawEdit, RawEdit])[] = [
 
 describe('what another person did with something new is not lost when it is taken back', () => {
   it.each(made)('A10 E03 asks before taking back %s', (_says, mine, theirs) => { expect(takenBack(rich, mine, theirs)).toBe('asked') })
+  it.each<readonly [string, RawEdit]>([
+    ['its title', { edit: 'setChartText', title: 'Theirs' }], ['its data', { edit: 'setChartData', data: { range: 'Revenue!A2:B5' } }], ['one more series', { edit: 'addSeries', data: { series: [{ name: 'Mine', values: [1, 2, 3, 4] }] } }],
+    ['an axis', { edit: 'setAxis', axis: 'values', least: 0 }], ['its colours', { edit: 'setChartStyle', colours: ['#FF0000'] }], ['a copy of it', { edit: 'copyChart', to: 'Deals!H20' }],
+    ['its place', { edit: 'placeOnSheet', at: 'Revenue!N40' }], ['a comment on it', { edit: 'addComment', text: 'Why?' }],
+  ])('A10 E03 G01 asks before taking back a new chart when another person changed %s', (says, theirs) => {
+    const file = openSheet(rich), first = done(file.request([{ edit: 'addChart', on: 'Revenue!H30', kind: 'column', data: { range: 'Revenue!A2:C5' } }], contextOf('u_1', 'ax'), atNine))
+    const chart = `Revenue!${String(file.reader.sheets.find((sheet) => sheet.name === 'Revenue')?.parts.drawings.at(-1)?.name)}`, aim = theirs.edit === 'placeOnSheet' ? { shape: chart } : theirs.edit === 'addComment' ? { at: chart } : { chart }
+    const second = done(file.request([{ ...theirs, ...aim }], contextOf('u_2', 'bx'), atNine)), before = openSheet(file.save()), back = file.accept(first.undo, atNine, {}, 'undo', [first.resultsBefore])
+    expect([says, 'refusal' in back || before.clashes(back.touched, second.touched)]).toEqual([says, true])
+  })
   it('A10 E03 asks before taking back a comment that has an answer or was closed', () => {
     for (const theirs of [{ edit: 'replyToComment', text: 'Yes' }, { edit: 'resolveComment', open: false }]) {
       const file = openSheet(rich), first = done(file.request([{ edit: 'addComment', at: 'Revenue!B3', text: 'Why?' }], contextOf('u_1', 'ax'), atNine)), comment = file.reader.margin.comments.at(-1)?.id, second = done(file.request([{ ...theirs, comment }], contextOf('u_2', 'bx'), atNine)), before = openSheet(file.save())

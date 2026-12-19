@@ -3,7 +3,7 @@ import { attribute, child } from '@office/ooxml'
 import { headKinds, withHeads, type Head, type HeadSize } from '../layout/arrow-heads.ts'
 import type { Instruction, Stroke } from '../model/drawing.ts'
 import type { Dots, Group, Line, Plot } from './chart-spec.ts'
-import { dotAt, isJoined, numberAt, stackOf, type Blanks } from './chart-scales.ts'
+import { dotAt, isError, numberAt, stackOf, type Blanks } from './chart-scales.ts'
 import { extentOf } from './scale.ts'
 import type { Asked } from './draw-data-labels.ts'
 import type { Drawn, Mark } from './draw-bars.ts'
@@ -12,7 +12,7 @@ import { at, clipped, type PlotSpace, type Side } from './plot-space.ts'
 import { hasLine, looksOf, symbolOf, symbolPath, symbolSize, circle, type SeriesLooks } from './point-looks.ts'
 import { themeShade } from './theme-colours.ts'
 
-interface Spot { readonly x: number; readonly y: number; readonly row: number; readonly key: number }
+interface Spot { readonly x: number; readonly y: number; readonly row: number; readonly key: number; readonly silent?: true }
 const beside = (p: Spot, far: number, place: string): Asked => place === 't' ? { x: p.x, y: p.y - far, across: 'middle', down: 'end' } : place === 'b' ? { x: p.x, y: p.y + far, across: 'middle', down: 'start' } : place === 'l' ? { x: p.x - far - 2, y: p.y, across: 'end', down: 'middle' } : place === 'ctr' ? { x: p.x, y: p.y, across: 'middle', down: 'middle' } : { x: p.x + far + 2, y: p.y, across: 'start', down: 'middle' }
 const line = (spots: readonly Spot[], smooth: boolean): string => spots.map((p, i) => {
   if (i === 0) return `M${p.x} ${p.y}`
@@ -49,7 +49,7 @@ function drawSeries({ series: s, spots, lined, marked, varied, width }: Wanted, 
     const point = painted.point(p.key, p.row), symbol = symbolOf(point.marker, s.number, marked)
     if (!inside(p)) continue
     symbols.push(...symbolAt(point.marker, symbol, p, point.usual, looks))
-    marks.push({ series: s.number, row: p.row, usual: 'r', place: (place) => beside(p, symbol === 'none' ? 3 : symbolSize(point.marker) / 2 + 2, place) })
+    if (p.silent !== true) marks.push({ series: s.number, row: p.row, usual: 'r', place: (place) => beside(p, symbol === 'none' ? 3 : symbolSize(point.marker) / 2 + 2, place) })
   }
   return { instructions: [...clipped(plot.frame, strokes), ...symbols], marks }
 }
@@ -59,9 +59,9 @@ const inFrame = ({ frame }: PlotSpace) => (p: Spot): boolean => p.x >= frame.x -
 export function drawLines(group: Group, keys: readonly number[], plot: PlotSpace, side: Side, looks: LookPainter, blanks: Blanks): Drawn {
   const { categories, scale } = side, stacks = stackOf(group, keys.length, blanks)
   if (categories === undefined) return { instructions: [], marks: [] }
-  const lines = new Map(group.series.map((s) => [s.number, categories.order.filter((row) => !isJoined(s.values, row, blanks)).map((row): Spot | undefined => {
-    const v = stacks.get(s.number)?.[row]?.to
-    return v === undefined || (scale.log && v <= 0) ? undefined : { ...at(plot, categories.centre(row), scale.place(v)), row, key: keys[row] ?? row }
+  const lines = new Map(group.series.map((s) => [s.number, categories.order.flatMap((row): readonly (Spot | undefined)[] => {
+    const part = stacks.get(s.number)?.[row] ?? 'gap'
+    return part === 'joined' ? [] : part === 'gap' || (scale.log && part.to <= 0) ? [undefined] : [{ ...at(plot, categories.centre(row), scale.place(part.to)), row, key: keys[row] ?? row, ...(isError(s.values, row, blanks) ? { silent: true } : {}) }]
   })])), tx = themeShade('tx1', looks.theme), extra: Instruction[] = []
   for (const e of group.kept.filter((k) => k.name === 'c:hiLowLines' || k.name === 'c:dropLines')) {
     const stroke = strokeOf(child(e, 'c:spPr'), looks.theme, { line: tx })
@@ -80,12 +80,11 @@ export function drawAreas(group: Group, plot: PlotSpace, side: Side, looks: Look
   for (const s of stacked ? group.series.toReversed() : group.series) {
     const list = stacks.get(s.number) ?? [], runs: Edge[][] = [[]], { usual } = looksOf(s, false, looks.theme)
     for (const row of categories.order) {
-      const part = list[row], along = categories.centre(row)
-      if (isJoined(s.values, row, blanks)) continue
-      if (part === undefined || (scale.log && part.to <= 0)) { runs.push([]); continue }
+      const part = list[row] ?? 'gap', along = categories.centre(row)
+      if (typeof part === 'string' || (scale.log && part.to <= 0)) { runs.push([]); continue }
       const top = at(plot, along, scale.place(part.to)), bottom = at(plot, along, stacked ? scale.place(part.from) : side.x.stands)
       runs.at(-1)?.push({ top, bottom })
-      if (along >= 0 && along <= 1 && (shows(part.to) || (stacked && shows(part.from)))) marks.push({ series: s.number, row, usual: 'ctr', place: () => ({ x: top.x, y: middleInside(top.y, bottom.y, plot), across: 'middle', down: 'middle' }) })
+      if (!isError(s.values, row, blanks) && along >= 0 && along <= 1 && (shows(part.to) || (stacked && shows(part.from)))) marks.push({ series: s.number, row, usual: 'ctr', place: () => ({ x: top.x, y: middleInside(top.y, bottom.y, plot), across: 'middle', down: 'middle' }) })
     }
     for (const run of runs) if (run.length > 0) instructions.push(...looks.shape(outline(run), plot.frame, s.look, { fill: usual }))
   }
@@ -103,7 +102,7 @@ export function drawDots({ series, sized, style, scale: share = 100, varied, kep
   if (across === undefined) return { instructions: [], marks: [] }
   const most = extentOf(series.flatMap((s) => (s.size?.values ?? []).filter((v) => typeof v === 'number')))?.most ?? 0, widest = Math.min(plot.frame.width, plot.frame.height) * 0.25 * share / 100, byWidth = kept.some((e) => e.name === 'c:sizeRepresents' && e.attributes['val'] === 'w')
   return together(series.map((s) => {
-    const spots = s.keys.flatMap((key, row): readonly (Spot | undefined)[] => { const dot = dotAt(s, row, blanks); return dot === undefined || (across.log && dot.x <= 0) || (scale.log && dot.y <= 0) ? (isJoined(s.y, row, blanks) ? [] : [undefined]) : [{ ...at(plot, across.place(dot.x), scale.place(dot.y)), row, key }] })
+    const spots = s.keys.flatMap((key, row): readonly (Spot | undefined)[] => { const dot = dotAt(s, row, blanks); return dot === 'joined' ? [] : dot === 'gap' || (across.log && dot.x <= 0) || (scale.log && dot.y <= 0) ? [undefined] : [{ ...at(plot, across.place(dot.x), scale.place(dot.y)), row, key }] })
     if (!sized) return drawSeries({ series: s, spots, lined: hasLine(s.look, style !== 'lineMarker' || s.look !== undefined), marked: true, varied: isVaried, width: 2.25 }, looks, plot)
     const painted = looksOf(s, isVaried, looks.theme), instructions: Instruction[] = [], marks: Mark[] = []
     for (const p of spots) {

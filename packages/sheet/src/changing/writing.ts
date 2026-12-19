@@ -7,6 +7,7 @@ import { holdsCells, noCellsText } from '../model/holds-cells.ts'
 import type { Protection } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { boxAt } from '../model/source-pieces.ts'
+import { mustStay, type MayGo } from './links-may-go.ts'
 import { pivotBoxes } from './pivots.ts'
 import { same } from './same.ts'
 import type { Content } from './step.ts'
@@ -58,7 +59,7 @@ export function whyNameTooLong(book: WorkbookReader, renamed: SheetReader, name:
   return undefined
 }
 
-export interface WriteRules { readonly linksMayGo?: boolean | undefined }
+export interface WriteRules { readonly linksMayGo?: MayGo | undefined }
 export const missingSheet: Readonly<WhyNot<'deleted'>> = { reason: 'deleted', message: 'That sheet is not there any more. Read the file again' }
 export function whyNotWrite(book: WorkbookReader, id: SheetId, spots: readonly (Spot & { readonly content?: Content | undefined })[], { linksMayGo = false }: WriteRules = {}): WhyNot | undefined {
   const sheet = book.sheet(id)
@@ -85,7 +86,7 @@ export function whyNotWrite(book: WorkbookReader, id: SheetId, spots: readonly (
       ? { reason: 'part_of_sensitivity', message: `${nameOf(sheet, box)} is a result of the sensitivity table ${nameOf(sheet, block.box)}. Change the whole table with setSensitivityTable` }
       : { reason: 'part_of_array', message: `${nameOf(sheet, box)} belongs to the array formula in ${nameOf(sheet, block.box)}. Change all of its cells together` }
   }
-  return linksMayGo ? undefined : whyLinked(book, sheet, boxes)
+  return whyLinked(book, sheet, boxes, linksMayGo)
 }
 export function blockOf(sheet: SheetReader, { row, column }: Spot): { readonly kind: 'array' | 'data_table'; readonly box: Box; readonly area: Area } | undefined {
   const here = sheet.cell(row, column), first = here?.spilledFrom === undefined ? here : sheet.cell(here.spilledFrom.row, here.spilledFrom.column), formula = first?.formula
@@ -98,10 +99,11 @@ function allIn(box: Box, keys: ReadonlySet<string>): boolean {
   for (let row = box.fromRow; row <= box.toRow; row++) for (let column = box.fromColumn; column <= box.toColumn; column++) if (!keys.has(`${row}/${column}`)) return false
   return true
 }
-export function whyLinked(book: WorkbookReader, sheet: SheetReader, boxes: readonly Box[]): WhyNot | undefined {
+export function whyLinked(book: WorkbookReader, sheet: SheetReader, written: readonly Box[], may: MayGo = false): WhyNot | undefined {
+  const boxes = mustStay(sheet, written, may)
   for (const { at } of [...book.margin.links, ...book.margin.sources]) {
     const box = boxAt(sheet, at), hit = box === undefined ? undefined : boxes.find((b) => crosses(b, box))
-    if (hit !== undefined) return { reason: 'linked', message: `${nameOf(sheet, hit)} holds a linked number or a source. Add "linksMayGo": true if it may go. setCells does not need that when the same call cites the new number with citeSource` }
+    if (hit !== undefined) return { reason: 'linked', message: `${nameOf(sheet, hit)} holds a linked number or a source. Name where the new number comes from in the same call, with citeSource or linkTo behind this edit, or add "linksMayGo": true if it may go` }
   }
   return undefined
 }

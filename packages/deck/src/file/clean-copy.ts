@@ -2,7 +2,8 @@ import { mayOpen, ShownPictures, type PictureCutter } from '@office/draw'
 import { child, element, elementsOf, everyElement, isElement, withAttributes, withChildren, type Element, type Node } from '@office/ooxml'
 import type { DeckReader } from '../model/deck.ts'
 import { layoutsOf } from '../model/inherit.ts'
-import { putPiece } from '../model/pieces.ts'
+import { asPicture, pictureOfOldObject } from '../model/old-object.ts'
+import { putPiece, putSlidePiece } from '../model/pieces.ts'
 import { treeOf, treePart, withTree, type Part } from '../model/parts.ts'
 import { ownId } from '../model/names.ts'
 import { kindOfRelation, readReference, referenceTo, relationTypes, type PartRelation } from '../model/relations.ts'
@@ -18,12 +19,13 @@ const oldObjects: ReadonlySet<string> = new Set(['p:oleObj', 'p:control']), diag
 const isPicture = (type: string): boolean => type.startsWith('image/')
 const isTree = (part: Part): boolean => part.type.endsWith('xml') && part.type !== 'image/svg+xml'
 
-function shownObject(e: Element): Element {
+function shownObject(e: Element, deck: DeckReader, path: string): Element {
   for (const inside of everyElement(e)) if (oldObjects.has(inside.name)) {
     const picture = elementsOf(inside).find((c) => c.name === 'p:pic')
     if (picture !== undefined) return picture
   }
-  return e
+  const old = pictureOfOldObject(e, deck, path)
+  return old === undefined ? e : asPicture(e, old)
 }
 function standIn(object: Element, shown: Element): Element {
   const about = aboutShape(object), transform = child(object, 'p:xfrm'), named = withChildren(shown, shown.children.map((c) => (!isElement(c) || !c.name.startsWith('p:nv') || about === undefined ? c : withChildren(c, c.children.map((d) => (isElement(d) && d.name === 'p:cNvPr' ? about : d))))))
@@ -80,7 +82,7 @@ export class CleanCopy {
   #drawn(whole: Element, path: string): Element {
     if (this.#deck.part(path)?.type.endsWith(diagramData) === true) return onlyWordsOf(whole, this.#drawingOf(path, whole))
     const tree = withShapes.has(whole.name) ? withoutUnseenWords(withoutUnseen(whole, this.#deck.size), this.#deck, path) : whole
-    return this.#resolved(tree)[0] ?? tree
+    return this.#resolved(tree.name === 'p:sld' ? putSlidePiece(tree, 'name', element('piece')) : tree, path)[0] ?? tree
   }
   #drawingOf(path: string, data: Element): Element | undefined {
     const wanted = modelOf(data)?.attributes['relId']
@@ -92,18 +94,18 @@ export class CleanCopy {
     }
     return undefined
   }
-  #resolved(e: Element): readonly Element[] {
+  #resolved(e: Element, path: string): readonly Element[] {
     if (e.name === 'mc:AlternateContent' && elementsOf(e).some((c) => elementsOf(c).some(isShape))) {
       const drawn = drawnOfTwo(e)
-      if (drawn !== e && drawn.name !== e.name) return this.#resolved(drawn)
-      return [withChildren(e, elementsOf(drawn).map((c) => withChildren(c, elementsOf(c).flatMap((x) => this.#resolved(x)))))]
+      if (drawn !== e && drawn.name !== e.name) return this.#resolved(drawn, path)
+      return [withChildren(e, elementsOf(drawn).map((c) => withChildren(c, elementsOf(c).flatMap((x) => this.#resolved(x, path)))))]
     }
-    const object = e.name === 'p:graphicFrame' ? shownObject(e) : e
-    if (object !== e) return this.#resolved(standIn(e, object))
+    const object = e.name === 'p:graphicFrame' ? shownObject(e, this.#deck, path) : e
+    if (object !== e) return this.#resolved(standIn(e, object), path)
     const bad = Object.entries(e.attributes).filter(([name, value]) => name.startsWith('r:') && !this.#leadsOn(value)).map(([name]) => name)
     if (bad.length > 0 && e.name !== 'a:blip') return []
     const own = bad.length === 0 ? e : withAttributes(e, Object.fromEntries(bad.map((name) => [name, undefined])))
-    const children = own.children.flatMap((c): readonly Node[] => (isElement(c) ? this.#resolved(c) : [c]))
+    const children = own.children.flatMap((c): readonly Node[] => (isElement(c) ? this.#resolved(c, path) : [c]))
     return [children.length === own.children.length && children.every((c, i) => c === own.children[i]) ? own : withChildren(own, children)]
   }
   #leadsOn(value: string): boolean {

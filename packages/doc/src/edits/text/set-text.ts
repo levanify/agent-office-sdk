@@ -1,12 +1,13 @@
 import { defineEdit, isRefusal, refuse } from '@office/core'
 import { z } from 'zod'
+import { linksReplaced } from '../../model/cited-again.ts'
 import { runsFor } from '../../model/content-blocks.ts'
 import { RunInput } from '../../model/content-input.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { joinedRuns } from '../../model/inline-tree.ts'
 import { Making } from '../../model/making.ts'
 import { putAt } from '../../model/outside-revisions.ts'
-import { At, keepsLinks, lostLinks, stretchAt, textAt, TextPart } from '../../model/targets.ts'
+import { At, stretchAt, textAt, TextPart } from '../../model/targets.ts'
 import { cleanText, lookAt } from '../../model/text-changes.ts'
 import { rewritten, spreadOver, stepsBetween } from '../../model/text-steps.ts'
 import { idOf } from '../../model/tree.ts'
@@ -31,8 +32,8 @@ export const setText = defineEdit<DocReader, Doc>()({
       if (isRefusal(runs)) return runs
       after = after.map((p) => (idOf(p) === id ? joinedRuns(putAt(p, start.from, runs)) : p))
     }
-    const lost = lostLinks(doc, place.paragraphs, after)
-    return keepsLinks(lost, input.linksMayGo) ?? making.steps([...stepsBetween(doc, place.paragraphs, after), ...lost])
+    const lost = linksReplaced(doc, { before: place.paragraphs, after, linksMayGo: input.linksMayGo, later: context.later })
+    return isRefusal(lost) ? lost : making.steps([...stepsBetween(doc, place.paragraphs, after), ...lost])
   },
   example: { at: 'paragraph 1', text: 'Revenue grew 12% in the third quarter' },
 })

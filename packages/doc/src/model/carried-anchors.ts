@@ -1,5 +1,5 @@
 import { UserText } from '@office/core'
-import type { Margin, MarginReader } from '@office/draw'
+import type { Margin, MarginReader, SourceId } from '@office/draw'
 import { everyElement, type Element } from '@office/ooxml'
 import { readSpot, writeSpot, type Spot, type TextPart } from './address.ts'
 import type { DocReader } from './doc.ts'
@@ -8,6 +8,7 @@ import type { AnchorStep, CarryStep } from './steps.ts'
 import { idOf } from './tree.ts'
 
 export type Anchor = Omit<AnchorStep, 'kind'>
+export interface AnchorsAfter { readonly moved: readonly Anchor[]; readonly lost: readonly SourceId[] }
 interface Reach { readonly from: number; readonly to: number }
 const anchorsOf = ({ comments, links, sources }: MarginReader): readonly Anchor[] => [...comments, ...links, ...sources].map(({ id, at }) => ({ of: id, at }))
 export function setAnchor(margin: Margin, { of, at }: Anchor): Anchor | undefined {
@@ -38,15 +39,19 @@ export function reachAfter(had: string, has: string, { from, to }: Reach): Reach
 const placed = (block: BlockId, { from, to }: Reach, text: string): UserText => writeSpot(to > from ? { block, words: { from: textOffset(from), to: textOffset(to), was: markOf(text) } } : { block })
 
 interface Worded extends Anchor { readonly block: BlockId; readonly words: TextPart }
-export function anchorsAfter(doc: DocReader, before: Element, after: Element): readonly Anchor[] {
+export function anchorsAfter(doc: DocReader, before: Element, after: Element): AnchorsAfter {
   const worded = anchorsOf(doc.margin).flatMap((a): readonly Worded[] => { const spot = readSpot(a.at); return spot?.words === undefined ? [] : [{ ...a, block: spot.block, words: spot.words }] })
-  if (worded.length === 0) return []
+  if (worded.length === 0) return { moved: [], lost: [] }
   const wanted = new Set<string>(worded.map((a) => a.block)), textsIn = (e: Element): ReadonlyMap<string, string> => new Map([...everyElement(e)].flatMap((p) => { const id = p.name === 'w:p' ? idOf(p) : undefined; return id === undefined || !wanted.has(id) ? [] : [[id, doc.inline(p).text] as const] }))
   const had = textsIn(before), has = textsIn(after)
-  return worded.flatMap(({ of, block, words }) => {
+  const moved: Anchor[] = [], lost: SourceId[] = []
+  for (const { of, block, words } of worded) {
     const old = had.get(block), next = has.get(block)
-    return old === undefined || next === undefined || old === next || markOf(old) !== words.was ? [] : [{ of, at: placed(block, reachAfter(old, next, words), next) }]
-  })
+    if (old === undefined || next === undefined || old === next || markOf(old) !== words.was) continue
+    const reach = reachAfter(old, next, words), source = reach.to > reach.from ? undefined : doc.margin.sources.find((s) => s.id === of)
+    if (source === undefined) moved.push({ of, at: placed(block, reach, next) }); else lost.push(source.id)
+  }
+  return { moved, lost }
 }
 
 function seatIn(doc: DocReader, p: Element, { drawing, inside }: Spot): number | undefined {

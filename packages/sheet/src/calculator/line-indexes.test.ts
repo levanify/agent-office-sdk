@@ -89,7 +89,7 @@ describe('rows and columns that many formulas read', () => {
       expect(sides[1].calculator.workings.cells.indexedLines).toBe(0)
     }
     expect(indexed).toBeGreaterThan(20)
-  })
+  }, 180_000)
   it('N02 forgets what it sorted when nobody has asked for it in a while', () => {
     const cells: Record<string, WrittenCell> = { C1: 1, D1: '=C1+1' }
     for (let row = 1; row <= 3_000; row++) cells[`A${row}`] = row

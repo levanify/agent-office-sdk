@@ -1,5 +1,6 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import { IconPress, Menu, takeKeys, usePart, useRead } from '@office/draw/editor'
+import { useBegun } from './panel-fields.tsx'
 import { moveSheet, renameSheet } from './raw-edits.ts'
 import type { SheetId } from '../model/ids.ts'
 import { addTab } from './new-sheet.ts'
@@ -9,7 +10,7 @@ import type { SheetView } from './sheet-view.ts'
 interface Open { readonly view: SheetView }
 interface TabShown { readonly id: SheetId; readonly name: string; readonly visibility: SheetReader['visibility']; readonly colour: string | undefined }
 function NameField({ view, sheet }: Open & { readonly sheet: TabShown }): ReactNode {
-  const [{ since }] = useState(() => view.begun), save = (name: string): void => {
+  const { since } = useBegun(view), save = (name: string): void => {
     if (view.renaming !== sheet.id) return
     view.rename(undefined)
     if (name.trim() !== '' && name.trim() !== sheet.name) view.edit([renameSheet(sheet.name, name.trim())], 'Rename a sheet', { since })

@@ -1,6 +1,7 @@
 import { defineEdit, isRefusal, refuse, some } from '@office/core'
 import { elementsOf } from '@office/ooxml'
 import { z } from 'zod'
+import { linksReplaced } from '../../model/cited-again.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { paragraphsIn } from '../../model/flow.ts'
 import { Making } from '../../model/making.ts'
@@ -23,8 +24,8 @@ export const setFootnote = defineEdit<DocReader, Doc>()({
       const seat = noteSeat(doc, at.element), lost = lostLinks(doc, [at.element], [])
       return keepsLinks(lost, input.linksMayGo) ?? making.steps([...(seat === undefined ? [] : insteadOf(doc, [withoutNote(seat.paragraph, at.element.attributes['w:id'] ?? '')])), { kind: 'take', ids: [at.id] }, ...lost])
     }
-    const whole = inside.map((p) => doc.inline(p).text).join('\n'), from = /^[ \t]*/.exec(whole)?.[0].length ?? 0, after = rewritten(doc, inside, { from, to: whole.length }, cleanText(input.text), making.block), lost = lostLinks(doc, inside, after)
-    return keepsLinks(lost, input.linksMayGo) ?? making.steps([...stepsBetween(doc, inside, after), ...lost])
+    const whole = inside.map((p) => doc.inline(p).text).join('\n'), from = /^[ \t]*/.exec(whole)?.[0].length ?? 0, after = rewritten(doc, inside, { from, to: whole.length }, cleanText(input.text), making.block), lost = linksReplaced(doc, { before: inside, after, linksMayGo: input.linksMayGo, later: context.later })
+    return isRefusal(lost) ? lost : making.steps([...stepsBetween(doc, inside, after), ...lost])
   },
   example: { footnote: 'footnote 1', text: 'Audited' },
 })

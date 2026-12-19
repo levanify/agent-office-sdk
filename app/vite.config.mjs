@@ -30,9 +30,10 @@ const withInChat = (strict) => ({
   apply: 'build',
   async generateBundle() {
     const made = await build({ configFile: false, logLevel: 'error', root: here('.'), plugins: compiled(strict), build: { write: false, target, modulePreload: false, cssCodeSplit: false, assetsInlineLimit: () => true, rolldownOptions: { input: here('./in-chat.html'), output: { codeSplitting: false } } } })
-    const output = (Array.isArray(made) ? made : 'output' in made ? [made] : []).flatMap((one) => one.output), script = output.flatMap((o) => (o.type === 'chunk' ? [o.code] : [])), style = output.flatMap((o) => (o.type === 'asset' && o.fileName.endsWith('.css') ? [String(o.source)] : [])), page = output.flatMap((o) => (o.type === 'asset' && o.fileName === 'in-chat.html' ? [String(o.source)] : []))[0]
-    if (script[0] === undefined || script.length > 1 || page === undefined || output.length !== 2 + style.length) throw new Error(`The view inside a chat has to be one piece, but it became ${output.map((o) => o.fileName).join(', ')}`)
-    const [only] = script, bare = page.replace(/\s*<(script|link)[^>]*(src|href)="[^"]*"[^>]*>(<\/script>)?/g, '')
+    const output = (Array.isArray(made) ? made : 'output' in made ? [made] : []).flatMap((one) => one.output), script = output.flatMap((o) => (o.type === 'chunk' ? [o.code] : [])), style = output.flatMap((o) => (o.type === 'asset' && o.fileName.endsWith('.css') ? [String(o.source)] : [])), page = output.flatMap((o) => (o.type === 'asset' && o.fileName === 'in-chat.html' ? [String(o.source)] : [])).at(0)
+    const only = script.at(0)
+    if (only === undefined || script.length > 1 || page === undefined || output.length !== 2 + style.length) throw new Error(`The view inside a chat has to be one piece, but it became ${output.map((o) => o.fileName).join(', ')}`)
+    const bare = page.replace(/\s*<(script|link)[^>]*(src|href)="[^"]*"[^>]*>(<\/script>)?/g, '')
     this.emitFile({ type: 'asset', fileName: 'in-chat.html', source: bare.replace('</head>', () => `<style>${style.map((s) => inOnePiece(s, 'style')).join('')}</style></head>`).replace('</body>', () => `<script type="module">${inOnePiece(only, 'script')}</script></body>`) })
   },
 })

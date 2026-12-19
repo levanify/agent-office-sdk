@@ -3,6 +3,7 @@ import { refuse, type Refusal } from '@office/core'
 import { BrokenXml, NotAnOfficeFile } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { readDocument } from './read-document.ts'
+import { shownDoc } from './shown-doc.ts'
 import { saveSnapshot } from './snapshot.ts'
 import { writeDocument, type PageOf } from './write-document.ts'
 
@@ -26,5 +27,5 @@ const notCurrent = (doc: DocReader): readonly NotCurrent[] => doc.margin.links.f
 export function writeOffice(doc: DocReader, { copy, format, pageOf, cut, title }: { readonly copy: 'full' | 'clean' | 'numbers'; readonly format: 'office' | 'csv'; readonly place: string | undefined; readonly pageOf?: PageOf; readonly cut?: PictureCutter; readonly title?: string }): Left | Refusal {
   if (format === 'csv') return refuse('invalid', 'A document cannot be a csv file. Ask for office, pdf or png')
   const { bytes, macros } = writeDocument(doc, { copy: copy === 'full' ? 'full' : 'clean', ...(pageOf === undefined ? {} : { pageOf }), ...(cut === undefined ? {} : { cut }), ...(title === undefined ? {} : { title }) })
-  return { bytes, ...(macros ? { type: 'application/vnd.ms-word.document.macroEnabled.12', ending: 'docm' } : { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ending: 'docx' }), notCurrent: notCurrent(doc) }
+  return { bytes, ...(macros ? { type: 'application/vnd.ms-word.document.macroEnabled.12', ending: 'docm' } : { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ending: 'docx' }), notCurrent: notCurrent(copy === 'full' ? doc : shownDoc(doc, { comments: false }).doc) }
 }

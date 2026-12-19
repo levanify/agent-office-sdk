@@ -27,7 +27,7 @@ function beforeIt(after: DeckReader, undo: readonly StoredEdit[]): Deck | undefi
   }
   return before
 }
-const ofNotes = (deck: DeckReader, path: string): boolean => /notesSlide\+xml$/.test(deck.part(path)?.type ?? '')
+const ofNotes = (deck: DeckReader, path: string): boolean => deck.part(path)?.type.endsWith('notesSlide+xml') === true
 function slidesNamed(changes: readonly DeckChange[], before: DeckReader, after: DeckReader): ReadonlySet<string> | undefined {
   const named = new Set<string>(), hidden = (path: string): boolean => ofNotes(before, path) || ofNotes(after, path)
   for (const c of changes) {

@@ -12,6 +12,7 @@ import { inheritedStyle } from '../model/inherited-style.ts'
 import type { Recording } from './recording.ts'
 import { missing, saysNo } from './refusing.ts'
 import { coming, Touches } from './touching.ts'
+import type { MayGo } from './links-may-go.ts'
 import { whyNotWrite, type Spot, type WriteReason } from './writing.ts'
 
 export interface LinkSpot extends Spot { readonly sheet: SheetId }
@@ -19,7 +20,7 @@ export function spotOfLink(at: string): LinkSpot | undefined {
   const named = readAreaName(at)
   return named?.rows === undefined || named.columns === undefined || named.rows.from !== named.rows.to || named.columns.from !== named.columns.to ? undefined : { sheet: SheetId.parse(named.sheet), row: named.rows.from, column: named.columns.from }
 }
-export function whyNotLinked(book: WorkbookReader, links: readonly Pick<Link, 'at'>[], linksMayGo: boolean): Refusal<WriteReason> | undefined {
+export function whyNotLinked(book: WorkbookReader, links: readonly Pick<Link, 'at'>[], linksMayGo: MayGo): Refusal<WriteReason> | undefined {
   for (const link of links) { const at = spotOfLink(link.at), why = at === undefined ? missing('That cell') : saysNo(whyNotWrite(book, at.sheet, [at], { linksMayGo })); if (why !== undefined) return why }
   return undefined
 }

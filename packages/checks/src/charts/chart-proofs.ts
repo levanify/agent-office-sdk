@@ -30,6 +30,11 @@ function axisFaults(name: string, axis: ReadAxis, limits: Limits, seen: readonly
   if (!isRound(step)) wrong.push(`${name}: the step ${step} is not round`)
   if (limits.least === undefined && Math.abs(first.value / step - Math.round(first.value / step)) > 1e-4 + Math.abs(first.value / step) * 1e-9 && first.value > -1e308) wrong.push(`${name}: ${first.value} is not a whole number of steps of ${step}`)
   if (most - least < 1e-290 && most !== least) return wrong
+  if (!isPercent && limits.least === undefined && limits.most === undefined) {
+    const isBelow = least < 0 && most <= 0, [close, distant] = isBelow ? [-most, -least] : [least, most], start = isBelow ? -scale.high : scale.low, share = close / distant, equal = distant - close <= distant * 1e-9
+    if (close >= 0 && (equal || share < 0.8333) && Math.abs(start) > distant * 1e-6) wrong.push(`${name}: it should begin at zero, for ${least} to ${most}, and runs from ${scale.low} to ${scale.high}`)
+    if (close >= 0 && distant - close > distant * 1e-6 && share > 0.8334 && start <= distant * 1e-6) wrong.push(`${name}: it should not begin at zero, for ${least} to ${most}`)
+  }
   if (lines.length > 12) wrong.push(`${name}: ${lines.length} lines`)
   if (length >= 150 && lines.length < 3 && limits.least === undefined && limits.most === undefined) wrong.push(`${name}: only ${lines.length} lines on ${Math.round(length)} points`)
   if (length >= 150 && !isPercent && limits.least === undefined && limits.most === undefined && Number.isFinite(span) && most - least > Math.abs(most) * 1e-6 && most / 4 - Math.min(0, least) / 4 < span / 4 * 0.4) wrong.push(`${name}: ${least} to ${most} fills little of ${scale.low} to ${scale.high}`)
@@ -37,19 +42,30 @@ function axisFaults(name: string, axis: ReadAxis, limits: Limits, seen: readonly
 }
 
 const stackedKinds: ReadonlySet<string> = new Set(['stacked_column', 'percent_column', 'stacked_bar', 'percent_bar', 'stacked_area', 'percent_area'])
-interface Part { readonly from: number; readonly to: number; readonly value: number }
+interface Part { readonly from: number; readonly to: number; readonly value: number; readonly silent: boolean }
 type Parts = readonly (Part | 'gap' | 'passed')[]
-const said = (v: Cell, { blanks }: Drawing, bars: boolean): number | 'gap' | 'passed' => (typeof v === 'number' ? v : v === 'error' ? (bars ? 'gap' : 'passed') : blanks === 'zero' ? 0 : blanks === 'joined' && !bars ? 'passed' : 'gap')
+type Told = number | 'gap' | 'passed' | 'silent zero'
+function said(v: Cell, { blanks, kind }: Drawing, bars: boolean): Told {
+  if (typeof v === 'number') return v
+  const failed = v === 'error', stacked = stackedKinds.has(kind)
+  if (bars) return blanks !== 'zero' || (failed && !stacked) ? 'gap' : failed ? 'silent zero' : 0
+  if (kind.endsWith('area')) return blanks === 'gap' && !stacked ? 'gap' : failed ? 'silent zero' : 0
+  return failed || blanks === 'joined' ? 'passed' : blanks === 'zero' ? 0 : 'gap'
+}
+function errorLabels(d: Drawing, seen: Seen, y: Measured): readonly string[] {
+  const told = seen.texts.filter((t) => t.text === '#N/A').length, list = d.kind === 'combo' ? d.series.slice(0, 1) : /(column|bar)$/.test(d.kind) && (!stackedKinds.has(d.kind) || d.blanks === 'zero') ? d.series : [], most = list.flat().filter((v) => v === 'error').length
+  return told > most || (told < most && d.values.log === undefined && y.low <= 0 && y.high >= 0) ? [`${told} labels say #N/A, and ${most} bars are errors`] : []
+}
 function partsOf(d: Drawing, bars: boolean): readonly Parts[] {
   const stacked = stackedKinds.has(d.kind), percent = d.kind.startsWith('percent'), out: (Part | 'gap' | 'passed')[][] = d.series.map(() => [])
   for (let row = 0; row < d.rows; row++) {
-    const cells = d.series.map((s) => said(s[row] ?? null, d, bars)), big = Math.max(...cells.map((v) => (typeof v === 'number' ? Math.abs(v) : 0)), 5e-324), whole = percent ? cells.reduce<number>((sum, v) => sum + (typeof v === 'number' ? Math.abs(v) / big : 0), 0) : 1
+    const told = d.series.map((s) => said(s[row] ?? null, d, bars)), cells = told.map((v) => (v === 'silent zero' ? 0 : v)), big = Math.max(...cells.map((v) => (typeof v === 'number' ? Math.abs(v) : 0)), 5e-324), whole = percent ? cells.reduce<number>((sum, v) => sum + (typeof v === 'number' ? Math.abs(v) / big : 0), 0) : 1
     let up = 0, down = 0
     for (const [i, v] of cells.entries()) {
       if (typeof v === 'string') { out[i]?.push(v); continue }
       const size = percent ? (whole === 0 ? 0 : v / big / whole) : v, below = bars && size < 0, from = !stacked ? 0 : below ? down : up, to = from + size
       if (below) down = to; else up = to
-      out[i]?.push({ from, to, value: v })
+      out[i]?.push({ from, to, value: v, silent: told[i] === 'silent zero' })
     }
   }
   return out
@@ -82,7 +98,7 @@ function barFaults({ d, seen, frame, flat, scales, along }: Sheet, only: readonl
         if (bar !== undefined) { across = flat ? bar.y + bar.height / 2 : bar.x + bar.width / 2; loose = 0 }
         if (bar === undefined && Math.abs(a - b) > near) wrong.push(`the bar of ${p.value} in row ${row + 1} of series ${i + 1} should reach from ${a} to ${b}`)
       }
-      if (!hidden || middle(scale.place(p.to), scale.place(scale.low), scale.place(scale.high))) marks.push({ value: p.value, sure: sure && !hidden, loose, at: flat ? { x: b, y: across } : { x: across, y: b } })
+      if (!p.silent && (!hidden || middle(scale.place(p.to), scale.place(scale.low), scale.place(scale.high)))) marks.push({ value: p.value, sure: sure && !hidden, loose, at: flat ? { x: b, y: across } : { x: across, y: b } })
     }
     const most = wanted.filter(({ a, b }) => Math.abs(a - b) > 0.005).length
     if (own.length > most) wrong.push(`${own.length} bars of series ${i + 1}, and ${most} numbers`)
@@ -107,7 +123,7 @@ function areaFaults({ d, seen, scales, along }: Sheet, i: number): { readonly wr
   if (scale === undefined) return { wrong, marks: [] }
   for (const [row, p] of parts.entries()) if (p === 'gap' || (typeof p !== 'string' && log !== undefined && p.to <= 0)) runs.push([]); else if (p !== 'passed') runs.at(-1)?.push({ row, p })
   const wanted = runs.filter((r) => r.length > 0), drawn = seen.paths.filter((p) => p.fill === colourOf(i)).flatMap((p) => corners(p.path)), base = scale.place(Math.min(scale.high, Math.max(scale.low, log === undefined ? 0 : scale.low)))
-  const marks = wanted.flat().map(({ row, p }) => ({ value: p.value, at: { x: along(row), y: scale.place(p.to) }, sure: p.to > scale.low && p.to < scale.high && Math.abs(scale.place(p.to) - scale.place(Math.max(scale.low, p.from))) > 1 }))
+  const marks = wanted.flat().filter(({ p }) => !p.silent).map(({ row, p }) => ({ value: p.value, at: { x: along(row), y: scale.place(p.to) }, sure: p.to > scale.low && p.to < scale.high && Math.abs(scale.place(p.to) - scale.place(Math.max(scale.low, p.from))) > 1 }))
   if (wanted.length !== drawn.length) return { wrong: [`area ${i + 1} has ${drawn.length} pieces, and not ${wanted.length}`], marks }
   for (const [n, run] of wanted.entries()) {
     const path = drawn[n] ?? [], half = path.length / 2
@@ -129,7 +145,7 @@ function measuredFaults(d: Drawing, seen: Seen, frame: Frame, share: number): { 
   if (y === undefined || (dots && x === undefined) || (d.kind === 'combo' && d.second && z === undefined)) return { wrong, measured: false }
   const bars = d.kind === 'column' || d.kind === 'bar' || /_(column|bar)$/.test(d.kind), parts = partsOf(d, bars), fits = (log: number | undefined) => (v: number): boolean => log === undefined || v > 0
   const along = (row: number): number => { const at = (row + 0.5) / d.rows, turned = d.turnedRound ? 1 - at : at; return flat ? bottom - turned * frame.height : frame.x + turned * frame.width }
-  const scales = d.series.map((_, i) => (d.kind === 'combo' && i === 1 && d.second ? z : y)), sheet: Sheet = { d, seen, frame, flat, scales, along, widest: Math.min(frame.width, frame.height) / 8 * share / 100 }, reach = (some: readonly Parts[], isLine: boolean): readonly number[] => some.flat().flatMap((p) => (typeof p === 'string' ? [] : isLine ? [p.to] : d.values.log === undefined ? [p.from, p.to] : [p.to])).filter(fits(d.values.log))
+  const scales = d.series.map((_, i) => (d.kind === 'combo' && i === 1 && d.second ? z : y)), sheet: Sheet = { d, seen, frame, flat, scales, along, widest: Math.min(frame.width, frame.height) / 8 * share / 100 }, reach = (some: readonly Parts[]): readonly number[] => some.flat().flatMap((p) => (typeof p === 'string' ? [] : [p.to])).filter(fits(d.values.log))
   if (dots) {
     const points = d.series.map((s, i) => s.map((v, row) => ({ v: said(v, d, false), x: d.x[i]?.[row] ?? 0, row }))), kept = points.flat().filter((p) => typeof p.v === 'number')
     wrong.push(...axisFaults('y', yAxis, d.values, kept.flatMap((p) => (typeof p.v === 'number' ? [p.v] : [])).filter(fits(d.values.log)), y, frame.height, false), ...axisFaults('x', xAxis, d.across, kept.map((p) => p.x).filter(fits(d.across.log)), x ?? y, 0, false))
@@ -140,11 +156,11 @@ function measuredFaults(d: Drawing, seen: Seen, frame: Frame, share: number): { 
   const lineAt = (i: number): readonly (Spot | 'gap')[] => (partsOf(d, false)[i] ?? []).flatMap((p, row): readonly (Spot | 'gap')[] => (p === 'passed' ? [] : p === 'gap' || ((i === 0 || !d.second || d.kind !== 'combo') && !fits(d.values.log)(p.to)) ? ['gap'] : [{ x: d.kind === 'combo' && d.second ? frame.x + (row + 0.5) / d.rows * frame.width : along(row), y: (scales[i] ?? y).place(p.to), value: p.value}]))
   if (d.kind === 'combo') {
     const first = partsOf(d, true).slice(0, 1), second = partsOf(d, false).slice(1), column = barFaults(sheet, [0]), line = lineFaults('line', sheet, 1, lineAt(1))
-    wrong.push(...axisFaults('y', yAxis, d.values, [...reach(first, false), ...(d.second ? [] : reach(second, true))], y, frame.height, false), ...(z === undefined || !d.second ? [] : axisFaults('z', zAxis, {}, second.flat().flatMap((p) => (typeof p === 'string' ? [] : [p.to])), z, frame.height, false)), ...column.wrong, ...line.wrong)
+    wrong.push(...axisFaults('y', yAxis, d.values, [...reach(first), ...(d.second ? [] : reach(second))], y, frame.height, false), ...(z === undefined || !d.second ? [] : axisFaults('z', zAxis, {}, second.flat().flatMap((p) => (typeof p === 'string' ? [] : [p.to])), z, frame.height, false)), ...column.wrong, ...line.wrong)
     return { wrong: [...wrong, ...labelFaults(seen, [...column.marks, ...line.marks], (t, at) => Math.abs(t.x - at.x) > t.width / 2 + 10)], measured: true }
   }
-  wrong.push(...axisFaults('y', yAxis, d.values, reach(parts, d.kind === 'line'), y, flat ? frame.width / 3 : frame.height, percent))
-  if (!percent && d.kind !== 'line' && d.values.least === undefined && d.values.most === undefined && d.values.log === undefined && (y.low > Math.abs(y.high) * 1e-6 || y.high < -Math.abs(y.low) * 1e-6)) wrong.push(`the axis runs from ${y.low} to ${y.high}, without zero`)
+  wrong.push(...axisFaults('y', yAxis, d.values, reach(parts), y, flat ? frame.width / 3 : frame.height, percent))
+  wrong.push(...errorLabels(d, seen, y))
   const all = d.series.map((_, i) => (bars ? barFaults(sheet, [i]) : areas ? areaFaults(sheet, i) : lineFaults('line', sheet, i, lineAt(i))))
   const far = (t: DrawnText, at: Place, loose: number): boolean => (flat ? Math.abs(t.y - low - at.y) > loose + 1.5 : bars ? Math.abs(t.x - at.x) > loose + 1.5 : areas ? Math.abs(t.x - at.x) > 1.5 : (Math.abs(t.y - low - at.y) < 3 ? t.x <= at.x || t.x - at.x >= t.width / 2 + 8.5 : Math.abs(t.y - at.y) > 12 || Math.abs(t.x - at.x) > t.width / 2 + 1))
   return { wrong: [...wrong, ...all.flatMap((a) => a.wrong), ...((flat ? frame.height : frame.width) / d.rows < 5 ? [] : labelFaults(seen, all.flatMap((a) => a.marks), far))], measured: true }

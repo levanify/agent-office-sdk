@@ -2,6 +2,8 @@ import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
 import { z } from 'zod'
 import { hereOf, spotsIn } from '../../changing/edit-parts.ts'
 import { CellAddress, LinksMayGo, RangeAddress } from '../../changing/inputs.ts'
+import { mayGo } from '../../changing/cited-again.ts'
+import { MayGo } from '../../changing/links-may-go.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
 import { partsArrive } from '../../changing/parts-arrive.ts'
 import { linksGo } from '../../changing/links-go.ts'
@@ -19,16 +21,16 @@ import { undoable } from '../undo/put-back.ts'
 export const moveCells = defineEdit<WorkbookReader, Workbook>()({
   name: 'moveCells', version: 1, role: 'editor', says: 'Move cells, as cut and paste does. Formulas that use them follow them',
   input: z.strictObject({ from: RangeAddress, to: CellAddress, linksMayGo: LinksMayGo }),
-  stored: record({ from: SheetId, area: Area, to: SheetId, row: RowKey, column: ColumnKey, linksMayGo: z.boolean().optional() }),
+  stored: record({ from: SheetId, area: Area, to: SheetId, row: RowKey, column: ColumnKey, linksMayGo: MayGo.optional() }),
   refuses: ['deleted', 'not_allowed', 'unsupported', 'falls_off', 'would_split', 'heading', 'pivot', 'everything', 'part_of_array', 'part_of_sensitivity', 'covered', 'linked', 'unconfirmed', 'missing_number', 'in_the_way'],
-  resolve: (book, { from, to, linksMayGo }) => {
+  resolve: (book, { from, to, linksMayGo }, { later }) => {
     const source = locate(book, from), target = locateCell(book, to)
     if (isRefusal(source)) return source
     if (isRefusal(target)) return target
     if (source.whole !== 'cells' && source.whole !== 'sheet') return refuse('invalid', 'Name the cells to move, such as Revenue!A1:C9. To move whole rows, insert empty ones, move the cells and delete the old rows')
     const { rows, columns } = sizeOf(source.box), end = { row: target.box.fromRow + rows - 1, column: target.box.fromColumn + columns - 1 }
     if (end.row > mostRows || end.column > mostColumns) return refuse('invalid', 'The cells do not fit there')
-    return { from: source.sheet.id, area: source.area, to: target.sheet.id, row: target.area.fromRow, column: target.area.fromColumn, ...(linksMayGo === true ? { linksMayGo } : {}) }
+    return { from: source.sheet.id, area: source.area, to: target.sheet.id, row: target.area.fromRow, column: target.area.fromColumn, ...mayGo(book, linksMayGo, [{ sheet: target.sheet, box: { fromRow: target.box.fromRow, fromColumn: target.box.fromColumn, toRow: end.row, toColumn: end.column } }], later) }
   },
   check: (book, { from, area, to, row, column, linksMayGo }) => {
     const here = hereOf(book, from, area), there = hereOf(book, to, { fromRow: row, toRow: row, fromColumn: column, toColumn: column })

@@ -3,6 +3,7 @@ import { seededNumbers } from '@office/draw'
 import { checkPackage, OfficePackage } from '@office/ooxml'
 import { RandomEdits } from './random-edits.ts'
 import { runEdits } from './run-edits.ts'
+import { leftUnsaid } from './said-and-done.ts'
 import { contextFrom } from './sample-document.ts'
 import { notTrueAnyMore } from './still-true.ts'
 
@@ -23,6 +24,8 @@ export function runChain(seed: number, length: number, start: Uint8Array, seen: 
     if (ran.wrong !== undefined) return wrong(ran.wrong)
     const faults = checkPackage(OfficePackage.open(ran.file))
     if (faults.length > 0) return wrong(`The file has faults: ${JSON.stringify(faults.slice(0, 3))}`)
+    const silent = leftUnsaid(doc.open(last), doc.open(ran.after), ran.recorded)
+    if (silent.length > 0) return wrong(`The change does not name every place: ${silent.slice(0, 5).join(', ')}`)
     const told = changeFor(ran.recorded, 'viewer', doc.open(ran.after)), untrue = notTrueAnyMore(doc.open(last), doc.open(ran.after), step, JSON.stringify(told))
     if (untrue !== undefined) return wrong(untrue)
     steps++

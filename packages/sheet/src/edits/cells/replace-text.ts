@@ -1,3 +1,5 @@
+import { mayGo } from '../../changing/cited-again.ts'
+import { MayGo } from '../../changing/links-may-go.ts'
 import { addAll } from '../../model/extremes.ts'
 import { defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
 import { z } from 'zod'
@@ -12,22 +14,22 @@ import { coming, Touches } from '../../changing/touching.ts'
 import { formulaFrom, locate } from '../../changing/where.ts'
 import { cannotCalculate, Writes, type Write } from '../../changing/writes.ts'
 import { spotName, whyNotWrite } from '../../changing/writing.ts'
+import { everyCell } from '../../model/boxes.ts'
 import { holdsCells } from '../../model/holds-cells.ts'
-import { mostColumns, mostRows, SheetId } from '../../model/ids.ts'
+import { SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
-const everyCell = { fromRow: 1, toRow: mostRows, fromColumn: 1, toColumn: mostColumns } as const
 export const replaceText = defineEdit<WorkbookReader, Workbook>()({
   name: 'replaceText', version: 1, role: 'editor', says: 'Find words in the text of cells and replace them. Numbers, notes, comments and the names of sheets stay',
   input: z.strictObject({
     find: z.string().min(1).max(10_000), replacement: z.string().max(32_767), in: z.array(RangeAddress).min(1).max(500).optional().describe('Sheets or cells. Left out means the whole workbook'),
     matchCase: z.boolean().default(true), wholeWords: z.boolean().default(false), formulas: z.enum(['change', 'leave']).optional().describe('What happens to formulas that hold the words. Without this, they make the edit stop'), linksMayGo: LinksMayGo,
   }),
-  stored: record({ sheets: listOf(record({ sheet: SheetId, writes: Writes })), linksMayGo: z.boolean().optional() }),
+  stored: record({ sheets: listOf(record({ sheet: SheetId, writes: Writes })), linksMayGo: MayGo.optional() }),
   refuses: ['deleted', 'not_allowed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'unsupported', 'would_change_formulas'],
-  resolve: (book, { find, replacement, in: places, matchCase, wholeWords, formulas, linksMayGo }) => {
+  resolve: (book, { find, replacement, in: places, matchCase, wholeWords, formulas, linksMayGo }, { later }) => {
     const where: Here[] = [], sheets = new Map<SheetId, Map<string, Write>>(), inFormulas: string[] = [], finding = { find, matchCase, wholeWords }
     for (const place of places ?? []) { const found = locate(book, place); if (isRefusal(found)) return found; where.push(found) }
     if (places === undefined) addAll(where, book.sheets.filter((sheet) => holdsCells(book, sheet)).map((sheet) => ({ sheet, box: everyCell })))
@@ -54,7 +56,7 @@ export const replaceText = defineEdit<WorkbookReader, Workbook>()({
     if (inFormulas.length > 0 && formulas === undefined) return refuse('would_change_formulas', `${inFormulas.length} formulas hold "${find}", such as ${inFormulas[0] ?? ''}. Add "formulas": "leave" to change only text, or "formulas": "change" to change them too`)
     const list = [...sheets].flatMap(([sheet, writes]) => (writes.size === 0 ? [] : [{ sheet, writes: [...writes.values()] }]))
     if (list.length === 0) return refuse('invalid', `"${find}" is in no text ${places === undefined ? 'in this workbook' : 'in those cells'}`)
-    return { sheets: list, ...(linksMayGo === true ? { linksMayGo } : {}) }
+    return { sheets: list, ...mayGo(book, linksMayGo, where, later) }
   },
   check: (book, { sheets, linksMayGo }) => {
     for (const { sheet, writes } of sheets) { const why = saysNo(whyNotWrite(book, sheet, writes, { linksMayGo })); if (why !== undefined) return why }

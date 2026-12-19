@@ -1,7 +1,7 @@
 import type { Frame, Instruction } from '../model/drawing.ts'
 import { rectangle } from '../text/draw-line.ts'
 import type { Group } from './chart-spec.ts'
-import { stackOf, type Blanks } from './chart-scales.ts'
+import { isError, stackOf, type Blanks } from './chart-scales.ts'
 import type { Asked } from './draw-data-labels.ts'
 import type { LookPainter } from './paint-looks.ts'
 import { strokeOf } from './paint-looks.ts'
@@ -11,7 +11,7 @@ import { themeShade } from './theme-colours.ts'
 
 export interface Mark { readonly series: number; readonly row: number; readonly place: (place: string) => Asked; readonly usual: string }
 export interface Drawn { readonly instructions: readonly Instruction[]; readonly marks: readonly Mark[] }
-const space = 3, unseen = 1e-6
+const space = 3, unseen = 1e-6, nothing = { from: 0, to: 0 } as const
 function barLabel({ x, y, width, height }: Frame, flat: boolean, forward: boolean, place: string): Asked {
   const middleX = x + width / 2, middleY = y + height / 2
   if (place === 'ctr') return { x: middleX, y: middleY, across: 'middle', down: 'middle' }
@@ -30,14 +30,14 @@ export function drawBars(group: Group, keys: readonly number[], plot: PlotSpace,
     const painted = looksOf(s, group.varied && only, looks.theme), inverted = s.kept.find((e) => e.name === 'c:invertIfNegative')?.attributes['val'] === '1'
     let before: { readonly along: number; readonly up: number } | undefined
     for (const [row, key] of keys.entries()) {
-      const bar = stacks.get(s.number)?.[row], centre = categories.centre(row)
-      if (bar === undefined || Number.isNaN(centre) || (scale.log && bar.to <= 0)) { before = undefined; continue }
-      const from = stacked ? scale.place(held(bar.from)) : side.x.stands, to = scale.place(held(bar.to)), start = centre + flipped * (-total / 2 + (stacked ? 0 : i * wide * (1 - overlap))), a = at(plot, start, from), b = at(plot, start + flipped * wide, to)
+      const known = stacks.get(s.number)?.[row] ?? 'gap', centre = categories.centre(row), failed = known === 'gap' && !stacked && isError(s.values, row, blanks), bar = failed ? nothing : known
+      if (typeof bar === 'string' || Number.isNaN(centre) || (scale.log && bar.to <= 0)) { before = undefined; continue }
+      const from = stacked || failed ? scale.place(held(bar.from)) : side.x.stands, to = scale.place(held(bar.to)), start = centre + flipped * (-total / 2 + (stacked ? 0 : i * wide * (1 - overlap))), a = at(plot, start, from), b = at(plot, start + flipped * wide, to)
       const frame = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) }, { look, usual } = painted.point(key, row), forward = to === from ? (bar.to >= bar.from) !== side.y.axis.backwards : to > from
       if (joins !== undefined && stacked && before !== undefined) { const p = at(plot, before.along, before.up), q = at(plot, start, to), stroke = strokeOf(joins.children.find((c) => typeof c !== 'string'), looks.theme, { line: themeShade('tx1', looks.theme) }); if (stroke !== undefined) instructions.push({ kind: 'path', path: `M${p.x} ${p.y}L${q.x} ${q.y}`, stroke }) }
       before = { along: start + flipped * wide, up: to }
       if (frame.width > 0 && frame.height > 0) instructions.push(...looks.shape(rectangle(frame.x, frame.y, frame.width, frame.height), frame, inverted && bar.to < bar.from ? undefined : look, inverted && bar.to < bar.from ? { fill: themeShade('bg1', looks.theme), line: usual } : { fill: usual }))
-      if (centre >= 0 && centre <= 1 && (Math.abs(to - from) > unseen || shows(bar.to))) marks.push({ series: s.number, row, usual: stacked ? 'ctr' : 'outEnd', place: (place) => barLabel(frame, plot.flat, forward, place) })
+      if (centre >= 0 && centre <= 1 && (Math.abs(to - from) > unseen || failed || shows(bar.to))) marks.push({ series: s.number, row, usual: stacked ? 'ctr' : 'outEnd', place: (place) => barLabel(frame, plot.flat, forward, place) })
     }
   }
   return { instructions, marks }

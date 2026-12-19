@@ -4,6 +4,8 @@ import { calculatorOf } from '../../calculator/calculate.ts'
 import { hereOf, within } from '../../changing/edit-parts.ts'
 import { CellAddress, LinksMayGo } from '../../changing/inputs.ts'
 import { amount } from '../../changing/lasting.ts'
+import { mayGo } from '../../changing/cited-again.ts'
+import { MayGo } from '../../changing/links-may-go.ts'
 import { putWrites } from '../../changing/put-writes.ts'
 import { saysNo } from '../../changing/refusing.ts'
 import { seekZero } from '../../changing/seeking.ts'
@@ -26,9 +28,9 @@ export const goalSeek = defineEdit<WorkbookReader, Workbook>()({
     close: z.number().positive().optional().describe('How far from the wanted value is still fine. Left out, a millionth of it'),
     from: z.number().optional().describe('The lowest number to try'), to: z.number().optional().describe('The highest number to try'), tries: z.int().min(1).max(1_000).optional().describe('Left out, 200'), linksMayGo: LinksMayGo,
   }),
-  stored: record({ input: Cell, found: Amount, result: Cell, wanted: Amount, linksMayGo: z.boolean().optional() }),
+  stored: record({ input: Cell, found: Amount, result: Cell, wanted: Amount, linksMayGo: MayGo.optional() }),
   refuses: ['deleted', 'not_allowed', 'part_of_array', 'part_of_sensitivity', 'covered', 'pivot', 'linked', 'not_connected', 'unknown_number', 'not_found'],
-  resolve: (book, { result, wanted, input, close = Math.max(1e-9, Math.abs(wanted) * 1e-6), from = Number.NEGATIVE_INFINITY, to = Number.POSITIVE_INFINITY, tries = 200, linksMayGo }, { leaveToServer }) => {
+  resolve: (book, { result, wanted, input, close = Math.max(1e-9, Math.abs(wanted) * 1e-6), from = Number.NEGATIVE_INFINITY, to = Number.POSITIVE_INFINITY, tries = 200, linksMayGo }, { leaveToServer, later }) => {
     const goal = locateCell(book, result), source = locateCell(book, input), calculator = calculatorOf(book)
     if (isRefusal(goal)) return goal
     if (isRefusal(source)) return source
@@ -49,7 +51,7 @@ export const goalSeek = defineEdit<WorkbookReader, Workbook>()({
     if (sought === 'apart') return refuse('not_connected', `${name} does not use ${spotName(source.sheet, into)}, so changing that cell changes nothing`)
     if (!sought.found && unknown.size > 0) return refuse('unknown_number', `${name} needs a cell that is out of date, may be old, or has no number yet. Such numbers have to be calculated first, in Excel or with recalculate`)
     if (!sought.found) return refuse('not_found', Number.isFinite(sought.gap) ? `After ${sought.tries} tries the closest is ${sought.input}, which gives ${sought.gap + wanted} and not ${wanted}. That does not prove that there is no answer. Try another start, or set "from" and "to"` : `None of ${sought.tries} tries gave a number. That does not prove that there is no answer. Start from another number, or set "from" and "to"`)
-    return { input: into, found: amount(sought.input === 0 ? 0 : sought.input), result: at, wanted: amount(wanted), ...(linksMayGo === true ? { linksMayGo } : {}) }
+    return { input: into, found: amount(sought.input === 0 ? 0 : sought.input), result: at, wanted: amount(wanted), ...mayGo(book, linksMayGo, [source], later) }
   },
   check: (book, { input, linksMayGo }) => within(hereOf(book, input.sheet, areaOf(input)), 'The input', () => saysNo(whyNotWrite(book, input.sheet, [input], { linksMayGo }))),
   touches: (book, { input, found, result }) => {

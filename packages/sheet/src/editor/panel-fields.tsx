@@ -3,10 +3,14 @@ import type { RawEdit } from '@office/core'
 import { usePart, useRead } from '@office/draw/editor'
 import { columnLetters, quotedSheet } from '../model/address.ts'
 import type { SheetId } from '../model/ids.ts'
-import type { SheetView } from './sheet-view.ts'
+import type { Begun, SheetView } from './sheet-view.ts'
 import { oneCell, type Spot } from './states/choosing.ts'
 
 export interface Open { readonly view: SheetView }
+export function useBegun(initialView: SheetView): Begun {
+  const [begun] = useState(() => initialView.begun)
+  return begun
+}
 export function useEditAsOpened(initialView: SheetView): (edits: readonly RawEdit[], says: string) => boolean {
   const [begun, setBegun] = useState(() => initialView.begun)
   return (edits, says) => { setBegun(initialView.begun); return initialView.edit(edits, says, begun) }

@@ -58,7 +58,7 @@ Code that an agent wrote runs in `sandbox-exec`, which belongs to macOS. Apple c
 
 ### The nightly run
 
-`pnpm nightly --list` names every step, how long it may take, and what it needs. It holds the long random chains of which the test suite runs only a few: sheets, documents with one and with two authors, and charts. Each night takes new seeds from the date, and a report names the seed, so a failure can be repeated. It also holds the checks that look at the real editors in Chrome: the drawn letters, frames and counts of a spreadsheet, typing compared with a text field of Chrome, and the width of the toolbars.
+`pnpm nightly --list` names every step and what it needs. It holds the long random chains of which the test suite runs only a few: sheets, documents with one and with two authors, and charts. Each night takes new seeds from the date, and a report names the seed, so a failure can be repeated. It also holds the checks that look at the real editors in Chrome: the drawn letters, frames and counts of a spreadsheet, typing compared with a text field of Chrome, and the width of the toolbars.
 
 A step that needs something that is not there is named as not decided. It never counts as passed.
 

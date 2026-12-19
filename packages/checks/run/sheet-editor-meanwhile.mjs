@@ -142,12 +142,16 @@ export function meanwhileChecks({ test, open, mod }) {
       await seed(page, [['Sheet1!A1', 1], ['Sheet1!A2', 2], ['Sheet1!C2', 3]]); let now = await drag(true)
       test(now.join() === '1,,900' && await asked(page) !== '', `A copy does not cover it: ${now}, "${await asked(page)}"`); if (await asked(page) !== '') await press(page, 'Close')
       now = await drag(false); const title = await asked(page); test(now.join() === '1,,901' && title !== '', `A move does not either: ${now}, "${title}"`)
-      if (title !== '') { await other(page, typed('Sheet1!C2', 902)); await press(page, await page.locator('dialog[open]').getByRole('button', { name: 'Do it anyway', exact: true }).count() > 0 ? 'Do it anyway' : 'Close'); await settled(page); test(await cell(page, 'Sheet1', 2, 3) === 902 && await asked(page) !== '', `"Do it anyway" holds for what stood there when it was asked: ${await cell(page, 'Sheet1', 2, 3)}, "${await asked(page)}"`) }
     }],
     ['S07 a cell changes while the browser asks about the clipboard', async (page) => {
       await seed(page, [['Sheet1!B2', 1], ['Sheet1!B3', 2]]); await page.evaluate(() => navigator.clipboard.writeText('55\n56')); await slow(page, 'read'); await goTo(page, 'B2'); await page.keyboard.press('Shift+F10'); await page.getByRole('menuitem', { name: 'Paste', exact: true }).click()
       await other(page, typed('Sheet1!B3', 900)); await allow(page); await settled(page)
       const now = [await cell(page, 'Sheet1', 2, 2), await cell(page, 'Sheet1', 3, 2)]; test(now.join() === '1,900' && await asked(page) !== '', `The number of the other person stays: ${now}, "${await asked(page)}"`)
+    }],
+    ['S05 a cell changes while the question about it is open', async (page) => {
+      await seed(page, [['Sheet1!A1', 1], ['Sheet1!B1', 2]]); await goTo(page, 'A1:B1'); await page.getByRole('button', { name: 'Merge cells', exact: true }).click(); await page.waitForTimeout(80)
+      const title = await asked(page); await other(page, typed('Sheet1!B1', 900)); await page.waitForTimeout(60); await press(page, 'Do it anyway'); await settled(page)
+      test(title !== '' && await cell(page, 'Sheet1', 1, 2) === 900 && await asked(page) !== '', `"Do it anyway" holds for what stood there when it was asked: "${title}", ${await cell(page, 'Sheet1', 1, 2)}, "${await asked(page)}"`)
     }],
     ['S17 a cell changes while a dialog that writes it is open', async (page) => {
       await seed(page, [['Sheet1!A1', 3], ['Sheet1!B1', '=A1*2']]); await goTo(page, 'B1'); await command(page, 'Data', 'Find an input for a result'); const field = (name) => page.locator('dialog[open]').getByLabel(name)

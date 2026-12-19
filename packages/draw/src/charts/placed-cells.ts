@@ -4,6 +4,7 @@ import { financeAgain } from './change-finance.ts'
 import { dotsOf, linesOf, makeChart, rowsOf, type Chart } from './chart.ts'
 import type { ChartSpec, Data, Dots, Labels, Line, Name, Plot, RowLabels, Title, Value } from './chart-spec.ts'
 import { settled } from './derived.ts'
+import { withNothingCut, withPlot } from './from-zero.ts'
 import type { CellBlock } from './has-charts.ts'
 import { niceFormat, type House } from './defaults.ts'
 import { withFollowedFormats } from './followed-formats.ts'
@@ -133,7 +134,7 @@ function emptied(spec: ChartSpec): ChartSpec {
 export function withCells(chart: Chart, cells: CellsAt, house: House, opening = false): FromCells {
   const placed = new Placed(cells), spec = titled(chart.spec, placed), rows = rowsOf(spec), { finance } = spec
   const done = (next: Chart | { readonly message: string }): FromCells => {
-    if (!('message' in next)) { const followed = withFollowedFormats(chart.spec, next.spec), again = followed === next.spec ? next : makeChart(followed); return { chart: isRefusal(again) ? next : again, broken: undefined } }
+    if (!('message' in next)) { const followed = withFollowedFormats(chart.spec, next.spec), again = followed === next.spec ? next : makeChart(followed); const whole = withPlot(isRefusal(again) ? next : again, withNothingCut); return { chart: isRefusal(whole) ? next : whole, broken: undefined } }
     const bare = settled(emptied(spec))
     return { chart: isRefusal(bare) ? chart : bare, broken: next.message }
   }

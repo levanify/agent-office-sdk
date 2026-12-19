@@ -6,6 +6,7 @@ import type { DocReader } from './doc.ts'
 import { paragraphsIn } from './flow.ts'
 import { BlockId, markOf } from './ids.ts'
 import { keptBlocks, keptXml, markOfTree, type Step } from './steps.ts'
+import { columnLetters, isCovered, seatOfCell, startOf } from './table-grid.ts'
 import { idOf, valueOf } from './tree.ts'
 
 export const At = z.string().min(1).max(2_000).describe('Such as "paragraph 12", "table 2 B3", "Results > Margin, paragraph 2", a heading, "footnote 1", or an ID that a reply gave')
@@ -22,9 +23,20 @@ export type Where = z.infer<typeof Where>
 export type Invalid = Refusal<'invalid'>
 
 export interface FoundBlock { readonly id: BlockId; readonly element: Element; readonly spot: Spot }
+function coveredAt(doc: DocReader, id: BlockId, address: string): Invalid | undefined {
+  let table: Element | undefined
+  for (const e of doc.storyOf(id)?.pathTo(id) ?? []) {
+    if (e.name === 'w:tbl') table = e
+    const seat = e.name === 'w:tc' && table !== undefined ? seatOfCell(table, e) : undefined
+    if (table === undefined || seat === undefined || !isCovered(seat)) continue
+    const start = startOf(table, seat.row, seat.column), own = idOf(table)
+    return refuse('invalid', `${address} is covered by a merged cell. ${start === undefined || own === undefined ? 'Name the one that begins above it' : `Name ${describe(doc, own, table)} ${columnLetters(seat.column)}${start + 1}`}`)
+  }
+  return undefined
+}
 export function found(doc: DocReader, address: string): FoundBlock | Invalid {
   const spot = locate(doc, address), element = spot === undefined ? undefined : doc.find(spot.block)
-  if (spot !== undefined && element !== undefined) return { id: spot.block, element, spot }
+  if (spot !== undefined && element !== undefined) return coveredAt(doc, spot.block, address) ?? { id: spot.block, element, spot }
   const last = doc.blocks.at(-1)
   return refuse('invalid', `There is no "${address}", or there is more than one. This document has ${doc.blocks.findLast((b) => b.kind === 'paragraph')?.number ?? 0} paragraphs and ${doc.blocks.findLast((b) => b.kind === 'table')?.number ?? 0} tables${last === undefined ? '' : `, and ends with ${last.kind} ${last.number}`}`)
 }

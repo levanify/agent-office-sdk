@@ -7,7 +7,7 @@ import { useMoments } from '../hooks/moment.ts'
 import { useConnection } from '../hooks/use-office.ts'
 import { useWork } from '../hooks/use-work.ts'
 import { Compare } from './compare.tsx'
-import { decisionsIn, grouped, isByAgent, wordsOf, type HistoryGroup } from './history-groups.ts'
+import { canTakeBack, decisionsIn, grouped, isByAgent, wordsOf, type HistoryGroup } from './history-groups.ts'
 
 interface Shown { readonly id: string; readonly revision: number; readonly mayChange: boolean; readonly onGoTo: (place: string) => void; readonly onClose: () => void }
 interface Comparing { readonly from: number; readonly to: number | undefined; readonly title: string }
@@ -19,10 +19,8 @@ export function HistoryPanel({ id, revision, mayChange, onGoTo, onClose }: Shown
   const versions = (group: HistoryGroup): readonly MenuItem[] => [
     { says: 'See what changed', onPress: () => { setComparing({ from: group.from, to: group.to, title: `${group.by}, ${moments.ago(group.at)}` }) } },
     { says: 'Compare with the current version', off: group.to === revision, onPress: () => { setComparing({ from: group.to, to: undefined, title: `Version ${group.to} and the current one` }) } },
-    ...mayChange ? [
-      { says: group.request === undefined ? 'Take this back' : 'Take back everything this request did', icon: 'undo' as const, lineAbove: true, onPress: () => { takeBack(group.request === undefined ? group.changes.map((c) => c.id) : [group.request], group.says) } },
-      { says: 'Go back to this version', icon: 'history' as const, off: group.to === revision, onPress: () => { work.run(async () => { await finished(id); setBack({ to: group.to, seen: revisionOf(id) ?? revision }) }) } },
-    ] : [],
+    ...mayChange && group.changes.some(canTakeBack) ? [{ says: group.request === undefined ? 'Take this back' : 'Take back everything this request did', icon: 'undo' as const, lineAbove: true, onPress: () => { takeBack(group.request === undefined ? group.changes.map((c) => c.id) : [group.request], group.says) } }] : [],
+    ...mayChange ? [{ says: 'Go back to this version', icon: 'history' as const, lineAbove: !group.changes.some(canTakeBack), off: group.to === revision, onPress: () => { work.run(async () => { await finished(id); setBack({ to: group.to, seen: revisionOf(id) ?? revision }) }) } }] : [],
   ]
   return <Panel title="History" onClose={onClose}>
     <Wrong failure={work.failure} />
@@ -49,5 +47,5 @@ export function HistoryPanel({ id, revision, mayChange, onGoTo, onClose }: Shown
   </Panel>
 }
 function Part({ change, mayChange, off, onBack }: { readonly change: PastChange; readonly mayChange: boolean; readonly off: boolean; readonly onBack: () => void }): ReactNode {
-  return <li><span>{wordsOf(change.says)}{decisionsIn(change.decisions ?? []).map((says) => <small key={says}>{says}</small>)}</span>{mayChange ? <Press says="Take back" off={off} onPress={onBack} /> : null}</li>
+  return <li><span>{wordsOf(change.says)}{decisionsIn(change.decisions ?? []).map((says) => <small key={says}>{says}</small>)}</span>{mayChange && canTakeBack(change) ? <Press says="Take back" off={off} onPress={onBack} /> : null}</li>
 }

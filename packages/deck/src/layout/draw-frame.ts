@@ -1,6 +1,7 @@
-import { canDraw, drawChart, oldPictures, openChart, openNewerChart, savedNumbersOnly, type Instruction } from '@office/draw'
-import { at, child, element, elementsOf, everyElement, mapElements, textOfBytes, type Element } from '@office/ooxml'
+import { drawChart, openChart, openNewerChart, savedNumbersOnly, type Instruction } from '@office/draw'
+import { at, child, element, elementsOf, everyElement, mapElements, type Element } from '@office/ooxml'
 import { toUnits } from '../model/ids.ts'
+import { pictureOfOldObject } from '../model/old-object.ts'
 import type { ShapePosition } from '../model/position.ts'
 import { kindOfRelation, readReference } from '../model/relations.ts'
 import { chartReference, dataKind } from '../model/shapes.ts'
@@ -35,13 +36,8 @@ export function diagramGroup(shown: Element, work: PageWork): Element | undefine
 }
 export const objectPicture = (shown: Element): Element | undefined => { const data = at(shown, 'a:graphic', 'a:graphicData'); return data === undefined ? undefined : everyElement(data).find((e) => e.name === 'p:pic') }
 function oldObjectPicture(shown: Element, { width, height }: ShapePosition, of: string, { deck, around }: PageWork): readonly Instruction[] | undefined {
-  const data = at(shown, 'a:graphic', 'a:graphicData'), shape = data === undefined ? undefined : everyElement(data).find((e) => e.name === 'p:oleObj')?.attributes['spid']
-  for (const { type, target, external } of shape === undefined ? [] : deck.part(around.path)?.relations ?? []) {
-    const part = external || kindOfRelation(type) !== 'vmlDrawing' ? undefined : deck.part(target), text = part?.content.kind === 'bytes' ? textOfBytes(part.content.bytes) : '', found = oldPictures(text).find((p) => p.shape === shape), media = part?.relations.find((r) => r.id === found?.relation)?.target
-    if (found === undefined || media === undefined || !canDraw(deck.media(media)?.bytes)) continue
-    return [{ kind: 'picture', media, frame: { x: 0, y: 0, width, height }, ...(found.crop === undefined ? {} : { crop: found.crop }), ...(found.recolour.length === 0 ? {} : { recolour: found.recolour }), ...owned(of) }]
-  }
-  return undefined
+  const found = pictureOfOldObject(shown, deck, around.path)
+  return found === undefined ? undefined : [{ kind: 'picture', media: found.media, frame: { x: 0, y: 0, width, height }, ...(found.crop === undefined ? {} : { crop: found.crop }), ...(found.recolour.length === 0 ? {} : { recolour: found.recolour }), ...owned(of) }]
 }
 export function unknownFrame(shown: Element, position: ShapePosition, of: string, work: PageWork): readonly Instruction[] {
   const old = oldObjectPicture(shown, position, of, work)

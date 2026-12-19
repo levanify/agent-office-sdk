@@ -1,0 +1,97 @@
+import { createServer, type Server } from 'node:http'
+import { scheduler } from 'node:timers/promises'
+import { Client, StreamableHTTPClientTransport, type CallToolResult, type Transport } from '@modelcontextprotocol/client'
+import { AppBridge, type McpUiHostCapabilities, type McpUiHostContext } from '@modelcontextprotocol/ext-apps/app-bridge'
+import type { FrameLocator, Page } from 'playwright-core'
+import { z } from 'zod'
+import type { Caller } from '../server/test-office.ts'
+import { hostPage, sandboxPage, strictest } from './chat-pages.data.ts'
+import { freePort, type Site, type Size, type Window } from './site.ts'
+
+type Wire = NonNullable<Transport['onmessage']> extends (message: infer Message, ...more: never) => void ? Message : never
+type Asked = Parameters<NonNullable<AppBridge['oncalltool']>>[0]
+export interface Wishes {
+  readonly can?: McpUiHostCapabilities
+  readonly context?: McpUiHostContext
+  readonly size?: Size
+  readonly input?: Readonly<Record<string, unknown>>
+  readonly cancelled?: string
+  readonly twice?: boolean
+  readonly answers?: (asked: Asked, go: () => Promise<CallToolResult>) => Promise<CallToolResult>
+  readonly greets?: () => Promise<void>
+}
+export const everything: McpUiHostCapabilities = { openLinks: {}, serverTools: {}, message: { text: {} }, updateModelContext: { text: {} }, logging: {} }
+const asWire = z.custom<Wire>((given) => typeof given === 'object' && given !== null && 'jsonrpc' in given), Resource = z.object({ contents: z.array(z.object({ text: z.string(), mimeType: z.literal('text/html;profile=mcp-app'), _meta: z.looseObject({ ui: z.looseObject({}) }) })).length(1) })
+const Meta = z.looseObject({ ui: z.looseObject({ resourceUri: z.string().startsWith('ui://') }) })
+export const said = (result: CallToolResult): Readonly<Record<string, unknown>> => z.record(z.string(), z.unknown()).parse(result.structuredContent)
+
+async function serving(page: string, rules: string | undefined, port: number): Promise<Server> {
+  const server = createServer((request, response) => { response.writeHead(request.url === '/favicon.ico' ? 404 : 200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...(rules === undefined ? {} : { 'content-security-policy': rules }) }).end(page) })
+  await new Promise<void>((go) => { server.listen(port, '127.0.0.1', go) })
+  return server
+}
+
+export interface Shown extends Window {
+  readonly view: FrameLocator
+  readonly bridge: AppBridge
+  readonly asked: readonly string[]
+  readonly opened: readonly string[]
+  readonly written: readonly string[]
+  readonly calls: readonly Asked[]
+  readonly sizes: readonly { readonly width?: number | undefined; readonly height?: number | undefined }[]
+  readonly firstPicture: () => Promise<number>
+}
+
+export class ChatApp {
+  readonly client: Client
+  readonly #site: Site
+  readonly #servers: readonly Server[]
+  readonly #host: string
+  readonly html: string
+  private constructor(site: Site, client: Client, servers: readonly Server[], host: string, html: string) { this.#site = site; this.client = client; this.#servers = servers; this.#host = host; this.html = html }
+  static async connect(site: Site, who: Caller): Promise<ChatApp> {
+    const client = new Client({ name: 'a-chat-app', version: '1.0.0' }), [hostPort, sandboxPort] = [await freePort(), await freePort()], host = `http://localhost:${hostPort}`, sandbox = `http://localhost:${sandboxPort}`
+    await client.connect(new StreamableHTTPClientTransport(new URL(`${site.address}/mcp`), { requestInit: { headers: { authorization: `Bearer ${who.key}` } } }))
+    const open = (await client.listTools()).tools.find(({ name }) => name === 'open'), { contents: [page] } = Resource.parse(await client.readResource({ uri: Meta.parse(open?._meta).ui.resourceUri }))
+    return new ChatApp(site, client, [await serving(hostPage(sandbox), undefined, hostPort), await serving(sandboxPage(host), strictest, sandboxPort)], host, page?.text ?? '')
+  }
+  readonly call = async (name: string, args: Readonly<Record<string, unknown>>): Promise<CallToolResult> => await this.client.callTool({ name, arguments: { ...args } })
+  async show(input: Readonly<Record<string, unknown>>, wishes: Wishes = {}): Promise<Shown> {
+    const { can = everything, context = { theme: 'light' }, size = { width: 924, height: 1000 }, answers = (_: Asked, go: () => Promise<CallToolResult>) => go(), twice = false } = wishes
+    const window = await this.#site.window(size), { page } = window, asked: string[] = [], opened: string[] = [], written: string[] = [], calls: Asked[] = [], sizes: Shown['sizes'][number][] = []
+    page.on('request', ({ url }) => { const to = url(); if (!to.startsWith('data:') && !/\/(sandbox\.html)?$/.test(to)) asked.push(to) })
+    const result = await this.call('open', input), bridge = new AppBridge(null, { name: 'a-chat-app', version: '1.0.0' }, can, { hostContext: context }), wire = await wired(page, twice)
+    if (can.serverTools !== undefined) bridge.oncalltool = async (params) => { calls.push(params); return answers(params, async () => await this.call(params.name, params.arguments ?? {})) }
+    if (can.openLinks !== undefined) bridge.onopenlink = ({ url }) => { opened.push(url); return Promise.resolve({}) }
+    if (can.message !== undefined) bridge.onmessage = ({ content }) => { written.push(content.map((c) => (c.type === 'text' ? c.text : '')).join('')); return Promise.resolve({}) }
+    bridge.onrequestdisplaymode = async ({ mode }) => {
+      const now = context.availableDisplayModes?.includes(mode) === true ? mode : 'inline'
+      await page.evaluate(`document.body.classList.toggle('full', ${now === 'fullscreen'})`)
+      await bridge.sendHostContextChange({ displayMode: now, containerDimensions: now === 'fullscreen' ? size : {} })
+      return { mode: now }
+    }
+    bridge.onsizechange = (its) => { sizes.push(its); const most = context.containerDimensions; if (its.height !== undefined && !(most !== undefined && 'height' in most)) void page.evaluate(`document.body.classList.contains('full') || (outer.style.height = '${its.height}px')`) }
+    bridge.onsandboxready = () => { void bridge.sendSandboxResourceReady({ html: this.html, csp: { connectDomains: [], resourceDomains: [] } }) }
+    let sentAt = 0
+    bridge.oninitialized = () => {
+      const tell = async (): Promise<void> => { await wishes.greets?.(); sentAt = performance.now(); await bridge.sendToolInput({ arguments: { ...input } }); await (wishes.cancelled === undefined ? bridge.sendToolResult(result) : bridge.sendToolCancelled({ reason: wishes.cancelled })) }
+      void tell()
+    }
+    await page.goto(this.#host)
+    await page.evaluate(`document.body.className = ${JSON.stringify(context.theme ?? 'light')}; ${context.containerDimensions !== undefined && 'height' in context.containerDimensions ? `outer.style.height = '${context.containerDimensions.height}px'` : ''}`)
+    await bridge.connect(wire)
+    await page.evaluate('begin()')
+    const view = page.frameLocator('#outer').frameLocator('iframe')
+    return { ...window, view, bridge, asked, opened, written, calls, sizes, firstPicture: async () => { await view.locator('.chat-drawing').first().waitFor(); while (!z.boolean().parse(await view.locator('.chat-drawing').first().evaluate('(image) => image.complete && image.naturalWidth > 0'))) await scheduler.wait(5); return Math.round(performance.now() - sentAt) } }
+  }
+  async close(): Promise<void> { await this.client.close(); for (const server of this.#servers) { server.closeAllConnections(); await new Promise<void>((go) => { server.close(() => { go() }) }) } }
+}
+async function wired(page: Page, twice: boolean): Promise<Transport> {
+  const transport: Transport = {
+    start: () => Promise.resolve(),
+    send: async (message) => { const words = `tell(${JSON.stringify(message)})`, isAnswer = 'id' in message; if (!page.isClosed()) await page.evaluate(twice && isAnswer ? `${words}; ${words}` : words) },
+    close: () => Promise.resolve(),
+  }
+  await page.exposeFunction('hears', (message: string) => { transport.onmessage?.(asWire.parse(JSON.parse(message))) })
+  return transport
+}

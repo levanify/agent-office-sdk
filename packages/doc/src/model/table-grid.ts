@@ -19,6 +19,12 @@ export function seatOfCell(table: Element, cell: Element): Seat | undefined {
   const id = idOf(cell), rows = rowsOf(table), at = rows.findIndex((row) => cellsOf(row).some((c) => c === cell || (id !== undefined && idOf(c) === id))), row = rows[at]
   return row === undefined ? undefined : seatsOf(row, at).find((s) => s.cell === cell || (id !== undefined && idOf(s.cell) === id))
 }
+export function startOf(table: Element, row: number, column: number): number | undefined {
+  const rows = allSeats(table)
+  let at = row
+  while (at >= 0 && rows[at]?.find((s) => s.column === column)?.merge === 'goes-on') at--
+  return at < 0 ? undefined : at
+}
 export const columnCount = (table: Element): number => allSeats(table).reduce((most, row) => Math.max(most, (row.at(-1)?.column ?? -1) + (row.at(-1)?.wide ?? 0)), gridOf(table).length)
 export function columnIds(table: Element): readonly BlockId[] {
   const known = gridOf(table).map((g) => idOf(g)), own = idOf(table) ?? 'k_0'

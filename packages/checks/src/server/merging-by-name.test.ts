@@ -5,7 +5,7 @@ import { agentOf, good, idIn, listIn, saying, type Caller } from './test-office.
 
 const model = [['$ in millions', 'FY25', 'FY26'], ['Rent', 10, 12], ['Travel', 20, 18], ['Costs', '=SUM(B2:B3)', '=SUM(C2:C3)'], ['Price', 4, 5], ['Volume', 100, 110], ['Revenue', '=B5*B6', '=C5*C6']]
 const set = (at: string, ...values: readonly (readonly (string | number | null)[])[]) => ({ edit: 'setCells', at: `Sheet1!${at}`, values })
-const value = (n: number) => expect.objectContaining({ value: n })
+const value = (n: number): unknown => expect.objectContaining({ value: n })
 
 describe('the cases of a merge that have a name', () => {
   let files: Files, boss: Caller, mia: Caller
@@ -57,12 +57,13 @@ describe('the cases of a merge that have a name', () => {
     await settles(boss, id, draft, eitherSide(side))
     expect((await cellsIn(mia, id, 'Sheet1!A1:B6')).find(([name]) => name === 'Costs')).toEqual(['Costs', side === 'draft' ? 40 : total])
   })
-  it('E18 shows a row that both added inside a total of a total once for every total that counts it twice', async () => {
+  it('E18 shows a row that both added inside a total of a total as one question, and what every total would come to', async () => {
     const id = await sheetWith(boss, 'Nested', [['', 'FY25'], ['Rent', 10], ['Travel', 20], ['Offices', '=SUM(B2:B3)'], ['Staff', 100], ['All costs', '=SUM(B4:B5)']], files.acme.shared), food = { edit: 'insertRows', before: 'Sheet1!3', values: [['Food', 5]] }
     const draft = await drafts(boss, id, [food])
     await mia.edit(id, [food])
     const clashes = await asked(id, draft)
-    expect(clashes.map((c) => [c.place, c.why.slice(0, 60), c.choices.join()])).toEqual([])
+    expect(clashes.filter((c) => c.choices.includes('main')).map((c) => c.place)).toEqual(['Sheet1!B5'])
+    expect(clashes.filter((c) => !c.choices.includes('main')).map((c) => [c.place, c.merged])).toEqual([['Sheet1!B5', value(40)], ['Sheet1!B7', value(140)]])
     expect(await settles(boss, id, draft, eitherSide('main'))).toMatchObject({ status: 'closed' })
     expect(await cellsIn(boss, id, 'Sheet1!B2:B7')).toEqual([[10], [5], [20], [35], [100], [135]])
   })
@@ -99,6 +100,15 @@ describe('the cases of a merge that have a name', () => {
     expect(await cellsIn(mia, id, 'Sheet1!B2:B4')).toEqual([[11], [20], [31]])
     good(await mia.send('undo', { of: [idIn(merged, 'change')], changeId: mia.changeId() }))
     expect(await cellsIn(mia, id, 'Sheet1!B2:B4')).toEqual([[13], [20], [33]])
+  })
+  it('E14 asks about a new row inside rows that the draft deletes, and not about what the draft itself deleted', async () => {
+    const id = await start('Deleted rows'), draft = await drafts(boss, id, [{ edit: 'deleteRows', rows: 'Sheet1!2:3' }])
+    await mia.edit(id, [set('B5', [7])])
+    expect((await merges(boss, id, draft))).toMatchObject({ status: 'needs_review' })
+    expect((await clashesIn(boss, id, draft)).filter((c) => c.why.includes('This is new in the file'))).toEqual([])
+    await mia.edit(id, [{ edit: 'insertRows', before: 'Sheet1!3', values: [['Food', 5, 6]] }])
+    const clashes = await asked(id, draft)
+    expect(clashes.filter((c) => c.why.includes('This is new in the file')).map((c) => c.place)).toEqual(['Sheet1!A3', 'Sheet1!B3', 'Sheet1!C3'])
   })
   it('E14 shows every place where a block of the draft meets numbers of others, and takes the rest of the block either way', async () => {
     const id = await start('A block'), draft = await drafts(boss, id, [set('B2', [11, 13], [21, 19])])

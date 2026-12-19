@@ -5,7 +5,7 @@ type Of<Kind extends Instruction['kind']> = Extract<Instruction, { readonly kind
 export type PictureAsLink = (picture: Of<'picture'>) => string | undefined
 
 const short = (n: number): string => String(Number.isFinite(n) ? Math.round(n * 100) / 100 : 0)
-const marks = (path: string): string => path.replace(/[^A-Za-z0-9 .,+-]/g, '').replace(/-?\d*\.\d{3,}/g, (n) => short(Number(n)))
+const marks = (path: string): string => path.replace(/[^A-Za-z0-9 .,+-]/g, '').replace(/-?(?<!\d)\d*\.\d{3,}/g, (n) => short(Number(n)))
 const colour = (said: string): string => (/^#[0-9a-f]{3,8}$/i.test(said) || /^[a-z]+$/i.test(said) ? said : '#000000')
 const faded = (name: string, opacity: number): string => (opacity >= 1 ? '' : ` ${name}="${short(Math.max(0, opacity))}"`)
 const inPicture = (link: string): string | undefined => (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(link) ? link : undefined)

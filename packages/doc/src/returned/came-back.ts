@@ -143,12 +143,13 @@ function comparisonOf({ mine, gave, came, ids }: Comparing): { readonly cmp: Com
   for (const m of matching.met) for (const [i, u] of m.gave.entries()) { const a = u.blocks.at(-1), b = (m.gave.length === 1 ? m.came.at(-1) : m.came[i])?.blocks.at(-1), from = a === undefined ? undefined : idOf(a), to = b === undefined ? undefined : idOf(b); if (from !== undefined && to !== undefined) met.set(from, to) }
   const sections = sectionPairs(gave, came, met), edges = edgesOf(gave, came, sections), stories = [...edges.paths].flatMap(([theirs, ours]) => { const g = gave.story(ours), c = came.story(theirs); return g === undefined || c === undefined ? [] : [{ g, c, matching: matchingOf({ gave, came }, { gave: ours, came: theirs }, g.container, c.container) }] })
   const pairs = [matching, ...stories.map((s) => s.matching)].flatMap((m: Matching) => blocksOfPairs(m.met.map((x) => [x.gave.flatMap((u) => u.blocks), x.came.flatMap((u) => u.blocks)] as const)))
-  const found = new Findings(mine, edges.paths), cmp: Comparison = {
+  const ownOf = (path: string): BlockId | undefined => mineOf.get(gave.story(path)?.id ?? gave.body.id), ownPath = (path: string): string => { const own = ownOf(path); return (own === undefined ? undefined : mine.storyOf(own)?.path) ?? path }
+  const found = new Findings(mine, new Map([...edges.paths].map(([theirs, path]) => [theirs, ownPath(path)]))), cmp: Comparison = {
     mine, gave, came, ids, mineOf, joined, words: vocabularyOf({ mine, gave, came }, pairs, next), named: namesIn(mine), pointed: pointedIn(mine),
     say: found.say, ask: found.ask, twin: found.twin, met: found.met, seat: found.seat, seatOf: found.seatOf, edgeOf: found.edgeOf, edgeMade: found.edgeMade, notesOf: found.notesOf, look: found.look,
   }
   const inBody = containerPlans(cmp, { ...body, gaveInside: noLayers, cameInside: noLayers }, gave.body.container, came.body.container, mine.body.id, matching)
-  const inEdges = stories.flatMap(({ g, c, matching: known }) => { const own = mine.story(g.path); return own === undefined ? [] : containerPlans(cmp, { gave: g.path, came: c.path, gaveInside: noLayers, cameInside: noLayers }, g.container, c.container, own.id, known) })
+  const inEdges = stories.flatMap(({ g, c, matching: known }) => { const own = ownOf(g.path); return own === undefined ? [] : containerPlans(cmp, { gave: g.path, came: c.path, gaveInside: noLayers, cameInside: noLayers }, g.container, c.container, own, known) })
   settingNotes(cmp)
   const inNotes = found.notePairs.flatMap(([g, c]) => notePlans(cmp, g, c))
   const plans = crossed(cmp, [...definitionPlans(cmp), ...inBody, ...inEdges, ...sectionPlans(cmp, sections, edges), ...inNotes])
