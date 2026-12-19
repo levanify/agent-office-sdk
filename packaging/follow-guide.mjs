@@ -54,8 +54,8 @@ async function carryOut(command, isLeftRunning) {
   if (!isLeftRunning) return run(command, command.includes('office-signing-key') ? `${boss.email}\n${boss.password}\n` : undefined)
   const its = await runOn(command)
   if (command.includes('office.ts')) await opensTheLink(its)
-  if (command.includes('app-server.ts')) await answers('http://127.0.0.1:4301', its)
-  if (command.includes('vite')) await answers('http://localhost:4300', its)
+  if (command.includes('app-server.ts')) await answers('http://127.0.0.1:4311', its)
+  if (command.includes('vite')) await answers('http://localhost:4310', its)
   return ''
 }
 async function follow() {
@@ -63,7 +63,7 @@ async function follow() {
   for (const [, before, kind, block] of steps.matchAll(/([^\n]*)\n\n```(\w*)\n([\s\S]*?)```/g)) {
     const file = /[Ss]ave this as `([^`]+)`:$/.exec(before)?.[1]
     if (file !== undefined) { await writeFile(join(folder, file), block); continue }
-    if (kind === 'sh') { const text = await carryOut(block.trim(), before.includes('a terminal window of its own')); said.address = /http:\/\/localhost:4300\/\?file=\S+/.exec(text)?.[0] ?? said.address } else if (!before.endsWith('made in this repository with:')) throw new Error(`The guide does not say where this belongs:\n${block}`)
+    if (kind === 'sh') { const text = await carryOut(block.trim(), before.includes('a terminal window of its own')); said.address = /http:\/\/localhost:4310\/\?file=\S+/.exec(text)?.[0] ?? said.address } else if (!before.endsWith('made in this repository with:')) throw new Error(`The guide does not say where this belongs:\n${block}`)
   }
   return said.address
 }
@@ -100,7 +100,7 @@ try {
   const address = await follow()
   check('the steps of the guide work from an empty folder, as they are written', address !== undefined)
   await seesIt(address)
-  const token = await fetch('http://localhost:4300/office-token', { method: 'POST' }).then((answer) => answer.text()), mine = { authorization: `Bearer ${token}` }, read = await post('/v1/fetch', { id: new URL(address).searchParams.get('file'), what: 'content' }, mine), cells = JSON.stringify(read)
+  const token = await fetch('http://localhost:4310/office-token', { method: 'POST' }).then((answer) => answer.text()), mine = { authorization: `Bearer ${token}` }, read = await post('/v1/fetch', { id: new URL(address).searchParams.get('file'), what: 'content' }, mine), cells = JSON.stringify(read)
   check('the total is calculated, and what Nia typed on the page is saved', cells.includes('200') && cells.includes('Typed by Nia'), read)
   const { result: { resources } } = await post('/mcp', { jsonrpc: '2.0', id: 1, method: 'resources/list', params: {} }, mine), [view] = resources
   const { result: { contents: [shown] } } = await post('/mcp', { jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri: view?.uri } }, mine)

@@ -4,6 +4,8 @@ The workspace is a React component. It shows files with tabs, editors, comments,
 
 This page builds a small app from an empty folder: our server, your own server that signs people in, a first spreadsheet, and a page that shows it beside a chat. You need Node 22.23 or newer, pnpm 10 and Docker.
 
+The example uses port 4310 for the page and 4311 for sign-in. You can leave Office chat running on port 4300.
+
 ## Get the packages
 
 The packages are not on npm yet. They are archives, made in this repository with:
@@ -74,7 +76,7 @@ pnpm install
 
 ## Run our server
 
-If you run our container, skip this part. Set `OFFICE_OTHER_ADDRESSES=http://localhost:4300` in its `.env`, and write the address of your container, such as `http://localhost:4100`, wherever this page has `http://localhost:4200`.
+If you run our container, skip this part. Set `OFFICE_OTHER_ADDRESSES=http://localhost:4310` in its `.env`, and write the address of your container, such as `http://localhost:4100`, wherever this page has `http://localhost:4200`.
 
 The server needs an empty Postgres 16 database. Choose your own password in place of `choose-a-password`. Save this as `.env`:
 
@@ -99,7 +101,7 @@ const { office, address, firstLink } = await startServer({
   port: 4200,
   files: './files',
   database: { owner: `postgres://office_owner:${password}@localhost:55433/office`, password },
-  alsoFrom: ['http://localhost:4300'],
+  alsoFrom: ['http://localhost:4310'],
 })
 console.log(firstLink ?? address)
 
@@ -171,7 +173,7 @@ createServer((request, response) => {
     (token) => { response.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' }).end(token) },
     (error: unknown) => { console.error(error); response.writeHead(500).end() },
   )
-}).listen(4301, '127.0.0.1')
+}).listen(4311, '127.0.0.1')
 ```
 
 Start it in a terminal window of its own, and leave it running:
@@ -200,7 +202,7 @@ await act('edit', {
   id, changeId: `g1-${randomUUID()}`, baseRevision: revision, request, seen: [seen],
   edits: [{ edit: 'setCells', at: 'A1', values: [['Region', 'Budget'], ['North', 120], ['South', 80], ['Total', '=SUM(B2:B3)']] }],
 })
-console.log(`http://localhost:4300/?file=${id}`)
+console.log(`http://localhost:4310/?file=${id}`)
 ```
 
 Run it, and keep the address that it prints:
@@ -291,7 +293,7 @@ While you develop, the page has to reach your server. Save this as `vite.config.
 ```ts
 import { defineConfig } from 'vite'
 
-export default defineConfig({ server: { port: 4300, strictPort: true, proxy: { '/office-token': 'http://127.0.0.1:4301' } } })
+export default defineConfig({ server: { port: 4310, strictPort: true, proxy: { '/office-token': 'http://127.0.0.1:4311' } } })
 ```
 
 See that the types fit:
