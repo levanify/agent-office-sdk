@@ -122,7 +122,7 @@ The range chart reflects selected data, but its fixed extent may include totals 
 
 ### Search · T07 / P11 · 5b681ef
 
-Migration 043 matches indexed entries within the organisation, then checks membership in the visible files. The remaining role and freshness checks are unchanged. The test database returned identical results for 12 queries over 10,000 files. Two runs with the old plan took 3,196 and 3,161 ms in total. The new plan took 790 and 800 ms. The search and separation suites passed all nine tests. The search benchmark found 99 of 100 in the first five with 118 ms p95.
+The first version of migration 043 matched indexed entries within the organisation and then checked membership in the visible files. This candidate was rejected. The remaining role and freshness checks are unchanged. The test database returned identical results for 12 queries over 10,000 files. Two runs with the old plan took 3,196 and 3,161 ms in total. The new plan took 790 and 800 ms. The search and separation suites passed all nine tests. The search benchmark found 99 of 100 in the first five with 118 ms p95.
 
 ### S4 · SH-54 SH-56 · through 30c93b7
 
@@ -133,3 +133,7 @@ The chart-step and table-from-cells code resizes an existing chart on refresh, u
 ### F1 array tests · SH-34 SH-38 SH-39
 
 The lookup functions and values/reshape now implement CHOOSECOLS, CHOOSEROWS, EXPAND, WRAPCOLS and WRAPROWS. The 81 focused checks included an XLSX round trip followed by an input change. AREAS and FORMULATEXT passed a further 66 focused checks, including a formula edit that leaves the value unchanged. The spill and transport suites passed 25 checks including a blocked SORT/UNIQUE/FILTER result, clearing, resize, dependent dimensions and sum, and undo. Counts overlap. The local LibreOffice comparison returned #NAME? on all 90 additional reshape calls. The 15,756 saved Excel calls predate these additions. Neither is native evidence for the new functions.
+
+### Release regression · 5b681ef and the revised search
+
+The full run passed 6,390 of 6,392 checks, with types, lint, rules and known gaps green. G05 detected different work for hidden data and missing data. R07 exited during the idle editor test. The revised 043 builds a lookup for the permitted IDs before the text search and filters inside the scan. The function avoids a primary-key walk through hidden matches. No access or timing assertion changed. The focused run passed 11 of 11 including both prior failures and search p95 at 124 ms with 99 of 100 in the top five. The editor failure did not recur and its cause is unconfirmed.
