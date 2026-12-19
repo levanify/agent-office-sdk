@@ -1,12 +1,14 @@
 import { KeptXml, UserText, isRefusal, listOf, placeFrom, record, refuse, some, type NonEmpty, type Refusal, type Touch } from '@office/core'
 import { z } from 'zod'
+import { withData } from '../charts/change-data.ts'
+import { tableFrom } from '../charts/table-from-cells.ts'
 import { axisReply } from '../charts/axis-says.ts'
 import { ChartChange, changeBetween, marksLostRow, reachOf, withChange } from '../charts/chart-changes.ts'
 import { StoredChart, changedFiles, chartFiles, openChart, type ChartFiles, type Replacing } from '../charts/chart-files.ts'
 import { chartReasons, type Chart } from '../charts/chart.ts'
 import type { Source } from '../charts/chart-spec.ts'
 import type { House } from '../charts/defaults.ts'
-import { ChartSeat, wholeChart, type HasCharts, type WritesCharts } from '../charts/has-charts.ts'
+import { type CellBlock, ChartSeat, wholeChart, type HasCharts, type WritesCharts } from '../charts/has-charts.ts'
 import { withReadableLabels } from '../charts/label-colours.ts'
 import { ownData } from '../charts/own-data.ts'
 import { Link, LinkId } from '../model/margin.ts'
@@ -41,6 +43,15 @@ export const dataOf = (found: FoundChart): Chart => (found.onSheet ? found.chart
 export function chartStep(found: FoundChart, next: Chart, links: ChartStep['links'] = [], replacing: Replacing = 'a_part'): ChartStep | Refusal<'would_lose'> {
   const files = changedFiles(withReadableLabels(next, found.chart, found.house), { files: found.files, chart: found.chart }, replacing)
   return isRefusal(files) ? files : { at: found.at, change: changeBetween(found.files, found.fresh(files)), links }
+}
+export function chartFromTable(file: HasCharts, address: string, block: CellBlock): ChartStep | Refusal<ChartReason> {
+  const found = chartAt(file, address)
+  if (isRefusal(found)) return found
+  if (linksOf(file, found.at).length > 0) return refuse('invalid', 'Choose a chart without a link to another file')
+  const cells = tableFrom(block, 'columns', address, { heading: true, labels: 1 })
+  const data = cells.data.kind === 'table' ? { ...cells.data, keys: cells.rowKeys } : cells.data
+  const next = withData(dataOf(found), data, found.house, found.source)
+  return isRefusal(next) ? next : chartStep({ ...found, fresh: (files) => files }, next, [], 'all_numbers')
 }
 export const linksOf = (file: HasCharts, at: string): readonly Link[] => file.margin.links.filter((l) => l.at === at && l.kind === 'embeds')
 export const newLinks = (links: readonly Link[]): ChartStep['links'] => links.map((link) => ({ id: link.id, link }))

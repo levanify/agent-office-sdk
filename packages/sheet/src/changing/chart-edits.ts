@@ -1,4 +1,4 @@
-import { editThrough, inverseThrough, type Through } from '@office/core'
+import { isRefusal, refuse, editThrough, inverseThrough, type Through } from '@office/core'
 import {
   addChart, addSeries, copyChart, moveSeries, putChartBack, removeSeries, restoreChart, setAxis, setChartData, setChartStyle, setChartText, setFinanceParts, setSeries, type HasCharts, type WritesCharts,
 } from '@office/draw'
@@ -7,13 +7,25 @@ import type { WorkbookReader } from '../model/workbook.ts'
 import { chartsEdited, chartsWritten } from './book-charts.ts'
 
 const through: Readonly<Through<WorkbookReader, Workbook, HasCharts<string>, WritesCharts<string>>> = { read: chartsEdited, write: chartsWritten }
+const independent: Readonly<Through<WorkbookReader, Workbook, HasCharts<string>, WritesCharts<string>>> = {
+  write: chartsWritten,
+  read: (book) => {
+    const file = chartsEdited(book)
+    return { ...file, charts: { ...file.charts, find: (address) => {
+      const id = file.charts.find(address)
+      if (isRefusal(id)) return id
+      if (book.sheets.some((s) => s.parts.pivots?.some((p) => String(p.chart) === id))) return refuse('invalid', 'Detach this chart from the pivot before changing its source or series')
+      return id
+    } } }
+  },
+}
 const chart = 'Revenue!Chart 1'
 export const chartEdits = () => [
   editThrough(addChart, through, { on: 'Revenue!H2', kind: 'column', title: 'Revenue grew every year', data: { range: 'Revenue!A1:D6' } }),
-  editThrough(setChartData, through, { chart, data: { range: 'Revenue!A1:E6' } }),
-  editThrough(addSeries, through, { chart, data: { series: [{ name: '=Revenue!E1', values: 'Revenue!E2:E6' }] } }),
-  editThrough(removeSeries, through, { chart, series: 'Devices' }),
-  editThrough(moveSeries, through, { chart, series: 'Services', to: 1 }),
+  editThrough(setChartData, independent, { chart, data: { range: 'Revenue!A1:E6' } }),
+  editThrough(addSeries, independent, { chart, data: { series: [{ name: '=Revenue!E1', values: 'Revenue!E2:E6' }] } }),
+  editThrough(removeSeries, independent, { chart, series: 'Devices' }),
+  editThrough(moveSeries, independent, { chart, series: 'Services', to: 1 }),
   editThrough(setSeries, through, { chart, series: 'Margin', kind: 'line', axis: 'second', colour: { theme: 'accent2' } }),
   editThrough(setAxis, through, { chart, axis: 'values', least: 0, most: 400, format: '#,##0' }),
   editThrough(setFinanceParts, through, { chart: 'Revenue!Bridge', totals: ['2024', '2025'] }),

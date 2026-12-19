@@ -72,7 +72,7 @@ export const pivotScopes = ['row', 'group'] as const
 export const PivotExpression = record({ name: UserText, scope: z.enum(pivotScopes), program: listOf(operand) })
 export type PivotExpression = z.infer<typeof PivotExpression>
 export const Pivot = record({
-  expression: PivotExpression.optional(),
+  chart: DrawingId.optional(), expression: PivotExpression.optional(),
   ...pivotGrouping, filtersFrom: record({ sheet: SheetId, row: RowKey, column: ColumnKey }).optional(), filter: selection.optional(), dateWindow: record({ column: ColumnKey, from: UserText, through: UserText }).optional(),
   area: Area, source: SheetId, table: TableId, rows: ColumnKey, columns: ColumnKey, values: ColumnKey, aggregate: z.enum(aggregations),
 })

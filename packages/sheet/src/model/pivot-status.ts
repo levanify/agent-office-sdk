@@ -1,5 +1,6 @@
 import { isRefusal, refuse, type Refusal } from '@office/core'
 import { quotedSheet, writeBox } from './address.ts'
+import { addressOfDrawing } from './drawing-place.ts'
 import { boxIn } from './boxes.ts'
 import { shownValue, type Scalar } from './cell.ts'
 import type { ColumnKey, RowKey } from './ids.ts'
@@ -11,6 +12,7 @@ import { pivotReport, type PivotReport } from './pivot-report.ts'
 
 export const mostCacheCells = 500_000
 export interface PivotInfo extends Pick<Pivot, 'rowDates' | 'columnDates' | 'rowOrder' | 'showAs'> {
+  readonly chart?: string
   readonly expression?: { readonly name: string; readonly formula: string; readonly scope: 'row' | 'group' }
   readonly filtersFrom?: string
   readonly dateWindow?: { readonly field: string | undefined; readonly from: string; readonly through: string }
@@ -42,6 +44,7 @@ function inspect(book: WorkbookReader, sheet: SheetReader, stored: Pivot): Inspe
   const at = box === undefined ? quotedSheet(sheet.name) : `${quotedSheet(sheet.name)}!${writeBox({ ...box, toRow: box.fromRow, toColumn: box.fromColumn })}`
   const field = (id: ColumnKey) => table?.columns.find((column) => column.column === id)?.name
   const info = {
+    ...(pivot.chart === undefined ? {} : { chart: addressOfDrawing(book, pivot.chart) ?? pivot.chart }),
     ...(pivot.expression === undefined ? {} : { expression: { name: pivot.expression.name, scope: pivot.expression.scope, formula: formulaOf(pivot.expression, field) } }),
     ...(stored.filtersFrom === undefined ? {} : { filtersFrom: owner?.at ?? 'Missing pivot' }),
     ...(pivot.dateWindow === undefined ? {} : { dateWindow: { field: field(pivot.dateWindow.column), from: pivot.dateWindow.from, through: pivot.dateWindow.through } }),
@@ -64,6 +67,7 @@ function inspect(book: WorkbookReader, sheet: SheetReader, stored: Pivot): Inspe
   if (!matches) return { info: { ...info, state: 'stale' } }
   const count = data.lastData - data.firstData + 1
   const current = { ...info, state: 'current' } as const
+  if (pivot.chart !== undefined) return { report, info: { ...current, nativeProblem: 'Native pivot charts are not available' } }
   if (pivot.expression !== undefined) return { report, info: { ...current, nativeProblem: 'Native calculated measures are not available' } }
   if (pivot.filtersFrom !== undefined) return { report, info: { ...current, nativeProblem: 'Native shared filters are not available' } }
   if (pivot.dateWindow !== undefined || pivot.filter !== undefined || pivot.showAs !== undefined) return { report, info: { ...current, nativeProblem: 'Native filters and derived measures are not available' } }

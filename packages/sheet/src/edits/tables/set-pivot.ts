@@ -1,4 +1,8 @@
 import { defineEdit, isRefusal, listOf, placeFrom, record, refuse } from '@office/core'
+import { chartFromTable, ChartStep, chartStepTouches } from '@office/draw'
+import { blockOf } from '../../calculator/chart-cells.ts'
+import { chartsEdited, putChartStep, whyNotFollowed } from '../../changing/book-charts.ts'
+import { drawingAt } from '../../changing/placing-drawings.ts'
 import { z } from 'zod'
 import { CellAddress } from '../../changing/inputs.ts'
 import { amount, lastingScalar, words } from '../../changing/lasting.ts'
@@ -49,15 +53,20 @@ function output(sheet: SheetReader, area: Area, cells: readonly (readonly Scalar
   return writes
 }
 
-const Change = record({ sheet: SheetId, old: Pivot.optional(), next: Pivot.optional(), writes: Writes })
+const outputFields = { sheet: SheetId, old: Pivot.optional(), next: Pivot.optional(), writes: Writes, plot: ChartStep.optional() } as const
+const Change = record(outputFields)
 type Change = z.infer<typeof Change>
 const linkedTo = (book: WorkbookReader, sheet: SheetId, area: Area) => book.sheets.flatMap((target) =>
   (target.parts.pivots ?? []).filter(({ filtersFrom: link }) => link?.sheet === sheet && link.row === area.fromRow && link.column === area.fromColumn).map((pivot) => ({ target, pivot })))
 
-function checkOutput(book: WorkbookReader, { sheet: id, old, next, writes }: Change) {
+function checkOutput(book: WorkbookReader, { sheet: id, old, next, writes, plot }: Change) {
   const sheet = book.sheet(id), area = old?.area ?? next?.area
   if (sheet === undefined || area === undefined) return missing('The destination')
   if (!same(old, atAnchor(sheet, area))) return refuse('changed_since', 'Read the changed pivot before editing it')
+  if (plot !== undefined) {
+    const why = whyNotFollowed(book, [plot])
+    if (why !== undefined) return why
+  }
   const blocked = whyNotWrite(book, id, writes, { replacing: old })
   if (blocked !== undefined) return saysNo(blocked)
   const previous = old === undefined ? undefined : boxIn(sheet, old.area)
@@ -73,19 +82,20 @@ function checkOutput(book: WorkbookReader, { sheet: id, old, next, writes }: Cha
   }
   return undefined
 }
-function applyOutput(to: Recording, { sheet, old, next, writes }: Change): void {
+function applyOutput(to: Recording, { sheet, old, next, writes, plot }: Change): void {
   const pivots = (to.sheet(sheet).parts.pivots ?? []).filter((p) => old === undefined || !matches(p.area, old.area))
   if (next !== undefined) pivots.push(next)
   to.part(sheet, 'pivots', pivots.length === 0 ? undefined : pivots)
+  if (plot !== undefined) putChartStep(to, plot)
   putWrites(to, sheet, writes)
 }
 
 export const setPivot = defineEdit<WorkbookReader, Workbook>()({
   name: 'setPivot', version: 1, role: 'editor', says: 'Summarize a named table by two fields. Refresh by top left cell. Link filtersFrom to another pivot on the same table or use null to detach',
-  input: z.strictObject({ ...pivotGrouping, expression: calculation.nullable().optional(), filtersFrom: CellAddress.nullable().optional(), dateWindow: windowOfDates, filter: selection, at: CellAddress, source: field, rows: field, columns: field, values: field, aggregate: z.enum(aggregations).optional(), remove: z.boolean().optional() }),
-  stored: record({ sheet: SheetId, old: Pivot.optional(), next: Pivot.optional(), writes: Writes, linked: listOf(Change).optional() }),
+  input: z.strictObject({ ...pivotGrouping, chart: z.string().min(1).max(2000).nullable().optional().describe('Bind an existing chart by name or ID to the pivot body. Set null to detach it'), expression: calculation.nullable().optional(), filtersFrom: CellAddress.nullable().optional(), dateWindow: windowOfDates, filter: selection, at: CellAddress, source: field, rows: field, columns: field, values: field, aggregate: z.enum(aggregations).optional(), remove: z.boolean().optional() }),
+  stored: record({ ...outputFields, linked: listOf(Change).optional() }),
   refuses: [...writeReasons, 'too_large', 'in_the_way', 'changed_since'],
-  resolve: (book, { at, source, rows, columns, values, aggregate, remove, rowDates, columnDates, rowOrder, showAs, filter, dateWindow, filtersFrom, expression }) => {
+  resolve: (book, { at, source, rows, columns, values, aggregate, remove, rowDates, columnDates, rowOrder, showAs, filter, dateWindow, filtersFrom, expression, chart }) => {
     const found = locateCell(book, at)
     if (isRefusal(found)) return found
     const { sheet, area } = found, old = atAnchor(sheet, area)
@@ -117,7 +127,15 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
     const dates = dateWindow === undefined ? from.table.id === old?.table ? old.dateWindow : undefined : dateWindow === null || dateField === undefined ? undefined : { column: dateField, from: words(dateWindow.from), through: words(dateWindow.through) }
     const measure = expression === undefined ? from.table.id === old?.table ? old.expression : undefined : expression === null ? undefined : pivotFormula(from.table, expression)
     if (isRefusal(measure)) return measure
+    let bound = chart === null ? undefined : old?.chart
+    if (typeof chart === 'string') {
+      const choice = drawingAt(book, chart, (d) => d.kind === 'chart', 'chart')
+      if (isRefusal(choice)) return choice
+      bound = choice.drawing.id
+      if (book.sheets.some((s) => s.parts.pivots?.some((p) => p !== old && p.chart === bound))) return refuse('invalid', 'This chart already follows a different pivot')
+    }
     const fields = {
+      ...(bound === undefined ? {} : { chart: bound }),
       ...(measure === undefined ? {} : { expression: measure }),
       ...(link === undefined ? {} : { filtersFrom: link }),
       ...(link !== undefined || dates === undefined ? {} : { dateWindow: dates }),
@@ -135,7 +153,13 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
       const target = areaIn(targetSheet, { ...start, toRow: start.fromRow + report.cells.length - 1, toColumn: start.fromColumn + (report.cells[0]?.length ?? 0) - 1 })
       if (target === undefined) return refuse('in_the_way', 'The pivot extends beyond the worksheet')
       const writes = [...output(targetSheet, target, report.cells), ...previous === undefined ? [] : output(targetSheet, previous.area, [], target)]
-      return { sheet: targetSheet.id, old: previous, next: { ...next, area: target }, writes }
+      const changed = { sheet: targetSheet.id, old: previous, next: { ...next, area: target }, writes }
+      if (next.chart === undefined) return changed
+      const body = report.cells.slice(1, -1).map((line) => line.slice(0, -1).map((v) => typeof v === 'boolean' ? String(v) : typeof v === 'object' && v !== null ? v.error : v))
+      if (body.length < 2 || (body[0]?.length ?? 0) < 2) return refuse('invalid', 'The chart needs a result. Include at least one member or detach the chart')
+      const block = blockOf(book, targetSheet, { ...start, fromRow: start.fromRow + 1, toRow: start.fromRow + body.length, toColumn: start.fromColumn + (body[0]?.length ?? 0) - 1 })
+      const plot = chartFromTable(chartsEdited(book), next.chart, { ...block, values: body, waits: () => false })
+      return isRefusal(plot) ? refuse('invalid', plot.message) : { ...changed, plot }
     }
     const next = { ...fields, table: from.table.id, source: from.sheet.id, area }
     const primary = update(sheet, old, next, owner ?? next)
@@ -167,10 +191,12 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
     }
     return undefined
   },
-  touches: (book, { sheet, writes, next, linked = [] }) => {
+  touches: (book, { sheet, writes, next, plot, linked = [] }) => {
     const touches = new Touches(book)
+    if (plot !== undefined) touches.take(chartStepTouches(chartsEdited(book), plot))
     touches.contents(sheet, writes.map((w) => coming(w.row, w.column, w.content)))
     for (const item of linked) {
+      if (item.plot !== undefined) touches.take(chartStepTouches(chartsEdited(book), item.plot))
       touches.uses(placeFrom(item.sheet), 'existence')
       touches.contents(item.sheet, item.writes.map((w) => coming(w.row, w.column, w.content)))
     }

@@ -58,7 +58,7 @@ export { LinkedNumber, LinkInput, linkFrom, linkReasons, newLink, type LinkAsk }
 export { citedLater, eachCitedAgain, linksAgain } from './changing/cited-later.ts'
 export { movedLinks, type LinkChange } from './changing/moved-links.ts'
 export { UpdateInput, UpdatedLinks, updatedLinks, updateReasons } from './changing/link-updates.ts'
-export { applyStep as applyChartStep, chartReplies, chartReply, chartsIn, chartSigners, checkStep as whyNotChartStep, stepTouches as chartStepTouches, ChartStep } from './changing/chart-step.ts'
+export { applyStep as applyChartStep, chartFromTable, chartReplies, chartReply, chartsIn, chartSigners, checkStep as whyNotChartStep, stepTouches as chartStepTouches, ChartStep } from './changing/chart-step.ts'
 export { changeMargin, MarginChange, marginTouches } from './changing/margin-changes.ts'
 export { At, linksAt, linksThere, noPlace } from './changing/margin-asks.ts'
 export { chartKinds, type ChartKind } from './charts/new-chart.ts'

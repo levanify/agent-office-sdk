@@ -25,6 +25,7 @@ export const deleteShapes = defineEdit<WorkbookReader, Workbook>()({
   },
   check: (book, { shapes }) => {
     for (const id of shapes) {
+      if (book.sheets.some((s) => s.parts.pivots?.some((p) => p.chart === id))) return refuse('not_allowed', 'Detach this chart from the pivot before deleting it')
       const found = drawingWithId(book, id), no = found === undefined ? refuse('deleted', 'A drawing is not there any more') : whyKeptAsItIs(found.drawing) ?? saysNo(whyProtected(found.sheet, 'objects', 'deleting drawings'))
       if (no !== undefined) return no
     }

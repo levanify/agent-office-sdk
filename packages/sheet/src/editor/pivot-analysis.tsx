@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { lower } from '@office/draw'
 import { Chosen, Entry, Press, Tick, useRead } from '@office/draw/editor'
+import { addressOfDrawing } from '../model/drawing-place.ts'
 import { shownValue } from '../model/cell.ts'
 import { measureTitles } from '../model/pivot-measures.ts'
 import type { PivotInfo } from '../model/pivot-status.ts'
@@ -35,6 +36,9 @@ export function PivotAnalysis({ view, table, initialPivot, related }: Open & { r
   const [field, setField] = useState(initialPivot.filter?.field ?? ''), [members, setMembers] = useState<readonly Member[]>(initialPivot.filter?.members ?? [])
   const [date, setDate] = useState(initialPivot.dateWindow?.field ?? ''), [from, setFrom] = useState(initialPivot.dateWindow?.from ?? ''), [through, setThrough] = useState(initialPivot.dateWindow?.through ?? '')
   const [showAs, setDisplay] = useState(initialPivot.showAs ?? 'value'), [owner, setOwner] = useState(initialPivot.filtersFrom ?? ''), [start, setStart] = useState(0)
+  const [chart, setChart] = useState(initialPivot.chart ?? '')
+  const charts = useRead(view.host, ({ reader }) => reader.sheets.filter((sheet) => sheet.visibility === 'visible').flatMap((sheet) =>
+    sheet.parts.drawings.filter((drawing) => drawing.kind === 'chart').map((drawing) => addressOfDrawing(reader, drawing.id) ?? drawing.id)))
   const [calculate, setCalculate] = useState(initialPivot.expression !== undefined)
   const [formula, setFormula] = useState(initialPivot.expression?.formula ?? ''), [name, setName] = useState(initialPivot.expression?.name ?? '')
   const [scope, setScope] = useState(initialPivot.expression?.scope ?? 'group')
@@ -48,10 +52,14 @@ export function PivotAnalysis({ view, table, initialPivot, related }: Open & { r
     const filter = field === '' ? null : { field, members }, dateWindow = date === '' ? null : { field: date, from, through }
     const settings = owner === '' ? { filter, dateWindow, filtersFrom: null } : { filtersFrom: owner }
     const expression = calculate ? { name, scope, formula } : null
-    edit([setPivot({ at: initialPivot.at, showAs, expression, ...settings })], 'Update pivot analysis')
+    edit([setPivot({ at: initialPivot.at, showAs, expression, chart: chart === '' ? null : chart, ...settings })], 'Update pivot analysis')
   }
   return <details>
     <summary>Analyze {initialPivot.at}</summary>
+    {charts.length === 0 && chart === '' ? null : <>
+      <Chosen says="Linked chart" value={chart} options={[{ value: '', says: 'None' }, ...charts.map((value) => ({ value, says: value }))]} onChoose={setChart} />
+      {chart === '' ? null : <p>The chart will use the filtered rows and columns, excluding grand totals.</p>}
+    </>}
     <Tick says="Calculated measure" on={calculate} onTurn={setCalculate} />
     {calculate ? <>
       <Entry says="Calculation name" value={name} onChange={setName} />

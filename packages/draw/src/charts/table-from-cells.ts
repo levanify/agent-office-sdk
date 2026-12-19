@@ -45,9 +45,9 @@ function afterSpacers(block: CellBlock, from: number): number {
   return filled === -1 ? from : filled
 }
 export interface FromCells { readonly data: NewData; readonly textsIgnored: number; readonly rowKeys: readonly number[] | undefined; readonly across: boolean }
-export function tableFrom(block: CellBlock, seriesIn: SeriesIn | undefined, address = ''): FromCells {
+export function tableFrom(block: CellBlock, seriesIn: SeriesIn | undefined, address = '', layout?: Shape): FromCells {
   const across = seriesIn === undefined ? moreAcross(block) : seriesIn === 'rows'
-  const turned = across ? flipped(block) : block, { heading, labels: count } = shapeOf(turned), start = afterSpacers(turned, heading ? 1 : 0), last = turned.values.length - 1
+  const turned = across ? flipped(block) : block, { heading, labels: count } = layout ?? shapeOf(turned), start = afterSpacers(turned, heading ? 1 : 0), last = turned.values.length - 1
   const levels = Array.from({ length: count }, (_, i) => column(turned, i, start)), [first] = levels, numeric = count === 1 && first !== undefined && first.values.some((v) => typeof v === 'number') && first.values.every((v) => v === null || typeof v === 'number')
   const filled = levels.map((l, i) => l.values.map((v, r) => cellText(v, turned.formats[r + start]?.[i]))), from = count === 0 ? undefined : turned.from(start, 0, last, count - 1)
   const labels: RowLabels = count === 0 ? { kind: 'none', levels: [] } : numeric ? { kind: 'numbers', levels: [first.values], format: first.format, formats: first.formats, from } : count === 1 ? { kind: 'text', levels: filled, from } : { kind: 'levels', levels: filled.toReversed(), from }
