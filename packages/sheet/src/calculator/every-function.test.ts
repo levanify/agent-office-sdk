@@ -29,6 +29,13 @@ describe('functions against answers from outside', () => {
   for (const [name, list] of Object.entries(excelCases)) it(`N05 works out ${name} as Excel did in the workbook that a person saved`, () => {
     expect(list.map(([formula]) => [formula, result(formula, 'plain')])).toEqual(list.map(([formula, answer]) => [formula, rounded(answer)]))
   })
+  it('N05 finds the return on two cash flows even when the loss is almost total', () => {
+    expect(result('IRR({-100,1})', 'dynamic')).toBe(-0.99)
+  })
+  it('N05 uses the actual final coupon period for a single payment on actual/360 and actual/365 bonds', () => {
+    expect(result('YIELD(DATE(2019,4,17),DATE(2019,6,31),0.0612,84.18,95,2,2)', 'dynamic')).toBeCloseTo(0.678645411738193, 10)
+    expect(result('YIELD(DATE(2017,11,25),DATE(2017,12,28),0.0542,102.05,100,4,3)', 'dynamic')).toBeCloseTo(-0.16705388603940127, 10)
+  })
   it('N05 finds the true rate, or none, where XIRR of Excel gives almost 0 as the answer', () => {
     expect(['ROUND(XIRR({0,-100,110},{40000,40100,40465}),6)', 'XIRR({-100,90,-200},{40000,40100,40465})'].map((formula) => result(formula, 'dynamic'))).toEqual([0.1, '#NUM!'])
   })
