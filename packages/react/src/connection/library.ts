@@ -9,7 +9,7 @@ interface Lately { readonly at?: string | undefined; readonly by?: string | unde
 export interface Entry extends Lately { readonly id: string; readonly kind: EntryKind; readonly title: string }
 export type Order = 'name' | 'newest'
 export interface Known extends Entry { readonly parent: string | undefined }
-export interface Listing { readonly entries: readonly Entry[]; readonly more: boolean }
+export interface Listing { readonly entries: readonly Entry[]; readonly more: boolean; readonly coming?: boolean }
 export interface Found extends Entry { readonly place: string | undefined; readonly text: string | undefined }
 export interface Uploaded { readonly id: string | undefined; readonly draft: string | undefined; readonly notes: readonly string[] }
 export interface Outcome { readonly approval: string | undefined }
@@ -47,7 +47,7 @@ export class Library {
     this.workspaces = scope.resource(() => this.#workspaces())
     this.bin = scope.resource<Listing>(async () => { const all = await Promise.all((await this.#workspaces()).map(({ id }) => this.#pages(id, 'bin'))); return { entries: all.flatMap((one) => one.entries), more: all.some((one) => one.more) } })
     this.shared = scope.resource<Listing>(async () => { const [first] = await this.#workspaces(); return first === undefined ? { entries: [], more: false } : this.#pages(first.id, 'shared') }, true)
-    this.inside = scope.shelf((id) => this.#list(id), true)
+    this.inside = scope.shelf((id, soon) => this.#list(id, soon), true)
     this.found = scope.shelf((query) => this.#find(query))
     this.path = scope.shelf((id) => this.#pathTo(id))
   }
@@ -124,17 +124,18 @@ export class Library {
     return outcomeOf(reply.approvalUrl)
   }
   async #workspaces(): Promise<readonly Entry[]> { return this.#known(undefined, entriesFrom((await this.#wire.calls.act('search', { limit: 1 })).results).filter((entry) => entry.kind === 'workspace')) }
-  async #pages(id: string, place?: 'bin' | 'shared'): Promise<Listing> {
+  async #pages(id: string, place?: 'bin' | 'shared', soon?: (entries: readonly Entry[]) => void): Promise<Listing> {
     const entries: Entry[] = []
     for (let after: string | undefined; ;) {
       const reply = await this.#wire.calls.act('fetch', { id, what: 'items', limit: onePage, ...(place === undefined ? {} : { place }), ...(after === undefined ? {} : { after }) })
       entries.push(...entriesFrom(reply.items ?? []))
       after = reply.next
       if (after === undefined || entries.length >= most) return { entries, more: after !== undefined }
+      if (entries.length === onePage) soon?.([...entries])
     }
   }
-  async #list(id: string): Promise<Listing> {
-    const { entries, more } = await this.#pages(id)
+  async #list(id: string, soon?: (part: Listing) => void): Promise<Listing> {
+    const { entries, more } = await this.#pages(id, undefined, (first) => { if (this.order.view() === 'name') soon?.({ entries: this.#known(id, first), more: false, coming: true }) })
     if (!more) this.#note([...this.known.view().values()].filter((entry) => entry.parent === id && !entries.some((e) => e.id === entry.id)).map((entry) => ({ ...entry, parent: undefined })))
     return { entries: this.#known(id, entries), more }
   }

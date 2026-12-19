@@ -1,4 +1,4 @@
-import { useId, useState, type MouseEvent, type ReactNode } from 'react'
+import { useId, type MouseEvent, type ReactNode } from 'react'
 import { Icon, type IconName } from './icon.tsx'
 
 export interface MenuItem { readonly says: string; readonly onPress: () => void; readonly icon?: IconName; readonly keys?: string; readonly off?: boolean; readonly danger?: boolean; readonly on?: boolean; readonly lineAbove?: boolean; readonly until?: number }
@@ -21,9 +21,9 @@ export function MenuItems({ items }: { readonly items: readonly MenuItem[] }): R
   </div>)
 }
 export function Menu({ says, icon, shown, off, items, look }: Omit<Opened, 'children'> & { readonly items: readonly MenuItem[] }): ReactNode {
-  const id = useId(), [isOpen, setIsOpen] = useState(false)
+  const id = useId()
   return <>
     <button type="button" className="ao-press" data-look={look ?? 'quiet'} title={says} aria-label={says} aria-haspopup="menu" popoverTarget={id} disabled={off}>{icon === undefined ? null : <Icon name={icon} />}{shown}{shown === undefined ? null : <Icon name="down" />}</button>
-    <div id={id} popover="auto" role="menu" aria-label={says} className="ao-over ao-menu" onBeforeToggle={(event) => { if (event.newState === 'open') setIsOpen(true) }} onToggle={(event) => { setIsOpen(event.newState === 'open') }}>{isOpen ? <MenuItems items={items} /> : null}</div>
+    <div id={id} popover="auto" role="menu" aria-label={says} className="ao-over ao-menu"><MenuItems items={items} /></div>
   </>
 }
