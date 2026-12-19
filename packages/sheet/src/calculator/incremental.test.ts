@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { shownValue, type Cell } from '../model/cell.ts'
-import { putResults, settleWorkbook } from './settle.ts'
+import { catchUp, putResults, settleWorkbook } from './settle.ts'
 import { worked, type WorkedWorkbook } from './worked-workbook.ts'
 import { writeCell, type WrittenCell } from './written-workbook.ts'
 
@@ -37,8 +37,9 @@ function undoOne(made: WorkedWorkbook, look: Look, random: (most: number) => num
   const { fromRow, fromColumn } = found.area, old = found.sheet.cell(fromRow, fromColumn)
   writeCell(made.book, 'S', address, content)
   const settled = settleWorkbook(made.book, now)
-  made.book.putCell(found.sheet.id, fromRow, fromColumn, old)
   if (settled !== undefined) putResults(made.book, settled.before)
+  made.book.putCell(found.sheet.id, fromRow, fromColumn, old)
+  catchUp(made.book)
   expect(answers(look)).toEqual(before)
   return { address, content }
 }
@@ -49,8 +50,9 @@ describe('working out only what changed', () => {
     const { fromRow, fromColumn } = found.area, old = found.sheet.cell(fromRow, fromColumn)
     writeCell(made.book, 'S', 'A1', 100)
     const tried = settleWorkbook(made.book, now)
-    made.book.putCell(found.sheet.id, fromRow, fromColumn, old)
     putResults(made.book, tried?.before)
+    made.book.putCell(found.sheet.id, fromRow, fromColumn, old)
+    catchUp(made.book)
     made.type({ A1: 100 })
     expect(made.value('A3')).toBe(101)
   })

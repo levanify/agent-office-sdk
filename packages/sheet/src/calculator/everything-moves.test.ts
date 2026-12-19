@@ -68,8 +68,8 @@ describe('everything that can move at once', () => {
         catchUp(book)
         const change = changeFrom(random), before = answers(book), takeBack = change(book), settled = settleWorkbook(book, random(6) === 0 ? dayAfter(i) : now)
         if (calculator.loops().length > 0 || random(4) === 0) {
-          takeBack()
           if (settled !== undefined) putResults(book, settled.before)
+          takeBack()
           expect({ seed, i, undone: apart(before, answers(book)) }).toEqual({ seed, i, undone: [] })
           continue
         }

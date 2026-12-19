@@ -102,6 +102,7 @@ export function putResults(book: Workbook, results: unknown): void {
       places.push({ sheet, row, column })
       if (cell[2] === '?') {
         unsure.push({ sheet, row, column })
+        if (book.sheet(sheet)?.cell(row, column)?.formula !== undefined) book.putResult(sheet, row, column, { state: 'missing' })
         if (spill !== undefined) book.putSpillArea(sheet, row, column, spill.area)
         continue
       }

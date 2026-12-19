@@ -18,6 +18,19 @@ describe('several edits of one request, taken back', () => {
     ['numbers, then a sort by name', [typed, byName]], ['numbers, then a sort by their results', [typed, byGrowth]], ['a sort, then numbers', [byGrowth, typed]], ['two sorts', [byGrowth, byName, byGrowth]], ['a deleted column, then a sort', [{ edit: 'deleteColumns', columns: 'S!B:B' }, byName]],
     ['numbers, then moved cells', [typed, { edit: 'moveCells', from: 'S!A2:D2', to: 'S!A9' }, typed]], ['a sort, a line put in, a sort by results', [byName, { edit: 'insertRows', before: 'S!3', values: [['New', 5, 6, '=C3/B3-1']] }, byGrowth]],
   ] as const) it(`A01 every number stands in its own row again: ${says}`, () => { expect(backAsItWas(lines(), edits)).toBe(true) })
+  it('A01 a result that could not be worked out is none again, after the circle was gone for a moment', () => {
+    const circle = (): OpenSheet => made({ S: { A1: 'x', B1: 'y', C1: 'z', A2: 4, B2: '=100/B5', C2: 2.5, D2: '=B2*C2', A3: 6, B3: 6, C3: 3, D3: '=B3*C3', A4: 8, B4: 8, C4: 1.5, D4: '=B4*C4', A5: 'All', B5: '=SUM(B2:B4)', C5: '=D5/B5', D5: '=SUM(D2:D4)' } }), file = circle(), before = stateText(file.reader)
+    const change = done(circle().request([{ edit: 'deleteRows', rows: 'S!2:3' }, { edit: 'setStyle', range: 'S!B5:C5', numberFormat: '#,##0,' }], contextOf(), atNine))
+    for (const _ of [1, 2]) file.takeBack(done(file.accept(change.edits, atNine, {}, 'undo')))
+    expect(stateText(file.reader)).toBe(before)
+  })
+  it('A01 the same numbers typed again after they were taken back are worked out again', () => {
+    const file = lines(), change = done(file.request([typed], contextOf(), atNine)), after = stateText(file.reader)
+    file.takeBack(change)
+    file.replay({ edits: change.edits, results: undefined })
+    file.settle(atNine)
+    expect(stateText(file.reader)).toBe(after)
+  })
   const rich = calculated(), firsts: readonly Asked[] = everyEdit.filter((c) => ['setCells', 'sort', 'insertRows', 'moveCells'].includes(c.edit)).flatMap((c) => c.inputs.slice(0, 1).map((input) => ({ edit: c.edit, ...input })))
   for (const first of firsts) it(`A01 ${first.edit} with any other edit leaves nothing behind`, () => {
     const pairs = everyEdit.flatMap((c) => c.inputs.slice(0, 1).map((input): Asked => ({ edit: c.edit, ...input }))), left = pairs.flatMap((other) => [[first, other], [other, first]].flatMap((edits) => (backAsItWas(openSheet(rich), edits) === false ? [edits.map((e) => e.edit).join(' and ')] : [])))

@@ -52,6 +52,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     if (recorded.resultsBefore !== undefined) this.#type.putResults(this.#state, recorded.resultsBefore)
     for (const [i, stored] of recorded.undo.entries()) { putEarlier(recorded.undo.length - i); this.#replay(stored) }
     putEarlier(0)
+    this.#type.begin?.(this.#state, 'stored')
   }
   clashes(mine: readonly Touch[], theirs: readonly Touch[]): boolean {
     const overlap = this.#type.overlapIn(this.#state)
