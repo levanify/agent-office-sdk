@@ -44,7 +44,7 @@ for (const its of companies) {
   const others = { 'for the board': made('deck', `${its.name} for the board`, deckEdits(its, id), linked), report: made('report', `${its.name} report`, reportEdits(its, id), linked) }
   save(join('linked', its.name), 'model', model)
   for (const [name, file] of Object.entries(others)) save(join('linked', its.name), name, file)
-  const links = Object.entries(others).flatMap(([file, { reader }]) => reader.margin.links.flatMap(({ at, artifact, address }) => (artifact === id ? [{ file, at, address, shown: valueAt(model.reader, address)?.shown }] : [])))
+  const links = Object.entries(others).flatMap(([file, { reader }]) => reader.margin.links.flatMap(({ at, artifact, address, shown }) => (artifact === id ? [{ file, at, address, shown: valueAt(model.reader, address)?.shown, says: shown }] : [])))
   writeFileSync(join(into, 'linked', its.name, 'links.json'), JSON.stringify(links, null, 1))
 }
 const words = ['Budget', 'Forecast', 'Payroll', 'Rent', 'Loan', 'Tax', 'Audit', 'Pension', 'Stock', 'Bids', 'Travel', 'Grants'], places = ['Lyon', 'Osaka', 'Tromsø', 'Bergen', 'Accra', 'Lima', 'Hanoi', 'Porto', 'Graz']

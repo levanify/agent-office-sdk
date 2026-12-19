@@ -109,7 +109,6 @@ describe('people, teams and keys in our own app', () => {
     expect(key).toMatch(/^ok_/)
     await page.getByRole('button', { name: 'Done' }).click()
     await agents.getByRole('listitem').filter({ hasText: 'Claude' }).getByRole('button').click()
-    await page.getByRole('dialog').getByRole('button').last().click().catch((error: unknown) => { if (!String(error).includes('Timeout')) throw error })
     await until(async () => JSON.stringify(await agent.send('search', {})).includes('no_session'), true)
     expect(await boss.send('search', {})).toHaveProperty('results')
     await context.close()

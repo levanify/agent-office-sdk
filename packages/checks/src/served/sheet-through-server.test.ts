@@ -85,7 +85,7 @@ describe('a spreadsheet on the real server', () => {
     expect(listIn(await acme.boss.read(to, { place: 'Sheet1!D2' }), 'cells', z.array(Any))).toEqual([[expect.objectContaining({ state: 'typed', value: 350 })]])
     await acme.boss.edit(source, [{ edit: 'insertRows', before: 'Sheet1!3', values: [['APAC', 50]] }])
     const trace = async (): Promise<unknown> => (await acme.boss.do('fetch', { id: to, what: 'trace', place: 'Sheet1!D2' }))['sources']
-    await expect.poll(trace, { timeout: 10_000 }).toEqual([{ place: 'Sheet1!D2', depth: 0, id: source, value: '350', now: '400', state: 'changed', from: saying('in "Source"') }])
+    await expect.poll(trace, { timeout: 10_000 }).toEqual([{ place: 'Sheet1!D2', depth: 0, id: source, link: saying('l_'), value: '350', now: '400', state: 'changed', from: saying('in "Source"') }])
     await acme.boss.edit(to, [{ edit: 'updateLinks', links: ['Sheet1!D2'] }])
     expect(listIn(await acme.boss.read(to, { place: 'Sheet1!D2' }), 'cells', z.array(Any))[0]?.[0]).toMatchObject({ value: 400 })
     expect(await trace()).toEqual(holding({ id: source, state: 'current', from: saying('Sheet1!B5') }))

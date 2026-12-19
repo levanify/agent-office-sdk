@@ -37,7 +37,7 @@ describe('a file with a new fault never reaches a customer', () => {
     const noted = its.noted.slice(before).map((e) => (e instanceof Error ? e.message : String(e)))
     expect(noted).toEqual([expect.stringContaining('unknown element')])
     expect(noted[0]).toMatch(new RegExp(`${id}.*(?:sheet1|presentation|document)\\.xml`))
-    expect(noted[0]).not.toMatch(/qx/)
+    expect(noted[0]?.replace(id, '')).not.toMatch(/qx/)
   }, 60_000)
   it.each(['spreadsheet', 'deck', 'document'])('F07 gives back a %s with the faults that it came with', async (type) => {
     const { boss } = acme, plain = idIn(await boss.do('create', { type, title: 'plain' }))

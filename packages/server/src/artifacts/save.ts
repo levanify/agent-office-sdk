@@ -71,7 +71,7 @@ export class ChangedByOthers {
     }
   }
   get refusal(): Refusal | undefined {
-    const all = [...this.#met].sort(([a], [b]) => b.revision - a.revision), shown = all.slice(0, mostNamed).map(([other, places]) => `${other.byName} has changed ${places.size === 0 ? 'something that is gone now' : namesInShort([...places])} since, in version ${other.revision}${other.says === '' ? '' : `: ${other.says}`}`)
+    const all = [...this.#met].sort(([a], [b]) => b.revision - a.revision), shown = all.slice(0, mostNamed).map(([other, places]) => `${other.byName} has changed ${places.size === 0 ? 'or deleted what this needs' : namesInShort([...places])} since, in version ${other.revision}${other.says === '' ? '' : `: ${other.says}`}`)
     return shown.length === 0 ? undefined : refuse('changed_since', [...shown, ...(all.length > mostNamed ? [`${all.length - mostNamed} more changes are in the way`] : [])].join('. '))
   }
 }

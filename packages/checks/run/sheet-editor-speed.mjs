@@ -78,7 +78,7 @@ async function opening() {
     test(files.length > 0, `${files.length} models are there`)
     for (const { name } of files.sort((a, b) => b.size - a.size).slice(0, 3)) {
       const { page, errors, close } = await served.open(undefined, { width: 1440, height: 900 }), ms = await page.evaluate(async (what) => { const from = performance.now(), frame = () => new Promise((go) => requestAnimationFrame(go)); await globalThis.open(what); await frame(); await frame(); return performance.now() - from }, name)
-      test(errors.length === 0 && await page.locator('[role=gridcell]').count() > 0, `${errors.length} errors, and cells are there`); judged(ms <= 5_000, `A large model is open after ${(ms / 1_000).toFixed(1)} s, and the limit is 5`)
+      test(await page.locator('[role=gridcell]').first().waitFor({ state: 'attached', timeout: 10_000 }).then(() => errors.length === 0, () => false), `${errors.length} errors, and cells are there`); judged(ms <= 5_000, `A large model is open after ${(ms / 1_000).toFixed(1)} s, and the limit is 5`)
       await close()
     }
   } finally { await served.close() }

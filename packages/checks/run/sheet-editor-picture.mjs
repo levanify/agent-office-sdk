@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 
 const font = new URL('../../draw/fonts/Carlito-Regular.ttf', import.meta.url), size = 11 * 96 / 72
-const near = (text) => [...text].flatMap((sign, i) => (/\d/.test(sign) ? [`${text.slice(0, i)}${(Number(sign) + 1) % 10}${text.slice(i + 1)}`] : sign === '-' ? [text.slice(1)] : []))
+const near = (text) => [...text].flatMap((sign, i) => (/\d/.test(sign) ? [1, 9].map((more) => `${text.slice(0, i)}${(Number(sign) + more) % 10}${text.slice(i + 1)}`) : sign === '-' ? [text.slice(1)] : []))
 
 // Reads the texts out of a picture of the grid, without any of our code: Chrome writes every text that the ledger knows, and some that differ by one sign, and the one that fits the ink best has to be the right one.
 export async function cellReader(context) {

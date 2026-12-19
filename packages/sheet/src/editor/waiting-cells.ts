@@ -48,6 +48,10 @@ export class WaitingCells {
   get count(): number { let n = 0; for (const { cells } of this.#own) for (const set of cells.values()) n += set.size; return n }
   readonly isWaiting = (sheet: SheetId, row: RowKey, column: ColumnKey): boolean => this.#own.some(({ cells }) => cells.get(sheet)?.has(numberOfCell(row, column)) === true)
   readonly mayWait = (sheet: SheetId, row: RowKey, column: ColumnKey): boolean => this.#own.some((own) => own.sought === true) || this.isWaiting(sheet, row, column)
+  readonly follow = (changed: readonly Reader[], done: (users: Cells) => void): void => {
+    const uses = this.#uses, bookNow = (): WorkbookReader | undefined => this.#book
+    this.#add({ kind: 'users', *go() { const book = bookNow(); if (book !== undefined) done(yield* uses.after(book, changed)) } })
+  }
   readonly findUsers = (book: WorkbookReader, sheet: SheetId, { row, column }: SpotKeys, done: (users: readonly Reader[]) => void): void => {
     const uses = this.#uses
     this.#add({ kind: 'users', *go() { done(row === undefined || column === undefined ? [] : yield* uses.direct(book, { sheet, cell: numberOfCell(row, column) })) } })

@@ -62,10 +62,11 @@ export function shownAt(book: WorkbookReader, place: Place): string | undefined 
     return at !== undefined ? `the note at ${at}` : sheet === undefined || readAreaName(place) !== undefined ? undefined : `the ${rest[0] ?? 'settings'} of ${quotedSheet(sheet.name)}`
   }
   if (first === 'sheets') return 'the order of the sheets'
+  if (first === 'outside') return 'the links to other workbooks'
   if (first === 'names') return `the name ${rest.join('/')}`
   if (first === 'sheetnames') return `the sheet name ${rest.join('/')}`
   if (first.startsWith('g_')) return book.addressOf(UserText.parse(first))
-  const comment = book.margin.comments.find((c) => place.endsWith(c.id))?.at, link = book.margin.links.find((l) => place.endsWith(l.id))?.at, at = comment ?? link
+  const comment = book.margin.comments.find((c) => place.endsWith(c.id))?.at, link = book.margin.links.find((l) => place.endsWith(l.id))?.at, source = book.margin.sources.find((s) => place.endsWith(s.id))?.at, at = comment ?? link ?? source
   return at !== undefined ? book.addressOf(at) : first === 'calculation' ? 'the calculation settings' : first === 'title' ? 'the title' : undefined
 }
 export function sheetAt(book: WorkbookReader, place: string | undefined): SheetId | Refusal {

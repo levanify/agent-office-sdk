@@ -55,6 +55,7 @@ export class Calculator {
   readonly loops = (): readonly PlacedCell[] => [...this.#evaluation.loops].map(placeOf)
   readonly onlyExcel = (): readonly PlacedCell[] => [...this.#evaluation.onlyExcelCells].map(placeOf)
   readonly fallBehind = (touched: Touched, cells: readonly PlacedCell[], unsure: readonly PlacedCell[], spilled: boolean): void => {
+    for (const one of touched.offered) if (one.value === undefined || one.reads !== undefined) this.#evaluation.offer(one)
     this.#unsure = [...this.#unsure, ...unsure]
     this.#behind = [...this.#behind, ...touched.cells, ...cells]
     if (touched.everything || touched.moved.has('names') || spilled) this.#restart = true

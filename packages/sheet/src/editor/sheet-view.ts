@@ -23,6 +23,7 @@ import { ReadAloud } from './read-aloud.ts'
 import { listAt, marksOf, type SheetMarks } from './sheet-marks.ts'
 import { ChoiceTotals } from './totals.ts'
 import { WaitingCells } from './waiting-cells.ts'
+import { LostCells } from './lost-cells.ts'
 import { boxOfPick, currentPick, oneCell, type Choice, type Pick, type Spot, type ChoiceKeys } from './states/choosing.ts'
 import type { Question } from './states/questions.ts'
 import { fieldOf, questionShown, sheetEditor, type EditorEvent, type SheetEditor } from './states/sheet-editor.ts'
@@ -47,6 +48,7 @@ export class SheetView {
   readonly fonts: FontBook
   readonly followers = new Followers()
   readonly waiting: WaitingCells
+  readonly lost: LostCells
   readonly links: LinkStates
   readonly tags = new NamesShown()
   readonly #draw: Draw
@@ -89,8 +91,9 @@ export class SheetView {
     this.fonts = fonts
     this.#draw = draw
     this.#pictures = pictures
-    this.links = new LinkStates(host, (at) => orderOfPlace(this.book, at), () => { this.followers.tell('state') })
+    this.links = new LinkStates(host, (at) => orderOfPlace(this.book, at), () => { this.lost.look(this.host.view().version, this.links.all); this.followers.tell('state') })
     this.waiting = new WaitingCells(() => { this.followers.tell('waiting'); this.ask() })
+    this.lost = new LostCells(this.waiting.follow, () => { this.followers.tell('state'); this.ask() })
     const { reader, version } = host.view(), { sheet, choice, drawing, asked } = startAt(reader, place)
     this.#drawing = drawing
     this.#state = sheetEditor.start({ sheet: sheet.id, choice })
@@ -102,7 +105,8 @@ export class SheetView {
   get state(): SheetEditor { return this.#state }
   get keys(): ChoiceKeys { return this.#keys }
   get begun(): Begun { return { since: this.host.view().revision, shape: this.#shape } }
-  get book(): WorkbookReader { return this.host.view().reader }
+  get version(): number { return this.host.view().version + this.lost.turn }
+  get book(): WorkbookReader { const { reader, version } = this.host.view(); return this.lost.shown(reader, version) }
   get panel(): PanelName | undefined { return this.#panel }
   get dialog(): DialogName | undefined { return this.#dialog }
   get menu(): MenuShown | undefined { return this.#menu }
@@ -121,7 +125,7 @@ export class SheetView {
     return found
   }
   readonly measured = (sheet: SheetReader = this.sheet): Measured => {
-    const known = this.#measured.get(sheet.id), version = this.host.view().version
+    const known = this.#measured.get(sheet.id), { version } = this
     if (known?.version === version && known.sheet === sheet) return known
     const metrics = known?.sheet === sheet ? known.metrics : new SheetMetrics(this.book, sheet, this.fonts)
     if (known?.sheet === sheet) metrics.changed()
@@ -133,7 +137,7 @@ export class SheetView {
   get canEdit(): boolean { const { role } = this.host.view(); return role === 'editor' || role === 'owner' }
   readonly can = (edit: string): boolean => this.host.canDo?.(edit) ?? true
   get look(): Look {
-    const { version } = this.host.view(), { choice } = this.#state, { sheet } = this, known = this.#look
+    const { version, sheet } = this, { choice } = this.#state, known = this.#look
     if (known?.version === version && known.choice === choice && known.sheet === sheet.id && known.canEdit === this.canEdit) return known
     const { active } = choice, cell = this.ground.cellAt(active.row, active.column), { row, column } = keysOfSpot(sheet, active)
     const style = cell?.style ?? (row === undefined ? undefined : sheet.rowSizes.get(row)?.style) ?? (column === undefined ? undefined : sheet.columnSizes.get(column)?.style) ?? 0
@@ -155,7 +159,7 @@ export class SheetView {
       lifetime.listen<HTMLElementEventMap, 'wheel'>(this.#scroller, 'wheel', (event) => { if (event.ctrlKey || event.metaKey) { event.preventDefault(); this.setZoom(this.zoom * Math.exp(-event.deltaY / 300)) } }, { passive: false })
     }
     lifetime.listen<DocumentEventMap, 'visibilitychange'>(root.ownerDocument, 'visibilitychange', this.#ask)
-    this.waiting.begin(lifetime, this.book)
+    this.waiting.begin(lifetime, this.host.view().reader)
     this.read.begin(lifetime)
     this.links.begin(lifetime, root.ownerDocument)
     this.tags.begin(lifetime, this.host, this.ask)
@@ -279,6 +283,7 @@ export class SheetView {
     if (view.version !== this.#version) {
       this.#version = view.version
       this.waiting.changed(view.reader, view.waiting)
+      this.lost.look(view.version, this.links.all)
       this.#follow()
     } else this.waiting.settled(view.waiting)
     for (const { turn, says, message } of view.lost) if (!this.#state.questions.some((q) => q.kind === 'lost' && q.turn === turn)) this.send({ kind: 'ask', question: { kind: 'lost', turn, says, message } })
@@ -297,8 +302,8 @@ export class SheetView {
   }
   readonly request = (edits: readonly RawEdit[], says: string, by: { readonly draft?: Draft | undefined; readonly since?: number } = {}): string | undefined => {
     if (edits.length === 0) return undefined
-    const before = this.waiting.before(this.book, edits), attempt = by.draft === undefined ? this.host.edit(edits, says, by.since) : by.draft.send(edits, says)
-    if (attempt === undefined) this.waiting.made(this.book, edits, before)
+    const { reader } = this.host.view(), before = this.waiting.before(reader, edits), attempt = by.draft === undefined ? this.host.edit(edits, says, by.since) : by.draft.send(edits, says)
+    if (attempt === undefined) this.waiting.made(reader, edits, before)
     return attempt?.refusal.message
   }
   readonly edit = (edits: readonly RawEdit[], says: string, { since = this.begun.since, shape = this.#shape, lands }: Sending = {}): boolean => {

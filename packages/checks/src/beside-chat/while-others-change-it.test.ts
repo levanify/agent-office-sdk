@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { emailOf, idIn, joins, type Caller, type Company } from '../server/test-office.ts'
+import { emailOf, good, idIn, joins, type Caller, type Company } from '../server/test-office.ts'
 import { model as value, slide } from '../server/working-agent.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
@@ -32,6 +32,25 @@ describe('what a person decides about a file while others change it', () => {
     expect([await page.getByRole('grid').count(), await panel(page, 'History').count(), await page.getByRole('dialog').count(), await page.getByText('Costs').count()]).toEqual([0, 0, 0, 0])
     await context.close()
   })
+  it('L03 N02 a number whose source is deleted leaves the open spreadsheet, with every sum over it, and comes back with its source', async () => {
+    const source = await model('Costs of the year'), id = await model('Report on costs'), look = await boss.read(id)
+    good(await boss.send('edit', { id, changeId: boss.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], baseRevision: 1, edits: [{ edit: 'linkTo', at: 'Sheet1!B2', artifact: source, address: 'Sheet1!B2' }] }))
+    await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!B3', values: [['=B2*2'], ['=SUM(B1:B3)'], ['=B1/2']] }])
+    const { page, context } = await opens(boss, id), shown = (): Promise<readonly string[]> => page.locator('[role=gridcell]').evaluateAll((all) => all.filter((c) => c.id.endsWith('c2') && c.textContent !== '').map((c) => c.textContent))
+    const sum = (): Promise<string> => page.locator('.ao-status').innerText()
+    await toCell(page, 'B1:B5')
+    await until(shown, ['60', '20', '40', '120', '30'])
+    await until(async () => /Sum\s*270/.test(await sum()), true)
+    const gone = good(await boss.edit(source, [{ edit: 'deleteRows', rows: 'Sheet1!2:2' }]))
+    await until(shown, ['60', '#REF!', '#REF!', '#REF!', '30'])
+    await until(async () => /Sum\s*90/.test(await sum()), true)
+    expect(await sum()).toMatch(/Count\s*5/)
+    await ben.edit(id, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[80]] }])
+    await until(shown, ['80', '#REF!', '#REF!', '#REF!', '40'])
+    good(await boss.send('undo', { of: [idIn(gone, 'change')], changeId: boss.changeId() }))
+    await until(shown, ['80', '20', '40', '140', '40'])
+    await context.close()
+  }, 180_000)
   it('U01 P02 takes away what only an editor may see when a person may only look from now on', async () => {
     const id = await model('Looked at')
     await boss.approve(await boss.send('share', { id, change: { kind: 'restrict', on: true }, changeId: boss.changeId() }))

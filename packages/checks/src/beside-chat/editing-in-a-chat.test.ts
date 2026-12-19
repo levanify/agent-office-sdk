@@ -193,6 +193,7 @@ describe('changing a file inside a chat app', () => {
     await shown.view.getByText('No answer came').waitFor({ timeout: 45_000 })
     isDeaf = false
     await shown.view.getByRole('button', { name: 'Send again' }).click()
+    await until(() => Promise.resolve(ids.length), 2)
     await until(() => shown.view.getByRole('alertdialog').count(), 0)
     expect(ids).toEqual([ids[0], ids[0]])
     expect(await cellsOf(boss, id, 'Sheet1!F6')).toEqual([[1400]])

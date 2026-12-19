@@ -18,6 +18,8 @@ export function reasonsAt(view: SheetView, { row, column }: Spot): readonly stri
   if (waits) says.push('Something this cell uses has just changed. The new result is on its way') ; else if (state !== undefined) says.push(state)
   if (!waits && isOld(cell)) says.push(canStand(view, { row, column }) ? 'Only Excel can work it out again' : 'It rests on other numbers that are not current')
   for (const words of saidToHold(book, sheet, { row, column })) says.push(words)
+  const isGone = r === undefined || c === undefined ? undefined : view.lost.saysAt(sheet.id, r, c)
+  if (isGone !== undefined) says.push(isGone)
   if (note !== undefined) says.push(`${note.by === '' ? '' : `${note.by}: `}${note.text}`)
   for (const comment of marks.comments.get(key) ?? []) says.push(`${comment.byName}: ${comment.text}${comment.replies.length === 0 ? '' : ` (${comment.replies.length} more)`}`)
   if (rule?.promptText !== undefined && rule.promptHidden !== true) says.push(`${rule.promptTitle === undefined ? '' : `${rule.promptTitle}: `}${rule.promptText}`); else if (rule !== undefined && rule.kind !== 'list') says.push(`This cell takes ${new InputRules(book, sheet).says(rule, { row, column })}`)

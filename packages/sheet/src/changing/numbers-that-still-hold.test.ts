@@ -54,4 +54,15 @@ describe('old numbers that a person says still hold', () => {
     done(file.accept(said.undo, atNine, {}, 'undo', [said.resultsBefore]))
     expect([results(file), file.reader.margin.sources]).toEqual([before, []])
   })
+  it('F11 forgets a yes that was taken back, also in a copy that only follows the changes', () => {
+    const file = made({ Plan: saved }), nine = [{ edit: 'setCells', at: 'Plan!A1', values: [[9]] }], follows = (change: ReturnType<typeof done>): void => { file.replay({ edits: change.undo, results: change.resultsBefore }) }
+    const set = done(file.request(nine, contextOf(), atNine)), yes = done(file.request([hold], contextOf(), atNine))
+    follows(yes)
+    file.replay(yes)
+    follows(yes)
+    follows(set)
+    expect(results(file)[0]).toEqual(stands(5))
+    done(file.request(nine, contextOf(), atNine))
+    expect(results(file)[0]).toEqual(old(5))
+  })
 })

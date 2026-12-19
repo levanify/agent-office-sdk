@@ -126,8 +126,9 @@ export class OfficePackage {
     return `rId${n}`
   }
   freePath(pattern: string): string {
+    const taken = new Set([...this.#parts.keys()].map((path) => path.toLowerCase()))
     let n = 1
-    while (this.#parts.has(pattern.replace('#', String(n)))) n++
+    while (taken.has(pattern.replace('#', String(n)).toLowerCase())) n++
     return pattern.replace('#', String(n))
   }
   copy(): OfficePackage { return new OfficePackage(this.#parts) }

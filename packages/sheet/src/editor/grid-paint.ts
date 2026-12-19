@@ -1,5 +1,4 @@
 import { PagePainter, type Frame, type ShownPicture } from '@office/draw'
-import { spotOfLink } from '../changing/linked-cells.ts'
 import { surfaceOf, type Surface } from '@office/draw/editor'
 import { boxIn } from '../model/boxes.ts'
 import type { Box } from '../model/address.ts'
@@ -166,25 +165,9 @@ function paintMarks(context: Context, view: SheetView, panes: Panes, pane: Pane)
       if (button !== undefined) paintButton(context, buttonFrame(f), button.active ? 'filtered' : 'open', panes.sharpness)
     }
   }
-  paintLost(context, view, panes, pane)
   paintBreaks(context, view, panes, pane)
   const { active } = state.choice, list = view.canEdit && fieldOf(state) === undefined && view.listAt(active) !== undefined ? frameInPane(panes, pane, ground.mergeAt(active) ?? { fromRow: active.row, toRow: active.row, fromColumn: active.column, toColumn: active.column }) : undefined
   if (list !== undefined) paintButton(context, listFrame(list), 'open', panes.sharpness)
-}
-function paintLost(context: Context, { links, sheet }: SheetView, panes: Panes, pane: Pane): void {
-  for (const link of links.all) {
-    const at = link.state === 'gone' ? spotOfLink(link.at) : undefined, row = at?.sheet === sheet.id ? sheet.rows.positionOf(at.row) : undefined, column = at === undefined ? undefined : sheet.columns.positionOf(at.column)
-    if (row === undefined || column === undefined || row < pane.seen.fromRow || row > pane.seen.toRow || column < pane.seen.fromColumn || column > pane.seen.toColumn) continue
-    const f = frameInPane(panes, pane, { fromRow: row, toRow: row, fromColumn: column, toColumn: column })
-    context.fillStyle = colours.paper
-    context.fillRect(f.x, f.y, f.width - 1, f.height - 1)
-    context.fillStyle = colours.note
-    context.font = `${Math.min(12, f.height * 0.7)}px ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif`
-    context.textBaseline = 'middle'
-    context.textAlign = 'right'
-    context.fillText('#REF!', f.x + f.width - 4, f.y + f.height / 2, Math.max(1, f.width - 6))
-    context.textAlign = 'left'
-  }
 }
 export const listFrame = (cell: Frame): Frame => ({ x: cell.x + cell.width + 2, y: cell.y + Math.max(0, cell.height - 18), width: 18, height: Math.min(18, cell.height) })
 function paintButton(context: Context, f: Frame, look: 'open' | 'filtered', sharpness: number): void {

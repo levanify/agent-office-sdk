@@ -92,7 +92,6 @@ describe('drafts and merging', () => {
     expect(await acme.boss.approve(again)).toMatchObject({ refused: 'changed_since' })
     expect(await pia.lines(deck)).toEqual(['Revenue', '42'])
     good(await acme.boss.approve(await acme.boss.send('delete', { id: source, changeId: acme.boss.changeId() })))
-    await place.database.ask("insert into job (organisation_id, id, what, about) select organisation_id, 'j_test', 'refresh links', id from artifact where id = $1", [source])
     expect(await trace(acme.boss)).toMatchObject({ state: 'gone' })
   })
   it.each(['total first', 'other file first'])('K34 refuses a sentence when the request was shown two totals and nothing settles which one it used, %s', async (order) => {

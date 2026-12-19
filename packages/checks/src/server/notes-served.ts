@@ -8,7 +8,7 @@ const cellOf = (content: Content): CellReply => (content.kind === 'text' ? { sta
 const markAt = (file: NotesReader, place: Place): string | undefined => {
   if (place === totalPlace) return `total|${file.results.total}`
   const id = file.order.find((x) => placeOf(x) === place), content = id === undefined ? undefined : file.lines.get(id)
-  return content === undefined ? undefined : `${place}|${content.kind}|${shownText(content)}`
+  return content === undefined ? undefined : `${place}|${content.kind} ${encodeURIComponent(shownText(content))}`
 }
 const Signed = z.object({ remark: z.object({ by: z.string() }) })
 const ranks = { viewer: 1, commenter: 2, editor: 3, owner: 4 } as const

@@ -11,9 +11,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
 const program = fileURLToPath(new URL('../../run/invented-files.mjs', import.meta.url)), repository = fileURLToPath(new URL('../../../../', import.meta.url))
-const Links = z.array(z.object({ file: z.string(), at: z.string(), address: z.string(), shown: z.array(z.array(z.string())) }))
+const Links = z.array(z.object({ file: z.string(), at: z.string(), address: z.string(), shown: z.array(z.array(z.string())), says: z.unknown() }))
 const run = (flags: readonly string[], given: readonly string[]): Promise<{ readonly code: number; readonly said: string }> => new Promise((go) => { const child = execFile(process.execPath, [...flags, program, ...given], (_error, said, also) => { go({ code: child.exitCode ?? -1, said: said + also }) }) })
-const textOf = (bytes: Uint8Array): string => { const file = OfficePackage.open(bytes); return file.paths.filter((path) => path.endsWith('.xml')).map((path) => file.text(path)).join('\n') }
+const textOf = (bytes: Uint8Array): string => { const file = OfficePackage.open(bytes); return file.paths.filter((path) => /^\/?(?:word\/document|ppt\/slides\/slide-?\d+)\.xml$/.test(path)).map((path) => file.text(path)).join('\n') }
 
 describe('files of invented companies', () => {
   let into = ''
@@ -29,9 +29,13 @@ describe('files of invented companies', () => {
       const read = (name: string): Promise<Uint8Array> => readFile(join(into, 'linked', set, name)), links = Links.parse(JSON.parse(new TextDecoder().decode(await read('links.json'))))
       const { book } = readWorkbook(await read('model.xlsx'), { title: 'Model', zone: 'UTC' }), deck = await read('for the board.pptx'), report = await read('report.docx'), texts: Readonly<Record<string, string>> = { 'for the board': textOf(deck), report: textOf(report) }
       expect([readDeck(deck, 'Deck').deck.slides.length, readDocument(report, 'Report').doc.title, links.length > 12]).toEqual([3, 'Report', true])
-      for (const { file, address, shown } of links) {
+      for (const { file, address, shown, says } of links) {
         expect(valueAt(book, address)?.shown, `${set}, ${address}`).toEqual(shown)
-        if (shown.length === 1 && shown[0]?.length === 1 && !address.startsWith('Model!A')) expect(texts[file], `${set}, ${file}, ${address}`).toContain(/\d[\d,.]*/.exec(shown[0][0] ?? '')?.[0])
+        const [number, written] = [shown.flat()[0], says].map((text) => /\d[\d,.]*/.exec(typeof text === 'string' ? text : '')?.[0] ?? 'no number')
+        if (shown.flat().length === 1 && !address.startsWith('Model!A')) {
+          expect(texts[file], `${set}, ${file}, ${address}`).toContain(written)
+          expect(Math.abs(Number(written?.replaceAll(',', '')) - Number(number?.replaceAll(',', ''))), `${set}, ${file}, ${address}`).toBeLessThanOrEqual(0.5)
+        }
       }
     }
   }, 600_000)

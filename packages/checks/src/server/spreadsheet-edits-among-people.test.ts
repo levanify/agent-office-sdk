@@ -5,9 +5,9 @@ import { besideOthers, openPeople, sentTwice, withoutItsRole, withWrongInput, ty
 const beside: Beside = {
   fitsBeside: new Set(['insertRows', 'insertColumns', 'citeSource', 'addComment', 'replyToComment', 'addChart', 'copyChart']),
   fitsBesideTyping: new Set(['citeSource', 'addComment', 'replyToComment', 'addChart', 'copyChart']),
-  fitsWhereItsPlaceWas: new Set(),
+  fitsWhereItsPlaceWas: new Set(['copyChart']),
   hasNothingToTypeIn: new Set(['rename', 'insertRows', 'insertColumns', 'setSize', 'setHidden', 'setGroup', 'setStyle', 'setConditionalFormats', 'setInputRule', 'setPageSetup', 'setSheetView', 'resolveComment', 'setAxis', 'setChartStyle', 'placeOnSheet']),
-  hasNoTarget: new Set(),
+  hasNoTarget: new Set(['rename', 'replaceText', 'setOutsideLinks', 'setCalculation', 'recalculate', 'addSheet', 'deleteName', 'updateLinks', 'confirmResults']),
 }
 describe('every edit of a spreadsheet, with other people in the file', () => {
   let people: People, every: EveryEdit

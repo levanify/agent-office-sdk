@@ -36,7 +36,7 @@ export class ChoiceTotals {
   get now(): Totals | undefined { return this.#now }
   readonly begin = (lifetime: Lifetime): void => {
     const again = (): void => {
-      const view = this.#view, { state: { choice }, sheet } = view, { version } = view.host.view()
+      const view = this.#view, { state: { choice }, sheet, version } = view
       if (choice === this.#choice && version === this.#version || view.state.doing.kind !== 'looking') return
       this.#choice = choice
       this.#version = version

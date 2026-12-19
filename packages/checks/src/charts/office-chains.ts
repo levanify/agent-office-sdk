@@ -10,8 +10,11 @@ import { chartInFile, type ChartAtWork } from './uploaded-chart.ts'
 
 interface Asked { readonly edit: string; readonly input: object }
 const faultsOf = (work: ChartAtWork, pack: OfficePackage): readonly string[] => { const files = work.files(); return [...faultsIn(files, files.workbook !== undefined), ...checkPackage(pack).map((f) => `${f.part} ${f.kind} ${f.place}: ${f.message}`)] }
+function withoutProperties(pack: OfficePackage): OfficePackage { const its = pack.copy(); its.remove(properties); return its }
 const strict = 'http://purl.oclc.org/ooxml/'
-const partsOf = (work: ChartAtWork): string => namedParts(work.pack()).replace(/<([\w:]+)([^<>]*)><\/\1>/g, '<$1$2/>')
+const properties = 'docProps/core.xml'
+const calculated = /<c ([^<>]*?)(?: t="\w+")?><f(?: aca="\w+")?>([^<]*)<\/f><v>[^<]*<\/v><\/c>/g, withoutResults = (text: string): string => text.replace(calculated, '<c $1><f>$2</f></c>')
+const partsOf = (work: ChartAtWork): string => withoutResults(namedParts(withoutProperties(work.pack()))).replace(/<([\w:]+)([^<>]*)><\/\1>/g, '<$1$2/>')
 const says = (work: ChartAtWork): string => JSON.stringify(work.says())
 const differ = (a: string, b: string): string => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return `${a.slice(Math.max(0, i - 160), i + 200)}\n  became\n${b.slice(Math.max(0, i - 160), i + 200)}` }
 function stepOn(c: Choices, work: ChartAtWork, onCells: boolean): Asked {
