@@ -48,7 +48,7 @@ export async function servePage(mistake, type = 'sheet', { readable = false, at:
       page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
       await page.goto(`http://127.0.0.1:${server.address().port}/`)
       await page.waitForFunction(() => globalThis.ready === true, undefined, { timeout: 50_000 }).catch((error) => { throw new Error(`The page did not begin. It said: ${errors.slice(0, 5).join(' | ') || 'nothing'}`, { cause: error }) })
-      if (what !== undefined) { await page.evaluate((name) => globalThis.open(name), what); await page.waitForTimeout(400) }
+      if (what !== undefined) { await page.evaluate((name) => globalThis.openFixture(name), what); await page.waitForTimeout(400) }
       return { page, errors, close: () => context.close() }
     },
     async close() { await browser.close(); server.close(); await rm(folder, { recursive: true, force: true }) },

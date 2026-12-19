@@ -11,7 +11,7 @@ export async function publicDocuments(served, test, pictures, only) {
     const name = file.split('/').at(-1), { page, errors, close } = await served.open(undefined, { sharp: 1 }), hand = new Hand(page)
     page.setDefaultTimeout(4_000)
     try {
-      const refused = await page.evaluate((f) => globalThis.open(f).then(() => undefined, (e) => String(e.message ?? e)), file)
+      const refused = await page.evaluate((f) => globalThis.openFixture(f).then(() => undefined, (e) => String(e.message ?? e)), file)
       if (refused !== undefined) { console.log(`  not read  ${name}: ${refused.slice(0, 90)}`); continue }
       opened++
       await page.evaluate(() => { globalThis.host.answerAfter(5) }); await page.waitForTimeout(350); await hand.settled()

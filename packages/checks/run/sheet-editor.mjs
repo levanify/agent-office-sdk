@@ -192,7 +192,7 @@ async function together(page) {
 async function early(from) {
   const { page, close } = await from.open()
   try {
-    await page.evaluate(async () => { const open = globalThis.open('large'); globalThis.found = []; const look = () => { const said = /Calculating [^.]*?results?/.exec(document.querySelector('.ao-sheet-foot')?.textContent ?? '')?.[0]; if (said !== undefined && !globalThis.found.includes(said)) globalThis.found.push(said); requestAnimationFrame(look) }; look(); await open; globalThis.host.answerAfter(2_500) })
+    await page.evaluate(async () => { const open = globalThis.openFixture('large'); globalThis.found = []; const look = () => { const said = /Calculating [^.]*?results?/.exec(document.querySelector('.ao-sheet-foot')?.textContent ?? '')?.[0]; if (said !== undefined && !globalThis.found.includes(said)) globalThis.found.push(said); requestAnimationFrame(look) }; look(); await open; globalThis.host.answerAfter(2_500) })
     await page.keyboard.press('ArrowRight'); await page.keyboard.type('5'); await page.keyboard.press('Enter'); await page.waitForTimeout(2_000); const seen = await page.evaluate(() => globalThis.found)
     test(seen.length > 0, `An edit in the first moment of a large file marks the results that wait for it: ${seen.join(', ') || 'nothing said'}`)
   } finally { await close() }
@@ -249,7 +249,7 @@ async function growth() {
   const { page, close } = await served.open('small')
   try {
     const cdp = await page.context().newCDPSession(page), look = async () => { for (let i = 0; i < 3; i++) await cdp.send('HeapProfiler.collectGarbage'); const { nodes, jsEventListeners } = await cdp.send('Memory.getDOMCounters'); const { usedSize } = await cdp.send('Runtime.getHeapUsage'); return { nodes, listeners: jsEventListeners, kb: Math.round(usedSize / 1024) } }
-    const again = async (times) => { for (let i = 0; i < times; i++) { await page.evaluate(async () => { globalThis.close(); await new Promise((go) => setTimeout(go, 20)); await globalThis.open('small'); globalThis.hosts = [...(globalThis.hosts ?? []), new WeakRef(globalThis.host)]; await new Promise((go) => setTimeout(go, 120)) }); await page.mouse.click(400, 300); await page.keyboard.type('=SU'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape') } await page.evaluate(() => { globalThis.close() }); await page.waitForTimeout(300); const now = await look(), kept = await page.evaluate(() => globalThis.hosts.filter((host) => host.deref() !== undefined).length); await page.evaluate(() => globalThis.open('small')); await page.waitForTimeout(200); return { ...now, kept } }
+    const again = async (times) => { for (let i = 0; i < times; i++) { await page.evaluate(async () => { globalThis.close(); await new Promise((go) => setTimeout(go, 20)); await globalThis.openFixture('small'); globalThis.hosts = [...(globalThis.hosts ?? []), new WeakRef(globalThis.host)]; await new Promise((go) => setTimeout(go, 120)) }); await page.mouse.click(400, 300); await page.keyboard.type('=SU'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape') } await page.evaluate(() => { globalThis.close() }); await page.waitForTimeout(300); const now = await look(), kept = await page.evaluate(() => globalThis.hosts.filter((host) => host.deref() !== undefined).length); await page.evaluate(() => globalThis.openFixture('small')); await page.waitForTimeout(200); return { ...now, kept } }
     const a = await again(20), b = await again(20), c = await again(20), least = (of) => Math.min(b[of] - a[of], c[of] - b[of]), grew = { nodes: least('nodes'), listeners: least('listeners'), kb: least('kb') }
     test(grew.nodes <= 5 && grew.listeners <= 0 && c.kept <= 1 && grew.kb < 600, `After opening and closing 60 times: ${c.kept} of 60 workbooks still in memory; each 20 times add at least ${grew.nodes} elements, ${grew.listeners} listeners and ${grew.kb} KB (nearly all of it code that Chrome made faster)`)
     await page.waitForTimeout(500); const before = await page.evaluate(() => { globalThis.drawn = 0; const pen = CanvasRenderingContext2D.prototype, { fillRect } = pen; pen.fillRect = function (...box) { globalThis.drawn++; return fillRect.apply(this, box) }; return 0 }); await page.waitForTimeout(1_000); test(await page.evaluate(() => globalThis.drawn) === before, 'Nothing is drawn while nobody touches anything')
@@ -260,7 +260,7 @@ async function files() {
   for (const name of names) {
     const { page, errors, close } = await served.open()
     try {
-      const from = Date.now(); await page.evaluate((what) => globalThis.open(what), name); await page.waitForTimeout(200); counts.slowest = Math.max(counts.slowest, Date.now() - from); counts.opened++
+      const from = Date.now(); await page.evaluate((what) => globalThis.openFixture(what), name); await page.waitForTimeout(200); counts.slowest = Math.max(counts.slowest, Date.now() - from); counts.opened++
       for (const tab of (await page.getByRole('tab').all()).slice(0, 12)) { await tab.click(); counts.sheets++; await page.evaluate(async () => { const el = document.querySelector('.ao-grid-scroll'), frame = () => new Promise((go) => requestAnimationFrame(go)); for (let i = 0; i < 12; i++) { el.scrollTop += 300; el.scrollLeft += 120; await frame() } }) }
     } finally { counts.errors += errors.length; await close() }
   }

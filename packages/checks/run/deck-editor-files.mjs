@@ -9,7 +9,7 @@ export async function publicDecks(served, test, pictures, only = '') {
     const { page, errors, close } = await served.open(undefined, { sharp: 1 }), hand = new Hand(page, errors)
     page.setDefaultTimeout(5_000)
     try {
-      const began = Date.now(), opened = await page.evaluate((file) => globalThis.open(file).then(() => '', (error) => String(error.message ?? error)), `${folder}/${name}`)
+      const began = Date.now(), opened = await page.evaluate((file) => globalThis.openFixture(file).then(() => '', (error) => String(error.message ?? error)), `${folder}/${name}`)
       if (opened !== '') { counts.kept++; console.log(`  not opened ${name}: ${opened.replace(/\s+/g, ' ').slice(0, 140)}`); continue }
       await page.waitForTimeout(150); await hand.calm(); counts.slowest = Math.max(counts.slowest, Date.now() - began); counts.opened++
       const slides = await page.evaluate(() => globalThis.host.view().reader.slides.length); counts.slides += slides

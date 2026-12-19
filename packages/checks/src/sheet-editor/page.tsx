@@ -25,4 +25,4 @@ function show(snapshot: Uint8Array, place?: string): void {
   Object.assign(globalThis, { host, close, openAgain: (at?: string) => { const saved = host.saved(); close(); show(saved, at) } })
 }
 const open = async (what: string, place?: string): Promise<void> => { show(await snapshotOf(what), place) }
-Object.assign(globalThis, { open, ready: true })
+Object.assign(globalThis, { openFixture: open, ready: true })

@@ -11,7 +11,7 @@ const open = async (what, go, { watched = false, ...how } = size) => {
   const { page, errors, close } = await served.open(watched ? undefined : what, how)
   try {
     page.setDefaultTimeout(6_000)
-    if (watched) { await page.evaluate(watchDrawing); await page.evaluate((name) => globalThis.open(name), what); await page.waitForTimeout(500) }
+    if (watched) { await page.evaluate(watchDrawing); await page.evaluate((name) => globalThis.openFixture(name), what); await page.waitForTimeout(500) }
     await page.evaluate(() => { globalThis.host.answerAfter(5) })
     await go(page)
     if (errors.length > 0) test(false, `the page reported ${errors[0]}`)

@@ -28,4 +28,4 @@ function show(snapshot: Uint8Array, place?: string): void {
   Object.assign(globalThis, { host, close, tab, notes: (slide: number) => { const deck = host.server(), entry = deck.slides[slide - 1]; return entry === undefined ? undefined : notesOf(deck, entry.path) }, said: (slide: number) => shapesSaid(host.server(), slide), local: (slide: number) => shapesSaid(host.view().reader, slide), openAgain: (at?: string) => { const saved = host.saved(); close(); show(saved, at) } })
 }
 const open = async (what: string, place?: string): Promise<void> => { show(await snapshotOf(what), place) }
-Object.assign(globalThis, { open, ready: true })
+Object.assign(globalThis, { openFixture: open, ready: true })
