@@ -84,6 +84,15 @@ describe('a spreadsheet on the real server', () => {
       const header = listIn(await who.read(id, { place: 'Sheet1!G2:H2' }), 'cells', z.array(Any))[0]
       expect(header?.map((cell) => cell['value'])).toEqual(['2024 Q1', '2024 Q2'])
       expect(await total()).toMatchObject({ value: 41 })
+      const change = { edit: 'setPivot', at: 'Sheet1!F1', showAs: 'shareOfRow', dateWindow: { field: 'Quarter', from: '2024-01-01', through: '2024-04-01' } }
+      const analysis = await who.edit(id, [change])
+      expect(await stateOf(other)).toContain('shareOfRow · Quarter 2024-01-01 to 2024-04-01')
+      expect(await total()).toMatchObject({ value: 1 })
+      await other.do('undo', { of: [idIn(analysis, 'change')] })
+      expect(await total()).toMatchObject({ value: 41 })
+      await other.edit(id, [{ ...change, dateWindow: null, showAs: 'runningTotal', filter: { field: 'Region', members: ['East'] } }])
+      expect(listIn(await who.read(id, { place: 'Sheet1!H3' }), 'cells', z.array(Any))[0]?.[0]).toMatchObject({ value: 21 })
+      expect(await stateOf(who)).toContain('Region in ["East"]')
     }
   })
   it('S01 makes a spreadsheet, edits it and reads each value with its state', async () => {

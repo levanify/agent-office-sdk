@@ -49,6 +49,19 @@ try {
   })
   deepStrictEqual(member, ['2024 Q1', 'East'])
   await page.getByText('Native date groups are not available').waitFor()
+  await page.getByText('Analyze Sheet1!G4', { exact: true }).click()
+  await page.getByLabel('Show values as').selectOption('shareOfRow')
+  await page.getByLabel('Date field').selectOption('Quarter')
+  await page.getByLabel('From date').fill('2024-01-01')
+  await page.getByLabel('Through date').fill('2024-04-01')
+  await press('Apply analysis')
+  await total(1)
+  const share = await page.evaluate(() => {
+    const sheet = globalThis.host.server().sheets[0]
+    const cell = (r, c) => sheet.cell(sheet.rows.keyAt(r), sheet.columns.keyAt(c))?.typed ?? null
+    return [[cell(6, 7), cell(6, 8), cell(6, 9)], [cell(7, 7), cell(7, 8), cell(7, 9)]]
+  })
+  deepStrictEqual(share, [['West', null, 1], ['East', 1, null]])
   deepStrictEqual(errors, [])
-  process.stdout.write('Chrome passed pivot creation, drill-through, refresh, removal, undo, date grouping and subtotal order.\n')
+  process.stdout.write('Chrome passed pivot creation, drill-through, refresh, removal, undo, date grouping and subtotal order, a date window and a row share.\n')
 } finally { await server.close() }
