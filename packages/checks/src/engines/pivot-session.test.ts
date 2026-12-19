@@ -1,4 +1,5 @@
 import { isRefusal, type Refusal } from '@office/core'
+import { OfficePackage } from '@office/ooxml'
 import { workbooks } from '@office/sheet'
 import { expect, it } from 'vitest'
 
@@ -46,5 +47,27 @@ it('S11 S05 preserves adjacent user content on creation and growing refresh', ()
   value(book.edit([{ edit: 'setCells', at: 'Summary!C7', values: [[99]] }, { edit: 'setCells', at: 'Sheet1!A6', values: [['North', 'Q2', 4]] }]))
   expect(book.edit([{ edit: 'setPivot', at: pivot.at }])).toMatchObject({ refused: 'in_the_way' })
   expect(value(value(book.range('Summary!C7')).read()).cells[0]?.[0]?.value).toBe(99)
+  book.dispose()
+})
+it('S11 F02 exports shared native pivot caches, preserves both reports on return and omits caches from a values-only copy', () => {
+  const { book, host } = budget()
+  value(book.edit([pivot, { ...pivot, at: 'Summary!H2', aggregate: 'count' }]))
+  const bytes = value(book.exportOffice()).bytes, pack = OfficePackage.open(bytes)
+  const count = (file: OfficePackage, kind: string) => file.paths.filter((p) => p.startsWith('xl/' + kind) && p.endsWith('.xml')).length
+  expect(count(pack, 'pivotCache/pivotCacheDefinition')).toBe(1)
+  expect(count(pack, 'pivotCache/pivotCacheRecords')).toBe(1)
+  expect(count(pack, 'pivotTables/pivotTable')).toBe(2)
+  expect(pack.text('xl/pivotCache/pivotCacheDefinition1.xml')).toContain('name="Data"')
+  expect(pack.text('xl/pivotCache/pivotCacheRecords1.xml')).toContain('count="4"')
+  expect(pack.text('xl/pivotTables/pivotTable1.xml')).toContain('ref="B2:E6"')
+  expect(pack.text('xl/pivotTables/pivotTable2.xml')).toContain('subtotal="count"')
+  expect(count(OfficePackage.open(value(book.exportOffice('numbers')).bytes), 'pivotCache/')).toBe(0)
+  const opened = value(workbooks.importOffice(bytes, 'Report.xlsx', host))
+  expect(value(value(opened.range('Summary!E6')).read()).cells[0]?.[0]?.value).toBe(29)
+  expect(opened.edit([{ edit: 'setCells', at: 'Summary!C3', values: [[0]] }])).toMatchObject({ refused: 'pivot' })
+  const copy = OfficePackage.open(value(opened.exportOffice()).bytes)
+  expect(count(copy, 'pivotCache/pivotCacheDefinition')).toBe(1)
+  expect(count(copy, 'pivotTables/pivotTable')).toBe(2)
+  opened.dispose()
   book.dispose()
 })
