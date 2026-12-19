@@ -15,6 +15,11 @@ import { resultOfFormula } from './worked-workbook.ts'
 const cells = { A1: 1, A2: 2, A3: 3, A4: 'x', A5: true, B1: 10, B2: 20, B3: 30, B4: '4', C1: 'ann', C2: 'Bob', C3: 'Cy' }
 type Case = readonly [formula: string, result: string | number | boolean]
 const cases: { readonly [name: string]: readonly Case[] } = {
+  CHOOSECOLS: [['SUM(CHOOSECOLS(A1:B3,-1,1,-1))', 126], ['CHOOSECOLS(A1:B3,3)', '#VALUE!']],
+  CHOOSEROWS: [['SUM(CHOOSEROWS(A1:B3,-1,1))', 44], ['CHOOSEROWS(A1:B3,0)', '#VALUE!']],
+  EXPAND: [['SUM(EXPAND(A1:B3,4,3,1))', 72], ['EXPAND(A1:B3,1)', '#VALUE!']],
+  WRAPCOLS: [['SUM(WRAPCOLS(A1:A3,2,1))', 7], ['WRAPCOLS(A1:B3,2)', '#VALUE!']],
+  WRAPROWS: [['SUM(WRAPROWS(A1:A3,2,1))', 7], ['WRAPROWS(A1:A3,0)', '#NUM!']],
   ABS: [['ABS(-2.5)', 2.5], ['ABS("-3")', 3], ['ABS(D1)', 0], ['ABS(A4)', '#VALUE!'], ['ABS(TRUE)', 1]],
   AVERAGE: [['AVERAGE(A1:A5)', 2], ['AVERAGE(1,"3")', 2], ['AVERAGE(D1:D3)', '#DIV/0!'], ['AVERAGE(TRUE,3)', 2]],
   AVERAGEIF: [['AVERAGEIF(A1:A3,">1")', 2.5], ['AVERAGEIF(A1:A3,">1",B1:B3)', 25], ['AVERAGEIF(A1:A3,">9")', '#DIV/0!']],

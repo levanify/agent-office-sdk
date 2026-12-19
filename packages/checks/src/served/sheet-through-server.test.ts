@@ -123,6 +123,19 @@ describe('a spreadsheet on the real server', () => {
       expect(await chart()).not.toContain('West')
     }
   })
+  it('N05 E03 recalculates dynamic array dependencies through HTTP and MCP and restores them together', async () => {
+    const agent = await agentOf(acme.boss), http = overHttp(agent, origin).caller, mcp = overMcp(agent, origin)
+    const id = idIn(await http.do('create', { type: 'spreadsheet', title: 'Array report' }))
+    await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[1, 2], [3, 4], [5, 6]] }])
+    const formula = '=EXPAND(CHOOSEROWS(CHOOSECOLS(A1:B3,-1,1),-1,1),3,2,0)'
+    await mcp.edit(id, [{ edit: 'setCells', at: 'Sheet1!D1', values: [[formula]] }])
+    const read = async (caller: Caller) => listIn(await caller.read(id, { place: 'Sheet1!D1:E3' }), 'cells', z.array(Any)).map((line) => line.map((cell) => cell['value']))
+    expect(await read(http)).toEqual([[6, 5], [2, 1], [0, 0]])
+    const change = await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!B3', values: [[20]] }])
+    expect(await read(mcp)).toEqual([[20, 5], [2, 1], [0, 0]])
+    await mcp.do('undo', { of: [idIn(change, 'change')] })
+    expect(await read(http)).toEqual([[6, 5], [2, 1], [0, 0]])
+  })
   it('S01 makes a spreadsheet, edits it and reads each value with its state', async () => {
     const id = await budget(acme.boss, 'Budget'), read = await acme.boss.read(id, { place: 'Sheet1!A1:B4' })
     expect(read['range']).toBe('Sheet1!A1:B4')
