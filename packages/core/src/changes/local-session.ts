@@ -47,14 +47,14 @@ export class LocalSession<Reader, Writer extends Reader, Edit extends RawEdit> {
   redo(): SessionEvent | Refusal { return this.#reverse('redo', this.#future) }
   applyBatch(edits: readonly RawEdit[]): SessionEvent | Refusal {
     if (this.#opened === undefined || this.#host === undefined) return closed()
-    if (edits.length === 0) return refuse('nothing_to_change', 'Supply at least one edit')
+    if (edits.length === 0) return refuse('invalid', 'Supply at least one edit')
     const context = this.#host.context()
     return this.#record('edit', this.#opened.request(edits, context, { now: context.now, fresh: 'no' }))
   }
   #reverse(kind: 'undo' | 'redo', stack: readonly Recorded[]): SessionEvent | Refusal {
     if (this.#opened === undefined || this.#host === undefined) return closed()
     const prior = stack.at(-1)
-    if (prior === undefined) return refuse('nothing_to_change', `Nothing to ${kind}`)
+    if (prior === undefined) return refuse('invalid', `Nothing to ${kind}`)
     return this.#record(kind, this.#opened.accept(prior.undo, { now: this.#host.context().now, fresh: 'no' }, {}, 'undo'))
   }
   #record(kind: Operation, result: Recorded | Attempt): SessionEvent | Refusal {
