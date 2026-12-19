@@ -111,6 +111,16 @@ describe('a spreadsheet on the real server', () => {
       expect(await other.tryEdit(id, [{ ...calculated, expression: { ...calculated.expression, formula: '[Half]+1' } }])).toMatchObject({ refused: 'invalid' })
       await other.do('undo', { of: [idIn(done, 'change')] })
       expect(await count('Sheet1!I4')).toMatchObject({ value: 21 })
+      await who.edit(id, [{ edit: 'addChart', name: 'Trend', on: 'Sheet1!F9', kind: 'column', data: { range: 'Sheet1!F2:H3' } }])
+      await other.edit(id, [{ edit: 'setPivot', at: 'Sheet1!F1', chart: 'Sheet1!Trend' }])
+      expect(await stateOf(who)).toContain('chart Sheet1!Trend')
+      const chart = async () => listIn(await who.read(id, { what: 'outline', place: 'Sheet1!Trend' }), 'outline', Any)[0]?.['title']
+      expect(await chart()).not.toContain('West')
+      const expanded = await who.edit(id, [{ edit: 'setPivot', at: 'Sheet1!F1', filter: null }])
+      expect(await chart()).toContain('West')
+      expect(await chart()).not.toContain('Grand Total')
+      await other.do('undo', { of: [idIn(expanded, 'change')] })
+      expect(await chart()).not.toContain('West')
     }
   })
   it('S01 makes a spreadsheet, edits it and reads each value with its state', async () => {

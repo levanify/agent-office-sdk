@@ -8,6 +8,7 @@ try {
   await page.evaluate(() => {
     globalThis.host.other([{ edit: 'setCells', at: 'Sheet1!A1', values: [['Region', 'Quarter', 'Revenue'], ['East', 'Q1', 12], ['West', 'Q2', 20], ['East', 'Q2', 10]] }])
     globalThis.host.other([{ edit: 'setTable', range: 'Sheet1!A1:C4', name: 'Data' }])
+    globalThis.host.other([{ edit: 'addChart', name: 'Trend', on: 'Sheet1!M16', kind: 'column', data: { range: 'Sheet1!A1:C4' } }])
   })
   const total = (value) => page.waitForFunction((expected) => {
     const sheet = globalThis.host.server().sheets[0]
@@ -66,6 +67,7 @@ try {
   await press('Create pivot')
   await page.getByText('Analyze Sheet1!M4', { exact: true }).click()
   const panel = page.locator('details[open]').filter({ hasText: 'Analyze Sheet1!' })
+  await panel.getByLabel('Linked chart').selectOption('Sheet1!Trend')
   await panel.getByLabel('Use filters from').selectOption('Sheet1!G4')
   await panel.getByRole('button', { name: 'Apply analysis' }).click()
   await page.getByText('Analyze Sheet1!G4', { exact: true }).click()
@@ -79,11 +81,15 @@ try {
     return sheet.cell(sheet.rows.keyAt(row), sheet.columns.keyAt(col))?.typed === wanted
   }, [r, c, value])
   await amount(7, 15, 20)
+  const chart = () => page.evaluate(() => globalThis.host.server().sheets[0].parts.drawings.find((d) => d.name === 'Trend')?.chart)
+  const narrowed = await chart()
+  deepStrictEqual([narrowed.includes('West'), narrowed.includes('East'), narrowed.includes('Grand Total')], [true, false, false])
   await page.getByText('Analyze Sheet1!G4', { exact: true }).click()
   await panel.getByLabel('Filter field').selectOption('')
   await panel.getByLabel('Date field').selectOption('')
   await panel.getByRole('button', { name: 'Apply analysis' }).click()
   await amount(8, 16, 44)
+  deepStrictEqual((await chart()).includes('East'), true)
   await total(1)
   await page.getByText('Analyze Sheet1!G4', { exact: true }).click()
   await panel.getByLabel('Show values as').selectOption('value')
@@ -95,5 +101,5 @@ try {
   await amount(8, 16, 44)
   await page.getByText('Native calculated measures are not available').waitFor()
   deepStrictEqual(errors, [])
-  process.stdout.write('Chrome passed pivot creation, drill-through, refresh, removal, undo, date grouping and subtotal order, a date window, a row share, linked filters, clearing and a calculated measure.\n')
+  process.stdout.write('Chrome passed pivot creation, drill-through, refresh, removal, undo, date grouping and subtotal order, a date window, a row share, linked filters, clearing, a resized chart and a calculated measure.\n')
 } finally { await server.close() }
