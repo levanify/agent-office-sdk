@@ -25,7 +25,7 @@ describe('a number whose source is gone', () => {
   }
   const officeOf = async (id: string): Promise<string> => textIn(await agent.bytesOf(await agent.does('download', { id, format: 'office' })))
 
-  it('L02 X01 F03 shows no number when its cells are deleted or its file is in the bin, in text, charts, cells, downloads and search, and shows it again when they come back', async () => {
+  it('L02 F03 shows no number when its cells are deleted or its file is in the bin, in text, charts, cells, downloads and search, and shows it again when they come back', async () => {
     const { model, deck, memo, second } = await files()
     expect([await textOf(deck), await textOf(memo), await valuesOf(second)]).toEqual([expect.stringContaining('Net debt 8431'), expect.stringContaining('Net debt 8431'), [8431, 16862]])
     const shown = async (): Promise<void> => {
@@ -67,7 +67,7 @@ describe('a number whose source is gone', () => {
       expect(isRefusal(ended) && ended.message).toContain('missing in its source')
     }
   }, 120_000)
-  it('L02 H03 X01 traces nothing for linked numbers whose shape, table or paragraph was deleted', async () => {
+  it('L02 H03 traces nothing for linked numbers whose shape, table or paragraph was deleted', async () => {
     const { deck, memo } = await files(), asked = (id: string) => agent.does('fetch', { id, what: 'trace', only: 'linked' })
     await agent.edits(deck, [{ edit: 'deleteShapes', shapes: ['Slide 1/Title 1'] }])
     await agent.edits(memo, [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Left over' }] }, { edit: 'deleteBlocks', blocks: ['paragraph 1'], linksMayGo: true }])
