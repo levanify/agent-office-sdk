@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { writtenWorkbook } from '../../../sheet/src/calculator/written-workbook.ts'
 import { calculated, openSheet } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
-import { Workbook } from '../../../sheet/src/model/open-workbook.ts'
+import { Workbook } from '@office/sheet'
 import { wholeNumbers } from '../long-runs/sheet-chains.ts'
 import { Turns } from '../long-runs/turns.ts'
 import { changeAtRandom, unlikeAFullCalculation } from './changed-at-random.ts'

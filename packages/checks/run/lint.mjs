@@ -12,15 +12,16 @@ const exceptions = JSON.parse(read('exceptions.json'))
 const today = new Date().toISOString().slice(0, 10)
 const late = exceptions.filter((e) => e.until < today)
 for (const e of late) console.log(`exceptions.json: the exception for ${e.file} (${e.rule}) ended on ${e.until}`)
-const excused = (file, rule) => exceptions.some((e) => e.rule === rule && (e.file === file || e.file.endsWith('/*') && file.startsWith(e.file.slice(0, -1))))
+const excused = (file, rule) => exceptions.some((e) => e.rule === rule && e.imports === undefined && (e.file === file || e.file.endsWith('/*') && file.startsWith(e.file.slice(0, -1))))
 let found = late.length
 const say = (file, line, rule, message) => { if (excused(file, rule)) return; found++; console.log(`${file}:${line} [${rule}] ${message}`) }
+const permitted = new Map(exceptions.filter((e) => e.rule === 'import-map' && e.imports !== undefined && e.until >= today).map((e) => [e.file, new Set(e.imports)]))
 const paths = sourceFiles(only), bad = new Map(paths.flatMap((file) => { const problem = judgePath(file); return problem === undefined ? [] : [[file, problem]] }))
 for (const [file, problem] of bad) say(file, 1, 'known-place', problem)
 const types = openProject(root), code = paths.filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.d.ts')), known = types.sourcesOf(code)
 const files = code.map((file, i) => ({ file, source: known[i] ?? parse(file, read(file)), isTyped: known[i] !== undefined })), reached = types.importsOf(files.filter((f) => f.isTyped))
 const lineOf = (source, at) => source.text.slice(0, at).split('\n').length
-for (const { file, source } of files) for (const hit of check(source, { file, found: (what) => reached.get(`${file} ${what}`) }, rules.filter((r) => !(bad.has(file) && r.id === 'known-place')))) say(file, lineOf(source, hit.at), hit.rule, hit.message)
+for (const { file, source } of files) for (const hit of check(source, { file, permitted: permitted.get(file), found: (what) => reached.get(`${file} ${what}`) }, rules.filter((r) => !(bad.has(file) && r.id === 'known-place')))) say(file, lineOf(source, hit.at), hit.rule, hit.message)
 const sources = new Map(files.map((f) => [f.file, f.source]))
 for (const hit of checkTypes(files.filter((f) => f.isTyped), types)) say(hit.file, lineOf(sources.get(hit.file), hit.at), hit.rule, hit.message)
 types.close()

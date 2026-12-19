@@ -1,5 +1,5 @@
 import { relationsPath } from '@office/ooxml'
-import { saveSnapshot } from '../../../sheet/src/file/snapshot.ts'
+import { saveSnapshot } from '@office/sheet'
 import { madeFile, opened, partIn, rewritten, written } from '../../../sheet/src/file/made-file.ts'
 import { openSheet } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
 import { doing, type Asked } from '../../../sheet/src/changing/trying-edits.ts'

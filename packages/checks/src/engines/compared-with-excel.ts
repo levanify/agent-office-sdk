@@ -2,7 +2,7 @@ import { formatNumber } from '@office/draw'
 import { startCalculating } from '../../../sheet/src/calculator/calculate.ts'
 import { tokensOf } from '../../../sheet/src/calculator/formula-tree.ts'
 import type { Result, Scalar } from '../../../sheet/src/model/cell.ts'
-import type { Workbook } from '../../../sheet/src/model/open-workbook.ts'
+import type { Workbook } from '@office/sheet'
 import { hashOf, type ModelFile } from './model-files.ts'
 
 export interface ModelDifference { readonly cell: string; readonly ours: string }

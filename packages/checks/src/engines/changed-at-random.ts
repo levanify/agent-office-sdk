@@ -1,11 +1,10 @@
 import type { RawEdit } from '@office/core'
-import type { WorkbookReader } from '@office/sheet'
+import { Workbook, type WorkbookReader } from '@office/sheet'
 import { agree } from '../../../sheet/src/calculator/agreeing.ts'
 import { Calculator, calculatorOf } from '../../../sheet/src/calculator/calculate.ts'
 import { contextOf, type OpenSheet } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
 import { columnLetters, quotedSheet } from '../../../sheet/src/model/address.ts'
 import type { Scalar } from '../../../sheet/src/model/cell.ts'
-import { Workbook } from '../../../sheet/src/model/open-workbook.ts'
 import type { Turns } from '../long-runs/turns.ts'
 
 const atNine = { now: '2026-01-01T09:00:00', fresh: 'no' } as const, ours = 'Long run', names = ['Run_one', 'Run_two'] as const, rows = 12

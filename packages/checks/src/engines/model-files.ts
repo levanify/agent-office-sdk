@@ -1,8 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { UserText } from '@office/core'
-import { readWorkbook } from '../../../sheet/src/file/read-workbook.ts'
-import type { Workbook } from '../../../sheet/src/model/open-workbook.ts'
+import { readWorkbook, type Workbook } from '@office/sheet'
 
 const folder = new URL('../../../../test-files/', import.meta.url), zone = 'America/New_York'
 export const hashOf = (what: Uint8Array | string): string => createHash('sha256').update(what).digest('hex').slice(0, 16)
