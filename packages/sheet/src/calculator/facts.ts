@@ -3,6 +3,8 @@ import type { BesideCells } from '../model/beside-cells.ts'
 import type { CellStyle } from '../model/style.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import type { CellFacts } from '../values/desk.ts'
+import { writeFormula } from './formula-text.ts'
+import { Unreadable } from './formula-tokens.ts'
 import { tokensOf } from './formula-tree.ts'
 
 const total = /^(?:.*[^A-Z0-9_.])?(?:SUBTOTAL|AGGREGATE)(?![A-Z0-9_.])/is
@@ -11,6 +13,17 @@ export function factsOf(book: WorkbookReader, sheet: SheetReader, row: number, c
   const look = (): CellStyle => { ask('looks'); return book.style(cell?.style ?? (rowKey === undefined || columnKey === undefined ? 0 : inheritedStyle(sheet, rowKey, columnKey))) }
   return {
     isFormula: formula !== undefined,
+    get formulaText() {
+      if (formula === undefined || sheet.parts.protection !== null && look().hidden) return undefined
+      try {
+        if (tokensOf(formula).some((part) => (part.kind === 'spot' || part.kind === 'word') && part.sheet?.book !== undefined)) return undefined
+        const text = '=' + writeFormula(formula, { book, sheet, row, column })
+        return text.length <= 8192 ? text : undefined
+      } catch (reason) {
+        if (reason instanceof Unreadable) return undefined
+        throw reason
+      }
+    },
     get isTotal() { return formula?.parts.some((p) => typeof p === 'string' && total.test(p)) === true && tokensOf(formula).some((t) => t.kind === 'word' && t.called && total.test(t.text)) },
     get rowHidden() { ask('rows shown'); const size = rowKey === undefined ? undefined : sheet.rowSizes.get(rowKey); return size?.hidden !== true ? 'no' : size.filtered === true ? 'by a filter' : 'by hand' },
     get format() { return look().numberFormat },

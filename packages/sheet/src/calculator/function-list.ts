@@ -171,6 +171,8 @@ import { chooserows } from '../formulas/lookup/chooserows.ts'
 import { wrapcols } from '../formulas/lookup/wrapcols.ts'
 import { wraprows } from '../formulas/lookup/wraprows.ts'
 import { expand } from '../formulas/lookup/expand.ts'
+import { areas } from '../formulas/lookup/areas.ts'
+import { formulatext } from '../formulas/lookup/formulatext.ts'
 import { take } from '../formulas/lookup/take.ts'
 import { drop } from '../formulas/lookup/drop.ts'
 import { tocol } from '../formulas/lookup/tocol.ts'
@@ -384,7 +386,7 @@ const functions: readonly SheetFunction[] = [
   left,
   right,
   and, or, xor, ifs, switch_, ifna, true_, false_,
-  choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mmult, minverse, subtotal, aggregate,
+  areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mmult, minverse, subtotal, aggregate,
   product, sumsq, roundup, ceiling, ceilingMath, floor, floorMath, int, trunc, mod, quotient, sign, sqrt, power, exp, ln, log, log10, pi, rand, randbetween,
   text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
   isblank, iserr, isna, istext, isnontext, islogical, isref, iseven, isodd, isformula, na, n, t, type, errorType,
