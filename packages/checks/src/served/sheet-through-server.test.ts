@@ -136,6 +136,23 @@ describe('a spreadsheet on the real server', () => {
     await mcp.do('undo', { of: [idIn(change, 'change')] })
     expect(await read(http)).toEqual([[6, 5], [2, 1], [0, 0]])
   })
+  it('N12 E03 recovers sorted distinct results and both spill dimensions after a blocked expansion and undo', async () => {
+    const agent = await agentOf(acme.boss), http = overHttp(agent, origin).caller, mcp = overMcp(agent, origin)
+    const id = idIn(await http.do('create', { type: 'spreadsheet', title: 'Spill recovery' }))
+    await http.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[9], [1], [9], [3], [5]] }, { edit: 'setCells', at: 'Sheet1!C3', values: [['reserved']] }])
+    await mcp.edit(id, [{ edit: 'setCells', at: 'Sheet1!C1', values: [['=SORT(UNIQUE(FILTER(A1:A5,A1:A5>1)))', '=ROWS(C1#)', '=COLUMNS(C1#)', '=SUM(C1#)']] }])
+    const values = async (who: Caller) => listIn(await who.read(id, { place: 'Sheet1!C1:F3' }), 'cells', z.array(Any)).map((line) => line.map((c) => c['value'] ?? c['error'] ?? null))
+    expect((await values(http))[0]?.[0]).toBe('#SPILL!')
+    const clear = await http.edit(id, [{ edit: 'clearCells', range: 'Sheet1!C3' }])
+    const full = [[3, 3, 1, 17], [5, null, null, null], [9, null, null, null]]
+    expect(await values(mcp)).toEqual(full)
+    const resize = await mcp.edit(id, [{ edit: 'setCells', at: 'Sheet1!A5', values: [[3]] }])
+    expect(await values(http)).toEqual([[3, 2, 1, 12], [9, null, null, null], [null, null, null, null]])
+    await http.do('undo', { of: [idIn(resize, 'change')] })
+    expect(await values(mcp)).toEqual(full)
+    await mcp.do('undo', { of: [idIn(clear, 'change')] })
+    expect((await values(http))[0]?.[0]).toBe('#SPILL!')
+  })
   it('S01 makes a spreadsheet, edits it and reads each value with its state', async () => {
     const id = await budget(acme.boss, 'Budget'), read = await acme.boss.read(id, { place: 'Sheet1!A1:B4' })
     expect(read['range']).toBe('Sheet1!A1:B4')
