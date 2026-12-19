@@ -1,0 +1,407 @@
+ID,Feature,Work,Baseline,Implementation,UI,SDK,Persistence,Export,HTTP,MCP,Evidence,Next
+SH-01,Sheet copies and order,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-02,"Insert, remove and move grid axes",S1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-03,Autofit and sizing,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-04,Cell spans,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-05,Frozen panes and hiding,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-06,Nested outlines,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-07,Paste by attribute,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-08,Pattern fill,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-09,Search and replace,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-10,Styled cell runs,S1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-11,"Borders, fills, wrap and alignment",S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-12,Value display codes,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-13,Vertical and angled text,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-14,Anchored pictures,S1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-15,Drawing objects,S1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-16,Predicate styling,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-17,Visual indicators,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-18,Priority and early exit,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-19,Multi-key ordering,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-20,Condition filters,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-21,Color masks,S2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-22,Personal filters,S2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-23,Color ordering,S2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-24,Validation and dropdowns,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-25,Custom checkbox values,S2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-26,Duplicate removal,S2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-27,Delimited splitting,S2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-28,Whitespace cleanup,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-29,Table design,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-30,Table formulas,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-31,Basic totals,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-32,Conditions and dates,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-33,Index and key matching,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-34,Dynamic arrays,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-35,Query expressions,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-36,Local functions and folds,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-37,Scoped names,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-38,Spill blockers,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-39,Spill references,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-40,Generated matrices,F1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-41,Fixed array regions,F1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-42,Cash flows and returns,F2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-43,Units and complex numbers,F3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-44,Reusable functions,F1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-45,Cycle convergence,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-46,Trace and watch,R2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-47,Linked workbook refresh,F4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-48,Registered functions,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-49,Pivot definition,S3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-50,Date buckets and drill,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-51,Rank and cumulative measures,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-52,Shared slicers,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-53,Time window control,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-54,Calculated pivot members,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-55,Editable charts,C1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-56,Pivot-driven plots,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-57,Chart-only tabs,C1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-58,Bins and quartiles,C2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-59,Inline trends,S2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-60,Fits and error bars,C1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-61,Goal seek,S4,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-62,Sensitivity grids and scenarios,S4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-63,Shared edits,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-64,Cell discussions,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-65,Plain notes,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-66,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-67,Disconnected edits,L2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-68,Value provenance,L2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-69,Workbook structure rules,S2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-70,Tab protection,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-71,Cell permissions,S2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-72,Encrypted workbooks,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-73,XLSX exchange,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-74,XLS reader,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-75,XLS writer,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-76,CSV and TSV,X2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-77,VBA project fidelity,X1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-78,XLSB exchange,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-79,ODS exchange,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-80,PDF printing,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-81,VBA execution,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-82,Action capture,K3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-83,Scripted workflows,K1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-01,Font attributes,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-02,Text decorations,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-03,Paragraph positioning,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-04,Line spacing,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-05,Paragraph frames,D1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-06,Text replacement,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-07,Selection counts,D1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-08,Spelling and grammar,D1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-09,Tab leaders,D1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-10,Source code,D1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-11,Heading styles,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-12,List levels,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-13,Task items,D1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-14,Fold headings,D1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-15,Linked contents,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-16,Outline navigation,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-17,Paper geometry,D2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-18,Section margins,D2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-19,Forced breaks,D2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-20,Column flow,D2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-21,Repeated stories,D2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-22,Keep and widow rules,D2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-23,Continuous mode,D2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-24,Page counters,D2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-25,Line counters,D2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-26,Word breaks,D2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-27,Background marks,D2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-28,Borders and gutters,D2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-29,Grid structure,D3,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-30,Cell spans,D3,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-31,Grid styling,D3,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-32,Continued tables,D3,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-33,Nested grids,D3,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-34,Row sorting,D3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-35,Table calculations,D3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-36,Table conversion,D3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-37,Image placement,D3,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-38,Image flow,D3,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-39,Shape editing,D3,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-40,Editable SmartArt,D3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-41,Charts,C1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-42,Live sheet,E1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-43,Math layout,D4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-44,Page notes,D4,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-45,End notes,D4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-46,Bookmark targets,D4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-47,Figure labels and lists,D4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-48,Live references,D4,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-49,Source management,D4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-50,Subject index,D4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-51,Word field evaluation,D4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-52,Interactive choices,D5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-53,Reusable fragments,D5,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-54,Protected forms,D5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-55,Recipient merge,D5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-56,API templates,D5,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-57,Coauthoring,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-58,Range comments,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-59,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-60,Track changes,L1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-61,Semantic comparison,R3,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-62,Multi-copy reconciliation,L2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-63,Offline replay,L2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-64,Roles,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-65,Protected files,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-66,Signature workflow,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-67,DOCX exchange,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-68,DOC reader,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-69,DOC writer,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-70,ODT exchange,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-71,Rich text and HTML,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+DO-72,Page printing,D2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-73,PDF creation,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-01,Slide order and duplication,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-02,Canvas dimensions,T1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-03,Slide backgrounds,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-04,Undo and redo,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-05,Theme editing,T1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-06,Master editing,T1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-07,Skipped slides,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-08,Slide sections,T1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-09,Slide counters,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-10,Typography,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-11,Text alignment,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-12,Lists,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-13,Format transfer,T1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-14,Deck search,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-15,Proofing,T1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-16,Vertical writing,T1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-17,Text fitting,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-18,Warped text,T1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-19,Picture replacement,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-20,Vector media,T2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-21,Picture effects,T2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-22,Shapes and edges,T2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-23,Nested groups,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-24,Alignment and depth,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-25,Stroke and fill,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-26,SmartArt tree,T3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-27,Boolean paths and vertices,T2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-28,3D objects,T2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-29,Table structure,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-30,Spanning cells,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-31,Cell formatting,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-32,Chart authoring,C1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-33,Linked data refresh,E1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-34,Live sheet,E1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-35,OLE packages,E1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-36,Links,T2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-37,Navigation triggers,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-38,Transitions,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-39,Object motion,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-40,Morph,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-41,Triggered paths,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-42,Audio,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-43,Video,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-44,Trimming and cues,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-45,Narration capture,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-46,Audience view,T4,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-47,Speaker notes,T4,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-48,Presenter controls,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-49,Pointer and ink,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-50,Timed playback,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-51,Coauthoring,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-52,Slide discussions,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-53,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-54,Rights management,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-55,PowerPoint import,X2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-56,PPTX generation,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-57,Notes fidelity,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-58,Transition fidelity,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-59,Animation fidelity,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-60,VBA and controls,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-61,Print layouts,T4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-62,Notes and handout masters,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-63,Direct PDF,T4,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-64,Still images,T4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-65,Movie render,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SL-66,Alt text and reading sequence,T2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+BO-01,Infinite workspace,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-02,Containers,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-03,Swimlanes,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-04,Groups and alignment,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-05,Layer order,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-06,Edit locks,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-07,Template library,B1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-08,Typography,B2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-09,Images,B2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-10,Freehand,B2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-11,Shape presets,B2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-12,Connectors,B2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-13,Sticky notes,B2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-14,Mind maps,B3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-15,Mermaid flow import,B3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-16,"UML, ER and sequence",B3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-17,Mermaid semantic import,B3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-18,Kanban,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-19,Schedule views,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-20,Cell editing,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-21,Record projections,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-22,Computed summaries,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-23,Live sheets,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-24,Charts,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-25,Plot updates,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-26,Live cursors,L1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-27,Anchored discussions,L1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-28,Roles,L1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-29,Version recovery,L2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-30,Private collaboration,B5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-31,Voting,B5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-32,Countdown,B5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-33,Private reveal,B5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-34,Follow viewport,B5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-35,Host focus,B5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-36,Breakouts,B5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-37,Calls and screen share,B5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-38,Frame show,B5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-39,Presenter transfer,B5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-40,Staged reveal,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-41,Temporary ink,B5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-42,Recorded walkthrough,B5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-43,Native save,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-44,Offline replay,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-45,PNG,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-46,JPEG,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-47,SVG,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-48,Direct PDF,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-49,PowerPoint output,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-50,PDF and PowerPoint import,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+BO-51,CSV extracts,B4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-01,Contact data,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-02,Numeric and date fields,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-03,Choice fields,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-04,Rating and toggle,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-05,People,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-06,File assets,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-07,Authorship,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-08,Auto numbering,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-09,Barcode input,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-10,Elapsed time,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-11,Record actions,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-12,Related rows,A2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-13,Multi-links,A2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-14,Hierarchy,A2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-15,Lookup column,A2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-16,Aggregate column,A2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-17,Link counts,A2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-18,Calculated fields,A2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-19,Grid,A3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-20,Kanban,A3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-21,Calendar,A3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-22,Cards,A3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-23,Outline list,A3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-24,Gantt,A3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-25,Task dependencies,A3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-26,Baseline tracking,A3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-27,Timeline,A3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-28,Forms,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-29,Conditional intake,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-30,Public intake,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-31,Filtering,A3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-32,Sorting,A3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-33,Grouping,A3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-34,Color rules,A3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-35,Dashboards,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-36,Grouped analytics,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-37,Linked controls,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-38,App builder,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-39,Detail pages,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-40,Extensions,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-41,Concurrent edits,L1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-42,Row discussions,L1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-43,Audit history,L2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-44,Role rules,L1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-45,Column and table rights,A1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-46,Row visibility,L1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-47,View sharing,L1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-48,Protected links,L1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-49,Excel intake,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-50,CSV output,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-51,Record API,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-52,Inbound sync,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-53,Bidirectional sync,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-54,Source consolidation,A4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-55,Visual workflow,A5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-56,Change triggers,A5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-57,Schedules,A5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-58,Webhook intake,A5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-59,Branching,A5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-60,Iteration,A5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-61,JavaScript steps,A5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-62,HTTP delivery,A5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+RT-63,Connector delivery,A5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-01,Open and render,P1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+PD-02,Page previews,P1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-03,Page navigation,P1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+PD-04,Text search,P1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-05,Outline destinations,P1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-06,Link editing,P1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-07,Layers,P1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-08,New text,P2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-09,Font control,P2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-10,Text positioning,P2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-11,Imported text changes,P2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-12,Replacement,P2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-13,Undo and redo,P2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-14,Image insertion,P2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-15,Placement,P2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-16,Rotation,P2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-17,Crop,P2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-18,Paint order,P2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-19,New pages,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-20,Page removal,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-21,Page order,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-22,Orientation,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-23,Document merge,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-24,File splitting,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-25,Page boxes,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-26,Running headers and numbering,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-27,Background layers,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-28,Bates sequence,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-29,Highlight,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-30,Underline,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-31,Strike,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-32,Ink,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-33,Stamps,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-34,Review history,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-35,Version diff,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-36,AcroForm input,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-37,Widget design,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-38,Field detection,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-39,Validation and formulas,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-40,Form data exchange,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-41,XFA input,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-42,XFA design,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-43,PDF scripting,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-44,PDF output,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-45,Word conversion,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-46,Excel conversion,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-47,Slide conversion,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-48,Printing,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-49,Searchable OCR,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-50,Editable OCR,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-51,Scanner capture,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-52,Compression,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-53,Batch processing,P4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-54,File attachments,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-55,Portfolios,P3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-56,Certificate signing,P5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-57,Trust checks,P5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-58,Signing workflow,P5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-59,Password control,P5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-60,Usage restrictions,P5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-61,Recipient encryption,P5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-62,Redaction,P5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-63,Sanitization,P5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-64,PDF/A,P6,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-65,PDF/X,P6,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-66,Preflight,P6,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-67,Color management,P6,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-68,Structure tags,P6,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-69,Accessibility repairs,P6,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+PD-70,PDF/UA,P6,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
