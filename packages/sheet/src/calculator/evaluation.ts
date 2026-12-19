@@ -267,7 +267,7 @@ export class Evaluation {
   readonly remember = (nodes: Iterable<CellNode>): void => {
     for (const node of nodes) if ((this.#onlyExcelCells.has(node) || node.relies) && (node.state === 'saved' || node.state === 'may_be_old')) this.#keepAnswer(node)
   }
-  readonly rememberDraws = (nodes: Iterable<CellNode>): void => { for (const node of nodes) if (node.usable && node.step === steps.done) this.#drawn.set(this.#drawName(node), this.#answerOf(node)) }
+  readonly rememberDraws = (nodes: Iterable<CellNode>): void => { for (const node of nodes) if (node.usable && node.step === steps.done && !this.#blocks.has(node) && !this.#cramped.has(node)) this.#drawn.set(this.#drawName(node), this.#answerOf(node)) }
   #drawName(node: CellNode): string { return `${node.name}@${this.#settings.random}` }
   #drew(node: CellNode): Answer | undefined { const drew = this.#drawn.get(this.#drawName(node)); return drew === undefined || this.#reads?.fingerprint(node) !== drew.reads ? undefined : drew }
   #keepAnswer(node: CellNode): void { this.#answers.set(node.name, this.#answerOf(node)) }

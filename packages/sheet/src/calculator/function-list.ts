@@ -201,6 +201,7 @@ import { log } from '../formulas/maths/log.ts'
 import { log10 } from '../formulas/maths/log10.ts'
 import { pi } from '../formulas/maths/pi.ts'
 import { rand } from '../formulas/maths/rand.ts'
+import { randarray } from '../formulas/maths/randarray.ts'
 import { randbetween } from '../formulas/maths/randbetween.ts'
 import { text } from '../formulas/text/text.ts'
 import { value } from '../formulas/text/value.ts'
@@ -387,7 +388,7 @@ const functions: readonly SheetFunction[] = [
   right,
   and, or, xor, ifs, switch_, ifna, true_, false_,
   areas, formulatext, choose, hlookup, lookup, xlookup, xmatch, indirect, address, rows, columns, hyperlink, filter, sort, sortby, unique, sequence, vstack, hstack, choosecols, chooserows, wrapcols, wraprows, expand, take, drop, tocol, torow, mmult, minverse, subtotal, aggregate,
-  product, sumsq, roundup, ceiling, ceilingMath, floor, floorMath, int, trunc, mod, quotient, sign, sqrt, power, exp, ln, log, log10, pi, rand, randbetween,
+  product, sumsq, roundup, ceiling, ceilingMath, floor, floorMath, int, trunc, mod, quotient, sign, sqrt, power, exp, ln, log, log10, pi, rand, randarray, randbetween,
   text, value, concat, textjoin, len, mid, find, search, substitute, replace, trim, clean, upper, lower, proper, rept, char, code, fixed, dollar, numbervalue, textbefore, textafter, textsplit,
   isblank, iserr, isna, istext, isnontext, islogical, isref, iseven, isodd, isformula, na, n, t, type, errorType,
 ]

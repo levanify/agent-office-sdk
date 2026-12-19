@@ -132,6 +132,7 @@ it('N05 S10 keeps a seeded matrix stable between redraws, restores the sequence 
   expect(read(book)).toEqual(before)
   const copy = success(workbooks.importOffice(success(book.exportOffice()).bytes, 'Generated.xlsx', host()))
   expect(success(success(copy.range('Sheet1!A1')).read()).cells[0]?.[0]?.formula).toBe('=RANDARRAY(2,3)')
+  expect(read(copy)).toEqual(before)
   success(copy.edit([seed]))
   expect(read(copy)).toEqual(before)
   copy.dispose()
