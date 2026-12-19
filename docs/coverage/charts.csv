@@ -1,0 +1,73 @@
+ID,Scope,Feature IDs,Plan line,Implementation,Local evidence,Desktop Office
+TC01,Simple and stacked columns or bars,SL-32 SL-33 SH-55,1058,unassessed,,unverified
+TC02,Percentage columns or bars,SL-32 SL-33 SH-55,1059,unassessed,,unverified
+TC03,Clustered columns or bars,SL-32 SL-33 SH-55,1060,unassessed,,unverified
+TC04,Build-up waterfall,SL-32 SL-33 SH-55,1061,export experiment,chart-specimens.mjs grouped shapes and source column charts,unverified
+TC05,Build-down waterfall,SL-32 SL-33 SH-55,1062,unassessed,,unverified
+TC06,Mekko with units,SL-32 SL-33 SH-55,1063,export experiment,chart-specimens.mjs grouped shapes and source column charts,unverified
+TC07,Percentage Mekko or Marimekko,SL-32 SL-33 SH-55,1064,unassessed,,unverified
+TC08,Stacked area,SL-32 SL-33 SH-55,1065,unassessed,,unverified
+TC09,Percentage area,SL-32 SL-33 SH-55,1066,unassessed,,unverified
+TC10,Line and rotated profile,SL-32 SL-33 SH-55,1067,unassessed,,unverified
+TC11,Combination,SL-32 SL-33 SH-55,1068,unassessed,,unverified
+TC12,Pie and doughnut,SL-32 SL-33 SH-55,1069,unassessed,,unverified
+TC13,Scatter,SL-32 SL-33 SH-55,1070,partial,linked-charts.test.ts scatter refresh,unverified
+TC14,Bubble,SL-32 SL-33 SH-55,1071,partial,linked-charts.test.ts and linked-bubbles.test.ts plus Chrome preview,unverified
+TC15,Gantt or project timeline,SL-32 SL-33 SH-55,1072,export experiment,chart-specimens.mjs grouped shapes and source column charts,unverified
+CP01,Butterfly and tornado,SL-32 SL-33 SH-55,1082,unassessed,,unverified
+CP02,Football field,SL-32 SL-33 SH-55,1083,unassessed,,unverified
+CP03,Candlestick and interval charts,SL-32 SL-33 SH-55,1084,unassessed,,unverified
+CP04,Pareto,SL-32 SL-33 SH-55,1085,unassessed,,unverified
+CP05,"Target, benchmark and net line",SL-32 SL-33 SH-55,1086,unassessed,,unverified
+CP06,Gauge,SL-32 SL-33 SH-55,1087,unassessed,,unverified
+CP07,Pie of pie and linked breakdown,SL-32 SL-33 SH-55,1088,unassessed,,unverified
+CP08,Concentric doughnuts,SL-32 SL-33 SH-55,1089,unassessed,,unverified
+CP09,"Quadrants, portfolios and shaded regions",SL-32 SL-33 SH-55,1090,unassessed,,unverified
+CP10,Chart with data table,SL-32 SL-33 SH-55,1091,unassessed,,unverified
+Control 1,Selection and layout,SL-32 SL-33 SH-55,1099,unassessed,,unverified
+Control 2,Scales and comparison,SL-32 SL-33 SH-55,1100,unassessed,,unverified
+Control 3,Labels and legends,SL-32 SL-33 SH-55,1101,unassessed,,unverified
+Control 4,Comparison annotations,SL-32 SL-33 SH-55,1102,unassessed,,unverified
+Control 5,Growth,SL-32 SL-33 SH-55,1103,unassessed,,unverified
+Control 6,Trends and ranges,SL-32 SL-33 SH-55,1104,unassessed,,unverified
+Control 7,Visual style,SL-32 SL-33 SH-55,1105,unassessed,,unverified
+Control 8,Timeline controls,SL-32 SL-33 SH-55,1106,unassessed,,unverified
+Workflow 1,From Sheets,SL-32 SL-33 SH-55,1114,unassessed,,unverified
+Workflow 2,From Decks,SL-32 SL-33 SH-55,1115,unassessed,,unverified
+Workflow 3,Shared slide workbook,SL-32 SL-33 SH-55,1116,unassessed,,unverified
+Workflow 4,Run the reporting cycle,SL-32 SL-33 SH-55,1117,unassessed,,unverified
+Binding 1,"Categories, lines, bars, areas, pies, tables",SL-32 SL-33 SH-55,1121,unassessed,,unverified
+Binding 2,Bridge,SL-32 SL-33 SH-55,1122,unassessed,,unverified
+Binding 3,Mekko,SL-32 SL-33 SH-55,1123,unassessed,,unverified
+Binding 4,XY and bubble,SL-32 SL-33 SH-55,1124,unassessed,,unverified
+Binding 5,Intervals and stocks,SL-32 SL-33 SH-55,1125,unassessed,,unverified
+Binding 6,Timeline,SL-32 SL-33 SH-55,1126,unassessed,,unverified
+Binding 7,Derived objects,SL-32 SL-33 SH-55,1127,unassessed,,unverified
+Refresh 1,Extend the existing link and feed records,SL-32 SL-33 SH-55,1131,unassessed,,unverified
+Refresh 2,"Distinguish a fixed rectangle, a structural range that follows moves, a growing table and a dynamic calculation result",SL-32 SL-33 SH-55,1132,unassessed,,unverified
+Refresh 3,"Read a committed, calculated source revision once per authorized group",SL-32 SL-33 SH-55,1133,unassessed,,unverified
+Refresh 4,Keep manual as the default,SL-32 SL-33 SH-55,1134,unassessed,,unverified
+Refresh 5,Commit a consistent group as one undoable deck change,SL-32 SL-33 SH-55,1135,unassessed,,unverified
+Refresh 6,"Distinguish current, changed, refreshing, paused, needs mapping, stale calculation, unavailable and access denied",SL-32 SL-33 SH-55,1136,unassessed,,unverified
+Refresh 7,Keep source editing explicit,SL-32 SL-33 SH-55,1137,unassessed,,unverified
+Office 1,Native chart with editable source data,SL-32 SL-33 SH-55,1145,unassessed,,unverified
+Office 2,Native chart with derived series or overlays,SL-32 SL-33 SH-55,1146,unassessed,,unverified
+Office 3,Editable PowerPoint shapes or a mixed composition,SL-32 SL-33 SH-55,1147,unassessed,,unverified
+Office 4,Static rendition,SL-32 SL-33 SH-55,1148,unassessed,,unverified
+DC01,Inventory and export experiments,SL-32 SL-33 SH-55,1162,partial,chart-specimens.mjs and LibreOffice PDF rendering,unverified
+DC02,First complete linked chart,SL-32 SL-33 SH-55,1163,partial,linked-bubbles.test.ts and deck-through-server.mjs,unverified
+DC03,Persistent bindings,SL-32 SL-33 SH-55,1164,unassessed,,unverified
+DC04,Chart model and editing surface,SL-32 SL-33 SH-55,1165,unassessed,,unverified
+DC05,Finance and annotations,SL-32 SL-33 SH-55,1166,unassessed,,unverified
+DC06,Mekko and analytical plots,SL-32 SL-33 SH-55,1167,unassessed,,unverified
+DC07,Timeline,SL-32 SL-33 SH-55,1168,unassessed,,unverified
+DC08,Report authoring,SL-32 SL-33 SH-55,1169,unassessed,,unverified
+DC09,Office and SDK completion,SL-32 SL-33 SH-55,1170,unassessed,,unverified
+DC10,Reporting release,SL-32 SL-33 SH-55,1171,unassessed,,unverified
+Gate 1,Inventory and authoring,SL-32 SL-33 SH-55,1185,unassessed,,unverified
+Gate 2,Data integrity,SL-32 SL-33 SH-55,1186,unassessed,,unverified
+Gate 3,Link lifecycle,SL-32 SL-33 SH-55,1187,unassessed,,unverified
+Gate 4,Collaboration and failure,SL-32 SL-33 SH-55,1188,unassessed,,unverified
+Gate 5,Visual and accessible output,SL-32 SL-33 SH-55,1189,unassessed,,unverified
+Gate 6,Interoperability,SL-32 SL-33 SH-55,1190,unassessed,,unverified
+Gate 7,Performance,SL-32 SL-33 SH-55,1191,unassessed,,unverified

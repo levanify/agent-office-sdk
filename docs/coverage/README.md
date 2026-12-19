@@ -10,7 +10,7 @@ The baseline has 94 implemented, 56 partial and 256 missing operations. The sepa
 
 ## Current work
 
-The original 241-capability record and the expanded 406-feature scope are separate. Follow the working ledger for implementation and verification. R1–R4 have focused evidence below. Continue SH-41 with fixed array regions, then linked chart and cited document workflows. Native Office save and reimport remain open.
+The original 241-capability record and the expanded 406-feature scope are separate. Follow the working ledger for implementation and verification. R1–R4 have focused evidence below. Next test DC03 stable point keys, shared revisions and refresh after row sorting. Continue the source permission checks and the independent board, record and PDF identity proofs. Native Office save and reimport remain open.
 
 ### R1 · F11 · 206f1c6 → 9eee9ea
 
@@ -162,3 +162,23 @@ The full 90305d4 run passed rules, types, lint, known gaps and 6,409 of 6,410 te
 ### F1 · SH-40 · Seeded matrix generation
 
 RANDARRAY uses the calculator's supplied random stream. setCalculation accepts a bounded integer seed. The new generated-matrices cases first failed on both shapes. Workbook-session and sheet-through-server showed that the scalar draw cache dropped five cells of a six-value spill on undo and when resetting a seed. Evaluation now regenerates matrix draws deterministically. All 705 checks in seven files passed, including explicit refresh, undo, SDK XLSX export and reopen and HTTP/MCP seed reuse. The 4,000,000 cell block budget and worksheet dimensions apply. Native Excel can recalculate with different values. Independent desktop proof and editor controls are outstanding. The public contract comparison now reports 11 changes requiring review and zero breaking changes.
+
+### F1 · SH-40 and SH-41 · Fixed arrays, seeds and exact undo
+
+The public setArrayFormula edit, shared formula-block writer, new Formulas dialog and calculation settings support whole-range creation and replacement, partial-write refusal, ordinary write protection, a 10,000-cell edit limit and an explicit random seed. Chrome exercised both seed and array replacement. The SDK reopened a fixed 2×2 XLSX, rejected a partial write and recalculated from changed inputs. HTTP and MCP exercised discovery, permission denial, retry and undo.
+
+Both a replaced scalar and the first cell of a replaced array lost their prior result after immediate server undo. calculator/settle.ts now leaves restored cells intact when the new formula's temporary missing result follows its inverse. The 209 focused checks in nine files include both reproducers, scalar dependents, server replay, loops, temporary rollback, merges, public examples and sensitivity tables. Types and lint passed. The contract comparison still requires 11 decisions.
+
+### DC01–02 · SL-32, SL-33 and SH-55
+
+The [chart register](charts.csv) tracks families, compositions, controls, workflows, bindings, refresh, export alternatives, work packages and gates against Appendix C. Use `node packages/checks/run/chart-specimens.mjs <folder>` to generate waterfall, Mekko and Gantt experiments. Each contains two native source column plots with embedded XLSX data, one callout and a grouped drawing of the specialized plot. The SDK reopened and resaved those parts. LibreOffice produced three pages per deck. Visual checks caught and corrected the Gantt tick positions. The drawings do not implement the chart solvers or live refresh. Desktop PowerPoint save, data edits, metadata return and native specialized chart fidelity are unverified.
+
+A table source was refused for an existing bubble and the Chrome test could not find X values. The Decks file-link dialog and point-links now handle groups, X, Y, size and optional label ranges, with a five-point sample per group from a consistent revision. Chrome linked three points through the local server and read their labels and sizes from the saved deck. The linked-charts, linked-bubbles and quarterly-report files passed 26 tests. HTTP and MCP created the linked deck, updated a size from 90 to 125, retained manual colour and labels in the downloaded PPTX and restored the earlier size on undo. The three hosts refused an unconfirmed label change, then updated and undid the confirmed change. Preview does not pin the subsequent write to that revision. Sorting, per-point identity, desktop round trips and performance at scale remain open.
+
+### Package evidence · 4057e82
+
+All eight package archives and the ARM64 bundle built locally. The installed consumer, license inventory of 126 libraries, 70 smoke checks, 21 restore checks and five guide checks passed. Recorded nine digests. This revision predates the fixed array and point-link work.
+
+### D4 · DO-49 · Publication citations
+
+The new setBibliographySource edit uses source keys on Word content controls. The Insert menu and public operation support author-year and bracketed-key styles. Two paragraphs cite one source. Updating its author and title changed both citations and the one entry. Reopening the downloaded DOCX in the SDK preserved the controls, and citing the same source in the same paragraph did not duplicate it. Cross-transport undo restored the original. Chrome passed the insert, server and redrawing check. Eight tests passed across bibliography, examples, source tracing and document editor inputs. This is limited to body paragraphs. The source key and formatted entry travel in the document. Word's own bibliography manager, structured source browsing and deletion are outstanding. Use the existing citeSource operation for provenance.

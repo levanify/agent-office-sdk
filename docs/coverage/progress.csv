@@ -38,8 +38,8 @@ SH-36,Local functions and folds,F1,Implemented,unassessed,unassessed,unassessed,
 SH-37,Scoped names,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-38,Spill blockers,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests F1 spill metadata,"Run Excel reference workbook, test structural edits and browser recovery"
 SH-39,Spill references,F1,Implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 array tests,"Run Excel reference workbook, test structural edits and browser recovery"
-SH-40,Generated matrices,F1,Partially implemented,partial,unassessed,partial,partial,partial,partial,partial,F1 seeded matrices,Verify editor controls and Excel recalculation and measure large matrix limits
-SH-41,Fixed array regions,F1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-40,Generated matrices,F1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,F1 seeded matrices,Verify native Excel recalculation and measure large matrix limits
+SH-41,Fixed array regions,F1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,F1 fixed arrays,Measure large fixed ranges and verify legacy formulas in desktop Excel and permission changes during editing
 SH-42,Cash flows and returns,F2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-43,Units and complex numbers,F3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-44,Reusable functions,F1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
@@ -53,7 +53,7 @@ SH-51,Rank and cumulative measures,S4,Missing,partial,partial,partial,partial,bl
 SH-52,Shared slicers,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Test shared state with changing chart extents and a linked deck, support native Excel slicers"
 SH-53,Time window control,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Add period handles, 1904 fixtures and native Excel timelines"
 SH-54,Calculated pivot members,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4,"Add derived members, native exchange and independent calculation fixtures"
-SH-55,Editable charts,C1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SH-55,Editable charts,C1,Partially implemented,partial,unassessed,partial,unassessed,unassessed,unassessed,unassessed,DC02,Extend point role selection to Sheets and test exports and refresh after row changes
 SH-56,Pivot-driven plots,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,I1 S4,"Test multi-chart bindings and empty datasets, support native Excel PivotCharts"
 SH-57,Chart-only tabs,C1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-58,Bins and quartiles,C2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
@@ -130,7 +130,7 @@ DO-45,End notes,D4,Partially implemented,unassessed,unassessed,unassessed,unasse
 DO-46,Bookmark targets,D4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 DO-47,Figure labels and lists,D4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 DO-48,Live references,D4,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-DO-49,Source management,D4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-49,Source management,D4,Partially implemented,partial,partial,partial,partial,partial,partial,partial,D4 bibliography,"Add structured source browsing, deletion and import of Word citation metadata. Verify desktop save and reopen"
 DO-50,Subject index,D4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-51,Word field evaluation,D4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 DO-52,Interactive choices,D5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
@@ -186,8 +186,8 @@ SL-28,3D objects,T2,Missing,unassessed,unassessed,unassessed,unassessed,unassess
 SL-29,Table structure,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-30,Spanning cells,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-31,Cell formatting,T2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SL-32,Chart authoring,C1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-SL-33,Linked data refresh,E1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+SL-32,Chart authoring,C1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC01 DC02,"Test multi-series grouping, Office saves, source renaming and retained point styles"
+SL-33,Linked data refresh,E1,Partially implemented,partial,partial,partial,partial,partial,partial,partial,DC02,"Bind stable row keys and revisions. Test source access changes, sorting and concurrent refresh"
 SL-34,Live sheet,E1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-35,OLE packages,E1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-36,Links,T2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
