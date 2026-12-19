@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { atNine, contextOf, formulasIn, shown } from './on-the-rich-workbook.ts'
+import { atNine, contextOf, shown } from './on-the-rich-workbook.ts'
 import { doing, made, type Asked } from './trying-edits.ts'
 
 const twoInputs = () => {

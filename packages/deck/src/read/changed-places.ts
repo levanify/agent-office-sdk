@@ -15,11 +15,16 @@ import { shownAt, shownPlace } from './places.ts'
 import { wordsOf } from './shape-words.ts'
 
 const changesIn = (edits: Recorded['edits']): readonly DeckChange[] => edits.flatMap((e) => { const read = DeckChanges.safeParse(e.recorded); return read.success ? read.data.changes : [] })
-const namesOf: Readonly<Record<Exclude<Stayed, 'cropped'>, string>> = { notes: 'the speaker notes', books: 'the workbook behind a chart', hidden: 'what is hidden' }
+const leftOut: Readonly<Partial<Record<Stayed, string>>> = { notes: 'the speaker notes', books: 'the workbook behind a chart', hidden: 'what is hidden' }
+const alsoSaid: Readonly<Partial<Record<Stayed, string>>> = {
+  'cut off': 'Cropped pictures came along without the part that was cut off',
+  pictures: 'Some pictures could not be cut to what is shown. They stayed in the other file, and their place here is empty',
+  comments: 'Comments stayed in the other file',
+}
 function stayedIn(edits: Recorded['edits']): readonly string[] {
-  const all = new Set(edits.flatMap((e) => { const read = DeckChanges.safeParse(e.recorded); return read.success ? read.data.stayed ?? [] : [] })), names = [...all].flatMap((s) => (s === 'cropped' ? [] : [namesOf[s]]))
+  const all = [...new Set(edits.flatMap((e) => { const read = DeckChanges.safeParse(e.recorded); return read.success ? read.data.stayed ?? [] : [] }))], names = all.flatMap((s) => leftOut[s] ?? [])
   const said = names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1) ?? ''}`
-  return [...(said === '' ? [] : [`Copied without ${said}, because some people who may edit this file may not edit the file where that was first written`]), ...(all.has('cropped') ? ['Cropped pictures came along whole, with the part that was cut off'] : [])]
+  return [...(said === '' ? [] : [`Copied without ${said}, because some people who may edit this file may not edit the file where that was first written`]), ...all.flatMap((s) => alsoSaid[s] ?? [])]
 }
 const linksIn = (edits: Recorded['edits']) => changesIn(edits).flatMap((c) => (c.kind === 'link' ? [c] : []))
 const added = (recorded: Recorded): readonly string[] => changesIn(recorded.edits).flatMap((c) => (c.kind === 'addSlide' ? [c.entry.id] : c.kind === 'addShape' ? [`${c.slide}/${readKept(c.xml).attributes[ownId] ?? ''}`] : []))

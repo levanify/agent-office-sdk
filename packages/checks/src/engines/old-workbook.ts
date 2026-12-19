@@ -26,7 +26,7 @@ const textAt = (bytes: Uint8Array, from: number, count: number, wide: boolean): 
 export function oldWorkbook(bytes: Uint8Array): OldWorkbook | undefined {
   const streams = streamsIn(bytes), book = streams?.get('Workbook')
   if (book === undefined) return undefined
-  const view = new DataView(book.buffer, book.byteOffset, book.byteLength), about = new TextDecoder('latin1').decode(streams?.get('\u0005SummaryInformation') ?? new Uint8Array()), begins = new Map<number, Map<string, string | number | boolean>>(), sheets: { name: string; results: Map<string, string | number | boolean> }[] = []
+  const view = new DataView(book.buffer, book.byteOffset, book.byteLength), about = new TextDecoder('latin1').decode(streams?.get('\u0005SummaryInformation') ?? new Uint8Array()), begins = new Map<number, Map<string, string | number | boolean>>(), sheets: { readonly name: string; readonly results: ReadonlyMap<string, string | number | boolean> }[] = []
   let results = new Map<string, string | number | boolean>(), waits: string | undefined
   for (let at = 0; at + 4 <= book.length;) {
     const kind = view.getUint16(at, true), length = view.getUint16(at + 2, true), from = at + 4

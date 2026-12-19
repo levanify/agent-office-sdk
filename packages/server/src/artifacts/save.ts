@@ -1,4 +1,4 @@
-import { atLeast, ChangeId, isRefusal, namesInShort, placeFrom, placesIn, refuse, RequestId, Revision, standing, UserText, type Attempt, type Change, type Context, type Guard, type LinkedRange, type RawEdit, type Recorded, type Refusal, type Role, type StoredEdit, type SettleContext, type Unsettled, type Touch, Address, ArtifactId } from '@office/core'
+import { atLeast, ChangeId, isRefusal, namesInShort, placeFrom, placesIn, refuse, RequestId, Revision, standing, UserText, type Attempt, type Change, type Context, type Guard, type PictureCutter, type LinkedRange, type RawEdit, type Recorded, type Refusal, type Role, type StoredEdit, type SettleContext, type Unsettled, type Touch, Address, ArtifactId } from '@office/core'
 import { artifact } from '../store/artifact.ts'
 import { change as changes } from '../store/change.ts'
 import { draftFile } from '../store/draft-file.ts'
@@ -15,6 +15,7 @@ import { keepLinks } from './links.ts'
 import { paperOf } from './paper.ts'
 import { keepSearch } from './entries.ts'
 import { keepSources } from './source-files.ts'
+import { PicturesCut } from './pictures-cut.ts'
 import { packedWays, trailOf, type Trail } from './trails.ts'
 
 export interface Author { readonly via: Change['via']; readonly connection: string; readonly request: string; readonly changeId: string }
@@ -83,7 +84,7 @@ export function someoneHolds(held: HeldFile, touches: readonly Touch[], connecti
   return undefined
 }
 
-interface Lacks { readonly file: (id: string, branch: string) => void; readonly upload: (id: string) => void; readonly allMayEdit?: (id: string) => boolean; readonly trail?: (source: Opened) => Trail | undefined }
+interface Lacks { readonly file: (id: string, branch: string) => void; readonly upload: (id: string) => void; readonly allMayEdit?: (id: string) => boolean; readonly cut?: PictureCutter; readonly trail?: (source: Opened) => Trail | undefined }
 interface Beside { readonly draft: string; readonly files: ReadonlySet<string> }
 export function contextFor(work: Work, role: Role | undefined, now: string, brought: ReadonlyMap<string, Uint8Array | undefined>, lacks: Lacks, beside: Beside = { draft: 'main', files: new Set() }): Context {
   const { who } = work.asking
@@ -101,7 +102,8 @@ export function contextFor(work: Work, role: Role | undefined, now: string, brou
       const at = since === undefined || trail === undefined ? address : trail.follow(placeFrom(address), since), value = at === undefined || source.row.gone ? undefined : source.held.file.valueAt(at)
       return value === undefined ? 'gone' : { ...value, mark: trail?.asLinked(value.mark) ?? value.mark, artifact: ArtifactId.parse(id), address: Address.parse(value.at ?? address), revision: source.draft?.began_at ?? source.held.revision }
     },
-    source: (id, revision) => { const its = opened(id); return its?.role === undefined || its.row.gone || its.draft !== undefined || its.held.revision !== revision ? undefined : { file: its.held.file.shownTo(its.role), allMayEdit: lacks.allMayEdit ?? (() => false) } },
+    source: (id, revision) => { const its = opened(id); return its?.role === undefined || its.row.gone || its.draft !== undefined || its.held.revision !== revision ? undefined : { file: its.held.file.shownTo(its.role, lacks.cut), allMayEdit: lacks.allMayEdit ?? (() => false) } },
+    cut: lacks.cut,
   }
 }
 
@@ -131,16 +133,19 @@ async function wentBack(work: Work, opened: Opened, now: string, { edits, starts
   return judged(held, done.made, judge)
 }
 async function made(work: Work, opened: Opened, now: string, { make, judge, makesAgain = false }: Pick<Plan, 'judge' | 'makesAgain'> & { readonly make: Making }): Promise<Recorded | Refusal> {
-  const { held, row, role, draft } = opened, which = `${row.id}/${held.key.branch}@${held.revision} ${role ?? ''}`, there = work.workedOut('calculate', which), settle = { now, fresh: 'no' } as const, brought = new Map<string, Uint8Array | undefined>(), everybody = new Map<string, boolean>(), trails = new Map<string, Trail>()
+  const { held, row, role, draft } = opened, which = `${row.id}/${held.key.branch}@${held.revision} ${role ?? ''}`, there = work.workedOut('calculate', which), settle = { now, fresh: 'no' } as const, brought = new Map<string, Uint8Array | undefined>(), everybody = new Map<string, boolean>(), trails = new Map<string, Trail>(), pictures = new PicturesCut()
   const result = there === undefined ? undefined : isRefusal(there) ? there : () => judged(held, there.made, judge)
   if (result !== undefined && (isRefusal(result) || !makesAgain)) return isRefusal(result) ? result : result()
   const beside = draft === undefined ? undefined : { draft: draft.draft_id, files: new Set((await work.tx.all(draftFile.of, { draft: draft.draft_id })).map((f) => f.artifact_id)) }
   for (;;) {
-    const files: Wanted[] = [], uploads = new Set<string>(), asked = new Set<string>(), followed = new Map<string, Opened>(), trail = (source: Opened): Trail | undefined => { const name = nameOfFile(source.held.key); if (!trails.has(name)) followed.set(name, source); return trails.get(name) }, allMayEdit = (id: string): boolean => { const known = everybody.get(id); if (known === undefined) asked.add(id); return known ?? false }, lacks: Lacks = { allMayEdit, trail, file: (id, branch) => { files.push({ artifact: id, branch, how: 'source' }) }, upload: (id) => { uploads.add(id) } }
+    const files: Wanted[] = [], uploads = new Set<string>(), asked = new Set<string>(), followed = new Map<string, Opened>(), trail = (source: Opened): Trail | undefined => { const name = nameOfFile(source.held.key); if (!trails.has(name)) followed.set(name, source); return trails.get(name) }, allMayEdit = (id: string): boolean => { const known = everybody.get(id); if (known === undefined) asked.add(id); return known ?? false }, lacks: Lacks = { allMayEdit, trail, cut: pictures.again(), file: (id, branch) => { files.push({ artifact: id, branch, how: 'source' }) }, upload: (id) => { uploads.add(id) } }
     const tried = make(opened.held, contextFor(work, opened.role, now, brought, lacks, beside), { ...settle, atMost: spot })
-    if (files.length === 0 && uploads.size === 0 && asked.size === 0 && followed.size === 0) return isRefusal(tried) || !('refusal' in tried) ? tried : tried.unsettled === undefined ? numbered(tried) : result === undefined ? calculated(work, opened, tried.unsettled, settle, which, judge) : result()
+    const isSettled = files.length === 0 && uploads.size === 0 && asked.size === 0 && followed.size === 0
+    if (isSettled && pictures.isComplete) return isRefusal(tried) || !('refusal' in tried) ? tried : tried.unsettled === undefined ? numbered(tried) : result === undefined ? calculated(work, opened, tried.unsettled, settle, which, judge) : result()
     if (!isRefusal(tried) && !('refusal' in tried)) opened.held.file.takeBack(tried)
     if (files.length > 0) throw new NeedMore(files)
+    const no = isSettled ? await pictures.cutNow(work) : undefined
+    if (no !== undefined) return no
     for (const id of uploads) brought.set(id, await bytesOf(work, id))
     for (const [name, source] of followed) trails.set(name, await trailOf(work, source, 0))
     for (const id of asked) everybody.set(id, (await work.tx.all(sharing.cannotRead, { artifact: row.id, source: id, role: 3 })).length === 0)

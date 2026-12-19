@@ -12,7 +12,7 @@ import { tasksInDocuments } from './tasks-in-documents.ts'
 import { tasksInModels } from './tasks-in-models.ts'
 import { company } from './test-office.ts'
 
-const tasks: readonly Task[] = [...tasksInModels, ...tasksInDecks, ...tasksInDocuments, ...tasksBetweenFiles], only = process.env['TASKS']?.split(',')
+const tasks: readonly Task[] = [...tasksInModels, ...tasksInDecks, ...tasksInDocuments, ...tasksBetweenFiles], only = process.env['TASKS']?.split(';')
 const usedIn = (step: Step): readonly string[] => ('refused' in step ? usedIn(step.step) : 'makes' in step ? ['create', ...(step.edits === undefined ? [] : ['edit'])] : 'sends' in step ? ['upload'] : 'edits' in step ? ['edit'] : [step.act])
 describe('fifty pieces of work that people in finance ask for', () => {
   let real: RealOffice, overTools: Firm, overAddresses: Firm

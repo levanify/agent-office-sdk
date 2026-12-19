@@ -1,6 +1,5 @@
-import type { PoolClient } from 'pg'
 import { z } from 'zod'
-import { onceConnected } from './connected.ts'
+import { onceConnected, type Connected } from './connected.ts'
 import type { OutsideList } from './outside-list.ts'
 import { writeOutside } from './taken-away.ts'
 import { changedOnTheWay, type Travels } from './travelling.data.ts'
@@ -12,7 +11,7 @@ export class CannotMove extends Error {
 }
 const Standing = z.object({ name: z.string(), made_at: z.string(), closed_for: z.string().nullable(), code: z.string().nullable(), goes_from: z.date().nullable(), waits: z.boolean().nullable(), archive: z.string().nullable(), opening: z.string().nullable(), receipt: z.string().nullable() }).readonly()
 export type Standing = z.infer<typeof Standing>
-async function standing(client: PoolClient, organisation: string): Promise<Standing> {
+async function standing(client: Connected, organisation: string): Promise<Standing> {
   const { rows } = await client.query({ text: 'select o.name, o.made_at::text, o.closed_for, m.code, m.goes_from, m.goes_from > now() as waits, m.archive, m.opening, m.receipt from organisation o left join move_out m on m.organisation_id = o.id where o.id = $1 for update of o', values: [organisation] })
   if (rows.length === 0) throw new CannotMove('not_here', `There is no organisation ${organisation} here`)
   return Standing.parse(rows[0])
@@ -62,13 +61,13 @@ export interface Source {
   readonly rows: (table: Travels | 'person') => AsyncIterable<readonly MovingRow[]>
 }
 const atOnce = 500
-const columnsOf = async (client: PoolClient, table: string, which: 'given' | 'made by the database' | 'counted up'): Promise<readonly string[]> =>
+const columnsOf = async (client: Connected, table: string, which: 'given' | 'made by the database' | 'counted up'): Promise<readonly string[]> =>
   (await client.query({ text: `select attname as name from pg_attribute where attrelid = $1::regclass and attnum > 0 and not attisdropped and ${{ given: "attgenerated = '' and attidentity = ''", 'made by the database': "(attgenerated <> '' or attidentity <> '')", 'counted up': "attidentity <> ''" }[which]} order by attnum`, values: [`public."${table}"`] })).rows.map((r) => Named.parse(r).name)
-export async function rowText(client: PoolClient, table: Travels): Promise<string> {
+export async function rowText(client: Connected, table: Travels): Promise<string> {
   const made = await columnsOf(client, table, 'made by the database')
   return `(to_jsonb(t)${made.map((name) => ` - '${name}'`).join('')})`
 }
-export const plainColumns = (client: PoolClient, table: string): Promise<readonly string[]> => columnsOf(client, table, 'given')
+export const plainColumns = (client: Connected, table: string): Promise<readonly string[]> => columnsOf(client, table, 'given')
 export const readingOut = <T>(owner: string, organisation: string, use: (source: Source) => Promise<T>): Promise<T> => onceConnected(owner, async (client) => {
   await client.query("set local timezone = 'UTC'")
   const asked = async <R>(schema: z.ZodType<R>, text: string, values: readonly string[] = [organisation]): Promise<readonly R[]> => (await client.query({ text, values: [...values] })).rows.map((r) => schema.parse(r))

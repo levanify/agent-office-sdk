@@ -1,11 +1,10 @@
-import { existsSync } from 'node:fs'
 import { isRefusal } from '@office/core'
 import { bytesOfText, OfficePackage, textOfBytes } from '@office/ooxml'
 import { joinedTypes, picturePainter, type Served } from '@office/server'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { fontFolder } from '../access/office-with-real-files.ts'
 import { scoreOf, type PageScore, type SeenPage } from './page-score.ts'
-import { libreOffice, pagesIn, pdfsByLibreOffice } from './read-pages.ts'
+import { pagesIn, pdfsByLibreOffice } from './read-pages.ts'
 import { writtenAgain } from './single-edits.ts'
 
 const day = { now: '2026-12-19T09:00:00', fresh: 'no' } as const, types = await joinedTypes(fontFolder)
@@ -28,10 +27,14 @@ function made(name: Name): Uint8Array {
   const type = its(name), file = type.open(type.empty('Pages'))
   let next = 0
   const done = file.request(start[name], { ids: { next: () => `made${++next}n` }, author: 'u_1', authorName: 'Ann', now: '2026-12-19T09:00:00.000Z', upload: () => undefined, linked: () => undefined, source: () => undefined }, day)
-  if (done !== undefined && 'refusal' in done) throw new Error(done.refusal.message)
+  if ('refusal' in done) throw new Error(done.refusal.message)
   return writtenAgain(type, file)
 }
-describe.skipIf(!existsSync(libreOffice))('a page beside the page of an Office program', () => {
+function expectIn({ missing, extra }: PageScore, gone: string, came: string): void {
+  expect(missing).toContain(gone)
+  expect(extra).toContain(came)
+}
+describe('a page beside the page of an Office program', () => {
   const files = { spreadsheet: made('spreadsheet'), deck: made('deck') }
   let theirs: Readonly<Record<Name, readonly SeenPage[]>> = { spreadsheet: [], deck: [] }
   const score = async (name: Name, planted: Uint8Array): Promise<PageScore> => {
@@ -39,7 +42,9 @@ describe.skipIf(!existsSync(libreOffice))('a page beside the page of an Office p
     if (isRefusal(read)) throw new Error(read.message)
     const pages = its(name).open(read.snapshot).pages(undefined, 'Pages'), [page] = theirs[name]
     if (isRefusal(pages)) throw new Error(pages.message)
-    const [ours] = pagesIn((await (await picturePainter(fontFolder)).pdf(pages, 'Pages')).bytes)
+    const drawn = await (await picturePainter(fontFolder)).pdf(pages, 'Pages')
+    if (isRefusal(drawn)) throw new Error(drawn.message)
+    const [ours] = pagesIn(drawn.bytes)
     if (ours === undefined || page === undefined) throw new Error('No page')
     return scoreOf(ours, page)
   }
@@ -57,8 +62,8 @@ describe.skipIf(!existsSync(libreOffice))('a page beside the page of an Office p
     expect(moved.length).toBeGreaterThan(0)
     expect(new Set(moved.map((m) => m.across))).toEqual(new Set([3]))
   }, 120_000)
-  it('F06 sees one other digit', async () => { expect(await score('spreadsheet', changed(spreadsheet, sheet, '<v>287</v>', '<v>286</v>'))).toMatchObject({ missing: expect.arrayContaining(['287']), extra: expect.arrayContaining(['286']) }) }, 120_000)
-  it('F06 sees that a minus sign is gone', async () => { expect(await score('spreadsheet', changed(spreadsheet, sheet, '<v>-123</v>', '<v>123</v>'))).toMatchObject({ missing: expect.arrayContaining(['-123']), extra: expect.arrayContaining(['123']) }) }, 120_000)
+  it('F06 sees one other digit', async () => { expectIn(await score('spreadsheet', changed(spreadsheet, sheet, '<v>287</v>', '<v>286</v>')), '287', '286') }, 120_000)
+  it('F06 sees that a minus sign is gone', async () => { expectIn(await score('spreadsheet', changed(spreadsheet, sheet, '<v>-123</v>', '<v>123</v>')), '-123', '123') }, 120_000)
   it('F06 sees two labels of a chart that changed places', async () => {
     const swapped = [['Norway', 'Fin'], ['Finland', 'Norway'], ['Fin', 'Finland']].reduce((bytes, [from = '', to = '']) => changed(changed(bytes, chart, new RegExp(`<c:v>${from}</c:v>`, 'g'), `<c:v>${to}</c:v>`), words, `<t>${from}</t>`, `<t>${to}</t>`), spreadsheet)
     expect((await score('spreadsheet', swapped)).swapped).toHaveLength(2)

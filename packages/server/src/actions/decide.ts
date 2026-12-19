@@ -6,6 +6,7 @@ import { NeedsDraft, NeedsPerson, type Work } from '../artifacts/keeper.ts'
 import { endSignature } from '../artifacts/save.ts'
 import { approval } from '../store/approval.ts'
 import type { DraftRow } from '../store/draft.ts'
+import { agentFor } from '../store/person.ts'
 import { request } from '../store/request.ts'
 import { cannotTell, reviewItem, type ByAgent, type ReviewItem, type Suggestion } from '../store/review-item.ts'
 import { freshId } from '../store/together/transaction.ts'
@@ -15,7 +16,6 @@ import { comesFrom } from './draft-reading.ts'
 import { authorOf } from './edit.ts'
 import { handoverOf, underReview, whoDecides } from './handing-over.ts'
 import { answered, carry, type Answer, type Call, type Carried } from './handler.ts'
-import { agentFor } from './past.ts'
 
 interface Decision { readonly item: string; readonly choice: string; readonly why?: string | undefined }
 interface Input { readonly id: string; readonly decisions: readonly Decision[]; readonly changeId: string }

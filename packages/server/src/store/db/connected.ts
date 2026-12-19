@@ -1,6 +1,9 @@
-import { Pool, type PoolClient } from 'pg'
+import { Pool } from 'pg'
 
-export async function onceConnected<T>(owner: string, run: (client: PoolClient) => Promise<T>, level: 'read committed' | 'repeatable read' = 'read committed'): Promise<T> {
+interface Answer { readonly rows: readonly unknown[]; readonly rowCount: number | null }
+export interface Connected { readonly query: (text: string | { readonly text: string; readonly values: readonly unknown[] }) => Promise<Answer> }
+
+export async function onceConnected<T>(owner: string, run: (client: Connected) => Promise<T>, level: 'read committed' | 'repeatable read' = 'read committed'): Promise<T> {
   const pool = new Pool({ connectionString: owner, max: 1 }), client = await pool.connect()
   try {
     await client.query(`begin isolation level ${level}`)

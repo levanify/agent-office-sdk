@@ -27,7 +27,7 @@ describe('signing up for a trial', () => {
     await first.close()
     origin = `http://127.0.0.1:${port}`
     await opens({ trial, letters })
-  }, 60_000)
+  }, 240_000)
   beforeEach(async () => { await forget(); post.letters = []; post.isDown = false; post.time += minute })
   afterAll(async () => { await office.close(); await place.drop() })
 

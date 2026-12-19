@@ -5,10 +5,9 @@ import { calculatorOf } from '../../calculator/calculate.ts'
 import { filledIn } from '../../changing/edit-parts.ts'
 import { RangeAddress } from '../../changing/inputs.ts'
 import { lastingScalar, words } from '../../changing/lasting.ts'
+import { same } from '../../changing/same.ts'
 import { locate } from '../../changing/where.ts'
 import { spotName } from '../../changing/writing.ts'
-import { sameScalar } from '../../file/cell-values.ts'
-import { shownText } from '../../file/what-leaves.ts'
 import { Scalar, shownValue, type Cell } from '../../model/cell.ts'
 import { ColumnKey, RowKey, SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
@@ -19,6 +18,7 @@ import { undoable } from '../undo/put-back.ts'
 const Confirmed = record({ sheets: listOf(record({ sheet: SheetId, cells: listOf(record({ row: RowKey, column: ColumnKey, value: Scalar })) })), sources: listOf(Source) })
 interface Found { readonly sheet: SheetReader; readonly row: RowKey; readonly column: ColumnKey; readonly cell: Cell }
 const stillHolds = 'that this number still holds', isOld = (cell: Cell | undefined): boolean => cell?.result?.state === 'may_be_old' || cell?.result?.state === 'out_of_date'
+const inWords = (value: ReturnType<typeof shownValue>): string => (typeof value === 'object' ? value?.error ?? '' : String(value))
 const nameOf = ({ sheet, row, column }: Found): string => spotName(sheet, { row, column }), keyOf = (sheet: string, { row, column }: Pick<Found, 'row' | 'column'>): string => `${sheet}/${row}/${column}`
 const formulasIn = (sheet: SheetReader, spots: Iterable<Pick<Found, 'row' | 'column'>>): readonly Found[] => [...spots].flatMap(({ row, column }) => { const cell = sheet.cell(row, column); return cell?.formula === undefined ? [] : [{ sheet, row, column, cell }] })
 export const confirmResults = defineEdit<WorkbookReader, Workbook>()({
@@ -37,7 +37,7 @@ export const confirmResults = defineEdit<WorkbookReader, Workbook>()({
     const missing = all.find((f) => (f.cell.result === undefined || f.cell.result.state === 'missing') && apart.has(keyOf(f.sheet.id, f))), unsure = all.filter(({ cell }) => isOld(cell)), held = unsure.filter((f) => apart.has(keyOf(f.sheet.id, f))), [first] = held, [worked] = unsure
     if (first === undefined && missing !== undefined) return refuse('missing_number', `${nameOf(missing)} has no number yet, so nobody can say that it still holds. Calculate it in Excel, or type a number`)
     if (first === undefined) return refuse('invalid', worked === undefined ? 'None of these numbers is old' : `${nameOf(worked)} is worked out from other numbers that may be old. Confirm those, and it is calculated again`)
-    const old = held.map((f) => ({ place: nameOf(f), value: shownText(shownValue(f.cell)) }))
+    const old = held.map((f) => ({ place: nameOf(f), value: inWords(shownValue(f.cell)) }))
     if (oldIsFine !== true) return refuse('unconfirmed', `Only a person can say that the number in ${nameOf(first)} still holds. Ask one, and then add "oldIsFine": true`, undefined, old)
     const sources = held.flatMap((f) => signature(f) ?? [])
     if (sources.length < held.length) return refuse('invalid', 'Only a person who is signed in can do this')
@@ -50,7 +50,7 @@ export const confirmResults = defineEdit<WorkbookReader, Workbook>()({
   check: (book, { sheets }) => {
     for (const { sheet, cells } of sheets) for (const { row, column, value } of cells) {
       const cell = book.sheet(sheet)?.cell(row, column)
-      if (cell?.formula === undefined || !isOld(cell) || !sameScalar(shownValue(cell), value)) return refuse('deleted', 'One of these numbers has changed since, or it is not there any more. Look at them again')
+      if (cell?.formula === undefined || !isOld(cell) || !same(shownValue(cell), value)) return refuse('deleted', 'One of these numbers has changed since, or it is not there any more. Look at them again')
     }
     return undefined
   },

@@ -37,7 +37,7 @@ async function oldOnes() {
     execFileSync(office, [`-env:UserInstallation=file://${join(place, 'profile')}`, '--headless', '--convert-to', 'xlsx', '--outdir', join(place, 'out'), ...all.map((_, i) => join(place, `${i}.xls`))], { stdio: 'ignore', timeout: 1_200_000 })
     for (const [i, path] of all.entries()) {
       const made = join(place, 'out', `${i}.xlsx`), book = existsSync(made) ? await comparedWithOldExcel(path, made) : 'not opened'
-      if (typeof book !== 'string') take(book)
+      if (typeof book !== 'string' && 'cells' in book) take(book)
     }
   } finally { rmSync(place, { recursive: true, force: true }) }
 }

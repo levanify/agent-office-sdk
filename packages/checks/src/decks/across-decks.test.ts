@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { changed, copy, guarded, notesOf, openSnapshot, readDeck, saveSnapshot, shapesOn, type DeckReader } from '@office/deck'
 import { ArtifactId, type Recorded } from '@office/core'
 import { checkPackage, OfficePackage, textOfBytes, unpackFiles } from '@office/ooxml'
-import { asFile, changedFile, filled, reopened, TryDeck } from './try-deck.ts'
+import { asFile, changedFile, filled, picture, reopened, TryDeck } from './try-deck.ts'
 
 const marker = 'Takeover price 48'
 function marked(book: Uint8Array): Uint8Array {
@@ -23,6 +23,7 @@ function holds(deck: DeckReader, text: string): boolean {
   const within = (bytes: Uint8Array): boolean => [...unpackFiles(bytes)].some(([path, part]) => (path.endsWith('.xlsx') ? within(part) : textOfBytes(part).includes(text)))
   return within(saveSnapshot(deck)) || within(asFile(deck))
 }
+const asText = (deck: DeckReader): string => [...unpackFiles(asFile(deck))].map(([, part]) => textOfBytes(part)).join('')
 const said = (file: TryDeck, recorded: Recorded): readonly string[] => changed(file.deck, recorded, { read: new Set(), most: 20 }).notes
 const opened = (shared: readonly string[]): TryDeck => new TryDeck(undefined, { others: new Map([['a_other', source()]]), shared: new Set(shared) })
 const secrets = [marker, 'Not for the client', 'Say nothing of the price'] as const
@@ -61,5 +62,39 @@ describe('what goes along when a slide goes to another deck', () => {
     expect([holds(file.deck, marker), said(file, done)]).toEqual([false, ['Copied without the workbook behind a chart, because some people who may edit this file may not edit the file where that was first written']])
     expect(file.tries({ edit: 'copyShapes', shapes: [hidden], to: 'Slide 1', from })).toMatchObject({ refused: 'unsupported' })
     expect(shapesOn(file.deck.tree(file.deck.slides[0]?.path ?? '')).filter((s) => s.kind === 'chart')).toHaveLength(1)
+  })
+  describe('pictures and comments', () => {
+    const cutOut = Uint8Array.from([...picture.slice(0, 8), ...Buffer.from('only the part that is shown')]), cutter = (bytes: Uint8Array, cut: { readonly right: number }): Uint8Array | undefined => (Buffer.from(bytes).equals(picture) && cut.right === 0.5 ? cutOut : undefined)
+    const cropped = (): DeckReader => { const file = filled('z'); file.does({ edit: 'cropPicture', picture: 'Slide 2/Picture 3', right: 0.5 }); return file.deck }
+    const pictures = (deck: DeckReader): readonly string[] => [...unpackFiles(asFile(deck))].flatMap(([path, bytes]) => (!path.includes('/media/') ? [] : [Buffer.from(bytes).equals(picture) ? 'whole' : Buffer.from(bytes).equals(cutOut) ? 'cut' : 'empty']))
+    const taking = (shared: readonly string[], cut?: typeof cutter): TryDeck => new TryDeck(undefined, { others: new Map([['a_other', cropped()]]), shared: new Set(shared), cut })
+    const slide = { edit: 'duplicateSlide', slide: 'Slide 2', from } as const
+
+    it('P12 D06 cuts a cropped picture to what is shown where not everybody may edit the other deck, and says so', () => {
+      for (const edits of [[slide], [{ edit: 'addSlide', layout: 'Title Only', title: 'Here' }, { edit: 'copyShapes', shapes: ['Slide 2/Picture 3'], to: 'Slide 1', from }]]) {
+        const file = taking([], cutter), done = file.does(...edits)
+        expect([pictures(file.deck), said(file, done)]).toEqual([['cut'], ['Cropped pictures came along without the part that was cut off']])
+        expect(asText(file.deck)).not.toContain('a:srcRect r=')
+        expect(faultsIn(asFile(file.deck))).toEqual([])
+      }
+    })
+    it('P12 D06 leaves the place of a cropped picture empty where nothing can cut it, and says so', () => {
+      const file = taking([]), done = file.does(slide)
+      expect([pictures(file.deck), said(file, done)]).toEqual([['empty'], ['Some pictures could not be cut to what is shown. They stayed in the other file, and their place here is empty']])
+      expect(faultsIn(asFile(file.deck))).toEqual([])
+    })
+    it('P12 D06 takes the whole picture with its crop where everybody may edit the other deck', () => {
+      const file = taking(['a_other'], cutter), done = file.does(slide)
+      expect([pictures(file.deck), said(file, done)]).toEqual([['whole'], []])
+    })
+    it('P12 D06 says that the comments on what was copied stayed behind, whoever may edit the other deck', () => {
+      for (const shared of [[], ['a_other']]) {
+        const stayed = 'Comments stayed in the other file', file = taking(shared)
+        expect(said(file, file.does({ edit: 'duplicateSlide', slide: 'Slide 1', from })).filter((s) => s === stayed)).toEqual([stayed])
+        expect(said(file, file.does({ edit: 'copyShapes', shapes: ['Slide 1/Title 1'], to: 'Slide 1', from }))).toEqual([stayed])
+        expect(said(file, file.does({ edit: 'copyShapes', shapes: ['Slide 1/Content Placeholder 2'], to: 'Slide 1', from }))).toEqual([])
+        expect(file.deck.margin.comments).toEqual([])
+      }
+    })
   })
 })

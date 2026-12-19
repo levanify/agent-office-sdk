@@ -14,7 +14,8 @@ describe('a file with a very long history', () => {
     acme = await company(office, 'acme')
     boss = acme.boss
     id = await sheetWith(boss, 'Long', [[1, '=A1*10', 'first']], acme.shared)
-    await boss.edit(id, [{ edit: 'insertRows', before: 'Sheet1!1', count: 1 }, { edit: 'setCells', at: 'Sheet1!C2', values: [['second']] }])
+    await boss.edit(id, [{ edit: 'insertRows', before: 'Sheet1!1', count: 1 }])
+    await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!C2', values: [['second']] }])
     for (const n of [2, 3]) newest = numberIn(await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A2', values: [[n]] }]))
     await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A2', values: [[2]] }])
     const { ask } = its.place.database
@@ -31,7 +32,7 @@ describe('a file with a very long history', () => {
     expect(first).toBe(200)
     const back = await boss.do('restore', { id, revision: 1, baseRevision: newest })
     expect(back).toMatchObject({ status: 'done', revision: newest + 1 })
-    expect(await cells()).toEqual([1, 10, 'first', undefined, undefined, undefined].filter((v) => v !== undefined))
+    expect(await cells()).toEqual([1, 10, 'first'])
     const [latest] = listIn(await boss.do('fetch', { id, what: 'history', limit: 1 }), 'changes', Change)
     expect(latest?.says).toBe('Went back to version 1')
     good(await boss.send('undo', { of: [latest?.id], changeId: boss.changeId() }))

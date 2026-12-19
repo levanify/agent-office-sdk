@@ -53,16 +53,18 @@ describe('a draft over several files', () => {
     await mia.edit(model, [set('B1', 'Cost in thousands')])
     expect(await merges(boss, deck, draft)).toMatchObject({ status: 'needs_review' })
     expect(await clashesIn(boss, deck, draft)).toMatchObject([{ why: saying('other labels'), draft: { value: '12' }, merged: { value: '17' } }])
+    await boss.do('decide', { id: draft, decisions: (await clashesIn(boss, model, draft)).map((c) => ({ item: c.item, choice: 'draft' })) })
     expect(await settles(boss, deck, draft, eitherSide('draft'))).toMatchObject({ status: 'merged' })
     expect([await textsOf(mia, deck), await cellsIn(mia, model, 'Sheet1!B4'), await trace(mia, deck)]).toEqual([['Costs are 17'], [[17]], ['current']])
   })
-  it('E14 writes no number into the deck that the reviewer has not seen, whatever somebody else changes before and during the review', async () => {
-    const changes: readonly (readonly [string, 'model' | 'deck', readonly Readonly<Record<string, unknown>>[]])[] = [
-      ['nothing', 'model', []], ['the same input', 'model', [set('B2', 11)]], ['another input of the total', 'model', [set('B3', 5)]], ['the unit', 'model', [set('B1', 'Cost in thousands')]], ['a cell that nothing uses', 'model', [set('D9', 1)]],
-      ['a row above the total', 'model', [{ edit: 'insertRows', before: 'Sheet1!3', values: [['Food', 7]] }]], ['another slide', 'deck', [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Budget' }]],
-    ]
-    const ends = new Map<string, number>()
-    for (const [early, where, edits] of changes) for (const [late, lateWhere, lateEdits] of changes) {
+  const meetsTheDraft: ReadonlySet<string> = new Set(['the same input', 'another input of the total', 'the unit', 'a row above the total'])
+  const changes: readonly (readonly [string, 'model' | 'deck', readonly Readonly<Record<string, unknown>>[]])[] = [
+    ['nothing', 'model', []], ['the same input', 'model', [set('B2', 11)]], ['another input of the total', 'model', [set('B3', 5)]], ['the unit', 'model', [set('B1', 'Cost in thousands')]], ['a cell that nothing uses', 'model', [set('D9', 1)]],
+    ['a row above the total', 'model', [{ edit: 'insertRows', before: 'Sheet1!3', values: [['Food', 7]] }]], ['another slide', 'deck', [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Budget' }]],
+  ]
+  it.each(changes)('E14 writes no number into the deck that the reviewer has not seen, whatever somebody else changes during the review, after %s changed before it', async (early, where, edits) => {
+    const ends = new Set<number>()
+    for (const [late, lateWhere, lateEdits] of changes) {
       const says = `${early}, then ${late}`, its = await both(says), seen = new Set(['Costs are 12'])
       if (edits.length > 0) await mia.edit(its[where], edits)
       let reply = good(await merges(boss, its.deck, its.draft)), hasMoved = false, turns = 1
@@ -79,9 +81,9 @@ describe('a draft over several files', () => {
       expect(shown, says).toBe(`Costs are ${String(total?.[1])}`)
       expect([...seen], says).toContain(shown)
       expect(await trace(boss, its.deck), says).toEqual(['current'])
-      ends.set(`${turns} turns`, (ends.get(`${turns} turns`) ?? 0) + 1)
+      ends.add(turns)
     }
-    expect(ends.size).toBeGreaterThan(1)
+    expect(ends.has(1)).toBe(!meetsTheDraft.has(early))
   }, 600_000)
   it('E09 refuses files that show each other\'s numbers in a circle, and names them', async () => {
     const one = await modelIn('Round one', files.acme.shared), two = await modelIn('Round two', files.acme.shared), draft = idIn(await boss.edit(one, [{ edit: 'linkTo', at: 'Sheet1!C1', artifact: two, address: 'Sheet1!B4' }], { draft: 'new' }), 'draft')

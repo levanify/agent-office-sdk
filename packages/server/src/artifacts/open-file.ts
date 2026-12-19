@@ -30,7 +30,7 @@ export interface OpenFile {
   readonly guarded: () => readonly GuardedPart[]
   readonly copy: (of: CopyOf) => Uint8Array
   readonly snapshotFor: (role: Role, cut?: PictureCutter, title?: string) => Uint8Array
-  readonly shownTo: (role: Role) => unknown
+  readonly shownTo: (role: Role, cut?: PictureCutter) => unknown
   readonly changeFor: (recorded: Recorded, role: Role) => Recorded | 'open it again'
   readonly inNewestShape: (change: Change) => Change
   readonly signedBy: (edits: readonly StoredEdit[]) => readonly string[]
@@ -63,7 +63,7 @@ function newestOf(newest: (stored: StoredEdit) => StoredEdit | Refusal, change: 
 }
 export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Writer>): Served {
   const open = (snapshot: Uint8Array): OpenFile => {
-    const file = new OpenArtifact<Reader, Writer>(type.core, snapshot), shownTo = (role: Role): Reader => (role === 'editor' || role === 'owner' ? file.reader : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role)).reader)
+    const file = new OpenArtifact<Reader, Writer>(type.core, snapshot), shownTo = (role: Role, cut?: PictureCutter): Reader => (role === 'editor' || role === 'owner' ? file.reader : new OpenArtifact<Reader, Writer>(type.core, type.snapshotFor(file.reader, role, cut)).reader)
     return {
       type: type.name,
       request: (edits, context, settle, guard) => file.request(edits, context, settle, guard),

@@ -1,12 +1,11 @@
-import type { PoolClient } from 'pg'
 import { z } from 'zod'
-import { onceConnected } from './connected.ts'
+import { onceConnected, type Connected } from './connected.ts'
 import { Last, outsideListIn, Taken, type Doubt, type Entry, type OutsideList, type OutsidePlace } from './outside-list.ts'
 
 const Handed = z.object({ known: Last, taken: z.array(Taken).readonly() }).readonly(), Known = z.object({ known: Last }).readonly()
-const handed = async (client: PoolClient): Promise<z.infer<typeof Handed>> => z.object({ handed: Handed }).parse((await client.query('select door.hand_outside() as handed')).rows[0]).handed
-const keep = (client: PoolClient, { number, print }: Last): Promise<unknown> => client.query({ text: 'select door.known_outside($1, $2)', values: [number, print] })
-export async function writeOutside(client: PoolClient, list: OutsideList): Promise<void> {
+const handed = async (client: Connected): Promise<z.infer<typeof Handed>> => z.object({ handed: Handed }).parse((await client.query('select door.hand_outside() as handed')).rows[0]).handed
+const keep = (client: Connected, { number, print }: Last): Promise<unknown> => client.query({ text: 'select door.known_outside($1, $2)', values: [number, print] })
+export async function writeOutside(client: Connected, list: OutsideList): Promise<void> {
   const { known, taken } = await handed(client)
   await keep(client, await list.add(taken, known))
 }
@@ -27,7 +26,7 @@ const again = [
 const forget = (table: 'snapshot' | 'review_item' | 'draft_file' | 'change'): string => `delete from ${table} t where (t.organisation_id, t.artifact_id) in ${files}`
 
 export interface Again { readonly access: number; readonly files: number }
-export async function takeAwayAgain(client: PoolClient, entries: readonly Entry[]): Promise<Again> {
+export async function takeAwayAgain(client: Connected, entries: readonly Entry[]): Promise<Again> {
   const values = [JSON.stringify(entries)]
   let access = 0
   await client.query('alter table member disable trigger keep_administrator')

@@ -1,7 +1,6 @@
-import type { Place, Recorded } from '@office/core'
+import { UserText, type Place, type Recorded } from '@office/core'
 import { writtenWorkbook } from '../calculator/written-workbook.ts'
 import { placeOfCell } from '../model/place.ts'
-import { shownAt } from '../read/places.ts'
 import { atNine, calculated, contextOf, openSheet, type OpenSheet } from './on-the-rich-workbook.ts'
 import { trailOf, wentIn, type Happened } from './went.ts'
 
@@ -47,7 +46,7 @@ export function chainOfMoves(seed: number, count: number): Walked {
     if (ways !== undefined) happened.push({ id: done.id, revision: history.length, undoes: back === undefined ? [] : [back.id], ways })
     const now = placesOf(file), trail = trailOf(happened)
     for (const { number, place, since } of links) {
-      const at = trail(place, since), real = now.get(number), found = at !== undefined && shownAt(file.reader, at) !== undefined ? at : undefined
+      const at = trail(place, since), real = now.get(number), found = at !== undefined && file.reader.addressOf(UserText.parse(at)) !== undefined ? at : undefined
       if (real !== place) moved++
       if (found !== real) wrong.push(`step ${steps.length}: ${number} stands at ${real ?? 'no place'}, and the trail says ${found ?? 'no place'}`)
     }

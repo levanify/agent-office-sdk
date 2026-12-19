@@ -19,7 +19,7 @@ export function ChecksPanel({ view }: Open): ReactNode {
   const version = usePartOfFile(view.host, (v) => v.version), [where, setWhere] = useState<'sheet' | 'book'>('sheet'), [done, setDone] = useState<{ readonly list: readonly Finding[]; readonly version: number; readonly says: string }>(), sheets = useRead(view.host, ({ reader }) => reader.sheets.map(({ id, name }) => ({ id, name }))), here = usePart(view.followers, 'state', () => view.sheet.id), hereName = sheets.find((s) => s.id === here)?.name ?? '', off = !usePart(view.followers, 'state', () => view.canEdit)
   const check = (): void => { const { book, sheet: { name } } = view; slowly(view.lifetime, everySheet(book, where === 'sheet' ? [view.sheet] : book.sheets.filter((s) => s.visibility === 'visible')), (list) => { setDone({ list, version, says: where === 'sheet' ? name : 'every sheet' }) }) }
   const stillHold = (ranges: readonly string[], isSaid: (f: Finding) => boolean): void => {
-    if (done !== undefined && view.edit(ranges.map(confirmResults), ranges.length === 1 && ranges[0] !== undefined ? `Say that ${ranges[0]} still holds` : 'Say that old numbers still hold')) setDone({ ...done, list: done.list.filter((f) => f.mayHold !== true || !isSaid(f)) })
+    if (done !== undefined && view.edit(ranges.map((range) => confirmResults(range)), ranges.length === 1 && ranges[0] !== undefined ? `Say that ${ranges[0]} still holds` : 'Say that old numbers still hold')) setDone({ ...done, list: done.list.filter((f) => f.mayHold !== true || !isSaid(f)) })
   }
   const allHold = (list: readonly Finding[]): void => {
     const on = new Set(list.filter((f) => f.mayHold).map((f) => f.sheet))

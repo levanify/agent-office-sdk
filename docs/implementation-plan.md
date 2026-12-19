@@ -648,6 +648,18 @@ Each instruction carries the address of what it draws. That is how a click finds
 | Line with growth arrow | A line, with an arrow drawn on top and recalculated when the data changes |
 | Scatter | Native, with labels taken from cells |
 
+**Known limits of decks.**
+
+- **Text that a shape cuts off, or that another shape covers,** is still in the file that a viewer gets. Nobody sees it on the slide, but somebody who looks into the file can read it.
+- **A picture cropped to another form than a rectangle, and a picture repeated as tiles,** keep the parts that are not shown, also for viewers. A picture with a straight crop is really cut.
+- **Hidden shapes that went into another deck** do not remember where they were first written. They go only when everybody who may edit that deck may also edit the first one. When somebody else gets the role editor later, the person who shares is asked about notes and workbooks from other files, but not about these shapes.
+- **Speaker notes stay behind when not everybody may edit the first deck.** The reply says so, but its owner cannot decide in the copy itself to take them along.
+- **Where a cropped picture cannot be cut,** for example because the file of the picture is damaged, its place in the other deck is empty, and the reply says so. This happens only when not everybody there may edit the first deck.
+- **Linked numbers in speaker notes and footers** are not offered. Links work in the text of shapes, in table cells and in charts.
+- **A comment on a table cell** does not move when that cell is merged into another one.
+- **The newest kinds of charts in PowerPoint**, such as its own waterfall, sunburst and map, show the replacement picture that the file holds.
+- **The check for text that does not fit** looks at 40 slides in one change at most.
+
 ### Why charts break, and how we prevent it
 
 In most tools, files that need repair come from charts, usually after several edits in a row. One chart is spread over several parts of the file: the chart, its embedded workbook, its styles, its colours, and the links between them. Libraries that edit the XML directly rely on every command to keep all of them in step.
@@ -860,7 +872,7 @@ The editors have no private route to the server. So anything a person can do to 
 | --- | --- | --- |
 | `search(query?, where?, type?)` | Finds places across everything the user may see, or inside one workspace or folder. Without a query, lists workspaces and files | Reads |
 | `fetch(id, what?, place?, places?, only?, draft?, revision?, since?, after?)` | Reads what is in a folder, an outline, range, slide, picture, comments, history, a comparison of two versions, a trace, a page of an uploaded filing, the edits this file accepts, the state of a draft or approval, or a review with everything that still waits for a choice. `since` gives everything after a revision. `after` gives the next page. `places` gives several pictures in one call, and `only` cuts a trace to the numbers that are linked, cited or without a source | Reads |
-| `download(id, format, draft?, revision?, numbersOnly?)` | Returns a link to the Office file, a PDF, a picture or a CSV. A draft has "(draft)" in its name. The link works for a few minutes, and our server checks the person's access again when it is used. The reply lists numbers that are not current, says what a PDF or a picture shows only approximately, and that an Office copy of a draft does not come back into the draft. A CSV with numbers that are not current waits for a person. What is inside depends on [their role](#what-a-download-contains) | Reads |
+| `download(id, format, draft?, revision?, numbersOnly?, toRefresh?)` | Returns a link to the Office file, a PDF, a picture or a CSV. A draft has "(draft)" in its name. The link works for a few minutes, and our server checks the person's access again when it is used. The reply lists numbers that are not current, says what a PDF or a picture shows only approximately, and that an Office copy of a draft does not come back into the draft. A CSV with numbers that are not current waits for a person. What is inside depends on [their role](#what-a-download-contains) | Reads |
 | `open(id, place?, draft?)` | Shows it in the chat, beside the conversation where the app allows it. A draft opens on the page that shows what it changes | Reads |
 | `upload(name, size, changeId)` | Returns a one-time address to send a file to. A large file never passes through the chat | Writes |
 | `create(type, title, in?, from?, changeId)` | Makes a folder, or an artifact: empty, from content, as a copy, or from an upload. A file that comes back from Excel is sent the same way, and `from` then names the artifact it belongs to. `in` says [where](#putting-files-in-folders). It follows the access of the workspace it is made in. A copy holds [only what its maker may see](#copying), and starts with access for its maker only | Writes |

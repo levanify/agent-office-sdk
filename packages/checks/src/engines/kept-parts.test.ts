@@ -6,7 +6,7 @@ import { fontFolder } from '../access/office-with-real-files.ts'
 import { keptBy, writtenAgain } from './single-edits.ts'
 import type { Touching } from './single-edits.data.ts'
 
-const day = { now: '2026-12-19T09:00:00', fresh: 'no' } as const, relation = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const day = { now: '2026-12-19T09:00:00', fresh: 'no' } as const
 const main = { spreadsheet: 'xl/workbook.xml', deck: 'ppt/presentation.xml', document: 'word/document.xml' } as const, within = { spreadsheet: /^xl\/worksheets\/[^/]+\.xml$/, deck: /^ppt\/slides\/[^/]+\.xml$/, document: /^word\/document\.xml$/ } as const
 const inside = (pack: OfficePackage, type: Served['name']): string => pack.paths.find((p) => within[type].test(p)) ?? ''
 const first = { spreadsheet: [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Price', 12], ['Cost', '=B1*2']] }], deck: [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Price here' }], document: [{ edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Price here' }, { paragraph: 'Cost there' }] }] } as const
@@ -16,7 +16,7 @@ function uploaded(type: Served): Uint8Array {
   const file = type.open(type.empty('Tried'))
   let next = 0
   const done = file.request(first[type.name], { ids: { next: () => `made${++next}n` }, author: 'u_1', authorName: 'Ann', now: '2026-12-19T09:00:00.000Z', upload: () => undefined, linked: () => undefined, source: () => undefined }, day)
-  if (done !== undefined && 'refusal' in done) throw new Error(done.refusal.message)
+  if ('refusal' in done) throw new Error(done.refusal.message)
   const pack = OfficePackage.open(writtenAgain(type, file))
   pack.setBytes('custom/strange.bin', new Uint8Array([1, 2, 3, 4, 5]), 'application/x-strange')
   pack.relate(main[type.name], 'urn:strange/kept', 'custom/strange.bin')

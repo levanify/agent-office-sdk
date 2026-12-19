@@ -9,6 +9,16 @@ export const kinds = {
 }
 export const holds = (reply, text) => JSON.stringify([reply.cells, reply.text]).includes(text)
 
+export async function patiently(ask) {
+  for (let i = 0; i < 8; i++) {
+    const reply = await ask()
+    if (reply.refused !== 'again') return reply
+    process.stdout.write(`      the server says: ${reply.message}\n`)
+    await new Promise((go) => setTimeout(go, 15_000))
+  }
+  return ask()
+}
+
 export function talkTo(server) {
   async function call(path, { body, key, cookie, method = body === undefined ? 'GET' : 'POST' } = {}) {
     const answer = await fetch(new URL(path, server), {
@@ -29,8 +39,8 @@ export function talkTo(server) {
       if (said.error !== undefined) throw new Error(said.error.message)
       return said.result
     }
-    const overMcp = async (name, input) => { const { isError, structuredContent } = await tool('tools/call', { name, arguments: input }); return isError ? structuredContent.error : structuredContent }
-    const overHttp = async (name, input) => { const { status, said } = await call(`/v1/${name}`, { key, body: input }); return status === 200 ? said : { refused: status, ...said?.error } }
+    const overMcp = (name, input) => patiently(async () => { const { isError, structuredContent } = await tool('tools/call', { name, arguments: input }); return isError ? structuredContent.error : structuredContent })
+    const overHttp = (name, input) => patiently(async () => { const { status, said } = await call(`/v1/${name}`, { key, body: input }); return status === 200 ? said : { refused: status, ...said?.error } })
     return { key, tool, overMcp, overHttp, changeId }
   }
   async function changes(ask, its, id, edits) {

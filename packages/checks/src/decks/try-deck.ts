@@ -2,7 +2,7 @@ import { Address, Amount, ArtifactId, isRefusal, OpenArtifact, type Context, typ
 import { OfficePackage, bytesOfText, textOfBytes, unpackFiles } from '@office/ooxml'
 import { deck as deckType, emptyDeck, readDeck, saveSnapshot, shapesOn, writeDeck, type Deck, type DeckReader, type ShapeView } from '@office/deck'
 
-const picture = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEUlEQVR42mP4z8AARwzIHAA30QP93lYYrgAAAABJRU5ErkJggg==', 'base64'))
+export const picture = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEUlEQVR42mP4z8AARwzIHAA30QP93lYYrgAAAABJRU5ErkJggg==', 'base64'))
 export interface Asked { readonly edit: string; readonly [field: string]: unknown }
 export type LinkedNumber = { readonly number: number; readonly shown: string; readonly mark: string; readonly format?: string }
 
@@ -12,18 +12,20 @@ export class TryDeck {
   readonly #others: ReadonlyMap<string, DeckReader>
   readonly #shared: ReadonlySet<string>
   readonly #names: string
+  readonly #cut: Context['cut']
   #made = 0
-  constructor(snapshot: Uint8Array = saveSnapshot(emptyDeck('Tried')), { linked, others = new Map(), shared = new Set(), names = 't' }: { readonly shared?: ReadonlySet<string>; readonly names?: string; readonly linked?: LinkedNumber; readonly others?: ReadonlyMap<string, DeckReader> } = {}) {
+  constructor(snapshot: Uint8Array = saveSnapshot(emptyDeck('Tried')), { linked, others = new Map(), shared = new Set(), names = 't', cut }: { readonly cut?: Context['cut']; readonly shared?: ReadonlySet<string>; readonly names?: string; readonly linked?: LinkedNumber; readonly others?: ReadonlyMap<string, DeckReader> } = {}) {
     this.#file = new OpenArtifact(deckType, snapshot)
     this.#linked = linked
     this.#others = others
     this.#names = names
+    this.#cut = cut
     this.#shared = shared
   }
   get deck(): DeckReader { return this.#file.reader }
   get shared(): OpenArtifact<DeckReader, Deck> { return this.#file }
   readonly context = (): Context => ({
-    ids: { next: () => `${this.#names}${++this.#made}n` }, author: 'u_1', authorName: 'Ann', now: '2026-12-19T09:00:00.000Z', upload: (id) => (id === 'u_gone' ? undefined : picture),
+    ids: { next: () => `${this.#names}${++this.#made}n` }, cut: this.#cut, author: 'u_1', authorName: 'Ann', now: '2026-12-19T09:00:00.000Z', upload: (id) => (id === 'u_gone' ? undefined : picture),
     linked: (id, address) => (this.#linked === undefined ? undefined : { artifact: ArtifactId.parse(id), address: Address.parse(address), rows: [[{ kind: 'number', number: Amount.parse(this.#linked.number) }]], shown: [[this.#linked.shown]], format: this.#linked.format, revision: 2, mark: this.#linked.mark, old: false }), source: (id) => { const file = this.#others.get(id); return file === undefined ? undefined : { file, allMayEdit: (from) => this.#shared.has(from) } },
   })
   save(): Uint8Array { return this.#file.save() }

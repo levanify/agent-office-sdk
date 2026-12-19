@@ -1,15 +1,16 @@
+import type { Cut, PictureCutter } from '@office/core'
 import { at, child, elementsOf, isElement, shareIn, withAttributes, withChildren, type Element, type Node } from '@office/ooxml'
 import { pictureKind, typeOfKind } from './picture-kind.ts'
 import { unpackedPicture } from './unpacked-picture.ts'
 import { withoutMetadata } from './without-metadata.ts'
 
-export interface Cut { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
-export type PictureCutter = (bytes: Uint8Array, cut: Cut) => Uint8Array | undefined
+export type { Cut, PictureCutter }
 export interface PicturePart { readonly bytes: Uint8Array; readonly type: string }
 interface Placed { readonly path: string; readonly rest: Cut }
 interface Ready extends Placed { readonly part: PicturePart; readonly uncut: boolean }
 const whole: Readonly<Cut> = { left: 0, top: 0, right: 0, bottom: 0 }, sides = ['left', 'top', 'right', 'bottom'] as const
 const nothing = (): Uint8Array => Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137, 0, 0, 0, 11, 73, 68, 65, 84, 120, 156, 99, 96, 0, 2, 0, 0, 5, 0, 1, 122, 94, 171, 63, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130])
+export const isEmptyPicture = (bytes: Uint8Array): boolean => { const empty = nothing(); return bytes.length === empty.length && empty.every((byte, i) => byte === bytes[i]) }
 
 const fileLike = /^[^\\/]*[\\/].*\.\w{2,5}$|^[A-Za-z]:\\|^\\\\|^file:|\.(?:png|jpe?g|gif|bmp|tiff?|webp|svg|[ew]mf|heic|pdf|psd)$/i
 type Sides = Readonly<Record<(typeof sides)[number], string>>
@@ -69,7 +70,7 @@ export class KnownPictures {
     return made
   }
   #made(folder: string, given: Uint8Array, cut: Cut, cutter: PictureCutter | undefined): Ready {
-    const { inside, rest } = coveredOf(cut), shown = (isWhole(inside) ? withoutMetadata(unpackedPicture(given) ?? given) : undefined) ?? cutter?.(given, inside)
+    const { inside, rest } = coveredOf(cut), shown = isEmptyPicture(given) ? given : (isWhole(inside) ? withoutMetadata(unpackedPicture(given) ?? given) : undefined) ?? cutter?.(given, inside)
     return readyPart(folder, shown ?? nothing(), rest, shown === undefined)
   }
 }

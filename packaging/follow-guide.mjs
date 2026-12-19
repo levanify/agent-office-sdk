@@ -19,11 +19,14 @@ function start(command, input) {
   child.stdin.end(input)
   return its
 }
-async function run(command, input) {
+async function run(command, input, tries = 8) {
   say(`      ${command}`)
   const its = start(command, input), [code] = await once(its.child, 'close')
-  if (code !== 0) throw new Error(`${command}\n${its.text}`)
-  return its.text
+  if (code === 0) return its.text
+  if (tries === 0 || !its.text.includes('"refused":"again"')) throw new Error(`${command}\n${its.text}`)
+  say('      the server says that it is busy, and to try again in a minute')
+  await wait(15_000)
+  return run(command, input, tries - 1)
 }
 async function runOn(command) {
   say(`      ${command}   (goes on)`)
@@ -31,13 +34,14 @@ async function runOn(command) {
   running.push(its)
   return its
 }
-async function until(what, its, seconds = 90) {
+async function until(what, its, seconds = 400) {
   for (let i = 0; i < seconds * 4; i++) { const found = await what(); if (found !== undefined && found !== false) return found; if (its?.ended) break; await wait(250) }
   throw new Error(`Waited in vain. ${its?.command ?? ''}\n${its?.text ?? ''}`)
 }
 const answers = (address, its) => until(() => fetch(address).then(() => true, () => undefined), its)
 async function post(path, body, cookie) {
   const answer = await fetch(`http://localhost:4200${path}`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', origin: 'http://localhost:4200', ...cookie }, body: JSON.stringify(body) }), said = await answer.json()
+  if (said.error?.refused === 'again') { await wait(15_000); return post(path, body, cookie) }
   if (!answer.ok) throw new Error(`${path}: ${JSON.stringify(said)}`)
   return said
 }

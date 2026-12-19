@@ -22,7 +22,7 @@ describe('writing over a number that is cited or linked, and citing the new one 
   }, 170_000)
   afterAll(async () => { await office.close() })
   const cited = async (at: string): Promise<string> => { const id = await agent.makes('spreadsheet', 'Model', cells); await agent.edits(id, [cite(at, 'https://example.com/old')]); return id }
-  const sourcesAt = async (id: string, place: string): Promise<string> => JSON.stringify((await agent.does('fetch', { id, what: 'trace', place })).sources)
+  const sourcesAt = async (id: string, place: string): Promise<string> => JSON.stringify((await agent.does('fetch', { id, what: 'trace', place }))['sources'])
 
   it('L05 T20 lets every edit that writes cells do it, and still refuses each without the new source', async () => {
     for (const edit of writing) {

@@ -48,16 +48,16 @@ export function drawDrawings(metrics: SheetMetrics, seen: Frame): DrawnDrawings 
     if (isLeftOut(drawing)) continue
     const frame = frameOfDrawing(drawing, metrics)
     if (frame === undefined || frame.width < 0 || frame.height < 0 || frame.width + frame.height <= 0 || frame.x > seen.x + seen.width || frame.x + frame.width < seen.x || frame.y > seen.y + seen.height || frame.y + frame.height < seen.y) continue
-    if (drawing.kind !== 'chart' && drawing.part !== undefined && canDraw(metrics.book.keptPart(drawing.part))) {
-      const look = metrics.pictureLooks.of(drawing, () => chartTheme(metrics.book))
-      instructions.push(drawnPicture(drawing.part, frame, look, drawing.id))
-      addAll(notExact, look.notes)
-      continue
-    }
     const drawn = drawing.kind === 'picture' ? '' : metrics.objects.of(drawing, frame)
     if (typeof drawn !== 'string') {
       instructions.push({ kind: 'group', matrix: [1, 0, 0, 1, frame.x, frame.y], inside: drawn.instructions, of: drawing.id })
       addAll(notExact, drawn.notExact)
+      continue
+    }
+    if (drawing.kind !== 'chart' && drawing.part !== undefined && canDraw(metrics.book.keptPart(drawing.part))) {
+      const look = metrics.pictureLooks.of(drawing, () => chartTheme(metrics.book))
+      instructions.push(drawnPicture(drawing.part, frame, look, drawing.id))
+      addAll(notExact, look.notes)
       continue
     }
     const name = nameIn(drawing, 'A drawing')

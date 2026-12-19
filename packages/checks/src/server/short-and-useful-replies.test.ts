@@ -37,7 +37,7 @@ describe('what an agent reads is short, in order and complete', () => {
     const whole = await agent.does('fetch', { id: id(type), what: 'edits', place: has.join(' ') }), listed = listIn(whole, 'edits', Edit), text = JSON.stringify({ edits: whole['edits'], shared: whole['shared'] })
     expect(text.length).toBeLessThan(all)
     for (const edit of of.edits.filter((e) => e.name !== 'rename')) {
-      expect(listed.find((l) => l.name === edit.name)?.example).toEqual({ edit: edit.name, ...edit.example })
+      expect(listed.find((l) => l.name === edit.name)?.example).toEqual(Object.assign({ edit: edit.name }, edit.example))
       for (const field of fieldsOf(z.toJSONSchema(edit.input, { io: 'input', unrepresentable: 'any' }))) expect(text, `${edit.name} ${field}`).toMatch(new RegExp(`\\b${field}\\b`))
     }
   }, 60_000)

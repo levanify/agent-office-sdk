@@ -1,8 +1,7 @@
 import { isRefusal, type Refusal } from '@office/core'
-import { agentFor } from '../actions/past.ts'
 import { artifact } from '../store/artifact.ts'
 import { change } from '../store/change.ts'
-import { person } from '../store/person.ts'
+import { agentFor, person } from '../store/person.ts'
 import { unpacked } from './held.ts'
 import type { About, Work } from './keeper.ts'
 import { paperOf } from './paper.ts'
@@ -29,6 +28,6 @@ export async function typedBy(work: Work, about: About, revision: number, places
     }
   }
   const began = looked.left.length === 0 ? undefined : await work.tx.one(artifact.came, { id: row.id })
-  if (began?.original_name != null) { const { original_name: file, made_at: at, maker } = began, by = maker ?? 'Someone'; for (const { at: place } of looked.left) all.set(place, { by, when: at.toISOString(), from: `In the file "${file}" that ${by} uploaded, without a source. We cannot know who typed it` }) }
+  if (began !== undefined && began.original_name !== null) { const { original_name: file, made_at: at, maker } = began, by = maker ?? 'Someone'; for (const { at: place } of looked.left) all.set(place, { by, when: at.toISOString(), from: `In the file "${file}" that ${by} uploaded, without a source. We cannot know who typed it` }) }
   return all
 }

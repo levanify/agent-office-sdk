@@ -59,6 +59,7 @@ export interface FileParts<Reader, Writer extends Reader> {
 }
 
 const mostSeldom = 120
+const longestDoubt = 1_500
 const uploaded = 'up_'
 const pageIn = (place: string | undefined): number | undefined => { const [, page] = /^page (\d+)$/.exec(place ?? '') ?? []; return page === undefined ? undefined : Number(page) }
 
@@ -78,6 +79,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #state: LineState = 'connecting'
   #ended: Exclude<Ended, 'checking'> | undefined
   #isHidden = false
+  #doubt: object | undefined
   #title: string
   #role: Role
   #isSigned: boolean
@@ -261,6 +263,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     this.#connection = message.connection
     this.#lastConnection = message.connection
     this.#isHidden = false
+    this.#doubt = undefined
     this.#title = message.title
     this.#parts.titled(message.title)
     const isSameRole = this.#role === message.role
@@ -316,7 +319,11 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #closed(why: Extract<FromServer, { readonly kind: 'closed' }>['why']): void {
     if (why === 'maintenance' || why === 'moved') { this.#holds.lineLost(); this.#line.closedBy(why) } else if (why === 'restored') this.#line.dial()
     else if (why === 'deleted') this.#end(why)
-    else { this.#hide(); this.#wire.ticket().then(() => { this.#end(why); this.#changed() }).catch((error: unknown) => { report(error, (failure) => { this.#failed(failure) }) }) }
+    else {
+      const doubt = this.#doubt = {}, still = (then: () => void): void => { if (this.#doubt === doubt) { then(); this.#changed() } }
+      this.#life.after(longestDoubt, () => { still(() => { this.#hide() }) })
+      this.#wire.ticket().then(() => { still(() => { this.#hide(); this.#end(why) }) }).catch((error: unknown) => { report(error, (failure) => { still(() => { this.#failed(failure) }) }) })
+    }
   }
   #hide(): void {
     if (!this.#isOpen) return

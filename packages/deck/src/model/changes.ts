@@ -43,7 +43,7 @@ export const DeckChange = z.discriminatedUnion('kind', [
   record({ kind: z.literal('chart'), step: ChartStep }),
 ])
 export type DeckChange = z.infer<typeof DeckChange>
-export const Stayed = z.enum(['notes', 'books', 'hidden', 'cropped'])
+export const Stayed = z.enum(['notes', 'books', 'hidden', 'cut off', 'pictures', 'comments'])
 export type Stayed = z.infer<typeof Stayed>
 export const DeckChanges = record({ changes: listOf(DeckChange), count: Amount.optional(), stayed: listOf(Stayed).optional() })
 export type DeckChanges = z.infer<typeof DeckChanges>

@@ -2,7 +2,7 @@ import { isRefusal, type Refusal } from '@office/core'
 import type { Reply } from '@office/server'
 import { z } from 'zod'
 import type { Turns } from '../long-runs/turns.ts'
-import { cellsIn, eitherSide, openFiles, settles, textsOf, type Files } from './changed-in-office.ts'
+import { eitherSide, openFiles, settles, textsOf, type Files } from './changed-in-office.ts'
 import { agentOf, idIn, listIn, numberIn, type Caller } from './test-office.ts'
 
 type Edit = Readonly<Record<string, unknown>>
@@ -28,7 +28,7 @@ class Chain {
   readonly #turns: Turns
   readonly #ever = new Map<string, Set<string>>()
   readonly #done: { readonly who: Caller; readonly change: string }[] = []
-  readonly counts: Record<string, number> = {}
+  readonly #counts = new Map<string, number>()
   #number = 1000
   #now: ReadonlyMap<string, string> = new Map()
   #sheets = 1
@@ -45,13 +45,18 @@ class Chain {
     await chain.#look()
     return chain
   }
+  get counts(): Readonly<Record<string, number>> { return Object.fromEntries(this.#counts) }
   #below(most: number): number { return Math.floor(this.#turns.next() * most) }
-  #pick<T>(from: readonly [T, ...T[]]): T { return from[this.#below(from.length)] ?? from[0] }
-  #counted(what: string, by = 1): void { this.counts[what] = (this.counts[what] ?? 0) + by }
+  #pick<T>(from: readonly [T, ...(readonly T[])]): T { return from[this.#below(from.length)] ?? from[0] }
+  #counted(what: string, by = 1): void { this.#counts.set(what, (this.#counts.get(what) ?? 0) + by) }
+  async #cellsOn(sheet: string): Promise<Values> {
+    const said = await this.#files.boss.send('fetch', { id: this.#ids.model, what: 'content', place: `${sheet}!A1:Z60` })
+    return isRefusal(said) ? [] : listIn(said, 'cells', z.array(Cell)).map((row) => row.map((c) => c.value ?? null))
+  }
   async #table(): Promise<Table | undefined> {
     const found: Table[] = [], truth = new Map<string, string>()
     for (const sheet of sheets) {
-      const cells: Values = await cellsIn(this.#files.boss, this.#ids.model, `${sheet}!A1:Z60`).catch((): Values => []), heads = cells.flatMap((row, r) => row.flatMap((value, c) => (value === 'First' && row[c - 1] === 'Item' ? [{ r, c }] : [])))
+      const cells: Values = await this.#cellsOn(sheet), heads = cells.flatMap((row, r) => row.flatMap((value, c) => (value === 'First' && row[c - 1] === 'Item' ? [{ r, c }] : [])))
       for (const { r, c } of heads) {
         const second = cells[r]?.indexOf('Second') ?? -1, rows = cells.flatMap((row, i) => { const label = row[c - 1]; return i > r && typeof label === 'string' && label.startsWith('Item ') ? [{ item: label.slice(5), row: i }] : [] })
         found.push({ sheet, column: c, second, head: r, rows })

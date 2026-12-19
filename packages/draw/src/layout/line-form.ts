@@ -11,10 +11,10 @@ function headOf(e: Element | undefined): Head | undefined {
   const kind = headKinds.find((k) => k === e?.attributes['type']), size = (name: string): HeadSize => sizes.find((s) => s === e?.attributes[name]) ?? 'med'
   return kind === undefined || kind === 'none' ? undefined : { kind, width: size('w'), length: size('len') }
 }
-export function readLineForm(e: Element | undefined): LineForm {
+export function readLineForm(e: Element | undefined, usual = 0.75): LineForm {
   const compound = compounds.get(e?.attributes['cmpd'] ?? ''), custom = child(e, 'a:custDash'), cap = e?.attributes['cap']
   return {
-    width: (numberAt(e, 'w') ?? 9_525) / 12_700, dash: child(e, 'a:prstDash')?.attributes['val'] ?? 'solid', ownDash: custom === undefined ? undefined : elementsOf(custom).flatMap((d) => [(numberAt(d, 'd') ?? 0) / 100_000, (numberAt(d, 'sp') ?? 0) / 100_000]),
+    width: (numberAt(e, 'w') ?? usual * 12_700) / 12_700, dash: child(e, 'a:prstDash')?.attributes['val'] ?? 'solid', ownDash: custom === undefined ? undefined : elementsOf(custom).flatMap((d) => [(numberAt(d, 'd') ?? 0) / 100_000, (numberAt(d, 'sp') ?? 0) / 100_000]),
     cap: cap === 'rnd' ? 'round' : cap === 'sq' ? 'square' : 'butt', join: child(e, 'a:miter') !== undefined ? 'miter' : child(e, 'a:bevel') !== undefined ? 'bevel' : 'round', start: headOf(child(e, 'a:headEnd')), end: headOf(child(e, 'a:tailEnd')),
     notes: compound === undefined ? [] : [`${compound} is drawn as one line`],
   }

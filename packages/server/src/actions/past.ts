@@ -1,6 +1,6 @@
 import type { About, Work } from '../artifacts/keeper.ts'
 import { change } from '../store/change.ts'
-import { person } from '../store/person.ts'
+import { agentFor, person } from '../store/person.ts'
 import type { ByAgent } from '../store/review-item.ts'
 import type { Lately } from '../store/together/folders.ts'
 import type { Answer } from './handler.ts'
@@ -8,7 +8,6 @@ import type { Answer } from './handler.ts'
 export interface Paged { readonly after?: string | undefined; readonly limit: number; readonly since?: number | undefined }
 const beyond = 9_000_000_000_000
 export const beforeOf = (after: string | undefined): number => (after !== undefined && /^\d{1,15}$/.test(after) ? Number(after) : beyond)
-export const agentFor = (app: string, person: string): string => `${app}, for ${person}`
 export function latelyShown({ changed_at: at, changed_by: by, changed_app: app, review }: Lately): object {
   return { ...(at === null ? {} : { at: at.toISOString() }), ...(by === null ? {} : { by: app === null ? by : agentFor(app, by) }), ...(review === null ? {} : { review }) }
 }

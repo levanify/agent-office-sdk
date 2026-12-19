@@ -24,8 +24,9 @@ A feature earns **Edit** if a finance team needs it to finish a model, deck or r
 | | Rows, columns and cells: insert, delete, resize, hide, group, fill, paste special |
 | | Sheets, named ranges, tables, freeze panes |
 | | Sort, filter, find and replace, dropdown lists and other limits on input, basic conditional formatting |
-| | Charts, comments and old notes, web links, shapes and text boxes, page setup for printing, sheet protection, goal seek |
+| | Charts, comments and old notes, web links, page setup for printing, sheet protection, goal seek |
 | | Links to other workbooks: keep, point elsewhere, or turn into values |
+| | Shapes and text boxes that a file brings: shown, moved, resized and deleted. New ones are not drawn, and their text and colours stay as they are |
 | **Calculate** | 235 functions, listed in [formula-coverage.md](formula-coverage.md), starting with the 35 the test files use |
 | | Array formulas such as `FILTER` and `XLOOKUP` |
 | | Circular references, when the file turns them on |

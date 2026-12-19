@@ -4,9 +4,9 @@ import { runsOf, type Run } from '../model/axis.ts'
 import { ColumnKey, columnKey, RowKey, rowKey, SheetId } from '../model/ids.ts'
 import { areaName, readAreaName } from '../model/place.ts'
 
-const Block = record({ rows: runsOf(RowKey), columns: runsOf(ColumnKey) })
-export const wentFields = { sheet: SheetId, onto: SheetId, sorted: z.literal(true).optional(), parts: listOf(record({ from: Block.optional(), to: Block.optional() })) }
-export const Went = record(wentFields)
+const blockFields = () => record({ rows: runsOf(RowKey), columns: runsOf(ColumnKey) })
+export const wentFields = () => ({ sheet: SheetId, onto: SheetId, sorted: z.literal(true).optional(), parts: listOf(record({ from: blockFields().optional(), to: blockFields().optional() })) })
+export const Went = record(wentFields())
 export type Went = z.infer<typeof Went>
 type Part = Went['parts'][number]
 

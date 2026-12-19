@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { cp, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { holds, kinds, talkTo } from './talk.mjs'
+import { holds, kinds, patiently, talkTo } from './talk.mjs'
 import { tried } from './tried.mjs'
 
 const [archive] = process.argv.slice(2)
@@ -31,7 +31,7 @@ const comes = async (its, name) => {
   const answer = await its.call('/sign-in', { body: { email: `${name}@example.com`, password } }), [found] = answer.said?.organisations ?? []
   if (found === undefined) return undefined
   const { cookie } = await its.good('/sign-in/organisation', { body: { arrival: answer.said.arrival, organisation: found.id } })
-  return { cookie, do: async (action, input) => { const { status, said } = await its.call(`/v1/${action}`, { cookie, body: input }); return status === 200 ? said : { refused: status, ...said?.error } } }
+  return { cookie, do: (action, input) => patiently(async () => { const { status, said } = await its.call(`/v1/${action}`, { cookie, body: input }); return status === 200 ? said : { refused: status, ...said?.error } }) }
 }
 const changeId = (generation = 'g1') => `${generation}-${randomUUID()}`
 async function goesThrough(who, action, input) {
@@ -81,7 +81,7 @@ try {
   process.stdout.write(`\n${restored.text.split('\n').filter((line) => /^(We went|Access|Look|The server is|What was|Everything)|record/.test(line)).join('\n')}\n\n`)
   await starts(fresh)
   const again = await comes(fresh, 'boss')
-  for (const { id, shows, type } of made) check(`the new server has the ${type}`, holds(await again.do('fetch', { id, what: 'content' }), shows))
+  for (const { id, shows, type } of made) { const there = await again.do('fetch', { id, what: 'content' }); check(`the new server has the ${type}`, holds(there, shows), there) }
   check('on the new server Ben cannot get in, and the file that was deleted for good is gone', await comes(fresh, 'ben') === undefined && !await isOpenTo(again, secret))
   const oldKey = await fresh.call('/v1/search', { key: its.key, body: {} })
   check('the key of the agent from before does not work any more', oldKey.status === 401, oldKey.status)

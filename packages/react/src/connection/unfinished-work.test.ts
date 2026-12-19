@@ -165,7 +165,7 @@ describe('work that somebody has begun and not finished', () => {
     file.forgetKept()
     expect(await file.finish()).toEqual({ done: true })
   })
-  it('P03 empties the page as soon as it hears that access has ended, also when nobody can be asked why', async () => {
+  it('P03 empties the page within two seconds of hearing that access has ended, also when nobody can be asked why', async () => {
     let told = 0, answering = true
     const server = new SmallServer(), file = await open(server, 'ana', { endedFor: () => { told++ } }, () => answering ? Promise.resolve('t') : Promise.reject(offline()))
     await ready(file)
@@ -181,6 +181,24 @@ describe('work that somebody has begun and not finished', () => {
     await until(() => file.view().ended === undefined, 'it was only the session, and the file is there again')
     await until(() => shown(file, 'a') === 7 && file.view().waiting === 0, 'what was typed is saved after all')
     expect([file.view().kept, server.changes.length, told]).toEqual([[], 1, 1])
+    file.close()
+  })
+  it('U08 lets a person type on while the page signs in again, when only the session has ended', async () => {
+    let told = 0, turn = 0
+    const server = new SmallServer(), file = await open(server, 'ana', { endedFor: () => { told++ } }, () => ++turn === 2 ? pause(400).then(() => Promise.reject(new Failure('signed_out', 'Sign in again'))) : Promise.resolve('t'))
+    await ready(file)
+    const draft = begin(file, 'a', '1')
+    draft.typed('half ')
+    const seen: unknown[] = [], stop = file.subscribe(() => { seen.push(file.view().ended) })
+    server.closeAll('no_access')
+    draft.typed('7')
+    file.refresh()
+    await until(() => file.view().line === 'connected', 'it is there again')
+    await pause(1_600)
+    expect([file.view().ended, file.view().unfinished, seen.filter((ended) => ended !== undefined), told]).toEqual([undefined, 1, [], 0])
+    draft.send()
+    await until(() => shown(file, 'a') === 7 && file.view().waiting === 0, 'everything that was typed is saved')
+    stop()
     file.close()
   })
   it('P03 takes a server that is busy or too slow for that, and not for the end of the access', async () => {

@@ -281,7 +281,7 @@ type Results = { readonly [K in TaskName]: Map<string, Apart<K> | Refusal> }
 class WorkedOut {
   readonly newDraft = freshId('d')
   readonly #workshop: Workshop
-  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), links: new Map(), whoWrote: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), view: new Map(), countPages: new Map(), comeBack: new Map(), calculate: new Map(), goBack: new Map() }
+  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), links: new Map(), whoWrote: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), view: new Map(), countPages: new Map(), cut: new Map(), comeBack: new Map(), calculate: new Map(), goBack: new Map() }
   constructor(workshop: Workshop) { this.#workshop = workshop }
   done<K extends TaskName>(name: K, which: string): Apart<K> | Refusal | undefined { return this.#results[name].get(which) }
   async of<K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>, whose: readonly string[]): Promise<Apart<K> | Refusal> {

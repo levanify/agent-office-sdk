@@ -24,6 +24,8 @@ export interface LinkedRange {
   readonly shown: readonly (readonly string[])[]
   readonly old: boolean
 }
+export interface Cut { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
+export type PictureCutter = (picture: Uint8Array, cut: Cut) => Uint8Array | undefined
 export interface OtherFile { readonly file: unknown; readonly allMayEdit: (artifact: string) => boolean }
 export interface Context {
   readonly ids: { readonly next: () => string }
@@ -34,6 +36,7 @@ export interface Context {
   readonly linked: (artifact: string, address: string, since?: number) => LinkedRange | 'gone' | undefined
   readonly upload: (id: string) => Uint8Array | undefined
   readonly source?: (artifact: string, revision: number) => OtherFile | undefined
+  readonly cut?: PictureCutter | undefined
   readonly leaveToServer?: () => void
   readonly letStand?: (old: OldNumber) => void
   readonly later?: readonly RawEdit[]

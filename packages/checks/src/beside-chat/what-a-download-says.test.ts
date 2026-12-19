@@ -29,7 +29,7 @@ describe('what a person is told before a file leaves', () => {
     const { page, context } = await site.as(boss, `/files/${id}`), came: Download[] = []
     page.on('download', (file) => { came.push(file) })
     await page.getByRole('button', { name: 'Download' }).click()
-    await page.getByRole('menuitem', { name: format }).click()
+    await page.getByRole('menuitem', { name: format, exact: true }).click()
     return { page, context, came, picture: async (name: string) => { if (pictures !== undefined) await page.screenshot({ path: `${pictures}/${name}.png` }) } }
   }
 
@@ -88,7 +88,9 @@ describe('what a person is told before a file leaves', () => {
     await page.getByRole('button', { name: /^Check / }).click()
     await page.getByRole('button', { name: 'Still holds' }).click()
     if (pictures !== undefined) await page.screenshot({ path: `${pictures}/checks.png` })
-    await expect.poll(async () => listIn(await boss.read(prices, { place: 'Sheet1!B1' }), 'cells', z.array(State)).flat().map((c) => [c.state, c.value]), { timeout: 30_000 }).toEqual([['saved', 20]])
+    const now = async (): Promise<readonly unknown[]> => listIn(await boss.read(prices, { place: 'Sheet1!B1' }), 'cells', z.array(State)).flat().map((c) => [c.state, c.value])
+    await expect.poll(now, { timeout: 30_000 }).toEqual([['saved', 20]])
+    expect(await page.getByRole('button', { name: 'Still holds' }).count()).toBe(0)
     await context.close()
   }, 120_000)
 })

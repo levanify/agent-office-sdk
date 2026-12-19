@@ -203,10 +203,11 @@ Charts are moved, resized and deleted with `setPosition` and `deleteShapes`, lik
 | `setPageSetup` | Sheet, print area, size, scale, breaks, repeated rows, and text at the top and bottom of each page, such as "Confidential", the page number or the date | | S16 |
 | `setCalculation` | Circular formulas on or off, limits, time zone for dates, and Excel's own setting for when it calculates. Here we always calculate, and keep that setting for Excel | | N10, N16 |
 | `recalculate` | For this moment, which moves `TODAY` and `NOW`, with new random numbers, or both. Its own step in the history. Excel draws new random numbers at [every calculation](https://support.microsoft.com/en-us/excel/functions/rand-function). Here they would then move under everyone's hands, so they move only when asked. When we compare with Excel, they move as they do there | | N25 |
+| `confirmResults` | Cells, or all. Results that only Excel can work out, and that are out of date or may be old, count as saved numbers from then on. The trace keeps who said it and the day | Nobody said that they still hold. No such number is old. The result is missing, or it only rests on an old one | F11 |
 | `protectSheet` | Sheet, which cells stay editable, what else stays allowed, such as formatting or sorting, password, on or off | The password is wrong | S18 |
 | `goalSeek` | Result cell, wanted value, input cell, how close is enough, limits. Starts from the present input, and records the number it found | A cell that it needs is out of date, may be old or is missing. The search did not get there. The message says how close it came, and that this does not prove there is no answer | S21 |
 | `setOutsideLinks` | Another workbook: keep its values, point to a file here, or turn the formulas that use it into values. Undo brings the formulas back | The person cannot open that file. A result that would become a value is missing, or it is out of date or may be old and a person has not confirmed it | S22 |
-| `placeOnSheet` | Chart, picture or shape, cells it covers, moves and sizes with cells or not | | S17 |
+| `placeOnSheet` | Chart, picture or shape, cells it covers, moves and sizes with cells or not | | S17, S28 |
 
 ## Deck edits
 
@@ -217,18 +218,18 @@ Charts are moved, resized and deleted with `setPosition` and `deleteShapes`, lik
 | `moveSlides` | Slides, where | | D06 |
 | `setSlide` | Slide, layout, hidden, section | The layout is not in this deck | D06 |
 | `deleteSlides` | Slides. A deck may have none, as in PowerPoint | | D06, D11 |
-| `addShape` | Kind, position, text, style | | D04, D08, S28 |
+| `addShape` | Kind, position, text, style | | D04, D08 |
 | `setPosition` | Shapes, place, size, rotation, flip | The size would be negative | D08 |
 | `setShapeStyle` | Shapes, fill, line, shadow, text fitting | | D08, D02 |
 | `arrangeShapes` | Shapes, align, distribute, bring forward | | D08 |
 | `groupShapes` | Shapes, group or ungroup | Only one shape, shapes on different slides, or a box that belongs to the layout | D08 |
-| `copyShapes` | Shapes, where to: a slide, a place in a document, or cells on a sheet. Position | The target cannot hold one of them | D08, L07 |
+| `copyShapes` | Shapes, where to: a slide, also of another deck. Position | The target cannot hold one of them | D08, L07 |
 | `deleteShapes` | Shapes | | D08, D11 |
 | `setNotes` | Slide, text | | D11 |
 | `setFooter` | Slides, number, date, text | Neither the layout nor the master has a place for it | D07 |
 | `setBackground` | Slides, colour or picture, or the layout's own | The file is not a picture | D03 |
 
-`addShape`, `setShapeStyle`, `copyShapes` and `deleteShapes` also work on pictures, shapes and charts in documents and spreadsheets. `setPosition` works in documents too. `copyShapes` and `copyChart` into another file carry [only what the person may see](implementation-plan.md#copying). On a sheet, `placeOnSheet` does that job.
+`addShape`, `setShapeStyle` and `copyShapes` work on slides only. `setPosition` works in documents too. On a sheet, the shapes, text boxes, pictures and charts of a file are shown, `placeOnSheet` moves, resizes and renames them, and `deleteShapes` deletes them. New shapes are not drawn on a sheet, and the text and look of a shape stay as they are in the file. `copyShapes` and `copyChart` into another file carry [only what the person may see](implementation-plan.md#copying).
 
 ## Document edits
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { shown } from '../changing/on-the-rich-workbook.ts'
-import { doing, made } from '../changing/trying-edits.ts'
+import { atNine, contextOf, done, shown } from '../changing/on-the-rich-workbook.ts'
+import { doing, made, type Asked } from '../changing/trying-edits.ts'
 
 const type = (at: string, text: string) => ({ edit: 'setCells', at: `S!${at}`, values: [[text]] })
 describe('formulas that can give more than one value', () => {
@@ -13,9 +13,10 @@ describe('formulas that can give more than one value', () => {
     expect(shown(file, 'S!C1 S!C2 S!D1 S!E1 S!F1')).toEqual([10, 20, 300, 20, 60])
   })
   it('S12 gives every value of a table that is made after the formula', () => {
-    const file = doing(made({ S: { A1: 'Price', B1: 'Qty', C1: 'Value', A2: 10, B2: 3, A3: 20, B3: 4 } }), type('F1', '=SUM(Deals*2)'), { edit: 'setTable', range: 'S!A1:C3', name: 'Deals' }, type('H1', '=SUM(Deals*2)'))
+    const file = made({ S: { A1: 'Price', B1: 'Qty', C1: 'Value', A2: 10, B2: 3, A3: 20, B3: 4 } }), together = (...edits: readonly Asked[]): unknown => done(file.request(edits, contextOf(), atNine))
+    together(type('F1', '=SUM(Deals*2)'), { edit: 'setTable', range: 'S!A1:C3', name: 'Deals' }, type('H1', '=SUM(Deals*2)'))
     expect(shown(file, 'S!F1 S!H1')).toEqual([74, 74])
-    doing(file, type('F4', '=SUM(Money*2)'), { edit: 'setTable', table: 'Deals', name: 'Money' })
+    together(type('F4', '=SUM(Money*2)'), { edit: 'setTable', table: 'Deals', name: 'Money' })
     expect(shown(file, 'S!F1 S!F4 S!H1')).toEqual([74, 74, 74])
   })
 })

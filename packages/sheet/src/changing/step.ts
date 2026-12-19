@@ -50,7 +50,7 @@ export const Step = z.lazy(() => z.discriminatedUnion('do', [
   record({ do: z.literal('results'), sheet: SheetId, cells: listOf(record({ row: RowKey, column: ColumnKey, value: Scalar.optional(), reads: UserText.optional() })) }),
   record({ do: z.literal('kept'), path: UserText, from: KeptXml.optional(), to: KeptXml.optional() }),
   record({ do: z.literal('sources'), items: listOf(swapOf(Source)) }),
-  record({ do: z.literal('went'), ...wentFields }),
+  record({ do: z.literal('went'), ...wentFields() }),
 ]))
 export type Step = z.infer<typeof Step>
 export const Steps = record({ steps: listOf(Step) })

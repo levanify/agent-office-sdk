@@ -28,6 +28,7 @@ function shadeIn(fill: Element | undefined, style: Element | undefined, { theme,
   note(`${what} with a ${fill.name === 'a:gradFill' ? 'gradient' : 'pattern'} is drawn in one colour`)
   return shadeOf(child(child(fill, 'a:gsLst'), 'a:gs') ?? child(fill, 'a:fgClr'), theme)
 }
+const officeWidths: readonly number[] = [0.5, 1, 1.5]
 const shades: ReadonlyMap<string, readonly [string, number]> = new Map<string, readonly [string, number]>([['lighten', ['#FFFFFF', 0.4]], ['lightenLess', ['#FFFFFF', 0.2]], ['darken', ['#000000', 0.4]], ['darkenLess', ['#000000', 0.2]]])
 const inPart = ({ colour, opacity }: Shade, part: string): Shade => { const change = shades.get(part); return { colour: change === undefined ? colour : blend(change[0], colour, change[1]), opacity } }
 
@@ -37,7 +38,7 @@ function oneShape(shape: Element, at: Placement, work: ShapeWork, around: Elemen
   for (const text of effectNotes(look)) work.note(text)
   const paths = geometry?.paths ?? [{ path: rectangle(0, 0, width, height), fill: 'norm', stroke: true }], isOpen = localName(shape.name) === 'cxnSp' || paths.every((p) => p.fill === 'none')
   const fill = isOpen ? undefined : shadeIn(own?.name === 'a:grpFill' ? around : own, child(style, 'a:fillRef'), work, 'A shape')
-  const line = linePart(look), ink = shadeIn(childFill(line), child(style, 'a:lnRef'), work, 'A line'), form = readLineForm(line), stroke = ink === undefined ? undefined : strokeOf(form, ink)
+  const line = linePart(look), usual = child(style, 'a:lnRef'), ink = shadeIn(childFill(line), usual, work, 'A line'), form = readLineForm(line, officeWidths[(numberAt(usual, 'idx') ?? 0) - 1]), stroke = ink === undefined ? undefined : strokeOf(form, ink)
   if (stroke !== undefined) for (const text of form.notes) work.note(text)
   const inside = paths.filter((p) => p.path !== '').flatMap((p): readonly Instruction[] => [
     ...(fill === undefined || p.fill === 'none' ? [] : [{ kind: 'path' as const, path: p.path, fill: { kind: 'solid' as const, ...inPart(fill, p.fill) } }]), ...(stroke === undefined || !p.stroke ? [] : drawnLine(p.path, stroke, form)),

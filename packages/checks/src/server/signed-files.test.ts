@@ -18,7 +18,7 @@ function signed(bytes: Uint8Array): Uint8Array {
   return pack.save()
 }
 const begins: Readonly<Record<Type, Readonly<Record<string, unknown>>>> = { spreadsheet: { edit: 'setCells', at: 'Sheet1!A1', values: [['Price', '=TODAY()']] }, deck: { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'First' }, document: { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'First' }] } }
-const edits: Readonly<Record<Type, Readonly<Record<string, unknown>>>> = { spreadsheet: { edit: 'setCells', at: 'Sheet1!A3', values: [['Later']] }, deck: { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Later' }, document: { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Later' }] } }
+const edits: Readonly<Record<Type, { readonly edit: string; readonly [field: string]: unknown }>> = { spreadsheet: { edit: 'setCells', at: 'Sheet1!A3', values: [['Later']] }, deck: { edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Later' }, document: { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Later' }] } }
 
 describe('a file that was signed before it came here', () => {
   let its: RealOffice, acme: Company, agent: Caller

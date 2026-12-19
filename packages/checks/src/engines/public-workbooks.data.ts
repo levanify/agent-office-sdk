@@ -4,7 +4,7 @@ const inOldFiles: readonly Explained[] = [
   { file: '44861.xls', formula: /./, why: 'Its data cells were filled after Excel saved it, so the results in it are old' },
   { file: 'StringContinueRecords.xls', formula: /./, why: 'A French Excel saved it. CELL("adresse") is French' },
   { file: '61116.xls', formula: /^A\+B$/, why: 'The names are labels of columns, which Excel stopped reading with Excel 2007' },
-  { file: '57003.xls', formula: /./, why: 'A German Excel saved it, where the comma stands before decimals' },
+  { file: '57003-FixedFunctionTestCaseData.xls', formula: /^FIXED\(/, why: 'A German Excel saved it, where the comma stands before decimals' },
   { file: '29982.xls', formula: /^(?:\(SUM\(C10:C257\)\)|L2\/L3|SUM\(I\d+:I\d+\)\/COUNTIF)/, why: 'Column I goes by today\'s month' },
   { file: 'external_name.xls', formula: /^IF\(SUM\(/, why: 'The sum is 100 up to the 14th digit, and LibreOffice keeps 15 digits of each input when it converts the file' },
   { file: 'IrrNpvTestCaseData.xls', formula: /^NPV\(/, why: 'The answer is zero except for what rounding leaves, and LibreOffice keeps 15 digits of the rate' },
@@ -13,8 +13,11 @@ const inOldFiles: readonly Explained[] = [
   { file: '30978-deleted.xls', formula: /./, why: 'LibreOffice writes another formula for the broken reference' },
   { file: 'IfFunctionTestCaseData.xls', formula: /^IF\([^,]+,,1\)$/, why: 'Open: Excel saved #VALUE! for a choice that is left out, and Microsoft documents 0' },
   { file: 'IndexFunctionTestCaseData.xls', formula: /^INDEX\(threeByThree,E\d+\)$/, why: 'Open: one index into a block of rows and columns gives #REF! in Excel, and #VALUE! here' },
-  { file: 'LookupFunctionsTestCaseData.xls', formula: /^[VH]LOOKUP\(/, why: 'Open: which error Excel gives for a column number, or a choice of exact, that is a text' },
-  { file: 'testRVA.xls', formula: /^(?:VLOOKUP\(1,PI\(\),1\)|MODE\()/, why: 'Open: VLOOKUP in one number, and for a list of keys' },
+  { file: 'LookupFunctionsTestCaseData.xls', formula: /^[VH]LOOKUP\(/, why: 'Open: which error Excel gives for a column number, or a choice of exact, that is a text. With an error in the table we keep the saved result' },
+  { file: 'TwoOperandNumericFunctionTestCaseData.xls', formula: /^(?:E9:E16\+E9:E16|C3-B9)$/, why: 'Not worked out, and the reply says so: a range where one number belongs' },
+  { file: 'XRefCalc.xls', formula: /Markup_Cost$/, why: 'The name stands in another workbook' },
+  { file: 'Basic_Expense_Template_2011.xls', formula: /^EXPENSES!I6$/, why: 'It shows today\'s date' },
+  { file: 'testRVA.xls', formula: /^(?:VLOOKUP\(1,PI\(\),1\)|MODE\(|AVERAGE\(G34:G41\)$)/, why: 'Open: VLOOKUP in one number, and for a list of keys' },
   { file: '31749.xls', formula: /./, why: 'Open: which of two errors a sum shows' },
 ]
 export const explained: readonly Explained[] = [

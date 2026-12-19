@@ -40,7 +40,7 @@ export function isShownPlace(deck: DeckReader, anchor: string): boolean {
   return (cell === undefined || (at !== undefined && !isCovered(at.element))) && (mark === undefined || marksIn(bodyIn(shape, cell)).includes(mark))
 }
 export const sectionsForAll = (deck: DeckReader): readonly Section[] => deck.sections.map((s) => ({ ...s, name: UserText.parse(textForAll(s.name) ?? 'Section') }))
-export function shownDeck(deck: DeckReader, comments: readonly Comment[], cut?: PictureCutter | 'left whole', title = deck.title): Deck {
+export function shownDeck(deck: DeckReader, comments: readonly Comment[], cut?: PictureCutter, title = deck.title): Deck {
   const copy = new CleanCopy(deck, cut)
   const { root, core, corePath } = cleanRoot(deck, title), made = new Map<string, Part>([[rootPart, root], [corePath, core]])
   const parts = reached(deck, [rootPart], (path) => {

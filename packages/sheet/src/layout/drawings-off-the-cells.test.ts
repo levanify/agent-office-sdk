@@ -28,7 +28,7 @@ describe('drawings that stand on the sheet itself and not on a cell', () => {
     for (const book of [file.reader, copyOf(file.reader), opened(written(file.reader).bytes)]) expect(frameIn(book)).toEqual(place)
   })
   it.each<readonly [string, RawEdit]>([
-    ['a row is inserted above it', { edit: 'insertRows', before: 'Sheet1!1:1', count: 3 }], ['the first rows go', { edit: 'deleteRows', rows: 'Sheet1!1:2' }], ['a column becomes wider', { edit: 'setColumnWidth', columns: 'Sheet1!A:B', width: 40 }],
+    ['a row is inserted above it', { edit: 'insertRows', before: 'Sheet1!1:1', count: 3 }], ['the first rows go', { edit: 'deleteRows', rows: 'Sheet1!1:2' }], ['a column becomes wider', { edit: 'setSize', columns: 'Sheet1!A:B', size: 200 }],
     ['it gets another name', { edit: 'placeOnSheet', shape: 'Sheet1!Stamp', name: 'Seal' }],
   ])('D10 S06 stays in its place when %s, here and in the saved file', (_what, edit) => {
     const file = fromFile(stamped())

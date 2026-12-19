@@ -9,7 +9,7 @@ import { asChanges } from '../undo/put-back.ts'
 
 export const duplicateSlide = defineEdit<DeckReader, Deck>()({
   ...asChanges, name: 'duplicateSlide', role: 'editor', refuses: ['deleted'],
-  says: 'Copies a slide with its charts, pictures, notes and animations. Also from another deck: it takes the layout with the same name here, or brings its own. Notes, hidden shapes and the workbook behind a chart come along if everybody who edits this deck may edit that one, else the reply says what stayed',
+  says: 'Copies a slide with its charts, pictures, notes and animations. Also from another deck: it takes the layout with the same name here, or brings its own. Notes, hidden shapes and the workbook behind a chart come along if everybody who edits this deck may edit that one, else the reply says what stayed. Comments stay there',
   input: z.strictObject({ slide: At, where: Where.optional().describe('Left out means right after it, or at the end for a slide of another deck'), from: z.strictObject({ artifact: z.string().min(1), revision: z.int().min(0) }).optional() }),
   resolve: (deck, input, context) => {
     const other = input.from === undefined ? undefined : otherDeck(input.from, context)

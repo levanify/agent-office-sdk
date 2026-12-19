@@ -20,7 +20,7 @@ function source() {
   return { run, set: (at: string, value: string | number | null) => { run('setCells', { at: `Sheet1!${at}`, values: [[value]] }) }, linked, reading }
 }
 function shown(file: HasCharts, perform: (name: string, input: object) => Refusal | (() => void)): Shown {
-  const run = (name: string, input: object): (() => void) => { const done = perform(name, input); if (typeof done !== 'function') throw new Error(`${name}: ${done.message}`); return done }
+  const run = (name: string, input: object): (() => void) => { const done = perform(name, input); if (typeof done !== 'function') throw new Error(`${name} ${done.refused}: ${done.message}`); return done }
   const says = (chart: string): ChartSays => {
     const at = file.charts.find(chart), files = isRefusal(at) ? undefined : file.charts.files(at), found = files === undefined ? undefined : openChart(files)
     if (found?.kind !== 'editable') throw new Error(`There is no chart ${chart}`)
@@ -79,7 +79,9 @@ describe.each(files)('charts linked to a spreadsheet in $name', ({ open, place, 
     file.run('setSeries', { chart, series: 'Cloud', colour: '#C00000' })
     const before = file.says(chart), marks = file.links().map((l) => l.mark)
     from.set('B3', 77); from.set('A4', 'FY2026'); from.set('B1', 'Software'); from.set('C1', 'Ignored')
-    const undo = file.run('updateLinks', { links: 'all' })
+    expect(() => file.run('updateLinks', { links: 'all' })).toThrow()
+    expect(file.says(chart)).toEqual(before)
+    const undo = file.run('updateLinks', { links: [chart], oldIsFine: true })
     expect(file.says(chart)).toMatchObject({ columns: ['Label', 'Software', 'Machines'], rows: [['FY2023', '10', '5'], ['FY2024', '77', '6'], ['FY2026', '30', '7']] })
     expect(file.links().map((l) => l.mark)).not.toEqual(marks)
     undo()

@@ -39,6 +39,7 @@ export interface Tasks {
   readonly calculate: Task<{ readonly of: Paper; readonly unsettled: Unsettled; readonly settle: SettleContext }, Recorded>
   readonly goBack: Task<{ readonly of: Paper; readonly edits: readonly StoredEdit[]; readonly startsFrom: readonly unknown[]; readonly settle: SettleContext }, Recorded>
   readonly comeBack: Task<{ readonly of: Paper; readonly gave: Uint8Array; readonly came: Uint8Array; readonly name: string; readonly now: string; readonly who: { readonly person: string; readonly isOwner: boolean } }, CameBack>
+  readonly cut: Task<{ readonly pictures: readonly { readonly picture: Uint8Array; readonly cut: Cut }[] }, readonly (Uint8Array | undefined)[]>
   readonly countPages: Task<{ readonly bytes: Uint8Array; readonly name: string }, number | null>
 }
 export type TaskName = keyof Tasks
@@ -120,6 +121,11 @@ export class Workbench {
       return { view: { ...told, drawing: made.drawing, width: page.width, height: page.height, ...(made.notExact.length === 0 ? {} : { notExact: made.notExact }) }, marks: marksIn(file, placesSeen(file, seen)), links: file.linksShown(role, seen.place) }
     },
     comeBack: ({ of, ...how }) => this.#readable(() => this.#type(of.type).cameBack?.({ ...how, mine: this.#opened(of).save(), ids: { next: () => freshId('x').slice(2) } }) ?? refuse('unsupported', `A ${of.type} cannot come back from another program yet`)),
+    cut: async ({ pictures }) => {
+      const made: (Uint8Array | undefined)[] = []
+      for (const { picture, cut } of pictures) made.push(await this.#painter?.cut?.(picture, cut))
+      return made
+    },
     countPages: ({ bytes, name }) => { const pages = isPdf(bytes) ? pagesOfPdf(bytes) : refuse('unsupported', `"${name}" is not a PDF. Make a file of it with create, and cite that one`); return isRefusal(pages) && isPdf(bytes) ? null : pages },
   }
   constructor(types: Registry, painter: Painter | undefined, report: (error: unknown) => void) { this.#types = types; this.#painter = painter; this.#report = report }
