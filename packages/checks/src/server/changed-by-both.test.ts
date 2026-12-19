@@ -61,7 +61,7 @@ describe('a file that both changed, in Office and here', () => {
     const told: (string | undefined)[] = [], trace = async (): Promise<unknown> => { const [one] = Sources.parse((await boss.do('fetch', { id: to, what: 'trace', place: 'Sheet1!B1' }))['sources']); told.push(one?.state); return one }
     await expect.poll(trace, { timeout: 120_000, interval: 500 }).toMatchObject({ id: source, state: 'gone', from: saying('Sheet1!B3') })
     expect(told.filter((state) => state !== 'gone' && state !== 'not_checked_yet')).toEqual([])
-    expect(await cellsIn(boss, to, 'Sheet1!B1')).toEqual([[20]])
+    expect((await boss.read(to, { place: 'Sheet1!B1' }))['cells']).toMatchObject([[{ error: '#REF!' }]])
   }, 180_000)
   it('F11 asks, and does not guess, when one of two equal rows was changed in Excel and one here', async () => {
     const { boss, mia, acme } = files, id = await sheetWith(boss, 'Twins', [['Line', 'FY26'], ['Other', 5], ['Rent', 10], ['Other', 5], ['Total', '=SUM(B2:B4)']], acme.shared), bytes = inExcel(await given(boss, id), { edit: 'setCells', at: 'Sheet1!B4', values: [[7]] })
