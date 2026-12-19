@@ -9,7 +9,7 @@ import { trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trial } from '..
 import { contextFrom } from '../documents/sample-document.ts'
 import { sent, type Files } from './changed-in-office.ts'
 import { pause } from './faulty-door.ts'
-import { cellsForExcel, neededOnAServer, type Needed } from './needed-on-a-server.data.ts'
+import { cellsForExcel, neededOnAServer, type Needed } from './needed-on-a-server.ts'
 import { good, idIn, listIn, numberIn, type Caller } from './test-office.ts'
 import { withWhatOnlyExcelKnows } from './uploaded-for-examples.ts'
 

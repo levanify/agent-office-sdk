@@ -103,7 +103,7 @@ Signing out, disconnecting an agent and using an approval are not on this list e
 
 **Two more things are kept beside the list, and not in the database:** the number of the generation, so restoring the same backup twice gives two different ones, and the [list of what we have announced](contracts.md#what-blocks-a-release), so a restore never takes something away that customers already use.
 
-A restore opens first for us alone. A script goes through the list, reports every difference and only then lets people in. Work done between the backup and the failure may be lost, and each person is told which of their files went back, and to what time. The database keeps its backups for as long as the stored files that they mention.
+A restore opens first for us alone. A script goes through the list, reports every difference and only then lets people in. Work done between the backup and the failure may be lost. Telling each person which of their files went back is not built yet, so whoever restores tells them the time of the backup. The database keeps its backups for as long as the stored files that they mention.
 
 **Files leave only through our server.** The storage key can read every organisation's files, so only one part of the server has it. It checks the person's access at the moment of the download. A direct link to the storage [cannot be withdrawn](https://supabase.com/docs/guides/storage/serving/downloads), so we do not hand any out.
 

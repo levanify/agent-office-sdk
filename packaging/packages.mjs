@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process'
+import { rmSync } from 'node:fs'
 import { access, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -91,6 +92,7 @@ async function build(name, types) {
 }
 
 const config = await compilerConfig(root, names)
+process.once('exit', () => { rmSync(dirname(config), { recursive: true, force: true }) })
 await stopAtStrangers(root, config)
 if (!await exists(join(root, 'app/dist/in-chat.html'))) throw new Error('The app is not built yet. Run pnpm --filter @office/app build first')
 for (const part of ['packages', 'types', 'archives']) await rm(join(out, part), { recursive: true, force: true })
@@ -99,5 +101,5 @@ await writeFile(join(out, 'THIRD-PARTY-LICENCES.txt'), await thirdParty(root))
 const types = await declarations(config)
 for (const name of names) await build(name, types)
 for (const name of names) await run('npm', ['pack', '--pack-destination', join(out, 'archives')], { cwd: join(out, 'packages', name), maxBuffer: 1e8 })
-for (const path of [types, dirname(config)]) await rm(path, { recursive: true })
+await rm(types, { recursive: true })
 process.stdout.write(`Packed ${names.length} packages into ${relative(process.cwd(), join(out, 'archives'))}\n`)

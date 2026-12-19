@@ -5,7 +5,7 @@ import type { SheetReader, WorkbookReader } from './workbook.ts'
 
 const currency = 'usd|eur|gbp|jpy|cny|chf|sek|nok|dkk|aud|cad|nzd|sgd|hkd|twd|krw|inr|idr|myr|thb|vnd|brl|mxn|zar|pln|czk|huf|ron|ils|aed|sar'
 const unit = new RegExp(String.raw`(\b(in|${currency})|us\$|[$€£¥])\s*((${currency}) |\$|€|£|¥)?\s*(thousands?|millions?|billions?|mn|mm|bn|m|k)\b|\b(thousands|millions|billions)\b|(?<!\d\s?)(%|\b(bps|bp|per cent|percent)\b)|\b(${currency})\b|\((k|m|mm|mn|bn)\)`, 'i')
-export const namesUnit = (text: unknown): text is string => typeof text === 'string' && unit.test(text)
+export const namesUnit = (text: string): boolean => unit.test(text)
 export type RowKind = 'blank' | 'label' | 'heading' | 'body'
 export interface Block { readonly top: number; readonly headings: number; readonly bottom: number }
 interface Units { readonly table: readonly string[]; readonly line: readonly string[] }
@@ -55,7 +55,7 @@ function allKinds(book: WorkbookReader, sheet: SheetReader): Map<number, RowKind
 }
 function unitsIn(sheet: SheetReader, row: RowKey, kind: RowKind): Units | undefined {
   const table: string[] = [], line: string[] = []
-  for (const [column, cell] of sheet.cellsIn(row) ?? []) { const value = shownValue(cell); if (namesUnit(value)) (kind === 'body' && standsAfterNumbers(sheet, row, sheet.columns.positionOf(column) ?? 0) ? line : table).push(value) }
+  for (const [column, cell] of sheet.cellsIn(row) ?? []) { const value = shownValue(cell); if (typeof value === 'string' && namesUnit(value)) (kind === 'body' && standsAfterNumbers(sheet, row, sheet.columns.positionOf(column) ?? 0) ? line : table).push(value) }
   return table.length + line.length === 0 ? undefined : { table, line }
 }
 function allUnits(sheet: SheetReader, kinds: ReadonlyMap<number, RowKind>): Map<number, Units> {

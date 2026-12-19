@@ -57,10 +57,10 @@ async function goesOn(its, version, files) {
   for (const one of files) {
     const { id, type, shows, then, instead } = one, undone = await its.overHttp('undo', { of: [one.change], changeId: its.changeId() })
     check(`${version.name} takes back what was done last in the ${type}`, undone.status === 'done' && holds(await its.overHttp('fetch', { id, what: 'content' }), shows), undone)
+    if (one.links) { const updated = await changes(its.overHttp, its, id, [{ edit: 'updateLinks', links: 'all' }]); check(`${version.name} brings the number in the document up to date`, updated.status === 'done' || /already|up to date|nothing/i.test(updated.message ?? ''), updated) }
     const again = await changes(its.overHttp, its, id, instead), now = await its.overHttp('fetch', { id, what: 'content' })
     check(`${version.name} edits the ${type}`, again.status === 'done' && holds(now, then), again)
     one.change = again.change
-    if (one.links) { const updated = await changes(its.overHttp, its, id, [{ edit: 'updateLinks', links: 'all' }]); check(`${version.name} brings the number in the document up to date`, updated.status === 'done' || /already|up to date|nothing/i.test(updated.message ?? ''), updated) }
     const office = await file(its, id, 'office')
     check(`${version.name} gives out the ${type} as an Office file`, office.subarray(0, 2).toString() === 'PK', office.length)
     one.last = await seen(its, one)

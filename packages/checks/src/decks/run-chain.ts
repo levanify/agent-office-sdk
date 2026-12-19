@@ -8,7 +8,7 @@ import { bothOrders } from './two-authors.ts'
 
 export interface DeckRan { readonly done: number; readonly refused: number; readonly wrong: string | undefined }
 const textOf = (file: TryDeck): string => JSON.stringify(read(file.deck, { what: 'content', place: undefined, after: undefined, limit: 10_000, role: 'viewer' }), (key, value: unknown) => (key === 'marks' ? undefined : value))
-const same = (a: Uint8Array, b: Uint8Array): boolean => Buffer.compare(a, b) === 0, text = (value: unknown): string => JSON.stringify(value) ?? ''
+const same = (a: Uint8Array, b: Uint8Array): boolean => Buffer.compare(a, b) === 0, text = (value: unknown): string => JSON.stringify(value)
 const numberAt = (step: number): LinkedNumber => ({ number: step, shown: `${step}.0`, mark: `q|${step}` })
 const newFaults = (start: TryDeck): ((file: TryDeck['deck']) => readonly string[]) => { const before = new Set(wrongIn(start.deck)); return (deck) => wrongIn(deck).filter((fault) => !before.has(fault)) }
 

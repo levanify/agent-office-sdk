@@ -1,6 +1,10 @@
 import type { NotTaken, RawEdit } from '@office/core'
 import type { Frame } from '@office/draw'
 import { addressOfCopied, pictureOfCells, plainMessage, spanOfCopied, type CopiedCells, type HtmlCell, type PasteWay, type PictureOfCells } from '@office/draw/editor'
+import { findPlace } from '../model/address.ts'
+import { textBodyOf } from '../model/shapes.ts'
+import { bodyText } from '../model/text-body.ts'
+import { tableRows } from '../read/shape-words.ts'
 import { addressOfCells, tableSize, type CellBox } from './chosen-cells.ts'
 import type { DeckView } from './deck-view.ts'
 import { addPicture, addShape, addTable, deleteShapes, setTableCells } from './raw-edits.ts'
@@ -30,6 +34,7 @@ export class PastedCells {
   #way: PasteWay | undefined
   #shape: string | undefined
   #was = ''
+  #shown: readonly (readonly string[])[] = []
   constructor(view: DeckView, from: CopiedCells, grid: CopiedGrid, into: Into | undefined) {
     this.#view = view
     this.#from = from
@@ -57,6 +62,7 @@ export class PastedCells {
     const view = this.#view
     if (way === this.#way) return
     if (this.#shape !== undefined && contentOf(view.deck, this.#slide, [this.#shape]) !== this.#was) { view.showPasted(undefined); view.say('This has changed since you pasted it, so it stays as it is. Paste again'); return }
+    if (this.#way === 'linked') this.#shown = this.#wordsNow()
     if (way !== 'picture') { this.#put(way, {}); return }
     const report = (): void => { view.say('We could not make a picture of those cells. Try again') }
     view.say('Making a picture of the cells')
@@ -75,9 +81,13 @@ export class PastedCells {
     return true
   }
 
+  #wordsNow(): readonly (readonly string[])[] {
+    const { fromRow, fromColumn } = this.#into?.box ?? { fromRow: 0, fromColumn: 0 }, shape = findPlace(this.#view.deck, `${this.#slide}/${this.#into?.table ?? this.#shape ?? ''}`)?.shape
+    return shape === undefined ? [] : this.isOneCell ? [[bodyText(textBodyOf(shape.shown))]] : tableRows(shape).slice(fromRow).map((row) => row.slice(fromColumn))
+  }
   #rows(way: PasteWay, more: Readonly<Record<string, unknown>>): readonly (readonly unknown[])[] {
     const { file } = this.#from, columns = Math.max(...this.#grid.map((r) => r.length))
-    return this.#grid.map((row, r) => Array.from({ length: columns }, (_, c) => { const cell = row[c], address = way === 'linked' && links(cell) ? addressOfCopied(this.#from, r, c) : undefined; return address === undefined ? cell?.text ?? '' : { linked: { artifact: file, address, ...more } } }))
+    return this.#grid.map((row, r) => Array.from({ length: columns }, (_, c) => { const cell = row[c], address = way === 'linked' && links(cell) ? addressOfCopied(this.#from, r, c) : undefined; return address === undefined ? this.#shown[r]?.[c] ?? cell?.text ?? '' : { linked: { artifact: file, address, ...more } } }))
   }
   #within({ width, height }: PictureOfCells): Frame {
     const { size } = this.#view.deck, { x, y, width: wide, height: high } = (this.#shape === undefined ? undefined : this.#view.spot(this.#shape)?.position) ?? { x: 0, y: 0, ...size }, scale = Math.min(wide / width, high / height)

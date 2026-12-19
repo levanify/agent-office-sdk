@@ -56,7 +56,7 @@ export function openingRows(book: WorkbookReader, id: SheetId, before: RowKey, w
     for (const total of reachOf(book).totalsOver(sheet.id, places.map((c) => ({ fromRow: at - 1, toRow: at, fromColumn: c, toColumn: c })), 'across')) touches.joins(placeOfCell(total.sheet, total.row, total.column))
     for (const column of filled) for (const row of [above, below]) if (row !== undefined) touches.uses(placeOfCell(id, row, column), 'meaning')
   }
-  if (sheet !== undefined && gap !== undefined && writes.some((w) => namesUnit(w.content.typed))) {
+  if (sheet !== undefined && gap !== undefined && writes.some(({ content: { typed } }) => typeof typed === 'string' && namesUnit(typed))) {
     const { from, to } = coveredBy(layoutIn(book, sheet), gap.at)
     touches.boxes(sheet, [{ fromRow: from, toRow: to, fromColumn: 1, toColumn: mostColumns }], 'writes', 'meaning')
   }

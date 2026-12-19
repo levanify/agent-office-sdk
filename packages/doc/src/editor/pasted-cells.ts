@@ -1,9 +1,11 @@
 import type { NotTaken } from '@office/core'
-import type { Element } from '@office/ooxml'
+import { elementsOf, type Element } from '@office/ooxml'
 import { addressOfCopied, pictureOfCells, plainMessage, samePlace, spanOfCopied, textBetween, type CopiedCells, type HtmlCell, type PasteWay, type PictureOfCells, type Spot, type Stretch } from '@office/draw/editor'
 import type { BlockInput, CellInput, RunInput } from '../model/content-input.ts'
+import { paragraphsIn } from '../model/flow.ts'
 import { readBlockId } from '../model/ids.ts'
 import { roomAt } from '../model/measures.ts'
+import { allSeats } from '../model/table-grid.ts'
 import type { DocView } from './doc-view.ts'
 import { pastedBlocks } from './pasting.ts'
 import { deleteBlocks, insertBlocks, setTableCells, setText } from './raw-edits.ts'
@@ -18,6 +20,7 @@ const mostLinked = 500, pixelsInAPoint = 2, mostColumns = 63, atTheEnd = Number.
 const says = 'Paste cells', named = { linked: 'linked cells', plain: 'plain text', picture: 'a picture' } as const
 const links = (cell: HtmlCell | undefined): boolean => cell?.kept?.value !== undefined && cell.text !== ''
 const isBold = (cell: HtmlCell | undefined): boolean => { const weight = cell?.style.get('font-weight') ?? ''; return weight === 'bold' || Number(weight) >= 600 }
+const hasHeading = ([first = [], ...more]: CopiedGrid): boolean => more.length > 0 && (first[0]?.text === '' || first.every((cell) => typeof cell?.kept?.value !== 'number'))
 
 export class PastedCells {
   readonly #view: DocView
@@ -29,6 +32,7 @@ export class PastedCells {
   #way: PasteWay | undefined
   #there: There | undefined
   #was = ''
+  #linkedWords: readonly (readonly (string | undefined)[])[] = []
   #awaited: Awaited | undefined
   #spot: Spot
   constructor(view: DocView, from: CopiedCells, grid: CopiedGrid, over: Stretch) {
@@ -74,6 +78,7 @@ export class PastedCells {
       this.#spot = this.#arrivedAt(awaited)
       writer.choose(this.#spot)
       this.#was = this.#content
+      if (this.#way === 'linked') this.#linkedWords = this.#wordsNow
       this.#view.reveal(this.#spot)
       return
     }
@@ -102,10 +107,20 @@ export class PastedCells {
     if (there.kind === 'one') return textBetween(writing.text(), there.over.from, there.over.to)
     return this.#paragraphs(there.id).map((p) => doc.inline(p).text).join('\n')
   }
+  get #wordsNow(): readonly (readonly (string | undefined)[])[] {
+    const { doc } = this.#view, there = this.#there, home = this.#home, id = there === undefined || there.kind === 'one' ? undefined : readBlockId(there.id), table = id === undefined ? undefined : doc.find(id), corner = home.kind === 'cells' ? home.into : { fromRow: 0, fromColumn: 0 }
+    if (table === undefined) return [[this.#content]]
+    const seats = allSeats(table)
+    return this.#grid.map((row, r) => row.map((_, c) => { const cell = seats[corner.fromRow + r]?.find((s) => s.column === corner.fromColumn + c)?.cell; return cell === undefined ? undefined : [...paragraphsIn(elementsOf(cell))].map((p) => doc.inline(p).text).join('\v') }))
+  }
+  #wordsOf(r: number, c: number): string {
+    const cell = this.#grid[r]?.[c], linked = links(cell) ? this.#linkedWords[r]?.[c] : undefined
+    return linked ?? (cell?.text ?? '').replaceAll('\n', '\v')
+  }
   #paragraphs(block: string): readonly Element[] { const { doc } = this.#view, id = readBlockId(block), e = id === undefined ? undefined : doc.find(id); return e === undefined ? [] : doc.paragraphsOf(e) }
   #run(way: PasteWay, r: number, c: number, oldIsFine: boolean): RunInput {
     const cell = this.#grid[r]?.[c], address = way === 'linked' && links(cell) ? addressOfCopied(this.#from, r, c) : undefined
-    return address === undefined ? { text: (cell?.text ?? '').replaceAll('\n', '\v') } : { linked: { artifact: this.#from.file, address, ...(oldIsFine ? { oldIsFine } : {}) } }
+    return address === undefined ? { text: this.#wordsOf(r, c) } : { linked: { artifact: this.#from.file, address, ...(oldIsFine ? { oldIsFine } : {}) } }
   }
   #rows(way: PasteWay, oldIsFine: boolean): readonly (readonly CellInput[])[] {
     const columns = Math.max(...this.#grid.map((r) => r.length))
@@ -118,7 +133,7 @@ export class PastedCells {
       return { edits: [{ ...setTableCells(table, areaAddress({ fromRow, fromColumn, toRow: fromRow + content.length - 1, toColumn: fromColumn + wide - 1 }), { content }), ...mayGo }], after: { block: writing.writer.state.head.block, by: 0, at: 0 } }
     }
     if (there?.kind === 'one') { const { from, to } = there.over; return { edits: [{ ...setText(from.block, [this.#run(way, 0, 0, old)], { from: from.at, to: to.at }), ...mayGo }], after: { block: from.block, by: 0, at: atTheEnd } } }
-    const block: BlockInput = home.kind === 'one' ? { paragraph: [this.#run(way, 0, 0, old)] } : picture !== undefined ? { picture: { upload: picture.upload, description: `Cells ${spanOfCopied(this.#from)}`, width: Math.min(picture.width / pixelsInAPoint, roomAt(doc, readBlockId(there?.kind === 'block' ? there.id : '') ?? null).width) } } : { table: { content: this.#rows(way, old).map((r) => [...r]), headingRows: 1, totalRow: false } }
+    const block: BlockInput = home.kind === 'one' ? { paragraph: [this.#run(way, 0, 0, old)] } : picture !== undefined ? { picture: { upload: picture.upload, description: `Cells ${spanOfCopied(this.#from)}`, width: Math.min(picture.width / pixelsInAPoint, roomAt(doc, readBlockId(there?.kind === 'block' ? there.id : '') ?? null).width) } } : { table: { content: this.#rows(way, old).map((r) => [...r]), headingRows: hasHeading(this.#grid) ? 1 : 0, totalRow: false } }
     if (there?.kind === 'block') {
       const here = this.#view.flowOf(there.last), at = here?.at.get(there.last) ?? 0, next = here?.ids[at + 1], first = this.#paragraphs(there.id)[0]?.attributes['k'] ?? there.last, before = here?.ids[(here.at.get(first) ?? 0) - 1], count = way === 'picture' ? 1 : this.#grid.length * Math.max(...this.#grid.map((r) => r.length))
       return { edits: [insertBlocks({ after: there.id }, [block]), { ...deleteBlocks([there.id]), ...mayGo }], after: next === undefined ? { block: before ?? there.last, by: count, at: atTheEnd } : { block: next, by: -1, at: atTheEnd } }
