@@ -3,6 +3,7 @@ import { Press, type MenuItem } from '@office/draw/editor'
 import { isFile, kindOfName, type Entry, type Outcome } from '../connection/library.ts'
 import { AskName } from '../controls/ask-name.tsx'
 import { Loads, Nothing, Wrong } from '../controls/loads.tsx'
+import { Rows } from '../controls/rows.tsx'
 import { carriesItems, carryItems, itemsCarried } from '../hooks/carrying.ts'
 import { moveToRow, takesFiles } from '../hooks/page.ts'
 import { useConnection, useMe, useOffice } from '../hooks/use-office.ts'
@@ -78,11 +79,11 @@ export function FolderInside({ path }: { readonly path: readonly Entry[] }): Rea
       if (sorted.length === 0) return <Nothing title="Nothing in here yet">{fixed ? null : <p>Drop Excel, PowerPoint, Word or CSV files here, or make a new one</p>}</Nothing>
       return <>
         <div className="ao-chosen" data-some={picked.length > 0 ? 'yes' : undefined}>{picked.length === 0 ? <><span>{coming === true ? '' : sorted.length === 1 ? '1 item' : `${sorted.length} items`}</span><NewestFirst /></> : <><span>{picked.length} chosen</span>{fixed ? null : <Press says="Move" icon="folder" onPress={() => { setAsking({ kind: 'move', entries: picked }) }} />}<Press says="Move to the bin" icon="bin" onPress={() => { bin(picked) }} /><Press says="Choose none" onPress={() => { setChosen(new Set()) }} /></>}</div>
-        <ul className="ao-rows">{sorted.map((entry) => {
+        <Rows of={sorted}>{(entry) => {
           const { kind } = entry
           return <EntryRow key={entry.id} entry={entry} moments={moments} chosen={chosen.has(entry.id)} items={itemsFor(entry)} onOpen={() => { open(entry) }} onNear={() => { if (kind === 'folder' || kind === 'workspace') library.inside.near(entry.id); else prepare(kind) }} onChoose={(how) => { choose(sorted, entry, how) }} onKey={press(sorted, entry)}
             onCarry={fixed ? undefined : (event) => { carryItems(event, pick(sorted, entry).map((e) => e.id)) }} onDrop={kind === 'folder' ? dropOn(sorted, entry) : undefined} onDragOver={kind === 'folder' ? (event) => { if (carriesItems(event)) event.preventDefault() } : undefined} />
-        })}</ul>
+        }}</Rows>
         {more ? <p className="ao-hint">Only the first {entries.length} by name are shown. Search finds the rest</p> : null}
       </>
     }}</Loads>
