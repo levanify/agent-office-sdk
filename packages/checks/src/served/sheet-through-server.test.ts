@@ -63,6 +63,19 @@ describe('a spreadsheet on the real server', () => {
       const total = async () => listIn(await other.read(id, { place: 'Sheet1!I5' }), 'cells', z.array(Any))[0]?.[0]
       expect(await total()).toMatchObject({ value: 41 })
       expect(await other.tryEdit(id, [{ edit: 'setCells', at: 'Sheet1!I5', values: [[0]] }])).toMatchObject({ refused: 'pivot' })
+      const stateOf = async (caller: Caller) => listIn(await caller.read(id, { what: 'outline' }), 'outline', Any).find((entry) => entry['place'] === 'Sheet1!F1')?.['title']
+      expect(await stateOf(other)).toBe('Pivot · current · Deals · sum of Sales by Region and Quarter')
+      const trace = { what: 'trace', place: 'Sheet1!I5', limit: 2 }
+      const first = await other.read(id, trace)
+      expect(listIn(first, 'sources', Any).map((item) => item['place'])).toEqual(['Sheet1!I5', 'Sheet1!C2'])
+      const rest = await other.read(id, { ...trace, after: idIn(first, 'next') })
+      expect(listIn(rest, 'sources', Any).map((item) => item['place'])).toEqual(['Sheet1!C3', 'Sheet1!C4'])
+      const changed = await who.edit(id, [{ edit: 'setCells', at: 'Sheet1!C2', values: [[16]] }])
+      expect(await stateOf(other)).toContain('Pivot · stale')
+      expect(listIn(await other.read(id, trace), 'sources', Any).map((item) => item['place'])).toEqual(['Sheet1!I5'])
+      expect(await other.send('download', { id, format: 'office' })).toMatchObject({ refused: 'unconfirmed' })
+      await other.do('undo', { of: [idIn(changed, 'change')] })
+      expect(await stateOf(who)).toContain('Pivot · current')
       await other.do('undo', { of: [idIn(made, 'change')] })
       expect(await total()).toMatchObject({ state: 'empty' })
     }
