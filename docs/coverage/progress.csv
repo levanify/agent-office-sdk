@@ -47,8 +47,8 @@ SH-45,Cycle convergence,F1,Implemented,unassessed,unassessed,unassessed,unassess
 SH-46,Trace and watch,R2,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R2,"Test arbitrary graph traversal, sparse memory limits, watch lists and CLI"
 SH-47,Linked workbook refresh,F4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-48,Registered functions,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SH-49,Pivot definition,S3,Missing,partial,partial,partial,partial,partial,partial,partial,S3 X1 I1,Surface stale output and verify saved Excel refresh with both header rows and cache ownership
-SH-50,Date buckets and drill,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-49,Pivot definition,S3,Missing,partial,partial,partial,partial,partial,partial,partial,S3 X1 I1 S4,"Verify Excel-saved reimport, bounded input ranges, incremental invalidation and keyboard field movement"
+SH-50,Date buckets and drill,S4,Missing,partial,partial,partial,partial,blocked,partial,partial,S4 X1,"Preserve native grouped dates and subtotal ordering, test Excel refresh and reimport"
 SH-51,Rank and cumulative measures,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-52,Shared slicers,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-53,Time window control,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
@@ -71,7 +71,7 @@ SH-69,Workbook structure rules,S2,Missing,unassessed,unassessed,unassessed,unass
 SH-70,Tab protection,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-71,Cell permissions,S2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-72,Encrypted workbooks,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SH-73,XLSX exchange,X1,Implemented,partial,unassessed,partial,partial,partial,unassessed,unassessed,R1 K1 K2,Qualify sparse input confirmation with native Excel and large multi-page selections
+SH-73,XLSX exchange,X1,Implemented,partial,unassessed,partial,partial,partial,unassessed,unassessed,R1 K1 K2 S3 X1,"Qualify Excel-saved pivots, macro preservation and sparse input confirmation with native Office"
 SH-74,XLS reader,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-75,XLS writer,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-76,CSV and TSV,X2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend

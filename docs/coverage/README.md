@@ -10,7 +10,7 @@ The baseline has 94 implemented, 56 partial and 256 missing operations. The sepa
 
 ## Current work
 
-The original 241-capability record and the expanded 406-feature scope are separate. Follow the working ledger for implementation and verification. R1–R4 have focused evidence below. The next checks cover legacy workbook calculations, chat transfer size and stale pivot exports. Continue with SH-50 source rows and date grouping, then S4 measures. Native Office save and reimport remain open.
+The original 241-capability record and the expanded 406-feature scope are separate. Follow the working ledger for implementation and verification. R1–R4 have focused evidence below. Continue SH-51 with filtered ranks, shares and running totals, and SH-53 with an inclusive window across the new year. SH-52 needs shared filter state and a linked chart. Native Office save and reimport remain open.
 
 ### R1 · F11 · 206f1c6 → 9eee9ea
 
@@ -87,3 +87,25 @@ Native validation remains open. Excel left the saved bytes unchanged during this
 ### I1 · SH-56 SH-63 SL-51 DO-57 · 0673f9f
 
 The quarterly-report server test generates two regions and three quarters, makes a pivot and linked-range column chart in a draft, links a slide and a paragraph, introduces another editor's conflicting change, reviews all three files, merges once, retries the same request, exports and reimports all three formats through the service, and undoes the single publication. It passed. The model total and both linked texts agreed at 107. Undo restored the concurrent value 18. Dedicated pivot chart controls, a cited PDF, inaccessible and stale sources, revised delegation, native Office resave, overflow repair and the full browser and agent evaluation are still outstanding.
+
+### Release regression run · 0673f9f
+
+The stable checkout passed rules, types, lint and the known-gap check. Vitest ran 6,376 tests across 496 files in 874.33 seconds. Five failed. Chat downloaded 185,294 compressed bytes against the 185,000 limit, one historical workbook had four calculation differences, search p95 reached 533 ms, the example workbook lacked the pivot example's inputs, and the Excel round trip lost the pivot definition. An earlier run with concurrent file changes is excluded. All five checks passed in subsequent focused runs. The revised full run is tracked separately.
+
+### U09 / F1 · SH-31 SH-32 SH-33 SH-83 · 62fb55d → e44dd2b
+
+The React workspace loads the file screen and its review controls when a file opens. The independent Chrome load check passed without raising either transfer limit. Native-boundaries and literal-arguments tests reproduced three failures before the calculation fixes. Changes cover calculator/desktop, file/calculation-settings, model/workbook, values/desk, truths, regression and the MODE and VDB functions. Preserve the Excel 15 calculation family for literal treatment, fit one predictor with centered products and distinguish a missing factor from a skipped argument. Public workbook comparisons passed for both sources. Version-specific evidence covers calculation IDs 152511 and 191029. Other builds need separate evidence.
+
+Mac Roman replay against the saved Excel fixture matched 15,739 of 15,756 calls across 253 functions. The 17 open results cover DATEDIF, eight lookup spills, VDB, IRR, XIRR, two COUPDAYS results, TYPE, TREND and CONCAT. TODAY and NOW require clock-controlled trials. This is not a Windows result.
+
+### S3 / S4 / X1 · SH-49 SH-50 SH-73 · 40f97a6 → 1e5eb1b
+
+The SDK, outline, trace, editor and Office writer use model/pivot-report and pivot-status to check source data. A changed report blocks native export until refreshed. A numbers-only file is an explicit static copy. Pivot rows have stable keys and the SDK checks pagination against the revision. HTTP and MCP can fetch a current or stale outline and trace a total in pages. The test verifies that changed source data yields no false attribution. The editor showed a concurrent-edit refusal before a deliberate retry. Grouped dates use the workbook date system and rows can be ordered by subtotal. Native date groups and subtotal ordering are explicitly refused.
+
+The original sample had no Summary sheet or Sales table. The server example fixture now prepares both. The file reader recovers editable native definitions only when the generated XML, relationship parts, refreshed cells and cache data reproduce. The workbook comparison resolves a source to its sheet name because the writer can assign a new ID. The two-report test reopened zero definitions before the fix. It now refreshes both, reopens again, removes both and checks for orphaned references. Changing a foreign XML attribute leaves the original protected. A native Excel save may change these bytes. Excel-saved reimport and support for unrecognized extensions remain open.
+
+Focused checks passed 93 save and pivot cases, 591 checks covering the edit and server workflows, then all 13 transport tests after adding the group and order assertions. The Chrome script passed creation, contribution links, refresh, removal, undo, a conflicting source change, quarterly headers and subtotal ordering. The separate search run found 99 of 100 in the first five, p95 369 ms. Keep the half-second limit and retest under load.
+
+### Candidate packages · K1 / X1 · 1e5eb1b
+
+Eight local archives and one ARM64 server bundle built. The clean consumer repeated the workbook exercise in Node, browser JavaScript and React. The isolated server trial passed 70 of 70 and the backup and restore trial passed 21 of 21, including a damaged backup, old key rejection and deletion after restore. The library inventory counted 126 packages. These results apply only to this build. Nothing has been published. The contract checker reported zero breaking changes and seven changes needing review, including the two legacy calculation settings in undo history.
