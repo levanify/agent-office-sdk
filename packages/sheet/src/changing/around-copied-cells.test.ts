@@ -24,7 +24,7 @@ describe('a web link goes with its cells, and with no others', () => {
 })
 
 describe('a source that is cited while somebody puts a line in', () => {
-  it('D15 a number typed into the new line is never marked with a source nobody gave it', () => {
+  it('L08 a number typed into the new line is never marked with a source nobody gave it', () => {
     const cite = { edit: 'citeSource', at: 'S!A1:B3', note: 'From the report' }
     for (const other of [{ edit: 'insertRows', before: 'S!2', values: [[7, 8]] }, { edit: 'insertColumns', before: 'S!B', values: [[7], [8]] }]) expect(bothClash(made(cells), cite, other)).toEqual([true, true])
     expect(bothClash(made(cells), cite, { edit: 'insertRows', before: 'S!6', values: [[7, 8]] })).toEqual([false, false])
