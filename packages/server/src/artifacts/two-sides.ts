@@ -39,11 +39,12 @@ export function merged(main: Copy, branch: Copy, choose: (found: Found) => Choic
   const sides: Clashing = { main: main.held, branch: branch.held, context: contextFor('merge', 'm') }, theirs = main.held.after(0), movers = moversOf(main.held, theirs), answers = new Map<string, Answered>()
   const edits = branch.held.after(0).flatMap((c) => c.recorded.edits.map((edit): Piece => ({ edit, theirs, own: c.recorded.touched })))
   for (let turn = 0; turn < 20; turn++) {
-    const open: Answered[] = [], shown = new Set<string>()
+    const open: Answered[] = [], shown = new Map<string, string | undefined>()
     const put = (found: Found): string | undefined => {
+      if (shown.has(found.place)) return shown.get(found.place)
       const before = answers.get(found.place), known = before !== undefined && asks(before.found) === asks(found) ? before : undefined
-      shown.add(found.place)
-      if (known === undefined && !open.some((o) => o.found.place === found.place)) open.push({ found, choice: before !== undefined && found.sides.choices.some((c) => c === before.choice) ? before.choice : choose(found) })
+      shown.set(found.place, known?.choice)
+      if (known === undefined) open.push({ found, choice: before !== undefined && found.sides.choices.some((c) => c === before.choice) ? before.choice : choose(found) })
       return known?.choice
     }
     const fitting = whatFits(sides, edits, [], now, put)
