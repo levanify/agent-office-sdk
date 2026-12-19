@@ -31,6 +31,7 @@ export async function besideOthers({ boss, mia, files }: People, every: EveryEdi
     if (places.length === 0) found.hasNothingToTypeIn.add(name)
     for (const place of places) {
       const letsGo = await typist.holds(place), reply = await every.ask(boss, id, await look(boss, id), edit)
+      if (reply.is === 'done' && name === 'setBibliographySource' && !place.startsWith('made/')) wrong.push('A citation changed a paragraph held by another author')
       if (reply.is === 'done') { found.fitsBesideTyping.add(name); await undoes(boss, [reply.change]) }
       else if (!isFair(name, reply, 'locked')) wrong.push(`${name} while somebody types in ${place}: ${reply.says}`)
       await letsGo()

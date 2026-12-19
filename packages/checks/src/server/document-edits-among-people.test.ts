@@ -4,7 +4,7 @@ import { besideOthers, openPeople, sentTwice, withoutItsRole, withWrongInput, ty
 
 const beside: Beside = {
   fitsBeside: new Set(['addComment', 'replyToComment']),
-  fitsBesideTyping: new Set(['splitParagraph', 'insertBlocks', 'addTable', 'insertTableRows', 'addPicture', 'insertBreak', 'setHeaderFooter', 'addFootnote', 'addCaption', 'insertContents', 'linkTo', 'addComment', 'replyToComment', 'citeSource', 'addChart', 'copyChart']),
+  fitsBesideTyping: new Set(['splitParagraph', 'insertBlocks', 'addTable', 'insertTableRows', 'addPicture', 'insertBreak', 'setHeaderFooter', 'addFootnote', 'addCaption', 'insertContents', 'linkTo', 'addComment', 'replyToComment', 'citeSource', 'setBibliographySource', 'addChart', 'copyChart']),
   fitsWhereItsPlaceWas: new Set(['insertBreak']),
   hasNothingToTypeIn: new Set(['rename', 'moveBlocks', 'resolveComment', 'setAxis', 'setChartStyle']),
   hasNoTarget: new Set(['rename', 'replaceText', 'setNamedStyle', 'addTable', 'addPicture', 'setSection', 'setHeaderFooter', 'setPageNumbers', 'setFootnote', 'insertContents', 'updateContents', 'reviewChanges', 'addChart', 'updateLinks', 'removeLink']),
