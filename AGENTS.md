@@ -1,5 +1,7 @@
 # How to work in this repository
 
+**Work in progress.** Read [docs/handover.md](docs/handover.md) first: what is done, what is red, and what is left to do.
+
 Agents write and maintain this code. The structure, the types and the checks stop mistakes. When a check stops you, read its message: it names the fix.
 
 ## Start
