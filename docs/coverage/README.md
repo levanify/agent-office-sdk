@@ -10,7 +10,7 @@ The baseline has 94 implemented, 56 partial and 256 missing operations. The sepa
 
 ## Current work
 
-The original 241-capability record and the expanded 406-feature scope are separate. Follow the working ledger for implementation and verification. R1–R4 have focused evidence below. Continue SH-51 with filtered ranks, shares and running totals, and SH-53 with an inclusive window across the new year. SH-52 needs shared filter state and a linked chart. Native Office save and reimport remain open.
+The original 241-capability record and the expanded 406-feature scope are separate. Follow the working ledger for implementation and verification. R1–R4 have focused evidence below. Continue SH-54 with calculated measures and SH-56 with chart ranges that follow the pivot dimensions. Native Office save and reimport remain open.
 
 ### R1 · F11 · 206f1c6 → 9eee9ea
 
@@ -109,3 +109,13 @@ Focused checks passed 93 save and pivot cases, 591 checks covering the edit and 
 ### Candidate packages · K1 / X1 · 1e5eb1b
 
 Eight local archives and one ARM64 server bundle built. The clean consumer repeated the workbook exercise in Node, browser JavaScript and React. The isolated server trial passed 70 of 70 and the backup and restore trial passed 21 of 21, including a damaged backup, old key rejection and deletion after restore. The library inventory counted 126 packages. These results apply only to this build. Nothing has been published. The contract checker reported zero breaking changes and seven changes needing review, including the two legacy calculation settings in undo history.
+
+### F1 / S4 · SH-31 SH-51 SH-52 SH-53 SH-56 · 163a1b2 → 5fdf6b8
+
+The clean installation trial had opened local chat at port 4300. The example in the customer guide and packaging/follow-guide now use 4310 and 4311. All five steps passed at 01a3ddc with chat still running. The full check at 1e5eb1b passed rules, types, lint and known gaps. One of 6,387 tests failed. Search found 99 of 100 expected answers in the top five but p95 reached 926 ms against the load-adjusted limit of 824 ms. A separate run measured 408 ms.
+
+The native-boundaries test reproduced the wrong straight-line switch over a fractional lifetime. values/depreciation uses the remaining life at that switch. The saved Excel replay now matches 15,740 of 15,756 results. Sixteen remain open.
+
+The pivot-session test and sheet-through-server now exercise setPivot, pivot-report, pivot-measures, pivot-status, outline and the typed workbook session. The 43 focused tests passed. These cover member types, ties, running totals, shares, zero denominators, cross-year inclusive dates, paged contributors, HTTP and MCP, undo, save and reopen. In Chrome, pivot-editor exercised the panel and pivot-analysis, including changing and clearing the shared member selection and date window. One pivot owns both filters. A second pivot follows its stable cell identity. An obstructed refresh leaves both reports unchanged.
+
+The range chart reflects selected data, but its fixed extent may include totals after a range shrinks. Native export refuses shared filters, date groups and projected measures. Static values remain available separately. Neither native slicer round trips nor hierarchy calculations are proven.
