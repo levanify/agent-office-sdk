@@ -78,7 +78,7 @@ export function oauthRoutes(doors: Doors): Hono {
   const given = (c: Context, tokens: Tokens | undefined): Response => {
     c.header('cache-control', 'no-store')
     if (tokens === undefined) return wrong(c, 'invalid_grant', 'This was used already, has ended, or belongs to another app')
-    return c.json({ access_token: tokens.key, token_type: 'Bearer', expires_in: Math.max(0, Math.floor((tokens.key_ends_at.getTime() - Date.now()) / 1000)), refresh_token: tokens.refresh })
+    return c.json({ access_token: tokens.key, token_type: 'Bearer', expires_in: Math.max(0, Math.floor((tokens.key_ends_at.getTime() - doors.now().getTime()) / 1000)), refresh_token: tokens.refresh })
   }
   app.post('/oauth/token', async (c) => {
     if (!doors.pace.isWithin('exchangesFromOneAddress', addressOf(c, doors))) return wrong(c, 'temporarily_unavailable', 'Too much at once. Wait a minute', 429)
