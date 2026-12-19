@@ -19,6 +19,7 @@ export interface WorkView<Reader> extends FileView<Reader> {
   readonly ended: Ended | undefined
   readonly hasRole: Role
   readonly signed: boolean
+  readonly uploaded: boolean
   readonly toAsk: readonly Lost[]
   readonly kept: readonly Kept[]
   readonly source: CitedPage | undefined
@@ -377,7 +378,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
   #look(): WorkView<Reader> {
     const { reader } = this.#copy, connected = this.#state === 'connected', isOpen = this.#isOpen, isLive = this.#ended === undefined, may = this.#may !== 'viewer' && isOpen && connected
     return {
-      id: this.#parts.id, kind: this.#parts.kind, reader, version: this.#copy.version, revision: this.#copy.revision, title: this.#title, role: this.#may, hasRole: this.#role, signed: this.#isSigned,
+      id: this.#parts.id, kind: this.#parts.kind, reader, version: this.#copy.version, revision: this.#copy.revision, title: this.#title, role: this.#may, hasRole: this.#role, signed: this.#isSigned, uploaded: this.#parts.snapshot.uploaded,
       me: this.#people.find((p) => p.connection === this.#connection) ?? this.#parts.me, people: isOpen ? this.#people.filter((p) => p.connection !== this.#connection) : [], held: this.#holds.others,
       waiting: isLive ? this.#copy.waiting.length + this.#work.waiting.length + this.#steps.running + this.#sending : 0, unfinished: isLive ? this.#drafts.unfinished + this.#lost.length : 0,
       connected, line: connected && this.#catchUp.running ? 'connecting' : this.#state, ended: this.#ended ?? (isOpen ? undefined : 'checking'), kept: isLive && !isOpen ? this.#allKept() : this.#kept, canUndo: may && this.#steps.canUndo, canRedo: may && this.#steps.canRedo,

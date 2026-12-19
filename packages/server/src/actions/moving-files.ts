@@ -11,7 +11,7 @@ import { freshId, printOf, type Entered } from '../store/together/transaction.ts
 import type { Desk } from './handler.ts'
 import { openerFor, unlessShut } from './perform.ts'
 
-export interface SnapshotSent { readonly bytes: Uint8Array; readonly revision: number; readonly title: string; readonly role: Role; readonly generation: string; readonly signed: boolean }
+export interface SnapshotSent { readonly bytes: Uint8Array; readonly revision: number; readonly title: string; readonly role: Role; readonly generation: string; readonly signed: boolean; readonly uploaded: boolean }
 export interface FileSent { readonly bytes: Uint8Array; readonly name: string; readonly type: string }
 const ended = (): Refusal => refuse('not_found', 'This address was used already, or it has ended. Ask for a new one')
 const orEnded = <T>(answer: T | Refusal): T | Refusal => (isRefusal(answer) && (answer.refused === 'no_session' || answer.refused === 'closed') ? ended() : answer)
@@ -27,7 +27,7 @@ export function snapshotOf(desk: Desk, key: string, id: string): Promise<Snapsho
     if (role === undefined) return notThere()
     if (row.gone) return refuse('deleted', 'This file is in the bin')
     const sent = await work.apart('send', role, async () => { const of = await paperOf(work, about); return { takes: { of, role }, revision: of.revision } })
-    return isRefusal(sent) ? sent : { bytes: sent.made, revision: sent.revision, title: row.title, role, generation: who.generation, signed: row.signature === 'holds' }
+    return isRefusal(sent) ? sent : { bytes: sent.made, revision: sent.revision, title: row.title, role, generation: who.generation, signed: row.signature === 'holds', uploaded: row.uploaded }
   }))
 }
 export interface SourceSent { readonly name: string; readonly type: string; readonly pages: number | null; readonly bytes: Uint8Array }

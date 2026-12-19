@@ -6,14 +6,14 @@ export const Typing = z.object({ branch: z.string(), place: Place, connection: z
 export type Typing = z.infer<typeof Typing>
 export const Artifact = z.object({
   id: z.string(), workspace_id: z.string(), type: z.string(), folder_id: z.string().nullable(), title: z.string(), revision: count, restricted: z.boolean(), moved_in: count, gone: z.boolean(), made_by: z.string().nullable(), first_from: z.string().nullable(),
-  searched_to: count, server: z.string().nullable(), server_number: count, server_live: z.boolean(), typing: z.record(z.string(), Typing), settled_on: z.string().nullable(), signature: z.enum(['none', 'holds', 'ended']), role: count.nullable(),
+  searched_to: count, server: z.string().nullable(), server_number: count, server_live: z.boolean(), typing: z.record(z.string(), Typing), settled_on: z.string().nullable(), signature: z.enum(['none', 'holds', 'ended']), uploaded: z.boolean(), role: count.nullable(),
 }).readonly()
 export type Artifact = z.infer<typeof Artifact>
 
 export const artifact = defineTable('artifact', {
   hold: { run: sql`select from artifact where id = ${given('id')} and (${given('everything')} or role_on(${given('id')}) is not null) for no key update` },
   keepStill: { run: sql`select from artifact where id = ${given('id')} and (${given('everything')} or role_on(${given('id')}) is not null) for share` },
-  one: { gives: Artifact, run: sql`select id, workspace_id, type, folder_id, title, revision, restricted, moved_in, gone, made_by, first_from, searched_to, server, server_number, coalesce(server_until > now(), false) as server_live, typing, settled_on::text as settled_on, signature, mine.role from (select role_on(${given('id')}) as role offset 0) mine cross join lateral (select a.*, mine.role as of_one from artifact a where a.id = ${given('id')} offset 0) its` },
+  one: { gives: Artifact, run: sql`select id, workspace_id, type, folder_id, title, revision, restricted, moved_in, gone, made_by, first_from, searched_to, server, server_number, coalesce(server_until > now(), false) as server_live, typing, settled_on::text as settled_on, signature, original is not null as uploaded, mine.role from (select role_on(${given('id')}) as role offset 0) mine cross join lateral (select a.*, mine.role as of_one from artifact a where a.id = ${given('id')} offset 0) its` },
   revisions: { gives: z.object({ id: z.string(), revision: count, gone: z.boolean() }), run: sql`select id, revision, gone from artifact where id = any (${given('ids')}) order by id for share` },
   saved: { run: sql`update artifact set revision = ${given('revision')}, changed_at = now(), server = ${given('server')}, server_number = ${given('number')}, server_until = now() + make_interval(secs => ${given('lease')}), settled_on = coalesce(${given('settled')}::date, settled_on) where id = ${given('id')} and revision = ${given('before')}` },
   savedBeside: { run: sql`update artifact set revision = ${given('revision')}, changed_at = now(), settled_on = coalesce(${given('settled')}::date, settled_on) where id = ${given('id')} and revision = ${given('before')} and server_number = ${given('number')}` },

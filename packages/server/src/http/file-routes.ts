@@ -13,7 +13,7 @@ export function fileRoutes(doors: Doors): Hono {
   app.get('/v1/files/:id/snapshot', async (c) => {
     const key = keyOf(c, doors), sent = isRefusal(key) ? key : await snapshotOf(desk, key, c.req.param('id'))
     if (isRefusal(sent)) return refused(c, sent)
-    return c.body(new Uint8Array(sent.bytes), 200, { 'content-type': binary, 'x-office-revision': String(sent.revision), 'x-office-generation': sent.generation, 'x-office-title': encodeURIComponent(sent.title), 'x-office-role': sent.role, ...(sent.signed ? { 'x-office-signed': 'yes' } : {}) })
+    return c.body(new Uint8Array(sent.bytes), 200, { 'content-type': binary, 'x-office-revision': String(sent.revision), 'x-office-generation': sent.generation, 'x-office-title': encodeURIComponent(sent.title), 'x-office-role': sent.role, ...(sent.signed ? { 'x-office-signed': 'yes' } : {}), ...(sent.uploaded ? { 'x-office-uploaded': 'yes' } : {}) })
   })
   app.post('/v1/ticket', async (c) => {
     const key = keyOf(c, doors), me = isRefusal(key) ? key : await doors.settings.me(key)

@@ -52,6 +52,21 @@ describe('what comes back to the workspace, and what it stands on', () => {
     await page.getByRole('region', { name: 'What this draft changes' }).getByText('72', { exact: true }).waitFor()
     await context.close()
   })
+  it('F01 offers the file as it was uploaded only for a file that somebody uploaded', async () => {
+    const made = await plan('Made here', 60), { page, context } = await site.as(boss, `/files/${made}`), offered = async (): Promise<readonly string[]> => {
+      await page.getByRole('grid').waitFor()
+      await page.getByRole('button', { name: 'Download', exact: true }).click()
+      const all = await page.getByRole('menuitem').allInnerTexts()
+      await page.keyboard.press('Escape')
+      return all
+    }
+    expect(await offered()).toEqual(['Excel file', 'Excel file with numbers instead of formulas', 'PDF', 'This sheet as CSV'])
+    await page.goto(`${new URL(page.url()).origin}/files/${acme.shared}`)
+    await uploads(page, [{ name: 'Brought.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') }])
+    await page.getByRole('main').getByRole('button', { name: 'Brought', exact: true }).click()
+    expect(await offered()).toEqual(['Excel file', 'Excel file with numbers instead of formulas', 'PDF', 'This sheet as CSV', 'The file as it was uploaded'])
+    await context.close()
+  })
   it('L09 opens the page of the citation that was clicked, when two cite different pages of one filing', async () => {
     const id = idIn(await boss.do('create', { type: 'deck', title: 'Cited deck', in: acme.shared })), bytes = filing(12)
     await boss.edit(id, [{ edit: 'addSlide', layout: 'Title and Content', where: 'end', title: 'Sales', texts: ['North leads'] }])

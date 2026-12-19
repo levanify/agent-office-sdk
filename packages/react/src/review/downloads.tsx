@@ -15,7 +15,7 @@ const inWords = ({ state, lastKnown, now, formulaRemoved }: DownloadReady['notCu
   [`${stateWords[state] ?? state}${lastKnown === undefined || lastKnown === null ? '' : `, shown as ${String(lastKnown)}`}`, ...now === undefined ? [] : [`now ${now}`], ...formulaRemoved === true ? ['its formula is left out'] : []].join(', ')
 
 const sheetOf = (place: string): string => { const at = place.lastIndexOf('!'); return at < 0 ? place : place.slice(0, at) }
-export function Downloads({ id, kind, full, place }: { readonly id: string; readonly kind: FileKind; readonly full: boolean; readonly place: string | undefined }): ReactNode {
+export function Downloads({ id, kind, full, uploaded, place }: { readonly id: string; readonly kind: FileKind; readonly full: boolean; readonly uploaded: boolean; readonly place: string | undefined }): ReactNode {
   const { papers, follow, say, finished } = useConnection(), work = useWork(), [asked, setAsked] = useState<Asked | undefined>(undefined), [toRefresh, setToRefresh] = useState(false), doubt = asked?.ready
   const save = (ready: DownloadReady): void => {
     if (ready.url === undefined) return
@@ -37,7 +37,7 @@ export function Downloads({ id, kind, full, place }: { readonly id: string; read
     ...kind === 'spreadsheet' ? [{ says: 'Excel file with numbers instead of formulas', onPress: () => { get({ format: 'office', numbersOnly: true }) } }] : [],
     { says: 'PDF', icon: 'file', onPress: () => { get({ format: 'pdf' }) } },
     ...kind === 'spreadsheet' ? [{ says: 'This sheet as CSV', onPress: () => { get({ format: 'csv', ...(place === undefined ? {} : { place: sheetOf(place) }) }) } }] : [],
-    ...full ? [{ says: 'The file as it was uploaded', lineAbove: true, onPress: () => { get({ format: 'original' }) } }] : [],
+    ...full && uploaded ? [{ says: 'The file as it was uploaded', lineAbove: true, onPress: () => { get({ format: 'original' }) } }] : [],
   ]
   return <>
     <Menu says="Download" icon="download" items={items} off={work.busy} />

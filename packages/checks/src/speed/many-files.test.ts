@@ -28,7 +28,7 @@ describe('how fast a workspace with 50,000 files opens', () => {
     await page.goto(`${site.address}/folders/${acme.shared}`)
     for (const [i, number] of Array.from({ length: 20 }, (_, n) => n + 11).entries()) {
       const name = `Folder ${String(number).padStart(3, '0')}`, there = row(page, name), way = i % 2 === 0 ? 'mouse' : 'keyboard'
-      await there.waitFor()
+      await there.scrollIntoViewIfNeeded()
       if (way === 'keyboard') await there.focus()
       const { x, y } = await there.evaluate((button: HTMLElement) => { const box = button.getBoundingClientRect(); return { x: box.x + 10, y: box.y + 5 } }), from = await page.evaluate(() => performance.now())
       if (way === 'mouse') await page.mouse.click(x, y); else await page.keyboard.press('Enter')
