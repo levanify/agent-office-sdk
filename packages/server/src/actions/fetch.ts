@@ -142,7 +142,10 @@ async function found(work: Work, call: Call, about: About, role: Role, input: In
     case 'items': return refuse('invalid', 'This is a file. Only a workspace or a folder has items')
     case 'approval': return refuse('invalid', 'Name the ID of the approval')
     case 'draft': return here(await readDraft(work, call, about, input))
-    case 'edits': return here(editListing(about.type, input.place))
+    case 'edits': {
+      const listed = editListing(about.type, input.place)
+      return isRefusal(listed) ? listed : here({ ...listed, capabilities: { ...about.type.capabilities, endings: about.type.endings } })
+    }
     case 'history': return here(needs(role, 'editor') ?? await history(work, about, input))
     case 'comparison': return comparison(work, about, input)
     case 'dependents': return dependentFiles(work, about, input)
