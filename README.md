@@ -2,7 +2,7 @@
 
 Spreadsheets, slide decks and documents that people and agents edit together, next to a chat or in an app of their own. They open and save as Excel, PowerPoint and Word files.
 
-- Every change has a name on it and can be undone, whether a person or an agent made it.
+- Every change has a name on it, whether a person or an agent made it. A change to the content of a file can be undone.
 - A number in a deck or a document can be linked to a cell in a model. When the model changes, the number is marked, and one click updates it.
 - Each number can be traced back to its source.
 - An agent can work in a draft. A person decides where two edits disagree, or hands that to the agent.
