@@ -11,8 +11,7 @@ export const text = defineFunction({
     if (isFailure(value)) return value
     const parsed = typeof value === 'string' ? numberIn(value, { date1904: desk.date1904 }) ?? value : value ?? 0
     if (format === '') return typeof parsed === 'number' ? '' : toText(parsed)
-    const shown = formatNumber(parsed, format, { date1904: desk.date1904 })
-    if (format === '@' && typeof value === 'number' && shown.text !== toText(value)) return desk.onlyExcelKnows()
+    const shown = formatNumber(parsed, format, { date1904: desk.date1904, hideRoundedMinus: true })
     return shown.impossible ? failures.value : fitting(shown.text)
   },
 })

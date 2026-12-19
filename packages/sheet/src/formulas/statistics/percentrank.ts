@@ -9,7 +9,7 @@ export const percentrank = defineFunction({
     const found = numbersIn(desk, [among])
     if ('error' in found) return found
     const sorted = ascending(found), above = sorted.findIndex((n) => n >= number), high = sorted[above], low = sorted[above - 1]
-    if (digits < 1 || sorted.length === 0) return failures.number
+    if (digits < 1) return failures.number
     if (high === undefined || high > number && low === undefined) return failures.missing
     if (sorted.length === 1) return 1
     const place = high === number || low === undefined ? above : above - 1 + (number - low) / (high - low)

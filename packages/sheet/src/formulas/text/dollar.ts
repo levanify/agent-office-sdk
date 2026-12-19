@@ -7,7 +7,9 @@ const mostDigits = 127
 export const dollar = defineFunction({
   name: 'DOLLAR', takes: ['number', 'number??'], errors: 'passed',
   calculate: (_, x, given = 2) => {
-    const digits = Math.trunc(given), places = `$#,##0${digits > 0 ? `.${'0'.repeat(digits)}` : ''}`
-    return digits > mostDigits ? failures.value : formatNumber(roundHalf(x, digits), `${places};(${places})`).text
+    const digits = Math.trunc(given)
+    if (digits > mostDigits) return failures.value
+    const places = `$#,##0${digits > 0 ? `.${'0'.repeat(digits)}` : ''}`
+    return formatNumber(given < 0 ? roundHalf(x, digits) : x, `${places};(${places})`).text
   },
 })

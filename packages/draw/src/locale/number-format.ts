@@ -11,6 +11,7 @@ export interface FormatOptions {
   readonly date1904?: boolean | undefined
   readonly locale?: string | undefined
   readonly width?: number | undefined
+  readonly hideRoundedMinus?: boolean
 }
 export interface Shown {
   readonly text: string
@@ -88,7 +89,9 @@ const onlyNegative = (condition: Condition | undefined): boolean =>
 function showNumber(value: number, section: Section, signed: boolean, options: FormatOptions): Shown {
   const out = new ShownText(), language = languageOf(undefined, options.locale)
   let impossible = false
-  if (signed && value < 0 && section.kind !== 'date' && decimalOf(value).digits !== '' && section.pieces.length > 0) out.text('-')
+  const negative = signed && value < 0 && section.kind !== 'date' && decimalOf(value).digits !== '' && section.pieces.length > 0
+  const afterRounding = section.kind === 'number' && options.hideRoundedMinus === true
+  if (negative && !afterRounding) out.text('-')
   switch (section.kind) {
     case 'general': case 'text':
       for (const p of section.pieces) {
@@ -97,7 +100,7 @@ function showNumber(value: number, section: Section, signed: boolean, options: F
         if (text === undefined) impossible = true; else out.text(text)
       }
       break
-    case 'number': numberText(out, value, section, language); break
+    case 'number': numberText(out, value, section, language, negative && afterRounding); break
     case 'scientific': scientificText(out, value, section, language); break
     case 'fraction': fractionText(out, value, section); break
     case 'date': impossible = !dateText(out, value, section, languageOf(section.language, options.locale), options.date1904 === true); break

@@ -11,6 +11,8 @@ export const address = defineFunction({
     if (kind < 1 || kind > 4 || !valid(row, rowStays, mostRows) || !valid(column, columnStays, mostColumns)) return failures.value
     const axis = (value: number, absolute: boolean): string => absolute ? String(value) : value === 0 ? '' : `[${value}]`
     const place = letters ? `${columnStays ? '$' : ''}${columnLetters(column)}${rowStays ? '$' : ''}${row}` : `R${axis(row, rowStays)}C${axis(column, columnStays)}`
-    return sheet === undefined ? place : `${sheet === '' ? '' : quotedSheet(sheet)}!${place}`
+    if (sheet === undefined) return place
+    const simple = sheet === '' || /^\[[\w.]+\][\w.]+$/.test(sheet)
+    return `${simple ? sheet : quotedSheet(sheet)}!${place}`
   },
 })

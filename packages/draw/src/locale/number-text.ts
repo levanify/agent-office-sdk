@@ -4,9 +4,11 @@ import { ShownText } from './shown-text.ts'
 
 export interface Signs { readonly point: string; readonly thousands: string }
 
-export function numberText(out: ShownText, value: number, section: Section, signs: Signs): void {
+export function numberText(out: ShownText, value: number, section: Section, signs: Signs, negative: boolean): void {
   const point = section.pieces.findIndex((p) => p.kind === 'point'), places = point < 0 ? 0 : marksIn(section.pieces.slice(point)).length
-  putNumber(out, rounded(shifted(decimalOf(value), section.shift), places), section.pieces, section.grouped, signs)
+  const number = rounded(shifted(decimalOf(value), section.shift), places)
+  if (negative && number.digits !== '') out.text('-')
+  putNumber(out, number, section.pieces, section.grouped, signs)
 }
 const marksIn = (pieces: readonly Piece[]): readonly DigitMark[] => pieces.flatMap((p) => (p.kind === 'digit' ? [p.mark] : []))
 

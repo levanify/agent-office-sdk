@@ -9,8 +9,15 @@ export function toNumber(value: Scalar, date1904 = false): number | ErrorValue {
   return typeof value === 'string' ? numberIn(value, { date1904 }) ?? failures.value : value
 }
 export function generalText(n: number): string {
-  const text = String(Number(n.toPrecision(15)))
-  return text.includes('e') ? text.replace(/e([+-])(\d)$/, 'e$10$2').replace('e', 'E') : text
+  const rounded = Number(n.toPrecision(15)), text = String(rounded), room = 20
+  if (text.length <= room && !text.includes('e')) return text
+  const exponent = rounded.toExponential()
+  const [digits = '', power] = exponent.split('e'), shift = Number(power)
+  if (shift < 0 && shift >= -room) {
+    const expanded = `${rounded < 0 ? '-' : ''}0.${'0'.repeat(-shift - 1)}${digits.replace(/[.-]/g, '')}`
+    if (expanded.length <= room) return expanded
+  }
+  return exponent.replace(/e([+-])(\d)$/, 'e$10$2').replace('e', 'E')
 }
 export const toText = (value: Exclude<Scalar, ErrorValue>): string =>
   typeof value === 'string' ? value : value === null ? '' : typeof value === 'number' ? generalText(value) : value ? 'TRUE' : 'FALSE'
