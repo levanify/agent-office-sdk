@@ -35,19 +35,30 @@ export function PivotAnalysis({ view, table, initialPivot, related }: Open & { r
   const [field, setField] = useState(initialPivot.filter?.field ?? ''), [members, setMembers] = useState<readonly Member[]>(initialPivot.filter?.members ?? [])
   const [date, setDate] = useState(initialPivot.dateWindow?.field ?? ''), [from, setFrom] = useState(initialPivot.dateWindow?.from ?? ''), [through, setThrough] = useState(initialPivot.dateWindow?.through ?? '')
   const [showAs, setDisplay] = useState(initialPivot.showAs ?? 'value'), [owner, setOwner] = useState(initialPivot.filtersFrom ?? ''), [start, setStart] = useState(0)
+  const [calculate, setCalculate] = useState(initialPivot.expression !== undefined)
+  const [formula, setFormula] = useState(initialPivot.expression?.formula ?? ''), [name, setName] = useState(initialPivot.expression?.name ?? '')
+  const [scope, setScope] = useState(initialPivot.expression?.scope ?? 'group')
   const fields = [{ value: '', says: 'All' }, ...table.columns.map((c) => ({ value: c.name, says: c.name }))]
   const options = useRead(view.host, ({ reader }) => optionsIn(reader, table, field, initialPivot.filter?.field === field ? initialPivot.filter.members : []))
   const selected = new Set(members.map(key)), size = 10
   const controls = related.filter((p) => p.filtersFrom === initialPivot.at)
   const choices = related.filter((p) => p.at !== initialPivot.at && p.filtersFrom === undefined)
-  const off = owner === '' && (field !== '' && (members.length === 0 || members.length > 1000) || date !== '' && (from === '' || through === '' || from > through))
+  const off = calculate && (name.trim() === '' || formula.trim() === '') || owner === '' && (field !== '' && (members.length === 0 || members.length > 1000) || date !== '' && (from === '' || through === '' || from > through))
   const apply = (): void => {
     const filter = field === '' ? null : { field, members }, dateWindow = date === '' ? null : { field: date, from, through }
     const settings = owner === '' ? { filter, dateWindow, filtersFrom: null } : { filtersFrom: owner }
-    edit([setPivot({ at: initialPivot.at, showAs, ...settings })], 'Update pivot analysis')
+    const expression = calculate ? { name, scope, formula } : null
+    edit([setPivot({ at: initialPivot.at, showAs, expression, ...settings })], 'Update pivot analysis')
   }
   return <details>
     <summary>Analyze {initialPivot.at}</summary>
+    <Tick says="Calculated measure" on={calculate} onTurn={setCalculate} />
+    {calculate ? <>
+      <Entry says="Calculation name" value={name} onChange={setName} />
+      <Entry says="Measure formula" hint="([Sales]-[Cost])/[Sales]" value={formula} onChange={setFormula} />
+      <Chosen says="Calculate" value={scope} onChoose={setScope} options={[{ value: 'group', says: 'On each subtotal' }, { value: 'row', says: 'On each source row' }]} />
+      <p>Use column headings in brackets, numbers, parentheses and + − * /.</p>
+    </> : null}
     <Chosen says="Show values as" value={showAs} onChoose={setDisplay} options={pivotDisplays.map((value) => ({ value, says: measureTitles[value] }))} />
     {controls.length > 0 ? <p>Filters also apply to {controls.map((p) => p.at).join(', ')}</p> : choices.length === 0 && owner === '' ? null :
       <Chosen says="Use filters from" options={[{ value: '', says: 'This pivot' }, ...choices.map((p) => ({ value: p.at, says: p.at }))]} value={owner} onChoose={setOwner} />}

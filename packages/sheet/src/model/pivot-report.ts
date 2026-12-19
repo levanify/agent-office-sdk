@@ -3,6 +3,7 @@ import { calendarOf, lower } from '@office/draw'
 import { shownValue, type Scalar } from './cell.ts'
 import type { ColumnKey, RowKey } from './ids.ts'
 import type { Pivot, Table } from './sheet-parts.ts'
+import { evaluateMeasure, fieldsOfMeasure } from './pivot-expression.ts'
 import { projected, measureTitles } from './pivot-measures.ts'
 import { tableBox } from './table-area.ts'
 import type { SheetReader } from './workbook.ts'
@@ -29,6 +30,17 @@ function compare(a: Label, b: Label): number {
 
 class Group {
   readonly #rows: RowKey[] = []
+  #parts?: Map<ColumnKey, Group>
+  addFields(row: RowKey, fields: ReadonlyMap<ColumnKey, Scalar>): void {
+    this.#rows.push(row)
+    this.#parts ??= new Map()
+    for (const [field, value] of fields) {
+      const group = this.#parts.get(field) ?? new Group()
+      group.include(value)
+      this.#parts.set(field, group)
+    }
+  }
+  subtotal(field: ColumnKey, aggregate: Measure): Scalar { return this.#parts?.get(field)?.value(aggregate) ?? null }
   get rows(): readonly RowKey[] { return this.#rows }
   #count = 0
   #filled = 0
@@ -39,6 +51,9 @@ class Group {
   #error: Scalar = null
   add(row: RowKey, value: Scalar): void {
     this.#rows.push(row)
+    this.include(value)
+  }
+  include(value: Scalar): void {
     if (value !== null) this.#filled++
     if (typeof value === 'object' && value !== null) this.#error ??= value
     if (typeof value !== 'number') return
@@ -68,13 +83,20 @@ export function groupedDate(value: Label, bucket: Pivot['rowDates'], date1904: b
   return bucket === 'year' ? year : bucket === 'quarter' ? `${year} Q${Math.ceil(month / 3)}` : `${year}-${String(month).padStart(2, '0')}`
 }
 type Axis = Label | symbol
-export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot, 'rows' | 'columns' | 'values' | 'aggregate' | 'rowDates' | 'columnDates' | 'rowOrder' | 'showAs' | 'filter' | 'dateWindow'>, date1904: boolean): PivotReport | Refusal<'deleted' | 'invalid' | 'too_large' | 'unconfirmed'> {
+export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot, 'rows' | 'columns' | 'values' | 'aggregate' | 'rowDates' | 'columnDates' | 'rowOrder' | 'showAs' | 'filter' | 'dateWindow' | 'expression'>, date1904: boolean): PivotReport | Refusal<'deleted' | 'invalid' | 'too_large' | 'unconfirmed'> {
   const source = tableBox(sheet, table), { rows, columns, values, aggregate } = definition
   const title = (column: ColumnKey) => table.columns.find((field) => field.column === column)?.name
   const heading = title(rows), topName = title(columns), measure = title(values)
   if (source === undefined || heading === undefined || topName === undefined || measure === undefined) return refuse('deleted', 'A pivot field was removed. Select its replacement by name')
   if (source.lastData - source.firstData + 1 > mostInput) return refuse('too_large', 'Use at most 100,000 pivot input rows')
   if (definition.showAs === 'runningTotal' && aggregate !== 'sum' && aggregate !== 'count') return refuse('invalid', 'Use a sum or count for a running total')
+  const expression = definition.expression
+  const dependencies = expression === undefined ? [values] : fieldsOfMeasure(expression)
+  if (dependencies.length * (source.lastData - source.firstData + 1) > 500_000) return refuse('too_large', 'Use at most 500,000 source cells per calculation')
+  if (dependencies.some((field) => title(field) === undefined)) return refuse('deleted', 'Select a replacement for a removed calculation field')
+  if (expression !== undefined && definition.showAs === 'runningTotal' && expression.scope === 'group') return refuse('invalid', 'Choose a row calculation before requesting a running total')
+  const grouped = expression?.scope === 'group' ? expression : undefined
+  const result = (group: Group | undefined): Scalar => group === undefined ? null : grouped === undefined ? group.value(aggregate) : evaluateMeasure(grouped, (field) => group.subtotal(field, aggregate))
   const dates = definition.dateWindow
   if (dates !== undefined && title(dates.column) === undefined) return refuse('deleted', 'Choose a replacement for the removed date field')
   const filter = definition.filter, included = new Set(filter?.members.map(key))
@@ -100,9 +122,11 @@ export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot,
       const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
       if (iso < dates.from || iso > dates.through) continue
     }
-    const x = at(rows), y = at(columns), amount = at(values)
-    if ([x, y, amount].some((cell) => cell?.result !== undefined && cell.result.state !== 'calculated' && cell.result.state !== 'saved')) return refuse('unconfirmed', 'Recalculate or confirm the pivot source before refreshing')
-    const leftValue = shownValue(x), topValue = shownValue(y), amountValue = shownValue(amount)
+    const x = at(rows), y = at(columns), inputs = dependencies.map(at)
+    if ([x, y, ...inputs].some((cell) => cell?.result !== undefined && cell.result.state !== 'calculated' && cell.result.state !== 'saved')) return refuse('unconfirmed', 'Recalculate or confirm the pivot source before refreshing')
+    const leftValue = shownValue(x), topValue = shownValue(y)
+    const fields = expression === undefined ? undefined : new Map(dependencies.map((column, i) => [column, shownValue(inputs[i])]))
+    const amountValue = expression?.scope === 'row' ? evaluateMeasure(expression, (field) => fields?.get(field) ?? null) : shownValue(inputs[0])
     if (leftValue !== null && typeof leftValue === 'object' || topValue !== null && typeof topValue === 'object') return refuse('invalid', 'Fix error values in the pivot row and column fields')
     const a = groupedDate(leftValue, definition.rowDates, date1904), b = groupedDate(topValue, definition.columnDates, date1904)
     if (a === undefined || b === undefined) return refuse('invalid', 'Group dates only in fields containing Excel date numbers or blanks')
@@ -115,14 +139,15 @@ export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot,
       grid.set(across, line)
       for (const down of [c, grand] as const) {
         const group = line.get(down) ?? new Group()
-        group.add(row, amountValue)
+        if (grouped !== undefined && fields !== undefined) group.addFields(row, fields)
+        else group.add(row, amountValue)
         line.set(down, group)
       }
     }
   }
   const order = (a: Label, b: Label): number => {
     if (definition.rowOrder === undefined || definition.rowOrder === 'label') return compare(a, b)
-    const x = grid.get(key(a))?.get(grand)?.value(aggregate), y = grid.get(key(b))?.get(grand)?.value(aggregate)
+    const x = result(grid.get(key(a))?.get(grand)), y = result(grid.get(key(b))?.get(grand))
     if (typeof x !== 'number') return typeof y === 'number' ? 1 : compare(a, b)
     if (typeof y !== 'number') return -1
     return x === y ? compare(a, b) : definition.rowOrder === 'largest' ? y - x : x - y
@@ -130,12 +155,12 @@ export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot,
   const labels = [...left.values()].sort(order), headers = [...top.values()].sort(compare)
   const prefix = definition.showAs === undefined ? '' : measureTitles[definition.showAs] + ' · '
   const lines: Scalar[][] = [], names: Scalar[] = []
-  const cells: Scalar[][] = [[`${prefix}${aggregate} of ${measure}`, topName, ...headers.map(() => null)], [heading, ...headers.map(labelOf), 'Grand Total']], sources: (readonly RowKey[])[][] = []
+  const cells: Scalar[][] = [[prefix + (expression?.name ?? `${aggregate} of ${measure}`), topName, ...headers.map(() => null)], [heading, ...headers.map(labelOf), 'Grand Total']], sources: (readonly RowKey[])[][] = []
   for (const label of [...labels, grand] as const) {
     const line = grid.get(label === grand ? grand : key(label))
     const groups = [...headers.map((column) => line?.get(key(column))), line?.get(grand)]
     names.push(label === grand ? 'Grand Total' : labelOf(label))
-    lines.push(groups.map((group) => group?.value(aggregate) ?? null))
+    lines.push(groups.map(result))
     sources.push(groups.map((group) => group?.rows ?? []))
   }
   for (const [index, line] of projected(lines, definition.showAs).entries()) cells.push([names[index] ?? null, ...line])

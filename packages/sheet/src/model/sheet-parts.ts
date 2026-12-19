@@ -67,7 +67,12 @@ export const pivotOrders = ['label', 'largest', 'smallest'] as const
 export const pivotDisplays = ['value', 'runningTotal', 'shareOfRow', 'shareOfColumn', 'shareOfTotal', 'rank'] as const
 const selection = record({ column: ColumnKey, members: listOf(z.union([Amount, UserText, z.boolean(), z.null()])) })
 export const pivotGrouping = { showAs: z.enum(pivotDisplays).optional(), rowDates: z.enum(dateGroups).optional(), columnDates: z.enum(dateGroups).optional(), rowOrder: z.enum(pivotOrders).optional() } as const
+const operand = z.union([record({ column: ColumnKey }), record({ value: Amount }), z.enum(['+', '-', '*', '/'])])
+export const pivotScopes = ['row', 'group'] as const
+export const PivotExpression = record({ name: UserText, scope: z.enum(pivotScopes), program: listOf(operand) })
+export type PivotExpression = z.infer<typeof PivotExpression>
 export const Pivot = record({
+  expression: PivotExpression.optional(),
   ...pivotGrouping, filtersFrom: record({ sheet: SheetId, row: RowKey, column: ColumnKey }).optional(), filter: selection.optional(), dateWindow: record({ column: ColumnKey, from: UserText, through: UserText }).optional(),
   area: Area, source: SheetId, table: TableId, rows: ColumnKey, columns: ColumnKey, values: ColumnKey, aggregate: z.enum(aggregations),
 })

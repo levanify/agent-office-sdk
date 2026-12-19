@@ -6,10 +6,12 @@ import type { ColumnKey, RowKey } from './ids.ts'
 import type { Pivot } from './sheet-parts.ts'
 import { tableBox } from './table-area.ts'
 import type { SheetReader, WorkbookReader } from './workbook.ts'
+import { fieldsOfMeasure, formulaOf } from './pivot-expression.ts'
 import { pivotReport, type PivotReport } from './pivot-report.ts'
 
 export const mostCacheCells = 500_000
 export interface PivotInfo extends Pick<Pivot, 'rowDates' | 'columnDates' | 'rowOrder' | 'showAs'> {
+  readonly expression?: { readonly name: string; readonly formula: string; readonly scope: 'row' | 'group' }
   readonly filtersFrom?: string
   readonly dateWindow?: { readonly field: string | undefined; readonly from: string; readonly through: string }
   readonly filter?: { readonly field: string | undefined; readonly members: readonly (string | number | boolean | null)[] }
@@ -40,6 +42,7 @@ function inspect(book: WorkbookReader, sheet: SheetReader, stored: Pivot): Inspe
   const at = box === undefined ? quotedSheet(sheet.name) : `${quotedSheet(sheet.name)}!${writeBox({ ...box, toRow: box.fromRow, toColumn: box.fromColumn })}`
   const field = (id: ColumnKey) => table?.columns.find((column) => column.column === id)?.name
   const info = {
+    ...(pivot.expression === undefined ? {} : { expression: { name: pivot.expression.name, scope: pivot.expression.scope, formula: formulaOf(pivot.expression, field) } }),
     ...(stored.filtersFrom === undefined ? {} : { filtersFrom: owner?.at ?? 'Missing pivot' }),
     ...(pivot.dateWindow === undefined ? {} : { dateWindow: { field: field(pivot.dateWindow.column), from: pivot.dateWindow.from, through: pivot.dateWindow.through } }),
     ...(pivot.showAs === undefined ? {} : { showAs: pivot.showAs }),
@@ -61,6 +64,7 @@ function inspect(book: WorkbookReader, sheet: SheetReader, stored: Pivot): Inspe
   if (!matches) return { info: { ...info, state: 'stale' } }
   const count = data.lastData - data.firstData + 1
   const current = { ...info, state: 'current' } as const
+  if (pivot.expression !== undefined) return { report, info: { ...current, nativeProblem: 'Native calculated measures are not available' } }
   if (pivot.filtersFrom !== undefined) return { report, info: { ...current, nativeProblem: 'Native shared filters are not available' } }
   if (pivot.dateWindow !== undefined || pivot.filter !== undefined || pivot.showAs !== undefined) return { report, info: { ...current, nativeProblem: 'Native filters and derived measures are not available' } }
   if (pivot.rowDates !== undefined || pivot.columnDates !== undefined) return { report, info: { ...current, nativeProblem: 'Native date groups are not available' } }
@@ -77,6 +81,7 @@ export interface PivotMembers {
   readonly source: SheetReader
   readonly rows: readonly RowKey[]
   readonly column: number
+  readonly columns: readonly number[]
   readonly info: PivotInfo
 }
 export class PivotLookup {
@@ -90,7 +95,9 @@ export class PivotLookup {
       if (box === undefined || row < box.fromRow + 2 || row > box.toRow || column <= box.fromColumn || column > box.toColumn) continue
       const inspected = this.#reports.get(pivot) ?? inspect(this.#book, sheet, pivot)
       this.#reports.set(pivot, inspected)
-      const { report, info } = inspected, source = this.#book.sheet(pivot.source), field = source?.columns.positionOf(pivot.values)
+      const { report, info } = inspected, source = this.#book.sheet(pivot.source)
+      const inputs = pivot.expression === undefined ? [pivot.values] : fieldsOfMeasure(pivot.expression)
+      const columns = inputs.map((key) => source?.columns.positionOf(key)).filter((n) => n !== undefined), field = columns[0]
       if (report === undefined || source === undefined || field === undefined) return refuse('unconfirmed', `Refresh the pivot at ${info.at} before tracing source rows`)
       const r = row - box.fromRow - 2, c = column - box.fromColumn - 1, line = report.sources[r], totals = report.sources.at(-1)
       let rows = line?.[c]
@@ -101,7 +108,7 @@ export class PivotLookup {
         if (this.#running?.pivot !== pivot || this.#running.r !== r || this.#running.c !== c) this.#running = { pivot, r, c, rows: line.slice(0, c + 1).flat() }
         rows = this.#running.rows
       }
-      return { source, column: field, info, rows: rows ?? [] }
+      return { source, column: field, columns, info, rows: rows ?? [] }
     }
     return undefined
   }

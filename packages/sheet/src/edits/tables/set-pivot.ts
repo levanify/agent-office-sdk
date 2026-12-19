@@ -4,6 +4,7 @@ import { CellAddress } from '../../changing/inputs.ts'
 import { amount, lastingScalar, words } from '../../changing/lasting.ts'
 import { filterOwner } from '../../model/pivot-status.ts'
 import { pivotReport } from '../../model/pivot-report.ts'
+import { pivotFormula } from '../../changing/pivot-formula.ts'
 import { putWrites } from '../../changing/put-writes.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
 import { same } from '../../changing/same.ts'
@@ -17,12 +18,16 @@ import type { Area, Scalar } from '../../model/cell.ts'
 import { SheetId, type ColumnKey } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
 import { placeOfArea, placeOfTable } from '../../model/place.ts'
-import { aggregations, Pivot, pivotGrouping } from '../../model/sheet-parts.ts'
+import { aggregations, Pivot, pivotGrouping, pivotScopes } from '../../model/sheet-parts.ts'
 import { tableBoxes } from '../../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../../model/workbook.ts'
 import type { Recording } from '../../changing/recording.ts'
 import { undoable } from '../undo/put-back.ts'
 
+const calculation = z.strictObject({
+  name: z.string().trim().min(1).max(255), scope: z.enum(pivotScopes).describe('row calculates before aggregation. group aggregates each field before calculating each subtotal'),
+  formula: z.string().min(1).max(4096).describe('Arithmetic over source columns, for example ([Sales]-[Cost])/[Sales]'),
+})
 const field = z.string().min(1).max(255).optional()
 const windowOfDates = z.strictObject({ field: z.string().min(1).max(255), from: z.string().date(), through: z.string().date() }).nullable().optional()
 const selection = z.strictObject({ field: z.string().min(1).max(255), members: z.array(z.union([z.string().max(32767), z.number(), z.boolean(), z.null()])).min(1).max(1000) }).nullable().optional()
@@ -77,10 +82,10 @@ function applyOutput(to: Recording, { sheet, old, next, writes }: Change): void 
 
 export const setPivot = defineEdit<WorkbookReader, Workbook>()({
   name: 'setPivot', version: 1, role: 'editor', says: 'Summarize a named table by two fields. Refresh by top left cell. Link filtersFrom to another pivot on the same table or use null to detach',
-  input: z.strictObject({ ...pivotGrouping, filtersFrom: CellAddress.nullable().optional(), dateWindow: windowOfDates, filter: selection, at: CellAddress, source: field, rows: field, columns: field, values: field, aggregate: z.enum(aggregations).optional(), remove: z.boolean().optional() }),
+  input: z.strictObject({ ...pivotGrouping, expression: calculation.nullable().optional(), filtersFrom: CellAddress.nullable().optional(), dateWindow: windowOfDates, filter: selection, at: CellAddress, source: field, rows: field, columns: field, values: field, aggregate: z.enum(aggregations).optional(), remove: z.boolean().optional() }),
   stored: record({ sheet: SheetId, old: Pivot.optional(), next: Pivot.optional(), writes: Writes, linked: listOf(Change).optional() }),
   refuses: [...writeReasons, 'too_large', 'in_the_way', 'changed_since'],
-  resolve: (book, { at, source, rows, columns, values, aggregate, remove, rowDates, columnDates, rowOrder, showAs, filter, dateWindow, filtersFrom }) => {
+  resolve: (book, { at, source, rows, columns, values, aggregate, remove, rowDates, columnDates, rowOrder, showAs, filter, dateWindow, filtersFrom, expression }) => {
     const found = locateCell(book, at)
     if (isRefusal(found)) return found
     const { sheet, area } = found, old = atAnchor(sheet, area)
@@ -110,7 +115,10 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
     const dateField = select(dateWindow?.field, old?.dateWindow?.column)
     if (dateWindow !== undefined && dateWindow !== null && (dateField === undefined || dateWindow.from > dateWindow.through)) return refuse('invalid', 'Choose an existing date field and an end date on or after the start')
     const dates = dateWindow === undefined ? from.table.id === old?.table ? old.dateWindow : undefined : dateWindow === null || dateField === undefined ? undefined : { column: dateField, from: words(dateWindow.from), through: words(dateWindow.through) }
+    const measure = expression === undefined ? from.table.id === old?.table ? old.expression : undefined : expression === null ? undefined : pivotFormula(from.table, expression)
+    if (isRefusal(measure)) return measure
     const fields = {
+      ...(measure === undefined ? {} : { expression: measure }),
       ...(link === undefined ? {} : { filtersFrom: link }),
       ...(link !== undefined || dates === undefined ? {} : { dateWindow: dates }),
       ...(link !== undefined || filtered === undefined || members === undefined ? {} : { filter: { column: filtered, members } }),

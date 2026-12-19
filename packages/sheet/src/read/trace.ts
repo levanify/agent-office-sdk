@@ -82,10 +82,11 @@ class Tracing {
         else if (task.kind === 'pivot') {
           const members = this.#pivots.members(on, task.row, task.column)
           if (members === undefined || isRefusal(members)) return refuse('changed_since', 'A pivot changed. Start the trace again')
-          const key = members.rows[task.offset], row = key === undefined ? undefined : members.source.rows.positionOf(key)
-          if (row === undefined) return refuse('changed_since', 'A source row changed. Start the trace again')
-          if (task.offset + 1 < members.rows.length) this.#pending.push({ ...task, offset: task.offset + 1 })
-          this.#cell(members.source, row, members.column, task.depth + 1)
+          const column = members.columns[task.offset % members.columns.length]
+          const key = members.rows[Math.floor(task.offset / members.columns.length)], row = key === undefined ? undefined : members.source.rows.positionOf(key)
+          if (row === undefined || column === undefined) return refuse('changed_since', 'A source row changed. Start the trace again')
+          if (task.offset + 1 < members.rows.length * members.columns.length) this.#pending.push({ ...task, offset: task.offset + 1 })
+          this.#cell(members.source, row, column, task.depth + 1)
         } else this.#range({ sheet: on, box: { fromRow: task.row, fromColumn: task.column, toRow: task.toRow, toColumn: task.toColumn } }, task.depth)
       }
     }
@@ -106,7 +107,7 @@ class Tracing {
       for (const c of cited) add(c)
       if (isRefusal(members)) { add({ from: members.message, kind: 'calculated' }); return }
       const { info, rows } = members
-      add({ from: `Pivot · ${info.aggregate} of ${info.values ?? ''} · ${rows.length} source rows`, kind: 'calculated' })
+      add({ from: `Pivot · ${info.expression?.name ?? info.aggregate + ' of ' + (info.values ?? '')} · ${rows.length} source rows`, kind: 'calculated' })
       if (rows.length > 0) {
         this.#way.add(id)
         this.#pending.push({ kind: 'end', id }, { kind: 'pivot', sheet: sheet.id, row, column, depth, offset: 0 })
