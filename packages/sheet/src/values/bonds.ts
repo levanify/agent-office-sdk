@@ -17,8 +17,12 @@ export function priceOf(bond: Bond, yearly: number): number {
 }
 const tries = 200, exact = 1e-15
 export function yieldOf(bond: Bond, price: number): number {
-  const { redemption, coupons: { count, frequency } } = bond, { coupon, accrued, wait } = partsOf(bond)
-  if (count === 1) return ((redemption + coupon) / (price + accrued) - 1) * frequency / wait
+  const { redemption, coupons: { count, frequency, basis, previous, maturity, elapsed, length } } = bond
+  if (count === 1) {
+    const period = basis === 2 || basis === 3 ? maturity.serial - previous.serial : length
+    const coupon = 100 * bond.rate / frequency, accrued = coupon * elapsed / period
+    return ((redemption + coupon) / (price + accrued) - 1) * frequency * period / (period - elapsed)
+  }
   let low = -frequency, high = 1
   while (priceOf(bond, high) > price && high < 1e9) high *= 2
   let y = bond.rate > 0 && bond.rate < high ? bond.rate : high / 2
