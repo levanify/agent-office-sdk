@@ -233,7 +233,7 @@ class WorkbookWriter {
       const e = entries.get(s.id), id = e === undefined ? ++last : undefined
       return withAttributes(e ?? element('sheet', { name: s.name }), { name: s.name, ...(id === undefined ? {} : { sheetId: id }), state: s.visibility === 'visible' ? undefined : s.visibility, 'r:id': out.relate(file.workbook, relationOf(file.parts.relations(file.workbook), this.#parts.get(s.id) ?? ''), this.#parts.get(s.id) ?? '') })
     })
-    const listed = this.#own && book.sheets.length === sheets.length && book.sheets.every((s, i) => this.#now.sheets[i]?.id === s.id), changed = !listed || book.sheets.some((s, i) => { const now = this.#now.sheets[i]; return s.name !== now?.name || s.visibility !== now.visibility })
+    const listed = this.#own && book.sheets.length === sheets.length && book.sheets.every((s, i) => this.#now.sheets[i]?.id === s.id), changed = !listed || book.sheets.some((s, i) => { const now = this.#now.sheets[i]; return s.part === undefined || s.name !== now?.name || s.visibility !== now.visibility })
     if (changed) next = replaced(next, ['sheets'], [sliceOf(element('sheets', {}, sheets))], order)
     if (!listed) {
       const ids = new Set(sheets.map((s) => attribute(s, 'r:id')))

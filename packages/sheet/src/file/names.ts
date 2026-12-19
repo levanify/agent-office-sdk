@@ -71,7 +71,8 @@ const fixed = (ref: string): string => ref.replace(/[A-Z]+|\d+/g, (part) => `$${
 const same = (a: Wanted | undefined, b: Wanted): boolean => a !== undefined && a.name === b.name && a.sheet === b.sheet && a.text === b.text && a.hidden === b.hidden && a.note === b.note
 export function writeNames(now: WorkbookReader, before: WorkbookReader, old: readonly Slice[]): readonly Slice[] | undefined {
   const wanted = wantedNames(now), was = wantedNames(before), raw = new Map<string, Slice>()
-  if (wanted.size === was.size && [...wanted].every(([key, w]) => same(was.get(key), w))) return undefined
+  const sameSheets = now.sheets.length === before.sheets.length && now.sheets.every(({ id }, i) => before.sheets[i]?.id === id)
+  if (sameSheets && wanted.size === was.size && [...wanted].every(([key, w]) => same(was.get(key), w))) return undefined
   for (const slice of old) {
     if (slice.name !== 'definedName') continue
     const e = treeOf(slice), local = numberAt(e, 'localSheetId'), key = keyOf(readEscaped(attribute(e, 'name') ?? ''), local === undefined ? undefined : before.sheets[local]?.id)

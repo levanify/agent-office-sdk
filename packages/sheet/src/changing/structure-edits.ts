@@ -1,13 +1,13 @@
 import type { RawEdit } from '@office/core'
 import { writeFormula } from '../calculator/formula-text.ts'
-import { columnLetters, readSpot, writeBox, type Box } from '../model/address.ts'
+import { columnLetters, quotedSheet, readSpot, writeBox, type Box } from '../model/address.ts'
 import { boxIn, cellsIn, span } from '../model/boxes.ts'
 import { shownValue } from '../model/cell.ts'
 import { readAreaName } from '../model/place.ts'
 import { boxAt } from '../model/source-pieces.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
-import type { OpenSheet } from './on-the-rich-workbook.ts'
+import { notCurrentIn, workedOutAgain, type OpenSheet } from './on-the-rich-workbook.ts'
 import { headingText } from './heading-names.ts'
 import type { Random } from './random-edits.ts'
 import { doing, made } from './trying-edits.ts'
@@ -50,15 +50,17 @@ export function structureEdit(random: Random, book: WorkbookReader): RawEdit {
   return pick(said)()
 }
 
-type Kept = 'all' | 'file' | 'both orders'
+type NotCurrent = ReadonlySet<string>
+type Kept = 'all' | 'both orders' | NotCurrent
 const sheetView = (book: WorkbookReader, sheet: SheetReader, kept: Kept): unknown => {
   const { parts } = sheet, spot = (area: Parameters<typeof boxIn>[1]): string => { const box = boxIn(sheet, area); return box === undefined ? 'gone' : writeBox(box) }, spots = (areas: readonly Parameters<typeof boxIn>[1][]): string => areas.map(spot).sort().join(' ')
   const cells = [...sheet.filledRows].flatMap(([key, line]) => [...line].flatMap(([column, cell]) => {
-    const row = sheet.rows.positionOf(key), at = sheet.columns.positionOf(column), shown = kept === 'file' && cell.result !== undefined && cell.result.state !== 'calculated' ? 'not worked out' : shownValue(cell)
+    const row = sheet.rows.positionOf(key), at = sheet.columns.positionOf(column), shown = shownValue(cell)
+    if (row !== undefined && at !== undefined && typeof kept !== 'string' && kept.has(`${quotedSheet(sheet.name)}!${columnLetters(at)}${row}`)) return []
     return row === undefined || at === undefined || shown === null && cell.formula === undefined ? [] : [`${columnLetters(at)}${String(row).padStart(5, '0')} ${JSON.stringify(shown)} ${cell.formula === undefined ? '' : writeFormula(cell.formula, { book, sheet, row, column: at })}`]
   })).sort()
   return {
-    name: sheet.name, cells, merges: spots(parts.merges), links: parts.links.map((l) => `${spot(l.area)} ${l.to}`).sort(), rules: kept === 'both orders' ? [] : parts.formatRules.map((r) => spots(r.areas)).sort(), notes: parts.notes.filter((n) => kept === 'all' || !/until it is calculated again/.test(n.text)).map((n) => `${spot({ fromRow: n.row, toRow: n.row, fromColumn: n.column, toColumn: n.column })} ${n.text}`).sort(),
+    name: sheet.name, cells, merges: spots(parts.merges), links: parts.links.map((l) => `${spot(l.area)} ${l.to}`).sort(), rules: kept === 'both orders' ? [] : parts.formatRules.map((r) => spots(r.areas)).sort(), notes: parts.notes.filter((n) => kept === 'all' || !/until it is calculated again|formula was left out/.test(n.text)).map((n) => `${spot({ fromRow: n.row, toRow: n.row, fromColumn: n.column, toColumn: n.column })} ${n.text}`).sort(),
     tables: parts.tables.map((t) => `${t.name} ${spot(t.area)} ${t.columns.map((c) => `${c.name}:${sheet.columns.positionOf(c.column)}`).join(',')} ${t.filter?.columns.map((c) => sheet.columns.positionOf(c.column)).join(',') ?? ''}`).sort(),
     filter: parts.filter === null ? '' : `${spot(parts.filter.area)} ${parts.filter.columns.map((c) => sheet.columns.positionOf(c.column)).join(',')}`, hidden: [...sheet.rowSizes].flatMap(([key, size]) => (size.hidden === true ? [`${sheet.rows.positionOf(key)}${size.filtered === true && kept === 'all' ? ' by a filter' : ''}`] : [])).sort(),
   }
@@ -73,8 +75,12 @@ function marginView(book: WorkbookReader, kept: Kept): unknown {
     sources: sources.flatMap((s) => (kept === 'both orders' ? shown(s.at, filledOf).map((at) => `${at} ${JSON.stringify({ ...s, id: undefined, at: undefined })}`) : whole(s.at).map((at) => `${at} ${s.id.replace(/(?<=.)x.*$/, '')}`))).sort(),
   }
 }
-export const plainView = (book: WorkbookReader, kept: Kept = 'all'): readonly unknown[] => [...book.sheets.map((sheet) => sheetView(book, sheet, kept)), ...(kept === 'file' ? [] : [marginView(book, kept)])]
+export const plainView = (book: WorkbookReader, kept: Kept = 'all'): readonly unknown[] => [...book.sheets.map((sheet) => sheetView(book, sheet, kept)), ...(typeof kept === 'string' ? [marginView(book, kept)] : [])]
+export function savedAndAgain(file: OpenSheet): { readonly saved: readonly unknown[]; readonly again: readonly unknown[] } {
+  const kept = notCurrentIn(file)
+  return { saved: plainView(file.reader, kept), again: plainView(workedOutAgain(file).reader, kept) }
+}
 export const lostColumns = (book: WorkbookReader): readonly string[] => book.sheets.flatMap((sheet) => tableBoxes(sheet).flatMap(({ table, box }) => table.columns.flatMap(({ name, column }, i) => {
-  const heading = sheet.rows.keyAt(box.fromRow), cell = heading === undefined ? undefined : sheet.cell(heading, column), right = sheet.columns.positionOf(column) === box.fromColumn + i && (!table.headings || headingText(cell) === name)
+  const heading = sheet.rows.keyAt(box.fromRow), cell = heading === undefined ? undefined : sheet.cell(heading, column), right = sheet.columns.positionOf(column) === box.fromColumn + i && (!table.headings || headingText(cell) === name.trim())
   return right ? [] : [`${table.name}[${name}]`]
 })))

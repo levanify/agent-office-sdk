@@ -1,5 +1,8 @@
-import { readWorkbook } from '@office/sheet'
-import { calculated } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
+import { readWorkbook, saveSnapshot, type SheetReader, type WorkbookReader } from '@office/sheet'
+import type { Cell } from '../../../sheet/src/model/cell.ts'
+import type { ColumnKey, RowKey } from '../../../sheet/src/model/ids.ts'
+import { calculatorOf } from '../../../sheet/src/calculator/calculate.ts'
+import { atNine, calculated, openSheet } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
 import { structured } from '../../../sheet/src/changing/structure-edits.ts'
 import { faultsIn, written } from '../../../sheet/src/file/made-file.ts'
 import type { LongRun, Ran } from './frame.ts'
@@ -10,8 +13,16 @@ import type { Turns } from './turns.ts'
 type Runs = (turns: Turns, length: number, start: SheetStart) => SheetRan
 const told = ({ wrong, made, refused, apart }: SheetRan): Ran => ({ wrong, counts: { made, refused, ...(apart === undefined ? {} : { apart }) } })
 const from = (make: () => Uint8Array, runs: Runs) => (): { readonly play: (turns: Turns, chain: { readonly length: number }) => Ran } => { const start = { bytes: make() }; return { play: (turns, { length }) => told(runs(turns, length, start)) } }
+const eachFormula = ({ sheets }: WorkbookReader, see: (at: SheetReader['id'], row: RowKey, column: ColumnKey, cell: Cell) => void): void => { for (const { id, filledRows } of sheets) for (const [row, line] of filledRows) for (const [column, cell] of line) if (cell.formula !== undefined) see(id, row, column, cell) }
+function workedOut(bytes: Uint8Array, title: string): Uint8Array {
+  const { book } = readWorkbook(bytes, { title, zone: 'UTC' })
+  eachFormula(book, (id, row, column) => { book.putResult(id, row, column, { state: 'missing' }) })
+  return calculated(book)
+}
+const drawsLots = (book: WorkbookReader): boolean => { let draws = false; eachFormula(book, (_id, _row, _column, { formula }) => { draws ||= formula?.parts.some((p) => typeof p === 'string' && /\bRAND/i.test(p)) === true }); return draws }
+const countsOn = (book: WorkbookReader): boolean => { const file = openSheet(saveSnapshot(book)); file.settle(atNine); return (calculatorOf(file.reader)?.loops().length ?? 0) > 0 }
 const office = (runs: Runs) => (): { readonly play: (turns: Turns, chain: { readonly seed: number; readonly length: number }) => Ran } => {
-  const files = new OfficeFiles('xlsx', (bytes, title): SheetStart => { const { book } = readWorkbook(bytes, { title, zone: 'UTC' }); return { bytes: calculated(book), faults: faultsIn(written(book).bytes) } })
+  const files = new OfficeFiles('xlsx', (bytes, title): SheetStart | undefined => { const { book } = readWorkbook(bytes, { title, zone: 'UTC' }); return drawsLots(book) || countsOn(book) ? undefined : { bytes: workedOut(bytes, title), faults: faultsIn(written(book).bytes) } })
   return { play: (turns, { seed, length }) => { const { name, opened } = files.for(seed); turns.say(name); return told(runs(turns, length, opened)) } }
 }
 const rich = (): Uint8Array => calculated(), tables = (): Uint8Array => structured().save()

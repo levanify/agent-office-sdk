@@ -1,10 +1,10 @@
 import type { RawEdit } from '@office/core'
 import { describe, expect, it } from 'vitest'
 import { everyEdit } from './every-edit.data.ts'
-import { atNine, calculated, contextOf, done, faultsOf, openSheet, shown, workedOutAgain, type OpenSheet } from './on-the-rich-workbook.ts'
+import { atNine, calculated, contextOf, done, faultsOf, openSheet, shown, type OpenSheet } from './on-the-rich-workbook.ts'
 import { randomFrom } from './random-edits.ts'
 import { lostElsewhere, newOverlaps, unsaidWrites } from './really-written.ts'
-import { lostColumns, plainView, structured, structureEdit } from './structure-edits.ts'
+import { lostColumns, plainView, savedAndAgain, structured, structureEdit } from './structure-edits.ts'
 
 const start = structured().save(), chains = 12, long = 30
 const request = (file: OpenSheet, edit: RawEdit, author: string): ReturnType<OpenSheet['request']> => file.request([edit], contextOf(author, `${author.replace('_', '')}x`), atNine)
@@ -19,7 +19,8 @@ describe('random changes to tables, merged cells, filters and totals', () => {
       if ('refusal' in result) { expect(plainView(file.reader)).toEqual(before); continue }
       made++
       expect([lostColumns(file.reader), faultsOf(file)], JSON.stringify(edit)).toEqual([[], []])
-      expect(plainView(workedOutAgain(file).reader, 'file'), JSON.stringify(edit)).toEqual(plainView(file.reader, 'file'))
+      const { saved, again } = savedAndAgain(file)
+      expect(again, JSON.stringify(edit)).toEqual(saved)
     }
   }, 120_000)
   for (let seed = 1; seed <= chains; seed++) it(`E03 S01 an edit writes only what it names and what it says it touches (${seed} of ${chains})`, () => {

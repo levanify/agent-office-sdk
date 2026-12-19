@@ -17,7 +17,8 @@ type Spot = readonly [RowKey, ColumnKey]
 const looked = 40, further = 60, grows: ReadonlySet<string> = new Set(['setCells', 'copyCells', 'fillCells', 'linkTo', 'setHyperlink', 'insertRows', 'insertColumns'])
 const namesByContent: ReadonlySet<string> = new Set(['replaceText', 'updateLinks', 'setOutsideLinks'])
 const constant = (cell: Cell | undefined): unknown => (cell === undefined || cell.spilledFrom !== undefined ? null : cell.formula === undefined ? cell.typed : 'a formula')
-const different = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) !== JSON.stringify(b ?? null)
+const byName = (_: string, value: unknown): unknown => (typeof value !== 'object' || value === null || Array.isArray(value) ? value : Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1))))
+const different = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null, byName) !== JSON.stringify(b ?? null, byName)
 const named = (sheet: SheetReader, [row, column]: Spot): string => `${sheet.name}!${columnLetters(sheet.columns.positionOf(column) ?? 0)}${sheet.rows.positionOf(row) ?? 0}`
 const keysIn = (sheet: SheetReader, box: Box | undefined): readonly Spot[] => {
   const spots: Spot[] = []

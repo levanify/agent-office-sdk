@@ -7,6 +7,7 @@ export interface Relation { readonly id: string; readonly type: string; readonly
 export class NotAnOfficeFile extends Error {}
 
 const limits = { unpacked: 500_000_000, files: 20_000 } as const
+const partName = (name: string): string => name.replaceAll('\\', '/').replace(/^\/+/, '')
 const leadsOut = (path: string): boolean => path.split('/').includes('..') || path === '__proto__' || path.includes('\u0000')
 const folderOf = (path: string): string => path.slice(0, path.lastIndexOf('/') + 1)
 export const relationsPath = (path: string): string => `${folderOf(path)}_rels/${path.slice(path.lastIndexOf('/') + 1)}.rels`
@@ -31,7 +32,7 @@ function wide(bytes: Uint8Array): string {
   return parts.join('')
 }
 
-const typesPath = '[Content_Types].xml', typesSpace = 'http://schemas.openxmlformats.org/package/2006/content-types', bare = (name: string): string => name.slice(name.indexOf(':') + 1)
+const relationsType = 'application/vnd.openxmlformats-package.relationships+xml', typesPath = '[Content_Types].xml', typesSpace = 'http://schemas.openxmlformats.org/package/2006/content-types', bare = (name: string): string => name.slice(name.indexOf(':') + 1)
 const withoutPrefix = (types: Element): Element => (types.name.includes(':') ? { ...types, name: bare(types.name), attributes: { xmlns: typesSpace }, children: types.children.map((t) => (typeof t === 'string' ? t : { ...t, name: bare(t.name) })) } : types)
 
 export class OfficePackage {
@@ -41,6 +42,7 @@ export class OfficePackage {
 
   static open(bytes: Uint8Array): OfficePackage {
     if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new NotAnOfficeFile(bytes[0] === 0xd0 ? 'This is an old or a locked Office file. Save it as a current one without a password' : 'This is not an Office file')
+    const names = new Set<string>()
     let size = 0, count = 0
     const unpacked = (): ReturnType<typeof unzipSync> => {
       try {
@@ -48,13 +50,16 @@ export class OfficePackage {
           size += file.originalSize
           count++
           if (size > limits.unpacked || count > limits.files) throw new NotAnOfficeFile('This file is too large when it is unpacked')
+          const name = partName(file.name).toLowerCase()
+          if (names.has(name)) throw new NotAnOfficeFile(`This file is damaged. It has two parts with the name ${partName(file.name)}`)
+          names.add(name)
           return false
         } })
         return unzipSync(bytes, { filter: (file) => !file.name.endsWith('/') })
       } catch (error) { throw error instanceof NotAnOfficeFile ? error : new NotAnOfficeFile('This file is damaged and cannot be unpacked', { cause: error }) }
     }
     const files = unpacked()
-    const parts = new Map(Object.entries(files).flatMap(([name, data]) => { const path = name.replaceAll('\\', '/').replace(/^\/+/, ''); return leadsOut(path) ? [] : [[path, data]] }))
+    const parts = new Map(Object.entries(files).flatMap(([name, data]) => { const path = partName(name); return leadsOut(path) ? [] : [[path, data]] }))
     if (!parts.has(typesPath)) throw new NotAnOfficeFile('This is not an Office file')
     return new OfficePackage(parts)
   }
@@ -102,19 +107,20 @@ export class OfficePackage {
     if (contentType !== undefined) this.#declare(path, contentType)
   }
   remove(path: string): void {
+    this.#drop(relationsPath(path))
+    this.#drop(path)
+  }
+  #drop(path: string): void {
     this.#parts.delete(path)
     this.#trees.delete(path)
-    const own = relationsPath(path)
-    this.#parts.delete(own)
-    this.#trees.delete(own)
-    const types = this.xml(typesPath)
-    if (types !== undefined) this.setXml(typesPath, { ...types, children: types.children.filter((t) => typeof t === 'string' || t.attributes['PartName'] !== `/${path}`) })
+    const types = this.xml(typesPath), said = types?.children.filter((t) => typeof t === 'string' || t.attributes['PartName'] !== `/${path}`)
+    if (types !== undefined && said !== undefined && said.length < types.children.length) this.setXml(typesPath, { ...types, children: said })
   }
   setRelations(path: string, relations: readonly Relation[]): void {
     const own = relationsPath(path)
-    if (relations.length === 0) { this.#parts.delete(own); this.#trees.delete(own); return }
+    if (relations.length === 0) { this.#drop(own); return }
     this.setXml(own, element('Relationships', { xmlns: 'http://schemas.openxmlformats.org/package/2006/relationships' }, relations.map((r) =>
-      element('Relationship', { Id: r.id, Type: r.type, Target: r.external ? r.target : path === '' ? r.target : relativePath(path, r.target), TargetMode: r.external ? 'External' : undefined }))))
+      element('Relationship', { Id: r.id, Type: r.type, Target: r.external ? r.target : path === '' ? r.target : relativePath(path, r.target), TargetMode: r.external ? 'External' : undefined }))), this.contentType(own) === undefined ? relationsType : undefined)
   }
   relate(path: string, type: string, target: string, external = false): string {
     const now = this.relations(path), same = now.find((r) => r.type === type && r.target === target && r.external === external)

@@ -1,5 +1,6 @@
 import { Address, ArtifactId, OpenArtifact, type Context, type LinkedRange, type Recorded } from '@office/core'
 import { faultsIn, formulaAt, madeFile, opened, reopened, rewritten, valueAt, written, type FileText } from '../file/made-file.ts'
+import { whatLeaves } from '../file/what-leaves.ts'
 import { openSnapshot, saveSnapshot } from '../file/snapshot.ts'
 import type { Workbook } from '../model/open-workbook.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
@@ -35,6 +36,7 @@ export const again = (file: OpenSheet): OpenSheet => openSheet(calculated(reopen
 const otherQuotes = (text: string): string => text.replace(/<[\w:]+\s[^<>]*>/g, (tag) => (tag.includes("'") ? tag : tag.replaceAll('"', "'")))
 const withoutResults = (text: string): string => text.replace(/(<\/f>|<f [^<>]*\/>)<v>[^<]*<\/v>/g, '$1')
 export const workedOutAgain = (file: OpenSheet): OpenSheet => openSheet(calculated(opened(rewritten(written(file.reader).bytes, (text) => otherQuotes(withoutResults(text))))))
+export const notCurrentIn = (file: OpenSheet): ReadonlySet<string> => new Set(whatLeaves(file.reader, 'full').notCurrent.map((c) => c.place))
 export const faultsOf = (file: OpenSheet): readonly string[] => faultsIn(written(file.reader).bytes)
 export const shown = (file: OpenSheet, addresses: string): readonly unknown[] => { const book = openSnapshot(file.save()); return addresses.split(' ').map((a) => valueAt(book, a)) }
 export const formulas = (file: OpenSheet, addresses: string): readonly unknown[] => { const book = openSnapshot(file.save()); return addresses.split(' ').map((a) => formulaAt(book, a)) }

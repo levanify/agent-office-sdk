@@ -62,10 +62,11 @@ export function tried(type: Served, { before, ours, theirs }: Pair, random: Rand
   const [old, mine, its] = [start, alone, branch].map(seen), outcome = merged(main, branch, ({ sides: { choices } }) => choices[random(choices.length)] ?? 'draft')
   if (JSON.stringify([...seen(main)]) !== JSON.stringify([...mine ?? []]) || alone.held.file.differences(main.held.file.save()).length > 0) faults.push('looking at the merge changed the file')
   if (outcome.pieces.length > 0) main.takes(outcome.pieces.map((p) => p.edit))
+  const isAbout = ({ found: { at } }: Answered, key: Place): boolean => at !== undefined && [start, alone, branch].some(({ held: { file } }) => file.clashes([{ writes: key, what: 'content' }], [{ uses: at, what: 'content' }]))
   const now = seen(main), afresh = fullyCalculated(type, main)
   for (const { at, value, isFormula } of now.values()) if (isFormula && !isNear(afresh.get(at), value)) faults.push(`${at} shows ${String(value)}, and a full calculation gives ${String(afresh.get(at))}`)
   for (const key of new Set([old, mine, its, now].flatMap((m) => [...m?.keys() ?? []]))) {
-    const [b, m, d, r] = [old, mine, its, now].map((map) => map?.get(key)), spots = [m?.at, d?.at, b?.at, r?.at, ...[alone, branch].map(({ held }) => held.file.shownAt(key))], over = outcome.answers.filter((a) => spots.some((at) => covers(a, at)))
+    const [b, m, d, r] = [old, mine, its, now].map((map) => map?.get(key)), spots = [m?.at, d?.at, b?.at, r?.at, ...[alone, branch].map(({ held }) => held.file.shownAt(key))], over = outcome.answers.filter((a) => spots.some((at) => covers(a, at)) || isAbout(a, key))
     const told = `${over.length === 0 ? 'nobody was told' : 'told otherwise'}, ${r?.at ?? m?.at ?? d?.at ?? key}: before ${b?.content ?? 'nothing'}, main ${m?.content ?? 'nothing'}, draft ${d?.content ?? 'nothing'}, merged ${r?.content ?? 'nothing'}`
     const isMovedAway = b === undefined && m === undefined && r === undefined && [...old ?? []].some(([was, { content }]) => content === d?.content && mine?.has(was) === false)
     if (!isMovedAway && !wantedAt(over, { b, m, d, r }).includes(r?.content)) faults.push(told)

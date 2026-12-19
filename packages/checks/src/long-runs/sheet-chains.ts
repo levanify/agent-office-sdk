@@ -1,9 +1,9 @@
 import type { RawEdit, Recorded, StoredEdit } from '@office/core'
-import { atNine, contextOf, copyOf, openSheet, workedOutAgain, type OpenSheet } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
+import { atNine, contextOf, copyOf, openSheet, type OpenSheet } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
 import { randomEdit, type Random } from '../../../sheet/src/changing/random-edits.ts'
 import { lostElsewhere, newOverlaps, unsaidWrites } from '../../../sheet/src/changing/really-written.ts'
 import { stateText } from '../../../sheet/src/changing/state-text.ts'
-import { lostColumns, plainView, structureEdit } from '../../../sheet/src/changing/structure-edits.ts'
+import { lostColumns, plainView, savedAndAgain, structureEdit } from '../../../sheet/src/changing/structure-edits.ts'
 import { faultsIn, sameFile, written } from '../../../sheet/src/file/made-file.ts'
 import { layoutIn, layoutOf, type SheetLayout } from '../../../sheet/src/model/meaning.ts'
 import type { Turns } from './turns.ts'
@@ -22,18 +22,19 @@ export function firstDifference(a: string, b: string): string {
 const layoutText = ({ blocks, labels, kinds, units }: SheetLayout): string => text([blocks, labels, [...units], [...kinds].filter(([, kind]) => kind !== 'blank').sort(([a], [b]) => a - b)])
 const layouts = (file: OpenSheet, how: typeof layoutOf): string => text(file.reader.sheets.map((sheet) => layoutText(how(file.reader, sheet))))
 const whole = (file: OpenSheet): string => stateText(file.reader), undone = (file: OpenSheet): string => stateText(file.reader, file.reader.calculation.loops ? 'none' : 'trusted')
+const copied = (fault: string): string => fault.replace(/\d+(?=\.(?:xml|rels))/g, '')
 function savedWrong(file: OpenSheet, known: ReadonlySet<string>): string | undefined {
-  const faults = faultsIn(written(file.reader).bytes).filter((fault) => !known.has(fault)), lost = lostColumns(file.reader)
+  const faults = faultsIn(written(file.reader).bytes).filter((fault) => !known.has(copied(fault))), lost = lostColumns(file.reader)
   if (faults.length > 0) return `The saved file has faults: ${faults.slice(0, 3).join('. ')}`
   return lost.length > 0 ? `A table lost its heading: ${lost.join(', ')}` : undefined
 }
 function openedWrong(file: OpenSheet): string | undefined {
-  const [again, here] = [workedOutAgain(file), file].map((f) => text(plainView(f.reader, 'file')))
-  return again === here ? undefined : `Saved and opened again, it is different: ${firstDifference(here ?? '', again ?? '')}`
+  const views = savedAndAgain(file), here = text(views.saved), again = text(views.again)
+  return again === here ? undefined : `Saved and opened again, it is different: ${firstDifference(here, again)}`
 }
 
 export function runUndoChain(turns: Turns, length: number, start: SheetStart): SheetRan {
-  const random = randomOver(turns), file = openSheet(start.bytes), copy = openSheet(start.bytes), known = new Set(start.faults), steps: Step[] = [], first = undone(file)
+  const random = randomOver(turns), file = openSheet(start.bytes), copy = openSheet(start.bytes), known = new Set(start.faults?.map(copied)), steps: Step[] = [], first = undone(file)
   let made = 0, refused = 0
   const takeBack = (): string | undefined => {
     const last = steps.pop()
@@ -73,7 +74,7 @@ export function runUndoChain(turns: Turns, length: number, start: SheetStart): S
 
 const asked = (file: OpenSheet, edit: RawEdit, author: string, step: number): Recorded | undefined => { const done = file.request([edit], contextOf(author, `${author.replace('_', '')}s${step}x`), atNine); return 'refusal' in done ? undefined : done }
 export function runStructureChain(turns: Turns, length: number, start: SheetStart): SheetRan {
-  const random = randomOver(turns), file = openSheet(start.bytes), known = new Set(start.faults)
+  const random = randomOver(turns), file = openSheet(start.bytes), known = new Set(start.faults?.map(copied))
   let made = 0, refused = 0
   const wrong = (why: string): SheetRan => ({ made, refused, wrong: why })
   for (const step of turns.steps(length)) {
