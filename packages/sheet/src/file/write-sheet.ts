@@ -1,3 +1,4 @@
+import { writeScenarios } from './scenarios.ts'
 import { attribute, element, elementsOf, namespaceOf, orderOf, tagEnd, withAttributes, type Element } from '@office/ooxml'
 import { protections } from '../model/sheet-parts.ts'
 import { columnRuns, writeColumnSizes } from './column-sizes.ts'
@@ -35,6 +36,7 @@ export function writeSheet({ now, before, sliced, cells, looks, links }: SheetCh
   when(({ sheet }) => ({ ...sheet.parts.view, tabColour: undefined }), 'sheetViews', (old) => writeSheetViews(now, old))
   when((view) => [view.sheet.parts.standardWidth, view.sheet.parts.standardHeight, outlineLevels(view)], 'sheetFormatPr', (old) => writeSheetFormat(now, old, before))
   when(columnRuns, 'cols', () => writeColumnSizes(now).map((cols) => ({ ...cols, children: elementsOf(cols).map((c) => (c.attributes['style'] === undefined ? c : withAttributes(c, { style: looks.number(Number(c.attributes['style'])) }))) })))
+  when(writeScenarios, 'scenarios', () => writeScenarios(now))
   when(({ sheet }) => sheet.parts.protection, 'sheetProtection', (old) => writeProtection(now.sheet.parts.protection, protections, old))
   when((view) => (view.sheet.parts.filter === null ? null : writeFilter(view.sheet.parts.filter, view) ?? null), 'autoFilter', () => { const { filter } = now.sheet.parts, written = filter === null ? undefined : writeFilter(filter, now); return written === undefined ? [] : [written] })
   when(writeMerges, 'mergeCells', () => writeMerges(now))

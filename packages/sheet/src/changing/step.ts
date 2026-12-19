@@ -4,7 +4,7 @@ import { Comment, Link, Source } from '@office/draw'
 import { Area, Result, RichText, Scalar, StoredFormula } from '../model/cell.ts'
 import { runsOf } from '../model/axis.ts'
 import { ColumnKey, Index, RowKey, SheetId } from '../model/ids.ts'
-import { CellLink, Drawing, Filter, FormatRule, InputRule, Note, Pivot, Page, Protection, SheetParts, Sparkline, Table, View } from '../model/sheet-parts.ts'
+import { CellLink, Drawing, Filter, FormatRule, InputRule, Note, Scenario, Pivot, Page, Protection, SheetParts, Sparkline, Table, View } from '../model/sheet-parts.ts'
 import { CellStyle } from '../model/style.ts'
 import { wentFields } from './went.ts'
 import { Calculation, DefinedName, OutsideBook, visibilities } from '../model/workbook.ts'
@@ -36,7 +36,7 @@ export const Step = z.lazy(() => z.discriminatedUnion('do', [
   record({ do: z.literal('columnsOut'), sheet: SheetId, columns: runsOf(ColumnKey), fill: runsOf(ColumnKey), forget: z.boolean() }),
   record({ do: z.literal('rowSizes'), sheet: SheetId, items: listOf(record({ row: RowKey, from: SizeWas.optional(), to: SizeWas.optional() })) }),
   record({ do: z.literal('columnSizes'), sheet: SheetId, items: listOf(record({ column: ColumnKey, from: SizeWas.optional(), to: SizeWas.optional() })) }),
-  items('merges', Area), items('links', CellLink), items('inputRules', InputRule), items('formatRules', FormatRule), items('tables', Table), items('pivots', Pivot), items('notes', Note), items('drawings', Drawing), items('sparklines', Sparkline),
+  items('merges', Area), items('links', CellLink), items('inputRules', InputRule), items('formatRules', FormatRule), items('tables', Table), items('scenarios', Scenario), items('pivots', Pivot), items('notes', Note), items('drawings', Drawing), items('sparklines', Sparkline),
   one('filter', Filter.nullable()), one('view', View), one('page', Page), one('protection', Protection.nullable()), one('standard', Standard), one('self', Self),
   record({ do: z.literal('sheetIn'), sheet: SheetWhole, after: SheetId.nullable() }),
   record({ do: z.literal('sheetOut'), sheet: SheetId }),

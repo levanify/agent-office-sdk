@@ -7,6 +7,7 @@ import { totalKinds } from '../changing/table-shape.ts'
 import { CellsEntry, chosenCells } from './cells-entry.tsx'
 import { dataBox, hasHeadings, withSheet } from './command-edits.ts'
 import { useEditAsOpened, type Open } from './panel-fields.tsx'
+import { ScenarioPanel } from './scenario-panel.tsx'
 import { PivotPanel } from './pivot-panel.tsx'
 import { removeTable, setTable } from './raw-edits.ts'
 import { isInside, isOneCell } from './states/choosing.ts'
@@ -39,6 +40,7 @@ export function TablesPanel({ view }: Open): ReactNode {
   return <>
     {making ? <NewTable view={view} onDone={() => { setMaking(false) }} /> : here === undefined ? <div className="ao-panel-part"><Press says="Make a table of these cells" look="plain" off={off} onPress={() => { setMaking(true) }} /></div> : <OneTable key={here.table.id} view={view} table={here.table} cells={here.cells} off={off} />}
     <PivotPanel view={view} />
+    <ScenarioPanel key={on} view={view} />
     {tables.length === 0 ? <Empty>No tables yet. A table grows as you type below it, and formulas can use its headings</Empty> : <Part title="In this file"><ul className="ao-list">{tables.map(({ table, box, sheet, sheetName, cells }) => <li key={table.id} className="ao-listed"><button type="button" className="ao-jump" disabled={box === undefined} onClick={() => { if (box !== undefined) view.goTo(sheet, { from: { row: box.fromRow, column: box.fromColumn }, to: { row: box.toRow, column: box.toColumn }, whole: 'cells' }) }}><b>{table.name}</b><span>{sheetName} {cells}</span></button><IconPress says={`Turn ${table.name} into plain cells`} icon="bin" off={off} onPress={() => { view.edit([removeTable(table.name)], 'Turn a table into plain cells') }} /></li>)}</ul></Part>}
   </>
 }

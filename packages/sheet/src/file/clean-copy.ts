@@ -56,7 +56,7 @@ function cleanParts(sheet: SheetReader, book: WorkbookReader, reads: FormulaRead
   const { parts } = sheet, outside = (f: StoredFormula | undefined): boolean => f !== undefined && reads.of(loadFormula(f), sheet).outside
   const tables = parts.tables.map((t) => Table.parse({ ...t, part: undefined, filter: t.filter === undefined ? undefined : { ...t.filter, kept: undefined }, columns: t.columns.map((c) => ({ ...c, formula: formulas && !outside(c.formula) ? c.formula : undefined, totalFormula: formulas && !outside(c.totalFormula) ? c.totalFormula : undefined })) }))
   return {
-    ...parts, notes: [], tables, filter: parts.filter === null ? null : { area: parts.filter.area, columns: parts.filter.columns }, protection: parts.protection === null ? null : { allowed: parts.protection.allowed },
+    ...parts, scenarios: undefined, foreignScenarios: undefined, notes: [], tables, filter: parts.filter === null ? null : { area: parts.filter.area, columns: parts.filter.columns }, protection: parts.protection === null ? null : { allowed: parts.protection.allowed },
     links: parts.links.filter((l) => l.inside || mayOpen(l.to)), drawings: parts.drawings.filter((d) => !isHiddenDrawing(d)).flatMap((d) => cleanDrawing(d, book, pictures)), sparklines: parts.sparklines.filter((s) => !outside(s.source)),
     inputRules: parts.inputRules.filter((r) => !outside(r.first) && !outside(r.second)).map((r) => InputRule.parse(r)),
     formatRules: parts.formatRules.filter((r) => !r.formulas.some(outside) && !r.stops.some((s) => outside(s.value))).map((r) => FormatRule.parse({ ...r, kept: undefined })),

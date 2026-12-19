@@ -1,3 +1,4 @@
+import { scenarioProblem } from './scenarios.ts'
 import type { PictureCutter } from '@office/draw'
 import { fileFormats, refuse, type Refusal } from '@office/core'
 import { BrokenXml, bytesOfText, NotAnOfficeFile } from '@office/ooxml'
@@ -34,6 +35,8 @@ const listed = (all: readonly NotCurrent[], only?: SheetId): Left['notCurrent'] 
 
 export function leaveAsOffice(book: WorkbookReader, copy: Copy, now: string, cut?: PictureCutter, title?: string): Left | Refusal {
   if (copy === 'full' || copy === 'refresh') for (const sheet of book.sheets) {
+    const problem = scenarioProblem(sheet)
+    if (problem !== undefined) return refuse('unsupported', problem)
     for (const pivot of pivotsOn(book, sheet)) {
       if (pivot.state !== 'current') return refuse('unconfirmed', `Refresh or remove the pivot at ${pivot.at} before exporting, or choose a numbers-only copy`)
       if (pivot.nativeProblem !== undefined) return refuse('unsupported', `Cannot save a native pivot at ${pivot.at}. ${pivot.nativeProblem}. Choose a numbers-only copy to keep the displayed values`)

@@ -14,7 +14,7 @@ function areasBack(step: Step): readonly Area[] {
     case 'inputRules': case 'formatRules': return step.items.flatMap(({ to }) => to?.areas ?? [])
     case 'sparklines': return step.items.flatMap(({ to }) => to?.at ?? [])
     case 'notes': return step.items.flatMap(({ to }) => (to === undefined ? [] : [{ fromRow: to.row, toRow: to.row, fromColumn: to.column, toColumn: to.column }]))
-    case 'calculation': case 'cells': case 'citedLinks': case 'columnSizes': case 'columnsIn': case 'columnsOut': case 'comments': case 'drawings': case 'filter': case 'kept': case 'names': case 'outside': case 'page': case 'protection': case 'results': case 'rowSizes': case 'rowsIn': case 'rowsOut': case 'self': case 'sheetIn': case 'sheetMoved': case 'sheetOut': case 'sources': case 'standard': case 'title': case 'view': case 'went':
+    case 'scenarios': case 'calculation': case 'cells': case 'citedLinks': case 'columnSizes': case 'columnsIn': case 'columnsOut': case 'comments': case 'drawings': case 'filter': case 'kept': case 'names': case 'outside': case 'page': case 'protection': case 'results': case 'rowSizes': case 'rowsIn': case 'rowsOut': case 'self': case 'sheetIn': case 'sheetMoved': case 'sheetOut': case 'sources': case 'standard': case 'title': case 'view': case 'went':
       return []
   }
 }

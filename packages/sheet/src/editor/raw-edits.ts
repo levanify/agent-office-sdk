@@ -51,6 +51,7 @@ export const goalSeek = (result: string, wanted: number, input: string): RawEdit
 export const setConditionalFormats = (to: To): RawEdit => ({ edit: 'setConditionalFormats', ...to })
 export const setInputRule = (to: To): RawEdit => ({ edit: 'setInputRule', ...to })
 export const setSensitivityTable = (to: To): RawEdit => ({ edit: 'setSensitivityTable', ...to })
+export const setScenario = (to: To): RawEdit => ({ edit: 'setScenario', ...to })
 export const setPivot = (to: To): RawEdit => ({ edit: 'setPivot', ...to })
 export const setTable = (to: To): RawEdit => ({ edit: 'setTable', ...to })
 export const removeTable = (table: string): RawEdit => ({ edit: 'removeTable', table })

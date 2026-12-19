@@ -78,7 +78,12 @@ export const Pivot = record({
 })
 export type Pivot = z.infer<typeof Pivot>
 
+const ScenarioInput = record({ row: RowKey, column: ColumnKey, value: z.union([Amount, UserText, z.boolean(), z.null()]) })
+export const Scenario = record({ name: UserText, inputs: listOf(ScenarioInput) })
+export type Scenario = z.infer<typeof Scenario>
+
 export const SheetParts = record({
+  scenarios: listOf(Scenario).optional(), foreignScenarios: z.boolean().optional(),
   merges: listOf(Area), links: listOf(CellLink), inputRules: listOf(InputRule), formatRules: listOf(FormatRule), tables: listOf(Table), pivots: listOf(Pivot).optional(), filter: Filter.nullable(),
   notes: listOf(Note), view: View, page: Page, protection: Protection.nullable(), drawings: listOf(Drawing), sparklines: listOf(Sparkline),
   standardWidth: Amount, standardHeight: Amount, oldFormulaRules: z.boolean().optional(),

@@ -27,6 +27,7 @@ import { setConditionalFormats } from './edits/data/set-conditional-formats.ts'
 import { setFilter } from './edits/data/set-filter.ts'
 import { setInputRule } from './edits/data/set-input-rule.ts'
 import { setOutsideLinks } from './edits/data/set-outside-links.ts'
+import { setScenario } from './edits/data/set-scenario.ts'
 import { setSensitivityTable } from './edits/data/set-sensitivity-table.ts'
 import { sort } from './edits/data/sort.ts'
 import { rename } from './edits/file/rename.ts'
@@ -61,7 +62,7 @@ import type { Workbook } from './model/open-workbook.ts'
 import type { WorkbookReader } from './model/workbook.ts'
 
 const registered = () => [
-    confirmResults, goalSeek, recalculate, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, replaceText, setHyperlink, setNote, setReferences,
+    confirmResults, goalSeek, recalculate, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setScenario, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, replaceText, setHyperlink, setNote, setReferences,
     deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, linkTo, updateLinks, deleteName, setName, deleteRows,
     insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, setPivot, addComment,
     replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet,
@@ -109,5 +110,6 @@ export { valueAt, type ValueAt } from './read/values-at.ts'
 
 export const workbooks = new WorkbookFactory<WorkbookEdit>(sheet)
 export type { PivotPage, PivotRow, PivotRows } from './read/pivot-rows.ts'
+export type { ScenarioInfo } from './model/scenario-status.ts'
 export type { PivotInfo } from './model/pivot-status.ts'
 export type { WorkbookEvent, WorkbookHost, WorkbookRange, WorkbookSession } from './sdk/workbook-session.ts'

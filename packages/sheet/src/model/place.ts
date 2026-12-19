@@ -12,6 +12,7 @@ export function areaName(sheet: SheetId, area: Area, whole: Whole = 'cells'): st
   return `${sheet}/${rows}/${columns}`
 }
 export const placeOfArea = (sheet: SheetId, area: Area, whole: Whole = 'cells'): Place => placeFrom(areaName(sheet, area, whole))
+export const placeOfScenarios = (sheet: SheetId): Place => placeFrom(sheet + '/scenarios')
 export const placeOfCell = (sheet: SheetId, row: RowKey, column: ColumnKey): Place => placeOfArea(sheet, { fromRow: row, toRow: row, fromColumn: column, toColumn: column })
 export const placeFromCorner = (sheet: SheetId, { toRow, toColumn }: Area, whole: Whole = 'cells'): Place => placeFrom(`${sheet}/${whole === 'columns' ? '*' : `${fromEdge}${rowName(toRow)}`}/${whole === 'rows' ? '*' : `${fromEdge}${columnName(toColumn)}`}`)
 export const placeOfRows = (sheet: SheetId, from: RowKey, to: RowKey = from): Place => placeFrom(`${sheet}/${rowName(from)}:${rowName(to)}/*`)

@@ -1,3 +1,4 @@
+import { readScenarios } from './scenarios.ts'
 import { digitOf } from '../model/column-width.ts'
 import { addAll } from '../model/extremes.ts'
 import { Margin, type Comment } from '@office/draw'
@@ -85,6 +86,7 @@ export function readPackage(parts: OfficePackage, options: ReadOptions, original
     slices.set(sheet.id, sliced)
     for (const comment of readParts(file, sliced, sheet, i + 1, { formulas, names, styles, theme, people })) comments.push(comment)
     if (sliced.open.includes('<worksheet')) readCells(text, sheet, source)
+    if (sheet.parts.foreignScenarios === true) inside.push(sheet.part + ' scenarios')
     addAll(inside, unknownInSheet(sheet.part, sliced))
   }
   const unreadable = [...formulas.unreadable].map(([name, count]) => `${name}: ${count} formulas that cannot be read`)
@@ -105,11 +107,11 @@ function readParts(file: OpenedFile, sliced: Sliced, sheet: Sheet, number: numbe
   readColumnSizes(source)
   const notes = noted === undefined ? undefined : file.tree(noted), said = threads === undefined ? undefined : file.tree(threads), drawn = drawing === undefined ? undefined : file.text(drawing)
   const parts = SheetParts.parse({
-    merges: readMerges(source), links: readLinks(source, file.parts.relations(path)), inputRules: readInputRules(source), formatRules: readFormatRules(source), tables: sheet.parts.tables, filter: readFilter(source.one('autoFilter')) ?? null,
+    ...readScenarios(source), merges: readMerges(source), links: readLinks(source, file.parts.relations(path)), inputRules: readInputRules(source), formatRules: readFormatRules(source), tables: sheet.parts.tables, filter: readFilter(source.one('autoFilter')) ?? null,
     notes: notes === undefined ? [] : readNotes(notes, theme), view: readView(source), page: readPage(source, names.print.get(sheet.id) ?? { areas: [], rows: undefined, columns: undefined }), protection: readProtection(source, protections, keptXml),
     drawings: withPreviews(file, path, drawn === undefined || drawing === undefined ? [] : readDrawings(drawn, file.parts.relations(drawing), number), number), sparklines: readSparklines(source), ...readSizes(source, digitOf((styles.styles[0] ?? plainStyle()).font)), ...given('oldFormulaRules', usesOldRules(source)),
   })
-  for (const name of ['merges', 'links', 'inputRules', 'formatRules', 'filter', 'notes', 'view', 'page', 'protection', 'drawings', 'sparklines', 'standardWidth', 'standardHeight', 'oldFormulaRules'] as const) sheet.putPart(name, parts[name])
+  for (const name of ['scenarios', 'foreignScenarios', 'merges', 'links', 'inputRules', 'formatRules', 'filter', 'notes', 'view', 'page', 'protection', 'drawings', 'sparklines', 'standardWidth', 'standardHeight', 'oldFormulaRules'] as const) sheet.putPart(name, parts[name])
   return said === undefined ? [] : readThreads(said, sheet.id, people)
 }
 function outsideBook(file: OpenedFile, part: string | undefined, number: number): OutsideBook {

@@ -6,6 +6,7 @@ import { headingsAbove, layoutIn } from '../model/meaning.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { cornerUnder } from '../model/sheet-grid.ts'
+import { scenariosOn } from '../model/scenario-status.ts'
 import { pivotsOn } from '../model/pivot-status.ts'
 import { writeFormula, loadFormula } from '../calculator/formula-text.ts'
 import { chartWords } from './chart-words.ts'
@@ -37,7 +38,10 @@ function ofSheet(book: WorkbookReader, sheet: SheetReader): readonly OutlineEntr
   const pivots = pivotsOn(book, sheet).map(({ at, state, source, rows, columns, aggregate, values, rowDates, columnDates, rowOrder, chart, expression, filtersFrom, filter, showAs, dateWindow }) => ({
     place: at, title: shorter(`Pivot · ${state} · ${source ?? 'Missing source'}${filtersFrom === undefined ? '' : ' · filters from ' + filtersFrom}${chart === undefined ? '' : ' · chart ' + chart}${expression === undefined ? '' : ' · ' + expression.name + ' (' + expression.scope + ') ' + expression.formula}${showAs === undefined ? '' : ' · ' + showAs}${dateWindow === undefined ? '' : ' · ' + dateWindow.field + ' ' + dateWindow.from + ' to ' + dateWindow.through}${filter === undefined ? '' : ' · ' + filter.field + ' in ' + JSON.stringify(filter.members)} · ${aggregate} of ${values ?? '?'} by ${rows ?? '?'} and ${columns ?? '?'}${rowDates === undefined ? '' : ' · rows by ' + rowDates}${columnDates === undefined ? '' : ' · columns by ' + columnDates}${rowOrder === undefined ? '' : ' · ' + rowOrder + ' first'}`),
   }))
-  return [whole, ...blocks, ...tables, ...pivots, ...drawings]
+  const cases = scenariosOn(sheet).flatMap((scenario) => scenario.inputs.map(({ at, saved, current, state }) => ({
+    place: at ?? quotedSheet(sheet.name), title: shorter(`Scenario · ${scenario.name} · ${state} · saved ${JSON.stringify(saved)} · now ${JSON.stringify(current ?? null)}`),
+  })))
+  return [whole, ...blocks, ...tables, ...pivots, ...cases, ...drawings]
 }
 function ofDrawing(book: WorkbookReader, { sheet, drawing }: DrawingPlace): OutlineEntry {
   const from = cornerUnder(book, sheet, drawing), row = sheet.rows.positionOf(from.row) ?? 1, column = sheet.columns.positionOf(from.column) ?? 1

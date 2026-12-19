@@ -1,5 +1,6 @@
 import { isRefusal, OpenArtifact, refuse, type ArtifactType, type Attempt, type Context, type Place, type RawEdit, type Recorded, type Refusal } from '@office/core'
 import type { FontBook, Pages } from '@office/draw'
+import { scenariosOn, type ScenarioInfo } from '../model/scenario-status.ts'
 import { pivotsOn, type PivotInfo } from '../model/pivot-status.ts'
 import type { CellValue } from '../changing/inputs.ts'
 import { arrive, leaveAsOffice, type Left } from '../file/office-file.ts'
@@ -59,6 +60,10 @@ export class WorkbookSession<Edit extends RawEdit> {
   save(): Uint8Array | Refusal { return this.#open?.save() ?? closed() }
   pivotRows(address: string, page?: PivotPage): PivotRows | Refusal {
     return this.#open === undefined ? closed() : rowsBehind(this.#open.reader, this.#revision, address, page)
+  }
+  scenarios(): readonly ScenarioInfo[] | Refusal {
+    if (this.#open === undefined) return closed()
+    return this.#open.reader.sheets.flatMap(scenariosOn)
   }
   pivots(): readonly PivotInfo[] | Refusal {
     if (this.#open === undefined) return closed()

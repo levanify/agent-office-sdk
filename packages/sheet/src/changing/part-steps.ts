@@ -1,6 +1,6 @@
 import type { SheetId } from '../model/ids.ts'
 import type { SheetParts } from '../model/sheet-parts.ts'
-import { drawingKind, formatRuleKind, inputRuleKind, linkKind, mergeKind, noteKind, sparklineKind, pivotKind, tableKind } from './list-kinds.ts'
+import { drawingKind, formatRuleKind, inputRuleKind, linkKind, mergeKind, noteKind, sparklineKind, scenarioKind, pivotKind, tableKind } from './list-kinds.ts'
 import type { Step } from './step.ts'
 import { swapsBack } from './swaps.ts'
 
@@ -10,6 +10,7 @@ export function partSteps(sheet: SheetId, before: SheetParts, after: SheetParts)
   if (before.links !== after.links) steps.push({ do: 'links', sheet, items: swapsBack(before.links, after.links, linkKind) })
   if (before.inputRules !== after.inputRules) steps.push({ do: 'inputRules', sheet, items: swapsBack(before.inputRules, after.inputRules, inputRuleKind) })
   if (before.formatRules !== after.formatRules) steps.push({ do: 'formatRules', sheet, items: swapsBack(before.formatRules, after.formatRules, formatRuleKind) })
+  if (before.scenarios !== after.scenarios) steps.push({ do: 'scenarios', sheet, items: swapsBack(before.scenarios ?? [], after.scenarios ?? [], scenarioKind) })
   if (before.pivots !== after.pivots) steps.push({ do: 'pivots', sheet, items: swapsBack(before.pivots ?? [], after.pivots ?? [], pivotKind) })
   if (before.tables !== after.tables) steps.push({ do: 'tables', sheet, items: swapsBack(before.tables, after.tables, tableKind) })
   if (before.notes !== after.notes) steps.push({ do: 'notes', sheet, items: swapsBack(before.notes, after.notes, noteKind) })
