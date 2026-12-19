@@ -63,7 +63,12 @@ export class ConnectedApps {
       throw error
     }
   }
-  exchange(code: string, client: string, redirect: string, verifier: string): Promise<Tokens | undefined> { return this.#database.atTheDoor((tx) => tx.one(door.useCode, { code, client, redirect, verifier })) }
+  async exchange(code: string, client: string, redirect: string, verifier: string): Promise<Tokens | undefined> {
+    try { return await this.#database.atTheDoor((tx) => tx.one(door.useCode, { code, client, redirect, verifier })) } catch (error) {
+      if (error instanceof DoorShut && error.reason === 'no_session') return undefined
+      throw error
+    }
+  }
   refresh(key: string, client: string): Promise<Tokens | undefined> { return this.#database.atTheDoor((tx) => tx.one(door.refresh, { refresh: key, client })) }
   async end(key: string): Promise<void> { await this.#database.atTheDoor((tx) => tx.tell(door.endRefresh, { key })) }
 }

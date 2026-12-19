@@ -2,8 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { isRefusal, type Refusal } from '@office/core'
 import type { Licence, Reply } from '@office/server'
 import { Browser, type Page } from '../server/browser.ts'
+import { changedFile } from '../decks/try-deck.ts'
+import { documentWith } from '../documents/tracked-document.ts'
 import { agentOf, company, good, idIn, joins, numberIn, saying, type Caller, type Company } from '../server/test-office.ts'
-import { filing, idOf, sends, sharesWith, takesFrom } from './marked-files.ts'
+import { bytesAt, filing, idOf, sends, sharesWith, takesFrom } from './marked-files.ts'
 import { realOffice, type RealOffice } from './office-with-real-files.ts'
 
 const day = 86_400_000, cell = (at: string, value: string | number) => [{ edit: 'setCells', at: `Sheet1!${at}`, values: [[value]] }]
@@ -69,31 +71,25 @@ describe('things that are kept and used later', () => {
     expect(await office.signIn.invitation(key)).toBeUndefined()
     expect(isRefusal(await office.signIn.acceptInvite(arrival, key))).toBe(true)
   }, 300_000)
-  it('L09 opens a filing that only a hidden sheet or slide cites for its editors, and for viewers again once it is shown', async () => {
-    const viewer = await joins(real.office, acme, 'vera'), its = await idOf(viewer)
-    const added = async (type: string, edits: readonly Readonly<Record<string, unknown>>[]): Promise<string> => {
-      const id = idIn(await boss.do('create', { type, title: `With a hidden ${type}` }))
-      await boss.edit(id, edits)
-      for (const [to, role] of [[its, 'viewer'], [await idOf(ben), 'editor']] as const) await sharesWith(boss, id, to, role)
-      return id
-    }
-    const layout = 'Title Only', where = 'end', book = await added('spreadsheet', [{ edit: 'addSheet', name: 'Deal' }]), deck = await added('deck', [{ edit: 'addSlide', layout, where, title: 'One' }, { edit: 'addSlide', layout, where, title: 'Two' }])
-    const places = [
-      { id: book, at: 'Deal!C2', elsewhere: 'Sheet1!C2', hides: (hidden: boolean) => ({ edit: 'setSheetView', sheet: 'Deal', hidden }) },
-      { id: deck, at: 'Slide 2/Title 1', elsewhere: 'Slide 1/Title 1', hides: (hidden: boolean) => ({ edit: 'setSlide', slide: 'Slide 2', hidden }) },
-    ]
-    for (const { id, at, elsewhere, hides } of places) {
-      const pdf = await sends(boss, 'Target.pdf', filing(2)), cite = (place: string) => ({ edit: 'citeSource', at: place, upload: pdf, quote: '60', page: 1 }), seen = async (): Promise<readonly boolean[]> => [await isOpen(viewer, pdf), await isOpen(ben, pdf)]
-      await boss.edit(id, [cite(at)])
-      expect([at, await seen()]).toEqual([at, [true, true]])
-      await boss.edit(id, [hides(true)])
-      expect([at, await seen()]).toEqual([at, [false, true]])
-      const own = idIn(await viewer.do('create', { type: 'spreadsheet', title: 'Own' })), look = await viewer.read(own)
-      expect(await viewer.send('edit', { id: own, baseRevision: numberIn(look), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], edits: cites(pdf, 'Sheet1!A1'), changeId: viewer.changeId() })).toMatchObject({ refused: 'not_allowed' })
-      await boss.edit(id, [cite(elsewhere)])
-      expect([at, await seen()]).toEqual([at, [true, true]])
-      await boss.do('undo', { of: [idIn(await boss.edit(id, [hides(false)]), 'change')] })
-      expect([at, await seen()]).toEqual([at, [true, true]])
+  it('L09 opens a filing for a viewer exactly when the file that they get shows the citation', async () => {
+    const viewer = await joins(real.office, acme, 'vera'), its = await idOf(viewer), bens = await idOf(ben), arrives = async (type: string, name: string, bytes: Uint8Array): Promise<string> => idIn(await boss.do('create', { type, title: name, asNew: true, from: await sends(boss, name, bytes) }))
+    const plain = idIn(await boss.do('create', { type: 'deck', title: 'Plain' })), layout = 'Title Only', where = 'end'
+    await boss.edit(plain, [{ edit: 'addSlide', layout, where, title: 'One' }, { edit: 'addSlide', layout, where, title: 'Two' }, { edit: 'addShape', slide: 'Slide 1', kind: 'rect', position: { x: 60, y: 300, width: 100, height: 60 }, text: 'Not shown' }, { edit: 'setSlide', slide: 'Slide 2', hidden: true }])
+    const deck = await arrives('deck', 'Pitch.pptx', changedFile(await bytesAt(await boss.do('download', { id: plain, format: 'office' })), (path, text) => (path === 'ppt/slides/slide1.xml' ? text.replace(/name="Rectangle 2"/, '$& hidden="1"') : text)))
+    const report = await arrives('document', 'Report.docx', documentWith('<w:p><w:r><w:t>Seen</w:t></w:r></w:p><w:p><w:r><w:rPr><w:vanish/></w:rPr><w:t>Not shown</w:t></w:r></w:p>')), sheets = await book()
+    await boss.edit(sheets, [{ edit: 'addSheet', name: 'Deal' }, { edit: 'setSheetView', sheet: 'Deal', hidden: true }])
+    for (const id of [deck, report, sheets]) { await sharesWith(boss, id, its, 'viewer'); if (id !== sheets) await sharesWith(boss, id, bens, 'editor') }
+    for (const { id, at, isShown, elsewhere } of [
+      { id: deck, at: 'Slide 1/Rectangle 2', isShown: false, elsewhere: 'Slide 1/Title 1' }, { id: report, at: 'paragraph 2', isShown: false, elsewhere: 'paragraph 1' },
+      { id: deck, at: 'Slide 2/Title 1', isShown: true, elsewhere: 'Slide 1/Title 1' }, { id: sheets, at: 'Deal!C2', isShown: true, elsewhere: 'Sheet1!C2' },
+    ]) {
+      const pdf = await sends(boss, 'Target.pdf', filing(2)), seen = async (): Promise<readonly unknown[]> => [at, JSON.stringify(await viewer.do('fetch', { id, what: 'trace' })).includes(pdf), await isOpen(viewer, pdf), await isOpen(ben, pdf)]
+      await boss.edit(id, cites(pdf, at))
+      expect(await seen()).toEqual([at, isShown, isShown, true])
+      const own = idIn(await viewer.do('create', { type: 'spreadsheet', title: 'Own' })), mine = await viewer.tryEdit(own, cites(pdf, 'Sheet1!A1'))
+      expect([at, isRefusal(mine)]).toEqual([at, !isShown])
+      await boss.edit(id, cites(pdf, elsewhere))
+      expect(await seen()).toEqual([at, true, true, true])
     }
   }, 600_000)
   it('P03 keeps no file that it sends in a cache on the way', async () => {

@@ -6,7 +6,7 @@ import type { Work } from './keeper.ts'
 import { paperOf } from './paper.ts'
 import type { CitedFile } from './served-type.ts'
 
-const nowhere = ({ shownAt }: CitedFile): Refusal => refuse('not_allowed', `The file that is cited at ${shownAt} is not here, or you cannot open it`)
+const nowhere = ({ shownAt }: CitedFile): Refusal => refuse('not_allowed', `The file that is cited at ${shownAt ?? 'a place that is gone'} is not here, or you cannot open it`)
 export async function sourceFor(work: Work, id: string): Promise<SourceFileRow | Refusal | undefined> {
   const its = await work.tx.one(sourceFile.one, { id })
   if (its === undefined || its.wherever) return its

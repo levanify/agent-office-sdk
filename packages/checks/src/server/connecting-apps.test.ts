@@ -101,7 +101,7 @@ describe('agents that connect over MCP', () => {
     const its = await office.settings.sessions(ben.key), [only] = 'refused' in its ? [] : its
     await office.settings.endSession(ben.key, only?.id ?? '')
     expect(await office.signIn.arrived(asked.arrival)).toBeUndefined()
-    expect(await office.signIn.start(asked.arrival, asked.says.print)).toMatchObject({ refused: 'changed_since' })
+    expect(await office.signIn.start(asked.arrival, asked.says.print)).toMatchObject({ refused: 'not_allowed' })
   })
   it('T13 offers thirteen tools that say what they do, what they risk, and how the common edits look', async () => {
     const key = Tokens.parse((await (await connect()).tokens()).json).access_token, hello = result(await call(key, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } }))

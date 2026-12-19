@@ -84,7 +84,7 @@ export class Workbench {
       return isRefusal(part) ? part : { part: { ...part, marks: new Map(Object.entries(marksIn(file, part.marks.keys())).map(([place, mark]) => [placeFrom(place), mark])) }, links: file.linksShown(ask.role, ask.place) }
     },
     links: ({ of, shown }) => (shown === undefined ? this.#opened(of).links() : this.#opened(of).linksShown(shown.role, shown.place)),
-    cites: ({ of, role }) => this.#opened(of).cites(role).map((c) => c.file),
+    cites: ({ of, role }) => this.#opened(of).cites(role).flatMap((c) => (c.shownAt === undefined ? [] : [c.file])),
     whoWrote: ({ of, newestFirst, ...rest }) => whoWrote(this.#opened(of), this.#type(of.type).trail, rest, newestFirst),
     calculate: ({ of, unsettled, settle }) => {
       const { edits, undo, touched } = unsettled, { after, before, count, meant = [] } = this.#opened(of).settledWith(unsettled, settle)

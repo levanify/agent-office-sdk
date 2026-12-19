@@ -20,10 +20,10 @@ describe('marks of very many cells', () => {
     file.settle(atNine)
     const place = placeAt(file.reader, `Many!A1:T${rows}`), from = process.cpuUsage(), mark = markOf(file.reader, placeFrom(place ?? ''))
     expect(mark).toMatch(/^[^|]+\|[0-9a-z]{21}\|[0-9a-z]{21}\.[0-9a-z]{21}$/)
-    expect(workedSince(from)).toBeLessThan(20_000)
+    expect(workedSince(from)).toBeLessThan(8_000)
     const each = process.cpuUsage(), markNow = marks(file.reader)
     for (let row = 1; row <= 500; row++) expect(markNow(placeFrom(placeAt(file.reader, `Many!A${row * 40}`) ?? ''))).toBeDefined()
-    expect(workedSince(each)).toBeLessThan(20_000)
+    expect(workedSince(each)).toBeLessThan(8_000)
   }, 400_000)
   it('L03 says the same of cells that were deleted and came back, however their rows and columns are kept', () => {
     const file = openSheet(calculated())
