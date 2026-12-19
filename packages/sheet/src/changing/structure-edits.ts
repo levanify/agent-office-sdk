@@ -55,7 +55,7 @@ type Kept = 'all' | 'both orders' | NotCurrent
 const sheetView = (book: WorkbookReader, sheet: SheetReader, kept: Kept): unknown => {
   const { parts } = sheet, spot = (area: Parameters<typeof boxIn>[1]): string => { const box = boxIn(sheet, area); return box === undefined ? 'gone' : writeBox(box) }, spots = (areas: readonly Parameters<typeof boxIn>[1][]): string => areas.map(spot).sort().join(' ')
   const cells = [...sheet.filledRows].flatMap(([key, line]) => [...line].flatMap(([column, cell]) => {
-    const row = sheet.rows.positionOf(key), at = sheet.columns.positionOf(column), shown = shownValue(cell)
+    const row = sheet.rows.positionOf(key), at = sheet.columns.positionOf(column), shown = kept === 'both orders' && cell.result?.state === 'out_of_date' ? 'out of date' : shownValue(cell)
     if (row !== undefined && at !== undefined && typeof kept !== 'string' && kept.has(`${quotedSheet(sheet.name)}!${columnLetters(at)}${row}`)) return []
     return row === undefined || at === undefined || shown === null && cell.formula === undefined ? [] : [`${columnLetters(at)}${String(row).padStart(5, '0')} ${JSON.stringify(shown)} ${cell.formula === undefined ? '' : writeFormula(cell.formula, { book, sheet, row, column: at })}`]
   })).sort()

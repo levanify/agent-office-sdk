@@ -25,7 +25,7 @@ import { seedFrom } from '../../changing/new-keys.ts'
 import { undoable } from '../undo/put-back.ts'
 
 const Stored = record({
-  sheet: SheetId, id: TableId, fresh: z.boolean(), name: UserText, area: Area.optional(), headings: z.boolean(), filter: z.boolean(), look: TableLook, noTotals: z.boolean().optional(),
+  sheet: SheetId, id: TableId, fresh: z.boolean(), name: UserText, area: Area.optional(), headings: z.boolean(), filter: z.boolean().optional(), look: TableLook, noTotals: z.boolean().optional(),
   totals: listOf(record({ column: ColumnKey, kind: z.enum(totalKinds) })).optional(), headingsMayBecomeText: z.boolean().optional(), linksMayGo: MayGo.optional(), as: UserText.optional(),
 })
 type Stored = z.infer<typeof Stored>
@@ -59,7 +59,7 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
       kinds.push({ column, kind })
     }
     return {
-      sheet: on.id, id: known?.id ?? TableId.parse(`b_${seedFrom(ids)}`), fresh: known === undefined, name: words(name ?? known?.name ?? nextTableName(book)), ...(at === undefined ? {} : { area: at.area }), headings: headings ?? known?.headings ?? true, filter: filter ?? (known === undefined || known.filter !== undefined), look: TableLook.parse(without({ look: style, firstColumn, lastColumn, rowStripes: bandedRows, columnStripes: bandedColumns })),
+      sheet: on.id, id: known?.id ?? TableId.parse(`b_${seedFrom(ids)}`), fresh: known === undefined, name: words(name ?? known?.name ?? nextTableName(book)), ...(at === undefined ? {} : { area: at.area }), headings: headings ?? known?.headings ?? true, ...(filter === undefined ? {} : { filter }), look: TableLook.parse(without({ look: style, firstColumn, lastColumn, rowStripes: bandedRows, columnStripes: bandedColumns })),
       ...(totals === false ? { noTotals: true } : totals === undefined ? {} : { totals: kinds }), ...(headingsMayBecomeText === true ? { headingsMayBecomeText } : {}), ...mayGo(book, linksMayGo, [{ sheet: on, box: everyCell }], later), ...(as === undefined ? {} : { as: words(as) }),
     }
   },
@@ -84,7 +84,8 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
     const reshaped = known === undefined || sides.some((side) => shape.whole[side] !== known.box[side])
     if (reshaped) { touches.boxes(sheet, newEdges(shape.whole, known?.box, total !== undefined), 'uses', 'content'); if (known !== undefined) touches.writes(placeOfTable(id, own), 'meaning') }
     if (known !== undefined) touches[known.table.name === name ? 'uses' : 'writes'](placeOfTable(id, own), 'existence')
-    if (known?.table.filter !== undefined && (area !== undefined || !filter)) touches.take(rowsFreed(sheet, known.table))
+    if (known !== undefined && (filter !== undefined || area !== undefined && reshaped)) touches.writes(placeFrom(`${id}/filter/${own}`), 'content')
+    if (known?.table.filter !== undefined && (area !== undefined || filter === false)) touches.take(rowsFreed(sheet, known.table))
     return touches.done({ uses: placeFrom(id), what: 'existence' })
   },
   apply: (book, stored) => undoable(book, (to) => {
@@ -93,7 +94,7 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
     linksGo(to, id, writtenBoxes(stored, shape))
     if (noTotals === true && known?.table.totals === true) putTotals(to, id, own, undefined)
     else for (const { row, column } of shape.cleared.flatMap((box) => spotsIn(sheet, box))) to.content(id, row, column, undefined)
-    putTable(to, id, { id: own, name, area, headings, filter, look })
+    putTable(to, id, { id: own, name, area, headings, filter: filter ?? (known === undefined || known.table.filter !== undefined), look })
     if (totals !== undefined) putTotals(to, id, own, new Map(totals.map((t) => [t.column, t.kind])))
     if (as !== undefined) book.name({ as, kind: 'other', sheet: id, id: name })
   }),
