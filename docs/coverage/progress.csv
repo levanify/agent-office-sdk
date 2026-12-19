@@ -47,21 +47,21 @@ SH-45,Cycle convergence,F1,Implemented,unassessed,unassessed,unassessed,unassess
 SH-46,Trace and watch,R2,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R2,"Test arbitrary graph traversal, sparse memory limits, watch lists and CLI"
 SH-47,Linked workbook refresh,F4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-48,Registered functions,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SH-49,Pivot definition,S3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-49,Pivot definition,S3,Missing,partial,partial,partial,partial,partial,partial,partial,S3 X1 I1,Surface stale output and verify saved Excel refresh with both header rows and cache ownership
 SH-50,Date buckets and drill,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-51,Rank and cumulative measures,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-52,Shared slicers,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-53,Time window control,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-54,Calculated pivot members,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-55,Editable charts,C1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-SH-56,Pivot-driven plots,S4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
+SH-56,Pivot-driven plots,S4,Missing,partial,unassessed,unassessed,partial,partial,unassessed,unassessed,I1,"Verify chart refresh across changes, role limits, stale inputs and revised delegation"
 SH-57,Chart-only tabs,C1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-58,Bins and quartiles,C2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-59,Inline trends,S2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-60,Fits and error bars,C1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-61,Goal seek,S4,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-62,Sensitivity grids and scenarios,S4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-SH-63,Shared edits,L1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R4,Verify three-file concurrency and batch the conflict details
+SH-63,Shared edits,L1,Implemented,partial,unassessed,unassessed,partial,partial,unassessed,unassessed,R4 I1,"Verify chart refresh across changes, role limits, stale inputs and revised delegation"
 SH-64,Cell discussions,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-65,Plain notes,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-66,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
@@ -138,7 +138,7 @@ DO-53,Reusable fragments,D5,Partially implemented,unassessed,unassessed,unassess
 DO-54,Protected forms,D5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-55,Recipient merge,D5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-56,API templates,D5,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-DO-57,Coauthoring,L1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R4,Verify three-file concurrency and batch the conflict details
+DO-57,Coauthoring,L1,Implemented,partial,unassessed,unassessed,partial,partial,unassessed,unassessed,R4 I1,"Verify chart refresh across changes, role limits, stale inputs and revised delegation"
 DO-58,Range comments,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-59,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-60,Track changes,L1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
@@ -205,7 +205,7 @@ SL-47,Speaker notes,T4,Implemented,unassessed,unassessed,unassessed,unassessed,u
 SL-48,Presenter controls,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-49,Pointer and ink,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-50,Timed playback,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SL-51,Coauthoring,L1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R4,Verify three-file concurrency and batch the conflict details
+SL-51,Coauthoring,L1,Implemented,partial,unassessed,unassessed,partial,partial,unassessed,unassessed,R4 I1,"Verify chart refresh across changes, role limits, stale inputs and revised delegation"
 SL-52,Slide discussions,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-53,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-54,Rights management,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build

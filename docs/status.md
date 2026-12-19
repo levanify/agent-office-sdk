@@ -4,6 +4,12 @@ Built and checked locally on macOS with Apple silicon, 18–20 December 2026. No
 
 **Release decision — hold customer distribution.** All 241 planned capabilities have tests. The checks below describe this build. The outstanding Office comparisons, formula differences and performance limits matter for customer use.
 
+## Expanded build on 20 December
+
+The [expanded scope](coverage/README.md) has a separate [406-feature ledger](coverage/progress.csv). The numbers below describe the earlier 241-capability release exercise. They do not qualify the expanded build.
+
+At 0c5b21c the suite passed 6,315 tests in 487 files. Subsequent focused runs covered selected-file chat reads and edits, a local typed workbook SDK, pivot summaries and a three-file reporting workflow. A native Excel refresh changed a synthetic total from 35 to 46. An Excel-saved file still needs to be reopened and compared. The earlier distribution packages predate these changes. Keep the Office and owner holds in place.
+
 ## What you can do with it today
 
 | Part | What works |

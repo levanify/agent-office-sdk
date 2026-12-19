@@ -10,7 +10,7 @@ The baseline has 94 implemented, 56 partial and 256 missing operations. The sepa
 
 ## Current work
 
-R1 (F11, SH-68 and SH-73) comes first, then R2 (SH-46), R3 and R4. Reproduce selection of 500 inputs in a workbook with 501 eligible inputs. Verify signed notes, revision checks, undo and the remaining stale input.
+The original 241-capability record and the expanded 406-feature scope are separate. Follow the working ledger for implementation and verification. R1–R4 have focused evidence below. The next checks cover legacy workbook calculations, chat transfer size and stale pivot exports. Continue with SH-50 source rows and date grouping, then S4 measures. Native Office save and reimport remain open.
 
 ### R1 · F11 · 206f1c6 → 9eee9ea
 
@@ -71,3 +71,19 @@ The sheet entry point and sdk/workbook-session.ts now expose local sessions, typ
 ### K2 · SH-83 and SH-73 · 1af088d → 6a4642f and 12f48cd → b2443a4
 
 Core fileFormats drives React creation, labels, upload filtering and the Office format lists. ServedType permits absent providers. Two capabilities cases verify all 15 extensions and a provider-free fixture. An authorized read-only agent can inspect registered capabilities in fetch with what set to edits. The 14 tests in capabilities and sheet-through-server passed. The eight archives built and the isolated workbook consumer passed again. Contract comparison reported zero breaks and three review items from F1. Extension recognition alone cannot establish Office fidelity. Live client negotiation, transport parity for discovery, new engines and replay across versions still need evidence.
+
+### S3 · SH-49 · f334249 → 9f9085e and 2d78464
+
+The sheet setPivot edit, pivot-report aggregation, sheet-parts schema, recorded steps, change footprints and Tables panel support one named table, two stable axis fields, one measure and manual refresh. Sum, count, average, minimum and maximum are implemented. Sum has the strongest evidence. Blank groups sort last. A deleted field requires replacement. Refresh refuses collisions. The UI test in packages/checks/run/pivot-editor.mjs creates 42, refreshes to 44 after a source change, removes and undoes. The served spreadsheet tests create through both HTTP and MCP, retry across transports, check a read-only agent, reject direct writes and undo. The default service's production announcement gate remains in effect.
+
+A local Node trial used 25 regions, four quarters, three fields and five single-value changes per workbook. Each total matched a separately accumulated sum. At 500, 5,000 and 20,000 rows, median refresh took 2.83, 3.18 and 9.11 ms and full XLSX export took 28.31, 63.83 and 153.82 ms. These are single-process observations under load with warm caches. They do not qualify a release. Input is limited to 100,000 rows and 10,000 output cells. Filters, multi-field axes, dates, drill-through, stale indicators and incremental refresh remain open.
+
+### S3 / X1 · SH-49 · 4c9fcda → cdb3333 and 9eab1ed → 8f21e9b
+
+The XLSX writer adds cache definitions, records, relationships, pivot definitions and workbook references for eligible full copies. The pivot-session test confirms one cache serves two summaries, numbers-only output contains no cache and imported results remain protected. Excel for Mac 16.118 recognized one pivot and Refresh All changed the total from 35 to 46 after one input moved from 7 to 18. It added a header row. The regression showed three failures, then the updated layout passed 389 tests in four files plus the browser workflow. All eight archives and the customer trial passed again.
+
+Native validation remains open. Excel left the saved bytes unchanged during this experiment, so the updated header positions and an Excel-saved reimport still require proof. The current writer can omit a native definition for unsupported source shapes or stale axes. Surface that condition before export and avoid orphaned caches. Imported definitions retain the original file protections. Reauthoring them, refreshing in other Excel releases and release-to-release history compatibility remain open. The contract check now records zero breaks and five review items, two related to pivot history. No release promises were changed.
+
+### I1 · SH-56 SH-63 SL-51 DO-57 · 0673f9f
+
+The quarterly-report server test generates two regions and three quarters, makes a pivot and linked-range column chart in a draft, links a slide and a paragraph, introduces another editor's conflicting change, reviews all three files, merges once, retries the same request, exports and reimports all three formats through the service, and undoes the single publication. It passed. The model total and both linked texts agreed at 107. Undo restored the concurrent value 18. Dedicated pivot chart controls, a cited PDF, inaccessible and stale sources, revised delegation, native Office resave, overflow repair and the full browser and agent evaluation are still outstanding.
