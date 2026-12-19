@@ -1678,6 +1678,8 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['NA()', '#N/A'], ['ISNA(NA())', true], ['IFERROR(NA(),3)', 3],
   ],
   'AND': [
+    ['AND(O1:O12,FALSE,"x")', false],
+    ['AND(O2,"x",1)', false],
     ['AND(2>1)', true], ['AND(TRUE,O1:O12)', false], ['AND(FALSE)', false], ['AND("true",T4)', true], ['AND(O1:O1,T4,T6)', '#N/A'], ['AND(S12,T4)', false], ['AND(T4,1)', true], ['AND(O5:O6)', false],
     ['AND(1,T4)', true], ['AND(T6,FALSE,O1:O12)', '#N/A'], ['AND(T4)', '#VALUE!'], ['AND(FALSE,O1:O1,T4)', false], ['AND(S1:S12,T1:T5,0)', false], ['AND(0,"true")', false], ['AND(0,T3,0)', false],
     ['AND(O5:O6,O5:O6)', false], ['AND(T1:T5)', true], ['AND(TRUE,0)', false], ['AND("true")', true], ['AND(T1)', true], ['AND(O1:O12,T6,T1)', '#N/A'], ['AND(O5:O6,1,T1:T5)', false], ['AND(T2)', '#VALUE!'],
@@ -1690,6 +1692,9 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['AND(S50)', '#VALUE!'], ['AND(TRUE,)', false], ['AND({TRUE,FALSE})', false], ['AND({"TRUE"})', '#VALUE!'],
   ],
   'OR': [
+    ['OR(S1:S12,S12,"x")', true],
+    ['OR(FALSE,T1:T5,"x")', true],
+    ['OR(TRUE,O1:O12,"x")', true],
     ['OR(S1:S12)', true], ['OR(T1)', true], ['OR(T1:T5)', true], ['OR("true",T2)', true], ['OR(T4,T6,O2)', '#N/A'], ['OR(T2,T1:T5)', true], ['OR(O1:O12,T2)', true], ['OR(O1:O12,S1:S12)', true],
     ['OR(T1:T5,FALSE,T1:T5)', true], ['OR("true")', true], ['OR(O5:O6,T3,"true")', true], ['OR(O1:O12)', true], ['OR("true","true",S12)', true], ['OR(O5:O6,O1:O12)', true], ['OR(S12)', false],
     ['OR(1)', true], ['OR(TRUE,"true")', true], ['OR(O1:O12,O1:O1,T3)', true], ['OR(T6,FALSE,2>1)', '#N/A'], ['OR(T4,T1,TRUE)', true], ['OR(O2)', false], ['OR(T2)', '#VALUE!'], ['OR(O1:O1)', true],
@@ -1702,6 +1707,10 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['OR(1,T1:T5,T1)', true], ['OR(S50)', '#VALUE!'], ['OR(FALSE,)', false],
   ],
   'XOR': [
+    ['XOR(FALSE,"x",T2)', false],
+    ['XOR(FALSE,O5:O6,"x")', false],
+    ['XOR(T1:T5,"x")', false],
+    ['XOR("true","x",1)', false],
     ['XOR(O1:O1,0)', true], ['XOR("x")', '#VALUE!'], ['XOR(T4,O5:O6,FALSE)', false], ['XOR(1,S12)', true], ['XOR(0,T6,O5:O6)', '#N/A'], ['XOR(O1:O1)', true], ['XOR(O2,T1:T5,O2)', false],
     ['XOR(1,"true",T2)', false], ['XOR(T6)', '#N/A'], ['XOR(O2)', false], ['XOR(T2,0)', false], ['XOR("true",T1,S12)', false], ['XOR(T2,O2,T6)', '#N/A'], ['XOR(T1,O1:O12,T2)', false], ['XOR(T2,0,0)', false],
     ['XOR(T2,T3,S12)', true], ['XOR(T4)', '#VALUE!'], ['XOR(O5:O6,T3)', true], ['XOR(O5:O6,0,T1)', true], ['XOR(S12,T3)', true], ['XOR(T4,2>1,S1:S12)', false], ['XOR(T1,T3,O1:O12)', true],
@@ -2056,6 +2065,7 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['SUBTOTAL(6,T1:T12,T1:T3)', '#N/A'], ['SUBTOTAL(12,T1:T3,T1:T12)', '#VALUE!'], ['SUBTOTAL(2,S50:S52)', 0], ['SUBTOTAL(1,T1:T12,T1:T3)', '#N/A'], ['SUBTOTAL(0,R2:R5,S50:S52)', '#VALUE!'],
   ],
   'AGGREGATE': [
+    ['AGGREGATE(14,6,T1:T12,0.9)', '#NUM!'],
     ['AGGREGATE(10,4,X1:Y12)', 5.6000000000000005], ['AGGREGATE(9,4,T1:T3)', 10], ['AGGREGATE(8,6,Y1:Y12)', '#DIV/0!'], ['AGGREGATE(12,5,R2:R5)', 9.5], ['AGGREGATE(13,5,S1:S12)', '#N/A'],
     ['AGGREGATE(2,4,T1:T3)', 1], ['AGGREGATE(2,5,Y1:Y12)', 0], ['AGGREGATE(12,6,T1:T12)', 3.7], ['AGGREGATE(5,7,T1:T3)', 10], ['AGGREGATE(7,5,Y1:Y12)', '#DIV/0!'],
     ['AGGREGATE(1,5,V1:V12)', 26.833333333333332], ['AGGREGATE(5,5,S1:S12)', -4], ['AGGREGATE(9,5,S1:S12)', 1000052.175], ['AGGREGATE(4,5,S50:S52)', 0], ['AGGREGATE(4,7,T1:T3)', 10],
@@ -2350,6 +2360,7 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['GEOMEAN(A1:A12,B1:B12)', '#NUM!'], ['GEOMEAN(1,2,"3",TRUE)', 1.5650845800732873], ['GEOMEAN(1,"x")', '#VALUE!'], ['GEOMEAN(X1:X12)', 2.762889396851845], ['GEOMEAN(T1:T4)', 10],
   ],
   'HARMEAN': [
+    ['HARMEAN(D5:D9)', '#N/A'],
     ['HARMEAN({14,52,0,28.157,31,-8.8,25.596,58})', '#NUM!'], ['HARMEAN(B1:B12)', '#NUM!'], ['HARMEAN(N1:N10)', 105.34984767049244], ['HARMEAN({-13.463,41.4,-6.165,19.1,27,10,-11})', '#NUM!'],
     ['HARMEAN(M1:M10)', 2.442333785617368], ['HARMEAN(V1:V12)', 4.877841338180283], ['HARMEAN({35,42.027,9,19,42,0.1,34,25.334})', 0.7760358364255097], ['HARMEAN(K1:K10)', 3.414171521474055],
     ['HARMEAN(S1:S12)', '#NUM!'], ['HARMEAN({-18.7,42,50.734,20.941,58,38,7,59})', '#NUM!'], ['HARMEAN({3,34.4,3,-11.734,-3})', '#NUM!'], ['HARMEAN({19.6,45.624,-0.181,6})', '#NUM!'],
@@ -2381,6 +2392,8 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['MINA(D1:D3)', '#DIV/0!'], ['MINA(A1:A12,B1:B12)', -2.5], ['MINA(1,2,"3",TRUE)', 1], ['MINA(1,"x")', '#VALUE!'], ['MINA(X1:X12)', 1], ['MINA(T1:T4)', 0],
   ],
   'MODE': [
+    ['MODE(1,"x")', '#N/A'],
+    ['MODE(1,2,"3",TRUE)', '#N/A'],
     ['MODE({27.345,39,-2.2,35.408})', '#N/A'], ['MODE(M1:M10)', 3], ['MODE(V1:V12)', 4], ['MODE({50.4,8.5,-14,-3,6.665})', '#N/A'], ['MODE(A1:A12)', 7], ['MODE({-1,-17.8,32,4.8,-14,19.9,7,16.054})', '#N/A'],
     ['MODE(S1:S12)', '#N/A'], ['MODE(N1:N10)', '#N/A'], ['MODE({44.933,25,44,47.3,55})', '#N/A'], ['MODE(K1:K10)', '#N/A'], ['MODE({35.9,29,-12,2.4,57.493,-19.9,25,-5})', '#N/A'],
     ['MODE({59,35.4,51.56,37,-4,-0.2,33,50})', '#N/A'], ['MODE({50,-9.579,43,43,10.1,54,50.442})', 43], ['MODE(B1:B12)', '#N/A'], ['MODE({46.5,-0.14,44.766,29})', '#N/A'], ['MODE(5)', '#N/A'],

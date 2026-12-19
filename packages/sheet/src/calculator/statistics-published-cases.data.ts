@@ -27,7 +27,7 @@ export const statisticsPublishedCases: Readonly<Record<string, readonly (readonl
     ['ROUND(VAR.P({1345,1301,1368,1322,1310,1370,1318,1350,1303,1299}),2)', 678.84],
   ],
   'MODE': [
-    ['MODE({5.6,4,4,3,2,4})', 4], ['MODE(1,1,2,3)', 1], ['MODE(1,"1",2,3)', '#VALUE!'], ['MODE(A2,7,C4)', '#VALUE!'], ['MODE({3,1,1,3})', 3], ['MODE({1,2})', '#N/A'],
+    ['MODE({5.6,4,4,3,2,4})', 4], ['MODE(1,1,2,3)', 1], ['MODE(1,"1",2,3)', '#N/A'], ['MODE(A2,7,C4)', '#VALUE!'], ['MODE({3,1,1,3})', 3], ['MODE({1,2})', '#N/A'],
   ],
   'PERCENTRANK': [
     ['PERCENTRANK({13,12,11,8,4,3,2,1,1,1},2)', 0.333], ['PERCENTRANK({13,12,11,8,4,3,2,1,1,1},4)', 0.555], ['PERCENTRANK({13,12,11,8,4,3,2,1,1,1},8)', 0.666],

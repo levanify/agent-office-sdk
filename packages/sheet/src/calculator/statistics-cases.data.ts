@@ -12,7 +12,7 @@ export const statisticsCases: Readonly<Record<string, readonly (readonly [formul
   ],
   'HARMEAN': [
     ['HARMEAN(N1:N10)', 105.349847670492], ['HARMEAN(M1:M10)', 2.44233378561737], ['HARMEAN(V1:V12)', 4.87784133818028], ['HARMEAN({35,42.027,9,19,42,0.1,34,25.334})', 0.77603583642551],
-    ['HARMEAN(K1:K10)', 3.41417152147406], ['HARMEAN(5)', 5], ['HARMEAN(D5:D9)', '#NUM!'], ['HARMEAN(D1:D3)', '#DIV/0!'], ['HARMEAN(1,"x")', '#VALUE!'], ['HARMEAN(X1:X12)', 2.23325062034739],
+    ['HARMEAN(K1:K10)', 3.41417152147406], ['HARMEAN(5)', 5], ['HARMEAN(D1:D3)', '#DIV/0!'], ['HARMEAN(1,"x")', '#VALUE!'], ['HARMEAN(X1:X12)', 2.23325062034739],
   ],
   'MAXA': [
     ['MAXA({38.154,31.008,0,-16})', 38.154], ['MAXA(S1:S12)', 1000000], ['MAXA(B1:B12)', 97], ['MAXA({49,36.4,42,55.8,6,36.8,3.273,12})', 55.8], ['MAXA(V1:V12)', 100], ['MAXA(A1:A12)', 100],
@@ -39,8 +39,7 @@ export const statisticsCases: Readonly<Record<string, readonly (readonly [formul
     ['MINA(D1:D3)', '#DIV/0!'], ['MINA(A1:A12,B1:B12)', -2.5], ['MINA(X1:X12)', 1], ['MINA(T1:T4)', 0],
   ],
   'MODE': [
-    ['MODE(V1:V12)', 4], ['MODE(A1:A12)', 7], ['MODE({50,-9.579,43,43,10.1,54,50.442})', 43], ['MODE(C1:C10)', 5], ['MODE(D1:D3)', '#DIV/0!'], ['MODE(A1:A12,B1:B12)', 7], ['MODE(1,2,"3",TRUE)', '#VALUE!'],
-    ['MODE(1,"x")', '#VALUE!'],
+    ['MODE(V1:V12)', 4], ['MODE(A1:A12)', 7], ['MODE({50,-9.579,43,43,10.1,54,50.442})', 43], ['MODE(C1:C10)', 5], ['MODE(D1:D3)', '#DIV/0!'], ['MODE(A1:A12,B1:B12)', 7],
   ],
   'STDEV': [
     ['STDEV({59.4,43.404,16,-10.206,-1.437})', 29.4864317814143], ['STDEV(B1:B12)', 29.5434079710763], ['STDEV(N1:N10)', 313.635202814423], ['STDEV({46.1,-9.9,26,46.221})', 26.4374893585479],

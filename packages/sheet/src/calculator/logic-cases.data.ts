@@ -1,20 +1,20 @@
 export const logicCases: Readonly<Record<string, readonly (readonly [formula: string, result: string | number | boolean])[]>> = {
   'AND': [
-    ['AND(2>1)', true], ['AND(FALSE)', false], ['AND(T4,1)', true], ['AND(T6,FALSE,O1:O12)', '#N/A'], ['AND(O2,"x",1)', '#VALUE!'], ['AND(0,T3,0)', false], ['AND(TRUE,0)', false],
-    ['AND(O1:O12,T6,T1)', '#N/A'], ['AND(O2)', false], ['AND(FALSE,S1:S12,S1:S12)', false], ['AND(1)', true], ['AND(S12,T1:T5,O2)', false], ['AND(T6)', '#N/A'], ['AND(O1:O12,FALSE,"x")', '#VALUE!'],
+    ['AND(2>1)', true], ['AND(FALSE)', false], ['AND(T4,1)', true], ['AND(T6,FALSE,O1:O12)', '#N/A'], ['AND(0,T3,0)', false], ['AND(TRUE,0)', false],
+    ['AND(O1:O12,T6,T1)', '#N/A'], ['AND(O2)', false], ['AND(FALSE,S1:S12,S1:S12)', false], ['AND(1)', true], ['AND(S12,T1:T5,O2)', false], ['AND(T6)', '#N/A'],
     ['AND(O1:O12)', false], ['AND(O1:O12,T1)', false], ['AND(O5:O6,T6)', '#N/A'], ['AND(T6,T2,T4)', '#N/A'], ['AND(O5:O6,T3,T1)', false], ['AND(O1:O1,O5:O6,O1:O1)', false], ['AND(0,T4)', false],
     ['AND(O2,T1)', false], ['AND(1,0)', false], ['AND(TRUE,)', false],
   ],
   'OR': [
     ['OR(S1:S12)', true], ['OR(T4,T6,O2)', '#N/A'], ['OR(O1:O12,S1:S12)', true], ['OR(O1:O12)', true], ['OR(S12)', false], ['OR(O1:O12,O1:O1,T3)', true], ['OR(T4,T1,TRUE)', true], ['OR(T2)', '#VALUE!'],
-    ['OR(S12,O1:O12,T6)', '#N/A'], ['OR(TRUE,O1:O12,"x")', '#VALUE!'], ['OR(FALSE)', false], ['OR(1,S12)', true], ['OR(T4,T2)', '#VALUE!'], ['OR(TRUE,T4,TRUE)', true], ['OR(T1:T5,2>1,T6)', '#N/A'],
-    ['OR(T2,T6)', '#N/A'], ['OR(FALSE,T1:T5,"x")', '#VALUE!'], ['OR(0,S12,TRUE)', true], ['OR(T4)', '#VALUE!'], ['OR(O2,1,T4)', true], ['OR(2>1,T1:T5,0)', true], ['OR(T4,O2,O1:O1)', true],
-    ['OR(S1:S12,S12,"x")', '#VALUE!'], ['OR(S50)', '#VALUE!'],
+    ['OR(S12,O1:O12,T6)', '#N/A'], ['OR(FALSE)', false], ['OR(1,S12)', true], ['OR(T4,T2)', '#VALUE!'], ['OR(TRUE,T4,TRUE)', true], ['OR(T1:T5,2>1,T6)', '#N/A'],
+    ['OR(T2,T6)', '#N/A'], ['OR(0,S12,TRUE)', true], ['OR(T4)', '#VALUE!'], ['OR(O2,1,T4)', true], ['OR(2>1,T1:T5,0)', true], ['OR(T4,O2,O1:O1)', true],
+    ['OR(S50)', '#VALUE!'],
   ],
   'XOR': [
-    ['XOR(O1:O1,0)', true], ['XOR(T4,O5:O6,FALSE)', false], ['XOR(O1:O1)', true], ['XOR("true","x",1)', '#VALUE!'], ['XOR(T6)', '#N/A'], ['XOR(T1:T5,"x")', '#VALUE!'], ['XOR(T1,O1:O12,T2)', false],
+    ['XOR(O1:O1,0)', true], ['XOR(T4,O5:O6,FALSE)', false], ['XOR(O1:O1)', true], ['XOR(T6)', '#N/A'], ['XOR(T1,O1:O12,T2)', false],
     ['XOR(T4)', '#VALUE!'], ['XOR(S12,T3)', true], ['XOR(T1,T3,O1:O12)', true], ['XOR(1)', true], ['XOR("x","x")', '#VALUE!'], ['XOR(O5:O6,O5:O6,0)', false], ['XOR(S12,S1:S12)', true],
-    ['XOR(O1:O1,TRUE,T1:T5)', false], ['XOR(T4,S1:S12)', true], ['XOR(FALSE,O5:O6,"x")', '#VALUE!'], ['XOR(FALSE,"x",T2)', '#VALUE!'], ['XOR(T2,1)', true], ['XOR(TRUE,T3,0)', false],
+    ['XOR(O1:O1,TRUE,T1:T5)', false], ['XOR(T4,S1:S12)', true], ['XOR(T2,1)', true], ['XOR(TRUE,T3,0)', false],
     ['XOR(FALSE,T3,1)', false], ['XOR(TRUE,0,S12)', true], ['XOR(0)', false], ['XOR(O1:O12)', true],
   ],
   'IFS': [

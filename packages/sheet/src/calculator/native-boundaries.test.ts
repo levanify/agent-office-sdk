@@ -8,8 +8,8 @@ it('N05 uses fifteen significant digits for parity but the actual dividend for t
   expect(book.values('F1', 'F2', 'F3', 'F4')).toEqual([2.9999999999998863, 0.9999999999999858, 0.04999999999444894, -5.551115123125783e-14])
 })
 it('N05 caps overlarge days at 32767 and rounds fractional working days down', () => {
-  const book = worked({ A1: '=DATE(2000,1,32768)', A2: '=DATE(2000,1,1)+32766', A3: '=DATE(2000,1,100000)', B1: '=WORKDAY(44197,-1.9)', B2: '=WORKDAY(44197,1.9)' })
-  expect(book.values('A1', 'A2', 'A3', 'B1', 'B2')).toEqual([69292, 69292, 69292, 44195, 44200])
+  const book = worked({ A1: '=DATE(2000,1,32768)', A2: '=DATE(2000,1,1)+32766', A3: '=DATE(2000,1,100000)', B1: '=WORKDAY(44197,-1.9)', B2: '=WORKDAY(44197,1.9)', B3: '=WORKDAY.INTL(44197,-1.1,1)' })
+  expect(book.values('A1', 'A2', 'A3', 'B1', 'B2', 'B3')).toEqual([69292, 69292, 69292, 44195, 44200, 44195])
 })
 it('N05 resolves signed R1C1 offsets and rejects invalid modes before formatting', () => {
   const book = worked({ A1: '=ADDRESS(-1,26,4,FALSE,"Net income")', A2: '=ADDRESS(1048576,26,3,FALSE)', A3: '=ADDRESS(1,16384,0,FALSE)', A4: '=ADDRESS(0,0,0,0)', A5: '=ADDRESS(0,0,4,FALSE)', A6: '=ADDRESS(0,-1,4,FALSE)' })
@@ -18,4 +18,17 @@ it('N05 resolves signed R1C1 offsets and rejects invalid modes before formatting
 it('N05 an empty TEXT pattern suppresses numbers but preserves words and logical values', () => {
   const book = worked({ A1: '=TEXT("abc","")', A2: '=TEXT("12","")', A3: '=TEXT(TRUE,"")', A4: '=TEXT("2024-01-05","")' })
   expect(book.values('A1', 'A2', 'A3', 'A4')).toEqual(['abc', '', 'TRUE', ''])
+})
+
+it('N05 ignores nonlogical words when there is a logical value and still propagates errors', () => {
+  const book = worked({ A1: '=AND("x",1)', A2: '=OR(FALSE,"x")', A3: '=XOR("true","x",1)', A4: '=OR("x",NA())', A5: '=AND("x")', A6: '=OR(0,"1")' })
+  expect(book.values('A1', 'A2', 'A3', 'A4', 'A5', 'A6')).toEqual([true, false, false, '#N/A', '#VALUE!', false])
+})
+it('N05 checks the unrounded lower bound of a rank or quartile', () => {
+  const book = worked({ A1: 3, A2: 5, A3: 9, B1: '=AGGREGATE(14,6,A1:A3,0.9)', B2: '=AGGREGATE(15,4,A1:A3,0.5)', B3: '=AGGREGATE(14,6,A1:A3,1.2)', C1: '=QUARTILE(A1:A3,-0.1)', C2: '=QUARTILE.INC(A1:A3,-0.1)' })
+  expect(book.values('B1', 'B2', 'B3', 'C1', 'C2')).toEqual(['#NUM!', '#NUM!', 5, '#NUM!', '#NUM!'])
+})
+it('N05 reports missing samples for a harmonic mean and excludes words from modes', () => {
+  const book = worked({ A1: '=HARMEAN(D5:D9)', A2: '=MODE(1,2,"3",TRUE)', A3: '=MODE(1,"x")', A4: '=MODE(2,2,"x")' })
+  expect(book.values('A1', 'A2', 'A3', 'A4')).toEqual(['#N/A', '#N/A', '#N/A', 2])
 })
