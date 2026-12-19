@@ -32,4 +32,5 @@ export const explained: readonly Explained[] = [
 export const notOpened: ReadonlyMap<string, string> = new Map([
   ['54764.xlsx', 'It holds definitions that grow without end, to attack the program that opens it'], ['54764-2.xlsx', 'It holds definitions that grow without end, to attack the program that opens it'],
   ['sample-beta.xlsx', 'It was written by a test version of Excel 2007'],
+  ['clusterfuzz-testcase-minimized-POIXSSFFuzzer-5937385319563264.xlsx', 'A program for finding faults made it. It has a cell in row 231,999,999,999,940'],
 ])
