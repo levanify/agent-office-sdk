@@ -1,10 +1,9 @@
-import { FromServer, type FromBrowser } from '@office/core'
+import { FromServer, type FromBrowser, type LineState } from '@office/core'
 import type { Lifetime } from '@office/draw/editor'
 import { readJson } from './calls.ts'
 import type { Door, Line } from './door.ts'
 import { isPassing, report, unreadable, type Failure } from './failure.ts'
 
-export type LineState = 'connecting' | 'connected' | 'offline' | 'maintenance'
 export interface LiveParts {
   readonly door: Door
   readonly life: Lifetime

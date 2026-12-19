@@ -16,7 +16,7 @@ class File {
   readonly #asked: ((reply: unknown) => void)[] = []
   readonly #listeners = new Set<() => void>()
   readonly host: Pick<FileHost<Read>, 'view' | 'subscribe' | 'ask'> = {
-    view: () => ({ id: 'a_me', reader: { margin: { links: this.#links }, addressOf: () => 'body/1' }, version: this.#version, revision: 1, title: '', role: 'owner', me: undefined, people: [], held: new Map(), waiting: this.#waiting, unfinished: 0, connected: true, canUndo: false, canRedo: false, lost: [], notices: [] }),
+    view: () => ({ id: 'a_me', reader: { margin: { links: this.#links }, addressOf: () => 'body/1' }, version: this.#version, revision: 1, title: '', role: 'owner', me: undefined, people: [], held: new Map(), waiting: this.#waiting, unfinished: 0, connected: true, line: 'connected', canUndo: false, canRedo: false, lost: [], notices: [] }),
     subscribe: (go) => { this.#listeners.add(go); return () => this.#listeners.delete(go) },
     ask: (_action, _input, reply) => new Promise((go) => { this.#asked.push((said) => { go(reply.parse(said)) }) }),
   }

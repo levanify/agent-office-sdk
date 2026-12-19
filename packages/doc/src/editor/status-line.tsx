@@ -1,13 +1,13 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Icon, IconPress, Menu, usePart, usePartOfFile } from '@office/draw/editor'
+import { Icon, IconPress, isOffline, Menu, OfflineWord, usePart, usePartOfFile } from '@office/draw/editor'
 import { run } from './commands.ts'
 import type { Open } from './panel-fields.tsx'
 
 const many = (count: number, one: string, more: string): string => `${new Intl.NumberFormat('en').format(count)} ${count === 1 ? one : more}`
 function Mode({ view }: Open): ReactNode {
-  const notice = usePart(view.followers, 'state', () => view.notice), connected = usePartOfFile(view.host, (v) => v.connected), sending = usePartOfFile(view.host, (v) => v.waiting), unfinished = usePartOfFile(view.host, (v) => v.unfinished)
+  const notice = usePart(view.followers, 'state', () => view.notice), offline = usePartOfFile(view.host, isOffline), sending = usePartOfFile(view.host, (v) => v.waiting), unfinished = usePartOfFile(view.host, (v) => v.unfinished)
   if (notice !== undefined) return <span className="ao-status-word ao-notice" role="status">{notice}</span>
-  if (!connected) return <span className="ao-status-word" data-kind="warn"><Icon name="warning" />Offline. {sending === 0 ? 'Nothing is waiting to be saved' : `${many(sending, 'change is', 'changes are')} waiting to be saved`}</span>
+  if (offline) return <OfflineWord waiting={sending} />
   return <span className="ao-status-word">{sending > 0 || unfinished > 0 ? 'Saving' : 'Ready'}</span>
 }
 function PageNumber({ view }: Open): ReactNode {

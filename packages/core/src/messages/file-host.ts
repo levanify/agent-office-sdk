@@ -6,6 +6,7 @@ import type { Role } from '../define/role.ts'
 import type { Draft, Drafting } from './drafting.ts'
 import type { PersonHere } from './live.ts'
 
+export type LineState = 'connecting' | 'connected' | 'offline' | 'maintenance'
 export interface FileView<Reader> {
   readonly id: string
   readonly reader: Reader
@@ -19,6 +20,7 @@ export interface FileView<Reader> {
   readonly waiting: number
   readonly unfinished: number
   readonly connected: boolean
+  readonly line: LineState
   readonly canUndo: boolean
   readonly canRedo: boolean
   readonly lost: readonly Lost[]

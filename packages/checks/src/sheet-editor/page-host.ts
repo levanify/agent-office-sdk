@@ -41,7 +41,7 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
     this.#view = this.#made()
   }
   #made(): FileView<Reader> {
-    return { id: this.#id, reader: this.#local.reader, version: this.#local.version, revision: this.#local.revision, title: 'Plan', role: this.#role, me, people: this.#people, held: this.#held, waiting: this.#local.waiting.length, unfinished: this.#drafts.unfinished, connected: this.#connected, canUndo: this.#undo.length > 0, canRedo: this.#redo.length > 0, lost: this.#lost, notices: [], goTo: this.#goTo }
+    return { id: this.#id, reader: this.#local.reader, version: this.#local.version, revision: this.#local.revision, title: 'Plan', role: this.#role, me, people: this.#people, held: this.#held, waiting: this.#local.waiting.length, unfinished: this.#drafts.unfinished, connected: this.#connected, line: this.#connected ? 'connected' : 'offline', canUndo: this.#undo.length > 0, canRedo: this.#redo.length > 0, lost: this.#lost, notices: [], goTo: this.#goTo }
   }
   get received(): readonly Received[] { return this.#received }
   get lastHere(): string { return this.#lastHere }

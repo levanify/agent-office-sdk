@@ -1,11 +1,11 @@
-import { atLeast, contractVersion, LocalCopy, refuse, UserText, type ArtifactType, type Attempt, type Change, type Draft, type Drafting, type FileHost, type FileKind, type FileView, type FromServer, type Lost, type PersonHere, type RawEdit, type Role } from '@office/core'
+import { atLeast, contractVersion, LocalCopy, refuse, UserText, type ArtifactType, type Attempt, type Change, type Draft, type Drafting, type FileHost, type FileKind, type FileView, type FromServer, type Lost, type PersonHere, type RawEdit, type Role, type LineState } from '@office/core'
 import { Drafts, Lifetime, type Kept } from '@office/draw/editor'
 import type { Comment, HasMargin, Source } from '@office/draw'
 import { CatchUp } from './catch-up.ts'
 import { EditContext } from './edit-context.ts'
 import { isPassing, report, type Failure } from './failure.ts'
 import { Holds } from './holds.ts'
-import { LiveLine, type LineState } from './live-line.ts'
+import { LiveLine } from './live-line.ts'
 import { OwnSteps } from './own-steps.ts'
 import { ServerWork } from './server-work.ts'
 import { standing, type Finished } from './standing.ts'
@@ -15,7 +15,6 @@ export interface CitedPage { readonly id: string; readonly page: number | undefi
 export type Ended = 'checking' | 'no_access' | 'deleted' | 'unreadable'
 export interface WorkView<Reader> extends FileView<Reader> {
   readonly kind: FileKind
-  readonly line: LineState
   readonly ended: Ended | undefined
   readonly hasRole: Role
   readonly signed: boolean

@@ -1,4 +1,5 @@
 export * from './icon.tsx'
+export * from './offline-word.tsx'
 export * from './press.tsx'
 export * from './menu.tsx'
 export * from './colours.tsx'

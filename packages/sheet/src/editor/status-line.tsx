@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { NumberFormats } from '@office/draw'
-import { Icon, IconPress, Menu, usePart, usePartOfFile } from '@office/draw/editor'
+import { Icon, IconPress, isOffline, Menu, OfflineWord, usePart, usePartOfFile } from '@office/draw/editor'
 import { reachOf } from './reach.ts'
 import type { SheetView } from './sheet-view.ts'
 import { fieldOf } from './states/sheet-editor.ts'
@@ -8,8 +8,8 @@ import { fieldOf } from './states/sheet-editor.ts'
 interface Open { readonly view: SheetView }
 const many = (count: number, one: string, more: string): string => `${new Intl.NumberFormat('en').format(count)} ${count === 1 ? one : more}`
 function Calculation({ view }: Open): ReactNode {
-  const unsure = usePart(view.followers, 'waiting', () => view.waiting.formulas.unsure), waits = usePart(view.followers, 'waiting', () => view.waiting.count), connected = usePartOfFile(view.host, (v) => v.connected), sending = usePartOfFile(view.host, (v) => v.waiting), unfinished = usePartOfFile(view.host, (v) => v.unfinished)
-  if (!connected) return <span className="ao-status-word" data-kind="warn"><Icon name="warning" />Offline. {sending === 0 ? 'Nothing is waiting to be saved' : `${many(sending, 'change is', 'changes are')} waiting to be saved`}</span>
+  const unsure = usePart(view.followers, 'waiting', () => view.waiting.formulas.unsure), waits = usePart(view.followers, 'waiting', () => view.waiting.count), offline = usePartOfFile(view.host, isOffline), sending = usePartOfFile(view.host, (v) => v.waiting), unfinished = usePartOfFile(view.host, (v) => v.unfinished)
+  if (offline) return <OfflineWord waiting={sending} />
   if (waits > 0) return <span className="ao-status-word">Calculating {many(waits, 'result', 'results')}</span>
   if (unsure > 0) return <button type="button" className="ao-status-word" data-kind="warn" title="Show these formulas" onClick={() => { view.openPanel('checks') }}><Icon name="warning" />{many(unsure, 'result is', 'results are')} not up to date</button>
   return <span className="ao-status-word">{sending > 0 ? 'Saving' : unfinished > 0 ? 'Not saved yet' : 'Ready'}</span>

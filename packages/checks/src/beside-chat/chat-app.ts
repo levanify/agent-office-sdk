@@ -77,7 +77,7 @@ export class ChatApp {
         await bridge.sendHostContextChange({ displayMode: now, containerDimensions: now === 'fullscreen' ? size : {} })
         return { mode: now }
       },
-      onsizechange: (its) => { sizes.push(its); const most = context.containerDimensions; if (its.height !== undefined && !(most !== undefined && 'height' in most)) void page.evaluate(`document.body.classList.contains('full') || (outer.style.height = '${its.height}px')`) },
+      onsizechange: (its) => { sizes.push(its); const most = context.containerDimensions; if (its.height !== undefined && !(most !== undefined && 'height' in most)) page.evaluate(`document.body.classList.contains('full') || (outer.style.height = '${its.height}px')`).catch((error: unknown) => { if (!page.isClosed()) throw error }) },
       onsandboxready: () => { void bridge.sendSandboxResourceReady({ html: this.html, csp: { connectDomains: [], resourceDomains: [] } }) },
       oninitialized: () => { void tell() },
     }
