@@ -91,7 +91,7 @@ export class Settings {
   people(key: string) {
     return this.#sees(key, () => undefined, async (tx, who) => {
       const all = await tx.all(sharing.people, {}), withAddress = await addressesFor(tx, who.session_id) === 'shown'
-      return all.map(({ email, ...its }) => (withAddress ? { ...its, email } : its))
+      return all.map(({ email, ...its }) => ({ ...its, ...(withAddress ? { email } : {}) }))
     })
   }
   invites(key: string) { return this.#sees(key, onlyAdministrator, (tx) => tx.all(invite.all, {})) }
