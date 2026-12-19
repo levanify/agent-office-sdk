@@ -6,8 +6,10 @@ export function missedFrames(gaps: readonly number[]): number {
   return Math.max(each, whole)
 }
 export interface Scrolled { readonly made: number; readonly shown: number; readonly missed: number; readonly allowed: number; readonly calm: boolean; readonly startedLate?: boolean }
-export function afterTheStart(gaps: readonly number[], startWithin: number | undefined): { readonly startedLate: boolean; readonly gaps: readonly number[] } {
-  return startWithin === undefined ? { startedLate: false, gaps } : { startedLate: (gaps[0] ?? 0) > startWithin, gaps: gaps.slice(1) }
+interface Started { readonly firstPicture: number; readonly startedLate: boolean; readonly gaps: readonly number[] }
+export function afterTheStart(gaps: readonly number[], startWithin: number | undefined): Started {
+  const [untilTheFrame = 0, whileItIsDrawn = 0, ...later] = gaps, firstPicture = untilTheFrame + whileItIsDrawn
+  return startWithin === undefined ? { firstPicture, startedLate: false, gaps } : { firstPicture, startedLate: firstPicture > startWithin, gaps: later }
 }
 export function verdictOn({ made, shown, missed, allowed, calm, startedLate = false }: Scrolled): 'good' | 'bad' | 'not decided' {
   if (missed > allowed || startedLate) return calm ? 'bad' : 'not decided'

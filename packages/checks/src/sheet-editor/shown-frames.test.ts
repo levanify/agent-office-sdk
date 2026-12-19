@@ -15,10 +15,12 @@ describe('how the pictures of a second are counted', () => {
   })
   it('K30 gives the first picture after a pause its own limit, and every later one none', () => {
     const judged = (gaps: readonly number[]): string => { const { startedLate, gaps: rest } = afterTheStart(gaps, 50); return verdictOn({ made: rest.length, shown: rest.length, missed: missedFrames(rest), allowed: 0, calm: true, startedLate }) }
-    expect(judged([45, ...onTime(299)])).toBe('good')
-    expect(judged([51, ...onTime(299)])).toBe('bad')
-    expect(judged([beat, 45, ...onTime(298)])).toBe('bad')
-    expect(afterTheStart([45, beat], undefined)).toEqual({ startedLate: false, gaps: [45, beat] })
+    expect(judged([beat, 32, ...onTime(298)])).toBe('good')
+    expect(judged([beat, 34, ...onTime(298)])).toBe('bad')
+    expect(judged([34, beat, ...onTime(298)])).toBe('bad')
+    expect(judged([beat, beat, 32, ...onTime(297)])).toBe('bad')
+    expect(afterTheStart([beat, 20, 18], 50)).toEqual({ firstPicture: beat + 20, startedLate: false, gaps: [18] })
+    expect(afterTheStart([45, beat], undefined)).toEqual({ firstPicture: 45 + beat, startedLate: false, gaps: [45, beat] })
   })
   it('K31 decides nothing when Chrome says that it showed fewer pictures than were made', () => {
     const all = { made: 300, shown: 300, missed: 0, allowed: 0, calm: true }

@@ -33,8 +33,8 @@ export async function framesJudged(page, go, { allowed = 0, slower = 1, begin = 
     for (let n = 0; n < 4 && (tries.at(-1)?.verdict ?? 'not decided') === 'not decided'; n++) {
       await slowedBy(page, slower)
       await begin()
-      const before = await quiet(), { value, shown, dropped } = await shownWhile(page, go), after = await quiet(), { startedLate, gaps } = afterTheStart(value, startWithin), missed = missedFrames(gaps), made = changes === undefined ? gaps.length : Math.max(changes, shown + dropped)
-      tries.push({ verdict: verdictOn({ made, shown, missed, allowed, calm: before && after && !busy(), startedLate }), says: `${startWithin === undefined ? '' : `the first picture after a pause within ${startWithin} ms: ${value[0].toFixed(0)} ms, then `}${missed} of ${gaps.length} pictures missed${allowed === 0 ? '' : ` where ${allowed} are allowed`}, Chrome says that it showed ${shown}${changes === undefined ? '' : ` and dropped ${dropped}`}, the longest took ${Math.max(...gaps).toFixed(0)} ms` })
+      const before = await quiet(), { value, shown, dropped } = await shownWhile(page, go), after = await quiet(), { firstPicture, startedLate, gaps } = afterTheStart(value, startWithin), missed = missedFrames(gaps), made = changes === undefined ? gaps.length : Math.max(changes, shown + dropped)
+      tries.push({ verdict: verdictOn({ made, shown, missed, allowed, calm: before && after && !busy(), startedLate }), says: `${startWithin === undefined ? '' : `the first picture after a pause within ${startWithin} ms: ${firstPicture.toFixed(0)} ms, then `}${missed} of ${gaps.length} pictures missed${allowed === 0 ? '' : ` where ${allowed} are allowed`}, Chrome says that it showed ${shown}${changes === undefined ? '' : ` and dropped ${dropped}`}, the longest took ${Math.max(...gaps).toFixed(0)} ms` })
     }
   } finally { await blank.close(); await slowedBy(page, 1) }
   return tries.at(-1)
