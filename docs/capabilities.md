@@ -125,7 +125,7 @@ Three of them need more than the edit. Sending twice (A07) starts in 1.5, locks 
 | S25 | Limit what may be typed | Lists from another sheet, numbers, dates, length, a formula. Stop, warn or only mention. Pasted values | Office | 1.10 |
 | S26 | Keep old notes and newer comments apart | 1,481 notes in one model, a note and a comment on one cell, replying to a note | Office | 1.10 |
 | S27 | Protect a pivot table it cannot recalculate | Renaming the sheet with its data, typing inside the table, changing its data | Office | 1.4 |
-| S28 | Put links and shapes on a sheet | A link to another sheet, a shape over rows that are inserted, a callout | Office | 2.3 |
+| S28 | Put links on a sheet, and move, resize or delete its shapes. New shapes are not offered in version one | A link to another sheet, a shape over rows that are inserted, a callout | Office | 2.3 |
 | S29 | Merge and split cells | One value outside the first cell, several values, a formula that points at a covered cell, a table, a pivot table, a spilled result | Office | 1.11 |
 
 ## Calculation
