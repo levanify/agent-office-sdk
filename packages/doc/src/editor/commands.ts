@@ -55,6 +55,7 @@ export const commands = {
   chart: { says: 'Chart', icon: 'chart', needs: 'edit', uses: 'addChart', run: (view: DocView) => { view.openDialog('chart') } },
   copyChart: { says: 'Duplicate the chart', icon: 'duplicate', needs: 'chart', uses: 'copyChart', run: (view: DocView) => { const { picture } = view.state; if (picture !== undefined) editAndChooseChart(view, copyChart(picture, { after: picture.split('/')[0] ?? picture }), 'Copy a chart') } },
   footnote: { says: 'Footnote', keys: ['Mod+Alt+F'], needs: 'body', run: (view: DocView) => { view.openDialog('footnote') } },
+  publication: { says: 'Publication citation', needs: 'edit', run: (view: DocView) => { view.openDialog('publication') } },
   reference: { says: 'Reference', needs: 'edit', run: (view: DocView) => { view.openDialog('reference') } },
   caption: { says: 'Caption', needs: 'edit', run: (view: DocView) => { view.openDialog('caption') } },
   contents: { says: 'Table of contents', needs: 'body', run: (view: DocView) => { view.openDialog('contents') } },

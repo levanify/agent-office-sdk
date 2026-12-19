@@ -30,7 +30,7 @@ import { StyleNames, type StyleFacts } from './style-names.ts'
 import { styleEdits } from './style-edits.ts'
 
 export type PanelName = 'styles' | 'paragraph' | 'outline' | 'find' | 'comments' | 'changes' | 'links' | 'sources' | 'checks' | 'page' | 'edges' | 'table' | 'picture' | 'notes'
-export type DialogName = 'picture' | 'chart' | 'chartCells' | 'link' | 'numberLink' | 'table' | 'reference' | 'caption' | 'contents' | 'footnote' | 'source' | 'special' | 'section'
+export type DialogName = 'picture' | 'chart' | 'chartCells' | 'link' | 'numberLink' | 'table' | 'publication' | 'reference' | 'caption' | 'contents' | 'footnote' | 'source' | 'special' | 'section'
 export interface MenuShown { readonly of: 'text' | 'picture'; readonly x: number; readonly y: number }
 export interface Found { readonly block: string; readonly from: number; readonly to: number }
 export interface PaintOn { readonly pages: (view: DocView, canvas: HTMLCanvasElement, desk: Desk, laid: LaidPages) => void; readonly marks: (view: DocView, canvas: HTMLCanvasElement, desk: Desk, laid: LaidPages) => void }

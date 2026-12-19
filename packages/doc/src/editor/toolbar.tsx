@@ -47,7 +47,7 @@ export function Toolbar({ view }: Open): ReactNode {
   return <div data-round="bar" className="ao-bar ao-doc-bar" role="toolbar" aria-label="Editing" onMouseDown={keep}>
     {look.canEdit ? <><History view={view} /><BarGap /><StyleChoice view={view} /><Looks view={view} /><Paragraphs view={view} />
       <span className="ao-bar-more"><Menu says="More" icon="more" items={moved.flatMap(({ until, names }) => itemsOf(view, look, names).map((item) => ({ ...item, until })))} /></span><BarGap /></> : null}
-    <span className="ao-bar-part ao-doc-menus">{look.canEdit ? <Menu says="Insert" shown="Insert" items={itemsOf(view, look, ['table', 'picture', 'chart', 'webLink', 'fileLink', 'line', 'pageBreak', 'columnBreak', 'sectionBreak', 'line', 'footnote', 'caption', 'reference', 'contents', 'special'])} /> : null}
+    <span className="ao-bar-part ao-doc-menus">{look.canEdit ? <Menu says="Insert" shown="Insert" items={itemsOf(view, look, ['table', 'picture', 'chart', 'webLink', 'fileLink', 'line', 'pageBreak', 'columnBreak', 'sectionBreak', 'line', 'footnote', 'caption', 'reference', 'publication', 'contents', 'special'])} /> : null}
     {look.canEdit ? <Menu says="Layout" shown="Layout" items={itemsOf(view, look, ['page', 'edges', 'line', 'styles', 'paragraph', 'line', 'updateContents'])} /> : null}
     {look.table !== undefined && look.canEdit ? <Menu says="Table" shown="Table" items={itemsOf(view, look, [...cellNames, 'line', 'tableLook'])} /> : null}
     <Menu says="Review" shown="Review" items={itemsOf(view, look, ['comment', 'changes', 'line', 'source', 'sources', 'links', 'notes', 'line', 'checks'])} /></span>

@@ -11,6 +11,7 @@ import { insertBlocks } from './edits/blocks/insert-blocks.ts'
 import { moveBlocks } from './edits/blocks/move-blocks.ts'
 import { setList } from './edits/blocks/set-list.ts'
 import { rename } from './edits/document/rename.ts'
+import { setBibliographySource } from './edits/fields/set-bibliography-source.ts'
 import { addCaption } from './edits/fields/add-caption.ts'
 import { addReference } from './edits/fields/add-reference.ts'
 import { insertContents } from './edits/fields/insert-contents.ts'
@@ -64,7 +65,7 @@ export const doc = defineType<DocReader, Doc>()({
     addTable, setTableCells, insertTableRows, deleteTableRows, insertTableColumns, deleteTableColumns, mergeTableCells, setTableLayout,
     addPicture, replacePicture, cropPicture, setPosition, insertBreak, setSection, setHeaderFooter, setPageNumbers,
     addFootnote, setFootnote, addCaption, addReference, insertContents, updateContents, reviewChanges,
-    linkTo, updateLinks, removeLink, addComment, replyToComment, editComment, resolveComment, deleteComment, citeSource, removeSource, ...newCharts(), ...chartEdits(),
+    linkTo, updateLinks, removeLink, addComment, replyToComment, editComment, resolveComment, deleteComment, citeSource, setBibliographySource, removeSource, ...newCharts(), ...chartEdits(),
   ],
   empty: (title) => saveSnapshot(emptyDocument(title)), open: openSnapshot, save: saveSnapshot, overlaps: overlapping,
   settle: (state) => state.settle(), putResults: (state, results) => { const settled = SettledBlocks.safeParse(results); if (settled.success) state.putSettled(settled.data) },

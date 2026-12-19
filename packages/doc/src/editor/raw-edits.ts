@@ -40,6 +40,7 @@ export const setHeaderFooter = (section: string, kind: 'header' | 'footer', page
 export const setPageNumbers = (section: string | undefined, how: { readonly look?: string; readonly start?: number | null }): RawEdit => said('setPageNumbers', { section, ...how })
 export const addFootnote = (at: string, offset: number, text: string): RawEdit => said('addFootnote', { at, offset, text })
 export const setFootnote = (footnote: string, text: string | null): RawEdit => said('setFootnote', { footnote, text })
+export const setBibliographySource = (source: Change): RawEdit => said('setBibliographySource', source)
 export const addCaption = (at: string, text: string, label?: string, place?: 'above' | 'below'): RawEdit => said('addCaption', { at, text, label, place })
 export const addReference = (at: string, offset: number, to: string, show: string): RawEdit => said('addReference', { at, offset, to, show })
 export const insertContents = (where: Beside, from: number, to: number, title: string): RawEdit => said('insertContents', { where, from, to, title })
