@@ -29,9 +29,9 @@ SH-27,Delimited splitting,S2,Partially implemented,unassessed,unassessed,unasses
 SH-28,Whitespace cleanup,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-29,Table design,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-30,Table formulas,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-31,Basic totals,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-32,Conditions and dates,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SH-33,Index and key matching,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-31,Basic totals,F1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F1,Resolve remaining native discrepancies and test platform settings during rolling upgrades
+SH-32,Conditions and dates,F1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F1,Resolve remaining native discrepancies and test platform settings during rolling upgrades
+SH-33,Index and key matching,F1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,F1,Resolve remaining native discrepancies and test platform settings during rolling upgrades
 SH-34,Dynamic arrays,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-35,Query expressions,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-36,Local functions and folds,F1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
@@ -81,13 +81,13 @@ SH-79,ODS exchange,X2,Missing,unassessed,unassessed,unassessed,unassessed,unasse
 SH-80,PDF printing,X1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,X1,Calibrate per-fixture tolerances against repeated approved native PDF exports
 SH-81,VBA execution,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-82,Action capture,K3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SH-83,Scripted workflows,K1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-83,Scripted workflows,K1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,CHAT,Expand beyond selected values and text and verify remote client behavior
 DO-01,Font attributes,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-02,Text decorations,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-03,Paragraph positioning,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-04,Line spacing,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-05,Paragraph frames,D1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-DO-06,Text replacement,D1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-06,Text replacement,D1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,CHAT,Expand beyond selected values and text and verify remote client behavior
 DO-07,Selection counts,D1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-08,Spelling and grammar,D1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-09,Tab leaders,D1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
@@ -158,7 +158,7 @@ DO-73,PDF creation,X1,Implemented,partial,unassessed,unassessed,unassessed,unass
 SL-01,Slide order and duplication,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-02,Canvas dimensions,T1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-03,Slide backgrounds,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-SL-04,Undo and redo,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-04,Undo and redo,T1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,CHAT,Expand beyond selected values and text and verify remote client behavior
 SL-05,Theme editing,T1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-06,Master editing,T1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-07,Skipped slides,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify

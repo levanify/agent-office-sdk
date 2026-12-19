@@ -39,3 +39,19 @@ Replaying the saved synthetic Excel workbook arrays.xlsx with the functions comm
 - Dates and financial calculations, VDB 2, COUPDAYS 2, DATE 1, WORKDAY 1, DATEDIF 1, IRR 1 and XIRR 1.
 
 Next verify consent-based chat reads and revisions, then independent calculation fixtures and the package consumer. Keep the Office and owner gates closed.
+
+### CHAT · U03 U04 U05 · 5b879fa → c16ec54
+
+The server selection-chat, OpenAI request builder, example agent and chat handler, React chat and guide changed. Use the open editor’s selection. Read and edit modes apply to one message and reset to private. Only values and relative indexes go to the model. All writes use the existing Office agent, seen evidence, base revision and grouped undo. No automatic document uploads. At most 200 items or 24,000 value characters, with no formula replacement or speaker notes.
+
+Seven selection and generation tests passed. In local Chrome, GPT-6.2 Sol returned 52 for the selected synthetic cell. Changing it to 62 moved the calculated total from 135 to 145. Undo restored 135. The browser connected only to local ports 4300 and 4101. Separate live tests changed the first title in an existing synthetic document and slide deck, verified the same file through HTTP, preserved other items and restored the originals through undo. This is local app evidence, without MCP or distribution qualification.
+
+The first broad check ran while the contract and tests were being edited and reported 6,314 passes and seven failures. All seven passed in the 66-test rerun. Use a fresh complete build for a release decision.
+
+### F1 · N05 · acf3b33 → f7d0695, 84d34c0 → bc5fb9f, 829c2f3 → 1d83c31
+
+The native-boundaries tests, calculator reference tables, dates, logic, statistics, lookup, parity and remainder calculations changed. The 15,756-call replay went from 222 differences to 196, 151 and 103 respectively. No previous matching call changed to a mismatch. The latest focused run passed 669 cases. For overlapping checks with different Excel and LibreOffice answers the same expression now uses the saved native Excel value. Synthetic Excel probes independently exercised error precedence, argument bounds and mixed-type lookups. The native probe of MODE with a quoted number returned #N/A. The previous published example expected #VALUE!.
+
+### F1 · N05 · 0c0d6df and character-set implementation
+
+Calculation settings, formula dependencies, CHAR and CODE, editor choices, snapshot schema and the functions runner changed. The default is Windows 1252. With --character-set mac-roman the same saved Excel for Mac workbook gave 15,712 matches and 44 differences. The 59 character differences are explained by the selected platform. The 1,100 focused tests passed including isolated workbook selection, snapshot, replay and undo. Types and lint passed. The contract reports zero breaks and three review items for stored characterSet in setCalculation and the before and after settings in putBack. Older owners cannot read those changes. Hold distribution and mixed-version use. Next work covers text conversion, financial and array behavior, then the package consumer.
