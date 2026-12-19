@@ -26,7 +26,8 @@ describe('nested formulas', () => {
     expect(result('OFFSET(A1,0,0,0)')).toBe('#REF!')
     expect(result('INDEX({1,2;3,4},1,3)')).toBe('#REF!')
     expect(result('INDEX({1,2;3,4},-1,1)')).toBe('#VALUE!')
-    expect(result('VLOOKUP(1,A1:B2,3,FALSE)', cells)).toBe('#REF!')
+    expect(result('VLOOKUP(1,A1:B2,3,FALSE)', cells)).toBe('#N/A')
+    expect(result('VLOOKUP(5,A1:B2,3,FALSE)', cells)).toBe('#REF!')
   })
   it('N11 reads zero in INDEX as the whole row or column', () => {
     expect(['INDEX({1,2;3,4},2,2)', 'SUM(INDEX({1,2;3,4},0,2))', 'SUM(INDEX({1,2;3,4},2,0))', 'SUM(INDEX({1,2;3,4},2))', 'SUM(INDEX(A1:B3,0,1))', 'SUM(A1:INDEX(A1:A3,2))'].map((f) => result(f, { A1: 1, A2: 2, A3: 4, B1: 100 }))).toEqual([4, 6, 7, 7, 7, 3])
