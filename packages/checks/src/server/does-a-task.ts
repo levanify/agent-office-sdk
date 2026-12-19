@@ -1,9 +1,10 @@
 import { Buffer } from 'node:buffer'
-import { isRefusal } from '@office/core'
+import { isRefusal, type Refusal } from '@office/core'
 import type { Reply } from '@office/server'
 import { z } from 'zod'
 import type { RealOffice } from '../access/office-with-real-files.ts'
 import { bytesAt, filing } from '../access/marked-files.ts'
+import { inOffice } from './changed-in-office.ts'
 import { filled, type Fields, type Known, type Step, type Task, type Truth, type Who } from './finance-tasks.ts'
 import { Item, itemsIn, linesOf, remarksOf, savedParts, sourcesOf, stateOf } from './task-states.ts'
 import { agentOf, good, idIn, joins, listIn, numberIn, type Caller, type Company } from './test-office.ts'
@@ -23,7 +24,7 @@ export class TaskRun {
   readonly #known = new Map<string, unknown>()
   readonly #types = new Map<string, string>()
   readonly #last = { request: '', seen: '' }
-  readonly replies: unknown[] = []
+  readonly #replies: unknown[] = []
   private constructor(firm: Firm, agent: Caller, task: Task) { this.#firm = firm; this.#agent = agent; this.#task = task }
   static async begin(firm: Firm, through: (agent: Caller) => Caller, task: Task): Promise<TaskRun> {
     const run = new TaskRun(firm, through(await agentOf(firm.people.boss)), task)
@@ -32,9 +33,10 @@ export class TaskRun {
     for (const step of task.given) await run.#carries({ by: 'boss', ...step })
     run.#last.request = ''
     run.#known.set('before', Object.fromEntries(await run.#revisions()))
-    run.replies.length = 0
+    run.#replies.length = 0
     return run
   }
+  get replies(): readonly unknown[] { return this.#replies }
   get known(): Known { return Object.fromEntries(this.#known) }
   #knows(key: string, id: string, type: string): void { this.#known.set(key, id); this.#types.set(key, type) }
   #id(key: string): string { const id = this.#known.get(key); if (typeof id !== 'string') throw new Error(`Nothing is known as ${key}`); return id }
@@ -43,7 +45,7 @@ export class TaskRun {
     for (const [key, type] of this.#types) if (['spreadsheet', 'deck', 'document'].includes(type)) all.push([key, numberIn(await this.#firm.people.boss.do('fetch', { id: this.#id(key) }))])
     return all
   }
-  async #sends(who: Caller | undefined, name: Parameters<Caller['send']>[0], input: Fields): Promise<Reply | ReturnType<typeof good>> {
+  async #sends(who: Caller | undefined, name: Parameters<Caller['send']>[0], input: Fields): Promise<Reply | Refusal> {
     const agent = who ?? this.#agent, { request, seen } = this.#last, said = who !== undefined || request === '' ? {} : { request, seen: [seen] }
     let rest: Fields = {}
     if (rests.includes(name) && input['baseRevision'] === undefined) {
@@ -54,7 +56,7 @@ export class TaskRun {
   }
   async #acts(by: Who | undefined, name: Parameters<Caller['send']>[0], input: Fields, refused?: string): Promise<Reply> {
     const reply = await this.#sends(by === undefined ? undefined : this.#firm.people[by], name, z.record(z.string(), z.unknown()).parse(filled(input, this.known)))
-    if (by === undefined) this.replies.push({ name, reply })
+    if (by === undefined) this.#replies.push({ name, reply: name === 'search' && !isRefusal(reply) ? { ...reply, results: listIn(reply, 'results', Item).toSorted((a, b) => a.title.localeCompare(b.title)) } : reply })
     if (refused !== undefined) {
       if (isRefusal(reply) && reply.refused === refused) return {}
       throw new Error(`${name} was to be refused as ${refused}, and it said ${JSON.stringify(reply).slice(0, 300)}`)
@@ -72,7 +74,7 @@ export class TaskRun {
       this.#knows(makes, idIn(made), type)
       if (edits.length > 0) await this.#acts(by, 'edit', { id: `{${makes}}`, edits })
     } else if ('sends' in step) {
-      const { sends, name, what } = step, bytes = what === 'filing' ? filing(3) : what === 'picture' ? png : await bytesAt(z.record(z.string(), z.unknown()).parse(this.#known.get(what.downloaded)))
+      const { sends, name, what } = step, bytes = what === 'filing' ? filing(3) : what === 'picture' ? png : inOffice(await bytesAt(z.record(z.string(), z.unknown()).parse(this.#known.get(what.downloaded))), (text) => text.replaceAll(...what.changed))
       const sent = await this.#acts(by, 'upload', { name, size: bytes.length }), answer = await fetch(idIn(sent, 'url'), { method: 'PUT', body: Buffer.from(bytes), headers: { 'content-type': 'application/octet-stream' } })
       if (answer.status !== 200) throw new Error(`${answer.status}: ${await answer.text()}`)
       this.#knows(sends, idIn(sent, 'uploadId'), 'upload')
@@ -97,7 +99,7 @@ export class TaskRun {
     const { boss } = this.#firm.people, all: Record<string, unknown> = {}
     for (const [key, type] of this.#types) {
       if (type === 'folder' || type === 'workspace') all[key] = (await itemsIn(boss, this.#id(key))).map((i) => [i.type, i.title]).filter(([, title]) => key !== 'shared' || this.#isOurs(title ?? ''))
-      else if (type !== 'upload' && !isRefusal(await boss.send('fetch', { id: this.#id(key) }))) all[key] = await stateOf(boss, this.#id(key), type)
+      else if (type !== 'upload' && !isRefusal(await boss.send('download', { id: this.#id(key), format: 'office' }))) all[key] = await stateOf(boss, this.#id(key), type)
     }
     return all
   }
@@ -129,7 +131,7 @@ export class TaskRun {
     const lines = (await linesOf(boss, this.#id(truth.of), this.#types.get(truth.of) ?? '', draft === undefined ? {} : { draft })).filter((l) => l.place.startsWith(at))
     return compares(lines.map((l) => l.text).join('\n'), `${truth.of} ${at}`, truth.says, truth.neverSays)
   }
-  async #mayDo({ person, may, of }: Extract<Truth, { person: Who }>): Promise<readonly string[]> {
+  async #mayDo({ person, may, of }: Extract<Truth, { readonly person: Who }>): Promise<readonly string[]> {
     const who = this.#firm.people[person], id = this.#id(of), reads = !isRefusal(await who.send('fetch', { id })), edits = reads && !isRefusal(await who.send('fetch', { id, what: 'history' })), can = edits ? 'edit' : reads ? 'read' : 'nothing'
     return can === may ? [] : [`${person} may ${can} with ${of}, not ${may}`]
   }

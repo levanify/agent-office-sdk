@@ -28,7 +28,7 @@ export const tellsItsWork = (name: string): readonly string[] => [
 
 export interface WatchedWire { readonly owner: string; readonly during: <T>(work: () => Promise<T>) => Promise<{ readonly gave: T; readonly asked: readonly Asked[] }>; readonly close: () => Promise<void> }
 export async function watchedWire(owner: string): Promise<WatchedWire> {
-  const to = new URL(owner), heard: { asked: Asked[] } = { asked: [] }
+  const to = new URL(owner), heard = new Set<Asked>()
   const server = createServer((near) => {
     const far = connect(Number(to.port), to.hostname), kept = { bytes: Buffer.alloc(0), asksForPeople: false }, end = (): void => { near.destroy(); far.destroy() }
     for (const socket of [near, far]) { socket.on('error', end); socket.on('close', end) }
@@ -39,7 +39,7 @@ export async function watchedWire(owner: string): Promise<WatchedWire> {
       let read = 0
       for (const { kind, body, ends } of messagesOf(all)) {
         const plan = kind === 'N' && kept.asksForPeople ? /plan:\s*(\{[^]*\})/.exec(messageIn(body) ?? '')?.[1] : undefined
-        if (plan !== undefined) { const { 'Query Text': text, Plan } = Statement.parse(JSON.parse(plan)); heard.asked.push({ text: text.replace(/\s+/g, ' '), steps: stepsOf(Plan) }) }
+        if (plan !== undefined) { const { 'Query Text': text, Plan } = Statement.parse(JSON.parse(plan)); heard.add({ text: text.replace(/\s+/g, ' '), steps: stepsOf(Plan) }) }
         read = ends
       }
       kept.bytes = all.subarray(read)
@@ -52,7 +52,7 @@ export async function watchedWire(owner: string): Promise<WatchedWire> {
   through.port = String(port)
   return {
     owner: through.toString(),
-    during: async (work) => { heard.asked = []; const gave = await work(), { asked } = heard; heard.asked = []; return { gave, asked } },
+    during: async (work) => { heard.clear(); const gave = await work(), asked = [...heard]; heard.clear(); return { gave, asked } },
     close: () => new Promise((done) => { server.close(() => { done() }) }),
   }
 }

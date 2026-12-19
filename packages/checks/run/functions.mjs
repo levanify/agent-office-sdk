@@ -18,9 +18,9 @@ const asked = process.argv.slice(2), flag = (name) => { const at = asked.indexOf
 const answersFrom = flag('--answers'), keepWorkbook = flag('--workbook'), seed = Number(flag('--seed') ?? 20_261_219), showAll = has('--all'), writeCases = has('--cases')
 const office = '/Applications/LibreOffice.app/Contents/MacOS/soffice', folder = new URL('./function-calls/', import.meta.url), formulaColumn = 'Z', closeEnough = 1e-12
 const subjects = []
-for (const file of readdirSync(folder).filter((f) => f.endsWith('.mjs') && !/^(differences|random-inputs|choices)/.test(f)).sort()) {
-  const { calls } = await import(new URL(file, folder)), subject = file.replace('.mjs', '')
-  for (const [name, formulas] of Object.entries(calls(randomInputs(seed)))) if (asked.length === 0 || asked.includes(name) || asked.includes(subject)) subjects.push({ subject, name, formulas: [...new Set(formulas)] })
+for (const file of readdirSync(folder).filter((f) => f.endsWith('.mjs') && !/^(differences.*|random-inputs|choices)/.test(f)).sort()) {
+  const { calls, onlyInExcel } = await import(new URL(file, folder)), subject = file.replace('.mjs', '')
+  for (const [name, formulas] of [...Object.entries(calls(randomInputs(seed))), ...answersFrom === undefined && keepWorkbook === undefined ? [] : Object.entries(onlyInExcel ?? {})]) if (asked.length === 0 || asked.includes(name) || asked.includes(subject)) subjects.push({ subject, name, formulas: [...new Set(formulas)] })
 }
 const all = subjects.flatMap(({ subject, name, formulas }) => formulas.map((formula) => ({ subject, name, formula })))
 const stored = (formula) => formula.split('"').map((part, i) => i % 2 === 1 ? part : part.replace(/([A-Z][A-Z0-9.]*)\(/g, (whole, name) => sheetFunctions.has(name) ? `_xlfn._xlws.${whole}` : laterFunctions.has(name) ? `_xlfn.${whole}` : whole)).join('"')

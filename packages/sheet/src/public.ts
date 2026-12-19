@@ -4,6 +4,7 @@ import { startCalculating } from './calculator/calculate.ts'
 import { settlingFirst } from './changing/settling-first.ts'
 import { catchUp, joinedResults, putResults, settledNow, settleWorkbook, startFrom } from './calculator/settle.ts'
 import { chartEdits, chartInverses } from './changing/chart-edits.ts'
+import { confirmResults } from './edits/calculation/confirm-results.ts'
 import { goalSeek } from './edits/calculation/goal-seek.ts'
 import { recalculate } from './edits/calculation/recalculate.ts'
 import { setCalculation } from './edits/calculation/set-calculation.ts'
@@ -60,7 +61,7 @@ import type { WorkbookReader } from './model/workbook.ts'
 export const sheet = defineType<WorkbookReader, Workbook>()({
   name: 'spreadsheet', inverses: [putBack, putMarginBack, ...chartInverses()],
   edits: [
-    goalSeek, recalculate, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, replaceText, setHyperlink, setNote, setReferences,
+    confirmResults, goalSeek, recalculate, setCalculation, setConditionalFormats, setInputRule, setOutsideLinks, setSensitivityTable, clearCells, copyCells, deleteCells, fillCells, insertCells, mergeCells, moveCells, setCells, replaceText, setHyperlink, setNote, setReferences,
     deleteColumns, insertColumns, setFilter, sort, rename, setGroup, setHidden, setSize, setStyle, linkTo, updateLinks, deleteName, setName, deleteRows,
     insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, addComment,
     replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet,
@@ -98,4 +99,5 @@ export { seenSheet } from './read/seen-sheet.ts'
 export { readTyped, textForTyping, type Reading } from './changing/typed-text.ts'
 export { whyNotTyped } from './changing/why-not-typed.ts'
 export { trailOf, wentIn } from './changing/went.ts'
+export { withoutNumbers } from './changing/lost-numbers.ts'
 export { valueAt, type ValueAt } from './read/values-at.ts'

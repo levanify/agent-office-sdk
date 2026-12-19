@@ -10,7 +10,7 @@ import { folderChange, type FolderChangeRow } from '../store/folder-change.ts'
 import { draft } from '../store/draft.ts'
 import { draftFile } from '../store/draft-file.ts'
 import { request } from '../store/request.ts'
-import type { Rest } from '../store/rests-on.ts'
+import type { Rest } from '../store/sent.ts'
 import { folders } from '../store/together/folders.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { addressToReview } from './address.ts'
@@ -138,6 +138,7 @@ async function reviewed(work: Work, call: Call, input: Input, why: Refusal): Pro
 }
 const toReview = (call: Call, file: string, id: string): Answer => answered({ status: 'needs_review', reviewUrl: addressToReview(call.desk.origin, file, id) }, [{ id: file, draft: id, role: 'editor' }])
 export const undo = (): Carried => carry(actions.undo, {
+  closes: ({ of }) => (of.length === 1 && of[0]?.startsWith('q_') === true ? of[0] : undefined),
   run: async (work, call, input: Input) => {
     if (input.of.every((id) => id === nothingChanged)) return refuse('invalid', 'Nothing was changed, so there is nothing to take back')
     const all = await gather(work, call, input.of)

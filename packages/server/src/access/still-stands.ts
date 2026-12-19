@@ -1,5 +1,5 @@
 import type { Role } from '@office/core'
-import type { Rest, RestsOn } from '../store/rests-on.ts'
+import type { Rest, RestsOn } from '../store/sent.ts'
 import { stillOpens } from '../store/together/still-opens.ts'
 import type { Transaction } from '../store/together/transaction.ts'
 import { rankOf } from './roles.ts'

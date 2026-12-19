@@ -23,11 +23,11 @@ function outside({ name, axis, seen, format }: Measured, from1904: boolean): rea
   return [`Some numbers lie outside the ${name}, which was set to ${least === undefined ? '' : `start at ${said(least)}`}${least !== undefined && most !== undefined ? ' and ' : ''}${most === undefined ? '' : `end at ${said(most)}`}`]
 }
 export function axisReply(before: ChartSpec, now: ChartSpec): readonly string[] {
-  const was = measuredIn(before), known = new Set(was.flatMap((m) => outside(m, before.from1904)))
+  const was = measuredIn(before)
   return measuredIn(now).flatMap((m) => {
     const { name, axis, seen } = m, old = was.find((o) => o.name === name), held = old?.seen === undefined || seen === undefined || axis.log !== undefined ? undefined : old.axis
     const below = held?.least === 0 && axis.least === undefined && (old?.seen?.least ?? -1) >= 0 && (seen?.least ?? 0) < 0, above = held?.most === 0 && axis.most === undefined && (old?.seen?.most ?? 1) <= 0 && (seen?.most ?? 0) > 0
-    return [...(below || above ? [`The ${name} ${below ? 'starts' : 'ends'} automatically now, and no longer at 0, because a number ${below ? 'below' : 'above'} 0 came in`] : []), ...outside(m, now.from1904).filter((note) => !known.has(note))]
+    return [...(below || above ? [`The ${name} ${below ? 'starts' : 'ends'} automatically now, and no longer at 0, because a number ${below ? 'below' : 'above'} 0 came in`] : []), ...outside(m, now.from1904)]
   })
 }
 export function axisNotes(spec: ChartSpec): readonly string[] {

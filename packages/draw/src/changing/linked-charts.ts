@@ -15,7 +15,7 @@ import { fieldRoles } from './links-after.ts'
 const ownRoles = (count: number): readonly number[] => (count === 3 ? [fieldRoles.low, fieldRoles.middle, fieldRoles.high] : count === 2 ? [fieldRoles.low, fieldRoles.high] : [0])
 interface Held { readonly data: NewData; readonly numbers: readonly number[] }
 const bare = (values: Data): NewSeries => ({ values: { values: values.values, format: values.format, formats: values.formats } })
-function heldData(spec: ChartSpec): Held {
+export function heldData(spec: ChartSpec): Held {
   const { plot, finance } = spec
   if (plot.kind === 'dots') return { numbers: plot.series.map((s) => s.number), data: { kind: 'dots', series: plot.series.map((s): NewDots => ({ number: s.number, name: s.name, x: s.x, y: s.y, size: s.size, texts: s.labels?.cells })) } }
   const own = finance?.kind === 'bridge' ? [finance.steps] : finance?.kind === 'football_field' ? [finance.low, ...(finance.middle === undefined ? [] : [finance.middle]), finance.high] : undefined, lines = givenLines(spec)

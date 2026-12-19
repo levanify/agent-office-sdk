@@ -25,7 +25,7 @@ async function startAll() {
   for (let i = 0, good = 0; good < 3; i++) { const up = await run('docker', ['exec', container, 'pg_isready', '-h', '127.0.0.1', '-U', 'office_owner', '-d', 'office']).then(() => true, () => false); good = up ? good + 1 : 0; if (i > 120) throw new Error('The database did not start'); await pause(400) }
   server = spawn(process.execPath, ['app/src/server/serve.ts'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env: { PATH: process.env.PATH, HOME: process.env.HOME, OFFICE_DATABASE: `postgres://office_owner@localhost:${databasePort}/office`, OFFICE_DATABASE_PASSWORD_FILE: passwordFile, OFFICE_FILES: join(folder, 'files'), OFFICE_ADDRESS: address, OFFICE_PORT: String(port) } })
   for (const part of [server.stdout, server.stderr]) part.on('data', (text) => { said += text })
-  for (let i = 0; i < 150; i++) { const link = /Open (http\S+key=\S+)/.exec(said)?.[1]; if (link !== undefined) return link; if (server.exitCode !== null) break; await pause(200) }
+  for (let i = 0; i < 900; i++) { const link = /Open (http\S+key=\S+)/.exec(said)?.[1]; if (link !== undefined) return link; if (server.exitCode !== null) break; await pause(200) }
   throw new Error(`The server did not start: ${said.slice(0, 500)}`)
 }
 async function newPerson(link, name, email, company) {

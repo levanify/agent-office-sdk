@@ -1,4 +1,4 @@
-import type { Address, ArtifactId, ArtifactType, CameBack, CellReply, ChangesAsked, FileKind, LinkedRange, Place, Recorded, Refusal, Returning, Role, StoredEdit, WhatChanged } from '@office/core'
+import type { Address, ArtifactId, ArtifactType, CameBack, CellReply, ChangesAsked, Context, FileKind, LinkedRange, Place, Recorded, Refusal, Returning, Role, StoredEdit, WhatChanged } from '@office/core'
 import type { Pages, PictureCutter, SeenPart, SourceKind, TraceStep } from '@office/draw'
 
 export type ReadKind = 'outline' | 'content' | 'comments' | 'trace'
@@ -56,6 +56,7 @@ export interface ServedType<Reader, Writer extends Reader> {
   readonly halvesOf?: (reader: Reader, edit: StoredEdit) => readonly StoredEdit[] | undefined
   readonly whatIsLeft?: (reader: Reader, edit: StoredEdit) => StoredEdit | undefined
   readonly overWhatIsThere?: (reader: Reader, edit: StoredEdit) => StoredEdit | undefined
+  readonly withoutNumbers: (reader: Reader, lost: ReadonlySet<string>, context: Context) => readonly StoredEdit[]
   readonly wentIn?: (recorded: Recorded) => string | undefined
   readonly trail?: TrailOf
   readonly signedBy?: (edits: readonly StoredEdit[]) => readonly string[]

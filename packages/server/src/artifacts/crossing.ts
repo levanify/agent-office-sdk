@@ -4,7 +4,8 @@ import { sharing } from '../store/together/sharing.ts'
 import type { Opened, Work } from './keeper.ts'
 import type { PlacedLink } from './served-type.ts'
 
-export interface Crossing { readonly name: string; readonly detail: string; readonly files: readonly string[] }
+export interface Exactly { readonly mark?: string; readonly people: readonly string[] }
+export interface Crossing { readonly name: string; readonly detail: string; readonly files: readonly string[]; readonly exactly: Exactly }
 const listed = (names: readonly string[]): string => (names.length > 8 ? `${names.slice(0, 8).join(', ')} and ${names.length - 8} more` : names.join(', '))
 
 export type WasConfirmed = (source: string, person: string, link: PlacedLink | undefined) => boolean
@@ -15,17 +16,17 @@ export async function whoCannot(work: Work, opened: Opened, source: string, name
 }
 export async function unconfirmed(work: Work, opened: Opened, before: ReadonlyMap<string, string | undefined> | undefined, people?: ReadonlySet<string>, wasConfirmed: WasConfirmed = () => false): Promise<readonly Crossing[] | Refusal> {
   const shown = new Map(opened.held.file.links().map((l) => [l.id, l])), found = (await work.tx.all(sharing.unreadableSources, { artifact: opened.row.id })).filter((l) => (before === undefined || before.has(l.link_id)) && (people === undefined || people.has(l.person_id)) && !wasConfirmed(l.source_id, l.person_id, shown.get(l.link_id)))
-  const by = new Map<string, { readonly source: string; readonly names: readonly string[] }>()
+  const by = new Map<string, { readonly source: string; readonly names: readonly string[]; readonly people: readonly string[] }>()
   for (const l of found) {
-    by.set(l.link_id, { source: l.source_id, names: [...(by.get(l.link_id)?.names ?? []), l.name] })
+    by.set(l.link_id, { source: l.source_id, names: [...(by.get(l.link_id)?.names ?? []), l.name], people: [...(by.get(l.link_id)?.people ?? []), l.person_id] })
   }
   const out: Crossing[] = []
-  for (const [id, { source, names }] of by) {
+  for (const [id, { source, names, people: their }] of by) {
     const its = await work.tx.one(artifact.one, { id: source })
     if (its === undefined || its.role === null) return refuse('not_allowed', 'This shows a number from a file that you cannot open. Somebody who can open it has to do this')
     if (its.restricted && its.role < 4) return refuse('not_allowed', `"${its.title}" is restricted to some people. Only its owner can show numbers from it to others`)
     const link = shown.get(id), was = before?.get(id)
-    out.push({ name: link === undefined ? 'A number' : `${link.shownAt}: ${was === undefined || was === link.shown ? '' : `${was} becomes `}${link.shown}`, detail: `From ${link?.address ?? 'a place'} in "${its.title}". ${await whoCannot(work, opened, source, names)}. They will see this number`, files: [source] })
+    out.push({ name: link === undefined ? 'A number' : `${link.shownAt}: ${was === undefined || was === link.shown ? '' : `${was} becomes `}${link.shown}`, detail: `From ${link?.address ?? 'a place'} in "${its.title}". ${await whoCannot(work, opened, source, names)}. They will see this number`, files: [source], exactly: { ...(link === undefined ? {} : { mark: link.mark }), people: their.toSorted() } })
   }
   return out
 }
@@ -37,7 +38,7 @@ export async function partsFromElsewhere(work: Work, opened: Opened, among: Read
     if (people.length === 0) continue
     const its = await work.tx.one(artifact.one, { id: part.from })
     if (its?.role !== 4) return refuse('not_allowed', `The ${part.what} at ${part.place} was first written in another file. Only an owner of that file can show it to ${listed(people.map((p) => p.name))}. Take it out first`)
-    out.push({ name: `The ${part.what} at ${part.place}`, detail: `First written in "${its.title}". ${listed(people.map((p) => p.name))} will see it`, files: [part.from] })
+    out.push({ name: `The ${part.what} at ${part.place}`, detail: `First written in "${its.title}". ${listed(people.map((p) => p.name))} will see it`, files: [part.from], exactly: { people: people.map((p) => p.id).toSorted() } })
   }
   return out
 }

@@ -12,6 +12,7 @@ import { Evaluation, type Before, type Mood } from './evaluation.ts'
 import { areaOfBox } from './formula-reference.ts'
 import { roomFor } from './room.ts'
 import { reachedFrom } from './table-plan.ts'
+import { tellingThePlace } from './tells-the-place.ts'
 import { Trials } from './trials.ts'
 import { momentIn, type Moment } from './today.ts'
 import { Workings } from './workings.ts'
@@ -140,7 +141,8 @@ export class Calculator {
     const { calculation, originalDoubt } = this.#book, { desk } = this.#workings, all = this.#workings.calculating
     desk.moment = this.#stated()
     this.#evaluate('opening', all, true)
-    for (const [node, was] of this.#evaluation.before) if (this.#differs(node, was)) {
+    const { before } = this.#evaluation, ours = this.#ownPlace(all)
+    for (const [node, was] of before) if (!ours.has(node) && this.#differs(node, was)) {
       this.#differing.add(node)
       if (was.state !== 'none' && was.state !== 'missing' && !this.#evaluation.loops.has(node)) this.#differences.push({ ...placeOf(node), saved: was.value, calculated: node.value })
     }
@@ -151,6 +153,16 @@ export class Calculator {
     this.#evaluation.remember(all)
     this.#evaluation.rememberDraws(desk.asking('draws'))
     return doubted
+  }
+  #ownPlace(all: readonly CellNode[]): ReadonlySet<CellNode> {
+    const { ripple, cells } = this.#workings, telling = tellingThePlace(this.#book, cells, all), reached = new Set<CellNode>(), again = new Set<CellNode>(), missing = (node: CellNode): void => { if (node.state !== 'calculated') { node.state = 'missing'; node.value = null } }
+    if (telling.length === 0) return reached
+    ripple.from(telling, (node) => { if (node.calculates) reached.add(node) })
+    ripple.from([...reached].filter((n) => n.state !== 'calculated'), (node) => { if (node.calculates) again.add(node) })
+    for (const node of again) missing(node)
+    if (again.size > 0) this.#evaluate('opening', [...again], true)
+    for (const node of reached) { missing(node); this.#write(node, true) }
+    return reached
   }
   #differs(node: CellNode, was: Before): boolean {
     return node.state === 'calculated' && (was.state !== 'saved' && was.state !== 'calculated' || !agree(was.value, node.value))

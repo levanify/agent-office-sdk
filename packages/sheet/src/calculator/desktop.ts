@@ -210,6 +210,7 @@ export class Desktop implements Workplace {
   readonly about = (range: Range, down: number, right: number): CellFacts => {
     return factsOf(this.#book, this.#sheetAt(range.sheet), range.fromRow + down, range.fromColumn + right, (kind) => { this.#ask(kind) })
   }
+  get title(): string { this.#ask('names'); return this.#book.title }
   readonly sheetName = (sheet: number): string => { this.#ask('names'); return this.#sheetAt(sheet).name }
   #sheetAt(number: number): SheetReader {
     const sheet = this.#cells.sheet(number)

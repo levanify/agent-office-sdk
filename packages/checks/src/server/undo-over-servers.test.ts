@@ -44,7 +44,7 @@ describe('files that are open on several servers', () => {
     for (const file of files) {
       await hears(file, file.revision + 2)
       file.person.say(changing(1, file.revision + 2, [puts(file.line, 'typed on')]))
-      expect((await file.person.next('changed')).change).toMatchObject({ revision: file.revision + 3 })
+      await hears(file, file.revision + 3)
     }
     expect(await firstLines(files)).toEqual(['typed on', 'typed on', 'typed on'])
   }, 60_000)

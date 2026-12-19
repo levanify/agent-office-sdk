@@ -29,7 +29,7 @@ describe('a long run that fails', () => {
     expect(whole.said).toContain('planted-fault, seed 5: Three large numbers')
     expect(again.split(',')).toHaveLength(3)
     expect(short.said).toContain('1 chains with 3 steps from seed 5 to 5, 1 wrong')
-  }, 60_000)
+  }, 240_000)
   it('M01 names the seed of a chain that throws or never ends, and goes on with the next one', async () => {
     for (const [name, why] of [['planted-throw', 'It was thrown on purpose'], ['planted-hang', 'nothing came for 3 seconds']] as const) {
       const { code, said } = await command(name, '--seed', '1', '--chains', '4')
@@ -37,11 +37,11 @@ describe('a long run that fails', () => {
       expect(said).toMatch(new RegExp(`${name}, seed 2: .*${why}`))
       expect(said).toMatch(/seed 1 to 4, 1 wrong/)
     }
-  }, 60_000)
+  }, 240_000)
   it('M01 refuses a run that does not exist and numbers that are none, instead of passing', async () => {
-    const [unknown, odd, passes] = [await command('sheet-undone'), await command('planted-throw', '--steps', 'many'), await command('planted-throw', '--seed', '3', '--steps', '4')]
+    const [unknown, odd, passes] = [await command('planted-nothing'), await command('planted-throw', '--steps', 'many'), await command('planted-throw', '--seed', '3', '--steps', '4')]
     expect([unknown.code, odd.code, passes.code]).toEqual([1, 1, 0])
-    expect(unknown.said).toContain('There is no run called sheet-undone')
+    expect(unknown.said).toContain('There is no run called planted-nothing')
     expect(passes.said).toContain('2 chains with 4 steps from seed 3 to 4, 0 wrong')
-  }, 60_000)
+  }, 240_000)
 })

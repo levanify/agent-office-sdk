@@ -134,6 +134,8 @@ export function describe(doc: DocReader, id: BlockId, e: Element): string {
   if (top !== undefined) return `${top.kind} ${top.number}`
   const note = footnotesIn(doc).indexOf(id)
   if (note >= 0) return `footnote ${note + 1}`
+  const holder = (doc.storyOf(id)?.pathTo(id) ?? []).map(idOf).find((x) => x !== undefined && x !== id && footnotesIn(doc).includes(x))
+  if (holder !== undefined) return `footnote ${footnotesIn(doc).indexOf(holder) + 1}`
   const section = doc.sections.find((s) => s.id === id)
   if (section !== undefined) return `section ${section.number}`
   const path = doc.storyOf(id)?.pathTo(id) ?? [], tableAt = path.findLastIndex((x) => x.name === 'w:tbl' && doc.blockAt(idOf(x) ?? id) !== undefined), table = path[tableAt], tableId = table === undefined ? undefined : idOf(table)

@@ -1,6 +1,6 @@
 import { Pool, type PoolClient } from 'pg'
 
-interface Heard { readonly changed: (organisation: string) => void; readonly hearsAgain: () => void; readonly report: (error: unknown) => void }
+interface Heard { readonly changed: (organisation: string) => void; readonly fileSaved: (file: string) => void; readonly hearsAgain: () => void; readonly report: (error: unknown) => void }
 type Hearing = { readonly state: 'deaf' } | { readonly state: 'hearing'; readonly client: PoolClient; readonly knownAt: number }
 const patience = 2_500, untilGivenUp = 10_000
 
@@ -40,9 +40,9 @@ export class AccessNews {
     try {
       client = await this.#pool.connect()
       const its = client, knownAt = performance.now(), { report } = this.#heard
-      its.on('error', (error) => { this.#lost(its); report(error) })
-      its.on('notification', ({ payload }) => { if (payload !== undefined) this.#heard.changed(payload) })
-      await its.query('listen office_access')
+      its.on('error', (error) => { this.#lost(its); if (this.#work === undefined) report(error) })
+      its.on('notification', ({ channel, payload }) => { if (payload !== undefined) (channel === 'office_files' ? this.#heard.fileSaved : this.#heard.changed)(payload) })
+      await its.query('listen office_access; listen office_files')
       this.#hearing = { state: 'hearing', client: its, knownAt }
     } catch (error) {
       client?.release(true)

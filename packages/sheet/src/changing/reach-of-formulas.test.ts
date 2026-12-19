@@ -9,7 +9,7 @@ const start = (): ReturnType<typeof openSheet> => {
   const file = openSheet(calculated())
   done(file.request([
     { edit: 'setName', name: 'Both', means: '=SUM(Revenue!$B$3:$C$6)' }, { edit: 'setName', name: 'Three', means: "=Revenue:'Q1 Notes'!$B$3:$B$6" },
-    { edit: 'setCells', at: 'Revenue!P1', values: [['=SUM(B:B)'], ['=SUM(Deals[Price])'], ["=SUM(Revenue:'Q1 Notes'!B2:B9)"], ['=SUM(OFFSET(B3,1,0,3,1))'], ['=Both+1'], ['=SUM(Three)'], ['=SUM(INDIRECT("B3:B5"))'], ['=SEQUENCE(3)'], [null], [null], ['=SUM(P8#)'], ['=SUMIF(A3:A9,"x",B3:B9)']] },
+    { edit: 'setCells', at: 'Revenue!P1', values: [['=SUM(B:B)'], ['=SUM(Deals[Price])'], ["=SUM('Revenue:Q1 Notes'!B2:B9)"], ['=SUM(OFFSET(B3,1,0,3,1))'], ['=Both+1'], ['=SUM(Three)'], ['=SUM(INDIRECT("B3:B5"))'], ['=SEQUENCE(3)'], [null], [null], ['=SUM(P8#)'], ['=SUMIF(A3:A9,"x",B3:B9)']] },
   ], contextOf(), atNine))
   return file
 }

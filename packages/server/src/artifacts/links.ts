@@ -3,6 +3,7 @@ import { saysTheSame } from '@office/draw'
 import { link } from '../store/link.ts'
 import { job } from '../store/job.ts'
 import { freshId } from '../store/together/transaction.ts'
+import { searchAgain } from './entries.ts'
 import type { PlacedLink } from './served-type.ts'
 import type { Opened, Work } from './keeper.ts'
 import { paperOf } from './paper.ts'
@@ -28,9 +29,12 @@ export async function checkLinks(work: Work, id: string): Promise<Refusal | unde
   const places = new Map(all.flatMap((l) => { const at = trail?.follow(placeFrom(l.source_place), l.source_revision); return at === undefined ? [] : [[l, at] as const] }))
   const read = isThere ? await work.apart('marks', id, async () => { const of = await paperOf(work, source); return { takes: { of, places: [...new Set(places.values())] }, revision: of.revision } }) : undefined
   if (isRefusal(read)) return read
+  const showsAnew = new Set<string>()
   for (const l of all) {
     const now = read?.made[places.get(l) ?? ''], state = now === undefined || now.isEmpty ? 'gone' : saysTheSame(l.mark, now.mark) ? 'current' : 'changed', address = now?.at ?? l.address, revision = read?.revision ?? l.checked_to
     if (l.state !== state || l.checked_to !== revision || l.address !== address) await work.tx.tell(link.checked, { artifact: l.artifact_id, id: l.link_id, source: id, state, address, revision, mark: l.mark })
+    if ((l.state === 'gone') !== (state === 'gone')) showsAnew.add(l.artifact_id)
   }
+  for (const dependent of showsAnew) await searchAgain(work, dependent)
   return undefined
 }

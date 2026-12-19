@@ -2,7 +2,7 @@ import { refuse, type ActionName, type Refusal } from '@office/core'
 import { approval } from '../store/approval.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import { addressToApprove } from './address.ts'
-import type { DidBefore } from '../store/rests-on.ts'
+import type { DidBefore } from '../store/sent.ts'
 import type { Answer, Call } from './handler.ts'
 
 const blanks = (name: ActionName, input: unknown): Answer['body'] => {

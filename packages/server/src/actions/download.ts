@@ -3,6 +3,7 @@ import { needs, notThere, rankOf } from '../access/roles.ts'
 import type { About, Work } from '../artifacts/keeper.ts'
 import { restOf } from '../access/still-stands.ts'
 import { markedCopy } from '../artifacts/given-copies.ts'
+import { shownPaper } from '../artifacts/link-states.ts'
 import { paperOf } from '../artifacts/paper.ts'
 import { notCurrentLinks } from '../artifacts/linked-numbers.ts'
 import type { Copy, NotCurrent, PlacedLink } from '../artifacts/served-type.ts'
@@ -24,7 +25,7 @@ const mostNotes = 200
 const doubtOf = ({ place, state, lastKnown, formulaRemoved }: NotCurrent): Doubt => ({ place, state, ...(lastKnown === undefined ? {} : { lastKnown }), ...(formulaRemoved === true ? { formulaRemoved } : {}) })
 
 async function make(work: Work, about: About, input: Input, copy: Copy): Promise<Made | Refusal> {
-  const { row, type, draft: its } = about, { place, format } = input, revision = input.revision ?? its?.revision ?? row.revision, title = nameOfCopy(about)
+  const { row, type, draft: its, role = 'viewer' } = about, { place, format } = input, revision = input.revision ?? its?.revision ?? row.revision, title = nameOfCopy(about)
   const isAsSigned = row.signature === 'holds' && its === undefined && format === 'office' && copy === 'full'
   if (format === 'original' || isAsSigned) {
     const { original: path = null, original_name: name = null } = await work.tx.one(artifact.original, { id: row.id }) ?? {}
@@ -33,7 +34,7 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
     if (isRefusal(arrived)) return arrived
     return { bytes: await work.world.files.get(work.asking.organisation, path), type: 'application/octet-stream', name: isAsSigned ? `${title}.${arrived.made.ending}` : name ?? `${row.title}.${type.endings[0] ?? 'bin'}`, notCurrent: arrived.made.notCurrent.map(({ place: at, state, lastKnown }) => ({ place: at, state, ...(lastKnown === undefined ? {} : { lastKnown }) })), links: [], revision }
   }
-  const gather = async () => ({ ...await paperOf(work, about, revision), title })
+  const gather = async () => ({ ...await shownPaper(work, about, revision), title })
   if (format === 'office' || format === 'csv') {
     const written = await work.apart('write', copy, async () => ({ takes: { of: await gather(), how: { copy, format, place } }, revision }))
     if (isRefusal(written)) return written
@@ -43,10 +44,10 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
     return { ...written.made, bytes, name: `${title}.${written.made.ending}`, revision: written.revision }
   }
   if (format === 'pdf') {
-    const printed = await work.apart('pdf', '', async () => ({ takes: { of: await gather(), place }, revision }))
+    const printed = await work.apart('pdf', role, async () => ({ takes: { of: await gather(), place, role }, revision }))
     return isRefusal(printed) ? printed : { ...printed.made, type: 'application/pdf', name: `${title}.${format}`, notCurrent: [], revision: printed.revision }
   }
-  const drawn = await work.apart('picture', '', async () => ({ takes: { of: await gather(), place, index: 0, role: 'viewer' }, revision }))
+  const drawn = await work.apart('picture', role, async () => ({ takes: { of: await gather(), place, index: 0, role }, revision }))
   return isRefusal(drawn) ? drawn : { bytes: drawn.made.bytes, type: 'image/png', name: `${title}.${format}`, notExact: drawn.made.notExact, notCurrent: [], links: drawn.made.links, revision: drawn.revision }
 }
 export const download = (): Carried => carry(actions.download, {
@@ -62,7 +63,7 @@ export const download = (): Carried => carry(actions.download, {
     if (input.revision !== undefined && input.revision > row.revision) return refuse('invalid', `The file is at version ${row.revision}`)
     const copy: Copy = input.numbersOnly ? 'numbers' : rankOf(role) >= 3 ? 'full' : 'clean', made = await make(work, opened, input, copy)
     if (isRefusal(made)) return made
-    const linked = await notCurrentLinks(work, row.id, made.links, authorOf(call), branch === 'main' ? undefined : branch), old: readonly Doubt[] = [...linked.moved, ...made.notCurrent.map(doubtOf)], { revision, notExact = [] } = made
+    const linked = await notCurrentLinks(work, { id: row.id, draft: branch === 'main' ? undefined : branch, older: made.revision < (opened.draft?.revision ?? row.revision) ? made.revision : undefined }, made.links, authorOf(call)), old: readonly Doubt[] = [...linked.moved, ...made.notCurrent.map(doubtOf)], { revision, notExact = [] } = made
     if (input.format === 'csv' && old.length > 0) {
       call.confirmations.ask({ says: `Give out "${nameOfCopy(opened)}" as a CSV, in which ${old.length === 1 ? 'one number is' : `${old.length} numbers are`} not current. A CSV has no notes that could say so`, items: doubtsToConfirm(old), belongsTo: { id: row.id, branch, revision }, rests: [restOf(opened)] })
       if (call.approved === undefined) return { body: {} }

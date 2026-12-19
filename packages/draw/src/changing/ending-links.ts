@@ -24,7 +24,9 @@ export function endedLinks(file: HasMargin, { at, oldIsFine }: z.infer<typeof En
   for (const one of old) context.letStand?.(one)
   return { links, unconfirmed }
 }
-export function typedFromOld(context: Pick<Context, 'author' | 'authorName' | 'now' | 'ids'>, at: Source['at']): Source | undefined {
+type Signing = Pick<Context, 'author' | 'authorName' | 'now' | 'ids'>
+export function signedNote(context: Signing, at: Source['at'], note: UserText): Source | undefined {
   const who = signed(context)
-  return isRefusal(who) ? undefined : { id: SourceId.parse(`o_${context.ids.next()}`), at, note: UserText.parse('Typed from an unconfirmed result'), by: who.by, when: who.when }
+  return isRefusal(who) ? undefined : { id: SourceId.parse(`o_${context.ids.next()}`), at, note, by: who.by, when: who.when }
 }
+export const typedFromOld = (context: Signing, at: Source['at']): Source | undefined => signedNote(context, at, UserText.parse('Typed from an unconfirmed result'))

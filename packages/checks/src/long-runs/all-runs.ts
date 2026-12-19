@@ -8,6 +8,8 @@ const groups: Readonly<Record<string, () => Promise<Named>>> = {
   chart: async () => (await import('./chart-runs.ts')).chartRuns,
   merge: async () => (await import('./merge-runs.ts')).mergeRuns,
   server: async () => (await import('./server-runs.ts')).serverRuns,
+  office: async () => (await import('./office-runs.ts')).officeRuns,
+  model: async () => (await import('./model-runs.ts')).modelRuns,
   planted: async () => (await import('./made-to-fail.ts')).plantedRuns,
 }
 export const listRuns = async (): Promise<Named> => Object.assign({}, ...await Promise.all(Object.values(groups).map((group) => group())))

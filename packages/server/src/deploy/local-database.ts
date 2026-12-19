@@ -9,7 +9,7 @@ const root = (): string => fileURLToPath(new URL('../../../../', import.meta.url
 export const localFolder = (): string => `${root()}.local/`
 export interface OwnDatabase { readonly folder: string; readonly container: string; readonly volume: string }
 const passwordFileOf = (folder: string): string => `${folder}/.local/database-password`
-const withoutEnd = (folder: string): string => folder.replace(/[\\/]+$/, '')
+const withoutEnd = (folder: string): string => folder.replace(/(?<![\\/])[\\/]+$/, '')
 const isMissing = (error: unknown): boolean => String(error).includes('ENOENT')
 const isThere = (path: string): Promise<boolean> => access(path).then(() => true, (error: unknown) => { if (isMissing(error)) return false; throw error })
 const placeOf = (folder: string): Promise<string> => realpath(folder).catch((error: unknown) => { if (isMissing(error)) return withoutEnd(folder); throw error })

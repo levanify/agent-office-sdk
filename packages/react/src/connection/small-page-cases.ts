@@ -40,7 +40,7 @@ const append = defineEdit<Reader, Page>()({
 })
 const quote = defineEdit<Reader, Page>()({
   name: 'quote', version: 1, role: 'editor', says: 'Takes a number from another file', input: z.strictObject({ key: z.string(), from: z.string() }), stored: Put, refuses: ['gone'],
-  resolve: (_s, i, context) => { const first = context.linked(i.from, 'A1')?.rows[0]?.[0]; return first?.kind === 'number' ? { key: UserText.parse(i.key), value: first.number } : refuse('gone', 'Nothing is there') },
+  resolve: (_s, i, context) => { const from = context.linked(i.from, 'A1'), first = from === undefined || from === 'gone' ? undefined : from.rows[0]?.[0]; return first?.kind === 'number' ? { key: UserText.parse(i.key), value: first.number } : refuse('gone', 'Nothing is there') },
   check: () => undefined, touches: (_s, e) => [{ writes: placeFrom(e.key), what: 'content' }], apply: (state, e) => change(state, e.key, e.value), example: { key: 'a', from: 'a_1' },
 })
 export const page = defineType<Reader, Page>()({

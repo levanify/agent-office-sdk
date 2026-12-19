@@ -10,4 +10,4 @@ async function serve(): Promise<void> {
   const settings = await readSettings(process.env, textOf, await licenceKey()), appFolder = await builtApp()
   run(await startServer({ ...settings, ...(appFolder === undefined ? {} : { appFolder }), report, tell }))
 }
-await serve().catch(whyNotStarted)
+await serve().catch((error: unknown) => { report(whyNotStarted(error)); process.exitCode = 1 })

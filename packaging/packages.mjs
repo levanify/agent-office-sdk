@@ -4,6 +4,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { script, withJs } from './compile.mjs'
+import { compilerConfig, stopAtStrangers } from './only-this-copy.mjs'
 import { thirdParty } from './third-party.mjs'
 
 const run = promisify(execFile), root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, 'packaging/dist'), version = '0.1.0'
@@ -16,13 +17,9 @@ const extra = { draw: ['fonts'], server: ['migrations'] }
 const isTest = (file) => /(\.test|\.cases|-cases\.data)\.tsx?$/.test(file), exists = (path) => access(path).then(() => true, () => false)
 const inside = async (folder) => (await readdir(folder, { recursive: true, withFileTypes: true })).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).sort()
 
-async function declarations() {
-  const folder = join(out, 'types'), config = join(out, 'tsconfig.json')
-  await writeFile(config, JSON.stringify({
-    extends: '../../tsconfig.base.json', include: names.map((n) => `../../packages/${n}/src`), exclude: ['../../**/*.test.ts', '../../**/*.test.tsx', '../../**/*.cases.ts'],
-    compilerOptions: { types: ['node'], typeRoots: ['../../node_modules/@types'], lib: ['es2025', 'dom', 'dom.iterable'], jsx: 'react-jsx', noUnusedLocals: false, noUnusedParameters: false, noEmit: false, declaration: true, emitDeclarationOnly: true, rootDir: '../..', outDir: './types' },
-  }))
-  await run(process.execPath, ['node_modules/typescript/bin/tsc', '-p', config, '--pretty', 'false'], { cwd: root, maxBuffer: 1e8 }).catch((error) => { throw new Error(`The types have mistakes, so nothing is packed:\n${error.stdout}`) })
+async function declarations(config) {
+  const folder = join(out, 'types')
+  await run(process.execPath, ['node_modules/typescript/bin/tsc', '-p', config, '--outDir', folder, '--pretty', 'false'], { cwd: root, maxBuffer: 1e8 }).catch((error) => { throw new Error(`The types have mistakes, so nothing is packed:\n${error.stdout}`) })
   return folder
 }
 async function look(file) {
@@ -87,12 +84,14 @@ async function build(name, types) {
   await checkPaths(to)
 }
 
+const config = await compilerConfig(root, names)
+await stopAtStrangers(root, config)
 if (!await exists(join(root, 'app/dist/in-chat.html'))) throw new Error('The app is not built yet. Run pnpm --filter @office/app build first')
 for (const part of ['packages', 'types', 'archives']) await rm(join(out, part), { recursive: true, force: true })
 await mkdir(join(out, 'archives'), { recursive: true })
 await writeFile(join(out, 'THIRD-PARTY-LICENCES.txt'), await thirdParty(root))
-const types = await declarations()
+const types = await declarations(config)
 for (const name of names) await build(name, types)
 for (const name of names) await run('npm', ['pack', '--pack-destination', join(out, 'archives')], { cwd: join(out, 'packages', name), maxBuffer: 1e8 })
-for (const part of ['types', 'tsconfig.json']) await rm(join(out, part), { recursive: true })
+for (const path of [types, dirname(config)]) await rm(path, { recursive: true })
 process.stdout.write(`Packed ${names.length} packages into ${relative(process.cwd(), join(out, 'archives'))}\n`)

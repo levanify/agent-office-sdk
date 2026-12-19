@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineTable, given, sql } from './db/table.ts'
-import { DidBefore, RestsOn } from './rests-on.ts'
+import { DidBefore, RestsOn } from './sent.ts'
 
 export const ApprovalRow = z.object({
   id: z.string(), session_id: z.string(), request_id: z.string(), action: z.string(), asked: z.unknown(), shows: z.unknown(), based_on: z.string(), state: z.enum(['waiting', 'approved', 'declined', 'expired', 'withdrawn']), did: DidBefore.nullable(), instead: z.object({ refused: z.string(), message: z.string() }).nullable(), rests: RestsOn, ends_at: z.date(), asked_by: z.string(), made_at: z.date(),

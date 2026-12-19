@@ -10,7 +10,7 @@ export const Taken = z.object({
 export type Taken = z.infer<typeof Taken>
 export const Last = z.object({ number: z.number(), print: z.string() }).readonly()
 export type Last = z.infer<typeof Last>
-const Entry = z.object({ number: z.number(), before: z.string(), ...Taken.unwrap().shape, print: z.string() }).readonly()
+const Entry = z.intersection(z.object({ number: z.number(), before: z.string() }), z.intersection(Taken, z.object({ print: z.string() }))).readonly()
 export type Entry = z.infer<typeof Entry>
 
 export type Doubt = 'no list' | 'another list' | 'a gap' | 'no end' | 'end not known'

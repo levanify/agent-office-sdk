@@ -9,10 +9,10 @@ import { approval } from '../store/approval.ts'
 import { job } from '../store/job.ts'
 import { plan } from '../store/plan.ts'
 import { request } from '../store/request.ts'
-import type { DidBefore } from '../store/rests-on.ts'
+import type { DidBefore } from '../store/sent.ts'
 import { sent } from '../store/sent.ts'
 import { freshId, printOfContent, type Entered } from '../store/together/transaction.ts'
-import type { Answer, Call, Desk, Envelope, Ready } from './handler.ts'
+import type { Answer, Call, Desk, Ready } from './handler.ts'
 import { Confirmations } from './confirmations.ts'
 import { waitingAgain, waitingFor } from './waiting.ts'
 
@@ -28,7 +28,7 @@ export async function unlessShut<T>(go: () => Promise<T>): Promise<T | Refusal> 
     return shut
   }
 }
-async function requestFor(work: Work, writes: boolean, envelope: Envelope, before: string | null): Promise<{ readonly id: string; readonly number: number } | Refusal> {
+async function requestFor(work: Work, writes: boolean, { envelope, closes }: Ready, before: string | null): Promise<{ readonly id: string; readonly number: number } | Refusal> {
   if (before !== null) return { id: before, number: (await work.tx.one(request.again, { id: before }))?.looks ?? 0 }
   if (envelope.request === undefined) {
     if (envelope.seen !== undefined) return refuse('invalid', '"seen" belongs to a request. Send its "request" as well')
@@ -38,7 +38,7 @@ async function requestFor(work: Work, writes: boolean, envelope: Envelope, befor
   }
   const next = await work.tx.one(request.next, { id: envelope.request })
   if (next === undefined) return refuse('invalid', 'We never gave this "request" to this session. Leave it out to begin a new one')
-  if (writes && (await work.tx.one(request.open, { id: envelope.request }))?.open !== true) return refuse('request_closed', 'This request was taken back, so nothing can be added to it. Leave "request" out to begin a new one')
+  if (writes && closes !== envelope.request && (await work.tx.one(request.open, { id: envelope.request }))?.open !== true) return refuse('request_closed', 'This request was taken back, so nothing can be added to it. Leave "request" out to begin a new one')
   return { id: envelope.request, number: next.looks }
 }
 function mayCall(ready: Ready, kind: string, who: Entered, door: string): Refusal | undefined {
@@ -61,7 +61,7 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
     const no = mayCall(ready, kind, who, caller.door ?? '')
     if (no !== undefined) return no
     const changeId = ready.envelope.changeId ?? '', before = kind === 'reads' ? undefined : await work.tx.one(sent.one, { app: who.app, changeId })
-    const its = await requestFor(work, kind !== 'reads' && before === undefined, ready.envelope, before?.request_id ?? null)
+    const its = await requestFor(work, kind !== 'reads' && before === undefined, ready, before?.request_id ?? null)
     if (isRefusal(its)) return its
     const seen = ready.envelope.seen ?? [], numbers = desk.looks.numbers(its.id, its.id === before?.request_id && its.id !== ready.envelope.request ? [] : seen)
     if (isRefusal(numbers)) return numbers
@@ -81,6 +81,8 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
     return reply
   })
   return unlessShut(async () => {
+    const { closes } = ready
+    if (closes !== undefined) await desk.database.as(caller.key, async (tx, who) => { if ((mayCall(ready, kind, who, caller.door ?? '') ?? right.refusal(arrival, who)) === undefined) await tx.tell(request.close, { id: closes }) })
     try { return await within((work, call) => ready.run(work, call)) } catch (error) {
       if (error instanceof NeedsPerson) {
         const { based } = error, before = ready.envelope.changeId === undefined ? await desk.database.as(caller.key, (tx) => tx.one(approval.same, { action: name, print, based })) : undefined

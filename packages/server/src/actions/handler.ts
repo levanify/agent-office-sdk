@@ -3,7 +3,7 @@ import { z } from 'zod'
 import type { Looks } from '../artifacts/marks.ts'
 import type { IsOpen, Keeper, Wanted, Work } from '../artifacts/keeper.ts'
 import { Marks } from '../store/look.ts'
-import type { DidBefore, RestsOn } from '../store/rests-on.ts'
+import type { DidBefore, RestsOn } from '../store/sent.ts'
 import type { Database, Entered } from '../store/together/transaction.ts'
 import { closest } from './closest.ts'
 import { Confirmations } from './confirmations.ts'
@@ -39,6 +39,7 @@ export const answered = (body: Answer['body'], rests: RestsOn): Answer => ({ bod
 const Before = z.object({ body: z.looseObject({}).readonly(), marks: Marks.default([]) })
 export function doneBefore(did: DidBefore): Answer | Refusal { const its = Before.safeParse(did); return its.success ? its.data : refuse('invalid', 'This was done already') }
 export interface Handler<Input> {
+  readonly closes?: (input: Input) => string | undefined
   readonly wants?: (input: Input, isOpen: IsOpen) => readonly Wanted[]
   readonly run: (work: Work, call: Call, input: Input) => Promise<Answer | Refusal>
   readonly byAgent?: (work: Work, call: Call, input: Input) => Promise<Answer | Refusal>
@@ -54,6 +55,7 @@ export interface Ready {
   readonly envelope: Envelope
   readonly wish: unknown
   readonly input: unknown
+  readonly closes: string | undefined
   readonly wants: (isOpen: IsOpen) => readonly Wanted[]
   readonly run: (work: Work, call: Call) => Promise<Answer | Refusal>
   readonly asDraft: (work: Work, call: Call, why: Refusal) => Promise<Answer | Refusal>
@@ -83,7 +85,7 @@ export function carry<K extends ActionKind, I extends z.ZodObject, O extends z.Z
       if (!read.success) return refuse('invalid', explain(read.error, Object.keys(action.input.shape)))
       const input = read.data, { changeId, request, seen, baseRevision: _, reliedOn: __, ...wish } = Enveloped.parse(input)
       return {
-        envelope: { changeId, request, seen }, input, wish, wants: (isOpen) => handler.wants?.(input, isOpen) ?? [],
+        envelope: { changeId, request, seen }, input, wish, closes: handler.closes?.(input), wants: (isOpen) => handler.wants?.(input, isOpen) ?? [],
         run: (work, call) => confirmed(work, call, (its) => run(work, its, input)),
         asDraft: (work, call, why) => confirmed(work, call, (its) => handler.asDraft?.(work, its, input, why) ?? Promise.resolve(why)),
         again: (work, call, did) => handler.again?.(work, call, input, did) ?? Promise.resolve(doneBefore(did)),

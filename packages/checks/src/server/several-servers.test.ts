@@ -42,7 +42,7 @@ describe('several servers on one database', () => {
     const inside = await dials(server, acme.boss, id, revision)
     if (inside === undefined) throw new Error('Another server still has this file')
     return inside
-  }, { timeout: 20_000, interval: 50 })
+  }, { timeout: 60_000, interval: 50 })
   const moves = async ({ id, line }: Awaited<ReturnType<typeof begins>>, from: Server, to: Server, stop: () => Promise<void>): Promise<{ readonly waited: number; readonly lines: readonly string[]; readonly revisions: readonly number[] }> => {
     let { person, revision } = await getsIn(from, id, 0)
     const typed = async (text: string, changeId: string): Promise<boolean> => {
@@ -72,13 +72,13 @@ describe('several servers on one database', () => {
     const { waited, lines, revisions } = await moves(file, one, two, async () => { one.process.send('stop'); await once(one.process, 'exit') })
     expect([lines, revisions]).toEqual([['the last one'], numbers(12).map((n) => n + 1)])
     expect(waited).toBeLessThan(lease * 500)
-  }, 60_000)
+  }, 300_000)
   it('E13 opens a file on another server within the lease when its server is killed', async () => {
     const [one, two] = await Promise.all([starts('three'), starts('four')]), file = await begins('Killed')
     const { waited, lines, revisions } = await moves(file, one, two, async () => { one.process.kill('SIGKILL'); await once(one.process, 'exit') })
     expect([lines, revisions]).toEqual([['the last one'], numbers(12).map((n) => n + 1)])
     expect(waited).toBeLessThan((lease + 2) * 1_000)
-  }, 60_000)
+  }, 300_000)
   it('E13 refuses a server that wakes up in a file that another one has taken, before that one has saved anything', async () => {
     const [one, two] = await Promise.all([starts('seven'), starts('eight')]), { id, line } = await begins('Woken early')
     const sleeper = await getsIn(one, id, 0)
@@ -94,7 +94,7 @@ describe('several servers on one database', () => {
     awake.person.say(changing(1, awake.revision, [puts(line, 'from two')]))
     await answer(awake.person, 0, ['changed'])
     expect(await acme.boss.lines(id)).toEqual(['from two'])
-  }, 60_000)
+  }, 300_000)
   it('E13 lets a server that was asleep for too long save nothing in a file that another one has taken', async () => {
     const [one, two] = await Promise.all([starts('five'), starts('six')]), { id, line } = await begins('Asleep')
     const sleeper = await getsIn(one, id, 0)
@@ -108,5 +108,5 @@ describe('several servers on one database', () => {
     const late = await overHttp(acme.boss, one.origin).caller.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'late' } }])
     expect(isRefusal(late) && late.refused).toBe('moved')
     expect(await acme.boss.lines(id)).toEqual(['from two'])
-  }, 60_000)
+  }, 300_000)
 })

@@ -14,9 +14,17 @@ import { runOf } from './text-changes.ts'
 import { idOf, sameTree, setting, twips, withId } from './tree.ts'
 
 interface Line extends Entry { readonly marks: readonly string[] }
-export type Contents = ReadonlyMap<string, readonly Line[]>
+interface Listing { readonly code: string; readonly paragraphs: readonly Element[]; readonly lines: readonly Line[] }
+export type Contents = readonly Listing[]
 const marksOn = (p: Element | undefined): readonly string[] => (p === undefined ? [] : bookmarksOf(p).flatMap(([kind, , name]) => (kind === 'start' ? [name] : [])))
-export const contentsNow = (doc: DocReader): Contents => new Map(contentsThere(doc).map(({ code }) => [code, entriesFor(doc, readContentsCode(code)).map((e) => ({ ...e, marks: marksOn(doc.find(e.block)) }))]))
+export function contentsNow(doc: DocReader): Contents {
+  const all = contentsThere(doc), byCode = new Map([...new Set(all.map((c) => c.code))].map((code) => [code, entriesFor(doc, readContentsCode(code)).map((e): Line => ({ ...e, marks: marksOn(doc.find(e.block)) }))]))
+  return all.map((c) => ({ ...c, lines: byCode.get(c.code) ?? [] }))
+}
+function listedBefore(was: Contents, { code, paragraphs }: Listing): readonly Line[] | undefined {
+  const own = new Set(paragraphs.map(idOf))
+  return was.find((w) => w.code === code && w.paragraphs.some((p) => own.has(idOf(p))))?.lines
+}
 
 const sameLine = (a: Entry | undefined, b: Entry | undefined): boolean => a !== undefined && b !== undefined && a.block === b.block && a.level === b.level && a.label === b.label && a.text === b.text
 const sameLines = (a: readonly Entry[], b: readonly Entry[]): boolean => a.length === b.length && a.every((l, i) => sameLine(l, b[i]))
@@ -57,11 +65,12 @@ function lineFor(writing: Writing, entry: Entry, own: Element | undefined, name:
 
 export interface SettledContents { readonly before: SettledBlocks; readonly after: SettledBlocks }
 export function settledContents(doc: DocReader, was: Contents, now: Contents): SettledContents | undefined {
-  if ([...now].every(([code, lines]) => { const had = was.get(code); return had !== undefined && sameLines(had, lines) })) return undefined
+  const changed = now.map((c, nth) => ({ ...c, nth, had: listedBefore(was, c) })).filter(({ had, lines }) => had === undefined || !sameLines(had, lines))
+  if (changed.length === 0) return undefined
   const names = new Set([...doc.paragraphs].flatMap((p) => (doc.holds(p).bookmarks ? marksOn(p) : []))), marked = new Map<BlockId, readonly [Element, Element]>(), before: Stretch[] = [], after: Stretch[] = []
-  for (const [nth, { code, paragraphs }] of contentsThere(doc).entries()) {
-    const lines = now.get(code) ?? [], had = was.get(code), shape = linesIn(doc, paragraphs), first = paragraphs[0], at = first === undefined ? undefined : idOf(first)
-    if (shape === undefined || at === undefined || (had !== undefined && sameLines(had, lines))) continue
+  for (const { nth, code, paragraphs, lines, had } of changed) {
+    const whole = linesIn(doc, paragraphs), shape = whole === undefined ? undefined : linesAlone(whole), first = paragraphs[0], at = first === undefined ? undefined : idOf(first)
+    if (whole === undefined || shape === undefined || at === undefined) continue
     const old = oldLines(shape, lines, had), known = new Map((had ?? []).map((l) => [l.block, l])), choice = readContentsCode(code)
     const stays = (l: Line): Element | undefined => { const p = old.get(l.block); return p !== undefined && (had === undefined ? wordsOn(doc, p) === wordsFor(l) : sameLine(known.get(l.block), l)) ? p : undefined }
     const writing: Writing = { doc, shape, links: choice.links, pages: !fieldWords(code).includes('\\n'), kinds: new Map([...old].flatMap(([block, p]) => { const l = known.get(block) ?? lines.find((x) => x.block === block); return l === undefined ? [] : [[p, kindOf(l)] as const] })), width: roomAt(doc, at).width }
@@ -73,7 +82,7 @@ export function settledContents(doc: DocReader, was: Contents, now: Contents): S
       return lineFor(writing, l, own, mark?.name ?? '', (own === undefined ? undefined : idOf(own)) ?? idFor(doc, `${nth} ${l.block}`))
     })
     const none = shape.lines.find((p) => ![...old.values()].includes(p)), empty = none ?? withId(element('w:p', {}, [settingsFor(writing, { block: at, level: 1, label: '', text: '' }, undefined), runOf('There are no headings yet', undefined)]), idFor(doc, `${nth} none`))
-    const all = paragraphsOf(shape, next.length === 0 ? [empty] : next)
+    const all = paragraphsOf(shape, withOthers(whole, shape, next.length === 0 ? [empty] : next))
     const [from, to] = changedPart(paragraphs, all), out = paragraphs.slice(from, paragraphs.length - to), into = all.slice(from, all.length - to)
     if (out.length === into.length && out.every((p, i) => sameTree(p, into[i]))) continue
     before.push({ gone: into.flatMap((p) => idOf(p) ?? []), xml: keptBlocks(out) })
@@ -82,6 +91,21 @@ export function settledContents(doc: DocReader, was: Contents, now: Contents): S
   if (after.length === 0) return undefined
   const blocks = [...marked]
   return { before: { blocks: blocks.map(([block, [p]]) => ({ block, xml: keptXml(p) })), stretches: before.toReversed(), first: 'stretches' }, after: { blocks: blocks.map(([block, [, p]]) => ({ block, xml: keptXml(p) })), stretches: after } }
+}
+function linesAlone(shape: ContentsLines): ContentsLines {
+  const lead = shape.lines.filter((p) => leadsTo(p) !== undefined)
+  return lead.length === 0 ? shape : { ...shape, lines: lead }
+}
+function withOthers(whole: ContentsLines, { lines }: ContentsLines, next: readonly Element[]): readonly Element[] {
+  const out = [...next], own = new Set(lines)
+  let after: Element | undefined
+  for (const p of whole.lines) {
+    const at = out.findIndex((x) => idOf(x) === idOf(p))
+    if (own.has(p)) { if (at >= 0) after = out[at]; continue }
+    out.splice(after === undefined ? 0 : out.indexOf(after) + 1, 0, p)
+    after = p
+  }
+  return out
 }
 function changedPart(a: readonly Element[], b: readonly Element[]): readonly [from: number, to: number] {
   const most = Math.min(a.length, b.length) - 1

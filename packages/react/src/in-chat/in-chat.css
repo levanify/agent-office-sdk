@@ -36,7 +36,6 @@ html[data-height="fixed"] .chat-scroll { flex: 1; max-height: none; container-ty
 .chat-drawing { display: block; pointer-events: none; user-select: none; }
 .chat-sheet { position: relative; color: #14171f; background: #fff; isolation: isolate; cursor: cell; }
 .chat-sheet:focus-visible { outline: none; } .chat-scroll:has(.chat-sheet:focus-visible) { outline: 2px solid var(--ring); outline-offset: -2px; }
-.chat-scroll:has(.chat-sheet) { scroll-snap-type: x proximity; scroll-padding-inline-start: 40px; } .chat-letters > span { scroll-snap-align: start none; }
 .chat-sheet .chat-drawing { position: absolute; }
 .chat-letters { position: sticky; z-index: 5; top: 0; background: var(--back); color: var(--ink-2); box-shadow: inset 0 -1px var(--line); font-size: 11px; }
 .chat-letters > span, .chat-numbers > span { position: absolute; display: grid; place-items: center; overflow: hidden; }

@@ -100,6 +100,7 @@ export class Database {
   whoUses(days: number): Promise<readonly Use[]> {
     return this.#within(this.#work, async (client) => z.array(Use).parse((await client.query({ text: 'select * from door.who_uses($1)', values: [days] })).rows))
   }
+  stoppedTyping(organisation: string, file: string, holds: readonly string[]): Promise<void> { return this.#within(this.#work, async (client) => { await client.query({ text: 'select door.stopped_typing($1, $2, $3)', values: [organisation, file, holds] }) }) }
   letGo(server: string): Promise<void> { return this.#within(this.#work, async (client) => { await client.query({ text: 'select door.let_go($1)', values: [server] }) }) }
   nextJob(kinds: readonly string[]): Promise<Taken | undefined> {
     return this.#within(this.#work, async (client) => {

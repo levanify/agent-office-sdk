@@ -1,3 +1,4 @@
+import { scheduler } from 'node:timers/promises'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { agentOf, idIn, type Caller } from '../server/test-office.ts'
@@ -27,7 +28,7 @@ describe('a file shown inside a chat app', () => {
     await shown.firstPicture()
     expect(shown.asked).toEqual([])
     expect(shown.problems).toEqual([])
-    expect(await shown.view.locator('html').evaluate(() => fetch('https://example.com/').then(() => 'reached', () => 'refused'))).toBe('refused')
+    await expect(shown.view.locator('html').evaluate(async () => (await fetch('https://example.com/')).status)).rejects.toThrow()
     await shown.context.close()
   })
   it('T22 follows the colours, the letters and the size of the chat app, also while it is open', async () => {
@@ -70,13 +71,13 @@ describe('a file shown inside a chat app', () => {
     await shown.context.close()
   })
   it('T22 waits for a chat app that begins late, and says when one never answers', async () => {
-    const late = await chat.show({ id: sheet }, { greets: () => new Promise((go) => setTimeout(go, 4_000)) })
+    const late = await chat.show({ id: sheet }, { greets: () => scheduler.wait(4_000) })
     await late.view.getByText('Opening the file').waitFor()
     await late.firstPicture()
     await late.context.close()
     const never = await chat.show({ id: sheet }, { answers: () => new Promise(() => undefined) })
     await never.view.getByText('The file cannot be reached just now').waitFor({ timeout: 70_000 })
-    await never.view.getByRole('button', { name: 'Try again' }).waitFor()
+    expect(await never.view.getByRole('button', { name: 'Try again' }).count()).toBe(1)
     await never.context.close()
   }, 120_000)
   it('T22 makes nothing of a file into markup, a link or a program', async () => {

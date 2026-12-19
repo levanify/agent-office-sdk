@@ -5,18 +5,19 @@ import { realOffice } from '../access/office-with-real-files.ts'
 import type { LongRun, Ran } from './frame.ts'
 import type { Turns } from './turns.ts'
 
-const Cells = z.array(z.array(z.object({ value: z.unknown() }).loose())), Hit = z.object({ id: z.string() }), rows = 12
-interface Side { readonly name: string; readonly boss: Caller; readonly id: string; readonly base: number; readonly cells: Map<number, number>; readonly heard: () => string }
+const Cells = z.array(z.array(z.object({ value: z.unknown().optional() }).loose())), Hit = z.object({ id: z.string() }), rows = 12
+interface Side { readonly name: string; readonly boss: Caller; readonly id: string; readonly base: number; readonly cells: ReadonlyMap<number, number>; readonly changes: (row: number, value: number) => void; readonly heard: () => string }
 const sideOf = async ({ boss, shared }: Company, name: string, base: number): Promise<Side> => {
   const id = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Model', in: shared })), live = goesLive(boss.office, boss, id)
   await live.next('welcome')
   await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!A1', values: Array.from({ length: rows }, (_, n) => [base + n, `=A${n + 1}*2`]) }, { edit: 'setCells', at: 'Sheet1!C1', values: [[`=SUM(A1:A${rows})`]] }])
-  return { name, boss, id, base, cells: new Map(Array.from({ length: rows }, (_, n) => [n, base + n])), heard: () => JSON.stringify(live.heard) }
+  const cells = new Map(Array.from({ length: rows }, (_, n) => [n, base + n]))
+  return { name, boss, id, base, cells, changes: (row, value) => { cells.set(row, value) }, heard: () => JSON.stringify(live.heard) }
 }
-async function puts({ boss, id, base, cells }: Side, row: number, step: number): Promise<void> {
+async function puts({ boss, id, base, changes }: Side, row: number, step: number): Promise<void> {
   const value = base + 1_000 + step
   await boss.edit(id, [{ edit: 'setCells', at: `Sheet1!A${row + 1}`, values: [[value]] }])
-  cells.set(row, value)
+  changes(row, value)
 }
 async function wrongIn({ name, boss, id, cells }: Side): Promise<string | undefined> {
   const its = Cells.parse((await boss.read(id, { place: `Sheet1!A1:C${rows}` }))['cells']), sum = [...cells.values()].reduce((a, b) => a + b, 0)

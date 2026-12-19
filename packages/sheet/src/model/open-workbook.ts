@@ -119,7 +119,7 @@ export class Workbook implements WorkbookReader, WritesMargin {
   readonly reachWith = (make: () => KeptReach): KeptReach => this.#reach ??= make()
   readonly overlaps = (a: Place | Gap, b: Place): boolean => this.#places.overlaps(a, b)
 
-  readonly rename = (title: string): string => { const before = this.#title; this.#title = title; return before }
+  readonly rename = (title: string): string => { const before = this.#title; this.#title = title; this.#movedBeside.add('names'); return before }
   readonly numberOfStyle = (style: CellStyle): number => this.#styles.numberFor(style)
   readonly putCell = (sheet: SheetId, row: RowKey, column: ColumnKey, next: Cell | undefined): Cell | undefined => {
     const here = this.#writesIn(sheet, row), before = here.putCell(row, column, next)

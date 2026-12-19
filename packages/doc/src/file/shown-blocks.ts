@@ -5,7 +5,7 @@ import type { Formatting } from '../model/formatting.ts'
 import { finishedRun } from '../model/run-format.ts'
 import { fieldParts, type FieldParts } from '../model/shown-fields.ts'
 import type { CleanFor, ShownBlock, ShownMemory, Uses } from '../model/shown-memory.ts'
-import { idAttribute, setting, valueOf, wholeOf } from '../model/tree.ts'
+import { firstElement, idAttribute, setting, valueOf, wholeOf } from '../model/tree.ts'
 import { inTheText, isSeparator, isUnseenMath, withinCells, type Within } from '../model/what-is-drawn.ts'
 import { relationForAll } from './names-in-copies.ts'
 
@@ -72,7 +72,7 @@ class BlockFilter {
       case 'w:pStyle': case 'w:rStyle': case 'w:tblStyle': if (this.#asked.formatting.sheet.style(e.attributes['w:val']) === undefined) return []; break
       case 'w:bookmarkStart': this.#marks = true; return [withAttributes(e, { 'w:name': placeForAll(e.attributes['w:name'] ?? '') })]
       case 'w:bookmarkEnd': this.#marks = true; return [e]
-      
+      case 'a:graphicData': if (elementsOf(e).some(isHiddenObject)) return []; break
       case 'mc:AlternateContent': return this.#choice(e)
     }
     if (!this.#asked.names.has(e.name)) return []
@@ -81,8 +81,8 @@ class BlockFilter {
   #uses(place: string | undefined, style?: string): void { if (place !== undefined) this.places.add(place); if (style !== undefined) { const its = this.#asked.formatting.sheet.named(style, 'paragraph') ?? this.#asked.formatting.sheet.named(style, 'character'); if (its !== undefined) this.styles.add(its.id) } }
   #style(id: string | undefined, within: Within = inTheText): void { if (id !== undefined && !within.gone) this.styles.add(id) }
   #choice(e: Element): readonly Element[] {
-    const choice = child(e, 'mc:Choice'), fallback = child(e, 'mc:Fallback'), isNew = choice === undefined || [...everyElement(e)].some((x) => x.name === 'w14:contentPart' || x.name === 'wpc:wpc')
-    if (isNew) return this.many(fallback?.children ?? [], undefined)
+    const choice = child(e, 'mc:Choice'), fallback = child(e, 'mc:Fallback'), hasDrawing = (side: Element | undefined): boolean => side !== undefined && firstElement(side, 'w:drawing') !== undefined, isOld = choice === undefined || (hasDrawing(fallback) && !hasDrawing(choice)) || firstElement(e, 'w14:contentPart') !== undefined
+    if (isOld) return this.many(fallback?.children ?? [], undefined)
     const inside = this.many(choice.children, undefined)
     return inside.length === 0 ? [] : [withChildren(e, [withChildren(choice, inside)])]
   }

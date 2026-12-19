@@ -64,6 +64,7 @@ describe('a trial, from the empty page to the first file', () => {
     await second.page.goto(link)
     await second.page.getByRole('button', { name: 'Open my office' }).click()
     await second.page.getByText(/used already/).waitFor()
+    expect(await second.page.getByRole('heading', { name: 'Your office is ready' }).count()).toBe(0)
     await second.page.getByRole('button', { name: 'Go to the beginning' }).click()
     await second.page.getByRole('button', { name: /Start a trial/ }).waitFor()
     expect(second.page.url()).not.toContain('trial=')

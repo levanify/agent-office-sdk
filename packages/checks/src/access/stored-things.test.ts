@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { Refusal } from '@office/core'
+import { isRefusal, type Refusal } from '@office/core'
 import type { Licence, Reply } from '@office/server'
 import { Browser, type Page } from '../server/browser.ts'
 import { agentOf, company, good, idIn, joins, numberIn, saying, type Caller, type Company } from '../server/test-office.ts'
@@ -58,6 +58,16 @@ describe('things that are kept and used later', () => {
     expect(await boss.send('decide', { id: waits, decisions: [{ item: waits, choice: 'approve' }], changeId: boss.changeId() })).toMatchObject({ refused: 'invalid' })
     expect(good(await real.office.settings.approval(boss.key, waits)).state).toBe('withdrawn')
     expect(await boss.read(id)).toMatchObject({ revision: 1 })
+  }, 300_000)
+  it('P03 lets nobody in with an invitation of somebody who is no administrator any more', async () => {
+    const { office } = real, its = await idOf(ben)
+    good(await office.settings.setAdministrator(boss.key, its, true))
+    const { key } = good(await office.settings.invite(ben.key, 'guest@harbour.test', true))
+    expect(await office.signIn.invitation(key)).toMatchObject({ email: 'guest@harbour.test' })
+    good(await office.settings.setAdministrator(boss.key, its, false))
+    const { arrival } = await office.signIn.arrive({ issuer: 'https://test', subject: 'guest', email: 'guest@harbour.test', emailChecked: true, name: 'Guest' })
+    expect(await office.signIn.invitation(key)).toBeUndefined()
+    expect(isRefusal(await office.signIn.acceptInvite(arrival, key))).toBe(true)
   }, 300_000)
   it('V03 does not run an edit that waited for a yes while the licence ended', async () => {
     const other = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Plan' })), id = await book()

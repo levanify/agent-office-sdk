@@ -55,10 +55,10 @@ describe('a server and what was announced', () => {
   }, 300_000)
   it('C01 does not start when this version lacks something that was announced, and also knows it after the database was brought back', async () => {
     await writeDown(where, new Map([['edit spreadsheet drawByHand', '2027-03-10']]))
-    await expect(starts(nothing)).rejects.toThrow('lacks what was announced to customers already: edit spreadsheet drawByHand')
+    await expect(starts(nothing)).rejects.toMatchObject({ cause: ['edit spreadsheet drawByHand'] })
     await place.database.ask('delete from announced')
     expect(await readFile(where.beside, 'utf8')).toContain('2027-03-10\tedit spreadsheet drawByHand')
-    await expect(starts(nothing)).rejects.toThrow('drawByHand')
+    await expect(starts(nothing)).rejects.toMatchObject({ cause: ['edit spreadsheet drawByHand'] })
   }, 300_000)
   it('C01 writes down in the database and beside it what it announces, once', async () => {
     const folder = await mkdtemp(join(tmpdir(), 'office-')), beside = join(folder, 'announced.txt'), all = new Map([['x one', '2027-01-10'], ['x two', '2027-01-10']])

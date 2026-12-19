@@ -119,6 +119,12 @@ The saved contracts are on [the protected list](factory.md#what-an-agent-may-do-
 2. A server never announces less than that list, also after it went back.
 3. A release that would remove something from the list is refused, like any breaking change.
 
+How it works:
+
+- **In the repository,** `packages/server/src/contract/announced.json` holds every name that was announced, with its day: edits, actions, what they take and answer, and addresses. It also holds what the server can do and does not mention yet. It is empty until the first version is published. `pnpm contract --release 2027-01-15` writes the day of a release into it. The check of every change refuses a list that lost a name or changed a day since the last commit, and a program that lacks a name on the list.
+- **Beside every server,** the same names are kept in the table `announced` and in `announced.txt` in the folder of the record. At each start the server puts the three lists together. If its own program lacks one of the names, it does not start, and says which. Otherwise it writes the whole list to both places.
+- An edit that is not announced is carried out and not listed: not among the tools, not in the description, and not in the message that names the edits there are. New inputs and actions are on the list too, and are not held back yet.
+
 [Unit 4.6](build-units.md#46-stable-contracts) builds it, and 5.2 tries it: something new is announced and used, the release goes back, and the customer uses it again.
 
 An agent may add to a contract. It cannot change what has been released, and it cannot mark its own change as safe.

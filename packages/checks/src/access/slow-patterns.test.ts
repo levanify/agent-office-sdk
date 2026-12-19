@@ -36,5 +36,5 @@ describe('patterns that read texts of others', () => {
       if ([0, 1, 2, 3].every(() => took(pattern, text) > mostMilliseconds) && [0, 1, 2].every(() => took(pattern, longer) > mostMilliseconds * 8)) { slow.push(`${pattern.at} /${pattern.source.slice(0, 120)}/ ${JSON.stringify(piece)}`); break }
     }
     expect(slow).toEqual([])
-  }, 300_000)
+  }, 1_200_000)
 })

@@ -35,7 +35,7 @@ export class Marks {
     if (rows === 1 && columns === 1) return `${place}|${print(JSON.stringify([this.#cell(sheet, box.fromRow, box.fromColumn), this.#unitsAt(sheet, box.fromRow)]))}|${this.#called(sheet, box)}`
     const spots: { readonly row: number; readonly column: number }[] = [], layout = layoutIn(this.#book, sheet)
     eachFilled(sheet, box, (_cell, row, column) => { spots.push({ row, column }) })
-    const filled = spots.sort((a, b) => a.row - b.row || a.column - b.column).map(({ row, column }) => `${row - box.fromRow}/${column - box.fromColumn} ${this.#cell(sheet, row, column)}`)
+    const filled = spots.sort((a, b) => a.row === b.row ? a.column - b.column : a.row - b.row).map(({ row, column }) => `${row - box.fromRow}/${column - box.fromColumn} ${this.#cell(sheet, row, column)}`)
     return `${place}|${print(JSON.stringify([rows, columns, filled, [...unitsOver(layout, box), ...unitsBeside(layout, box)]]))}|${this.#called(sheet, box)}`
   }
   #cell(sheet: SheetReader, row: number, column: number): string {

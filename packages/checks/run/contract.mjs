@@ -16,11 +16,8 @@ const committed = () => { try { return read(execFileSync('git', ['show', `HEAD:$
 const gone = [...takenOff(committed(), announced).map((name) => `"${name}" was announced, and is taken off the list or has another day`), ...lackingIn(Object.keys(announced.announced), names).map((name) => `"${name}" was announced, and this version cannot do it`)]
 for (const line of gone) console.log(`  BREAKS: ${line}. What was announced stays`)
 if (gone.length > 0) { console.log(`contract: ${gone.length} promises would be broken`); process.exit(1) }
-if (process.argv.includes('--release')) {
-  const on = process.argv[process.argv.indexOf('--release') + 1] ?? ''
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || !existsSync(file)) { console.log('contract: say the day, as in --release 2027-01-15, and publish the first version before that'); process.exit(1) }
-  release(on)
-}
+const releasing = process.argv.includes('--release') ? process.argv[process.argv.indexOf('--release') + 1] ?? '' : undefined
+if (releasing !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(releasing) || !existsSync(file))) { console.log('contract: say the day, as in --release 2027-01-15, and publish the first version before that'); process.exit(1) }
 for (const problem of cramped) console.log(`  leaves no room to grow: ${problem}`)
 if (process.argv.includes('--publish')) {
   if (existsSync(file)) { console.log('contract: this version is published already, and never changes again'); process.exit(1) }
@@ -38,5 +35,6 @@ if (process.argv.includes('--publish')) {
   for (const line of [...broken, ...changes.filter((c) => c.level !== 'breaks').map(inWords)]) console.log(`  ${line}`)
   console.log(`contract: ${Object.keys(was.actions).length} actions, ${Object.values(was.edits).flat().length} edits, ${Object.values(was.recorded).flatMap(Object.keys).length} kinds of recorded step. ${broken.length} changes would break somebody, and ${changes.length - changes.filter((c) => c.level === 'breaks').length} need a person`)
   if (broken.length > 0 || cramped.length > 0) process.exitCode = 1
+  else if (releasing !== undefined) release(releasing)
 }
 process.exit()

@@ -18,6 +18,6 @@ export function traceOf(doc: DocReader, place: string | undefined, only: SourceK
     ...links.map((l) => ({ at: l.at, from: fromLink, kind: 'linked' as const, link: l.id, value: l.shown })),
     ...sources.map((s) => ({ at: s.at, kind: 'cited' as const, ...cited(doc, s) })),
     ...withoutSource(doc).map(({ at, numbers }) => ({ at, from: fromNowhere, kind: 'no_source' as const, value: numbers.join(', ') })),
-  ].filter(isAskedFor(only)).filter((s) => near(s.at))
+  ].filter(isAskedFor(only)).filter((s) => near(s.at) && doc.addressOf(s.at) !== undefined)
   return asTheyStand(steps, (s) => orderInDocument(doc, s.at)).map(({ at, value, ...step }) => ({ place: doc.addressOf(at) ?? at, ...step, ...(value === '' ? {} : { value }) }))
 }

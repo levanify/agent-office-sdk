@@ -108,6 +108,11 @@ describe('tables with numbers', () => {
     file.does({ edit: 'addSlide', layout: 'Title Only' }, { edit: 'addTable', slide: 'Slide 1', name: 'Value', position: { x: 60, y: 140, width: 560 }, content: [['Year', 'Revenue', 'Remark', 'EBITDA'], ['2026', '(1,204.5)', '12 shops', linkedCell], ['2027', 'n.a.', '', '-']] })
     expect(sides(file, 'Value')).toEqual([['l', 'r', 'l', 'r'], ['l', 'r', 'l', 'r'], ['l', 'r', 'l', 'r']])
   })
+  it('L01 leaves a column of linked words on the left', () => {
+    const file = new TryDeck(undefined, { linked: { number: 48.2, shown: 'Net debt', mark: 'q|one' } })
+    file.does({ edit: 'addSlide', layout: 'Title Only' }, { edit: 'addTable', slide: 'Slide 1', name: 'Value', position: { x: 60, y: 140, width: 560 }, content: [['Year', 'Name'], ['2026', linkedCell]] })
+    expect(sides(file, 'Value')).toEqual([['l', 'l'], ['l', 'l']])
+  })
   it('L01 takes linked numbers as cells of a new table, of other cells and of new rows and columns, and follows them', () => {
     const file = new TryDeck(undefined, { linked: { number: 48.2, shown: '48.2', mark: 'q|one' } }), words = (): unknown => part(file.deck, { place: 'Slide 1/Value' }).cells?.map((row) => row.map((cell) => ('value' in cell ? cell.value : cell)))
     file.does({ edit: 'addSlide', layout: 'Title Only' })

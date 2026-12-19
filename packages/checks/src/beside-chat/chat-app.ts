@@ -5,11 +5,12 @@ import { AppBridge, type McpUiHostCapabilities, type McpUiHostContext } from '@m
 import type { FrameLocator, Page } from 'playwright-core'
 import { z } from 'zod'
 import type { Caller } from '../server/test-office.ts'
-import { hostPage, sandboxPage, strictest } from './chat-pages.data.ts'
+import { hostPage, sandboxPage, strictest } from './chat-pages.ts'
 import type { Site, Size, Window } from './site.ts'
 
 type Wire = NonNullable<Transport['onmessage']> extends (message: infer Message, ...more: never) => void ? Message : never
 type Asked = Parameters<NonNullable<AppBridge['oncalltool']>>[0]
+type Hears = Pick<AppBridge, 'oncalltool' | 'onopenlink' | 'onmessage' | 'onrequestdisplaymode' | 'onsizechange' | 'onsandboxready' | 'oninitialized'>
 export interface Wishes {
   readonly can?: McpUiHostCapabilities
   readonly context?: McpUiHostContext
@@ -64,22 +65,23 @@ export class ChatApp {
     const window = await this.#site.window(size), { page } = window, asked: string[] = [], opened: string[] = [], written: string[] = [], calls: Asked[] = [], sizes: Shown['sizes'][number][] = []
     page.on('request', (request) => { const to = request.url(); if (!to.startsWith('data:') && !/\/(sandbox\.html)?$/.test(to)) asked.push(to) })
     const result = await this.call('open', input), bridge = new AppBridge(null, { name: 'a-chat-app', version: '1.0.0' }, can, { hostContext: context }), wire = await wired(page, twice)
-    if (can.serverTools !== undefined) bridge.oncalltool = async (params) => { calls.push(params); return answers(params, async () => await this.call(params.name, params.arguments ?? {})) }
-    if (can.openLinks !== undefined) bridge.onopenlink = ({ url }) => { opened.push(url); return Promise.resolve({}) }
-    if (can.message !== undefined) bridge.onmessage = ({ content }) => { written.push(content.map((c) => (c.type === 'text' ? c.text : '')).join('')); return Promise.resolve({}) }
-    bridge.onrequestdisplaymode = async ({ mode }) => {
-      const now = context.availableDisplayModes?.includes(mode) === true ? mode : 'inline'
-      await page.evaluate(`document.body.classList.toggle('full', ${now === 'fullscreen'})`)
-      await bridge.sendHostContextChange({ displayMode: now, containerDimensions: now === 'fullscreen' ? size : {} })
-      return { mode: now }
-    }
-    bridge.onsizechange = (its) => { sizes.push(its); const most = context.containerDimensions; if (its.height !== undefined && !(most !== undefined && 'height' in most)) void page.evaluate(`document.body.classList.contains('full') || (outer.style.height = '${its.height}px')`) }
-    bridge.onsandboxready = () => { void bridge.sendSandboxResourceReady({ html: this.html, csp: { connectDomains: [], resourceDomains: [] } }) }
     let sentAt = 0
-    bridge.oninitialized = () => {
-      const tell = async (): Promise<void> => { await wishes.greets?.(); sentAt = performance.now(); await bridge.sendToolInput({ arguments: { ...input } }); await (wishes.cancelled === undefined ? bridge.sendToolResult(result) : bridge.sendToolCancelled({ reason: wishes.cancelled })) }
-      void tell()
+    const tell = async (): Promise<void> => { await wishes.greets?.(); sentAt = performance.now(); await bridge.sendToolInput({ arguments: { ...input } }); await (wishes.cancelled === undefined ? bridge.sendToolResult(result) : bridge.sendToolCancelled({ reason: wishes.cancelled })) }
+    const hears: Hears = {
+      ...(can.serverTools === undefined ? {} : { oncalltool: async (params) => { calls.push(params); return answers(params, async () => await this.call(params.name, params.arguments ?? {})) } }),
+      ...(can.openLinks === undefined ? {} : { onopenlink: ({ url }) => { opened.push(url); return Promise.resolve({}) } }),
+      ...(can.message === undefined ? {} : { onmessage: ({ content }) => { written.push(content.map((c) => (c.type === 'text' ? c.text : '')).join('')); return Promise.resolve({}) } }),
+      onrequestdisplaymode: async ({ mode }) => {
+        const now = context.availableDisplayModes?.includes(mode) === true ? mode : 'inline'
+        await page.evaluate(`document.body.classList.toggle('full', ${now === 'fullscreen'})`)
+        await bridge.sendHostContextChange({ displayMode: now, containerDimensions: now === 'fullscreen' ? size : {} })
+        return { mode: now }
+      },
+      onsizechange: (its) => { sizes.push(its); const most = context.containerDimensions; if (its.height !== undefined && !(most !== undefined && 'height' in most)) void page.evaluate(`document.body.classList.contains('full') || (outer.style.height = '${its.height}px')`) },
+      onsandboxready: () => { void bridge.sendSandboxResourceReady({ html: this.html, csp: { connectDomains: [], resourceDomains: [] } }) },
+      oninitialized: () => { void tell() },
     }
+    Object.assign(bridge, hears)
     await page.goto(this.#host)
     await page.evaluate(`document.body.className = ${JSON.stringify(context.theme ?? 'light')}; ${context.containerDimensions !== undefined && 'height' in context.containerDimensions ? `outer.style.height = '${context.containerDimensions.height}px'` : ''}`)
     await bridge.connect(wire)

@@ -47,6 +47,15 @@ describe('a draft over several files', () => {
     expect(await settles(boss, deck, draft, eitherSide('draft'))).toMatchObject({ status: 'merged' })
     expect([await textsOf(mia, deck), await cellsIn(mia, model, 'Sheet1!B2:B4'), await trace(mia, deck)]).toEqual([['Costs are 17'], [[12], [5], [17]], ['current']])
   })
+  it('E14 L03 says that a number has other labels beside it now, and writes the number of the merged model into the deck', async () => {
+    const { model, deck, draft } = await both('Other labels')
+    await mia.edit(model, [set('B3', 5)])
+    await mia.edit(model, [set('B1', 'Cost in thousands')])
+    expect(await merges(boss, deck, draft)).toMatchObject({ status: 'needs_review' })
+    expect(await clashesIn(boss, deck, draft)).toMatchObject([{ why: saying('other labels'), draft: { value: '12' }, merged: { value: '17' } }])
+    expect(await settles(boss, deck, draft, eitherSide('draft'))).toMatchObject({ status: 'merged' })
+    expect([await textsOf(mia, deck), await cellsIn(mia, model, 'Sheet1!B4'), await trace(mia, deck)]).toEqual([['Costs are 17'], [[17]], ['current']])
+  })
   it('E14 writes no number into the deck that the reviewer has not seen, whatever somebody else changes before and during the review', async () => {
     const changes: readonly (readonly [string, 'model' | 'deck', readonly Readonly<Record<string, unknown>>[]])[] = [
       ['nothing', 'model', []], ['the same input', 'model', [set('B2', 11)]], ['another input of the total', 'model', [set('B3', 5)]], ['the unit', 'model', [set('B1', 'Cost in thousands')]], ['a cell that nothing uses', 'model', [set('D9', 1)]],

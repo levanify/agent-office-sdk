@@ -1,3 +1,4 @@
+import { scheduler } from 'node:timers/promises'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { agentOf, emailOf, holding, idIn, joins, listIn, saying, type Caller } from '../server/test-office.ts'
@@ -137,16 +138,16 @@ describe('changing a file inside a chat app', () => {
     await agent.edit(id, [{ edit: 'setCells', at: 'Sheet1!F6', values: [[1001]] }])
     await shown.view.getByLabel('F6 1,001').waitFor()
     await shown.page.evaluate("outer.style.display = 'none'")
-    await new Promise((go) => setTimeout(go, 1_500))
+    await scheduler.wait(1_500)
     const before = looks()
     await agent.edit(id, [{ edit: 'setCells', at: 'Sheet1!F6', values: [[1002]] }])
-    await new Promise((go) => setTimeout(go, 9_000))
+    await scheduler.wait(9_000)
     expect(looks() - before).toBeLessThanOrEqual(1)
     await shown.page.evaluate("outer.style.display = 'block'")
     await shown.view.getByLabel('F6 1,002').waitFor({ timeout: 4_000 })
     await shown.bridge.teardownResource({})
     const last = looks()
-    await new Promise((go) => setTimeout(go, 7_000))
+    await scheduler.wait(7_000)
     expect(looks()).toBe(last)
     await shown.context.close()
   })

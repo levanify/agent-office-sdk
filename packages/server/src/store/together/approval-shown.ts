@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { defineTogether, given, sql } from '../db/table.ts'
-import { RestsOn } from '../rests-on.ts'
+import { RestsOn } from '../sent.ts'
 
 const Shows = z.object({ says: z.string(), items: z.array(z.object({ name: z.string(), detail: z.string() })) })
 export const ApprovalShown = z.object({ id: z.string(), state: z.enum(['waiting', 'approved', 'declined', 'expired', 'withdrawn']), shows: Shows, rests: RestsOn, asked_by: z.string(), app_name: z.string(), kind: z.string(), ends_at: z.date() }).readonly()

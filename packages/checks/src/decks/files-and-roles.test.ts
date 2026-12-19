@@ -102,8 +102,8 @@ describe('what each person may see', () => {
   it('P12 copies for a viewer only what a viewer sees, and remembers for an editor where notes came from', () => {
     const { deck } = new TryDeck(start), viewer = openSnapshot(copy(deck, { role: 'viewer', from: source })), editor = openSnapshot(copy(deck, { role: 'editor', from: source }))
     expect([guarded(viewer), partsWith(saveSnapshot(viewer), 'slowly')]).toEqual([[], []])
-    expect(guarded(editor)).toEqual([{ place: 'Slide 1/Title 1', what: 'comment', role: 'commenter', from: 'a_1' }, { place: 'Slide 1/Notes', what: 'speaker note', role: 'editor', from: 'a_1' }])
-    expect(guarded(deck).map((g) => g.from)).toEqual([undefined, undefined])
+    expect(guarded(editor)).toEqual([{ place: 'Slide 1/Title 1', what: 'comment', role: 'commenter', from: 'a_1' }, { place: 'Slide 1/Notes', what: 'speaker note', role: 'editor', from: 'a_1' }, { place: 'Slide 3/Chart 6', what: 'workbook', role: 'editor', from: 'a_1' }])
+    expect(guarded(deck).map((g) => g.from)).toEqual([undefined, undefined, undefined])
   })
   it('P04 marks notes as for editors and comments as for commenters in a search', () => {
     const entries = searchEntries(new TryDeck(start).deck), role = (text: string): unknown => entries.find((e) => e.text.includes(text))?.role

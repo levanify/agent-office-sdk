@@ -25,7 +25,7 @@ export function chainOfMoves(seed: number, count: number): Walked {
   const links = [...placesOf(file)].map(([number, place]) => ({ number, place, since: 0 }))
   let moved = 0
   const box = (): string => { const top = pick(rows) + 1, left = pick(columns) + 1; return `One!${letter(left)}${top}:${letter(Math.min(left + pick(3), columns + 3))}${top + pick(3)}` }
-  const edits = (): { readonly edit: string } => {
+  const edits = (): { readonly edit: string; readonly [field: string]: unknown } => {
     const at = letter(pick(columns) + 1)
     switch (pick(8)) {
       case 0: case 1: { const top = pick(rows - 2) + 1, left = pick(columns - 1) + 1; return { edit: 'sort', range: `One!${letter(left)}${top}:${letter(columns - pick(Math.max(1, columns - left)))}${top + 2 + pick(5)}`, by: [{ column: letter(left), descending: pick(2) === 0 }], headings: false } }

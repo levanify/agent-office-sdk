@@ -8,6 +8,7 @@ import { ourRepository } from './small-repository.ts'
 const long = (name: string): string => `export function ${name}(cells: readonly number[]): number {\n  let most = 0\n  for (const cell of cells) if (cell > most) most = cell * 2 - 1\n  return cells.length === 0 ? -1 : most + cells.length\n}\n`
 const wrong: Readonly<Record<string, string>> = {
   'packages/sheet/src/model/said.ts': '// explains itself\nexport const a = 1\n', 'packages/sheet/src/model/NOTES.md': 'What I did today\n', 'packages/sheet/src/helpers/thing.ts': 'export const b = 1\n',
+  'packages/sheet/src/changing/trial.ts': "import { a } from '/Users/someone/office/packages/sheet/src/model/said.ts'\nexport const b = a\n", 'packaging/trial.mjs': "import { readFile } from 'node:fs/promises'\nexport { a } from '/Users/someone/office/a.mjs'\nexport const b = () => import('file:///Users/someone/b.mjs')\nexport const c = [readFile, \"import '/a.mjs'\"]\n", 'packages/checks/run/trial.mjs': "import '/Users/someone/office/a.mjs'\n",
   'packages/sheet/src/model/most.ts': long('most'), 'packages/sheet/src/model/largest.ts': long('largest'),
 }
 describe('the rules of the codebase', () => {
@@ -24,6 +25,11 @@ describe('the rules of the codebase', () => {
   })
   afterAll(async () => { await rm(folder, { recursive: true, force: true }) })
 
+  it('M06 refuses an import by absolute path in code and in every script, also in those that other rules leave out', async () => {
+    const [code, out] = await node('packages/checks/run/lint.mjs')
+    expect(code).toBe(1)
+    expect([...out.matchAll(/^(\S+trial\.\w+:\d+) \[import-map\]/gm)].map((found) => found[1])).toEqual(['packages/sheet/src/changing/trial.ts:1', 'packages/checks/run/trial.mjs:1', 'packaging/trial.mjs:2', 'packaging/trial.mjs:3'])
+  })
   it('M06 refuses a stray note and a file with no place', async () => {
     const [code, out] = await node('packages/checks/run/lint.mjs', 'packages/sheet/src')
     expect(code).toBe(1)

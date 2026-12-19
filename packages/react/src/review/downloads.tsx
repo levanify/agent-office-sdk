@@ -22,11 +22,11 @@ export function Downloads({ id, kind, full, place }: { readonly id: string; read
     if (ready.list !== undefined) startDownload(ready.list)
     if (ready.copy === 'clean') say('This is a clean copy: without notes, comments and other parts that you cannot see')
   }
-  const get = (wanted: Wanted): void => {
+  const get = (wanted: Wanted, isAgreed = false): void => {
     work.run(async () => {
       await finished(id)
       const { format, ...more } = wanted, ready = await papers.download(id, format, more)
-      follow(ready, () => { if (ready.url === undefined) get(wanted); else if (ready.notCurrent.length + ready.notCheckable + ready.notExact.length + ready.notes.length > 0) setDoubt(ready); else save(ready) })
+      follow(ready, () => { if (ready.url === undefined) get(wanted, true); else if (!isAgreed && ready.notCurrent.length + ready.notCheckable + ready.notExact.length + ready.notes.length > 0) setDoubt(ready); else save(ready) })
     })
   }
   const items: readonly MenuItem[] = [

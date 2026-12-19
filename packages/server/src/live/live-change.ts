@@ -3,7 +3,7 @@ import { mayChangeDraft, needs, notThere } from '../access/roles.ts'
 import type { Arrival } from '../access/right-to-change.ts'
 import type { Work } from '../artifacts/keeper.ts'
 import type { OpenFile } from '../artifacts/open-file.ts'
-import { guardFor, save, someoneElse, someoneHolds } from '../artifacts/save.ts'
+import { claim, guardFor, save, someoneElse, someoneHolds } from '../artifacts/save.ts'
 import { draft } from '../store/draft.ts'
 import { request } from '../store/request.ts'
 import { sent } from '../store/sent.ts'
@@ -36,6 +36,8 @@ export async function saveLive(work: Work, at: Place, asked: Asked, arrival: Arr
   if (ended !== undefined) return ended
   if (asked.baseRevision > held.revision) return refuse('changed_since', 'We went back to an earlier state since this was begun. Please load the file again')
   if (held.file.signedBy(asked.edits).some((by) => by !== who.person_id)) return refuse('not_allowed', 'This would be signed with the name of somebody else')
+  const taken = await claim(work, opened)
+  if (taken !== undefined) return taken
   await work.reach(held, asked.baseRevision)
   const before = held.file.links(), inRequest = freshId('q')
   await work.tx.tell(request.add, { id: inRequest })

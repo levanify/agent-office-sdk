@@ -3,6 +3,7 @@ import { checkTypes } from '../lint/by-type.mjs'
 import { check, rules } from '../lint/rules.mjs'
 import { judgePath } from '../lint/places.mjs'
 import { parse } from '../lint/parse.mjs'
+import { absoluteImports, scriptFiles } from '../lint/scripts.mjs'
 import { read, root, sourceFiles } from '../lint/source.mjs'
 import { openProject } from '../lint/types.mjs'
 
@@ -23,6 +24,7 @@ for (const { file, source } of files) for (const hit of check(source, { file, fo
 const sources = new Map(files.map((f) => [f.file, f.source]))
 for (const hit of checkTypes(files.filter((f) => f.isTyped), types)) say(hit.file, lineOf(sources.get(hit.file), hit.at), hit.rule, hit.message)
 types.close()
+for (const file of scriptFiles(root, only)) for (const line of absoluteImports(file, read(file))) say(file, line, 'import-map', 'Do not import by absolute path. It works on one computer only, and in a copy it reaches back into the real folder')
 const ox = spawnSync('node_modules/.bin/oxlint', ['--type-aware', '--format', 'unix', ...(only.length ? only : ['packages', 'app'])], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 })
 if (ox.status !== 0) { found++; console.log((ox.stdout + ox.stderr).trim().replaceAll(`${root}`, '')) }
 console.log(found === 0 ? `lint: no problems (${rules.length} own rules, and Oxlint)` : `lint: ${found} problems`)

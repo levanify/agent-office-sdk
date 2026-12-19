@@ -16,7 +16,7 @@ export function stampOf(book: WorkbookReader, kind: BesideCells, { node, ranges,
   switch (kind) {
     case 'day': return `${moment?.serial}`
     case 'draws': return `${book.calculation.random}`
-    case 'names': return book.sheets.map((s) => s.name).join('|')
+    case 'names': return [book.title, ...book.sheets.map((s) => s.name)].join('|')
     case 'places': return `${node.at.sheet}:${node.at.row}:${node.at.column} ${ranges.map(spanOf).join(' ')}`
     case 'merges': { const sheet = sheetAt(node.at.sheet); return sheet === undefined ? '' : mergedOn(sheet) }
     case 'rows shown': return each(hiddenRows)

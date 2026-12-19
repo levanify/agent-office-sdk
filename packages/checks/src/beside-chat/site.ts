@@ -4,10 +4,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { scratchDatabase, startServer, type ScratchDatabase, type StartOptions, type Started } from '@office/server'
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core'
+import { vi } from 'vitest'
 import { startExampleChat } from '../../../../app/src/server/example-chat.ts'
 import { OfficeKey } from '../../../../app/src/server/example-people.ts'
 import { Browser as Visitor } from '../server/browser.ts'
-import { company, testDatabase, type Caller, type Company } from '../server/test-office.ts'
+import { company, idIn, testDatabase, type Caller, type Company } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
 
 const appFolder = await builtPage('app')
@@ -36,6 +37,7 @@ export class Site {
   readonly #closing: (() => Promise<void>)[] = []
   #started: Started | undefined
   #acme: Company | undefined
+  #another: Company | undefined
   private constructor(options: StartOptions, folder: string, database: ScratchDatabase, chrome: Browser) { this.#options = options; this.#folder = folder; this.database = database; this.#chrome = chrome; this.address = options.address }
 
   static async open(wishes: Partial<StartOptions> = {}): Promise<Site> {
@@ -47,8 +49,16 @@ export class Site {
   get office(): Started['office'] { if (this.#started === undefined) throw new Error('The server is stopped'); return this.#started.office }
   get firstLink(): string { return this.#started?.firstLink ?? '' }
   get acme(): Company { if (this.#acme === undefined) throw new Error('Make the company first'); return this.#acme }
-  async found(): Promise<Company> { this.#acme = await company(this.office, 'acme'); return this.#acme }
-  async start(more: Partial<StartOptions> = {}): Promise<void> { this.#started = await startServer({ ...this.#options, ...more }) }
+  async found(): Promise<Company> { this.#acme = await company(this.office, 'acme'); this.#another = await company(this.office, 'another'); await this.#works(); return this.#acme }
+  async start(more: Partial<StartOptions> = {}): Promise<void> { this.#started = await startServer({ ...this.#options, ...more }); await this.#works() }
+  async #works(): Promise<void> {
+    const boss = this.#another?.boss.on(this.office)
+    if (boss === undefined) return
+    await vi.waitFor(async () => {
+      const made = idIn(await boss.do('create', { type: 'spreadsheet', title: 'First work' }))
+      await boss.edit(made, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[1]] }])
+    }, { timeout: 120_000, interval: 2_000 })
+  }
   async stop(): Promise<void> { await this.#started?.office.close(); this.#started = undefined }
 
   async window(size = usual, options: { readonly clipboard?: boolean } = {}): Promise<Window> {

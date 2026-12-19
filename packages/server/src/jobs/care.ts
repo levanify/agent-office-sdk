@@ -2,6 +2,7 @@ import { isRefusal, type Refusal } from '@office/core'
 import { renewEntries } from '../artifacts/entries.ts'
 import type { Keeper, Opener, Work } from '../artifacts/keeper.ts'
 import { checkLinks } from '../artifacts/links.ts'
+import { shownPaper } from '../artifacts/link-states.ts'
 import { paperOf } from '../artifacts/paper.ts'
 import { artifact } from '../store/artifact.ts'
 import { change } from '../store/change.ts'
@@ -62,7 +63,7 @@ async function carryOut(work: Work, taken: Taken): Promise<true | Refusal> {
     case 'refresh search': {
       const about = await work.about(id)
       if (isRefusal(about)) break
-      const found = await work.apart('entries', id, async () => { const of = await paperOf(work, about); return { takes: { of }, revision: of.revision } })
+      const found = await work.apart('entries', id, async () => { const of = await shownPaper(work, about); return { takes: { of }, revision: of.revision } })
       if (isRefusal(found)) return found
       await renewEntries(work, id, found.revision, found.made)
       break

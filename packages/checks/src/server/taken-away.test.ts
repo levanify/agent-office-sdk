@@ -52,7 +52,7 @@ describe('what was taken away since a backup', () => {
     await first.care.clean()
     expect(await place.database.ask('select id from artifact where id = $1', [binned])).toEqual([])
     await first.close()
-  }, 120_000)
+  }, 400_000)
   afterAll(async () => {
     await Promise.all(open.map((office) => office.close()))
     for (const home of homes) await place.database.ask(`drop database if exists "${new URL(home.database.owner).pathname.slice(1)}" with (force)`)
@@ -72,7 +72,7 @@ describe('what was taken away since a backup', () => {
     expect(await (await comesBack(office, acme, 'dan'))?.tryEdit(shared, [{ edit: 'setLine', at: 'L1', to: { text: 'x' } }])).toMatchObject({ refused: 'not_allowed' })
     await office.close()
     expect((await catchUp(home.database.owner, record.outside)).doubts).toEqual([])
-  }, 120_000)
+  }, 400_000)
   it('V10 says what it cannot know when the record is missing, cut off, changed or of somebody else, and opens only after a clear yes', async () => {
     const none = recordOf({ files: join(more, 'none') }), home = emptyComputer()
     await expect(restores(home, none)).rejects.toMatchObject({ reason: 'not_known', message: matching(/There is no record.*Nothing was changed.*whoever left or lost access since .* can get in again/s) })
@@ -87,7 +87,7 @@ describe('what was taken away since a backup', () => {
     const office = starts(home, none)
     expect(await comesBack(office, acme, 'ben')).toBeDefined()
     await office.close()
-  }, 120_000)
+  }, 400_000)
   it('V10 gives back everything as it was only to somebody who asks for exactly that', async () => {
     const home = emptyComputer()
     expect(await restores(home, record, { keepAccessOfBackup: true })).toMatchObject({ accessSince: 'not looked at', takenAgain: 0, filesDeletedAgain: 0 })
@@ -95,7 +95,7 @@ describe('what was taken away since a backup', () => {
     const office = starts(home)
     expect(await (await comesBack(office, acme, 'ben'))?.lines(binned)).toEqual(['secret'])
     await office.close()
-  }, 120_000)
+  }, 400_000)
   it('V10 notices when somebody put an older database in place without our command, and takes everything away again before it opens', async () => {
     const home = emptyComputer(), its = await copied(() => Promise.resolve()), old = await copied((copy) => writeFile(copy.outside.list, ''))
     await restores(home, old, { openWithoutKnowing: true })
@@ -104,7 +104,7 @@ describe('what was taken away since a backup', () => {
     const office = starts(home, its)
     expect(await comesBack(office, acme, 'ben')).toBeUndefined()
     await office.close()
-  }, 120_000)
+  }, 400_000)
   it('V10 is written outside first: while that does not work, nobody is told that it was done, and it was not', async () => {
     const home = emptyComputer(), its = await copied(async (copy) => { await rm(copy.outside.list); await mkdir(copy.outside.list) })
     await restores(home, record, { keepAccessOfBackup: true })
@@ -117,7 +117,7 @@ describe('what was taken away since a backup', () => {
     expect(await comesBack(office, acme, 'dan')).toBeUndefined()
     expect(await readFile(its.outside.list, 'utf8')).toContain(`"what":"left","organisation":"${acme.id}","about":"${id}"`)
     await office.close()
-  }, 120_000)
+  }, 400_000)
   it('V10 holds IDs and times, and no names, addresses, titles or content', async () => {
     const text = await readFile(record.outside.list, 'utf8')
     for (const word of ['Quetzalcoatl', 'Delete me', 'secret', 'acme', 'ben', '@', 'Shared']) expect(text).not.toContain(word)

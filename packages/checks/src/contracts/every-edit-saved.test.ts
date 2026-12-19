@@ -2,10 +2,9 @@ import { isRefusal, OpenArtifact, Recorded, type ArtifactType, type SettleContex
 import { read as showDeck, readDeck, writeDeck, type DeckReader } from '@office/deck'
 import { read as showDocument, readDocument, writeDocument, type DocReader } from '@office/doc'
 import { checkPackage, OfficePackage, textOfBytes, unpackFiles } from '@office/ooxml'
-import { readSheet, type WorkbookReader } from '@office/sheet'
+import { readSheet, readWorkbook, writeWorkbook, type WorkbookReader } from '@office/sheet'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { opened, written } from '../../../sheet/src/file/made-file.ts'
 import { trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trials } from './every-edit.ts'
 import { players } from './histories.ts'
 
@@ -14,7 +13,7 @@ const asked = { after: undefined, limit: 1_000_000, role: 'owner' } as const, wh
 const Remarks = z.array(z.looseObject({ place: z.string(), text: z.string(), at: z.string() })), notFromOffice = new Set(['marks', 'id', 'replyTo'])
 const said = (parts: unknown): string => JSON.stringify(parts, (name, value: unknown) => {
   if (notFromOffice.has(name)) return undefined
-  if (name === 'comments') return Remarks.parse(value).filter((c) => c.place !== 'A place that was deleted').map(({ place, text, at, ...more }) => [place, text, at, more]).toSorted((a, b) => (a.slice(0, 3).join(' ') < b.slice(0, 3).join(' ') ? -1 : 1))
+  if (name === 'comments') return Remarks.parse(value).filter((c) => c.place !== 'A place that was deleted').map(({ place, text, at, ...more }) => JSON.stringify([place, text, at, more])).toSorted()
   if (typeof value !== 'string') return value
   return name === 'state' && value === 'saved' ? 'calculated' : value.replaceAll(/\b[ks]_[0-9a-z]+(?:\/\w+)?/g, 'its place')
 })
@@ -24,11 +23,12 @@ const saidBy = {
   document: (d: DocReader) => said(whats.map((what) => { const part = showDocument(d, { ...asked, what, place: undefined }); return isRefusal(part) ? part : { ...part, text: [...(part.text ?? [])] } })),
 } as const
 function firstDifference(a: string, b: string): string {
-  const at = [...a].findIndex((letter, i) => letter !== b[i])
+  let at = 0
+  while (at < a.length && a[at] === b[at]) at++
   return `${a.slice(Math.max(0, at - 60), at + 60)} <> ${b.slice(Math.max(0, at - 60), at + 60)}`
 }
 const inOrder = (_: string, value: unknown): unknown => (typeof value !== 'object' || value === null || Array.isArray(value) ? value : Object.fromEntries(Object.entries(value).toSorted(([a], [b]) => (a < b ? -1 : 1))))
-const WithStyles = z.looseObject({ styles: z.array(z.unknown()) }), read = (bytes: Uint8Array): unknown => JSON.parse(textOfBytes(bytes))
+const WithStyles = z.looseObject({ styles: z.array(z.unknown()) }), read = (bytes: Uint8Array) => z.json().parse(JSON.parse(textOfBytes(bytes)))
 const stylesIn = (bytes: Uint8Array): number => { const book = unpackFiles(bytes).get('book.json'); return book === undefined ? 0 : WithStyles.parse(read(book)).styles.length }
 function inside(bytes: Uint8Array, styles = stylesIn(bytes)): string {
   return JSON.stringify([...unpackFiles(bytes)].toSorted(([a], [b]) => (a < b ? -1 : 1)).map(([path, part]) => {
@@ -70,7 +70,7 @@ function sheetsWithRealDrawings(): Trials {
   return { ...all, starts }
 }
 const kinds = [
-  ['spreadsheet', sheetsWithRealDrawings, (all: Trials) => problems({ ...spreadsheet, shows: saidBy.spreadsheet, writes: (book) => written(book).bytes, reads: opened }, all)],
+  ['spreadsheet', sheetsWithRealDrawings, (all: Trials) => problems({ ...spreadsheet, shows: saidBy.spreadsheet, writes: (book) => writeWorkbook(book, { copy: 'full', now: '2026-12-19T00:00:00Z' }).bytes, reads: (bytes) => readWorkbook(bytes, { title: 'Book', zone: 'UTC' }).book }, all)],
   ['deck', trialsOfDecks, (all: Trials) => problems({ ...deck, shows: saidBy.deck, writes: (d) => writeDeck(d).bytes, reads: (bytes) => readDeck(bytes, 'Deck').deck }, all)],
   ['document', trialsOfDocuments, (all: Trials) => problems({ ...document, shows: saidBy.document, writes: (d) => writeDocument(d, { copy: 'full' }).bytes, reads: (bytes) => readDocument(bytes, 'Document').doc }, all)],
 ] as const

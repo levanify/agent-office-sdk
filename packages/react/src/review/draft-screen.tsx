@@ -19,7 +19,7 @@ export function DraftScreen({ file, draft }: { readonly file: string; readonly d
 }
 function Review({ file, shown, onChanged }: { readonly file: string; readonly shown: Draft; readonly onChanged: () => Promise<void> }): ReactNode {
   const { papers, say, follow, finished } = useConnection(), office = useOffice(), me = useMe(), work = useWork(), [picked, setPicked] = useState<ReadonlySet<string>>(new Set()), [closing, setClosing] = useState(false)
-  const { places, state, handedOver } = shown, isOver = state === 'merged' || state === 'closed', title = shown.title ?? 'this file', left = places.filter((one) => !one.decided), chosen = places.filter((one) => picked.has(one.place)), suggested = left.filter((one) => one.suggests !== undefined)
+  const { places, state, handedOver } = shown, isOver = state === 'merged' || state === 'closed', title = shown.title ?? 'this file', left = places.filter((one) => !one.decided), waiting = left.reduce((sum, { held }) => sum + (held?.places ?? 1), 0), chosen = places.filter((one) => picked.has(one.place)), suggested = left.filter((one) => one.suggests !== undefined)
   const choose = (which: readonly ReviewPlace[], sideOf: (one: ReviewPlace) => Side | undefined): void => {
     work.run(async () => {
       const decisions = which.flatMap((one) => { const side = sideOf(one); return side === undefined ? [] : one.items.map(({ item, choices }) => ({ item, choice: choiceFor(choices, side) })) })
@@ -34,7 +34,7 @@ function Review({ file, shown, onChanged }: { readonly file: string; readonly sh
     })
   }
   const hand = (isOn: boolean): void => { work.run(async () => { await papers.letAgentDecide(shown.id, isOn); await onChanged() }) }
-  const toDecide = state === 'merged' ? 'This draft is in the file.' : state === 'closed' ? 'This draft was closed.' : places.length === 0 ? 'Nothing is in the file yet. Look at what this draft changes, then put it in.' : left.length === 0 ? 'Every place is decided. The draft can go in.' : `${left.length === 1 ? 'One place needs' : `${left.length} places need`} a decision before the draft can go in.`
+  const toDecide = state === 'merged' ? 'This draft is in the file.' : state === 'closed' ? 'This draft was closed.' : places.length === 0 ? 'Nothing is in the file yet. Look at what this draft changes, then put it in.' : left.length === 0 ? 'Every place is decided. The draft can go in.' : `${waiting === 1 ? 'One place needs' : `${waiting.toLocaleString('en')} places need`} a decision before the draft can go in.`
   return <>
     <header className="ao-page-head"><div><h1>Draft for {title}</h1><p>{toDecide}</p></div>
       <div className="ao-page-buttons"><Press says="Open the file" look="plain" onPress={() => { office.open(file) }} />{isOver || me?.onlyReads === true ? null : <><Press says="Close the draft" look="plain" off={work.busy} onPress={() => { setClosing(true) }} /><Press says="Put the draft in" look="main" off={work.busy || left.length > 0} onPress={merge} /></>}</div></header>
@@ -54,7 +54,7 @@ function Review({ file, shown, onChanged }: { readonly file: string; readonly sh
 }
 function InDraft({ file, draft: { id, revision } }: { readonly file: string; readonly draft: Draft }): ReactNode {
   const { papers } = useConnection(), office = useOffice()
-  return <Loads from={papers.inDraft.of(`${file} ${id} ${revision}`)} says="Getting what it changes" lines={4}>{(of) => <section aria-label="What this draft changes" className="ao-side-by-side"><header aria-hidden="true"><span>Place</span><span>When the draft began</span><span>In the draft</span></header><Differences of={of} onGoTo={(place) => { office.open(file, place) }} /></section>}</Loads>
+  return <Loads from={papers.inDraft.of(`${file} ${id} ${revision}`)} says="Getting what it changes" lines={4}>{(of) => <section aria-label="What this draft changes" className="ao-side-by-side"><div className="ao-heads" aria-hidden="true"><span>Place</span><span>When the draft began</span><span>In the draft</span></div><Differences of={of} onGoTo={(place) => { office.open(file, place) }} /></section>}</Loads>
 }
 interface Row { readonly one: ReviewPlace; readonly picked: boolean; readonly off: boolean; readonly isOver: boolean; readonly onPick: () => void; readonly onChoose: (side: Side) => void; readonly of: string; readonly onOpen: (place: string) => void }
 function PlaceRow({ one, picked, off, isOver, onPick, onChoose, of, onOpen }: Row): ReactNode {

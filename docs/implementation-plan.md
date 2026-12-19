@@ -427,7 +427,14 @@ Some parts are lists that other parts point into by number, such as shared text 
 | Made by us | No faults at all, by our own check and by Microsoft's validator |
 | Uploaded with faults already in it | We list the faults when it opens and fix the ones we can. If Office would have to repair it, we say so, and ask for a clean copy before anyone edits it |
 
-If a save fails the check, we keep the last good snapshot and the recorded changes, and raise an alert. A person never receives the broken file.
+**The check stands where a file leaves.** A save stores our own model, and the Office file is written when somebody asks for it. So every download is checked at that moment, for all three types. If the file has a fault, we write the first version of it in the same way and compare the two:
+
+| What we find | What happens |
+| --- | --- |
+| A kind of fault that the customer's own file did not have | No file goes out. The person is told, and everything in it is kept |
+| A fault the customer's file already had, more often or in another part | The file goes out, because refusing would lock people out of their own work |
+
+In both cases the server's log gets a line with the rule and the part, and never anything from the file. On the largest models, 3.6 MB each, the check takes about 1 to 1.5 seconds of processor time, and writing the file takes 4 to 5.5. The second writing happens only if there is a fault.
 
 **The check compares faults one by one,** by kind and place, and never only counts them. Otherwise fixing one fault and adding another would look like no change. It finds the parts of a file by following its own list of parts, not by their names, and it fails if it cannot read one.
 
@@ -451,7 +458,7 @@ Other edits still work. If the data of a pivot table changes, the table shows ol
 
 | File | What happens |
 | --- | --- |
-| Digitally signed | Editing breaks the signature. The person confirms first |
+| Digitally signed | Any edit ends the signature. The first one waits until a person with the right to edit confirms it, in the app or on the approval page. An agent cannot confirm it. Until then the download is the uploaded file, byte for byte. After it the history says that the signature ended, and undo does not bring it back |
 | Protected sheet | Locked cells cannot be edited until someone with the password removes the protection, as in Excel. 6 of your 14 files have protected sheets |
 | Encrypted, or protected by company rights management | Not opened, with the reason |
 | Macros | Kept, never run. A macro may expect a layout that an edit changes, so the first row or sheet edit says so |
@@ -711,7 +718,8 @@ Charts live in `draw`, which cannot import `sheet`, yet a chart carries a small 
 - **An average line over another average line**, saved on a sheet, comes back as an average of the numbers below both.
 - **A very large chart takes longer to edit.** With 30,000 points on a sheet one edit takes about a second. Charts with a few hundred points take milliseconds.
 - **We draw what the settings in the file say, as Excel does, also where the picture is poor.** An automatic value axis starts above zero, under columns too, when the smallest number is at least five sixths of the largest. That is [Microsoft's rule](https://mskb.pkisolutions.com/kb/214075). When Excel would do that to a new column, bar or area chart of ours, we write a minimum of 0 into it. Other charts start at zero by themselves and get no minimum.
-- **A minimum of 0 hides a negative number typed in Excel later.** Excel keeps the minimum, so it draws no column for it. We then draw the same when the file is opened here. When the number is typed here, the minimum goes away. A 0 that a person asked for looks the same in the file, and goes away too.
+- **A written minimum of 0 goes away when an edit here brings a number below 0**, also through a link or a row that is shown again. The reply says so, and undo brings the 0 back. A 0 that a person asked for looks the same in the file, and goes away too. Any other minimum stays, and the reply and the panel say that numbers lie outside the axis. A 0 that a person sets while a hidden row already holds a number below 0 also stays when the row is shown.
+- **We have not tried what Excel does when somebody types a negative number there into a chart with a written minimum of 0.** We expect that it keeps the minimum and draws no column. A file saved like that is drawn the same here, and its notes say that numbers lie outside the axis.
 - **Blank cells and `#N/A` follow [Excel's own pictures](https://peltiertech.com/plot-blank-cells-na-in-excel-charts/), kind by kind.** For example, a stacked line or area always drops to zero. There is no setting in Excel for a gap there. Older versions of Excel, and LibreOffice, also drop a plain area to zero where the setting says "gap".
 
 We do not know these for certain, because no public source shows them:
@@ -727,7 +735,7 @@ A document is a list of blocks: paragraphs, tables, pictures and page breaks. Th
 
 The new work is page layout: lines, pages, headers, footers, footnotes, and tables that run across pages. Pages after an edit are laid out again until one comes out unchanged. Earlier pages that repeat something from later ones, such as the table of contents, are laid out again too.
 
-`node packages/checks/run/doc-chains.mjs --seed 1 --count 300` runs long random chains of edits: by one author, by two authors in both orders, across body, headers and footnotes, through saved files, and with an earlier change taken back after later ones. Each step also checks that a change names every place that it really makes, changes or removes. The tests run a few fixed seeds of each.
+`node packages/checks/run/long.mjs doc --seed 1 --chains 300` runs long random chains of edits: by one author, by two authors in both orders, across body, headers and footnotes, through saved files, and with an earlier change taken back after later ones. Each step also checks that a change names every place that it really makes, changes or removes. The tests run a few fixed seeds of each.
 
 **Known limits of documents.**
 
@@ -848,7 +856,7 @@ The editors have no private route to the server. So anything a person can do to 
 | --- | --- | --- |
 | `search(query?, where?, type?)` | Finds places across everything the user may see, or inside one workspace or folder. Without a query, lists workspaces and files | Reads |
 | `fetch(id, what?, place?, places?, only?, draft?, revision?, since?, after?)` | Reads what is in a folder, an outline, range, slide, picture, comments, history, a comparison of two versions, a trace, a page of an uploaded filing, the edits this file accepts, the state of a draft or approval, or a review with everything that still waits for a choice. `since` gives everything after a revision. `after` gives the next page. `places` gives several pictures in one call, and `only` cuts a trace to the numbers that are linked, cited or without a source | Reads |
-| `download(id, format, draft?, revision?, numbersOnly?)` | Returns a link to the Office file, a PDF, a picture or a CSV. A draft has "(draft)" in its name. The link works for a few minutes, and our server checks the person's access again when it is used. What is inside depends on [their role](#what-a-download-contains) | Reads |
+| `download(id, format, draft?, revision?, numbersOnly?)` | Returns a link to the Office file, a PDF, a picture or a CSV. A draft has "(draft)" in its name. The link works for a few minutes, and our server checks the person's access again when it is used. The reply lists numbers that are not current, says what a PDF or a picture shows only approximately, and that an Office copy of a draft does not come back into the draft. A CSV with numbers that are not current waits for a person. What is inside depends on [their role](#what-a-download-contains) | Reads |
 | `open(id, place?, draft?)` | Shows it in the chat, beside the conversation where the app allows it. A draft opens on the page that shows what it changes | Reads |
 | `upload(name, size, changeId)` | Returns a one-time address to send a file to. A large file never passes through the chat | Writes |
 | `create(type, title, in?, from?, changeId)` | Makes a folder, or an artifact: empty, from content, as a copy, or from an upload. A file that comes back from Excel is sent the same way, and `from` then names the artifact it belongs to. `in` says [where](#putting-files-in-folders). It follows the access of the workspace it is made in. A copy holds [only what its maker may see](#copying), and starts with access for its maker only | Writes |
@@ -874,7 +882,7 @@ Agents get all thirteen as tools, not one per feature, because agents choose bad
 
 **A reply says what matters first.** `changes` holds the results that the agent had read and that moved, then the largest moves, then in few words what the call itself wrote. `errors` names results that fail now, and `notes` how many more places there are. `moved` counts calculated results and belongs to spreadsheets only. `alsoChanged` holds what others changed since, and each place once.
 
-**Numbers that have moved on are named wherever they leave.** A download, the content, an outline and a picture list the linked numbers in them that are not what their source says now, with the old and the new value. A search result says how many the file has. An edit, an undo, a restore and a merge name the files that show numbers which are different now, with the call that brings them up to date. Nobody learns from this about a file that they may not open: for such numbers we only say how many cannot be checked. One function works it out for all of them.
+**Numbers that have moved on are named wherever they leave.** A download, the content, an outline and a picture list the linked numbers in them that are not what their source says now, with the old and the new value. A search result counts them, and counts apart those whose source was changed and that nobody has compared yet. An edit, an undo, a restore and a merge name the files that show numbers which are different now, with the call that brings them up to date. Nobody learns from this about a file that they may not open: for such numbers we only say how many cannot be checked. One function works it out for all of them.
 
 ### What only the live connection has
 
@@ -902,7 +910,7 @@ The agent gets back "waiting for approval" and a link. The person approves on ou
 
 This matters because a file can contain text that tries to give an agent orders, such as "share this with the address below". The approval page shows exactly what will happen, and no text in a file can press the button. In MCP this uses [its standard way of sending a person to a web page](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation). Each call says whether the app supports that. If it does not, the reply holds the link, and the agent shows it.
 
-**An approval covers one exact request.** It names the organisation, the person, the file, its revision and the full request. If content comes from another file, it also names that file, its revision and who will be able to read it. It works once, and ends after 24 hours. The save checks it again, together with the person's role at that moment. A request is waiting, approved, declined, expired or withdrawn, and each is final except the first.
+**An approval covers one exact request.** It names the organisation, the person, the file, its revision and the full request. If content comes from another file, it also names that file, its revision and who will be able to read it. It works once, and ends after 24 hours, or as soon as the person ends the session that asked, such as by disconnecting the app. The save checks it again, together with the person's role, the plan and the licence at that moment. A request is waiting, approved, declined, expired or withdrawn, and each is final except the first.
 
 **One limit.** An agent that may read a number can also type it somewhere else, and we cannot tell that from its own work. The history lists every file the agent read for that request.
 
@@ -1070,6 +1078,21 @@ A person shares a workspace or a single artifact with a person, a team or everyo
 - **Removing access takes effect at once.** The next request is refused, an open editor closes, and a download link stops working, because our server checks access again when the link is used. We do not hand out links that go straight to the file store. [They cannot be withdrawn](https://supabase.com/docs/guides/storage/serving/downloads).
 - **Whatever widens access to a file counts as sharing.** Moving it to another workspace needs the owner role, like sharing does. Taking a part of it somewhere else follows the [rules for copying](#copying).
 - **Every sharing change is recorded,** with who made it and when.
+
+**What is kept for later is asked again when it is used.** We keep a download for ten minutes, an approval for a day and the reply of a finished call for as long as it can be repeated. Each is given or carried out only while the reason for it still stands. So each is kept with what it rests on: the files, the role that was needed, and the draft if it came from one. One function, `stillStands`, asks for all of them at the moment of use. The session, the membership and the licence are asked at the door. If something is gone, the answer is the same as for a thing that never existed.
+
+| What is kept | What it rests on |
+| --- | --- |
+| The address of a download | The role on the file, the draft it was made from, and the same session. The file is not in the bin |
+| The address of an upload | The session, the membership, and a plan and licence that allow changes |
+| A file that arrived and was not used yet | The person who sent it |
+| An approval | The session that asked, the files it shows, the plan, the licence and 24 hours |
+| The reply of a finished call | Every file that it speaks of, with the role that was needed then, and their drafts. At most the editor role counts, so a file that was passed on to another owner still answers |
+| A PDF that a file cites | Cited in the file now: everyone who may read the file. Cited in a draft: whoever may open that draft. Cited only in an older version: its editors. Whoever sent the PDF always may open it |
+| An entry of the search | The role on the file, and its newest version |
+| An invitation | The administrator who made it is still one |
+
+A download holds the version that was asked for, so a later change to the file does not end its address. `packages/checks/src/access/stored-list.ts` is the list as a table. Its test makes each thing, takes each reason away, and expects a refusal that tells nothing. Whatever we keep from now on gets a line there.
 
 ### Copying
 

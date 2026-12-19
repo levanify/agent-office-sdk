@@ -5,9 +5,12 @@ import { onceConnected } from '../store/db/connected.ts'
 import { Announced, lackingIn } from '../contract/announced.ts'
 import { CannotStart } from './cannot-start.ts'
 
+const mostNamed = 5
+const lacksSaid = (lacks: readonly string[]): string =>
+  `This version lacks what was announced to customers already: ${lacks.slice(0, mostNamed).join(', ')}${lacks.length > mostNamed ? ` and ${lacks.length - mostNamed} more` : ''}. Start a version that has it. Nothing in the files was changed`
 export type Promises = ReadonlyMap<string, string>
 export interface PromisePlace { readonly owner: string; readonly beside: string }
-const Row = z.object({ name: z.string(), announced_on: z.string() }), mostNamed = 5
+const Row = z.object({ name: z.string(), announced_on: z.string() })
 const orNothing = (error: unknown): string => { if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') return ''; throw error }
 const inLine = (line: string): readonly (readonly [string, string])[] => { const [on = '', name = ''] = line.split('\t'); return name === '' ? [] : [[name, on]] }
 
@@ -18,7 +21,7 @@ export async function promisesAt({ owner, beside }: PromisePlace, { announced }:
 
 export function mustKeep(promises: Promises, able: readonly string[]): void {
   const lacking = lackingIn(promises.keys(), able)
-  if (lacking.length > 0) throw new CannotStart(`This version lacks what was announced to customers already: ${lacking.slice(0, mostNamed).join(', ')}${lacking.length > mostNamed ? ` and ${lacking.length - mostNamed} more` : ''}. Start a version that has it. Nothing in the files was changed`)
+  if (lacking.length > 0) throw new CannotStart(lacksSaid(lacking), { cause: lacking })
 }
 export async function writeDown({ owner, beside }: PromisePlace, promises: Promises): Promise<void> {
   if (promises.size === 0) return

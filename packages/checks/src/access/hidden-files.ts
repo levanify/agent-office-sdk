@@ -7,7 +7,7 @@ export interface Way { readonly name: string; readonly hidden: () => Promise<unk
 export interface HiddenFiles { readonly boss: Caller; readonly hidden: string; readonly ways: readonly Way[] }
 const noId = (kind: string): string => `${kind}_${'0'.repeat(22)}`
 export async function hiddenFiles(place: Place, office: Office, places: number): Promise<HiddenFiles> {
-  const { ask } = place.database, acme = await company(office, 'acme'), { boss } = acme, ann = await joins(office, acme, 'ann', 'editor'), [first = '', second = ''] = [await folder(boss, acme.shared, 'With'), await folder(boss, acme.shared, 'Without')]
+  const { ask } = place.database, acme = await company(office, 'acme'), { boss } = acme, ann = await joins(office, acme, 'ann', 'editor'), first = await folder(boss, acme.shared, 'With'), second = await folder(boss, acme.shared, 'Without')
   for (const where of [first, second]) for (let n = 0; n < 8; n++) await sheet(boss, `Open ${n}`, where)
   const hidden = await sheet(boss, 'Secret one', first), elsewhere = await sheet(boss, 'Secret two'), away = await folder(boss, undefined, 'Away')
   const change = idIn(await boss.edit(hidden, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Quokka', 5]] }]), 'change')

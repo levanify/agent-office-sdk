@@ -65,4 +65,9 @@ describe('nested formulas', () => {
     const cells = { A1: 5, A2: '5', A3: 'five', A5: '', A6: 'Fiver', B1: 1, B2: 2, B3: 4, B4: 8, B5: 16, B6: 32 }
     expect(['5', '"5"', '">4"', '"<>"', '""', '"f*"', '"five"', '"<>5"', '"="'].map((c) => result(`SUMIF(A1:A6,${c},B1:B6)`, cells))).toEqual([3, 3, 1, 55, 24, 36, 4, 60, 8])
   })
+  it('N22 lets INDEX work out its first input for every cell, also in an ordinary formula of an older file', () => {
+    const plain = (formula: string): { readonly formula: string; readonly kind: 'plain' } => ({ formula, kind: 'plain' })
+    const made = worked({ A1: 1, A2: 2, A3: 3, B1: 5, B2: 6, B3: 5, C1: plain('MAX(INDEX((B1:B3=5)*A1:A3,0))'), C2: plain('MATCH(1,INDEX((A1:A3=3)*(B1:B3=5),0),0)'), C3: plain('INDEX(A1:A3,2)'), C4: plain('SUM(INDEX(A1:B3,0,2))') })
+    expect(made.values('C1', 'C2', 'C3', 'C4')).toEqual([3, 3, 2, 16])
+  })
 })

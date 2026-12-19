@@ -3,6 +3,7 @@ import { readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { at, letter, Ledger, random } from './sheet-editor-ledger.mjs'
 import { servePage } from './sheet-editor-page.mjs'
+import { cellReader, cellsOf } from './sheet-editor-picture.mjs'
 import { panelChecks } from './sheet-editor-panels.mjs'
 import { meanwhileChecks } from './sheet-editor-meanwhile.mjs'
 
@@ -18,8 +19,8 @@ const placeOf = async (page, column, row) => { const { x, y } = await page.locat
 const picture = async (page) => { const { x, y, width, height } = await page.locator('.ao-grid').boundingBox(); return page.screenshot({ clip: { x, y, width, height: Math.floor(height) } }) }
 
 async function walk(served, steps, seed) {
-  const { page, errors, close } = await served.open('empty'), l = new Ledger(), { below, pick } = random(seed), did = []
-  let copied, pictures = 0
+  const { page, errors, close } = await served.open('empty'), l = new Ledger(), { below, pick } = random(seed), did = [], reads = await cellReader(page.context()), widthOfGrid = async () => (await page.locator('.ao-grid').boundingBox()).width
+  let copied, pictures = 0, texts = 0
   await page.evaluate(() => { globalThis.host.answerAfter(5) })
   const press = (key) => page.keyboard.press(key), fail = (what) => ({ what, did: did.slice(-3).join(', then ') })
   const formula = () => { if (l.row < 3) return String(below(99)); return `=${at(1 + below(8), 1 + below(l.row - 1))}+${at(1 + below(8), 1 + below(l.row - 1))}` }
@@ -55,7 +56,10 @@ async function walk(served, steps, seed) {
       if (missing > 0 || kept.length !== l.cells.size || kept.some(([where, typed, isFormula]) => isFormula !== (l.cells.get(where).formula !== undefined) || !isFormula && typed !== (l.cells.get(where).number ?? l.cells.get(where).text))) return fail('the server holds other cells than were typed')
       if (i % 30 === 29 || i === steps - 1) {
         await press('Escape'); await page.mouse.click(...await placeOf(page, 1, 24)); await page.mouse.move(5, 5); await quiet(page); await page.waitForTimeout(120)
-        const now = await picture(page)
+        const now = await picture(page), all = cellsOf(l, at, await widthOfGrid()), { wrong, read } = await reads(now, all), [one] = all.filter(({ text }) => /\d/.test(text) && text.length < 7)
+        texts += read
+        if (wrong.length > 0) return fail(`the picture does not show the ledger: ${wrong.slice(0, 3).join('. ')}`)
+        if (pictures === 0 && one !== undefined) { const other = all.map((cell) => cell === one ? { ...cell, text: cell.text.replace(/\d/, (d) => String((Number(d) + 1) % 10)) } : cell), found = await reads(now, Object.assign(other, { width: all.width })); if (found.wrong.length !== 1) return fail(`a number that differs by one digit is not noticed in ${one.where}`) }
         await page.evaluate(() => { globalThis.openAgain(); globalThis.host.answerAfter(5) }); await page.waitForTimeout(250); await page.mouse.click(...await placeOf(page, 1, 24)); await page.mouse.move(5, 5); await quiet(page); await page.waitForTimeout(120)
         pictures++
         const anew = await picture(page)
@@ -63,7 +67,7 @@ async function walk(served, steps, seed) {
         l.pick(1, 24); l.back = []; l.forth = []; copied = undefined
       }
     }
-    return errors.length > 0 ? fail(`the page reported ${errors[0]}`) : { steps, pictures, cells: l.cells.size }
+    return errors.length > 0 ? fail(`the page reported ${errors[0]}`) : { steps, pictures, texts, cells: l.cells.size }
   } finally { await close() }
 }
 
@@ -281,7 +285,7 @@ const { rules, typingRules, charts, model, living, keysBack, reach, chartPlace }
 const groups = {
   ledger: async () => {
     console.log('Real keys and clicks, compared after every step with a ledger that shares no code with the editor')
-    for (const seed of process.argv[3]?.split(',').map(Number) ?? [11, 12, 13]) { const r = await walk(served, 150, seed); test(r.what === undefined, r.what === undefined ? `${r.steps} steps from ${seed}: chosen cell, texts, formula bar and server agree, and ${r.pictures} pictures equal the file opened anew` : `${r.what}, after ${r.did}`) }
+    for (const seed of process.argv[3]?.split(',').map(Number) ?? [11, 12, 13]) { const r = await walk(served, Number(process.argv[4] ?? 150), seed); test(r.what === undefined, r.what === undefined ? `${r.steps} steps from ${seed}: chosen cell, texts, formula bar and server agree, ${r.texts} texts read out of ${r.pictures} pictures are those of the ledger, and each picture equals the file opened anew` : `${r.what}, after ${r.did}`) }
   },
   keys: async () => { console.log('Keys'); await open('small', moving); await open('small', shortcuts); await open('small', typing) },
   clipboard: async () => { console.log('Copying and pasting'); await open('small', clipboard) },

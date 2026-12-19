@@ -1,6 +1,8 @@
 import { formatNumber } from '@office/draw'
 import { datesCases } from './dates-cases.data.ts'
 import { datesPublishedCases } from './dates-published-cases.data.ts'
+import { everydayCases } from './everyday-cases.data.ts'
+import { excelCases } from './excel-cases.data.ts'
 import { financeCases } from './finance-cases.data.ts'
 import { financeDocumentedCases } from './finance-documented-cases.data.ts'
 import { financePublishedCases } from './finance-published-cases.data.ts'
@@ -23,7 +25,7 @@ const exactly = (value: string | number | boolean | null): string => {
   return `${bits.getUint32(0).toString(16).padStart(8, '0')}${bits.getUint32(4).toString(16).padStart(8, '0')}`
 }
 export function answers(): readonly string[] {
-  const tables = [datesCases, datesPublishedCases, financeCases, financeDocumentedCases, financePublishedCases, informationCases, logicCases, lookupCases, mathsCases, publishedCases, statisticsCases, statisticsPublishedCases, textCases]
+  const tables = [datesCases, datesPublishedCases, everydayCases, excelCases, financeCases, financeDocumentedCases, financePublishedCases, informationCases, logicCases, lookupCases, mathsCases, publishedCases, statisticsCases, statisticsPublishedCases, textCases]
   const formulas = [...new Set(tables.flatMap((table) => Object.values(table).flatMap((list) => list.map(([formula]) => formula))))], found: string[] = [], numbers = new Set<number>()
   for (const formula of formulas) {
     const value = worked({ ...functionCells, Z400: { formula, kind: 'dynamic' } }).value('Z400')

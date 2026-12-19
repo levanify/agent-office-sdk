@@ -6,7 +6,7 @@ import { mayChange, type Touching } from './single-edits.data.ts'
 
 type File = ReturnType<Served['open']>
 interface Single { readonly touching: Touching; readonly edits: readonly RawEdit[] }
-export interface Kept { readonly touching: Touching; readonly lost: readonly Changed[]; readonly faults: readonly Fault[] }
+export interface Kept { readonly touching: Touching; readonly lost: readonly Changed[]; readonly faults: readonly Fault[]; readonly written: Uint8Array }
 const day = { now: '2026-12-19T09:00:00', fresh: 'no' } as const
 const firstText = (file: File): { readonly place: string; readonly text: string } | undefined => {
   const read = file.read({ what: 'content', place: undefined, after: undefined, limit: 60, role: 'editor' })
@@ -48,7 +48,7 @@ export function writtenAgain(type: Served, file: File): Uint8Array {
 export function keptBy(type: Served, bytes: Uint8Array, name: string, only: readonly Touching[] = []): readonly Kept[] | string {
   const read = type.readOffice(bytes, name)
   if (isRefusal(read)) return read.message
-  const start = type.open(read.snapshot), before = OfficePackage.open(bytes), judged = (touching: Touching, after: Uint8Array, may: readonly May[]): Kept => ({ touching, lost: notAllowed(changesOf(bytes, after), may), faults: checkPackage(OfficePackage.open(after), before) })
+  const start = type.open(read.snapshot), before = OfficePackage.open(bytes), judged = (touching: Touching, after: Uint8Array, may: readonly May[]): Kept => ({ touching, lost: notAllowed(changesOf(bytes, after), may), faults: checkPackage(OfficePackage.open(after), before), written: after })
   return [{ touching: 'nothing' as const, edits: [] }, ...edits[type.name](start)].filter((s) => only.length === 0 || only.includes(s.touching)).flatMap(({ touching, edits: its }) => {
     const file = type.open(read.snapshot)
     let next = 0

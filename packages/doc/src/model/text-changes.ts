@@ -1,4 +1,4 @@
-import { child, element, elementsOf, withChildren, type Element } from '@office/ooxml'
+import { child, type Element, element, elementsOf, everyElement, withChildren } from '@office/ooxml'
 import type { BlockId } from './ids.ts'
 import { readInline, wrappers, type Piece } from './inline.ts'
 import { changeRuns, insertAt, joinedRuns, splitAt, textNode } from './inline-tree.ts'
@@ -93,8 +93,14 @@ export function divided(parent: Element, offset: number): readonly [Element, Ele
   }
   return [withChildren(parent, left), withChildren(parent, right)]
 }
+const without = (e: Element, gone: ReadonlySet<Element>): Element => withChildren(e, e.children.flatMap((c): readonly (string | Element)[] => (typeof c === 'string' ? [c] : gone.has(c) ? [] : [without(c, gone)])))
+function endedInFirst([first, rest]: readonly [Element, Element]): readonly [Element, Element] {
+  const named = (e: Element, name: string): readonly Element[] => [...everyElement(e)].filter((x) => x.name === name), ended = new Set(named(first, 'w:bookmarkEnd').map((e) => e.attributes['w:id']))
+  const open = new Set(named(first, 'w:bookmarkStart').map((e) => e.attributes['w:id']).filter((id) => !ended.has(id))), ends = named(rest, 'w:bookmarkEnd').filter((e) => open.has(e.attributes['w:id']))
+  return ends.length === 0 ? [first, rest] : [withChildren(first, [...first.children, ...ends]), without(rest, new Set(ends))]
+}
 export function splitParagraphAt(whole: Element, offset: number, id: BlockId, nextStyle?: string): readonly [Element, Element] {
-  const p = opened(whole, offset, offset), [first, rest] = divided(splitAt(p, offset), offset), settings = child(p, 'w:pPr'), section = child(settings, 'w:sectPr')
+  const p = opened(whole, offset, offset), [first, rest] = endedInFirst(divided(splitAt(p, offset), offset)), settings = child(p, 'w:pPr'), section = child(settings, 'w:sectPr')
   const atEnd = offset >= readInline(p).text.length, own = settings === undefined ? undefined : drop(settings, 'w:pPrChange')
   const plain = own === undefined ? undefined : withProperties({ name: 'x', attributes: {}, children: [own] }, 'w:pPr', (s) => { const look = child(s, 'w:rPr'), kept = drop(s, 'w:pageBreakBefore'); return look === undefined ? kept : put(kept, drop(look, 'w:ins', 'w:del', 'w:moveFrom', 'w:moveTo')) })
   const after = atEnd && nextStyle !== undefined ? element('w:pPr', {}, [element('w:pStyle', { 'w:val': nextStyle }), section]) : child(plain, 'w:pPr')

@@ -7,7 +7,7 @@ import { ValueOf } from './change-value.tsx'
 
 interface Listed { readonly of: string; readonly onOpen: (place: string) => void }
 export function HeldPlaces({ of, onOpen }: Listed): ReactNode {
-  return <section className="ao-side-by-side" data-sides="four" aria-label="All places of this question"><header aria-hidden="true"><span>Place</span><span>When the draft began</span><span>In the file now</span><span>In the draft</span><span>After the merge</span></header><Page of={of} after="0" onOpen={onOpen} /></section>
+  return <section className="ao-side-by-side" data-sides="four" aria-label="All places of this question"><div className="ao-heads" aria-hidden="true"><span>Place</span><span>When the draft began</span><span>In the file now</span><span>In the draft</span><span>After the merge</span></div><Page of={of} after="0" onOpen={onOpen} /></section>
 }
 function Page({ of, after, onOpen }: Listed & { readonly after: string }): ReactNode {
   const { papers } = useConnection(), [goesOn, setGoesOn] = useState(false)

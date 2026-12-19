@@ -10,8 +10,8 @@ const here = fileURLToPath(new URL('../../../reference/', import.meta.url)), fol
 let opened = 0
 for (const path of (await Promise.all(folders.map(workbooksIn))).flat()) {
   const book = await comparedWithExcel(path)
-  if (book === 'not opened') { if (!notOpened.has(basename(path))) wrong.push(`${path} cannot be opened`); continue }
   if (book === 'not by Excel') continue
+  if ('why' in book) { if (!notOpened.has(basename(path))) wrong.push(`${path} cannot be opened: ${book.why}`); continue }
   opened++
   wrong.push(...unexplained(book, explained))
   for (const { functions, is, place, formula, excel, ours } of book.cells) {

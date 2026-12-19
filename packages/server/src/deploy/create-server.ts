@@ -86,7 +86,7 @@ const idle = 10 * 60_000
 export function createServer(options: ServerOptions): Office {
   const { report, origin, alsoFrom = [], leaseSeconds = 30, now = () => new Date() } = options, outside = options.outside === undefined ? undefined : outsideListIn(options.outside), at = addressesOf(options.database.owner, options.database.password), database = new Database(at, report, sharesOf(options.database.connections ?? limits.atOnce.transactions, limits.shareOfTransactions), outside)
   const types = registryOf(options.types), licence = options.licence === undefined ? undefined : new LicenceWatch(options.licence, database, now), workshop = options.workshop ?? onTheSpot(new Workbench(types, options.painter, report)), files = filesOnDisk(options.files), keeper = new Keeper({ types, workshop, right: new RightToChange(licence, now), files, server: options.server ?? randomBytes(8).toString('hex'), leaseSeconds, now, report })
-  const contract = new Contract(), care = new Care(database, keeper), signIn = new SignIn(database, options.plans === undefined ? undefined : beginTrial(options.plans, now)), pace = new Pace(now), rooms: Rooms = new Rooms(keeper, database, pace, () => news.isDeaf()), news = new AccessNews(at.work, { changed: (organisation) => { rooms.accessChanged(organisation) }, hearsAgain: () => { rooms.askAll() }, report }), listening = new Set<Listening>()
+  const contract = new Contract(), care = new Care(database, keeper), signIn = new SignIn(database, options.plans === undefined ? undefined : beginTrial(options.plans, now)), pace = new Pace(now), rooms: Rooms = new Rooms(keeper, database, pace, () => news.isDeaf()), news = new AccessNews(at.work, { changed: (organisation) => { rooms.accessChanged(organisation) }, fileSaved: (file) => { rooms.savedElsewhere(file).catch(report) }, hearsAgain: () => { rooms.askAll() }, report }), listening = new Set<Listening>()
   const quietly = (go: () => Promise<unknown>) => (): void => { go().catch(report) }, accessChanged = (organisation: string): void => { rooms.accessChanged(organisation) }
   const looking = new Looking({ database, options: options.plans, outside, origin, now, after, removeFiles: files.removeAll, accessChanged }), lane = new Lane({ database, kinds: looking.kinds, one: looking.carryOut, report })
   const wake = quietly(() => care.run()), wakeLane = quietly(() => lane.run()), settings = new Settings(database, accessChanged)
@@ -100,7 +100,7 @@ export function createServer(options: ServerOptions): Office {
   const http = httpDoor(doors, (app) => { mcpRoutes(doors)(app); options.morePages?.(app) })
   const listenToOthers = quietly(() => news.listen()), keepTime = quietly(async () => licence?.keepTime()), clean = quietly(() => care.clean())
   const stops = [
-    keeper.follow((saved) => { rooms.saved(saved); wake() }), every(2_000, wake), every(2_000, wakeLane), after(60_000, clean), every(3_600_000, clean), every(10 * 60_000, keepTime), every(1_000, () => { rooms.tick() }), every(1_000, listenToOthers), every((leaseSeconds * 1_000) / 3, quietly(() => rooms.checkAll())),
+    keeper.follow((saved) => { rooms.saved(saved); wake() }), every(2_000, wake), every(2_000, wakeLane), after(60_000, clean), every(3_600_000, clean), every(10 * 60_000, keepTime), every(1_000, () => { rooms.tick() }), every(1_000, quietly(() => rooms.tellTyping())), every(1_000, listenToOthers), every((leaseSeconds * 1_000) / 3, quietly(() => rooms.checkAll())),
     every(60_000, () => { keeper.tidy(Date.now() - idle, (name) => rooms.isOpen(name)) }),
   ]
   keepTime()

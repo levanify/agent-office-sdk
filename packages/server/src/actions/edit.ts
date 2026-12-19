@@ -105,7 +105,9 @@ export const edit = (): Carried => carry(actions.edit, {
         const stored = resolvedAt(its, base, edits, context, settle)
         if ('refusal' in stored) return stored
         others = new ChangedByOthers(held, base, (c) => isOwn(call, c))
-        const tried = its.file.accept(stored, settle, guard), no = others.refusal
+        const tried = its.file.accept(stored.edits, settle, guard)
+        if ('refusal' in tried && tried.refusal.refused === 'changed_since') others.meets(stored.touched)
+        const no = others.refusal
         if (no !== undefined && !('refusal' in tried)) its.file.takeBack(tried)
         return no ?? tried
       }),
@@ -115,7 +117,7 @@ export const edit = (): Carried => carry(actions.edit, {
     const shut = opened.draft === undefined ? await confirmNumbers(work, call, opened, links) : undefined
     if (shut !== undefined) return shut
     const asksAll = input.edits.some((e) => e.edit === 'updateLinks' && e['links'] === 'all')
-    return doneWith(work, [{ opened, changes: [change], had }], { status: 'done', change: change.id, revision: change.revision, ...(opened.draft === undefined ? {} : { draft: opened.draft.draft_id }), alsoChanged: also }, { notes: asksAll ? await keptAsTheyAre(work, row.id, held.file.links(), authorOf(call), opened.draft?.draft_id) : [], files: also.map((a) => a.id) })
+    return doneWith(work, [{ opened, changes: [change], had }], { status: 'done', change: change.id, revision: change.revision, ...(opened.draft === undefined ? {} : { draft: opened.draft.draft_id }), alsoChanged: also }, { notes: asksAll ? await keptAsTheyAre(work, { id: row.id, draft: opened.draft?.draft_id }, held.file.links(), authorOf(call)) : [], files: also.map((a) => a.id) })
   },
 })
 function helped(refusal: Refusal, opened: Opened, edits: readonly RawEdit[]): Refusal {

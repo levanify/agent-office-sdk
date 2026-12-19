@@ -1,3 +1,4 @@
+import { everydayDifferences } from './differences-everyday.mjs'
 import { textAndLookupDifferences } from './differences-text-lookup.mjs'
 const dates = ['DATE', 'DATEVALUE', 'DAY', 'DAYS', 'EDATE', 'EOMONTH', 'HOUR', 'MINUTE', 'SECOND', 'TIME', 'WEEKDAY', 'WEEKNUM', 'ISOWEEKNUM', 'WORKDAY', 'WORKDAY.INTL', 'YEARFRAC', 'MONTH', 'YEAR']
 const samples = ['AVERAGEA', 'GEOMEAN', 'HARMEAN', 'MAXA', 'MEDIAN', 'MIN', 'MINA', 'STDEV', 'STDEV.P', 'STDEV.S', 'STDEVP', 'VAR', 'VAR.P', 'VAR.S', 'VARP', 'CORREL', 'COVARIANCE.P', 'COVARIANCE.S', 'INTERCEPT', 'RSQ', 'SLOPE', 'COUNTIF', 'COUNTIFS', 'MINIFS', 'LARGE', 'SMALL']
@@ -41,6 +42,6 @@ export const differences = [
   { names: ['ACCRINT'], why: 'Excel adds up the parts of the coupon periods. LibreOffice takes the years between the dates and looks at no coupon', when: (_, we, they) => Math.abs(we - they) < 0.15 * Math.abs(they) },
   { names: ['TBILLPRICE', 'TBILLYIELD'], why: 'Excel documents the real days between the dates (98.45 in its example). LibreOffice counts months of 30 days and one day more, and has no limit at 0. An independent calculation of the documented formula gives the answers in finance-documented-cases.data.ts', when: () => true },
   { names: ['YEARFRAC', 'DAYS360', 'PRICE', 'YIELD', 'DURATION', 'MDURATION', 'ACCRINT', 'DISC', 'COUPNUM', 'COUPPCD', 'COUPNCD', 'COUPDAYS', 'COUPDAYBS', 'TBILLPRICE', 'TBILLYIELD', 'XIRR', 'IRR', 'XNPV'], many: true },
-  ...textAndLookupDifferences,
+  ...textAndLookupDifferences, ...everydayDifferences,
 ]
 export const concerns = (difference, name) => difference.names === 'all' || difference.names.includes(name)

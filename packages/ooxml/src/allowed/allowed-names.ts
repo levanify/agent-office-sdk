@@ -27,6 +27,9 @@ function kindsOf(name: string): ReadonlyMap<string, string> | undefined {
   return said === undefined ? undefined : new Map(said.split(' ').slice(1).map((s) => { const mark = s.lastIndexOf('='); return [s.slice(0, mark), s.slice(mark + 1)] as const }))
 }
 
+const values = ['w:val', 'm:val', 'val']
+const losesItsValue = (before: Attributes, after: Attributes): boolean => after !== before && values.some((v) => before[v] !== undefined && after[v] === undefined) && Object.keys(after).every((name) => name === 'k')
+
 export class AllowedNames {
   readonly #lists: readonly NameDecisions[]
   readonly #copied: ReadonlySet<string>
@@ -36,7 +39,9 @@ export class AllowedNames {
   clean(e: Element): Element | undefined {
     const allowed = this.#element(e.name)
     if (allowed === undefined) return undefined
-    const attributes = this.#attributes(e.attributes, allowed), children = e.children.flatMap((c): readonly Node[] => { const next = isElement(c) ? this.clean(c) : this.#said(allowed, ownWords, c); return next === undefined ? [] : [next] })
+    const attributes = this.#attributes(e.attributes, allowed)
+    if (losesItsValue(e.attributes, attributes)) return undefined
+    const children = e.children.flatMap((c): readonly Node[] => { const next = isElement(c) ? this.clean(c) : this.#said(allowed, ownWords, c); return next === undefined ? [] : [next] })
     return attributes === e.attributes && children.length === e.children.length && children.every((c, i) => c === e.children[i]) ? e : { name: e.name, attributes, children }
   }
   undecided(prefixes: readonly string[]): readonly string[] {

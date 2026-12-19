@@ -72,7 +72,7 @@ describe('the nightly run', () => {
   })
   it('M07 starts each night with seeds of its own, and names them in the report', () => {
     const chains = steps.find((one) => one.name === 'doc-chains'), [first, second] = ['2026-12-19', '2026-12-20'].map((day) => (chains === undefined ? '' : commandOn(day, chains).join(' ')))
-    expect([first, second]).toEqual([expect.stringContaining('--seed 20261219 '), expect.stringContaining('--seed 20261220 ')])
+    expect([first, second]).toEqual([expect.stringContaining('--night 20261219 '), expect.stringContaining('--night 20261220 ')])
   })
   it('M07 names what a step lacks, and does not call it passed', async () => {
     expect(await lacking(folder, ['the licensed models', 'the public workbooks'])).toEqual(['the licensed models', 'the public workbooks'])

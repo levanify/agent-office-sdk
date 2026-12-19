@@ -10,11 +10,7 @@ export async function builtApp(): Promise<string | undefined> {
   return there.includes('index.html') ? folder : undefined
 }
 
-export function whyNotStarted(error: unknown): void {
-  if (error instanceof CannotStart) process.stderr.write(`The server did not start. ${error.message}\n`)
-  else report(error)
-  process.exitCode = 1
-}
+export const whyNotStarted = (error: unknown): unknown => (error instanceof CannotStart ? `The server did not start. ${error.message}` : error)
 export function run({ office, address, firstLink }: Started): void {
   tell(firstLink === undefined ? `Open ${address}` : `Open ${firstLink}\nThis link makes the first account, and works once`)
   const stop = (): void => { office.close().then(() => process.exit(0), (error: unknown) => { report(error); process.exit(1) }) }

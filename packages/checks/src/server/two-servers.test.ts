@@ -48,7 +48,7 @@ describe('two servers of one product', () => {
     wire.carriesNothing()
     await until(() => two.rooms.isDeaf())
     await acme.boss.on(two).edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'still here' } }])
-    expect(await live.next('welcome')).toMatchObject({ revision: 2, role: 'viewer' })
+    expect((await live.next('changed')).change.revision).toBe(2)
     wire.carriesAgain()
   }, 60_000)
 })

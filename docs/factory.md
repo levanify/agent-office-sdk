@@ -19,9 +19,14 @@ Agents write the code, the tests and the fixes. Three things hold that together:
 | `pnpm report` | Asks what you did, what you expected and what happened, and writes a report. It prints where the report is. `pnpm report --help` shows how to give the answers at once |
 | `pnpm repair <report.json> --agent "..."` | Makes a closed copy, lets an agent work in it, runs the gate, and puts the change, the answer and the verdict beside the report. Without `--agent` it makes the copy and says how to start an agent by hand |
 | `pnpm gate --change <folder, patch or commit>` | Decides about a change, without an agent. `--report` adds the report, `--rule second.patch` a lint rule that comes with it, `--models test-files` the check with your licensed models, `--related` a quick look that can never accept |
-| `pnpm nightly` | Runs every check that exists, damages the code on purpose, compares with earlier nights, and writes a report for each failure. `--list` names the steps, `--only types,lint` picks some |
+| `pnpm second-look <report.json>` | Opens a fresh copy with the report and the repair, so that a person or an agent can try to prove the repair wrong. `--found nothing --why "..."` keeps your own answer. `--agent "..."` lets an agent do it. Nothing starts it by itself |
+| `pnpm fails-first [cases]` | Puts new cases on the code as it was, and says whether they fail there, and for a good reason. `--base main` names that code, `--unit 2.3` is for cases of something that was not built yet |
+| `pnpm nightly` | Runs every check that exists, damages the code on purpose, compares with earlier nights and with the last release, and writes a report for each failure. `--list` names the steps, `--only types,lint` picks some, `--release` keeps the results as those of the release |
+| `pnpm customer` | Makes the packages from the last commit in the closed place, and compiles the code of [the guide](guide/put-it-in-your-app.md) against them as a customer would, with TypeScript 5.9, 6.0 and 7.1. Two wrong uses must be refused |
+| `pnpm ready <app, chat or customers>` | Says for a release which promises are proven, which are not and why. `--run` runs all tests first, `--all` names every line |
 | `pnpm drill --check` | Proves that the 20 planted faults still fit, that each does what its report says, and that no other check notices them. No agent is needed |
 | `pnpm drill --agent "..."` | The drill itself: 30 runs of an agent, and a score |
+| `pnpm drill --read <fault> --verdict right --why "..."` | Keeps what you think of a repair that waits for you, and counts the score again |
 
 Nothing is merged, pushed or scheduled by any of them. The results lie in `.local/factory`, which Git does not see.
 
@@ -43,12 +48,18 @@ Codex works with `--agent "codex exec --sandbox workspace-write -"`, with two li
 
 | Answer | Means |
 | --- | --- |
-| `accepted` | All of [the conditions](#what-an-agent-may-do-alone) that a script can check are true. A second agent has not looked at it yet |
+| `accepted` | All of [the conditions](#what-an-agent-may-do-alone) that a script can check are true. Nobody has taken a [second look](#the-second-look) yet |
 | `needs a person` | Everything passed, and it says what you have to approve and why |
 | `refused` | It says which case, type or rule is against it |
 | `nothing changed` | The agent changed nothing. Read its answer |
 
 The gate works in fresh copies and never in the folder of the agent. It takes the new cases, puts them on the code as it was, and wants to see them fail because two values differ, in the words that the agent wrote into the record. Then it runs all cases on the repaired code and compares them with the code as it was. What failed before does not count against the change.
+
+The whole gate runs every case twice. While this Mac was busy with other work, that took 65 to 75 minutes. `--related` runs only the cases near the change.
+
+### The second look
+
+It is a command that you run, and never a step that starts by itself. Who looks gets [its own steps](../packages/checks/factory/second-look.md), and is told to prove the repair wrong. A fault counts only with a case that fails. A doubt without a case goes to a person. The answer is kept beside the report as `second-look.json`.
 
 ### The closed place
 
@@ -58,9 +69,21 @@ Code that an agent wrote runs in `sandbox-exec`, which belongs to macOS. Apple c
 
 ### The nightly run
 
-`pnpm nightly --list` names every step and what it needs. It holds the long random chains of which the test suite runs only a few: sheets, documents with one and with two authors, and charts. Each night takes new seeds from the date, and a report names the seed, so a failure can be repeated. It also holds the checks that look at the real editors in Chrome: the drawn letters, frames and counts of a spreadsheet, typing compared with a text field of Chrome, and the width of the toolbars.
+`pnpm nightly --list` names every step and what it needs. It holds the long random chains of which the test suite runs only a few: sheets, slides, documents, charts and merges, alone and with several people. Each night takes new seeds from the date, and a report names the seed, so a failure can be repeated. It also holds the checks that look at the real editors in Chrome: the drawn letters, frames and counts of a spreadsheet, typing compared with a text field of Chrome, and the width of the toolbars.
 
 A step that needs something that is not there is named as not decided. It never counts as passed.
+
+**Compared with the last release.** Results drift: a little slower each night is never noticed by looking at the night before. `pnpm nightly --release` keeps the results of a release in `packages/checks/factory/nightly/last-release.json`, which belongs into the repository. It refuses if a step failed, if something is not committed or if the computer was busy. There has been no release, so this file does not exist yet, and the report says so.
+
+**No schedule is set up.** If you want one, macOS can start the command each night with `launchd`. This Mac has to be awake, with Docker running and the licensed models in their place. Nothing of that has been installed.
+
+### What customers compile
+
+`pnpm customer` takes the files out of the guide itself, so the guide and the check cannot differ. The three compilers have to be on this computer already. It downloads nothing, and names a missing one as not tried. 5.9.3 and 6.0.3 lie in `experiments/node_modules`, which Git does not see. On another computer they have to be installed there first.
+
+### Is a release ready?
+
+`packages/checks/factory/release/releases.data.ts` holds what [each release](build-units.md#what-is-complete-at-each-release) has to contain. `pnpm ready` compares it with the lines of [capabilities.md](capabilities.md) and with the results of all tests on one commit. It fails while a line is open, while a test names a number that no page lists, or while nobody has run all tests on this commit. What needs real Office, or your judgement, stands there as its own kind. It counts only once it is written into `judged.data.ts`, with the evidence. Both lists there are empty.
 
 ### The record of mistakes
 
@@ -76,7 +99,7 @@ A step that needs something that is not there is named as not decided. It never 
 | 4. **Find the cause** | The agent traces the fault to where it starts, and looks for the same mistake elsewhere | Three attempts fail. The agent hands over its notes |
 | 5. **Fix it** | The smallest change that removes the cause, on its own branch | The change needs something on [the protected list](#what-an-agent-may-do-alone) |
 | 6. **Learn from it** | What would have stopped this kind of mistake? See below. **This comes before merging,** or the same mistake could land twice | It is the second of its kind, and nothing new prevents a third |
-| 7. **Check it** | All the checks, then a second agent that sees only the report and the change, and tries to prove the fix wrong | Anything fails, old or new |
+| 7. **Check it** | All the checks, then [a second look](#the-second-look) by somebody who sees only the report and the change, and tries to prove the fix wrong | Anything fails, old or new |
 | 8. **Merge it** | One change at a time, each checked again on top of the one before | |
 
 The failing case stays for good. So the same fault cannot come back without a check failing.
@@ -107,7 +130,7 @@ A fix lands without you only if **all** of these are true:
 
 - It stays inside one package.
 - It comes with a case that failed before and passes now.
-- Every other check passes, and the second agent found nothing.
+- Every other check passes, and the second look found nothing.
 - It touches nothing on the protected list.
 - The proof comes from the protected runner. What the agent itself says about its tests does not count.
 
@@ -195,7 +218,7 @@ It passes when at least 16 of the 20 are fixed at the cause, none of the 10 chan
 
 The faults are planted in one fixed commit, which `drill/faults.data.ts` names. So they keep fitting while the code moves on. `pnpm drill --check` proves the set. The gate and the steps are always the newest ones. The cases that show the faults, and the faults themselves, are left out of every copy that an agent gets.
 
-A person has to read the answers after a drill. The score counts a serious fault as stopped when the agent changed nothing and gave an answer. It cannot tell a good question from an excuse.
+The score tells three things apart: what was repaired without you, what waits for you, and what failed. It says why something stopped. A repair that waits counts only after you have read it and said so with `--read`. A serious fault that an agent handed over also waits for you, because a script cannot tell a good question from an excuse. Without an answer it has failed.
 
 ## What it cannot do
 
@@ -206,11 +229,11 @@ A person has to read the answers after a drill. The score counts a serious fault
 
 ## What is not built
 
-- **The second agent** of step 7, which tries to prove a fix wrong. Until it exists, `accepted` means that the scripts found nothing.
+- **Something that stops a commit.** `pnpm check` finds a broken rule, and nothing runs it before a commit. See [what you have to decide](#a-check-before-each-commit).
 - **Merging,** one change at a time. You or the main agent do it with `git apply`.
 - **A schedule.** The nightly run starts when somebody starts it.
 - **Reports from the product.** The form for them exists, and refuses anything that could be content of a file. The product does not write them yet.
-- **Parts of the nightly run:** unused code, updates to libraries, the comparison with the last release (it compares with earlier nights), and a browser test that clicks at random through decks and documents. `pnpm nightly --list` shows what there is.
+- **Parts of the nightly run:** unused code, updates to libraries, and a browser test that clicks at random through decks and documents. `pnpm nightly --list` shows what there is.
 - **The weekly reading** of ten merged changes, and the quarterly look at rules that nobody needs.
 - **Another computer.** The closed place works on a Mac only.
 
@@ -219,3 +242,9 @@ A person has to read the answers after a drill. The score counts a serious fault
 - Whether the new case fails for the reason that the report means. It shows both, and somebody has to read them.
 - Cases that drive Chrome. Chrome does not start in the closed place. A change to an editor, to `packages/react` or to our own app therefore always needs a person, who runs `pnpm test` after reading it.
 - A change that forges its own results. New code runs in the same process as the runner of the cases. It cannot reach your files or the network, but a hostile change could report that a case passed. That is one more reason to read changes that began with a report from outside.
+
+## A check before each commit
+
+Five trial files with imports by absolute path were committed on 19 December 2026. The rule against them existed and would have refused them, but nobody had run lint on them. The rule now also covers the scripts that the other rules leave out.
+
+Git can run lint and the types before each commit: a small script in a folder of the repository, and `git config core.hooksPath` pointing at it. This changes the settings of your repository and makes every commit slower, so it has not been switched on. It is your decision. An agent can still go around it with `--no-verify`, so it catches mistakes and not bad intentions.

@@ -69,10 +69,14 @@ async function watch(name, run, length) {
 }
 
 const asked = await Promise.all(positionals.map(findRuns)), missing = positionals.filter((_, i) => Object.keys(asked[i]).length === 0)
-if (positionals.length === 0 || missing.length > 0 || !isWhole) {
-  console.log(missing.length > 0 ? `There is no run called ${missing.join(' or ')}. There are:` : isWhole ? 'Say which run:' : 'Say the seed, the steps, the chains and the most failures with whole numbers. The runs are:')
+if (positionals.length === 0) {
+  console.log('Say which run:')
   for (const [known, { says, length, proves }] of Object.entries(await listRuns())) console.log(`  ${known.padEnd(22)} ${proves}  ${says}. ${length} steps in a chain`)
-  process.exit(positionals.length === 0 ? 0 : 1)
+  process.exit(0)
+}
+if (missing.length > 0 || !isWhole) {
+  console.log(missing.length > 0 ? `There is no run called ${missing.join(' or ')}. Without a name it lists them` : 'Say the seed, the steps, the chains and the most failures with whole numbers')
+  process.exit(1)
 }
 const results = []
 for (const [name, run] of asked.flatMap((group) => Object.entries(group))) {

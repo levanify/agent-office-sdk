@@ -5,7 +5,7 @@ import { artifact, type Artifact } from '../store/artifact.ts'
 import { change as changes } from '../store/change.ts'
 import { draftFile, type DraftFile } from '../store/draft-file.ts'
 import { person } from '../store/person.ts'
-import type { RestsOn } from '../store/rests-on.ts'
+import type { RestsOn } from '../store/sent.ts'
 import { snapshot } from '../store/snapshot.ts'
 import { sharing } from '../store/together/sharing.ts'
 import { isClash, type Entered, type FileStore, type Transaction } from '../store/together/transaction.ts'
@@ -130,22 +130,24 @@ export class Keeper {
 
   async #turn<T>(open: Opener, wanted: readonly Wanted[], apart: WorkedOut, run: (work: Work) => Promise<T | Refusal>): Promise<T | Refusal | NeedMore | NeedsWorker | Again> {
     const all = [...new Set(wanted.map(nameOf))].sort(), names = all.some((name) => this.#queues.has(name)) ? await this.#visible(open, wanted) : all, release = await this.#queue(names)
-    const done: Saved[] = [], afterwards: (() => void)[] = []
+    const done: Saved[] = [], missed: Saved[] = [], afterwards: (() => void)[] = []
     try {
       const result = await open(async (tx, asking) => {
-        const answer = await run(await this.#prepare(tx, asking, wanted, new Set(names), apart, { did: (saved) => { done.push(saved) }, later: (go) => { afterwards.push(go) } })).catch((error: unknown) => {
+        const answer = await run(await this.#prepare(tx, asking, wanted, new Set(names), apart, { did: (saved) => { done.push(saved) }, missed: (saved) => { missed.push(saved) }, later: (go) => { afterwards.push(go) } })).catch((error: unknown) => {
           if (error instanceof NeedsWorker && done.length > 0 && done.every((s) => s.change.recorded.edits.length === 0)) return error
           throw error
         })
         if (isRefusal(answer)) throw new Stopped(answer)
         return answer
       })
-      for (const saved of done) { saved.held.forget(kept); for (const listen of this.#saved) listen(saved) }
+      this.#tell(missed)
+      this.#tell(done)
       for (const go of afterwards) go()
       return result
     } catch (error) {
       if (error instanceof Stopped || error instanceof NeedMore || error instanceof NeedsWorker || error instanceof NeedsPerson || error instanceof NeedsDraft || isClash(error)) {
         for (const { held } of [...done].reverse()) held.undone()
+        this.#tell(missed)
         if (error instanceof NeedsPerson || error instanceof NeedsDraft) throw error
         return error instanceof Stopped ? error.refusal : error instanceof NeedMore || error instanceof NeedsWorker ? error : new Again('Somebody else was first', { cause: error })
       }
@@ -154,6 +156,7 @@ export class Keeper {
     } finally { release() }
   }
 
+  #tell(all: readonly Saved[]): void { for (const saved of all) { saved.held.forget(kept); for (const listen of this.#saved) listen(saved) } }
   async #visible(open: Opener, wanted: readonly Wanted[]): Promise<readonly string[]> {
     const roles = new Map<string, number | null>()
     const isSystem = await open(async (tx, { who }) => { for (const { artifact: id } of wanted) roles.set(id, (await tx.one(artifact.one, { id }))?.role ?? null); return who === undefined })
@@ -171,7 +174,7 @@ export class Keeper {
     return () => { for (const release of releases) release() }
   }
 
-  async #prepare(tx: Transaction, asking: Asking, wanted: readonly Wanted[], queued: ReadonlySet<string>, apart: WorkedOut, keep: { readonly did: (saved: Saved) => void; readonly later: (go: () => void) => void }): Promise<Work> {
+  async #prepare(tx: Transaction, asking: Asking, wanted: readonly Wanted[], queued: ReadonlySet<string>, apart: WorkedOut, keep: { readonly did: (saved: Saved) => void; readonly missed: (saved: Saved) => void; readonly later: (go: () => void) => void }): Promise<Work> {
     const files = new Map<string, Opened>(), covered: string[] = [], hows = new Map<string, How>(), asked = new Map(wanted.map((w) => [nameOf(w), w])), everything = asking.who === undefined
     for (const w of wanted) hows.set(w.artifact, strongest(hows.get(w.artifact) ?? 'look', w.branch === 'main' || w.how === 'look' ? w.how : 'source'))
     const shut = new Set<string>(), agreedBy = new Map(wanted.flatMap((w) => (w.agreedBy === undefined ? [] : [[w.artifact, w.agreedBy] as const])))
@@ -181,7 +184,7 @@ export class Keeper {
       if (row === undefined) continue
       const who = agreedBy.get(id), agreed = who === undefined ? undefined : (await tx.all(sharing.readers, { artifact: id })).find((r) => r.id === who)
       if (!everything && row.role === null && agreed === undefined) continue
-      const opened = await this.#sync(tx, asking.organisation, row, branch, agreed)
+      const opened = await this.#sync(tx, asking.organisation, row, branch, keep.missed, agreed)
       if (opened === undefined) continue
       files.set(name, opened)
       if (asking.who !== undefined) opened.held.openedBy(asking.who.person_id)
@@ -209,7 +212,7 @@ export class Keeper {
       workedOut: (name, which) => apart.done(name, which),
       apart: (name, which, gather) => apart.of(name, which, gather, [asking.organisation, asking.who?.person_id ?? '']),
       openNew: async (id, branch) => {
-        const row = await tx.one(artifact.one, { id }), opened = row === undefined ? undefined : await this.#sync(tx, asking.organisation, row, branch)
+        const row = await tx.one(artifact.one, { id }), opened = row === undefined ? undefined : await this.#sync(tx, asking.organisation, row, branch, keep.missed)
         if (opened === undefined) return notThere()
         asked.set(nameOf({ artifact: id, branch }), { artifact: id, branch, how: 'save' })
         files.set(`${id}/${branch}`, opened)
@@ -228,7 +231,7 @@ export class Keeper {
     if (type === undefined) throw new Error(`This server does not know the type ${row.type}`)
     return type
   }
-  async #sync(tx: Transaction, organisation: string, row: Artifact, branch: string, agreed?: Agreed & { readonly role: number }): Promise<Opened | undefined> {
+  async #sync(tx: Transaction, organisation: string, row: Artifact, branch: string, tell: (saved: Saved) => void, agreed?: Agreed & { readonly role: number }): Promise<Opened | undefined> {
     const key: FileKey = { organisation, artifact: row.id, branch }, name = nameOfFile(key), type = this.#type(row)
     const draft = branch === 'main' ? undefined : await tx.one(draftFile.one, { draft: branch, artifact: row.id })
     if (branch !== 'main' && draft === undefined) return undefined
@@ -239,10 +242,11 @@ export class Keeper {
       held = await this.#version(tx, key, type, draft, draft === undefined ? row.revision : 0)
       this.#open.set(name, held)
     }
-    const missed = await this.#changes(tx, key, held.revision, target)
+    const its = held, missed = await this.#changes(tx, key, held.revision, target)
     if (missed.length > 0) this.#open.delete(name)
     for (const change of missed) held.catchUp(change)
     if (missed.length > 0) this.#open.set(name, held)
+    for (const change of missed) tell({ key, change, held: its })
     if (held.revision !== target) { this.#open.delete(name); throw new Error(`The history of ${row.id} has a gap`) }
     held.use(this.world.now().getTime())
     return { row, role: roleFrom(agreed?.role ?? row.role), held, type, draft, agreed }
@@ -273,7 +277,7 @@ class Again extends Error {}
 type Results = { readonly [K in TaskName]: Map<string, Apart<K> | Refusal> }
 class WorkedOut {
   readonly #workshop: Workshop
-  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), view: new Map(), countPages: new Map(), comeBack: new Map(), calculate: new Map() }
+  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), links: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), view: new Map(), countPages: new Map(), comeBack: new Map(), calculate: new Map() }
   constructor(workshop: Workshop) { this.#workshop = workshop }
   done<K extends TaskName>(name: K, which: string): Apart<K> | Refusal | undefined { return this.#results[name].get(which) }
   async of<K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>, whose: readonly string[]): Promise<Apart<K> | Refusal> {

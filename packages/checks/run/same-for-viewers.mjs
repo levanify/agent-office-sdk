@@ -6,7 +6,7 @@ import { doc, documentPages, openSnapshot, readDocument, saveSnapshot, snapshotF
 
 const root = new URL('../../../', import.meta.url).pathname, [folder = join(root, 'reference'), only = ''] = process.argv.slice(2)
 const fonts = await loadFonts(async (file) => new Uint8Array(readFileSync(new URL(`../../draw/fonts/${file}`, import.meta.url))))
-const plain = (key, value) => (key === 'media' ? 'a picture' : key === 'to' || key === 'link' ? undefined : value instanceof Uint8Array ? value.length : value)
+const plain = (key, value) => (key === 'media' ? 'a picture' : key === 'crop' ? 'its part' : key === 'to' || key === 'link' ? undefined : value instanceof Uint8Array ? value.length : value)
 const drawn = (doc) => { const pages = documentPages(doc, fonts); return Array.from({ length: pages.count }, (_, i) => JSON.stringify(pages.page(i).instructions, plain)) }
 const settling = { now: '2026-12-19T00:00:00.000Z', fresh: 'no' }, context = { ids: { next: () => `v${n++}` }, author: 'u_1', authorName: 'A', now: settling.now, via: 'web' }
 let n = 0

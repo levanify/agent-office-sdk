@@ -22,10 +22,10 @@ class Servers {
   async stop(one: Server): Promise<void> {
     this.#all.splice(this.#all.indexOf(one), 1)
     await one.wire.close()
-    await one.office.close().catch(() => undefined)
+    await Promise.allSettled([one.office.close()])
   }
   get breaks(): number { return this.#all.reduce((sum, { wire }) => sum + wire.breaks(), 0) }
-  async close(): Promise<void> { for (const one of [...this.#all]) { one.wire.mend(); await one.office.close().catch(() => undefined); await one.wire.close() } }
+  async close(): Promise<void> { for (const one of this.#all) { one.wire.mend(); await Promise.allSettled([one.office.close()]); await one.wire.close() } }
 }
 async function untilDone(say: () => Promise<Awaited<ReturnType<Caller['send']>>>, what: string): Promise<Readonly<Record<string, unknown>>> {
   let last = ''

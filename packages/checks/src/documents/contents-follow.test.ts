@@ -59,6 +59,38 @@ describe('the table of contents follows the headings', () => {
     const met = inBothOrders(start, [{ edit: 'setText', at: ids.results, text: 'A' }], [{ edit: 'insertBlocks', where: { after: ids.outlook }, blocks: [heading('B')] }])
     expect(met.map((m) => (m.kind === 'both' ? contents(m.file) : m.kind))).toEqual([['A|?', 'By segment|?', 'Outlook|?', 'B|?'], ['A|?', 'By segment|?', 'Outlook|?', 'B|?']])
   })
+  const writtenAnew = (file: OpenDocument, at: string): readonly string[] => { const fresh = open(file.save()); did(fresh, [{ edit: 'updateContents', contents: at }], contextFrom('z')); return contents(fresh) }
+  it('E02 numbers the lines as the headings, also when a new line moves the numbers of all headings after it', () => {
+    const met = inBothOrders(start, [{ edit: 'insertBlocks', where: 'start', blocks: [heading('Summary')] }], [{ edit: 'setNamedStyle', name: 'Normal', style: { bullet: { numbers: '1.' } } }]), [one, other] = met.map((m) => (m.kind === 'both' ? m.file : open(start)))
+    expect(met.map((m) => m.kind)).toEqual(['both', 'both'])
+    if (one === undefined || other === undefined) return
+    expect(contents(one).some((l) => /^\d+\.\|Outlook\|/.test(l))).toBe(true)
+    expect(contents(one)).toEqual(contents(other))
+    expect(contents(one)).toEqual(writtenAnew(one, 'contents 1'))
+  })
+  it('E02 gives a second table of contents the headings that somebody else changed at the same moment', () => {
+    const met = inBothOrders(start, [{ edit: 'setText', at: ids.results, text: 'A' }], [{ edit: 'insertContents', where: 'end' }]), all = ['A|?', 'By segment|?', 'Outlook|?']
+    expect(met.map((m) => (m.kind === 'both' ? contents(m.file) : m.kind))).toEqual([[...all, ...all], [...all, ...all]])
+  })
+  it('W09 keeps a paragraph that somebody put between its lines', () => {
+    const file = open(start), at = file.reader.blocks.findIndex((b) => b.kind === 'paragraph' && file.reader.inline(b.element).text.startsWith('By segment'))
+    did(file, [{ edit: 'insertBlocks', where: { after: file.reader.blocks[at]?.id }, blocks: [{ paragraph: 'A remark' }] }], contextFrom('k'))
+    did(file, [{ edit: 'setText', at: ids.results, text: 'A' }, { edit: 'deleteBlocks', blocks: [ids.segment] }], contextFrom('l'))
+    expect(linesOf(file).slice(at - 1, at + 2)).toEqual(['A\t?', 'A remark', 'Outlook\t?'])
+    expect(faults(file)).toEqual([])
+  })
+  it('W01 moves half of a heading that was split, and the marks that the contents lead to stay whole', () => {
+    const file = open(start)
+    did(file, [{ edit: 'splitParagraph', at: ids.results, offset: 3 }], contextFrom('m'))
+    did(file, [{ edit: 'moveBlocks', blocks: [ids.results], where: 'end' }], contextFrom('n'))
+    expect(faults(file)).toEqual([])
+    expect(contents(file)).toEqual(['ults|?', 'By segment|?', 'Outlook|?', 'Res|?'])
+  })
+  it('W09 does not list its own lines when their style becomes a heading', () => {
+    const file = open(start)
+    did(file, [{ edit: 'setNamedStyle', name: 'Normal', style: {}, headingLevel: 2 }], contextFrom('n'))
+    expect(contents(file)).toEqual(['Contents|?', 'Results|?', 'Net debt fell.|?', 'By segment|?', 'Retail grew.|?', 'Outlook|?', 'Nothing changes.|?'])
+  })
   it('E08 takes back one heading after somebody else changed another one', () => {
     const file = open(start), first = did(file, [{ edit: 'setParagraphStyle', at: ids.plain, named: 'Heading 1' }], contextFrom('a')), later = did(file, [{ edit: 'setText', at: ids.outlook, text: 'B' }], contextFrom('b'))
     expect(file.clashes(first.touched, later.touched)).toBe(false)

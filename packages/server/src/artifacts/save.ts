@@ -1,4 +1,4 @@
-import { atLeast, ChangeId, isRefusal, namesInShort, placeFrom, placesIn, refuse, RequestId, Revision, standing, UserText, type Attempt, type Change, type Context, type Guard, type LinkedRange, type RawEdit, type Recorded, type Refusal, type Role, type SettleContext, type StoredEdit, type Unsettled, type Touch, Address, ArtifactId } from '@office/core'
+import { atLeast, ChangeId, isRefusal, namesInShort, placeFrom, placesIn, refuse, RequestId, Revision, standing, UserText, type Attempt, type Change, type Context, type Guard, type LinkedRange, type RawEdit, type Recorded, type Refusal, type Role, type SettleContext, type Unsettled, type Touch, Address, ArtifactId } from '@office/core'
 import { artifact } from '../store/artifact.ts'
 import { change as changes } from '../store/change.ts'
 import { draftFile } from '../store/draft-file.ts'
@@ -135,12 +135,12 @@ async function made(work: Work, opened: Opened, now: string, { make, judge, make
     for (const id of asked) everybody.set(id, (await work.tx.all(sharing.cannotRead, { artifact: row.id, source: id, role: 3 })).length === 0)
   }
 }
-export function resolvedAt(held: HeldFile, base: number, edits: readonly RawEdit[], context: Context, settle: SettleContext): readonly StoredEdit[] | Attempt {
+export function resolvedAt(held: HeldFile, base: number, edits: readonly RawEdit[], context: Context, settle: SettleContext): Pick<Unsettled, 'edits' | 'touched'> | Attempt {
   return held.asOf(base, () => {
     const tried = held.file.request(edits, context, settle)
-    if ('refusal' in tried) return tried.unsettled?.edits ?? tried
+    if ('refusal' in tried) return tried.unsettled ?? tried
     held.file.takeBack(tried)
-    return tried.edits
+    return tried
   })
 }
 

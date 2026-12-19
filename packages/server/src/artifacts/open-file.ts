@@ -39,6 +39,7 @@ export interface OpenFile {
   readonly halvesOf: (edit: StoredEdit) => readonly StoredEdit[] | undefined
   readonly whatIsLeft: (edit: StoredEdit) => StoredEdit | undefined
   readonly overWhatIsThere: (edit: StoredEdit) => StoredEdit | undefined
+  readonly without: (lost: ReadonlySet<string>, now: string) => OpenFile
 }
 export interface EditListing { readonly name: string; readonly says: string; readonly role: EditRole; readonly refuses: readonly string[]; readonly input: ArtifactType<string, never, never>['edits'][number]['input']; readonly example: unknown; readonly isSaid: boolean }
 export interface Served {
@@ -100,6 +101,13 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       halvesOf: (edit) => type.halvesOf?.(file.reader, edit),
       whatIsLeft: (edit) => type.whatIsLeft?.(file.reader, edit),
       overWhatIsThere: (edit) => type.overWhatIsThere?.(file.reader, edit),
+      without: (lost, now) => {
+        const copy = open(file.save())
+        let n = 0
+        const done = copy.accept(type.withoutNumbers(file.reader, lost, { ids: { next: () => `lost${++n}` }, author: '', now, linked: () => undefined, upload: () => undefined }), { now, fresh: 'no' }, {}, 'undo')
+        if ('refusal' in done) throw new Error(`Lost numbers could not be hidden: ${done.refusal.message}`)
+        return copy
+      },
     }
   }
   return Object.freeze({

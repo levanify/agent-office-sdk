@@ -1,4 +1,4 @@
-import { isRefusal, refuse, type ArtifactId, type CameBack, type Place, type Refusal, type Role, type Recorded, type SettleContext, type Unsettled } from '@office/core'
+import { isRefusal, placeFrom, refuse, type ArtifactId, type CameBack, type Place, type Refusal, type Role, type Recorded, type SettleContext, type Unsettled } from '@office/core'
 import type { Cut, GridCell, Pages, PictureCutter, SeenPart } from '@office/draw'
 import { faultsOfFile, isSigned, withoutSignature, type Fault } from '@office/ooxml'
 import { freshId, printOfContent } from '../store/together/transaction.ts'
@@ -8,7 +8,7 @@ import { marksIn, placedIn, type Placed } from './placed-marks.ts'
 import { isPdf, pagesOfPdf } from './pdf-pages.ts'
 import type { CitedFile, Copy, Difference, PlacedLink, ReadAsk, ReadPart, SearchEntry, Written } from './served-type.ts'
 
-export interface Paper { readonly name: string; readonly title: string; readonly type: string; readonly from: number; readonly revision: number; readonly snapshot: Uint8Array; readonly changes: readonly Uint8Array[] }
+export interface Paper { readonly name: string; readonly title: string; readonly type: string; readonly from: number; readonly revision: number; readonly snapshot: Uint8Array; readonly changes: readonly Uint8Array[]; readonly lost?: readonly string[] }
 export interface PrintedEntry extends SearchEntry { readonly print: string }
 export interface Begun { readonly snapshot: Uint8Array; readonly notes: readonly string[]; readonly entries: readonly PrintedEntry[]; readonly links: readonly PlacedLink[]; readonly cites: readonly CitedFile[]; readonly signed: boolean }
 export type Beginning =
@@ -27,10 +27,11 @@ export interface Tasks {
   readonly send: Task<{ readonly of: Paper; readonly role: Role }, Uint8Array>
   readonly read: Task<{ readonly of: Paper; readonly ask: ReadAsk }, PartRead>
   readonly compare: Task<{ readonly before: Paper; readonly after: Paper }, readonly Difference[]>
+  readonly links: Task<{ readonly of: Paper }, readonly PlacedLink[]>
   readonly entries: Task<{ readonly of: Paper }, readonly PrintedEntry[]>
   readonly marks: Task<{ readonly of: Paper; readonly places: readonly string[] }, Readonly<Record<string, Placed>>>
   readonly write: Task<{ readonly of: Paper; readonly how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined } }, Written & WithLinks & { readonly faults: readonly Fault[] }>
-  readonly pdf: Task<{ readonly of: Paper; readonly place: string | undefined }, WithLinks & { readonly bytes: Uint8Array; readonly notExact: readonly string[] }>
+  readonly pdf: Task<{ readonly of: Paper; readonly place: string | undefined; readonly role: Role }, WithLinks & { readonly bytes: Uint8Array; readonly notExact: readonly string[] }>
   readonly picture: Task<{ readonly of: Paper; readonly place: string | undefined; readonly index: number; readonly role: Role }, Picture>
   readonly view: Task<{ readonly of: Paper; readonly place: string | undefined; readonly role: Role }, PartSeen>
   readonly calculate: Task<{ readonly of: Paper; readonly unsettled: Unsettled; readonly settle: SettleContext }, Recorded>
@@ -67,40 +68,46 @@ export class Workbench {
   readonly #painter: Painter | undefined
   readonly #report: (error: unknown) => void
   readonly #open = new Map<string, { readonly at: number; readonly file: OpenFile }>()
+  #without: { readonly key: string; readonly file: OpenFile } | undefined
+  #drawnFor: { readonly key: string; readonly file: OpenFile } | undefined
   readonly #hands: Hands = {
     begin: ({ type, from, now }) => this.#begin(type, from, now),
     save: ({ of }) => this.#opened(of).save(),
     send: ({ of, role }) => this.#withCuts((cut) => this.#opened(of).snapshotFor(role, cut, of.title)),
-    read: ({ of, ask }) => { const file = this.#opened(of), part = file.read(ask); return isRefusal(part) ? part : { part, links: file.linksShown(ask.role, ask.place) } },
+    read: ({ of, ask }) => {
+      const file = this.#opened(of), part = this.#shown(of).read(ask)
+      return isRefusal(part) ? part : { part: { ...part, marks: new Map(Object.entries(marksIn(file, part.marks.keys())).map(([place, mark]) => [placeFrom(place), mark])) }, links: file.linksShown(ask.role, ask.place) }
+    },
+    links: ({ of }) => this.#opened(of).links(),
     calculate: ({ of, unsettled, settle }) => {
       const { edits, undo, touched } = unsettled, { after, before, count, meant = [] } = this.#opened(of).settledWith(unsettled, settle)
       return { edits, undo, touched: [...touched, ...meant], results: after, resultsBefore: before, moved: count }
     },
     compare: ({ before, after }) => { const { save } = this.#opened(after), bytes = save(); return this.#opened(before).differences(bytes) },
-    entries: ({ of }) => printed(this.#opened(of).searchEntries()),
+    entries: ({ of }) => printed(this.#shown(of).searchEntries()),
     marks: ({ of, places }) => placedIn(this.#opened(of), places),
     write: async ({ of, how }) => {
-      const made = await this.#withCuts((cut) => this.#opened(of).writeOffice({ ...how, cut, title: of.title }))
+      const made = await this.#withCuts((cut) => this.#shown(of).writeOffice({ ...how, cut, title: of.title }))
       if (isRefusal(made) || how.format !== 'office') return isRefusal(made) ? made : { ...made, links: this.#opened(of).linksShown('viewer', how.place), faults: [] }
       const bytes = withoutSignature(made.bytes)
       return { ...made, bytes, links: this.#opened(of).linksShown('viewer', how.place), faults: faultsOfFile(bytes) }
     },
-    pdf: async ({ of, place }) => {
-      const pages = this.#opened(of).pages(place, of.title)
+    pdf: async ({ of, place, role }) => {
+      const pages = (await this.#asSeenBy(of, role)).pages(place, of.title)
       if (isRefusal(pages)) return pages
       const made = await this.#painter?.pdf(pages, of.title) ?? noPictures()
-      return isRefusal(made) ? made : { bytes: made.bytes, notExact: made.notExact, links: this.#opened(of).linksShown('viewer', place) }
+      return isRefusal(made) ? made : { bytes: made.bytes, notExact: made.notExact, links: this.#opened(of).linksShown(role, place) }
     },
     picture: async ({ of, place, index, role }) => {
-      const file = this.#opened(of), pages = file.pages(place, of.title)
+      const file = this.#opened(of), shown = await this.#asSeenBy(of, role), pages = shown.pages(place, of.title)
       if (isRefusal(pages)) return pages
       const made = await this.#painter?.picture(pages, index) ?? noPictures()
       if (isRefusal(made)) return made
-      const read = file.read({ what: 'content', place, after: undefined, limit: shownAtMost, role })
+      const read = shown.read({ what: 'content', place, after: undefined, limit: shownAtMost, role })
       return { bytes: made.bytes, notExact: made.notExact, pages: pages.count, marks: isRefusal(read) ? {} : marksIn(file, read.marks.keys()), links: file.linksShown(role, place) }
     },
     view: async ({ of, place, role }) => {
-      const file = this.#opened(of), seen = file.seen(place)
+      const file = this.#opened(of), seen = (await this.#asSeenBy(of, role)).seen(place)
       if (isRefusal(seen)) return seen
       const { page, media, ...part } = seen, made = await this.#painter?.forChat({ count: 1, page: (i) => (i === 0 ? page : undefined), media }) ?? noPictures()
       if (isRefusal(made)) return made
@@ -133,6 +140,18 @@ export class Workbench {
     this.#open.set(name, { at: wanted, file: its.file })
     for (const oldest of this.#open.keys()) { if (this.#open.size <= keptOpen) break; this.#open.delete(oldest) }
     return its.file
+  }
+  #shown(of: Paper): OpenFile {
+    const { name, lost = [] } = of, file = this.#opened(of), key = `${name} ${of.revision} ${lost.join(' ')}`
+    if (lost.length === 0) return file
+    if (this.#without?.key !== key) this.#without = { key, file: file.without(new Set(lost), new Date().toISOString().slice(0, 19)) }
+    return this.#without.file
+  }
+  async #asSeenBy(of: Paper, role: Role): Promise<OpenFile> {
+    const shown = this.#shown(of), key = JSON.stringify([role, of.name, of.revision, of.title, of.lost ?? []])
+    if (mayChange(role)) return shown
+    if (this.#drawnFor?.key !== key) this.#drawnFor = { key, file: this.#type(of.type).open(await this.#withCuts((cut) => shown.snapshotFor(role, cut, of.title))) }
+    return this.#drawnFor.file
   }
   async #begin(name: string, from: Beginning, now: string): Promise<Begun | Refusal> {
     const type = this.#type(name), content = from.kind === 'empty' ? { snapshot: type.empty(from.title), notes: [] } : from.kind === 'copy' ? { snapshot: await this.#withCuts((cut) => this.#opened(from.of).copy({ role: from.role, from: from.from, cut, title: from.title })), notes: [] } : this.#read(name, from)

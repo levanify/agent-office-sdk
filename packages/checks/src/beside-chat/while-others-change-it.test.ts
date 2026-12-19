@@ -104,7 +104,7 @@ describe('what a person decides about a file while others change it', () => {
     const id = await model('Long draft'), draft = idIn(await boss.edit(id, set('B1', 70), { draft: 'new' }), 'draft')
     for (const place of ['C1', 'C2', 'C3']) await boss.edit(id, set(place, place), { draft })
     const { page, context } = await site.as(boss, `/review/${id}?draft=${draft}`)
-    await page.getByText('The draft can go in').waitFor()
+    await page.getByRole('region', { name: 'What this draft changes' }).waitFor()
     await page.getByRole('button', { name: 'Put the draft in' }).click()
     await page.getByRole('grid').waitFor()
     expect(await cellsOf(boss, id, 'Sheet1!B1:B2')).toEqual([[70], [20]])

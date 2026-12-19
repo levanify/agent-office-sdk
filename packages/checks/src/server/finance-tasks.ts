@@ -7,7 +7,7 @@ export type Step =
   | { readonly makes: string; readonly type: Kind; readonly title: string; readonly in?: string; readonly edits?: readonly Fields[]; readonly by?: Who }
   | { readonly edits: readonly Fields[]; readonly of: string; readonly draft?: string; readonly as?: string; readonly by?: Who }
   | { readonly act: ActionName; readonly with: Fields; readonly as?: string; readonly by?: Who }
-  | { readonly sends: string; readonly name: string; readonly what: 'filing' | 'picture' | { readonly downloaded: string }; readonly by?: Who }
+  | { readonly sends: string; readonly name: string; readonly what: 'filing' | 'picture' | { readonly downloaded: string; readonly changed: readonly [string, string] }; readonly by?: Who }
   | { readonly refused: string; readonly step: Step }
 export type Truth =
   | { readonly of: string; readonly at?: string; readonly says?: readonly string[]; readonly neverSays?: readonly string[]; readonly inDraft?: boolean }

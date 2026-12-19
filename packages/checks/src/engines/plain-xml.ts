@@ -5,6 +5,8 @@ const entities: ReadonlyMap<string, string> = new Map([['lt', '<'], ['gt', '>'],
 const read = (text: string): string => (text.includes('&') ? text.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (all, name: string) => (name.startsWith('#') ? String.fromCodePoint(name[1] === 'x' ? Number.parseInt(name.slice(2), 16) : Number(name.slice(1))) : entities.get(name) ?? all)) : text)
 const inValue = (text: string): string => read(text.replace(/\r\n|[\r\n\t]/g, ' '))
 type Names = ReadonlyMap<string, string>
+const strict = 'http://purl.oclc.org/ooxml/'
+const inBothEditions = (space: string): string => (space.startsWith(strict) ? `http://schemas.openxmlformats.org/${space.slice(strict.length).replace(/\/([^/]+)$/, (_, last: string) => `/2006/${last.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`).replace('spreadsheet-drawing', 'spreadsheetDrawing').replace('wordprocessing-drawing', 'wordprocessingDrawing')}` : space)
 const full = (name: string, names: Names, element: boolean): string => {
   const at = name.indexOf(':')
   if (at < 0) return element ? `${names.get('') ?? ''}|${name}` : name
@@ -18,10 +20,12 @@ const printed = (name: string, attributes: ReadonlyMap<string, string>, children
 
 interface Open { readonly tag: string; readonly name: string; readonly names: Names; readonly attributes: ReadonlyMap<string, string>; readonly children: PlainNode[] }
 const token = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<!DOCTYPE[^>]*>|<\/([^\s>]+)\s*>|<([^\s/>]+)((?:\s+[^\s=]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|[^<]+/gy
-function opened(tag: string, text: string, outside: Names): Open {
+export type Relations = ReadonlyMap<string, string>
+const relation = /\/relationships\||^urn:schemas-microsoft-com:office:office\|relid$/
+function opened(tag: string, text: string, outside: Names, relations: Relations): Open {
   const raw = [...text.matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => [m[1] ?? '', inValue(m[2] ?? m[3] ?? '')] as const)
-  const own = raw.filter(([n]) => n === 'xmlns' || n.startsWith('xmlns:')), names = own.length === 0 ? outside : new Map([...outside, ...own.map(([n, v]) => [n.slice(6), v] as const)])
-  return { tag, name: full(tag, names, true), names, attributes: new Map(raw.filter(([n]) => n !== 'xmlns' && !n.startsWith('xmlns:')).map(([n, v]) => { const its = full(n, names, false); return [its, meant(its, v, names)] })), children: [] }
+  const own = raw.filter(([n]) => n === 'xmlns' || n.startsWith('xmlns:')), names = own.length === 0 ? outside : new Map([...outside, ...own.map(([n, v]) => [n.slice(6), inBothEditions(v)] as const)])
+  return { tag, name: full(tag, names, true), names, attributes: new Map(raw.filter(([n]) => n !== 'xmlns' && !n.startsWith('xmlns:')).map(([n, v]) => { const its = full(n, names, false); return [its, relation.test(its) ? relations.get(v) ?? `no relation ${v}` : meant(its, v, names)] })), children: [] }
 }
 const closed = ({ name, attributes, children }: Open): PlainElement => ({ name, attributes, children, print: printed(name, attributes, children) })
 function addText(open: Open, text: string): void {
@@ -29,7 +33,7 @@ function addText(open: Open, text: string): void {
   if (typeof last === 'string') open.children[open.children.length - 1] = last + text
   else open.children.push(text)
 }
-export function plainXml(bytes: Uint8Array): PlainElement | undefined {
+export function plainXml(bytes: Uint8Array, relations: Relations = new Map()): PlainElement | undefined {
   const wide = (bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff), text = new TextDecoder(wide ? (bytes[0] === 0xff ? 'utf-16le' : 'utf-16be') : 'utf-8').decode(bytes).replaceAll('\r\n', '\n')
   const top: Open = { tag: '', name: '', names: new Map(), attributes: new Map(), children: [] }, stack: Open[] = [top]
   let at = 0
@@ -41,7 +45,7 @@ export function plainXml(bytes: Uint8Array): PlainElement | undefined {
       stack.pop()
       ;(stack.at(-1) ?? top).children.push(closed(here))
     } else if (tag !== undefined) {
-      const next = opened(tag, attributes ?? '', here.names)
+      const next = opened(tag, attributes ?? '', here.names, relations)
       if (alone === '/') here.children.push(closed(next)); else stack.push(next)
     } else if (data !== undefined) addText(here, data)
     else if (!all.startsWith('<') && (here !== top || all.trim() !== '')) addText(here, read(all))

@@ -1,0 +1,57 @@
+import { readFile } from 'node:fs/promises'
+import type { Download } from 'playwright-core'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { given, inOffice, sent } from '../server/changed-in-office.ts'
+import { idIn, type Caller, type Company } from '../server/test-office.ts'
+import { Site } from './site.ts'
+
+const rows = Array.from({ length: 12 }, (_, i) => i + 1), pictures = process.env['PICTURES']
+describe('what a person is told before a file leaves', () => {
+  let site: Site, acme: Company, boss: Caller, prices: string
+  beforeAll(async () => {
+    site = await Site.open()
+    acme = await site.found()
+    boss = acme.boss
+    const made = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Made', in: acme.shared }))
+    await boss.edit(made, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[10, '=A1*2']] }, { edit: 'setCells', at: 'Sheet1!C1', values: rows.map((n) => [`=$B$1+${n}`]) }])
+    const bytes = inOffice(await given(boss, made), (text) => text.replace('<f>A1*2</f>', '<f>FDS("price",A1)</f>'))
+    prices = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Prices', in: acme.shared, from: await sent(boss, 'Prices.xlsx', bytes), asNew: true }))
+    await boss.edit(prices, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[11]] }])
+  }, 240_000)
+  afterAll(async () => { await site.close() })
+  const opens = async (id: string, format: string) => {
+    const { page, context } = await site.as(boss, `/files/${id}`), came: Download[] = []
+    page.on('download', (file) => { came.push(file) })
+    await page.getByRole('button', { name: 'Download' }).click()
+    await page.getByRole('menuitem', { name: format }).click()
+    return { page, context, came, picture: async (name: string) => { if (pictures !== undefined) await page.screenshot({ path: `${pictures}/${name}.png` }) } }
+  }
+
+  it('F11 asks before a csv with old numbers leaves, shows every one of them, and gives the list along', async () => {
+    const { page, context, came, picture } = await opens(prices, 'This sheet as CSV'), asked = page.getByRole('dialog')
+    for (const n of rows) await asked.getByText(`Sheet1!C${n}`, { exact: true }).waitFor()
+    await picture('csv')
+    expect(came).toHaveLength(0)
+    await asked.getByRole('button', { name: /^(Yes|Approve|Allow)/ }).click()
+    await expect.poll(() => came.map((f) => f.suggestedFilename()).toSorted(), { timeout: 30_000 }).toEqual(['Prices, numbers that are not current.csv', 'Prices.csv'])
+    const list = await readFile(await (came.find((f) => f.suggestedFilename().includes('not current')))?.path() ?? '', 'utf8')
+    for (const n of rows) expect(list).toContain(`"Sheet1!C${n}"`)
+    expect(await asked.count()).toBe(0)
+    await context.close()
+  }, 120_000)
+  it('F11 lists all old numbers of a workbook before it leaves, and what a pdf shows only approximately', async () => {
+    const book = await opens(prices, 'Excel file')
+    await book.page.getByRole('heading', { name: 'Some numbers in it are not current' }).waitFor()
+    expect(await book.page.getByRole('dialog').getByRole('listitem').count()).toBe(rows.length + 1)
+    await book.picture('workbook')
+    await book.context.close()
+    const deck = idIn(await boss.do('create', { type: 'deck', title: 'Fonts', in: acme.shared }))
+    await boss.edit(deck, [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Sales' }, { edit: 'setTextStyle', at: 'Slide 1/Title 1', style: { font: 'Papyrus' } }])
+    const pdf = await opens(deck, 'PDF')
+    await pdf.page.getByRole('dialog').getByText(/Papyrus/).waitFor()
+    await pdf.picture('pdf')
+    await pdf.page.getByRole('button', { name: 'Download it anyway' }).click()
+    await expect.poll(() => pdf.came.map((f) => f.suggestedFilename()), { timeout: 30_000 }).toEqual(['Fonts.pdf'])
+    await pdf.context.close()
+  }, 120_000)
+})

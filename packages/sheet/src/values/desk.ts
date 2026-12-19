@@ -22,6 +22,7 @@ export interface Desk {
   readonly rangeNamed: (address: string, style: 'A1' | 'R1C1') => Value
   readonly about: (range: Range, down: number, right: number) => CellFacts
   readonly sheetName: (sheet: number) => string
+  readonly title: string
   readonly sheetCount: number
 }
 export interface CellFacts { readonly isFormula: boolean; readonly isTotal: boolean; readonly rowHidden: 'no' | 'by hand' | 'by a filter'; readonly format: string; readonly columnWidth: number; readonly locked: boolean }

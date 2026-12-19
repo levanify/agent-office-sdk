@@ -9,4 +9,4 @@ async function start(): Promise<void> {
   const trial = process.env['OFFICE_TRIAL_FILE'], plans = trial === undefined ? undefined : trialIn(await readFile(trial, 'utf8').catch((error: unknown) => { throw new CannotStart('The file that OFFICE_TRIAL_FILE names cannot be read', { cause: error }) }), tell)
   run(await startLocally({ port: Number(process.env['PORT'] ?? 4100), appFolder, report, ...(plans === undefined ? {} : { plans }) }))
 }
-await start().catch(whyNotStarted)
+await start().catch((error: unknown) => { report(whyNotStarted(error)); process.exitCode = 1 })

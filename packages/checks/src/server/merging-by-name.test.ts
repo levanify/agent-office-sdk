@@ -36,6 +36,14 @@ describe('the cases of a merge that have a name', () => {
     expect(at(clashes, 'D2').map((c) => c.merged)).toContainEqual(expect.objectContaining({ error: '#DIV/0!' }))
     expect(await cellsIn(mia, id, 'Sheet1!B2:D2')).toEqual([[0, 12, null]])
   })
+  it('E14 asks for a formula that both sides wrote, and then shows what it comes to when that is neither result', async () => {
+    const id = await start('Formula by both'), draft = await drafts(boss, id, [set('C4', ['=SUM(C2:C3)*2']), set('C2', [13])])
+    await mia.edit(id, [set('C4', ['=SUM(C2:C3)*3']), set('C3', [28])])
+    const clashes = await asked(id, draft)
+    expect(at(clashes, 'C4')).toMatchObject([{ choices: ['main', 'draft'], main: value(120), draft: value(62) }, { choices: ['draft'], main: value(120), draft: value(62), merged: value(82) }])
+    expect(await settles(boss, id, draft, eitherSide('draft'))).toMatchObject({ status: 'merged' })
+    expect(await cellsIn(mia, id, 'Sheet1!C2:C4')).toEqual([[13], [28], [82]])
+  })
   it('E14 looks again when the file, or the draft, moves on during the review', async () => {
     const id = await start('Moves on'), draft = await drafts(boss, id, [set('B2', [11])])
     await mia.edit(id, [set('B2', [13])])

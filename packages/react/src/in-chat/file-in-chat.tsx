@@ -35,7 +35,7 @@ export function FileInChat({ session }: { readonly session: ChatSession }): Reac
         <span className="chat-kind" data-kind={look?.type}><Icon name={kind ?? 'file'} /></span>
         <h1 className="chat-title" title={look?.title}>{look === undefined ? 'Agent Office' : look.title}</h1>
         {isDraft ? <span className="chat-tag">Draft</span> : null}
-        {done.length === 0 ? null : <button type="button" className="chat-press" onClick={session.undo}><Icon name="undo" /><span className="chat-wide">Undo</span></button>}
+        {done.length === 0 ? null : <button type="button" className="chat-press" aria-label="Undo" onClick={session.undo}><Icon name="undo" /><span className="chat-wide">Undo</span></button>}
         {!canFill ? null : <button type="button" className="chat-press" data-look="icon" aria-label={isFull ? 'Back to the chat' : 'Full screen'} title={isFull ? 'Back to the chat' : 'Full screen'} onClick={() => { void session.fill() }}><Mark path={isFull ? smaller : larger} /></button>}
         {!canOpen || address === undefined ? null : <button type="button" className="chat-press" data-look="plain" onClick={session.open} aria-label="Open in Agent Office"><Mark path={outwards} /><span className="chat-wide">Open in Agent Office</span></button>}
       </header>

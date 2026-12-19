@@ -37,8 +37,8 @@ export function OpenTrial({ word, onLeave }: { readonly word: string; readonly o
   const { session } = useConnection(), work = useWork()
   return <div className="ao-sign-in">
     <Brand />
-    <h1>Your office is ready</h1>
-    <p className="ao-hint">Open it here, and make your first file. The password is the one you chose.</p>
+    <h1>{work.failure === undefined ? 'Your office is ready' : 'We could not open your office'}</h1>
+    {work.failure === undefined ? <p className="ao-hint">Open it here, and make your first file. The password is the one you chose.</p> : null}
     <Wrong failure={work.failure} />
     {work.failure === undefined ? <Press says="Open my office" look="main" off={work.busy} onPress={() => { work.run(async () => { await session.openTrial(word); forgetArrivalWords() }) }} /> : <Press says="Go to the beginning" look="main" onPress={() => { forgetArrivalWords(); onLeave() }} />}
   </div>

@@ -2,6 +2,7 @@ import { KeptXml, UserText } from '@office/core'
 import { isHiddenObject, Margin, mayOpen, nameForAll, ShownPictures, type PictureCutter } from '@office/draw'
 import { attribute, child, element, elementsOf, everyElement, mapElements, readXml, textOf, textOfBytes, withAttributes, withChildren, writeXml, type Element, type Node } from '@office/ooxml'
 import type { StoredFormula } from '../model/cell.ts'
+import { chartHeld, chartNow } from '../calculator/chart-cells.ts'
 import { loadFormula } from '../calculator/formula-text.ts'
 import { tokensIn, Unreadable } from '../calculator/formula-tokens.ts'
 import { FormatRule, InputRule, Table, type Drawing, type SheetParts } from '../model/sheet-parts.ts'
@@ -41,7 +42,7 @@ function cleanPicture(kept: KeptXml | undefined, bytes: Uint8Array, read: (path:
 function cleanDrawing(drawing: Drawing, book: WorkbookReader, pictures: ShownPictures): readonly Drawing[] {
   const { kept: _kept, chart: _chart, overlay: _overlay, part: _part, about, ...own } = drawing, rest = { ...own, name: UserText.parse(nameForAll(own.name)) }, said = about === undefined || pathLike.test(about) || nameForAll(about) !== about ? {} : { about }, bytes = drawing.part === undefined ? undefined : book.keptPart(drawing.part)
   if (drawing.kind === 'chart') {
-    const text = drawing.chart ?? (bytes === undefined ? undefined : textOfBytes(bytes))
+    const now = drawing.chart === undefined ? undefined : chartNow(book, drawing), text = now === undefined ? drawing.chart ?? (bytes === undefined ? undefined : textOfBytes(bytes)) : chartHeld(now.files).chart
     return text === undefined ? [] : [{ ...rest, ...said, chart: keptOf(cleanChart(readXml(text))) }]
   }
   if (drawing.kind === 'picture') return bytes === undefined ? [] : [{ ...rest, ...said, ...cleanPicture(drawing.kept, bytes, book.keptPart, pictures) }]

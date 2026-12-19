@@ -169,7 +169,7 @@ export function rulesBroken(book: WorkbookReader, written: readonly Written[]): 
   }
   if (broken.length === 0 && unknown === 0) return undefined
   const says = [
-    ...(broken.length === 0 ? [] : [`${broken.length === 1 ? 'A new value breaks the rule of its cell' : `${broken.length} new values break the rules of their cells`}: ${namesInShort(broken.map((b) => b.at))}. ${broken.slice(0, mostSaid).map((b) => `${b.at} takes ${b.takes}`).join('. ')}`]),
+    ...(broken.length === 0 ? [] : [`${broken.length === 1 ? 'A new value breaks the rule of its cell' : `${broken.length} new values break the rules of their cells`}${broken.length > mostSaid ? `: ${namesInShort(broken.map((b) => b.at))}` : ''}. ${broken.slice(0, mostSaid).map((b) => `${b.at} takes ${b.takes}`).join('. ')}`]),
     ...(unknown === 0 ? [] : [`${unknown} of the rules could not be worked out here, so those cells were not checked`]), ...(left ? [`Only the first ${mostJudged} cells were checked`] : []),
   ]
   return { count: broken.length, message: says.join('. ') }

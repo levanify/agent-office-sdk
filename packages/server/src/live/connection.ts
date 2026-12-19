@@ -27,7 +27,7 @@ export class Connection {
   #revision = 0
   #place: string | undefined
   #unsure = 0
-  #later: readonly FromServer[] = []
+  #later: readonly (() => void)[] = []
   #queue: Promise<void> = Promise.resolve()
   #waiting = 0
   readonly #number: string
@@ -49,7 +49,10 @@ export class Connection {
   settled(): Promise<void> { return this.#queue }
   tell(message: FromServer): void {
     if (this.#unsure === 0 && !this.#rooms.isDeaf()) { this.say(message); return }
-    this.#later = [...this.#later, message]
+    this.#afterAsking(() => { this.say(message) })
+  }
+  #afterAsking(go: () => void): void {
+    this.#later = [...this.#later, go]
     if (this.#unsure === 0) this.unsure()
   }
   say(message: FromServer): void { if (!this.#closed) this.#line.send(JSON.stringify(message)) }
@@ -123,8 +126,12 @@ export class Connection {
     if (here === undefined) return
     const no = await this.#rooms.look(here.key, here.artifact, here.branch, (opened, _who, missed) => {
       this.#unsure -= sure
-      if (this.#unsure === 0 && (opened.role !== this.#role || opened.row.title !== this.#title || opened.held.revision !== this.#revision)) this.#welcome(opened, missed?.filter((c) => c.revision > this.#revision))
-      if (this.#unsure === 0) { const later = this.#later; this.#later = []; for (const message of later) this.say(message) }
+      if (this.#unsure !== 0) return
+      if (opened.role !== this.#role || opened.row.title !== this.#title) this.#welcome(opened, missed?.filter((c) => c.revision > this.#revision))
+      const later = this.#later
+      this.#later = []
+      for (const go of later) go()
+      if (opened.held.revision !== this.#revision) this.#welcome(opened, missed?.filter((c) => c.revision > this.#revision))
     }, this.#revision)
     if (isRefusal(no)) this.#shut(no)
   }
@@ -146,9 +153,15 @@ export class Connection {
     return atLeast(role, 'editor') ? own : { ...own, says: '', undoes: [] }
   }
   heard(change: Change, file: OpenFile): void {
-    const role = this.#role, here = this.#here
-    if (this.#unsure > 0 || role === undefined || here === undefined || change.revision <= this.#revision) return
-    if ((this.#rooms.isDeaf() && change.session !== here.id) || (here.branch !== 'main' && here.who.person_id !== change.by)) { this.unsure(); return }
+    const { here } = this, isOwn = here?.id === change.session
+    if (here === undefined) return
+    if (this.#unsure > 0 || (this.#rooms.isDeaf() && !isOwn) || (here.branch !== 'main' && here.who.person_id !== change.by)) this.#afterAsking(() => { this.#give(here, change, file) })
+    else this.#give(here, change, file)
+  }
+  #give(here: Here, change: Change, file: OpenFile): void {
+    const role = this.#role
+    if (this.#closed || role === undefined || change.revision <= this.#revision) return
+    if (change.revision !== this.#revision + 1) { this.unsure(); return }
     const turn = change.session === here.id ? this.#turns.get(change.changeId) : undefined, recorded = file.changeFor(change.recorded, role)
     if (turn !== undefined) this.#turns.delete(change.changeId)
     if (recorded === 'open it again') { this.close('restored'); return }

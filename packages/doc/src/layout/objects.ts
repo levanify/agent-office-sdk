@@ -36,14 +36,15 @@ function spilling(drawing: Element, object: InlineObject): InlineObject {
 function nameOf(drawing: Element): DrawingName | undefined { const number = firstElement(drawing, 'wp:docPr')?.attributes['id']; return number === undefined ? undefined : { number, chart: firstElement(drawing, 'c:chart') !== undefined } }
 export function drawn(frame: Element | undefined, work: LayoutWork): InlineObject {
   const extent = child(frame, 'wp:extent'), width = (wholeOf(extent?.attributes['cx']) ?? 0) / emuPerPoint, height = (wholeOf(extent?.attributes['cy']) ?? 0) / emuPerPoint, data = firstElement(frame, 'a:graphicData'), inside = data === undefined ? undefined : elementsOf(data)[0]
-  if (inside === undefined || isHiddenObject(inside)) return { ...nothing, width, height }
-  if (inside.name === 'pic:pic') return picture(inside, width, height, work)
-  if (inside.name === 'c:chart') return chart(inside, width, height, work)
-  if (inside.name === 'wps:wsp' || inside.name === 'wpg:wgp' || inside.name === 'wpc:wpc') {
+  if (data === undefined || (inside !== undefined && isHiddenObject(inside))) return { ...nothing, width, height }
+  if (inside?.name === 'pic:pic') return picture(inside, width, height, work)
+  if (inside?.name === 'c:chart') return chart(inside, width, height, work)
+  if (inside?.name === 'wps:wsp' || inside?.name === 'wpg:wgp' || inside?.name === 'wpc:wpc') {
     const notes: string[] = [], instructions = drawShape(inside, { x: 0, y: 0, width, height }, work, (text) => { notes.push(text) })
     return { width, height, draw: (x, y) => [{ kind: 'group', matrix: [1, 0, 0, 1, x, y], inside: instructions }], notExact: notes }
   }
-  return standIn(inside.name.startsWith('dgm:') ? 'Diagram' : 'Drawing', `A ${inside.name.startsWith('dgm:') ? 'diagram' : 'drawing of a newer kind'} is not drawn, and a frame stands in its place`, width, height, work)
+  const uri = data.attributes['uri'] ?? '', { label, what } = /\/chart$/.test(uri) ? { label: 'Chart', what: 'chart' } : /\/diagram$/.test(uri) ? { label: 'Diagram', what: 'diagram' } : { label: 'Drawing', what: 'drawing of a newer kind' }
+  return standIn(label, `A ${what} is not drawn, and a frame stands in its place`, width, height, work)
 }
 function picture(inside: Element, width: number, height: number, work: LayoutWork): InlineObject {
   const notExact: string[] = [], instructions = pictureIn(inside, { x: 0, y: 0, width, height }, work, (text) => { notExact.push(text) })

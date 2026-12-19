@@ -13,6 +13,7 @@ export function contextFrom(start: string, author = 'u_one'): Context {
   }
 }
 export type OpenDocument = OpenArtifact<DocReader, Doc>
+export const openedFrom = (bytes: Uint8Array): OpenDocument => new OpenArtifact<DocReader, Doc>(doc, bytes)
 export function did(file: OpenDocument, edits: readonly RawEdit[], context: Context): Recorded {
   const result = file.request(edits, context, settling)
   if ('refusal' in result) throw new Error(`${edits[result.index]?.edit ?? ''} was refused: ${result.refusal.message}`)
