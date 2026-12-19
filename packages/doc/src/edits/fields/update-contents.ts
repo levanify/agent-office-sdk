@@ -22,7 +22,7 @@ export const updateContents = defineEdit<DocReader, Doc>()({
     const before = doc.inline(paragraphs[0] ?? { name: 'w:p', attributes: {}, children: [] }).pieces[0]
     if (before !== undefined && before.field === undefined && before.text.trim() !== '') return refuse('invalid', 'Other text stands in the same paragraph as that table of contents. Split the paragraph first')
     const code = input.from === undefined && input.to === undefined ? field.code : /\\o\s+"[^"]*"/i.test(field.code) ? field.code.replace(/\\o\s+"[^"]*"/i, `\\o "${from}-${to}"`) : contentsCode(from, to)
-    return making.steps(stepsBetween(doc, paragraphs, contentsParagraphs(making, { code, choice: readContentsCode(code), near: first, first })))
+    return making.alsoInContents(stepsBetween(doc, paragraphs, contentsParagraphs(making, { code, choice: readContentsCode(code), near: first, first, was: paragraphs })))
   },
   example: { to: 2 },
 })

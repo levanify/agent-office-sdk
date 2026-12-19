@@ -73,7 +73,7 @@ describe('what a viewer gets', () => {
   })
   it('P11 sends a viewer what changed in the words that are shown, and nothing else', () => {
     const file = from(hidden), open = sample()
-    expect(changeFor(does(open, { edit: 'setText', at: 'paragraph 4', text: 'Plain' }), 'viewer', open.reader)).toMatchObject({ undo: [] })
+    expect(changeFor(does(open, { edit: 'setText', at: 'paragraph 8', text: 'Plain' }), 'viewer', open.reader)).toMatchObject({ undo: [] })
     const styled = JSON.stringify(changeFor(does(file, { edit: 'setTextStyle', at: 'paragraph 1', style: { bold: true } }), 'viewer', file.reader))
     expect(styled).toContain('w:b')
     expect(['secret', '10%', 'Ann'].filter((x) => styled.includes(x))).toEqual([])

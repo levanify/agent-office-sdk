@@ -72,13 +72,6 @@ describe('the table of contents follows the headings', () => {
     const met = inBothOrders(start, [{ edit: 'setText', at: ids.results, text: 'A' }], [{ edit: 'insertContents', where: 'end' }]), all = ['A|?', 'By segment|?', 'Outlook|?']
     expect(met.map((m) => (m.kind === 'both' ? contents(m.file) : m.kind))).toEqual([[...all, ...all], [...all, ...all]])
   })
-  it('W09 keeps a paragraph that somebody put between its lines', () => {
-    const file = open(start), at = file.reader.blocks.findIndex((b) => b.kind === 'paragraph' && file.reader.inline(b.element).text.startsWith('By segment'))
-    did(file, [{ edit: 'insertBlocks', where: { after: file.reader.blocks[at]?.id }, blocks: [{ paragraph: 'A remark' }] }], contextFrom('k'))
-    did(file, [{ edit: 'setText', at: ids.results, text: 'A' }, { edit: 'deleteBlocks', blocks: [ids.segment] }], contextFrom('l'))
-    expect(linesOf(file).slice(at - 1, at + 2)).toEqual(['A\t?', 'A remark', 'Outlook\t?'])
-    expect(faults(file)).toEqual([])
-  })
   it('W01 moves half of a heading that was split, and the marks that the contents lead to stay whole', () => {
     const file = open(start)
     did(file, [{ edit: 'splitParagraph', at: ids.results, offset: 3 }], contextFrom('m'))

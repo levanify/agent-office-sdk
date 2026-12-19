@@ -10,7 +10,7 @@ import { withNamespaces } from './namespaces.ts'
 import { withOwnNumbers } from './own-numbers.ts'
 import { writeOwnPart } from './own-part.ts'
 import { pageNumbers, type PageOf } from './page-numbers.ts'
-import { pruned } from './pruned-parts.ts'
+import { pruned, reached } from './pruned-parts.ts'
 import { withWholeNumbers } from './whole-numbers.ts'
 import { withoutLooseNotes } from './loose-notes.ts'
 import { WrittenParts } from './written-parts.ts'
@@ -25,7 +25,7 @@ const extensionOf = (path: string): string => path.slice(path.lastIndexOf('.') +
 
 export function writeDocument(doc: DocReader, { copy, pageOf, cut, title }: WriteChoice = { copy: 'full' }): WrittenDocument {
   const written = new WrittenParts(new Map(doc.paths.flatMap((path): readonly (readonly [string, Part])[] => { const part = doc.part(path); return part === undefined ? [] : [[path, part]] })))
-  const marks: Mark[] = []
+  const marks: Mark[] = [], before = reached(written.all), changed = new Set<string>()
   let gone: ReadonlySet<string> = new Set()
   if (copy === 'full') {
     const comments = writeComments(doc, doc.margin.comments), own = writeOwnPart(doc, doc.margin)
@@ -33,7 +33,7 @@ export function writeDocument(doc: DocReader, { copy, pageOf, cut, title }: Writ
     ;({ gone } = comments)
     if (comments.kind !== 'same') {
       for (const kind of commentKinds) { const path = doc.related(kind); if (path !== undefined) written.remove(doc.main, path) }
-      if (comments.comments !== undefined && comments.extended !== undefined) { written.attach(doc.main, 'word/comments.xml', relationTypes.comments, comments.comments); written.attach(doc.main, 'word/commentsExtended.xml', relationTypes.commentsExtended, comments.extended) }
+      if (comments.comments !== undefined && comments.extended !== undefined) { changed.add('word/comments.xml'); written.attach(doc.main, 'word/comments.xml', relationTypes.comments, comments.comments); written.attach(doc.main, 'word/commentsExtended.xml', relationTypes.commentsExtended, comments.extended) }
     }
     if (own !== undefined) {
       const path = written.free('customXml/item#.xml'), about = path.replace('item', 'itemProps')
@@ -46,7 +46,7 @@ export function writeDocument(doc: DocReader, { copy, pageOf, cut, title }: Writ
   const trees = new Map([...parts].flatMap(([path]) => { const tree = doc.tree(path); return tree === undefined ? [] : [[path, marked(tree, marks, gone, doc.story(path) === undefined ? undefined : numbers)] as const] }))
   const ready = copy === 'clean' ? cleanParts(doc, trees, 'file', cut, title) : new Map([...parts].map(([path, part]): readonly [string, Part] => { const tree = trees.get(path); return [path, tree === undefined ? part : { ...part, content: { kind: 'tree', tree } }] }))
   const numbered = withWholeNumbers(withoutLooseNotes(doc, new Map([...ready].flatMap(([path, part]) => { const tree = treeIn(part); return tree === undefined ? [] : [[path, withoutIds(tree)] as const] }))))
-  const changed = new Set<string>(), done = new Map<string, Part>()
+  const done = new Map<string, Part>()
   for (const [path, part] of ready) {
     const tree = numbered.get(path), original = doc.original(path)
     if (tree === undefined) { done.set(path, part); continue }
@@ -54,7 +54,7 @@ export function writeDocument(doc: DocReader, { copy, pageOf, cut, title }: Writ
     changed.add(path)
     done.set(path, { ...part, content: { kind: 'tree', tree: withNamespaces(withOwnNumbers(tree)) } })
   }
-  const kept = changed.size === 0 && copy === 'full' ? done : withoutSignature(pruned(done, changed))
+  const kept = changed.size === 0 && copy === 'full' ? done : withoutSignature(pruned(done, changed, before))
   return { bytes: packed(kept, doc.main), macros: [...kept.keys()].some((p) => p.endsWith('vbaProject.bin')) }
 }
 function marked(tree: Element, marks: readonly Mark[], gone: ReadonlySet<string>, numbers: ((p: Element) => Element) | undefined): Element {

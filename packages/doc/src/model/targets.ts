@@ -2,6 +2,8 @@ import { isRefusal, refuse, some, UserText, type Context, type NonEmpty, type Re
 import { child, elementsOf, type Element } from '@office/ooxml'
 import { z } from 'zod'
 import { describe, locate, type Spot } from './address.ts'
+import { whyNoPlaceBehind } from './contents-kept.ts'
+import { followedContents } from './contents-lines.ts'
 import type { DocReader } from './doc.ts'
 import { paragraphsIn } from './flow.ts'
 import { BlockId, markOf } from './ids.ts'
@@ -119,14 +121,20 @@ export function seatAt(doc: DocReader, where: Where): Seat | Invalid {
   if (where === 'end') return { inside: body.id, after: last === undefined ? null : idOf(last) ?? null }
   const at = found(doc, 'after' in where ? where.after : where.before)
   if (isRefusal(at)) return at
-  return 'after' in where ? seatAfter(doc, at.id) : seatBefore(doc, at.id)
+  const seat = 'after' in where ? seatAfter(doc, behindContents(doc, at.id)) : seatBefore(doc, at.id)
+  return isRefusal(seat) ? seat : whyNoPlaceBehind(doc, seat.after) ?? seat
 }
-const isBlock = (e: Element): boolean => e.name === 'w:p' || e.name === 'w:tbl' || e.name === 'w:sdt' || e.name === 'w:customXml'
+const wraps: ReadonlySet<string> = new Set(['w:sdt', 'w:sdtContent', 'w:customXml']), rowsOrWords: ReadonlySet<string> = new Set(['w:tbl', 'w:tr', 'w:p'])
+const isBlock = (e: Element, at: number, path: readonly Element[]): boolean => e.name === 'w:p' || e.name === 'w:tbl' || ((e.name === 'w:sdt' || e.name === 'w:customXml') && !rowsOrWords.has(path.slice(0, at).findLast((x) => !wraps.has(x.name))?.name ?? ''))
 function parentOf(doc: DocReader, id: BlockId): { readonly inside: BlockId; readonly children: readonly Element[]; readonly id: BlockId } | Invalid {
   const story = doc.storyOf(id), path = story?.pathTo(id) ?? [], at = path.findLastIndex(isBlock), block = path[at], above = path[at - 1], own = block === undefined ? undefined : idOf(block)
   if (story === undefined || block === undefined || own === undefined) return refuse('invalid', 'Nothing can be put beside that. Name a paragraph or a table')
   const inside = above === undefined ? story.id : idOf(above)
   return inside === undefined ? refuse('invalid', 'Nothing can be put beside that') : { inside, children: above === undefined ? story.blocks : elementsOf(above), id: own }
+}
+function behindContents(doc: DocReader, id: BlockId): BlockId {
+  const holder = followedContents(doc).find((c) => c.paragraphs.at(-1) === id)?.holder, control = holder?.name !== 'w:sdtContent' || idOf(elementsOf(holder).at(-1) ?? holder) !== id ? undefined : doc.storyOf(id)?.pathTo(id).at(-3)
+  return (control === undefined ? undefined : idOf(control)) ?? id
 }
 export function seatAfter(doc: DocReader, id: BlockId): Seat | Invalid {
   const parent = parentOf(doc, id)

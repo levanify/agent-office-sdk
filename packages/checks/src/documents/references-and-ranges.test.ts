@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { contextFrom, did, type OpenDocument } from './sample-document.ts'
 import { documentWith } from './tracked-document.ts'
 import { inBothOrders, linesOf, startWith, type Met } from './two-authors.ts'
+import { unlikePairs } from './unlike-pairs.ts'
 
 const lines = (...texts: readonly string[]): RawEdit => ({ edit: 'insertBlocks', where: 'start', blocks: texts.map((paragraph) => ({ paragraph })) })
 const open = (start: Uint8Array): OpenDocument => new OpenArtifact<DocReader, Doc>(doc, start)
@@ -26,6 +27,13 @@ describe('references to other places of a document', () => {
     expect(linesOf(open(start)).slice(0, 2)).toEqual(['Rate 10', 'See: Rate 10'])
     const met = inBothOrders(start, [set('paragraph 1', '25', { from: 5, to: 7 })], [set('paragraph 2', 'Read', { from: 0, to: 3 })])
     expect(met.map(ended).map((l) => l.slice(0, 2))).toEqual([['Rate 25', 'Read: Rate 25'], ['Rate 25', 'Read: Rate 25']])
+  })
+  it.each([['a column break', [{ edit: 'insertBreak', where: 'start', kind: 'column' }]], ['a line break', [lines('One\vTwo')]], ['a tab', [lines('One\tTwo')]]] as const)('W09 shows %s of another paragraph, also when somebody else formats the reference meanwhile', (_what, edits) => {
+    const start = startWith([...edits, { edit: 'insertBlocks', where: { after: 'paragraph 1' }, blocks: [{ paragraph: 'See: ' }] }, refers('paragraph 2', 'paragraph 1')])
+    expect(unlikePairs(start, [set('paragraph 1', ' more', { from: 1, to: 1 })], [{ edit: 'setTextStyle', at: 'paragraph 2', part: { from: 0, to: 2 }, style: { bold: true } }])).toEqual([])
+    const file = open(start), shown = linesOf(file)
+    did(file, [{ edit: 'setTextStyle', at: 'paragraph 2', part: { from: 0, to: 2 }, style: { bold: true } }], contextFrom('s'))
+    expect(linesOf(file)).toEqual(shown)
   })
   it('W09 follows references to references, in any order', () => {
     for (const order of [[1, 2, 3, 4], [4, 3, 2, 1], [2, 4, 1, 3]]) {

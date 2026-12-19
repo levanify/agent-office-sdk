@@ -1,4 +1,5 @@
-import { doc, readDocument, writeDocument } from '@office/doc'
+import { isRefusal } from '@office/core'
+import { doc, readOffice, writeDocument } from '@office/doc'
 import { checkPackage, OfficePackage } from '@office/ooxml'
 import { startOf, startsOfOne, startsOfTwo, startsWithContents } from '../documents/chain-starts.ts'
 import { runChain } from '../documents/run-chain.ts'
@@ -10,7 +11,7 @@ const one = (startsFor: () => readonly Uint8Array[]) => (): Opened => { const st
 const two = (kind: Kind, startsFor = startsOfTwo) => (): Opened => { const starts = startsFor(); return { play: (turns, { seed, length }) => { const { wrong, ...counts } = runTwoAuthors(turns, length, startOf(starts, seed), kind); return { wrong, counts } } } }
 const earlier = (kind: Kind, startsFor = startsOfTwo) => (): Opened => { const starts = startsFor(); return { play: (turns, { seed, length }) => { const { wrong, ...counts } = runEarlierUndone(turns, length, startOf(starts, seed), kind); return { wrong, counts } } } }
 const office = (): Opened => {
-  const files = new OfficeFiles('docx', (bytes, title) => { const { doc: opened, notes } = readDocument(bytes, title); return { start: doc.save(opened), known: new Set([...notes, ...checkPackage(OfficePackage.open(writeDocument(opened, { copy: 'full' }).bytes)).map((f) => JSON.stringify(f))]) } })
+  const files = new OfficeFiles('docx', (bytes, title) => { const arrived = readOffice(bytes, title); if (isRefusal(arrived)) return undefined; return { start: arrived.snapshot, known: new Set([...arrived.notes, ...checkPackage(OfficePackage.open(writeDocument(doc.open(arrived.snapshot), { copy: 'full' }).bytes)).map((f) => JSON.stringify(f))]) } })
   return { play: (turns, { seed, length }) => {
     const { name, opened: { start, known } } = files.for(seed)
     turns.say(name)

@@ -23,7 +23,11 @@ const chartType = 'application/vnd.openxmlformats-officedocument.drawingml.chart
 type Beside = (typeof beside)[keyof typeof beside]
 const amount = (n: number): Amount => Amount.parse(n)
 const pointing = (chart: Element, what: Beside, id: string): Element => withChildren(chart, chart.children.map((c) => (isElement(c) && c.name === what.element ? withAttributes(c, { 'r:id': id }) : c)))
-const xmlBytes = (e: Element): Uint8Array => bytesOfText(writeXml(e))
+function namesSaidOnce(e: Element, known: Element['attributes'] = {}): Element {
+  const own = Object.entries(e.attributes).filter(([name, uri]) => !name.startsWith('xmlns') || known[name] !== uri), scope = { ...known, ...Object.fromEntries(own.filter(([name]) => name.startsWith('xmlns'))) }
+  return { ...e, attributes: Object.fromEntries(own), children: e.children.map((c) => (isElement(c) ? namesSaidOnce(c, scope) : c)) }
+}
+const xmlBytes = (e: Element): Uint8Array => bytesOfText(writeXml(namesSaidOnce(e)))
 
 interface Placed { readonly block: BlockId; readonly paragraph: Element; readonly picture: Picture; readonly story: string; readonly relation: Relation | undefined }
 function placedAt(doc: DocReader, at: string): Placed | undefined {

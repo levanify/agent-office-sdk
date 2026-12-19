@@ -1,7 +1,7 @@
 import { isRefusal, refuse } from '@office/core'
 import { child, element, type Element } from '@office/ooxml'
 import { bookmarkOn, wholeOfParagraph } from './bookmarks.ts'
-import { contentsThere } from './contents-lines.ts'
+import { contentsThere, inField, leadsTo, marksAround } from './contents-lines.ts'
 import type { DocReader } from './doc.ts'
 import { drawnWords } from './drawn-words.ts'
 import { fieldRuns } from './field-results.ts'
@@ -9,9 +9,10 @@ import { fieldsIn, readContentsCode, type ContentsChoice, type LongField } from 
 import type { BlockId } from './ids.ts'
 import type { Making } from './making.ts'
 import { roomAt } from './measures.ts'
+import { bookmarksOf } from './reference-numbers.ts'
 import { found, type Invalid } from './targets.ts'
 import { runOf } from './text-changes.ts'
-import { setting, twips, valueOf, withId } from './tree.ts'
+import { idOf, setting, twips, valueOf, withId } from './tree.ts'
 
 export interface Entry { readonly block: BlockId; readonly level: number; readonly label: string; readonly text: string }
 export const listsStyleOf = (doc: DocReader, code: string, p: Element): boolean => { const name = (doc.formatting.sheet.style(valueOf(child(p, 'w:pPr'), 'w:pStyle'))?.name ?? '').toLowerCase(); return readContentsCode(code).styles.some(([listed]) => listed.toLowerCase() === name) }
@@ -24,19 +25,33 @@ export function entriesFor(doc: DocReader, choice: ContentsChoice): readonly Ent
     return level === undefined || text === '' ? [] : [{ block: b.id, level, label: doc.label(b.id)?.text ?? '', text }]
   })
 }
-export interface ContentsPlan { readonly code: string; readonly choice: ContentsChoice; readonly near: BlockId | null; readonly first: BlockId }
+export interface ContentsPlan { readonly code: string; readonly choice: ContentsChoice; readonly near: BlockId | null; readonly first: BlockId; readonly was?: readonly Element[] }
 export const contentsCode = (from: number, to: number): string => `TOC \\o "${from}-${to}" \\h \\z \\u`
 const mark = (kind: string, dirty = false): Element => element('w:r', {}, [element('w:fldChar', { 'w:fldCharType': kind, 'w:dirty': dirty ? 'true' : undefined })])
-export function contentsParagraphs(making: Making, { code, choice, near, first }: ContentsPlan): readonly Element[] {
-  const { doc } = making, entries = entriesFor(doc, choice), width = roomAt(doc, near).width
+export const marksOn = (p: Element | undefined): readonly string[] => (p === undefined ? [] : bookmarksOf(p).flatMap(([kind, , name]) => (kind === 'start' ? [name] : [])))
+export const emptyLine = (style: string | undefined): Element => element('w:p', {}, [element('w:pPr', {}, [style === undefined ? undefined : setting('w:pStyle', style)]), runOf('There are no headings yet', undefined)])
+function linesKept(doc: DocReader, was: readonly Element[], entries: readonly Entry[]): ReadonlyMap<BlockId, Element> {
+  const homes = new Map(entries.flatMap(({ block }, i) => { return marksOn(doc.find(block)).map((name) => [name, i] as const) })), kept = new Map<BlockId, Element>()
+  let last = -1
+  for (const p of was) {
+    const at = homes.get(leadsTo(p) ?? ''), block = at === undefined ? undefined : entries[at]?.block
+    if (at === undefined || at <= last || block === undefined) continue
+    kept.set(block, p)
+    last = at
+  }
+  return kept
+}
+export function contentsParagraphs(making: Making, { code, choice, near, first, was = [] }: ContentsPlan): readonly Element[] {
+  const { doc } = making, entries = entriesFor(doc, choice), width = roomAt(doc, near).width, lineOf = linesKept(doc, was, entries), isFree = [...lineOf.values()].every((p) => idOf(p) !== first)
   const opening = [mark('begin', true), element('w:r', {}, [element('w:instrText', { 'xml:space': 'preserve' }, [` ${code} `])]), mark('separate')], style = (level: number): string => making.standard(`TOC${Math.min(6, level)}`)
-  if (entries.length === 0) return [withId(element('w:p', {}, [element('w:pPr', {}, [setting('w:pStyle', style(1))]), ...opening, runOf('There are no headings yet', undefined), mark('end')]), first)]
-  return entries.map((entry, i) => {
+  if (entries.length === 0) return inField(opening, [withId(emptyLine(style(1)), first)], [mark('end')])
+  return inField(opening, entries.map((entry, i) => {
     const p = doc.find(entry.block), name = p === undefined ? '' : bookmarkOn(making, entry.block, wholeOfParagraph(p), '_Toc'), start = 14 * (entry.level - 1)
     const tabs = element('w:tabs', {}, [...(entry.label === '' ? [] : [element('w:tab', { 'w:val': 'left', 'w:pos': twips(start + 14 + 8 * entry.level) })]), element('w:tab', { 'w:val': 'right', 'w:leader': 'dot', 'w:pos': twips(width) })])
     const link = element('w:hyperlink', { 'w:anchor': name, 'w:history': '1' }, [runOf(`${entry.label === '' ? '' : `${entry.label}\t`}${entry.text}\t`, undefined), ...fieldRuns(`PAGEREF ${name} \\h`, '?', undefined, true)])
-    return withId(element('w:p', {}, [element('w:pPr', {}, [setting('w:pStyle', style(entry.level)), tabs]), ...(i === 0 ? opening : []), link, ...(i === entries.length - 1 ? [mark('end')] : [])]), i === 0 ? first : making.block())
-  })
+    const own = lineOf.get(entry.block), { start: opens, end: closes } = marksAround(own)
+    return withId(element('w:p', {}, [element('w:pPr', {}, [setting('w:pStyle', style(entry.level)), tabs]), ...opens, link, ...closes]), (own === undefined ? undefined : idOf(own)) ?? (i === 0 && isFree ? first : making.block()))
+  }), [mark('end')])
 }
 export interface ContentsThere { readonly field: LongField; readonly paragraphs: readonly Element[] }
 export function contentsIn(doc: DocReader): readonly ContentsThere[] {

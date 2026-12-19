@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { isRefusal, OpenArtifact, type RawEdit } from '@office/core'
 import { chartsRead, doc, documentPages, links, openSnapshot, read, readDocument, saveSnapshot, snapshotFor, writeDocument, type Doc, type DocReader } from '@office/doc'
 import { chartSays, loadFonts, openChart, type ChartFiles, type ChartSays, type FontBook, type Instruction } from '@office/draw'
-import { OfficePackage, writeXml } from '@office/ooxml'
+import { bytesOfText, OfficePackage, writeXml } from '@office/ooxml'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { contextFrom, did, sampleDocument, settling } from './sample-document.ts'
 
@@ -60,6 +60,14 @@ describe('charts in documents', () => {
     file.takeBack(recorded)
     expect(file.save()).toEqual(before)
     expect(drawn(file.reader)).toContain('Devices')
+  })
+  it('H09 takes back a series exactly when the chart names its extensions once, at its beginning', () => {
+    const pack = OfficePackage.open(writeDocument(withChart().reader, { copy: 'full' }).bytes), path = pack.paths.find((at) => /charts\/chart[^/]*\.xml$/.test(at)) ?? '', mc = 'http://schemas.openxmlformats.org/markup-compatibility/2006', c14 = 'http://schemas.microsoft.com/office/drawing/2007/8/2/chart'
+    pack.setBytes(path, bytesOfText((pack.text(path) ?? '').replace('<c:chartSpace ', `<c:chartSpace xmlns:mc="${mc}" xmlns:c14="${c14}" `).replace('<c:chart>', '<mc:AlternateContent><mc:Choice Requires="c14"><c14:style val="102"/></mc:Choice><mc:Fallback><c:style val="2"/></mc:Fallback></mc:AlternateContent><c:chart>')))
+    const file = opened(saveSnapshot(readDocument(pack.save(), 'Up').doc)), before = file.save(), recorded = did(file, [{ edit: 'removeSeries', chart: 'chart 1', series: 'Devices' }], contextFrom('d'))
+    expect(says(file.reader).columns).toEqual(['Label', 'Cloud'])
+    file.takeBack(recorded)
+    expect(file.save()).toEqual(before)
   })
   it('H01 stands in a cell of a table and before a block, and keeps a size that was asked for', () => {
     const file = withChart({ before: 'table 1' }, { width: 300, height: 120 })

@@ -5,6 +5,7 @@ import { chartsRead } from './charts.ts'
 import { contentsThere } from './contents-lines.ts'
 import { listsStyleOf } from './contents.ts'
 import type { DocReader } from './doc.ts'
+import type { BlockId } from './ids.ts'
 import { bookmarkPlace, bookmarksUsed, lostAndMade } from './lost-contents.ts'
 import { afterNow } from './neighbours.ts'
 import { gapPlace, holderOf, madePlace, partPlace, slotPlace, titlePlace } from './places.ts'
@@ -19,12 +20,14 @@ type Made = ReadonlySet<string>
 const edges: ReadonlySet<string> = new Set(['w:hdr', 'w:ftr'])
 
 function intoGap(doc: DocReader, step: Placing, made: Made): readonly Touch[] {
-  const { inside } = step, after = step.after !== null && made.has(step.after) ? step.after : afterNow(doc, step) ?? step.after, story = doc.storyOf(inside), joins: readonly Touch[] = story === undefined || story.container.name === 'w:footnotes' ? [] : [{ joins: gapPlace(inside, after) }]
+  const { inside } = step, after = step.after !== null && made.has(step.after) ? step.after : afterNow(doc, step) ?? step.after, story = doc.storyOf(inside), joins: readonly Touch[] = story === undefined || (inside === story.id && story.container.name === 'w:footnotes') ? [] : [{ joins: gapPlace(inside, after) }]
   if (inside !== story?.id) return [{ uses: placeFrom(`${doc.placeOf(inside)}/order`), what: 'content' }, { uses: doc.placeOf(inside), what: 'existence' }, ...joins]
-  if (step.kind === 'move') return joins
+  const edge: readonly Touch[] = story.path === doc.main ? [] : [{ uses: doc.placeOf(inside), what: 'existence' }]
+  if (step.kind === 'move') return [...edge, ...joins]
   const { blocks } = story, at = after === null ? -1 : blocks.findIndex((b) => idOf(b) === after), next = blocks[at + 1], nextId = next === undefined ? undefined : idOf(next)
-  return [{ opens: [after === null || made.has(after) ? 'start' : doc.placeOf(after), nextId === undefined ? 'end' : doc.placeOf(nextId)] }, ...joins]
+  return [{ opens: [after === null || made.has(after) ? 'start' : doc.placeOf(after), nextId === undefined ? 'end' : doc.placeOf(nextId)] }, ...edge, ...joins]
 }
+function goesIn(old: Element, stays: ReadonlySet<string>): readonly BlockId[] { const id = idOf(old); return id !== undefined && !idsIn(old).some((own) => stays.has(own)) ? [id] : elementsOf(old).flatMap((e) => goesIn(e, stays)) }
 function makes(doc: DocReader, step: Step): readonly Touch[] {
   if (step.kind === 'put') return elementsOf(doc.treeOf(step)).flatMap((b) => idOf(b) ?? idsIn(b)[0] ?? []).map((id) => ({ writes: madePlace(id), what: 'existence' }))
   const story = step.kind === 'part' && step.part?.xml !== undefined ? doc.treeOf({ xml: step.part.xml }) : undefined, id = story === undefined || !edges.has(story.name) ? undefined : idOf(story)
@@ -32,7 +35,10 @@ function makes(doc: DocReader, step: Step): readonly Touch[] {
 }
 function touchesOfOne(doc: DocReader, step: Step, made: Made): readonly Touch[] {
   switch (step.kind) {
-    case 'instead': return made.has(step.of) ? [] : [{ writes: doc.placeOf(step.of), what: 'content' }]
+    case 'instead': {
+      const tree = doc.treeOf(step), now = doc.find(step.of), next = idOf(tree), becomes: readonly Touch[] = next === undefined || next === step.of ? [] : [{ writes: madePlace(next), what: 'existence' }]
+      return made.has(step.of) ? becomes : [{ writes: doc.placeOf(step.of), what: becomes.length === 0 ? 'content' : 'existence' }, ...becomes, ...(now === undefined || now.name === 'w:p' || becomes.length > 0 ? [] : goesIn(now, new Set(idsIn(tree))).map((id): Touch => ({ writes: doc.placeOf(id), what: 'existence' })))]
+    }
     case 'take': return step.ids.filter((id) => !made.has(id)).map((id) => ({ writes: doc.placeOf(id), what: 'existence' }))
     case 'move': return [
       ...step.ids.filter((id) => !made.has(id)).flatMap((id): readonly Touch[] => [{ writes: doc.placeOf(id), what: 'format' }, { joins: gapPlace(holderOf(doc, id), id) }]),
@@ -75,9 +81,10 @@ const contentsPlace = 'contents'
 function contentsTouched(doc: DocReader, steps: readonly Step[]): readonly Touch[] {
   const there = contentsThere(doc)
   if (there.length === 0) return []
-  const inside = new Set(there.flatMap((c) => c.paragraphs).map(idOf)), last = new Set(there.map((c) => c.paragraphs.at(-1)).map((p) => (p === undefined ? undefined : idOf(p)))), levelOf = (p: Element): boolean => doc.formatting.paragraph(p).outline !== undefined || there.some((c) => listsStyleOf(doc, c.code, p))
-  const written = steps.flatMap((s) => (s.kind === 'instead' ? [s.of] : s.kind === 'take' || s.kind === 'move' ? s.ids : s.kind === 'put' && s.after !== null && !last.has(s.after) ? [s.after] : [])).filter((id) => inside.has(id))
-  const rests = steps.some((s) => (s.kind === 'slot' ? /^w:(style|num|abstractNum)\//.test(s.key) : [...(s.kind === 'instead' ? [doc.treeOf(s), doc.find(s.of)] : s.kind === 'put' ? elementsOf(doc.treeOf(s)) : s.kind === 'take' || s.kind === 'move' ? s.ids.map((id) => doc.find(id)) : [])].some((e) => e !== undefined && doc.paragraphsOf(e).some(levelOf))))
+  const inside = new Set(there.flatMap((c) => c.paragraphs).map(idOf)), levelOf = (p: Element): boolean => doc.formatting.paragraph(p).outline !== undefined || there.some((c) => listsStyleOf(doc, c.code, p))
+  const written = steps.flatMap((s) => [...(s.kind === 'instead' ? [s.of] : s.kind === 'take' || s.kind === 'move' ? s.ids : []), ...((s.kind === 'put' || s.kind === 'move') && s.after !== null ? [s.after] : [])]).filter((id) => inside.has(id))
+  const listOf = (p: Element | undefined): string => JSON.stringify(p === undefined ? undefined : doc.formatting.paragraph(p).list), counts = (p: Element): boolean => levelOf(p) || doc.formatting.paragraph(p).list !== undefined
+  const rests = steps.some((s) => s.kind === 'instead' && doc.find(s.of)?.name === 'w:p' && listOf(doc.find(s.of)) !== listOf(doc.treeOf(s))) || steps.some((s) => (s.kind === 'slot' ? /^w:(style|num|abstractNum)\//.test(s.key) : [...(s.kind === 'instead' ? [doc.treeOf(s), doc.find(s.of)] : s.kind === 'put' ? elementsOf(doc.treeOf(s)) : s.kind === 'take' || s.kind === 'move' ? s.ids.map((id) => doc.find(id)) : [])].some((e) => e !== undefined && doc.paragraphsOf(e).some(s.kind === 'instead' ? levelOf : counts))))
   return [...written.map((id): Touch => ({ writes: placeFrom(`${contentsPlace}/${id}`), what: 'meaning' })), ...(rests ? [{ uses: placeFrom(contentsPlace), what: 'meaning' } as const] : [])]
 }
 export function touchesOf(doc: DocReader, { steps }: Steps): NonEmpty<Touch> {

@@ -53,7 +53,7 @@ import type { Doc, DocReader } from './model/doc.ts'
 import { SettledBlocks } from './model/reference-numbers.ts'
 
 const newCharts = () => [
-  editThrough(addChart, inCharts, { where: { after: 'paragraph 3' }, kind: 'column', title: 'Revenue grew every year', data: { labels: ['2024', '2025'], series: [{ name: 'Revenue', values: [112, 131] }] } }),
+  editThrough(addChart, inCharts, { where: 'end', kind: 'column', title: 'Revenue grew every year', data: { labels: ['2024', '2025'], series: [{ name: 'Revenue', values: [112, 131] }] } }),
   editThrough(copyChart, inCharts, { chart: 'chart 1', where: 'end' }),
 ] as const
 export const doc = defineType<DocReader, Doc>()({

@@ -15,8 +15,7 @@ export function reached(parts: ReadonlyMap<string, Part>): ReadonlySet<string> {
   for (const path of seen) for (const r of parts.get(path)?.relations ?? []) if (!r.external && parts.has(r.target)) seen.add(r.target)
   return seen
 }
-export function pruned(parts: ReadonlyMap<string, Part>, changed: ReadonlySet<string>): ReadonlyMap<string, Part> {
-  const before = reached(parts)
+export function pruned(parts: ReadonlyMap<string, Part>, changed: ReadonlySet<string>, before = reached(parts)): ReadonlyMap<string, Part> {
   const next = new Map([...parts].map(([path, part]): readonly [string, Part] => {
     if (!changed.has(path) || path === '' || part.relations.length === 0) return [path, part]
     const used = usedIn(part), relations = part.relations.filter((r) => !named.has(kindOf(r)) || used(r.id))

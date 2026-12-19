@@ -23,6 +23,10 @@ export const linkPlace = (doc: DocReader, block: BlockId, id: string): Place => 
 
 const within = (outer: readonly string[], inner: readonly string[]): boolean => outer.length <= inner.length && outer.every((p, i) => p === inner[i])
 const holds = ([kind, id = '']: readonly string[], place: readonly string[]): boolean => kind === 'made' && place[0] !== 'gap' && place.includes(id)
+function stands(outer: readonly string[], inner: readonly string[]): boolean {
+  const own = readBlockId(outer[0]) === undefined || readBlockId(inner[0]) === undefined ? -1 : outer.findLastIndex((p) => readBlockId(p) !== undefined), at = own < 0 ? -1 : inner.indexOf(outer[own] ?? '')
+  return own < 0 ? within(outer, inner) : at >= 0 && within(outer.slice(own), inner.slice(at))
+}
 function rooted(doc: DocReader, place: Place): readonly string[] {
   const [first = '', ...rest] = placesIn(place), id = readBlockId(first.split(':')[0])
   if (id === undefined) return [first, ...rest]
@@ -30,7 +34,7 @@ function rooted(doc: DocReader, place: Place): readonly string[] {
 }
 export function overlapping(doc: DocReader, a: Place | Gap, b: Place): boolean {
   const there = rooted(doc, b)
-  if (typeof a === 'string') { const here = rooted(doc, a); return within(here, there) || within(there, here) || holds(here, there) || holds(there, here) }
+  if (typeof a === 'string') { const here = rooted(doc, a); return stands(here, there) || stands(there, here) || holds(here, there) || holds(there, here) }
   const [from, to] = a, top = readBlockId(there[0]), at = top === undefined ? undefined : doc.blockAt(top)
   const edge = (p: string, otherwise: number): number | undefined => { const id = readBlockId(placesIn(placeFrom(p))[0]); return id === undefined ? otherwise : doc.blockAt(id) }
   const first = from === 'start' ? -1 : edge(from, -1), last = to === 'end' ? doc.blocks.length : edge(to, doc.blocks.length)

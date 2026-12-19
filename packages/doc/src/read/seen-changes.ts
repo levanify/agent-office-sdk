@@ -119,7 +119,7 @@ export function seenChanges(recorded: Recorded, before: ShownDoc, after: ShownDo
     blocks.push(...found.blocks)
     last.unshift(...found.last)
   }
-  const steps: Step[] = [...first.filter((s) => s.kind === 'part'), ...first.filter((s) => s.kind !== 'part'), ...blocks, ...last.filter((s) => s.kind !== 'part'), ...last.filter((s) => s.kind === 'part')]
+  const steps: Step[] = [...first.filter((s) => s.kind === 'part'), ...first.filter((s) => s.kind !== 'part'), ...blocks.filter((s) => s.kind === 'take'), ...blocks.filter((s) => s.kind !== 'take'), ...last.filter((s) => s.kind !== 'part'), ...last.filter((s) => s.kind === 'part')]
   if (before.doc.title !== after.doc.title) steps.push({ kind: 'title', title: UserText.parse(after.doc.title) })
   const changed = new Set(blocks.flatMap((s) => (s.kind === 'instead' ? [s.of] : s.kind === 'take' ? s.ids : s.kind === 'put' ? idsOf(elementsOf(after.doc.treeOf(s))) : []))), margin = marginCompared(before.doc, after.doc, changed)
   steps.push(...margin.steps)

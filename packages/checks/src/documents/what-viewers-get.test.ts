@@ -4,7 +4,7 @@ import { everyElement } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
 import { everythingReached } from './everything-reached.ts'
 import { viewerDiffers } from './run-edits.ts'
-import { contextFrom, did, type OpenDocument } from './sample-document.ts'
+import { contextFrom, did, settling, type OpenDocument } from './sample-document.ts'
 import { documentWith } from './tracked-document.ts'
 
 const request = contextFrom('r')
@@ -43,6 +43,14 @@ describe('what a viewer of a document can reach', () => {
     const file = from(`${body}${p(run('Last'))}`)
     for (const role of everyone) expect(shows(file, role)).toBe(false)
     expect(file.reader.blocks.length).toBe(openSnapshot(snapshotFor(file.reader, 'viewer')).blocks.length)
+  })
+  it('P11 shows a viewer each block where it is after a move into, out of and inside a content control', () => {
+    const start = from(`${p(run('A'))}<w:sdt><w:sdtPr><w:id w:val="17"/></w:sdtPr><w:sdtContent>${p(run('B'))}${p(run('C'))}</w:sdtContent></w:sdt>${p(run('D'))}${p(run('E'))}`), before = start.save(), names = [1, 2, 3, 4, 5].map((n) => `paragraph ${n}`)
+    const wrong = names.flatMap((block) => names.flatMap((beside) => [{ before: beside }, { after: beside }]).flatMap((where) => {
+      const file = new OpenArtifact<DocReader, Doc>(doc, before), made = file.request([{ edit: 'moveBlocks', blocks: [block], where }], request, settling)
+      return 'refusal' in made ? [] : (['viewer', 'commenter'] as const).filter((role) => viewerDiffers(doc.open(before), file.reader, changeFor(made, role, file.reader), role) !== undefined).map((role) => `${role}: ${block} ${JSON.stringify(where)}`)
+    }))
+    expect(wrong).toEqual([])
   })
   it('P11 forgets a header that was replaced and a footnote that was taken out', () => {
     const file = from(p(run('ABC')) + p(run('Last')))

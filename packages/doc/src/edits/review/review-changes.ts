@@ -27,7 +27,7 @@ export const reviewChanges = defineEdit<DocReader, Doc>()({
     const chosen = new Set([...wanted, ...all.filter((c) => moves.has(moveOf(c) ?? ''))].map((c) => c.element)), judge: Judge = (e) => (chosen.has(e) ? (input.accept ? 'accept' : 'reject') : undefined)
     if (chosen.size === 0) return refuse('invalid', input.by === undefined ? 'There are no tracked changes there' : `There are no changes by ${input.by} there`)
     const ended = new Set(all.flatMap((c) => (c.move !== undefined && moves.has(moveOf(c) ?? '') ? [c.move] : [])))
-    return making.steps(doc.stories.flatMap((story) => {
+    return making.alsoInContents(doc.stories.flatMap((story) => {
       const before = story.blocks, after = elementsOf({ name: 'x', attributes: {}, children: withoutMoves(settledBlocks(before, judge), ended) })
       return stepsBetween(doc, before, after)
     }), chosen.size)

@@ -1,25 +1,30 @@
 import type { RawEdit, Recorded } from '@office/core'
 import { doc, readDocument, writeDocument } from '@office/doc'
-import { checkPackage, elementsOf, OfficePackage, withChildren, writeXml, type Element } from '@office/ooxml'
+import { checkPackage, elementsOf, everyElement, OfficePackage, withChildren, writeXml, type Element } from '@office/ooxml'
 import { turnsFrom, type Turns } from '../long-runs/turns.ts'
 import { RandomEdits } from './random-edits.ts'
 import { EditsAcrossParts, type EditSource } from './edits-across-parts.ts'
 import { leftUnsaid } from './said-and-done.ts'
 import { contentsStand, withoutContents, writesLines } from './contents-stand.ts'
+import { numbersStand, withoutNumbers } from './numbers-stand.ts'
 import { contextFrom, openedFrom, settling, type OpenDocument } from './sample-document.ts'
 import { after, type Met } from './two-authors.ts'
 
 export interface TwoRan { readonly both: number; readonly clashed: number; readonly undone: number; readonly kept: number; readonly wrong: string | undefined }
 interface Seen { readonly part: string; readonly said: string }
-const gathered = /\/(styles|numbering|settings|footnotes|endnotes)\.xml$/, opened = openedFrom
-const inOneOrder = (path: string, tree: Element, alsoBlocks: boolean): Element => (gathered.test(path) || (alsoBlocks && tree.name === 'w:body') ? withChildren(tree, elementsOf(tree).toSorted((a, b) => (writeXml(a, false) < writeXml(b, false) ? -1 : 1))) : alsoBlocks && tree.name === 'w:document' ? withChildren(tree, elementsOf(tree).map((e) => inOneOrder(path, e, true))) : tree)
+const places: ReadonlySet<string> = new Set(['w:body', 'w:hdr', 'w:ftr', 'w:footnote', 'w:endnote', 'w:tc', 'w:sdtContent']), gathered = /\/(styles|numbering|settings|footnotes|endnotes)\.xml$/, opened = openedFrom
+const sorted = (e: Element): Element => withChildren(e, elementsOf(e).toSorted((a, b) => (writeXml(a, false) < writeXml(b, false) ? -1 : 1)))
+const blocksSorted = (e: Element): Element => { if (e.name === 'w:p') return e
+  const inner = withChildren(e, e.children.map((c) => (typeof c === 'string' ? c : blocksSorted(c)))); return places.has(e.name) ? sorted(inner) : inner }
+const inOneOrder = (path: string, tree: Element, alsoBlocks: boolean): Element => { const same = alsoBlocks ? blocksSorted(tree) : tree; return gathered.test(path) ? sorted(same) : same }
 const listed = (all: readonly unknown[]): string => all.map((x) => JSON.stringify(x)).toSorted((a, b) => (a < b ? -1 : 1)).join('\n')
-const seenIn = ({ reader }: OpenDocument, anyOrder: boolean): readonly Seen[] => [
+const orderOf = ({ reader }: OpenDocument): string => reader.stories.flatMap((s) => [...everyElement(withoutContents(s.container))].flatMap((e) => e.attributes['k'] ?? [])).join()
+const seenIn = ({ reader }: OpenDocument, anyOrder: boolean, numbers = true): readonly Seen[] => [
   { part: 'title', said: reader.title }, { part: 'margin', said: [reader.margin.links, reader.margin.sources, reader.margin.comments.map((c) => ({ ...c, at: c.at.split(':')[0] }))].map(listed).join('\n') },
-  ...reader.paths.toSorted((a, b) => (a < b ? -1 : 1)).map((path): Seen => { const tree = reader.tree(path); return { part: path, said: `${listed(reader.part(path)?.relations ?? [])}\n${tree === undefined ? '' : writeXml(inOneOrder(path, anyOrder ? withoutContents(tree) : tree, anyOrder), false)}` } }),
+  ...reader.paths.toSorted((a, b) => (a < b ? -1 : 1)).map((path): Seen => { const tree = reader.tree(path); return { part: path, said: `${listed(reader.part(path)?.relations ?? [])}\n${tree === undefined ? '' : writeXml(inOneOrder(path, anyOrder ? withoutContents(numbers ? tree : withoutNumbers(tree)) : tree, anyOrder), false)}` } }),
 ]
 export function whereTheyDiffer(a: OpenDocument, b: OpenDocument, anyOrder = false): string | undefined {
-  const one = seenIn(a, anyOrder), two = seenIn(b, anyOrder), found = one.find((s) => two.find((t) => t.part === s.part)?.said !== s.said) ?? two.find((t) => !one.some((s) => s.part === t.part))
+  const numbers = !anyOrder || orderOf(a) === orderOf(b), one = seenIn(a, anyOrder, numbers), two = seenIn(b, anyOrder, numbers), found = one.find((s) => two.find((t) => t.part === s.part)?.said !== s.said) ?? two.find((t) => !one.some((s) => s.part === t.part))
   if (found === undefined) return undefined
   const left = one.find((s) => s.part === found.part)?.said ?? 'nothing', right = two.find((t) => t.part === found.part)?.said ?? 'nothing'
   let i = 0
@@ -49,7 +54,8 @@ export function runTwoAuthors(from: Turns | number, length: number, start: Uint8
     if (silent !== undefined) return wrong(silent)
     const one: Met = after(last, mine, theirs), other: Met = after(last, theirs, mine)
     if (one.kind !== 'both' || other.kind !== 'both') {
-      const goneUnderIt = edits.some((e) => e.edit === 'addComment') && [one, other].some((m) => m.kind === 'refused' && m.reason === 'changed_since')
+      const onLine = [mine, theirs].some((m, i) => edits[i]?.edit === 'addComment' && writesLines(opened(last), m))
+      const goneUnderIt = edits.some((e) => e.edit === 'addComment') && [one, other].some((m) => m.kind === 'refused' && (m.reason === 'changed_since' || (onLine && m.reason === 'deleted')))
       if ((one.kind === 'both' || other.kind === 'both') && !goneUnderIt) return wrong(`In one order ${one.kind}${one.kind === 'refused' ? ` ${one.reason}` : ''}, in the other ${other.kind}${other.kind === 'refused' ? ` ${other.reason}` : ''}`)
       clashed++
       continue
@@ -65,6 +71,7 @@ export function runTwoAuthors(from: Turns | number, length: number, start: Uint8
     if (!back(changed, mine, one.second)) { kept++; continue }
     undone++
     const left = whereTheyDiffer(changed, theirsOnly, true), holes = faultsIn(changed)
+    if (numbersStand(theirsOnly) && !numbersStand(changed)) return wrong('After taking back the first, the numbers do not count on')
     if (left !== undefined) return wrong(`Taking back the first leaves something else than the second alone. ${left}`)
     if (stood && contentsStand(changed) === false) return wrong('After taking back the first, the table of contents does not say what the headings say')
     if (holes !== undefined) return wrong(`Taking back the first leaves faults: ${holes}`)
@@ -73,7 +80,8 @@ export function runTwoAuthors(from: Turns | number, length: number, start: Uint8
 }
 
 const usesOf = ({ touched }: Recorded, what: string): readonly string[] => touched.flatMap((t) => ('uses' in t && t.what === what ? [t.uses] : []))
-const standsOn = (later: Recorded, earlier: Recorded): boolean => { const brought = new Set(usesOf(earlier, 'content')); return usesOf(later, 'existence').some((place) => brought.has(place)) }
+const stylesMade = ({ touched }: Recorded, before: Uint8Array): readonly string[] => { const { sheet } = doc.open(before).formatting; return touched.flatMap((t) => ('writes' in t && t.writes.startsWith('style/') && sheet.style(t.writes.slice('style/'.length)) === undefined ? [t.writes] : [])) }
+const standsOn = (later: Recorded, earlier: Recorded, before: Uint8Array): boolean => { const brought = new Set<string>([...usesOf(earlier, 'content'), ...stylesMade(earlier, before)]); return usesOf(later, 'existence').some((place) => brought.has(place)) }
 
 export interface EarlierRan { readonly undone: number; readonly kept: number; readonly compared: number; readonly wrong: string | undefined }
 export function runEarlierUndone(from: Turns | number, length: number, start: Uint8Array, kind: Kind = 'usual'): EarlierRan {
@@ -90,9 +98,10 @@ export function runEarlierUndone(from: Turns | number, length: number, start: Ui
     const later = done.slice(i + 1), wrong = (why: string): EarlierRan => ({ undone, kept, compared, wrong: `${why}\n${done.slice(i).map((d) => JSON.stringify(d.edit)).join('\n')}` }), changed = opened(end)
     if (later.some((l) => changed.clashes(recorded.touched, l.recorded.touched)) || 'refusal' in changed.accept(recorded.undo, settling, {}, 'undo')) { kept++; continue }
     undone++
-    const faults = faultsIn(changed), without = opened(before), compares = !later.some((l) => standsOn(l.recorded, recorded)) && later.every((l) => !('refusal' in without.accept(l.recorded.edits, settling))), differs = compares ? whereTheyDiffer(changed, without, true) : undefined
+    const faults = faultsIn(changed), without = opened(before), compares = !later.some((l) => standsOn(l.recorded, recorded, before)) && later.every((l) => !('refusal' in without.accept(l.recorded.edits, settling))), differs = compares ? whereTheyDiffer(changed, without, true) : undefined
     if (faults !== undefined) return wrong(`Taking back an earlier change leaves faults: ${faults}`)
     if (compares) compared++
+    if (numbersStand(opened(end)) && !numbersStand(changed)) return wrong('After taking back an earlier change, the numbers do not count on')
     if (differs !== undefined) return wrong(`Taking back an earlier change leaves something else than the later ones alone. ${differs}`)
   }
   return { undone, kept, compared, wrong: undefined }

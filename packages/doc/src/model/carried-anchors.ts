@@ -66,11 +66,11 @@ export function anchorsCarried(doc: DocReader, step: CarryStep): readonly Anchor
     const spot = readSpot(at)
     if (spot?.block !== step.block) return []
     if (spot.inside !== undefined || spot.drawing !== undefined) { const seat = whole ? 0 : seatIn(doc, p, spot); return seat === undefined || seat < step.from || (!whole && seat >= step.to) ? [] : [{ of, at: writeSpot({ ...spot, block: step.into }) }] }
-    const words = spot.words?.was === step.was ? spot.words : whole ? { from: 0, to: text.length } : undefined
+    const words = spot.words?.was === step.was ? spot.words : whole && !(step.back === true && spot.words === undefined) ? { from: 0, to: text.length } : undefined
     return words === undefined || words.from < step.from || words.to > step.to ? [] : [{ of, at: next(words.from - step.from + step.at, words.to - step.from + step.at) }]
   })
 }
-export const carriedBack = ({ block, was, from, to, into, at, now }: CarryStep): CarryStep => ({ kind: 'carry', block: into, was: now, from: at, to: textOffset(at + to - from), into: block, at: from, now: was })
+export const carriedBack = ({ block, was, from, to, into, at, now, back }: CarryStep): CarryStep => ({ kind: 'carry', block: into, was: now, from: at, to: textOffset(at + to - from), into: block, at: from, now: was, ...(back === true ? {} : { back: true }) })
 
 interface TextBlock { readonly id: BlockId; readonly text: string }
 const textBlock = (doc: DocReader, e: Element): TextBlock | undefined => { const id = e.name === 'w:p' ? idOf(e) : undefined; return id === undefined ? undefined : { id, text: doc.inline(e).text } }
@@ -79,7 +79,7 @@ const sharedEnd = (a: string, b: string): number => { let i = 0; while (i < a.le
 const carry = (old: TextBlock, from: number, to: number, next: TextBlock, at: number): readonly CarryStep[] => (old.id === next.id || (from === to && old.text !== '') ? [] : [{ kind: 'carry', block: old.id, was: markOf(old.text), from: textOffset(from), to: textOffset(to), into: next.id, at: textOffset(at), now: markOf(next.text) }])
 function carriedIn(doc: DocReader, before: readonly Element[], after: readonly Element[]): readonly CarryStep[] {
   const old = before.flatMap((e) => textBlock(doc, e) ?? []), next = after.flatMap((e) => textBlock(doc, e) ?? []), [firstOld] = old, [firstNext] = next, lastOld = old.at(-1), lastNext = next.at(-1)
-  if (firstOld === undefined || firstNext === undefined || lastOld === undefined || lastNext === undefined || (old.length === 1 && next.length === 1)) return []
+  if (firstOld === undefined || firstNext === undefined || lastOld === undefined || lastNext === undefined || (old.length === 1 && next.length === 1) || (lastOld.text === '' && next.some((e) => e.id === lastOld.id))) return []
   const start = sharedStart(firstOld.text, firstNext.text), end = sharedEnd(lastOld.text, lastNext.text), most = old.length === 1 ? lastOld.text.length - start : next.length === 1 ? lastNext.text.length - start : end, back = Math.min(end, most)
   return [...carry(firstOld, 0, start, firstNext, 0), ...carry(lastOld, lastOld.text.length - back, lastOld.text.length, lastNext, lastNext.text.length - back)]
 }

@@ -128,7 +128,7 @@ class Running {
       asks.push(...outcome.asks)
       comments.push(...(outcome.comments ?? []))
     }
-    return { stored: making.steps(steps), asks, comments }
+    return { stored: making.alsoInContents(steps), asks, comments }
   }
   #anchor(all: readonly Anchored[]): void {
     const comments = all.flatMap(({ id, at }) => { const own = this.#file.reader.margin.comments.find((c) => c.id === id); return own === undefined ? [] : [{ id: own.id, to: { ...own, at: UserText.parse(at) } }] })

@@ -1,6 +1,6 @@
-import { child, element, everyElement, type Element } from '@office/ooxml'
-import { contentsThere, linesIn, paragraphsOf, type ContentsLines } from './contents-lines.ts'
-import { entriesFor, type Entry } from './contents.ts'
+import { child, childrenOf, element, everyElement, type Element } from '@office/ooxml'
+import { contentsThere, leadsTo, linesAlone, linesIn, marksAround, paragraphsOf, type ContentsLines } from './contents-lines.ts'
+import { emptyLine, entriesFor, marksOn, type Entry } from './contents.ts'
 import type { DocReader } from './doc.ts'
 import { fieldRuns, fieldSeats, saidBy } from './field-results.ts'
 import { readContentsCode } from './fields.ts'
@@ -16,7 +16,6 @@ import { idOf, sameTree, setting, twips, withId } from './tree.ts'
 interface Line extends Entry { readonly marks: readonly string[] }
 interface Listing { readonly code: string; readonly paragraphs: readonly Element[]; readonly lines: readonly Line[] }
 export type Contents = readonly Listing[]
-const marksOn = (p: Element | undefined): readonly string[] => (p === undefined ? [] : bookmarksOf(p).flatMap(([kind, , name]) => (kind === 'start' ? [name] : [])))
 export function contentsNow(doc: DocReader): Contents {
   const all = contentsThere(doc), byCode = new Map([...new Set(all.map((c) => c.code))].map((code) => [code, entriesFor(doc, readContentsCode(code)).map((e): Line => ({ ...e, marks: marksOn(doc.find(e.block)) }))]))
   return all.map((c) => ({ ...c, lines: byCode.get(c.code) ?? [] }))
@@ -27,10 +26,10 @@ function listedBefore(was: Contents, { code, paragraphs }: Listing): readonly Li
 }
 
 const sameLine = (a: Entry | undefined, b: Entry | undefined): boolean => a !== undefined && b !== undefined && a.block === b.block && a.level === b.level && a.label === b.label && a.text === b.text
-const sameLines = (a: readonly Entry[], b: readonly Entry[]): boolean => a.length === b.length && a.every((l, i) => sameLine(l, b[i]))
+const keepsMarks = (a: Line | undefined, b: Line): boolean => a === undefined || a.marks.every((m) => b.marks.includes(m))
+const sameLines = (a: readonly Line[], b: readonly Line[]): boolean => a.length === b.length && b.every((l, i) => sameLine(a[i], l) && keepsMarks(a[i], l))
 const wordsFor = ({ label, text }: Entry): string => (label === '' ? text : `${label}\t${text}`)
 const pageIn = (p: Element): string => { const seat = fieldSeats(p).find((f) => fieldName(f.code) === 'PAGEREF'); return seat === undefined ? '?' : saidBy(seat).trim() }
-const leadsTo = (p: Element): string | undefined => { const seat = fieldSeats(p).find((f) => fieldName(f.code) === 'PAGEREF'); return (seat === undefined ? undefined : fieldWords(seat.code)[1]) ?? [...everyElement(p)].find((e) => e.name === 'w:hyperlink')?.attributes['w:anchor'] }
 const wordsOn = (doc: DocReader, p: Element): string => doc.inline(p).pieces.filter((x) => x.field === undefined || fieldName(x.field.code) !== 'PAGEREF').map((x) => x.text).join('').replaceAll(/[^\S\t]+/g, ' ').trim()
 function homesOf(...all: readonly (readonly Line[])[]): ReadonlyMap<string, BlockId> { return new Map(all.flat().flatMap((l) => l.marks.map((m) => [m, l.block] as const))) }
 function oldLines({ lines }: ContentsLines, now: readonly Line[], was: readonly Line[] | undefined): ReadonlyMap<BlockId, Element> {
@@ -54,13 +53,15 @@ function settingsFor({ doc, shape, kinds, width }: Writing, entry: Entry, own: E
   const like = own !== undefined && kinds.get(own) === kindOf(entry) ? own : shape.lines.find((p) => kinds.get(p) === kindOf(entry)), there = like === undefined ? undefined : child(like, 'w:pPr')
   if (there !== undefined) return there
   const { sheet } = doc.formatting, style = Array.from({ length: entry.level }, (_, i) => sheet.named(`toc ${entry.level - i}`, 'paragraph')).find((s) => s !== undefined), start = 14 * (entry.level - 1)
-  const tabs = element('w:tabs', {}, [...(entry.label === '' ? [] : [element('w:tab', { 'w:val': 'left', 'w:pos': twips(start + 14 + 8 * entry.level) })]), element('w:tab', { 'w:val': 'right', 'w:leader': 'dot', 'w:pos': twips(width) })])
+  const right = shape.lines.flatMap((p) => childrenOf(child(child(p, 'w:pPr'), 'w:tabs'), 'w:tab')).find((e) => e.attributes['w:val'] === 'right') ?? element('w:tab', { 'w:val': 'right', 'w:leader': 'dot', 'w:pos': twips(width) })
+  const tabs = element('w:tabs', {}, [...(entry.label === '' ? [] : [element('w:tab', { 'w:val': 'left', 'w:pos': twips(start + 14 + 8 * entry.level) })]), right])
   return element('w:pPr', {}, [...(style === undefined ? [] : [setting('w:pStyle', style.id)]), tabs, ...(style === undefined ? [element('w:ind', { 'w:left': twips(start) })] : [])])
 }
 function lineFor(writing: Writing, entry: Entry, own: Element | undefined, name: string, id: BlockId): Element {
   const { shape, links, pages } = writing, like = own ?? shape.lines.find((p) => [...everyElement(p)].some((e) => e.name === 'w:t')), run = like === undefined ? undefined : [...everyElement(like)].find((e) => e.name === 'w:r' && child(e, 'w:t') !== undefined), look = child(run, 'w:rPr')
   const words = [runOf(`${wordsFor(entry)}${pages ? '\t' : ''}`, look), ...(pages ? fieldRuns(`PAGEREF ${name} \\h`, own === undefined ? '?' : pageIn(own), look, true) : [])]
-  return withId(element('w:p', {}, [settingsFor(writing, entry, own), ...(links ? [element('w:hyperlink', { 'w:anchor': name, 'w:history': '1' }, words)] : words)]), id)
+  const { start, end } = marksAround(own)
+  return withId(element('w:p', {}, [settingsFor(writing, entry, own), ...start, ...(links ? [element('w:hyperlink', { 'w:anchor': name, 'w:history': '1' }, words)] : words), ...end]), id)
 }
 
 export interface SettledContents { readonly before: SettledBlocks; readonly after: SettledBlocks }
@@ -75,28 +76,25 @@ export function settledContents(doc: DocReader, was: Contents, now: Contents): S
     const home = whole.holder.name === 'w:sdtContent' ? idOf(whole.holder) ?? String(nth) : String(nth)
     const old = oldLines(shape, lines, had), known = new Map((had ?? []).map((l) => [l.block, l])), choice = readContentsCode(code)
     const stays = (l: Line): Element | undefined => { const p = old.get(l.block); return p !== undefined && (had === undefined ? wordsOn(doc, p) === wordsFor(l) : sameLine(known.get(l.block), l)) ? p : undefined }
-    const writing: Writing = { doc, shape, links: choice.links, pages: !fieldWords(code).includes('\\n'), kinds: new Map([...old].flatMap(([block, p]) => { const l = known.get(block) ?? lines.find((x) => x.block === block); return l === undefined ? [] : [[p, kindOf(l)] as const] })), width: roomAt(doc, at).width }
+    const writing: Writing = { doc, shape, links: choice.links, pages: !fieldWords(code).includes('\\n'), kinds: new Map([...old].flatMap(([block, p]) => { const had = known.get(block), now = lines.find((x) => x.block === block), l = had ?? (now === undefined ? undefined : { ...now, label: wordsOn(doc, p).includes('\t') ? '1' : '' }); return l === undefined ? [] : [[p, kindOf(l)] as const] })), width: roomAt(doc, at).width }
     const next = lines.map((l): Element => {
       const own = old.get(l.block), same = stays(l)
-      if (same !== undefined) return same
+      if (same !== undefined && keepsMarks(known.get(l.block), l)) return same
       const mark = markOn(doc, l.block, names)
       if (mark?.change !== undefined && !marked.has(l.block)) marked.set(l.block, mark.change)
+      if (same !== undefined && leadsTo(same) === mark?.name) return same
       return lineFor(writing, l, own, mark?.name ?? '', (own === undefined ? undefined : idOf(own)) ?? idFor(`${home} ${l.block}`))
     })
-    const none = shape.lines.find((p) => ![...old.values()].includes(p)), empty = none ?? withId(element('w:p', {}, [settingsFor(writing, { block: at, level: 1, label: '', text: '' }, undefined), runOf('There are no headings yet', undefined)]), idFor(`${home} none`))
+    const none = shape.lines.find((p) => ![...old.values()].includes(p)), empty = none ?? withId(emptyLine(doc.formatting.sheet.named('toc 1', 'paragraph')?.id), idFor(`${home} none`))
     const all = paragraphsOf(shape, withOthers(whole, shape, next.length === 0 ? [empty] : next))
     const [from, to] = changedPart(paragraphs, all), out = paragraphs.slice(from, paragraphs.length - to), into = all.slice(from, all.length - to)
     if (out.length === into.length && out.every((p, i) => sameTree(p, into[i]))) continue
     before.push({ gone: into.flatMap((p) => idOf(p) ?? []), xml: keptBlocks(out) })
     after.push({ gone: out.flatMap((p) => idOf(p) ?? []), xml: keptBlocks(into) })
   }
-  if (after.length === 0) return undefined
+  if (after.length === 0 && marked.size === 0) return undefined
   const blocks = [...marked]
   return { before: { blocks: blocks.map(([block, [p]]) => ({ block, xml: keptXml(p) })), stretches: before.toReversed(), first: 'stretches' }, after: { blocks: blocks.map(([block, [, p]]) => ({ block, xml: keptXml(p) })), stretches: after } }
-}
-function linesAlone(shape: ContentsLines): ContentsLines {
-  const lead = shape.lines.filter((p) => leadsTo(p) !== undefined)
-  return lead.length === 0 ? shape : { ...shape, lines: lead }
 }
 function withOthers(whole: ContentsLines, { lines }: ContentsLines, next: readonly Element[]): readonly Element[] {
   const out = [...next], own = new Set(lines)

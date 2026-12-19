@@ -26,7 +26,7 @@ describe('writing in a document in pages', () => {
   it('W04 gives after each random edit, and while typing, the very pages that a new layout gives, and never calls an old page up to date', () => {
     const starts = [sampleDocument(), trackedDocument(), saveSnapshot(readDocument(documentWith(many(70) + table(Array.from({ length: 30 }, (_, i) => row(cell(`Row ${i + 1}`, words) + cell('x'))).join('')) + p(words.repeat(40)) + many(20, 'End')), 'Long').doc)]
     let edits = 0, typed = 0
-    for (let seed = 1; seed <= 24; seed++) {
+    for (let seed = 1; seed <= 30; seed++) {
       const ran = runPages(seed, 10, starts[seed % 3] ?? sampleDocument(), fonts)
       expect(ran.wrong, `chain ${seed}`).toBeUndefined()
       edits += ran.edits

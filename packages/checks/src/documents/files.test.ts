@@ -1,6 +1,6 @@
 import { OpenArtifact, Place } from '@office/core'
 import { doc, documentPages, links, openSnapshot, placeOf, readDocument, shownAt, writeDocument, type Doc, type DocReader } from '@office/doc'
-import { BrokenXml, bytesOfText, NotAnOfficeFile, OfficePackage, textOfBytes } from '@office/ooxml'
+import { BrokenXml, bytesOfText, checkPackage, NotAnOfficeFile, OfficePackage, textOfBytes } from '@office/ooxml'
 import { loadFonts } from '@office/draw'
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
@@ -48,6 +48,32 @@ describe('Word files', () => {
     const all = (copy: 'full' | 'clean'): string => [...partsOf(writeDocument(file.reader, { copy }).bytes).values()].join('\n'), hidden = [' secret', '10%', '"Ann"', 'Between us']
     expect(hidden.map((x) => all('clean').includes(x))).toEqual([false, false, false, false])
     expect(hidden.map((x) => all('full').includes(x))).toEqual([true, true, true, true])
+  })
+  it('F09 leaves no picture of a comment behind when the paragraph with the comment goes', () => {
+    const start = new OpenArtifact<DocReader, Doc>(doc, doc.save(readDocument(documentWith('<w:p><w:r><w:t>Alpha</w:t></w:r></w:p><w:p><w:r><w:t>Beta</w:t></w:r></w:p>'), 'P').doc))
+    did(start, [{ edit: 'addComment', at: 'paragraph 1', text: 'See the picture' }], contextFrom('c'))
+    const pack = OfficePackage.open(writeDocument(start.reader).bytes), picture = 'word/media/image1.gif'
+    pack.setBytes(picture, new Uint8Array([71, 73, 70]), 'image/gif')
+    pack.relate('word/comments.xml', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image', picture)
+    const uploaded = new OpenArtifact<DocReader, Doc>(doc, doc.save(readDocument(pack.save(), 'P').doc)), written = (): OfficePackage => OfficePackage.open(writeDocument(uploaded.reader).bytes)
+    expect(written().paths).toContain(picture)
+    did(uploaded, [{ edit: 'deleteBlocks', blocks: ['paragraph 1'] }], contextFrom('d'))
+    expect(checkPackage(written())).toEqual([])
+    expect(written().paths).not.toContain(picture)
+  })
+  it('F09 leaves no picture of a deleted comment behind, and keeps that of another', () => {
+    const start = new OpenArtifact<DocReader, Doc>(doc, doc.save(readDocument(documentWith('<w:p><w:r><w:t>Alpha</w:t></w:r></w:p><w:p><w:r><w:t>Beta</w:t></w:r></w:p>'), 'P').doc)), pictures = ['word/media/image1.gif', 'word/media/image2.gif']
+    did(start, [{ edit: 'addComment', at: 'paragraph 1', text: 'First' }, { edit: 'addComment', at: 'paragraph 2', text: 'Second' }], contextFrom('c'))
+    const pack = OfficePackage.open(writeDocument(start.reader).bytes), comments = 'word/comments.xml'
+    for (const [i, picture] of pictures.entries()) {
+      pack.setBytes(picture, new Uint8Array([71, 73, 70]), 'image/gif')
+      const id = pack.relate(comments, 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image', picture), text = ['First', 'Second'][i] ?? ''
+      pack.setBytes(comments, bytesOfText(textOfBytes(pack.bytes(comments) ?? new Uint8Array()).replace(`${text}</w:t>`, `${text}</w:t><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml"><v:imagedata r:id="${id}"/></v:shape></w:pict>`)))
+    }
+    const uploaded = new OpenArtifact<DocReader, Doc>(doc, doc.save(readDocument(pack.save(), 'P').doc)), paths = (): readonly string[] => { const all = OfficePackage.open(writeDocument(uploaded.reader).bytes); expect(checkPackage(all)).toEqual([]); return pictures.filter((p) => all.paths.includes(p)) }
+    expect(paths()).toEqual(pictures)
+    did(uploaded, [{ edit: 'deleteBlocks', blocks: ['paragraph 2'] }], contextFrom('d'))
+    expect(paths()).toEqual(pictures.slice(0, 1))
   })
   it('F08 finds comments, sources and links again in a file that comes back', () => {
     const file = new OpenArtifact<DocReader, Doc>(doc, sampleDocument())

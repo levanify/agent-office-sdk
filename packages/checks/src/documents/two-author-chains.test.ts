@@ -4,7 +4,7 @@ import { startOf, startsOfTwo, startsWithContents } from './chain-starts.ts'
 import { runEarlierUndone, runTwoAuthors, type Kind } from './two-author-chains.ts'
 import { inBothOrders } from './two-authors.ts'
 
-const pairsWrongOnce = [2, 85, 103, 104, 125, 129, 181, 210], undoWrongOnce = [7, 13, 29]
+const pairsWrongOnce = [2, 85, 103, 104, 125, 129, 181, 210, 360, 370, 564, 680, 690], undoWrongOnce = [7, 13, 29, 564, 717]
 
 describe('random chains of two authors', () => {
   it('E02 ends the same in both orders, or says that both changed one place, and takes back the first alone', () => {

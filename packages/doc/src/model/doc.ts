@@ -245,25 +245,28 @@ export class Doc implements DocReader, WritesMargin {
   }
   readonly putSettled = ({ blocks, anchors = [], stretches = [], first }: SettledBlocks): Anchor[] => {
     const before: Anchor[] = [], put = (anchor: Anchor): void => { const had = setAnchor(this.margin, anchor); if (had !== undefined) before.push(had) }
-    if (first === 'stretches') stretches.forEach(this.#stretch)
+    const follow = (stretch: SettledStretch): void => { this.#stretch(stretch, put) }
+    if (first === 'stretches') stretches.forEach(follow)
     for (const { block, xml } of blocks) {
       const next = readKept(xml), now = this.find(block)
       if (now === undefined || markOfTree(now) !== markOfTree(next)) continue
       anchorsAfter(this, now, next).moved.forEach(put)
       this.storyOf(block)?.change(block, () => [next])
     }
-    if (first === undefined) stretches.forEach(this.#stretch)
+    if (first === undefined) stretches.forEach(follow)
     anchors.forEach(put)
     this.#calculated = undefined
     this.#stood.clear()
     this.#version++
     return before
   }
-  readonly #stretch = ({ gone: [at, ...rest], xml }: SettledStretch): void => {
+  readonly #stretch = ({ gone: [at, ...rest], xml }: SettledStretch, carry: (anchor: Anchor) => void): void => {
     const story = at === undefined ? undefined : this.storyOf(at), holder = at === undefined ? undefined : story?.pathTo(at).at(-2) ?? story?.container, beside = holder === undefined ? [] : elementsOf(holder).map(idOf), from = beside.indexOf(at)
     if (at === undefined || story === undefined || rest.some((id, i) => beside[from + i + 1] !== id)) return
+    const next = readBlocks(xml)
+    for (const p of next) { const id = idOf(p), now = id === undefined || (id !== at && !rest.includes(id)) ? undefined : this.find(id); if (now !== undefined) anchorsAfter(this, now, p).moved.forEach(carry) }
     for (const id of rest) story.change(id, () => [])
-    story.change(at, () => readBlocks(xml))
+    story.change(at, () => next)
   }
   readonly change = (id: BlockId, change: (e: Element) => Element): void => {
     const story = this.#must(this.storyOf(id)), before = story.find(id)

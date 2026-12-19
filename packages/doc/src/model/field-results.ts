@@ -1,5 +1,5 @@
-import { child, element, elementsOf, everyElement, withAttributes, withChildren, type Element } from '@office/ooxml'
-import { wrappers } from './inline.ts'
+import { child, element, elementsOf, withAttributes, withChildren, type Element } from '@office/ooxml'
+import { contentOf, objectCharacter, wrappers } from './inline.ts'
 import { changeRuns, nodesAt } from './inline-tree.ts'
 import { runOf } from './text-changes.ts'
 
@@ -31,7 +31,8 @@ export function fieldSeats(p: Element): readonly FieldSeat[] {
   simple(p)
   return out
 }
-export const saidBy = (f: FieldSeat): string => f.results.flatMap((e) => [...everyElement(e)]).map((e) => (e.name === 'w:t' ? text(e) : '')).join('')
+const wordsIn = (e: Element): string => contentOf(e)?.[1] ?? elementsOf(e).map(wordsIn).join('')
+export const saidBy = (f: FieldSeat): string => f.results.map(wordsIn).join('').replaceAll(objectCharacter, '')
 export function withResults(p: Element, results: ReadonlyMap<Element, string>, again = false): Element {
   const seats = fieldSeats(p).filter((f) => results.has(f.start)), drops = new Set(seats.flatMap((f) => f.results.slice(1))), swaps = new Map(seats.flatMap((f) => { const first = f.results[0]; return first === undefined || f.end === undefined ? [] : [[first, results.get(f.start) ?? ''] as const] }))
   const ends = new Map(seats.flatMap((f) => (f.end !== undefined && f.results.length === 0 ? [[f.end, { text: results.get(f.start) ?? '', separated: f.separated }] as const] : [])))

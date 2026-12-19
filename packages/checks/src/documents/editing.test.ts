@@ -1,5 +1,6 @@
 import { OpenArtifact, type Context, type RawEdit } from '@office/core'
-import { doc, read, readDocument, saveSnapshot, type Doc, type DocReader } from '@office/doc'
+import { doc, read, readDocument, saveSnapshot, writeDocument, type Doc, type DocReader } from '@office/doc'
+import { checkPackage, OfficePackage, writeXml } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
 import { contextFrom, did, sampleDocument, settling } from './sample-document.ts'
 import { documentWith, trackedDocument } from './tracked-document.ts'
@@ -73,6 +74,13 @@ describe('editing a document', () => {
     does(file, { edit: 'mergeTableCells', table: 'table 1', cells: 'A1:C3', merge: false }, { edit: 'deleteTableRows', table: 'table 1', rows: [2] }, { edit: 'deleteTableColumns', table: 'table 1', columns: [2] })
     expect(texts(file)[0]?.split('\n').at(-1)).toBe('g | h | i')
     expect(refused(file, { edit: 'setTableCells', table: 'table 1', cells: 'D1', content: [['x']] })).toEqual(expect.any(String))
+  })
+  it('W03 puts a table behind the one whose cell is named, also when a content control stands around the cell or its row', () => {
+    const cell = (text: string): string => `<w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr><w:p>${run(text)}</w:p></w:tc>`, control = (inside: string): string => `<w:sdt><w:sdtPr/><w:sdtContent>${inside}</w:sdtContent></w:sdt>`
+    const file = from(`<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr>${control(cell('First'))}</w:tr>${control(`<w:tr>${cell('Second')}</w:tr>`)}</w:tbl><w:p/>`)
+    for (const place of ['table 1 A1', 'table 1 A2']) does(file, { edit: 'addTable', where: { after: place }, content: [[place]] })
+    expect(checkPackage(OfficePackage.open(writeDocument(file.reader).bytes))).toEqual([])
+    expect(writeXml(file.reader.body.container, false).replaceAll(/<[^>]+>/g, '|').split('|').filter((t) => t !== '')).toEqual(['First', 'Second', 'table 1 A2', 'table 1 A1'])
   })
   it('W03 edits a table inside a cell of another table', () => {
     const cell = (inside: string): string => `<w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr>${inside}</w:tc>`, table = (inside: string): string => `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr>${cell(inside)}</w:tr></w:tbl>`

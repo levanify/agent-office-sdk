@@ -2,11 +2,13 @@ import { defineEdit, isRefusal, refuse } from '@office/core'
 import { foundWords } from '@office/draw'
 import { elementsOf, type Element } from '@office/ooxml'
 import { z } from 'zod'
+import { linesOfContents } from '../../model/contents-kept.ts'
 import { linksReplaced } from '../../model/cited-again.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { paragraphsIn } from '../../model/flow.ts'
 import { At, found, insteadOf } from '../../model/targets.ts'
 import { cleanText, replacedText } from '../../model/text-changes.ts'
+import { idOf } from '../../model/tree.ts'
 import { asSteps } from '../undo/put-back.ts'
 import { Making } from '../../model/making.ts'
 
@@ -19,9 +21,11 @@ export const replaceText = defineEdit<DocReader, Doc>()({
     const places: Element[] = []
     for (const address of input.in ?? []) { const at = found(doc, address); if (isRefusal(at)) return at; places.push(...(at.element.name === 'w:p' || at.element.name === 'w:tbl' ? [at.element] : elementsOf(at.element))) }
     if (input.in === undefined) for (const story of doc.stories) places.push(...story.blocks.flatMap((b) => (b.name === 'w:footnote' || b.name === 'w:endnote' ? elementsOf(b) : [b])))
-    const next: Element[] = [], before: Element[] = [], text = cleanText(input.replacement)
+    const next: Element[] = [], before: Element[] = [], text = cleanText(input.replacement), contents = linesOfContents(doc)
     let count = 0
     for (const p of new Set(paragraphsIn(places))) {
+      const id = idOf(p)
+      if (id !== undefined && contents.has(id)) continue
       const words = foundWords(doc.inline(p).text, input)
       if (words.length === 0) continue
       count += words.length

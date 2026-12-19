@@ -3,6 +3,7 @@ import { LinkId, linkFrom, mayOpen, type LinkedNumber } from '@office/draw'
 import { element, elementsOf, type Element } from '@office/ooxml'
 import { writeSpot } from './address.ts'
 import { base64 } from './base64.ts'
+import { whyNotInContents } from './contents-kept.ts'
 import type { DocReader } from './doc.ts'
 import { hashOf, PartPath, sharedName, SlotKey, type BlockId } from './ids.ts'
 import { linkedLevel, listDefinition, listUse, type ListKind } from './list-definitions.ts'
@@ -42,7 +43,11 @@ export class Making {
   readonly enter = (path: string): void => { this.#path = path }
   get theme() { return this.doc.formatting.sheet.theme }
 
-  readonly steps = (main: readonly Step[], count?: number): Steps => {
+  readonly steps = (main: readonly Step[], count?: number): Steps | Invalid => {
+    const made = this.alsoInContents(main, count)
+    return whyNotInContents(this.doc, made.steps) ?? made
+  }
+  readonly alsoInContents = (main: readonly Step[], count?: number): Steps => {
     const steps = withNeighbours(this.doc, [...this.#before, ...insteadOf(this.doc, [...this.#changed.values()]), ...main, ...this.#after])
     return { steps, ...(count === undefined ? {} : { count: Amount.parse(count) }) }
   }

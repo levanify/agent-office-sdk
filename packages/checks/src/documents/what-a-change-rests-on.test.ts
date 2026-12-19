@@ -2,6 +2,7 @@ import { OpenArtifact, type RawEdit } from '@office/core'
 import { doc, writeDocument, type Doc, type DocReader } from '@office/doc'
 import { checkPackage, elementsOf, OfficePackage, writeXml } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
+import { leftUnsaid } from './said-and-done.ts'
 import { contextFrom, did, settling, type OpenDocument } from './sample-document.ts'
 import { inBothOrders, linesOf, startWith, undoneAfter, type Met } from './two-authors.ts'
 
@@ -64,6 +65,12 @@ describe('what a change rests on', () => {
     expect(inBothOrders(start, [based('Blue', 'Red')], [based('Red', 'Green'), based('Green', 'Blue')]).map(isStopped)).toEqual([true, true])
     expect(inBothOrders(start, [based('Blue', 'Red')], [based('Red', 'Green')]).map(said)).toEqual(['both', 'both'])
   })
+  it('E02 refuses a style that is based on one that is not there', () => {
+    const start = startWith([lines('Alpha')]), file = open(start)
+    did(file, [{ edit: 'setNamedStyle', name: 'First', text: { bold: true } }], contextFrom('f'))
+    const second = did(file, [based('Second', 'First')], contextFrom('g')), alone = open(start).accept(second.edits, settling)
+    expect('refusal' in alone ? alone.refusal : 'taken').toMatchObject({ refused: 'changed_since', message: 'A style that "Second" needs is no longer there' })
+  })
   it('E02 refuses the second of two changes that would give two styles one name', () => {
     const start = startWith([{ edit: 'setNamedStyle', name: 'Red' }, { edit: 'setNamedStyle', name: 'Blue' }]), named = (name: string): RawEdit => ({ edit: 'setNamedStyle', name, newName: 'Main' })
     expect(inBothOrders(start, [named('Red')], [named('Blue')]).map(isStopped)).toEqual([true, true])
@@ -71,6 +78,34 @@ describe('what a change rests on', () => {
   it('E02 lets one person comment on a paragraph that the other one moves', () => {
     const start = startWith([lines('Alpha', 'Beta', 'Gamma')])
     expect(inBothOrders(start, [{ edit: 'moveBlocks', blocks: ['paragraph 3'], where: 'start' }], [{ edit: 'addComment', at: 'paragraph 3', text: 'Why?' }]).map(said)).toEqual(['both', 'both'])
+  })
+  it('E08 takes back two joined paragraphs, with the comment on the first one, which is empty', () => {
+    const file = open(startWith([lines('', 'Beta')]))
+    did(file, [{ edit: 'addComment', at: 'paragraph 1', text: 'Why?' }], contextFrom('c'))
+    const before = file.save(), joined = did(file, [{ edit: 'joinParagraphs', first: 'paragraph 1' }], contextFrom('j'))
+    file.takeBack(joined)
+    expect(file.save()).toEqual(before)
+  })
+  it('E02 names the paragraph that keeps a section break when its words are deleted', () => {
+    const start = startWith([lines('Alpha', 'Beta'), { edit: 'insertBreak', where: { after: 'paragraph 1' }, kind: 'section', starts: 'same page' }])
+    expect(leftUnsaid(start, did(open(start), [{ edit: 'deleteBlocks', blocks: ['paragraph 1'] }], contextFrom('e')))).toEqual([])
+  })
+  it('E02 asks again when one person comments in a cell whose column or row the other one deletes', () => {
+    const start = startWith([{ edit: 'addTable', where: 'start', content: [['A', 'B'], ['C', 'D']] }])
+    for (const gone of [{ edit: 'deleteTableColumns', table: 'table 1', columns: [1] }, { edit: 'deleteTableRows', table: 'table 1', rows: [1] }]) expect(inBothOrders(start, [{ edit: 'addComment', at: 'table 1 A1 paragraph 1', text: 'Why?' }], [gone]).map(isStopped), gone.edit).toEqual([true, true])
+  })
+  it('E02 lets one person comment in a cell that the other one merges, because its words stay', () => {
+    const start = startWith([{ edit: 'addTable', where: 'start', content: [['A', 'B'], ['C', 'D']] }])
+    expect(inBothOrders(start, [{ edit: 'mergeTableCells', table: 'table 1', cells: 'A1:B2', merge: true }], [{ edit: 'addComment', at: 'table 1 B2 paragraph 1', text: 'Why?' }]).map(said)).toEqual(['both', 'both'])
+  })
+  it('E02 asks again in both orders when one person moves a paragraph into a footer that the other one removes', () => {
+    const start = startWith([lines('Alpha', 'Beta'), { edit: 'setHeaderFooter', kind: 'footer', content: [{ paragraph: 'F' }] }]), foot = firstIn(start, 'w:ftr')
+    expect(inBothOrders(start, [{ edit: 'moveBlocks', blocks: ['paragraph 1'], where: { after: foot } }], [{ edit: 'setHeaderFooter', kind: 'footer', content: null }]).map(isStopped)).toEqual([true, true])
+  })
+  it('E08 does not take back a move out of a footer when the paragraph has moved on since', () => {
+    const start = startWith([lines('Alpha', 'Beta'), { edit: 'addFootnote', at: 'paragraph 1', text: 'Note' }, { edit: 'setHeaderFooter', kind: 'footer', content: [{ paragraph: 'F' }] }]), foot = firstIn(start, 'w:ftr')
+    const { reader } = open(start), note = elementsOf(reader.find(reader.footnotes[0] ?? reader.body.id) ?? reader.body.container)[0]?.attributes['k'] ?? ''
+    expect(undoneAfter(start, [{ edit: 'moveBlocks', blocks: [foot], where: 'end' }], [{ edit: 'moveBlocks', blocks: [foot], where: { after: note } }])).toEqual({ kind: 'refused', reason: 'changed_since' })
   })
   it('F01 does not take words out of the line that stands above all footnotes, or put words into it', () => {
     const file = open(startWith([lines('Alpha'), { edit: 'addFootnote', at: 'paragraph 1', text: 'Note' }])), line = file.reader.stories.find((s) => s.container.name === 'w:footnotes')?.blocks.find((b) => b.attributes['w:type'] !== undefined), inside = line === undefined ? '' : elementsOf(line)[0]?.attributes['k'] ?? ''

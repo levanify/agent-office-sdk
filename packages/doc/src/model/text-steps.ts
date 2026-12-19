@@ -4,7 +4,7 @@ import { carriedBetween } from './carried-anchors.ts'
 import type { DocReader } from './doc.ts'
 import type { BlockId } from './ids.ts'
 import type { Step } from './steps.ts'
-import { insteadOf, putting, seatAfter, type Stretch } from './targets.ts'
+import { insteadOf, putting, seatAfter, seatBefore, type Stretch } from './targets.ts'
 import { joinedParagraphs, lookAt, replacedText, splitParagraphAt } from './text-changes.ts'
 import { idOf } from './tree.ts'
 import { isRefusal } from '@office/core'
@@ -40,7 +40,7 @@ export function stepsBetween(doc: DocReader, before: readonly Element[], after: 
   const steps: Step[] = [...carriedBetween(doc, before, after), ...insteadOf(doc, after.filter((e) => { const id = idOf(e); return id !== undefined && known.has(id) && !had.has(e) }))]
   let behind: BlockId | undefined, group: readonly Element[] = []
   const flush = (): void => {
-    const seat = behind === undefined ? undefined : seatAfter(doc, behind)
+    const [start] = before, first = start === undefined ? undefined : idOf(start), seat = behind !== undefined ? seatAfter(doc, behind) : first === undefined ? undefined : seatBefore(doc, first)
     if (group.length > 0 && seat !== undefined && !isRefusal(seat)) steps.push(putting(seat, group))
     group = []
   }
