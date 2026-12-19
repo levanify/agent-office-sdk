@@ -1,6 +1,6 @@
 # Running it and selling it
 
-Draft for review, 18 December 2026. Nothing has been set up online, and no account has been opened.
+Written on 18 December 2026. What runs on one computer is built and tested. Nothing has been set up online, and no account has been opened.
 
 ## The path for a customer
 

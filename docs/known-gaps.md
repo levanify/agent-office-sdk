@@ -1,8 +1,8 @@
-# Known gaps, and the unit that closes each
+# Known gaps, and the test that closes each
 
-The last review ran code against our experiments and found ways past their checks. The experiments stay as they are, because they are thrown away. The product has to refuse every example on this page.
+Before the building began, a review ran code against our experiments and found 47 ways past their checks. This page keeps them. **All 47 are closed, and each has a test whose name begins with its number.** The experiments stay as they were.
 
-**Each example becomes a test before the code it tests is written.** A unit is not finished while one of its examples still gets through. The script `packages/checks/run/capabilities.mjs` reads this page and fails on a number that no test starts its name with.
+The script `packages/checks/run/capabilities.mjs` reads this page and fails on a number that no test names. A new way past a check gets a new number here, and a test before the repair.
 
 ## Unit 0.1: types, lint and contracts
 

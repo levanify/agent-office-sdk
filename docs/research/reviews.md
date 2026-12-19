@@ -19,6 +19,8 @@ Two models from other companies reviewed the plan on 18 December 2026. They saw 
 
 The owner wanted this repeated until both agreed, and then ended it with the seventh round, which comes first below.
 
+While the product was built, GPT-6.3 also read the code, in nine parts by 19 December 2026. It saw the code and never the test models or a key. It named about 330 faults, most with a case that showed them. Each was repaired with a test, or is named as a limit in the plan. The owner then ended these reviews as well.
+
 ## The seventh round
 
 Both say yes, after named fixes. GPT-6.3 judged 20 of its 24 earlier findings fixed and four partly. It asked for three changes before work starts. Gemini found nothing critical and asked for two. This was the last round: the owner decided that building starts after it.
@@ -292,4 +294,4 @@ Of its 26 findings, the second review judged 12 fixed, 11 partly fixed and 3 sti
 
 ## What still worries us
 
-Both reviewers say the plan cannot settle these on paper: how close slides get to PowerPoint, inserting rows in real files, and finding repairs by script on a Mac. They are in [what is not proven](../README.md#what-is-not-proven).
+Both reviewers say the plan cannot settle these on paper: how close slides get to PowerPoint, inserting rows in real files, and finding repairs by script on a Mac. They are in [what is not proven](../status.md#what-is-not-proven).

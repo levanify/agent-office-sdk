@@ -1,6 +1,6 @@
 # What the SDK must do, as tests
 
-Draft for review, 18 December 2026. No product code exists yet.
+Written on 18 December 2026, before the building began, and kept up to date with it. [status.md](status.md) says what exists and how far it is proven.
 
 Each line below becomes one or more tests **before** its code is written. Together they are the automatic check that stops an agent from breaking something that used to work.
 

@@ -1,6 +1,6 @@
 # How we will build it
 
-Draft for review, 18 December 2026. No product code exists yet. Throwaway tests in [experiments/](../experiments/) have checked the riskiest parts. Two outside reviewers have read the plan several times, and [their findings](research/reviews.md) are worked in.
+Written on 18 December 2026, before the building began, and kept up to date with it. [status.md](status.md) says what exists and how far it is proven. Throwaway tests in [experiments/](../experiments/) checked the riskiest parts first. Two outside reviewers read the plan several times, and [their findings](research/reviews.md) are worked in.
 
 This document explains the design. [build-units.md](build-units.md) lists each piece of work and its checks. [plan.md](plan.md) covers what and why, [first-version.md](first-version.md) lists the features, [front-end.md](front-end.md) covers the editors, and [factory.md](factory.md) explains how agents keep the code healthy.
 

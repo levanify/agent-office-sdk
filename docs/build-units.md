@@ -1,6 +1,6 @@
 # Build plan, unit by unit
 
-Draft for review, 18 December 2026. Nothing here has been built. [implementation-plan.md](implementation-plan.md) explains the design. This document says what each unit delivers and how we know it works.
+Written on 18 December 2026, before the building began, and kept up to date with it. [status.md](status.md) says what exists and how far it is proven. [implementation-plan.md](implementation-plan.md) explains the design. This document says what each unit delivers and how we know it works.
 
 ## Rules for every unit
 

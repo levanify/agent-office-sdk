@@ -1,6 +1,6 @@
 # Agent Office SDK: architecture plan
 
-Draft for review, 18 December 2026. No product code exists yet. Evidence is in [research/](research/). How we will build it is in [implementation-plan.md](implementation-plan.md).
+Written on 18 December 2026, before the building began, and kept up to date with it. [status.md](status.md) says what exists and how far it is proven. Evidence is in [research/](research/). How we will build it is in [implementation-plan.md](implementation-plan.md).
 
 ## What it is
 

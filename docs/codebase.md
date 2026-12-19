@@ -1,6 +1,6 @@
 # How the codebase is organised
 
-Draft for review, 18 December 2026. No product code exists yet. It follows the advice of Lauren Tan, known as poteto. [What we took from her, and where we differ](research/poteto-lessons.md) is recorded separately. [factory.md](factory.md) describes how the code repairs itself after release.
+Written on 18 December 2026, before the building began, and kept up to date with it. [status.md](status.md) says what exists and how far it is proven. It follows the advice of Lauren Tan, known as poteto. [What we took from her, and where we differ](research/poteto-lessons.md) is recorded separately. [factory.md](factory.md) describes how the code repairs itself after release.
 
 ## Who we design for
 

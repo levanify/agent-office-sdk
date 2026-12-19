@@ -1,6 +1,6 @@
 # What the first version includes
 
-Proposed 18 December 2026, after studying the open source code of Univer and BetterOffice and Univer's public feature lists. Sites come later.
+Proposed on 18 December 2026, and built by 19 December 2026. [status.md](status.md) says how far each part is proven. It was written after studying the open source code of Univer and BetterOffice and Univer's public feature lists. Sites come later.
 
 ## The rule
 
