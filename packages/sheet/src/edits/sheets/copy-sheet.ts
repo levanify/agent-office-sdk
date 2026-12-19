@@ -28,7 +28,7 @@ export const copySheet = defineEdit<WorkbookReader, Workbook>()({
     return { from, id: newSheetId(ids), name: words(name ?? freeName(book, book.sheet(from)?.name ?? sheet)), after, seed: words(seedFrom(ids)), ...(as === undefined ? {} : { as: words(as) }) }
   },
   check: (book, { from, name }) => { const on = book.sheet(from); return on === undefined ? missing('That sheet') : saysNo(whyNoCells(book, on) ?? whyNotName(book, name) ?? whyNotShift(book)) },
-  touches: (_book, { from, name, after }) => [{ uses: placeFrom(from), what: 'content' }, { uses: placeOfAllNotes(from), what: 'content' }, { uses: placeOfAllNotes(from), what: 'format' }, { uses: placeFrom(from), what: 'existence' }, { writes: placeOfName(name), what: 'content' }, sheetComes(after)],
+  touches: (book, { from, name, after }) => [{ uses: placeFrom(from), what: 'content' }, { uses: placeOfAllNotes(from), what: 'content' }, { uses: placeOfAllNotes(from), what: 'format' }, { uses: placeFrom(from), what: 'existence' }, { writes: placeOfName(name), what: 'content' }, ...sheetComes(book, after)],
   apply: (book, { from, id, name, after, seed, as }) => undoable(book, (to) => { copyWhole(to, from, id, name, after, seed); if (as !== undefined) book.name({ as, kind: 'sheet', sheet: id, id }) }),
   example: { sheet: 'Revenue', name: 'Revenue copy' },
 })

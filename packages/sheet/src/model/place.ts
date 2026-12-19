@@ -17,9 +17,10 @@ export const placeFromCorner = (sheet: SheetId, { toRow, toColumn }: Area, whole
 export const placeOfRows = (sheet: SheetId, from: RowKey, to: RowKey = from): Place => placeFrom(`${sheet}/${rowName(from)}:${rowName(to)}/*`)
 export const placeOfColumns = (sheet: SheetId, from: ColumnKey, to: ColumnKey = from): Place => placeFrom(`${sheet}/*/${columnName(from)}:${columnName(to)}`)
 
-const layers = { numbers: '/numbers', notes: '/note' } as const
+const layers = { numbers: '/numbers', notes: '/note', edges: '/edges' } as const
 export const placeOfNumbers = (sheet: SheetId, area: Area): Place => placeFrom(`${placeOfArea(sheet, area)}${layers.numbers}`)
 export const placeOfNotes = (sheet: SheetId, area: Area): Place => placeFrom(`${placeOfArea(sheet, area)}${layers.notes}`)
+export const placeOfEdges = (sheet: SheetId, area: Area): Place => placeFrom(`${placeOfArea(sheet, area)}${layers.edges}`)
 export const placeOfAllNotes = (sheet: SheetId): Place => placeFrom(`${sheet}${layers.notes}`)
 export const placeOfNote = (sheet: SheetId, row: RowKey, column: ColumnKey): Place => placeOfNotes(sheet, { fromRow: row, toRow: row, fromColumn: column, toColumn: column })
 export const placeOfTable = (sheet: SheetId, table: TableId): Place => placeFrom(`${sheet}/tables/${table}`)
@@ -69,7 +70,7 @@ export class PlaceIndex {
   #placed(place: string): Placed | 'other' {
     const known = this.#known.get(place)
     if (known !== undefined) return known
-    const layer = place.endsWith(layers.numbers) ? 'numbers' as const : place.endsWith(layers.notes) ? 'notes' as const : 'cells' as const, corner = place.includes(fromEdge), named = readAreaName(corner ? place.replaceAll(fromEdge, '') : layer === 'cells' ? place : place.slice(0, -layers[layer].length)), sheet = named === undefined ? undefined : this.#sheet(named.sheet)
+    const layer = place.endsWith(layers.numbers) ? 'numbers' as const : place.endsWith(layers.notes) ? 'notes' as const : place.endsWith(layers.edges) ? 'edges' as const : 'cells' as const, corner = place.includes(fromEdge), named = readAreaName(corner ? place.replaceAll(fromEdge, '') : layer === 'cells' ? place : place.slice(0, -layers[layer].length)), sheet = named === undefined ? undefined : this.#sheet(named.sheet)
     const made = named === undefined ? 'other' : { sheet: named.sheet, layer, rows: spread(named.rows, sheet?.rows.orderOf, corner), columns: spread(named.columns, sheet?.columns.orderOf, corner) }
     this.#known.set(place, made)
     return made

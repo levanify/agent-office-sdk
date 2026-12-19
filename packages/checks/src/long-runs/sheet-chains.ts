@@ -3,7 +3,7 @@ import { atNine, contextOf, copyOf, openSheet, type OpenSheet } from '../../../s
 import { randomEdit, type Random } from '../../../sheet/src/changing/random-edits.ts'
 import { lostElsewhere, newOverlaps, unsaidWrites } from '../../../sheet/src/changing/really-written.ts'
 import { stateText } from '../../../sheet/src/changing/state-text.ts'
-import { lostColumns, plainView, savedAndAgain, structureEdit } from '../../../sheet/src/changing/structure-edits.ts'
+import { lostColumns, orderIsTheirs, plainView, savedAndAgain, structureEdit } from '../../../sheet/src/changing/structure-edits.ts'
 import { faultsIn, sameFile, written } from '../../../sheet/src/file/made-file.ts'
 import { layoutIn, layoutOf, type SheetLayout } from '../../../sheet/src/model/meaning.ts'
 import type { Turns } from './turns.ts'
@@ -90,9 +90,6 @@ export function runStructureChain(turns: Turns, length: number, start: SheetStar
   return { made, refused, wrong: undefined }
 }
 
-const ways = ({ edit }: RawEdit): string => /^(?:insert|delete)(Rows|Columns)$/.exec(edit)?.[1] ?? edit
-const besideACopy: ReadonlySet<string> = new Set(['copySheet', 'citeSource', 'removeSource', 'removeTable', 'setHidden', 'moveSheet', 'deleteSheet', 'deleteRows', 'deleteColumns'])
-const orderIsTheirs = (one: RawEdit, other: RawEdit): boolean => one.edit === 'copySheet' && besideACopy.has(other.edit) || other.edit === 'copySheet' && besideACopy.has(one.edit) || /^(Rows|Columns)$/.test(ways(one)) && ways(one) === ways(other)
 export function runTwoOnASheet(turns: Turns, length: number, start: SheetStart): SheetRan {
   const random = randomOver(turns), file = openSheet(start.bytes)
   let made = 0, refused = 0, apart = 0

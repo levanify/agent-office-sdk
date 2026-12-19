@@ -4,12 +4,10 @@ import { everyEdit } from './every-edit.data.ts'
 import { atNine, calculated, contextOf, done, faultsOf, openSheet, shown, type OpenSheet } from './on-the-rich-workbook.ts'
 import { randomFrom } from './random-edits.ts'
 import { lostElsewhere, newOverlaps, unsaidWrites } from './really-written.ts'
-import { lostColumns, plainView, savedAndAgain, structured, structureEdit } from './structure-edits.ts'
+import { lostColumns, orderIsTheirs, plainView, savedAndAgain, structured, structureEdit } from './structure-edits.ts'
 
 const start = structured().save(), chains = 12, long = 30
 const request = (file: OpenSheet, edit: RawEdit, author: string): ReturnType<OpenSheet['request']> => file.request([edit], contextOf(author, `${author.replace('_', '')}x`), atNine)
-const ways = (edit: RawEdit): string => /^(?:insert|delete)(Rows|Columns)$/.exec(edit.edit)?.[1] ?? edit.edit
-const orderIsTheirs = (one: RawEdit, other: RawEdit): boolean => [one.edit, other.edit].includes('copySheet') || /^(Rows|Columns)$/.test(ways(one)) && ways(one) === ways(other)
 
 describe('random changes to tables, merged cells, filters and totals', () => {
   for (let seed = 1; seed <= chains; seed++) it(`F02 a file that other programs wrote differently gives the same after every change (${seed} of ${chains})`, () => {

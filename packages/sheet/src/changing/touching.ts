@@ -1,13 +1,13 @@
 import { addAll } from '../model/extremes.ts'
 import { placeFrom, some, type NonEmpty, type Place, type Touch, type What } from '@office/core'
 import type { Box } from '../model/address.ts'
-import { areaIn, boxIn, compact, crosses, meet } from '../model/boxes.ts'
+import { areaIn, boxIn, compact, contains, crosses, meet } from '../model/boxes.ts'
 import { loadFormula, referencesIn } from '../calculator/formula-text.ts'
 import { shownValue, type Cell, type Formula, type Scalar } from '../model/cell.ts'
-import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
+import { mostColumns, mostRows, type ColumnKey, type RowKey, type SheetId } from '../model/ids.ts'
 import { isWord, meaningOf } from '../model/meaning-of-words.ts'
 import { layoutIn } from '../model/meaning.ts'
-import { placeFromCorner, placeOfArea, placeOfCell, placeOfHeading, placeOfNotes, placeOfNumbers, placeOfTable } from '../model/place.ts'
+import { placeFromCorner, placeOfArea, placeOfCell, placeOfEdges, placeOfHeading, placeOfNotes, placeOfNumbers, placeOfTable } from '../model/place.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import type { Home, Reached } from '../model/kept-reach.ts'
@@ -40,8 +40,19 @@ export class Touches {
     }
   }
   readonly notes = (sheet: SheetReader, boxes: readonly Box[], way: 'writes' | 'uses' = 'writes'): void => { this.#attached(sheet, boxes, way, 'content') }
-  readonly linksAndRules = (sheet: SheetReader, boxes: readonly Box[], way: 'writes' | 'uses' = 'writes'): void => { this.#attached(sheet, boxes, way, 'format') }
+  readonly linksAndRules = (sheet: SheetReader, boxes: readonly Box[], way: 'writes' | 'uses' = 'writes'): void => { this.#attached(sheet, boxes, way, 'format'); if (way === 'writes') for (const box of boxes) this.cuts(sheet, box) }
+  readonly cuts = (sheet: SheetReader, box: Box): void => {
+    const { links, inputRules, formatRules } = sheet.parts
+    for (const area of [...links.map((l) => l.area), ...[...inputRules, ...formatRules].flatMap((r) => r.areas)]) {
+      const whole = boxIn(sheet, area), part = whole === undefined ? undefined : meet(whole, box)
+      if (whole === undefined || part === undefined || contains(box, whole)) continue
+      if (part.fromRow > whole.fromRow || part.toRow < whole.toRow) this.edges(sheet, { ...part, fromRow: Math.max(whole.fromRow, part.fromRow - 1), toRow: Math.min(whole.toRow, part.toRow + 1) }, 'uses')
+      if (part.fromColumn > whole.fromColumn || part.toColumn < whole.toColumn) this.edges(sheet, { ...part, fromColumn: Math.max(whole.fromColumn, part.fromColumn - 1), toColumn: Math.min(whole.toColumn, part.toColumn + 1) }, 'uses')
+    }
+  }
   readonly #attached = (sheet: SheetReader, boxes: readonly Box[], way: 'writes' | 'uses', what: What): void => { for (const box of boxes) { const area = areaIn(sheet, box); if (area !== undefined) this[way](placeOfNotes(sheet.id, area), what) } }
+  readonly edges = (sheet: SheetReader, box: Box, way: 'writes' | 'uses'): void => { const area = areaIn(sheet, box); if (area !== undefined) this[way](placeOfEdges(sheet.id, area), 'existence') }
+  readonly closed = (sheet: SheetReader, hole: Box, way: 'rows' | 'columns'): void => { this.edges(sheet, way === 'rows' ? { ...hole, fromRow: Math.max(1, hole.fromRow - 1), toRow: Math.min(mostRows, hole.toRow + 1) } : { ...hole, fromColumn: Math.max(1, hole.fromColumn - 1), toColumn: Math.min(mostColumns, hole.toColumn + 1) }, 'uses') }
   readonly tables = (sheet: SheetReader, where: (box: Box) => boolean): void => { for (const { table, box } of tableBoxes(sheet)) if (where(box)) for (const what of ['existence', 'meaning'] as const) this.uses(placeOfTable(sheet.id, table.id), what) }
   done(otherwise: Touch): NonEmpty<Touch> {
     const seen = new Map(this.#found.map((t) => [JSON.stringify(t), t]))
@@ -134,7 +145,7 @@ export class Touches {
       if (counts(cell)) numbers.push({ fromRow: row, toRow: row, fromColumn: at, toColumn: at })
       if (isWord(shownValue(cell))) words.push({ row, column: at, words: [shownValue(cell)] })
     }
-    for (const box of compact(doomed)) { const area = areaIn(sheet, box); if (area !== undefined) this.writes(placeOfArea(id, area, way), 'existence') }
+    for (const box of compact(doomed)) { const area = areaIn(sheet, box); this.closed(sheet, box, way); if (area !== undefined) this.writes(placeOfArea(id, area, way), 'existence') }
     this.boxes(sheet, edgesClosed(sheet, doomed, way), 'uses', 'content')
     if (way === 'columns') for (const table of sheet.parts.tables) this.headings(table, table.columns.flatMap((c) => { const at = sheet.columns.positionOf(c.column) ?? 0; return doomed.some((d) => at >= d.fromColumn && at <= d.toColumn) ? [c.name] : [] }))
     this.#comeOrGo(sheet, numbers)

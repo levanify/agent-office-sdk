@@ -1,5 +1,5 @@
 import type { RawEdit } from '@office/core'
-import { writeFormula } from '../calculator/formula-text.ts'
+import { referencesIn, writeFormula } from '../calculator/formula-text.ts'
 import { columnLetters, quotedSheet, readSpot, writeBox, type Box } from '../model/address.ts'
 import { boxIn, cellsIn, span } from '../model/boxes.ts'
 import { shownValue } from '../model/cell.ts'
@@ -50,6 +50,9 @@ export function structureEdit(random: Random, book: WorkbookReader): RawEdit {
   return pick(said)()
 }
 
+const besideACopy: ReadonlySet<string> = new Set(['copySheet', 'citeSource', 'removeSource', 'removeTable', 'setTable', 'mergeCells', 'setHidden', 'moveSheet', 'deleteSheet', 'deleteRows', 'deleteColumns'])
+const isBesideACopy = (one: RawEdit, other: RawEdit): boolean => one.edit === 'copySheet' && besideACopy.has(other.edit)
+export const orderIsTheirs = (one: RawEdit, other: RawEdit): boolean => isBesideACopy(one, other) || isBesideACopy(other, one) || /^insert(?:Rows|Columns)$/.test(one.edit) && one.edit === other.edit && one['before'] === other['before']
 type NotCurrent = ReadonlySet<string>
 type Kept = 'all' | 'both orders' | NotCurrent
 const sheetView = (book: WorkbookReader, sheet: SheetReader, kept: Kept): unknown => {
@@ -75,7 +78,9 @@ function marginView(book: WorkbookReader, kept: Kept): unknown {
     sources: sources.flatMap((s) => (kept === 'both orders' ? shown(s.at, filledOf).map((at) => `${at} ${JSON.stringify({ ...s, id: undefined, at: undefined })}`) : whole(s.at).map((at) => `${at} ${s.id.replace(/(?<=.)x.*$/, '')}`))).sort(),
   }
 }
-export const plainView = (book: WorkbookReader, kept: Kept = 'all'): readonly unknown[] => [...book.sheets.map((sheet) => sheetView(book, sheet, kept)), ...(typeof kept === 'string' ? [marginView(book, kept)] : [])]
+const acrossSheets = (book: WorkbookReader): boolean => book.sheets.some((sheet) => [...sheet.filledRows.values()].some((line) => [...line.values()].some(({ formula }) => formula !== undefined && referencesIn(formula).some((r) => r.lastSheet !== undefined))))
+const sheetsInView = (book: WorkbookReader, kept: Kept): readonly SheetReader[] => (kept !== 'both orders' || acrossSheets(book) ? book.sheets : [...book.sheets].sort((a, b) => (a.name < b.name ? -1 : 1)))
+export const plainView = (book: WorkbookReader, kept: Kept = 'all'): readonly unknown[] => [...sheetsInView(book, kept).map((sheet) => sheetView(book, sheet, kept)), ...(typeof kept === 'string' ? [marginView(book, kept)] : [])]
 export function savedAndAgain(file: OpenSheet): { readonly saved: readonly unknown[]; readonly again: readonly unknown[] } {
   const kept = notCurrentIn(file)
   return { saved: plainView(file.reader, kept), again: plainView(workedOutAgain(file).reader, kept) }

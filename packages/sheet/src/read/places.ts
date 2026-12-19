@@ -56,12 +56,12 @@ export function shownAt(book: WorkbookReader, place: Place): string | undefined 
   if (direct !== undefined) return direct
   const [first = '', ...rest] = place.split('/')
   if (first.startsWith('w_')) {
-    const numbers = /^(w_[^/]+\/[^/]+\/[^/]+)\/numbers$/.exec(place)?.[1]
+    const numbers = /^(w_[^/]+\/[^/]+\/[^/]+)\/(?:numbers|edges)$/.exec(place)?.[1]
     if (numbers !== undefined) return book.addressOf(UserText.parse(numbers))
     const note = /^(w_[^/]+\/[^/]+\/[^/]+)\/note$/.exec(place)?.[1], at = note === undefined ? undefined : book.addressOf(UserText.parse(note)), sheet = book.sheets.find((s) => s.id === first)
     return at !== undefined ? `the note at ${at}` : sheet === undefined || readAreaName(place) !== undefined ? undefined : `the ${rest[0] ?? 'settings'} of ${quotedSheet(sheet.name)}`
   }
-  if (first === 'sheets') return 'the order of the sheets'
+  if (first === 'sheets' || first === 'tabs') return 'the order of the sheets'
   if (first === 'outside') return 'the links to other workbooks'
   if (first === 'names') return `the name ${rest.join('/')}`
   if (first === 'sheetnames') return `the sheet name ${rest.join('/')}`

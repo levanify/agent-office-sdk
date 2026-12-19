@@ -82,7 +82,8 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
     if (total !== undefined && totals !== undefined) touches.contents(id, spotsIn(sheet, total).map((s) => coming(s.row, s.column, { typed: lastingScalar(0) })))
     if (area !== undefined) { touches.boxes(sheet, [shape.data], 'uses', 'existence'); touches.boxes(sheet, [{ ...shape.data, toRow: shape.data.fromRow }], 'writes', 'content') }
     const reshaped = known === undefined || sides.some((side) => shape.whole[side] !== known.box[side])
-    if (reshaped) { touches.boxes(sheet, newEdges(shape.whole, known?.box, total !== undefined), 'uses', 'content'); if (known !== undefined) touches.writes(placeOfTable(id, own), 'meaning') }
+    if (reshaped) touches.boxes(sheet, newEdges(shape.whole, known?.box, total !== undefined), 'uses', 'content')
+    if (known !== undefined && (reshaped || area !== undefined)) touches.writes(placeOfTable(id, own), 'meaning')
     if (known !== undefined) touches[known.table.name === name ? 'uses' : 'writes'](placeOfTable(id, own), 'existence')
     if (known !== undefined && (filter !== undefined || area !== undefined && reshaped)) touches.writes(placeFrom(`${id}/filter/${own}`), 'content')
     if (known?.table.filter !== undefined && (area !== undefined || filter === false)) touches.take(rowsFreed(sheet, known.table))

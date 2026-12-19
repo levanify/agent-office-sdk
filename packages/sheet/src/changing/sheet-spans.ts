@@ -22,10 +22,12 @@ function spansOf(book: WorkbookReader): readonly Span[] {
   for (const { means, sheet } of book.names) stored(means, sheet)
   return found
 }
-export const sheetComes = (after: SheetId | null): Touch => ({ uses: gapAfter(after), what: 'content' })
+const tab = (sheet: SheetId): Place => placeFrom(`tabs/${sheet}`)
+const beside = (book: WorkbookReader, after: SheetId | null, own?: SheetId): readonly Touch[] => (after === null || book.sheets.findLast((s) => s.id !== own)?.id === after ? [] : [{ uses: tab(after), what: 'existence' }])
+export const sheetComes = (book: WorkbookReader, after: SheetId | null): readonly Touch[] => [{ uses: gapAfter(after), what: 'content' }, ...beside(book, after)]
 export function sheetMoves(book: WorkbookReader, sheet: SheetId, after: SheetId | null): NonEmpty<Touch> {
   const order = { writes: placeFrom('sheets'), what: 'format' } as const
-  return spansOf(book).length === 0 ? [order] : [order, { writes: gapAfter(sheet), what: 'content' }, { writes: gapAfter(after), what: 'content' }]
+  return spansOf(book).length === 0 ? [order, ...beside(book, after, sheet)] : [order, ...beside(book, after, sheet), { writes: gapAfter(sheet), what: 'content' }, { writes: gapAfter(after), what: 'content' }]
 }
 export function sheetGoes(book: WorkbookReader, id: SheetId): NonEmpty<Touch> {
   const spans = spansOf(book), gone = book.sheet(id), order = book.sheets.map((s) => s.id), at = order.indexOf(id), touches: Touch[] = []
@@ -41,5 +43,5 @@ export function sheetGoes(book: WorkbookReader, id: SheetId): NonEmpty<Touch> {
     const { area, shape } = first === id ? onOther(reference, gone, stays) : reference
     touches.push({ uses: placeFromCorner(other, area, shape === 'rows' || shape === 'columns' ? shape : 'cells'), what: 'existence' })
   }
-  return [{ writes: placeFrom(id), what: 'existence' }, { uses: placeFrom(id), what: 'existence' }, ...new Map(touches.map((t) => [JSON.stringify(t), t])).values()]
+  return [{ writes: placeFrom(id), what: 'existence' }, { writes: tab(id), what: 'existence' }, { uses: placeFrom(id), what: 'existence' }, ...new Map(touches.map((t) => [JSON.stringify(t), t])).values()]
 }

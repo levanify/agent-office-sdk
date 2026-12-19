@@ -20,7 +20,7 @@ export const addSheet = defineEdit<WorkbookReader, Workbook>()({
   refuses: sheetReasons,
   resolve: (book, { name, position, as }, { ids }) => { const after = afterPosition(book, position); return isRefusal(after) ? after : { id: newSheetId(ids), name: words(name), after, ...(as === undefined ? {} : { as: words(as) }) } },
   check: (book, { name }) => saysNo(whyNotName(book, name)),
-  touches: (_book, { name, after }) => [{ writes: placeOfName(name), what: 'content' }, sheetComes(after)],
+  touches: (book, { name, after }) => [{ writes: placeOfName(name), what: 'content' }, ...sheetComes(book, after)],
   apply: (book, { id, name, after, as }) => undoable(book, (to) => { to.addSheet(new Sheet(id, name, emptyParts()), after); if (as !== undefined) book.name({ as, kind: 'sheet', sheet: id, id }) }),
   example: { name: 'Forecast', position: 2, as: 'forecast' },
 })
