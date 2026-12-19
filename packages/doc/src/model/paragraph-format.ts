@@ -60,7 +60,7 @@ function putSpacing(gaps: Element, out: Filling): void {
   if (afterAuto !== undefined) out.afterAuto = isOn(afterAuto)
   if (line === undefined) return
   out.lineRule = rule === 'exact' || rule === 'atLeast' ? rule : 'auto'
-  out.line = out.lineRule === 'auto' ? (wholeOf(line) ?? 240) / 240 : lengthOf(line) ?? 12
+  out.line = (lengthOf(line) ?? 12) / (out.lineRule === 'auto' ? 12 : 1)
 }
 export function readParagraph(theme: Theme, p: Element | undefined): PartialParagraph {
   if (p === undefined) return {}
