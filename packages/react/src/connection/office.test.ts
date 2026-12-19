@@ -229,6 +229,19 @@ describe('the workspace behind its screens', () => {
     await expect(late).rejects.toMatchObject({ reason: 'someone_else' })
     it.office.rest()
   })
+  it('U08 opens a file clicked during sign-in without asking for the person on the expired session', async () => {
+    const next = Promise.withResolvers<string>(), it = new SmallOffice(new SmallServer(), () => next.promise)
+    it.holdMe()
+    it.office.renew()
+    it.office.wake()
+    it.office.open('a_1')
+    expect(it.asked).toBe(0)
+    next.resolve('renewed')
+    await until(() => it.asked === 1, 'the renewed session asks for the person')
+    it.answerMe(0, 'ana')
+    await until(() => it.fileOf('a_1').view().state === 'open', 'the clicked file opens')
+    it.office.rest()
+  })
   it('P01 does not let an old answer bring back the person before', async () => {
     const it = new SmallOffice(), { session } = it.connection
     it.holdMe()

@@ -17,11 +17,11 @@ export class SmallOffice {
   #holdsMe = false
   #closed: string | undefined
   #onlyReads = false
-  constructor(server = new SmallServer()) {
+  constructor(server = new SmallServer(), signIn?: () => Promise<string>) {
     vi.stubGlobal('window', Object.assign(new EventTarget(), {}))
     vi.stubGlobal('document', Object.assign(new EventTarget(), { visibilityState: 'visible' }))
     this.server = server
-    this.office = new Office({ server: 'http://localhost' })
+    this.office = new Office({ server: 'http://localhost', signIn })
     const opener: OpenerOf = (parts) => Promise.resolve({ host: new FileConnection<Reader, Page>({ ...parts, type: page }), editor: () => null }), opens = (): Promise<OpenerOf> => Promise.resolve(opener)
     this.connection = this.office.join((office) => new Connection(office, this.#door(), () => ({ spreadsheet: opens, deck: opens, document: opens })))
   }
