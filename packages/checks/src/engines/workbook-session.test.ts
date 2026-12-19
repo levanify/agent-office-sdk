@@ -52,3 +52,19 @@ it('S02 S03 follows inserted rows, refuses removed targets and rolls back a fail
   expect(success(cell.read()).cells).toMatchObject([[{ value: 9 }]])
   session.dispose()
 })
+it('U01 drops unsubscribed handlers across repeated mounts and announces disposal exactly once', () => {
+  const session = workbooks.create('Reopen', host()), events: string[] = []
+  for (let mount = 0; mount < 40; mount++) {
+    const stop = session.onChange((event) => { events.push(event.kind) })
+    success(session.edit([{ edit: 'setCells', at: 'Sheet1!A1', values: [[mount]] }]))
+    stop()
+    stop()
+    expect(events).toHaveLength(mount + 1)
+  }
+  session.onChange((event) => { events.push(event.kind) })
+  session.dispose()
+  session.dispose()
+  expect(events.filter((kind) => kind === 'disposed')).toEqual(['disposed'])
+  expect(session.undo()).toMatchObject({ refused: 'deleted' })
+  expect(session.save()).toMatchObject({ refused: 'deleted' })
+})

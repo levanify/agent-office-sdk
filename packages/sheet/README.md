@@ -11,3 +11,11 @@ Spreadsheets.
 - `editor/` the editor, a separate entry point
 
 A result that we cannot calculate says so. It never looks like a current number.
+
+## Use a workbook in a local app
+
+Import `workbooks` from `@office/sheet`. Supply a host whose `context()` supplies the current author, time, fresh IDs and permitted data sources. Only open trusted internal snapshots with `workbooks.open`. Pass external Excel bytes to `workbooks.importOffice` and check the returned notes. Inspect refusals with `isRefusal` from `@office/core`.
+
+Use `session.edit` for an atomic array of `WorkbookEdit` commands. A range returned by `session.range('Sheet1!C1')` tracks its original target through row insertions. Resolve the address again to target the new occupant. Read results after the synchronous edit returns. Call the function returned by `session.onChange` when detaching a view, and call `session.dispose()` when closing the workbook. Undo history belongs to this session. Saved snapshots and Office exports do not contain that history.
+
+The repository example in `packaging/workbook` shows the same calculation in Node, a web page and React. Run `node packaging/workbook-consumer.mjs` after building the archives. The trial installs only the core, OOXML, drawing and spreadsheet archives in a temporary project. It requires Chrome and the guide's dependencies in the local pnpm cache.
