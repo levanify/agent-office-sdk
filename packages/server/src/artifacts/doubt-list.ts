@@ -1,6 +1,6 @@
 import { stateWords } from '@office/core'
 
-export interface Doubt { readonly place: string; readonly state: string; readonly lastKnown?: string | number | boolean | null; readonly now?: string; readonly from?: string; readonly formulaRemoved?: true }
+export interface Doubt { readonly place: string; readonly state: string; readonly lastKnown?: string | number | boolean | null; readonly now?: string; readonly from?: string; readonly confirmable?: true; readonly formulaRemoved?: true }
 const mostShown = 2_000
 const field = (value: string | number | boolean | null | undefined): string => {
   const text = String(value ?? ''), safe = typeof value === 'string' && /^[=+\-@\t\r]/.test(text) && Number.isNaN(Number(text)) ? `'${text}` : text

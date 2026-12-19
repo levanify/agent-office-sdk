@@ -28,7 +28,7 @@ function whyNotToRefresh({ who }: Call, { role, type }: About, { format, numbers
   if (type.name !== 'spreadsheet' || format !== 'office' || numbersOnly || !isAsItIsNow) return refuse('invalid', 'Only the Excel file of a spreadsheet as it is now can be a copy to refresh')
   return needs(role, 'editor')
 }
-const doubtOf = ({ place, state, lastKnown, formulaRemoved }: NotCurrent): Doubt => ({ place, state, ...(lastKnown === undefined ? {} : { lastKnown }), ...(formulaRemoved === true ? { formulaRemoved } : {}) })
+const doubtOf = ({ place, state, lastKnown, formulaRemoved, confirmable }: NotCurrent): Doubt => ({ place, state, ...(confirmable === true ? { confirmable } : {}), ...(lastKnown === undefined ? {} : { lastKnown }), ...(formulaRemoved === true ? { formulaRemoved } : {}) })
 
 async function make(work: Work, about: About, input: Input, copy: Copy): Promise<Made | Refusal> {
   const { row, type, draft: its, role = 'viewer' } = about, { place, format } = input, revision = input.revision ?? its?.revision ?? row.revision, title = nameOfCopy(about)
@@ -56,7 +56,11 @@ async function make(work: Work, about: About, input: Input, copy: Copy): Promise
   const drawn = await work.apart('picture', role, async () => ({ takes: { of: await gather(), place, index: 0, role }, revision }))
   return isRefusal(drawn) ? drawn : { bytes: drawn.made.bytes, type: 'image/png', name: `${title}.${format}`, notExact: drawn.made.notExact, notCurrent: [], links: drawn.made.links, revision: drawn.revision }
 }
-export const download = (): Carried => carry(actions.download, {
+interface Inspection { readonly scope: string; readonly expires: number; readonly warnings: readonly Doubt[]; readonly body: Readonly<Record<string, unknown>> }
+const pageOf = (key: string, { body, warnings }: Inspection, from: number, limit: number) => ({
+  body: { ...body, notCurrent: warnings.slice(from, from + limit), ...(from + limit < warnings.length ? { next: `${key}:${from + limit}` } : {}) },
+})
+export const download = (inspections = new Map<string, Inspection>()): Carried => carry(actions.download, {
   run: async (work, call, input: Input) => {
     const branch = await branchOf(work, input)
     if (isRefusal(branch)) return branch
@@ -69,6 +73,13 @@ export const download = (): Carried => carry(actions.download, {
     const notToRefresh = input.toRefresh ? whyNotToRefresh(call, opened, input, branch === 'main' && !older) : undefined
     if (notToRefresh !== undefined) return notToRefresh
     if (input.revision !== undefined && input.revision > row.revision) return refuse('invalid', `The file is at version ${row.revision}`)
+    const scope = JSON.stringify([call.who.organisation_id, call.who.session_id, call.who.person_id, role, row.id, row.revision, branch, opened.draft?.revision, input.format, input.place, input.numbersOnly, input.toRefresh, input.revision])
+    for (const [key, entry] of inspections) if (entry.expires <= Date.now()) inspections.delete(key)
+    if (input.after?.startsWith('review_') === true) {
+      const [key = '', offset] = input.after.split(':'), entry = inspections.get(key), start = Number(offset)
+      if (entry?.scope !== scope || !Number.isSafeInteger(start) || start < 0 || start >= entry.warnings.length) return refuse('changed_since', 'This review has expired or changed. Start the download again')
+      return pageOf(key, entry, start, input.limit)
+    }
     const copy: Copy = input.toRefresh ? 'refresh' : input.numbersOnly ? 'numbers' : rankOf(role) >= 3 ? 'full' : 'clean', made = await make(work, opened, input, copy)
     if (isRefusal(made)) return made
     const linked = await notCurrentLinks(work, { id: row.id, draft: branch === 'main' ? undefined : branch, older: made.revision < (opened.draft?.revision ?? row.revision) ? made.revision : undefined }, made.links, authorOf(call)), old: readonly Doubt[] = [...linked.moved, ...made.notCurrent.map(doubtOf)], { revision, notExact = [] } = made
@@ -85,12 +96,27 @@ export const download = (): Carried => carry(actions.download, {
       const ends = await work.tx.one(export_.add, { id, artifact: row.id, draft: branch === 'main' ? null : branch, revision, format: input.format, copy, role: rankOf(role), name, type, path, size: bytes.length, print: printOf(key) })
       return { url: `${call.desk.origin}/v1/downloads/${id}?key=${key}`, expires: ends?.ends_at.toISOString() ?? '' }
     }
-    const from = Number(input.after ?? 0), shown = old.slice(from, from + input.limit), next = from + input.limit < old.length ? { next: String(from + input.limit) } : {}, needsList = old.length > 0 && (input.format === 'csv' || input.format === 'office' && row.type === 'spreadsheet' && (linked.moved.length > 0 || made.notCurrent.some((n) => n.noted !== true)))
+    const from = Number(input.after ?? 0), needsList = old.length > 0 && (input.format === 'csv' || input.format === 'office' && row.type === 'spreadsheet' && (linked.moved.length > 0 || made.notCurrent.some((n) => n.noted !== true)))
     const list = needsList ? { listUrl: (await give(listOfDoubts(old), `${nameOfCopy(opened)}, numbers that are not current.csv`, 'text/csv; charset=utf-8')).url } : {}
     const notes = copy === 'refresh' ? [forTheAddIn] : input.format === 'original' ? [asUploaded] : input.format === 'office' && branch !== 'main' && opened.type.cameBack !== undefined ? [ofADraft] : []
-    return { body: {
-      status: 'ready', ...await give(made.bytes, made.name, made.type), copy, revision, ...(branch === 'main' ? {} : { draft: branch }), notCurrent: shown, ...(linked.notCheckable === 0 ? {} : { notCheckable: linked.notCheckable }),
-      ...list, ...(notExact.length === 0 ? {} : { notExact: notExact.slice(0, mostNotes) }), ...(notes.length === 0 ? {} : { notes }), ...next,
-    } }
+    const issued = await give(made.bytes, made.name, made.type)
+    const body = {
+      status: 'ready', ...issued, copy, revision, ...(branch === 'main' ? {} : { draft: branch }), ...(old.length === 0 ? {} : { warningCount: old.length, confirmableCount: old.filter((n) => n.confirmable === true).length }), ...(linked.notCheckable === 0 ? {} : { notCheckable: linked.notCheckable }),
+      ...list, ...(notExact.length === 0 ? {} : { notExact: notExact.slice(0, mostNotes) }), ...(notes.length === 0 ? {} : { notes }),
+    }
+    const entry = { scope, body, warnings: old, expires: Date.parse(issued.expires) }
+    if (from + input.limit >= old.length) return pageOf('', entry, from, input.limit)
+    const key = freshKey('review')
+    if (old.length <= 100_000) {
+      let held = old.length
+      for (const saved of inspections.values()) held += saved.warnings.length
+      for (const [id, saved] of inspections) {
+        if (held <= 100_000 && inspections.size < 100) break
+        inspections.delete(id)
+        held -= saved.warnings.length
+      }
+      inspections.set(key, entry)
+    } else return { body: { ...body, notCurrent: old.slice(from, from + input.limit), next: String(from + input.limit) } }
+    return pageOf(key, entry, from, input.limit)
   },
 })

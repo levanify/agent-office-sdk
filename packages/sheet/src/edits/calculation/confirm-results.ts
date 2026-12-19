@@ -25,15 +25,30 @@ export const confirmResults = defineEdit<WorkbookReader, Workbook>()({
   name: 'confirmResults', version: 1, role: 'editor', says: 'Let results that only Excel can work out, and that may be old, count as saved numbers, because a person says that they still hold',
   input: z.strictObject({
     range: RangeAddress.optional().describe('The cells, such as Revenue!B3:B9. Left out, all of them in the file'),
+    reviewed: z.array(z.strictObject({ place: RangeAddress, value: z.union([z.number(), z.string(), z.boolean(), z.null()]) })).min(1).max(500).optional().describe('Exact single cells and values seen at the base revision. Use instead of range'),
     oldIsFine: z.boolean().optional().describe('Say true only when a person said that these numbers still hold'),
   }),
   stored: Confirmed,
   refuses: ['deleted', 'missing_number', 'not_allowed', 'unconfirmed'],
-  resolve: (book, { range, oldIsFine }, context) => {
+  resolve: (book, { range, reviewed, oldIsFine }, context) => {
     const calculator = calculatorOf(book), found = range === undefined ? undefined : locate(book, range), signature = (f: Found): Source | undefined => signedNote(context, words(placeOfCell(f.sheet.id, f.row, f.column)), ({ byName, when }) => `${byName} said on ${when.slice(0, 10)} ${stillHolds}`)
     if (isRefusal(found)) return found
     if (calculator === undefined) { context.leaveToServer?.(); return refuse('invalid', 'The numbers are still being calculated. Try again in a moment') }
-    const apart = new Set(calculator.onlyExcel().map((at) => keyOf(at.sheet, at))), all = found === undefined ? book.sheets.flatMap((sheet) => formulasIn(sheet, [...sheet.filledRows].flatMap(([row, cells]) => [...cells.keys()].map((column) => ({ row, column }))))) : formulasIn(found.sheet, filledIn(found.sheet, found.box))
+    const apart = new Set(calculator.onlyExcel().map((at) => keyOf(at.sheet, at)))
+    const picked = new Map<string, Found>()
+    if (reviewed !== undefined && range !== undefined) return refuse('invalid', 'Use either reviewed cells or a range')
+    for (const { place, value } of reviewed ?? []) {
+      const spot = locate(book, place)
+      if (isRefusal(spot)) return spot
+      const { sheet, box, area } = spot, row = area.fromRow, column = area.fromColumn, key = keyOf(sheet.id, { row, column })
+      if (box.fromRow !== box.toRow || box.fromColumn !== box.toColumn || picked.has(key)) return refuse('invalid', 'Name each reviewed cell once, by itself')
+      const cell = sheet.cell(row, column)
+      if (cell?.formula === undefined || !isOld(cell) || !apart.has(key)) return refuse('deleted', 'A reviewed input is no longer available. Check the list again')
+      const actual = shownValue(cell)
+      if (!same(actual !== null && typeof actual === 'object' ? actual.error : actual, value)) return refuse('deleted', 'A reviewed value has changed. Check the list again')
+      picked.set(key, { sheet, row, column, cell })
+    }
+    const all = reviewed !== undefined ? [...picked.values()] : found === undefined ? book.sheets.flatMap((sheet) => formulasIn(sheet, [...sheet.filledRows].flatMap(([row, cells]) => [...cells.keys()].map((column) => ({ row, column }))))) : formulasIn(found.sheet, filledIn(found.sheet, found.box))
     const missing = all.find((f) => (f.cell.result === undefined || f.cell.result.state === 'missing') && apart.has(keyOf(f.sheet.id, f))), unsure = all.filter(({ cell }) => isOld(cell)), held = unsure.filter((f) => apart.has(keyOf(f.sheet.id, f))), [first] = held, [worked] = unsure
     if (first === undefined && missing !== undefined) return refuse('missing_number', `${nameOf(missing)} has no number yet, so nobody can say that it still holds. Calculate it in Excel, or type a number`)
     if (first === undefined) return refuse('invalid', worked === undefined ? 'None of these numbers is old' : `${nameOf(worked)} is worked out from other numbers that may be old. Confirm those, and it is calculated again`)

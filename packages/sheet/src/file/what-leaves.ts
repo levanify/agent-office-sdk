@@ -1,3 +1,4 @@
+import { calculatorOf } from '../calculator/calculate.ts'
 import { columnLetters, quotedSheet } from '../model/address.ts'
 import { doubtWords, shownValue, type Cell, type Doubt, type Result, type Scalar } from '../model/cell.ts'
 import type { SheetId } from '../model/ids.ts'
@@ -6,7 +7,7 @@ import { affectedCells, cellAt, notCurrent, type Affected, type FormulaCell } fr
 import { FormulaReads } from './formula-reads.ts'
 
 export type Copy = 'full' | 'clean' | 'numbers' | 'refresh'
-export interface NotCurrent { readonly sheet: SheetId; readonly place: string; readonly state: Doubt; readonly lastKnown: Scalar | undefined; readonly formulaRemoved: boolean; readonly noted: boolean }
+export interface NotCurrent { readonly sheet: SheetId; readonly place: string; readonly state: Doubt; readonly lastKnown: Scalar | undefined; readonly formulaRemoved: boolean; readonly noted: boolean; readonly confirmable?: true }
 export interface CellNote { readonly row: number; readonly column: number; readonly text: string }
 export interface Leaving {
   readonly cell: (sheet: SheetId, row: number, column: number, cell: Cell) => Cell
@@ -59,6 +60,7 @@ function readersOfOthers(book: WorkbookReader): Set<string> {
 }
 function listOf(book: WorkbookReader, { affected, formulas }: Affected, fixed: ReadonlySet<string>): Pick<Leaving, 'notes' | 'notCurrent'> {
   const notes = new Map<SheetId, CellNote[]>(), list: NotCurrent[] = []
+  const inputs = new Set((calculatorOf(book)?.onlyExcel() ?? []).map((at) => cellAt(at.sheet, at.row, at.column)))
   let written = 0
   for (const sheet of book.sheets) {
     const taken = new Set([...sheet.parts.notes.map((n) => `${n.row}:${n.column}`), ...commented(book, sheet.id)]), own: CellNote[] = []
@@ -67,7 +69,8 @@ function listOf(book: WorkbookReader, { affected, formulas }: Affected, fixed: R
       if (row === undefined || column === undefined || !affected.has(cellAt(sheet.id, row, column))) continue
       const key = cellAt(sheet.id, row, column), state = doubtOf(cell.result), lastKnown = state === 'missing' ? undefined : shownValue(cell), formulaRemoved = fixed.has(key) && cell.formula !== undefined, noted = written < mostNotes && cell.formula !== undefined && !taken.has(`${rowKey}:${columnKey}`)
       if (noted) { own.push({ row, column, text: noteText(state, lastKnown, formulaRemoved, formulas.get(key)) }); written++ }
-      list.push({ sheet: sheet.id, place: place(book, sheet.id, row, column), state, lastKnown, formulaRemoved, noted })
+      const confirmable = (cell.result?.state === 'out_of_date' || cell.result?.state === 'may_be_old') && inputs.has(cellAt(sheet.id, rowKey, columnKey))
+      list.push({ ...(confirmable ? { confirmable: true } : {}), sheet: sheet.id, place: place(book, sheet.id, row, column), state, lastKnown, formulaRemoved, noted })
     }
     if (own.length > 0) notes.set(sheet.id, own)
   }

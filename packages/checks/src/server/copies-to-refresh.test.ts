@@ -31,6 +31,18 @@ describe('numbers that only an add-in can work out', () => {
   const stateAt = async (id: string, place: string): Promise<readonly unknown[]> => listIn(await boss.read(id, { place }), 'cells', z.array(State)).flat().map((c) => [c.state, c.value])
   const csvOf = async (id: string): Promise<Reply> => boss.do('download', { id, format: 'csv' })
 
+  it('F11 pages the same export, distinguishes dependent warnings and refuses another revision', async () => {
+    const id = await prices('Paged warnings'), ask = { id, format: 'office', limit: 1 }, page = await boss.do('download', ask)
+    expect(page).toMatchObject({ warningCount: 3, confirmableCount: 1, notCurrent: [{ place: 'Sheet1!B1', confirmable: true }] })
+    const after = idIn(page, 'next'), next = await boss.do('download', { ...ask, after })
+    expect(next['url']).toBe(page['url'])
+    expect(next).toMatchObject({ notCurrent: [{ place: 'Sheet1!C1' }] })
+    expect(listIn(next, 'notCurrent', z.looseObject({ place: z.string() }))[0]).not.toHaveProperty('confirmable')
+    await boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!G1', values: [[23]] }])
+    expect(await boss.send('download', { ...ask, after })).toMatchObject({ refused: 'changed_since' })
+    expect(await boss.tryEdit(id, [{ edit: 'confirmResults', reviewed: [{ place: 'Sheet1!B1', value: 20 }], oldIsFine: true }], { baseRevision: numberIn(page) })).toMatchObject({ refused: 'changed_since' })
+    expect(await boss.read(id, { place: 'Sheet1!B1' })).toMatchObject({ cells: [[{ state: 'out_of_date', lastKnown: 20 }]] })
+  })
   it('F11 gives a person a copy that keeps every formula, says what may be wrong in it, and keeps that in the history', async () => {
     const id = await prices('Refreshed'), before = await history(id), plain = sheetOf(await given(boss, id)), reply = await boss.do('download', { id, format: 'office', toRefresh: true }), copy = sheetOf(new Uint8Array(await (await fetch(idIn(reply, 'url'))).arrayBuffer()))
     expect([plain.includes('IFERROR'), copy.includes('IFERROR'), copy.includes('FDS(')]).toEqual([false, true, true])

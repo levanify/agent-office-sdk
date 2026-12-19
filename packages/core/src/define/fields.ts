@@ -48,6 +48,7 @@ export const staleNumbers = {
   notCurrent: z.array(giving({
     place: z.string(), state: word([...linkState, 'may_be_old', 'out_of_date', 'missing']).describe('changed: its source says something else now, which updateLinks brings in. gone: its source is not there any more. The others are results that could not be calculated'),
     lastKnown: plain.optional().describe('What stands here'), now: z.string().optional().describe('What the source says now'), from: z.string().optional(),
+    confirmable: z.boolean().optional().describe('A person can confirm this input at this revision. Other warnings cannot be confirmed directly'),
     formulaRemoved: z.boolean().optional().describe('Its formula was left out of this copy, as it could hide the missing number'),
   })).describe('Numbers in it that are old, missing or not what their source says now. Say so to whoever gets them'),
   notCheckable: z.int().optional().describe('How many numbers here come from files that you may not open, so we cannot say whether they are current'),

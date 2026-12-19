@@ -87,6 +87,7 @@ export const edit = (): Carried => carry(actions.edit, {
     }
     const base = input.draft === 'new' ? 0 : input.baseRevision
     if (base > held.revision) return refuse('invalid', `The file is at version ${held.revision}`)
+    if (base !== held.revision && input.edits.some((e) => e.edit === 'confirmResults' && e['reviewed'] !== undefined)) return refuse('changed_since', 'The file changed after you reviewed the numbers. Check the list again')
     if (held.revision - base > 5_000) return refuse('changed_since', 'Too much has changed since this version. Read the file again')
     const relied = await asRead()
     if (isRefusal(relied)) return relied

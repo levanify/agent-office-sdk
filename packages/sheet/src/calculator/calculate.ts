@@ -37,6 +37,7 @@ export class Calculator {
   #behind: readonly PlacedCell[] = []
   #unsure: readonly PlacedCell[] = []
   #starts: readonly StartingValue[] = []
+  readonly #uncertainBefore = new Map<CellNode, Scalar>()
   #restart = false
   #backTo: UserText | undefined
   readonly #reopened = new Set<CellNode>()
@@ -61,7 +62,11 @@ export class Calculator {
     if (touched.everything || touched.moved.has('names') || spilled) this.#restart = true
   }
   readonly readAhead = (): void => { if (!this.settled) this.fallBehind(this.#book.touched, [], [], false) }
-  readonly startFrom = (values: readonly StartingValue[], moment: MovedMoment | undefined): void => {
+  readonly startFrom = (values: readonly StartingValue[], moment: MovedMoment | undefined, uncertain: readonly StartingValue[]): void => {
+    for (const { sheet, row, column, value } of uncertain) {
+      const node = this.#workings.cells.keyed(sheet, row, column, false)
+      if (node !== undefined) this.#uncertainBefore.set(node, value)
+    }
     this.#starts = [...this.#starts, ...values]
     if (moment !== undefined && moment.to !== null && moment.from === (this.#backTo ?? this.#book.calculation.moment ?? null)) this.#backTo = moment.to
   }
@@ -70,6 +75,7 @@ export class Calculator {
     const { day, moment: known } = this.#book.calculation, moment = request.fresh === 'no' ? this.#backTo ?? known ?? words(request.now) : words(request.now)
     this.#backTo = undefined
     const moved = this.#recalculated(request, momentIn(day ?? moment, this.#book.calculation.date1904))
+    this.#uncertainBefore.clear()
     this.#book.putMoment(day === undefined && (this.#workings.desk.asking('day').size > 0 || this.#workings.standing.askedInTrials('day')) ? moment : undefined)
     return moved
   }
@@ -220,6 +226,12 @@ export class Calculator {
     if (silent.size > 0 && seeds.size > 0) ripple.from([...seeds, ...[...silent].filter((n) => n.kind === 'shown' && n.owner !== undefined && real.has(n.owner))], (node) => { if (silent.delete(node) && node.kind === 'data table') this.#reopened.add(node.owner ?? node); real.add(node) })
     this.#workTables('editing', [...real], false)
     for (const [node, was] of this.#evaluation.before) if (certain(node) && (!agree(was.value, node.value) || was.state === 'calculated' && node.state !== 'calculated')) { node.value = was.value; node.state = was.state }
+    for (const [node, value] of this.#uncertainBefore) {
+      if (real.has(node) && node.state === 'out_of_date' && sameScalar(node.value, value)) {
+        node.state = 'may_be_old'
+        this.#evaluation.remember([node])
+      }
+    }
     this.#evaluation.remember([...silent].filter((n) => n.calculates))
     return this.#written([...seeds, ...differing], (was, node) => certain(node) || !differing.has(node) && was.state === node.state && (quiet.has(node) ? agree : sameScalar)(was.value, node.value))
   }

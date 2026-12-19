@@ -18,7 +18,7 @@ export interface SearchEntry { readonly place: string; readonly shownAt: string;
 export interface PlacedLink { readonly id: string; readonly shownAt: string; readonly artifact: ArtifactId; readonly address: Address; readonly sourcePlace: Place; readonly revision: number; readonly mark: string; readonly shown: string }
 export interface CitedFile { readonly file: string; readonly page: number | undefined; readonly shownAt: string | undefined }
 export type Copy = 'full' | 'clean' | 'numbers' | 'refresh'
-export interface NotCurrent { readonly place: string; readonly state: 'may_be_old' | 'out_of_date' | 'missing'; readonly lastKnown?: string | number | boolean | null; readonly formulaRemoved?: true; readonly noted?: boolean }
+export interface NotCurrent { readonly place: string; readonly state: 'may_be_old' | 'out_of_date' | 'missing'; readonly lastKnown?: string | number | boolean | null; readonly confirmable?: true; readonly formulaRemoved?: true; readonly noted?: boolean }
 export interface Written { readonly bytes: Uint8Array; readonly type: string; readonly ending: string; readonly notCurrent: readonly NotCurrent[] }
 export interface Difference { readonly place: string; readonly before?: CellReply; readonly after?: CellReply; readonly textBefore?: string; readonly textAfter?: string }
 export interface GuardedPart { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }

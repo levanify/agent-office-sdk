@@ -85,7 +85,11 @@ export function joinedResults(book: WorkbookReader, early: readonly SettledMidwa
 }
 export function startFrom(book: Workbook, results: unknown): void {
   const { sheets, moment } = RecordedResults.parse(results), starts = sheets.flatMap(({ sheet, cells }) => cells.flatMap((cell): readonly StartingValue[] => { const [row, column] = cell, was = readBack(cell); return was?.state === 'calculated' || was?.state === 'saved' ? [{ sheet, row, column, value: was.value }] : [] }))
-  calculatorOf(book)?.startFrom(starts, moment)
+  const uncertain = book.touched.offered.some((item) => item.value === undefined) ? sheets.flatMap(({ sheet, cells }) => cells.flatMap((cell): readonly StartingValue[] => {
+    const [row, column] = cell, was = readBack(cell)
+    return was?.state === 'may_be_old' ? [{ sheet, row, column, value: was.lastKnown }] : []
+  })) : []
+  calculatorOf(book)?.startFrom(starts, moment, uncertain)
 }
 export function putEarlier(book: Workbook, results: unknown, editsBefore: number): void { for (const one of (RecordedResults.parse(results).earlier ?? []).toReversed()) if (one.editsBefore === editsBefore) putResults(book, one.results) }
 export function putResults(book: Workbook, results: unknown): void {

@@ -12,7 +12,7 @@ import { whatLeaves, type Copy, type NotCurrent } from './what-leaves.ts'
 import { writeWorkbook } from './write-workbook.ts'
 
 export interface Arrived { readonly snapshot: Uint8Array; readonly notes: readonly string[] }
-export interface Left { readonly bytes: Uint8Array; readonly type: string; readonly ending: string; readonly notCurrent: readonly { readonly place: string; readonly state: NotCurrent['state']; readonly lastKnown?: string | number | boolean | null; readonly formulaRemoved?: true; readonly noted: boolean }[] }
+export interface Left { readonly bytes: Uint8Array; readonly type: string; readonly ending: string; readonly notCurrent: readonly { readonly place: string; readonly state: NotCurrent['state']; readonly lastKnown?: string | number | boolean | null; readonly confirmable?: true; readonly formulaRemoved?: true; readonly noted: boolean }[] }
 export const officeEndings = ['xlsx', 'xlsm', 'xltx', 'csv', 'tsv'] as const
 const beforeEnding = (name: string): string => name.replace(/\.[^.]+$/, '')
 
@@ -29,7 +29,7 @@ export function arrive(bytes: Uint8Array, name: string): Arrived | Refusal {
   }
 }
 const plain = (value: Scalar): string | number | boolean | null => (value !== null && typeof value === 'object' ? value.error : value)
-const listed = (all: readonly NotCurrent[], only?: SheetId): Left['notCurrent'] => all.filter((n) => only === undefined || n.sheet === only).map(({ place, state, lastKnown, formulaRemoved, noted }) => ({ place, state, noted, ...(lastKnown === undefined ? {} : { lastKnown: plain(lastKnown) }), ...(formulaRemoved ? { formulaRemoved } : {}) }))
+const listed = (all: readonly NotCurrent[], only?: SheetId): Left['notCurrent'] => all.filter((n) => only === undefined || n.sheet === only).map(({ place, state, lastKnown, formulaRemoved, noted, confirmable }) => ({ place, state, noted, ...(confirmable === true ? { confirmable } : {}), ...(lastKnown === undefined ? {} : { lastKnown: plain(lastKnown) }), ...(formulaRemoved ? { formulaRemoved } : {}) }))
 
 export function leaveAsOffice(book: WorkbookReader, copy: Copy, now: string, cut?: PictureCutter, title?: string): Left {
   const { bytes, kind, notCurrent } = writeWorkbook(book, { copy, now, cut, title })

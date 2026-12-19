@@ -10,7 +10,7 @@ const results = (file: OpenSheet): readonly unknown[] => [resultAt(file, 2, 1), 
 const old = (lastKnown: number): unknown => ({ state: 'out_of_date', lastKnown }), maybe = (lastKnown: number): unknown => ({ state: 'may_be_old', lastKnown }), stands = (value: number): unknown => ({ state: 'saved', value }), worked = (value: number): unknown => ({ state: 'calculated', value }), missing = { state: 'missing' }
 describe('old numbers that a person says still hold', () => {
   it('F11 signs only the reviewed sparse cells across sheets and rejects a stale value without changing any of them', () => {
-    const file = made({ Plan: saved, Other: saved }), reviewed = [{ place: 'Plan!B1', value: 5 }, { place: 'Other!B2', value: 8 }]
+    const file = made({ Plan: { ...saved, D1: { formula: '=A1+1', saved: 77 } }, Other: saved }), reviewed = [{ place: 'Plan!B1', value: 5 }, { place: 'Other!B2', value: 8 }]
     expect(refusedFor(file, { ...hold, reviewed: [] })).toBe('invalid')
     expect(refusedFor(file, { ...hold, reviewed: [...reviewed, { place: 'Plan!B2', value: 9 }] })).toBe('deleted')
     expect(refusedFor(file, { ...hold, reviewed: [{ place: 'Plan!C1', value: 10 }] })).toBe('deleted')
