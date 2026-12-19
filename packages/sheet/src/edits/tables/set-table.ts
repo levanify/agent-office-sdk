@@ -1,6 +1,7 @@
 import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, UserText } from '@office/core'
 import { z } from 'zod'
 import { hereOf, spotsIn } from '../../changing/edit-parts.ts'
+import { rowsFreed } from '../../changing/released-rows.ts'
 import { As, LinksMayGo, RangeAddress } from '../../changing/inputs.ts'
 import { lastingScalar, without, words } from '../../changing/lasting.ts'
 import { linksGo } from '../../changing/links-go.ts'
@@ -18,7 +19,7 @@ import { tableBox, type TableBox } from '../../model/table-area.ts'
 import { Area } from '../../model/cell.ts'
 import { ColumnKey, SheetId, TableId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
-import { placeOfRows, placeOfTable } from '../../model/place.ts'
+import { placeOfTable } from '../../model/place.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { seedFrom } from '../../changing/new-keys.ts'
 import { undoable } from '../undo/put-back.ts'
@@ -83,7 +84,7 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
     const reshaped = known === undefined || sides.some((side) => shape.whole[side] !== known.box[side])
     if (reshaped) { touches.boxes(sheet, newEdges(shape.whole, known?.box, total !== undefined), 'uses', 'content'); if (known !== undefined) touches.writes(placeOfTable(id, own), 'meaning') }
     if (known !== undefined) touches[known.table.name === name ? 'uses' : 'writes'](placeOfTable(id, own), 'existence')
-    if (known?.table.filter !== undefined && (area !== undefined || !filter)) for (const [row, size] of sheet.rowSizes) { const at = sheet.rows.positionOf(row); if (size.filtered === true && at !== undefined && at >= known.box.fromRow && at <= known.box.toRow) touches.writes(placeOfRows(id, row), 'format') }
+    if (known?.table.filter !== undefined && (area !== undefined || !filter)) touches.take(rowsFreed(sheet, known.table))
     return touches.done({ uses: placeFrom(id), what: 'existence' })
   },
   apply: (book, stored) => undoable(book, (to) => {

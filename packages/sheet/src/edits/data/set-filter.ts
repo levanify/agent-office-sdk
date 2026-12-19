@@ -1,4 +1,4 @@
-import { defineEdit, isRefusal, placeFrom, record } from '@office/core'
+import { defineEdit, isRefusal, placeFrom, record, type Touch } from '@office/core'
 import { z } from 'zod'
 import { hereOf } from '../../changing/edit-parts.ts'
 import { filterPlace, spansOf, whyNotFilter } from '../../changing/filter-place.ts'
@@ -9,9 +9,10 @@ import { RangeAddress } from '../../changing/inputs.ts'
 import { keptSize, plainSize } from '../../changing/kept-size.ts'
 import { rowRuns, rowsIn } from '../../changing/new-keys.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
-import { hiddenByFilters } from '../../changing/released-rows.ts'
+import { hiddenByFilters, judgedAgain } from '../../changing/released-rows.ts'
 import { RowRuns } from '../../changing/runs.ts'
 import { boxIn } from '../../model/boxes.ts'
+import { largest, smallest } from '../../model/extremes.ts'
 import { Area } from '../../model/cell.ts'
 import { SheetId, TableId, type RowKey } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
@@ -20,6 +21,10 @@ import { Filter, type LineSize } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
+function othersJudge(book: WorkbookReader, id: SheetId, table: TableId | undefined, show: z.infer<typeof RowRuns>): readonly Touch[] {
+  const sheet = book.sheet(id), at = rowsIn(show).flatMap((row) => sheet?.rows.positionOf(row) ?? [])
+  return sheet === undefined || at.length === 0 ? [] : judgedAgain(sheet, { fromRow: smallest(at, 1), toRow: largest(at, 1), fromColumn: 1, toColumn: 1 }, table)
+}
 export const setFilter = defineEdit<WorkbookReader, Workbook>()({
   name: 'setFilter', version: 1, role: 'editor', says: 'Show only the rows that fit, or take a filter away. Each table has its own filter, and the rest of a sheet has one',
   input: z.strictObject({
@@ -42,9 +47,9 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
     }
   },
   check: (book, { sheet: id, table, area, replace }) => { const here = hereOf(book, id, area); return here === undefined || table !== undefined && !here.sheet.parts.tables.some((t) => t.id === table) ? missing('That range') : saysNo(whyNotFilter(here, table, replace === true)) },
-  touches: (_book, { sheet, table, area, hide, show }) => [
+  touches: (book, { sheet, table, area, hide, show }) => [
     { writes: placeFrom(`${sheet}/filter/${table ?? 'sheet'}`), what: 'content' }, { uses: placeOfArea(sheet, area), what: 'existence' }, ...(table === undefined ? [] : [{ uses: placeOfTable(sheet, table), what: 'existence' } as const]),
-    ...[...hide, ...show].map((run) => ({ writes: placeOfRows(sheet, run.first, rowsIn([run]).at(-1) ?? run.first), what: 'format' as const })),
+    ...[...hide, ...show].map((run) => ({ writes: placeOfRows(sheet, run.first, rowsIn([run]).at(-1) ?? run.first), what: 'format' as const })), ...othersJudge(book, sheet, table, show),
   ],
   apply: (book, { sheet: id, table, filter, hide, show }) => undoable(book, (to) => {
     const sheet = to.sheet(id), sized = (hidden: boolean) => (key: RowKey): readonly [RowKey, LineSize | undefined] => [key, keptSize({ ...(sheet.rowSizes.get(key) ?? plainSize()), hidden, filtered: hidden })]
