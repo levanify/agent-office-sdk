@@ -34,9 +34,9 @@ export class DrawingsHere {
     return facts
   }
   get theme(): readonly ChartInk[] { const { colours } = this.#view.book.theme; return inChart.flatMap((name, i) => { const colour = colours[i]; return colour === undefined ? [] : [{ name, colour }] }) }
-  readonly place = (id: string, { x, y, width, height }: Frame, says: string): void => {
+  readonly place = (id: string, { x, y, width, height }: Frame, says: string, since?: number): void => {
     const { metrics } = this.#view.measured(), { row, column } = metrics.spotAt(x, y)
-    this.#view.edit([placeOnSheet(id, { at: addressOfBox(this.#view, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }), right: x - metrics.columns.start(column), down: y - metrics.rows.start(row), width, height })], says)
+    this.#view.edit([placeOnSheet(id, { at: addressOfBox(this.#view, { fromRow: row, toRow: row, fromColumn: column, toColumn: column }), right: x - metrics.columns.start(column), down: y - metrics.rows.start(row), width, height })], says, { since })
   }
   readonly nudge = (right: number, down: number): void => { const { chosen } = this; if (chosen !== undefined) this.place(chosen.drawing.id, { ...chosen.frame, x: Math.max(0, chosen.frame.x + right), y: Math.max(0, chosen.frame.y + down) }, 'Move a drawing') }
   readonly remove = (): void => { const { drawing, sheet } = this.#view; if (drawing !== undefined && this.#view.edit([deleteShapes(sheet.name, [drawing])], 'Delete a drawing')) this.#view.chooseDrawing(undefined) }

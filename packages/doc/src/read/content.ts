@@ -35,7 +35,7 @@ export function notesIn(doc: DocReader, live?: LiveField): readonly TextEntry[] 
   const feet = footnotesIn(doc), ends = doc.story(doc.related('endnotes') ?? '')?.blocks ?? []
   return [
     ...feet.flatMap((id, i) => { const note = doc.find(id); return note === undefined ? [] : [noteEntry(doc, `footnote ${i + 1}`, id, note, live)] }),
-    ...ends.flatMap((note) => { const id = idOf(note); return id === undefined || note.attributes['w:type'] !== undefined || wordsIn(textInside(doc, note)) === '' ? [] : [noteEntry(doc, id, id, note, live)] }),
+    ...ends.flatMap((note) => { const id = idOf(note); return id === undefined || isSeparator(note) || wordsIn(textInside(doc, note)) === '' ? [] : [noteEntry(doc, id, id, note, live)] }),
   ]
 }
 const paged: ReadonlySet<string> = new Set(['NUMPAGES', 'PAGEREF'])

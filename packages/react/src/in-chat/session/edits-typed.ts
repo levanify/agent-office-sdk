@@ -1,5 +1,5 @@
 import { readTyped, textForTyping, type Reading } from '@office/sheet'
-import type { Cell, Look, Part, Typed } from '../states/viewing.ts'
+import type { Cell, Part, Typed } from '../states/viewing.ts'
 
 const daysFirst = (): boolean => { const parts = new Intl.DateTimeFormat().formatToParts(new Date(2026, 10, 22)); return parts.findIndex((p) => p.type === 'day') < parts.findIndex((p) => p.type === 'month') }
 const readingOf = (cell: Cell | undefined, date1904: boolean): Reading => ({ format: cell?.format ?? 'General', date1904, dayFirst: daysFirst(), year: new Date().getFullYear() })

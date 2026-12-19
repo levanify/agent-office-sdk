@@ -1,6 +1,6 @@
 import { OpenArtifact, type RawEdit } from '@office/core'
 import { doc, writeDocument, type Doc, type DocReader } from '@office/doc'
-import { checkPackage, OfficePackage, writeXml } from '@office/ooxml'
+import { checkPackage, elementsOf, OfficePackage, writeXml } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
 import { contextFrom, did, settling, type OpenDocument } from './sample-document.ts'
 import { inBothOrders, linesOf, startWith, undoneAfter, type Met } from './two-authors.ts'
@@ -67,5 +67,14 @@ describe('what a change rests on', () => {
   it('E02 refuses the second of two changes that would give two styles one name', () => {
     const start = startWith([{ edit: 'setNamedStyle', name: 'Red' }, { edit: 'setNamedStyle', name: 'Blue' }]), named = (name: string): RawEdit => ({ edit: 'setNamedStyle', name, newName: 'Main' })
     expect(inBothOrders(start, [named('Red')], [named('Blue')]).map(isStopped)).toEqual([true, true])
+  })
+  it('E02 lets one person comment on a paragraph that the other one moves', () => {
+    const start = startWith([lines('Alpha', 'Beta', 'Gamma')])
+    expect(inBothOrders(start, [{ edit: 'moveBlocks', blocks: ['paragraph 3'], where: 'start' }], [{ edit: 'addComment', at: 'paragraph 3', text: 'Why?' }]).map(said)).toEqual(['both', 'both'])
+  })
+  it('F01 does not take words out of the line that stands above all footnotes, or put words into it', () => {
+    const file = open(startWith([lines('Alpha'), { edit: 'addFootnote', at: 'paragraph 1', text: 'Note' }])), line = file.reader.stories.find((s) => s.container.name === 'w:footnotes')?.blocks.find((b) => b.attributes['w:type'] !== undefined), inside = line === undefined ? '' : elementsOf(line)[0]?.attributes['k'] ?? ''
+    expect(inside).not.toBe('')
+    for (const edit of [{ edit: 'moveBlocks', blocks: [inside], where: 'end' }, { edit: 'moveBlocks', blocks: ['paragraph 1'], where: { after: inside } }, { edit: 'setText', at: inside, text: 'Words' }]) expect('refusal' in file.request([edit], contextFrom('l'), settling), edit.edit).toBe(true)
   })
 })

@@ -32,6 +32,7 @@ export class AllowedNames {
   readonly #copied: ReadonlySet<string>
   readonly #elements = new Map<string, AllowedElement | undefined>()
   constructor(lists: readonly NameDecisions[]) { this.#lists = lists; this.#copied = new Set([...Object.keys(own), ...lists.flatMap((l) => wordsIn(l.copied))]) }
+  has(name: string): boolean { return this.#copied.has(name) }
   clean(e: Element): Element | undefined {
     const allowed = this.#element(e.name)
     if (allowed === undefined) return undefined
@@ -63,6 +64,7 @@ export class AllowedNames {
   }
   #attribute(allowed: AllowedElement, key: string, value: string): string | undefined {
     if (key === 'k') return /^k_\w+$/.test(value) ? value : undefined
+    if (key.startsWith('office:')) { const rule = this.#decision(key); return rule instanceof RegExp && rule.test(value) ? value : undefined }
     if (key === 'xml:space') return value === 'preserve' || value === 'default' ? value : undefined
     if (key.startsWith('xmlns:')) return knownSpaces.get(key.slice(6)) === value ? value : undefined
     return key === 'mc:Ignorable' ? wordsIn(value).filter(prefixesAreKnown).join(' ') : this.#said(allowed, key, value)

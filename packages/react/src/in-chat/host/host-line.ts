@@ -13,7 +13,7 @@ export class HostLine {
   constructor(page: Window, life: Lifetime, heard: Heard) {
     this.#page = page
     this.#life = life
-    life.listen(page, 'message', ({ source, data }) => { if (source === page.parent && page.parent !== page) this.#hears(data, heard) })
+    life.listen<WindowEventMap, 'message'>(page, 'message', ({ source, data }) => { if (source === page.parent && page.parent !== page) this.#hears(data, heard) })
     life.until(() => { for (const go of this.#waiting.values()) go({ kind: 'silent' }); this.#waiting.clear() })
   }
   readonly tell = (method: string, params: object = {}): void => { this.#send({ method, params }) }

@@ -8,7 +8,7 @@ import type { ParagraphFormat } from '../model/paragraph-format.ts'
 import { finishedRun, type RunFormat } from '../model/run-format.ts'
 import { idOf } from '../model/tree.ts'
 import { fontsOf, Kept, type LayoutWork } from './layout-work.ts'
-import { floatingIn, inlineObject, type InlineObject } from './objects.ts'
+import { floatingIn, inlineObject, isUnseen, type InlineObject } from './objects.ts'
 import type { Floating } from './strips.ts'
 import { textRuns } from './text-runs.ts'
 
@@ -80,9 +80,10 @@ function build(p: Element, label: ListLabel | undefined, work: LayoutWork): Show
     if (piece.kind === 'page' || piece.kind === 'column') { breaks.push({ at, kind: piece.kind }); write('\v', look, piece); return }
     if (piece.kind === 'note') { const id = noteKey(piece.node); notes.push({ at, id }); write(work.noteNumbers.get(id) ?? '', look, piece); return }
     if (piece.kind === 'object') {
+      if (isUnseen(piece.node)) return
       const floating = floatingIn(piece.node, work)
       if (floating !== undefined) { floats.push(floating.value); floating.notExact.forEach((n) => notExact.add(n)); return }
-      const object = inlineObject(piece.node, work)
+      const object = inlineObject(piece.node, work, (run) => formatting.run(run, p, inside).hidden)
       object.notExact.forEach((n) => notExact.add(n))
       if (object.text !== undefined) { write(object.text, look, piece); return }
       objects.push({ at, object })

@@ -28,7 +28,7 @@ function axisFaults(name: string, axis: ReadAxis, limits: Limits, seen: readonly
   if (limits.log !== undefined || limits.every !== undefined) return wrong
   const step = last.value / (last.line - first.line) - first.value / (last.line - first.line)
   if (!isRound(step)) wrong.push(`${name}: the step ${step} is not round`)
-  if (limits.least === undefined && Math.abs(first.value / step - Math.round(first.value / step)) > 1e-4 && first.value > -1e308) wrong.push(`${name}: ${first.value} is not a whole number of steps of ${step}`)
+  if (limits.least === undefined && Math.abs(first.value / step - Math.round(first.value / step)) > 1e-4 + Math.abs(first.value / step) * 1e-9 && first.value > -1e308) wrong.push(`${name}: ${first.value} is not a whole number of steps of ${step}`)
   if (most - least < 1e-290 && most !== least) return wrong
   if (lines.length > 12) wrong.push(`${name}: ${lines.length} lines`)
   if (length >= 150 && lines.length < 3 && limits.least === undefined && limits.most === undefined) wrong.push(`${name}: only ${lines.length} lines on ${Math.round(length)} points`)

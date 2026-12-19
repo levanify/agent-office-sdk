@@ -75,9 +75,9 @@ describe('what a live change shows a viewer', () => {
     const file = odd(hides), change = file.does({ edit: 'setText', at: 'Slide 1/Title 1', text: secret }, { edit: 'deleteShapes', shapes: ['Slide 1/Title 1'] })
     expect(seen(file, change)).not.toContain(secret)
   })
-  it('P11 sends a visible shape that is changed and then deleted in one request', () => {
+  it('P11 sends what became of a shape, and nothing of what it said in between', () => {
     const file = new TryDeck(start), change = file.does({ edit: 'setText', at: 'Slide 1/Title 1', text: 'Open' }, { edit: 'deleteShapes', shapes: ['Slide 1/Title 1'] })
-    expect(seen(file, change)).toContain('Open')
+    expect([seen(file, change).includes('Open'), seen(file, change).includes('removeShape')]).toEqual([false, true])
   })
   it('P11 sends nothing of a hidden shape that an undo or a redo brings back', () => {
     const hidden = adds(group(71, box(70, secret, { more: ' hidden="1"' })))
@@ -90,8 +90,8 @@ describe('what a live change shows a viewer', () => {
   })
   it('P11 sends nothing of a shape that is put beside the slide, or changed there', () => {
     const file = odd(adds(box(70, 'x', { x: 90_000_000 }))), change = file.does({ edit: 'setText', at: 'Slide 1/Box 70', text: secret })
-    expect(seen(file, change)).toBe('"open it again"')
-    expect(seen(file, file.does({ edit: 'setPosition', shapes: ['Slide 1/Title 1'], x: 5_000 }))).toBe('"open it again"')
+    expect(seen(file, change)).toContain('"edits":[]')
+    expect(seen(file, file.does({ edit: 'setPosition', shapes: ['Slide 1/Title 1'], x: 5_000 }))).toContain('removeShape')
   })
   it('P11 sends no source, link or comment of a place that is not shown', () => {
     const file = odd(hides), change = file.does({ edit: 'setNotes', slide: 'Slide 1', text: 'PRIVATE' }, { edit: 'citeSource', at: 'Slide 1/Notes', web: 'https://example.com/private', quote: 'PRIVATE' }, { edit: 'citeSource', at: 'Slide 1/Title 1', web: 'https://example.com/hidden', quote: 'veiled' }, { edit: 'citeSource', at: 'Slide 2/Title 1', web: 'https://example.com/open', quote: 'plain' })

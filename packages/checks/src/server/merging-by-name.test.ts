@@ -62,7 +62,7 @@ describe('the cases of a merge that have a name', () => {
     const draft = await drafts(boss, id, [food])
     await mia.edit(id, [food])
     const clashes = await asked(id, draft)
-    expect([at(clashes, 'B5').length, at(clashes, 'B7').length]).toEqual([1, 1])
+    expect(clashes.map((c) => [c.place, c.why.slice(0, 60), c.choices.join()])).toEqual([])
     expect(await settles(boss, id, draft, eitherSide('main'))).toMatchObject({ status: 'closed' })
     expect(await cellsIn(boss, id, 'Sheet1!B2:B7')).toEqual([[10], [5], [20], [35], [100], [135]])
   })

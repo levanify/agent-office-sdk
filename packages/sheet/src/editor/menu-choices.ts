@@ -32,10 +32,10 @@ function tabItems(view: SheetView, id: string): readonly MenuItem[] {
     { says: 'Delete', icon: 'bin', danger: true, lineAbove: true, off: off || alone, onPress: () => { view.edit([deleteSheet(sheet.name)], 'Delete a sheet') } },
   ]
 }
-function listItems(view: SheetView): readonly MenuItem[] {
+function listItems(view: SheetView, { since }: MenuShown): readonly MenuItem[] {
   const { active } = view.state.choice, rule = view.listAt(active), choices = rule === undefined ? undefined : choicesOf(view.book, view.sheet, rule), [pick] = oneCell(active).picks
   if (choices === undefined) return [{ says: 'We cannot read the choices of this list', off: true, onPress: () => undefined }]
-  return [...new Set(choices)].map((text) => ({ says: text, onPress: () => { view.edit([setCells(view.addressOf(pick), [[readTyped(text, readingAt(view.book, view.sheet, active)).value]])], 'Choose from a list') } }))
+  return [...new Set(choices)].map((text) => ({ says: text, onPress: () => { view.edit([setCells(view.addressOf(pick), [[readTyped(text, readingAt(view.book, view.sheet, active)).value]])], 'Choose from a list', { since }) } }))
 }
 function drawingItems(view: SheetView): readonly MenuItem[] {
   const off = !view.canEdit, isChart = view.drawings.chosen?.drawing.kind === 'chart'

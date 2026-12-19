@@ -139,7 +139,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
 
   readonly subscribe = (listener: () => void): (() => void) => { this.#listeners.add(listener); return () => { this.#listeners.delete(listener) } }
   readonly view = (): WorkView<Reader> => this.#view
-  readonly edit = (edits: readonly RawEdit[], says: string): Attempt | undefined => { const made = this.#make(edits, says, this.#copy.revision); return typeof made === 'string' ? undefined : made }
+  readonly edit = (edits: readonly RawEdit[], says: string, since = this.#copy.revision): Attempt | undefined => { const made = this.#make(edits, says, since); return typeof made === 'string' ? undefined : made }
   readonly begin = (drafting: Drafting): Draft => this.#drafts.begin(drafting)
   readonly typeAgain = (lost: Lost): Attempt | undefined => {
     const made = this.#change((changeId) => this.#copy.again(lost.edits, changeId, lost.says))

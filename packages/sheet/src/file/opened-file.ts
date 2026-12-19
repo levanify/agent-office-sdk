@@ -1,4 +1,4 @@
-import { canonicalXml, NotAnOfficeFile, OfficePackage, readXml, type Element, type Relation } from '@office/ooxml'
+import { canonicalXml, checkWhole, NotAnOfficeFile, OfficePackage, readXml, type Element, type Relation } from '@office/ooxml'
 
 const kindOf = (relation: Relation): string => relation.type.slice(relation.type.lastIndexOf('/') + 1)
 export class OpenedFile {
@@ -20,6 +20,7 @@ export class OpenedFile {
     const raw = this.parts.text(path)
     if (raw === undefined) return undefined
     const text = canonicalXml(raw)
+    checkWhole(text)
     this.#texts.set(path, text)
     return text
   }

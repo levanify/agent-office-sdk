@@ -50,7 +50,7 @@ export function writeDocument(doc: DocReader, { copy, pageOf, cut, title }: Writ
   for (const [path, part] of ready) {
     const tree = numbered.get(path), original = doc.original(path)
     if (tree === undefined) { done.set(path, part); continue }
-    if (original !== undefined && sameTree(tree, readXml(canonicalXml(textOfBytes(original))))) { done.set(path, { ...part, content: { kind: 'bytes', bytes: original } }); continue }
+    if (copy === 'full' && original !== undefined && sameTree(tree, readXml(canonicalXml(textOfBytes(original))))) { done.set(path, { ...part, content: { kind: 'bytes', bytes: original } }); continue }
     changed.add(path)
     done.set(path, { ...part, content: { kind: 'tree', tree: withNamespaces(withOwnNumbers(tree)) } })
   }

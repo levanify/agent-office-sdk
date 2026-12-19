@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { joinedTypes, type Office } from '@office/server'
 import { agentOf, company, idIn, joins, listIn, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
-const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Cell = z.looseObject({ value: z.unknown() }), Clash = z.looseObject({ place: z.string() })
+const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Cell = z.looseObject({ value: z.unknown().optional() }), Clash = z.looseObject({ place: z.string() })
 const type = (at: string, value: number) => ({ edit: 'setCells', at: `Sheet1!${at}`, values: [[value]] })
 const batches = [
   ['rows inserted above', [{ edit: 'insertRows', before: 'Sheet1!2', count: 3 }, type('B5', 5)], 'B8', 'B5'],

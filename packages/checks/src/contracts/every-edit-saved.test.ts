@@ -3,7 +3,7 @@ import { read as showDeck, readDeck, writeDeck, type DeckReader } from '@office/
 import { read as showDocument, readDocument, writeDocument, type DocReader } from '@office/doc'
 import { checkPackage, OfficePackage } from '@office/ooxml'
 import { readSheet, type WorkbookReader } from '@office/sheet'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { opened, written } from '../../../sheet/src/file/made-file.ts'
 import { trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trials } from './every-edit.ts'
 import { players } from './histories.ts'
@@ -59,8 +59,9 @@ const kinds = [
   ['document', trialsOfDocuments, (all: Trials) => problems({ ...document, shows: saidBy.document, writes: (d) => writeDocument(d, { copy: 'full' }).bytes, reads: (bytes) => readDocument(bytes, 'Document').doc }, all)],
 ] as const
 describe.each(kinds)('every edit of a %s, saved', (_, trials, run) => {
-  const all = trials(), found = run(all)
-  it('A02 A03 is tried here, also a new one', () => { expect(all.missing).toEqual([]) })
+  let missing: readonly string[], found: ReturnType<typeof run>
+  beforeAll(() => { const all = trials(); ({ missing } = all); found = run(all) }, 900_000)
+  it('A02 A03 is tried here, also a new one', () => { expect(missing).toEqual([]) })
   it('A02 leaves a file that is valid in Office and opens the same again', () => { expect(found.saved).toEqual([]) })
   it('A03 does the same when it is replayed, and in the same file after a trip through Office', () => { expect(found.repeated).toEqual([]) })
 })

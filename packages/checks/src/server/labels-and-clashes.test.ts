@@ -4,7 +4,7 @@ import { joinedTypes, type Office, type Reply } from '@office/server'
 import { isRefusal, type Refusal } from '@office/core'
 import { agentOf, company, idIn, joins, listIn, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
-const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Cell = z.looseObject({ value: z.unknown() }), Clash = z.looseObject({ item: z.string(), place: z.string(), why: z.string(), choices: z.array(z.string()) })
+const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Cell = z.looseObject({ value: z.unknown().optional() }), Clash = z.looseObject({ item: z.string(), place: z.string(), why: z.string(), choices: z.array(z.string()) })
 type Edit = Readonly<Record<string, unknown>>
 const type = (at: string, value: string | number): Edit => ({ edit: 'setCells', at: `Sheet1!${at}`, values: [[value]] })
 const plan: readonly Edit[] = [{ edit: 'setCells', at: 'Sheet1!A1', values: [
@@ -31,7 +31,7 @@ describe('a number under a label that a formula makes', () => {
   const planned = async (): Promise<string> => { const id = idIn(await acme.boss.do('create', { type: 'spreadsheet', title: 'Plan', in: acme.shared })); await acme.boss.edit(id, plan); return id }
   const valueAt = async (id: string, at: string): Promise<unknown> => listIn(await acme.boss.read(id, { place: `Sheet1!${at}` }), 'cells', z.array(Cell))[0]?.[0]?.value
   const looked = async (who: Caller, id: string): Promise<(edits: readonly Edit[]) => Promise<Reply | Refusal>> => {
-    const look = await who.read(id, { place: 'Sheet1!K1' }), base = numberIn(look)
+    const look = await who.read(id, { place: 'Sheet1!K60' }), base = numberIn(look)
     return (edits) => who.send('edit', { id, changeId: who.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], reliedOn: [idIn(look, 'seen')], baseRevision: base, edits })
   }
   const merging = async (id: string, draft: string) => {

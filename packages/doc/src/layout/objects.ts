@@ -1,7 +1,8 @@
-import { canDraw, drawChart, oldPictureLook, openChart, type Frame, type Instruction } from '@office/draw'
+import { canDraw, drawChart, isHiddenObject, oldPictureLook, openChart, type Frame, type Instruction } from '@office/draw'
 import { child, elementsOf, everyElement, textOf, type Element } from '@office/ooxml'
 import { turnedBy } from '../model/drawing-place.ts'
 import { standing } from '../model/picture-drawing.ts'
+import { isUnseenMath } from '../model/what-is-drawn.ts'
 import { emuPerPoint, firstElement, lengthOf, wholeOf } from '../model/tree.ts'
 import { fontsOf, type LayoutWork } from './layout-work.ts'
 import { limitsOfFloat } from './float-place.ts'
@@ -17,9 +18,11 @@ const nothing: Readonly<InlineObject> = { width: 0, height: 0, draw: () => [], n
 const standIn = (label: string, why: string, width: number, height: number, work: LayoutWork): InlineObject => ({ width, height, draw: frameAt((frame) => emptyFrame(label, frame, work), width, height), notExact: [why] })
 
 const drawingOf = (node: Element): Element | undefined => (node.name === 'w:drawing' ? node : node.name === 'mc:AlternateContent' ? firstElement(child(node, 'mc:Choice'), 'w:drawing') ?? firstElement(child(node, 'mc:Fallback'), 'w:drawing') : undefined)
-export function inlineObject(node: Element, work: LayoutWork): InlineObject {
+const mathWords = (e: Element, isHidden: (run: Element) => boolean): string => (e.name === 'm:t' ? textOf(e) : isUnseenMath(e) || (e.name === 'm:r' && isHidden(e)) ? '' : elementsOf(e).map((c) => mathWords(c, isHidden)).join(''))
+export const isUnseen = (node: Element): boolean => { const drawing = drawingOf(node); return isHiddenObject(drawing ?? node) }
+export function inlineObject(node: Element, work: LayoutWork, isHidden: (run: Element) => boolean): InlineObject {
   if (node.name.startsWith('m:')) {
-    const text = [...everyElement(node)].filter((e) => e.name === 'm:t').map(textOf).join('')
+    const text = mathWords(node, isHidden)
     return { ...nothing, text: text === '' ? ' ' : text, notExact: ['An equation is drawn as a line of plain text'] }
   }
   const drawing = drawingOf(node)
@@ -33,7 +36,7 @@ function spilling(drawing: Element, object: InlineObject): InlineObject {
 function nameOf(drawing: Element): DrawingName | undefined { const number = firstElement(drawing, 'wp:docPr')?.attributes['id']; return number === undefined ? undefined : { number, chart: firstElement(drawing, 'c:chart') !== undefined } }
 export function drawn(frame: Element | undefined, work: LayoutWork): InlineObject {
   const extent = child(frame, 'wp:extent'), width = (wholeOf(extent?.attributes['cx']) ?? 0) / emuPerPoint, height = (wholeOf(extent?.attributes['cy']) ?? 0) / emuPerPoint, data = firstElement(frame, 'a:graphicData'), inside = data === undefined ? undefined : elementsOf(data)[0]
-  if (inside === undefined) return { ...nothing, width, height }
+  if (inside === undefined || isHiddenObject(inside)) return { ...nothing, width, height }
   if (inside.name === 'pic:pic') return picture(inside, width, height, work)
   if (inside.name === 'c:chart') return chart(inside, width, height, work)
   if (inside.name === 'wps:wsp' || inside.name === 'wpg:wgp' || inside.name === 'wpc:wpc') {
@@ -53,8 +56,8 @@ function chart(inside: Element, width: number, height: number, work: LayoutWork)
   return { width, height, notExact, draw: (x, y) => [{ kind: 'group', matrix: [1, 0, 0, 1, x, y], inside: instructions }] }
 }
 function oldDrawing(node: Element, work: LayoutWork): InlineObject {
-  const shape = [...everyElement(node)].find((e) => /^v:(shape|rect|group|oval|roundrect|line)$/.test(e.name)), style = new Map((shape?.attributes['style'] ?? '').split(';').map((s) => { const [name = '', value = ''] = s.split(':'); return [name.trim(), value.trim()] as const }))
-  const width = lengthOf(style.get('width'), 1) ?? 0, height = lengthOf(style.get('height'), 1) ?? 0, image = firstElement(node, 'v:imagedata'), relation = work.doc.relation(work.path, image?.attributes['r:id']), media = relation === undefined || relation.external ? undefined : work.doc.media(relation.target)
+  const shape = [...everyElement(node)].find((e) => /^v:(shape|rect|group|oval|roundrect|line)$/.test(e.name) && !isHiddenObject(e)), style = new Map((shape?.attributes['style'] ?? '').split(';').map((s) => { const [name = '', value = ''] = s.split(':'); return [name.trim(), value.trim()] as const }))
+  const width = lengthOf(style.get('width'), 1) ?? 0, height = lengthOf(style.get('height'), 1) ?? 0, image = firstElement(shape, 'v:imagedata'), relation = work.doc.relation(work.path, image?.attributes['r:id']), media = relation === undefined || relation.external ? undefined : work.doc.media(relation.target)
   if (width <= 0 || height <= 0 || shape === undefined) return { ...nothing, notExact: ['An old drawing without a size is not drawn'] }
   if (relation !== undefined && image !== undefined && canDraw(media?.bytes)) {
     const { recolour, crop } = oldPictureLook(image), look = { ...(recolour.length === 0 ? {} : { recolour }), ...(crop === undefined ? {} : { crop }) }

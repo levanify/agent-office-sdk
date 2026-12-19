@@ -1,12 +1,13 @@
-import { execFile, spawn, spawnSync } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { chromium } from 'playwright-core'
+import { builtPage } from '../src/beside-chat/built-pages.ts'
 import { makeExampleModel } from './example-files.mjs'
 
 // node packages/checks/run/sheet-through-server.mjs [folder for pictures]
@@ -14,10 +15,7 @@ import { makeExampleModel } from './example-files.mjs'
 // The way of docs/guide/run-it.md, "Without our container": our app built, a Postgres of its own, app/src/server/serve.ts as a program, and two people with an account each in two Chrome windows.
 const [pictures] = process.argv.slice(2), root = fileURLToPath(new URL('../../../', import.meta.url)), folder = await mkdtemp(join(tmpdir(), 'sheet-served-')), mod = process.platform === 'darwin' ? 'Meta' : 'Control', run = promisify(execFile)
 const freePort = () => new Promise((done) => { const probe = createServer(); probe.listen(0, '127.0.0.1', () => { const { port } = probe.address(); probe.close(() => done(port)) }) }), pause = (ms) => new Promise((go) => setTimeout(go, ms))
-const build = () => spawnSync(process.execPath, [join(root, 'app/node_modules/vite/bin/vite.js'), 'build', '--logLevel', 'error'], { cwd: join(root, 'app'), encoding: 'utf8' })
-let built = build()
-for (let i = 0; i < 80 && built.stderr.includes('Found another Vite build'); i++) { await pause(5_000); built = build() }
-if (built.status !== 0) { process.stderr.write(built.stderr); await rm(folder, { recursive: true, force: true }); process.exit(1) }
+const built = await builtPage('app'), served = join(root, 'app/dist'); await rm(served, { recursive: true, force: true }); await cp(built, served, { recursive: true })
 const secret = randomBytes(24).toString('hex'), databasePort = await freePort(), port = await freePort(), container = `sheet-served-${process.pid}`, address = `http://localhost:${port}`
 let problems = 0, shots = 0, server, browser, said = ''
 const reported = [], test = (ok, text) => { if (!ok) problems++; console.log(`  ${ok ? 'passes ' : 'PROBLEM'}  ${text}`) }

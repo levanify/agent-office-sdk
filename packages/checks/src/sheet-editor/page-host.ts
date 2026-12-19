@@ -56,7 +56,7 @@ export class PageHost<Reader, Writer extends Reader> implements FileHost<Reader>
   readonly server = (): Reader => this.#server.reader
   readonly saved = (): Uint8Array => this.#server.save()
   readonly canDo = (edit: string): boolean => this.#type.listed(edit) !== undefined
-  readonly edit = (edits: readonly RawEdit[], says: string): Attempt | undefined => { const made = this.#make(edits, says, this.#local.revision); return typeof made === 'string' ? undefined : made }
+  readonly edit = (edits: readonly RawEdit[], says: string, since = this.#local.revision): Attempt | undefined => { const made = this.#make(edits, says, since); return typeof made === 'string' ? undefined : made }
   readonly begin = (drafting: Drafting): Draft => this.#drafts.begin(drafting)
   readonly finish = (): void => { this.#drafts.finish() }
   #make(edits: readonly RawEdit[], says: string, since: number): string | Attempt {

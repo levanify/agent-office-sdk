@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { OpenArtifact, type RawEdit } from '@office/core'
 import { doc, documentPages, readDocument, writeDocument, type Doc, type DocReader } from '@office/doc'
 import { loadFonts, type FontBook, type Instruction } from '@office/draw'
-import { OfficePackage, textOfBytes } from '@office/ooxml'
+import { bytesOfText, OfficePackage, textOfBytes } from '@office/ooxml'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { contextFrom, did, settling, type OpenDocument } from './sample-document.ts'
 import { documentWith } from './tracked-document.ts'
@@ -45,6 +45,16 @@ describe('fields, lists and merged cells', () => {
     expect(file.reader.blocks.map((b) => file.reader.label(b.id)?.text)).toEqual(['1.', '1.', '2.', '2.'])
     const definitions = new Set([...(textOfBytes(OfficePackage.open(writeDocument(file.reader).bytes).bytes('word/numbering.xml') ?? new Uint8Array()).matchAll(/<w:num w:numId="\w+"[^>]*><w:abstractNumId w:val="(\w+)"/g))].map((m) => m[1]))
     expect(definitions.size).toBe(2)
+  })
+  it.each([
+    ['both lists begin anew', true, true, ['1.A', '1.B', '2.C', '3.D']], ['the second list begins anew', false, true, ['1.A', '1.B', '2.C', '3.D']], ['no list begins anew', false, false, ['1.A', '2.B', '3.C', '4.D']],
+  ])('W02 counts two lists of a file that share one definition as other office programs do, when %s', (_how, first, second, expected) => {
+    const listed = (text: string, list: number): string => p(`<w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="${list}"/></w:numPr></w:pPr>${r(text)}`), anew = (does: boolean): string => (does ? '<w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride>' : '')
+    const pack = OfficePackage.open(documentWith(listed('A', 1) + listed('B', 2) + listed('C', 1) + listed('D', 2))), part = 'word/numbering.xml'
+    const level = '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl>', num = (id: number, more: string): string => `<w:num w:numId="${id}"><w:abstractNumId w:val="1"/>${more}</w:num>`
+    pack.setBytes(part, bytesOfText(`<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:abstractNum w:abstractNumId="1">${level}</w:abstractNum>${num(1, anew(first))}${num(2, anew(second))}</w:numbering>`))
+    const { doc: made } = readDocument(pack.save(), 'Lists')
+    expect(made.blocks.slice(0, 4).map((b) => `${made.label(b.id)?.text ?? ''}${made.inline(b.element).text}`)).toEqual(expected)
   })
   it.each([['beside', 'A1:B1', 'B1'], ['under', 'A1:A2', 'A2'], ['in a block of cells', 'B1:C2', 'C2']])('W03 refuses to write into a cell %s a merged one that covers it, and names the one to write into', (_where, merged, cell) => {
     const file = opened(startWith([{ edit: 'addTable', where: 'start', content: [['a', 'b', 'c'], ['d', 'e', 'f'], ['g', 'h', 'i']] }, { edit: 'mergeTableCells', table: 'table 1', cells: merged, merge: true }])), before = file.save()

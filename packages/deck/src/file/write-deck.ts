@@ -9,7 +9,7 @@ import { withScale, type TextFit } from '../model/read-body.ts'
 import { changeShape } from '../model/shape-tree.ts'
 import { readReference, referenceTo, referencesIn, relationTypes, type PartRelation } from '../model/relations.ts'
 import type { SlideEntry } from '../model/slides.ts'
-import { cleanPart, cleanPictures, cleanRoot } from './clean-copy.ts'
+import { CleanCopy, cleanRoot } from './clean-copy.ts'
 import { ownSettings, ownText, ownTree } from './own-data.ts'
 import { contentTypes, rootPart, saysSame } from './read-deck.ts'
 
@@ -36,7 +36,7 @@ function withSections(tree: Element, deck: DeckReader, numbers: ReadonlyMap<stri
   const whole = elementsOf(tree).some((e) => e.name === 'p:notesSz') ? tree : withChild(tree, element('p:notesSz', { cx: 6_858_000, cy: 9_144_000 }), order.presentation)
   return withChild(whole, withChildren(extensions ?? element('p:extLst'), extensions === undefined ? [ext] : elementsOf(extensions).some((e) => e.attributes['uri'] === sectionsUri) ? elementsOf(extensions).map((e) => (e.attributes['uri'] === sectionsUri ? ext : e)) : [ext, ...others]), order.presentation)
 }
-function mainTree(deck: DeckReader, numbers: ReadonlyMap<string, number>): Element {
+export function mainTree(deck: DeckReader, numbers = slideNumbers(deck.slides)): Element {
   const tree = deck.tree(deck.main) ?? element('p:presentation'), list = elementsOf(tree).find((e) => e.name === 'p:sldIdLst')
   const known = new Map((list === undefined ? [] : elementsOf(list)).flatMap((e) => { const r = readReference(e.attributes['r:id']); return r === undefined ? [] : [[r.target, e] as const] }))
   const ids = deck.slides.map((s) => known.get(s.path) ?? element('p:sldId', { id: numbers.get(s.id), 'r:id': referenceTo(relationTypes.slide, s.path) }))
@@ -69,7 +69,7 @@ function withoutDeadJumps(tree: Element, gone: (path: string) => boolean): Eleme
 }
 
 function composed(deck: DeckReader, choice: WriteChoice): ReadonlyMap<string, Part> {
-  const pictures = cleanPictures(choice.cut), made = new Map<string, Part>(), written = new Map<string, Part>(), numbers = slideNumbers(deck.slides), here = new Set<string>(deck.slides.map((s) => s.path)), fits = new Map<string, readonly TextFit[]>(deck.slides.map((s) => [s.path, (choice.fits ?? []).filter((f) => f.slide === s.id)]))
+  const copy = new CleanCopy(deck, choice.cut), made = new Map<string, Part>(), written = new Map<string, Part>(), numbers = slideNumbers(deck.slides), here = new Set<string>(deck.slides.map((s) => s.path)), fits = new Map<string, readonly TextFit[]>(deck.slides.map((s) => [s.path, (choice.fits ?? []).filter((f) => f.slide === s.id)]))
   const main = deck.part(deck.main), clean = choice.copy === 'clean', core = deck.related(rootPart, 'core-properties')
   if (main === undefined) throw new Error('This deck has no main part')
   const mainPart = withTree(main, mainTree(deck, numbers))
@@ -81,7 +81,7 @@ function composed(deck: DeckReader, choice: WriteChoice): ReadonlyMap<string, Pa
   } else for (const [path, part] of ownParts(deck, mainPart, (id) => numbers.get(id) ?? 0)) made.set(path, part)
   const slideKind = (path: string): boolean => /presentationml\.slide\+xml/.test(deck.part(path)?.type ?? ''), gone = (path: string): boolean => slideKind(path) && !here.has(path) && (clean || deck.part(path)?.loose !== true)
   const finished = (path: string): Part | undefined => {
-    const picture = pictures.made.get(path)
+    const picture = copy.pictures.get(path)
     if (picture !== undefined) return bytesPart(picture.type, picture.bytes)
     const first = made.get(path) ?? deck.part(path)
     if (first === undefined || (clean && path !== deck.main && made.has(path))) return first
@@ -89,7 +89,7 @@ function composed(deck: DeckReader, choice: WriteChoice): ReadonlyMap<string, Pa
     const linksAway = titled.relations.some((r) => gone(r.target)) || (titled.content.kind === 'tree' && referencesIn(titled.content.tree).some((r) => gone(r.target)))
     const part = linksAway ? withTree(titled, withoutDeadJumps(treeOf(titled), gone)) : titled, texts = fits.get(path) ?? []
     const fitted = texts.length === 0 ? part : withTree(part, withFits(treeOf(part), texts))
-    return clean ? cleanPart(fitted, deck, pictures) : fitted
+    return clean ? copy.part(fitted, path) : fitted
   }
   const waiting = [rootPart]
   for (let path = waiting.pop(); path !== undefined; path = waiting.pop()) {

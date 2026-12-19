@@ -59,36 +59,36 @@ export function copyText(view: SheetView, text: string, done: () => void): void 
   navigator.clipboard.writeText(text).then(done, report)
 }
 export function pasteHere(view: SheetView, how: PasteHow): void {
-  const { sheet, keys } = view, report = (): void => { view.say('Your browser does not let this page use the clipboard. Press the keys for pasting instead') }
+  const { sheet, keys, begun: { since } } = view, report = (): void => { view.say('Your browser does not let this page use the clipboard. Press the keys for pasting instead') }
   const isSame = (): boolean => view.sheet.id === sheet.id && sameChoice(view.state.choice, choiceOfKeys(view.sheet, keys)) && view.state.doing.kind === 'looking'
-  readClipboard().then((clip) => { if (isSame()) pasteClip(view, clip, how); else view.say('You went on to other cells, so nothing was pasted. Paste again') }, report)
+  readClipboard().then((clip) => { if (isSame()) pasteClip(view, clip, how, since); else view.say('You went on to other cells, so nothing was pasted. Paste again') }, report)
 }
 const address = (sheet: string, box: Box, whole: 'cells' | 'rows' | 'columns' | 'sheet'): string => `${quotedSheet(sheet)}!${writeBox(box, whole === 'sheet' ? 'rows' : whole)}`
 function select(view: SheetView, from: Box, rows: number, columns: number): void {
   const at = { row: from.fromRow, column: from.fromColumn }, to = { row: Math.min(view.ground.rows, from.fromRow + rows - 1), column: Math.min(view.ground.columns, from.fromColumn + columns - 1) }, choice: Choice = { ...oneCell(at), picks: [{ from: at, to, whole: 'cells' }] }
   view.send({ kind: 'choose', with: { kind: 'replace', choice } })
 }
-export function pasteClip(view: SheetView, clip: Clip, how: PasteHow): void {
+export function pasteClip(view: SheetView, clip: Clip, how: PasteHow, since = view.begun.since): void {
   if (!view.canEdit) { view.say('You can look at this file, and not change it'); return }
   if (view.drawings.put(clipIn(clip.html))) return
   const { copied } = view, pick = currentPick(view.state.choice), target = boxOfPick(pick), from = copied !== undefined && clipIn(clip.html) === copied.id ? view.book.sheet(copied.sheet) : undefined
-  if (copied === undefined || from === undefined) { pasteOutside(view, clip, target, how); return }
+  if (copied === undefined || from === undefined) { pasteOutside(view, clip, target, how, since); return }
   const source = currentPick(choiceOfKeys(from, copied.keys)), box = wholeMerges(view.measured(from).ground, boxOfPick(source)), rows = box.toRow - box.fromRow + 1, columns = box.toColumn - box.fromColumn + 1, here = { ...target, toRow: target.fromRow, toColumn: target.fromColumn }
   const { ground } = view.measured(from), now = cellsIn(ground, withinUsed(ground, box)), changed = now.length !== copied.cells.length || now.some((cell, i) => !sameWork(cell, copied.cells[i]))
   if (changed && copied.cut) { view.keepCopied(undefined); view.say('Somebody changed the cells you cut, so nothing was moved. Cut them again, or paste once more to put in what you cut'); return }
   if (changed) {
     if (copied.cells.some((cell) => cell?.formula !== undefined)) view.say('The cells you copied have changed since. Copy them again')
-    else pasteOutside(view, clip, target, how)
+    else pasteOutside(view, clip, target, how, since)
     return
   }
   if (copied.cut) {
     const whole = source.whole === 'rows' || source.whole === 'columns' ? source.whole : 'cells'
-    if (view.edit([moveCells(address(from.name, box, source.whole), addressOfBox(view, whole === 'rows' ? { ...here, toColumn: view.ground.columns, fromColumn: 1 } : whole === 'columns' ? { ...here, fromRow: 1, toRow: view.ground.rows } : here, whole))], 'Move cells')) { view.keepCopied(undefined); select(view, target, rows, columns) }
+    if (view.edit([moveCells(address(from.name, box, source.whole), addressOfBox(view, whole === 'rows' ? { ...here, toColumn: view.ground.columns, fromColumn: 1 } : whole === 'columns' ? { ...here, fromRow: 1, toRow: view.ground.rows } : here, whole))], 'Move cells', { since })) { view.keepCopied(undefined); select(view, target, rows, columns) }
     return
   }
   const turned = how.swap === true, high = turned ? columns : rows, wide = turned ? rows : columns, tall = target.toRow - target.fromRow + 1, across = target.toColumn - target.fromColumn + 1, many = pick.whole === 'cells' && tall % high === 0 && across % wide === 0
   const lines = source.whole === 'rows' || source.whole === 'columns' ? source.whole : undefined, to = lines !== undefined ? addressOfBox(view, lines === 'rows' ? { ...here, fromColumn: 1 } : { ...here, fromRow: 1 }, 'cells') : addressOfBox(view, many ? target : here), hidden = anyHidden(view, from.id, box)
-  if (view.edit([copyCells(address(from.name, lines === undefined ? box : withinUsed(view.measured(from).ground, box), 'cells'), to, { ...how, ...(hidden ? { visibleOnly: true } : {}) })], pasteSays(how))) select(view, target, many ? tall : high, many ? across : wide)
+  if (view.edit([copyCells(address(from.name, lines === undefined ? box : withinUsed(view.measured(from).ground, box), 'cells'), to, { ...how, ...(hidden ? { visibleOnly: true } : {}) })], pasteSays(how), { since })) select(view, target, many ? tall : high, many ? across : wide)
 }
 const pasteSays = ({ what, swap }: PasteHow): string => (swap === true ? 'Paste with rows and columns swapped' : what === 'values' ? 'Paste values' : what === 'formats' ? 'Paste formats' : what === 'formulas' ? 'Paste formulas' : 'Paste')
 function anyHidden(view: SheetView, id: string, box: Box): boolean {
@@ -105,7 +105,7 @@ function comingFrom(cell: HtmlCell | undefined, typed: (text: string) => Typed):
   return { value: shown, style: code === undefined ? change : { ...change, numberFormat: code } }
 }
 const readsAsMore = (text: string): boolean => /^[='+-]/.test(text)
-function pasteOutside(view: SheetView, clip: Clip, target: Box, { what = 'everything', swap }: PasteHow): void {
+function pasteOutside(view: SheetView, clip: Clip, target: Box, { what = 'everything', swap }: PasteHow, since: number): void {
   const table = clip.html === '' ? undefined : tableInHtml(clip.html), reading = { ...readingAt(view.book, view.sheet, { row: target.fromRow, column: target.fromColumn }), format: 'General' }, typed = (text: string): Typed => { const read = readTyped(text, reading); return what === 'values' && typeof read.value === 'string' && read.value.startsWith('=') ? { value: { kind: 'text', text } } : read }
   const plain = table === undefined ? rowsOfText(clip.text).map((row) => row.map((text): Coming => { const { value, format } = typed(text); return { value, style: format === undefined ? undefined : { numberFormat: format } } })) : table.map((row) => Array.from(row, (cell) => comingFrom(cell, typed)))
   const width = plain.reduce((n, row) => Math.max(n, row.length), 0), skip: Coming = { value: { kind: 'skip' }, style: undefined }, square = plain.map((row) => Array.from({ length: width }, (_, i) => row[i] ?? skip)), cells = swap === true ? Array.from({ length: width }, (_, c) => square.map((row) => row[c] ?? skip)) : square, first = cells[0]
@@ -114,7 +114,7 @@ function pasteOutside(view: SheetView, clip: Clip, target: Box, { what = 'everyt
   const filled = one ? Array.from({ length: box.toRow - box.fromRow + 1 }, () => Array.from({ length: box.toColumn - box.fromColumn + 1 }, () => first[0] ?? skip)) : cells
   if (what !== 'formats') edits.push(setCells(at, filled.map((row) => row.map((cell) => cell.value))))
   if (what === 'everything' || what === 'formats') addAll(edits, stylesOf(filled, box, (b) => addressOfBox(view, b)))
-  if (view.edit(edits, 'Paste')) select(view, box, filled.length, filled[0]?.length ?? 1)
+  if (view.edit(edits, 'Paste', { since })) select(view, box, filled.length, filled[0]?.length ?? 1)
 }
 function stylesOf(cells: readonly (readonly Coming[])[], at: Box, name: (box: Box) => string): readonly RawEdit[] {
   const styles = new Map<string, Readonly<Record<string, unknown>>>(), boxes = new Map<string, Box[]>()

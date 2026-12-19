@@ -28,7 +28,9 @@ import { mayPoint } from './states/typing.ts'
 
 export type PanelName = 'format' | 'rules' | 'input' | 'names' | 'find' | 'comments' | 'trace' | 'checks' | 'page' | 'drawing' | 'tables' | 'files'
 export type DialogName = 'goalSeek' | 'sort' | 'link' | 'functions' | 'pasteSpecial' | 'size' | 'chart' | 'sensitivity' | 'calculation' | 'protect' | 'fileLink' | 'outside' | 'source'
-export interface MenuShown { readonly of: 'cells' | 'rows' | 'columns' | 'tab' | 'filter' | 'list' | 'drawing'; readonly x: number; readonly y: number; readonly id: string }
+export interface Begun { readonly since: number; readonly shape: string }
+export interface MenuShown extends MenuAsked { readonly since: number }
+interface MenuAsked { readonly of: 'cells' | 'rows' | 'columns' | 'tab' | 'filter' | 'list' | 'drawing'; readonly x: number; readonly y: number; readonly id: string }
 export interface Copied { readonly id: string; readonly sheet: SheetId; readonly keys: ChoiceKeys; readonly cut: boolean; readonly cells: readonly (Cell | undefined)[] }
 interface Kept { readonly choice: Choice; readonly x: number; readonly y: number; readonly zoom: number }
 interface Measured { readonly sheet: SheetReader; readonly version: number; readonly ground: Ground; readonly metrics: SheetMetrics; readonly marks: SheetMarks }
@@ -95,7 +97,7 @@ export class SheetView {
   }
   get state(): SheetEditor { return this.#state }
   get keys(): ChoiceKeys { return this.#keys }
-  get shape(): string { return this.#shape }
+  get begun(): Begun { return { since: this.host.view().revision, shape: this.#shape } }
   get book(): WorkbookReader { return this.host.view().reader }
   get panel(): PanelName | undefined { return this.#panel }
   get dialog(): DialogName | undefined { return this.#dialog }
@@ -289,28 +291,29 @@ export class SheetView {
     const choice = home === undefined ? oneCell(firstShown(this.ground, { row: 1, column: 1 })) : choiceOfKeys(home, this.#keys)
     this.send({ kind: 'moved', sheet: shown.id, choice, field: typed?.field, pointing: typed?.pointing, message: home === undefined ? 'Somebody deleted the sheet you were typing in' : 'Somebody deleted the cell you were typing in' })
   }
-  readonly request = (edits: readonly RawEdit[], says: string, draft?: Draft): string | undefined => {
+  readonly request = (edits: readonly RawEdit[], says: string, by: { readonly draft?: Draft | undefined; readonly since?: number | undefined } = {}): string | undefined => {
     if (edits.length === 0) return undefined
-    const before = this.waiting.before(this.book, edits), attempt = draft === undefined ? this.host.edit(edits, says) : draft.send(edits, says)
+    const before = this.waiting.before(this.book, edits), attempt = by.draft === undefined ? this.host.edit(edits, says, by.since) : by.draft.send(edits, says)
     if (attempt === undefined) this.waiting.made(this.book, edits, before)
     return attempt?.refusal.message
   }
-  readonly edit = (edits: readonly RawEdit[], says: string, shape = this.#shape): boolean => {
-    if (shape !== this.#shape) { this.send({ kind: 'ask', question: { kind: 'refused', says, message: 'Rows, columns or sheets have moved since you opened this, so its cells may not be the ones you mean. Nothing was changed. Look at the cells, and do it again' } }); return false }
-    const message = this.request(edits, says)
+  readonly edit = (edits: readonly RawEdit[], says: string, { since, shape = this.#shape }: Partial<Begun> = {}): boolean => {
+    if (shape !== this.#shape) { this.refuse(says, 'Rows, columns or sheets have moved since you opened this, so its cells may not be the ones you mean. Nothing was changed. Look at the cells, and do it again'); return false }
+    const message = this.request(edits, says, { since })
     if (message === undefined) { this.takeKeys(); return true }
     const allows = /"(\w+)": true/.exec(message)?.[1]
-    if (allows !== undefined && !edits.some((e) => e[allows] === true)) this.send({ kind: 'ask', question: { kind: 'confirm', says, yes: 'Do it anyway', message: plainMessage(message), edits: edits.map((e) => ({ ...e, [allows]: true })), shape } })
-    else this.send({ kind: 'ask', question: { kind: 'refused', says, message: plainMessage(message) } })
+    if (allows !== undefined && !edits.some((e) => e[allows] === true)) this.send({ kind: 'ask', question: { kind: 'confirm', says, yes: 'Do it anyway', message: plainMessage(message), edits: edits.map((e) => ({ ...e, [allows]: true })), begun: this.begun } })
+    else this.refuse(says, plainMessage(message))
     return false
   }
-  readonly agree = ({ id, edits, says, shape }: Extract<Question, { readonly kind: 'confirm' }>): void => { this.send({ kind: 'answered', id }); this.edit(edits, says, shape) }
+  readonly agree = ({ id, edits, says, begun }: Extract<Question, { readonly kind: 'confirm' }>): void => { this.send({ kind: 'answered', id }); this.edit(edits, says, begun) }
+  readonly refuse = (says: string, message: string): void => { this.send({ kind: 'ask', question: { kind: 'refused', says, message } }) }
   readonly addressOf = (pick: Pick, sheet: SheetReader = this.sheet): string => `${quotedSheet(sheet.name)}!${writeBox(boxOfPick(pick), pick.whole === 'sheet' ? 'rows' : pick.whole)}`
   readonly say = (notice: string | undefined): void => { this.#notice = notice; this.followers.tell('state') }
   readonly openPanel = (panel: PanelName | undefined): void => { this.#panel = panel === this.#panel ? undefined : panel; this.followers.tell('state'); if (this.#panel === undefined) this.takeKeys() }
   readonly openDialog = (dialog: DialogName | undefined): void => { this.#dialog = dialog; this.followers.tell('state'); if (dialog === undefined) this.keysAfterDialog() }
   readonly keysAfterDialog = (): void => { this.#lifetime.frame(() => { if (this.#dialog === undefined && questionShown(this.#state) === undefined && !writingElsewhere(this.typing.element)) this.takeKeys() }) }
-  readonly openMenu = (menu: MenuShown | undefined): void => { this.#menu = menu; this.#hover = undefined; this.followers.tell('state'); if (menu === undefined) this.takeKeys() }
+  readonly openMenu = (menu: MenuAsked | undefined): void => { this.#menu = menu === undefined ? undefined : { ...menu, since: this.begun.since }; this.#hover = undefined; this.followers.tell('state'); if (menu === undefined) this.takeKeys() }
   readonly rename = (sheet: SheetId | undefined): void => { this.#renaming = sheet; this.followers.tell('state'); if (sheet === undefined) this.takeKeys() }
   readonly keepCopied = (copied: Copied | undefined): void => { this.#copied = copied; this.followers.tell('state'); this.ask() }
   readonly chooseDrawing = (id: string | undefined): void => { if (this.#drawing === id) return; this.#drawing = id; this.followers.tell('state'); this.ask() }

@@ -4,7 +4,7 @@ import { copyText } from './copying.ts'
 import type { SheetView } from './sheet-view.ts'
 import { questionShown } from './states/sheet-editor.ts'
 
-const titles = { refused: 'That could not be put in the cell', changed: 'Somebody else changed this cell', locked: 'Somebody else is typing here', deleted: 'This cell is gone' } as const
+const titles = { refused: 'That could not be put in the cell', changed: 'Somebody else changed this meanwhile', locked: 'Somebody else is typing here', deleted: 'This cell is gone' } as const
 export function Questions({ view }: { readonly view: SheetView }): ReactNode {
   const asked = usePart(view.followers, 'state', () => questionShown(view.state)), canEdit = usePart(view.followers, 'state', () => view.canEdit)
   if (asked === undefined) return null

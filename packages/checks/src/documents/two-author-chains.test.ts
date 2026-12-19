@@ -1,7 +1,7 @@
 import { doc } from '@office/doc'
 import { describe, expect, it } from 'vitest'
 import { startOf, startsOfTwo } from './chain-starts.ts'
-import { runEarlierUndone, runTwoAuthors } from './two-author-chains.ts'
+import { runEarlierUndone, runTwoAuthors, type Kind } from './two-author-chains.ts'
 import { inBothOrders } from './two-authors.ts'
 
 const pairsWrongOnce = [2, 85, 103, 104, 125, 129, 181, 210], undoWrongOnce = [7, 13, 29]
@@ -27,6 +27,10 @@ describe('random chains of two authors', () => {
       undone += ran.undone
     }
     expect(undone).toBeGreaterThan(12)
+  }, 240_000)
+  it.each<readonly [Kind, readonly number[]]>([['across parts', [1, 4, 24, 94]], ['through files', [2, 5, 8]]])('E02 holds also %s, with references to references and styles that build on each other', (kind, seeds) => {
+    const starts = startsOfTwo()
+    for (const seed of seeds) expect(runTwoAuthors(seed, 8, startOf(starts, seed), kind).wrong, `chain ${seed}`).toBeUndefined()
   }, 240_000)
   it('E02 says that two people put a chart and a paragraph in one place', () => {
     const chart = { edit: 'addChart', where: 'end', kind: 'column', title: 'Revenue', data: { labels: ['2023', '2024'], series: [{ name: 'Revenue', values: [1, 2] }] } }

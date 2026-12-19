@@ -95,7 +95,8 @@ describe('what each person may see', () => {
     const file = new TryDeck(start), change = file.does({ edit: 'setNotes', slide: 'Slide 1', text: 'secret' }, { edit: 'addComment', at: 'Slide 1/Title 1', text: 'private' }, { edit: 'setText', at: 'Slide 1/Title 1', text: 'Open' })
     const seen = [changeFor(change, 'viewer', file.deck), changeFor(change, 'commenter', file.deck), changeFor(change, 'editor', file.deck)].map((c) => JSON.stringify(c))
     expect(seen.map((c) => [c.includes('secret'), c.includes('private'), c.includes('Open'), c.includes('Say this slowly')])).toEqual([[false, false, true, false], [false, true, true, false], [true, true, true, true]])
-    expect(changeFor(file.does({ edit: 'duplicateSlide', slide: 'Slide 1' }), 'viewer', file.deck)).toBe('open it again')
+    const twice = JSON.stringify(changeFor(file.does({ edit: 'duplicateSlide', slide: 'Slide 1' }), 'viewer', file.deck))
+    expect([twice.includes('addSlide'), twice.includes('secret'), twice.includes('Open')]).toEqual([true, false, true])
     expect(changeFor(file.does({ edit: 'setChartData', chart: 'Slide 4/Chart 6', data: { labels: ['x'], series: [{ name: 'S', values: [1] }] } }), 'viewer', file.deck)).toBe('open it again')
   })
   it('P12 copies for a viewer only what a viewer sees, and remembers for an editor where notes came from', () => {

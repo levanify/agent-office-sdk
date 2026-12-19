@@ -1,35 +1,26 @@
 import type { Comment } from '@office/draw'
-import { readSpot, textOfBlock, writeSpot, type TextPart } from '../model/address.ts'
-import { cleanTree } from '../model/clean-tree.ts'
+import { everyElement } from '@office/ooxml'
+import { readSpot, textOfBlock, writeSpot } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
-import { markOf, textOffset, type BlockId } from '../model/ids.ts'
-import { bookmark, withMarks } from '../model/marks.ts'
-import { bookmarksOf } from '../model/reference-numbers.ts'
-import { acceptAll, settled } from '../model/tracked.ts'
+import { markOf, textOffset } from '../model/ids.ts'
+import { nodesAt } from '../model/inline-tree.ts'
 
 type Anchor = Comment['at']
-const name = 'office:shown'
-function shownWords(doc: DocReader, shown: DocReader, block: BlockId, { from, to }: TextPart): TextPart | 'hidden' | 'unknown' {
-  const p = doc.find(block), now = shown.find(block), path = doc.storyOf(block)?.path
-  if (p === undefined || now === undefined || path === undefined) return 'hidden'
-  const { start, end } = bookmark(name, name), [marked] = settled(withMarks(p, [{ range: { first: block, last: block, from, to }, start: [start], end: [end] }]), acceptAll), { text } = shown.inline(now)
-  const clean = marked === undefined ? now : cleanTree(doc, marked, new Set(shown.part(path)?.relations.map((r) => r.id)), 'screen'), marks = bookmarksOf(clean).filter((m) => m[1] === name).map((m) => m[3]), [first, last] = marks
-  if (shown.inline(clean).text !== text || first === undefined || last === undefined) return 'unknown'
-  return first < last ? { from: textOffset(first), to: textOffset(last), was: markOf(text) } : 'hidden'
-}
 export function shownAnchor(doc: DocReader, shown: DocReader, at: Anchor): Anchor | undefined {
   const spot = readSpot(at), before = spot === undefined ? undefined : doc.find(spot.block), after = spot === undefined ? undefined : shown.find(spot.block)
-  if (spot === undefined || shown.addressOf(at) === undefined) return undefined
-  if (before === undefined || after === undefined || spot.drawing !== undefined || spot.inside !== undefined) return at
+  if (spot === undefined || before === undefined || after === undefined || shown.addressOf(at) === undefined) return undefined
+  if (spot.drawing !== undefined || spot.inside !== undefined) return at
   const had = textOfBlock(doc, before), has = textOfBlock(shown, after)
   if (had === has) return at
-  if (has.trim() === '') return undefined
-  if (spot.words === undefined) return at
-  if (markOf(had) !== spot.words.was) return placeOfComment(at)
-  const words = shownWords(doc, shown, spot.block, spot.words)
-  return words === 'hidden' ? undefined : words === 'unknown' ? placeOfComment(at) : writeSpot({ block: spot.block, words })
-}
-export function placeOfComment(at: Anchor): Anchor {
-  const spot = readSpot(at)
-  return spot?.words === undefined ? at : writeSpot({ block: spot.block })
+  if (spot.words === undefined || markOf(had) !== spot.words.was) return undefined
+  const there = new Set([...everyElement(after)]), { from, to } = spot.words, nodes = nodesAt(before)
+  let start = 0, size = 0
+  for (const [i, { node, at: here }] of nodes.entries()) {
+    const next = nodes[i + 1]?.at ?? had.length, isThere = there.has(node)
+    if (!isThere && here < to && next > from) return undefined
+    if (!isThere) continue
+    start += Math.max(0, Math.min(next, from) - here)
+    size += Math.max(0, Math.min(next, to) - Math.max(here, from))
+  }
+  return size === to - from && has.slice(start, start + size) === had.slice(from, to) ? writeSpot({ block: spot.block, words: { from: textOffset(start), to: textOffset(start + size), was: markOf(has) } }) : undefined
 }

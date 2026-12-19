@@ -1,38 +1,100 @@
-import { ShownPictures, type PictureCutter } from '@office/draw'
-import { bytesOfText, canonicalXml, element, elementsOf, everyElement, readXml, textOfBytes, withChildren, writeXml, type Element, type Relation } from '@office/ooxml'
-import { cleanTree, opensOutside, settingStays, typeStays, type CleanFor } from '../model/clean-tree.ts'
+import { mayOpen, ShownPictures, type PictureCutter } from '@office/draw'
+import { bytesOfText, canonicalXml, element, elementsOf, everyElement, readXml, textOfBytes, withAttributes, withChildren, withoutUnseenTitles, writeXml, type Element, type Node, type Relation } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
+import { allowedInDocuments } from '../model/document-names.ts'
 import { contentTypes, relationTypes, type Part } from '../model/parts.ts'
+import { noteMarks } from '../model/reached-stories.ts'
+import { evenPages } from '../model/section-changes.ts'
 import { acceptAll, settled } from '../model/tracked.ts'
-import { idOf, isOn } from '../model/tree.ts'
-import { withoutLooseNotes } from './loose-notes.ts'
+import { isSeparator, unusedEdges } from '../model/what-is-drawn.ts'
+import { pathForAll, relationForAll } from './names-in-copies.ts'
 import { pruned, reached } from './pruned-parts.ts'
-import { withoutComments } from './write-comments.ts'
+import { shownBlocks, type CleanFor, type Uses } from './shown-blocks.ts'
+import { keptLooks, shownNumbering, shownSettings, shownStyles } from './shown-styles.ts'
+
+const allowed = /^image\/|\.wordprocessingml\.(document\.main|styles|numbering|settings|footnotes|endnotes|header|footer)\+xml$|\.drawingml\.(chart|chartshapes|diagram\w+)\+xml$|\.theme(Override)?\+xml$|ms-office\.(chartex|chartstyle|chartcolorstyle|drawingml\.diagramDrawing)\+xml$|ms-word\.document\.macroEnabled\.main\+xml$/
+const pictured: ReadonlySet<string> = new Set(['a:blip', 'v:imagedata', 'v:fill', 'v:stroke']), isPicture = (type: string): boolean => type.startsWith('image/')
+interface Opened { readonly known: ReadonlySet<string>; readonly pictures: (tree: Element) => Element; readonly links: readonly Relation[] }
+
+class CleanCopy {
+  readonly #doc: DocReader
+  readonly #trees: ReadonlyMap<string, Element>
+  readonly #use: CleanFor
+  readonly #pictures: ShownPictures
+  readonly #names = allowedInDocuments()
+  readonly #uses: Uses[] = []
+  readonly out = new Map<string, Part>()
+  constructor(doc: DocReader, trees: ReadonlyMap<string, Element>, use: CleanFor, cut: PictureCutter | undefined) { this.#doc = doc; this.#trees = trees; this.#use = use; this.#pictures = new ShownPictures('word/media', cut) }
+  #stays(path: string): boolean { return allowed.test(this.#doc.part(path)?.type ?? '') }
+  #opened(part: Part): Opened {
+    const relations = part.relations.filter((r) => (r.external ? r.type === relationTypes.hyperlink && mayOpen(r.target) : this.#stays(r.target)))
+    const links: Relation[] = relations.filter((r) => r.external || !isPicture(this.#doc.part(r.target)?.type ?? '')).map((r) => ({ ...r, id: relationForAll(r.id), target: r.external ? r.target : pathForAll(r.target) })), given = new Map<string, string>()
+    const read = (id: string): Uint8Array | undefined => { const r = relations.find((x) => x.id === id && !x.external), its = r === undefined ? undefined : this.#doc.part(r.target)?.content; return its?.kind === 'bytes' ? its.bytes : undefined }
+    const refer = (target: string): string => { const id = given.get(target) ?? relationForAll(`picture ${target}`); if (!given.has(target)) links.push({ id, type: relationTypes.image, target, external: false }); given.set(target, id); return id }
+    return { known: new Set(relations.map((r) => r.id)), pictures: (tree) => this.#pictures.shown(tree, read, refer), links }
+  }
+  #put(path: string, part: Part, links: readonly Relation[], tree: Element): void {
+    this.out.set(pathForAll(path), { type: path === this.#doc.main ? contentTypes.document : part.type, relations: links, content: this.#trees.has(path) ? { kind: 'tree', tree } : { kind: 'bytes', bytes: bytesOfText(writeXml(tree)) } })
+  }
+  story(path: string | undefined, change: (tree: Element) => Element = (tree) => tree): Element | undefined {
+    const part = path === undefined ? undefined : this.#doc.part(path), root = path === undefined ? undefined : this.#trees.get(path), [accepted] = root === undefined ? [] : settled(root, acceptAll)
+    if (path === undefined || part === undefined || accepted === undefined || !this.#stays(path)) return undefined
+    const { known, pictures, links } = this.#opened(part), { nodes: [tree], uses } = shownBlocks([change(accepted)], { formatting: this.#doc.formatting, names: this.#names, known, use: this.#use, pictures })
+    this.#uses.push(uses)
+    if (tree !== undefined) this.#put(path, part, links, tree)
+    return tree
+  }
+  other(path: string | undefined, change: (tree: Element) => Element = (tree) => tree): void {
+    const part = path === undefined ? undefined : this.#doc.part(path)
+    if (path === undefined || part === undefined || isPicture(part.type) || !this.#stays(path)) return
+    const root = this.#trees.get(path) ?? (part.content.kind === 'bytes' ? readXml(canonicalXml(textOfBytes(part.content.bytes))) : undefined), { known, pictures, links } = this.#opened(part)
+    const named = (e: Element): Element => {
+      const refers = pictured.has(e.name) ? [] : Object.entries(e.attributes).filter(([name]) => name.startsWith('r:')), children = e.children.map((c) => (typeof c === 'string' ? c : named(c))), next = refers.length === 0 ? e : withAttributes(e, Object.fromEntries(refers.map(([name, id]) => [name, known.has(id) ? relationForAll(id) : undefined])))
+      return next === e && children.every((c, i) => c === e.children[i]) ? e : withChildren(next, children)
+    }
+    const tree = root === undefined ? undefined : this.#names.clean(pictures(named(withoutUnseenTitles(change(root)))))
+    if (tree !== undefined) this.#put(path, part, links, tree)
+  }
+  get uses(): Uses {
+    const all = (of: (u: Uses) => ReadonlySet<string>): ReadonlySet<string> => new Set(this.#uses.flatMap((u) => [...of(u)]))
+    return { styles: all((u) => u.styles), lists: all((u) => u.lists), labels: all((u) => u.labels), places: all((u) => u.places), marks: this.#uses.some((u) => u.marks) }
+  }
+  addPictures(): void { for (const [path, { bytes, type }] of this.#pictures.made) this.out.set(path, { type, relations: [], content: { kind: 'bytes', bytes } }) }
+}
+
+const without = (e: Element, gone: (c: Element) => boolean): Element => {
+  const children = e.children.flatMap((c): readonly Node[] => (typeof c === 'string' ? [c] : gone(c) ? [] : [without(c, gone)]))
+  return children.length === e.children.length && children.every((c, i) => c === e.children[i]) ? e : withChildren(e, children)
+}
+function withoutLooseMarks(parts: Map<string, Part>, places: ReadonlySet<string>): void {
+  for (const [path, part] of parts) {
+    if (part.content.kind !== 'tree') continue
+    const gone = new Set([...everyElement(part.content.tree)].filter((e) => e.name === 'w:bookmarkStart' && !places.has(e.attributes['w:name'] ?? '')).map((e) => e.attributes['w:id'] ?? '')), tree = without(part.content.tree, (e) => (e.name === 'w:bookmarkStart' && !places.has(e.attributes['w:name'] ?? '')) || (e.name === 'w:bookmarkEnd' && gone.has(e.attributes['w:id'] ?? '')))
+    if (tree !== part.content.tree) parts.set(path, { ...part, content: { kind: 'tree', tree } })
+  }
+}
 
 export function cleanParts(doc: DocReader, trees: ReadonlyMap<string, Element>, use: CleanFor = 'file', cut?: PictureCutter, title = doc.title): ReadonlyMap<string, Part> {
-  const pictures = new ShownPictures('word/media', cut)
-  const stays = (path: string): boolean => typeStays(doc.part(path)?.type), out = new Map<string, Part>()
-  for (const path of doc.paths) {
-    const part = doc.part(path)
-    if (part === undefined || path === '' || !stays(path) || isPicture(part.type)) continue
-    const relations = part.relations.filter((r) => (r.external ? opensOutside(r) : stays(r.target))), known = new Set(relations.map((r) => r.id)), type = path === doc.main ? contentTypes.document : part.type
-    const tree = trees.get(path) ?? (part.type.endsWith('xml') && part.content.kind === 'bytes' ? readXml(canonicalXml(textOfBytes(part.content.bytes))) : undefined)
-    if (tree === undefined) { out.set(path, { ...part, type, relations }); continue }
-    const links: Relation[] = relations.filter((r) => r.external || !isPicture(doc.part(r.target)?.type ?? '')), given = new Map<string, string>()
-    const read = (id: string): Uint8Array | undefined => { const r = relations.find((x) => x.id === id && !x.external), its = r === undefined ? undefined : doc.part(r.target)?.content; return its?.kind === 'bytes' ? its.bytes : undefined }
-    const refer = (target: string): string => { const id = given.get(target) ?? `rIdPicture${given.size + 1}`; if (!given.has(target)) links.push({ id, type: relationTypes.image, target, external: false }); given.set(target, id); return id }
-    const [accepted = tree] = trees.has(path) ? settled(use === 'file' ? withoutComments(tree, 'all') : tree, acceptAll) : [tree], cleaned = pictures.shown(cleanTree(doc, accepted, known, use), read, refer)
-    out.set(path, { type, relations: links, content: trees.has(path) ? { kind: 'tree', tree: path === doc.related('settings') ? withChildren(cleaned, elementsOf(cleaned).filter((e) => settingStays(e.name))) : cleaned } : { kind: 'bytes', bytes: bytesOfText(writeXml(cleaned)) } })
-  }
-  for (const [path, { bytes, type }] of pictures.made) out.set(path, { type, relations: [], content: { kind: 'bytes', bytes } })
-  out.set('', { type: '', relations: [{ id: 'rId1', type: relationTypes.document, target: doc.main, external: false }, { id: 'rId2', type: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties', target: 'docProps/core.xml', external: false }], content: { kind: 'bytes', bytes: new Uint8Array() } })
+  const copy = new CleanCopy(doc, trees, use, cut), even = evenPages(doc), done = new Set<string>(), edges = new Set<string>()
+  const body = copy.story(doc.main, (tree) => {
+    const sections = [...everyElement(tree)].filter((e) => e.name === 'w:sectPr'), unused = unusedEdges(sections, even)
+    for (const e of sections.flatMap(elementsOf)) { const path = unused.has(e) ? undefined : doc.relation(doc.main, e.attributes['r:id'])?.target; if (path !== undefined) edges.add(path) }
+    return unused.size === 0 ? tree : without(tree, (e) => unused.has(e))
+  }), referred = new Set(body === undefined ? [] : [...everyElement(body)].map((e) => `${e.name} ${e.attributes['w:id'] ?? ''}`))
+  for (const path of edges) copy.story(path)
+  for (const kind of ['footnotes', 'endnotes'] as const) copy.story(doc.related(kind), (tree) => without(tree, (note) => { const mark = noteMarks.get(note.name); return mark !== undefined && !isSeparator(note) && !referred.has(`${mark} ${note.attributes['w:id'] ?? ''}`) }))
+  const { uses } = copy, styles = doc.related('styles'), numbering = doc.related('numbering'), settings = doc.related('settings'), kept = keptLooks(trees.get(styles ?? ''), trees.get(numbering ?? ''), doc.formatting, uses)
+  copy.other(styles, (tree) => shownStyles(tree, kept))
+  copy.other(numbering, (tree) => shownNumbering(tree, kept))
+  copy.other(settings, shownSettings)
+  for (const path of [doc.main, styles, numbering, settings, ...doc.stories.map((s) => s.path)]) done.add(path ?? '')
+  for (const path of doc.paths) if (!done.has(path)) copy.other(path)
+  if (uses.marks) withoutLooseMarks(copy.out, uses.places)
+  copy.addPictures()
+  const { out } = copy
+  out.set('', { type: '', relations: [{ id: 'rId1', type: relationTypes.document, target: pathForAll(doc.main), external: false }, { id: 'rId2', type: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties', target: 'docProps/core.xml', external: false }], content: { kind: 'bytes', bytes: new Uint8Array() } })
   out.set('docProps/core.xml', { type: contentTypes.core, relations: [], content: { kind: 'bytes', bytes: bytesOfText(writeXml(coreProperties(title))) } })
-  const cleaned = new Map([...out].flatMap(([path, part]) => (part.content.kind === 'tree' ? [[path, part.content.tree] as const] : [])))
-  for (const [path, tree] of withoutLooseNotes(doc, cleaned, 'all')) { const part = out.get(path); if (part !== undefined && tree !== cleaned.get(path)) out.set(path, { ...part, content: { kind: 'tree', tree } }) }
   const used = pruned(out, new Set(out.keys())), seen = reached(used)
   return new Map([...used].filter(([path]) => seen.has(path)))
 }
-const isPicture = (type: string): boolean => type.startsWith('image/')
 export const coreProperties = (title: string): Element => element('cp:coreProperties', { 'xmlns:cp': 'http://schemas.openxmlformats.org/package/2006/metadata/core-properties', 'xmlns:dc': 'http://purl.org/dc/elements/1.1/', 'xmlns:dcterms': 'http://purl.org/dc/terms/', 'xmlns:xsi': 'http://www.w3.org/2001/XMLSchema-instance' }, [element('dc:title', {}, [title])])
-
-export const hasHiddenText = (doc: DocReader): boolean => doc.stories.some((s) => s.blocks.some((b) => idOf(b) !== undefined && [...everyElement(b)].some((e) => e.name === 'w:vanish' && isOn(e.attributes['w:val']))))

@@ -8,7 +8,7 @@ export type Question = { readonly id: number; readonly message: string } & (
   | { readonly kind: 'doubt'; readonly sent: Sent; readonly says: string }
   | { readonly kind: 'lost'; readonly turn: number; readonly says: string }
   | { readonly kind: 'refused'; readonly says: string }
-  | { readonly kind: 'confirm'; readonly says: string; readonly yes: string; readonly edits: readonly RawEdit[]; readonly shape: string })
+  | { readonly kind: 'confirm'; readonly says: string; readonly yes: string; readonly edits: readonly RawEdit[]; readonly begun: { readonly since: number; readonly shape: string } })
 export type QuestionEvent = { readonly kind: 'ask'; readonly question: Question } | { readonly kind: 'answered'; readonly id: number }
 
 export const questions = defineStates({

@@ -8,7 +8,7 @@ export class Sight {
     const watcher = new IntersectionObserver((all) => { const before = this.isSeen; this.#inView = all.some((one) => one.isIntersecting); if (!before && this.isSeen) changed() })
     watcher.observe(page.documentElement)
     life.until(() => { watcher.disconnect() })
-    life.listen(page, 'visibilitychange', () => { if (this.isSeen) changed() })
+    life.listen<DocumentEventMap, 'visibilitychange'>(page, 'visibilitychange', () => { if (this.isSeen) changed() })
   }
   get isSeen(): boolean { return this.#page.visibilityState === 'visible' && this.#inView }
 }

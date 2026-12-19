@@ -14,7 +14,7 @@ export function readThreads(tree: Element, sheet: SheetId, people: ReadonlyMap<s
   const all = childrenOf(tree, 'threadedComment'), replies = Map.groupBy(all.filter((c) => attribute(c, 'parentId') !== undefined), (c) => attribute(c, 'parentId') ?? '')
   const said = (c: Element): Readonly<Record<string, unknown>> => {
     const by = attribute(c, 'personId') ?? '', when = attribute(c, 'dT') ?? ''
-    return { id: `m_${hexOf(attribute(c, 'id'))}`, by: `u_${hexOf(by) === '' ? '0' : hexOf(by)}`, byName: people.get(by) ?? '', when: when === '' || when.endsWith('Z') ? when : `${when}Z`, text: textOf(child(c, 'text')) }
+    return { id: `m_${hexOf(attribute(c, 'id'))}`, by: `u_${hexOf(by) === '' ? '0' : hexOf(by)}`, byName: people.get(by) ?? '', when: momentOf(when), text: textOf(child(c, 'text')) }
   }
   return all.filter((c) => attribute(c, 'parentId') === undefined).flatMap((c) => {
     const area = areaIn(attribute(c, 'ref'))
@@ -38,6 +38,10 @@ export function threadsOn({ book, sheet }: View): readonly Thread[] {
   return [...found.values()]
 }
 export const threadRef = (t: { readonly row: number; readonly column: number }): string => `${columnLetters(t.column)}${t.row}`
+function momentOf(when: string): string {
+  const m = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,3})\d*)?Z?$/.exec(when)
+  return m === null ? when : `${m[1] ?? ''}.${(m[2] ?? '').padEnd(3, '0')}Z`
+}
 const moment = (when: string): string | undefined => { const m = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(\.\d{1,2})?/.exec(when); return m === null ? undefined : `${m[1] ?? ''}${m[2] ?? '.00'}` }
 const xmlns = 'http://schemas.microsoft.com/office/spreadsheetml/2018/threadedcomments'
 export function writeThreads(threads: readonly Thread[], old: Element | undefined): string {

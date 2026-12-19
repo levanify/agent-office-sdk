@@ -23,10 +23,10 @@ export const answers: Readonly<Record<string, Answers>> = {
     'B2=11, B3=21, B4=31 | B3=22 | ?B3 | B2=11 B3=22 B4=31 B5=64', 'B3=22 | B2=11, B3=21, B4=31 | ?B3 | B2=11 B3=21 B4=31 B5=63', 'B2=11, B2=13 | B2=12 | ?B2 | B2=12', 'B2=11 | B2=13, B2=12 | ?B2 | B2=12', 'B2==C2 | B2==C3 | ?B2 | B2=18', 'F2=x | F2=y | ?F2 | F2=y', 'D5=1 | D5=2 | ?D5 | D5=2', 'B8=1 | B8==B6*2 | ?B8 | B8=8 B9=-52', 'C2=1, C3=2, C4=3 | C4=4 | ?C4 | C2=1 C3=2 C4=4 C5=7', 'A1=$ in thousands | A1=€ in millions | ?A1 | A1=€ in millions',
   ] },
   'E09 a row that one side deleted': { turned: 'draft', pairs: [
-    '-3 | B3=21 | !B3 | A3=Cloud B4=40', 'B3=21 | -3 | ?3:3 | A3=Cloud B4=40', '-3 | B2=11 | !B4 | B2=11 B4=41', 'B2=11 | -3 | !B4 | B2=11 B4=41', '-7 | C2=13 | | C2=13 A7=Revenue', '-3 | C7=120 | | C7=600 A7=Revenue', '-3, -3 | B2=11 | | B3=11 A3=Costs', '-9 | B2=11 | | B5=61 A9=',
+    '-3 | B3=21 | !B3 | A3=Cloud B4=40', 'B3=21 | -3 | ?3:3 | A3=Cloud B4=40', '-3 | B2=11 | !B4 | B2=11 B4=41', 'B2=11 | -3 | !B5 | B2=11 B4=41', '-7 | C2=13 | | C2=13 A7=Revenue', '-3 | C7=120 | | C7=600 A7=Revenue', '-3, -3 | B2=11 | | B3=11 A3=Costs', '-9 | B2=11 | | B5=61 A9=',
   ] },
   'E18 rows in one total': { turned: 'draft', pairs: [
-    '+3:Food,5,6 | +3:Food,5,6 | ?B6 ?C6 | B7=70 C7=87', '+3:Food,5,6 | +4:Tools,1,2 | ?B6 ?C6 | B7=66 C7=83', '+3:Food,5,6 | B2=11 | !B6 | B6=66 C6=81', 'B2=11 | +3:Food,5,6 | !B6 | B6=66 C6=81', 'B4=31 | +3:Food,5,6 | !B6 | B5=31 B6=66', '+3:Food,5,6 | +8:Extra,1,2 | | B6=65 A10=Revenue B10=400',
+    '+3:Food,5,6 | +3:Food,5,6 | ?B6 ?C6 | B7=70 C7=87', '+3:Food,5,6 | +4:Tools,1,2 | ?B6 ?C6 | B7=66 C7=83', '+3:Food,5,6 | B2=11 | !B6 | B6=66 C6=81', 'B2=11 | +3:Food,5,6 | !B5 | B6=66 C6=81', 'B4=31 | +3:Food,5,6 | !B5 | B5=31 B6=66', '+3:Food,5,6 | +8:Extra,1,2 | | B6=65 A10=Revenue B10=400',
     '+3 | B3=21 | | B4=21 B6=61', 'B3=21 | +3 | | B4=21 B6=61', '+3 | +8 | | A4=Travel A10=Revenue', '+3 | +3 | | A5=Travel B7=60', '+8:Extra,1,2 | +9:Other,3,4 | | A8=Extra A10=Other B11=340', '+3:Food,5,6 | C7=120 | | C8=120 C9=600 C10=519',
   ] },
   'E09 columns': { turned: 'draft', pairs: [

@@ -703,6 +703,11 @@ Charts live in `draw`, which cannot import `sheet`, yet a chart carries a small 
 - **Hiding a row, or changing a number format, in Excel** does not reach those charts until the file is opened here.
 - **Edit Data in PowerPoint and Word** shows the computed bars of a finance chart as fixed numbers.
 - **A value axis has one number format.** When the numbers have several, the axis takes the first. The labels on the bars show each their own.
+- **The workbook inside a deck or a document is the customer's.** An edit writes only the cells that it changed. If the workbook and the chart disagree, or a formula stands in the way, the edit is refused. `setChartData` then gives the chart a sheet of its own in that workbook, and the old cells stay.
+- **A chart whose numbers are in a workbook outside the file** keeps its link. Its words and its look can change. Its numbers change only after `setChartData` gives it numbers of its own.
+- **Marks on single points belong to their row.** If somebody else deletes the row at the same moment, marking its point is refused.
+- **An average line over another average line**, saved on a sheet, comes back as an average of the numbers below both.
+- **A very large chart takes longer to edit.** With 30,000 points on a sheet one edit takes about a second. Charts with a few hundred points take milliseconds.
 
 ## 7. Documents
 
@@ -710,13 +715,16 @@ A document is a list of blocks: paragraphs, tables, pictures and page breaks. Th
 
 The new work is page layout: lines, pages, headers, footers, footnotes, and tables that run across pages. Pages after an edit are laid out again until one comes out unchanged. Earlier pages that repeat something from later ones, such as the table of contents, are laid out again too.
 
-`node packages/checks/run/doc-chains.mjs --seed 1 --count 300` runs long random chains of edits: by one author, by two authors in both orders, and with an earlier change taken back after later ones. The tests run a few fixed seeds of each.
+`node packages/checks/run/doc-chains.mjs --seed 1 --count 300` runs long random chains of edits: by one author, by two authors in both orders, across body, headers and footnotes, through saved files, and with an earlier change taken back after later ones. Each step also checks that a change names every place that it really makes, changes or removes. The tests run a few fixed seeds of each.
 
 **Known limits of documents.**
 
 - **The place after a block that somebody else has deleted** is found through the eight blocks before it and the eight after it. If the next eight are gone too, or the blocks around it stand in another order now, the person is told that the place is gone. When the two changes arrive the other way round, both are kept.
 - **A deleted block that comes back** stands directly behind the block that stood before it. If somebody has put something in that place since, it stands before the new part.
-- **A comment on words** points to the whole paragraph if somebody joined that paragraph to another one at the same moment. A comment on something that was just deleted is refused. Deleting something that has a comment works, and the comment stays in the list.
+- **A comment on words** is refused if somebody changed or split off those words at the same moment, and the person is asked to read the place again. A comment on something that was just deleted is refused too. When the two changes arrive the other way round, the comment is kept. Deleting something that has a comment works, and the comment stays in the list.
+- **Taking back a change in which somebody else has worked since** is refused, also when only a comment, a footnote or a split came after it.
+- **Text in a text box of an uploaded file** is kept and drawn. It cannot be changed, and it moves only with the paragraph that holds the box.
+- **References that lead to each other in a circle**, and references that ask for the full number of a list whose level does not say it, keep the text that the file had.
 - **The rest of a long footnote** goes on a page of its own when the next section has columns of another width.
 - **Page references** with a chapter number, with "above" or "below", or with their own number format keep the text that the file had.
 - **The line between a cell and a larger merged cell beside it.** When both have one, the wider line is drawn, even if the other was asked for last.

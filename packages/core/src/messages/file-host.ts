@@ -28,7 +28,7 @@ export interface FileView<Reader> {
 export interface FileHost<Reader> {
   readonly subscribe: (listener: () => void) => () => void
   readonly view: () => FileView<Reader>
-  readonly edit: (edits: readonly RawEdit[], says: string) => Attempt | undefined
+  readonly edit: (edits: readonly RawEdit[], says: string, since?: number) => Attempt | undefined
   readonly canDo?: (edit: string) => boolean
   readonly undo: () => Promise<void>
   readonly redo: () => Promise<void>

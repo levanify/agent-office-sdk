@@ -2,9 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
 import { z } from 'zod'
 import { Caller, idIn, listIn } from '../server/test-office.ts'
+import { builtPage } from './built-pages.ts'
 import { cellsOf, saved, toCell, until } from './hands.ts'
 import { Site, type Size, type Window as Opened } from './site.ts'
 
+const chatPage = await builtPage('chat-while-developing')
 const hostile = `
   html { color-scheme: dark; font-size: 30px; } body { line-height: 3; color: #fff; background: #000; text-align: center; letter-spacing: 4px; text-transform: uppercase; font: italic 700 22px/2 serif; word-spacing: 9px; }
   * { box-sizing: content-box; text-indent: 12px; } button, input, select, textarea { padding: 20px; border: 5px solid lime; border-radius: 20px; background: red; color: yellow; font: 30px serif; text-transform: uppercase; box-shadow: 0 0 9px red; min-height: 60px; }
@@ -20,7 +22,7 @@ describe('the workspace in a page of somebody else', () => {
   beforeAll(async () => {
     site = await Site.open()
     await site.found()
-    address = await site.chat(undefined, undefined, 'chat-while-developing')
+    address = await site.chat(chatPage)
     nia = new Caller(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
     sheet = idIn(await nia.do('create', { type: 'spreadsheet', title: 'Budget' }))
     await nia.edit(sheet, [{ edit: 'setCells', at: 'Sheet1!A1', values: [['Revenue', 100], ['Costs', -60]] }])

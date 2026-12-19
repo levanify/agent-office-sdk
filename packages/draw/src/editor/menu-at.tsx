@@ -9,5 +9,5 @@ export function MenuAt({ says, x, y, items, onClose }: { readonly says: string; 
     event.preventDefault()
     moveAmong(event.currentTarget, event.key === 'ArrowDown' ? 1 : -1)
   }
-  return <div ref={open} popover="auto" role="menu" aria-label={says} tabIndex={-1} className="ao-over ao-menu ao-at-point" onKeyDown={press} onToggle={(event) => { if (event.newState === 'closed') onClose() }}><MenuItems items={items} /></div>
+  return <div ref={open} popover="auto" role="menu" aria-label={says} tabIndex={-1} className="ao-over ao-menu ao-at-point" onKeyDown={press} onToggle={(event) => { if (event.newState === 'closed') onClose() }}><MenuItems items={items.map((item) => ({ ...item, onPress: () => { onClose(); item.onPress() } }))} /></div>
 }

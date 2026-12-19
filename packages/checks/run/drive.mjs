@@ -1,12 +1,11 @@
-import { spawnSync } from 'node:child_process'
 import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, extname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
-import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { scratchDatabase, startLocalDatabase, startServer } from '@office/server'
 import { chromium } from 'playwright-core'
+import { builtPage } from '../src/beside-chat/built-pages.ts'
 import { makeExampleFiles } from './example-files.mjs'
 
 const help = `Starts the whole product with a database and files of its own, uses it in Chrome, and removes everything at the end.
@@ -37,9 +36,7 @@ const say = (text) => process.stdout.write(`${text}\n`), sizeOf = (text) => { co
 const kinds = new Map([['.xlsx', 'spreadsheet'], ['.xlsm', 'spreadsheet'], ['.csv', 'spreadsheet'], ['.pptx', 'deck'], ['.docx', 'document']])
 const password = 'a long password for trying', people = [{ name: 'Ada', email: 'ada@example.test' }, { name: 'Ben', email: 'ben@example.test' }]
 
-const root = fileURLToPath(new URL('../../../', import.meta.url)), folder = await mkdtemp(join(tmpdir(), 'office-drive-')), appFolder = join(folder, 'app')
-const built = spawnSync(process.execPath, [join(root, 'app/node_modules/vite/bin/vite.js'), 'build', '--outDir', appFolder, '--emptyOutDir', '--logLevel', 'error'], { cwd: join(root, 'app'), stdio: 'inherit' })
-if (built.status !== 0) { await rm(folder, { recursive: true, force: true }); process.exit(1) }
+const appFolder = await builtPage('app'), folder = await mkdtemp(join(tmpdir(), 'office-drive-'))
 const local = await startLocalDatabase(), database = await scratchDatabase(local.owner, local.password, () => undefined)
 const port = await new Promise((done, not) => { import('node:net').then(({ createServer }) => { const probe = createServer(); probe.once('error', not); probe.listen(0, () => { const { port: free } = probe.address(); probe.close(() => done(free)) }) }, not) })
 const { office, address, firstLink } = await startServer({ database: { owner: database.owner, password: database.password }, files: join(folder, 'files'), address: `http://localhost:${port}`, port, host: 'localhost', server: 'drive', appFolder })
@@ -53,11 +50,12 @@ async function newPerson(link, { name, email }) {
   await page.context().route('**/*', async (route) => { const { late } = lineOf(page); if (late > 0) await new Promise((go) => setTimeout(go, late)); await route.fallback().catch(() => undefined) })
   await page.context().routeWebSocket(/\/live/, (socket) => {
     const server = socket.connectToServer(), ends = () => { socket.close({ code: 1001 }).catch(() => undefined); server.close({ code: 1000 }).catch(() => undefined) }, mine = lineOf(page)
-    const later = (send) => { let last = Promise.resolve(); return (text) => { const { late } = mine, waited = new Promise((go) => setTimeout(go, late)); last = last.then(() => waited).then(() => send(text)) } }
+    const inOrder = () => { let last = Promise.resolve(); return (go) => { const { late } = mine, waited = new Promise((done) => setTimeout(done, late)); last = last.then(() => waited).then(go).catch(() => undefined) } }, toServer = inOrder(), toPage = inOrder()
     if (mine.off) { ends(); return }
     mine.sockets.add(ends)
-    socket.onMessage(later((text) => { server.send(text) }))
-    server.onMessage(later((text) => { socket.send(text) }))
+    socket.onMessage((text) => { toServer(() => server.send(text)) })
+    server.onMessage((text) => { toPage(() => socket.send(text)) })
+    server.onClose(() => { toPage(() => socket.close()) })
   })
   await page.goto(link)
   await page.getByRole('textbox').first().waitFor()

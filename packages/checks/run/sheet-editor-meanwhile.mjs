@@ -111,6 +111,70 @@ export function meanwhileChecks({ test, open, mod }) {
       const sent = await page.evaluate(() => globalThis.host.received.length); await press(page, 'Sort'); await page.waitForTimeout(100)
       test(await page.evaluate(() => globalThis.host.received.length) === sent && await asked(page) !== '', `The old addresses are not used: "${await asked(page)}"`)
     }],
+    ['S01 one text into many cells, and one of them changes meanwhile', async (page) => {
+      const four = (from) => Promise.all([0, 1, 2, 3].map((i) => cell(page, 'Sheet1', from + i, 1)))
+      const typeInAll = async (address, text, meanwhile) => { await goTo(page, address); await page.keyboard.type(text); await meanwhile(); await page.waitForTimeout(60); await page.keyboard.press('Control+Enter'); await settled(page) }
+      await seed(page, [['Sheet1!A1', 1], ['Sheet1!A2', 2], ['Sheet1!A3', 3], ['Sheet1!A4', 4]])
+      await typeInAll('A1:A4', '7', () => other(page, typed('Sheet1!A3', 900))); let now = await four(1)
+      test(now.join() === '1,2,900,4' && await asked(page) !== '', `The number of the other person stays, and the person is asked: ${now}, "${await asked(page)}"`); if (await asked(page) !== '') await press(page, 'Leave it out')
+      await typeInAll('A1:A4', '7', () => other(page, typed('Sheet1!A3', 901), row('Sheet1!1'))); now = await four(2)
+      test(now.join() === '1,2,901,4' && await asked(page) !== '', `Also when a row comes in above them after that: ${now}, "${await asked(page)}"`); if (await asked(page) !== '') await press(page, 'Leave it out')
+      await typeInAll('A2:A5', '7', () => other(page, row('Sheet1!1'), typed('Sheet1!B4', 5))); now = await four(3)
+      test(now.join() === '7,7,7,7' && await asked(page) === '', `A row above them and a number beside them ask nothing: ${now}, "${await asked(page)}"`); if (await asked(page) !== '') await press(page, 'Leave it out')
+      await typeInAll('A3:A6', '8', () => other(page, row('Sheet1!5'))); const inside = await asked(page)
+      now = await Promise.all([3, 4, 5, 6, 7].map((r) => cell(page, 'Sheet1', r, 1)))
+      test(inside === '' ? now.join() === '8,8,8,8,8' || now.join() === '8,8,,8,8' : now.join() === '7,7,,7,7', `A row that comes in between them: all of it or a question, ${now}, "${inside}"`)
+    }],
+    ['S04 a cell changes while it is filled over', async (page) => {
+      await seed(page, [['Sheet1!A1', 1], ['Sheet1!A2', 2]]); await goTo(page, 'A1:A2'); const box = await page.locator('.ao-grid').boundingBox(), x = box.x + 34 + 64, y = box.y + 22 + 40
+      await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 50, { steps: 3 }); await other(page, typed('Sheet1!A4', 900)); await page.waitForTimeout(60); await page.mouse.up(); await settled(page)
+      const now = await Promise.all([3, 4, 5].map((r) => cell(page, 'Sheet1', r, 1)))
+      test(now.join() === ',900,' && await asked(page) !== '', `The number of the other person stays: ${now}, "${await asked(page)}"`); if (await asked(page) !== '') await press(page, 'Close')
+      await goTo(page, 'A1:A2'); await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 50, { steps: 3 }); await other(page, typed('Sheet1!B4', 5)); await page.mouse.up(); await settled(page)
+      const again = await Promise.all([3, 4, 5].map((r) => cell(page, 'Sheet1', r, 1))); test(again.join() === '3,4,5' && await asked(page) === '', `Done again, it fills, and a change beside it asks nothing: ${again}, "${await asked(page)}"`)
+    }],
+    ['S07 a cell changes while others are dragged onto it', async (page) => {
+      const drag = async (copy) => {
+        await goTo(page, 'A1:A2'); const box = await page.locator('.ao-grid').boundingBox(), x = box.x + 34 + 64, y = box.y + 22 + 12
+        if (copy) await page.keyboard.down('Alt'); await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 128, y, { steps: 4 }); await other(page, typed('Sheet1!C2', copy ? 900 : 901)); await page.waitForTimeout(60); await page.mouse.up(); if (copy) await page.keyboard.up('Alt'); await settled(page)
+        return [await cell(page, 'Sheet1', 1, 1), await cell(page, 'Sheet1', 1, 3), await cell(page, 'Sheet1', 2, 3)]
+      }
+      await seed(page, [['Sheet1!A1', 1], ['Sheet1!A2', 2], ['Sheet1!C2', 3]]); let now = await drag(true)
+      test(now.join() === '1,,900' && await asked(page) !== '', `A copy does not cover it: ${now}, "${await asked(page)}"`); if (await asked(page) !== '') await press(page, 'Close')
+      now = await drag(false); const title = await asked(page); test(now.join() === '1,,901' && title !== '', `A move does not either: ${now}, "${title}"`)
+      if (title !== '') { await other(page, typed('Sheet1!C2', 902)); await press(page, await page.locator('dialog[open]').getByRole('button', { name: 'Do it anyway', exact: true }).count() > 0 ? 'Do it anyway' : 'Close'); await settled(page); test(await cell(page, 'Sheet1', 2, 3) === 902 && await asked(page) !== '', `"Do it anyway" holds for what stood there when it was asked: ${await cell(page, 'Sheet1', 2, 3)}, "${await asked(page)}"`) }
+    }],
+    ['S07 a cell changes while the browser asks about the clipboard', async (page) => {
+      await seed(page, [['Sheet1!B2', 1], ['Sheet1!B3', 2]]); await page.evaluate(() => navigator.clipboard.writeText('55\n56')); await slow(page, 'read'); await goTo(page, 'B2'); await page.keyboard.press('Shift+F10'); await page.getByRole('menuitem', { name: 'Paste', exact: true }).click()
+      await other(page, typed('Sheet1!B3', 900)); await allow(page); await settled(page)
+      const now = [await cell(page, 'Sheet1', 2, 2), await cell(page, 'Sheet1', 3, 2)]; test(now.join() === '1,900' && await asked(page) !== '', `The number of the other person stays: ${now}, "${await asked(page)}"`)
+    }],
+    ['S17 a cell changes while a dialog that writes it is open', async (page) => {
+      await seed(page, [['Sheet1!A1', 3], ['Sheet1!B1', '=A1*2']]); await goTo(page, 'B1'); await command(page, 'Data', 'Find an input for a result'); const field = (name) => page.locator('dialog[open]').getByLabel(name)
+      await field('Make the result in').fill('B1'); await field('Equal to').fill('100'); await field('By changing the number in').fill('A1'); await other(page, typed('Sheet1!A1', 900)); await page.waitForTimeout(60); await press(page, 'Find it'); await settled(page)
+      test(await cell(page, 'Sheet1', 1, 1) === 900 && await asked(page) !== '', `The number of the other person stays: ${await cell(page, 'Sheet1', 1, 1)}, "${await asked(page)}"`)
+    }],
+    ['S11 a cell changes while its list of choices is open', async (page) => {
+      await other(page, typed('Sheet1!A1', 'Low'), { edit: 'setInputRule', range: 'Sheet1!A1', rule: { allow: 'list', choices: ['Low', 'Base', 'High'] } }); await goTo(page, 'A1'); await page.keyboard.press('Alt+ArrowDown'); await page.getByRole('menuitem', { name: 'Base' }).waitFor()
+      await other(page, typed('Sheet1!A1', 'High')); await page.waitForTimeout(60); await page.getByRole('menuitem', { name: 'Base' }).click(); await settled(page)
+      test(await cell(page, 'Sheet1', 1, 1) === 'High' && await asked(page) !== '', `The choice of the other person stays: ${await cell(page, 'Sheet1', 1, 1)}, "${await asked(page)}"`)
+    }],
+    ['S09 the file changes while all is replaced', async (page) => {
+      const among = (...edits) => page.evaluate((all) => { [...document.querySelectorAll('button')].find((b) => b.textContent === 'Replace all').click(); globalThis.host.other(all) }, edits)
+      await seed(page, [['Sheet1!A1', 'cat 1'], ['Sheet1!A2', 'cat 2'], ['Sheet1!A3', 'cat 3']]); await page.keyboard.press(`${mod}+f`); await page.getByLabel('Find', { exact: true }).fill('cat'); await page.getByLabel('Replace with').fill('dog')
+      await among(typed('Sheet1!A2', 'cat 900'), typed('Sheet1!A3', 'owl')); await settled(page); await page.waitForTimeout(150)
+      const now = [await cell(page, 'Sheet1', 1, 1), await cell(page, 'Sheet1', 2, 1), await cell(page, 'Sheet1', 3, 1)]
+      test((now.join() === 'dog 1,dog 900,owl' && await asked(page) === '') || (now.join() === 'cat 1,cat 900,owl' && await asked(page) !== ''), `Nothing of the other person is lost: ${now}, "${await asked(page)}"`)
+      await seed(page, [['Sheet1!A1', 'cat 1'], ['Sheet1!A2', 'cat 2'], ['Sheet1!A3', 'cat 3']]); await page.getByLabel('Find', { exact: true }).press('Enter'); await page.waitForTimeout(150)
+      const shown = await page.getByLabel('Go to a cell or a name').inputValue(), line = Number(shown.slice(1)); await other(page, typed(`Sheet1!${shown}`, 'owl')); await page.waitForTimeout(60); await page.getByRole('button', { name: 'Replace', exact: true }).click(); await page.waitForTimeout(200); await settled(page)
+      const all = [await cell(page, 'Sheet1', 1, 1), await cell(page, 'Sheet1', 2, 1), await cell(page, 'Sheet1', 3, 1)]
+      test(all[line - 1] === 'owl' && all.filter((t) => t.startsWith('cat')).length === 2, `"Replace" changes no cell that was not shown: ${shown}, ${all}`)
+    }],
+    ['S15 a note is written while somebody else changes it', async (page) => {
+      await other(page, { edit: 'setNote', at: 'Sheet1!A1', text: 'First' }); await goTo(page, 'A1'); await page.keyboard.press('Shift+F2'); const box = page.getByLabel('Write a note'); await box.fill('Mine'); await other(page, { edit: 'setNote', at: 'Sheet1!A1', text: 'Theirs' }); await page.waitForTimeout(80)
+      const stays = await box.inputValue(); test(stays === 'Mine', `What is half written stays: ${stays}`); if (stays !== 'Mine') await box.fill('Mine'); await page.getByRole('button', { name: 'Save the note' }).click(); await settled(page)
+      const note = await page.evaluate(() => JSON.stringify(globalThis.host.server().sheetNamed('Sheet1').parts.notes ?? null)); test(note.includes('Theirs') && await asked(page) !== '', `The other note stays until the person knows: "${await asked(page)}"`)
+    }],
     ['S01 the file closes while somebody types', async (page) => {
       await goTo(page, 'A1'); await page.keyboard.type('7'); await page.waitForTimeout(60)
       const before = await page.evaluate(() => globalThis.host.view().unfinished), after = await page.evaluate(() => { globalThis.host.finish(); return [globalThis.host.view().unfinished, globalThis.host.view().waiting] }); await settled(page)

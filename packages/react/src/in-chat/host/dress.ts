@@ -13,10 +13,10 @@ export function dress(page: Document, { theme, styles, containerDimensions: room
   root.dataset['height'] = isFixed ? 'fixed' : 'own'
   style.setProperty('--most-height', room?.maxHeight === undefined ? 'none' : `${room.maxHeight}px`)
 }
-export function tellSize(page: Window, life: Lifetime, tell: (size: { readonly width: number; readonly height: number }) => void): (element: HTMLElement) => () => void {
+export function tellSize(life: Lifetime, tell: (size: { readonly width: number; readonly height: number }) => void): (element: HTMLElement) => () => void {
   return (element) => {
     let last = ''
-    const watcher = new page.ResizeObserver(() => {
+    const watcher = new ResizeObserver(() => {
       const { width, height } = element.getBoundingClientRect(), size = { width: Math.ceil(width), height: Math.ceil(height) }, key = `${size.width} ${size.height}`
       if (key !== last && size.height > 0) { last = key; tell(size) }
     })

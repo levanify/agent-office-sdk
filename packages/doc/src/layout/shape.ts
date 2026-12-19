@@ -1,4 +1,4 @@
-import { dashLengths, geometryIn, rectangle, shadeOf, type Frame, type Instruction, type Stroke } from '@office/draw'
+import { dashLengths, geometryIn, isHiddenObject, rectangle, shadeOf, type Frame, type Instruction, type Stroke } from '@office/draw'
 import { child, elementsOf, type Element } from '@office/ooxml'
 import { emuPerPoint, wholeOf } from '../model/tree.ts'
 import { flowing } from '../model/flow.ts'
@@ -37,7 +37,7 @@ function words(shape: Element, frame: Frame, on: string | undefined, work: Layou
 }
 function group(shape: Element, frame: Frame, work: LayoutWork, note: (text: string) => void): readonly Instruction[] {
   const xfrm = child(child(shape, 'wpg:grpSpPr'), 'a:xfrm'), from = child(xfrm, 'a:chOff'), size = child(xfrm, 'a:chExt'), across = frame.width / Math.max(0.01, pointsOf(size, 'cx', frame.width)), down = frame.height / Math.max(0.01, pointsOf(size, 'cy', frame.height))
-  const inside = elementsOf(shape).filter((e) => /^(wps:wsp|wpg:wgp|wpg:grpSp|pic:pic)$/.test(e.name)).flatMap((e) => {
+  const inside = elementsOf(shape).filter((e) => /^(wps:wsp|wpg:wgp|wpg:grpSp|pic:pic)$/.test(e.name) && !isHiddenObject(e)).flatMap((e) => {
     const own = child(child(e, e.name === 'pic:pic' ? 'pic:spPr' : e.name === 'wps:wsp' ? 'wps:spPr' : 'wpg:grpSpPr'), 'a:xfrm'), at = child(own, 'a:off'), box = child(own, 'a:ext')
     return drawShape(e, { x: (pointsOf(at, 'x') - pointsOf(from, 'x')) * across, y: (pointsOf(at, 'y') - pointsOf(from, 'y')) * down, width: pointsOf(box, 'cx') * across, height: pointsOf(box, 'cy') * down }, work, note)
   })

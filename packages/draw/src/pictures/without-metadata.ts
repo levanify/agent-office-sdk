@@ -1,5 +1,5 @@
-import { BrokenXml, bytesOfText, elementsOf, isElement, readXml, textOfBytes, withAttributes, withChildren, writeXml, type Element } from '@office/ooxml'
 import { pictureKind } from './picture-kind.ts'
+import { seenPixels } from './seen-pixels.ts'
 
 type Part = readonly [from: number, to: number]
 const text = (bytes: Uint8Array, from: number, size: number): string => Array.from(bytes.subarray(from, from + size), (b) => String.fromCharCode(b)).join('')
@@ -10,19 +10,6 @@ function joined(parts: readonly Uint8Array[]): Uint8Array {
   return all
 }
 const picked = (bytes: Uint8Array, parts: readonly Part[]): Uint8Array => joined(parts.map(([from, to]) => bytes.subarray(from, to)))
-
-const keptChunks: ReadonlySet<string> = new Set(['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'cHRM', 'gAMA', 'iCCP', 'sBIT', 'sRGB', 'cICP', 'bKGD', 'pHYs', 'acTL', 'fcTL', 'fdAT'])
-function png(bytes: Uint8Array): Uint8Array | undefined {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), parts: Part[] = [[0, 8]]
-  for (let at = 8; at + 12 <= bytes.length;) {
-    const name = text(bytes, at + 4, 4), end = at + 12 + view.getUint32(at)
-    if (end > bytes.length) return undefined
-    if (keptChunks.has(name)) parts.push([at, end])
-    if (name === 'IEND') return picked(bytes, parts)
-    at = end
-  }
-  return undefined
-}
 
 function turnIn(bytes: Uint8Array, from: number, to: number): number {
   const view = new DataView(bytes.buffer, bytes.byteOffset + from, to - from), little = view.byteLength > 8 && view.getUint16(0) === 0x4949
@@ -58,14 +45,14 @@ function jpeg(bytes: Uint8Array): Uint8Array | undefined {
 
 const loops: ReadonlySet<string> = new Set(['NETSCAPE2.0', 'ANIMEXTS1.0'])
 function gif(bytes: Uint8Array): Uint8Array | undefined {
-  const table = (flags: number): number => ((flags & 0x80) === 0 ? 0 : 6 << (flags & 7)), start = 13 + table(bytes[10] ?? 0), parts: Part[] = [[0, start]]
+  const table = (flags: number): number => ((flags & 0x80) === 0 ? 0 : 6 << (flags & 7)), start = 13 + table(bytes[10] ?? 0), parts: Part[] = [[0, start]], near = (at: number): number => (bytes[at] ?? 0) + (bytes[at + 1] ?? 0) * 256
   const blocks = (from: number): number => { let at = from; while (at < bytes.length && bytes[at] !== 0) at += 1 + (bytes[at] ?? 0); return at + 1 }
   for (let at = start; at < bytes.length;) {
     const kind = bytes[at], label = bytes[at + 1]
     if (kind === 0x3b) { parts.push([at, at + 1]); return picked(bytes, parts) }
     if (kind !== 0x21 && kind !== 0x2c) return undefined
     const end = kind === 0x21 ? blocks(at + 2) : blocks(at + 11 + table(bytes[at + 9] ?? 0))
-    if (end > bytes.length) return undefined
+    if (end > bytes.length || (kind === 0x2c && (near(at + 1) + near(at + 5) > near(6) || near(at + 3) + near(at + 7) > near(8)))) return undefined
     if (kind === 0x2c || label === 0xf9 || (label === 0xff && loops.has(text(bytes, at + 3, 11)))) parts.push([at, end])
     at = end
   }
@@ -78,7 +65,9 @@ function webp(bytes: Uint8Array): Uint8Array | undefined {
   for (let at = 12; at + 8 <= bytes.length;) {
     const size = view.getUint32(at + 4, true), end = at + 8 + size + size % 2
     if (at + 8 + size > bytes.length) return undefined
-    if (webpParts.has(text(bytes, at, 4))) parts.push([at, Math.min(end, bytes.length)])
+    const name = text(bytes, at, 4)
+    if ((name === 'VP8X' && ((bytes[at + 8] ?? 0) & 0x10) !== 0) || (name === 'VP8L' && ((bytes[at + 12] ?? 0) & 0x10) !== 0)) return undefined
+    if (webpParts.has(name)) parts.push([at, Math.min(end, bytes.length)])
     at = end
   }
   const made = picked(bytes, parts)
@@ -96,27 +85,14 @@ function emf(bytes: Uint8Array): Uint8Array | undefined {
   return made
 }
 
-const notDrawn = /^(?:\w+:)?(?:metadata|script|title|desc|foreignObject|namedview)$|^(?:sodipodi|inkscape|rdf|cc|dc):/, ownInside = /^(?:#|data:image\/(?:png|jpeg|gif|webp);base64,)/
-function drawnOnly(e: Element): Element {
-  const kept = Object.fromEntries(Object.entries(e.attributes).filter(([name, value]) => notDrawn.test(`${name}:`) || /^on|^(?:sodipodi|inkscape):/.test(name) || (/(?:^|:)href$/.test(name) && !ownInside.test(value.trim()))).map(([name]) => [name, undefined]))
-  return withChildren(withAttributes(e, kept), e.children.filter((c) => !isElement(c) || !notDrawn.test(c.name)).map((c) => (isElement(c) ? drawnOnly(c) : c)))
-}
-function svg(bytes: Uint8Array): Uint8Array | undefined {
-  try { const tree = readXml(textOfBytes(bytes)); return elementsOf(tree).length === 0 ? undefined : bytesOfText(writeXml(drawnOnly(tree), false)) } catch (problem) {
-    if (problem instanceof BrokenXml) return undefined
-    throw problem
-  }
-}
-
 export function withoutMetadata(bytes: Uint8Array): Uint8Array | undefined {
   switch (pictureKind(bytes)) {
-    case 'png': return png(bytes)
+    case 'png': return seenPixels(bytes)
     case 'jpeg': return jpeg(bytes)
     case 'gif': return gif(bytes)
     case 'webp': return webp(bytes)
     case 'emf': return emf(bytes)
     case 'wmf': return bytes
-    case 'svg': return svg(bytes)
-    case 'bmp': case 'tiff': case 'packed': case undefined: return undefined
+    case 'svg': case 'bmp': case 'tiff': case 'packed': case undefined: return undefined
   }
 }

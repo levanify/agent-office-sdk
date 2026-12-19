@@ -4,7 +4,6 @@ import { dress, tellSize } from '../host/dress.ts'
 import { Cancelled, Greeting, HostContext, ToolInput, ToolResult, type HostCapabilities } from '../host/host-forms.ts'
 import { HostLine } from '../host/host-line.ts'
 import { Sight } from '../host/sight.ts'
-import { freshName } from '../host/unpack.ts'
 import { viewing, type Viewing, type ViewingEvent } from '../states/viewing.ts'
 import { FileCalls } from './file-calls.ts'
 import { lookFrom, OpenReply } from './look-forms.ts'
@@ -12,7 +11,7 @@ import { waitFor } from './pace.ts'
 import { Sending } from './sending.ts'
 import { standing } from './edits-typed.ts'
 
-export interface ChatView { readonly viewing: Viewing; readonly address: string | undefined; readonly canOpen: boolean; readonly canAsk: boolean; readonly mode: string; readonly canFill: boolean }
+export interface ChatView { readonly viewing: Viewing; readonly address: string | undefined; readonly canOpen: boolean; readonly canAsk: boolean; readonly mode: string; readonly canFill: boolean; readonly isDraft: boolean }
 const secondsToGreet = 20, secondsToAnswer = 15, waitForResult = 8_000, longestPlace = 160, closed: readonly string[] = ['not_found', 'not_allowed', 'deleted', 'no_session', 'closed']
 const words = {
   silent: 'This chat app does not answer', alone: 'This page belongs in a chat app', stopped: 'This was stopped', noTools: 'This chat app cannot show files here', gone: 'You have no access to this file any more, or it is gone', unreached: 'The file cannot be reached just now',
@@ -39,10 +38,10 @@ export class ChatSession {
   #stop: () => void = () => undefined
   constructor(page: Window) {
     this.#page = page
-    this.now = new Store<ChatView>({ viewing: viewing.start(), address: undefined, canOpen: false, canAsk: false, mode: 'inline', canFill: false })
+    this.now = new Store<ChatView>({ viewing: viewing.start(undefined), address: undefined, canOpen: false, canAsk: false, mode: 'inline', canFill: false, isDraft: false })
     this.#line = new HostLine(page, this.#life, { told: (method, params) => { this.#told(method, params) }, leaves: () => { this.#life.close() } })
     this.#sight = new Sight(page.document, this.#life, () => { this.#again() })
-    this.sized = tellSize(page, this.#life, (size) => { this.#line.tell('ui/notifications/size-changed', size) })
+    this.sized = tellSize(this.#life, (size) => { this.#line.tell('ui/notifications/size-changed', size) })
     if (page.parent === page) this.#say(words.alone, false); else void this.#greet()
   }
   readonly does = (event: ViewingEvent): void => { const before = this.now.view(); this.now.put({ ...before, viewing: viewing.step(before.viewing, event) }) }
@@ -82,6 +81,7 @@ export class ChatSession {
       const input = ToolInput.safeParse(params)
       if (!input.success || this.#input !== undefined) return
       this.#input = input.data.arguments
+      this.now.put({ ...this.now.view(), isDraft: input.data.arguments.draft !== undefined })
       this.#life.after(waitForResult, () => { this.#begin(undefined) })
       return
     }

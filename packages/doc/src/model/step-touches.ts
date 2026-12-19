@@ -19,6 +19,7 @@ const edges: ReadonlySet<string> = new Set(['w:hdr', 'w:ftr'])
 function intoGap(doc: DocReader, step: Placing, made: Made): readonly Touch[] {
   const { inside } = step, after = step.after !== null && made.has(step.after) ? step.after : afterNow(doc, step) ?? step.after, story = doc.storyOf(inside), joins: readonly Touch[] = story === undefined || story.container.name === 'w:footnotes' ? [] : [{ joins: gapPlace(inside, after) }]
   if (inside !== story?.id) return [{ uses: placeFrom(`${doc.placeOf(inside)}/order`), what: 'content' }, { uses: doc.placeOf(inside), what: 'existence' }, ...joins]
+  if (step.kind === 'move') return joins
   const { blocks } = story, at = after === null ? -1 : blocks.findIndex((b) => idOf(b) === after), next = blocks[at + 1], nextId = next === undefined ? undefined : idOf(next)
   return [{ opens: [after === null || made.has(after) ? 'start' : doc.placeOf(after), nextId === undefined ? 'end' : doc.placeOf(nextId)] }, ...joins]
 }

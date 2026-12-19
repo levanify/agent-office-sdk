@@ -8,8 +8,8 @@ import { oneCell, type Spot } from './states/choosing.ts'
 
 export interface Open { readonly view: SheetView }
 export function useEditAsOpened(initialView: SheetView): (edits: readonly RawEdit[], says: string) => boolean {
-  const [shape, setShape] = useState(() => initialView.shape)
-  return (edits, says) => { setShape(initialView.shape); return initialView.edit(edits, says, shape) }
+  const [begun, setBegun] = useState(() => initialView.begun)
+  return (edits, says) => { setBegun(initialView.begun); return initialView.edit(edits, says, begun) }
 }
 export function Jump({ view, sheet, at, says, shown, here }: Open & { readonly sheet: SheetId; readonly at: Spot; readonly says: string; readonly shown?: string; readonly here?: string | undefined }): ReactNode {
   const on = useRead(view.host, () => { const { id, name } = view.sheetOf(sheet); return { id, name } }), shownNow = usePart(view.followers, 'state', () => view.sheet.id), address = here ?? `${on.id === shownNow ? '' : `${quotedSheet(on.name)}!`}${columnLetters(at.column)}${at.row}`

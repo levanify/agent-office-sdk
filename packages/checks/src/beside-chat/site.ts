@@ -8,7 +8,9 @@ import { startExampleChat } from '../../../../app/src/server/example-chat.ts'
 import { OfficeKey } from '../../../../app/src/server/example-people.ts'
 import { Browser as Visitor } from '../server/browser.ts'
 import { company, testDatabase, type Caller, type Company } from '../server/test-office.ts'
-import { builtPage, type Built } from './built-pages.ts'
+import { builtPage } from './built-pages.ts'
+
+const appFolder = await builtPage('app')
 
 export async function freePort(): Promise<number> {
   const server = createServer()
@@ -37,7 +39,7 @@ export class Site {
   private constructor(options: StartOptions, folder: string, database: ScratchDatabase, chrome: Browser) { this.#options = options; this.#folder = folder; this.database = database; this.#chrome = chrome; this.address = options.address }
 
   static async open(wishes: Partial<StartOptions> = {}): Promise<Site> {
-    const [appFolder, database, chrome, folder, port] = await Promise.all([builtPage('app'), ownDatabase(), chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] }), mkdtemp(join(tmpdir(), 'beside-chat-')), freePort()])
+    const [database, chrome, folder, port] = await Promise.all([ownDatabase(), chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-precise-memory-info', '--js-flags=--expose-gc'] }), mkdtemp(join(tmpdir(), 'beside-chat-')), freePort()])
     const site = new Site({ address: `http://localhost:${port}`, port, host: '127.0.0.1', files: join(folder, 'files'), appFolder, database: { owner: database.owner, password: database.password }, report: (error) => { process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`) }, tell: () => undefined, ...wishes }, folder, database, chrome)
     await site.start()
     return site
@@ -67,11 +69,11 @@ export class Site {
     return { send: (method, path, body) => visitor.send(method, path, body, { cookie: `office=${who.key}` }) }
   }
   async signingKey(name = 'Example chat'): Promise<OfficeKey> { return OfficeKey.parse((await this.visitor(this.acme.boss).send('POST', '/v1/signing-keys', { name })).json) }
-  async chat(person = { id: 'user-7', name: 'Nia', email: 'nia@customer.test' }, pause?: () => Promise<void>, page: Built = 'chat'): Promise<string> {
+  async chat(folder: string, pause?: () => Promise<void>): Promise<string> {
     const port = await freePort(), key = await this.signingKey(), address = `http://localhost:${port}`
     await this.stop()
     await this.start({ alsoFrom: [...(this.#options.alsoFrom ?? []), address] })
-    const chat = await startExampleChat({ office: this.address, key, port, folder: await builtPage(page), person, ...(pause === undefined ? {} : { pause }), report: () => undefined })
+    const chat = await startExampleChat({ office: this.address, key, port, folder, person: { id: 'user-7', name: 'Nia', email: 'nia@customer.test' }, ...(pause === undefined ? {} : { pause }), report: () => undefined })
     this.#closing.push(chat.close)
     return chat.address
   }

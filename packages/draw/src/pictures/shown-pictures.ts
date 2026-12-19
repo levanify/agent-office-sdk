@@ -35,10 +35,12 @@ export const coveredOf = (cut: Cut): { readonly inside: Cut; readonly rest: Cut 
   return { inside, rest: { left: Math.min(0, cut.left) / across, top: Math.min(0, cut.top) / down, right: Math.min(0, cut.right) / across, bottom: Math.min(0, cut.bottom) / down } }
 }
 
+const oldObject = /^v:(?:shape|rect|oval|line|group|roundrect|image|polyline|arc|curve)$/
 const isSaidHidden = (e: Element): boolean => e.attributes['hidden'] === '1' || e.attributes['hidden'] === 'true' || /visibility:\s*hidden/.test(e.attributes['style'] ?? '')
 export function isHiddenObject(e: Element): boolean {
-  if (/^v:(?:shape|rect|oval|line|group|roundrect|image|polyline|arc|curve)$/.test(e.name)) return isSaidHidden(e)
-  if (e.name === 'w:drawing' || e.name === 'w:pict') return elementsOf(e).some((c) => isHiddenObject(c) || elementsOf(c).some((d) => d.name === 'wp:docPr' && isSaidHidden(d)))
+  if (oldObject.test(e.name)) return isSaidHidden(e)
+  if (e.name === 'w:drawing') return elementsOf(e).some((c) => isSaidHidden(c) || elementsOf(c).some((d) => d.name === 'wp:docPr' && isSaidHidden(d)))
+  if (e.name === 'w:pict') { const drawn = elementsOf(e).filter((c) => oldObject.test(c.name)); return drawn.length > 0 && drawn.every(isSaidHidden) }
   return elementsOf(e).some((c) => c.name.endsWith(':cNvPr') && isSaidHidden(c) || /:nv\w+Pr$/.test(c.name) && elementsOf(c).some((d) => d.name.endsWith(':cNvPr') && isSaidHidden(d)))
 }
 const isNameOfObject = (name: string): boolean => name.endsWith(':cNvPr') || name === 'wp:docPr'

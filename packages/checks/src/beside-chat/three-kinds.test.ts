@@ -2,9 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
 import { z } from 'zod'
 import { Caller, idIn, listIn } from '../server/test-office.ts'
+import { builtPage } from './built-pages.ts'
 import { saved, tabs, toCell, until } from './hands.ts'
 import { Site } from './site.ts'
 
+const chatPage = await builtPage('chat')
 const Words = z.looseObject({ place: z.string(), text: z.string().optional() }), Posted = z.object({ text: z.string(), selection: z.looseObject({ place: z.string() }).optional() })
 describe('a spreadsheet, a deck and a document in one workspace', () => {
   let site: Site, boss: Caller, sheet: string, deck: string, letter: string
@@ -87,7 +89,7 @@ describe('a spreadsheet, a deck and a document in one workspace', () => {
     await context.close()
   })
   it('U05 U10 opens a shape, a sentence and a chart from the chat, and sends each with a message', async () => {
-    const address = await site.chat(), { page, context } = await site.window(), posted: z.infer<typeof Posted>[] = [], about = page.locator('.about')
+    const address = await site.chat(chatPage), { page, context } = await site.window(), posted: z.infer<typeof Posted>[] = [], about = page.locator('.about')
     page.on('request', (request) => { if (request.method() === 'POST' && request.url().endsWith('/chat')) posted.push(Posted.parse(request.postDataJSON())) })
     const ask = async (text: string): Promise<void> => { await page.getByLabel('Message').fill(text); await page.getByRole('button', { name: 'Send', exact: true }).click(); await until(() => page.getByText('Working').count(), 0) }
     await page.goto(address)

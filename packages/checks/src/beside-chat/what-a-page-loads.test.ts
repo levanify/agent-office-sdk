@@ -2,9 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
 import { gzipSync } from 'node:zlib'
 import { idIn, type Caller } from '../server/test-office.ts'
+import { builtPage } from './built-pages.ts'
 import { saved, until } from './hands.ts'
 import { Site } from './site.ts'
 
+const chatPage = await builtPage('chat')
 interface Loads { readonly code: number; readonly fonts: readonly string[] }
 type Edit = Readonly<Record<string, unknown>>
 interface Kind { readonly type: 'spreadsheet' | 'deck' | 'document'; readonly words: readonly Edit[]; readonly otherFont: Edit; readonly picture: string }
@@ -28,7 +30,7 @@ describe('what a page loads, and when', () => {
   beforeAll(async () => {
     site = await Site.open()
     await site.found()
-    address = await site.chat()
+    address = await site.chat(chatPage)
   }, 240_000)
   afterAll(async () => { await site.close() })
   const makes = async (who: Caller, { type, words }: Kind, title: string): Promise<string> => { const id = idIn(await who.do('create', { type, title })); await who.edit(id, words); return id }

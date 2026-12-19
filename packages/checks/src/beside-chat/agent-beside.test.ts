@@ -2,9 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
 import { Caller, listIn } from '../server/test-office.ts'
 import { z } from 'zod'
+import { builtPage } from './built-pages.ts'
 import { Gate, cellsOf, saved, tabs, toCell, until } from './hands.ts'
 import { Site, type Window } from './site.ts'
 
+const chatPage = await builtPage('chat')
 const Item = z.object({ id: z.string(), type: z.string(), title: z.string() })
 describe('an agent at work beside a chat', () => {
   let site: Site, address: string, nia: Caller
@@ -24,7 +26,7 @@ describe('an agent at work beside a chat', () => {
   beforeAll(async () => {
     site = await Site.open()
     await site.found()
-    address = await site.chat(undefined, gate.wait)
+    address = await site.chat(chatPage, gate.wait)
     nia = new Caller(site.office, await (await fetch(`${address}/office-token`, { method: 'POST' })).text())
   }, 240_000)
   afterAll(async () => { await site.close() })

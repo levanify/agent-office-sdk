@@ -8,6 +8,7 @@ import { isCovered } from './table-cells.ts'
 import { tableIn } from './table-ids.ts'
 import { bodyText } from './text-body.ts'
 import { timingOf } from './timing.ts'
+import { withoutWords } from './unseen-words.ts'
 
 export interface SlideSize { readonly width: number; readonly height: number }
 interface Reach { readonly across: number; readonly down: number }
@@ -58,15 +59,16 @@ const emptied = (cell: Element): Element => mapElements(cell, (e) => (e.name !==
 export function withoutUnseen(slide: Element, size: SlideSize): Element {
   const moved = movedNumbers(slide), root = treeRoot(slide)
   if (root === undefined) return slide
-  const walk = (parent: Element, groups: readonly Element[]): Element => withChildren(parent, parent.children.flatMap((c) => {
+  const walk = (parent: Element, groups: readonly Element[], movesAlong: boolean): Element => withChildren(parent, parent.children.flatMap((c) => {
     if (!isElement(c) || !isShape(c)) return [c]
     if (isHiddenShape(c)) return []
-    if (isMoved(c, moved) || placeholderOf(c) !== undefined && slide.name !== 'p:sld') return [c]
-    if (c.name !== 'p:grpSp') return isBeside(c, groups, size) ? [] : [c]
-    const next = walk(c, [...groups, c])
+    if (placeholderOf(c) !== undefined && slide.name !== 'p:sld') return [withoutWords(c)]
+    const moves = movesAlong || isMoved(c, moved)
+    if (c.name !== 'p:grpSp') return !moves && isBeside(c, groups, size) ? [] : [c]
+    const next = walk(c, [...groups, c], moves)
     return elementsOf(next).some(isShape) || !elementsOf(c).some(isShape) ? [next] : []
   }))
-  const content = at(slide, 'p:cSld'), shown = walk(root, [])
+  const content = at(slide, 'p:cSld'), shown = walk(root, [], false)
   const seen = withChildren(slide, slide.children.map((c) => (c !== content ? c : withChildren(content, content.children.map((d) => (d === root ? shown : d))))))
   return mapElements(seen, (e) => (isSilent(e) ? emptied(e) : e))
 }

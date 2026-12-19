@@ -1,14 +1,12 @@
-import { spawnSync } from 'node:child_process'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { scratchDatabase, startLocalDatabase, startServer } from '@office/server'
 import { chromium } from 'playwright-core'
+import { builtPage } from '../src/beside-chat/built-pages.ts'
 
-const [pictures] = process.argv.slice(2), root = fileURLToPath(new URL('../../../', import.meta.url)), folder = await mkdtemp(join(tmpdir(), 'doc-served-')), appFolder = join(folder, 'app'), mod = process.platform === 'darwin' ? 'Meta' : 'Control'
-if (spawnSync(process.execPath, [join(root, 'app/node_modules/vite/bin/vite.js'), 'build', '--outDir', appFolder, '--emptyOutDir', '--logLevel', 'error'], { cwd: join(root, 'app'), stdio: 'inherit' }).status !== 0) { await rm(folder, { recursive: true, force: true }); process.exit(1) }
+const [pictures] = process.argv.slice(2), appFolder = await builtPage('app'), folder = await mkdtemp(join(tmpdir(), 'doc-served-')), mod = process.platform === 'darwin' ? 'Meta' : 'Control'
 const local = await startLocalDatabase(), database = await scratchDatabase(local.owner, local.password, () => undefined)
 const port = await new Promise((done) => { const probe = createServer(); probe.listen(0, () => { const { port: free } = probe.address(); probe.close(() => done(free)) }) })
 const { office, firstLink } = await startServer({ database: { owner: database.owner, password: database.password }, files: join(folder, 'files'), address: `http://localhost:${port}`, port, host: 'localhost', server: 'doc-served', appFolder })

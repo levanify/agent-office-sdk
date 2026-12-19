@@ -1,4 +1,4 @@
-import { gunzipSync, strFromU8, strToU8, unzipSync, unzlibSync, zipSync } from 'fflate'
+import { gunzipSync, strFromU8, strToU8, unzipSync, unzlibSync, zipSync, zlibSync } from 'fflate'
 
 export const bytesOfText = (text: string): Uint8Array => strToU8(text)
 export function textOfBytes(bytes: Uint8Array): string {
@@ -22,4 +22,5 @@ export function inflated(bytes: Uint8Array, size: number): Uint8Array | undefine
   const packed = bytes[0] === 0x1f && bytes[1] === 0x8b
   try { return packed ? gunzipSync(bytes, { out: new Uint8Array(size) }) : unzlibSync(bytes, { out: new Uint8Array(size) }) } catch (error) { if (error instanceof Error && 'code' in error) return undefined; throw error }
 }
+export const deflated = (bytes: Uint8Array): Uint8Array => zlibSync(bytes, { level: 6 })
 export const sizeWhenInflated = (bytes: Uint8Array): number => bytes.subarray(-4).reduceRight((sum, b) => sum * 256 + b, 0)
