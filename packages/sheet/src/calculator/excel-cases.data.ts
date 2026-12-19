@@ -1007,6 +1007,7 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['NPV("x",1)', '#VALUE!'], ['NPV(0.1,1,"x")', '#VALUE!'], ['NPV(0.1,"5",TRUE)', 5.37190082644628],
   ],
   'IRR': [
+    ['IRR(D1:D3)', '#VALUE!'],
     ['IRR({-20624,1258,30311,5941,21425,27252,25932,15154,25895,16239,18028},0.2)', 0.655565456607206], ['ROUND(IRR({-39475,27552,14963,8387,11151,3066}),6)', 0.284033],
     ['IRR({-71861,2506,39739,18023,31857,21577,34243,27097,-185,1806,20218,28865,39859})', 0.27807175275523366], ['IRR({-70427,20787,18171,3904})', -0.25709941092948996],
     ['ROUND(IRR({-24676,10367,34660,38514,31262,799,9369,36579,14706}),6)', 0.871133], ['IRR({-74377,33580,28328,8600,35477,36566,33946,32923,27871})', 0.3531293480959372],
@@ -1276,6 +1277,8 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['COUPNCD("2010-01-15","2012-06-30",2)', 40359],
   ],
   'COUPDAYS': [
+    ['COUPDAYS(DATE(2021,8,30),DATE(2025,8,30),2,1)', 184],
+    ['COUPDAYS(DATE(2019,12,31),DATE(2028,2,29),4,1)', 92],
     ['COUPDAYS(DATE(2021,8,30),DATE(2025,8,30),2,2)', 180], ['COUPDAYS(DATE(2005,2,30),DATE(2030,5,14),2,4)', 180], ['COUPDAYS(DATE(2014,10,30),DATE(2027,10,27),2)', 180],
     ['COUPDAYS(DATE(2005,7,1),DATE(2038,8,14),4,4)', 90], ['COUPDAYS(DATE(2007,4,23),DATE(2007,18,31),1,0)', 360], ['COUPDAYS(DATE(2021,8,30),DATE(2025,8,30),1)', 360],
     ['COUPDAYS(DATE(2008,1,2),DATE(2008,19,30),4)', 90], ['COUPDAYS(DATE(2008,6,29),DATE(2026,2,15),4,1)', 92], ['COUPDAYS(DATE(2021,1,31),DATE(2022,7,31),1)', 360],
@@ -1649,6 +1652,7 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['T(#VALUE!)', '#VALUE!'], ['T(#NAME?)', '#NAME?'], ['T(U1:U3)', 'apple'], ['T(S1:S3)', ''],
   ],
   'TYPE': [
+    ['TYPE(S1:S3)', 16],
     ['TYPE(1)', 1], ['TYPE("a")', 2], ['TYPE(TRUE)', 4], ['TYPE("")', 2], ['TYPE(T1)', 1], ['TYPE(T2)', 2], ['TYPE(T3)', 4], ['TYPE(T4)', 1], ['TYPE(T5)', 2], ['TYPE(T6)', 16], ['TYPE(T8)', 2],
     ['TYPE(T10)', 16], ['TYPE(1/0)', 16], ['TYPE(NA())', 16], ['TYPE(#REF!)', 16], ['TYPE(#NUM!)', 16], ['TYPE(-3.5)', 1], ['TYPE("5")', 2], ['TYPE(U1)', 2], ['TYPE(S1)', 1], ['TYPE(#NULL!)', 16],
     ['TYPE(#VALUE!)', 16], ['TYPE(#NAME?)', 16], ['TYPE({1,2})', 64],

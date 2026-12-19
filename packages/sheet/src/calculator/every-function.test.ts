@@ -29,6 +29,10 @@ describe('functions against answers from outside', () => {
   for (const [name, list] of Object.entries(excelCases)) it(`N05 works out ${name} as Excel did in the workbook that a person saved`, () => {
     expect(list.map(([formula]) => [formula, result(formula, 'plain')])).toEqual(list.map(([formula, answer]) => [formula, rounded(answer)]))
   })
+  it('N05 TYPE intersects plain ranges at the formula cell but keeps arrays in dynamic formulas', () => {
+    expect(result('TYPE(S1:S3)', 'dynamic')).toBe(64)
+    expect(worked({ ...functionCells, Z2: { formula: 'TYPE(S1:S3)', kind: 'plain' } }).value('Z2')).toBe(1)
+  })
   it('N05 finds the return on two cash flows even when the loss is almost total', () => {
     expect(result('IRR({-100,1})', 'dynamic')).toBe(-0.99)
   })
