@@ -7,7 +7,7 @@ export const date = defineFunction({
   name: 'DATE', takes: ['number', 'number', 'number'], errors: 'passed',
   calculate: (desk, year, month, day) => {
     const given = Math.trunc(year), full = given < 1900 ? given + 1900 : given
-    if (given < 0 || full > 9999 || Math.abs(month) > farthest || Math.abs(day) > farthest) return failures.number
-    return serialFor(full, month, day, desk.date1904) ?? failures.number
+    if (given < 0 || full > 9999 || Math.abs(month) > farthest || day < -32_768) return failures.number
+    return serialFor(full, month, Math.min(day, farthest), desk.date1904) ?? failures.number
   },
 })

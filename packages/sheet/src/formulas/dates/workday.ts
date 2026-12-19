@@ -6,6 +6,6 @@ export const workday = defineFunction({
   name: 'WORKDAY', takes: ['strict', 'strict', 'values??'], errors: 'passed',
   calculate: (desk, start, days, holidays) => {
     const from = dayGiven(desk, start), off = holidaysIn(desk, holidays)
-    return 'error' in from ? from : 'error' in off ? off : shownDay(desk, new WorkWeek(weekend(), off).after(from.serial, Math.trunc(days)))
+    return 'error' in from ? from : 'error' in off ? off : shownDay(desk, new WorkWeek(weekend(), off).after(from.serial, Math.floor(days)))
   },
 })

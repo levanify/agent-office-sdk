@@ -9,8 +9,9 @@ export const text = defineFunction({
   name: 'TEXT', takes: ['value', 'text'], errors: 'passed',
   calculate: (desk, value, format) => {
     if (isFailure(value)) return value
-    if (format === '') return typeof value === 'string' && value !== '' ? desk.onlyExcelKnows() : ''
-    const shown = formatNumber(typeof value === 'string' ? numberIn(value, { date1904: desk.date1904 }) ?? value : value ?? 0, format, { date1904: desk.date1904 })
+    const parsed = typeof value === 'string' ? numberIn(value, { date1904: desk.date1904 }) ?? value : value ?? 0
+    if (format === '') return typeof parsed === 'number' ? '' : toText(parsed)
+    const shown = formatNumber(parsed, format, { date1904: desk.date1904 })
     if (format === '@' && typeof value === 'number' && shown.text !== toText(value)) return desk.onlyExcelKnows()
     return shown.impossible ? failures.value : fitting(shown.text)
   },

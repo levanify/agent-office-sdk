@@ -3,9 +3,9 @@ import { worked } from './worked-workbook.ts'
 
 it('N05 uses fifteen significant digits for parity but the actual dividend for the remainder and quotient', () => {
   const book = worked({ A1: 8.7, A2: 1.15, B1: '=A1*100', B2: '=A2*100', C1: '=ISEVEN(B1)', C2: '=ISEVEN(B2)', D1: '=ISODD(B1)', E1: '=QUOTIENT(B1,-0.1)', E2: '=QUOTIENT(B1,0.05)', F1: '=MOD(B1,3)', F2: '=MOD(B2,1)', F3: '=MOD(99999,0.05)', F4: '=MOD(1000,-0.1)' })
-  expect.soft(book.values('C1', 'C2', 'D1')).toEqual([true, false, false])
-  expect.soft(book.values('E1', 'E2')).toEqual([-8699, 17399])
-  expect.soft(book.values('F1', 'F2', 'F3', 'F4')).toEqual([2.9999999999998863, 0.9999999999999858, 0.04999999999444894, -5.551115123125783e-14])
+  expect(book.values('C1', 'C2', 'D1')).toEqual([true, false, false])
+  expect(book.values('E1', 'E2')).toEqual([-8699, 17399])
+  expect(book.values('F1', 'F2', 'F3', 'F4')).toEqual([2.9999999999998863, 0.9999999999999858, 0.04999999999444894, -5.551115123125783e-14])
 })
 it('N05 caps overlarge days at 32767 and rounds fractional working days down', () => {
   const book = worked({ A1: '=DATE(2000,1,32768)', A2: '=DATE(2000,1,1)+32766', A3: '=DATE(2000,1,100000)', B1: '=WORKDAY(44197,-1.9)', B2: '=WORKDAY(44197,1.9)' })
