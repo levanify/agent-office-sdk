@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import type { FileHost } from '@office/core'
 import type { FontBook } from '@office/draw'
-import { goRound } from '@office/draw/editor'
+import { goRound, QuestionRoom } from '@office/draw/editor'
 import type { WorkbookReader } from '../model/workbook.ts'
 import { ContextMenus } from './context-menus.tsx'
 import { FormulaBar } from './formula-bar.tsx'
@@ -29,7 +29,7 @@ function Opened(input: SpreadsheetEditorInput): ReactNode {
     <div className="ao-sheet-middle"><GridArea view={view} id={id} /><Panels view={view} /></div>
     <div className="ao-sheet-foot"><SheetTabs view={view} /><StatusLine view={view} /></div>
     <Field view={view} id={id} /><Help view={view} id={id} />
-    <ContextMenus view={view} /><Dialogs view={view} /><Questions view={view} />
+    <ContextMenus view={view} /><QuestionRoom keysAfterwards={view.keysAfterQuestion}><Dialogs view={view} /><Questions view={view} /></QuestionRoom>
   </div>
 }
 export function SpreadsheetEditor({ host, fonts, place }: SpreadsheetEditorInput): ReactNode { return <Opened key={host.view().id} host={host} fonts={fonts} {...(place === undefined ? {} : { place })} /> }

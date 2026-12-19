@@ -67,4 +67,12 @@ export const scenarios = [
     await hand.press('Escape'); await hand.button('Chart'); await hand.page.getByRole('button', { name: 'Add', exact: true }).click(); await hand.calm(); await hand.page.waitForTimeout(300); await picture('chart-panel'); test((await hand.said(3)).some((s) => s.kind === 'chart'), 'a chart, and its panel opens')
     const cell = hand.page.getByLabel('Series 1, row 1', { exact: true }); await cell.fill('44'); await hand.button('Use these numbers'); const edit = (await hand.received()).at(-1); test(edit.edit === 'setChartData' && edit.data.series[0].values[0] === 44, 'its numbers change in the small grid'); await picture('chart-data')
   } },
+  { name: 'D12 the keyboard after a dialog', async go(hand, test) {
+    const chosen = () => hand.page.locator('[role=option][aria-selected=true]').first().getAttribute('id'); await hand.page.evaluate(() => { addEventListener('close', (event) => { if (event.isTrusted) { event.stopImmediatePropagation(); setTimeout(() => { event.target.dispatchEvent(new Event(event.type)) }, 300) } }, true) })
+    for (const name of ['Table', 'Chart']) for (const way of ['Escape', 'Cancel']) {
+      await hand.press('Escape Escape Home'); const before = await chosen(); await hand.button(name); await hand.page.locator('dialog').waitFor()
+      if (way === 'Escape') await hand.page.keyboard.press('Escape'); else await hand.page.locator('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
+      await hand.page.keyboard.press('End'); await hand.page.waitForTimeout(400); test(await chosen() !== before, `${name}, closed with ${way}: the next key goes to the slide`)
+    }
+  } },
 ]

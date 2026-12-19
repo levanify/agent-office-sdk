@@ -330,7 +330,8 @@ export class DocView {
   readonly showFound = (found: readonly Found[], now: number): void => { this.#found = found; this.#foundNow = now; this.ask() }
   readonly say = (notice: string | undefined): void => { this.#notice = notice; this.followers.tell('state') }
   readonly openPanel = (panel: PanelName | undefined): void => { this.#panel = panel === this.#panel ? undefined : panel; if (this.#panel !== 'find') this.#found = []; if (this.#panel !== 'comments') this.#comment = undefined; this.ask(); this.followers.tell('state'); if (this.#panel === undefined) this.takeKeys() }
-  readonly openDialog = (dialog: DialogName | undefined): void => { this.writing.writer.settle(); this.#dialog = dialog; this.followers.tell('state'); if (dialog === undefined) this.takeKeys() }
+  readonly openDialog = (dialog: DialogName | undefined): void => { this.writing.writer.settle(); this.#dialog = dialog; this.followers.tell('state') }
+  readonly keysAfterQuestion = (): void => { if (this.#dialog === undefined && questionShown(this.state) === undefined) this.takeKeys() }
   readonly openMenu = (menu: MenuShown | undefined): void => { this.#menu = menu; this.followers.tell('state'); if (menu === undefined) this.takeKeys() }
   readonly pagePoint = (at: { readonly x: number; readonly y: number }): { readonly x: number; readonly y: number } => (this.#scroller === undefined ? at : onPage(this.#scroller, at))
 }

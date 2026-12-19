@@ -88,4 +88,12 @@ export const scenarios = [
     await hand.choose(1, 0, 34); await hand.press('Mod+b'); await hand.press('Mod+c ArrowRight Enter Mod+v'); await hand.calm(); test(await hand.text(2) === 'Revenue grew in the second quarter', 'a line is copied'); await picture('pasted'); const look = await hand.page.evaluate(() => JSON.stringify(globalThis.host.server().paragraphs[1])); test(look.includes('"w:b"'), 'with its look')
     await hand.page.evaluate(async () => { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob(['<h2>Plan</h2><p>With <b>bold</b> words</p><ul><li>first</li><li>second</li></ul><table><tr><td>x</td><td>1</td></tr></table>'], { type: 'text/html' }), 'text/plain': new Blob(['Plan'], { type: 'text/plain' }) })]) }); await hand.press('Enter Mod+v'); await hand.calm(); await picture('pasted-html'); const texts = await hand.texts(); test(['Plan', 'With bold words', 'first', 'second', 'x'].every((t) => texts.includes(t)), 'a page from the web keeps headings, lists and tables')
   } },
+  { name: 'W01 the keyboard after a dialog', async go(hand, test) {
+    await hand.page.evaluate(() => { addEventListener('close', (event) => { if (event.isTrusted) { event.stopImmediatePropagation(); setTimeout(() => { event.target.dispatchEvent(new Event(event.type)) }, 300) } }, true) })
+    for (const [name, way] of [['Table', 'Escape'], ['Table', 'Cancel'], ['Chart', 'Escape'], ['Chart', 'Cancel']]) {
+      await hand.click(1, 4); await hand.press('Home'); const before = await hand.text(1); await hand.item('Insert', name); await hand.page.locator('dialog').waitFor()
+      if (way === 'Escape') await hand.page.keyboard.press('Escape'); else await hand.page.locator('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
+      await hand.page.keyboard.type('New '); await hand.saved(); await hand.page.waitForTimeout(400); test(await hand.text(1) === `New ${before}`, `${name}, closed with ${way}: words typed at once go into the text`)
+    }
+  } },
 ]

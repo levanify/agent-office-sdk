@@ -44,9 +44,10 @@ export async function servePage(mistake, type = 'sheet', { readable = false, at:
     async open(what, { width = 1280, height = 760, sharp = 2, locale = 'en-GB' } = {}) {
       const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: sharp, locale, permissions: ['clipboard-read', 'clipboard-write'] }), page = await context.newPage(), errors = []
       page.on('pageerror', (error) => { errors.push(error.message) })
+      page.on('requestfailed', (request) => { errors.push(`${request.url()} ${request.failure()?.errorText}`) })
       page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
       await page.goto(`http://127.0.0.1:${server.address().port}/`)
-      await page.waitForFunction(() => globalThis.ready === true, undefined, { timeout: 50_000 })
+      await page.waitForFunction(() => globalThis.ready === true, undefined, { timeout: 50_000 }).catch((error) => { throw new Error(`The page did not begin. It said: ${errors.slice(0, 5).join(' | ') || 'nothing'}`, { cause: error }) })
       if (what !== undefined) { await page.evaluate((name) => globalThis.open(name), what); await page.waitForTimeout(400) }
       return { page, errors, close: () => context.close() }
     },

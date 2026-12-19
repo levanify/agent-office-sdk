@@ -329,8 +329,8 @@ export class SheetView {
   readonly addressOf = (pick: Pick, sheet: SheetReader = this.sheet): string => `${quotedSheet(sheet.name)}!${writeBox(boxOfPick(pick), pick.whole === 'sheet' ? 'rows' : pick.whole)}`
   readonly say = (notice: string | undefined): void => { this.#notice = notice; this.followers.tell('state') }
   readonly openPanel = (panel: PanelName | undefined): void => { this.#panel = panel === this.#panel ? undefined : panel; this.followers.tell('state'); if (this.#panel === undefined) this.takeKeys() }
-  readonly openDialog = (dialog: DialogName | undefined): void => { this.#dialog = dialog; this.followers.tell('state'); if (dialog === undefined) this.keysAfterDialog() }
-  readonly keysAfterDialog = (): void => { this.#lifetime.frame(() => { if (this.#dialog === undefined && questionShown(this.#state) === undefined && !writingElsewhere(this.typing.element)) this.takeKeys() }) }
+  readonly openDialog = (dialog: DialogName | undefined): void => { this.#dialog = dialog; this.followers.tell('state'); }
+  readonly keysAfterQuestion = (): void => { if (this.#dialog === undefined && questionShown(this.#state) === undefined && !writingElsewhere(this.typing.element)) this.takeKeys() }
   readonly openMenu = (menu: MenuAsked | undefined): void => { this.#menu = menu === undefined ? undefined : { ...menu, since: this.begun.since }; this.#hover = undefined; this.followers.tell('state'); if (menu === undefined) this.takeKeys() }
   readonly rename = (sheet: SheetId | undefined): void => { this.#renaming = sheet; this.followers.tell('state'); if (sheet === undefined) this.takeKeys() }
   readonly keepCopied = (copied: Copied | undefined): void => { this.#copied = copied; this.followers.tell('state'); this.ask() }

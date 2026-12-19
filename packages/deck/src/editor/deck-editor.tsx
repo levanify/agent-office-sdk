@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import type { FileHost } from '@office/core'
 import type { FontBook } from '@office/draw'
-import { goRound } from '@office/draw/editor'
+import { goRound, QuestionRoom } from '@office/draw/editor'
 import type { DeckReader } from '../model/deck.ts'
 import { ContextMenus } from './context-menus.tsx'
 import { DeckView } from './deck-view.ts'
@@ -23,7 +23,7 @@ function Opened({ host, fonts, place }: DeckEditorInput): ReactNode {
   return <div ref={root} className="ao ao-deck" onKeyDown={(event) => { goRound(event, view.takeKeys) }}>
     <Toolbar view={view} />
     <div className="ao-deck-middle"><SlideStrip view={view} id={id} /><div className="ao-desk"><SlideArea view={view} /><PasteWays view={view} /><NotesBox view={view} /></div><Panels view={view} /></div>
-    <StatusLine view={view} /><ContextMenus view={view} /><Dialogs view={view} /><Questions view={view} /><Present view={view} />
+    <StatusLine view={view} /><ContextMenus view={view} /><QuestionRoom keysAfterwards={view.keysAfterQuestion}><Dialogs view={view} /><Questions view={view} /></QuestionRoom><Present view={view} />
   </div>
 }
 export function DeckEditor({ host, fonts, place }: DeckEditorInput): ReactNode { return <Opened key={host.view().id} host={host} fonts={fonts} {...(place === undefined ? {} : { place })} /> }
