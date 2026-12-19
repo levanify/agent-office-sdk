@@ -96,6 +96,7 @@ export function putResults(book: Workbook, results: unknown): void {
   const { random, moment, sheets } = RecordedResults.parse(results), places: PlacedCell[] = [], unsure: PlacedCell[] = []
   if (random !== undefined) book.putCalculation({ ...book.calculation, random })
   if (moment !== undefined) book.putMoment(moment.to ?? undefined)
+  let restored: Set<string> | undefined
   let anySpills = false
   for (const { sheet, cells, spills } of sheets) {
     if (book.sheet(sheet) === undefined) continue
@@ -105,6 +106,8 @@ export function putResults(book: Workbook, results: unknown): void {
       const [row, column] = cell, spill = placed.get(`${row}/${column}`), result = readBack(cell)
       places.push({ sheet, row, column })
       if (cell[2] === '?') {
+        restored ??= new Set(book.touched.cells.map(keyOf))
+        if (restored.has(keyOf({ sheet, row, column }))) continue
         unsure.push({ sheet, row, column })
         if (book.sheet(sheet)?.cell(row, column)?.formula !== undefined) book.putResult(sheet, row, column, { state: 'missing' })
         if (spill !== undefined) book.putSpillArea(sheet, row, column, spill.area)
