@@ -21,3 +21,10 @@ it('U03 revises only the paragraph or slide shape read from Office', () => {
     expect(() => selectedEdits(items, [{ index: 0, value: 2 }])).toThrow()
   }
 })
+
+it('U05 excludes speaker notes and checks selection size before sharing', () => {
+  const part = { place: 'Slide 1/Title 1', text: 'Title', kind: 'title' }
+  expect(selectedItems({ type: 'deck', text: [part, { ...part, kind: 'speaker notes', text: 'Draft' }] })).toHaveLength(1)
+  expect(() => selectedItems({ type: 'deck', text: Array.from({ length: 201 }, () => part) })).toThrow()
+  expect(() => selectedItems({ type: 'deck', text: [{ ...part, text: 'A'.repeat(24_001) }] })).toThrow()
+})

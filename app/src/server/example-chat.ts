@@ -25,23 +25,24 @@ export async function startExampleChat({ openAIKey, office, key, port, folder, p
     response.once('close', () => { stopped.abort() })
     response.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' })
     const say = (line: object): void => { response.write(`${JSON.stringify(line)}\n`) }
-    const local = /^raise what i selected by -?\d+(?:\.\d+)?%$/i.test(asked.data.text.trim())
-    const plan = openAIKey === undefined || local ? undefined : await generate(openAIKey, asked.data, stopped.signal).catch((error: unknown) => {
+    const local = asked.data.mode === undefined && /^raise what i selected by -?\d+(?:\.\d+)?%$/i.test(asked.data.text.trim())
+    const plan = openAIKey === undefined || local || asked.data.mode !== undefined ? undefined : await generate(openAIKey, asked.data, stopped.signal).catch((error: unknown) => {
       report(error)
-      if (!stopped.signal.aborted) say({ kind: 'error', text: error instanceof ChatFailure ? error.message : 'The model did not return a usable response. Try again with a shorter request.' })
+      if (!response.destroyed) say({ kind: 'error', text: error instanceof ChatFailure ? error.message : 'The model did not return a usable response. Try again with a shorter request.' })
       return null
     })
     if (plan === null || stopped.signal.aborted) { response.end(); return }
     if (plan?.files.length === 0) { say({ kind: 'text', text: plan.reply }); response.end(); return }
     const agent = new ExampleAgent(await people.agentOf(person), say, pause)
     try {
-      if (plan === undefined) await agent.answer(asked.data)
+      if (openAIKey !== undefined && !local && asked.data.mode !== undefined) await agent.selected(openAIKey, asked.data, stopped.signal)
+      else if (plan === undefined) await agent.answer(asked.data)
       else await agent.write(plan)
     } catch (error) {
       people.forgetAgentOf(person)
       if (openAIKey === undefined) throw error
       report(error)
-      say({ kind: 'error', text: 'Office could not finish the edit. Check your files before retrying.' })
+      if (!response.destroyed) say({ kind: 'error', text: error instanceof ChatFailure ? error.message : 'Office could not finish the edit. Check your files before retrying.' })
     }
     response.end()
   }

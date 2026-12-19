@@ -16,7 +16,7 @@ type File = Plan['files'][number]
 const Answer = z.object({ status: z.string(), output: z.array(z.object({ type: z.string(), content: z.array(z.object({ type: z.string(), text: z.string().optional() })).optional() })) })
 const instructions: readonly string[] = [
   'You are the writing assistant in an Office editor. Answer in the user’s language. Generate actual editable files when asked, using the files array. For questions or clarification return no files.',
-  'You can create up to three new files per message. You cannot inspect or modify existing files, send messages or access the web. Do not pretend otherwise. Use previous chat turns for context. For revisions make a new version from what is in the chat.',
+  'You can create up to three new files per message. This turn has no file access. If asked to inspect or edit an existing file, tell the user to select the relevant cells, paragraph or slide text and choose Read selection or Edit selection before sending. Never claim to have made that edit.',
   'Keep the reply brief. Do not include links or markdown. Use plain text in the files. Label invented figures as illustrative and never invent citations.',
   'Spreadsheets start at A1 on Sheet1. Put headers first and use equal width rows. Use numbers for quantities and simple Excel formulas starting with = for calculations, with correct row references. Do not use external references or links.',
   'For documents the title is inserted automatically. Use heading paragraphs to separate sections. For decks provide one short title and concise body per slide. Separate points with newlines.',
@@ -48,18 +48,23 @@ export function requestFor({ text, history }: Asked) {
 }
 
 export async function generate(key: string, asked: Asked, signal: AbortSignal): Promise<Plan> {
-  const response = await fetch(endpoint, {
+  return planFrom(await respond(key, requestFor(asked), signal))
+}
+export async function respond(key: string, request: object, signal: AbortSignal): Promise<Response> {
+  return fetch(endpoint, {
     method: 'POST', signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]), redirect: 'error',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify(requestFor(asked)),
+    body: JSON.stringify(request),
   })
-  return planFrom(response)
 }
 
 export async function planFrom(response: Response): Promise<Plan> {
+  return outputOf(response, Plan)
+}
+export async function outputOf<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
   if (!response.ok) throw new ChatFailure(`OpenAI returned HTTP ${response.status}. ${response.status === 429 ? 'Check the API usage limit or try again later.' : response.status === 401 ? 'Check the server API key and project region.' : 'Please try again.'}`)
   const answer = Answer.parse(await response.json())
   const output = answer.output.find((item) => item.type === 'message')?.content?.find((part) => part.type === 'output_text')?.text
   if (answer.status !== 'completed' || output === undefined) throw new ChatFailure('OpenAI could not finish this response. Try a smaller request.')
-  return Plan.parse(JSON.parse(output))
+  return schema.parse(JSON.parse(output))
 }

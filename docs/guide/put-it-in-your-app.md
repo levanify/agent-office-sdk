@@ -356,7 +356,11 @@ node app/src/server/start-example-chat.ts office-key.json http://localhost:4100
 
 Start Docker, set `OPENAI_API_KEY` in the shell or the ignored `.env` at the repository root, then run `pnpm chat` there. Open [Office chat](http://localhost:4300). Try asking for a budget spreadsheet with monthly totals, a memo and two slides. Select a file card to edit the result. One undo covers the whole request.
 
-The local server uses `gpt-6.2-sol` through the US OpenAI Responses API. Requests incur API charges. It sends the prompt and up to six previous exchanges, including generated file titles. It does not send open files or selections. Ask for new files using information in the conversation. The model cannot inspect or revise an existing file. The exact command “Raise what I selected by 10%” runs locally on selected spreadsheet cells.
+The local server uses `gpt-6.2-sol` through the US OpenAI Responses API. Requests incur API charges. For new files it sends the prompt and up to six previous ordinary exchanges, including generated file titles. Files stay private by default.
+
+To work on an existing file, open it and select cells, a paragraph, a slide or a text shape. Check the location above the message box. Choose **Read selection** to ask a question or **Edit selection** to change literal cell values or replace text in place. This sends the prompt and selected values to OpenAI for one turn. File IDs, formulas, speaker notes and Office credentials stay local. The selection and reply are excluded from later conversation history. Use only material you are allowed to share with OpenAI.
+
+For example, select a cost and ask “Change this to 62”. The spreadsheet recalculates. **Undo all of this** restores the previous value. Changes use the signed-in agent’s permissions and the version read from Office. Select at most 200 cells or text items and 24,000 characters. Formula cells can be read by value only. With **Keep private** the exact command “Raise what I selected by 10%” runs locally on selected spreadsheet cells.
 
 This is a single-user test app. Keep it on localhost. It signs you in automatically and uses a separate Office server on port 4101. Reloading clears the chat. Files persist in the local `office_chat` database and `.local/chat/`, which also holds private sign-in information. Press Ctrl+C to stop the servers. Run `pnpm chat` again to reopen the workspace.
 

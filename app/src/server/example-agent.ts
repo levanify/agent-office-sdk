@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { editsFor, type Plan } from './openai-chat.ts'
+import { answerAbout, selectedItems } from './selection-chat.ts'
+import { ChatFailure, editsFor, type Plan } from './openai-chat.ts'
 import { mostEdits, raised, SeenCell } from './raised-numbers.ts'
 
-const Reply = z.looseObject({ id: z.string().optional(), revision: z.number().optional(), request: z.string().optional(), seen: z.string().optional(), type: z.string().optional(), title: z.string().optional(), range: z.string().optional(), next: z.string().optional(), cells: z.array(z.array(SeenCell)).optional(), results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })).optional() })
+const Reply = z.looseObject({ status: z.string().optional(), text: z.array(z.object({ place: z.string(), text: z.string(), kind: z.string().optional() })).optional(), id: z.string().optional(), revision: z.number().optional(), request: z.string().optional(), seen: z.string().optional(), type: z.string().optional(), title: z.string().optional(), range: z.string().optional(), next: z.string().optional(), cells: z.array(z.array(SeenCell)).optional(), results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })).optional() })
 type Reply = z.infer<typeof Reply>
 type Input = Readonly<Record<string, unknown>>
-export const Asked = z.object({ text: z.string().max(10_000), history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(4000) })).max(12).optional(), selection: z.object({ file: z.string(), place: z.string(), revision: z.number() }).optional() })
+export const Asked = z.object({ text: z.string().max(10_000), history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(4000) })).max(12).optional(), mode: z.enum(['read', 'edit']).optional(), selection: z.object({ file: z.string().min(1).max(200), place: z.string().min(1).max(2000), revision: z.int().nonnegative() }).optional() })
 export type Asked = z.infer<typeof Asked>
 export type Say = (line: Readonly<Record<string, unknown>> & { readonly kind: 'text' | 'file' | 'request' }) => void
 export interface AgentDoor { readonly office: string; readonly key: string; readonly generation: string }
@@ -25,6 +26,21 @@ export class ExampleAgent {
     else if (amount !== undefined) this.#say({ kind: 'text', text: 'Select some numbers in a spreadsheet first' })
     else if (/build|make/i.test(text)) await this.#build()
     else await this.#read()
+  }
+  async selected(key: string, { selection, mode, text }: Asked, signal: AbortSignal): Promise<void> {
+    if (selection === undefined || mode === undefined) throw new ChatFailure('Choose a selection first')
+    const { file, place, revision } = selection
+    const look = await this.#do('fetch', { id: file, what: 'content', place, limit: 200 })
+    if (look.revision !== revision || look.seen === undefined) throw new ChatFailure('The file changed. Select the current version and try again.')
+    const items = selectedItems(look)
+    signal.throwIfAborted()
+    const { reply, edits } = await answerAbout(key, text, mode, items, signal)
+    signal.throwIfAborted()
+    if (edits.length > 0) {
+      await this.#change(file, [look], revision, edits)
+      this.#say({ kind: 'file', id: file, type: look.type, title: look.title ?? 'Edited file', place, did: edits.length === 1 ? 'Changed one item' : `Changed ${edits.length} items` })
+    } else if (mode === 'edit') this.#say({ kind: 'text', text: 'No changes applied.' })
+    this.#say({ kind: 'text', text: reply })
   }
   async write({ files, reply }: Plan): Promise<void> {
     for (const file of files) {
@@ -80,7 +96,8 @@ export class ExampleAgent {
   }
   async #edit(id: string, edits: readonly Input[]): Promise<void> { const look = await this.#do('fetch', { id, what: 'content' }); await this.#change(id, [look], look.revision, edits) }
   async #change(id: string, looks: readonly Reply[], baseRevision: number | undefined, edits: readonly Input[]): Promise<void> {
-    await this.#do('edit', { id, changeId: this.#changeId(), request: this.#request, seen: looks.map((look) => look.seen), reliedOn: looks.map((look) => look.seen), baseRevision, edits })
+    const changed = await this.#do('edit', { id, changeId: this.#changeId(), request: this.#request, seen: looks.map((look) => look.seen), reliedOn: looks.map((look) => look.seen), baseRevision, edits })
+    if (changed.status !== 'done') throw new ChatFailure('Office requires approval before applying this change.')
   }
   #changeId(): string { return `${this.#door.generation}-${randomUUID()}` }
   async #do(action: string, input: Input): Promise<Reply> {

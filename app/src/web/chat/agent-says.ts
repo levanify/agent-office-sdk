@@ -11,8 +11,8 @@ const AgentSays = z.discriminatedUnion('kind', [
 export type AgentSays = z.infer<typeof AgentSays>
 export type TouchedFile = Extract<AgentSays, { readonly kind: 'file' }>
 
-export async function* ask(text: string, selection: Selection | undefined, history?: readonly Message[]): AsyncGenerator<AgentSays> {
-  const answer = await fetch('/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, selection, history }) })
+export async function* ask(text: string, selection: Selection | undefined, history?: readonly Message[], mode?: 'read' | 'edit'): AsyncGenerator<AgentSays> {
+  const answer = await fetch('/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, selection, history, mode }) })
   if (!answer.ok || answer.body === null) throw new Error('The agent does not answer')
   const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader()
   let rest = ''
