@@ -76,7 +76,7 @@ function fromOffice(bytes) {
   } finally { rmSync(place, { recursive: true, force: true }) }
 }
 const near = (a, b, within) => a === b || typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= within * Math.max(Math.abs(a), Math.abs(b), within > closeEnough ? 1 : Math.abs(a) < 1e-9 && Math.abs(b) < 1e-9 ? 1e-3 : 0)
-const bytes = workbookOf(all.map((c) => c.formula))
+const bytes = workbookOf(all.map(({ formula }) => /^(?:(?:SUM|MAX)\((?:ROW|COLUMN)|INDEX\(TRANSPOSE)\(/.test(formula) ? `{${formula}}` : formula))
 if (keepWorkbook !== undefined) { writeFileSync(keepWorkbook, bytes); console.log(`${all.length} calls in ${keepWorkbook}`) }
 function fromExcel(path) {
   const answered = new Uint8Array(readFileSync(path)), by = /<(?:\w+:)?Application>([^<]*)</.exec(OfficePackage.open(answered).text('docProps/app.xml') ?? '')?.[1] ?? 'an unknown program'
