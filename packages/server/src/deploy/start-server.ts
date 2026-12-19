@@ -1,4 +1,4 @@
-import { access, constants, mkdir, readdir } from 'node:fs/promises'
+import { access, constants, mkdir, readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isRefusal } from '@office/core'
@@ -56,12 +56,13 @@ async function ourApp(): Promise<string | undefined> {
   const folder = fileURLToPath(new URL('../../app/', import.meta.url))
   return (await readdir(folder).catch(orNothing)).includes('index.html') ? folder : undefined
 }
+const viewInChat = async (app: string): Promise<string | undefined> => ((await readdir(app).catch(orNothing)).includes('in-chat.html') ? readFile(join(app, 'in-chat.html'), 'utf8') : undefined)
 export async function startServer({ address, port, host, appFolder, licence: given, report = toTheLog, tell = toTheLog, ...options }: StartOptions): Promise<Started> {
-  const origin = new URL(address).origin, fontFolder = new URL('../../../draw/fonts/', import.meta.url), licence = given === undefined ? undefined : await licenceIn(given), app = appFolder ?? await ourApp()
+  const origin = new URL(address).origin, fontFolder = new URL('../../../draw/fonts/', import.meta.url), licence = given === undefined ? undefined : await licenceIn(given), app = appFolder ?? await ourApp(), inChat = app === undefined ? undefined : await viewInChat(app)
   await mayWrite(options.files)
   await orSay(migrate(options.database.owner, options.database.password))
   const office = createServer({
-    outsideList: join(options.files, 'gone.txt'), ...options, report, origin, types: await joinedTypes(fontFolder), workshop: fileWorkers(fontFolder, report), ...(licence === undefined ? {} : { licence }),
+    outsideList: join(options.files, 'gone.txt'), ...options, report, origin, types: await joinedTypes(fontFolder), workshop: fileWorkers(fontFolder, report), ...(licence === undefined ? {} : { licence }), ...(inChat === undefined ? {} : { inChat }),
     morePages: (http) => { fontPages(fontFolder)(http); if (app !== undefined) appPages(app)(http) },
   })
   await orSay(office.listen({ port, ...(host === undefined ? {} : { host }) })).catch(async (error: unknown) => { await office.close(); throw error })

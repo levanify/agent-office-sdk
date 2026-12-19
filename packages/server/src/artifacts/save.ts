@@ -77,12 +77,13 @@ export function someoneHolds(held: HeldFile, touches: readonly Touch[], connecti
   return undefined
 }
 
-interface Lacks { readonly file: (id: string) => void; readonly upload: (id: string) => void }
-export function contextFor(work: Work, role: Role | undefined, now: string, brought: ReadonlyMap<string, Uint8Array | undefined>, lacks: Lacks): Context {
+interface Lacks { readonly file: (id: string, branch: string) => void; readonly upload: (id: string) => void }
+interface Beside { readonly draft: string; readonly files: ReadonlySet<string> }
+export function contextFor(work: Work, role: Role | undefined, now: string, brought: ReadonlyMap<string, Uint8Array | undefined>, lacks: Lacks, beside: Beside = { draft: 'main', files: new Set() }): Context {
   const { who } = work.asking
   const opened = (id: string): Opened | undefined => {
-    const source = work.opened(id)
-    if (source === undefined && !work.asked(id)) lacks.file(id)
+    const branch = beside.files.has(id) ? beside.draft : 'main', source = work.opened(id, branch)
+    if (source === undefined && !work.asked(id, branch)) lacks.file(id, branch)
     return source?.role === undefined || source.row.gone ? undefined : source
   }
   return {
@@ -90,9 +91,9 @@ export function contextFor(work: Work, role: Role | undefined, now: string, brou
     upload: (id) => { if (!brought.has(id)) lacks.upload(id); return brought.get(id) },
     linked: (id, address): LinkedRange | undefined => {
       const source = opened(id), value = source?.held.file.valueAt(address)
-      return source === undefined || value === undefined ? undefined : { ...value, artifact: ArtifactId.parse(id), address: Address.parse(address), revision: source.held.revision }
+      return source === undefined || value === undefined ? undefined : { ...value, artifact: ArtifactId.parse(id), address: Address.parse(address), revision: source.draft === undefined ? source.held.revision : source.row.revision }
     },
-    source: (id, revision) => { const its = opened(id); return its?.role === undefined || its.held.revision !== revision ? undefined : its.held.file.shownTo(its.role) },
+    source: (id, revision) => { const its = opened(id); return its?.role === undefined || its.draft !== undefined || its.held.revision !== revision ? undefined : its.held.file.shownTo(its.role) },
   }
 }
 
@@ -113,11 +114,12 @@ async function calculated(work: Work, opened: Opened, unsettled: Unsettled, sett
   return isRefusal(done) ? done : judged(held, done.made, judge)
 }
 async function made(work: Work, opened: Opened, now: string, { make, judge }: Pick<Plan, 'make' | 'judge'>): Promise<Recorded | Refusal> {
-  const { held, row, role } = opened, which = `${row.id}/${held.key.branch}@${held.revision} ${role ?? ''}`, there = work.workedOut('calculate', which), settle = { now, fresh: 'no' } as const, brought = new Map<string, Uint8Array | undefined>()
+  const { held, row, role, draft } = opened, which = `${row.id}/${held.key.branch}@${held.revision} ${role ?? ''}`, there = work.workedOut('calculate', which), settle = { now, fresh: 'no' } as const, brought = new Map<string, Uint8Array | undefined>()
   if (there !== undefined) return isRefusal(there) ? there : judged(held, there.made, judge)
+  const beside = draft === undefined ? undefined : { draft: draft.draft_id, files: new Set((await work.tx.all(draftFile.of, { draft: draft.draft_id })).map((f) => f.artifact_id)) }
   for (;;) {
-    const files: Wanted[] = [], uploads = new Set<string>(), lacks: Lacks = { file: (id) => { files.push({ artifact: id, branch: 'main', how: 'source' }) }, upload: (id) => { uploads.add(id) } }
-    const tried = make(opened.held, contextFor(work, opened.role, now, brought, lacks), { ...settle, atMost: spot })
+    const files: Wanted[] = [], uploads = new Set<string>(), lacks: Lacks = { file: (id, branch) => { files.push({ artifact: id, branch, how: 'source' }) }, upload: (id) => { uploads.add(id) } }
+    const tried = make(opened.held, contextFor(work, opened.role, now, brought, lacks, beside), { ...settle, atMost: spot })
     if (files.length === 0 && uploads.size === 0) return isRefusal(tried) || !('refusal' in tried) ? tried : tried.unsettled === undefined ? numbered(tried) : calculated(work, opened, tried.unsettled, settle, which, judge)
     if (!isRefusal(tried) && !('refusal' in tried)) opened.held.file.takeBack(tried)
     if (files.length > 0) throw new NeedMore(files)
@@ -140,15 +142,15 @@ export async function claim(work: Work, { row, held }: Opened): Promise<Refusal 
   return undefined
 }
 async function write(work: Work, opened: Opened, recorded: Recorded, plan: Omit<Plan, 'make' | 'judge'>, settledOn: string | null): Promise<Change> {
-  const { held, draft, row } = opened, { who } = work.asking, before = held.revision, revision = before + 1
+  const { held, draft, row, agreed } = opened, { who } = work.asking, before = held.revision, revision = before + 1
   if (who === undefined) throw new Error('A change needs somebody who makes it')
   const change: Change = {
-    id: ChangeId.parse(freshId('h')), revision: Revision.parse(revision), changeId: plan.author.changeId, by: who.person_id, byName: who.person, via: plan.author.via, session: plan.author.connection, at: work.world.now().toISOString(),
+    id: ChangeId.parse(freshId('h')), revision: Revision.parse(revision), changeId: plan.author.changeId, by: agreed?.id ?? who.person_id, byName: agreed?.name ?? who.person, via: plan.author.via, session: plan.author.connection, at: work.world.now().toISOString(),
     requestId: RequestId.parse(plan.author.request), undoes: (plan.undoes ?? []).map((id) => ChangeId.parse(id)), says: UserText.parse(plan.says), recorded,
   }
   work.did(held, change)
   await work.tx.tell(changes.add, {
-    artifact: row.id, branch: held.key.branch, revision, id: change.id, changeId: change.changeId, via: change.via, connection: change.session, request: change.requestId, undoes: change.undoes, says: change.says, at: change.at, moved: recorded.moved,
+    artifact: row.id, branch: held.key.branch, revision, id: change.id, changeId: change.changeId, person: agreed?.id ?? null, via: change.via, connection: change.session, request: change.requestId, undoes: change.undoes, says: change.says, at: change.at, moved: recorded.moved,
     recorded: packed(recorded), relied: plan.relied === undefined ? null : JSON.stringify(plan.relied), decided: plan.decided === undefined ? null : JSON.stringify(plan.decided),
   })
   const saved = draft === undefined

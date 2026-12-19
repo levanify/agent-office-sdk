@@ -50,7 +50,7 @@ export const download = (): Carried => carry(actions.download, {
     if (input.revision !== undefined && input.revision > row.revision) return refuse('invalid', `The file is at version ${row.revision}`)
     const copy: Copy = input.numbersOnly ? 'numbers' : rankOf(role) >= 3 ? 'full' : 'clean', made = await make(work, opened, input, copy)
     if (isRefusal(made)) return made
-    const linked = await notCurrentLinks(work, row.id, made.links, authorOf(call)), old = [...linked.moved, ...made.notCurrent]
+    const linked = await notCurrentLinks(work, row.id, made.links, authorOf(call), branch === 'main' ? undefined : branch), old = [...linked.moved, ...made.notCurrent]
     const id = freshId('e'), key = freshKey('ek'), { revision } = made, path = await work.world.files.put(work.asking.organisation, 'exports', made.bytes)
     const ends = await work.tx.one(export_.add, { id, artifact: row.id, revision, format: input.format, copy, role: rankOf(role), name: made.name, type: made.type, path, size: made.bytes.length, print: printOf(key) })
     const from = Number(input.after ?? 0), shown = old.slice(from, from + input.limit), next = from + input.limit < old.length ? { next: String(from + input.limit) } : {}

@@ -1,6 +1,7 @@
 import { mayOpen, type LineSpacing, type Paragraph, type TabStop, type TextRun } from '@office/draw'
 import { child, type Element } from '@office/ooxml'
-import { fieldName, fieldWords, pageAskedFor, type Field, type Piece } from '../model/inline.ts'
+import { fieldName, type Field, type Piece } from '../model/inline.ts'
+import { bookmarkAsked } from '../model/page-fields.ts'
 import type { BlockId } from '../model/ids.ts'
 import type { ListLabel } from '../model/numbering.ts'
 import type { ParagraphFormat } from '../model/paragraph-format.ts'
@@ -34,7 +35,7 @@ function fieldShown(field: Field, stored: string, { values }: LayoutWork, block:
     case 'NUMPAGES': return values.pages()
     case 'SECTIONPAGES': return values.at(block).sectionPages
     case 'SECTION': return values.at(block).section
-    case 'PAGEREF': { const to = pageAskedFor(field) ?? (stored === '?' || stored === '' ? fieldWords(field.code)[1] : undefined); return (to === undefined ? undefined : values.pageOf(to)) ?? (stored === '' ? '?' : stored) }
+    case 'PAGEREF': { const to = bookmarkAsked(field, stored); return (to === undefined ? undefined : values.pageOf(to)) ?? (stored === '' ? '?' : stored) }
     default: return stored
   }
 }

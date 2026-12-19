@@ -1,10 +1,9 @@
 import { spawn } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
-import { cpus, loadavg, tmpdir } from 'node:os'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { missedFrames, verdictOn } from '../src/sheet-editor/shown-frames.ts'
+import { busy, framesJudged, gapsInSteps, load } from './frames-judged.mjs'
 import { servePage } from './sheet-editor-page.mjs'
-import { shownWhile } from './shown-by-chrome.mjs'
 
 // node packages/checks/run/sheet-editor-speed.mjs scroll|rest|slower
 // It ends with 2 when the computer was too busy to decide, which is not a pass.
@@ -13,34 +12,17 @@ let problems = 0, undecided = false
 const test = (ok, text) => { if (!ok) problems++; console.log(`  ${ok ? 'passes ' : 'PROBLEM'}  ${text}`) }
 const unsure = (text) => { undecided = true; console.log(`  not decided  ${text}`) }
 
-const busy = () => loadavg()[0] > cpus().length / 2
-const judged = (ok, text) => { if (ok || !busy()) test(ok, text); else unsure(`${text}. The computer was busy with something else (load ${loadavg()[0].toFixed(0)} on ${cpus().length} cores)`) }
-const gapsWhile = (page, each) => page.evaluate(async (source) => {
-  const step = new Function(`return ${source}`)(), took = [], frame = () => new Promise((go) => requestAnimationFrame(go))
-  for (let i = 0; i < 20; i++) await frame()
-  let last = performance.now()
-  for (let i = 0; i < 300; i++) { step(i); await frame(); const now = performance.now(); took.push(now - last); last = now }
-  return took
-}, each.toString())
+const judged = (ok, text) => { if (ok || !busy()) test(ok, text); else unsure(`${text}. The computer was busy with something else (${load()})`) }
 async function scroll() {
   console.log('Scrolling 100,000 cells with formats, colour scales, bars and 12 charts')
   const served = await servePage()
   try {
-    const { page } = await served.open('busy', { width: 1440, height: 900 }), blank = await page.context().newPage(), nothing = async (slower) => { await blank.bringToFront(); await (await blank.context().newCDPSession(blank)).send('Emulation.setCPUThrottlingRate', { rate: slower }); const gaps = await gapsWhile(blank, () => undefined); await page.bringToFront(); return missedFrames(gaps) }
-    await blank.goto(served.address)
+    const { page } = await served.open('busy', { width: 1440, height: 900 })
     const changes = 50, ways = { 'up and down': (i) => { document.querySelector('.ao-grid-scroll').scrollTop += 137 + i % 3 }, 'while another person changes a cell in view ten times a second': (i) => { document.querySelector('.ao-grid-scroll').scrollTop += 137; if (i % 6 === 0) globalThis.host.other([{ edit: 'setCells', at: `Sheet1!B${Math.round(document.querySelector('.ao-grid-scroll').scrollTop / 20) + 12}`, values: [[i]] }]) } }
     for (const slower of [1, 4]) for (const [name, way] of Object.entries(ways)) {
-      const most = slower === 4 && name !== 'up and down' ? 3 * changes : 0, tries = []
-      for (let n = 0; n < 4; n++) {
-        await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slower })
-        await page.evaluate(() => { document.querySelector('.ao-grid-scroll').scrollTop = 0 }); await pause(500)
-        const before = await nothing(slower), { value: gaps, shown } = await shownWhile(page, () => gapsWhile(page, way)), after = await nothing(slower)
-        const missed = missedFrames(gaps)
-        tries.push({ verdict: verdictOn({ made: gaps.length, shown, missed, allowed: most, calm: before + after === 0 && !busy() }), missed, shown, longest: Math.max(...gaps) })
-        if (tries.at(-1).verdict !== 'not decided') break
-      }
-      const last = tries.at(-1), says = `${name}, with ${slower === 1 ? 'the whole processor' : 'a quarter of the processor'}: ${last.missed} of 300 pictures missed, Chrome says that it showed ${last.shown}${most === 0 ? '' : `, where three for each change are allowed`}, the longest took ${last.longest.toFixed(0)} ms`
-      if (last.verdict === 'not decided') unsure(`${says}. The computer was busy with something else (load ${loadavg()[0].toFixed(0)} on ${cpus().length} cores)`); else test(last.verdict === 'good', says)
+      const allowed = slower === 4 && name !== 'up and down' ? 3 * changes : 0, begin = async () => { await page.evaluate(() => { document.querySelector('.ao-grid-scroll').scrollTop = 0 }); await pause(500) }
+      const { verdict, says } = await framesJudged(page, () => gapsInSteps(page, way), { allowed, slower, begin }), all = `${name}, with ${slower === 1 ? 'the whole processor' : 'a quarter of the processor'}: ${says}`
+      if (verdict === 'not decided') unsure(`${all}. The computer was busy with something else (${load()})`); else test(verdict === 'good', all)
     }
   } finally { await served.close() }
 }

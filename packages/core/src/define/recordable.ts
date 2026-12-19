@@ -24,7 +24,7 @@ type Changeable<T, Seen = never> =
   : T extends ReadonlySet<infer Item> ? (T extends Set<Item> ? true : Changeable<Item, Seen>)
   : T extends (...args: never[]) => infer Result ? Changeable<Result, Seen>
   : T extends readonly (infer Item)[] ? (T extends unknown[] ? true : Changeable<Item, Seen>)
-  : T extends object ? ([Names<T>] extends [never] ? false : Met<T, Seen> extends true ? false : { [K in Names<T>]: T[K] extends (...args: never[]) => unknown ? false
+  : T extends object ? ([Names<T>] extends [never] ? false : Met<T, Seen> extends true ? false : { [K in Names<T>]-?: NonNullable<T[K]> extends (...args: never[]) => unknown ? false
       : Same<Pick<T, K>, Readonly<Pick<T, K>>> extends true ? Changeable<T[K], Seen | T> : true }[Names<T>])
   : false
 export type MustBeReadonly<T> = true extends Changeable<T>

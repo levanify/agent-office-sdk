@@ -24,7 +24,7 @@ export class Kept<K, V> {
   readonly get = (key: K): V | undefined => this.#all.get(key)
   readonly keep = (key: K, value: V): void => { this.#all.set(key, value) }
 }
-export interface LayoutMemory { readonly cache: ParagraphCache; readonly paragraphs: WeakMap<Element, KnownParagraph>; readonly looks: WeakMap<Formatting, ReadonlyMap<string, StyleLayers>>; readonly drawn: Kept<number, DrawnPage>
+export interface LayoutMemory { readonly cache: ParagraphCache; readonly paragraphs: WeakMap<Element, KnownParagraph>; readonly drawn: Kept<number, DrawnPage>
   readonly blocks: WeakMap<Element, readonly KnownBlock[]>; readonly fills: WeakMap<Strip, readonly KnownFill[]>; readonly edges: WeakMap<readonly Node[], Kept<string, KnownEdge>>; readonly blocksIn: WeakMap<Filled, ReadonlySet<BlockId>>; readonly rules: WeakMap<Element, LayoutRules>; readonly tables: WeakMap<Element, KnownTable>; readonly splits: WeakMap<RowStrip, KnownSplit> }
 export interface KnownSplit { readonly room: number; readonly halves: readonly [RowStrip, RowStrip] | undefined }
 export interface KnownBlock {

@@ -1,5 +1,5 @@
-import { isRefusal, refuse, type ArtifactId, type CameBack, type Refusal, type Role, type Recorded, type SettleContext, type Unsettled } from '@office/core'
-import type { Cut, Pages, PictureCutter } from '@office/draw'
+import { isRefusal, refuse, type ArtifactId, type CameBack, type Place, type Refusal, type Role, type Recorded, type SettleContext, type Unsettled } from '@office/core'
+import type { Cut, GridCell, Pages, PictureCutter, SeenPart } from '@office/draw'
 import { freshId, printOfContent } from '../store/together/transaction.ts'
 import { unpacked } from './held.ts'
 import type { OpenFile, Registry } from './open-file.ts'
@@ -16,6 +16,8 @@ export type Beginning =
   | { readonly kind: 'copy'; readonly of: Paper; readonly role: Role; readonly from: ArtifactId; readonly title: string }
 interface WithLinks { readonly links: readonly PlacedLink[] }
 export interface Picture extends WithLinks { readonly bytes: Uint8Array; readonly notExact: readonly string[]; readonly pages: number; readonly marks: Readonly<Record<string, string>> }
+type Told<Part> = Part extends SeenPart ? Omit<Part, 'page' | 'media'> : never
+export interface PartSeen extends WithLinks { readonly view: Told<SeenPart> & { readonly drawing: string; readonly width: number; readonly height: number; readonly notExact?: readonly string[] }; readonly marks: Readonly<Record<string, string>> }
 export interface PartRead extends WithLinks { readonly part: ReadPart }
 interface Task<Takes, Gives> { readonly takes: Takes; readonly gives: Gives }
 export interface Tasks {
@@ -29,6 +31,7 @@ export interface Tasks {
   readonly write: Task<{ readonly of: Paper; readonly how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined } }, Written & WithLinks>
   readonly pdf: Task<{ readonly of: Paper; readonly place: string | undefined }, WithLinks & { readonly bytes: Uint8Array }>
   readonly picture: Task<{ readonly of: Paper; readonly place: string | undefined; readonly index: number; readonly role: Role }, Picture>
+  readonly view: Task<{ readonly of: Paper; readonly place: string | undefined; readonly role: Role }, PartSeen>
   readonly calculate: Task<{ readonly of: Paper; readonly unsettled: Unsettled; readonly settle: SettleContext }, Recorded>
   readonly comeBack: Task<{ readonly of: Paper; readonly gave: Uint8Array; readonly came: Uint8Array; readonly name: string; readonly now: string; readonly who: { readonly person: string; readonly isOwner: boolean } }, CameBack>
   readonly countPages: Task<{ readonly bytes: Uint8Array; readonly name: string }, number | null>
@@ -43,12 +46,19 @@ export interface Painter {
   readonly cut?: (bytes: Uint8Array, cut: Cut) => Promise<Uint8Array | undefined>
   readonly picture: (pages: Pages, index: number) => Promise<{ readonly bytes: Uint8Array; readonly notExact: readonly string[] } | Refusal>
   readonly pdf: (pages: Pages, title: string) => Promise<{ readonly bytes: Uint8Array } | Refusal>
+  readonly forChat: (pages: Pages) => Promise<{ readonly drawing: string; readonly notExact: readonly string[] } | Refusal>
 }
 
 type Done<T> = T | Refusal | Promise<T | Refusal>
 type Hands = { readonly [K in TaskName]: (takes: Tasks[K]['takes']) => Done<Tasks[K]['gives']> }
 const keptOpen = 2, shownAtMost = 500
 export const printed = (entries: readonly SearchEntry[]): readonly PrintedEntry[] => entries.map((e) => ({ ...e, print: printOfContent(e) }))
+const mayChange = (role: Role): boolean => role === 'editor' || role === 'owner'
+const onlyShown = ({ at, shown, across, down }: GridCell): GridCell => ({ at, shown, ...(across === undefined ? {} : { across }), ...(down === undefined ? {} : { down }) })
+function placesSeen(file: OpenFile, seen: SeenPart): readonly Place[] {
+  const names = seen.kind === 'page' ? [seen.place, ...seen.spots.map((s) => s.id)] : [seen.place, ...seen.grid.cells.filter((c) => c.shown !== '' || c.value !== undefined).map((c) => `${seen.grid.sheet}!${c.at}`)]
+  return names.flatMap((name) => file.placeOf(name) ?? [])
+}
 const noPictures = (): Refusal => refuse('unsupported', 'This server cannot make pictures or PDFs. Read the content instead')
 
 export class Workbench {
@@ -85,6 +95,14 @@ export class Workbench {
       if (isRefusal(made)) return made
       const read = file.read({ what: 'content', place, after: undefined, limit: shownAtMost, role })
       return { bytes: made.bytes, notExact: made.notExact, pages: pages.count, marks: isRefusal(read) ? {} : marksIn(file, read.marks.keys()), links: file.linksShown(role, place) }
+    },
+    view: async ({ of, place, role }) => {
+      const file = this.#opened(of), seen = file.seen(place)
+      if (isRefusal(seen)) return seen
+      const { page, media, ...part } = seen, made = await this.#painter?.forChat({ count: 1, page: (i) => (i === 0 ? page : undefined), media }) ?? noPictures()
+      if (isRefusal(made)) return made
+      const told = part.kind === 'grid' && !mayChange(role) ? { ...part, grid: { ...part.grid, cells: part.grid.cells.map(onlyShown) } } : part
+      return { view: { ...told, drawing: made.drawing, width: page.width, height: page.height, ...(made.notExact.length === 0 ? {} : { notExact: made.notExact }) }, marks: marksIn(file, placesSeen(file, seen)), links: file.linksShown(role, seen.place) }
     },
     comeBack: ({ of, ...how }) => this.#readable(() => this.#type(of.type).cameBack?.({ ...how, mine: this.#opened(of).save(), ids: { next: () => freshId('x').slice(2) } }) ?? refuse('unsupported', `A ${of.type} cannot come back from another program yet`)),
     countPages: ({ bytes, name }) => { const pages = isPdf(bytes) ? pagesOfPdf(bytes) : refuse('unsupported', `"${name}" is not a PDF. Make a file of it with create, and cite that one`); return isRefusal(pages) && isPdf(bytes) ? null : pages },

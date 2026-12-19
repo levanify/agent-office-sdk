@@ -37,11 +37,15 @@ export function whereItShows({ sources }: MarginReader, place: Place): Place {
   const at = sources.find((s) => place === `sources/${s.id}`)?.at
   return at === undefined ? place : placeFrom(at)
 }
+export const WordsThere = record({ text: UserText, nth: Amount, of: Amount })
+export type WordsThere = z.infer<typeof WordsThere>
 export interface HasMargin {
   readonly margin: MarginReader
   readonly anchorFor: (address: string) => UserText | undefined
   readonly addressOf: (anchor: UserText) => string | undefined
   readonly whyNoComment?: (anchor: UserText) => string | undefined
+  readonly wordsAt?: (anchor: UserText) => WordsThere | undefined
+  readonly anchorNow?: (anchor: UserText, words: WordsThere | undefined) => UserText | undefined
   readonly textAt?: (anchor: UserText) => UserText | undefined
   readonly sourceWithout?: (source: Source, gone: UserText) => readonly Source[]
 }

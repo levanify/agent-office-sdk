@@ -54,11 +54,11 @@ function withMarks(tree: Element, moving: (series: string) => Moving): Element {
   return groupsIn(tree).some((g) => childrenOf(g, 'c:ser').some(marked)) ? inside(tree, (n) => n === 'c:chart', (chart) => inside(chart, (n) => n === 'c:plotArea', (area) => inside(area, (n) => n.endsWith('Chart'), (g) => inside(g, (n) => n === 'c:ser', (s) => (marked(s) ? seriesAt(s, moving(seriesId(s))) : s))))) : tree
 }
 
-export function byRow(tree: Element, rows: RowsOfSeries): Element {
-  return withMarks(tree, (series) => { const keys = rows.get(series) ?? []; return { sorts: false, move: (i) => keys[i] ?? -1 - i, count: (said) => (Number(said) === keys.length ? everyRow : said) } })
+export function byRow(tree: Element, rows: RowsOfSeries, sorts = false): Element {
+  return withMarks(tree, (series) => { const keys = rows.get(series) ?? []; return { sorts, move: (i) => keys[i] ?? -1 - i, count: (said) => (Number(said) === keys.length ? everyRow : said) } })
 }
-export function byPlace(tree: Element, before: RowsOfSeries): Element {
-  const rows = rowsIn(tree), sorts = !sameRows(before, rows)
+export function byPlace(tree: Element, before: RowsOfSeries, touched: boolean): Element {
+  const rows = rowsIn(tree), sorts = touched || !sameRows(before, rows)
   return withMarks(tree, (series) => {
     const keys = rows.get(series) ?? [], place = new Map(keys.map((key, i) => [key, i]))
     return { sorts, move: (key) => (key < 0 ? (-1 - key < keys.length ? undefined : -1 - key) : place.get(key)), count: (said) => (said === everyRow ? keys.length : said) }

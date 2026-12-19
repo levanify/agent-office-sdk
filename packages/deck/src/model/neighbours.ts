@@ -43,7 +43,7 @@ export function withNeighbours(deck: DeckReader, list: readonly DeckChange[]): r
         return { ...change, after, before: slides.seat(root, after === 'start' ? undefined : after, id) }
       }
       case 'removeSlide': slides.take(change.slide); return change
-      case 'title': case 'shapePiece': case 'slidePiece': case 'setSections': case 'relate': case 'addPart': case 'copyPart': case 'dropPart': case 'link': case 'source': case 'partXml': case 'chart': return change
+      case 'title': case 'shapePiece': case 'slidePiece': case 'setSections': case 'relate': case 'addPart': case 'copyPart': case 'dropPart': case 'link': case 'source': case 'partXml': case 'noteParagraph': case 'chart': return change
     }
   })
 }

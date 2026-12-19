@@ -13,11 +13,11 @@ type CellShown = NonNullable<Fetched['cells']>[number][number]
 export interface Content { readonly text: readonly { readonly place: string; readonly text: string; readonly kind?: string | undefined }[]; readonly rows: readonly { readonly key: string; readonly cells: readonly { readonly key: string; readonly shown: CellShown }[] }[]; readonly more: boolean }
 export interface Comparison { readonly differences: readonly Difference[]; readonly more: boolean }
 interface Sides { readonly of: string; readonly differences: readonly Difference[]; readonly now: ReadonlyMap<string, SidesNow> }
-export interface Draft { readonly id: string; readonly title: string | undefined; readonly fileRevision: number; readonly places: readonly ReviewPlace[]; readonly state: Fetched['draftState']; readonly mayDecide: boolean; readonly handedOver: Fetched['handedOver']; readonly alsoIn: NonNullable<Fetched['alsoIn']>; readonly sides: Sides | undefined }
+export interface Draft { readonly id: string; readonly title: string | undefined; readonly fileRevision: number; readonly places: readonly ReviewPlace[]; readonly state: Fetched['draftState']; readonly mayDecide: boolean; readonly handedOver: Fetched['handedOver']; readonly alsoIn: NonNullable<Fetched['alsoIn']>; readonly notes: readonly string[]; readonly sides: Sides | undefined }
 export interface Approval { readonly state: string; readonly title: string | undefined }
 export interface DownloadReady { readonly url: string | undefined; readonly approval: string | undefined; readonly copy: string; readonly notCurrent: ReplyOf<'download'>['notCurrent']; readonly notCheckable: number; readonly more: boolean }
 export type DownloadFormat = 'office' | 'pdf' | 'png' | 'csv' | 'original'
-export interface Merged extends Outcome { readonly status: string }
+export interface Merged extends Outcome { readonly status: string; readonly notes: readonly string[] }
 
 const pages = 5
 const together = 6
@@ -54,7 +54,7 @@ export class Papers {
   readonly followAgent = (): Promise<void> => this.draft.refresh((key) => { const now = this.draft.of(key).view(); return now.state === 'ready' && now.value.handedOver !== undefined })
   readonly merge = async (id: string, draft: string, baseRevision: number, close: boolean): Promise<Merged> => {
     const reply = await this.#wire.calls.act('merge', { id, draft, baseRevision, close })
-    return { ...outcomeOf(reply.approvalUrl), status: reply.status }
+    return { ...outcomeOf(reply.approvalUrl), status: reply.status, notes: reply.notes ?? [] }
   }
 
   async #content(id: string, place: string): Promise<Content> {
@@ -78,7 +78,7 @@ export class Papers {
   async #draft(file: string, draft: string): Promise<Draft> {
     const reply = await this.#wire.calls.act('fetch', { id: file, what: 'draft', draft, limit: 500 }), { clashes = [] } = reply, sides = clashPlaces(clashes).length === 0 ? undefined : await this.#sides(file, draft, clashes, `${reply.fileRevision ?? ''} ${reply.revision}`)
     return {
-      id: draft, title: reply.title, fileRevision: reply.fileRevision ?? reply.revision, state: reply.draftState, mayDecide: reply.youMay === 'decide', handedOver: reply.handedOver, alsoIn: reply.alsoIn ?? [], sides,
+      id: draft, title: reply.title, fileRevision: reply.fileRevision ?? reply.revision, state: reply.draftState, mayDecide: reply.youMay === 'decide', handedOver: reply.handedOver, alsoIn: reply.alsoIn ?? [], notes: reply.notes ?? [], sides,
       places: sides === undefined ? reviewed(clashes, [], new Map()) : reviewed(clashes, sides.differences, sides.now),
     }
   }

@@ -1,7 +1,7 @@
 import { child, elementsOf, type Element } from '@office/ooxml'
 import { flowing, paragraphsIn, rowsOf } from '../model/flow.ts'
 import type { Edges, Line } from '../model/lines.ts'
-import { columnCount, seatsOf, type Seat } from '../model/table-grid.ts'
+import { columnCount, isCovered, isHiddenRow, seatsOf, type Seat } from '../model/table-grid.ts'
 import { idOf, lengthOf, switchOf, valueOf } from '../model/tree.ts'
 import type { LayoutWork } from './layout-work.ts'
 import { rowsToLay, type KnownTable, type LaidCell } from './kept-rows.ts'
@@ -24,11 +24,11 @@ export function tableStrips(table: Element, room: number, work: LayoutWork): rea
   const total = starts.at(-1) ?? 0, align = valueOf(settings, 'w:jc'), indent = lengthOf(child(settings, 'w:tblInd')?.attributes['w:w']) ?? 0
   const left = align === 'center' ? (room - total) / 2 : align === 'right' || align === 'end' ? room - total : indent - (work.rules.version >= 15 ? 0 : look.margin.left), how = `${idOf(table) ?? ''}/${left}/${widths.join()}`
   const known = settings === undefined ? undefined : work.memory.tables.get(settings), { again, kept } = rowsToLay({ rows, seats, how }, known, work)
-  const laid: ReadonlyMap<number, LaidCell>[] = [], heights: number[] = []
+  const laid: ReadonlyMap<number, LaidCell>[] = [], heights: number[] = [], hidden = (r: number): boolean => { const row = rows[r]; return row !== undefined && isHiddenRow(row) }
   for (const [r, row] of seats.entries()) {
     const cells = new Map<number, LaidCell>(), before = kept?.laid[r]
-    for (const seat of before !== undefined && !again.has(r) ? [] : row) {
-      if (seat.merge === 'goes-on' && r > 0) continue
+    for (const seat of (before !== undefined && !again.has(r)) || hidden(r) ? [] : row) {
+      if (isCovered(seat)) continue
       const deep = deepOf(seats, seat), own = look.cell(seat, deep), width = (starts[seat.column + seat.wide] ?? total) - (starts[seat.column] ?? 0), stack = work.stack([...flowing(elementsOf(seat.cell))], Math.max(4, width - own.margin.left - own.margin.right), { ...work, inside: own.inside, cell: true, on: own.fill ?? work.on, grid: work.rules.gridInTables ? work.grid : undefined })
       cells.set(seat.column, { seat, look: own, deep, placed: placedDown(stack.strips).placed, height: stack.height + own.margin.top + own.margin.bottom })
     }
@@ -38,6 +38,7 @@ export function tableStrips(table: Element, room: number, work: LayoutWork): rea
   for (const [r, cells] of laid.entries()) {
     const before = kept?.heights[r]
     if (before !== undefined && !again.has(r)) { heights.push(before); continue }
+    if (hidden(r)) { heights.push(0); continue }
     const all = [...cells.values()], line = all.reduce((most, c) => Math.max(most, c.look.lines.top?.width ?? 0), 0), { rule, value } = exact(r), content = all.reduce((most, c) => (c.deep > 1 ? most : Math.max(most, c.height)), 0)
     heights.push(rule === 'exact' ? value : Math.max(value, content + line))
   }
@@ -67,7 +68,7 @@ interface PartAsk { readonly seat: Seat; readonly row: number; readonly laid: re
 function cellPart({ seat, row, laid, heights, seats, x, width }: PartAsk): CellPart {
   let from = row
   while (from > 0 && laid[from]?.has(seat.column) !== true) from--
-  const own = laid[from]?.get(seat.column), above = seats[row - 1]?.find((s) => s.column === seat.column), before = seats[row]?.find((s) => s.column + s.wide === seat.column), block = idOf(own?.seat.cell ?? seat.cell)
+  const there = laid[from]?.get(seat.column), own = there !== undefined && there.deep > row - from ? there : undefined, above = seats[row - 1]?.find((s) => s.column === seat.column), before = seats[row]?.find((s) => s.column + s.wide === seat.column), block = idOf(own?.seat.cell ?? seat.cell)
   if (own === undefined) return { block, column: seat.column, columns: seat.wide, x, width, fill: undefined, lines: { top: undefined, left: undefined, bottom: undefined, right: undefined }, top: 0, bottom: 0, left: 0, inside: [], joined: false }
   const { look, deep, placed, height } = own, over = heights.slice(from, row).reduce((a, b) => a + b, 0), all = heights.slice(from, from + deep).reduce((a, b) => a + b, 0), here = heights[row] ?? 0, free = Math.max(0, all - height), lead = look.lines.top?.width ?? 0
   const down = look.margin.top + (look.vertical === 'center' ? free / 2 : look.vertical === 'bottom' ? free : Math.min(lead, free)), joined = row + 1 < from + deep

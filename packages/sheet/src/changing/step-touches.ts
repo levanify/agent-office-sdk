@@ -1,11 +1,15 @@
 import { placeFrom, type NonEmpty, type Touch } from '@office/core'
+import { marginTouches } from '@office/draw'
 import { boxIn } from '../model/boxes.ts'
 import type { Area } from '../model/cell.ts'
-import { placeOfArea, placeOfCell, placeOfColumns, placeOfDefined, placeOfNote, placeOfRows } from '../model/place.ts'
+import { placeOfArea, placeOfCell, placeOfColumns, placeOfDefined, placeOfNote, placeOfRows, placeOfTable } from '../model/place.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { columnKey, rowKey, type SheetId } from '../model/ids.ts'
 import { linesOf } from './runs.ts'
+import { sheetGoes } from './sheet-spans.ts'
 import { coming, Touches } from './touching.ts'
+import { same } from './same.ts'
+import type { Table } from '../model/sheet-parts.ts'
 import type { Step, Swap } from './step.ts'
 
 export function stepTouches(book: WorkbookReader, steps: readonly Step[]): NonEmpty<Touch> {
@@ -22,6 +26,16 @@ function styled(touches: Touches, sheet: SheetReader | undefined, areas: readonl
 const areasOf = <T>(items: readonly Swap<T>[], areas: (item: T) => readonly Area[]): readonly Area[] => items.flatMap(({ from, to }) => [...(from === undefined ? [] : areas(from)), ...(to === undefined ? [] : areas(to))])
 const cellArea = ({ row, column }: { readonly row: Area['fromRow']; readonly column: Area['fromColumn'] }): Area => ({ fromRow: row, toRow: row, fromColumn: column, toColumn: column })
 const part = (sheet: SheetId, name: string): ReturnType<typeof placeFrom> => placeFrom(`${sheet}/${name}`)
+const comesOrGoes = ({ from, to }: { readonly from?: unknown; readonly to?: unknown }): boolean => from === undefined || to === undefined
+const backTo = <T extends { readonly id: string }>(items: readonly Swap<T>[]): readonly { readonly id: T['id']; readonly to: T | null }[] => items.flatMap(({ from, to }) => { const id = to?.id ?? from?.id; return id === undefined ? [] : [{ id, to: to ?? null }] })
+const shapeOf = (t: Table | undefined): unknown => [t?.area, t?.headings, t?.totals, t?.columns.map((c) => [c.column, c.formula, c.total, c.totalFormula])]
+function table(touches: Touches, sheet: SheetId, { from, to }: Swap<Table>): void {
+  const id = from?.id ?? to?.id, reshaped = !same(shapeOf(from), shapeOf(to)), renamed = !same([from?.name, from?.columns], [to?.name, to?.columns])
+  if (id === undefined) return
+  touches.writes(placeOfTable(sheet, id), reshaped || renamed ? 'existence' : 'content')
+  if (!same(from?.filter, to?.filter)) touches.writes(placeFrom(`${sheet}/filter/${id}`), 'content')
+  for (const t of [from, to]) if (t !== undefined && (reshaped || renamed)) touches.uses(placeOfArea(sheet, reshaped ? t.area : { ...t.area, toRow: t.area.fromRow }), 'existence')
+}
 
 function touch(book: WorkbookReader, touches: Touches, step: Step): void {
   const sheet = 'sheet' in step && typeof step.sheet === 'string' ? book.sheet(step.sheet) : undefined
@@ -42,9 +56,9 @@ function touch(book: WorkbookReader, touches: Touches, step: Step): void {
     case 'links': styled(touches, sheet, areasOf(step.items, (l) => [l.area]), false); return
     case 'inputRules': styled(touches, sheet, areasOf(step.items, (r) => r.areas), false); for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? step.sheet), 'content'); return
     case 'formatRules': styled(touches, sheet, areasOf(step.items, (r) => r.areas), false); return
-    case 'tables': for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? step.sheet), 'content'); return
+    case 'tables': for (const swap of step.items) table(touches, step.sheet, swap); return
     case 'notes': for (const { from, to } of step.items) { const note = from ?? to; if (note !== undefined) { touches.writes(placeOfNote(step.sheet, note.row, note.column), 'content'); touches.uses(placeOfCell(step.sheet, note.row, note.column), 'existence') } } return
-    case 'drawings': for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? step.sheet), 'format'); return
+    case 'drawings': for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? step.sheet), comesOrGoes({ from, to }) ? 'existence' : 'format'); return
     case 'sparklines': styled(touches, sheet, areasOf(step.items, (l) => [l.at]), false); return
     case 'filter': touches.writes(part(step.sheet, 'filter'), 'content'); return
     case 'view': case 'standard': touches.writes(part(step.sheet, 'view'), 'format'); return
@@ -52,14 +66,16 @@ function touch(book: WorkbookReader, touches: Touches, step: Step): void {
     case 'protection': touches.writes(part(step.sheet, 'protection'), 'content'); return
     case 'self': touches.writes(part(step.sheet, 'name'), 'content'); return
     case 'sheetIn': touches.writes(placeFrom(step.sheet.id), 'existence'); return
-    case 'sheetOut': touches.writes(placeFrom(step.sheet), 'existence'); return
-    case 'sheetMoved': touches.writes(placeFrom('sheets'), 'format'); return
-    case 'names': for (const { from, to } of step.items) { const name = from ?? to; if (name !== undefined) touches.writes(placeOfDefined(name.name), 'content') } return
+    case 'sheetOut': touches.take(sheetGoes(book, step.sheet)); return
+    case 'sheetMoved': touches.writes(placeFrom('sheets'), 'format'); if (step.after !== null) touches.uses(placeFrom(step.after), 'existence'); return
+    case 'names': for (const { from, to } of step.items) { const name = from ?? to; if (name !== undefined) touches.writes(placeOfDefined(name.name), comesOrGoes({ from, to }) ? 'existence' : 'content') } return
     case 'calculation': touches.writes(placeFrom('calculation'), 'content'); return
     case 'outside': touches.writes(placeFrom('outside'), 'content'); return
     case 'title': touches.writes(placeFrom('title'), 'content'); return
     case 'results': for (const { row, column } of step.cells) touches.uses(placeOfCell(step.sheet, row, column), 'content'); return
     case 'kept': touches.writes(placeFrom(`kept/${step.path}`), 'content'); return
-    case 'comments': case 'citedLinks': case 'sources': for (const { from, to } of step.items) touches.writes(placeFrom(from?.id ?? to?.id ?? 'margin'), 'content'); return
+    case 'comments': touches.take(marginTouches(book, { comments: backTo(step.items.filter(({ from, to }) => !same({ ...from, at: '' }, { ...to, at: '' }))) })); for (const { from, to } of step.items) for (const c of [from, to]) if (c !== undefined) touches.uses(placeFrom(c.at), 'existence'); return
+    case 'citedLinks': touches.take(marginTouches(book, { links: backTo(step.items) })); return
+    case 'sources': touches.take(marginTouches(book, { sources: backTo(step.items) })); return
   }
 }

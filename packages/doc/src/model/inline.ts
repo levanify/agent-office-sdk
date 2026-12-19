@@ -1,5 +1,4 @@
 import { child, elementsOf, textOf, type Element } from '@office/ooxml'
-import { isOn } from './tree.ts'
 
 export type PieceKind = 'text' | 'tab' | 'line' | 'page' | 'column' | 'object' | 'note' | 'mark'
 export interface Field { readonly code: string; readonly simple: boolean; readonly start: Element }
@@ -94,5 +93,4 @@ function aroundWith(c: Element, around: Around): Around {
   return c.name === 'w:fldSimple' ? { ...around, field: { code: c.attributes['w:instr'] ?? '', simple: true, start: c } } : around
 }
 export const fieldWords = (code: string): readonly string[] => [...code.matchAll(/"((?:[^"\\]|\\.)*)"|(\S+)/g)].map((m) => m[1] ?? m[2] ?? '')
-export const pageAskedFor = ({ code, start }: Pick<Field, 'code' | 'start'>): string | undefined => (fieldName(code) !== 'PAGEREF' || isOn(start.attributes['w:fldLock'] ?? '0') || /\\p\b|\\#|\\\*\s*(?!MERGEFORMAT|CHARFORMAT)/i.test(code) ? undefined : fieldWords(code)[1])
 export const fieldName = (code: string): string => (fieldWords(code)[0] ?? '').toUpperCase()

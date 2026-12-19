@@ -131,7 +131,7 @@ async function reviewed(work: Work, call: Call, input: Input, why: Refusal): Pro
   }
   const its = await work.tx.one(draft.one, { id }), parts = its === undefined ? notThere() : await partsOf(work, its), [first] = byFile.keys()
   if (its === undefined || isRefusal(parts) || first === undefined) return why
-  return await (await compared(work, call, its, parts)).toReview() ?? toReview(call, first, id)
+  return await (await compared(work, call, its, parts.parts)).toReview() ?? toReview(call, first, id)
 }
 const toReview = (call: Call, file: string, id: string): Answer => ({ body: { status: 'needs_review', reviewUrl: addressToReview(call.desk.origin, file, id) }, did: { file, draft: id } })
 export const undo = (): Carried => carry(actions.undo, {

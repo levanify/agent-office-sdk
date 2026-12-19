@@ -43,7 +43,7 @@ export function writeDocument(doc: DocReader, { copy, pageOf, cut, title }: Writ
     if (doc.title !== doc.savedTitle) titled(written, doc.title)
   }
   const parts = written.all, numbers = pageOf === undefined ? undefined : pageNumbers(doc, pageOf)
-  const trees = new Map([...parts].flatMap(([path]) => { const tree = doc.tree(path); return tree === undefined ? [] : [[path, marked(tree, marks, gone, path === doc.main ? numbers : undefined)] as const] }))
+  const trees = new Map([...parts].flatMap(([path]) => { const tree = doc.tree(path); return tree === undefined ? [] : [[path, marked(tree, marks, gone, doc.story(path) === undefined ? undefined : numbers)] as const] }))
   const ready = copy === 'clean' ? cleanParts(doc, trees, 'file', cut, title) : new Map([...parts].map(([path, part]): readonly [string, Part] => { const tree = trees.get(path); return [path, tree === undefined ? part : { ...part, content: { kind: 'tree', tree } }] }))
   const numbered = withWholeNumbers(withoutLooseNotes(doc, new Map([...ready].flatMap(([path, part]) => { const tree = treeIn(part); return tree === undefined ? [] : [[path, withoutIds(tree)] as const] }))))
   const changed = new Set<string>(), done = new Map<string, Part>()

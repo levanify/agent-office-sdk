@@ -5,6 +5,7 @@ import { addressOf, anchorFor } from './address.ts'
 import { DeckCharts } from './charts.ts'
 import { SlideId, seedOf, toPoints } from './ids.ts'
 import { settledPart, treeOf, withTree, type Part } from './parts.ts'
+import { withNoteIds } from './note-paragraphs.ts'
 import { kindOfRelation } from './relations.ts'
 import { withShapeIds } from './shape-tree.ts'
 import type { Section, SlideEntry } from './slides.ts'
@@ -79,7 +80,7 @@ export class Deck implements DeckReader, WritesCharts<string> {
     const known = this.#trees.get(path)
     if (known?.part === part) return known.tree
     const entry = this.#slides.find((s) => s.path === path), read = treeOf(part)
-    const tree = entry === undefined ? read : withShapeIds(read, seedOf(entry.id))
+    const tree = entry !== undefined ? withShapeIds(read, seedOf(entry.id)) : read.name === 'p:notes' ? withNoteIds(read) : read
     this.#trees.set(path, { part, tree })
     return tree
   }

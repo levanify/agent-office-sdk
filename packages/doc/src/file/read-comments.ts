@@ -2,11 +2,11 @@ import { CommentId, Moment, PersonId, UserText } from '@office/core'
 import type { Comment } from '@office/draw'
 import { canonicalXml, childrenOf, elementsOf, everyElement, readXml, textOfBytes, textOf, type Element } from '@office/ooxml'
 import { writeSpot } from '../model/address.ts'
+import { placesOfComments } from '../model/comment-marks.ts'
 import type { Doc, DocReader } from '../model/doc.ts'
 import { hashOf } from '../model/ids.ts'
 import { relationTypes } from '../model/parts.ts'
-import { paragraphsIn } from '../model/flow.ts'
-import { idOf, isOn } from '../model/tree.ts'
+import { isOn } from '../model/tree.ts'
 import type { BlockId } from '../model/ids.ts'
 
 export const personFor = (name: string): PersonId => PersonId.parse(`u_x${hashOf(name).toString(36)}`)
@@ -35,23 +35,6 @@ export function commentsIn(doc: DocReader, places: ReadonlyMap<string, BlockId>)
     const number = e.attributes['w:id'] ?? '0', block = places.get(number) ?? doc.blocks[0]?.id ?? doc.sections[0]?.id
     return { ...plain(e), at: block === undefined ? UserText.parse('k_0') : writeSpot(places.has(number) ? { block, inside: `c${number}` } : { block }), open: !isOn(about.get(paragraph(e))?.attributes['w15:done'] ?? '0'), replies: all.filter((r) => parentOf(r) === e).map(plain) }
   })
-}
-export function placesOfComments(doc: DocReader): ReadonlyMap<string, BlockId> {
-  const out = new Map<string, BlockId>()
-  for (const story of doc.stories) {
-    const waiting: string[] = []
-    for (const b of story.blocks) {
-      const id = idOf(b)
-      if (b.name === 'w:commentRangeStart') { waiting.push(b.attributes['w:id'] ?? ''); continue }
-      for (const p of paragraphsIn(b.name === 'w:footnote' || b.name === 'w:endnote' ? elementsOf(b) : [b])) {
-        const own = idOf(p) ?? id
-        if (own === undefined) continue
-        for (const number of waiting.splice(0)) if (!out.has(number)) out.set(number, own)
-        for (const e of everyElement(p)) if (e.name === 'w:commentRangeStart' || e.name === 'w:commentReference') { const number = e.attributes['w:id'] ?? ''; if (!out.has(number)) out.set(number, own) }
-      }
-    }
-  }
-  return out
 }
 export function readComments(doc: Doc): void {
   if (doc.related('comments') === undefined) return

@@ -1,0 +1,66 @@
+import { isRefusal, OpenArtifact, Recorded, type ArtifactType, type SettleContext } from '@office/core'
+import { read as showDeck, readDeck, writeDeck, type DeckReader } from '@office/deck'
+import { read as showDocument, readDocument, writeDocument, type DocReader } from '@office/doc'
+import { checkPackage, OfficePackage } from '@office/ooxml'
+import { readSheet, type WorkbookReader } from '@office/sheet'
+import { describe, expect, it } from 'vitest'
+import { opened, written } from '../../../sheet/src/file/made-file.ts'
+import { trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trials } from './every-edit.ts'
+import { players } from './histories.ts'
+
+interface InOffice<Reader, Writer extends Reader> { readonly type: ArtifactType<string, Reader, Writer>; readonly shows: (reader: Reader) => string; readonly settle: SettleContext; readonly writes: (reader: Reader) => Uint8Array; readonly reads: (bytes: Uint8Array) => Reader }
+const asked = { after: undefined, limit: 1_000_000, role: 'owner' } as const, whats = ['outline', 'content', 'comments'] as const
+const said = (parts: unknown): string => JSON.stringify(parts, (name, value: unknown) => (name === 'marks' || name === 'id' ? undefined : value))
+const saidBy = {
+  spreadsheet: (book: WorkbookReader) => said(book.sheets.map((s) => whats.map((what) => readSheet(book, { ...asked, what, place: what === 'content' ? `'${s.name.replaceAll("'", "''")}'!A1:AZ400` : undefined })))),
+  deck: (d: DeckReader) => said(whats.map((what) => showDeck(d, { ...asked, what, place: undefined }))),
+  document: (d: DocReader) => said(whats.map((what) => { const part = showDocument(d, { ...asked, what, place: undefined }); return isRefusal(part) ? part : { ...part, text: [...(part.text ?? [])] } })),
+} as const
+function firstDifference(a: string, b: string): string {
+  const at = [...a].findIndex((letter, i) => letter !== b[i])
+  return `${a.slice(Math.max(0, at - 60), at + 60)} <> ${b.slice(Math.max(0, at - 60), at + 60)}`
+}
+const same = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((n, i) => n === b[i])
+function problems<Reader, Writer extends Reader>({ type, shows, settle, writes, reads }: InOffice<Reader, Writer>, { starts, all }: Trials): { readonly saved: readonly string[]; readonly repeated: readonly string[] } {
+  const saved: string[] = [], repeated: string[] = [], fromOffice = (file: Reader): Uint8Array => type.save(reads(writes(file)))
+  for (const { start, before, edit, context } of all) {
+    const file = new OpenArtifact(type, starts[start] ?? new Uint8Array()), name = `${type.name} ${JSON.stringify(edit).slice(0, 160)}`, first = file.request(before, context, settle)
+    if ('refusal' in first) { saved.push(`${name} cannot begin: ${first.refusal.message}`); continue }
+    const was = file.save(), came = new OpenArtifact(type, fromOffice(file.reader)), done = file.request([edit], context, settle)
+    if ('refusal' in done) { saved.push(`${name} is refused: ${done.refusal.message}`); continue }
+    const after = file.save(), shown = shows(file.reader), office = writes(file.reader), faults = checkPackage(OfficePackage.open(office))
+    if (faults.length > 0) saved.push(`${name} leaves a file that is not valid: ${faults.slice(0, 3).map((f) => `${f.part} ${f.place} ${f.message}`).join('. ')}`)
+    const back = shows(new OpenArtifact(type, type.save(reads(office))).reader)
+    if (back !== shown) saved.push(`${name} is something else when Office's file is opened again: ${firstDifference(shown, back)}`)
+    if (!same(type.save(new OpenArtifact(type, after).reader), after)) saved.push(`${name} is something else when our own file is opened again`)
+    const copy = new OpenArtifact(type, new Uint8Array(was)), recorded = Recorded.parse(JSON.parse(JSON.stringify(done)))
+    copy.replay(recorded)
+    if (!same(copy.save(), after)) repeated.push(`${name} gives another file when it is replayed`)
+    copy.takeBack(recorded)
+    if (!same(copy.save(), was)) repeated.push(`${name} leaves something when it is taken back on a copy`)
+    const again = came.request([edit], context, settle)
+    if ('refusal' in again) repeated.push(`${name} is refused in the file that came from Office: ${again.refusal.message}`)
+    else if (shows(came.reader) !== shown) repeated.push(`${name} gives something else in the file that came from Office: ${firstDifference(shown, shows(came.reader))}`)
+  }
+  return { saved, repeated }
+}
+const { spreadsheet, deck, document } = players
+function sheetsWithRealDrawings(): Trials {
+  const all = trialsOfSheets(), starts = all.starts.map((bytes) => {
+    const file = new OpenArtifact(spreadsheet.type, bytes), [trial] = all.all
+    if (trial !== undefined) file.request([{ edit: 'deleteShapes', shapes: ['Revenue!Logo', 'Revenue!Chart 1'] }], trial.context, spreadsheet.settle)
+    return file.save()
+  })
+  return { ...all, starts }
+}
+const kinds = [
+  ['spreadsheet', sheetsWithRealDrawings, (all: Trials) => problems({ ...spreadsheet, shows: saidBy.spreadsheet, writes: (book) => written(book).bytes, reads: opened }, all)],
+  ['deck', trialsOfDecks, (all: Trials) => problems({ ...deck, shows: saidBy.deck, writes: (d) => writeDeck(d).bytes, reads: (bytes) => readDeck(bytes, 'Deck').deck }, all)],
+  ['document', trialsOfDocuments, (all: Trials) => problems({ ...document, shows: saidBy.document, writes: (d) => writeDocument(d, { copy: 'full' }).bytes, reads: (bytes) => readDocument(bytes, 'Document').doc }, all)],
+] as const
+describe.each(kinds)('every edit of a %s, saved', (_, trials, run) => {
+  const all = trials(), found = run(all)
+  it('A02 A03 is tried here, also a new one', () => { expect(all.missing).toEqual([]) })
+  it('A02 leaves a file that is valid in Office and opens the same again', () => { expect(found.saved).toEqual([]) })
+  it('A03 does the same when it is replayed, and in the same file after a trip through Office', () => { expect(found.repeated).toEqual([]) })
+})

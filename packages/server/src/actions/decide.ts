@@ -7,6 +7,7 @@ import { request } from '../store/request.ts'
 import { cannotTell, reviewItem, type ByAgent, type ReviewItem, type Suggestion } from '../store/review-item.ts'
 import { freshId } from '../store/together/transaction.ts'
 import { addressToReview } from './address.ts'
+import { comesFrom } from './draft-reading.ts'
 import { handoverOf, underReview, whoDecides } from './handing-over.ts'
 import { carry, type Answer, type Call, type Carried } from './handler.ts'
 import { agentFor } from './past.ts'
@@ -58,10 +59,13 @@ async function inReview(work: Work, { id, decisions }: Input, more: readonly str
   const { its, open } = found, items = new Map((await work.tx.all(reviewItem.of, { draft: its.id })).map((i) => [i.id, i]))
   if (its.state !== 'review') return refuse('invalid', 'This draft is not under review')
   if (new Set(decisions.map((d) => d.item)).size < decisions.length) return refuse('invalid', 'Name every item only once')
+  const sources = new Set<string>()
+  for (const file of new Set([...items.values()].flatMap(comesFrom))) if (!isRefusal(await work.about(file))) sources.add(file)
   const chosen = allOrNone<Decision, Chosen>(decisions, ({ item: which, choice, why = '' }) => {
     const item = items.get(which)
     if (item === undefined) return refuse('changed_since', 'This clash has changed since it was shown, or it is gone. Look at the draft again')
     if (!open.includes(item.artifact_id)) return notThere()
+    if (comesFrom(item).some((f) => !sources.has(f))) return refuse('not_allowed', 'This number comes from a file that you cannot open. Somebody who may open both files decides here')
     const choices = [...item.shown.choices, ...more]
     return choices.includes(choice) ? { item, choice, why: why.trim() } : refuse('invalid', `The choice is ${choices.map((c) => `"${c}"`).join(' or ')}. To do something else, change or close the draft`)
   })

@@ -13,13 +13,13 @@ export interface MovedNumber { readonly place: string; readonly state: string; r
 export interface NotCurrentLinks { readonly moved: readonly MovedNumber[]; readonly notCheckable: number }
 
 const mostDependents = 20
-async function fromOne(work: Work, id: string, source: string, links: readonly PlacedLink[], author: Author): Promise<readonly LinkedNumber[]> {
+async function fromOne(work: Work, id: string, source: string, links: readonly PlacedLink[], author: Author, draft: string | undefined): Promise<readonly LinkedNumber[]> {
   const its = await work.tx.one(artifact.one, { id: source })
   if (its === undefined || its.role === null) return links.map((l) => ({ link: l, state: 'not_visible_to_you', from: 'Another file that you cannot open' }))
-  const about = its.gone ? undefined : await asOfToday(work, source, 'main', author), named = (l: PlacedLink) => ({ link: l, id: source, from: `${l.address} in "${its.title}"` })
+  const inside = draft === undefined ? undefined : await work.about(source, draft), isInside = inside !== undefined && !isRefusal(inside), about = its.gone ? undefined : isInside ? inside : await asOfToday(work, source, 'main', author), named = (l: PlacedLink) => ({ link: l, id: source, from: `${l.address} in "${its.title}"` })
   if (about === undefined || isRefusal(about)) return links.map((l) => ({ ...named(l), state: 'gone' }))
-  const checked = new Set((await work.tx.all(link.into, { artifact: id })).filter((r) => r.state === 'current' && r.checked_to >= about.row.revision).map((r) => `${r.link_id} ${r.mark}`)), open = links.filter((l) => !checked.has(`${l.id} ${l.mark}`))
-  const places = [...new Set(open.map((l) => l.sourcePlace))], read = open.length === 0 ? undefined : await work.apart('marks', `${source} for ${id}`, async () => ({ takes: { of: await paperOf(work, about), places }, revision: about.row.revision }))
+  const checked = new Set((isInside ? [] : await work.tx.all(link.into, { artifact: id })).filter((r) => r.state === 'current' && r.checked_to >= about.row.revision).map((r) => `${r.link_id} ${r.mark}`)), open = links.filter((l) => !checked.has(`${l.id} ${l.mark}`))
+  const places = [...new Set(open.map((l) => l.sourcePlace))], read = open.length === 0 ? undefined : await work.apart('marks', `${source} for ${id} ${draft ?? ''}`, async () => ({ takes: { of: await paperOf(work, about), places }, revision: about.draft?.revision ?? about.row.revision }))
   return links.map((l): LinkedNumber => {
     if (checked.has(`${l.id} ${l.mark}`)) return { ...named(l), state: 'current' }
     if (read === undefined || isRefusal(read)) return { ...named(l), state: 'not_checked_yet' }
@@ -27,13 +27,19 @@ async function fromOne(work: Work, id: string, source: string, links: readonly P
     return now === undefined ? { ...named(l), state: 'gone' } : now.mark === l.mark ? { ...named(l), state: 'current' } : { ...named(l), state: 'changed', now: now.shown }
   })
 }
-export async function linkedNumbers(work: Work, id: string, links: readonly PlacedLink[], author: Author): Promise<readonly LinkedNumber[]> {
+export async function keptAsTheyAre(work: Work, links: readonly PlacedLink[]): Promise<readonly string[]> {
+  const shut = new Set<string>()
+  for (const source of new Set(links.map((l) => l.artifact))) { const its = await work.tx.one(artifact.one, { id: source }); if (its === undefined || its.role === null || its.gone) shut.add(source) }
+  const places = [...new Set(links.filter((l) => shut.has(l.artifact)).map((l) => l.shownAt))]
+  return places.length === 0 ? [] : [`Not updated, because the file behind it is in the bin or you may not open it: ${places.slice(0, mostDependents).join(', ')}${places.length > mostDependents ? ` and ${places.length - mostDependents} more` : ''}`]
+}
+export async function linkedNumbers(work: Work, id: string, links: readonly PlacedLink[], author: Author, draft?: string): Promise<readonly LinkedNumber[]> {
   const by = Map.groupBy(links, (l) => l.artifact), found = new Map<string, LinkedNumber>()
-  for (const [source, its] of by) for (const one of await fromOne(work, id, source, its, author)) found.set(one.link.id, one)
+  for (const [source, its] of by) for (const one of await fromOne(work, id, source, its, author, draft)) found.set(one.link.id, one)
   return links.flatMap((l) => found.get(l.id) ?? [])
 }
-export async function notCurrentLinks(work: Work, id: string, links: readonly PlacedLink[], author: Author): Promise<NotCurrentLinks> {
-  const all = await linkedNumbers(work, id, links, author)
+export async function notCurrentLinks(work: Work, id: string, links: readonly PlacedLink[], author: Author, draft?: string): Promise<NotCurrentLinks> {
+  const all = await linkedNumbers(work, id, links, author, draft)
   return {
     moved: all.filter((n) => n.state !== 'current' && n.state !== 'not_visible_to_you').map(({ link: { shownAt, shown }, state, from, now }) => ({ place: shownAt, state, ...(shown === '' ? {} : { lastKnown: shown }), ...(now === undefined ? {} : { now }), from })),
     notCheckable: all.filter((n) => n.state === 'not_visible_to_you').length,

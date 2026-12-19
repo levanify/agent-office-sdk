@@ -18,7 +18,7 @@ describe('agents that connect over MCP', () => {
     const first = openOffice(place), { port } = await first.listen({ port: 0 })
     await first.close()
     origin = `http://127.0.0.1:${port}`
-    office = openOffice(place, { origin })
+    office = openOffice(place, { origin, inChat: '<!doctype html><title>A file</title>' })
     await office.listen({ port })
     acme = await company(office, 'acme')
     web = new Browser(origin)

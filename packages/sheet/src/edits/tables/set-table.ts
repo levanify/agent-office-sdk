@@ -76,7 +76,7 @@ export const setTable = defineEdit<WorkbookReader, Workbook>()({
     touches.contents(id, [...cleared, ...headed].flatMap((box) => spotsIn(sheet, box)).map((s) => coming(s.row, s.column, undefined)))
     if (total !== undefined && totals !== undefined) touches.contents(id, spotsIn(sheet, total).map((s) => coming(s.row, s.column, { typed: lastingScalar(0) })))
     if (area !== undefined) { touches.boxes(sheet, [shape.data], 'uses', 'existence'); touches.boxes(sheet, [{ ...shape.data, toRow: shape.data.fromRow }], 'writes', 'content') }
-    if (known !== undefined && known.table.name !== name) touches.writes(placeOfTable(id, own), 'existence')
+    if (known !== undefined) touches[known.table.name === name ? 'uses' : 'writes'](placeOfTable(id, own), 'existence')
     if (known?.table.filter !== undefined && (area !== undefined || !filter)) for (const [row, size] of sheet.rowSizes) { const at = sheet.rows.positionOf(row); if (size.filtered === true && at !== undefined && at >= known.box.fromRow && at <= known.box.toRow) touches.writes(placeOfRows(id, row), 'format') }
     return touches.done({ uses: placeFrom(id), what: 'existence' })
   },

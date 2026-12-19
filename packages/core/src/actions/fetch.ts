@@ -1,17 +1,18 @@
 import { z } from 'zod'
 import { forms, giving, reads, taking, word } from '../define/action.ts'
+import { viewOfPart } from '../define/view-of-part.ts'
 import { answer, basis, cell, id, lately, next, page, staleNumbers, traceState, type, version } from '../define/fields.ts'
 
-const parts = ['outline', 'content', 'picture', 'comments', 'history', 'comparison', 'trace', 'edits', 'items', 'draft', 'approval'] as const
+const parts = ['outline', 'content', 'picture', 'view', 'comments', 'history', 'comparison', 'trace', 'edits', 'items', 'draft', 'approval'] as const
 
 const decision = giving({ place: z.string(), choice: z.string(), choices: z.array(z.string()).describe('What there was to choose from. With only one, somebody looked at it and went on'), by: z.string(), via: word(['web', 'agent']), why: z.string().optional(), handedOverBy: z.string().optional().describe('Who let the agent decide') })
 export const fetch = reads({
   role: 'viewer',
   does: 'Read a file, part of one, or a folder',
   order: 'as it stands in the file',
-  roles: { olderVersion: 'editor', outline: 'viewer', content: 'viewer', picture: 'viewer', comments: 'commenter', history: 'editor', comparison: 'editor', trace: 'viewer', edits: 'viewer', items: 'viewer', draft: 'editor', approval: 'viewer' },
+  roles: { olderVersion: 'editor', outline: 'viewer', content: 'viewer', picture: 'viewer', view: 'viewer', comments: 'commenter', history: 'editor', comparison: 'editor', trace: 'viewer', edits: 'viewer', items: 'viewer', draft: 'editor', approval: 'viewer' },
   input: taking({
-    id: id.describe('An ID we gave you, or the address of a file, a review or an approval in Agent Office'), what: z.enum(parts).default('outline'), place: z.string().max(2_000).optional().describe('Such as Revenue!A1:F20, or an ID from the outline. For edits, the names of the edits you want in full'),
+    id: id.describe('An ID we gave you, or the address of a file, a review or an approval in Agent Office'), what: z.enum(parts).default('outline').describe('view is for our own display inside a chat. Read content or picture instead'), place: z.string().max(2_000).optional().describe('Such as Revenue!A1:F20, or an ID from the outline. For edits, the names of the edits you want in full'),
     places: z.array(z.string().max(2_000)).min(1).max(8).optional().describe('For picture: several slides, pages or ranges at once, instead of "place"'),
     only: z.enum(['linked', 'cited', 'no_source']).optional().describe('For trace. no_source lists only the numbers that nobody can check. Look at them before a file goes out'),
     draft: id.optional(), revision: version.optional(), since: version.optional().describe('Everything after this revision'), ...page, ...basis,
@@ -25,6 +26,8 @@ export const fetch = reads({
     picture: z.string().optional().describe('A PNG as base64'),
     notExact: z.array(z.string()).optional().describe('What the picture could not show exactly'),
     pictures: z.array(giving({ place: z.string(), picture: z.string(), notExact: z.array(z.string()).optional(), next: z.string().optional().describe('There are more pages of this place. Ask for it alone, with this in "after"') })).optional().describe('One for each of "places"'),
+    view: viewOfPart.optional().describe('Left out when nothing has changed since the revision in "since"'),
+    mayEdit: z.boolean().optional().describe('For a view: whether this person may change the file here'),
     items: z.array(giving({ id, type, title: z.string(), ...lately })).optional(),
     comments: z.array(giving({ id, place: z.string(), by: z.string(), text: z.string(), open: z.boolean(), at: z.string().optional(), replyTo: z.string().optional() })).optional(),
     changes: z.array(giving({ id, revision: z.int(), by: z.string(), at: z.string(), says: z.string().optional(), via: z.string().optional(), request: z.string().optional(), decisions: z.array(decision).optional().describe('For a merge: who chose what where two changes clashed') })).optional(),
@@ -44,5 +47,5 @@ export const fetch = reads({
     approval: word(['waiting', 'approved', 'declined', 'expired', 'withdrawn']).optional(),
     approvalUrl: z.string().optional(),
     ...answer,
-  }).meta(forms('what', { outline: ['outline', 'notCurrent?', 'notCheckable?', 'notes?'], content: ['cells|text', 'range?', 'notCurrent?', 'notCheckable?', 'notes?'], picture: ['picture|pictures', 'notExact?', 'notCurrent?', 'notCheckable?', 'notes?'], comments: ['comments'], history: ['changes'], comparison: ['differences'], trace: ['sources'], edits: ['edits', 'shared?'], items: ['items'], draft: ['clashes', 'draft?', 'draftState?', 'fileRevision?', 'youMay?', 'handedOver?', 'alsoIn?'], approval: ['approval', 'approvalUrl?'] }, ['title?', 'next?'])),
+  }).meta(forms('what', { outline: ['outline', 'notCurrent?', 'notCheckable?', 'notes?'], content: ['cells|text', 'range?', 'notCurrent?', 'notCheckable?', 'notes?'], picture: ['picture|pictures', 'notExact?', 'notCurrent?', 'notCheckable?', 'notes?'], view: ['mayEdit', 'view?', 'notCurrent?', 'notCheckable?', 'notes?'], comments: ['comments'], history: ['changes'], comparison: ['differences'], trace: ['sources'], edits: ['edits', 'shared?'], items: ['items'], draft: ['clashes', 'draft?', 'draftState?', 'fileRevision?', 'youMay?', 'handedOver?', 'alsoIn?', 'notes?'], approval: ['approval', 'approvalUrl?'] }, ['title?', 'next?'])),
 })

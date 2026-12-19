@@ -42,7 +42,7 @@ function isOpen(change: DeckChange): boolean {
   switch (change.kind) {
     case 'shapePiece': case 'slidePiece': case 'addShape': return isClean(readKept(change.xml))
     case 'addPart': return openFolder.test(change.path) && change.xml !== undefined && mayGo(change.type) && change.relations.every((r) => !r.external && kindOfRelation(r.type) === 'slideLayout') && isClean(readKept(change.xml))
-    case 'copyPart': case 'dropPart': case 'chart': case 'partXml': case 'relate': return false
+    case 'copyPart': case 'dropPart': case 'chart': case 'partXml': case 'noteParagraph': case 'relate': return false
     case 'title': case 'removeShape': case 'moveShape': case 'addSlide': case 'removeSlide': case 'moveSlide': case 'setSections': case 'link': case 'source': return true
   }
 }

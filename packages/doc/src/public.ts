@@ -88,6 +88,7 @@ export { placeOf, shownAt } from './read/places.ts'
 export { read, type DocumentPart, type ReadAsk, type ReadComment } from './read/read-part.ts'
 export { searchEntries, type Entry } from './read/search-entries.ts'
 export { pages } from './read/shown-pages.ts'
+export { seenPage } from './read/seen-page.ts'
 export { valueAt, type ValueAt } from './read/values-at.ts'
 export { wordChanges, type WordChange } from './read/word-changes.ts'
 export const common = ['setText', 'replaceText', 'insertBlocks', 'deleteBlocks', 'setParagraphStyle', 'setTextStyle', 'setTableCells', 'insertTableRows', 'linkTo'] as const

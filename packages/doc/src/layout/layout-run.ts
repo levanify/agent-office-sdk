@@ -1,12 +1,13 @@
-import { child, elementsOf, everyElement, type Element, type Node } from '@office/ooxml'
+import { elementsOf, type Element, type Node } from '@office/ooxml'
 import type { DocReader } from '../model/doc.ts'
 import { flowing, type Section } from '../model/flow.ts'
 import { noLayers } from '../model/formatting.ts'
 import type { BlockId } from '../model/ids.ts'
 import { fieldName } from '../model/inline.ts'
 import type { PageShape } from '../model/measures.ts'
+import { bookmarkHomes, countsByChapter } from '../model/page-fields.ts'
 import { edgePath, type EdgeKind } from '../model/section-changes.ts'
-import { idOf, switchOf } from '../model/tree.ts'
+import { switchOf } from '../model/tree.ts'
 import { BlocksOnPages } from './blocks-on-pages.ts'
 import { textsIn } from './draw-strips.ts'
 import { bottomOnPage } from './float-place.ts'
@@ -51,7 +52,7 @@ export class LayoutRun {
     this.#notes = notesOf(doc)
     this.#stories = new Map(doc.stories.map((s) => [s.path, s.nodes]))
     this.#sections = doc.sections
-    this.#chapters = doc.sections.some((s) => child(s.properties, 'w:pgNumType')?.attributes['w:chapStyle'] !== undefined)
+    this.#chapters = countsByChapter(doc)
     this.#blocks = doc.blocks.map((b) => b.element)
     this.#seen = new BlocksOnPages([], memory)
   }
@@ -73,12 +74,7 @@ export class LayoutRun {
     }
   }
   #whereabouts(block: BlockId | undefined): Whereabouts { return (block === undefined ? undefined : this.#seen.where(block)) ?? { page: '1', section: '1', sectionPages: '1' } }
-  #marks(): ReadonlyMap<string, BlockId> {
-    if (this.#bookmarks !== undefined) return this.#bookmarks
-    const out = new Map<string, BlockId>()
-    for (const p of this.doc.paragraphs) { const id = this.doc.holds(p).bookmarks ? idOf(p) : undefined; if (id !== undefined) for (const e of everyElement(p)) if (e.name === 'w:bookmarkStart') out.set(e.attributes['w:name'] ?? '', id) }
-    return this.#bookmarks = out
-  }
+  #marks(): ReadonlyMap<string, BlockId> { return this.#bookmarks ??= bookmarkHomes(this.doc) }
   learn(pages: readonly LaidPage[]): boolean {
     this.#seen = new BlocksOnPages(pages, this.#memory)
     this.#count = String(pages.length)

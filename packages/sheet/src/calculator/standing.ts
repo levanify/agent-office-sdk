@@ -7,7 +7,7 @@ import type { Ripple } from './ripple.ts'
 import { inputsAt, isWorkable, planOf, reachedFrom } from './table-plan.ts'
 
 export interface Tried { readonly ranges: readonly Range[]; readonly asked: ReadonlySet<BesideCells> }
-export const untold: Readonly<Tried> = { ranges: [], asked: new Set() }
+export const untold = (): Tried => ({ ranges: [], asked: new Set() })
 export class Standing {
   readonly #cells: Cells
   readonly #ripple: Ripple

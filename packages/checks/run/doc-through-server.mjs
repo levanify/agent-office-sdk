@@ -62,7 +62,7 @@ try {
   })
   await scenario('E04 the same paragraph', async () => {
     await start(one); await one.keyboard.press('ArrowDown'); await start(two); await two.keyboard.press('ArrowDown'); await two.keyboard.type('x'); await one.waitForTimeout(250); await one.keyboard.type('yy'); await one.waitForTimeout(500); await picture(one, 'same-paragraph')
-    const asked = await one.locator('dialog').count() > 0, now = async () => { await ready(two); return words() }; test(asked || (await now()).includes('yy'), asked ? 'the second one is told that somebody types there' : 'both are kept'); if (asked) await one.getByRole('button', { name: 'Close', exact: true }).click(); await same('after typing in one paragraph')
+    const asked = await one.locator('dialog').count() > 0, now = async () => { await ready(two); return words() }; test(asked || (await now()).includes('yy'), asked ? 'the second one is told that somebody types there' : 'both are kept'); if (asked) await one.getByRole('button', { name: 'Leave it out', exact: true }).click(); await same('after typing in one paragraph')
   })
   await scenario('W01 a picture is put in, sized and replaced', async () => {
     const paper = await one.context().newPage(), filled = async (colour, name) => { await paper.setContent(`<body style="margin:0;background:${colour}">`); return { name, mimeType: 'image/png', buffer: await paper.screenshot({ clip: { x: 0, y: 0, width: 320, height: 180 } }) } }, green = await filled('rgb(0, 160, 80)', 'green.png'), red = await filled('rgb(200, 30, 30)', 'red.png'); await paper.close()

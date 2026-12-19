@@ -1,16 +1,12 @@
 import { createHash } from 'node:crypto'
-import { isRefusal, OpenArtifact, Recorded, type ArtifactType, type Context, type RawEdit, type SettleContext } from '@office/core'
+import { isRefusal, OpenArtifact, Recorded, type ArtifactType, type SettleContext } from '@office/core'
 import { deck, read as readDeck, type DeckReader } from '@office/deck'
 import { doc, read as readDocument, type DocReader } from '@office/doc'
 import { readSheet, sheet, type WorkbookReader } from '@office/sheet'
 import { z } from 'zod'
-import { atNine, calculated, contextOf } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
-import { everyEdit as sheetEdits } from '../../../sheet/src/changing/every-edit.data.ts'
-import { everyEdit as deckEdits } from '../decks/edit-cases.ts'
-import { filled, TryDeck } from '../decks/try-deck.ts'
-import { editsOfExample } from '../documents/edit-cases.ts'
-import { contextFrom, sampleDocument, settling } from '../documents/sample-document.ts'
-import { trackedDocument } from '../documents/tracked-document.ts'
+import { atNine } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
+import { settling } from '../documents/sample-document.ts'
+import { allOf, trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trials } from './every-edit.ts'
 
 const Step = z.strictObject({ edit: z.string(), start: z.int(), recorded: z.unknown(), shows: z.string(), showed: z.string() }).readonly()
 const History = z.strictObject({ starts: z.array(z.string()).readonly(), steps: z.array(Step).readonly() }).readonly()
@@ -27,11 +23,11 @@ const read = {
 } as const
 
 interface Player<Reader, Writer extends Reader> { readonly type: ArtifactType<string, Reader, Writer>; readonly shows: (reader: Reader) => string; readonly settle: SettleContext }
-interface Case { readonly edit: string; readonly start: number; readonly edits: readonly RawEdit[]; readonly context: Context }
 const bytesOf = (text: string): Uint8Array => new Uint8Array(Buffer.from(text, 'base64'))
-function make<Reader, Writer extends Reader>({ type, shows, settle }: Player<Reader, Writer>, starts: readonly Uint8Array[], cases: readonly Case[]): Histories[Kind] {
-  return { starts: starts.map((s) => Buffer.from(s).toString('base64')), steps: cases.map(({ edit, start, edits, context }) => {
-    const file = new OpenArtifact(type, starts[start] ?? new Uint8Array()), showed = shows(file.reader), done = file.request(edits, context, settle)
+function make<Reader, Writer extends Reader>({ type, shows, settle }: Player<Reader, Writer>, { starts, all }: Trials): Histories[Kind] {
+  return { starts: starts.map((s) => Buffer.from(s).toString('base64')), steps: all.map((trial) => {
+    const { start, context, edit: { edit } } = trial
+    const file = new OpenArtifact(type, starts[start] ?? new Uint8Array()), showed = shows(file.reader), done = file.request(allOf(trial), context, settle)
     if ('refusal' in done) throw new Error(`${type.name} ${edit}: ${done.refusal.message}`)
     return { edit, start, recorded: done, shows: shows(file.reader), showed }
   }) }
@@ -49,14 +45,12 @@ function problems<Reader, Writer extends Reader>({ type, shows }: Player<Reader,
     } catch (problem) { return report(`cannot be repeated: ${problem instanceof Error ? problem.message.slice(0, 300) : String(problem)}`) }
   })
 }
-const players = { spreadsheet: { type: sheet, shows: read.spreadsheet, settle: atNine }, deck: { type: deck, shows: read.deck, settle: atNine }, document: { type: doc, shows: read.document, settle: settling } } as const
+export const players = { spreadsheet: { type: sheet, shows: read.spreadsheet, settle: atNine }, deck: { type: deck, shows: read.deck, settle: atNine }, document: { type: doc, shows: read.document, settle: settling } } as const
 
 export function historiesNow(): Histories {
-  const slides = filled().save(), tried = new TryDeck(slides, { linked: { number: 48.2, shown: '48.2', mark: 'q/r_1|one' } })
+  const of = { spreadsheet: trialsOfSheets(), deck: trialsOfDecks(), document: trialsOfDocuments() }
   return JsonSafe.parse({
-    spreadsheet: make(players.spreadsheet, [calculated()], sheetEdits.flatMap(({ edit, inputs }) => inputs.map((input) => ({ edit, start: 0, edits: [{ edit, ...input }], context: contextOf() })))),
-    deck: make(players.deck, [slides], deckEdits.flatMap(({ edit, inputs }) => inputs.map((input) => ({ edit, start: 0, edits: [{ edit, ...input }], context: tried.context() })))),
-    document: make(players.document, [sampleDocument(), trackedDocument()], doc.edits.map((e) => ({ edit: e.name, start: e.name === 'reviewChanges' ? 1 : 0, edits: editsOfExample(e.name, e.example), context: contextFrom('e') }))),
+    spreadsheet: make(players.spreadsheet, of.spreadsheet), deck: make(players.deck, of.deck), document: make(players.document, of.document),
   })
 }
 const JsonSafe = z.unknown().transform((value) => Histories.parse(JSON.parse(JSON.stringify(value))))

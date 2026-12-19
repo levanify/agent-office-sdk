@@ -50,5 +50,6 @@ export function ChooseOrganisation({ arrival: { organisations, closed } }: { rea
     <Wrong failure={work.failure} />
     {names ? <button type="submit" className="ao-press" data-look="main" disabled={work.busy || name.trim() === ''}>Continue</button> : null}
     {none && closed.length > 0 ? <Press says={another ? 'Back' : 'Make a new organisation'} onPress={() => { setAnother(!another); work.clear() }} /> : null}
+    {closed.length > 0 && !another ? <Press says="Sign in again" off={work.busy} onPress={session.startOver} /> : null}
   </form>
 }

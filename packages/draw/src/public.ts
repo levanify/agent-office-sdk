@@ -49,7 +49,7 @@ export { LinkedNumber, LinkInput, linkFrom, linkReasons, newLink, type LinkAsk }
 export { movedLinks, type LinkChange } from './changing/moved-links.ts'
 export { UpdateInput, UpdatedLinks, updatedLinks, updateReasons } from './changing/link-updates.ts'
 export { applyStep as applyChartStep, chartSigners, checkStep as whyNotChartStep, stepTouches as chartStepTouches, ChartStep } from './changing/chart-step.ts'
-export { MarginChange } from './changing/margin-changes.ts'
+export { MarginChange, marginTouches } from './changing/margin-changes.ts'
 export { At, linksAt, linksThere, noPlace } from './changing/margin-asks.ts'
 export { chartKinds, type ChartKind } from './charts/new-chart.ts'
 export { plainChartKinds } from './charts/change-kind.ts'

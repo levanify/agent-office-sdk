@@ -57,6 +57,7 @@ export interface ServerOptions {
   readonly workshop?: Workshop
   readonly signInWith?: readonly Provider[]
   readonly morePages?: (app: Hono) => void
+  readonly inChat?: string
   readonly licence?: Licence
   readonly plans?: PlanOptions
   readonly outsideList?: string
@@ -87,7 +88,7 @@ export function createServer(options: ServerOptions): Office {
   const desk: Desk = { handlers: allHandlers(), problems: (name, reply) => contract.check(name, reply), database, keeper, looks: new Looks(), origin, agentWorkOfAllTrials: options.plans?.agentWorkOfAllTrials ?? null, accessChanged, folderChanged: accessChanged, wake }
   const versions = new Versions(options.oldVersions ?? oldVersions, now), whoUses = new WhoUses(database, now)
   const doors: Doors = {
-    desk, signIn, settings, contract, versions, whoUses, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database, options.internalHosts ?? [], now), ownApplications: new OwnApplications(database, origin, now), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now, database)), tickets: rooms.tickets, pace, addressHeader: options.addressHeader, version: options.version ?? '0.1.0',
+    desk, signIn, settings, inChat: options.inChat, contract, versions, whoUses, types, origin, alsoFrom, now, report, apps: new ConnectedApps(database, options.internalHosts ?? [], now), ownApplications: new OwnApplications(database, origin, now), openIds: (options.signInWith ?? []).map((p) => new OpenId(p, `${origin}/sign-in/back/${p.name}`, now, database)), tickets: rooms.tickets, pace, addressHeader: options.addressHeader, version: options.version ?? '0.1.0',
     mayTryAgain: (error) => error instanceof CommitUnknown,
   }
   const http = httpDoor(doors, (app) => { mcpRoutes(doors)(app); options.morePages?.(app) })

@@ -95,7 +95,7 @@ function withPieces(tree: Element, pieces: readonly Piece[]): Element {
 
 const sameBytes = (a: Uint8Array | undefined, b: Uint8Array | undefined): boolean => a === b || (a !== undefined && b !== undefined && a.length === b.length && a.every((n, i) => n === b[i]))
 const sameTree = (a: Element | undefined, b: Element | undefined): boolean => a === b || (a !== undefined && b !== undefined && same(a, b))
-const named = (before: Element, after: Element): readonly Piece[] => (before === after ? [] : piecesBetween(byRow(before, rowsIn(before)), byRow(after, rowsIn(after))))
+const named = (before: Element, after: Element): readonly Piece[] => (before === after ? [] : piecesBetween(byRow(carryingNames(before), rowsIn(before), true), byRow(carryingNames(after), rowsIn(after), true)))
 export function changeBetween(before: ChartFiles, after: ChartFiles): ChartChange {
   const workbook = !sameBytes(before.workbook, after.workbook), overlay = !sameTree(before.overlay, after.overlay)
   return {
@@ -107,7 +107,7 @@ const pieced = (tree: Element, pieces: readonly Piece[]): { readonly tree: Eleme
 function placedAgain(tree: Element, pieces: readonly Piece[]): Element {
   if (pieces.length === 0) return tree
   const next = pieced(tree, pieces)
-  return byPlace(next.tree, next.rows)
+  return byPlace(next.tree, next.rows, pieces.some((p) => p.at === whole || seriesIn(p.at) !== undefined))
 }
 const seriesIn = (at: string): string | undefined => at.split('/').find((part) => part.startsWith('c:ser:'))?.slice('c:ser:'.length)
 export function marksLostRow(files: ChartFiles, change: ChartChange): boolean {

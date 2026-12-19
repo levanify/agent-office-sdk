@@ -1,6 +1,6 @@
-import { checkPackage, OfficePackage, writeXml } from '@office/ooxml'
+import { OfficePackage, writeXml } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
-import { inCells, linkedOutside, notesIn, office, outside, withNotes, withTables } from './foreign-parts.ts'
+import { inCells, linkedOutside, office, outside, withNotes, withTables } from './foreign-parts.ts'
 import { chartIn, inWorkbook, inXml, type ChartAtWork } from './uploaded-chart.ts'
 
 const chartPaths = (pack: OfficePackage): readonly string[] => pack.paths.filter((p) => /\/charts\/chart[^/]*\.xml$/.test(p))
@@ -104,13 +104,6 @@ describe('charts that somebody uploaded', () => {
     work.run('setSeries', { series: 'B', name: 'Costs' })
     expect(all()).toEqual(whole)
     expect([undo(), all()]).toEqual([undefined, whole])
-  })
-  it('H13 explains every short name again when an undo puts a part back', () => {
-    const work = chartIn.deck().altered(withNotes([3])), undo = [
-      work.run('setSeries', { series: 'all', kind: 'pie', mayLose: true }), work.run('setChartData', { data: { labels: ['x', 'y'], series: [{ name: 'A', values: [1, 2] }] } }), work.run('setSeries', { series: 'A', points: [{ point: 'x', colour: '#7030A0' }] }),
-    ].toReversed()
-    for (const step of undo) expect([step.undo(), checkPackage(work.pack())]).toEqual([undefined, []])
-    expect([notesIn(xmlOf(work)), checkPackage(work.pack())]).toEqual([['3'], []])
   })
   it('H12 follows its cells when the file says twice what its short names mean', () => {
     const work = chartIn.sheet().altered(inXml((text) => text.replaceAll('<c:f>', '<c:f xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart">')))

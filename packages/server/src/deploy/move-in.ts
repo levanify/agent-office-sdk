@@ -85,6 +85,9 @@ class Unpacking {
     this.#files++
   }
 }
+function writtenIn(list: string): unknown {
+  try { return JSON.parse(list) } catch (error) { throw new CannotMove('list', `${peopleFile} cannot be read: ${error instanceof Error ? error.message : String(error)}. Look for a quotation mark or a comma that is missing. If you delete the file, the next call writes a new one`) }
+}
 export async function moveIn({ owner, files, from, privateKey }: MoveInOptions): Promise<MovedIn> {
   const keys = await readKeys(from, privateKey), { begin, people: there } = await lookInside(from, keys), list = join(from, peopleFile), ours = await ownMigrations(), { organisation } = begin
   if (JSON.stringify(begin.migrations) !== JSON.stringify(ours)) throw new CannotMove('other_version', 'The two servers do not have the same version. Bring both up to the same one, then make the archive again')
@@ -94,7 +97,7 @@ export async function moveIn({ owner, files, from, privateKey }: MoveInOptions):
     await writeFile(list, `${JSON.stringify({ organisation: organisation.name, approvedBy: '', people: there } satisfies People, undefined, 2)}\n`, { mode: 0o600, flag: 'wx' })
     return { waitsFor: 'people', list }
   }
-  const asked = People.safeParse(JSON.parse(given))
+  const asked = People.safeParse(writtenIn(given))
   if (!asked.success) throw new CannotMove('list', `${peopleFile} cannot be read: ${z.prettifyError(asked.error)}`)
   const come = coming(asked.data, there), comes = new Set(come.map((c) => c.person)), answer: MovedIn = { waitsFor: 'opening', organisation: organisation.id, receipt: keys.receipt, restricted, stay: there.filter((p) => !comes.has(p.person)).map((p) => p.name) }
   if (before !== undefined) return answer

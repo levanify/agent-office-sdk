@@ -53,11 +53,13 @@ describe('a source of several cells', () => {
     done(file.accept(gone.edits, atNine))
     expect(sourced(file)).toEqual(without('D3', 'E4'))
   })
-  for (const at of ['S!C:C', 'S!3:3']) it(`L05 cited for ${at}, belongs to the cells that were there, and not to a number that comes later`, () => {
-    const file = doing(made({ S: { C1: 7, C2: 1, C3: 2, D3: 5, E1: 1 } }), { edit: 'citeSource', at, web: 'https://example.com/report' }), cells = at === 'S!C:C' ? ['C1', 'C2', 'C3'] : ['C3', 'D3']
-    expect(sourced(file).filter((a) => cells.includes(a))).toEqual(cells)
-    doing(file, { edit: 'setCells', at: 'S!C3', values: [[55]], linksMayGo: true }, { edit: 'setCells', at: 'S!C9', values: [[56]] }, { edit: 'setCells', at: 'S!J3', values: [[57]] })
-    expect(sourced(file).filter((a) => ['C3', 'C9', 'J3'].includes(a))).toEqual([])
+  for (const at of ['S!C:C', 'S!3:3']) it(`L05 cited for ${at}, covers new cells there too, until somebody types another number in one`, () => {
+    const file = doing(made({ S: { C1: 7, C2: 1, C3: 2, D3: 5, E1: 1 } }), { edit: 'citeSource', at, web: 'https://example.com/report' }), where = (): unknown => file.reader.margin.sources.map((s) => file.reader.addressOf(s.at))
+    doing(file, { edit: 'insertRows', before: 'S!2', count: 2 })
+    expect(where()).toEqual([at === 'S!C:C' ? 'S!C:C' : 'S!5:5'])
+    expect(refusedFor(file, { edit: 'setCells', at: at === 'S!C:C' ? 'S!C3' : 'S!J5', values: [[55]] })).toBe('linked')
+    doing(file, { edit: 'setCells', at: at === 'S!C:C' ? 'S!C3' : 'S!J5', values: [[55]], linksMayGo: true })
+    expect(where()).toEqual(at === 'S!C:C' ? ['S!C1:C2', 'S!C4:C1048576'] : ['S!A5:I5', 'S!K5:XFD5'])
   })
   it('L05 goes with cells to another sheet', () => {
     const file = doing(start(), { edit: 'moveCells', from: 'S!C3:E3', to: 'T!A5' })

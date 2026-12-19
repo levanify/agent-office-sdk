@@ -1,8 +1,10 @@
 import { Amount, UserText, type KeptXml, type Place } from '@office/core'
-import { applyChartStep, Margin, type ChartStep, type HasMargin, type Link, type LinkId, type Media, type Source, type SourceId, type WritesMargin } from '@office/draw'
+import { applyChartStep, Margin, type ChartStep, type HasMargin, type Link, type LinkId, type Media, type Source, type SourceId, type WordsThere, type WritesMargin } from '@office/draw'
 import { canonicalXml, elementsOf, everyElement, readXml, textOfBytes, withChildren, type Element, type Relation } from '@office/ooxml'
 import { addressOf, anchorFor, readFootnotes } from './address.ts'
 import { base64 } from './base64.ts'
+import { whyNoComment } from './blocks-fit.ts'
+import { anchorNow, wordsAt } from './words-there.ts'
 import { chartsWritten } from './charts.ts'
 import { anchorsAfter, anchorsCarried, carriedBack, setAnchor, type Anchor } from './carried-anchors.ts'
 import { blocksOf, cellsOf, paragraphsIn, rowsOf, sectionsOf, type Block, type Section } from './flow.ts'
@@ -13,8 +15,9 @@ import { countedLists, type CountedLists } from './list-labels.ts'
 import type { ListLabel } from './numbering.ts'
 import { referenceNumbers, settledNumbers, type Numbers, type SettledBlocks, type SettledNumbers } from './reference-numbers.ts'
 import { relationTypes, treeIn, type Part } from './parts.ts'
-import { placeOfBlock } from './places.ts'
-import { KeptBytes, keptBlocks, keptXml, keyOf, markOfTree, readKept, type CarryStep, type Step } from './steps.ts'
+import { neighboursAt } from './neighbours.ts'
+import { holderOf, placeOfBlock } from './places.ts'
+import { KeptBytes, keptBlocks, keptXml, keyOf, markOfTree, readKept, type CarryStep, type Neighbours, type Step } from './steps.ts'
 import { Story, type StoryReader } from './story.ts'
 import { add, idOf, sameTree } from './tree.ts'
 import { Users } from './users.ts'
@@ -89,6 +92,7 @@ export class Doc implements DocReader, WritesMargin {
   #recording: Step[] | undefined
   readonly #kept = new Map<string, Element>()
   #numbers: Numbers | undefined
+  readonly #stood = new Map<BlockId, Element>()
   #formatting: { readonly version: number; readonly from: readonly (Element | undefined)[]; readonly value: Formatting } | undefined
   readonly #inside = new WeakMap<Element, readonly Element[]>()
   readonly #openRows = new WeakMap<Element, OpenRow>()
@@ -204,6 +208,9 @@ export class Doc implements DocReader, WritesMargin {
   }
   readonly anchorFor = (address: string): UserText | undefined => anchorFor(this, address)
   readonly addressOf = (anchor: UserText): string | undefined => addressOf(this, anchor)
+  readonly wordsAt = (anchor: UserText): WordsThere | undefined => wordsAt(this, anchor)
+  readonly anchorNow = (anchor: UserText, words: WordsThere | undefined): UserText | undefined => anchorNow(this, anchor, words)
+  readonly whyNoComment = (anchor: UserText): string | undefined => whyNoComment(this, anchor)
 
   readonly rename = (title: string): void => { const before = this.#title; this.#title = title; this.#did({ kind: 'title', title: UserText.parse(before) }) }
   readonly record = (change: () => void, failed: (back: readonly Step[]) => void = () => undefined): readonly Step[] => {
@@ -214,7 +221,8 @@ export class Doc implements DocReader, WritesMargin {
     return mine
   }
   readonly settle = (): SettledNumbers | undefined => {
-    const settled = this.#numbers === undefined ? undefined : settledNumbers(this, this.#numbers, this.#count())
+    const settled = this.#numbers === undefined ? undefined : settledNumbers(this, this.#numbers, this.#count(), this.#stood)
+    this.#stood.clear()
     if (settled === undefined) { this.#numbers = undefined; return undefined }
     const anchors = this.putSettled(settled.after)
     return anchors.length === 0 ? settled : { ...settled, before: { ...settled.before, anchors } }
@@ -229,6 +237,7 @@ export class Doc implements DocReader, WritesMargin {
     }
     anchors.forEach(put)
     this.#numbers = undefined
+    this.#stood.clear()
     this.#version++
     return before
   }
@@ -237,6 +246,7 @@ export class Doc implements DocReader, WritesMargin {
     let after: Element | undefined
     story.change(id, (e) => [after = change(e)])
     if (before === undefined || after === undefined || sameTree(before, after)) return
+    if (this.holds(before).fields) for (const p of this.paragraphsOf(before)) { const own = idOf(p); if (own !== undefined && this.holds(p).fields && !this.#stood.has(own)) this.#stood.set(own, p) }
     this.#did({ kind: 'instead', of: idOf(after) ?? id, was: markOfTree(after), xml: keptXml(before) })
   }
   readonly take = (ids: readonly BlockId[]): void => {
@@ -245,24 +255,26 @@ export class Doc implements DocReader, WritesMargin {
       const after = all.slice(0, Math.max(0, at)).findLast((e) => idOf(e) !== undefined)
       if (before === undefined) throw new Error('That block is not in this document')
       story.change(id, () => [])
-      this.#did({ kind: 'put', inside, after: after === undefined ? null : idOf(after) ?? null, xml: keptBlocks([before]) })
+      this.#did({ kind: 'put', inside, after: after === undefined ? null : idOf(after) ?? null, near: neighboursAt(all, at, at + 1), xml: keptBlocks([before]) })
     }
   }
   readonly put = (inside: BlockId, after: BlockId | null, blocks: readonly Element[]): void => {
     if (blocks.length === 0) return
+    this.#checkSeat(inside, after)
     this.#seat(inside, after, blocks)
     this.#did({ kind: 'take', ids: blocks.flatMap((b) => { const id = idOf(b); return id === undefined ? [] : [id] }) })
   }
   readonly move = (ids: readonly BlockId[], inside: BlockId, after: BlockId | null): void => {
     let left = ids, behind = after
+    this.#checkSeat(inside, after)
     while (left.length > 0) {
-      const { run, seat } = this.#together(left), last = run.at(-1) ?? null
+      const { run, seat, near } = this.#together(left), last = run.at(-1) ?? null
       left = left.slice(run.length)
       if (seat.inside !== inside || seat.after !== behind) {
         const going = new Set<BlockId | undefined>(run), taken: Element[] = []
         this.#must(this.storyOf(seat.inside)).change(seat.inside, (e) => [withChildren(e, e.children.filter((c) => { const goes = typeof c !== 'string' && going.has(idOf(c)); if (goes) taken.push(c); return !goes }))])
         this.#seat(inside, behind, taken)
-        this.#did({ kind: 'move', ids: run, ...seat })
+        this.#did({ kind: 'move', ids: run, ...seat, near })
       }
       behind = last
     }
@@ -314,12 +326,13 @@ export class Doc implements DocReader, WritesMargin {
     for (const undo of back) this.#did({ kind: 'chart', step: undo })
   }
 
-  #together(ids: readonly BlockId[]): { readonly run: readonly BlockId[]; readonly seat: Seat } {
+  #together(ids: readonly BlockId[]): { readonly run: readonly BlockId[]; readonly seat: Seat; readonly near: Neighbours } {
     const [first] = ids, story = this.#must(first === undefined ? undefined : this.storyOf(first)), parent = first === undefined ? story.container : story.pathTo(first).at(-2) ?? story.container, all = elementsOf(parent), at = all.findIndex((e) => idOf(e) === first), behind = all.slice(0, Math.max(0, at)).findLast((e) => idOf(e) !== undefined)
     let length = 1
     while (length < ids.length && idOf(all[at + length] ?? parent) === ids[length]) length++
-    return { run: ids.slice(0, length), seat: { inside: idOf(parent) ?? story.id, after: behind === undefined ? null : idOf(behind) ?? null } }
+    return { run: ids.slice(0, length), seat: { inside: idOf(parent) ?? story.id, after: behind === undefined ? null : idOf(behind) ?? null }, near: neighboursAt(all, at, at + length) }
   }
+  #checkSeat(inside: BlockId, after: BlockId | null): void { if (after !== null && after !== inside && holderOf(this, after) !== inside) throw new Error('That is not in this document') }
   #seat(inside: BlockId, after: BlockId | null, blocks: readonly Element[]): void {
     const story = this.#must(this.storyOf(inside))
     if (after !== null && after !== inside) story.change(after, (e) => [e, ...blocks])

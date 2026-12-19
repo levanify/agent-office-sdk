@@ -16,6 +16,19 @@ The last command prints a link. Open it and make the first account. The link wor
 
 The server listens on http://localhost:4100. To use another port, start it with `PORT=4200 pnpm start`.
 
+### If it says that your database is of another state
+
+The database on your computer remembers which steps it was made with. If such a step has changed in the code since, or if the database is from a newer state than your code, the server does not start and says so. It names the step and has touched nothing. This happens mostly when you take newer code in the middle of a day's work. The message offers two ways:
+
+- Go back to the code that the database was made with. Your files are all there.
+- Begin with an empty database. **This deletes every account and file that you have in this local office:**
+
+  ```sh
+  docker compose down --volumes
+  rm -r .local/files
+  pnpm start
+  ```
+
 ## With the container
 
 ### Make the image
@@ -121,25 +134,123 @@ Everybody signs in as before. Try a restore before you need one.
 
 ## Move an organisation here, or away
 
-One organisation can move from one installation to another, with its files, their history, the folders, the people and who may open what. Both need the same version. [Hosting](../hosting.md#how-a-move-goes) says what comes along and what does not.
+One organisation can move from one installation to another, with its files, their history, the folders, the people and who may open what. [Hosting](../hosting.md#how-a-move-goes) says what comes along and what does not.
 
-Make a folder that the server may write to, and run the commands in the container:
+Two people do this together: an administrator of the organisation, in the app, and whoever looks after the two servers, in a terminal. If you do both, do both parts. People cannot open their files from step 3 until step 7. For a small organisation this is a few minutes of work, so choose a quiet hour.
+
+### Before you begin
+
+- **Both servers run the same version.** In the folder of each one, `docker compose images` shows it. If they differ, update the older one first. [Update](#update) says how.
+- **The new server has been started once** with `./start.sh`, and its `OFFICE_ADDRESS` is the address that people will use. The links in step 7 are made from it. The organisation must not be there yet. Other organisations may be.
+- **Make a backup of both.** [Back up](#back-up) says how.
+- **Find out if there are restricted files.** If there are, 7 days pass between step 2 and step 3, so that their owners can say no. A restricted file that should stay behind goes into the bin before step 3.
+
+### Get the command ready, on both servers
+
+Do this in the folder with `compose.yaml`, on the old server and on the new one:
 
 ```sh
-mkdir move && sudo chown 1000 move
+mkdir -p move
+sudo chown 1000 move
 alias move='docker compose run --rm --no-deps --volume "$PWD/move:/move" server node server/move.js'
 move
 ```
 
-The last command shows all steps. In short:
+The server runs as user 1000, and the second line lets it write into the folder `move`. With Docker Desktop on a Mac, leave that line out. The last command changes nothing. It shows all steps, and that tells you that it works. The word `move` is known only in this terminal window and only in this folder. In a new window, type the line with `alias` again.
 
-1. New server: `move code`. An administrator of the organisation puts the code in on the old server, on the page `/organisation/move`.
-2. Old server: `move out ORGANISATION /move`. Nobody can open the organisation from then on. Send `archive.sealed` and `keys.sealed` on two different ways.
-3. New server: `move in /move`. It writes `people.json`. An administrator fills it in. Then `move in /move` once more. It shows a receipt.
-4. Old server: `move finish ORGANISATION RECEIPT`. It shows the opening code.
-5. New server: `move open /move ORGANISATION CODE`. It shows one link for each person.
+In a command, `/move` is the folder `move` as the server sees it. Type it exactly like that.
 
-The server may go on running all the time. Afterwards delete the folder on both sides.
+Without the container, set the same `OFFICE_` settings as for the server and use `node app/src/server/move.ts` in place of `move`, with the path of any folder in place of `/move`. If you work from this repository with `pnpm start`, no settings are needed.
+
+### The steps
+
+1. **New server.** Ask for its code, and send the whole text to the administrator. It is not a secret.
+
+   ```sh
+   move code
+   ```
+
+2. **Old server, in the app.** The administrator opens Settings, goes down to "This organisation" and chooses "Move to another server". They put in the code and choose "Ask for the move". The page then shows two things: from which day on the copy can be made, and **the ID of the organisation**. It begins with `o_`. Send the ID to whoever looks after the servers. From now on everybody sees a line at the top of the app that says who asked for the move and from when on. An administrator can take it back on the same page with "Do not move".
+
+3. **Old server.** When that day has come, make the copy. Put the ID in the place of `o_123`:
+
+   ```sh
+   move out o_123 /move
+   ```
+
+   From this moment nobody can open the organisation. There are now two files in the folder `move`: `archive.sealed` with all files, and `keys.sealed` with what opens them.
+
+4. **Carry both files to the folder `move` on the new server,** on two different ways. For example, copy the archive over the network, and carry the keys on a USB stick. Only the new server can open the keys, and the archive is worth nothing without them. The files belong to user 1000, so copying needs `sudo`. On the new server, give them to that user again:
+
+   ```sh
+   sudo chown -R 1000 move
+   ```
+
+5. **New server.** Read them in. This takes two goes, because somebody has to say who comes along.
+
+   ```sh
+   move in /move
+   ```
+
+   The first time it reads no files. It writes the list `move/people.json`. Open it with `sudo nano move/people.json`. It looks like this:
+
+   ```json
+   {
+     "organisation": "Acme Foods",
+     "approvedBy": "",
+     "people": [
+       { "person": "p_1", "name": "Ben", "emailBefore": "ben@old.example", "administrator": false, "signsInAs": null },
+       { "person": "p_2", "name": "Olga", "emailBefore": "olga@old.example", "administrator": true, "signsInAs": null }
+     ]
+   }
+   ```
+
+   At `signsInAs`, write the email address that each person will sign in with on the new server, in quotation marks. It may be the same as before. Leave `null`, without quotation marks, for whoever does not come along. At least one administrator has to come. Somebody who already belongs to another organisation on the new server needs another address here. At `approvedBy`, the administrator who has checked the list writes their name. Change nothing else, and take nobody out. Then call the same command again:
+
+   ```sh
+   move in /move
+   ```
+
+   Now it reads everything and compares it with the archive. It ends with **a receipt**. Nobody can open the organisation yet, on either server.
+
+6. **Old server.** Put in the ID and the receipt:
+
+   ```sh
+   move finish o_123 RECEIPT
+   ```
+
+   It shows **the opening code**. This is the step that cannot be taken back. The old server keeps a locked copy for 30 days, which nobody can open, and then deletes it.
+
+7. **New server.** Put in the ID and the opening code:
+
+   ```sh
+   move open /move o_123 CODE
+   ```
+
+   It shows one link for each person. Send each one their own. It works once, for 30 days, and only for the address beside it.
+
+8. **See that it is right,** then clean up. Sign in as the administrator, open a few files, and look at Settings. Then delete the folder `move` on both servers, and wherever you had the two files in between:
+
+   ```sh
+   sudo rm -r move
+   ```
+
+Keys, connected agents and open invitations do not come along. Make new ones in Settings.
+
+### If something goes wrong
+
+Every command says in one sentence what is wrong, and you can call it again. If a server stopped in the middle, start it and call the same command once more.
+
+| What you see or want | What to do |
+| --- | --- |
+| You want to stop, before step 6 | Old server: `move stay o_123`. People can go on there at once. New server: `move forget o_123` removes what was read. Delete the folder `move`. For another try, make an empty one and begin again at step 3 |
+| You want to stop, after step 6 | That is not possible. Go on with step 7 |
+| The two servers do not have the same version | Use `move stay` first, so that people can work. Then update, empty the folder `move` on both servers, and begin again at step 3 |
+| "Permission denied" for the folder `move` | `sudo chown -R 1000 move` |
+| The old server says that nobody has asked for the move, or that it is too early | Step 2 is missing, or its 7 days are not over |
+| You have lost the receipt or the opening code | Call the same command again. It shows it once more |
+| `people.json` cannot be read | The sentence says where. Mostly a quotation mark or a comma is missing. If you delete the file, `move in /move` writes a new one |
+| Somebody is missing on the new server | They had `null` in the list, so they count as somebody who has left. Invite them in Settings. They come as a new person |
 
 ## Licence
 

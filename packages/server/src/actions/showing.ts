@@ -36,7 +36,7 @@ function whatMoved({ opened: { held }, changes, had: { read, fitting } }: Moving
 export async function doneWith(work: Work, all: readonly Moving[], body: Answer['body'], did: Did, also: readonly string[] = []): Promise<Answer> {
   const each = all.map((m) => ({ file: m.opened.row, ...whatMoved(m) })), several = each.length > 1, moved = several ? undefined : each[0]?.moved, notes = each.flatMap(({ file, notes: its }) => its.map((n) => (several ? `${file.title}: ${n}` : n)))
   const ofFile = <Item extends object>(pick: (e: (typeof each)[number]) => readonly Item[]): readonly object[] => each.flatMap((e) => pick(e).map((item) => (several ? { id: e.file.id, ...item } : item)))
-  const changes = ofFile((e) => e.entries), errors = ofFile((e) => e.errors), left = Math.max(0, changes.length - mostInAll) + Math.max(0, errors.length - mostInAll), said = [...(left === 0 ? [] : [`${left} more places are not listed here. Read the files before you say what they hold`]), ...notes].slice(0, mostNotes)
+  const changes = ofFile((e) => e.entries), errors = ofFile((e) => e.errors), left = Math.max(0, changes.length - mostInAll) + Math.max(0, errors.length - mostInAll), said = [...(left === 0 ? [] : [`${left} more places are not listed here. Read the files before you say what they hold`]), ...also, ...notes].slice(0, mostNotes)
   const whole: Answer['body'] = {
     ...body, ...(moved === undefined ? {} : { moved }), changes: changes.slice(0, mostInAll), errors: errors.slice(0, mostInAll),
     ...await dependents(work, all.filter((m) => m.opened.draft === undefined).map((m) => m.opened.held)), ...(said.length === 0 ? {} : { notes: said }),

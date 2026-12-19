@@ -75,13 +75,14 @@ export const restyledMark = (p: Element, change: LookChange): Element => withPro
 })
 
 const beginsField = (c: Element): boolean => elementsOf(c).some((node) => node.name === 'w:fldChar' && node.attributes['w:fldCharType'] === 'begin')
+const begins: ReadonlySet<string> = new Set(['w:bookmarkStart', 'w:commentRangeStart', 'w:permStart'])
 export function divided(parent: Element, offset: number): readonly [Element, Element] {
   const left: (Element | string)[] = [], right: (Element | string)[] = []
   let at = 0
   for (const c of parent.children) {
     if (typeof c === 'string' || c.name === 'w:pPr') { left.push(c); continue }
     const length = readInline({ name: 'w:p', attributes: {}, children: [c] }).text.length
-    if (at >= offset && (length > 0 || right.length > 0 || beginsField(c))) right.push(c)
+    if (at >= offset && (length > 0 || right.length > 0 || beginsField(c) || begins.has(c.name))) right.push(c)
     else if (at + length <= offset) left.push(c)
     else {
       const body = c.name === 'w:sdt' ? child(c, 'w:sdtContent') : undefined, [a, b] = divided(body ?? c, offset - at)

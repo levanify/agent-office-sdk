@@ -6,7 +6,7 @@ import { LayoutRun, unknownYet } from './layout-run.ts'
 import { drawParts, notExactIn, sameParts } from './page-parts.ts'
 import type { LaidPage } from './paginate.ts'
 import { TextPlaces, type BlockCaret, type BlockPlace, type PageFrame, type PageLine, type PageRange, type UpChoice } from './text-places.ts'
-import { cellsOfPage, drawingsIn, type PageCell, type PageDrawn } from './things-on-page.ts'
+import { cellsOfPage, drawingsIn, textsOfPage, type PageCell, type PageDrawn, type PageText } from './things-on-page.ts'
 import { typedIn, type Typing } from './typing.ts'
 
 export interface PageSize { readonly width: number; readonly height: number }
@@ -23,6 +23,7 @@ export interface DocumentPages extends Pages {
   readonly framesOf: (from: BlockPlace, to: BlockPlace, on?: PageRange) => readonly PageFrame[]
   readonly drawingsOn: (index: number) => readonly PageDrawn[]
   readonly cellsOn: (index: number) => readonly PageCell[]
+  readonly textsOn: (index: number) => readonly PageText[]
   readonly memory: LayoutMemory
   readonly parts: (index: number) => PageParts | undefined
   readonly seats: readonly PageSeat[]
@@ -32,7 +33,7 @@ export interface PagesInSteps extends DocumentPages {
   readonly isCurrent: (index: number) => boolean
   readonly go: (enough?: () => boolean) => boolean
 }
-const newMemory = (fonts: FontBook): LayoutMemory => ({ cache: new ParagraphCache(fonts), paragraphs: new WeakMap(), looks: new WeakMap(), drawn: new Kept(), blocks: new WeakMap(), fills: new WeakMap(), edges: new WeakMap(), blocksIn: new WeakMap(), rules: new WeakMap(), tables: new WeakMap(), splits: new WeakMap() })
+const newMemory = (fonts: FontBook): LayoutMemory => ({ cache: new ParagraphCache(fonts), paragraphs: new WeakMap(), drawn: new Kept(), blocks: new WeakMap(), fills: new WeakMap(), edges: new WeakMap(), blocksIn: new WeakMap(), rules: new WeakMap(), tables: new WeakMap(), splits: new WeakMap() })
 const mostPasses = 4
 
 class Steps implements PagesInSteps {
@@ -109,6 +110,7 @@ class Steps implements PagesInSteps {
   readonly linesOn = (page: number): readonly PageLine[] => this.#text.linesOn(page)
   readonly framesOf = (from: BlockPlace, to: BlockPlace, on?: PageRange): readonly PageFrame[] => this.#text.framesOf(from, to, on)
   readonly drawingsOn = (index: number): readonly PageDrawn[] => { const seat = this.#seat(index), parts = this.parts(index); return seat === undefined || parts === undefined ? [] : drawingsIn(seat.page, parts) }
+  readonly textsOn = (index: number): readonly PageText[] => { const seat = this.#seat(index), parts = this.parts(index); return seat === undefined || parts === undefined ? [] : textsOfPage(seat.page, parts) }
   readonly cellsOn = (index: number): readonly PageCell[] => { const parts = this.parts(index); return parts === undefined ? [] : cellsOfPage(parts) }
 }
 export const layOutInSteps = (doc: DocReader, fonts: FontBook, before?: DocumentPages, typing?: Typing): PagesInSteps => new Steps(doc, fonts, before, typing)

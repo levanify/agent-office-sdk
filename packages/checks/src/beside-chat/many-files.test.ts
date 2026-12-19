@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
-import { scheduler } from 'node:timers/promises'
 import { emailOf, idIn, joins, type Caller, type Company } from '../server/test-office.ts'
 import { until } from './hands.ts'
+import { hasManyFiles } from './has-many-files.ts'
 import { Site } from './site.ts'
 
 describe('a workspace with 50,000 files', () => {
@@ -17,39 +17,10 @@ describe('a workspace with 50,000 files', () => {
     site = await Site.open()
     acme = await site.found()
     boss = acme.boss
-    const folder = idIn(await boss.do('create', { type: 'folder', title: 'Folder 000', in: acme.shared })), file = idIn(await boss.do('create', { type: 'spreadsheet', title: 'File 00000', in: folder }))
-    await site.database.ask(`insert into folder (organisation_id, workspace_id, id, parent_id, name) select organisation_id, workspace_id, 'f_many' || n, parent_id, 'Folder ' || lpad(n::text, 3, '0') from folder, generate_series(1, 99) n where id = $1`, [folder])
-    await site.database.ask(`insert into artifact (organisation_id, workspace_id, id, type, folder_id, title, made_by) select organisation_id, workspace_id, 'a_many' || n, type, 'f_many' || (n % 99 + 1), 'File ' || lpad(n::text, 5, '0'), made_by from artifact, generate_series(1, 49999) n where id = $1`, [file])
-    await site.database.ask('analyze')
+    await hasManyFiles(site)
   }, 240_000)
   afterAll(async () => { await site.close() })
 
-  it('G07 opens in under a second, and one of its folders in a tenth of a second', async () => {
-    const { page, context } = await site.as(boss), times: number[] = []
-    await page.getByRole('button', { name: 'Open Shared' }).waitFor()
-    const openings: number[] = []
-    for (let time = 0; time < 3; time++) {
-      const began = Date.now()
-      await page.goto(`${site.address}/folders/${acme.shared}`)
-      await row(page, 'Folder 099').waitFor()
-      openings.push(Date.now() - began)
-    }
-    const opened = Math.min(...openings)
-    for (const name of ['Folder 011', 'Folder 012', 'Folder 013', 'Folder 014', 'Folder 015']) {
-      const there = row(page, name)
-      await there.hover()
-      await scheduler.wait(400)
-      const from = await there.evaluate((button: HTMLElement) => { const at = performance.now(); button.click(); return at })
-      const shown = await page.waitForFunction((title) => document.querySelector('.ao-crumbs')?.textContent.includes(title) === true && document.querySelectorAll('.ao-row-name').length > 400 ? performance.now() : 0, name)
-      times.push(await shown.jsonValue() - from)
-      await page.getByRole('main').getByRole('button', { name: 'Shared', exact: true }).click()
-      await row(page, 'Folder 099').waitFor()
-    }
-    process.stdout.write(`The workspace opened in ${opened} ms, folders with 505 files in ${times.map((time) => Math.round(time)).join(', ')} ms\n`)
-    expect(opened).toBeLessThan(1_000)
-    expect(Math.min(...times)).toBeLessThan(100)
-    await context.close()
-  }, 60_000)
   it('G07 shows all that is shared with a person and all that is in the bin, also more than one page of it', async () => {
     const eve = await joins(site.office, acme, 'eve'), { ask } = site.database, names = async (page: Page): Promise<number> => page.locator('.ao-row-name').count()
     await ask(`insert into "grant" (organisation_id, id, person_id, artifact_id, role) select a.organisation_id, 'g_eve' || a.id, p.id, a.id, 1 from artifact a, person p where a.id like 'a_many%' and p.email = $1 order by a.id limit 1200`, [emailOf(acme, 'eve')])

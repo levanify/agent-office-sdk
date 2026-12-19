@@ -13,24 +13,25 @@ import { bytesOf, refused } from '../http/answers.ts'
 import { bearerKey } from '../http/caller.ts'
 import type { Doors } from '../http/doors.ts'
 import { doorOfMcp } from '../http/oauth-routes.ts'
-import { fileView, fileViewAddress, fileViewType } from './file-view.data.ts'
+import { addressOfView, isOurView, typeOfView } from './file-view.ts'
 import { toolList, toolNames } from './tool-list.ts'
 import { instructions } from './tools.data.ts'
 
 const Pictures = z.array(z.looseObject({ picture: z.string() })).default([])
 const failedWith = (no: Refusal): CallToolResult => ({ isError: true, content: [{ type: 'text', text: `${no.refused}: ${no.message}` }], structuredContent: { error: { refused: no.refused, message: no.message } } })
 function shown(reply: Reply): CallToolResult {
-  const { picture, pictures, ...rest } = reply, several = Pictures.parse(pictures), all = typeof picture === 'string' ? [picture] : several.map((p) => p.picture), words = several.map(({ picture: _bytes, ...words }) => words)
-  return { content: [...all.map((data) => ({ type: 'image' as const, data, mimeType: 'image/png' })), { type: 'text', text: JSON.stringify({ ...rest, ...(words.length === 0 ? {} : { pictures: words }) }) }], structuredContent: { ...reply } }
+  const { picture, pictures, view, ...rest } = reply, several = Pictures.parse(pictures), all = typeof picture === 'string' ? [picture] : several.map((p) => p.picture), words = several.map(({ picture: _bytes, ...words }) => words)
+  return { content: [...all.map((data) => ({ type: 'image' as const, data, mimeType: 'image/png' })), { type: 'text', text: JSON.stringify({ ...rest, ...(view === undefined ? {} : { view: 'Shown to the person in the chat' }), ...(words.length === 0 ? {} : { pictures: words }) }) }], structuredContent: { ...reply } }
 }
 function serverFor(doors: Doors, who: Entered, key: string): Server {
   const server = new Server({ name: 'agent-office', title: 'Agent Office', version: doors.version }, { capabilities: { tools: {}, resources: {} }, instructions: `${instructions}\nThe generation is ${who.generation} now.` })
-  const view = { uri: fileViewAddress, name: 'A file', description: 'Shows a page of a file', mimeType: fileViewType, _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }
+  const html = doors.inChat, views = html === undefined ? [] : [{ uri: addressOfView(html), name: 'A file', description: 'Shows a file in the chat, where a person can change a number or a text', mimeType: typeOfView, _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }]
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: toolList(doors, who).map((t) => ({ ...t })) }))
-  server.setRequestHandler(ListResourcesRequestSchema, () => ({ resources: [view] }))
+  server.setRequestHandler(ListResourcesRequestSchema, () => ({ resources: views }))
   server.setRequestHandler(ReadResourceRequestSchema, ({ params }) => {
-    if (params.uri !== fileViewAddress) throw new McpError(ErrorCode.InvalidParams, 'There is no such resource')
-    return { contents: [{ uri: view.uri, mimeType: view.mimeType, text: fileView, _meta: view._meta }] }
+    const [view] = views
+    if (view === undefined || html === undefined || !isOurView(params.uri)) throw new McpError(ErrorCode.InvalidParams, 'There is no such resource')
+    return { contents: [{ uri: params.uri, mimeType: view.mimeType, text: html, _meta: view._meta }] }
   })
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     const name = actionCalled(params.name)

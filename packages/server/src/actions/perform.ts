@@ -72,7 +72,7 @@ export async function perform(desk: Desk, caller: Caller, name: ActionName, raw:
     if (isRefusal(answer)) return answer
     if (kind !== 'reads' && before === undefined) await work.tx.tell(sent.add, { app: who.app, changeId, request: its.id, print, did: JSON.stringify(answer.did ?? {}) })
     await desk.looks.keep(work, its.id, its.number, numbers, answer.marks ?? [])
-    await countWork(1)
+    if (answer.isOnlyALook !== true) await countWork(1)
     const reply = { ...answer.body, request: its.id, seen: tokenOf(its.id, its.number), generation: who.generation }, problems = desk.problems(name, reply)
     if (problems.length > 0) throw new Error(`Our own reply breaks the contract: ${problems.slice(0, 5).join('. ')}`)
     return reply

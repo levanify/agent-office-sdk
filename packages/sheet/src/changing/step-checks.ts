@@ -1,3 +1,5 @@
+import type { Area } from '../model/cell.ts'
+import type { Run } from '../model/axis.ts'
 import type { SheetId } from '../model/ids.ts'
 import type { WorkbookReader } from '../model/workbook.ts'
 import type { Step } from './step.ts'
@@ -5,9 +7,25 @@ import type { Step } from './step.ts'
 export interface Why { readonly reason: 'deleted' | 'exists'; readonly message: string }
 const gone = (message: string): Why => ({ reason: 'deleted', message }), there = (message: string): Why => ({ reason: 'exists', message })
 
+function areasBack(step: Step): readonly Area[] {
+  switch (step.do) {
+    case 'merges': return step.items.flatMap(({ to }) => to ?? [])
+    case 'links': case 'tables': return step.items.flatMap(({ to }) => to?.area ?? [])
+    case 'inputRules': case 'formatRules': return step.items.flatMap(({ to }) => to?.areas ?? [])
+    case 'sparklines': return step.items.flatMap(({ to }) => to?.at ?? [])
+    case 'notes': return step.items.flatMap(({ to }) => (to === undefined ? [] : [{ fromRow: to.row, toRow: to.row, fromColumn: to.column, toColumn: to.column }]))
+    default: return []
+  }
+}
+const lineNames = (sheet: SheetId, way: 'rows' | 'columns', runs: readonly Run<string>[]): readonly string[] => runs.flatMap(({ first, count }) => Array.from({ length: count }, (_, i) => `${sheet}/${way}/${first + i}`))
 export function whyNotBack(book: WorkbookReader, steps: readonly Step[]): Why | undefined {
   const coming = new Set<string>(), leaving = new Set<SheetId>(), sheets = new Set<SheetId>(book.sheets.map((s) => s.id))
   const known = (sheet: SheetId, way: 'rows' | 'columns', key: number): boolean => coming.has(`${sheet}/${way}/${key}`) || coming.has(sheet)
+  const arriving = new Set(steps.flatMap((step) => (step.do === 'sheetIn' ? [step.sheet.id] : step.do === 'rowsIn' ? lineNames(step.sheet, 'rows', step.rows) : step.do === 'columnsIn' ? lineNames(step.sheet, 'columns', step.columns) : [])))
+  const located = (sheet: SheetId, { fromRow, toRow, fromColumn, toColumn }: Area): boolean => {
+    const on = book.sheet(sheet)
+    return arriving.has(sheet) || on !== undefined && [fromRow, toRow].every((r) => on.rows.positionOf(r) !== undefined || arriving.has(`${sheet}/rows/${r}`)) && [fromColumn, toColumn].every((c) => on.columns.positionOf(c) !== undefined || arriving.has(`${sheet}/columns/${c}`))
+  }
   for (const step of steps) {
     if (step.do === 'sheetIn') {
       if (sheets.has(step.sheet.id)) return there(`The sheet ${step.sheet.name} is there already`)
@@ -39,6 +57,7 @@ export function whyNotBack(book: WorkbookReader, steps: readonly Step[]): Why | 
     }
     if (step.do === 'rowsOut' && step.rows.some((run) => sheet.rows.positionOf(run.first) === undefined)) return gone('Those rows are not there any more')
     if (step.do === 'columnsOut' && step.columns.some((run) => sheet.columns.positionOf(run.first) === undefined)) return gone('Those columns are not there any more')
+    if (areasBack(step).some((area) => !located(step.sheet, area))) return gone('Cells that this belongs to are not there any more')
     if (step.do === 'cells' && step.cells.some((c) => sheet.rows.positionOf(c.row) === undefined && !known(step.sheet, 'rows', c.row) || sheet.columns.positionOf(c.column) === undefined && !known(step.sheet, 'columns', c.column))) return gone('A cell is not there any more')
   }
   return undefined

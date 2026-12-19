@@ -2,9 +2,11 @@ import { z } from 'zod'
 import { Amount, KeptXml, UserText, listOf, placeFrom, record, refuse, some, type NonEmpty, type Refusal, type Touch } from '@office/core'
 import { elementsOf, type Element } from '@office/ooxml'
 import { ChartStep, Link, LinkId, Source, SourceId, applyChartStep, chartStepTouches, whyNotChartStep } from '@office/draw'
+import { placeAt } from './address.ts'
 import { cellPlace } from './cells.ts'
 import type { Deck, DeckReader } from './deck.ts'
 import { KeptBytes, ShapeId, SlideId, TableColumnId, TableRowId } from './ids.ts'
+import { applyParagraph, hasParagraph, paragraphTouches } from './note-paragraphs.ts'
 import { base64, fromBase64 } from './encoding.ts'
 import { ownId } from './names.ts'
 import { bytesPart, copyOfPart, keptXml, readKept, treePart, type Part } from './parts.ts'
@@ -37,6 +39,7 @@ export const DeckChange = z.discriminatedUnion('kind', [
   record({ kind: z.literal('link'), id: LinkId, link: Link.optional() }),
   record({ kind: z.literal('source'), id: SourceId, source: Source.optional() }),
   record({ kind: z.literal('partXml'), path: UserText, xml: KeptXml }),
+  record({ kind: z.literal('noteParagraph'), path: UserText, paragraph: UserText, after: UserText.optional(), xml: KeptXml.optional() }),
   record({ kind: z.literal('chart'), step: ChartStep }),
 ])
 export type DeckChange = z.infer<typeof DeckChange>
@@ -140,6 +143,12 @@ function applyOne(deck: Deck, change: Exclude<DeckChange, { readonly kind: 'drop
     case 'link': return [{ kind: 'link', id: change.id, link: deck.margin.putLink(change.id, change.link) }]
     case 'source': return [{ kind: 'source', id: change.id, source: deck.margin.putSource(change.id, change.source) }]
     case 'chart': return [{ kind: 'chart', step: applyChartStep(deck, change.step) }]
+    case 'noteParagraph': {
+      const tree = deck.tree(change.path), done = tree === undefined ? undefined : applyParagraph(tree, change)
+      if (done === undefined) return []
+      deck.putTree(change.path, done.tree)
+      return [done.back]
+    }
     case 'partXml': {
       const tree = deck.tree(change.path)
       if (tree === undefined) return []
@@ -166,10 +175,16 @@ export function applyChanges(deck: Deck, all: DeckChanges): DeckChanges {
 }
 
 export function checkChanges(deck: DeckReader, all: DeckChanges): Refusal<'deleted'> | undefined {
-  const newSlides = new Set<string>(), newShapes = new Set<string>()
+  const newSlides = new Set<string>(), newShapes = new Set<string>(), newParagraphs = new Set<string>()
   for (const change of all.changes) {
     if (change.kind === 'copyPart' && deck.part(change.from) === undefined) return refuse('deleted', 'What should be copied is no longer there')
     if (change.kind === 'chart') { const why = whyNotChartStep(deck, change.step); if (why !== undefined) return refuse('deleted', why.message); continue }
+    if (change.kind === 'noteParagraph') {
+      const tree = deck.tree(change.path), needs = change.xml === undefined || change.after === undefined ? [change.paragraph] : [change.paragraph, change.after]
+      if (tree === undefined || !needs.some((id) => id === 'start' || newParagraphs.has(id) || hasParagraph(tree, id))) return refuse('deleted', 'That paragraph of the notes is no longer there')
+      newParagraphs.add(change.paragraph)
+      continue
+    }
     if (change.kind === 'addSlide') { newSlides.add(change.entry.id); continue }
     if (change.kind === 'addShape') { for (const id of idsIn(readKept(change.xml))) newShapes.add(id) }
     if (!('slide' in change)) continue
@@ -199,6 +214,17 @@ function familyOf(deck: DeckReader, slide: SlideId, shape: ShapeId): readonly Sh
   const all = everyShape(deck.tree(deck.slide(slide)?.path ?? '')), whole = all.find((s) => s.id === shape)
   return [shape, ...all.filter((s) => whole !== undefined && s.groups.includes(whole.element)).map((s) => s.id)]
 }
+const leadsTo = (deck: DeckReader, after: Element, before: Element | undefined): readonly Touch[] => {
+  const known = new Set(before === undefined ? [] : referencesIn(before).map((r) => r.target))
+  return referencesIn(after).flatMap((r) => { const slide = r.external || known.has(r.target) || kindOfRelation(r.type) !== 'slide' ? undefined : deck.slides.find((s) => s.path === r.target); return slide === undefined ? [] : [{ uses: join(slide.id, 'shapes'), what: 'existence' as const }] })
+}
+function cellsGone(deck: DeckReader, { slide, shape, piece, xml }: Extract<DeckChange, { readonly kind: 'shapePiece' }>, before: Element | undefined): readonly Touch[] {
+  const after = piece !== 'table' || before === undefined ? undefined : tableIn(putPiece(before, piece, readKept(xml))), { comments, links, sources } = deck.margin
+  return after === undefined ? [] : [...comments, ...links, ...sources].flatMap(({ at }) => {
+    const cell = at.startsWith(`${slide}/${shape}/`) ? placeAt(deck, at)?.cell : undefined
+    return cell === undefined || cellPlace(after, cell) !== undefined ? [] : [{ writes: join(slide, shape, cell.row, cell.column), what: 'existence' as const }]
+  })
+}
 const holdersOf = (deck: DeckReader, path: string) => deck.slides.flatMap((slide) => [
   ...(deck.related(slide.path, 'notesSlide') === path ? [join(slide.id, 'notes')] : []), ...everyShape(deck.tree(slide.path)).filter((s) => s.element.name !== 'p:grpSp' && referencesIn(s.element).some((r) => r.target === path)).map((s) => join(slide.id, s.id, 'chart')),
 ])
@@ -207,10 +233,11 @@ function touchesOfOne(deck: DeckReader, change: DeckChange): readonly Touch[] {
     case 'title': return [{ writes: join('title'), what: 'content' }]
     case 'shapePiece': {
       const { piece, cell } = change, where = piece === 'all' ? join(change.slide, change.shape) : piece === 'cell' ? join(change.slide, change.shape, 'table', cell?.row, cell?.column) : join(change.slide, change.shape, piece)
-      return [{ writes: where, what: piece === 'position' || piece === 'look' ? 'format' : 'content' }]
+      const shape = shapeAt(deck.tree(deck.slide(change.slide)?.path ?? ''), change.shape)
+      return [{ writes: where, what: piece === 'position' || piece === 'look' ? 'format' : 'content' }, ...leadsTo(deck, readKept(change.xml), shape), ...cellsGone(deck, change, shape)]
     }
     case 'slidePiece': return [{ writes: join(change.slide, change.piece), what: 'format' }]
-    case 'addShape': return [{ uses: join(change.slide, 'shapes'), what: 'existence' }, ...(change.group === undefined ? [] : [{ uses: join(change.slide, change.group), what: 'existence' as const }]), ...seatTouches([change.slide], change), ...[boxOf(readKept(change.xml))].flatMap((box) => (box === undefined ? [] : [{ writes: join(change.slide, 'box', box), what: 'meaning' as const }]))]
+    case 'addShape': return [{ uses: join(change.slide, 'shapes'), what: 'existence' }, ...leadsTo(deck, readKept(change.xml), undefined), ...(change.group === undefined ? [] : [{ uses: join(change.slide, change.group), what: 'existence' as const }]), ...seatTouches([change.slide], change), ...[boxOf(readKept(change.xml))].flatMap((box) => (box === undefined ? [] : [{ writes: join(change.slide, 'box', box), what: 'meaning' as const }]))]
     case 'removeShape': return familyOf(deck, change.slide, change.shape).map((id) => ({ writes: join(change.slide, id), what: 'existence' }))
     case 'moveShape': return [{ writes: join(change.slide, change.shape, 'order'), what: 'format' }, ...(change.group === undefined ? [] : [{ uses: join(change.slide, change.group), what: 'existence' as const }]), ...seatTouches([change.slide], change)]
     case 'addSlide': return [{ writes: join(change.entry.id), what: 'existence' }, ...(change.entry.section === undefined ? [] : [{ uses: join('sections'), what: 'content' as const }]), ...seatTouches([], change)]
@@ -218,6 +245,7 @@ function touchesOfOne(deck: DeckReader, change: DeckChange): readonly Touch[] {
     case 'moveSlide': return [{ writes: join(change.slide, 'order'), what: 'format' }, ...seatTouches([], change)]
     case 'setSections': return [{ writes: join('sections'), what: 'content' }]
     case 'relate': return [{ writes: join('part', change.path), what: 'content' }, ...(change.target === undefined ? [] : [{ uses: join('part', change.target), what: 'existence' as const }])]
+    case 'noteParagraph': return deck.slides.filter((s) => deck.related(s.path, 'notesSlide') === change.path).flatMap((s) => paragraphTouches(s.id, deck.tree(change.path), change))
     case 'partXml': return [{ writes: join('part', change.path), what: 'content' }]
     case 'chart': return []
     case 'link': case 'source': return [{ writes: join(change.id), what: 'content' }]

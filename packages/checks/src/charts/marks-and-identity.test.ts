@@ -37,6 +37,13 @@ describe('marks, links and series keep to what they belong to', () => {
       }
     }
   })
+  it('H08 S04 keeps the points that two authors marked at once, also when the rows have changed places before', () => {
+    const base = chartIn.deck()
+    base.run('setChartData', { data: { labels: ['c', 'a', 'b'], series: [{ name: 'A', values: [30, 10, 20] }] } })
+    base.run('setSeries', mark('c'))
+    const all = ['a', 'b'].map((point) => base.twin().run('setSeries', mark(point)).recorded), ends = [all, all.toReversed()].map((order) => { const work = base.twin(); return [...order.map((r) => work.also(r)), marks(work)] })
+    expect(ends).toEqual([0, 1].map(() => [undefined, undefined, ['0 colour label', '1 colour label', '2 colour label']]))
+  })
   it('H16 keeps a mark with its row when another person puts a row above it on the sheet', () => {
     const base = chartIn.sheet(), mine = base.twin().run('setSeries', mark('b')).recorded, theirs = base.twin().run('insertRows', { before: 'Sheet1!2', count: 1 }).recorded, work = base.twin()
     expect([work.also(theirs), work.also(mine), marks(work)]).toEqual([undefined, undefined, [`${work.says().rows.findIndex((r) => r[0] === 'b')} colour label`]])

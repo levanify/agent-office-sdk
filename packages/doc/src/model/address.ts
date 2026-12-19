@@ -113,7 +113,7 @@ export function addressOf(doc: DocReader, anchor: UserText): string | undefined 
   const where = describe(doc, spot.block, e)
   if (spot.drawing !== undefined) { const all = picturesOf(doc), mine = all.find((p) => p.block === spot.block && p.number === spot.drawing); return mine === undefined ? undefined : `${mine.chart ? 'chart' : 'picture'} ${all.filter((p) => p.chart === mine.chart).indexOf(mine) + 1}` }
   if (spot.inside?.startsWith('l_') === true) return `${where}/link ${linksIn(e).indexOf(spot.inside) + 1}`
-  if (spot.inside !== undefined) return [...everyElement(e)].some((x) => x.attributes['w:val'] === `office:${spot.inside}` || ((x.name === 'w:commentRangeStart' || x.name === 'w:commentReference') && `c${x.attributes['w:id']}` === spot.inside)) ? where : undefined
+  if (spot.inside !== undefined) return /^c-?\d/.test(spot.inside) || [...everyElement(e)].some((x) => x.attributes['w:val'] === `office:${spot.inside}`) ? where : undefined
   const words = spot.words, has = words === undefined || e.name !== 'w:p' ? undefined : doc.inline(e).text
   if (words === undefined || has === undefined || markOf(has) !== words.was) return where
   const said = has.slice(words.from, words.to)

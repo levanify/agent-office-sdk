@@ -45,9 +45,9 @@ export class Trials {
   }
   table(owner: CellNode, unlimited: boolean): Block | undefined {
     const { cells, desk, ripple, standing } = this.#workings, plan = planOf(cells, ripple, owner), tried = new Map<string, Range>(), asked = new Set<BesideCells>()
-    if (plan === undefined || !unlimited && !isWorkable(plan)) { standing.tried(owner, untold); return undefined }
+    if (plan === undefined || !unlimited && !isWorkable(plan)) { standing.tried(owner, untold()); return undefined }
     const { by, rows, columns, across, down, corner } = plan, axes = by === 'both' ? [...across, ...down] : by === 'row' ? across : down
-    if (axes.some((n) => n !== undefined && (!n.usable || plan.reached.includes(n)))) { standing.tried(owner, untold); return undefined }
+    if (axes.some((n) => n !== undefined && (!n.usable || plan.reached.includes(n)))) { standing.tried(owner, untold()); return undefined }
     const values = new Map<number, Scalar>(), at = (r: number, c: number): number => r * columns + c
     const read = (node: CellNode | undefined, r: number, c: number): boolean => { values.set(at(r, c), node?.value ?? null); return node?.usable !== false }
     const line = by === 'row' ? down : across, results = (by === 'both' ? [corner] : line).flatMap((n) => n ?? [])

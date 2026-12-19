@@ -1,12 +1,13 @@
 import type { Comment } from '@office/draw'
 import { bytesOfText, childrenOf, element, withAttributes, withChildren, writeXml, type Element, type Node } from '@office/ooxml'
+import { placesOfComments } from '../model/comment-marks.ts'
 import type { DocReader } from '../model/doc.ts'
 import { hashOf } from '../model/ids.ts'
 import { textNode } from '../model/inline-tree.ts'
 import { rangeOf, type Mark } from '../model/marks.ts'
 import { contentTypes, declared, relationTypes, type Part } from '../model/parts.ts'
 import { withNamespaces } from './namespaces.ts'
-import { commentsIn, numberOfComment, placesOfComments, textOfComment, treeOfRelated } from './read-comments.ts'
+import { commentsIn, numberOfComment, textOfComment, treeOfRelated } from './read-comments.ts'
 
 export interface WrittenComments { readonly kind: 'same' | 'none' | 'new'; readonly comments?: Part; readonly extended?: Part; readonly marks: readonly Mark[]; readonly gone: ReadonlySet<string> }
 const told = (list: readonly Comment[]): string => JSON.stringify(list.map(({ at: _at, from: _from, ...rest }) => rest))

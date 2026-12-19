@@ -28,7 +28,7 @@ function aimAt(doc: DocReader, to: string, show: z.infer<typeof shows> | undefin
     const after = /^[\s:.–-]*/.exec(text.slice(caption.label.to))?.[0].length ?? 0, part = show === 'whole' ? reach : show === 'text' ? { from: caption.label.to + after, to: reach.to } : caption.label
     return part.to <= part.from ? refuse('invalid', 'That caption has no text. Show its number') : { id, ...part, code: 'REF', switches: '\\h', shown: drawnWords(doc, p, part.from, part.to) }
   }
-  if (show === 'number') return label === '' ? refuse('invalid', `${to} has no number. Show its text or its page`) : { id, ...reach, code: 'REF', switches: '\\r \\h', shown: label.replace(/\.$/, '') }
+  if (show === 'number') return label === '' ? refuse('invalid', `${to} has no number. Show its text or its page`) : { id, ...reach, code: 'REF', switches: '\\n \\h', shown: label.replace(/\.$/, '') }
   return { id, ...reach, code: 'REF', switches: '\\h', shown: drawnWords(doc, p) }
 }
 export const addReference = defineEdit<DocReader, Doc>()({

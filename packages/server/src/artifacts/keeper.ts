@@ -6,6 +6,7 @@ import { change as changes } from '../store/change.ts'
 import { draftFile, type DraftFile } from '../store/draft-file.ts'
 import { person } from '../store/person.ts'
 import { snapshot } from '../store/snapshot.ts'
+import { sharing } from '../store/together/sharing.ts'
 import { isClash, type Entered, type FileStore, type Transaction } from '../store/together/transaction.ts'
 import { changeFrom, HeldFile, nameOfFile, type FileKey } from './held.ts'
 import type { Registry, Served } from './open-file.ts'
@@ -22,9 +23,10 @@ export interface World {
   readonly right: RightToChange
 }
 export type How = 'save' | 'source' | 'look'
-export interface Wanted { readonly artifact: string; readonly branch: string; readonly how: How }
+export interface Wanted { readonly artifact: string; readonly branch: string; readonly how: How; readonly agreedBy?: string | undefined }
 export interface About { readonly row: Artifact; readonly role: Role | undefined; readonly type: Served; readonly draft: DraftFile | undefined }
-export interface Opened extends About { readonly held: HeldFile }
+export interface Agreed { readonly id: string; readonly name: string }
+export interface Opened extends About { readonly held: HeldFile; readonly agreed?: Agreed | undefined }
 export interface Gathered<K extends TaskName> { readonly takes: Tasks[K]['takes']; readonly revision: number }
 export interface Apart<K extends TaskName> { readonly made: Tasks[K]['gives']; readonly revision: number }
 export interface Asking { readonly organisation: string; readonly who: Entered | undefined }
@@ -77,7 +79,7 @@ const nameOf = ({ artifact: id, branch }: Pick<Wanted, 'artifact' | 'branch'>): 
 
 const joined = (wanted: readonly Wanted[]): readonly Wanted[] => {
   const all = new Map<string, Wanted>()
-  for (const w of wanted) all.set(nameOf(w), { ...w, how: strongest(all.get(nameOf(w))?.how ?? 'look', w.how) })
+  for (const w of wanted) all.set(nameOf(w), { ...w, how: strongest(all.get(nameOf(w))?.how ?? 'look', w.how), agreedBy: w.agreedBy ?? all.get(nameOf(w))?.agreedBy })
   return [...all.values()]
 }
 
@@ -149,7 +151,7 @@ export class Keeper {
   async #visible(open: Opener, wanted: readonly Wanted[]): Promise<readonly string[]> {
     const roles = new Map<string, number | null>()
     const isSystem = await open(async (tx, { who }) => { for (const { artifact: id } of wanted) roles.set(id, (await tx.one(artifact.one, { id }))?.role ?? null); return who === undefined })
-    return [...new Set(wanted.filter((w) => isSystem || roles.get(w.artifact) !== null).map(nameOf))].sort()
+    return [...new Set(wanted.filter((w) => isSystem || w.agreedBy !== undefined || roles.get(w.artifact) !== null).map(nameOf))].sort()
   }
   async #queue(names: readonly string[]): Promise<() => void> {
     const releases: (() => void)[] = []
@@ -166,12 +168,14 @@ export class Keeper {
   async #prepare(tx: Transaction, asking: Asking, wanted: readonly Wanted[], queued: ReadonlySet<string>, apart: WorkedOut, keep: { readonly did: (saved: Saved) => void; readonly later: (go: () => void) => void }): Promise<Work> {
     const files = new Map<string, Opened>(), covered: string[] = [], hows = new Map<string, How>(), asked = new Map(wanted.map((w) => [nameOf(w), w])), everything = asking.who === undefined
     for (const w of wanted) hows.set(w.artifact, strongest(hows.get(w.artifact) ?? 'look', w.branch === 'main' || w.how === 'look' ? w.how : 'source'))
-    const shut = new Set<string>()
-    for (const [id, how] of [...hows].sort(([a], [b]) => (a < b ? -1 : 1))) if (how !== 'look' && await tx.tell(how === 'save' ? artifact.hold : artifact.keepStill, { id, everything }) === 0) shut.add(id)
+    const shut = new Set<string>(), agreedBy = new Map(wanted.flatMap((w) => (w.agreedBy === undefined ? [] : [[w.artifact, w.agreedBy] as const])))
+    for (const [id, how] of [...hows].sort(([a], [b]) => (a < b ? -1 : 1))) if (how !== 'look' && await tx.tell(how === 'save' ? artifact.hold : artifact.keepStill, { id, everything: everything || agreedBy.has(id) }) === 0) shut.add(id)
     for (const [name, { artifact: id, branch }] of [...asked].sort(([a], [b]) => (a < b ? -1 : 1))) {
       const row = shut.has(id) || !queued.has(name) ? undefined : await tx.one(artifact.one, { id })
-      if (row === undefined || (!everything && row.role === null)) continue
-      const opened = await this.#sync(tx, asking.organisation, row, branch)
+      if (row === undefined) continue
+      const who = agreedBy.get(id), agreed = who === undefined ? undefined : (await tx.all(sharing.readers, { artifact: id })).find((r) => r.id === who)
+      if (!everything && row.role === null && agreed === undefined) continue
+      const opened = await this.#sync(tx, asking.organisation, row, branch, agreed)
       if (opened === undefined) continue
       files.set(name, opened)
       if (asked.get(name)?.how === 'save') covered.push(`${name}@${row.moved_in}@${opened.held.revision}`)
@@ -217,7 +221,7 @@ export class Keeper {
     if (type === undefined) throw new Error(`This server does not know the type ${row.type}`)
     return type
   }
-  async #sync(tx: Transaction, organisation: string, row: Artifact, branch: string): Promise<Opened | undefined> {
+  async #sync(tx: Transaction, organisation: string, row: Artifact, branch: string, agreed?: Agreed & { readonly role: number }): Promise<Opened | undefined> {
     const key: FileKey = { organisation, artifact: row.id, branch }, name = nameOfFile(key), type = this.#type(row)
     const draft = branch === 'main' ? undefined : await tx.one(draftFile.one, { draft: branch, artifact: row.id })
     if (branch !== 'main' && draft === undefined) return undefined
@@ -234,7 +238,7 @@ export class Keeper {
     if (missed.length > 0) this.#open.set(name, held)
     if (held.revision !== target) { this.#open.delete(name); throw new Error(`The history of ${row.id} has a gap`) }
     held.use(this.world.now().getTime())
-    return { row, role: roleFrom(row.role), held, type, draft }
+    return { row, role: roleFrom(agreed?.role ?? row.role), held, type, draft, agreed }
   }
   async #version(tx: Transaction, key: FileKey, type: Served, draft: DraftFile | undefined, revision: number): Promise<HeldFile> {
     if (draft !== undefined) {
@@ -262,7 +266,7 @@ class Again extends Error {}
 type Results = { readonly [K in TaskName]: Map<string, Apart<K> | Refusal> }
 class WorkedOut {
   readonly #workshop: Workshop
-  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), countPages: new Map(), comeBack: new Map(), calculate: new Map() }
+  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), view: new Map(), countPages: new Map(), comeBack: new Map(), calculate: new Map() }
   constructor(workshop: Workshop) { this.#workshop = workshop }
   done<K extends TaskName>(name: K, which: string): Apart<K> | Refusal | undefined { return this.#results[name].get(which) }
   async of<K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>, whose: readonly string[]): Promise<Apart<K> | Refusal> {

@@ -4,25 +4,36 @@ import { picturesIn, type Picture } from '../model/address.ts'
 import type { DocReader } from '../model/doc.ts'
 import { paragraphsIn, rowsOf } from '../model/flow.ts'
 import type { BlockId } from '../model/ids.ts'
+import type { LiveField } from '../model/page-fields.ts'
 import { columnCount, seatsOf } from '../model/table-grid.ts'
 import { idOf } from '../model/tree.ts'
 
 export const wordsIn = (text: string): string => text.replaceAll('\uFFFC', '').trim()
 export const shorter = (text: string, most = 120): string => { const line = text.replaceAll('\uFFFC', '').replace(/\s+/g, ' ').trim(); return line.length > most ? `${line.slice(0, most)}...` : line }
-export const textOfParagraph = (doc: DocReader, p: Element): string => doc.inline(p).text.replaceAll('\v', '\n')
-export const textInside = (doc: DocReader, holder: Element): string => [...paragraphsIn(elementsOf(holder))].map((p) => textOfParagraph(doc, p)).join('\n')
-export function tableRows(doc: DocReader, table: Element): readonly (readonly string[])[] {
+export function textOfParagraph(doc: DocReader, p: Element, live?: LiveField): string {
+  const { text, pieces } = doc.inline(p)
+  if (live === undefined || !doc.holds(p).fields) return text.replaceAll('\v', '\n')
+  const whole = new Map<Element, string>()
+  for (const x of pieces) if (x.field !== undefined && x.deleted === undefined) whole.set(x.field.start, (whole.get(x.field.start) ?? '') + x.text)
+  const shown = pieces.map((x, i) => {
+    const now = x.deleted !== undefined || x.field === undefined ? undefined : live(x.field, whole.get(x.field.start) ?? '')
+    return x.deleted !== undefined ? '' : now === undefined ? x.text : x.field?.start === pieces[i - 1]?.field?.start ? '' : now
+  })
+  return shown.join('').replaceAll('\v', '\n')
+}
+export const textInside = (doc: DocReader, holder: Element, live?: LiveField): string => [...paragraphsIn(elementsOf(holder))].map((p) => textOfParagraph(doc, p, live)).join('\n')
+export function tableRows(doc: DocReader, table: Element, live?: LiveField): readonly (readonly string[])[] {
   const wide = columnCount(table)
   return rowsOf(table).map((row, i) => {
     const line = Array.from({ length: wide }, () => '')
-    for (const s of seatsOf(row, i)) if (s.merge !== 'goes-on') line[s.column] = textInside(doc, s.cell)
+    for (const s of seatsOf(row, i)) if (s.merge !== 'goes-on') line[s.column] = textInside(doc, s.cell, live)
     return line
   })
 }
 const oneLine = (text: string): string => text.replace(/\n+/g, ' ')
-export function textOfBlock(doc: DocReader, e: Element): string {
-  if (e.name === 'w:p') return textOfParagraph(doc, e)
-  return e.name === 'w:tbl' ? tableRows(doc, e).map((row) => row.map(oneLine).join(' | ')).join('\n') : textInside(doc, e)
+export function textOfBlock(doc: DocReader, e: Element, live?: LiveField): string {
+  if (e.name === 'w:p') return textOfParagraph(doc, e, live)
+  return e.name === 'w:tbl' ? tableRows(doc, e, live).map((row) => row.map(oneLine).join(' | ')).join('\n') : textInside(doc, e, live)
 }
 export function kindOfParagraph(doc: DocReader, id: BlockId, p: Element): string {
   const { outline } = doc.formatting.paragraph(p), label = doc.label(id)

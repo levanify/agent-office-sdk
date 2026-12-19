@@ -33,7 +33,8 @@ export class LocalCopy<Reader, Writer extends Reader> {
   #results(): Waiting['results'] { return this.#file.behind ? 'behind' : 'same' }
   #wait(recorded: Recorded | Attempt, changeId: string, says: string, since: number): Waiting | Attempt {
     if ('refusal' in recorded) return recorded
-    const waiting = { turn: ++this.#turn, base: Math.min(since, this.#revision), changeId, recorded, says, results: this.#results() }
+    const under = this.#waiting.filter((w) => this.#file.clashes(recorded.touched, w.recorded.touched)), base = Math.min(since, this.#revision, ...under.map((w) => w.base))
+    const waiting = { turn: ++this.#turn, base, changeId, recorded, says, results: this.#results() }
     this.#waiting = [...this.#waiting, waiting]
     this.#version++
     return waiting

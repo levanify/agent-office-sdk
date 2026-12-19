@@ -67,7 +67,8 @@ export function tried(type: Served, { before, ours, theirs }: Pair, random: Rand
   for (const key of new Set([old, mine, its, now].flatMap((m) => [...m?.keys() ?? []]))) {
     const [b, m, d, r] = [old, mine, its, now].map((map) => map?.get(key)), spots = [m?.at, d?.at, b?.at, r?.at, ...[alone, branch].map(({ held }) => held.file.shownAt(key))], over = outcome.answers.filter((a) => spots.some((at) => covers(a, at)))
     const told = `${over.length === 0 ? 'nobody was told' : 'told otherwise'}, ${r?.at ?? m?.at ?? d?.at ?? key}: before ${b?.content ?? 'nothing'}, main ${m?.content ?? 'nothing'}, draft ${d?.content ?? 'nothing'}, merged ${r?.content ?? 'nothing'}`
-    if (!wantedAt(over, { b, m, d, r }).includes(r?.content)) faults.push(told)
+    const isMovedAway = b === undefined && m === undefined && r === undefined && [...old ?? []].some(([was, { content }]) => content === d?.content && mine?.has(was) === false)
+    if (!isMovedAway && !wantedAt(over, { b, m, d, r }).includes(r?.content)) faults.push(told)
     const isNew = [b, m, d].every((side) => side !== undefined && !isNear(side.value, r?.value)) && ![m, d].some((side) => isNear(side?.value, b?.value))
     if (r?.isFormula === true && isNew && over.length === 0) faults.push(`nobody saw what both come to, ${told}, with the results ${[b, m, d, r].map((s) => String(s?.value)).join(', ')}`)
   }

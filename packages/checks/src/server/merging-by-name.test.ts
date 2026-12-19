@@ -12,7 +12,7 @@ describe('the cases of a merge that have a name', () => {
   beforeAll(async () => { files = await openFiles(); ({ boss, mia } = files) }, 60_000)
   afterAll(async () => { await files.close() }, 60_000)
   const start = (title: string): Promise<string> => sheetWith(boss, title, model, files.acme.shared)
-  const drafts = async (who: Caller, id: string, edits: readonly unknown[]): Promise<string> => idIn(good(await who.tryEdit(id, edits, { draft: 'new' })), 'draft')
+  const drafts = async (who: Caller, id: string, edits: readonly Readonly<Record<string, unknown>>[]): Promise<string> => idIn(good(await who.tryEdit(id, edits, { draft: 'new' })), 'draft')
   const asked = async (id: string, draft: string): Promise<readonly Clash[]> => { expect(await merges(boss, id, draft)).toMatchObject({ status: 'needs_review' }); return clashesIn(boss, id, draft) }
   const at = (clashes: readonly Clash[], place: string): readonly Clash[] => clashes.filter((c) => c.place.split(', ').includes(`Sheet1!${place}`))
   const decide = (draft: string, clashes: readonly Clash[], choose: (clash: Clash) => string) => boss.do('decide', { id: draft, decisions: clashes.map((c) => ({ item: c.item, choice: choose(c) })) })
@@ -33,7 +33,7 @@ describe('the cases of a merge that have a name', () => {
     await mia.edit(id, [set('B2', [0])])
     const clashes = await asked(id, draft)
     expect(at(clashes, 'D2').map((c) => c.merged)).toContainEqual(expect.objectContaining({ error: '#DIV/0!' }))
-    expect(await cellsIn(mia, id, 'Sheet1!B2:D2')).toEqual([[0, 12]])
+    expect(await cellsIn(mia, id, 'Sheet1!B2:D2')).toEqual([[0, 12, null]])
   })
   it('E14 looks again when the file, or the draft, moves on during the review', async () => {
     const id = await start('Moves on'), draft = await drafts(boss, id, [set('B2', [11])])

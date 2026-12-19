@@ -28,7 +28,7 @@ function Review({ file, shown, onChanged }: { readonly file: string; readonly sh
     work.run(async () => {
       await finished(file)
       const done = await papers.merge(file, shown.id, shown.fileRevision, false)
-      if (done.status !== 'needs_review') follow(done, () => { say(done.status === 'closed' ? 'The file stays as it is, and its history says who decided that' : 'The draft is in the file now'); office.open(file) }); else { say('There is more to look at before the draft can go in'); await onChanged() }
+      if (done.status !== 'needs_review') follow(done, () => { say(done.status === 'closed' ? 'The file stays as it is, and its history says who decided that' : 'The draft is in the file now'); office.open(file) }); else { say(done.notes[0] ?? 'There is more to look at before the draft can go in'); await onChanged() }
     })
   }
   const hand = (isOn: boolean): void => { work.run(async () => { await papers.letAgentDecide(shown.id, isOn); await onChanged() }) }
@@ -39,6 +39,7 @@ function Review({ file, shown, onChanged }: { readonly file: string; readonly sh
     <Wrong failure={work.failure} />
     {handedOver !== undefined ? <div className="ao-handed" role="status"><Icon name="robot" /><p><b>Handed to the agent by {handedOver.by}.</b> It decides each open place of this merge and says why. You can change what it decides until the draft goes in.</p><Press says="Take it back" look="plain" off={work.busy} onPress={() => { hand(false) }} /></div>
       : shown.mayDecide && left.length > 0 ? <div className="ao-handed"><Icon name="robot" /><p>An agent that you ask about this review can choose between the two sides for you, for this merge only.</p><Press says="Let the agent decide" look="plain" off={work.busy} onPress={() => { hand(true) }} /></div> : null}
+    {shown.notes.map((note) => <p key={note}>{note}</p>)}
     {shown.alsoIn.map((other) => <p key={other.id}>{other.open === 1 ? 'One more place needs' : `${other.open} more places need`} a decision in <button type="button" className="ao-place" onClick={() => { office.show({ at: 'review', file: other.id, draft: shown.id }) }}>{other.title}</button></p>)}
     {places.length === 0 ? <Nothing title="No clashes" /> : <>
       {isOver ? null : <div className="ao-chosen"><label className="ao-check"><input type="checkbox" checked={chosen.length === places.length} onChange={() => { setPicked(new Set(chosen.length === places.length ? [] : places.map((one) => one.place))) }} /><span>{chosen.length === 0 ? 'Choose several' : `${chosen.length} chosen`}</span></label>

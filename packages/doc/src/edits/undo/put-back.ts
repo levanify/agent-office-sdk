@@ -1,6 +1,7 @@
 import { defineInverse, undoWith, type Inverse } from '@office/core'
-import { applySteps, checkSteps, touchesOf } from '../../model/apply-steps.ts'
+import { applySteps, checkSteps } from '../../model/apply-steps.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
+import { touchesOf } from '../../model/step-touches.ts'
 import { Steps } from '../../model/steps.ts'
 
 export const putBack: Inverse<DocReader, Doc, 'putBack', Steps> = defineInverse<DocReader, Doc>()({

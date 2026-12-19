@@ -149,7 +149,8 @@ A restore opens first for us alone. A script goes through the list, reports ever
 - **Plans and limits.** The numbers of a plan stand in the table `plan`: files, people, agent work a day, requests. No number means no limit, and a server without plans has none. The daily amount of agent work starts anew at 00:00 UTC.
 - **The end of a trial.** Read-only for 90 days, two letters in that time, then locked for 30 days, then deleted. The first day of the 30 is after the 90. If the payment company does not answer, nothing happens and the server asks again. The server sends no email itself: whoever starts it hands in a way to send the letters. Without one, nobody is locked out, because nobody could have been told.
 - **The payment company is an interface with two questions:** what is this customer's plan now, and close what is open. No company is connected yet. The tests use a pretend one.
-- **Deleting.** An administrator does it on the page `/organisation/delete` by typing the name. For 30 days every administrator can bring it back on the page for signing in.
+- **Deleting.** An administrator does it on the page `/organisation/delete` by typing the name. For 30 days every administrator can bring it back on the page for signing in, or where the app asks people to sign in.
+- **In the app.** Administrators see the plan and what is used of it in Settings, at "This organisation", with the way to both pages. Everybody sees one line at the top when a plan has ended or a move was asked for, with the date and the names of administrators. While nothing can be changed, the app does not offer it. Who comes back to a closed organisation reads who closed it, when, and until when it can be brought back.
 
 **What is left after deleting.** No row and no stored file holds the organisation any more. Two things stay. The list outside the database keeps its ID, the date and the word "deleted", and no name. And backups that were made before still hold everything until they are deleted themselves, at the latest after their normal time. If one of them is put back, the server reads the list when it starts, and deletes the organisation again before anybody gets in. So the list has to survive a restore: put the newest one back, and not the one from the backup.
 
@@ -157,7 +158,7 @@ A restore opens first for us alone. A script goes through the list, reports ever
 
 - A connection to a real payment company, with the pages for paying and the address for its messages.
 - Everything in one download. The letters link to the app, where files are downloaded one by one.
-- Telling the other administrators when one of them deletes the organisation.
+- A message to the other administrators when one of them deletes the organisation. They read it in the app, when they open it.
 
 ## Moving between the ways
 
@@ -178,13 +179,13 @@ A restore opens first for us alone. A script goes through the list, reports ever
 | Step | Where | What |
 | --- | --- | --- |
 | 1 | New server | `move code` shows the code of this server. It is a public key |
-| 2 | Old server | An administrator puts the code in on the page `/organisation/move`. From then on everybody sees a note that says when the move is, and that whoever runs the new server can reach everything. If there are restricted files, 7 days have to pass |
+| 2 | Old server | An administrator puts the code in on the page `/organisation/move`, which Settings links to. From then on everybody sees a note that says when the move is, and that whoever runs the new server can reach everything. If there are restricted files, 7 days have to pass |
 | 3 | Old server | `move out` closes the organisation for everybody, waits for what is being saved, and writes two files: the archive and its keys. The keys open only with the private key of the new server |
 | 4 | New server | `move in` writes a list of the people. An administrator fills in with which address each one signs in here, or nobody. The second `move in` reads everything in one go, compares it with the archive, and shows a receipt. The organisation is still closed |
 | 5 | Old server | `move finish` with the receipt writes "moved" to the list outside, closes the organisation for good, and only then shows the opening code |
 | 6 | New server | `move open` with that code lets people in. Each one gets a link of their own, which works only for their address |
 
-Until step 5, `move stay` opens the old side again, and `move forget` removes what the new one has read. Each step can be called again if a server stops in the middle.
+Until step 5, `move stay` opens the old side again, and `move forget` removes what the new one has read. Each step can be called again if a server stops in the middle. [Run it yourself](guide/run-it.md#move-an-organisation-here-or-away) has every command, one after the other.
 
 **What comes along:** files with their whole history, folders, the bin, workspaces, people, teams, sharing, drafts and reviews, source files. **What does not:** keys, sessions, connected agents, open invitations, approvals that wait, links for uploads and downloads, the plan, and jobs.
 

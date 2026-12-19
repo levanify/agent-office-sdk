@@ -29,6 +29,7 @@ function axisFaults(name: string, axis: ReadAxis, limits: Limits, seen: readonly
   const step = last.value / (last.line - first.line) - first.value / (last.line - first.line)
   if (!isRound(step)) wrong.push(`${name}: the step ${step} is not round`)
   if (limits.least === undefined && Math.abs(first.value / step - Math.round(first.value / step)) > 1e-4 && first.value > -1e308) wrong.push(`${name}: ${first.value} is not a whole number of steps of ${step}`)
+  if (most - least < 1e-290 && most !== least) return wrong
   if (lines.length > 12) wrong.push(`${name}: ${lines.length} lines`)
   if (length >= 150 && lines.length < 3 && limits.least === undefined && limits.most === undefined) wrong.push(`${name}: only ${lines.length} lines on ${Math.round(length)} points`)
   if (length >= 150 && !isPercent && limits.least === undefined && limits.most === undefined && Number.isFinite(span) && most - least > Math.abs(most) * 1e-6 && most / 4 - Math.min(0, least) / 4 < span / 4 * 0.4) wrong.push(`${name}: ${least} to ${most} fills little of ${scale.low} to ${scale.high}`)
@@ -145,7 +146,7 @@ function measuredFaults(d: Drawing, seen: Seen, frame: Frame, share: number): { 
   wrong.push(...axisFaults('y', yAxis, d.values, reach(parts, d.kind === 'line'), y, flat ? frame.width / 3 : frame.height, percent))
   if (!percent && d.kind !== 'line' && d.values.least === undefined && d.values.most === undefined && d.values.log === undefined && (y.low > Math.abs(y.high) * 1e-6 || y.high < -Math.abs(y.low) * 1e-6)) wrong.push(`the axis runs from ${y.low} to ${y.high}, without zero`)
   const all = d.series.map((_, i) => (bars ? barFaults(sheet, [i]) : areas ? areaFaults(sheet, i) : lineFaults('line', sheet, i, lineAt(i))))
-  const far = (t: DrawnText, at: Place, loose: number): boolean => (flat ? Math.abs(t.y - low - at.y) > loose + 1.5 : bars ? Math.abs(t.x - at.x) > loose + 1.5 : areas ? Math.abs(t.x - at.x) > 1.5 : !(Math.abs(t.y - low - at.y) < 3 && t.x > at.x && t.x - at.x < t.width / 2 + 8) && (Math.abs(t.y - at.y) > 12 || Math.abs(t.x - at.x) > t.width / 2 + 1))
+  const far = (t: DrawnText, at: Place, loose: number): boolean => (flat ? Math.abs(t.y - low - at.y) > loose + 1.5 : bars ? Math.abs(t.x - at.x) > loose + 1.5 : areas ? Math.abs(t.x - at.x) > 1.5 : (Math.abs(t.y - low - at.y) < 3 ? t.x <= at.x || t.x - at.x >= t.width / 2 + 8.5 : Math.abs(t.y - at.y) > 12 || Math.abs(t.x - at.x) > t.width / 2 + 1))
   return { wrong: [...wrong, ...all.flatMap((a) => a.wrong), ...((flat ? frame.height : frame.width) / d.rows < 5 ? [] : labelFaults(seen, all.flatMap((a) => a.marks), far))], measured: true }
 }
 
@@ -162,6 +163,8 @@ export function prove(seed: number, fonts: FontBook, change?: Partial<Drawing>):
   if (loose !== undefined && wrong.length === 0) wrong.push(`drawn outside the chart, and not cut off: ${loose.path.slice(0, 200)}`)
   const isBubble = d.kind === 'bubble', clip = seen.paths.find((p) => p.clip !== undefined)?.clip, frame = isBubble || d.kind === 'scatter' ? betweenLines(seen) : clip === undefined ? undefined : { x: clip.x + 1, y: clip.y + 1, width: clip.width - 2, height: clip.height - 2 }
   if (clip !== undefined && !isBubble && !(inside(clip, whole, 10) && inside({ x: clip.x + clip.width, y: clip.y + clip.height }, whole, 10))) wrong.push(`the plot stands outside the chart: ${JSON.stringify(clip)}`)
+  const solid = /(column|bar|area)$/.test(d.kind), own = new Set(d.series.map((_, i) => colourOf(i)))
+  if (hasOwnColours(d) && seen.paths.some((p) => p.clip === undefined && (own.has(p.fill === undefined ? p.stroke ?? '' : '') || (solid && own.has(p.fill ?? ''))))) wrong.push('a line, a bar or an area is not cut off at the edge of the plot')
   const closer = wrong.length > 0 || frame === undefined || !hasOwnColours(d) ? { wrong: [], measured: false } : measuredFaults(d, seen, frame, chart.spec.plot.kind === 'dots' ? chart.spec.plot.scale ?? 100 : 100)
   return { seed, said: about, wrong: [...wrong, ...closer.wrong], refused: undefined, measured: closer.measured }
 }

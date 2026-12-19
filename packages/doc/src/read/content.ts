@@ -5,6 +5,8 @@ import type { DocReader } from '../model/doc.ts'
 import { paragraphsIn, type Block } from '../model/flow.ts'
 import type { BlockId } from '../model/ids.ts'
 import { fieldName } from '../model/inline.ts'
+import { fieldSeats } from '../model/field-results.ts'
+import { livePages, type LiveField } from '../model/page-fields.ts'
 import { idOf } from '../model/tree.ts'
 import { kindOfBlock, pictureWords, tableRows, textInside, textOfBlock, wordsIn } from './block-words.ts'
 import type { PageNumbers } from './outline.ts'
@@ -23,44 +25,41 @@ function counting(doc: DocReader): Count {
 function pictureEntries(doc: DocReader, e: Element, count: Count): readonly TextEntry[] {
   return [...paragraphsIn([e])].flatMap((p) => { const id = idOf(p); return id === undefined ? [] : picturesIn(doc, p, id).map((x): TextEntry => ({ place: count(x), id: `${id}/d${x.number}`, kind: x.chart ? 'chart' : 'picture', text: pictureWords(doc, x) })) })
 }
-const entry = (doc: DocReader, place: string, id: BlockId, e: Element): TextEntry => ({ place, id, kind: kindOfBlock(doc, id, e), text: textOfBlock(doc, e) })
-function* ofBlocks(doc: DocReader, blocks: readonly Block[]): Generator<TextEntry> {
+const entry = (doc: DocReader, place: string, id: BlockId, e: Element, live?: LiveField): TextEntry => ({ place, id, kind: kindOfBlock(doc, id, e), text: textOfBlock(doc, e, live) })
+function* ofBlocks(doc: DocReader, blocks: readonly Block[], live?: LiveField): Generator<TextEntry> {
   const count = counting(doc)
-  for (const b of blocks) { const own = entry(doc, `${b.kind} ${b.number}`, b.id, b.element); if (wordsIn(own.text) !== '') yield own; yield* pictureEntries(doc, b.element, count) }
+  for (const b of blocks) { const own = entry(doc, `${b.kind} ${b.number}`, b.id, b.element, live); if (wordsIn(own.text) !== '') yield own; yield* pictureEntries(doc, b.element, count) }
 }
-const noteEntry = (doc: DocReader, place: string, id: BlockId, e: Element): TextEntry => { const own = entry(doc, place, id, e); return { ...own, text: own.text.trimStart() } }
-export function notesIn(doc: DocReader): readonly TextEntry[] {
+const noteEntry = (doc: DocReader, place: string, id: BlockId, e: Element, live?: LiveField): TextEntry => { const own = entry(doc, place, id, e, live); return { ...own, text: own.text.trimStart() } }
+export function notesIn(doc: DocReader, live?: LiveField): readonly TextEntry[] {
   const feet = footnotesIn(doc), ends = doc.story(doc.related('endnotes') ?? '')?.blocks ?? []
   return [
-    ...feet.flatMap((id, i) => { const note = doc.find(id); return note === undefined ? [] : [noteEntry(doc, `footnote ${i + 1}`, id, note)] }),
-    ...ends.flatMap((note) => { const id = idOf(note); return id === undefined || note.attributes['w:type'] !== undefined || wordsIn(textInside(doc, note)) === '' ? [] : [noteEntry(doc, id, id, note)] }),
+    ...feet.flatMap((id, i) => { const note = doc.find(id); return note === undefined ? [] : [noteEntry(doc, `footnote ${i + 1}`, id, note, live)] }),
+    ...ends.flatMap((note) => { const id = idOf(note); return id === undefined || note.attributes['w:type'] !== undefined || wordsIn(textInside(doc, note)) === '' ? [] : [noteEntry(doc, id, id, note, live)] }),
   ]
 }
-const total: ReadonlySet<string> = new Set(['NUMPAGES'])
-export const countsPages = (doc: DocReader): boolean => doc.stories.some((s) => isEdge(s.container) && [...paragraphsIn(s.blocks)].some((p) => doc.holds(p).fields && doc.inline(p).pieces.some((x) => x.field !== undefined && total.has(fieldName(x.field.code)))))
-function withTotal(doc: DocReader, block: Element, pages: PageNumbers | undefined): string {
-  if (pages === undefined || block.name !== 'w:p' || !doc.holds(block).fields) return textOfBlock(doc, block)
-  const { pieces } = doc.inline(block)
-  return pieces.map((x, i) => (x.deleted !== undefined ? '' : x.field === undefined || !total.has(fieldName(x.field.code)) ? x.text : x.field.start === pieces[i - 1]?.field?.start ? '' : String(pages.count))).join('').replaceAll('\v', '\n')
-}
+const paged: ReadonlySet<string> = new Set(['NUMPAGES', 'PAGEREF'])
+export const countsPages = (doc: DocReader): boolean => doc.stories.some((s) => s.blocks.some((b) => doc.holds(b).fields && [...paragraphsIn([b])].some((p) => doc.holds(p).fields && fieldSeats(p).some((f) => paged.has(fieldName(f.code))))))
+const liveIn = (doc: DocReader, pages: PageNumbers | undefined): LiveField | undefined => (pages === undefined ? undefined : livePages(doc, pages.numberOf, pages.count))
 const isEdge = (e: Element): boolean => e.name === 'w:hdr' || e.name === 'w:ftr'
-export function edgesIn(doc: DocReader, pages?: PageNumbers): readonly TextEntry[] {
-  return doc.stories.filter((s) => isEdge(s.container)).flatMap((s) => s.blocks.flatMap((b) => { const id = idOf(b), text = withTotal(doc, b, pages); return id === undefined || wordsIn(text) === '' ? [] : [{ place: id, id, kind: s.container.name === 'w:hdr' ? 'header' : 'footer', text }] }))
+export function edgesIn(doc: DocReader, live?: LiveField): readonly TextEntry[] {
+  return doc.stories.filter((s) => isEdge(s.container)).flatMap((s) => s.blocks.flatMap((b) => { const id = idOf(b), text = textOfBlock(doc, b, live); return id === undefined || wordsIn(text) === '' ? [] : [{ place: id, id, kind: s.container.name === 'w:hdr' ? 'header' : 'footer', text }] }))
 }
 export function* everyEntry(doc: DocReader, pages?: PageNumbers): Generator<TextEntry> {
-  yield* ofBlocks(doc, doc.blocks)
-  yield* notesIn(doc)
-  yield* edgesIn(doc, pages)
+  const live = liveIn(doc, pages)
+  yield* ofBlocks(doc, doc.blocks, live)
+  yield* notesIn(doc, live)
+  yield* edgesIn(doc, live)
 }
 
 export function contentOf(doc: DocReader, place: string | undefined, pages?: PageNumbers): Content | Refusal<'invalid'> {
   if (place === undefined) return { text: everyEntry(doc, pages) }
-  const at = reachOf(doc, place)
+  const at = reachOf(doc, place), live = liveIn(doc, pages)
   if (isRefusal(at)) return at
-  if (at.kind === 'blocks') return { text: ofBlocks(doc, at.blocks) }
-  const { id, element } = at, address = describe(doc, id, element), story = doc.storyOf(id), own = (element.name === 'w:footnote' || element.name === 'w:endnote' ? noteEntry : entry)(doc, address, id, element), text = [story !== undefined && isEdge(story.container) ? { ...own, text: withTotal(doc, element, pages) } : own, ...pictureEntries(doc, element, counting(doc))]
-  if (element.name === 'w:tbl') return { text, cells: tableRows(doc, element).map((row) => row.map(typed)), range: address }
+  if (at.kind === 'blocks') return { text: ofBlocks(doc, at.blocks, live) }
+  const { id, element } = at, address = describe(doc, id, element), own = (element.name === 'w:footnote' || element.name === 'w:endnote' ? noteEntry : entry)(doc, address, id, element, live), text = [own, ...pictureEntries(doc, element, counting(doc))]
+  if (element.name === 'w:tbl') return { text, cells: tableRows(doc, element, live).map((row) => row.map(typed)), range: address }
   if (element.name !== 'w:tc') return { text }
-  const inside = [...paragraphsIn(elementsOf(element))].flatMap((p) => { const own = idOf(p); return own === undefined ? [] : [entry(doc, describe(doc, own, p), own, p)] })
-  return { text: inside.length > 1 ? [...text, ...inside] : text, cells: [[typed(textInside(doc, element))]], range: address }
+  const inside = [...paragraphsIn(elementsOf(element))].flatMap((p) => { const own = idOf(p); return own === undefined ? [] : [entry(doc, describe(doc, own, p), own, p, live)] })
+  return { text: inside.length > 1 ? [...text, ...inside] : text, cells: [[typed(textInside(doc, element, live))]], range: address }
 }

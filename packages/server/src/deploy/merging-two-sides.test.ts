@@ -53,6 +53,7 @@ describe('a merge of two sides', () => {
     expect(wanted.map(([at = '']) => [at, valueAt(turned.main, at)])).toEqual(wanted)
     expect(isAsked ? turned.seen.length > 0 : shown(turned.seen, 2).length === 0).toBe(true)
   })
+  it.each([2178, 2388, 2429, 2581, 3233, 6276, 8459])('E09 tells what was once lost without a word, or shown at the place it has only after the merge, in pair %i', (seed) => { expect(faultIn(type, baseSheet(type), seed)).toBeUndefined() })
   it('E09 E14 changes nothing that nobody was told, in any order, and gives what a full calculation gives', () => {
     const before = baseSheet(type)
     expect(Array.from({ length: 150 }, (_, i) => faultIn(type, before, 20_000 + i)).filter((f) => f !== undefined)).toEqual([])

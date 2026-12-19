@@ -2,7 +2,7 @@ import { child, type Element } from '@office/ooxml'
 import { Numbering } from './numbering.ts'
 import { finishedParagraph, layeredParagraph, readParagraph, type ListPlace, type ParagraphFormat, type PartialParagraph } from './paragraph-format.ts'
 import { finishedRun, readRun, withStyleToggles, type PartialRun, type RunFormat } from './run-format.ts'
-import { StyleSheet, type StyleLayers } from './style-sheet.ts'
+import { StyleSheet, type StyleLayers, type TableLayer } from './style-sheet.ts'
 import { readTheme } from './theme.ts'
 import { valueOf } from './tree.ts'
 
@@ -14,6 +14,7 @@ export class Formatting {
   readonly #styles = new Map<string, PartialParagraph>()
   readonly #paragraphs = new WeakMap<Element, { readonly inside: StyleLayers; readonly format: ParagraphFormat }>()
   readonly #runs = new WeakMap<Element, PartialRun>()
+  readonly #inTables = new Map<string, StyleLayers>()
   constructor(styles: Element | undefined, numbers: Element | undefined, theme: Element | undefined) {
     this.sheet = new StyleSheet(styles, readTheme(theme))
     this.numbering = new Numbering(numbers, this.sheet)
@@ -53,6 +54,14 @@ export class Formatting {
   }
   mark(p: Element, inside: StyleLayers = noLayers): RunFormat { return finishedRun(this.markLayers(p, inside)) }
   markLayers(p: Element, inside: StyleLayers = noLayers): PartialRun { return this.runLayers(child(child(p, 'w:pPr'), 'w:rPr'), this.styleOf(p), inside) }
+
+  inTable(style: string | undefined, layers: readonly TableLayer[]): StyleLayers {
+    const key = `${style ?? ''}|${layers.map((l) => l.part).join()}`, known = this.#inTables.get(key)
+    if (known !== undefined) return known
+    const made = layers.reduce<StyleLayers>((under, l) => ({ paragraph: layeredParagraph(under.paragraph, l.paragraph), run: { ...under.run, ...l.run } }), { paragraph: {}, run: {} })
+    this.#inTables.set(key, made)
+    return made
+  }
 
   #own(properties: Element): PartialRun {
     const known = this.#runs.get(properties)

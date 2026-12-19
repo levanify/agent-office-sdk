@@ -190,7 +190,7 @@ dialog.ao-question:focus-visible { outline: none; }
 .ao-page h1 { margin: 0 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -.01em; } .ao-page p { margin: 0 0 8px; color: var(--ink-2); }
 .ao-page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
 .ao-page-buttons { display: flex; flex-wrap: wrap; gap: 8px; flex: none; } .ao-page > .ao-page-buttons, .ao-asked ~ .ao-page-buttons { margin: 20px 0; }
-.ao-part .ao-people > li:last-child { border-bottom: 0; }
+.ao-part .ao-people > li:last-child { border-bottom: 0; } .ao-part .ao-people + p { margin-top: 12px; }
 .ao-files-head + .ao-hint { margin-bottom: 14px; }
 .ao-part { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); } .ao-part h2 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
 .ao-to-copy { display: flex; align-items: center; gap: 8px; margin: 10px 0; } .ao-to-copy code { flex: 1; min-width: 0; padding: 7px 10px; border-radius: var(--radius-s); background: var(--desk); font: var(--mono); overflow-wrap: anywhere; user-select: all; }
@@ -206,11 +206,11 @@ button.ao-side:hover:not(:disabled) { border-color: var(--ink-3); } .ao-side[ari
 
 .ao-door { display: grid; place-items: center; height: 100%; overflow: auto; background: var(--desk); }
 .ao-door[data-over] { position: absolute; inset: 0; z-index: 6; background: rgb(243 244 247 / 86%); }
-.ao-ways { display: flex; flex-direction: column; gap: 8px; } .ao-ways a { color: inherit; text-decoration: none; }
+.ao-ways { display: flex; flex-direction: column; gap: 8px; } a.ao-press { color: inherit; text-decoration: none; }
 .ao-or { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--ink-3); } .ao-or::before, .ao-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .ao-sign-in { display: flex; flex-direction: column; gap: 14px; width: min(360px, calc(100% - 32px)); padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
 .ao-brand { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ink-3); } .ao-sign-in > .ao-press[data-look="quiet"] { color: var(--ink-2); }
-.ao-sign-in h1 { margin: 0; font-size: 18px; font-weight: 600; } .ao-sign-in .ao-choosing { height: auto; }
+.ao-sign-in h1 { margin: 0; font-size: 18px; font-weight: 600; } .ao-sign-in .ao-choosing { height: auto; } .ao-closed { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; } .ao-closed p { margin: 0; color: var(--ink-2); }
 .ao-sayings { position: absolute; bottom: 20px; left: 50%; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; transform: translateX(-50%); z-index: 5; }
 .ao-sayings li { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 16px; border-radius: var(--radius); background: var(--ink); color: #fff; box-shadow: var(--lift); } .ao-sayings .ao-press:hover:not(:disabled) { background: #2a2f3d; }
 .ao-card { display: inline-flex; align-items: center; gap: 12px; max-width: 320px; padding: 10px 14px 10px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); text-align: start; } .ao-card:hover { border-color: var(--line-2); background: var(--desk); }

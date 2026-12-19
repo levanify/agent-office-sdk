@@ -4,7 +4,7 @@ import { LastingFormula } from '../model/cell.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { fileTokens } from './formula-file.ts'
 import { areaOfBox, boxOfReference, moveReference, readReference, writeReference, writeSheetWords } from './formula-reference.ts'
-import { Unreadable, bindSheet, boundWords, tokensIn, type SheetWords, type Token } from './formula-tokens.ts'
+import { Unreadable, bindSheet, tokensIn, withoutBound, type SheetWords, type Token } from './formula-tokens.ts'
 import { tokensOf, treeFrom } from './formula-tree.ts'
 import { readStored, writeStored } from './formula-stored.ts'
 import { givesBlock } from './formula-shape.ts'
@@ -35,7 +35,7 @@ const withOwnSheet = <T extends Token & { readonly kind: 'word' }>(word: T, book
   const on = word.sheet === undefined || word.sheet.book !== undefined || word.sheet.last !== undefined ? undefined : sheetMeant(book, word.sheet.first)
   return on === undefined ? word : { ...word, sheet: { book: undefined, first: bindSheet(on.id), last: undefined } }
 }
-const shownWords = (text: string, book: WorkbookReader): string => text.replace(boundWords, (_, id: string, name: string) => { const on = book.sheets.find((s) => s.id === id); return on === undefined ? '#REF!' : `${writeSheetWords({ book: undefined, first: on.name, last: undefined })}${name}` })
+const shownWords = (text: string, book: WorkbookReader): string => withoutBound(text, (id, name) => { const on = book.sheets.find((s) => s.id === id); return on === undefined ? '#REF!' : `${writeSheetWords({ book: undefined, first: on.name, last: undefined })}${name}` })
 function settled(token: Token, where: Where): Token {
   if (token.kind === 'table') return { ...token, text: inTable(token), table: token.table === '' ? ownTable(where) : token.table }
   if (token.kind === 'word') return withOwnSheet(token, where.book)

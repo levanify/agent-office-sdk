@@ -1,5 +1,5 @@
 import type { Address, ArtifactId, ArtifactType, CameBack, CellReply, ChangesAsked, FileKind, LinkedRange, Place, Recorded, Refusal, Returning, Role, StoredEdit, WhatChanged } from '@office/core'
-import type { Pages, PictureCutter, SourceKind, TraceStep } from '@office/draw'
+import type { Pages, PictureCutter, SeenPart, SourceKind, TraceStep } from '@office/draw'
 
 export type ReadKind = 'outline' | 'content' | 'comments' | 'trace'
 export interface ReadAsk { readonly what: ReadKind; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
@@ -35,6 +35,7 @@ export interface ServedType<Reader, Writer extends Reader> {
   readonly read: (reader: Reader, ask: ReadAsk) => ReadPart | Refusal
   readonly searchEntries: (reader: Reader) => readonly SearchEntry[]
   readonly pages: (reader: Reader, place: string | undefined, title: string) => Pages | Refusal
+  readonly seen?: (reader: Reader, place: string | undefined) => SeenPart | Refusal
   readonly placeOf: (reader: Reader, address: string) => Place | undefined
   readonly shownAt: (reader: Reader, place: Place) => string | undefined
   readonly valueAt: (reader: Reader, address: string) => SourceValue | undefined

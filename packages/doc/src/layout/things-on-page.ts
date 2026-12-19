@@ -1,4 +1,4 @@
-import { caretAt, type Frame } from '@office/draw'
+import { caretAt, type Frame, type Wording } from '@office/draw'
 import { child } from '@office/ooxml'
 import type { BlockId } from '../model/ids.ts'
 import { textLayout, textsIn, type SeatedText } from './draw-strips.ts'
@@ -9,6 +9,7 @@ import type { DrawingName, Floating, PlacedStrip } from './strips.ts'
 
 export interface PageDrawn { readonly address: string; readonly block: BlockId; readonly number: string; readonly frame: Frame; readonly floating: boolean; readonly chart: boolean }
 export interface PageCell { readonly table: BlockId; readonly cell: BlockId; readonly row: number; readonly column: number; readonly columns: number; readonly frame: Frame; readonly repeated: boolean }
+export interface PageText { readonly block: BlockId; readonly frame: Frame; readonly wording: Wording }
 const allOn = ({ header, footer, body, notes }: PageParts): readonly PlacedStrip[] => [...header, ...footer, ...body, ...notes]
 
 export function frameOfFloat({ shape }: LaidPage, { strip, x, y, cell }: SeatedText, { anchor, width, height }: Floating): Frame {
@@ -40,3 +41,16 @@ export function cellsIn(placed: readonly PlacedStrip[], left = 0, top = 0): read
   })
 }
 export const cellsOfPage = (parts: PageParts): readonly PageCell[] => cellsIn(allOn(parts))
+const aligned: Readonly<Record<string, Wording['align']>> = { center: 'centre', right: 'right', justify: 'justify', distributed: 'justify' }
+function wordingOf({ text: { paragraph: { runs: [run], empty, align } } }: SeatedText['strip']): Wording {
+  return { size: run?.size ?? empty.size, bold: (run?.font ?? empty.font).bold, align: aligned[align] ?? 'left' }
+}
+export function textsOfPage({ shape }: LaidPage, parts: PageParts): readonly PageText[] {
+  const column = shape.columns.length > 1 ? shape.columns[0]?.width ?? 0 : shape.width - shape.left - shape.right, found = new Map<BlockId, PageText>()
+  for (const { strip, x, y, cell } of textsIn([...parts.body, ...parts.notes].filter((p) => p.repeated !== true))) {
+    if (strip.block === undefined || strip.height <= 0) continue
+    const right = cell === undefined ? x + column : 2 * cell.x + cell.width - x, left = x + strip.left, top = y + strip.room, before = found.get(strip.block), from = before?.frame.y ?? top
+    found.set(strip.block, { block: strip.block, wording: before?.wording ?? wordingOf(strip), frame: { x: before?.frame.x ?? left, y: from, width: before?.frame.width ?? Math.max(1, right - left), height: y + strip.height - from } })
+  }
+  return [...found.values()]
+}

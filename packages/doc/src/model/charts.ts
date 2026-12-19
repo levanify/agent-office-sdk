@@ -7,7 +7,7 @@ import type { Doc, DocReader } from './doc.ts'
 import { hashOf, readBlockId, type BlockId } from './ids.ts'
 import { roomAt } from './measures.ts'
 import { namespaces, relationTypes } from './parts.ts'
-import { gapPlace } from './places.ts'
+import { gapPlace, holderOf } from './places.ts'
 import { emu } from './picture-drawing.ts'
 import { drawingAt } from './picture-tree.ts'
 import { keptXml, readKept } from './steps.ts'
@@ -86,7 +86,7 @@ function seenCharts(doc: DocReader): ChartReader<Where> {
     const extent = firstElement(placed.picture.drawing, 'wp:extent')?.attributes, size = (name: string): number => (wholeOf(extent?.[name]) ?? 0) / emuPerPoint
     return seatFor({ seat: place, paragraph: placed.paragraph }, placed.block, placed.picture.number, firstElement(placed.picture.drawing, 'wp:docPr')?.attributes['name'] ?? 'Chart', size('cx'), size('cy'))
   }
-  const isRoom = (seat: ChartSeat): boolean => { const standing = standingIn(seat); return standing !== undefined && doc.storyOf(standing.seat.inside) !== undefined && (standing.seat.after === null || doc.storyOf(standing.seat.after) !== undefined) }
+  const isRoom = (seat: ChartSeat): boolean => { const standing = standingIn(seat); return standing !== undefined && doc.storyOf(standing.seat.inside) !== undefined && (standing.seat.after === null || (doc.storyOf(standing.seat.after) !== undefined && holderOf(doc, standing.seat.after) === standing.seat.inside)) }
   const gapOf = (seat: ChartSeat): Place | undefined => { const standing = standingIn(seat); return standing === undefined ? undefined : gapPlace(standing.seat.inside, standing.seat.after) }
   return { gapOf, find, files, held: files, house: (): House => ({ size: 10, background: false, theme: () => { const { theme } = doc.formatting.sheet; return { colours: theme.colours, heading: theme.major.latin, body: theme.minor.latin } } }), fresh: (now) => now, cells: () => undefined, seat, seatOf, isRoom }
 }

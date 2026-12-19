@@ -41,6 +41,6 @@ export function shapesNamed(change: DeckChange): readonly ShapeId[] {
     case 'shapePiece': case 'removeShape': return [change.shape]
     case 'moveShape': return [change.shape, change.group, change.after].filter((id) => id !== undefined)
     case 'addShape': return [idOfShape(readKept(change.xml)), change.group, change.after].filter((id) => id !== undefined)
-    case 'title': case 'slidePiece': case 'addSlide': case 'removeSlide': case 'moveSlide': case 'setSections': case 'relate': case 'addPart': case 'copyPart': case 'dropPart': case 'link': case 'source': case 'partXml': case 'chart': return []
+    case 'title': case 'slidePiece': case 'addSlide': case 'removeSlide': case 'moveSlide': case 'setSections': case 'relate': case 'addPart': case 'copyPart': case 'dropPart': case 'link': case 'source': case 'partXml': case 'noteParagraph': case 'chart': return []
   }
 }

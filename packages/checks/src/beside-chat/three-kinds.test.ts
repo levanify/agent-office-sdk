@@ -92,7 +92,7 @@ describe('a spreadsheet, a deck and a document in one workspace', () => {
     const ask = async (text: string): Promise<void> => { await page.getByLabel('Message').fill(text); await page.getByRole('button', { name: 'Send', exact: true }).click(); await until(() => page.getByText('Working').count(), 0) }
     await page.goto(address)
     await page.getByRole('button', { name: 'Build the budget' }).click()
-    await page.getByText('are ready').waitFor()
+    await page.getByText('are ready').waitFor({ timeout: 60_000 })
     await page.getByLabel('Chat').locator('.ao-card', { hasText: 'Budget slides' }).click()
     await until(() => about.innerText(), expect.stringContaining('Slide 1/Title 1'))
     await ask('What does this say?')

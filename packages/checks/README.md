@@ -11,6 +11,7 @@ Our own lint rules, and checks that look at the real thing.
 - `run/typed-like-chrome.mjs` types and deletes emoji, accents and composed words in each editor, and compares with a real text field
 - `run/functions.mjs` compares every function with LibreOffice. With `--workbook calls.xlsx` it keeps the workbook. Open and save that in Excel, and give it back with `--answers calls.xlsx`
 - `run/valid.mjs` asks Microsoft's validator, in a container without network
+- `run/charts.mjs 5000 1` draws 5,000 random charts, beginning with number 1, and measures each against its own axes. It says the number of a chart that is wrong or does not end
 - `run/contract.mjs` refuses a change that would break someone who uses our API
 - `contract/` the published contract of each version
 

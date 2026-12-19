@@ -33,7 +33,7 @@ export interface Call {
   readonly confirmations: Confirmations
 }
 export type Did = { readonly [name: string]: unknown }
-export interface Answer { readonly body: { readonly [field: string]: unknown }; readonly marks?: Marks; readonly did?: Did }
+export interface Answer { readonly body: { readonly [field: string]: unknown }; readonly marks?: Marks; readonly did?: Did; readonly isOnlyALook?: true }
 export type IsOpen = (artifact: string, branch: string) => boolean
 export interface Handler<Input> {
   readonly wants?: (input: Input, isOpen: IsOpen) => readonly Wanted[]

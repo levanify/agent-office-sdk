@@ -1,6 +1,7 @@
 import { defineEdit, isRefusal, refuse } from '@office/core'
 import { z } from 'zod'
 import { checkFields, moving } from '../../model/block-steps.ts'
+import { whyNotIn } from '../../model/blocks-fit.ts'
 import type { Doc, DocReader } from '../../model/doc.ts'
 import { Making } from '../../model/making.ts'
 import { idsIn } from '../../model/story.ts'
@@ -18,8 +19,8 @@ export const moveBlocks = defineEdit<DocReader, Doc>()({
     const wrong = checkFields(doc, blocks), making = new Making(doc, context), elsewhere = blocks.filter((b) => doc.storyOf(b.id) !== doc.storyOf(seat.inside))
     if (wrong !== undefined) return wrong
     if (blocks.some((b) => idsIn(b.element).includes(seat.inside))) return refuse('invalid', 'A block cannot move into itself')
-    if (elsewhere.some((b) => /"r:(embed|id|link|pict)"/.test(JSON.stringify(b.element)))) return refuse('invalid', 'A block with a picture or a link cannot move between the text and a header. Add it there again')
-    if (elsewhere.some((b) => doc.holds(b.element).notes)) return refuse('invalid', 'A block with a footnote cannot move out of the text')
+    const why = elsewhere.length === 0 ? undefined : whyNotIn(doc, elsewhere.map((b) => b.element), doc.storyOf(seat.inside)?.path ?? doc.main)
+    if (why !== undefined) return refuse('invalid', why)
     return making.steps(moving(doc, blocks, seat, making.block))
   },
   example: { blocks: ['paragraph 1'], where: 'end' },

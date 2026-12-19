@@ -1,5 +1,5 @@
-import { isRefusal, OpenArtifact, type ArtifactType, type Attempt, type CameBack, type Change, type ChangesAsked, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Returning, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch, type WhatChanged } from '@office/core'
-import type { Pages, PictureCutter } from '@office/draw'
+import { isRefusal, OpenArtifact, refuse, type ArtifactType, type Attempt, type CameBack, type Change, type ChangesAsked, type Context, type EditRole, type FileKind, type Guard, type Place, type RawEdit, type Recorded, type Refusal, type Returning, type Role, type Settled, type SettleContext, type Unsettled, type StoredEdit, type Touch, type WhatChanged } from '@office/core'
+import type { Pages, PictureCutter, SeenPart } from '@office/draw'
 import type { CitedFile, CopyOf, Difference, GuardedPart, PlacedLink, ReadAsk, ReadPart, SearchEntry, ServedType, SourceValue, Written, Copy } from './served-type.ts'
 
 export interface OpenFile {
@@ -16,6 +16,7 @@ export interface OpenFile {
   readonly read: (ask: ReadAsk) => ReadPart | Refusal
   readonly searchEntries: () => readonly SearchEntry[]
   readonly pages: (place: string | undefined, title: string) => Pages | Refusal
+  readonly seen: (place: string | undefined) => SeenPart | Refusal
   readonly placeOf: (address: string) => Place | undefined
   readonly shownAt: (place: Place) => string | undefined
   readonly valueAt: (address: string) => SourceValue | undefined
@@ -73,6 +74,7 @@ export function serve<Reader, Writer extends Reader>(type: ServedType<Reader, Wr
       read: (ask) => type.read(file.reader, ask),
       searchEntries: () => type.searchEntries(file.reader),
       pages: (place, title) => type.pages(file.reader, place, title),
+      seen: (place) => type.seen?.(file.reader, place) ?? refuse('unsupported', `A ${type.name} cannot be shown inside a chat yet`),
       placeOf: (address) => type.placeOf(file.reader, address),
       shownAt: (place) => type.shownAt(file.reader, place),
       valueAt: (address) => type.valueAt(file.reader, address),

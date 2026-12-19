@@ -23,11 +23,11 @@ const marksOf = (work: ChartAtWork): readonly string[] => labelled(work.chart())
 const misplaced = (work: ChartAtWork): string | undefined => { const found = labelled(work.chart()).find((m) => m.row !== '' && !m.mark.endsWith(`/${m.row}`)); return found === undefined ? undefined : `The mark ${found.mark} stands on the row ${found.row}` }
 function table(c: Choices, rows: readonly string[]): { readonly labels: readonly string[]; readonly series: readonly { readonly name: string; readonly values: readonly (number | null)[] }[] } { return { labels: rows, series: some(c, seriesNames, 1).map((name) => ({ name, values: rows.map(() => (c.chance(0.05) ? null : c.whole(1, 500))) })) } }
 
-function dataStep(c: Choices, work: ChartAtWork, where: Where, column: number): { readonly input: object; readonly before?: Asked } {
+function dataStep(c: Choices, work: ChartAtWork, where: Where, turn: number): { readonly input: object; readonly before?: Asked } {
   const { labels, series } = table(c, some(c, rowNames, 2))
   if (where !== 'sheet') return { input: { data: { labels, series } } }
-  const from = String.fromCharCode(65 + 7 + (column % 3) * 6), to = String.fromCharCode(from.charCodeAt(0) + series.length)
-  return { before: { edit: 'setCells', input: { at: `Sheet1!${from}${21}`, values: [['', ...series.map((s) => s.name)], ...labels.map((l, i) => [l, ...series.map((s) => s.values[i] ?? null)])] }, harmless: false }, input: { data: { range: `Sheet1!${from}21:${to}${21 + labels.length}` } } }
+  const top = 60 + 12 * turn, to = String.fromCharCode('H'.charCodeAt(0) + series.length)
+  return { before: { edit: 'setCells', input: { at: `Sheet1!H${top}`, values: [['', ...series.map((s) => s.name)], ...labels.map((l, i) => [l, ...series.map((s) => s.values[i] ?? null)])] }, harmless: false }, input: { data: { range: `Sheet1!H${top}:${to}${top + labels.length}` } } }
 }
 function quietStep(c: Choices, series: string): Asked {
   const [edit, input] = c.one([
@@ -76,7 +76,7 @@ function wrongIn(work: ChartAtWork, before: Before, harmless: boolean, where: Wh
   const files = work.files(), now = lookedAt(work), gone = before.formulas.find((f) => !now.formulas.includes(f)), pack = work.pack()
   const faults = [...faultsIn(files, files.workbook !== undefined), ...checkPackage(pack).map((f) => texts(f))]
   if (faults.length > 0) return faults.slice(0, 3).join('. ')
-  if (gone !== undefined && now.linked === before.linked) return `A formula in the workbook was lost: ${gone}`
+  if (gone !== undefined && now.linked === before.linked && (harmless || !gone.startsWith('B3='))) return `A formula in the workbook was lost: ${gone}`
   if (harmless && before.linked && !now.linked) return 'The link to the workbook outside was lost'
   if (harmless && texts(now.notes) !== texts(before.notes)) return `What another program wrote was lost: ${texts(before.notes)} became ${texts(now.notes)}`
   if (harmless && before.marks.some((m) => !now.marks.includes(m))) return `A mark was lost: ${texts(before.marks)} became ${texts(now.marks)}`

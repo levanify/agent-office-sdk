@@ -2,6 +2,7 @@ import { actions, isRefusal, refuse, type Change, type RawEdit, type Refusal, ty
 import { mayChangeDraft, mayOpenDraft, needs, notThere } from '../access/roles.ts'
 import { movingThings } from '../access/location.ts'
 import type { Opened, Work } from '../artifacts/keeper.ts'
+import { keptAsTheyAre } from '../artifacts/linked-numbers.ts'
 import { partsOfFile, type ReliedOn } from '../artifacts/marks.ts'
 import { ChangedByOthers, guardFor, resolvedAt, save, someoneHolds, type Author } from '../artifacts/save.ts'
 import { draft } from '../store/draft.ts'
@@ -104,7 +105,8 @@ export const edit = (): Carried => carry(actions.edit, {
     if (isRefusal(change)) return helped(change, opened, input.edits)
     const shut = opened.draft === undefined ? await confirmNumbers(work, call, opened, links) : undefined
     if (shut !== undefined) return shut
-    return doneWith(work, [{ opened, changes: [change], had }], { status: 'done', change: change.id, revision: change.revision, ...(opened.draft === undefined ? {} : { draft: opened.draft.draft_id }), alsoChanged: also }, { file: row.id, branch: held.key.branch })
+    const asksAll = input.edits.some((e) => e.edit === 'updateLinks' && e['links'] === 'all')
+    return doneWith(work, [{ opened, changes: [change], had }], { status: 'done', change: change.id, revision: change.revision, ...(opened.draft === undefined ? {} : { draft: opened.draft.draft_id }), alsoChanged: also }, { file: row.id, branch: held.key.branch }, asksAll ? await keptAsTheyAre(work, held.file.links()) : [])
   },
   again: (work, _call, _input, did) => Promise.resolve(again(work, did)),
 })

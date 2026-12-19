@@ -16,8 +16,10 @@ export const reviewItem = defineTable('review_item', {
     on conflict (organisation_id, id) do update set shown_at = excluded.shown_at, shown = excluded.shown` },
   choose: { run: sql`update review_item set choice = ${given('choice')}, decided_by = me(), decided_at = now(), by_agent = null where id = ${given('id')} and draft_id = ${given('draft')}` },
   letAgent: { run: sql`update review_item set choice = ${given('choice')}, decided_by = me(), decided_at = now(), by_agent = ${given('agent')}::jsonb where id = ${given('id')} and draft_id = ${given('draft')} and choice is null` },
+  agree: { run: sql`insert into review_item (id, draft_id, artifact_id, place, shown_at, why, shown, based_on, choice, decided_by, decided_at) values (${given('id')}, ${given('draft')}, ${given('artifact')}, 'agreed', 'This file', 'Somebody who may edit this file agreed to what the draft does in it', '{"choices": ["draft"]}', ${given('based')}, 'draft', me(), now())
+    on conflict (organisation_id, draft_id, artifact_id, place) do update set based_on = excluded.based_on, choice = excluded.choice, decided_by = me(), decided_at = now(), by_agent = null` },
   askAgain: { run: sql`update review_item set suggestion = null where draft_id = ${given('draft')} and suggestion ->> 'choice' = ${given('choice')}` },
   suggest: { run: sql`update review_item set suggestion = ${given('suggestion')}::jsonb where id = ${given('id')} and draft_id = ${given('draft')} and choice is null` },
-  remove: { run: sql`delete from review_item where draft_id = ${given('draft')} and not (id = any (${given('keep')}))` },
+  remove: { run: sql`delete from review_item where draft_id = ${given('draft')} and artifact_id = any (${given('files')}) and not (id = any (${given('keep')}))` },
   forget: { run: sql`delete from review_item where artifact_id = ${given('artifact')}` },
 })

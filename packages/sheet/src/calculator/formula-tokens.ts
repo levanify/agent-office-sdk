@@ -13,7 +13,8 @@ export type Token =
 const bound = '\u0001'
 export const bindSheet = (id: SheetId): string => `${bound}${id}`
 export const boundSheet = (name: string): SheetId | undefined => (name.startsWith(bound) ? SheetId.parse(name.slice(1)) : undefined)
-export const boundWords = /'\u0001([^']+)'!((?:\\|[A-Za-z_\u0080-\uffff])[\w.\\?\u0080-\uffff]*)/g
+const boundWord = String.raw`'${bound}([^']+)'!((?:\\|[A-Za-z_\u0080-\uffff])[\w.\\?\u0080-\uffff]*)`
+export const withoutBound = (text: string, write: (id: SheetId, name: string) => string): string => (text.includes(bound) ? text.replace(new RegExp(boundWord, 'g'), (_, id: string, name: string) => write(SheetId.parse(id), name)) : text)
 
 export class Unreadable extends Error { readonly kind = 'unreadable' }
 

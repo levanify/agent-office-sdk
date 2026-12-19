@@ -50,6 +50,7 @@ export class Session {
   readonly choose = async (organisation: string): Promise<void> => { this.#begin(); await this.#pages.choose(organisation); await this.again() }
   readonly bringBack = async (organisation: string): Promise<void> => { this.#begin(); await this.#pages.bringBack(organisation); await this.again() }
   readonly found = async (name: string): Promise<void> => { this.#begin(); await this.#pages.found(name); await this.again() }
+  readonly startOver = (): void => { this.#begin(); this.#store.put({ state: 'out', was: this.#was }) }
   readonly signOut = async (): Promise<void> => { await this.#pages.signOut(); this.#begin(); this.#store.put({ state: 'out', was: undefined }) }
 
   async #arrived(arrival: Arrival): Promise<void> {

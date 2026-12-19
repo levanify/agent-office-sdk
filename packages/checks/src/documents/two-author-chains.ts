@@ -1,8 +1,10 @@
 import { OpenArtifact, type RawEdit, type Recorded } from '@office/core'
-import { doc, writeDocument, type Doc, type DocReader } from '@office/doc'
+import { doc, readDocument, writeDocument, type Doc, type DocReader } from '@office/doc'
 import { seededNumbers } from '@office/draw'
 import { checkPackage, elementsOf, OfficePackage, withChildren, writeXml, type Element } from '@office/ooxml'
 import { RandomEdits } from './random-edits.ts'
+import { EditsAcrossParts, type EditSource } from './edits-across-parts.ts'
+import { leftUnsaid } from './said-and-done.ts'
 import { contextFrom, settling, type OpenDocument } from './sample-document.ts'
 import { after, type Met } from './two-authors.ts'
 
@@ -26,16 +28,28 @@ export function whereTheyDiffer(a: OpenDocument, b: OpenDocument, anyOrder = fal
 export const faultsIn = (file: OpenDocument): string | undefined => { const faults = checkPackage(OfficePackage.open(writeDocument(file.reader).bytes)); return faults.length === 0 ? undefined : faults.slice(0, 3).map((f) => JSON.stringify(f)).join('\n') }
 const back = (file: OpenDocument, mine: Recorded, since: Recorded): boolean => !file.clashes(mine.touched, since.touched) && !('refusal' in file.accept(mine.undo, settling, {}, 'undo'))
 
-export function runTwoAuthors(seed: number, length: number, start: Uint8Array): TwoRan {
-  const random = new RandomEdits(seededNumbers(seed)), a = contextFrom(`a${seed}x`), b = contextFrom(`b${seed}x`)
+export type Kind = 'usual' | 'across parts' | 'through files'
+const sourceOf = (kind: Kind, seed: number): EditSource => (kind === 'usual' ? new RandomEdits(seededNumbers(seed)) : new EditsAcrossParts(seededNumbers(seed)))
+const between = (kind: Kind, file: OpenDocument): Uint8Array => (kind === 'through files' ? doc.save(readDocument(writeDocument(file.reader).bytes, file.reader.title).doc) : file.save())
+function unsaid(start: Uint8Array, change: Recorded): string | undefined {
+  const file = opened(start), before = doc.open(start)
+  file.replay(change)
+  const found = leftUnsaid(before, file.reader, change)
+  return found.length === 0 ? undefined : `${found.slice(0, 5).join(', ')}, and its places do not say so: ${JSON.stringify(change.touched).slice(0, 600)}`
+}
+
+export function runTwoAuthors(seed: number, length: number, start: Uint8Array, kind: Kind = 'usual'): TwoRan {
+  const random = sourceOf(kind, seed), a = contextFrom(`a${seed}x`), b = contextFrom(`b${seed}x`)
   let last = start, both = 0, clashed = 0, undone = 0, kept = 0
   for (let i = 0; i < length; i++) {
     const edits: readonly [RawEdit, RawEdit] = [random.step(doc.open(last)), random.step(doc.open(last))], [mine, theirs] = [opened(last).request([edits[0]], a, settling), opened(last).request([edits[1]], b, settling)]
     const wrong = (why: string): TwoRan => ({ both, clashed, undone, kept, wrong: `${why}\n${edits.map((e) => JSON.stringify(e)).join('\n')}` })
-    if ('refusal' in mine || 'refusal' in theirs) { if (!('refusal' in mine)) { const file = opened(last); file.replay(mine); last = file.save() } continue }
+    if ('refusal' in mine || 'refusal' in theirs) { if (!('refusal' in mine)) { const file = opened(last); file.replay(mine); last = between(kind, file) } continue }
+    const silent = unsaid(last, mine) ?? unsaid(last, theirs)
+    if (silent !== undefined) return wrong(silent)
     const one: Met = after(last, mine, theirs), other: Met = after(last, theirs, mine)
     if (one.kind !== 'both' || other.kind !== 'both') {
-      const goneUnderIt = edits.some((e) => e.edit === 'addComment') && [one, other].some((m) => m.kind === 'refused' && m.reason === 'deleted')
+      const goneUnderIt = edits.some((e) => e.edit === 'addComment') && [one, other].some((m) => m.kind === 'refused' && m.reason === 'changed_since')
       if ((one.kind === 'both' || other.kind === 'both') && !goneUnderIt) return wrong(`In one order ${one.kind}${one.kind === 'refused' ? ` ${one.reason}` : ''}, in the other ${other.kind}${other.kind === 'refused' ? ` ${other.reason}` : ''}`)
       clashed++
       continue
@@ -45,9 +59,9 @@ export function runTwoAuthors(seed: number, length: number, start: Uint8Array): 
     if (differs !== undefined) return wrong(`The two orders end differently. ${differs}`)
     if (faults !== undefined) return wrong(`The file has faults: ${faults}`)
     const before = last
-    last = one.file.save()
-    const changed = opened(last), theirsOnly = opened(before)
+    const changed = opened(one.file.save()), theirsOnly = opened(before)
     theirsOnly.replay(theirs)
+    last = between(kind, one.file)
     if (!back(changed, mine, one.second)) { kept++; continue }
     undone++
     const left = whereTheyDiffer(changed, theirsOnly, true), holes = faultsIn(changed)
@@ -61,8 +75,8 @@ const usesOf = ({ touched }: Recorded, what: string): readonly string[] => touch
 const standsOn = (later: Recorded, earlier: Recorded): boolean => { const brought = new Set(usesOf(earlier, 'content')); return usesOf(later, 'existence').some((place) => brought.has(place)) }
 
 export interface EarlierRan { readonly undone: number; readonly kept: number; readonly compared: number; readonly wrong: string | undefined }
-export function runEarlierUndone(seed: number, length: number, start: Uint8Array): EarlierRan {
-  const random = new RandomEdits(seededNumbers(seed)), context = contextFrom(`e${seed}x`), file = opened(start), done: { readonly edit: RawEdit; readonly recorded: Recorded; readonly before: Uint8Array }[] = []
+export function runEarlierUndone(seed: number, length: number, start: Uint8Array, kind: Kind = 'usual'): EarlierRan {
+  const random = sourceOf(kind, seed), context = contextFrom(`e${seed}x`), file = opened(start), done: { readonly edit: RawEdit; readonly recorded: Recorded; readonly before: Uint8Array }[] = []
   for (let i = 0; i < length; i++) {
     const edit = random.step(file.reader), before = file.save(), recorded = file.request([edit], context, settling)
     if (!('refusal' in recorded)) done.push({ edit, recorded, before })

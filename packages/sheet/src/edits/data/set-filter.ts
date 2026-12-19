@@ -15,7 +15,7 @@ import { boxIn } from '../../model/boxes.ts'
 import { Area } from '../../model/cell.ts'
 import { SheetId, TableId, type RowKey } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
-import { placeOfArea, placeOfRows } from '../../model/place.ts'
+import { placeOfArea, placeOfRows, placeOfTable } from '../../model/place.ts'
 import { Filter, type LineSize } from '../../model/sheet-parts.ts'
 import type { WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
@@ -43,7 +43,7 @@ export const setFilter = defineEdit<WorkbookReader, Workbook>()({
   },
   check: (book, { sheet: id, table, area, replace }) => { const here = hereOf(book, id, area); return here === undefined || table !== undefined && !here.sheet.parts.tables.some((t) => t.id === table) ? missing('That range') : saysNo(whyNotFilter(here, table, replace === true)) },
   touches: (_book, { sheet, table, area, hide, show }) => [
-    { writes: placeFrom(`${sheet}/filter/${table ?? 'sheet'}`), what: 'content' }, { uses: placeOfArea(sheet, area), what: 'existence' },
+    { writes: placeFrom(`${sheet}/filter/${table ?? 'sheet'}`), what: 'content' }, { uses: placeOfArea(sheet, area), what: 'existence' }, ...(table === undefined ? [] : [{ uses: placeOfTable(sheet, table), what: 'existence' } as const]),
     ...[...hide, ...show].map((run) => ({ writes: placeOfRows(sheet, run.first, rowsIn([run]).at(-1) ?? run.first), what: 'format' as const })),
   ],
   apply: (book, { sheet: id, table, filter, hide, show }) => undoable(book, (to) => {

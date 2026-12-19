@@ -22,7 +22,7 @@ import { stampOf } from './stamps.ts'
 import { tableIn, wholeTable, type TableWords } from './table-words.ts'
 import type { Moment } from './today.ts'
 
-const deepestLambda = 160, mostCells = 4_000_000, nobody: ReadonlySet<CellNode> = new Set()
+const deepestLambda = 160, mostCells = 4_000_000
 export class Desktop implements Workplace {
   readonly #book: WorkbookReader
   readonly #evaluation: Evaluation
@@ -51,7 +51,7 @@ export class Desktop implements Workplace {
     return this.#programs
   }
   get programs(): Programs { return this.#programs }
-  readonly asking = (kind: BesideCells): ReadonlySet<CellNode> => this.#asking.get(kind) ?? nobody
+  readonly asking = (kind: BesideCells): ReadonlySet<CellNode> => this.#asking.get(kind) ?? new Set()
   readonly takeAsked = (): ReadonlySet<BesideCells> => { const asked = this.#asked; this.#asked = new Set(); return asked }
   #ask(kind: BesideCells): CellNode { const here = this.#here(); this.#asking.get(kind)?.add(here); this.#asked.add(kind); return here }
   readonly stampsOf = (node: CellNode, declared: readonly BesideCells[], ranges: readonly Range[]): string => {

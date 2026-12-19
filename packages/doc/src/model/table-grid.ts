@@ -1,7 +1,7 @@
 import { child, type Element } from '@office/ooxml'
 import { cellsOf, gridOf, rowsOf } from './flow.ts'
 import { BlockId } from './ids.ts'
-import { idOf, valueOf, wholeOf } from './tree.ts'
+import { idOf, switchOf, valueOf, wholeOf } from './tree.ts'
 
 export interface Seat { readonly cell: Element; readonly row: number; readonly column: number; readonly wide: number; readonly merge: 'none' | 'start' | 'goes-on' }
 export function seatsOf(row: Element, at: number): readonly Seat[] {
@@ -12,6 +12,8 @@ export function seatsOf(row: Element, at: number): readonly Seat[] {
     return seat
   })
 }
+export const isCovered = ({ merge, row }: Pick<Seat, 'merge' | 'row'>): boolean => merge === 'goes-on' && row > 0
+export const isHiddenRow = (row: Element): boolean => switchOf(child(row, 'w:trPr'), 'w:hidden') === true
 export const allSeats = (table: Element): readonly (readonly Seat[])[] => rowsOf(table).map(seatsOf)
 export function seatOfCell(table: Element, cell: Element): Seat | undefined {
   const id = idOf(cell), rows = rowsOf(table), at = rows.findIndex((row) => cellsOf(row).some((c) => c === cell || (id !== undefined && idOf(c) === id))), row = rows[at]

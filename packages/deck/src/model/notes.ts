@@ -6,6 +6,7 @@ import { defaultTheme } from './default-theme.ts'
 import { toUnits } from './ids.ts'
 import { placeholderType } from './inherit.ts'
 import { namespaces } from './names.ts'
+import { areNamed, isNotesBody, notesShape, paragraphChanges, withNoteIds } from './note-paragraphs.ts'
 import { emptyGroup } from './new-slide.ts'
 import { order } from './order.data.ts'
 import { keptXml, treePart } from './parts.ts'
@@ -17,8 +18,6 @@ import { newName } from './targets.ts'
 import { bodyText, emptyBody, plainText, replaceWhole } from './text-body.ts'
 
 const kinds = 'application/vnd.openxmlformats-officedocument.'
-const isBody = (shape: Element): boolean => { const ph = placeholderOf(shape); return ph !== undefined && placeholderType(ph) === 'body' }
-export const notesShape = (tree: Element | undefined): Element | undefined => shapeElements(treeRoot(tree)).find(isBody)
 export function notesOf(deck: Pick<DeckReader, 'related' | 'tree'>, slidePath: string): string {
   const path = deck.related(slidePath, 'notesSlide')
   return path === undefined ? '' : bodyText(child(notesShape(deck.tree(path)), 'p:txBody'))
@@ -48,17 +47,18 @@ function newMaster(deck: DeckReader, context: Pick<Context, 'ids'>): { readonly 
     { kind: 'partXml', path: UserText.parse(deck.main), xml: keptXml(withChild(main, element('p:notesMasterIdLst', {}, [element('p:notesMasterId', { 'r:id': referenceTo(relationTypes.notesMaster, path) })]), order.presentation)) },
   ] }
 }
-export const withNotesText = (tree: Element, text: string): Element => mapTree(tree, (root) => withChildren(root, root.children.map((c) => (isElement(c) && isBody(c) ? replaced(c, ['p:txBody'], [replaceWhole(child(c, 'p:txBody') ?? emptyBody('p:txBody'), plainText(text))], order.shape) : c))))
+const changeBody = (tree: Element, change: (body: Element) => Element): Element => mapTree(tree, (root) => withChildren(root, root.children.map((c) => (isElement(c) && isNotesBody(c) ? replaced(c, ['p:txBody'], [change(child(c, 'p:txBody') ?? emptyBody('p:txBody'))], order.shape) : c))))
+export const withNotesText = (tree: Element, text: string): Element => withNoteIds(changeBody(tree, (body) => replaceWhole(body, plainText(text))))
 
-export function notesChanges(deck: DeckReader, slidePath: string, text: string, context: Pick<Context, 'ids'>): readonly DeckChange[] {
-  const path = deck.related(slidePath, 'notesSlide'), tree = path === undefined ? undefined : deck.tree(path)
-  if (path !== undefined && tree !== undefined && notesShape(tree) !== undefined) return [{ kind: 'partXml', path: UserText.parse(path), xml: keptXml(withNotesText(tree, text)) }]
-  if (path !== undefined && tree !== undefined) {
-    const number = 1 + Math.max(1, ...shapeElements(treeRoot(tree)).map((s) => Number(at(s, 'p:nvSpPr', 'p:cNvPr')?.attributes['id'] ?? 1)))
-    const added = mapTree(tree, (root) => withChildren(root, [...root.children.filter((c) => !isElement(c) || c.name !== 'p:extLst'), box(number, `Notes Placeholder ${number - 1}`, 'body', 1, [54, 390, 432, 300], [element('a:p')]), ...root.children.filter((c) => isElement(c) && c.name === 'p:extLst')]))
-    return [{ kind: 'partXml', path: UserText.parse(path), xml: keptXml(withNotesText(added, text)) }]
-  }
-  return newNotes(deck, slidePath, freeRelation(deck, slidePath), text, context)
+export function notesChanges(deck: DeckReader, slidePath: string, said: string | ((body: Element) => Element), context: Pick<Context, 'ids'>): readonly DeckChange[] {
+  const change = typeof said === 'string' ? (body: Element): Element => replaceWhole(body, plainText(said)) : said
+  const path = deck.related(slidePath, 'notesSlide'), tree = path === undefined ? undefined : deck.tree(path), shape = notesShape(tree)
+  if (path === undefined || tree === undefined) return newNotes(deck, slidePath, freeRelation(deck, slidePath), bodyText(change(emptyBody('p:txBody'))), context)
+  const body = child(shape, 'p:txBody')
+  if (body !== undefined && areNamed(body)) return paragraphChanges(UserText.parse(path), body, change(body), context)
+  const number = 1 + Math.max(1, ...shapeElements(treeRoot(tree)).map((s) => Number(at(s, 'p:nvSpPr', 'p:cNvPr')?.attributes['id'] ?? 1)))
+  const here = shape !== undefined ? tree : mapTree(tree, (root) => withChildren(root, [...root.children.filter((c) => !isElement(c) || c.name !== 'p:extLst'), box(number, `Notes Placeholder ${number - 1}`, 'body', 1, [54, 390, 432, 300], [element('a:p')]), ...root.children.filter((c) => isElement(c) && c.name === 'p:extLst')]))
+  return [{ kind: 'partXml', path: UserText.parse(path), xml: keptXml(withNoteIds(changeBody(here, change))) }]
 }
 export function newNotes(deck: DeckReader, slidePath: string, relationId: string, text: string, context: Pick<Context, 'ids'>): readonly DeckChange[] {
   const known = deck.related(deck.main, 'notesMaster') ?? targetIn(at(deck.tree(deck.main), 'p:notesMasterIdLst', 'p:notesMasterId'))

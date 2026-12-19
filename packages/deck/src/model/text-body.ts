@@ -1,4 +1,6 @@
-import { child, childrenOf, element, elementsOf, isElement, textOf, withChildren, type Element } from '@office/ooxml'
+import { child, childrenOf, element, elementsOf, isElement, mapElements, textOf, withAttributes, withChildren, without, type Element } from '@office/ooxml'
+import { linePairs } from './line-pairs.ts'
+import { ownId } from './names.ts'
 import { order } from './order.data.ts'
 import { replaced } from './pieces.ts'
 
@@ -114,15 +116,16 @@ function changedPart(before: string, after: string): { readonly from: number; re
   while (end < before.length && /[\p{L}\p{N}\p{M}]/u.test(before[end] ?? '')) end++
   return { from: start, to: end, text: after.slice(start, after.length - (before.length - end)) }
 }
+const newLine = (paragraph: Element): Element => withAttributes(mapElements(paragraph, (e) => (e.name === 'a:rPr' || e.name === 'a:endParaRPr' ? without(e, 'a:hlinkClick', 'a:hlinkMouseOver') : e)), { [ownId]: undefined })
 export function replaceWhole(body: Element, text: string): Element {
   const lines = text.split('\n'), paragraphs = paragraphsOf(body)
   if (paragraphs.length === 0) return replaceStretch(body, { from: 0, to: 0 }, text)
-  const next = lines.map((line, i) => {
-    const paragraph = paragraphs[Math.min(i, paragraphs.length - 1)] ?? element('a:p'), now = paragraphText(paragraph)
+  const pairs = linePairs(paragraphs.map(paragraphText), lines), next = lines.map((line, i) => {
+    const pair = pairs[i], paragraph = paragraphs[pair?.like ?? 0] ?? element('a:p'), now = paragraphText(paragraph), within = element('a:txBody', {}, [paragraph])
+    if (pair?.before === undefined) return newLine(paragraphsOf(replaceStretch(within, { from: 0, to: now.length }, line))[0] ?? paragraph)
     if (now === line) return paragraph
-    const part = changedPart(now, line), whole = wholeFields(paragraph, part.from, part.to), change = { ...whole, text: line.slice(whole.from, line.length - (now.length - whole.to)) }
-    const changed = replaceStretch(element('a:txBody', {}, [paragraph]), change, change.text)
-    return paragraphsOf(changed)[0] ?? paragraph
+    const part = changedPart(now, line), whole = wholeFields(paragraph, part.from, part.to)
+    return paragraphsOf(replaceStretch(within, whole, line.slice(whole.from, line.length - (now.length - whole.to))))[0] ?? paragraph
   })
   const first = body.children.findIndex((c) => isElement(c) && c.name === 'a:p')
   return withChildren(body, [...body.children.slice(0, first), ...next, ...body.children.slice(first).filter((c) => isElement(c) && c.name !== 'a:p')])

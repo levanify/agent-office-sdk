@@ -28,6 +28,7 @@ export interface Doors {
   readonly alsoFrom: readonly string[]
   readonly addressHeader: string | undefined
   readonly version: string
+  readonly inChat: string | undefined
   readonly now: () => Date
   readonly report: (error: unknown) => void
   readonly mayTryAgain: (error: unknown) => boolean

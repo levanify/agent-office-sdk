@@ -26,6 +26,7 @@ export class Touches {
   constructor(book: WorkbookReader) { this.#book = book }
   readonly writes = (place: Place, what: What): void => { this.#found.push({ writes: place, what }) }
   readonly uses = (place: Place, what: What): void => { this.#found.push({ uses: place, what }) }
+  readonly take = (touches: readonly Touch[]): void => { addAll(this.#found, touches) }
   readonly joins = (place: Place): void => { this.#found.push({ joins: place }) }
   readonly opens = (above: Place | 'start', below: Place | 'end'): void => { this.#found.push({ opens: [above, below] }) }
   readonly boxes = (sheet: SheetReader, boxes: readonly Box[], way: 'writes' | 'uses', what: What): void => {
@@ -46,6 +47,7 @@ export class Touches {
     if (sheet === undefined) return
     const at = list.flatMap((c) => { const row = sheet.rows.positionOf(c.row), column = sheet.columns.positionOf(c.column); return row === undefined || column === undefined ? [] : [{ ...c, at: { fromRow: row, toRow: row, fromColumn: column, toColumn: column }, was: sheet.cell(c.row, c.column) }] })
     this.boxes(sheet, at.map((c) => c.at), 'writes', 'content')
+    if (at.length < list.length) this.formulas(id, list.flatMap((c) => (c.formula === undefined || sheet.rows.positionOf(c.row) !== undefined && sheet.columns.positionOf(c.column) !== undefined ? [] : [c.formula])))
     this.tables(sheet, (box) => at.some((c) => crosses(c.at, { ...box, toRow: box.fromRow }) || crosses(c.at, { ...box, fromRow: box.toRow + 1, toRow: box.toRow + 1 }) || crosses(c.at, { ...box, fromColumn: box.toColumn + 1, toColumn: box.toColumn + 1 })))
     this.boxes(sheet, filledByGrowth(sheet, at.filter((c) => c.typed !== null || c.formula !== undefined).map((c) => c.at)), 'uses', 'content')
     this.boxes(sheet, at.filter(counts).map((c) => c.at), 'uses', 'meaning')
@@ -91,7 +93,7 @@ export class Touches {
   readonly formulas = (home: SheetId, formulas: readonly Formula[]): void => {
     const reach = formulas.length === 0 ? undefined : new Reach(this.#book), reads = reach === undefined ? [] : formulas.flatMap((formula) => reach.all(formula, { sheet: home }))
     if (reach !== undefined) for (const place of new Set(formulas.flatMap(reach.mentioned))) this.uses(place, 'existence')
-    for (const { sheet = home, lastSheet, area, shape } of formulas.flatMap(referencesIn)) if (lastSheet !== undefined) this.uses(placeFromCorner(sheet, area, shape === 'rows' || shape === 'columns' ? shape : 'cells'), 'existence')
+    for (const { sheet = home, lastSheet, area, shape } of formulas.flatMap(referencesIn)) if (lastSheet !== undefined) { this.uses(placeFrom(lastSheet), 'existence'); this.uses(placeFromCorner(sheet, area, shape === 'rows' || shape === 'columns' ? shape : 'cells'), 'existence') }
     for (const { on, area, shape } of reads) { const sheet = this.#book.sheet(on); if (sheet === undefined || boxIn(sheet, area) === undefined) this.uses(placeOfArea(on, area, shape === 'rows' || shape === 'columns' ? shape : 'cells'), 'existence') }
     for (const { sheet, boxes } of this.#boxesOf(reads)) {
       this.boxes(sheet, boxes, 'uses', 'existence')

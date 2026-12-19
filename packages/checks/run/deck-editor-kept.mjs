@@ -44,6 +44,11 @@ export const keptScenarios = [
     await hand.press('PageUp'); await hand.click(200, 360); await hand.press('F2 Home Shift+ArrowRight'); await page.mouse.click(...await hand.at(130, 362), { button: 'right' }); await page.getByRole('menuitem', { name: 'Cut' }).locator('visible=true').first().click(); await hand.press('End Shift+ArrowLeft'); await clipboardMay(hand); await page.waitForTimeout(900)
     test(await words() === before || await words() === before.slice(1), `what was chosen later is not cut (${await words()})`)
   } },
+  { name: 'D12 keys right after the menu', async go(hand, test) {
+    const { page } = hand, chosenIn = async (x, y, name) => { await page.mouse.click(...await hand.at(x, y), { button: 'right' }); return page.getByRole('menuitem', { name }).locator('visible=true').first().evaluate((item) => { item.click(); return document.activeElement.className }) }
+    test(await chosenIn(900, 500, 'Select all') === 'ao-slide-keys', 'the slide has the keys at once'); await hand.press('Escape'); await hand.click(200, 360); await hand.press('F2 Home Shift+ArrowRight')
+    test(await chosenIn(130, 362, 'Copy') === 'ao-writing-field', 'so has a text that is written in'); await hand.calm()
+  } },
   { name: 'D12 a second finger', async go(hand, test) {
     const { page } = hand, line = await page.context().newCDPSession(page), [x, y] = await hand.at(160, 240), [toX, toY] = await hand.at(220, 300), point = (id, px, py) => ({ id, x: px, y: py }), touch = (type, ...touchPoints) => line.send('Input.dispatchTouchEvent', { type, touchPoints })
     await hand.click(160, 240); await touch('touchStart', point(1, x, y)); await touch('touchMove', point(1, x + 12, y + 12)); await touch('touchMove', point(1, toX, toY))

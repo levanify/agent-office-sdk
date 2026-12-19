@@ -3,7 +3,7 @@ import { isRefusal } from '@office/core'
 import { changeFor, deck as type, differences, openSnapshot, read, snapshotFor } from '@office/deck'
 import { leaked, markedDeck, secret, wrongIn } from './chain-rules.ts'
 import { bothOrders } from './two-authors.ts'
-import { asFile, idsAndNames, reopened, TryDeck, type Asked } from './try-deck.ts'
+import { asFile, idsAndNames, onItsSlides, reopened, TryDeck, type Asked } from './try-deck.ts'
 
 const start = markedDeck(), texts = ['EBITDA', 'up 12%', 'a\tb', 'x\ny', '', 'Net <x> & y', '\u6536\u76CA', '\u{1F600}', 'A\u{1F468}\u200D\u{1F469}Z', 'cafe\u0301']
 class Dice {
@@ -80,5 +80,23 @@ describe('long chains of edits', () => {
       if (dice.to(2) === 0) file.tries(ben)
     }
     expect(apart).toBeGreaterThan(0)
+  }, 180_000)
+  for (let seed = 1; seed <= 8; seed++) it(`E08 takes back one person's work and leaves what others did since, or notices it, in chain ${seed}`, () => {
+    const dice = new Dice(seed * 15_485_863), linked = { number: 9, shown: '9.0', mark: 'q|three' }, file = new TryDeck(start, { linked })
+    let left = 0
+    for (let step = 0; step < 16; step++) {
+      const from = file.save(), ann = new TryDeck(from, { linked, names: `ann${step}` }), asked = wellFormed(nextEdit(file, dice)), first = ann.tries(asked)
+      if (isRefusal(first)) continue
+      const ben = new TryDeck(ann.save(), { linked, names: `ben${step}` }), since = wellFormed(nextEdit(ben, dice)), second = ben.tries(since), alone = new TryDeck(from)
+      if (isRefusal(second)) continue
+      const back = ben.shared.accept(first.undo, undefined, {}, 'undo')
+      if ('refusal' in back || ben.shared.clashes(back.touched, second.touched)) continue
+      left++
+      const without = alone.shared.accept(second.edits, undefined)
+      expect([asked, since, 'refusal' in without ? without.refusal.message : 'done', wrongIn(ben.deck)]).toEqual([asked, since, 'done', []])
+      expect([asked, since, onItsSlides(ben.deck)]).toEqual([asked, since, onItsSlides(alone.deck)])
+      if (dice.to(2) === 0) file.tries(asked)
+    }
+    expect(left).toBeGreaterThan(0)
   }, 180_000)
 })

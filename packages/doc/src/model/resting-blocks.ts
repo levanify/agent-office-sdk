@@ -28,6 +28,7 @@ export class RestingBlocks {
     this.#last = home
     return home === undefined ? undefined : this.#home(home)
   }
+  readonly holderOf = (id: BlockId): BlockId | undefined => this.#homeOf(id)?.id
   readonly put = (inside: BlockId, after: BlockId | null, blocks: readonly Element[]): void => {
     const home = this.#home(inside), now = [...home.blocks], added = blocks.flatMap((e) => { const own = idOf(e); return own === undefined ? [] : [[own, e] as const] }), at = after === null ? 0 : now.findIndex(([id]) => id === after) + 1
     this.#homes.set(inside, { id: inside, blocks: new Map([...now.slice(0, at), ...added, ...now.slice(at)]) })
