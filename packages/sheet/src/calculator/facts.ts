@@ -14,6 +14,7 @@ export function factsOf(book: WorkbookReader, sheet: SheetReader, row: number, c
   return {
     isFormula: formula !== undefined,
     get formulaText() {
+      ask('names')
       if (formula === undefined || sheet.parts.protection !== null && look().hidden) return undefined
       try {
         if (tokensOf(formula).some((part) => (part.kind === 'spot' || part.kind === 'word') && part.sheet?.book !== undefined)) return undefined
