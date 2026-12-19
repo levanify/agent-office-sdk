@@ -27,7 +27,7 @@ function kindsOf(name: string): ReadonlyMap<string, string> | undefined {
   return said === undefined ? undefined : new Map(said.split(' ').slice(1).map((s) => { const mark = s.lastIndexOf('='); return [s.slice(0, mark), s.slice(mark + 1)] as const }))
 }
 
-const values = ['w:val', 'm:val', 'val']
+const values: readonly string[] = ['w:val', 'm:val', 'val']
 const losesItsValue = (before: Attributes, after: Attributes): boolean => after !== before && values.some((v) => before[v] !== undefined && after[v] === undefined) && Object.keys(after).every((name) => name === 'k')
 
 export class AllowedNames {

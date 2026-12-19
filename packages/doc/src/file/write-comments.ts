@@ -7,7 +7,7 @@ import { textNode } from '../model/inline-tree.ts'
 import { rangeOf, type Mark } from '../model/marks.ts'
 import { contentTypes, declared, relationTypes, type Part } from '../model/parts.ts'
 import { withNamespaces } from './namespaces.ts'
-import { commentsIn, numberOfComment, textOfComment, treeOfRelated } from './read-comments.ts'
+import { commentsIn, numberedComments, numberOfComment, textOfComment, treeOfRelated } from './read-comments.ts'
 
 export interface WrittenComments { readonly kind: 'same' | 'none' | 'new'; readonly comments?: Part; readonly extended?: Part; readonly marks: readonly Mark[]; readonly gone: ReadonlySet<string> }
 const told = (list: readonly Comment[]): string => JSON.stringify(list.map(({ at: _at, from: _from, ...rest }) => rest))
@@ -17,7 +17,7 @@ export function writeComments(doc: DocReader, comments: readonly Comment[]): Wri
   const numbers = new Set(before.flatMap((c) => [c.id, ...c.replies.map((r) => r.id)]).flatMap((id) => numberOfComment(id) ?? []))
   const kept = comments.filter((c) => doc.addressOf(c.at) !== undefined)
   if (told(before) === told(kept)) return { kind: 'same', marks: [], gone: new Set() }
-  const known = new Map(childrenOf(treeOfRelated(doc, 'comments'), 'w:comment').map((e) => [e.attributes['w:id'] ?? '', e])), marks: Mark[] = [], elements: Element[] = [], about: Element[] = [], used = new Set<string>()
+  const known = new Map(numberedComments(treeOfRelated(doc, 'comments')).map((e) => [e.attributes['w:id'] ?? '', e])), marks: Mark[] = [], elements: Element[] = [], about: Element[] = [], used = new Set<string>()
   let last = [...numbers].reduce((most, n) => Math.max(most, Number(n)), -1)
   for (const comment of kept) {
     const own = numberOfComment(comment.id), first = own !== undefined && numbers.has(own) ? own : undefined

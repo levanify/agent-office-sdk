@@ -7,7 +7,7 @@ import { marginUndo } from './put-margin-back.ts'
 export const citeSource = defineEdit<HasMargin, WritesMargin>()({
   name: 'citeSource', version: 1, role: 'editor', says: 'Say where a number or a claim comes from: a file and its page, a web address, or a note that says why',
   input: z.strictObject({
-    at: At, upload: z.string().min(1).max(200).optional().describe('The ID of a file that was uploaded, or of another file here'), page: z.int().min(1).max(100_000).optional(), web: z.url({ protocol: /^https?$/ }).max(2_000).optional(),
+    at: At, upload: z.string().min(1).max(200).optional().describe('The ID of a file that was uploaded, or of another file here'), page: z.int().min(1).max(100_000).optional(), web: z.url({ protocol: /^https?$/ }).max(2_000).optional().describe('We keep the address and the day, and never open it. A page can change, so send its words in "quote"'),
     note: Words.optional().describe('Why this number, when nothing can be cited'), quote: z.string().trim().min(1).max(2_000).optional().describe('The words or the number as the source has them'),
   }),
   stored: record({ source: Source }),

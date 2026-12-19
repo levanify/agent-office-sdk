@@ -2,18 +2,21 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { bytesOfText, escapeText, packFiles } from '@office/ooxml'
+import { bytesOfText, escapeText, OfficePackage, packFiles } from '@office/ooxml'
+import { fileFormula, readFormula } from '../../sheet/src/calculator/formula-text.ts'
 import { functionNames } from '../../sheet/src/calculator/function-list.ts'
 import { functionCells } from '../../sheet/src/calculator/function-cells.data.ts'
 import { startCalculating } from '../../sheet/src/calculator/calculate.ts'
 import { laterFunctions, sheetFunctions } from '../../sheet/src/calculator/later-functions.data.ts'
+import { formulaText } from '../../sheet/src/file/read-formulas.ts'
 import { readWorkbook } from '../../sheet/src/file/read-workbook.ts'
 import { shownValue } from '../../sheet/src/model/cell.ts'
 import { concerns, differences } from './function-calls/differences.mjs'
 import { randomInputs } from './function-calls/random-inputs.mjs'
 
 // node packages/checks/run/functions.mjs [NAME or subject ...] [--all] [--answers file.xlsx] [--workbook file.xlsx] [--cases] [--seed number]
-// Writes a workbook with thousands of calls and no results, lets LibreOffice work it out and compares. --workbook keeps it, so that Excel can work it out. --answers reads such a file instead of asking LibreOffice. --cases writes the answers from outside into calculator/<subject>-cases.data.ts.
+// Writes a workbook with thousands of calls and no results, lets LibreOffice work it out and compares. --workbook keeps it, so that Excel can work it out. --answers reads such a file instead of asking LibreOffice. --cases writes the answers from outside into calculator/<subject>-cases.data.ts, and with --answers into calculator/excel-cases.data.ts.
+// A person with Excel does this: --workbook calls.xlsx, open it in Excel, calculate, save, and then --answers calls.xlsx --cases. Only a file that Excel itself saved is taken, with the same calls in the same places.
 const asked = process.argv.slice(2), flag = (name) => { const at = asked.indexOf(name); return at < 0 ? undefined : asked.splice(at, 2)[1] }, has = (name) => { const at = asked.indexOf(name); return at >= 0 && asked.splice(at, 1).length > 0 }
 const answersFrom = flag('--answers'), keepWorkbook = flag('--workbook'), seed = Number(flag('--seed') ?? 20_261_219), showAll = has('--all'), writeCases = has('--cases')
 const office = '/Applications/LibreOffice.app/Contents/MacOS/soffice', folder = new URL('./function-calls/', import.meta.url), formulaColumn = 'Z', closeEnough = 1e-12
@@ -23,7 +26,14 @@ for (const file of readdirSync(folder).filter((f) => f.endsWith('.mjs') && !/^(d
   for (const [name, formulas] of [...Object.entries(calls(randomInputs(seed))), ...answersFrom === undefined && keepWorkbook === undefined ? [] : Object.entries(onlyInExcel ?? {})]) if (asked.length === 0 || asked.includes(name) || asked.includes(subject)) subjects.push({ subject, name, formulas: [...new Set(formulas)] })
 }
 const all = subjects.flatMap(({ subject, name, formulas }) => formulas.map((formula) => ({ subject, name, formula })))
-const stored = (formula) => formula.split('"').map((part, i) => i % 2 === 1 ? part : part.replace(/([A-Z][A-Z0-9.]*)\(/g, (whole, name) => sheetFunctions.has(name) ? `_xlfn._xlws.${whole}` : laterFunctions.has(name) ? `_xlfn.${whole}` : whole)).join('"')
+const ownNames = /\b(?:LAMBDA|LET)\(/, plainStored = (formula) => formula.split('"').map((part, i) => i % 2 === 1 ? part : part.replace(/([A-Z][A-Z0-9.]*)\(/g, (whole, name) => sheetFunctions.has(name) ? `_xlfn._xlws.${whole}` : laterFunctions.has(name) ? `_xlfn.${whole}` : whole)).join('"')
+const anySheet = () => { const { book } = readWorkbook(workbookOf([]), { title: 'Empty', zone: 'UTC' }), [sheet] = book.sheets; return { book, sheet, row: 1, column: 26 } }
+let where
+function stored(formula) {
+  if (!ownNames.test(formula)) return plainStored(formula)
+  where ??= anySheet()
+  return fileFormula(readFormula(`=${formula}`, where), where).replace(/^=/, '')
+}
 function cellXml(address, value) {
   if (value === null) return ''
   if (typeof value === 'object') return `<c r="${address}"><f>${escapeText(stored(value.formula))}</f></c>`
@@ -67,7 +77,16 @@ function fromOffice(bytes) {
 const near = (a, b, within) => a === b || typeof a === 'number' && typeof b === 'number' && Math.abs(a - b) <= within * Math.max(Math.abs(a), Math.abs(b), within > closeEnough ? 1 : Math.abs(a) < 1e-9 && Math.abs(b) < 1e-9 ? 1e-3 : 0)
 const bytes = workbookOf(all.map((c) => c.formula))
 if (keepWorkbook !== undefined) { writeFileSync(keepWorkbook, bytes); console.log(`${all.length} calls in ${keepWorkbook}`) }
-const mine = ours(bytes), theirs = valuesIn(readWorkbook(answersFrom === undefined ? fromOffice(bytes) : readFileSync(answersFrom), { title: 'Answers', zone: 'UTC' }).book)
+function fromExcel(path) {
+  const answered = new Uint8Array(readFileSync(path)), by = /<(?:\w+:)?Application>([^<]*)</.exec(OfficePackage.open(answered).text('docProps/app.xml') ?? '')?.[1] ?? 'an unknown program'
+  if (!/^Microsoft (?:Macintosh )?Excel$/.test(by)) throw new Error(`Excel did not save ${path}. It was ${by}, so these are not the answers of Excel`)
+  const calls = (file) => { const { book } = readWorkbook(file, { title: 'Calls', zone: 'UTC' }), [sheet] = book.sheets; return all.map((_, i) => { const its = sheet.cell(i + 1, 26)?.formula; return its === undefined ? 'nothing' : formulaText(its, { sheet, book, row: i + 1, column: 26 }) }) }
+  const [asked, has] = [calls(bytes), calls(answered)], moved = asked.filter((f, i) => f !== has[i]).length
+  if (moved > 0) throw new Error(`${moved} of ${all.length} calls in ${path} are not the ones that this version asks. Make the workbook again with --workbook and the same --seed`)
+  return answered
+}
+if (keepWorkbook !== undefined && answersFrom === undefined) process.exit(0)
+const mine = ours(bytes), theirs = valuesIn(readWorkbook(answersFrom === undefined ? fromOffice(bytes) : fromExcel(answersFrom), { title: 'Answers', zone: 'UTC' }).book)
 const rows = [], shown = [], agreed = new Map()
 for (const { subject, name, formulas } of subjects) {
   const row = { name, calls: formulas.length, same: 0, known: 0, different: 0 }
@@ -86,8 +105,12 @@ const total = (key) => rows.reduce((sum, row) => sum + row[key], 0), covered = n
 console.log(`${total('calls')} calls of ${rows.length} functions: ${total('same')} the same, ${total('known')} where LibreOffice is known to differ from Excel, ${total('different')} different`)
 if (asked.length === 0) console.log(`no calls yet: ${missing.join(' ')}`)
 const spread = (list, most) => list.filter((_, i) => Math.floor(i * most / list.length) !== Math.floor((i - 1) * most / list.length) || list.length <= most)
-if (writeCases) for (const subject of new Set(subjects.map((s) => s.subject))) {
-  const text = (value) => typeof value === 'string' ? `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'` : String(value), lines = [...agreed].filter(([key]) => key.startsWith(`${subject}/`)).map(([key, list]) => `  '${key.split('/')[1]}': [\n${spread(list, differences.some((d) => d.many === true && concerns(d, key.split('/')[1])) ? 72 : 24).reduce((rows, [f, v]) => { const pair = `[${text(f)}, ${text(v)}]`, last = rows.at(-1); if (last === undefined || last.length + pair.length > 200) rows.push(pair); else rows[rows.length - 1] = `${last}, ${pair}`; return rows }, []).map((row) => `    ${row},\n`).join('')}  ],\n`)
-  writeFileSync(new URL(`../../sheet/src/calculator/${subject}-cases.data.ts`, import.meta.url), `export const ${subject}Cases: Readonly<Record<string, readonly (readonly [formula: string, result: string | number | boolean])[]>> = {\n${lines.join('')}}\n`)
+const text = (value) => typeof value === 'string' ? `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'` : String(value)
+function writeTable(table, entries) {
+  const lines = entries.map(([name, list]) => `  '${name}': [\n${spread(list, answersFrom !== undefined || differences.some((d) => d.many === true && concerns(d, name)) ? 72 : 24).reduce((rows, [f, v]) => { const pair = `[${text(f)}, ${text(v)}]`, last = rows.at(-1); if (last === undefined || last.length + pair.length > 200) rows.push(pair); else rows[rows.length - 1] = `${last}, ${pair}`; return rows }, []).map((row) => `    ${row},\n`).join('')}  ],\n`)
+  writeFileSync(new URL(`../../sheet/src/calculator/${table}-cases.data.ts`, import.meta.url), `export const ${table}Cases: Readonly<Record<string, readonly (readonly [formula: string, result: string | number | boolean])[]>> = {\n${lines.join('')}}\n`)
 }
+const named = (wanted) => { const its = new Map(); for (const [key, list] of agreed) { const [subject, name] = key.split('/'); if (wanted === undefined || subject === wanted) its.set(name, [...its.get(name) ?? [], ...list]) } return [...its] }
+if (writeCases && answersFrom !== undefined) writeTable('excel', named(undefined))
+else if (writeCases) for (const subject of new Set(subjects.map((s) => s.subject))) writeTable(subject, named(subject))
 process.exitCode = total('different') > 0 ? 1 : 0

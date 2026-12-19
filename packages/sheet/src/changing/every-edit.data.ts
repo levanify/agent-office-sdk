@@ -53,3 +53,7 @@ export const everyEdit: readonly EditCase[] = [
   { edit: 'resolveComment', proves: 'S26', inputs: [{ comment: 'm_1', open: false }] },
   { edit: 'deleteComment', proves: 'S26', inputs: [{ comment: 'm_1' }] },
 ]
+export interface LaterCase extends EditCase { readonly first: Readonly<Record<string, unknown>> & { readonly edit: string } }
+export const onOldResults: readonly LaterCase[] = [
+  { edit: 'confirmResults', proves: 'F11', first: { edit: 'setCells', at: 'Model!B2', values: [[4]] }, inputs: [{ range: 'Model!A7:A9', oldIsFine: true }, { oldIsFine: true }] },
+]

@@ -1,4 +1,3 @@
-import { scheduler } from 'node:timers/promises'
 import type { Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { hasManyFiles } from '../beside-chat/has-many-files.ts'
@@ -10,30 +9,36 @@ describe('how fast a workspace with 50,000 files opens', () => {
   beforeAll(async () => { site = await Site.open(); await site.found(); await hasManyFiles(site) }, 240_000)
   afterAll(async () => { await site.close() })
 
-  it('G07 opens in under a second, and one of its folders in a tenth of a second', async () => {
-    const { acme } = site, { page, context } = await site.as(acme.boss), times: number[] = []
-    await page.getByRole('button', { name: 'Open Shared' }).waitFor()
-    const openings: number[] = []
-    for (let time = 0; time < 3; time++) {
-      const began = Date.now()
+  const opened = (page: Page, name: string) => page.waitForFunction((title) => document.querySelector('.ao-crumbs')?.textContent.includes(title) === true && document.querySelectorAll('.ao-row-name').length > 400 ? performance.now() : 0, name)
+  const says = (times: readonly number[]): string => times.map((time) => Math.round(time)).join(', ')
+  it('G07 opens in under a second, the first time too', async () => {
+    const { acme } = site, times: number[] = []
+    for (let time = 0; time < 5; time++) {
+      const { page, context } = await site.as(acme.boss), began = Date.now()
       await page.goto(`${site.address}/folders/${acme.shared}`)
       await row(page, 'Folder 099').waitFor()
-      openings.push(Date.now() - began)
+      times.push(Date.now() - began)
+      await context.close()
     }
-    const opened = Math.min(...openings)
-    for (const name of ['Folder 011', 'Folder 012', 'Folder 013', 'Folder 014', 'Folder 015']) {
-      const there = row(page, name)
-      await there.hover()
-      await scheduler.wait(400)
-      const from = await there.evaluate((button: HTMLElement) => { const at = performance.now(); button.click(); return at })
-      const shown = await page.waitForFunction((title) => document.querySelector('.ao-crumbs')?.textContent.includes(title) === true && document.querySelectorAll('.ao-row-name').length > 400 ? performance.now() : 0, name)
-      times.push(await shown.jsonValue() - from)
+    process.stdout.write(`The workspace opened in ${says(times)} ms, each time in a new browser window\n`)
+    expect(Math.max(...times)).toBeLessThan(1_000)
+  }, 120_000)
+  it('G07 opens a folder that nobody opened before in a tenth of a second, with one press and with the keyboard', async () => {
+    const { acme } = site, { page, context } = await site.as(acme.boss), by: Record<'mouse' | 'keyboard', readonly number[]> = { mouse: [], keyboard: [] }
+    await page.goto(`${site.address}/folders/${acme.shared}`)
+    for (const [i, number] of Array.from({ length: 20 }, (_, n) => n + 11).entries()) {
+      const name = `Folder ${String(number).padStart(3, '0')}`, there = row(page, name), way = i % 2 === 0 ? 'mouse' : 'keyboard'
+      await there.waitFor()
+      if (way === 'keyboard') await there.focus()
+      const { x, y } = await there.evaluate((button: HTMLElement) => { const box = button.getBoundingClientRect(); return { x: box.x + 10, y: box.y + 5 } }), from = await page.evaluate(() => performance.now())
+      if (way === 'mouse') await page.mouse.click(x, y); else await page.keyboard.press('Enter')
+      by[way] = [...by[way], await (await opened(page, name)).jsonValue() - from]
       await page.getByRole('main').getByRole('button', { name: 'Shared', exact: true }).click()
-      await row(page, 'Folder 099').waitFor()
     }
-    process.stdout.write(`The workspace opened in ${opened} ms, folders with 505 files in ${times.map((time) => Math.round(time)).join(', ')} ms\n`)
-    expect(opened).toBeLessThan(1_000)
-    expect(Math.min(...times)).toBeLessThan(100)
+    process.stdout.write(`A folder with 505 files, with the mouse ${says(by.mouse)} ms, with the keyboard ${says(by.keyboard)} ms\n`)
+    const all = [...by.mouse, ...by.keyboard].sort((a, b) => a - b)
+    expect(all).toHaveLength(20)
+    expect(all[18]).toBeLessThan(100)
     await context.close()
-  }, 60_000)
+  }, 180_000)
 })

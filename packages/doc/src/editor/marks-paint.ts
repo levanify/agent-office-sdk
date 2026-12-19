@@ -95,7 +95,7 @@ function margin(sheet: Sheet): void {
   for (const l of sheet.view.links.all) {
     const home = blockIn(doc, placeFrom(l.id)), over = home?.element.name === 'w:p' ? linkedStretch(doc, home.element, l.id) : undefined
     if (home === undefined || over === undefined) continue
-    for (const { page, frame } of laid.framesOf({ block: home.id, offset: over.from }, { block: home.id, offset: over.to }, { from, to })) put(page, { ...frame, height: frame.height + 1 }, under(l.state === 'current' ? colours.link : l.state === 'changed' || l.state === 'gone' ? colours.old : colours.break, l.state === 'current' ? [1.5, 2] : [4, 2], 1.5))
+    for (const { page, frame } of laid.framesOf({ block: home.id, offset: over.from }, { block: home.id, offset: over.to }, { from, to })) put(page, { ...frame, height: frame.height + 1 }, l.state === 'gone' ? filled(colours.old) : under(l.state === 'current' ? colours.link : l.state === 'changed' ? colours.old : colours.break, l.state === 'current' ? [1.5, 2] : [4, 2], 1.5))
   }
 }
 function found(sheet: Sheet): void {

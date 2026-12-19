@@ -1,10 +1,11 @@
 import type { RawEdit } from '@office/core'
-import { openSnapshot, saveSnapshot, type WorkbookReader } from '@office/sheet'
+import type { WorkbookReader } from '@office/sheet'
 import { agree } from '../../../sheet/src/calculator/agreeing.ts'
 import { Calculator, calculatorOf } from '../../../sheet/src/calculator/calculate.ts'
 import { contextOf, type OpenSheet } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
 import { columnLetters, quotedSheet } from '../../../sheet/src/model/address.ts'
 import type { Scalar } from '../../../sheet/src/model/cell.ts'
+import { Workbook } from '../../../sheet/src/model/open-workbook.ts'
 import type { Turns } from '../long-runs/turns.ts'
 
 const atNine = { now: '2026-01-01T09:00:00', fresh: 'no' } as const, ours = 'Long run', names = ['Run_one', 'Run_two'] as const, rows = 12
@@ -26,8 +27,8 @@ export function groundOf(book: WorkbookReader): Ground {
   return { inputs, formulas, sheets: book.sheets.length }
 }
 export function unlikeAFullCalculation(book: WorkbookReader): string | undefined {
-  const here = calculatorOf(book), fresh = new Calculator(openSnapshot(saveSnapshot(book))), { cells, ripple } = fresh.workings
-  if (here === undefined || !here.settled) return 'The workbook is not settled after the change'
+  if (!(book instanceof Workbook) || calculatorOf(book)?.settled !== true) return 'The workbook is not settled after the change'
+  const fresh = new Calculator(book), { cells, ripple } = fresh.workings
   const inLoop = new Set<string>(), loops = new Set(fresh.loops().map((p) => `${p.sheet}/${p.row}/${p.column}`))
   ripple.from([...cells.all].filter((n) => loops.has(n.name)), (node) => { inLoop.add(node.name) })
   for (const node of cells.all) {

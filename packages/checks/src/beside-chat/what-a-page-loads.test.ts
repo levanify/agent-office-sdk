@@ -64,7 +64,7 @@ describe('what a page loads, and when', () => {
     expect(withSheet.fonts.length).toBeLessThanOrEqual(3)
     expect(withSheet.code).toBeGreaterThan(chat.code)
     expect(withDeck.code).toBeGreaterThan(withSheet.code)
-    expect(Number(await page.locator('html').getAttribute('data-moved'))).toBeLessThan(0.1)
+    expect(Number(await page.locator('html').getAttribute('data-moved'))).toBe(0)
     expect(problems.filter((problem) => !problem.includes('401'))).toEqual([])
     await context.close()
   })

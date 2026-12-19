@@ -37,9 +37,9 @@ const does = (file: OpenSheet, ...edits: readonly RawEdit[]): Recorded => done(f
 const numbers = '<row r="1"><c r="A1"><v>1</v></c><c r="B1" t="inlineStr"><is><t>Open</t></is></c></row><row r="2"><c r="A2"><v>2</v></c></row>'
 const outside = (formula: string): FileText => ({
   sheets: [{ rows: `${numbers}<row r="3"><c r="A3"><f>${formula}</f><v>5</v></c></row>` }],
-  workbook: { after: '<externalReferences><externalReference r:id="x1"/></externalReferences><definedNames><definedName name="Their">[1]SECRETsheet!$A$1</definedName></definedNames>', relations: related('x1', 'externalLink', 'externalLinks/externalLink1.xml') },
+  workbook: { after: '<externalReferences><externalReference r:id="x1"/></externalReferences><definedNames><definedName name="Their">[1]SECRETsheet!$A$1</definedName></definedNames>', relations: '<Relationship Id="x1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/externalLink" Target="externalLinks/externalLink1.xml"/>' },
   parts: { 'xl/externalLinks/externalLink1.xml': '<externalLink xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><externalBook r:id="rId1"><sheetNames><sheetName val="SECRETsheet"/></sheetNames></externalBook></externalLink>', 'xl/externalLinks/_rels/externalLink1.xml.rels': '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/externalLinkPath" Target="file:///C:/SECRET/SECRET.xlsx" TargetMode="External"/></Relationships>' },
-  types: typed('xl/externalLinks/externalLink1.xml', 'externalLink'),
+  types: '<Override PartName="/xl/externalLinks/externalLink1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.externalLink+xml"/>',
 })
 const styled = plainStyles.replace('<fonts', '<numFmts count="1"><numFmt numFmtId="170" formatCode="0&quot; SECRET&quot;"/></numFmts><fonts'), quiet = '<definedNames><definedName name="Quiet" hidden="1">Sheet1!$A$1</definedName></definedNames>'
 const anchor = '<xdr:from><xdr:col>1</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>3</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>5</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>9</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>'

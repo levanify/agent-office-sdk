@@ -12,7 +12,7 @@ export const holds = (reply, text) => JSON.stringify([reply.cells, reply.text]).
 export function talkTo(server) {
   async function call(path, { body, key, cookie, method = body === undefined ? 'GET' : 'POST' } = {}) {
     const answer = await fetch(new URL(path, server), {
-      method, redirect: 'manual', headers: { accept: 'application/json, text/event-stream', ...(body === undefined ? {} : { 'content-type': 'application/json', origin: server }), ...(key === undefined ? {} : { authorization: `Bearer ${key}` }), ...(cookie === undefined ? {} : { cookie }) },
+      method, redirect: 'manual', headers: { accept: 'application/json, text/event-stream', ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...(method === 'GET' ? {} : { origin: server }), ...(key === undefined ? {} : { authorization: `Bearer ${key}` }), ...(cookie === undefined ? {} : { cookie }) },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     }), bytes = Buffer.from(await answer.arrayBuffer()), isJson = answer.headers.get('content-type')?.includes('json') === true
     return { status: answer.status, bytes, said: isJson ? JSON.parse(bytes.toString('utf8')) : undefined, cookie: answer.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ') }

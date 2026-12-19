@@ -32,15 +32,19 @@ async function look(file) {
   }
   return parts.join('\n')
 }
-async function checkPaths(folder) {
-  for (const file of await inside(folder)) {
+async function keepWhatIsReached(folder, entries) {
+  const reached = new Set(), open = entries.map((entry) => join(folder, entry))
+  for (let file = open.pop(); file !== undefined; file = open.pop()) {
+    if (reached.has(file)) continue
+    if (!await exists(file)) throw new Error(`${relative(out, file)} is needed and is not in the package`)
+    reached.add(file)
     if (!/\.(js|d\.ts)$/.test(file)) continue
-    const text = await readFile(file, 'utf8')
-    for (const [, , to] of text.matchAll(/(?:\bfrom|\bimport|new URL\()\s*\(?\s*(['"])(\.{1,2}\/[^'"]+)\1/g)) {
-      const at = resolve(dirname(file), to), there = file.endsWith('.d.ts') ? at.replace(/\.js$/, '.d.ts') : at
-      if (!to.endsWith('/') && !await exists(there)) throw new Error(`${relative(out, file)} points to ${to}, which is not in the package`)
+    for (const [, , to] of (await readFile(file, 'utf8')).matchAll(/(?:\bfrom|\bimport|new URL\(|<reference path=)\s*\(?\s*(['"])(\.{1,2}\/[^'"]+)\1/g)) {
+      const at = resolve(dirname(file), to)
+      if (!to.endsWith('/')) open.push(file.endsWith('.d.ts') ? at.replace(/(?<!\.d)\.(js|css)$/, (end) => (end === '.js' ? '.d.ts' : '.css.d.ts')) : at)
     }
   }
+  for (const file of await inside(join(folder, 'dist'))) if (!reached.has(file)) await rm(file)
 }
 const inDist = (path) => path.replace(/^\.\/src\//, './dist/')
 const entryOf = (path) => (path.endsWith('.css') ? { types: `${inDist(path)}.d.ts`, default: inDist(path) } : { types: inDist(path).replace(/\.tsx?$/, '.d.ts'), default: inDist(path).replace(/\.tsx?$/, '.js') })
@@ -64,6 +68,7 @@ async function build(name, types) {
       await writeFile(`${target}.d.ts`, 'export {}\n')
       continue
     }
+    if (path.endsWith('.json')) { await cp(file, target); continue }
     if (!/\.tsx?$/.test(path)) throw new Error(`Nobody has said how ${from}/src/${path} gets into the package`)
     await writeFile(target.replace(/\.tsx?$/, '.js'), await script(join(from, 'src', path)))
     await writeFile(target.replace(/\.tsx?$/, '.d.ts'), withJs(await readFile(join(types, from, 'src', path.replace(/\.tsx?$/, '.d.ts')), 'utf8')))
@@ -80,8 +85,9 @@ async function build(name, types) {
   }
   await cp(join(root, from, 'README.md'), join(to, 'README.md'))
   await cp(join(out, 'THIRD-PARTY-LICENCES.txt'), join(to, 'THIRD-PARTY-LICENCES.txt'))
-  await writeFile(join(to, 'package.json'), `${JSON.stringify(card(name, JSON.parse(await readFile(join(root, from, 'package.json'), 'utf8'))), undefined, 2)}\n`)
-  await checkPaths(to)
+  const its = card(name, JSON.parse(await readFile(join(root, from, 'package.json'), 'utf8')))
+  await writeFile(join(to, 'package.json'), `${JSON.stringify(its, undefined, 2)}\n`)
+  await keepWhatIsReached(to, Object.values(its.exports).flatMap((entry) => (typeof entry === 'string' ? [entry] : [entry.types, entry.default])))
 }
 
 const config = await compilerConfig(root, names)

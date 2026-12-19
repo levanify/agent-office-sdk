@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { sheet } from '../public.ts'
-import { everyEdit } from './every-edit.data.ts'
+import { everyEdit, onOldResults } from './every-edit.data.ts'
 import { atNine, calculated, calculatedWith, contextOf, copyOf, done, openSheet, type OpenSheet } from './on-the-rich-workbook.ts'
 import { everyRefusal } from './every-refusal.data.ts'
 import { stateText } from './state-text.ts'
 
 const rich = calculated(), others = { pivot: calculatedWith('pivot'), unknown: calculatedWith('unknown') } as const
 const text = (file: OpenSheet): string => stateText(file.reader)
-const ofCharts = /Chart|Series|setAxis|setFinanceParts|deleteShapes|placeOnSheet/, own = sheet.edits.filter((e) => !ofCharts.test(e.name))
+const ofCharts = /Chart|Series|setAxis|setFinanceParts|deleteShapes|placeOnSheet/, own = sheet.edits.filter((e) => !ofCharts.test(e.name)), everyCase = [...everyEdit.map((c) => ({ ...c, start: rich })), ...onOldResults.map((c) => { const file = openSheet(rich); done(file.request([c.first], contextOf('u_3', 'f'), atNine)); return { ...c, start: file.save() } })]
 
 describe('every spreadsheet edit', () => {
   it('A01 has a case, and a case that is refused', () => {
-    const done = new Set(everyEdit.map((c) => c.edit)), refused = new Set(everyRefusal.map((c) => c.edit))
+    const done = new Set(everyCase.map((c) => c.edit)), refused = new Set(everyRefusal.map((c) => c.edit))
     expect(own.map((e) => e.name).filter((name) => !done.has(name))).toEqual([])
     expect(own.filter((e) => e.refuses.length > 0 && !refused.has(e.name)).map((e) => e.name)).toEqual([])
   })
-  for (const { edit, proves, inputs } of everyEdit) for (const [i, input] of inputs.entries()) it(`${proves} ${edit} is done, taken back, done again, saved and replayed the same (${i + 1})`, () => {
-    const file = openSheet(rich), copy = openSheet(rich), frozen = copyOf(file.reader), before = text(file), seen = stateText(frozen)
+  for (const { edit, proves, inputs, start } of everyCase) for (const [i, input] of inputs.entries()) it(`${proves} ${edit} is done, taken back, done again, saved and replayed the same (${i + 1})`, () => {
+    const file = openSheet(start), copy = openSheet(start), frozen = copyOf(file.reader), before = text(file), seen = stateText(frozen)
     const change = done(file.request([{ edit, ...input }], contextOf(), atNine)), after = text(file)
     expect(stateText(frozen)).toBe(seen)
     copy.replay(change)
@@ -39,9 +39,9 @@ describe('every spreadsheet edit', () => {
     expect(tried.refusal.message).toMatch(/^.{10,}[^.]$/su)
     expect(text(file)).toBe(before)
   })
-  for (const { edit, proves, inputs } of everyEdit) it(`${proves} ${edit} never breaks when what it names was deleted in the meantime`, () => {
+  for (const { edit, proves, inputs, start } of everyCase) it(`${proves} ${edit} never breaks when what it names was deleted in the meantime`, () => {
     for (const input of inputs) for (const gone of ['Revenue', 'Deals', 'Model']) {
-      const change = done(openSheet(rich).request([{ edit, ...input }], contextOf(), atNine)), file = openSheet(rich)
+      const change = done(openSheet(start).request([{ edit, ...input }], contextOf(), atNine)), file = openSheet(start)
       done(file.request([{ edit: 'deleteSheet', sheet: gone }], contextOf('u_2', 'z'), atNine))
       const before = text(file), tried = file.accept(change.edits, atNine)
       if ('refusal' in tried) expect(text(file)).toBe(before)

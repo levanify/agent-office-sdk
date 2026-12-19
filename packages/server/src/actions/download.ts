@@ -9,19 +9,25 @@ import { notCurrentLinks } from '../artifacts/linked-numbers.ts'
 import type { Copy, NotCurrent, PlacedLink } from '../artifacts/served-type.ts'
 import { doubtsToConfirm, listOfDoubts, type Doubt } from '../artifacts/doubt-list.ts'
 import { whyNotGiven } from '../artifacts/sound-file.ts'
-import { asOfToday } from '../artifacts/save.ts'
+import { asOfToday, tellHistory } from '../artifacts/save.ts'
 import { artifact } from '../store/artifact.ts'
 import { export_ } from '../store/export.ts'
 import { freshId, freshKey, printOf } from '../store/together/transaction.ts'
 import { authorOf } from './edit.ts'
-import { carry, type Carried } from './handler.ts'
+import { carry, type Call, type Carried } from './handler.ts'
 import { branchOf, nameOfCopy } from './which-draft.ts'
 
-interface Input { readonly id: string; readonly format: 'office' | 'pdf' | 'png' | 'csv' | 'original'; readonly place?: string | undefined; readonly numbersOnly: boolean; readonly revision?: number | undefined; readonly draft?: string | undefined; readonly limit: number; readonly after?: string | undefined }
+interface Input { readonly id: string; readonly format: 'office' | 'pdf' | 'png' | 'csv' | 'original'; readonly place?: string | undefined; readonly numbersOnly: boolean; readonly toRefresh: boolean; readonly revision?: number | undefined; readonly draft?: string | undefined; readonly limit: number; readonly after?: string | undefined }
 interface Made { readonly bytes: Uint8Array; readonly type: string; readonly name: string; readonly notCurrent: readonly NotCurrent[]; readonly links: readonly PlacedLink[]; readonly revision: number; readonly notExact?: readonly string[] }
 const ofADraft = 'This is a copy of a draft. If somebody changes it and uploads it, it becomes a new file, and no change of this one. To go on in Office, merge the draft first, and then download the file'
 const asUploaded = 'This is the file as it was uploaded, without what was changed here since. Excel and other programs show its results as they were saved'
+const forTheAddIn = 'This copy keeps all formulas. Refresh it in Excel with the add-in. On a computer without the add-in, a number in it can be wrong without looking wrong'
 const mostNotes = 200
+function whyNotToRefresh({ who }: Call, { role, type }: About, { format, numbersOnly }: Input, isAsItIsNow: boolean): Refusal | undefined {
+  if (who.kind !== 'web') return refuse('not_allowed', 'Only a person can ask for a copy to refresh, on our own page, because a number in it can be wrong without looking wrong. Take the Office file without "toRefresh"')
+  if (type.name !== 'spreadsheet' || format !== 'office' || numbersOnly || !isAsItIsNow) return refuse('invalid', 'Only the Excel file of a spreadsheet as it is now can be a copy to refresh')
+  return needs(role, 'editor')
+}
 const doubtOf = ({ place, state, lastKnown, formulaRemoved }: NotCurrent): Doubt => ({ place, state, ...(lastKnown === undefined ? {} : { lastKnown }), ...(formulaRemoved === true ? { formulaRemoved } : {}) })
 
 async function make(work: Work, about: About, input: Input, copy: Copy): Promise<Made | Refusal> {
@@ -60,13 +66,19 @@ export const download = (): Carried => carry(actions.download, {
     const { role, row } = opened, older = (input.revision !== undefined && input.revision !== row.revision) || input.format === 'original', no = older ? needs(role, 'editor') : undefined
     if (role === undefined || no !== undefined) return no ?? notThere()
     if (row.gone) return refuse('deleted', 'This file is in the bin')
+    const notToRefresh = input.toRefresh ? whyNotToRefresh(call, opened, input, branch === 'main' && !older) : undefined
+    if (notToRefresh !== undefined) return notToRefresh
     if (input.revision !== undefined && input.revision > row.revision) return refuse('invalid', `The file is at version ${row.revision}`)
-    const copy: Copy = input.numbersOnly ? 'numbers' : rankOf(role) >= 3 ? 'full' : 'clean', made = await make(work, opened, input, copy)
+    const copy: Copy = input.toRefresh ? 'refresh' : input.numbersOnly ? 'numbers' : rankOf(role) >= 3 ? 'full' : 'clean', made = await make(work, opened, input, copy)
     if (isRefusal(made)) return made
     const linked = await notCurrentLinks(work, { id: row.id, draft: branch === 'main' ? undefined : branch, older: made.revision < (opened.draft?.revision ?? row.revision) ? made.revision : undefined }, made.links, authorOf(call)), old: readonly Doubt[] = [...linked.moved, ...made.notCurrent.map(doubtOf)], { revision, notExact = [] } = made
     if (input.format === 'csv' && old.length > 0) {
       call.confirmations.ask({ says: `Give out "${nameOfCopy(opened)}" as a CSV, in which ${old.length === 1 ? 'one number is' : `${old.length} numbers are`} not current. A CSV has no notes that could say so`, items: doubtsToConfirm(old), belongsTo: { id: row.id, branch, revision }, rests: [restOf(opened)] })
       if (call.approved === undefined) return { body: {} }
+    }
+    if (copy === 'refresh') {
+      const main = work.file(row.id, 'main', 'save'), told = isRefusal(main) ? main : await tellHistory(work, main, authorOf(call), `Downloaded version ${revision} to refresh in Excel, and confirmed that numbers in that copy can be wrong on a computer without the add-in`)
+      if (isRefusal(told)) return told
     }
     const give = async (bytes: Uint8Array, name: string, type: string): Promise<{ readonly url: string; readonly expires: string }> => {
       const id = freshId('e'), key = freshKey('ek'), path = await work.world.files.put(work.asking.organisation, 'exports', bytes)
@@ -75,7 +87,7 @@ export const download = (): Carried => carry(actions.download, {
     }
     const from = Number(input.after ?? 0), shown = old.slice(from, from + input.limit), next = from + input.limit < old.length ? { next: String(from + input.limit) } : {}, needsList = old.length > 0 && (input.format === 'csv' || input.format === 'office' && row.type === 'spreadsheet' && (linked.moved.length > 0 || made.notCurrent.some((n) => n.noted !== true)))
     const list = needsList ? { listUrl: (await give(listOfDoubts(old), `${nameOfCopy(opened)}, numbers that are not current.csv`, 'text/csv; charset=utf-8')).url } : {}
-    const notes = input.format === 'original' ? [asUploaded] : input.format === 'office' && branch !== 'main' && opened.type.cameBack !== undefined ? [ofADraft] : []
+    const notes = copy === 'refresh' ? [forTheAddIn] : input.format === 'original' ? [asUploaded] : input.format === 'office' && branch !== 'main' && opened.type.cameBack !== undefined ? [ofADraft] : []
     return { body: {
       status: 'ready', ...await give(made.bytes, made.name, made.type), copy, revision, ...(branch === 'main' ? {} : { draft: branch }), notCurrent: shown, ...(linked.notCheckable === 0 ? {} : { notCheckable: linked.notCheckable }),
       ...list, ...(notExact.length === 0 ? {} : { notExact: notExact.slice(0, mostNotes) }), ...(notes.length === 0 ? {} : { notes }), ...next,

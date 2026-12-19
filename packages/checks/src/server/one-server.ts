@@ -7,6 +7,6 @@ const Wish = z.object({ owner: z.string(), password: z.string(), files: z.string
 const [said] = z.array(z.unknown()).parse(await once(process, 'message')), { owner, password, ...wish } = Wish.parse(said)
 const office = createServer({ ...wish, database: { owner, password }, origin: 'http://localhost:4100', types: [notes], report: (error) => { process.stderr.write(`${wish.server}: ${String(error)}\n`) } })
 process.send?.((await office.listen({ port: 0 })).port)
-await once(process, 'message')
+await Promise.race([once(process, 'message'), once(process, 'disconnect')])
 await office.close()
-process.disconnect()
+if (process.connected) process.disconnect()

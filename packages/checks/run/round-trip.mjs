@@ -6,6 +6,8 @@ import { columnKey, rowKey } from '../../sheet/src/model/ids.ts'
 import { readWorkbook } from '../../sheet/src/file/read-workbook.ts'
 import { openSnapshot, saveSnapshot } from '../../sheet/src/file/snapshot.ts'
 import { writeWorkbook } from '../../sheet/src/file/write-workbook.ts'
+import { changesOf, inWords, notAllowed } from '../src/engines/kept-parts.ts'
+import { mayChange } from '../src/engines/single-edits.data.ts'
 import { differences } from './same-workbook.mjs'
 
 const root = new URL('../../../', import.meta.url).pathname, [folder = join(root, 'test-files'), out] = process.argv.slice(2)
@@ -46,10 +48,11 @@ function report(number, name, book, original, originalBytes) {
   const [written, saving] = timed(() => writeWorkbook(book, how)), again = writeWorkbook(book, how), [read, opening] = timed(() => readWorkbook(written.bytes, options).book), found = differences(book, read), faults = checkPackage(OfficePackage.open(written.bytes), original)
   const [snapshot, packing] = timed(() => saveSnapshot(book)), [opened, unpacking] = timed(() => openSnapshot(snapshot)), kept = equal(writeWorkbook(opened, how).bytes, written.bytes), stable = equal(written.bytes, again.bytes), lost = differences(book, opened)
   const kinds = new Map(); for (const f of faults) kinds.set(f.kind, (kinds.get(f.kind) ?? 0) + 1)
-  const bad = Object.keys(found).length + Object.keys(lost).length + faults.length + (stable && kept ? 0 : 1)
+  const touched = name === 'unchanged' ? inWords(notAllowed(changesOf(originalBytes, written.bytes), mayChange.nothing), false) : []
+  const bad = touched.length + Object.keys(found).length + Object.keys(lost).length + faults.length + (stable && kept ? 0 : 1)
   if (bad > 0) failed++
   console.log(`${number} ${name.padEnd(9)} save ${saving} ms, open ${opening} ms, snapshot save ${packing} ms, open ${unpacking} ms, ${Math.round(snapshot.length / 1000)} kB; original bytes ${equal(written.bytes, originalBytes)}, same twice ${stable}, same from snapshot ${kept}, not current ${written.notCurrent.length}`)
-  if (bad > 0) console.log('   differences', JSON.stringify(found), 'snapshot', JSON.stringify(lost), 'faults', JSON.stringify(Object.fromEntries(kinds)))
+  if (bad > 0) console.log('   differences', JSON.stringify(found), 'snapshot', JSON.stringify(lost), 'faults', JSON.stringify(Object.fromEntries(kinds)), 'parts and elements', touched.slice(0, 12).join('; '))
   if (out !== undefined) { mkdirSync(join(out, name), { recursive: true }); writeFileSync(join(out, name, `${number}.xlsx`), written.bytes) }
 }
 for (const [i, file] of readdirSync(folder).filter((f) => /\.xls[xm]$/.test(f) && !f.startsWith('~')).sort().entries()) {

@@ -8,7 +8,7 @@ import { guardFor, save, zonedNow } from '../artifacts/save.ts'
 import { draft } from '../store/draft.ts'
 import { draftFile } from '../store/draft-file.ts'
 import { givenCopy, type GivenCopy } from '../store/given-copy.ts'
-import { freshId, printOf } from '../store/together/transaction.ts'
+import { printOf } from '../store/together/transaction.ts'
 import { addressOfFile, addressToReview } from './address.ts'
 import { endsSignature } from './confirm.ts'
 import { authorOf } from './edit.ts'
@@ -21,7 +21,7 @@ export interface AsNew { readonly becomesNew: readonly string[] }
 interface Origin { readonly about: About; readonly copy: GivenCopy }
 
 const programs: Readonly<Record<FileKind, string>> = { spreadsheet: 'Excel', deck: 'PowerPoint', document: 'Word' }
-const ways: Readonly<Record<GivenCopy['copy'], string>> = { full: 'complete ("full")', clean: 'without comments and notes ("clean")', numbers: 'with numbers only ("numbers")' }
+const ways: Readonly<Record<GivenCopy['copy'], string>> = { full: 'complete ("full")', clean: 'without comments and notes ("clean")', numbers: 'with numbers only ("numbers")', refresh: 'to refresh in Excel ("refresh")' }
 const unknown = 'This file carries the mark of a download that we do not know, or that belongs to a file you cannot open. So it became a new file'
 
 async function named(work: Work, { id, revision, copy }: CameFrom): Promise<Origin | Refusal> {
@@ -53,7 +53,7 @@ function tells(call: Call, { row, type }: About, its: { readonly change: string;
 const marksOf = (file: OpenFile, revision: number, artifact: string, places: readonly Place[], markOf = file.marks()): unknown => [[artifact, places.flatMap((place) => { const mark = markOf(place); return mark === undefined ? [] : [[place, { mark, revision }]] })]]
 
 async function asDraft(work: Work, call: Call, { about, copy }: Origin, told: CameBack, cameAs: string, notes: readonly string[]): Promise<Answer | Refusal> {
-  const { id: artifact, title } = about.row, id = freshId('d'), program = programs[about.type.name], says = `Came back from ${program}`
+  const { id: artifact, title } = about.row, id = work.newDraft, program = programs[about.type.name], says = `Came back from ${program}`
   work.needed([{ artifact, branch: 'main', how: 'save' }])
   await work.tx.tell(draft.add, { id, request: call.request, why: `${says}: ${title}, downloaded as version ${copy.revision}` })
   await work.tx.tell(draftFile.cameBack, { draft: id, artifact, began: copy.revision, asks: JSON.stringify(told.asks), cameAs })

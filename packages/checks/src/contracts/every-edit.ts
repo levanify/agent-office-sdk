@@ -3,7 +3,7 @@ import { deck } from '@office/deck'
 import { doc } from '@office/doc'
 import { sheet } from '@office/sheet'
 import { calculated, contextOf } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
-import { everyEdit as sheetEdits } from '../../../sheet/src/changing/every-edit.data.ts'
+import { everyEdit as sheetEdits, onOldResults } from '../../../sheet/src/changing/every-edit.data.ts'
 import { everyEdit as deckEdits } from '../decks/edit-cases.ts'
 import { filled, TryDeck } from '../decks/try-deck.ts'
 import { editsOfExample } from '../documents/edit-cases.ts'
@@ -28,7 +28,7 @@ const chartsOnSheets: readonly RawEdit[] = [
 export function trialsOfSheets(): Trials {
   const trial = (edit: RawEdit, ...before: readonly RawEdit[]): Trial => ({ start: 0, before, edit, context: contextOf() })
   const charts = [trial(columns), ...chartsOnSheets.map((edit) => trial(edit, columns)), trial({ edit: 'setFinanceParts', chart: 'Revenue!Bridge', totals: ['Operating cost'] }, steps)]
-  return trials([calculated()], [...sheetEdits.flatMap(({ edit, inputs }) => inputs.map((input) => trial({ edit, ...input }))), ...charts], sheet.edits)
+  return trials([calculated()], [...sheetEdits.flatMap(({ edit, inputs }) => inputs.map((input) => trial({ edit, ...input }))), ...onOldResults.flatMap(({ edit, inputs, first }) => inputs.map((input) => trial({ edit, ...input }, first))), ...charts], sheet.edits)
 }
 export function trialsOfDecks(): Trials {
   const file = filled(), slides = file.save(), tried = new TryDeck(slides, { linked: { number: 48.2, shown: '48.2', mark: 'q/r_1|one' } }), [remark] = file.deck.margin.comments, comment = remark?.id ?? ''

@@ -47,7 +47,7 @@ export function whyNotFrozen(sheet: SheetReader, spots: Iterable<Spot>, oldIsFin
     const result = sheet.cell(spot.row, spot.column)?.result, state = result?.state
     if (state === 'missing') return { reason: 'missing_number', message: `${spotName(sheet, spot)} has no result yet, so there is no number to keep. Wait until it is calculated` }
     if (oldIsFine || (result?.state !== 'may_be_old' && result?.state !== 'out_of_date')) continue
-    old.push({ place: spotName(sheet, spot), value: String(result.lastKnown ?? '') })
+    old.push({ place: spotName(sheet, spot), value: typeof result.lastKnown === 'object' ? result.lastKnown?.error ?? '' : String(result.lastKnown) })
     first ??= `The number in ${spotName(sheet, spot)} is ${state === 'may_be_old' ? 'saved by another program and may be old' : 'out of date'}. Ask a person, and then add "oldIsFine": true`
   }
   return first === undefined ? undefined : { reason: 'unconfirmed', message: first, old }

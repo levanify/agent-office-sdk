@@ -1,4 +1,5 @@
 import type { UserText } from '@office/core'
+import { chartNumbers } from '@office/draw'
 import { bodyIn } from '../model/shape-body.ts'
 import { anchorOf } from '../model/address.ts'
 import type { DeckReader } from '../model/deck.ts'
@@ -19,7 +20,7 @@ const automatic: ReadonlySet<string> = new Set(['dt', 'ftr', 'sldNum'])
 function numbersOf(deck: DeckReader, slide: SlideEntry, shape: ShapeView): readonly Numbered[] {
   const holder = placeholderOf(shape.shown), table = tableIn(shape.shown), at = anchorOf({ slide, shape })
   if (holder !== undefined && automatic.has(placeholderType(holder))) return []
-  if (shape.kind === 'chart') return deck.margin.links.some((l) => l.at === at) ? [] : [{ at, numbers: ['The numbers of a chart'] }]
+  if (shape.kind === 'chart') return deck.margin.links.some((l) => l.at === at) ? [] : [{ at, numbers: chartNumbers(deck, at) }]
   if (table === undefined) { const numbers = typedIn(textBodyOf(shape.shown)); return numbers.length === 0 ? [] : [{ at, numbers }] }
   return rowIds(table).flatMap((row) => columnIds(table).flatMap((column) => { const numbers = typedIn(bodyIn(shape, { row, column })); return numbers.length === 0 ? [] : [{ at: anchorOf({ slide, shape, cell: { row, column } }), numbers }] }))
 }

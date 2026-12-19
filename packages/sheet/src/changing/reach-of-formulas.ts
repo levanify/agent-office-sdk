@@ -32,7 +32,7 @@ class ReachOfFormulas implements KeptReach {
     for (const [box, totals] of this.#places.get(on)?.crossing(boxes) ?? []) if (way === 'touch' || isOver(box)) for (const { cell } of totals) found.add(cell)
     for (const { cell, formula } of this.#everyTime) if (this.#reach.added(formula, cell).reached.some((r) => { const box = r.on === on ? boxIn(sheet, r.area) : undefined; return box !== undefined && isOver(box) })) found.add(cell)
     const order = new Map(this.#book.sheets.map((s, i) => [s.id, i]))
-    return [...found].sort((a, b) => (order.get(a.sheet) ?? 0) - (order.get(b.sheet) ?? 0) || a.row - b.row || a.column - b.column)
+    return [...found].sort((a, b) => [(order.get(a.sheet) ?? 0) - (order.get(b.sheet) ?? 0), a.row - b.row, a.column - b.column].find((apart) => apart !== 0) ?? 0)
   }
   #now(): Reach {
     if (this.#linesMoved) {

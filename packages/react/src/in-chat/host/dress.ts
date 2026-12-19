@@ -11,7 +11,7 @@ export function dress(page: Document, { theme, styles, containerDimensions: room
   for (const side of sides) style.setProperty(`--safe-${side}`, `${insets?.[side] ?? 0}px`)
   const isFixed = room?.height !== undefined || displayMode === 'fullscreen'
   root.dataset['height'] = isFixed ? 'fixed' : 'own'
-  style.setProperty('--most-height', room?.maxHeight === undefined ? 'none' : `${room.maxHeight}px`)
+  if (room?.maxHeight === undefined) style.removeProperty('--most-height'); else style.setProperty('--most-height', `${room.maxHeight}px`)
 }
 export function tellSize(life: Lifetime, tell: (size: { readonly width: number; readonly height: number }) => void): (element: HTMLElement) => () => void {
   return (element) => {

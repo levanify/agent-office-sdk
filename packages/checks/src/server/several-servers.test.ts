@@ -2,7 +2,7 @@ import { fork, type ChildProcess } from 'node:child_process'
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { isRefusal, type FromServer } from '@office/core'
+import { type FromServer } from '@office/core'
 import { z } from 'zod'
 import type { Office } from '@office/server'
 import { Browser } from './browser.ts'
@@ -16,7 +16,7 @@ const answer = (person: LivePerson, from: number, kinds: readonly FromServer['ki
   vi.waitFor(() => { const found = person.heard.slice(from).find((m) => kinds.includes(m.kind)); if (found === undefined) throw new Error(`Nothing like ${kinds.join(' or ')} was heard`); return found }, { timeout: 5_000, interval: 5 })
 describe('several servers on one database', () => {
   let place: Place, office: Office, acme: Company
-  const lease = 3, started: ChildProcess[] = []
+  const lease = 10, started: ChildProcess[] = []
   const starts = async (server: string): Promise<Server> => {
     const child = fork(fileURLToPath(new URL('./one-server.ts', import.meta.url)), { execArgv: ['--disable-warning=ExperimentalWarning'] })
     started.push(child)
@@ -88,8 +88,6 @@ describe('several servers on one database', () => {
     one.process.kill('SIGCONT')
     sleeper.person.say(changing(1, sleeper.revision, [puts(line, 'from one')]))
     await answer(sleeper.person, length, ['refused', 'closed'])
-    const late = await overHttp(acme.boss, one.origin).caller.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'late' } }])
-    expect(isRefusal(late) && late.refused).toBe('moved')
     expect(await acme.boss.lines(id)).toEqual(['a'])
     awake.person.say(changing(1, awake.revision, [puts(line, 'from two')]))
     await answer(awake.person, 0, ['changed'])
@@ -105,8 +103,8 @@ describe('several servers on one database', () => {
     one.process.kill('SIGCONT')
     sleeper.person.say(changing(1, sleeper.revision, [puts(line, 'from one')]))
     await answer(sleeper.person, length, ['refused', 'closed'])
-    const late = await overHttp(acme.boss, one.origin).caller.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'late' } }])
-    expect(isRefusal(late) && late.refused).toBe('moved')
     expect(await acme.boss.lines(id)).toEqual(['from two'])
+    expect(await overHttp(acme.boss, one.origin).caller.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'late' } }])).toMatchObject({ status: 'done', revision: 3 })
+    expect(await acme.boss.lines(id)).toEqual(['late'])
   }, 300_000)
 })

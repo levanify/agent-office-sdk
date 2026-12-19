@@ -75,7 +75,7 @@ export const tasksBetweenFiles: readonly Task[] = [
     given: [book('Lapwing Glass model', [['Price', 20]])],
     does: [
       reads('book'), { of: 'book', draft: 'new', edits: [cells('Sheet1!B1', [[24]])], as: 'draft' }, { by: 'mia', of: 'book', edits: [cells('Sheet1!B1', [[22]])] }, { act: 'merge', with: { id: '{book}', draft: '{draft.draft}' } },
-      { act: 'fetch', with: { id: '{book}', draft: '{draft.draft}', what: 'draft' }, as: 'review' }, { act: 'decide', with: { id: '{draft.draft}', decisions: [{ item: '{review.clashes.1.item}', choice: 'main', why: 'Mia typed it later, from the new price list' }] } },
+      { act: 'fetch', with: { id: '{book}', draft: '{draft.draft}', what: 'draft' }, as: 'review' }, { act: 'decide', with: { id: '{draft.draft}', decisions: [{ item: '{review.clashes.2.item}', choice: 'main', why: 'Mia typed it later, from the new price list' }] } },
     ],
     holds: [{ of: 'book', says: ['Price | 22'] }, { drafts: 'book', are: ['review'] }],
   },

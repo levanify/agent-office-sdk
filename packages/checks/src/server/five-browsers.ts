@@ -10,7 +10,7 @@ export async function runFiveBrowsers<Reader extends HasMargin, Writer extends R
   const live = await LiveFile.open(servers, played, { seed: turns.seed }), { tabs, id } = live, roll = (most: number): number => Math.floor(turns.next() * most)
   const counts = { edits: 0, refusedHere: 0, byServer: 0, undone: 0, cuts: 0, moves: 0 }
   try {
-    live.state.faults = usual
+    live.outside.becomes(usual)
     for (const step of turns.steps(length)) {
       const what = roll(100), tab = tabs[roll(tabs.length)]
       if (tab === undefined) continue
@@ -25,7 +25,7 @@ export async function runFiveBrowsers<Reader extends HasMargin, Writer extends R
       } else if (what < 88) { turns.say(`${tab.name} undo`); void tab.open.undo(); counts.undone++ }
       else if (what < 92) { turns.say(`${tab.name} redo`); void tab.open.redo() }
       else if (what < 96) { turns.say(`${tab.name} loses the line`); tab.door.cut(); counts.cuts++ }
-      else if (what < 98) { turns.say('another server takes the file'); await live.moves(); tab.door.cut(); counts.moves++ }
+      else if (what < 98) { turns.say('another server takes the file'); await live.moves(); counts.moves++ }
       await pause(step % 7 === 0 ? 60 : roll(15))
     }
     const found = await live.finds()

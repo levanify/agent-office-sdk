@@ -6,7 +6,7 @@ export interface Own { readonly file: string; readonly workspace: string; readon
 export interface Sent { readonly method: string; readonly path: string; readonly body?: unknown; readonly form?: Readonly<Record<string, string>> }
 
 const readsOf = ({ all, book, deck, report, draft, items, approval, source, upload, folder, workspace, sheet }: MarkedFiles, { file }: Own): readonly Input[] => [
-  ...all.flatMap((id) => [{ id }, ...['outline', 'content', 'comments', 'history', 'trace', 'edits', 'picture', 'items', 'draft', 'approval'].map((what) => ({ id, what })), { id, what: 'content', revision: 1 }, { id, what: 'comparison', since: 1 }, { id, what: 'content', since: 1 }]),
+  ...all.flatMap((id) => [{ id }, ...['outline', 'content', 'comments', 'history', 'trace', 'dependents', 'edits', 'picture', 'items', 'draft', 'approval'].map((what) => ({ id, what })), { id, what: 'content', revision: 1 }, { id, what: 'comparison', since: 1 }, { id, what: 'content', since: 1 }]),
   { id: book, what: 'content', place: `${sheet}!A1:D12` }, { id: book, what: 'trace', place: `${sheet}!B4` }, { id: book, what: 'content', place: 'Nothing!A1' }, { id: book, what: 'picture', place: sheet }, { id: deck, what: 'picture', place: 'Slide 1' }, { id: report, what: 'content', place: 'paragraph 1' },
   ...[book, file].flatMap((id) => ['content', 'outline', 'draft', 'trace', 'comments', 'picture', 'history'].map((what) => ({ id, what, draft }))), ...[draft, approval, source, upload, folder, workspace, items[0] ?? ''].flatMap((id) => [{ id }, { id, what: 'approval' }, { id, what: 'history' }, { id, what: 'items' }, { id, what: 'items', place: 'bin' }]),
 ]

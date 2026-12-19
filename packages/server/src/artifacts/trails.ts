@@ -9,9 +9,9 @@ export interface Trail {
   readonly asLinked: (mark: string) => string
 }
 export const packedWays = (ways: string | undefined): Uint8Array | null => (ways === undefined ? null : deflateRawSync(ways, { level: 1 }))
-const unpackedWays = (bytes: Uint8Array): string => inflateRawSync(bytes).toString('utf8')
+export const waysOf = (bytes: Uint8Array): string => inflateRawSync(bytes).toString('utf8')
 async function happened(work: Work, artifact: string, branch: string, after: number, to: number, from = 0): Promise<readonly Happened[]> {
-  return (await work.tx.all(change.went, { artifact, branch, after, to })).map(({ id, revision, undoes, went }) => ({ id, revision: from + revision, undoes, ways: unpackedWays(went) }))
+  return (await work.tx.all(change.went, { artifact, branch, after, to })).map(({ id, revision, undoes, went }) => ({ id, revision: from + revision, undoes, ways: waysOf(went) }))
 }
 export async function trailOf(work: Work, { row, draft, type }: About, least: number, more: readonly Happened[] = []): Promise<Trail> {
   const began = draft?.began_at ?? row.revision, main = await happened(work, row.id, 'main', Math.min(least, began), row.revision), own = draft === undefined ? [] : await happened(work, row.id, draft.draft_id, 0, draft.revision, began)

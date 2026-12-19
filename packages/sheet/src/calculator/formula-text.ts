@@ -1,6 +1,7 @@
 import { refuse, type Refusal } from '@office/core'
 import type { Area, Formula, FormulaPart, Reference, StoredFormula } from '../model/cell.ts'
 import { LastingFormula } from '../model/cell.ts'
+import { typedDigits } from '../model/digits.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { fileTokens } from './formula-file.ts'
 import { areaOfBox, boxOfReference, moveReference, readReference, writeReference, writeSheetWords } from './formula-reference.ts'
@@ -11,7 +12,7 @@ import { givesBlock } from './formula-shape.ts'
 import { sheetMeant } from './named-in.ts'
 import { readTableWords, writeTableWords } from './table-words.ts'
 
-export interface Where { readonly book: WorkbookReader; readonly sheet: SheetReader; readonly row?: number; readonly column?: number }
+export interface Where { readonly book: WorkbookReader; readonly sheet: SheetReader; readonly row?: number; readonly column?: number; readonly typed?: true }
 const longest = 8_192
 
 export function readFormula(text: string, where: Where): Formula | Refusal<'invalid'> {
@@ -39,6 +40,7 @@ const shownWords = (text: string, book: WorkbookReader): string => withoutBound(
 function settled(token: Token, where: Where): Token {
   if (token.kind === 'table') return { ...token, text: inTable(token), table: token.table === '' ? ownTable(where) : token.table }
   if (token.kind === 'word') return withOwnSheet(token, where.book)
+  if (token.kind === 'number' && where.typed === true) return { ...token, text: typedDigits(token.text) }
   if (token.kind !== 'spot') return token
   const named = token.sheet === undefined ? undefined : sheetsNamed(token.sheet, where.book)
   if (token.sheet !== undefined && named === undefined) return { ...token, text: token.text.toUpperCase() }

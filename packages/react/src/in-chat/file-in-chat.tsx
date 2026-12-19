@@ -20,7 +20,7 @@ function Foot({ session, look, viewing }: { readonly session: ChatSession; reado
       <nav aria-label={`${word}s`}>{turn(`${word} before`, 'left', turns.before, turns.of > 1)}<span className="chat-turn" aria-live="polite">{grid === undefined ? `${word} ${turns.number}` : name.length > 28 ? `${name.slice(0, 27)}…` : name}{turns.of > 1 ? <span className="chat-soft">{grid === undefined ? ` of ${turns.of}` : ` ${turns.number} of ${turns.of}`}</span> : null}</span>{turn(`${word} after`, 'right', turns.after, turns.of > 1)}</nav>
       {arrows.some(([way]) => further[way] !== undefined) ? <nav className="chat-further" aria-label="More of this sheet">{arrows.map(([way, icon, says]) => turn(says, icon, further[way], true))}</nav> : null}
       <span className="chat-spread" />
-      {old.length === 0 ? null : <span className="chat-note" data-bad="yes" title={old.slice(0, 20).join(', ')}>{old.length === 1 ? '1 number is not current' : `${old.length} numbers are not current`}</span>}
+      {old.length === 0 ? null : <span className="chat-note" data-bad="yes" title={old.slice(0, 20).map((o) => o.place).join(', ')}>{old.length === 1 ? '1 number is not current' : `${old.length} numbers are not current`}</span>}
       {notExact.length === 0 ? null : <span className="chat-note" title={notExact.join('. ')}>Drawn simpler than in Office</span>}
       {viewing.isBehind ? <span className="chat-note" data-bad="yes" role="status">Not up to date <button type="button" className="chat-link" onClick={session.tryAgain}>Try again</button></span> : null}
     </footer>

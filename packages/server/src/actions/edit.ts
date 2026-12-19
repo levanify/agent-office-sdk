@@ -42,7 +42,7 @@ async function target(work: Work, call: Call, input: Input): Promise<Opened | Re
   const no = needs(main.role, 'editor')
   if (no !== undefined) return no
   if (input.baseRevision > main.held.revision) return refuse('invalid', `The file is at version ${main.held.revision}`)
-  const id = freshId('d')
+  const id = work.newDraft
   await work.tx.tell(draft.add, { id, request: call.request, why: '' })
   await work.tx.tell(draftFile.add, { draft: id, artifact: input.id, began: input.baseRevision })
   return work.openNew(input.id, id)

@@ -14,6 +14,12 @@ const linksIn = (edits: Recorded['edits']) => stepsIn(edits).flatMap((s) => (s.k
 const added = (doc: DocReader, recorded: Recorded): readonly Place[] =>
   stepsIn(recorded.edits).flatMap((s) => (s.kind === 'put' ? readBlocks(s.xml) : s.kind === 'part' && s.part?.xml !== undefined && /\.(header|footer)\+xml$/.test(s.part.type) ? elementsOf(readKept(s.part.xml)) : [])).flatMap((b) => placeAt(doc, idOf(b)) ?? [])
 const asWritten = 80
+const writesText: ReadonlySet<string> = new Set(['setText', 'setTableCells'])
+const drawnIn = (edits: Recorded['edits']): number => edits.flatMap((e) => { const read = Steps.safeParse(e.recorded); return read.success ? read.data.steps : [] }).reduce((sum, s) => (s.kind === 'instead' ? sum + [...s.xml.matchAll(/<(?:w:drawing|w:pict|w:object)[ >]/g)].length : sum), 0)
+function drawingsGone({ edits, undo }: Recorded): readonly string[] {
+  const gone = edits.some((e) => writesText.has(e.edit)) ? drawnIn(undo) - drawnIn(edits) : 0
+  return gone <= 0 ? [] : [`${gone} ${gone === 1 ? 'picture or drawing' : 'pictures or drawings'} stood in the text that was replaced, and went with it`]
+}
 export function changed(doc: DocReader, recorded: Recorded, { most }: ChangesAsked): WhatChanged {
   const { moved, all, notes } = movedLinks(linksIn(recorded.edits), linksIn(recorded.undo)), onlyLinks = recorded.edits.every((e) => e.edit === 'updateLinks'), places = new Map<string, ChangedPlace>()
   const homeOf = (place: Place): Place => { const home = blockIn(doc, place); return home === undefined ? place : placeFrom(doc.placeOf(home.id)) }, homes = new Set(onlyLinks ? all.map((l) => homeOf(placeFrom(l.id))) : [])
@@ -22,5 +28,5 @@ export function changed(doc: DocReader, recorded: Recorded, { most }: ChangesAsk
     if (at !== undefined && !homes.has(own)) places.set(own, { place: own, shownAt: at, ...(text === '' ? {} : { text }), wrote: true })
   }
   const found = [...asTheyStand(moved, ({ link }) => orderInDocument(doc, link.at)).flatMap(({ link, was }): readonly ChangedPlace[] => { const at = doc.addressOf(link.at); return at === undefined ? [] : [{ place: homeOf(placeFrom(link.id)), shownAt: at, link: link.id, was, text: link.shown }] }), ...asTheyStand([...places.values()], ({ place }) => orderInDocument(doc, place))]
-  return { places: found.slice(0, most), errors: [], notWritten: new Set(), notes: [...notes, ...chartReplies(recorded.undo, chartsIn(chartsRead(doc))), ...(found.length > most ? [`${found.length - most} more places changed: ${namesInShort(found.slice(most).map((f) => f.shownAt))}`] : [])] }
+  return { places: found.slice(0, most), errors: [], notWritten: new Set(), notes: [...notes, ...drawingsGone(recorded), ...chartReplies(recorded.undo, chartsIn(chartsRead(doc))), ...(found.length > most ? [`${found.length - most} more places changed: ${namesInShort(found.slice(most).map((f) => f.shownAt))}`] : [])] }
 }

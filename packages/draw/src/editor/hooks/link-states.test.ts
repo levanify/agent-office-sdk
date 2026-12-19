@@ -6,7 +6,7 @@ import { LinkStates } from './link-states.ts'
 
 interface Read { readonly margin: { readonly links: readonly Link[] }; readonly addressOf: (at: Link['at']) => string }
 const link = (artifact: string, revision: number): Link => Link.parse({ id: 'l_one', at: 'k_1', kind: 'derived_from', artifact, address: 'Sales!B4', revision, mark: 'm1', value: 4, shown: '4', state: 'current' })
-const answer = (artifact: string, state: string, revision = 1): unknown => ({ revision, sources: [{ place: 'body/1', id: artifact, from: 'Sales!B4 in "Budget"', value: '4', state }] })
+const answer = (artifact: string, state: string, revision = 1): unknown => ({ revision, sources: [{ place: 'body/1', link: 'l_one', id: artifact, from: 'Sales!B4 in "Budget"', value: '4', state }] })
 const page = (): EventTarget & { readonly visibilityState: 'visible' } => Object.assign(new EventTarget(), { visibilityState: 'visible' as const })
 class File {
   #links: readonly Link[] = [link('a_one', 1)]

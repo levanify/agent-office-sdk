@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { openSnapshot } from '../file/snapshot.ts'
+import type { Cell } from '../model/cell.ts'
 import { atNine, contextOf, done, openSheet, type OpenSheet } from './on-the-rich-workbook.ts'
 import { bothClash, doing, made, refusedFor, undone, type Asked } from './trying-edits.ts'
 
@@ -8,8 +10,8 @@ const certain = { A1: 1, A2: outside, B1: 7, B2: '=B1+1', C1: 2, C2: { formula: 
 const calm = (): OpenSheet => doing(made({ Plan: certain }), { edit: 'recalculate' })
 const array = { A1: 1, A2: 2, A3: 3, B1: { formula: '=A1:A3*_xll.PRICE(A1)', kind: 'array', area: 'B1:B3', saved: 4 }, G1: 100 } as const
 const stale = (): OpenSheet => doing(made({ Plan: sensitive, Rows: array }), { edit: 'setCells', at: 'Plan!C5', values: [[4]] }, { edit: 'setCells', at: 'Rows!A1', values: [[8]] })
-const stateAt = (file: OpenSheet, place: string): string | undefined => { const found = file.reader.find(place); return found?.sheet.cell(found.area.fromRow, found.area.fromColumn)?.result?.state }
-const typedAt = (file: OpenSheet, place: string): unknown => { const found = file.reader.find(place); return found?.sheet.cell(found.area.fromRow, found.area.fromColumn)?.typed }
+const cellAt = (file: OpenSheet, place: string): Cell | undefined => { const found = openSnapshot(file.save()).find(place); return found?.sheet.cell(found.area.fromRow, found.area.fromColumn) }
+const stateAt = (file: OpenSheet, place: string): string | undefined => cellAt(file, place)?.result?.state, typedAt = (file: OpenSheet, place: string): unknown => cellAt(file, place)?.typed
 const ways: readonly (readonly [string, Asked, string])[] = [
   ['an ordinary copy of a sensitivity table', { edit: 'copyCells', from: 'Plan!D4:D5', to: 'Plan!F4' }, 'Plan!F5'],
   ['a copy of its formulas', { edit: 'copyCells', from: 'Plan!D4:D5', to: 'Plan!F4', what: 'formulas' }, 'Plan!F5'],

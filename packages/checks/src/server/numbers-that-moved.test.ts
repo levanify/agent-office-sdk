@@ -24,6 +24,13 @@ describe('what leaves a file whose source has moved on', () => {
     expect(staleIn(await agent.does('fetch', { id: deck, what: 'content', place: 'Slide 1/Title 1' }))).toMatchObject([{ ...value, from: saying('Sheet1!B9 in "Model"') }])
     expect(listIn(await agent.does('fetch', { id: deck, what: 'trace', place: 'Slide 1' }), 'sources', Stale.partial({ lastKnown: true })).map((s) => [s.state, s['value'], s.now])).toEqual([['changed', '13.74', '15.69'], ['current', '142.00', undefined]])
   }, 60_000)
+  it('L04 brings a number up to date that was linked by the edit before it in the same call, in a file and in a new draft', async () => {
+    const link = [{ edit: 'linkTo', at: 'Sheet1!D1', artifact: source, address: 'Sheet1!B5' }, { edit: 'updateLinks', links: 'all' }]
+    for (const more of [{}, { draft: 'new' }]) {
+      const id = await agent.makes('spreadsheet', 'Linked', [{ edit: 'setCells', at: 'Sheet1!A1', values: [[1]] }])
+      expect(await agent.edits(id, link, more)).toMatchObject({ status: 'done' })
+    }
+  }, 60_000)
   it('F11 T07 says in a search how many numbers of a file are known to be old, and counts those apart that nobody compared yet', async () => {
     const Hit = z.looseObject({ id: z.string(), notCurrent: z.number().optional(), notCompared: z.number().optional() })
     const found = async () => { const hit = listIn(await agent.does('search', { query: 'Value per share net debt', type: 'deck' }), 'results', Hit).find((r) => r.id === deck); return [hit?.notCurrent, hit?.notCompared] }

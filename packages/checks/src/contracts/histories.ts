@@ -4,7 +4,6 @@ import { deck, read as readDeck, type DeckReader } from '@office/deck'
 import { doc, read as readDocument, type DocReader } from '@office/doc'
 import { readSheet, sheet, type WorkbookReader } from '@office/sheet'
 import { z } from 'zod'
-import { atNine } from '../../../sheet/src/changing/on-the-rich-workbook.ts'
 import { settling } from '../documents/sample-document.ts'
 import { allOf, trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trials } from './every-edit.ts'
 
@@ -45,6 +44,7 @@ function problems<Reader, Writer extends Reader>({ type, shows }: Player<Reader,
     } catch (problem) { return report(`cannot be repeated: ${problem instanceof Error ? problem.message.slice(0, 300) : String(problem)}`) }
   })
 }
+const atNine = { now: '2026-12-19T09:00:00', fresh: 'no' } as const
 export const players = { spreadsheet: { type: sheet, shows: read.spreadsheet, settle: atNine }, deck: { type: deck, shows: read.deck, settle: atNine }, document: { type: doc, shows: read.document, settle: settling } } as const
 
 export function historiesNow(): Histories {

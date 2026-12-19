@@ -10,7 +10,7 @@ export function seeded(seed: number): () => number {
     return ((b ^ (b >>> 14)) >>> 0) / 4_294_967_296
   }
 }
-type Part = 'goes' | 'is cut' | 'goes, and nothing comes back'
+export type Part = 'goes' | 'is cut' | 'goes, and nothing comes back'
 interface Watched { readonly said: (data: Buffer) => Part }
 async function wire(owner: string, watches: () => Watched, cut: () => void): Promise<{ readonly owner: string; readonly close: () => Promise<void> }> {
   const to = new URL(owner), open = new Set<Socket>()
@@ -49,8 +49,8 @@ export async function losesTheAnswerTo(owner: string, statement: string): Promis
   }, () => { counted.breaks++; counted.mended = true })
   return { ...its, breaks: () => counted.breaks, mend: () => { counted.mended = true } }
 }
-export async function stopsAfter(owner: string, sent: number, last: Part = 'is cut'): Promise<BreakingWire> {
+export async function stopsAfter(owner: string, sent: number, last: Part = 'is cut'): Promise<BreakingWire & { readonly sent: () => number }> {
   const counted = { sent: 0, breaks: 0, mended: false }
   const its = await wire(owner, () => ({ said: () => (!counted.mended && ++counted.sent > sent ? last : 'goes') }), () => { counted.breaks++ })
-  return { ...its, breaks: () => counted.breaks, mend: () => { counted.mended = true } }
+  return { ...its, sent: () => counted.sent, breaks: () => counted.breaks, mend: () => { counted.mended = true } }
 }

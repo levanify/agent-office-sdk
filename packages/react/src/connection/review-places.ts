@@ -57,5 +57,5 @@ export function reviewed(clashes: readonly Clash[], differences: readonly Differ
       changedBy: from.changedBy, changedAt: from.changedAt, 
       suggests: isSide(from.suggests), suggestedBy: (unsure ?? from).suggestedBy, suggestsWhy: (unsure ?? from).suggestsWhy, cannotTell: unsure !== undefined, decidedBy: from.decidedBy, decidedByAgent: from.decidedVia === 'agent', decidedWhy: from.decidedWhy, stillOpen: [...new Set(here.filter((clash) => clash.choice === undefined).map(({ why }) => why))], choice: isSide(from.choice), decided: here.every((clash) => clash.choice !== undefined),
     }]
-  })
+  }).sort((one, other) => Number(one.held !== undefined) - Number(other.held !== undefined))
 }

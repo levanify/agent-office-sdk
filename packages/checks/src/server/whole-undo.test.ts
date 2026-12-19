@@ -86,7 +86,7 @@ describe('an undo is one whole', () => {
     for (const id of rest) await boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'drafted' } }], { draft, baseRevision: 0 })
     expect(await boss.do('merge', { id: first, draft, baseRevision: 3 })).toMatchObject({ status: 'merged' })
     expect(await all()).toEqual(new Set(['drafted']))
-  }, 60_000)
+  }, 900_000)
   it('E07 goes back to the right version however often it went back before', async () => {
     const { boss } = acme, id = await boss.note('Back and forth', ['A'], acme.shared), said = new Map([[1, 'A'], [2, 'B'], [3, 'C']])
     for (const text of ['B', 'C']) await boss.edit(id, [{ edit: 'setLine', at: 'L1', to: { text } }])

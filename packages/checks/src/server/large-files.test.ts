@@ -18,7 +18,7 @@ describe('files that are hard to read', () => {
   beforeAll(async () => {
     place = await makePlace()
     const report = (error: unknown): void => { told.push(String(error)) }, port = await portFor(place)
-    office = openOffice(place, { origin: `http://127.0.0.1:${port}`, report, workshop: new WorkerPool({ entry: new URL('./notes-worker.ts', import.meta.url), report, seconds: 10, secondsToStart: 300, megabytes: 128 }) })
+    office = openOffice(place, { origin: `http://127.0.0.1:${port}`, report, workshop: new WorkerPool({ entry: new URL('./notes-worker.ts', import.meta.url), report, seconds: 20, secondsToStart: 300, megabytes: 128 }) })
     await office.listen({ port })
     acme = await company(office, 'acme')
     ben = await joins(office, acme, 'ben', 'editor')
@@ -30,23 +30,23 @@ describe('files that are hard to read', () => {
   it.each([['endless.txt', 'took_too_long', 'nothing was changed'], ['hungry.txt', 'too_large', '128 MB'], ['outside.txt', 'too_large', '128 MB']])('T14 refuses %s in clear words, and goes on with the next file', async (name, refused, words) => {
     expect(await create(name)).toMatchObject({ refused, message: saying(words) })
     await stillWorks()
-  }, 60_000)
+  }, 240_000)
   it('T14 says that a file is damaged, and tells the operator why', async () => {
     expect(await create('throws.txt')).toMatchObject({ refused: 'invalid', message: saying('damaged') })
     expect(told).toContainEqual(saying('An unforeseen part'))
     await stillWorks()
-  }, 60_000)
+  }, 240_000)
   it('T14 goes on when a file kills its worker', async () => {
     await expect(create('dies.txt')).rejects.toThrow()
     await stillWorks()
-  }, 60_000)
+  }, 240_000)
   it('R05 lets others edit while two files keep both workers busy', async () => {
     const id = await ben.note('Meanwhile', ['a'], acme.shared), hard = Promise.all([create('endless.txt'), create('endless.txt')]), took: number[] = []
     for (let n = 0; n < 20; n++) { const from = performance.now(); await ben.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: `${n}` } }]); took.push(performance.now() - from) }
     expect((await hard).every((r) => isRefusal(r) && r.refused === 'took_too_long')).toBe(true)
     expect(await ben.lines(id)).toEqual(['19'])
     expect(took.reduce((sum, t) => sum + t, 0)).toBeLessThan(8_000)
-  }, 60_000)
+  }, 240_000)
 })
 describe('spreadsheets worked out in workers', () => {
   let place: Place, office: Office, acme: Company

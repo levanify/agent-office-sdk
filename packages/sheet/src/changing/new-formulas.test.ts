@@ -30,4 +30,9 @@ describe('a new formula', () => {
     const file = doing(openSheet(plan().save()), { edit: 'setCells', at: 'Plan!A1', values: [[5]] }, { edit: 'insertRows', before: 'Plan!1', values: [['Title']] })
     expect(formulas(file, 'Plan!B2 Plan!B3 Plan!B4')).toEqual(['BADNAME', 'IFERROR(BADNAME,0)', 'CELL("color",A2)'])
   })
+  it('N04 keeps 15 digits of a number, as Excel does when somebody types it, and a file keeps what it says', () => {
+    const file = made({ Plan: { A1: 1, B1: '=A1+0.12345678901234567' } })
+    doing(file, { edit: 'setCells', at: 'Plan!F1', values: [['=A1*12345678901234567'], ['=A1+0.12345678901234567'], ['=A1+1.00'], ['=A1+1234567890123456.5'], ['=A1+1.23456789012345678E+20']] })
+    expect(formulas(file, 'Plan!F1 Plan!F2 Plan!F3 Plan!F4 Plan!F5 Plan!B1')).toEqual(['A1*12345678901234500', 'A1+0.123456789012345', 'A1+1.00', 'A1+1234567890123450', 'A1+1.23456789012345E+20', 'A1+0.12345678901234567'])
+  })
 })

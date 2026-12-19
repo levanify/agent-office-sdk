@@ -2,7 +2,7 @@ import { type Context, isRefusal, type OldNumber, type Refusal, refuse, UserText
 import { z } from 'zod'
 import { SourceId, type HasMargin, type Link, type Source } from '../model/margin.ts'
 import { newestOf, saysTheSame } from './following.ts'
-import { At, linksAt, signed } from './margin-asks.ts'
+import { At, linksAt, signed, type Signed } from './margin-asks.ts'
 
 export const EndInput = z.strictObject({
   at: At.describe('The place of the linked number, or the ID of the link. A chart keeps the numbers that it shows'),
@@ -25,8 +25,8 @@ export function endedLinks(file: HasMargin, { at, oldIsFine }: z.infer<typeof En
   return { links, unconfirmed }
 }
 type Signing = Pick<Context, 'author' | 'authorName' | 'now' | 'ids'>
-export function signedNote(context: Signing, at: Source['at'], note: UserText): Source | undefined {
+export function signedNote(context: Signing, at: Source['at'], says: (who: Signed) => string): Source | undefined {
   const who = signed(context)
-  return isRefusal(who) ? undefined : { id: SourceId.parse(`o_${context.ids.next()}`), at, note, by: who.by, when: who.when }
+  return isRefusal(who) ? undefined : { id: SourceId.parse(`o_${context.ids.next()}`), at, note: UserText.parse(says(who)), by: who.by, when: who.when }
 }
-export const typedFromOld = (context: Signing, at: Source['at']): Source | undefined => signedNote(context, at, UserText.parse('Typed from an unconfirmed result'))
+export const typedFromOld = (context: Signing, at: Source['at']): Source | undefined => signedNote(context, at, () => 'Typed from an unconfirmed result')

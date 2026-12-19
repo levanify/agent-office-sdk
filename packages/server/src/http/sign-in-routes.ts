@@ -32,10 +32,11 @@ export function signInRoutes(doors: Doors): Hono {
     return answered(c, await trials.ask(asked))
   })
   app.post('/sign-in/trial/open', async (c) => {
-    const asked = await readAs(c, Opened)
+    const asked = await readAs(c, Opened), { trials } = doors
     if (isRefusal(asked)) return answered(c, asked)
+    if (trials === undefined) return answered(c, refuse('not_allowed', 'This server has no trials. Ask an administrator for an invitation'))
     if (!doors.pace.isWithin('newAccountsFromOneAddress', addressOf(c, doors))) return answered(c, refuse('too_many', 'Too many tries. Wait a minute'))
-    const opened = await doors.trials?.open(asked.key) ?? refuse('not_allowed', 'This server has no trials. Ask an administrator for an invitation')
+    const opened = await trials.open(asked.key)
     return answered(c, isRefusal(opened) ? opened : await foundOne(c, doors, opened.arriving.arrival, opened.organisation))
   })
   app.post('/sign-in/organisation', async (c) => { const asked = await readAs(c, Chosen); return answered(c, isRefusal(asked) ? asked : await intoOrganisation(c, doors, asked.arrival, asked.organisation)) })

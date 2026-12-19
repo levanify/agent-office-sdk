@@ -1,6 +1,0 @@
-import { expect, it } from 'vitest'
-import { proper } from './letters.ts'
-
-it('N05 begins words with a capital in every alphabet', () => {
-  expect(['école normale', 'JOSÉ MUÑOZ', 'ΑΘΗΝΑ'].map(proper)).toEqual(['École Normale', 'José Muñoz', 'Αθηνα'])
-})

@@ -22,7 +22,7 @@ describe('changing a file inside a chat app', () => {
   }, 900_000)
   afterAll(async () => { await chat.close(); await site.close() })
 
-  it('T20 saves a number that a person types, in the full editor too, and the history names them and the app', async () => {
+  it('T23 saves a number that a person types, in the full editor too, and the history names them and the app', async () => {
     const [id, shown] = await fresh(), editor = await site.as(boss, `/files/${id}`)
     await editor.page.getByRole('grid').waitFor()
     await types(shown, 'F6', '1,100')
@@ -37,7 +37,7 @@ describe('changing a file inside a chat app', () => {
     await editor.context.close()
     await shown.context.close()
   })
-  it('T20 takes a formula, a percentage and an emptied cell as the full editor does, and takes the last change back', async () => {
+  it('T23 takes a formula, a percentage and an emptied cell as the full editor does, and takes the last change back', async () => {
     const [id, shown] = await fresh()
     await types(shown, 'F9', '=-200-16*2')
     await save(shown).click()
@@ -54,7 +54,7 @@ describe('changing a file inside a chat app', () => {
     await until(() => shown.view.getByRole('button', { name: 'Undo' }).count(), 0)
     await shown.context.close()
   })
-  it('T20 changes a title on a slide and a paragraph of a document, and only the letters that are different', async () => {
+  it('T23 changes a title on a slide and a paragraph of a document, and only the letters that are different', async () => {
     const deck = await slides(boss), doc = await memo(boss), shown = await chat.show({ id: deck }), title = shown.view.getByRole('button', { name: /^title: Revenue grew 12%/i })
     await shown.firstPicture()
     await title.dblclick()
@@ -104,7 +104,7 @@ describe('changing a file inside a chat app', () => {
     expect(await shown.view.getByRole('alertdialog').count()).toBe(0)
     await shown.context.close()
   })
-  it('T20 offers nothing to change to those who may only look', async () => {
+  it('T23 offers nothing to change to those who may only look', async () => {
     const id = await model(boss, 'Group budget', site.acme.shared), ada = await joins(site.office, site.acme, 'ada', 'viewer'), only = await ChatApp.connect(site, ada), shown = await only.show({ id })
     await shown.firstPicture()
     await cell(shown, 'F8').dblclick()
@@ -116,7 +116,7 @@ describe('changing a file inside a chat app', () => {
     await shown.context.close()
     await only.close()
   })
-  it('T20 works with the keyboard alone', async () => {
+  it('T23 works with the keyboard alone', async () => {
     const [id, shown] = await fresh()
     await cell(shown, 'F6').click()
     for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowRight']) await grid(shown).press(key)
@@ -133,7 +133,7 @@ describe('changing a file inside a chat app', () => {
     expect(await cellsOf(boss, id, 'Sheet1!G9')).toEqual([[-240]])
     await shown.context.close()
   })
-  it('T21 follows the agent without being asked, at a calm pace, and not at all while nobody can see it', async () => {
+  it('T23 follows the agent without being asked, at a calm pace, and not at all while nobody can see it', async () => {
     const [id, shown] = await fresh(), looks = (): number => shown.calls.filter((c) => c.name === 'fetch').length
     await agent.edit(id, [{ edit: 'setCells', at: 'Sheet1!F6', values: [[1001]] }])
     await shown.view.getByLabel('F6 1,001').waitFor()
@@ -151,7 +151,17 @@ describe('changing a file inside a chat app', () => {
     expect(looks()).toBe(last)
     await shown.context.close()
   })
-  it('T21 says so and shows nothing more when access ends while it is open', async () => {
+  it('T23 says that a linked number is not current when only its source has changed', async () => {
+    const source = await model(boss), deck = await slides(boss, 'With a linked number')
+    await boss.edit(deck, [{ edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: '12%' }, artifact: source, address: 'Sheet1!F6' }])
+    const shown = await chat.show({ id: deck })
+    await shown.firstPicture()
+    expect(await shown.view.getByText('1 number is not current').count()).toBe(0)
+    await boss.edit(source, [{ edit: 'setCells', at: 'Sheet1!F6', values: [[1005]] }])
+    await shown.view.getByText('1 number is not current').waitFor()
+    await shown.context.close()
+  })
+  it('T23 says so and shows nothing more when access ends while it is open', async () => {
     const id = await model(boss, 'Group budget', site.acme.shared), mia = await joins(site.office, site.acme, 'mia', 'editor'), hers = await ChatApp.connect(site, mia), shown = await hers.show({ id })
     await shown.firstPicture()
     await types(shown, 'F6', '7')
@@ -162,7 +172,7 @@ describe('changing a file inside a chat app', () => {
     await shown.context.close()
     await hers.close()
   })
-  it('T20 does a thing once, however late or often the chat app answers', async () => {
+  it('T21 does a thing once, however late or often the chat app answers', async () => {
     const id = await model(boss), late = new Gate(), shown = await chat.show({ id }, { twice: true, answers: async (asked, go) => { if (asked.name === 'edit') await late.wait(); return go() } })
     await shown.firstPicture()
     await types(shown, 'F6', '1300')
@@ -173,7 +183,7 @@ describe('changing a file inside a chat app', () => {
     expect(Rows.parse(listIn(await boss.do('fetch', { id, what: 'history' }), 'history', z.array(z.unknown())))).toHaveLength(2)
     await shown.context.close()
   })
-  it('T20 says that no answer came, and sends the same again without doing it twice', async () => {
+  it('T21 says that no answer came, and sends the same again without doing it twice', async () => {
     const id = await model(boss), ids: unknown[] = []
     let isDeaf = true
     const shown = await chat.show({ id }, { answers: async (asked, go) => { if (asked.name !== 'edit') return go(); ids.push(asked.arguments?.['changeId']); const done = await go(); return isDeaf ? new Promise(() => undefined) : done } })

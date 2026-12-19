@@ -1,4 +1,4 @@
-import type { Head, HeadKind, HeadSize } from '@office/draw'
+import { readLineForm, type LineForm } from '@office/draw'
 import { at, child, elementsOf, numberAt, shareAt, type Element } from '@office/ooxml'
 import { inkIn, mixed, type Ink, type Palette } from './colour.ts'
 import { firstIn, lookOf, type Chain, type Surroundings } from './inherit.ts'
@@ -6,7 +6,7 @@ import { order } from './order.data.ts'
 import { fillIn, readFill, type Fill } from './read-fill.ts'
 import { merged } from './text-layers.ts'
 
-export interface Line { readonly ink: Ink; readonly width: number; readonly dash: string; readonly ownDash: readonly number[] | undefined; readonly cap: 'butt' | 'round' | 'square'; readonly join: 'miter' | 'round' | 'bevel'; readonly start: Head | undefined; readonly end: Head | undefined; readonly notes: readonly string[] }
+export interface Line extends LineForm { readonly ink: Ink }
 export interface OuterShadow { readonly ink: Ink; readonly blur: number; readonly distance: number; readonly angle: number; readonly turns: boolean; readonly scaled: boolean }
 export interface Effects { readonly shadow: OuterShadow | undefined; readonly notes: readonly string[] }
 
@@ -31,24 +31,13 @@ export function themedLine(reference: Element | undefined, around: Surroundings,
   const e = formats(around, 'a:lnStyleLst')[(numberAt(reference, 'idx') ?? 0) - 1]
   return e === undefined ? undefined : readLine(e, palette, inkIn(reference, palette))
 }
-const kinds: readonly HeadKind[] = ['none', 'triangle', 'stealth', 'diamond', 'oval', 'arrow'], sizes: readonly HeadSize[] = ['sm', 'med', 'lg']
-function headOf(e: Element | undefined): Head | undefined {
-  const kind = kinds.find((k) => k === e?.attributes['type']), size = (name: string): HeadSize => sizes.find((s) => s === e?.attributes[name]) ?? 'med'
-  return kind === undefined || kind === 'none' ? undefined : { kind, width: size('w'), length: size('len') }
-}
-const compounds: ReadonlyMap<string, string> = new Map([['dbl', 'A double line'], ['thickThin', 'A thick and thin line'], ['thinThick', 'A thin and thick line'], ['tri', 'A triple line']])
 export function readLine(e: Element, palette: Palette, holder?: Ink): Line | undefined {
   const found = fillIn(e), fill = found === undefined ? undefined : readFill(found, palette, holder), notes: string[] = []
   const ink = fill?.kind === 'solid' ? fill.ink : fill?.kind === 'gradient' ? fill.stops.reduce((now, s, i) => (i === 0 ? s : { colour: mixed(s.colour, now.colour, 1 / (i + 1)), opacity: now.opacity }), fill.stops[0] ?? { colour: '#000000', opacity: 1 }) : fill?.kind === 'pattern' ? fill.fore : undefined
   if (ink === undefined) return undefined
   if (fill?.kind === 'gradient' || fill?.kind === 'pattern') notes.push('A line with a gradient or a pattern is drawn in one colour')
-  const compound = compounds.get(e.attributes['cmpd'] ?? '')
-  if (compound !== undefined) notes.push(`${compound} is drawn as one line`)
-  const custom = child(e, 'a:custDash'), cap = e.attributes['cap']
-  return {
-    ink: { colour: ink.colour, opacity: ink.opacity }, width: (numberAt(e, 'w') ?? 9_525) / 12_700, dash: child(e, 'a:prstDash')?.attributes['val'] ?? 'solid', ownDash: custom === undefined ? undefined : elementsOf(custom).flatMap((d) => [(numberAt(d, 'd') ?? 0) / 100_000, (numberAt(d, 'sp') ?? 0) / 100_000]),
-    cap: cap === 'rnd' ? 'round' : cap === 'sq' ? 'square' : 'butt', join: child(e, 'a:miter') !== undefined ? 'miter' : child(e, 'a:bevel') !== undefined ? 'bevel' : 'round', start: headOf(child(e, 'a:headEnd')), end: headOf(child(e, 'a:tailEnd')), notes,
-  }
+  const form = readLineForm(e)
+  return { ...form, ink: { colour: ink.colour, opacity: ink.opacity }, notes: [...notes, ...form.notes] }
 }
 const effectNames: ReadonlyMap<string, string> = new Map([['a:glow', 'A glow'], ['a:innerShdw', 'An inner shadow'], ['a:reflection', 'A reflection'], ['a:softEdge', 'A soft edge'], ['a:blur', 'A blur'], ['a:prstShdw', 'A shadow of an old kind'], ['a:fillOverlay', 'A fill laid over another']])
 export function readEffects(holder: Element | undefined, palette: Palette, colour?: Ink): Effects {

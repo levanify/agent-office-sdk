@@ -46,6 +46,18 @@ describe('what our view inside a chat gets', () => {
     await acme.boss.edit(id, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[200]] }])
     expect(Grid.parse((await sees(agent, id, { ...basis, since: numberIn(first) }))['view']).grid.cells).toEqual(holding({ at: 'B3', shown: '140' }))
   })
+  it('T21 L02 says that a linked number is not current although the file that shows it has not changed', async () => {
+    const model = await budget(), deck = await made('deck', 'Shows it', [{ edit: 'addSlide', layout: 'Title Only', where: 'end', title: 'Profit REV' }, { edit: 'linkTo', at: 'Slide 1/Title 1', part: { find: 'REV' }, artifact: model, address: 'Sheet1!B3' }]), first = await sees(agent, deck, { place: 'Slide 1' })
+    const again = (): Promise<Reply> => sees(agent, deck, { place: 'Slide 1', since: numberIn(first), request: idIn(first, 'request'), seen: [idIn(first, 'seen')] })
+    expect([first['notCurrent'], (await again())['notCurrent']]).toEqual([undefined, undefined])
+    await acme.boss.edit(model, [{ edit: 'setCells', at: 'Sheet1!B1', values: [[200]] }])
+    expect(await again()).toMatchObject({ revision: numberIn(first), notCurrent: [{ state: 'changed', lastKnown: '40', now: '140' }] })
+    await acme.boss.edit(model, [{ edit: 'deleteRows', rows: 'Sheet1!3:3' }])
+    const gone = await again()
+    expect(gone).toMatchObject({ notCurrent: [{ state: 'gone' }] })
+    expect(gone).not.toHaveProperty('view')
+    expect(Spots.parse((await sees(agent, deck, { place: 'Slide 1' }))['view']).spots[0]?.text).toBe('Profit [number missing]')
+  }, 120_000)
   it('T20 lets nobody change what their role does not allow, and shows them no formulas', async () => {
     const id = await budget(), ada = await joins(office, acme, 'ada', 'viewer'), reply = await sees(ada, id), only = await sees(await agentOf(acme.boss, true), id)
     expect(reply['mayEdit']).toBe(false)

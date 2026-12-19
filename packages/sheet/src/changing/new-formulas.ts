@@ -18,7 +18,7 @@ function whyNot(book: WorkbookReader, { kind, name }: NotKnown): string {
 export function refusingFormulas(book: WorkbookReader, later?: readonly RawEdit[]): RefusesFormula {
   const coming = comingIn(later)
   return (formula, home) => {
-    const no = calledIn(formula, book, home).find((c): c is NotKnown => c.kind !== 'function' && !(c.kind !== 'other workbook' && coming.has(c.name.toLowerCase())))
+    const no = calledIn(formula, book, home).flatMap((called) => (called.kind === 'function' || called.kind !== 'other workbook' && coming.has(called.name.toLowerCase()) ? [] : [called]))[0]
     return no === undefined ? undefined : refuse('unsupported', whyNot(book, no))
   }
 }

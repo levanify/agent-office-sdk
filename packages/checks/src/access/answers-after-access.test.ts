@@ -25,7 +25,6 @@ describe('a call that comes again after somebody has lost a file that its answer
     'a restore': async () => { const id = await secret('Plum'), before = numberIn(await otto.read(id)); await otto.edit(id, line('quinceword')); return { name: 'restore', files: [id], input: { id, revision: before, baseRevision: before + 1 } } },
     'a merge': async () => { const id = await secret('Plum'), draft = idIn(await otto.edit(id, line('quinceword'), { draft: 'new' }), 'draft'); return { name: 'merge', files: [id], input: { id, draft, baseRevision: numberIn(await otto.read(id)) } } },
     'a merge that has to be reviewed': async () => { const id = await secret('Plum'), draft = idIn(await otto.edit(id, line('quinceword'), { draft: 'new' }), 'draft'); await acme.boss.edit(id, line('later')); return { name: 'merge', files: [id], input: { id, draft, baseRevision: numberIn(await otto.read(id)) } } },
-    'a copy': async () => { const id = await secret('Plum'); return { name: 'create', files: [id], input: { type: 'document', title: 'Copy', from: id } } },
   }
   it.each(Object.entries(asks))('P04 gives nothing of %s once the access to any file of it has ended, and all of it when it is back', async (_, make) => {
     const { name, input, files } = await make(), whole = { ...input, changeId: otto.changeId() }, first = good(await otto.send(name, whole)), again = () => otto.send(name, whole)

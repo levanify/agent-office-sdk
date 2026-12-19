@@ -31,6 +31,20 @@ Then ask for something, such as "Make a spreadsheet with our revenue by region, 
 
 Apps that can sign in by themselves need only the address. They open a page of the server where you say yes. The Claude apps on the web and on phones reach only servers with a public `https` address, so `localhost` does not work there. We have not tried those apps yet.
 
+## In a chat app that shows files
+
+In a chat app that supports [MCP Apps](https://github.com/modelcontextprotocol/ext-apps), `open` shows the file in the chat: the sheet, slide or page that `place` names. There the person can
+
+- change a number, a formula or a text, and take it back with Undo,
+- go to the sheet, slide or page before and after,
+- ask the chat about what is chosen, open the file in the full editor, and fill the screen, as far as the chat app allows it.
+
+It shows new changes within a few seconds and asks for them only while it can be seen. If somebody else changed the same place while the person was typing, it asks which of the two should stay. Those who may only look get nothing to change.
+
+**Whose name a change carries.** A change made in the chat goes through the chat app with the key or the sign-in of the person who connected it. The history names that person and the chat app, such as "Claude, for Ana Silva". The standard gives the server no way to tell whether the person typed it or the agent sent it. A change in the full editor has only the person's name.
+
+A chat app without MCP Apps gets the same answer as text, with a link. One that supports a part of it loses only the rest: without `openLinks`, for example, the person gets the address to copy. We have tested this with a host of our own that uses the official library, and not yet in Claude or another chat app.
+
 ## The actions
 
 | Action | What it does |
@@ -79,7 +93,7 @@ A refusal has a short reason that does not change, such as `not_found`, and a se
 
 A number in a deck or a document that is linked to a model stays as it is until somebody updates it.
 
-1. Change the model. `dependents` in the reply names the decks and documents that show old numbers now. It names only files that you may open.
+1. Change the model. `dependents` in the reply names the decks and documents that show old numbers now. It names only files that you may open, at most 20, and `more` counts the others. `fetch` the model with `what: "dependents"` to get all of them.
 2. For each of them, send `edit` with `{ "edit": "updateLinks", "links": "all" }`. The reply lists each number that is different, with its old and its new value, and nothing else.
 
 You cannot overlook an old number: the content, the outline, a picture and a download list them in `notCurrent`. A search result counts them: `notCurrent` those that are known to be old, and `notCompared` those whose source was changed and that nobody has compared yet. They may be right. `notCheckable` counts numbers from files that you may not open. We cannot say whether those are current.

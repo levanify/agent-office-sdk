@@ -26,4 +26,12 @@ describe('the styles of a file', () => {
     const styles = plainStyles.replace('<fonts count="1">', '<fonts count="2"><mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="hs"><font><sz val="1"/></font></mc:Choice><mc:Fallback><font><sz val="20"/><name val="Arial"/></font></mc:Fallback></mc:AlternateContent>')
     expect(opened(madeFile({ sheets: [{}], styles })).style(0).font.size).toBe(20)
   })
+  it('F12 gives a new number format an ID that no format of the file has, also where LibreOffice wrote General as format 164', () => {
+    const styles = plainStyles.replace('<fonts count="1">', '<numFmts count="2"><numFmt numFmtId="164" formatCode="General"/><numFmt numFmtId="165" formatCode="0.00"/></numFmts><fonts count="1">'), file = madeFile({ sheets: [{ rows: '<row r="1"><c r="A1" s="0"><v>2</v></c></row>' }], styles }), book = opened(file), [first] = book.styles
+    if (first === undefined) throw new Error('There is always one style')
+    put(book, 'A1', { style: book.numberOfStyle({ ...first, numberFormat: UserText.parse('0.000') }) })
+    const saved = written(book).bytes
+    expect(faultsIn(saved, file)).toEqual([])
+    expect(opened(saved).style(cellAt(opened(saved), 'A1')?.style ?? 0).numberFormat).toBe('0.000')
+  })
 })

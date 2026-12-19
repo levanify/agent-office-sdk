@@ -13,7 +13,8 @@ export interface Part {
   readonly place: string; readonly name: string; readonly width: number; readonly height: number; readonly picture: string; readonly about?: string | undefined; readonly grid?: Grid | undefined; readonly spots: readonly TextSpot[]
   readonly turns: { readonly number: number; readonly of: number; readonly before?: string | undefined; readonly after?: string | undefined }; readonly further: Ways; readonly notExact: readonly string[]
 }
-export interface Look { readonly title: string; readonly type: string; readonly revision: number; readonly seen: string; readonly mayEdit: boolean; readonly part: Part; readonly old: readonly string[] }
+export interface Old { readonly place: string; readonly state: string | undefined }
+export interface Look { readonly title: string; readonly type: string; readonly revision: number; readonly seen: string; readonly mayEdit: boolean; readonly part: Part; readonly old: readonly Old[] }
 export type Question = { readonly kind: 'changed'; readonly now: string } | { readonly kind: 'link' } | { readonly kind: 'failed'; readonly message: string; readonly again: boolean }
 export interface Typed { readonly number: number; readonly spot: string; readonly text: string; readonly before: string; readonly look: Look; readonly asks?: Question | undefined }
 export interface Field { readonly spot: string; readonly text: string; readonly before: string; readonly look: Look }

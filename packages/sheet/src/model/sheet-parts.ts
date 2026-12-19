@@ -53,6 +53,7 @@ export type Protection = z.infer<typeof Protection>
 const Corner = record({ row: RowKey, column: ColumnKey, right: Amount, down: Amount })
 export const Anchor = record({ from: Corner, to: Corner.optional(), width: Amount.optional(), height: Amount.optional(), follows: z.enum(['both', 'place', 'nothing']) })
 export type Anchor = z.infer<typeof Anchor>
+export const isLoose = ({ to, follows }: { readonly to?: unknown; readonly follows: Anchor['follows'] }): boolean => to === undefined && follows === 'nothing'
 export const Drawing = record({ id: DrawingId, anchor: Anchor, kind: z.enum(['picture', 'chart', 'kept']), name: UserText, about: UserText.optional(), part: UserText.optional(), chart: KeptXml.optional(), overlay: KeptXml.optional(), kept: KeptXml.optional() })
 export type Drawing = z.infer<typeof Drawing>
 export const Sparkline = record({ kind: z.enum(['line', 'column', 'stacked']), at: Area, source: StoredFormula, colour: Colour.optional(), negative: Colour.optional(), markers: z.boolean(), axis: z.boolean(), least: Amount.optional(), most: Amount.optional() })

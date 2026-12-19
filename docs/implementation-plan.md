@@ -770,8 +770,12 @@ interface Link {
 
 - **Creating one.** Copy cells and paste them onto a slide, or an agent places a number by address.
 - **Going out of date.** After each recalculation we compare the cell with [the mark](#the-one-conflict-rule) saved in the link. A different value marks the link. So does a new unit or heading, a source that is itself out of date, or one that now gets the same number another way, such as a formula replaced by a typed number. An unrelated edit does not. Until a link has been compared, it says "not checked yet", and never "current". A person or agent then updates one item or all of them, as an ordinary change. They need access to the source. If the new number is old or missing itself, the update asks first, exactly like a new link.
-- **Updating can show people something new.** Someone approved last quarter's figure for a deck that everyone reads. The same cell now holds a forecast that is not public. So an update asks the same question as the first link: can every reader of this deck open the source? If not, an agent waits for a person, who sees the old and the new value and who will read it. The approval holds for exactly that value, from that revision of the source, in that revision of the deck.
-- **Citing a source.** A typed input can point to a page in an uploaded file or to a web address. This is the last step of a trace. Uploaded filings are kept in the workspace, with its access rules, and open beside the file at the cited page. For a web address we keep a copy of the text as it was that day, because a web page can change.
+- **Updating can show people something new.** Someone approved last quarter's figure for a deck that everyone reads. The same cell now holds a forecast that is not public. So an update asks the same question as the first link: can every reader of this deck open the source? If not, an agent waits for a person, who sees the old and the new value and who will read it. The approval holds for exactly that number: its value, unit, labels and the way it is worked out, in the cell it was linked to, and for exactly the people who were named. An edit elsewhere in the source does not end it. A change to the number, to its labels, or one more person who cannot open the source does, and then we ask again.
+- **The link follows the number and not its place.** Each change of a spreadsheet records where its cells went: sorting, cutting and pasting, inserting and deleting cells, and the undo of these. Rows, columns and sheets have keys that last. A link remembers its cell and the revision in which it was made, and is followed from there through all later changes. A merge, a returned Excel file and going back to an older version are such changes too. A cell that was deleted or pasted over is gone, until exactly that change is undone. A copy of a sheet is another sheet.
+- **When we cannot be sure, a person looks.** If a number and the labels beside and above it are both different from when it was linked, it may be another number, for example after a table was typed anew in another order. `updateLinks` with "all" leaves it as it is and names it. To take it, a person has to agree.
+- **A missing source shows no number.** If the cell is gone, or its file is in the bin, the linked number reads `[number missing]` in decks and documents, `#REF!` in spreadsheets, also in what is calculated from it, and is a gap in a chart. This holds for the page, the reply to an agent, a picture, a download and search. The file itself keeps what it last showed, so the number returns when the source does. A trace gives it as `lastKnown` and never as a value. Such a link cannot be turned into ordinary text. A chart that loses only a part of its cells counts as changed, and keeps its picture until it is updated.
+- **Older versions.** A trace of an older version compares with the source as it was when that version was made.
+- **Citing a source.** A typed input can point to a page in an uploaded file or to a web address. This is the last step of a trace. Uploaded filings are kept in the workspace, with its access rules, and open beside the file at the cited page. For a web address whoever cites it hands over the words, and we keep these words with the address, the person and the day, because a web page can change. The server never opens an address that a person or an agent gives: it stands inside the customer's network, and such an address could point at something there. Without the words, the trace says that there is no copy of them.
 - **Only finished work.** Links point to the main version, never to a draft. An edit in a draft therefore does not name other files as out of date. The merge does. If an agent updates a model and its deck together, both go in with [one save](#9-drafts-merging-and-conflicts), the model first. So a slide never shows a number from a rejected draft.
 - **Tracing.** Clicking a number shows the chain: slide, chart, cells, formula, inputs, source. Between files it follows links. Inside a spreadsheet it follows the formula graph. Access is checked at each hop, and a step you may not see shows as "restricted".
 - **In PowerPoint.** The slide holds ordinary text and charts. Link IDs sit in a hidden part of the file, so they survive a download and upload if the app that saves it keeps that part.
@@ -780,8 +784,8 @@ interface Link {
 
 | End | Shown as |
 | --- | --- |
-| A page in a filing, or a saved web page | The source |
-| A number someone typed here | Their name, the date and their note |
+| A page in a filing, or a web address | The source. For a web address, the words that were cited and the day |
+| A number someone typed here | Their name and the date, from the history, for people who may edit the file. After a merge, who merged it. Their note, if they cited one |
 | A value from a data add-in | The add-in, and the date Excel last calculated it, or "date unknown" |
 | A number that was already in an uploaded file | "From the file `Model.xlsx`, uploaded by Ana on 3 May". We cannot know who typed it |
 | Another workbook we do not have | Its name, and that it is not here |
@@ -1227,11 +1231,17 @@ Everything is specified and tested before it is built. [specs.md](specs.md) list
 
 **Valid and opens** has three levels, because no single tool is enough:
 
-1. **Our own check** runs on every save, in production too. It covers the official schema, plus the references between parts that no other tool checks.
-2. **Microsoft's Open XML SDK validator** runs before every commit that touches an engine. Files we make must have no errors.
+1. **Our own check** runs on every file that leaves, in production too. It covers the official schema, plus the references between parts that no other tool checks.
+2. **Microsoft's Open XML SDK validator** runs every night over small edits in every public file. Files we make must have no errors, and a customer's file no new ones. A fault that moves to another part is new.
 3. **Real Excel, PowerPoint and Word** have the final say. Before each release, every file in a fixed collection must open without repair, on Mac and on Windows. The collection includes files saved after each step of a long chain of edits.
 
 **What this cannot promise.** Nobody can test every possible file. A fault that all three levels miss could still reach someone. When that happens, the file joins the collection.
+
+**Nothing else changed** is a check of its own. `packages/checks/run/kept.mjs` makes one small edit of each kind in a file and compares it with the original: untouched parts byte for byte, and in edited parts every element and attribute that this edit may not change. It names the part and the element. What each edit may change is a list, `single-edits.data.ts`.
+
+**Pages are compared with an Office program's pages** by `packages/checks/run/page-scores.mjs`, at 150 dots an inch. LibreOffice draws the other page for now, because there is no Office on the computer that runs the checks. It takes PDFs saved from Office as soon as a person makes them.
+
+**Answers from Excel are counted for each function.** 12 are the minimum, and 60 for dates, bonds, `RATE`, `XIRR` and `XNPV`. The functions below that are on a list, `enough-answers.data.ts`, with how many they have. The number may not fall, and a function that reaches the minimum must leave the list.
 
 Every check is itself tested. We break something on purpose and confirm that the check fails. A check also has to look at everything it should: it compares the files it read with the files that are there. A check also fails if its own tool could not run, because silence is not a pass.
 

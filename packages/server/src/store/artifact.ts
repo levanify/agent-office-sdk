@@ -23,6 +23,7 @@ export const artifact = defineTable('artifact', {
   settled: { run: sql`update artifact set settled_on = ${given('on')}::date where id = ${given('id')}` },
   signatureEnded: { run: sql`update artifact set signature = 'ended' where id = ${given('id')} and signature = 'holds'` },
   original: { gives: z.object({ original: z.string().nullable(), original_name: z.string().nullable() }), run: sql`select original, original_name from artifact where id = ${given('id')}` },
+  came: { gives: z.object({ original_name: z.string().nullable(), made_at: z.date(), maker: z.string().nullable() }), run: sql`select original_name, made_at, (select name from person where person.id = made_by) as maker from artifact where id = ${given('id')}` },
   began: { run: sql`update artifact set settled_on = ${given('on')}::date, original = ${given('original')}, original_name = ${given('name')}, signature = ${given('signature')} where id = ${given('id')}` },
   searched: { run: sql`update artifact set searched_to = ${given('revision')} where id = ${given('id')} and searched_to <= ${given('revision')}` },
   notSearched: { run: sql`update artifact set searched_to = -1 where id = ${given('id')}` },

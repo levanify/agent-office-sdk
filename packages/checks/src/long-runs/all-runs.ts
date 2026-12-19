@@ -12,7 +12,7 @@ const groups: Readonly<Record<string, () => Promise<Named>>> = {
   model: async () => (await import('./model-runs.ts')).modelRuns,
   planted: async () => (await import('./made-to-fail.ts')).plantedRuns,
 }
-export const listRuns = async (): Promise<Named> => Object.assign({}, ...await Promise.all(Object.values(groups).map((group) => group())))
+export const listRuns = async (): Promise<Named> => Object.fromEntries((await Promise.all(Object.values(groups).map((group) => group()))).flatMap((group) => Object.entries(group)))
 export async function findRuns(name: string): Promise<Named> {
   const all = await groups[name.split('-')[0] ?? '']?.() ?? {}, one = all[name]
   return one === undefined ? name in groups ? all : {} : { [name]: one }

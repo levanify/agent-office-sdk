@@ -1,11 +1,12 @@
 import { spawn } from 'node:child_process'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readdir, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { busy, framesJudged, gapsInSteps, load } from './frames-judged.mjs'
 import { servePage } from './sheet-editor-page.mjs'
 
-// node packages/checks/run/sheet-editor-speed.mjs scroll|rest|slower
+// node packages/checks/run/sheet-editor-speed.mjs scroll|rest|letters|opening|slower
 // It ends with 2 when the computer was too busy to decide, which is not a pass.
 const asked = process.argv[2], pause = (ms) => new Promise((go) => setTimeout(go, ms)), half = (list) => [...list].sort((a, b) => a - b)[list.length >> 1]
 let problems = 0, undecided = false
@@ -56,6 +57,33 @@ async function rest() {
   } finally { for (const socket of sockets) socket.close(); const ended = new Promise((go) => { chrome.once('exit', go) }); chrome.kill(); await ended; await served.close(); await rm(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) }
 }
 
+async function letters() {
+  console.log('From a key to the picture of it, in 100,000 cells')
+  const served = await servePage()
+  try {
+    const { page } = await served.open('large', { width: 1440, height: 900 })
+    await page.evaluate(() => { globalThis.times = []; document.querySelector('textarea.ao-sheet-field').addEventListener('keydown', () => { const from = performance.now(); requestAnimationFrame(() => { const port = new MessageChannel(); port.port1.onmessage = () => { globalThis.times.push(performance.now() - from) }; port.port2.postMessage('') }) }, true) })
+    await page.mouse.click(300, 300); await pause(400)
+    const took = async (keys, between) => { const each = []; for (const key of keys) { await page.evaluate(() => { globalThis.times = [] }); await page.keyboard.press(key); await pause(between); each.push(...await page.evaluate(() => globalThis.times)) } return each.sort((a, b) => a - b) }
+    const says = (list) => `${list.length} timed, ${half(list)?.toFixed(0)} ms in the middle, ${list.at(-1)?.toFixed(0)} at most`
+    const typed = await took([...'Revenue after tax 123'].slice(0, 20).map((letter) => letter === ' ' ? 'Space' : letter), 120), [entered, arrows] = [await took(Array.from({ length: 10 }, (_, i) => i % 2 === 0 ? 'Enter' : '7'), 200), await took(Array.from({ length: 20 }, () => 'ArrowDown'), 60)]
+    test(typed.length === 20, 'Each of 20 letters was timed'); judged(typed.at(-1) <= 50, `A letter, the slowest of 20 within 50 ms: ${says(typed)}`)
+    judged(entered.length === 10 && entered.at(-1) <= 100, `Enter and the letter after it within 100 ms: ${says(entered)}`); judged(arrows.length === 20 && arrows.at(-1) <= 50, `An arrow within 50 ms: ${says(arrows)}`)
+  } finally { await served.close() }
+}
+async function opening() {
+  console.log('The largest real models, only timed')
+  const folder = fileURLToPath(new URL('../../../test-files/', import.meta.url)), files = await Promise.all((await readdir(folder)).filter((name) => name.endsWith('.xlsx') && !name.startsWith('~')).map(async (name) => ({ name, size: (await stat(join(folder, name))).size }))), served = await servePage()
+  try {
+    test(files.length > 0, `${files.length} models are there`)
+    for (const { name } of files.sort((a, b) => b.size - a.size).slice(0, 3)) {
+      const { page, errors, close } = await served.open(undefined, { width: 1440, height: 900 }), ms = await page.evaluate(async (what) => { const from = performance.now(), frame = () => new Promise((go) => requestAnimationFrame(go)); await globalThis.open(what); await frame(); await frame(); return performance.now() - from }, name)
+      test(errors.length === 0 && await page.locator('[role=gridcell]').count() > 0, `${errors.length} errors, and cells are there`); judged(ms <= 5_000, `A large model is open after ${(ms / 1_000).toFixed(1)} s, and the limit is 5`)
+      await close()
+    }
+  } finally { await served.close() }
+}
+
 const things = { small: 'A small model', large: '100,000 cells', busy: '100,000 cells with rules and charts' }
 const versions = {
   ours: undefined, same: undefined,
@@ -96,7 +124,7 @@ async function slower() {
     const chart = await grew('charts', 'busy'); test(chart.some(([name]) => name === 'chartTwice'), `What grew most: ${chart.map(([name, ms]) => `${name} +${ms.toFixed(0)} ms`).join(', ')}`)
   } finally { for (const [, served] of all) await served.close() }
 }
-const groups = { scroll, rest, slower }
+const groups = { scroll, rest, letters, opening, slower }
 for (const [name, go] of Object.entries(groups)) if (asked === undefined || asked === name) await go()
 console.log(`${problems} problems${undecided ? ', and something was not decided because the computer was busy' : ''}`)
 process.exitCode = problems > 0 ? 1 : undecided ? 2 : 0

@@ -46,9 +46,15 @@ describe('reading a document', () => {
     const file = sample(), before = openSnapshot(file.save())
     does(file, { edit: 'moveBlocks', blocks: ['Outlook, paragraph 1'], where: 'start' }, { edit: 'setTextStyle', at: 'paragraph 2', style: { bold: true } }, { edit: 'setTableCells', table: 'table 1', cells: 'B2', content: [['50.0']] }, { edit: 'setParagraphStyle', at: 'paragraph 12', named: 'Heading 2' })
     expect(differences(before, file.reader)).toEqual(expect.arrayContaining([
-      { place: 'paragraph 1', textBefore: 'Was paragraph 16', textAfter: 'Moved here: Net debt is 48.2 million.' }, { place: 'paragraph 2', textAfter: 'Looks different' }, { place: 'table 1 B2', textBefore: '48.2', textAfter: '50.0' }, { place: 'paragraph 12', textBefore: 'Style List Paragraph', textAfter: 'Style Heading 2' },
+      { place: 'paragraph 1', textBefore: 'Was paragraph 16', textAfter: 'Moved here: Net debt is 48.2 million.' }, { place: 'paragraph 2', textAfter: 'Looks different' }, { place: 'table 1 B2', textBefore: '48.2', textAfter: '50.0' }, { place: 'paragraph 7', textAfter: '1.\tFirst step\t?' }, { place: 'paragraph 13', textBefore: 'Style List Paragraph', textAfter: 'Style Heading 2' },
     ]))
     expect(differences(before, before)).toEqual([])
+  })
+  it('T02 says when new text takes the place of a picture', () => {
+    const file = sample(), tell = (edit: RawEdit): readonly string[] => changed(file.reader, does(file, edit), { read: new Set(), most: 20 }).notes
+    does(file, { edit: 'insertBlocks', where: 'start', blocks: [{ paragraph: 'Beside' }] }, { edit: 'addPicture', where: { in: 'paragraph 1' }, upload: 'u_logo', description: 'Logo' })
+    expect(tell({ edit: 'setText', at: 'paragraph 1', text: 'New' })).toHaveLength(1)
+    expect(tell({ edit: 'setText', at: 'paragraph 1', text: 'Newer' })).toEqual([])
   })
   it('T02 answers an edit with the places it changed and their new words', () => {
     const file = sample(), recorded = does(file, { edit: 'setText', at: 'Outlook, paragraph 1', text: 'Growth slows.', linksMayGo: true }, { edit: 'insertBlocks', where: 'end', blocks: [{ paragraph: 'Added' }] })

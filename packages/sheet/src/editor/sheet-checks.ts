@@ -1,3 +1,4 @@
+import { calculatorOf } from '../calculator/calculate.ts'
 import { writeBox } from '../model/address.ts'
 import type { Cell, Formula } from '../model/cell.ts'
 import { isError, shownValue } from '../model/cell.ts'
@@ -9,7 +10,7 @@ import type { Spot } from './states/choosing.ts'
 
 export const findingKinds = ['error', 'old', 'differs', 'typedNumber'] as const
 export type FindingKind = (typeof findingKinds)[number]
-export interface Finding { readonly kind: FindingKind; readonly sheet: SheetId; readonly at: Spot; readonly says: string }
+export interface Finding { readonly kind: FindingKind; readonly sheet: SheetId; readonly at: Spot; readonly says: string; readonly mayHold?: true }
 
 export function relativeFormula(book: WorkbookReader, sheet: SheetReader, formula: Formula, at: Spot): string {
   return formula.parts.map((part) => {
@@ -29,11 +30,15 @@ export function typedNumbersIn(formula: Formula): readonly string[] {
   }
   return found
 }
-const unsure = (cell: Cell): boolean => cell.result?.state === 'may_be_old' || cell.result?.state === 'out_of_date' || cell.result?.state === 'missing'
+const notCurrent = { missing: 'There is no result', out_of_date: 'The result is out of date', may_be_old: 'The result may be old' } as const
+function asOld({ result }: Cell, isApart: boolean): Pick<Finding, 'says' | 'mayHold'> | undefined {
+  if (result?.state !== 'missing' && result?.state !== 'out_of_date' && result?.state !== 'may_be_old') return undefined
+  return result.state === 'missing' ? { says: notCurrent.missing } : isApart ? { says: notCurrent[result.state], mayHold: true } : { says: 'It rests on a number that is not current' }
+}
 
 export function* findingsIn(book: WorkbookReader, sheet: SheetReader, most = 2_000): Slow<readonly Finding[]> {
   let steps = 0
-  const found: Finding[] = [], patterns = new Map<string, string>(), spots: { readonly at: Spot; readonly pattern: string }[] = []
+  const calculator = calculatorOf(book), apart = calculator === undefined ? undefined : new Set(calculator.onlyExcel().flatMap((c) => (c.sheet === sheet.id ? [`${c.row}/${c.column}`] : []))), found: Finding[] = [], patterns = new Map<string, string>(), spots: { readonly at: Spot; readonly pattern: string }[] = []
   for (const [rowKey, cells] of sheet.filledRows) {
     const row = sheet.rows.positionOf(rowKey)
     if (++steps % 50 === 0) yield undefined
@@ -41,14 +46,14 @@ export function* findingsIn(book: WorkbookReader, sheet: SheetReader, most = 2_0
     for (const [columnKey, cell] of cells) {
       const column = sheet.columns.positionOf(columnKey)
       if (column === undefined) continue
-      const at = { row, column }, value = shownValue(cell), add = (kind: FindingKind, says: string): void => { if (found.length < most) found.push({ kind, sheet: sheet.id, at, says }) }
-      if (isError(value) && typeof value === 'object' && value !== null) add('error', value.error)
-      else if (unsure(cell)) add('old', cell.result?.state === 'missing' ? 'There is no result' : cell.result?.state === 'out_of_date' ? 'The result is out of date' : 'The result may be old')
+      const at = { row, column }, value = shownValue(cell), add = (kind: FindingKind, its: Pick<Finding, 'says' | 'mayHold'>): void => { if (found.length < most) found.push({ kind, sheet: sheet.id, at, ...its }) }, old = asOld(cell, cell.formula !== undefined && apart?.has(`${rowKey}/${columnKey}`) !== false)
+      if (isError(value) && typeof value === 'object' && value !== null) add('error', { says: value.error })
+      else if (old !== undefined) add('old', old)
       if (cell.formula === undefined || cell.spilledFrom !== undefined) continue
       const pattern = relativeFormula(book, sheet, cell.formula, at), numbers = typedNumbersIn(cell.formula)
       patterns.set(`${row}:${column}`, pattern)
       spots.push({ at, pattern })
-      if (numbers.length > 0) add('typedNumber', `${[...new Set(numbers)].slice(0, 3).join(', ')} is typed in the formula`)
+      if (numbers.length > 0) add('typedNumber', { says: `${[...new Set(numbers)].slice(0, 3).join(', ')} is typed in the formula` })
     }
   }
   for (const { at, pattern } of spots) {

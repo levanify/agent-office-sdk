@@ -10,7 +10,7 @@ import type { Site, Size, Window } from './site.ts'
 
 type Wire = NonNullable<Transport['onmessage']> extends (message: infer Message, ...more: never) => void ? Message : never
 type Asked = Parameters<NonNullable<AppBridge['oncalltool']>>[0]
-type Hears = Pick<AppBridge, 'oncalltool' | 'onopenlink' | 'onmessage' | 'onrequestdisplaymode' | 'onsizechange' | 'onsandboxready' | 'oninitialized'>
+type Hears = Partial<Pick<AppBridge, 'oncalltool' | 'onopenlink' | 'onmessage' | 'onrequestdisplaymode' | 'onsizechange' | 'onsandboxready' | 'oninitialized'>>
 export interface Wishes {
   readonly can?: McpUiHostCapabilities
   readonly context?: McpUiHostContext

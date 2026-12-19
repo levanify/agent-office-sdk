@@ -31,7 +31,7 @@ function axisFaults(name: string, axis: ReadAxis, limits: Limits, seen: readonly
   if (limits.least === undefined && Math.abs(first.value / step - Math.round(first.value / step)) > 1e-4 + Math.abs(first.value / step) * 1e-9 && first.value > -1e308) wrong.push(`${name}: ${first.value} is not a whole number of steps of ${step}`)
   if (most - least < 1e-290 && most !== least) return wrong
   if (!isPercent && limits.least === undefined && limits.most === undefined) {
-    const isBelow = least < 0 && most <= 0, [close, distant] = isBelow ? [-most, -least] : [least, most], start = isBelow ? -scale.high : scale.low, share = close / distant, equal = distant - close <= distant * 1e-9
+    const isBelow = least < 0 && most <= 0, [close, distant] = isBelow ? [-most, -least] : [least, most], start = isBelow ? -scale.high : scale.low, share = close / distant, equal = distant - close <= distant * 1e-14
     if (close >= 0 && (equal || share < 0.8333) && Math.abs(start) > distant * 1e-6) wrong.push(`${name}: it should begin at zero, for ${least} to ${most}, and runs from ${scale.low} to ${scale.high}`)
     if (close >= 0 && distant - close > distant * 1e-6 && share > 0.8334 && start <= distant * 1e-6) wrong.push(`${name}: it should not begin at zero, for ${least} to ${most}`)
   }
@@ -54,7 +54,8 @@ function said(v: Cell, { blanks, kind }: Drawing, bars: boolean): Told {
 }
 function errorLabels(d: Drawing, seen: Seen, y: Measured): readonly string[] {
   const told = seen.texts.filter((t) => t.text === '#N/A').length, list = d.kind === 'combo' ? d.series.slice(0, 1) : /(column|bar)$/.test(d.kind) && (!stackedKinds.has(d.kind) || d.blanks === 'zero') ? d.series : [], most = list.flat().filter((v) => v === 'error').length
-  return told > most || (told < most && d.values.log === undefined && y.low <= 0 && y.high >= 0) ? [`${told} labels say #N/A, and ${most} bars are errors`] : []
+  const at = most > 0 && stackedKinds.has(d.kind) ? partsOf(d, true).flat().flatMap((p) => (typeof p !== 'string' && p.silent ? [p.to] : [])) : Array.from({ length: most }, () => 0), least = d.values.log === undefined ? at.filter((v) => v >= y.low && v <= y.high).length : 0
+  return told > most || told < least ? [`${told} labels say #N/A, and ${most} bars are errors`] : []
 }
 function partsOf(d: Drawing, bars: boolean): readonly Parts[] {
   const stacked = stackedKinds.has(d.kind), percent = d.kind.startsWith('percent'), out: (Part | 'gap' | 'passed')[][] = d.series.map(() => [])

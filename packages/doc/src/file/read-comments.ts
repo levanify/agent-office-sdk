@@ -1,6 +1,6 @@
 import { CommentId, Moment, PersonId, UserText } from '@office/core'
 import type { Comment } from '@office/draw'
-import { canonicalXml, childrenOf, elementsOf, everyElement, readXml, textOfBytes, textOf, type Element } from '@office/ooxml'
+import { canonicalXml, childrenOf, elementsOf, everyElement, readXml, textOfBytes, textOf, withAttributes, type Element } from '@office/ooxml'
 import { writeSpot } from '../model/address.ts'
 import { placesOfComments } from '../model/comment-marks.ts'
 import type { Doc, DocReader } from '../model/doc.ts'
@@ -19,11 +19,16 @@ export const treeOfRelated = (doc: DocReader, kind: keyof typeof relationTypes):
 const textOfParagraph = (p: Element): string => [...everyElement(p)].map((e) => (e.name === 'w:t' ? textOf(e) : e.name === 'w:tab' ? '\t' : e.name === 'w:br' ? '\v' : '')).join('')
 export const textOfComment = (e: Element): string => childrenOf(e, 'w:p').map(textOfParagraph).join('\n')
 
+export function numberedComments(root: Element | undefined): readonly Element[] {
+  const all = childrenOf(root, 'w:comment'), used = new Set<string>()
+  let last = all.reduce((most, e) => Math.max(most, Number(e.attributes['w:id'] ?? 0)), 0)
+  return all.map((e) => { const own = e.attributes['w:id'] ?? '0', number = used.has(own) ? String(++last) : own; used.add(number); return number === own ? e : withAttributes(e, { 'w:id': number }) })
+}
 export interface FoundComment { readonly comment: Comment; readonly elements: ReadonlyMap<string, Element> }
 export function commentsIn(doc: DocReader, places: ReadonlyMap<string, BlockId>): readonly Comment[] {
   const root = treeOfRelated(doc, 'comments'), more = treeOfRelated(doc, 'commentsExtended')
   if (root === undefined) return []
-  const about = new Map((more === undefined ? [] : elementsOf(more)).map((e) => [e.attributes['w15:paraId'] ?? '', e])), all = childrenOf(root, 'w:comment')
+  const about = new Map((more === undefined ? [] : elementsOf(more)).map((e) => [e.attributes['w15:paraId'] ?? '', e])), all = numberedComments(root)
   const paragraph = (e: Element): string => childrenOf(e, 'w:p').at(-1)?.attributes['w14:paraId'] ?? '', byParagraph = new Map(all.map((e) => [paragraph(e), e]))
   const plain = (e: Element) => ({ id: commentFor(e.attributes['w:id'] ?? '0'), by: personFor(e.attributes['w:author'] ?? ''), byName: UserText.parse(e.attributes['w:author'] ?? ''), when: Moment.parse((e.attributes['w:date'] ?? '').slice(0, 40)), text: UserText.parse(textOfComment(e)) })
   const parentOf = (e: Element): Element | undefined => {

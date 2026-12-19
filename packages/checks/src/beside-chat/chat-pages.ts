@@ -1,5 +1,5 @@
 export const hostPage = (sandbox: string): string => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>A chat app</title><link rel="icon" href="data:,"><style>
-body { margin: 0; padding: 12px; background: #eceef2 } body.dark { background: #101216 } iframe { display: block; width: 100%; height: 60px; border: 0; border-radius: 12px; box-shadow: 0 0 0 1px rgb(128 128 128 / 25%) } body.full { padding: 0 } body.full iframe { height: 100vh; border-radius: 0 }
+body { margin: 0; padding: 12px; background: #eceef2 } body.dark { background: #101216 } iframe { display: block; width: 100%; height: 60px; border: 0; border-radius: 12px; box-shadow: 0 0 0 1px rgb(128 128 128 / 25%) } body.full { padding: 0 } body.full iframe { height: 100vh !important; border-radius: 0 }
 </style></head><body><iframe id="outer" title="Sandbox" sandbox="allow-scripts allow-same-origin allow-forms"></iframe><script>
 const outer = document.getElementById('outer')
 addEventListener('message', ({ source, origin, data }) => { if (source === outer.contentWindow && origin === ${JSON.stringify(sandbox)}) hears(JSON.stringify(data)) })

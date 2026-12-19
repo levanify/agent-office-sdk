@@ -3,7 +3,7 @@ import { element, type Element } from '@office/ooxml'
 import { drawnAs, seriesOf, type Chart, type Wrong } from './chart.ts'
 import type { Drawn } from './chart-rules.data.ts'
 import type { Axes, ChartSpec, Dots, Finance, Group, GroupKind, Labels, Line, Plot, Rows, Source, Stack } from './chart-spec.ts'
-import { chartTitle, chartWords, dotAxes, innerLayout, legendAt, noMarker, plainLabels, secondAxes, seriesColour, seriesKept, seriesLook, usualAxes, withFormat, type House } from './defaults.ts'
+import { chartTitle, chartWords, dotAxes, innerLayout, legendAt, noMarker, plainLabels, secondAxes, seriesColour, seriesKept, seriesLook, usualAxes, withFormat, withNiceFormat, type House } from './defaults.ts'
 import { asColourElement, dotMarker } from './convert-series.ts'
 import { bridge, countFrom, footballField, totalLine, type Counter, type FinanceParts } from './finance-chart.ts'
 import { newArrow } from './growth-arrow.ts'
@@ -89,13 +89,13 @@ function financePlot(kind: 'bridge' | 'football_field', data: NewTable, totals: 
   if (first === undefined) return refuse('no_numbers', 'A chart needs at least one series')
   if (kind === 'bridge') {
     if (data.series.length > 1) return refuse('invalid', 'A bridge takes one series: the first total, then each change, then the last total')
-    const at = totals ?? (count > 1 ? [0, count - 1] : [0]), steps = withFormat(first.values)
+    const at = totals ?? (count > 1 ? [0, count - 1] : [0]), steps = withNiceFormat(first.values)
     if (at.some((i) => i < 0 || i >= count)) return refuse('invalid', 'One of the totals is not a row of the data')
     const made = bridge(steps, at.map((i) => keys[i] ?? 0), keys, size, counter, none)
     return axed(made, rows, bare(usualAxes(data.labels, steps.format, false, false)))
   }
   if (second === undefined || data.series.length > 3) return refuse('invalid', 'A football field takes two or three series: low, then middle if there is one, then high')
-  const low = withFormat(first.values), high = withFormat((third ?? second).values), made = footballField(low, high, third === undefined ? undefined : withFormat(second.values), size, counter, none)
+  const low = withNiceFormat(first.values), high = withNiceFormat((third ?? second).values), made = footballField(low, high, third === undefined ? undefined : withNiceFormat(second.values), size, counter, none)
   if (isRefusal(made)) return made
   const axes = usualAxes(data.labels, high.format, true, true)
   return axed(made, rows, { x: { ...axes.x, backwards: true }, y: { ...axes.y, crosses: 'most' } })

@@ -29,7 +29,7 @@ function paired(before: readonly PlainElement[], after: readonly PlainElement[])
   }
   return { pairs, gone, added: [...left] }
 }
-const unsaid: ReadonlyMap<string, string> = new Map([['sheet state', 'visible'], ['workbookView firstSheet', '0']])
+const unsaid: ReadonlyMap<string, string> = new Map([['sheet state', 'visible'], ['workbookView firstSheet', '0'], ['workbookView activeTab', '0']])
 function elementChanges(before: PlainElement, after: PlainElement, at: string, tell: (element: string, what: What) => void): void {
   if (before.print === after.print) return
   for (const name of new Set([...before.attributes.keys(), ...after.attributes.keys()])) if ((before.attributes.get(name) ?? unsaid.get(`${local(before.name)} ${name}`)) !== (after.attributes.get(name) ?? unsaid.get(`${local(before.name)} ${name}`))) tell(at, `attribute ${local(name)}`)
@@ -58,7 +58,7 @@ function relationsIn(pack: OfficePackage, file: string): ReadonlyMap<string, str
   return new Map((plainXml(pack.bytes(file) ?? new Uint8Array())?.children ?? []).flatMap((c) => {
     if (typeof c === 'string') return []
     const get = (name: string): string => c.attributes.get(name) ?? '', target = get('Target')
-    return [[get('Id'), `${get('Type').replace(/^.*\//, '')} ${get('TargetMode') === 'External' ? `outside ${target}` : target.startsWith('#') ? target : resolvePath(from, target)}`] as const]
+    return [[get('Id'), `${get('Type').replace(/^.*\//, '').replace('extendedProperties', 'extended-properties').replace('customProperties', 'custom-properties')} ${get('TargetMode') === 'External' ? `outside ${target}` : target.startsWith('#') ? target : resolvePath(from, target)}`] as const]
   }))
 }
 function relationChanges(part: string, was: ReadonlySet<string>, now: ReadonlySet<string>): readonly Changed[] {
@@ -83,6 +83,7 @@ export function changesOf(before: Uint8Array, after: Uint8Array): readonly Chang
     if (same(a, b) && !here.has(relationsFile(part))) continue
     const links = [relationsIn(was, relationsFile(part)), relationsIn(now, relationsFile(part))] as const
     const [x, y] = isXml(part) ? [plainXml(a, links[0]), plainXml(b, links[1])] : []
+    if (same(a, b) && (x === undefined || y === undefined)) continue
     if (x === undefined || y === undefined) { found.push({ part, element: '', what: 'bytes' }); continue }
     if (part.endsWith('.rels')) { found.push(...relationChanges(part, new Set(relationsIn(was, part).values()), new Set(relationsIn(now, part).values()))); continue }
     if (x.name !== y.name) { found.push({ part, element: local(x.name), what: 'gone' }); continue }

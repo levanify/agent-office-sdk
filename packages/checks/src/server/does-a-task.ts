@@ -90,7 +90,7 @@ export class TaskRun {
   async finds(): Promise<void> {
     const { boss } = this.#firm.people
     for (const [key, [type, title]] of Object.entries(this.#task.finds ?? {})) {
-      const its = listIn(await boss.do('search', { query: title, type, limit: 50 }), 'results', Item).find((r) => r.title === title)
+      const all = [...await itemsIn(boss, this.#id('shared')), ...listIn(await boss.do('search', { query: title, type, limit: 50 }), 'results', Item)], its = all.find((r) => r.title === title && r.type === type)
       if (its === undefined) throw new Error(`There is no ${type} with the title ${title}`)
       this.#knows(key, its.id, type)
     }

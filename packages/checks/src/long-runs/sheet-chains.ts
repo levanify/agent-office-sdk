@@ -13,7 +13,7 @@ export interface SheetStart { readonly bytes: Uint8Array; readonly faults?: read
 interface Step { readonly undo: readonly StoredEdit[]; readonly before: string }
 export const wholeNumbers = (factor: number) => (seed: number): (() => number) => { let state = (seed * factor) % 2_147_483_647; return () => { state = (state * 48_271) % 2_147_483_647; return state } }
 const randomOver = ({ next }: Turns): Random => (most) => next() % most
-const text = (value: unknown): string => JSON.stringify(value) ?? ''
+const text = (value: unknown): string => JSON.stringify([value])
 export function firstDifference(a: string, b: string): string {
   let at = 0
   while (at < a.length && a[at] === b[at]) at++

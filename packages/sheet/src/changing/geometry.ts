@@ -1,6 +1,6 @@
 import { columnPixels, digitOf } from '../model/column-width.ts'
 import type { ColumnKey, RowKey, SheetId } from '../model/ids.ts'
-import type { Anchor, Drawing } from '../model/sheet-parts.ts'
+import { isLoose, type Anchor, type Drawing } from '../model/sheet-parts.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { amount } from './lasting.ts'
 import type { Recording } from './recording.ts'
@@ -47,9 +47,13 @@ class Grid {
     this.#rows = lines<RowKey>(sheet.rowSizes, sheet.rows.positionOf, this.#height, rowUnits)
     this.#columns = lines<ColumnKey>(sheet.columnSizes, sheet.columns.positionOf, this.#width, columnUnits)
   }
-  readonly pointOf = (corner: Corner): { readonly x: number; readonly y: number } | undefined => {
+  readonly pointOf = (corner: Corner, loose = false): { readonly x: number; readonly y: number } | undefined => {
     const row = this.#sheet.rows.positionOf(corner.row), column = this.#sheet.columns.positionOf(corner.column)
-    return row === undefined || column === undefined ? undefined : { x: before(this.#columns, this.#width, column) + Math.min(corner.right, sizeAt(this.#columns, this.#width, column)), y: before(this.#rows, this.#height, row) + Math.min(corner.down, sizeAt(this.#rows, this.#height, row)) }
+    return row === undefined || column === undefined ? undefined : { x: before(this.#columns, this.#width, column) + (loose ? corner.right : Math.min(corner.right, sizeAt(this.#columns, this.#width, column))), y: before(this.#rows, this.#height, row) + (loose ? corner.down : Math.min(corner.down, sizeAt(this.#rows, this.#height, row))) }
+  }
+  readonly looseAt = ({ x, y }: Point): Corner | undefined => {
+    const row = this.#sheet.rows.keyAt(1), column = this.#sheet.columns.keyAt(1)
+    return row === undefined || column === undefined ? undefined : { row, column, right: amount(Math.round(x)), down: amount(Math.round(y)) }
   }
   readonly cornerAt = ({ x, y }: { readonly x: number; readonly y: number }): Corner | undefined => {
     const down = find(this.#rows, this.#height, y), right = find(this.#columns, this.#width, x), row = this.#sheet.rows.keyAt(Math.min(down.position, this.#sheet.rows.length)), column = this.#sheet.columns.keyAt(Math.min(right.position, this.#sheet.columns.length))
@@ -61,23 +65,28 @@ export function sizeOfDrawing(book: WorkbookReader, sheet: SheetReader, { anchor
   const grid = new Grid(sheet, digitOf(book.style(0).font)), from = grid.pointOf(anchor.from), to = grid.pointOf(anchor.to)
   return from === undefined || to === undefined ? { width: 0, height: 0 } : { width: Math.max(0, to.x - from.x), height: Math.max(0, to.y - from.y) }
 }
+export function cornerUnder(book: Pick<WorkbookReader, 'style'>, sheet: SheetReader, { anchor }: Pick<Drawing, 'anchor'>): Corner {
+  if (!isLoose(anchor)) return anchor.from
+  const grid = new Grid(sheet, digitOf(book.style(0).font)), point = grid.pointOf(anchor.from, true)
+  return (point === undefined ? undefined : grid.cornerAt(point)) ?? anchor.from
+}
 export function keepDrawings(to: Recording, id: SheetId, change: () => void): void {
   const sheet = to.sheet(id), { drawings } = sheet.parts
   if (drawings.length === 0) { change(); return }
-  const digit = digitOf(to.book.style(0).font), old = new Grid(sheet, digit), were = drawings.map(({ anchor }) => ({ from: old.pointOf(anchor.from), to: anchor.to === undefined ? undefined : old.pointOf(anchor.to) }))
+  const digit = digitOf(to.book.style(0).font), old = new Grid(sheet, digit), were = drawings.map(({ anchor }) => ({ from: old.pointOf(anchor.from, isLoose(anchor)), to: anchor.to === undefined ? undefined : old.pointOf(anchor.to) }))
   change()
   const grid = new Grid(sheet, digit), now = sheet.parts.drawings, next = now.map((drawing, i) => placed(sheet, drawing, were[i]?.from, were[i]?.to, grid))
   if (next.some((d, i) => d !== now[i])) to.part(id, 'drawings', next)
 }
 type Point = { readonly x: number; readonly y: number }
 function placed(sheet: SheetReader, drawing: Drawing, was: Point | undefined, end: Point | undefined, grid: Grid): Drawing {
-  const { anchor } = drawing, from = anchor.follows === 'nothing' && was !== undefined ? cornerNear(grid, anchor.from, was) : standing(sheet, anchor.from), start = grid.pointOf(from)
+  const { anchor } = drawing, loose = isLoose(anchor), from = anchor.follows === 'nothing' && was !== undefined ? cornerNear(grid, anchor.from, was, loose) : standing(sheet, anchor.from), start = grid.pointOf(from)
   const last = anchor.to === undefined ? undefined : anchor.follows === 'both' || was === undefined || end === undefined || start === undefined ? standing(sheet, anchor.to) : cornerNear(grid, anchor.to, { x: start.x + end.x - was.x, y: start.y + end.y - was.y })
   return from === anchor.from && last === anchor.to ? drawing : { ...drawing, anchor: { ...anchor, from, to: last } }
 }
-function cornerNear(grid: Grid, corner: Corner, wanted: Point): Corner {
-  const now = grid.pointOf(corner)
-  return now !== undefined && now.x === wanted.x && now.y === wanted.y ? corner : grid.cornerAt(wanted) ?? corner
+function cornerNear(grid: Grid, corner: Corner, wanted: Point, loose = false): Corner {
+  const now = grid.pointOf(corner, loose)
+  return now !== undefined && now.x === wanted.x && now.y === wanted.y ? corner : (loose ? grid.looseAt(wanted) : grid.cornerAt(wanted)) ?? corner
 }
 function standing(sheet: SheetReader, corner: Corner): Corner {
   const row = sheet.rows.nearest(corner.row, 'down') ?? corner.row, column = sheet.columns.nearest(corner.column, 'down') ?? corner.column

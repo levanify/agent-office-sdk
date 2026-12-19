@@ -1,19 +1,22 @@
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, realpathSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
-// node packages/checks/run/invented-files.mjs --into <folder outside the repository> [--small 10000]
+// node packages/checks/run/invented-files.mjs [--into <folder outside the repository>] [--small 10000]
 // Makes ten sets of files of invented companies, each a model, a deck and a report that show the numbers of the model, and many small files. Our own engines write them all.
 // The program that writes may read our code and its libraries and nothing else. The models in test-files are closed to it, so no word or number of them can come into these files.
 const isInside = process.permission !== undefined, real = (path) => (isInside ? resolve(path) : realpathSync(path)), root = real(fileURLToPath(new URL('../../../', import.meta.url))), code = ['packages/core', 'packages/ooxml', 'packages/draw', 'packages/sheet', 'packages/deck', 'packages/doc', 'packages/checks/run', 'packages/checks/package.json', 'packages/checks/node_modules', 'node_modules'].map((path) => join(root, path))
-const { values } = parseArgs({ options: { into: { type: 'string' }, small: { type: 'string', default: '10000' } } }), small = Number(values.small)
+const { values } = parseArgs({ options: { into: { type: 'string', default: join(tmpdir(), 'agent-office-invented') }, small: { type: 'string', default: '10000' } } }), small = Number(values.small)
 function refuse(why) { console.log(why); process.exit(1) }
-if (values.into === undefined || !Number.isSafeInteger(small) || small < 0) refuse('Say where: --into <folder outside the repository>, and how many small files: --small 10000')
+if (!Number.isSafeInteger(small) || small < 0) refuse('Say how many small files with a whole number: --small 10000')
+function mustBeOutside(path) { if (!relative(root, path).startsWith('..')) refuse('Choose a folder outside the repository. These files do not belong in it') }
+mustBeOutside(resolve(values.into))
 if (!isInside) mkdirSync(resolve(values.into), { recursive: true })
 const into = real(values.into)
-if (!relative(root, into).startsWith('..')) refuse('Choose a folder outside the repository. These files do not belong in it')
+mustBeOutside(into)
 
 if (!isInside) {
   const allowed = [...new Set([...code, ...code.map(real), into])].flatMap((path) => [`--allow-fs-read=${path}`, `--allow-fs-read=${path}/*`])

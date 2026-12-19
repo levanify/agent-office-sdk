@@ -62,6 +62,16 @@ describe('live editing', () => {
     expect(await back.next('refused')).toMatchObject({ turn: 4, refused: 'invalid' })
     expect((await goesLive(office, ben, id, 99).next('welcome')).reload).toBe(true)
   })
+  it('E01 takes a greeting that arrives twice as one', async () => {
+    const { id } = await both('Twice', ['a']), heard: string[] = [], line = office.rooms.connect({ send: (text) => { heard.push(text) }, close: () => undefined })
+    const hello = JSON.stringify({ kind: 'hello', id, ticket: await office.rooms.tickets.keep(ben.key) })
+    line.said(hello)
+    line.said(hello)
+    await line.settled()
+    const kinds = heard.map((text) => z.object({ kind: z.string() }).parse(JSON.parse(text)).kind)
+    expect([kinds.filter((kind) => kind === 'welcome').length, kinds.includes('closed')]).toEqual([1, false])
+    line.end()
+  })
   it('E04 locks a place while somebody types there, for people and for agents, until they let go or have been away for 10 seconds', async () => {
     const { id, a, b, one, two, w1 } = await both('Locks', ['a', 'b'])
     one.say({ kind: 'hold', turn: 1_000_000_001, place: a })

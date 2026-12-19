@@ -11,14 +11,15 @@ interface WithLinks { readonly margin: { readonly links: readonly Link[] }; read
 
 const Traced = z.object({
   revision: z.number(),
-  sources: z.array(z.object({ place: z.string(), id: z.string().optional(), from: z.string(), value: z.string().optional(), state: z.enum(['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet']) })).optional(),
+  sources: z.array(z.object({ place: z.string(), id: z.string().optional(), link: z.string().optional(), from: z.string(), value: z.string().optional(), lastKnown: z.string().optional(), state: z.enum(['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet']) })).optional(),
   next: z.string().optional(),
 })
 type Step = NonNullable<z.infer<typeof Traced>['sources']>[number]
 const keyOf = ({ id, artifact, address, shown, mark, revision }: Link): string => JSON.stringify([id, artifact, address, shown, revision, mark])
 const between = 15_000, soon = 1_500
-const isOf = ({ artifact, address, shown }: Link, place: string | undefined) => (step: Step): boolean => step.place === place && (step.value ?? '') === shown && (step.state === 'not_visible_to_you' || step.id === artifact && step.from.startsWith(`${address} in "`))
-const foundFor = ({ address }: Link, step: Step | undefined): Found => ({ state: step?.state ?? 'not_checked_yet', file: step?.id === undefined ? undefined : step.from.slice(`${address} in "`.length, -1) })
+const isOf = ({ id, artifact, shown, feeds }: Link) => (step: Step): boolean => step.link === id && (step.id === undefined || step.id === artifact) && (feeds !== undefined || (step.value ?? step.lastKnown ?? '') === shown)
+const before = ' in "', titleIn = (from: string): string => from.slice(from.indexOf(before) + before.length, -1)
+const foundFor = (step: Step | undefined): Found => ({ state: step?.state ?? 'not_checked_yet', file: step?.id === undefined ? undefined : titleIn(step.from) })
 
 export class LinkStates {
   readonly #host: FileHost<WithLinks>
@@ -71,8 +72,8 @@ export class LinkStates {
     this.#read(id, revision).then(done, report)
   }
   #take(steps: readonly Step[], asked: ReadonlySet<string>): void {
-    const { margin, addressOf } = this.#host.view().reader
-    this.#states = new Map(margin.links.filter((l) => asked.has(keyOf(l))).map((l) => [keyOf(l), foundFor(l, steps.find(isOf(l, addressOf(l.at))))]))
+    const { margin } = this.#host.view().reader
+    this.#states = new Map(margin.links.filter((l) => asked.has(keyOf(l))).map((l) => [keyOf(l), foundFor(steps.find(isOf(l)))]))
   }
   async #read(id: string, least: number): Promise<readonly Step[] | undefined> {
     const steps: Step[] = []

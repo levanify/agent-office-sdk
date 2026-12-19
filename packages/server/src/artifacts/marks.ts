@@ -25,7 +25,7 @@ const marksNow = (held: HeldFile): ((place: string) => string) => { const markOf
 async function whoMoved(work: Work, held: HeldFile, places: readonly Moved[], request: string): Promise<string> {
   const from = Math.min(...places.map((p) => p.since))
   await work.reach(held, from)
-  const others = held.after(from).filter((c) => c.requestId !== request || c.via === 'system' || c.via === 'merge'), uses = places.filter((p) => p.place !== '').map((p) => ({ uses: placeFrom(p.place), what: 'content' as const }))
+  const others = held.after(from).filter((c) => (c.recorded.edits.length > 0 || c.recorded.results !== undefined) && (c.requestId !== request || c.via === 'system' || c.via === 'merge')), uses = places.filter((p) => p.place !== '').map((p) => ({ uses: placeFrom(p.place), what: 'content' as const }))
   const direct = others.filter((c) => held.file.clashes(uses, c.recorded.touched)), by = direct.length > 0 ? direct : others
   if (by.length === 0) return ', through your own edits'
   return `: ${by.slice(-named).map((c) => `${c.via === 'system' ? 'Agent Office' : c.byName} in version ${c.revision}${c.says === '' ? '' : ` (${c.says})`}`).join(', ')}${direct.length > 0 ? '' : ', by changing what it is worked out from'}`

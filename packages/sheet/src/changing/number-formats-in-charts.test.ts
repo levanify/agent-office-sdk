@@ -30,9 +30,9 @@ const formats = (book: Workbook): readonly unknown[] => { const { plot } = chart
 
 it('H07 follows the number format of its cells, on the axis, in the labels and in the file', () => {
   const book = made('column')
-  expect(formats(book)).toEqual([{ code: '0.00', linked: true }, '0.00', '0.00'])
+  expect(formats(book)).toEqual([{ code: 'General', linked: true }, 'General', 'General'])
   expect(change(book, 'setStyle', { range: 'Sheet1!B2:B4', numberFormat: '0.0%' })).toBeUndefined()
-  expect(formats(book)).toEqual([{ code: '0.0%', linked: true }, '0.0%', '0.00'])
+  expect(formats(book)).toEqual([{ code: '0.0%', linked: true }, '0.0%', 'General'])
   const text = partIn(written(book).bytes, 'xl/charts/chart1.xml')
   expect([text.match(/<c:formatCode>0\.0%<\/c:formatCode>/g)?.length, text.includes('formatCode="0.0%" sourceLinked="1"')]).toEqual([1, true])
   expect(formats(reopened(book))).toEqual(formats(book))
@@ -59,7 +59,7 @@ it('H07 goes back to a plain format when the cells do, and takes a format for on
   const line = (): unknown => { const { plot } = chart(book).spec; return plot.kind === 'axes' ? [plot.groups[0].series[0].values.format, plot.groups[0].series[0].values.formats] : undefined }
   expect(line()).toEqual(['0%', [[1, '0.00%']]])
   change(book, 'setStyle', { range: 'Sheet1!B2:B4', numberFormat: 'General' })
-  expect(line()).toEqual(['0.00', undefined])
+  expect(line()).toEqual(['General', undefined])
 })
 it('H07 refuses a format of its own for numbers that come from cells', () => {
   const book = made('column')

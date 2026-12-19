@@ -8,11 +8,11 @@ interface Item { readonly name: string | undefined; readonly parent: string | un
 type Tree = ReadonlyMap<string, Item>
 type Act = { readonly kind: 'add'; readonly name: string; readonly parent: string | undefined } | { readonly kind: 'rename'; readonly id: string; readonly name: string } | { readonly kind: 'move'; readonly ids: readonly string[]; readonly parent: string | undefined } | { readonly kind: 'remove'; readonly id: string } | { readonly kind: 'undo'; readonly change: string; readonly did: string }
 interface Done { readonly act: Act; readonly change: string; readonly revision: number; readonly made: string | undefined; readonly by: number }
-interface Past { readonly by: number; readonly did: string; readonly change: string; readonly before: Tree; readonly touched: readonly string[]; isBack: boolean }
+interface Past { readonly by: number; readonly did: string; readonly change: string; readonly before: Tree; readonly touched: readonly string[] }
 export interface FoldersRan { readonly wrong: string | undefined; readonly counts: Readonly<Record<string, number>> }
-const Replied = z.object({ change: z.string(), revision: z.number(), made: z.array(z.object({ id: z.string() })).optional() })
-const people = ['ann', 'ben', 'cas', 'dan'] as const, names = ['Models', 'MODELS', 'Deals', 'Old', 'Plan', 'D\u00e9als', 'Q1', 'Q2'] as const, mostFiles = 12, deepest = 10
-const plain = (name: string): string => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), shown = (tree: Tree): string => JSON.stringify([...tree].sort(([a], [b]) => (a < b ? -1 : 1)))
+const Undone = z.object({ status: z.literal('done'), change: z.string() }), Replied = z.object({ change: z.string(), revision: z.number(), made: z.array(z.object({ id: z.string() })).optional() })
+const people = ['ann', 'ben', 'cas', 'dan'] as const, names = ['Models', 'MODELS', 'Deals', 'Old', 'Plan', 'D\u00e9als', 'De\u0301als', 'Q1', 'Q2'] as const, mostFiles = 12, deepest = 10
+const plain = (name: string): string => name.normalize('NFC').toLowerCase(), shown = (tree: Tree): string => JSON.stringify([...tree].sort(([a], [b]) => (a < b ? -1 : 1)))
 
 function applied(tree: Tree, { act, made }: Done, past: readonly Past[]): Tree | string {
   const next = new Map(tree), missing = (id: string): string => `${id} was changed, and it was not there`
@@ -70,11 +70,11 @@ export class FolderPeople {
     return { id: made.id, files }
   }
   async run(turns: Turns, length: number): Promise<FoldersRan> {
-    const { id: workspace, files } = await this.#workspace(), counts: Record<string, number> = { done: 0, refused: 0, undone: 0, together: 0 }, past: Past[] = [], roll = (most: number): number => Math.floor(turns.next() * most)
+    const { id: workspace, files } = await this.#workspace(), counts: Record<string, number> = { done: 0, refused: 0, undone: 0, together: 0 }, past: Past[] = [], back = new Set<string>(), roll = (most: number): number => Math.floor(turns.next() * most)
     let tree = await this.#tree(workspace)
     const of = <T>(all: readonly T[]): T | undefined => all[roll(all.length)], wrong = (why: string): FoldersRan => ({ wrong: why, counts })
     const choose = (by: number): Act => {
-      const folders = [...tree].flatMap(([id, { name }]) => (name === undefined ? [] : [id])), parent = roll(4) === 0 ? undefined : of(folders), what = roll(20), one = of(folders), mine = past.filter((p) => p.by === by && !p.isBack), last = of(mine.slice(-4))
+      const folders = [...tree].flatMap(([id, { name }]) => (name === undefined ? [] : [id])), parent = roll(4) === 0 ? undefined : of(folders), what = roll(20), one = of(folders), mine = past.filter((p) => p.by === by && !back.has(p.change)), last = of(mine.slice(-4))
       if (one === undefined || what < 4) return { kind: 'add', name: of(names) ?? 'Models', parent }
       if (what < 7) return { kind: 'rename', id: one, name: of(names) ?? 'Old' }
       if (what < 9) return { kind: 'remove', id: one }
@@ -85,14 +85,14 @@ export class FolderPeople {
       const who = this.#people[by] ?? this.#company.boss, edit = act.kind === 'add' ? { edit: 'addFolder', name: act.name, ...(act.parent === undefined ? {} : { in: act.parent }) } : act.kind === 'rename' ? { edit: 'renameFolder', id: act.id, name: act.name } : act.kind === 'remove' ? { edit: 'removeEmptyFolder', id: act.id } : act.kind === 'move' ? { edit: 'moveItems', ids: act.ids, ...(act.parent === undefined ? {} : { in: act.parent }) } : undefined
       const reply = act.kind === 'undo' ? await who.send('undo', { of: [act.change], changeId: who.changeId() }) : await who.tryEdit(workspace, [edit ?? {}])
       if (isRefusal(reply)) return `${reply.refused}: ${reply.message}`
-      const read = Replied.safeParse(reply)
+      const undone = Undone.safeParse(reply), [row] = act.kind === 'undo' && undone.success ? await this.#place.database.ask('select revision from folder_change where id = $1', [undone.data.change]) : [], read = Replied.safeParse(row === undefined ? reply : { ...reply, revision: Number(row['revision']) })
       return read.success ? { act, by, change: read.data.change, revision: read.data.revision, made: read.data.made?.[0]?.id } : `asks: ${JSON.stringify(reply).slice(0, 200)}`
     }
     for (const _ of turns.steps(length)) {
       const acts = Array.from({ length: 1 + roll(4) }, () => { const by = roll(this.#people.length); return { by, act: choose(by) } }), replies = await Promise.all(acts.map(({ by, act }) => does(by, act)))
       turns.say(acts.map(({ by, act }, i) => { const reply = replies[i]; return `${by} ${JSON.stringify(act)} -> ${typeof reply === 'string' ? reply : `done at ${reply?.revision ?? 0}${reply?.made === undefined ? '' : `, ${reply.made}`}`}` }).join('\n  '))
-      const done = replies.flatMap((r) => (typeof r === 'string' || r === undefined ? [] : [r])).sort((a, b) => a.revision - b.revision), odd = replies.find((r) => typeof r === 'string' && r.startsWith('asks:'))
-      if (typeof odd === 'string') return wrong(`Nobody asked for an answer like this: ${odd}`)
+      const done = replies.flatMap((r) => (typeof r === 'string' ? [] : [r])).sort((a, b) => a.revision - b.revision), [odd] = replies.flatMap((r) => (typeof r === 'string' && r.startsWith('asks:') ? [r] : []))
+      if (odd !== undefined) return wrong(`Nobody asked for an answer like this: ${odd}`)
       if (new Set(done.map((d) => d.revision)).size !== done.length) return wrong('Two changes have one number')
       counts['refused'] = (counts['refused'] ?? 0) + replies.length - done.length
       counts['together'] = (counts['together'] ?? 0) + (done.length > 1 ? 1 : 0)
@@ -100,8 +100,8 @@ export class FolderPeople {
         const next = applied(tree, one, past)
         if (typeof next === 'string') return wrong(next)
         const { act } = one, touched = act.kind === 'move' ? act.ids : act.kind === 'add' ? [one.made ?? ''] : act.kind === 'undo' ? past.find((p) => p.change === act.change)?.touched ?? [] : [act.id]
-        if (act.kind === 'undo') { for (const p of past) if (p.change === act.change) p.isBack = true; counts['undone'] = (counts['undone'] ?? 0) + 1 }
-        past.push({ by: one.by, did: act.kind === 'undo' ? act.did : act.kind, change: one.change, before: tree, touched, isBack: false })
+        if (act.kind === 'undo') { back.add(act.change); counts['undone'] = (counts['undone'] ?? 0) + 1 }
+        past.push({ by: one.by, did: act.kind === 'undo' ? act.did : act.kind, change: one.change, before: tree, touched })
         counts['done'] = (counts['done'] ?? 0) + 1
         tree = next
       }

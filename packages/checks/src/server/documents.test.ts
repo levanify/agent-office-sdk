@@ -42,6 +42,11 @@ describe('a document on the real server', () => {
   const send = (who: Caller, id: string, look: Reply, edits: readonly object[]): Promise<Reply | Refusal> =>
     who.send('edit', { id, changeId: who.changeId(), request: idIn(look, 'request'), seen: [idIn(look, 'seen')], reliedOn: [idIn(look, 'seen')], baseRevision: numberIn(look), edits })
 
+  it('W03 tells in the reply to an edit that its table is wider than the page now', async () => {
+    const me = await agentOf(acme.boss), id = await report(me, 'Wide')
+    const fits = await me.edit(id, [{ edit: 'setTableLayout', table: 'table 1', columnWidths: [100, 100] }]), wide = await me.edit(id, [{ edit: 'setTableLayout', table: 'table 1', columnWidths: [400, 400], mayBeWider: true }])
+    expect([fits, wide].map((reply) => listIn(reply, 'errors', z.object({ place: z.string(), error: z.string() })))).toEqual([[], [{ place: 'table 1', error: 'Wider than the page' }]])
+  })
   it('W01 makes a document, reads its headings with their pages, and edits the text under one of them', async () => {
     const id = await report(acme.boss, 'Report'), outline = await acme.boss.do('fetch', { id, what: 'outline' })
     expect(outline['outline']).toEqual(holding({ place: 'Outlook', title: 'Outlook (heading 1, page 1)' }))

@@ -8,7 +8,7 @@ import { person } from '../store/person.ts'
 import type { RestsOn } from '../store/sent.ts'
 import { snapshot } from '../store/snapshot.ts'
 import { sharing } from '../store/together/sharing.ts'
-import { isClash, type Entered, type FileStore, type Transaction } from '../store/together/transaction.ts'
+import { freshId, isClash, type Entered, type FileStore, type Transaction } from '../store/together/transaction.ts'
 import { changeFrom, HeldFile, nameOfFile, type FileKey } from './held.ts'
 import type { Registry, Served } from './open-file.ts'
 import type { TaskName, Tasks, Workshop } from './workbench.ts'
@@ -47,6 +47,7 @@ export interface Work {
   readonly asked: (id: string, branch?: string) => boolean
   readonly needed: (wanted: readonly Wanted[]) => void
   readonly covered: readonly string[]
+  readonly newDraft: string
   readonly openNew: (id: string, branch: string) => Promise<Opened | Refusal>
   readonly version: (opened: Opened, revision: number) => Promise<HeldFile>
   readonly reach: (held: HeldFile, revision: number) => Promise<void>
@@ -211,7 +212,9 @@ export class Keeper {
       },
       workedOut: (name, which) => apart.done(name, which),
       apart: (name, which, gather) => apart.of(name, which, gather, [asking.organisation, asking.who?.person_id ?? '']),
+      newDraft: apart.newDraft,
       openNew: async (id, branch) => {
+        this.#open.delete(nameOfFile({ organisation: asking.organisation, artifact: id, branch }))
         const row = await tx.one(artifact.one, { id }), opened = row === undefined ? undefined : await this.#sync(tx, asking.organisation, row, branch, keep.missed)
         if (opened === undefined) return notThere()
         asked.set(nameOf({ artifact: id, branch }), { artifact: id, branch, how: 'save' })
@@ -276,8 +279,9 @@ export class Keeper {
 class Again extends Error {}
 type Results = { readonly [K in TaskName]: Map<string, Apart<K> | Refusal> }
 class WorkedOut {
+  readonly newDraft = freshId('d')
   readonly #workshop: Workshop
-  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), links: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), view: new Map(), countPages: new Map(), comeBack: new Map(), calculate: new Map() }
+  readonly #results: Results = { begin: new Map(), save: new Map(), send: new Map(), read: new Map(), compare: new Map(), entries: new Map(), links: new Map(), whoWrote: new Map(), marks: new Map(), write: new Map(), pdf: new Map(), picture: new Map(), view: new Map(), countPages: new Map(), comeBack: new Map(), calculate: new Map(), goBack: new Map() }
   constructor(workshop: Workshop) { this.#workshop = workshop }
   done<K extends TaskName>(name: K, which: string): Apart<K> | Refusal | undefined { return this.#results[name].get(which) }
   async of<K extends TaskName>(name: K, which: string, gather: () => Promise<Gathered<K> | Refusal>, whose: readonly string[]): Promise<Apart<K> | Refusal> {

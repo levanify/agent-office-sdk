@@ -84,7 +84,7 @@ describe('linked numbers', () => {
     const file = new TryDeck(start, { linked: one })
     file.does({ edit: 'linkTo', at: title, part: { find: '12%' }, artifact: 'a_1', address: 'Model!C12' })
     expect(part(file.deck, { what: 'trace', place: 'Slide 1' }).sources).toEqual([{ place: `${title}/link 1`, from: 'Linked from another file', kind: 'linked', link: file.deck.margin.links[0]?.id, value: '$48.2m' }])
-    expect(part(file.deck, { what: 'trace', place: 'Slide 2' }).sources).toEqual([{ place: 'Slide 2/Table 2', from: 'A source, https://example.com/report, "120"', kind: 'cited', value: expect.any(String) as unknown }])
+    expect(part(file.deck, { what: 'trace', place: 'Slide 2' }).sources).toEqual([{ place: 'Slide 2/Table 2', from: 'A source, https://example.com/report as cited on 2026-12-19, "120"', kind: 'cited', value: expect.any(String) as unknown }])
   })
   it('L02 gives other files the value of a cell or a text of a slide, as a number only when it is one', () => {
     const { deck } = new TryDeck(start)

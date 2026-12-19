@@ -228,7 +228,7 @@ describe('moving an organisation', () => {
     await next.plans.run()
     expect((await rowsOf(there, its.id))['artifact']).toBeGreaterThan(3)
     await here.database.ask(`create function stops() returns trigger language plpgsql as $$ begin raise exception 'the server stopped'; end $$`)
-    await here.database.ask(`create trigger stops before update on organisation for each row when (new.closed_for = 'moved') execute function stops()`)
+    await here.database.ask(`create constraint trigger stops after update on organisation deferrable initially deferred for each row when (new.closed_for = 'moved') execute function stops()`)
     await expect(finishes(all, receipt)).rejects.toMatchObject({ message: saying('the server stopped') })
     expect(await ben.send('fetch', { id: plan, what: 'content' })).toMatchObject(comesLater)
     expect(await next.signIn.arrive({ issuer: 'https://own', subject: 'new', email: 'new@own.test', emailChecked: true, name: 'n' })).toMatchObject({ organisations: [] })

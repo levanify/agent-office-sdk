@@ -1,6 +1,6 @@
 import { OpenArtifact, type RawEdit } from '@office/core'
 import { doc, documentPages, read, readDocument, searchEntries, writeDocument, type Doc, type DocReader } from '@office/doc'
-import { OfficePackage, textOfBytes } from '@office/ooxml'
+import { bytesOfText, OfficePackage, textOfBytes } from '@office/ooxml'
 import { readFile } from 'node:fs/promises'
 import { loadFonts, type FontBook } from '@office/draw'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -59,6 +59,17 @@ describe('references to other places of a document', () => {
 
 describe('comments on words', () => {
   const start = startWith([lines('Net debt 48.2', 'Other')]), comment: RawEdit = { edit: 'addComment', at: 'paragraph 1 "48.2"', text: 'Check this' }
+  it('M01 keeps both of two comments that carry the same number in an uploaded file', () => {
+    const file = open(start), part = 'word/comments.xml'
+    did(file, [comment, { edit: 'addComment', at: 'paragraph 2', text: 'And this' }], contextFrom('n'))
+    const pack = OfficePackage.open(writeDocument(file.reader).bytes), xml = textOfBytes(pack.bytes(part) ?? new Uint8Array()), numbers = [...xml.matchAll(/<w:comment w:id="(\d+)"/g)].map((m) => m[1] ?? '')
+    pack.setBytes(part, bytesOfText(xml.replace(`<w:comment w:id="${numbers[1] ?? ''}"`, `<w:comment w:id="${numbers[0] ?? ''}"`)))
+    const uploaded = open(doc.save(readDocument(pack.save(), 'Twice').doc)), said = (f: OpenDocument): readonly string[] => f.reader.margin.comments.map((c) => c.text).toSorted()
+    expect(new Set(numbers).size).toBe(2)
+    expect(said(uploaded)).toEqual(['And this', 'Check this'])
+    did(uploaded, [{ edit: 'addComment', at: 'paragraph 2', text: 'A third' }], contextFrom('o'))
+    expect(said(again(uploaded))).toEqual(['A third', 'And this', 'Check this'])
+  })
   it('M01 keeps a comment on its words when their paragraph is split, after the file was saved and opened again', () => {
     let file = open(start)
     did(file, [comment], contextFrom('a'))

@@ -1,4 +1,4 @@
-import { drawText, layoutText, rectangle, type Frame, type Instruction, type TextLayout } from '@office/draw'
+import { drawText, layoutText, rectangle, strokeOf, type Frame, type Instruction, type TextLayout } from '@office/draw'
 import { child, childrenOf, numberAt, type Element } from '@office/ooxml'
 import { toPoints } from '../model/ids.ts'
 import { anchorOf } from '../model/read-body.ts'
@@ -9,7 +9,6 @@ import { cellLook, ownBorder, sides, type Border, type CellLook, type SideName, 
 import { officeStyle } from '../model/office-table-style.ts'
 import { stylesOf, usedStyle } from '../model/table-styles.ts'
 import { styleLayers } from '../model/text-layers.ts'
-import { strokeOf } from './draw-shape.ts'
 import { filled, owned } from './paint-fill.ts'
 import { paintingFor, textAroundFor, type PageWork } from './page-work.ts'
 import { paragraphsFor } from './paragraphs.ts'
@@ -82,7 +81,7 @@ function borderLines(cells: readonly Cell[], across: readonly number[], down: re
     if (upright) for (let r = c.row; r < c.row + c.rows; r++) draw(r, line - far, `v${line}/${r}`, `M${across[line] ?? 0} ${down[r] ?? 0}V${down[r + 1] ?? 0}`)
     else for (let k = c.column; k < c.column + c.columns; k++) draw(line - far, k, `h${line}/${k}`, `M${across[k] ?? 0} ${down[line] ?? 0}H${across[k + 1] ?? 0}`)
   }
-  return [...edges.values()].flatMap(({ border, path }) => (border === 'none' ? [] : [{ kind: 'path', path, stroke: { ...strokeOf(border), cap: 'square' }, ...owned(of) } as const]))
+  return [...edges.values()].flatMap(({ border, path }) => (border === 'none' ? [] : [{ kind: 'path', path, stroke: { ...strokeOf(border, border.ink), cap: 'square' }, ...owned(of) } as const]))
 }
 function styleFor(table: Element, work: PageWork): Element | undefined {
   const id = usedStyle(table), found = id === undefined ? undefined : stylesOf(work.deck).find((s) => s.attributes['styleId']?.toLowerCase() === id.toLowerCase()) ?? officeStyle(id)
@@ -105,7 +104,7 @@ export function drawTable(table: Element, x: number, y: number, place: string, w
     if (hasWords(text.paragraphs)) words.push(...drawText(text.layout))
     for (const [name, path] of [['a:lnTlToBr', `M${left} ${top}L${left + frame.width} ${top + frame.height}`], ['a:lnBlToTr', `M${left} ${top + frame.height}L${left + frame.width} ${top}`]] as const) {
       const e = child(tcPr, name), line = e === undefined ? undefined : readLine(e, work.palette)
-      if (line !== undefined) slanted.push({ kind: 'path', path, stroke: strokeOf(line), ...owned(at) })
+      if (line !== undefined) slanted.push({ kind: 'path', path, stroke: strokeOf(line, line.ink), ...owned(at) })
     }
     if (text.settings.stacked) work.note('Text with upright letters in a column is drawn turned')
     drawn.push({ place: at, row: cell.row, column: cell.column, rows: cell.rows, columns: cell.columns, frame, text })

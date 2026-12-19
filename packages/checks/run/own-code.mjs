@@ -17,6 +17,8 @@ const load = (name) => { const chunk = output.find((o) => o.fileName === name); 
 load(first.fileName)
 const size = [...loaded].reduce((sum, { code }) => sum + gzipSync(code).length, 0), parts = {}
 for (const { modules } of loaded) for (const [id, { renderedLength }] of Object.entries(modules)) { const [, part = 'other'] = /packages\/(\w+\/src\/[\w-]+)/.exec(id) ?? (/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?((?:@[^/]+\/)?[^/]+)/.exec(id) ?? []); parts[part] = (parts[part] ?? 0) + renderedLength }
+const later = new Set([...loaded].flatMap((chunk) => chunk.dynamicImports)), known = new Set(loaded); for (const name of later) load(name)
+const more = [...loaded].filter((chunk) => !known.has(chunk)).reduce((sum, { code }) => sum + gzipSync(code).length, 0)
 console.log(Object.entries(parts).sort(([, a], [, b]) => b - a).slice(0, 20).map(([part, n]) => `  ${String(Math.round(n / 1_000)).padStart(5)} KB before it is made smaller  ${part}`).join('\n'))
-console.log(`${(size / 1_000).toFixed(1)} KB of our code in ${loaded.size} pieces before a file opens. The limit is ${(most / 1_000).toFixed(1)} KB`)
+console.log(`${(size / 1_000).toFixed(1)} KB of our code in ${known.size} pieces before the workspace is shown. The limit is ${(most / 1_000).toFixed(1)} KB. What can be loaded after it, with the workspace: ${(more / 1_000).toFixed(1)} KB, without a limit of its own`)
 process.exitCode = size <= most && size > 1_000 ? 0 : 1

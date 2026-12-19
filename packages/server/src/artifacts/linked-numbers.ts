@@ -66,9 +66,13 @@ async function dependentsOn(work: Work, held: HeldFile): Promise<readonly Depend
   return found
 }
 const todo = 'Bring each up to date with edit: its id, its revision as "baseRevision", and "edits":[{"edit":"updateLinks","links":"all"}]'
-export async function dependents(work: Work, changed: readonly HeldFile[]): Promise<{ readonly dependents?: { readonly files: readonly Dependent[]; readonly todo: string } }> {
+interface AllDependents { readonly files: readonly Dependent[]; readonly more?: number; readonly todo: string }
+export async function everyDependent(work: Work, changed: readonly HeldFile[]): Promise<readonly Dependent[]> {
   const found = new Map<string, Dependent>()
   for (const held of changed) for (const its of await dependentsOn(work, held)) found.set(its.id, { ...its, numbers: its.numbers + (found.get(its.id)?.numbers ?? 0) })
-  const files = [...found.values()].sort((a, b) => b.numbers - a.numbers).slice(0, mostDependents)
-  return files.length === 0 ? {} : { dependents: { files, todo } }
+  return [...found.values()].toSorted((a, b) => b.numbers - a.numbers || a.id.localeCompare(b.id))
+}
+export function dependentsSaid(all: readonly Dependent[], from = 0, most = mostDependents): { readonly dependents?: AllDependents } {
+  const files = all.slice(from, from + most), more = all.length - from - files.length
+  return files.length === 0 ? {} : { dependents: { files, ...(more === 0 ? {} : { more }), todo } }
 }

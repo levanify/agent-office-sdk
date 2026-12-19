@@ -69,7 +69,8 @@ export function niceFormat(values: readonly Value[]): string {
   if (all.every(Number.isInteger)) return 'General'
   return most >= 10 ? '#,##0.0' : '0.00'
 }
-export const withFormat = (data: Data): Data => (data.format !== undefined && data.format !== 'General' ? data : { ...data, format: niceFormat(data.values) })
+export const withNiceFormat = (data: Data): Data => (data.format !== undefined && data.format !== 'General' ? data : { ...data, format: niceFormat(data.values) })
+export const withFormat = (data: Data): Data => (data.from === undefined ? withNiceFormat(data) : { ...data, format: data.format ?? 'General' })
 export const someSeries = <T>(list: readonly T[], otherwise: NonEmpty<T>): NonEmpty<T> => { const [first, ...rest] = list; return first === undefined ? otherwise : [first, ...rest] }
 export const smaller = (look: Element | undefined, size: number): Element => withWords(look, { size })
 export const innerLayout = (x: number, y: number, w: number, h: number): Element => element('c:layout', {}, [element('c:manualLayout', {}, [

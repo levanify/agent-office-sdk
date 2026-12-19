@@ -12,7 +12,7 @@ export type Files = Awaited<ReturnType<typeof openFiles>>
 export async function openFiles() {
   const place: Place = await makePlace(), types = await joinedTypes(fontFolder), first = openOffice(place), { port } = await first.listen({ port: 0 })
   await first.close()
-  const office: Office = openOffice(place, { types, origin: `http://127.0.0.1:${port}`, workshop: fileWorkers(fontFolder, () => undefined) })
+  const office: Office = openOffice(place, { types, origin: `http://127.0.0.1:${port}`, workshop: fileWorkers(fontFolder, () => undefined, { seconds: 300, secondsToStart: 300 }) })
   await office.listen({ port })
   const acme: Company = await company(office, 'acme'), mia = await joins(office, acme, 'mia', 'editor')
   return { place, office, acme, boss: acme.boss, mia, close: async () => { await office.close(); await place.drop() } }

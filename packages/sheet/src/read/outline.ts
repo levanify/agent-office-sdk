@@ -5,6 +5,7 @@ import { drawingsCalled, type DrawingPlace } from '../model/drawing-place.ts'
 import { headingsAbove, layoutIn } from '../model/meaning.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
+import { cornerUnder } from '../changing/geometry.ts'
 import { writeFormula, loadFormula } from '../calculator/formula-text.ts'
 import { chartWords } from './chart-words.ts'
 import { checksOf } from './checks.ts'
@@ -35,7 +36,7 @@ function ofSheet(book: WorkbookReader, sheet: SheetReader): readonly OutlineEntr
   return [whole, ...blocks, ...tables, ...drawings]
 }
 function ofDrawing(book: WorkbookReader, { sheet, drawing }: DrawingPlace): OutlineEntry {
-  const { from } = drawing.anchor, row = sheet.rows.positionOf(from.row) ?? 1, column = sheet.columns.positionOf(from.column) ?? 1
+  const from = cornerUnder(book, sheet, drawing), row = sheet.rows.positionOf(from.row) ?? 1, column = sheet.columns.positionOf(from.column) ?? 1
   return { place: cellName(sheet, row, column), id: drawing.id, title: drawing.kind === 'chart' ? chartWords(book, drawing, false) : `${drawing.kind === 'picture' ? 'Picture' : 'Drawing'} ${drawing.name}` }
 }
 function firstText(sheet: SheetReader, row: number): string {

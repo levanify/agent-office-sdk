@@ -28,7 +28,7 @@ export const modelEdits = (its) => [[
   ]]
 export const deckEdits = (its, model) => [[
     { edit: 'addSlide', layout: 'Title Slide', title: its.name },
-    { edit: 'addSlide', layout: 'Title Only', title: `Revenue passes ${Math.floor(its.revenue * (1 + its.growth) ** 4 / 10) * 10} million euros in 2028` }, { edit: 'addSlide', layout: 'Title Only', title: 'What the company is worth' },
+    { edit: 'addSlide', layout: 'Title Only', title: `Revenue ${its.growth < 0 ? 'falls to' : 'passes'} ${(Math.floor(its.revenue * (1 + its.growth) ** 4 / 10) * 10).toLocaleString('en')} million euros in 2028` }, { edit: 'addSlide', layout: 'Title Only', title: 'What the company is worth' },
   ],
   [
     { edit: 'addChart', on: 'Slide 2', kind: 'column', title: 'In millions of euros', position: { x: 60, y: 130, width: 840, height: 350 }, data: { artifact: model, labels: 'Model!C3:G3', series: [{ name: '=Model!A4', values: 'Model!C4:G4' }, { name: '=Model!A7', values: 'Model!C7:G7' }] } },

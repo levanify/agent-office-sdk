@@ -465,6 +465,7 @@ The same script checks all three, and refuses the release if one line is still p
 - **Checks:**
   - 50 written tasks on the invented files, such as "add next year to this model, then update the deck" and "put these files into a folder for each client". Each is run by an agent that sees only the tools, and scored by the checks above, not by a model's opinion.
   - The same 50 tasks' calls, replayed through the API, give the same files and replies.
+  - The tasks are in `packages/checks/src/server/tasks-in-models.ts`, `tasks-in-decks.ts`, `tasks-in-documents.ts` and `tasks-between-files.ts`: what is given, what the person asks, one script that does it, and what is true of the files at the end. `finance-tasks.test.ts` runs every script over MCP and over HTTP. A real agent gets `given` and `asked` only, and is judged by the same list at the end. That run is still to be done.
   - The sample chat from 1.12 now uses a real agent, and its browser tests still pass.
   - The person disconnects the agent while an export that it asked for waits in the queue. Nothing is exported. An agent in Gil's session for Acme never reaches Bolt, whatever it names.
   - An agent has several calls on their way at once, and they arrive in every order. No sentence about an old number is saved after the number has changed.

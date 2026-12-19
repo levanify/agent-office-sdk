@@ -28,7 +28,7 @@ People work in these files at the same time as you. Every change you make has yo
 ## Numbers in decks and documents
 
 - Place a number with the edit `linkTo`, never by typing it again. The link shows when the model has moved on, and `updateLinks` brings the new number.
-- `dependents` in a reply names the files that still show the old numbers of what you changed. Bring each up to date with one `edit`: `updateLinks` for all links, as `todo` shows it. Its reply lists the numbers that are different now.
+- `dependents` in a reply names the files that still show the old numbers of what you changed. With `more` there are others: `fetch` the model with `what: "dependents"`. Bring each up to date with one `edit`: `updateLinks` for all links, as `todo` shows it. Its reply lists the numbers that are different now.
 - `notCurrent` in a reply lists linked numbers that are not what their source says now, with the old value and the new one. `notCheckable` counts those from files that you may not open. Never pass on a file or a number without saying so. In a search result, `notCompared` counts those that nobody compared yet, and they may be right.
 - Every number needs a source: a link, or the edit `citeSource`. `fetch` with `what: "trace"` shows where the numbers of a place come from. Add `only: "no_source"` to get the numbers that nobody can check.
 
@@ -39,6 +39,11 @@ People work in these files at the same time as you. Every change you make has yo
 - Read the open places with `fetch` and the address of the review. If `youMay` says that you suggest, send one `decide` with all of them: for each the `item`, one of its choices as `choice`, and `why`. They are kept as your suggestions, and a person decides. If it says `decide`, a person has handed this one review to you, and your choice counts. Give a reason that the person can check. Choose `cannot_tell` where you cannot tell which is right, and never guess. Then call `merge` again.
 - An Office copy of a draft cannot come back into the draft. To go on in Office, merge first and then download the file.
 - `share`, `delete` and a CSV with old numbers wait for a person. Give them the `approvalUrl` that you get back. After the yes, call `download` again.
+
+## Show it to the person
+
+- `open` with the `place` that your answer is about shows the file in the chat, where the chat app can do that, and gives a `url` in any case. Call it once when there is something to see. What is shown follows later changes by itself.
+- The person can change numbers and texts there. Such a change goes through the same connection as yours, so the history cannot tell it from your own. Read a place again before you build on it.
 
 ## Before you say that you are done
 

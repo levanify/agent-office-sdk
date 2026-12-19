@@ -112,7 +112,7 @@ async function takeBack(work: Work, call: Call, asked: InFile, with_: ReadonlySe
 const nothingToTakeBack = (): Refusal => refuse('invalid', 'There is nothing to take back. It was taken back already, or it changed nothing')
 const becomesDraft: ReadonlySet<string> = new Set(['changed_since', 'deleted', 'invalid', 'unsupported'])
 async function reviewed(work: Work, call: Call, input: Input, why: Refusal): Promise<Answer | Refusal> {
-  const all = await gather(work, call, input.of), id = freshId('d')
+  const all = await gather(work, call, input.of), id = work.newDraft
   if (isRefusal(all)) return all
   const byFile = Map.groupBy(all.files, (f) => f.file)
   work.needed([...byFile.keys()].map((artifact) => ({ artifact, branch: 'main', how: 'save' })))
@@ -132,11 +132,10 @@ async function reviewed(work: Work, call: Call, input: Input, why: Refusal): Pro
       if (isRefusal(made)) return why
     }
   }
-  const its = await work.tx.one(draft.one, { id }), parts = its === undefined ? notThere() : await partsOf(work, its), [first] = byFile.keys()
+  const its = await work.tx.one(draft.one, { id }), parts = its === undefined ? notThere() : await partsOf(work, its), files = [...byFile.keys()], [first] = files
   if (its === undefined || isRefusal(parts) || first === undefined) return why
-  return await (await compared(work, call, its, parts.parts)).toReview() ?? toReview(call, first, id)
+  return await (await compared(work, call, its, parts.parts)).toReview() ?? answered({ status: 'needs_review', reviewUrl: addressToReview(call.desk.origin, first, id) }, files.map((file) => ({ id: file, draft: id, role: 'editor' })))
 }
-const toReview = (call: Call, file: string, id: string): Answer => answered({ status: 'needs_review', reviewUrl: addressToReview(call.desk.origin, file, id) }, [{ id: file, draft: id, role: 'editor' }])
 export const undo = (): Carried => carry(actions.undo, {
   closes: ({ of }) => (of.length === 1 && of[0]?.startsWith('q_') === true ? of[0] : undefined),
   run: async (work, call, input: Input) => {

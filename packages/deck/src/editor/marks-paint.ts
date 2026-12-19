@@ -109,11 +109,21 @@ function paintOthers(view: DeckView, context: Context, stage: Stage, page: Slide
     if (view.tags.has(person)) named(context, toScreen(stage, { x, y }), writes ? `${person.name} is typing` : person.name, person.colour)
   }
 }
+function covered(context: Context, stage: Stage, chart: ShapeSpot | undefined): void {
+  if (chart === undefined) return
+  const { x, y, width, height } = outline(chart.position)
+  trace(context, stage, chart.position)
+  context.fillStyle = colours.paper
+  context.fill()
+  outlined(context, stage, chart.position, colours.old, 1.5)
+  badge(context, toScreen(stage, { x: x + width / 2, y: y + height / 2 }), 'The numbers of this chart are gone from their source')
+}
 function paintLinks(view: DeckView, context: Context, stage: Stage, page: SlidePage): void {
   for (const link of view.links.all) {
     if (!link.at.startsWith(`${page.entry.id}/`)) continue
     const at = link.at.split('/'), mark = at.at(-1) ?? '', whole = mark.startsWith('t_') ? at.slice(0, -1).join('/') : link.at, body = laidAt(page, whole)?.body, stretch = body === undefined || !mark.startsWith('t_') ? undefined : markStretch(body, mark), colour = link.state === 'changed' || link.state === 'gone' ? colours.old : colours.chosen
-    if (stretch !== undefined) textFrames(context, stage, page, whole, stretch.from, stretch.to, colour, true)
+    if (stretch !== undefined) textFrames(context, stage, page, whole, stretch.from, stretch.to, colour, link.state !== 'gone')
+    if (link.kind === 'embeds' && link.state === 'gone') covered(context, stage, spotOf(page, at.at(-1)))
   }
 }
 function paintGuides(context: Context, stage: Stage, lines: readonly GuideLine[]): void {

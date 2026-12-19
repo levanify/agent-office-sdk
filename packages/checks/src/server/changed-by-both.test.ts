@@ -58,10 +58,11 @@ describe('a file that both changed, in Office and here', () => {
     const bytes = inExcel(await given(boss, source), { edit: 'insertRows', before: 'Sheet1!5' }, { edit: 'setCells', at: 'Sheet1!A5', values: [['Trips', 12, 'Bo Chen']] }, { edit: 'deleteRows', rows: 'Sheet1!3:3' }), draft = await draftOf(boss, 'xlsx', bytes)
     await settles(boss, source, draft, eitherSide('draft'))
     expect(await cellsIn(boss, source, 'Sheet1!A2:B5')).toEqual([['Rent', 10], ['Cloud', 30], ['Trips', 12], ['Legal', 40]])
-    const trace = async (): Promise<unknown> => Sources.parse((await boss.do('fetch', { id: to, what: 'trace', place: 'Sheet1!B1' }))['sources'])[0]
-    await expect.poll(trace, { timeout: 10_000 }).toMatchObject({ id: source, state: 'gone', from: saying('Sheet1!B3') })
+    const told: (string | undefined)[] = [], trace = async (): Promise<unknown> => { const [one] = Sources.parse((await boss.do('fetch', { id: to, what: 'trace', place: 'Sheet1!B1' }))['sources']); told.push(one?.state); return one }
+    await expect.poll(trace, { timeout: 120_000, interval: 500 }).toMatchObject({ id: source, state: 'gone', from: saying('Sheet1!B3') })
+    expect(told.filter((state) => state !== 'gone' && state !== 'not_checked_yet')).toEqual([])
     expect(await cellsIn(boss, to, 'Sheet1!B1')).toEqual([[20]])
-  })
+  }, 180_000)
   it('F11 asks, and does not guess, when one of two equal rows was changed in Excel and one here', async () => {
     const { boss, mia, acme } = files, id = await sheetWith(boss, 'Twins', [['Line', 'FY26'], ['Other', 5], ['Rent', 10], ['Other', 5], ['Total', '=SUM(B2:B4)']], acme.shared), bytes = inExcel(await given(boss, id), { edit: 'setCells', at: 'Sheet1!B4', values: [[7]] })
     await mia.edit(id, [{ edit: 'setCells', at: 'Sheet1!B2', values: [[6]] }])

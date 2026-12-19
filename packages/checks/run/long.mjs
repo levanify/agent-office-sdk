@@ -8,7 +8,7 @@ import { makeShorter, playChain } from '../src/long-runs/frame.ts'
 
 // node packages/checks/run/long.mjs <run>... [--seed 1] [--steps 10000 | --chains 1000] [--length 30] [--only 3,9] [--most 5] [--night 20261219]
 // Plays chain after chain, each from its own seed, until the steps or the chains are done. A chain that fails is made shorter, and it says how to play the short one again.
-// `sheet`, `deck`, `doc`, `chart`, `merge` and `server` mean every run of that group. Without a run it lists them.
+// `sheet`, `deck`, `doc`, `chart`, `merge`, `model` and `server` mean every run of that group. Without a run it lists them.
 // --night takes a day and begins at a seed of its own, 10,000 after that of the day before, so that each night plays new chains.
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { seed: { type: 'string' }, night: { type: 'string' }, steps: { type: 'string' }, chains: { type: 'string' }, length: { type: 'string' }, only: { type: 'string' }, most: { type: 'string', default: '5' }, 'shorten-minutes': { type: 'string', default: '5' }, inside: { type: 'boolean', default: false } } })
 const dayOf = (day) => Math.round((Date.UTC(Number(day.slice(0, 4)), Number(day.slice(4, 6)) - 1, Number(day.slice(6, 8))) - Date.UTC(2026, 0, 1)) / 86_400_000)

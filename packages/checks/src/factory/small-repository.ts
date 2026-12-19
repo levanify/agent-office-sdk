@@ -2,8 +2,10 @@ import { cp, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { vi } from 'vitest'
 import { must } from '../../factory/closed/programs.ts'
 
+vi.setConfig({ hookTimeout: 300_000, testTimeout: 300_000 })
 export const ourRepository = fileURLToPath(new URL('../../../../', import.meta.url))
 type Files = Readonly<Record<string, string | undefined>>
 const lint = `import { globSync, readFileSync } from 'node:fs'

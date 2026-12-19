@@ -9,7 +9,7 @@ export const limits = {
   atOnce: { transactions: 12, workers: 2, waitingForWorkers: 40, waitingForWorkersOfOneOrganisation: 20, messagesWaitingOnOneLine: 300, lines: 10_000, linesOfOnePerson: 100, silentLinesFromOneAddress: 100 },
   shareOfTransactions: [5 / 6, 1 / 2, 1 / 3], shareOfWorkers: [2 / 3, 1 / 2],
   bytes: { request: 8 * megabyte, message: 8 * megabyte, upload: 100 * megabyte, form: 64 * kilobyte, description: 64 * kilobyte },
-  seconds: { untilSomebodySaysHello: 20, forOneRequest: 600, forTheHeaders: 20 },
+  seconds: { untilSomebodySaysHello: 20, forOneRequest: 600, forTheHeaders: 20, betweenRequests: 75 },
   json: { values: 500_000, depth: 64 },
   callsInOneMessage: 50,
   work: { onTheSpot: 2_000_000, apart: 400_000_000 },

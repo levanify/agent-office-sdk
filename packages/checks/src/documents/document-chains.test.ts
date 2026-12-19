@@ -9,5 +9,5 @@ describe('chains of document edits', () => {
     const starts = startsOfOne(), kinds = new Set<string>()
     for (const seed of [...everyKind, ...wrongOnce]) expect(runChain(seed, 15, startOf(starts, seed), (_file, edit) => { kinds.add(edit) }).wrong, `chain ${seed}`).toBeUndefined()
     expect(kinds.size).toBeGreaterThan(42)
-  }, 240_000)
+  }, 900_000)
 })

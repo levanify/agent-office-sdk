@@ -3,7 +3,7 @@ import type { Office, PlanOptions, Reply } from '@office/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { Browser } from './browser.ts'
 import { pausedAfter, waitsOrEnds } from './pausing.ts'
-import { agentOf, company, good, idIn, joins, makePlace, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
+import { agentOf, company, good, idIn, joins, makePlace, numberIn, openOffice, saying, type Caller, type Company, type Place } from './test-office.ts'
 
 const trial = { name: 'trial', files: 2, people: 3, agentWork: 3, requests: 40, days: 14 }, create = (title: string, changeId: string, into: string) => ({ type: 'document', title, changeId, in: into })
 const full = (part: string) => ({ refused: 'not_allowed', message: saying(part) }), usedUp = (part: string) => ({ refused: 'too_many', message: saying(part) })
@@ -49,6 +49,12 @@ describe('V06 a server with plans', () => {
     expect(await asks(its.boss)).toMatchObject({ files: { used: 1 } })
     expect(await asks(its.boss)).not.toHaveProperty('files.most')
     expect(await asks(its.boss)).not.toHaveProperty('endsAt')
+  })
+  it('V06 counts the question of a view inside a chat only when something has changed', async () => {
+    const its = await company(office, 'looks-on'), agent = await agentOf(its.boss), id = idIn(await its.boss.do('create', { type: 'spreadsheet', title: 'Budget' })), before = Number(await used(its)), first = await agent.do('fetch', { id, what: 'view', place: 'Sheet1!A1' })
+    expect(Number(await used(its)) - before).toBe(1)
+    for (let i = 0; i < 4; i++) expect(await agent.do('fetch', { id, what: 'view', place: 'Sheet1!A1', since: numberIn(first) })).not.toHaveProperty('view')
+    expect(Number(await used(its)) - before).toBe(1)
   })
   it('V06 counts what is open to people and not the bin, refuses to bring a file back when it is full, and gives a repeated request its first answer', async () => {
     const { boss, shared } = await company(office, 'bin'), first = await boss.note('First', ['one'], shared), changeId = boss.changeId(), second = await boss.do('create', create('Second', changeId, shared))

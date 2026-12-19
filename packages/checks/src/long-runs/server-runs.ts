@@ -10,6 +10,7 @@ import { TryDeck } from '../decks/try-deck.ts'
 import { RandomEdits } from '../documents/random-edits.ts'
 import { sampleDocument } from '../documents/sample-document.ts'
 import { FolderPeople } from '../server/folder-chains.ts'
+import { LinkedNumberChains } from '../server/linked-number-chains.ts'
 import { EveryFault, type SmallStory } from '../server/every-fault.ts'
 import { runFiveBrowsers } from '../server/five-browsers.ts'
 import { Servers, type Played } from '../server/live-file.ts'
@@ -19,7 +20,7 @@ import { structured, structureEdit } from '../../../sheet/src/changing/structure
 import { faultsIn, written } from '../../../sheet/src/file/made-file.ts'
 import type { LongRun, Opened } from './frame.ts'
 
-const mostMessages = 90, textOf = (bytes: Uint8Array): string => Buffer.from(bytes).toString('latin1')
+const textOf = (bytes: Uint8Array): string => Buffer.from(bytes).toString('latin1')
 const writes = (row: number, value: string): RawEdit => ({ edit: 'setCells', at: `'Jan'!K${row}`, values: [[value]] })
 export const smallStory: SmallStory = {
   together: [[writes(31, 'ann-one'), writes(32, 'ben-one')], [writes(33, 'ann-two'), writes(34, 'ben-two')]], byServer: writes(35, 'server-one'), last: writes(36, 'ben-last'),
@@ -49,7 +50,8 @@ const everyFault = async (): Promise<Opened> => {
   }
 }
 const folders = async (): Promise<Opened> => { const all = await FolderPeople.start(); return { play: (turns, { length }) => all.run(turns, length), close: () => all.close() } }
-const stopped = async (): Promise<Opened> => { const all = await MergeStops.start(); return { play: (turns, { length }) => all.run(turns, length, mostMessages), close: () => all.close() } }
+const stopped = async (): Promise<Opened> => { const all = await MergeStops.start(); return { play: (turns, { length }) => all.run(turns, length), close: () => all.close() } }
+const linked = async (): Promise<Opened> => { const all = await LinkedNumberChains.start(); return { play: (turns, { length }) => all.run(turns, length), close: () => all.close() } }
 const says = (what: string): string => `Five browsers with the real connection change one ${what} through two real servers, with lost and doubled messages, lost lines, undo, changes by the server and a new owning server. In the end all have the same file, and each change is saved once or said to be lost`
 export const serverRuns = {
   'server-sheet': { proves: 'E01', says: says('workbook'), length: 60, opens: five(sheets) },
@@ -58,4 +60,5 @@ export const serverRuns = {
   'server-every-fault': { proves: 'E01', says: 'Two browsers play one small story of six changes and one undo. Chain by chain, each message is lost, sent twice or cut off, or another server takes the file at that moment. Every change is there once in the end', length: 1, opens: everyFault },
   'server-folders': { proves: 'G02', says: 'Five people make, move, rename, remove and undo folders at the same moment. Each step is compared with the accepted changes done one after another, no folder is inside itself, and no file is lost', length: 40, opens: folders },
   'server-merges': { proves: 'E09', says: 'A draft over a model and a deck is merged while the server stops after any message to its database, and somebody else changes one of the files before and after. All of it goes in or nothing, and the same call again finishes it', length: 4, opens: stopped },
+  'server-links': { proves: 'L02', says: 'Twenty linked numbers of one model stand in a deck, a document and a second model. Two people and an agent type, sort, fill, cut, insert, delete, undo, restore and merge in the model. After each step every number shown is one that stood beside its own label, is called current only when it still does, and is missing only when it is called gone', length: 40, opens: linked },
 } as const satisfies Readonly<Record<string, LongRun>>

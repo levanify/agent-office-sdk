@@ -41,6 +41,7 @@ export const setNote = (cell: string, text: string | null): RawEdit => ({ edit: 
 export const addComment = (at: string, text: string): RawEdit => ({ edit: 'addComment', at, text })
 export const setPageSetup = (sheet: string, setup: StyleChange): RawEdit => ({ edit: 'setPageSetup', sheet, ...setup })
 export const recalculate = (): RawEdit => ({ edit: 'recalculate' })
+export const confirmResults = (range: string): RawEdit => ({ edit: 'confirmResults', range, oldIsFine: true })
 export const replyToComment = (comment: string, text: string): RawEdit => ({ edit: 'replyToComment', comment, text })
 export const resolveComment = (comment: string, open: boolean): RawEdit => ({ edit: 'resolveComment', comment, open })
 export const deleteComment = (comment: string): RawEdit => ({ edit: 'deleteComment', comment })

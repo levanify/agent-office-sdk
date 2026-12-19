@@ -69,8 +69,12 @@ export class Connection {
     const read = FromBrowser.safeParse(jsonFrom(text))
     if (!read.success) { this.end(); return }
     const message = read.data
-    if (message.kind === 'hello') { await this.#hello(message); return }
-    if (message.kind === 'watch') { await this.#watch(message.ticket); return }
+    if (message.kind === 'hello' || message.kind === 'watch') {
+      if (!this.#isSilent) return
+      this.#isSilent = false
+      await (message.kind === 'hello' ? this.#hello(message) : this.#watch(message.ticket))
+      return
+    }
     const here = this.#here
     if (here === undefined) { this.end(); return }
     switch (message.kind) {
@@ -87,8 +91,6 @@ export class Connection {
     await this.#watcher.look(this.#rooms.now)
   }
   async #take(ticket: string): Promise<string | undefined> {
-    if (!this.#isSilent) return undefined
-    this.#isSilent = false
     const key = await this.#rooms.tickets.take(ticket)
     if (this.#closed || key === undefined || this.#rooms.hasTooManyLines(key)) return undefined
     this.#key = key

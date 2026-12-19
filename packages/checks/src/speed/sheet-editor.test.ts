@@ -12,6 +12,12 @@ describe('how quick the spreadsheet editor is, in Chrome', () => {
   it('R03 misses no picture while it scrolls 100,000 cells with rules and charts, and a few for each change by others when the processor is four times slower', () => {
     expect(measured('scroll')).toEqual({ code: 0, wrong: [] })
   }, 240_000)
+  it('R04 shows each of 20 letters within 50 milliseconds in 100,000 cells, and Enter within 100', () => {
+    expect(measured('letters')).toEqual({ code: 0, wrong: [] })
+  }, 240_000)
+  it('F01 opens each of the largest models within five seconds', () => {
+    expect(measured('opening')).toEqual({ code: 0, wrong: [] })
+  }, 600_000)
   it('R08 notices a version that is a little slower, or slower only with charts, names the function, and does not blame the same version', () => {
     expect(measured('slower')).toEqual({ code: 0, wrong: [] })
   }, 600_000)

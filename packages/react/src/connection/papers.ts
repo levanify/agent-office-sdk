@@ -17,7 +17,7 @@ export interface Draft { readonly id: string; readonly title: string | undefined
 export interface HeldPlaces { readonly places: readonly HeldPlace[]; readonly next: string | undefined }
 export interface Approval { readonly state: string; readonly title: string | undefined }
 type Outdated = NonNullable<ReplyOf<'download'>['notCurrent']>[number]
-export interface DownloadReady { readonly url: string | undefined; readonly list: string | undefined; readonly approval: string | undefined; readonly copy: string | undefined; readonly notCurrent: readonly Outdated[]; readonly notCheckable: number; readonly more: boolean; readonly notExact: readonly string[]; readonly notes: readonly string[] }
+export interface DownloadReady { readonly url: string | undefined; readonly list: string | undefined; readonly approval: string | undefined; readonly copy: string | undefined; readonly revision: number; readonly notCurrent: readonly Outdated[]; readonly notCheckable: number; readonly more: boolean; readonly notExact: readonly string[]; readonly notes: readonly string[] }
 export type DownloadFormat = 'office' | 'pdf' | 'png' | 'csv' | 'original'
 export interface Merged extends Outcome { readonly status: string; readonly notes: readonly string[] }
 
@@ -53,10 +53,11 @@ export class Papers {
     const reply = await this.#wire.calls.act('undo', { of: [...of] })
     return { ...outcomeOf(reply.approvalUrl), review: reply.reviewUrl }
   }
-  readonly download = async (id: string, format: DownloadFormat, more: { readonly numbersOnly?: boolean; readonly revision?: number; readonly place?: string }): Promise<DownloadReady> => {
+  readonly download = async (id: string, format: DownloadFormat, more: { readonly numbersOnly?: boolean; readonly toRefresh?: boolean; readonly revision?: number; readonly place?: string }): Promise<DownloadReady> => {
     const reply = await this.#wire.calls.act('download', { id, format, limit: oldNumbersAtOnce, ...more })
-    return { url: reply.url, list: reply.listUrl, ...outcomeOf(reply.approvalUrl), copy: reply.copy, notCurrent: reply.notCurrent ?? [], notCheckable: reply.notCheckable ?? 0, more: reply.next !== undefined, notExact: reply.notExact ?? [], notes: reply.notes ?? [] }
+    return { url: reply.url, list: reply.listUrl, ...outcomeOf(reply.approvalUrl), copy: reply.copy, revision: reply.revision ?? 0, notCurrent: reply.notCurrent ?? [], notCheckable: reply.notCheckable ?? 0, more: reply.next !== undefined, notExact: reply.notExact ?? [], notes: reply.notes ?? [] }
   }
+  readonly stillHold = async (id: string, baseRevision: number): Promise<Outcome> => outcomeOf((await this.#wire.calls.act('edit', { id, baseRevision, edits: [{ edit: 'confirmResults', oldIsFine: true }] })).approvalUrl)
   readonly decide = async (id: string, decisions: readonly { readonly item: string; readonly choice: string }[]): Promise<void> => { await this.#wire.calls.act('decide', { id, decisions: [...decisions] }) }
   readonly letAgentDecide = (draft: string, isOn: boolean): Promise<void> => this.decide(draft, [{ item: draft, choice: isOn ? 'agent' : 'person' }])
   readonly followAgent = (): Promise<void> => this.draft.refresh((key) => { const now = this.draft.of(key).view(); return now.state === 'ready' && now.value.handedOver !== undefined })

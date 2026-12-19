@@ -7,13 +7,13 @@ import { inWords } from '../src/engines/kept-parts.ts'
 import { keptBy } from '../src/engines/single-edits.ts'
 import { gained, validate } from './valid.mjs'
 
-// node packages/checks/run/kept.mjs [xlsx|pptx|docx] [WORD IN THE PATH]    (FOLDER=/another/folder/, NAMES=no prints counts only, SHOWN=40, VALID=yes also asks Microsoft's validator, EACH=10 takes every tenth file)
+// node packages/checks/run/kept.mjs [xlsx|pptx|docx] [WORD IN THE PATH] [--valid]    (FOLDER=/another/folder/, NAMES=no prints counts only, SHOWN=40, --valid also asks Microsoft's validator, EACH=10 takes every tenth file)
 // Opens every public Office file in reference/, makes one small edit of each kind, writes it, and names every part and element that changed and that the edit may not change.
-const root = fileURLToPath(new URL('../../../', import.meta.url)), [ending = '', word = ''] = process.argv.slice(2), names = process.env.NAMES !== 'no', folder = process.env.FOLDER ?? join(root, 'reference'), kinds = { xlsx: 'spreadsheet', xlsm: 'spreadsheet', xltx: 'spreadsheet', pptx: 'deck', potx: 'deck', docx: 'document', dotx: 'document' }
+const root = fileURLToPath(new URL('../../../', import.meta.url)), given = process.argv.slice(2), asksValid = given.includes('--valid'), [ending = '', word = ''] = given.filter((a) => a !== '--valid'), names = process.env.NAMES !== 'no', folder = process.env.FOLDER ?? join(root, 'reference'), kinds = { xlsx: 'spreadsheet', xlsm: 'spreadsheet', xltx: 'spreadsheet', pptx: 'deck', potx: 'deck', docx: 'document', dotx: 'document' }
 const types = new Map((await joinedTypes(new URL('../../draw/fonts/', import.meta.url))).map((t) => [t.name, t])), all = new Map(), why = new Map()
 const files = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((p) => kinds[p.slice(p.lastIndexOf('.') + 1)] !== undefined && (ending === '' || p.endsWith(`.${ending}`)) && p.includes(word) && !/(?:^|\/)(?:node_modules|\.git)\/|(?:^|\/)~\$/.test(p) && statSync(join(folder, p)).isFile()).sort().filter((_, i) => i % Number(process.env.EACH ?? 1) === 0)
 const add = (key, file) => { const its = all.get(key) ?? { files: new Set(), n: 0 }; its.n++; its.files.add(file); all.set(key, its) }
-const asked = process.env.VALID === 'yes' ? { before: mkdtempSync(join(tmpdir(), 'kept-')), after: mkdtempSync(join(tmpdir(), 'kept-')), files: new Map() } : undefined
+const asked = asksValid ? { before: mkdtempSync(join(tmpdir(), 'kept-')), after: mkdtempSync(join(tmpdir(), 'kept-')), files: new Map() } : undefined
 let opened = 0, tried = 0, bad = 0
 for (const [i, path] of files.entries()) {
   const file = names ? path : `file ${i + 1}`

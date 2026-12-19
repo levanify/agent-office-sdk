@@ -1,23 +1,23 @@
 import { OpenArtifact, type RawEdit, type Role } from '@office/core'
 import { changeFor, doc, documentPages, openSnapshot, snapshotFor, writeDocument, writeOffice, type Doc, type DocReader } from '@office/doc'
-import { bytesOfText, elementsOf, withAttributes, type Element } from '@office/ooxml'
+import { bytesOfText, elementsOf, withAttributes, type Element, type Node } from '@office/ooxml'
 import { loadFonts } from '@office/draw'
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 import { cell, changedIn, code, does, from, inRun, mark, opened, p, picture, rewritten, row, run, table, vanish, withPart } from './document-xml.ts'
 import { everythingReached } from './everything-reached.ts'
-import type { OpenDocument } from './sample-document.ts'
+import { contextFrom, type OpenDocument } from './sample-document.ts'
 import { documentWith } from './tracked-document.ts'
 
 const everyone: readonly Role[] = ['viewer', 'commenter']
 const reached = (file: OpenDocument): string => everyone.map((role) => everythingReached(file.reader, role)).join('\n')
 const told = (file: OpenDocument, ...edits: readonly RawEdit[]): string => { const done = does(file, ...edits); return JSON.stringify(everyone.map((role) => changeFor(done, role, file.reader))) }
-const drawnIn = async (d: DocReader): Promise<string> => { const pages = documentPages(d, await loadFonts((file) => readFile(new URL(`../../../draw/fonts/${file}`, import.meta.url)))); return JSON.stringify(Array.from({ length: pages.count }, (_, i) => pages.page(i).instructions)) }
+const drawnIn = async (d: DocReader): Promise<string> => { const pages = documentPages(d, await loadFonts((file) => readFile(new URL(`../../../draw/fonts/${file}`, import.meta.url)))); return JSON.stringify(Array.from({ length: pages.count }, (_, i) => pages.page(i)?.instructions)) }
 const withStyle = (body: string, style: string): OpenDocument => opened(rewritten(from(body), 'word/styles.xml', (text) => text.replace('</w:styles>', `${style}</w:styles>`)))
 const twoRows = (look: string, about = ''): string => table(row(cell(p(run('SECRET'))) + cell(p(run('10')))) + row(cell(p(run('ABC'))) + cell(p(run('20')))), `<w:tblStyle w:val="Gone"/>${look}${about}`)
 const tableStyle = (inside: string): string => `<w:style w:type="table" w:customStyle="1" w:styleId="Gone"><w:name w:val="Gone"/>${inside}</w:style>`
 const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAIAAAA8r+mnAAAAFUlEQVR4nGNQ8I/HihgGu4RC/H9sCAD6W0HxCqz0nwAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0))
-const withPicture = (body: string, path = 'word/media/image1.png', bytes = png, type = 'image/png'): OpenDocument => opened(withPart(documentWith(body), path, bytes, type, { id: 'rIdPic', kind: 'image' }))
+const withPicture = (body: string, path = 'word/media/image1.png', bytes: Uint8Array = png, type = 'image/png'): OpenDocument => opened(withPart(documentWith(body), path, bytes, type, { id: 'rIdPic', kind: 'image' }))
 
 describe('a copy for others holds only what is drawn', () => {
   it('P11 leaves out words that the style of a table hides, also in a live change', async () => {
@@ -45,7 +45,7 @@ describe('a copy for others holds only what is drawn', () => {
   it('P11 L06 forgets the link of a number that is partly hidden', () => {
     const file = from(p(run('Net USD')) + p(run('Last')))
     does(file, { edit: 'linkTo', at: 'paragraph 1', part: { from: 4, to: 4 }, artifact: 'a_hidden', address: 'Model!C12' })
-    const halves = (e: Element): Element => ({ ...e, children: e.children.flatMap((c) => (typeof c === 'string' ? [c] : c.name === 'w:r' ? [withText(c, '4', false), withText(c, '8.2', true)] : [c.name === 'w:sdtContent' ? halves(c) : c])) })
+    const halves = (e: Element): Element => ({ ...e, children: e.children.flatMap((c): readonly Node[] => (typeof c === 'string' ? [c] : c.name === 'w:r' ? [withText(c, '4', false), withText(c, '8.2', true)] : [c.name === 'w:sdtContent' ? halves(c) : c])) })
     const hidden = changedIn(file, 0, (e) => ({ ...e, children: e.children.map((c) => (typeof c !== 'string' && c.name === 'w:sdt' ? halves(c) : c)) }))
     expect(openSnapshot(snapshotFor(hidden.reader, 'viewer')).margin.links).toEqual([])
     expect(reached(hidden)).not.toMatch(/48\.2|a_hidden|C12/)
@@ -59,7 +59,7 @@ describe('a copy for others holds only what is drawn', () => {
   it('P11 T04 does not write in a cell that another one covers, and says which', () => {
     const file = from(table(row(cell(p(run('A'))) + cell(p(run('B')))) + row(cell(p(run('C'))) + cell(p(run('D'))))) + p(run('Last')))
     does(file, { edit: 'mergeTableCells', table: 'table 1', cells: 'A1:A2', merge: true })
-    const said = file.request([{ edit: 'setText', at: 'table 1 A2', text: 'SECRET' }], { ids: { next: () => 'x1' }, author: 'u_one', authorName: 'One', now: '2026-12-18T10:00:00.000Z' }, undefined)
+    const said = file.request([{ edit: 'setText', at: 'table 1 A2', text: 'SECRET' }], contextFrom('x'), undefined)
     expect('refusal' in said ? said.refusal.message : '').toContain('A1')
   })
   it('P11 leaves out words in a cell that another one covers', async () => {
@@ -70,7 +70,7 @@ describe('a copy for others holds only what is drawn', () => {
   it('P11 W06 shows no words of a hidden row in a reference', async () => {
     const file = from(p(run('See: ')) + table(row(cell(p(run('SECRET'))) + cell(p(run('10'))), '<w:hidden/>') + row(cell(p(run('ABC'))) + cell(p(run('20'))))) + p(run('Last')))
     expect(await drawnIn(file.reader)).not.toContain('SECRET')
-    const done = file.request([{ edit: 'addReference', at: 'paragraph 1', to: 'table 1 A1 paragraph 1' }], { ids: { next: () => 'x1' }, author: 'u_one', authorName: 'One', now: '2026-12-18T10:00:00.000Z' }, undefined)
+    const done = file.request([{ edit: 'addReference', at: 'paragraph 1', to: 'table 1 A1 paragraph 1' }], contextFrom('x'), undefined)
     expect('refusal' in done || !file.reader.inline(file.reader.paragraphs[0] ?? elementsOf(file.reader.body.container)[0] ?? { name: '', attributes: {}, children: [] }).text.includes('SECRET')).toBe(true)
     expect(reached(file)).not.toContain('SECRET')
   })
@@ -102,7 +102,7 @@ describe('a copy for others holds only what is drawn', () => {
     const [first] = file.reader.sections
     if (first === undefined) throw new Error('No section')
     does(file, { edit: 'setHeaderFooter', kind: 'header', pages: 'first', section: 'section 1', content: [{ paragraph: 'SECRET' }] }, { edit: 'setHeaderFooter', kind: 'header', pages: 'first', section: 'section 2', content: [{ paragraph: 'public' }] })
-    const bare = (e: Element): Element => ({ ...e, children: e.children.flatMap((c) => (typeof c === 'string' ? [c] : c.name === 'w:titlePg' ? [] : [c.name === 'w:pPr' || c.name === 'w:sectPr' ? bare(c) : c])) }), full = openSnapshot(file.save())
+    const bare = (e: Element): Element => ({ ...e, children: e.children.flatMap((c): readonly Node[] => (typeof c === 'string' ? [c] : c.name === 'w:titlePg' ? [] : [c.name === 'w:pPr' || c.name === 'w:sectPr' ? bare(c) : c])) }), full = openSnapshot(file.save())
     full.change(first.id, bare)
     const seen = reached(new OpenArtifact<DocReader, Doc>(doc, doc.save(full)))
     expect(seen).not.toContain('SECRET')

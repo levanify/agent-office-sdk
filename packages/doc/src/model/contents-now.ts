@@ -67,10 +67,12 @@ export interface SettledContents { readonly before: SettledBlocks; readonly afte
 export function settledContents(doc: DocReader, was: Contents, now: Contents): SettledContents | undefined {
   const changed = now.map((c, nth) => ({ ...c, nth, had: listedBefore(was, c) })).filter(({ had, lines }) => had === undefined || !sameLines(had, lines))
   if (changed.length === 0) return undefined
+  const idFor = lineIds(doc)
   const names = new Set([...doc.paragraphs].flatMap((p) => (doc.holds(p).bookmarks ? marksOn(p) : []))), marked = new Map<BlockId, readonly [Element, Element]>(), before: Stretch[] = [], after: Stretch[] = []
   for (const { nth, code, paragraphs, lines, had } of changed) {
     const whole = linesIn(doc, paragraphs), shape = whole === undefined ? undefined : linesAlone(whole), first = paragraphs[0], at = first === undefined ? undefined : idOf(first)
     if (whole === undefined || shape === undefined || at === undefined) continue
+    const home = whole.holder.name === 'w:sdtContent' ? idOf(whole.holder) ?? String(nth) : String(nth)
     const old = oldLines(shape, lines, had), known = new Map((had ?? []).map((l) => [l.block, l])), choice = readContentsCode(code)
     const stays = (l: Line): Element | undefined => { const p = old.get(l.block); return p !== undefined && (had === undefined ? wordsOn(doc, p) === wordsFor(l) : sameLine(known.get(l.block), l)) ? p : undefined }
     const writing: Writing = { doc, shape, links: choice.links, pages: !fieldWords(code).includes('\\n'), kinds: new Map([...old].flatMap(([block, p]) => { const l = known.get(block) ?? lines.find((x) => x.block === block); return l === undefined ? [] : [[p, kindOf(l)] as const] })), width: roomAt(doc, at).width }
@@ -79,9 +81,9 @@ export function settledContents(doc: DocReader, was: Contents, now: Contents): S
       if (same !== undefined) return same
       const mark = markOn(doc, l.block, names)
       if (mark?.change !== undefined && !marked.has(l.block)) marked.set(l.block, mark.change)
-      return lineFor(writing, l, own, mark?.name ?? '', (own === undefined ? undefined : idOf(own)) ?? idFor(doc, `${nth} ${l.block}`))
+      return lineFor(writing, l, own, mark?.name ?? '', (own === undefined ? undefined : idOf(own)) ?? idFor(`${home} ${l.block}`))
     })
-    const none = shape.lines.find((p) => ![...old.values()].includes(p)), empty = none ?? withId(element('w:p', {}, [settingsFor(writing, { block: at, level: 1, label: '', text: '' }, undefined), runOf('There are no headings yet', undefined)]), idFor(doc, `${nth} none`))
+    const none = shape.lines.find((p) => ![...old.values()].includes(p)), empty = none ?? withId(element('w:p', {}, [settingsFor(writing, { block: at, level: 1, label: '', text: '' }, undefined), runOf('There are no headings yet', undefined)]), idFor(`${home} none`))
     const all = paragraphsOf(shape, withOthers(whole, shape, next.length === 0 ? [empty] : next))
     const [from, to] = changedPart(paragraphs, all), out = paragraphs.slice(from, paragraphs.length - to), into = all.slice(from, all.length - to)
     if (out.length === into.length && out.every((p, i) => sameTree(p, into[i]))) continue
@@ -114,8 +116,12 @@ function changedPart(a: readonly Element[], b: readonly Element[]): readonly [fr
   while (from + to < most && sameTree(a[a.length - 1 - to], b[b.length - 1 - to])) to++
   return [from, to]
 }
-function idFor(doc: DocReader, of: string): BlockId {
-  let name = `contents ${of}`
-  while (doc.find(BlockId.parse(`k_${sharedName(name)}`)) !== undefined) name += ' again'
-  return BlockId.parse(`k_${sharedName(name)}`)
+function lineIds(doc: DocReader): (of: string) => BlockId {
+  const given = new Set<BlockId>(), named = (name: string): BlockId => BlockId.parse(`k_${sharedName(name)}`)
+  return (of) => {
+    let name = `contents ${of}`
+    while (doc.find(named(name)) !== undefined || given.has(named(name))) name += ' again'
+    given.add(named(name))
+    return named(name)
+  }
 }

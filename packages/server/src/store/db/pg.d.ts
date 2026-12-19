@@ -4,7 +4,7 @@ declare module 'pg' {
     readonly query: (text: string | { readonly name?: string; readonly text: string; readonly values: readonly unknown[] }) => Promise<Result>
     readonly release: (broken?: boolean | Error) => void
     on(event: 'error', listener: (error: Error) => void): void
-    on(event: 'notification', listener: (news: { readonly payload: string | undefined }) => void): void
+    on(event: 'notification', listener: (news: { readonly channel: string; readonly payload: string | undefined }) => void): void
     on(event: 'notice', listener: (notice: { readonly message: string | undefined }) => void): void
   }
   class Pool {

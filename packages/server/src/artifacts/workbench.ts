@@ -1,4 +1,4 @@
-import { isRefusal, placeFrom, refuse, type ArtifactId, type CameBack, type Place, type Refusal, type Role, type Recorded, type SettleContext, type Unsettled } from '@office/core'
+import { isRefusal, placeFrom, refuse, type ArtifactId, type CameBack, type Place, type Refusal, type Role, type Recorded, type SettleContext, type StoredEdit, type Unsettled } from '@office/core'
 import type { Cut, GridCell, Pages, PictureCutter, SeenPart } from '@office/draw'
 import { faultsOfFile, isSigned, withoutSignature, type Fault } from '@office/ooxml'
 import { freshId, printOfContent } from '../store/together/transaction.ts'
@@ -6,6 +6,7 @@ import { unpacked } from './held.ts'
 import type { OpenFile, Registry } from './open-file.ts'
 import { marksIn, placedIn, type Placed } from './placed-marks.ts'
 import { isPdf, pagesOfPdf } from './pdf-pages.ts'
+import { whoWrote, type Looked, type Sought, type Written as WrittenChange } from './who-wrote.ts'
 import type { CitedFile, Copy, Difference, PlacedLink, ReadAsk, ReadPart, SearchEntry, Written } from './served-type.ts'
 
 export interface Paper { readonly name: string; readonly title: string; readonly type: string; readonly from: number; readonly revision: number; readonly snapshot: Uint8Array; readonly changes: readonly Uint8Array[]; readonly lost?: readonly string[] }
@@ -27,7 +28,8 @@ export interface Tasks {
   readonly send: Task<{ readonly of: Paper; readonly role: Role }, Uint8Array>
   readonly read: Task<{ readonly of: Paper; readonly ask: ReadAsk }, PartRead>
   readonly compare: Task<{ readonly before: Paper; readonly after: Paper }, readonly Difference[]>
-  readonly links: Task<{ readonly of: Paper }, readonly PlacedLink[]>
+  readonly links: Task<{ readonly of: Paper; readonly shown?: { readonly role: Role; readonly place: string | undefined } }, readonly PlacedLink[]>
+  readonly whoWrote: Task<{ readonly of: Paper; readonly left: readonly Sought[]; readonly undone: readonly string[]; readonly newestFirst: readonly WrittenChange[] }, Looked>
   readonly entries: Task<{ readonly of: Paper }, readonly PrintedEntry[]>
   readonly marks: Task<{ readonly of: Paper; readonly places: readonly string[] }, Readonly<Record<string, Placed>>>
   readonly write: Task<{ readonly of: Paper; readonly how: { readonly copy: Copy; readonly format: 'office' | 'csv'; readonly place: string | undefined } }, Written & WithLinks & { readonly faults: readonly Fault[] }>
@@ -35,6 +37,7 @@ export interface Tasks {
   readonly picture: Task<{ readonly of: Paper; readonly place: string | undefined; readonly index: number; readonly role: Role }, Picture>
   readonly view: Task<{ readonly of: Paper; readonly place: string | undefined; readonly role: Role }, PartSeen>
   readonly calculate: Task<{ readonly of: Paper; readonly unsettled: Unsettled; readonly settle: SettleContext }, Recorded>
+  readonly goBack: Task<{ readonly of: Paper; readonly edits: readonly StoredEdit[]; readonly startsFrom: readonly unknown[]; readonly settle: SettleContext }, Recorded>
   readonly comeBack: Task<{ readonly of: Paper; readonly gave: Uint8Array; readonly came: Uint8Array; readonly name: string; readonly now: string; readonly who: { readonly person: string; readonly isOwner: boolean } }, CameBack>
   readonly countPages: Task<{ readonly bytes: Uint8Array; readonly name: string }, number | null>
 }
@@ -78,11 +81,13 @@ export class Workbench {
       const file = this.#opened(of), part = this.#shown(of).read(ask)
       return isRefusal(part) ? part : { part: { ...part, marks: new Map(Object.entries(marksIn(file, part.marks.keys())).map(([place, mark]) => [placeFrom(place), mark])) }, links: file.linksShown(ask.role, ask.place) }
     },
-    links: ({ of }) => this.#opened(of).links(),
+    links: ({ of, shown }) => (shown === undefined ? this.#opened(of).links() : this.#opened(of).linksShown(shown.role, shown.place)),
+    whoWrote: ({ of, newestFirst, ...rest }) => whoWrote(this.#opened(of), this.#type(of.type).trail, rest, newestFirst),
     calculate: ({ of, unsettled, settle }) => {
       const { edits, undo, touched } = unsettled, { after, before, count, meant = [] } = this.#opened(of).settledWith(unsettled, settle)
       return { edits, undo, touched: [...touched, ...meant], results: after, resultsBefore: before, moved: count }
     },
+    goBack: ({ of, edits, startsFrom, settle }) => { const file = this.#opened(of), made = file.accept(edits, settle, {}, 'undo', startsFrom); if ('refusal' in made) return made.refusal; file.takeBack(made); return made },
     compare: ({ before, after }) => { const { save } = this.#opened(after), bytes = save(); return this.#opened(before).differences(bytes) },
     entries: ({ of }) => printed(this.#shown(of).searchEntries()),
     marks: ({ of, places }) => placedIn(this.#opened(of), places),

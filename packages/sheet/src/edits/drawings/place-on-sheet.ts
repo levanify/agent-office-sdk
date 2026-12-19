@@ -1,6 +1,6 @@
 import { defineEdit, isRefusal, placeFrom, record, refuse, UserText } from '@office/core'
 import { z } from 'zod'
-import { sizeOfDrawing } from '../../changing/geometry.ts'
+import { cornerUnder, sizeOfDrawing } from '../../changing/geometry.ts'
 import { CellAddress } from '../../changing/inputs.ts'
 import { words } from '../../changing/lasting.ts'
 import { cornerAt, drawingAt, units, whyKeptAsItIs } from '../../changing/placing-drawings.ts'
@@ -30,12 +30,11 @@ export const placeOnSheet = defineEdit<WorkbookReader, Workbook>()({
     if (isRefusal(corner)) return corner
     if (corner !== undefined && corner.sheet.id !== sheet.id) return refuse('invalid', `That cell is on ${corner.sheet.name}, and the drawing is on ${sheet.name}. A chart goes to another sheet with copyChart`)
     if (input.at === undefined && (input.right !== undefined || input.down !== undefined)) return refuse('invalid', 'Say with "at" which cell "right" and "down" are measured from')
-    const from = corner?.from ?? anchor.from, about = input.description ?? drawing.about, rest = { shape: drawing.id, name: input.name === undefined ? drawing.name : words(input.name), ...(about === undefined ? {} : { about: words(about) }) }, was = sizeOfDrawing(book, sheet, drawing)
+    const follows = input.follows ?? anchor.follows, from = corner?.from ?? (follows === 'nothing' ? anchor.from : cornerUnder(book, sheet, drawing)), about = input.description ?? drawing.about, rest = { shape: drawing.id, name: input.name === undefined ? drawing.name : words(input.name), ...(about === undefined ? {} : { about: words(about) }) }, was = sizeOfDrawing(book, sheet, drawing)
     const covers = area !== undefined && area.whole === 'cells' && (area.box.fromRow !== area.box.toRow || area.box.fromColumn !== area.box.toColumn) && input.width === undefined && input.height === undefined
     const endRow = covers ? sheet.rows.keyAt(area.box.toRow + 1) : undefined, endColumn = covers ? sheet.columns.keyAt(area.box.toColumn + 1) : undefined
     if (endRow !== undefined && endColumn !== undefined) return { ...rest, anchor: { from, to: { row: endRow, column: endColumn, right: units(0), down: units(0) }, follows: input.follows ?? 'both' } }
-    if (corner === undefined && input.width === undefined && input.height === undefined) return { ...rest, anchor: { ...anchor, follows: anchor.to === undefined && input.follows === 'both' ? 'place' : input.follows ?? anchor.follows } }
-    const follows = input.follows ?? anchor.follows
+    if (corner === undefined && input.width === undefined && input.height === undefined) return { ...rest, anchor: { ...anchor, from, follows: anchor.to === undefined && follows === 'both' ? 'place' : follows } }
     return { ...rest, anchor: { from, width: input.width === undefined ? units(was.width / 12_700) : units(input.width), height: input.height === undefined ? units(was.height / 12_700) : units(input.height), follows: follows === 'both' ? 'place' : follows } }
   },
   check: (book, { shape, anchor }) => {

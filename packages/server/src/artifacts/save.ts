@@ -1,4 +1,4 @@
-import { atLeast, ChangeId, isRefusal, namesInShort, placeFrom, placesIn, refuse, RequestId, Revision, standing, UserText, type Attempt, type Change, type Context, type Guard, type LinkedRange, type RawEdit, type Recorded, type Refusal, type Role, type SettleContext, type Unsettled, type Touch, Address, ArtifactId } from '@office/core'
+import { atLeast, ChangeId, isRefusal, namesInShort, placeFrom, placesIn, refuse, RequestId, Revision, standing, UserText, type Attempt, type Change, type Context, type Guard, type LinkedRange, type RawEdit, type Recorded, type Refusal, type Role, type StoredEdit, type SettleContext, type Unsettled, type Touch, Address, ArtifactId } from '@office/core'
 import { artifact } from '../store/artifact.ts'
 import { change as changes } from '../store/change.ts'
 import { draftFile } from '../store/draft-file.ts'
@@ -19,6 +19,8 @@ import { packedWays, trailOf, type Trail } from './trails.ts'
 
 export interface Author { readonly via: Change['via']; readonly connection: string; readonly request: string; readonly changeId: string }
 export type Judge = (touches: readonly Touch[]) => Refusal | undefined
+type Making = (held: HeldFile, context: Context, settle: SettleContext) => Recorded | Attempt | Refusal
+export interface GoesBack { readonly edits: readonly StoredEdit[]; readonly startsFrom: readonly unknown[] }
 export interface Plan {
   readonly author: Author
   readonly says: string | (() => string)
@@ -28,7 +30,7 @@ export interface Plan {
   readonly judge: Judge | undefined
   readonly endsSignature: (opened: Opened) => Refusal | undefined
   readonly makesAgain?: boolean
-  readonly make: (held: HeldFile, context: Context, settle: SettleContext) => Recorded | Attempt | Refusal
+  readonly make: Making | GoesBack
 }
 export const snapshotEvery = 200
 
@@ -119,7 +121,16 @@ async function calculated(work: Work, opened: Opened, unsettled: Unsettled, sett
   const { held } = opened, done = await work.apart('calculate', which, async () => ({ takes: { of: await paperOf(work, opened, held.revision), unsettled, settle: { ...settle, atMost: limits.work.apart } }, revision: held.revision }))
   return isRefusal(done) ? done : judged(held, done.made, judge)
 }
-async function made(work: Work, opened: Opened, now: string, { make, judge, makesAgain = false }: Pick<Plan, 'make' | 'judge' | 'makesAgain'>): Promise<Recorded | Refusal> {
+const mostHere = 1_000
+async function wentBack(work: Work, opened: Opened, now: string, { edits, startsFrom }: GoesBack, judge: Judge | undefined): Promise<Recorded | Refusal> {
+  const { held, row } = opened, settle = { now, fresh: 'no' } as const, guard = guardFor(opened, opened.role ?? 'viewer', judge ?? (() => undefined))
+  if (edits.length <= mostHere) return made(work, opened, now, { judge, make: (its, _context, here) => its.file.accept(edits, here, guard, 'undo', startsFrom) })
+  const done = await work.apart('goBack', `${row.id}@${held.revision}`, async () => ({ takes: { of: await paperOf(work, opened, held.revision), edits, startsFrom, settle: { ...settle, atMost: limits.work.apart } }, revision: held.revision }))
+  if (isRefusal(done)) return done
+  for (const name of new Set(done.made.edits.map((e) => e.edit))) { const no = guard.allow?.([], name, 0); if (no !== undefined) return no }
+  return judged(held, done.made, judge)
+}
+async function made(work: Work, opened: Opened, now: string, { make, judge, makesAgain = false }: Pick<Plan, 'judge' | 'makesAgain'> & { readonly make: Making }): Promise<Recorded | Refusal> {
   const { held, row, role, draft } = opened, which = `${row.id}/${held.key.branch}@${held.revision} ${role ?? ''}`, there = work.workedOut('calculate', which), settle = { now, fresh: 'no' } as const, brought = new Map<string, Uint8Array | undefined>(), everybody = new Map<string, boolean>(), trails = new Map<string, Trail>()
   const result = there === undefined ? undefined : isRefusal(there) ? there : () => judged(held, there.made, judge)
   if (result !== undefined && (isRefusal(result) || !makesAgain)) return isRefusal(result) ? result : result()
@@ -208,10 +219,12 @@ export async function asOfToday(work: Work, id: string, branch: string, author: 
 }
 const ending = 'This ended the digital signature that the file came with'
 const worded = (says: Plan['says']): string => (typeof says === 'string' ? says : says())
+export async function tellHistory(work: Work, opened: Opened, author: Author, says: string): Promise<Change | Refusal> {
+  return await mayWrite(work, opened) ?? write(work, opened, { edits: [], undo: [], touched: [], results: undefined, resultsBefore: undefined, moved: 0 }, { author, says }, null)
+}
 export async function endSignature(work: Work, opened: Opened, author: Author): Promise<Change | Refusal> {
-  const taken = await mayWrite(work, opened)
-  if (taken !== undefined) return taken
-  const change = await write(work, opened, { edits: [], undo: [], touched: [], results: undefined, resultsBefore: undefined, moved: 0 }, { author, says: ending }, null)
+  const change = await tellHistory(work, opened, author, ending)
+  if (isRefusal(change)) return change
   await work.tx.tell(artifact.signatureEnded, { id: opened.row.id })
   return change
 }
@@ -221,7 +234,7 @@ export async function save(work: Work, opened: Opened, plan: Plan): Promise<Chan
   if (taken !== undefined) return taken
   const isWhole = draft === undefined && row.signature === 'holds'
   if (draft === undefined && !isWhole && isOld(opened, today)) await settleDay(work, opened, () => Promise.resolve(plan.author), now)
-  const cited = held.file.cites(), recorded = await made(work, opened, now, plan)
+  const cited = held.file.cites(), { make } = plan, recorded = typeof make === 'function' ? await made(work, opened, now, { ...plan, make }) : await wentBack(work, opened, now, make, plan.judge)
   if (isRefusal(recorded)) return recorded
   const ends = isWhole && recorded.edits.length > 0, change = await write(work, opened, recorded, ends ? { ...plan, says: () => `${worded(plan.says)}. ${ending}` } : plan, draft === undefined && !isWhole ? today : null), shut = ends ? plan.endsSignature(opened) : undefined
   if (shut !== undefined) return shut

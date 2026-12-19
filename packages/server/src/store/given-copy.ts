@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { count, defineTable, given, sql } from './db/table.ts'
 
-export const GivenCopy = z.object({ id: z.string(), artifact_id: z.string(), revision: count, copy: z.enum(['full', 'clean', 'numbers']), path: z.string() }).readonly()
+export const GivenCopy = z.object({ id: z.string(), artifact_id: z.string(), revision: count, copy: z.enum(['full', 'clean', 'numbers', 'refresh']), path: z.string() }).readonly()
 export type GivenCopy = z.infer<typeof GivenCopy>
 export const givenCopy = defineTable('given_copy', {
   one: { gives: GivenCopy, run: sql`select id, artifact_id, revision, copy, path from given_copy where id = ${given('id')}` },

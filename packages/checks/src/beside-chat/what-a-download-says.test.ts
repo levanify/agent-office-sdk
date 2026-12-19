@@ -1,13 +1,14 @@
 import { readFile } from 'node:fs/promises'
 import type { Download } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { z } from 'zod'
 import { given, inOffice, sent } from '../server/changed-in-office.ts'
-import { idIn, type Caller, type Company } from '../server/test-office.ts'
+import { idIn, listIn, saying, type Caller, type Company } from '../server/test-office.ts'
 import { Site } from './site.ts'
 
-const rows = Array.from({ length: 12 }, (_, i) => i + 1), pictures = process.env['PICTURES']
+const rows = Array.from({ length: 12 }, (_, i) => i + 1), pictures = process.env['PICTURES'], Said = z.looseObject({ by: z.string(), says: z.string() }), State = z.looseObject({ state: z.string(), value: z.unknown().optional() })
 describe('what a person is told before a file leaves', () => {
-  let site: Site, acme: Company, boss: Caller, prices: string
+  let site: Site, acme: Company, boss: Caller, prices: string, doubted: string
   beforeAll(async () => {
     site = await Site.open()
     acme = await site.found()
@@ -17,6 +18,11 @@ describe('what a person is told before a file leaves', () => {
     const bytes = inOffice(await given(boss, made), (text) => text.replace('<f>A1*2</f>', '<f>FDS("price",A1)</f>'))
     prices = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Prices', in: acme.shared, from: await sent(boss, 'Prices.xlsx', bytes), asNew: true }))
     await boss.edit(prices, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[11]] }])
+    const swallows = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Made too', in: acme.shared }))
+    await boss.edit(swallows, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[10, '=A1*2', '=IFERROR(B1,0)']] }])
+    const price = inOffice(await given(boss, swallows), (text) => text.replace('<f>A1*2</f>', '<f>FDS("price",A1)</f>'))
+    doubted = idIn(await boss.do('create', { type: 'spreadsheet', title: 'Doubted', in: acme.shared, from: await sent(boss, 'Doubted.xlsx', price), asNew: true }))
+    await boss.edit(doubted, [{ edit: 'setCells', at: 'Sheet1!A1', values: [[11]] }])
   }, 240_000)
   afterAll(async () => { await site.close() })
   const opens = async (id: string, format: string) => {
@@ -53,5 +59,36 @@ describe('what a person is told before a file leaves', () => {
     await pdf.page.getByRole('button', { name: 'Download it anyway' }).click()
     await expect.poll(() => pdf.came.map((f) => f.suggestedFilename()), { timeout: 30_000 }).toEqual(['Fonts.pdf'])
     await pdf.context.close()
+  }, 120_000)
+  it('F11 lets a person take a copy with all formulas, after the page said what can be wrong in it', async () => {
+    const { page, context, came, picture } = await opens(doubted, 'Excel file')
+    await page.getByRole('button', { name: 'Copy to refresh in Excel' }).click()
+    const asked = page.getByRole('dialog')
+    await asked.getByText(/without the add-in/).waitFor()
+    await picture('refresh')
+    expect(came).toHaveLength(0)
+    await asked.getByRole('button', { name: 'I understand. Download it' }).click()
+    await expect.poll(() => came.map((f) => f.suggestedFilename()), { timeout: 30_000 }).toContain('Doubted.xlsx')
+    const [newest] = listIn(await boss.do('fetch', { id: doubted, what: 'history' }), 'changes', Said)
+    expect(newest).toMatchObject({ by: 'boss', says: saying('to refresh in Excel') })
+    await context.close()
+  }, 120_000)
+  it('F11 lets a person say in the list that the old numbers still hold, and then the file leaves without a question', async () => {
+    const { page, context, came } = await opens(doubted, 'Excel file')
+    await page.getByRole('button', { name: 'They still hold' }).click()
+    await expect.poll(() => came.map((f) => f.suggestedFilename()), { timeout: 60_000 }).toEqual(['Doubted.xlsx'])
+    expect(await page.getByRole('dialog').count()).toBe(0)
+    expect(await boss.do('download', { id: doubted, format: 'csv' })).toMatchObject({ status: 'ready', notCurrent: [] })
+    await context.close()
+  }, 120_000)
+  it('F11 lets a person say it for one number in the list of checks', async () => {
+    const { page, context } = await site.as(boss, `/files/${prices}`)
+    await page.getByRole('button', { name: 'Formulas', exact: true }).click()
+    await page.getByRole('menuitem', { name: /Check/ }).click()
+    await page.getByRole('button', { name: /^Check / }).click()
+    await page.getByRole('button', { name: 'Still holds' }).click()
+    if (pictures !== undefined) await page.screenshot({ path: `${pictures}/checks.png` })
+    await expect.poll(async () => listIn(await boss.read(prices, { place: 'Sheet1!B1' }), 'cells', z.array(State)).flat().map((c) => [c.state, c.value]), { timeout: 30_000 }).toEqual([['saved', 20]])
+    await context.close()
   }, 120_000)
 })

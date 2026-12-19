@@ -86,6 +86,7 @@ export const everyRefusal: readonly RefusalCases[] = [
     invalid: { input: { result: 'Gone!A1', wanted: 1, input: 'Model!B1' } }, not_allowed: { input: { result: 'Model!B5', wanted: 1, input: 'Model!B1' }, first: { edit: 'protectSheet', sheet: 'Model', on: true } }, unknown_number: { input: { result: 'Model!A8', wanted: 1, input: 'Model!B2' } }, not_connected: { input: { result: 'Model!B5', wanted: 1, input: 'Revenue!B3' } }, not_found: { input: { result: 'Model!B5', wanted: 5, input: 'Model!B1' } },
     linked: { input: { result: 'Revenue!B11', wanted: 5, input: 'Revenue!B8' } },
   } },
+  { edit: 'confirmResults', proves: 'F11', cases: { invalid: { input: { range: 'Model!A7', oldIsFine: open } }, unconfirmed: { input: { range: 'Model!A7:A9' }, first: { edit: 'setCells', at: 'Model!B2', values: [[4]] } } } },
   { edit: 'setOutsideLinks', proves: 'S22', cases: {
     invalid: { input: { workbook: 'Gone.xlsx', become: 'values' } }, not_allowed: { input: { workbook: 'Budget.xlsx', become: 'values' }, first: { edit: 'protectSheet', sheet: 'Model', on: true } }, unconfirmed: { input: { workbook: 'Budget.xlsx', become: 'values' }, first: { edit: 'setCells', at: 'Model!B2', values: [[4]] } },
     missing_number: { input: { workbook: 'Budget.xlsx', become: { artifact: 'a_gone' } } }, mixed: { input: { workbook: 'Budget.xlsx', become: { artifact: 'a_1' }, oldIsFine: open } },

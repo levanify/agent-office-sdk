@@ -2,32 +2,36 @@ import { addAll } from '../model/extremes.ts'
 import { canDraw, drawChart, drawText, layoutText, nameForAll, openChart, openNewerText, plainParagraph, rectangle, savedNumbersOnly, type Frame, type Instruction } from '@office/draw'
 import { textOfBytes } from '@office/ooxml'
 import { chartTheme, freshChart, heldChart, oldCells } from '../calculator/chart-cells.ts'
-import type { Drawing } from '../model/sheet-parts.ts'
+import { isLoose, type Drawing } from '../model/sheet-parts.ts'
 import { drawnPicture } from './picture-looks.ts'
+import { shapePicture } from './shapes.ts'
 import type { SheetMetrics } from './sheet-metrics.ts'
 
 const unitsPerPoint = 12_700
 export function frameOfDrawing({ anchor }: Drawing, { sheet, rows, columns }: SheetMetrics): Frame | undefined {
+  const within = isLoose(anchor) ? (offset: number): number => offset : (offset: number, size: number): number => Math.min(size, offset)
   const corner = (at: Drawing['anchor']['from']): { readonly x: number; readonly y: number } | undefined => {
     const row = sheet.rows.positionOf(at.row), column = sheet.columns.positionOf(at.column)
-    return row === undefined || column === undefined ? undefined : { x: columns.start(column) + Math.min(columns.size(column), at.right / unitsPerPoint), y: rows.start(row) + Math.min(rows.size(row), at.down / unitsPerPoint) }
+    return row === undefined || column === undefined ? undefined : { x: columns.start(column) + within(at.right / unitsPerPoint, columns.size(column)), y: rows.start(row) + within(at.down / unitsPerPoint, rows.size(row)) }
   }
   const from = corner(anchor.from), to = anchor.to === undefined ? undefined : corner(anchor.to)
   if (from === undefined || (anchor.to !== undefined && to === undefined)) return undefined
   return { ...from, width: to === undefined ? (anchor.width ?? 0) / unitsPerPoint : to.x - from.x, height: to === undefined ? (anchor.height ?? 0) / unitsPerPoint : to.y - from.y }
 }
 export interface DrawnDrawings { readonly instructions: readonly Instruction[]; readonly notExact: readonly string[] }
-export interface ChartPicture { readonly instructions: readonly Instruction[]; readonly notExact: readonly string[] }
+export interface DrawnObject extends DrawnDrawings { readonly readsCells: boolean }
 const nameIn = ({ name }: Drawing, otherwise: string): string => (name === '' ? otherwise : nameForAll(name))
 const newerPart = (drawing: Drawing): string | undefined => (drawing.kind === 'kept' ? /<cx:chart [^>]*r:id="chartEx:([^"]+)"/.exec(drawing.kept ?? '')?.[1] : undefined)
-export const isChart = (drawing: Drawing): boolean => drawing.kind === 'chart' || newerPart(drawing) !== undefined
-function newerPicture(drawing: Drawing, path: string, { width, height }: Frame, { book, looks }: SheetMetrics): ChartPicture | string {
+const isChart = (drawing: Drawing): boolean => drawing.kind === 'chart' || newerPart(drawing) !== undefined
+function newerPicture(drawing: Drawing, path: string, { width, height }: Frame, { book, looks }: SheetMetrics): DrawnObject | string {
   const bytes = book.keptPart(path), opened = bytes === undefined ? { kind: 'kept' as const, why: 'Its file is not there' } : openNewerText(textOfBytes(bytes))
   if (opened.kind === 'kept') return opened.why.slice(0, 1).toLowerCase() + opened.why.slice(1)
   const { instructions, notExact } = drawChart(opened.chart, { x: 0, y: 0, width, height }, looks.fonts, chartTheme(book)), name = nameIn(drawing, 'A chart')
-  return { instructions, notExact: [...notExact.map((n) => `${name}: ${n}`), `${name} is of a newer kind. ${savedNumbersOnly}`] }
+  return { readsCells: true, instructions, notExact: [...notExact.map((n) => `${name}: ${n}`), `${name} is of a newer kind. ${savedNumbersOnly}`] }
 }
-export function chartPicture(drawing: Drawing, frame: Frame, metrics: SheetMetrics): ChartPicture | string {
+export const drawnObject = (drawing: Drawing, frame: Frame, metrics: SheetMetrics): DrawnObject | string =>
+  isChart(drawing) ? chartPicture(drawing, frame, metrics) : shapePicture(drawing, frame, metrics, nameIn(drawing, 'A shape')) ?? ''
+function chartPicture(drawing: Drawing, frame: Frame, metrics: SheetMetrics): DrawnObject | string {
   const path = newerPart(drawing), { width, height } = frame, { book, looks } = metrics
   if (path !== undefined) return newerPicture(drawing, path, frame, metrics)
   const held = heldChart(drawing)
@@ -35,7 +39,7 @@ export function chartPicture(drawing: Drawing, frame: Frame, metrics: SheetMetri
   const { files, broken } = freshChart(book, held), opened = openChart(files), name = nameIn(drawing, 'A chart')
   if (opened.kind === 'kept') return opened.why.slice(0, 1).toLowerCase() + opened.why.slice(1)
   const { instructions, notExact } = drawChart(opened.chart, { x: 0, y: 0, width, height }, looks.fonts, chartTheme(book)), old = oldCells(book, files)
-  return { instructions, notExact: [...notExact.map((n) => `${name}: ${n}`), ...(broken === undefined ? [] : [`${name} has cells that it cannot show. ${broken}`]), ...(old === 0 ? [] : [`${name} shows ${old} numbers that are missing or may be out of date`])] }
+  return { readsCells: true, instructions, notExact: [...notExact.map((n) => `${name}: ${n}`), ...(broken === undefined ? [] : [`${name} has cells that it cannot show. ${broken}`]), ...(old === 0 ? [] : [`${name} shows ${old} numbers that are missing or may be out of date`])] }
 }
 const isLeftOut = ({ kept }: Drawing): boolean => kept !== undefined && /\shidden="(?:1|true)"/.test(/<xdr:cNvPr [^>]*>/.exec(kept)?.[0] ?? '') && !kept.includes('a14:compatExt')
 export function drawDrawings(metrics: SheetMetrics, seen: Frame): DrawnDrawings {
@@ -43,21 +47,21 @@ export function drawDrawings(metrics: SheetMetrics, seen: Frame): DrawnDrawings 
   for (const drawing of metrics.sheet.parts.drawings) {
     if (isLeftOut(drawing)) continue
     const frame = frameOfDrawing(drawing, metrics)
-    if (frame === undefined || frame.width <= 0 || frame.height <= 0 || frame.x > seen.x + seen.width || frame.x + frame.width < seen.x || frame.y > seen.y + seen.height || frame.y + frame.height < seen.y) continue
+    if (frame === undefined || frame.width < 0 || frame.height < 0 || frame.width + frame.height <= 0 || frame.x > seen.x + seen.width || frame.x + frame.width < seen.x || frame.y > seen.y + seen.height || frame.y + frame.height < seen.y) continue
     if (drawing.kind !== 'chart' && drawing.part !== undefined && canDraw(metrics.book.keptPart(drawing.part))) {
       const look = metrics.pictureLooks.of(drawing, () => chartTheme(metrics.book))
       instructions.push(drawnPicture(drawing.part, frame, look, drawing.id))
       addAll(notExact, look.notes)
       continue
     }
-    const drawn = isChart(drawing) ? metrics.charts.of(drawing, frame) : undefined
-    if (drawn !== undefined && typeof drawn !== 'string') {
+    const drawn = drawing.kind === 'picture' ? '' : metrics.objects.of(drawing, frame)
+    if (typeof drawn !== 'string') {
       instructions.push({ kind: 'group', matrix: [1, 0, 0, 1, frame.x, frame.y], inside: drawn.instructions, of: drawing.id })
       addAll(notExact, drawn.notExact)
       continue
     }
     const name = nameIn(drawing, 'A drawing')
-    notExact.push(drawn === undefined ? `${name} is a ${drawing.kind === 'picture' ? 'picture of an unknown kind' : 'drawing'} that is shown as an empty frame` : `${name} is a chart that is shown as an empty frame, because ${drawn}`)
+    notExact.push(drawn === '' ? `${name} is a ${drawing.kind === 'picture' ? 'picture of an unknown kind' : 'drawing'} that is shown as an empty frame` : `${name} is a chart that is shown as an empty frame, because ${drawn}`)
     instructions.push({ kind: 'path', path: rectangle(frame.x, frame.y, frame.width, frame.height), fill: { kind: 'solid', colour: '#F5F5F5' }, stroke: { colour: '#BFBFBF', width: 0.75 }, of: drawing.id })
     instructions.push({ kind: 'clip', path: rectangle(frame.x, frame.y, frame.width, frame.height), inside: drawText(layoutText([plainParagraph([{ text: name, font: { family: 'Arial', bold: false, italic: false }, size: 9, colour: '#595959', of: drawing.id }], { align: 'center' })], { frame, wrap: true, anchor: 'middle' }, metrics.looks.fonts)) })
   }

@@ -6,7 +6,8 @@ import { fileOf } from '../artifacts/marks.ts'
 import { lostIn, shownPaper, type Into } from '../artifacts/link-states.ts'
 import { paperOf } from '../artifacts/paper.ts'
 import { asOfToday } from '../artifacts/save.ts'
-import { linkedNumbers, notCurrentLinks, type LinkedNumber } from '../artifacts/linked-numbers.ts'
+import { dependentsSaid, everyDependent, linkedNumbers, notCurrentLinks, type LinkedNumber } from '../artifacts/linked-numbers.ts'
+import { typedBy, type Typed } from '../artifacts/who-typed.ts'
 import type { PlacedLink, ReadKind, ReadPart } from '../artifacts/served-type.ts'
 import { approval } from '../store/approval.ts'
 import { person } from '../store/person.ts'
@@ -25,7 +26,7 @@ import { branchOf } from './which-draft.ts'
 
 const heavy = 500_000, mostStale = 40
 interface Found { readonly revision: number; readonly body: Answer['body']; readonly marks?: Marks; readonly isOnlyALook?: true }
-interface Input extends Paged { readonly id: string; readonly what: 'outline' | 'content' | 'picture' | 'view' | 'comments' | 'history' | 'comparison' | 'trace' | 'edits' | 'items' | 'draft' | 'approval'; readonly place?: string | undefined; readonly places?: readonly string[] | undefined; readonly only?: SourceKind | undefined; readonly draft?: string | undefined; readonly revision?: number | undefined; readonly since?: number | undefined }
+interface Input extends Paged { readonly id: string; readonly what: 'outline' | 'content' | 'picture' | 'view' | 'comments' | 'history' | 'comparison' | 'trace' | 'dependents' | 'edits' | 'items' | 'draft' | 'approval'; readonly place?: string | undefined; readonly places?: readonly string[] | undefined; readonly only?: SourceKind | undefined; readonly draft?: string | undefined; readonly revision?: number | undefined; readonly since?: number | undefined }
 
 const oldEnough = (about: About, revision: number): Refusal | undefined =>
   needs(about.role, 'editor') ?? (revision > now(about) || revision < 0 ? refuse('invalid', `The file is at version ${now(about)}`) : about.draft !== undefined && revision !== now(about) ? refuse('unsupported', 'Only the latest version of a draft can be read') : undefined)
@@ -62,7 +63,11 @@ function picturesSaid(all: readonly (Apart<'picture'> & { readonly place: string
 async function view(work: Work, call: Call, about: About, role: Role, { place, since, revision }: Input): Promise<Found | Refusal> {
   const wanted = now(about), mayEdit = !call.who.only_reads && needs(role, 'editor') === undefined
   if (revision !== undefined && revision !== wanted) return refuse('unsupported', 'A view always shows the latest version. Ask for a picture of an older one')
-  if (since === wanted) return { revision: wanted, body: { mayEdit }, isOnlyALook: true }
+  if (since === wanted) {
+    const links = await work.apart('links', JSON.stringify([role, place ?? null]), async () => ({ takes: { of: await paperOf(work, about), shown: { role, place } }, revision: wanted }))
+    if (isRefusal(links)) return links
+    if (place !== undefined || links.made.length === 0) return { revision: wanted, body: { mayEdit, ...await staleIn(work, call, intoOf(about), links.made) }, isOnlyALook: true }
+  }
   const seen = await work.apart('view', JSON.stringify([role, place ?? null]), async () => ({ takes: { of: await shownPaper(work, about, wanted), place, role }, revision: wanted }))
   if (isRefusal(seen)) return seen
   const { made, revision: at } = seen
@@ -74,21 +79,30 @@ async function sourceOf(work: Work, from: string): Promise<{ readonly id?: strin
   const its = await work.tx.one(sourceFile.one, { id })
   return its === undefined ? { from: from.replace(id, 'a file that you cannot open') } : { id, from: from.replace(id, `"${its.name}"`) }
 }
-async function sources(work: Work, call: Call, into: Into, all: readonly PlacedLink[], steps: readonly TraceStep[]): Promise<readonly unknown[]> {
+async function sources(work: Work, call: Call, about: About, revision: number, all: readonly PlacedLink[], steps: readonly TraceStep[]): Promise<readonly unknown[] | Refusal> {
+  const into = intoOf(about, revision), places = steps.flatMap(({ at }) => at ?? []), typed = places.length === 0 || about.role === undefined || needs(about.role, 'editor') !== undefined ? new Map<string, Typed>() : await typedBy(work, about, revision, places)
+  if (isRefusal(typed)) return typed
   const numbers = new Map((await linkedNumbers(work, into, all, authorOf(call))).map((n) => [n.link.id, n])), out: unknown[] = []
-  for (const { link, kind, ...step } of steps) {
+  for (const { link, kind, at, ...step } of steps) {
     const its = link === undefined ? undefined : numbers.get(link)
-    out.push(its === undefined ? { ...step, ...await sourceOf(work, step.from), ...(kind === undefined ? {} : { state: kind }) } : tracedLink(its, step.depth))
+    out.push(its === undefined ? { ...step, ...await sourceOf(work, step.from), ...(at === undefined ? undefined : typed.get(at)), ...(kind === undefined ? {} : { state: kind }) } : tracedLink(its, step.depth))
   }
   return out
 }
-const tracedLink = ({ link, ...its }: LinkedNumber, depth: number | undefined): unknown => ({ place: link.shownAt, ...(link.shown === '' ? {} : its.state === 'gone' ? { lastKnown: link.shown } : { value: link.shown }), ...(depth === undefined ? {} : { depth }), ...its })
+const tracedLink = ({ link, ...its }: LinkedNumber, depth: number | undefined): unknown => ({ place: link.shownAt, link: link.id, ...(link.shown === '' ? {} : its.state === 'gone' ? { lastKnown: link.shown } : { value: link.shown }), ...(depth === undefined ? {} : { depth }), ...its })
 async function staleIn(work: Work, call: Call, into: Into, links: readonly PlacedLink[]): Promise<Answer['body']> {
   const { moved, notCheckable } = await notCurrentLinks(work, into, links, authorOf(call)), shown = moved.slice(0, mostStale)
   return {
     ...(moved.length === 0 ? {} : { notCurrent: shown }), ...(notCheckable === 0 ? {} : { notCheckable }),
     ...(moved.length > mostStale ? { notes: [`${moved.length - mostStale} more linked numbers are not current. trace shows them all`] } : {}),
   }
+}
+async function dependentFiles(work: Work, about: About, { after, limit }: Input): Promise<Found | Refusal> {
+  const from = Number(after ?? 0), opened = about.draft === undefined ? work.file(about.row.id, 'main') : refuse('unsupported', 'Nothing is linked to a draft. Ask this of the file itself')
+  if (!Number.isSafeInteger(from)) return refuse('invalid', 'Send "after" as the last reply gave it')
+  if (isRefusal(opened)) return opened
+  const all = await everyDependent(work, [opened.held])
+  return { revision: opened.held.revision, body: { ...dependentsSaid(all, from, limit), ...(all.length > from + limit ? { next: String(from + limit) } : {}) } }
 }
 async function approvalState(work: Work, call: Call, id: string): Promise<Answer | Refusal> {
   const its = await work.tx.one(approval.one, { id })
@@ -114,8 +128,9 @@ async function isLight(work: Work, { row, draft: its }: About): Promise<boolean>
 async function readingOf(work: Work, call: Call, about: About, input: Input, what: ReadKind): Promise<Found | Refusal> {
   const found = await reading(work, about, input, what)
   if (isRefusal(found)) return found
-  const { part: { marks: _, sources: steps, comments, ...part }, links, revision, marks } = found
-  return { revision, marks, body: { ...part, ...(comments === undefined ? {} : { comments: await named(work, comments) }), ...(what === 'trace' ? { sources: await sources(work, call, intoOf(about, revision), links, steps ?? []) } : what === 'comments' ? {} : await staleIn(work, call, intoOf(about, revision), links)) } }
+  const { part: { marks: _, sources: steps, comments, ...part }, links, revision, marks } = found, traced = what === 'trace' ? await sources(work, call, about, revision, links, steps ?? []) : undefined
+  if (isRefusal(traced)) return traced
+  return { revision, marks, body: { ...part, ...(comments === undefined ? {} : { comments: await named(work, comments) }), ...(traced !== undefined ? { sources: traced } : what === 'comments' ? {} : await staleIn(work, call, intoOf(about, revision), links)) } }
 }
 async function found(work: Work, call: Call, about: About, role: Role, input: Input): Promise<Found | Refusal> {
   const here = (body: Answer['body'] | Refusal): Found | Refusal => (isRefusal(body) ? body : { revision: now(about), body })
@@ -126,6 +141,7 @@ async function found(work: Work, call: Call, about: About, role: Role, input: In
     case 'edits': return here(editListing(about.type, input.place))
     case 'history': return here(needs(role, 'editor') ?? await history(work, about, input))
     case 'comparison': return comparison(work, about, input)
+    case 'dependents': return dependentFiles(work, about, input)
     case 'view': return view(work, call, about, role, input)
     case 'picture': return picture(work, call, about, role, input)
     case 'comments': return needs(role, 'commenter') ?? readingOf(work, call, about, input, input.what)

@@ -1,13 +1,13 @@
 import { effectNotes, pictureLook, shadeOf, turned, type ChartTheme, type Frame, type Instruction, type Matrix } from '@office/draw'
-import { attribute, child, everyElement, numberAt, readXml, shareAt } from '@office/ooxml'
+import { attribute, child, everyElement, numberAt, readXml, shareAt, type Element } from '@office/ooxml'
 import type { Drawing } from '../model/sheet-parts.ts'
 
 type Picture = Extract<Instruction, { readonly kind: 'picture' }>
 export interface PictureLookHere { readonly look: Pick<Picture, 'crop' | 'opacity' | 'recolour'>; readonly turn: number; readonly flipH: boolean; readonly flipV: boolean; readonly notes: readonly string[] }
 const plain: Readonly<PictureLookHere> = { look: {}, turn: 0, flipH: false, flipV: false, notes: [] }
-function lookOf(kept: string, theme: ChartTheme): PictureLookHere {
-  const all = [...everyElement(readXml(kept))], blip = all.find((e) => e.name === 'a:blip'), cut = all.find((e) => e.name === 'a:srcRect'), look = all.find((e) => e.name === 'xdr:spPr'), placed = child(look, 'a:xfrm')
-  const { recolour, opacity, notes } = pictureLook(blip, (holder) => shadeOf(holder, theme)), part = (name: string): number => shareAt(cut, name) ?? 0, crop = { left: part('l'), top: part('t'), right: part('r'), bottom: part('b') }
+export function lookIn(holder: Element, theme: ChartTheme): PictureLookHere {
+  const all = [...everyElement(holder)], blip = all.find((e) => e.name === 'a:blip'), cut = all.find((e) => e.name === 'a:srcRect'), look = all.find((e) => e.name === 'xdr:spPr'), placed = child(look, 'a:xfrm')
+  const { recolour, opacity, notes } = pictureLook(blip, (ink) => shadeOf(ink, theme)), part = (name: string): number => shareAt(cut, name) ?? 0, crop = { left: part('l'), top: part('t'), right: part('r'), bottom: part('b') }
   return {
     look: { ...(Object.values(crop).some((n) => n !== 0) ? { crop } : {}), ...(opacity === 1 ? {} : { opacity }), ...(recolour.length === 0 ? {} : { recolour }) },
     turn: (numberAt(placed, 'rot') ?? 0) / 60_000, flipH: attribute(placed, 'flipH') === '1', flipV: attribute(placed, 'flipV') === '1',
@@ -17,7 +17,7 @@ function lookOf(kept: string, theme: ChartTheme): PictureLookHere {
 export class PictureLooks {
   readonly #known = new WeakMap<Drawing, PictureLookHere>()
   readonly of = (drawing: Drawing, theme: () => ChartTheme): PictureLookHere => {
-    const known = this.#known.get(drawing) ?? (drawing.kept === undefined ? plain : lookOf(drawing.kept, theme()))
+    const known = this.#known.get(drawing) ?? (drawing.kept === undefined ? plain : lookIn(readXml(drawing.kept), theme()))
     this.#known.set(drawing, known)
     return known
   }

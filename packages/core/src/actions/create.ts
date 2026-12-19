@@ -8,7 +8,7 @@ export const create = writes({
   input: taking({
     type: z.enum(kinds), title: z.string().min(1).max(255), in: z.string().max(2_000).optional().describe('A workspace or folder, by ID or by path'),
     from: z.string().max(200).optional().describe('An upload, or a file to copy. An upload that was downloaded here and changed in Excel, PowerPoint or Word becomes a draft of the file it came from'),
-    cameFrom: z.strictObject({ id, revision: version, copy: z.enum(['full', 'clean', 'numbers']).optional() }).optional().describe('Which file and version the upload was downloaded from, if the other program removed our mark'),
+    cameFrom: z.strictObject({ id, revision: version, copy: z.enum(['full', 'clean', 'numbers', 'refresh']).optional() }).optional().describe('Which file and version the upload was downloaded from, if the other program removed our mark'),
     asNew: z.boolean().optional().describe('Make a new file of the upload, wherever it came from'), changeId: callId, ...basis,
   }),
   reply: giving({

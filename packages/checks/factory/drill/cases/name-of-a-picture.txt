@@ -1,0 +1,15 @@
+import { isRefusal, UserText } from '@office/core'
+import { expect, it } from 'vitest'
+import { richWorkbook } from '../changing/rich-workbook.ts'
+import { outlineOf } from './outline.ts'
+
+it('P05 tells a commenter the name of a picture as little as a viewer, when it is the name of a file', () => {
+  const book = richWorkbook(), [sheet] = book.sheets
+  if (sheet === undefined) throw new Error('The workbook has a sheet')
+  book.putPart(sheet.id, 'drawings', sheet.parts.drawings.map((drawing) => ({ ...drawing, name: UserText.parse('Bid for Acme.png') })))
+  const says = (['editor', 'commenter', 'viewer'] as const).map((role) => {
+    const read = outlineOf(book, { place: sheet.name, after: undefined, limit: 500, role })
+    return isRefusal(read) ? read.message : read.outline.some((one) => one.title.includes('Bid for Acme'))
+  })
+  expect(says).toEqual([true, false, false])
+})

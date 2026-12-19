@@ -6,7 +6,7 @@ import type { ChartSpec, Data, Dots, Labels, Line, Name, Plot, RowLabels, Title,
 import { settled } from './derived.ts'
 import { withNothingCut, withPlot } from './from-zero.ts'
 import type { CellBlock } from './has-charts.ts'
-import { niceFormat, type House } from './defaults.ts'
+import { withNiceFormat, type House } from './defaults.ts'
 import { withFollowedFormats } from './followed-formats.ts'
 import { formatsOf, type Formats } from './formats-of-values.ts'
 import { cellText, onlyNumbers } from './table-from-cells.ts'
@@ -35,7 +35,7 @@ class Placed {
 }
 function formatsIn({ values, formats }: Run, before: string | undefined): Formats {
   const said = formatsOf(values, formats)
-  return said.format !== undefined && said.format !== 'General' ? said : { format: before === undefined || before === 'General' || !values.some((v) => typeof v === 'number') ? before : niceFormat(values), formats: undefined }
+  return said.format !== undefined ? said : { format: values.some((v) => typeof v === 'number') ? 'General' : before, formats: undefined }
 }
 class Moved {
   readonly keys: readonly number[]
@@ -154,7 +154,7 @@ export function withCells(chart: Chart, cells: CellsAt, house: House, opening = 
       const groups = each(plot.groups, (g) => ({ ...g, series: each(g.series, line) }))
       if (own !== undefined && (finance?.kind === 'bridge' || finance?.kind === 'football_field')) {
         const totals = finance.kind === 'bridge' ? { ...finance, totals: finance.totals.flatMap((k) => moved.key(k) ?? []) } : finance, kept: ChartSpec = { ...next, finance: totals, plot: { ...plot, rows: { ...rows, keys: rows.keys.map((k) => moved.key(k) ?? -1 - k) }, groups } }
-        return done(financeAgain(kept, totals, { kind: 'table', labels, series: own.map((d, i) => ({ values: moved.data(d, runs[i]) })), keys: moved.keys, nextRow: next.nextRow }, house, spec.source))
+        return done(financeAgain(kept, totals, { kind: 'table', labels, series: own.map((d, i) => ({ values: withNiceFormat(moved.data(d, runs[i])) })), keys: moved.keys, nextRow: next.nextRow }, house, spec.source))
       }
       const growth = finance?.kind === 'growth' ? ends({ ...finance, fromRow: moved.key(finance.fromRow) ?? -1, toRow: moved.key(finance.toRow) ?? -1 }, { ...rows, keys: rows.keys.map((k) => moved.key(k) ?? -1) }, now) : finance
       return done(settled({ ...next, finance: growth, plot: { ...plot, rows: now, groups } }))

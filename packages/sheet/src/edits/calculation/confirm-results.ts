@@ -1,4 +1,4 @@
-import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, UserText, type NonEmpty, type Touch } from '@office/core'
+import { defineEdit, isRefusal, listOf, placeFrom, record, refuse, type NonEmpty, type Touch } from '@office/core'
 import { signedNote, Source } from '@office/draw'
 import { z } from 'zod'
 import { calculatorOf } from '../../calculator/calculate.ts'
@@ -8,6 +8,7 @@ import { lastingScalar, words } from '../../changing/lasting.ts'
 import { locate } from '../../changing/where.ts'
 import { spotName } from '../../changing/writing.ts'
 import { sameScalar } from '../../file/cell-values.ts'
+import { shownText } from '../../file/what-leaves.ts'
 import { Scalar, shownValue, type Cell } from '../../model/cell.ts'
 import { ColumnKey, RowKey, SheetId } from '../../model/ids.ts'
 import type { Workbook } from '../../model/open-workbook.ts'
@@ -17,7 +18,7 @@ import { undoable } from '../undo/put-back.ts'
 
 const Confirmed = record({ sheets: listOf(record({ sheet: SheetId, cells: listOf(record({ row: RowKey, column: ColumnKey, value: Scalar })) })), sources: listOf(Source) })
 interface Found { readonly sheet: SheetReader; readonly row: RowKey; readonly column: ColumnKey; readonly cell: Cell }
-const note = UserText.parse('A person said that this number still holds'), isOld = (cell: Cell | undefined): boolean => cell?.result?.state === 'may_be_old' || cell?.result?.state === 'out_of_date'
+const stillHolds = 'that this number still holds', isOld = (cell: Cell | undefined): boolean => cell?.result?.state === 'may_be_old' || cell?.result?.state === 'out_of_date'
 const nameOf = ({ sheet, row, column }: Found): string => spotName(sheet, { row, column }), keyOf = (sheet: string, { row, column }: Pick<Found, 'row' | 'column'>): string => `${sheet}/${row}/${column}`
 const formulasIn = (sheet: SheetReader, spots: Iterable<Pick<Found, 'row' | 'column'>>): readonly Found[] => [...spots].flatMap(({ row, column }) => { const cell = sheet.cell(row, column); return cell?.formula === undefined ? [] : [{ sheet, row, column, cell }] })
 export const confirmResults = defineEdit<WorkbookReader, Workbook>()({
@@ -29,14 +30,14 @@ export const confirmResults = defineEdit<WorkbookReader, Workbook>()({
   stored: Confirmed,
   refuses: ['deleted', 'missing_number', 'not_allowed', 'unconfirmed'],
   resolve: (book, { range, oldIsFine }, context) => {
-    const calculator = calculatorOf(book), found = range === undefined ? undefined : locate(book, range), signature = (f: Found): Source | undefined => signedNote(context, words(placeOfCell(f.sheet.id, f.row, f.column)), note)
+    const calculator = calculatorOf(book), found = range === undefined ? undefined : locate(book, range), signature = (f: Found): Source | undefined => signedNote(context, words(placeOfCell(f.sheet.id, f.row, f.column)), ({ byName, when }) => `${byName} said on ${when.slice(0, 10)} ${stillHolds}`)
     if (isRefusal(found)) return found
     if (calculator === undefined) { context.leaveToServer?.(); return refuse('invalid', 'The numbers are still being calculated. Try again in a moment') }
     const apart = new Set(calculator.onlyExcel().map((at) => keyOf(at.sheet, at))), all = found === undefined ? book.sheets.flatMap((sheet) => formulasIn(sheet, [...sheet.filledRows].flatMap(([row, cells]) => [...cells.keys()].map((column) => ({ row, column }))))) : formulasIn(found.sheet, filledIn(found.sheet, found.box))
-    const missing = found === undefined ? undefined : all.find(({ cell }) => cell.result === undefined || cell.result.state === 'missing'), unsure = all.filter(({ cell }) => isOld(cell)), held = unsure.filter((f) => apart.has(keyOf(f.sheet.id, f))), [first] = held, [worked] = unsure
-    if (missing !== undefined) return refuse('missing_number', `${nameOf(missing)} has no number yet, so nobody can say that it still holds. Calculate it in Excel, or type a number`)
+    const missing = all.find((f) => (f.cell.result === undefined || f.cell.result.state === 'missing') && apart.has(keyOf(f.sheet.id, f))), unsure = all.filter(({ cell }) => isOld(cell)), held = unsure.filter((f) => apart.has(keyOf(f.sheet.id, f))), [first] = held, [worked] = unsure
+    if (first === undefined && missing !== undefined) return refuse('missing_number', `${nameOf(missing)} has no number yet, so nobody can say that it still holds. Calculate it in Excel, or type a number`)
     if (first === undefined) return refuse('invalid', worked === undefined ? 'None of these numbers is old' : `${nameOf(worked)} is worked out from other numbers that may be old. Confirm those, and it is calculated again`)
-    const old = held.map((f) => ({ place: nameOf(f), value: String(shownValue(f.cell) ?? '') }))
+    const old = held.map((f) => ({ place: nameOf(f), value: shownText(shownValue(f.cell)) }))
     if (oldIsFine !== true) return refuse('unconfirmed', `Only a person can say that the number in ${nameOf(first)} still holds. Ask one, and then add "oldIsFine": true`, undefined, old)
     const sources = held.flatMap((f) => signature(f) ?? [])
     if (sources.length < held.length) return refuse('invalid', 'Only a person who is signed in can do this')
@@ -58,7 +59,7 @@ export const confirmResults = defineEdit<WorkbookReader, Workbook>()({
     return [first, ...rest]
   },
   apply: (book, { sheets, sources }) => undoable(book, (to) => {
-    const places = new Set<string>(sources.map((s) => s.at)), before = book.margin.sources.filter((s) => s.note === note && places.has(s.at))
+    const places = new Set<string>(sources.map((s) => s.at)), before = book.margin.sources.filter((s) => s.note?.endsWith(stillHolds) === true && places.has(s.at))
     for (const { sheet, cells } of sheets) to.results(sheet, cells)
     to.sources([...before.map((s) => [s.id, undefined] as const), ...sources.map((s) => [s.id, s] as const)])
   }),

@@ -64,6 +64,7 @@ export class StyleWriter implements RuleLooks {
   readonly #looks: Listed
   readonly #formats: Map<string, number>
   readonly #newFormats: Element[] = []
+  #lastFormat: number
   readonly #before: FileStyles
   readonly #given: readonly CellStyle[]
   readonly #numbers: number[] = []
@@ -79,7 +80,9 @@ export class StyleWriter implements RuleLooks {
     this.#borders = new Listed(borders, borders.map((b) => text(readBorders(b))))
     this.#xfs = new Listed(list('cellXfs', 'xf'), before.styles.map(meaning))
     this.#looks = new Listed(list('dxfs', 'dxf'), before.ruleStyles.map(text))
-    this.#formats = new Map([...formatsIn(tree)].map(([id, code]): readonly [string, number] => [code, id]).reverse())
+    const formats = formatsIn(tree)
+    this.#formats = new Map([...formats].map(([id, code]): readonly [string, number] => [code, id]).reverse())
+    this.#lastFormat = largest(formats.keys(), 163)
   }
   get changed(): boolean { return this.#xfs.items.length > this.#xfs.first || this.#looks.items.length > this.#looks.first }
   readonly number = (n: number): number => {
@@ -97,7 +100,7 @@ export class StyleWriter implements RuleLooks {
   #format(code: string): number {
     const known = this.#formats.get(code)
     if (known !== undefined) return known
-    const id = largest(this.#formats.values(), 163) + 1
+    const id = ++this.#lastFormat
     this.#formats.set(code, id)
     this.#newFormats.push(element('numFmt', { numFmtId: id, formatCode: code }))
     return id

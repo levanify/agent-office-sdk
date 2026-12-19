@@ -1,11 +1,11 @@
-import { dashLengths, shadowBehind, shadowNote, turned, withHeads, type Frame, type Instruction, type Matrix, type Stroke } from '@office/draw'
+import { drawnLine, matrixOf, shadowBehind, shadowNote, strokeOf, turned, uprightWords, type Frame, type Instruction } from '@office/draw'
 import { child, numberAt, type Element } from '@office/ooxml'
 import { mixed } from '../model/colour.ts'
 import { chainOf, lookOf, type Chain } from '../model/inherit.ts'
 import { onSlide, positionIn, type ShapePosition } from '../model/position.ts'
 import { toPoints } from '../model/ids.ts'
 import { fillIn, readFill, type Fill } from '../model/read-fill.ts'
-import { effectsOf, fillOf, lineOf, type Line, type OuterShadow } from '../model/read-look.ts'
+import { effectsOf, fillOf, lineOf, type OuterShadow } from '../model/read-look.ts'
 import { geometryOf } from './geometry.ts'
 import { filled, owned, picture } from './paint-fill.ts'
 import { paintingFor, textAroundFor, type PageWork } from './page-work.ts'
@@ -13,14 +13,6 @@ import { drawnText, grownHeight, hasWords, layReady, readyText, type LaidText, t
 
 export interface DrawnShape { readonly position: ShapePosition; readonly instructions: readonly Instruction[]; readonly text?: LaidText | undefined }
 
-export function matrixOf({ x, y, width, height, rotation, flipH, flipV }: ShapePosition): Matrix {
-  const [c, s, , , e, f] = turned(rotation, x + width / 2, y + height / 2), across = flipH ? -1 : 1, down = flipV ? -1 : 1, left = x + (flipH ? width : 0), top = y + (flipV ? height : 0)
-  return [c * across, s * across, -s * down, c * down, c * left - s * top + e, s * left + c * top + f]
-}
-export function strokeOf({ ink, width, dash, ownDash, cap, join }: Line): Stroke {
-  const thick = Math.max(width, 0.25), dashes = ownDash === undefined ? dashLengths(dash, thick) : ownDash.length === 0 ? undefined : ownDash.map((n) => n * thick)
-  return { colour: ink.colour, width: thick, cap, join, ...(dashes === undefined ? {} : { dash: dashes }), ...(ink.opacity === 1 ? {} : { opacity: ink.opacity }) }
-}
 interface Outline { readonly path: string; readonly filled: boolean; readonly line: number }
 function shadowOf(shadow: OuterShadow, outlines: readonly Outline[], position: ShapePosition): readonly Instruction[] {
   const { ink, blur, distance, angle, turns } = shadow, matrix = matrixOf(position), still = !turns
@@ -37,10 +29,6 @@ export function groupFill(groups: readonly Element[], { palette }: PageWork): Fi
   return undefined
 }
 
-export function placeText(frame: Frame, { flipH, flipV, x, y, width, height, rotation }: ShapePosition, turn: number): { readonly frame: Frame; readonly matrix: Matrix } {
-  const mirrored = flipH !== flipV, placed = { ...frame, x: mirrored ? width - frame.x - frame.width : frame.x }
-  return { frame: placed, matrix: matrixOf({ x, y, width, height, rotation: rotation + turn + (flipV ? 180 : 0), flipH: false, flipV: false }) }
-}
 function ownTextFrame(shape: Element, position: ShapePosition): Frame | undefined {
   const own = child(shape, 'p:txXfrm'), from = child(own, 'a:off'), size = child(own, 'a:ext'), at = child(child(lookOf(shape), 'a:xfrm'), 'a:off')
   if (own === undefined || position.rotation !== 0) return undefined
@@ -73,13 +61,10 @@ export function drawShape({ shape, groups, of }: ShapeAsk, work: PageWork): Draw
   const own = shape.name === 'p:pic' ? child(shape, 'p:blipFill') : undefined, photo = own === undefined ? undefined : readFill(own, work.palette)
   for (const part of geometry.paths) {
     if (part.path === '') continue
-    const closed = part.fill !== 'none', stroke = line === undefined || !part.stroke ? undefined : strokeOf(line), headed = stroke === undefined ? undefined : withHeads(part.path, stroke.width, line?.start, line?.end)
+    const closed = part.fill !== 'none', stroke = line === undefined || !part.stroke ? undefined : strokeOf(line, line.ink)
     if (closed) inside.push(...filled(part.path, frame, shaded(fill, part.fill), rotation, painting))
     if (closed && photo?.kind === 'picture') inside.push(...picture(photo, preset === 'rect' ? undefined : part.path, frame, painting))
-    if (stroke !== undefined && headed !== undefined) {
-      inside.push({ kind: 'path', path: headed.path, stroke, ...owned(of) })
-      for (const head of headed.heads) inside.push({ kind: 'path', path: head.path, ...(head.filled ? { fill: { kind: 'solid', colour: stroke.colour, ...(stroke.opacity === undefined ? {} : { opacity: stroke.opacity }) } } : { stroke: { ...stroke, dash: [] } }), ...owned(of) })
-    }
+    if (stroke !== undefined && line !== undefined) inside.push(...drawnLine(part.path, stroke, line, owned(of)))
     if ((closed && (fill.kind !== 'none' || photo !== undefined)) || stroke !== undefined) outlines.push({ path: part.path, filled: closed && (fill.kind !== 'none' || photo !== undefined), line: stroke?.width ?? 0 })
   }
   const out: Instruction[] = []
@@ -91,6 +76,6 @@ export function drawShape({ shape, groups, of }: ShapeAsk, work: PageWork): Draw
   return { position, instructions: out, text: laid }
 }
 function layText(ready: ReadyText, textFrame: Frame, position: ShapePosition, work: PageWork, of: string): LaidText {
-  const { frame, matrix } = placeText(textFrame, position, ready.settings.rotation)
+  const { frame, matrix } = uprightWords(textFrame, position, ready.settings.rotation)
   return layReady(ready, frame, matrix, { cache: work.cache, text: textAroundFor(work, of) })
 }

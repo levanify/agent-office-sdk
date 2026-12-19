@@ -37,9 +37,9 @@ export async function savedParts(who: Caller, id: string): Promise<ReadonlyMap<s
   const files = unpackFiles(await bytesAt(await who.do('download', { id, format: 'office' })))
   return new Map([...files].filter(([path]) => /\.(xml|rels)$/.test(path)).map(([path, bytes]) => [path, textOfBytes(bytes)]))
 }
-const byChance: readonly RegExp[] = [/(?<=slide-|chart-|notes-|master-|layout-|footer|header|_Toc)[A-Za-z0-9]{20,22}(?:-\d+)?/g, /\b(?<=(?:id|spid|shapeId|idx)=")\d{5,10}(?=")/g, /(?<=\[")\d{5,10}(?=",")/g, /\br[0-9a-z]{11,16}(?=")/g, /(?<=")[0-9A-F]{8}(?=")/g]
+const byChance: readonly RegExp[] = [/(?<=slide-|chart-|notes-|master-|layout-|theme-|workbook-|rIdChart|footer|header|_Toc)[A-Za-z0-9]{20,22}(?:-\d+)?/g, /\b(?<=(?:id|spid|shapeId|idx)=")\d{5,10}(?=")/g, /(?<=\[")\d{5,10}(?=",")/g, /\br[0-9a-z]{11,16}(?=")/g, /(?<=")[0-9A-F]{8}(?=")/g, /(?<=val=")\d{8,10}(?=")/g]
 const unnamed = (text: string): string => byChance.reduce((all, pattern) => all.replace(pattern, 'x'), text)
-const listed = (path: string, text: string): string => (/\.rels$|^\[Content_Types\]/.test(path) ? text.replace(/ Id="[^"]*"/g, '').split(/(?=<(?:Relationship|Override|Default) )/).toSorted().join('') : text)
+const listed = (path: string, text: string): string => (/\.rels$|^\[Content_Types\]/.test(path) ? text.replace(/ Id="[^"]*"/g, '').split(/(?=<(?:Relationship|Override|Default) )/).toSorted().join('') : path === 'customXml/item1.xml' ? text.replace(/\b[a-z]_[A-Za-z0-9]{20,}/g, 'x').split(/(?=\{"id")/).map((part) => part.replace(/[,\]}].{0,3}$/, '')).toSorted().join('') : text)
 const withoutChance = ([path, text]: readonly [string, string]): string => `${unnamed(path)} ${listed(path, unnamed(text))}`
 export async function stateOf(who: Caller, id: string, type: string): Promise<unknown> {
   const outline = await who.do('fetch', { id, what: 'outline' })

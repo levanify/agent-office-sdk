@@ -1,5 +1,5 @@
 import { attribute, element, everyElement, mapElements, readXml, withAttributes, withChildren, type Element } from '@office/ooxml'
-import type { Anchor, Drawing } from '../model/sheet-parts.ts'
+import { isLoose, type Anchor, type Drawing } from '../model/sheet-parts.ts'
 import type { View } from './places.ts'
 import { anchorIn, anchorNames } from './read-drawings.ts'
 import { declaring, joined, slicesOf, sliceOf, type Slice } from './xml-slices.ts'
@@ -20,7 +20,7 @@ export function placedAnchor(anchor: Anchor, { sheet }: View): PlacedAnchor | un
 const corner = (name: string, c: Placed): Element => element(name, {}, [element('xdr:col', {}, [whole(c.column)]), element('xdr:colOff', {}, [whole(c.right)]), element('xdr:row', {}, [whole(c.row)]), element('xdr:rowOff', {}, [whole(c.down)])])
 function anchored(old: Element, at: PlacedAnchor): Element {
   const places: ReadonlySet<string> = new Set(['xdr:from', 'xdr:to', 'xdr:ext', 'xdr:pos']), inside = old.children.filter((c) => typeof c !== 'string' && !places.has(c.name)), size = element('xdr:ext', { cx: whole(at.width ?? 0), cy: whole(at.height ?? 0) })
-  if (old.name === 'xdr:absoluteAnchor' && at.to === undefined && at.from.row === 0 && at.from.column === 0) return withChildren(old, [element('xdr:pos', { x: whole(at.from.right), y: whole(at.from.down) }), size, ...inside])
+  if (isLoose(at) && at.from.row === 0 && at.from.column === 0) return withChildren(element('xdr:absoluteAnchor'), [element('xdr:pos', { x: whole(at.from.right), y: whole(at.from.down) }), size, ...inside])
   if (at.to === undefined) return { name: 'xdr:oneCellAnchor', attributes: {}, children: [corner('xdr:from', at.from), size, ...inside] }
   const { editAs: _before, ...attributes } = old.attributes, edit = at.follows === 'both' ? undefined : at.follows === 'place' ? 'oneCell' : 'absolute'
   return { ...withAttributes({ name: 'xdr:twoCellAnchor', attributes, children: [] }, { editAs: edit }), children: [corner('xdr:from', at.from), corner('xdr:to', at.to), ...inside] }

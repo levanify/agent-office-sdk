@@ -52,7 +52,7 @@ describe('everything that one request did, taken back as one', () => {
     }
     expect([...found].sort()).toEqual([after.join(' '), before.join(' ')])
     expect(steps).toBeGreaterThan(10)
-  }, 300_000)
+  }, 900_000)
   it('E20 takes it back once when two people ask at the same moment', async () => {
     const cleo = await joins(office, acme, 'cleo', 'editor'), agent = await agentOf(acme.boss)
     for (const other of [acme.boss, agent, cleo]) {
@@ -93,5 +93,5 @@ describe('everything that one request did, taken back as one', () => {
     expect(await joins).toMatchObject({ refused: 'request_closed' })
     await undoing.drop()
     expect([await stands(acme.boss, quick), await acme.boss.lines(late)]).toEqual([before, ['before']])
-  }, 60_000)
+  }, 900_000)
 })

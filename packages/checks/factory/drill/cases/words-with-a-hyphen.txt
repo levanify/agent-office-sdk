@@ -1,0 +1,6 @@
+import { expect, it } from 'vitest'
+import { compareText } from './letters.ts'
+
+it('N04 sorts words with a hyphen among the others, as Excel does', () => {
+  expect(['cozy', 'co-op', 'coop', 'con'].sort(compareText)).toEqual(['con', 'coop', 'co-op', 'cozy'])
+})

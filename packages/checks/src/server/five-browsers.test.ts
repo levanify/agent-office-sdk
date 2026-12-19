@@ -36,9 +36,16 @@ describe('several people, real connections and two servers', () => {
     const people = await FolderPeople.start()
     try { expect((await people.run(turns(1), 25)).wrong).toBeUndefined() } finally { await people.close() }
   }, 900_000)
-  it('E09 merges all of a draft over two files or nothing, when the server stops in the middle', async () => {
+  it('E09 merges all of a draft over two files or nothing, when the server stops in the middle or just after the last step', async () => {
     const all = await MergeStops.start(), wrong: string[] = [], left = new Set<string>()
-    try { for (const sent of [0, 8, 16, 24, 32, 40, 48, 64, 90]) { const one = await all.stops(sent, 'nothing'); left.add(one.left); if (one.wrong !== undefined) wrong.push(one.wrong) } } finally { await all.close() }
+    try {
+      const { messages } = await all.stops(Number.MAX_SAFE_INTEGER)
+      for (const [sent, last] of [[0, 'is cut'], [messages >> 2, 'is cut'], [messages >> 1, 'is cut'], ...[4, 3, 2, 1].flatMap((back) => [[messages - back, 'is cut'], [messages - back, 'goes, and nothing comes back']] as const)] as const) {
+        const one = await all.stops(sent, 'nothing', 'nothing', last)
+        left.add(one.left)
+        if (one.wrong !== undefined) wrong.push(one.wrong)
+      }
+    } finally { await all.close() }
     expect([wrong, left.size]).toEqual([[], 2])
   }, 900_000)
 })

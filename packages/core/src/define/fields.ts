@@ -54,7 +54,7 @@ export const staleNumbers = {
 }
 
 export const dependents = giving({
-  files: z.array(giving({ id, title: z.string(), type, revision: z.int(), numbers: z.int().describe('How many of its linked numbers are not current') })).max(20), todo: z.string(),
+  files: z.array(giving({ id, title: z.string(), type, revision: z.int(), numbers: z.int().describe('How many of its linked numbers are not current') })).max(500), more: z.int().optional().describe('How many more files there are. Read this file with what: "dependents" to get them all'), todo: z.string(),
 }).optional().describe('Other files that show numbers which are different now, and how to bring them up to date')
 
 export const told = {

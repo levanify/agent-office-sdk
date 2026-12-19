@@ -67,7 +67,7 @@ export function formulaFrom(book: WorkbookReader, text: string, at: FormulaPlace
   if (isRefusal(plain)) return plain
   if (sheet === undefined) return refuse('deleted', 'That sheet is not there any more')
   const row = at.row === undefined ? undefined : sheet.rows.positionOf(at.row), column = at.column === undefined ? undefined : sheet.columns.positionOf(at.column)
-  const formula = readFormula(plain, { book: seen, sheet, ...(row === undefined ? {} : { row }), ...(column === undefined ? {} : { column }) })
+  const formula = readFormula(plain, { book: seen, sheet, typed: true, ...(row === undefined ? {} : { row }), ...(column === undefined ? {} : { column }) })
   const unknown = isRefusal(formula) ? undefined : unknownSheet(formula, seen)
   if (unknown !== undefined) return refuse('invalid', `The formula ${text} names the sheet "${unknown}", which is not there. The sheets are: ${seen.sheets.map((s) => s.name).join(', ')}`)
   if (isRefusal(formula)) return formula

@@ -98,7 +98,8 @@ Eleven edits put content into cells: `setCells`, `fillCells`, `copyCells`, `move
 | Is a heading of a table | It becomes text, two equal headings get a number, and formulas that use the name follow |
 | Holds a linked number, or a source | Refused, unless the same call names where the new number comes from, with a `citeSource` or `linkTo` behind the edit, or the edit says that the link may go with `linksMayGo`. One rule for every edit that writes, also in decks and documents |
 | Is locked on a protected sheet | Refused as `not_allowed` |
-| Would get a formula that we cannot calculate | Refused, also when it is copied or filled. The message says which function |
+| Would get a formula that we cannot calculate: a function, a name or a table that nobody knows, another workbook, or an answer that only Excel has | Refused, also when it is copied or filled. The message says which one. What the same request makes later, such as the name, counts as there. A file that arrives with such a formula keeps it |
+| Would get the result of another cell as a plain value, such as a copied sensitivity table or a part of a spilled result | Refused when that result is missing. When it is out of date or may be old, refused until a person has confirmed it with `oldIsFine` |
 
 Excel makes each of them in step 3, and it decides where this table is wrong. Typing into a spilled result is tested in real Excel before anything is built on it: unit 1.4 writes the refusals, and 1.11 the cases with results that spill.
 
@@ -116,7 +117,7 @@ Excel makes each of them in step 3, and it decides where this table is wrong. Ty
 | `linkTo` | Place, source cells, format | The source is missing. It is out of date or may be old and that is not confirmed. It is a draft, or cannot be opened. If some readers cannot open the source, an agent waits for a person | L01, L02, P10 |
 | `updateLinks` | Links, or all. The reply has the old and the new value of each number that changed, and only of those | The person cannot open a source they named. With "all", those are skipped and listed. If some readers cannot open the source, an agent waits for a person, as for `linkTo` | L03, L04, L10 |
 | `removeLink` | Link. The number stays as plain text | The number is missing: somebody types a real one, or removes the text as well. It is out of date or may be old, and a person has not confirmed it. An agent waits for one. The trace then says that it was [typed from an unconfirmed result](implementation-plan.md#where-a-state-must-not-get-lost) | L01, F11 |
-| `citeSource` | Place, then a file and page, a web address, or a note saying why. Quote | The page does not exist, or the person cannot open the file | L05, L06, L09 |
+| `citeSource` | Place, then a file and page, a web address, or a note saying why. Quote: for a web address, its words, because we never open it | The page does not exist, or the person cannot open the file | L05, L06, L09 |
 | `removeSource` | Place | | L05 |
 
 ## Edits shared by two or more types

@@ -5,8 +5,8 @@ import type { Cell } from '../model/cell.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { columnPixels } from '../model/column-width.ts'
 import { CellLooks } from './cell-looks.ts'
-import { ChartPictures } from './chart-pictures.ts'
-import { chartPicture } from './drawings.ts'
+import { drawnObject } from './drawings.ts'
+import { DrawnObjects } from './drawn-objects.ts'
 import { CellPictures } from './cell-pictures.ts'
 import { PictureLooks } from './picture-looks.ts'
 import { Dress } from './dress.ts'
@@ -21,7 +21,7 @@ export class SheetMetrics {
   readonly looks: CellLooks
   readonly dress: Dress
   readonly pictures: CellPictures
-  readonly charts = new ChartPictures((drawing, frame) => chartPicture(drawing, frame, this))
+  readonly objects = new DrawnObjects((drawing, frame) => drawnObject(drawing, frame, this))
   readonly pictureLooks = new PictureLooks()
   readonly digit: number
   readonly #answers: FormulaAnswers
@@ -47,7 +47,7 @@ export class SheetMetrics {
   get merges(): Merges { return this.#merges }
   readonly changed = (what: 'cells' | 'sizes' | 'everything' = 'everything'): void => {
     this.looks.changed()
-    this.charts.changed()
+    this.objects.changed()
     this.#answers.changed()
     this.dress.changed()
     this.pictures.changed(what === 'everything')

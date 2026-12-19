@@ -28,8 +28,9 @@ export class Servers {
   readonly offices: readonly [Office, Office]
   readonly people: readonly Caller[]
   readonly company: Company
-  readonly reported: string[]
-  private constructor(place: Place, offices: readonly [Office, Office], acme: Company, people: readonly Caller[], reported: string[]) { this.place = place; this.offices = offices; this.company = acme; this.people = people; this.reported = reported }
+  readonly #reported: readonly string[]
+  private constructor(place: Place, offices: readonly [Office, Office], acme: Company, people: readonly Caller[], reported: readonly string[]) { this.place = place; this.offices = offices; this.company = acme; this.people = people; this.#reported = reported }
+  get reported(): readonly string[] { return this.#reported }
   static async start(): Promise<Servers> {
     const place = await makePlace(), types = await joinedTypes(new URL('../../../draw/fonts/', import.meta.url)), reported: string[] = []
     const opens = (server: string): Office => openOffice(place, { types, server, report: (error) => { reported.push(error instanceof Error ? error.stack ?? error.message : JSON.stringify(error)) } }), offices = [opens('one'), opens('two')] as const, acme = await company(offices[0], 'acme'), people: Caller[] = [acme.boss]
@@ -46,27 +47,35 @@ async function begins(servers: Servers, { kind, file }: Pick<Played<never, never
 
 export interface Found { readonly wrong: string | undefined; readonly counts: { readonly lost: number; readonly saved: number } }
 export interface LiveSettings { readonly seed: number; readonly people?: number; readonly planned?: (person: number) => Planned }
+class Outside {
+  #owner: 0 | 1 = 0
+  #faults: Faults = noFaults
+  get owner(): 0 | 1 { return this.#owner }
+  get faults(): Faults { return this.#faults }
+  changesHands(): void { this.#owner = this.#owner === 0 ? 1 : 0 }
+  readonly becomes = (faults: Faults): void => { this.#faults = faults }
+}
 export class LiveFile<Reader extends HasMargin, Writer extends Reader> {
   readonly id: string
   readonly tabs: readonly Tab<Reader, Writer>[]
-  readonly state: { owner: number; faults: Faults }
+  readonly outside: Outside
   readonly #servers: Servers
   readonly #played: Played<Reader, Writer>
   readonly #before: number
-  private constructor(servers: Servers, played: Played<Reader, Writer>, id: string, tabs: readonly Tab<Reader, Writer>[], state: { owner: number; faults: Faults }) { this.#servers = servers; this.#played = played; this.id = id; this.tabs = tabs; this.state = state; this.#before = servers.reported.length }
-  static async open<Reader extends HasMargin, Writer extends Reader>(servers: Servers, played: Played<Reader, Writer>, { seed, people = servers.people.length, planned }: LiveSettings): Promise<LiveFile<Reader, Writer>> {
-    const id = await begins(servers, played), state = { owner: 0, faults: noFaults }, tabs: Tab<Reader, Writer>[] = []
+  private constructor(servers: Servers, played: Played<Reader, Writer>, id: string, tabs: readonly Tab<Reader, Writer>[], outside: Outside) { this.#servers = servers; this.#played = played; this.id = id; this.tabs = tabs; this.outside = outside; this.#before = servers.reported.length }
+  static readonly open = async <Reader extends HasMargin, Writer extends Reader>(servers: Servers, played: Played<Reader, Writer>, { seed, people = servers.people.length, planned }: LiveSettings): Promise<LiveFile<Reader, Writer>> => {
+    const id = await begins(servers, played), outside = new Outside(), tabs: Tab<Reader, Writer>[] = []
     for (const [i, person] of servers.people.slice(0, people).entries()) {
-      const door = new FaultyDoor(person.key, seed * 31 + i, () => servers.offices[state.owner % 2 === 0 ? 0 : 1], () => state.faults, planned?.(i)), life = new Lifetime(), calls = new Calls(door, life, nothing), name = names[i - 1] ?? 'boss'
+      const door = new FaultyDoor(person.key, seed * 31 + i, () => servers.offices[outside.owner], () => outside.faults, planned?.(i)), life = new Lifetime(), calls = new Calls(door, life, nothing), name = names[i - 1] ?? 'boss'
       const wire = new Wire(door, calls, async () => z.object({ ticket: z.string() }).parse(JSON.parse(await (await calls.send({ method: 'POST', path: '/v1/ticket', body: '{}' })).text())).ticket)
       const { person: { id: who, name: called } } = Signed.parse(JSON.parse(await (await calls.send({ method: 'GET', path: '/v1/me' })).text()))
       tabs.push({ name, door, life, calls, open: new FileConnection<Reader, Writer>({ type: played.type, wire, id, kind: played.kind, snapshot: await wire.snapshot(id), me: { id: who, name: called, colour: '#1f5eff', connection: name }, serverDoes: undefined, toReview: nothing, toApprove: nothing, openFile: nothing, othersChanged: nothing, placed: nothing, titled: nothing, mayLess: nothing, endedFor: nothing, onlyReads: () => false, stopped: nothing, kept: [] }) })
     }
-    return new LiveFile(servers, played, id, tabs, state)
+    return new LiveFile(servers, played, id, tabs, outside)
   }
-  get where(): Office { return this.#servers.offices[this.state.owner % 2 === 0 ? 0 : 1] }
+  get where(): Office { return this.#servers.offices[this.outside.owner] }
   close(): void { for (const { open, life } of this.tabs) { open.close(); life.close() } }
-  async moves(): Promise<void> { await this.#servers.place.database.ask("update artifact set server_until = now() - interval '1 second' where id = $1", [this.id]); this.state.owner++ }
+  async moves(): Promise<void> { await this.#servers.place.database.ask("update artifact set server_until = now() - interval '1 second' where id = $1", [this.id]); this.outside.changesHands(); for (const { door } of this.tabs) door.cut() }
   #restless(): readonly string[] { return this.tabs.flatMap(({ name, open }) => { const { line, waiting, unfinished, toAsk, ended } = open.view(); return line === 'connected' && waiting === 0 && unfinished === toAsk.length && ended === undefined ? [] : [`${name}: ${line}, ${waiting} waiting, ${unfinished} unfinished, ${ended ?? 'open'}`] }) }
   async settles(): Promise<{ readonly revision: number; readonly wrong: string | undefined }> {
     for (const from = Date.now(); ;) {
@@ -78,7 +87,7 @@ export class LiveFile<Reader extends HasMargin, Writer extends Reader> {
   }
   async finds(): Promise<Found> {
     const { tabs } = this, played = this.#played, { reported } = this.#servers, counts = { lost: 0, saved: 0 }, says = (wrong: string | undefined): Found => ({ wrong, counts })
-    this.state.faults = noFaults
+    this.outside.becomes(noFaults)
     const { revision, wrong } = await this.settles()
     if (wrong !== undefined) return says(wrong)
     const rows = (await this.#servers.place.database.ask('select change_id, connection, revision from change where artifact_id = $1 order by revision', [this.id])).map((row) => Saved.parse(row)), saved = new Set(rows.map((r) => r.change_id)), [first] = tabs

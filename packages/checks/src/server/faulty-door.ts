@@ -1,3 +1,4 @@
+import { scheduler } from 'node:timers/promises'
 import { connectionHeader } from '@office/core'
 import type { Office } from '@office/server'
 import type { Answered, Door, Heard, Line } from '../../../react/src/connection/door.ts'
@@ -9,7 +10,7 @@ export type Fault = 'lost' | 'doubled' | 'cut'
 export type Way = 'up' | 'down'
 export type Planned = (way: Way) => Fault | undefined
 export const noFaults: Faults = { lost: 0, doubled: 0, cut: 0, delay: 2 }
-export const pause = (milliseconds: number): Promise<void> => new Promise((go) => { setTimeout(go, milliseconds) })
+export const pause = (milliseconds: number): Promise<void> => scheduler.wait(milliseconds)
 const sentChange = /"kind":"change".*?"changeId":"([^"]+)"/, asked = /"changeId":"([^"]+)"/
 class FaultyLine {
   readonly #heard: Heard

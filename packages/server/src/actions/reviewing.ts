@@ -65,7 +65,7 @@ async function numbersBetween(work: Work, parts: readonly Part[], going: Readonl
     for (const { main, branch } of parts) {
       const file = main.row.id, sides = { main: main.held, branch: branch.held }, inside = linksInside(sides, files), now = await zonedNow(work, main.row.workspace_id), settle = { now, fresh: 'no' } as const, context = contextFor(work, main.role, now, new Map(), { file: () => undefined, upload: () => undefined, trail: (source) => trails.get(source.row.id) })
       const newest = withNewest(main.held, going.get(file) ?? [], inside, context, settle), asked = askedIn(main, branch.draft?.began_at ?? 0, choicesOf(kept, file))
-      for (const other of withRest('numbers', otherNumbers(sides, inside, newest.shown))) asked.put(other)
+      for (const other of withRest('numbers', otherNumbers(sides, inside, newest))) asked.put(other)
       found.push(...asked.items().map((item) => ({ file, item })))
       shown.set(file, newest.shown)
       const made = newest.edits.length === 0 ? undefined : main.held.file.accept(newest.edits, settle, {}, 'undo')

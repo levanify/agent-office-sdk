@@ -10,16 +10,18 @@ const properties: readonly May[] = [{ part: /^docProps\/core\.xml$/, element: /^
 const sheet = /^xl\/worksheets\/[^/]+\.xml$/, aCell: readonly May[] = [...signature, ...properties,
   { part: sheet, element: /^worksheet\/sheetData\/row$/, what: /^added$/ }, { part: sheet, element: /^worksheet\/sheetData\/row\/c$/, what: /^added$/ },
 ]
-const run = /\/p\/(?:(?:hyperlink|ins|sdt|sdtContent|smartTag|fldSimple)\/)*r(?:\/(?:t|rPr))?$/
+const inWord: readonly May[] = [...signature, { part: /^docProps\/core\.xml$/, element: /^coreProperties\/modified$/ }, { part: /^word\/comments\.xml$/, element: /^comments\/comment$/, what: /^moved$/ }, { part: /^word\/media\//, element: /^$/, what: /^part gone$/ }, { part: /^word\/_rels\/document\.xml\.rels$/, element: /^Relationships\/image$/, what: /^gone$/ }]
+const marks: May = { part: story, element: /\/p\/(?:bookmark|commentRange)(?:Start|End)$/, what: /^moved$/, inOne: 'p' }, contents: May = { part: story, element: /\/p\/hyperlink\/r(?:\/(?:fldChar|t))?$/ }
+const run = /\/p\/(?:(?:hyperlink|ins|sdt|sdtContent|smartTag|fldSimple)\/)*r(?:\/(?:t|rPr|rPr\/rFonts|commentReference))?$/
 export const mayChange: Readonly<Record<Touching, readonly May[]>> = {
-  'nothing': [],
-  'a typed cell': [...aCell, { part: /^xl\/sharedStrings\.xml$/, element: /^$/, what: /^part added$/ }, { part: /^xl\/_rels\/workbook\.xml\.rels$/, element: /^Relationships\/sharedStrings$/, what: /^added$/ }, { part: /^xl\/sharedStrings\.xml$/, element: /^sst$/, what: /^attribute (?:count|uniqueCount)$/ }, { part: /^xl\/sharedStrings\.xml$/, element: /^sst\/si$/, what: /^added$/ }],
-  'the look of a cell': [...aCell, { part: /^xl\/styles\.xml$/, element: /^styleSheet\/(?:numFmts|fonts|fills|borders|cellXfs)$/, what: /^(?:added|attribute count)$/ }, { part: /^xl\/styles\.xml$/, element: /^styleSheet\/(?:numFmts\/numFmt|fonts\/font|fills\/fill|borders\/border|cellXfs\/xf)$/, what: /^added$/ }],
+  'nothing': [{ part: /^word\/comments\.xml$/, element: /^comments\/comment$/, what: /^moved$/ }],
+  'a typed cell': [...aCell, { part: /^xl\/tables\/[^/]+\.xml$/, element: /^table(?:\/autoFilter)?$/, what: /^attribute ref$/ }, { part: /^xl\/sharedStrings\.xml$/, element: /^$/, what: /^part added$/ }, { part: /^xl\/_rels\/workbook\.xml\.rels$/, element: /^Relationships\/sharedStrings$/, what: /^added$/ }, { part: /^xl\/sharedStrings\.xml$/, element: /^sst$/, what: /^attribute (?:count|uniqueCount)$/ }, { part: /^xl\/sharedStrings\.xml$/, element: /^sst\/si$/, what: /^added$/ }],
+  'the look of a cell': [...aCell, { part: /^xl\/styles\.xml$/, element: /^$/, what: /^part added$/ }, { part: /^xl\/_rels\/workbook\.xml\.rels$/, element: /^Relationships\/styles$/, what: /^added$/ }, { part: /^xl\/styles\.xml$/, element: /^styleSheet\/(?:numFmts|fonts|fills|borders|cellXfs)$/, what: /^(?:added|attribute count)$/ }, { part: /^xl\/styles\.xml$/, element: /^styleSheet\/(?:numFmts\/numFmt|fonts\/font|fills\/fill|borders\/border|cellXfs\/xf)$/, what: /^added$/ }],
   'a new sheet': [...signature, ...properties, { part: /^xl\/worksheets\/[^/]+\.xml$/, element: /^$/, what: /^part added$/ }, { part: /^xl\/_rels\/workbook\.xml\.rels$/, element: /^Relationships\/worksheet$/, what: /^added$/ }, { part: /^xl\/workbook\.xml$/, element: /^workbook\/sheets\/sheet$/, what: /^added$/ }],
   'the words of a shape': [...inDeck, { part: slide, element: /\/txBody\/p(?:\/(?:r|br)(?:\/t)?)?$/, inOne: 'sp' }, { part: slide, element: /\/sp\/spPr\/xfrm\/(?:ext|off)$/, what: /^attribute c?[xy]$/, inOne: 'sp' }, fitted],
-  'the place of a shape': [...inDeck, { part: slide, element: /\/(?:sp|pic|graphicFrame|grpSp)\/(?:(?:spPr|grpSpPr)\/)?xfrm(?:\/off)?$/, what: /^(?:added|attribute [xy])$/ }, fitted],
+  'the place of a shape': [...inDeck, { part: slide, element: /\/(?:sp|pic|graphicFrame|grpSp)\/(?:(?:spPr|grpSpPr)\/)?xfrm(?:\/off)?$/, what: /^(?:added|attribute [xy])$/ }, { part: slide, element: /\/cxnSp\/spPr\/xfrm(?:\/(?:off|ext))?$/, what: /^attribute (?:c?[xy]|flip[HV])$/ }, fitted],
   'a new slide': [...inDeck, { part: /^ppt\/slides\/(?:_rels\/)?[^/]+$|^customXml\/(?:_rels\/)?[^/]+$/, element: /^/, what: /^part added$/ }, { part: /^ppt\/_rels\/presentation\.xml\.rels$/, element: /^Relationships\/(?:slide|customXml)$/, what: /^added$/ }, { part: /^ppt\/presentation\.xml$/, element: /\/sldIdLst(?:\/sldId)?$/, what: /^added$/ }],
-  'the words of a paragraph': [...signature, { part: story, element: run, inOne: 'p' }],
-  'the look of words': [...signature, { part: story, element: run, inOne: 'p' }, { part: story, element: /\/p\/(?:pPr|(?:.*\/)?rPr)(?:\/(?:rPr|b|bCs))*$/, what: /^(?:added|attribute val)$/, inOne: 'p' }],
-  'a new paragraph': [...signature, { part: story, element: /\/body\/p$/, what: /^(?:added|attribute rsid\w*)$/ }, { part: story, element: /\/body\/p\/r$/, what: /^added$/ }],
+  'the words of a paragraph': [...inWord, marks, contents, { part: story, element: run, inOne: 'p' }],
+  'the look of words': [...inWord, marks, contents, { part: story, element: run, inOne: 'p' }, { part: story, element: /\/p\/(?:pPr|(?:.*\/)?rPr)(?:\/(?:rPr|b|bCs))*$/, what: /^(?:added|attribute val)$/, inOne: 'p' }],
+  'a new paragraph': [...inWord, { part: story, element: /\/body\/p$/, what: /^(?:added|attribute rsid\w*)$/ }, { part: story, element: /\/body\/p\/r$/, what: /^added$/ }],
 }

@@ -7,7 +7,7 @@ import { HostLine } from '../host/host-line.ts'
 import { Sight } from '../host/sight.ts'
 import { viewing, type Viewing, type ViewingEvent } from '../states/viewing.ts'
 import { FileCalls } from './file-calls.ts'
-import { lookFrom, OpenReply } from './look-forms.ts'
+import { isAsOld, lookFrom, oldIn, OpenReply } from './look-forms.ts'
 import { waitFor } from './pace.ts'
 import { Sending } from './sending.ts'
 import { standing } from './edits-typed.ts'
@@ -118,6 +118,7 @@ export class ChatSession {
     if (round !== this.#round) return this.#newest
     this.#asking = false
     if (told.kind === 'refused' && closed.includes(told.code)) { this.#round++; this.#say(this.now.view().viewing.stage.kind === 'shown' ? words.gone : told.message, false); return false }
+    if (told.kind === 'done' && told.reply.view === undefined && stage.kind === 'shown' && !isAsOld(stage.look.old, oldIn(told.reply))) return this.#lookNow(place, 'fresh')
     const isSame = told.kind === 'done' && told.reply.view === undefined
     if (look !== undefined) { this.#place = look.part.place; this.#quiet = why === 'calm' ? 0 : this.#quiet; this.does({ kind: 'shown', look }) } else if (isSame) { this.#quiet++; if (this.now.view().viewing.isBehind) this.does({ kind: 'behind', on: false }) } else this.#missed(told.kind === 'refused' ? told.message : words.unreached)
     this.#stop = this.#life.after(waitFor(this.#quiet), () => { if (this.#sight.isSeen) void this.#look(this.#place, 'calm') })

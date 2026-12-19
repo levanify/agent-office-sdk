@@ -1,6 +1,24 @@
 import type { Explained } from './public-workbooks.ts'
 
+const inOldFiles: readonly Explained[] = [
+  { file: '44861.xls', formula: /./, why: 'Its data cells were filled after Excel saved it, so the results in it are old' },
+  { file: 'StringContinueRecords.xls', formula: /./, why: 'A French Excel saved it. CELL("adresse") is French' },
+  { file: '61116.xls', formula: /^A\+B$/, why: 'The names are labels of columns, which Excel stopped reading with Excel 2007' },
+  { file: '57003.xls', formula: /./, why: 'A German Excel saved it, where the comma stands before decimals' },
+  { file: '29982.xls', formula: /^(?:\(SUM\(C10:C257\)\)|L2\/L3|SUM\(I\d+:I\d+\)\/COUNTIF)/, why: 'Column I goes by today\'s month' },
+  { file: 'external_name.xls', formula: /^IF\(SUM\(/, why: 'The sum is 100 up to the 14th digit, and LibreOffice keeps 15 digits of each input when it converts the file' },
+  { file: 'IrrNpvTestCaseData.xls', formula: /^NPV\(/, why: 'The answer is zero except for what rounding leaves, and LibreOffice keeps 15 digits of the rate' },
+  { file: 'countifExamples.xls', formula: /^COUNTIF\(/, why: 'LibreOffice loses the empty texts in the cells that are counted' },
+  { file: 'ErrPtg.xls', formula: /./, why: 'LibreOffice writes another formula for the broken reference' },
+  { file: '30978-deleted.xls', formula: /./, why: 'LibreOffice writes another formula for the broken reference' },
+  { file: 'IfFunctionTestCaseData.xls', formula: /^IF\([^,]+,,1\)$/, why: 'Open: Excel saved #VALUE! for a choice that is left out, and Microsoft documents 0' },
+  { file: 'IndexFunctionTestCaseData.xls', formula: /^INDEX\(threeByThree,E\d+\)$/, why: 'Open: one index into a block of rows and columns gives #REF! in Excel, and #VALUE! here' },
+  { file: 'LookupFunctionsTestCaseData.xls', formula: /^[VH]LOOKUP\(/, why: 'Open: which error Excel gives for a column number, or a choice of exact, that is a text' },
+  { file: 'testRVA.xls', formula: /^(?:VLOOKUP\(1,PI\(\),1\)|MODE\()/, why: 'Open: VLOOKUP in one number, and for a list of keys' },
+  { file: '31749.xls', formula: /./, why: 'Open: which of two errors a sum shows' },
+]
 export const explained: readonly Explained[] = [
+  ...inOldFiles,
   { file: '47804.xlsx', formula: /^CELL\("width"/, why: 'The width of an empty column follows the digits of Verdana on the Mac that saved it' },
   { file: '61495-test.xlsm', formula: /TEXT\(TEST!A[12],"00[.,]00"\)/, why: 'A German Excel saved it, where the comma stands before the decimals of a number format and the point between thousands' },
   { file: 'FormulaEvalTestData_Copy.xlsx', formula: /^ADDRESS\(2,3,3,TRUE,"\[Book1\]Sheet1"\)$/, why: 'Excel 2007 left out the quotes that Microsoft documents and Excel writes now' },

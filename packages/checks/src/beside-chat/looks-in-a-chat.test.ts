@@ -29,6 +29,7 @@ describe('how a file looks inside a chat app', () => {
       await shown.firstPicture()
       await expect.poll(() => fits(shown), { timeout: 20_000 }).toEqual({ isWide: true, isTall: true, outside: [] })
       expect(await shown.view.locator('.chat').evaluate((all) => getComputedStyle(all).backgroundColor)).toBe(theme === 'dark' ? 'rgb(27, 30, 36)' : 'rgb(255, 255, 255)')
+      expect(await shown.view.locator('.chat').evaluate((all) => all.getBoundingClientRect().height)).toBeLessThan(650)
       if (pictures !== undefined) await shown.page.screenshot({ path: join(pictures, `${kind}-${width}-${theme}.png`) })
       expect(shown.problems).toEqual([])
       await shown.context.close()
