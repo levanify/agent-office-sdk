@@ -152,3 +152,18 @@ describe('formulas in a file', () => {
     expect(cellAt(opened(saved), 'C1')?.formula?.kind).toBe('dynamic')
   })
 })
+
+it('S04 reads the calculation and spill errors Excel stores behind a fallback value', () => {
+  const ns = 'http://schemas.microsoft.com/office/spreadsheetml/2017/richdata'
+  const relation = (kind: string) => `<Relationship Id="${kind}" Type="http://schemas.microsoft.com/office/2017/06/relationships/${kind}" Target="${kind}.xml"/>`
+  const relations = '<Relationship Id="m" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata" Target="metadata.xml"/>' + relation('rdRichValue') + relation('rdRichValueStructure')
+  const parts = {
+    'xl/metadata.xml': `<metadata xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:rdata="${ns}"><metadataTypes><metadataType name="XLDAPR"/><metadataType name="XLRICHVALUE"/></metadataTypes><futureMetadata name="XLRICHVALUE"><bk><extLst><ext><rdata:rvb i="1"/></ext></extLst></bk><bk><extLst><ext><rdata:rvb i="0"/></ext></extLst></bk></futureMetadata><valueMetadata><bk><rc t="2" v="0"/></bk><bk><rc t="2" v="1"/></bk><bk><rc t="1" v="0"/></bk></valueMetadata></metadata>`,
+    'xl/rdRichValueStructure.xml': `<rvStructures xmlns="${ns}"><s t="_error"><k n="subType" t="i"/><k n="errorType" t="i"/></s></rvStructures>`,
+    'xl/rdRichValue.xml': `<rvData xmlns="${ns}"><rv s="0"><v>1</v><v>2</v></rv><rv s="0"><v>3</v><v>13</v></rv></rvData>`,
+  }
+  const cells = [1, 2, 3, 4].map((mark) => `<c r="A${mark}" t="e" vm="${mark}"><f>1+"x"</f><v>#VALUE!</v></c>`)
+  const file = madeFile({ sheets: [{ rows: cells.map((cell, i) => `<row r="${i + 1}">${cell}</row>`).join('') }], workbook: { relations }, parts })
+  const book = opened(file)
+  expect(['A1', 'A2', 'A3', 'A4'].map((address) => valueAt(book, address))).toEqual([{ error: '#CALC!' }, { error: '#SPILL!' }, { error: '#VALUE!' }, { error: '#VALUE!' }])
+})
