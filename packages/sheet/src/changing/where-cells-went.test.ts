@@ -9,7 +9,7 @@ import { chainOfMoves } from './where-cells-went.ts'
 const table = calculated(writtenWorkbook({ sheets: { S: { A1: 'Region', B1: 'Revenue', C1: 'Cost', D1: 'Profit', A2: 'North', B2: 120, C2: 70, D2: '=B2-C2', A3: 'East', B3: 100, C3: 50, D3: '=B3-C3', A4: 'South', B4: 80, C4: 30, D4: '=B4-C4' } } }))
 function after(address: string, edit: { readonly edit: string; readonly [field: string]: unknown }): readonly [string | undefined, 'same' | 'other'] {
   const file = openSheet(table), markOf = (at: string): readonly string[] => (valueAt(file.reader, at)?.mark ?? '').split('|'), [place = '', ...said] = markOf(address)
-  const ways = wentIn(done(file.request([edit], contextOf(), atNine))), at = trailOf(ways === undefined ? [] : [{ id: 'h_1', revision: 1, undoes: [], ways }])(placeFrom(place), 0), now = at === undefined ? undefined : valueAt(file.reader, at)?.at
+  const ways = wentIn(done(file.request([edit], contextOf(), atNine))), { at } = trailOf(ways === undefined ? [] : [{ id: 'h_1', revision: 1, undoes: [], ways }])(placeFrom(place), 0), now = at === undefined ? undefined : valueAt(file.reader, at)?.at
   return [now, now !== undefined && markOf(now).slice(1).join('|') === said.join('|') ? 'same' : 'other']
 }
 const sort = { edit: 'sort', range: 'S!A1:D4', by: [{ column: 'Revenue' }] }

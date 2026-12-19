@@ -6,7 +6,7 @@ import { scratchDatabase, startLocalDatabase, startServer } from '@office/server
 import { chromium } from 'playwright-core'
 import { builtPage } from '../src/beside-chat/built-pages.ts'
 
-const [pictures] = process.argv.slice(2), appFolder = await builtPage('app'), folder = await mkdtemp(join(tmpdir(), 'doc-served-')), mod = process.platform === 'darwin' ? 'Meta' : 'Control'
+const [pictures, only] = process.argv.slice(2), appFolder = await builtPage('app'), folder = await mkdtemp(join(tmpdir(), 'doc-served-')), mod = process.platform === 'darwin' ? 'Meta' : 'Control'
 const local = await startLocalDatabase(), database = await scratchDatabase(local.owner, local.password, () => undefined)
 const port = await new Promise((done) => { const probe = createServer(); probe.listen(0, () => { const { port: free } = probe.address(); probe.close(() => done(free)) }) })
 const { office, firstLink } = await startServer({ database: { owner: database.owner, password: database.password }, files: join(folder, 'files'), address: `http://localhost:${port}`, port, host: 'localhost', server: 'doc-served', appFolder })
@@ -34,7 +34,7 @@ const drawn = async (page) => {
   for (const y of [0, 620]) { await scroll(y + 90); await frames(page); await scroll(y); await page.waitForTimeout(300); await frames(page); out.push(await page.locator('.ao-doc-desk').screenshot()) }
   await scroll(0); return out
 }
-async function scenario(name, go) { console.log(name); try { await go() } catch (error) { test(false, String(error).slice(0, 500)) } }
+async function scenario(name, go) { if (only !== undefined && !name.includes(only)) return; console.log(name); try { await go() } catch (error) { test(false, String(error).slice(0, 500)) } }
 try {
   const one = await windowOf('one')
   await one.goto(firstLink); await one.getByRole('textbox').first().waitFor()

@@ -101,7 +101,7 @@ export function contextFor(work: Work, role: Role | undefined, now: string, brou
       const source = opened(id), trail = source === undefined ? undefined : lacks.trail?.(source)
       if (source === undefined) return undefined
       const at = since === undefined || trail === undefined ? address : trail.follow(placeFrom(address), since), value = at === undefined || source.row.gone ? undefined : source.held.file.valueAt(at)
-      return value === undefined ? 'gone' : { ...value, mark: trail?.asLinked(value.mark) ?? value.mark, artifact: ArtifactId.parse(id), address: Address.parse(value.at ?? address), revision: source.draft?.began_at ?? source.held.revision }
+      return value === undefined ? 'gone' : { ...value, mark: trail?.asLinked(value.mark) ?? value.mark, artifact: ArtifactId.parse(id), address: Address.parse(value.at ?? address), revision: source.draft?.began_at ?? source.held.revision, ...(since !== undefined && trail?.hasMoved(placeFrom(address), since) === true ? { hasMoved: true } : {}) }
     },
     source: (id, revision) => { const its = opened(id); return its?.role === undefined || its.row.gone || its.draft !== undefined || its.held.revision !== revision ? undefined : { file: its.held.file.shownTo(its.role, lacks.cut), allMayEdit: lacks.allMayEdit ?? (() => false) } },
     cut: lacks.cut,

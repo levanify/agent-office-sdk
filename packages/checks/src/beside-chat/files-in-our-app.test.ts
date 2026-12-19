@@ -52,7 +52,7 @@ describe('working in a file in our own app', () => {
     await page.keyboard.type('a word')
     await page.keyboard.press('Enter')
     await until(() => cellsOf(boss, id, 'Sheet1!D5'), [['half a word']])
-    const lost = asks(page, 'Somebody else changed this cell')
+    const lost = asks(page, 'Somebody else changed this meanwhile')
     await lost.getByText('75', { exact: true }).waitFor()
     expect(await cellsOf(boss, id, 'Sheet1!B1')).toEqual([[61]])
     await lost.getByRole('button', { name: 'Type it again' }).click()

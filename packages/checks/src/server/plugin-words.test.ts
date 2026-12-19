@@ -6,21 +6,21 @@ import { sheet } from '@office/sheet'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
-const Field = z.looseObject({ properties: z.record(z.string(), z.unknown()).optional(), enum: z.array(z.string()).optional() })
+const Field = z.looseObject({ properties: z.record(z.string(), z.unknown()).optional(), enum: z.array(z.string()).optional(), 'x-known': z.array(z.string()).optional() })
 function fieldsOf(shape: unknown): readonly string[] {
   if (Array.isArray(shape)) return shape.flatMap(fieldsOf)
   if (typeof shape !== 'object' || shape === null) return []
   const its = Field.safeParse(shape)
-  return [...Object.keys(its.data?.properties ?? {}), ...Object.values(shape).flatMap(fieldsOf)]
+  return [...Object.keys(its.data?.properties ?? {}), ...its.data?.['x-known'] ?? [], ...Object.values(shape).flatMap(fieldsOf)]
 }
 const codeIn = (text: string): readonly string[] => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1] ?? '')
 async function skill(): Promise<string> { return readFile(new URL('../../../../plugin/skills/office/SKILL.md', import.meta.url), 'utf8') }
 
 describe('what the plugin tells Claude', () => {
   it('T01 names only actions, edits, inputs and replies that exist', async () => {
-    const fields = new Set(Object.values(actions).flatMap((a) => [a.input, a.reply].flatMap((s) => fieldsOf(z.toJSONSchema(s, { unrepresentable: 'any' }))))), edits = new Set([sheet, deck, doc].flatMap((t) => t.edits.map((e) => e.name)))
+    const fields = new Set(Object.values(actions).flatMap((a) => [a.input, a.reply]).concat([sheet, deck, doc].flatMap((t) => t.edits.map((e) => e.input))).flatMap((s) => fieldsOf(z.toJSONSchema(s, { unrepresentable: 'any' })))), edits = new Set([sheet, deck, doc].flatMap((t) => t.edits.map((e) => e.name)))
     const choices = new Set((actions.decide.input.shape.decisions.element.shape.choice.description ?? '').split(/\W+/)), states = new Set(['calculated', 'may_be_old', 'out_of_date', 'missing']), known = (word: string): boolean => word in actions || fields.has(word) || edits.has(word) || states.has(word) || choices.has(word) || word.startsWith('g1-')
-    const unknown = codeIn(await skill()).filter((said) => { const name = /^([a-zA-Z0-9_-]+)(?:: "([a-z_]+)")?$/.exec(said); return name === null || !known(name[1] ?? '') })
+    const unknown = codeIn(await skill()).filter((said) => { const name = /^([a-zA-Z0-9_-]+)(?:: (?:"[a-z_]+"|true))?$/.exec(said); return name === null || !known(name[1] ?? '') })
     expect(unknown).toEqual([])
   })
   it('T01 asks fetch only for parts that it has', async () => {

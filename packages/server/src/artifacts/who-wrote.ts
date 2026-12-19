@@ -14,7 +14,7 @@ export function whoWrote(file: Pick<OpenFile, 'clashes'>, trail: Served['trail']
     if (undoes.length > 0) { for (const its of undoes) skipped.add(its); continue }
     const back = ways === undefined ? undefined : trail([{ id, revision: 1, undoes, ways }], 'back'), written = touched.filter(putsIn)
     sought = sought.flatMap(({ at, now }): readonly Sought[] => {
-      const before: Place | undefined = back === undefined ? placeFrom(now) : back(placeFrom(now), 0)
+      const before: Place | undefined = back === undefined ? placeFrom(now) : back(placeFrom(now), 0).at
       if (before !== undefined && before !== now) return [{ at, now: before }]
       if (!file.clashes(written, [{ uses: placeFrom(now), what: 'content' }])) return [{ at, now }]
       found[at] = id

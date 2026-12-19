@@ -22,7 +22,7 @@ export function isAnother(link: Link, now: LinkedRange, beside: readonly Link[] 
   const was = calledIn(link.mark), is = calledIn(now.mark)
   if (was === undefined || is === undefined || !ofNumbers.has(link.feeds?.part)) return false
   const isChart = link.kind === 'embeds', along = isChart ? comesAlong(link, now, beside) : { rows: false, columns: false }
-  return (was.rows !== is.rows && !along.rows || was.columns !== is.columns && !along.columns) && (isChart || placeIn(link.mark) !== placeIn(now.mark) || amountOf(now.rows[0]?.[0]) !== link.value)
+  return (was.rows !== is.rows && !along.rows || was.columns !== is.columns && !along.columns) && (isChart || now.hasMoved === true || placeIn(link.mark) !== placeIn(now.mark) || amountOf(now.rows[0]?.[0]) !== link.value)
 }
 export const calledOther = (place: string, now: LinkedRange): Refusal<'unconfirmed'> =>
   refuse('unconfirmed', `The cell behind the number at ${place}, now ${now.at ?? now.address}, has other labels beside and above it than when it was linked, so it may be another number. It says ${now.shown[0]?.[0] ?? ''}. Link the right cell again, or ask a person and then add "oldIsFine": true`)

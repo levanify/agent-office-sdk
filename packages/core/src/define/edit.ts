@@ -16,6 +16,7 @@ export interface LinkedRange {
   readonly artifact: ArtifactId
   readonly address: Address
   readonly at?: string
+  readonly hasMoved?: true
   readonly revision: number
   readonly mark: string
   readonly format: string | undefined

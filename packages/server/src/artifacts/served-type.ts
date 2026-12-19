@@ -24,7 +24,8 @@ export interface Difference { readonly place: string; readonly before?: CellRepl
 export interface GuardedPart { readonly place: string; readonly what: string; readonly role: 'commenter' | 'editor'; readonly from: ArtifactId | undefined }
 export interface CopyOf { readonly role: Role; readonly from: ArtifactId; readonly cut?: PictureCutter; readonly title?: string }
 export interface Happened { readonly id: string; readonly revision: number; readonly undoes: readonly string[]; readonly ways: string }
-export type TrailOf = (happened: readonly Happened[], way?: 'on' | 'back') => (place: Place, since: number) => Place | undefined
+export interface Followed { readonly at: Place | undefined; readonly hasMoved: boolean }
+export type TrailOf = (happened: readonly Happened[], way?: 'on' | 'back') => (place: Place, since: number) => Followed
 export type SourceValue = Omit<LinkedRange, 'artifact' | 'address' | 'revision'>
 
 export interface ServedType<Reader, Writer extends Reader> {

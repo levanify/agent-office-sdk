@@ -63,7 +63,7 @@ describe('a linked number after its model was rearranged', () => {
   }, 120_000)
   const asksAPerson: readonly (readonly [string, Edits, string])[] = [
     ['only the column of the numbers is sorted', [{ edit: 'sort', range: 'Sheet1!B2:B5', by: [{ column: 'B' }], headings: false }], 'North 120 and -10, total 360'],
-    ['the number came back to its old place beside the labels of another', [{ edit: 'sort', range: 'Sheet1!B2:B5', by: [{ column: 'B' }], headings: false }, { edit: 'moveCells', from: 'Sheet1!A5:D5', to: 'Sheet1!H40' }, { edit: 'moveCells', from: 'Sheet1!A2:D2', to: 'Sheet1!A5' }, { edit: 'moveCells', from: 'Sheet1!H40:K40', to: 'Sheet1!A2' }], 'North 120 and -10, total 360'],
+    ['the number came back to its old place beside the labels of another', [{ edit: 'sort', range: 'Sheet1!B2:B5', by: [{ column: 'B' }], headings: false }, { edit: 'moveCells', from: 'Sheet1!A5:D5', to: 'Sheet1!H40' }, { edit: 'moveCells', from: 'Sheet1!A2:D2', to: 'Sheet1!A5' }, { edit: 'moveCells', from: 'Sheet1!H40:K40', to: 'Sheet1!A2' }], 'North 120 and -10, total 60'],
     ['the number is moved away from its labels', [{ edit: 'moveCells', from: 'Sheet1!B2', to: 'Sheet1!H20' }], 'North 120 and 50, total 240'],
     ['the table is written anew in another order', [table([['South', 80, 30], ['East', 100, 50], ['North', 120, 70], ['West', 60, 20]])], asLinked],
   ]

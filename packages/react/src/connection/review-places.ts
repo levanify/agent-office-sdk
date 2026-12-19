@@ -41,6 +41,7 @@ export const clashPlaces = (clashes: readonly Clash[]): readonly string[] => [..
 
 export const heldPlace = ({ place, before, main, draft, merged }: Clash): HeldPlace => ({ place, before: shown(before), main: shown(main), draft: shown(draft), merged: shown(merged) })
 
+const rankOf = ({ both, held }: ReviewPlace): number => both ? 0 : held === undefined ? 1 : 2
 export function reviewed(clashes: readonly Clash[], differences: readonly Difference[], now: ReadonlyMap<string, SidesNow>): readonly ReviewPlace[] {
   const changes = new Map(differences.map((d) => [d.place, d]))
   return [...new Set(clashes.map((clash) => clash.place))].flatMap((place) => {
@@ -57,5 +58,5 @@ export function reviewed(clashes: readonly Clash[], differences: readonly Differ
       changedBy: from.changedBy, changedAt: from.changedAt, 
       suggests: isSide(from.suggests), suggestedBy: (unsure ?? from).suggestedBy, suggestsWhy: (unsure ?? from).suggestsWhy, cannotTell: unsure !== undefined, decidedBy: from.decidedBy, decidedByAgent: from.decidedVia === 'agent', decidedWhy: from.decidedWhy, stillOpen: [...new Set(here.filter((clash) => clash.choice === undefined).map(({ why }) => why))], choice: isSide(from.choice), decided: here.every((clash) => clash.choice !== undefined),
     }]
-  }).sort((one, other) => Number(one.held !== undefined) - Number(other.held !== undefined))
+  }).sort((one, other) => rankOf(one) - rankOf(other))
 }

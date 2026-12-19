@@ -74,20 +74,23 @@ interface Lost { readonly id: string; readonly by: Went }
 const stretchesOf = ({ id, revision, undoes, ways }: Happened): readonly Stretch[] => Ways.parse(JSON.parse(ways)).map((went) => ({ id, revision, undoes: new Set(undoes), route: new Route(went) }))
 const runsSaid = (block: Part['from']): string => (block === undefined ? '' : [block.rows, block.columns].map((runs) => runs.map((r) => `${r.first}+${r.count}`).join(',')).join('/'))
 const inWords = ({ sheet, onto, parts }: Went): string => `${sheet}>${onto}:${parts.map(({ from, to }) => `${runsSaid(from)}>${runsSaid(to)}`).join(';')}`
-export function trailOf(happened: readonly Happened[], way: 'on' | 'back' = 'on'): (place: Place, since: number) => Place | undefined {
+export interface Followed { readonly at: Place | undefined; readonly hasMoved: boolean }
+export function trailOf(happened: readonly Happened[], way: 'on' | 'back' = 'on'): (place: Place, since: number) => Followed {
   const stretches = way === 'on' ? happened.flatMap(stretchesOf) : happened.toReversed().flatMap((h) => stretchesOf(h).toReversed().map((s) => ({ ...s, undoes: new Set<string>(), route: new Route(backwards(s.route.went)) })))
   return (place, since) => {
     const named = readAreaName(place)
-    if (named?.rows === undefined || named.columns === undefined) return place
+    if (named?.rows === undefined || named.columns === undefined) return { at: place, hasMoved: false }
     const { sheet, rows, columns } = named
-    let ends: Ends = { from: { sheet, row: rows.from, column: columns.from }, to: { sheet, row: rows.to, column: columns.to } }, lost: Lost | undefined
+    let ends: Ends = { from: { sheet, row: rows.from, column: columns.from }, to: { sheet, row: rows.to, column: columns.to } }, lost: Lost | undefined, hasMoved = false
     for (const { id, revision, undoes, route } of stretches) {
       if (revision <= since) continue
       if (lost !== undefined) { if (undoes.has(lost.id) && inWords(backwards(lost.by)) === inWords(route.went)) lost = undefined; continue }
       const next = endsAfter(ends, route)
-      if (next === 'gone') lost = { id, by: route.went }; else ends = next
+      if (next === 'gone') { lost = { id, by: route.went }; continue }
+      hasMoved ||= !isSame(next.from, ends.from) || !isSame(next.to, ends.to)
+      ends = next
     }
     const { from, to } = ends
-    return lost === undefined ? placeFrom(areaName(SheetId.parse(from.sheet), { fromRow: rowKey(from.row), toRow: rowKey(to.row), fromColumn: columnKey(from.column), toColumn: columnKey(to.column) })) : undefined
+    return { hasMoved, at: lost === undefined ? placeFrom(areaName(SheetId.parse(from.sheet), { fromRow: rowKey(from.row), toRow: rowKey(to.row), fromColumn: columnKey(from.column), toColumn: columnKey(to.column) })) : undefined }
   }
 }
