@@ -13,6 +13,10 @@ const sheetXml = (file: OpenSheet): string => partIn(written(file.reader).bytes,
 const spillMarks = '<metadata xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:xda="http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray"><metadataTypes count="1"><metadataType name="XLDAPR" minSupportedVersion="120000" cellMeta="1"/></metadataTypes><cellMetadata count="1"><bk><rc t="1" v="0"/></bk></cellMetadata></metadata>'
 
 describe('files that other programs write in their own way', () => {
+  it.each([
+    ['sheetData', { sheets: [{ after: '<sheetData><row r="9"><c r="A9"><v>9</v></c></row></sheetData>' }] }], ['hyperlinks', { sheets: [{ after: '<hyperlinks/><hyperlinks/>' }] }],
+    ['sheets', { sheets: [{}], workbook: { after: '<sheets/>' } }], ['definedNames', { sheets: [{}], workbook: { after: '<definedNames/><definedNames/>' } }],
+  ] satisfies readonly (readonly [string, FileText])[])('F04 refuses a file with two lists of one kind (%s), because only one of them would come back', (name, text) => { expect(() => opened(madeFile(text))).toThrow(`<${name}> stands twice`) })
   for (const [says, rows] of [['single quotes', "<row r='1'><c r='B1'><v>42</v></c></row>"], ['spaces around the equals signs', '<row r = "1"><c r ="B1"><v>42</v></c></row>'], ['both quotes in one tag', `<row r="1"><c s="0" r='B1'><v>42</v></c></row>`]] as const) it(`S04 a cell that moved has one address: ${says}`, () => {
     const file = one(rows)
     asked(file, { edit: 'insertRows', before: 'S!1', count: 1 })

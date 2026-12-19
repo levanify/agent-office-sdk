@@ -68,6 +68,7 @@ describe('F11 uploads that are awkward', () => {
     expect(ask(gave.slice(0, gave.length / 2))).toMatchObject({ refused: 'invalid' })
     expect(ask(new Uint8Array(40))).toMatchObject({ refused: 'invalid' })
     expect(ask(editedXml(gave, (xml) => xml.slice(0, -30)))).toMatchObject({ refused: 'invalid' })
+    expect(ask(editedXml(gave, (xml) => xml.replace('</w:body>', '</w:body><w:body><w:p><w:r><w:t>In a second body</w:t></w:r></w:p></w:body>')))).toMatchObject({ refused: 'invalid', message: 'This file is damaged. Its text stands in more than one body' })
   })
   it('F11 finds four changes in a document of 1,200 paragraphs and a table of 200 rows, and brings no others', () => {
     const lines = (from: number): readonly unknown[] => Array.from({ length: 600 }, (_, i) => ({ paragraph: `Sentence number ${from + i} about the ${i % 7} regions` })), table = { content: Array.from({ length: 200 }, (_, i) => [`Row ${i}`, `${i}.5`, `${i % 13}`]) }
