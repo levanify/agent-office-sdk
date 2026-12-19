@@ -10,6 +10,6 @@ export const workdayIntl = defineFunction({
     if ('error' in from) return from
     if ('error' in rest) return rest
     if ('error' in off) return off
-    return rest.every((r) => r) ? failures.value : shownDay(desk, new WorkWeek(rest, off).after(from.serial, Math.trunc(days)))
+    return rest.every((r) => r) ? failures.value : shownDay(desk, new WorkWeek(rest, off).after(from.serial, Math.floor(days)))
   },
 })

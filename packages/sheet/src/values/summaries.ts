@@ -29,8 +29,8 @@ export function placeOf(which: number, values: readonly Scalar[], k: number): nu
   if (problem !== undefined) return problem
   const sorted = ascending(values.filter((v) => typeof v === 'number')), place = Math.ceil(k), quarter = Math.trunc(k)
   switch (which) {
-    case 14: return place < 1 ? failures.number : sorted[sorted.length - place] ?? failures.number
-    case 15: return place < 1 ? failures.number : sorted[place - 1] ?? failures.number
+    case 14: return k < 1 ? failures.number : sorted[sorted.length - place] ?? failures.number
+    case 15: return k < 1 ? failures.number : sorted[place - 1] ?? failures.number
     case 16: return percentile(sorted, k)
     case 17: return percentile(sorted, quarter / 4)
     case 18: return betweenEnds(sorted, k)

@@ -15,5 +15,5 @@ export function percentileOf(desk: Desk, among: Value, part: number): number | E
 }
 export function quartileOf(desk: Desk, among: Value, quarter: number): number | ErrorValue {
   const whole = Math.trunc(quarter)
-  return whole < 0 || whole > 4 ? failures.number : percentileOf(desk, among, whole / 4)
+  return quarter < 0 || whole > 4 ? failures.number : percentileOf(desk, among, whole / 4)
 }

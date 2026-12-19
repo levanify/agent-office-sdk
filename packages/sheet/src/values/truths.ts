@@ -12,7 +12,7 @@ export function truthsIn(desk: Desk, inputs: readonly Value[]): Truths | ErrorVa
       if (isFailure(value)) return value
       if (inside && (value === null || typeof value === 'string')) return undefined
       const truth = toTruth(value)
-      if (typeof truth !== 'boolean') return truth
+      if (typeof truth !== 'boolean') return undefined
       if (truth) yes++; else no++
       return undefined
     })
