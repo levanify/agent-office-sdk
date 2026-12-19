@@ -1,7 +1,7 @@
 export * from './xml/element.ts'
 export { readXml, BrokenXml } from './xml/read.ts'
 export { writeXml, escapeText, escapeValue } from './xml/write.ts'
-export { OfficePackage, NotAnOfficeFile, relationsPath, resolvePath, relativePath, type Relation } from './package/office-package.ts'
+export { OfficePackage, NotAnOfficeFile, readTypes, relationsPath, resolvePath, relativePath, type Relation } from './package/office-package.ts'
 export { isSigned, withoutSignature } from './package/signature.ts'
 export { contentsOf, copyRecordIn, withCopyRecord } from './package/copy-record.ts'
 export { withoutChoices } from './xml/choices.ts'

@@ -1,5 +1,5 @@
 import { Margin } from '@office/draw'
-import { bytesOfText, canonicalXml, child, everyElement, mapElements, NotAnOfficeFile, OfficePackage, readXml, withAttributes, without, type Element, type Relation } from '@office/ooxml'
+import { bytesOfText, canonicalXml, child, elementsOf, everyElement, mapElements, NotAnOfficeFile, OfficePackage, readXml, withAttributes, without, type Element, type Relation } from '@office/ooxml'
 import { Doc } from '../model/doc.ts'
 import { blockNumbered, PartPath } from '../model/ids.ts'
 import { contentTypes, relationTypes, type Part } from '../model/parts.ts'
@@ -31,6 +31,7 @@ export function readDocument(bytes: Uint8Array, title: string): ReadDocument {
     if (trees.has(path)) {
       const read = readXml(canonicalXml(pack.text(path) ?? '')), tree = isStrict ? usualForm(read) : read
       if (path === main && tree.name !== 'w:document') throw new NotAnOfficeFile('This file has no document in it')
+      if (path === main && elementsOf(tree).filter((e) => e.name === 'w:body').length > 1) throw new NotAnOfficeFile('This file is damaged. Its text stands in more than one body')
       parts.set(path, { type: path === main ? (macros ? macroDocument : contentTypes.document) : type, relations, content: { kind: 'tree', tree: path === main || /^w:(hdr|ftr|footnotes|endnotes)$/.test(tree.name) ? seated(tree, next) : tree } })
       if (!isStrict) originals.set(path, data)
     } else parts.set(path, { type, relations, content: { kind: 'bytes', bytes: isStrict && path.endsWith('.xml') ? bytesOfText(canonicalXml(pack.text(path) ?? '')) : data } })

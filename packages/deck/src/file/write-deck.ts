@@ -1,5 +1,5 @@
 import type { PictureCutter } from '@office/draw'
-import { child, element, elementsOf, isElement, readXml, relationsPath, relativePath, withAttributes, withChild, withChildren, OfficePackage, bytesOfText, textOfBytes, writeXml, type Element } from '@office/ooxml'
+import { child, element, elementsOf, isElement, readTypes, readXml, relationsPath, relativePath, withAttributes, withChild, withChildren, OfficePackage, bytesOfText, textOfBytes, writeXml, type Element } from '@office/ooxml'
 import type { DeckReader } from '../model/deck.ts'
 import { bytesPart, treeOf, treePart, withTree, writtenPart, type Part } from '../model/parts.ts'
 import { order } from '../model/order.data.ts'
@@ -88,7 +88,7 @@ const relationsTree = (path: string, relations: readonly PartRelation[]): Elemen
 
 function declaredTypes(deck: DeckReader, written: ReadonlyMap<string, Part>, files: readonly string[]): Uint8Array {
   const before = deck.part(contentTypes), original = before?.content.kind === 'bytes' ? before.content.bytes : undefined
-  const tree = original === undefined ? element('Types', { xmlns: 'http://schemas.openxmlformats.org/package/2006/content-types' }) : readXml(textOfBytes(original))
+  const tree = original === undefined ? element('Types', { xmlns: 'http://schemas.openxmlformats.org/package/2006/content-types' }) : readTypes(textOfBytes(original))
   const defaults = new Map(elementsOf(tree).filter((e) => e.name === 'Default').map((e) => [(e.attributes['Extension'] ?? '').toLowerCase(), e.attributes['ContentType'] ?? '']))
   const own = new Map(elementsOf(tree).filter((e) => e.name === 'Override').map((e) => [(e.attributes['PartName'] ?? '').toLowerCase(), e]))
   const here = new Set([...written.keys(), ...files].map((p) => `/${p}`.toLowerCase())), added: Element[] = []

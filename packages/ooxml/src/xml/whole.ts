@@ -66,8 +66,8 @@ class Scan {
   }
 }
 
-export function checkWhole(text: string): void {
-  const scan = new Scan(text), from: number[] = [], to: number[] = []
+export function checkWhole(text: string, once: ReadonlySet<string> = new Set()): void {
+  const scan = new Scan(text), from: number[] = [], to: number[] = [], met = new Set<string>()
   let i = text.charCodeAt(0) === 0xfeff ? 1 : 0, roots = 0
   const between = (start: number, end: number): void => {
     if (from.length > 0) scan.words(start, end)
@@ -93,6 +93,11 @@ export function checkWhole(text: string): void {
     }
     const end = scan.nameEnd(tag + 1)
     if (from.length === 0 && ++roots > 1) throw new BrokenXml('The file has two roots')
+    if (from.length === 1 && once.size > 0) {
+      const name = text.slice(tag + 1, end)
+      if (met.has(name) && once.has(name)) throw new BrokenXml(`<${name}> stands twice`)
+      met.add(name)
+    }
     i = scan.tagEnd(end)
     if (text.charCodeAt(i - 2) === slash) continue
     from.push(tag + 1)

@@ -33,7 +33,7 @@ function wide(bytes: Uint8Array): string {
 }
 
 const relationsType = 'application/vnd.openxmlformats-package.relationships+xml', typesPath = '[Content_Types].xml', typesSpace = 'http://schemas.openxmlformats.org/package/2006/content-types', bare = (name: string): string => name.slice(name.indexOf(':') + 1)
-const withoutPrefix = (types: Element): Element => (types.name.includes(':') ? { ...types, name: bare(types.name), attributes: { xmlns: typesSpace }, children: types.children.map((t) => (typeof t === 'string' ? t : { ...t, name: bare(t.name) })) } : types)
+export const readTypes = (text: string): Element => { const types = readXml(text); return types.name.includes(':') ? { ...types, name: bare(types.name), attributes: { xmlns: typesSpace }, children: types.children.map((t) => (typeof t === 'string' ? t : { ...t, name: bare(t.name) })) } : types }
 
 export class OfficePackage {
   readonly #parts: Map<string, Uint8Array>
@@ -77,7 +77,7 @@ export class OfficePackage {
     if (known !== undefined) return known
     const text = this.text(path)
     if (text === undefined) return undefined
-    const tree = path === typesPath ? withoutPrefix(readXml(text)) : readXml(text)
+    const tree = path === typesPath ? readTypes(text) : readXml(text)
     this.#trees.set(path, tree)
     return tree
   }

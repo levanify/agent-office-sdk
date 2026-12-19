@@ -34,7 +34,7 @@ export function CommentsPanel({ view }: Open): ReactNode {
     {shown.length === 0 ? <Empty>No comments yet</Empty> : <div className="ao-panel-part">{shown.map((c) => <Thread key={c.id} view={view} comment={c} shown={c.id === chosen} />)}</div>}
   </>
 }
-const states: Readonly<Record<LinkState, string>> = { current: 'Up to date', changed: 'The number has changed', gone: 'Its source is gone', not_checked_yet: 'Not checked yet', not_visible_to_you: 'You cannot open its file' }
+const states: Readonly<Record<LinkState, string>> = { current: 'Up to date', changed: 'The number has changed', gone: 'Its source has no number now', not_checked_yet: 'Not checked yet', not_visible_to_you: 'You cannot open its file' }
 export function LinksPanel({ view }: Open): ReactNode {
   const links = usePart(view.followers, 'state', () => view.links.all), canEdit = usePart(view.followers, 'state', () => view.canEdit), old = links.filter((l) => l.state === 'changed')
   return <>

@@ -116,7 +116,7 @@ function covered(context: Context, stage: Stage, chart: ShapeSpot | undefined): 
   context.fillStyle = colours.paper
   context.fill()
   outlined(context, stage, chart.position, colours.old, 1.5)
-  badge(context, toScreen(stage, { x: x + width / 2, y: y + height / 2 }), 'The numbers of this chart are gone from their source')
+  badge(context, toScreen(stage, { x: x + width / 2, y: y + height / 2 }), 'The source of this chart has no numbers now')
 }
 function paintLinks(view: DeckView, context: Context, stage: Stage, page: SlidePage): void {
   for (const link of view.links.all) {
