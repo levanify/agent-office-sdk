@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { checkPackage, OfficePackage } from '@office/ooxml'
 import { changeFor, openSnapshot, readDeck, saveSnapshot, snapshotFor, writeDeck, type DeckReader } from '@office/deck'
-import { asFile, changedFile, filled, partsWith, TryDeck } from './try-deck.ts'
+import { asFile, changedFile, filled, partsWith, TryDeck, type Asked } from './try-deck.ts'
 
 const start = asFile(filled().deck), secret = 'qxsecretzv'
 type Change = (path: string, text: string) => string
@@ -49,7 +49,7 @@ describe('a copy for a viewer has only what is drawn', () => {
     expect([kinds(deck) > 4, kinds(viewer)]).toEqual([true, new Set(deck.slides.map((s) => deck.related(s.path, 'slideLayout'))).size])
   })
   it('P11 sends a live change as the difference between what a viewer had and has', () => {
-    const file = new TryDeck(saveSnapshot(opened(onFirst('</a:p>', run('<a:noFill/>'))))), told = (...edits: Parameters<TryDeck['does']>): string => JSON.stringify(changeFor(file.does(...edits), 'viewer', file.deck))
+    const file = new TryDeck(saveSnapshot(opened(onFirst('</a:p>', run('<a:noFill/>'))))), told = (...edits: readonly Asked[]): string => JSON.stringify(changeFor(file.does(...edits), 'viewer', file.deck))
     const moved = told({ edit: 'setPosition', shapes: ['Slide 1/Title 1'], x: 40 }), said = told({ edit: 'setText', at: 'Slide 1/Title 1', part: { find: 'Revenue' }, text: 'Profit' })
     expect([moved.includes('"position"'), moved.includes('"text"'), said.includes('Profit'), [moved, said].some((s) => s.includes(secret))]).toEqual([true, false, true, false])
     expect(told({ edit: 'setNotes', slide: 'Slide 1', text: secret })).toContain('"edits":[]')

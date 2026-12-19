@@ -7,7 +7,7 @@ import { addTable, deleteBlocks, insertBlocks, setText, splitParagraph } from '.
 
 let made = 0
 const context: Context = { ids: { next: () => `h${(++made).toString(36).padStart(8, '0')}` }, author: 'u_me', authorName: 'Ada', now: '2026-12-19T00:00:00.000Z', linked: () => undefined, upload: () => undefined }
-const changed = (file: OpenArtifact<DocReader, Doc>, ...edits: readonly RawEdit[]): void => { const done = file.request(edits, context); if ('refusal' in done) throw new Error(isRefusal(done.refusal) ? done.refusal.message : 'refused') }
+const changed = (file: OpenArtifact<DocReader, Doc>, ...edits: readonly RawEdit[]): void => { const done = file.request(edits, context, { now: context.now, fresh: 'no' }); if ('refusal' in done) throw new Error(isRefusal(done.refusal) ? done.refusal.message : 'refused') }
 describe('the order of the paragraphs', () => {
   it('W08 stays the same object while words change, and is anew when paragraphs come or go', () => {
     const file = new OpenArtifact<DocReader, Doc>(doc, doc.empty('Plan')), order = new ParagraphOrder(), { reader } = file

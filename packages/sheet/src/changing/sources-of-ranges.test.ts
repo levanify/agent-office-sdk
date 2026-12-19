@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { traceOf } from '../read/trace.ts'
 import { atNine, contextOf, done, openSheet, type OpenSheet } from './on-the-rich-workbook.ts'
 import { shownAt } from '../read/places.ts'
+import { placeFrom } from '@office/core'
 import { bothClash, doing, made, refusedFor, undone, type Asked } from './trying-edits.ts'
 
 const cites: Asked = { edit: 'citeSource', at: 'S!C2:E4', web: 'https://example.com/report' }
@@ -69,7 +70,7 @@ describe('a source of several cells', () => {
 
 describe('sources and links under a merged cell', () => {
   const cite = (at: string): Asked => ({ edit: 'citeSource', at: `S!${at}`, note: 'Reviewed' }), merge = (range: string, more: object = {}): Asked => ({ edit: 'mergeCells', range: `S!${range}`, how: 'merge', contentMayGo: true, ...more })
-  const cited = (file: OpenSheet): readonly string[] => file.reader.margin.sources.map((s) => shownAt(file.reader, s.at))
+  const cited = (file: OpenSheet): readonly string[] => file.reader.margin.sources.flatMap((s) => shownAt(file.reader, placeFrom(s.at)) ?? [])
   for (const [says, at, range] of [['the first cell, which is blank', 'A1', 'A1:B1'], ['a covered blank cell', 'A2', 'A1:B2'], ['a covered cell with a number', 'B1', 'A1:B2'], ['a range that the block cuts', 'A2:A9', 'A1:B3']] as const) it(`S29 L05 a merge asks before the source of ${says} goes`, () => {
     const start = (): OpenSheet => made({ S: { B1: 123, D1: 1 } }), file = doing(start(), cite(at))
     expect(refusedFor(file, merge(range))).toBe('linked')

@@ -98,7 +98,7 @@ describe('A spreadsheet that comes back from Excel', () => {
   it('F11 sorts here what was sorted in Excel, with the links', () => {
     const rows = Array.from({ length: 30 }, (_, i) => [`Line ${String(i + 1).padStart(2, '0')}`, (i * 37) % 101, `Owner ${i}`]), file = made({ Plan: { A1: 'Line', B1: 'FY26', C1: 'Who' } })
     doing(file, { edit: 'setCells', at: 'Plan!A2', values: rows }, { edit: 'citeSource', at: 'Plan!B4', web: 'https://example.com/' })
-    const { told, after } = editedInExcel(file, [{ edit: 'sort', range: 'Plan!A1:C31', by: [{ column: 'FY26' }] }]), [source] = after.reader.margin.sources, at = after.reader.addressOf(source?.at ?? after.reader.title)
+    const { told, after } = editedInExcel(file, [{ edit: 'sort', range: 'Plan!A1:C31', by: [{ column: 'FY26' }] }]), [source] = after.reader.margin.sources, at = source === undefined ? undefined : after.reader.addressOf(source.at)
     expect([told.asks, told.edits.map((e) => e.edit)]).toEqual([[], ['sort']])
     expect(shown(after, at ?? '')).toEqual([74])
   })

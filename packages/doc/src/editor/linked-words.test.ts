@@ -8,7 +8,7 @@ import { insertBlocks, setText } from './raw-edits.ts'
 let made = 0
 const linked = (artifact: string, address: string): LinkedRange => ({ artifact: ArtifactId.parse(artifact), address: Address.parse(address), revision: 4, mark: 'm1', format: '#,##0.0', rows: [[{ kind: 'number', number: Amount.parse(48.2) }]], shown: [['48.2']], old: false })
 const context: Context = { ids: { next: () => `h${(++made).toString(36).padStart(8, '0')}` }, author: 'u_me', authorName: 'Ada', now: '2026-12-19T00:00:00.000Z', linked, upload: () => undefined }
-const says = (file: OpenArtifact<DocReader, Doc>, edit: RawEdit): string | undefined => { const done = file.request([edit], context); return 'refusal' in done ? isRefusal(done.refusal) ? done.refusal.message : 'refused' : undefined }
+const says = (file: OpenArtifact<DocReader, Doc>, edit: RawEdit): string | undefined => { const done = file.request([edit], context, { now: context.now, fresh: 'no' }); return 'refusal' in done ? isRefusal(done.refusal) ? done.refusal.message : 'refused' : undefined }
 const textOf = (reader: DocReader): string => reader.paragraphs.slice(0, 1).map((p) => reader.inline(p).text).join('')
 describe('typing at a linked number', () => {
   it('L11 asks exactly where the engine does not let the link go unasked', () => {

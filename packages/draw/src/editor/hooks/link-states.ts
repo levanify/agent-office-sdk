@@ -9,6 +9,9 @@ export interface SeenLink extends Omit<Link, 'state'>, PlaceSaid { readonly stat
 interface Found { readonly state: LinkState; readonly file: string | undefined }
 interface WithLinks { readonly margin: { readonly links: readonly Link[] }; readonly addressOf: (anchor: Link['at']) => string | undefined }
 
+type Asks = Pick<FileHost<WithLinks>, 'view' | 'subscribe' | 'ask'>
+type ShownPage = Pick<Document, 'visibilityState' | 'addEventListener' | 'removeEventListener'>
+
 const Traced = z.object({
   revision: z.number(),
   sources: z.array(z.object({ place: z.string(), id: z.string().optional(), link: z.string().optional(), from: z.string(), value: z.string().optional(), lastKnown: z.string().optional(), state: z.enum(['current', 'changed', 'gone', 'not_visible_to_you', 'not_checked_yet']) })).optional(),
@@ -22,7 +25,7 @@ const before = ' in "', titleIn = (from: string): string => from.slice(from.inde
 const foundFor = (step: Step | undefined): Found => ({ state: step?.state ?? 'not_checked_yet', file: step?.id === undefined ? undefined : titleIn(step.from) })
 
 export class LinkStates {
-  readonly #host: FileHost<WithLinks>
+  readonly #host: Asks
   readonly #changed: () => void
   readonly #placeOf: (at: Link['at']) => PlaceInFile | undefined
   #states: ReadonlyMap<string, Found> | undefined
@@ -30,7 +33,7 @@ export class LinkStates {
   #asking = false
   #again = false
   #unsaved = false
-  constructor(host: FileHost<WithLinks>, placeOf: (at: Link['at']) => PlaceInFile | undefined, changed: () => void) { this.#host = host; this.#placeOf = placeOf; this.#changed = changed }
+  constructor(host: Asks, placeOf: (at: Link['at']) => PlaceInFile | undefined, changed: () => void) { this.#host = host; this.#placeOf = placeOf; this.#changed = changed }
   get all(): readonly SeenLink[] {
     const { version, reader: { margin, addressOf } } = this.#host.view(), states = this.#states, known = this.#seen
     if (known?.version === version && known.states === states) return known.links
@@ -38,7 +41,7 @@ export class LinkStates {
     this.#seen = { version, states, links }
     return links
   }
-  begin(lifetime: Lifetime, page: Document): void {
+  begin(lifetime: Lifetime, page: ShownPage): void {
     let known: readonly Link[] = [], waits = false, { connected } = this.#host.view()
     const ask = (): void => { if (page.visibilityState === 'visible') this.#ask(lifetime) }
     const look = (): void => {

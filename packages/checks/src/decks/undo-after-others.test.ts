@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isRefusal, type Recorded } from '@office/core'
+import { isRefusal, UserText, type Recorded } from '@office/core'
 import { element, everyElement } from '@office/ooxml'
 import type { DeckReader } from '@office/deck'
 import { asFile, filled, partsWith, TryDeck, type Asked, type LinkedNumber } from './try-deck.ts'
@@ -43,9 +43,9 @@ const works: readonly (readonly [string, Steps, Steps])[] = [
   ['a section that was new', [{ edit: 'setSlide', slide: 'Slide 2', section: 'Mine' }], [{ edit: 'setSlide', slide: 'Slide 3', section: mark }]],
 ]
 function isWhole(deck: DeckReader): boolean {
-  const { comments, sources, links } = deck.margin, here = new Set(deck.slides.map((s) => s.path))
+  const { comments, sources, links } = deck.margin, here = new Set<string>(deck.slides.map((s) => s.path))
   const leads = deck.slides.flatMap((s) => [...everyElement(deck.tree(s.path) ?? element('p:sld'))]).flatMap((e) => (e.name === 'a:hlinkClick' ? [/^in\|[^|]*\/slide\|(.*)$/.exec(e.attributes['r:id'] ?? '')?.[1]] : []))
-  return [...comments, ...sources, ...links].every((x) => deck.addressOf(x.at) !== undefined) && leads.every((to) => to === undefined || here.has(to))
+  return [...comments, ...sources, ...links].every((x) => deck.addressOf(UserText.parse(x.at)) !== undefined) && leads.every((to) => to === undefined || here.has(to))
 }
 interface Undone { readonly noticed: boolean; readonly kept: boolean }
 function undone(mine: Steps, theirs: Steps): Undone {

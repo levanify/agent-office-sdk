@@ -16,7 +16,7 @@ class Source {
     const read = /^S!([A-Z])(\d+)(?::([A-Z])(\d+))?$/.exec(address)
     if (read === null || read[1] === this.#gone) return undefined
     const [, a = 'A', top = '1', b = a, end = top] = read, rows = this.#rows.slice(Number(top) - 1, Number(end)).map((row) => row.slice(a.charCodeAt(0) - 65, b.charCodeAt(0) - 64))
-    const value = (c: Cell): LinkedValue => (typeof c === 'number' ? { kind: 'number', number: Amount.parse(c) } : c === null ? { kind: 'blank' } : { kind: 'text', text: UserText.parse(c) })
+    const value = (c: Cell): LinkedValue => (typeof c === 'number' ? { kind: 'number', number: Amount.parse(c) } : c === null ? { kind: 'missing' } : { kind: 'text', text: UserText.parse(c) })
     return { artifact: ArtifactId.parse(artifact), address: Address.parse(address), revision: 1, mark: JSON.stringify(rows), format: undefined, rows: rows.map((r) => r.map(value)), shown: rows.map((r) => r.map((c) => String(c ?? ''))), old: false }
   }
 }

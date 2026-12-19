@@ -3,6 +3,7 @@ import { atNine, calculated, contextOf, openSheet } from '../changing/on-the-ric
 import { randomFrom } from '../changing/random-edits.ts'
 import { columnLetters } from '../model/address.ts'
 import { faultsIn, madeFile, opened, partIn, valueAt, written } from './made-file.ts'
+import { openSnapshot } from './snapshot.ts'
 
 const insides = ['', '<c r="Z9"><v>77</v></c>', '<row r="9"><c r="Z9"><v>77</v></c></row>', '<extLst><ext uri="deep"><r/></ext></extLst>', '<x:c xmlns:x="urn:x" a="1>2" b=\'"\'>7</x:c>', '<!-- </row> --><f>1</f>', '<![CDATA[</c></row></sheetData>]]>', '<v>5</v><is><t>a</t></is>', '<rowBreaks/><cols/>'] as const
 const around = {
@@ -23,7 +24,7 @@ describe('what a sheet may hold beside its cells', () => {
         const at = `S!${columnLetters(1 + random(4))}${1 + random(5)}`, edits = [{ edit: 'setCells', at, values: [[random(90)]] }, { edit: 'insertRows', before: `S!${1 + random(5)}`, count: 1 }, { edit: 'deleteRows', rows: `S!${1 + random(5)}:${1 + random(5)}` }, { edit: 'insertColumns', before: 'S!B', count: 1 }, { edit: 'clearCells', range: at, what: 'everything' }, { edit: 'setSize', rows: `S!${1 + random(5)}:${1 + random(5)}`, size: 30 }], edit = edits[random(edits.length)]
         if (edit === undefined) continue
         file.request([edit], contextOf('u_1', `s${step}`), atNine)
-        const { bytes } = written(file.reader), said = `${seed}/${step} ${JSON.stringify(edit)}`, again = opened(bytes), model = openSheet(file.save()).reader
+        const { bytes } = written(file.reader), said = `${seed}/${step} ${JSON.stringify(edit)}`, again = opened(bytes), model = openSnapshot(file.save())
         expect(faultsIn(bytes), said).toEqual([])
         for (let r = 1; r <= 8; r++) for (let c = 1; c <= 5; c++) { const cell = `S!${columnLetters(c)}${r}`; expect(valueAt(again, cell), `${said} ${cell}`).toEqual(valueAt(model, cell)) }
       }

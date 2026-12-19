@@ -18,7 +18,8 @@ async function skill(): Promise<string> { return readFile(new URL('../../../../p
 
 describe('what the plugin tells Claude', () => {
   it('T01 names only actions, edits, inputs and replies that exist', async () => {
-    const fields = new Set(Object.values(actions).flatMap((a) => [a.input, a.reply]).concat([sheet, deck, doc].flatMap((t) => t.edits.map((e) => e.input))).flatMap((s) => fieldsOf(z.toJSONSchema(s, { unrepresentable: 'any' })))), edits = new Set([sheet, deck, doc].flatMap((t) => t.edits.map((e) => e.name)))
+    const every = [sheet, deck, doc].flatMap((t) => t.edits.map((e) => ({ name: e.name, input: e.input }))), edits = new Set(every.map((e) => e.name))
+    const shapes: readonly z.ZodType[] = [...Object.values(actions).flatMap((a): readonly z.ZodType[] => [a.input, a.reply]), ...every.map((e) => e.input)], fields = new Set(shapes.flatMap((s) => fieldsOf(z.toJSONSchema(s, { unrepresentable: 'any' }))))
     const choices = new Set((actions.decide.input.shape.decisions.element.shape.choice.description ?? '').split(/\W+/)), states = new Set(['calculated', 'may_be_old', 'out_of_date', 'missing']), known = (word: string): boolean => word in actions || fields.has(word) || edits.has(word) || states.has(word) || choices.has(word) || word.startsWith('g1-')
     const unknown = codeIn(await skill()).filter((said) => { const name = /^([a-zA-Z0-9_-]+)(?:: (?:"[a-z_]+"|true))?$/.exec(said); return name === null || !known(name[1] ?? '') })
     expect(unknown).toEqual([])

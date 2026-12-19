@@ -23,7 +23,7 @@ const moves = (id: number) => (xml: string): string => xml.replace(/(<p:clrMapOv
 describe('a picture that was cut, for a viewer', () => {
   const cutWith = (crop: string, fill = '<a:fillRect/>') => {
     const file = odd((xml) => xml.replace(/<a:stretch>[\s\S]*?<\/a:stretch>/, `${crop}<a:stretch>${fill}</a:stretch>`), 2), cuts: Cut[] = []
-    const bytes = snapshotFor(file.deck, 'viewer', (given, cut) => { cuts.push(cut); return undefined }), picture = pictureIn(file.deck)
+    const bytes = snapshotFor(file.deck, 'viewer', (_given, cut) => { cuts.push(cut); return undefined }), picture = pictureIn(file.deck)
     const viewer = openSnapshot(bytes), kept = pictureIn(viewer) === picture
     return { cuts, kept }
   }

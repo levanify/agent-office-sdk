@@ -24,7 +24,7 @@ const marksOf = (work: ChartAtWork): readonly string[] => labelled(work.chart())
 const misplaced = (work: ChartAtWork): string | undefined => { const found = labelled(work.chart()).find((m) => m.row !== '' && !m.mark.endsWith(`/${m.row}`)); return found === undefined ? undefined : `The mark ${found.mark} stands on the row ${found.row}` }
 function table(c: Choices, rows: readonly string[]): { readonly labels: readonly string[]; readonly series: readonly { readonly name: string; readonly values: readonly (number | null)[] }[] } { return { labels: rows, series: some(c, seriesNames, 1).map((name) => ({ name, values: rows.map(() => (c.chance(0.05) ? null : c.whole(1, 500))) })) } }
 
-function dataStep(c: Choices, work: ChartAtWork, where: Where, turn: number): { readonly input: object; readonly before?: Asked } {
+function dataStep(c: Choices, where: Where, turn: number): { readonly input: object; readonly before?: Asked } {
   const { labels, series } = table(c, some(c, rowNames, 2))
   if (where !== 'sheet') return { input: { data: { labels, series } } }
   const top = 60 + 12 * turn, to = String.fromCharCode('H'.charCodeAt(0) + series.length)
@@ -41,7 +41,7 @@ function chosenStep(c: Choices, work: ChartAtWork, where: Where, turn: number): 
   const chart = work.chart(), names = linesOf(chart).flatMap((s) => (s.name === undefined ? [] : [s.name.text])), [first = '1'] = names, series = names[c.whole(0, Math.max(0, names.length - 1))] ?? first, rows = chart.spec.plot.kind === 'dots' ? [] : chart.spec.plot.rows.labels.levels[0] ?? []
   const row = rows[c.whole(0, Math.max(0, rows.length - 1))], at = c.whole(1, 14)
   if (at <= 4 && typeof row === 'string' && row !== '') return [{ edit: 'setSeries', input: { series, points: [{ point: row, label: `@${row}`, colour: c.one(['#C00000', '#7030A0']) }] }, harmless: false }]
-  if (at <= 6) { const made = dataStep(c, work, where, turn); return [...(made.before === undefined ? [] : [made.before]), { edit: 'setChartData', input: made.input, harmless: false }] }
+  if (at <= 6) { const made = dataStep(c, where, turn); return [...(made.before === undefined ? [] : [made.before]), { edit: 'setChartData', input: made.input, harmless: false }] }
   if (at === 7) return [{ edit: 'setSeries', input: { series: 'all', kind: c.one(rowKinds), mayLose: true }, harmless: false }]
   if (at <= 9) return [quietStep(c, series)]
   if (where === 'sheet' && at <= 12) return [c.one([

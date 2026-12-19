@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { defineEdit, defineInverse, undoWith, type Context, type Inverse } from '../define/edit.ts'
 import { Amount, lastingText, record, UserText } from '../define/ids.ts'
 import { olderShape } from '../define/older-shape.ts'
-import { placeFrom } from '../define/place.ts'
+import { placeFrom, type Touch } from '../define/place.ts'
 import { defineType } from '../define/type.ts'
 import { OpenArtifact } from './open-artifact.ts'
 
@@ -61,7 +61,7 @@ describe('a request with several edits', () => {
 describe('a history whose edits were recorded in an older shape', () => {
   const First = z.strictObject({ text: z.string() }), Second = z.strictObject({ words: z.array(z.string()).readonly() })
   const older = [olderShape({ version: 1, stored: First, next: ({ text }) => ({ words: text.split(' ') }) }), olderShape({ version: 2, stored: Second, next: ({ words }) => ({ line: words.join('-') }) })]
-  const newer = { name: 'add', version: 3, role: 'editor', says: 'Adds a line', input: z.strictObject({ line: z.string() }), stored: Stored, older, refuses: [], check: () => undefined, touches: () => [{ writes: placeFrom('end'), what: 'content' }], resolve: (_s: Reader, { line }: { readonly line: string }) => ({ line: UserText.parse(line) }), apply: (state: Lines, e: z.infer<typeof Stored>) => { state.add(e.line); return undoWith(drop, e) }, example: { line: 'a' } } as const
+  const newer = { name: 'add', version: 3, role: 'editor', says: 'Adds a line', input: z.strictObject({ line: z.string() }), stored: Stored, older, refuses: [], check: () => undefined, touches: (): readonly [Touch] => [{ writes: placeFrom('end'), what: 'content' }], resolve: (_s: Reader, { line }: { readonly line: string }) => ({ line: UserText.parse(line) }), apply: (state: Lines, e: z.infer<typeof Stored>) => { state.add(e.line); return undoWith(drop, e) }, example: { line: 'a' } } as const
   const nowType = defineType<Reader, Lines>()({ name: 'lines', edits: [defineEdit<Reader, Lines>()(newer)], inverses: [drop], empty: type.empty, open: type.open, save: type.save, overlaps: type.overlaps, putResults: type.putResults, settle: type.settle })
   const today = () => new OpenArtifact(nowType, new TextEncoder().encode('["first"]')), steps = [{ edit: 'add', version: 1, recorded: { text: 'old words' } }, { edit: 'add', version: 2, recorded: { words: ['not', 'so', 'old'] } }, { edit: 'add', version: 3, recorded: { line: 'new' } }]
   it('E17 reads every version that was ever recorded, one after the other', () => {
