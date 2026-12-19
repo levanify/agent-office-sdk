@@ -62,6 +62,29 @@ try {
     return [[cell(6, 7), cell(6, 8), cell(6, 9)], [cell(7, 7), cell(7, 8), cell(7, 9)]]
   })
   deepStrictEqual(share, [['West', null, 1], ['East', 1, null]])
+  await page.getByLabel('Top left cell').fill('M4')
+  await press('Create pivot')
+  await page.getByText('Analyze Sheet1!M4', { exact: true }).click()
+  const panel = page.locator('details[open]').filter({ hasText: 'Analyze Sheet1!' })
+  await panel.getByLabel('Use filters from').selectOption('Sheet1!G4')
+  await panel.getByRole('button', { name: 'Apply analysis' }).click()
+  await page.getByText('Analyze Sheet1!G4', { exact: true }).click()
+  await page.getByText('Filters also apply to Sheet1!M4').waitFor()
+  await panel.getByLabel('Filter field').selectOption('Region')
+  await panel.getByText('"West"', { exact: true }).click()
+  await panel.getByRole('button', { name: 'Apply analysis' }).click()
+  await total(null)
+  const amount = (r, c, value) => page.waitForFunction(([row, col, wanted]) => {
+    const sheet = globalThis.host.server().sheets[0]
+    return sheet.cell(sheet.rows.keyAt(row), sheet.columns.keyAt(col))?.typed === wanted
+  }, [r, c, value])
+  await amount(7, 15, 20)
+  await page.getByText('Analyze Sheet1!G4', { exact: true }).click()
+  await panel.getByLabel('Filter field').selectOption('')
+  await panel.getByLabel('Date field').selectOption('')
+  await panel.getByRole('button', { name: 'Apply analysis' }).click()
+  await amount(8, 16, 44)
+  await total(1)
   deepStrictEqual(errors, [])
-  process.stdout.write('Chrome passed pivot creation, drill-through, refresh, removal, undo, date grouping and subtotal order, a date window and a row share.\n')
+  process.stdout.write('Chrome passed pivot creation, drill-through, refresh, removal, undo, date grouping and subtotal order, a date window a row share, linked filters and clearing.\n')
 } finally { await server.close() }

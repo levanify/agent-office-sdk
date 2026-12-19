@@ -94,6 +94,16 @@ describe('a spreadsheet on the real server', () => {
       await other.edit(id, [{ ...change, dateWindow: null, showAs: 'runningTotal', filter: { field: 'Region', members: ['East'] } }])
       expect(listIn(await who.read(id, { place: 'Sheet1!H3' }), 'cells', z.array(Any))[0]?.[0]).toMatchObject({ value: 21 })
       expect(await stateOf(who)).toContain('Region in ["East"]')
+      const linked = { ...edits[0], edit: 'setPivot', at: 'Sheet1!K1', filtersFrom: 'Sheet1!F1', aggregate: 'count', columnDates: 'quarter' }
+      await who.edit(id, [linked])
+      const count = async (place: string) => listIn(await other.read(id, { place }), 'cells', z.array(Any))[0]?.[0]
+      expect(await count('Sheet1!N4')).toMatchObject({ value: 2 })
+      const cleared = await other.edit(id, [{ edit: 'setPivot', at: 'Sheet1!F1', filter: null }])
+      expect(await count('Sheet1!N5')).toMatchObject({ value: 3 })
+      expect(await total()).toMatchObject({ value: 41 })
+      await who.do('undo', { of: [idIn(cleared, 'change')] })
+      expect(await count('Sheet1!N4')).toMatchObject({ value: 2 })
+      expect(await stateOf(who)).toContain('Region in ["East"]')
     }
   })
   it('S01 makes a spreadsheet, edits it and reads each value with its state', async () => {

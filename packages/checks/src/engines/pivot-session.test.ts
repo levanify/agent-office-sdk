@@ -237,3 +237,42 @@ it('S11 L05 narrows a date interval across a year boundary, includes the final a
   book.dispose()
   again.dispose()
 })
+it('S11 S13 shares a selection across sheets and a range chart through refresh, undo, reopen and clear', () => {
+  const { book, host } = budget()
+  const at = 'Sheet1!F1'
+  value(book.edit([{ edit: 'setCells', at: 'Sheet1!A2', values: [['West', 'Q2', 5], ['East', 'Q1', 7], ['East', 'Q2', 9], ['West', 'Q1', 8]] }]))
+  value(book.edit([pivot, { ...pivot, at, aggregate: 'count', filtersFrom: pivot.at }]))
+  value(book.edit([{ edit: 'addChart', on: 'Summary!B10', kind: 'column', title: 'Sales', data: { range: 'Summary!B3:D5' } }]))
+  const chart = () => {
+    const reader = openSnapshot(value(book.save()))
+    const entries = (place?: string) => value(readSheet(reader, { what: 'outline', place, role: 'owner', limit: 50, after: undefined })).outline
+    return entries(entries()?.find((item) => item.title.startsWith('Chart '))?.id)?.[0]?.title
+  }
+  const total = () => value(value(book.range('Sheet1!I4')).read()).cells[0]?.[0]?.value
+  expect(chart()).toContain('East | 7 | 9')
+  const change = { edit: 'setPivot' as const, at: pivot.at, filter: { field: 'Region', members: ['West'] } }
+  value(book.edit([change]))
+  expect(chart()).toContain('West | 8 | 5')
+  expect(chart()).not.toContain('East')
+  expect(total()).toBe(2)
+  expect(value(book.pivotRows('Sheet1!I4')).rows.map((row) => row.place)).toEqual(['Sheet1!C2', 'Sheet1!C5'])
+  const again = workbooks.open(value(book.save()), host)
+  expect(value(again.pivots()).find((item) => item.at === at)).toMatchObject({ filtersFrom: pivot.at, filter: change.filter, state: 'current' })
+  expect(again.edit([{ edit: 'setPivot', at: pivot.at, remove: true }])).toMatchObject({ refused: 'in_the_way' })
+  expect(again.edit([{ edit: 'setPivot', at: pivot.at, filtersFrom: at }])).toMatchObject({ refused: 'invalid' })
+  expect(again.edit([{ edit: 'setPivot', at, filter: null }])).toMatchObject({ refused: 'invalid' })
+  value(again.edit([{ edit: 'setCells', at: 'Sheet1!I5', values: [[999]] }]))
+  const clear = { ...change, filter: null }
+  expect(again.edit([clear])).toMatchObject({ refused: 'in_the_way' })
+  expect(value(again.pivotRows('Summary!E5')).total).toBe(2)
+  value(again.undo())
+  value(again.edit([clear]))
+  expect(value(again.pivotRows('Sheet1!I5')).total).toBe(4)
+  value(book.undo())
+  expect(chart()).toContain('East | 7 | 9')
+  expect(value(book.pivotRows('Sheet1!I5')).total).toBe(4)
+  value(book.edit([{ edit: 'setPivot', at, filtersFrom: null }, change]))
+  expect(value(book.pivotRows('Sheet1!I5')).total).toBe(4)
+  again.dispose()
+  book.dispose()
+})
