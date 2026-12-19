@@ -4,7 +4,7 @@ import type { Pages } from '../model/drawing.ts'
 import type { SourceKind } from '../model/trace-step.ts'
 
 export interface SessionRead {
-  readonly what?: 'outline' | 'content' | 'comments' | 'trace'
+  readonly what?: 'outline' | 'content' | 'object' | 'comments' | 'trace'
   readonly place?: string
   readonly after?: string
   readonly limit?: number

@@ -1,10 +1,11 @@
 import type { Address, ArtifactId, ArtifactType, CameBack, CellReply, ChangesAsked, Context, FileKind, LinkedRange, Place, RawEdit, Recorded, Refusal, Returning, Role, StoredEdit, WhatChanged } from '@office/core'
 import type { Pages, PictureCutter, SeenPart, SourceKind, TraceStep } from '@office/draw'
 
-export type ReadKind = 'outline' | 'content' | 'comments' | 'trace'
+export type ReadKind = 'outline' | 'content' | 'object' | 'comments' | 'trace'
 export interface ReadAsk { readonly what: ReadKind; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
 export interface Comment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
 export interface ReadPart {
+  readonly objects?: readonly { readonly place: string; readonly id: string; readonly kind: string; readonly text?: string; readonly cell?: CellReply; readonly numberFormat?: string }[]
   readonly outline?: readonly { readonly place: string; readonly title: string; readonly id?: string }[]
   readonly cells?: readonly (readonly CellReply[])[]
   readonly range?: string

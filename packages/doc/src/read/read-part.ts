@@ -10,10 +10,11 @@ import { placeAt, placeOf } from './places.ts'
 import { partOf, reachOf } from './reach.ts'
 import { traceOf } from './trace.ts'
 
-export interface ReadAsk { readonly what: 'outline' | 'content' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
+export interface ReadAsk { readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
 export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
 export interface DocumentPart extends Partial<Omit<Content, 'text'>> {
   readonly text?: readonly TextEntry[]
+  readonly objects?: readonly TextEntry[]
   readonly outline?: readonly OutlineEntry[]
   readonly comments?: readonly ReadComment[]
   readonly sources?: readonly TraceStep[]
@@ -39,11 +40,11 @@ export function read(full: DocReader, asked: ReadAsk, pages?: PageNumbers): Docu
       const { items, next } = cut(all, ask)
       return { outline: items, marks: marksOf(doc, items.map((o) => blockOf(doc, o.id))), ...next }
     }
-    case 'content': {
+    case 'object': case 'content': {
       const all = contentOf(doc, ask.place, pages)
       if (isRefusal(all)) return all
       const { items, next } = cut(all.text, ask), here = ask.place === undefined ? undefined : placeOf(doc, ask.place)
-      return { ...all, text: items, marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]), ...next }
+      return { ...(ask.what === 'object' ? { objects: items } : { ...all, text: items }), marks: marksOf(doc, [here, ...items.map((t) => blockOf(doc, t.id))]), ...next }
     }
     case 'comments': {
       const all = commentsOf(doc, ask)

@@ -2,16 +2,17 @@ import { isRefusal, placeFrom, type Place, type Refusal, type Role } from '@offi
 import type { SourceKind, TraceStep } from '@office/draw'
 import { hidesNothing, shownDeck } from '../model/shown-deck.ts'
 import type { DeckReader } from '../model/deck.ts'
-import { contentOf, seesNotes, type Content } from './content.ts'
+import { contentOf, seesNotes, type Content, type TextEntry } from './content.ts'
 import { markOf } from './marks.ts'
 import { outlineOf, type OutlineEntry } from './outline.ts'
 import { found, partOf, placeOf } from './places.ts'
 import { traceOf } from './trace.ts'
 import { anchorOf } from '../model/address.ts'
 
-export interface ReadAsk { readonly what: 'outline' | 'content' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
+export interface ReadAsk { readonly what: 'outline' | 'content' | 'object' | 'comments' | 'trace'; readonly place: string | undefined; readonly after: string | undefined; readonly limit: number; readonly role: Role; readonly only?: SourceKind | undefined }
 export interface ReadComment { readonly id: string; readonly place: string; readonly by: string; readonly text: string; readonly open: boolean; readonly at?: string; readonly replyTo?: string }
 export interface DeckPart extends Partial<Content> {
+  readonly objects?: readonly TextEntry[]
   readonly outline?: readonly OutlineEntry[]
   readonly comments?: readonly ReadComment[]
   readonly sources?: readonly TraceStep[]
@@ -36,11 +37,11 @@ export function read(full: DeckReader, asked: ReadAsk): DeckPart | Refusal {
       const { items, next } = cut(all, ask)
       return { outline: items, marks: marksOf(deck, items.map((o) => o.id)), ...next }
     }
-    case 'content': {
+    case 'object': case 'content': {
       const all = contentOf(deck, ask.place, ask.role)
       if (isRefusal(all)) return all
       const { items, next } = cut(all.text, ask), here = ask.place === undefined ? undefined : placeOf(deck, ask.place)
-      return { ...all, text: items, marks: marksOf(deck, [here, ...items.map((t) => t.id)]), ...next }
+      return { ...(ask.what === 'object' ? { objects: items } : { ...all, text: items }), marks: marksOf(deck, [here, ...items.map((t) => t.id)]), ...next }
     }
     case 'comments': {
       const all = commentsOf(deck, ask)

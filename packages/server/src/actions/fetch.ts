@@ -27,7 +27,7 @@ import { branchOf } from './which-draft.ts'
 
 const heavy = 500_000, mostStale = 40
 interface Found { readonly revision: number; readonly body: Answer['body']; readonly marks?: Marks; readonly isOnlyALook?: true }
-interface Input extends Paged { readonly id: string; readonly what: 'outline' | 'content' | 'picture' | 'view' | 'comments' | 'history' | 'comparison' | 'trace' | 'dependents' | 'edits' | 'capabilities' | 'items' | 'draft' | 'approval'; readonly place?: string | undefined; readonly places?: readonly string[] | undefined; readonly only?: SourceKind | undefined; readonly draft?: string | undefined; readonly revision?: number | undefined; readonly since?: number | undefined }
+interface Input extends Paged { readonly id: string; readonly what: 'outline' | 'content' | 'object' | 'picture' | 'view' | 'comments' | 'history' | 'comparison' | 'trace' | 'dependents' | 'edits' | 'capabilities' | 'items' | 'draft' | 'approval'; readonly place?: string | undefined; readonly places?: readonly string[] | undefined; readonly only?: SourceKind | undefined; readonly draft?: string | undefined; readonly revision?: number | undefined; readonly since?: number | undefined }
 
 const oldEnough = (about: About, revision: number): Refusal | undefined =>
   needs(about.role, 'editor') ?? (revision > now(about) || revision < 0 ? refuse('invalid', `The file is at version ${now(about)}`) : about.draft !== undefined && revision !== now(about) ? refuse('unsupported', 'Only the latest version of a draft can be read') : undefined)
@@ -153,10 +153,10 @@ async function found(work: Work, call: Call, about: About, role: Role, input: In
     case 'view': return view(work, call, about, role, input)
     case 'picture': return picture(work, call, about, role, input)
     case 'comments': return needs(role, 'commenter') ?? readingOf(work, call, about, input, input.what)
-    case 'content': case 'outline': case 'trace': return readingOf(work, call, about, input, input.what)
+    case 'object': case 'content': case 'outline': case 'trace': return readingOf(work, call, about, input, input.what)
   }
 }
-const readsNow: ReadonlySet<Input['what']> = new Set<Input['what']>(['content', 'outline', 'comments', 'trace'])
+const readsNow: ReadonlySet<Input['what']> = new Set<Input['what']>(['content', 'object', 'outline', 'comments', 'trace'])
 function fromAddress(origin: string, input: Input): Input {
   const at = addressedBy(origin, input.id)
   return at === undefined ? input : { ...input, ...at, what: at.draft === undefined || input.what !== 'outline' ? input.what : 'draft' }
@@ -213,7 +213,7 @@ export const fetch = ({ cursor, continuing } = continuations()): Carried => carr
     if (isRefusal(about)) return about
     const { role, row } = about
     if (role === undefined || (row.gone && role !== 'owner')) return notThere()
-    if (input.what === 'trace' || input.what === 'capabilities') {
+    if (input.what === 'trace' || input.what === 'capabilities' || input.what === 'object') {
       const scope = JSON.stringify([input.what, call.who.organisation_id, call.who.session_id, call.who.person_id, role, input.id, branch, input.revision ?? now(about), input.place, input.only])
       const after = cursor(input.after, scope)
       if (isRefusal(after)) return after

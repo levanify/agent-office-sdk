@@ -3,16 +3,16 @@ import { forms, giving, reads, taking, word } from '../define/action.ts'
 import { viewOfPart } from '../define/view-of-part.ts'
 import { answer, basis, cell, dependents, id, lately, next, page, staleNumbers, traceState, type, version } from '../define/fields.ts'
 
-const parts = ['outline', 'content', 'picture', 'view', 'comments', 'history', 'comparison', 'trace', 'dependents', 'edits', 'capabilities', 'items', 'draft', 'approval'] as const
+const parts = ['outline', 'content', 'object', 'picture', 'view', 'comments', 'history', 'comparison', 'trace', 'dependents', 'edits', 'capabilities', 'items', 'draft', 'approval'] as const
 
 const decision = giving({ place: z.string(), choice: z.string(), choices: z.array(z.string()).describe('What there was to choose from. With only one, somebody looked at it and went on'), by: z.string(), via: word(['web', 'agent']), why: z.string().optional(), handedOverBy: z.string().optional().describe('Who let the agent decide') })
 export const fetch = reads({
   role: 'viewer',
   does: 'Read a file, part of one, or a folder',
   order: 'as it stands in the file',
-  roles: { olderVersion: 'editor', outline: 'viewer', content: 'viewer', picture: 'viewer', view: 'viewer', comments: 'commenter', history: 'editor', comparison: 'editor', trace: 'viewer', dependents: 'viewer', edits: 'viewer', capabilities: 'viewer', items: 'viewer', draft: 'editor', approval: 'viewer' },
+  roles: { olderVersion: 'editor', outline: 'viewer', content: 'viewer', object: 'viewer', picture: 'viewer', view: 'viewer', comments: 'commenter', history: 'editor', comparison: 'editor', trace: 'viewer', dependents: 'viewer', edits: 'viewer', capabilities: 'viewer', items: 'viewer', draft: 'editor', approval: 'viewer' },
   input: taking({
-    id: id.describe('An ID we gave you, or the address of a file, review or approval. For capabilities before creation use spreadsheet, document or deck'), what: z.enum(parts).default('outline').describe('capabilities lists registered operations and permissions. Supply one operation ID in place for its input schema. dependents lists the files whose linked numbers are not what this file says now. view is for our own display inside a chat. Read content or picture instead'), place: z.string().max(2_000).optional().describe('Such as Revenue!A1:F20, or an ID from the outline. For edits, the names of the edits you want in full'),
+    id: id.describe('An ID we gave you, or the address of a file, review or approval. For capabilities before creation use spreadsheet, document or deck'), what: z.enum(parts).default('outline').describe('object reads cells or text with IDs. capabilities lists registered operations and permissions. Supply one operation ID in place for its input schema. dependents lists the files whose linked numbers are not what this file says now. view is for our own display inside a chat. Read content or picture instead'), place: z.string().max(2_000).optional().describe('Such as Revenue!A1:F20, or an ID from the outline. For edits, the names of the edits you want in full'),
     places: z.array(z.string().max(2_000)).min(1).max(8).optional().describe('For picture: several slides, pages or ranges at once, instead of "place"'),
     only: z.enum(['linked', 'cited', 'no_source']).optional().describe('For trace. no_source lists only the numbers that nobody can check. Look at them before a file goes out'),
     draft: id.optional(), revision: version.optional(), since: version.optional().describe('Everything after this revision'), ...page, ...basis,
@@ -21,6 +21,7 @@ export const fetch = reads({
     id, type, what: word(parts), title: z.string().optional(), revision: z.int(), next,
     outline: z.array(giving({ place: z.string(), title: z.string(), id: z.string().optional() })).optional(),
     cells: z.array(z.array(cell)).optional(),
+    objects: z.array(giving({ id: z.string(), place: z.string(), kind: z.string(), text: z.string().optional(), cell: cell.optional(), numberFormat: z.string().optional() })).optional(),
     range: z.string().optional(),
     text: z.array(giving({ place: z.string(), text: z.string(), id: z.string().optional(), kind: z.string().optional() })).optional(),
     picture: z.string().optional().describe('A PNG as base64'),
@@ -57,5 +58,5 @@ export const fetch = reads({
     approval: word(['waiting', 'approved', 'declined', 'expired', 'withdrawn']).optional(),
     approvalUrl: z.string().optional(),
     ...answer,
-  }).meta(forms('what', { outline: ['outline', 'notCurrent?', 'notCheckable?', 'notes?'], content: ['cells|text', 'range?', 'notCurrent?', 'notCheckable?', 'notes?'], picture: ['picture|pictures', 'notExact?', 'notCurrent?', 'notCheckable?', 'notes?'], view: ['mayEdit', 'view?', 'notCurrent?', 'notCheckable?', 'notes?'], comments: ['comments'], history: ['changes'], comparison: ['differences', 'differenceCount?'], trace: ['sources', 'complete?', 'stopped?'], dependents: ['dependents?'], edits: ['edits', 'shared?', 'capabilities?'], capabilities: ['capabilities', 'operations'], items: ['items'], draft: ['clashes', 'draft?', 'draftState?', 'fileRevision?', 'youMay?', 'handedOver?', 'alsoIn?', 'review?', 'notes?'], approval: ['approval', 'approvalUrl?'] }, ['title?', 'next?'])),
+  }).meta(forms('what', { outline: ['outline', 'notCurrent?', 'notCheckable?', 'notes?'], object: ['objects', 'notCurrent?', 'notCheckable?', 'notes?'], content: ['cells|text', 'range?', 'notCurrent?', 'notCheckable?', 'notes?'], picture: ['picture|pictures', 'notExact?', 'notCurrent?', 'notCheckable?', 'notes?'], view: ['mayEdit', 'view?', 'notCurrent?', 'notCheckable?', 'notes?'], comments: ['comments'], history: ['changes'], comparison: ['differences', 'differenceCount?'], trace: ['sources', 'complete?', 'stopped?'], dependents: ['dependents?'], edits: ['edits', 'shared?', 'capabilities?'], capabilities: ['capabilities', 'operations'], items: ['items'], draft: ['clashes', 'draft?', 'draftState?', 'fileRevision?', 'youMay?', 'handedOver?', 'alsoIn?', 'review?', 'notes?'], approval: ['approval', 'approvalUrl?'] }, ['title?', 'next?'])),
 })
