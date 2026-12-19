@@ -52,7 +52,7 @@ const page = defineType<Reader, Page>()({
   overlaps: (_s, a, b) => a === b,
   settle: (state) => { const after = sum(state), before = state.putTotal(after); return { before, after, count: 1 } },
   putResults: (state, results) => { state.putTotal(Total.parse(results)) },
-  midway: { behind: (state) => state.total !== sum(state), joined: (state, all) => ({ before: all[0]?.before, after: state.total, count: all.length }), settlingFirst: (state, settleNow) => ({ values: state.values, get total() { settleNow(); return state.total } }) },
+  midway: { behind: (state) => state.total !== sum(state), joined: (state, early, last) => ({ before: early[0]?.before ?? last?.before, after: state.total, count: early.length }), putEarlier: (state, results, editsBefore) => { if (editsBefore === 0) state.putTotal(Total.parse(results)) }, settlingFirst: (state, settleNow) => ({ values: state.values, get total() { settleNow(); return state.total } }) },
 })
 const start = new TextEncoder().encode(JSON.stringify([[['a', 1], ['b', 2]], 3]))
 const context: Context = { ids: { next: () => 'x' }, author: 'ana', now: '2026-12-19T00:00:00Z', linked: () => undefined, upload: () => undefined }

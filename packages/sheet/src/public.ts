@@ -2,7 +2,7 @@ import { defineType } from '@office/core'
 import { addComment, citeSource, deleteComment, editComment, removeLink, removeSource, replyToComment, resolveComment, putMarginBack } from '@office/draw'
 import { startCalculating } from './calculator/calculate.ts'
 import { settlingFirst } from './changing/settling-first.ts'
-import { catchUp, joinedResults, putResults, settledNow, settleWorkbook, startFrom } from './calculator/settle.ts'
+import { catchUp, joinedResults, putEarlier, putResults, settledNow, settleWorkbook, startFrom } from './calculator/settle.ts'
 import { chartEdits, chartInverses } from './changing/chart-edits.ts'
 import { confirmResults } from './edits/calculation/confirm-results.ts'
 import { goalSeek } from './edits/calculation/goal-seek.ts'
@@ -67,7 +67,7 @@ export const sheet = defineType<WorkbookReader, Workbook>()({
     replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet,
   ],
   empty: (title) => saveSnapshot(emptyWorkbook(title)), open: (snapshot) => { const book = openSnapshot(snapshot); startCalculating(book); return book }, save: saveSnapshot, begin: (book, edits) => { book.takeAsked(); catchUp(book); if (edits === 'said') book.beginBatch() }, overlaps: (book, a, b) => book.overlaps(a, b),
-  settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }), putResults, startFrom, midway: { behind: (book) => !settledNow(book), joined: joinedResults, settlingFirst },
+  settle: (book, context) => settleWorkbook(book, { ...context, fresh: book.takeAsked() ?? context.fresh }), putResults, startFrom, midway: { behind: (book) => !settledNow(book), joined: joinedResults, putEarlier, settlingFirst },
 })
 export const cameBack = cameBackTo(sheet)
 export { cellsWritten } from './changing/cells-written.ts'

@@ -24,7 +24,7 @@ export const citeSource = defineEdit<HasMargin, WritesMargin>()({
     }) }
   },
   check: (file, { source }) => (file.addressOf(source.at) === undefined ? refuse('deleted', 'That place is not there any more. Read the file again') : undefined),
-  touches: (_file, { source }) => [{ writes: placeFrom(`sources/${source.id}`), what: 'content' }, { uses: placeFrom(source.at), what: 'content' }],
+  touches: (_file, { source }) => [{ writes: placeFrom(`sources/${source.id}`), what: 'content' }, { uses: placeFrom(source.at), what: 'content' }, { uses: placeFrom(source.at), what: 'existence' }],
   apply: (file, { source }) => marginUndo(file, { sources: [{ id: source.id, to: source }] }),
   example: { at: 'Revenue!B9', web: 'https://example.com/report', quote: '60' },
 })

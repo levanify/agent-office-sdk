@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { writeBox } from '../model/address.ts'
 import { boxIn } from '../model/boxes.ts'
 import type { OpenSheet } from './on-the-rich-workbook.ts'
-import { doing, made, unlikeOrders, type Asked } from './trying-edits.ts'
+import { bothClash, doing, made, unlikeOrders, type Asked } from './trying-edits.ts'
 
 const rule = { when: 'value', is: 'lessThan', value: 5, look: { fill: '#FFC7CE' } }, list = { allow: 'list', from: ['Actual', 'Forecast'] }
 const cells = { S: { A1: 'Wide', A2: 1, B2: 2, A3: 3, B3: 4, A4: 5, B4: 6, D9: 9 }, Other: { A9: 1 } }
@@ -21,6 +21,14 @@ describe('a web link goes with its cells, and with no others', () => {
     ['cells that are moved within the linked ones', [{ edit: 'moveCells', from: 'S!A3:C5', to: 'S!A7' }], 'A1:C2 A7:C7 | '], ['half of the linked cells, moved away', [{ edit: 'moveCells', from: 'S!A1:B3', to: 'S!E5' }], 'C1:C3 E5:F7 | '],
     ['a line put in between', [{ edit: 'insertRows', before: 'S!2', count: 1 }], 'A1:C4 | '], ['a line deleted', [{ edit: 'deleteRows', rows: 'S!2:2' }], 'A1:C2 | '], ['cells pushed in', [{ edit: 'insertCells', range: 'S!A2:C2', shift: 'down' }], 'A1:C4 | '],
   ] as const) it(`S28 ${says}`, () => { expect(linked(doing(made(cells), { edit: 'setHyperlink', at: 'S!A1:C3', to: 'https://example.com/' }, ...edits))).toBe(where) })
+})
+
+describe('a source that is cited while somebody puts a line in', () => {
+  it('D15 a number typed into the new line is never marked with a source nobody gave it', () => {
+    const cite = { edit: 'citeSource', at: 'S!A1:B3', note: 'From the report' }
+    for (const other of [{ edit: 'insertRows', before: 'S!2', values: [[7, 8]] }, { edit: 'insertColumns', before: 'S!B', values: [[7], [8]] }]) expect(bothClash(made(cells), cite, other)).toEqual([true, true])
+    expect(bothClash(made(cells), cite, { edit: 'insertRows', before: 'S!6', values: [[7, 8]] })).toEqual([false, false])
+  })
 })
 
 describe('two people around cells that one of them copies', () => {

@@ -21,7 +21,10 @@ export interface Way {
   readonly pieces: (box: Box) => readonly Box[]
   readonly torn: (box: Box) => readonly Box[]
   readonly areas: readonly { readonly from: Box; readonly to: Box | undefined }[]
+  readonly covers?: Box | undefined
 }
+const uncut = (part: Box, box: Box): boolean => !crosses(part, box) || contains(part, box)
+export const staysWhole = ({ areas, covers }: Way, box: Box): boolean => areas.every(({ from }) => uncut(from, box)) && (covers === undefined || uncut(covers, box) || areas.some(({ from }) => contains(from, box)))
 export type Side = 'down' | 'right' | 'up' | 'left'
 
 const turned = (box: Box): Box => ({ fromRow: box.fromColumn, toRow: box.toColumn, fromColumn: box.fromRow, toColumn: box.toRow })
@@ -30,7 +33,7 @@ function across(way: Way): Way {
   const back = (box: Box | 'gone' | undefined): Box | 'gone' | undefined => (box === undefined || box === 'gone' ? box : turned(box))
   return {
     reach: turned(way.reach), range: (box, shape) => back(way.range(turned(box), shape)), whole: (box) => back(way.whole(turned(box))), pieces: (box) => way.pieces(turned(box)).map(turned), torn: (box) => way.torn(turned(box)).map(turned),
-    areas: way.areas.map(({ from, to }) => ({ from: turned(from), to: to === undefined ? undefined : turned(to) })),
+    covers: way.covers === undefined ? undefined : turned(way.covers), areas: way.areas.map(({ from, to }) => ({ from: turned(from), to: to === undefined ? undefined : turned(to) })),
     cell: (row, column) => { const at = way.cell(column, row); return typeof at === 'string' ? at : { row: at.column, column: at.row } },
   }
 }
@@ -76,7 +79,7 @@ export function moveWay(source: Box, rows: number, columns: number, elsewhere: b
     return undefined
   }
   return {
-    areas: [{ from: source, to: target }], torn: (box) => apart(box, source), reach: elsewhere ? source : { fromRow: Math.min(source.fromRow, target.fromRow), toRow: Math.max(source.toRow, target.toRow), fromColumn: Math.min(source.fromColumn, target.fromColumn), toColumn: Math.max(source.toColumn, target.toColumn) },
+    areas: [{ from: source, to: target }], covers: elsewhere ? undefined : target, torn: (box) => apart(box, source), reach: elsewhere ? source : { fromRow: Math.min(source.fromRow, target.fromRow), toRow: Math.max(source.toRow, target.toRow), fromColumn: Math.min(source.fromColumn, target.fromColumn), toColumn: Math.max(source.toColumn, target.toColumn) },
     cell: (row, column) => {
       const at = { fromRow: row, toRow: row, fromColumn: column, toColumn: column }
       return contains(source, at) ? { row: row + rows, column: column + columns } : !elsewhere && contains(target, at) ? 'gone' : 'same'

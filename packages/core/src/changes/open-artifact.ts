@@ -1,4 +1,4 @@
-import type { ArtifactType, Settled, SettleContext } from '../define/type.ts'
+import type { ArtifactType, Settled, SettledMidway, SettleContext } from '../define/type.ts'
 import { replay, type Context, type Prepared, type RawEdit, type Undo } from '../define/edit.ts'
 import { clash, type Touch } from '../define/place.ts'
 import { isRefusal, refuse, type Refusal } from '../define/refusal.ts'
@@ -48,10 +48,10 @@ export class OpenArtifact<Reader, Writer extends Reader> {
     if (recorded.results !== undefined) this.#type.putResults(this.#state, recorded.results)
   }
   takeBack(recorded: Pick<Recorded, 'undo' | 'resultsBefore'>): void {
-    const putResults = (): void => { if (recorded.resultsBefore !== undefined) this.#type.putResults(this.#state, recorded.resultsBefore) }, first = this.#type.takesBack === 'results first'
-    if (first) putResults()
-    for (const stored of recorded.undo) this.#replay(stored)
-    if (!first) putResults()
+    const putEarlier = (editsBefore: number): void => { if (recorded.resultsBefore !== undefined) this.#type.midway?.putEarlier(this.#state, recorded.resultsBefore, editsBefore) }
+    if (recorded.resultsBefore !== undefined) this.#type.putResults(this.#state, recorded.resultsBefore)
+    for (const [i, stored] of recorded.undo.entries()) { putEarlier(recorded.undo.length - i); this.#replay(stored) }
+    putEarlier(0)
   }
   clashes(mine: readonly Touch[], theirs: readonly Touch[]): boolean {
     const overlap = this.#type.overlapIn(this.#state)
@@ -76,15 +76,15 @@ export class OpenArtifact<Reader, Writer extends Reader> {
   }
   #together<T extends { readonly edit: string }>(edits: readonly T[], settle: SettleContext | undefined, guard: Guard, prepare: (edit: T, index: number, settled: Reader | undefined) => Prepared<Writer> | Refusal, { startsFrom = [], first, always = false }: { readonly startsFrom?: readonly unknown[]; readonly first?: (() => void) | undefined; readonly always?: boolean }): Recorded | Attempt {
     const takenBack = (results: unknown): void => { this.takeBack({ undo, resultsBefore: results }) }
-    const done: StoredEdit[] = [], undo: StoredEdit[] = [], touched: Touch[] = [], early: Settled[] = [], joined = (all: readonly Settled[]): Settled | undefined => this.#type.midway?.joined(this.#state, all)
-    const settleNow = first ?? (settle === undefined || startsFrom.length > 0 ? undefined : (): void => { if (this.behind) early.push(this.settle({ ...settle, fresh: 'no' })) })
+    const done: StoredEdit[] = [], undo: StoredEdit[] = [], touched: Touch[] = [], early: SettledMidway[] = [], joined = (last?: Settled): Settled | undefined => this.#type.midway?.joined(this.#state, early, last)
+    const settleNow = first ?? (settle === undefined || startsFrom.length > 0 ? undefined : (): void => { if (this.behind) early.push({ ...this.settle({ ...settle, fresh: 'no' }), editsBefore: done.length }) })
     try {
       for (const [index, edit] of edits.entries()) {
         const settled = settleNow !== undefined && (always || this.behind) ? this.#type.midway?.settlingFirst(this.#state, settleNow) : undefined, prepared = prepare(edit, index, settled)
         const refused = isRefusal(prepared) ? prepared : guard.allow?.(prepared.touches, prepared.edit, index)
         const result = isRefusal(prepared) || refused !== undefined ? refused : prepared.run(this.#state)
         if (isRefusal(prepared) || result === undefined || isRefusal(result)) {
-          takenBack(early.length === 0 ? undefined : joined(early)?.before)
+          takenBack(early.length === 0 ? undefined : joined()?.before)
           return { refusal: isRefusal(result) ? result : refuse('invalid', 'Nothing was done'), index }
         }
         done.push({ edit: prepared.edit, version: prepared.version, recorded: prepared.recorded })
@@ -92,7 +92,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
         touched.push(...prepared.touches)
       }
       if (settle !== undefined) for (const results of startsFrom) if (results !== undefined) this.#type.startFrom?.(this.#state, results)
-      const last = settle === undefined ? { after: undefined, before: undefined, count: 0 } : this.settle(settle), settled = early.length === 0 ? last : joined([...early, last]) ?? last
+      const last = settle === undefined ? { after: undefined, before: undefined, count: 0 } : this.settle(settle), settled = early.length === 0 ? last : joined(last) ?? last
       if (settle?.atMost !== undefined && (last.unfinished === true || early.some((e) => e.unfinished === true))) {
         takenBack(settled.before)
         return { refusal: early.length === 0 ? tooMuch() : tooMuchTogether(), index: 0, ...(early.length === 0 ? { unsettled: { edits: done, undo, touched, startsFrom: startsFrom.filter((results) => results !== undefined) } } : {}) }
@@ -101,7 +101,7 @@ export class OpenArtifact<Reader, Writer extends Reader> {
       if (no !== undefined) { takenBack(settled.before); return { refusal: no, index: 0 } }
       return { edits: done, undo, touched: [...touched, ...meant], results: settled.after, resultsBefore: settled.before, moved: settled.count }
     } catch (error) {
-      takenBack(early.length === 0 ? undefined : joined(early)?.before)
+      takenBack(early.length === 0 ? undefined : joined()?.before)
       throw error
     }
   }

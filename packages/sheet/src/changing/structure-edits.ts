@@ -63,13 +63,14 @@ const sheetView = (book: WorkbookReader, sheet: SheetReader, kept: Kept): unknow
     filter: parts.filter === null ? '' : `${spot(parts.filter.area)} ${parts.filter.columns.map((c) => sheet.columns.positionOf(c.column)).join(',')}`, hidden: [...sheet.rowSizes].flatMap(([key, size]) => (size.hidden === true ? [`${sheet.rows.positionOf(key)}${size.filtered === true && kept === 'all' ? ' by a filter' : ''}`] : [])).sort(),
   }
 }
-const cellsOf = (box: Box): readonly string[] => (cellsIn(box) > 2_000 ? [writeBox(box)] : span(box.fromRow, box.toRow).flatMap((row) => span(box.fromColumn, box.toColumn).map((column) => `${columnLetters(column)}${row}`)))
+const isFilled = (sheet: SheetReader, row: number, column: number): boolean => { const r = sheet.rows.keyAt(row), c = sheet.columns.keyAt(column), cell = r === undefined || c === undefined ? undefined : sheet.cell(r, c); return cell !== undefined && (cell.formula !== undefined || shownValue(cell) !== null) }
+const filledOf = (box: Box, sheet: SheetReader): readonly string[] => (cellsIn(box) > 2_000 ? [writeBox(box)] : span(box.fromRow, box.toRow).flatMap((row) => span(box.fromColumn, box.toColumn).flatMap((column) => (isFilled(sheet, row, column) ? [`${columnLetters(column)}${row}`] : []))))
 function marginView(book: WorkbookReader, kept: Kept): unknown {
-  const shown = (at: string, named: (box: Box) => readonly string[]): readonly string[] => { const sheet = book.sheets.find((s) => s.id === readAreaName(at)?.sheet), box = sheet === undefined ? undefined : boxAt(sheet, at); return sheet === undefined || box === undefined ? ['gone'] : named(box).map((name) => `${sheet.name}!${name}`) }
+  const shown = (at: string, named: (box: Box, sheet: SheetReader) => readonly string[]): readonly string[] => { const sheet = book.sheets.find((s) => s.id === readAreaName(at)?.sheet), box = sheet === undefined ? undefined : boxAt(sheet, at); return sheet === undefined || box === undefined ? ['gone'] : named(box, sheet).map((name) => `${sheet.name}!${name}`) }
   const whole = (at: string): readonly string[] => shown(at, (box) => [writeBox(box)]), { comments, links, sources } = book.margin
   return {
     comments: comments.flatMap((c) => whole(c.at).map((at) => `${at} ${c.text}`)).sort(), links: links.flatMap((l) => whole(l.at).map((at) => `${at} ${l.address}`)).sort(),
-    sources: sources.flatMap((s) => (kept === 'both orders' ? shown(s.at, cellsOf) : whole(s.at)).map((at) => `${at} ${s.id.replace(/(?<=.)x.*$/, '')}`)).sort(),
+    sources: sources.flatMap((s) => (kept === 'both orders' ? shown(s.at, filledOf).map((at) => `${at} ${JSON.stringify({ ...s, id: undefined, at: undefined })}`) : whole(s.at).map((at) => `${at} ${s.id.replace(/(?<=.)x.*$/, '')}`))).sort(),
   }
 }
 export const plainView = (book: WorkbookReader, kept: Kept = 'all'): readonly unknown[] => [...book.sheets.map((sheet) => sheetView(book, sheet, kept)), ...(kept === 'file' ? [] : [marginView(book, kept)])]

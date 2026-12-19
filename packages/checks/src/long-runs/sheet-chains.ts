@@ -48,11 +48,16 @@ export function runUndoChain(turns: Turns, length: number, start: SheetStart): S
   const wrong = (why: string): SheetRan => ({ made, refused, wrong: why })
   for (const step of turns.steps(length)) {
     if (random(5) === 0) { turns.say('undo'); const why = takeBack(); if (why !== undefined) return wrong(why); continue }
-    const before = undone(file), now = whole(file), edit = randomEdit(random)
-    turns.say(text(edit))
-    const recorded = file.request([edit], contextOf('u_1', `s${step}x`), atNine)
+    const before = undone(file), now = whole(file), edits = Array.from({ length: 1 + (random(3) === 0 ? 1 + random(2) : 0) }, () => randomEdit(random))
+    turns.say(text(edits))
+    const recorded = file.request(edits, contextOf('u_1', `s${step}x`), atNine)
     if ('refusal' in recorded) { refused++; if (whole(file) !== now) return wrong(`A refused edit changed the file: ${firstDifference(now, whole(file))}`); continue }
     made++
+    const then = whole(file)
+    file.takeBack(recorded)
+    if (whole(file) !== now) return wrong(`Taken back, it is something else: ${firstDifference(now, whole(file))}`)
+    file.replay(recorded)
+    if (whole(file) !== then) return wrong(`Done again, it is something else: ${firstDifference(then, whole(file))}`)
     steps.push({ undo: recorded.undo, before })
     copy.replay(recorded)
     if (whole(copy) !== whole(file)) return wrong(`Another copy is different: ${firstDifference(whole(file), whole(copy))}`)
@@ -85,7 +90,8 @@ export function runStructureChain(turns: Turns, length: number, start: SheetStar
 }
 
 const ways = ({ edit }: RawEdit): string => /^(?:insert|delete)(Rows|Columns)$/.exec(edit)?.[1] ?? edit
-const orderIsTheirs = (one: RawEdit, other: RawEdit): boolean => /^(Rows|Columns)$/.test(ways(one)) && ways(one) === ways(other)
+const besideACopy: ReadonlySet<string> = new Set(['copySheet', 'citeSource', 'removeSource', 'removeTable', 'setHidden', 'moveSheet', 'deleteSheet', 'deleteRows', 'deleteColumns'])
+const orderIsTheirs = (one: RawEdit, other: RawEdit): boolean => one.edit === 'copySheet' && besideACopy.has(other.edit) || other.edit === 'copySheet' && besideACopy.has(one.edit) || /^(Rows|Columns)$/.test(ways(one)) && ways(one) === ways(other)
 export function runTwoOnASheet(turns: Turns, length: number, start: SheetStart): SheetRan {
   const random = randomOver(turns), file = openSheet(start.bytes)
   let made = 0, refused = 0, apart = 0

@@ -1,6 +1,6 @@
 import { placeFrom, type NonEmpty, type Touch } from '@office/core'
 import type { Box } from '../model/address.ts'
-import { boxIn, cellsIn, contains, crosses, shifted } from '../model/boxes.ts'
+import { boxIn, contains, crosses, shifted } from '../model/boxes.ts'
 import type { SheetId } from '../model/ids.ts'
 import { placeOfCell } from '../model/place.ts'
 import { tableBoxes } from '../model/table-area.ts'
@@ -8,7 +8,7 @@ import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { whyNotShift } from './holds-positions.ts'
 import { heldOn, overwritten, whyTogether, type Held } from './kept-apart.ts'
 import { pivotBoxes } from './pivots.ts'
-import { moveWay, shiftWay, type Side, type Way } from './shift-cells.ts'
+import { moveWay, shiftWay, staysWhole, type Side, type Way } from './shift-cells.ts'
 import { blocksOf, type ShiftReason } from './splitting.ts'
 import { reachOf } from './reach-of-formulas.ts'
 import { edgesMoved } from './table-growth.ts'
@@ -16,11 +16,10 @@ import { Touches } from './touching.ts'
 import { nameOf, type WhyNot } from './writing.ts'
 
 const reason = (message: string): WhyNot<'would_split'> => ({ reason: 'would_split', message })
-const whole = (way: Way, box: Box): boolean => { const pieces = way.pieces(box), [first] = pieces; return pieces.length === 0 || pieces.length === 1 && first !== undefined && cellsIn(first) === cellsIn(box) }
 function whyCut(sheet: SheetReader, way: Way): WhyNot<'would_split'> | undefined {
   const near = (box: Box): boolean => crosses(box, way.reach)
-  for (const { box, kind } of blocksOf(sheet)) if (near(box) && !whole(way, box)) return reason(`This would split ${kind === 'array' ? 'the array formula' : 'the sensitivity table'} in ${nameOf(sheet, box)}. Include all of it, or none`)
-  for (const merge of sheet.parts.merges) { const box = boxIn(sheet, merge); if (box !== undefined && near(box) && !whole(way, box)) return reason(`This would split the merged cell ${nameOf(sheet, box)}. Split it first with mergeCells, or include all of it`) }
+  for (const { box, kind } of blocksOf(sheet)) if (near(box) && !staysWhole(way, box)) return reason(`This would split ${kind === 'array' ? 'the array formula' : 'the sensitivity table'} in ${nameOf(sheet, box)}. Include all of it, or none`)
+  for (const merge of sheet.parts.merges) { const box = boxIn(sheet, merge); if (box !== undefined && near(box) && !staysWhole(way, box)) return reason(`This would split the merged cell ${nameOf(sheet, box)}. Split it first with mergeCells, or include all of it`) }
   return undefined
 }
 export function usedBox({ used }: SheetReader): Box { return { fromRow: 1, fromColumn: 1, toRow: Math.max(1, used.rows), toColumn: Math.max(1, used.columns) } }
@@ -40,7 +39,7 @@ export function whyNotShiftCells(book: WorkbookReader, sheet: SheetReader, hole:
   if (pivot !== undefined) return { reason: 'pivot', message: `${nameOf(sheet, pivot)} is a pivot table, which only Excel can change` }
   if (side === 'down' && filled(sheet, { ...reach, fromRow: reach.toRow - (hole.toRow - hole.fromRow) }) || side === 'right' && filled(sheet, { ...reach, fromColumn: reach.toColumn - (hole.toColumn - hole.fromColumn) })) return { reason: 'falls_off', message: 'Content would fall off the end of the sheet' }
   for (const { table, box } of tableBoxes(sheet)) {
-    if (!crosses(box, reach) || whole(way, box)) continue
+    if (!crosses(box, reach) || staysWhole(way, box)) continue
     const fits = down && hole.fromColumn <= box.fromColumn && hole.toColumn >= box.toColumn && (side === 'up' ? hole.fromRow : hole.fromRow - 1) >= box.fromRow + (side === 'up' && table.headings ? 1 : 0) && !(side === 'up' && hole.toRow >= box.toRow && hole.fromRow <= box.fromRow + 1)
     if (!fits) return reason(`This would split the table ${table.name}. Use insertRows or deleteRows, or choose cells that cover its whole width`)
   }
