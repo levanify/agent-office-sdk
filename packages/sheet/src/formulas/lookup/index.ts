@@ -8,6 +8,7 @@ export const index = defineFunction({
     if (source === undefined || Math.trunc(area) < 1 || !(from instanceof Several) && Math.trunc(area) > 1) return failures.reference
     if (failed(source)) return source
     const within = source instanceof Range ? source : desk.block(source), one = Math.trunc(first), flat = second === undefined && within.rows === 1
+    if (second === undefined && within instanceof Range && within.rows > 1 && within.columns > 1) return failures.reference
     const row = flat ? 1 : one, column = flat ? one : second === undefined ? (within.columns === 1 ? 1 : 0) : Math.trunc(second)
     if (row < 0 || column < 0) return failures.value
     if (row > within.rows || column > within.columns) return failures.reference

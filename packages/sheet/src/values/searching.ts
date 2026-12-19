@@ -38,6 +38,21 @@ function best(line: Line, wanted: Exclude<Plain, null>, how: number, backwards: 
   }
   return nearest
 }
+function otherKind(line: Line, wanted: Plain, how: number, backwards: boolean): number {
+  const rank = (value: Plain): number => value === null ? 3 : kindOrder(value)
+  const target = rank(wanted)
+  let found = -1, nearest: Plain = null
+  const length = Math.min(line.whole, line.length + 1)
+  for (let i = 0; i < length; i++) {
+    const next = backwards ? length - 1 - i : i
+    const at = next === line.length && backwards ? line.whole - 1 : next
+    const value = next === line.length ? null : line.at(at)
+    if (isFailure(value) || (rank(value) - target) * how <= 0) continue
+    const order = rank(value) === rank(nearest) ? compare(value, nearest) : rank(value) - rank(nearest)
+    if (found < 0 || order * how < 0) { found = at; nearest = value }
+  }
+  return found
+}
 function isClear(line: Line, direction: number, found: number): boolean {
   const chosen = found < 0 ? null : line.at(found)
   let last: Plain = null, same = 0
@@ -55,7 +70,8 @@ export function search(desk: Desk, among: Range | Block, wanted: Scalar, matchin
   if (isFailure(wanted)) return wanted
   if (how === 3) return desk.onlyExcelKnows()
   if (how < -1 || how > 2 || way < -2 || way > 2 || way === 0 || how === 2 && Math.abs(way) === 2) return failures.value
-  const found = wanted === null ? blankIn(line, way < 0) : best(line, wanted, how, way === -1)
+  const matched = wanted === null ? blankIn(line, way < 0) : best(line, wanted, how, way === -1)
+  const found = matched < 0 && Math.abs(how) === 1 ? otherKind(line, wanted, how, way < 0) : matched
   if (Math.abs(way) === 2 && !isClear(line, Math.sign(way), found)) return desk.onlyExcelKnows()
   return found < 0 ? failures.missing : found
 }
