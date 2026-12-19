@@ -1,4 +1,4 @@
-import { defineType, type InputOf } from '@office/core'
+import { defineType, type EditCommand } from '@office/core'
 import { WorkbookFactory } from './sdk/workbook-session.ts'
 import { addComment, citeSource, deleteComment, editComment, removeLink, removeSource, replyToComment, resolveComment, putMarginBack } from '@office/draw'
 import { startCalculating } from './calculator/calculate.ts'
@@ -68,8 +68,7 @@ const registered = () => [
     insertRows, addSheet, copySheet, deleteSheet, moveSheet, protectSheet, renameSheet, setPageSetup, setSheetView, removeTable, setTable, setPivot, addComment,
     replyToComment, editComment, resolveComment, deleteComment, removeLink, citeSource, removeSource, ...chartEdits(), deleteShapes, placeOnSheet,
   ]
-type Command<E> = E extends { readonly name: string } ? { readonly edit: E['name'] } & InputOf<E> : never
-export type WorkbookEdit = Command<ReturnType<typeof registered>[number]>
+export type WorkbookEdit = EditCommand<ReturnType<typeof registered>[number]>
 export const sheet = defineType<WorkbookReader, Workbook>()({
   name: 'spreadsheet', inverses: [putBack, putMarginBack, ...chartInverses()],
   edits: registered(),

@@ -43,3 +43,4 @@ export { cell, type CellReply, fileKinds, fileFormats, fileKindForName, type Fil
 
 export const actions = Object.freeze({ search, fetch, download, open, upload, create, edit, undo, restore, merge, share, delete: delete_, decide })
 export type ActionName = keyof typeof actions
+export { LocalSession, type EditCommand, type SessionHost, type SessionEvent } from './changes/local-session.ts'

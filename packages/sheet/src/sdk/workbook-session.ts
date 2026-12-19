@@ -1,4 +1,4 @@
-import { isRefusal, OpenArtifact, refuse, type ArtifactType, type Attempt, type Context, type Place, type RawEdit, type Recorded, type Refusal } from '@office/core'
+import { isRefusal, LocalSession, refuse, type ArtifactType, type SessionEvent, type SessionHost, type Place, type RawEdit, type Refusal } from '@office/core'
 import type { FontBook, Pages } from '@office/draw'
 import { scenariosOn, type ScenarioInfo } from '../model/scenario-status.ts'
 import { pivotsOn, type PivotInfo } from '../model/pivot-status.ts'
@@ -15,10 +15,8 @@ import { rowsBehind, type PivotPage, type PivotRows } from '../read/pivot-rows.t
 import { pagesAt } from '../read/shown-pages.ts'
 
 type Engine = ArtifactType<'spreadsheet', WorkbookReader, Workbook>
-type Open = OpenArtifact<WorkbookReader, Workbook>
-type Operation = 'edit' | 'undo' | 'redo'
-export interface WorkbookHost { readonly context: () => Context }
-export interface WorkbookEvent { readonly kind: Operation | 'disposed'; readonly revision: number; readonly recalculated: number }
+export type WorkbookHost = SessionHost
+export type WorkbookEvent = SessionEvent
 export interface WorkbookRange {
   readonly place: Place
   readonly read: (page?: { readonly after?: string; readonly limit?: number }) => Content | Refusal
@@ -29,111 +27,68 @@ const closed = (): Refusal => refuse('deleted', 'This workbook session is closed
 const removed = (): Refusal => refuse('deleted', 'This range has been deleted')
 
 export class WorkbookSession<Edit extends RawEdit> {
-  readonly notes: readonly string[]
-  #open: Open | undefined
-  #host: WorkbookHost | undefined
-  #revision = 0
-  readonly #past: Recorded[] = []
-  readonly #future: Recorded[] = []
-  readonly #listeners = new Set<(event: WorkbookEvent) => void>()
-  constructor(engine: Engine, snapshot: Uint8Array, host: WorkbookHost, notes: readonly string[] = []) {
-    this.#open = new OpenArtifact(engine, snapshot)
-    this.#host = host
-    this.notes = notes
+  readonly #session: LocalSession<WorkbookReader, Workbook, Edit>
+  get notes(): readonly string[] { return this.#session.notes }
+  get revision(): number { return this.#session.revision }
+  get disposed(): boolean { return this.#session.disposed }
+  onChange(listener: (event: SessionEvent) => void): () => void { return this.#session.onChange(listener) }
+  dispose(): void { this.#session.dispose() }
+  save(): Uint8Array | Refusal { return this.#session.save() }
+  readonly edit = (edits: readonly Edit[]): SessionEvent | Refusal => this.#session.edit(edits)
+  undo(): SessionEvent | Refusal { return this.#session.undo() }
+  redo(): SessionEvent | Refusal { return this.#session.redo() }
+  constructor(engine: Engine, snapshot: Uint8Array, host: WorkbookHost, notes?: readonly string[]) {
+    this.#session = new LocalSession(engine, snapshot, host, notes)
   }
-  get revision(): number { return this.#revision }
-  get disposed(): boolean { return this.#open === undefined }
-  onChange(listener: (event: WorkbookEvent) => void): () => void {
-    if (!this.disposed) this.#listeners.add(listener)
-    return () => { this.#listeners.delete(listener) }
-  }
-  dispose(): void {
-    if (this.disposed) return
-    this.#open = undefined
-    this.#host = undefined
-    this.#past.length = 0
-    this.#future.length = 0
-    const listeners = [...this.#listeners]
-    this.#listeners.clear()
-    for (const listener of listeners) listener({ kind: 'disposed', revision: this.#revision, recalculated: 0 })
-  }
-  save(): Uint8Array | Refusal { return this.#open?.save() ?? closed() }
   pivotRows(address: string, page?: PivotPage): PivotRows | Refusal {
-    return this.#open === undefined ? closed() : rowsBehind(this.#open.reader, this.#revision, address, page)
+    return this.#session.reader === undefined ? closed() : rowsBehind(this.#session.reader, this.revision, address, page)
   }
   scenarios(): readonly ScenarioInfo[] | Refusal {
-    if (this.#open === undefined) return closed()
-    return this.#open.reader.sheets.flatMap(scenariosOn)
+    if (this.#session.reader === undefined) return closed()
+    return this.#session.reader.sheets.flatMap(scenariosOn)
   }
   pivots(): readonly PivotInfo[] | Refusal {
-    if (this.#open === undefined) return closed()
-    const book = this.#open.reader
+    if (this.#session.reader === undefined) return closed()
+    const book = this.#session.reader
     return book.sheets.flatMap((sheet) => pivotsOn(book, sheet))
   }
   exportOffice(copy: Copy = 'full'): Left | Refusal {
-    if (this.#open === undefined || this.#host === undefined) return closed()
-    const { now, cut } = this.#host.context()
-    return leaveAsOffice(this.#open.reader, copy, now, cut)
+    if (this.#session.reader === undefined || this.#session.host === undefined) return closed()
+    const { now, cut } = this.#session.host.context()
+    return leaveAsOffice(this.#session.reader, copy, now, cut)
   }
   compare(snapshot: Uint8Array): { readonly revision: number; readonly differences: readonly Difference[] } | Refusal {
-    if (this.#open === undefined) return closed()
-    return { revision: this.#revision, differences: differencesOf(openSnapshot(snapshot), this.#open.reader) }
+    if (this.#session.reader === undefined) return closed()
+    return { revision: this.revision, differences: differencesOf(openSnapshot(snapshot), this.#session.reader) }
   }
   range(address: string): WorkbookRange | Refusal {
-    if (this.#open === undefined) return closed()
-    const place = placeAt(this.#open.reader, address)
+    if (this.#session.reader === undefined) return closed()
+    const place = placeAt(this.#session.reader, address)
     if (place === undefined) return refuse('invalid', 'No such cell, range, worksheet or defined name')
     return {
       place,
       read: ({ after, limit = 500 } = {}) => {
-        if (this.#open === undefined) return closed()
+        if (this.#session.reader === undefined) return closed()
         if (!Number.isInteger(limit) || limit < 1 || limit > 10_000) return refuse('invalid', 'Choose between one and 10,000 rows')
-        const spot = spotIn(this.#open.reader, place)
-        return spot === undefined ? removed() : contentOf(this.#open.reader, { place: boxName(spot), after, limit })
+        const spot = spotIn(this.#session.reader, place)
+        return spot === undefined ? removed() : contentOf(this.#session.reader, { place: boxName(spot), after, limit })
       },
       set: (values) => {
-        if (this.#open === undefined) return closed()
-        const spot = spotIn(this.#open.reader, place)
+        if (this.#session.reader === undefined) return closed()
+        const spot = spotIn(this.#session.reader, place)
         if (spot === undefined) return removed()
         const { sheet, box } = spot, width = box.toColumn - box.fromColumn + 1
         if (values.length !== box.toRow - box.fromRow + 1 || values.some((row) => row.length !== width)) return refuse('invalid', 'The values must fill exactly this range')
-        return this.#apply([{ edit: 'setCells', at: cellName(sheet, box.fromRow, box.fromColumn), values }])
+        return this.#session.applyBatch([{ edit: 'setCells', at: cellName(sheet, box.fromRow, box.fromColumn), values }])
       },
       pages: (fonts) => {
-        if (this.#open === undefined) return closed()
-        const spot = spotIn(this.#open.reader, place)
-        return spot === undefined ? removed() : pagesAt(this.#open.reader, boxName(spot), fonts)
+        if (this.#session.reader === undefined) return closed()
+        const spot = spotIn(this.#session.reader, place)
+        return spot === undefined ? removed() : pagesAt(this.#session.reader, boxName(spot), fonts)
       },
     }
   }
-  readonly edit = (edits: readonly Edit[]): WorkbookEvent | Refusal => this.#apply(edits)
-  recalculate(random = false): WorkbookEvent | Refusal { return this.#apply([{ edit: 'recalculate', random }]) }
-  undo(): WorkbookEvent | Refusal { return this.#reverse('undo', this.#past) }
-  redo(): WorkbookEvent | Refusal { return this.#reverse('redo', this.#future) }
-  #apply(edits: readonly RawEdit[]): WorkbookEvent | Refusal {
-    if (this.#open === undefined || this.#host === undefined) return closed()
-    if (edits.length === 0) return refuse('nothing_to_change', 'Supply at least one edit')
-    const context = this.#host.context()
-    return this.#record('edit', this.#open.request(edits, context, { now: context.now, fresh: 'no' }))
-  }
-  #reverse(kind: 'undo' | 'redo', stack: readonly Recorded[]): WorkbookEvent | Refusal {
-    if (this.#open === undefined || this.#host === undefined) return closed()
-    const prior = stack.at(-1)
-    if (prior === undefined) return refuse('nothing_to_change', `Nothing to ${kind}`)
-    return this.#record(kind, this.#open.accept(prior.undo, { now: this.#host.context().now, fresh: 'no' }, {}, 'undo'))
-  }
-  #record(kind: Operation, result: Recorded | Attempt): WorkbookEvent | Refusal {
-    if ('refusal' in result) return result.refusal
-    if (kind === 'edit') this.#future.length = 0
-    else if (kind === 'undo') this.#past.pop()
-    else this.#future.pop()
-    if (kind === 'undo') this.#future.push(result)
-    else this.#past.push(result)
-    const event = { kind, revision: ++this.#revision, recalculated: result.moved }
-    const listeners = [...this.#listeners]
-    for (const listener of listeners) listener(event)
-    return event
-  }
+  recalculate(random = false): WorkbookEvent | Refusal { return this.#session.applyBatch([{ edit: 'recalculate', random }]) }
 }
 
 export class WorkbookFactory<Edit extends RawEdit> {
