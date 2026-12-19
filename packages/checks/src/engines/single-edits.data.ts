@@ -29,6 +29,8 @@ export const mayChange: Readonly<Record<Touching, readonly May[]>> = {
 export const judged: readonly { readonly file: string; readonly element: RegExp; readonly why: string }[] = [
   { file: 'test10.docx', element: /(?:^Relationships|\/p)\/hyperlink/, why: 'The word that was replaced is the whole paragraph, with its link' },
   { file: 'A4.docx', element: /\/r\/rPr\/(?:b|bCs)$/, why: 'The replaced word was half bold. The new one looks like its first letter' },
+  { file: 'bug67784.xlsx', element: /^MEANING formulas lost or won$/, why: 'One formula reads another workbook. It is left out of a download, and a note says so' },
+  { file: '60825.xlsx', element: /^MEANING sizes$/, why: 'The file names a sheet that has no part. The part is made with the usual height of a row' },
   { file: 'leading-equals.xlsx', element: /\/f$/, why: 'The formulas in the file begin with =, which Excel never writes' },
   { file: '632404333468899776 PFVI_Nutrition.docx', element: /\/r\/rPr\/vertAlign$/, why: 'The raised letters stay raised. Two runs before them became one, so they are found under another number' },
 ]

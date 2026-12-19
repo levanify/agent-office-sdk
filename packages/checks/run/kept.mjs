@@ -3,17 +3,22 @@ import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { joinedTypes } from '../../server/src/public.ts'
+import { readWorkbook } from '../../sheet/src/file/read-workbook.ts'
 import { bare, inWords } from '../src/engines/kept-parts.ts'
 import { judged } from '../src/engines/single-edits.data.ts'
 import { keptBy } from '../src/engines/single-edits.ts'
+import { differences } from './same-workbook.mjs'
 import { gained, validate } from './valid.mjs'
 
 // node packages/checks/run/kept.mjs [xlsx|pptx|docx] [WORD IN THE PATH] [--valid]    (FOLDER=/another/folder/, NAMES=no prints counts only and never asks the validator, because it reads copies and such files may not be copied, SHOWN=40, --valid also asks Microsoft's validator, EACH=10 takes every tenth file)
 // Opens every public Office file in reference/, makes one small edit of each kind, writes it, and names every part and element that changed and that the edit may not change.
+// A workbook is also read again, and every value, formula, look, rule, name, comment and drawing is compared with the original. A line with MEANING says what is not the same.
 const root = fileURLToPath(new URL('../../../', import.meta.url)), given = process.argv.slice(2), asksValid = given.includes('--valid') && process.env.NAMES !== 'no', [ending = '', word = ''] = given.filter((a) => a !== '--valid'), names = process.env.NAMES !== 'no', folder = process.env.FOLDER ?? join(root, 'reference'), kinds = { xlsx: 'spreadsheet', xlsm: 'spreadsheet', xltx: 'spreadsheet', pptx: 'deck', potx: 'deck', docx: 'document', dotx: 'document' }
 const types = new Map((await joinedTypes(new URL('../../draw/fonts/', import.meta.url))).map((t) => [t.name, t])), all = new Map(), why = new Map()
 const files = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((p) => kinds[p.slice(p.lastIndexOf('.') + 1)] !== undefined && (ending === '' || p.endsWith(`.${ending}`)) && p.includes(word) && !/(?:^|\/)(?:node_modules|\.git)\/|(?:^|\/)~\$/.test(p) && statSync(join(folder, p)).isFile()).sort().filter((_, i) => i % Number(process.env.EACH ?? 1) === 0)
 const add = (key, file) => { const its = all.get(key) ?? { files: new Set(), n: 0 }; its.n++; its.files.add(file); all.set(key, its) }
+const expected = { 'nothing': [], 'a typed cell': ['number of cells', 'tables'], 'the look of a cell': ['number of cells'], 'a new sheet': ['sheets'] }, calculated = ['values', 'notes'], bookOf = (bytes) => readWorkbook(bytes, { title: 'Book', zone: 'UTC' }).book
+const otherMeaning = (path, { touching, written }, was) => (was === undefined ? [] : Object.keys(differences(was, bookOf(written))).filter((what) => ![...expected[touching], ...calculated].includes(what) && !judged.some((j) => j.file === basename(path) && j.element.test(`MEANING ${what}`))))
 const asked = asksValid ? { before: mkdtempSync(join(tmpdir(), 'kept-')), after: mkdtempSync(join(tmpdir(), 'kept-')), files: new Map() } : undefined
 let opened = 0, tried = 0, bad = 0
 for (const [i, path] of files.entries()) {
@@ -22,7 +27,9 @@ for (const [i, path] of files.entries()) {
   try { kept = keptBy(types.get(kinds[path.slice(path.lastIndexOf('.') + 1)]), new Uint8Array(readFileSync(join(folder, path))), basename(path)) } catch (error) { kept = `threw ${names ? error.message : error.name}`; if (error.name !== 'NotAnOfficeFile') { bad++; add(`THREW ${names ? String(error.stack).split('\n').slice(0, 2).join(' ') : error.name}`, file) } }
   if (typeof kept === 'string') { why.set(kept, (why.get(kept) ?? 0) + 1); continue }
   opened++
-  for (const [n, { touching, lost: changes, faults, written }] of kept.entries()) {
+  const was = path.endsWith('.xlsx') ? bookOf(new Uint8Array(readFileSync(join(folder, path)))) : undefined
+  for (const [n, one] of kept.entries()) {
+    const { touching, lost: changes, faults, written } = one, meaning = otherMeaning(path, one, was)
     const lost = changes.filter((one) => !judged.some((j) => j.file === basename(path) && j.element.test(bare(one.element))))
     if (asked !== undefined) {
       const its = `${i}-${n}${path.slice(path.lastIndexOf('.'))}`
@@ -31,7 +38,8 @@ for (const [i, path] of files.entries()) {
       asked.files.set(its, { file, touching })
     }
     tried++
-    if (lost.length + faults.length > 0) bad++
+    if (lost.length + faults.length + meaning.length > 0) bad++
+    for (const what of meaning) add(`${touching}: MEANING ${what}`, file)
     for (const says of new Set(inWords(lost, false).map((s) => s.replace(/^\d+ x /, '')))) add(`${touching}: ${says}`, file)
     for (const f of faults) add(`${touching}: FAULT ${f.kind} ${names ? `${f.place} ${f.message}` : ''}`, file)
   }
