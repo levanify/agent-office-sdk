@@ -4,6 +4,7 @@ import { Chosen, Entry, Press, Question, setChartData, usePart } from '@office/d
 import type { DeckView } from './deck-view.ts'
 import { numberPlaceOf } from './link-target.ts'
 import type { Open } from './panel-fields.tsx'
+import { PointLinks } from './point-links.tsx'
 import { addChart, linkTo } from './raw-edits.ts'
 
 const Found = z.object({ results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })) })
@@ -25,15 +26,20 @@ function link(view: DeckView, file: string, cells: string, format: string, inRow
 export function FileLinkDialog({ view }: Open): ReactNode {
   const { shapes } = usePart(view.followers, 'state', () => view.look), chart = shapes[0]?.kind === 'chart', [query, setQuery] = useState(''), [found, setFound] = useState<readonly FileFound[]>(), [file, setFile] = useState(''), [cells, setCells] = useState(''), [format, setFormat] = useState<(typeof formats)[number]['value']>(''), [series, setSeries] = useState<'columns' | 'rows'>('columns'), [said, setSaid] = useState('')
   const find = (): void => { setSaid('Looking'); const report = (): void => { setSaid('We could not look for files now. Try again') }; search(view, query.trim()).then((list) => { setFound(list); setFile(list[0]?.id ?? ''); setSaid(list.length === 0 ? 'No spreadsheet fits' : '') }, report) }
+  const [layout, setLayout] = useState<'table' | 'scatter' | 'bubble'>('table')
+  const kind = chart ? view.facts.chart?.kind : layout, point = kind === 'scatter' || kind === 'bubble'
   const range = cells.includes(':'), place = shapes.length === 1 || range, wanted = cells.trim()
-  return <Question title={chart ? 'Take the numbers from a spreadsheet' : 'Link to a spreadsheet'} onLeave={() => { view.openDialog(undefined) }} buttons={<><Press says="Cancel" look="plain" onPress={() => { view.openDialog(undefined) }} /><Press says="Link" look="main" off={file === '' || wanted === '' || !place || chart && !range} onPress={() => { link(view, file, wanted, format, series === 'rows') }} /></>}>
+  return <Question title={chart ? 'Take the numbers from a spreadsheet' : 'Link to a spreadsheet'} onLeave={() => { view.openDialog(undefined) }} buttons={<><Press says="Cancel" look="plain" onPress={() => { view.openDialog(undefined) }} />{point ? null : <Press says="Link" look="main" off={file === '' || wanted === '' || !place || chart && !range} onPress={() => { link(view, file, wanted, format, series === 'rows') }} />}</>}>
     <div className="ao-stack">
       <div className="ao-row ao-find-file" onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); find() } }}><Entry says="Find a spreadsheet" value={query} hint="Part of its name" onChange={setQuery} /><Press says="Find" look="plain" onPress={find} /></div>
       {found === undefined || found.length === 0 ? null : <Chosen says="Spreadsheet" value={file} options={found.map((f) => ({ value: f.id, says: f.title }))} onChoose={setFile} />}
       {said === '' ? null : <p className="ao-quiet" role="status">{said}</p>}
+      {chart ? null : <Chosen says="Link as" value={layout} options={[{ value: 'table', says: 'Number or column chart' }, { value: 'scatter', says: 'Scatter chart' }, { value: 'bubble', says: 'Bubble chart' }]} onChoose={setLayout} />}
+      {point ? <PointLinks key={kind} view={view} kind={kind} file={file} chart={chart && shapes[0] !== undefined ? view.addressOf(shapes[0].id) : undefined} /> : <>
       <Entry says={chart ? 'Cells with the labels and the numbers' : 'Cell for a number, or cells for a chart'} value={cells} hint={chart ? 'Revenue!A1:D6' : 'Revenue!D6'} onChange={setCells} />
       {range ? <Chosen says="Each series is in" value={series} options={[{ value: 'columns', says: 'A column' }, { value: 'rows', says: 'A row' }]} onChoose={setSeries} /> : chart ? null : <Chosen says="How it looks" value={format} options={formats} onChoose={setFormat} />}
       {chart || range ? null : <p className="ao-quiet">{shapes.length === 1 ? 'The number takes the place of the words you chose, or of all the text in the box or the cell' : 'Choose a text box or a table cell for the number first'}</p>}
+      </>}
     </div>
   </Question>
 }
