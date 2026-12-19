@@ -44,7 +44,7 @@ async function listens(id, key) {
   return new Promise((resolve) => {
     timer.addEventListener('abort', () => { resolve('nothing'); socket.close() })
     socket.addEventListener('close', () => { resolve('closed') })
-    socket.addEventListener('open', () => { socket.send(JSON.stringify({ kind: 'hello', artifact: id, ticket })) })
+    socket.addEventListener('open', () => { socket.send(JSON.stringify({ kind: 'hello', id, ticket })) })
     socket.addEventListener('message', ({ data }) => { const { kind } = JSON.parse(data); resolve(kind); socket.close() })
   })
 }
@@ -73,16 +73,17 @@ if (firstKey !== undefined) { const again = await call('/sign-in/new', { body: {
 const { tools } = await first.tool('tools/list', {}), { said: description } = await good('/v1/description')
 check('MCP lists its tools', ['search', 'fetch', 'create', 'edit', 'undo'].every((name) => tools.some((t) => t.name === name)), tools.length)
 
-const offered = Object.keys(description.edits ?? {}), made = []
+const offered = Object.keys(description.edits ?? {}).filter((name) => name !== 'folder' && name !== 'file'), made = []
+check('the server describes folder and shared file edits', ['folder', 'file'].every((type) => Object.hasOwn(description.edits ?? {}, type)))
 for (const type of offered) { const one = await tryKind(first, type); if (one !== undefined) made.push(one) }
-check('the server offers at least one kind of file', offered.length > 0)
+check('the server offers all three editors', Object.keys(kinds).every((type) => offered.includes(type)))
 
 const office = await good('/sign-in', { body: { email, password } }), secondBoss = await organisation(office.said.arrival, `Second ${run}`), stranger = `stranger-${run}@example.com`
 const { said: invited } = await good('/v1/invites', { cookie: secondBoss, body: { email: stranger, administrator: true } }), invite = new URLSearchParams(new URL(invited.url).hash.slice(1)).get('invite')
 const guest = await good('/sign-in/new', { body: { key: invite, email: stranger, name: 'Stranger', password } }), [theirs] = guest.said.organisations
 const entered = await good('/sign-in/organisation', { body: { arrival: guest.said.arrival, organisation: theirs.id } }), other = agent(await agentKey(entered.cookie, 'Try two'))
 check('somebody else joins a second organisation through an invitation', guest.said.organisations.length === 1)
-const own = await other.overHttp('create', { type: offered[0], title: `Own ${run}`, changeId: other.changeId() })
+const own = await other.overHttp('create', { type: offered[0], title: 'Separate workspace', changeId: other.changeId() })
 check('the second organisation can make its own files', own.status === 'done', own)
 for (const [i, one] of made.entries()) await tryToReach(`the second organisation cannot, ${offered[i]}`, other, one, own.id)
 check('the first organisation still hears its own file live', made.length > 0 && await listens(made[0].id, first.key) === 'welcome')
