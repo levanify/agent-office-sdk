@@ -27,6 +27,11 @@ export const keptScenarios = [
     await hand.button('Type it again'); await hand.saved(); test((await hand.text(1)).includes('Profit') && (await hand.text(1)).includes('Turnover'), `put in again they stand beside it (${await hand.text(1)})`); test(await unfinished(hand) === 0, 'and nothing is unfinished')
     await hand.click(2, 4); await hand.page.keyboard.type('zz'); await hand.other([{ edit: 'deleteBlocks', blocks: ['paragraph 2'] }]); await hand.page.waitForTimeout(200); await picture('paragraph-gone'); test(await hand.page.locator('dialog pre').textContent() === 'zz', 'words in a paragraph that is gone are kept too'); await hand.button('Type it again'); await hand.saved(); test((await hand.texts()).includes('zz'), 'and come back as a paragraph of their own')
   } },
+  { name: 'R01 words that a table of contents does not take', async go(hand, test, picture) {
+    await hand.other([{ edit: 'insertContents', where: { before: 'paragraph 1' } }]); const before = await hand.texts(), line = before.findIndex((t) => t.startsWith('Contents')) + 2
+    await hand.click(line, 2); await hand.page.keyboard.type('zz'); await hand.page.waitForTimeout(1_000); await picture('contents-line'); test(await hand.page.locator('dialog pre').textContent() === 'zz', 'the words are kept'); test(await hand.page.locator('dialog').getByRole('button', { name: 'Type it again' }).count() === 0, 'and nobody is offered to type them there again')
+    await hand.button('Leave it out'); await hand.saved(); test(same(await hand.texts(), before), 'the table stays as it was'); test(await unfinished(hand) === 0, 'and nothing is unfinished')
+  } },
   { name: 'K37 keys right after the menu', async go(hand, test) {
     await hand.choose(1, 0, 7); await hand.page.mouse.click(...await hand.at(1, 3), { button: 'right' }); test(await hand.page.getByRole('menuitem', { name: 'Copy' }).locator('visible=true').first().evaluate((item) => { item.click(); return document.activeElement.className }) === 'ao-writing-field', 'the text has the keys at once')
   } },

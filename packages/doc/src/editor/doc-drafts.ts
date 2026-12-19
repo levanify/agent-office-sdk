@@ -83,10 +83,11 @@ export class DocDrafts {
   }
   #sent(one: Open, edits: readonly RawEdit[], says: string, link?: OverLink): boolean {
     this.#view.changes()
-    const message = one.draft.send(edits, says)?.refusal.message
-    if (message === undefined) return true
+    const refusal = one.draft.send(edits, says)?.refusal
+    if (refusal === undefined) return true
+    const { refused: reason, message } = refusal
     const allows = /"(\w+)": true/.exec(message)?.[1]
-    if (allows === undefined || edits.some((e) => e[allows] === true)) this.#notSaved(one, says, { reason: 'refused', message: plainMessage(message), by: undefined })
+    if (allows === undefined || edits.some((e) => e[allows] === true)) this.#notSaved(one, says, { reason, message: plainMessage(message), by: undefined })
     else this.#ask(one, { kind: 'confirm', says, ...(link === undefined ? { title: `${says}?`, yes: 'Do it anyway', no: 'Cancel', message: plainMessage(message) } : { ...overLinkAsks, message: overLinkSays(link) }), edits: edits.map((e) => ({ ...e, [allows]: true })) })
     return false
   }
@@ -102,9 +103,9 @@ export class DocDrafts {
     writer.drop()
     return words
   }
-  #notSaved(one: Open, says: string, { message, by }: NotTaken): void {
+  #notSaved(one: Open, says: string, { reason, message, by }: NotTaken): void {
     const text = one.sent?.text ?? ''
-    if (text.trim() !== '') { this.#ask(one, { kind: 'notSaved', text, why: by === undefined ? 'refused' : 'locked', message }); return }
+    if (text.trim() !== '') { this.#ask(one, { kind: 'notSaved', text, why: by !== undefined ? 'locked' : reason === 'invalid' ? 'never' : 'refused', message }); return }
     one.draft.cancel()
     if (by === undefined) this.#view.send({ kind: 'ask', question: { kind: 'refused', says, message } }); else this.#view.say(message)
   }

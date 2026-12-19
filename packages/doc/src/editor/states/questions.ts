@@ -2,7 +2,7 @@ import { defineStates } from '@office/core'
 import type { RawEdit } from '@office/core'
 
 export type Question = { readonly id: number; readonly message: string } & (
-  | { readonly kind: 'notSaved'; readonly text: string; readonly why: 'refused' | 'locked' | 'deleted' }
+  | { readonly kind: 'notSaved'; readonly text: string; readonly why: 'refused' | 'never' | 'locked' | 'deleted' }
   | { readonly kind: 'lost'; readonly turn: number; readonly says: string; readonly text: string }
   | { readonly kind: 'refused'; readonly says: string }
   | { readonly kind: 'confirm'; readonly says: string; readonly title: string; readonly yes: string; readonly no: string; readonly edits: readonly RawEdit[] })
