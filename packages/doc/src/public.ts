@@ -1,5 +1,10 @@
-import { defineType, editThrough } from '@office/core'
-import { deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
+import { readOffice, writeOffice, type Left } from './file/office-file.ts'
+import { differences, type Difference } from './read/differences.ts'
+import { pages } from './read/shown-pages.ts'
+import { read, type DocumentPart } from './read/read-part.ts'
+import { documentPages } from './layout/document-pages.ts'
+import { type EditCommand, type SessionHost, defineType, editThrough } from '@office/core'
+import { OfficeFactory, deleteComment, editComment, putMarginBack, replyToComment, resolveComment } from '@office/draw'
 import { chartEdits, chartInverses, inCharts } from './changing/chart-edits.ts'
 import { addChart } from './edits/charts/add-chart.ts'
 import { copyChart } from './edits/charts/copy-chart.ts'
@@ -57,16 +62,18 @@ const newCharts = () => [
   editThrough(addChart, inCharts, { where: 'end', kind: 'column', title: 'Revenue grew every year', data: { labels: ['2024', '2025'], series: [{ name: 'Revenue', values: [112, 131] }] } }),
   editThrough(copyChart, inCharts, { chart: 'chart 1', where: 'end' }),
 ] as const
-export const doc = defineType<DocReader, Doc>()({
-  name: 'document', inverses: [putBack, putMarginBack, ...chartInverses()],
-  edits: [
+const registered = () => [
     rename, setText, setTextStyle, setParagraphStyle, replaceText, setHyperlink, splitParagraph, joinParagraphs,
     insertBlocks, deleteBlocks, moveBlocks, setList, setNamedStyle,
     addTable, setTableCells, insertTableRows, deleteTableRows, insertTableColumns, deleteTableColumns, mergeTableCells, setTableLayout,
     addPicture, replacePicture, cropPicture, setPosition, insertBreak, setSection, setHeaderFooter, setPageNumbers,
     addFootnote, setFootnote, addCaption, addReference, insertContents, updateContents, reviewChanges,
     linkTo, updateLinks, removeLink, addComment, replyToComment, editComment, resolveComment, deleteComment, citeSource, setBibliographySource, removeSource, ...newCharts(), ...chartEdits(),
-  ],
+  ]
+export type DocumentEdit = EditCommand<ReturnType<typeof registered>[number]>
+export const doc = defineType<DocReader, Doc>()({
+  name: 'document', inverses: [putBack, putMarginBack, ...chartInverses()],
+  edits: registered(),
   empty: (title) => saveSnapshot(emptyDocument(title)), open: openSnapshot, save: saveSnapshot, overlaps: overlapping,
   settle: (state) => state.settle(), putResults: (state, results) => { const settled = SettledBlocks.safeParse(results); if (settled.success) state.putSettled(settled.data) },
 })
@@ -101,3 +108,14 @@ export { halvesOf, overWhatIsThere } from './returned/parts-of-edits.ts'
 export { cameBack } from './returned/came-back.ts'
 export type { Block, Section } from './model/flow.ts'
 export { BlockId } from './model/ids.ts'
+
+const factory = () => new OfficeFactory<DocReader, Doc, DocumentEdit, DocumentPart, Difference, Left>({
+  engine: doc, readOffice, writeOffice, read, differences,
+  pages: (reader, place, fonts) => pages(reader, place, documentPages(reader, fonts)),
+})
+
+export const documents = {
+  create: (title: string, host: SessionHost) => factory().create(title, host),
+  open: (snapshot: Uint8Array, host: SessionHost) => factory().open(snapshot, host),
+  importOffice: (bytes: Uint8Array, name: string, host: SessionHost) => factory().importOffice(bytes, name, host),
+} as const
