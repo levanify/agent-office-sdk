@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Page } from 'playwright-core'
+import { scheduler } from 'node:timers/promises'
 import { gzipSync } from 'node:zlib'
 import { idIn, type Caller } from '../server/test-office.ts'
 import { builtPage } from './built-pages.ts'
@@ -36,7 +37,7 @@ describe('what a page loads, and when', () => {
   beforeAll(async () => {
     site = await Site.open()
     await site.found()
-    address = await site.chat(chatPage)
+    address = await site.chat(chatPage, () => scheduler.wait(800))
   }, 240_000)
   afterAll(async () => { await site.close() })
   const makes = async (who: Caller, { type, words }: Kind, title: string): Promise<string> => { const id = idIn(await who.do('create', { type, title })); await who.edit(id, words); return id }
@@ -44,6 +45,7 @@ describe('what a page loads, and when', () => {
   it('U09 loads the chat first, a spreadsheet when one opens, and a deck when one opens', async () => {
     const { page, context, problems } = await site.window(), loads = await watched(page)
     await page.addInitScript(() => { const name = 'data-moved'; new PerformanceObserver((list) => { for (const entry of list.getEntries()) if ('value' in entry && 'hadRecentInput' in entry && entry.hadRecentInput === false) document.documentElement.setAttribute(name, String(Number(document.documentElement.getAttribute(name)) + Number(entry.value))) }).observe({ type: 'layout-shift', buffered: true }) })
+    await page.route('**/assets/*.js', async (route) => { await scheduler.wait(650); await route.continue() })
     await page.goto(address)
     await page.getByText('Nothing in here yet').waitFor()
     const chat = await loads()
