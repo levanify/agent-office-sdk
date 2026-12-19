@@ -17,7 +17,7 @@ const insideOf = (all: readonly Instruction[]): readonly Instruction[] => all.fl
 
 describe('shapes as documents and sheets draw them', () => {
   it('D10 draws a line with both its heads and no fill', () => {
-    const { instructions, notes } = made(shape(`<a:prstGeom prst="line"/>${solid('FF0000')}<a:ln w="25400">${solid('00FF00')}<a:headEnd type="oval"/><a:tailEnd type="triangle"/></a:ln>`))
+    const { instructions, notes } = made(shape(`<a:prstGeom prst="straightConnector1"/>${solid('FF0000')}<a:ln w="25400">${solid('00FF00')}<a:headEnd type="oval"/><a:tailEnd type="triangle"/></a:ln>`))
     expect(insideOf(instructions).map((i) => (i.kind === 'path' ? [i.fill?.kind === 'solid' ? i.fill.colour : undefined, i.stroke?.width] : []))).toEqual([[undefined, 2], ['#00FF00', undefined], ['#00FF00', undefined]])
     expect(notes).toEqual([])
   })

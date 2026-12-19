@@ -6,7 +6,7 @@ import { servePage } from './sheet-editor-page.mjs'
 import { cellReader, cellsOf } from './sheet-editor-picture.mjs'
 import { panelChecks } from './sheet-editor-panels.mjs'
 import { meanwhileChecks } from './sheet-editor-meanwhile.mjs'
-import { oldNumbers } from './sheet-editor-old.mjs'
+import { oldNumbers, withAddIn } from './sheet-editor-old.mjs'
 
 const only = process.argv[2], apple = process.platform === 'darwin', mod = apple ? 'Meta' : 'Control'
 let problems = 0, planted
@@ -81,7 +81,7 @@ const chosen = (page) => page.evaluate(() => { const all = [...document.querySel
 async function moving(page) {
   const table = [
     ['A5', 'Mod+ArrowRight', 'C5'], ['C5', 'Mod+ArrowRight', 'H5'], ['H5', 'Mod+ArrowRight', 'XFD5'], ['C7', 'Mod+ArrowDown', 'C10'], ['C10', 'Mod+ArrowDown', 'C14'], ['C14', 'Mod+ArrowDown', 'C20'], ['C20', 'Mod+ArrowDown', 'C1048576'], ['C20', 'Mod+ArrowUp', 'C14'], ['H5', 'Mod+ArrowLeft', 'C5'], ['H9', 'Home', 'C9'], ['H9', 'Mod+Home', 'C5'], ['A1', 'Mod+End', 'H20'],
-    ['D6', 'ArrowLeft ArrowUp', 'C5'], ['A1', 'ArrowUp ArrowLeft', 'A1'], ['D6', 'Tab Tab Enter', 'D7'], ['D6', 'Shift+Tab', 'C6'], ['D6', 'Shift+Enter', 'D5'],
+    ['D6', 'ArrowLeft ArrowUp', 'C5'], ['A1', 'ArrowUp ArrowLeft', 'A1'], ['D6', 'Tab Tab Enter', 'D7'], ['D6', 'Tab Tab Shift+Enter', 'F5'], ['D6', 'Shift+Tab', 'C6'], ['D6', 'Shift+Enter', 'D5'],
   ]
   const wrong = []
   for (const [from, press, must] of table) { await goTo(page, from); await keys(page, press); const is = await nameBox(page); if (is !== must) wrong.push(`${from} ${press} goes to ${is}, not ${must}`) }
@@ -297,7 +297,7 @@ const groups = {
   files: async () => { console.log('Real workbooks, only counted'); await files() },
   mistakes: async () => { console.log('Planted mistakes'); await plantedMistakes() },
   widths: async () => { console.log('Widths'); await widths() },
-  old: async () => { console.log('Old numbers that only Excel can work out'); await open('addIn', oldNumbers({ test, goTo, quiet })) },
+  old: async () => { console.log('Old numbers that only Excel can work out'); await open(withAddIn(), oldNumbers({ test, goTo, quiet })) },
   meanwhile: async () => { console.log('What somebody began, while another person changes the file'); await meanwhileChecks({ test, open, mod })(process.argv[3]) },
   together: async () => { console.log('Other people, waiting and no connection'); await open('small', together); await early(served) },
 }

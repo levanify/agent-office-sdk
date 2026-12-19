@@ -56,7 +56,7 @@ export class TaskRun {
   }
   async #acts(by: Who | undefined, name: Parameters<Caller['send']>[0], input: Fields, refused?: string): Promise<Reply> {
     const reply = await this.#sends(by === undefined ? undefined : this.#firm.people[by], name, z.record(z.string(), z.unknown()).parse(filled(input, this.known)))
-    if (by === undefined) this.#replies.push({ name, reply: name === 'search' && !isRefusal(reply) ? { ...reply, results: listIn(reply, 'results', Item).toSorted((a, b) => a.title.localeCompare(b.title)) } : reply })
+    if (by === undefined) this.#replies.push({ name, reply })
     if (refused !== undefined) {
       if (isRefusal(reply) && reply.refused === refused) return {}
       throw new Error(`${name} was to be refused as ${refused}, and it said ${JSON.stringify(reply).slice(0, 300)}`)

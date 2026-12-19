@@ -34,4 +34,12 @@ describe('the styles of a file', () => {
     expect(faultsIn(saved, file)).toEqual([])
     expect(opened(saved).style(cellAt(opened(saved), 'A1')?.style ?? 0).numberFormat).toBe('0.000')
   })
+  it.each(['a typed cell', 'a bold cell'])('F12 saves a file whose list of styles is empty with the styles that its cells then need, after %s', (what) => {
+    const file = madeFile({ sheets: [{ rows: '<row r="1"><c r="A1"><v>2</v></c><c r="B1"><v>3</v></c></row>' }], styles: '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"/>' }), book = opened(file), [first] = book.styles
+    if (first === undefined) throw new Error('There is always one style')
+    put(book, 'A1', what === 'a typed cell' ? { typed: Amount.parse(5) } : { style: book.numberOfStyle({ ...first, font: { ...first.font, bold: true } }) })
+    const saved = written(book).bytes
+    expect(faultsIn(saved, file)).toEqual([])
+    expect(opened(saved).style(cellAt(opened(saved), 'A1')?.style ?? 0).font.bold).toBe(what === 'a bold cell')
+  })
 })

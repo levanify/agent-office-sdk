@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import type { NotTaken, RawEdit } from '@office/core'
+import type { NotTaken } from '@office/core'
 import type { Element } from '@office/ooxml'
-import { addressOfCopied, plainMessage, samePlace, spanOfCopied, textBetween, type CopiedCells, type HtmlCell, type PasteWay, type Point, type Spot, type Stretch } from '@office/draw/editor'
+import { addressOfCopied, plainMessage, samePlace, spanOfCopied, textBetween, type CopiedCells, type HtmlCell, type PasteWay, type Spot, type Stretch } from '@office/draw/editor'
 import type { BlockInput, CellInput, RunInput } from '../model/content-input.ts'
 import { readBlockId } from '../model/ids.ts'
 import type { DocView } from './doc-view.ts'
@@ -44,7 +44,7 @@ export class PastedCells {
   get way(): PasteWay | undefined { return this.#awaited === undefined ? this.#way : undefined }
   get isOneCell(): boolean { return this.#home.kind === 'one' }
   get isHere(): boolean { const { state, draft } = this.#view.writing.writer; return draft === undefined && samePlace(state.head, this.#spot) && samePlace(state.anchor, this.#awaited === undefined ? this.#spot : state.anchor) }
-  get at(): Point | undefined {
+  get at(): { readonly x: number; readonly y: number } | undefined {
     const { desk, writing: { writer: { mark } } } = this.#view
     if (desk === undefined || mark === undefined || mark.y < 0 || mark.y > desk.height) return undefined
     const low = mark.y + mark.height + chip.gap

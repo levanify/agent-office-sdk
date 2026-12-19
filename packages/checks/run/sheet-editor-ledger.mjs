@@ -35,7 +35,7 @@ export class Ledger {
       if (across) { this.row = r1 + Math.floor(next / wide); this.column = c1 + next % wide } else { this.column = c1 + Math.floor(next / high); this.row = r1 + next % high }
       return
     }
-    if (key === 'Tab') { this.tab ??= this.column; this.go(this.column + 1, this.row) } else if (key === 'Enter') { const column = this.tab ?? this.column; this.tab = undefined; this.go(column, this.row + 1) } else if (key === 'Shift+Enter') { const column = this.tab ?? this.column; this.tab = undefined; this.go(column, this.row - 1) } else this.arrow(key)
+    if (key === 'Tab') { this.tab ??= this.column; this.go(this.column + 1, this.row) } else if (key === 'Enter') { const column = this.tab ?? this.column; this.tab = undefined; this.go(column, this.row + 1) } else if (key === 'Shift+Enter') this.pick(this.column, this.row - 1); else this.arrow(key)
   }
   arrow(key) { const [right, down] = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[key]; this.pick(this.column + right, this.row + down) }
   box() { if (this.within !== undefined) return this.within; const to = this.reach ?? this; return { c1: Math.min(this.column, to.column), c2: Math.max(this.column, to.column), r1: Math.min(this.row, to.row), r2: Math.max(this.row, to.row) } }

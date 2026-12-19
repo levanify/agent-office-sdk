@@ -1,6 +1,6 @@
 import { addAll } from '../model/extremes.ts'
 import { Margin, type Comment } from '@office/draw'
-import { attribute, childrenOf, NotAnOfficeFile, OfficePackage, readXml, relationsPath, withoutChoices, type Element } from '@office/ooxml'
+import { attribute, child, childrenOf, NotAnOfficeFile, OfficePackage, readXml, relationsPath, withoutChoices, type Element } from '@office/ooxml'
 import { holdsCells } from '../model/holds-cells.ts'
 import { SheetId } from '../model/ids.ts'
 import { Workbook } from '../model/open-workbook.ts'
@@ -52,7 +52,8 @@ export function readWorkbook(bytes: Uint8Array, options: ReadOptions): { readonl
 export function readPackage(parts: OfficePackage, options: ReadOptions, original?: Uint8Array): Opened {
   const file = new OpenedFile(upgraded(parts)), workbook = slicesOf(file.text(file.workbook) ?? ''), kept = keptParts(file, original)
   const themePath = file.one(file.workbook, 'theme'), theme: Theme = readTheme(themePath === undefined ? undefined : file.tree(themePath))
-  const stylesPath = file.one(file.workbook, 'styles'), styleTree = withoutChoices((stylesPath === undefined ? undefined : file.tree(stylesPath)) ?? readXml(firstStyles(plainStyle()))), styles = readStyles(styleTree, theme)
+  const stylesPath = file.one(file.workbook, 'styles'), ownStyles = stylesPath === undefined ? undefined : file.tree(stylesPath), anyStyle = childrenOf(child(ownStyles, 'cellXfs'), 'xf').length > 0
+  const styleTree = withoutChoices(ownStyles !== undefined && anyStyle ? ownStyles : readXml(firstStyles(plainStyle()))), styles = { ...readStyles(styleTree, theme), empty: ownStyles !== undefined && !anyStyle }
   const textsPath = file.one(file.workbook, 'sharedStrings'), texts = readSharedTexts(textsPath === undefined ? undefined : file.text(textsPath), theme)
   const calcPr = treesNamed(workbook, 'calcPr')[0], calculation = readCalculation(calcPr, treesNamed(workbook, 'workbookPr')[0], options.zone)
   const places = file.parts.relations(file.workbook), entries = childrenOf(treesNamed(workbook, 'sheets')[0], 'sheet'), used = new Set<string>()

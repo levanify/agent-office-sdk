@@ -74,8 +74,10 @@ describe('what a person is told before a file leaves', () => {
     await context.close()
   }, 120_000)
   it('F11 lets a person say in the list that the old numbers still hold, and then the file leaves without a question', async () => {
-    const { page, context, came } = await opens(doubted, 'Excel file')
+    const { page, context, came, picture } = await opens(doubted, 'Excel file')
     await page.getByRole('button', { name: 'They still hold' }).click()
+    await page.waitForTimeout(25_000)
+    await picture('holds')
     await expect.poll(() => came.map((f) => f.suggestedFilename()), { timeout: 60_000 }).toEqual(['Doubted.xlsx'])
     expect(await page.getByRole('dialog').count()).toBe(0)
     expect(await boss.do('download', { id: doubted, format: 'csv' })).toMatchObject({ status: 'ready', notCurrent: [] })

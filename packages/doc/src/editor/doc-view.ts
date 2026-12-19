@@ -273,7 +273,7 @@ export class DocView {
   readonly #hostChanged = (): void => {
     const view = this.host.view()
     if (view.version !== this.#version) { this.#version = view.version; this.#keep = true; const { pasted } = this; this.writing.writer.fileChanged(); pasted?.fileChanged(); const { picture } = this.#state; if (picture !== undefined && blockIn(view.reader, placeFrom(picture)) === undefined) this.send({ kind: 'choosePicture', picture: undefined }) }
-    for (const { turn, says, message, edits } of view.lost) if (!this.#state.questions.some((q) => q.kind === 'lost' && q.turn === turn)) this.send({ kind: 'ask', question: { kind: 'lost', turn, says, message: plainMessage(message), text: wordsLost(edits) } })
+    for (const { turn, says, message, edits } of view.lost) if (!this.#state.questions.some((q) => q.kind === 'lost' && q.turn === turn)) this.send({ kind: 'ask', question: { kind: 'lost', turn, says, message, text: wordsLost(edits) } })
     if (view.goTo !== undefined && view.goTo.turn !== this.#went) { this.#went = view.goTo.turn; this.goToPlace(view.goTo.place) }
     this.followers.tell('state')
     this.ask()

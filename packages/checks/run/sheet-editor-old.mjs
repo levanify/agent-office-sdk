@@ -1,4 +1,9 @@
 // A person says that an old number still holds: at the mark of the cell, in the menu of chosen cells, and not as a reader.
+import { writtenWorkbook } from '../../sheet/src/calculator/written-workbook.ts'
+import { saveSnapshot } from '../../sheet/src/file/snapshot.ts'
+
+const cells = { A1: 1, A2: 2, A3: 3, B1: { formula: '=_xll.PRICE(A1)', saved: 5 }, B2: { formula: '=_xll.PRICE(A2)', saved: 8 }, B3: { formula: '=_xll.PRICE(A3)' }, C1: { formula: '=B1*2', saved: 11 } }
+export const withAddIn = () => `data:application/octet-stream;base64,${Buffer.from(saveSnapshot(writtenWorkbook({ sheets: { Plan: cells } }))).toString('base64')}`
 export const oldNumbers = ({ test, goTo, quiet }) => async (page) => {
   const state = (row, column) => page.evaluate(([r, c]) => { const [on] = globalThis.host.server().sheets; return on.cell(on.rows.keyAt(r), on.columns.keyAt(c))?.result?.state }, [row, column])
   const states = async () => (await Promise.all([state(1, 2), state(2, 2), state(3, 2), state(1, 3)])).join(), canvas = await page.locator('.ao-grid-scroll').boundingBox()

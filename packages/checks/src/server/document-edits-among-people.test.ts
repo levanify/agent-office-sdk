@@ -7,7 +7,7 @@ const beside: Beside = {
   fitsBesideTyping: new Set(['splitParagraph', 'insertBlocks', 'addTable', 'insertTableRows', 'addPicture', 'insertBreak', 'setHeaderFooter', 'addFootnote', 'addCaption', 'insertContents', 'updateContents', 'linkTo', 'addComment', 'replyToComment', 'citeSource', 'addChart', 'copyChart']),
   fitsWhereItsPlaceWas: new Set(['insertBreak']),
   hasNothingToTypeIn: new Set(['rename', 'moveBlocks', 'resolveComment', 'setAxis', 'setChartStyle']),
-  hasNoTarget: new Set(['rename', 'replaceText', 'setNamedStyle', 'addTable', 'addPicture', 'setSection', 'setHeaderFooter', 'setPageNumbers', 'setFootnote', 'insertContents', 'updateContents', 'reviewChanges', 'addChart', 'updateLinks']),
+  hasNoTarget: new Set(['rename', 'replaceText', 'setNamedStyle', 'addTable', 'addPicture', 'setSection', 'setHeaderFooter', 'setPageNumbers', 'setFootnote', 'insertContents', 'updateContents', 'reviewChanges', 'addChart', 'updateLinks', 'removeLink']),
 }
 describe('every edit of a document, with other people in the file', () => {
   let people: People, every: EveryEdit

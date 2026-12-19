@@ -17,7 +17,7 @@ let problems = 0, shots = 0
 const test = (ok, text) => { if (!ok) problems++; console.log(`  ${ok ? 'passes ' : 'PROBLEM'}  ${text}`) }
 async function windowOf(name, storageState) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 860 }, storageState, locale: 'en-GB', permissions: ['clipboard-read', 'clipboard-write'] }), page = await context.newPage()
-  page.setDefaultTimeout(patience); page.on('pageerror', (e) => reported.push(`${name}: ${e.message}`))
+  page.setDefaultTimeout(patience); page.on('pageerror', (e) => reported.push(`${name}: ${e.stack ?? e.message}`))
   return page
 }
 const once = (page, action, input) => page.evaluate(async ([name, body]) => (await fetch(`/v1/${name}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })).json(), [action, input])

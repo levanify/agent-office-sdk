@@ -96,6 +96,8 @@ async function second() {
   await page.waitForTimeout(1_000)
   for (const id of made === undefined ? [] : [made.model, made.deck, made.report]) {
     const asked = await asPerson(first, 'share', { id, change: { kind: 'give', to: people[1].email, role: 'editor' }, changeId: changeId() })
+    if (asked.status === 'done') continue
+    if (asked.approvalUrl === undefined) throw new Error(`Sharing was refused: ${JSON.stringify(asked)}`)
     await first.goto(asked.approvalUrl)
     await first.getByRole('button', { name: /^Yes/ }).click()
     await first.getByText('You said yes to this').waitFor()

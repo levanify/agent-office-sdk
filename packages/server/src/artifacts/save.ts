@@ -48,9 +48,10 @@ export const guardFor = (opened: Opened, role: Role, judge: Judge, editsNeed: Ro
   },
   meant: judge,
 })
-function placeInWords(held: HeldFile, touch: Touch): string {
-  const place = 'writes' in touch ? touch.writes : 'uses' in touch ? touch.uses : 'joins' in touch ? touch.joins : undefined
-  return place === undefined ? 'this place' : held.file.shownAt(place) ?? placesIn(place).at(-1) ?? 'this place'
+const isInside = /^[a-z]{1,2}_/
+function placeInWords(held: HeldFile, touch: Touch): string | undefined {
+  const place = 'writes' in touch ? touch.writes : 'uses' in touch ? touch.uses : 'joins' in touch ? touch.joins : undefined, last = place === undefined ? undefined : placesIn(place).at(-1)
+  return place === undefined ? 'this place' : held.file.shownAt(place) ?? (last === undefined || isInside.test(last) ? undefined : last)
 }
 const mostNamed = 5
 export class ChangedByOthers {
@@ -65,12 +66,12 @@ export class ChangedByOthers {
       const theirs = other.recorded.touched
       if (theirs.length === 0 || this.#leaveOut(other) || !held.file.clashes(touches, theirs)) continue
       const clashing = touches.filter((t) => held.file.clashes([t], theirs)), written = clashing.filter((t) => 'writes' in t), places = this.#met.get(other) ?? new Set()
-      for (const t of written.length > 0 ? written : clashing) places.add(placeInWords(held, t))
+      for (const t of written.length > 0 ? written : clashing) { const named = placeInWords(held, t); if (named !== undefined) places.add(named) }
       this.#met.set(other, places)
     }
   }
   get refusal(): Refusal | undefined {
-    const all = [...this.#met].sort(([a], [b]) => b.revision - a.revision), shown = all.slice(0, mostNamed).map(([other, places]) => `${other.byName} has changed ${places.size === 0 ? 'this place' : namesInShort([...places])} since, in version ${other.revision}${other.says === '' ? '' : `: ${other.says}`}`)
+    const all = [...this.#met].sort(([a], [b]) => b.revision - a.revision), shown = all.slice(0, mostNamed).map(([other, places]) => `${other.byName} has changed ${places.size === 0 ? 'something that is gone now' : namesInShort([...places])} since, in version ${other.revision}${other.says === '' ? '' : `: ${other.says}`}`)
     return shown.length === 0 ? undefined : refuse('changed_since', [...shown, ...(all.length > mostNamed ? [`${all.length - mostNamed} more changes are in the way`] : [])].join('. '))
   }
 }

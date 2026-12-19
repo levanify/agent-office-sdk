@@ -1,5 +1,5 @@
-import { spawn } from 'node:child_process'
-import { mkdtemp, readdir, rm, stat } from 'node:fs/promises'
+import { execFileSync, spawn } from 'node:child_process'
+import { mkdtemp, readdir, realpath, rm, stat, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -90,9 +90,17 @@ const versions = {
   everywhere: { file: 'grid-paint.ts', from: 'paintHeads(context, view, panes)', to: 'paintHeads(context, view, panes)\n    drawnAgain(() => { for (const pane of panes.list) within(context, pane.frame, () => { paintChoice(context, view, panes, pane) }) })', end: 'function drawnAgain(once) { const until = performance.now() + 0.9; while (performance.now() < until) once() }' },
   charts: { file: 'layout/chart-pictures.ts', from: 'const made = this.#make(drawing, frame)', to: 'chartTwice(() => this.#make(drawing, frame))\n    const made = this.#make(drawing, frame)', end: 'function chartTwice(make) { make(); make() }' },
 }
+async function mainBranch() {
+  const root = fileURLToPath(new URL('../../../', import.meta.url)), folder = `${await realpath(await mkdtemp(join(tmpdir(), 'sheet-main-')))}/`, archive = join(folder, 'main.tar')
+  execFileSync('git', ['archive', '--format=tar', '-o', archive, 'main', 'packages'], { cwd: root, stdio: ['ignore', 'ignore', 'pipe'] })
+  execFileSync('tar', ['-xf', archive, '-C', folder])
+  await symlink(join(root, 'node_modules'), join(folder, 'node_modules'))
+  for (const name of await readdir(join(folder, 'packages'))) if ((await readdir(join(root, 'packages', name)).catch(() => [])).includes('node_modules')) await symlink(join(root, 'packages', name, 'node_modules'), join(folder, 'packages', name, 'node_modules'))
+  return folder
+}
 async function slower() {
   console.log('The same work in two versions, in turns')
-  const all = await Promise.all(Object.entries(versions).map(async ([name, mistake]) => [name, await servePage(mistake, 'sheet', { readable: true })]))
+  const main = await mainBranch(), all = await Promise.all([...Object.entries(versions), ['main', undefined]].map(async ([name, mistake]) => [name, await servePage(mistake, 'sheet', { readable: true, ...(name === 'main' ? { at: main } : {}) })]))
   try {
     const pages = {}
     for (const [name, served] of all) { pages[name] = {}; for (const what of Object.keys(things)) { const { page } = await served.open(what, { width: 1440, height: 900, sharp: 1 }), cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable'); pages[name][what] = { page, cdp } } }
@@ -118,11 +126,12 @@ async function slower() {
     const percent = (n) => `${n >= 0 ? '+' : ''}${(n * 100).toFixed(0)}%`, against = async (name) => { const found = {}; for (const what of Object.keys(things)) found[what] = await compare(pages.ours[what], pages[name][what]); return found }, said = (found) => Object.entries(found).map(([what, { more }]) => `${things[what]} ${percent(more)}`).join(', ')
     const grew = async (name, what) => { const a = await profile(pages.ours[what]), b = await profile(pages[name][what]); return Object.entries(b).filter(([n]) => a[n] === undefined || b[n] > a[n] * 1.3).map(([n, ms]) => [n, ms - (a[n] ?? 0)]).sort((x, y) => y[1] - x[1]).slice(0, 8) }
     const again = await against('same'); judged(Object.values(again).every((r) => !r.worse), `The same version against itself is not called slower: ${said(again)}`)
+    const since = {}; for (const what of Object.keys(things)) since[what] = await compare(pages.main[what], pages.ours[what]); judged(Object.values(since).every((r) => !r.worse), `These files are not slower than the main branch: ${said(since)}`)
     const every = await against('everywhere'); judged(Object.values(every).every((r) => r.worse), `A picture that takes a little longer is noticed in every kind of file: ${said(every)}`)
     const cause = await grew('everywhere', 'large'); test(cause.some(([name]) => name === 'drawnAgain'), `What grew most: ${cause.map(([name, ms]) => `${name} +${ms.toFixed(0)} ms`).join(', ')}`)
     const only = await against('charts'); judged(only.busy.worse && !only.small.worse && !only.large.worse, `A chart that is made three times is noticed, and only in the file with charts: ${said(only)}`)
     const chart = await grew('charts', 'busy'); test(chart.some(([name]) => name === 'chartTwice'), `What grew most: ${chart.map(([name, ms]) => `${name} +${ms.toFixed(0)} ms`).join(', ')}`)
-  } finally { for (const [, served] of all) await served.close() }
+  } finally { for (const [, served] of all) await served.close(); await rm(main, { recursive: true, force: true }) }
 }
 const groups = { scroll, rest, letters, opening, slower }
 for (const [name, go] of Object.entries(groups)) if (asked === undefined || asked === name) await go()

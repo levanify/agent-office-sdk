@@ -18,7 +18,6 @@
 .ao-slide-area:has(.ao-slide-keys[data-none]:focus-visible)::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px var(--line-2); }
 .ao-slide-writing { position: absolute; z-index: 2; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
 .ao-slide-writing .ao-caret { background: currentColor; }
-.ao-paste-ways { position: absolute; z-index: 3; border-radius: var(--radius); background: var(--paper); box-shadow: var(--lift); }
 .ao-no-slides { position: absolute; z-index: 2; inset: 34% 0 auto; display: grid; gap: 12px; justify-items: center; color: var(--ink-2); }
 .ao-no-slides p { margin: 0; }
 .ao-notes { flex: none; height: 78px; min-height: 40px; max-height: 45vh; padding: 10px 16px; border: 0; border-top: 1px solid var(--line); background: var(--paper); resize: vertical; outline: none !important; }

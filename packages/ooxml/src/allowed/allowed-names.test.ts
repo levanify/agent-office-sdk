@@ -21,6 +21,7 @@ describe('the names a copy for others may hold', () => {
     const w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', settings = new AllowedNames([{ copied: 'w:trPr w:cantSplit w:color', leftOut: '', texts: {} }])
     const of = (xml: string): string => writeXml(settings.clean(readXml(xml)) ?? readXml('<none/>'), false)
     expect(of(`<w:trPr ${w}><w:cantSplit w:val="0"/><w:cantSplit w:val="SECRET"/><w:cantSplit/></w:trPr>`)).toBe(`<w:trPr ${w}><w:cantSplit w:val="0"/><w:cantSplit/></w:trPr>`)
+    for (const side of ['left', 'right', 'start', 'end']) expect(new AllowedNames([{ copied: 'w:lvlJc', leftOut: '', texts: {} }]).clean(readXml(`<w:lvlJc ${w} w:val="${side}"/>`))?.attributes['w:val']).toBe(side)
     expect(left(`<a:srgbClr ${a} val="FF0000"><a:lumMod val="15%"/><a:lumOff val="SECRET"/></a:srgbClr>`)).toBe(`<a:srgbClr ${a} val="FF0000"><a:lumMod val="15%"/></a:srgbClr>`)
   })
   it('P11 keeps no names, links and addresses that only the file says', () => {

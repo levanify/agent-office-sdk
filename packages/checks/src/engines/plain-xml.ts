@@ -6,7 +6,7 @@ const read = (text: string): string => (text.includes('&') ? text.replace(/&(#x[
 const inValue = (text: string): string => read(text.replace(/\r\n|[\r\n\t]/g, ' '))
 type Names = ReadonlyMap<string, string>
 const strict = 'http://purl.oclc.org/ooxml/'
-const inBothEditions = (space: string): string => (space === 'http://schemas.microsoft.com/office/word/2010/11/wordml' ? 'http://schemas.microsoft.com/office/word/2012/wordml' : space.startsWith(strict) ? `http://schemas.openxmlformats.org/${space.slice(strict.length).replace(/\/([^/]+)$/, (_, last: string) => `/2006/${last.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`).replace('spreadsheet-drawing', 'spreadsheetDrawing').replace('wordprocessing-drawing', 'wordprocessingDrawing')}` : space)
+const inBothEditions = (space: string): string => (space === 'http://schemas.microsoft.com/office/word/2010/11/wordml' ? 'http://schemas.microsoft.com/office/word/2012/wordml' : space.startsWith(strict) ? `http://schemas.openxmlformats.org/${space.slice(strict.length).replace(/\/([^/]+)$/, (_, last: string) => `/2006/${last.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`).replace('spreadsheet-drawing', 'spreadsheetDrawing').replace('custom-xml', 'customXml').replace('wordprocessing-drawing', 'wordprocessingDrawing')}` : space)
 const full = (name: string, names: Names, element: boolean): string => {
   const at = name.indexOf(':')
   if (at < 0) return element ? `${names.get('') ?? ''}|${name}` : name

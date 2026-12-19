@@ -1,4 +1,4 @@
-import { ArtifactId, isRefusal, type Context, type LinkedRange } from '@office/core'
+import { Address, ArtifactId, isRefusal, type Context, type LinkedRange } from '@office/core'
 import { deck as deckType, emptyDeck, valueAt as onSlide } from '@office/deck'
 import { doc as docType, emptyDocument, valueAt as inText } from '@office/doc'
 import { shelfContext, type Link } from '@office/draw'
@@ -13,7 +13,7 @@ function source() {
     ready.run(book)
   }
   const put = (value: number, numberFormat: string): void => { run('setCells', { at: 'Sheet1!A1', values: [[value]] }); run('setStyle', { range: 'Sheet1!A1', numberFormat }) }
-  const linked = (id: string, address: string): LinkedRange | undefined => { const value = id === artifact ? valueAt(book, address) : undefined; return value === undefined ? undefined : { ...value, artifact: ArtifactId.parse(id), address: value.at, revision: 1 } }
+  const linked = (id: string, address: string): LinkedRange | undefined => { const value = id === artifact ? valueAt(book, address) : undefined; return value === undefined ? undefined : { ...value, artifact: ArtifactId.parse(id), address: Address.parse(value.at), revision: 1 } }
   return { put, linked }
 }
 interface Opened { readonly run: (name: string, input: object) => void; readonly shown: () => string; readonly links: () => readonly Link[] }

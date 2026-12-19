@@ -9,6 +9,7 @@ export interface FileStyles {
   readonly styles: readonly CellStyle[]
   readonly ruleStyles: readonly RuleLook[]
   readonly fonts: number
+  readonly empty?: boolean
 }
 export type RuleLook = ReturnType<typeof RuleStyle.parse>
 

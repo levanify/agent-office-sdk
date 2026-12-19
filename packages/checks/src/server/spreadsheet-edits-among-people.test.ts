@@ -3,10 +3,10 @@ import { everyEditOf, type EveryEdit } from './every-edit-among-people.ts'
 import { besideOthers, openPeople, sentTwice, withoutItsRole, withWrongInput, type Beside, type People } from './trying-among-people.ts'
 
 const beside: Beside = {
-  fitsBeside: new Set(),
-  fitsBesideTyping: new Set(),
+  fitsBeside: new Set(['insertRows', 'insertColumns', 'citeSource', 'addComment', 'replyToComment', 'addChart', 'copyChart']),
+  fitsBesideTyping: new Set(['citeSource', 'addComment', 'replyToComment', 'addChart', 'copyChart']),
   fitsWhereItsPlaceWas: new Set(),
-  hasNothingToTypeIn: new Set(),
+  hasNothingToTypeIn: new Set(['rename', 'insertRows', 'insertColumns', 'setSize', 'setHidden', 'setGroup', 'setStyle', 'setConditionalFormats', 'setInputRule', 'setPageSetup', 'setSheetView', 'resolveComment', 'setAxis', 'setChartStyle', 'placeOnSheet']),
   hasNoTarget: new Set(),
 }
 describe('every edit of a spreadsheet, with other people in the file', () => {

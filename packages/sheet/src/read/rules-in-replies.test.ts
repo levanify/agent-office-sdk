@@ -1,10 +1,11 @@
+import type { RawEdit } from '@office/core'
 import { expect, it } from 'vitest'
 import { atNine, calculated, contextOf, done, openSheet, type OpenSheet } from '../changing/on-the-rich-workbook.ts'
 import { changedPlaces } from './changed-places.ts'
 
 const context = contextOf()
-const notesOf = (file: OpenSheet, edit: object & { readonly edit: string }): readonly string[] => { const recorded = done(file.request([edit], context)); file.settle(atNine); return changedPlaces(file.reader, recorded, { read: new Set(), most: 20 }).notes }
-const ruled = (rule: object): OpenSheet => { const file = openSheet(calculated()); done(file.request([{ edit: 'setInputRule', range: 'Revenue!P1:P9', rule }], context)); return file }
+const notesOf = (file: OpenSheet, edit: RawEdit): readonly string[] => { const recorded = done(file.request([edit], context, undefined)); file.settle(atNine); return changedPlaces(file.reader, recorded, { read: new Set(), most: 20 }).notes }
+const ruled = (rule: object): OpenSheet => { const file = openSheet(calculated()); done(file.request([{ edit: 'setInputRule', range: 'Revenue!P1:P9', rule }], context, undefined)); return file }
 it('S25 tells an agent that a number it wrote breaks the rule of its cell, and what the cell takes', () => {
   const notes = notesOf(ruled({ allow: 'formula', formula: '=P1>0' }), { edit: 'setCells', at: 'Revenue!P1', values: [[-1], [5], [-2]] }).join(' ')
   expect(notes).toContain('Revenue!P1')

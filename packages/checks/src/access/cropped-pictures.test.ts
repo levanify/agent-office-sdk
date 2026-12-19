@@ -80,22 +80,6 @@ describe('a picture from which somebody cut something away', () => {
       for (const word of [secret, hiddenWord, pathWord]) expect([type, word, everyTextIn(bytes).includes(word)]).toEqual([type, word, false])
     }
   }, 60_000)
-  it('P12 goes into another deck cut to what is shown, unless everybody there may edit the first deck', async () => {
-    const { boss } = acme, copies = async (who: Caller, partner?: string): Promise<{ readonly said: string; readonly bytes: Uint8Array }> => {
-      const to = idIn(await who.do('create', { type: 'deck', title: 'Taking' }))
-      if (partner !== undefined) await sharesWith(who, to, partner, 'editor')
-      const said = JSON.stringify(await who.edit(to, [{ edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: files.deck, revision: numberIn(await who.read(files.deck)) } }]))
-      return { said, bytes: await bytesAt(await who.do('download', { id: to, format: 'office' })) }
-    }
-    const alone = await copies(boss), together = await copies(boss, emailOf(acme, 'vic')), viewer = await copies(vic)
-    expect([everyTextIn(alone.bytes).includes(secret), alone.said.includes('cut off')]).toEqual([true, false])
-    expect(together.said).toContain('Cropped pictures came along without the part that was cut off')
-    for (const { bytes } of [together, viewer]) {
-      expect(pictures(bytes)).toHaveLength(1)
-      for (const p of pictures(bytes)) expect(await redOnly(p)).toBe(true)
-      for (const word of [secret, hiddenWord, pathWord]) expect([word, everyTextIn(bytes).includes(word)]).toEqual([word, false])
-    }
-  }, 120_000)
   it('P11 tells a viewer nothing of a layer that is switched off when they read or search', async () => {
     for (const id of Object.values(files)) for (const what of ['content', 'outline', 'trace']) { const said = JSON.stringify(await vic.send('fetch', { id, what })); expect([what, said.includes(hiddenWord), said.includes(pathWord)]).toEqual([what, false, false]) }
     expect(JSON.stringify(await acme.boss.read(files.deck))).toContain(hiddenWord)
@@ -113,4 +97,20 @@ describe('a picture from which somebody cut something away', () => {
     await expect.poll(() => /qxseenzv|"closed"/.test(JSON.stringify(live.heard)), { timeout: 20_000 }).toBe(true)
     expect(JSON.stringify(live.heard)).not.toContain('qxlatelyzv')
   })
+  it('P12 goes into another deck cut to what is shown, unless everybody there may edit the first deck', async () => {
+    const { boss } = acme, copies = async (who: Caller, partner?: string): Promise<{ readonly said: string; readonly bytes: Uint8Array }> => {
+      const to = idIn(await who.do('create', { type: 'deck', title: 'Taking' }))
+      if (partner !== undefined) await sharesWith(who, to, partner, 'editor')
+      const said = JSON.stringify(await who.edit(to, [{ edit: 'duplicateSlide', slide: 'Slide 1', from: { artifact: files.deck, revision: numberIn(await who.read(files.deck)) } }]))
+      return { said, bytes: await bytesAt(await who.do('download', { id: to, format: 'office' })) }
+    }
+    const alone = await copies(boss), together = await copies(boss, emailOf(acme, 'vic')), viewer = await copies(vic)
+    expect([everyTextIn(alone.bytes).includes(secret), alone.said.includes('cut off')]).toEqual([true, false])
+    expect(together.said).toContain('Cropped pictures came along without the part that was cut off')
+    for (const { bytes } of [together, viewer]) {
+      expect(pictures(bytes)).toHaveLength(1)
+      for (const p of pictures(bytes)) expect(await redOnly(p)).toBe(true)
+      for (const word of [secret, hiddenWord, pathWord]) expect([word, everyTextIn(bytes).includes(word)]).toEqual([word, false])
+    }
+  }, 120_000)
 })

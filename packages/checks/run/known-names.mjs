@@ -18,7 +18,7 @@ const listOf = (values) => { const key = [...new Set(values)].sort().join(' '); 
 const patterns = [[/mm\|cm\|in/, 'n'], [/%/, 'n'], [/\[0-9A-F\]\{8\}/, 'g'], [/0-9a-fA-F/, 'h'], [/^\[01\]/, 'n'], [/auto/, 'h']]
 function kindOf(type, validators = []) {
   const choice = /EnumValue<(.+)\.(\w+)>/.exec(type)
-  if (choice !== null) { const found = words.get(`${codes.get(choice[1])} ${choice[2]}`); if (found === undefined) throw new Error(`No list for ${type}`); return found.some((w) => /\s/.test(w)) ? 't' : [...found].sort().join(' ') === 'off on' ? 'b' : listOf(found) }
+  if (choice !== null) { const found = words.get(`${codes.get(choice[1])} ${choice[2]}`); if (found === undefined) throw new Error(`No list for ${type}`); return found.some((w) => /\s/.test(w)) ? 't' : [...found].sort().join(' ') === 'off on' ? 'b' : listOf(codes.get(choice[1]) === 'w' && found.includes('left') && found.includes('right') ? [...found, 'start', 'end'] : found) }
   if (/Boolean|TrueFalse|OnOff/.test(type)) return 'b'
   if (/Int|Decimal|Double|Single|Byte/.test(type)) return 'n'
   if (type.startsWith('HexBinary')) return 'h'

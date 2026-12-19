@@ -10,10 +10,14 @@ import { players } from './histories.ts'
 
 interface InOffice<Reader, Writer extends Reader> { readonly type: ArtifactType<string, Reader, Writer>; readonly shows: (reader: Reader) => string; readonly settle: SettleContext; readonly writes: (reader: Reader) => Uint8Array; readonly reads: (bytes: Uint8Array) => Reader }
 const asked = { after: undefined, limit: 1_000_000, role: 'owner' } as const, whats = ['outline', 'content', 'comments'] as const
-const Remarks = z.array(z.looseObject({ place: z.string(), text: z.string(), at: z.string() })), notFromOffice = new Set(['marks', 'id', 'replyTo'])
+const Remarks = z.array(z.looseObject({ place: z.string(), text: z.string(), at: z.string(), id: z.string().optional(), replyTo: z.string().optional() })), notFromOffice = new Set(['marks', 'id'])
+const remarks = (value: unknown): readonly string[] => {
+  const all = Remarks.parse(value), textOf = new Map(all.map((c) => [c.id, c.text]))
+  return all.filter((c) => c.place !== 'A place that was deleted').map(({ place, text, at, id: _id, replyTo, ...more }) => JSON.stringify([place, text, at, more, replyTo === undefined ? 'begins' : `answers ${textOf.get(replyTo) ?? 'nothing'}`])).toSorted()
+}
 const said = (parts: unknown): string => JSON.stringify(parts, (name, value: unknown) => {
   if (notFromOffice.has(name)) return undefined
-  if (name === 'comments') return Remarks.parse(value).filter((c) => c.place !== 'A place that was deleted').map(({ place, text, at, ...more }) => JSON.stringify([place, text, at, more])).toSorted()
+  if (name === 'comments') return remarks(value)
   if (typeof value !== 'string') return value
   return name === 'state' && value === 'saved' ? 'calculated' : value.replaceAll(/\b[ks]_[0-9a-z]+(?:\/\w+)?/g, 'its place')
 })

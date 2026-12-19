@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { loadFonts } from '@office/draw'
 import { readWorkbook, saveSnapshot, sheet, type Workbook, type WorkbookReader } from '@office/sheet'
 import { SpreadsheetEditor } from '@office/sheet/editor'
-import { addInSheet, busySheet, largeSheet, smallModel } from './made-workbooks.ts'
+import { busySheet, largeSheet, smallModel } from './made-workbooks.ts'
 import { PageHost } from './page-host.ts'
 
 const bytesOf = async (path: string): Promise<Uint8Array> => new Uint8Array(await (await fetch(path)).arrayBuffer())
@@ -11,7 +11,7 @@ let count = 0
 async function snapshotOf(what: string): Promise<Uint8Array> {
   if (what === 'empty') return sheet.empty('Plan')
   if (what === 'small') return smallModel()
-  if (what === 'addIn') return addInSheet()
+  if (what.startsWith('data:')) return bytesOf(what)
   if (what === 'busy') return busySheet(10_000)
   if (what === 'large') return largeSheet(10_000, 10)
   return saveSnapshot(readWorkbook(await bytesOf(`/file/${encodeURIComponent(what)}`), { title: 'File', zone: 'UTC' }).book)

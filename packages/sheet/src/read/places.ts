@@ -63,6 +63,8 @@ export function shownAt(book: WorkbookReader, place: Place): string | undefined 
   }
   if (first === 'sheets') return 'the order of the sheets'
   if (first === 'names') return `the name ${rest.join('/')}`
+  if (first === 'sheetnames') return `the sheet name ${rest.join('/')}`
+  if (first.startsWith('g_')) return book.addressOf(UserText.parse(first))
   const comment = book.margin.comments.find((c) => place.endsWith(c.id))?.at, link = book.margin.links.find((l) => place.endsWith(l.id))?.at, at = comment ?? link
   return at !== undefined ? book.addressOf(at) : first === 'calculation' ? 'the calculation settings' : first === 'title' ? 'the title' : undefined
 }

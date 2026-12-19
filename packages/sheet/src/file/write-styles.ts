@@ -84,7 +84,7 @@ export class StyleWriter implements RuleLooks {
     this.#formats = new Map([...formats].map(([id, code]): readonly [string, number] => [code, id]).reverse())
     this.#lastFormat = largest(formats.keys(), 163)
   }
-  get changed(): boolean { return this.#xfs.items.length > this.#xfs.first || this.#looks.items.length > this.#looks.first }
+  get changed(): boolean { return this.#xfs.items.length > this.#xfs.first || this.#looks.items.length > this.#looks.first || (this.#before.empty === true && this.#numbers.length > 0) }
   readonly number = (n: number): number => {
     const known = this.#numbers[n]
     if (known !== undefined) return known

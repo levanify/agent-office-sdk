@@ -9,7 +9,7 @@ type Edit = Readonly<Record<string, unknown>>
 type Values = readonly (readonly unknown[])[]
 interface Spot { readonly sheet: string; readonly row: number; readonly column: number }
 interface Seen { readonly label: string; readonly shown: string; readonly state: string }
-interface Table { readonly sheet: string; readonly column: number; readonly second: number; readonly head: number; readonly rows: readonly { readonly item: string; readonly row: number }[] }
+interface Table { readonly sheet: string; readonly names: number; readonly column: number; readonly second: number; readonly head: number; readonly rows: readonly { readonly item: string; readonly row: number }[] }
 interface Step { readonly says: string; readonly goes: () => Promise<Reply | Refusal> }
 export interface LinkedRun { readonly wrong: string | undefined; readonly counts: Readonly<Record<string, number>> }
 
@@ -56,10 +56,10 @@ class Chain {
   async #table(): Promise<Table | undefined> {
     const found: Table[] = [], truth = new Map<string, string>()
     for (const sheet of sheets) {
-      const cells: Values = await this.#cellsOn(sheet), heads = cells.flatMap((row, r) => row.flatMap((value, c) => (value === 'First' && row[c - 1] === 'Item' ? [{ r, c }] : [])))
-      for (const { r, c } of heads) {
-        const second = cells[r]?.indexOf('Second') ?? -1, rows = cells.flatMap((row, i) => { const label = row[c - 1]; return i > r && typeof label === 'string' && label.startsWith('Item ') ? [{ item: label.slice(5), row: i }] : [] })
-        found.push({ sheet, column: c, second, head: r, rows })
+      const cells: Values = await this.#cellsOn(sheet), heads = cells.flatMap((row, r) => row.flatMap((value, c) => (value === 'Item' && row.includes('First') && row.includes('Second') ? [{ r, names: c }] : [])))
+      for (const { r, names } of heads) {
+        const c = cells[r]?.indexOf('First') ?? -1, second = cells[r]?.indexOf('Second') ?? -1, rows = cells.flatMap((row, i) => { const label = row[names]; return i > r && typeof label === 'string' && label.startsWith('Item ') ? [{ item: label.slice(5), row: i }] : [] })
+        found.push({ sheet, names, column: c, second, head: r, rows })
         for (const { item, row } of rows) for (const [name, column] of [['First', c], ['Second', second]] as const) { const value = cells[row]?.[column]; if (typeof value === 'number') truth.set(`Item ${item} ${name}`, plain(value)) }
       }
     }
@@ -93,31 +93,31 @@ class Chain {
     return undefined
   }
   #typed(table: Table): Step {
-    const { sheet, column } = table, one = table.rows[this.#below(table.rows.length)], value = ++this.#number
+    const { sheet, names, column } = table, one = table.rows[this.#below(table.rows.length)], value = ++this.#number
     const how = this.#below(4), goes = (edits: readonly Edit[]) => (who: Caller) => who.tryEdit(this.#ids.model, edits)
     if (one === undefined) return this.#by('types nothing', goes([{ edit: 'setCells', at: 'Other!Z50', values: [[value]] }]))
     const cell = at({ sheet, row: one.row, column }), next = at({ sheet, row: one.row + 1, column })
     if (how === 0) return this.#by(`fills ${cell} down`, goes([{ edit: 'fillCells', range: `${cell}:${next.split('!')[1] ?? ''}`, direction: 'down' }]))
     if (how === 1) {
-      const other = table.rows[this.#below(table.rows.length)] ?? one, line = (item: string, row: number): Edit => ({ edit: 'setCells', at: at({ sheet, row, column: column - 1 }), values: [[`Item ${item}`, ++this.#number]] })
+      const other = table.rows[this.#below(table.rows.length)] ?? one, line = (item: string, row: number): Edit => ({ edit: 'setCells', at: at({ sheet, row, column: names }), values: [[`Item ${item}`, ...Array.from({ length: column - names - 1 }, () => null), ++this.#number]] })
       return this.#by(`types ${one.item} and ${other.item} in each other's rows`, goes(one === other ? [line(one.item, one.row)] : [line(other.item, one.row), line(one.item, other.row)]))
     }
     return this.#by(`types ${value} into ${cell}`, goes([{ edit: 'setCells', at: cell, values: [[value]] }]))
   }
-  #sorted({ sheet, column, second, head, rows }: Table): Step {
-    const last = rows.at(-1)?.row ?? head + 1, by = this.#pick([column - 1, column, second]), descending = this.#below(2) === 1, how = this.#below(6), end = Math.max(column, second)
-    const [from, to, left, right] = how === 0 ? [head + 1, last, column, column] : how === 1 ? [head + 2, Math.max(head + 3, last - 1), column - 1, end] : [head + 1, last, column - 1, end], key = left === right ? column : by
+  #sorted({ sheet, names, column, second, head, rows }: Table): Step {
+    const last = rows.at(-1)?.row ?? head + 1, by = this.#pick([names, column, second]), descending = this.#below(2) === 1, how = this.#below(6), end = Math.max(column, second)
+    const [from, to, left, right] = how === 0 ? [head + 1, last, column, column] : how === 1 ? [head + 2, Math.max(head + 3, last - 1), names, end] : [head + 1, last, names, end], key = left === right ? column : by
     const range = `${at({ sheet, row: from, column: left })}:${letter(right)}${to + 1}`
     return this.#by(`sorts ${range} by ${letter(key)}${descending ? ', the largest first' : ''}`, (who) => who.tryEdit(this.#ids.model, [{ edit: 'sort', range, by: [{ column: letter(key), descending }], headings: false }]))
   }
-  #shifted({ sheet, column, head, rows }: Table): Step {
-    const one = rows[this.#below(rows.length)]?.row ?? head + 1, how = this.#below(6), left = letter(column - 1), right = letter(column + 1), line = `${sheet}!${left}${one + 1}:${right}${one + 1}`
+  #shifted({ sheet, names, column, second, head, rows }: Table): Step {
+    const one = rows[this.#below(rows.length)]?.row ?? head + 1, how = this.#below(6), left = letter(names), right = letter(Math.max(column, second)), line = `${sheet}!${left}${one + 1}:${right}${one + 1}`
     const edit: Edit = how === 0 ? { edit: 'insertRows', before: `${sheet}!${one + 1}`, count: 1 + this.#below(2) } : how === 1 && column < 6 ? { edit: 'insertColumns', before: `${sheet}!${letter(column)}:${letter(column)}`, count: 1 }
       : how === 2 ? { edit: 'insertCells', range: line, shift: 'down' } : how === 3 ? { edit: 'deleteCells', range: line, shift: 'up' } : how === 4 ? { edit: 'deleteRows', rows: `${sheet}!${one + 1}:${one + 1}` } : { edit: 'insertRows', before: `${sheet}!${head + 1}`, count: 1 }
     return this.#by(`${String(edit['edit'])} at ${line}`, (who) => who.tryEdit(this.#ids.model, [edit]))
   }
-  #moved({ sheet, column, second, head, rows }: Table): Step {
-    const pick = (): number => rows[this.#below(rows.length)]?.row ?? head + 1, one = pick(), other = pick(), end = letter(Math.max(column, second)), left = letter(column - 1), line = (row: number): string => `${sheet}!${left}${row + 1}:${end}${row + 1}`, how = this.#below(4), last = (rows.at(-1)?.row ?? head) + 1
+  #moved({ sheet, names, column, second, head, rows }: Table): Step {
+    const pick = (): number => rows[this.#below(rows.length)]?.row ?? head + 1, one = pick(), other = pick(), end = letter(Math.max(column, second)), left = letter(names), line = (row: number): string => `${sheet}!${left}${row + 1}:${end}${row + 1}`, how = this.#below(4), last = (rows.at(-1)?.row ?? head) + 1
     const to = sheet === 'Sheet1' ? 'Other!B3' : 'Sheet1!A20', aside = `${sheet}!${left}58`, back = `${aside}:${end}58`
     const edits: readonly Edit[] = how === 0 ? [{ edit: 'moveCells', from: `${sheet}!${left}${head + 1}:${end}${last}`, to }] : how === 1 ? [{ edit: 'moveCells', from: line(one), to: `${sheet}!${left}${last + 2}` }]
       : how === 2 && one !== other ? [{ edit: 'moveCells', from: line(one), to: `${sheet}!${left}${other + 1}` }] : one === other ? [{ edit: 'moveCells', from: line(one), to: `${sheet}!${left}${last + 1}` }]
@@ -137,7 +137,7 @@ class Chain {
     return { says: `Back to the version ${back} changes ago`, goes: async () => { const now = numberIn(await boss.read(model)); return boss.send('restore', { id: model, revision: Math.max(1, now - back), baseRevision: now, changeId: boss.changeId() }) } }
   }
   #drafted(table: Table): Step {
-    const { boss } = this.#files, { model } = this.#ids, inDraft = this.#sorted(table), line = table.rows[this.#below(table.rows.length)], value = ++this.#number, range = `${at({ ...table, row: table.head + 1, column: table.column - 1 })}:${letter(Math.max(table.column, table.second))}${(table.rows.at(-1)?.row ?? 1) + 1}`
+    const { boss } = this.#files, { model } = this.#ids, inDraft = this.#sorted(table), line = table.rows[this.#below(table.rows.length)], value = ++this.#number, range = `${at({ ...table, row: table.head + 1, column: table.names })}:${letter(Math.max(table.column, table.second))}${(table.rows.at(-1)?.row ?? 1) + 1}`
     return {
       says: `A draft sorts ${range}, meanwhile ${value} is typed, and the draft is merged (${inDraft.says} is left out)`, goes: async () => {
         const made = await boss.tryEdit(model, [{ edit: 'sort', range, by: [{ column: letter(table.column), descending: true }], headings: false }], { draft: 'new' })

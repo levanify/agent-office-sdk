@@ -11,8 +11,9 @@ import { Typist } from './typist.ts'
 const types = { spreadsheet: sheet, deck, document: doc } as const
 const Example = z.looseObject({ edit: z.string() })
 type Refused = Extract<Answer, { readonly is: 'refused' }>
-const isNamed = (message: string): boolean => message.startsWith('It is called') || (message.includes('mia') && !/\b[a-z]_\d/.test(message) && !message.includes('this place'))
-const isFair = (name: string, { why, message }: Refused, reason: 'changed_since' | 'locked'): boolean => why === 'deleted' || (why === 'not_yours' && name === 'editComment') || (why === reason && isNamed(message))
+const isNamed = (message: string): boolean => message.startsWith('It is called') || (message.includes('mia') && !/\b[a-z]{1,2}_\w/.test(message) && !message.includes('this place') && !message.includes('gone now'))
+const inTheWay = new Map([['setTable', 'name_taken'], ['addSheet', 'name_taken'], ['copySheet', 'name_taken'], ['setSensitivityTable', 'would_cover'], ['linkTo', 'linked'], ['editComment', 'not_yours']])
+const isFair = (name: string, { why, message }: Refused, reason: 'changed_since' | 'locked'): boolean => why === 'deleted' || why === inTheWay.get(name) || (why === reason && isNamed(message))
 
 export interface People { readonly files: Files; readonly boss: Caller; readonly mia: Caller; readonly vic: Caller; readonly cole: Caller }
 export interface Beside { readonly fitsBeside: ReadonlySet<string>; readonly fitsBesideTyping: ReadonlySet<string>; readonly fitsWhereItsPlaceWas: ReadonlySet<string>; readonly hasNothingToTypeIn: ReadonlySet<string>; readonly hasNoTarget: ReadonlySet<string> }

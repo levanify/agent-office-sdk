@@ -49,5 +49,5 @@ const names = /\b(?:[a-z]{1,2}_[A-Za-z0-9]{8,}|o_[a-z0-9]{8,})\b|\{[0-9A-F]{8}-[
 export function alike(): (value: unknown) => string {
   const known = new Map<string, string>()
   const named = (id: string): string => { const its = known.get(id) ?? `<${id.startsWith('{') ? 'guid' : id.split('_')[0] ?? ''} ${known.size + 1}>`; known.set(id, its); return its }
-  return (value) => JSON.stringify(value, (key, each: unknown) => (['generation', 'seen', 'request', 'expires'].includes(key) ? undefined : each), 1).replace(/key=ek_\w+/g, 'key').replace(names, named).replace(/(?<=\/d)\d{5,10}\b/g, 'x').replace(times, 'a time').replace(addresses, 'here')
+  return (value) => JSON.stringify(value, (key, each: unknown) => (['generation', 'seen', 'request', 'expires'].includes(key) ? undefined : key === 'results' || key === 'files' ? z.array(Item).parse(each).toSorted((a, b) => a.title.localeCompare(b.title)) : each), 1).replace(/key=ek_\w+/g, 'key').replace(names, named).replace(/(?<=\/d)\d{5,10}\b/g, 'x').replace(times, 'a time').replace(addresses, 'here')
 }

@@ -1,14 +1,16 @@
 
-import { isRefusal, type RawEdit, type Refusal } from '@office/core'
+import { isRefusal, OpenArtifact, type RawEdit, type Refusal } from '@office/core'
 import { writeDeck, openSnapshot as openDeck } from '@office/deck'
 import { openSnapshot as openDocument, writeDocument } from '@office/doc'
 import type { Reply } from '@office/server'
-import { openSnapshot as openSheet, writeWorkbook } from '@office/sheet'
+import { openSnapshot as openSheet, sheet, writeWorkbook } from '@office/sheet'
 import { z } from 'zod'
 import { trialsOfDecks, trialsOfDocuments, trialsOfSheets, type Trial } from '../contracts/every-edit.ts'
 import { sent, type Files } from './changed-in-office.ts'
 import { pause } from './faulty-door.ts'
+import { cellsForExcel, neededOnAServer, type Needed } from './needed-on-a-server.data.ts'
 import { good, idIn, listIn, numberIn, type Caller } from './test-office.ts'
+import { withWhatOnlyExcelKnows } from './uploaded-for-examples.ts'
 
 export type Kind = 'spreadsheet' | 'deck' | 'document'
 const trials = { spreadsheet: trialsOfSheets, deck: trialsOfDecks, document: trialsOfDocuments } as const, endings = { spreadsheet: 'xlsx', deck: 'pptx', document: 'docx' } as const
@@ -21,10 +23,10 @@ const renamed = (edits: readonly RawEdit[], names: ReadonlyMap<string, string>):
 async function patiently(asks: () => Promise<Reply | Refusal>): Promise<Reply | Refusal> {
   for (let tries = 0; ; tries++) { const reply = await asks(); if (tries === 20 || !isRefusal(reply) || reply.refused !== 'again') return reply; await pause(500) }
 }
-const comment: Readonly<Record<Kind, string>> = { spreadsheet: 'Revenue!A2', deck: 'Slide 1/Title 1', document: 'paragraph 1' }
-function needed(kind: Kind, { edit, ...fields }: RawEdit): readonly RawEdit[] {
-  if ('comment' in fields) return [{ edit: 'addComment', at: comment[kind], text: 'Please check this' }]
-  return kind === 'document' && ['updateLinks', 'removeLink'].includes(edit) ? [{ edit: 'linkTo', at: 'paragraph 1', part: { from: 0, to: 0 }, artifact: 'a_1', address: 'Model!C12' }] : []
+function withWhatExcelKnows(): Uint8Array {
+  const book = new OpenArtifact(sheet, sheet.empty('From Excel')), made = book.request(cellsForExcel, { ids: { next: () => 'c1' }, author: 'boss', authorName: 'boss', now: '2026-12-19T00:00:00Z' }, { now: '2026-12-19T00:00:00', fresh: 'no' })
+  if ('refusal' in made) throw new Error(made.refusal.message)
+  return withWhatOnlyExcelKnows(written_.spreadsheet(book.save()))
 }
 export type Answer = { readonly is: 'done'; readonly change: string; readonly revision: number; readonly says: string } | { readonly is: 'refused'; readonly why: string; readonly message: string; readonly says: string }
 function answerOf(reply: Reply | Refusal): Answer {
@@ -37,18 +39,19 @@ export class EveryEdit {
   readonly #ids: ReadonlyMap<number, string>
   readonly #names: ReadonlyMap<string, string>
   readonly #pictures: ReadonlyMap<Caller, ReadonlyMap<string, string>>
+  readonly #fromExcel: string | undefined
   readonly kind: Kind
   readonly trials: readonly Trial[]
   readonly missing: readonly string[]
-  constructor(kind: Kind, files: Files, all: readonly Trial[], missing: readonly string[], ids: ReadonlyMap<number, string>, names: ReadonlyMap<string, string>, pictures: ReadonlyMap<Caller, ReadonlyMap<string, string>>) { this.kind = kind; this.#pictures = pictures; this.#files = files; this.trials = all; this.missing = missing; this.#ids = ids; this.#names = names }
+  constructor(kind: Kind, files: Files, all: readonly Trial[], missing: readonly string[], ids: ReadonlyMap<number, string>, names: ReadonlyMap<string, string>, pictures: ReadonlyMap<Caller, ReadonlyMap<string, string>>, fromExcel: string | undefined) { this.#fromExcel = fromExcel; this.kind = kind; this.#pictures = pictures; this.#files = files; this.trials = all; this.missing = missing; this.#ids = ids; this.#names = names }
   #here(edits: readonly RawEdit[], comment: string | undefined): readonly RawEdit[] { return renamed(edits, this.#names).map((e) => (comment !== undefined && 'comment' in e ? { ...e, comment } : e)) }
   async ask(who: Caller, id: string, basis: Look, edit: RawEdit, changeId = who.changeId()): Promise<Answer> {
     return answerOf(await patiently(() => who.send('edit', { id, ...basis, edits: renamed([edit], this.#pictures.get(who) ?? new Map()), changeId })))
   }
   async ready({ start, before, edit: tried }: Trial): Promise<Ready> {
-    const { mia } = this.#files, id = this.#ids.get(start) ?? '', done: string[] = [], needs = before.length > 0 ? before : needed(this.kind, tried)
-    if (needs.length > 0) done.push(idIn(await mia.edit(id, renamed(this.#here(needs, undefined), this.#pictures.get(mia) ?? new Map())), 'change'))
-    const trial = { edit: tried.edit === 'removeLink' && this.kind === 'document' ? { ...tried, at: 'paragraph 1' } : tried }, comment = 'comment' in trial.edit ? listIn(await mia.do('fetch', { id, what: 'comments' }), 'comments', z.looseObject({ id: z.string() })).at(-1)?.id : undefined, [edit = trial.edit] = this.#here([trial.edit], comment)
+    const { mia } = this.#files, all: Readonly<Record<string, Needed>> = neededOnAServer[this.kind], needed = all[tried.edit], id = (needed?.isFromExcel === true ? this.#fromExcel : this.#ids.get(start)) ?? '', done: string[] = [], first = needed?.before ?? before
+    if (first.length > 0) done.push(idIn(await mia.edit(id, renamed(this.#here(first, undefined), this.#pictures.get(mia) ?? new Map())), 'change'))
+    const asked = needed?.edit ?? tried, comment = 'comment' in asked ? listIn(await mia.do('fetch', { id, what: 'comments' }), 'comments', z.looseObject({ id: z.string(), text: z.string() })).find((c) => c.text === 'Please check this')?.id : undefined, [edit = asked] = this.#here([asked], comment)
     return { id, edit, done }
   }
 }
@@ -59,8 +62,8 @@ export async function everyEditOf(files: Files, kind: Kind, commenter: Caller): 
   const pictures = new Map<Caller, ReadonlyMap<string, string>>()
   for (const who of uploads) pictures.set(who, new Map([['u_logo', await sent(who, 'logo.png', png)], ['u_other', await sent(who, 'other.png', png)]]))
   for (const [i, start] of starts.entries()) ids.set(i, await created(boss, { type: kind, title: `Every ${kind} ${i}`, in: acme.shared, from: await sent(boss, `Every ${i}.${endings[kind]}`, written_[kind](start)) }))
-  const seen = new Set<string>()
-  return new EveryEdit(kind, files, all.filter((t) => !seen.has(t.edit.edit) && seen.add(t.edit.edit).size > 0), missing, ids, new Map([['a_1', model]]), pictures)
+  const seen = new Set<string>(), fromExcel = kind === 'spreadsheet' ? await created(boss, { type: kind, title: 'From Excel', in: acme.shared, from: await sent(boss, 'From Excel.xlsx', withWhatExcelKnows()) }) : undefined
+  return new EveryEdit(kind, files, all.filter((t) => !seen.has(t.edit.edit) && seen.add(t.edit.edit).size > 0), missing, ids, new Map([['a_1', model]]), pictures, fromExcel)
 }
 export async function look(who: Caller, id: string): Promise<Look> { const reply = await who.do('fetch', { id, what: 'outline' }); return { request: idIn(reply, 'request'), seen: [idIn(reply, 'seen')], baseRevision: numberIn(reply) } }
 export async function takesBack(who: Caller, changes: readonly string[]): Promise<string | undefined> {
@@ -70,7 +73,7 @@ export async function takesBack(who: Caller, changes: readonly string[]): Promis
 const sheetIn = (text: string): string | undefined => /"(Revenue|Deals|Model)[!"]/.exec(text)?.[1], slideIn = (text: string): string | undefined => /"(Slide \d)/.exec(text)?.[1]
 const blockIn = (text: string): string | undefined => /"((?:Results, )?(?:paragraph|table|picture|chart) \d|Summary|Outlook)/.exec(text)?.[1]
 const deletions: Readonly<Record<Kind, (text: string) => RawEdit | undefined>> = {
-  spreadsheet: (text) => { const sheet = sheetIn(text); return sheet === undefined ? undefined : { edit: 'deleteSheet', sheet, linksMayGo: true } },
+  spreadsheet: (text) => { const named = sheetIn(text); return named === undefined ? undefined : { edit: 'deleteSheet', sheet: named } },
   deck: (text) => { const slide = slideIn(text); return slide === undefined ? undefined : { edit: 'deleteSlides', slides: [slide] } },
   document: (text) => { const block = blockIn(text); return block === undefined ? undefined : { edit: 'deleteBlocks', blocks: [block] } },
 }

@@ -15,7 +15,7 @@ import { editsInWords } from './edits-in-words.ts'
 import { rightForm } from './takes-in-words.ts'
 import { confirmNumbers, endsSignature, placedLinks } from './confirm.ts'
 import { editFolders } from './folder-edits.ts'
-import { answered, carry, type Answer, type Call, type Carried } from './handler.ts'
+import { answered, carry, explain, type Answer, type Call, type Carried } from './handler.ts'
 import { doneWith, hadOf, type Also } from './showing.ts'
 
 interface Input { readonly id: string; readonly draft?: string | undefined; readonly baseRevision: number; readonly edits: readonly { readonly edit: string; readonly [field: string]: unknown }[]; readonly changeId: string; readonly request: string; readonly seen: readonly string[]; readonly reliedOn?: readonly string[] | undefined }
@@ -49,7 +49,7 @@ async function target(work: Work, call: Call, input: Input): Promise<Opened | Re
 }
 async function rename(work: Work, call: Call, opened: Opened, raw: RawEdit): Promise<Answer | Refusal> {
   const { edit: _named, ...given } = raw, read = renaming.takes.safeParse(given), change = freshId('h')
-  if (!read.success) return refuse('invalid', 'rename takes a "title" of 1 to 255 characters, and nothing else')
+  if (!read.success) return helped(refuse('invalid', explain(read.error, ['title'])), opened, [raw])
   const { title } = read.data
   const no = needs(opened.role, 'editor')
   if (no !== undefined) return no
