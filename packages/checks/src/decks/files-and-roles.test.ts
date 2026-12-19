@@ -28,6 +28,13 @@ describe('files', () => {
     const again = reopened(file.deck), notes = read(again, { what: 'content', place: 'Slide 2/Notes', after: undefined, limit: 9, role: 'editor' })
     expect([isRefusal(notes) ? notes.message : notes.text?.map((t) => t.text), checkPackage(OfficePackage.open(asFile(file.deck)))]).toEqual([['Say it'], []])
   })
+  it('F02 names no part twice when another program wrote the list of types with a prefix', () => {
+    const odd = changedFile(asFile(new TryDeck(start).deck), (path, text) => (path === '[Content_Types].xml' ? text.replace('<Types xmlns=', '<ns0:Types xmlns:ns0=').replace('</Types>', '</ns0:Types>').replace(/<(Default|Override) /g, '<ns0:$1 ') : text)), types = (bytes: Uint8Array): string => textOfBytes(OfficePackage.open(bytes).bytes('[Content_Types].xml') ?? new Uint8Array())
+    expect(types(asFile(readDeck(odd).deck))).toBe(types(odd))
+    const file = new TryDeck(saveSnapshot(readDeck(odd).deck))
+    file.does({ edit: 'addSlide', layout: 'Blank', where: 'end' })
+    expect([types(odd).includes('<ns0:Override '), checkPackage(OfficePackage.open(asFile(file.deck)))]).toEqual([true, []])
+  })
   it('F05 gives each layout a footer and a date with a letter in them, because LibreOffice takes their look from there', () => {
     const file = OfficePackage.open(new TryDeck().deck.slides.length === 0 ? asFile(new TryDeck().deck) : start), places = file.paths.filter((p) => /slideLayouts\/\w+\.xml$/.test(p)).flatMap((p) => [...textOfBytes(file.bytes(p) ?? new Uint8Array()).matchAll(/<p:sp>(?:(?!<\/p:sp>).)*type="(?:ftr|dt)".*?<\/p:sp>/gs)].map(([shape]) => shape.includes('<a:t> </a:t>')))
     expect([places.length > 0, places.every(Boolean)]).toEqual([true, true])
