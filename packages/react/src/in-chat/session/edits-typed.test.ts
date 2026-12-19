@@ -10,6 +10,7 @@ describe('what a person types in the chat, as an edit', () => {
     expect(standing(part, 'B2')).toMatchObject({ text: '12%', place: "'My sheet'!B2" })
     expect(standing(part, 'B3')?.text).toBe('=B1+B2')
     expect(editsFor({ spot: 'B2', text: '15%', before: '12%', look: look() }, false)).toEqual([{ edit: 'setCells', at: "'My sheet'!B2", values: [[0.15]] }])
+    for (const text of ['-5', '-5%']) expect(editsFor({ spot: 'B2', text, before: '12%', look: look() }, false)).toEqual([{ edit: 'setCells', at: "'My sheet'!B2", values: [[-0.05]] }])
     expect(editsFor({ spot: 'C9', text: '1,200', before: '', look: look() }, false)).toEqual([{ edit: 'setCells', at: "'My sheet'!C9", values: [[1200]] }, { edit: 'setStyle', range: "'My sheet'!C9", numberFormat: '#,##0' }])
     expect(editsFor({ spot: 'C9', text: '', before: 'x', look: look() }, false)).toEqual([{ edit: 'setCells', at: "'My sheet'!C9", values: [[null]] }])
   })

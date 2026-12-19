@@ -13,6 +13,7 @@ import { oneCell, type Spot, type SpotKeys } from './states/choosing.ts'
 import type { Question, Sent } from './states/questions.ts'
 import { fieldOf, questionShown, type Doing, type SheetEditor } from './states/sheet-editor.ts'
 import type { Begin, Typing } from './states/typing.ts'
+import { withPercentSign } from './percent-sign.ts'
 import { typedEdits, writesMore } from './typed-edits.ts'
 
 interface Suggested { readonly start: number; readonly end: number; readonly list: readonly Suggestion[]; readonly index: number }
@@ -50,10 +51,9 @@ export class CellTyping {
   readonly fieldChanged = (): void => {
     if (this.#element === undefined || this.#writing) return
     const view = this.#view, now = readField(this.#element), { doing } = view.state
-    if (doing.kind === 'typing') view.send({ kind: 'type', with: { kind: 'change', ...(/^[-+]?[\d.,]+%%$/.test(now.text) && now.to === now.text.length - 1 ? { text: now.text.slice(0, -1), from: now.to, to: now.to } : now) } })
+    if (doing.kind === 'typing') view.send({ kind: 'type', with: { kind: 'change', ...withPercentSign(doing.field.text, now, view.look.style.numberFormat) } })
     else if (doing.kind === 'looking' && now.text !== '' && questionShown(view.state) === undefined && view.canEdit) {
-      const percent = /^[-+]?[\d.]$/.test(now.text) && /%/.test(view.look.style.numberFormat), begun = this.#begin(now.text, 'quick', 'cell')
-      view.send({ kind: 'begin', field: percent ? { ...begun, text: `${now.text}%`, from: now.to, to: now.to } : { ...begun, from: now.from, to: now.to } })
+      view.send({ kind: 'begin', field: { ...this.#begin(now.text, 'quick', 'cell'), ...withPercentSign('', now, view.look.style.numberFormat) } })
     } else this.#show()
   }
   readonly caretMoved = (): void => {

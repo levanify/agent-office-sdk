@@ -82,6 +82,11 @@ export function readTyped(typed: string, reading: Reading): Typed {
   if (/^[+-]\s*[A-Za-z$(\d.]/.test(text) && !/^[+-][\d.,]*$/.test(text)) return { value: `=${text}` }
   return { value: typed.startsWith('=') ? { kind: 'text', text: typed } : typed }
 }
+export const showsPercent = (format: string): boolean => /%/.test(format.replace(/"[^"]*"|\\./g, ''))
+export function readKeyed(keyed: string, reading: Reading): Typed {
+  const read = readTyped(keyed, reading)
+  return typeof read.value === 'number' && Math.abs(read.value) >= 1 && showsPercent(reading.format) && /^[-+]?\(?[-+]?[\d.,]+\)?$/.test(keyed.trim()) ? { value: Number((read.value / 100).toPrecision(15)) } : read
+}
 const settled = ({ value, format }: Typed, reading: Reading): Typed => (format === undefined || reading.format !== 'General' ? { value } : { value, format })
 
 const plainNumber = (value: number): string => String(Number(value.toPrecision(15))).replace('e', 'E')
@@ -96,5 +101,5 @@ export function textForTyping(value: Scalar, quoted: boolean, reading: Reading):
     const shown = formatNumber(value, whole === 0 && time !== '' ? 'h:mm:ss' : day + time, { date1904: reading.date1904 })
     if (!shown.impossible) return shown.text
   }
-  return /%/.test(reading.format.replace(/"[^"]*"|\\./g, '')) ? `${plainNumber(Number((value * 100).toPrecision(15)))}%` : plainNumber(value)
+  return showsPercent(reading.format) ? `${plainNumber(Number((value * 100).toPrecision(15)))}%` : plainNumber(value)
 }

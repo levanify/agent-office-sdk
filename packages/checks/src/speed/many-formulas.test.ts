@@ -24,7 +24,7 @@ class LargeSheet {
   }
   least(edits: readonly RawEdit[]): number {
     return Math.min(...Array.from({ length: tries }, () => {
-      const from = process.cpuUsage(), done = this.#work(edits), { user, system } = process.cpuUsage(from)
+      const from = process.threadCpuUsage(), done = this.#work(edits), { user, system } = process.threadCpuUsage(from)
       this.#file.takeBack(done)
       return (user + system) / 1_000
     }))

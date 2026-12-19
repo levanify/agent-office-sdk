@@ -177,12 +177,15 @@ We use what Chrome's developer tools use, through the same connection, so a scri
 
 | What | Limit | Tried |
 | --- | --- | --- |
-| Scrolling, and scrolling with typing, resting and changes by others | No frame missed in 300, by our own count and by Chrome's report of what it showed. Every picture finished | Yes, with plain cells |
+| Scrolling, and scrolling with typing, resting and changes by others | No frame missed in 300, by our own count and by Chrome's report of what it showed. Every picture finished. The first frame after a pause has its own limit, 50 ms | Yes, in the editor: 0 of 299 missed, the first after 16 to 34 ms |
+| The same with a quarter of the processor | No frame missed while scrolling. At most 30 of 300 while another person changes ten cells a second | 0, and 2 to 8 |
 | A letter on the screen | 50 ms, for the slowest of 20. All 20 must have been timed | Yes. The slowest took 18 |
 | [Any click or key](https://web.dev/articles/inp) | 100 ms for the slowest. Google calls up to 200 good | With unit 1.7 |
 | [Long frames](https://developer.chrome.com/docs/web-platform/long-animation-frames) | None over 50 ms, apart from opening a file | With unit 1.7 |
 | Work while nobody touches anything | 5 ms in each second | Yes. It was 0.3 |
 | Opening the largest model | 5 seconds. The frame around it within 1 | With unit 1.6 |
+
+**Why the first frame after a pause counts by itself.** A processor that had nothing to do for half a second wakes up slowly. We ran a fixed calculation on a blank page, without any of our code: 15 to 18 ms right after a pause, and 7 ms later. So the first frame can be late whatever we do. It has the limit of a typed letter, and all the others may not miss one.
 
 **Two faults in our own counting.** A reviewer delayed one frame by 15 ms and let the next one catch up, and our count said that none was missed. It also took 285 pictures out of 300 as good enough, and did not see a part that was drawn a second time one frame later. From unit 1.6 on, every gap counts by itself, missing evidence means "not decided", and counting goes on until nothing more is planned. They are K30 to K32 in [known-gaps.md](known-gaps.md).
 

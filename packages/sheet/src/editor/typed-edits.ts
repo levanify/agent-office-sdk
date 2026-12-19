@@ -8,13 +8,13 @@ import { judgeTyped, type Offered } from '../calculator/input-rules.ts'
 import { copyCells, setCells, setStyle } from './raw-edits.ts'
 import { boxOfPick, isOneCell } from './states/choosing.ts'
 import type { Sent } from './states/questions.ts'
-import { readTyped, type Typed } from '../changing/typed-text.ts'
+import { readKeyed, type Typed } from '../changing/typed-text.ts'
 
 export type TypedEdits = { readonly edits: readonly RawEdit[]; readonly says: string; readonly notice?: string } | { readonly message: string } | { readonly says: string; readonly confirm: string }
 const offeredBy = (value: Typed['value']): Offered => (typeof value === 'string' && value.startsWith('=') ? { formula: value } : { value: typeof value === 'object' && value !== null ? value.text : value })
 export const writesMore = (sheet: SheetReader, { everywhere }: Sent): boolean => everywhere !== undefined && !isOneCell(choiceOfKeys(sheet, everywhere))
 export function typedEdits(book: WorkbookReader, sheet: SheetReader, { at, text, everywhere, sure }: Sent): TypedEdits {
-  const reading = readingAt(book, sheet, at), { value, format } = readTyped(text.startsWith('=') ? closedBrackets(text) : text, reading), name = `${quotedSheet(sheet.name)}!`, here = writeBox({ fromRow: at.row, toRow: at.row, fromColumn: at.column, toColumn: at.column })
+  const reading = readingAt(book, sheet, at), { value, format } = readKeyed(text.startsWith('=') ? closedBrackets(text) : text, reading), name = `${quotedSheet(sheet.name)}!`, here = writeBox({ fromRow: at.row, toRow: at.row, fromColumn: at.column, toColumn: at.column })
   const judged = judgeTyped(book, sheet, at, offeredBy(value)), says = `Type in ${here}`
   if (judged?.kind === 'stop') return { message: judged.message }
   const areas = everywhere === undefined ? [here] : choiceOfKeys(sheet, everywhere).picks.map((pick) => writeBox(boxOfPick(pick), pick.whole === 'sheet' ? 'rows' : pick.whole)), [first = here] = areas

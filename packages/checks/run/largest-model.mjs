@@ -9,15 +9,15 @@ import { columnLetters } from '../../sheet/src/model/address.ts'
 
 // node packages/checks/run/largest-model.mjs [how many models, the largest first]
 // Opens, calculates, edits and saves the largest test models, and compares with the limits of docs/front-end.md and docs/build-units.md. It prints numbers only, and nothing from the models.
-// It counts the time that the processor worked, not the time that passed. On a busy computer a number over its limit is "not decided".
+// It counts the work of the one thread that calculates, not the time that passed, nor helpers beside it. On a busy computer a number over its limit is "not decided".
 const limits = { read: 1_000, calculate: 200, edit: 100, megabytes: 500 }
 const folder = new URL('../../../test-files/', import.meta.url), count = Number(process.argv[2] ?? 1), now = '2026-01-01T00:00:00Z', isBusy = (loadavg()[0] ?? 0) > cpus().length / 2
 setFlagsFromString('--expose_gc')
 const collect = runInNewContext('gc'), held = () => { collect(); collect(); const { heapUsed, external } = process.memoryUsage(); return (heapUsed + external) / 1e6 }
-const worked = (go) => { const from = process.cpuUsage(), made = go(), { user, system } = process.cpuUsage(from); return [made, (user + system) / 1_000] }
+const worked = (go) => { const from = process.threadCpuUsage(), made = go(), { user, system } = process.threadCpuUsage(from); return [made, (user + system) / 1_000] }
 // What one open and calculated model holds, with nothing else of it alive.
 const holds = (bytes) => { const before = held(), book = readWorkbook(bytes, { title: 'Model', zone: 'UTC' }).book; startCalculating(book); const now = held(); return book.sheets.length > 0 ? now - before : Number.NaN }
-const ownWork = (go) => Math.min(...[1, 2, 3].map(() => { const from = process.cpuUsage(); go(); return process.cpuUsage(from).user / 1_000 }))
+const ownWork = (go) => Math.min(...[1, 2, 3].map(() => { const from = process.threadCpuUsage(); go(); return process.threadCpuUsage(from).user / 1_000 }))
 const least = (go) => Math.min(...[1, 2, 3].map(() => worked(go)[1])), part = (list, of) => list.toSorted((a, b) => a - b)[Math.ceil(list.length * of) - 1] ?? Number.NaN
 const files = readdirSync(folder).filter((name) => name.endsWith('.xlsx') && !name.startsWith('~')).map((name) => ({ bytes: new Uint8Array(readFileSync(new URL(name, folder))) })).map((file) => ({ ...file, cells: readWorkbook(file.bytes, { title: 'Model', zone: 'UTC' }).book.sheets.reduce((sum, s) => sum + [...s.filledRows].reduce((n, [, row]) => n + row.size, 0), 0) })).toSorted((a, b) => b.cells - a.cells)
 const rows = [], over = []

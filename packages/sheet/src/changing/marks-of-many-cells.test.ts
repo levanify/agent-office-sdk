@@ -11,17 +11,17 @@ const shapes = {
   'a running total in every row': (row: number) => [...Array.from({ length: 15 }, () => null), row, `=SUM($P$1:$P$${row + 1})`, `=COUNT($P$1:$P$${row + 1})`],
   'headings and numbers in turns': (row: number) => (row % 2 === 0 ? ['Year', 'USD m'] : [1.5, 2.5]),
 } as const
-const workedSince = (from: NodeJS.CpuUsage): number => process.cpuUsage(from).user / 1_000
+const workedSince = (from: NodeJS.CpuUsage): number => process.threadCpuUsage(from).user / 1_000
 describe('marks of very many cells', () => {
   it.each(Object.entries(shapes))('V11 takes no more than a moment for %s', (_name, line) => {
     const file = openSheet(calculated()), rows = 20_000
     done(file.request([{ edit: 'addSheet', name: 'Many' }], contextOf(), atNine))
     done(file.request([{ edit: 'setCells', at: 'Many!A1', values: Array.from({ length: rows }, (_, row) => line(row)) }], contextOf(), atNine))
     file.settle(atNine)
-    const place = placeAt(file.reader, `Many!A1:T${rows}`), from = process.cpuUsage(), mark = markOf(file.reader, placeFrom(place ?? ''))
+    const place = placeAt(file.reader, `Many!A1:T${rows}`), from = process.threadCpuUsage(), mark = markOf(file.reader, placeFrom(place ?? ''))
     expect(mark).toMatch(/^[^|]+\|[0-9a-z]{21}\|[0-9a-z]{21}\.[0-9a-z]{21}$/)
     expect(workedSince(from)).toBeLessThan(8_000)
-    const each = process.cpuUsage(), markNow = marks(file.reader)
+    const each = process.threadCpuUsage(), markNow = marks(file.reader)
     for (let row = 1; row <= 500; row++) expect(markNow(placeFrom(placeAt(file.reader, `Many!A${row * 40}`) ?? ''))).toBeDefined()
     expect(workedSince(each)).toBeLessThan(8_000)
   }, 400_000)

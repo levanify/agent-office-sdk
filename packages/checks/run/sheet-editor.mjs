@@ -282,7 +282,7 @@ async function plantedMistakes() {
     test(found.length > 0, found.length > 0 ? `A planted mistake is found, ${what}: ${found[0].slice(0, 120)}` : `Nobody noticed ${what}`)
   }
 }
-const { rules, typingRules, charts, model, living, keysBack, reach, chartPlace } = panelChecks({ test, quiet, goTo, keys, received, keptCells, seenCells })
+const { rules, typingRules, charts, model, living, percentages, keysBack, reach, chartPlace } = panelChecks({ test, quiet, goTo, keys, received, keptCells, seenCells })
 const groups = {
   ledger: async () => {
     console.log('Real keys and clicks, compared after every step with a ledger that shares no code with the editor')
@@ -291,7 +291,7 @@ const groups = {
   keys: async () => { console.log('Keys'); await open('small', moving); await open('small', shortcuts); await open('small', typing) },
   clipboard: async () => { console.log('Copying and pasting'); await open('small', clipboard) },
   menus: async () => { console.log('Toolbar, menus, tabs and filters'); await open('small', menus) },
-  panels: async () => { console.log('Rules, charts, tables and the tools of a model'); await open('small', rules); await open('small', typingRules); await open('small', charts, { width: 1880, height: 900 }); await open('small', model); await open('small', keysBack); await open('small', reach); await open('small', chartPlace, { width: 1880, height: 900 }) },
+  panels: async () => { console.log('Rules, charts, tables and the tools of a model'); await open('small', rules); await open('small', typingRules); await open('small', charts, { width: 1880, height: 900 }); await open('small', model); await open('small', percentages); await open('small', keysBack); await open('small', reach); await open('small', chartPlace, { width: 1880, height: 900 }) },
   living: async () => { console.log('Every place that shows something from the workbook, with the compiled editor, while another person changes it and takes it back'); await open('small', changedByOthers); await open('small', living, { width: 1880, height: 900 }) },
   speed: async () => { console.log('Speed'); await open('large', speed, { width: 1440, height: 900 }); await growth() },
   files: async () => { console.log('Real workbooks, only counted'); await files() },

@@ -1,4 +1,4 @@
-import { readTyped, textForTyping, type Reading } from '@office/sheet'
+import { readKeyed, textForTyping, type Reading } from '@office/sheet'
 import type { Cell, Part, Typed } from '../states/viewing.ts'
 
 const daysFirst = (): boolean => { const parts = new Intl.DateTimeFormat().formatToParts(new Date(2026, 10, 22)); return parts.findIndex((p) => p.type === 'day') < parts.findIndex((p) => p.type === 'month') }
@@ -34,6 +34,6 @@ export function editsFor({ spot, text, before, look }: Pick<Typed, 'spot' | 'tex
     const { from, to, text: written } = stretchOf(before, text)
     return [{ edit: 'setText', at: spot, text: type === 'document' ? written.replaceAll('\n', '\v') : written, part: { from, to }, ...(linksMayGo ? { linksMayGo } : {}) }]
   }
-  const { value, format } = readTyped(text, readingOf(cellAt(part, spot), part.grid.date1904)), at = placeOfCell(part, spot)
+  const { value, format } = readKeyed(text, readingOf(cellAt(part, spot), part.grid.date1904)), at = placeOfCell(part, spot)
   return [{ edit: 'setCells', at, values: [[value]] }, ...(format === undefined ? [] : [{ edit: 'setStyle', range: at, numberFormat: format }])]
 }

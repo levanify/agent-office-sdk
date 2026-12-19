@@ -68,6 +68,14 @@ export function panelChecks({ test, quiet, goTo, keys, received, keptCells, seen
     const typed = page.getByRole('textbox', { name: 'Title', exact: true }).first(); await page.mouse.dblclick(grid.x + 874 + 200, grid.y + 86 + 100); await settled(page); await typed.fill('Half a tit'); await other([{ edit: 'setCells', at: 'Model!D5', values: [[500]] }]); test(await typed.inputValue() === 'Half a tit', 'Words in a field of the panel stay while another person changes a cell'); await keys(page, 'Escape Escape')
     await page.getByRole('tab', { name: 'Deals' }).click(); const table = { edit: 'setTable', range: 'Deals!A1:C6', name: 'Buyers' }; await goTo(page, 'B3'); await menu(page, 'Insert and delete', 'Table'); await follows('The table panel', form, table); await other([table]); await follows('The name of a table', form, { edit: 'setTable', table: 'Buyers', range: 'Deals!A1:C6', name: 'Customers' }); await follows('The cells of a table', form, { edit: 'insertRows', before: 'Deals!4', count: 1 }); await follows('A table that goes', form, { edit: 'removeTable', table: 'Buyers' })
   }
+  async function percentages(page) {
+    await page.evaluate(() => { globalThis.host.edit([{ edit: 'setStyle', range: 'Model!C30:C40', numberFormat: '0.0%' }], 'Percent') }); await settled(page); const typedAs = [['-5', '-5%', -0.05], ['5', '5%', 0.05], ['0.5', '0.5%', 0.005], ['.5', '.5', 0.5], ['-12.5', '-12.5%', -0.125]], wrong = []
+    for (const [i, [words, shown, kept]] of typedAs.entries()) {
+      await goTo(page, `C${30 + i}`); await page.keyboard.type(words); const seen = await page.locator('textarea.ao-sheet-field').inputValue(); await keys(page, 'Enter'); await settled(page); const is = (await keptCells(page, 'Model')).find(([where]) => where === `C${30 + i}`)?.[1]
+      if (seen !== shown || is !== kept) wrong.push(`${words} was shown as ${seen} and kept as ${is}`)
+    }
+    test(wrong.length === 0, `S01 Numbers typed into a cell with percentages are read as Excel reads them${wrong.length === 0 ? '' : `: ${wrong.join(', ')}`}`)
+  }
   async function keysBack(page) {
     await page.evaluate(() => { const late = (event) => { if (event.isTrusted) { event.stopImmediatePropagation(); setTimeout(() => { event.target.dispatchEvent(new Event(event.type)) }, 300) } }; addEventListener('close', late, true) })
     const opens = [['Formulas', 'Find an input'], ['Formulas', /Sensitivity/], ['Insert and delete', 'Chart'], ['Insert and delete', 'Link'], ['Insert and delete', 'Number from another file'], ['Data', 'Sort by several columns'], ['Data', /Protect/]], lost = []
@@ -91,5 +99,5 @@ export function panelChecks({ test, quiet, goTo, keys, received, keptCells, seen
     await page.mouse.click(press.x, press.y); await page.waitForTimeout(250); test(await here() === id, 'U05 A chosen chart is the place where the person is'); await goTo(page, 'C7'); await page.waitForTimeout(250); test(await here() === cells, 'and a cell is again when one is chosen')
     await page.evaluate((place) => { globalThis.host.others([{ id: 'u_ben', name: 'Ben', colour: '#c2410c', connection: 'ben', place }]) }, id); await settled(page); const colour = await page.evaluate(([x, y]) => { const canvas = document.querySelector('.ao-grid canvas'), box = canvas.getBoundingClientRect(), sharp = canvas.width / box.width, { data } = canvas.getContext('2d').getImageData(Math.round((x - box.x) * sharp) - 4, Math.round((y - box.y) * sharp), 8, 1); for (let i = 0; i < data.length; i += 4) if (data[i] === 0xc2 && data[i + 1] === 0x41) return true; return false }, [grid.x + 874, press.y]); test(colour, 'The chart that Ben has chosen has a frame in his colour')
   }
-  return { rules, typingRules, charts, model, living, keysBack, reach, chartPlace, mod }
+  return { rules, typingRules, charts, model, living, percentages, keysBack, reach, chartPlace, mod }
 }

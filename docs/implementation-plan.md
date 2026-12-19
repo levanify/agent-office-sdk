@@ -617,7 +617,7 @@ The real engine is held to a stricter rule. A result must be identical, or agree
 | Open and show the first sheet | 5 seconds | 0.35 seconds to read and prepare, without drawing. 0.7 on a busier day |
 | Recalculate everything | 0.2 seconds | 0.05 seconds at most the first time, 0.03 after that. On a busier day it took twice as long |
 | Edit one cell and see the result | 0.1 seconds | Not tested |
-| Scrolling | 60 frames a second. No frame missed in 300, also with the processor slowed four times | None missed, with plain cells |
+| Scrolling | 60 frames a second. No frame missed in 300, also with the processor slowed four times | None missed. While another person changes ten cells a second, none at full speed and 2 to 8 when slowed |
 
 The real engine will be slower than the test, because it also tracks dependencies, permanent IDs and styles. There is plenty of room.
 
