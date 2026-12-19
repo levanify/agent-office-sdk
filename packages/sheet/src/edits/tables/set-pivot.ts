@@ -1,7 +1,7 @@
 import { defineEdit, isRefusal, placeFrom, record, refuse } from '@office/core'
 import { z } from 'zod'
 import { CellAddress } from '../../changing/inputs.ts'
-import { lastingScalar } from '../../changing/lasting.ts'
+import { amount, lastingScalar, words } from '../../changing/lasting.ts'
 import { pivotReport } from '../../model/pivot-report.ts'
 import { putWrites } from '../../changing/put-writes.ts'
 import { missing, saysNo } from '../../changing/refusing.ts'
@@ -22,6 +22,8 @@ import type { SheetReader, WorkbookReader } from '../../model/workbook.ts'
 import { undoable } from '../undo/put-back.ts'
 
 const field = z.string().min(1).max(255).optional()
+const windowOfDates = z.strictObject({ field: z.string().min(1).max(255), from: z.string().date(), through: z.string().date() }).nullable().optional()
+const selection = z.strictObject({ field: z.string().min(1).max(255), members: z.array(z.union([z.string().max(32767), z.number(), z.boolean(), z.null()])).min(1).max(1000) }).nullable().optional()
 const matches = (area: Area, here: Area): boolean => area.fromRow === here.fromRow && area.fromColumn === here.fromColumn
 const atAnchor = (sheet: SheetReader, here: Area): Pivot | undefined => sheet.parts.pivots?.find(({ area }) => matches(area, here))
 function output(sheet: SheetReader, area: Area, cells: readonly (readonly Scalar[])[], keep?: Area): readonly Write[] {
@@ -42,10 +44,10 @@ function output(sheet: SheetReader, area: Area, cells: readonly (readonly Scalar
 
 export const setPivot = defineEdit<WorkbookReader, Workbook>()({
   name: 'setPivot', version: 1, role: 'editor', says: 'Summarize a named table by two fields. Give just the top left cell to refresh, or remove to clear the summary',
-  input: z.strictObject({ ...pivotGrouping, at: CellAddress, source: field, rows: field, columns: field, values: field, aggregate: z.enum(aggregations).optional(), remove: z.boolean().optional() }),
+  input: z.strictObject({ ...pivotGrouping, dateWindow: windowOfDates, filter: selection, at: CellAddress, source: field, rows: field, columns: field, values: field, aggregate: z.enum(aggregations).optional(), remove: z.boolean().optional() }),
   stored: record({ sheet: SheetId, old: Pivot.optional(), next: Pivot.optional(), writes: Writes }),
   refuses: [...writeReasons, 'too_large', 'in_the_way', 'changed_since'],
-  resolve: (book, { at, source, rows, columns, values, aggregate, remove, rowDates, columnDates, rowOrder }) => {
+  resolve: (book, { at, source, rows, columns, values, aggregate, remove, rowDates, columnDates, rowOrder, showAs, filter, dateWindow }) => {
     const found = locateCell(book, at)
     if (isRefusal(found)) return found
     const { sheet, area, box } = found, old = atAnchor(sheet, area)
@@ -56,7 +58,17 @@ export const setPivot = defineEdit<WorkbookReader, Workbook>()({
     const row = select(rows, old?.rows), column = select(columns, old?.columns), value = select(values, old?.values)
     if (row === undefined || column === undefined || value === undefined || row === column) return refuse('invalid', 'Select distinct row and column headings and a value field in the source table')
     const groupRows = rowDates ?? old?.rowDates, groupColumns = columnDates ?? old?.columnDates, order = rowOrder ?? old?.rowOrder
+    const display = showAs ?? old?.showAs
+    const filtered = filter === null ? undefined : select(filter?.field, old?.filter?.column)
+    if (filter !== undefined && filter !== null && filtered === undefined) return refuse('invalid', 'Select a filter field in the source table')
+    const members = filter === null ? undefined : filter?.members.map((v) => typeof v === 'number' ? amount(v) : typeof v === 'string' ? words(v) : v) ?? old?.filter?.members
+    const dateField = select(dateWindow?.field, old?.dateWindow?.column)
+    if (dateWindow !== undefined && dateWindow !== null && (dateField === undefined || dateWindow.from > dateWindow.through)) return refuse('invalid', 'Choose an existing date field and an end date on or after the start')
+    const dates = dateWindow === undefined ? from.table.id === old?.table ? old.dateWindow : undefined : dateWindow === null || dateField === undefined ? undefined : { column: dateField, from: words(dateWindow.from), through: words(dateWindow.through) }
     const fields = {
+      ...(dates === undefined ? {} : { dateWindow: dates }),
+      ...(filtered === undefined || members === undefined ? {} : { filter: { column: filtered, members } }),
+      ...(display === undefined || display === 'value' ? {} : { showAs: display }),
       ...(groupRows === undefined || groupRows === 'none' ? {} : { rowDates: groupRows }),
       ...(groupColumns === undefined || groupColumns === 'none' ? {} : { columnDates: groupColumns }),
       ...(order === undefined || order === 'label' ? {} : { rowOrder: order }),

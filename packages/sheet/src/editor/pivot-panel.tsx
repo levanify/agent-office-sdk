@@ -7,6 +7,7 @@ import { pivotsOn } from '../model/pivot-status.ts'
 import { aggregations, dateGroups, pivotOrders, type Table } from '../model/sheet-parts.ts'
 import { withSheet } from './command-edits.ts'
 import { Jump, useEditAsOpened, type Open } from './panel-fields.tsx'
+import { PivotAnalysis } from './pivot-analysis.tsx'
 import { setPivot } from './raw-edits.ts'
 
 const periods = { none: 'Original values', month: 'Month', quarter: 'Quarter', year: 'Year' } as const
@@ -65,14 +66,18 @@ export function PivotPanel({ view }: Open): ReactNode {
   const table = tables.find((t) => t.id === source) ?? tables[0]
   if (!allowed || table === undefined && pivots.length === 0) return null
   return <Part title="Pivot tables">
-    {pivots.map(({ at, source: name, aggregate, state, nativeProblem }) => <div key={at}>
+    {pivots.map((pivot) => {
+      const { at, source: name, aggregate, state, nativeProblem } = pivot, sourceTable = tables.find((t) => t.name === name)
+      return <div key={at}>
       <p>{name ?? 'Missing source'} · {words[aggregate]} · {at}</p>
       <p role="status">{state === 'current' ? nativeProblem ?? 'Pivot is current' : state === 'stale' ? 'Source changed. Refresh this pivot.' : 'Check the source and fields before refreshing.'}</p>
+      {sourceTable === undefined ? null : <PivotAnalysis key={JSON.stringify(pivot)} view={view} initialPivot={pivot} table={sourceTable} related={pivots.filter((p) => p.source === name)} />}
       <div className="ao-panel-buttons">
         <Press says="Refresh pivot" off={name === undefined} onPress={() => { view.edit([setPivot({ at })], 'Refresh pivot') }} />
         <Press says="Remove pivot" onPress={() => { view.edit([setPivot({ at, remove: true })], 'Remove pivot') }} />
       </div>
-    </div>)}
+    </div>
+    })}
     {pivots.length === 0 ? null : <SourceRows view={view} />}
     {table === undefined ? null : <>
       <Chosen says="Source table" options={tables.map((t) => ({ value: String(t.id), says: t.name }))} value={String(table.id)} onChoose={setSource} />

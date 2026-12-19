@@ -1,0 +1,64 @@
+import { useState, type ReactNode } from 'react'
+import { lower } from '@office/draw'
+import { Chosen, Entry, Press, Tick, useRead } from '@office/draw/editor'
+import { shownValue } from '../model/cell.ts'
+import { measureTitles } from '../model/pivot-measures.ts'
+import type { PivotInfo } from '../model/pivot-status.ts'
+import { pivotDisplays, type Table } from '../model/sheet-parts.ts'
+import { tableBox } from '../model/table-area.ts'
+import type { WorkbookReader } from '../model/workbook.ts'
+import { useEditAsOpened, type Open } from './panel-fields.tsx'
+import { setPivot } from './raw-edits.ts'
+
+type Member = string | number | boolean | null
+const key = (member: Member) => JSON.stringify(typeof member === 'string' ? lower(member) : member)
+function optionsIn(book: WorkbookReader, table: Table, field: string, selected: readonly Member[]): readonly Member[] {
+  const column = table.columns.find((c) => c.name === field)?.column
+  if (column === undefined) return []
+  const source = book.sheets.find((s) => s.parts.tables.some((t) => t.id === table.id))
+  if (source === undefined) return []
+  const data = tableBox(source, table)
+  if (data === undefined) return []
+  const all = new Map(selected.map((item) => [key(item), item]))
+  for (let i = data.firstData; i <= data.lastData; i++) {
+    const row = source.rows.keyAt(i)
+    if (row === undefined) continue
+    const member = shownValue(source.cell(row, column))
+    if (typeof member === 'object' && member !== null) continue
+    const id = key(member)
+    if (!all.has(id)) all.set(id, member)
+  }
+  return [...all.values()]
+}
+export function PivotAnalysis({ view, table, initialPivot, related }: Open & { readonly table: Table; readonly initialPivot: PivotInfo; readonly related: readonly PivotInfo[] }): ReactNode {
+  const edit = useEditAsOpened(view)
+  const [field, setField] = useState(initialPivot.filter?.field ?? ''), [members, setMembers] = useState<readonly Member[]>(initialPivot.filter?.members ?? [])
+  const [date, setDate] = useState(initialPivot.dateWindow?.field ?? ''), [from, setFrom] = useState(initialPivot.dateWindow?.from ?? ''), [through, setThrough] = useState(initialPivot.dateWindow?.through ?? '')
+  const [showAs, setDisplay] = useState(initialPivot.showAs ?? 'value'), [all, setAll] = useState(false), [start, setStart] = useState(0)
+  const fields = [{ value: '', says: 'All' }, ...table.columns.map((c) => ({ value: c.name, says: c.name }))]
+  const options = useRead(view.host, ({ reader }) => optionsIn(reader, table, field, initialPivot.filter?.field === field ? initialPivot.filter.members : []))
+  const selected = new Set(members.map(key)), size = 10
+  const off = field !== '' && (members.length === 0 || members.length > 1000) || date !== '' && (from === '' || through === '' || from > through)
+  const apply = (): void => {
+    const filter = field === '' ? null : { field, members }, dateWindow = date === '' ? null : { field: date, from, through }
+    edit((all ? related : [initialPivot]).map(({ at }) => setPivot({ at, filter, dateWindow, ...(initialPivot.at === at ? { showAs } : {}) })), 'Update pivot analysis')
+  }
+  return <details>
+    <summary>Analyze {initialPivot.at}</summary>
+    <Chosen says="Show values as" value={showAs} onChoose={setDisplay} options={pivotDisplays.map((value) => ({ value, says: measureTitles[value] }))} />
+    <Chosen says="Filter field" options={fields} value={field} onChoose={(next) => { setField(next); setStart(0); setMembers([]) }} />
+    {field === '' ? null : <>
+      <p>{members.length} selected out of {options.length}</p>
+      {options.slice(start, start + size).map((member) => <Tick key={key(member)} says={member === null ? '(blank)' : JSON.stringify(member)} on={selected.has(key(member))} onTurn={(on) => { setMembers(on ? [...members, member] : members.filter((v) => key(v) !== key(member))) }} />)}
+      {start === 0 ? null : <Press says="Previous members" onPress={() => { setStart(start - size) }} />}
+      {start + size >= options.length ? null : <Press says="Next members" onPress={() => { setStart(start + size) }} />}
+    </>}
+    <Chosen says="Date field" options={fields} value={date} onChoose={setDate} />
+    {date === '' ? null : <>
+      <Entry says="From date" hint="YYYY-MM-DD" value={from} onChange={setFrom} />
+      <Entry says="Through date" hint="YYYY-MM-DD" value={through} onChange={setThrough} />
+    </>}
+    {related.length < 2 ? null : <Tick says={`Apply filters to all ${related.length} pivots on ${table.name}`} on={all} onTurn={setAll} />}
+    <Press says="Apply analysis" off={off} onPress={apply} />
+  </details>
+}

@@ -3,6 +3,7 @@ import { calendarOf, lower } from '@office/draw'
 import { shownValue, type Scalar } from './cell.ts'
 import type { ColumnKey, RowKey } from './ids.ts'
 import type { Pivot, Table } from './sheet-parts.ts'
+import { projected, measureTitles } from './pivot-measures.ts'
 import { tableBox } from './table-area.ts'
 import type { SheetReader } from './workbook.ts'
 
@@ -67,18 +68,38 @@ export function groupedDate(value: Label, bucket: Pivot['rowDates'], date1904: b
   return bucket === 'year' ? year : bucket === 'quarter' ? `${year} Q${Math.ceil(month / 3)}` : `${year}-${String(month).padStart(2, '0')}`
 }
 type Axis = Label | symbol
-export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot, 'rows' | 'columns' | 'values' | 'aggregate' | 'rowDates' | 'columnDates' | 'rowOrder'>, date1904: boolean): PivotReport | Refusal<'deleted' | 'invalid' | 'too_large' | 'unconfirmed'> {
+export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot, 'rows' | 'columns' | 'values' | 'aggregate' | 'rowDates' | 'columnDates' | 'rowOrder' | 'showAs' | 'filter' | 'dateWindow'>, date1904: boolean): PivotReport | Refusal<'deleted' | 'invalid' | 'too_large' | 'unconfirmed'> {
   const source = tableBox(sheet, table), { rows, columns, values, aggregate } = definition
   const title = (column: ColumnKey) => table.columns.find((field) => field.column === column)?.name
   const heading = title(rows), topName = title(columns), measure = title(values)
   if (source === undefined || heading === undefined || topName === undefined || measure === undefined) return refuse('deleted', 'A pivot field was removed. Select its replacement by name')
   if (source.lastData - source.firstData + 1 > mostInput) return refuse('too_large', 'Use at most 100,000 pivot input rows')
+  if (definition.showAs === 'runningTotal' && aggregate !== 'sum' && aggregate !== 'count') return refuse('invalid', 'Use a sum or count for a running total')
+  const dates = definition.dateWindow
+  if (dates !== undefined && title(dates.column) === undefined) return refuse('deleted', 'Choose a replacement for the removed date field')
+  const filter = definition.filter, included = new Set(filter?.members.map(key))
+  if (filter !== undefined && title(filter.column) === undefined) return refuse('deleted', 'Choose a replacement for the removed pivot filter field')
   const grand = Symbol('total')
   const left = new Map<Label, Label>(), top = new Map<Label, Label>(), grid = new Map<Axis, Map<Axis, Group>>()
   for (let index = source.firstData; index <= source.lastData; index++) {
     const row = sheet.rows.keyAt(index)
     if (row === undefined) return refuse('deleted', 'A source row was deleted')
     const at = (column: ColumnKey) => sheet.cell(row, column)
+    if (filter !== undefined) {
+      const cell = at(filter.column), value = shownValue(cell)
+      if (cell?.result !== undefined && cell.result.state !== 'calculated' && cell.result.state !== 'saved') return refuse('unconfirmed', 'Recalculate the pivot filter field before refreshing')
+      if (typeof value === 'object' && value !== null || !included.has(key(value))) continue
+    }
+    if (dates !== undefined) {
+      const cell = at(dates.column), serial = shownValue(cell)
+      if (cell?.result !== undefined && cell.result.state !== 'calculated' && cell.result.state !== 'saved') return refuse('unconfirmed', 'Recalculate the date field before refreshing')
+      if (serial === null) continue
+      if (typeof serial !== 'number' || serial < 0 || serial >= 2_958_466) return refuse('invalid', 'The date field must contain only Excel dates or blanks')
+      const { year, month, day } = calendarOf(serial, date1904)
+      if (year > 9999) return refuse('invalid', 'The date field contains a value after the last Excel date')
+      const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+      if (iso < dates.from || iso > dates.through) continue
+    }
     const x = at(rows), y = at(columns), amount = at(values)
     if ([x, y, amount].some((cell) => cell?.result !== undefined && cell.result.state !== 'calculated' && cell.result.state !== 'saved')) return refuse('unconfirmed', 'Recalculate or confirm the pivot source before refreshing')
     const leftValue = shownValue(x), topValue = shownValue(y), amountValue = shownValue(amount)
@@ -107,12 +128,16 @@ export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot,
     return x === y ? compare(a, b) : definition.rowOrder === 'largest' ? y - x : x - y
   }
   const labels = [...left.values()].sort(order), headers = [...top.values()].sort(compare)
-  const cells: Scalar[][] = [[`${aggregate} of ${measure}`, topName, ...headers.map(() => null)], [heading, ...headers.map(labelOf), 'Grand Total']], sources: (readonly RowKey[])[][] = []
+  const prefix = definition.showAs === undefined ? '' : measureTitles[definition.showAs] + ' · '
+  const lines: Scalar[][] = [], names: Scalar[] = []
+  const cells: Scalar[][] = [[`${prefix}${aggregate} of ${measure}`, topName, ...headers.map(() => null)], [heading, ...headers.map(labelOf), 'Grand Total']], sources: (readonly RowKey[])[][] = []
   for (const label of [...labels, grand] as const) {
     const line = grid.get(label === grand ? grand : key(label))
     const groups = [...headers.map((column) => line?.get(key(column))), line?.get(grand)]
-    cells.push([label === grand ? 'Grand Total' : labelOf(label), ...groups.map((group) => group?.value(aggregate) ?? null)])
+    names.push(label === grand ? 'Grand Total' : labelOf(label))
+    lines.push(groups.map((group) => group?.value(aggregate) ?? null))
     sources.push(groups.map((group) => group?.rows ?? []))
   }
+  for (const [index, line] of projected(lines, definition.showAs).entries()) cells.push([names[index] ?? null, ...line])
   return { cells, sources, ambiguousBlank: [left, top].some((labels) => labels.has(null) && labels.has('(blank)')) }
 }
