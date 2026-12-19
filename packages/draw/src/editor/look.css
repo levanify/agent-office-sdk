@@ -105,6 +105,7 @@ textarea.ao-input { height: auto; padding: 8px 10px; resize: vertical; }
 .ao-status-word[data-kind="warn"] { color: var(--warn); }
 .ao-notice { color: var(--ink); }
 .ao-zoom { display: flex; align-items: center; flex: none; }
+.ao-zoom .ao-press[aria-haspopup] { min-width: 64px; justify-content: flex-end; font-variant-numeric: tabular-nums; }
 .ao-zoom .ao-press { height: 24px; min-width: 24px; padding: 0 4px; font-size: 12px; }
 .ao-kept-text { margin: 10px 0 0; padding: 8px 10px; border-radius: var(--radius-s); background: var(--desk); font: var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 30vh; overflow: auto; }
 .ao-list > .ao-jump { margin-inline: -8px; width: calc(100% + 16px); }

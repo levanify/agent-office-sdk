@@ -16,6 +16,7 @@
 .ao-none { color: var(--ink-3); }
 .ao-wrong { margin: 0; color: var(--bad); }
 .ao-pile { display: flex; flex-direction: column; gap: 12px; }
+.ao-open-name .ao-kind { width: 16px; }
 .ao-kind { display: inline-flex; color: var(--ink-3); flex: none; }
 .ao-kind[data-kind="spreadsheet"] { color: var(--sheet); }
 .ao-kind[data-kind="deck"] { color: var(--deck); }

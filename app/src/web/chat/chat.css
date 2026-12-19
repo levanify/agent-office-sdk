@@ -9,13 +9,15 @@ html, body { margin: 0; }
 .asked small { display: block; color: #4b5263; }
 .soft { color: #4b5263; }
 .ideas { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; padding: 0 16px 16px; list-style: none; }
-.chat form { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid #e3e5ea; }
-.chat textarea { padding: 8px 10px; border: 1px solid #cfd3db; border-radius: 8px; font: inherit; resize: none; }
+.chat form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid #e3e5ea; }
+.chat textarea { grid-area: 1 / 1 / 2 / -1; min-width: 0; padding: 8px 10px; border: 1px solid #cfd3db; border-radius: 8px; font: inherit; resize: none; }
 .chat button { font: inherit; }
 .chat :is(form, li) > button, .ideas button { align-self: flex-start; padding: 4px 12px; border: 1px solid #cfd3db; border-radius: 8px; background: #fff; color: inherit; }
-.chat form > [type=submit] { align-self: flex-end; border-color: #14171f; background: #14171f; color: #fff; }
+.chat form > [type=submit] { grid-area: 2 / 3; border-color: #14171f; background: #14171f; color: #fff; }
 .chat button:disabled { opacity: .4; }
-.about { display: flex; align-items: center; justify-content: space-between; color: #4b5263; font-size: 13px; }
+.chat form .soft { grid-area: 2 / 2; }
+.about span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.about { grid-area: 2 / 1; display: flex; align-items: center; gap: 4px; color: #4b5263; font-size: 13px; }
 .about button { border: 0; background: none; color: inherit; }
 .chat :focus-visible { outline: 2px solid #1f5eff; outline-offset: 1px; }
 @media (max-width: 720px) { .beside { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 40%) minmax(0, 1fr); } .chat { border: 0; border-bottom: 1px solid #e3e5ea; } }

@@ -42,7 +42,8 @@ export function Chat(): ReactNode {
     <ol className="turns">{turns.map((turn) => <TurnShown key={turn.id} turn={turn} onUndo={() => { undo(turn) }} />)}</ol>
     {turns.length === 0 ? <ul className="ideas">{ideas.map((idea) => <li key={idea}><button type="button" onClick={() => { send(idea) }}>{idea}</button></li>)}</ul> : null}
     <form onSubmit={submit}>
-      {place === undefined ? null : <p className="about">With {place}<button type="button" aria-label="Send without the selection" onClick={() => { setWithout(place) }}>×</button></p>}
+      {works ? <p className="soft" role="status">Working</p> : null}
+      {place === undefined ? null : <p className="about"><span title={place}>With {place}</span><button type="button" aria-label="Send without the selection" onClick={() => { setWithout(place) }}>×</button></p>}
       <textarea aria-label="Message" placeholder="Ask the agent" rows={2} value={text} onKeyDown={onKeyDown} onChange={(event) => { setText(event.currentTarget.value) }} />
       <button type="submit" disabled={works || text.trim() === ''}>Send</button>
     </form>
@@ -51,9 +52,8 @@ export function Chat(): ReactNode {
 function TurnShown({ turn: { asked, about, said, files, request, works, stopped, undone }, onUndo }: { readonly turn: Turn; readonly onUndo: () => void }): ReactNode {
   return <li>
     <p className="asked">{asked}{about === undefined ? null : <small>With {about}</small>}</p>
-    {said.map((words) => <p key={words}>{words}</p>)}
     {files.map((file) => <ArtifactCard key={file.id} id={file.id} kind={file.type} title={file.title} place={file.place} says={file.did} />)}
-    {works ? <p className="soft" role="status">Working</p> : null}
+    {said.map((words) => <p key={words}>{words}</p>)}
     {stopped === undefined ? null : <p role="alert" title={stopped}>The agent stopped halfway. What it did until then is in the files.</p>}
     {request === undefined || works || files.length === 0 ? null : undone === 'yes' ? <p className="soft" role="status">All of this is undone</p> : undone === 'to_decide' ? <p className="soft" role="status">Somebody has worked on this since. Decide beside this what goes back</p> : <button type="button" disabled={undone === 'now'} onClick={onUndo}>Undo all of this</button>}
   </li>
