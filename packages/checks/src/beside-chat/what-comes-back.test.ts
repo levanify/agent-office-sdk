@@ -63,7 +63,7 @@ describe('what comes back to the workspace, and what it stands on', () => {
     expect(await offered()).toEqual(['Excel file', 'Excel file with numbers instead of formulas', 'PDF', 'This sheet as CSV'])
     await page.goto(`${new URL(page.url()).origin}/files/${acme.shared}`)
     await uploads(page, [{ name: 'Brought.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') }])
-    await page.getByRole('main').getByRole('button', { name: 'Brought', exact: true }).click()
+    await page.getByRole('button', { name: 'Brought', description: 'Rename', exact: true }).waitFor()
     expect(await offered()).toEqual(['Excel file', 'Excel file with numbers instead of formulas', 'PDF', 'This sheet as CSV', 'The file as it was uploaded'])
     await context.close()
   })
