@@ -61,12 +61,12 @@ SH-59,Inline trends,S2,Partially implemented,unassessed,unassessed,unassessed,un
 SH-60,Fits and error bars,C1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-61,Goal seek,S4,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-62,Sensitivity grids and scenarios,S4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-SH-63,Shared edits,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-63,Shared edits,L1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R4,Verify three-file concurrency and batch the conflict details
 SH-64,Cell discussions,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-65,Plain notes,S1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-66,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-67,Disconnected edits,L2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-SH-68,Value provenance,L2,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R1,Qualify sparse input confirmation with native Excel and large multi-page selections
+SH-68,Value provenance,L2,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R1 R3,Group related changes and align independently authored documents
 SH-69,Workbook structure rules,S2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-70,Tab protection,S2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SH-71,Cell permissions,S2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
@@ -78,7 +78,7 @@ SH-76,CSV and TSV,X2,Partially implemented,unassessed,unassessed,unassessed,unas
 SH-77,VBA project fidelity,X1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SH-78,XLSB exchange,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-79,ODS exchange,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SH-80,PDF printing,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SH-80,PDF printing,X1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,X1,Calibrate per-fixture tolerances against repeated approved native PDF exports
 SH-81,VBA execution,F4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-82,Action capture,K3,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SH-83,Scripted workflows,K1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
@@ -138,11 +138,11 @@ DO-53,Reusable fragments,D5,Partially implemented,unassessed,unassessed,unassess
 DO-54,Protected forms,D5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-55,Recipient merge,D5,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-56,API templates,D5,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-DO-57,Coauthoring,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-57,Coauthoring,L1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R4,Verify three-file concurrency and batch the conflict details
 DO-58,Range comments,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-59,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 DO-60,Track changes,L1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
-DO-61,Semantic comparison,R3,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
+DO-61,Semantic comparison,R3,Partially implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R3,Group related changes and align independently authored documents
 DO-62,Multi-copy reconciliation,L2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 DO-63,Offline replay,L2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 DO-64,Roles,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
@@ -154,7 +154,7 @@ DO-69,DOC writer,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassess
 DO-70,ODT exchange,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-71,Rich text and HTML,X2,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 DO-72,Page printing,D2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
-DO-73,PDF creation,X1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+DO-73,PDF creation,X1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,X1,Calibrate per-fixture tolerances against repeated approved native PDF exports
 SL-01,Slide order and duplication,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-02,Canvas dimensions,T1,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-03,Slide backgrounds,T1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
@@ -205,7 +205,7 @@ SL-47,Speaker notes,T4,Implemented,unassessed,unassessed,unassessed,unassessed,u
 SL-48,Presenter controls,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-49,Pointer and ink,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-50,Timed playback,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SL-51,Coauthoring,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-51,Coauthoring,L1,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,R4,Verify three-file concurrency and batch the conflict details
 SL-52,Slide discussions,L1,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-53,Version recovery,L2,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
 SL-54,Rights management,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
@@ -217,7 +217,7 @@ SL-59,Animation fidelity,X1,Implemented,unassessed,unassessed,unassessed,unasses
 SL-60,VBA and controls,X1,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-61,Print layouts,T4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-62,Notes and handout masters,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
-SL-63,Direct PDF,T4,Implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Verify
+SL-63,Direct PDF,T4,Implemented,partial,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,X1,Calibrate per-fixture tolerances against repeated approved native PDF exports
 SL-64,Still images,T4,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
 SL-65,Movie render,T4,Missing,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Build
 SL-66,Alt text and reading sequence,T2,Partially implemented,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,unassessed,,Extend
