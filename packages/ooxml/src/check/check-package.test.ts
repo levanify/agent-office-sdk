@@ -74,6 +74,10 @@ describe('our own check of an Office file', () => {
     ['a wrong number of points', '<c:ptCount val="2"/>', '<c:ptCount val="1"/>', 'chart'],
     ['a series without values', /<c:val>.*?<\/c:val>/, '', 'chart'],
   ])('F09 finds in a chart: %s', (_what, from, to, kind) => { expect(broken('xl/charts/chart1.xml', from, to)).toContain(kind) })
+  it.each([['0', []], ['7', ['The axis 7 is not there']]] as const)('F09 knows that a third axis of a solid chart is 0 when it has none: %s', (id, faults) => {
+    const solid = chart.replaceAll('c:barChart>', 'c:bar3DChart>').replace('</c:bar3DChart>', `<c:axId val="${id}"/></c:bar3DChart>`)
+    expect(checkPackage(packed({ ...whole, 'xl/charts/chart1.xml': solid })).filter((f) => f.kind === 'chart').map((f) => f.message)).toEqual(faults)
+  })
   it('F09 finds a part that nothing leads to', () => { expect(checkPackage(packed({ ...whole, 'xl/extra.bin': 'x' })).map((f) => f.kind).sort()).toEqual(['no content type', 'unused part']) })
   it('F07 allows a fault that the original already had, and no new one', () => {
     const faulty = { ...whole, 'xl/styles.xml': styles.replace('<cellXfs count="1">', '<cellXfs count="5">') }, changed = { ...faulty, 'xl/worksheets/sheet2.xml': `<worksheet ${main}><sheetData/><cols/></worksheet>` }

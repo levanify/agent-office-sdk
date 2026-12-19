@@ -4,6 +4,7 @@ import { isDeclaration, nameOf, outside, scopeIn, type Scope } from '../xml/mean
 import { found, type Found } from './fault.ts'
 
 const axisNames: ReadonlySet<string> = new Set(['c:catAx', 'c:valAx', 'c:dateAx', 'c:serAx']), withoutAxes: ReadonlySet<string> = new Set(['c:pieChart', 'c:pie3DChart', 'c:ofPieChart', 'c:doughnutChart'])
+const noSeriesAxis = '0'
 const caches: ReadonlySet<string> = new Set(['c:numCache', 'c:strCache', 'c:numLit', 'c:strLit', 'c:lvl'])
 const valueOf = (e: Element | undefined, name: string): string | undefined => attribute(child(e, name), 'val')
 export function checkChart(tree: Element): readonly Found[] {
@@ -16,7 +17,7 @@ export function checkChart(tree: Element): readonly Found[] {
   const used = new Set<string>()
   for (const g of groups) {
     const ids = childrenOf(g, 'c:axId').map((a) => attribute(a, 'val') ?? '')
-    for (const id of ids) { used.add(id); if (!axisIds.includes(id)) add(g.name, `The axis ${id} is not there`) }
+    for (const [at, id] of ids.entries()) { used.add(id); if (!axisIds.includes(id) && !(at === 2 && id === noSeriesAxis)) add(g.name, `The axis ${id} is not there`) }
     if (!withoutAxes.has(g.name) && ids.length < 2) add(g.name, 'This kind of chart needs two axes')
   }
   for (const id of axisIds) if (!used.has(id)) add(`axis ${id}`, 'No series uses this axis')
