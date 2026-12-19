@@ -32,3 +32,16 @@ it('N05 reports missing samples for a harmonic mean and excludes words from mode
   const book = worked({ A1: '=HARMEAN(D5:D9)', A2: '=MODE(1,2,"3",TRUE)', A3: '=MODE(1,"x")', A4: '=MODE(2,2,"x")' })
   expect(book.values('A1', 'A2', 'A3', 'A4')).toEqual(['#N/A', '#N/A', '#N/A', 2])
 })
+
+it('N05 returns the lookup failure before considering an impossible result row or column', () => {
+  const book = worked({ A1: 1, A2: 2, B1: 3, B2: 4, C1: '=HLOOKUP(5,A1:B2,8,FALSE)', C2: '=HLOOKUP(0,A1:B2,-1,TRUE)', C3: '=VLOOKUP(5,A1:B2,8,FALSE)', C4: '=HLOOKUP(1,A1:B2,8,FALSE)' })
+  expect(book.values('C1', 'C2', 'C3', 'C4')).toEqual(['#N/A', '#N/A', '#N/A', '#REF!'])
+})
+it('N05 distinguishes a missing INDEX column from an explicit whole row or array', () => {
+  const book = worked({ A1: 1, A2: 3, B1: 2, B2: 4, C1: '=SUM(INDEX(A1:B2,2))', C2: '=SUM(INDEX(A1:B2,2,))', C3: '=SUM(INDEX(A1:B2,2,0))', C4: '=SUM(INDEX({1,2;3,4},2))' })
+  expect(book.values('C1', 'C2', 'C3', 'C4')).toEqual(['#REF!', 7, 7, 7])
+})
+it('N05 approximate matching orders numbers, text, logical values and blanks with stable tie direction', () => {
+  const book = worked({ A1: 1, A2: 9, A5: 4, B1: 'ant', B2: 'lark', C1: '=XLOOKUP("4",A1:A2,B1:B2,,-1)', C2: '=XMATCH("a",A1:A5,1)', C3: '=XMATCH("a",A1:A5,1,-1)', C4: '=XMATCH(D1,A1:A2,-1)', C5: '=XMATCH(TRUE,A1:A5,-1)', C6: '=XMATCH(2,B1:B2,1)', C7: '=XMATCH("4",A1:A5,0)' })
+  expect(book.values('C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7')).toEqual(['lark', 3, 4, 2, 2, 1, '#N/A'])
+})

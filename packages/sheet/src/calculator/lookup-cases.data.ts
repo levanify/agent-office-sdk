@@ -9,10 +9,10 @@ export const lookupCases: Readonly<Record<string, readonly (readonly [formula: s
   ],
   'HLOOKUP': [
     ['HLOOKUP(0,S24:X26,3,O1)', '#N/A'], ['HLOOKUP(4,S24:X26,0,TRUE)', '#VALUE!'], ['HLOOKUP(4,S24:X26,1.9,TRUE)', 4], ['HLOOKUP(33,S24:X26,3,0)', '#N/A'], ['HLOOKUP(1,S24:X26,-1)', '#VALUE!'],
-    ['HLOOKUP(V6,S24:X26,1.9)', 7], ['HLOOKUP(T6,S24:X26,0,TRUE)', '#VALUE!'], ['HLOOKUP(101,S24:X26,0,0)', '#VALUE!'], ['HLOOKUP(0,S24:X26,-1,O2)', '#VALUE!'], ['HLOOKUP(5,S24:X26,0,O2)', '#VALUE!'],
-    ['HLOOKUP(-1,S24:X26,0,TRUE)', '#VALUE!'], ['HLOOKUP(101,S24:X26,3,O2)', '#N/A'], ['HLOOKUP(100,S24:X26,2,T4)', '#N/A'], ['HLOOKUP(33,S24:X26,0,2>1)', '#VALUE!'], ['HLOOKUP(T6,S24:X26,1)', '#N/A'],
-    ['HLOOKUP(4,S24:X26,2,O2)', 'q'], ['HLOOKUP(5,S24:X26,0,T4)', '#VALUE!'], ['HLOOKUP(4,S24:X26,2,O1)', 'q'], ['HLOOKUP(12,S24:X26,1.9)', 10], ['HLOOKUP(0,S24:X26,2,1>2)', '#N/A'],
-    ['HLOOKUP(0,S24:X26,-1,2>1)', '#VALUE!'], ['HLOOKUP(5,S24:X26,0)', '#VALUE!'], ['HLOOKUP(4.5,S24:X26,2,"true")', 'q'], ['HLOOKUP(5,S24:X26,2)', 'q'],
+    ['HLOOKUP(V6,S24:X26,1.9)', 7],
+    ['HLOOKUP(101,S24:X26,3,O2)', '#N/A'], ['HLOOKUP(100,S24:X26,2,T4)', '#N/A'], ['HLOOKUP(33,S24:X26,0,2>1)', '#VALUE!'], ['HLOOKUP(T6,S24:X26,1)', '#N/A'],
+    ['HLOOKUP(4,S24:X26,2,O2)', 'q'], ['HLOOKUP(4,S24:X26,2,O1)', 'q'], ['HLOOKUP(12,S24:X26,1.9)', 10], ['HLOOKUP(0,S24:X26,2,1>2)', '#N/A'],
+    ['HLOOKUP(5,S24:X26,0)', '#VALUE!'], ['HLOOKUP(4.5,S24:X26,2,"true")', 'q'], ['HLOOKUP(5,S24:X26,2)', 'q'],
   ],
   'LOOKUP': [
     ['LOOKUP(1,V1:V12,W1:W12)', 'ant'], ['LOOKUP(1,V1:V12)', 1], ['LOOKUP(4,S24:X26)', 1.5], ['LOOKUP(5,V1:W12)', 'dog'], ['LOOKUP(33,V1:V12,W1:W12)', 'ibis'], ['LOOKUP(33,V1:V12)', 33],
@@ -23,14 +23,14 @@ export const lookupCases: Readonly<Record<string, readonly (readonly [formula: s
   'XLOOKUP': [
     ['XLOOKUP(1,V1:V12,W1:W12)', 'ant'], ['XLOOKUP(4,V1:V12,W1:W12,"none")', 'cat'], ['XLOOKUP(5,V1:V12,W1:W12,"none",-1)', 'cat'], ['XLOOKUP(33,V1:V12,W1:W12,"none",-1)', 'ibis'],
     ['XLOOKUP(100,V1:V12,W1:W12,"none",1)', 'lark'], ['XLOOKUP(0,V1:V12,W1:W12,"none",1)', 'ant'], ['XLOOKUP(101,V1:V12,W1:W12,,-1)', 'lark'], ['XLOOKUP(4.5,V1:V12,W1:W12,"none",0,-1)', 'none'],
-    ['XLOOKUP(-1,V1:V12,W1:W12,"none",-1)', 'none'], ['XLOOKUP(V6,V1:V12,W1:W12,"none",1)', 'fox'], ['XLOOKUP(12,V1:V12,W1:W12,"none",1)', 'gnu'], ['XLOOKUP(T4,V1:V12,W1:W12,,-1)', '#N/A'],
+    ['XLOOKUP(-1,V1:V12,W1:W12,"none",-1)', 'none'], ['XLOOKUP(V6,V1:V12,W1:W12,"none",1)', 'fox'], ['XLOOKUP(12,V1:V12,W1:W12,"none",1)', 'gnu'],
     ['XLOOKUP("cat",W1:W12,V1:V12,"none",2)', 4], ['XLOOKUP("CAT",W1:W12,V1:V12,"none",1)', 4], ['XLOOKUP("zebra",W1:W12,V1:V12)', '#N/A'], ['XLOOKUP("aa",W1:W12,V1:V12,"none",2)', 'none'],
     ['XLOOKUP("lark",W1:W12,V1:V12,"none",1)', 100], ['XLOOKUP("fox",W1:W12,V1:V12,"none",2,-1)', 9], ['XLOOKUP(W5,W1:W12,V1:V12,"none",2)', 7], ['XLOOKUP("k",W1:W12,V1:V12,"none",1)', 80],
     ['XLOOKUP(3,Y1:Y12,R2:R13,0)', 0], ['XLOOKUP(1,X1:X12,R2:R13,0,1)', 7], ['XLOOKUP(2.5,Y1:Y12,R2:R13,0,0,-1)', 0], ['XLOOKUP(4,S20:U22,W1:W3)', '#VALUE!'],
   ],
   'XMATCH': [
     ['XMATCH(1,V1:V12)', 1], ['XMATCH(4,V1:V12)', 3], ['XMATCH(5,V1:V12)', '#N/A'], ['XMATCH(33,V1:V12)', 9], ['XMATCH(100,V1:V12)', 12], ['XMATCH(0,V1:V12)', '#N/A'], ['XMATCH(101,V1:V12)', '#N/A'],
-    ['XMATCH(4.5,V1:V12)', '#N/A'], ['XMATCH("4",V1:V12,-1)', '#N/A'], ['XMATCH(-1,V1:V12,1)', 1], ['XMATCH(V6,V1:V12,1)', 6], ['XMATCH(12,V1:V12,1)', 7], ['XMATCH(T4,V1:V12,1)', '#N/A'],
+    ['XMATCH(4.5,V1:V12)', '#N/A'], ['XMATCH(-1,V1:V12,1)', 1], ['XMATCH(V6,V1:V12,1)', 6], ['XMATCH(12,V1:V12,1)', 7], ['XMATCH(T4,V1:V12,1)', '#N/A'],
     ['XMATCH(T6,V1:V12,1)', '#N/A'], ['XMATCH("cat",W1:W12,-1)', 3], ['XMATCH("CAT",W1:W12,-1)', 3], ['XMATCH("c",W1:W12,-1)', 2], ['XMATCH("zebra",W1:W12,-1)', 12], ['XMATCH("aa",W1:W12,-1)', '#N/A'],
     ['XMATCH("lark",W1:W12,-1)', 12], ['XMATCH("fox",W1:W12,-1)', 6], ['XMATCH("f*",W1:W12,-1)', 5], ['XMATCH(W5,W1:W12,-1)', 5], ['XMATCH("k",W1:W12,-1)', 10],
   ],
@@ -136,9 +136,9 @@ export const lookupCases: Readonly<Record<string, readonly (readonly [formula: s
     ['AGGREGATE(17,6,T1:T12,0.9)', -2], ['AGGREGATE(17,6,T1:T12,4)', 10], ['AGGREGATE(19,4,R2:R13,1)', 5.5], ['AGGREGATE(15,6,S1:S12/(O1:O12),2)', 0.5],
   ],
   'INDEX': [
-    ['INDEX(V1:V12,6,2)', '#REF!'], ['INDEX(S1:V12,4)', '#VALUE!'], ['INDEX(S20:U22,9,5)', '#REF!'], ['INDEX(S20:U22,1)', '#VALUE!'], ['INDEX(S1:V12,13,2)', '#REF!'], ['INDEX(S20:U22,7)', '#REF!'],
+    ['INDEX(V1:V12,6,2)', '#REF!'], ['INDEX(S20:U22,9,5)', '#REF!'], ['INDEX(S1:V12,13,2)', '#REF!'], ['INDEX(S20:U22,7)', '#REF!'],
     ['INDEX(V1:V12,8,4)', '#REF!'], ['INDEX(V1:V12,9,1)', 33], ['INDEX(S1:V12,13)', '#REF!'], ['INDEX(S1:V12,1,5)', '#REF!'], ['INDEX(S20:U22,11,0)', '#REF!'], ['INDEX(V1:V12,4,1)', 4],
-    ['INDEX(S1:V12,2)', '#VALUE!'], ['INDEX(S20:U22,13)', '#REF!'], ['INDEX(V1:V12,1,2)', '#REF!'], ['INDEX(S20:U22,9)', '#REF!'], ['INDEX(S20:U22,12)', '#REF!'], ['INDEX(V1:V12,0,1)', '#VALUE!'],
+    ['INDEX(S20:U22,13)', '#REF!'], ['INDEX(V1:V12,1,2)', '#REF!'], ['INDEX(S20:U22,9)', '#REF!'], ['INDEX(S20:U22,12)', '#REF!'], ['INDEX(V1:V12,0,1)', '#VALUE!'],
     ['INDEX(V1:V12,12)', 100], ['INDEX(S1:V12,11,4)', 80], ['INDEX(V1:V12,13)', '#REF!'], ['INDEX(V1:V12,4,2)', '#REF!'], ['INDEX(S20:U22,8,4)', '#REF!'], ['INDEX(S20:U22,12,3)', '#REF!'],
   ],
 }

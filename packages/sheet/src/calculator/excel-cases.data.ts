@@ -502,6 +502,9 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['IFERROR(TRUE,"none")', true], ['IFERROR(-2.5,"none")', -2.5], ['IFERROR(1E+300,"none")', 1e+300],
   ],
   'INDEX': [
+    ['INDEX(S1:V12,2)', '#REF!'],
+    ['INDEX(S20:U22,1)', '#REF!'],
+    ['INDEX(S1:V12,4)', '#REF!'],
     ['INDEX(S20:U22,2,2)', 3], ['INDEX(K1:K10,3)', 3], ['INDEX(S20:U22,4,1)', '#REF!'], ['INDEX(S24:X24,3)', 7], ['INDEX(S20:U22,1,4)', '#REF!'], ['INDEX(A1:B12,-1,1)', '#VALUE!'],
     ['INDEX(A1:B12,2.9,1.9)', 7], ['INDEX({1,2;3,4},2,1)', 3], ['INDEX(A1:B12,"2",1)', 7], ['INDEX(A1:B12,D1,1)', '#DIV/0!'], ['INDEX(T1:T5,4)', 0], ['INDEX(U1:U12,3)', 'cherry'],
     ['INDEX((A1:A3,B1:B3),2,1,2)', 6.8], ['SUM(INDEX(A1:B12,0,2))', 183.9], ['SUM(INDEX(A1:B12,3,0))', 14.4], ['MAX(INDEX((V1:V12=4)*A1:A12,0))', 7], ['MATCH(1,INDEX((V1:V12=4)*(A1:A12=1.5),0),0)', 4],
@@ -1797,6 +1800,13 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['CHOOSE(1.9,1/3,"mississippi",T3)', 0.3333333333333333], ['SUM(CHOOSE({1,2},S1:S3,V1:V3))', 13], ['SUM(CHOOSE(2,S1:S3,V1:V3))', 7], ['CHOOSE(1,5,1/0)', 5],
   ],
   'HLOOKUP': [
+    ['HLOOKUP(0,S24:X26,-1,2>1)', '#N/A'],
+    ['HLOOKUP(5,S24:X26,0,T4)', '#N/A'],
+    ['HLOOKUP(-1,S24:X26,0,TRUE)', '#N/A'],
+    ['HLOOKUP(5,S24:X26,0,O2)', '#N/A'],
+    ['HLOOKUP(0,S24:X26,-1,O2)', '#N/A'],
+    ['HLOOKUP(101,S24:X26,0,0)', '#N/A'],
+    ['HLOOKUP(T6,S24:X26,0,TRUE)', '#N/A'],
     ['HLOOKUP(0,S24:X26,3,O1)', '#N/A'], ['HLOOKUP(101,S24:X26,12)', '#REF!'], ['HLOOKUP(4.5,S24:X26,3,TRUE)', 1.5], ['HLOOKUP(4,S24:X26,3)', 1.5], ['HLOOKUP(4,S24:X26,0,TRUE)', '#VALUE!'],
     ['HLOOKUP(1,S24:X26,1.9)', 1], ['HLOOKUP(4,S24:X26,1.9,TRUE)', 4], ['HLOOKUP(4.5,S24:X26,1.9,2>1)', 4], ['HLOOKUP(33,S24:X26,3,0)', '#N/A'], ['HLOOKUP(0,S24:X26,1)', '#N/A'],
     ['HLOOKUP(101,S24:X26,12,TRUE)', '#REF!'], ['HLOOKUP(1,S24:X26,-1)', '#VALUE!'], ['HLOOKUP(V6,S24:X26,13,O1)', '#REF!'], ['HLOOKUP(1,S24:X26,13,O2)', '#REF!'], ['HLOOKUP(4,S24:X26,1)', 4],
@@ -1825,6 +1835,7 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['LOOKUP(2,1/(S1:S12>3),W1:W12)', 'jay'], ['LOOKUP(9.99E+307,X1:X12)', 4], ['LOOKUP(2,1/(Y1:Y12<>""),X1:X12)', 4], ['LOOKUP("zz",Y:Y)', 'f'], ['LOOKUP(4,{1,3,5},{"a","b","c"})', 'b'],
   ],
   'XLOOKUP': [
+    ['XLOOKUP(T4,V1:V12,W1:W12,,-1)', 'lark'],
     ['XLOOKUP(1,V1:V12,W1:W12)', 'ant'], ['XLOOKUP(1,V1:V12,W1:W12,"none",1)', 'ant'], ['XLOOKUP(1,V1:V12,W1:W12,"none",0,-1)', 'ant'], ['XLOOKUP(4,V1:V12,W1:W12,"none")', 'cat'],
     ['XLOOKUP(4,V1:V12,W1:W12,,-1)', 'cat'], ['XLOOKUP(5,V1:V12,W1:W12)', '#N/A'], ['XLOOKUP(5,V1:V12,W1:W12,"none",-1)', 'cat'], ['XLOOKUP(5,V1:V12,W1:W12,,-1)', 'cat'],
     ['XLOOKUP(33,V1:V12,W1:W12,"none")', 'ibis'], ['XLOOKUP(33,V1:V12,W1:W12,"none",1)', 'ibis'], ['XLOOKUP(33,V1:V12,W1:W12,"none",0,-1)', 'ibis'], ['XLOOKUP(100,V1:V12,W1:W12,"none",-1)', 'lark'],
@@ -1845,6 +1856,7 @@ export const excelCases: Readonly<Record<string, readonly (readonly [formula: st
     ['XLOOKUP(1/0,V1:V12,W1:W12,"none")', '#DIV/0!'],
   ],
   'XMATCH': [
+    ['XMATCH("4",V1:V12,-1)', 12],
     ['XMATCH(1,V1:V12)', 1], ['XMATCH(1,V1:V12,1)', 1], ['XMATCH(1,V1:V12,0,-1)', 1], ['XMATCH(4,V1:V12)', 3], ['XMATCH(4,V1:V12,1)', 3], ['XMATCH(4,V1:V12,0,-1)', 4], ['XMATCH(5,V1:V12)', '#N/A'],
     ['XMATCH(5,V1:V12,1)', 5], ['XMATCH(5,V1:V12,0,-1)', '#N/A'], ['XMATCH(33,V1:V12)', 9], ['XMATCH(33,V1:V12,1)', 9], ['XMATCH(33,V1:V12,0,-1)', 9], ['XMATCH(100,V1:V12)', 12],
     ['XMATCH(100,V1:V12,1)', 12], ['XMATCH(100,V1:V12,0,-1)', 12], ['XMATCH(0,V1:V12)', '#N/A'], ['XMATCH(0,V1:V12,1)', 1], ['XMATCH(0,V1:V12,0,-1)', '#N/A'], ['XMATCH(101,V1:V12)', '#N/A'],
