@@ -58,6 +58,6 @@ export function PivotPanel({ view }: Open): ReactNode {
       <Chosen says="Source table" options={tables.map((t) => ({ value: String(t.id), says: t.name }))} value={String(table.id)} onChoose={setSource} />
       <Fields key={table.id} view={view} table={table} />
     </>}
-    <p>Refresh after changing the source. Excel exports currently contain the displayed values.</p>
+    <p>Refresh after changing the source. Numbers-only copies keep the displayed values.</p>
   </Part>
 }

@@ -95,8 +95,8 @@ function report(sheet: SheetReader, pivot: Pivot, table: Table, cache: Cache, na
     const row = sheet.rows.keyAt(r), column = sheet.columns.keyAt(c)
     return row === undefined || column === undefined ? null : shownValue(sheet.cell(row, column))
   }
-  const rows = positions(cache, pivot.rows, Array.from({ length: box.toRow - box.fromRow - 1 }, (_, i) => value(box.fromRow + i + 1, box.fromColumn)))
-  const columns = positions(cache, pivot.columns, Array.from({ length: box.toColumn - box.fromColumn - 1 }, (_, i) => value(box.fromRow, box.fromColumn + i + 1)))
+  const rows = positions(cache, pivot.rows, Array.from({ length: box.toRow - box.fromRow - 2 }, (_, i) => value(box.fromRow + i + 2, box.fromColumn)))
+  const columns = positions(cache, pivot.columns, Array.from({ length: box.toColumn - box.fromColumn - 1 }, (_, i) => value(box.fromRow + 1, box.fromColumn + i + 1)))
   const indexOf = (id: ColumnKey) => table.columns.findIndex((c) => c.column === id)
   const data = indexOf(pivot.values), field = table.columns[data]
   if (rows === undefined || columns === undefined || field === undefined) return undefined
@@ -105,8 +105,8 @@ function report(sheet: SheetReader, pivot: Pivot, table: Table, cache: Cache, na
     return element('pivotField', { axis: column === pivot.rows ? 'axisRow' : column === pivot.columns ? 'axisCol' : undefined, dataField: column === pivot.values ? 1 : undefined, showAll: 0 },
       series === undefined ? [] : [counted('items', [...series.map((x) => element('item', { x })), element('item', { t: 'default' })])])
   })
-  return element('pivotTableDefinition', { xmlns, name, cacheId: cache.id, dataCaption: 'Values', updatedVersion: 6, createdVersion: 6, minRefreshableVersion: 3, compact: 0, compactData: 0, outline: 0, outlineData: 0 }, [
-    element('location', { ref: writeBox(box), firstHeaderRow: 1, firstDataRow: 1, firstDataCol: 1 }),
+  return element('pivotTableDefinition', { xmlns, name, cacheId: cache.id, dataCaption: 'Values', rowHeaderCaption: table.columns[indexOf(pivot.rows)]?.name, colHeaderCaption: table.columns[indexOf(pivot.columns)]?.name, updatedVersion: 6, createdVersion: 6, minRefreshableVersion: 3, compact: 0, compactData: 0, outline: 0, outlineData: 0 }, [
+    element('location', { ref: writeBox(box), firstHeaderRow: 1, firstDataRow: 2, firstDataCol: 1 }),
     counted('pivotFields', fields),
     ...axis('row', indexOf(pivot.rows), rows), ...axis('col', indexOf(pivot.columns), columns),
     counted('dataFields', [element('dataField', { name: writeEscapedName(`${pivot.aggregate} of ${field.name}`), fld: data, subtotal: pivot.aggregate })]),

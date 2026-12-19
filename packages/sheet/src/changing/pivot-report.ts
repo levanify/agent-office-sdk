@@ -59,8 +59,9 @@ class Group {
 type Axis = Label | symbol
 export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot, 'rows' | 'columns' | 'values' | 'aggregate'>): PivotReport | Refusal<'deleted' | 'invalid' | 'too_large' | 'unconfirmed'> {
   const source = tableBox(sheet, table), { rows, columns, values, aggregate } = definition
-  const heading = table.columns.find((field) => field.column === rows)?.name
-  if (source === undefined || heading === undefined || ![columns, values].every((id) => table.columns.some((field) => field.column === id))) return refuse('deleted', 'A pivot field was removed. Select its replacement by name')
+  const title = (column: ColumnKey) => table.columns.find((field) => field.column === column)?.name
+  const heading = title(rows), topName = title(columns), measure = title(values)
+  if (source === undefined || heading === undefined || topName === undefined || measure === undefined) return refuse('deleted', 'A pivot field was removed. Select its replacement by name')
   if (source.lastData - source.firstData + 1 > mostInput) return refuse('too_large', 'Use at most 100,000 pivot input rows')
   const grand = Symbol('total')
   const left = new Map<Label, Label>(), top = new Map<Label, Label>(), grid = new Map<Axis, Map<Axis, Group>>()
@@ -75,7 +76,7 @@ export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot,
     const r = key(a), c = key(b)
     if (!left.has(r)) left.set(r, a)
     if (!top.has(c)) top.set(c, b)
-    if ((left.size + 2) * (top.size + 2) > mostOutput) return refuse('too_large', 'Use at most 10,000 pivot output cells')
+    if ((left.size + 3) * (top.size + 2) > mostOutput) return refuse('too_large', 'Use at most 10,000 pivot output cells')
     for (const across of [r, grand] as const) {
       const line = grid.get(across) ?? new Map<Axis, Group>()
       grid.set(across, line)
@@ -87,7 +88,7 @@ export function pivotReport({ table, sheet }: TableHere, definition: Pick<Pivot,
     }
   }
   const labels = [...left.values()].sort(compare), headers = [...top.values()].sort(compare)
-  const cells: Scalar[][] = [[heading, ...headers.map(labelOf), 'Grand Total']], sources: (readonly RowKey[])[][] = []
+  const cells: Scalar[][] = [[`${aggregate} of ${measure}`, topName, ...headers.map(() => null)], [heading, ...headers.map(labelOf), 'Grand Total']], sources: (readonly RowKey[])[][] = []
   for (const label of [...labels, grand] as const) {
     const line = grid.get(label === grand ? grand : key(label))
     const groups = [...headers.map((column) => line?.get(key(column))), line?.get(grand)]
