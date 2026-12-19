@@ -4,26 +4,50 @@ import { basename, extname, join } from 'node:path'
 import { text } from 'node:stream/consumers'
 import { Asked, ExampleAgent } from './example-agent.ts'
 import { ExamplePeople, type OfficeKey, type Person } from './example-people.ts'
+import { ChatFailure, generate, model } from './openai-chat.ts'
 import { isMissing } from './run.ts'
 
-export interface ExampleChat { readonly office: string; readonly key: OfficeKey; readonly port: number; readonly folder: string; readonly person: Person; readonly pause?: () => Promise<void>; readonly report: (error: unknown) => void }
+export interface ExampleChat { readonly openAIKey?: string; readonly office: string; readonly key: OfficeKey; readonly port: number; readonly folder: string; readonly person: Person; readonly pause?: () => Promise<void>; readonly report: (error: unknown) => void }
 const kinds: Readonly<Record<string, string>> = { '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm' }
 const rulesFor = (office: string): string => `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ${office} ${office.replace(/^http/, 'ws')}; worker-src 'self' blob:; frame-src blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`
 
-export async function startExampleChat({ office, key, port, folder, person, pause = () => Promise.resolve(), report }: ExampleChat): Promise<{ readonly address: string; readonly close: () => Promise<void> }> {
-  const people = new ExamplePeople(office, key)
+export async function startExampleChat({ openAIKey, office, key, port, folder, person, pause = () => Promise.resolve(), report }: ExampleChat): Promise<{ readonly address: string; readonly close: () => Promise<void> }> {
+  const people = new ExamplePeople(office, key, openAIKey === undefined ? undefined : model)
   const page = async (response: ServerResponse): Promise<void> => {
-    const html = (await readFile(join(folder, 'chat.html'), 'utf8')).replace('<head>', `<head><meta name="office-server" content="${office}">`)
+    const live = openAIKey === undefined ? '' : `<meta name="office-model" content="${model}">`
+    const html = (await readFile(join(folder, 'chat.html'), 'utf8')).replace('<head>', `<head>${live}<meta name="office-server" content="${office}">`)
     response.writeHead(200, { 'content-type': 'text/html', 'content-security-policy': rulesFor(office), 'cache-control': 'no-cache' }).end(html)
   }
   const chat = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
-    const asked = Asked.parse(JSON.parse(await text(request))), door = await people.agentOf(person)
+    const asked = Asked.safeParse(JSON.parse(await text(request)))
+    if (!asked.success || asked.data.text.trim() === '') { response.writeHead(400).end(); return }
+    const stopped = new AbortController()
+    response.once('close', () => { stopped.abort() })
     response.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' })
-    await new ExampleAgent(door, (line) => { response.write(`${JSON.stringify(line)}\n`) }, pause).answer(asked).catch((error: unknown) => { people.forgetAgentOf(person); throw error })
+    const say = (line: object): void => { response.write(`${JSON.stringify(line)}\n`) }
+    const local = /^raise what i selected by -?\d+(?:\.\d+)?%$/i.test(asked.data.text.trim())
+    const plan = openAIKey === undefined || local ? undefined : await generate(openAIKey, asked.data, stopped.signal).catch((error: unknown) => {
+      report(error)
+      if (!stopped.signal.aborted) say({ kind: 'error', text: error instanceof ChatFailure ? error.message : 'The model did not return a usable response. Try again with a shorter request.' })
+      return null
+    })
+    if (plan === null || stopped.signal.aborted) { response.end(); return }
+    if (plan?.files.length === 0) { say({ kind: 'text', text: plan.reply }); response.end(); return }
+    const agent = new ExampleAgent(await people.agentOf(person), say, pause)
+    try {
+      if (plan === undefined) await agent.answer(asked.data)
+      else await agent.write(plan)
+    } catch (error) {
+      people.forgetAgentOf(person)
+      if (openAIKey === undefined) throw error
+      report(error)
+      say({ kind: 'error', text: 'Office could not finish the edit. Check your files before retrying.' })
+    }
     response.end()
   }
   const answer = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     const { pathname } = new URL(request.url ?? '/', 'http://localhost'), own = request.method === 'POST' && (request.headers.origin === undefined || new URL(request.headers.origin).host === request.headers.host)
+    if (openAIKey !== undefined && (request.headers.host !== `localhost:${request.socket.localPort}` || (request.method === 'POST' && request.headers.origin !== `http://${request.headers.host}`))) { response.writeHead(403).end(); return }
     if (own && pathname === '/office-token') response.writeHead(200, { 'content-type': 'text/plain', 'cache-control': 'no-store' }).end(await people.tokenFor(person))
     else if (own && pathname === '/chat') await chat(request, response)
     else if (request.method === 'GET' && pathname === '/') await page(response)

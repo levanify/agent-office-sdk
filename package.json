@@ -23,6 +23,7 @@
     "customer": "node packages/checks/factory/customer.ts",
     "ready": "node packages/checks/factory/release.ts",
     "database": "docker compose up -d --wait",
+    "chat": "OFFICE_PAGE=chat pnpm --filter @office/app build && node app/src/server/local-chat.ts",
     "start": "node app/src/server/start.ts"
   },
   "devDependencies": {

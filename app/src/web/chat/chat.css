@@ -2,7 +2,8 @@
 html, body { margin: 0; }
 .beside { display: grid; grid-template-columns: 340px minmax(0, 1fr); height: 100dvh; }
 .chat { display: flex; flex-direction: column; min-height: 0; border-inline-end: 1px solid #e3e5ea; background: #fff; color: #14171f; font: 14px/1.5 system-ui, sans-serif; }
-.turns { flex: 1; min-height: 0; margin: 0; padding: 16px; overflow: auto; list-style: none; }
+.conversation { display: flex; flex-direction: column-reverse; flex: 1; min-height: 0; overflow: auto; }
+.turns { flex-shrink: 0; margin: 0 0 auto; padding: 16px; list-style: none; }
 .turns li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 24px; }
 .chat p { margin: 0; }
 .asked { align-self: flex-end; max-width: 85%; padding: 8px 12px; border-radius: 12px; background: #f3f4f7; }
@@ -21,3 +22,10 @@ html, body { margin: 0; }
 .about button { border: 0; background: none; color: inherit; }
 .chat :focus-visible { outline: 2px solid #1f5eff; outline-offset: 1px; }
 @media (max-width: 720px) { .beside { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 40%) minmax(0, 1fr); } .chat { border: 0; border-bottom: 1px solid #e3e5ea; } }
+.agent-heading { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid #e3e5ea; }
+.agent-heading span { color: #155e65; font: 12px ui-monospace, monospace; }
+.agent-heading ~ .ideas button { text-align: left; padding: 10px 12px; }
+.agent-heading ~ .ideas button:hover { background: #f0f7f8; border-color: #155e65; }
+.agent-privacy { font-size: 12px; color: #4b5263; padding: 0 16px 12px; }
+.turns li > p { overflow-wrap: anywhere; white-space: pre-wrap; }
+@media (max-width: 720px) { .agent-heading { padding: 6px 16px; } .agent-heading ~ .ideas { flex-direction: row; overflow: auto; flex-shrink: 0; padding-bottom: 4px; } .agent-heading ~ .ideas button { width: 190px; font-size: 12px; padding: 4px 8px; } .agent-privacy { padding-bottom: 4px; } }

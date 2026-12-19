@@ -1,0 +1,31 @@
+import { expect, it } from 'vitest'
+import { ChatFailure, editsFor, planFrom, requestFor } from './openai-chat.ts'
+
+const answer = (files: readonly object[], status = 'completed'): Response => Response.json({
+  status, output: [{ type: 'reasoning' }, { type: 'message', content: [{ type: 'output_text', text: JSON.stringify({ reply: 'Ready', files }) }] }],
+})
+
+it('U05 sends only chat turns to the chosen model and keeps the selection local', () => {
+  const request = requestFor({ text: 'What month?', history: [{ role: 'user', content: 'January 52' }, { role: 'assistant', content: 'Understood' }], selection: { file: 'local-id', place: 'Private!B2', revision: 7 } })
+  expect(JSON.stringify(request)).not.toMatch(/Private!B2|local-id/)
+  expect(request).toMatchObject({ model: 'gpt-6.2-sol', store: false, input: [{ role: 'user', content: 'January 52' }, { role: 'assistant', content: 'Understood' }, { role: 'user', content: 'What month?' }], text: { format: { type: 'json_schema', strict: true } } })
+})
+
+it('U03 refuses an incomplete response, invalid file or API error before any edits', async () => {
+  await expect(planFrom(answer([], 'incomplete'))).rejects.toBeInstanceOf(ChatFailure)
+  await expect(planFrom(answer([{ type: 'document', title: 'Draft', paragraphs: [] }]))).rejects.toThrow()
+  await expect(planFrom(new Response('private data', { status: 429 }))).rejects.toBeInstanceOf(ChatFailure)
+  await expect(planFrom(answer([]))).resolves.toEqual({ reply: 'Ready', files: [] })
+})
+
+it('U01 writes numeric cells and formulas, document headings and separate slides from one answer', async () => {
+  const { files } = await planFrom(answer([
+    { type: 'spreadsheet', title: 'Costs', rows: [['Item', 'Cost'], ['Rent', 52], ['Unknown'], ['Total', '=SUM(B2:B3)']] },
+    { type: 'document', title: 'Brief', paragraphs: [{ heading: true, text: 'Plan' }, { heading: false, text: 'Open in May.' }] },
+    { type: 'deck', title: 'Launch', slides: [{ title: 'Costs', body: 'Rent' }, { title: 'Timing', body: 'May' }] },
+  ]))
+  const [sheet, memo, slides] = files.map(editsFor)
+  expect(sheet?.[0]).toEqual({ edit: 'setCells', at: 'Sheet1!A1', values: [['Item', 'Cost'], ['Rent', 52], ['Unknown', null], ['Total', '=SUM(B2:B3)']] })
+  expect(memo?.[0]).toMatchObject({ edit: 'insertBlocks', blocks: [{ paragraph: 'Brief', named: 'Heading 1' }, { paragraph: 'Plan', named: 'Heading 2' }, { paragraph: 'Open in May.' }] })
+  expect(slides).toMatchObject([{ edit: 'addSlide', title: 'Costs', texts: ['Rent'] }, { edit: 'addSlide', title: 'Timing', texts: ['May'] }])
+})

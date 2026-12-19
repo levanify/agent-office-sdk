@@ -14,9 +14,10 @@ function signed({ id, algorithm, issuer, audience, privateKey }: OfficeKey, { id
 }
 export class ExamplePeople {
   readonly #office: string
+  readonly #agent: string
   readonly #key: OfficeKey
   readonly #agents = new Map<string, Promise<AgentDoor>>()
-  constructor(office: string, key: OfficeKey) { this.#office = office; this.#key = key }
+  constructor(office: string, key: OfficeKey, agent = 'Example agent') { this.#agent = agent; this.#office = office; this.#key = key }
   async tokenFor(person: Person, agent?: string): Promise<string> { return Token.parse(await this.#ask('/v1/sign-in', { message: signed(this.#key, person, agent) })).token }
   agentOf(person: Person): Promise<AgentDoor> {
     const known = this.#agents.get(person.id) ?? this.#makeAgent(person).catch((error: unknown) => { this.#agents.delete(person.id); throw error })
@@ -25,7 +26,7 @@ export class ExamplePeople {
   }
   readonly forgetAgentOf = (person: Person): void => { this.#agents.delete(person.id) }
   async #makeAgent(person: Person): Promise<AgentDoor> {
-    const key = await this.tokenFor(person, 'Example agent'), { generation } = Me.parse(await this.#ask('/v1/me', undefined, key))
+    const key = await this.tokenFor(person, this.#agent), { generation } = Me.parse(await this.#ask('/v1/me', undefined, key))
     return { office: this.#office, key, generation }
   }
   async #ask(path: string, body: unknown, token?: string): Promise<unknown> {

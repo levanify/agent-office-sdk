@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
+import { editsFor, type Plan } from './openai-chat.ts'
 import { mostEdits, raised, SeenCell } from './raised-numbers.ts'
 
 const Reply = z.looseObject({ id: z.string().optional(), revision: z.number().optional(), request: z.string().optional(), seen: z.string().optional(), type: z.string().optional(), title: z.string().optional(), range: z.string().optional(), next: z.string().optional(), cells: z.array(z.array(SeenCell)).optional(), results: z.array(z.object({ id: z.string(), type: z.string(), title: z.string() })).optional() })
 type Reply = z.infer<typeof Reply>
 type Input = Readonly<Record<string, unknown>>
-export const Asked = z.object({ text: z.string().max(10_000), selection: z.object({ file: z.string(), place: z.string(), revision: z.number() }).optional() })
+export const Asked = z.object({ text: z.string().max(10_000), history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(4000) })).max(12).optional(), selection: z.object({ file: z.string(), place: z.string(), revision: z.number() }).optional() })
 export type Asked = z.infer<typeof Asked>
 export type Say = (line: Readonly<Record<string, unknown>> & { readonly kind: 'text' | 'file' | 'request' }) => void
 export interface AgentDoor { readonly office: string; readonly key: string; readonly generation: string }
@@ -24,6 +25,15 @@ export class ExampleAgent {
     else if (amount !== undefined) this.#say({ kind: 'text', text: 'Select some numbers in a spreadsheet first' })
     else if (/build|make/i.test(text)) await this.#build()
     else await this.#read()
+  }
+  async write({ files, reply }: Plan): Promise<void> {
+    for (const file of files) {
+      const { title, type } = file, id = await this.#make(type, title)
+      const place = type === 'spreadsheet' ? 'Sheet1!A1' : type === 'deck' ? 'Slide 1/Title 1' : 'paragraph 1'
+      await this.#edit(id, editsFor(file))
+      this.#say({ kind: 'file', id, type, title, place, did: 'Created in chat' })
+    }
+    this.#say({ kind: 'text', text: reply })
   }
   async #build(): Promise<void> {
     const folder = await this.#make('folder', 'Budget 2027')

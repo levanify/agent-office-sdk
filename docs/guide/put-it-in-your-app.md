@@ -352,6 +352,14 @@ cd app && OFFICE_PAGE=chat pnpm build && cd ..
 node app/src/server/start-example-chat.ts office-key.json http://localhost:4100
 ```
 
+### Try the chat with OpenAI
+
+Start Docker, set `OPENAI_API_KEY` in the shell or the ignored `.env` at the repository root, then run `pnpm chat` there. Open [Office chat](http://localhost:4300). Try asking for a budget spreadsheet with monthly totals, a memo and two slides. Select a file card to edit the result. One undo covers the whole request.
+
+The local server uses `gpt-6.2-sol` through the US OpenAI Responses API. Requests incur API charges. It sends the prompt and up to six previous exchanges, including generated file titles. It does not send open files or selections. Ask for new files using information in the conversation. The model cannot inspect or revise an existing file. The exact command “Raise what I selected by 10%” runs locally on selected spreadsheet cells.
+
+This is a single-user test app. Keep it on localhost. It signs you in automatically and uses a separate Office server on port 4101. Reloading clears the chat. Files persist in the local `office_chat` database and `.local/chat/`, which also holds private sign-in information. Press Ctrl+C to stop the servers. Run `pnpm chat` again to reopen the workspace.
+
 ## If your page has a content policy
 
 The workspace needs these, where `https://office.example.com` is your server:
