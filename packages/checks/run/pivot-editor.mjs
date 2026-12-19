@@ -11,7 +11,7 @@ try {
   })
   const total = (value) => page.waitForFunction((expected) => {
     const sheet = globalThis.host.server().sheets[0]
-    return (sheet.cell(sheet.rows.keyAt(7), sheet.columns.keyAt(10))?.typed ?? null) === expected
+    return (sheet.cell(sheet.rows.keyAt(8), sheet.columns.keyAt(10))?.typed ?? null) === expected
   }, value)
   const press = (name) => page.getByRole('button', { name, exact: true }).click()
   await page.locator('.ao-grid-scroll').first().click({ position: { x: 130, y: 100 } })

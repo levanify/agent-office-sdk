@@ -60,9 +60,9 @@ describe('a spreadsheet on the real server', () => {
       expect(denied.json).toMatchObject({ error: { code: -32602, message: saying('There is no tool called edit') } })
       const made = good(await who.send('edit', input))
       expect(good(await other.send('edit', input))['change']).toBe(idIn(made, 'change'))
-      const total = async () => listIn(await other.read(id, { place: 'Sheet1!I4' }), 'cells', z.array(Any))[0]?.[0]
+      const total = async () => listIn(await other.read(id, { place: 'Sheet1!I5' }), 'cells', z.array(Any))[0]?.[0]
       expect(await total()).toMatchObject({ value: 41 })
-      expect(await other.tryEdit(id, [{ edit: 'setCells', at: 'Sheet1!I4', values: [[0]] }])).toMatchObject({ refused: 'pivot' })
+      expect(await other.tryEdit(id, [{ edit: 'setCells', at: 'Sheet1!I5', values: [[0]] }])).toMatchObject({ refused: 'pivot' })
       await other.do('undo', { of: [idIn(made, 'change')] })
       expect(await total()).toMatchObject({ state: 'empty' })
     }
