@@ -251,6 +251,8 @@ class WorkbookWriter {
       out.keepRelations(file.workbook, (r) => !r.type.endsWith('/externalLink'))
     }
     if (!clean) {
+      const restored = file.related(file.workbook, 'pivotCacheDefinition').some((r) => !r.external && !out.has(r.target))
+      if (restored) next = replaced(next, ['pivotCaches'], [], order)
       const caches = writePivots(this.#now, this.#parts, out, file.workbook, treesNamed(next, 'pivotCaches')[0])
       if (caches !== undefined) next = replaced(next, ['pivotCaches'], [sliceOf(caches)], order)
     }

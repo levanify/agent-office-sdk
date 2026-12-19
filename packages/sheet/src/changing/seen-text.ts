@@ -14,7 +14,7 @@ function seen(book: WorkbookReader, sheet: SheetReader, value: unknown, name = '
   if (typeof value === 'number' && rowNames.has(name)) return sheet.rows.positionOf(RowKey.parse(value))
   if (typeof value === 'number' && columnNames.has(name)) return sheet.columns.positionOf(ColumnKey.parse(value))
   if (typeof value === 'number' && widthNames.has(name)) return Math.round(value * 100) / 100
-  if (typeof value === 'string' && name === 'sheet') return book.sheets.find((s) => s.id === value)?.name
+  if (typeof value === 'string' && (name === 'sheet' || name === 'source')) return book.sheets.find((s) => s.id === value)?.name ?? value
   if (typeof value !== 'object' || value === null) return value
   const area = Area.safeParse(value), formula = StoredFormula.safeParse(value)
   if (area.success) { const box = boxIn(sheet, area.data); return box === undefined ? 'gone' : writeBox(box) }

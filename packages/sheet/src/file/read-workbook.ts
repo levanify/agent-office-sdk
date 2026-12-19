@@ -25,6 +25,7 @@ import { readCells, spillingMarks } from './read-cells.ts'
 import { withPreviews } from './object-previews.ts'
 import { readDrawings, withChart } from './read-drawings.ts'
 import { FormulaReader } from './read-formulas.ts'
+import { restoredPivots } from './read-pivots.ts'
 import { readStyles, type FileStyles } from './read-styles.ts'
 import type { FileText } from './rich-text.ts'
 import { readSharedTexts } from './shared-texts.ts'
@@ -44,7 +45,9 @@ export interface Opened { readonly book: Workbook; readonly start: WorkbookStart
 export interface ReadOptions { readonly title: string; readonly zone: string }
 
 export function readWorkbook(bytes: Uint8Array, options: ReadOptions): { readonly book: Workbook; readonly notes: readonly string[] } {
-  const { book, notes, start } = readPackage(OfficePackage.open(bytes), options, bytes), found = foundChartData(book), said = [...notes, ...found.notes]
+  const opened = readPackage(OfficePackage.open(bytes), options, bytes)
+  const start = restoredPivots(opened.book, opened.start, opened.file, treesNamed(opened.workbook, 'pivotCaches')[0])
+  const book = start === opened.start ? opened.book : new Workbook(start), found = foundChartData(book), said = [...opened.notes, ...found.notes]
   if (found.sheets.size === 0) return { book, notes: said }
   const sheets = start.sheets.filter((s) => !found.sheets.has(s.id))
   for (const sheet of sheets) if (sheet.parts.drawings.some((d) => found.drawings.has(d.id))) sheet.putPart('drawings', sheet.parts.drawings.map((d) => found.drawings.get(d.id) ?? d))
