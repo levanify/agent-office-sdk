@@ -19,7 +19,7 @@ export async function hiddenFiles(place: Place, office: Office, places: number):
   const fetches = (what: string, id?: string, none?: string): Way => one(`fetch ${what}${id === undefined ? '' : ` of ${id.slice(0, 1)}`}`, (which) => ann.send('fetch', { id: which, what }), id, none)
   return {
     boss, hidden, ways: [
-      ...['outline', 'content', 'history', 'trace', 'comments', 'picture'].map((what) => fetches(what)), fetches('outline', elsewhere), fetches('items', away, noId('f')),
+      ...['outline', 'content', 'object', 'capabilities', 'history', 'trace', 'comments', 'picture'].map((what) => fetches(what)), fetches('outline', elsewhere), fetches('items', away, noId('f')),
       one('download', (id) => ann.send('download', { id, format: 'office' })), one('open', (id) => ann.send('open', { id })), one('go live', (id) => goesLive(office, ann, id).next('closed')),
       one('undo', (id) => ann.send('undo', { of: [id], changeId: ann.changeId() }), change, noId('c')),
       one('list a folder', (id) => ann.do('fetch', { id, what: 'items' }), first, second), one('latest in a folder', (where) => ann.do('search', { where }), first, second), one('search', (query) => ann.do('search', { query }), 'quokka', 'qvokvz'),

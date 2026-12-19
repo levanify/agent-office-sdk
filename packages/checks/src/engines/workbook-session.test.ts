@@ -45,6 +45,7 @@ it('S02 S03 follows inserted rows, refuses removed targets and rolls back a fail
   expect(cell.set([[10, 11]])).toHaveProperty('refused')
   success(session.edit([{ edit: 'insertRows', before: 'Sheet1!2', count: 1 }]))
   expect(success(cell.read()).range).toBe('Sheet1!B4')
+  expect(success(session.objects(cell.place)).objects).toMatchObject([{ id: cell.place, place: 'Sheet1!B4', numberFormat: 'General', cell: { value: 9 } }])
   expect(success(session.compare(before)).revision).toBe(2)
   success(session.edit([{ edit: 'deleteRows', rows: 'Sheet1!4:4' }]))
   expect(cell.set([[77]])).toMatchObject({ refused: 'deleted' })

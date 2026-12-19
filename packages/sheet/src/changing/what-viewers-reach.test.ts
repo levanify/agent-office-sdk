@@ -26,7 +26,7 @@ function drawn(book: WorkbookReader): string {
 }
 function reached(book: WorkbookReader, role: Role): Readonly<Record<string, string>> {
   const snapshot = snapshotFor(book, role), shown = openSnapshot(snapshot), clean = leaveAsOffice(book, 'clean', '2026-12-19T00:00:00Z')
-  const asked = (['outline', 'content', 'comments', 'trace'] as const).flatMap((what) => [undefined, ...book.sheets.flatMap((s) => [`'${s.name}'`, `'${s.name}'!A1:H12`])].map((place) => [`${what} ${place ?? ''}`, JSON.stringify(readSheet(book, { what, place, after: undefined, limit: 1_000, role }))] as const))
+  const asked = (['outline', 'content', 'object', 'comments', 'trace'] as const).flatMap((what) => [undefined, ...book.sheets.flatMap((s) => [`'${s.name}'`, `'${s.name}'!A1:H12`])].map((place) => [`${what} ${place ?? ''}`, JSON.stringify(readSheet(book, { what, place, after: undefined, limit: what === 'object' ? 500 : 1_000, role }))] as const))
   return {
     ...Object.fromEntries(asked), snapshot: everyTextIn(snapshot), links: JSON.stringify(linksIn(shown)), copy: everyTextIn(copyOf(book, { role, from: ArtifactId.parse('a_copy') })), xlsx: isRefusal(clean) ? '' : everyTextIn(clean.bytes), pages: drawn(book),
     csv: book.sheets.map((s) => { const csv = leaveAsCsv(book, s.id); return isRefusal(csv) ? '' : textOfBytes(csv.bytes) }).join('\n'), search: JSON.stringify(searchEntries(book).filter((e) => (ranks[e.role] ?? 9) <= (ranks[role] ?? 0))),
@@ -69,8 +69,8 @@ describe('what a viewer of a spreadsheet can reach', () => {
   })
   it('P11 T01 reads the same cells, formulas and sources to a viewer as to an editor when nothing is hidden', () => {
     const { reader } = openSheet(calculated())
-    for (const what of ['content', 'trace'] as const) for (const { name } of reader.sheets) {
-      const asked = (role: Role): unknown => { const part = readSheet(reader, { what, place: `'${name}'!A1:H20`, after: undefined, limit: 1_000, role }); return isRefusal(part) ? part : { ...part, marks: [...part.marks.keys()] } }
+    for (const what of ['content', 'object', 'trace'] as const) for (const { name } of reader.sheets) {
+      const asked = (role: Role): unknown => { const part = readSheet(reader, { what, place: `'${name}'!A1:H20`, after: undefined, limit: what === 'object' ? 500 : 1_000, role }); return isRefusal(part) ? part : { ...part, marks: [...part.marks.keys()] } }
       expect(JSON.stringify(asked('viewer'))).toBe(JSON.stringify(asked('editor')).replaceAll('[1]Plan!', '[1]Other!').replaceAll('not here: Budget.xlsx', 'not here'))
     }
   })

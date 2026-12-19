@@ -26,7 +26,7 @@ describe('replies about very large files', () => {
     expect({ ...again, seen: '' }).toEqual({ ...reply, seen: '' })
   }, 900_000)
   it('T18 gives every part of a very large file in pages that an agent can read, and all of it in the end', async () => {
-    for (const what of ['outline', 'content', 'history', 'comments', 'trace', 'edits'] as const) {
+    for (const what of ['outline', 'content', 'object', 'capabilities', 'history', 'comments', 'trace', 'edits'] as const) {
       const reply = await agent.send('fetch', { id, what, ...(what === 'trace' ? { place: 'Sheet1!A1' } : {}) })
       expect(sizeOf(reply), what).toBeLessThan(mostCharacters)
     }
