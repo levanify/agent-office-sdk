@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { datesAndBonds, waiting } from './enough-answers.data.ts'
+import { datesAndBonds } from './enough-answers.data.ts'
 import { ExcelAnswers, least, tooFew } from './enough-answers.ts'
 
-const [listed = ''] = [...waiting.keys()], had = waiting.get(listed) ?? 0
 describe('how many answers of Excel stand behind a function', () => {
   it('N22 names a function that has fewer answers than it needs and is not on the list', () => {
     expect(tooFew(['ANEWONE'], () => 11)).toEqual(['ANEWONE has 11 answers from Excel and needs 12'])
     expect(tooFew(['ANEWONE'], () => 12)).toEqual([])
     expect([...datesAndBonds].filter((name) => least(name) !== 60)).toEqual([])
   })
-  it('N22 does not let a function on the list lose answers, or stay there with enough of them', () => {
-    expect(tooFew([listed], () => had)).toEqual([])
-    expect(tooFew([listed], () => had - 1)).toHaveLength(1)
-    expect(tooFew([listed], () => 60)).toHaveLength(1)
+  it('N22 requires the full sample even for functions that used to lack Excel answers', () => {
+    expect(tooFew(['COLUMN', 'YIELD'], () => 11)).toHaveLength(2)
+    expect(tooFew(['COLUMN', 'YIELD'], () => 12)).toEqual(['YIELD has 12 answers from Excel and needs 60'])
+    expect(tooFew(['COLUMN', 'YIELD'], () => 60)).toEqual([])
   })
   it('N22 counts the same answer to the same formula once', () => {
     const answers = new ExcelAnswers()
