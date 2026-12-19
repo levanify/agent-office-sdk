@@ -1,4 +1,5 @@
 import type { Cell } from '../model/cell.ts'
+import { fixedBlocksIn } from '../model/fixed-blocks.ts'
 import type { ColumnKey, RowKey } from '../model/ids.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
 import { bookWith } from './view.ts'
@@ -43,6 +44,7 @@ function sheetSettling(sheet: SheetReader, settle: Settle): SheetReader {
     cellsIn: (row) => { const cells = whole().cellsIn(row); return cells === undefined ? undefined : line(cells, row) },
     get filledRows() { return new Turned(whole().filledRows, line) },
     get used() { return whole().used },
+    fixedBlocks: () => fixedBlocksIn(sheet),
   }
 }
 export function settlingFirst(book: WorkbookReader, settle: Settle): WorkbookReader {

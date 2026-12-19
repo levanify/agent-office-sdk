@@ -1,5 +1,6 @@
 import { attribute, child, childrenOf, elementsOf, everyElement, numberAt, textOf, type Element } from '../xml/element.ts'
 import { wrongNumber } from './chart-numbers.ts'
+import { isDeclaration, nameOf, outside, scopeIn, type Scope } from '../xml/meaning.ts'
 import { found, type Found } from './fault.ts'
 
 const axisNames: ReadonlySet<string> = new Set(['c:catAx', 'c:valAx', 'c:dateAx', 'c:serAx']), withoutAxes: ReadonlySet<string> = new Set(['c:pieChart', 'c:pie3DChart', 'c:ofPieChart', 'c:doughnutChart'])
@@ -35,7 +36,15 @@ export function checkChart(tree: Element): readonly Found[] {
     if (e.name === 'c:formatCode' && textOf(e) === '') add('c:formatCode', 'A number format cannot be blank')
     if (e.name === 'c:f' && textOf(e).trim() === '') add('c:f', 'A range is missing')
   }
+  const unnamed = unnamedIn(tree, outside)
+  if (unnamed !== undefined) add(unnamed, 'This short name is used and never explained')
   return faults
+}
+function unnamedIn(e: Element, outer: Scope): string | undefined {
+  const scope = scopeIn(e, outer), missing = [e.name, ...Object.keys(e.attributes).filter((n) => !isDeclaration(n))].find((n) => { const { prefix } = nameOf(n); return prefix !== '' && prefix !== 'xml' && !scope.has(prefix) })
+  if (missing !== undefined) return missing
+  for (const c of elementsOf(e)) { const found = unnamedIn(c, scope); if (found !== undefined) return found }
+  return undefined
 }
 function checkCache(e: Element, add: (place: string, message: string) => void): void {
   const points = childrenOf(e, 'c:pt').map((p) => numberAt(p, 'idx') ?? -1), count = numberAt(child(e, 'c:ptCount'), 'val')

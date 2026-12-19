@@ -5,7 +5,7 @@ import { expect } from 'vitest'
 import { z } from 'zod'
 import { company, good, idIn, joins, listIn, makePlace, numberIn, openOffice, type Caller, type Company, type Place } from './test-office.ts'
 
-const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Cell = z.looseObject({ value: z.unknown() }), Text = z.looseObject({ text: z.string() })
+const fontFolder = new URL('../../../draw/fonts/', import.meta.url), Cell = z.looseObject({ value: z.unknown().optional() }), Text = z.looseObject({ text: z.string() })
 const Clash = z.looseObject({ item: z.string(), shownAt: z.string().optional(), place: z.string(), why: z.string(), choices: z.array(z.string()), choice: z.string().optional(), main: z.unknown().optional(), draft: z.unknown().optional(), merged: z.unknown().optional() })
 export type Clash = z.infer<typeof Clash>
 export type Files = Awaited<ReturnType<typeof openFiles>>

@@ -5,15 +5,11 @@ import { areaIn, boxIn, cellsIn, crosses, joined, minus } from './boxes.ts'
 import { areaName, readAreaName } from './place.ts'
 import type { SheetReader, WorkbookReader } from './workbook.ts'
 
-export function boxAt(sheet: SheetReader, at: string, reach: { readonly rows: number; readonly columns: number } = { rows: sheet.rows.length, columns: sheet.columns.length }): Box | undefined {
+export function boxAt(sheet: SheetReader, at: string): Box | undefined {
   const named = readAreaName(at)
   if (named?.sheet !== sheet.id) return undefined
-  const fromRow = named.rows?.from ?? sheet.rows.keyAt(1), toRow = named.rows?.to ?? sheet.rows.keyAt(Math.max(1, reach.rows)), fromColumn = named.columns?.from ?? sheet.columns.keyAt(1), toColumn = named.columns?.to ?? sheet.columns.keyAt(Math.max(1, reach.columns))
+  const fromRow = named.rows?.from ?? sheet.rows.keyAt(1), toRow = named.rows?.to ?? sheet.rows.keyAt(sheet.rows.length), fromColumn = named.columns?.from ?? sheet.columns.keyAt(1), toColumn = named.columns?.to ?? sheet.columns.keyAt(sheet.columns.length)
   return fromRow === undefined || toRow === undefined || fromColumn === undefined || toColumn === undefined ? undefined : boxIn(sheet, { fromRow, toRow, fromColumn, toColumn })
-}
-export function citedCells(book: WorkbookReader, anchor: UserText): UserText {
-  const named = readAreaName(anchor), sheet = named === undefined || named.whole === 'cells' ? undefined : book.sheets.find((s) => s.id === named.sheet), box = sheet === undefined ? undefined : boxAt(sheet, anchor, sheet.used), area = sheet === undefined || box === undefined ? undefined : areaIn(sheet, box)
-  return sheet === undefined || area === undefined ? anchor : UserText.parse(areaName(sheet.id, area))
 }
 export function cutInto(sheet: SheetReader, source: Source, pieces: (box: Box) => readonly Box[]): readonly Source[] {
   const box = boxAt(sheet, source.at), parts = box === undefined ? [] : pieces(box), [first] = parts

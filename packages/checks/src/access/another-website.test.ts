@@ -42,7 +42,7 @@ describe('what another website, or a request that lies, can do', () => {
     expect(await everything()).toEqual(before)
   }, 120_000)
   it('P08 gives a page of another website nothing to read, and no line', async () => {
-    for (const path of ['/v1/me', '/v1/people', '/v1/keys', '/v1/invites']) {
+    for (const path of ['/v1/me', '/v1/organisation', '/v1/people', '/v1/keys', '/v1/invites']) {
       const { status, headers } = await web.get(path, { origin: evil })
       expect([path, status, headers.get('access-control-allow-origin'), headers.get('cross-origin-resource-policy')]).toEqual([path, 200, null, expect.any(String)])
     }

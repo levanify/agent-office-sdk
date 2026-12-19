@@ -35,7 +35,7 @@ describe('an undo is one whole', () => {
     expect(await undoes(boss, [request])).toMatchObject({ refused: 'changed_since' })
     expect(await namesIn(boss, acme.shared)).toContain('Between three')
   })
-  it('E08 takes back nothing of a request when the person may not open a part of it any more', async () => {
+  it('E08 E20 takes back nothing of a request when the person may not open a part of it any more', async () => {
     const { boss } = acme, other = good(await office.settings.addWorkspace(boss.key, 'Other', 'UTC')).id, ken = await joins(office, acme, 'ken', 'editor')
     good(await boss.approve(await boss.send('share', { id: other, change: { kind: 'give', to: emailOf(acme, 'ken'), role: 'editor' }, changeId: boss.changeId() })))
     const folder = await folderIn(boss, 'Named', other), id = await boss.note('Half', ['a'], acme.shared), done = await ken.edit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'by ken' } }]), request = idIn(done, 'request')

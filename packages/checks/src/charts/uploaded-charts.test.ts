@@ -1,6 +1,6 @@
-import { OfficePackage, writeXml } from '@office/ooxml'
+import { checkPackage, OfficePackage, writeXml } from '@office/ooxml'
 import { describe, expect, it } from 'vitest'
-import { inCells, linkedOutside, office, outside, withNotes, withTables } from './foreign-parts.ts'
+import { inCells, linkedOutside, notesIn, office, outside, withNotes, withTables } from './foreign-parts.ts'
 import { chartIn, inWorkbook, inXml, type ChartAtWork } from './uploaded-chart.ts'
 
 const chartPaths = (pack: OfficePackage): readonly string[] => pack.paths.filter((p) => /\/charts\/chart[^/]*\.xml$/.test(p))
@@ -51,8 +51,9 @@ describe('charts that somebody uploaded', () => {
   })
   it('H09 gives a cell the new number format and keeps the rest of its look', () => {
     const work = chartIn.deck().altered(inWorkbook((book) => {
-      const path = 'xl/styles.xml', text = book.text(path) ?? ''
-      book.setBytes(path, new TextEncoder().encode(text.replace('<xf numFmtId="164" fontId="0" fillId="0"', '<xf numFmtId="164" fontId="0" fillId="1"')))
+      const path = 'xl/styles.xml', cells = 'xl/worksheets/sheet1.xml', change = (part: string, next: (text: string) => string): void => { book.setBytes(part, new TextEncoder().encode(next(book.text(part) ?? ''))) }
+      change(path, (text) => text.replace('<cellXfs count="1">', '<cellXfs count="2">').replace('</cellXfs>', '<xf numFmtId="0" fontId="0" fillId="1" borderId="0" xfId="0" applyFill="1"/></cellXfs>'))
+      change(cells, (text) => text.replace(/<c r="([BC][2-4])"/g, '<c r="$1" s="1"'))
     }))
     work.run('setChartData', { data: { labels: ['a', 'b', 'c'], series: [{ name: 'A', values: [10, 20, 30], format: '0.0%' }, { name: 'B', values: [2, 3, 4] }] } })
     const styles = bookIn(work).text('xl/styles.xml') ?? '', style = Number(/s="(\d+)"/.exec(cellIn(work, 'B2') ?? '')?.[1]), xf = [...(/<cellXfs.*<\/cellXfs>/.exec(styles)?.[0] ?? '').matchAll(/<xf [^>]*>/g)][style]?.[0] ?? '', id = /numFmtId="(\d+)"/.exec(xf)?.[1] ?? ''
@@ -103,6 +104,13 @@ describe('charts that somebody uploaded', () => {
     work.run('setSeries', { series: 'B', name: 'Costs' })
     expect(all()).toEqual(whole)
     expect([undo(), all()]).toEqual([undefined, whole])
+  })
+  it('H13 explains every short name again when an undo puts a part back', () => {
+    const work = chartIn.deck().altered(withNotes([3])), undo = [
+      work.run('setSeries', { series: 'all', kind: 'pie', mayLose: true }), work.run('setChartData', { data: { labels: ['x', 'y'], series: [{ name: 'A', values: [1, 2] }] } }), work.run('setSeries', { series: 'A', points: [{ point: 'x', colour: '#7030A0' }] }),
+    ].toReversed()
+    for (const step of undo) expect([step.undo(), checkPackage(work.pack())]).toEqual([undefined, []])
+    expect([notesIn(xmlOf(work)), checkPackage(work.pack())]).toEqual([['3'], []])
   })
   it('H12 follows its cells when the file says twice what its short names mean', () => {
     const work = chartIn.sheet().altered(inXml((text) => text.replaceAll('<c:f>', '<c:f xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart">')))

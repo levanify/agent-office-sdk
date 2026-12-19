@@ -22,22 +22,28 @@ async function start(tx: Transaction, id: string): Promise<Location | Refusal> {
   const its = await tx.one(workspace.one, { id }), no = needs(roleFrom(its?.role), 'viewer')
   return its === undefined || no !== undefined ? notThere() : { workspace: its.id, folder: null }
 }
+export async function folderNamed(tx: Transaction, { workspace: at, folder: parent }: Location, name: string, makeFor: string): Promise<{ readonly id: string; readonly made: string | undefined }> {
+  const which = { workspace: at, parent, name }, there = await tx.one(folder.named, which)
+  if (there !== undefined) return { id: there.id, made: undefined }
+  await tx.tell(folders.hold, { workspace: at })
+  const since = await tx.one(folder.named, which)
+  if (since !== undefined) return { id: since.id, made: undefined }
+  const id = freshId('f'), made = freshId('h')
+  await tx.one(folders.addFolder, { workspace: at, id, name, in: parent, change: made, request: makeFor })
+  return { id, made }
+}
 export async function locate(tx: Transaction, who: Entered, text: string | undefined, makeFor: string | undefined): Promise<Location | Refusal> {
   const [first = '', ...path] = (text ?? '').split('/').filter((p) => p !== '')
   const from = first === '' ? { workspace: await myFiles(tx, who), folder: null } : await start(tx, first)
   if (isRefusal(from)) return from
   let at: string | null = from.folder
   for (const name of path) {
-    const next: { readonly id: string } | undefined = await tx.one(folder.named, { workspace: from.workspace, parent: at, name })
-    if (next === undefined && makeFor === undefined) {
+    const next: { readonly id: string } | undefined = makeFor === undefined ? await tx.one(folder.named, { workspace: from.workspace, parent: at, name }) : await folderNamed(tx, { workspace: from.workspace, folder: at }, name, makeFor)
+    if (next === undefined) {
       const there = (await tx.all(folder.within, { workspace: from.workspace, parent: at })).map((f) => f.name)
       return refuse('not_found', `There is no folder "${name}" here. ${there.length === 0 ? 'There are no folders at all' : `There are: ${there.slice(0, 30).join(', ')}`}`)
     }
-    if (next === undefined && makeFor !== undefined) {
-      const id = freshId('f')
-      await tx.one(folders.addFolder, { workspace: from.workspace, id, name, in: at, change: freshId('h'), request: makeFor })
-      at = id
-    } else at = next?.id ?? at
+    at = next.id
   }
   return { workspace: from.workspace, folder: at }
 }

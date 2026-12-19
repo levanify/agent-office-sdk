@@ -16,7 +16,7 @@ const guessedFiles = (files: MarkedFiles): MarkedFiles => {
   const of = (list: readonly string[]): readonly string[] => list.map(guessed)
   return { ...files, workspace: guessed(files.workspace), folder: guessed(files.folder), book: guessed(files.book), deck: guessed(files.deck), report: guessed(files.report), all: of(files.all), sheet: 'qxnowherezv', changes: of(files.changes), request: guessed(files.request), draft: guessed(files.draft), items: of(files.items), approval: guessed(files.approval), comment: guessed(files.comment), source: guessed(files.source), upload: guessed(files.upload), uploadAddress: guessed(files.uploadAddress), download: guessed(files.download) }
 }
-const plain = (text: string): string => guessed(text).replace(/"(request|seen|uploadId|url|ticket|expires|arrival)":"[^"]*"/g, '"$1":""').replace(/qxsheetzv/g, 'qxnowherezv').replace(/"client_id":"c_\w+","client_id_issued_at":\d+/, '')
+const plain = (text: string): string => guessed(text).replace(/"(request|seen|uploadId|url|ticket|expires|arrival)":"[^"]*"/g, '"$1":""').replace(/"used":\d+/g, '"used":0').replace(/qxsheetzv/g, 'qxnowherezv').replace(/"client_id":"c_\w+","client_id_issued_at":\d+/, '')
 
 describe('every door, tried with the IDs of files that somebody may not open', () => {
   let its: RealOffice, all: Crowd, owns: ReadonlyMap<string, Own>

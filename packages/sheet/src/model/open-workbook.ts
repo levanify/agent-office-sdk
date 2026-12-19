@@ -12,7 +12,7 @@ import { KeptLayout, type SheetLayout } from './meaning.ts'
 import { columnKey, rowKey, type ColumnKey, type RowKey, type SheetId } from './ids.ts'
 import { PlaceIndex, areaName, readAreaName } from './place.ts'
 import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
-import { citedCells, sourceWithout } from './source-pieces.ts'
+import { sourceWithout } from './source-pieces.ts'
 import type { CellStyle, StyleTable } from './style.ts'
 import { Sheet, type Calculation, type DefinedName, type Made, type OfferedResult, type OutsideBook, type Seen, type SheetReader, type Theme, type Touched, type WorkbookReader, type WorkbookStart } from './workbook.ts'
 
@@ -101,7 +101,6 @@ export class Workbook implements WorkbookReader, WritesMargin {
     return UserText.parse(areaName(sheet.id, { fromRow, toRow, fromColumn, toColumn }, spot.whole))
   }
   readonly whyNoComment = (anchor: UserText): string | undefined => whyNoComment(this, anchor)
-  readonly sourcedPlace = (anchor: UserText): UserText => citedCells(this, anchor)
   readonly sourceWithout = (source: Source, gone: UserText): readonly Source[] => sourceWithout(this, source, gone)
   readonly addressOf = (anchor: UserText): string | undefined => {
     const named = readAreaName(anchor), sheet = this.#sheets.find((s) => s.id === named?.sheet)

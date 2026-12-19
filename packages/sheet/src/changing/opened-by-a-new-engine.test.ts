@@ -19,8 +19,14 @@ it('E17 shows the numbers that were shown then, after a function was fixed and O
   expect(shown(file, all)).toEqual([2, 100, 200, 100, 7])
   const saved = openSheet(file.save())
   expect(shown(saved, all)).toEqual([2, 100, 200, 100, 7])
-  expect(saved.settle(atNine)).toMatchObject({ count: 0 })
-  set(saved, ['G1', 5])
+})
+it('E17 says which numbers a new engine works out otherwise, in the first change of today, and can take that back', () => {
+  const file = openSheet(before)
+  file.replay(oldHistory())
+  const saved = openSheet(file.save()), today = set(saved, ['G1', 5])
+  expect(today).toMatchObject({ moved: 2, resultsBefore: { sheets: [{ cells: [[1, 4, 'c', 100], [1, 5, 'c', 7]] }] } })
+  expect(shown(saved, all)).toEqual([2, 100, 200, 200, 100])
+  saved.takeBack(today)
   expect(shown(saved, all)).toEqual([2, 100, 200, 100, 7])
 })
 it('E17 works out again only what an edit of today reaches, and gives the old numbers back when it is undone', () => {
@@ -30,10 +36,6 @@ it('E17 works out again only what an edit of today reaches, and gives the old nu
   expect(shown(file, all)).toEqual([2, 100, 300, 300, 100])
   file.takeBack(today)
   expect(shown(file, all)).toEqual([2, 100, 200, 100, 7])
-  const again = set(file, ['C1', 300]), undone = done(file.accept(again.undo, atNine, {}, 'undo', [again.resultsBefore]))
-  expect(shown(file, all)).toEqual([2, 100, 200, 100, 7])
-  file.takeBack(undone)
-  expect(shown(file, all)).toEqual([2, 100, 300, 300, 100])
 })
 it('E17 goes back through an old history to the numbers at its start', () => {
   const file = openSheet(before), history = oldHistory()

@@ -190,7 +190,7 @@ describe('marks, links and series keep to what they belong to', () => {
     expect(xml(work)).not.toContain('<c:numLit>')
   })
   it('E06 opens a list of points that says more than the chart has without working it out', () => {
-    const work = chartIn.deck().altered(inXml((text) => text.replace('</c:chartSpace>', '<c:extLst><c:ext uri="{4C1D0E52-7C1B-4B57-9B4B-0A8D5F2E7A10}"><ao:memory xmlns:ao="https://agentoffice.dev/chart/2026"><ao:points keys="${"0-1048575 ".repeat(200)}"/></ao:memory></c:ext></c:extLst></c:chartSpace>'))), from = process.memoryUsage().heapUsed
+    const work = chartIn.deck().altered(inXml((text) => text.replace('</c:chartSpace>', `<c:extLst><c:ext uri="{4C1D0E52-7C1B-4B57-9B4B-0A8D5F2E7A10}"><ao:memory xmlns:ao="https://agentoffice.dev/chart/2026"><ao:points keys="${'0-1048575 '.repeat(200)}"/></ao:memory></c:ext></c:extLst></c:chartSpace>`))), from = process.memoryUsage().heapUsed
     for (let i = 0; i < 5; i++) work.chart()
     expect([work.says().rows.length, (process.memoryUsage().heapUsed - from) / 1e6 < 60]).toEqual([cells.length - 1, true])
   })

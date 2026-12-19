@@ -9,7 +9,7 @@ import { overLinks } from './linked-text.ts'
 import { addShape, addSlide, setText } from './raw-edits.ts'
 
 let made = 0
-const linked = (artifact: string, address: string): LinkedRange => ({ artifact: ArtifactId.parse(artifact), address: Address.parse(address), revision: 4, mark: 'm1', format: '#,##0.0', rows: [[{ kind: 'number', number: Amount.parse(48.2) }]], shown: [['48.2']], isCell: true })
+const linked = (artifact: string, address: string): LinkedRange => ({ artifact: ArtifactId.parse(artifact), address: Address.parse(address), revision: 4, mark: 'm1', format: '#,##0.0', rows: [[{ kind: 'number', number: Amount.parse(48.2) }]], shown: [['48.2']], old: false })
 const context: Context = { ids: { next: () => `h${(++made).toString(36).padStart(8, '0')}` }, author: 'u_me', authorName: 'Ada', now: '2026-12-19T00:00:00.000Z', linked, upload: () => undefined }
 const says = (file: OpenArtifact<DeckReader, Deck>, ...edits: readonly RawEdit[]): string | undefined => { const done = file.request(edits, context, undefined); return 'refusal' in done ? isRefusal(done.refusal) ? done.refusal.message : 'refused' : undefined }
 it('L09 asks before typing over a linked number, exactly where the engine does not let it go unasked, and keeps the digits that stay', () => {

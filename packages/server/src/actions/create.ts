@@ -1,5 +1,5 @@
 import { actions, ArtifactId, isRefusal, refuse, type Refusal } from '@office/core'
-import { locate, movingThings, type Location } from '../access/location.ts'
+import { folderNamed, locate, movingThings, type Location } from '../access/location.ts'
 import { needs, notThere, roleFrom } from '../access/roles.ts'
 import { begin, startOf, type Start } from '../artifacts/begin.ts'
 import type { Served } from '../artifacts/open-file.ts'
@@ -47,15 +47,12 @@ async function cameBack(work: Work, call: Call, type: Served, { from, cameFrom, 
   return its?.arrived === true && its.path !== null ? comeBack(work, call, type.name, { id: its.id, path: its.path, name: its.name }, cameFrom) : { becomesNew: [] }
 }
 async function makeFolder(work: Work, call: Call, input: Input, at: Location): Promise<Answer | Refusal> {
-  const there = await work.tx.one(folder.named, { workspace: at.workspace, parent: at.folder, name: input.title })
-  const id = there?.id ?? freshId('f'), change = there === undefined ? freshId('h') : nothingChanged
-  if (there === undefined) {
-    const made = await movingThings(() => work.tx.one(folders.addFolder, { workspace: at.workspace, id, name: input.title, in: at.folder, change, request: call.request }))
-    if (isRefusal(made)) return made
-    work.later(() => { call.desk.folderChanged(call.who.organisation_id, at.workspace) })
-  }
+  const found = await movingThings(() => folderNamed(work.tx, at, input.title, call.request))
+  if (isRefusal(found)) return found
+  const { id, made } = found
+  if (made !== undefined) work.later(() => { call.desk.folderChanged(call.who.organisation_id, at.workspace) })
   const its = await work.tx.one(folder.one, { id })
-  const body = { status: 'done', change, id, type: 'folder', revision: its?.moved_in ?? 0, in: at.folder ?? at.workspace, url: addressOfFile(call.desk.origin, id), existed: there !== undefined }
+  const body = { status: 'done', change: made ?? nothingChanged, id, type: 'folder', revision: its?.moved_in ?? 0, in: at.folder ?? at.workspace, url: addressOfFile(call.desk.origin, id), existed: made === undefined }
   return { body, did: { body } }
 }
 export const create = (): Carried => carry(actions.create, {

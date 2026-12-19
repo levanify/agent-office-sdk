@@ -82,10 +82,9 @@ try {
   }, both)
   await scenario('D1 half a thought, another tab, and back', async () => {
     const family = () => ada.evaluate(() => { const shown = getComputedStyle(document.querySelector('.ao-cell-text')).fontFamily.split(',')[0].replaceAll('"', ''); return [shown, [...document.fonts].some((face) => face.family.replaceAll('"', '') === shown)] })
-    await goTo(ada, 'Model!B22'); await ada.keyboard.type('half a thou'); const before = await family(); await ada.getByText('My files', { exact: true }).first().click(); await ada.locator('.ao-sheet').waitFor({ state: 'hidden' }); await goTo(ben, 'Model!B22'); await ada.locator('.ao-open-tab').getByText('Halden Foods model').click(); await ready(ada); await ada.waitForTimeout(500)
-    const after = await family(); test(after[1] && after[0] === before[0], `The half typed text keeps its font: ${after}`); await picture(ada, 'half-typed')
-    await ben.keyboard.type('mine now'); const asked = await until(ben, dialog, (t) => t !== '', 3_000); test(/typing in this cell/.test(asked), `and nobody else can take the cell: ${asked.slice(0, 70)}`); await ben.getByRole('button', { name: 'Leave it out' }).click().catch(() => undefined)
-    await ada.getByRole('textbox', { name: 'Cell B22' }).press('End'); await ada.keyboard.type('ght'); await ada.keyboard.press('Enter'); await ready(ada); test(await valueOf('Model!B22') === 'half a thought', 'and the thought is finished')
+    await goTo(ada, 'Model!B22'); await ada.keyboard.type('half a thou'); const before = await family(); await ada.getByText('My files', { exact: true }).first().click(); await ada.locator('.ao-sheet').waitFor({ state: 'hidden' }); const saved = await until(ben, () => valueOf('Model!B22'), (v) => v === 'half a thou', 3_000); test(saved === 'half a thou', `What was half typed is saved when the person goes to another part of the app: ${saved}`); await ada.locator('.ao-open-tab').getByText('Halden Foods model').click(); await ready(ada); await ada.waitForTimeout(500)
+    await ada.getByRole('textbox', { name: 'Cell B22' }).press('F2'); const after = await family(); test(after[1] && after[0] === before[0], `Back there, the person goes on in the same font: ${after}`); await picture(ada, 'half-typed')
+    await ada.keyboard.type('ght'); await ada.keyboard.press('Enter'); await ready(ada); test(await valueOf('Model!B22') === 'half a thought', 'and the thought is finished')
     await edit(model, [{ edit: 'clearCells', range: 'Model!B22' }])
   }, both)
   await scenario('E04 two people in one cell', async () => {

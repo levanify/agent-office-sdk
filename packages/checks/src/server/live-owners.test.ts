@@ -82,7 +82,7 @@ describe('whose change and whose file it is', () => {
   })
   it('E05 tells a page that was away for long to load again, without reading all that it missed, and has lost and doubled nothing when another server owns the file', async () => {
     const { id, a } = await begins('Long past', ['a']), agent = await live(ben, id), sent = Array.from({ length: 520 }, (_, n) => `g1-${randomUUID()}-${n + 1}`)
-    const saved = async (): Promise<unknown> => place.database.ask('select revision, change_id as "changeId" from change where artifact_id = $1 and revision > 1 order by revision', [id]), all = sent.map((changeId, n) => ({ revision: n + 2, changeId }))
+    const saved = async (): Promise<unknown> => place.database.ask('select revision::int, change_id as "changeId" from change where artifact_id = $1 and revision > 1 order by revision', [id]), all = sent.map((changeId, n) => ({ revision: n + 2, changeId }))
     for (const [at, changeId] of sent.entries()) { const n = at + 1; agent.person.say(changing(n, n, [puts(a, `${n}`)], changeId)); if (n % 40 === 0) await answered(agent.person, n) }
     expect(agent.person.heard.flatMap((m) => (m.kind === 'changed' ? [m.yours] : []))).toEqual(sent.map((_, at) => at + 1))
     agent.person.leave()

@@ -1,5 +1,6 @@
 import { boxIn, contains, crosses } from '../model/boxes.ts'
 import type { Box } from '../model/address.ts'
+import { fixedBlocksIn, type FixedBlock } from '../model/fixed-blocks.ts'
 import { mostColumns, mostRows } from '../model/ids.ts'
 import { tableBoxes } from '../model/table-area.ts'
 import type { SheetReader, WorkbookReader } from '../model/workbook.ts'
@@ -13,14 +14,8 @@ export const openReasons = ['deleted', 'not_allowed', 'unsupported', 'falls_off'
 export const shiftReasons = ['deleted', 'not_allowed', 'unsupported', 'falls_off', 'would_split', 'heading', 'pivot', 'everything'] as const
 const kinds: Readonly<Record<'array' | 'data_table', string>> = { array: 'the array formula', data_table: 'the sensitivity table' }
 
-export function blocksOf(sheet: SheetReader): readonly { readonly kind: 'array' | 'data_table'; readonly box: Box }[] {
-  const found: { readonly kind: 'array' | 'data_table'; readonly box: Box }[] = []
-  for (const line of sheet.filledRows.values()) for (const { formula } of line.values()) {
-    if (formula?.area === undefined || formula.kind !== 'array' && formula.kind !== 'data_table') continue
-    const box = boxIn(sheet, formula.area)
-    if (box !== undefined) found.push({ kind: formula.kind, box })
-  }
-  return found
+export function blocksOf(sheet: SheetReader): readonly { readonly kind: FixedBlock['kind']; readonly box: Box }[] {
+  return (sheet.fixedBlocks?.() ?? fixedBlocksIn(sheet)).flatMap(({ kind, area }) => { const box = boxIn(sheet, area); return box === undefined ? [] : [{ kind, box }] })
 }
 const split = (sheet: SheetReader, kind: 'array' | 'data_table', box: Box): WhyNot<'would_split'> => ({ reason: 'would_split', message: `This would split ${kinds[kind]} in ${nameOf(sheet, box)}. Include all of it, or remove it first` })
 

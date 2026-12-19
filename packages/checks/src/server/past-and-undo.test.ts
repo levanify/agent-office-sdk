@@ -51,7 +51,7 @@ describe('history, undo and restore', () => {
     await acme.boss.do('undo', { of: [idIn(merged, 'change')] })
     expect(await read(id)).toEqual(['abe'])
   })
-  it('T11 takes back everything one request did in several files, or nothing at all', async () => {
+  it('T11 E20 takes back everything one request did in several files, or nothing at all', async () => {
     const one = await acme.boss.note('One', ['a'], acme.shared), two = await acme.boss.note('Two', ['x'], acme.shared), agent = await agentOf(acme.boss)
     const seen1 = await agent.read(one), request = idIn(seen1, 'request'), seen2 = await agent.do('fetch', { id: two, what: 'content', request, seen: [idIn(seen1, 'seen')] })
     const send = (id: string, seen: string, base: number, to: string) => agent.do('edit', { id, request, seen: [seen], baseRevision: base, edits: [{ edit: 'setLine', at: 'L1', to: { text: to } }] })
@@ -99,7 +99,7 @@ describe('history, undo and restore', () => {
     expect(await vic.lines(id)).toEqual(['public'])
     expect(await vic.tryEdit(id, [{ edit: 'setLine', at: 'L1', to: { text: 'x' } }])).toMatchObject({ refused: 'not_allowed' })
   })
-  it('T11 asks a person before an undo throws away a file that the request made', async () => {
+  it('T11 E20 asks a person before an undo throws away a file that the request made', async () => {
     const agent = await agentOf(acme.boss), made = await agent.do('create', { type: 'document', title: 'By the agent', in: acme.shared }), id = idIn(made)
     const undo = await agent.do('undo', { of: [idIn(made, 'request')] })
     expect(undo).toMatchObject({ status: 'waiting_for_approval' })

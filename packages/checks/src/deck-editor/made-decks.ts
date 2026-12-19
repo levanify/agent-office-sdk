@@ -1,7 +1,7 @@
 import { Address, Amount, ArtifactId, isRefusal, OpenArtifact, type LinkedRange, type RawEdit } from '@office/core'
 import { deck, emptyDeck, layoutsOf, saveSnapshot, type Deck, type DeckReader } from '@office/deck'
 
-const linked = (artifact: string, address: string): LinkedRange => ({ artifact: ArtifactId.parse(artifact), address: Address.parse(address), revision: 4, mark: 'm1', format: '#,##0.0', rows: [[{ kind: 'number', number: Amount.parse(48.2) }]], shown: [['48.2']], isCell: true })
+const linked = (artifact: string, address: string): LinkedRange => ({ artifact: ArtifactId.parse(artifact), address: Address.parse(address), revision: 4, mark: 'm1', format: '#,##0.0', rows: [[{ kind: 'number', number: Amount.parse(48.2) }]], shown: [['48.2']], old: false })
 const context = () => { let count = 0; return { ids: { next: () => `m${(++count).toString(36).padStart(8, '0')}` }, author: 'u_me', authorName: 'Ada', now: '2026-12-19T00:00:00.000Z', linked, upload: () => undefined } }
 type Say = (edits: readonly RawEdit[]) => DeckReader
 function made(go: (say: Say, deck: DeckReader) => void): Uint8Array {

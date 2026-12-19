@@ -5,6 +5,7 @@ import { Margin, type HasMargin, type MarginReader, type WritesMargin } from '@o
 import { Axis, type AxisReader } from './axis.ts'
 import { StoredFormula, type Cell, type Scalar } from './cell.ts'
 import { SheetId, type TableId, columnKey, mostColumns, mostRows, rowKey, type ColumnKey, type RowKey } from './ids.ts'
+import type { FixedBlock } from './fixed-blocks.ts'
 import type { FreshCharts } from './fresh-charts.ts'
 import type { SheetLayout } from './meaning.ts'
 import type { LineSize, SheetPartName, SheetParts } from './sheet-parts.ts'
@@ -39,6 +40,7 @@ export interface SheetReader {
   readonly filledRows: ReadonlyMap<RowKey, ReadonlyMap<ColumnKey, Cell>>
   readonly used: { readonly rows: number; readonly columns: number }
   readonly maySpillTo?: (row?: RowKey, column?: ColumnKey) => boolean
+  readonly fixedBlocks?: () => readonly FixedBlock[]
   readonly rowsTouched?: (since: number | undefined) => RowsTouched
 }
 export interface Made { readonly as: string; readonly kind: 'rows' | 'columns' | 'sheet' | 'other'; readonly sheet: SheetId | undefined; readonly id: string; readonly row?: RowKey; readonly column?: ColumnKey }
