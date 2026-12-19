@@ -1,12 +1,13 @@
 import { isNotForAll, Margin, type Comment, type PictureCutter } from '@office/draw'
 import { UserText } from '@office/core'
-import { everyElement, textForAll } from '@office/ooxml'
+import { everyElement, textForAll, type Element } from '@office/ooxml'
 import { placeAt } from './address.ts'
 import { cellPlace } from './cells.ts'
 import { Deck, type DeckReader } from './deck.ts'
 import { marksIn } from './link-fields.ts'
 import { bytesPart, withTree, type Part } from './parts.ts'
 import { bodyIn } from './shape-body.ts'
+import { shapesOn } from './shapes.ts'
 import { isPartlyShown, movedNumbers, showsAll } from './shown-shapes.ts'
 import { isCovered } from './table-cells.ts'
 import { tableIn } from './table-ids.ts'
@@ -29,7 +30,11 @@ function reached(deck: DeckReader, start: readonly string[], show: (path: string
 export function partsInUse(deck: DeckReader): ReadonlyMap<string, Part> {
   return reached(deck, [rootPart, ...deck.paths.filter((path) => path === contentTypes || deck.part(path)?.loose === true)], deck.part)
 }
-export const hidesNothing = (deck: DeckReader): boolean => deck.slides.every((s) => { const tree = deck.tree(s.path); return tree === undefined || (![...everyElement(tree)].some(isNotForAll) && showsAll(tree, deck.size) && !hasUnseenWords(deck, s.path)) })
+const listed = (tree: Element | undefined): string => JSON.stringify(shapesOn(tree).map(({ id, kind, name, description }) => [id, kind, name, description]))
+export function hidesNothing(deck: DeckReader): boolean {
+  const copy = new CleanCopy(deck)
+  return deck.slides.every((s) => { const tree = deck.tree(s.path); return tree === undefined || (![...everyElement(tree)].some(isNotForAll) && showsAll(tree, deck.size) && !hasUnseenWords(deck, s.path) && listed(copy.tree(tree, s.path)) === listed(tree)) })
+}
 export function isShownPlace(deck: DeckReader, anchor: string): boolean {
   const place = placeAt(deck, anchor), tree = place === undefined ? undefined : deck.tree(place.slide.path)
   if (place === undefined || tree === undefined || place.notes) return false

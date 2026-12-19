@@ -1,8 +1,9 @@
+import { z } from 'zod'
 import type { Recorded } from '@office/core'
 import { changeFor, readDeck, saveSnapshot, shapesOn, snapshotFor, valueAt, writeDeck, type DeckReader } from '@office/deck'
-import { checkPackage, everyElement, OfficePackage, textOf } from '@office/ooxml'
+import { checkPackage, element, elementsOf, everyElement, OfficePackage, textOf, type Element } from '@office/ooxml'
 import { withSlide } from './known-decks.ts'
-import { asFile, filled, partsWith } from './try-deck.ts'
+import { asFile, filled, partsWith, type Asked } from './try-deck.ts'
 
 export const secret = 'qxsecretzv'
 const place = (x: number, y: number): string => `<a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="1270000" cy="635000"/></a:xfrm>`
@@ -15,29 +16,47 @@ export function markedDeck(): Uint8Array {
   return saveSnapshot(readDeck(withSlide(asFile(filled().deck), 2, (xml) => xml.replace('</p:spTree>', `${shapes}</p:spTree>`))).deck)
 }
 
-function numbersTwice(deck: DeckReader): readonly string[] {
-  return deck.slides.flatMap((slide, i) => {
-    const numbers = [...everyElement(deck.tree(slide.path) ?? { name: '', attributes: {}, children: [] })].flatMap((e) => (e.name === 'p:cNvPr' ? [e.attributes['id'] ?? ''] : []))
-    return numbers.filter((n, at) => numbers.indexOf(n) !== at).map((n) => `Slide ${i + 1} has two shapes with the number ${n}`)
+export interface DeckFault { readonly part: string; readonly says: string }
+const treesOf = (deck: DeckReader) => deck.slides.map(({ path }) => ({ part: path, tree: deck.tree(path) ?? element('p:sld') }))
+function numbersOf(e: Element): readonly string[] {
+  const inside = elementsOf(e).map(numbersOf)
+  if (e.name === 'mc:AlternateContent') return inside.reduce((all, form) => [...all, ...form.filter((n) => !all.includes(n))], [])
+  return [...(e.name === 'p:cNvPr' ? [e.attributes['id'] ?? ''] : []), ...inside.flat()]
+}
+const numbersTwice = (deck: DeckReader): readonly DeckFault[] => treesOf(deck).flatMap(({ part, tree }) => { const numbers = numbersOf(tree); return numbers.filter((n, at) => numbers.indexOf(n) !== at).map((n) => ({ part, says: `Two shapes have the number ${n}` })) })
+function untied(deck: DeckReader): readonly DeckFault[] {
+  return treesOf(deck).flatMap(({ part, tree }) => {
+    const numbers = new Set(numbersOf(tree))
+    return [...everyElement(tree)].flatMap((e) => { const to = e.attributes['id'] ?? ''; return (e.name === 'a:stCxn' || e.name === 'a:endCxn') && !numbers.has(to) ? [{ part, says: `A line is tied to ${to}, which is not there` }] : [] })
   })
 }
-function untied(deck: DeckReader): readonly string[] {
-  return deck.slides.flatMap((slide, i) => {
-    const all = [...everyElement(deck.tree(slide.path) ?? { name: '', attributes: {}, children: [] })], numbers = new Set(all.flatMap((e) => (e.name === 'p:cNvPr' ? [e.attributes['id']] : [])))
-    return all.filter((e) => (e.name === 'a:stCxn' || e.name === 'a:endCxn') && !numbers.has(e.attributes['id'])).map((e) => `A line on slide ${i + 1} is tied to ${e.attributes['id'] ?? ''}, which is not there`)
-  })
-}
-const halfSigns = (deck: DeckReader): readonly string[] => deck.slides.flatMap((slide, i) => shapesOn(deck.tree(slide.path)).flatMap((s) => (/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(textOf(s.element)) ? [`Slide ${i + 1} has half of a sign in ${s.name}`] : [])))
-function wrongLinks(deck: DeckReader): readonly string[] {
+const halfSigns = (deck: DeckReader): readonly DeckFault[] => treesOf(deck).flatMap(({ part, tree }) => shapesOn(tree).flatMap((s) => (/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(textOf(s.element)) ? [{ part, says: `There is half of a sign in ${s.name}` }] : [])))
+function wrongLinks(deck: DeckReader): readonly DeckFault[] {
   return deck.margin.links.filter((l) => l.kind === 'derived_from' && l.state === 'current').flatMap((link) => {
-    const [home, holder] = link.at.split('/'), mark = link.at.slice(link.at.lastIndexOf('/') + 3), slide = deck.slides.find((s) => s.id === home), shape = shapesOn(deck.tree(slide?.path ?? '')).find((s) => s.id === holder)?.element
-    const shows = [...everyElement(shape ?? { name: '', attributes: {}, children: [] })].filter((e) => e.name === 'a:fld' && e.attributes['id']?.replace(/[^0-9A-F]/g, '').toLowerCase() === mark), address = deck.addressOf(link.at)
+    const [home, holder] = link.at.split('/'), mark = link.at.slice(link.at.lastIndexOf('/') + 3), part = deck.slides.find((s) => s.id === home)?.path ?? '', shape = shapesOn(deck.tree(part)).find((s) => s.id === holder)?.element
+    const shows = [...everyElement(shape ?? element('p:sp'))].filter((e) => e.name === 'a:fld' && e.attributes['id']?.replace(/[^0-9A-F]/g, '').toLowerCase() === mark), address = deck.addressOf(link.at)
     if (shows.length === 0) return []
-    return shows.length > 1 || address === undefined || textOf(shows[0]) !== link.shown || valueAt(deck, address)?.shown[0]?.[0] !== link.shown ? [`The link at ${address ?? link.at} says ${link.shown}`] : []
+    return shows.length > 1 || address === undefined || textOf(shows[0]) !== link.shown || valueAt(deck, address)?.shown[0]?.[0] !== link.shown ? [{ part, says: `The link at ${link.at} says ${link.shown}` }] : []
   })
 }
-export function wrongIn(deck: DeckReader): readonly string[] {
+function faultsIn(deck: DeckReader): readonly DeckFault[] {
   const whole = asFile(deck), clean = writeDeck(deck, { copy: 'clean' }).bytes, leaks = [snapshotFor(deck, 'viewer'), clean].flatMap((bytes) => partsWith(bytes, secret))
-  return [...numbersTwice(deck), ...untied(deck), ...halfSigns(deck), ...wrongLinks(deck), ...[whole, clean].flatMap((bytes) => checkPackage(OfficePackage.open(bytes)).map((f) => JSON.stringify(f))), ...leaks.map((path) => `A viewer gets hidden words in ${path}`)]
+  const inFiles = [whole, clean].flatMap((bytes) => checkPackage(OfficePackage.open(bytes))).map(({ part, ...fault }) => ({ part, says: JSON.stringify(fault) }))
+  return [...numbersTwice(deck), ...untied(deck), ...halfSigns(deck), ...wrongLinks(deck), ...inFiles, ...leaks.map((part) => ({ part, says: 'A viewer gets hidden words' }))]
+}
+const inWords = ({ part, says }: DeckFault): string => `${part}: ${says}`
+export const wrongIn = (deck: DeckReader): readonly string[] => faultsIn(deck).map(inWords)
+
+const Copied = z.looseObject({ changes: z.array(z.union([z.looseObject({ kind: z.literal('copyPart'), from: z.string(), path: z.string() }), z.unknown().transform(() => ({ kind: 'another change' as const }))])) })
+export class FaultsSince {
+  readonly #had = new Map<string, ReadonlySet<string>>()
+  constructor(start: DeckReader) { for (const { part, says } of faultsIn(start)) this.#had.set(part, new Set([...this.#had.get(part) ?? [], says])) }
+  #copied(from: string, to: string): void { const had = this.#had.get(from); if (had !== undefined) this.#had.set(to, had) }
+  readonly follow = (asked: Asked, change: Recorded, before: DeckReader['slides'], after: DeckReader['slides']): void => {
+    for (const { recorded } of change.edits) for (const step of Copied.safeParse(recorded).data?.changes ?? []) if (step.kind === 'copyPart') this.#copied(step.from, step.path)
+    const source = asked.edit === 'duplicateSlide' ? before[Number(String(asked['slide']).replace('Slide ', '')) - 1] : undefined
+    if (source !== undefined) for (const { path } of after) if (!before.some((s) => s.path === path)) this.#copied(source.path, path)
+  }
+  readonly in = (deck: DeckReader): readonly string[] => faultsIn(deck).filter(({ part, says }) => this.#had.get(part)?.has(says) !== true).map(inWords)
 }
 export const leaked = (change: Recorded, deck: DeckReader): boolean => JSON.stringify(changeFor(change, 'viewer', deck)).includes(secret)

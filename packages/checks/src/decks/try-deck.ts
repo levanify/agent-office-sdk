@@ -65,6 +65,6 @@ export function partsWith(bytes: Uint8Array, text: string): readonly string[] {
 }
 export function onItsSlides(deck: DeckReader): unknown {
   const { links, sources, comments } = deck.margin, sorted = (all: readonly unknown[]): readonly string[] => all.map((x) => JSON.stringify(x)).sort()
-  return { slides: deck.slides.map((s) => [s, sorted(deck.tree(s.path)?.children.flatMap((c) => (typeof c === 'string' ? [c] : c.children.flatMap((d) => (typeof d === 'string' || d.name !== 'p:spTree' ? [d] : d.children)))) ?? [])]), margin: [links, sources, comments].map(sorted) }
+  return { slides: deck.slides.map((s) => [s, deck.tree(s.path)]), margin: [links, sources, comments].map(sorted) }
 }
 export const idsAndNames = (deck: DeckReader): string => JSON.stringify(deck.slides.map((s) => [s.id, shapesOn(deck.tree(s.path)).map((x) => [x.id, x.name])]))

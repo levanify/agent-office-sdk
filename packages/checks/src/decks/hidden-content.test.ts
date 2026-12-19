@@ -51,6 +51,16 @@ describe('what is hidden, for a viewer', () => {
     expect([partsWith(file.save(), secret).length > 0, ...holds(file.deck, secret)]).toEqual([true, false, false])
     expect(searchEntries(file.deck).filter((e) => e.role !== 'editor' && JSON.stringify(e).includes(secret))).toEqual([])
   })
+  const shot = '<p:pic><p:nvPicPr><p:cNvPr id="81" name="Shot"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1270000" cy="635000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>'
+  const drawnOtherwise: Readonly<Record<string, string>> = {
+    'an embedded object': `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="80" name="Object 80"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="0" y="0"/><a:ext cx="1270000" cy="635000"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/presentationml/2006/ole"><p:oleObj name="Sheet" progId="Excel.Sheet.8"><p:embed/>${shot}</p:oleObj></a:graphicData></a:graphic></p:graphicFrame>`,
+    'a drawing of which we show the second form': `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice xmlns:z="urn:z" Requires="z">${box(80, 'New form')}</mc:Choice><mc:Fallback>${shot}</mc:Fallback></mc:AlternateContent>`,
+    'ink that a viewer does not get': '<p:contentPart r:id="rId99"><p:nvContentPartPr><p:cNvPr id="80" name="Ink 80"/><p:cNvContentPartPr/><p:nvPr/></p:nvContentPartPr></p:contentPart>',
+  }
+  for (const [name, shape] of Object.entries(drawnOtherwise)) it(`P11 tells a viewer the same about ${name} as the copy that he follows along with`, () => {
+    const { deck } = odd(adds(shape)), tells = (of: DeckReader): unknown => { const part = read(of, { what: 'content', place: undefined, after: undefined, limit: 1_000, role: 'viewer' }); return isRefusal(part) ? part.message : part.text }
+    expect(tells(deck)).toEqual(tells(openSnapshot(snapshotFor(deck, 'viewer'))))
+  })
   it('P11 gives a viewer nothing of a cell that a merged one covers', () => {
     const file = odd((xml) => xml.replace(/<a:tc>([\s\S]*?)<\/a:tc><a:tc>([\s\S]*?)<\/a:tc>/, (_all, one: string, two: string) => `<a:tc gridSpan="2">${one}</a:tc><a:tc hMerge="1">${two.replace(/<a:t>[^<]*<\/a:t>/, `<a:t>${secret}</a:t>`)}</a:tc>`), 2)
     expect([partsWith(file.save(), secret).length > 0, ...holds(file.deck, secret)]).toEqual([true, false, false])

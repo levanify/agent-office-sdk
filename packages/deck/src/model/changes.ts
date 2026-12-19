@@ -12,9 +12,10 @@ import { ownId } from './names.ts'
 import { bytesPart, copyOfPart, keptXml, readKept, treePart, type Part } from './parts.ts'
 import { putPiece, putSlidePiece, readPiece, readSlidePiece, shapePieces, slidePieces } from './pieces.ts'
 import { kindOfRelation, readReference, referencesIn } from './relations.ts'
-import { changeShape, everyShape, seatShape, seated, shapeAt } from './shape-tree.ts'
+import { seatShapes, seatSlides, type ShapeSeating, type SlideSeating } from './seating.ts'
+import { changeShape, everyShape, shapeAt } from './shape-tree.ts'
 import { placeholderOf } from './shapes.ts'
-import { Section, SlideEntry, slideBetween } from './slides.ts'
+import { Section, SlideEntry } from './slides.ts'
 import { tableIn } from './table-ids.ts'
 
 const Relations = listOf(record({ id: UserText, type: UserText, target: UserText, external: z.boolean(), referenced: z.boolean() }))
@@ -69,7 +70,8 @@ function stillUsed(deck: DeckReader, leaving: ReadonlySet<string>): ReadonlySet<
   return used
 }
 
-function applyOne(deck: Deck, change: Exclude<DeckChange, { readonly kind: 'dropPart' }>): readonly DeckChange[] {
+type OneChange = Exclude<DeckChange, SlideSeating | ShapeSeating | { readonly kind: 'dropPart' }>
+function applyOne(deck: Deck, change: OneChange): readonly DeckChange[] {
   switch (change.kind) {
     case 'title': return [{ kind: 'title', title: UserText.parse(deck.rename(change.title)) }]
     case 'shapePiece': {
@@ -82,37 +84,6 @@ function applyOne(deck: Deck, change: Exclude<DeckChange, { readonly kind: 'drop
       const path = pathOf(deck, change.slide), tree = slideTree(deck, change.slide)
       deck.putTree(path, putSlidePiece(tree, change.piece, readKept(change.xml)))
       return [{ ...change, xml: keptXml(readSlidePiece(tree, change.piece)) }]
-    }
-    case 'addShape': {
-      const path = pathOf(deck, change.slide), shape = readKept(change.xml)
-      deck.putTree(path, seatShape(slideTree(deck, change.slide), change, shape))
-      return [{ kind: 'removeShape', slide: change.slide, shape: ShapeId.parse(shape.attributes[ownId]) }]
-    }
-    case 'removeShape': {
-      const path = pathOf(deck, change.slide), tree = slideTree(deck, change.slide), found = seated(tree, change.shape)
-      if (found === undefined) return []
-      deck.putTree(path, changeShape(tree, change.shape, () => undefined))
-      return [{ kind: 'addShape', slide: change.slide, ...found.seat, xml: keptXml(found.element) }]
-    }
-    case 'moveShape': {
-      const path = pathOf(deck, change.slide), tree = slideTree(deck, change.slide), found = seated(tree, change.shape)
-      if (found === undefined) return []
-      deck.putTree(path, seatShape(changeShape(tree, change.shape, () => undefined), change, found.element))
-      return [{ kind: 'moveShape', slide: change.slide, shape: change.shape, ...found.seat }]
-    }
-    case 'addSlide': deck.putSlides(slideBetween(deck.slides, change, change.entry)); return [{ kind: 'removeSlide', slide: change.entry.id }]
-    case 'removeSlide': {
-      const index = deck.slides.findIndex((s) => s.id === change.slide), entry = deck.slides[index]
-      if (entry === undefined) return []
-      deck.putPart(entry.path, deck.settled(entry.path))
-      deck.putSlides(deck.slides.filter((s) => s.id !== change.slide))
-      return [{ kind: 'addSlide', entry, after: deck.slides[index - 1]?.id ?? 'start' }]
-    }
-    case 'moveSlide': {
-      const index = deck.slides.findIndex((s) => s.id === change.slide), entry = deck.slides[index], before = deck.slides[index - 1]?.id ?? 'start'
-      if (entry === undefined) return []
-      deck.putSlides(slideBetween(deck.slides.filter((s) => s.id !== change.slide), change, entry))
-      return [{ kind: 'moveSlide', slide: change.slide, after: before }]
     }
     case 'setSections': {
       const named = new Map(change.slides.map((s) => [s.slide, s.section])), before = deck.slides.filter((s) => named.has(s.id)).map((s) => ({ slide: s.id, section: s.section }))
@@ -165,10 +136,26 @@ export function addingPart(path: string, part: Part): DeckChange {
   const common = { kind: 'addPart', path: UserText.parse(path), type: UserText.parse(part.type), relations, ...(part.from === undefined ? {} : { from: part.from }) } as const
   return part.content.kind === 'bytes' ? { ...common, base64: KeptBytes.parse(base64(part.content.bytes)) } : { ...common, xml: keptXml(part.content.tree) }
 }
+type Run = { readonly of: 'slides'; readonly seats: readonly SlideSeating[] } | { readonly of: 'shapes'; readonly slide: SlideId; readonly seats: readonly ShapeSeating[] } | { readonly of: 'one change'; readonly change: OneChange }
+function runsOf(all: readonly DeckChange[]): readonly Run[] {
+  const runs: Run[] = []
+  for (const change of all) {
+    if (change.kind === 'dropPart') continue
+    const last = runs.at(-1)
+    if (change.kind === 'addSlide' || change.kind === 'removeSlide' || change.kind === 'moveSlide') {
+      const seats = last?.of === 'slides' ? last.seats : []
+      runs.splice(seats.length === 0 ? runs.length : -1, 1, { of: 'slides', seats: [...seats, change] })
+    } else if (change.kind === 'addShape' || change.kind === 'removeShape' || change.kind === 'moveShape') {
+      const seats = last?.of === 'shapes' && last.slide === change.slide ? last.seats : []
+      runs.splice(seats.length === 0 ? runs.length : -1, 1, { of: 'shapes', slide: change.slide, seats: [...seats, change] })
+    } else runs.push({ of: 'one change', change })
+  }
+  return runs
+}
 export function applyChanges(deck: Deck, all: DeckChanges): DeckChanges {
   const back: DeckChange[] = []
   const leaving = new Set<string>(all.changes.flatMap((c) => (c.kind === 'dropPart' ? [c.path] : [])))
-  for (const change of all.changes) if (change.kind !== 'dropPart') back.unshift(...applyOne(deck, change))
+  for (const run of runsOf(all.changes)) back.unshift(...(run.of === 'slides' ? seatSlides(deck, run.seats) : run.of === 'shapes' ? seatShapes(deck, pathOf(deck, run.slide), run.slide, run.seats) : applyOne(deck, run.change)))
   const used = leaving.size === 0 ? leaving : stillUsed(deck, leaving)
   for (const path of leaving) {
     const before = used.has(path) ? undefined : deck.putPart(path, undefined)
