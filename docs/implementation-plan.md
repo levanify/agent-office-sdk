@@ -267,7 +267,7 @@ One request of a person often leads to many calls: read a model, change it, then
 4. One database transaction saves the change and queues a job to update its links and search text.
 5. Everyone else receives the change.
 
-**Numbers that arrive late never win.** Every message from the server names the revision that its numbers belong to. A browser ignores an older one, and asks for what it missed if there is a gap. A typed text keeps its lock until the server has accepted it, so nobody can slip in between.
+**Numbers that arrive late never win.** Every message from the server names the revision that its numbers belong to. A browser ignores an older one, and asks for what it missed if there is a gap. A gap shows only when something comes after it, so every 2 seconds the server also says which revision this browser was last sent. The browser connects again when that is ahead of its own, or when it has heard nothing at all for 4 seconds, and does not say "connected" until it is up to date. A typed text keeps its lock until the server has accepted it, so nobody can slip in between.
 
 **Every browser ends in the server's order.** When a change arrives, the browser takes back its own unconfirmed edits, applies the new change, and applies its own again. It sends its edits one after another, each with its number. If one is refused, any waiting edit that builds on it is refused too. The typed text stays in the box with the reason, so nobody loses their work.
 

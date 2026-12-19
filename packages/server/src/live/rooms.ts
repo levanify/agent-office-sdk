@@ -151,6 +151,7 @@ export class Rooms {
     for (const left of this.#left) if (now - left.at >= afterLeaving) this.#drop(left)
     for (const connection of this.#every) connection.tick()
   }
+  sayNow(): void { for (const connection of this.#every) connection.sayNow() }
   async checkAll(): Promise<void> { await Promise.all([...this.#every].map((connection) => connection.check())) }
   close(): void { for (const connection of this.#every) connection.close('maintenance') }
 

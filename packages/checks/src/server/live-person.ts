@@ -11,7 +11,7 @@ type Of<K extends Kind> = Extract<FromServer, { readonly kind: K }>
 type Picks = { readonly [K in Kind]: (message: FromServer) => Of<K> | undefined }
 const picks: Picks = {
   welcome: (m) => (m.kind === 'welcome' ? m : undefined), changed: (m) => (m.kind === 'changed' ? m : undefined), refused: (m) => (m.kind === 'refused' ? m : undefined), held: (m) => (m.kind === 'held' ? m : undefined),
-  holding: (m) => (m.kind === 'holding' ? m : undefined), people: (m) => (m.kind === 'people' ? m : undefined), watching: (m) => (m.kind === 'watching' ? m : undefined), files: (m) => (m.kind === 'files' ? m : undefined), closed: (m) => (m.kind === 'closed' ? m : undefined),
+  holding: (m) => (m.kind === 'holding' ? m : undefined), people: (m) => (m.kind === 'people' ? m : undefined), now: (m) => (m.kind === 'now' ? m : undefined), watching: (m) => (m.kind === 'watching' ? m : undefined), files: (m) => (m.kind === 'files' ? m : undefined), closed: (m) => (m.kind === 'closed' ? m : undefined),
 }
 export class LivePerson {
   readonly #heard: FromServer[] = []

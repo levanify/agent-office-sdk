@@ -19,7 +19,7 @@ export interface LiveParts {
 const pauses: readonly number[] = [200, 800, 2_000, 4_000, 8_000]
 const patience = 8_000
 const whileLookedAfter = 5_000
-const known: Readonly<Record<FromServer['kind'], true>> = { welcome: true, changed: true, refused: true, held: true, holding: true, people: true, watching: true, files: true, closed: true }
+const known: Readonly<Record<FromServer['kind'], true>> = { welcome: true, changed: true, refused: true, held: true, holding: true, people: true, watching: true, now: true, files: true, closed: true }
 
 export class LiveLine {
   readonly #parts: LiveParts
@@ -28,6 +28,8 @@ export class LiveLine {
   #try = 0
   #attempt = 0
   #quiet: (() => void) | undefined
+  #silent: (() => void) | undefined
+  #nowEvery: number | undefined
   #next: (() => void) | undefined
   constructor(parts: LiveParts) {
     this.#parts = parts
@@ -38,8 +40,10 @@ export class LiveLine {
   get isWelcome(): boolean { return this.#isWelcome }
 
   dial(): void {
+    const wasWelcome = this.#isWelcome
     this.#drop()
     if (!this.#parts.life.open) return
+    if (wasWelcome) this.#parts.moved('connecting')
     const attempt = this.#attempt
     const current = (): boolean => this.#attempt === attempt && this.#parts.life.open
     this.#parts.ticket().then((ticket) => {
@@ -63,9 +67,9 @@ export class LiveLine {
     this.#line?.send(JSON.stringify(message))
     this.#listen()
   }
-  welcomed(): void { this.#isWelcome = true; this.#try = 0; this.#parts.moved('connected') }
+  welcomed(nowEvery: number | undefined): void { this.#isWelcome = true; this.#try = 0; this.#nowEvery = nowEvery; this.#hearsOn(); this.#parts.moved('connected') }
   closedBy(why: 'maintenance' | 'moved'): void {
-    if (why === 'moved') { this.#parts.moved('connecting'); this.dial() } else this.#lost('maintenance')
+    if (why === 'moved') this.dial(); else this.#lost('maintenance')
   }
 
   #lost(state: LineState): void {
@@ -80,18 +84,28 @@ export class LiveLine {
     this.#next?.()
     this.#quiet?.()
     this.#quiet = undefined
+    this.#silent?.()
+    this.#silent = undefined
+    this.#nowEvery = undefined
     this.#line?.close()
     this.#line = undefined
     this.#isWelcome = false
   }
   #hear(text: string): void {
-    this.#quiet?.()
-    this.#quiet = undefined
+    this.#hearsOn()
     const said = readJson(text), message = FromServer.safeParse(said)
+    if (!message.success && typeof said === 'object' && said !== null && 'kind' in said && !(String(said.kind) in known)) return
+    if (message.data?.kind !== 'now') {
+      this.#quiet?.()
+      this.#quiet = undefined
+    }
     if (message.success) this.#parts.heard(message.data)
-    else if (typeof said === 'object' && said !== null && 'kind' in said && !(String(said.kind) in known)) return
     else this.#parts.failed(unreadable())
     this.#listen()
+  }
+  #hearsOn(): void {
+    this.#silent?.()
+    this.#silent = this.#nowEvery === undefined ? undefined : this.#parts.life.after(2 * this.#nowEvery, () => { this.#lost('offline') })
   }
   #listen(): void {
     if (this.#line === undefined || this.#quiet !== undefined || !this.#parts.waitsForAnswer()) return

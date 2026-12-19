@@ -18,14 +18,16 @@ export const FromBrowser = z.discriminatedUnion('kind', [
 ])
 export type FromBrowser = z.infer<typeof FromBrowser>
 
+const nowEvery = z.int().positive().optional()
 export const FromServer = z.discriminatedUnion('kind', [
-  told({ kind: z.literal('welcome'), connection: z.string(), revision: z.int(), role: z.enum(roles), title: z.string(), generation: z.string(), people: listOf(person), missed: listOf(Change).optional(), reload: z.boolean(), version: z.string().optional() }),
+  told({ kind: z.literal('welcome'), connection: z.string(), revision: z.int(), role: z.enum(roles), title: z.string(), generation: z.string(), people: listOf(person), missed: listOf(Change).optional(), reload: z.boolean(), version: z.string().optional(), nowEvery }),
   told({ kind: z.literal('changed'), change: Change, yours: turn.optional() }),
   told({ kind: z.literal('refused'), turn, refused: z.string(), message: z.string(), by: z.string().optional(), place: z.string().optional() }),
   told({ kind: z.literal('held'), turn }),
   told({ kind: z.literal('holding'), place: z.string(), by: person.optional() }),
   told({ kind: z.literal('people'), people: listOf(person) }),
-  told({ kind: z.literal('watching') }),
+  told({ kind: z.literal('watching'), nowEvery }),
+  told({ kind: z.literal('now'), revision: z.int().optional() }),
   told({ kind: z.literal('files'), workspaces: listOf(z.string()) }),
   told({ kind: z.literal('closed'), why: z.enum(['no_access', 'deleted', 'restored', 'maintenance', 'moved']) }),
 ])

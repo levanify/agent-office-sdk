@@ -31,6 +31,7 @@ import { Care } from '../jobs/care.ts'
 import { Lane } from '../jobs/lane.ts'
 import { Looking } from '../plans/looking.ts'
 import { beginTrial, type PlanOptions } from '../plans/plans.ts'
+import { nowEvery } from '../live/connection.ts'
 import { Rooms } from '../live/rooms.ts'
 import { mcpRoutes } from '../mcp/mcp-door.ts'
 import { CommitUnknown, Database, NotConnected } from '../store/db/connection.ts'
@@ -100,7 +101,7 @@ export function createServer(options: ServerOptions): Office {
   const http = httpDoor(doors, (app) => { mcpRoutes(doors)(app); options.morePages?.(app) })
   const listenToOthers = quietly(() => news.listen()), keepTime = quietly(async () => licence?.keepTime()), clean = quietly(() => care.clean())
   const stops = [
-    keeper.follow((saved) => { rooms.saved(saved); wake() }), every(2_000, wake), every(2_000, wakeLane), after(60_000, clean), every(3_600_000, clean), every(10 * 60_000, keepTime), every(1_000, () => { rooms.tick() }), every(1_000, quietly(() => rooms.tellTyping())), every(1_000, listenToOthers), every((leaseSeconds * 1_000) / 3, quietly(() => rooms.checkAll())),
+    keeper.follow((saved) => { rooms.saved(saved); wake() }), every(2_000, wake), every(2_000, wakeLane), after(60_000, clean), every(3_600_000, clean), every(10 * 60_000, keepTime), every(1_000, () => { rooms.tick() }), every(nowEvery, () => { rooms.sayNow() }), every(1_000, quietly(() => rooms.tellTyping())), every(1_000, listenToOthers), every((leaseSeconds * 1_000) / 3, quietly(() => rooms.checkAll())),
     every(60_000, () => { keeper.tidy(Date.now() - idle, (name) => rooms.isOpen(name)) }),
   ]
   keepTime()

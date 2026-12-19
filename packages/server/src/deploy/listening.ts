@@ -3,11 +3,11 @@ import { getRequestListener } from '@hono/node-server'
 import type { Hono } from 'hono'
 import { WebSocketServer, type WebSocket } from 'ws'
 import { limits } from '../access/limits.data.ts'
-import type { Connection } from '../live/connection.ts'
+import { nowEvery, type Connection } from '../live/connection.ts'
 import type { Rooms } from '../live/rooms.ts'
 import { every } from './lifetime.ts'
 
-const howOftenAsked = 2_000, mostUnanswered = 3
+const mostUnanswered = 3
 interface Open { readonly connection: Connection; readonly unanswered: number; readonly at: number }
 export interface Listening { readonly port: number; readonly close: () => Promise<void> }
 export interface Where { readonly port: number; readonly host?: string; readonly addressHeader?: string | undefined }
@@ -27,7 +27,7 @@ export async function listenOn(app: Hono, rooms: Rooms, isKnown: (origin: string
       line.on('error', (error) => { const { report } = rooms.world; report(error) })
     })
   })
-  const stop = every(howOftenAsked, () => { 
+  const stop = every(nowEvery, () => {
     for (const [line, { connection, unanswered, at }] of open) {
       if (unanswered >= mostUnanswered) { connection.end(at); line.terminate() } else { open.set(line, { connection, unanswered: unanswered + 1, at }); line.ping() }
     }

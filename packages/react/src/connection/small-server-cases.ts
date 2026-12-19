@@ -34,11 +34,15 @@ export class SmallServer {
   #signed = false
   readonly #wait: () => number
   readonly #loses: () => boolean
+  #nowEvery: number | undefined
   constructor(wait: () => number = () => 1, loses: () => boolean = () => false) { this.#wait = wait; this.#loses = loses }
   get text(): string { return textOf(this.#file.reader) }
   get changes(): readonly Change[] { return this.#changes }
   get up(): boolean { return this.#up }
   get lines(): number { return this.#callers.length }
+  saysNowEvery(milliseconds: number): void { this.#nowEvery = milliseconds }
+  sayNow(): void { for (const c of this.#callers) this.#say(c, { kind: 'now', revision: this.#changes.length }) }
+  sayUnknown(): void { for (const { heard } of this.#callers) heard.said(JSON.stringify({ kind: 'of a later server', revision: 99 })) }
   forgetOld(): void { this.#keeps = this.#changes.length }
   workWhileItLoads(): void { this.#busy = true }
   workElsewhere(value: number): void {
@@ -93,7 +97,7 @@ export class SmallServer {
         const me = { ...caller, connection: message.connection ?? `s:${caller.number}` }
         this.#callers = this.#callers.map((c) => c.number === caller.number ? me : c)
         const at = message.revision ?? 0, missed = at < this.#keeps ? undefined : this.#changes.slice(at)
-        this.#say(caller, { kind: 'welcome', connection: nameOf(me), revision: this.#changes.length, role: this.#role, title: 'Plan', generation: 'g1', people: this.#people(), ...(missed === undefined ? {} : { missed }), reload: missed === undefined })
+        this.#say(caller, { kind: 'welcome', connection: nameOf(me), revision: this.#changes.length, role: this.#role, title: 'Plan', generation: 'g1', people: this.#people(), ...(missed === undefined ? {} : { missed }), reload: missed === undefined, ...(this.#nowEvery === undefined ? {} : { nowEvery: this.#nowEvery }) })
         break
       }
       case 'change': {

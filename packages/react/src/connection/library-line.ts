@@ -18,7 +18,7 @@ export class LibraryLine {
       door: this.#door, life, ticket: this.#ticket, hello: (ticket) => ({ kind: 'watch', version: contractVersion, ticket }), failed: this.rest, waitsForAnswer: () => !this.#connected,
       moved: (state) => { this.#connected = state === 'connected' },
       heard: (message) => {
-        if (message.kind === 'watching') { line.welcomed(); this.#changed([]) } else if (message.kind === 'files') this.#changed(message.workspaces)
+        if (message.kind === 'watching') { line.welcomed(message.nowEvery); this.#changed([]) } else if (message.kind === 'files') this.#changed(message.workspaces)
         else if (message.kind === 'closed') { if (message.why === 'maintenance') line.closedBy('maintenance'); else { this.rest(); this.#changed([]) } }
       },
     })

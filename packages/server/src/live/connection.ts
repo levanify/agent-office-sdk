@@ -9,6 +9,7 @@ import { saveLive } from './live-change.ts'
 import type { Rooms } from './rooms.ts'
 import type { Watcher } from './watcher.ts'
 
+export const nowEvery = 2_000
 export interface Line { readonly send: (text: string) => void; readonly close: () => void }
 interface Here { readonly artifact: string; readonly branch: string; readonly key: string; readonly who: Entered; readonly id: string }
 
@@ -21,6 +22,7 @@ export class Connection {
   #key: string | undefined
   #isSilent = true
   #here: Here | undefined
+  #entering: Promise<unknown> = Promise.resolve()
   #watcher: Watcher | undefined
   #role: Role | undefined
   #title = ''
@@ -87,7 +89,7 @@ export class Connection {
   async #watch(ticket: string): Promise<void> {
     const key = await this.#take(ticket)
     if (key === undefined) { this.close('no_access'); return }
-    this.#watcher = this.#rooms.watcher(key, { began: () => { this.say({ kind: 'watching' }) }, changed: (workspaces) => { this.say({ kind: 'files', workspaces }) }, ended: () => { this.close('no_access') } })
+    this.#watcher = this.#rooms.watcher(key, { began: () => { this.say({ kind: 'watching', nowEvery }) }, changed: (workspaces) => { this.say({ kind: 'files', workspaces }) }, ended: () => { this.close('no_access') } })
     await this.#watcher.look(this.#rooms.now)
   }
   async #take(ticket: string): Promise<string | undefined> {
@@ -99,10 +101,12 @@ export class Connection {
   async #hello(message: Extract<FromBrowser, { readonly kind: 'hello' }>): Promise<void> {
     const key = await this.#take(message.ticket)
     if (key === undefined) { this.close('no_access'); return }
-    const no = await this.enter(key, message.id, message.draft ?? 'main', message.revision, message.connection)
+    const entering = this.#enter(key, message.id, message.draft ?? 'main', message.revision, message.connection)
+    this.#entering = entering
+    const no = await entering
     if (no !== undefined) this.#shut(no)
   }
-  async enter(key: string, artifact: string, branch: string, revision: number | undefined, before?: string): Promise<Refusal | undefined> {
+  async #enter(key: string, artifact: string, branch: string, revision: number | undefined, before?: string): Promise<Refusal | undefined> {
     const answer = await this.#rooms.look(key, artifact, branch, (opened, who, missed) => {
       const id = before?.startsWith(`${who.session_id}:`) === true ? before : `${who.session_id}:${freshId('n')}`
       this.#rooms.takesOver(this, id)
@@ -111,6 +115,10 @@ export class Connection {
       this.#welcome(opened, missed)
     }, revision)
     return isRefusal(answer) ? answer : undefined
+  }
+  sayNow(): void {
+    if (this.#watcher !== undefined) this.say({ kind: 'now' })
+    else if (this.#role !== undefined) this.say({ kind: 'now', revision: this.#revision })
   }
   tick(): void {
     if (this.#isSilent && this.#rooms.now - this.#since > limits.seconds.untilSomebodySaysHello * 1_000) { this.end(); return }
@@ -124,8 +132,9 @@ export class Connection {
   #carefully(work: Promise<void> | undefined): void { work?.catch((error: unknown) => { const { report } = this.#rooms.world; report(error); this.end() }) }
   async check(sure = 0): Promise<void> {
     if (this.#watcher !== undefined) { await this.#watcher.ask(this.#rooms.now); return }
+    await this.#entering
     const { here } = this
-    if (here === undefined) return
+    if (here === undefined) { this.#unsure -= sure; return }
     const no = await this.#rooms.look(here.key, here.artifact, here.branch, (opened, _who, missed) => {
       this.#unsure -= sure
       if (this.#unsure !== 0) return
@@ -147,7 +156,7 @@ export class Connection {
     this.#role = role
     this.#title = row.title
     this.#revision = held.revision
-    this.say({ kind: 'welcome', connection: here.id, revision: held.revision, role, title: row.title, generation: here.who.generation, people: this.#rooms.joined(this, opened), version: contractVersion, reload, ...(reload ? {} : { missed: shown }) })
+    this.say({ kind: 'welcome', connection: here.id, revision: held.revision, role, title: row.title, generation: here.who.generation, people: this.#rooms.joined(this, opened), version: contractVersion, nowEvery, reload, ...(reload ? {} : { missed: shown }) })
     for (const hold of held.holds.values()) if (hold.connection !== here.id) { const by = this.#rooms.personAt(opened, hold.connection); if (by !== undefined) this.say({ kind: 'holding', place: hold.place, by }) }
   }
   #shown({ who }: Here, role: Role, change: Change): Change {

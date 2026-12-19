@@ -11,6 +11,7 @@ export type Way = 'up' | 'down'
 export type Planned = (way: Way) => Fault | undefined
 export const noFaults: Faults = { lost: 0, doubled: 0, cut: 0, delay: 2 }
 export const pause = (milliseconds: number): Promise<void> => scheduler.wait(milliseconds)
+const clock = '{"kind":"now"'
 const sentChange = /"kind":"change".*?"changeId":"([^"]+)"/, asked = /"changeId":"([^"]+)"/
 class FaultyLine {
   readonly #heard: Heard
@@ -27,13 +28,14 @@ class FaultyLine {
     this.#faults = faults
     this.#planned = planned
     this.#ended = ended
-    this.#to = office.rooms.connect({ send: (text) => { this.#carry('down', () => { heard.said(text) }) }, close: () => { this.#later('down', () => { this.cut() }) } })
+    this.#to = office.rooms.connect({ send: (text) => { if (text.startsWith(clock)) this.#follows('down', () => { heard.said(text) }); else this.#carry('down', () => { heard.said(text) }) }, close: () => { this.#later('down', () => { this.cut() }) } })
     this.#later('down', heard.opened)
   }
   readonly send = (text: string): void => { this.#carry('up', () => { this.#to.said(text) }) }
   readonly cut = (): void => { if (!this.#isOpen) return; this.close(); this.#heard.ended() }
   readonly close = (): void => { if (!this.#isOpen) return; this.#isOpen = false; this.#to.end(); this.#ended(this) }
-  #later(way: Way, go: () => void): void { const wait = this.#rolls() * this.#faults().delay; this.#order[way] = this.#order[way].then(() => pause(wait)).then(() => { if (this.#isOpen) go() }) }
+  #later(way: Way, go: () => void): void { const wait = this.#rolls() * this.#faults().delay; this.#order[way] = this.#order[way].then(() => pause(wait)); this.#follows(way, go) }
+  #follows(way: Way, go: () => void): void { this.#order[way] = this.#order[way].then(() => { if (this.#isOpen) go() }) }
   #carry(way: Way, go: () => void): void {
     const { lost, doubled, cut } = this.#faults(), roll = this.#rolls(), planned = this.#planned(way)
     if (roll < cut || planned === 'cut') { this.#later(way, this.cut); return }

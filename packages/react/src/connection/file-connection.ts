@@ -254,6 +254,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
       case 'holding': this.#holds.holding(message.place, message.by?.connection === this.#connection ? undefined : message.by); break
       case 'people': this.#people = message.people; break
       case 'closed': this.#closed(message.why); break
+      case 'now': if (message.revision !== undefined && message.revision > this.#copy.revision && !this.#catchUp.running) this.#line.dial(); return
       case 'watching': case 'files': return
     }
     this.#changed()
@@ -273,13 +274,13 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
     const behind = message.reload || !isSameRole || (message.missed === undefined && message.revision !== this.#copy.revision)
     if (behind) this.#catchUp.begin(this.#copy.waiting.map((w) => w.turn))
     else for (const change of message.missed ?? []) this.#take(change)
-    if (!this.#line.isWelcome) this.#greeted()
+    if (!this.#line.isWelcome) this.#greeted(message.nowEvery)
     this.#catchUp.look()
     this.#work.look()
   }
-  #greeted(): void {
+  #greeted(nowEvery: number | undefined): void {
     this.#state = 'connected'
-    this.#line.welcomed()
+    this.#line.welcomed(nowEvery)
     for (const waiting of this.#copy.waiting) this.#send(waiting)
     this.#holds.lineBack()
     this.#placeSent = undefined
@@ -379,7 +380,7 @@ export class FileConnection<Reader extends HasMargin, Writer extends Reader> imp
       id: this.#parts.id, kind: this.#parts.kind, reader, version: this.#copy.version, revision: this.#copy.revision, title: this.#title, role: this.#may, hasRole: this.#role, signed: this.#isSigned,
       me: this.#people.find((p) => p.connection === this.#connection) ?? this.#parts.me, people: isOpen ? this.#people.filter((p) => p.connection !== this.#connection) : [], held: this.#holds.others,
       waiting: isLive ? this.#copy.waiting.length + this.#work.waiting.length + this.#steps.running + this.#sending : 0, unfinished: isLive ? this.#drafts.unfinished + this.#lost.length : 0,
-      connected, line: this.#state, ended: this.#ended ?? (isOpen ? undefined : 'checking'), kept: isLive && !isOpen ? this.#allKept() : this.#kept, canUndo: may && this.#steps.canUndo, canRedo: may && this.#steps.canRedo,
+      connected, line: connected && this.#catchUp.running ? 'connecting' : this.#state, ended: this.#ended ?? (isOpen ? undefined : 'checking'), kept: isLive && !isOpen ? this.#allKept() : this.#kept, canUndo: may && this.#steps.canUndo, canRedo: may && this.#steps.canRedo,
       lost: [], toAsk: isOpen ? this.#lost : [], source: isOpen ? this.#source : undefined, notices: this.#notices, goTo: this.#goTo,
       comments: isOpen ? reader.margin.comments : [], sources: isOpen ? reader.margin.sources : [], addressOf: (anchor) => isOpen ? reader.addressOf(UserText.parse(anchor)) : undefined,
     }
