@@ -1,11 +1,10 @@
-import type { PoolClient } from 'pg'
 import { openPool } from './open-pool.ts'
 
 interface Answer { readonly rows: readonly unknown[]; readonly rowCount: number | null }
 export interface Connected { readonly query: (text: string | { readonly text: string; readonly values: readonly unknown[] }) => Promise<Answer> }
 
 const saidByTheNextQuery = (): void => undefined
-export async function withClient<T>(address: string, run: (client: PoolClient) => Promise<T>): Promise<T> {
+export async function withClient<T>(address: string, run: (client: Connected) => Promise<T>): Promise<T> {
   const pool = openPool({ connectionString: address, max: 1 }, saidByTheNextQuery)
   try {
     const client = await pool.connect()
