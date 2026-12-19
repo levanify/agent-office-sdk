@@ -1,6 +1,6 @@
-import { attribute, at, childrenOf, numberAt, readXml, SheetRows, type Element } from '@office/ooxml'
+import { attribute, at, BrokenXml, childrenOf, numberAt, readXml, SheetRows, type Element } from '@office/ooxml'
 import type { Cell, Formula, Result, Scalar } from '../model/cell.ts'
-import { columnKey, rowKey } from '../model/ids.ts'
+import { columnKey, mostColumns, mostRows, rowKey } from '../model/ids.ts'
 import { inheritedStyle } from '../model/inherited-style.ts'
 import { LineSize } from '../model/sheet-parts.ts'
 import type { Sheet, Theme } from '../model/workbook.ts'
@@ -68,6 +68,7 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
     } else if (master === undefined) waiting.push({ group: tag.group, row, column, result, style })
     else keep(source.formulas.moved(master.formula, sheet, row - master.row, column - master.column))
   }
+  let lastRow = 0, lastColumn = 0
   for (let kind = rows.next(); kind !== 'end'; kind = rows.next()) {
     if (kind === 'row end') continue
     if (kind === 'row') {
@@ -75,10 +76,12 @@ export function readCells(text: string, sheet: Sheet, source: CellSource): void 
       if (size !== undefined) sheet.putRowSize(rowKey(rows.row), size)
       continue
     }
-    const { style } = rows, seen = valueOf(rows, source)
+    const { style, row, column } = rows, seen = valueOf(rows, source)
+    if ((row < 1 || row > mostRows || column < 1 || column > mostColumns) && (seen !== undefined || rows.hasFormula)) throw new BrokenXml(`A cell stands outside the sheet, in row ${row} and column ${column}`)
+    if (row < lastRow || (row === lastRow && column <= lastColumn)) { if (sheet.cell(rowKey(row), columnKey(column)) !== undefined) throw new BrokenXml(`A cell stands twice, in row ${row} and column ${column}`) } else { lastRow = row; lastColumn = column }
     if (rows.hasFormula) withFormula(seen === undefined ? { state: 'missing' } : { state: 'saved', value: seen.value }, style)
-    else if (seen === undefined) put(rows.row, rows.column, blanks[style] ??= { typed: null, rich: undefined, formula: undefined, result: undefined, spilledFrom: undefined, style })
-    else put(rows.row, rows.column, { typed: seen.value, rich: seen.rich, formula: undefined, result: undefined, spilledFrom: undefined, style })
+    else if (seen === undefined) put(row, column, blanks[style] ??= { typed: null, rich: undefined, formula: undefined, result: undefined, spilledFrom: undefined, style })
+    else put(row, column, { typed: seen.value, rich: seen.rich, formula: undefined, result: undefined, spilledFrom: undefined, style })
   }
   for (const { group, row, column, result, style } of waiting) {
     const master = masters.get(group)
